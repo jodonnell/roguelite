@@ -153,6 +153,9 @@ const summary = (list) => ({
   "health at boss": percent(
     mean(list.filter((run) => run.isAtBoss).map((run) => run.healthAtBoss)),
   ),
+  "boss left": percent(
+    mean(list.filter((run) => run.isAtBoss).map((run) => run.bossLeft)),
+  ),
   "boss fight, won": `${round(
     mean(list.filter(didWin).map((run) => run.bossSteps / 60)),
   )} s`,
