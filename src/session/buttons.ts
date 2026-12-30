@@ -1,0 +1,107 @@
+import { type Input, NO_INPUT } from "@/src/sim/input"
+
+/** What can be pressed: the hero's buttons, and those of the screens. */
+export type Buttons = Input & Readonly<{ confirm: boolean; pause: boolean }>
+
+export const NO_BUTTONS: Buttons = {
+  ...NO_INPUT,
+  confirm: false,
+  pause: false,
+}
+
+const KEYS: Record<string, keyof Buttons> = {
+  ArrowLeft: "left",
+  KeyA: "left",
+  ArrowRight: "right",
+  KeyD: "right",
+  ArrowUp: "up",
+  KeyW: "up",
+  ArrowDown: "down",
+  KeyS: "down",
+  Space: "jump",
+  KeyZ: "jump",
+  KeyK: "jump",
+  KeyX: "attack",
+  KeyJ: "attack",
+  KeyC: "dash",
+  KeyL: "dash",
+  ShiftLeft: "dash",
+  KeyV: "spell",
+  KeyI: "spell",
+  Enter: "confirm",
+  Escape: "pause",
+  KeyP: "pause",
+}
+
+/** By the numbers of the standard gamepad. */
+const PAD: readonly (keyof Buttons | null)[] = [
+  "jump",
+  "dash",
+  "attack",
+  "spell",
+  null,
+  "dash",
+  null,
+  "dash",
+  null,
+  "pause",
+  null,
+  null,
+  "up",
+  "down",
+  "left",
+  "right",
+]
+const STICK_REACH = 0.45
+
+type Pad = Readonly<{
+  axes: readonly number[]
+  buttons: readonly Readonly<{ pressed: boolean }>[]
+}>
+
+const readPad = (pad: Pad, down: Set<keyof Buttons>) => {
+  pad.buttons.forEach(({ pressed }, number) => {
+    const button = PAD[number]
+    if (pressed && button) down.add(button)
+  })
+  const [across = 0, along = 0] = pad.axes
+  if (across < -STICK_REACH) down.add("left")
+  if (across > STICK_REACH) down.add("right")
+  if (along < -STICK_REACH) down.add("up")
+  if (along > STICK_REACH) down.add("down")
+}
+
+type ButtonsOptions = Readonly<{ gamepads?: () => readonly (Pad | null)[] }>
+
+/** Returns a function that tells which buttons are held in a step. */
+export const createButtons = ({
+  gamepads = () => navigator.getGamepads(),
+}: ButtonsOptions = {}): (() => Buttons) => {
+  const keysDown = new Set<string>()
+  /** Pressed since the last step, even if they were let go again. */
+  const tapped = new Set<keyof Buttons>()
+
+  window.addEventListener("keydown", (event) => {
+    const button = KEYS[event.code]
+    if (!button || event.metaKey || event.ctrlKey) return
+    event.preventDefault()
+    if (event.repeat) return
+    keysDown.add(event.code)
+    tapped.add(button)
+  })
+  window.addEventListener("keyup", ({ code }) => keysDown.delete(code))
+  window.addEventListener("blur", () => {
+    keysDown.clear()
+    tapped.clear()
+  })
+
+  return () => {
+    const down = new Set(tapped)
+    tapped.clear()
+    for (const code of keysDown) down.add(KEYS[code])
+    for (const pad of gamepads()) if (pad) readPad(pad, down)
+    const buttons: Record<keyof Buttons, boolean> = { ...NO_BUTTONS }
+    for (const button of down) buttons[button] = true
+    return buttons
+  }
+}
