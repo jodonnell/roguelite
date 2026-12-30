@@ -28,7 +28,7 @@ export type GameEvent = Readonly<
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
-    | { type: "coin" | "cake"; value: number }
+    | { type: "coin" | "cake" | "fine"; value: number }
     | { type: "burst"; shot: ShotLook }
     | { type: "dash"; direction: Direction }
   )

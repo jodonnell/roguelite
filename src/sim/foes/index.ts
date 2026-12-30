@@ -6,6 +6,7 @@ import { clonk } from "./clonk"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
 import { omnibus } from "./omnibus"
+import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
@@ -19,6 +20,7 @@ export const foes = {
   dingle,
   leaflet,
   omnibus,
+  overdue,
   puddlewick,
   sloshpot,
   tollcrab,

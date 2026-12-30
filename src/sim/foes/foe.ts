@@ -31,6 +31,8 @@ export type Foe = Body & {
   stunSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
+  /** The hero's gold that it has on it. */
+  purse: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
 }
@@ -53,6 +55,8 @@ export type FoeKind = Readonly<{
   isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
+  /** The part of its gold that a hero loses when this touches it. */
+  steals?: number
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */

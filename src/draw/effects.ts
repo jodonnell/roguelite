@@ -203,6 +203,10 @@ export const createEffects = (): Effects => {
           gravity: 0,
         })
         break
+      case "fine":
+        burst(event, 14, ["#ffd24d", "#fff3b0"], { vy: -4, speed: 8 })
+        tag(x, y - 74, `-${event.value} gold`, "#ffd24d", 34)
+        break
       case "cake":
         burst(event, 14, ["#ff9ab0", "#fff0c4"], { speed: 7, gravity: -0.1 })
         tag(x, y - 60, `+${event.value}`, "#a5f08a")

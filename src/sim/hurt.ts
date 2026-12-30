@@ -3,7 +3,7 @@ import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
-import { dropGold, spillGold } from "./loot"
+import { dropGold, scatterGold, spillGold } from "./loot"
 import type { Run } from "./state"
 import { createFoe, kindOf } from "./stepFoes"
 
@@ -124,12 +124,30 @@ export const hurtFoe = (
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   spillGold(run, gold, x, y)
+  scatterGold(run, foe.purse, x, y)
+}
+
+/** Takes a part of the hero's gold, which the foe then has on it. */
+const fine = (run: Run, foe: Foe, part: number) => {
+  const { x, y, height } = run.hero
+  const value = Math.ceil(run.gold * part)
+  // It takes only once, so that it can be chased.
+  if (value === 0 || foe.purse > 0) return
+  run.gold -= value
+  foe.purse += value
+  setMood(foe, "idle")
+  run.events.push({ type: "fine", x, y: y - height, value })
 }
 
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (overlaps(box, boxOf(foe))) hurtHero(run, kindOf(foe.kind).touch, foe.x)
+    if (!overlaps(box, boxOf(foe))) continue
+    const { touch, steals } = kindOf(foe.kind)
+    const { health } = run.hero
+    hurtHero(run, touch, foe.x)
+    // A hit that a moth took for the hero costs it no gold.
+    if (steals && run.hero.health < health) fine(run, foe, steals)
   }
 }
 

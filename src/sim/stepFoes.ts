@@ -37,15 +37,20 @@ export const createFoe = (
     aimY: 0,
     stunSteps: 0,
     isWarded: false,
+    purse: 0,
     hitWall: false,
   }
 }
 
-/** Puts foes back where they belong, as if they had never seen the hero. */
+/**
+ * Puts foes back where they belong, as if they had never seen the hero. But what
+ * they have taken from it they keep.
+ */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY }) =>
-    createFoe(kind, id, homeX, homeY),
-  )
+  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
+    ...createFoe(kind, id, homeX, homeY),
+    purse,
+  }))
 
 /** Keeps a foe off the edge of its room. Doors are for heroes. */
 const keepInside = (foe: Foe, grid: Grid) => {
