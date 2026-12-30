@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
-import { paintAhead } from "./glass/part"
+import { paintAhead, preloadGlass } from "./glass/part"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
@@ -11,7 +11,7 @@ import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
-import { createThingsView } from "./things"
+import { createThingsView, dangerGlass } from "./things"
 
 type View = Readonly<{
   /** Called after each step of the game, to show what happened in it. */
@@ -23,6 +23,7 @@ type View = Readonly<{
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage): View => {
+  preloadGlass(dangerGlass)
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()

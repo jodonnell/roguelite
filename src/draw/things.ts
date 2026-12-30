@@ -4,7 +4,6 @@ import type { Prop } from "@/src/sim/props"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { preloadGlass } from "./glass/part"
 import { createCrowd } from "./things/crowd"
 import { lootGlass } from "./things/loot"
 import { propGlass } from "./things/props"
@@ -32,11 +31,12 @@ const FLAMES = [
 /** Coins that are worth more than this are bigger. */
 const SMALL_VALUE = 9
 
+/** What hurts: it has to be painted before all else. */
+export const dangerGlass = [...Object.values(shotGlass), flame]
+
 /** Jars, chests, gold and all that flies, in stained glass. */
 export const createThingsView = (): ThingsView => {
   const glows = new Graphics()
-  // What hurts has to be seen first.
-  preloadGlass([...Object.values(shotGlass), flame])
   const crowd = createCrowd([
     ...Object.values(propGlass).flat(),
     ...Object.values(lootGlass),
