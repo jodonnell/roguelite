@@ -34,7 +34,7 @@ const FLOOR = `
 ################################
 ################################
 `
-const names: HeroName[] = ["bellguard", "foxglove"]
+const names: HeroName[] = ["bellguard", "foxglove", "miller"]
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
