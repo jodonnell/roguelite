@@ -105,21 +105,27 @@ const rise = (body: Body, grid: Grid) => {
   body.vy = 0
 }
 
-const holds = (body: Body, grid: Grid, row: number, from: number): boolean => {
+const holds = (
+  body: Body,
+  grid: Grid,
+  row: number,
+  from: number,
+  isFlying: boolean,
+): boolean => {
   const { left, right } = boxOf(body)
-  const wasAbove = from <= row * CELL + TINY
+  const isHeld = !isFlying && from <= row * CELL + TINY
   for (let column = firstCell(left); column <= lastCell(right); column += 1) {
     const cell = cellAt(grid, column, row)
-    if (cell === "solid" || (cell === "platform" && wasAbove)) return true
+    if (cell === "solid" || (cell === "platform" && isHeld)) return true
   }
   return false
 }
 
-const fall = (body: Body, grid: Grid) => {
+const fall = (body: Body, grid: Grid, isFlying: boolean) => {
   const from = body.y
   body.y += body.vy
   const row = lastCell(body.y)
-  if (!holds(body, grid, row, from)) return
+  if (!holds(body, grid, row, from, isFlying)) return
   body.y = row * CELL
   body.vy = 0
   body.isGrounded = true
@@ -132,12 +138,17 @@ export const holdStill = (body: Body) => {
 }
 
 /** Moves a body by its speed, and stops it at what is solid. */
-export const moveBody = (body: Body, grid: Grid): { hitWall: boolean } => {
+export const moveBody = (
+  body: Body,
+  grid: Grid,
+  /** Then no platform holds it. */
+  isFlying = false,
+): { hitWall: boolean } => {
   holdStill(body)
   body.isGrounded = false
   const hitWall = moveAcross(body, grid)
   if (body.vy < 0) rise(body, grid)
-  else fall(body, grid)
+  else fall(body, grid, isFlying)
   return { hitWall }
 }
 

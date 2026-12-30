@@ -1,0 +1,60 @@
+import { launch } from "@/src/sim/shots"
+import { type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+
+const NOTICES = 1000
+const IDLE_STEPS = 40
+const WINDUP_STEPS = 42
+const STRIKE_STEPS = 16
+const REST_STEPS = 60
+const BLOT_GRAVITY = 0.45
+const BLOT_SPEED = 12
+/** A blot is in the air for at least this long, so that it can be seen. */
+const LEAST_FLIGHT = 36
+
+/** An inkpot on two feet that flings its own ink, high and far. */
+export const sloshpot: FoeKind = {
+  name: "Sloshpot",
+  mark: "s",
+  width: 76,
+  height: 78,
+  health: 20,
+  weight: 1.4,
+  touch: 8,
+  act(foe, run) {
+    const way = wayToHero(foe, run)
+    if (foe.isGrounded) foe.vx = 0
+    switch (foe.mood) {
+      case "idle":
+        turnToHero(foe, run)
+        if (foe.moodSteps > IDLE_STEPS && way.distance < NOTICES) {
+          setMood(foe, "windup")
+        }
+        break
+      case "windup":
+        turnToHero(foe, run)
+        if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
+        break
+      case "strike":
+        if (foe.moodSteps === 1) {
+          const y = foe.y - foe.height
+          const steps = Math.max(LEAST_FLIGHT, way.distance / BLOT_SPEED)
+          const down = run.hero.y - run.hero.height / 2 - y
+          launch(run, {
+            look: "blot",
+            size: 34,
+            damage: 14,
+            gravity: BLOT_GRAVITY,
+            x: foe.x,
+            y,
+            vx: way.x / steps,
+            vy: down / steps - (BLOT_GRAVITY * steps) / 2,
+          })
+        }
+        if (foe.moodSteps >= STRIKE_STEPS) setMood(foe, "rest")
+        break
+      case "rest":
+        if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
+        break
+    }
+  },
+}

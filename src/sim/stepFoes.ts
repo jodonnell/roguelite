@@ -29,6 +29,8 @@ export const createFoe = (
     health,
     mood: "idle",
     moodSteps: 0,
+    aimX: 0,
+    aimY: 0,
     stunSteps: 0,
     hitWall: false,
   }
@@ -37,14 +39,16 @@ export const createFoe = (
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
+    const kind = kindOf(foe.kind)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
+      if (kind.flies) foe.vy *= STUN_BRAKING
     } else {
       foe.moodSteps += 1
-      kindOf(foe.kind).act(foe, run)
+      kind.act(foe, run)
     }
-    foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
-    foe.hitWall = moveBody(foe, grid).hitWall
+    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
+    foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
   }
 }

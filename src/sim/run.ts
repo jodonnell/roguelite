@@ -9,6 +9,7 @@ import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
+import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 
@@ -35,6 +36,7 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
+    shots: [],
     freeze: 0,
     ending: null,
     endingSteps: 0,
@@ -54,12 +56,13 @@ export const stepRun = (run: Run, input: Input) => {
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
-    for (const body of [hero, ...foes]) holdStill(body)
+    for (const body of [hero, ...foes, ...run.shots]) holdStill(body)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
   strike(run)
   stepFoes(run)
+  stepShots(run)
   touchFoes(run)
   touchSpikes(run)
   goThroughDoors(run)

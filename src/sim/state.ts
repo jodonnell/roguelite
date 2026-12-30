@@ -4,6 +4,7 @@ import type { Foe } from "./foes/foe"
 import type { Grid } from "./grid"
 import type { Hero } from "./hero"
 import type { Side } from "./rooms/template"
+import type { Shot } from "./shots"
 import type { Stats } from "./stats"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
@@ -25,6 +26,7 @@ export type Run = {
   at: number
   enteredBy: Side | null
   hero: Hero
+  shots: Shot[]
   /** Steps for which all stands still, so that a blow is felt. */
   freeze: number
   /** How it ended, and for how many steps it has been over. */

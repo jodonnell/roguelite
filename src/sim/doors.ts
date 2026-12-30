@@ -43,6 +43,7 @@ const placeAt = (run: Run, side: Side) => {
 const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   run.at = room
   run.enteredBy = enteredBy
+  run.shots = []
   run.rooms[room].isVisited = true
   placeAt(run, enteredBy)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })

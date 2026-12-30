@@ -19,6 +19,9 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
+  /** Where it has taken aim: the way there, one long. */
+  aimX: number
+  aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
   /** Whether a wall stopped it in its last step. */
@@ -37,6 +40,8 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** It has no weight in the air, and flies through platforms. */
+  flies?: boolean
   /** Decides what it does in a step: its mood and its speed. */
   act: (foe: Foe, run: Run) => void
 }>
@@ -48,6 +53,17 @@ export type FoeKind = Readonly<{
 export const setMood = (foe: Foe, mood: Mood) => {
   foe.mood = mood
   foe.moodSteps = 0
+}
+
+export const turnToHero = (foe: Foe, { hero }: Run) => {
+  foe.facing = hero.x < foe.x ? -1 : 1
+}
+
+/** The way to the middle of the hero, and how far it is. */
+export const wayToHero = (foe: Foe, { hero }: Run) => {
+  const x = hero.x - foe.x
+  const y = hero.y - hero.height / 2 - (foe.y - foe.height / 2)
+  return { x, y, distance: Math.hypot(x, y) }
 }
 
 /** Walks to and fro, and turns at walls and ledges. */

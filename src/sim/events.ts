@@ -1,5 +1,6 @@
 import type { Direction } from "./body"
 import type { FoeName } from "./foes"
+import type { ShotLook } from "./shots"
 
 /** What happened in a step, for whoever shows it. The rules never read these. */
 export type GameEvent = Readonly<
@@ -9,6 +10,7 @@ export type GameEvent = Readonly<
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     | { type: "heroHurt"; damage: number }
+    | { type: "burst"; shot: ShotLook }
     | { type: "dash"; direction: Direction }
   )
 >

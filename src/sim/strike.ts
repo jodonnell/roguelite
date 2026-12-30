@@ -4,6 +4,7 @@ import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
+import { cutShots } from "./stepShots"
 
 /** A swing also gets what is just over the head, and close behind the hand. */
 const SWING_OVER = 50
@@ -64,6 +65,7 @@ export const strike = (run: Run) => {
   const { hero, stats } = run
   if (isPlunging(hero)) plunge(run)
   const box = swingBox(hero, stats)
+  if (box) cutShots(run, box)
   if (!box || !hitIn(run, box, stats.damage)) return
   if (hero.isGrounded) hero.vx = -hero.facing * RECOIL
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
