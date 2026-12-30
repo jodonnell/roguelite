@@ -55,7 +55,7 @@ const rowOf = (
     else pips.stroke({ color: DIM, width: 3 })
   }
   if (isChosen) {
-    const x = middle - 330
+    const x = name.x - name.width - 44
     pips.poly([x, y - 13, x + 20, y, x, y + 13]).fill(GOLD)
   }
   return new Container({ children: [pips, name] })
@@ -86,7 +86,8 @@ const signOf = ({ levels, isMuted }: Volume): Container => {
     size: 34,
   })
   const sign = new Container({ children: [g, level] })
-  sign.position.set(STAGE_WIDTH - 144, STAGE_HEIGHT - 66)
+  sign.scale.set(0.8)
+  sign.position.set(STAGE_WIDTH - 104, STAGE_HEIGHT - 44)
   return sign
 }
 
