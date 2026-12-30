@@ -91,7 +91,8 @@ const signOf = ({ levels, isMuted }: Volume): Container => {
   return sign
 }
 
-const HINT = "Volume: arrows, or - and +     Mute: M"
+/** Not "+", as that takes Shift on many keyboards, which is the key of a dash. */
+const HINT = "Volume: arrows, or - and =     Mute: M"
 
 /** How loud it is: a sign in the corner, and two rows where a run is paused. */
 export const createVolumeView = (): VolumeView => {
