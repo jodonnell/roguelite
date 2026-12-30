@@ -21,6 +21,7 @@ import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
 import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
+import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
 import { sunkenKitchen } from "./sunkenKitchen"
@@ -56,6 +57,7 @@ export const rooms = {
   paperVault,
   porch,
   ribbonShelves,
+  scullery,
   spikeWell,
   splitPantry,
   sunkenKitchen,
