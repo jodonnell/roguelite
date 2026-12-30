@@ -38,8 +38,8 @@ const running = (stride: number): Change => {
   }
 }
 
-/** The stone takes a moment to get going, and then nothing stops it. */
-const heave = (part: number) => 1 - (1 - part) ** 4
+/** It is on what it hits in the first step that cuts, and then goes on slowly. */
+const heave = (part: number) => 1 - (1 - part) ** 7
 
 const moves: Partial<Moves> = {
   idle: (time) => {
@@ -139,7 +139,7 @@ const moves: Partial<Moves> = {
           tall: 1.03,
           bodyX: 8,
           bodyTurn: 0.04,
-          ...holdBoth(66, -92, -0.55 - Math.PI * 2),
+          ...holdBoth(68, -90, -0.5 - Math.PI * 2),
           nearLegX: 42,
           nearLegTurn: -0.3,
           farLegX: -40,

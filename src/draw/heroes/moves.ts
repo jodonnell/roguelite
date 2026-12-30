@@ -498,6 +498,49 @@ export const moodOf = ({ hero, ending }: Run): Mood => {
   return hero.move === "free" ? "calm" : "fierce"
 }
 
+/**
+ * Where a place on a weapon is, with the feet at 0, 0. It is held at 0, 0 of its
+ * own, and points along its x axis.
+ */
+export const placeOnWeapon = (
+  { lean, tall, y, bodyX, bodyY, bodyTurn, ...pose }: HeroPose,
+  hip: number,
+  along: number,
+  aside = 0,
+): Readonly<{ x: number; y: number }> => {
+  const { weaponX, weaponY, weaponTurn } = pose
+  const turn = weaponTurn + bodyTurn
+  const upper = weaponY + hip
+  const upperX =
+    bodyX +
+    weaponX * Math.cos(bodyTurn) -
+    upper * Math.sin(bodyTurn) +
+    Math.cos(turn) * along -
+    Math.sin(turn) * aside
+  const upperY =
+    bodyY -
+    hip +
+    weaponX * Math.sin(bodyTurn) +
+    upper * Math.cos(bodyTurn) +
+    Math.sin(turn) * along +
+    Math.cos(turn) * aside
+  // Stretching comes first, and then it is turned about the feet.
+  const wide = upperX / tall
+  const high = upperY * tall
+  return {
+    x: wide * Math.cos(lean) - high * Math.sin(lean),
+    y: y + wide * Math.sin(lean) + high * Math.cos(lean),
+  }
+}
+
+/** The same pose, as if the weapon in the far hand was the only one. */
+export const farHandOf = <Pose extends HeroPose>(pose: Pose): Pose => ({
+  ...pose,
+  weaponX: pose.farHandX,
+  weaponY: pose.farHandY,
+  weaponTurn: pose.farWeaponTurn,
+})
+
 /** How far the tip may go into the ground, and how short a weapon may look. */
 const TIP_DEPTH = 8
 const LEAST_LENGTH = 0.25
@@ -507,25 +550,12 @@ const LEAST_LENGTH = 0.25
  * ground: it seems to tilt towards whoever is watching.
  */
 export const weaponLengthOf = (
-  { lean, tall, y, bodyX, bodyY, bodyTurn, ...pose }: HeroPose,
+  pose: HeroPose,
   length: number,
   hip: number,
 ): number => {
-  const { weaponX, weaponY, weaponTurn } = pose
-  const upper = weaponY + hip
-  const handX =
-    bodyX + weaponX * Math.cos(bodyTurn) - upper * Math.sin(bodyTurn)
-  const handY =
-    bodyY - hip + weaponX * Math.sin(bodyTurn) + upper * Math.cos(bodyTurn)
-  const turn = weaponTurn + bodyTurn
-  // Stretching comes first, and then it is turned about the feet.
-  const heightOf = (px: number, py: number) =>
-    -y - ((px / tall) * Math.sin(lean) + py * tall * Math.cos(lean))
-  const hand = heightOf(handX, handY)
-  const tip = heightOf(
-    handX + Math.cos(turn) * length,
-    handY + Math.sin(turn) * length,
-  )
+  const hand = -placeOnWeapon(pose, hip, 0).y
+  const tip = -placeOnWeapon(pose, hip, length).y
   if (tip >= -TIP_DEPTH) return 1
   return Math.max(LEAST_LENGTH, (hand + TIP_DEPTH) / (hand - tip))
 }

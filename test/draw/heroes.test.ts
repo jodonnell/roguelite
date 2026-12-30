@@ -1,11 +1,17 @@
 import { heroLooks } from "@/src/draw/heroes"
-import { createFigure, type HeroGlass } from "@/src/draw/heroes/figure"
+import {
+  anatomyOf,
+  createFigure,
+  type HeroGlass,
+} from "@/src/draw/heroes/figure"
 import {
   aimOf,
   cutOf,
+  farHandOf,
   type HeroNumber,
   type HeroPose,
   MOVES,
+  placeOnWeapon,
   standingAs,
 } from "@/src/draw/heroes/moves"
 import { createPoser } from "@/src/draw/pose"
@@ -89,6 +95,30 @@ describe.each(names)("the %s", (name) => {
       }
     },
   )
+
+  it("is as far as it hits in the first step of each cut", () => {
+    const { run, glass, phase, pose, step } = follow(name)
+    const { scale, hip } = anatomyOf(glass)
+    const { reach } = heroes[name].stats
+    // The glass goes on a little after the tip, and the hero in the next step.
+    const [least, most] = [reach * 0.9, reach * 1.2]
+    for (let i = 0; i < 20; i += 1) step()
+    for (let swing = 0; swing < 2; swing += 1) {
+      step({ attack: true })
+      while (phase() !== "active") step()
+      for (let now = cutOf(run); now; now = cutOf(run)) {
+        if (now.at === 0) {
+          const isFar = now.cut % 2 === 1 && glass.farWeapon !== undefined
+          const held = isFar ? farHandOf(pose()) : pose()
+          const tip = placeOnWeapon(held, hip, glass.weaponLength)
+          expect.soft(tip.x * scale).toBeGreaterThan(least)
+          expect.soft(tip.x * scale).toBeLessThan(most)
+        }
+        step()
+      }
+      while (phase()) step()
+    }
+  })
 
   it("reaches about as far as it hits", () => {
     const { reach, windup, active } = heroes[name].stats

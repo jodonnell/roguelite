@@ -139,7 +139,7 @@ const moves: Partial<Moves> = {
           lean: 0.02,
           tall: 1.08,
           bodyX: 10,
-          ...hold(66, -100, -0.7 - Math.PI * 2),
+          ...hold(76, -98, -0.6 - Math.PI * 2),
           farHandX: -54,
           farHandY: -52,
           nearLegX: 14,

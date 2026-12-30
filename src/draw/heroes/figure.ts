@@ -15,6 +15,7 @@ import {
   type HeroNumber,
   type HeroPose,
   cutOf,
+  farHandOf,
   type Mood,
   moodOf,
   type Moves,
@@ -99,6 +100,10 @@ type Frame = Readonly<Record<HeroNumber | "wide", number>>
 /** What can go all the way round. */
 const TURNING = ["weaponTurn", "farWeaponTurn"] as const
 
+export const anatomyOf = ({ anatomy }: HeroGlass): Anatomy => ({
+  ...ANATOMY,
+  ...anatomy,
+})
 const movesOf = ({ moves }: HeroGlass): Moves => ({ ...MOVES, ...moves })
 const restOf = (glass: HeroGlass): Frame => ({
   ...standingAs(movesOf(glass)),
@@ -125,7 +130,7 @@ const partOf = (glass: Glass | undefined): Part =>
 
 /** The parts, joined together, and put into any pose. */
 const joinParts = (glass: HeroGlass) => {
-  const anatomy = { ...ANATOMY, ...glass.anatomy }
+  const anatomy = anatomyOf(glass)
   const { scale, hip, leg, neck, hanging } = anatomy
   const nearLeg = partOf(glass.nearLeg)
   const farLeg = partOf(glass.farLeg)
@@ -253,17 +258,11 @@ const joinParts = (glass: HeroGlass) => {
       weapon.view.rotation = frame.weaponTurn
       farWeapon.view.position.set(frame.farHandX, frame.farHandY)
       farWeapon.view.rotation = frame.farWeaponTurn
-      const far = {
-        ...frame,
-        weaponX: frame.farHandX,
-        weaponY: frame.farHandY,
-        weaponTurn: frame.farWeaponTurn,
-      }
       const looks = (pose: HeroPose) =>
         isGrounded ? weaponLengthOf(pose, glass.weaponLength, hip) : 1
       weapon.view.scale.x = looks(frame)
       // It is the other way up in the other hand.
-      farWeapon.view.scale.set(looks(far), -1)
+      farWeapon.view.scale.set(looks(farHandOf(frame)), -1)
       reach(
         nearArm.view,
         anatomy.nearShoulder,
