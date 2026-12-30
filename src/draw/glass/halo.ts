@@ -1,0 +1,62 @@
+import { CanvasSource, Sprite, Texture } from "pixi.js"
+import { curveThrough, type Glass } from "./paintPart"
+
+/** It is soft, so it needs few pixels: this many to a unit. */
+const RESOLUTION = 0.5
+/** How far the glow reaches, and how many layers it is made of. */
+const REACH = 28
+const LAYERS = 12
+/** As far as this it is solid, so that it is seen before a bright wall too. */
+const SOLID = 5
+
+type Halo = Readonly<{ texture: Texture; left: number; top: number }>
+const halos = new Map<Glass, Halo>()
+
+const makeHalo = (glass: Glass): Halo => {
+  const curves = glass.map(({ points, isSharp }) =>
+    isSharp ? points : curveThrough(points),
+  )
+  const all = curves.flat()
+  const across = all.filter((_, i) => i % 2 === 0)
+  const down = all.filter((_, i) => i % 2 === 1)
+  const left = Math.floor(Math.min(...across) - REACH)
+  const top = Math.floor(Math.min(...down) - REACH)
+  const canvas = document.createElement("canvas")
+  canvas.width = Math.ceil((Math.max(...across) + REACH - left) * RESOLUTION)
+  canvas.height = Math.ceil((Math.max(...down) + REACH - top) * RESOLUTION)
+  const context = canvas.getContext("2d")
+  if (context) {
+    context.scale(RESOLUTION, RESOLUTION)
+    context.translate(-left, -top)
+    context.lineJoin = "round"
+    context.beginPath()
+    for (const curve of curves) {
+      for (let i = 0; i < curve.length; i += 2) {
+        if (i === 0) context.moveTo(curve[0], curve[1])
+        else context.lineTo(curve[i], curve[i + 1])
+      }
+      context.closePath()
+    }
+    context.strokeStyle = context.fillStyle = "#fff"
+    for (let layer = 0; layer <= LAYERS; layer += 1) {
+      const part = layer / LAYERS
+      context.lineWidth = 2 * (REACH + (SOLID - REACH) * part)
+      context.globalAlpha = part === 1 ? 1 : 0.04 + part * 0.14
+      context.stroke()
+    }
+    context.fill()
+  }
+  const source = new CanvasSource({ resource: canvas, resolution: RESOLUTION })
+  return { texture: new Texture({ source }), left, top }
+}
+
+/**
+ * A glow around a piece of glass, to lie behind it. It is white: tint it. Each is
+ * made once, and takes well under a millisecond.
+ */
+export const createHalo = (glass: Glass): Sprite => {
+  const known = halos.get(glass) ?? makeHalo(glass)
+  halos.set(glass, known)
+  const { texture, left, top } = known
+  return new Sprite({ texture, x: left, y: top })
+}

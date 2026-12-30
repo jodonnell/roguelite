@@ -119,7 +119,7 @@ const channelsOf = (color: string) =>
   [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)
 
 /** Points along a closed curve through these ones. */
-const curveThrough = (points: readonly number[]): number[] => {
+export const curveThrough = (points: readonly number[]): number[] => {
   const count = points.length / 2
   const at = (i: number, axis: number) =>
     points[((i + count) % count) * 2 + axis]
