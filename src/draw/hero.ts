@@ -33,6 +33,12 @@ const UP_SWING = { from: 1.1, to: -1.9 }
 /** For how many steps the arc is still seen after the swing. */
 const TRAIL_STEPS = 7
 
+/**
+ * The blade is drawn this many steps ahead: a hit stops everything in the first
+ * step that cuts, and by then the blade has to be seen on what it hits.
+ */
+const CUT_AHEAD = 1.5
+
 const easeOut = (part: number) => 1 - (1 - part) ** 3
 
 export const createHeroView = (): HeroView => {
@@ -81,7 +87,8 @@ export const createHeroView = (): HeroView => {
       return { angle: mix(REST_ANGLE, from, steps / windup), arc: null }
     }
     const isCutting = phase === "active"
-    const done = isCutting ? easeOut((steps - windup) / active) : 1
+    const cutSteps = Math.min(active, steps - windup + CUT_AHEAD)
+    const done = isCutting ? easeOut(cutSteps / active) : 1
     const after = Math.max(0, steps - windup - active)
     const cut = mix(from, to, done)
     const back = Math.min(1, after / recovery) ** 2
