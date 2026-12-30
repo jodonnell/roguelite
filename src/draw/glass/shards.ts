@@ -14,6 +14,8 @@ type Throw = Readonly<{
   gravity?: number
   /** For about how many steps it lasts. */
   life?: number
+  /** It has flown for so many steps already, to be seen while all stands still. */
+  headStart?: number
 }>
 
 type Shards = Readonly<{
@@ -102,16 +104,19 @@ export const createShards = (): Shards => {
         size = 15,
         gravity = GRAVITY,
         life = 33,
+        headStart = 0,
       },
     ) {
       for (let i = 0; i < count; i += 1) {
         const way = Math.random() * Math.PI * 2
         const fast = chance(0.2, 1) * speed
+        const across = vx * chance(0.3, 1.3) + Math.cos(way) * fast
+        const down = vy * chance(0.3, 1.3) + Math.sin(way) * fast
         shards.push({
-          x,
-          y,
-          vx: vx * chance(0.3, 1.3) + Math.cos(way) * fast,
-          vy: vy * chance(0.3, 1.3) + Math.sin(way) * fast,
+          x: x + across * headStart,
+          y: y + down * headStart,
+          vx: across,
+          vy: down,
           corners: cutCorners(size * chance(0.6, 1.2)),
           color: colors[i % colors.length],
           gravity,

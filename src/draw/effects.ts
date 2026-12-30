@@ -145,7 +145,7 @@ export const createEffects = (): Effects => {
       case "wardBroke":
         ring(event, 110, MINT)
         glow(event, 170, "#5ad8d0")
-        burst(event, { count: 18, colors: MINT, speed: 11 })
+        burst(event, { count: 18, colors: MINT, speed: 11, headStart: 2 })
         shakeBy(7)
         break
       case "foeHit": {
@@ -160,6 +160,7 @@ export const createEffects = (): Effects => {
             vy: -4,
             speed: 8,
             size: 11,
+            headStart: 2,
           })
         }
         tag(x, y - 60, String(Math.round(event.damage)), WHITE)
@@ -179,6 +180,7 @@ export const createEffects = (): Effects => {
           speed: isBoss ? 22 : 13,
           size: isBoss ? 24 : 17,
           life: isBoss ? 60 : 36,
+          headStart: 2,
         })
         if (isBoss) finale = { at: { x, y }, steps: FINALE_STEPS }
         shakeBy(isBoss ? MOST_SHAKE : 15)

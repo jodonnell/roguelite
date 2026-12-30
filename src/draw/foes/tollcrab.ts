@@ -198,6 +198,7 @@ const allLegs = (
 /** An old crab that lives in a cracked bell, and tolls it for whoever comes. */
 export const tollcrab: FoeGlass = {
   high: 210,
+  scatters: 2.4,
   parts: {
     ...legParts(BACK_LEGS, "back", mirrored(leg)),
     ...legParts(FRONT_LEGS, "front", leg),

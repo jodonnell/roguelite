@@ -95,7 +95,7 @@ export const createRings = (): Rings => {
   return {
     view,
     ring({ x, y }, reach, colors) {
-      rings.push({ x, y, reach, colors, turn: Math.random() * 6, age: 0 })
+      rings.push({ x, y, reach, colors, turn: Math.random() * 6, age: 1.5 })
     },
     glow({ x, y }, reach, color) {
       const sprite = spare.pop() ?? glowing.addChild(createGlow())
@@ -120,7 +120,7 @@ export const createRings = (): Rings => {
       drawing.clear()
       for (const ring of rings) drawRing(ring, alpha)
       for (const { sprite, age } of glows) {
-        sprite.alpha = 0.85 * Math.max(0, 1 - (age + alpha) / GLOW_LIFE) ** 1.6
+        sprite.alpha = 0.5 * Math.max(0, 1 - (age + alpha) / GLOW_LIFE) ** 1.6
       }
     },
     clear() {

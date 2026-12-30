@@ -65,6 +65,12 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(0.95 + Math.sin(time * 0.5) * 0.15)
     },
+    shatter(direction: number) {
+      warning.visible = false
+      ward.visible = false
+      figure.shatter(direction)
+    },
+    scatter: figure.scatter,
     destroy() {
       figure.destroy()
       view.destroy({ children: true })
@@ -82,6 +88,9 @@ export const createFoesView = (): FoesView => {
   const pendulums = createPendulumsView()
   view.addChild(pendulums.view)
   const views = new Map<Foe, FoeView>()
+  /** Those that are falling apart. */
+  let fallen: FoeView[] = []
+  let shown: Readonly<{ run: Run; at: number }> | null = null
 
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
@@ -95,11 +104,26 @@ export const createFoesView = (): FoesView => {
   return {
     view,
     step(run) {
-      const { foes } = run.rooms[run.at]
+      const { foes, grid } = run.rooms[run.at]
+      const isHere = shown?.run === run && shown.at === run.at
+      shown = { run, at: run.at }
       for (const [foe, foeView] of views) {
         if (foes.includes(foe)) continue
-        foeView.destroy()
         views.delete(foe)
+        const fall = run.events.find(
+          (event) => event.type === "foeFell" && event.kind === foe.kind,
+        )
+        if (isHere && fall?.type === "foeFell") {
+          foeView.shatter(fall.direction)
+          fallen.push(foeView)
+        } else foeView.destroy()
+      }
+      if (!isHere || run.freeze === 0) {
+        fallen = fallen.filter((foeView) => {
+          if (isHere && foeView.scatter(grid)) return true
+          foeView.destroy()
+          return false
+        })
       }
       for (const event of run.events) {
         if (event.type !== "foeHit") continue
