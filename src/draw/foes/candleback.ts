@@ -36,11 +36,11 @@ const flame: Glass = [
 
 /** Where the candles stand, and how tall they are. */
 const CANDLES = [
-  [-62, -58, 30],
-  [-36, -86, 42],
-  [0, -102, 54],
-  [38, -94, 38],
-  [64, -72, 26],
+  [-66, -84, 30],
+  [-38, -112, 38],
+  [0, -128, 44],
+  [38, -116, 36],
+  [64, -88, 26],
 ] as const
 
 const flames = Object.fromEntries(
@@ -76,6 +76,7 @@ const EYES = {
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
   scale: 0.52,
+  high: 116,
   parts: {
     ...Object.fromEntries(
       LEGS.map((x, i) => [`leg${i}`, { at: [x, -38], glass: leg } as const]),
