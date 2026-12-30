@@ -30,7 +30,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
   const high = look.high ?? kindOf(kind).height
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
-    children: [createHalo(warningGlass), createPart(warningGlass).view],
+    children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
   })
   const ward = new Container({
     children: [

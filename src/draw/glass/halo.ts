@@ -3,7 +3,7 @@ import { curveThrough, type Glass } from "./paintPart"
 
 /** It is soft, so it needs few pixels: this many to a unit. */
 const RESOLUTION = 0.5
-/** How far the glow reaches, and how many layers it is made of. */
+/** How far the glow reaches if nothing else is said, and how many layers it has. */
 const REACH = 28
 const LAYERS = 12
 /** As far as this it is solid, so that it is seen before a bright wall too. */
@@ -12,18 +12,18 @@ const SOLID = 5
 type Halo = Readonly<{ texture: Texture; left: number; top: number }>
 const halos = new Map<Glass, Halo>()
 
-const makeHalo = (glass: Glass): Halo => {
+const makeHalo = (glass: Glass, reach: number): Halo => {
   const curves = glass.map(({ points, isSharp }) =>
     isSharp ? points : curveThrough(points),
   )
   const all = curves.flat()
   const across = all.filter((_, i) => i % 2 === 0)
   const down = all.filter((_, i) => i % 2 === 1)
-  const left = Math.floor(Math.min(...across) - REACH)
-  const top = Math.floor(Math.min(...down) - REACH)
+  const left = Math.floor(Math.min(...across) - reach)
+  const top = Math.floor(Math.min(...down) - reach)
   const canvas = document.createElement("canvas")
-  canvas.width = Math.ceil((Math.max(...across) + REACH - left) * RESOLUTION)
-  canvas.height = Math.ceil((Math.max(...down) + REACH - top) * RESOLUTION)
+  canvas.width = Math.ceil((Math.max(...across) + reach - left) * RESOLUTION)
+  canvas.height = Math.ceil((Math.max(...down) + reach - top) * RESOLUTION)
   const context = canvas.getContext("2d")
   if (context) {
     context.scale(RESOLUTION, RESOLUTION)
@@ -40,7 +40,7 @@ const makeHalo = (glass: Glass): Halo => {
     context.strokeStyle = context.fillStyle = "#fff"
     for (let layer = 0; layer <= LAYERS; layer += 1) {
       const part = layer / LAYERS
-      context.lineWidth = 2 * (REACH + (SOLID - REACH) * part)
+      context.lineWidth = 2 * (reach + (SOLID - reach) * part)
       context.globalAlpha = part === 1 ? 1 : 0.04 + part * 0.14
       context.stroke()
     }
@@ -54,8 +54,8 @@ const makeHalo = (glass: Glass): Halo => {
  * A glow around a piece of glass, to lie behind it. It is white: tint it. Each is
  * made once, and takes well under a millisecond.
  */
-export const createHalo = (glass: Glass): Sprite => {
-  const known = halos.get(glass) ?? makeHalo(glass)
+export const createHalo = (glass: Glass, reach = REACH): Sprite => {
+  const known = halos.get(glass) ?? makeHalo(glass, reach)
   halos.set(glass, known)
   const { texture, left, top } = known
   return new Sprite({ texture, x: left, y: top })
