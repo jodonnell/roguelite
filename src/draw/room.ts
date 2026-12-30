@@ -4,6 +4,7 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
+  RendererType,
 } from "pixi.js"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -117,6 +118,10 @@ export const createRoomView = (): RoomView => {
   /** The rooms behind the doors, and the one that the filter shows. */
   let nextKeys: string[] = []
   let boundKey = ""
+  /** The rooms of this run that have been alight: they stay so. */
+  const litRooms = new Set<number>()
+  /** Only WebGL can show the glass. */
+  let isPlain = false
 
   const sourcesOf = (key: string, painted: Painted) => {
     const known = sources.get(key)
@@ -148,10 +153,11 @@ export const createRoomView = (): RoomView => {
   const enter = (run: Run) => {
     if (shown?.run !== run) {
       painters.forget()
+      litRooms.clear()
       seed = castleSeed(run)
     }
     const { grid, fallen, color } = run.rooms[run.at]
-    const isClear = color >= 1 && fallen.length > 0
+    const isClear = litRooms.has(run.at) || (color >= 1 && fallen.length > 0)
     shown = {
       run,
       at: run.at,
@@ -176,14 +182,17 @@ export const createRoomView = (): RoomView => {
   /** Shows the glass as soon as it is painted. */
   const show = (run: Run, now: Shown) => {
     const painted = painters.get(now.key)
-    if (!painted || now.painted) return
+    if (!painted || now.painted || isPlain) return
     const { fallen, startColor } = run.rooms[run.at]
     const alight = createAlight(painted, startColor)
     now.painted = painted
     now.alight = alight
     // What came alight before the hero was here is so at once.
-    for (const { x, y } of fallen.slice(0, now.fallen)) {
-      alight.settle(x, y, now.isClear ? Infinity : SPREAD_REACH)
+    if (now.isClear) alight.settle(0, 0, Infinity)
+    else {
+      for (const { x, y } of fallen.slice(0, now.fallen)) {
+        alight.settle(x, y, SPREAD_REACH)
+      }
     }
     glass.showRoom(sourcesOf(now.key, painted), painted.sun)
     boundKey = now.key
@@ -199,6 +208,7 @@ export const createRoomView = (): RoomView => {
     now.fallen = fallen.length
     if (now.isClear || color < 1) return
     now.isClear = true
+    litRooms.add(run.at)
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
   }
@@ -228,6 +238,7 @@ export const createRoomView = (): RoomView => {
   }
 
   view.onRender = (renderer: Renderer) => {
+    isPlain = renderer.type !== RendererType.WEBGL
     if (!surface.visible) return
     fitScreen(renderer)
     // One map in a frame is little enough not to be felt.

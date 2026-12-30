@@ -1,75 +1,84 @@
-import { Graphics } from "pixi.js"
+import { Container, type PointData } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { GONE_STEPS, type Leaf } from "@/src/sim/leaves"
+import { findLeaves, GONE_STEPS, type Leaf } from "@/src/sim/leaves"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { INK } from "./look"
+import { createRibbon, preloadGlass } from "./glass/part"
+import { PAGE_MIDDLE, pageGlass } from "./things/page"
 
 type LeavesView = Readonly<{
-  view: Graphics
+  view: Container
   draw: (run: Run, alpha: number) => void
 }>
 
 /** For this long before it holds again, a leaf is seen to come back. */
 const COMING_STEPS = 30
-const THICK = 15
-const PAPER = "#fffaf0"
-const EDGE = "#d96a5b"
 /** How far it hangs down in the middle, just before it tears. */
 const SAG = 16
+/** A page bends at so many points. */
+const POINTS = 12
 
-const drawPage = (g: Graphics, leaf: Leaf, steps: number) => {
-  const isGiving = leaf.state === "giving"
-  const tremble = isGiving ? Math.sin(steps * 2.4) * 2.5 : 0
-  const sag = isGiving ? Math.min(SAG, steps * 0.5) : 0
-  const left = leaf.column * CELL + 3
-  const right = (leaf.column + leaf.length) * CELL - 3
-  const middle = (left + right) / 2 + tremble
-  const y = leaf.row * CELL + tremble / 2
-  // A page seen from its edge, with both of its corners curled up.
-  g.moveTo(left - 5, y - 9)
-    .quadraticCurveTo(left + 4, y + 2, left + 20, y)
-    .quadraticCurveTo(middle, y + sag * 2, right - 20, y)
-    .quadraticCurveTo(right - 4, y + 2, right + 5, y - 9)
-    .lineTo(right - 2, y + THICK)
-    .quadraticCurveTo(middle, y + THICK + sag * 2, left + 2, y + THICK)
-    .closePath()
-    .fill(PAPER)
-    .stroke({ color: INK, width: 5, join: "round" })
-  // Stitches along the fold tell it from a platform that holds.
-  for (let x = left + 26; x < right - 20; x += 24) {
-    const part = (x - left) / (right - left)
-    const down = sag * 4 * part * (1 - part)
-    g.moveTo(x, y + 8 + down)
-      .lineTo(x + 11, y + 8 + down)
-      .stroke({ color: EDGE, width: 5 })
+/** One leaf, as a page of glass that can bend. */
+const createPage = ({ column, row, length: cells }: Leaf) => {
+  const points: PointData[] = Array.from({ length: POINTS }, () => ({
+    x: 0,
+    y: 0,
+  }))
+  const { view, length } = createRibbon(pageGlass(cells), points)
+  const middle = (column + cells / 2) * CELL
+  const top = row * CELL + PAGE_MIDDLE
+
+  /** `wide` is how much of it is there, from its middle out. */
+  const bend = (wide: number, sag: number, tremble: number) => {
+    points.forEach((point, i) => {
+      const part = i / (POINTS - 1)
+      point.x = middle + (part - 0.5) * length * wide + tremble
+      point.y = top + sag * 4 * part * (1 - part) + tremble / 2
+    })
   }
-}
-
-/** The outline of a leaf that is about to be there, from its middle out. */
-const drawComing = (g: Graphics, leaf: Leaf, part: number) => {
-  const half = (leaf.length * CELL * part) / 2
-  const middle = (leaf.column + leaf.length / 2) * CELL
-  g.roundRect(middle - half, leaf.row * CELL, half * 2, THICK, 5)
-    .fill({ color: PAPER, alpha: part * 0.6 })
-    .stroke({ color: INK, width: 3, alpha: part })
+  return {
+    view,
+    show({ state }: Leaf, steps: number) {
+      const isGiving = state === "giving"
+      const coming =
+        state === "gone" ? 1 - (GONE_STEPS - steps) / COMING_STEPS : 1
+      view.visible = coming > 0
+      if (!view.visible) return
+      const there = Math.min(1, coming)
+      view.alpha = there === 1 ? 1 : there * 0.6
+      bend(
+        there,
+        isGiving ? Math.min(SAG, steps * 0.5) : 0,
+        isGiving ? Math.sin(steps * 2.4) * 2.5 : 0,
+      )
+    },
+  }
 }
 
 /** The leaves that are there now. The room is drawn once, but these change. */
 export const createLeavesView = (): LeavesView => {
-  const view = new Graphics()
+  const view = new Container()
+  let shown: readonly Leaf[] = []
+  let pages: ReturnType<typeof createPage>[] = []
+  const lengths = Object.values(rooms).flatMap(({ picture }) =>
+    findLeaves(readPicture(picture).grid).map(({ length }) => length),
+  )
+  preloadGlass([...new Set(lengths)].map(pageGlass))
+
   return {
     view,
     draw(run, alpha) {
-      view.clear()
-      for (const leaf of run.rooms[run.at].leaves) {
-        const steps = leaf.steps + (run.freeze > 0 ? 0 : alpha)
-        if (leaf.state !== "gone") {
-          drawPage(view, leaf, steps)
-          continue
-        }
-        const part = 1 - (GONE_STEPS - steps) / COMING_STEPS
-        if (part > 0) drawComing(view, leaf, Math.min(1, part))
+      const { leaves } = run.rooms[run.at]
+      if (leaves !== shown) {
+        for (const page of pages) page.view.destroy({ children: true })
+        shown = leaves
+        pages = leaves.map(createPage)
+        if (pages.length > 0) view.addChild(...pages.map((page) => page.view))
       }
+      leaves.forEach((leaf, i) => {
+        pages[i].show(leaf, leaf.steps + (run.freeze > 0 ? 0 : alpha))
+      })
     },
   }
 }
