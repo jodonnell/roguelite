@@ -18,6 +18,37 @@ const ECHO_FADE = 3.2
 /** How far to a side a sound at the edge of the room is heard. */
 const PAN_REACH = 0.6
 
+/** So much is left free for blows that fall together. */
+const HEADROOM = 0.6
+/** Up to here a sound is let through as it is, and from here on it is bent. */
+const BENT_FROM = 0.6
+/** Nothing gets louder than this: at 1, speakers would crackle. */
+const CEILING = 0.96
+/** What the ceiling can take, and by how many points its curve is drawn. */
+const MOST_LOUD = 4
+const CURVE_POINTS = 4097
+
+/**
+ * A soft ceiling. The limiter takes a moment to notice a blow, and lets the start
+ * of it through.
+ */
+const addCeiling = (from: AudioNode, to: AudioNode) => {
+  const { context } = from
+  const bend = CEILING - BENT_FROM
+  const curve = new Float32Array(CURVE_POINTS)
+  for (let i = 0; i < CURVE_POINTS; i += 1) {
+    const loud = ((i / (CURVE_POINTS - 1)) * 2 - 1) * MOST_LOUD
+    const over = Math.max(0, Math.abs(loud) - BENT_FROM)
+    const kept = Math.min(Math.abs(loud), BENT_FROM)
+    curve[i] = Math.sign(loud) * (kept + bend * Math.tanh(over / bend))
+  }
+  const shaper = context.createWaveShaper()
+  shaper.curve = curve
+  const fit = context.createGain()
+  fit.gain.value = 1 / MOST_LOUD
+  from.connect(fit).connect(shaper).connect(to)
+}
+
 /** Noise that dies away, which is what a clap in a stone hall leaves behind. */
 const hallOf = (context: BaseAudioContext): AudioBuffer => {
   const { sampleRate } = context
@@ -42,11 +73,14 @@ export const createOutput = (context: BaseAudioContext): Output => {
   limit.ratio.value = 12
   limit.attack.value = 0.002
   limit.release.value = 0.14
-  limit.connect(context.destination)
+  addCeiling(limit, context.destination)
+  const room = context.createGain()
+  room.gain.value = HEADROOM
+  room.connect(limit)
   const all = context.createGain()
   // It is silent until it is told how loud to be.
   all.gain.value = 0
-  all.connect(limit)
+  all.connect(room)
 
   const hall = context.createConvolver()
   hall.buffer = hallOf(context)

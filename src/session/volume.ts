@@ -20,7 +20,7 @@ export const MOST_VOLUME = 10
 export const VOLUME_ROWS: readonly VolumeRow[] = ["all", "music"]
 
 const KEY = "volume"
-const FIRST = { all: 7, music: 7, isMuted: false }
+const FIRST = { all: 8, music: 8, isMuted: false }
 
 const isLevel = (value: unknown): value is number =>
   Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST_VOLUME
