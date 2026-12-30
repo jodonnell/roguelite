@@ -3,7 +3,7 @@ import { bricks, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, type Spans, spansOf } from "./shapes"
 import { createSheet, type Sheet } from "./sheet"
-import { type Bay, cutNave, HUES } from "./walls"
+import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
 
@@ -254,7 +254,7 @@ const cutStone = (sheet: Sheet, cells: Cells) => {
   }
   sheet.lay(spans, {
     colors: STONE,
-    light: (x, y) => [0, 0.5, 0.34, 0.24, 0.18][depthAt(x, y)],
+    light: (x, y) => [0, 0.5, 0.38, 0.3, 0.25][depthAt(x, y)],
     unlit: 0.72,
     cut: bricks(118, CELL, 5),
     inner: 3.4,
@@ -288,6 +288,45 @@ const cutStone = (sheet: Sheet, cells: Cells) => {
       }
     }
   }
+}
+
+const MOST_ROSE = 2.6
+const LEAST_ROSE = 1.4
+/** So much of the stone around it stays plain. */
+const ROSE_EDGE = 1
+
+/** Finds the places for blind windows, wherever stone is thick, in cells. */
+const findRoses = ({ isSolid }: Cells) => {
+  const places: { x: number; y: number; reach: number }[] = []
+  /** Whether there is stone, and nothing else, so far around a place. */
+  const isThick = (x: number, y: number, reach: number) => {
+    const far = reach + ROSE_EDGE
+    for (let row = Math.floor(y - far); row < y + far; row += 1) {
+      for (let column = Math.floor(x - far); column < x + far; column += 1) {
+        if (!isSolid(column, row)) return false
+      }
+    }
+    return true
+  }
+  for (let y = 0; y <= ROOM_ROWS; y += 0.5) {
+    for (let x = 0; x <= ROOM_COLUMNS; x += 0.5) {
+      const inside = Math.min(x, y, ROOM_COLUMNS - x, ROOM_ROWS - y) - 0.4
+      let reach = Math.min(MOST_ROSE, inside)
+      while (reach >= LEAST_ROSE && !isThick(x, y, reach)) reach -= 0.2
+      if (reach >= LEAST_ROSE) places.push({ x, y, reach })
+    }
+  }
+  const aside = ({ x }: { x: number }) => Math.abs(x - ROOM_COLUMNS / 2)
+  places.sort((a, b) => b.reach - a.reach || aside(a) - aside(b))
+  const chosen: typeof places = []
+  for (const place of places) {
+    const isFree = chosen.every(
+      ({ x, y, reach }) =>
+        Math.hypot(x - place.x, y - place.y) > reach + place.reach + 0.9,
+    )
+    if (isFree) chosen.push(place)
+  }
+  return chosen
 }
 
 /** Bright gold on all that can be stood on. */
@@ -513,6 +552,16 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
   )
   cutSpikes(sheet, cells)
   cutStone(sheet, cells)
+  for (const { x, y, reach } of findRoses(cells)) {
+    cutBlindRose({
+      cut: sheet.cut,
+      hues,
+      seed,
+      x: x * CELL,
+      y: y * CELL,
+      reach: reach * CELL,
+    })
+  }
   cutPlatforms(sheet, cells)
   cutLips(sheet, cells)
 

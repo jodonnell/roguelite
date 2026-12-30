@@ -1,5 +1,5 @@
 import type { Cut } from "./cuts"
-import { bricks, shards } from "./cuts"
+import { bricks, fan, shards } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet } from "./shapes"
 import type { Cutter } from "./sheet"
@@ -177,4 +177,52 @@ export const cutNave = (options: NaveOptions) => {
       lead: 4,
     })
   }
+}
+
+type RoseOptions = Readonly<{
+  cut: Cutter
+  hues: Hues
+  seed: number
+  x: number
+  y: number
+  reach: number
+}>
+
+/** A blind window, let into thick stone. It has no light of its own. */
+export const cutBlindRose = (options: RoseOptions) => {
+  const { cut, hues, seed, x, y, reach } = options
+  const petals = [6, 8, 10][seed % 3]
+  const dim = { unlit: 0.7, inner: 2.2, lead: 4.5 }
+  const ring = (part: number) => ellipse(x, y, reach * part)
+  cut(ring(1), {
+    ...dim,
+    colors: ["#4a4290", "#54479a", "#43488c"],
+    light: 0.4,
+    cut: fan(x, y, petals * 2, [reach * 0.5]),
+    lead: 6,
+  })
+  cut(ring(0.82), {
+    ...dim,
+    colors: hues.deep,
+    light: 0.42,
+    cut: fan(x, y, petals, [reach * 0.5]),
+  })
+  for (let i = 0; i < petals; i += 1) {
+    const angle = ((i + 0.5) / petals) * Math.PI * 2
+    const far = reach * 0.56
+    cut(
+      ellipse(
+        x + Math.cos(angle) * far,
+        y + Math.sin(angle) * far,
+        reach * (1.45 / petals),
+      ),
+      { ...dim, colors: hues.niche, light: 0.36 },
+    )
+  }
+  cut(ring(0.27), {
+    ...dim,
+    colors: hues.column,
+    light: 0.36,
+    cut: fan(x, y, petals / 2, [reach * 0.1]),
+  })
 }
