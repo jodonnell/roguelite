@@ -1,10 +1,12 @@
-import { Container } from "pixi.js"
+import { Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import type { Glass } from "../glass/paint"
 import { createPart, createRibbon } from "../glass/part"
 import { createShards } from "../glass/shards"
+import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose } from "../pose"
 import { createSpring } from "../spring"
@@ -12,6 +14,7 @@ import { createSquash } from "../squash"
 import {
   type HeroNumber,
   type HeroPose,
+  isCutting,
   type Mood,
   moodOf,
   aimOf,
@@ -263,17 +266,24 @@ const STRIDE = 150
 /** How narrow it is while it turns round, and a step later. */
 const TURNING_WIDTH = 0.45
 const TURNED_WIDTH = 0.85
+/** The blade is cut into edges this far apart as it swings. */
+const EDGE_TURN = 0.15
+/** From where on the blade leaves light behind. */
+const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
 export const createFigure = (glass: HeroGlass): HeroFigure => {
   const parts = joinParts(glass)
+  const streaks = createStreaks()
   const shards = createShards()
   const view = new Container({
-    children: [parts.view, shards.view],
+    children: [streaks.view, parts.view, shards.view],
   })
-  const { bladeLight, ownColors } = glass
+  const { bladeLight, ownColors, weaponLength } = glass
+  const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
+  const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
 
   const poser = createPoser<HeroNumber>(standing)
   const drag = createDrag()
@@ -287,6 +297,55 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let sinceHurt = 1000
   let sinceTurn = 1000
   let facing = 0
+  /** Which blow, plunge or dash the last streak belongs to. */
+  let streakOf = ""
+
+  /** Where the blade is, somewhere between the last two steps. */
+  const bladeAt = ({ hero }: Run, alpha: number) => {
+    const { x, y } = placeOf(hero, alpha)
+    const frame = mixPose(was, now, alpha)
+    parts.pose(frame, hero.facing)
+    parts.view.position.set(x, y + frame.y * SCALE)
+    const place = (along: number): PointData => {
+      const { x: left, y: top } = view.toLocal(
+        { x: weaponLength * along, y: 0 },
+        parts.weapon,
+      )
+      return { x: left, y: top }
+    }
+    return { outer: place(1), inner: place(LIGHT_FROM) }
+  }
+
+  const leaveLight = (run: Run) => {
+    const { hero } = run
+    const { x, y, move } = hero
+    if (isCutting(run)) {
+      const name = `swing ${hero.swings}`
+      const isNew = streakOf !== name
+      if (isNew) streaks.begin(bladeLook)
+      streakOf = name
+      const turn = Math.abs(now.weaponTurn - was.weaponTurn)
+      const count = Math.max(1, Math.ceil(turn / EDGE_TURN))
+      for (let i = isNew ? 0 : 1; i <= count; i += 1) {
+        streaks.add(bladeAt(run, i / count))
+      }
+      return
+    }
+    if (move !== "dash" && !isPlunging(hero)) {
+      streakOf = ""
+      return
+    }
+    if (streakOf !== move) streaks.begin(bodyLook)
+    streakOf = move
+    streaks.add(
+      move === "dash"
+        ? { outer: { x, y: y - 128 }, inner: { x, y: y - 8 } }
+        : {
+            outer: { x: x - 52, y: y - 130 },
+            inner: { x: x + 52, y: y - 130 },
+          },
+    )
+  }
 
   const feel = (run: Run, event: GameEvent) => {
     const { hero } = run
@@ -370,6 +429,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         break
       case "room":
         shards.clear()
+        streaks.clear()
         break
     }
   }
@@ -403,7 +463,11 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       helmTurn: pose.helmTurn + drag.helmTurn.now(),
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }
+    streaks.step((place, color) =>
+      shards.burst(place, { count: 1, colors: [color], speed: 3, size: 13 }),
+    )
     shards.step(run.rooms[run.at].grid)
+    leaveLight(run)
   }
 
   return {
@@ -428,6 +492,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      streaks.draw(run.freeze > 0 ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)
     },
   }

@@ -309,6 +309,9 @@ const SLAM_STEPS = 14
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
+export const isCutting = ({ hero, stats }: Run) =>
+  swingPhase(hero, stats) === "active"
+
 const aim = (
   key: string,
   steps: number,
