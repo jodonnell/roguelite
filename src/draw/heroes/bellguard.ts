@@ -1,4 +1,4 @@
-import type { Glass, Shape } from "../glass/paint"
+import type { Glass, Shape } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
 
 const BRONZE = "#e39a35"

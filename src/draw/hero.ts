@@ -3,7 +3,8 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
-import { createFigure, drawFigure } from "./heroes/figure"
+import { preloadGlass } from "./glass/part"
+import { createFigure, drawFigure, picturesOf } from "./heroes/figure"
 import { createPlaceholder, drawPlaceholder } from "./heroes/placeholder"
 import { type HeroFigure, INK } from "./look"
 
@@ -20,6 +21,9 @@ const figureOf = (name: HeroName): HeroFigure => {
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroFigure => {
+  for (const look of Object.values(heroLooks)) {
+    if ("helm" in look) preloadGlass(picturesOf(look))
+  }
   const view = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })

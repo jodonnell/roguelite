@@ -3,7 +3,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
-import type { Glass } from "../glass/paint"
+import type { Glass } from "../glass/paintPart"
 import { createPart, createRibbon } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
@@ -203,6 +203,14 @@ const joinParts = (glass: HeroGlass) => {
       bendCape(frame)
     },
   }
+}
+
+/** All that has to be painted before a hero is seen. */
+export const picturesOf = (glass: HeroGlass): Glass[] => {
+  const { cape, body, helm, eyes, weapon } = glass
+  const { nearLeg, farLeg, nearArm, farArm } = glass
+  const limbs = [nearLeg, farLeg, nearArm, farArm]
+  return [body, helm, weapon, cape, ...limbs, ...Object.values(eyes)]
 }
 
 /** A picture that stands still, as on the heirs' cards. */
