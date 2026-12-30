@@ -17,12 +17,12 @@ export const moonbob: Partial<FoeVoice> = {
     noise(synth, { from: 900, to: 420, ...sigh })
   },
   windup(synth) {
-    // It is wound up click by click, and at the end of that it hangs still.
-    for (let i = 0; i < 9; i += 1) {
-      const from = 480 + i * 45
-      const click = { after: i * 0.08, length: 0.03, loud: 0.17 }
+    // It is wound up click by click, ever harder, and then it hangs still.
+    ;[0, 0.05, 0.11, 0.18, 0.26, 0.36, 0.48, 0.63].forEach((after, i) => {
+      const from = i % 2 ? 620 : 500
+      const click = { after, length: 0.03, loud: 0.15 + i * 0.01 }
       tone(synth, { type: "square", from, to: from * 0.7, ...click })
-    }
+    })
     const spring = { attack: 0.55, hold: 0.12, length: 0.22, loud: 0.15 }
     const wobble = { rate: 13, depth: 5 }
     tone(synth, { type: "triangle", from: 147, to: 294, wobble, ...spring })
