@@ -3,18 +3,11 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
-import {
-  createFoeFigure,
-  type FoeFigure,
-  type FoeGlass,
-  picturesOf,
-} from "./foes/figure"
-import { foeLooks } from "./foes/index"
-import type { FoeLook } from "./foes/look"
+import { createFoeFigure, picturesOf } from "./foes/figure"
+import { foeGlasses } from "./foes/index"
 import { preloadGlass } from "./glass/part"
-import { INK, plain, white } from "./look"
+import { INK } from "./look"
 import { createPendulumsView } from "./pendulums"
-import { createSquash } from "./squash"
 
 type FoesView = Readonly<{
   view: Container
@@ -22,8 +15,6 @@ type FoesView = Readonly<{
   draw: (run: Run, alpha: number) => void
 }>
 
-/** For how many steps a foe is white after it is hit. */
-const FLASH_STEPS = 6
 /** The sign of a warning is never higher than this on the screen. */
 const WARNING_FROM = 60
 const WARNING_UNDER = 62
@@ -44,63 +35,10 @@ const drawWard = (g: Graphics, { width, height }: Foe, time: number) => {
   }
 }
 
-/** A foe that isn't cut from glass yet. */
-const createPlainFigure = (look: FoeLook): FoeFigure => {
-  const view = new Container()
-  const normal = new Graphics()
-  const flash = new Graphics()
-  view.addChild(normal, flash)
-  const squash = createSquash()
-  let pose = ""
-  let flashSteps = 0
-  let time = 0
-
-  return {
-    view,
-    hit() {
-      flashSteps = FLASH_STEPS
-      squash.hit(-0.22)
-    },
-    step(_, isFrozen) {
-      if (isFrozen) return
-      time += 1
-      flashSteps = Math.max(0, flashSteps - 1)
-      squash.step()
-    },
-    draw(foe, alpha) {
-      const now = `${foe.mood} ${foe.attack}`
-      if (pose !== now) {
-        look(normal.clear(), plain, foe)
-        look(flash.clear(), white, foe)
-        // Each mood begins with a jolt, so that the change is seen.
-        if (pose && foe.mood !== "idle") {
-          squash.hit(foe.mood === "strike" ? 0.18 : -0.14)
-        }
-        pose = now
-      }
-      const { x, y } = placeOf(foe, alpha)
-      const isWarning = foe.mood === "windup"
-      view.position.set(x + (isWarning ? Math.sin(time * 1.9) * 3 : 0), y)
-      const tall = squash.scale()
-      view.scale.set(foe.facing / tall, tall)
-      const isWalking = foe.isGrounded && Math.abs(foe.vx) > 0.5
-      view.rotation = isWalking ? Math.sin(time * 0.35) * 0.04 : 0
-      flash.visible = flashSteps > 0
-      normal.visible = !flash.visible
-    },
-    destroy: () => view.destroy({ children: true }),
-  }
-}
-
-const isGlass = (look: FoeGlass | FoeLook): look is FoeGlass =>
-  typeof look !== "function"
-
 const createFoeView = (kind: Foe["kind"], id: number) => {
-  const look = foeLooks[kind]
-  const figure = isGlass(look)
-    ? createFoeFigure(look, id)
-    : createPlainFigure(look)
-  const high = (isGlass(look) && look.high) || kindOf(kind).height
+  const look = foeGlasses[kind]
+  const figure = createFoeFigure(look, id)
+  const high = look.high ?? kindOf(kind).height
   const warning = new Graphics()
     .roundRect(-6, -46, 12, 30, 5)
     .circle(0, -6, 7)
@@ -138,8 +76,8 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
 type FoeView = ReturnType<typeof createFoeView>
 
 export const createFoesView = (): FoesView => {
-  for (const look of Object.values(foeLooks)) {
-    if (isGlass(look)) preloadGlass(picturesOf(look))
+  for (const look of Object.values(foeGlasses)) {
+    preloadGlass(picturesOf(look))
   }
   const view = new Container()
   const pendulums = createPendulumsView()
