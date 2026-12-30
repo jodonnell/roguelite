@@ -62,13 +62,13 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
-/** What painting may take of a frame. */
-const WORK_MS = 4
+/** What painting may take of a frame: more on a page, as little else goes on. */
+const WORK_MS = { page: 9, run: 4 }
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer) => {
+export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
   renderer = to
-  preloader.work(WORK_MS)
+  preloader.work(WORK_MS[during])
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */
