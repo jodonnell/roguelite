@@ -4,7 +4,7 @@ import type { FoeLook } from "./look"
 /** How far its top leans ahead, how low it sinks, and how big its flame is. */
 const POSE = {
   idle: { lean: 0, sink: 0, flame: 1 },
-  windup: { lean: -20, sink: -10, flame: 1.7 },
+  windup: { lean: -26, sink: -4, flame: 1.5 },
   strike: { lean: 34, sink: 14, flame: 1.3 },
   rest: { lean: 8, sink: 20, flame: 0.55 },
 }
@@ -51,7 +51,7 @@ export const puddlewick: FoeLook = (g, paint, { mood }) => {
   )
   const face = lean * 0.55
   const isAngry = mood === "windup" || mood === "strike"
-  for (const x of [6, 26]) {
+  for (const x of [-2, 18]) {
     g.ellipse(x + face, -62 + sink / 2, 7, mood === "rest" ? 2 : 10).fill(
       paint(INK),
     )
@@ -59,5 +59,5 @@ export const puddlewick: FoeLook = (g, paint, { mood }) => {
       g.circle(x + 1 + face, -62 + sink / 2, 4).fill(paint("#ff6a2e"))
     }
   }
-  g.ellipse(17 + face, -40 + sink / 2, 6, isAngry ? 9 : 3).fill(paint(INK))
+  g.ellipse(9 + face, -40 + sink / 2, 6, isAngry ? 9 : 3).fill(paint(INK))
 }

@@ -30,10 +30,12 @@ export const createChainsView = (): ChainsView => {
         // The links hang from the foe, so that they are seen to be let out.
         for (let at = from - LINK / 2, i = 0; at > top; at -= LINK, i += 1) {
           const wide = i % 2 === 0 ? 7 : 3
-          view
-            .ellipse(x, at, wide, LINK / 2 + 2)
-            .stroke({ color: INK, width: 8 })
-            .stroke({ color: "#d9ab59", width: 3 })
+          for (const [color, width] of [
+            [INK, 9],
+            ["#d9ab59", 4],
+          ] as const) {
+            view.ellipse(x, at, wide, LINK / 2 + 2).stroke({ color, width })
+          }
         }
       }
     },

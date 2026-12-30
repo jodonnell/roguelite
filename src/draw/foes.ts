@@ -21,9 +21,9 @@ const drawWard = (g: Graphics, { width, height }: Foe, time: number) => {
   const reach = Math.max(width, height) * 0.72 + Math.sin(time * 0.1) * 3
   const y = -height / 2
   g.circle(0, y, reach)
-    .fill({ color: "#aef0e4", alpha: 0.22 })
-    .stroke({ color: INK, width: 9 })
-    .stroke({ color: "#aef0e4", width: 5 })
+    .fill({ color: "#aef0e4", alpha: 0.12 })
+    .stroke({ color: INK, width: 13 })
+  g.circle(0, y, reach).stroke({ color: "#aef0e4", width: 6 })
   for (let i = 0; i < 4; i += 1) {
     const angle = time * 0.04 + (i * Math.PI) / 2
     g.circle(Math.cos(angle) * reach, y + Math.sin(angle) * reach, 8)

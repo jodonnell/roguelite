@@ -47,14 +47,14 @@ export const buttress: FoeLook = (g, paint, { mood }) => {
     .stroke({ ...ink, width: 3 })
   if (isDazed) {
     // Its eye is a cross, and its brow no longer shines.
-    g.moveTo(20 + x, -72 + y)
-      .lineTo(32 + x, -60 + y)
-      .moveTo(32 + x, -72 + y)
-      .lineTo(20 + x, -60 + y)
+    g.moveTo(16 + x, -72 + y)
+      .lineTo(28 + x, -60 + y)
+      .moveTo(28 + x, -72 + y)
+      .lineTo(16 + x, -60 + y)
       .stroke({ color: paint(INK), width: 5, cap: "round" })
     return
   }
   const isAngry = mood !== "idle"
-  g.circle(27 + x, -66 + y, 8).fill(paint(isAngry ? "#ff5a3c" : "#fff4d0"))
-  g.roundRect(28 + x, -70 + y, 5, 9, 2).fill(paint(INK))
+  g.circle(23 + x, -66 + y, 9).fill(paint(isAngry ? "#ff5a3c" : "#fff4d0"))
+  g.roundRect(23 + x, -70 + y, 6, 9, 2).fill(paint(INK))
 }
