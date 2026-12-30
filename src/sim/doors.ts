@@ -1,0 +1,66 @@
+import { OPPOSITE } from "./castle"
+import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
+import type { Hero } from "./hero"
+import { rooms } from "./rooms"
+import { readPicture, type Side } from "./rooms/template"
+import type { Run } from "./state"
+
+/** How far inside a side door the hero comes in, clear of the wall. */
+const STEP_IN = 6
+
+const planAt = (run: Run, room: number) =>
+  readPicture(rooms[run.castle.rooms[room].template].picture)
+
+const clamp = (value: number, from: number, to: number) =>
+  Math.max(from, Math.min(to, value))
+
+/** Puts the hero just inside a door, going on as it came. */
+const placeAt = (run: Run, side: Side) => {
+  const { hero } = run
+  const door = planAt(run, run.at).doors[side]
+  if (!door) throw new Error(`Room ${run.at} has no door at the ${side}`)
+  const reach = hero.width / 2 + STEP_IN
+  if (side === "left") hero.x = door.right + reach
+  if (side === "right") hero.x = door.left - reach
+  if (side === "left" || side === "right") {
+    // It may have jumped in: then it does so here too.
+    hero.y = clamp(hero.y, door.top + hero.height, door.bottom)
+  } else {
+    hero.x = clamp(hero.x, door.left + reach, door.right - reach)
+  }
+  if (side === "top") hero.y = hero.height
+  if (side === "bottom") {
+    // It stands on the platforms over the door.
+    hero.y = door.top - CELL
+    hero.vy = 0
+    hero.isGrounded = true
+    hero.isJumping = false
+  }
+  hero.wasX = hero.x
+  hero.wasY = hero.y
+}
+
+const enterRoom = (run: Run, room: number, enteredBy: Side) => {
+  run.at = room
+  run.enteredBy = enteredBy
+  run.rooms[room].isVisited = true
+  placeAt(run, enteredBy)
+  run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
+}
+
+const sideOutside = ({ x, y, height }: Hero): Side | null => {
+  const middle = y - height / 2
+  if (x < 0) return "left"
+  if (x > ROOM_COLUMNS * CELL) return "right"
+  if (middle < 0) return "top"
+  if (middle > ROOM_ROWS * CELL) return "bottom"
+  return null
+}
+
+/** Takes the hero to the next room when it has gone out of this one. */
+export const goThroughDoors = (run: Run) => {
+  const side = sideOutside(run.hero)
+  if (!side) return
+  const next = run.castle.rooms[run.at].exits[side]
+  if (next !== undefined) enterRoom(run, next, OPPOSITE[side])
+}
