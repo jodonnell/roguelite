@@ -1,6 +1,7 @@
-import { Container, type PointData } from "pixi.js"
+import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
-import { isPlunging } from "@/src/sim/hero"
+import { CELL, cellAt } from "@/src/sim/grid"
+import { type Hero, isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
@@ -22,6 +23,7 @@ import {
   MOVES,
   aimOf,
   standingAs,
+  stiffTurnOf,
   weaponLengthOf,
 } from "./moves"
 
@@ -193,6 +195,25 @@ const joinParts = (glass: HeroGlass) => {
     arm.scale.x = clamp(Math.hypot(x, y) / anatomy.arm, 0.5, 1.4)
   }
 
+  /** Puts a weapon into a hand, and takes the stretching of the body off it. */
+  const holdStiff = (
+    held: Container,
+    frame: Frame,
+    isStopped: boolean,
+    side: 1 | -1,
+  ) => {
+    const { tall, bodyTurn, weaponX, weaponY } = frame
+    const long = isStopped ? weaponLengthOf(frame, glass.weaponLength, hip) : 1
+    held.setFromMatrix(
+      new Matrix()
+        .scale(long, side)
+        .rotate(stiffTurnOf(frame))
+        .scale(tall, 1 / tall)
+        .rotate(-bodyTurn)
+        .translate(weaponX, weaponY),
+    )
+  }
+
   const bendCape = (bends: readonly number[]) => {
     let { x, y } = anatomy.cape
     capePoints[0].x = x
@@ -228,11 +249,17 @@ const joinParts = (glass: HeroGlass) => {
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
+    /** What is seen of the weapons, or all of them. */
+    clip(by: Container | null) {
+      weapon.view.mask = by
+      farWeapon.view.mask = by
+    },
+    /** A weapon that stops at the ground looks shorter there. */
     pose(
       frame: Frame,
       { bends, lift, turn }: Dragged,
       facing: number,
-      isGrounded = true,
+      isStopped = true,
     ) {
       view.scale.set(
         (facing * scale * frame.wide) / frame.tall,
@@ -254,15 +281,9 @@ const joinParts = (glass: HeroGlass) => {
       if (glass.hat) loose.position.copyFrom(anatomy.hat)
       loose.y += lift
       loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
-      weapon.view.position.set(frame.weaponX, frame.weaponY)
-      weapon.view.rotation = frame.weaponTurn
-      farWeapon.view.position.set(frame.farHandX, frame.farHandY)
-      farWeapon.view.rotation = frame.farWeaponTurn
-      const looks = (pose: HeroPose) =>
-        isGrounded ? weaponLengthOf(pose, glass.weaponLength, hip) : 1
-      weapon.view.scale.x = looks(frame)
+      holdStiff(weapon.view, frame, isStopped, 1)
       // It is the other way up in the other hand.
-      farWeapon.view.scale.set(looks(farHandOf(frame)), -1)
+      holdStiff(farWeapon.view, farHandOf(frame), isStopped, -1)
       reach(
         nearArm.view,
         anatomy.nearShoulder,
@@ -303,6 +324,23 @@ export const drawFigure = (glass: HeroGlass): Container => {
   return new Container({ children: [parts.view] })
 }
 
+/** How far down a plunge is looked ahead. */
+const GROUND_WITHIN = 3 * CELL
+/** For so long a weapon stays in the ground after a plunge. */
+const STUCK_STEPS = 24
+
+/** The height of the ground under a hero, or null if it is far away. */
+const groundUnder = ({ rooms, at }: Run, hero: Hero): number | null => {
+  if (hero.isGrounded) return hero.y
+  const { grid } = rooms[at]
+  const column = Math.floor(hero.x / CELL)
+  for (let y = hero.y; y < hero.y + GROUND_WITHIN; y += CELL) {
+    const row = Math.ceil(y / CELL)
+    if (cellAt(grid, column, row) !== "empty") return row * CELL
+  }
+  return null
+}
+
 /** As far up as light and splinters come from, on a hero drawn at full size. */
 const BODY_HEIGHT = 186
 /** How narrow it is while it turns round, and a step later. */
@@ -320,8 +358,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const parts = joinParts(glass)
   const streaks = createStreaks()
   const shards = createShards()
+  /** All that is above the ground, where a weapon goes into it. */
+  const above = new Graphics()
   const view = new Container({
-    children: [streaks.view, parts.view, shards.view],
+    children: [streaks.view, parts.view, shards.view, above],
   })
   const { bladeLight, ownColors, weaponLength } = glass
   const moves = movesOf(glass)
@@ -350,11 +390,29 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   /** Which blow, plunge or dash the last streak belongs to. */
   let streakOf = ""
 
+  /** Whether a weapon goes into the ground now, instead of stopping at it. */
+  const isStuck = ({ hero }: Run) =>
+    hero.move === "plunge" || (hero.isGrounded && sinceSlam < STUCK_STEPS)
+  const isStopped = (run: Run) => run.hero.isGrounded && !isStuck(run)
+
+  const showAbove = (run: Run) => {
+    const { hero } = run
+    const ground = isStuck(run) ? groundUnder(run, hero) : null
+    above.visible = ground !== null
+    parts.clip(ground === null ? null : above)
+    if (ground === null) return
+    above
+      .clear()
+      .rect(hero.x - 1000, ground - 2000, 2000, 2000)
+      .fill("#ffffff")
+  }
+
   /** Where the blade is, somewhere between the last two steps. */
-  const bladeAt = ({ hero }: Run, alpha: number, isFar: boolean) => {
+  const bladeAt = (run: Run, alpha: number, isFar: boolean) => {
+    const { hero } = run
     const { x, y } = placeOf(hero, alpha)
     const frame = mixPose(was, now, alpha)
-    parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
+    parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
     parts.view.position.set(x, y + frame.y * scale)
     const place = (along: number): PointData => {
       const { x: left, y: top } = view.toLocal(
@@ -552,8 +610,9 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       const { hero, ending } = run
       const { x, y } = placeOf(hero, alpha)
       const frame = mixPose(was, now, alpha)
-      parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
+      parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
       parts.view.position.set(x, y + frame.y * scale)
+      showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
       else parts.layer(doing === "slam" ? "foremost" : "behind")
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)

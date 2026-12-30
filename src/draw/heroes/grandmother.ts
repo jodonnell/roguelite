@@ -145,10 +145,13 @@ const moves: Partial<Moves> = {
     },
   ],
   slammed: {
+    lean: 0.06,
     bodyY: 6,
-    nearLegX: 18,
-    farLegX: -16,
-    ...hold(74, -92, Math.PI / 2 - 0.04),
+    nearLegX: 26,
+    nearLegTurn: -0.2,
+    farLegX: -20,
+    farLegTurn: 0.2,
+    ...hold(66, -112, 0.8),
     ...handOnBack,
   },
 }

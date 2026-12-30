@@ -222,7 +222,7 @@ const plunging: Change = {
   farLegY: -16,
   ...holdBoth(6, -76, Math.PI / 2),
 }
-/** He leans on the weapon, which stands upright before him. */
+/** He leans on the weapon, which stands in the ground before him. */
 const slammed: Change = {
   lean: 0.03,
   bodyY: 13,
@@ -499,34 +499,36 @@ export const moodOf = ({ hero, ending }: Run): Mood => {
 }
 
 /**
+ * Which way a weapon points in the hand of a body that is stretched, before the
+ * body leans. The weapon itself is stiff: it turns with it, and isn't stretched.
+ */
+export const stiffTurnOf = ({
+  weaponTurn,
+  bodyTurn,
+  tall,
+}: HeroPose): number => {
+  const turn = weaponTurn + bodyTurn
+  return Math.atan2(Math.sin(turn) * tall, Math.cos(turn) / tall)
+}
+
+/**
  * Where a place on a weapon is, with the feet at 0, 0. It is held at 0, 0 of its
  * own, and points along its x axis.
  */
 export const placeOnWeapon = (
-  { lean, tall, y, bodyX, bodyY, bodyTurn, ...pose }: HeroPose,
+  pose: HeroPose,
   hip: number,
   along: number,
   aside = 0,
 ): Readonly<{ x: number; y: number }> => {
-  const { weaponX, weaponY, weaponTurn } = pose
-  const turn = weaponTurn + bodyTurn
+  const { lean, tall, y, bodyX, bodyY, bodyTurn, weaponX, weaponY } = pose
   const upper = weaponY + hip
-  const upperX =
-    bodyX +
-    weaponX * Math.cos(bodyTurn) -
-    upper * Math.sin(bodyTurn) +
-    Math.cos(turn) * along -
-    Math.sin(turn) * aside
-  const upperY =
-    bodyY -
-    hip +
-    weaponX * Math.sin(bodyTurn) +
-    upper * Math.cos(bodyTurn) +
-    Math.sin(turn) * along +
-    Math.cos(turn) * aside
-  // Stretching comes first, and then it is turned about the feet.
-  const wide = upperX / tall
-  const high = upperY * tall
+  const [cos, sin] = [Math.cos(bodyTurn), Math.sin(bodyTurn)]
+  const handX = (bodyX + weaponX * cos - upper * sin) / tall
+  const handY = (bodyY - hip + weaponX * sin + upper * cos) * tall
+  const turn = stiffTurnOf(pose)
+  const wide = handX + Math.cos(turn) * along - Math.sin(turn) * aside
+  const high = handY + Math.sin(turn) * along + Math.cos(turn) * aside
   return {
     x: wide * Math.cos(lean) - high * Math.sin(lean),
     y: y + wide * Math.sin(lean) + high * Math.cos(lean),

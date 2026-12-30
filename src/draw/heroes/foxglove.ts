@@ -151,6 +151,21 @@ const moves: Partial<Moves> = {
       ease: (part) => 1 - (1 - part) ** 4.4,
     },
   ],
+  // She has hardly landed when the staff is upright again.
+  slammed: {
+    tall: 0.94,
+    bodyY: 12,
+    lean: 0.05,
+    helmTurn: 0.08,
+    ...hold(58, -76, -1.3),
+    farHandX: -64,
+    farHandY: -98,
+    nearLegX: 26,
+    nearLegTurn: -0.35,
+    farLegX: -26,
+    farLegY: -3,
+    farLegTurn: 0.4,
+  },
   casting: {
     y: -8,
     tall: 1.07,

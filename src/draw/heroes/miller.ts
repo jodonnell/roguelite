@@ -160,7 +160,7 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.6,
     ...holdBoth(6, -58, Math.PI / 2),
   },
-  // It sits down behind the stone.
+  // The stone sinks into the ground, and he leans on the stick.
   slammed: {
     bodyY: 14,
     lean: -0.04,
@@ -168,9 +168,7 @@ const moves: Partial<Moves> = {
     nearLegTurn: -0.5,
     farLegX: -34,
     farLegTurn: 0.4,
-    ...hold(96, -96, Math.PI / 2 - 0.06),
-    farHandX: -72,
-    farHandY: -70,
+    ...holdBoth(52, -112, 0.72),
   },
 }
 
