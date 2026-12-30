@@ -78,14 +78,13 @@ test("the room turns into glass once a worker has painted it", async ({
 
 test("without WebGL, a page says how to turn it on", async ({ page }) => {
   await page.addInitScript(() => {
-    for (const { prototype } of [HTMLCanvasElement]) {
-      const known = prototype.getContext as (...args: unknown[]) => unknown
-      Object.assign(prototype, {
-        getContext(...args: unknown[]) {
-          return args[0] === "2d" ? known.apply(this, args) : null
-        },
-      })
-    }
+    const { prototype } = HTMLCanvasElement
+    const known = prototype.getContext as (...args: unknown[]) => unknown
+    Object.assign(prototype, {
+      getContext(...args: unknown[]) {
+        return args[0] === "2d" ? known.apply(this, args) : null
+      },
+    })
   })
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
