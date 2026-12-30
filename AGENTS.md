@@ -15,6 +15,24 @@
 - `src/session/` runs those rules in fixed steps. `src/draw/` shows them with Pixi. Neither decides what happens.
 - Import images, fonts and sounds from `assets/` in code, so that each build has them. Don't write their paths as text.
 
+## Adding to the game
+
+Each item is one file and one line in the `index.ts` next to it. Copy the file of one that is like it. Whatever is drawn has
+a second file and line, under the same name, in `src/draw/`.
+
+- **A foe:** `src/sim/foes/`, `src/draw/foes/` and a test in `test/sim/foes/`. Give it a `mark` that no other has, and put
+  that mark in the pictures of rooms. Its `act` sets the mood and the speed. Every attack goes "windup", "strike", "rest": the
+  drawing warns during a wind-up, and a test checks that there is one. `src/sim/foes/foe.ts` has what foes share.
+- **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
+- **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
+- **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a place on the page.
+- **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
+  can be reached with a basic jump: a platform is at most 3 cells above the last.
+- **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
+- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), and show it in `src/draw/effects.ts`.
+
+`/?debug&seed=5` starts from that seed if there is no save, and puts the game in the console as `game`.
+
 ## Tests
 
 - In `src/sim/`, use strict TDD: a failing test first, then the least code that passes it. Elsewhere, test what is worth it
