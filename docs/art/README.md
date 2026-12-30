@@ -11,3 +11,15 @@ panes light up from where foes fall, and light pours through all of it once it i
 `paint.js`, `glass.js` and `chapel.js` made the pictures: load them in this order in a page with a canvas, and call
 `glassroom()` or `glassdark()`. `glass.js` is the painter: `pane` cuts a shape into panes, and `shade` lays the lead and the
 light. They are for reference, and the game doesn't use them.
+
+## Light
+
+`light.jpg` shows four moments of a test that ran in Pixi, and `light.js` has its shaders. `maps()` in `chapel.js` makes what
+they need, once for each room: the room unlit and lit, the slope of its lead and glass, and for each point the middle of its
+pane. From these, two filters do everything as it plays:
+
+- Moving lights (the hero, a firefly, candles) glint on the lead and shine through the glass near them.
+- Panes catch light one by one from where a foe fell, flash, and stay lit.
+- Lit panes throw colored beams into the room, and lie as spilled color on the floor.
+
+At 1920x1080 it took about 11 ms a frame on a Mac, which is too much for a whole game: aim for 4.
