@@ -146,24 +146,10 @@ const falling: Change = {
   farLegTurn: 0.3,
 }
 
-/**
- * One way to swing a weapon. A hero goes through its own, one after the other.
- * The rules say how long each part takes.
- */
-type Swing = Readonly<{
-  /** It is drawn back, so that it is seen that a blow comes. */
-  windup: Change
-  /** Where each cut ends, for as many as the hero has in one swing. */
-  cuts: readonly Change[]
-  /** The weapon is to be in front from the first step on that cuts. */
-  ease: Ease
-}>
-
-/** Nearly there at once. */
-const snap: Ease = (part) => 1 - (1 - part) ** 4.4
+type Cut = Readonly<{ windup: Change; cut: Change; ease: Ease }>
 
 /** From over the head down to the ground. */
-const downSwing: Swing = {
+const downCut: Cut = {
   windup: {
     lean: -0.13,
     tall: 1.06,
@@ -171,46 +157,38 @@ const downSwing: Swing = {
     helmTurn: -0.1,
     ...holdBoth(-2, -112, -2.75),
   },
-  cuts: [
-    {
-      lean: 0.16,
-      tall: 0.93,
-      bodyX: 12,
-      bodyTurn: 0.12,
-      ...hold(74, -60, -0.08),
-      farHandX: -50,
-      farHandY: -72,
-    },
-  ],
-  ease: snap,
-}
-/** The next one comes from low behind, along the ground, and up in front. */
-const upSwing: Swing = {
-  windup: {
-    lean: -0.08,
-    tall: 0.92,
-    bodyY: 6,
-    bodyTurn: -0.1,
-    ...holdBoth(-34, -58, DRAGGED + 0.1),
+  cut: {
+    lean: 0.16,
+    tall: 0.93,
+    bodyX: 12,
+    bodyTurn: 0.12,
+    ...hold(70, -62, -0.2),
+    farHandX: -50,
+    farHandY: -72,
   },
-  cuts: [
-    {
-      lean: 0.06,
-      tall: 1.06,
-      bodyX: 12,
-      bodyTurn: -0.04,
-      helmTurn: -0.08,
-      // A whole turn on from where it is seen, as it goes by way of the ground.
-      ...hold(66, -88, -0.75 - Math.PI * 2),
-      farHandX: -48,
-      farHandY: -56,
-    },
-  ],
-  ease: snap,
+  ease: (part) => 1.05 - 1.05 * (1 - part) ** 4.4,
 }
-
-/** What a hero does that has no swings of its own. */
-const SWINGS: readonly Swing[] = [downSwing, upSwing]
+/** The next one comes up again. */
+const upCut: Cut = {
+  windup: {
+    lean: 0.15,
+    tall: 0.88,
+    bodyY: 8,
+    bodyTurn: 0.1,
+    ...holdBoth(40, -52, -0.06),
+  },
+  cut: {
+    lean: -0.06,
+    tall: 1.07,
+    bodyX: 8,
+    bodyTurn: -0.1,
+    helmTurn: -0.08,
+    ...hold(44, -104, -2.15),
+    farHandX: -48,
+    farHandY: -52,
+  },
+  ease: (part) => 1 - (1 - part ** 1.25) ** 1.6,
+}
 
 const plungeWindup: Change = {
   tall: 0.9,
@@ -224,14 +202,11 @@ const plunging: Change = {
   farLegY: -16,
   ...holdBoth(6, -76, Math.PI / 2),
 }
-/** He leans on the weapon, which stands upright before him. */
 const slammed: Change = {
-  lean: 0.03,
+  lean: 0.12,
   bodyY: 13,
   ...wideLegs,
-  ...hold(76, -100, Math.PI / 2 - 0.04),
-  farHandX: -62,
-  farHandY: -84,
+  ...holdBoth(50, -62, 0.1),
 }
 
 const dashing: Change = {
@@ -334,16 +309,8 @@ const SLAM_STEPS = 14
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
-/** Which cut of its swing the hero is in, and for how many steps. */
-export const cutOf = ({
-  hero,
-  stats,
-}: Run): Readonly<{ cut: number; at: number; steps: number }> | null => {
-  if (swingPhase(hero, stats) !== "active") return null
-  const steps = Math.ceil(stats.active / stats.cuts)
-  const passed = hero.moveSteps - stats.windup
-  return { cut: Math.floor(passed / steps), at: passed % steps, steps }
-}
+export const isCutting = ({ hero, stats }: Run) =>
+  swingPhase(hero, stats) === "active"
 
 const aim = (
   key: string,
@@ -357,39 +324,30 @@ const aim = (
   pose: Object.assign({}, STAND, ...changes),
 })
 
-const swingAim = (
-  run: Run,
-  swings: readonly Swing[],
-  legs: Change,
-): Aim<HeroNumber> | null => {
+const swingAim = (run: Run, legs: Change): Aim<HeroNumber> | null => {
   const { hero, stats } = run
   const phase = swingPhase(hero, stats)
-  if (!phase) return null
-  const number = hero.swings
-  const swingAt = (at: number) => swings[(number - 1 + at) % swings.length]
-  const { windup, cuts, ease } = swingAt(0)
-  const cutting = cutOf(run)
-  if (cutting) {
-    const { cut, at, steps } = cutting
-    // If it has no more cuts of its own, it goes on with those of the next.
-    const pose = cuts[cut] ?? swingAt(cut).cuts[0]
-    return {
-      ...aim(`cut ${number} ${cut}`, steps, ease, pose, legs),
-      at: at + CUT_AHEAD,
-      isLong: true,
+  const { windup, cut, ease } = hero.swings % 2 ? downCut : upCut
+  const { swings, moveSteps } = hero
+  switch (phase) {
+    case "windup":
+      return aim(`windup ${swings}`, stats.windup, easeOut, windup, legs)
+    case "active":
+      return {
+        ...aim(`cut ${swings}`, stats.active, ease, cut, legs),
+        at: moveSteps - stats.windup + CUT_AHEAD,
+      }
+    case "recovery": {
+      const steps = stats.recovery
+      return aim(`recovery ${swings}`, steps, easeIn, idle(0), legs)
     }
+    case null:
+      return null
   }
-  return phase === "windup"
-    ? aim(`windup ${number}`, stats.windup, easeOut, windup, legs)
-    : aim(`recovery ${number}`, stats.recovery, easeIn, idle(0), legs)
 }
 
 /** What the hero is up to in this step. */
-export const aimOf = (
-  run: Run,
-  clock: Clock,
-  swings: readonly Swing[] = SWINGS,
-): Aim<HeroNumber> => {
+export const aimOf = (run: Run, clock: Clock): Aim<HeroNumber> => {
   const { hero, ending, endingSteps } = run
   const { time, stride, sinceSlam } = clock
   if (ending === "fallen") {
@@ -423,7 +381,7 @@ export const aimOf = (
     : Math.abs(hero.vx) > 5
       ? legsOf(ways)
       : wideLegs
-  const swing = swingAim(run, swings, legs)
+  const swing = swingAim(run, legs)
   if (swing) return swing
   if (!hero.isGrounded) return aim("air", 7, easeOut, air)
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
@@ -440,36 +398,4 @@ export type Mood = "calm" | "fierce" | "hurt"
 export const moodOf = ({ hero, ending }: Run): Mood => {
   if (hero.move === "hurt" || ending === "fallen") return "hurt"
   return hero.move === "free" ? "calm" : "fierce"
-}
-
-/** How far the tip may go into the ground, and how short a weapon may look. */
-const TIP_DEPTH = 8
-const LEAST_LENGTH = 0.25
-
-/**
- * How long a weapon looks, as a part of its length. It never goes through the
- * ground: it seems to tilt towards whoever is watching.
- */
-export const weaponLengthOf = (
-  { lean, tall, y, bodyX, bodyY, bodyTurn, ...pose }: HeroPose,
-  length: number,
-  hip: number,
-): number => {
-  const { weaponX, weaponY, weaponTurn } = pose
-  const upper = weaponY + hip
-  const handX =
-    bodyX + weaponX * Math.cos(bodyTurn) - upper * Math.sin(bodyTurn)
-  const handY =
-    bodyY - hip + weaponX * Math.sin(bodyTurn) + upper * Math.cos(bodyTurn)
-  const turn = weaponTurn + bodyTurn
-  // Stretching comes first, and then it is turned about the feet.
-  const heightOf = (px: number, py: number) =>
-    -y - ((px / tall) * Math.sin(lean) + py * tall * Math.cos(lean))
-  const hand = heightOf(handX, handY)
-  const tip = heightOf(
-    handX + Math.cos(turn) * length,
-    handY + Math.sin(turn) * length,
-  )
-  if (tip >= -TIP_DEPTH) return 1
-  return Math.max(LEAST_LENGTH, (hand + TIP_DEPTH) / (hand - tip))
 }

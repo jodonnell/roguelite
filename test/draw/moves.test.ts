@@ -1,11 +1,5 @@
 import { createPoser } from "@/src/draw/pose"
-import {
-  aimOf,
-  type HeroNumber,
-  type HeroPose,
-  standing,
-  weaponLengthOf,
-} from "@/src/draw/heroes/moves"
+import { aimOf, standing } from "@/src/draw/heroes/moves"
 import { swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
@@ -35,7 +29,7 @@ const clock = { time: 0, stride: 0, sinceSlam: 1000 }
 
 /** Follows the hero's pose, one step of the game after the other. */
 const createFollower = (run: Run) => {
-  const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+  const poser = createPoser(standing)
   let pose = poser(aimOf(run, clock))
   return {
     step(keys: Parameters<typeof play>[1]) {
@@ -60,66 +54,31 @@ const follow = (
   }
 }
 
-/** How far the weapon points ahead: 1 is straight ahead, and -1 behind. */
-const aheadOf = ({ weaponTurn, lean, bodyTurn }: HeroPose) =>
-  Math.cos(weaponTurn + lean + bodyTurn)
-
 describe("a swing", () => {
-  // The hero's own times, and those of the quickest and the slowest hero.
-  it.each([
-    { windup: 5, active: 5, recovery: 9, cuts: 1 },
-    { windup: 2, active: 6, recovery: 5, cuts: 2 },
-    { windup: 13, active: 6, recovery: 14, cuts: 1 },
-    { windup: 1, active: 3, recovery: 2, cuts: 1 },
-  ])(
-    "is drawn back, and then in front for as long as it cuts: $windup, $active, $cuts",
-    (stats) => {
-      const run = runIn(FLOOR, { stats })
+  // A blow that lands stops everything in this step, so it is seen for longest.
+  it.each([1, 5, 13])(
+    "is drawn back, and is in front in the first step that cuts, with %i steps to wind up",
+    (windup) => {
+      const run = runIn(FLOOR, { stats: { windup } })
       const follower = createFollower(run)
-      // The first comes down, and the second comes up again.
-      for (const swing of [1, 2]) {
-        follower.step({ attack: true })
-        expect(run.hero.swings).toBe(swing)
-        while (run.hero.moveSteps < stats.windup - 1) follower.step({})
-        if (stats.windup > 1) expect(aheadOf(follower.pose())).toBeLessThan(0)
-        follow(run, follower, "active")
-        while (phaseOf(run) === "active") {
-          expect(aheadOf(follower.pose())).toBeGreaterThan(0.6)
-          follower.step({})
-        }
-        follow(run, follower, null)
+      const ahead = () => {
+        const { weaponTurn, lean, bodyTurn } = follower.pose()
+        return Math.cos(weaponTurn + lean + bodyTurn)
       }
+
+      follower.step({ attack: true })
+      if (windup > 1) {
+        while (run.hero.moveSteps < windup - 1) follower.step({})
+        expect(ahead()).toBeLessThan(0)
+      }
+      follow(run, follower, "active")
+      expect(ahead()).toBeGreaterThan(0.6)
+
+      // The next one comes the other way.
+      follow(run, follower, null)
+      follower.step({ attack: true })
+      follow(run, follower, "active")
+      expect(ahead()).toBeGreaterThan(0.6)
     },
   )
-})
-
-describe("a plunge that lands", () => {
-  it("leaves the weapon upright, not out in front as in a blow", () => {
-    const run = runIn(FLOOR)
-    const poser = createPoser<HeroNumber>(standing, "weaponTurn")
-    for (let sinceSlam = 0; sinceSlam < 6; sinceSlam += 1) {
-      const pose = poser(aimOf(run, { ...clock, sinceSlam }))
-      if (sinceSlam < 4) continue
-      expect(Math.abs(aheadOf(pose))).toBeLessThan(0.3)
-    }
-  })
-})
-
-describe("the weapon", () => {
-  const HIP = 30
-  const LENGTH = 170
-
-  it("has its whole length when it is held up", () => {
-    expect(weaponLengthOf(standing, LENGTH, HIP)).toBe(1)
-  })
-
-  it("looks shorter when it points down, and still like a weapon", () => {
-    const down = { ...standing, weaponTurn: Math.PI / 2 }
-    const looks = weaponLengthOf(down, LENGTH, HIP)
-    // Its hand is this high, so that is all there is room for, or nearly.
-    expect(looks * LENGTH).toBeGreaterThanOrEqual(-down.weaponY)
-    expect(looks * LENGTH).toBeLessThan(-down.weaponY + 15)
-    const low = { ...down, weaponY: 0 }
-    expect(weaponLengthOf(low, LENGTH, HIP)).toBeGreaterThan(0.2)
-  })
 })

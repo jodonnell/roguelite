@@ -34,24 +34,10 @@ export type Aim<Name extends string> = Readonly<{
   ease: Ease
   /** For how many steps it has gone on. Otherwise it is counted from the key. */
   at?: number
-  /** It may take the long way round. Otherwise a turn goes the short way. */
-  isLong?: boolean
 }>
 
-const TURN = Math.PI * 2
-
-/** The same turn, but at most half a turn away from another one. */
-export const unwind = (turn: number, to: number): number =>
-  turn - Math.round((turn - to) / TURN) * TURN
-
-/**
- * Leads from any pose into the next one, wherever it is just then. `turning` is
- * what can go all the way round.
- */
-export const createPoser = <Name extends string>(
-  start: Numbers<Name>,
-  turning?: Name,
-) => {
+/** Leads from any pose into the next one, wherever it is just then. */
+export const createPoser = <Name extends string>(start: Numbers<Name>) => {
   let key = ""
   let from = start
   let now = start
@@ -60,10 +46,6 @@ export const createPoser = <Name extends string>(
     if (aim.key !== key) {
       key = aim.key
       from = now
-      if (turning && !aim.isLong) {
-        const turn = unwind(now[turning], aim.pose[turning])
-        from = { ...now, [turning]: turn }
-      }
       passed = 0
     }
     passed += 1

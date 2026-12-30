@@ -8,18 +8,17 @@ import { createPart, createRibbon } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
-import { createPoser, mixPose, unwind } from "../pose"
+import { createPoser, mixPose } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import {
   type HeroNumber,
   type HeroPose,
-  cutOf,
+  isCutting,
   type Mood,
   moodOf,
   aimOf,
   standing,
-  weaponLengthOf,
 } from "./moves"
 
 /**
@@ -122,19 +121,16 @@ const joinParts = (glass: HeroGlass) => {
   }
   body.view.y = -HIP_HEIGHT
 
-  /** From back to front, by where the weapon is. */
-  const orders = {
-    behind: [farArm, weapon, body, nearArm, helm],
-    before: [body, weapon, farArm, nearArm, helm],
-    foremost: [farArm, body, helm, weapon, nearArm],
+  let isWeaponInFront: boolean | null = null
+  const layer = (isInFront: boolean) => {
+    if (isWeaponInFront === isInFront) return
+    isWeaponInFront = isInFront
+    const order = isInFront
+      ? [body, weapon, farArm, nearArm, helm]
+      : [farArm, weapon, body, nearArm, helm]
+    for (const part of order) upper.addChild(part.view)
   }
-  let weaponPlace: keyof typeof orders | null = null
-  const layer = (place: keyof typeof orders) => {
-    if (weaponPlace === place) return
-    weaponPlace = place
-    for (const part of orders[place]) upper.addChild(part.view)
-  }
-  layer("behind")
+  layer(false)
 
   const reach = (
     arm: Container,
@@ -183,7 +179,7 @@ const joinParts = (glass: HeroGlass) => {
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
-    pose(frame: Frame, facing: number, isGrounded = true) {
+    pose(frame: Frame, facing: number) {
       view.scale.set(
         (facing * SCALE * frame.wide) / frame.tall,
         SCALE * frame.tall,
@@ -202,9 +198,6 @@ const joinParts = (glass: HeroGlass) => {
       helm.view.rotation = NECK.turn + frame.helmTurn
       weapon.view.position.set(frame.weaponX, frame.weaponY)
       weapon.view.rotation = frame.weaponTurn
-      weapon.view.scale.x = isGrounded
-        ? weaponLengthOf(frame, glass.weaponLength, HIP_HEIGHT)
-        : 1
       reach(nearArm.view, NEAR_SHOULDER, frame.nearHandX, frame.nearHandY)
       reach(farArm.view, FAR_SHOULDER, frame.farHandX, frame.farHandY)
       bendCape(frame)
@@ -300,7 +293,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
   const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
 
-  const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+  const poser = createPoser<HeroNumber>(standing)
   const drag = createDrag()
   const squash = createSquash()
   let was = atRest
@@ -314,8 +307,6 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let sinceHurt = 1000
   let sinceTurn = 1000
   let facing = 0
-  /** What he was up to in the last step. */
-  let doing = ""
   /** Which blow, plunge or dash the last streak belongs to. */
   let streakOf = ""
 
@@ -323,7 +314,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const bladeAt = ({ hero }: Run, alpha: number) => {
     const { x, y } = placeOf(hero, alpha)
     const frame = mixPose(was, now, alpha)
-    parts.pose(frame, hero.facing, hero.isGrounded)
+    parts.pose(frame, hero.facing)
     parts.view.position.set(x, y + frame.y * SCALE)
     const place = (along: number): PointData => {
       const { x: left, y: top } = view.toLocal(
@@ -338,9 +329,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const leaveLight = (run: Run) => {
     const { hero } = run
     const { x, y, move } = hero
-    const cutting = cutOf(run)
-    if (cutting) {
-      const name = `cut ${hero.swings} ${cutting.cut}`
+    if (isCutting(run)) {
+      const name = `swing ${hero.swings}`
       const isNew = streakOf !== name
       if (isNew) streaks.begin(bladeLook)
       streakOf = name
@@ -480,12 +470,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       drag.step(hero.vx * hero.facing, hero.isGrounded ? 0 : hero.vy, time)
     } else drag.lie()
     squash.step()
-    const aim = aimOf(run, { time, stride, sinceSlam })
-    const pose: HeroPose = poser(aim)
-    doing = aim.key
-    if (!aim.isLong) {
-      was = { ...was, weaponTurn: unwind(was.weaponTurn, pose.weaponTurn) }
-    }
+    const pose: HeroPose = poser(aimOf(run, { time, stride, sinceSlam }))
     now = {
       ...pose,
       ...drag.numbers(),
@@ -515,10 +500,9 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       const { hero, ending } = run
       const { x, y } = placeOf(hero, alpha)
       const frame = mixPose(was, now, alpha)
-      parts.pose(frame, hero.facing, hero.isGrounded)
+      parts.pose(frame, hero.facing)
       parts.view.position.set(x, y + frame.y * SCALE)
-      if (hero.move === "plunge") parts.layer("before")
-      else parts.layer(doing === "slam" ? "foremost" : "behind")
+      parts.layer(hero.move === "plunge")
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
