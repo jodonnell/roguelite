@@ -1,4 +1,4 @@
-import type { Buttons } from "@/src/session/buttons"
+import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -174,6 +174,9 @@ const createRunListener = () => {
   }
 }
 
+/** What a page takes for a yes. */
+const CONFIRMING = ["confirm", "jump", "attack"] as const
+
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
@@ -189,7 +192,7 @@ const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
   let before = lookAt(first.screen, first.legacy)
-  let wasConfirming = false
+  let held = NO_BUTTONS
 
   const ofPages = (now: typeof before, isConfirmed: boolean): Cue[] => {
     const side = 0
@@ -210,11 +213,11 @@ export const createListener = (first: Game) => {
     return []
   }
 
-  return ({ screen, legacy }: Game, buttons: Buttons): Cue[] => {
+  return ({ screen, legacy, isSettled }: Game, buttons: Buttons): Cue[] => {
     const now = lookAt(screen, legacy)
-    const isConfirming = buttons.confirm || buttons.jump || buttons.attack
-    const cues = ofPages(now, isConfirming && !wasConfirming)
-    wasConfirming = isConfirming
+    const isPressed = CONFIRMING.some((key) => buttons[key] && !held[key])
+    const cues = ofPages(now, isSettled && isPressed)
+    held = buttons
     before = now
     // While it is paused, the events of its last step are still there.
     if (screen.name !== "run" || screen.isPaused) return cues

@@ -176,6 +176,16 @@ describe("what is heard of the pages", () => {
     expect(typesOf(press("confirm"))).toContain("setOut")
   })
 
+  it("doesn't call it too dear while the page takes no presses yet", () => {
+    press("confirm")
+    if (game.screen.name !== "upgrades") throw new Error("There is no page")
+    game.screen.chosen = "porridge"
+    play(1)
+    expect(play(1, { confirm: true })).toEqual([])
+    play(60)
+    expect(typesOf(play(1, { confirm: true }))).toEqual(["tooDear"])
+  })
+
   it("tells an upgrade that is bought from one that is too dear", () => {
     press("confirm")
     press("up")
