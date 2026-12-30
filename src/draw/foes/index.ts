@@ -3,9 +3,9 @@ import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import type { FoeLook } from "./look"
-import { clonk } from "./clonk"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
+import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
@@ -16,9 +16,9 @@ export const foeLooks: Readonly<Record<FoeName, FoeLook>> = {
   biter,
   buttress,
   candleback,
-  clonk,
   dingle,
   leaflet,
+  moonbob,
   omnibus,
   overdue,
   puddlewick,

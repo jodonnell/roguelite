@@ -32,7 +32,7 @@ import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
-import { weightLoft } from "./weightLoft"
+import { pendulumLoft } from "./pendulumLoft"
 import { wickWalk } from "./wickWalk"
 import type { RoomTemplate } from "./template"
 
@@ -72,7 +72,7 @@ export const rooms = {
   toadstools,
   toothyPassage,
   twinTowers,
-  weightLoft,
+  pendulumLoft,
   wickWalk,
 } satisfies Record<string, RoomTemplate>
 

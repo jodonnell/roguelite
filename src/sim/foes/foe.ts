@@ -53,6 +53,8 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** Whether its touch does nothing now. */
+  isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while it lives, and the run is won when it falls. */

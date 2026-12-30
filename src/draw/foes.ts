@@ -2,9 +2,9 @@ import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { createChainsView } from "./chains"
 import { foeLooks } from "./foes/index"
 import { INK, plain, white } from "./look"
+import { createPendulumsView } from "./pendulums"
 import { createSquash } from "./squash"
 
 type FoesView = Readonly<{
@@ -98,8 +98,8 @@ type FoeView = ReturnType<typeof createFoeView>
 
 export const createFoesView = (): FoesView => {
   const view = new Container()
-  const chains = createChainsView()
-  view.addChild(chains.view)
+  const pendulums = createPendulumsView()
+  view.addChild(pendulums.view)
   const views = new Map<Foe, FoeView>()
 
   const viewOf = (foe: Foe): FoeView => {
@@ -128,7 +128,7 @@ export const createFoesView = (): FoesView => {
       for (const foe of foes) viewOf(foe).step(run.freeze > 0)
     },
     draw(run, alpha) {
-      chains.draw(run, alpha)
+      pendulums.draw(run, alpha)
       for (const foe of run.rooms[run.at].foes) viewOf(foe).draw(foe, alpha)
     },
   }
