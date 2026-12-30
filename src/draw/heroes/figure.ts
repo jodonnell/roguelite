@@ -4,6 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import type { Glass } from "../glass/paint"
 import { createPart, createRibbon } from "../glass/part"
+import { createShards } from "../glass/shards"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose } from "../pose"
 import { createSpring } from "../spring"
@@ -268,9 +269,11 @@ const BLINK_STEPS = 7
 
 export const createFigure = (glass: HeroGlass): HeroFigure => {
   const parts = joinParts(glass)
+  const shards = createShards()
   const view = new Container({
-    children: [parts.view],
+    children: [parts.view, shards.view],
   })
+  const { bladeLight, ownColors } = glass
 
   const poser = createPoser<HeroNumber>(standing)
   const drag = createDrag()
@@ -285,7 +288,9 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let sinceTurn = 1000
   let facing = 0
 
-  const feel = (event: GameEvent) => {
+  const feel = (run: Run, event: GameEvent) => {
+    const { hero } = run
+    const chest = { x: hero.x, y: hero.y - 66 }
     switch (event.type) {
       case "jump":
       case "airJump":
@@ -295,6 +300,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       case "bounce":
         squash.hit(0.3)
         drag.helmLift.kick(9)
+        shards.star(event, 60)
         break
       case "land":
         squash.hit(-0.2)
@@ -304,6 +310,66 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         squash.hit(-0.32)
         drag.helmLift.kick(12)
         sinceSlam = 0
+        shards.star({ x: event.x + hero.facing * 130, y: event.y - 6 }, 64)
+        shards.burst(event, { count: 10, colors: bladeLight, vy: -9 })
+        break
+      case "hiccup":
+        squash.hit(0.2)
+        drag.helmLift.kick(-7)
+        break
+      case "heroHurt":
+        squash.hit(-0.25)
+        sinceHurt = 0
+        drag.helmLift.kick(-9)
+        shards.star({ x: chest.x - Math.sign(hero.vx) * 40, y: chest.y }, 56)
+        shards.burst(chest, {
+          count: 16,
+          colors: ownColors,
+          vx: hero.vx * 0.8,
+          vy: -5,
+          speed: 10,
+        })
+        break
+      case "foeHit": {
+        const { foes } = run.rooms[run.at]
+        const foe = foes.find(({ id }) => id === event.foe)
+        const { direction } = event
+        const at = {
+          x: event.x - direction * (foe?.width ?? 0) * 0.15,
+          y: event.y,
+        }
+        shards.star(at, 70)
+        shards.burst(at, {
+          count: 11,
+          colors: ["#ffffff", ...bladeLight],
+          vx: direction * 12,
+          vy: -5,
+          speed: 8,
+        })
+        break
+      }
+      case "foeFell":
+        shards.burst(event, {
+          count: 24,
+          colors: ["#d8385a", "#8a4fc0", "#ffc23a", "#fff0c4", "#2fb5a0"],
+          vx: event.direction * 7,
+          vy: -8,
+          speed: 13,
+          size: 18,
+        })
+        break
+      case "propHit":
+        shards.star(event, 46)
+        shards.burst(event, {
+          count: event.isBroken ? 14 : 5,
+          colors: ["#ff9a2e", "#ffb84a", "#a55c3a"],
+          vx: hero.facing * 5,
+          vy: -6,
+          speed: 8,
+        })
+        break
+      case "room":
+        shards.clear()
         break
     }
   }
@@ -337,12 +403,13 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       helmTurn: pose.helmTurn + drag.helmTurn.now(),
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }
+    shards.step(run.rooms[run.at].grid)
   }
 
   return {
     view,
     step(run) {
-      for (const event of run.events) feel(event)
+      for (const event of run.events) feel(run, event)
       // While a blow is felt, all of it stands still.
       if (run.step === lastStep) was = now
       else move(run)
@@ -361,6 +428,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      shards.draw(run.freeze > 0 ? 0 : alpha)
     },
   }
 }
