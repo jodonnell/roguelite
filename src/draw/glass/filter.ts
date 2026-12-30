@@ -184,7 +184,7 @@ export const createGlassFilter = () => {
       }
       uniforms.uniforms.uSun.set([sun.x, sun.y])
     },
-    showAlight(alight: Alight) {
+    showAlight(alight: Pick<Alight, "panes" | "air">) {
       panes.resource = alight.panes
       air.resource = alight.air
       panes.update()
