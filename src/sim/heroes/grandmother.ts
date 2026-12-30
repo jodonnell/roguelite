@@ -9,7 +9,7 @@ export const grandmother: HeroKind = {
     health: 85,
     speed: 9,
     weight: 0.9,
-    damage: 9,
+    damage: 11,
     push: 0.9,
     plunge: 1.3,
     bounce: 20,
