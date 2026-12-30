@@ -1,0 +1,130 @@
+import { type Box, boxOf, createBody, overlaps } from "./body"
+import { foes, type FoeName } from "./foes"
+import type { Foe, FoeKind } from "./foes/foe"
+import { CELL, cellAt } from "./grid"
+import { draw, type Keeper, pick } from "./random"
+import { nextIdIn } from "./room"
+import type { Plan } from "./rooms/template"
+import type { Room } from "./state"
+import { createFoe, kindOf } from "./stepFoes"
+
+/*
+ * The further a room is from the start, the more foes are in it than its picture
+ * shows, and the more gold they have. Those that come along go well with one that
+ * is there, and stand near it: who goes with whom is in the files of the foes.
+ */
+
+/** The first rooms are as they are drawn. */
+const AS_DRAWN = 1
+const ROOMS_PER_FOE = 1
+const MOST_COMPANY = 3
+/** How much more gold there is with each room. */
+const RICHER = 0.15
+
+/** So many columns away from the one it goes with. */
+const NEAREST = 2
+const FARTHEST = 6
+/** What flies may be so many rows higher. */
+const HIGHER = 3
+/** So far from every door, and from the other foes. */
+const CLEAR_OF_DOORS = 3 * CELL
+const CLEAR_OF_FOES = CELL / 2
+
+type Place = Readonly<{ x: number; y: number }>
+
+const widen = ({ left, right, top, bottom }: Box, by: number): Box => ({
+  left: left - by,
+  right: right + by,
+  top: top - by,
+  bottom: bottom + by,
+})
+
+const isHeld = ({ grid }: Room, column: number, row: number) => {
+  const under = cellAt(grid, column, row + 1)
+  return under === "solid" || under === "platform"
+}
+
+/** Whether there is air for a foe as wide as three cells and as high as two. */
+const hasAir = ({ grid }: Room, column: number, row: number) =>
+  [-1, 0, 1].every((aside) =>
+    [0, 1].every((up) => cellAt(grid, column + aside, row - up) === "empty"),
+  )
+
+/** The row of the floor under a place, as a flier has none of its own. */
+const floorUnder = (room: Room, column: number, from: number) => {
+  let row = from
+  while (row < room.grid.length && !isHeld(room, column, row)) row += 1
+  return row
+}
+
+/** Where on the same floor as a friend, or in the air around it, one can be. */
+const placesNear = (
+  { room, doors }: { room: Room; doors: readonly Box[] },
+  friend: Foe,
+  { width, height, flies }: FoeKind,
+): Place[] => {
+  const column = Math.floor(friend.x / CELL)
+  const row = Math.floor((friend.y - 1) / CELL)
+  const places: Place[] = []
+  const add = (at: number, on: number) => {
+    const place = { x: (at + 0.5) * CELL, y: (on + 1) * CELL }
+    const box = boxOf(createBody(place.x, place.y, width, height))
+    const isAtDoor = doors.some((door) =>
+      overlaps(widen(box, CLEAR_OF_DOORS), door),
+    )
+    const isTaken = room.foes.some((foe) =>
+      overlaps(widen(box, CLEAR_OF_FOES), boxOf(foe)),
+    )
+    if (!isAtDoor && !isTaken) places.push(place)
+  }
+  for (const way of [1, -1]) {
+    const floor = floorUnder(room, column, row)
+    for (let aside = 1; aside <= FARTHEST; aside += 1) {
+      const at = column + way * aside
+      if (flies) {
+        for (let up = 0; up <= HIGHER; up += 1) {
+          if (aside >= NEAREST && hasAir(room, at, row - up)) add(at, row - up)
+        }
+        continue
+      }
+      // It has walked there, so there is no gap and no wall between them.
+      if (!hasAir(room, at, floor) || !isHeld(room, at, floor)) break
+      if (aside >= NEAREST) add(at, floor)
+    }
+  }
+  return places
+}
+
+/** Lets others come along with the foes of a room that is this far away. */
+export const addCompany = (
+  keeper: Keeper,
+  room: Room,
+  plan: Plan,
+  away: number,
+) => {
+  room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
+  const drawn = room.foes.filter(
+    ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
+  )
+  if (drawn.length === 0) return
+  const doors = Object.values(plan.doors)
+  const count = Math.min(
+    MOST_COMPANY,
+    Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),
+  )
+  for (let i = 0; i < count; i += 1) {
+    const friend = pick(keeper, drawn)
+    const names = kindOf(friend.kind).goesWith ?? []
+    const first = draw(keeper, names.length)
+    // If there is no place for the one, there may be for another.
+    for (let n = 0; n < names.length; n += 1) {
+      const name: FoeName = names[(first + n) % names.length]
+      const places = placesNear({ room, doors }, friend, foes[name])
+      if (places.length === 0) continue
+      const { x, y } = pick(keeper, places)
+      room.foes.push(createFoe(name, nextIdIn(room), x, y))
+      break
+    }
+  }
+  room.lostFoes = room.foes.length
+}

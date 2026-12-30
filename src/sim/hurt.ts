@@ -4,6 +4,7 @@ import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
 import { dropGold, scatterGold, spillGold } from "./loot"
+import { nextIdIn } from "./room"
 import type { Run } from "./state"
 import { createFoe, kindOf } from "./stepFoes"
 
@@ -65,8 +66,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   if (!splitsInto) return
   const { kind, count } = splitsInto
   const room = run.rooms[run.at]
-  const firstId =
-    Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
+  const firstId = nextIdIn(room)
   for (let i = 0; i < count; i += 1) {
     const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
     // They go back to where the whole was at home, which is clear of the doors.

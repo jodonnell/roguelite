@@ -58,6 +58,8 @@ export const puddlewick: FoeKind = {
   weight: 1.6,
   touch: 16,
   gold: 11,
+  // They come from above, while the floor burns.
+  goesWith: ["overdue", "biter"],
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {

@@ -63,6 +63,8 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** Who comes along with it further from the start: see `company.ts`. */
+  goesWith?: readonly FoeName[]
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
