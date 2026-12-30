@@ -1,0 +1,44 @@
+import { expect, type Page, test } from "@playwright/test"
+import type { Game } from "../src/session/game"
+
+declare const game: Game
+
+const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
+const press = async (page: Page, key: string) => {
+  await page.keyboard.down(key)
+  await page.waitForTimeout(80)
+  await page.keyboard.up(key)
+}
+/** Presses a key until a screen is shown, as it takes a moment to settle. */
+const pressUntil = (page: Page, key: string, screen: string) =>
+  expect(async () => {
+    await press(page, key)
+    expect(await screenOf(page)).toBe(screen)
+  }).toPass()
+
+test("the keys lead into the castle, and the save lasts", async ({ page }) => {
+  await page.goto("/?debug&seed=5")
+  await expect(page.locator("html[data-started]")).toBeAttached()
+  expect(await screenOf(page)).toBe("heirs")
+  await pressUntil(page, "Enter", "upgrades")
+  await pressUntil(page, "Enter", "run")
+
+  const heroX = () =>
+    page.evaluate(() =>
+      game.screen.name === "run" ? game.screen.run.hero.x : NaN,
+    )
+  const from = await heroX()
+  await page.keyboard.down("ArrowRight")
+  await expect.poll(heroX).toBeGreaterThan(from + 100)
+  await page.keyboard.up("ArrowRight")
+
+  await page.evaluate(() => {
+    if (game.screen.name !== "run") return
+    game.screen.run.gold = 77
+    game.screen.run.ending = "fallen"
+  })
+  await expect.poll(() => screenOf(page), { timeout: 20_000 }).toBe("summary")
+  await page.reload()
+  await expect(page.locator("html[data-started]")).toBeAttached()
+  expect(await page.evaluate(() => game.legacy.gold)).toBe(77)
+})
