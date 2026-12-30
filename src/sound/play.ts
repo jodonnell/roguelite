@@ -2,6 +2,7 @@ import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
+import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
 import { bell, later, noise, type Synth, tone, vary } from "./synth"
 
@@ -158,6 +159,7 @@ const SOUNDS: {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     thump(synth, vary(105 / hard, 0.08), 0.44 * hard, 0.12 + 0.05 * hard)
     voiceOf(foe).hit(synth)
+    tinkle(synth, 1 + Math.round(Math.random()), 0.04)
   },
   ring(synth) {
     trill(synth, ["E6", "A5"], { times: 14, loud: 0.17 })
@@ -171,16 +173,18 @@ const SOUNDS: {
   wardBroke(synth) {
     const pop = { length: 0.1, loud: 0.34 }
     tone(synth, { from: 620, to: 190, ...pop })
+    tinkle(later(synth, 0.04), 4, 0.055)
     trill(synth, ["E6", "A5"], { times: 3, loud: 0.15 })
     trill(synth, ["C6", "E5"], { times: 4, loud: 0.11, after: 0.11 })
   },
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
-    // All its paper and paint fly about.
-    const burst = { attack: 0.01, length: 0.42, loud: 0.34, q: 0.6 }
+    // It comes apart into scraps, and into small panes.
+    const burst = { attack: 0.01, length: 0.38, loud: 0.24, q: 0.6 }
     noise(synth, { from: 3000, to: 500, ...burst })
     const pop = { after: 0.03, length: 0.2, loud: 0.24 }
     tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
+    tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
@@ -271,7 +275,9 @@ const SOUNDS: {
   colorGrew(synth, { color }) {
     const from = Math.round(color * 4)
     for (let i = 0; i < 3; i += 1) {
-      chime(later(synth, 0.16 + i * 0.08), rising(from + i), 0.13, 0.6)
+      const at = later(synth, 0.16 + i * 0.08)
+      chime(at, rising(from + i), 0.1, 0.6)
+      glow(at, rising(from + i), 0.08)
     }
   },
   roomCleared(synth) {
@@ -281,6 +287,8 @@ const SOUNDS: {
       const swell = { attack: 0.35, hold: 0.3, length: 1.1, loud: 0.09 }
       tone(at, { type: "triangle", from: pitchOf(note), ...swell })
     }
+    // Every pane has light behind it now.
+    for (const note of ["A5", "D6"]) glow(at, pitchOf(note), 0.09, 1.6)
   },
   bossWoke(synth) {
     const at = later(synth, 0.35)
