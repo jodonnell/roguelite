@@ -8,13 +8,16 @@ import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import type { Maker } from "./voices"
 
 /*
  * Finds out what is to be heard, by looking at the game after each step and at
  * what was there before it. The rules know nothing of it.
  */
 
-type OfFoe = { foe: FoeName; attack: string }
+/** It can be broken off by a "hush" of all who make it. */
+type Voiced = { voices: readonly Maker[] }
+type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
 type Retold = "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
@@ -28,12 +31,19 @@ export type Cue = Readonly<
     | { type: "plunge" }
     | { type: "foeHit"; foe: FoeName; damage: number }
     /** It waits. This comes again and again, and `beat` counts it. */
-    | { type: "foeIdle"; foe: FoeName; beat: number; isLaden: boolean }
+    | (Voiced & {
+        type: "foeIdle"
+        foe: FoeName
+        beat: number
+        isLaden: boolean
+      })
     /** `pace` is how long it takes now, as a part of what it usually does. */
     | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
-    | { type: "foeRest"; foe: FoeName; hasRammed: boolean }
+    | (Voiced & { type: "foeRest"; foe: FoeName; hasRammed: boolean })
+    /** What these had begun to say has no more reason. */
+    | { type: "hush"; voices: readonly Maker[] | "all" }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -65,12 +75,17 @@ export type Cue = Readonly<
 export const mergeCues = (cues: readonly Cue[]): Cue[] => {
   const alike = new Map<string, Cue[]>()
   for (const cue of cues) {
-    const key = JSON.stringify({ ...cue, side: 0, x: 0, y: 0 })
+    const key = JSON.stringify({ ...cue, side: 0, x: 0, y: 0, voices: 0 })
     alike.set(key, [...(alike.get(key) ?? []), cue])
   }
   return [...alike.values()].map((same) => {
     const sides = same.reduce((sum, { side }) => sum + side, 0)
-    return { ...same[0], side: sides / same.length }
+    const merged = { ...same[0], side: sides / same.length }
+    if (!("voices" in merged) || merged.type === "hush") return merged
+    const voices = same.flatMap((cue) =>
+      "voices" in cue && cue.voices !== "all" ? cue.voices : [],
+    )
+    return { ...merged, voices }
   })
 }
 
@@ -166,30 +181,44 @@ const createRunListener = () => {
 
   const ofFoes = (run: Run, { foes: were }: Seen): Cue[] =>
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
-      const { kind, attack, mood, moodSteps, x } = foe
+      const { kind, attack, mood, moodSteps, x, id } = foe
       const was = were.get(foe)
       const side = sideOf(x)
+      const voices = [id]
       if (mood === "idle") {
         const isNew = !!was && was.moodSteps !== moodSteps
         if (!isNew || moodSteps % BEAT_STEPS !== 0) return []
         const beat = moodSteps / BEAT_STEPS
         const isLaden = foe.purse > 0
-        return [{ type: "foeIdle", side, foe: kind, beat, isLaden }]
+        return [{ type: "foeIdle", side, foe: kind, beat, isLaden, voices }]
       }
       if (mood === (was?.mood ?? "idle")) return []
       if (mood === "windup") {
         const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
-        return [{ type: "foeWindup", side, foe: kind, attack, pace }]
+        return [{ type: "foeWindup", side, foe: kind, attack, pace, voices }]
       }
       if (mood === "strike") {
-        return [{ type: "foeStrike", side, foe: kind, attack }]
+        return [{ type: "foeStrike", side, foe: kind, attack, voices }]
       }
       if (mood === "rest") {
         const hasRammed = !!was?.hitWall
-        return [{ type: "foeRest", side, foe: kind, hasRammed }]
+        return [{ type: "foeRest", side, foe: kind, hasRammed, voices }]
       }
       return []
     })
+
+  /** The foes that were broken off in what they did, or that are gone. */
+  const ofHushed = (run: Run, { at, foes: were }: Seen): Cue[] => {
+    if (run.at !== at) return [{ type: "hush", side: 0, voices: "all" }]
+    const here = new Set(run.rooms[at].foes)
+    const voices = [...were]
+      .filter(([foe, { mood }]) => {
+        const isOver = mood === "idle" || foe.mood === "idle"
+        return !here.has(foe) || (foe.mood !== mood && isOver)
+      })
+      .map(([{ id }]) => id)
+    return voices.length > 0 ? [{ type: "hush", side: 0, voices }] : []
+  }
 
   const ofPurses = (run: Run, { at, foes: were }: Seen): Cue[] => {
     if (run.at !== at) return []
@@ -228,7 +257,9 @@ const createRunListener = () => {
     const before = seen?.run === run ? seen : see(run)
     sinceCoin += 1
     const side = sideOf(run.hero.x)
-    const cues = run.events.map((event) => ofEvent(event, run, before))
+    // First of all, as a foe that is broken off may begin something new.
+    const cues = ofHushed(run, before)
+    cues.push(...run.events.map((event) => ofEvent(event, run, before)))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
     }
@@ -269,7 +300,10 @@ export const createListener = (first: Game) => {
   const ofPages = (now: typeof before, isConfirmed: boolean): Cue[] => {
     const side = 0
     if (now.name !== before.name) {
-      return [{ type: now.name === "run" ? "setOut" : "turnedPage", side }]
+      if (now.name === "run") return [{ type: "setOut", side }]
+      const hush: Cue = { type: "hush", side, voices: "all" }
+      const turned: Cue = { type: "turnedPage", side }
+      return before.name === "run" ? [hush, turned] : [turned]
     }
     if (now.isPaused !== before.isPaused) {
       return [{ type: "paused", isPaused: now.isPaused, side }]

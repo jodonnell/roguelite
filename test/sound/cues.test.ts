@@ -7,6 +7,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
@@ -188,6 +189,67 @@ describe("what is heard of a run", () => {
     expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
   })
 
+  describe("a foe that is broken off", () => {
+    /** Whose voices are hushed in this step. */
+    const hushed = () =>
+      listen(game, NO_BUTTONS).flatMap((cue) =>
+        cue.type === "hush" ? [cue.voices] : [],
+      )
+    const withMood = (kind: FoeName, mood: Foe["mood"]) => {
+      const run = toRun()
+      addFoes(run, 2, kind)
+      const [foe] = hereOf(run).foes
+      foe.mood = mood
+      listen(game, NO_BUTTONS)
+      return { run, foe }
+    }
+
+    it("is hushed by a blow in its wind-up, and the others are not", () => {
+      const { run, foe } = withMood("dingle", "windup")
+      hurtFoe(run, foe, 1, 1)
+      expect(foe.mood).toBe("idle")
+      expect(hushed()).toEqual([[foe.id]])
+      expect(hushed()).toEqual([])
+    })
+
+    it("is hushed when it falls", () => {
+      const { run, foe } = withMood("moonbob", "rest")
+      hurtFoe(run, foe, 1000, 1)
+      expect(hushed()).toEqual([[foe.id]])
+    })
+
+    it("is not hushed when its wind-up ends as it should", () => {
+      const { foe } = withMood("dingle", "windup")
+      foe.mood = "strike"
+      expect(hushed()).toEqual([])
+    })
+
+    it("stops snoring before its warning is heard", () => {
+      const { foe } = withMood("moonbob", "idle")
+      foe.mood = "windup"
+      const cues = listen(game, NO_BUTTONS)
+      const types = typesOf(cues)
+      expect(types).toContain("hush")
+      expect(types.indexOf("hush")).toBeLessThan(types.indexOf("foeWindup"))
+    })
+
+    it("is left behind with all the others in the last room", () => {
+      const { run } = withMood("moonbob", "rest")
+      enterRoom(run, run.castle.boss, "left")
+      expect(hushed()).toEqual(["all"])
+    })
+
+    it("is not heard on the pages after the run", () => {
+      const { run } = withMood("moonbob", "rest")
+      run.ending = "fallen"
+      const cues = play(600)
+      expect(game.screen.name).not.toBe("run")
+      expect(cues).toContainEqual(
+        expect.objectContaining({ type: "hush", voices: "all" }),
+      )
+    })
+  })
+
   it("knows which foe was hit, even if it fell", () => {
     const run = toRun()
     addFoes(run, 2)
@@ -263,6 +325,14 @@ describe("equal cues of one step", () => {
     expect(one).toMatchObject(hit)
     expect(one.side).toBeCloseTo(-0.2)
     expect(rest).toEqual([jump])
+  })
+
+  it("are made by all who are in them", () => {
+    const warning = { type: "foeWindup", foe: "biter", attack: "" } as const
+    const cues = [3, 7].map((id): Cue => {
+      return { ...warning, pace: 1, side: 0, voices: [id] }
+    })
+    expect(mergeCues(cues)).toEqual([{ ...cues[0], voices: [3, 7] }])
   })
 
   it("stay apart if they are not of the same thing", () => {
