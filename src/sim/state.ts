@@ -1,5 +1,6 @@
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
+import type { Foe } from "./foes/foe"
 import type { Grid } from "./grid"
 import type { Hero } from "./hero"
 import type { Side } from "./rooms/template"
@@ -9,6 +10,7 @@ import type { Stats } from "./stats"
 export type Room = {
   grid: Grid
   isVisited: boolean
+  foes: Foe[]
 }
 
 /** One heir's way through one castle. Each step changes it in place. */

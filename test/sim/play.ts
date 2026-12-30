@@ -1,5 +1,7 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
+import { createRoom } from "@/src/sim/room"
+import { readPicture, SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -13,6 +15,17 @@ export const newRun = ({ stats, seed = 1 }: Options = {}): Run =>
     random: seedRandom(seed),
     stats: { ...bellguard.stats, ...stats },
   })
+
+/** A run in a room of its own, drawn as a picture. The hero stands at `@`. */
+export const runIn = (picture: string, options?: Options): Run => {
+  const run = newRun(options)
+  const plan = readPicture(picture)
+  run.rooms[run.at] = createRoom(plan, SIDES)
+  const start = plan.marks.find(({ mark }) => mark === "@")
+  if (start) Object.assign(run.hero, { x: start.x, y: start.y })
+  run.hero.isGrounded = true
+  return run
+}
 
 const hold = (keys: Partial<Input>): Input => ({ ...NO_INPUT, ...keys })
 

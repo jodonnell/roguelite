@@ -6,6 +6,7 @@ import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
 import type { Run } from "./state"
+import { stepFoes } from "./stepFoes"
 import type { Stats } from "./stats"
 
 type RunOptions = Readonly<{ random: number; stats: Stats }>
@@ -42,5 +43,6 @@ export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { grid } = run.rooms[run.at]
   stepHero(run.hero, run.stats, input, grid, run.events)
+  stepFoes(run)
   goThroughDoors(run)
 }

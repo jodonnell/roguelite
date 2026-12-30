@@ -1,0 +1,68 @@
+import type { Body, Direction } from "@/src/sim/body"
+import { isLedgeAhead } from "@/src/sim/body"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import type { FoeName } from "./index"
+
+/**
+ * Every attack goes through these in turn, so that it can always be seen coming:
+ * "windup" is shown in warning, and only a "strike" may do more than a touch.
+ */
+export type Mood = "idle" | "windup" | "strike" | "rest"
+
+export type Foe = Body & {
+  kind: FoeName
+  /** Its own number in its room. */
+  id: number
+  facing: Direction
+  health: number
+  mood: Mood
+  /** For how many steps it has been in this mood. */
+  moodSteps: number
+  /** Whether a wall stopped it in its last step. */
+  hitWall: boolean
+}
+
+/** One kind of foe. Speeds are in pixels per step. */
+export type FoeKind = Readonly<{
+  name: string
+  /** What stands for it in the pictures of the rooms. */
+  mark: string
+  width: number
+  height: number
+  health: number
+  /** Decides what it does in a step: its mood and its speed. */
+  act: (foe: Foe, run: Run) => void
+}>
+
+/*
+ * What foes have in common. A kind puts its `act` together from these.
+ */
+
+export const setMood = (foe: Foe, mood: Mood) => {
+  foe.mood = mood
+  foe.moodSteps = 0
+}
+
+/** Walks to and fro, and turns at walls and ledges. */
+export const patrol = (foe: Foe, grid: Grid, speed: number) => {
+  if (foe.hitWall || isLedgeAhead(foe, grid, foe.facing)) {
+    foe.facing = foe.facing > 0 ? -1 : 1
+  }
+  foe.vx = foe.facing * speed
+}
+
+/** Whether the hero is before it, about as high as it is, with no wall between. */
+export const seesHeroAhead = (foe: Foe, run: Run, reach: number): boolean => {
+  const { hero } = run
+  const { grid } = run.rooms[run.at]
+  const ahead = (hero.x - foe.x) * foe.facing
+  if (ahead < 0 || ahead > reach) return false
+  if (hero.y < foe.y - foe.height || hero.y - hero.height > foe.y) return false
+  const row = Math.floor((foe.y - foe.height / 2) / CELL)
+  const [from, to] = [foe.x, hero.x].sort((a, b) => a - b)
+  for (let x = from; x < to; x += CELL / 2) {
+    if (cellAt(grid, Math.floor(x / CELL), row) === "solid") return false
+  }
+  return true
+}
