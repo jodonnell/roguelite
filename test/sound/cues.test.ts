@@ -163,6 +163,16 @@ describe("what is heard of a run", () => {
     expect(heard).toBeLessThan(STEPS_PER_SECOND)
   })
 
+  it("hears no new beat of a foe that a blow has set back", () => {
+    const run = toRun()
+    addFoes(run, 1, "overdue")
+    const [thief] = hereOf(run).foes
+    Object.assign(thief, { purse: 20, moodSteps: 10 })
+    listen(game, NO_BUTTONS)
+    hurtFoe(run, thief, 1, 1)
+    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("foeIdle")
+  })
+
   it("hears gold won back only from a foe that had taken some", () => {
     const run = toRun()
     addFoes(run, 2, "overdue")
