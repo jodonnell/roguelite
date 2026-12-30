@@ -161,7 +161,12 @@ const SOUNDS: {
     voiceOf(foe).hit(synth)
     tinkle(synth, 1 + Math.round(Math.random()), 0.04)
   },
-  ring(synth) {
+  ring(synth, { hasWarded }) {
+    if (!hasWarded) {
+      // It gives up after a moment, as nobody is there.
+      trill(synth, ["A5", "E5"], { times: 5, loud: 0.12 })
+      return
+    }
     trill(synth, ["E6", "A5"], { times: 14, loud: 0.17 })
     // The wards close around the others.
     for (const note of ["A4", "E5"]) {
