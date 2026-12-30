@@ -16,25 +16,30 @@ const GOLD = "#ffcf4a"
 const STONE_AT = 122
 const STONE_SIZE = 49
 
-/** It wades from one foot onto the other, with the stone on its shoulder. */
+/**
+ * It wades: all its weight goes onto one foot, and then onto the other, and the
+ * stone on its shoulder comes down a little after.
+ */
 const running = (stride: number): Change => {
   const swing = Math.sin(stride)
   const lift = Math.cos(stride)
   const drop = 1 - Math.abs(lift)
+  const late = 1 - Math.abs(Math.cos(stride - 0.7))
   return {
-    lean: 0.1 + lift * 0.055,
-    bodyY: drop * 9,
-    bodyTurn: swing * 0.09,
-    helmTurn: -swing * 0.06,
-    ...hold(34, -84 + drop * 4, -2.3 - drop * 0.08),
-    farHandX: -58 + swing * 14,
-    farHandY: -56,
-    nearLegX: 14 + swing * 13,
-    nearLegY: -Math.max(0, lift) * 11,
-    nearLegTurn: -swing * 0.6,
-    farLegX: -14 - swing * 13,
-    farLegY: -Math.max(0, -lift) * 11,
-    farLegTurn: swing * 0.6,
+    lean: 0.12 + lift * 0.09,
+    tall: 1.03 - drop * 0.07,
+    bodyY: drop * 13,
+    bodyTurn: swing * 0.12,
+    helmTurn: -swing * 0.1,
+    ...hold(58, -86 + late * 9, -2.52 - late * 0.13),
+    farHandX: -58 + swing * 20,
+    farHandY: -56 - Math.abs(swing) * 8,
+    nearLegX: 16 + swing * 18,
+    nearLegY: -Math.max(0, lift) * 17,
+    nearLegTurn: -swing * 0.75,
+    farLegX: -16 - swing * 18,
+    farLegY: -Math.max(0, -lift) * 17,
+    farLegTurn: swing * 0.75,
   }
 }
 
@@ -59,7 +64,7 @@ const moves: Partial<Moves> = {
   rising: {
     lean: -0.08,
     bodyTurn: -0.1,
-    ...holdBoth(-34, -70, -3.5),
+    ...holdBoth(-8, -66, -3.45),
     nearLegX: 28,
     nearLegY: -12,
     nearLegTurn: -0.6,
@@ -69,7 +74,7 @@ const moves: Partial<Moves> = {
   falling: (time) => ({
     lean: 0.06,
     bodyTurn: 0.04,
-    ...holdBoth(14, -126, -1.85),
+    ...holdBoth(28, -128, -1.75),
     nearLegX: 30,
     nearLegY: -8,
     nearLegTurn: -0.4 + Math.sin(time * 0.5) * 0.4,
@@ -128,7 +133,7 @@ const moves: Partial<Moves> = {
         tall: 0.92,
         bodyX: -10,
         bodyTurn: -0.2,
-        ...holdBoth(-46, -84, -3.02),
+        ...holdBoth(-16, -76, -3.02),
         nearLegX: 36,
         nearLegTurn: -0.3,
         farLegX: -36,
@@ -177,6 +182,7 @@ const moves: Partial<Moves> = {
 /** A big man with a beard like a fire, and a millstone on a stick. */
 export const miller: HeroGlass = {
   moves,
+  isArmInFront: true,
   anatomy: {
     scale: 0.72,
     neck: { x: 6, y: -92, turn: 0 },
@@ -243,7 +249,7 @@ export const miller: HeroGlass = {
       outer: 4,
     },
   ],
-  nearArm: armOf("#e85a38", SKIN, 1.35),
+  nearArm: armOf("#ff6a40", SKIN, 1.35),
   farArm: armOf("#a83420", SKIN, 1.35),
   nearLeg: legOf("#6b4630"),
   farLeg: legOf("#523422"),

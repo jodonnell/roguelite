@@ -81,6 +81,8 @@ export type HeroGlass = Readonly<{
   /** Points right from the shoulder. */
   nearArm?: Glass
   farArm?: Glass
+  /** Whether the near arm is seen before the head, as it would be behind a beard. */
+  isArmInFront?: boolean
   /** Stands on the hips. */
   body: Glass
   /** Sits on the neck: a helm, or a head. */
@@ -170,9 +172,10 @@ const joinParts = (glass: HeroGlass) => {
   body.view.y = -hip
 
   /** From back to front, by where the weapon is. */
+  const front = glass.isArmInFront ? [helm, nearArm] : [nearArm, helm]
   const orders = {
-    behind: [farWeapon, farArm, weapon, body, nearArm, helm],
-    before: [body, farWeapon, weapon, farArm, nearArm, helm],
+    behind: [farWeapon, farArm, weapon, body, ...front],
+    before: [body, farWeapon, weapon, farArm, ...front],
     foremost: [farWeapon, farArm, body, helm, weapon, nearArm],
   }
   let weaponPlace: keyof typeof orders | null = null
