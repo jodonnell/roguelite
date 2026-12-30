@@ -81,11 +81,10 @@ What else is heard of them:
 - **Overdue:** a stamp comes down for the fine, and three coins go down in pitch. While it flees it titters and your gold
   jingles, from its side of the room. Won back, the coins go up again, more of them for more gold.
 
-**Leaves** crackle until they tear, and then the halves flap down. The longer the leaf, the lower.
+**Leaves** crackle until they tear, or are torn at once by a slam, and then the halves flap down. The longer the leaf, the lower.
 
 **Glass.** The shards are soft, short, in tune, and never the same twice. When panes catch light, there is a sound like a
-wet finger on the rim of a glass under the notes. The shards' lowest tones are between 1175 and 2093 Hz, and of a blow's
-energy 11% is above 4000 Hz, most of it from the crack of the thump and the foe's own paper.
+wet finger on the rim of a glass under the notes. None of their tones is above 3200 Hz.
 
 **Things and rooms**
 
@@ -98,6 +97,31 @@ energy 11% is above 4000 Hz, most of it from the crack of the thump and the foe'
 - Pages: a tick for a choice, a turning page, a stamp and four chimes for an upgrade, two dull knocks for one that is too
   dear, and three notes and a heavy door on the way out.
 
+**What is broken off** falls silent at once: the warning of a foe that is hit out of it, all that a foe says when it falls, and
+everything when the hero leaves the room or the run ends. The moonbob stops snoring before it warns. A dingle that rings for
+nobody only manages five notes.
+
+## What is heard thousands of times
+
+It stays behind the music and is never quite the same twice: pitch, length and loudness vary a little, swings go to and fro,
+and two feet never land quite together. Coins keep their tune, and only their weight and timing vary.
+
+Measured at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
+music in full color:
+
+| What              | Before          | Now             |
+| ----------------- | --------------- | --------------- |
+| Jump, in the air  | -5.5, +2.4 dB   | -7.8, -5.5 dB   |
+| Landing           | -13.3 dB        | -12.4 dB        |
+| Dash              | +4.1 dB         | -5.3 dB         |
+| Swing, any weapon | +5.1 to +7.3 dB | -6.3 to -5.3 dB |
+| Coins             | +1.5 to +4.3 dB | -8.1 to -5.2 dB |
+| A blow that hits  | +6.5 dB         | +0.7 dB         |
+
+A blow is meant to be felt, so it is about as loud as the music and not behind it. What went from it is mostly the bright
+crack: the low thump is nearly as it was. The warnings of foes are 4 to 13 dB above the music. In charcoal the music is some
+8 dB softer, so there a swing is a little louder than it.
+
 ## The music
 
 All of it is in bars of seven beats, two and two and three, so that it limps along a little, like the family does. The castle
@@ -107,13 +131,15 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
   box. With color come a lute, a bass, a drum with a shaker, reeds, and at last a flute that plays the whole tune.
 - **The boss:** faster and darker, with drums, a crawling bass and a cracked bell. It goes by the boss's lost health instead
   of color: a horn joins first, then quick strings, then bells.
+- Another piece begins, and instruments join in or stop, only between two bars: 1.3 s at most in the castle. When the hero
+  falls it stops at once.
 - **The pages:** the castle's tune, slowly, on the music box with a few strings of the lute.
 
 `docs/shots/sound/color-returns.png` is the spectrum of a played room: time goes to the right, and pitch goes up.
 
 ## What works
 
-- Unit tests cover which cue is heard when, that instruments join as color returns, and the volume. A browser test checks
+- Unit tests cover which cue is heard when, what is broken off, that the music changes between bars, that instruments join as color returns, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
 - A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
   is tested without another line.
@@ -161,25 +187,23 @@ can play). "At first" is before the ceiling was put in:
 
 | Moment                                                                                            | At first     | Now  |
 | ------------------------------------------------------------------------------------------------- | ------------ | ---- |
-| One blow                                                                                          | 0.78         | 0.46 |
-| One blow that fells                                                                               | 1.43         | 0.80 |
-| The boss falls                                                                                    | 1.68         | 0.91 |
-| Six kinds of foe wind up in one step                                                              | not measured | 0.40 |
-| Six kinds are hit in one step                                                                     | not measured | 0.89 |
-| Six kinds are hit and fall in one step, room clear                                                | not measured | 0.95 |
+| One blow                                                                                          | 0.78         | 0.26 |
+| One blow that fells                                                                               | 1.43         | 0.49 |
+| The boss falls                                                                                    | 1.68         | 0.75 |
+| Six kinds of foe wind up in one step                                                              | not measured | 0.43 |
+| Six kinds are hit in one step                                                                     | not measured | 0.62 |
+| Six kinds are hit and fall in one step, room clear                                                | not measured | 0.89 |
 | All six warn, strike, are hit and fall in one step, with the ring, a slam, a thud and a hurt hero | not measured | 0.96 |
 
 Blows on several kinds of foe in one step now share their loudness: six were five times as loud as one, and are now twice as
-loud. Warnings are never turned down. In 20 s of a real fight with all six, by the game's own steps, at the first volume and
-without music, the highest peak was 0.50.
+loud. Warnings are never turned down.
 
 The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
 - Nobody has listened to it yet: the balance, the flute and the horn are the likeliest to need another go.
-- A foe that is hit in its wind-up is still heard winding up, for half a second at most.
-- The music doesn't wait for the end of a bar when the room changes. The next piece begins at once.
+- The sounds of a room go on while the game is paused, for two seconds at most.
 - There are no footsteps, and no warning when health is low.
 - In a browser, a gamepad alone may not start the sound until a key or the mouse is pressed. That is the browser's rule. The
   packaged game is told to allow it, but I haven't tried that there.
