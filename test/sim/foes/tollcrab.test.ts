@@ -37,6 +37,24 @@ describe("the tollcrab", () => {
     }
   })
 
+  it("comes down from the ceiling with a thud, before it does anything", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const thuds = (steps: number) =>
+      play(run, {}, steps, () => boss.mood !== "idle").filter(
+        ({ type }) => type === "thud",
+      )
+    const top = boss.y
+    expect(thuds(10)).toEqual([])
+    expect(boss.y).toBeGreaterThan(top)
+    expect(boss.isGrounded).toBe(false)
+    const x = boss.x
+    expect(thuds(1000)).toHaveLength(1)
+    expect(boss.isGrounded).toBe(true)
+    expect(boss.x).toBe(x)
+    expect(boss.mood).toBe("windup")
+  })
+
   it("has several attacks, and never the same twice in a row", () => {
     const run = atBoss()
     const attacks: string[] = []

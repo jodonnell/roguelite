@@ -1,5 +1,6 @@
 import { draw, pick } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
@@ -12,6 +13,8 @@ type Attack = Readonly<{
 
 const CREEP_SPEED = 2.4
 const IDLE_STEPS = 34
+/** After it has come down it stays still for so long. */
+const ENTRANCE_STEPS = 64
 const HEALTH = 340
 /** With less than half its health it hurries: its times are this much of it. */
 const HURRY = 0.72
@@ -88,6 +91,13 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
   },
 }
 
+/** Comes down from the ceiling, and lets itself be looked at. */
+const enter = (foe: Foe, run: Run) => {
+  foe.vx = 0
+  if (!foe.isGrounded) foe.moodSteps = 0
+  else if (foe.moodSteps === 1) thud(foe, run)
+}
+
 const paceOf = ({ health }: Foe) => (health < HEALTH / 2 ? HURRY : 1)
 
 const names = Object.keys(ATTACKS)
@@ -103,6 +113,7 @@ export const tollcrab: FoeKind = {
   touch: 18,
   gold: 220,
   isBoss: true,
+  fallsIn: 11 * CELL,
   pace: paceOf,
   act(foe, run) {
     const pace = paceOf(foe)
@@ -110,8 +121,12 @@ export const tollcrab: FoeKind = {
     switch (foe.mood) {
       case "idle":
         turnToHero(foe, run)
-        foe.vx = foe.facing * CREEP_SPEED
-        if (foe.moodSteps < IDLE_STEPS * pace) break
+        // It has not attacked yet.
+        if (!foe.attack) enter(foe, run)
+        else foe.vx = foe.facing * CREEP_SPEED
+        if (foe.moodSteps < (foe.attack ? IDLE_STEPS * pace : ENTRANCE_STEPS)) {
+          break
+        }
         foe.attack = pick(
           run,
           names.filter((name) => name !== foe.attack),

@@ -21,9 +21,9 @@ export const createFoe = (
   x: number,
   y: number,
 ): Foe => {
-  const { width, height, health } = kindOf(kind)
+  const { width, height, health, fallsIn = 0 } = kindOf(kind)
   return {
-    ...createBody(x, y, width, height),
+    ...createBody(x, y - fallsIn, width, height),
     kind,
     id,
     homeX: x,
