@@ -5,18 +5,18 @@ import type { FoeVoice } from "./voice"
 export const omnibus: Partial<FoeVoice> = {
   windup(synth) {
     const creaks = [
-      { after: 0, from: 230, to: 400 },
-      { after: 0.25, from: 310, to: 640 },
+      { after: 0, from: 420, to: 720 },
+      { after: 0.25, from: 560, to: 1150 },
     ]
     for (const { after, from, to } of creaks) {
       const creak = { after, attack: 0.13, length: 0.14, q: 13 }
-      noise(synth, { from, to, loud: 0.62, ...creak })
-      const wobble = { rate: 38, depth: from / 5 }
-      const strain = { after, attack: 0.12, length: 0.13, loud: 0.1 }
+      noise(synth, { from, to, loud: 0.85, ...creak })
+      const wobble = { rate: 38, depth: from / 9 }
+      const strain = { after, attack: 0.12, length: 0.13, loud: 0.13 }
       tone(synth, {
         type: "sawtooth",
-        from: from / 2,
-        to: to / 2,
+        from: from / 3,
+        to: to / 3,
         wobble,
         cutoff: 900,
         ...strain,

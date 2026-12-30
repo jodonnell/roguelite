@@ -6,8 +6,8 @@ export const leaflet: Partial<FoeVoice> = {
   windup(synth) {
     ;[0, 0.055, 0.17, 0.225, 0.34, 0.395].forEach((after, i) => {
       const from = i % 2 ? 2900 : 2100
-      noise(synth, { from, after, length: 0.032, loud: 0.17, q: 2.4 })
-      const pip = { after, length: 0.03, loud: 0.07 + i * 0.008 }
+      noise(synth, { from, after, length: 0.032, loud: 0.27, q: 2.4 })
+      const pip = { after, length: 0.03, loud: 0.13 + i * 0.012 }
       tone(synth, { type: "triangle", from: 620 + i * 70, ...pip })
     })
   },

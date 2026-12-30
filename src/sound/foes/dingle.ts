@@ -25,7 +25,7 @@ export const dingle: Partial<FoeVoice> = {
   windup(synth) {
     ;[0, 0.19, 0.36, 0.51, 0.64, 0.75, 0.85].forEach((after, i) => {
       const from = i % 2 ? 784 : 1047
-      const loud = 0.13 + i * 0.016
+      const loud = 0.19 + i * 0.02
       tone(synth, { type: "triangle", from, after, length: 0.055, loud })
       noise(synth, { from: 3400, after, length: 0.03, loud: loud * 0.35, q: 3 })
     })
