@@ -29,21 +29,3 @@ export type HeroFigure = Readonly<{
 }>
 
 export const HAND = { x: 24, y: -52 }
-
-/** The legs, coat and face that all heroes begin with. */
-export const drawPerson = (g: Graphics, paint: Paint, coat: string) => {
-  for (const x of [-20, 4]) {
-    g.roundRect(x, -20, 18, 20, 6).fill(paint(INK))
-  }
-  g.moveTo(-18, -74)
-    .lineTo(18, -74)
-    .lineTo(32, -16)
-    .lineTo(-32, -16)
-    .closePath()
-    .fill(paint(coat))
-    .stroke({ color: paint(INK), width: 5, join: "round" })
-  g.circle(2, -92, 34)
-    .fill(paint("#f1cda8"))
-    .stroke({ color: paint(INK), width: 5 })
-  for (const x of [10, 26]) g.ellipse(x, -90, 4, 7).fill(paint(INK))
-}
