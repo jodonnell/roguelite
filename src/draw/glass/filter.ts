@@ -26,6 +26,9 @@ const LIGHTS: Readonly<Record<Quality, number>> = { full: 6, simple: 2 }
 /** How high the lights are over the glass. */
 const LIGHT_HEIGHT = 64
 
+/** How wide the edge of the light is that comes in with the hero. */
+const FRONT = 300
+
 /** Pixi looks for this to know which language it is. */
 const VERSION = "#version 300 es\n"
 
@@ -39,6 +42,7 @@ uniform sampler2D uPanes;
 uniform sampler2D uAir;
 uniform vec4 uFrame;
 uniform vec4 uMood;
+uniform vec4 uDoor;
 uniform vec2 uSun;
 uniform vec4 uLight[${LIGHTS.full}];
 uniform vec4 uColor[${LIGHTS.full}];
@@ -92,6 +96,14 @@ void main() {
     }
     color += uColor[i].rgb * fade * thrown;
   }
+  // Coming in, the light runs through the room from the door. What can be stood
+  // on and what hurts is there ahead of it.
+  float far = distance(at, uDoor.xy) - uDoor.z;
+  if (far > -${FRONT}.) {
+    float needed = smoothstep(.76, .84, pane.b);
+    color *= mix(mix(.28, .85, needed), 1., smoothstep(0., -${FRONT}., far));
+    color += glass.rgb * smoothstep(${FRONT / 2}., 0., abs(far + ${FRONT / 2}.)) * .45;
+  }
   // Bright glass keeps its color: it gets no brighter than it can be shown.
   float most = max(color.r, max(color.g, color.b));
   if (most > .7) color *= (1. - .3 * exp((.7 - most) / .3)) / most;
@@ -129,6 +141,8 @@ export const createGlassFilter = () => {
     uFrame: { value: new Float32Array(4), type: "vec4<f32>" },
     // The time in seconds, how bright what is lit is, and how much is shown
     uMood: { value: new Float32Array(4), type: "vec4<f32>" },
+    // The door that the hero came in by, and how far its light has run
+    uDoor: { value: new Float32Array([0, 0, 1e5, 0]), type: "vec4<f32>" },
     uSun: { value: new Float32Array(2), type: "vec2<f32>" },
     uLight: {
       value: new Float32Array(LIGHTS.full * 4),
@@ -196,6 +210,9 @@ export const createGlassFilter = () => {
     },
     setMood(seconds: number, level: number, shown: number) {
       uniforms.uniforms.uMood.set([seconds, level, shown, 0])
+    },
+    setDoor(x: number, y: number, reach: number) {
+      uniforms.uniforms.uDoor.set([x, y, reach, 0])
     },
     setLights(lights: readonly Light[]) {
       const { uLight, uColor } = uniforms.uniforms

@@ -33,7 +33,7 @@ export const createView = ({ app, root }: Stage): View => {
   const hud = createHud()
   const story = createStory()
   const screens = createScreens()
-  /** It covers a room for a moment when the hero comes in. */
+  /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
 
@@ -54,9 +54,7 @@ export const createView = ({ app, root }: Stage): View => {
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
-      if (now.step <= 1 || now.events.some(({ type }) => type === "room")) {
-        veil.alpha = 1
-      }
+      if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       room.step(now)
       foes.step(now)

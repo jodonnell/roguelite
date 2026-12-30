@@ -22,7 +22,7 @@ export const createLights = () => {
       if (freeze === 0) for (const spark of sparks) spark.steps += 1
       sparks = sparks.filter(({ steps }) => steps < SPARK_STEPS)
       for (const { type, x, y } of events) {
-        if (type === "room") sparks = []
+        if (type === "room") sparks = [{ x, y: y - 60, steps: 0, big: 2 }]
         if (type !== "foeHit" && type !== "foeFell") continue
         sparks.push({ x, y, steps: 0, big: type === "foeFell" ? 1.5 : 1 })
       }

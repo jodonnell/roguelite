@@ -8,6 +8,7 @@ import {
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Alight, createAlight } from "./glass/alight"
+import { createArrival } from "./glass/arrival"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import {
   createGlassFilter,
@@ -106,6 +107,7 @@ export const createRoomView = (): RoomView => {
   const painters = createPainters()
   const quality = createQuality(localStorage)
   const lights = createLights()
+  const arrival = createArrival()
   const sources = new Map<string, RoomSources>()
   /** The maps that the graphics card doesn't have yet. */
   let toUpload: RoomSources[keyof RoomSources][] = []
@@ -263,6 +265,7 @@ export const createRoomView = (): RoomView => {
       show(run, shown)
       hush.step(run)
       lights.step(run)
+      arrival.step(run)
       for (const key of nextKeys) {
         const painted = sources.has(key) ? undefined : painters.get(key)
         if (painted) sourcesOf(key, painted)
@@ -275,6 +278,8 @@ export const createRoomView = (): RoomView => {
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       ground.visible = shown.part < 1
       glass.setMood(time / 60, shown.level, shown.part)
+      const { x, y } = arrival.door()
+      glass.setDoor(x, y, Math.min(arrival.reach(), 1e5))
       glass.setLights(lights.all(run, painted.lamps, time))
     },
   }
