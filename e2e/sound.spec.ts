@@ -76,6 +76,31 @@ test("it is heard from the first key on, until it is muted", async ({
   await expect.poll(() => hear(page)).toBeLessThan(0.001)
 })
 
+test("the music leaves no gaps when frames are slow", async ({ page }) => {
+  await page.addInitScript(() => {
+    const starts: number[] = []
+    const { start } = OscillatorNode.prototype
+    OscillatorNode.prototype.start = function (at = 0) {
+      starts.push(at)
+      start.call(this, at)
+    }
+    window.requestAnimationFrame = (callback) =>
+      window.setTimeout(() => callback(performance.now()), 1500)
+    Object.assign(window, { starts })
+  })
+  await open(page)
+  await page.keyboard.press("ArrowRight")
+  await page.waitForTimeout(8000)
+  const starts = await page.evaluate(
+    () => (window as unknown as { starts: number[] }).starts,
+  )
+  starts.sort((a, b) => a - b)
+  const gaps = starts.slice(1).map((at, i) => at - starts[i])
+  // The tune on the pages has a note or a string at least every other beat.
+  expect(starts.at(-1)).toBeGreaterThan(3)
+  expect(Math.max(...gaps)).toBeLessThan(1)
+})
+
 test("it is muted even if that is the first key", async ({ page }) => {
   await page.addInitScript(listenIn)
   await page.addInitScript(startLate)

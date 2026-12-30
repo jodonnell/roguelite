@@ -3,7 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import type { Volume } from "@/src/session/volume"
 import { createListener, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
-import { scoreOf } from "./music/score"
+import { type Score, scoreOf } from "./music/score"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
 
@@ -17,6 +17,9 @@ const PAUSED_MUSIC = 0.4
 const DIPPED_MUSIC = 0.3
 const DIP_SECONDS = 0.35
 
+/** How often the music goes on. Not by frames: those may be slow or late. */
+const MUSIC_TURN_MS = 50
+
 /** The music, which makes way for a blow to the hero. */
 const createBand = (context: AudioContext, { music }: Output) => {
   const seat = context.createGain()
@@ -24,6 +27,10 @@ const createBand = (context: AudioContext, { music }: Output) => {
   const conductor = createConductor(context, seat)
   let dippedUntil = 0
   let loud = 1
+  let score: Score | null = null
+  setInterval(() => {
+    if (context.state === "running") conductor.play(score)
+  }, MUSIC_TURN_MS)
   return {
     dip() {
       dippedUntil = context.currentTime + DIP_SECONDS
@@ -37,7 +44,7 @@ const createBand = (context: AudioContext, { music }: Output) => {
         seat.gain.setTargetAtTime(now, context.currentTime, seconds)
       }
       loud = now
-      conductor.play(scoreOf(screen))
+      score = scoreOf(screen)
     },
   }
 }

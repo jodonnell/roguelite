@@ -7,8 +7,13 @@ type Conductor = Readonly<{
   play: (score: Score | null) => void
 }>
 
-/** How far ahead notes are played, so that a slow frame leaves no gap. */
+/** How far ahead notes are played, and how far at most if the page is slow. */
 const AHEAD_SECONDS = 0.22
+const MOST_AHEAD_SECONDS = 2
+/** It plays this many times as far ahead as the last wait was long. */
+const AHEAD_OF_WAIT = 1.5
+/** What is left of that at each turn once the page is quicker again. */
+const AHEAD_FADE = 0.98
 /** A little breath before a piece begins. */
 const BREATH_SECONDS = 0.12
 /** How slowly those who play get louder and softer. */
@@ -38,6 +43,16 @@ export const createConductor = (
   /** The beats of this phrase that were played. */
   let place = 0
   let nextAt = 0
+  let ahead = AHEAD_SECONDS
+  let lastTurn = context.currentTime
+
+  /** Looks as far ahead as it takes to get over a wait like the last ones. */
+  const lookAhead = () => {
+    const wait = context.currentTime - lastTurn
+    lastTurn = context.currentTime
+    const wanted = Math.max(wait * AHEAD_OF_WAIT, ahead * AHEAD_FADE)
+    ahead = Math.max(AHEAD_SECONDS, Math.min(MOST_AHEAD_SECONDS, wanted))
+  }
 
   const seatOf = (part: Part) => {
     let seat = seats.get(part)
@@ -87,6 +102,7 @@ export const createConductor = (
 
   return {
     play(score) {
+      lookAhead()
       const name = score?.piece ?? null
       if (name !== playing) start(name)
       if (!score) return
@@ -96,7 +112,7 @@ export const createConductor = (
       }
       // After a stall it goes on from here, instead of catching up on it all.
       nextAt = Math.max(nextAt, context.currentTime)
-      while (nextAt < context.currentTime + AHEAD_SECONDS) playBeat(piece)
+      while (nextAt < context.currentTime + ahead) playBeat(piece)
     },
   }
 }
