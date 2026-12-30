@@ -142,6 +142,7 @@ const SOUNDS: {
   },
 
   // Foes.
+  foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),
   foeWindup: (synth, { foe, attack, pace }) =>
     voiceOf(foe).windup({ ...synth, pace }, attack),
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),

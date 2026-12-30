@@ -6,6 +6,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
@@ -138,6 +139,27 @@ describe("what is heard of a run", () => {
       play(600)
       press("confirm")
     }
+  })
+
+  it("hears a foe that waits now and then, and not while all is still", () => {
+    const run = toRun()
+    addFoes(run, 1, "moonbob")
+    const [foe] = hereOf(run).foes
+    let heard = 0
+    const waitFor = (steps: number) => {
+      for (let i = 0; i < steps; i += 1) {
+        foe.moodSteps += 1
+        const cues = listen(game, NO_BUTTONS)
+        const idle = cues.filter(({ type }) => type === "foeIdle")
+        // Nothing moves in the freeze after a blow.
+        const again = typesOf(listen(game, NO_BUTTONS))
+        expect(again).not.toContain("foeIdle")
+        heard += idle.length
+      }
+    }
+    waitFor(5 * STEPS_PER_SECOND)
+    expect(heard).toBeGreaterThan(1)
+    expect(heard).toBeLessThan(STEPS_PER_SECOND)
   })
 
   it("knows which foe was hit, even if it fell", () => {
