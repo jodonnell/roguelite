@@ -54,6 +54,28 @@ describe("the buttress", () => {
     playUntil(run, isHurt, { down: true, attack: true }, 60)
   })
 
+  it.each([
+    ["front", "back", false],
+    ["front", "front", false],
+    ["back", "back", true],
+    ["back", "front", true],
+  ] as const)(
+    "takes a slam on its %s by that side, with the hero's %s to it",
+    (side, turned, hurts) => {
+      const run = runIn(ROOM, { stats: { slamReach: 3 * CELL } })
+      standBy(run, side)
+      const { hero } = run
+      hero.safeSteps = 1000
+      const isFacingIt = turned === "front"
+      const way = hero.x < goatOf(run).x === isFacingIt ? 1 : -1
+      Object.assign(hero, { y: 4 * CELL, isGrounded: false, facing: way })
+      const keys = { down: true, attack: true }
+      const events = playUntil(run, () => hero.hasSlammed, keys, 60)
+      expect(events.some(({ type }) => type === "clang")).toBe(!hurts)
+      expect(isHurt(run)).toBe(hurts)
+    },
+  )
+
   it("is open in front while it is dazed by its own ram", () => {
     const run = runIn(ROOM)
     run.hero.safeSteps = 1000
