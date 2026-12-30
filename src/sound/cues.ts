@@ -186,7 +186,8 @@ const createRunListener = () => {
       const side = sideOf(x)
       const voices = [id]
       if (mood === "idle") {
-        const isNew = !!was && was.moodSteps !== moodSteps
+        // A blow or a freeze is no reason to begin again.
+        const isNew = moodSteps > (was?.moodSteps ?? moodSteps)
         if (!isNew || moodSteps % BEAT_STEPS !== 0) return []
         const beat = moodSteps / BEAT_STEPS
         const isLaden = foe.purse > 0
