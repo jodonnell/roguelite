@@ -2,9 +2,12 @@ import { atticBeams } from "./atticBeams"
 import { bellChamber } from "./bellChamber"
 import { bookStairs } from "./bookStairs"
 import { crookedClimb } from "./crookedClimb"
+import { danceFloor } from "./danceFloor"
 import { eggTimer } from "./eggTimer"
 import { flueClimb } from "./flueClimb"
+import { giantTable } from "./giantTable"
 import { goldenNook } from "./goldenNook"
+import { greatSpine } from "./greatSpine"
 import { hangingLamps } from "./hangingLamps"
 import { honeyCellar } from "./honeyCellar"
 import { inkDrip } from "./inkDrip"
@@ -14,6 +17,8 @@ import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
+import { sunkenKitchen } from "./sunkenKitchen"
+import { threeLofts } from "./threeLofts"
 import { twinTowers } from "./twinTowers"
 import type { RoomTemplate } from "./template"
 
@@ -23,9 +28,12 @@ export const rooms = {
   bellChamber,
   bookStairs,
   crookedClimb,
+  danceFloor,
   eggTimer,
   flueClimb,
+  giantTable,
   goldenNook,
+  greatSpine,
   hangingLamps,
   honeyCellar,
   inkDrip,
@@ -35,6 +43,8 @@ export const rooms = {
   ribbonShelves,
   spikeWell,
   splitPantry,
+  sunkenKitchen,
+  threeLofts,
   twinTowers,
 } satisfies Record<string, RoomTemplate>
 
