@@ -7,7 +7,16 @@ import type { ShotLook } from "./shots"
 export type GameEvent = Readonly<
   { x: number; y: number } & (
     | {
-        type: "jump" | "airJump" | "land" | "slam" | "bounce" | "thud" | "room"
+        type:
+          | "jump"
+          | "airJump"
+          | "land"
+          | "slam"
+          | "bounce"
+          | "thud"
+          | "hiccup"
+          | "moth"
+          | "room"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

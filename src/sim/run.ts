@@ -1,10 +1,13 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { goThroughDoors } from "./doors"
+import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { stepLoot } from "./loot"
+import { quirks } from "./quirks"
+import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
@@ -15,9 +18,9 @@ import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 
-type RunOptions = Readonly<{ random: number; stats: Stats }>
+type RunOptions = Readonly<{ random: number; heir: Heir; stats: Stats }>
 
-export const startRun = ({ random, stats }: RunOptions): Run => {
+export const startRun = ({ random, heir, stats }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
   const plans = castle.rooms.map(({ template }) =>
@@ -27,6 +30,8 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
   if (!start) throw new Error("The start room has no @ for the hero")
   const run: Run = {
     random: keeper.random,
+    step: 0,
+    heir,
     stats,
     castle,
     rooms: plans.map((plan, room) =>
@@ -63,6 +68,9 @@ export const stepRun = (run: Run, input: Input) => {
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
+  run.step += 1
+  const { step }: Quirk = quirks[run.heir.quirk]
+  if (!run.ending) step?.(run)
   castSpell(run)
   strike(run)
   stepFoes(run)

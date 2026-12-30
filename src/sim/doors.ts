@@ -55,6 +55,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   run.shots = []
   run.rooms[room].isVisited = true
   placeAt(run, enteredBy)
+  run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }

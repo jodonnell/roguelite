@@ -31,4 +31,10 @@ export type Stats = {
   airJumps: number
   /** Dashes before the hero has to land again. */
   dashes: number
+  /** How fast it falls at most while jump is held, if that slows it at all. */
+  floatSpeed: number | null
+  /** The part of its gold that it drops when it is hit. */
+  goldDropped: number
+  /** Moths, each of which takes a hit for it. New ones come in every room. */
+  moths: number
 }

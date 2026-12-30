@@ -22,5 +22,8 @@ export const foxglove: HeroKind = {
     fireflyRest: 34,
     airJumps: 0,
     dashes: 0,
+    floatSpeed: null,
+    goldDropped: 0,
+    moths: 0,
   },
 }

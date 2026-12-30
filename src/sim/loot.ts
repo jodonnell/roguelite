@@ -45,14 +45,26 @@ const spill = (
   })
 }
 
-export const spillGold = (run: Run, gold: number, x: number, y: number) => {
-  const total = Math.max(1, Math.round(gold * run.stats.goldShare))
+/** Spills this much gold, in as many coins as it takes. */
+const scatter = (run: Run, total: number, x: number, y: number) => {
   const coins = Math.min(MOST_COINS, total)
   for (let i = 0; i < coins; i += 1) {
     const value = Math.floor((total * (i + 1)) / coins)
     const before = Math.floor((total * i) / coins)
     spill(run, { look: "coin", value: value - before }, x, y)
   }
+}
+
+/** Spills what a foe or a jar has in it, or as much of it as this hero finds. */
+export const spillGold = (run: Run, gold: number, x: number, y: number) =>
+  scatter(run, Math.max(1, Math.round(gold * run.stats.goldShare)), x, y)
+
+/** Spills a part of the gold that the hero has on it. */
+export const dropGold = (run: Run, part: number) => {
+  const { hero } = run
+  const dropped = Math.floor(run.gold * part)
+  run.gold -= dropped
+  scatter(run, dropped, hero.x, hero.y - hero.height / 2)
 }
 
 export const spillCake = (run: Run, x: number, y: number) =>

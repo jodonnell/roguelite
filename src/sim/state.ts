@@ -2,6 +2,7 @@ import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
 import type { Grid } from "./grid"
+import type { Heir } from "./heirs"
 import type { Hero } from "./hero"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
@@ -22,6 +23,9 @@ export type Room = {
 export type Run = {
   /** The random numbers' state. */
   random: number
+  /** For how many steps it has gone on. */
+  step: number
+  heir: Heir
   stats: Stats
   castle: Castle
   /** One for each room of the castle. */

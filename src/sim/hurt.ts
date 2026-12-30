@@ -2,7 +2,7 @@ import { boxOf, type Direction, overlaps } from "./body"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
-import { spillGold } from "./loot"
+import { dropGold, spillGold } from "./loot"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
@@ -28,8 +28,15 @@ const STEADY_WEIGHT = 5
 export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
-  hero.health = Math.max(0, hero.health - damage)
   hero.safeSteps = SAFE_STEPS
+  if (hero.moths > 0) {
+    hero.moths -= 1
+    run.freeze = HIT_FREEZE
+    run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
+    return true
+  }
+  hero.health = Math.max(0, hero.health - damage)
+  dropGold(run, stats.goldDropped)
   hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
   hero.vy = -THROW_UP / stats.weight
   hero.isJumping = false

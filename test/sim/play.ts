@@ -5,14 +5,22 @@ import { readPicture, SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
 
-type Options = Readonly<{ stats?: Partial<Stats>; seed?: number }>
+type Options = Readonly<{
+  heir?: Heir
+  stats?: Partial<Stats>
+  seed?: number
+}>
 
-export const newRun = ({ stats, seed = 1 }: Options = {}): Run =>
+const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
+
+export const newRun = ({ heir = PLAIN, stats, seed = 1 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
+    heir,
     stats: { ...bellguard.stats, ...stats },
   })
 

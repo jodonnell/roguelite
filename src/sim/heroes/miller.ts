@@ -22,5 +22,8 @@ export const miller: HeroKind = {
     fireflyRest: 0,
     airJumps: 0,
     dashes: 0,
+    floatSpeed: null,
+    goldDropped: 0,
+    moths: 0,
   },
 }

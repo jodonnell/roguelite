@@ -69,6 +69,8 @@ export type Hero = Body & {
   health: number
   /** Steps for which nothing can hurt it. */
   safeSteps: number
+  /** Moths that still fly with it in this room. */
+  moths: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -98,6 +100,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   facing: 1,
   health: stats.health,
   safeSteps: 0,
+  moths: stats.moths,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,
@@ -210,7 +213,7 @@ const cutJump = (hero: Hero) => {
   }
 }
 
-const applyGravity = (hero: Hero) => {
+const applyGravity = (hero: Hero, { floatSpeed }: Stats) => {
   const isAtApex =
     !hero.isGrounded && hero.held.jump && Math.abs(hero.vy) < APEX_SPEED
   const gravity = isAtApex
@@ -218,7 +221,8 @@ const applyGravity = (hero: Hero) => {
     : hero.vy < 0
       ? RISE_GRAVITY
       : FALL_GRAVITY
-  hero.vy = Math.min(MAX_FALL_SPEED, hero.vy + gravity)
+  const most = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  hero.vy = Math.min(most, hero.vy + gravity)
 }
 
 const tryDash = (hero: Hero, events: GameEvent[]) => {
@@ -331,7 +335,7 @@ const land = (hero: Hero, events: GameEvent[]) => {
 
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
-  if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero)
+  if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
   if (hero.isGrounded) {
     hero.coyote = COYOTE_STEPS
