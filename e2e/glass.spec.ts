@@ -1,14 +1,13 @@
-import { expect, test } from "@playwright/test"
+import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { CELL, ROOM_COLUMNS } from "../src/sim/grid"
 
 declare const game: Game
 
-/** A picture of glass takes far more bytes than the plain shapes before it. */
-const LEAST_BYTES = 500_000
+/** So many colors make up a wall of glass. Without it, it has one or two. */
+const LEAST_COLORS = 20
 
-test("the room is painted by a worker and shown without errors", async ({
-  page,
-}) => {
+const startRun = async (page: Page) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {
@@ -20,8 +19,59 @@ test("the room is painted by a worker and shown without errors", async ({
     await page.keyboard.press("Enter", { delay: 80 })
     expect(await page.evaluate(() => game.screen.name)).toBe("run")
   }).toPass()
+  return errors
+}
+
+type Box = Readonly<{ x: number; y: number; width: number; height: number }>
+
+/** The pixels of a part of the room, as red, green and blue from 0 to 255. */
+const pixelsIn = async (page: Page, box: Box) => {
+  const { width: shown } = page.viewportSize()!
+  const scale = shown / (ROOM_COLUMNS * CELL)
+  const clip = {
+    x: box.x * scale,
+    y: box.y * scale,
+    width: box.width * scale,
+    height: box.height * scale,
+  }
+  const picture = (await page.screenshot({ clip })).toString("base64")
+  return page.evaluate(async (data) => {
+    const image = new Image()
+    image.src = `data:image/png;base64,${data}`
+    await image.decode()
+    const { width, height } = image
+    const canvas = new OffscreenCanvas(width, height)
+    const context = canvas.getContext("2d")!
+    context.drawImage(image, 0, 0)
+    const bytes = context.getImageData(0, 0, width, height).data
+    return Array.from({ length: width * height }, (_, i) =>
+      Array.from(bytes.slice(i * 4, i * 4 + 3)),
+    )
+  }, picture)
+}
+
+const heroPlace = (page: Page) =>
+  page.evaluate(() => {
+    if (game.screen.name !== "run") throw new Error("There is no run")
+    const { x, y } = game.screen.run.hero
+    return { x, y }
+  })
+
+/** How many colors there are, if those that are nearly the same count as one. */
+const colorsOfWall = async (page: Page) => {
+  const { x, y } = await heroPlace(page)
+  const wall = { x: x - 5 * CELL, y: y - 8 * CELL, width: 600, height: 300 }
+  const pixels = await pixelsIn(page, wall)
+  const rough = pixels.map((color) => color.map((v) => v >> 4).join(" "))
+  return new Set(rough).size
+}
+
+test("the room turns into glass once a worker has painted it", async ({
+  page,
+}) => {
+  const errors = await startRun(page)
   await expect
-    .poll(async () => (await page.screenshot()).length, { timeout: 20_000 })
-    .toBeGreaterThan(LEAST_BYTES)
+    .poll(() => colorsOfWall(page), { timeout: 20_000 })
+    .toBeGreaterThan(LEAST_COLORS)
   expect(errors).toEqual([])
 })
