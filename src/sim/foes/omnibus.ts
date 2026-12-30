@@ -7,9 +7,9 @@ export const omnibus: FoeKind = {
   mark: "m",
   width: 108,
   height: 104,
-  health: 38,
+  health: 55,
   weight: 2.2,
-  touch: 15,
+  touch: 17,
   gold: 7,
   splitsInto: { kind: "leaflet", count: 3 },
   act: leapAtHero({

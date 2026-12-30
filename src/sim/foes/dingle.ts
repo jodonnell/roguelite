@@ -38,9 +38,9 @@ export const dingle: FoeKind = {
   mark: "d",
   width: 62,
   height: 72,
-  health: 14,
+  health: 16,
   weight: 0.7,
-  touch: 6,
+  touch: 8,
   flies: true,
   gold: 14,
   act(foe, run) {

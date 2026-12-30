@@ -12,7 +12,7 @@ type Attack = Readonly<{
 
 const CREEP_SPEED = 2.4
 const IDLE_STEPS = 34
-const HEALTH = 340
+const HEALTH = 3600
 /** With less than half its health it hurries: its times are this much of it. */
 const HURRY = 0.72
 
@@ -36,7 +36,7 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "wave",
           size: 62,
-          damage: 18,
+          damage: 24,
           gravity: 0,
           x: foe.x + (way * foe.width) / 2,
           y: foe.y,
@@ -75,7 +75,7 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "chip",
           size: 36,
-          damage: 14,
+          damage: 20,
           gravity: CHIP_GRAVITY,
           x: foe.x,
           y,
@@ -100,7 +100,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 18,
+  touch: 24,
   gold: 220,
   isBoss: true,
   pace: paceOf,

@@ -7,7 +7,7 @@ export const leaflet: FoeKind = {
   mark: "l",
   width: 50,
   height: 46,
-  health: 9,
+  health: 12,
   weight: 0.6,
   touch: 7,
   gold: 3,

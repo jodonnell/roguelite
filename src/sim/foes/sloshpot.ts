@@ -17,9 +17,9 @@ export const sloshpot: FoeKind = {
   mark: "s",
   width: 76,
   height: 78,
-  health: 20,
+  health: 32,
   weight: 1.4,
-  touch: 8,
+  touch: 12,
   gold: 10,
   act(foe, run) {
     const way = wayToHero(foe, run)
@@ -43,7 +43,7 @@ export const sloshpot: FoeKind = {
           launch(run, {
             look: "blot",
             size: 34,
-            damage: 14,
+            damage: 20,
             gravity: BLOT_GRAVITY,
             x: foe.x,
             y,

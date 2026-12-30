@@ -14,9 +14,9 @@ export const candleback: FoeKind = {
   mark: "c",
   width: 96,
   height: 64,
-  health: 28,
+  health: 44,
   weight: 1,
-  touch: 16,
+  touch: 22,
   gold: 9,
   act(foe, run) {
     const { grid } = run.rooms[run.at]
