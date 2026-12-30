@@ -4,9 +4,9 @@ import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "./room"
 import { type Maps, shade } from "./shade"
 
 /** The light in the air of a room is worked out in blocks of this many pixels. */
-const BLOCK = 12
+export const BLOCK = 12
 export const AIR_COLUMNS = WIDTH / BLOCK
-const AIR_ROWS = HEIGHT / BLOCK
+export const AIR_ROWS = HEIGHT / BLOCK
 /** Points to a pixel each way, from which the lines between panes are found. */
 const FINE = 2
 
@@ -35,7 +35,7 @@ export type Painted = Readonly<
 >
 
 /** The rest lets less of the light on. */
-const CLEAR_AIR = 0.978
+export const CLEAR_AIR = 0.978
 const STONE = 0.74
 const PLATFORM = 0.8
 
