@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
+import { PROPS, propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -8,6 +9,7 @@ import {
   type Side,
   SIDES,
 } from "@/src/sim/rooms/template"
+import { foeByMark } from "@/src/sim/stepFoes"
 
 const templates = Object.entries(rooms)
 
@@ -26,6 +28,21 @@ describe("the rooms together", () => {
 
   it("has a treasure room for a door on any side", () => {
     for (const side of SIDES) expect(fits("treasure", [side])).toBe(true)
+  })
+
+  it("pays best for the treasure with the most foes around it", () => {
+    const treasures = plansOf("treasure").map(({ marks }) => ({
+      foes: marks.filter(({ mark }) => foeByMark(mark)).length,
+      gold: marks.reduce((sum, { mark }) => {
+        const prop = propByMark(mark)
+        return sum + (prop ? PROPS[prop].gold : 0)
+      }, 0),
+    }))
+    const most = Math.max(...treasures.map(({ foes }) => foes))
+    const paid = treasures.filter(({ foes }) => foes === most)
+    for (const { gold } of treasures.filter(({ foes }) => foes < most)) {
+      expect(Math.min(...paid.map((one) => one.gold))).toBeGreaterThan(gold)
+    }
   })
 
   it("has a boss room to walk into from the left and from the right", () => {

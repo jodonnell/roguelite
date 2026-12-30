@@ -1,6 +1,6 @@
 import type { RoomTemplate } from "./template"
 
-/** Two chests, and four who won't give them up. */
+/** Three chests, and four who won't give them up. */
 export const guardedHoard: RoomTemplate = {
   kind: "treasure",
   picture: `
@@ -10,7 +10,7 @@ export const guardedHoard: RoomTemplate = {
 #..............................#
 #...-----......................#
 #..............................#
-#...........$......$...........#
+#..........$....$....$.........#
 #........--------------........#
 #..............................#
 #.......b.............b........#
