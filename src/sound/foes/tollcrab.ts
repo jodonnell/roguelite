@@ -1,0 +1,56 @@
+import { bell, noise, type Synth, tone, vary } from "../synth"
+import type { FoeVoice } from "./voice"
+
+/** Each of its attacks has a warning of its own, to be known by ear. */
+const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
+  /** It heaves its bell up: a groan that rises, and the creak of a yoke. */
+  toll(synth) {
+    const wobble = { rate: 7, depth: 7 }
+    const shape = { attack: 0.6, length: 0.2, loud: 0.28, cutoff: 700 }
+    tone(synth, { type: "sawtooth", from: 55, to: 165, wobble, ...shape })
+    for (let i = 0; i < 4; i += 1) {
+      const after = i * 0.18
+      const from = 620 + i * 90
+      noise(synth, { from, after, attack: 0.05, length: 0.1, loud: 0.3, q: 14 })
+    }
+  },
+  /** Its claws tap the floor, faster and faster. */
+  scuttle(synth) {
+    let after = 0
+    for (let i = 0; i < 11; i += 1) {
+      const from = 520 + i * 55
+      const shape = { after, length: 0.04, loud: 0.2 + i * 0.015, cutoff: 2400 }
+      tone(synth, { type: "square", from, to: from / 2, ...shape })
+      after += 0.1 - i * 0.007
+    }
+  },
+  /** Chips rattle in the crack: small bells, going up. */
+  peal(synth) {
+    ;[587, 698, 784, 880, 1047, 1175].forEach((pitch, i) => {
+      const after = i * 0.11
+      bell(synth, { pitch, after, length: 0.3, loud: 0.2, bent: 0.02 })
+    })
+  },
+}
+
+/** The boss: a cracked bell, with a crab in it. */
+export const tollcrab: Partial<FoeVoice> = {
+  windup(synth, attack) {
+    WINDUPS[attack]?.(synth)
+  },
+  strike(synth, attack) {
+    if (attack === "peal") {
+      bell(synth, { pitch: 392, length: 1.2, loud: 0.4, bent: 0.03 })
+      noise(synth, { from: 700, to: 2600, length: 0.3, loud: 0.3 })
+    } else if (attack === "scuttle") {
+      const shape = { attack: 0.08, hold: 0.35, length: 0.4, loud: 0.4 }
+      noise(synth, { filter: "lowpass", from: 260, to: 520, ...shape })
+    } else {
+      bell(synth, { pitch: 147, length: 2.6, loud: 0.62, bent: 0.018 })
+    }
+  },
+  hit(synth) {
+    const pitch = vary(440, 0.03)
+    bell(synth, { pitch, length: 0.5, loud: 0.3, bent: 0.03 })
+  },
+}

@@ -25,6 +25,7 @@ a second file and line, under the same name, in `src/draw/`.
 - **A foe:** `src/sim/foes/`, `src/draw/foes/` and a test in `test/sim/foes/`. Give it a `mark` that no other has, and put
   that mark in the pictures of rooms. Its `act` sets the mood and the speed. Every attack goes "windup", "strike", "rest": the
   drawing warns during a wind-up, and a test checks that there is one. `src/sim/foes/foe.ts` has what foes share.
+  It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a place on the page.

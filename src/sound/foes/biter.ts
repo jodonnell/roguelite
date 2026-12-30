@@ -1,0 +1,25 @@
+import { noise, tone, vary } from "../synth"
+import type { FoeVoice } from "./voice"
+
+/** A book: pages that riffle faster and faster, and covers that snap shut. */
+export const biter: Partial<FoeVoice> = {
+  windup(synth) {
+    let after = 0
+    for (let i = 0; i < 9; i += 1) {
+      const from = 1700 + i * 260
+      noise(synth, { from, after, length: 0.05, loud: 0.12 + i * 0.022, q: 2 })
+      after += 0.09 - i * 0.006
+    }
+    const shape = { attack: 0.4, length: 0.12, loud: 0.05, cutoff: 1800 }
+    tone(synth, { type: "sawtooth", from: 210, to: 520, ...shape })
+  },
+  strike(synth) {
+    noise(synth, { from: 900, to: 3200, length: 0.2, loud: 0.26, q: 1.5 })
+    const snap = { after: 0.1, length: 0.06 }
+    noise(synth, { from: 1300, loud: 0.5, q: 0.8, ...snap })
+    tone(synth, { type: "triangle", from: 330, to: 140, loud: 0.3, ...snap })
+  },
+  hit(synth) {
+    noise(synth, { from: vary(2400, 0.15), length: 0.11, loud: 0.34, q: 0.6 })
+  },
+}
