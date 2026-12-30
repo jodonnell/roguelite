@@ -41,16 +41,28 @@ export type Aim<Name extends string> = Readonly<{
 const TURN = Math.PI * 2
 
 /** The same turn, but at most half a turn away from another one. */
-export const unwind = (turn: number, to: number): number =>
+const unwind = (turn: number, to: number): number =>
   turn - Math.round((turn - to) / TURN) * TURN
+
+/** The same pose, from where each of these turns the short way to another. */
+export const unwindPose = <Name extends string, Pose extends Numbers<Name>>(
+  pose: Pose,
+  to: Numbers<Name>,
+  turning: readonly Name[],
+): Pose => ({
+  ...pose,
+  ...Object.fromEntries(
+    turning.map((name) => [name, unwind(pose[name], to[name])]),
+  ),
+})
 
 /**
  * Leads from any pose into the next one, wherever it is just then. `turning` is
- * what can go all the way round.
+ * all that can go the whole way round.
  */
 export const createPoser = <Name extends string>(
   start: Numbers<Name>,
-  turning?: Name,
+  turning: readonly Name[] = [],
 ) => {
   let key = ""
   let from = start
@@ -60,10 +72,7 @@ export const createPoser = <Name extends string>(
     if (aim.key !== key) {
       key = aim.key
       from = now
-      if (turning && !aim.isLong) {
-        const turn = unwind(now[turning], aim.pose[turning])
-        from = { ...now, [turning]: turn }
-      }
+      if (!aim.isLong) from = unwindPose(now, aim.pose, turning)
       passed = 0
     }
     passed += 1

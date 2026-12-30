@@ -32,6 +32,8 @@ const STAND = {
   weaponX: 60,
   weaponY: -60,
   weaponTurn: -1.12,
+  /** Which way a second weapon points, in the far hand. */
+  farWeaponTurn: 2.7,
   nearHandX: 60,
   nearHandY: -60,
   farHandX: -46,
@@ -47,9 +49,8 @@ const STAND = {
 }
 export type HeroNumber = keyof typeof STAND
 export type HeroPose = Numbers<HeroNumber>
+/** What is different from standing still. */
 type Change = Partial<HeroPose>
-
-export const standing: HeroPose = STAND
 
 /** The weapon at a place, held by the near hand. */
 const hold = (x: number, y: number, turn: number): Change => ({
@@ -150,7 +151,7 @@ const falling: Change = {
  * One way to swing a weapon. A hero goes through its own, one after the other.
  * The rules say how long each part takes.
  */
-export type Swing = Readonly<{
+type Swing = Readonly<{
   /** It is drawn back, so that it is seen that a blow comes. */
   windup: Change
   /** Where each cut ends, for as many as the hero has in one swing. */
@@ -208,9 +209,6 @@ const upSwing: Swing = {
   ],
   ease: snap,
 }
-
-/** What a hero does that has no swings of its own. */
-const SWINGS: readonly Swing[] = [downSwing, upSwing]
 
 const plungeWindup: Change = {
   tall: 0.9,
@@ -302,6 +300,54 @@ const cheering = (time: number): Change => {
   }
 }
 
+/** With the weapon held up, as something flies out of it. */
+const casting: Change = {
+  tall: 1.05,
+  bodyTurn: -0.06,
+  ...hold(50, -112, -1.4),
+}
+
+/** All that a hero does. What goes on for a while changes with the time. */
+export type Moves = Readonly<{
+  idle: (time: number) => Change
+  /** The stride goes round once for every two steps of the feet. */
+  running: (stride: number) => Change
+  /** How many pixels it gets in one stride. */
+  stride: number
+  rising: Change
+  falling: Change
+  dashing: Change
+  /** One after the other. */
+  swings: readonly Swing[]
+  plungeWindup: Change
+  plunging: Change
+  slammed: Change
+  casting: Change
+  cheering: (time: number) => Change
+}>
+
+/** How a hero moves that does not say otherwise: as the bellguard does. */
+export const MOVES: Moves = {
+  idle,
+  running,
+  stride: 150,
+  rising,
+  falling,
+  dashing,
+  swings: [downSwing, upSwing],
+  plungeWindup,
+  plunging,
+  slammed,
+  casting,
+  cheering,
+}
+
+/** Standing still, as in a picture. */
+export const standingAs = ({ idle }: Pick<Moves, "idle">): HeroPose => ({
+  ...STAND,
+  ...idle(0),
+})
+
 const smooth = (from: number, to: number, value: number) => {
   const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
   return part * part * (3 - 2 * part)
@@ -331,6 +377,7 @@ export type Clock = Readonly<{
 }>
 
 const SLAM_STEPS = 14
+const CASTING_STEPS = 9
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
@@ -359,8 +406,9 @@ const aim = (
 
 const swingAim = (
   run: Run,
-  swings: readonly Swing[],
+  { swings, idle }: Moves,
   legs: Change,
+  isSteady: boolean,
 ): Aim<HeroNumber> | null => {
   const { hero, stats } = run
   const phase = swingPhase(hero, stats)
@@ -373,8 +421,10 @@ const swingAim = (
     const { cut, at, steps } = cutting
     // If it has no more cuts of its own, it goes on with those of the next.
     const pose = cuts[cut] ?? swingAt(cut).cuts[0]
+    // Whoever stands still can also step into it.
+    const changes = isSteady ? [legs, pose] : [pose, legs]
     return {
-      ...aim(`cut ${number} ${cut}`, steps, ease, pose, legs),
+      ...aim(`cut ${number} ${cut}`, steps, ease, ...changes),
       at: at + CUT_AHEAD,
       isLong: true,
     }
@@ -388,24 +438,25 @@ const swingAim = (
 export const aimOf = (
   run: Run,
   clock: Clock,
-  swings: readonly Swing[] = SWINGS,
+  moves: Moves = MOVES,
 ): Aim<HeroNumber> => {
   const { hero, ending, endingSteps } = run
   const { time, stride, sinceSlam } = clock
+  const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
     if (endingSteps < LYING_STEPS) return aim("lying", 15, overshoot, fallen)
     return aim("dark", DARK_STEPS, (part) => part, fallen, { light: 0.32 })
   }
   if (ending === "won" && hero.isGrounded && hero.move === "free") {
-    return aim("cheering", 10, overshoot, cheering(time))
+    return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
-  if (hero.move === "dash") return aim("dash", 3, easeOut, dashing)
+  if (hero.move === "dash") return aim("dash", 3, easeOut, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
-      ? aim("plunge", 3, overshoot, plunging)
-      : aim("plunge windup", 5, easeOut, plungeWindup)
+      ? aim("plunge", 3, overshoot, moves.plunging)
+      : aim("plunge windup", 5, easeOut, moves.plungeWindup)
   }
 
   const ways = running(stride)
@@ -418,16 +469,21 @@ export const aimOf = (
     farLegY: change.farLegY,
     farLegTurn: change.farLegTurn,
   })
+  const isSteady = hero.isGrounded && Math.abs(hero.vx) <= 5
   const legs = !hero.isGrounded
     ? legsOf(air)
-    : Math.abs(hero.vx) > 5
-      ? legsOf(ways)
-      : wideLegs
-  const swing = swingAim(run, swings, legs)
+    : isSteady
+      ? wideLegs
+      : legsOf(ways)
+  const swing = swingAim(run, moves, legs, isSteady)
   if (swing) return swing
+  const { fireflies, fireflyRest } = run.stats
+  if (fireflies > 0 && hero.spellRest > fireflyRest - CASTING_STEPS) {
+    return aim("casting", 4, overshoot, moves.casting, legs)
+  }
   if (!hero.isGrounded) return aim("air", 7, easeOut, air)
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
-    return aim("slam", 4, overshoot, slammed)
+    return aim("slam", 4, overshoot, moves.slammed)
   }
   return isRunning(hero)
     ? aim("run", 9, overshoot, ways)

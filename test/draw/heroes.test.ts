@@ -1,0 +1,112 @@
+import { heroLooks } from "@/src/draw/heroes"
+import { createFigure, type HeroGlass } from "@/src/draw/heroes/figure"
+import {
+  aimOf,
+  cutOf,
+  type HeroNumber,
+  type HeroPose,
+  MOVES,
+  standingAs,
+} from "@/src/draw/heroes/moves"
+import { createPoser } from "@/src/draw/pose"
+import { swingPhase } from "@/src/sim/hero"
+import { heroes, type HeroName } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
+import { play, runIn } from "@/test/sim/play"
+
+const FLOOR = `
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+................................
+.........@......................
+################################
+################################
+`
+const names: HeroName[] = ["bellguard"]
+
+/** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
+const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
+  Math.cos(lean + bodyTurn + (isFar ? pose.farWeaponTurn : pose.weaponTurn))
+
+/** Follows a hero with its own times and moves, one step after the other. */
+const follow = (name: HeroName) => {
+  const glass = heroLooks[name] as HeroGlass
+  const moves = { ...MOVES, ...glass.moves }
+  const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
+  const poser = createPoser<HeroNumber>(standingAs(moves), [
+    "weaponTurn",
+    "farWeaponTurn",
+  ])
+  let pose = standingAs(moves)
+  return {
+    run,
+    glass,
+    phase: () => swingPhase(run.hero, run.stats),
+    pose: () => pose,
+    step(keys: Partial<Input> = {}) {
+      play(run, keys, 1)
+      const clock = { time: 0, stride: 0, sinceSlam: 1000 }
+      pose = poser(aimOf(run, clock, moves))
+    },
+  }
+}
+
+describe.each(names)("the %s", (name) => {
+  it.each(["standing", "running"])(
+    "draws back every swing, and is in front for as long as it cuts, %s",
+    (how) => {
+      const { run, glass, phase, pose, step } = follow(name)
+      const keys = { right: how === "running" }
+      for (let i = 0; i < 20; i += 1) step(keys)
+      for (const swing of [1, 2, 3]) {
+        step({ ...keys, attack: true })
+        expect(run.hero.swings).toBe(swing)
+        while (run.hero.moveSteps < run.stats.windup - 1) step(keys)
+        expect(aheadOf(pose(), false)).toBeLessThan(0)
+        if (glass.farWeapon) expect(aheadOf(pose(), true)).toBeLessThan(0)
+        while (phase() !== "active") step(keys)
+        let cuts = 0
+        for (let now = cutOf(run); now; now = cutOf(run)) {
+          const isFar = now.cut % 2 === 1 && glass.farWeapon !== undefined
+          expect(aheadOf(pose(), isFar)).toBeGreaterThan(0.6)
+          cuts = now.cut + 1
+          step(keys)
+        }
+        expect(cuts).toBe(run.stats.cuts)
+        while (phase()) step(keys)
+      }
+    },
+  )
+
+  it("reaches about as far as it hits", () => {
+    const { reach, windup, active } = heroes[name].stats
+    const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
+    const figure = createFigure(heroLooks[name] as HeroGlass)
+    const { hero } = run
+    const step = (attack: boolean) => {
+      play(run, { attack }, 1)
+      figure.step(run)
+    }
+    // The light of the first swing gets as far as its blade.
+    step(true)
+    while (hero.moveSteps < windup + active - 1) step(false)
+    figure.draw(run, 1)
+    const { maxX } = figure.view.children[0].getLocalBounds()
+    const far = maxX - hero.x
+    expect(far).toBeGreaterThan(reach * 0.85)
+    // The glow around it counts as well.
+    expect(far).toBeLessThan(reach * 1.3)
+  })
+})
