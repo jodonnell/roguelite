@@ -1,11 +1,11 @@
 import { Application, Assets, Container, Graphics } from "pixi.js"
-import fontUrl from "@/assets/fonts/OpenSans-Medium.ttf"
+import fontUrl from "@/assets/fonts/Grenze-SemiBold.woff2"
 
 /** The size that everything is drawn for. The window shows it larger or smaller. */
 export const STAGE_WIDTH = 1920
 export const STAGE_HEIGHT = 1080
 
-export const FONT = "OpenSans Medium"
+export const FONT = "Grenze"
 
 export type Stage = Readonly<{
   app: Application
