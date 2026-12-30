@@ -3,6 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { createHeroView } from "./hero"
+import { createHud } from "./hud"
 import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
@@ -24,6 +25,7 @@ export const createView = ({ root }: Stage): View => {
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
+  const hud = createHud()
   const screens = createScreens()
   /** It covers a room for a moment when the hero comes in. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -32,7 +34,7 @@ export const createView = ({ root }: Stage): View => {
   const world = new Container({
     children: [room.view, things.view, foes.view, hero.view, effects.view],
   })
-  const run = new Container({ children: [world, veil] })
+  const run = new Container({ children: [world, veil, hud.view] })
   root.addChild(run, screens.view)
 
   return {
@@ -58,6 +60,7 @@ export const createView = ({ root }: Stage): View => {
         foes.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
+        hud.draw(screen.run)
       }
       screens.draw(screen, game.legacy)
     },
