@@ -1,13 +1,11 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
-import type { Legacy } from "@/src/sim/legacy"
-import type { Run } from "@/src/sim/state"
-import { drawHero } from "./hero"
 import { INK } from "./look"
 import { createHeirsPage } from "./pages/heirs"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
 import { type PlateName, plates } from "./pages/plates"
+import { createSummaryPage } from "./pages/summary"
 import { createTitlePage } from "./pages/title"
 import { createUpgradesPage } from "./pages/upgrades"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -22,7 +20,6 @@ type Screens = Readonly<{
 
 const MIDDLE = STAGE_WIDTH / 2
 const PAPER = "#f3e8cd"
-const RED = "#b8402f"
 
 const page = (color = PAPER) =>
   new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(color)
@@ -30,40 +27,6 @@ const page = (color = PAPER) =>
 const KEYS =
   "Move: arrows or A D     Jump: Space     Attack: X or J     Plunge: down + attack in the air\n" +
   "Drop: down + jump     Spell: V or I     Dash: Shift or C     Pause: Esc     Choose: Enter     Light: G"
-
-const summaryPage = ({ heir, ending, gold, rooms }: Run, legacy: Legacy) => {
-  const seen = rooms.filter(({ isVisited }) => isVisited).length
-  const colored = rooms.filter(({ color }) => color >= 1).length
-  const hasWon = ending === "won"
-  const picture = drawHero(heir.hero)
-  picture.scale.set(1.8)
-  picture.position.set(MIDDLE, 520)
-  if (!hasWon) picture.rotation = -1.45
-  return [
-    page(hasWon ? "#fdf0c8" : "#d9d3cf"),
-    words(
-      hasWon
-        ? "The bell is quiet at last"
-        : `Here ends the tale of ${heir.name}`,
-      MIDDLE,
-      130,
-      { size: 60 },
-    ),
-    picture,
-    words(`${gold} gold for those who come after`, MIDDLE, 650, { size: 44 }),
-    words(
-      `${seen} of ${rooms.length} rooms seen, ${colored} with their color back`,
-      MIDDLE,
-      730,
-      { size: 34, color: "#6f6570" },
-    ),
-    words(`${legacy.gold} gold in all`, MIDDLE, 800, {
-      size: 34,
-      color: "#6f6570",
-    }),
-    words("Press jump to turn the page", MIDDLE, 960, { size: 32, color: RED }),
-  ]
-}
 
 const pausePage = () => {
   const shade = page(INK)
@@ -78,16 +41,15 @@ const pausePage = () => {
 
 const plateNames = Object.keys(plates) as PlateName[]
 
-const contentOf = (screen: Screen, legacy: Legacy): Container[] => {
+const contentOf = (screen: Screen): Container[] => {
   switch (screen.name) {
     case "title":
     case "heirs":
+    case "summary":
     case "upgrades":
       return []
     case "run":
       return screen.isPaused ? pausePage() : []
-    case "summary":
-      return summaryPage(screen.run, legacy)
   }
 }
 
@@ -99,16 +61,15 @@ const createOldPage = (): Page => {
     view,
     setPlate() {},
     enter() {},
-    draw({ screen, legacy }, { shown }) {
+    draw({ screen }, { shown }) {
       view.alpha = shown
       const now = JSON.stringify([
         screen.name,
         "chosen" in screen ? screen.chosen : "",
-        legacy,
       ])
       if (now === drawnFor) return
       drawnFor = now
-      const content = contentOf(screen, legacy)
+      const content = contentOf(screen)
       if (content.length === 0) return
       for (const child of view.removeChildren()) {
         child.destroy({ children: true })
@@ -136,7 +97,7 @@ export const createScreens = (hands: Hands): Screens => {
     title: createTitlePage(hands),
     heirs: createHeirsPage(hands),
     upgrades,
-    summary: old,
+    summary: createSummaryPage(hands),
     pause: old,
   }
   /** How much of each page is seen, from 0 to 1. */
