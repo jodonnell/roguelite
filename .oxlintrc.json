@@ -4,7 +4,7 @@
   "categories": {
     "correctness": "error"
   },
-  "ignorePatterns": ["dist", "node_modules"],
+  "ignorePatterns": ["dist", "node_modules", "docs/art"],
   "overrides": [
     {
       // The rules of the game are pure. tsconfig.sim.json refuses browser globals there too.
