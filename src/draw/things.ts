@@ -1,7 +1,6 @@
 import { Graphics } from "pixi.js"
 import type { Loot } from "@/src/sim/loot"
 import type { Prop } from "@/src/sim/props"
-import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { INK } from "./look"
@@ -47,69 +46,7 @@ const drawLoot = (g: Graphics, loot: Loot, alpha: number) => {
   g.roundRect(x - 20, y - 32, 40, 12, 6).fill("#fff0c4")
 }
 
-const drawShot = (g: Graphics, shot: Shot, alpha: number) => {
-  const { x, y: foot } = placeOf(shot, alpha)
-  const y = foot - shot.height / 2
-  switch (shot.look) {
-    case "blot":
-      g.circle(x - shot.vx * 1.6, y - shot.vy * 1.6, 9).fill("#5a3fc0")
-      g.circle(x, y, 18).fill("#5a3fc0").stroke({ color: "#ffffff", width: 4 })
-      break
-    case "chip":
-      g.poly([x - 20, y + 8, x, y - 20, x + 20, y + 6, x + 4, y + 18])
-        .fill("#e0ad4c")
-        .stroke({ color: "#ffffff", width: 4, join: "round" })
-      break
-    case "wave": {
-      const way = Math.sign(shot.vx)
-      g.moveTo(x - way * 60, foot)
-        .quadraticCurveTo(x - way * 10, foot - 8, x - way * 6, foot - 66)
-        .quadraticCurveTo(x + way * 40, foot - 50, x + way * 32, foot)
-        .closePath()
-        .fill("#ffcf6b")
-        .stroke({ color: "#ffffff", width: 5, join: "round" })
-      break
-    }
-    case "puddle": {
-      // It shrinks before it goes out, so that it is seen when that is.
-      const left = shot.lasts ? (shot.lasts - shot.age) / 50 : 1
-      const big = Math.max(0.25, Math.min(1, shot.age / 8, left))
-      g.ellipse(x, foot - 3, 34 * big, 9)
-        .fill("#e98fa0")
-        .stroke({ color: "#ffffff", width: 4 })
-      for (const [aside, high] of [
-        [-15, 26],
-        [2, 42],
-        [17, 24],
-      ]) {
-        const flicker = Math.sin(shot.age / 4 + aside + x) * 6
-        const tip = foot - 4 - (high + flicker) * big
-        g.moveTo(x + aside - 9 * big, foot - 4)
-          .quadraticCurveTo(
-            x + aside - 9 * big,
-            foot - 18 * big,
-            x + aside,
-            tip,
-          )
-          .quadraticCurveTo(
-            x + aside + 9 * big,
-            foot - 18 * big,
-            x + aside + 9 * big,
-            foot - 4,
-          )
-          .closePath()
-          .fill(aside === 2 ? "#ffd24d" : "#ff7a2e")
-      }
-      break
-    }
-    case "firefly":
-      g.circle(x, y, 26).fill({ color: "#d9ff7a", alpha: 0.35 })
-      g.circle(x, y, 11).fill("#f4ffd0")
-      break
-  }
-}
-
-/** Jars, chests, gold and all that flies. */
+/** Jars, chests and gold. */
 export const createThingsView = (): ThingsView => {
   const view = new Graphics()
   return {
@@ -119,7 +56,6 @@ export const createThingsView = (): ThingsView => {
       view.clear()
       for (const prop of props) drawProp(view, prop)
       for (const one of loot) drawLoot(view, one, alpha)
-      for (const shot of run.shots) drawShot(view, shot, alpha)
     },
   }
 }
