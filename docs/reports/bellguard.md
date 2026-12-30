@@ -22,7 +22,7 @@ In order: idle, run, jump, fall, wind-up, down swing, up swing, plunge, slam, da
 ## Painting ahead of time
 
 `preloadGlass(pictures)` in `glass/part.ts` has any glass painted, for heroes and for foes. The painter stops after each row of
-pixels, and gets 4 ms of each frame. What is on screen goes first, and shows itself when it is done.
+pixels, and gets 4 ms of each frame in a run, and 9 ms on a page. What is on screen goes first, and shows itself when it is done.
 
 The longest frames in the first 3 s of the built game, in the cloud, with drawing on the graphics card left out:
 
@@ -56,10 +56,10 @@ called `glass/paintPart.ts`. They come from the same recipe.
 
 ## For the next heroes and foes
 
-- **A hero:** export a `HeroGlass` instead of a `HeroLook` from its file, as `bellguard.ts` does. Only a body and a weapon are
+- **A hero:** export a `HeroGlass` from its file, as `bellguard.ts` does. Only a body and a weapon are
   needed: parts that it doesn't have are left out. `anatomy` says where it differs from the bellguard: its scale, hips, neck, eyes,
   shoulders, arms and cape. Poses, trail and splinters come with it.
-- **Its swings:** `swings` has a wind-up, where each cut ends, and how fast it gets there. The times come from the rules. If a hero
+- **Its moves:** `moves` says what it does otherwise than the bellguard. Its `swings` have a wind-up, where each cut ends, and how fast it gets there. The times come from the rules. If a hero
   cuts twice and says nothing, the second cut whirls round into the next swing's.
 - **A foe:** `createPart(glass)` for stiff parts and `createRibbon` for bending ones. `createPoser` leads from any pose into the
   next. `createDrag` makes a cape, a tail or a lid come late: it only wants a speed. `createShards` and `createStreaks` know
@@ -70,18 +70,16 @@ called `glass/paintPart.ts`. They come from the same recipe.
 - The square bits and rings of `effects.ts` still fly among the splinters, and look out of place. I left them, as the other
   heroes need them. When all is glass, `createShards` can take over from them.
 - Splinters of a foe have the same five colors for every foe, until foes have glass of their own.
-- Only the bellguard has used `anatomy` and `swings` so far. Running, jumping and dashing are still the same for all.
 - The far arm and the hilt are behind the helm in a wind-up, so it is read from the blade alone.
 - Up in a jump, much of the sword is behind the helm.
 - In the short turn from standing to running, the sword goes over the head each time. It may be too much with many small steps.
-- The room behind him is still the placeholder. I haven't seen him in a glass room, or with its light on him.
 - I looked at every move step by step, not on a real screen at full speed: how it feels is yours to judge.
 - `npm run test:e2e` can't start in the cloud, as the browser that its Playwright looks for isn't there. Both tests pass with the
   headless shell that is there. With the full Chromium the smoke test fails, only because the game has no `favicon.ico`.
 
 ## Changed outside the job
 
-- `src/draw/hero.ts` now only picks the picture and flies the moth. The old drawing moved to `heroes/placeholder.ts`, unchanged.
-- `src/draw/heroes/index.ts` takes glass heroes beside drawn ones, and `src/draw/look.ts` has the type that both kinds share.
+- `src/draw/hero.ts` now only picks the picture and flies the moth. The old drawing is gone since all heroes are glass.
+- `src/draw/look.ts` has the type of a hero's picture in the world.
 - `src/draw/view.ts` gives the painter its time in each frame.
 - Nothing in `src/sim/`.
