@@ -7,7 +7,7 @@ export const biter: Partial<FoeVoice> = {
     let after = 0
     for (let i = 0; i < 9; i += 1) {
       const from = 1700 + i * 260
-      noise(synth, { from, after, length: 0.05, loud: 0.12 + i * 0.022, q: 2 })
+      noise(synth, { from, after, length: 0.05, loud: 0.2 + i * 0.03, q: 2 })
       after += 0.09 - i * 0.006
     }
     const shape = { attack: 0.4, length: 0.12, loud: 0.05, cutoff: 1800 }

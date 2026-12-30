@@ -217,8 +217,8 @@ const SOUNDS: {
   },
   bossWoke(synth) {
     const at = later(synth, 0.35)
-    thump(at, 42, 0.6, 0.5)
-    bell(at, { pitch: pitchOf("D3"), length: 3.6, loud: 0.62, bent: 0.018 })
+    thump(at, 42, 0.5, 0.5)
+    bell(at, { pitch: pitchOf("D3"), length: 3.6, loud: 0.5, bent: 0.018 })
     const door = { attack: 0.25, length: 0.3, loud: 0.3 }
     noise(synth, { filter: "lowpass", from: 500, to: 160, ...door })
   },
