@@ -9,7 +9,7 @@ the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
 ## How it works
 
 - `cues.ts` looks at the game after each step and at what was there before, and tells what is to be heard. The rules in
-  `src/sim/` weren't touched.
+  `src/sim/` don't know of it.
 - `play.ts` says how each cue sounds. `foes/` and `heroes/` have a file for each voice. A foe or hero without one gets a
   plain voice, lower the wider the foe is, and a new event is silent until it gets a sound: nothing breaks when others
   add them.
@@ -18,7 +18,8 @@ the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
 
 ## The volume
 
-M mutes. - and + change all sound anywhere. Where a run is paused, the arrows change "All sound" and "Music". It is kept
+M mutes. - and = change all sound anywhere: "+" is left out of the hint, as it takes Shift on many keyboards, and Shift
+dashes. Where a run is paused, the arrows change "All sound" and "Music". It is kept
 between visits, apart from the save. A bell in the corner shows it on the pages, and in a run for a moment after a change.
 
 ## What each thing sounds like
@@ -85,8 +86,57 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
 
 - Unit tests cover which cue is heard when, that instruments join as color returns, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
-- Nothing clipped in the played run, and full music is about half as loud as a blow.
+- Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
 - The music takes about 7% of one core of this VM when the game's drawing is left out.
+
+## How fast it is, measured
+
+The browser tests failed at GitHub, on 2 cores without a graphics card. **The tests competed for the computer; sound didn't
+slow the game down on its own.** But slow frames did take beats out of the music, and that was a fault of the game.
+
+Here, held to 2 cores, in a headless browser. "Before" is the game without sound (`1aba495`). One reading of each, and
+drawing without a graphics card varies by 10% or more.
+
+| CPU slowed by | Games at once | A frame of a run, before | with sound |
+| ------------- | ------------- | ------------------------ | ---------- |
+| 1             | 1             | 136 ms                   | 125 ms     |
+| 1             | 2             | 135 ms                   | 149-180 ms |
+| 4             | 1             | 138 ms                   | 137 ms     |
+| 4             | 2             | 293-309 ms               | 266 ms     |
+
+Nearly all of a frame is drawing in software. A step of the rules takes 0.06 ms and its sound 0.15 ms on average (1.3 ms in
+the slowest 1%). With the CPU slowed by 4 it is 0.16 and 0.59 ms (7.6 ms).
+
+The tests as they were, alone and both at once. I couldn't get them to fail here, only to slow down:
+
+| Computer                     | `play` alone | `sound` alone | both: `play`, `sound` |
+| ---------------------------- | ------------ | ------------- | --------------------- |
+| 2 cores                      | 7.3 s        | 2.5 s         | 8.3 s, 3.0 s          |
+| 1 core                       | not measured | 3.0 s         | 14.0 s, 6.9 s         |
+| 1 core, shared with 2 others | 20.8 s       | 4.6 s         | 21.9 s, 7.4 s         |
+
+At GitHub, 2 of 3 tests failed with two at once (run 52854829874), and all 5 passed in 36 s one at a time (run 52857435565).
+That run had the fixes below as well, so it doesn't tell their parts in it from each other.
+
+- The browser tests run one at a time. No time limit was raised.
+- The sound test looked at 0.05 s of sound at a time, from the page. It now listens where the sound is made, and misses
+  nothing.
+- The music went on only with a frame. Of about 21 beats it played 14 at 600 ms a frame and 9 at 1 s. A timer has it play
+  now, further ahead the slower the page is, and it plays all of them. A browser test with a frame every 1.5 s checks that.
+- A blow whose page hangs for 0.4 s right after it is as loud as any other (0.32-0.36, against 0.28-0.32 on time).
+
+The highest peak at full volume, rendered through the real output with the full music under it (1 is the most that a speaker
+can play):
+
+| Moment                          | Before | Now  |
+| ------------------------------- | ------ | ---- |
+| One blow                        | 0.78   | 0.48 |
+| One blow that fells             | 1.43   | 0.82 |
+| Three foes fall, the room clear | 2.68   | 0.87 |
+| The boss falls                  | 1.68   | 0.90 |
+| Hurt while the bell tolls       | 1.73   | 0.90 |
+
+The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
@@ -99,6 +149,9 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
 
 ## Outside my job
 
+- `playwright.config.ts`: the browser tests run one at a time.
+- `src/session/game.ts`: tells whether a page takes presses yet, so that an early one isn't called too dear.
+- `src/sim/foes/foe.ts` and `tollcrab.ts`: a foe may tell its pace, so that the boss's warnings fit when it hurries.
 - `main.ts`: makes the volume and the sound, and calls them after each step.
 - `src/session/buttons.ts`: three new buttons, `mute`, `louder` and `quieter`.
 - `electron/main.cjs`: one line that lets sound begin without a key.
