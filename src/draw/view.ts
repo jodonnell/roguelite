@@ -4,6 +4,7 @@ import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
@@ -22,6 +23,7 @@ const VEIL_FADE = 0.86
 
 export const createView = ({ root }: Stage): View => {
   const room = createRoomView()
+  const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
   const hero = createHeroView()
@@ -34,7 +36,14 @@ export const createView = ({ root }: Stage): View => {
   veil.alpha = 0
 
   const world = new Container({
-    children: [room.view, things.view, foes.view, hero.view, effects.view],
+    children: [
+      room.view,
+      leaves.view,
+      things.view,
+      foes.view,
+      hero.view,
+      effects.view,
+    ],
   })
   const run = new Container({ children: [world, veil, hud.view, story.view] })
   root.addChild(run, screens.view)
@@ -59,6 +68,7 @@ export const createView = ({ root }: Stage): View => {
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         world.position.set(x, y)
+        leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)

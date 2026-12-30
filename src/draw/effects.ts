@@ -1,5 +1,6 @@
 import { BitmapText, Container, Graphics } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { FONT } from "./stage"
 
@@ -196,6 +197,16 @@ export const createEffects = (): Effects => {
         burst(event, 12, [color, "#ffffff"], { speed: 7 })
         break
       }
+      case "rustle":
+        burst(event, 3 * event.length, PAPER, { speed: 4, size: 7 })
+        break
+      case "tear":
+        for (let cell = 0.5; cell < event.length; cell += 1) {
+          const from = { x: x + (cell - event.length / 2) * CELL, y }
+          burst(from, 7, PAPER, { vy: 3, speed: 6, size: 14, gravity: 0.2 })
+        }
+        shakeBy(4)
+        break
       case "cast":
         ring(x, y, 60, "#d9ff7a")
         break

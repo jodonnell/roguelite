@@ -1,14 +1,34 @@
 import { atticBeams } from "./atticBeams"
 import { bellChamber } from "./bellChamber"
 import { bookStairs } from "./bookStairs"
+import { crookedClimb } from "./crookedClimb"
+import { danceFloor } from "./danceFloor"
+import { eggTimer } from "./eggTimer"
+import { flueClimb } from "./flueClimb"
+import { giantTable } from "./giantTable"
 import { goldenNook } from "./goldenNook"
+import { greatSpine } from "./greatSpine"
+import { guardedHoard } from "./guardedHoard"
 import { hangingLamps } from "./hangingLamps"
 import { honeyCellar } from "./honeyCellar"
+import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
+import { jarPantry } from "./jarPantry"
 import { longShelves } from "./longShelves"
 import { lowGallery } from "./lowGallery"
+import { pageWell } from "./pageWell"
+import { paperBridge } from "./paperBridge"
+import { paperVault } from "./paperVault"
 import { porch } from "./porch"
+import { ribbonShelves } from "./ribbonShelves"
+import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
+import { splitPantry } from "./splitPantry"
+import { sunkenKitchen } from "./sunkenKitchen"
+import { thimbleWell } from "./thimbleWell"
+import { threeLofts } from "./threeLofts"
+import { toadstools } from "./toadstools"
+import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
 import type { RoomTemplate } from "./template"
 
@@ -17,14 +37,34 @@ export const rooms = {
   atticBeams,
   bellChamber,
   bookStairs,
+  crookedClimb,
+  danceFloor,
+  eggTimer,
+  flueClimb,
+  giantTable,
   goldenNook,
+  greatSpine,
+  guardedHoard,
   hangingLamps,
   honeyCellar,
+  hungryLoft,
   inkDrip,
+  jarPantry,
   longShelves,
   lowGallery,
+  pageWell,
+  paperBridge,
+  paperVault,
   porch,
+  ribbonShelves,
+  scullery,
   spikeWell,
+  splitPantry,
+  sunkenKitchen,
+  thimbleWell,
+  threeLofts,
+  toadstools,
+  toothyPassage,
   twinTowers,
 } satisfies Record<string, RoomTemplate>
 

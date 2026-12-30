@@ -1,9 +1,10 @@
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
-import type { Grid } from "./grid"
+import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hero } from "./hero"
+import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
@@ -12,7 +13,9 @@ import type { Stats } from "./stats"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
-  grid: Grid
+  /** It changes only where leaves go and come back. */
+  grid: Cell[][]
+  leaves: Leaf[]
   isVisited: boolean
   /**
    * How far its color has come back: from 0, all charcoal, to 1, painted. It has
