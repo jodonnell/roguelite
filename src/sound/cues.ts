@@ -20,7 +20,8 @@ type Voiced = { voices: readonly Maker[] }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
-type Retold = "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+type Retold =
+  "ring" | "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -46,6 +47,8 @@ export type Cue = Readonly<
     | { type: "hush"; voices: readonly Maker[] | "all" }
     /** A leaf, this many cells long, begins to give way. */
     | (Voiced & { type: "rustle"; length: number })
+    /** A dingle rings, which does nothing if there is nobody to ward. */
+    | { type: "ring"; hasWarded: boolean }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -177,6 +180,10 @@ const createRunListener = () => {
       case "rustle": {
         const { length } = event
         return { type: "rustle", side, length, voices: [leafAt(event)] }
+      }
+      case "ring": {
+        const hasWarded = run.rooms[run.at].foes.length > 1
+        return { type: "ring", side, hasWarded }
       }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }

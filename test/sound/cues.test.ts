@@ -181,6 +181,17 @@ describe("what is heard of a run", () => {
     expect(typesOf(torn)).toContain("tear")
   })
 
+  it("knows whether a ring has warded anybody", () => {
+    const run = toRun()
+    const ringAmong = (count: number) => {
+      addFoes(run, count, "dingle")
+      run.events = [{ type: "ring", x: 0, y: 0 }]
+      return listen(game, NO_BUTTONS).find(({ type }) => type === "ring")
+    }
+    expect(ringAmong(2)).toMatchObject({ hasWarded: true })
+    expect(ringAmong(1)).toMatchObject({ hasWarded: false })
+  })
+
   it("hears no new beat of a foe that a blow has set back", () => {
     const run = toRun()
     addFoes(run, 1, "overdue")
