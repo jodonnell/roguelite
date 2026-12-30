@@ -7,3 +7,26 @@ body {
 canvas {
   display: block;
 }
+
+/* Only seen where there is no WebGL */
+main {
+  max-width: 34em;
+  margin: 12vh auto;
+  padding: 0 1.5em;
+  color: #fff8e4;
+  font: 1.15em/1.5 system-ui, sans-serif;
+}
+
+h1 {
+  color: #ffd564;
+}
+
+h2 {
+  margin-bottom: 0;
+  font-size: 1em;
+  color: #7fd6cf;
+}
+
+h2 + p {
+  margin-top: 0;
+}
