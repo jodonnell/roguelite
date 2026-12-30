@@ -1,5 +1,6 @@
 import { bricks } from "@/src/draw/glass/cuts"
 import { box, type Points, spansOf } from "@/src/draw/glass/shapes"
+import type { Glass } from "@/src/draw/glass/sheet"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import type { On } from "./plate"
 
@@ -43,7 +44,17 @@ export const within = (on: On, points: Points): On => {
     on(group, { ...place, clip })
 }
 
-/** Dark, even glass that words can be read on, in a frame. */
+/** Dark, even glass that words can be read on. */
+export const PANEL_GLASS: Glass = {
+  colors: ["#1f2360", "#24286a", "#282460"],
+  light: 0.46,
+  unlit: 0.7,
+  cut: bricks(148, 118, 9),
+  inner: 1.8,
+  even: 1,
+}
+
+/** A panel of it, in a frame. */
 export const cutPanel = (on: On, group: string, points: Points) => {
   const { top, bottom } = spansOf(points)
   const across = points.filter((_, i) => i % 2 === 0)
@@ -56,12 +67,5 @@ export const cutPanel = (on: On, group: string, points: Points) => {
       : x + (value - x) * (1 + 22 / half),
   )
   cutFrame(on, group, grown, 84)
-  on(group)(points, {
-    colors: ["#1f2360", "#24286a", "#282460"],
-    light: 0.46,
-    unlit: 0.7,
-    cut: bricks(148, 118, 9),
-    inner: 1.8,
-    even: 1,
-  })
+  on(group)(points, PANEL_GLASS)
 }

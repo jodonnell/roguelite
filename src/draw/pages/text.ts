@@ -1,4 +1,4 @@
-import { Container, Graphics, type Text } from "pixi.js"
+import { CanvasTextMetrics, Container, Graphics, type Text } from "pixi.js"
 import { INK } from "@/src/draw/look"
 import { words } from "@/src/draw/words"
 
@@ -32,7 +32,20 @@ export const say = (
     }
   }
   made.style.lineHeight = size * 1.16
+  if (wrap) balance(made, wrap)
   return made
+}
+
+/** Makes lines about as long as each other, so that no word is left alone. */
+const balance = (text: Text, wrap: number) => {
+  const linesAt = (width: number) => {
+    text.style.wordWrapWidth = width
+    return CanvasTextMetrics.measureText(text.text, text.style).lines.length
+  }
+  const count = linesAt(wrap)
+  let width = wrap
+  while (count > 1 && linesAt(width - 12) === count) width -= 12
+  text.style.wordWrapWidth = width
 }
 
 /** Makes words smaller if they are longer than this. */

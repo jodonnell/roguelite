@@ -1,12 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
-import type { Heir } from "@/src/sim/heirs"
-import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
-import { quirks } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { drawHero } from "./hero"
 import { INK } from "./look"
+import { createHeirsPage } from "./pages/heirs"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
 import { type PlateName, plates } from "./pages/plates"
@@ -24,60 +22,14 @@ type Screens = Readonly<{
 
 const MIDDLE = STAGE_WIDTH / 2
 const PAPER = "#f3e8cd"
-const PALE = "#8b7f86"
 const RED = "#b8402f"
 
 const page = (color = PAPER) =>
   new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(color)
 
-const goldOf = ({ gold }: Legacy) => {
-  const coin = new Graphics().circle(MIDDLE - 70, 176, 20)
-  coin.fill("#ffd24d").stroke({ color: INK, width: 4 })
-  const amount = words(String(gold), MIDDLE - 36, 176, { size: 46 })
-  amount.anchor.set(0, 0.5)
-  return [coin, amount]
-}
-
-const heirCard = (heir: Heir, x: number, isChosen: boolean): Container => {
-  const card = new Container()
-  const hero = heroes[heir.hero]
-  const quirk = quirks[heir.quirk]
-  const paper = new Graphics()
-    .roundRect(-250, -370, 500, 740, 26)
-    .fill(isChosen ? "#fffaf0" : "#e6d9ba")
-    .stroke({ color: isChosen ? RED : PALE, width: isChosen ? 10 : 4 })
-  const picture = drawHero(heir.hero)
-  picture.scale.set(1.7)
-  picture.position.set(-20, -20)
-  card.addChild(
-    paper,
-    picture,
-    words(heir.name, 0, 42, { size: 36 }),
-    words(hero.name, 0, 90, { size: 30, color: RED }),
-    words(hero.blurb, 0, 156, { size: 24, wrap: 430 }),
-    words(quirk.name, 0, 240, { size: 30, color: "#4d6b8a" }),
-    words(quirk.blurb, 0, 302, { size: 24, wrap: 430 }),
-  )
-  card.position.set(x, isChosen ? 590 : 610)
-  return card
-}
-
 const KEYS =
   "Move: arrows or A D     Jump: Space     Attack: X or J     Plunge: down + attack in the air\n" +
   "Drop: down + jump     Spell: V or I     Dash: Shift or C     Pause: Esc     Choose: Enter     Light: G"
-
-const heirsPage = (
-  { heirs, chosen }: Extract<Screen, { name: "heirs" }>,
-  legacy: Legacy,
-) => [
-  page(),
-  words("Who goes up to the belfry next?", MIDDLE, 90, { size: 60 }),
-  ...goldOf(legacy),
-  ...heirs.map((heir, i) =>
-    heirCard(heir, MIDDLE + (i - 1) * 560, i === chosen),
-  ),
-  words(KEYS, MIDDLE, 1020, { size: 24, color: PALE }),
-]
 
 const summaryPage = ({ heir, ending, gold, rooms }: Run, legacy: Legacy) => {
   const seen = rooms.filter(({ isVisited }) => isVisited).length
@@ -129,10 +81,9 @@ const plateNames = Object.keys(plates) as PlateName[]
 const contentOf = (screen: Screen, legacy: Legacy): Container[] => {
   switch (screen.name) {
     case "title":
+    case "heirs":
     case "upgrades":
       return []
-    case "heirs":
-      return heirsPage(screen, legacy)
     case "run":
       return screen.isPaused ? pausePage() : []
     case "summary":
@@ -183,7 +134,7 @@ export const createScreens = (hands: Hands): Screens => {
   const upgrades = createUpgradesPage(hands)
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
-    heirs: old,
+    heirs: createHeirsPage(hands),
     upgrades,
     summary: old,
     pause: old,
