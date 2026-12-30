@@ -148,8 +148,10 @@ export const touchFoes = (run: Run) => {
     const { touch, steals } = kindOf(foe.kind)
     const { health } = run.hero
     hurtHero(run, touch, foe.x)
-    // A hit that a moth took for the hero costs it no gold.
-    if (steals && run.hero.health < health) fine(run, foe, steals)
+    // A hit that a moth took for the hero costs it no gold. Nor does its last:
+    // that gold is for its heirs.
+    const isHurt = run.hero.health < health && !run.ending
+    if (steals && isHurt) fine(run, foe, steals)
   }
 }
 
