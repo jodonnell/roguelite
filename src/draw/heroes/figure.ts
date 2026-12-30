@@ -1,0 +1,525 @@
+import { Container, type PointData } from "pixi.js"
+import type { GameEvent } from "@/src/sim/events"
+import { isPlunging } from "@/src/sim/hero"
+import type { Run } from "@/src/sim/state"
+import { mix, placeOf } from "../between"
+import { createDrag, type Dragged } from "../drag"
+import type { Glass } from "../glass/paintPart"
+import { createPart, createRibbon, type Part } from "../glass/part"
+import { createShards } from "../glass/shards"
+import { createStreaks, type StreakLook } from "../glass/streaks"
+import type { HeroFigure } from "../look"
+import { createPoser, mixPose, unwind } from "../pose"
+import { createSquash } from "../squash"
+import {
+  type HeroNumber,
+  type HeroPose,
+  cutOf,
+  type Mood,
+  moodOf,
+  type Swing,
+  aimOf,
+  standing,
+  weaponLengthOf,
+} from "./moves"
+
+/** Where the parts of a hero are joined, with its feet at 0, 0. */
+type Anatomy = Readonly<{
+  /** The parts are drawn larger than they are in a room. */
+  scale: number
+  /** How high the hips are, and how long the legs. */
+  hip: number
+  leg: number
+  neck: Readonly<{ x: number; y: number; turn: number }>
+  /** The middle of the eyes, in the helm. */
+  eyes: PointData
+  nearShoulder: PointData
+  farShoulder: PointData
+  /** From the shoulder to the middle of the hand. */
+  arm: number
+  /** Where the cape is fastened, and the angle of each of its joints at rest. */
+  cape: PointData
+  hanging: readonly number[]
+}>
+
+/** What a hero has that does not say otherwise: the bellguard's. */
+const ANATOMY: Anatomy = {
+  scale: 0.7,
+  hip: 30,
+  leg: 38,
+  neck: { x: 10, y: -88, turn: 0.04 },
+  eyes: { x: 28, y: -43 },
+  nearShoulder: { x: 24, y: -82 },
+  farShoulder: { x: -24, y: -82 },
+  arm: 46,
+  cape: { x: -20, y: -84 },
+  hanging: [0.5, 0.75, 1, 1.2, 1.3].map((by) => Math.PI / 2 + by),
+}
+
+/**
+ * A hero cut from glass, as separate parts. It faces right, and is about 230
+ * high. Each part has its 0, 0 where it hangs from the rest, and those that a
+ * hero does not have are left out.
+ */
+export type HeroGlass = Readonly<{
+  anatomy?: Partial<Anatomy>
+  /** Its swings, one after the other. */
+  swings?: readonly Swing[]
+  /** Lies along the x axis, with its left end where it is fastened. */
+  cape?: Glass
+  /** Hangs down from the hip. */
+  nearLeg?: Glass
+  farLeg?: Glass
+  /** Points right from the shoulder. */
+  nearArm?: Glass
+  farArm?: Glass
+  /** Stands on the hips. */
+  body: Glass
+  /** Sits on the neck, and moves on it. */
+  helm?: Glass
+  eyes?: Readonly<Record<Mood, Glass>>
+  /** Held at 0, 0 and pointing right, and how far away its tip is. */
+  weapon: Glass
+  weaponLength: number
+  /** The panes that the weapon leaves behind, and those of the hero itself. */
+  bladeLight: readonly string[]
+  ownColors: readonly string[]
+}>
+
+/** The pose, and how wide it is while it turns round. */
+type Frame = Readonly<Record<HeroNumber | "wide", number>>
+const atRest: Frame = { ...standing, wide: 1 }
+
+const clamp = (value: number, least: number, most: number) =>
+  Math.max(least, Math.min(most, value))
+
+/** What is left of its color when the light has gone out: a cold blue. */
+const tintOf = (light: number) => {
+  const channel = (dark: number) => Math.round(255 * mix(dark, 1, light))
+  return (channel(0.08) << 16) | (channel(0.1) << 8) | channel(0.24)
+}
+
+/** What stands in for a part that a hero does not have. */
+const createNothing = () => ({
+  view: new Container(),
+  flash: () => {},
+  length: 0,
+})
+const partOf = (glass: Glass | undefined): Part =>
+  glass ? createPart(glass) : createNothing()
+
+/** The parts, joined together, and put into any pose. */
+const joinParts = (glass: HeroGlass) => {
+  const anatomy = { ...ANATOMY, ...glass.anatomy }
+  const { scale, hip, leg, neck, hanging } = anatomy
+  const nearLeg = partOf(glass.nearLeg)
+  const farLeg = partOf(glass.farLeg)
+  const nearArm = partOf(glass.nearArm)
+  const farArm = partOf(glass.farArm)
+  const body = partOf(glass.body)
+  const helm = partOf(glass.helm)
+  const weapon = partOf(glass.weapon)
+  const eyes = {
+    calm: partOf(glass.eyes?.calm),
+    fierce: partOf(glass.eyes?.fierce),
+    hurt: partOf(glass.eyes?.hurt),
+  }
+  const capePoints = [0, ...hanging].map((_, i) => ({ x: i, y: 0 }))
+  const cape = glass.cape
+    ? createRibbon(glass.cape, capePoints)
+    : createNothing()
+  const parts = [nearLeg, farLeg, nearArm, farArm, body, helm, weapon, cape]
+
+  helm.view.addChild(eyes.calm.view, eyes.fierce.view, eyes.hurt.view)
+  /** The cape is behind the legs, and yet moves with the upper body. */
+  const back = new Container({ children: [cape.view] })
+  const upper = new Container()
+  const view = new Container({
+    children: [back, farLeg.view, nearLeg.view, upper],
+  })
+  for (const container of [back, upper]) {
+    container.pivot.set(0, -hip)
+  }
+  body.view.y = -hip
+
+  /** From back to front, by where the weapon is. */
+  const orders = {
+    behind: [farArm, weapon, body, nearArm, helm],
+    before: [body, weapon, farArm, nearArm, helm],
+    foremost: [farArm, body, helm, weapon, nearArm],
+  }
+  let weaponPlace: keyof typeof orders | null = null
+  const layer = (place: keyof typeof orders) => {
+    if (weaponPlace === place) return
+    weaponPlace = place
+    for (const part of orders[place]) upper.addChild(part.view)
+  }
+  layer("behind")
+
+  const reach = (
+    arm: Container,
+    shoulder: PointData,
+    handX: number,
+    handY: number,
+  ) => {
+    const x = handX - shoulder.x
+    const y = handY - shoulder.y
+    arm.position.copyFrom(shoulder)
+    arm.rotation = Math.atan2(y, x)
+    arm.scale.x = clamp(Math.hypot(x, y) / anatomy.arm, 0.5, 1.4)
+  }
+
+  const bendCape = (bends: readonly number[]) => {
+    let { x, y } = anatomy.cape
+    capePoints[0].x = x
+    capePoints[0].y = y
+    bends.forEach((angle, i) => {
+      const length = cape.length / bends.length
+      x += Math.cos(angle) * length
+      // It lies down on the ground rather than going through it.
+      y = Math.min(-6, y + Math.sin(angle) * length)
+      capePoints[i + 1].x = x
+      capePoints[i + 1].y = y
+    })
+  }
+
+  const face = (mood: Mood, isBlinking: boolean) => {
+    for (const [name, part] of Object.entries(eyes)) {
+      part.view.visible = name === mood
+    }
+    eyes.calm.view.scale.y = isBlinking ? 0.12 : 1
+  }
+  for (const { view: eye } of Object.values(eyes)) {
+    eye.position.copyFrom(anatomy.eyes)
+  }
+  face("calm", false)
+
+  return {
+    view,
+    anatomy,
+    weapon: weapon.view,
+    layer,
+    face,
+    flash(isFlashing: boolean) {
+      for (const part of parts) part.flash(isFlashing)
+    },
+    pose(
+      frame: Frame,
+      { bends, lift, turn }: Dragged,
+      facing: number,
+      isGrounded = true,
+    ) {
+      view.scale.set(
+        (facing * scale * frame.wide) / frame.tall,
+        scale * frame.tall,
+      )
+      view.rotation = facing * frame.lean
+      view.tint = tintOf(frame.light)
+      for (const container of [back, upper]) {
+        container.position.set(frame.bodyX, frame.bodyY - hip)
+        container.rotation = frame.bodyTurn
+      }
+      nearLeg.view.position.set(frame.nearLegX, frame.nearLegY - leg)
+      nearLeg.view.rotation = frame.nearLegTurn
+      farLeg.view.position.set(frame.farLegX, frame.farLegY - leg)
+      farLeg.view.rotation = frame.farLegTurn
+      helm.view.position.set(neck.x + frame.helmX, neck.y + frame.helmY + lift)
+      helm.view.rotation = neck.turn + frame.helmTurn + turn
+      weapon.view.position.set(frame.weaponX, frame.weaponY)
+      weapon.view.rotation = frame.weaponTurn
+      weapon.view.scale.x = isGrounded
+        ? weaponLengthOf(frame, glass.weaponLength, hip)
+        : 1
+      reach(
+        nearArm.view,
+        anatomy.nearShoulder,
+        frame.nearHandX,
+        frame.nearHandY,
+      )
+      reach(farArm.view, anatomy.farShoulder, frame.farHandX, frame.farHandY)
+      bendCape(bends)
+    },
+  }
+}
+
+/** All that has to be painted before a hero is seen. */
+export const picturesOf = (glass: HeroGlass): Glass[] => {
+  const { cape, body, helm, eyes, weapon } = glass
+  const { nearLeg, farLeg, nearArm, farArm } = glass
+  const limbs = [nearLeg, farLeg, nearArm, farArm]
+  return [
+    body,
+    helm,
+    weapon,
+    cape,
+    ...limbs,
+    ...Object.values(eyes ?? {}),
+  ].filter((part) => part !== undefined)
+}
+
+/** A picture that stands still, as on the heirs' cards. */
+export const drawFigure = (glass: HeroGlass): Container => {
+  const parts = joinParts(glass)
+  parts.pose(atRest, { bends: parts.anatomy.hanging, lift: 0, turn: 0 }, 1)
+  return new Container({ children: [parts.view] })
+}
+
+/** As far up as light and splinters come from, on a hero drawn at full size. */
+const BODY_HEIGHT = 186
+/** One cycle of the legs takes this many pixels. */
+const STRIDE = 150
+/** How narrow it is while it turns round, and a step later. */
+const TURNING_WIDTH = 0.45
+const TURNED_WIDTH = 0.85
+/** The blade is cut into edges this far apart as it swings. */
+const EDGE_TURN = 0.15
+/** From where on the blade leaves light behind. */
+const LIGHT_FROM = 0.52
+const FLASH_STEPS = 5
+const BLINK_EVERY = 190
+const BLINK_STEPS = 7
+
+export const createFigure = (glass: HeroGlass): HeroFigure => {
+  const parts = joinParts(glass)
+  const streaks = createStreaks()
+  const shards = createShards()
+  const view = new Container({
+    children: [streaks.view, parts.view, shards.view],
+  })
+  const { bladeLight, ownColors, weaponLength, swings } = glass
+  const { scale, hanging } = parts.anatomy
+  const tall = BODY_HEIGHT * scale
+  const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
+  const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
+
+  const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+  const drag = createDrag(hanging)
+  const squash = createSquash()
+  let was = atRest
+  let now = atRest
+  let lastStep = -1
+  /** While a blow is felt, all of it stands still. */
+  let isStill = false
+  let time = 0
+  let stride = 0
+  let sinceSlam = 1000
+  let sinceHurt = 1000
+  let sinceTurn = 1000
+  let facing = 0
+  /** What he was up to in the last step. */
+  let doing = ""
+  /** Which blow, plunge or dash the last streak belongs to. */
+  let streakOf = ""
+
+  /** Where the blade is, somewhere between the last two steps. */
+  const bladeAt = ({ hero }: Run, alpha: number) => {
+    const { x, y } = placeOf(hero, alpha)
+    const frame = mixPose(was, now, alpha)
+    parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
+    parts.view.position.set(x, y + frame.y * scale)
+    const place = (along: number): PointData => {
+      const { x: left, y: top } = view.toLocal(
+        { x: weaponLength * along, y: 0 },
+        parts.weapon,
+      )
+      return { x: left, y: top }
+    }
+    return { outer: place(1), inner: place(LIGHT_FROM) }
+  }
+
+  const leaveLight = (run: Run) => {
+    const { hero } = run
+    const { x, y, move } = hero
+    const cutting = cutOf(run)
+    if (cutting) {
+      const name = `cut ${hero.swings} ${cutting.cut}`
+      const isNew = streakOf !== name
+      if (isNew) streaks.begin(bladeLook)
+      streakOf = name
+      const turn = Math.abs(now.weaponTurn - was.weaponTurn)
+      const count = Math.max(1, Math.ceil(turn / EDGE_TURN))
+      for (let i = isNew ? 0 : 1; i <= count; i += 1) {
+        streaks.add(bladeAt(run, i / count))
+      }
+      return
+    }
+    if (move !== "dash" && !isPlunging(hero)) {
+      streakOf = ""
+      return
+    }
+    if (streakOf !== move) streaks.begin(bodyLook)
+    streakOf = move
+    streaks.add(
+      move === "dash"
+        ? { outer: { x, y: y - tall }, inner: { x, y: y - 8 } }
+        : {
+            outer: { x: x - tall * 0.4, y: y - tall },
+            inner: { x: x + tall * 0.4, y: y - tall },
+          },
+    )
+  }
+
+  const feel = (run: Run, event: GameEvent) => {
+    const { hero } = run
+    const chest = { x: hero.x, y: hero.y - tall / 2 }
+    switch (event.type) {
+      case "jump":
+      case "airJump":
+        squash.hit(0.24)
+        drag.kick(5)
+        break
+      case "bounce":
+        squash.hit(0.3)
+        drag.kick(9)
+        shards.star(event, 60)
+        break
+      case "land":
+        squash.hit(-0.2)
+        drag.kick(7)
+        break
+      case "slam":
+        squash.hit(-0.32)
+        drag.kick(12)
+        sinceSlam = 0
+        shards.burst(event, { count: 8, colors: bladeLight, vy: -7, speed: 6 })
+        // Whatever stands near him is hit, on both sides.
+        if (run.stats.slamReach === 0) break
+        for (const vx of [-18, 18]) {
+          shards.burst(event, { count: 9, colors: bladeLight, vx, vy: -6 })
+        }
+        break
+      case "hiccup":
+        squash.hit(0.2)
+        drag.kick(-7)
+        break
+      case "heroHurt":
+        squash.hit(-0.25)
+        sinceHurt = 0
+        drag.kick(-9)
+        shards.star({ x: chest.x - Math.sign(hero.vx) * 40, y: chest.y }, 56)
+        shards.burst(chest, {
+          count: 16,
+          colors: ownColors,
+          vx: hero.vx * 0.8,
+          vy: -5,
+          speed: 10,
+        })
+        break
+      case "foeHit": {
+        const { foes } = run.rooms[run.at]
+        const foe = foes.find(({ id }) => id === event.foe)
+        const { direction } = event
+        const at = {
+          // On the side where he is, as a slam also hits those behind him.
+          x: event.x - Math.sign(event.x - hero.x) * (foe?.width ?? 0) * 0.15,
+          y: event.y,
+        }
+        shards.star(at, 70)
+        shards.burst(at, {
+          count: 11,
+          colors: ["#ffffff", ...bladeLight],
+          vx: direction * 12,
+          vy: -5,
+          speed: 8,
+        })
+        break
+      }
+      case "foeFell":
+        shards.burst(event, {
+          count: 24,
+          colors: ["#d8385a", "#8a4fc0", "#ffc23a", "#fff0c4", "#2fb5a0"],
+          vx: event.direction * 7,
+          vy: -8,
+          speed: 13,
+          size: 18,
+        })
+        break
+      case "propHit":
+        shards.star(event, 46)
+        shards.burst(event, {
+          count: event.isBroken ? 14 : 5,
+          colors: ["#ff9a2e", "#ffb84a", "#a55c3a"],
+          vx: hero.facing * 5,
+          vy: -6,
+          speed: 8,
+        })
+        break
+      case "room":
+        shards.clear()
+        streaks.clear()
+        streakOf = ""
+        break
+    }
+  }
+
+  const move = (run: Run) => {
+    const { hero } = run
+    time += 1
+    sinceSlam += 1
+    sinceHurt += 1
+    sinceTurn += 1
+    stride += ((hero.isGrounded ? hero.vx * hero.facing : 0) / STRIDE) * 6.283
+    was = now
+    if (facing !== hero.facing) {
+      if (facing) {
+        drag.mirror()
+        sinceTurn = 0
+        was = { ...was, wide: TURNING_WIDTH }
+      }
+      facing = hero.facing
+    }
+    if (run.ending !== "fallen") {
+      drag.step({
+        ahead: hero.vx * hero.facing,
+        down: hero.isGrounded ? 0 : hero.vy,
+      })
+    } else drag.lie()
+    squash.step()
+    const aim = aimOf(run, { time, stride, sinceSlam }, swings)
+    const pose: HeroPose = poser(aim)
+    doing = aim.key
+    if (!aim.isLong) {
+      was = { ...was, weaponTurn: unwind(was.weaponTurn, pose.weaponTurn) }
+    }
+    now = {
+      ...pose,
+      tall: pose.tall * squash.scale(),
+      wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
+    }
+    streaks.step((place, color) =>
+      shards.burst(place, { count: 1, colors: [color], speed: 3, size: 13 }),
+    )
+    shards.step(run.rooms[run.at].grid)
+    leaveLight(run)
+  }
+
+  return {
+    view,
+    step(run) {
+      for (const event of run.events) feel(run, event)
+      if (run.step !== lastStep) move(run)
+      isStill = run.step === lastStep || run.freeze > 0
+      // A blow that stops everything is seen at once, not on the way there.
+      if (isStill) {
+        was = now
+        drag.hold()
+      }
+      lastStep = run.step
+    },
+    draw(run, alpha) {
+      const { hero, ending } = run
+      const { x, y } = placeOf(hero, alpha)
+      const frame = mixPose(was, now, alpha)
+      parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
+      parts.view.position.set(x, y + frame.y * scale)
+      if (hero.move === "plunge") parts.layer("before")
+      else parts.layer(doing === "slam" ? "foremost" : "behind")
+      parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
+      parts.flash(sinceHurt < FLASH_STEPS)
+      const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
+      parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      streaks.draw(isStill ? 1 : alpha)
+      shards.draw(run.freeze > 0 ? 0 : alpha)
+    },
+  }
+}

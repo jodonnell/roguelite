@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
+import { paintAhead } from "./glass/part"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
@@ -21,7 +22,7 @@ type View = Readonly<{
 
 const VEIL_FADE = 0.86
 
-export const createView = ({ root }: Stage): View => {
+export const createView = ({ app, root }: Stage): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
@@ -63,6 +64,7 @@ export const createView = ({ root }: Stage): View => {
       story.step(now)
     },
     draw(game, alpha) {
+      paintAhead(app.renderer)
       const { screen } = game
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {

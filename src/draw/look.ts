@@ -1,4 +1,5 @@
-import type { Graphics } from "pixi.js"
+import type { Container, Graphics } from "pixi.js"
+import type { Run } from "@/src/sim/state"
 
 /**
  * Gives the color to draw a part in. Everything is drawn twice: in its own
@@ -20,6 +21,13 @@ export type HeroLook = Readonly<{
   /** The color of the arc that it cuts. */
   trail: string
 }>
+/** A picture of a hero in the world, that shows what the run does to it. */
+export type HeroFigure = Readonly<{
+  view: Container
+  step: (run: Run) => void
+  draw: (run: Run, alpha: number) => void
+}>
+
 export const HAND = { x: 24, y: -52 }
 
 /** The legs, coat and face that all heroes begin with. */

@@ -1,24 +1,155 @@
-import { drawPerson, type HeroLook, INK } from "../look"
+import type { Glass, Shape } from "../glass/paintPart"
+import type { HeroGlass } from "./figure"
 
-export const bellguard: HeroLook = {
-  trail: "#ffe2a0",
-  body(g, paint) {
-    drawPerson(g, paint, "#8c3b3b")
-    // The bell, down to the eyes.
-    g.moveTo(-44, -98)
-      .quadraticCurveTo(-30, -108, -28, -130)
-      .quadraticCurveTo(2, -166, 32, -130)
-      .quadraticCurveTo(34, -108, 48, -98)
-      .closePath()
-      .fill(paint("#d19a3f"))
-      .stroke({ color: paint(INK), width: 5, join: "round" })
-    g.circle(2, -152, 7).fill(paint("#8a5f22"))
+const BRONZE = "#e39a35"
+const DARK_BRONZE = "#b8702c"
+const GOLD = "#ffcf4a"
+const TEAL = "#23a59a"
+const LEATHER = "#7a3f2a"
+const STEEL = ["#e4f2ff", "#d3e6fa"]
+const NIGHT = "#1a1030"
+const GLOW = "#ffe27a"
+
+/** A sleeve that gets thinner, and a mitt at its end. */
+const arm = (sleeve: string): Glass => [
+  {
+    points: [-10, -11, 12, -13, 40, -10, 40, 10, 12, 13, -10, 11],
+    colors: [sleeve],
+    cut: (x) => (x < 14 ? 0 : 1),
   },
-  weapon(g, paint) {
-    g.poly([10, -12, 118, -10, 142, 0, 118, 10, 10, 12])
-      .fill(paint("#dfe6ec"))
-      .stroke({ color: paint(INK), width: 5, join: "round" })
-    g.roundRect(4, -24, 10, 48, 4).fill(paint("#d19a3f"))
-    g.roundRect(-20, -6, 26, 12, 4).fill(paint(INK))
+  {
+    points: [35, -8, 46, -11, 57, -6, 59, 4, 50, 11, 37, 9],
+    colors: ["#a8683f"],
   },
+]
+
+const leg = (boot: string): Glass => [
+  {
+    points: [-11, -8, 11, -8, 12, 14, 27, 23, 30, 36, 27, 40, -12, 40, -13, 16],
+    colors: [boot],
+    cut: (_, y) => (y < 14 ? 0 : 1),
+  },
+]
+
+const eye = (points: readonly number[]): Shape => ({
+  points,
+  colors: [GLOW],
+  isSharp: true,
+  light: 1.7,
+  outer: 2,
+})
+
+/** The big bronze bell that it wears, with a crack in it. */
+const helm: Glass = [
+  {
+    points: [
+      -11, -104, -15, -126, 4, -138, 23, -126, 19, -104, 9, -104, 11, -121, 4,
+      -126, -4, -121, -2, -104,
+    ],
+    colors: [GOLD],
+  },
+  {
+    points: [-50, -14, -42, -60, -28, -96, 4, -108, 36, -96, 50, -60, 57, -14],
+    colors: [BRONZE],
+    light: 1.05,
+    cut: (x, y) => (y < -64 ? 0 : 3) + (x < -20 ? 0 : x < 30 ? 1 : 2),
+  },
+  {
+    points: [
+      -31, -88, -28, -87, -31, -78, -25, -72, -29, -63, -31, -64, -28, -72, -34,
+      -78,
+    ],
+    colors: [NIGHT],
+    isSharp: true,
+    light: 0.4,
+    outer: 2,
+  },
+  {
+    points: [-66, 4, -52, -17, 4, -10, 58, -17, 74, 4, 4, 12],
+    colors: [DARK_BRONZE],
+    cut: (x) => Math.floor(x / 27),
+  },
+  {
+    points: [-6, -58, 56, -58, 58, -31, -8, -29],
+    colors: [NIGHT],
+    light: 0.5,
+  },
+]
+
+export const bellguard: HeroGlass = {
+  helm,
+  eyes: {
+    calm: [
+      eye([-21, -8, -7, -9, -6, 7, -20, 8]),
+      eye([8, -9, 21, -8, 20, 8, 8, 7]),
+    ],
+    fierce: [
+      eye([-25, -8, -4, -1, -6, 8, -22, 7]),
+      eye([5, -1, 23, -8, 21, 7, 7, 8]),
+    ],
+    hurt: [
+      eye([-24, -10, -5, 0, -24, 10, -22, 4, -14, 0, -22, -4]),
+      eye([23, -10, 5, 0, 23, 10, 21, 4, 14, 0, 21, -4]),
+    ],
+  },
+  body: [
+    {
+      points: [-34, -66, 34, -66, 42, -16, 34, 6, -32, 6, -40, -16],
+      colors: [TEAL],
+      cut: (x) => (x < -8 ? 1 : 2),
+    },
+    {
+      points: [-41, -23, 41, -23, 40, -8, -40, -8],
+      colors: [LEATHER],
+      isSharp: true,
+    },
+    {
+      points: [-10, -27, 11, -27, 11, -4, -10, -4],
+      colors: [GOLD],
+      isSharp: true,
+      light: 1.1,
+    },
+  ],
+  nearArm: arm("#2bb5a6"),
+  farArm: arm("#1f8f8c"),
+  nearLeg: leg("#a55c3a"),
+  farLeg: leg("#8a4a30"),
+  cape: [
+    {
+      points: [
+        0, -18, 26, -25, 54, -26, 92, -37, 82, -14, 108, -3, 84, 8, 95, 31, 57,
+        24, 26, 23, 0, 16,
+      ],
+      colors: ["#ffb52e", "#ffa51e"],
+      isSharp: true,
+      cut: (x, y) => Math.floor((x + y * 0.25) / 29),
+    },
+  ],
+  weapon: [
+    { points: [-20, 0, -13, -9, -4, 0, -13, 9], colors: [GOLD], light: 1.1 },
+    {
+      points: [-8, -5, 16, -5, 16, 5, -8, 5],
+      colors: [LEATHER],
+      isSharp: true,
+    },
+    {
+      // A blade like a leaf, with a nick in it.
+      points: [
+        22, -15, 60, -18, 92, -20, 98, -12, 106, -20, 126, -20, 150, -15, 170,
+        4, 150, 17, 122, 21, 22, 19,
+      ],
+      colors: STEEL,
+      isSharp: true,
+      light: 1.05,
+      cut: (_, y) => (y < 1 ? 1 : 2),
+    },
+    {
+      points: [12, -34, 26, -31, 26, 31, 12, 34],
+      colors: ["#ffc23a"],
+      isSharp: true,
+    },
+  ],
+  weaponLength: 170,
+  bladeLight: ["#fff2b8", "#ffd45a", "#ffe48a"],
+  ownColors: [GOLD, TEAL, BRONZE, "#ffb52e"],
 }

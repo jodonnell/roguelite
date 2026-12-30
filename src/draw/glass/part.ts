@@ -1,0 +1,131 @@
+import {
+  BufferImageSource,
+  Container,
+  MeshRope,
+  type PointData,
+  Rectangle,
+  type Renderer,
+  Sprite,
+  Texture,
+} from "pixi.js"
+import {
+  type Glass,
+  GLASS_RESOLUTION,
+  paintGlass,
+  sizeOf,
+  type Pieces,
+} from "./paintPart"
+import { createPreloader } from "./preloader"
+
+type Textures = Readonly<{
+  normal: Texture
+  flash: Texture
+  left: number
+  top: number
+}>
+
+/** Where the pictures go, so that they are there before they are shown. */
+let renderer: Renderer | null = null
+
+function* makeTextures(glass: Glass): Pieces<Textures> {
+  const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
+  // It is shown in the units of its shapes, and has more pixels than that.
+  const orig = new Rectangle(
+    0,
+    0,
+    width / GLASS_RESOLUTION,
+    height / GLASS_RESOLUTION,
+  )
+  const textures: Texture[] = []
+  for (const resource of [pixels.normal, pixels.flash]) {
+    const source = new BufferImageSource({
+      resource,
+      width,
+      height,
+      format: "rgba8unorm",
+      alphaMode: "premultiplied-alpha",
+      autoGenerateMipmaps: true,
+    })
+    renderer?.texture.initSource(source)
+    textures.push(new Texture({ source, orig }))
+    yield
+  }
+  const [normal, flash] = textures
+  return { normal, flash, left, top }
+}
+
+/** Every picture is painted once, however many times it is shown. */
+const preloader = createPreloader(makeTextures)
+
+/** Has pictures painted that will be needed later. */
+export const preloadGlass = (pictures: readonly Glass[]) => {
+  for (const glass of pictures) preloader.want(glass)
+}
+
+/** What painting may take of a frame. */
+const WORK_MS = 4
+
+/** Goes on painting what is wanted. Called once in each frame. */
+export const paintAhead = (to: Renderer) => {
+  renderer = to
+  preloader.work(WORK_MS)
+}
+
+/** A stiff piece of glass. It turns about the 0, 0 of its shapes. */
+export type Part = Readonly<{
+  view: Container
+  /** Shows it in its own colors, or glaring. */
+  flash: (isFlashing: boolean) => void
+}>
+
+/** It is empty until its glass is painted, and then it is shown by itself. */
+const createGlassView = (
+  glass: Glass,
+  show: (textures: Textures) => Sprite | MeshRope,
+): Part => {
+  const view = new Container()
+  let isGlaring = false
+  let turnTo: Part["flash"] = () => {}
+  preloader.want(glass, (textures) => {
+    if (view.destroyed) return
+    const picture = show(textures)
+    turnTo = (isFlashing) => {
+      picture.texture = isFlashing ? textures.flash : textures.normal
+    }
+    turnTo(isGlaring)
+    view.addChildAt(picture, 0)
+  })
+  return {
+    view,
+    flash(isFlashing) {
+      if (isGlaring === isFlashing) return
+      isGlaring = isFlashing
+      turnTo(isFlashing)
+    },
+  }
+}
+
+export const createPart = (glass: Glass): Part =>
+  createGlassView(
+    glass,
+    ({ normal, left, top }) => new Sprite({ texture: normal, x: left, y: top }),
+  )
+
+/**
+ * Glass that bends along points, as a cape or a tail does. Its shapes lie along
+ * the x axis, and the first point is at their left end.
+ */
+export const createRibbon = (
+  glass: Glass,
+  points: PointData[],
+): Part & Readonly<{ length: number }> => ({
+  length: sizeOf(glass).width,
+  ...createGlassView(
+    glass,
+    ({ normal }) =>
+      new MeshRope({
+        texture: normal,
+        points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
+      }),
+  ),
+})
