@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createHeroView } from "./hero"
 import { INK } from "./look"
+import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 
@@ -15,6 +16,7 @@ type View = Readonly<{
 const VEIL_FADE = 0.86
 
 export const createView = ({ root }: Stage): View => {
+  const room = createRoomView()
   const hero = createHeroView()
   const screens = createScreens()
   /** It covers a room for a moment when the hero comes in. */
@@ -22,7 +24,7 @@ export const createView = ({ root }: Stage): View => {
   veil.alpha = 0
 
   const world = new Container({
-    children: [hero.view],
+    children: [room.view, hero.view],
   })
   const run = new Container({ children: [world, veil] })
   root.addChild(run, screens.view)
@@ -35,6 +37,7 @@ export const createView = ({ root }: Stage): View => {
         veil.alpha = 1
       }
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      room.step(now)
       hero.step(now)
     },
     draw(game, alpha) {
