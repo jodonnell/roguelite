@@ -60,7 +60,7 @@ const heal = ({ hero, stats }: Run, health: number) => {
 }
 
 /** Leaves the smaller foes that a foe falls apart into, if it does. */
-const split = (run: Run, foe: Foe) => {
+const split = (run: Run, foe: Foe, direction: Direction) => {
   const { splitsInto } = kindOf(foe.kind)
   if (!splitsInto) return
   const { kind, count } = splitsInto
@@ -69,11 +69,12 @@ const split = (run: Run, foe: Foe) => {
     Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
   for (let i = 0; i < count; i += 1) {
     const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
-    part.vx = (i - (count - 1) / 2) * SPLIT_APART
+    part.vx = direction * (i + 1) * SPLIT_APART
     part.vy = -SPLIT_UP
     part.stunSteps = STUN_STEPS
-    // The swing that felled the whole doesn't hit the parts as well.
-    run.hero.struck.push(part.id)
+    // The swing that felled the whole doesn't hurt the parts as well, nor do
+    // they hurt the hero before they have landed.
+    part.safeSteps = STUN_STEPS
     room.foes.push(part)
   }
   room.lostFoes += count
@@ -86,6 +87,7 @@ export const hurtFoe = (
   damage: number,
   direction: Direction,
 ) => {
+  if (foe.safeSteps > 0) return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -113,7 +115,7 @@ export const hurtFoe = (
   }
   if (foe.health > 0) return
   room.fallen.push({ x, y })
-  split(run, foe)
+  split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
   if (isBoss) {
@@ -142,7 +144,7 @@ const fine = (run: Run, foe: Foe, part: number) => {
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (!overlaps(box, boxOf(foe))) continue
+    if (foe.safeSteps > 0 || !overlaps(box, boxOf(foe))) continue
     const { touch, steals } = kindOf(foe.kind)
     const { health } = run.hero
     hurtHero(run, touch, foe.x)

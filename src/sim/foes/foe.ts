@@ -29,6 +29,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** Steps for which nothing can hurt it, and its touch does no harm. */
+  safeSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */

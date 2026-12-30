@@ -36,6 +36,7 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    safeSteps: 0,
     isWarded: false,
     purse: 0,
     hitWall: false,
@@ -73,6 +74,7 @@ export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
     const kind = kindOf(foe.kind)
+    foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
