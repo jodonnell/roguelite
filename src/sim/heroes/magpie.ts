@@ -1,9 +1,11 @@
+import { PLAIN_STATS } from "@/src/sim/stats"
 import type { HeroKind } from "./hero"
 
 export const magpie: HeroKind = {
   name: "Magpie Thief",
   blurb: "Two hooked knives and quick feet. Finds more gold than others.",
   stats: {
+    ...PLAIN_STATS,
     health: 75,
     speed: 11.5,
     weight: 0.8,
@@ -17,16 +19,5 @@ export const magpie: HeroKind = {
     windup: 2,
     active: 6,
     recovery: 5,
-    fireflies: 0,
-    fireflyDamage: 0,
-    fireflyRest: 0,
-    airJumps: 0,
-    dashes: 0,
-    dashIsSafe: false,
-    slamReach: 0,
-    healthPerFoe: 0,
-    floatSpeed: null,
-    goldDropped: 0,
-    moths: 0,
   },
 }

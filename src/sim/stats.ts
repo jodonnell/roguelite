@@ -44,3 +44,27 @@ export type Stats = {
   /** Moths, each of which takes a hit for it. New ones come in every room. */
   moths: number
 }
+
+/**
+ * What a hero has if its file doesn't say otherwise. A new stat goes in here with
+ * the value at which it does nothing.
+ */
+export const PLAIN_STATS = {
+  weight: 1,
+  push: 1,
+  cuts: 1,
+  plunge: 1.2,
+  bounce: 18,
+  goldShare: 1,
+  fireflies: 0,
+  fireflyDamage: 0,
+  fireflyRest: 0,
+  airJumps: 0,
+  dashes: 0,
+  dashIsSafe: false,
+  slamReach: 0,
+  healthPerFoe: 0,
+  floatSpeed: null,
+  goldDropped: 0,
+  moths: 0,
+} satisfies Partial<Stats>

@@ -1,18 +1,16 @@
+import { PLAIN_STATS } from "@/src/sim/stats"
 import type { HeroKind } from "./hero"
 
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
   blurb: "Keeps fireflies in her staff, and sends them out. Frail.",
   stats: {
+    ...PLAIN_STATS,
     health: 70,
     speed: 9.5,
     weight: 0.9,
     damage: 7,
     push: 0.8,
-    cuts: 1,
-    plunge: 1.2,
-    bounce: 18,
-    goldShare: 1,
     reach: 150,
     windup: 5,
     active: 4,
@@ -20,13 +18,5 @@ export const foxglove: HeroKind = {
     fireflies: 1,
     fireflyDamage: 11,
     fireflyRest: 34,
-    airJumps: 0,
-    dashes: 0,
-    dashIsSafe: false,
-    slamReach: 0,
-    healthPerFoe: 0,
-    floatSpeed: null,
-    goldDropped: 0,
-    moths: 0,
   },
 }
