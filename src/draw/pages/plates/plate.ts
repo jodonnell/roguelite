@@ -9,6 +9,8 @@ export type On = (group: string, place?: Place) => Cutter
 export type Plate = Readonly<{
   /** Its beams come from here. */
   sun: Readonly<{ x: number; y: number }>
+  /** It has pieces on it, to be shown one by one, with nothing around them. */
+  isPieces?: boolean
   /** Cuts it from the back to the front. */
   draw: (on: On) => void
 }>

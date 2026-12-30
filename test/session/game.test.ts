@@ -3,6 +3,7 @@ import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { upgrades } from "@/src/sim/upgrades"
 
 let saved: string | null
 const storage = {
@@ -35,7 +36,6 @@ const runOf = ({ screen }: Game): Run => {
 const toRun = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("upgrades")
-  for (const way of ["down", "down"] as const) press(game, way)
   press(game, "confirm")
   return runOf(game)
 }
@@ -107,31 +107,37 @@ describe("the way through the game", () => {
     press(game, "confirm")
     press(game, "confirm")
     if (game.screen.name !== "upgrades") throw new Error()
-    for (const way of ["up", "left", "left", "up"] as const) press(game, way)
-    expect(game.screen.chosen).toBe("porridge")
+    game.choose("porridge")
     press(game, "confirm")
     expect(game.legacy.levels.porridge).toBe(1)
     expect(game.legacy.gold).toBeLessThan(100)
   })
 
-  it("gets to every upgrade with the arrows", () => {
+  it("gets to every upgrade with the arrows, and back to the way out", () => {
     const game = newGame()
     press(game, "confirm")
-    const seen = new Set<string>()
-    const ways = [
-      "up",
-      "left",
-      "up",
-      "right",
-      "right",
-      "right",
-      "down",
-    ] as const
-    for (const way of [...ways, "left", "down"] as const) {
-      press(game, way)
-      if (game.screen.name === "upgrades") seen.add(game.screen.chosen)
+    const chosen = () =>
+      game.screen.name === "upgrades" ? game.screen.chosen : null
+    const seen = new Set([chosen()])
+    // Wherever it gets to, it looks from there in all four directions.
+    for (const from of seen) {
+      for (const way of ["up", "down", "left", "right"] as const) {
+        if (from) game.choose(from)
+        press(game, way)
+        seen.add(chosen())
+      }
     }
-    expect(seen.size).toBe(9)
+    expect(seen).toEqual(new Set(["go", ...Object.keys(upgrades)]))
+  })
+
+  it("counts how often an upgrade was too dear, so that it can be shown", () => {
+    const game = newGame()
+    press(game, "confirm")
+    game.choose("whetstone")
+    expect(game.screen).toMatchObject({ refusals: 0 })
+    press(game, "confirm")
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ refusals: 2 })
   })
 
   it("stands still while it is paused", () => {
@@ -153,7 +159,7 @@ describe("the save", () => {
     die(game)
     press(game, "confirm")
     press(game, "confirm")
-    press(game, "up")
+    game.choose("porridge")
     press(game, "confirm")
     const again = newGame()
     expect(again.legacy.gold).toBe(game.legacy.gold)

@@ -21,6 +21,7 @@ const plate: PaintedPlate = {
   clear: new Float32Array(AIR_COLUMNS * AIR_ROWS),
   sun: { x: 0, y: -500 },
   lamps: [],
+  pieces: null,
   groups: ["pair", "other"],
   groupOf: Uint16Array.of(0, 0, 0, 1),
 }

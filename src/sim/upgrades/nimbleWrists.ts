@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
   blurb: "Swing faster, one after the other.",
-  page: { x: 62, y: 30 },
+  feather: 11,
   levels: 3,
   cost: 45,
   growth: 1.7,

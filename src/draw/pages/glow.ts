@@ -24,6 +24,8 @@ type Glow = Readonly<{
   turn: (group: string, level: number, way?: Way) => void
   /** Panes flash, and are then as lit as before. */
   flash: (group: string, way?: Way) => void
+  /** All goes out at once. */
+  darken: () => void
   /** Goes on by this many seconds. Tells whether anything has changed. */
   step: (seconds: number) => boolean
 }>
@@ -98,6 +100,12 @@ export const createGlow = (plate: PaintedPlate): Glow => {
         start[pane] = at
       })
       if (way.flash) flash(group, way)
+    },
+    darken() {
+      wanted.clear()
+      for (const list of [was, to]) list.fill(0)
+      flashStart.fill(-Infinity)
+      changesUntil = now
     },
     step(seconds) {
       const isDone = now > changesUntil && !isNew

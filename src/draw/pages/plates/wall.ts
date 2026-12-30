@@ -42,3 +42,26 @@ export const within = (on: On, points: Points): On => {
   return (group, place = { x: 0, y: 0, scale: 1 }) =>
     on(group, { ...place, clip })
 }
+
+/** Dark, even glass that words can be read on, in a frame. */
+export const cutPanel = (on: On, group: string, points: Points) => {
+  const { top, bottom } = spansOf(points)
+  const across = points.filter((_, i) => i % 2 === 0)
+  const x = (Math.min(...across) + Math.max(...across)) / 2
+  const half = Math.max(...across) - x
+  const y = (top + bottom) / 2
+  const grown = points.map((value, i) =>
+    i % 2
+      ? y + (value - y) * (1 + 44 / (bottom - top))
+      : x + (value - x) * (1 + 22 / half),
+  )
+  cutFrame(on, group, grown, 84)
+  on(group)(points, {
+    colors: ["#1f2360", "#24286a", "#282460"],
+    light: 0.46,
+    unlit: 0.7,
+    cut: bricks(148, 118, 9),
+    inner: 1.8,
+    even: 1,
+  })
+}
