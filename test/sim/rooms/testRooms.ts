@@ -224,6 +224,13 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
       }
     })
 
+    it("has one opening at most on each side, three cells high", () => {
+      for (const side of ["left", "right"] as const) {
+        const door = plan.doors[side]
+        if (door) expect(door.bottom - door.top, side).toBe(3 * CELL)
+      }
+    })
+
     it("is closed all round when its doors are walled up", () => {
       const grid = gridWith(plan, [])
       const edge = [
