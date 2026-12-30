@@ -36,7 +36,7 @@ export const buttress: FoeKind = {
   mark: "g",
   width: 92,
   height: 84,
-  health: 48,
+  health: 40,
   weight: 2.4,
   touch: 13,
   gold: 13,

@@ -7,7 +7,7 @@ export const omnibus: FoeKind = {
   mark: "m",
   width: 108,
   height: 104,
-  health: 55,
+  health: 38,
   weight: 2.2,
   touch: 17,
   gold: 7,

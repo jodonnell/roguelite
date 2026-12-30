@@ -43,7 +43,7 @@ export const moonbob: FoeKind = {
   mark: "k",
   width: WIDTH,
   height: HEIGHT,
-  health: 56,
+  health: 40,
   weight: 8,
   touch: 18,
   flies: true,

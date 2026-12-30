@@ -31,7 +31,7 @@ export const biter: FoeKind = {
   mark: "b",
   width: 72,
   height: 52,
-  health: 26,
+  health: 18,
   weight: 0.7,
   touch: 18,
   flies: true,
