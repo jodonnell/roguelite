@@ -54,7 +54,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { hero } = run
   const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
-  const held = run.ending ? NO_INPUT : input
+  const held = run.ending === "fallen" ? NO_INPUT : input
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)

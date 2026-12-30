@@ -22,6 +22,8 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
+  /** Which attack its mood belongs to, if it has more than one. */
+  attack: string
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number
@@ -45,6 +47,8 @@ export type FoeKind = Readonly<{
   touch: number
   /** What it leaves behind when it falls. */
   gold: number
+  /** The doors are shut while it lives, and the run is won when it falls. */
+  isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** Decides what it does in a step: its mood and its speed. */

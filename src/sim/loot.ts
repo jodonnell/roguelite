@@ -91,7 +91,9 @@ export const stepLoot = (run: Run) => {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
     }
-    if (loot.age > TAKEN_FROM_AGE && distance < TAKEN_WITHIN && !run.ending) {
+    // When the run is won, all of it comes by itself.
+    const isNear = distance < TAKEN_WITHIN || run.ending === "won"
+    if (loot.age > TAKEN_FROM_AGE && isNear && run.ending !== "fallen") {
       loot.isTaken = true
     }
   }

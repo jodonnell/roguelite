@@ -6,7 +6,9 @@ import type { ShotLook } from "./shots"
 /** What happened in a step, for whoever shows it. The rules never read these. */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
-    | { type: "jump" | "airJump" | "land" | "slam" | "bounce" | "room" }
+    | {
+        type: "jump" | "airJump" | "land" | "slam" | "bounce" | "thud" | "room"
+      }
     | { type: "swing"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }

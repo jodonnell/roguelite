@@ -53,7 +53,7 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold } = kindOf(foe.kind)
+  const { weight, gold, isBoss } = kindOf(foe.kind)
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -64,6 +64,7 @@ export const hurtFoe = (
     setMood(foe, "idle")
   }
   if (foe.health > 0) return
+  if (isBoss) run.ending = "won"
   room.foes = room.foes.filter((other) => other !== foe)
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })

@@ -36,7 +36,7 @@ export type Run = {
   /** Steps for which all stands still, so that a blow is felt. */
   freeze: number
   /** How it ended, and for how many steps it has been over. */
-  ending: "fallen" | null
+  ending: "fallen" | "won" | null
   endingSteps: number
   /** What happened in the last step. */
   events: GameEvent[]

@@ -2,9 +2,9 @@ import { OPPOSITE } from "./castle"
 import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
 import type { Hero } from "./hero"
 import { rooms } from "./rooms"
-import { readPicture, type Side } from "./rooms/template"
+import { gridWith, readPicture, type Side } from "./rooms/template"
 import type { Run } from "./state"
-import { sendHome } from "./stepFoes"
+import { kindOf, sendHome } from "./stepFoes"
 
 /** How far inside a side door the hero comes in, clear of the wall. */
 const STEP_IN = 6
@@ -48,6 +48,10 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   left.foes = sendHome(left.foes)
   run.at = room
   run.enteredBy = enteredBy
+  const { foes } = run.rooms[room]
+  if (foes.some(({ kind }) => kindOf(kind).isBoss)) {
+    run.rooms[room].grid = gridWith(planAt(run, room), [])
+  }
   run.shots = []
   run.rooms[room].isVisited = true
   placeAt(run, enteredBy)

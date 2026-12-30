@@ -11,10 +11,10 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** Bursts the shots that a swing meets. */
+/** Bursts the shots that a swing meets. Nothing stops a wave. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    if (overlaps(box, boxOf(shot))) burst(run, shot)
+    if (shot.look !== "wave" && overlaps(box, boxOf(shot))) burst(run, shot)
   }
 }
 
