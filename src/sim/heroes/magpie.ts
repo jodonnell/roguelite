@@ -9,7 +9,7 @@ export const magpie: HeroKind = {
     health: 100,
     speed: 11.5,
     weight: 0.8,
-    damage: 6,
+    damage: 5,
     push: 0.55,
     cuts: 2,
     plunge: 1.8,
