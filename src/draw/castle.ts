@@ -1,4 +1,11 @@
-import { Container, FillGradient, Graphics, Sprite, Texture } from "pixi.js"
+import {
+  Container,
+  FillGradient,
+  Graphics,
+  GraphicsContext,
+  Sprite,
+  Texture,
+} from "pixi.js"
 import type { TextureSource } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -11,9 +18,11 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 /** The steps of the ending in which the picture draws back. */
 const BACK_FROM = 84
 const BACK_STEPS = 96
-/** Light goes on to the next room after so many steps. */
+/** Light goes on to the next room after so many steps, at most. */
 const ROOM_STEPS = 13
 const LIGHT_FROM = 104
+/** By then it is in all of them. */
+const LIGHT_TO = 204
 const LIGHT_STEPS = 26
 /** What is seen of a room that is still lost. */
 const LOST = 0.13
@@ -31,8 +40,8 @@ const smooth = (from: number, to: number, value: number) => {
 
 const grayOf = (light: number) => Math.round(255 * light) * 0x10101
 
-const createGlow = () =>
-  new Graphics().circle(0, 0, STAGE_WIDTH).fill(
+const createGlowShape = () =>
+  new GraphicsContext().circle(0, 0, STAGE_WIDTH).fill(
     new FillGradient({
       type: "radial",
       center: { x: 0.5, y: 0.5 },
@@ -92,6 +101,7 @@ export const createCastleView = () => {
   const pictures = new Container()
   const view = new Container({ children: [glows, pictures] })
   view.visible = false
+  const glowShape = createGlowShape()
   let tiles: Tile[] = []
 
   const clear = () => {
@@ -112,6 +122,10 @@ export const createCastleView = () => {
     clear()
     const { rooms, boss } = run.castle
     const doors = doorsTo(run)
+    const roomSteps = Math.min(
+      ROOM_STEPS,
+      (LIGHT_TO - LIGHT_FROM) / Math.max(...doors.values()),
+    )
     tiles = rooms.map(({ column, row }, room) => {
       const source = pictureOf(room)
       const picture = new Sprite(source ? new Texture({ source }) : undefined)
@@ -124,7 +138,7 @@ export const createCastleView = () => {
       bright.blendMode = "add"
       bright.position.copyFrom(picture.position)
       bright.setSize(STAGE_WIDTH, STAGE_HEIGHT)
-      const glow = createGlow()
+      const glow = new Graphics(glowShape)
       glow.position.set(
         picture.x + STAGE_WIDTH / 2,
         picture.y + STAGE_HEIGHT / 2,
@@ -136,7 +150,7 @@ export const createCastleView = () => {
       const start =
         wasLit || room === boss
           ? -Infinity
-          : LIGHT_FROM + (doors.get(room) ?? 0) * ROOM_STEPS
+          : LIGHT_FROM + (doors.get(room) ?? 0) * roomSteps
       return { picture, bright, glow, start }
     })
     view.visible = true
