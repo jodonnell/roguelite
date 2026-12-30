@@ -5,6 +5,7 @@ import { candleback } from "./candleback"
 import { leaflet } from "./leaflet"
 import { omnibus } from "./omnibus"
 import { plainVoice } from "./plain"
+import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
 import type { FoeVoice } from "./voice"
@@ -16,6 +17,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   candleback,
   leaflet,
   omnibus,
+  puddlewick,
   sloshpot,
   tollcrab,
 }
