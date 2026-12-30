@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { type FoeName, foes } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { PROPS } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
-import { createFoe } from "@/src/sim/stepFoes"
+import { createFoe, stepFoes } from "@/src/sim/stepFoes"
 import { play, runIn } from "../play"
 
 const names = Object.keys(foes) as FoeName[]
@@ -38,6 +40,42 @@ describe.each(names)("the foe %s", (name) => {
       if (foe.mood === "rest") warned = 0
     }
     expect(strikes).toBeGreaterThan(1)
+  })
+})
+
+describe("a room with open doors", () => {
+  const OPEN = `
+##TTTT##############
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+L..................#
+L..................#
+L..@...............#
+####################
+`
+  it.each(names)("isn't left by a %s", (name) => {
+    const run = runIn(OPEN)
+    const { hero } = run
+    const width = 20 * CELL
+    for (const [x, y] of [
+      [-3 * CELL, 9 * CELL],
+      [4 * CELL, -2 * CELL],
+    ]) {
+      const foe = createFoe(name, 0, 5 * CELL, 5 * CELL)
+      run.rooms[run.at].foes = [foe]
+      for (let i = 0; i < 1500; i += 1) {
+        // It is drawn to a hero that stands beyond the door.
+        Object.assign(hero, { x, y, vx: 0, vy: 0, safeSteps: 100 })
+        stepFoes(run)
+        const { left, right, top } = boxOf(foe)
+        expect(left).toBeGreaterThanOrEqual(CELL)
+        expect(right).toBeLessThanOrEqual(width - CELL)
+        expect(top).toBeGreaterThanOrEqual(CELL)
+      }
+    }
   })
 })
 

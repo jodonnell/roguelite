@@ -1,6 +1,7 @@
-import { createBody, moveBody } from "./body"
+import { boxOf, createBody, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { CELL, type Grid } from "./grid"
 import type { Run } from "./state"
 
 const GRAVITY = 1.2
@@ -45,6 +46,22 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
     createFoe(kind, id, homeX, homeY),
   )
 
+/** Keeps a foe off the edge of its room. Doors are for heroes. */
+const keepInside = (foe: Foe, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(foe)
+  const width = (grid[0].length - 1) * CELL
+  const height = (grid.length - 1) * CELL
+  if (left < CELL || right > width) {
+    foe.x += left < CELL ? CELL - left : width - right
+    foe.vx = 0
+    foe.hitWall = true
+  }
+  if (top < CELL || bottom > height) {
+    foe.y += top < CELL ? CELL - top : height - bottom
+    foe.vy = 0
+  }
+}
+
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
@@ -59,5 +76,6 @@ export const stepFoes = (run: Run) => {
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
+    keepInside(foe, grid)
   }
 }
