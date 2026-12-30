@@ -17,6 +17,7 @@ import {
   type RoomSources,
 } from "./glass/filter"
 import { createHush } from "./glass/hush"
+import { NIGHTFALL } from "./glass/nightfall"
 import { scatter } from "./glass/noise"
 import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
@@ -86,6 +87,8 @@ type Shown = {
   /** How many of the fallen have been seen to fall. */
   fallen: number
   isClear: boolean
+  /** The hero has fallen here. */
+  isLost: boolean
   level: number
   /** How much of the glass is seen. */
   part: number
@@ -171,6 +174,7 @@ export const createRoomView = (): RoomView => {
       alight: null,
       fallen: fallen.length,
       isClear,
+      isLost: false,
       level: isClear ? 1 : FIGHT_LEVEL,
       part: 0,
     }
@@ -211,6 +215,11 @@ export const createRoomView = (): RoomView => {
       alight.spread(x, y, SPREAD_REACH)
     }
     now.fallen = fallen.length
+    if (run.ending === "fallen" && !now.isLost) {
+      now.isLost = true
+      const { x, y } = run.hero
+      alight.quench(x, y, NIGHTFALL.steps)
+    }
     if (now.isClear || color < 1) return
     now.isClear = true
     const { x, y } = fallen.at(-1) ?? run.hero

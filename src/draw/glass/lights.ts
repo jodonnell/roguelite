@@ -1,5 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import type { Light } from "./filter"
+import { castleLight, heroLight } from "./nightfall"
 
 type Color = Light["color"]
 const WARM: Color = [1, 0.72, 0.4]
@@ -48,14 +49,8 @@ export const createLights = () => {
       const nearLamps = lamps.toSorted(
         (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
       )
-      return [
-        {
-          x: hero.x + hero.facing * 20,
-          y: middle - 20,
-          reach: 330,
-          color: WARM,
-          strength: 0.6,
-        },
+      const left = castleLight(run)
+      const others = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
           y,
@@ -77,6 +72,19 @@ export const createLights = () => {
           reach: 300,
           color: LAMP,
           strength: 0.95 * flicker(i),
+        })),
+      ]
+      return [
+        {
+          x: hero.x + hero.facing * 20,
+          y: middle - 20,
+          reach: 330,
+          color: WARM,
+          strength: 0.6 * heroLight(run),
+        },
+        ...others.map((light) => ({
+          ...light,
+          strength: light.strength * left,
         })),
       ]
     },

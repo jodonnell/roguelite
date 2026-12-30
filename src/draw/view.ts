@@ -3,6 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead, preloadGlass } from "./glass/part"
+import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
@@ -56,6 +57,11 @@ export const createView = ({ app, root }: Stage): View => {
       const { run: now } = screen
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      // When the hero falls, only its own glass still glows.
+      const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
+      for (const { view } of [leaves, things, foes]) {
+        view.tint = light * 0x10101
+      }
       room.step(now)
       foes.step(now)
       hero.step(now)
