@@ -16,6 +16,7 @@ import {
   type Pieces,
 } from "./paintPart"
 import { createPreloader } from "./preloader"
+import { createSketch } from "./sketch"
 
 type Textures = Readonly<{
   normal: Texture
@@ -78,7 +79,7 @@ export type Part = Readonly<{
   flash: (isFlashing: boolean) => void
 }>
 
-/** It is empty until its glass is painted, and then it is shown by itself. */
+/** Its glass is shown by itself as soon as it is painted. */
 const createGlassView = (
   glass: Glass,
   show: (textures: Textures) => Sprite | MeshRope,
@@ -105,11 +106,19 @@ const createGlassView = (
   }
 }
 
-export const createPart = (glass: Glass): Part =>
-  createGlassView(
-    glass,
-    ({ normal, left, top }) => new Sprite({ texture: normal, x: left, y: top }),
-  )
+/** Until it is painted, its shapes are seen in plain colors. */
+export const createPart = (glass: Glass): Part => {
+  let sketch: Container | null = null
+  const part = createGlassView(glass, ({ normal, left, top }) => {
+    sketch?.destroy()
+    sketch = null
+    return new Sprite({ texture: normal, x: left, y: top })
+  })
+  if (part.view.children.length === 0) {
+    sketch = part.view.addChild(createSketch(glass))
+  }
+  return part
+}
 
 /**
  * Glass that bends along points, as a cape or a tail does. Its shapes lie along
