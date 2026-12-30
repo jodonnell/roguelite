@@ -140,6 +140,8 @@ const SOUNDS: {
   foeWindup: (synth, { foe, attack, pace }) =>
     voiceOf(foe).windup({ ...synth, pace }, attack),
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
+  foeRest: (synth, { foe, hasRammed }) => voiceOf(foe).rest?.(synth, hasRammed),
+  clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
   foeHit(synth, { foe, damage }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     thump(synth, vary(105 / hard, 0.08), 0.44 * hard, 0.12 + 0.05 * hard)

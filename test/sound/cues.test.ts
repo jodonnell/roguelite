@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import type { FoeName } from "@/src/sim/foes"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -43,11 +44,11 @@ const toRun = (): Run => {
 }
 const hereOf = (run: Run) => run.rooms[run.at]
 /** Puts foes in the room, out of reach of the hero. */
-const addFoes = (run: Run, count: number) => {
+const addFoes = (run: Run, count: number, kind: FoeName = "sloshpot") => {
   const { hero } = run
   const room = hereOf(run)
   room.foes = Array.from({ length: count }, (_, i) =>
-    createFoe("sloshpot", 900 + i, hero.x + 5 * CELL, hero.y),
+    createFoe(kind, 900 + i, hero.x + 5 * CELL, hero.y),
   )
   room.lostFoes = count
   room.color = 0
@@ -92,6 +93,35 @@ describe("what is heard of a run", () => {
     const cues = listen(game, NO_BUTTONS)
     const warning = cues.find((cue) => cue.type === "foeWindup")
     expect(warning?.pace).toBeLessThan(1)
+  })
+
+  it("knows whose guard a blow has met", () => {
+    const run = toRun()
+    addFoes(run, 2)
+    const buttress = createFoe("buttress", 950, run.hero.x, run.hero.y)
+    hereOf(run).foes.push(buttress)
+    listen(game, NO_BUTTONS)
+    hurtFoe(run, buttress, 10, buttress.facing < 0 ? 1 : -1)
+    expect(listen(game, NO_BUTTONS)).toContainEqual(
+      expect.objectContaining({ type: "clang", foe: "buttress" }),
+    )
+  })
+
+  it("tells a foe that a wall has stopped from one that stops", () => {
+    for (const hitWall of [true, false]) {
+      const run = toRun()
+      addFoes(run, 1, "buttress")
+      const [foe] = hereOf(run).foes
+      Object.assign(foe, { mood: "strike", hitWall })
+      listen(game, NO_BUTTONS)
+      Object.assign(foe, { mood: "rest", hitWall: false })
+      const cues = listen(game, NO_BUTTONS)
+      const rest = { type: "foeRest", foe: "buttress", hasRammed: hitWall }
+      expect(cues).toContainEqual(expect.objectContaining(rest))
+      run.ending = "fallen"
+      play(600)
+      press("confirm")
+    }
   })
 
   it("knows which foe was hit, even if it fell", () => {

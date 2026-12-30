@@ -37,6 +37,13 @@ type Tone = Shape &
     wobble?: Readonly<{ rate: number; depth: number }>
   }>
 
+type Note = Readonly<{
+  pitch: number
+  length: number
+  loud: number
+  after?: number
+}>
+
 type Noise = Shape &
   Readonly<{
     filter?: "bandpass" | "lowpass" | "highpass"
@@ -159,6 +166,20 @@ export const noise = (synth: Synth, options: Noise) => {
   source.stop(end)
 }
 
+/** The tones of a bar of metal, which has no ring of a bell to it. */
+const BAR_TONES = [
+  [1, 1, 1],
+  [2.76, 0.45, 0.5],
+  [5.4, 0.16, 0.22],
+] as const
+
+export const bar = (synth: Synth, { pitch, length, loud, after }: Note) => {
+  for (const [high, part, long] of BAR_TONES) {
+    const shape = { after, length: length * long, loud: loud * part }
+    tone(synth, { from: pitch * high, attack: 0.002, ...shape })
+  }
+}
+
 /** The tones of a cast bell: how high, how loud and how long each of them is. */
 const BELL_TONES = [
   [0.5, 0.35, 1],
@@ -174,19 +195,7 @@ const BELL_TONES = [
 /** A bell. The one that is `bent` is cracked, and rings a little sour. */
 export const bell = (
   synth: Synth,
-  {
-    pitch,
-    length,
-    loud,
-    after,
-    bent = 0,
-  }: Readonly<{
-    pitch: number
-    length: number
-    loud: number
-    after?: number
-    bent?: number
-  }>,
+  { pitch, length, loud, after, bent = 0 }: Note & Readonly<{ bent?: number }>,
 ) => {
   BELL_TONES.forEach(([high, part, long], i) => {
     const from = pitch * high * (1 + (i % 2 ? bent : -bent))
