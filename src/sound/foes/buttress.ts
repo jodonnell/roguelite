@@ -5,13 +5,13 @@ import type { FoeVoice } from "./voice"
 export const buttress: Partial<FoeVoice> = {
   windup(synth) {
     for (const after of [0, 0.19, 0.38]) {
-      const scrape = { after, attack: 0.04, length: 0.09, loud: 0.3, q: 1.8 }
+      const scrape = { after, attack: 0.04, length: 0.09, loud: 0.44, q: 1.8 }
       noise(synth, { from: 360, to: 820, ...scrape })
-      const hoof = { after, length: 0.05, loud: 0.26 }
+      const hoof = { after, length: 0.05, loud: 0.34 }
       tone(synth, { from: 210, to: 120, ...hoof })
     }
     const wobble = { rate: 27, depth: 14 }
-    const snort = { attack: 0.42, length: 0.16, loud: 0.17, cutoff: 620 }
+    const snort = { attack: 0.42, length: 0.16, loud: 0.24, cutoff: 700 }
     tone(synth, { type: "sawtooth", from: 85, to: 150, wobble, ...snort })
   },
   strike(synth) {
