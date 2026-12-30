@@ -40,6 +40,8 @@ export type Cue = Readonly<
     | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }
     | { type: "heroFell" }
+    /** A foe fell that had taken this much of the hero's gold. */
+    | { type: "goldBack"; value: number }
     /** `row` tells how many were picked up just before it. */
     | { type: "coin"; row: number }
     | { type: "colorGrew"; color: number }
@@ -94,7 +96,10 @@ type Seen = {
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
   shots: ReadonlySet<Shot>
-  foes: ReadonlyMap<Foe, Readonly<Pick<Foe, "mood" | "moodSteps" | "hitWall">>>
+  foes: ReadonlyMap<
+    Foe,
+    Readonly<Pick<Foe, "x" | "mood" | "moodSteps" | "hitWall" | "purse">>
+  >
 }
 
 const see = (run: Run): Seen => {
@@ -109,8 +114,8 @@ const see = (run: Run): Seen => {
     shots: new Set(run.shots),
     foes: new Map(
       here.map((foe) => {
-        const { mood, moodSteps, hitWall } = foe
-        return [foe, { mood, moodSteps, hitWall }]
+        const { x, mood, moodSteps, hitWall, purse } = foe
+        return [foe, { x, mood, moodSteps, hitWall, purse }]
       }),
     ),
   }
@@ -186,6 +191,16 @@ const createRunListener = () => {
       return []
     })
 
+  const ofPurses = (run: Run, { at, foes: were }: Seen): Cue[] => {
+    if (run.at !== at) return []
+    const here = new Set(run.rooms[at].foes)
+    return [...were]
+      .filter(([foe, { purse }]) => purse > 0 && !here.has(foe))
+      .map(([, { x, purse }]) => {
+        return { type: "goldBack", side: sideOf(x), value: purse }
+      })
+  }
+
   const ofShots = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
@@ -222,6 +237,7 @@ const createRunListener = () => {
     }
     cues.push(
       ...ofFoes(run, before),
+      ...ofPurses(run, before),
       ...ofShots(run, before),
       ...ofRoom(run, before),
     )

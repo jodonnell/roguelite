@@ -216,6 +216,23 @@ const SOUNDS: {
     tone(at, { type: "triangle", from: pitch * 1.5, ...ring })
     tone(at, { from: pitch * 4.2, length: 0.05, loud: 0.05 })
   },
+  fine(synth) {
+    // The stamp comes down, and your coins go: each lower than the last.
+    const stamp = { type: "square", length: 0.06, loud: 0.26 } as const
+    tone(synth, { from: 240, to: 130, cutoff: 1100, ...stamp })
+    thump(later(synth, 0.09), 82, 0.36, 0.1)
+    ;[4, 2, 0].forEach((step, i) => {
+      const coin = { after: 0.2 + i * 0.085, length: 0.12, loud: 0.17 }
+      tone(synth, { type: "triangle", from: rising(step), ...coin })
+    })
+  },
+  goldBack(synth, { value }) {
+    // The other way round: they come back up, and more of them for more gold.
+    const coins = Math.min(8, 3 + Math.floor(value / 10))
+    for (let i = 0; i < coins; i += 1) {
+      chime(later(synth, 0.14 + i * 0.055), rising(i), 0.15, 0.32)
+    }
+  },
   cake(synth) {
     for (const after of [0, 0.09]) {
       const bite = { after, length: 0.05, loud: 0.22 }

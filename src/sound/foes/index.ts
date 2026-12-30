@@ -6,6 +6,7 @@ import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
+import { overdue } from "./overdue"
 import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
@@ -21,6 +22,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   leaflet,
   moonbob,
   omnibus,
+  overdue,
   puddlewick,
   sloshpot,
   tollcrab,
