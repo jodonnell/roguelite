@@ -2,11 +2,15 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import type { Foe } from "./foe"
+import { FOE_GRAVITY, type Foe } from "./foe"
 
 type Attack = Readonly<{
   windupSteps: number
   restSteps: number
+  /** It hangs in the air during the wind-up. */
+  hangs?: boolean
+  /** Another attack that it goes on with, instead of a rest. */
+  next?: string
   /** Does a step of the strike. Tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
 }>
@@ -15,6 +19,11 @@ const WAVE_SPEED = 11
 const ECHO_SPEED = 10
 const ECHO_CLEAR = 4 * CELL
 const SCUTTLE_SPEED = 17
+/** It hauls itself up so high, follows the hero for so long, and no faster. */
+const HANGS_AT = 8.5 * CELL
+const HANG_STEPS = 95
+const HAUL_SPEED = 20
+const FOLLOW_SPEED = 9
 const CHIPS = 5
 const CHIP_GRAVITY = 0.42
 const CHIP_FLIGHT = 74
@@ -76,6 +85,35 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         })
       }
       return false
+    },
+  },
+  /**
+   * Hauls itself up by its own rope, as a bell should hang, and swings along over
+   * the hero. It does no harm up there but to who jumps into it.
+   */
+  hang: {
+    windupSteps: 44,
+    restSteps: 0,
+    next: "drop",
+    strike(foe, { hero }) {
+      const rise = foe.homeY - HANGS_AT - foe.y
+      foe.vy = Math.max(-HAUL_SPEED, Math.min(HAUL_SPEED, rise / 6))
+      foe.vy -= FOE_GRAVITY
+      const aside = (hero.x - foe.x) / 8
+      foe.vx = Math.max(-FOLLOW_SPEED, Math.min(FOLLOW_SPEED, aside))
+      return foe.moodSteps > HANG_STEPS
+    },
+  },
+  /** Its rope creaks, and it moves no more: then it lets go. Its bell is stuck. */
+  drop: {
+    windupSteps: 34,
+    restSteps: 120,
+    hangs: true,
+    strike(foe, run) {
+      foe.vx = 0
+      if (foe.moodSteps < 2 || !foe.isGrounded) return false
+      thud(foe, run)
+      return true
     },
   },
   /** Runs straight into the far wall. Jump over it, then hit it. */

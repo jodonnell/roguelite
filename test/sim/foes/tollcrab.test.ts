@@ -208,6 +208,7 @@ describe("the tollcrab", () => {
     const isNew = (i: number) =>
       [...known[i]].filter((attack) => !known[i - 1].has(attack))
     expect(isNew(1)).toContain("echo")
+    expect(isNew(1)).toContain("hang")
   })
 
   it("has the walls send its toll back, from both sides", () => {
@@ -231,6 +232,34 @@ describe("the tollcrab", () => {
     playUntil(run, ({ shots }) => shots.length > 0)
     expect(run.shots).toHaveLength(1)
     expect(run.shots[0].vx).toBeLessThan(0)
+  })
+
+  it("hangs over the hero, warns again, and drops where it hung", () => {
+    const run = atBoss()
+    const boss = beginIn(run, "hang")
+    run.hero.x = 6 * CELL
+    const floor = boss.y
+    playUntil(run, () => boss.attack === "drop")
+    expect(boss.mood).toBe("windup")
+    expect(boss.y).toBeLessThan(floor - boss.height)
+    expect(Math.abs(boss.x - run.hero.x)).toBeLessThan(boss.width / 2)
+    // There is time to walk out from under it, even for a slow hero.
+    const { x } = boss
+    playUntil(run, () => boss.mood === "rest", { right: true })
+    expect(boss.x).toBe(x)
+    expect(boss.y).toBe(floor)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("falls down if it cracks up there", () => {
+    const run = atBoss()
+    const boss = beginIn(run, "hang")
+    const floor = boss.y
+    playUntil(run, () => boss.y < floor - boss.height)
+    boss.health = tollcrab.health * 0.6
+    watch(run, 60, () => {})
+    expect(boss.attack).toBe("crack")
+    expect(boss.y).toBe(floor)
   })
 
   it("isn't thrown about or stopped by blows", () => {

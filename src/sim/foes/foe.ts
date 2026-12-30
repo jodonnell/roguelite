@@ -79,6 +79,9 @@ export type FoeKind = Readonly<{
   act: (foe: Foe, run: Run) => void
 }>
 
+/** What pulls down each foe that doesn't fly, in every step. */
+export const FOE_GRAVITY = 1.2
+
 /*
  * What foes have in common. A kind puts its `act` together from these.
  */

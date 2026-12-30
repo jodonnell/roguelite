@@ -1,7 +1,14 @@
 import { CELL } from "@/src/sim/grid"
 import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
-import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+import {
+  FOE_GRAVITY,
+  type Foe,
+  type FoeKind,
+  setMood,
+  turnToHero,
+  wayToHero,
+} from "./foe"
 import { ATTACKS } from "./tollcrabAttacks"
 
 /** How it is after each crack. */
@@ -43,7 +50,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.68,
     pace: 0.86,
-    attacks: ["toll", "scuttle", "peal", "echo"],
+    attacks: ["toll", "scuttle", "peal", "echo", "hang"],
     /** It sidles off to where no weapon gets. */
     move(foe, run) {
       turnToHero(foe, run)
@@ -55,7 +62,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.72,
-    attacks: ["scuttle", "peal", "echo"],
+    attacks: ["scuttle", "peal", "echo", "hang"],
     /** It hops at the hero, bell and all. */
     move(foe, run) {
       if (!foe.isGrounded) return
@@ -99,8 +106,10 @@ export const tollcrab: FoeKind = {
   act(foe, run) {
     const next = PHASES.at(foe.cracks + 1)
     if (next && foe.health <= next.from * HEALTH) crack(foe, run)
-    const isDazed = foe.attack === "shrug" || foe.attack === "crack"
-    const isBusy = foe.mood === "strike" || (isDazed && foe.mood !== "idle")
+    const isUp = foe.attack === "drop" && foe.mood === "windup"
+    const isDazed =
+      foe.mood !== "idle" && (foe.attack === "shrug" || foe.attack === "crack")
+    const isBusy = foe.mood === "strike" || isUp || isDazed
     if (foe.bounces >= BEARS_BOUNCES && !isBusy) begin(foe, "shrug")
     const phase = PHASES[foe.cracks]
     const attack = ATTACKS[foe.attack]
@@ -112,18 +121,24 @@ export const tollcrab: FoeKind = {
           foe,
           pick(
             run,
-            phase.attacks.filter((name) => name !== foe.attack),
+            phase.attacks.filter(
+              (name) =>
+                name !== foe.attack && ATTACKS[name].next !== foe.attack,
+            ),
           ),
         )
         break
       case "windup":
         foe.vx = 0
+        if (attack.hangs) foe.vy = -FOE_GRAVITY
         if (foe.moodSteps >= attack.windupSteps * phase.pace) {
           setMood(foe, "strike")
         }
         break
       case "strike":
-        if (attack.strike(foe, run)) setMood(foe, "rest")
+        if (!attack.strike(foe, run)) break
+        if (attack.next) begin(foe, attack.next)
+        else setMood(foe, "rest")
         break
       case "rest": {
         foe.vx = 0

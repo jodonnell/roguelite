@@ -1,10 +1,9 @@
 import { boxOf, createBody, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
-import type { Foe, FoeKind } from "./foes/foe"
+import { FOE_GRAVITY, type Foe, type FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
 import type { Run } from "./state"
 
-const GRAVITY = 1.2
 const MAX_FALL_SPEED = 20
 /** What a stunned foe keeps of its speed in each step. */
 const STUN_BRAKING = 0.86
@@ -86,7 +85,7 @@ export const stepFoes = (run: Run) => {
       foe.moodSteps += 1
       kind.act(foe, run)
     }
-    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
+    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
     keepInside(foe, grid)
   }
