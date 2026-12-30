@@ -9,6 +9,8 @@ export type Synth = Readonly<{
   out: AudioNode
   /** When it starts, in seconds of the context's own clock. */
   at: number
+  /** All its times are this much of what they say, if it hurries. */
+  pace?: number
 }>
 
 type Shape = Readonly<{
@@ -59,21 +61,22 @@ export const vary = (value: number, part = 0.05) =>
 
 export const later = (synth: Synth, seconds: number): Synth => ({
   ...synth,
-  at: synth.at + seconds,
+  at: synth.at + seconds * (synth.pace ?? 1),
 })
 
 /** A gain that gets loud and fades, from `start` to `end`. */
 const shaped = (
-  { context, out, at }: Synth,
+  { context, out, at, pace = 1 }: Synth,
   { after = 0, attack = 0.004, hold = 0, length, loud }: Shape,
 ) => {
-  const start = at + after
-  const held = start + attack + hold
-  const faded = held + length
-  const end = faded + length * LET_GO
+  const start = at + after * pace
+  const loudest = start + attack * pace
+  const held = loudest + hold * pace
+  const faded = held + length * pace
+  const end = faded + length * pace * LET_GO
   const node = context.createGain()
   node.gain.setValueAtTime(0, start)
-  node.gain.linearRampToValueAtTime(loud, start + attack)
+  node.gain.linearRampToValueAtTime(loud, loudest)
   node.gain.setValueAtTime(loud, held)
   node.gain.exponentialRampToValueAtTime(loud * LEFT, faded)
   node.gain.linearRampToValueAtTime(0, end)

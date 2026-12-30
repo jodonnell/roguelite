@@ -51,6 +51,8 @@ export type FoeKind = Readonly<{
   isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
+  /** How long its moods last now, as a part of what they usually do. */
+  pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
   act: (foe: Foe, run: Run) => void
 }>

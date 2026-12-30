@@ -23,7 +23,8 @@ export type Cue = Readonly<
     | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
     | { type: "plunge" }
     | { type: "foeHit"; foe: FoeName; damage: number }
-    | ({ type: "foeWindup" } & OfFoe)
+    /** `pace` is how long it takes now, as a part of what it usually does. */
+    | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
     | { type: "heroHurt"; hero: HeroName }
     | { type: "heroFell" }
@@ -131,7 +132,8 @@ const createRunListener = () => {
       if (mood === (moods.get(foe) ?? "idle")) return []
       const side = sideOf(x)
       if (mood === "windup") {
-        return [{ type: "foeWindup", side, foe: kind, attack }]
+        const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
+        return [{ type: "foeWindup", side, foe: kind, attack, pace }]
       }
       if (mood === "strike") {
         return [{ type: "foeStrike", side, foe: kind, attack }]

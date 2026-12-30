@@ -82,6 +82,18 @@ describe("what is heard of a run", () => {
     expect(cues.indexOf("foeStrike")).toBeGreaterThan(cues.indexOf("foeWindup"))
   })
 
+  it("knows how much the boss hurries in its wind-up", () => {
+    const run = toRun()
+    enterRoom(run, run.castle.boss, "left")
+    listen(game, NO_BUTTONS)
+    const [boss] = hereOf(run).foes
+    boss.health = 1
+    boss.mood = "windup"
+    const cues = listen(game, NO_BUTTONS)
+    const warning = cues.find((cue) => cue.type === "foeWindup")
+    expect(warning?.pace).toBeLessThan(1)
+  })
+
   it("knows which foe was hit, even if it fell", () => {
     const run = toRun()
     addFoes(run, 2)

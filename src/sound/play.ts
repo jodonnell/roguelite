@@ -137,7 +137,8 @@ const SOUNDS: {
   },
 
   // Foes.
-  foeWindup: (synth, { foe, attack }) => voiceOf(foe).windup(synth, attack),
+  foeWindup: (synth, { foe, attack, pace }) =>
+    voiceOf(foe).windup({ ...synth, pace }, attack),
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
   foeHit(synth, { foe, damage }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
