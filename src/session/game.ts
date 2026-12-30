@@ -1,5 +1,5 @@
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import { buy, type Legacy } from "@/src/sim/legacy"
+import { buy, endRun, type Legacy, startColorOf } from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -82,7 +82,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     const stats = statsOf(heir, legacy.levels)
     const random = draw(legacy, 2 ** 32)
     save()
-    const run = startRun({ random, heir, stats, color: 0 })
+    const run = startRun({ random, heir, stats, color: startColorOf(legacy) })
     show({ name: "run", run, isPaused: false })
   }
 
@@ -120,7 +120,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
-        legacy.gold += run.gold
+        endRun(legacy, run)
         save()
         show({ name: "summary", run })
         break

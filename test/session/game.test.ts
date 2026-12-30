@@ -125,6 +125,17 @@ describe("the save", () => {
     expect(Object.keys(again.legacy.levels)).not.toEqual([])
   })
 
+  it("keeps the color that a beaten boss leaves to the next castle", () => {
+    const game = newGame()
+    const run = toRun(game)
+    expect(run.rooms.some(({ color }) => color === 0)).toBe(true)
+    run.ending = "won"
+    for (let i = 0; i < 600 && game.screen.name === "run"; i += 1) wait(game, 1)
+    const next = toRun(newGame())
+    expect(next.rooms.every(({ color }) => color > 0)).toBe(true)
+    expect(next.rooms.some(({ color }) => color < 0.5)).toBe(true)
+  })
+
   it("is begun anew if it can't be read", () => {
     saved = "{nonsense"
     expect(newGame().legacy.gold).toBe(0)
