@@ -1,4 +1,5 @@
 import { OPPOSITE } from "./castle"
+import { colorRoom } from "./color"
 import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
 import type { Hero } from "./hero"
 import { rooms } from "./rooms"
@@ -54,6 +55,8 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   }
   run.shots = []
   run.rooms[room].isVisited = true
+  // One without foes takes color as soon as somebody comes.
+  colorRoom(run.rooms[room])
   placeAt(run, enteredBy)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)

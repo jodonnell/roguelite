@@ -14,6 +14,15 @@ import type { Stats } from "./stats"
 export type Room = {
   grid: Grid
   isVisited: boolean
+  /**
+   * How far its color has come back: from 0, all charcoal, to 1, painted. It has
+   * `startColor` before any of its foes has fallen.
+   */
+  color: number
+  startColor: number
+  /** How many foes held it at first, and where those that fell did. */
+  lostFoes: number
+  fallen: { x: number; y: number }[]
   foes: Foe[]
   props: Prop[]
   loot: Loot[]

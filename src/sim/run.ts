@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
@@ -18,9 +19,15 @@ import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 
-type RunOptions = Readonly<{ random: number; heir: Heir; stats: Stats }>
+type RunOptions = Readonly<{
+  random: number
+  heir: Heir
+  stats: Stats
+  /** The color that every room has from the start, from 0 to 1. */
+  color: number
+}>
 
-export const startRun = ({ random, heir, stats }: RunOptions): Run => {
+export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
   const plans = castle.rooms.map(({ template }) =>
@@ -38,6 +45,7 @@ export const startRun = ({ random, heir, stats }: RunOptions): Run => {
       createRoom(
         plan,
         SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+        color,
       ),
     ),
     at: castle.start,
@@ -51,6 +59,7 @@ export const startRun = ({ random, heir, stats }: RunOptions): Run => {
     events: [],
   }
   run.rooms[run.at].isVisited = true
+  colorRoom(run.rooms[run.at])
   return run
 }
 

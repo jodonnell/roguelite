@@ -13,14 +13,21 @@ type Options = Readonly<{
   heir?: Heir
   stats?: Partial<Stats>
   seed?: number
+  color?: number
 }>
 
 const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
-export const newRun = ({ heir = PLAIN, stats, seed = 1 }: Options = {}): Run =>
+export const newRun = ({
+  heir = PLAIN,
+  stats,
+  seed = 1,
+  color = 0,
+}: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
+    color,
     stats: { ...bellguard.stats, ...stats },
   })
 
@@ -28,7 +35,7 @@ export const newRun = ({ heir = PLAIN, stats, seed = 1 }: Options = {}): Run =>
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
   const plan = readPicture(picture)
-  run.rooms[run.at] = createRoom(plan, SIDES)
+  run.rooms[run.at] = createRoom(plan, SIDES, 0)
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true

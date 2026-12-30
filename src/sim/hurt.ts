@@ -1,4 +1,5 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
@@ -76,8 +77,13 @@ export const hurtFoe = (
     setMood(foe, "idle")
   }
   if (foe.health > 0) return
+  room.fallen.push({ x, y })
+  colorRoom(room)
   heal(run, run.stats.healthPerFoe)
-  if (isBoss) run.ending = "won"
+  if (isBoss) {
+    run.ending = "won"
+    colorCastle(run)
+  }
   room.foes = room.foes.filter((other) => other !== foe)
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })

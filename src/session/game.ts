@@ -82,7 +82,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     const stats = statsOf(heir, legacy.levels)
     const random = draw(legacy, 2 ** 32)
     save()
-    const run = startRun({ random, heir, stats })
+    const run = startRun({ random, heir, stats, color: 0 })
     show({ name: "run", run, isPaused: false })
   }
 
