@@ -1,4 +1,11 @@
-import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+import {
+  type Foe,
+  type FoeKind,
+  flyBy,
+  setMood,
+  turnToHero,
+  wayToHero,
+} from "./foe"
 
 const HOVER_SPEED = 3.6
 const HOVER_ACCELERATION = 0.14
@@ -15,12 +22,8 @@ const LUNGE_SPEED = 17
 const LUNGE_STEPS = 28
 const REST_STEPS = 44
 
-const flyTo = (foe: Foe, x: number, y: number) => {
-  const distance = Math.hypot(x, y) || 1
-  const speed = Math.min(HOVER_SPEED, distance / 20)
-  foe.vx += ((x / distance) * speed - foe.vx) * HOVER_ACCELERATION
-  foe.vy += ((y / distance) * speed - foe.vy) * HOVER_ACCELERATION
-}
+const flyTo = (foe: Foe, x: number, y: number) =>
+  flyBy(foe, x, y, HOVER_SPEED, HOVER_ACCELERATION)
 
 /** A book that flaps about, then snaps at whoever comes near. */
 export const biter: FoeKind = {

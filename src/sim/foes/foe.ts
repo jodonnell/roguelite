@@ -29,6 +29,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** The next blow does nothing but break the ward. */
+  isWarded: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
 }
@@ -77,6 +79,20 @@ export const wayToHero = (foe: Foe, { hero }: Run) => {
   const x = hero.x - foe.x
   const y = hero.y - hero.height / 2 - (foe.y - foe.height / 2)
   return { x, y, distance: Math.hypot(x, y) }
+}
+
+/** Flies a way that is this long, slower as it gets there. */
+export const flyBy = (
+  foe: Foe,
+  x: number,
+  y: number,
+  topSpeed: number,
+  acceleration: number,
+) => {
+  const distance = Math.hypot(x, y) || 1
+  const speed = Math.min(topSpeed, distance / 20)
+  foe.vx += ((x / distance) * speed - foe.vx) * acceleration
+  foe.vy += ((y / distance) * speed - foe.vy) * acceleration
 }
 
 /** Walks to and fro, and turns at walls and ledges. */

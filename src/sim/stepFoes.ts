@@ -36,6 +36,7 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    isWarded: false,
     hitWall: false,
   }
 }

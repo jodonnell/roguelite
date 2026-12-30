@@ -79,7 +79,7 @@ const split = (run: Run, foe: Foe) => {
   room.lostFoes += count
 }
 
-/** Hits a foe, and throws it this way, unless it is on its guard. */
+/** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
   foe: Foe,
@@ -94,6 +94,12 @@ export const hurtFoe = (
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
+    return
+  }
+  if (foe.isWarded) {
+    foe.isWarded = false
+    run.freeze = Math.max(run.freeze, HIT_FREEZE)
+    run.events.push({ type: "wardBroke", x, y })
     return
   }
   foe.health -= damage

@@ -142,6 +142,16 @@ export const createEffects = (): Effects => {
         tag(x, y - 70, "clang!", "#ffe08a", 30)
         shakeBy(5)
         break
+      case "ring":
+        for (const reach of [120, 260, 420]) ring(x, y, reach, "#ffe08a")
+        tag(x, y - 80, "ding!", "#ffe08a", 34)
+        shakeBy(4)
+        break
+      case "wardBroke":
+        ring(x, y, 110, "#aef0e4")
+        burst(event, 18, ["#aef0e4", "#ffe08a", "#ffffff"], { speed: 11 })
+        shakeBy(7)
+        break
       case "foeHit":
         ring(x, y, 80, "#ffffff")
         burst(event, 14, [...PAPER, "#ffb84d"], {

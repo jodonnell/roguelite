@@ -16,6 +16,8 @@ export type GameEvent = Readonly<
           | "thud"
           | "hiccup"
           | "moth"
+          | "ring"
+          | "wardBroke"
           | "room"
       }
     | { type: "cast" }
