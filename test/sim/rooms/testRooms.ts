@@ -1,3 +1,7 @@
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { enterRoom } from "@/src/sim/doors"
+import { createRoom } from "@/src/sim/room"
+import { newRun } from "../play"
 import { describe, expect, it } from "vitest"
 import {
   CELL,
@@ -159,13 +163,25 @@ const standAt = (plan: Plan, side: Side): Spot => {
   return { x: hero.x, y: hero.y }
 }
 
+/** A hero that has just come in by a door, at the one end of it and the other. */
+const entrances = (name: string, plan: Plan, side: Side) =>
+  [0, ROOM_COLUMNS * CELL].map((x) => {
+    const run = newRun()
+    const room = run.castle.rooms.length - 1
+    Object.assign(run.castle.rooms[room], { template: name })
+    run.rooms[room] = createRoom(plan, doorsOf(plan), 0)
+    run.hero.x = x
+    enterRoom(run, room, side)
+    return { hero: run.hero, foes: run.rooms[room].foes }
+  })
+
 /**
  * Tests all rooms of these kinds. It takes a while, so the halls have a file of
  * their own, and the two run at once.
  */
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
-  describe.each(templates)("the room %s", (_, template) => {
+  describe.each(templates)("the room %s", (name, template) => {
     const plan = readPicture(template.picture)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
@@ -221,6 +237,24 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         if (foe && kindOf(foe).flies) continue
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
+      }
+    })
+
+    it("has no foe at a door that a hero comes in by", () => {
+      for (const side of doorsOf(plan)) {
+        for (const { hero, foes } of entrances(name, plan, side)) {
+          const { left, right, top, bottom } = boxOf(hero)
+          const near: Box = {
+            left: left - CELL,
+            right: right + CELL,
+            top,
+            bottom,
+          }
+          for (const foe of foes) {
+            const where = `${foe.kind} at the ${side}, ${foe.x / CELL}`
+            expect(overlaps(near, boxOf(foe)), where).toBe(false)
+          }
+        }
       }
     })
 
