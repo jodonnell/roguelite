@@ -1,5 +1,5 @@
 import "./style.css"
-import { test } from "./src/draw/test"
+import { createStage } from "./src/draw/stage"
 
-await test()
+await createStage()
 document.documentElement.dataset.started = "true"
