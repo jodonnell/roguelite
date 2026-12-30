@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
+import type { Foe } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -80,6 +81,58 @@ describe("the tollcrab", () => {
     playUntil(run, isClose)
     playUntil(run, ({ shots }) => shots.length === 0, { jump: true })
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  /** Bounces on the boss again and again, until something is so. */
+  const bounceUntil = (run: Run, until: (run: Run) => boolean) => {
+    const boss = bossOf(run)
+    const { hero } = run
+    Object.assign(hero, { x: boss.x, y: boss.y - boss.height - 3 * CELL })
+    let bounces = 0
+    for (let i = 0; i < 600 && !until(run); i += 1) {
+      const isOver = hero.vy > 0 && hero.move === "free"
+      const events = play(run, { down: isOver, attack: isOver }, 1)
+      bounces += events.filter(({ type }) => type === "bounce").length
+    }
+    return bounces
+  }
+  /** The boss does nothing for as long as a test takes. */
+  const letRest = (boss: Foe) =>
+    Object.assign(boss, { attack: "toll", mood: "rest", moodSteps: -10_000 })
+  const isShrugging = (run: Run) => bossOf(run).attack === "shrug"
+
+  it("lets the hero bounce on it a few times, then warns, and throws it off", () => {
+    const run = atBoss()
+    letRest(bossOf(run))
+    const bounces = bounceUntil(run, isShrugging)
+    expect(bounces).toBeGreaterThan(1)
+    expect(bossOf(run).mood).toBe("windup")
+    expect(run.hero.health).toBe(run.stats.health)
+    bounceUntil(run, ({ hero, stats }) => hero.health < stats.health)
+    expect(run.hero.move).toBe("hurt")
+    expect(bossOf(run).attack).toBe("shrug")
+  })
+
+  it("throws off nobody who has got down in time", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    letRest(boss)
+    bounceUntil(run, isShrugging)
+    const isDone = () => boss.mood === "rest"
+    playUntil(run, isDone, { right: true })
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("forgets the bounces of a hero that comes down in between", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    letRest(boss)
+    for (let i = 0; i < 5; i += 1) {
+      bounceUntil(run, () => boss.bounces > 0)
+      Object.assign(run.hero, { x: 3 * CELL, safeSteps: 100 })
+      playUntil(run, ({ hero }) => hero.isGrounded)
+    }
+    expect(boss.attack).not.toBe("shrug")
   })
 
   it("isn't thrown about or stopped by blows", () => {

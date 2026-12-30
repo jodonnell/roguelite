@@ -22,6 +22,7 @@ const GLOWS: Readonly<Record<ShotLook, string>> = {
   wave: "#ffc46b",
   puddle: "#ff8a5c",
   firefly: "#d9ff7a",
+  knell: "#ffe08a",
 }
 /** The flames of a puddle: how far aside they are, and how high. */
 const FLAMES = [
@@ -66,7 +67,6 @@ export const createThingsView = (): ThingsView => {
     const { look, vx, vy, age, height } = shot
     const { x, y: foot } = placeOf(shot, alpha)
     const y = foot - height / 2
-    const glass = shotGlass[look]
     const glow = (reach: number, down = y) => {
       for (const part of [1, 0.85, 0.7, 0.55]) {
         glows
@@ -74,6 +74,17 @@ export const createThingsView = (): ThingsView => {
           .fill({ color: GLOWS[look], alpha: 0.09 })
       }
     }
+    if (look === "knell") {
+      // Rings of sound that go out from the bell.
+      for (const late of [0, 5, 10]) {
+        const part = Math.max(0, Math.min(1, (age + alpha - late) / 8))
+        glows
+          .circle(x, y, (height / 2) * part)
+          .stroke({ color: GLOWS[look], width: 9, alpha: 0.8 * part })
+      }
+      return
+    }
+    const glass = shotGlass[look]
     switch (look) {
       case "blot":
         glow(40)

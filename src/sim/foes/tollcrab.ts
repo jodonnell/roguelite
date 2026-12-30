@@ -22,6 +22,11 @@ const CHIPS = 5
 const CHIP_GRAVITY = 0.42
 const CHIP_FLIGHT = 74
 
+/** It bears so many bounces in a row, then it rings the hero off. */
+const BEARS_BOUNCES = 3
+const KNELL_SIZE = 330
+const KNELL_STEPS = 18
+
 const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
@@ -88,6 +93,31 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
   },
 }
 
+/**
+ * Its answer to a hero that bounces on it again and again: its bell hums, then
+ * rings all that is over it away. Get down and aside, and hit it from there.
+ */
+const shrug: Attack = {
+  windupSteps: 34,
+  restSteps: 66,
+  strike(foe, run) {
+    if (foe.moodSteps > 1) return foe.moodSteps > KNELL_STEPS
+    launch(run, {
+      look: "knell",
+      size: KNELL_SIZE,
+      damage: 14,
+      gravity: 0,
+      x: foe.x,
+      y: foe.y - foe.height * 0.75,
+      vx: 0,
+      vy: 0,
+      lasts: KNELL_STEPS,
+      goesOn: true,
+    })
+    return false
+  },
+}
+
 const paceOf = ({ health }: Foe) => (health < HEALTH / 2 ? HURRY : 1)
 
 const names = Object.keys(ATTACKS)
@@ -106,7 +136,12 @@ export const tollcrab: FoeKind = {
   pace: paceOf,
   act(foe, run) {
     const pace = paceOf(foe)
-    const attack = ATTACKS[foe.attack]
+    const isBusy = foe.mood === "strike" || foe.attack === "shrug"
+    if (foe.bounces >= BEARS_BOUNCES && !(isBusy && foe.mood !== "idle")) {
+      foe.attack = "shrug"
+      setMood(foe, "windup")
+    }
+    const attack = foe.attack === "shrug" ? shrug : ATTACKS[foe.attack]
     switch (foe.mood) {
       case "idle":
         turnToHero(foe, run)

@@ -34,6 +34,7 @@ export const createFoe = (
     moodSteps: 0,
     attack: "",
     behindSteps: 0,
+    bounces: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
@@ -74,6 +75,7 @@ export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
     const kind = kindOf(foe.kind)
+    if (run.hero.isGrounded) foe.bounces = 0
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1

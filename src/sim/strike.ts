@@ -100,6 +100,9 @@ const plunge = (run: Run) => {
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
   if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {
     bounce(hero, stats, events)
+    for (const foe of run.rooms[run.at].foes) {
+      if (hero.struck.includes(foe.id)) foe.bounces += 1
+    }
   }
 }
 

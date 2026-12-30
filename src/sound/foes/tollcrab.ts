@@ -31,6 +31,12 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       bell(synth, { pitch, after, length: 0.3, loud: 0.2, bent: 0.02 })
     })
   },
+  /** A hum that swells: whoever is on the bell feels it first. */
+  shrug(synth) {
+    const wobble = { rate: 21, depth: 16 }
+    const shape = { attack: 0.5, length: 0.12, loud: 0.34, cutoff: 1500 }
+    tone(synth, { type: "triangle", from: 196, to: 392, wobble, ...shape })
+  },
 }
 
 /** The boss: a cracked bell, with a crab in it. */
@@ -45,6 +51,9 @@ export const tollcrab: Partial<FoeVoice> = {
     } else if (attack === "scuttle") {
       const shape = { attack: 0.08, hold: 0.35, length: 0.4, loud: 0.4 }
       noise(synth, { filter: "lowpass", from: 260, to: 520, ...shape })
+    } else if (attack === "shrug") {
+      bell(synth, { pitch: 294, length: 1.4, loud: 0.6, bent: 0.02 })
+      noise(synth, { from: 300, to: 1800, length: 0.35, loud: 0.35 })
     } else {
       bell(synth, { pitch: 147, length: 2.6, loud: 0.62, bent: 0.018 })
     }

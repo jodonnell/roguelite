@@ -55,6 +55,7 @@ const LONGEST = 25 * 60 * 60
 const THROWN_BY: Partial<Record<ShotLook, string>> = {
   blot: "sloshpot",
   chip: "tollcrab",
+  knell: "tollcrab",
   puddle: "puddlewick",
   wave: "tollcrab",
 }

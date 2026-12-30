@@ -11,7 +11,7 @@ const SEEK_TURN = 0.14
 /** After this many steps a firefly goes out. */
 const FRIENDLY_STEPS = 70
 
-const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
+const UNCUT: readonly ShotLook[] = ["knell", "puddle", "wave"]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -20,7 +20,7 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** Bursts the shots that a swing meets. Nothing stops a wave or burning wax. */
+/** Bursts the shots that a swing meets. Nothing stops a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
@@ -71,7 +71,7 @@ export const stepShots = (run: Run) => {
     shot.x += shot.vx
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
-    if (hasHit || isInWall(run, shot)) burst(run, shot)
+    if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
