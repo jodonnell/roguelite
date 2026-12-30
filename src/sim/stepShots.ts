@@ -2,7 +2,7 @@ import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
-import type { Shot } from "./shots"
+import type { Shot, ShotLook } from "./shots"
 import type { Run } from "./state"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
@@ -11,6 +11,8 @@ const SEEK_TURN = 0.14
 /** After this many steps a firefly goes out. */
 const FRIENDLY_STEPS = 70
 
+const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
+
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
@@ -18,10 +20,10 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** Bursts the shots that a swing meets. Nothing stops a wave. */
+/** Bursts the shots that a swing meets. Nothing stops a wave or burning wax. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    const isSafe = shot.isFriendly || shot.look === "wave"
+    const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
     if (!isSafe && overlaps(box, boxOf(shot))) burst(run, shot)
   }
 }
@@ -71,5 +73,6 @@ export const stepShots = (run: Run) => {
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if (hasHit || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
+    else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }

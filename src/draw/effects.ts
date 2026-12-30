@@ -202,6 +202,7 @@ export const createEffects = (): Effects => {
           blot: "#5a3fc0",
           chip: "#e0ad4c",
           firefly: "#d9ff7a",
+          puddle: "#ffb03c",
           wave: "#ffcf6b",
         }[event.shot]
         burst(event, 12, [color, "#ffffff"], { speed: 7 })

@@ -4,6 +4,7 @@ import { candleback } from "./candleback"
 import type { FoeKind } from "./foe"
 import { leaflet } from "./leaflet"
 import { omnibus } from "./omnibus"
+import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
 
@@ -14,6 +15,7 @@ export const foes = {
   candleback,
   leaflet,
   omnibus,
+  puddlewick,
   sloshpot,
   tollcrab,
 } satisfies Record<string, FoeKind>
