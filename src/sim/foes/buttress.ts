@@ -22,6 +22,9 @@ const IDLE_STEPS = 26
 const WINDUP_STEPS = 38
 const RAM_SPEED = 13
 const RAM_STEPS = 28
+/** A wall throws it back, so that nobody is shut in between them. */
+const REBOUND_SPEED = 13
+const REBOUND_BRAKING = 0.9
 const DAZED_STEPS = 64
 
 /**
@@ -74,14 +77,16 @@ export const buttress: FoeKind = {
           isLedgeAhead(foe, grid, foe.facing) ||
           foe.moodSteps >= RAM_STEPS
         ) {
-          foe.vx = 0
+          foe.vx = foe.hitWall ? -foe.facing * REBOUND_SPEED : 0
           setMood(foe, "rest")
         }
         break
-      case "rest":
-        foe.vx = 0
+      case "rest": {
+        const back = foe.facing > 0 ? -1 : 1
+        foe.vx = isLedgeAhead(foe, grid, back) ? 0 : foe.vx * REBOUND_BRAKING
         if (foe.moodSteps >= DAZED_STEPS) setMood(foe, "idle")
         break
+      }
     }
   },
 }

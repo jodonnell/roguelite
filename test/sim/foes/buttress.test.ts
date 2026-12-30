@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { foes } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -82,6 +83,21 @@ describe("the buttress", () => {
     playUntil(run, () => mood(run) === "rest")
     expect((goatOf(run).x - x) * facing).toBeGreaterThan(CELL)
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("is thrown back from a wall, so that there is a way round it", () => {
+    const run = runIn(ROOM)
+    const goat = goatOf(run)
+    Object.assign(goat, {
+      x: 3 * CELL,
+      mood: "windup",
+      facing: -1,
+    })
+    run.hero.safeSteps = 10_000
+    playUntil(run, () => mood(run) === "rest")
+    playUntil(run, () => mood(run) === "idle")
+    const { left } = boxOf(goat)
+    expect(left - CELL).toBeGreaterThan(run.hero.width)
   })
 
   it("doesn't ram itself off a ledge", () => {
