@@ -20,7 +20,7 @@ type Voiced = { voices: readonly Maker[] }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
-type Retold = "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+type Retold = "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -44,6 +44,8 @@ export type Cue = Readonly<
     | (Voiced & { type: "foeRest"; foe: FoeName; hasRammed: boolean })
     /** What these had begun to say has no more reason. */
     | { type: "hush"; voices: readonly Maker[] | "all" }
+    /** A leaf, this many cells long, begins to give way. */
+    | (Voiced & { type: "rustle"; length: number })
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -136,6 +138,12 @@ const see = (run: Run): Seen => {
   }
 }
 
+const leafAt = ({ x, y }: { x: number; y: number }): Maker => `leaf ${x} ${y}`
+
+/** What a leaf crackles is over when it tears, which may be in the same step. */
+const ofTorn = ({ events }: Run): Maker[] =>
+  events.filter(({ type }) => type === "tear").map(leafAt)
+
 /** The nearest foe to a place that can guard itself: the blow was on that one. */
 const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   const awayOf = (foe: Foe) => Math.hypot(foe.x - x, foe.y - foe.height / 2 - y)
@@ -165,6 +173,10 @@ const createRunListener = () => {
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
         return { type: "foeHit", side, foe, damage: event.damage }
+      }
+      case "rustle": {
+        const { length } = event
+        return { type: "rustle", side, length, voices: [leafAt(event)] }
       }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
@@ -260,7 +272,12 @@ const createRunListener = () => {
     const side = sideOf(run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
     const cues = ofHushed(run, before)
-    cues.push(...run.events.map((event) => ofEvent(event, run, before)))
+    const torn = ofTorn(run)
+    if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
+    for (const event of run.events) {
+      if (event.type === "rustle" && torn.includes(leafAt(event))) continue
+      cues.push(ofEvent(event, run, before))
+    }
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
     }
