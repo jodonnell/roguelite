@@ -89,7 +89,7 @@ const readPad = (pad: Pad, down: Set<keyof Buttons>) => {
 type ButtonsOptions = Readonly<{ gamepads?: () => readonly (Pad | null)[] }>
 
 /** What is held in the hands, to show its own keys. */
-type Device = "keys" | "pad"
+export type Device = "keys" | "pad"
 
 type ButtonReader = Readonly<{
   /** Tells which buttons are held in a step. */

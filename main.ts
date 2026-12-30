@@ -9,9 +9,7 @@ import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
 
 const stage = await createStage()
-const view = createView(stage)
 const volumeView = createVolumeView()
-stage.root.addChild(volumeView.view)
 const query = new URLSearchParams(location.search)
 const game = createGame({
   storage: localStorage,
@@ -19,6 +17,12 @@ const game = createGame({
 })
 const buttonReader = createButtons()
 const volume = createVolume(localStorage)
+const view = createView(stage, {
+  device: buttonReader.device,
+  press: buttonReader.press,
+  choose: game.choose,
+})
+stage.root.addChild(volumeView.view)
 const sound = createSound(game, volume)
 
 const loop = createLoop({

@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { GO_PLACE, type Screen } from "@/src/session/game"
+import { type Game, GO_PLACE, type Screen } from "@/src/session/game"
 import type { Heir } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, type Legacy } from "@/src/sim/legacy"
@@ -8,12 +8,18 @@ import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { drawHero } from "./hero"
 import { INK } from "./look"
+import type { Hands, Page } from "./pages/page"
+import { paintPlates } from "./pages/painter"
+import { type PlateName, plates } from "./pages/plates"
+import { createTitlePage } from "./pages/title"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
 type Screens = Readonly<{
   view: Container
-  draw: (screen: Screen, legacy: Legacy) => void
+  /** Whether nothing is seen of what is behind the pages. */
+  isCovering: () => boolean
+  draw: (game: Game, seconds: number) => void
 }>
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -175,10 +181,12 @@ const pausePage = () => {
   ]
 }
 
+const plateNames = Object.keys(plates) as PlateName[]
+
 const contentOf = (screen: Screen, legacy: Legacy): Container[] => {
   switch (screen.name) {
     case "title":
-      return [page(INK), words("Game Name", MIDDLE, 480, { size: 160 })]
+      return []
     case "heirs":
       return heirsPage(screen, legacy)
     case "upgrades":
@@ -190,23 +198,90 @@ const contentOf = (screen: Screen, legacy: Legacy): Container[] => {
   }
 }
 
-/** All that is shown besides a run. It is made anew when something changes. */
-export const createScreens = (): Screens => {
+/** All that was here before the pages were of glass. */
+const createOldPage = (): Page => {
   const view = new Container()
-  let shown = ""
+  let drawnFor = ""
   return {
     view,
-    draw(screen, legacy) {
-      const chosen = "chosen" in screen ? screen.chosen : ""
-      const isPaused = screen.name === "run" && screen.isPaused
-      const heirs = screen.name === "heirs" ? screen.heirs : ""
-      const now = JSON.stringify([screen.name, chosen, isPaused, heirs, legacy])
-      if (now === shown) return
-      shown = now
+    setPlate() {},
+    enter() {},
+    draw({ screen, legacy }, { shown }) {
+      view.alpha = shown
+      const now = JSON.stringify([
+        screen.name,
+        "chosen" in screen ? screen.chosen : "",
+        legacy,
+      ])
+      if (now === drawnFor) return
+      drawnFor = now
+      const content = contentOf(screen, legacy)
+      if (content.length === 0) return
       for (const child of view.removeChildren()) {
         child.destroy({ children: true })
       }
-      for (const child of contentOf(screen, legacy)) view.addChild(child)
+      view.addChild(...content)
+    },
+  }
+}
+
+/** How long it takes to turn a page, in seconds. A press needn't wait for it. */
+const TURN_SECONDS = 0.3
+
+type PageName = Exclude<Screen["name"], "run"> | "pause"
+
+const pageOf = (screen: Screen): PageName | null => {
+  if (screen.name !== "run") return screen.name
+  return screen.isPaused ? "pause" : null
+}
+
+/** All that is shown besides a run. */
+export const createScreens = (hands: Hands): Screens => {
+  const old = createOldPage()
+  const pages: Record<PageName, Page> = {
+    title: createTitlePage(hands),
+    heirs: old,
+    upgrades: old,
+    summary: old,
+    pause: old,
+  }
+  /** How much of each page is seen, from 0 to 1. */
+  const shown = new Map<Page, number>([[pages.title, 1]])
+  const view = new Container()
+  let current: PageName | null = null
+  let isCovering = true
+
+  for (const page of new Set(Object.values(pages))) {
+    page.view.visible = false
+    view.addChild(page.view)
+  }
+  paintPlates(plateNames, (name, painted) => pages[name].setPlate(painted))
+
+  return {
+    view,
+    isCovering: () => isCovering,
+    draw(game, seconds) {
+      const next = pageOf(game.screen)
+      if (next && next !== current) {
+        const page = pages[next]
+        page.enter(game)
+        // The one that comes lies over the one that goes.
+        view.addChild(page.view)
+        shown.set(page, shown.get(page) ?? 0)
+      }
+      current = next
+      const top = next && pages[next]
+      isCovering = false
+      for (const [page, before] of shown) {
+        const way = page === top ? 1 : -1
+        const part = before + (way * seconds) / TURN_SECONDS
+        const now = Math.max(0, Math.min(1, part))
+        page.view.visible = now > 0
+        if (now === 0 && page !== top) shown.delete(page)
+        else shown.set(page, now)
+        if (now >= 1) isCovering = true
+        if (now > 0) page.draw(game, { seconds, shown: now })
+      }
     },
   }
 }

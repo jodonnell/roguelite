@@ -7,6 +7,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
+import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
@@ -22,7 +23,7 @@ type View = Readonly<{
 
 const VEIL_FADE = 0.86
 
-export const createView = ({ app, root }: Stage): View => {
+export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
@@ -31,7 +32,7 @@ export const createView = ({ app, root }: Stage): View => {
   const effects = createEffects()
   const hud = createHud()
   const story = createStory()
-  const screens = createScreens()
+  const screens = createScreens(hands)
   /** It covers a room for a moment when the hero comes in. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
@@ -66,7 +67,8 @@ export const createView = ({ app, root }: Stage): View => {
     draw(game, alpha) {
       paintAhead(app.renderer)
       const { screen } = game
-      run.visible = screen.name === "run"
+      const isEnding = screen.name === "summary" && !screens.isCovering()
+      run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         world.position.set(x, y)
@@ -77,7 +79,8 @@ export const createView = ({ app, root }: Stage): View => {
         effects.draw(alpha)
         hud.draw(screen.run)
       }
-      screens.draw(screen, game.legacy)
+      // After a long wait, it goes on from where it was.
+      screens.draw(game, Math.min(0.25, app.ticker.elapsedMS / 1000))
     },
   }
 }
