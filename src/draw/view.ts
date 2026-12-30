@@ -6,6 +6,7 @@ import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createThingsView } from "./things"
 
 type View = Readonly<{
   /** Called after each step of the game, to show what happened in it. */
@@ -18,6 +19,7 @@ const VEIL_FADE = 0.86
 
 export const createView = ({ root }: Stage): View => {
   const room = createRoomView()
+  const things = createThingsView()
   const foes = createFoesView()
   const hero = createHeroView()
   const screens = createScreens()
@@ -26,7 +28,7 @@ export const createView = ({ root }: Stage): View => {
   veil.alpha = 0
 
   const world = new Container({
-    children: [room.view, foes.view, hero.view],
+    children: [room.view, things.view, foes.view, hero.view],
   })
   const run = new Container({ children: [world, veil] })
   root.addChild(run, screens.view)
@@ -47,6 +49,7 @@ export const createView = ({ root }: Stage): View => {
       const { screen } = game
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
+        things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
       }
