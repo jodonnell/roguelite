@@ -3,7 +3,7 @@ import { bricks, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, type Spans, spansOf } from "./shapes"
 import { createSheet, type Sheet } from "./sheet"
-import { cutNave, HUES } from "./walls"
+import { type Bay, cutNave, HUES } from "./walls"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
 
@@ -99,7 +99,7 @@ const openingsIn = (cells: Cells, column: number) => {
  * leaves too little room, it is as high as the room, and goes on behind it.
  */
 const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
-  let best = { x: 0, y: 0, scale: 0, ceiling: 0, worth: -Infinity }
+  let best = { x: 0, y: 0, scale: 0, worth: -Infinity }
   const tryPlace = (
     middle: number,
     { ceiling, floor }: ReturnType<typeof openingsIn>[number],
@@ -116,8 +116,8 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
       for (let at = Math.ceil(middle - half); at < middle + half; at += 1) {
         const cell = cells.at(at, row)
         all += 1
-        if (cell === "solid") covered += 1.15
-        else if (cell !== "empty") covered += 0.35
+        if (cell === "solid") covered += 1.9
+        else if (cell !== "empty") covered += 0.55
       }
     }
     const aside = Math.abs(middle - ROOM_COLUMNS / 2) / ROOM_COLUMNS
@@ -127,7 +127,7 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
       scatter(middle * 2, seed) * 0.12
     if (worth <= best.worth) return
     const y = (floor + 1) * CELL - 44
-    best = { x: middle * CELL, y, scale, ceiling, worth }
+    best = { x: middle * CELL, y, scale, worth }
   }
   const middles = Array.from(
     { length: (ROOM_COLUMNS - 6) * 2 + 1 },
@@ -144,6 +144,47 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
     tryPlace(middle, { ceiling: 1, floor: LOWEST_ROW }, 1)
   }
   return best
+}
+
+/** Lower than this there is no room for anything on the wall. */
+const LEAST_BAY_ROWS = 3
+const MOST_BAY_COLUMNS = 5
+const LEAST_BAY_COLUMNS = 3
+
+/** Parts the wall that is seen into bays, over and under each floor. */
+const findBays = (
+  cells: Cells,
+  isTaken: (x: number, y: number) => boolean,
+): Bay[] => {
+  /** The stretches of columns that are open from one row to another. */
+  const parts: { from: number; to: number; ceiling: number; floor: number }[] =
+    []
+  for (let column = 1; column < ROOM_COLUMNS - 1; column += 1) {
+    for (const { ceiling, floor } of openingsIn(cells, column)) {
+      const x = (column + 0.5) * CELL
+      const middle = ((ceiling + floor + 1) / 2) * CELL
+      if (floor + 1 - ceiling < LEAST_BAY_ROWS || isTaken(x, middle)) continue
+      const next = parts.find(
+        (part) =>
+          part.to === column &&
+          part.floor === floor &&
+          part.ceiling === ceiling,
+      )
+      if (next) next.to += 1
+      else parts.push({ from: column, to: column + 1, ceiling, floor })
+    }
+  }
+  return parts.flatMap(({ from, to, ceiling, floor }) => {
+    if (to - from < LEAST_BAY_COLUMNS) return []
+    const count = Math.ceil((to - from) / MOST_BAY_COLUMNS)
+    const width = ((to - from) * CELL) / count
+    return Array.from({ length: count }, (_, i) => ({
+      x: from * CELL + (i + 0.5) * width,
+      width,
+      floor: (floor + 1) * CELL,
+      ceiling: ceiling * CELL,
+    }))
+  })
 }
 
 const cutWindow = (
@@ -446,24 +487,17 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
   })
 
   const halfWindow = (picture.width * place.scale) / 2 + 50
-  const bays = [
-    [CELL, place.x - halfWindow],
-    [place.x + halfWindow, WIDTH - CELL],
-  ].flatMap(([left, right]) => {
-    const count = Math.floor((right - left) / 200)
-    const width = (right - left) / count
-    return Array.from({ length: count }, (_, i) => ({
-      x: left + (i + 0.5) * width,
-      width,
-    }))
-  })
+  const bays = findBays(
+    cells,
+    (x, y) =>
+      Math.abs(x - place.x) < halfWindow &&
+      Math.abs(y - middleY) < (picture.height * place.scale) / 2 + 40,
+  )
   cutNave({
     cut: (points, glass) => sheet.cut(points, { unlit: 0.62, ...glass }),
     hues,
     seed: Math.floor(scatter(seed, 2) * 997),
     bays,
-    floor: place.y + 44,
-    ceiling: place.ceiling * CELL,
     light: wallLight,
   })
   cutWindow(sheet, picture, place)
