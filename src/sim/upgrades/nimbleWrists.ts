@@ -5,7 +5,7 @@ export const nimbleWrists: Upgrade = {
   blurb: "Swing faster, one after the other.",
   page: { x: 62, y: 30 },
   levels: 3,
-  cost: 45,
+  cost: 150,
   growth: 1.7,
   change(stats, level) {
     const part = 1 - 0.15 * level

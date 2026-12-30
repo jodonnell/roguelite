@@ -113,7 +113,7 @@ describe("the way through the game", () => {
 describe("the save", () => {
   it("has the gold and the upgrades in it when the game is opened again", () => {
     const game = newGame()
-    toRun(game).gold = 100
+    toRun(game).gold = 1000
     die(game)
     press(game, "confirm")
     press(game, "confirm")
