@@ -1,5 +1,5 @@
 /** How much light is worked out. */
-type Quality = "full" | "simple"
+export type Quality = "full" | "simple"
 
 const CHOICES = ["auto", "full", "simple"] as const
 type Choice = (typeof CHOICES)[number]

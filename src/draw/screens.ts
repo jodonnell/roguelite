@@ -58,7 +58,7 @@ const heirCard = (heir: Heir, x: number, isChosen: boolean): Container => {
 
 const KEYS =
   "Move: arrows or A D     Jump: Space     Attack: X or J     Plunge: down + attack in the air\n" +
-  "Drop: down + jump     Spell: V or I     Dash: Shift or C     Pause: Esc     Choose: Enter"
+  "Drop: down + jump     Spell: V or I     Dash: Shift or C     Pause: Esc     Choose: Enter     Light: G"
 
 const heirsPage = (
   { heirs, chosen }: Extract<Screen, { name: "heirs" }>,
