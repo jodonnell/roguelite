@@ -132,6 +132,27 @@ export const createEffects = (): Effects => {
         burst(event, 16, DUST, { speed: 9, vy: -4 })
         shakeBy(11)
         break
+      case "clang":
+        ring(x, y, 60, "#ffe08a")
+        burst(event, 12, ["#ffe08a", "#ffffff"], {
+          vx: -event.direction * 12,
+          vy: -3,
+          speed: 6,
+          size: 7,
+        })
+        tag(x, y - 70, "clang!", "#ffe08a", 30)
+        shakeBy(5)
+        break
+      case "ring":
+        for (const reach of [120, 260, 420]) ring(x, y, reach, "#ffe08a")
+        tag(x, y - 80, "ding!", "#ffe08a", 34)
+        shakeBy(4)
+        break
+      case "wardBroke":
+        ring(x, y, 110, "#aef0e4")
+        burst(event, 18, ["#aef0e4", "#ffe08a", "#ffffff"], { speed: 11 })
+        shakeBy(7)
+        break
       case "foeHit":
         ring(x, y, 80, "#ffffff")
         burst(event, 14, [...PAPER, "#ffb84d"], {
@@ -183,6 +204,10 @@ export const createEffects = (): Effects => {
           gravity: 0,
         })
         break
+      case "fine":
+        burst(event, 14, ["#ffd24d", "#fff3b0"], { vy: -4, speed: 8 })
+        tag(x, y - 74, `-${event.value} gold`, "#ffd24d", 34)
+        break
       case "cake":
         burst(event, 14, ["#ff9ab0", "#fff0c4"], { speed: 7, gravity: -0.1 })
         tag(x, y - 60, `+${event.value}`, "#a5f08a")
@@ -192,6 +217,7 @@ export const createEffects = (): Effects => {
           blot: "#5a3fc0",
           chip: "#e0ad4c",
           firefly: "#d9ff7a",
+          puddle: "#ffb03c",
           wave: "#ffcf6b",
         }[event.shot]
         burst(event, 12, [color, "#ffffff"], { speed: 7 })

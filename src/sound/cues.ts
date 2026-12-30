@@ -1,0 +1,228 @@
+import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import type { Game, Screen } from "@/src/session/game"
+import type { GameEvent } from "@/src/sim/events"
+import { type FoeName, foes } from "@/src/sim/foes"
+import type { Foe, FoeKind, Mood } from "@/src/sim/foes/foe"
+import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import type { HeroName } from "@/src/sim/heroes"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Run } from "@/src/sim/state"
+
+/*
+ * Finds out what is to be heard, by looking at the game after each step and at
+ * what was there before it. The rules know nothing of it.
+ */
+
+type OfFoe = { foe: FoeName; attack: string }
+
+/** Something to be heard, on this side: from -1, the left edge, to 1. */
+export type Cue = Readonly<
+  { side: number } & (
+    | Exclude<GameEvent, { type: "swing" | "foeHit" | "heroHurt" | "coin" }>
+    /** `heft` is 0 for knives and 1 for a millstone. */
+    | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
+    | { type: "plunge" }
+    | { type: "foeHit"; foe: FoeName; damage: number }
+    /** `pace` is how long it takes now, as a part of what it usually does. */
+    | ({ type: "foeWindup"; pace: number } & OfFoe)
+    | ({ type: "foeStrike" } & OfFoe)
+    | { type: "heroHurt"; hero: HeroName }
+    | { type: "heroFell" }
+    /** `row` tells how many were picked up just before it. */
+    | { type: "coin"; row: number }
+    | { type: "colorGrew"; color: number }
+    | { type: "roomCleared" }
+    | { type: "bossWoke" }
+    | { type: "won" }
+    /** On the pages between runs. */
+    | { type: "chose" }
+    | { type: "turnedPage" }
+    | { type: "bought"; level: number }
+    | { type: "tooDear" }
+    | { type: "setOut" }
+    | { type: "paused"; isPaused: boolean }
+  )
+>
+
+/**
+ * Makes one of the cues of a step that are the same but for their side, as when a
+ * blow fells three foes. All of them at once would only be louder, not more.
+ */
+export const mergeCues = (cues: readonly Cue[]): Cue[] => {
+  const alike = new Map<string, Cue[]>()
+  for (const cue of cues) {
+    const key = JSON.stringify({ ...cue, side: 0, x: 0, y: 0 })
+    alike.set(key, [...(alike.get(key) ?? []), cue])
+  }
+  return [...alike.values()].map((same) => {
+    const sides = same.reduce((sum, { side }) => sum + side, 0)
+    return { ...same[0], side: sides / same.length }
+  })
+}
+
+const ROOM_WIDTH = ROOM_COLUMNS * CELL
+/** The steps of the quickest swing, and of the slowest. */
+const QUICK_SWING = 13
+const SLOW_SWING = 33
+/** Coins that come within this time of each other are in a row. */
+const ROW_STEPS = STEPS_PER_SECOND * 0.7
+
+const sideOf = (x: number) => (x / ROOM_WIDTH) * 2 - 1
+const clamp = (value: number) => Math.max(0, Math.min(1, value))
+
+/** What there was after the last step of a run. */
+type Seen = {
+  run: Run
+  at: number
+  colors: readonly number[]
+  move: string
+  ending: Run["ending"]
+  kinds: ReadonlyMap<number, FoeName>
+  moods: ReadonlyMap<Foe, Mood>
+}
+
+const see = (run: Run): Seen => {
+  const { foes: here } = run.rooms[run.at]
+  return {
+    run,
+    at: run.at,
+    colors: run.rooms.map(({ color }) => color),
+    move: run.hero.move,
+    ending: run.ending,
+    kinds: new Map(here.map(({ id, kind }) => [id, kind])),
+    moods: new Map(here.map((foe) => [foe, foe.mood])),
+  }
+}
+
+/** Listens to runs. It is asked after each step, and only then. */
+const createRunListener = () => {
+  let seen: Seen | null = null
+  let row = 0
+  let sinceCoin = Infinity
+
+  const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
+    const side = sideOf(event.x)
+    const { stats, heir } = run
+    switch (event.type) {
+      case "swing": {
+        const { windup, active, recovery, cuts } = stats
+        const steps = windup + active + recovery - QUICK_SWING
+        const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
+        const windupSeconds = windup / STEPS_PER_SECOND
+        return { type: "swing", side, heft, windupSeconds, cuts }
+      }
+      case "foeHit": {
+        const foe = before.kinds.get(event.foe) ?? "biter"
+        return { type: "foeHit", side, foe, damage: event.damage }
+      }
+      case "heroHurt":
+        return { type: "heroHurt", side, hero: heir.hero }
+      case "coin":
+        row = sinceCoin < ROW_STEPS ? row + 1 : 0
+        sinceCoin = 0
+        return { type: "coin", side, row }
+      default:
+        return { ...event, side }
+    }
+  }
+
+  const ofFoes = (run: Run, { moods }: Seen): Cue[] =>
+    run.rooms[run.at].foes.flatMap((foe): Cue[] => {
+      const { kind, attack, mood, x } = foe
+      if (mood === (moods.get(foe) ?? "idle")) return []
+      const side = sideOf(x)
+      if (mood === "windup") {
+        const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
+        return [{ type: "foeWindup", side, foe: kind, attack, pace }]
+      }
+      if (mood === "strike") {
+        return [{ type: "foeStrike", side, foe: kind, attack }]
+      }
+      return []
+    })
+
+  const ofRoom = (run: Run, before: Seen): Cue[] => {
+    const { at, ending, rooms } = run
+    if (ending === "won") {
+      return before.ending ? [] : [{ type: "won", side: 0 }]
+    }
+    const cues: Cue[] = []
+    const { color, foes: here } = rooms[at]
+    if (color > before.colors[at]) {
+      if (color >= 1) cues.push({ type: "roomCleared", side: 0 })
+      else cues.push({ type: "colorGrew", side: 0, color })
+    }
+    const isLord = ({ kind }: Foe) => !!(foes[kind] as FoeKind).isBoss
+    if (at !== before.at && here.some(isLord)) {
+      cues.push({ type: "bossWoke", side: 0 })
+    }
+    return cues
+  }
+
+  return (run: Run): Cue[] => {
+    const before = seen?.run === run ? seen : see(run)
+    sinceCoin += 1
+    const side = sideOf(run.hero.x)
+    const cues = run.events.map((event) => ofEvent(event, run, before))
+    if (run.hero.move === "plunge" && before.move !== "plunge") {
+      cues.push({ type: "plunge", side })
+    }
+    if (run.ending === "fallen" && !before.ending) {
+      cues.push({ type: "heroFell", side })
+    }
+    cues.push(...ofFoes(run, before), ...ofRoom(run, before))
+    seen = see(run)
+    return cues
+  }
+}
+
+/** What a page takes for a yes. */
+const CONFIRMING = ["confirm", "jump", "attack"] as const
+
+const sumOf = (levels: Game["legacy"]["levels"]) =>
+  Object.values(levels).reduce((sum, level) => sum + level, 0)
+
+/** What the pages are like now, to see later what has changed. */
+const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
+  name: screen.name,
+  chosen: "chosen" in screen ? screen.chosen : null,
+  isPaused: screen.name === "run" && screen.isPaused,
+  bought: sumOf(levels),
+})
+
+/** Listens to a game. It is asked after each step, with what was held in it. */
+export const createListener = (first: Game) => {
+  const listenToRun = createRunListener()
+  let before = lookAt(first.screen, first.legacy)
+  let held = NO_BUTTONS
+
+  const ofPages = (now: typeof before, isConfirmed: boolean): Cue[] => {
+    const side = 0
+    if (now.name !== before.name) {
+      return [{ type: now.name === "run" ? "setOut" : "turnedPage", side }]
+    }
+    if (now.isPaused !== before.isPaused) {
+      return [{ type: "paused", isPaused: now.isPaused, side }]
+    }
+    if (now.chosen !== before.chosen) return [{ type: "chose", side }]
+    if (now.bought > before.bought) {
+      return [{ type: "bought", level: now.bought, side }]
+    }
+    // It was confirmed, and yet nothing has changed.
+    if (now.name === "upgrades" && isConfirmed) {
+      return [{ type: "tooDear", side }]
+    }
+    return []
+  }
+
+  return ({ screen, legacy, isSettled }: Game, buttons: Buttons): Cue[] => {
+    const now = lookAt(screen, legacy)
+    const isPressed = CONFIRMING.some((key) => buttons[key] && !held[key])
+    const cues = ofPages(now, isSettled && isPressed)
+    held = buttons
+    before = now
+    // While it is paused, the events of its last step are still there.
+    if (screen.name !== "run" || screen.isPaused) return cues
+    return [...cues, ...listenToRun(screen.run)]
+  }
+}

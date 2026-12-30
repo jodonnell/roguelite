@@ -1,4 +1,5 @@
-import { type Box, boxOf, overlaps } from "./body"
+import { type Box, boxOf, type Direction, overlaps } from "./body"
+import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
@@ -53,8 +54,16 @@ const hitProp = (run: Run, prop: Prop) => {
   if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
 }
 
-/** Hits what is in a box, each thing only once. Tells whether there was any. */
-const hitIn = (run: Run, box: Box, damage: number): boolean => {
+/**
+ * Hits what is in a box, each thing only once. Tells whether there was any. Foes
+ * are thrown the way that the hero looks, if nothing else is said.
+ */
+const hitIn = (
+  run: Run,
+  box: Box,
+  damage: number,
+  wayTo: (foe: Foe) => Direction = () => run.hero.facing,
+): boolean => {
   const { hero } = run
   const { foes, props } = run.rooms[run.at]
   const isMet = (id: number, other: Box) =>
@@ -63,7 +72,7 @@ const hitIn = (run: Run, box: Box, damage: number): boolean => {
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
-    hurtFoe(run, foe, damage, hero.facing)
+    hurtFoe(run, foe, damage, wayTo(foe))
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)
@@ -98,7 +107,8 @@ const slam = (run: Run) => {
     top: y - SLAM_HEIGHT,
     bottom: y,
   }
-  hitIn(run, around, damage * part * SLAM_PART)
+  // It goes out to both sides, whichever way the hero looks.
+  hitIn(run, around, damage * part * SLAM_PART, (foe) => (foe.x < x ? -1 : 1))
 }
 
 /** Hits whatever the hero's weapon is on. */

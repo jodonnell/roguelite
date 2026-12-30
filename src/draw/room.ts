@@ -1,14 +1,31 @@
-import { Container, Graphics } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
-import type { Room, Run } from "@/src/sim/state"
-import { INK } from "./look"
+import {
+  AlphaFilter,
+  Container,
+  Graphics,
+  Rectangle,
+  type Renderer,
+} from "pixi.js"
+import { CELL, type Grid } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { type Alight, createAlight } from "./glass/alight"
+import { castleSeed, planOf, roomsAround } from "./glass/castle"
+import {
+  createGlassFilter,
+  createRoomSources,
+  type RoomSources,
+} from "./glass/filter"
+import { createHush } from "./glass/hush"
+import { createLights } from "./glass/lights"
+import type { Painted } from "./glass/paint"
+import { createPainters, keyOf } from "./glass/painters"
+import { createQuality } from "./glass/quality"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
+import { words } from "./words"
 
 /*
- * The room behind everything, in three stages: charcoal while it is lost, dots of
- * color around the places where foes fell, and paint once it is clear. All of it
- * stands in for the art to come, which needs only a room's `color`,
- * `startColor` and `fallen`.
+ * The room behind everything, as stained glass: unlit while it is lost, alight
+ * around the places where foes fell, and full of light once it is clear. Other
+ * threads paint it before the hero comes, and one filter shows it.
  */
 
 type RoomView = Readonly<{
@@ -17,183 +34,242 @@ type RoomView = Readonly<{
   step: (run: Run) => void
 }>
 
-/** How far color reaches from where a foe fell, and how fast it gets there. */
+/** How far light runs from where a foe fell. */
 const SPREAD_REACH = 430
-const SPREAD_SPEED = 12
-/** Once the room is clear, it runs over the whole screen. */
-const PAINT_REACH = Math.hypot(STAGE_WIDTH, STAGE_HEIGHT)
-const PAINT_SPEED = 26
+/** Until the room is clear, foes have to be the brightest thing in it. */
+const FIGHT_LEVEL = 0.52
+const LEVEL_SPEED = 0.012
+/** For how many steps the glass fades in if the hero was there before it. */
+const APPEAR_STEPS = 24
+/** Rooms are painted when they are this many doors away. */
+const PAINT_AHEAD = 2
+/**
+ * On screens with more pixels than the maps have, the light is worked out for no
+ * more than this many, and shown larger.
+ */
+const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
+const NOTE_STEPS = 90
 
-const BOOK_COLORS = [
-  "#7d9aa8",
-  "#b8876a",
-  "#8fa577",
-  "#b59a5a",
-  "#9b7ea6",
-  "#a8706e",
-]
-const WALL = "#d9c9a3"
-const GREY_BOOKS = ["#5d5c62", "#67666c", "#55545a", "#706f74"]
-const GREY_WALL = "#7b7a80"
-
-/** The same every time for the same numbers, from 0 to 1. */
-const scatter = (a: number, b: number) => {
-  const value = Math.sin(a * 127.1 + b * 311.7) * 43758.5453
-  return value - Math.floor(value)
-}
-
-const SHELF_HEIGHT = 270
-
-/** Shelves of giant books. Calls back for each spine. */
-const forEachBook = (
-  seed: number,
-  draw: (x: number, y: number, w: number, h: number, i: number) => void,
-) => {
-  let i = 0
-  for (let y = SHELF_HEIGHT; y <= STAGE_HEIGHT; y += SHELF_HEIGHT) {
-    for (let x = 0; x < STAGE_WIDTH; i += 1) {
-      const width = 50 + scatter(i, seed) * 80
-      const height = 140 + scatter(seed, i) * 95
-      draw(x, y - height, width - 6, height, i)
-      x += width
-    }
-  }
-}
-
-const drawLost = (g: Graphics, seed: number) => {
-  g.rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(GREY_WALL)
-  forEachBook(seed, (x, y, w, h, i) => {
-    g.rect(x, y, w, h).fill(GREY_BOOKS[i % GREY_BOOKS.length])
-    // Strokes of charcoal.
-    for (let line = 14; line < h; line += 24) {
-      g.moveTo(x + 6, y + line)
-        .lineTo(x + w - 6, y + line - 12)
-        .stroke({ color: "#3f3e45", width: 3, alpha: 0.35 })
-    }
-  })
-}
-
-const drawPainted = (g: Graphics, seed: number) => {
-  g.rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(WALL)
-  forEachBook(seed, (x, y, w, h, i) => {
-    const color = BOOK_COLORS[Math.floor(scatter(i, seed + 7) * 6)]
-    g.rect(x, y, w, h).fill({ color, alpha: 0.62 })
-    g.rect(x + 8, y + 20, w - 16, 8).fill({ color: "#fff3cf", alpha: 0.6 })
-  })
-}
-
-const DOT = 26
-
-const drawDots = (g: Graphics, seed: number) => {
-  forEachBook(seed, (x, y, w, h, i) => {
-    const color = BOOK_COLORS[Math.floor(scatter(i, seed + 7) * 6)]
-    for (let down = DOT / 2; down < h; down += DOT) {
-      for (let across = DOT / 2; across < w; across += DOT) {
-        const size = 7 + scatter(across + x, down + y) * 5
-        g.circle(x + across, y + down, size).fill(color)
-      }
-    }
-  })
-}
-
-/** What the hero stands on, clear to see at every stage. */
-const drawGround = (g: Graphics, { grid }: Room) => {
+/** What can be stood on, until the glass is there. */
+const drawGround = (g: Graphics, grid: Grid) => {
+  g.clear().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill("#0d0c26")
   grid.forEach((cells, row) =>
     cells.forEach((cell, column) => {
       const x = column * CELL
       const y = row * CELL
       if (cell === "solid") {
-        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill("#4a3f4d")
-        if (row > 0 && grid[row - 1][column] !== "solid") {
-          g.rect(x, y, CELL + 0.5, 12).fill("#f0dfb4")
-          g.rect(x, y + 12, CELL + 0.5, 5).fill(INK)
-        }
+        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill("#17143a")
+        const isTop = row > 0 && grid[row - 1][column] !== "solid"
+        if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
-        g.rect(x, y, CELL + 0.5, 18).fill(INK)
-        g.rect(x, y, CELL + 0.5, 11).fill("#e2b56a")
+        g.rect(x, y + 2, CELL + 0.5, 14).fill("#c99a35")
       } else if (cell === "spikes") {
-        for (let tip = 0; tip < 3; tip += 1) {
-          const left = x + tip * 20
-          g.poly([left, y + CELL, left + 10, y + 14, left + 20, y + CELL])
-            .fill("#f4f0e6")
-            .stroke({ color: INK, width: 3, join: "round" })
-        }
+        g.poly([x, y + CELL, x + CELL / 2, y + 18, x + CELL, y + CELL])
+        g.fill("#c92c55")
       }
     }),
   )
 }
 
+type Shown = {
+  run: Run
+  at: number
+  grid: Grid
+  key: string
+  painted: Painted | null
+  alight: Alight | null
+  /** How many of the fallen have been seen to fall. */
+  fallen: number
+  isClear: boolean
+  level: number
+  /** How much of the glass is seen. */
+  part: number
+}
+
 export const createRoomView = (): RoomView => {
   const view = new Container()
-  let shown: { run: Run; at: number; grid: Room["grid"] } | null = null
-  let dots = new Graphics()
-  let dotsMask = new Graphics()
-  let painted = new Graphics()
-  let paintedMask = new Graphics()
-  /** How far the color has spread from each place, in the order they fell. */
-  let spread: number[] = []
-  let paint = 0
-  /** Where the paint runs from: the last place to fall. */
-  let source = { x: 0, y: 0 }
+  const ground = new Graphics()
+  const surface = new Container()
+  const note = words("", STAGE_WIDTH / 2, 1040, { hasEdge: true })
+  note.style.fill = "#fff8e4"
+  note.visible = false
+  const hush = createHush()
+  view.addChild(ground, surface, hush.view, note)
 
-  const drawSpread = ({ fallen }: Room) => {
-    dotsMask.clear()
-    fallen.forEach(({ x, y }, i) => dotsMask.circle(x, y, spread[i]))
-    if (fallen.length > 0) dotsMask.fill("white")
-    dots.visible = fallen.length > 0
-    paintedMask.clear().circle(source.x, source.y, paint).fill("white")
-    painted.visible = paint > 0
+  const glass = createGlassFilter()
+  /** It shows the light larger if that was worked out for fewer pixels. */
+  const enlarge = new AlphaFilter({ alpha: 1 })
+  enlarge.clipToViewport = false
+  surface.filterArea = new Rectangle(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
+  surface.visible = false
+
+  const painters = createPainters()
+  const quality = createQuality(localStorage)
+  const lights = createLights()
+  const sources = new Map<string, RoomSources>()
+  /** The maps that the graphics card doesn't have yet. */
+  let toUpload: RoomSources[keyof RoomSources][] = []
+  let shown: Shown | null = null
+  let seed = 0
+  let time = 0
+  let noteSteps = 0
+
+  /** The rooms behind the doors, and the one that the filter shows. */
+  let nextKeys: string[] = []
+  let boundKey = ""
+
+  const sourcesOf = (key: string, painted: Painted) => {
+    const known = sources.get(key)
+    if (known) return known
+    const made = createRoomSources(painted)
+    sources.set(key, made)
+    toUpload.push(...Object.values(made))
+    return made
   }
 
-  const build = (run: Run) => {
-    const room = run.rooms[run.at]
-    for (const child of view.removeChildren()) child.destroy()
-    dots = new Graphics()
-    dotsMask = new Graphics()
-    painted = new Graphics()
-    paintedMask = new Graphics()
-    const lost = new Graphics()
-    const lasting = new Graphics()
-    const ground = new Graphics()
-    drawLost(lost, run.at)
-    drawDots(lasting, run.at)
-    // What has lasted from the runs before is a haze of dots over all of it.
-    lasting.alpha = room.startColor * 1.2
-    drawDots(dots, run.at)
-    dots.mask = dotsMask
-    drawPainted(painted, run.at)
-    painted.mask = paintedMask
-    drawGround(ground, room)
-    view.addChild(lost, lasting, dots, dotsMask, painted, paintedMask, ground)
-    // What was restored before the hero came back is there at once.
-    spread = room.fallen.map(() => SPREAD_REACH)
-    const isRestored = room.color >= 1 && room.lostFoes > 0
-    paint = isRestored ? PAINT_REACH : 0
-    source = { x: run.hero.x, y: run.hero.y }
-    drawSpread(room)
+  /** Has the rooms around painted, and forgets those that are far from here. */
+  const lookAhead = (run: Run) => {
+    const plans = roomsAround(run, PAINT_AHEAD).map((room) =>
+      planOf(run, seed, room),
+    )
+    painters.want(plans)
+    const near = new Set(
+      roomsAround(run, 1).map((room) => keyOf(planOf(run, seed, room))),
+    )
+    nextKeys = [...near]
+    for (const [key, made] of sources) {
+      // The filter holds on to the last one until it has the next.
+      if (near.has(key) || key === boundKey) continue
+      for (const source of Object.values(made)) source.destroy()
+      toUpload = toUpload.filter((source) => !source.destroyed)
+      sources.delete(key)
+    }
   }
+  const enter = (run: Run) => {
+    if (shown?.run !== run) {
+      painters.forget()
+      seed = castleSeed(run)
+    }
+    const { grid, fallen, color } = run.rooms[run.at]
+    const isClear = color >= 1 && fallen.length > 0
+    shown = {
+      run,
+      at: run.at,
+      grid,
+      key: keyOf(planOf(run, seed, run.at)),
+      painted: null,
+      alight: null,
+      fallen: fallen.length,
+      isClear,
+      level: isClear ? 1 : FIGHT_LEVEL,
+      part: 0,
+    }
+    drawGround(ground, grid)
+    ground.visible = true
+    surface.visible = false
+    lookAhead(run)
+    show(run, shown)
+    // It was ready when the hero came: then there is nothing to fade in.
+    if (shown.painted) shown.part = 1
+  }
+
+  /** Shows the glass as soon as it is painted. */
+  const show = (run: Run, now: Shown) => {
+    const painted = painters.get(now.key)
+    if (!painted || now.painted) return
+    const { fallen, startColor } = run.rooms[run.at]
+    const alight = createAlight(painted, startColor)
+    now.painted = painted
+    now.alight = alight
+    // What came alight before the hero was here is so at once.
+    for (const { x, y } of fallen.slice(0, now.fallen)) {
+      alight.settle(x, y, now.isClear ? Infinity : SPREAD_REACH)
+    }
+    glass.showRoom(sourcesOf(now.key, painted), painted.sun)
+    boundKey = now.key
+    glass.showAlight(alight)
+    surface.visible = true
+  }
+
+  const spread = (run: Run, now: Shown, alight: Alight) => {
+    const { fallen, color } = run.rooms[run.at]
+    for (const { x, y } of fallen.slice(now.fallen)) {
+      alight.spread(x, y, SPREAD_REACH)
+    }
+    now.fallen = fallen.length
+    if (now.isClear || color < 1) return
+    now.isClear = true
+    const { x, y } = fallen.at(-1) ?? run.hero
+    alight.spread(x, y, Infinity)
+  }
+
+  /** Where the stage is on the screen, and for how many pixels to work it out. */
+  const fitScreen = ({ resolution }: Renderer) => {
+    const corner = view.toGlobal({ x: 0, y: 0 })
+    const scale =
+      (view.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
+    const chosen = quality.quality()
+    const wide = STAGE_WIDTH * scale
+    const fitting = Math.min(resolution, MOST_WIDTH[chosen] / wide)
+    const filter = glass.filters[chosen]
+    const isEnlarged = fitting < resolution
+    filter.resolution = fitting
+    enlarge.resolution = fitting
+    const filters = isEnlarged ? [filter, enlarge] : [filter]
+    if (
+      surface.filters?.length !== filters.length ||
+      surface.filters[0] !== filter
+    ) {
+      surface.filters = filters
+    }
+    // Pixi begins a filter at a whole pixel.
+    const from = (at: number) => Math.floor(at * fitting) / fitting - at
+    glass.setFrame(from(corner.x), from(corner.y), scale)
+  }
+
+  view.onRender = (renderer: Renderer) => {
+    if (!surface.visible) return
+    fitScreen(renderer)
+    // One map in a frame is little enough not to be felt.
+    const next = toUpload.shift()
+    if (next) renderer.texture.initSource(next)
+    else quality.frame(performance.now())
+  }
+
+  addEventListener("keydown", ({ code, repeat }) => {
+    if (code !== "KeyG" || repeat) return
+    quality.chooseNext()
+    note.text = `Light: ${quality.choice()}`
+    noteSteps = NOTE_STEPS
+  })
 
   return {
     view,
     step(run) {
-      const room = run.rooms[run.at]
-      const { grid, fallen } = room
+      time += 1
+      noteSteps = Math.max(0, noteSteps - 1)
+      note.visible = noteSteps > 0
+      const { grid } = run.rooms[run.at]
       if (shown?.run !== run || shown.at !== run.at || shown.grid !== grid) {
-        build(run)
-        shown = { run, at: run.at, grid }
+        enter(run)
       }
-      let isMoving = false
-      fallen.forEach((_, i) => {
-        const now = spread[i] ?? 0
-        spread[i] = Math.min(SPREAD_REACH, now + SPREAD_SPEED)
-        if (spread[i] !== now) isMoving = true
-      })
-      if (room.color >= 1 && paint < PAINT_REACH) {
-        if (paint === 0) source = fallen.at(-1) ?? source
-        paint = Math.min(PAINT_REACH, paint + PAINT_SPEED)
-        isMoving = true
+      if (!shown) return
+      show(run, shown)
+      hush.step(run)
+      lights.step(run)
+      for (const key of nextKeys) {
+        const painted = sources.has(key) ? undefined : painters.get(key)
+        if (painted) sourcesOf(key, painted)
       }
-      if (isMoving) drawSpread(room)
+      const { alight, painted } = shown
+      if (!alight || !painted) return
+      spread(run, shown, alight)
+      if (alight.step()) glass.showAlight(alight)
+      if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
+      shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
+      ground.visible = shown.part < 1
+      glass.setMood(time / 60, shown.level, shown.part)
+      glass.setLights(lights.all(run, painted.lamps, time))
     },
   }
 }

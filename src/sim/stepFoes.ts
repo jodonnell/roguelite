@@ -1,6 +1,7 @@
-import { createBody, moveBody } from "./body"
+import { boxOf, createBody, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { CELL, type Grid } from "./grid"
 import type { Run } from "./state"
 
 const GRAVITY = 1.2
@@ -32,23 +33,48 @@ export const createFoe = (
     mood: "idle",
     moodSteps: 0,
     attack: "",
+    behindSteps: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    safeSteps: 0,
+    isWarded: false,
+    purse: 0,
     hitWall: false,
   }
 }
 
-/** Puts foes back where they belong, as if they had never seen the hero. */
+/**
+ * Puts foes back where they belong, as if they had never seen the hero. But what
+ * they have taken from it they keep.
+ */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY }) =>
-    createFoe(kind, id, homeX, homeY),
-  )
+  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
+    ...createFoe(kind, id, homeX, homeY),
+    purse,
+  }))
+
+/** Keeps a foe off the edge of its room. Doors are for heroes. */
+const keepInside = (foe: Foe, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(foe)
+  const width = (grid[0].length - 1) * CELL
+  const height = (grid.length - 1) * CELL
+  if (left < CELL || right > width) {
+    foe.x += left < CELL ? CELL - left : width - right
+    foe.vx = 0
+    foe.hitWall = true
+  }
+  if (top < CELL || bottom > height) {
+    foe.y += top < CELL ? CELL - top : height - bottom
+    foe.vy = 0
+  }
+}
 
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
     const kind = kindOf(foe.kind)
+    foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
@@ -59,5 +85,6 @@ export const stepFoes = (run: Run) => {
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
+    keepInside(foe, grid)
   }
 }

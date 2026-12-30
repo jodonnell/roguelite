@@ -1,0 +1,203 @@
+import { type Cut, whole } from "./cuts"
+import { scatter } from "./noise"
+import { type Points, soften, type Spans, spansOf } from "./shapes"
+
+/** A number for all of a shape, or for each pane by where its middle is. */
+type Amount = number | ((x: number, y: number) => number)
+
+export type Glass = Readonly<{
+  colors: readonly string[]
+  /** How bright it is once it is lit: 1 is a clear window. */
+  light?: Amount
+  /** How much of that is left while it is unlit. */
+  unlit?: number
+  cut?: Cut
+  /** How wide the lead is around the shape, and between its panes. */
+  lead?: number
+  inner?: number
+  /** Whether its outline goes softly through its points. */
+  isSoft?: boolean
+  /** From 0, as uneven as old glass, to 1, as even as enamel. */
+  even?: number
+  /** Whether it throws colored light into the room. */
+  shines?: boolean
+}>
+
+type Pane = {
+  /** From 0 to 1. */
+  color: readonly [number, number, number]
+  light: number
+  unlit: number
+  shape: number
+  lead: number
+  inner: number
+  even: number
+  shines: boolean
+  /** The middle of it. */
+  x: number
+  y: number
+  size: number
+}
+
+type Shape = Readonly<{
+  spans: Spans
+  glass: Glass
+  /** What its cut and its light are asked with. */
+  place: Place
+}>
+
+/** Where the shapes of a picture go, and what they are seen through. */
+type Place = Readonly<{ x: number; y: number; scale: number; clip?: Spans }>
+
+export type Cutter = (points: Points, glass: Glass) => void
+
+const STAGE: Place = { x: 0, y: 0, scale: 1 }
+
+const NOTHING: Pane = {
+  color: [0, 0, 0],
+  light: 0,
+  unlit: 1,
+  shape: 0,
+  lead: 0,
+  inner: 0,
+  even: 1,
+  shines: false,
+  x: 0,
+  y: 0,
+  size: 1,
+}
+
+const readColor = (color: string) =>
+  [1, 3, 5].map((from) => parseInt(color.slice(from, from + 2), 16) / 255)
+
+/** How many panes there may be: their numbers are 12 bits long. */
+export const MOST_PANES = 4096
+
+export type Panes = Readonly<{
+  /** The number of the pane at each point. */
+  ids: Uint16Array
+  /** How many points there are across and down. */
+  width: number
+  height: number
+  list: readonly Pane[]
+}>
+
+const intersect = (a: readonly number[], b: readonly number[]): number[] => {
+  const found: number[] = []
+  for (let i = 0; i < a.length; i += 2) {
+    for (let j = 0; j < b.length; j += 2) {
+      const from = Math.max(a[i], b[j])
+      const to = Math.min(a[i + 1], b[j + 1])
+      if (to > from) found.push(from, to)
+    }
+  }
+  return found
+}
+
+/** Glass is laid on it shape by shape, each over those before. */
+export const createSheet = (width: number, height: number) => {
+  const shapes: Shape[] = []
+
+  const cutterAt =
+    (place: Place): Cutter =>
+    (points, glass) => {
+      const { x, y, scale } = place
+      const placed = (glass.isSoft ? soften(points) : points).map(
+        (value, i) => value * scale + (i % 2 ? y : x),
+      )
+      shapes.push({ spans: spansOf(placed), glass, place })
+    }
+
+  return {
+    cut: cutterAt(STAGE),
+    cutterAt,
+    /** Lays any shape that is known only row by row. */
+    lay: (spans: Spans, glass: Glass) =>
+      shapes.push({ spans, glass, place: STAGE }),
+    /** Cuts it all into panes, with `fine` points to a pixel each way. */
+    cutPanes(fine: number): Panes {
+      const across = width * fine
+      const down = height * fine
+      const ids = new Uint16Array(across * down)
+      const list: Pane[] = [{ ...NOTHING }]
+
+      const addPane = (shape: Shape, number: number, key: number) => {
+        const { colors, lead = 5, inner = 2.6, even = 0 } = shape.glass
+        const { scale } = shape.place
+        const color = readColor(
+          colors[Math.floor(scatter(number, key) * colors.length)],
+        )
+        const tint = 0.86 + 0.28 * scatter(key, number + 5)
+        const [red, green, blue] = color.map((value) => value * tint)
+        return (
+          list.push({
+            ...NOTHING,
+            color: [red, green, blue],
+            unlit: shape.glass.unlit ?? 0.5,
+            shape: number,
+            // Lead is as thick in a small window: thinner, it would flicker.
+            lead: lead * Math.max(0.75, scale),
+            inner: inner * Math.max(0.8, scale),
+            even,
+            shines: shape.glass.shines ?? false,
+            size: 0,
+          }) - 1
+        )
+      }
+
+      // From the front to the back, so that no point is worked out twice.
+      for (let number = shapes.length; number > 0; number -= 1) {
+        const shape = shapes[number - 1]
+        const { spans, glass, place } = shape
+        const { cut = whole } = glass
+        const panes = new Map<number, number>()
+        const top = Math.max(0, Math.floor(spans.top * fine))
+        const bottom = Math.min(down, Math.ceil(spans.bottom * fine))
+        for (let row = top; row < bottom; row += 1) {
+          const y = (row + 0.5) / fine
+          const parts = place.clip
+            ? intersect(spans.at(y), place.clip.at(y))
+            : spans.at(y)
+          const localY = (y - place.y) / place.scale
+          for (let part = 0; part < parts.length; part += 2) {
+            const from = Math.max(0, Math.round(parts[part] * fine))
+            const to = Math.min(across, Math.round(parts[part + 1] * fine))
+            let key = NaN
+            let id = 0
+            for (let column = from; column < to; column += 1) {
+              const i = row * across + column
+              if (ids[i] !== 0) continue
+              const x = (column + 0.5) / fine
+              const now = cut((x - place.x) / place.scale, localY)
+              if (now !== key) {
+                key = now
+                id = panes.get(key) ?? addPane(shape, number, key)
+                panes.set(key, id)
+              }
+              ids[i] = id
+              const pane = list[id]
+              pane.x += x
+              pane.y += y
+              pane.size += 1
+            }
+          }
+        }
+        const { light = 0.5 } = glass
+        for (const id of panes.values()) {
+          const pane = list[id]
+          pane.x /= pane.size
+          pane.y /= pane.size
+          pane.light =
+            typeof light === "number"
+              ? light
+              : light(
+                  (pane.x - place.x) / place.scale,
+                  (pane.y - place.y) / place.scale,
+                )
+        }
+      }
+      return { ids, width: across, height: down, list }
+    },
+  }
+}
+export type Sheet = ReturnType<typeof createSheet>

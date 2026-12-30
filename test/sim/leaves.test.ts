@@ -81,6 +81,8 @@ describe("a leaf", () => {
     const { at } = run
     const [side, next] = Object.entries(run.castle.rooms[at].exits)[0]
     playUntil(run, isOnFloor)
+    // No foe is to throw the hero back out of there.
+    run.rooms[next].foes = []
     enterRoom(run, next, OPPOSITE[side as Side])
     play(run, {}, 300)
     enterRoom(run, at, side as Side)

@@ -24,11 +24,19 @@ export type Foe = Body & {
   moodSteps: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
+  /** For how many steps the hero has been behind it, if it minds. */
+  behindSteps: number
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** Steps for which nothing can hurt it, and its touch does no harm. */
+  safeSteps: number
+  /** The next blow does nothing but break the ward. */
+  isWarded: boolean
+  /** The hero's gold that it has on it. */
+  purse: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
 }
@@ -45,12 +53,22 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** Whether its touch does nothing now. */
+  isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while it lives, and the run is won when it falls. */
   isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
+  /** The part of its gold that a hero loses when this touches it. */
+  steals?: number
+  /** What it falls apart into. The room isn't clear until these fall too. */
+  splitsInto?: Readonly<{ kind: FoeName; count: number }>
+  /** Whether a blow that goes this way does nothing to it now. */
+  guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /** How long its moods last now, as a part of what they usually do. */
+  pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
   act: (foe: Foe, run: Run) => void
 }>
@@ -73,6 +91,20 @@ export const wayToHero = (foe: Foe, { hero }: Run) => {
   const x = hero.x - foe.x
   const y = hero.y - hero.height / 2 - (foe.y - foe.height / 2)
   return { x, y, distance: Math.hypot(x, y) }
+}
+
+/** Flies a way that is this long, slower as it gets there. */
+export const flyBy = (
+  foe: Foe,
+  x: number,
+  y: number,
+  topSpeed: number,
+  acceleration: number,
+) => {
+  const distance = Math.hypot(x, y) || 1
+  const speed = Math.min(topSpeed, distance / 20)
+  foe.vx += ((x / distance) * speed - foe.vx) * acceleration
+  foe.vy += ((y / distance) * speed - foe.vy) * acceleration
 }
 
 /** Walks to and fro, and turns at walls and ledges. */
