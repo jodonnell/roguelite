@@ -59,8 +59,9 @@ called `glass/paintPart.ts`. They come from the same recipe.
 - **A hero:** export a `HeroGlass` from its file, as `bellguard.ts` does. Only a body and a weapon are
   needed: parts that it doesn't have are left out. `anatomy` says where it differs from the bellguard: its scale, hips, neck, eyes,
   shoulders, arms and cape. Poses, trail and splinters come with it.
-- **Its moves:** `moves` says what it does otherwise than the bellguard. Its `swings` have a wind-up, where each cut ends, and how fast it gets there. The times come from the rules. If a hero
-  cuts twice and says nothing, the second cut whirls round into the next swing's.
+- **Its moves:** `moves` says what it does otherwise than the bellguard. Its `swings` have a wind-up, where each cut ends, and
+  how fast it gets there. The times come from the rules. If a hero cuts twice and says nothing, the second cut whirls round into
+  the next swing's.
 - **A foe:** `createPart(glass)` for stiff parts and `createRibbon` for bending ones. `createPoser` leads from any pose into the
   next. `createDrag` makes a cape, a tail or a lid come late: it only wants a speed. `createShards` and `createStreaks` know
   nothing of heroes either.
