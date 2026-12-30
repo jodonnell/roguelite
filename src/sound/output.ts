@@ -1,3 +1,4 @@
+import { MOST_VOLUME, type Volume } from "@/src/session/volume"
 import type { Synth } from "./synth"
 
 /** Where sounds go in. Some of each echoes in the castle's halls. */
@@ -43,6 +44,8 @@ export const createOutput = (context: BaseAudioContext): Output => {
   limit.release.value = 0.14
   limit.connect(context.destination)
   const all = context.createGain()
+  // It is silent until it is told how loud to be.
+  all.gain.value = 0
   all.connect(limit)
 
   const hall = context.createConvolver()
@@ -64,6 +67,20 @@ export const createOutput = (context: BaseAudioContext): Output => {
     effects: busWith(1, EFFECTS_ECHO),
     music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
+}
+
+/** Squared, as each step then sounds about as large as the last. */
+const gainOf = (level: number) => (level / MOST_VOLUME) ** 2
+const TURN_SECONDS = 0.03
+
+export const turnTo = (
+  { all, music }: Output,
+  { levels, isMuted }: Pick<Volume, "levels" | "isMuted">,
+) => {
+  const now = all.context.currentTime
+  const loud = isMuted ? 0 : gainOf(levels.all)
+  all.gain.setTargetAtTime(loud, now, TURN_SECONDS)
+  music.gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
 }
 
 /** A place to make one sound now, from -1, the left edge, to 1, the right one. */

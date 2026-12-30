@@ -1,9 +1,10 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
+import type { Volume } from "@/src/session/volume"
 import { createListener } from "./cues"
 import { createConductor } from "./music/conductor"
 import { scoreOf } from "./music/score"
-import { createOutput, type Output, synthAt } from "./output"
+import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
 
 type Sound = Readonly<{
@@ -42,7 +43,7 @@ const createBand = (context: AudioContext, { music }: Output) => {
 }
 
 /** Makes all that is heard. Until a key is pressed, a browser lets nothing out. */
-export const createSound = (game: Game): Sound => {
+export const createSound = (game: Game, volume: Volume): Sound => {
   const listen = createListener(game)
   let context: AudioContext | null = null
   let output: Output | null = null
@@ -55,6 +56,7 @@ export const createSound = (game: Game): Sound => {
       context = new AudioContext({ latencyHint: "interactive" })
       output = createOutput(context)
       band = createBand(context, output)
+      turnTo(output, volume)
     }
     // It may be refused if this was no key, but a gamepad: the next may do.
     if (context.state !== "running") context.resume().catch(() => {})
@@ -75,6 +77,10 @@ export const createSound = (game: Game): Sound => {
       const cues = listen(now, buttons)
       // While it sleeps its clock stands still, and all would sound at once later.
       if (!context || !output || context.state !== "running") return
+      if (volume.sinceChange === 0) {
+        turnTo(output, volume)
+        playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
+      }
       for (const cue of cues) {
         playCue(synthAt(context, output, cue.side), cue)
         if (cue.type === "heroHurt") band?.dip()
