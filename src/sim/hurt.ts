@@ -69,6 +69,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
     Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
   for (let i = 0; i < count; i += 1) {
     const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
+    // They go back to where the whole was at home, which is clear of the doors.
+    const apart = (foe.width - part.width) / Math.max(1, count - 1)
+    part.homeX = foe.homeX - (foe.width - part.width) / 2 + i * apart
+    part.homeY = foe.homeY
     part.vx = direction * (i + 1) * SPLIT_APART
     part.vy = -SPLIT_UP
     part.stunSteps = STUN_STEPS

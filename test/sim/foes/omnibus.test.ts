@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
@@ -76,6 +78,22 @@ describe("the omnibus", () => {
     fell(run)
     play(run, {}, 14)
     expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("has its leaflets wait where it was at home, not where it fell", () => {
+    const run = runIn(ROOM)
+    const book = bookOf(run)
+    const home = boxOf(book)
+    book.x = 2 * CELL
+    fell(run)
+    const back = sendHome(roomOf(run).foes)
+    expect(new Set(back.map(({ x }) => x)).size).toBe(back.length)
+    for (const leaflet of back) {
+      const { left, right, bottom } = boxOf(leaflet)
+      expect(left).toBeGreaterThanOrEqual(home.left)
+      expect(right).toBeLessThanOrEqual(home.right)
+      expect(bottom).toBe(home.bottom)
+    }
   })
 
   it("holds its room until the last leaflet has fallen", () => {
