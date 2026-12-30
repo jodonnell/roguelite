@@ -8,6 +8,7 @@ import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createStory } from "./story"
 import { createThingsView } from "./things"
 
 type View = Readonly<{
@@ -26,6 +27,7 @@ export const createView = ({ root }: Stage): View => {
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud()
+  const story = createStory()
   const screens = createScreens()
   /** It covers a room for a moment when the hero comes in. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -34,7 +36,7 @@ export const createView = ({ root }: Stage): View => {
   const world = new Container({
     children: [room.view, things.view, foes.view, hero.view, effects.view],
   })
-  const run = new Container({ children: [world, veil, hud.view] })
+  const run = new Container({ children: [world, veil, hud.view, story.view] })
   root.addChild(run, screens.view)
 
   return {
@@ -49,6 +51,7 @@ export const createView = ({ root }: Stage): View => {
       foes.step(now)
       hero.step(now)
       effects.step(now)
+      story.step(now)
     },
     draw(game, alpha) {
       const { screen } = game
