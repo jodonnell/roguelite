@@ -13,12 +13,16 @@ import { honeyCellar } from "./honeyCellar"
 import { inkDrip } from "./inkDrip"
 import { longShelves } from "./longShelves"
 import { lowGallery } from "./lowGallery"
+import { pageWell } from "./pageWell"
+import { paperBridge } from "./paperBridge"
 import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { threeLofts } from "./threeLofts"
+import { toadstools } from "./toadstools"
+import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
 import type { RoomTemplate } from "./template"
 
@@ -39,12 +43,16 @@ export const rooms = {
   inkDrip,
   longShelves,
   lowGallery,
+  pageWell,
+  paperBridge,
   porch,
   ribbonShelves,
   spikeWell,
   splitPantry,
   sunkenKitchen,
   threeLofts,
+  toadstools,
+  toothyPassage,
   twinTowers,
 } satisfies Record<string, RoomTemplate>
 
