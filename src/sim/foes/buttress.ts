@@ -54,7 +54,9 @@ export const buttress: FoeKind = {
           break
         }
         const isAhead = x * foe.facing > 0
-        if (!isAhead && foe.moodSteps > TURN_STEPS) {
+        foe.behindSteps = isAhead ? 0 : foe.behindSteps + 1
+        if (foe.behindSteps > TURN_STEPS) {
+          foe.behindSteps = 0
           turnToHero(foe, run)
           setMood(foe, "idle")
         }
@@ -67,6 +69,7 @@ export const buttress: FoeKind = {
         break
       }
       case "windup":
+        foe.behindSteps = 0
         foe.vx = 0
         if (foe.moodSteps >= WINDUP_STEPS) setMood(foe, "strike")
         break

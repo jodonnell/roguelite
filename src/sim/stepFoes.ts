@@ -33,6 +33,7 @@ export const createFoe = (
     mood: "idle",
     moodSteps: 0,
     attack: "",
+    behindSteps: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,

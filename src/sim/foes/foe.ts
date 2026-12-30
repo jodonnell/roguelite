@@ -24,6 +24,8 @@ export type Foe = Body & {
   moodSteps: number
   /** Which attack its mood belongs to, if it has more than one. */
   attack: string
+  /** For how many steps the hero has been behind it, if it minds. */
+  behindSteps: number
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number

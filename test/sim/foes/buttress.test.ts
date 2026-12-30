@@ -66,7 +66,8 @@ describe("the buttress", () => {
 
   it("turns to a hero behind it, but not at once", () => {
     const run = runIn(ROOM)
-    play(run, {}, 5)
+    // It has been looking at the hero for long before.
+    goatOf(run).moodSteps = 1000
     standBy(run, "back")
     const { facing } = goatOf(run)
     play(run, {}, 10)
