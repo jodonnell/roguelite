@@ -194,6 +194,25 @@ const SOUNDS: {
     chimes(later(synth, 0.17), ["F5", "A5", "C6"], 0.07, 0.17)
   },
 
+  rustle(synth, { length }) {
+    // It crackles until it tears, and the shorter it is, the higher.
+    const pitch = 1500 / Math.sqrt(length)
+    for (let i = 0; i < 8; i += 1) {
+      const from = vary(pitch + i * 110, 0.2)
+      const shape = { after: i * 0.075, length: 0.045, loud: 0.09 + i * 0.012 }
+      noise(synth, { from, q: 1.6, ...shape })
+    }
+  },
+  tear(synth, { length }) {
+    const from = 4200 / Math.sqrt(length)
+    const rip = { attack: 0.03, length: 0.17, loud: 0.26, q: 0.9 }
+    noise(synth, { from, to: from * 0.4, ...rip })
+    // The halves flap down.
+    for (const after of [0.2, 0.3, 0.42]) {
+      noise(synth, { from: 700, after, length: 0.05, loud: 0.09 })
+    }
+  },
+
   // Rooms.
   room(synth) {
     // A large page turns.
