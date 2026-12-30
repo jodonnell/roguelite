@@ -28,6 +28,8 @@ export type Foe = Body & {
   behindSteps: number
   /** How often the hero has bounced on it since it last stood. */
   bounces: number
+  /** How often it has cracked further, if it does. */
+  cracks: number
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number

@@ -38,33 +38,89 @@ describe("the tollcrab", () => {
     }
   })
 
-  it("has several attacks, and never the same twice in a row", () => {
-    const run = atBoss()
+  /** Takes so much of its health that it has cracked this often. */
+  const crackTo = (run: Run, cracks: number) => {
+    const boss = bossOf(run)
+    while (boss.cracks < cracks) {
+      boss.health -= tollcrab.health / 50
+      watch(run, 1, () => {})
+    }
+    playUntil(run, () => boss.mood === "idle", {}, 400)
+    return boss
+  }
+  /** All that it begins in so many steps, in turn. */
+  const attacksOf = (run: Run, steps: number) => {
     const attacks: string[] = []
     let last = ""
-    watch(run, 4000, () => {
+    watch(run, steps, () => {
       const { mood, attack } = bossOf(run)
       if (mood === "windup" && last !== "windup") attacks.push(attack)
       last = mood
     })
+    return attacks
+  }
+
+  it("has several attacks, and never the same twice in a row", () => {
+    const attacks = attacksOf(atBoss(), 4000)
     expect(new Set(attacks)).toEqual(new Set(["toll", "scuttle", "peal"]))
     attacks.forEach((attack, i) => expect(attack).not.toBe(attacks[i - 1]))
   })
 
-  it("tells how much shorter its wind-ups are once it hurries", () => {
-    const windupSteps = (health: number) => {
+  it("cracks twice as it loses its health, and stands open each time", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    boss.mood = "windup"
+    boss.attack = "toll"
+    const cracked: number[] = []
+    while (boss.health > tollcrab.health / 50) {
+      boss.health -= tollcrab.health / 50
+      const before = boss.cracks
+      watch(run, 1, () => {
+        if (!run.events.some(({ type }) => type === "crack")) return
+        cracked.push(boss.health / tollcrab.health)
+        expect(boss.cracks).toBe(before + 1)
+        expect(boss.mood).toBe("rest")
+      })
+    }
+    expect(cracked).toHaveLength(2)
+    expect(cracked[0]).toBeGreaterThan(0.5)
+    expect(cracked[1]).toBeLessThan(0.5)
+  })
+
+  it("tells how much shorter its wind-ups are with each crack", () => {
+    const windupSteps = (cracks: number) => {
       const run = atBoss()
-      const boss = bossOf(run)
-      Object.assign(boss, { health, mood: "windup", attack: "toll" })
+      const boss = crackTo(run, cracks)
+      Object.assign(boss, { mood: "windup", moodSteps: 0, attack: "scuttle" })
       let steps = 0
       while (boss.mood === "windup") watch(run, 1, () => (steps += 1))
-      return { steps, pace: tollcrab.pace?.(boss) }
+      return { steps, pace: tollcrab.pace?.(boss) ?? 1 }
     }
-    const calm = windupSteps(tollcrab.health)
-    const hurried = windupSteps(tollcrab.health / 2 - 1)
+    const [calm, hurried, wild] = [0, 1, 2].map(windupSteps)
     expect(calm.pace).toBe(1)
     expect(hurried.steps).toBeLessThan(calm.steps)
-    expect(hurried.steps).toBe(Math.ceil(calm.steps * (hurried.pace ?? 1)))
+    expect(wild.steps).toBeLessThan(hurried.steps)
+    expect(wild.steps).toBe(Math.ceil(calm.steps * wild.pace))
+  })
+
+  it("creeps nearer at first, then keeps its distance, then hops nearer", () => {
+    /** How much nearer it gets, and whether it leaves the floor for it. */
+    const gait = (cracks: number, distance: number) => {
+      const run = atBoss()
+      const boss = crackTo(run, cracks)
+      boss.x = (ROOM_COLUMNS * CELL) / 2
+      Object.assign(run.hero, { x: boss.x - distance, vx: 0 })
+      Object.assign(boss, { mood: "idle", moodSteps: 0, vx: 0 })
+      let isUp = false
+      watch(run, 20, () => (isUp ||= !boss.isGrounded))
+      return { nearer: distance - (boss.x - run.hero.x), isUp }
+    }
+    expect(gait(0, 4 * CELL).nearer).toBeGreaterThan(0)
+    expect(gait(0, 4 * CELL).isUp).toBe(false)
+    expect(gait(1, 4 * CELL).nearer).toBeLessThan(0)
+    expect(gait(1, 12 * CELL).nearer).toBeGreaterThan(0)
+    expect(gait(2, 6 * CELL).nearer).toBeGreaterThan(0)
+    expect(gait(2, 6 * CELL).isUp).toBe(true)
   })
 
   it("tolls waves along the floor, which a jump clears", () => {

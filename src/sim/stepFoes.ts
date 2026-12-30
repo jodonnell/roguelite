@@ -35,6 +35,7 @@ export const createFoe = (
     attack: "",
     behindSteps: 0,
     bounces: 0,
+    cracks: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,

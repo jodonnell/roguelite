@@ -249,6 +249,10 @@ export const createEffects = (): Effects => {
         burst(event, 26, DUST, { vy: -6, speed: 14, size: 13 })
         shakeBy(26)
         break
+      case "crack":
+        burst(event, 40, ["#e0ad4c", "#fff3cf"], { speed: 15, size: 14 })
+        shakeBy(MOST_SHAKE)
+        break
       case "room":
         bits = []
         rings = []

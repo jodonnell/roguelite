@@ -87,7 +87,7 @@ describe("what is heard of a run", () => {
     enterRoom(run, run.castle.boss, "left")
     listen(game, NO_BUTTONS)
     const [boss] = hereOf(run).foes
-    boss.health = 1
+    boss.cracks = 1
     boss.mood = "windup"
     const cues = listen(game, NO_BUTTONS)
     const warning = cues.find((cue) => cue.type === "foeWindup")
