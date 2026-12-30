@@ -9,6 +9,8 @@ const createWindow = () => {
     height: 720,
     webPreferences: {
       sandbox: false,
+      // Sound may begin with a gamepad's button, which a browser doesn't count.
+      autoplayPolicy: "no-user-gesture-required",
     },
   })
 
