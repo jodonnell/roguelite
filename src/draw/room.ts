@@ -4,6 +4,7 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
+  RendererType,
 } from "pixi.js"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -119,6 +120,8 @@ export const createRoomView = (): RoomView => {
   let boundKey = ""
   /** The rooms of this run that have been alight: they stay so. */
   const litRooms = new Set<number>()
+  /** Only WebGL can show the glass. */
+  let isPlain = false
 
   const sourcesOf = (key: string, painted: Painted) => {
     const known = sources.get(key)
@@ -179,7 +182,7 @@ export const createRoomView = (): RoomView => {
   /** Shows the glass as soon as it is painted. */
   const show = (run: Run, now: Shown) => {
     const painted = painters.get(now.key)
-    if (!painted || now.painted) return
+    if (!painted || now.painted || isPlain) return
     const { fallen, startColor } = run.rooms[run.at]
     const alight = createAlight(painted, startColor)
     now.painted = painted
@@ -235,6 +238,7 @@ export const createRoomView = (): RoomView => {
   }
 
   view.onRender = (renderer: Renderer) => {
+    isPlain = renderer.type !== RendererType.WEBGL
     if (!surface.visible) return
     fitScreen(renderer)
     // One map in a frame is little enough not to be felt.

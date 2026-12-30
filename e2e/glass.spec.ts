@@ -66,6 +66,18 @@ const colorsOfWall = async (page: Page) => {
   return new Set(rough).size
 }
 
+const brightness = (pixels: readonly number[][]) =>
+  pixels.flat().reduce((sum, value) => sum + value, 0) / pixels.length / 3
+
+/** How much brighter the edge of the floor is than the wall above it. */
+const floorOverWall = async (page: Page) => {
+  const { x, y } = await heroPlace(page)
+  const strip = { x: x + 2 * CELL, width: CELL, height: 6 }
+  const floor = brightness(await pixelsIn(page, { ...strip, y: y + 6 }))
+  const wall = brightness(await pixelsIn(page, { ...strip, y: y - CELL }))
+  return floor / wall
+}
+
 test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {
@@ -74,4 +86,22 @@ test("the room turns into glass once a worker has painted it", async ({
     .poll(() => colorsOfWall(page), { timeout: 20_000 })
     .toBeGreaterThan(LEAST_COLORS)
   expect(errors).toEqual([])
+})
+
+test("without WebGL, the floor is still seen", async ({ page }) => {
+  await page.addInitScript(() => {
+    for (const { prototype } of [HTMLCanvasElement, OffscreenCanvas]) {
+      const known = prototype.getContext as (...args: unknown[]) => unknown
+      Object.assign(prototype, {
+        getContext(...args: unknown[]) {
+          return args[0] === "2d" ? known.apply(this, args) : null
+        },
+      })
+    }
+    Object.defineProperty(navigator, "gpu", { value: undefined })
+  })
+  await startRun(page)
+  // By now it would have been painted, and shown instead of the plain ground.
+  await page.waitForTimeout(4000)
+  expect(await floorOverWall(page)).toBeGreaterThan(2)
 })
