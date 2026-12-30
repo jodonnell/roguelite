@@ -132,6 +132,7 @@ export const createEffects = (): Effects => {
           vy: -3,
           speed: 6,
           size: 9,
+          headStart: 2,
         })
         tag(x, y - 70, "clang!", "#ffe08a", 30)
         shakeBy(5)
@@ -189,7 +190,10 @@ export const createEffects = (): Effects => {
       case "heroHurt":
         ring({ x, y: y - 60 }, 150, HURT)
         glow({ x, y: y - 60 }, 210, "#ff3a1e")
-        burst({ x, y: y - 60 }, { count: 9, colors: HURT, speed: 12 })
+        burst(
+          { x, y: y - 60 },
+          { count: 9, colors: HURT, speed: 12, headStart: 2 },
+        )
         tag(x, y - 160, `-${event.damage}`, "#ff8a70")
         shakeBy(20)
         break
