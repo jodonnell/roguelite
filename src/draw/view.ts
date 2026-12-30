@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createFoesView } from "./foes"
 import { createHeroView } from "./hero"
 import { INK } from "./look"
 import { createRoomView } from "./room"
@@ -17,6 +18,7 @@ const VEIL_FADE = 0.86
 
 export const createView = ({ root }: Stage): View => {
   const room = createRoomView()
+  const foes = createFoesView()
   const hero = createHeroView()
   const screens = createScreens()
   /** It covers a room for a moment when the hero comes in. */
@@ -24,7 +26,7 @@ export const createView = ({ root }: Stage): View => {
   veil.alpha = 0
 
   const world = new Container({
-    children: [room.view, hero.view],
+    children: [room.view, foes.view, hero.view],
   })
   const run = new Container({ children: [world, veil] })
   root.addChild(run, screens.view)
@@ -38,12 +40,14 @@ export const createView = ({ root }: Stage): View => {
       }
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       room.step(now)
+      foes.step(now)
       hero.step(now)
     },
     draw(game, alpha) {
       const { screen } = game
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
+        foes.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
       }
       screens.draw(screen, game.legacy)
