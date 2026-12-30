@@ -74,6 +74,8 @@ const LOWEST_ROW = ROOM_ROWS - 3
 /** A window may be smaller than there is room for, to be seen whole. */
 const SIZES = [1, 0.8, 0.6]
 const MOST_SCALE = 1.06
+/** Smaller than this it looks like a badge, and not like a window. */
+const LEAST_SCALE = 0.5
 
 /** The open stretches in a column, between one stone and another. */
 const openingsIn = (cells: Cells, column: number) => {
@@ -87,7 +89,10 @@ const openingsIn = (cells: Cells, column: number) => {
   return found
 }
 
-/** The biggest place for a window with the least in front of it. */
+/**
+ * The biggest place for a window with the least in front of it. Where the stone
+ * leaves too little room, it is as high as the room, and goes on behind it.
+ */
 const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
   let best = { x: 0, y: 0, scale: 0, ceiling: 0, worth: -Infinity }
   const tryPlace = (
@@ -119,10 +124,19 @@ const findWindowPlace = (cells: Cells, picture: Picture, seed: number) => {
     const y = (floor + 1) * CELL - 44
     best = { x: middle * CELL, y, scale, ceiling, worth }
   }
-  for (let middle = 3; middle <= ROOM_COLUMNS - 3; middle += 0.5) {
+  const middles = Array.from(
+    { length: (ROOM_COLUMNS - 6) * 2 + 1 },
+    (_, i) => 3 + i / 2,
+  )
+  for (const middle of middles) {
     for (const opening of openingsIn(cells, Math.floor(middle))) {
       for (const size of SIZES) tryPlace(middle, opening, size)
     }
+  }
+  if (best.scale >= LEAST_SCALE) return best
+  best.worth = -Infinity
+  for (const middle of middles) {
+    tryPlace(middle, { ceiling: 1, floor: LOWEST_ROW }, 1)
   }
   return best
 }
