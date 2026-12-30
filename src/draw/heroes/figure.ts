@@ -85,6 +85,8 @@ export type HeroGlass = Readonly<{
   isArmInFront?: boolean
   /** Stands on the hips. */
   body: Glass
+  /** Lies around the neck, over the shoulders, and ruffles in the air. */
+  collar?: Glass
   /** Sits on the neck: a helm, or a head. */
   helm?: Glass
   /** Sits loose on the head. Without one, the helm itself is loose. */
@@ -142,6 +144,7 @@ const joinParts = (glass: HeroGlass) => {
   const nearArm = partOf(glass.nearArm)
   const farArm = partOf(glass.farArm)
   const body = partOf(glass.body)
+  const collar = partOf(glass.collar)
   const helm = partOf(glass.helm)
   const hat = partOf(glass.hat)
   const weapon = partOf(glass.weapon)
@@ -156,7 +159,7 @@ const joinParts = (glass: HeroGlass) => {
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
   const limbs = [nearLeg, farLeg, nearArm, farArm]
-  const parts = [...limbs, body, helm, hat, weapon, farWeapon, cape]
+  const parts = [...limbs, body, collar, helm, hat, weapon, farWeapon, cape]
 
   helm.view.addChild(eyes.calm.view, eyes.fierce.view, eyes.hurt.view, hat.view)
   hat.view.position.copyFrom(anatomy.hat)
@@ -172,11 +175,13 @@ const joinParts = (glass: HeroGlass) => {
   body.view.y = -hip
 
   /** From back to front, by where the weapon is. */
-  const front = glass.isArmInFront ? [helm, nearArm] : [nearArm, helm]
+  const front = glass.isArmInFront
+    ? [collar, helm, nearArm]
+    : [nearArm, collar, helm]
   const orders = {
     behind: [farWeapon, farArm, weapon, body, ...front],
     before: [body, farWeapon, weapon, farArm, ...front],
-    foremost: [farWeapon, farArm, body, helm, weapon, nearArm],
+    foremost: [farWeapon, farArm, body, collar, helm, weapon, nearArm],
   }
   let weaponPlace: keyof typeof orders | null = null
   const layer = (place: keyof typeof orders) => {
@@ -279,6 +284,9 @@ const joinParts = (glass: HeroGlass) => {
       nearLeg.view.rotation = frame.nearLegTurn
       farLeg.view.position.set(frame.farLegX, frame.farLegY - leg)
       farLeg.view.rotation = frame.farLegTurn
+      collar.view.position.set(neck.x + frame.helmX * 0.4, neck.y)
+      collar.view.rotation = turn * 0.5
+      collar.view.scale.set(1 - lift * 0.012, 1 - lift * 0.03)
       helm.view.position.set(neck.x + frame.helmX, neck.y + frame.helmY)
       helm.view.rotation = neck.turn + frame.helmTurn
       const loose = glass.hat ? hat.view : helm.view
@@ -302,11 +310,12 @@ const joinParts = (glass: HeroGlass) => {
 
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
-  const { cape, body, helm, hat, eyes, weapon, farWeapon } = glass
+  const { cape, body, collar, helm, hat, eyes, weapon, farWeapon } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
     body,
+    collar,
     helm,
     hat,
     weapon,

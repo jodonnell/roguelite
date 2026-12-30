@@ -1,4 +1,5 @@
-import type { Glass } from "../glass/paintPart"
+import { mix } from "../between"
+import type { Glass, Shape } from "../glass/paintPart"
 import { eyesOf, line, NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
@@ -27,24 +28,41 @@ const crouching: Change = {
   farLegTurn: 0.12,
 }
 
-/** Low and long, with its arms like wings behind it. */
+/**
+ * It hops along as magpies do: its head stays behind for a moment and then darts
+ * ahead, and its arms beat like wings.
+ */
 const running = (stride: number): Change => {
   const swing = Math.sin(stride)
   const lift = Math.cos(stride)
-  const bob = Math.abs(lift)
+  const hop = Math.abs(lift)
+  const dart = Math.sin(stride * 2 + 0.6)
+  const beat = Math.sin(stride * 2 - 0.5)
   return {
-    lean: 0.4,
-    bodyY: 8 - bob * 6,
-    helmTurn: -0.2,
-    ...hold(-28, -72 - bob * 4, -3.1 + swing * 0.08),
-    ...holdFar(-62, -88 - bob * 4, 3.45 - swing * 0.08),
-    nearLegX: 6 + swing * 20,
-    nearLegY: -Math.max(0, lift) * 15,
+    lean: 0.27,
+    y: -hop * 11,
+    bodyY: 9 - hop * 7,
+    helmX: dart * 8,
+    helmY: -dart * 2,
+    helmTurn: -0.1 + dart * 0.07,
+    ...hold(-26, -78 - beat * 13, -3 + beat * 0.2),
+    ...holdFar(-60, -92 - beat * 13, 3.45 - beat * 0.2),
+    nearLegX: 8 + swing * 20,
+    nearLegY: -Math.max(0, lift) * 17,
     nearLegTurn: -swing * 1.1,
     farLegX: -8 - swing * 20,
-    farLegY: -Math.max(0, -lift) * 15,
+    farLegY: -Math.max(0, -lift) * 17,
     farLegTurn: swing * 1.1,
   }
+}
+
+/** It holds its head at one tilt, and then all at once at another. */
+const TILTS = [0, 0.2, 0.2, -0.13, 0, 0.13]
+const TILT_STEPS = 52
+const tiltAt = (time: number) => {
+  const at = Math.floor(time / TILT_STEPS)
+  const part = Math.min(1, (time % TILT_STEPS) / 5)
+  return mix(TILTS[at % TILTS.length], TILTS[(at + 1) % TILTS.length], part)
 }
 
 const flick = (part: number) => 1 - (1 - part) ** 4.4
@@ -55,6 +73,7 @@ const moves: Partial<Moves> = {
     const breath = Math.sin(time * 0.1)
     return {
       bodyY: 7 + breath * 2,
+      helmTurn: tiltAt(time),
       ...crouching,
       ...hold(58, -58 + breath * 2, -0.62 + Math.sin(time * 0.1 - 0.8) * 0.06),
       ...holdFar(-58, -48 + breath * 2, 2.72 + breath * 0.05),
@@ -233,6 +252,43 @@ const knife: Glass = [
   },
 ]
 
+/** One of seven in its collar, dark with a white tip. They hang like a fan. */
+const feather = (at: number): Shape[] => {
+  const turn = at * 0.31
+  const place = (aside: number, along: number) => [
+    6 + Math.sin(turn) * along + Math.cos(turn) * aside,
+    -44 + Math.cos(turn) * along - Math.sin(turn) * aside,
+  ]
+  const long = 96 - Math.abs(at) * 3
+  return [
+    {
+      points: [
+        ...place(-9, 24),
+        ...place(9, 24),
+        ...place(14, long - 22),
+        ...place(9, long - 8),
+        ...place(-9, long - 8),
+        ...place(-14, long - 22),
+      ],
+      colors: [at % 2 ? "#2f7fb8" : "#264c94"],
+      isSharp: true,
+      outer: 4,
+    },
+    {
+      points: [
+        ...place(-11, long - 14),
+        ...place(0, long - 19),
+        ...place(11, long - 14),
+        ...place(0, long + 2),
+      ],
+      colors: [WHITE],
+      isSharp: true,
+      light: 1.4,
+      outer: 3.5,
+    },
+  ]
+}
+
 /** A thief in a hood, with a collar of feathers, a red scarf and two knives. */
 export const magpie: HeroGlass = {
   moves,
@@ -246,6 +302,7 @@ export const magpie: HeroGlass = {
     cape: { x: -22, y: -90 },
     hanging: [1.5, 1.15, 1.3, 1.6, 1.35].map((by) => Math.PI / 2 + by),
   },
+  collar: [-3, 3, -2, 2, -1, 1, 0].flatMap(feather),
   helm: [
     {
       points: [
@@ -290,15 +347,6 @@ export const magpie: HeroGlass = {
       isSharp: true,
       outer: 4,
     },
-    ...[0, 1, 2, 3, 4, 5, 6].map((i) => {
-      const x = -45 + i * 13
-      return {
-        points: [x, -64, x + 13, -64, x + 14, -40, x + 7, -27, x - 1, -40],
-        colors: [i % 2 ? WHITE : HOOD[0]],
-        isSharp: true,
-        outer: 4,
-      }
-    }),
   ],
   nearArm: armOf("#5abc64", GLOVE, 0.85),
   farArm: armOf("#2f7d44", GLOVE, 0.85),
