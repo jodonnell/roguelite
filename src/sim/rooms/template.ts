@@ -8,6 +8,8 @@ import { CELL, type Cell, type Grid } from "@/src/sim/grid"
  *   #  solid            @        where a new heir comes in
  *   -  platform         o $      a jar, a chest
  *   ^  spikes           others   a foe, by the mark in its file
+ *   ~  leaf: a platform that gives way for a while when it is stood on. All
+ *      that touch are one. No door may be out of reach without them.
  *
  * A door that leads nowhere is walled up. Over a door in the floor goes a row
  * of platforms, to stand on. Side doors are three cells high.
@@ -33,6 +35,7 @@ export type Plan = Readonly<{
 const CELLS: Record<string, Cell> = {
   "#": "solid",
   "-": "platform",
+  "~": "leaf",
   "^": "spikes",
 }
 const DOORS: Record<string, Side> = {
@@ -85,7 +88,7 @@ export const readPicture = (picture: string): Plan => {
 }
 
 /** The cells of a room in which only these doors are open. */
-export const gridWith = (plan: Plan, open: readonly Side[]): Grid => {
+export const gridWith = (plan: Plan, open: readonly Side[]): Cell[][] => {
   const walls = SIDES.filter((side) => !open.includes(side)).flatMap(
     (side) => plan.doors[side] ?? [],
   )

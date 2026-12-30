@@ -1,3 +1,4 @@
+import { findLeaves } from "./leaves"
 import { PROPS, propByMark } from "./props"
 import { gridWith, type Plan, type Side } from "./rooms/template"
 import type { Room } from "./state"
@@ -12,8 +13,10 @@ export const createRoom = (
     const kind = foeByMark(mark)
     return kind ? [createFoe(kind, id, x, y)] : []
   })
+  const grid = gridWith(plan, open)
   return {
-    grid: gridWith(plan, open),
+    grid,
+    leaves: findLeaves(grid),
     isVisited: false,
     color: startColor,
     startColor,

@@ -3,9 +3,9 @@ import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
-import { dropGold, spillGold } from "./loot"
+import { dropGold, scatterGold, spillGold } from "./loot"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { createFoe, kindOf } from "./stepFoes"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -17,9 +17,12 @@ const THROW_UP = 10
 const SPIKES_DAMAGE = 15
 
 const HIT_FREEZE = 5
+const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
+const SPLIT_APART = 9
+const SPLIT_UP = 12
 /** For how long a blow stops a foe. */
 const STUN_STEPS = 16
 /** From this weight on, blows don't stop a foe. */
@@ -56,17 +59,55 @@ const heal = ({ hero, stats }: Run, health: number) => {
   hero.health = Math.min(stats.health, hero.health + health)
 }
 
-/** Hits a foe, and throws it this way. */
+/** Leaves the smaller foes that a foe falls apart into, if it does. */
+const split = (run: Run, foe: Foe, direction: Direction) => {
+  const { splitsInto } = kindOf(foe.kind)
+  if (!splitsInto) return
+  const { kind, count } = splitsInto
+  const room = run.rooms[run.at]
+  const firstId =
+    Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
+  for (let i = 0; i < count; i += 1) {
+    const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
+    // They go back to where the whole was at home, which is clear of the doors.
+    const apart = (foe.width - part.width) / Math.max(1, count - 1)
+    part.homeX = foe.homeX - (foe.width - part.width) / 2 + i * apart
+    part.homeY = foe.homeY
+    part.vx = direction * (i + 1) * SPLIT_APART
+    part.vy = -SPLIT_UP
+    part.stunSteps = STUN_STEPS
+    // The swing that felled the whole doesn't hurt the parts as well, nor do
+    // they hurt the hero before they have landed.
+    part.safeSteps = STUN_STEPS
+    room.foes.push(part)
+  }
+  room.lostFoes += count
+}
+
+/** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
   foe: Foe,
   damage: number,
   direction: Direction,
 ) => {
+  if (foe.safeSteps > 0) return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  if (guards?.(foe, run, direction)) {
+    run.freeze = Math.max(run.freeze, CLANG_FREEZE)
+    const edge = x - (direction * foe.width) / 2
+    run.events.push({ type: "clang", x: edge, y, direction })
+    return
+  }
+  if (foe.isWarded) {
+    foe.isWarded = false
+    run.freeze = Math.max(run.freeze, HIT_FREEZE)
+    run.events.push({ type: "wardBroke", x, y })
+    return
+  }
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -78,6 +119,7 @@ export const hurtFoe = (
   }
   if (foe.health > 0) return
   room.fallen.push({ x, y })
+  split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
   if (isBoss) {
@@ -88,12 +130,33 @@ export const hurtFoe = (
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   spillGold(run, gold, x, y)
+  scatterGold(run, foe.purse, x, y)
+}
+
+/** Takes a part of the hero's gold, which the foe then has on it. */
+const fine = (run: Run, foe: Foe, part: number) => {
+  const { x, y, height } = run.hero
+  const value = Math.ceil(run.gold * part)
+  // It takes only once, so that it can be chased.
+  if (value === 0 || foe.purse > 0) return
+  run.gold -= value
+  foe.purse += value
+  setMood(foe, "idle")
+  run.events.push({ type: "fine", x, y: y - height, value })
 }
 
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (overlaps(box, boxOf(foe))) hurtHero(run, kindOf(foe.kind).touch, foe.x)
+    if (foe.safeSteps > 0 || !overlaps(box, boxOf(foe))) continue
+    const { touch, steals, isHarmless } = kindOf(foe.kind)
+    if (isHarmless?.(foe)) continue
+    const { health } = run.hero
+    hurtHero(run, touch, foe.x)
+    // A hit that a moth took for the hero costs it no gold. Nor does its last:
+    // that gold is for its heirs.
+    const isHurt = run.hero.health < health && !run.ending
+    if (steals && isHurt) fine(run, foe, steals)
   }
 }
 

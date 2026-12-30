@@ -4,8 +4,11 @@ export const CELL = 60
 export const ROOM_COLUMNS = 32
 export const ROOM_ROWS = 18
 
-/** A platform holds what comes from above, and lets the rest through. */
-export type Cell = "empty" | "solid" | "platform" | "spikes"
+/**
+ * A platform holds what comes from above, and lets the rest through. So
+ * does a leaf, as long as it is there: see `leaves.ts`.
+ */
+export type Cell = "empty" | "solid" | "platform" | "leaf" | "spikes"
 
 /** The cells of a room, row by row from the top. */
 export type Grid = readonly (readonly Cell[])[]
@@ -19,6 +22,9 @@ export const cellAt = (grid: Grid, column: number, row: number): Cell => {
   const cells = grid[clamp(row, grid.length - 1)]
   return cells[clamp(column, cells.length - 1)]
 }
+
+/** Whether a cell holds what comes from above, but nothing from below. */
+export const isThin = (cell: Cell) => cell === "platform" || cell === "leaf"
 
 /** Whether there are spikes at a height, somewhere between two places. */
 export const hasSpikes = (

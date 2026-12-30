@@ -16,6 +16,9 @@ const url = `http://127.0.0.1:${port}`
 
 export default defineConfig({
   testDir: "e2e",
+  // One at a time: without a graphics card, drawing the game takes all of a small
+  // computer, and two games at once each run at half their speed or less.
+  workers: 1,
   forbidOnly: !!process.env.CI,
   use: { baseURL: url },
   webServer: {

@@ -70,6 +70,38 @@ const drawShot = (g: Graphics, shot: Shot, alpha: number) => {
         .stroke({ color: "#ffffff", width: 5, join: "round" })
       break
     }
+    case "puddle": {
+      // It shrinks before it goes out, so that it is seen when that is.
+      const left = shot.lasts ? (shot.lasts - shot.age) / 50 : 1
+      const big = Math.max(0.25, Math.min(1, shot.age / 8, left))
+      g.ellipse(x, foot - 3, 34 * big, 9)
+        .fill("#e98fa0")
+        .stroke({ color: "#ffffff", width: 4 })
+      for (const [aside, high] of [
+        [-15, 26],
+        [2, 42],
+        [17, 24],
+      ]) {
+        const flicker = Math.sin(shot.age / 4 + aside + x) * 6
+        const tip = foot - 4 - (high + flicker) * big
+        g.moveTo(x + aside - 9 * big, foot - 4)
+          .quadraticCurveTo(
+            x + aside - 9 * big,
+            foot - 18 * big,
+            x + aside,
+            tip,
+          )
+          .quadraticCurveTo(
+            x + aside + 9 * big,
+            foot - 18 * big,
+            x + aside + 9 * big,
+            foot - 4,
+          )
+          .closePath()
+          .fill(aside === 2 ? "#ffd24d" : "#ff7a2e")
+      }
+      break
+    }
     case "firefly":
       g.circle(x, y, 26).fill({ color: "#d9ff7a", alpha: 0.35 })
       g.circle(x, y, 11).fill("#f4ffd0")

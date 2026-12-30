@@ -1,0 +1,94 @@
+import type { Buttons } from "./buttons"
+import type { SaveStorage } from "./save"
+
+/** How loud it is, from 0 to MOST_VOLUME. The music is a part of all. */
+type Levels = { all: number; music: number }
+export type VolumeRow = keyof Levels
+
+export type Volume = Readonly<{
+  readonly levels: Readonly<Levels>
+  readonly isMuted: boolean
+  /** Which of them is changed on the bookmark, where the game is paused. */
+  readonly chosen: VolumeRow
+  /** How many steps ago something was changed. */
+  readonly sinceChange: number
+  /** Changes it by what is pressed. On the bookmark, the arrows work too. */
+  step: (buttons: Buttons, isPaused: boolean) => void
+}>
+
+export const MOST_VOLUME = 10
+export const VOLUME_ROWS: readonly VolumeRow[] = ["all", "music"]
+
+const KEY = "volume"
+const FIRST = { all: 8, music: 8, isMuted: false }
+
+const isLevel = (value: unknown): value is number =>
+  Number.isInteger(value) && Number(value) >= 0 && Number(value) <= MOST_VOLUME
+
+const load = (storage: SaveStorage): typeof FIRST => {
+  try {
+    const saved = JSON.parse(storage.getItem(KEY) ?? "{}")
+    return {
+      all: isLevel(saved.all) ? saved.all : FIRST.all,
+      music: isLevel(saved.music) ? saved.music : FIRST.music,
+      isMuted: saved.isMuted === true,
+    }
+  } catch {
+    return FIRST
+  }
+}
+
+/** The volume is kept apart from the save, as it isn't handed down to heirs. */
+export const createVolume = (storage: SaveStorage): Volume => {
+  const saved = load(storage)
+  const levels: Levels = { all: saved.all, music: saved.music }
+  let { isMuted } = saved
+  let chosen: VolumeRow = "all"
+  let sinceChange = Infinity
+  let held: Buttons | null = null
+
+  const save = () => {
+    sinceChange = 0
+    try {
+      storage.setItem(KEY, JSON.stringify({ ...levels, isMuted }))
+    } catch {
+      // It may be full or forbidden. The game goes on without it.
+    }
+  }
+  const change = (row: VolumeRow, by: number) => {
+    levels[row] = Math.max(0, Math.min(MOST_VOLUME, levels[row] + by))
+    // Whoever turns a knob wants to hear it.
+    isMuted = false
+    save()
+  }
+
+  return {
+    levels,
+    get isMuted() {
+      return isMuted
+    },
+    get chosen() {
+      return chosen
+    },
+    get sinceChange() {
+      return sinceChange
+    },
+    step(buttons, isPaused) {
+      const before = held
+      held = buttons
+      sinceChange += 1
+      const isPressed = (key: keyof Buttons) => buttons[key] && !before?.[key]
+      if (isPressed("mute")) {
+        isMuted = !isMuted
+        save()
+      }
+      if (isPressed("louder")) change("all", 1)
+      if (isPressed("quieter")) change("all", -1)
+      if (!isPaused) return
+      if (isPressed("up")) chosen = "all"
+      if (isPressed("down")) chosen = "music"
+      if (isPressed("right")) change(chosen, 1)
+      if (isPressed("left")) change(chosen, -1)
+    },
+  }
+}
