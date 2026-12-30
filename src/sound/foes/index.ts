@@ -7,7 +7,7 @@ import { tollcrab } from "./tollcrab"
 import type { FoeVoice } from "./voice"
 
 /** The foes with a voice of their own. The others have a plain one. */
-const voices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
+export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   biter,
   candleback,
   sloshpot,
@@ -16,5 +16,5 @@ const voices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
 
 export const voiceOf = (foe: FoeName): FoeVoice => ({
   ...plainVoice(foe),
-  ...voices[foe],
+  ...ownVoices[foe],
 })
