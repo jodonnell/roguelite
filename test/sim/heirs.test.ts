@@ -49,7 +49,7 @@ describe("the quirks", () => {
   /** The same heir, with a quirk and without. */
   const withQuirk = (quirk: QuirkName) => {
     const heir = { name: "Wren", hero: "bellguard", quirk } as const
-    return runIn(ROOM, { heir, stats: statsOf(heir) })
+    return runIn(ROOM, { heir, stats: statsOf(heir, {}) })
   }
   const without = () => withQuirk("storyteller")
 

@@ -31,6 +31,12 @@ export type Stats = {
   airJumps: number
   /** Dashes before the hero has to land again. */
   dashes: number
+  /** Nothing hurts the hero while it dashes. */
+  dashIsSafe: boolean
+  /** How far a plunge that lands hits what stands near. */
+  slamReach: number
+  /** The health it gets back for each foe that falls. */
+  healthPerFoe: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** The part of its gold that it drops when it is hit. */

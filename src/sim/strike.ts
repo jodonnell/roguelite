@@ -18,6 +18,9 @@ const SWING_UNDER = 30
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
 const PROP_FREEZE = 3
+/** What a landing takes, as a part of what the plunge does. */
+const SLAM_PART = 0.6
+const SLAM_HEIGHT = 70
 /** A hit pushes the hero back a little, or holds it up in the air. */
 const RECOIL = 4
 const AIR_LIFT = 3
@@ -85,10 +88,24 @@ const plunge = (run: Run) => {
   }
 }
 
+/** Hits what stands near where a plunge has landed. */
+const slam = (run: Run) => {
+  const { x, y } = run.hero
+  const { slamReach, damage, plunge: part } = run.stats
+  const around: Box = {
+    left: x - slamReach,
+    right: x + slamReach,
+    top: y - SLAM_HEIGHT,
+    bottom: y,
+  }
+  hitIn(run, around, damage * part * SLAM_PART)
+}
+
 /** Hits whatever the hero's weapon is on. */
 export const strike = (run: Run) => {
   const { hero, stats } = run
   if (isPlunging(hero)) plunge(run)
+  if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
   if (!box || !hitIn(run, box, stats.damage)) return

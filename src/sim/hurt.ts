@@ -28,6 +28,7 @@ const STEADY_WEIGHT = 5
 export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
+  if (stats.dashIsSafe && hero.move === "dash") return false
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
@@ -48,6 +49,10 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.freeze = LAST_FREEZE
   }
   return true
+}
+
+const heal = ({ hero, stats }: Run, health: number) => {
+  hero.health = Math.min(stats.health, hero.health + health)
 }
 
 /** Hits a foe, and throws it this way. */
@@ -71,6 +76,7 @@ export const hurtFoe = (
     setMood(foe, "idle")
   }
   if (foe.health > 0) return
+  heal(run, run.stats.healthPerFoe)
   if (isBoss) run.ending = "won"
   room.foes = room.foes.filter((other) => other !== foe)
   run.freeze = Math.max(run.freeze, FELL_FREEZE)

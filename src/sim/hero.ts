@@ -93,6 +93,8 @@ export type Hero = Body & {
   swings: number
   /** What it has hit in this swing already, by number. */
   struck: number[]
+  /** A plunge has just landed. */
+  hasSlammed: boolean
 }
 
 export const createHero = (x: number, y: number, stats: Stats): Hero => ({
@@ -116,6 +118,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   spellRest: 0,
   swings: 0,
   struck: [],
+  hasSlammed: false,
 })
 
 const countDown = (steps: number) => Math.max(0, steps - 1)
@@ -328,6 +331,7 @@ const land = (hero: Hero, events: GameEvent[]) => {
   if (hero.move !== "plunge") events.push({ type: "land", x, y })
   else {
     hero.vx = 0
+    hero.hasSlammed = true
     startMove(hero, "free")
     events.push({ type: "slam", x, y })
   }
@@ -357,6 +361,7 @@ export const stepHero = (
   hero.spellWait = countDown(hero.spellWait)
   readInput(hero, input)
   hero.moveSteps += 1
+  hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
