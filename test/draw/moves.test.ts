@@ -93,6 +93,25 @@ describe("a swing", () => {
   )
 })
 
+describe("a hero with swings of its own", () => {
+  it("goes through them one after the other, and all their cuts", () => {
+    const snap = () => 1
+    const cutTo = (weaponTurn: number) => ({ weaponTurn })
+    const swings = [
+      { windup: cutTo(-3), cuts: [cutTo(0.1), cutTo(0.2)], ease: snap },
+      { windup: cutTo(-2), cuts: [cutTo(0.3), cutTo(0.4)], ease: snap },
+    ]
+    const run = runIn(FLOOR, { stats: { active: 6, cuts: 2 } })
+    const seen = new Set<number>()
+    for (let i = 0; i < 200 && run.hero.swings < 4; i += 1) {
+      play(run, { attack: phaseOf(run) === null }, 1)
+      if (phaseOf(run) !== "active") continue
+      seen.add(aimOf(run, clock, swings).pose.weaponTurn)
+    }
+    expect([...seen]).toEqual([0.1, 0.2, 0.3, 0.4])
+  })
+})
+
 describe("a plunge that lands", () => {
   it("leaves the weapon upright, not out in front as in a blow", () => {
     const run = runIn(FLOOR)

@@ -1,5 +1,5 @@
 import type { Container } from "pixi.js"
-import { createFigure } from "@/src/draw/heroes/figure"
+import { createFigure, type HeroGlass } from "@/src/draw/heroes/figure"
 import { bellguard } from "@/src/draw/heroes/bellguard"
 import type { HeroFigure } from "@/src/draw/look"
 import { isPlunging, swingPhase } from "@/src/sim/hero"
@@ -38,8 +38,8 @@ const edgesOf = (container: Container) => {
 }
 const isEmpty = (container: Container) => container.getLocalBounds().width === 0
 
-const show = (run: Run) => {
-  const figure = createFigure(bellguard)
+const show = (run: Run, glass = bellguard) => {
+  const figure = createFigure(glass)
   return {
     figure,
     step(keys: Partial<Input> = {}) {
@@ -131,5 +131,29 @@ describe("a plunge that lands", () => {
     const plain = plunge(0, 6)
     expect(left).toBeGreaterThan(plain.left)
     expect(right).toBeGreaterThan(plain.right)
+  })
+})
+
+describe("a hero with a body of its own", () => {
+  const { body, weapon, weaponLength, bladeLight, ownColors } = bellguard
+  const plain = { body, weapon, weaponLength, bladeLight, ownColors }
+
+  /** How large the light is that a swing leaves. */
+  const swing = (glass: HeroGlass) => {
+    const run = runIn(FLOOR)
+    const { step, draw } = show(run, glass)
+    step({ attack: true })
+    while (swingPhase(run.hero, run.stats) !== "recovery") step()
+    const [left, right] = edgesOf(lightsOf(draw(1)))
+    return right - left
+  }
+
+  it("needs no more than a body and a weapon", () => {
+    expect(swing(plain)).toBeGreaterThan(weaponLength)
+  })
+
+  it("may be larger", () => {
+    const large = { ...plain, anatomy: { scale: 1.4 } }
+    expect(swing(large)).toBeGreaterThan(swing(plain) * 1.5)
   })
 })

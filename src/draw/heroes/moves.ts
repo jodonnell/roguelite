@@ -150,7 +150,7 @@ const falling: Change = {
  * One way to swing a weapon. A hero goes through its own, one after the other.
  * The rules say how long each part takes.
  */
-type Swing = Readonly<{
+export type Swing = Readonly<{
   /** It is drawn back, so that it is seen that a blow comes. */
   windup: Change
   /** Where each cut ends, for as many as the hero has in one swing. */

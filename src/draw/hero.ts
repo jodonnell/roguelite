@@ -11,18 +11,18 @@ import { type HeroFigure, INK } from "./look"
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
 export const drawHero = (name: HeroName): Container => {
   const look = heroLooks[name]
-  return "helm" in look ? drawFigure(look) : drawPlaceholder(look)
+  return "weaponLength" in look ? drawFigure(look) : drawPlaceholder(look)
 }
 
 const figureOf = (name: HeroName): HeroFigure => {
   const look = heroLooks[name]
-  return "helm" in look ? createFigure(look) : createPlaceholder(look)
+  return "weaponLength" in look ? createFigure(look) : createPlaceholder(look)
 }
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroFigure => {
   for (const look of Object.values(heroLooks)) {
-    if ("helm" in look) preloadGlass(picturesOf(look))
+    if ("weaponLength" in look) preloadGlass(picturesOf(look))
   }
   const view = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
