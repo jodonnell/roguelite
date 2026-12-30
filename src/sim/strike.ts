@@ -27,7 +27,7 @@ const RECOIL = 4
 const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
-const swingBox = (hero: Hero, stats: Stats): Box | null => {
+export const swingBox = (hero: Hero, stats: Stats): Box | null => {
   if (swingPhase(hero, stats) !== "active") return null
   const front = hero.x + hero.facing * stats.reach
   const back = hero.x - hero.facing * SWING_BEHIND
@@ -81,15 +81,21 @@ const hitIn = (
   return foesMet.length + propsMet.length > 0
 }
 
-const plunge = (run: Run) => {
-  const { hero, stats, events } = run
+/** Where a plunge hits. */
+export const plungeBox = (hero: Hero): Box => {
   const { left, right, bottom } = boxOf(hero)
-  const under: Box = {
+  return {
     left: left - PLUNGE_ASIDE,
     right: right + PLUNGE_ASIDE,
     top: bottom - PLUNGE_ASIDE,
     bottom: bottom + PLUNGE_UNDER,
   }
+}
+
+const plunge = (run: Run) => {
+  const { hero, stats, events } = run
+  const { left, right } = boxOf(hero)
+  const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
   if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {

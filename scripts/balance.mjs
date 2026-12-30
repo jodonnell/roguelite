@@ -1,0 +1,265 @@
+/*
+ * Has bots play whole runs by the rules of the game, and tells how they fared.
+ *
+ *   npm run balance                 all of it, in two or three minutes
+ *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance heroes          each hero, with more and more gold spent
+ *   npm run balance foes            what each foe and each room costs
+ *   npm run balance upgrades        what each upgrade brings by itself
+ *
+ * A number after that plays so many times as much: `npm run balance foes 3`.
+ * The bots are in test/bot/. The same rules give the same numbers every time.
+ */
+import { availableParallelism } from "node:os"
+import { fileURLToPath } from "node:url"
+import { Worker } from "node:worker_threads"
+import { build } from "vite"
+
+const root = fileURLToPath(new URL("..", import.meta.url))
+const outDir = `${root}node_modules/.cache/bot`
+const parts = ["legacies", "heroes", "foes", "upgrades"]
+const wanted = parts.filter((part) => process.argv.includes(part))
+const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
+const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
+
+const HEROES = ["bellguard", "foxglove", "grandmother", "magpie", "miller"]
+const QUIRKS = [
+  "featherlight",
+  "hiccups",
+  "holeInPocket",
+  "mothFriend",
+  "springHeels",
+  "storyteller",
+]
+const UPGRADES = [
+  "cloudBoots",
+  "deepPurse",
+  "heavyHeels",
+  "honeyThimble",
+  "nimbleWrists",
+  "porridge",
+  "swallowRibbon",
+  "whetstone",
+]
+const MOST_HEIRS = 25
+
+await build({
+  root,
+  logLevel: "error",
+  build: { ssr: "test/bot/worker.ts", outDir, emptyOutDir: true },
+})
+const workers = Array.from(
+  { length: availableParallelism() },
+  // One that fails takes everything down with it, and says why.
+  () =>
+    new Worker(`${outDir}/worker.js`).on("error", (error) => {
+      throw error
+    }),
+)
+
+/** Has all the workers play these, and gives what came of each. */
+const playAll = async (jobs) => {
+  const results = []
+  let next = 0
+  await Promise.all(
+    workers.map(
+      (worker) =>
+        new Promise((resolve) => {
+          let job
+          const go = () => {
+            job = next
+            next += 1
+            if (job < jobs.length) worker.postMessage(jobs[job])
+            else {
+              worker.off("message", take)
+              resolve()
+            }
+          }
+          const take = (found) => {
+            results[job] = found
+            go()
+          }
+          worker.on("message", take)
+          go()
+        }),
+    ),
+  )
+  return results
+}
+
+const runs = (count, { hero, spent = 0, level = "decent", levels = {} }) =>
+  Array.from({ length: count * times }, (_, i) => ({
+    kind: "run",
+    spent,
+    setting: {
+      random: 1000 + i * 7919,
+      heir: {
+        name: "Bot",
+        hero: hero ?? HEROES[i % HEROES.length],
+        quirk: QUIRKS[i % QUIRKS.length],
+      },
+      levels,
+      level,
+    },
+  }))
+
+const sum = (list) => list.reduce((a, b) => a + b, 0)
+const mean = (list) => (list.length > 0 ? sum(list) / list.length : NaN)
+const middle = (list) => [...list].sort((a, b) => a - b)[list.length >> 1]
+const part = (list, is) => mean(list.map((one) => (is(one) ? 1 : 0)))
+const percent = (value) =>
+  Number.isNaN(value) ? "-" : `${Math.round(value * 100)}%`
+const round = (value, digits = 0) =>
+  Number.isNaN(value) ? "-" : value.toFixed(digits)
+
+const print = (title, rows) => {
+  console.log(`\n### ${title}\n`)
+  const heads = Object.keys(rows[0])
+  const lines = [heads, ...rows.map((row) => heads.map((h) => String(row[h])))]
+  const wide = heads.map((_, i) => Math.max(...lines.map((l) => l[i].length)))
+  const line = (cells) =>
+    `| ${cells.map((cell, i) => cell.padEnd(wide[i])).join(" | ")} |`
+  const [first, ...rest] = lines
+  console.log(line(first))
+  console.log(line(wide.map((width) => "-".repeat(width))))
+  for (const one of rest) console.log(line(one))
+}
+
+const didWin = ({ ending }) => ending === "won"
+const countBy = (list, keyOf) => {
+  const groups = new Map()
+  for (const one of list) {
+    const key = keyOf(one)
+    groups.set(key, [...(groups.get(key) ?? []), one])
+  }
+  return [...groups].sort((a, b) => b[1].length - a[1].length)
+}
+const killersOf = (list) =>
+  countBy(
+    list.filter(({ killer }) => killer),
+    ({ killer }) => killer,
+  )
+    .slice(0, 4)
+    .map(([killer, { length }]) => `${killer} ${length}`)
+    .join(", ")
+
+/** How a group of runs went, in one row. */
+const summary = (list) => ({
+  won: percent(part(list, didWin)),
+  "at the boss": percent(part(list, ({ isAtBoss }) => isAtBoss)),
+  "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+  minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
+  gold: round(mean(list.map((run) => run.gold))),
+  "health at boss": percent(
+    mean(list.filter((run) => run.isAtBoss).map((run) => run.healthAtBoss)),
+  ),
+  "boss fight, won": `${round(
+    mean(list.filter(didWin).map((run) => run.bossSteps / 60)),
+  )} s`,
+  "felled by": killersOf(list),
+})
+
+if (isWanted("legacies")) {
+  for (const [level, count] of [
+    ["beginner", 8],
+    ["decent", 20],
+    ["expert", 12],
+  ]) {
+    const jobs = Array.from({ length: count * times }, (_, i) => ({
+      kind: "legacy",
+      seed: 100 + i * 104729,
+      level,
+      most: MOST_HEIRS,
+    }))
+    const legacies = await playAll(jobs)
+    const wins = legacies.map((heirs) =>
+      didWin(heirs.at(-1)) ? heirs.length : Infinity,
+    )
+    print(
+      `${level}: heir after heir, ${legacies.length} families`,
+      [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20]
+        .map((heir) => [heir, legacies.map((l) => l[heir - 1]).filter(Boolean)])
+        .filter(([, list]) => list.length > 0)
+        .map(([heir, list]) => ({
+          heir,
+          families: list.length,
+          upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+          ...summary(list),
+        })),
+    )
+    console.log(
+      `\nFirst win with heir: ${[...wins]
+        .sort((a, b) => a - b)
+        .map((win) => (win === Infinity ? `over ${MOST_HEIRS}` : win))
+        .join(", ")}. In the middle: ${middle(wins)}.`,
+    )
+  }
+}
+
+if (isWanted("heroes")) {
+  const rows = []
+  for (const spent of [0, 600, 1800]) {
+    for (const hero of HEROES) {
+      const list = (await playAll(runs(14, { hero, spent }))).flat()
+      rows.push({ hero, "gold spent": spent, ...summary(list) })
+    }
+  }
+  print("Each hero, played decently", rows)
+}
+
+if (isWanted("foes")) {
+  const list = (await playAll(runs(120, { spent: 700 }))).flat()
+  const hurts = list.flatMap((run) => run.hurts)
+  const met = {}
+  for (const run of list) {
+    for (const [kind, count] of Object.entries(run.met)) {
+      met[kind] = (met[kind] ?? 0) + count
+    }
+  }
+  print(
+    "What each foe costs, with 700 gold spent",
+    countBy(hurts, ({ by }) => by).map(([by, all]) => {
+      const lost = sum(all.map(({ damage }) => damage))
+      return {
+        by,
+        met: met[by] ?? "-",
+        "health lost to each": met[by] ? round(lost / met[by], 1) : "-",
+        "of all health lost": percent(
+          lost / sum(hurts.map(({ damage }) => damage)),
+        ),
+        "heroes felled": list.filter(({ killer }) => killer === by).length,
+      }
+    }),
+  )
+  const visits = list.flatMap((run) => run.visits)
+  print(
+    "What each room costs, with 700 gold spent",
+    countBy(visits, ({ room }) => room)
+      .map(([room, all]) => ({
+        room,
+        visits: all.length,
+        cleared: percent(part(all, ({ isCleared }) => isCleared)),
+        "seconds, in the middle": round(
+          middle(all.map(({ steps }) => steps / 60)),
+        ),
+        "health lost": round(mean(all.map(({ lost }) => lost)), 1),
+        "given up": list.filter((run) => run.givenUp.includes(room)).length,
+      }))
+      .sort((a, b) => b["health lost"] - a["health lost"]),
+  )
+}
+
+if (isWanted("upgrades")) {
+  const rows = []
+  const add = async (upgrade, levels) => {
+    const list = (await playAll(runs(24, { levels }))).flat()
+    rows.push({ upgrade, ...summary(list) })
+  }
+  await add("none", {})
+  for (const upgrade of UPGRADES) {
+    await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
+  }
+  print("What an upgrade brings by itself", rows)
+}
+
+for (const worker of workers) worker.terminate()

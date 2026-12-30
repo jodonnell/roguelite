@@ -1,0 +1,498 @@
+import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { type Grid, hasSpikes } from "@/src/sim/grid"
+import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import { boxOfProp } from "@/src/sim/props"
+import { draw, type Keeper } from "@/src/sim/random"
+import { type Side, SIDES } from "@/src/sim/rooms/template"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { plungeBox, swingBox } from "@/src/sim/strike"
+import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { doorAt, type Ways, waysThrough } from "./ways"
+
+/** How well a bot plays. */
+export type Level = Readonly<{
+  /** Steps until it knows what it sees. */
+  reaction: number
+  /** It thinks again after so many steps. */
+  thinksEvery: number
+  /** The part of its choices that it makes without looking. */
+  slips: number
+  /** The part of the attacks that it doesn't see coming. */
+  overlooks: number
+  /** By how many pixels it misjudges where a foe is. */
+  misjudges: number
+  /** How much it minds a hit, against dealing one as hard. */
+  care: number
+}>
+
+export const LEVELS = {
+  beginner: {
+    reaction: 21,
+    thinksEvery: 13,
+    slips: 0.16,
+    overlooks: 0.45,
+    misjudges: 45,
+    care: 1,
+  },
+  decent: {
+    reaction: 15,
+    thinksEvery: 9,
+    slips: 0.07,
+    overlooks: 0.2,
+    misjudges: 24,
+    care: 1.6,
+  },
+  expert: {
+    reaction: 12,
+    thinksEvery: 6,
+    slips: 0.02,
+    overlooks: 0.04,
+    misjudges: 8,
+    care: 2.4,
+  },
+} satisfies Record<string, Level>
+export type LevelName = keyof typeof LEVELS
+
+/** What it may hold from now on. */
+type Plan = Readonly<{
+  way: number
+  after: number
+  turnAt: number
+  /** For how many steps jump is held, from which step on. */
+  jumpAt: number
+  jumpFor: number
+  /** It lets itself fall through a platform, or plunges. */
+  down: boolean
+  attackAt: number
+  dashAt: number
+  castAt: number
+}>
+
+const NEVER = 1000
+const plan = (what: Partial<Plan>): Plan => ({
+  way: 0,
+  after: what.way ?? 0,
+  turnAt: NEVER,
+  jumpAt: NEVER,
+  jumpFor: NEVER,
+  down: false,
+  attackAt: NEVER,
+  dashAt: NEVER,
+  castAt: NEVER,
+  ...what,
+})
+const WAYS = [1, -1, 0] as const
+
+const onGround = (): Plan[] => {
+  const plans: Plan[] = []
+  for (const way of WAYS) {
+    plans.push(plan({ way }), plan({ way, attackAt: 1 }))
+    plans.push(plan({ way, after: 0, turnAt: 8 }))
+    plans.push(plan({ way, jumpAt: 1, down: true, turnAt: 3 }))
+    for (const jumpFor of [4, NEVER]) {
+      for (const attackAt of [NEVER, 9]) {
+        plans.push(plan({ way, jumpAt: 1, jumpFor, attackAt }))
+        for (const turnAt of [14, 26]) {
+          const after = way === 0 ? (turnAt === 14 ? 1 : -1) : -way
+          plans.push(plan({ way, after, turnAt, jumpAt: 1, jumpFor, attackAt }))
+        }
+      }
+    }
+    plans.push(plan({ way, jumpAt: 1, down: true, attackAt: 17, turnAt: 40 }))
+    if (way !== 0) {
+      plans.push(plan({ way, after: 0, turnAt: 4 }))
+      plans.push(plan({ way, attackAt: 9 }))
+      plans.push(plan({ way, jumpAt: 1, after: 0, turnAt: 14 }))
+    }
+  }
+  return plans
+}
+const inAir = (): Plan[] => {
+  const plans: Plan[] = []
+  for (const way of WAYS) {
+    for (const jumpFor of [0, NEVER]) {
+      plans.push(plan({ way, jumpAt: 0, jumpFor }))
+      plans.push(plan({ way, jumpAt: 0, jumpFor, attackAt: 1 }))
+      plans.push(
+        plan({ way, after: way ? -way : 1, turnAt: 10, jumpAt: 0, jumpFor }),
+      )
+    }
+    plans.push(plan({ way, down: true, attackAt: 1 }))
+    plans.push(plan({ way, down: true, attackAt: 9 }))
+  }
+  return plans
+}
+const dashes = [1, -1].flatMap((way) => [
+  plan({ way, dashAt: 1 }),
+  plan({ way, dashAt: 9, jumpAt: 1 }),
+])
+const casts = WAYS.flatMap((way) => [
+  plan({ way, castAt: 1, after: 0, turnAt: 2 }),
+  plan({ way, castAt: 6, jumpAt: 1 }),
+])
+const airJumps = WAYS.map((way) => plan({ way, jumpAt: 1 }))
+const GROUND_PLANS = onGround()
+const AIR_PLANS = inAir()
+
+const inputOf = (p: Plan, step: number, hero: Hero): Input => {
+  const now = step < p.turnAt ? p.way : p.after
+  // Down is held to drop at once, and in a plunge only as it begins.
+  const isPlunge = p.down && p.attackAt < NEVER
+  return {
+    ...NO_INPUT,
+    left: now < 0,
+    right: now > 0,
+    jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
+    down: p.down && (isPlunge ? step >= p.attackAt : step < 4),
+    attack: step === p.attackAt && !hero.held.attack,
+    dash: step === p.dashAt,
+    spell: step === p.castAt,
+  }
+}
+
+const LONGEST = 64
+/** It looks ahead for at least so long. */
+const LOOKAHEAD = 32
+/** What a step is worth, in health. */
+const STEP_COST = 0.07
+const HIT_WORTH = 1
+const FELL_WORTH = 4
+const SPIKES_DAMAGE = 15
+/** After so long without any progress it gives a room up. */
+const PATIENCE = 40 * 60
+/** And so long for gold that it can't get at. */
+const LOOT_PATIENCE = 4 * 60
+
+type Goal = Readonly<{ steps: Float64Array; side: Side | null }>
+
+export type Bot = Readonly<{
+  /** The buttons for the next step. */
+  input: () => Input
+  /** The rooms in which it left foes, as it couldn't get at them. */
+  givenUp: ReadonlySet<number>
+}>
+
+export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
+  const chance = (part: number) => draw(keeper, 1000) < part * 1000
+  const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
+  const givenUp = new Set<number>()
+  const path = new Map<number, { x: number; y: number }>()
+  let sights: Sight[] = []
+  let at = -1
+  let ways: Ways
+  let now: Plan = plan({})
+  let since = 0
+  let thinkIn = 0
+  /** Which attack of which foe was noticed, or not. */
+  const noticed = new Map<string, boolean>()
+  let attacks = new Map<number, { mood: string; count: number }>()
+  let looted = { left: 0, step: 0 }
+  let progress = { foes: 0, health: 0, props: 0, step: 0 }
+
+  const roomNow = () => run.rooms[run.at]
+  const isBossRoom = () => run.at === run.castle.boss
+
+  const comeIn = () => {
+    at = run.at
+    sights = []
+    path.clear()
+    attacks = new Map()
+    ways = waysThrough(run.castle.rooms[at].template)
+    progress = { foes: -1, health: 0, props: 0, step: run.step }
+  }
+
+  /** Whether something still changes in this room. */
+  const watchProgress = () => {
+    const { foes, props } = roomNow()
+    const health = foes.reduce((sum, foe) => sum + foe.health, 0)
+    if (
+      foes.length !== progress.foes ||
+      props.length !== progress.props ||
+      health !== progress.health
+    ) {
+      progress = {
+        foes: foes.length,
+        health,
+        props: props.length,
+        step: run.step,
+      }
+    } else if (run.step - progress.step > PATIENCE && !isBossRoom()) {
+      givenUp.add(at)
+    }
+  }
+
+  /** The door on the way to the nearest room that it hasn't been in. */
+  const sideOnwards = (): Side | null => {
+    const from = new Map<number, Side | null>([[run.at, null]])
+    for (const [room, first] of from) {
+      const exits = run.castle.rooms[room].exits
+      const sides = SIDES.filter((side) => exits[side] !== undefined)
+      if (draw(keeper, 2) === 0) sides.reverse()
+      for (const side of sides) {
+        const next = exits[side] ?? 0
+        if (from.has(next)) continue
+        const way = first ?? side
+        if (!run.rooms[next].isVisited) return way
+        from.set(next, way)
+      }
+    }
+    return null
+  }
+  let onwards: Side | null = null
+
+  /** Spots from which a swing gets at a box, some with a jump. */
+  const spotsAt = (goals: Map<number, number>, box: Box) => {
+    const { reach } = run.stats
+    ways.spots.forEach(({ x, y, rise }, spot) => {
+      const aside = Math.max(box.left - x, x - box.right, 0)
+      if (aside > reach - 30) return
+      if (box.top > y + 20) return
+      // A swing gets a little over the head as well.
+      const above = y - 160 - box.bottom
+      if (above > rise) return
+      const steps = (above > 0 ? 14 : 0) + aside / 20
+      goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps))
+    })
+  }
+
+  const goalNow = (sight: Sight): Goal => {
+    const { foes, props, loot } = roomNow()
+    const goals = new Map<number, number>()
+    const isLeft = givenUp.has(at)
+    if (!isLeft || isBossRoom()) {
+      for (const { id } of foes) {
+        const seen = sight.foes.find((foe) => foe.id === id)
+        if (seen) spotsAt(goals, boxOf(seen))
+      }
+    }
+    if (goals.size === 0) {
+      if (loot.length !== looted.left) {
+        looted = { left: loot.length, step: run.step }
+      }
+      const isWorthIt = run.step - looted.step < LOOT_PATIENCE
+      for (const { x, y } of isWorthIt ? loot : []) {
+        ways.spots.forEach((spot, i) => {
+          const far = Math.hypot(spot.x - x, spot.y - 63 - y)
+          if (far < 160) goals.set(i, far / 20)
+        })
+      }
+      if (!isLeft) for (const prop of props) spotsAt(goals, boxOfProp(prop))
+    }
+    if (goals.size > 0) {
+      const steps = ways.stepsTo(goals)
+      if (
+        ways.from(steps, run.hero.x, run.hero.y) < 5000 ||
+        !run.hero.isGrounded
+      )
+        return { steps, side: null }
+    }
+    onwards ??= sideOnwards()
+    if (!onwards) return { steps: ways.stepsTo(new Map()), side: null }
+    return { steps: ways.stepsTo(ways.exits[onwards]), side: onwards }
+  }
+
+  /** What following a plan would bring, in health. */
+  const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
+    const { stats } = run
+    const hero: Hero = { ...run.hero, struck: [...run.hero.struck] }
+    const { props } = roomNow()
+    const isFighting = goal.side === null
+    let worth = 0
+    let isSafeFrom = 0
+    const hurt = (damage: number) => {
+      const isLast = damage >= hero.health
+      worth -= damage * level.care * (isLast ? 3 : 1)
+      hero.safeSteps = 60
+      isSafeFrom = 1
+    }
+    const left = new Map<number, number>()
+    const calm = new Map<number, number>()
+    const events: [] = []
+    const hitIn = (box: Box, damage: number, t: number): boolean => {
+      let hasHit = false
+      const sight = seen[Math.min(t, seen.length - 1)]
+      for (const foe of sight?.foes ?? []) {
+        if (hero.struck.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+        hero.struck.push(foe.id)
+        hasHit = true
+        const kind = kindOf(foe.kind)
+        const way: Direction = hero.facing
+        const asIf = { ...run, hero }
+        if (foe.safeSteps > 0 || kind.guards?.(foe, asIf, way)) continue
+        const health = left.get(foe.id) ?? foe.health
+        const dealt = Math.min(health, damage)
+        left.set(foe.id, health - dealt)
+        const soon = 1 - t / 130
+        worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
+        if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
+        if (kind.weight < 5) calm.set(foe.id, health <= dealt ? 1e9 : t + 18)
+      }
+      for (const prop of props) {
+        const id = prop.id
+        if (hero.struck.includes(id) || !overlaps(box, boxOfProp(prop)))
+          continue
+        hero.struck.push(id)
+        hasHit = true
+        worth += 2 * (1 - t / 130)
+      }
+      return hasHit
+    }
+    let t = 0
+    for (; t < LONGEST; t += 1) {
+      stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      events.length = 0
+      const door = doorAt(hero)
+      if (door) {
+        if (door === goal.side) return worth - t * STEP_COST
+        return worth - 60
+      }
+      if (isPlunging(hero)) {
+        if (hitIn(plungeBox(hero), stats.damage * stats.plunge, t)) {
+          bounce(hero, stats, events)
+          events.length = 0
+        }
+      }
+      const swing = swingBox(hero, stats)
+      if (swing) hitIn(swing, stats.damage, t)
+      if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
+        const reach: Box = {
+          left: hero.facing > 0 ? hero.x : hero.x - 700,
+          right: hero.facing > 0 ? hero.x + 700 : hero.x,
+          top: hero.y - 260,
+          bottom: hero.y + 120,
+        }
+        const [foe] = seen[Math.min(t, seen.length - 1)].foes.filter((one) =>
+          overlaps(reach, boxOf(one)),
+        )
+        if (foe)
+          worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
+      }
+      const isDashSafe = stats.dashIsSafe && hero.move === "dash"
+      if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
+        const box = boxOf(hero)
+        const sight = seen[Math.min(t, seen.length - 1)]
+        for (const foe of sight?.foes ?? []) {
+          if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
+          const { touch, isHarmless } = kindOf(foe.kind)
+          if (isHarmless?.(foe) || !overlaps(box, boxOf(foe))) continue
+          hurt(touch)
+          break
+        }
+        for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
+          if (!overlaps(box, boxOf(shot))) continue
+          hurt(shot.damage)
+          break
+        }
+      }
+      if (
+        isSafeFrom === 0 &&
+        hero.safeSteps === 0 &&
+        hasSpikes(grid, hero.x - 28, hero.x + 28, hero.y - 1)
+      ) {
+        hurt(SPIKES_DAMAGE)
+      }
+      if (t >= LOOKAHEAD && hero.isGrounded) break
+    }
+    // One that doesn't know the way from there would rather not go.
+    const rest = Math.min(3000, ways.from(goal.steps, hero.x, hero.y))
+    // A plan that only stands there gets nowhere.
+    return worth - (t + rest) * STEP_COST * (isFighting ? 1 : 1.5)
+  }
+
+  /** Decides for each attack, as it begins, whether it is seen coming. */
+  const overlookedIn = ({ foes }: Sight): Set<number> => {
+    const overlooked = new Set<number>()
+    for (const { id, mood } of foes) {
+      const before = attacks.get(id) ?? { mood: "idle", count: 0 }
+      const isNew = mood === "windup" && before.mood !== "windup"
+      const count = before.count + (isNew ? 1 : 0)
+      attacks.set(id, { mood, count })
+      const key = `${at}/${id}/${count}`
+      if (!noticed.has(key)) noticed.set(key, !chance(level.overlooks))
+      if (!noticed.get(key) && (mood === "windup" || mood === "strike")) {
+        overlooked.add(id)
+      }
+    }
+    return overlooked
+  }
+
+  const think = () => {
+    const { hero, stats } = run
+    const { foes, grid } = roomNow()
+    watchProgress()
+    sights.push(see(run))
+    while (sights.length > 1 && sights[1].step <= run.step - level.reaction) {
+      sights.shift()
+    }
+    const [sight] = sights
+    const isAlive = ({ id }: { id: number }) =>
+      foes.some((foe) => foe.id === id)
+    const seen: Sight = {
+      step: sight.step,
+      shots: sight.shots,
+      foes: sight.foes.filter(isAlive).map((foe) => ({
+        ...foe,
+        x: foe.x + giveOrTake(level.misjudges),
+      })),
+    }
+    const isCalm = seen.foes.length === 0 && seen.shots.length === 0
+    const ahead: Forecast = isCalm
+      ? []
+      : forecast(run, {
+          sight: seen,
+          steps: 44,
+          path,
+          overlooked: overlookedIn(seen),
+        })
+    const goal = goalNow(seen)
+    const isUp = !hero.isGrounded && hero.coyote === 0
+    // Jump can only be held on. Pressing it anew is another jump.
+    const upPlans = AIR_PLANS.filter(
+      ({ jumpAt, jumpFor }) =>
+        hero.held.jump || jumpAt === NEVER || jumpFor === 0,
+    )
+    const plans = isUp
+      ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
+      : GROUND_PLANS
+    const more = [
+      ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
+      ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
+    ]
+    const all = [...plans, ...more]
+    since = 0
+    thinkIn = isCalm ? 14 : level.thinksEvery
+    if (chance(level.slips)) {
+      now = all[draw(keeper, all.length)]
+      return
+    }
+    let best = -Infinity
+    for (const p of all) {
+      const worth = worthOf(p, ahead, goal, grid)
+      if (worth <= best) continue
+      best = worth
+      now = p
+    }
+  }
+
+  return {
+    givenUp,
+    input() {
+      if (run.at !== at) {
+        comeIn()
+        onwards = null
+      }
+      const { hero, step } = run
+      path.set(step, { x: hero.x, y: hero.y })
+      if (run.freeze > 0) return hero.held
+      const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
+      if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))
+        think()
+      const input = inputOf(now, since, hero)
+      since += 1
+      thinkIn -= 1
+      return input
+    },
+  }
+}

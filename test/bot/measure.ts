@@ -1,0 +1,192 @@
+import { boxOf, overlaps } from "@/src/sim/body"
+import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
+import type { HeroName } from "@/src/sim/heroes"
+import {
+  buy,
+  costOf,
+  createLegacy,
+  endRun,
+  type Legacy,
+} from "@/src/sim/legacy"
+import { draw, seedRandom } from "@/src/sim/random"
+import type { QuirkName } from "@/src/sim/quirks"
+import type { RoomName } from "@/src/sim/rooms"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { ShotLook } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { createBot, type LevelName, LEVELS } from "./bot"
+
+type Visit = {
+  room: RoomName
+  steps: number
+  lost: number
+  isCleared: boolean
+}
+type Hurt = { by: string; room: RoomName; damage: number }
+
+/** What came of one run. */
+type Result = Readonly<{
+  hero: HeroName
+  quirk: QuirkName
+  ending: "won" | "fallen" | "lost"
+  steps: number
+  gold: number
+  roomsSeen: number
+  /** Halls, treasure and all that it has cleared. */
+  roomsCleared: number
+  isAtBoss: boolean
+  bossSteps: number
+  bossLeft: number
+  /** What it had when it came to the boss. */
+  healthAtBoss: number
+  killer: string
+  visits: readonly Visit[]
+  hurts: readonly Hurt[]
+  met: Readonly<Record<string, number>>
+  givenUp: readonly RoomName[]
+  upgrades: number
+}>
+
+/** A run that isn't over by then has got stuck. */
+const LONGEST = 25 * 60 * 60
+
+const THROWN_BY: Partial<Record<ShotLook, string>> = {
+  blot: "sloshpot",
+  chip: "tollcrab",
+  puddle: "puddlewick",
+  wave: "tollcrab",
+}
+
+/** What has just hurt the hero. */
+const culpritOf = (run: Run, damage: number): string => {
+  const box = boxOf(run.hero)
+  const foe = run.rooms[run.at].foes.find(
+    (one) => kindOf(one.kind).touch === damage && overlaps(box, boxOf(one)),
+  )
+  if (foe) return foe.kind
+  for (const event of run.events) {
+    if (event.type !== "burst") continue
+    const thrower = THROWN_BY[event.shot]
+    if (thrower) return thrower
+  }
+  return "spikes"
+}
+
+export type Setting = Readonly<{
+  random: number
+  heir: Heir
+  levels: Levels
+  level: LevelName
+}>
+
+export const playRun = ({ random, heir, levels, level }: Setting) => {
+  const run = startRun({
+    random,
+    heir,
+    stats: statsOf(heir, levels),
+    color: 0,
+  })
+  const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
+  const templateAt = () => run.castle.rooms[run.at].template
+  const visits = new Map<number, Visit>()
+  const hurts: Hurt[] = []
+  const met: Record<string, number> = {}
+  let health = run.hero.health
+  let bossSteps = 0
+  let healthAtBoss = 0
+  while (!run.ending && run.step < LONGEST) {
+    const { at } = run
+    let visit = visits.get(at)
+    if (!visit) {
+      visit = { room: templateAt(), steps: 0, lost: 0, isCleared: false }
+      visits.set(at, visit)
+      for (const { kind } of run.rooms[at].foes)
+        met[kind] = (met[kind] ?? 0) + 1
+    }
+    if (at === run.castle.boss) {
+      if (bossSteps === 0) healthAtBoss = run.hero.health / run.stats.health
+      bossSteps += 1
+    }
+    stepRun(run, bot.input())
+    visit.steps += 1
+    visit.isCleared = run.rooms[at].foes.length === 0
+    for (const event of run.events) {
+      if (event.type !== "heroHurt") continue
+      const damage = Math.min(event.damage, health)
+      visit.lost += damage
+      hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
+    }
+    health = run.hero.health
+  }
+  // What the boss leaves is gathered while the end is shown.
+  for (let i = 0; run.ending === "won" && i < 200; i += 1) {
+    stepRun(run, { ...run.hero.held, attack: false, jump: false })
+  }
+  const boss = run.rooms[run.castle.boss].foes.find(
+    ({ kind }) => kindOf(kind).isBoss,
+  )
+  const isAtBoss = visits.has(run.castle.boss)
+  const halls = [...visits.values()].filter((v) => v.isCleared)
+  const result: Result = {
+    hero: heir.hero,
+    quirk: heir.quirk,
+    ending: run.ending ?? "lost",
+    steps: run.step,
+    gold: run.gold,
+    roomsSeen: visits.size,
+    roomsCleared: halls.length,
+    isAtBoss,
+    bossSteps,
+    bossLeft: isAtBoss && boss ? boss.health / kindOf(boss.kind).health : 0,
+    healthAtBoss,
+    killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    visits: [...visits.values()],
+    hurts,
+    met,
+    givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
+    upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
+  }
+  return { run, result }
+}
+
+/** Buys as somebody does who takes what can be had, and likes some more. */
+const shop = (legacy: Legacy) => {
+  for (;;) {
+    const names = (Object.keys(upgrades) as UpgradeName[]).filter((name) => {
+      const cost = costOf(legacy, name)
+      return cost !== null && cost <= legacy.gold
+    })
+    if (names.length === 0) return
+    buy(legacy, names[draw(legacy, names.length)])
+  }
+}
+
+/** The upgrades that somebody has who has spent this much gold. */
+export const outfitFor = (gold: number, seed: number): Levels => {
+  const legacy = createLegacy(seed)
+  legacy.gold = gold
+  shop(legacy)
+  return legacy.levels
+}
+
+/** Heir after heir, until the boss is beaten or this many have fallen. */
+export const playLegacy = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const results: Result[] = []
+  while (results.length < most && legacy.bosses === 0) {
+    const [heir] = drawHeirs(legacy)
+    shop(legacy)
+    const random = draw(legacy, 2 ** 32)
+    const { run, result } = playRun({
+      random,
+      heir,
+      levels: legacy.levels,
+      level,
+    })
+    endRun(legacy, run)
+    results.push(result)
+  }
+  return results
+}
