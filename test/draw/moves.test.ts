@@ -3,6 +3,7 @@ import {
   aimOf,
   type HeroNumber,
   type HeroPose,
+  LONG_AGO,
   MOVES,
   standingAs,
   weaponLengthOf,
@@ -32,7 +33,7 @@ const FLOOR = `
 ################################
 `
 
-const clock = { time: 0, stride: 0, sinceSlam: 1000 }
+const clock = LONG_AGO
 
 /** Follows the hero's pose, one step of the game after the other. */
 const createFollower = (run: Run) => {

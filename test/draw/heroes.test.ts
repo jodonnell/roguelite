@@ -10,6 +10,7 @@ import {
   farHandOf,
   type HeroNumber,
   type HeroPose,
+  LONG_AGO,
   MOVES,
   placeOnWeapon,
   standingAs,
@@ -66,8 +67,7 @@ const follow = (name: HeroName) => {
     pose: () => pose,
     step(keys: Partial<Input> = {}) {
       play(run, keys, 1)
-      const clock = { time: 0, stride: 0, sinceSlam: 1000 }
-      pose = poser(aimOf(run, clock, moves))
+      pose = poser(aimOf(run, LONG_AGO, moves))
     },
   }
 }

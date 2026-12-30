@@ -66,17 +66,17 @@ const moves: Partial<Moves> = {
     farLegX: -20,
     farLegTurn: 0.4,
   },
-  falling: {
+  falling: (time) => ({
     lean: 0.06,
     bodyTurn: 0.04,
     ...holdBoth(14, -126, -1.85),
     nearLegX: 30,
     nearLegY: -8,
-    nearLegTurn: -0.4,
+    nearLegTurn: -0.4 + Math.sin(time * 0.5) * 0.4,
     farLegX: -30,
     farLegY: -8,
-    farLegTurn: 0.4,
-  },
+    farLegTurn: 0.4 + Math.sin(time * 0.5) * 0.4,
+  }),
   // Belly first, with the stone dragged along.
   dashing: {
     lean: 0.2,
@@ -171,7 +171,7 @@ const moves: Partial<Moves> = {
     ...holdBoth(52, -112, 0.72),
   },
   // The stone stands on its edge.
-  fallen: fallenWith([52, -15, -0.285]),
+  fallen: fallenWith([52, -15, -0.285], undefined, 0.22),
 }
 
 /** A big man with a beard like a fire, and a millstone on a stick. */

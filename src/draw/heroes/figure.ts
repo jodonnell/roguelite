@@ -11,6 +11,7 @@ import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
+import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import {
   type HeroNumber,
@@ -324,6 +325,8 @@ export const drawFigure = (glass: HeroGlass): Container => {
   return new Container({ children: [parts.view] })
 }
 
+/** When its weight is seen, as nothing else is going on. */
+const WALKING = ["run", "idle", "land"]
 /** How far down a plunge is looked ahead. */
 const GROUND_WITHIN = 3 * CELL
 /** For so long a weapon stays in the ground after a plunge. */
@@ -382,6 +385,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let time = 0
   let stride = 0
   let sinceSlam = 1000
+  let sinceLand = 1000
+  /** It leans back when it stops, and into it when it sets out. */
+  const weight = createSpring(0, { stiffness: 0.25, damping: 0.68 })
+  let lastSpeed = 0
   let sinceHurt = 1000
   let sinceTurn = 1000
   let facing = 0
@@ -474,6 +481,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         break
       case "land":
         squash.hit(-0.2)
+        sinceLand = 0
         drag.kick(7)
         break
       case "slam":
@@ -555,6 +563,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     const { hero } = run
     time += 1
     sinceSlam += 1
+    sinceLand += 1
     sinceHurt += 1
     sinceTurn += 1
     stride +=
@@ -575,14 +584,19 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       })
     } else drag.lie()
     squash.step()
-    const aim = aimOf(run, { time, stride, sinceSlam }, moves)
+    const aim = aimOf(run, { time, stride, sinceSlam, sinceLand }, moves)
     const pose: HeroPose = poser(aim)
     doing = aim.key
     if (!aim.isLong) {
       was = unwindPose(was, pose, TURNING)
     }
+    const speed = hero.vx * hero.facing
+    const isWalking = WALKING.includes(aim.key)
+    weight.step(isWalking ? clamp((speed - lastSpeed) * 0.13, -0.24, 0.2) : 0)
+    lastSpeed = speed
     now = {
       ...pose,
+      lean: pose.lean + (isWalking ? weight.now() : 0),
       tall: pose.tall * squash.scale(),
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }

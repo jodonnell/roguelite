@@ -61,18 +61,18 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.25,
   },
   // She holds on to her hair.
-  falling: {
+  falling: (time) => ({
     lean: -0.04,
-    ...hold(58, -88, -1.35),
+    ...hold(66, -84, -1.2),
     farHandX: -34,
     farHandY: -144,
     nearLegX: 13,
     nearLegY: -4,
-    nearLegTurn: -0.2,
+    nearLegTurn: -0.1 + Math.sin(time * 0.45) * 0.28,
     farLegX: -11,
     farLegY: -4,
-    farLegTurn: 0.1,
-  },
+    farLegTurn: 0.1 - Math.sin(time * 0.45) * 0.28,
+  }),
   // She glides, and her feet hardly move.
   dashing: {
     lean: 0.2,
@@ -154,7 +154,7 @@ const moves: Partial<Moves> = {
     ...hold(66, -112, 0.8),
     ...handOnBack,
   },
-  fallen: fallenWith([50, -17, 0.06]),
+  fallen: fallenWith([50, -17, 0.06], undefined, 0.3),
 }
 
 /** A knitting needle with a red knob, stuck through her hair. */

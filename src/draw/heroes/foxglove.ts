@@ -69,18 +69,19 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.85,
   },
   // It hangs from the staff as from a parasol.
-  falling: {
-    lean: -0.05,
+  falling: (time) => ({
+    // She sways under it.
+    lean: -0.05 + Math.sin(time * 0.13) * 0.09,
     ...hold(40, -128, -1.6),
     farHandX: -62,
     farHandY: -92,
     nearLegX: 12,
     nearLegY: -3,
-    nearLegTurn: -0.25,
+    nearLegTurn: -0.1 + Math.sin(time * 0.13 - 0.9) * 0.4,
     farLegX: -12,
     farLegY: -8,
-    farLegTurn: 0.35,
-  },
+    farLegTurn: 0.25 + Math.sin(time * 0.13 - 1.2) * 0.4,
+  }),
   // The lantern drives it on from behind.
   dashing: {
     lean: 0.16,
@@ -175,7 +176,7 @@ const moves: Partial<Moves> = {
     farHandY: -104,
   },
   // The staff lies on its lantern.
-  fallen: fallenWith([50, -26, -0.335]),
+  fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
 }
 
 /** A witch who wears a foxglove, with fireflies in the lantern on her staff. */

@@ -74,17 +74,25 @@ const moves: Partial<Moves> = {
     farLegTurn: 1,
   },
   // Its arms are spread as if it could fly.
-  falling: {
+  falling: (time) => ({
     lean: 0.12,
-    ...hold(66, -108, -0.7),
-    ...holdFar(-68, -112, 3.9),
+    ...hold(
+      66,
+      -108 + Math.sin(time * 0.45) * 13,
+      -0.7 + Math.sin(time * 0.45 - 0.7) * 0.3,
+    ),
+    ...holdFar(
+      -68,
+      -112 + Math.sin(time * 0.45) * 13,
+      3.9 - Math.sin(time * 0.45 - 0.7) * 0.3,
+    ),
     nearLegX: 20,
     nearLegY: -16,
     nearLegTurn: -0.7,
     farLegX: -18,
     farLegY: -16,
     farLegTurn: 0.7,
-  },
+  }),
   dashing: {
     lean: 0.72,
     tall: 0.76,
@@ -196,7 +204,8 @@ const moves: Partial<Moves> = {
     farLegX: -32,
     farLegTurn: 0.6,
   },
-  fallen: fallenWith([60, -18, 0.02], [205, -20, -0.1]),
+  // One knife before it, and one behind.
+  fallen: fallenWith([60, -18, 0.02], [-215, -18, Math.PI], 0.12),
 }
 
 /** A knife like the beak of a bird. */
