@@ -8,6 +8,7 @@ import {
   cellAt,
   type Cell,
   type Grid,
+  hasSpikes,
   ROOM_COLUMNS,
   ROOM_ROWS,
 } from "@/src/sim/grid"
@@ -254,6 +255,16 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
             const where = `${foe.kind} at the ${side}, ${foe.x / CELL}`
             expect(overlaps(near, boxOf(foe)), where).toBe(false)
           }
+        }
+      }
+    })
+
+    it("has no spikes where a hero comes in", () => {
+      for (const side of doorsOf(plan)) {
+        for (const { hero } of entrances(name, plan, side)) {
+          const { left, right } = boxOf(hero)
+          const isPricked = hasSpikes(plan.grid, left, right, hero.y - 1)
+          expect(isPricked, side).toBe(false)
         }
       }
     })
