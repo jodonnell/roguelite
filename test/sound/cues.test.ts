@@ -16,6 +16,9 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
+  // Past the title
+  game.step({ ...NO_BUTTONS, confirm: true })
+  game.step(NO_BUTTONS)
   listen = createListener(game)
 })
 

@@ -9,11 +9,14 @@ import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
+  | { name: "title" }
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | { name: "upgrades"; heir: Heir; chosen: UpgradeName | "go" }
   | { name: "run"; run: Run; isPaused: boolean }
   | { name: "summary"; run: Run }
 type ScreenName = Screen["name"]
+/** An heir by its number, an upgrade, or the way into the castle. */
+type Choice = number | UpgradeName | "go"
 
 export type Game = Readonly<{
   legacy: Legacy
@@ -21,12 +24,15 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
+  /** Chooses what a mouse points at, if it is on the page that is shown. */
+  choose: (what: Choice) => void
 }>
 
 type GameOptions = Readonly<{ storage: SaveStorage; seed: number }>
 
 /** Presses don't count until a screen has been seen for this many steps. */
 const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
+  title: 0,
   heirs: 12,
   upgrades: 12,
   run: 0,
@@ -35,6 +41,9 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
 const WON_STEPS = 260
+
+/** These change how loud it is, and nothing on the title. */
+const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 /** Where the way into the castle is on the page of upgrades. */
 export const GO_PLACE = { x: 50, y: 97 }
@@ -63,7 +72,7 @@ const nextOnPage = (from: UpgradeName | "go", right: number, down: number) => {
 
 export const createGame = ({ storage, seed }: GameOptions): Game => {
   const legacy = loadLegacy(storage, seed)
-  let screen: Screen
+  let screen: Screen = { name: "title" }
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
 
@@ -98,6 +107,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     const right = Number(isPressed("right")) - Number(isPressed("left"))
     const down = Number(isPressed("down")) - Number(isPressed("up"))
     switch (screen.name) {
+      case "title": {
+        const keys = Object.keys(buttons) as (keyof Buttons)[]
+        if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
+          showHeirs()
+        }
+        break
+      }
       case "heirs": {
         const { heirs } = screen
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
@@ -134,7 +150,6 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     }
   }
 
-  showHeirs()
   return {
     legacy,
     get screen() {
@@ -149,6 +164,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
+    },
+    choose(what) {
+      if (typeof what === "number") {
+        if (screen.name === "heirs" && what in screen.heirs) {
+          screen.chosen = what
+        }
+      } else if (screen.name === "upgrades") screen.chosen = what
     },
   }
 }

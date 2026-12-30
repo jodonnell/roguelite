@@ -17,13 +17,13 @@ const game = createGame({
   storage: localStorage,
   seed: Number(query.get("seed") ?? Date.now()),
 })
-const readButtons = createButtons()
+const buttonReader = createButtons()
 const volume = createVolume(localStorage)
 const sound = createSound(game, volume)
 
 const loop = createLoop({
   step() {
-    const buttons = readButtons()
+    const buttons = buttonReader.read()
     const { screen } = game
     volume.step(buttons, screen.name === "run" && screen.isPaused)
     game.step(buttons)

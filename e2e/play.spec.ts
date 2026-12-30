@@ -19,7 +19,8 @@ const pressUntil = (page: Page, key: string, screen: string) =>
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
-  expect(await screenOf(page)).toBe("heirs")
+  expect(await screenOf(page)).toBe("title")
+  await pressUntil(page, "Enter", "heirs")
   await pressUntil(page, "Enter", "upgrades")
   await pressUntil(page, "Enter", "run")
 

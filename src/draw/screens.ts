@@ -177,6 +177,8 @@ const pausePage = () => {
 
 const contentOf = (screen: Screen, legacy: Legacy): Container[] => {
   switch (screen.name) {
+    case "title":
+      return [page(INK), words("Game Name", MIDDLE, 480, { size: 160 })]
     case "heirs":
       return heirsPage(screen, legacy)
     case "upgrades":

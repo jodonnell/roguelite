@@ -11,7 +11,7 @@ const storage = {
     saved = text
   },
 }
-const newGame = () => createGame({ storage, seed: 5 })
+const openGame = () => createGame({ storage, seed: 5 })
 
 const wait = (game: Game, steps: number) => {
   for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
@@ -21,6 +21,12 @@ const press = (game: Game, button: keyof Buttons) => {
   wait(game, 60)
   game.step({ ...NO_BUTTONS, [button]: true })
   game.step(NO_BUTTONS)
+}
+/** A game that is past its title. */
+const newGame = () => {
+  const game = openGame()
+  press(game, "confirm")
+  return game
 }
 const runOf = ({ screen }: Game): Run => {
   if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
@@ -46,6 +52,24 @@ beforeEach(() => {
 })
 
 describe("the way through the game", () => {
+  it("begins with the title, and any button leads on", () => {
+    for (const button of ["confirm", "jump", "right", "pause"] as const) {
+      const game = openGame()
+      wait(game, 60)
+      expect(game.screen.name).toBe("title")
+      press(game, button)
+      expect(game.screen.name).toBe("heirs")
+    }
+  })
+
+  it("lets the volume be changed on the title", () => {
+    const game = openGame()
+    for (const button of ["mute", "louder", "quieter"] as const) {
+      press(game, button)
+    }
+    expect(game.screen.name).toBe("title")
+  })
+
   it("goes from the heirs to the upgrades to a run, and round again", () => {
     const game = newGame()
     expect(game.screen.name).toBe("heirs")
@@ -61,6 +85,18 @@ describe("the way through the game", () => {
     const second = game.screen.heirs[1]
     press(game, "right")
     expect(toRun(game).heir).toEqual(second)
+  })
+
+  it("lets a mouse choose what it points at", () => {
+    const game = newGame()
+    game.choose(2)
+    expect(game.screen).toMatchObject({ name: "heirs", chosen: 2 })
+    press(game, "confirm")
+    game.choose("whetstone")
+    expect(game.screen).toMatchObject({ chosen: "whetstone" })
+    // What belongs to another page is not chosen on this one.
+    game.choose(1)
+    expect(game.screen).toMatchObject({ chosen: "whetstone" })
   })
 
   it("keeps the gold of an heir that fell, to spend on an upgrade", () => {
