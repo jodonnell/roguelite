@@ -131,6 +131,17 @@ export const createEffects = (): Effects => {
         burst(event, 16, DUST, { speed: 9, vy: -4 })
         shakeBy(11)
         break
+      case "clang":
+        ring(x, y, 60, "#ffe08a")
+        burst(event, 12, ["#ffe08a", "#ffffff"], {
+          vx: -event.direction * 12,
+          vy: -3,
+          speed: 6,
+          size: 7,
+        })
+        tag(x, y - 70, "clang!", "#ffe08a", 30)
+        shakeBy(5)
+        break
       case "foeHit":
         ring(x, y, 80, "#ffffff")
         burst(event, 14, [...PAPER, "#ffb84d"], {

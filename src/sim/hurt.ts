@@ -17,6 +17,7 @@ const THROW_UP = 10
 const SPIKES_DAMAGE = 15
 
 const HIT_FREEZE = 5
+const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
@@ -56,7 +57,7 @@ const heal = ({ hero, stats }: Run, health: number) => {
   hero.health = Math.min(stats.health, hero.health + health)
 }
 
-/** Hits a foe, and throws it this way. */
+/** Hits a foe, and throws it this way, unless it is on its guard. */
 export const hurtFoe = (
   run: Run,
   foe: Foe,
@@ -66,7 +67,13 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  if (guards?.(foe, run, direction)) {
+    run.freeze = Math.max(run.freeze, CLANG_FREEZE)
+    const edge = x - (direction * foe.width) / 2
+    run.events.push({ type: "clang", x: edge, y, direction })
+    return
+  }
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
   foe.vy = -FOE_THROW_UP / weight

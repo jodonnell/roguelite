@@ -20,6 +20,8 @@ export type GameEvent = Readonly<
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
+    /** A blow that did nothing. */
+    | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     | { type: "heroHurt"; damage: number }
