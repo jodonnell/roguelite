@@ -1,0 +1,49 @@
+import { Container, Graphics } from "pixi.js"
+import type { Game, Screen } from "@/src/session/game"
+import { createHeroView } from "./hero"
+import { INK } from "./look"
+import { createScreens } from "./screens"
+import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+
+type View = Readonly<{
+  /** Called after each step of the game, to show what happened in it. */
+  step: (screen: Screen) => void
+  /** Called for each frame, somewhere between two steps. */
+  draw: (game: Game, alpha: number) => void
+}>
+
+const VEIL_FADE = 0.86
+
+export const createView = ({ root }: Stage): View => {
+  const hero = createHeroView()
+  const screens = createScreens()
+  /** It covers a room for a moment when the hero comes in. */
+  const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
+  veil.alpha = 0
+
+  const world = new Container({
+    children: [hero.view],
+  })
+  const run = new Container({ children: [world, veil] })
+  root.addChild(run, screens.view)
+
+  return {
+    step(screen) {
+      if (screen.name !== "run" || screen.isPaused) return
+      const { run: now } = screen
+      if (now.step <= 1 || now.events.some(({ type }) => type === "room")) {
+        veil.alpha = 1
+      }
+      veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      hero.step(now)
+    },
+    draw(game, alpha) {
+      const { screen } = game
+      run.visible = screen.name === "run"
+      if (screen.name === "run" && !screen.isPaused) {
+        hero.draw(screen.run, alpha)
+      }
+      screens.draw(screen, game.legacy)
+    },
+  }
+}

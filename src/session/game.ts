@@ -8,7 +8,7 @@ import { type Buttons, NO_BUTTONS } from "./buttons"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 
 /** What is shown now, and what is chosen on it. */
-type Screen =
+export type Screen =
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | { name: "upgrades"; heir: Heir; chosen: UpgradeName | "go" }
   | { name: "run"; run: Run; isPaused: boolean }
@@ -35,7 +35,7 @@ const FALLEN_STEPS = 110
 const WON_STEPS = 260
 
 /** Where the way into the castle is on the page of upgrades. */
-const GO_PLACE = { x: 50, y: 97 }
+export const GO_PLACE = { x: 50, y: 97 }
 
 const placeOf = (chosen: UpgradeName | "go") =>
   chosen === "go" ? GO_PLACE : upgrades[chosen].page

@@ -2,12 +2,12 @@ import { Application, Assets, Container, Graphics } from "pixi.js"
 import fontUrl from "@/assets/fonts/OpenSans-Medium.ttf"
 
 /** The size that everything is drawn for. The window shows it larger or smaller. */
-const STAGE_WIDTH = 1920
-const STAGE_HEIGHT = 1080
+export const STAGE_WIDTH = 1920
+export const STAGE_HEIGHT = 1080
 
-const FONT = "OpenSans Medium"
+export const FONT = "OpenSans Medium"
 
-type Stage = Readonly<{
+export type Stage = Readonly<{
   app: Application
   /** Everything goes in here, in the stage's own size. */
   root: Container
