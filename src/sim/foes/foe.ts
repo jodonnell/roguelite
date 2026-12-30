@@ -14,6 +14,9 @@ export type Foe = Body & {
   kind: FoeName
   /** Its own number in its room. */
   id: number
+  /** Where it belongs. */
+  homeX: number
+  homeY: number
   facing: Direction
   health: number
   mood: Mood
@@ -40,6 +43,8 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** What it leaves behind when it falls. */
+  gold: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** Decides what it does in a step: its mood and its speed. */

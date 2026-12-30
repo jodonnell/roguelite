@@ -4,6 +4,7 @@ import { goThroughDoors } from "./doors"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { stepLoot } from "./loot"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
@@ -37,6 +38,7 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     shots: [],
+    gold: 0,
     freeze: 0,
     ending: null,
     endingSteps: 0,
@@ -50,19 +52,20 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { hero } = run
-  const { grid, foes } = run.rooms[run.at]
+  const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending ? NO_INPUT : input
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
-    for (const body of [hero, ...foes, ...run.shots]) holdStill(body)
+    for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
   strike(run)
   stepFoes(run)
   stepShots(run)
+  stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
   goThroughDoors(run)

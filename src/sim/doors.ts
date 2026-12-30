@@ -4,9 +4,12 @@ import type { Hero } from "./hero"
 import { rooms } from "./rooms"
 import { readPicture, type Side } from "./rooms/template"
 import type { Run } from "./state"
+import { sendHome } from "./stepFoes"
 
 /** How far inside a side door the hero comes in, clear of the wall. */
 const STEP_IN = 6
+/** For how long nothing hurts it there. */
+const SAFE_STEPS = 40
 
 const planAt = (run: Run, room: number) =>
   readPicture(rooms[run.castle.rooms[room].template].picture)
@@ -40,12 +43,15 @@ const placeAt = (run: Run, side: Side) => {
   hero.wasY = hero.y
 }
 
-const enterRoom = (run: Run, room: number, enteredBy: Side) => {
+export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
+  const left = run.rooms[run.at]
+  left.foes = sendHome(left.foes)
   run.at = room
   run.enteredBy = enteredBy
   run.shots = []
   run.rooms[room].isVisited = true
   placeAt(run, enteredBy)
+  run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }
 

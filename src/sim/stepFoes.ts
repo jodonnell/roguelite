@@ -25,6 +25,8 @@ export const createFoe = (
     ...createBody(x, y, width, height),
     kind,
     id,
+    homeX: x,
+    homeY: y,
     facing: -1,
     health,
     mood: "idle",
@@ -35,6 +37,12 @@ export const createFoe = (
     hitWall: false,
   }
 }
+
+/** Puts foes back where they belong, as if they had never seen the hero. */
+export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
+  foesHere.map(({ kind, id, homeX, homeY }) =>
+    createFoe(kind, id, homeX, homeY),
+  )
 
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]

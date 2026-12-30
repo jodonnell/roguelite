@@ -20,6 +20,7 @@ export const sloshpot: FoeKind = {
   health: 20,
   weight: 1.4,
   touch: 8,
+  gold: 10,
   act(foe, run) {
     const way = wayToHero(foe, run)
     if (foe.isGrounded) foe.vx = 0

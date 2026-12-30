@@ -2,6 +2,7 @@ import { boxOf, type Direction, overlaps } from "./body"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
+import { spillGold } from "./loot"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
@@ -52,7 +53,7 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight } = kindOf(foe.kind)
+  const { weight, gold } = kindOf(foe.kind)
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -66,6 +67,7 @@ export const hurtFoe = (
   room.foes = room.foes.filter((other) => other !== foe)
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
+  spillGold(run, gold, x, y)
 }
 
 export const touchFoes = (run: Run) => {

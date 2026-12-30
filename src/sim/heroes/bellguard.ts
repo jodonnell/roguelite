@@ -10,6 +10,7 @@ export const bellguard: HeroKind = {
     push: 1,
     plunge: 1.2,
     bounce: 18,
+    goldShare: 1,
     reach: 165,
     windup: 5,
     active: 5,

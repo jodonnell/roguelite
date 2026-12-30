@@ -2,6 +2,9 @@ import { type Box, boxOf, overlaps } from "./body"
 import { hasSpikes } from "./grid"
 import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
+import { spillCake, spillGold } from "./loot"
+import { boxOfProp, type Prop, PROPS } from "./props"
+import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
@@ -14,6 +17,7 @@ const SWING_UNDER = 30
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
+const PROP_FREEZE = 3
 /** A hit pushes the hero back a little, or holds it up in the air. */
 const RECOIL = 4
 const AIR_LIFT = 3
@@ -31,17 +35,38 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
   }
 }
 
+const hitProp = (run: Run, prop: Prop) => {
+  const room = run.rooms[run.at]
+  const { gold, cakeOdds, height } = PROPS[prop.kind]
+  const { x, kind } = prop
+  const y = prop.y - height / 2
+  prop.hits -= 1
+  const isBroken = prop.hits <= 0
+  run.freeze = Math.max(run.freeze, PROP_FREEZE)
+  run.events.push({ type: "propHit", x, y, prop: kind, isBroken })
+  if (!isBroken) return
+  room.props = room.props.filter((other) => other !== prop)
+  spillGold(run, gold, x, y)
+  if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
+}
+
 /** Hits what is in a box, each thing only once. Tells whether there was any. */
 const hitIn = (run: Run, box: Box, damage: number): boolean => {
   const { hero } = run
-  const hits = run.rooms[run.at].foes.filter(
-    (foe) => !hero.struck.includes(foe.id) && overlaps(box, boxOf(foe)),
-  )
-  for (const foe of hits) {
+  const { foes, props } = run.rooms[run.at]
+  const isMet = (id: number, other: Box) =>
+    !hero.struck.includes(id) && overlaps(box, other)
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
+  for (const foe of foesMet) {
     hero.struck.push(foe.id)
     hurtFoe(run, foe, damage, hero.facing)
   }
-  return hits.length > 0
+  for (const prop of propsMet) {
+    hero.struck.push(prop.id)
+    hitProp(run, prop)
+  }
+  return foesMet.length + propsMet.length > 0
 }
 
 const plunge = (run: Run) => {

@@ -1,0 +1,155 @@
+import { describe, expect, it } from "vitest"
+import { enterRoom } from "@/src/sim/doors"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { newRun, play, playUntil, runIn } from "./play"
+
+const roomOf = (run: Run) => run.rooms[run.at]
+const floor = (row: string, stats = {}) =>
+  runIn(
+    `
+################
+#..............#
+#..............#
+#..............#
+#..............#
+${row}
+################
+`,
+    { stats },
+  )
+const swingUntil = (run: Run, until: (run: Run) => boolean) => {
+  for (let i = 0; i < 20 && !until(run); i += 1) {
+    play(run, { attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.move === "free")
+  }
+  expect(until(run)).toBe(true)
+}
+/** All the gold of a room, once the hero has gone over it. */
+const gather = (run: Run) => {
+  const { hero } = run
+  playUntil(run, () => {
+    const [coin] = roomOf(run).loot
+    if (coin && !coin.isTaken) hero.x = coin.x
+    return !coin
+  })
+  return run.gold
+}
+
+describe("loot", () => {
+  it("comes out of a jar that is struck, and is picked up nearby", () => {
+    const run = floor("#......@.o.....#")
+    swingUntil(run, () => roomOf(run).props.length === 0)
+    expect(run.gold).toBe(0)
+    expect(roomOf(run).loot.length).toBeGreaterThan(0)
+    expect(gather(run)).toBeGreaterThan(0)
+  })
+
+  it("is more in a chest, which takes a few blows", () => {
+    const jar = floor("#......@.o.....#")
+    swingUntil(jar, () => roomOf(jar).props.length === 0)
+    const chest = floor("#......@.$.....#")
+    play(chest, { attack: true }, 1)
+    playUntil(chest, ({ hero }) => hero.move === "free")
+    expect(roomOf(chest).props).toHaveLength(1)
+    swingUntil(chest, () => roomOf(chest).props.length === 0)
+    expect(gather(chest)).toBeGreaterThan(gather(jar))
+  })
+
+  it("comes out of a foe that falls, and more with a greater gold share", () => {
+    const goldWith = (goldShare: number) => {
+      const run = floor("#..@.......c...#", { goldShare })
+      const [foe] = roomOf(run).foes
+      hurtFoe(run, foe, foe.health, 1)
+      return gather(run)
+    }
+    expect(goldWith(1)).toBeGreaterThan(0)
+    expect(goldWith(2)).toBeGreaterThan(goldWith(1) * 1.5)
+  })
+
+  it("lies where it fell while the hero is far away", () => {
+    const run = floor("#@............c#")
+    const [foe] = roomOf(run).foes
+    hurtFoe(run, foe, foe.health, 1)
+    play(run, {}, 200)
+    expect(run.gold).toBe(0)
+  })
+
+  it("heals if it is a honey cake", () => {
+    const run = floor("#......@.......#")
+    run.hero.health = 10
+    roomOf(run).loot.push({
+      ...run.hero,
+      look: "cake",
+      value: 20,
+      age: 0,
+      isTaken: false,
+    })
+    playUntil(run, ({ hero }) => hero.health > 10)
+  })
+
+  it("lets a plunge bounce off a jar", () => {
+    const run = floor("#......@.......#")
+    const jarRun = floor("#......o.......#")
+    roomOf(run).props = roomOf(jarRun).props
+    run.hero.y -= 200
+    run.hero.isGrounded = false
+    play(run, {}, 1)
+    play(run, { down: true, attack: true }, 1)
+    const events = playUntil(run, ({ hero }) => hero.move !== "plunge")
+    expect(events.map(({ type }) => type)).toContain("bounce")
+  })
+})
+
+describe("a room that the hero comes back to", () => {
+  /** Goes to a room next door and back, by the first door there is. */
+  const leaveAndReturn = (run: Run) => {
+    const from = run.at
+    const next = Object.values(run.castle.rooms[from].exits)[0]
+    enterRoom(run, next, sideTo(run, next, from))
+    enterRoom(run, from, sideTo(run, from, next))
+  }
+  const sideTo = (run: Run, room: number, other: number) => {
+    const { exits } = run.castle.rooms[room]
+    const side = (["left", "right", "top", "bottom"] as const).find(
+      (one) => exits[one] === other,
+    )
+    if (!side) throw new Error("Not next to each other")
+    return side
+  }
+  /** A run that has just come into a room with foes and jars. */
+  const visiting = () => {
+    const run = newRun()
+    const room = run.rooms.findIndex(
+      ({ foes, props }) => foes.length > 1 && props.length > 1,
+    )
+    const next = Object.values(run.castle.rooms[room].exits)[0]
+    run.at = next
+    enterRoom(run, room, sideTo(run, room, next))
+    return run
+  }
+
+  it("still lacks the foes that fell, and the jars that broke", () => {
+    const run = visiting()
+    const { foes, props } = roomOf(run)
+    const [first, ...others] = foes
+    hurtFoe(run, first, first.health, 1)
+    roomOf(run).props = props.slice(1)
+    leaveAndReturn(run)
+    expect(roomOf(run).foes.map(({ id }) => id)).toEqual(
+      others.map(({ id }) => id),
+    )
+    expect(roomOf(run).props).toHaveLength(props.length - 1)
+  })
+
+  it("has its other foes back in their places, and well again", () => {
+    const run = visiting()
+    const [foe] = roomOf(run).foes
+    const { x, y, health } = foe
+    play(run, {}, 60)
+    foe.health -= 1
+    foe.x += 50
+    leaveAndReturn(run)
+    expect(roomOf(run).foes[0]).toMatchObject({ x, y, health, mood: "idle" })
+  })
+})

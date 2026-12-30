@@ -1,0 +1,98 @@
+import { type Body, createBody, moveBody } from "./body"
+import { draw } from "./random"
+import type { Run } from "./state"
+
+/** Something that heals or pays, and is picked up by going near it. */
+export type Loot = Body & {
+  look: "coin" | "cake"
+  value: number
+  /** For how many steps it has been there. */
+  age: number
+  /** It flies to the hero now, and stops at nothing. */
+  isTaken: boolean
+}
+
+const COIN_SIZE = 26
+const CAKE_SIZE = 40
+const CAKE_HEALTH = 25
+const GRAVITY = 0.9
+/** What is left of its speed after it hits the floor. */
+const BOUNCINESS = 0.5
+const SLOWEST_BOUNCE = 3
+/** Not before this: first it is seen to fly out. */
+const TAKEN_FROM_AGE = 22
+const TAKEN_WITHIN = 170
+const HAD_WITHIN = 46
+const TAKEN_SPEED = 20
+/** Gold comes in at most this many coins, which are worth more then. */
+const MOST_COINS = 14
+
+const spill = (
+  run: Run,
+  { look, value }: Pick<Loot, "look" | "value">,
+  x: number,
+  y: number,
+) => {
+  const size = look === "coin" ? COIN_SIZE : CAKE_SIZE
+  run.rooms[run.at].loot.push({
+    ...createBody(x, y, size, size),
+    vx: draw(run, 13) - 6,
+    vy: -8 - draw(run, 8),
+    look,
+    value,
+    age: 0,
+    isTaken: false,
+  })
+}
+
+export const spillGold = (run: Run, gold: number, x: number, y: number) => {
+  const total = Math.max(1, Math.round(gold * run.stats.goldShare))
+  const coins = Math.min(MOST_COINS, total)
+  for (let i = 0; i < coins; i += 1) {
+    const value = Math.floor((total * (i + 1)) / coins)
+    const before = Math.floor((total * i) / coins)
+    spill(run, { look: "coin", value: value - before }, x, y)
+  }
+}
+
+export const spillCake = (run: Run, x: number, y: number) =>
+  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
+
+const take = (run: Run, { look, value, x, y }: Loot) => {
+  const { hero, stats } = run
+  if (look === "coin") run.gold += value
+  else hero.health = Math.min(stats.health, hero.health + value)
+  run.events.push({ type: look, x, y, value })
+}
+
+export const stepLoot = (run: Run) => {
+  const { hero } = run
+  const room = run.rooms[run.at]
+  for (const loot of room.loot) {
+    const x = hero.x - loot.x
+    const y = hero.y - hero.height / 2 - loot.y
+    const distance = Math.hypot(x, y)
+    loot.age += 1
+    if (loot.isTaken) {
+      loot.wasX = loot.x
+      loot.wasY = loot.y
+      const speed = Math.min(1, TAKEN_SPEED / distance)
+      loot.x += x * speed
+      loot.y += y * speed
+      if (distance > HAD_WITHIN) continue
+      take(run, loot)
+      room.loot = room.loot.filter((other) => other !== loot)
+      continue
+    }
+    loot.vy += GRAVITY
+    const { vy } = loot
+    moveBody(loot, room.grid)
+    if (loot.isGrounded) {
+      loot.vx *= 0.7
+      if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
+    }
+    if (loot.age > TAKEN_FROM_AGE && distance < TAKEN_WITHIN && !run.ending) {
+      loot.isTaken = true
+    }
+  }
+}

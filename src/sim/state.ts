@@ -3,6 +3,8 @@ import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
 import type { Grid } from "./grid"
 import type { Hero } from "./hero"
+import type { Loot } from "./loot"
+import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
@@ -12,6 +14,8 @@ export type Room = {
   grid: Grid
   isVisited: boolean
   foes: Foe[]
+  props: Prop[]
+  loot: Loot[]
 }
 
 /** One heir's way through one castle. Each step changes it in place. */
@@ -27,6 +31,8 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
+  /** The gold it has picked up. */
+  gold: number
   /** Steps for which all stands still, so that a blow is felt. */
   freeze: number
   /** How it ended, and for how many steps it has been over. */

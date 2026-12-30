@@ -12,6 +12,8 @@ export type Stats = {
   /** What a plunge takes, as a part of the damage, and how high it bounces. */
   plunge: number
   bounce: number
+  /** What it gets of the gold there is: 1 is all as it comes. */
+  goldShare: number
   /** How far a swing gets, from the middle of the body. */
   reach: number
   /** The steps of a swing: before it can hit, while it hits, and after. */
