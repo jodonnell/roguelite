@@ -13,6 +13,8 @@
 - `src/sim/` has the rules of the game, and is pure: no browser, clock, `Math.random` or imports from outside it. Lint and
   `tsconfig.sim.json` refuse them. Time is counted in steps, and random numbers are drawn from a seed kept in the state.
 - `src/session/` runs those rules in fixed steps. `src/draw/` shows them with Pixi. Neither decides what happens.
+- `src/sound/` makes all that is heard, with Web Audio and no recordings. `cues.ts` finds out what is to be heard from what
+  changed in the game, and `play.ts` says how it sounds. It decides nothing either.
 - Import images, fonts and sounds from `assets/` in code, so that each build has them. Don't write their paths as text.
 
 ## Adding to the game
@@ -29,7 +31,8 @@ a second file and line, under the same name, in `src/draw/`.
 - **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
   can be reached with a basic jump: a platform is at most 3 cells above the last.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
-- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), and show it in `src/draw/effects.ts`.
+- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in
+  `src/draw/effects.ts`, and give it a sound in `src/sound/play.ts`.
 
 `/?debug&seed=5` starts from that seed if there is no save, and puts the game in the console as `game`.
 

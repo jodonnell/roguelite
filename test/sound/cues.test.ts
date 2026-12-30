@@ -1,0 +1,165 @@
+import { beforeEach, describe, expect, it } from "vitest"
+import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import { createGame, type Game } from "@/src/session/game"
+import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { enterRoom } from "@/src/sim/doors"
+import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { createListener, type Cue } from "@/src/sound/cues"
+
+let game: Game
+let listen: ReturnType<typeof createListener>
+
+beforeEach(() => {
+  game = createGame({
+    storage: { getItem: () => null, setItem: () => {} },
+    seed: 5,
+  })
+  listen = createListener(game)
+})
+
+/** Plays on with these buttons held, and tells all that is to be heard. */
+const play = (steps: number, held: Partial<Buttons> = {}): Cue[] => {
+  const buttons = { ...NO_BUTTONS, ...held }
+  const cues: Cue[] = []
+  for (let i = 0; i < steps; i += 1) {
+    game.step(buttons)
+    cues.push(...listen(game, buttons))
+  }
+  return cues
+}
+const press = (button: keyof Buttons): Cue[] => {
+  play(60)
+  return [...play(1, { [button]: true }), ...play(1)]
+}
+const typesOf = (cues: readonly Cue[]) => cues.map(({ type }) => type)
+
+const toRun = (): Run => {
+  press("confirm")
+  press("confirm")
+  if (game.screen.name !== "run") throw new Error("There is no run")
+  return game.screen.run
+}
+const hereOf = (run: Run) => run.rooms[run.at]
+/** Puts foes in the room, out of reach of the hero. */
+const addFoes = (run: Run, count: number) => {
+  const { hero } = run
+  const room = hereOf(run)
+  room.foes = Array.from({ length: count }, (_, i) =>
+    createFoe("sloshpot", 900 + i, hero.x + 5 * CELL, hero.y),
+  )
+  room.lostFoes = count
+  room.color = 0
+  listen(game, NO_BUTTONS)
+}
+
+describe("what is heard of a run", () => {
+  it("hears a jump once, and the landing", () => {
+    toRun()
+    play(60)
+    const cues = typesOf(play(90, { jump: true }))
+    expect(cues.filter((type) => type === "jump")).toHaveLength(1)
+    expect(cues).toContain("land")
+  })
+
+  it("hears nothing again while the run is paused", () => {
+    const run = toRun()
+    play(60)
+    game.step({ ...NO_BUTTONS, jump: true })
+    expect(run.events).not.toEqual([])
+    game.step({ ...NO_BUTTONS, pause: true })
+    expect(typesOf(listen(game, NO_BUTTONS))).toEqual(["paused"])
+    expect(play(30)).toEqual([])
+  })
+
+  it("hears each wind-up of a foe once, before its strike", () => {
+    const run = toRun()
+    addFoes(run, 1)
+    run.hero.safeSteps = 10_000
+    const cues = typesOf(play(110))
+    expect(cues.filter((type) => type === "foeWindup")).toHaveLength(1)
+    expect(cues.indexOf("foeStrike")).toBeGreaterThan(cues.indexOf("foeWindup"))
+  })
+
+  it("knows which foe was hit, even if it fell", () => {
+    const run = toRun()
+    addFoes(run, 2)
+    hurtFoe(run, hereOf(run).foes[0], 1000, 1)
+    const cues = listen(game, NO_BUTTONS)
+    expect(cues.find(({ type }) => type === "foeHit")).toMatchObject({
+      foe: "sloshpot",
+    })
+  })
+
+  it("tells color that grows from a room that is clear", () => {
+    const run = toRun()
+    addFoes(run, 2)
+    hurtFoe(run, hereOf(run).foes[0], 1000, 1)
+    const first = typesOf(listen(game, NO_BUTTONS))
+    expect(first).toContain("colorGrew")
+    expect(first).not.toContain("roomCleared")
+    hurtFoe(run, hereOf(run).foes[0], 1000, 1)
+    expect(typesOf(listen(game, NO_BUTTONS))).toContain("roomCleared")
+  })
+
+  it("hears the boss when the hero comes in, and the bell when it wins", () => {
+    const run = toRun()
+    enterRoom(run, run.castle.boss, "left")
+    expect(typesOf(listen(game, NO_BUTTONS))).toContain("bossWoke")
+    hurtFoe(run, hereOf(run).foes[0], 10_000, 1)
+    expect(typesOf(listen(game, NO_BUTTONS))).toContain("won")
+    expect(typesOf(play(30))).not.toContain("won")
+  })
+
+  it("hears who is hurt, and that the hero fell", () => {
+    const run = toRun()
+    run.heir = { ...run.heir, hero: "bellguard" }
+    run.hero.safeSteps = 0
+    hurtHero(run, 10_000, 0)
+    const cues = listen(game, NO_BUTTONS)
+    expect(cues).toContainEqual(
+      expect.objectContaining({ type: "heroHurt", hero: "bellguard" }),
+    )
+    expect(typesOf(cues)).toContain("heroFell")
+  })
+
+  it("counts the coins in a row, until there is a pause", () => {
+    const run = toRun()
+    play(60)
+    const rowOfCoin = () => {
+      run.events = [{ type: "coin", x: 0, y: 0, value: 1 }]
+      return listen(game, NO_BUTTONS)[0]
+    }
+    expect(rowOfCoin()).toMatchObject({ row: 0 })
+    expect(rowOfCoin()).toMatchObject({ row: 1 })
+    play(120)
+    expect(rowOfCoin()).toMatchObject({ row: 0 })
+  })
+
+  it("hears on which side it is", () => {
+    const run = toRun()
+    const sideAt = (x: number) => {
+      run.events = [{ type: "land", x, y: 0 }]
+      return listen(game, NO_BUTTONS)[0].side
+    }
+    expect(sideAt(0)).toBe(-1)
+    expect(sideAt(ROOM_COLUMNS * CELL)).toBe(1)
+  })
+})
+
+describe("what is heard of the pages", () => {
+  it("hears a choice, a page that turns, and the way out", () => {
+    expect(typesOf(press("right"))).toEqual(["chose"])
+    expect(typesOf(press("confirm"))).toEqual(["turnedPage"])
+    expect(typesOf(press("confirm"))).toContain("setOut")
+  })
+
+  it("tells an upgrade that is bought from one that is too dear", () => {
+    press("confirm")
+    press("up")
+    expect(typesOf(press("confirm"))).toEqual(["tooDear"])
+    game.legacy.gold = 10_000
+    expect(typesOf(press("confirm"))).toEqual(["bought"])
+  })
+})

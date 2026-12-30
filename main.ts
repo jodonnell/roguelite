@@ -4,6 +4,7 @@ import { createView } from "./src/draw/view"
 import { createButtons } from "./src/session/buttons"
 import { createGame } from "./src/session/game"
 import { createLoop } from "./src/session/loop"
+import { createSound } from "./src/sound/sound"
 
 const stage = await createStage()
 const view = createView(stage)
@@ -13,11 +14,14 @@ const game = createGame({
   seed: Number(query.get("seed") ?? Date.now()),
 })
 const readButtons = createButtons()
+const sound = createSound(game)
 
 const loop = createLoop({
   step() {
-    game.step(readButtons())
+    const buttons = readButtons()
+    game.step(buttons)
     view.step(game.screen)
+    sound.step(game, buttons)
   },
 })
 stage.app.ticker.add(() => {
