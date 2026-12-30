@@ -113,7 +113,8 @@ const clamp = (value: number, least: number, most: number) =>
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 const places = ["x", "y", "turn", "wide", "tall"] as const
-const ALL = "all"
+/** The name by which a pose moves all of a foe. */
+export const ALL = "all"
 
 /** The first of its names that a foe's mood and attack have here. */
 const lookOf = <Value>(
