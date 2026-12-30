@@ -4,7 +4,7 @@ import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
 
 type Of<Type extends Cue["type"]> = Extract<Cue, { type: Type }>
 
@@ -30,10 +30,16 @@ const chimes = (
   )
 
 /** The body of a blow: a thump that drops, and a crack on top of it. */
-const thump = (synth: Synth, pitch: number, loud: number, length = 0.16) => {
+const thump = (
+  synth: Synth,
+  pitch: number,
+  loud: number,
+  length = 0.16,
+  cracks = 0.6,
+) => {
   tone(synth, { from: pitch * 2.4, to: pitch, length, loud, attack: 0.002 })
-  const crack = { attack: 0.001, length: 0.035, loud: loud * 0.6 }
-  noise(synth, { from: 2600, q: 0.5, ...crack })
+  const crack = { attack: 0.001, length: 0.035, loud: loud * cracks }
+  noise(synth, { from: vary(2400, 0.15), q: 0.5, ...crack })
 }
 
 const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
@@ -59,45 +65,79 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
 }
 
+/**
+ * What is heard thousands of times in a run is turned down to this part of what it
+ * says, so that it stays behind the music, and is never as loud as the last time.
+ */
+const OFTEN: Partial<Record<Cue["type"], number>> = {
+  jump: 0.75,
+  airJump: 0.36,
+  dash: 0.33,
+  swing: 0.23,
+  plunge: 0.45,
+  land: 1,
+  coin: 0.34,
+  foeFell: 0.6,
+  colorGrew: 0.6,
+  propHit: 0.55,
+}
+const LOUD_VARIES = 0.18
+
 /** How each thing sounds. What is missing here, such as a new event, is silent. */
 const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
   // The hero.
   jump(synth) {
-    const from = vary(230)
-    tone(synth, { from, to: from * 1.9, length: 0.13, loud: 0.2 })
-    noise(synth, { from: 700, to: 1500, length: 0.09, loud: 0.12 })
+    const from = vary(230, 0.09)
+    const to = from * vary(1.8, 0.1)
+    tone(synth, { from, to, length: vary(0.13, 0.12), loud: 0.2 })
+    const cloth = { from: vary(700, 0.2), to: vary(1400, 0.2) }
+    noise(synth, { ...cloth, length: 0.09, loud: vary(0.11, 0.4) })
   },
   airJump(synth) {
-    const from = vary(390)
-    tone(synth, { from, to: from * 2, length: 0.17, loud: 0.18 })
-    const puff = { attack: 0.02, length: 0.2, loud: 0.17 }
-    noise(synth, { from: 1200, to: 3200, ...puff })
+    const from = vary(390, 0.07)
+    const to = from * vary(1.9, 0.08)
+    tone(synth, { from, to, length: vary(0.17, 0.1), loud: 0.26 })
+    const puff = { attack: 0.02, length: 0.18, loud: vary(0.17, 0.3) }
+    noise(synth, { from: vary(1100, 0.15), to: vary(2600, 0.15), ...puff })
   },
   land(synth) {
-    const from = vary(135)
-    tone(synth, { from, to: 62, length: 0.09, loud: 0.28 })
-    noise(synth, { filter: "lowpass", from: 750, length: 0.07, loud: 0.17 })
+    const from = vary(135, 0.12)
+    tone(synth, { from, to: vary(62, 0.08), length: 0.09, loud: 0.28 })
+    // Two feet, which never come down quite together.
+    for (const after of [0, vary(0.028, 0.6)]) {
+      const foot = { after, length: 0.05, loud: vary(0.13, 0.35) }
+      noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
+    }
   },
   dash(synth) {
-    const shape = { attack: 0.03, length: 0.2, loud: 0.34, q: 1.4 }
-    noise(synth, { from: vary(800), to: 2900, ...shape })
+    const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
+    noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
   },
   swing(synth, { heft, windupSeconds, cuts }) {
     // The rush of air is loudest just when it can hit.
-    const from = 2500 - heft * 1900
+    const from = 2200 - heft * 1600
+    // It goes to and fro: one falls, and another rises a little.
+    const isBack = Math.random() < 0.5
+    const [first, last] = isBack ? [0.6, 0.85] : [1, 0.45]
     const attack = 0.03 + heft * 0.05
     for (let i = 0; i < cuts; i += 1) {
       const after = Math.max(0, windupSeconds - attack) + i * 0.055
       const length = 0.11 + heft * 0.17
-      const loud = 0.26 + heft * 0.16
+      const loud = 0.26 + heft * 0.34
       const rush = { after, attack, length, loud, q: 1.5 }
-      noise(synth, { from: vary(from, 0.1), to: from * 0.45, ...rush })
+      const pitch = vary(from, 0.1)
+      noise(synth, { from: pitch * first, to: pitch * last, ...rush })
     }
     // Something heavy hums as it goes round.
     const hum = { after: windupSeconds / 2, attack: 0.1, length: 0.16 }
-    tone(synth, { from: 75, to: 120, loud: heft * 0.32 + 0.001, ...hum })
+    tone(synth, {
+      from: vary(75, 0.08),
+      to: 120,
+      loud: heft ** 2 * 0.7 + 0.001,
+      ...hum,
+    })
   },
   plunge(synth) {
     const shape = { attack: 0.07, length: 0.24, loud: 0.24 }
@@ -157,8 +197,10 @@ const SOUNDS: {
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
   foeHit(synth, { foe, damage }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
-    thump(synth, vary(105 / hard, 0.08), 0.44 * hard, 0.12 + 0.05 * hard)
-    voiceOf(foe).hit(synth)
+    const length = vary(0.12 + 0.05 * hard, 0.12)
+    // The low body of it is felt, while the bright parts would tire.
+    thump(synth, vary(105 / hard, 0.12), vary(0.37, 0.1) * hard, length, 0.12)
+    voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
     tinkle(synth, 1 + Math.round(Math.random()), 0.04)
   },
   ring(synth, { hasWarded }) {
@@ -219,11 +261,14 @@ const SOUNDS: {
   coin(synth, { row }) {
     // Those that come at once are heard one after the other.
     const at = later(synth, (row % 3) * 0.03)
-    const pitch = rising(Math.min(row, HIGHEST_COIN))
+    // It is in tune, but coins are not all of one weight.
+    const pitch = vary(rising(Math.min(row, HIGHEST_COIN)), 0.004)
     tone(at, { type: "triangle", from: pitch, length: 0.05, loud: 0.13 })
-    const ring = { after: 0.045, length: 0.22, loud: 0.13 }
+    const ring = { after: vary(0.045, 0.2), length: vary(0.2, 0.2), loud: 0.13 }
     tone(at, { type: "triangle", from: pitch * 1.5, ...ring })
-    tone(at, { from: pitch * 4.2, length: 0.05, loud: 0.05 })
+    // The higher they get, the less they need to be noticed.
+    const clink = 0.05 / (1 + row * 0.3)
+    tone(at, { from: pitch * vary(3.6, 0.1), length: 0.05, loud: clink })
   },
   fine(synth) {
     // The stamp comes down, and your coins go: each lower than the last.
@@ -354,5 +399,6 @@ const SOUNDS: {
 export const playCue = (synth: Synth, cue: Cue) => {
   const play = SOUNDS[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
-  play?.(synth, cue)
+  const often = OFTEN[cue.type]
+  play?.(often ? softer(synth, vary(often, LOUD_VARIES)) : synth, cue)
 }
