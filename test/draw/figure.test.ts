@@ -28,8 +28,9 @@ const FLOOR = `
 ################################
 `
 
-/** The lights are behind him. */
+/** The lights are behind him, and the splinters and stars before him. */
 const lightsOf = ({ view }: HeroFigure) => view.children[0]
+const splintersOf = ({ view }: HeroFigure) => view.children[2]
 
 const edgesOf = (container: Container) => {
   const { minX, maxX, minY, maxY } = container.getLocalBounds()
@@ -100,4 +101,35 @@ describe("the light behind a blade", () => {
       expect(isEmpty(lightsOf(draw(1)))).toBe(false)
     },
   )
+})
+
+describe("a plunge that lands", () => {
+  /** Down from a little way up, and on for a few steps after he has landed. */
+  const plunge = (slamReach: number, after: number) => {
+    const run = runIn(FLOOR, { stats: { slamReach } })
+    const { step, draw } = show(run)
+    run.hero.y -= 300
+    run.hero.isGrounded = false
+    step({ attack: true, down: true })
+    while (!run.hero.isGrounded) step({ down: true })
+    for (let i = 0; i < after; i += 1) step()
+    const [left, right] = edgesOf(splintersOf(draw(0)))
+    return { left: run.hero.x - left, right: right - run.hero.x }
+  }
+
+  it.each([0, 150])(
+    "shows no star before him where nothing was hit, if he slams %i wide",
+    (slamReach) => {
+      const { left, right } = plunge(slamReach, 0)
+      expect(right).toBeLessThan(bellguard.weaponLength / 2)
+      expect(left).toBeLessThan(bellguard.weaponLength / 2)
+    },
+  )
+
+  it("throws splinters to both sides, if it hits those near him", () => {
+    const { left, right } = plunge(150, 6)
+    const plain = plunge(0, 6)
+    expect(left).toBeGreaterThan(plain.left)
+    expect(right).toBeGreaterThan(plain.right)
+  })
 })

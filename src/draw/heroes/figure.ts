@@ -379,8 +379,12 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         squash.hit(-0.32)
         drag.helmLift.kick(12)
         sinceSlam = 0
-        shards.star({ x: event.x + hero.facing * 130, y: event.y - 6 }, 64)
-        shards.burst(event, { count: 10, colors: bladeLight, vy: -9 })
+        shards.burst(event, { count: 8, colors: bladeLight, vy: -7, speed: 6 })
+        // Whatever stands near him is hit, on both sides.
+        if (run.stats.slamReach === 0) break
+        for (const vx of [-18, 18]) {
+          shards.burst(event, { count: 9, colors: bladeLight, vx, vy: -6 })
+        }
         break
       case "hiccup":
         squash.hit(0.2)
@@ -404,7 +408,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         const foe = foes.find(({ id }) => id === event.foe)
         const { direction } = event
         const at = {
-          x: event.x - direction * (foe?.width ?? 0) * 0.15,
+          // On the side where he is, as a slam also hits those behind him.
+          x: event.x - Math.sign(event.x - hero.x) * (foe?.width ?? 0) * 0.15,
           y: event.y,
         }
         shards.star(at, 70)
