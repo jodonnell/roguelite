@@ -424,16 +424,6 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         })
         break
       }
-      case "foeFell":
-        shards.burst(event, {
-          count: 24,
-          colors: ["#d8385a", "#8a4fc0", "#ffc23a", "#fff0c4", "#2fb5a0"],
-          vx: event.direction * 7,
-          vy: -8,
-          speed: 13,
-          size: 18,
-        })
-        break
       case "propHit":
         shards.star(event, 46)
         shards.burst(event, {
