@@ -15,7 +15,7 @@ export type Body = {
   isGrounded: boolean
 }
 
-type Box = Readonly<{
+export type Box = Readonly<{
   left: number
   right: number
   top: number

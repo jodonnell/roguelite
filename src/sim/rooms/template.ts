@@ -1,0 +1,103 @@
+import type { Box } from "@/src/sim/body"
+import { CELL, type Cell, type Grid } from "@/src/sim/grid"
+
+/*
+ * A room is drawn as a picture of 32 by 18 marks:
+ *
+ *   .  empty            L R T B  a door at the left, right, top or bottom edge
+ *   #  solid            @        where a new heir comes in
+ *   -  platform         o $      a jar, a chest
+ *   ^  spikes           others   a foe, by the mark in its file
+ *
+ * A door that leads nowhere is walled up. Over a door in the floor goes a row
+ * of platforms, to stand on. Side doors are three cells high.
+ */
+export type Kind = "start" | "hall" | "treasure" | "boss"
+
+export type RoomTemplate = Readonly<{ kind: Kind; picture: string }>
+
+export type Side = "left" | "right" | "top" | "bottom"
+export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]
+
+/** Something that stands in a room: the middle of its feet. */
+type Mark = Readonly<{ mark: string; x: number; y: number }>
+
+export type Plan = Readonly<{
+  /** With all doors open. */
+  grid: Grid
+  /** The cells that each door takes up in the wall. */
+  doors: Readonly<Partial<Record<Side, Box>>>
+  marks: readonly Mark[]
+}>
+
+const CELLS: Record<string, Cell> = {
+  "#": "solid",
+  "-": "platform",
+  "^": "spikes",
+}
+const DOORS: Record<string, Side> = {
+  L: "left",
+  R: "right",
+  T: "top",
+  B: "bottom",
+}
+
+const around = (a: Box | undefined, b: Box): Box =>
+  a
+    ? {
+        left: Math.min(a.left, b.left),
+        right: Math.max(a.right, b.right),
+        top: Math.min(a.top, b.top),
+        bottom: Math.max(a.bottom, b.bottom),
+      }
+    : b
+
+export const readPicture = (picture: string): Plan => {
+  const rows = picture.trim().split("\n")
+  const doors: Partial<Record<Side, Box>> = {}
+  const marks: Mark[] = []
+
+  const read = (mark: string, column: number, row: number): Cell => {
+    const box: Box = {
+      left: column * CELL,
+      right: (column + 1) * CELL,
+      top: row * CELL,
+      bottom: (row + 1) * CELL,
+    }
+    const side = DOORS[mark]
+    if (side) {
+      const isAtEdge = {
+        left: column === 0,
+        right: column === rows[row].length - 1,
+        top: row === 0,
+        bottom: row === rows.length - 1,
+      }
+      if (!isAtEdge[side]) throw new Error(`The ${side} door isn't at the edge`)
+      doors[side] = around(doors[side], box)
+    } else if (mark !== "." && !CELLS[mark]) {
+      marks.push({ mark, x: box.left + CELL / 2, y: box.bottom })
+    }
+    return CELLS[mark] ?? "empty"
+  }
+
+  const grid = rows.map((row, y) => [...row].map((mark, x) => read(mark, x, y)))
+  return { grid, doors, marks }
+}
+
+/** The cells of a room in which only these doors are open. */
+export const gridWith = (plan: Plan, open: readonly Side[]): Grid => {
+  const walls = SIDES.filter((side) => !open.includes(side)).flatMap(
+    (side) => plan.doors[side] ?? [],
+  )
+  const isWalledUp = (column: number, row: number) =>
+    walls.some(
+      ({ left, right, top, bottom }) =>
+        column * CELL >= left &&
+        column * CELL < right &&
+        row * CELL >= top &&
+        row * CELL < bottom,
+    )
+  return plan.grid.map((cells, row) =>
+    cells.map((cell, column) => (isWalledUp(column, row) ? "solid" : cell)),
+  )
+}
