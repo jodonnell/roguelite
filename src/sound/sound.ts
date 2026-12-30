@@ -6,6 +6,7 @@ import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
+import { createVoices } from "./voices"
 
 type Sound = Readonly<{
   /** Called after each step of the game, with the buttons held in it. */
@@ -55,6 +56,7 @@ const createBand = (context: AudioContext, { music }: Output) => {
 /** Makes all that is heard. Until a key is pressed, a browser lets nothing out. */
 export const createSound = (game: Game, volume: Volume): Sound => {
   const listen = createListener(game)
+  const voices = createVoices()
   let context: AudioContext | null = null
   let output: Output | null = null
   let band: ReturnType<typeof createBand> | null = null
@@ -104,7 +106,12 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       for (const cue of merged) {
         const alike = merged.filter(({ type }) => type === cue.type)
         const crowd = BLOWS.has(cue.type) ? alike.length : 1
-        playCue(synthAt(context, output, cue.side, crowd), cue)
+        if (cue.type === "hush") {
+          voices.hush(cue.voices, context.currentTime)
+          continue
+        }
+        const synth = synthAt(context, output, cue.side, crowd)
+        playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
         if (cue.type === "heroHurt") band?.dip()
       }
       band?.step(now.screen)
