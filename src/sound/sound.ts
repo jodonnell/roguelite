@@ -1,7 +1,7 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { Volume } from "@/src/session/volume"
-import { createListener } from "./cues"
+import { createListener, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { scoreOf } from "./music/score"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
@@ -81,7 +81,7 @@ export const createSound = (game: Game, volume: Volume): Sound => {
         turnTo(output, volume)
         playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
       }
-      for (const cue of cues) {
+      for (const cue of mergeCues(cues)) {
         playCue(synthAt(context, output, cue.side), cue)
         if (cue.type === "heroHurt") band?.dip()
       }

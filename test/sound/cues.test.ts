@@ -6,7 +6,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { createListener, type Cue } from "@/src/sound/cues"
+import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
 
 let game: Game
 let listen: ReturnType<typeof createListener>
@@ -145,6 +145,27 @@ describe("what is heard of a run", () => {
     }
     expect(sideAt(0)).toBe(-1)
     expect(sideAt(ROOM_COLUMNS * CELL)).toBe(1)
+  })
+})
+
+describe("equal cues of one step", () => {
+  it("are heard once, from the middle of where they are", () => {
+    const hit = { type: "foeHit", foe: "biter", damage: 5 } as const
+    const hits = [-1, 0, 0.4].map((side): Cue => ({ ...hit, side }))
+    const jump: Cue = { type: "jump", side: 0, x: 0, y: 0 }
+    const [one, ...rest] = mergeCues([...hits, jump])
+    expect(one).toMatchObject(hit)
+    expect(one.side).toBeCloseTo(-0.2)
+    expect(rest).toEqual([jump])
+  })
+
+  it("stay apart if they are not of the same thing", () => {
+    const hit = { type: "foeHit", side: 0, damage: 5 } as const
+    const cues: Cue[] = [
+      { ...hit, foe: "biter" },
+      { ...hit, foe: "sloshpot" },
+    ]
+    expect(mergeCues(cues)).toEqual(cues)
   })
 })
 

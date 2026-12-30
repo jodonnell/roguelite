@@ -43,6 +43,22 @@ export type Cue = Readonly<
   )
 >
 
+/**
+ * Makes one of the cues of a step that are the same but for their side, as when a
+ * blow fells three foes. All of them at once would only be louder, not more.
+ */
+export const mergeCues = (cues: readonly Cue[]): Cue[] => {
+  const alike = new Map<string, Cue[]>()
+  for (const cue of cues) {
+    const key = JSON.stringify({ ...cue, side: 0, x: 0, y: 0 })
+    alike.set(key, [...(alike.get(key) ?? []), cue])
+  }
+  return [...alike.values()].map((same) => {
+    const sides = same.reduce((sum, { side }) => sum + side, 0)
+    return { ...same[0], side: sides / same.length }
+  })
+}
+
 const ROOM_WIDTH = ROOM_COLUMNS * CELL
 /** The steps of the quickest swing, and of the slowest. */
 const QUICK_SWING = 13
