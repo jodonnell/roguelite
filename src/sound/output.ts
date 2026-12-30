@@ -10,6 +10,8 @@ export type Output = Readonly<{
 
 const EFFECTS_ECHO = 0.16
 const MUSIC_ECHO = 0.42
+/** The music stays behind the blows, which have to be heard first. */
+const MUSIC_LEVEL = 0.5
 const ECHO_SECONDS = 2.2
 const ECHO_FADE = 3.2
 /** How far to a side a sound at the edge of the room is heard. */
@@ -47,18 +49,20 @@ export const createOutput = (context: BaseAudioContext): Output => {
   hall.buffer = hallOf(context)
   hall.connect(all)
 
-  const busWith = (echo: number) => {
+  const busWith = (level: number, echo: number) => {
     const bus = context.createGain()
+    const dry = context.createGain()
     const wet = context.createGain()
-    wet.gain.value = echo
-    bus.connect(all)
+    dry.gain.value = level
+    wet.gain.value = level * echo
+    bus.connect(dry).connect(all)
     bus.connect(wet).connect(hall)
     return bus
   }
   return {
     all,
-    effects: busWith(EFFECTS_ECHO),
-    music: busWith(MUSIC_ECHO),
+    effects: busWith(1, EFFECTS_ECHO),
+    music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
   }
 }
 

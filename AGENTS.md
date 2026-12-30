@@ -15,6 +15,7 @@
 - `src/session/` runs those rules in fixed steps. `src/draw/` shows them with Pixi. Neither decides what happens.
 - `src/sound/` makes all that is heard, with Web Audio and no recordings. `cues.ts` finds out what is to be heard from what
   changed in the game, and `play.ts` says how it sounds. It decides nothing either.
+  In `music/`, each part of a piece says from which color of the room on it plays along.
 - Import images, fonts and sounds from `assets/` in code, so that each build has them. Don't write their paths as text.
 
 ## Adding to the game
