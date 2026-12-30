@@ -15,6 +15,9 @@ type FoesView = Readonly<{
 
 /** For how many steps a foe is white after it is hit. */
 const FLASH_STEPS = 6
+/** The sign of a warning is never higher than this on the screen. */
+const WARNING_FROM = 60
+const WARNING_UNDER = 62
 
 /** A ring of light that turns around a foe that is kept from harm. */
 const drawWard = (g: Graphics, { width, height }: Foe, time: number) => {
@@ -84,7 +87,9 @@ const createFoeView = () => {
       warning.visible = isWarning
       ward.visible = foe.isWarded
       if (foe.isWarded) drawWard(ward.clear(), foe, time)
-      warning.y = -foe.height - 44
+      // Under a foe that hangs right below the edge of the screen.
+      const over = -foe.height - 44
+      warning.y = y + over < WARNING_FROM ? WARNING_UNDER : over
       warning.scale.set(1 + Math.sin(time * 0.5) * 0.15)
     },
   }

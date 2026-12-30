@@ -35,7 +35,7 @@ export const buttress: FoeKind = {
   height: 84,
   health: 40,
   weight: 2.4,
-  touch: 16,
+  touch: 14,
   gold: 13,
   guards(foe, { hero }, direction) {
     const isFromAbove = hero.y <= foe.y - foe.height
