@@ -1,3 +1,4 @@
+import { mix } from "../between"
 import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
@@ -22,7 +23,8 @@ const running = (stride: number): Change => {
   return {
     lean: 0.06,
     bodyY: 1 - Math.abs(lift) * 4,
-    ...hold(46, -66, -1.85 + swing * 0.03),
+    // Upright before her, as if on parade.
+    ...hold(66, -72 + Math.abs(lift) * 3, -1.36 + swing * 0.05),
     ...handOnBack,
     nearLegX: 10 + swing * 13,
     nearLegY: -Math.max(0, lift) * 9,
@@ -51,7 +53,8 @@ const moves: Partial<Moves> = {
   stride: 92,
   rising: {
     tall: 1.04,
-    ...hold(52, -84, -2.25),
+    // It trails behind her, under her hair.
+    ...hold(34, -56, -3.62),
     ...handOnBack,
     nearLegX: 12,
     nearLegY: -8,
@@ -157,16 +160,43 @@ const moves: Partial<Moves> = {
   fallen: fallenWith([50, -17, 0.06], undefined, 0.3),
 }
 
-/** A knitting needle with a red knob, stuck through her hair. */
-const needle = (way: number): Shape[] => [
-  {
-    points: [way * 10, -26, way * 50, -72, way * 56, -68, way * 18, -22],
-    colors: ["#ffa838"],
-    isSharp: true,
-    outer: 4,
-  },
-  { points: oval(way * 55, -73, 9), colors: [RED], light: 1.2, outer: 4.5 },
-]
+/** A knitting needle, pushed through her bun from a knob to a tip. */
+const needle = (
+  [x, y]: readonly [number, number],
+  [tipX, tipY]: readonly [number, number],
+): Shape[] => {
+  const long = Math.hypot(tipX - x, tipY - y)
+  const [aside, up] = [((tipY - y) / long) * 5, ((x - tipX) / long) * 5]
+  const [nearX, nearY] = [mix(x, tipX, 0.88), mix(y, tipY, 0.88)]
+  return [
+    {
+      points: [
+        x + aside,
+        y + up,
+        nearX + aside,
+        nearY + up,
+        tipX,
+        tipY,
+        nearX - aside,
+        nearY - up,
+        x - aside,
+        y - up,
+      ],
+      colors: ["#ffb040"],
+      light: 1.35,
+      isSharp: true,
+      outer: 3.5,
+    },
+    { points: oval(x, y, 9), colors: [RED], light: 1.2, outer: 4.5 },
+  ]
+}
+/** A bit of the red yarn she knits with. */
+const yarn = (points: readonly number[]): Shape => ({
+  points,
+  colors: [RED],
+  light: 1.15,
+  outer: 3,
+})
 
 const button = (x: number, y: number): Shape => ({
   points: oval(x, y, 3.5),
@@ -205,8 +235,11 @@ export const grandmother: HeroGlass = {
     line([25, -45, 41, -52, 41, -47, 26, -41]),
   ],
   hat: [
-    ...needle(-1),
-    ...needle(1),
+    // The end of the yarn hangs down behind.
+    yarn([
+      -36, -44, -52, -34, -58, -14, -50, 4, -56, 20, -49, 23, -42, 4, -50, -13,
+      -45, -29, -32, -37,
+    ]),
     {
       points: [
         -30, 6, -44, -14, -38, -40, -14, -56, 18, -56, 40, -38, 44, -14, 32, 6,
@@ -217,6 +250,10 @@ export const grandmother: HeroGlass = {
       // It is wound round and round.
       cut: (x, y) => Math.floor((Math.hypot(x + 24, (y - 14) * 1.15) + 4) / 21),
     },
+    ...needle([-52, -58], [64, -16]),
+    ...needle([-60, -14], [54, -62]),
+    // A loop of it holds them where they cross.
+    yarn([-10, -45, 0, -49, 8, -28, -1, -24]),
   ],
   eyes: eyesOf({ apart: 12, across: 10.5, down: 10.5 }),
   body: [
