@@ -5,24 +5,16 @@ import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { createFigure, drawFigure, picturesOf } from "./heroes/figure"
-import { createPlaceholder, drawPlaceholder } from "./heroes/placeholder"
 import { type HeroFigure, INK } from "./look"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
-export const drawHero = (name: HeroName): Container => {
-  const look = heroLooks[name]
-  return "weaponLength" in look ? drawFigure(look) : drawPlaceholder(look)
-}
-
-const figureOf = (name: HeroName): HeroFigure => {
-  const look = heroLooks[name]
-  return "weaponLength" in look ? createFigure(look) : createPlaceholder(look)
-}
+export const drawHero = (name: HeroName): Container =>
+  drawFigure(heroLooks[name])
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
 export const createHeroView = (): HeroFigure => {
   for (const look of Object.values(heroLooks)) {
-    if ("weaponLength" in look) preloadGlass(picturesOf(look))
+    preloadGlass(picturesOf(look))
   }
   const view = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
@@ -34,7 +26,7 @@ export const createHeroView = (): HeroFigure => {
   const show = (run: Run): HeroFigure => {
     if (shown?.run === run) return shown.figure
     shown?.figure.view.destroy({ children: true })
-    const figure = figureOf(run.heir.hero)
+    const figure = createFigure(heroLooks[run.heir.hero])
     view.addChildAt(figure.view, 0)
     shown = { run, figure }
     return figure

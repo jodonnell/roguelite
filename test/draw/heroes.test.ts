@@ -34,13 +34,7 @@ const FLOOR = `
 ################################
 ################################
 `
-const names: HeroName[] = [
-  "bellguard",
-  "foxglove",
-  "miller",
-  "magpie",
-  "grandmother",
-]
+const names = Object.keys(heroes) as HeroName[]
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
@@ -48,7 +42,7 @@ const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
 
 /** Follows a hero with its own times and moves, one step after the other. */
 const follow = (name: HeroName) => {
-  const glass = heroLooks[name] as HeroGlass
+  const glass: HeroGlass = heroLooks[name]
   const moves = { ...MOVES, ...glass.moves }
   const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
   const poser = createPoser<HeroNumber>(standingAs(moves), [
@@ -99,7 +93,7 @@ describe.each(names)("the %s", (name) => {
   it("reaches about as far as it hits", () => {
     const { reach, windup, active } = heroes[name].stats
     const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
-    const figure = createFigure(heroLooks[name] as HeroGlass)
+    const figure = createFigure(heroLooks[name])
     const { hero } = run
     const step = (attack: boolean) => {
       play(run, { attack }, 1)
