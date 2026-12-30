@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
+import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Side } from "@/src/sim/rooms/template"
@@ -47,6 +48,22 @@ describe("the tollcrab", () => {
     })
     expect(new Set(attacks)).toEqual(new Set(["toll", "scuttle", "peal"]))
     attacks.forEach((attack, i) => expect(attack).not.toBe(attacks[i - 1]))
+  })
+
+  it("tells how much shorter its wind-ups are once it hurries", () => {
+    const windupSteps = (health: number) => {
+      const run = atBoss()
+      const boss = bossOf(run)
+      Object.assign(boss, { health, mood: "windup", attack: "toll" })
+      let steps = 0
+      while (boss.mood === "windup") watch(run, 1, () => (steps += 1))
+      return { steps, pace: tollcrab.pace?.(boss) }
+    }
+    const calm = windupSteps(tollcrab.health)
+    const hurried = windupSteps(tollcrab.health / 2 - 1)
+    expect(calm.pace).toBe(1)
+    expect(hurried.steps).toBeLessThan(calm.steps)
+    expect(hurried.steps).toBe(Math.ceil(calm.steps * (hurried.pace ?? 1)))
   })
 
   it("tolls waves along the floor, which a jump clears", () => {

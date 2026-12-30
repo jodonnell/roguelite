@@ -1,12 +1,22 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
 
 /** What can be pressed: the hero's buttons, and those of the screens. */
-export type Buttons = Input & Readonly<{ confirm: boolean; pause: boolean }>
+export type Buttons = Input &
+  Readonly<{
+    confirm: boolean
+    pause: boolean
+    mute: boolean
+    louder: boolean
+    quieter: boolean
+  }>
 
 export const NO_BUTTONS: Buttons = {
   ...NO_INPUT,
   confirm: false,
   pause: false,
+  mute: false,
+  louder: false,
+  quieter: false,
 }
 
 const KEYS: Record<string, keyof Buttons> = {
@@ -31,6 +41,11 @@ const KEYS: Record<string, keyof Buttons> = {
   Enter: "confirm",
   Escape: "pause",
   KeyP: "pause",
+  KeyM: "mute",
+  Equal: "louder",
+  NumpadAdd: "louder",
+  Minus: "quieter",
+  NumpadSubtract: "quieter",
 }
 
 /** By the numbers of the standard gamepad. */

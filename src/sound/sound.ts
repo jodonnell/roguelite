@@ -1,0 +1,107 @@
+import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import type { Game, Screen } from "@/src/session/game"
+import type { Volume } from "@/src/session/volume"
+import { createListener, mergeCues } from "./cues"
+import { createConductor } from "./music/conductor"
+import { type Score, scoreOf } from "./music/score"
+import { createOutput, type Output, synthAt, turnTo } from "./output"
+import { playCue } from "./play"
+
+type Sound = Readonly<{
+  /** Called after each step of the game, with the buttons held in it. */
+  step: (game: Game, buttons: Buttons) => void
+}>
+
+/** What is left of the music while the game is paused, and after a hard blow. */
+const PAUSED_MUSIC = 0.4
+const DIPPED_MUSIC = 0.3
+const DIP_SECONDS = 0.35
+
+/** How often the music goes on. Not by frames: those may be slow or late. */
+const MUSIC_TURN_MS = 50
+
+/** The music, which makes way for a blow to the hero. */
+const createBand = (context: AudioContext, { music }: Output) => {
+  const seat = context.createGain()
+  seat.connect(music)
+  const conductor = createConductor(context, seat)
+  let dippedUntil = 0
+  let loud = 1
+  let score: Score | null = null
+  setInterval(() => {
+    if (context.state === "running") conductor.play(score)
+  }, MUSIC_TURN_MS)
+  return {
+    dip() {
+      dippedUntil = context.currentTime + DIP_SECONDS
+    },
+    step(screen: Screen) {
+      const isPaused = screen.name === "run" && screen.isPaused
+      const isDipped = context.currentTime < dippedUntil
+      const now = isDipped ? DIPPED_MUSIC : isPaused ? PAUSED_MUSIC : 1
+      if (now !== loud) {
+        const seconds = isDipped ? 0.02 : 0.25
+        seat.gain.setTargetAtTime(now, context.currentTime, seconds)
+      }
+      loud = now
+      score = scoreOf(screen)
+    },
+  }
+}
+
+/** Makes all that is heard. Until a key is pressed, a browser lets nothing out. */
+export const createSound = (game: Game, volume: Volume): Sound => {
+  const listen = createListener(game)
+  let context: AudioContext | null = null
+  let output: Output | null = null
+  let band: ReturnType<typeof createBand> | null = null
+  let held = NO_BUTTONS
+  /** The volume that the output was last turned to. */
+  let turned = ""
+
+  const turn = () => {
+    const wanted = JSON.stringify([volume.levels, volume.isMuted])
+    if (!output || wanted === turned) return
+    turnTo(output, volume)
+    turned = wanted
+  }
+
+  const wake = () => {
+    if (document.visibilityState === "hidden") return
+    if (!context) {
+      context = new AudioContext({ latencyHint: "interactive" })
+      output = createOutput(context)
+      band = createBand(context, output)
+      turn()
+    }
+    // It may be refused if this was no key, but a gamepad: the next may do.
+    if (context.state !== "running") context.resume().catch(() => {})
+  }
+  window.addEventListener("keydown", wake)
+  window.addEventListener("pointerdown", wake)
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      if (context) wake()
+    } else void context?.suspend()
+  })
+
+  return {
+    step(now, buttons) {
+      const names = Object.keys(buttons) as (keyof Buttons)[]
+      if (names.some((name) => buttons[name] && !held[name])) wake()
+      held = buttons
+      const cues = listen(now, buttons)
+      turn()
+      // While it sleeps its clock stands still, and all would sound at once later.
+      if (!context || !output || context.state !== "running") return
+      if (volume.sinceChange === 0) {
+        playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
+      }
+      for (const cue of mergeCues(cues)) {
+        playCue(synthAt(context, output, cue.side), cue)
+        if (cue.type === "heroHurt") band?.dip()
+      }
+      band?.step(now.screen)
+    },
+  }
+}

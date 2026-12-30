@@ -88,6 +88,8 @@ const ATTACKS: Readonly<Record<string, Attack>> = {
   },
 }
 
+const paceOf = ({ health }: Foe) => (health < HEALTH / 2 ? HURRY : 1)
+
 const names = Object.keys(ATTACKS)
 
 /** The boss: an old crab that lives in a cracked bell. */
@@ -101,8 +103,9 @@ export const tollcrab: FoeKind = {
   touch: 18,
   gold: 220,
   isBoss: true,
+  pace: paceOf,
   act(foe, run) {
-    const pace = foe.health < HEALTH / 2 ? HURRY : 1
+    const pace = paceOf(foe)
     const attack = ATTACKS[foe.attack]
     switch (foe.mood) {
       case "idle":

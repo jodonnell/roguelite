@@ -18,6 +18,8 @@ type ScreenName = Screen["name"]
 export type Game = Readonly<{
   legacy: Legacy
   readonly screen: Screen
+  /** Whether the screen has been seen for long enough to take presses. */
+  readonly isSettled: boolean
   step: (buttons: Buttons) => void
 }>
 
@@ -65,6 +67,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
 
+  const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
     screen = next
     shownSteps = 0
@@ -137,12 +140,15 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     get screen() {
       return screen
     },
+    get isSettled() {
+      return isSettled()
+    },
     step(buttons) {
       const before = held
       held = buttons
       shownSteps += 1
-      const isSettled = shownSteps > SETTLE_STEPS[screen.name]
-      stepScreen(buttons, (key) => isSettled && buttons[key] && !before[key])
+      const takesPresses = isSettled()
+      stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
     },
   }
 }
