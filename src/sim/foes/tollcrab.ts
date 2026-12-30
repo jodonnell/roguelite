@@ -43,7 +43,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.68,
     pace: 0.86,
-    attacks: ["toll", "scuttle", "peal"],
+    attacks: ["toll", "scuttle", "peal", "echo"],
     /** It sidles off to where no weapon gets. */
     move(foe, run) {
       turnToHero(foe, run)
@@ -55,7 +55,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.72,
-    attacks: ["toll", "scuttle", "peal"],
+    attacks: ["scuttle", "peal", "echo"],
     /** It hops at the hero, bell and all. */
     move(foe, run) {
       if (!foe.isGrounded) return

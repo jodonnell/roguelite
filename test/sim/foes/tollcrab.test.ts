@@ -191,6 +191,48 @@ describe("the tollcrab", () => {
     expect(boss.attack).not.toBe("shrug")
   })
 
+  /** Has the boss begin an attack in the middle of the room. */
+  const beginIn = (run: Run, attack: string) => {
+    const boss = bossOf(run)
+    boss.x = (ROOM_COLUMNS * CELL) / 2
+    Object.assign(boss, { mood: "windup", moodSteps: 0, attack, vx: 0 })
+    return boss
+  }
+
+  it("knows more attacks after a crack", () => {
+    const known = [0, 1].map((cracks) => {
+      const run = atBoss()
+      crackTo(run, cracks)
+      return new Set(attacksOf(run, 6000))
+    })
+    const isNew = (i: number) =>
+      [...known[i]].filter((attack) => !known[i - 1].has(attack))
+    expect(isNew(1)).toContain("echo")
+  })
+
+  it("has the walls send its toll back, from both sides", () => {
+    const run = atBoss()
+    beginIn(run, "echo")
+    run.hero.x = 8 * CELL
+    playUntil(run, ({ shots }) => shots.length > 0)
+    expect(run.shots.map(({ look }) => look)).toEqual(["wave", "wave"])
+    for (const { x, vx } of run.shots) {
+      // Each comes in from the wall that it is at.
+      const middle = (ROOM_COLUMNS * CELL) / 2
+      expect(Math.sign(vx)).toBe(Math.sign(middle - x))
+      expect(Math.abs(middle - x)).toBeGreaterThan(middle - 3 * CELL)
+    }
+  })
+
+  it("sends no echo out of a wall that the hero stands at", () => {
+    const run = atBoss()
+    beginIn(run, "echo")
+    run.hero.x = 2 * CELL
+    playUntil(run, ({ shots }) => shots.length > 0)
+    expect(run.shots).toHaveLength(1)
+    expect(run.shots[0].vx).toBeLessThan(0)
+  })
+
   it("isn't thrown about or stopped by blows", () => {
     const run = atBoss()
     const boss = bossOf(run)

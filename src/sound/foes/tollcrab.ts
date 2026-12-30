@@ -31,6 +31,13 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       bell(synth, { pitch, after, length: 0.3, loud: 0.2, bent: 0.02 })
     })
   },
+  /** The same note from far off, again and again, and nearer each time. */
+  echo(synth) {
+    for (let i = 0; i < 4; i += 1) {
+      const after = i * 0.19
+      bell(synth, { pitch: 147, after, length: 0.4, loud: 0.12 + i * 0.07 })
+    }
+  },
   /** A hum that swells: whoever is on the bell feels it first. */
   shrug(synth) {
     const wobble = { rate: 21, depth: 16 }

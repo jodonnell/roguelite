@@ -1,3 +1,4 @@
+import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -11,6 +12,8 @@ type Attack = Readonly<{
 }>
 
 const WAVE_SPEED = 11
+const ECHO_SPEED = 10
+const ECHO_CLEAR = 4 * CELL
 const SCUTTLE_SPEED = 17
 const CHIPS = 5
 const CHIP_GRAVITY = 0.42
@@ -43,6 +46,35 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         })
       }
       thud(foe, run)
+      return false
+    },
+  },
+  /**
+   * Hums, and the walls send its toll back: a wave from each side. Jump them one
+   * by one, or stand where they meet, and jump once. It listens for long after.
+   */
+  echo: {
+    windupSteps: 52,
+    restSteps: 100,
+    strike(foe, run) {
+      if (foe.moodSteps > 1) return foe.moodSteps > 20
+      const size = 62
+      for (const way of [1, -1]) {
+        const edge = CELL + size / 2 + 1
+        const x = way > 0 ? edge : ROOM_COLUMNS * CELL - edge
+        // Nobody could jump one that begins at their feet.
+        if (Math.abs(run.hero.x - x) < ECHO_CLEAR) continue
+        launch(run, {
+          look: "wave",
+          size,
+          damage: 20,
+          gravity: 0,
+          x,
+          y: foe.y,
+          vx: way * ECHO_SPEED,
+          vy: 0,
+        })
+      }
       return false
     },
   },
