@@ -204,6 +204,9 @@ L.oR
     expect(grid[1][3]).toBe("solid")
     expect(grid[0][1]).toBe("solid")
     expect(grid[4][2]).toBe("solid")
+    // No hollow is left under the platforms over the door.
+    expect(grid[3][2]).toBe("solid")
+    expect(gridWith(readPicture(picture), ["bottom"])[3][2]).toBe("platform")
   })
 
   it("refuses a door that isn't at the edge", () => {

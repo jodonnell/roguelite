@@ -97,7 +97,17 @@ export const gridWith = (plan: Plan, open: readonly Side[]): Grid => {
         row * CELL >= top &&
         row * CELL < bottom,
     )
+  // The platforms over a door in the floor go with it.
+  const { bottom: hatch } = plan.doors
+  const isOverHatch = (column: number, row: number) =>
+    hatch !== undefined &&
+    !open.includes("bottom") &&
+    (row + 1) * CELL === hatch.top &&
+    column * CELL >= hatch.left &&
+    column * CELL < hatch.right
   return plan.grid.map((cells, row) =>
-    cells.map((cell, column) => (isWalledUp(column, row) ? "solid" : cell)),
+    cells.map((cell, column) =>
+      isWalledUp(column, row) || isOverHatch(column, row) ? "solid" : cell,
+    ),
   )
 }
