@@ -2,7 +2,7 @@ import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { goThroughDoors } from "./doors"
 import { createHero, readInput, stepHero } from "./hero"
-import { touchFoes } from "./hurt"
+import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
@@ -61,5 +61,6 @@ export const stepRun = (run: Run, input: Input) => {
   strike(run)
   stepFoes(run)
   touchFoes(run)
+  touchSpikes(run)
   goThroughDoors(run)
 }

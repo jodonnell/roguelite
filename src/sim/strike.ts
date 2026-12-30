@@ -1,5 +1,6 @@
 import { type Box, boxOf, overlaps } from "./body"
-import { type Hero, swingPhase } from "./hero"
+import { hasSpikes } from "./grid"
+import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
@@ -9,6 +10,9 @@ const SWING_OVER = 50
 const SWING_BEHIND = 20
 /** And in the air, what is a little under the feet. */
 const SWING_UNDER = 30
+/** A plunge hits what is this near to the feet. */
+const PLUNGE_UNDER = 36
+const PLUNGE_ASIDE = 18
 /** A hit pushes the hero back a little, or holds it up in the air. */
 const RECOIL = 4
 const AIR_LIFT = 3
@@ -26,19 +30,41 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
   }
 }
 
-/** Hits whatever the hero's weapon is on. */
-export const strike = (run: Run) => {
-  const { hero, stats } = run
-  const box = swingBox(hero, stats)
-  if (!box) return
+/** Hits what is in a box, each thing only once. Tells whether there was any. */
+const hitIn = (run: Run, box: Box, damage: number): boolean => {
+  const { hero } = run
   const hits = run.rooms[run.at].foes.filter(
     (foe) => !hero.struck.includes(foe.id) && overlaps(box, boxOf(foe)),
   )
-  if (hits.length === 0) return
   for (const foe of hits) {
     hero.struck.push(foe.id)
-    hurtFoe(run, foe, stats.damage, hero.facing)
+    hurtFoe(run, foe, damage, hero.facing)
   }
+  return hits.length > 0
+}
+
+const plunge = (run: Run) => {
+  const { hero, stats, events } = run
+  const { left, right, bottom } = boxOf(hero)
+  const under: Box = {
+    left: left - PLUNGE_ASIDE,
+    right: right + PLUNGE_ASIDE,
+    top: bottom - PLUNGE_ASIDE,
+    bottom: bottom + PLUNGE_UNDER,
+  }
+  const { grid } = run.rooms[run.at]
+  const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
+  if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {
+    bounce(hero, stats, events)
+  }
+}
+
+/** Hits whatever the hero's weapon is on. */
+export const strike = (run: Run) => {
+  const { hero, stats } = run
+  if (isPlunging(hero)) plunge(run)
+  const box = swingBox(hero, stats)
+  if (!box || !hitIn(run, box, stats.damage)) return
   if (hero.isGrounded) hero.vx = -hero.facing * RECOIL
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }

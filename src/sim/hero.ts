@@ -46,6 +46,13 @@ const SWING_SPEED = 0.35
 const RECOVERY_SPEED = 0.65
 const LUNGE_SPEED = 8
 
+const PLUNGE_WINDUP = 5
+const PLUNGE_SPEED = 27
+/** What is left of the running speed in a plunge, to aim it with. */
+const PLUNGE_STEERING = 0.6
+/** After a bounce, nothing hurts the hero for this long. */
+const BOUNCE_SAFE_STEPS = 12
+
 /** For how long a hit hero is thrown back, and does nothing else. */
 const HURT_STEPS = 16
 
@@ -54,7 +61,7 @@ const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
-type Move = "free" | "swing" | "dash" | "hurt"
+type Move = "free" | "swing" | "plunge" | "dash" | "hurt"
 
 export type Hero = Body & {
   facing: Direction
@@ -119,10 +126,20 @@ export const startMove = (hero: Hero, move: Move) => {
   hero.moveSteps = 0
 }
 
-/** What it gets back by standing. */
+/** What it gets back by standing, or by bouncing. */
 const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
+}
+
+/** Throws the hero up again from what its plunge has hit. */
+export const bounce = (hero: Hero, stats: Stats, events: GameEvent[]) => {
+  hero.vy = -stats.bounce
+  hero.isJumping = false
+  hero.safeSteps = Math.max(hero.safeSteps, BOUNCE_SAFE_STEPS)
+  refresh(hero, stats)
+  startMove(hero, "free")
+  events.push({ type: "bounce", x: hero.x, y: hero.y })
 }
 
 const approach = (value: number, target: number, change: number) =>
@@ -220,12 +237,17 @@ export const swingPhase = (
   return moveSteps < windup + active + recovery ? "recovery" : null
 }
 
-const trySwing = (hero: Hero, events: GameEvent[]) => {
+/** Swings, or plunges if it is in the air and down is held. */
+const tryAttack = (hero: Hero, events: GameEvent[]) => {
   if (hero.attackWait === 0 || hero.move !== "free") return
   faceWay(hero)
   hero.attackWait = 0
-  hero.swings += 1
   hero.struck = []
+  if (hero.held.down && !hero.isGrounded) {
+    startMove(hero, "plunge")
+    return
+  }
+  hero.swings += 1
   startMove(hero, "swing")
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
 }
@@ -235,6 +257,10 @@ const lunge = (hero: Hero) => {
   if (!hero.isGrounded) return
   hero.vx = hero.facing * Math.max(LUNGE_SPEED, hero.vx * hero.facing)
 }
+
+/** Whether it goes down in a plunge, and hits what is under it. */
+export const isPlunging = ({ move, moveSteps }: Hero): boolean =>
+  move === "plunge" && moveSteps > PLUNGE_WINDUP
 
 const dash = (hero: Hero, stats: Stats) => {
   hero.vx = hero.facing * DASH_SPEED
@@ -260,7 +286,13 @@ const MOVES: Record<
     jump(hero, grid, events)
     cutJump(hero)
     if (!phase) startMove(hero, "free")
-    trySwing(hero, events)
+    tryAttack(hero, events)
+    tryDash(hero, events)
+  },
+  plunge(hero, stats, _, events) {
+    run(hero, stats.speed * PLUNGE_STEERING)
+    // A little up first, which shows what is coming.
+    hero.vy = isPlunging(hero) ? PLUNGE_SPEED : -1
     tryDash(hero, events)
   },
   free(hero, stats, grid, events) {
@@ -268,19 +300,29 @@ const MOVES: Record<
     run(hero, stats.speed)
     jump(hero, grid, events)
     cutJump(hero)
-    trySwing(hero, events)
+    tryAttack(hero, events)
     tryDash(hero, events)
   },
 }
 
+const land = (hero: Hero, events: GameEvent[]) => {
+  const { x, y } = hero
+  if (hero.move !== "plunge") events.push({ type: "land", x, y })
+  else {
+    hero.vx = 0
+    startMove(hero, "free")
+    events.push({ type: "slam", x, y })
+  }
+}
+
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
-  if (hero.move !== "dash") applyGravity(hero)
+  if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero)
   moveBody(hero, grid)
   if (hero.isGrounded) {
     hero.coyote = COYOTE_STEPS
     refresh(hero, stats)
-    if (!wasGrounded) events.push({ type: "land", x: hero.x, y: hero.y })
+    if (!wasGrounded) land(hero, events)
   } else hero.coyote = countDown(hero.coyote)
 }
 

@@ -4,7 +4,7 @@ import type { FoeName } from "./foes"
 /** What happened in a step, for whoever shows it. The rules never read these. */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
-    | { type: "jump" | "airJump" | "land" | "room" }
+    | { type: "jump" | "airJump" | "land" | "slam" | "bounce" | "room" }
     | { type: "swing"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }

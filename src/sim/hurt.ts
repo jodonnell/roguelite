@@ -1,5 +1,6 @@
 import { boxOf, type Direction, overlaps } from "./body"
 import { type Foe, setMood } from "./foes/foe"
+import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
@@ -10,6 +11,8 @@ const HURT_FREEZE = 9
 const LAST_FREEZE = 26
 const THROW_BACK = 11
 const THROW_UP = 10
+
+const SPIKES_DAMAGE = 15
 
 const HIT_FREEZE = 5
 const FELL_FREEZE = 8
@@ -69,5 +72,13 @@ export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
     if (overlaps(box, boxOf(foe))) hurtHero(run, kindOf(foe.kind).touch, foe.x)
+  }
+}
+
+export const touchSpikes = (run: Run) => {
+  const { hero } = run
+  const { left, right } = boxOf(hero)
+  if (hasSpikes(run.rooms[run.at].grid, left, right, hero.y - 1)) {
+    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing)
   }
 }

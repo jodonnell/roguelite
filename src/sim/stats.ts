@@ -9,6 +9,9 @@ export type Stats = {
   /** What a swing takes from a foe, and how hard it throws it back. */
   damage: number
   push: number
+  /** What a plunge takes, as a part of the damage, and how high it bounces. */
+  plunge: number
+  bounce: number
   /** How far a swing gets, from the middle of the body. */
   reach: number
   /** The steps of a swing: before it can hit, while it hits, and after. */
