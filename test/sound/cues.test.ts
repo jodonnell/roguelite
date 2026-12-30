@@ -163,6 +163,24 @@ describe("what is heard of a run", () => {
     expect(heard).toBeLessThan(STEPS_PER_SECOND)
   })
 
+  it("hears a leaf crackle only until it tears", () => {
+    const run = toRun()
+    const heard = (...types: ("rustle" | "tear")[]) => {
+      run.events = types.map((type) => ({ type, x: CELL, y: CELL, length: 3 }))
+      return listen(game, NO_BUTTONS)
+    }
+    // A slam goes through it at once.
+    const slammed = typesOf(heard("rustle", "tear"))
+    expect(slammed).toContain("tear")
+    expect(slammed).not.toContain("rustle")
+    const [rustle] = heard("rustle")
+    expect(rustle.type).toBe("rustle")
+    const { voices } = rustle as Extract<Cue, { type: "rustle" }>
+    const torn = heard("tear")
+    expect(torn).toContainEqual({ type: "hush", side: 0, voices })
+    expect(typesOf(torn)).toContain("tear")
+  })
+
   it("hears no new beat of a foe that a blow has set back", () => {
     const run = toRun()
     addFoes(run, 1, "overdue")
