@@ -18,6 +18,8 @@ export const createArrival = () => {
       age = 0
     },
     door: () => door,
+    /** How much of its way it has gone. */
+    part: () => age / STEPS,
     /** How far from the door it has come. */
     reach: () =>
       age === STEPS ? Infinity : FROM + (TO - FROM) * (age / STEPS) ** 1.5,

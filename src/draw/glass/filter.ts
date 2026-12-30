@@ -77,6 +77,18 @@ void main() {
   vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y * uMood.w;
   color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, air.a);
 
+  ${
+    quality === "full"
+      ? `// Dust hangs in the beams, and is seen where they are bright.
+  vec2 drift = at / 62. + vec2(time * .09, sin(time * .11) * .5 - time * .05);
+  vec2 cell = floor(drift);
+  vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+  vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(time * (.3 + any) + any.yx * 6.3)) * 62.;
+  float mote = smoothstep(2.6 + 2. * any.x, .6, length(off)) * (.55 + .45 * sin(time * (.6 + any.x) + any.y * 40.));
+  color += (beam + .25 * dot(beam, vec3(1.))) * mote * (1. - air.a) * uDoor.w;`
+      : ""
+  }
+
   vec2 slope = texture(uDetail, part).rg - .5;
   vec3 normal = normalize(vec3(slope * 2.4, 1.));
   for (int i = 0; i < ${LIGHTS[quality]}; i++) {
@@ -148,7 +160,8 @@ export const createGlassFilter = () => {
     // The time in seconds, how bright what is lit is, how much is shown, and
     // how bright the beams are
     uMood: { value: new Float32Array(4), type: "vec4<f32>" },
-    // The door that the hero came in by, and how far its light has run
+    // The door that the hero came in by, how far its light has run, and
+    // how bright the dust is
     uDoor: { value: new Float32Array([0, 0, 1e5, 0]), type: "vec4<f32>" },
     uSun: { value: new Float32Array(2), type: "vec2<f32>" },
     uLight: {
@@ -220,8 +233,8 @@ export const createGlassFilter = () => {
     setMood(seconds: number, level: number, shown: number, gain: number) {
       uniforms.uniforms.uMood.set([seconds, level, shown, gain])
     },
-    setDoor(x: number, y: number, reach: number) {
-      uniforms.uniforms.uDoor.set([x, y, reach, 0])
+    setDoor(x: number, y: number, reach: number, dust: number) {
+      uniforms.uniforms.uDoor.set([x, y, reach, dust])
     },
     setLights(lights: readonly Light[]) {
       const { uLight, uColor } = uniforms.uniforms

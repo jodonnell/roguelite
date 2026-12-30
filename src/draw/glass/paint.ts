@@ -1,6 +1,13 @@
 import { CELL } from "@/src/sim/grid"
 import { scatter } from "./noise"
-import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "./room"
+import {
+  type Chain,
+  cutRoom,
+  type Lamp,
+  HEIGHT,
+  type RoomPlan,
+  WIDTH,
+} from "./room"
 import { type Maps, shade } from "./shade"
 import type { Panes } from "./sheet"
 
@@ -35,7 +42,8 @@ export type Painted = Readonly<
     window: Place
     /** All of it alight, at half the size: four bytes to a pixel. */
     small: Uint8Array<ArrayBuffer>
-    lamps: readonly Place[]
+    lamps: readonly Lamp[]
+    chains: readonly Chain[]
   }
 >
 
@@ -109,7 +117,7 @@ const shrink = (glass: Uint8Array) => {
 }
 
 export const paintRoom = (plan: RoomPlan): Painted => {
-  const { sheet, sun, window, lamps } = cutRoom(plan)
+  const { sheet, sun, window, lamps, chains } = cutRoom(plan)
   const panes = sheet.cutPanes(FINE)
   const maps = shade(panes, FINE)
 
@@ -131,5 +139,6 @@ export const paintRoom = (plan: RoomPlan): Painted => {
     window,
     small: shrink(maps.glass),
     lamps,
+    chains,
   }
 }

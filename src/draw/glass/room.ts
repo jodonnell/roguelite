@@ -11,6 +11,9 @@ export const WIDTH = ROOM_COLUMNS * CELL
 export const HEIGHT = ROOM_ROWS * CELL
 
 type Place = Readonly<{ x: number; y: number }>
+/** `top` is where it hangs from. */
+export type Lamp = Place & Readonly<{ top: number }>
+export type Chain = Readonly<{ x: number; top: number; bottom: number }>
 
 export type RoomGlass = Readonly<{
   sheet: Sheet
@@ -19,7 +22,8 @@ export type RoomGlass = Readonly<{
   /** The middle of the window. */
   window: Place
   /** Lamps that hang in it, and burn from the start. */
-  lamps: readonly Place[]
+  lamps: readonly Lamp[]
+  chains: readonly Chain[]
 }>
 
 /** What a room is painted from: the same makes the same. */
@@ -34,7 +38,6 @@ const STONE = ["#282355", "#312662", "#232c59", "#392a5e"]
 const RIM = ["#7a6cc0", "#6a72c4", "#8a6cb8"]
 const SEA = ["#1f9a94", "#2fb5a0", "#1a7f92"]
 const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
-const AMBER = ["#ff9a2e", "#ffb84a", "#ff7f2a"]
 
 /** From one column up to, not including, another. */
 type Stretch = Readonly<{ from: number; to: number; row: number }>
@@ -278,6 +281,21 @@ const cutLips = (sheet: Sheet, cells: Cells) => {
   }
 }
 
+/** Free platforms hang on two chains, from the first thing above them. */
+const hangPlatforms = ({ at, isSolid, stretches }: Cells): Chain[] =>
+  stretches((column, on) => at(column, on) === "platform").flatMap(
+    ({ from, to, row }) => {
+      if (isSolid(from - 1, row) || isSolid(to, row)) return []
+      return [from * CELL + 26, to * CELL - 26].map((x) => {
+        const column = Math.floor(x / CELL)
+        let above = row - 1
+        while (above >= 0 && at(column, above) === "empty") above -= 1
+        const under = at(column, above) === "solid" ? 0 : 20
+        return { x, top: (above + 1) * CELL + under, bottom: row * CELL + 4 }
+      })
+    },
+  )
+
 const cutPlatforms = (sheet: Sheet, cells: Cells) => {
   const { isSolid, at } = cells
   for (const { from, to, row } of cells.stretches(
@@ -288,20 +306,6 @@ const cutPlatforms = (sheet: Sheet, cells: Cells) => {
     const y = row * CELL
     const isFree = !isSolid(from - 1, row) && !isSolid(to, row)
     if (isFree) {
-      for (const x of [left + 26, right - 26]) {
-        const column = Math.floor(x / CELL)
-        let top = row - 1
-        while (top >= 0 && at(column, top) === "empty") top -= 1
-        const start = (top + 1) * CELL + (at(column, top) === "solid" ? 8 : 26)
-        for (let link = start; link < y - 14; link += 32) {
-          sheet.cut(ellipse(x, link + 15, 5, 13, 10), {
-            colors: ["#b8822c", "#a87428"],
-            light: 0.5,
-            unlit: 0.62,
-            lead: 2.8,
-          })
-        }
-      }
       const middle = (left + right) / 2
       sheet.cut(
         [
@@ -391,12 +395,11 @@ const cutDoors = (sheet: Sheet, cells: Cells) => {
 const LAMPS = 2
 
 /** Hangs lamps from the ceiling, where nothing else is. */
-const cutLamps = (
-  sheet: Sheet,
+const placeLamps = (
   cells: Cells,
   seed: number,
   isTaken: (x: number) => boolean,
-): Place[] => {
+): Lamp[] => {
   const free: { column: number; top: number }[] = []
   for (let column = 2; column < ROOM_COLUMNS - 2; column += 1) {
     if (isTaken((column + 0.5) * CELL)) continue
@@ -410,39 +413,13 @@ const cutLamps = (
     if (top > 0 && isOpen) free.push({ column, top })
   }
   free.sort((a, b) => scatter(a.column, seed) - scatter(b.column, seed))
-  const lamps: Place[] = []
+  const lamps: Lamp[] = []
   for (const { column, top } of free) {
     const x = (column + 0.5) * CELL
     if (lamps.length === LAMPS) break
     if (lamps.some((lamp) => Math.abs(lamp.x - x) < 420)) continue
     const y = top * CELL + 104 + scatter(column, seed + 1) * 40
-    for (let link = top * CELL + 4; link < y - 56; link += 28) {
-      sheet.cut(ellipse(x, link + 12, 4.5, 11, 10), {
-        colors: ["#b8822c"],
-        light: 0.55,
-        unlit: 0.8,
-        lead: 2.6,
-      })
-    }
-    sheet.cut(
-      [-15, -42, 15, -42, 29, -8, 14, 30, -14, 30, -29, -8].map(
-        (value, i) => value + (i % 2 ? y : x),
-      ),
-      {
-        colors: AMBER,
-        light: 1.15,
-        unlit: 1,
-        cut: strips(0, 15),
-        inner: 2.8,
-      },
-    )
-    sheet.cut(box(x - 18, y - 52, 36, 11), {
-      colors: GOLD,
-      light: 0.75,
-      unlit: 0.9,
-      lead: 4,
-    })
-    lamps.push({ x, y })
+    lamps.push({ x, y, top: top * CELL })
   }
   return lamps
 }
@@ -492,11 +469,13 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
   cutWindow(sheet, picture, place)
 
   cutDoors(sheet, cells)
-  const lamps = cutLamps(
-    sheet,
+  const chains = hangPlatforms(cells)
+  const lamps = placeLamps(
     cells,
     seed,
-    (x) => Math.abs(x - place.x) < halfWindow,
+    (x) =>
+      Math.abs(x - place.x) < halfWindow ||
+      chains.some((chain) => Math.abs(x - chain.x) < 50),
   )
   cutSpikes(sheet, cells)
   cutStone(sheet, cells)
@@ -511,5 +490,6 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
     sun: { x: place.x + aside, y: -420 },
     window: { x: place.x, y: middleY },
     lamps,
+    chains,
   }
 }

@@ -27,6 +27,8 @@ import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { createQuality } from "./glass/quality"
 import { CRACK } from "./glass/windows/crackedBell"
+import { castleLight } from "./glass/nightfall"
+import { createHangings } from "./hangings"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
@@ -64,6 +66,11 @@ const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
 /** What lights up of the window behind the boss. */
 const CRACK_REACH = 52
 const WINDOW_REACH = 560
+/** What is left of all that moves on the wall while there are foes. */
+const FIGHT_CALM = 0.2
+const CALM_SPEED = 0.02
+/** How bright dust is in a beam. */
+const DUST = 5
 const NOTE_STEPS = 90
 
 /** What can be stood on, until the glass is there. */
@@ -116,9 +123,12 @@ export const createRoomView = (): RoomView => {
   note.style.fill = "#fff8e4"
   note.visible = false
   const hush = createHush()
+  const hangings = createHangings()
   const castle = createCastleView()
   /** The room that the hero is in. */
-  const near = new Container({ children: [ground, surface, hush.view] })
+  const near = new Container({
+    children: [ground, surface, hangings.view, hush.view],
+  })
   view.addChild(castle.view, near, note)
 
   const glass = createGlassFilter()
@@ -140,6 +150,8 @@ export const createRoomView = (): RoomView => {
   let seed = 0
   let time = 0
   let noteSteps = 0
+  /** How still the room is: 1 when nothing is left to fight. */
+  let calm = 1
 
   /** The rooms behind the doors, and the one that the filter shows. */
   let nextKeys: string[] = []
@@ -228,6 +240,7 @@ export const createRoomView = (): RoomView => {
     drawGround(ground, grid)
     ground.visible = true
     surface.visible = false
+    hangings.view.visible = false
     lookAhead(run)
     show(run, shown)
     // It was ready when the hero came: then there is nothing to fade in.
@@ -253,6 +266,8 @@ export const createRoomView = (): RoomView => {
     boundKey = now.key
     glass.showAlight(alight)
     surface.visible = true
+    hangings.show(painted)
+    hangings.view.visible = true
   }
 
   /** Its window lights up behind the boss: first the crack, then all of it. */
@@ -369,11 +384,22 @@ export const createRoomView = (): RoomView => {
       if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       ground.visible = shown.part < 1
-      glass.setMood(time / 60, shown.level, shown.part, burst.gain())
+      const isCalm = run.rooms[run.at].foes.length === 0
+      calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
+      // In a still room all of the light breathes.
+      const breath = 1 + Math.sin(time / 95) * 0.07 * calm
+      glass.setMood(
+        time / 60,
+        shown.level * breath,
+        shown.part,
+        burst.gain() * breath,
+      )
       glass.setSun(painted.sun.x + burst.aside(), painted.sun.y)
+      hangings.view.alpha = Math.min(shown.part, arrival.part())
+      hangings.step(run, castleLight(run))
       const { x, y } = arrival.door()
-      glass.setDoor(x, y, Math.min(arrival.reach(), 1e5))
-      glass.setLights(lights.all(run, painted.lamps, time))
+      glass.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
+      glass.setLights(lights.all(run, hangings.lights(), time))
     },
   }
 }

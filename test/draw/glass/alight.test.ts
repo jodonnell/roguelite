@@ -37,6 +37,7 @@ const createRoom = (): Painted => {
     window: { x: 100, y: 100 },
     small: new Uint8Array(),
     lamps: [],
+    chains: [],
   }
 }
 
