@@ -2,7 +2,7 @@ import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
-import type { Foe, FoeKind, Mood } from "@/src/sim/foes/foe"
+import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -15,10 +15,13 @@ import type { Run } from "@/src/sim/state"
 
 type OfFoe = { foe: FoeName; attack: string }
 
+/** The events that a cue tells in another way. */
+type Retold = "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
   { side: number } & (
-    | Exclude<GameEvent, { type: "swing" | "foeHit" | "heroHurt" | "coin" }>
+    | Exclude<GameEvent, { type: Retold }>
     /** `heft` is 0 for knives and 1 for a millstone. */
     | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
     | { type: "plunge" }
@@ -26,6 +29,10 @@ export type Cue = Readonly<
     /** `pace` is how long it takes now, as a part of what it usually does. */
     | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
+    /** It has done what it could. It may be that a wall has stopped it. */
+    | { type: "foeRest"; foe: FoeName; hasRammed: boolean }
+    /** A blow on what guards this foe, which did nothing. */
+    | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }
     | { type: "heroFell" }
     /** `row` tells how many were picked up just before it. */
@@ -78,7 +85,7 @@ type Seen = {
   move: string
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
-  moods: ReadonlyMap<Foe, Mood>
+  foes: ReadonlyMap<Foe, Readonly<Pick<Foe, "mood" | "hitWall">>>
 }
 
 const see = (run: Run): Seen => {
@@ -90,8 +97,19 @@ const see = (run: Run): Seen => {
     move: run.hero.move,
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
-    moods: new Map(here.map((foe) => [foe, foe.mood])),
+    foes: new Map(
+      here.map((foe) => [foe, { mood: foe.mood, hitWall: foe.hitWall }]),
+    ),
   }
+}
+
+/** The nearest foe to a place that can guard itself: the blow was on that one. */
+const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
+  const awayOf = (foe: Foe) => Math.hypot(foe.x - x, foe.y - foe.height / 2 - y)
+  const [nearest] = run.rooms[run.at].foes
+    .filter(({ kind }) => (foes[kind] as FoeKind).guards)
+    .sort((a, b) => awayOf(a) - awayOf(b))
+  return nearest?.kind ?? "buttress"
 }
 
 /** Listens to runs. It is asked after each step, and only then. */
@@ -115,6 +133,8 @@ const createRunListener = () => {
         const foe = before.kinds.get(event.foe) ?? "biter"
         return { type: "foeHit", side, foe, damage: event.damage }
       }
+      case "clang":
+        return { type: "clang", side, foe: guardAt(event, run) }
       case "heroHurt":
         return { type: "heroHurt", side, hero: heir.hero }
       case "coin":
@@ -126,10 +146,11 @@ const createRunListener = () => {
     }
   }
 
-  const ofFoes = (run: Run, { moods }: Seen): Cue[] =>
+  const ofFoes = (run: Run, { foes: were }: Seen): Cue[] =>
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
       const { kind, attack, mood, x } = foe
-      if (mood === (moods.get(foe) ?? "idle")) return []
+      const was = were.get(foe)
+      if (mood === (was?.mood ?? "idle")) return []
       const side = sideOf(x)
       if (mood === "windup") {
         const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
@@ -137,6 +158,10 @@ const createRunListener = () => {
       }
       if (mood === "strike") {
         return [{ type: "foeStrike", side, foe: kind, attack }]
+      }
+      if (mood === "rest") {
+        const hasRammed = !!was?.hitWall
+        return [{ type: "foeRest", side, foe: kind, hasRammed }]
       }
       return []
     })
