@@ -14,6 +14,11 @@ const SPEED = 11
 const MOST_DELAY = 190
 const CATCH_STEPS = 11
 const FLASH_STEPS = 40
+/** How fast a pane goes out, and what is left of it. */
+const QUENCH_STEPS = 7
+const QUENCHED = 0.05
+/** How much panes that go out differ, as a part of the time it takes. */
+const UNEVEN = 0.3
 /** What lasted from the castle before is only a glimmer. */
 const LASTING = 0.4
 
@@ -31,6 +36,10 @@ export type Alight = Readonly<{
   spread: (x: number, y: number, reach: number) => void
   /** The same, but it was long ago. */
   settle: (x: number, y: number, reach: number) => void
+  /** All goes out in so many steps, the panes nearest to this place last. */
+  quench: (x: number, y: number, steps: number) => void
+  /** Turns the beams: the sun is so far aside of its place. */
+  turn: (aside: number) => void
   /** Goes on by a step. Tells whether anything has changed. */
   step: () => boolean
 }>
@@ -42,6 +51,10 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
   /** When each pane catches light. */
   const starts = new Float64Array(count).fill(Infinity)
   let now = 0
+  /** When each pane goes out. */
+  const ends = new Float64Array(count).fill(Infinity)
+  let aside = 0
+  let hasTurned = false
   /** Until when something changes. */
   let changesUntil = 0
 
@@ -64,7 +77,7 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
   }
 
   const air = createAir(room)
-  const lightAir = () => air.light(panes)
+  const lightAir = () => air.light(panes, aside)
   lightAir()
 
   return {
@@ -85,10 +98,36 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
       })
       lightAir()
     },
+    quench(x, y, steps) {
+      let most = 1
+      forEachNear(x, y, Infinity, (_, far) => {
+        most = Math.max(most, far)
+      })
+      forEachNear(x, y, Infinity, (pane, far) => {
+        const early = (1 - far / most) * (1 - UNEVEN) + chance[pane] * UNEVEN
+        ends[pane] = now + early * (steps - QUENCH_STEPS)
+      })
+      changesUntil = Math.max(changesUntil, now + steps + 1)
+    },
+    turn(to) {
+      hasTurned = to !== aside
+      aside = to
+    },
     step() {
       now += 1
-      if (now > changesUntil) return false
+      if (now > changesUntil) {
+        if (hasTurned) lightAir()
+        return hasTurned
+      }
       for (let pane = 0; pane < count; pane += 1) {
+        const gone = smooth(0, QUENCH_STEPS, now - ends[pane])
+        if (gone > 0) {
+          panes[pane * 4] = Math.min(panes[pane * 4], (1 - gone) * 255)
+          panes[pane * 4 + 1] = 0
+          const left = 1 - gone * (1 - QUENCHED)
+          panes[pane * 4 + 2] = unlit[pane] * left * 255
+          continue
+        }
         const age = now - starts[pane]
         if (age <= 0 || age > FLASH_STEPS + 1) continue
         const lit = smooth(0, CATCH_STEPS, age)

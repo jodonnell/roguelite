@@ -34,6 +34,7 @@ const createRoom = (): Painted => {
     shinePane,
     clear: new Float32Array(blocks).fill(CLEAR_AIR),
     sun: { x: MIDDLE * 12, y: -4000 },
+    window: { x: 100, y: 100 },
     lamps: [],
   }
 }
@@ -75,6 +76,28 @@ test("light falls on stone, and only hangs in the empty air", () => {
   const { air } = createAlight(room, 0)
   expect(air[3]).toBe(255)
   expect(air[4 + 3]).toBe(0)
+})
+
+test("the panes go out one by one, the nearest last", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.settle(100, 100, Infinity)
+  alight.quench(100, 100, 60)
+  while (litOf(alight, FAR) > 0) expect(alight.step()).toBe(true)
+  expect(litOf(alight, NEAR)).toBeGreaterThan(0)
+  stepAll(alight)
+  expect(litOf(alight, NEAR)).toBe(0)
+  expect(airBelow(alight)).toBe(0)
+})
+
+test("beams turn with the sun", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.settle(100, 100, 400)
+  const before = airBelow(alight)
+  alight.turn(3000)
+  expect(alight.step()).toBe(true)
+  expect(airBelow(alight)).toBeLessThan(before)
+  alight.turn(3000)
+  expect(alight.step()).toBe(false)
 })
 
 test("nothing is worked out again while nothing changes", () => {

@@ -31,6 +31,8 @@ export type Painted = Readonly<
     /** How much of the light each block lets on. */
     clear: Float32Array<ArrayBuffer>
     sun: Place
+    /** The middle of the window. */
+    window: Place
     lamps: readonly Place[]
   }
 >
@@ -84,7 +86,7 @@ const describePanes = ({
 })
 
 export const paintRoom = (plan: RoomPlan): Painted => {
-  const { sheet, sun, lamps } = cutRoom(plan)
+  const { sheet, sun, window, lamps } = cutRoom(plan)
   const panes = sheet.cutPanes(FINE)
   const maps = shade(panes, FINE)
 
@@ -103,6 +105,7 @@ export const paintRoom = (plan: RoomPlan): Painted => {
     ...findShine(maps, panes),
     clear,
     sun,
+    window,
     lamps,
   }
 }

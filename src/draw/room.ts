@@ -9,6 +9,7 @@ import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
+import { createBurst } from "./glass/burst"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import {
   createGlassFilter,
@@ -16,6 +17,7 @@ import {
   type RoomSources,
 } from "./glass/filter"
 import { createHush } from "./glass/hush"
+import { scatter } from "./glass/noise"
 import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
@@ -72,6 +74,8 @@ const drawGround = (g: Graphics, grid: Grid) => {
   )
 }
 
+type Place = Painted["window"]
+
 type Shown = {
   run: Run
   at: number
@@ -108,6 +112,7 @@ export const createRoomView = (): RoomView => {
   const quality = createQuality(localStorage)
   const lights = createLights()
   const arrival = createArrival()
+  const burst = createBurst()
   const sources = new Map<string, RoomSources>()
   /** The maps that the graphics card doesn't have yet. */
   let toUpload: RoomSources[keyof RoomSources][] = []
@@ -169,6 +174,7 @@ export const createRoomView = (): RoomView => {
       level: isClear ? 1 : FIGHT_LEVEL,
       part: 0,
     }
+    burst.stop()
     drawGround(ground, grid)
     ground.visible = true
     surface.visible = false
@@ -193,14 +199,14 @@ export const createRoomView = (): RoomView => {
         alight.settle(x, y, SPREAD_REACH)
       }
     }
-    glass.showRoom(sourcesOf(now.key, painted), painted.sun)
+    glass.showRoom(sourcesOf(now.key, painted))
     boundKey = now.key
     glass.showAlight(alight)
     surface.visible = true
   }
 
-  const spread = (run: Run, now: Shown, alight: Alight) => {
-    const { fallen, color } = run.rooms[run.at]
+  const spread = (run: Run, now: Shown, alight: Alight, window: Place) => {
+    const { fallen, color, lostFoes } = run.rooms[run.at]
     for (const { x, y } of fallen.slice(now.fallen)) {
       alight.spread(x, y, SPREAD_REACH)
     }
@@ -209,6 +215,10 @@ export const createRoomView = (): RoomView => {
     now.isClear = true
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
+    if (lostFoes === 0) return
+    alight.spread(window.x, window.y, Infinity)
+    const size = Math.min(1, 0.5 + lostFoes * 0.1)
+    burst.start(size, scatter(run.at, seed) < 0.5 ? -1 : 1)
   }
 
   /** Where the stage is on the screen, and for how many pixels to work it out. */
@@ -272,12 +282,15 @@ export const createRoomView = (): RoomView => {
       }
       const { alight, painted } = shown
       if (!alight || !painted) return
-      spread(run, shown, alight)
+      spread(run, shown, alight, painted.window)
+      burst.step()
+      alight.turn(burst.aside())
       if (alight.step()) glass.showAlight(alight)
       if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       ground.visible = shown.part < 1
-      glass.setMood(time / 60, shown.level, shown.part)
+      glass.setMood(time / 60, shown.level, shown.part, burst.gain())
+      glass.setSun(painted.sun.x + burst.aside(), painted.sun.y)
       const { x, y } = arrival.door()
       glass.setDoor(x, y, Math.min(arrival.reach(), 1e5))
       glass.setLights(lights.all(run, painted.lamps, time))

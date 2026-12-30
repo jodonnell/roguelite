@@ -16,6 +16,8 @@ export type RoomGlass = Readonly<{
   sheet: Sheet
   /** The light comes from here. It is above the room. */
   sun: Place
+  /** The middle of the window. */
+  window: Place
   /** Lamps that hang in it, and burn from the start. */
   lamps: readonly Place[]
 }>
@@ -504,5 +506,10 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
   const aside = side * (480 + scatter(seed, 4) * 320)
-  return { sheet, sun: { x: place.x + aside, y: -420 }, lamps }
+  return {
+    sheet,
+    sun: { x: place.x + aside, y: -420 },
+    window: { x: place.x, y: middleY },
+    lamps,
+  }
 }

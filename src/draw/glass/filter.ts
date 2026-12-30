@@ -74,7 +74,7 @@ void main() {
   float angle = (at.x - uSun.x) / (at.y - uSun.y);
   float shaft = .66 + .34 * sin(angle * 46. + time * .35) * sin(angle * 19. - time * .22);
   // Colors mix to gray on their way: this brings them out again.
-  vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y;
+  vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y * uMood.w;
   color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, air.a);
 
   vec2 slope = texture(uDetail, part).rg - .5;
@@ -139,7 +139,8 @@ export const createGlassFilter = () => {
   const uniforms = new UniformGroup({
     // What to add for the stage's pixels, and how many go into one on screen
     uFrame: { value: new Float32Array(4), type: "vec4<f32>" },
-    // The time in seconds, how bright what is lit is, and how much is shown
+    // The time in seconds, how bright what is lit is, how much is shown, and
+    // how bright the beams are
     uMood: { value: new Float32Array(4), type: "vec4<f32>" },
     // The door that the hero came in by, and how far its light has run
     uDoor: { value: new Float32Array([0, 0, 1e5, 0]), type: "vec4<f32>" },
@@ -191,12 +192,11 @@ export const createGlassFilter = () => {
 
   return {
     filters,
-    showRoom({ glass, detail }: RoomSources, sun: Painted["sun"]) {
+    showRoom({ glass, detail }: RoomSources) {
       for (const { resources } of Object.values(filters)) {
         resources.uGlass = glass
         resources.uDetail = detail
       }
-      uniforms.uniforms.uSun.set([sun.x, sun.y])
     },
     showAlight(alight: Pick<Alight, "panes" | "air">) {
       panes.resource = alight.panes
@@ -204,12 +204,15 @@ export const createGlassFilter = () => {
       panes.update()
       air.update()
     },
+    setSun(x: number, y: number) {
+      uniforms.uniforms.uSun.set([x, y])
+    },
     /** `x` and `y` are where the filter's corner is on the stage. */
     setFrame(x: number, y: number, scale: number) {
       uniforms.uniforms.uFrame.set([x, y, 1 / scale, 0])
     },
-    setMood(seconds: number, level: number, shown: number) {
-      uniforms.uniforms.uMood.set([seconds, level, shown, 0])
+    setMood(seconds: number, level: number, shown: number, gain: number) {
+      uniforms.uniforms.uMood.set([seconds, level, shown, gain])
     },
     setDoor(x: number, y: number, reach: number) {
       uniforms.uniforms.uDoor.set([x, y, reach, 0])
