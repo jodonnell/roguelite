@@ -37,3 +37,8 @@ Twenty new rooms, 32 in all: 14 halls, 5 treasure rooms and a second room to sta
 - **Tests:** those for each room moved to `test/sim/rooms/`, in two files that run at once.
 - The same seed gives another castle than before, and may begin in `scullery`. Tests of other branches that count on a certain
   room for a seed can fail when this is merged.
+
+## The browser tests on a cloud VM
+
+`npm run test:e2e` doesn't start there: `package.json` asks for a newer Playwright than the VM has a browser for. Both tests
+pass with the VM's own `chrome-headless-shell`, given as `executablePath` in a config that isn't committed.
