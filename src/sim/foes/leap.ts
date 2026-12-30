@@ -38,12 +38,14 @@ export const leapAtHero =
         break
       case "strike":
         if (foe.moodSteps === 1) {
-          foe.vx = clamp(way.x / leap.flightSteps, leap.across)
+          foe.aimX = clamp(way.x / leap.flightSteps, leap.across)
+          foe.vx = foe.aimX
           foe.vy = -leap.up
         } else if (foe.isGrounded) {
           foe.vx = 0
           setMood(foe, "rest")
-        }
+          // A wall has stopped it, but it may get over the top of that yet.
+        } else foe.vx = foe.aimX
         break
       case "rest":
         if (foe.moodSteps >= leap.restSteps) setMood(foe, "idle")

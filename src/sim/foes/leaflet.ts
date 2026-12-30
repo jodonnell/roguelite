@@ -16,8 +16,8 @@ export const leaflet: FoeKind = {
     idleSteps: 24,
     windupSteps: 26,
     restSteps: 26,
-    up: 13,
+    up: 14.5,
     across: 9,
-    flightSteps: 21,
+    flightSteps: 24,
   }),
 }
