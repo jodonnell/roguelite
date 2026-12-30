@@ -5,7 +5,7 @@ import { hasSpikes } from "./grid"
 import { startMove } from "./hero"
 import { dropGold, spillGold } from "./loot"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { createFoe, kindOf } from "./stepFoes"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -21,6 +21,8 @@ const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
 const FOE_THROW_UP = 5
+const SPLIT_APART = 9
+const SPLIT_UP = 12
 /** For how long a blow stops a foe. */
 const STUN_STEPS = 16
 /** From this weight on, blows don't stop a foe. */
@@ -57,6 +59,26 @@ const heal = ({ hero, stats }: Run, health: number) => {
   hero.health = Math.min(stats.health, hero.health + health)
 }
 
+/** Leaves the smaller foes that a foe falls apart into, if it does. */
+const split = (run: Run, foe: Foe) => {
+  const { splitsInto } = kindOf(foe.kind)
+  if (!splitsInto) return
+  const { kind, count } = splitsInto
+  const room = run.rooms[run.at]
+  const firstId =
+    Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
+  for (let i = 0; i < count; i += 1) {
+    const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
+    part.vx = (i - (count - 1) / 2) * SPLIT_APART
+    part.vy = -SPLIT_UP
+    part.stunSteps = STUN_STEPS
+    // The swing that felled the whole doesn't hit the parts as well.
+    run.hero.struck.push(part.id)
+    room.foes.push(part)
+  }
+  room.lostFoes += count
+}
+
 /** Hits a foe, and throws it this way, unless it is on its guard. */
 export const hurtFoe = (
   run: Run,
@@ -85,6 +107,7 @@ export const hurtFoe = (
   }
   if (foe.health > 0) return
   room.fallen.push({ x, y })
+  split(run, foe)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
   if (isBoss) {

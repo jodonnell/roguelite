@@ -51,6 +51,8 @@ export type FoeKind = Readonly<{
   isBoss?: boolean
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
+  /** What it falls apart into. The room isn't clear until these fall too. */
+  splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
   /** Decides what it does in a step: its mood and its speed. */

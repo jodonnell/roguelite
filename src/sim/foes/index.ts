@@ -2,6 +2,8 @@ import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import type { FoeKind } from "./foe"
+import { leaflet } from "./leaflet"
+import { omnibus } from "./omnibus"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
 
@@ -10,6 +12,8 @@ export const foes = {
   biter,
   buttress,
   candleback,
+  leaflet,
+  omnibus,
   sloshpot,
   tollcrab,
 } satisfies Record<string, FoeKind>
