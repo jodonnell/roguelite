@@ -6,7 +6,7 @@ import {
   UniformGroup,
 } from "pixi.js"
 import type { Alight } from "./alight"
-import { AIR_COLUMNS, AIR_ROWS, type Painted } from "./paint"
+import { AIR_COLUMNS, AIR_ROWS, type Painted, SMALLER } from "./paint"
 import type { Quality } from "./quality"
 import { HEIGHT, WIDTH } from "./room"
 import { MOST_PANES } from "./sheet"
@@ -130,6 +130,12 @@ export const createRoomSources = ({ glass, detail }: Painted) => ({
   glass: sourceOf(glass, WIDTH, HEIGHT),
   detail: sourceOf(detail, WIDTH, HEIGHT),
 })
+/** The small picture of a room. It is shown even smaller. */
+export const createSmallSource = ({ small }: Painted) => {
+  const source = sourceOf(small, WIDTH / SMALLER, HEIGHT / SMALLER)
+  source.autoGenerateMipmaps = true
+  return source
+}
 export type RoomSources = ReturnType<typeof createRoomSources>
 
 const PANES_WIDE = Math.sqrt(MOST_PANES)

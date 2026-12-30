@@ -74,7 +74,9 @@ export const createView = ({ app, root }: Stage): View => {
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        world.position.set(x, y)
+        const camera = room.camera(screen.run, alpha)
+        world.position.set(camera.x + x, camera.y + y)
+        world.scale.set(camera.scale)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)

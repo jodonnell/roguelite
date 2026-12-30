@@ -35,6 +35,7 @@ const createRoom = (): Painted => {
     clear: new Float32Array(blocks).fill(CLEAR_AIR),
     sun: { x: MIDDLE * 12, y: -4000 },
     window: { x: 100, y: 100 },
+    small: new Uint8Array(),
     lamps: [],
   }
 }

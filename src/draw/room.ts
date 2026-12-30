@@ -4,9 +4,11 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
+  type TextureSource,
 } from "pixi.js"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { createCastleView } from "./castle"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
@@ -14,6 +16,7 @@ import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import {
   createGlassFilter,
   createRoomSources,
+  createSmallSource,
   type RoomSources,
 } from "./glass/filter"
 import { createHush } from "./glass/hush"
@@ -36,6 +39,11 @@ type RoomView = Readonly<{
   view: Container
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
+  /** From where the world is seen now. */
+  camera: (
+    run: Run,
+    alpha: number,
+  ) => Readonly<{ scale: number; x: number; y: number }>
 }>
 
 /** How far light runs from where a foe fell. */
@@ -102,7 +110,10 @@ export const createRoomView = (): RoomView => {
   note.style.fill = "#fff8e4"
   note.visible = false
   const hush = createHush()
-  view.addChild(ground, surface, hush.view, note)
+  const castle = createCastleView()
+  /** The room that the hero is in. */
+  const near = new Container({ children: [ground, surface, hush.view] })
+  view.addChild(castle.view, near, note)
 
   const glass = createGlassFilter()
   /** It shows the light larger if that was worked out for fewer pixels. */
@@ -118,7 +129,7 @@ export const createRoomView = (): RoomView => {
   const burst = createBurst()
   const sources = new Map<string, RoomSources>()
   /** The maps that the graphics card doesn't have yet. */
-  let toUpload: RoomSources[keyof RoomSources][] = []
+  let toUpload: TextureSource[] = []
   let shown: Shown | null = null
   let seed = 0
   let time = 0
@@ -129,6 +140,28 @@ export const createRoomView = (): RoomView => {
   let boundKey = ""
   /** The rooms that the hero has left with all of their color. */
   const litRooms = new Set<number>()
+
+  /** Small pictures of the rooms, from when the hero is in the last one. */
+  const small = new Map<number, TextureSource>()
+  /** The rooms that still have none, with their keys. */
+  let toShrink: { room: number; key: string }[] = []
+
+  const forgetCastle = () => {
+    castle.clear()
+    for (const source of small.values()) source.destroy()
+    toUpload = toUpload.filter((source) => !source.destroyed)
+    small.clear()
+    toShrink = []
+  }
+  const shrinkNext = () => {
+    const next = toShrink.find(({ key }) => painters.get(key))
+    const painted = next && painters.get(next.key)
+    if (!painted) return
+    const source = createSmallSource(painted)
+    small.set(next.room, source)
+    toUpload.push(source)
+    toShrink = toShrink.filter((one) => one !== next)
+  }
 
   const sourcesOf = (key: string, painted: Painted) => {
     const known = sources.get(key)
@@ -141,10 +174,15 @@ export const createRoomView = (): RoomView => {
 
   /** Has the rooms around painted, and forgets those that are far from here. */
   const lookAhead = (run: Run) => {
-    const plans = roomsAround(run, PAINT_AHEAD).map((room) =>
-      planOf(run, seed, room),
+    // From the last room the whole castle may come to be seen.
+    const isLast = run.at === run.castle.boss
+    const around = roomsAround(run, isLast ? Infinity : PAINT_AHEAD).map(
+      (room) => ({ room, plan: planOf(run, seed, room) }),
     )
-    painters.want(plans)
+    painters.want(around.map(({ plan }) => plan))
+    if (isLast) {
+      toShrink = around.map(({ room, plan }) => ({ room, key: keyOf(plan) }))
+    }
     const near = new Set(
       roomsAround(run, 1).map((room) => keyOf(planOf(run, seed, room))),
     )
@@ -161,6 +199,7 @@ export const createRoomView = (): RoomView => {
     if (shown?.run !== run) {
       painters.forget()
       litRooms.clear()
+      forgetCastle()
       seed = castleSeed(run)
     } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     const { grid, fallen, color } = run.rooms[run.at]
@@ -227,7 +266,8 @@ export const createRoomView = (): RoomView => {
     if (lostFoes === 0) return
     alight.spread(window.x, window.y, Infinity)
     const size = Math.min(1, 0.5 + lostFoes * 0.1)
-    burst.start(size, scatter(run.at, seed) < 0.5 ? -1 : 1)
+    const isWon = run.ending === "won"
+    burst.start(size, scatter(run.at, seed) < 0.5 ? -1 : 1, isWon ? 1.8 : 1)
   }
 
   /** Where the stage is on the screen, and for how many pixels to work it out. */
@@ -255,7 +295,7 @@ export const createRoomView = (): RoomView => {
   }
 
   view.onRender = (renderer: Renderer) => {
-    if (!surface.visible) return
+    if (!surface.visible || !near.visible) return
     fitScreen(renderer)
     // One map in a frame is little enough not to be felt.
     const next = toUpload.shift()
@@ -272,6 +312,12 @@ export const createRoomView = (): RoomView => {
 
   return {
     view,
+    camera(run, alpha) {
+      const camera = castle.camera(run, alpha)
+      near.alpha = castle.nearness(camera.scale)
+      near.visible = near.alpha > 0
+      return camera
+    },
     step(run) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
@@ -281,6 +327,8 @@ export const createRoomView = (): RoomView => {
         enter(run)
       }
       if (!shown) return
+      if (toShrink.length > 0) shrinkNext()
+      castle.step(run, (room) => small.get(room))
       show(run, shown)
       hush.step(run)
       lights.step(run)

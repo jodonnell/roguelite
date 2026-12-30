@@ -33,6 +33,8 @@ export type Painted = Readonly<
     sun: Place
     /** The middle of the window. */
     window: Place
+    /** All of it alight, at half the size: four bytes to a pixel. */
+    small: Uint8Array<ArrayBuffer>
     lamps: readonly Place[]
   }
 >
@@ -85,6 +87,27 @@ const describePanes = ({
   chance: Float32Array.from(list, (_, id) => scatter(id, 7)),
 })
 
+/** How many pixels of a room go into one of its small picture, each way. */
+export const SMALLER = 2
+
+const shrink = (glass: Uint8Array) => {
+  const across = WIDTH / SMALLER
+  const small = new Uint8Array((across * HEIGHT * 4) / SMALLER)
+  for (let i = 0; i < small.length; i += 1) {
+    const pixel = i >> 2
+    const x = (pixel % across) * SMALLER
+    const y = Math.floor(pixel / across) * SMALLER
+    let sum = 0
+    for (let v = 0; v < SMALLER; v += 1) {
+      for (let u = 0; u < SMALLER; u += 1) {
+        sum += glass[((y + v) * WIDTH + x + u) * 4 + (i & 3)]
+      }
+    }
+    small[i] = i % 4 === 3 ? 255 : sum / SMALLER ** 2
+  }
+  return small
+}
+
 export const paintRoom = (plan: RoomPlan): Painted => {
   const { sheet, sun, window, lamps } = cutRoom(plan)
   const panes = sheet.cutPanes(FINE)
@@ -106,6 +129,7 @@ export const paintRoom = (plan: RoomPlan): Painted => {
     clear,
     sun,
     window,
+    small: shrink(maps.glass),
     lamps,
   }
 }
