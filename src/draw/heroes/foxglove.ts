@@ -177,6 +177,27 @@ const moves: Partial<Moves> = {
   },
   // The staff lies on its lantern.
   fallen: fallenWith([50, -26, -0.335], undefined, 0.34),
+  // Round goes the lantern over her head.
+  proud: (time) => ({
+    y: -Math.abs(Math.sin(time * 0.16)) * 16,
+    tall: 1.04,
+    helmTurn: -0.1,
+    ...hold(34, -132, -1.5 + Math.sin(time * 0.16) * 0.55),
+    farHandX: -58,
+    farHandY: -108 + Math.sin(time * 0.32) * 8,
+    nearLegTurn: -0.2,
+    farLegTurn: 0.35,
+  }),
+  // She looks in on her fireflies, and waves at them.
+  bored: (time) => ({
+    lean: 0.05,
+    helmTurn: -0.14,
+    helmX: 4,
+    ...hold(62, -44, -1.38 + Math.sin(time * 0.09) * 0.05),
+    farHandX: -56,
+    farHandY: -104 + Math.sin(time * 0.38) * 11,
+  }),
+  boredSteps: 120,
 }
 
 /** A witch who wears a foxglove, with fireflies in the lantern on her staff. */

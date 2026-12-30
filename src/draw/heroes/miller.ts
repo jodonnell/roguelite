@@ -177,6 +177,27 @@ const moves: Partial<Moves> = {
   },
   // The stone stands on its edge.
   fallen: fallenWith([52, -15, -0.285], undefined, 0.22),
+  // Up with the stone, like a cup that he has won.
+  proud: (time) => {
+    const up = Math.abs(Math.sin(time * 0.12))
+    return {
+      tall: 1 + up * 0.05,
+      bodyY: 6 - up * 8,
+      helmTurn: -0.08,
+      ...holdBoth(38, -120 - up * 14, -1.5),
+    }
+  },
+  // He puts the stone down and leans on it, and one foot taps.
+  bored: (time) => ({
+    lean: 0.07,
+    bodyY: 3 + Math.sin(time * 0.1) * 2.5,
+    helmTurn: Math.sin(time * 0.05) * 0.08,
+    ...hold(64, -104, 0.52),
+    nearLegX: 28,
+    nearLegTurn: -0.18 - Math.max(0, Math.sin(time * 0.3)) * 0.28,
+    farLegX: -26,
+  }),
+  boredSteps: 170,
 }
 
 /** A big man with a beard like a fire, and a millstone on a stick. */

@@ -3,7 +3,7 @@ import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, fallenWith, hold, type Moves } from "./moves"
+import { type Change, fallenWith, hold, type Moves, once } from "./moves"
 
 const SKIN = "#ffbc92"
 const HAIR = ["#eef0fa", "#dcdff0"]
@@ -158,6 +158,24 @@ const moves: Partial<Moves> = {
     ...handOnBack,
   },
   fallen: fallenWith([50, -17, 0.06], undefined, 0.3),
+  // A salute, as at the end of a lesson.
+  proud: (time) => ({
+    tall: 1.02,
+    helmTurn: 0.14 * once((time - 24) / 30),
+    ...hold(66, -88, -1.5),
+    ...handOnBack,
+  }),
+  // She tries the rapier in the air: up, across, and back.
+  bored: (time) => {
+    const cut = Math.sin(time * 0.16)
+    return {
+      bodyY: 2,
+      helmTurn: cut * 0.05,
+      ...hold(62 + cut * 6, -80 - cut * 14, -0.72 - cut * 0.42),
+      ...handOnBack,
+    }
+  },
+  boredSteps: 118,
 }
 
 /** A knitting needle, pushed through her bun from a knob to a tip. */

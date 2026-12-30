@@ -151,6 +151,7 @@ const joinParts = (glass: HeroGlass) => {
   const farWeapon = partOf(glass.farWeapon)
   const eyes = {
     calm: partOf(glass.eyes?.calm),
+    tired: partOf(glass.eyes?.tired),
     fierce: partOf(glass.eyes?.fierce),
     hurt: partOf(glass.eyes?.hurt),
   }
@@ -161,7 +162,13 @@ const joinParts = (glass: HeroGlass) => {
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   const parts = [...limbs, body, collar, helm, hat, weapon, farWeapon, cape]
 
-  helm.view.addChild(eyes.calm.view, eyes.fierce.view, eyes.hurt.view, hat.view)
+  helm.view.addChild(
+    eyes.calm.view,
+    eyes.tired.view,
+    eyes.fierce.view,
+    eyes.hurt.view,
+    hat.view,
+  )
   hat.view.position.copyFrom(anatomy.hat)
   /** The cape is behind the legs, and yet moves with the upper body. */
   const back = new Container({ children: [cape.view] })
@@ -241,11 +248,18 @@ const joinParts = (glass: HeroGlass) => {
     for (const [name, part] of Object.entries(eyes)) {
       part.view.visible = name === mood
     }
-    eyes.calm.view.scale.y = isBlinking ? 0.12 : 1
+    for (const { view: open } of [eyes.calm, eyes.tired]) {
+      open.scale.y = isBlinking ? 0.12 : 1
+    }
   }
-  for (const { view: eye } of Object.values(eyes)) {
-    eye.position.copyFrom(anatomy.eyes)
+  /** Its eyes go a little to where it looks, and its head turns after them. */
+  const look = ({ x, y }: PointData) => {
+    for (const { view: eye } of Object.values(eyes)) {
+      eye.position.set(anatomy.eyes.x + x * 7, anatomy.eyes.y + y * 5)
+    }
+    helm.view.rotation += y * 0.2
   }
+  look({ x: 0, y: 0 })
   face("calm", false)
 
   return {
@@ -255,6 +269,7 @@ const joinParts = (glass: HeroGlass) => {
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
     layer,
     face,
+    look,
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
@@ -339,6 +354,26 @@ export const drawFigure = (glass: HeroGlass): Container => {
 
 /** When its weight is seen, as nothing else is going on. */
 const WALKING = ["run", "idle", "land"]
+const STANDING = ["idle", "bored"]
+/** From this near, a foe that winds up is looked at. */
+const WATCHED_WITHIN = 640
+
+/** Which way the nearest foe is that is about to strike, or 0, 0. */
+const watched = ({ hero, rooms, at }: Run): PointData => {
+  let nearest = WATCHED_WITHIN
+  let way = { x: 0, y: 0 }
+  for (const foe of rooms[at].foes) {
+    if (foe.mood !== "windup") continue
+    const x = foe.x - hero.x
+    const y = foe.y - foe.height / 2 - (hero.y - hero.height * 0.7)
+    const far = Math.hypot(x, y)
+    if (far >= nearest) continue
+    nearest = far
+    way = { x: x / Math.max(1, far), y: y / Math.max(1, far) }
+  }
+  return way
+}
+
 /** How far down a plunge is looked ahead. */
 const GROUND_WITHIN = 3 * CELL
 /** For so long a weapon stays in the ground after a plunge. */
@@ -398,6 +433,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let stride = 0
   let sinceSlam = 1000
   let sinceLand = 1000
+  let sinceWon = 1000
+  let still = 0
+  /** Where it looks: at most 1 ahead, up or down. */
+  let gaze = { x: 0, y: 0 }
   /** It leans back when it stops, and into it when it sets out. */
   const weight = createSpring(0, { stiffness: 0.25, damping: 0.68 })
   let lastSpeed = 0
@@ -544,6 +583,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         break
       }
       case "foeFell":
+        if (run.rooms[run.at].foes.length === 0) sinceWon = 0
         shards.burst(event, {
           count: 24,
           colors: ["#d8385a", "#8a4fc0", "#ffc23a", "#fff0c4", "#2fb5a0"],
@@ -576,6 +616,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     time += 1
     sinceSlam += 1
     sinceLand += 1
+    sinceWon += 1
     sinceHurt += 1
     sinceTurn += 1
     stride +=
@@ -596,9 +637,19 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       })
     } else drag.lie()
     squash.step()
-    const aim = aimOf(run, { time, stride, sinceSlam, sinceLand }, moves)
+    const aim = aimOf(
+      run,
+      { time, stride, sinceSlam, sinceLand, sinceWon, still },
+      moves,
+    )
     const pose: HeroPose = poser(aim)
     doing = aim.key
+    still = STANDING.includes(doing) ? still + 1 : 0
+    const at = watched(run)
+    gaze = {
+      x: mix(gaze.x, at.x * hero.facing, 0.3),
+      y: mix(gaze.y, at.y, 0.3),
+    }
     if (!aim.isLong) {
       was = unwindPose(was, pose, TURNING)
     }
@@ -641,6 +692,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
       else parts.layer(doing === "slam" ? "foremost" : "behind")
+      parts.look(gaze)
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"

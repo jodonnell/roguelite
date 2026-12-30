@@ -60,6 +60,26 @@ export const eyesOf = ({
       white(oval(x, 0, across, down)),
       pupil(x, 0),
     ]),
+    // The lids are heavy, and the brows go up in the middle.
+    tired: [far, near].flatMap((x) => {
+      const out = x < 0 ? -1 : 1
+      return [
+        white(
+          [
+            x - across * out,
+            top * 0.35,
+            x + across * out,
+            down * 0.15,
+            x + across * 0.75 * out,
+            down * 0.8,
+            x - across * 0.75 * out,
+            down * 0.8,
+          ],
+          true,
+        ),
+        pupil(x - across * 0.1, down * 0.35),
+      ]
+    }),
     // The brows are down towards the nose.
     fierce: [
       white(

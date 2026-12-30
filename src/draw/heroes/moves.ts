@@ -359,6 +359,36 @@ const cheering = (time: number): Change => {
   }
 }
 
+/** The sword goes up, and he looks up at it. */
+const proud = (time: number): Change => ({
+  tall: 1.04,
+  bodyTurn: -0.05,
+  helmTurn: -0.16,
+  ...hold(48, -122, -1.5 + Math.sin(time * 0.16) * 0.05),
+  farHandX: -52,
+  farHandY: -52,
+})
+
+/** Rises and falls again, once from 0 to 1. */
+export const once = (part: number) =>
+  Math.sin(Math.min(1, Math.max(0, part)) * Math.PI)
+
+/** He lifts the bell off his head to get some air, and it drops back. */
+const bored = (time: number): Change => {
+  const up = Math.min(1, time / 24) * (time < 78 ? 1 : 0)
+  // It rings for a while.
+  const knock = Math.sin(time * 0.9) * Math.max(0, 1 - Math.abs(time - 80) / 40)
+  return {
+    bodyY: 3,
+    helmY: -20 * up,
+    helmTurn:
+      up * (0.12 + Math.sin(time * 0.35) * 0.05) +
+      (time > 80 ? knock * 0.1 : 0),
+    farHandX: -46 + up * 4,
+    farHandY: -62 - up * 44,
+  }
+}
+
 /** With the weapon held up, as something flies out of it. */
 const casting: Change = {
   tall: 1.05,
@@ -386,6 +416,11 @@ export type Moves = Readonly<{
   /** Flat on its back, with its weapon beside it. */
   fallen: Change
   cheering: (time: number) => Change
+  /** For a moment after a room is won. */
+  proud: (time: number) => Change
+  /** What it does when it has stood still for a while, and for how long. */
+  bored: (time: number) => Change
+  boredSteps: number
 }>
 
 /** How a hero moves that does not say otherwise: as the bellguard does. */
@@ -403,6 +438,9 @@ export const MOVES: Moves = {
   casting,
   fallen: fallenWith([50, -33, 0.1]),
   cheering,
+  proud,
+  bored,
+  boredSteps: 130,
 }
 
 /** Standing still, as in a picture. */
@@ -438,6 +476,10 @@ export type Clock = Readonly<{
   /** Steps since a plunge has landed, and since a jump has. */
   sinceSlam: number
   sinceLand: number
+  /** Steps since the last foe of a room has fallen. */
+  sinceWon: number
+  /** Steps for which it has stood still, with nothing to do. */
+  still: number
 }>
 /** As if nothing had happened for a long time. */
 export const LONG_AGO: Clock = {
@@ -445,10 +487,33 @@ export const LONG_AGO: Clock = {
   stride: 0,
   sinceSlam: 1000,
   sinceLand: 1000,
+  sinceWon: 1000,
+  still: 0,
 }
 
 const SLAM_STEPS = 14
 const LAND_STEPS = 6
+/** How long it is proud of a room that it has won, if it stands still. */
+const PROUD_STEPS = 80
+/** What it does out of boredom comes after so long, and then again. */
+const BORED_AFTER = 300
+const BORED_EVERY = 480
+/** At this part of its health or less it is tired. */
+const TIRED_AT = 0.3
+
+const isTired = ({ hero, stats }: Run) => hero.health <= stats.health * TIRED_AT
+
+/** It lets its head and shoulders hang, and breathes hard. */
+const tired = (still: Change, time: number): Change => {
+  const breath = Math.sin(time * 0.17)
+  return {
+    ...still,
+    bodyY: (still.bodyY ?? 0) + 5 + breath * 2.5,
+    bodyTurn: 0.07 + breath * 0.02,
+    helmY: 4 + breath * 1.5,
+    helmTurn: 0.12,
+  }
+}
 const CASTING_STEPS = 9
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
@@ -513,7 +578,7 @@ export const aimOf = (
   moves: Moves = MOVES,
 ): Aim<HeroNumber> => {
   const { hero, ending, endingSteps } = run
-  const { time, stride, sinceSlam, sinceLand } = clock
+  const { time, stride, sinceSlam, sinceLand, sinceWon, still } = clock
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
@@ -560,17 +625,27 @@ export const aimOf = (
     return aim("slam", 4, overshoot, moves.slammed)
   }
   if (isRunning(hero)) return aim("run", 9, overshoot, ways)
-  return sinceLand < LAND_STEPS
-    ? aim("land", 3, easeOut, idle(time), landed(idle(time)))
+  if (sinceLand < LAND_STEPS) {
+    return aim("land", 3, easeOut, idle(time), landed(idle(time)))
+  }
+  if (sinceWon < PROUD_STEPS) {
+    return aim("proud", 9, overshoot, idle(time), moves.proud(sinceWon))
+  }
+  if (isTired(run)) return aim("tired", 14, easeOut, tired(idle(time), time))
+  const bored = still < BORED_AFTER ? -1 : (still - BORED_AFTER) % BORED_EVERY
+  return bored >= 0 && bored < moves.boredSteps
+    ? aim("bored", 10, easeOut, idle(time), moves.bored(bored))
     : aim("idle", 10, overshoot, idle(time))
 }
 
 /** What its eyes show. */
-export type Mood = "calm" | "fierce" | "hurt"
+export type Mood = "calm" | "tired" | "fierce" | "hurt"
 
-export const moodOf = ({ hero, ending }: Run): Mood => {
+export const moodOf = (run: Run): Mood => {
+  const { hero, ending } = run
   if (hero.move === "hurt" || ending === "fallen") return "hurt"
-  return hero.move === "free" ? "calm" : "fierce"
+  if (hero.move !== "free") return "fierce"
+  return isTired(run) ? "tired" : "calm"
 }
 
 /**

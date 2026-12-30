@@ -225,6 +225,33 @@ const moves: Partial<Moves> = {
   },
   // One knife before it, and one behind.
   fallen: fallenWith([60, -18, 0.02], [-215, -18, Math.PI], 0.12),
+  // It struts, and spreads its wings.
+  proud: (time) => {
+    const beat = Math.sin(time * 0.3)
+    return {
+      y: -Math.abs(Math.sin(time * 0.15)) * 20,
+      bodyTurn: -0.1,
+      helmTurn: -0.12,
+      ...hold(66, -100 - beat * 14, -0.6 + beat * 0.25),
+      ...holdFar(-66, -104 - beat * 14, 3.8 - beat * 0.25),
+    }
+  },
+  // Two hops, and then it looks at itself in its knife.
+  bored: (time) => {
+    const hops = time < 44 ? Math.abs(Math.sin((time / 22) * Math.PI)) : 0
+    const looks = Math.min(1, Math.max(0, (time - 48) / 8))
+    return {
+      y: -hops * 24,
+      tall: 1 + hops * 0.05,
+      bodyY: 7,
+      nearLegTurn: -0.2 - hops * 0.4,
+      farLegTurn: 0.12 + hops * 0.4,
+      helmTurn: looks * (time % 40 < 20 ? 0.16 : -0.1),
+      ...hold(58 + looks * 8, -58 - looks * 28, -0.62 - looks * 0.75),
+      ...holdFar(-58, -48 - hops * 24, 2.72 + hops * 0.5),
+    }
+  },
+  boredSteps: 130,
 }
 
 /** A knife like the beak of a bird. */
