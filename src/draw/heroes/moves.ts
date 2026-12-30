@@ -50,10 +50,10 @@ const STAND = {
 export type HeroNumber = keyof typeof STAND
 export type HeroPose = Numbers<HeroNumber>
 /** What is different from standing still. */
-type Change = Partial<HeroPose>
+export type Change = Partial<HeroPose>
 
 /** The weapon at a place, held by the near hand. */
-const hold = (x: number, y: number, turn: number): Change => ({
+export const hold = (x: number, y: number, turn: number): Change => ({
   weaponX: x,
   weaponY: y,
   weaponTurn: turn,
@@ -61,7 +61,7 @@ const hold = (x: number, y: number, turn: number): Change => ({
   nearHandY: y,
 })
 /** The same, by both hands. */
-const holdBoth = (x: number, y: number, turn: number): Change => ({
+export const holdBoth = (x: number, y: number, turn: number): Change => ({
   ...hold(x, y, turn),
   farHandX: x - Math.cos(turn) * 13,
   farHandY: y - Math.sin(turn) * 13,

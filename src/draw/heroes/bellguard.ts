@@ -1,4 +1,5 @@
 import type { Glass, Shape } from "../glass/paintPart"
+import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
 
@@ -9,7 +10,6 @@ const TEAL = "#23a59a"
 const LEATHER = "#7a3f2a"
 const STEEL = ["#e4f2ff", "#d3e6fa"]
 const HAND = "#a8683f"
-const NIGHT = "#1a1030"
 const GLOW = "#ffe27a"
 
 const eye = (points: readonly number[]): Shape => ({
