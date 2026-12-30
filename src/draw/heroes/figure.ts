@@ -3,13 +3,13 @@ import type { GameEvent } from "@/src/sim/events"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
+import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
 import { createPart, createRibbon } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwind } from "../pose"
-import { createSpring } from "../spring"
 import { createSquash } from "../squash"
 import {
   type HeroNumber,
@@ -62,26 +62,12 @@ const FAR_SHOULDER = -24
 const ARM_LENGTH = 46
 const CAPE_AT = { x: -20, y: -84 }
 
-const CAPE_JOINTS = [0, 1, 2, 3, 4] as const
-type CapeNumber = `cape${(typeof CAPE_JOINTS)[number]}`
-/** The pose, and what is dragged along behind it. */
-type FrameNumber = HeroNumber | CapeNumber | "wide"
-type Frame = Readonly<Record<FrameNumber, number>>
+/** How its cape hangs: the angle of each joint, from the shoulders down. */
+const HANGING = [0.5, 0.75, 1, 1.2, 1.3].map((by) => Math.PI / 2 + by)
 
-const DOWN = Math.PI / 2
-const HANGING = [0.5, 0.75, 1, 1.2, 1.3].map((by) => DOWN + by)
-const CAPE_LEAST = DOWN - 0.35
-const CAPE_MOST = DOWN * 2.8
-
-const atRest: Frame = {
-  ...standing,
-  cape0: HANGING[0],
-  cape1: HANGING[1],
-  cape2: HANGING[2],
-  cape3: HANGING[3],
-  cape4: HANGING[4],
-  wide: 1,
-}
+/** The pose, and how wide it is while it turns round. */
+type Frame = Readonly<Record<HeroNumber | "wide", number>>
+const atRest: Frame = { ...standing, wide: 1 }
 
 const clamp = (value: number, least: number, most: number) =>
   Math.max(least, Math.min(most, value))
@@ -106,7 +92,7 @@ const joinParts = (glass: HeroGlass) => {
     fierce: createPart(glass.eyes.fierce),
     hurt: createPart(glass.eyes.hurt),
   }
-  const capePoints = [0, 1, 2, 3, 4, 5].map((i) => ({ x: i, y: 0 }))
+  const capePoints = [0, ...HANGING].map((_, i) => ({ x: i, y: 0 }))
   const cape = createRibbon(glass.cape, capePoints)
   const parts = [nearLeg, farLeg, nearArm, farArm, body, helm, weapon, cape]
 
@@ -149,19 +135,18 @@ const joinParts = (glass: HeroGlass) => {
     arm.scale.x = clamp(Math.hypot(x, y) / ARM_LENGTH, 0.5, 1.4)
   }
 
-  const bendCape = (frame: Frame) => {
+  const bendCape = (bends: readonly number[]) => {
     let { x, y } = CAPE_AT
     capePoints[0].x = x
     capePoints[0].y = y
-    for (const joint of CAPE_JOINTS) {
-      const angle = frame[`cape${joint}`]
-      const length = cape.length / CAPE_JOINTS.length
+    bends.forEach((angle, i) => {
+      const length = cape.length / bends.length
       x += Math.cos(angle) * length
       // It lies down on the ground rather than going through it.
       y = Math.min(-6, y + Math.sin(angle) * length)
-      capePoints[joint + 1].x = x
-      capePoints[joint + 1].y = y
-    }
+      capePoints[i + 1].x = x
+      capePoints[i + 1].y = y
+    })
   }
 
   const face = (mood: Mood, isBlinking: boolean) => {
@@ -183,7 +168,12 @@ const joinParts = (glass: HeroGlass) => {
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
-    pose(frame: Frame, facing: number, isGrounded = true) {
+    pose(
+      frame: Frame,
+      { bends, lift, turn }: Dragged,
+      facing: number,
+      isGrounded = true,
+    ) {
       view.scale.set(
         (facing * SCALE * frame.wide) / frame.tall,
         SCALE * frame.tall,
@@ -198,8 +188,8 @@ const joinParts = (glass: HeroGlass) => {
       nearLeg.view.rotation = frame.nearLegTurn
       farLeg.view.position.set(frame.farLegX, frame.farLegY - LEG_HEIGHT)
       farLeg.view.rotation = frame.farLegTurn
-      helm.view.position.set(NECK.x + frame.helmX, NECK.y + frame.helmY)
-      helm.view.rotation = NECK.turn + frame.helmTurn
+      helm.view.position.set(NECK.x + frame.helmX, NECK.y + frame.helmY + lift)
+      helm.view.rotation = NECK.turn + frame.helmTurn + turn
       weapon.view.position.set(frame.weaponX, frame.weaponY)
       weapon.view.rotation = frame.weaponTurn
       weapon.view.scale.x = isGrounded
@@ -207,7 +197,7 @@ const joinParts = (glass: HeroGlass) => {
         : 1
       reach(nearArm.view, NEAR_SHOULDER, frame.nearHandX, frame.nearHandY)
       reach(farArm.view, FAR_SHOULDER, frame.farHandX, frame.farHandY)
-      bendCape(frame)
+      bendCape(bends)
     },
   }
 }
@@ -223,57 +213,8 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
 /** A picture that stands still, as on the heirs' cards. */
 export const drawFigure = (glass: HeroGlass): Container => {
   const parts = joinParts(glass)
-  parts.pose(atRest, 1)
+  parts.pose(atRest, { bends: HANGING, lift: 0, turn: 0 }, 1)
   return new Container({ children: [parts.view] })
-}
-
-/** A cape and a helm that come late, and swing past where they should be. */
-const createDrag = () => {
-  const cape = HANGING.map((angle, i) =>
-    createSpring(angle, { stiffness: 0.3 - i * 0.035, damping: 0.7 }),
-  )
-  const helmLift = createSpring(0, { stiffness: 0.24, damping: 0.74 })
-  const helmTurn = createSpring(0, { stiffness: 0.2, damping: 0.78 })
-  return {
-    helmLift,
-    helmTurn,
-    /** The hero has turned round, and they are still where they were. */
-    mirror() {
-      for (const joint of cape) joint.set(Math.PI - joint.now())
-      helmTurn.set(-helmTurn.now())
-    },
-    /** `ahead` and `down` are the hero's speed. */
-    step(ahead: number, down: number, time: number) {
-      const speed = Math.hypot(ahead, down)
-      const wind = Math.atan2(4.5 - down * 0.7, -ahead * 1.3 - 1.4)
-      const blown = wind < -DOWN / 2 ? wind + Math.PI * 2 : wind
-      const windy = Math.min(1, speed / 6)
-      let before = blown
-      cape.forEach((joint, i) => {
-        const wave = Math.sin(time * (0.1 + windy * 0.3) - i * 1.1)
-        const target =
-          mix(HANGING[i], mix(blown, before, i ? 0.5 : 0), windy) +
-          wave * (0.03 + windy * 0.05 * (i + 1))
-        joint.set(clamp(joint.step(target), CAPE_LEAST, CAPE_MOST))
-        before = joint.now()
-      })
-      helmLift.step(clamp(-down * 0.6, -13, 4))
-      helmTurn.step(clamp(-ahead * 0.012 - down * 0.004, -0.25, 0.2))
-    },
-    /** On its back, the hero lies on the cape. */
-    lie() {
-      for (const joint of cape) joint.step(DOWN - 0.1)
-      helmLift.step(0)
-      helmTurn.step(0)
-    },
-    numbers: () => ({
-      cape0: cape[0].now(),
-      cape1: cape[1].now(),
-      cape2: cape[2].now(),
-      cape3: cape[3].now(),
-      cape4: cape[4].now(),
-    }),
-  }
 }
 
 /** One cycle of the legs takes this many pixels. */
@@ -301,7 +242,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
 
   const poser = createPoser<HeroNumber>(standing, "weaponTurn")
-  const drag = createDrag()
+  const drag = createDrag(HANGING)
   const squash = createSquash()
   let was = atRest
   let now = atRest
@@ -323,7 +264,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const bladeAt = ({ hero }: Run, alpha: number) => {
     const { x, y } = placeOf(hero, alpha)
     const frame = mixPose(was, now, alpha)
-    parts.pose(frame, hero.facing, hero.isGrounded)
+    parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
     parts.view.position.set(x, y + frame.y * SCALE)
     const place = (along: number): PointData => {
       const { x: left, y: top } = view.toLocal(
@@ -374,20 +315,20 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       case "jump":
       case "airJump":
         squash.hit(0.24)
-        drag.helmLift.kick(5)
+        drag.kick(5)
         break
       case "bounce":
         squash.hit(0.3)
-        drag.helmLift.kick(9)
+        drag.kick(9)
         shards.star(event, 60)
         break
       case "land":
         squash.hit(-0.2)
-        drag.helmLift.kick(7)
+        drag.kick(7)
         break
       case "slam":
         squash.hit(-0.32)
-        drag.helmLift.kick(12)
+        drag.kick(12)
         sinceSlam = 0
         shards.burst(event, { count: 8, colors: bladeLight, vy: -7, speed: 6 })
         // Whatever stands near him is hit, on both sides.
@@ -398,12 +339,12 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
         break
       case "hiccup":
         squash.hit(0.2)
-        drag.helmLift.kick(-7)
+        drag.kick(-7)
         break
       case "heroHurt":
         squash.hit(-0.25)
         sinceHurt = 0
-        drag.helmLift.kick(-9)
+        drag.kick(-9)
         shards.star({ x: chest.x - Math.sign(hero.vx) * 40, y: chest.y }, 56)
         shards.burst(chest, {
           count: 16,
@@ -472,12 +413,15 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       if (facing) {
         drag.mirror()
         sinceTurn = 0
-        was = { ...was, ...drag.numbers(), wide: TURNING_WIDTH }
+        was = { ...was, wide: TURNING_WIDTH }
       }
       facing = hero.facing
     }
     if (run.ending !== "fallen") {
-      drag.step(hero.vx * hero.facing, hero.isGrounded ? 0 : hero.vy, time)
+      drag.step({
+        ahead: hero.vx * hero.facing,
+        down: hero.isGrounded ? 0 : hero.vy,
+      })
     } else drag.lie()
     squash.step()
     const aim = aimOf(run, { time, stride, sinceSlam })
@@ -488,10 +432,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     }
     now = {
       ...pose,
-      ...drag.numbers(),
       tall: pose.tall * squash.scale(),
-      helmY: pose.helmY + drag.helmLift.now(),
-      helmTurn: pose.helmTurn + drag.helmTurn.now(),
       wide: sinceTurn === 0 ? TURNED_WIDTH : 1,
     }
     streaks.step((place, color) =>
@@ -508,14 +449,17 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       if (run.step !== lastStep) move(run)
       isStill = run.step === lastStep || run.freeze > 0
       // A blow that stops everything is seen at once, not on the way there.
-      if (isStill) was = now
+      if (isStill) {
+        was = now
+        drag.hold()
+      }
       lastStep = run.step
     },
     draw(run, alpha) {
       const { hero, ending } = run
       const { x, y } = placeOf(hero, alpha)
       const frame = mixPose(was, now, alpha)
-      parts.pose(frame, hero.facing, hero.isGrounded)
+      parts.pose(frame, drag.at(alpha), hero.facing, hero.isGrounded)
       parts.view.position.set(x, y + frame.y * SCALE)
       if (hero.move === "plunge") parts.layer("before")
       else parts.layer(doing === "slam" ? "foremost" : "behind")
