@@ -71,6 +71,14 @@ export const later = (synth: Synth, seconds: number): Synth => ({
   at: synth.at + seconds * (synth.pace ?? 1),
 })
 
+/** The same place, where all sounds are this much of what they say. */
+export const softer = (synth: Synth, part: number): Synth => {
+  const gain = synth.context.createGain()
+  gain.gain.value = part
+  gain.connect(synth.out)
+  return { ...synth, out: gain }
+}
+
 /** A gain that gets loud and fades, from `start` to `end`. */
 const shaped = (
   { context, out, at, pace = 1 }: Synth,
