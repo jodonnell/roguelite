@@ -34,9 +34,9 @@ export type Painted = Readonly<
   }
 >
 
-/** The rest lets less of the light on. */
-export const CLEAR_AIR = 0.978
-const STONE = 0.74
+/** The rest lets less of the light on. Rounded as it is in `clear`. */
+export const CLEAR_AIR = Math.fround(0.978)
+export const STONE = 0.84
 const PLATFORM = 0.8
 
 export const paintRoom = (plan: RoomPlan): Painted => {

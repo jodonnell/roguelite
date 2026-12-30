@@ -4,6 +4,7 @@ import {
   AIR_ROWS,
   CLEAR_AIR,
   type Painted,
+  STONE,
 } from "@/src/draw/glass/paint"
 
 const NEAR = 1
@@ -66,6 +67,14 @@ test("a lit pane throws its light into the room below it", () => {
   expect(airBelow(alight)).toBe(0)
   alight.settle(100, 100, 400)
   expect(airBelow(alight)).toBeGreaterThan(0)
+})
+
+test("light falls on stone, and only hangs in the empty air", () => {
+  const room = createRoom()
+  room.clear[0] = STONE
+  const { air } = createAlight(room, 0)
+  expect(air[3]).toBe(255)
+  expect(air[4 + 3]).toBe(0)
 })
 
 test("nothing is worked out again while nothing changes", () => {

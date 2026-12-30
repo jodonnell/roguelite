@@ -68,8 +68,10 @@ void main() {
   // Beams in the air, and the color that they spill on what they fall on
   vec4 air = texture(uAir, part);
   float angle = (at.x - uSun.x) / (at.y - uSun.y);
-  float shaft = .72 + .28 * sin(angle * 46. + time * .35) * sin(angle * 19. - time * .22);
-  color += air.rgb * uMood.y * (.3 * shaft * (1. - air.a) + tint * mix(.12, 1.7, air.a) * glass.a);
+  float shaft = .66 + .34 * sin(angle * 46. + time * .35) * sin(angle * 19. - time * .22);
+  // Colors mix to gray on their way: this brings them out again.
+  vec3 beam = max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y;
+  color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, air.a);
 
   vec2 slope = texture(uDetail, part).rg - .5;
   vec3 normal = normalize(vec3(slope * 2.4, 1.));
