@@ -5,6 +5,7 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
@@ -93,6 +94,21 @@ describe("what is heard of a run", () => {
     const cues = listen(game, NO_BUTTONS)
     const warning = cues.find((cue) => cue.type === "foeWindup")
     expect(warning?.pace).toBeLessThan(1)
+  })
+
+  it("hears each new puddle of wax once", () => {
+    const run = toRun()
+    listen(game, NO_BUTTONS)
+    const waxHeard = () =>
+      typesOf(listen(game, NO_BUTTONS)).filter((type) => type === "wax")
+    const spill = (x: number) => {
+      const still = { gravity: 0, vx: 0, vy: 0 }
+      launch(run, { look: "puddle", size: 1, damage: 0, x, y: 0, ...still })
+      return waxHeard()
+    }
+    expect(spill(CELL)).toEqual(["wax"])
+    expect(spill(2 * CELL)).toEqual(["wax"])
+    expect(waxHeard()).toEqual([])
   })
 
   it("knows whose guard a blow has met", () => {

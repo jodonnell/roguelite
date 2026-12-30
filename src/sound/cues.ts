@@ -6,6 +6,7 @@ import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -31,6 +32,8 @@ export type Cue = Readonly<
     | ({ type: "foeStrike" } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
     | { type: "foeRest"; foe: FoeName; hasRammed: boolean }
+    /** Burning wax spreads to one more place. */
+    | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
     | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }
@@ -85,6 +88,7 @@ type Seen = {
   move: string
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
+  shots: ReadonlySet<Shot>
   foes: ReadonlyMap<Foe, Readonly<Pick<Foe, "mood" | "hitWall">>>
 }
 
@@ -97,6 +101,7 @@ const see = (run: Run): Seen => {
     move: run.hero.move,
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
+    shots: new Set(run.shots),
     foes: new Map(
       here.map((foe) => [foe, { mood: foe.mood, hitWall: foe.hitWall }]),
     ),
@@ -166,6 +171,11 @@ const createRunListener = () => {
       return []
     })
 
+  const ofShots = (run: Run, { shots }: Seen): Cue[] =>
+    run.shots
+      .filter((shot) => shot.look === "puddle" && !shots.has(shot))
+      .map(({ x }) => ({ type: "wax", side: sideOf(x) }))
+
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
@@ -195,7 +205,11 @@ const createRunListener = () => {
     if (run.ending === "fallen" && !before.ending) {
       cues.push({ type: "heroFell", side })
     }
-    cues.push(...ofFoes(run, before), ...ofRoom(run, before))
+    cues.push(
+      ...ofFoes(run, before),
+      ...ofShots(run, before),
+      ...ofRoom(run, before),
+    )
     seen = see(run)
     return cues
   }

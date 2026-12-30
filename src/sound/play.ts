@@ -48,6 +48,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
     noise(synth, { from: 6000, length: 0.07, loud: 0.1 })
   },
+  puddle(synth) {
+    // It has burned down.
+    noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.05 })
+  },
   wave(synth) {
     noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 })
   },
@@ -141,6 +145,12 @@ const SOUNDS: {
     voiceOf(foe).windup({ ...synth, pace }, attack),
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
   foeRest: (synth, { foe, hasRammed }) => voiceOf(foe).rest?.(synth, hasRammed),
+  wax(synth) {
+    const from = vary(250, 0.08)
+    tone(synth, { from, to: from * 1.5, length: 0.05, loud: 0.13 })
+    const fizz = { attack: 0.012, length: 0.17, loud: 0.1, q: 0.8 }
+    noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
+  },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
   foeHit(synth, { foe, damage }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
