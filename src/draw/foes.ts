@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
 import {
   createFoeFigure,
@@ -99,6 +100,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
   const figure = isGlass(look)
     ? createFoeFigure(look, id)
     : createPlainFigure(look)
+  const high = (isGlass(look) && look.high) || kindOf(kind).height
   const warning = new Graphics()
     .roundRect(-6, -46, 12, 30, 5)
     .circle(0, -6, 7)
@@ -123,7 +125,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
       if (foe.isWarded) drawWard(ward.clear(), foe, time)
       warning.visible = foe.mood === "windup"
       // Under a foe that hangs right below the edge of the screen.
-      const over = y - foe.height - 44
+      const over = y - high - 44
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(1 + Math.sin(time * 0.5) * 0.15)
     },

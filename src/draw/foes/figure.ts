@@ -76,6 +76,8 @@ export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
   /** Its parts are drawn larger than they are in a room. */
   scale?: number
+  /** How high its warning hangs, in pixels, if it winds up taller than it is. */
+  high?: number
   /**
    * For each mood. "windup toll" goes before "windup", for foes with more than
    * one attack. "all" is the foe itself, which turns about its feet.

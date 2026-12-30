@@ -28,6 +28,7 @@ const EYES = {
 
 /** A full pot of ink that is easily upset. */
 export const sloshpot: FoeGlass = {
+  high: 100,
   parts: {
     farFoot: { at: [-22, 0], glass: foot },
     nearFoot: { at: [18, 0], glass: foot },
@@ -85,14 +86,14 @@ export const sloshpot: FoeGlass = {
     },
     ink: {
       on: "pot",
-      at: [0, -26],
+      at: [0, -28],
       late: 0.7,
       hangs: true,
       glass: [
         {
           points: [
-            -44, -8, -22, -13, 0, -7, 22, -13, 44, -8, 38, 14, 20, 25, 0, 27,
-            -20, 25, -38, 14,
+            -53, -10, -28, -14, 0, -8, 28, -14, 53, -10, 51, 8, 38, 24, 0, 30,
+            -38, 24, -51, 8,
           ],
           colors: [INK_GLASS, DEEP_INK],
           cut: (x, y) => Math.floor((x + 50) / 34) + (y > 8 ? 4 : 0),
