@@ -118,7 +118,7 @@ export const createRoomView = (): RoomView => {
   /** The rooms behind the doors, and the one that the filter shows. */
   let nextKeys: string[] = []
   let boundKey = ""
-  /** The rooms of this run that have been alight: they stay so. */
+  /** The rooms that the hero has left with all of their color. */
   const litRooms = new Set<number>()
   /** Only WebGL can show the glass. */
   let isPlain = false
@@ -155,7 +155,7 @@ export const createRoomView = (): RoomView => {
       painters.forget()
       litRooms.clear()
       seed = castleSeed(run)
-    }
+    } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     const { grid, fallen, color } = run.rooms[run.at]
     const isClear = litRooms.has(run.at) || (color >= 1 && fallen.length > 0)
     shown = {
@@ -208,7 +208,6 @@ export const createRoomView = (): RoomView => {
     now.fallen = fallen.length
     if (now.isClear || color < 1) return
     now.isClear = true
-    litRooms.add(run.at)
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
   }
