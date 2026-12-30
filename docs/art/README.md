@@ -10,7 +10,8 @@ panes light up from where foes fall, and light pours through all of it once it i
 
 `paint.js`, `glass.js` and `chapel.js` made the pictures: load them in this order in a page with a canvas, and call
 `glassroom()` or `glassdark()`. `glass.js` is the painter: `pane` cuts a shape into panes, and `shade` lays the lead and the
-light. They are for reference, and the game doesn't use them.
+light. They are for reference: the game's own painter is in
+`src/draw/glass/`.
 
 ## Light
 
@@ -23,3 +24,7 @@ pane. From these, two filters do everything as it plays:
 - Lit panes throw colored beams into the room, and lie as spilled color on the floor.
 
 At 1920x1080 it took about 11 ms a frame on a Mac, which is too much for a whole game: aim for 4.
+
+In the game, `src/draw/glass/` does this for any room. `paint.ts` makes its maps on another thread, `alight.ts` knows which panes
+are lit and what falls into the room from them, and `filter.ts` shows it all in one pass. For another great window, add a file and
+a line in `windows/`.
