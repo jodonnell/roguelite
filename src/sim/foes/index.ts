@@ -2,6 +2,7 @@ import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import type { FoeKind } from "./foe"
+import { clonk } from "./clonk"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
 import { omnibus } from "./omnibus"
@@ -14,6 +15,7 @@ export const foes = {
   biter,
   buttress,
   candleback,
+  clonk,
   dingle,
   leaflet,
   omnibus,
