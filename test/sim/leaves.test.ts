@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
+import { OPPOSITE } from "@/src/sim/castle"
+import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
+import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -62,6 +65,27 @@ describe("a leaf", () => {
     playUntil(run, ({ hero }) => hero.isGrounded && hero.y === LEAF_TOP, {
       jump: true,
     })
+  })
+
+  it("waits while a blow holds everything still", () => {
+    const run = onLeaf()
+    play(run, {}, 1)
+    run.freeze = 200
+    playUntil(run, ({ freeze }) => freeze === 0)
+    expect(cellsOf(run)[0]).toBe("leaf")
+    playUntil(run, isOnFloor)
+  })
+
+  it("stays gone while the hero is in another room, and comes back after", () => {
+    const run = onLeaf()
+    const { at } = run
+    const [side, next] = Object.entries(run.castle.rooms[at].exits)[0]
+    playUntil(run, isOnFloor)
+    enterRoom(run, next, OPPOSITE[side as Side])
+    play(run, {}, 300)
+    enterRoom(run, at, side as Side)
+    expect(cellsOf(run)[0]).toBe("empty")
+    playUntil(run, () => cellsOf(run)[0] === "leaf")
   })
 
   it("stays as long as nobody stands on it", () => {
