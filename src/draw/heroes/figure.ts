@@ -299,6 +299,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let was = atRest
   let now = atRest
   let lastStep = -1
+  /** While a blow is felt, all of it stands still. */
+  let isStill = false
   let time = 0
   let stride = 0
   let sinceSlam = 1000
@@ -438,6 +440,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       case "room":
         shards.clear()
         streaks.clear()
+        streakOf = ""
         break
     }
   }
@@ -482,11 +485,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     view,
     step(run) {
       for (const event of run.events) feel(run, event)
-      // While a blow is felt, all of it stands still.
-      if (run.step === lastStep) was = now
-      else move(run)
+      if (run.step !== lastStep) move(run)
+      isStill = run.step === lastStep || run.freeze > 0
       // A blow that stops everything is seen at once, not on the way there.
-      if (run.freeze > 0) was = now
+      if (isStill) was = now
       lastStep = run.step
     },
     draw(run, alpha) {
@@ -500,7 +502,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
-      streaks.draw(run.freeze > 0 ? 1 : alpha)
+      streaks.draw(isStill ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)
     },
   }
