@@ -15,6 +15,7 @@ export const candleback: FoeKind = {
   width: 96,
   height: 64,
   health: 28,
+  touch: 16,
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {

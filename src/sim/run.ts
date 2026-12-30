@@ -1,7 +1,9 @@
+import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { goThroughDoors } from "./doors"
-import { createHero, stepHero } from "./hero"
-import type { Input } from "./input"
+import { createHero, readInput, stepHero } from "./hero"
+import { touchFoes } from "./hurt"
+import { type Input, NO_INPUT } from "./input"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
@@ -32,6 +34,9 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
+    freeze: 0,
+    ending: null,
+    endingSteps: 0,
     events: [],
   }
   run.rooms[run.at].isVisited = true
@@ -41,8 +46,18 @@ export const startRun = ({ random, stats }: RunOptions): Run => {
 /** Plays one step with the buttons that are held. */
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
-  const { grid } = run.rooms[run.at]
-  stepHero(run.hero, run.stats, input, grid, run.events)
+  const { hero } = run
+  const { grid, foes } = run.rooms[run.at]
+  if (run.ending) run.endingSteps += 1
+  const held = run.ending ? NO_INPUT : input
+  if (run.freeze > 0) {
+    run.freeze -= 1
+    readInput(hero, held)
+    for (const body of [hero, ...foes]) holdStill(body)
+    return
+  }
+  stepHero(hero, run.stats, held, grid, run.events)
   stepFoes(run)
+  touchFoes(run)
   goThroughDoors(run)
 }

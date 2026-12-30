@@ -7,7 +7,7 @@ const GRAVITY = 1.2
 const MAX_FALL_SPEED = 20
 
 const names = Object.keys(foes) as FoeName[]
-const kindOf = (name: FoeName): FoeKind => foes[name]
+export const kindOf = (name: FoeName): FoeKind => foes[name]
 
 export const foeByMark = (mark: string): FoeName | undefined =>
   names.find((name) => kindOf(name).mark === mark)

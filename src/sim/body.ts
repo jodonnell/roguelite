@@ -41,12 +41,15 @@ export const createBody = (
   isGrounded: false,
 })
 
-const boxOf = (body: Body): Box => ({
+export const boxOf = (body: Body): Box => ({
   left: body.x - body.width / 2,
   right: body.x + body.width / 2,
   top: body.y - body.height,
   bottom: body.y,
 })
+
+export const overlaps = (a: Box, b: Box): boolean =>
+  a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
 /** A box that ends exactly at a cell's edge isn't in the next cell. */
 const TINY = 0.001
@@ -122,10 +125,15 @@ const fall = (body: Body, grid: Grid) => {
   body.isGrounded = true
 }
 
-/** Moves a body by its speed, and stops it at what is solid. */
-export const moveBody = (body: Body, grid: Grid): { hitWall: boolean } => {
+/** Leaves a body where it is, and draws it so. */
+export const holdStill = (body: Body) => {
   body.wasX = body.x
   body.wasY = body.y
+}
+
+/** Moves a body by its speed, and stops it at what is solid. */
+export const moveBody = (body: Body, grid: Grid): { hitWall: boolean } => {
+  holdStill(body)
   body.isGrounded = false
   const hitWall = moveAcross(body, grid)
   if (body.vy < 0) rise(body, grid)

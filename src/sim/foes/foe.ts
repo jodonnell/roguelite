@@ -31,6 +31,8 @@ export type FoeKind = Readonly<{
   width: number
   height: number
   health: number
+  /** What it takes from a hero that touches it. */
+  touch: number
   /** Decides what it does in a step: its mood and its speed. */
   act: (foe: Foe, run: Run) => void
 }>

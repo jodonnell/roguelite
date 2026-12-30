@@ -4,6 +4,7 @@ import type { Direction } from "./body"
 export type GameEvent = Readonly<
   { x: number; y: number } & (
     | { type: "jump" | "airJump" | "land" | "room" }
+    | { type: "heroHurt"; damage: number }
     | { type: "dash"; direction: Direction }
   )
 >

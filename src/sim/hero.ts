@@ -40,15 +40,21 @@ export const COYOTE_STEPS = 6
 export const JUMP_WAIT_STEPS = 8
 const DASH_WAIT_STEPS = 6
 
+/** For how long a hit hero is thrown back, and does nothing else. */
+const HURT_STEPS = 16
+
 const DASH_STEPS = 12
 const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
-type Move = "free" | "dash"
+type Move = "free" | "dash" | "hurt"
 
 export type Hero = Body & {
   facing: Direction
+  health: number
+  /** Steps for which nothing can hurt it. */
+  safeSteps: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -69,6 +75,8 @@ export type Hero = Body & {
 export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   ...createBody(x, y, HERO_WIDTH, HERO_HEIGHT),
   facing: 1,
+  health: stats.health,
+  safeSteps: 0,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,
@@ -84,14 +92,14 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
 const countDown = (steps: number) => Math.max(0, steps - 1)
 
 /** Notes what was pressed, so that it is done as soon as it can be. */
-const readInput = (hero: Hero, input: Input) => {
+export const readInput = (hero: Hero, input: Input) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
-  hero.jumpWait = isPressed("jump") ? JUMP_WAIT_STEPS : countDown(hero.jumpWait)
-  hero.dashWait = isPressed("dash") ? DASH_WAIT_STEPS : countDown(hero.dashWait)
+  if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
+  if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
 
-const startMove = (hero: Hero, move: Move) => {
+export const startMove = (hero: Hero, move: Move) => {
   hero.move = move
   hero.moveSteps = 0
 }
@@ -196,6 +204,9 @@ const MOVES: Record<
   (hero: Hero, stats: Stats, grid: Grid, events: GameEvent[]) => void
 > = {
   dash,
+  hurt(hero) {
+    if (hero.moveSteps >= HURT_STEPS) startMove(hero, "free")
+  },
   free(hero, stats, grid, events) {
     run(hero, stats)
     jump(hero, grid, events)
@@ -222,8 +233,11 @@ export const stepHero = (
   grid: Grid,
   events: GameEvent[],
 ) => {
+  hero.jumpWait = countDown(hero.jumpWait)
+  hero.dashWait = countDown(hero.dashWait)
   readInput(hero, input)
   hero.moveSteps += 1
+  hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   MOVES[hero.move](hero, stats, grid, events)
   move(hero, grid, stats, events)
