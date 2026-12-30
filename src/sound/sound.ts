@@ -1,7 +1,7 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { Volume } from "@/src/session/volume"
-import { createListener, mergeCues } from "./cues"
+import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
@@ -16,6 +16,9 @@ type Sound = Readonly<{
 const PAUSED_MUSIC = 0.4
 const DIPPED_MUSIC = 0.3
 const DIP_SECONDS = 0.35
+
+/** These are loud, and many can come at once. Warnings are never turned down. */
+const BLOWS: ReadonlySet<Cue["type"]> = new Set(["foeHit", "foeFell", "clang"])
 
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
@@ -97,8 +100,11 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       if (volume.sinceChange === 0) {
         playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
       }
-      for (const cue of mergeCues(cues)) {
-        playCue(synthAt(context, output, cue.side), cue)
+      const merged = mergeCues(cues)
+      for (const cue of merged) {
+        const alike = merged.filter(({ type }) => type === cue.type)
+        const crowd = BLOWS.has(cue.type) ? alike.length : 1
+        playCue(synthAt(context, output, cue.side, crowd), cue)
         if (cue.type === "heroHurt") band?.dip()
       }
       band?.step(now.screen)

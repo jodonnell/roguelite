@@ -117,14 +117,20 @@ export const turnTo = (
   music.gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
 }
 
-/** A place to make one sound now, from -1, the left edge, to 1, the right one. */
+/**
+ * A place to make one sound now, from -1, the left edge, to 1, the right one. It is
+ * one of `crowd` that come at once, which together get only a little louder.
+ */
 export const synthAt = (
   context: BaseAudioContext,
   { effects }: Output,
   side: number,
+  crowd = 1,
 ): Synth => {
   const panner = context.createStereoPanner()
   panner.pan.value = Math.max(-1, Math.min(1, side)) * PAN_REACH
-  panner.connect(effects)
+  const share = context.createGain()
+  share.gain.value = 1 / Math.sqrt(crowd)
+  panner.connect(share).connect(effects)
   return { context, out: panner, at: context.currentTime }
 }
