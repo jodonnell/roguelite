@@ -50,8 +50,9 @@ called `glass/paintPart.ts`. They come from the same recipe.
   1. Share the recipe first: `scatter`, the clouds, the panes and the lead go into files that both use. This is small and safe.
   2. Let its `sheet.ts` cut a part: a size and a place for the picture, clear outside, and 2 pixels to a unit.
   3. Let its `shade.ts` make the flash as well, and leave out the map of slopes when nobody asks for it.
-  4. Give parts to its workers. A `cut` is a function, and can't be sent to a worker. It has to become a name with numbers, as its
-     `cuts.ts` has. `createPreloader` then hands out the work instead of doing it. What `part.ts` offers stays as it is.
+  4. Give parts to its workers. A `cut` is a function, and can't be sent to a worker. There, rooms are sent as plain plans and the
+     worker makes the cuts itself, and parts need such plans too. `createPreloader` then hands out the work instead of doing it.
+     What `part.ts` offers stays as it is.
 
 ## For the next heroes and foes
 
