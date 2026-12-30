@@ -6,6 +6,7 @@ import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
@@ -82,6 +83,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) step?.(run)
   castSpell(run)
   strike(run)
+  stepLeaves(run)
   stepFoes(run)
   stepShots(run)
   stepLoot(run)

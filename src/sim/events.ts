@@ -30,6 +30,8 @@ export type GameEvent = Readonly<
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
     | { type: "burst"; shot: ShotLook }
+    /** A leaf, this many cells long, begins to give way, or is gone. */
+    | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
   )
 >

@@ -1,4 +1,4 @@
-import { CELL, cellAt, type Grid } from "./grid"
+import { CELL, cellAt, type Grid, isThin } from "./grid"
 
 /** Something that moves. Speeds are in pixels per step. */
 export type Body = {
@@ -116,7 +116,7 @@ const holds = (
   const isHeld = !isFlying && from <= row * CELL + TINY
   for (let column = firstCell(left); column <= lastCell(right); column += 1) {
     const cell = cellAt(grid, column, row)
-    if (cell === "solid" || (cell === "platform" && isHeld)) return true
+    if (cell === "solid" || (isThin(cell) && isHeld)) return true
   }
   return false
 }
@@ -173,5 +173,5 @@ export const isLedgeAhead = (
   const { left, right } = boxOf(body)
   const column = direction > 0 ? firstCell(right) : lastCell(left)
   const below = cellAt(grid, column, firstCell(body.y))
-  return below !== "solid" && below !== "platform"
+  return below !== "solid" && !isThin(below)
 }
