@@ -23,3 +23,16 @@ export const randomBelow = (
   const drawn = (bits ^ (bits >>> 14)) >>> 0
   return { value: Math.floor((drawn / RANGE) * max), random: next }
 }
+
+/** Whatever keeps the generator's state, such as a run. */
+export type Keeper = { random: number }
+
+/** Draws like `randomBelow`, and keeps the state for the next draw. */
+export const draw = (keeper: Keeper, max: number): number => {
+  const { value, random } = randomBelow(keeper.random, max)
+  keeper.random = random
+  return value
+}
+
+export const pick = <Item>(keeper: Keeper, items: readonly Item[]): Item =>
+  items[draw(keeper, items.length)]

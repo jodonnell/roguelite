@@ -27,3 +27,5 @@ export const rooms = {
   spikeWell,
   twinTowers,
 } satisfies Record<string, RoomTemplate>
+
+export type RoomName = keyof typeof rooms
