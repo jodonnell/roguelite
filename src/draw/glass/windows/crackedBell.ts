@@ -4,6 +4,13 @@ import type { Picture } from "./picture"
 
 const BRONZE = ["#4a7a8a", "#3f6a86", "#588c90", "#46608a"]
 
+/** Places along the crack, from the middle of the window. */
+export const CRACK = [
+  { x: 60, y: -20 },
+  { x: 84, y: 100 },
+  { x: 74, y: 214 },
+]
+
 /** A great bell. The light gets in where it is cracked. */
 export const crackedBell: Picture = {
   shape: "arch",

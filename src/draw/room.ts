@@ -26,6 +26,7 @@ import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { createQuality } from "./glass/quality"
+import { CRACK } from "./glass/windows/crackedBell"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
@@ -60,6 +61,9 @@ const PAINT_AHEAD = 2
  * more than this many, and shown larger.
  */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
+/** What lights up of the window behind the boss. */
+const CRACK_REACH = 52
+const WINDOW_REACH = 560
 const NOTE_STEPS = 90
 
 /** What can be stood on, until the glass is there. */
@@ -97,6 +101,8 @@ type Shown = {
   isClear: boolean
   /** The hero has fallen here. */
   isLost: boolean
+  /** How far the boss has come in, if this is its room. */
+  entrance: "none" | "crack" | "down"
   level: number
   /** How much of the glass is seen. */
   part: number
@@ -214,6 +220,7 @@ export const createRoomView = (): RoomView => {
       fallen: fallen.length,
       isClear,
       isLost: false,
+      entrance: "none",
       level: isClear ? 1 : FIGHT_LEVEL,
       part: 0,
     }
@@ -248,6 +255,21 @@ export const createRoomView = (): RoomView => {
     surface.visible = true
   }
 
+  /** Its window lights up behind the boss: first the crack, then all of it. */
+  const greetBoss = (run: Run, now: Shown, alight: Alight, window: Place) => {
+    const boss = run.rooms[run.at].foes[0]
+    if (now.entrance === "none") {
+      now.entrance = "crack"
+      for (const { x, y } of CRACK) {
+        alight.spread(window.x + x, window.y + y, CRACK_REACH)
+      }
+    }
+    if (now.entrance === "down" || !boss?.isGrounded) return
+    now.entrance = "down"
+    alight.spread(window.x, window.y, WINDOW_REACH)
+    burst.start(0.5, 1)
+  }
+
   const spread = (run: Run, now: Shown, alight: Alight, window: Place) => {
     const { fallen, color, lostFoes } = run.rooms[run.at]
     for (const { x, y } of fallen.slice(now.fallen)) {
@@ -259,6 +281,7 @@ export const createRoomView = (): RoomView => {
       const { x, y } = run.hero
       alight.quench(x, y, NIGHTFALL.steps)
     }
+    if (run.at === run.castle.boss) greetBoss(run, now, alight, window)
     if (now.isClear || color < 1) return
     now.isClear = true
     const { x, y } = fallen.at(-1) ?? run.hero
