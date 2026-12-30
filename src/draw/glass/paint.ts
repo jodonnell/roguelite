@@ -2,6 +2,7 @@ import { CELL } from "@/src/sim/grid"
 import { scatter } from "./noise"
 import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "./room"
 import { type Maps, shade } from "./shade"
+import type { Panes } from "./sheet"
 
 /** The light in the air of a room is worked out in blocks of this many pixels. */
 export const BLOCK = 12
@@ -39,33 +40,28 @@ export const CLEAR_AIR = Math.fround(0.978)
 export const STONE = 0.84
 const PLATFORM = 0.8
 
-export const paintRoom = (plan: RoomPlan): Painted => {
-  const { sheet, sun, lamps } = cutRoom(plan)
-  const panes = sheet.cutPanes(FINE)
-  const { list } = panes
-  const maps = shade(panes, FINE)
-
+/** Finds the light that comes in through each block, and through which pane. */
+const findShine = (
+  { glass, detail }: Maps,
+  { list }: Panes,
+): Pick<Painted, "shine" | "shinePane"> => {
   const blocks = AIR_COLUMNS * AIR_ROWS
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
-  const clear = new Float32Array(blocks).fill(CLEAR_AIR)
   for (let block = 0; block < blocks; block += 1) {
     const x = (block % AIR_COLUMNS) * BLOCK
     const y = Math.floor(block / AIR_COLUMNS) * BLOCK
-    const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
-    if (cell === "solid") clear[block] = STONE
-    if (cell === "platform" && y % CELL < BLOCK * 2) clear[block] = PLATFORM
     let samples = 0
     for (let v = 1; v < BLOCK; v += 3) {
       for (let u = 1; u < BLOCK; u += 3) {
         const i = (y + v) * WIDTH + x + u
-        const id = maps.detail[i * 4 + 2] + maps.detail[i * 4 + 3] * 256
+        const id = detail[i * 4 + 2] + detail[i * 4 + 3] * 256
         samples += 1
         if (!list[id].shines) continue
         shinePane[block] = id
-        const part = maps.glass[i * 4 + 3] / 255 / 255
+        const part = glass[i * 4 + 3] / 255 / 255
         for (let color = 0; color < 3; color += 1) {
-          shine[block * 3 + color] += maps.glass[i * 4 + color] * part
+          shine[block * 3 + color] += glass[i * 4 + color] * part
         }
       }
     }
@@ -73,16 +69,38 @@ export const paintRoom = (plan: RoomPlan): Painted => {
       shine[block * 3 + color] /= samples
     }
   }
+  return { shine, shinePane }
+}
+
+/** What is to be known of each pane, by its number. */
+const describePanes = ({
+  list,
+}: Panes): Pick<Painted, "count" | "paneX" | "paneY" | "unlit" | "chance"> => ({
+  count: list.length,
+  paneX: Float32Array.from(list, ({ x }) => x),
+  paneY: Float32Array.from(list, ({ y }) => y),
+  unlit: Float32Array.from(list, ({ unlit }) => unlit),
+  chance: Float32Array.from(list, (_, id) => scatter(id, 7)),
+})
+
+export const paintRoom = (plan: RoomPlan): Painted => {
+  const { sheet, sun, lamps } = cutRoom(plan)
+  const panes = sheet.cutPanes(FINE)
+  const maps = shade(panes, FINE)
+
+  const clear = new Float32Array(AIR_COLUMNS * AIR_ROWS).fill(CLEAR_AIR)
+  for (let block = 0; block < clear.length; block += 1) {
+    const x = (block % AIR_COLUMNS) * BLOCK
+    const y = Math.floor(block / AIR_COLUMNS) * BLOCK
+    const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
+    if (cell === "solid") clear[block] = STONE
+    if (cell === "platform" && y % CELL < BLOCK * 2) clear[block] = PLATFORM
+  }
 
   return {
     ...maps,
-    count: list.length,
-    paneX: Float32Array.from(list, ({ x }) => x),
-    paneY: Float32Array.from(list, ({ y }) => y),
-    unlit: Float32Array.from(list, ({ unlit }) => unlit),
-    chance: Float32Array.from(list, (_, id) => scatter(id, 7)),
-    shine,
-    shinePane,
+    ...describePanes(panes),
+    ...findShine(maps, panes),
     clear,
     sun,
     lamps,

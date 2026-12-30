@@ -1,4 +1,5 @@
-import { AIR_COLUMNS, AIR_ROWS, BLOCK, CLEAR_AIR, type Painted } from "./paint"
+import { createAir } from "./air"
+import type { Painted } from "./paint"
 import { MOST_PANES } from "./sheet"
 
 /*
@@ -15,7 +16,6 @@ const CATCH_STEPS = 11
 const FLASH_STEPS = 40
 /** What lasted from the castle before is only a glimmer. */
 const LASTING = 0.4
-const SHINE = 0.045
 
 const smooth = (from: number, to: number, value: number) => {
   const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
@@ -37,13 +37,8 @@ export type Alight = Readonly<{
 
 /** `lasting` is the part of all panes that glimmer from the start. */
 export const createAlight = (room: Painted, lasting: number): Alight => {
-  const { count, paneX, paneY, unlit, chance, shine, shinePane, clear } = room
+  const { count, paneX, paneY, unlit, chance } = room
   const panes = new Uint8Array(MOST_PANES * 4)
-  const air = new Uint8Array(AIR_COLUMNS * AIR_ROWS * 4)
-  for (let block = 0; block < clear.length; block += 1) {
-    air[block * 4 + 3] = clear[block] < CLEAR_AIR ? 255 : 0
-  }
-  const light = new Float32Array(AIR_COLUMNS * AIR_ROWS * 3)
   /** When each pane catches light. */
   const starts = new Float64Array(count).fill(Infinity)
   let now = 0
@@ -68,37 +63,13 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
     }
   }
 
-  /** Each row gets the light of the one above, a little nearer to the sun. */
-  const lightAir = () => {
-    const { sun } = room
-    for (let row = 0; row < AIR_ROWS; row += 1) {
-      const down = (row + 0.5) * BLOCK - sun.y
-      for (let column = 0; column < AIR_COLUMNS; column += 1) {
-        const block = row * AIR_COLUMNS + column
-        const slope = ((column + 0.5) * BLOCK - sun.x) / down
-        const from = column - slope
-        const left = Math.floor(from)
-        const part = from - left
-        const hasAbove = row > 0 && left >= 0 && left + 1 < AIR_COLUMNS
-        const above = (block - column - AIR_COLUMNS + left) * 3
-        const lit = (panes[shinePane[block] * 4] / 255) * SHINE
-        for (let color = 0; color < 3; color += 1) {
-          const i = block * 3 + color
-          const coming = hasAbove
-            ? light[above + color] * (1 - part) +
-              light[above + 3 + color] * part
-            : 0
-          light[i] = coming * clear[block] + shine[i] * lit
-          air[block * 4 + color] = Math.min(255, light[i] * 255)
-        }
-      }
-    }
-  }
+  const air = createAir(room)
+  const lightAir = () => air.light(panes)
   lightAir()
 
   return {
     panes,
-    air,
+    air: air.map,
     spread(x, y, reach) {
       forEachNear(x, y, reach, (pane, far) => {
         const start = now + (far + chance[pane] * MOST_DELAY) / SPEED
