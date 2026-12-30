@@ -40,6 +40,7 @@ export const COYOTE_STEPS = 6
 export const JUMP_WAIT_STEPS = 8
 const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
+const SPELL_WAIT_STEPS = 10
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
@@ -77,6 +78,7 @@ export type Hero = Body & {
   jumpWait: number
   attackWait: number
   dashWait: number
+  spellWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
   /** It rises by a jump that letting go of the key cuts short. */
@@ -84,6 +86,7 @@ export type Hero = Body & {
   airJumps: number
   dashes: number
   dashRest: number
+  spellRest: number
   /** How many times it has swung. */
   swings: number
   /** What it has hit in this swing already, by number. */
@@ -101,11 +104,13 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   jumpWait: 0,
   attackWait: 0,
   dashWait: 0,
+  spellWait: 0,
   coyote: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
+  spellRest: 0,
   swings: 0,
   struck: [],
 })
@@ -117,6 +122,7 @@ export const readInput = (hero: Hero, input: Input) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
   if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
+  if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
@@ -252,6 +258,13 @@ const tryAttack = (hero: Hero, events: GameEvent[]) => {
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
 }
 
+/** Whether the swing begins to cut again just now. */
+const isNextCut = ({ moveSteps }: Hero, { windup, active, cuts }: Stats) => {
+  const cutSteps = Math.ceil(active / cuts)
+  const steps = moveSteps - windup
+  return steps > 0 && steps < active && steps % cutSteps === 0
+}
+
 /** A swing on the ground takes the hero a little forward. */
 const lunge = (hero: Hero) => {
   if (!hero.isGrounded) return
@@ -283,6 +296,7 @@ const MOVES: Record<
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) lunge(hero)
+    if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, grid, events)
     cutJump(hero)
     if (!phase) startMove(hero, "free")
@@ -336,10 +350,12 @@ export const stepHero = (
   hero.jumpWait = countDown(hero.jumpWait)
   hero.attackWait = countDown(hero.attackWait)
   hero.dashWait = countDown(hero.dashWait)
+  hero.spellWait = countDown(hero.spellWait)
   readInput(hero, input)
   hero.moveSteps += 1
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
+  hero.spellRest = countDown(hero.spellRest)
   MOVES[hero.move](hero, stats, grid, events)
   move(hero, grid, stats, events)
 }

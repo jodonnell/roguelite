@@ -9,6 +9,7 @@ export type GameEvent = Readonly<
     | {
         type: "jump" | "airJump" | "land" | "slam" | "bounce" | "thud" | "room"
       }
+    | { type: "cast" }
     | { type: "swing"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }

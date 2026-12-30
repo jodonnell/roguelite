@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
 import { createHero, type Hero, stepHero } from "@/src/sim/hero"
-import { bellguard } from "@/src/sim/heroes/bellguard"
+import { heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { rooms } from "@/src/sim/rooms"
 import {
@@ -17,8 +17,11 @@ import type { Stats } from "@/src/sim/stats"
 const templates = Object.entries(rooms)
 const doorsOf = ({ doors }: Plan) => SIDES.filter((side) => doors[side])
 
-/** Heroes may be slower than the first one, but none jumps less high. */
-const SLOW: Stats = { ...bellguard.stats, speed: bellguard.stats.speed * 0.75 }
+/** The slowest hero has to get everywhere too. All jump equally high. */
+const SLOW: Stats = {
+  ...heroes.bellguard.stats,
+  speed: Math.min(...Object.values(heroes).map(({ stats }) => stats.speed)),
+}
 
 type Spot = Readonly<{ x: number; y: number }>
 type Trip = Readonly<{ doors: Side[]; stop: Spot | null }>

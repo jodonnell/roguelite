@@ -8,6 +8,7 @@ import { stepLoot } from "./loot"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
+import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
@@ -62,6 +63,7 @@ export const stepRun = (run: Run, input: Input) => {
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
+  castSpell(run)
   strike(run)
   stepFoes(run)
   stepShots(run)

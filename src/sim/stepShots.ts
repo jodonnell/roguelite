@@ -1,8 +1,15 @@
-import { type Box, boxOf, overlaps } from "./body"
+import { type Box, boxOf, holdStill, overlaps } from "./body"
+import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
-import { hurtHero } from "./hurt"
+import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot } from "./shots"
 import type { Run } from "./state"
+
+/** From how near a firefly finds a foe, and how sharply it turns to it. */
+const SEEK_WITHIN = 620
+const SEEK_TURN = 0.14
+/** After this many steps a firefly goes out. */
+const FRIENDLY_STEPS = 70
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -14,7 +21,8 @@ const burst = (run: Run, shot: Shot) => {
 /** Bursts the shots that a swing meets. Nothing stops a wave. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    if (shot.look !== "wave" && overlaps(box, boxOf(shot))) burst(run, shot)
+    const isSafe = shot.isFriendly || shot.look === "wave"
+    if (!isSafe && overlaps(box, boxOf(shot))) burst(run, shot)
   }
 }
 
@@ -24,15 +32,44 @@ const isInWall = (run: Run, { x, y, height }: Shot) => {
   return cellAt(grid, Math.floor(x / CELL), row) === "solid"
 }
 
+/** Turns a shot a little towards the nearest foe that isn't behind it. */
+const seekFoe = (run: Run, shot: Shot) => {
+  const wayTo = (foe: Foe) => {
+    const x = foe.x - shot.x
+    const y = foe.y - foe.height / 2 - (shot.y - shot.height / 2)
+    return { x, y, distance: Math.hypot(x, y) }
+  }
+  const [way] = run.rooms[run.at].foes
+    .map(wayTo)
+    .filter(({ x, distance }) => x * shot.vx > 0 && distance < SEEK_WITHIN)
+    .sort((a, b) => a.distance - b.distance)
+  if (!way) return
+  const speed = Math.hypot(shot.vx, shot.vy)
+  shot.vx += ((way.x / way.distance) * speed - shot.vx) * SEEK_TURN
+  shot.vy += ((way.y / way.distance) * speed - shot.vy) * SEEK_TURN
+}
+
+/** Tells whether it hit something. */
+const hitFoe = (run: Run, shot: Shot): boolean => {
+  const { foes } = run.rooms[run.at]
+  const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
+  if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
+  return !!foe
+}
+const hitHero = (run: Run, shot: Shot): boolean =>
+  overlaps(boxOf(run.hero), boxOf(shot)) &&
+  hurtHero(run, shot.damage, shot.wasX)
+
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
-    shot.wasX = shot.x
-    shot.wasY = shot.y
+    holdStill(shot)
+    shot.age += 1
+    if (shot.isFriendly) seekFoe(run, shot)
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy
-    if (overlaps(boxOf(run.hero), boxOf(shot))) {
-      if (hurtHero(run, shot.damage, shot.wasX)) burst(run, shot)
-    } else if (isInWall(run, shot)) burst(run, shot)
+    const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
+    if (hasHit || isInWall(run, shot)) burst(run, shot)
+    else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
   }
 }

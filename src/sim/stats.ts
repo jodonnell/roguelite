@@ -9,6 +9,8 @@ export type Stats = {
   /** What a swing takes from a foe, and how hard it throws it back. */
   damage: number
   push: number
+  /** How many times one swing hits each foe. */
+  cuts: number
   /** What a plunge takes, as a part of the damage, and how high it bounces. */
   plunge: number
   bounce: number
@@ -21,6 +23,10 @@ export type Stats = {
   active: number
   recovery: number
   speed: number
+  /** Fireflies sent out by one spell, and the steps until the next. */
+  fireflies: number
+  fireflyDamage: number
+  fireflyRest: number
   /** Jumps in the air, on top of the one from the ground. */
   airJumps: number
   /** Dashes before the hero has to land again. */
