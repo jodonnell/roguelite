@@ -1,47 +1,90 @@
 import { expect, type Page, test } from "@playwright/test"
 
 /** The loudest that came out of the game since it was last asked. */
-declare const loudest: () => number
+declare const loudest: () => Promise<number>
 
-/** Listens in on whatever goes to the speakers. */
+/**
+ * Listens in on whatever goes to the speakers. It does so where the sound is made,
+ * and so misses nothing when the page is slow.
+ */
 const listenIn = () => {
+  const ear = `registerProcessor("ear", class extends AudioWorkletProcessor {
+    constructor() {
+      super()
+      this.most = 0
+      this.port.onmessage = () => {
+        this.port.postMessage(this.most)
+        this.most = 0
+      }
+    }
+    process([[samples = []]]) {
+      for (const one of samples) this.most = Math.max(this.most, Math.abs(one))
+      return true
+    }
+  })`
+  const url = URL.createObjectURL(new Blob([ear], { type: "text/javascript" }))
   const { connect } = AudioNode.prototype
-  const ears: AnalyserNode[] = []
-  let most = 0
+  let port: MessagePort | null = null
   AudioNode.prototype.connect = function (this: AudioNode, ...to: unknown[]) {
     if (to[0] instanceof AudioDestinationNode) {
-      const ear = this.context.createAnalyser()
-      ears.push(ear)
-      Reflect.apply(connect, this, [ear])
+      const { context } = this
+      void context.audioWorklet.addModule(url).then(() => {
+        const node = new AudioWorkletNode(context, "ear")
+        Reflect.apply(connect, this, [node])
+        port = node.port
+      })
     }
     return Reflect.apply(connect, this, to)
   } as typeof connect
-  setInterval(() => {
-    for (const ear of ears) {
-      const samples = new Float32Array(ear.fftSize)
-      ear.getFloatTimeDomainData(samples)
-      for (const sample of samples) most = Math.max(most, Math.abs(sample))
-    }
-  }, 20)
-  Object.assign(window, {
-    loudest: () => {
-      const heard = most
-      most = 0
-      return heard
+  const ask = (): Promise<number> =>
+    new Promise((resolve) => {
+      if (!port) return resolve(0)
+      port.onmessage = ({ data }) => resolve(data)
+      port.postMessage("")
+    })
+  Object.assign(window, { loudest: ask })
+}
+/** Has the audio take its time to start, as it does on a busy computer. */
+const startLate = () => {
+  const { get } = Object.getOwnPropertyDescriptor(
+    BaseAudioContext.prototype,
+    "state",
+  ) as { get: () => AudioContextState }
+  let from = 0
+  Object.defineProperty(BaseAudioContext.prototype, "state", {
+    get(this: BaseAudioContext) {
+      from ||= performance.now()
+      return performance.now() - from < 1000 ? "suspended" : get.call(this)
     },
   })
 }
 const hear = (page: Page) => page.evaluate(() => loudest())
+const open = async (page: Page) => {
+  await page.goto("/")
+  await expect(page.locator("html[data-started]")).toBeAttached()
+}
 
 test("it is heard from the first key on, until it is muted", async ({
   page,
 }) => {
   await page.addInitScript(listenIn)
-  await page.goto("/")
-  await expect(page.locator("html[data-started]")).toBeAttached()
+  await open(page)
   expect(await hear(page)).toBe(0)
   await page.keyboard.press("ArrowRight")
   await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
   await page.keyboard.press("KeyM")
   await expect.poll(() => hear(page)).toBeLessThan(0.001)
+})
+
+test("it is muted even if that is the first key", async ({ page }) => {
+  await page.addInitScript(listenIn)
+  await page.addInitScript(startLate)
+  await open(page)
+  await page.keyboard.press("KeyM")
+  await page.waitForTimeout(2000)
+  await hear(page)
+  await page.waitForTimeout(1000)
+  expect(await hear(page)).toBeLessThan(0.001)
+  await page.keyboard.press("KeyM")
+  await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
 })

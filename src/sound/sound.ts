@@ -49,6 +49,15 @@ export const createSound = (game: Game, volume: Volume): Sound => {
   let output: Output | null = null
   let band: ReturnType<typeof createBand> | null = null
   let held = NO_BUTTONS
+  /** The volume that the output was last turned to. */
+  let turned = ""
+
+  const turn = () => {
+    const wanted = JSON.stringify([volume.levels, volume.isMuted])
+    if (!output || wanted === turned) return
+    turnTo(output, volume)
+    turned = wanted
+  }
 
   const wake = () => {
     if (document.visibilityState === "hidden") return
@@ -56,7 +65,7 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       context = new AudioContext({ latencyHint: "interactive" })
       output = createOutput(context)
       band = createBand(context, output)
-      turnTo(output, volume)
+      turn()
     }
     // It may be refused if this was no key, but a gamepad: the next may do.
     if (context.state !== "running") context.resume().catch(() => {})
@@ -75,10 +84,10 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       if (names.some((name) => buttons[name] && !held[name])) wake()
       held = buttons
       const cues = listen(now, buttons)
+      turn()
       // While it sleeps its clock stands still, and all would sound at once later.
       if (!context || !output || context.state !== "running") return
       if (volume.sinceChange === 0) {
-        turnTo(output, volume)
         playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
       }
       for (const cue of mergeCues(cues)) {
