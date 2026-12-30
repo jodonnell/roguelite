@@ -6,6 +6,15 @@ export type Stats = {
   health: number
   /** Twice as heavy is thrown half as far. */
   weight: number
+  /** What a swing takes from a foe, and how hard it throws it back. */
+  damage: number
+  push: number
+  /** How far a swing gets, from the middle of the body. */
+  reach: number
+  /** The steps of a swing: before it can hit, while it hits, and after. */
+  windup: number
+  active: number
+  recovery: number
   speed: number
   /** Jumps in the air, on top of the one from the ground. */
   airJumps: number

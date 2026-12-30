@@ -19,6 +19,8 @@ export type Foe = Body & {
   mood: Mood
   /** For how many steps it has been in this mood. */
   moodSteps: number
+  /** Steps for which a blow keeps it from doing anything. */
+  stunSteps: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
 }
@@ -31,6 +33,8 @@ export type FoeKind = Readonly<{
   width: number
   height: number
   health: number
+  /** Twice as heavy is thrown half as far. */
+  weight: number
   /** What it takes from a hero that touches it. */
   touch: number
   /** Decides what it does in a step: its mood and its speed. */

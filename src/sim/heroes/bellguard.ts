@@ -6,6 +6,12 @@ export const bellguard: HeroKind = {
   stats: {
     health: 100,
     weight: 1,
+    damage: 10,
+    push: 1,
+    reach: 165,
+    windup: 5,
+    active: 5,
+    recovery: 9,
     speed: 9.5,
     airJumps: 0,
     dashes: 0,

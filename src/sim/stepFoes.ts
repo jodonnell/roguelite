@@ -5,6 +5,8 @@ import type { Run } from "./state"
 
 const GRAVITY = 1.2
 const MAX_FALL_SPEED = 20
+/** What a stunned foe keeps of its speed in each step. */
+const STUN_BRAKING = 0.86
 
 const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
@@ -27,6 +29,7 @@ export const createFoe = (
     health,
     mood: "idle",
     moodSteps: 0,
+    stunSteps: 0,
     hitWall: false,
   }
 }
@@ -34,8 +37,13 @@ export const createFoe = (
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
-    foe.moodSteps += 1
-    kindOf(foe.kind).act(foe, run)
+    if (foe.stunSteps > 0) {
+      foe.stunSteps -= 1
+      foe.vx *= STUN_BRAKING
+    } else {
+      foe.moodSteps += 1
+      kindOf(foe.kind).act(foe, run)
+    }
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid).hitWall
   }

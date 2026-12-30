@@ -38,7 +38,13 @@ const JUMP_CUT = 0.42
 export const COYOTE_STEPS = 6
 /** For how long a press waits until it can be done. */
 export const JUMP_WAIT_STEPS = 8
+const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
+
+/** What is left of the running speed while the sword is out, on the ground. */
+const SWING_SPEED = 0.35
+const RECOVERY_SPEED = 0.65
+const LUNGE_SPEED = 8
 
 /** For how long a hit hero is thrown back, and does nothing else. */
 const HURT_STEPS = 16
@@ -48,7 +54,7 @@ const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
-type Move = "free" | "dash" | "hurt"
+type Move = "free" | "swing" | "dash" | "hurt"
 
 export type Hero = Body & {
   facing: Direction
@@ -62,6 +68,7 @@ export type Hero = Body & {
   held: Input
   /** Steps for which a press is still waiting to be done. */
   jumpWait: number
+  attackWait: number
   dashWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
@@ -70,6 +77,10 @@ export type Hero = Body & {
   airJumps: number
   dashes: number
   dashRest: number
+  /** How many times it has swung. */
+  swings: number
+  /** What it has hit in this swing already, by number. */
+  struck: number[]
 }
 
 export const createHero = (x: number, y: number, stats: Stats): Hero => ({
@@ -81,12 +92,15 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   moveSteps: 0,
   held: NO_INPUT,
   jumpWait: 0,
+  attackWait: 0,
   dashWait: 0,
   coyote: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
+  swings: 0,
+  struck: [],
 })
 
 const countDown = (steps: number) => Math.max(0, steps - 1)
@@ -95,6 +109,7 @@ const countDown = (steps: number) => Math.max(0, steps - 1)
 export const readInput = (hero: Hero, input: Input) => {
   const isPressed = (key: keyof Input) => input[key] && !hero.held[key]
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
+  if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
@@ -115,10 +130,15 @@ const approach = (value: number, target: number, change: number) =>
     ? Math.min(target, value + change)
     : Math.max(target, value - change)
 
-const run = (hero: Hero, stats: Stats) => {
-  const way = Number(hero.held.right) - Number(hero.held.left)
-  if (way > 0) hero.facing = 1
-  if (way < 0) hero.facing = -1
+const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
+
+const faceWay = (hero: Hero) => {
+  const way = wayOf(hero)
+  if (way !== 0) hero.facing = way > 0 ? 1 : -1
+}
+
+const run = (hero: Hero, speed: number) => {
+  const way = wayOf(hero)
   const isSpeedingUp = way !== 0
   const change = hero.isGrounded
     ? isSpeedingUp
@@ -131,7 +151,7 @@ const run = (hero: Hero, stats: Stats) => {
   const isTurning = isSpeedingUp && hero.vx * way < 0
   hero.vx = approach(
     hero.vx,
-    way * stats.speed,
+    way * speed,
     isTurning ? change + GROUND_BRAKING : change,
   )
 }
@@ -180,15 +200,40 @@ const applyGravity = (hero: Hero) => {
 
 const tryDash = (hero: Hero, events: GameEvent[]) => {
   if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
-  if (hero.held.left !== hero.held.right) {
-    hero.facing = hero.held.right ? 1 : -1
-  }
+  faceWay(hero)
   hero.dashWait = 0
   hero.dashes -= 1
   hero.dashRest = DASH_REST_STEPS
   hero.isJumping = false
   startMove(hero, "dash")
   events.push({ type: "dash", x: hero.x, y: hero.y, direction: hero.facing })
+}
+
+/** Which part of a swing the hero is in, if it swings at all. */
+export const swingPhase = (
+  { move, moveSteps }: Hero,
+  { windup, active, recovery }: Stats,
+): "windup" | "active" | "recovery" | null => {
+  if (move !== "swing") return null
+  if (moveSteps < windup) return "windup"
+  if (moveSteps < windup + active) return "active"
+  return moveSteps < windup + active + recovery ? "recovery" : null
+}
+
+const trySwing = (hero: Hero, events: GameEvent[]) => {
+  if (hero.attackWait === 0 || hero.move !== "free") return
+  faceWay(hero)
+  hero.attackWait = 0
+  hero.swings += 1
+  hero.struck = []
+  startMove(hero, "swing")
+  events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
+}
+
+/** A swing on the ground takes the hero a little forward. */
+const lunge = (hero: Hero) => {
+  if (!hero.isGrounded) return
+  hero.vx = hero.facing * Math.max(LUNGE_SPEED, hero.vx * hero.facing)
 }
 
 const dash = (hero: Hero, stats: Stats) => {
@@ -207,10 +252,23 @@ const MOVES: Record<
   hurt(hero) {
     if (hero.moveSteps >= HURT_STEPS) startMove(hero, "free")
   },
-  free(hero, stats, grid, events) {
-    run(hero, stats)
+  swing(hero, stats, grid, events) {
+    const phase = swingPhase(hero, stats)
+    const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
+    run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
+    if (hero.moveSteps === stats.windup) lunge(hero)
     jump(hero, grid, events)
     cutJump(hero)
+    if (!phase) startMove(hero, "free")
+    trySwing(hero, events)
+    tryDash(hero, events)
+  },
+  free(hero, stats, grid, events) {
+    faceWay(hero)
+    run(hero, stats.speed)
+    jump(hero, grid, events)
+    cutJump(hero)
+    trySwing(hero, events)
     tryDash(hero, events)
   },
 }
@@ -234,6 +292,7 @@ export const stepHero = (
   events: GameEvent[],
 ) => {
   hero.jumpWait = countDown(hero.jumpWait)
+  hero.attackWait = countDown(hero.attackWait)
   hero.dashWait = countDown(hero.dashWait)
   readInput(hero, input)
   hero.moveSteps += 1

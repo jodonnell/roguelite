@@ -1,4 +1,5 @@
-import { boxOf, overlaps } from "./body"
+import { boxOf, type Direction, overlaps } from "./body"
+import { type Foe, setMood } from "./foes/foe"
 import { startMove } from "./hero"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
@@ -9,6 +10,15 @@ const HURT_FREEZE = 9
 const LAST_FREEZE = 26
 const THROW_BACK = 11
 const THROW_UP = 10
+
+const HIT_FREEZE = 5
+const FELL_FREEZE = 8
+const FOE_THROW_BACK = 13
+const FOE_THROW_UP = 5
+/** For how long a blow stops a foe. */
+const STUN_STEPS = 16
+/** From this weight on, blows don't stop a foe. */
+const STEADY_WEIGHT = 5
 
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
 export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
@@ -27,6 +37,32 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.freeze = LAST_FREEZE
   }
   return true
+}
+
+/** Hits a foe, and throws it this way. */
+export const hurtFoe = (
+  run: Run,
+  foe: Foe,
+  damage: number,
+  direction: Direction,
+) => {
+  const { x } = foe
+  const y = foe.y - foe.height / 2
+  const room = run.rooms[run.at]
+  const { weight } = kindOf(foe.kind)
+  foe.health -= damage
+  foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
+  foe.vy = -FOE_THROW_UP / weight
+  run.freeze = Math.max(run.freeze, HIT_FREEZE)
+  run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
+  if (weight < STEADY_WEIGHT) {
+    foe.stunSteps = STUN_STEPS
+    setMood(foe, "idle")
+  }
+  if (foe.health > 0) return
+  room.foes = room.foes.filter((other) => other !== foe)
+  run.freeze = Math.max(run.freeze, FELL_FREEZE)
+  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
 }
 
 export const touchFoes = (run: Run) => {
