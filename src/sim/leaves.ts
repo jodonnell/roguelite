@@ -18,7 +18,7 @@ export type Leaf = {
 
 /** From the first touch until it tears: time to think, but not for long. */
 const GIVING_STEPS = 40
-const GONE_STEPS = 150
+export const GONE_STEPS = 150
 
 /** The leaves of a room: one for each row of them without a gap. */
 export const findLeaves = (grid: Grid): Leaf[] => {
