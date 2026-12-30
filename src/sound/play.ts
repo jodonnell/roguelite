@@ -147,13 +147,14 @@ const SOUNDS: {
     thump(synth, vary(105 / hard, 0.08), 0.44 * hard, 0.12 + 0.05 * hard)
     voiceOf(foe).hit(synth)
   },
-  foeFell(synth) {
+  foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)
     // All its paper and paint fly about.
     const burst = { attack: 0.01, length: 0.42, loud: 0.34, q: 0.6 }
     noise(synth, { from: 3000, to: 500, ...burst })
     const pop = { after: 0.03, length: 0.2, loud: 0.24 }
     tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
+    voiceOf(kind).fell?.(synth)
   },
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
   thud(synth) {
