@@ -60,6 +60,7 @@ const keepInside = (foe: Foe, grid: Grid) => {
   if (top < CELL || bottom > height) {
     foe.y += top < CELL ? CELL - top : height - bottom
     foe.vy = 0
+    if (bottom > height) foe.isGrounded = true
   }
 }
 

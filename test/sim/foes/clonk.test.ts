@@ -57,6 +57,22 @@ describe("the clonk", () => {
     expect(weightOf(run).y).toBe(9 * CELL)
   })
 
+  it("comes to rest in the opening of a door in the floor", () => {
+    const run = runIn(`
+##########
+#........#
+#...k....#
+#........#
+#...@....#
+###---####
+###BBB####
+`)
+    run.hero.safeSteps = 10_000
+    playUntil(run, () => mood(run) === "strike")
+    playUntil(run, () => mood(run) === "rest", {}, 60)
+    playUntil(run, isUp)
+  })
+
   it("isn't budged by blows", () => {
     const run = runIn(ROOM)
     playUntil(run, () => mood(run) === "windup")
