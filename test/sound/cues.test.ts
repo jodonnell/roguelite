@@ -162,6 +162,32 @@ describe("what is heard of a run", () => {
     expect(heard).toBeLessThan(STEPS_PER_SECOND)
   })
 
+  it("hears gold won back only from a foe that had taken some", () => {
+    const run = toRun()
+    addFoes(run, 2, "overdue")
+    const [thief, honest] = hereOf(run).foes
+    thief.purse = 20
+    listen(game, NO_BUTTONS)
+    const fell = (foe: typeof thief) => {
+      hurtFoe(run, foe, 1000, 1)
+      const cues = listen(game, NO_BUTTONS)
+      run.events = []
+      return typesOf(cues)
+    }
+    expect(fell(honest)).not.toContain("goldBack")
+    expect(fell(thief)).toContain("goldBack")
+    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
+  })
+
+  it("does not take a foe that is left behind for one that fell", () => {
+    const run = toRun()
+    addFoes(run, 1, "overdue")
+    hereOf(run).foes[0].purse = 20
+    listen(game, NO_BUTTONS)
+    enterRoom(run, run.castle.boss, "left")
+    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
+  })
+
   it("knows which foe was hit, even if it fell", () => {
     const run = toRun()
     addFoes(run, 2)
