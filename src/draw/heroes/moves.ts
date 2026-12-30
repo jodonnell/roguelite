@@ -34,6 +34,9 @@ const STAND = {
   weaponTurn: -1.12,
   /** Which way a second weapon points, in the far hand. */
   farWeaponTurn: 2.7,
+  /** How far that one has slipped out of the hand. */
+  farSlipX: 0,
+  farSlipY: 0,
   nearHandX: 60,
   nearHandY: -60,
   farHandX: -46,
@@ -265,23 +268,50 @@ const hurt: Change = {
   farLegTurn: -0.4,
 }
 
-/** Flat on its back, with the weapon beside it, and then its light goes out. */
-const fallen: Change = {
-  lean: -1.62,
-  y: -52,
-  helmTurn: -0.1,
-  helmY: 6,
-  weaponX: -24,
-  weaponY: 49,
-  weaponTurn: 1.8,
-  nearHandX: 44,
-  nearHandY: -92,
-  farHandX: -50,
-  farHandY: -104,
-  nearLegX: 2,
-  nearLegTurn: 0.5,
-  farLegX: -26,
-  farLegTurn: 0.35,
+/** Flat on its back, this far turned and lifted. */
+const LYING = { lean: -1.62, y: -52 }
+
+/**
+ * Puts a weapon on the ground beside someone who lies there. `x` and `y` are
+ * where it was held, with the feet at 0, 0, and `turn` is which way it points.
+ */
+const onGround = (x: number, y: number, turn: number) => {
+  const [cos, sin] = [Math.cos(LYING.lean), Math.sin(LYING.lean)]
+  const up = y - LYING.y
+  return {
+    x: x * cos + up * sin,
+    y: up * cos - x * sin,
+    turn: turn - LYING.lean,
+  }
+}
+/** Where its hands are when it has let go, and all that lies there with it. */
+export const fallenWith = (
+  weapon: readonly [x: number, y: number, turn: number],
+  far?: readonly [x: number, y: number, turn: number],
+): Change => {
+  const near = onGround(...weapon)
+  const farHand = { farHandX: -50, farHandY: -104 }
+  const other = far && onGround(...far)
+  return {
+    ...LYING,
+    ...farHand,
+    ...(other && {
+      farSlipX: other.x - farHand.farHandX,
+      farSlipY: other.y - farHand.farHandY,
+      farWeaponTurn: other.turn,
+    }),
+    helmTurn: -0.1,
+    helmY: 6,
+    weaponX: near.x,
+    weaponY: near.y,
+    weaponTurn: near.turn,
+    nearHandX: 44,
+    nearHandY: -92,
+    nearLegX: 2,
+    nearLegTurn: 0.5,
+    farLegX: -26,
+    farLegTurn: 0.35,
+  }
 }
 const FLUNG_STEPS = 14
 const LYING_STEPS = 44
@@ -323,6 +353,8 @@ export type Moves = Readonly<{
   plunging: Change
   slammed: Change
   casting: Change
+  /** Flat on its back, with its weapon beside it. */
+  fallen: Change
   cheering: (time: number) => Change
 }>
 
@@ -339,6 +371,7 @@ export const MOVES: Moves = {
   plunging,
   slammed,
   casting,
+  fallen: fallenWith([50, -33, 0.1]),
   cheering,
 }
 
@@ -445,8 +478,11 @@ export const aimOf = (
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
-    if (endingSteps < LYING_STEPS) return aim("lying", 15, overshoot, fallen)
-    return aim("dark", DARK_STEPS, (part) => part, fallen, { light: 0.32 })
+    if (endingSteps < LYING_STEPS)
+      return aim("lying", 15, overshoot, moves.fallen)
+    return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
+      light: 0.32,
+    })
   }
   if (ending === "won" && hero.isGrounded && hero.move === "free") {
     return aim("cheering", 10, overshoot, moves.cheering(time))
@@ -538,8 +574,8 @@ export const placeOnWeapon = (
 /** The same pose, as if the weapon in the far hand was the only one. */
 export const farHandOf = <Pose extends HeroPose>(pose: Pose): Pose => ({
   ...pose,
-  weaponX: pose.farHandX,
-  weaponY: pose.farHandY,
+  weaponX: pose.farHandX + pose.farSlipX,
+  weaponY: pose.farHandY + pose.farSlipY,
   weaponTurn: pose.farWeaponTurn,
 })
 

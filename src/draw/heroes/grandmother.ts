@@ -2,7 +2,7 @@ import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, hold, type Moves } from "./moves"
+import { type Change, fallenWith, hold, type Moves } from "./moves"
 
 const SKIN = "#ffbc92"
 const HAIR = ["#eef0fa", "#dcdff0"]
@@ -154,6 +154,7 @@ const moves: Partial<Moves> = {
     ...hold(66, -112, 0.8),
     ...handOnBack,
   },
+  fallen: fallenWith([50, -17, 0.06]),
 }
 
 /** A knitting needle with a red knob, stuck through her hair. */

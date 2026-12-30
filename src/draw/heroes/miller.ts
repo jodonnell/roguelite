@@ -1,7 +1,7 @@
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, hold, holdBoth, type Moves } from "./moves"
+import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
 
 const SKIN = "#ffb384"
 const BEARD = ["#ff8a24", "#f27a18", "#ff9a34"]
@@ -170,6 +170,8 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.4,
     ...holdBoth(52, -112, 0.72),
   },
+  // The stone stands on its edge.
+  fallen: fallenWith([52, -15, -0.285]),
 }
 
 /** A big man with a beard like a fire, and a millstone on a stick. */

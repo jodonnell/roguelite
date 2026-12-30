@@ -14,6 +14,7 @@ import {
   placeOnWeapon,
   standingAs,
 } from "@/src/draw/heroes/moves"
+import type { Glass } from "@/src/draw/glass/paintPart"
 import { createPoser } from "@/src/draw/pose"
 import { swingPhase } from "@/src/sim/hero"
 import { heroes, type HeroName } from "@/src/sim/heroes"
@@ -40,6 +41,8 @@ const FLOOR = `
 ################################
 ################################
 `
+/** The lead around the glass is about this wide. */
+const LEAD = 8
 const names = Object.keys(heroes) as HeroName[]
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
@@ -117,6 +120,31 @@ describe.each(names)("the %s", (name) => {
         step()
       }
       while (phase()) step()
+    }
+  })
+
+  it("falls, and its weapons lie on the ground and not in it", () => {
+    const { run, glass, pose, step } = follow(name)
+    const { hip } = anatomyOf(glass)
+    run.hero.health = 0
+    run.ending = "fallen"
+    for (let i = 0; i < 100; i += 1) step()
+    const heightsOf = (weapon: Glass, held: HeroPose, side: number) =>
+      weapon.flatMap(({ points }) =>
+        points.flatMap((along, i) =>
+          i % 2
+            ? []
+            : [-placeOnWeapon(held, hip, along, points[i + 1] * side).y],
+        ),
+      )
+    const lowest = [Math.min(...heightsOf(glass.weapon, pose(), 1))]
+    if (glass.farWeapon) {
+      const far = heightsOf(glass.farWeapon, farHandOf(pose()), -1)
+      lowest.push(Math.min(...far))
+    }
+    for (const low of lowest) {
+      expect(low).toBeGreaterThan(-LEAD)
+      expect(low).toBeLessThan(LEAD)
     }
   })
 

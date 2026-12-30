@@ -2,7 +2,7 @@ import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, hold, holdBoth, type Moves } from "./moves"
+import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
 
 const SKIN = "#b8683a"
 const HAIR = "#6a3f8f"
@@ -174,6 +174,8 @@ const moves: Partial<Moves> = {
     farHandX: -60,
     farHandY: -104,
   },
+  // The staff lies on its lantern.
+  fallen: fallenWith([50, -26, -0.335]),
 }
 
 /** A witch who wears a foxglove, with fireflies in the lantern on her staff. */

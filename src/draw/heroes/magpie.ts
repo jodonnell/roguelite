@@ -2,7 +2,7 @@ import type { Glass } from "../glass/paintPart"
 import { eyesOf, line, NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, hold, type Moves } from "./moves"
+import { type Change, fallenWith, hold, type Moves } from "./moves"
 
 const HOOD = ["#3466a8", "#2b5a9a"]
 const WHITE = "#f4faff"
@@ -196,6 +196,7 @@ const moves: Partial<Moves> = {
     farLegX: -32,
     farLegTurn: 0.6,
   },
+  fallen: fallenWith([60, -18, 0.02], [205, -20, -0.1]),
 }
 
 /** A knife like the beak of a bird. */
