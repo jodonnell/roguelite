@@ -122,16 +122,19 @@ const joinParts = (glass: HeroGlass) => {
   }
   body.view.y = -HIP_HEIGHT
 
-  let isWeaponInFront: boolean | null = null
-  const layer = (isInFront: boolean) => {
-    if (isWeaponInFront === isInFront) return
-    isWeaponInFront = isInFront
-    const order = isInFront
-      ? [body, weapon, farArm, nearArm, helm]
-      : [farArm, weapon, body, nearArm, helm]
-    for (const part of order) upper.addChild(part.view)
+  /** From back to front, by where the weapon is. */
+  const orders = {
+    behind: [farArm, weapon, body, nearArm, helm],
+    before: [body, weapon, farArm, nearArm, helm],
+    foremost: [farArm, body, helm, weapon, nearArm],
   }
-  layer(false)
+  let weaponPlace: keyof typeof orders | null = null
+  const layer = (place: keyof typeof orders) => {
+    if (weaponPlace === place) return
+    weaponPlace = place
+    for (const part of orders[place]) upper.addChild(part.view)
+  }
+  layer("behind")
 
   const reach = (
     arm: Container,
@@ -311,6 +314,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let sinceHurt = 1000
   let sinceTurn = 1000
   let facing = 0
+  /** What he was up to in the last step. */
+  let doing = ""
   /** Which blow, plunge or dash the last streak belongs to. */
   let streakOf = ""
 
@@ -477,6 +482,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     squash.step()
     const aim = aimOf(run, { time, stride, sinceSlam })
     const pose: HeroPose = poser(aim)
+    doing = aim.key
     if (!aim.isLong) {
       was = { ...was, weaponTurn: unwind(was.weaponTurn, pose.weaponTurn) }
     }
@@ -511,7 +517,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       const frame = mixPose(was, now, alpha)
       parts.pose(frame, hero.facing, hero.isGrounded)
       parts.view.position.set(x, y + frame.y * SCALE)
-      parts.layer(hero.move === "plunge")
+      if (hero.move === "plunge") parts.layer("before")
+      else parts.layer(doing === "slam" ? "foremost" : "behind")
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"

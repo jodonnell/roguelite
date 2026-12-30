@@ -224,11 +224,14 @@ const plunging: Change = {
   farLegY: -16,
   ...holdBoth(6, -76, Math.PI / 2),
 }
+/** He leans on the weapon, which stands upright before him. */
 const slammed: Change = {
-  lean: 0.12,
+  lean: 0.03,
   bodyY: 13,
   ...wideLegs,
-  ...holdBoth(50, -62, 0.1),
+  ...hold(76, -100, Math.PI / 2 - 0.04),
+  farHandX: -62,
+  farHandY: -84,
 }
 
 const dashing: Change = {

@@ -93,6 +93,18 @@ describe("a swing", () => {
   )
 })
 
+describe("a plunge that lands", () => {
+  it("leaves the weapon upright, not out in front as in a blow", () => {
+    const run = runIn(FLOOR)
+    const poser = createPoser<HeroNumber>(standing, "weaponTurn")
+    for (let sinceSlam = 0; sinceSlam < 6; sinceSlam += 1) {
+      const pose = poser(aimOf(run, { ...clock, sinceSlam }))
+      if (sinceSlam < 4) continue
+      expect(Math.abs(aheadOf(pose))).toBeLessThan(0.3)
+    }
+  })
+})
+
 describe("the weapon", () => {
   const HIP = 30
   const LENGTH = 170
