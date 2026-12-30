@@ -1,5 +1,6 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
+import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
 import { pitchOf, rising } from "./scale"
 import { bell, later, noise, type Synth, tone, vary } from "./synth"
@@ -156,6 +157,21 @@ const SOUNDS: {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     thump(synth, vary(105 / hard, 0.08), 0.44 * hard, 0.12 + 0.05 * hard)
     voiceOf(foe).hit(synth)
+  },
+  ring(synth) {
+    trill(synth, ["E6", "A5"], { times: 14, loud: 0.17 })
+    // The wards close around the others.
+    for (const note of ["A4", "E5"]) {
+      const from = pitchOf(note)
+      const close = { after: 0.25, attack: 0.25, length: 0.4, loud: 0.09 }
+      tone(synth, { from, to: from * 1.01, ...close })
+    }
+  },
+  wardBroke(synth) {
+    const pop = { length: 0.1, loud: 0.34 }
+    tone(synth, { from: 620, to: 190, ...pop })
+    trill(synth, ["E6", "A5"], { times: 3, loud: 0.15 })
+    trill(synth, ["C6", "E5"], { times: 4, loud: 0.11, after: 0.11 })
   },
   foeFell(synth, { kind }) {
     thump(synth, 58, 0.6, 0.3)

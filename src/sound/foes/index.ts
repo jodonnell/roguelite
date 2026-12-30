@@ -2,6 +2,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
 import { omnibus } from "./omnibus"
 import { plainVoice } from "./plain"
@@ -15,6 +16,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   biter,
   buttress,
   candleback,
+  dingle,
   leaflet,
   omnibus,
   puddlewick,
