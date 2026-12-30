@@ -66,6 +66,23 @@ describe("the puddlewick", () => {
     expect(run.shots).toHaveLength(length)
   })
 
+  it("spills its wax over leaves too", () => {
+    const run = runIn(`
+####################
+#..................#
+#..................#
+#.......w..........#
+#.~~~~~-----.......#
+#..............@...#
+####################
+`)
+    run.hero.safeSteps = 10_000
+    Object.assign(candleOf(run), { mood: "windup", moodSteps: 0 })
+    spill(run)
+    const isOverLeaf = ({ x }: { x: number }) => x < 7 * CELL
+    expect(run.shots.some(isOverLeaf)).toBe(true)
+  })
+
   it("spills nothing over a ledge or into a wall", () => {
     const run = runIn(`
 ####################

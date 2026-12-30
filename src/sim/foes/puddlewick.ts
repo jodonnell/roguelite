@@ -1,4 +1,4 @@
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
@@ -26,7 +26,7 @@ const hasFloor = (foe: Foe, run: Run, x: number) => {
   const row = Math.floor((foe.y + 1) / CELL)
   const under = cellAt(grid, column, row)
   const isFree = cellAt(grid, column, row - 1) !== "solid"
-  return isFree && (under === "solid" || under === "platform")
+  return isFree && (under === "solid" || isThin(under))
 }
 
 const spill = (foe: Foe, run: Run, count: number) => {
