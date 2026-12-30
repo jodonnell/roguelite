@@ -2,6 +2,11 @@ import type { Synth } from "../synth"
 
 /** What a foe sounds like. What is missing sounds as in `plainVoice`. */
 export type FoeVoice = Readonly<{
+  /**
+   * It waits, or flees with your gold. `beat` counts how often this was heard since
+   * it began to: a voice sounds on a few of them only.
+   */
+  idle?: (synth: Synth, state: { beat: number; isLaden: boolean }) => void
   /** The warning. It rises, and lasts about as long as the wind-up. */
   windup: (synth: Synth, attack: string) => void
   strike: (synth: Synth, attack: string) => void

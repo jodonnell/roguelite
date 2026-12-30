@@ -4,6 +4,7 @@ import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
+import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
@@ -18,6 +19,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   candleback,
   dingle,
   leaflet,
+  moonbob,
   omnibus,
   puddlewick,
   sloshpot,

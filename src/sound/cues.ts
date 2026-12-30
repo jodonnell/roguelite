@@ -27,6 +27,8 @@ export type Cue = Readonly<
     | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
     | { type: "plunge" }
     | { type: "foeHit"; foe: FoeName; damage: number }
+    /** It waits. This comes again and again, and `beat` counts it. */
+    | { type: "foeIdle"; foe: FoeName; beat: number; isLaden: boolean }
     /** `pace` is how long it takes now, as a part of what it usually does. */
     | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
@@ -77,6 +79,9 @@ const SLOW_SWING = 33
 /** Coins that come within this time of each other are in a row. */
 const ROW_STEPS = STEPS_PER_SECOND * 0.7
 
+/** A foe that waits is asked for a sound this often. */
+const BEAT_STEPS = STEPS_PER_SECOND * 0.75
+
 const sideOf = (x: number) => (x / ROOM_WIDTH) * 2 - 1
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
@@ -89,7 +94,7 @@ type Seen = {
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
   shots: ReadonlySet<Shot>
-  foes: ReadonlyMap<Foe, Readonly<Pick<Foe, "mood" | "hitWall">>>
+  foes: ReadonlyMap<Foe, Readonly<Pick<Foe, "mood" | "moodSteps" | "hitWall">>>
 }
 
 const see = (run: Run): Seen => {
@@ -103,7 +108,10 @@ const see = (run: Run): Seen => {
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Set(run.shots),
     foes: new Map(
-      here.map((foe) => [foe, { mood: foe.mood, hitWall: foe.hitWall }]),
+      here.map((foe) => {
+        const { mood, moodSteps, hitWall } = foe
+        return [foe, { mood, moodSteps, hitWall }]
+      }),
     ),
   }
 }
@@ -153,10 +161,17 @@ const createRunListener = () => {
 
   const ofFoes = (run: Run, { foes: were }: Seen): Cue[] =>
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
-      const { kind, attack, mood, x } = foe
+      const { kind, attack, mood, moodSteps, x } = foe
       const was = were.get(foe)
-      if (mood === (was?.mood ?? "idle")) return []
       const side = sideOf(x)
+      if (mood === "idle") {
+        const isNew = !!was && was.moodSteps !== moodSteps
+        if (!isNew || moodSteps % BEAT_STEPS !== 0) return []
+        const beat = moodSteps / BEAT_STEPS
+        const isLaden = foe.purse > 0
+        return [{ type: "foeIdle", side, foe: kind, beat, isLaden }]
+      }
+      if (mood === (was?.mood ?? "idle")) return []
       if (mood === "windup") {
         const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
         return [{ type: "foeWindup", side, foe: kind, attack, pace }]
