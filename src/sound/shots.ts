@@ -1,4 +1,6 @@
 import type { ShotLook } from "@/src/sim/shots"
+import { puffOut } from "./foes/huffkin"
+import { dropNote, hangScale, yodel } from "./foes/treble"
 import { tinkle } from "./glass"
 import { flyingCharm, hopOn, struckMatch } from "./upgrades"
 import { bell, noise, type Synth, tone, vary } from "./synth"
@@ -66,6 +68,21 @@ export const shotSounds: Partial<Record<ShotLook, ShotSound>> = {
       // Some of it comes out at the seams.
       const down = { after: 0.05, attack: 0.05, length: 0.16, loud: 0.035 }
       noise(synth, { from: 3000, to: 2000, ...down })
+    },
+  },
+  /** What she yodels. It waits for a moment, and that is the warning. */
+  groan: { hangs: (synth) => yodel(synth, false) },
+  squeal: { hangs: (synth) => yodel(synth, true) },
+  quaver: {
+    hangs: (synth) => hangScale(synth),
+    flies: (synth, { nth }) => dropNote(synth, nth),
+    bursts: (synth) => tinkle(synth, 2, 0.04),
+  },
+  puff: {
+    flies: (synth) => puffOut(synth),
+    bursts(synth) {
+      const poof = { attack: 0.01, length: 0.16, loud: 0.2 }
+      noise(synth, { from: 900, to: 350, q: 0.7, ...poof })
     },
   },
   /** It has burned down. */

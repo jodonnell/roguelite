@@ -3,6 +3,7 @@ import { findVoices } from "./finds"
 import { browse, bundle, cards, gained, umbrella } from "./finds/cards"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
+import { bump, inTuneAtLast, pumpChord } from "./foes/duet"
 import { honk, ripSeam } from "./foes/eiderdowager"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
@@ -267,27 +268,13 @@ const SOUNDS: {
   },
   shot: (synth, { look, does, ...shot }) =>
     shotSounds[look]?.[does]?.(synth, shot),
-  quarrel(synth) {
-    // One grumbles, and the other squeaks, both at once.
-    for (let i = 0; i < 5; i += 1) {
-      const shape = { after: i * 0.13, length: 0.1, loud: 0.13, cutoff: 1300 }
-      const isHis = i % 2 === 0
-      const from = vary(isHis ? 140 : 620, 0.12)
-      tone(synth, { type: "sawtooth", from, to: from * 0.8, ...shape })
-    }
-  },
-  pump(synth) {
-    // A chord that is not quite one.
-    for (const from of [147, 220, 311]) {
-      const shape = { attack: 0.04, hold: 0.12, length: 0.3, loud: 0.13 }
-      tone(synth, { type: "square", from, cutoff: 1100, ...shape })
-    }
-    noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
-  },
-  thud(synth, { foe }) {
+  quarrel: (synth) => bump(synth),
+  pump: (synth, { nth }) => pumpChord(synth, nth),
+  inTune: (synth) => inTuneAtLast(synth),
+  thud(synth, { foe, attack }) {
     const own = foe && voiceOf(foe).thud
     if (own) {
-      own(synth)
+      own(synth, attack)
       return
     }
     thump(synth, 38, 0.8, 0.5)
