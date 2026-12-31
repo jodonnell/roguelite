@@ -7,6 +7,7 @@ import { clingingDough } from "./clingingDough"
 import { bosunsWhistle } from "./bosunsWhistle"
 import { catsHelp } from "./catsHelp"
 import { cheeseWire } from "./cheeseWire"
+import { carouselTicket } from "./carouselTicket"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -42,6 +43,7 @@ import { spareRoom } from "./spareRoom"
 import { spilledBreakfast } from "./spilledBreakfast"
 import { tableForOne } from "./tableForOne"
 import { teacupStorm } from "./teacupStorm"
+import { toastingFork } from "./toastingFork"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
@@ -49,6 +51,7 @@ import { welcomeMat } from "./welcomeMat"
 import { tuningFork } from "./tuningFork"
 import { wormWithAmbitions } from "./wormWithAmbitions"
 import { unhurriedClapper } from "./unhurriedClapper"
+import { weathervaneShoe } from "./weathervaneShoe"
 
 /** Every find that can turn up in a run. */
 const finds = {
@@ -61,6 +64,7 @@ const finds = {
   clingingDough,
   catsHelp,
   cheeseWire,
+  carouselTicket,
   cometOnALeash,
   darningNeedle,
   dragonsLeftovers,
@@ -95,6 +99,7 @@ const finds = {
   spilledBreakfast,
   tableForOne,
   teacupStorm,
+  toastingFork,
   threeLeggedMetronome,
   upturnedPocket,
   wrongMill,
@@ -102,6 +107,7 @@ const finds = {
   tuningFork,
   wormWithAmbitions,
   unhurriedClapper,
+  weathervaneShoe,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

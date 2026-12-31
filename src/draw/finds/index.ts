@@ -8,6 +8,7 @@ import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
 import { catsHelp } from "./catsHelp"
 import { cheeseWire } from "./cheeseWire"
+import { carouselTicket } from "./carouselTicket"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -42,6 +43,7 @@ import { spareRoom } from "./spareRoom"
 import { spilledBreakfast } from "./spilledBreakfast"
 import { tableForOne } from "./tableForOne"
 import { teacupStorm } from "./teacupStorm"
+import { toastingFork } from "./toastingFork"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
@@ -49,6 +51,7 @@ import { welcomeMat } from "./welcomeMat"
 import { tuningFork } from "./tuningFork"
 import { wormWithAmbitions } from "./wormWithAmbitions"
 import { unhurriedClapper } from "./unhurriedClapper"
+import { weathervaneShoe } from "./weathervaneShoe"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -62,6 +65,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   clingingDough,
   catsHelp,
   cheeseWire,
+  carouselTicket,
   cometOnALeash,
   darningNeedle,
   dragonsLeftovers,
@@ -96,6 +100,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   spilledBreakfast,
   tableForOne,
   teacupStorm,
+  toastingFork,
   threeLeggedMetronome,
   upturnedPocket,
   wrongMill,
@@ -103,4 +108,5 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   tuningFork,
   wormWithAmbitions,
   unhurriedClapper,
+  weathervaneShoe,
 }
