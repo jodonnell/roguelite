@@ -5,7 +5,7 @@ export const cloudBoots: Upgrade = {
   blurb: "Jump once more in the air.",
   page: { x: 38, y: 72 },
   levels: 2,
-  cost: 250,
+  cost: 260,
   growth: 3.2,
   change(stats, level) {
     stats.airJumps += level
