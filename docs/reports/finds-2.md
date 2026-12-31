@@ -116,7 +116,8 @@ cloud VM). Twelve is few: one more win is already 8%, so only the ends of the ta
 - The wishbone can't show anything here, as the bot takes no cards. The racket, the shush, the metronome and the jam jar should do more
   for somebody who knows about them.
 - The kettle and the shadow are the strongest. If one of them is too good to pass by, begin with the shadow: `SHADOW_WAITS` says for how long foes fall for it.
-- The numbers are from the merge of `5e9f3cfc`, before the last merges of `main`, which changed the magpie, the grandmother and a boss.
+- The numbers are from the merge of `5e9f3cfc`, before the last merges of `main`, which changed the magpie, the grandmother and a boss,
+  and brought the war horse and the angler.
 
 ## What is weak
 
@@ -135,5 +136,8 @@ Under "Adding to the game":
 >   offer are about the same. `on` hears events, `step` is called in each step, `move` moves what it has put into the room, `found` is called
 >   once. It never changes `run.stats`: `finds.force` and `finds.stretch` make blows harder and longer, for one step. It keeps only plain
 >   data. What it puts into the room is drawn in `src/draw/finds.ts`. Two that make something new together get a line in `pairs.ts` and a test.
+
+In "A knack": what the knack says when its key was used goes into `src/sim/finds/knackUse.ts`, for the jam jar. If the hero has something
+else in place of a dash, that goes there too, or the comet, the kettle and the shadow never wake for it.
 
 And that `npm run balance finds` tells what each find brings.
