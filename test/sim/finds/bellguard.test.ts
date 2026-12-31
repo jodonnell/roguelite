@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import { setMood } from "@/src/sim/foes/foe"
 import { type FindName, findNames, findOf } from "@/src/sim/finds"
@@ -101,6 +102,16 @@ describe("hot butter", () => {
     expect(other.hero.vx).toBeLessThan(0)
   })
 
+  it("doesn't race out of a door in the middle of a fight", () => {
+    const run = bellWith("hotButter")
+    const { grid } = run.rooms[run.at]
+    for (const row of [6, 7, 8]) grid[row][31] = "empty"
+    run.hero.x += 700
+    const events = play(run, { spell: true }, 40)
+    expect(whatOf(events)).toContain("bounced")
+    expect(run.hero.vx).toBeLessThan(0)
+  })
+
   it("bounces off the heavy ones, which it hits once on each way", () => {
     const { run, foe, events } = slide("glimmer", 330)
     expect(whatOf(events).filter((what) => what === "skittled")).toHaveLength(1)
@@ -140,15 +151,24 @@ describe("the older sister", () => {
     play(run, { attack: true }, 12)
   }
 
-  it("stands where he ducked, and there is only one of her", () => {
+  it("stands before him where he ducked, and there is only one of her", () => {
     const run = withSister()
     const [{ x }] = sisters(run)
+    expect(x).toBeGreaterThan(run.hero.x)
     play(run, { right: true }, 60)
     expect(sisters(run).map((one) => one.x)).toEqual([x])
     play(run, { spell: true }, 1)
     play(run, {}, 1)
     expect(sisters(run)).toHaveLength(1)
     expect(sisters(run)[0].x).toBeGreaterThan(x)
+  })
+
+  it("is never put into a wall", () => {
+    const run = bellWith("olderSister")
+    run.hero.x = 31 * CELL - run.hero.width / 2
+    play(run, { spell: true }, 2)
+    const [{ x }] = sisters(run)
+    expect(x).toBeLessThanOrEqual(run.hero.x)
   })
 
   it("rings when she is hit, and that hurts all around her", () => {

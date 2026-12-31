@@ -1,5 +1,6 @@
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { ignite } from "@/src/sim/finds/burn"
+import { CELL } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
 import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
@@ -27,6 +28,7 @@ const SKITTLED_STEPS = 34
 const SKITTLE_PUSH = 9
 const SKITTLE_UP = 10
 const SKITTLE_FREEZE = 3
+const DOOR_WITHIN = 1.5 * CELL
 /** The rim is this much wider than he is. */
 const RIM = 16
 /** It doesn't hit unless it is this fast. */
@@ -53,10 +55,18 @@ const turnRound = (state: BellguardKnack, run: Run) => {
   tell(run, "bounced", 0.15)
 }
 
+/** It turns before a door as well: nobody means to leave a fight like this. */
+const leavesRoom = ({ way }: BellguardKnack, { hero, rooms, at }: Run) => {
+  const wide = rooms[at].grid[0].length * CELL
+  const left = way > 0 ? wide - hero.x : hero.x
+  return left < DOOR_WITHIN
+}
+
 /** On its rim it neither slows down nor stops. */
 export const glide = (state: BellguardKnack, run: Run) => {
   const { hero } = run
-  if (hero.vx === 0 && state.bellSteps > 1) turnRound(state, run)
+  const isAtWall = hero.vx === 0 && state.bellSteps > 1
+  if (isAtWall || leavesRoom(state, run)) turnRound(state, run)
   state.rebound = Math.max(0, state.rebound - 1)
   const held = wayHeld(run)
   if (held !== 0 && state.rebound === 0 && held !== state.way) {

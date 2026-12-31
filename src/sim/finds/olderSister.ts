@@ -1,4 +1,5 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { burst, UNCUT } from "@/src/sim/stepShots"
@@ -17,7 +18,9 @@ import {
 } from "./harm"
 
 /** She is larger than he is, and doesn't let one forget it. */
-export const SISTER = { width: 96, height: 150 }
+export const SISTER = { width: 108, height: 172 }
+/** So far from his middle to hers. */
+const BEFORE = 84
 export const SISTER_REACH = 250
 const BLOW = 0.6
 /** Each blow makes her ring, but none makes her ring twice. */
@@ -32,10 +35,25 @@ const boxOfSister = ({ x, y }: Thing): Box => ({
   bottom: y + SISTER.height / 2,
 })
 
-const stand = (run: Run) => {
+/** Right before him, so that his next blow meets her, if there is room for her. */
+const placeFor = (run: Run) => {
+  const { hero, rooms, at } = run
+  const { grid } = rooms[at]
   const { x, y } = heroMiddle(run)
-  const floor = floorUnder(run.rooms[run.at].grid, x, y)
-  if (floor === null) return
+  const ahead = x + hero.facing * BEFORE
+  const edge = ahead + (hero.facing * SISTER.width) / 2
+  const under = isStoneAt(grid, edge, y) ? null : floorUnder(grid, ahead, y)
+  if (under !== null && Math.abs(under - hero.y) < CELL) {
+    return { x: ahead, floor: under }
+  }
+  const floor = floorUnder(grid, x, y)
+  return floor === null ? null : { x, floor }
+}
+
+const stand = (run: Run) => {
+  const place = placeFor(run)
+  if (!place) return
+  const { x, floor } = place
   const { finds } = run
   finds.things = finds.things.filter(({ find }) => find !== "olderSister")
   putThing(run, {

@@ -13,7 +13,7 @@ type Pat = PointData & { tilt: number; age: number; wide: number }
 
 const APART = 30
 const LASTS = 46
-const COLORS = ["#ffd94e", "#ffe88a", "#ffc93a"]
+const COLORS = ["#fff3b0", "#fffbe0", "#ffe88a"]
 
 export const createButter = () => {
   const view = new Graphics()
@@ -32,7 +32,7 @@ export const createButter = () => {
       }
       last ??= { x, y }
       if (Math.hypot(x - last.x, y - last.y) < APART) return
-      pats.push({ x, y, tilt, age: 0, wide: 21 + ((pats.length * 7) % 9) })
+      pats.push({ x, y, tilt, age: 0, wide: 24 + ((Math.round(x) * 7) % 11) })
       last = { x, y }
     },
     draw() {
@@ -40,7 +40,7 @@ export const createButter = () => {
       pats.forEach(({ x, y, tilt, age, wide }, i) => {
         const part = 1 - (age / LASTS) ** 2
         const half = wide * part
-        const high = 11 * part
+        const high = 17 * part
         const rise = -tilt * half
         view
           .poly([

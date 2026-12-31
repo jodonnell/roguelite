@@ -88,7 +88,8 @@ const GUEST_FADES = 30
 
 /** So long the older sister keeps her eyes open, and so wide is her rim. */
 const AWAKE_STEPS = 34
-const SISTER_RIM = 50
+const SISTER_SIZE = SISTER.height / 146
+const SISTER_RIM = 50 * SISTER_SIZE
 
 /** How far over the head a crown hovers. */
 const CROWN_OVER = 22
@@ -465,8 +466,8 @@ export const createFindsView = (): FindsView => {
       x: at.x + Math.sign(turn) * (1 - Math.cos(turn)) * SISTER_RIM,
       y: at.y + SISTER.height / 2 - Math.abs(Math.sin(turn)) * SISTER_RIM * 0.6,
       angle: turn || 0,
-      wide: 1 + thud * 0.12,
-      high: 1 - thud * 0.16,
+      wide: SISTER_SIZE * (1 + thud * 0.12),
+      high: SISTER_SIZE * (1 - thud * 0.16),
     })
   }
 
