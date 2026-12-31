@@ -2,6 +2,47 @@
 
 The user: "it's not always visually distinctive what's in the foreground. I'm on a bookshelf and some of it's not clear at all."
 
+## What there is now
+
+- **What can be stood on or bumped into is the clearest thing in a room** after danger, heroes and foes. Each shelf has a bright
+  front board, right below its edge. A solid block (cloth, crates, the table in The Pincushion, piles of books) is lit, and has thick
+  lead all around it.
+- **What is only there steps back:** less color, darker, lead a little more than half as thick. Great walls keep more of their color, so
+  that a room stays what it was, and windows keep nearly all of their light once it is won.
+- **The edges are from claude/depth:** gold on what is solid, slim ice on what one can drop through. My boards lie below its ice.
+- **Every room has it.** Those with a character of their own went over what they cut, one by one. The plain ones and the ten with traps
+  get it from the drawing that they share, and I looked at each.
+- **A test** goes through all that a room cuts as something that holds, and fails if there is only air in the rules. It
+  found nothing else after I had seen a scaffold in the wrong place in `hangingLamps`.
+
+`docs/shots/clear-rooms/` has each room at its real size, before on the left and now on the right, before it is won. Some have other
+colors and another window than before, as the part of the castle they are in says so since claude/depth, and two were
+half lit when the first picture was taken. The bosses' rooms have no pair: they have hardly anything to stand on.
+
+## How to use it
+
+- In a room's `Character`, `back` is for what is only seen: it steps back by itself. `holds` is for what can be stood on or bumped into
+  and is no stone: use `ledge`, `block` and `body` from `characters/holding.ts`. `boards` says what its shelves are made of (pale
+  wood, if it says nothing). `front` is for what lies before the ground, and is lifted.
+
+## What is weak
+
+- Rooms are darker than before while they are lost, as walls and props gave up light. `hangingLamps` and `flueClimb` are the darkest.
+- Boards of pale wood look alike in many rooms. Bone, wax, slate, steel and iron tell only some apart.
+- Large furniture is flat until it is painted, and is then the brightest thing in the room for some seconds.
+- Many colors of the props are hard to see in the dark now. They come back when the room is won.
+
+## What a person should judge
+
+- Whether a lost room is still beautiful, or too dark, on a real screen.
+- Whether ice above a bright board still says "one can drop through this".
+
+## Changed outside of my rooms
+
+`room.ts`, `decks.ts`, `stone.ts` (only the blind niches), `ledges/beam.ts`, `ledges/shelf.ts` and the chains in `hangings.ts`.
+`behind.ts` of claude/depth is gone, as `recede.ts` does the same with more grades. The rooms of claude/folk and
+claude/champions weren't in main yet: what they cut in `back` steps back by itself once they are, and their platforms get boards.
+
 ## What was unclear in each room, before
 
 Seen in the game at its real size, before each room is won, as that is how it is fought in. "Looks solid" means that one can
