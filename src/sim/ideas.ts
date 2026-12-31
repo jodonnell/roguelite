@@ -8,15 +8,19 @@ import type { Run } from "./state"
  * keeps to that until it is beaten with it, so that one can learn the answer.
  */
 
-export type IdeaName = "rope" | "umbrella"
+/** The ideas of each lord, by its hall, in the order in which it has them. What they do is up to it. */
+const IDEAS = {
+  bellChamber: ["guest", "echo"],
+  organLoft: ["rope", "umbrella"],
+} as const satisfies Partial<Record<RoomName, readonly string[]>>
+
+type Hall = keyof typeof IDEAS
+/** What the lord of this hall can think of. */
+export type IdeaOf<H extends Hall> = (typeof IDEAS)[H][number]
+export type IdeaName = IdeaOf<Hall>
 
 /** How often the family has beaten each lord, by its hall. */
 export type Beaten = Partial<Record<RoomName, number>>
-
-/** The ideas of each lord, in the order in which it has them. What they do is up to it. */
-const IDEAS: Partial<Record<RoomName, readonly IdeaName[]>> = {
-  organLoft: ["rope", "umbrella"],
-}
 
 /** So often a lord is beaten before it thinks about it. */
 const THINKS_AFTER = 2
@@ -28,7 +32,14 @@ const PAYS = 1.25
 const OWN_NUMBERS = 47
 
 export const ideasOf = (lord: RoomName): readonly IdeaName[] =>
-  IDEAS[lord] ?? []
+  (IDEAS as Partial<Record<RoomName, readonly IdeaName[]>>)[lord] ?? []
+
+/** What the lord of this hall has thought of in this run, if it is met here at all. */
+export const thoughtIn = <H extends Hall>(
+  { idea }: Pick<Run, "idea">,
+  hall: H,
+): IdeaOf<H> | null =>
+  IDEAS[hall].some((own) => own === idea) ? (idea as IdeaOf<H>) : null
 
 /** What the lord of this hall comes with this time, if it is anything new. */
 export const drawIdea = (

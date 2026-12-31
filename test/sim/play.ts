@@ -16,7 +16,7 @@ import type { Recipe } from "@/src/sim/secrets/recipe"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
-import type { Beaten } from "@/src/sim/ideas"
+import type { Beaten, IdeaName } from "@/src/sim/ideas"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -162,3 +162,7 @@ export const playUntil = (
   if (!until(run)) throw new Error("It never happened")
   return events
 }
+
+/** The lord of this part has thought of this, or of nothing. It mustn't be awake yet. */
+export const withIdea = (run: Run, idea: IdeaName | null): Run =>
+  Object.assign(run, { idea })

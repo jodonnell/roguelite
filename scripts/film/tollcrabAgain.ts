@@ -5,7 +5,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { walkIn } from "../../test/bot/unhurt"
-import { haveIdea } from "../../test/sim/foes/tollcrabMeets"
+import { withIdea } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import type { Scene } from "./scenes"
 
@@ -75,7 +75,7 @@ const meets = (
   steps: number,
 ): Scene => {
   const run = walkIn("tollcrab", hero, 3)
-  haveIdea(run, idea)
+  withIdea(run, idea)
   const [crab] = run.rooms[run.at].foes
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),

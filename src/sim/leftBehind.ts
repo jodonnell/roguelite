@@ -33,8 +33,6 @@ export type Left = Readonly<{
   lost?: Lost | null
   /** The kinds of foes that have felled one of them, the last of all first. */
   grudges?: readonly FoeName[]
-  /** How often they have beaten the lord of each part. */
-  beaten?: readonly number[]
 }>
 
 type Place = Readonly<{ x: number; y: number }>
