@@ -17,6 +17,8 @@ type HeroView = HeroFigure &
   Readonly<{
     /** The gauge of its knack, where it belongs at the health bar. */
     gauge: Container
+    /** What its knack has laid out in the room, behind the foes. */
+    under: Container
   }>
 
 type Shown = { run: Run; figure: HeroFigure; knack: KnackView }
@@ -31,6 +33,7 @@ export const createHeroView = (): HeroView => {
   for (const { pictures } of Object.values(knackLooks)) preloadGlass(pictures)
   const view = new Container()
   const gauge = new Container(GAUGE_PLACE)
+  const under = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })
   view.addChild(moth)
@@ -43,6 +46,7 @@ export const createHeroView = (): HeroView => {
       const { figure, knack } = shown
       const old = [figure.view, knack.behind, knack.before, knack.gauge]
       for (const one of old) one.destroy({ children: true })
+      knack.under?.destroy({ children: true })
     }
     const figure = createFigure(heroLooks[run.heir.hero])
     const knack = knackLooks[run.heir.hero].create()
@@ -50,6 +54,7 @@ export const createHeroView = (): HeroView => {
       view.addChildAt(one, 0)
     }
     gauge.addChild(knack.gauge)
+    if (knack.under) under.addChild(knack.under)
     shown = { run, figure, knack }
     return shown
   }
@@ -57,6 +62,7 @@ export const createHeroView = (): HeroView => {
   return {
     view,
     gauge,
+    under,
     step(run) {
       const { figure, knack } = show(run)
       figure.step(run)

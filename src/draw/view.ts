@@ -49,6 +49,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.view,
       leaves.view,
       things.view,
+      hero.under,
       foes.view,
       shots.view,
       hero.view,

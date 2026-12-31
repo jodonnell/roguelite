@@ -10,7 +10,7 @@ import { SPLASH_REACH } from "@/src/sim/trinkets/ink"
 import type { Lying, Thrown } from "@/src/sim/trinkets/trinket"
 import { mix, placeOf } from "../../between"
 import { createHalo } from "../../glass/halo"
-import { createPart, type Part } from "../../glass/part"
+import { createPart } from "../../glass/part"
 import { createRings } from "../../glass/rings"
 import { createShards } from "../../glass/shards"
 import { createStreaks, type StreakLook } from "../../glass/streaks"
@@ -27,11 +27,11 @@ const flitLook: StreakLook = { colors: COLORS, taper: 0.5, width: 0.92 }
 
 /** How large a trinket is in the air, and on the string that it trails. */
 const THROWN_SIZE = 0.82
-const NEXT_SIZE = 0.72
-const CARRIED_SIZE = 0.52
+const NEXT_SIZE = 0.8
+const CARRIED_SIZE = 0.62
 /** Where the string is tied, seen from the feet, and how far apart they hang. */
-const TIED = { x: -17, y: -68 }
-const BEAD_GAP = 25
+const TIED = { x: -20, y: -62 }
+const BEAD_GAP = 29
 const BEAD_WEIGHT = 0.9
 const STEAL_STEPS = 15
 
@@ -46,11 +46,9 @@ const wayBetween = (a: PointData, b: PointData, part: number): PointData => ({
 
 /** A trinket of every kind, of which one is seen. */
 const createAny = (glow = 0) => {
-  const parts = {} as Record<TrinketName, Part>
   const view = new Container()
   for (const name of names) {
     const { glass, colors } = trinketLooks[name]
-    const part = createPart(glass)
     const one = new Container({ visible: false, label: name })
     if (glow > 0) {
       const halo = createHalo(glass)
@@ -58,8 +56,7 @@ const createAny = (glow = 0) => {
       halo.alpha = glow
       one.addChild(halo)
     }
-    one.addChild(part.view)
-    parts[name] = part
+    one.addChild(createPart(glass).view)
     view.addChild(one)
   }
   return {
@@ -67,9 +64,6 @@ const createAny = (glow = 0) => {
     show(name: TrinketName | undefined) {
       view.visible = name !== undefined
       for (const one of view.children) one.visible = one.label === name
-    },
-    flash(isFlashing: boolean) {
-      for (const name of names) parts[name].flash(isFlashing)
     },
   }
 }
@@ -105,7 +99,7 @@ const createTail = () => {
     view,
     /** The next one has changed, and jumps. */
     pop() {
-      grown = 1.7
+      grown = 1.4
     },
     reset(hero: Hero) {
       let at = tiedTo(hero, hero.facing)
@@ -290,16 +284,24 @@ const create = (): KnackView => {
   const lying = new Container()
   const flying = new Container()
   const missing = new Container()
-  const behind = new Container({ children: [lying, streaks.view, tail.view] })
+  const behind = new Container({ children: [streaks.view] })
+  /** What was taken, on its way from a foe to the string. */
+  const takenView = createAny(0.7)
   const before = new Container({
-    children: [missing, seals, band, rings.view, flying, shards.view],
+    children: [
+      tail.view,
+      missing,
+      seals,
+      band,
+      rings.view,
+      flying,
+      shards.view,
+      takenView.view,
+    ],
   })
   const thrownViews = new Map<Thrown, ReturnType<typeof createAny>>()
   const lyingViews = new Map<Lying, LyingView>()
   const missingViews = new Map<number, ReturnType<typeof createMissing>>()
-  /** What was taken, on its way from a foe to the string. */
-  const takenView = createAny(0.7)
-  flying.addChild(takenView.view)
   let taken: Stolen | null = null
   let time = 0
   let lastStep = -1
@@ -335,7 +337,7 @@ const create = (): KnackView => {
         if (!next) break
         const isBig = what === "stole"
         taken = { name: next, from: { x: event.x, y: event.y }, age: 0 }
-        shards.star(event, isBig ? 84 : 50)
+        shards.star(event, isBig ? 66 : 50)
         rings.glow(event, isBig ? 150 : 90, colorsOf(next)[0])
         shards.burst(event, {
           count: isBig ? 14 : 8,
@@ -359,8 +361,8 @@ const create = (): KnackView => {
         tail.pop()
         shards.star(
           {
-            x: event.x + state.lastThrow.x * 40,
-            y: event.y + state.lastThrow.y * 40,
+            x: event.x + state.lastThrow.x * 74,
+            y: event.y + state.lastThrow.y * 74,
           },
           34,
         )
@@ -458,7 +460,7 @@ const create = (): KnackView => {
     streakOf = "hero"
     const { x, y } = middleOf(hero)
     // It is as wide as the thief, across the way that it goes.
-    const wide = 46
+    const wide = 38
     const aside = { x: (-down / fast) * wide, y: (across / fast) * wide }
     // Cut finer than its steps, or its panes would be as long as itself.
     for (const part of [0.5, 1]) {
@@ -487,6 +489,23 @@ const create = (): KnackView => {
         },
       )
     }
+  }
+
+  /** Its knife leaves a scratch of light in the wall that it slides down. */
+  const scratch = ({ x, y, vy, width, cling }: Hero) => {
+    if (cling === 0 || vy <= 0 || time % 3 !== 0) return
+    shards.burst(
+      { x: x + cling * (width / 2), y: y - 112 },
+      {
+        count: 1,
+        colors: ["#e4f6ff", GOLD],
+        vx: cling * 2,
+        vy: -5,
+        speed: 2,
+        size: 8,
+        life: 16,
+      },
+    )
   }
 
   const move = (run: Run, state: MagpieKnack) => {
@@ -518,6 +537,7 @@ const create = (): KnackView => {
     )
     shards.step(run.rooms[run.at].grid)
     leaveLight(hero, state)
+    scratch(hero)
     shed(state)
     for (const { trinket, age, x, y } of state.lying) {
       if (trinket !== "flame" || age % 5 !== 0) continue
@@ -552,12 +572,12 @@ const create = (): KnackView => {
         flying.addChild(view.view)
       }
       const { x, y } = placeOf(one, alpha)
-      const { spin } = trinketLooks[one.trinket]
+      const { spin, points = 0 } = trinketLooks[one.trinket]
       view.view.position.set(x, y - one.height / 2)
       view.view.scale.set(THROWN_SIZE)
       view.view.rotation =
         spin === undefined
-          ? Math.atan2(one.vy, one.vx)
+          ? Math.atan2(one.vy, one.vx) + points
           : (one.age + alpha) * spin * (one.vx < 0 ? -1 : 1)
     }
   }
@@ -594,7 +614,7 @@ const create = (): KnackView => {
       const { x, y } = placeOf(foe, alpha)
       const top = y - foe.height - 34
       const owed = state.debts[foe.id] ?? 0
-      if (owed > 0) drawDebt(seals, { x, y: top - 26 }, owed)
+      if (owed > 0) drawDebt(seals, { x, y: y + 13 }, owed)
       const robbed = state.robbed[foe.id]
       if (!robbed || robbed.steps === 0) continue
       let view = missingViews.get(foe.id)
@@ -609,6 +629,7 @@ const create = (): KnackView => {
   }
 
   return {
+    under: lying,
     behind,
     before,
     gauge: gauge.view,
@@ -639,14 +660,14 @@ const create = (): KnackView => {
         const part = Math.min(1, (taken.age + alpha) / STEAL_STEPS)
         const to = { x: at.x + TIED.x * hero.facing, y: at.y + TIED.y }
         const spot = wayBetween(taken.from, to, part ** 1.8)
-        const up = Math.sin(part * Math.PI) * 62
+        // Over the star first, so that it is seen what it is.
+        const up = 54 * (1 - part) + Math.sin(part * Math.PI) * 40
         takenView.view.position.set(spot.x, spot.y - up)
-        takenView.view.rotation = part * 7
-        takenView.view.scale.set(mix(1.35, NEXT_SIZE, part))
-        takenView.flash(taken.age < 2)
+        takenView.view.rotation = part ** 2 * Math.PI * 2
+        takenView.view.scale.set(mix(1.4, NEXT_SIZE, part))
       }
       band.clear()
-      const hand = { x: at.x + hero.facing * 26, y: at.y - 58 }
+      const hand = { x: at.x + hero.facing * 40, y: at.y - 50 }
       if (state.pull) drawBand(band, hand, state.pull, time)
       for (const one of state.thrown) {
         if (one.trinket !== "ribbon") continue

@@ -16,6 +16,8 @@ export type TrinketLook = Readonly<{
   colors: readonly string[]
   /** How fast it turns in the air. Without this it points where it flies. */
   spin?: number
+  /** How it is turned to fly ahead, if it isn't drawn like that. */
+  points?: number
   lies?: Readonly<{ pictures: readonly Glass[]; create: () => LyingView }>
 }>
 

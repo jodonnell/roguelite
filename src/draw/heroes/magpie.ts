@@ -143,23 +143,24 @@ const tossing = (ahead: number, down: number): Change => {
   }
 }
 
-/** Its back is to the wall, with a knife in it, and it looks for what comes. */
+/** It squats on the wall as if that was the floor, on one knife and both feet. */
 const clinging = (time: number): Change => ({
-  lean: 0.05,
-  bodyX: -6,
-  bodyY: 4 + Math.sin(time * 0.3) * 1.5,
-  bodyTurn: 0.14,
-  helmTurn: tiltAt(time) - 0.04,
-  ...hold(46, -66 + Math.sin(time * 0.3) * 2, -0.5),
-  farHandX: -44,
-  farHandY: -128,
-  farWeaponTurn: 3.75,
-  nearLegX: -4,
-  nearLegY: -20,
-  nearLegTurn: 0.85,
-  farLegX: -20,
-  farLegY: -2,
-  farLegTurn: 0.5,
+  lean: 0.2,
+  tall: 0.94,
+  bodyX: 2,
+  bodyY: 5 + Math.sin(time * 0.3) * 1.5,
+  bodyTurn: -0.04,
+  helmTurn: tiltAt(time) - 0.3,
+  ...hold(48, -60 + Math.sin(time * 0.3) * 2, -0.75),
+  farHandX: -46,
+  farHandY: -104,
+  farWeaponTurn: 3.5,
+  nearLegX: -14,
+  nearLegY: 4,
+  nearLegTurn: 0.95,
+  farLegX: -24,
+  farLegY: -10,
+  farLegTurn: 1.2,
 })
 
 /** For so long its arm is seen to throw, or to take something out of the air. */

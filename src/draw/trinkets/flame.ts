@@ -60,7 +60,8 @@ export const flame: TrinketLook = {
     },
   ],
   colors: ["#ffd45a", "#fff6c8", "#8ae8ff"],
-  spin: 0.34,
+  // Its tip is blown back.
+  points: -Math.PI / 2,
   lies: {
     pictures: [tongue],
     create() {

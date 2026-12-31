@@ -50,7 +50,7 @@ const FLIT_REACH = 170
 /** What is less than this above or below it, it gets to straight along the floor. */
 const LEVEL = 70
 /** From so near it takes a shot, measured from middle to middle. */
-const PLUCK_REACH = 165
+const PLUCK_REACH = 210
 const PLUCK_FREEZE = 4
 const SAFE_AFTER = 12
 const THEFT_FREEZE = 6
@@ -384,6 +384,7 @@ export const magpie: Knack<MagpieKnack> = {
     if (prey) {
       const { id } = prey
       const way: Direction = hero.facing
+      tellOf(run, "flit", 0.01, middleOf(hero))
       begin(state, hero, {
         what: "flit",
         foe: id,

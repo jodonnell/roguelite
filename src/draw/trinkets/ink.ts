@@ -48,6 +48,7 @@ export const ink: TrinketLook = {
     disc(-8, 10, 5, 7, "#f0e4ff", { light: 1.8, outer: 2 }),
   ],
   colors: ["#9a72ff", "#c8b0ff", "#6236d0"],
+  points: -Math.PI / 2,
   lies: {
     pictures: [double],
     create() {
