@@ -1,7 +1,8 @@
 import { boxOf } from "@/src/sim/body"
 import { isFree } from "@/src/sim/champions/court"
 import { colorRoom } from "@/src/sim/color"
-import { CELL } from "@/src/sim/grid"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import { scatterGold } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { nextIdIn } from "@/src/sim/room"
@@ -32,6 +33,18 @@ const isTempted = ({ rooms, at, candles }: Run): boolean => {
   )
 }
 
+/** Whether no stone that slants, or that is a wall, is in the way of him. */
+const isOpen = (room: Room, him: Foe): boolean => {
+  const { left, right, top, bottom } = boxOf(him)
+  const spots = [left, him.x, right].flatMap((x) =>
+    [top, (top + bottom) / 2, bottom - 1].map((y) => ({ x, y })),
+  )
+  return (
+    isFree(room, { left, right, top, bottom }) &&
+    spots.every(({ x, y }) => !isStoneAt(room.grid, x, y))
+  )
+}
+
 const arrive = (run: Run, room: Room) => {
   const { hero, candles } = run
   const { cousin } = candles
@@ -48,7 +61,7 @@ const arrive = (run: Run, room: Room) => {
     (one) =>
       one.x > 2 * CELL &&
       one.x < wide - 2 * CELL &&
-      isFree(room, boxOf(one)) &&
+      isOpen(room, one) &&
       one.y - one.height > CELL,
   )
   if (!him) return

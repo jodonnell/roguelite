@@ -1,5 +1,5 @@
 import type { Box } from "@/src/sim/body"
-import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
@@ -19,6 +19,9 @@ const RIGHTING_STEPS = 22
 const BRINK = 1.42
 /** A blow from a little lower than its top still comes from above. */
 const FROM_ABOVE = 8
+
+/** So much air is over it at least, for a hero to come down on it. */
+const AIR = 4 * CELL
 
 /** Fast at first, then slower and slower: it totters before it falls. */
 const rise = (part: number) => 1 - (1 - part) ** 2.2
@@ -86,6 +89,10 @@ export const leanOf = (foe: Foe, turn = turnOf(foe)): Lean => {
   }
 }
 
+/** On a short ledge under a low ceiling, nothing could ever hurt it. */
+const fits = (grid: Grid, x: number, y: number) =>
+  y - ceilingAbove(grid, x, y - CELL) >= AIR
+
 /** Whether there is floor and air for it to come down on. */
 const hasRoom = (foe: Foe, grid: Grid): boolean => {
   const { x, facing } = foe
@@ -94,7 +101,8 @@ const hasRoom = (foe: Foe, grid: Grid): boolean => {
     const floor = walkTo(grid, foe, at)
     if (floor === null || isStoneAt(grid, at, floor - HEIGHT / 2)) return false
   }
-  return true
+  const to = x + facing * TUMBLE
+  return fits(grid, to, walkTo(grid, foe, to) ?? foe.y)
 }
 
 /**
@@ -115,6 +123,7 @@ export const pewter: FoeKind = {
   // One that makes heroes jump, and one that comes from above. Burning wax would
   // leave no place to stand behind it.
   goesWith: ["candleback", "leaflet"],
+  fits,
   isHarmless: ({ mood }) => mood === "windup" || mood === "rest",
   guards(foe, { hero }, direction) {
     if (foe.mood === "rest") return false

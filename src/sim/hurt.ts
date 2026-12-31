@@ -111,9 +111,10 @@ export const hurtHero = (
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
-  const lost = sparedOf(run, harmOf(run, soften(run, steady)))
+  const spared = sparedOf(run, harmOf(run, soften(run, steady)))
+  const lost = spendHoney(run, spared)
   const before = hero.health
-  hero.health = Math.max(0, hero.health - spendHoney(run, lost))
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {

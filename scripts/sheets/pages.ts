@@ -8,6 +8,8 @@ import type { Menu } from "@/src/session/menu"
 import { drawHeirs } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { candleNames } from "@/src/sim/candles"
+import { deedNames } from "@/src/sim/deeds"
 import { findNames } from "@/src/sim/finds"
 import { pieceNames } from "@/src/sim/gear"
 import { OPENING } from "@/src/session/opening"
@@ -17,6 +19,8 @@ import { cutOut, type Paper } from "./paper"
 import { emptyHall } from "./runs"
 
 const SCALE = 0.6
+/** Any day will do. */
+const DAY = "2031-04-09"
 const FRAME = 1 / 30
 const PAINT_MS = 25_000
 const SHOWN_FRAMES = 300
@@ -35,6 +39,9 @@ export const layPages = async (
   const legacy = createLegacy(7)
   const names = Object.keys(upgrades) as UpgradeName[]
   Object.assign(legacy, { gold: 640, bosses: 1 })
+  // Half of the deeds are done, and one candle burns.
+  legacy.deeds = deedNames.filter((_, i) => i % 2 === 0)
+  legacy.lit = candleNames.slice(0, 1)
   legacy.levels = Object.fromEntries(names.map((name, i) => [name, i % 3]))
   for (let i = 0; i < 4; i += 1) {
     for (const heir of drawHeirs(legacy)) {
@@ -105,6 +112,23 @@ export const layPages = async (
     summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },
     pause: { screen: { name: "run", run, isPaused: true, bought: [] } },
     cards: { screen: { name: "run", run: dealt, isPaused: false, bought: [] } },
+    gate: {
+      screen: {
+        name: "gate",
+        heir: heirs[0],
+        chosen: candleNames[0],
+        refusals: 0,
+      },
+    },
+    chronicle: {
+      screen: {
+        name: "chronicle",
+        chosen: deedNames[2],
+        fresh: [deedNames[4]],
+      },
+    },
+    daily: { screen: { name: "daily", day: DAY, run: null } },
+    ending: { screen: { name: "ending", run, part: 1 } },
     options: { screen: title, menu: "options" },
     bindings: { screen: title, menu: "bindings" },
   }

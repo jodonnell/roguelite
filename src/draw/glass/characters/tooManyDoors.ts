@@ -13,21 +13,71 @@ type Door = Readonly<{
   wide: number
   high: number
   colors: readonly string[]
+  /** Of its pane, as somebody else lives behind each. */
+  glass: readonly string[]
 }>
 /** Eight that lead nowhere, in all sizes. The ninth place is empty. */
 const DOORS: readonly Door[] = [
-  { x: 2.5, wide: 1.5, high: 2.4, colors: ["#5a7a5c", "#527054"] },
-  { x: 5.4, wide: 2, high: 3.9, colors: ["#7a5088", "#6e487c"] },
-  { x: 8.3, wide: 1.2, high: 1.9, colors: ["#94643c", "#885a38"] },
-  { x: 11, wide: 2.3, high: 4.4, colors: ["#3c6a86", "#366078"] },
-  { x: 13.9, wide: 1.4, high: 2.9, colors: ["#8c5068", "#80485e"] },
-  { x: 21.6, wide: 2.1, high: 4.2, colors: ["#8a7a40", "#7e703c"] },
-  { x: 24.6, wide: 1.3, high: 2.2, colors: ["#4c5c98", "#44548a"] },
-  { x: 27.2, wide: 1.8, high: 2.7, colors: ["#4a7c78", "#42706e"] },
+  {
+    x: 2.5,
+    wide: 1.5,
+    high: 2.4,
+    colors: ["#5a7a5c", "#527054"],
+    glass: ["#ffd070", "#ffe09a"],
+  },
+  {
+    x: 5.4,
+    wide: 2,
+    high: 3.9,
+    colors: ["#7a5088", "#6e487c"],
+    glass: ["#a8d8ff", "#8ac4ff"],
+  },
+  {
+    x: 8.3,
+    wide: 1.2,
+    high: 1.9,
+    colors: ["#94643c", "#885a38"],
+    glass: ["#ffb060", "#ffc878"],
+  },
+  {
+    x: 11,
+    wide: 2.3,
+    high: 4.4,
+    colors: ["#3c6a86", "#366078"],
+    glass: ["#ffe09a", "#ffcf7a"],
+  },
+  {
+    x: 13.9,
+    wide: 1.4,
+    high: 2.9,
+    colors: ["#8c5068", "#80485e"],
+    glass: ["#c0b0ff", "#d4c8ff"],
+  },
+  {
+    x: 21.6,
+    wide: 2.1,
+    high: 4.2,
+    colors: ["#8a7a40", "#7e703c"],
+    glass: ["#9ae0c0", "#b8f0d4"],
+  },
+  {
+    x: 24.6,
+    wide: 1.3,
+    high: 2.2,
+    colors: ["#4c5c98", "#44548a"],
+    glass: ["#ffd070", "#ffe09a"],
+  },
+  {
+    x: 27.2,
+    wide: 1.8,
+    high: 2.7,
+    colors: ["#4a7c78", "#42706e"],
+    glass: ["#f0a8d0", "#ffc4e0"],
+  },
 ]
 const GAP = { x: 18.5, wide: 1.5, high: 2.1 }
 
-const doorway = (cut: Cutter, { x, wide, high, colors }: Door) => {
+const doorway = (cut: Cutter, { x, wide, high, colors, glass }: Door) => {
   const [middle, floor] = [at(x), at(13)]
   cut(arch(middle, floor, at(wide) + 40, at(high) + 22), {
     colors: TRIM,
@@ -48,11 +98,23 @@ const doorway = (cut: Cutter, { x, wide, high, colors }: Door) => {
     ellipse(middle + at(wide) * 0.32, floor - at(high) * 0.42, 8, 8, 12),
     BRASS,
   )
-  // A small pane over eye height, as somebody might knock
-  cut(ellipse(middle, floor - at(high) * 0.7, 13, 13, 14), {
-    colors: ["#c8a45a", "#d8b46c"],
-    light: 0.56,
-    cut: fan(middle, floor - at(high) * 0.7, 4),
+  // A pane over eye height, as somebody might knock. There is a light on behind it.
+  const [size, eyes] = [at(wide) * 0.29, floor - at(high) * 0.7]
+  cut(ellipse(middle, eyes, size, size, 20), {
+    colors: glass,
+    light: 1,
+    unlit: 0.36,
+    cut: fan(middle, eyes, 6, [size * 0.45]),
+    shines: true,
+    lead: 5,
+  })
+  // It comes out under the door as well.
+  cut(box(middle - at(wide) / 2 + 5, floor - 20, at(wide) - 10, 10), {
+    colors: glass,
+    light: 1.05,
+    unlit: 0.3,
+    cut: strips(0, 44),
+    shines: true,
     lead: 4,
   })
 }
