@@ -680,7 +680,7 @@ const PROUD_STEPS = 40
 /** It fades and comes back this fast while nothing can hurt it, and never flickers. */
 const SAFE_PACE = (Math.PI * 2) / 26
 /** In a heap it stays nearly whole, and its edge tells that nothing can hurt it. */
-const FADES = { usually: 0.3, inHeap: 0.06 }
+const FADES = { usually: 0.2, inHeap: 0.06 }
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
