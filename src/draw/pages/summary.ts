@@ -4,15 +4,19 @@ import type { Legacy } from "@/src/sim/legacy"
 import { quirks } from "@/src/sim/quirks"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Feller } from "@/src/sim/feller"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
+import { whenSized } from "@/src/draw/words"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import type { Atlas } from "./atlas"
 import { createHints } from "./keys"
 import { createOutlook } from "./outlook"
+import { createFeller } from "./feller"
+import { lineOf } from "./felledLines"
 import type { Hands, Page } from "./page"
 import {
   FAMILY_PANES,
@@ -25,7 +29,7 @@ import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createTurner } from "./turner"
-import { createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { CREAM, createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
@@ -39,13 +43,23 @@ const FITTED_SECONDS = 3
 const OPEN = [["empty"]] as const
 const STARS = ["#ffffff", "#ffe27a", "#ffc23e"]
 
+/** How large the mark on the pane of a fallen heir is. */
+const BADGE = 29
+/** The picture of what felled the last one, and the line beside it. */
+const FELLER = 92
+const FELLED_WIDE = 330
+const GAP = 18
+
 type Ancestor = Legacy["family"][number]
 
 /** How many of the oldest have moved up and out of the window, in full rows. */
 const countGone = (count: number) =>
   Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
 
-const createPane = ({ hero, name, hasWon }: Ancestor, pane: number) => {
+const createPane = (
+  { hero, name, hasWon, felledBy }: Ancestor,
+  pane: number,
+) => {
   const { x, y } = placeOfPane(pane)
   const portrait = createPortrait(hero, { width: 108, height: 128, scale: 0.6 })
   portrait.view.y = -9
@@ -70,35 +84,62 @@ const createPane = ({ hero, name, hasWon }: Ancestor, pane: number) => {
     star.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
     view.addChild(star)
   }
+  if (felledBy) {
+    // And what got the others, on a dark pane of its own
+    const mark = new Container({ x: 44, y: -20 })
+    const disc = new Graphics().circle(0, 0, BADGE).fill("#40367c")
+    disc.stroke({ color: INK, width: 4 })
+    mark.addChild(disc, createFeller(felledBy, BADGE * 1.5))
+    view.addChild(mark)
+  }
   return { view, fit: portrait.fit }
 }
 
+/** What felled an heir: its picture, and a line beside it. */
+const createEnd = (by: Feller | null, name: string) => {
+  const line = say(lineOf(by, name), 0, 0, {
+    size: 27,
+    color: CREAM,
+    wrap: FELLED_WIDE,
+    isBare: true,
+  })
+  const view = new Container({ y: 153 })
+  view.addChild(line)
+  if (!by) return view
+  const picture = createFeller(by, FELLER)
+  view.addChild(picture)
+  whenSized(line, () => {
+    const left = -(FELLER + GAP + line.width) / 2
+    picture.x = left + FELLER / 2
+    line.x = left + FELLER + GAP + line.width / 2
+  })
+  return view
+}
+
 /** How it went, on the glass below the hero. */
-const createTale = ({ heir, gold, rooms }: Run) => {
+const createTale = ({ heir, gold, rooms, ending, felledBy }: Run) => {
   const bare = { isBare: true }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   const lit = rooms.filter(({ color }) => color >= 1).length
-  const purse = createPurse(0, 212, 50)
+  const purse = createPurse(0, 256, 42)
   const of = `${heroes[heir.hero].name}, ${quirks[heir.quirk].name}`
   const view = new Container({
     children: [
-      fitTo(say(heir.name, 0, 58, { ...bare, size: 48, color: GOLD }), 450),
-      fitTo(say(of, 0, 104, { ...bare, size: 28, color: SEA }), 450),
+      fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
+      fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
+      ...(ending === "won" ? [] : [createEnd(felledBy, heir.name)]),
+      say(
+        `${seen} of ${rooms.length} rooms seen, ${lit} full of light`,
+        0,
+        215,
+        { ...bare, size: 24, color: PALE },
+      ),
       ...(gold > 0 ? [purse.view] : []),
       say(
         gold > 0 ? "for those who come after" : "Not a coin came back",
         0,
-        gold > 0 ? 262 : 214,
-        { ...bare, size: 26 },
-      ),
-      say(
-        `${seen} of ${rooms.length} rooms seen, ${lit} full of light`,
-        0,
-        150,
-        {
-          ...bare,
-          size: 26,
-        },
+        gold > 0 ? 298 : 262,
+        { ...bare, size: 24, color: PALE },
       ),
     ],
   })
