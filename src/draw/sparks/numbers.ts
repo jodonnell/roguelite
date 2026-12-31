@@ -83,6 +83,8 @@ type Tag = {
   width: number
   /** The greatest part of the foe's health that one of its blows took. */
   share: number
+  /** How many blows it adds up. */
+  blows: number
 }
 
 /** For so long after a blow the next one still adds to its number. */
@@ -95,14 +97,19 @@ const FLY_STEPS = 6
 const SNAP_STEPS = 9
 const GRAVITY = 0.85
 const RAY_STEPS = 15
+/** How much each blow adds to the size, and all of them together. */
+const GROWN_BY = 0.08
+const MOST_GROWN = 0.32
+/** How high it hops when another blow is added. */
+const HOP = 20
 
 /** From this part of a foe's health on, a blow is more than a scratch. */
 const PLAIN_FROM = 0.15
 /** And from this on it is mighty, and its number cracks. */
 const MIGHTY_FROM = 0.4
 
-const QUIET = "#c6cbe8"
-const PLAIN = "#fff1c4"
+const SCRATCH = "#ffffff"
+const PLAIN = "#ffe9a0"
 const MIGHTY = "#ffc928"
 const WHITE = "#ffffff"
 const LOST = "#ff3b30"
@@ -204,6 +211,7 @@ export const createNumbers = (font: string): Numbers => {
       key: "",
       value: 0,
       share: 0,
+      blows: 1,
       way: "burst",
       size,
       snap: 0.5,
@@ -248,13 +256,13 @@ export const createNumbers = (font: string): Numbers => {
       : isMighty
         ? MIGHTY
         : isScratch
-          ? QUIET
+          ? SCRATCH
           : PLAIN
-    const size = hasFelled
-      ? 1.12
-      : isScratch
-        ? 0.56
-        : 0.62 + 0.46 * clamp((share - PLAIN_FROM) / 0.6)
+    // Each blow that is added makes it larger too, but not without end.
+    const blows = (known?.blows ?? 0) + 1
+    const grown = Math.min(MOST_GROWN, (blows - 1) * GROWN_BY)
+    const plain = 0.8 + 0.28 * clamp((share - PLAIN_FROM) / 0.6)
+    const size = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
     const rays = hasFelled
       ? Array.from({ length: RAYS }, (_, i) =>
           partOf(sheet.petal, colors[i % colors.length], {
@@ -275,12 +283,13 @@ export const createNumbers = (font: string): Numbers => {
         key,
         value,
         share,
+        blows,
         // The next blow makes it jump where it is.
         from: known ? placeOf(known, 0) : from,
         to,
         size,
-        snap: hasFelled ? 0.9 : isMighty ? 0.75 : isScratch ? 0.25 : 0.55,
-        tilt: direction * (isScratch ? 0 : 0.07),
+        snap: hasFelled ? 0.9 : isMighty ? 0.75 : 0.6,
+        tilt: direction * 0.07,
         holds: hasFelled || isMighty ? 32 : 24,
       },
       busy,
@@ -297,7 +306,8 @@ export const createNumbers = (font: string): Numbers => {
     const turn = tilt * (1 + 2 * (1 - clamp(age / SNAP_STEPS)))
     const cos = Math.cos(turn) * big
     const sin = Math.sin(turn) * big
-    const rise = way === "rise" ? -age * 0.9 : 0
+    const hop = tag.blows > 1 ? Math.sin(clamp(age / SNAP_STEPS) * Math.PI) : 0
+    const rise = way === "rise" ? -age * 0.9 : -hop * HOP
     const sink = way === "break" ? clamp(age / holds) * 10 : 0
     for (const part of parts) {
       const { particle, x, y } = part
