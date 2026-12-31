@@ -7,6 +7,7 @@ import type { Shows, Tools } from "./show"
 const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
   jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
   chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
+  trove: ["#dfe8ff", "#aebfe8", "#ffd45a"],
   hoard: ["#a45cf0", "#ffd45a", "#6a3ac0"],
 }
 const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
@@ -53,8 +54,8 @@ export const loot = {
   },
   coin(event, { glint, send, corner }) {
     glint(event, 0.8, GOLD[1])
-    const { x, y } = corner()
-    send(event, { x: x + PURSE.x, y: y + PURSE.y })
+    const { x, y, scale } = corner()
+    send(event, { x: x + PURSE.x / scale, y: y + PURSE.y / scale })
   },
   fine(event, { burst, glow, numbers }) {
     const { x, y } = event

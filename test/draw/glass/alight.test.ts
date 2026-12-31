@@ -3,7 +3,7 @@ import {
   AIR_COLUMNS,
   AIR_ROWS,
   CLEAR_AIR,
-  type Painted,
+  type LitGlass,
   STONE,
 } from "@/src/draw/glass/paint"
 
@@ -13,7 +13,7 @@ const MIDDLE = Math.floor(AIR_COLUMNS / 2)
 const ROW = 20
 
 /** A dark room with two panes: light can only come in through the near one. */
-const createRoom = (): Painted => {
+const createRoom = (): LitGlass => {
   const blocks = AIR_COLUMNS * AIR_ROWS
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
@@ -23,8 +23,6 @@ const createRoom = (): Painted => {
     shinePane[block] = NEAR
   }
   return {
-    glass: new Uint8Array(),
-    detail: new Uint8Array(),
     count: 3,
     paneX: Float32Array.of(0, 100, 900),
     paneY: Float32Array.of(0, 100, 100),
@@ -33,11 +31,8 @@ const createRoom = (): Painted => {
     shine,
     shinePane,
     clear: new Float32Array(blocks).fill(CLEAR_AIR),
+    airColumns: AIR_COLUMNS,
     sun: { x: MIDDLE * 12, y: -4000 },
-    window: { x: 100, y: 100 },
-    small: new Uint8Array(),
-    lamps: [],
-    chains: [],
   }
 }
 
@@ -47,7 +42,7 @@ const airBelow = ({ air }: Alight) =>
   air[((ROW + 20) * AIR_COLUMNS + MIDDLE) * 4]
 const stepAll = (alight: Alight) => {
   let steps = 0
-  while (alight.step(true)) steps += 1
+  while (alight.step()) steps += 1
   return steps
 }
 
@@ -60,7 +55,7 @@ test("panes catch light one by one, only as far as it reaches", () => {
   expect(litOf(alight, FAR)).toBe(0)
 
   alight.spread(100, 100, Infinity)
-  while (litOf(alight, FAR) === 0) expect(alight.step(true)).toBe(true)
+  while (litOf(alight, FAR) === 0) expect(alight.step()).toBe(true)
   stepAll(alight)
   expect(litOf(alight, FAR)).toBe(255)
 })
@@ -83,8 +78,8 @@ test("light falls on stone, and only hangs in the empty air", () => {
 test("the panes go out one by one, the nearest last", () => {
   const alight = createAlight(createRoom(), 0)
   alight.settle(100, 100, Infinity)
-  alight.quench(100, 100, 60, 2000)
-  while (litOf(alight, FAR) > 0) expect(alight.step(true)).toBe(true)
+  alight.quench(100, 100, 60)
+  while (litOf(alight, FAR) > 0) expect(alight.step()).toBe(true)
   expect(litOf(alight, NEAR)).toBeGreaterThan(0)
   stepAll(alight)
   expect(litOf(alight, NEAR)).toBe(0)
@@ -103,7 +98,7 @@ test("a flare is over in time, and leaves only what glimmered before", () => {
   let most = 0
   alight.flare(100, 100, 2000, STEPS)
   for (let step = 0; step < STEPS; step += 1) {
-    alight.step(true)
+    alight.step()
     most = Math.max(most, litOf(alight, FAR))
   }
   expect(most).toBeGreaterThan(200)
@@ -120,17 +115,17 @@ test("beams turn with the sun", () => {
   alight.settle(100, 100, 400)
   const before = airBelow(alight)
   alight.turn(3000)
-  expect(alight.step(true)).toBe(true)
+  expect(alight.step()).toBe(true)
   expect(airBelow(alight)).toBeLessThan(before)
   alight.turn(3000)
-  expect(alight.step(true)).toBe(false)
+  expect(alight.step()).toBe(false)
 })
 
 test("nothing is worked out again while nothing changes", () => {
   const alight = createAlight(createRoom(), 0)
-  expect(alight.step(true)).toBe(false)
+  expect(alight.step()).toBe(false)
   alight.settle(100, 100, 400)
-  expect(alight.step(true)).toBe(false)
+  expect(alight.step()).toBe(false)
 })
 
 test("what lasted from the castle before glimmers from the start", () => {

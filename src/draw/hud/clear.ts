@@ -7,7 +7,8 @@ const AROUND = 26
 /** The warning of a foe stands this high over its head. */
 const ABOVE = 96
 
-export type Corner = Readonly<{ x: number; y: number }>
+/** The corner of what is seen of the room, and how large that is. */
+export type Corner = Readonly<{ x: number; y: number; scale: number }>
 
 const isBehind = (
   { hero, rooms, at, shots }: Run,
@@ -16,10 +17,10 @@ const isBehind = (
 ): boolean =>
   [hero, ...rooms[at].foes, ...shots].some(
     ({ x, y, width, height }) =>
-      x + width / 2 + AROUND > box.left + seen.x &&
-      x - width / 2 - AROUND < box.right + seen.x &&
-      y + AROUND > box.top + seen.y &&
-      y - height - ABOVE < box.bottom + seen.y,
+      x + width / 2 + AROUND > seen.x + box.left / seen.scale &&
+      x - width / 2 - AROUND < seen.x + box.right / seen.scale &&
+      y + AROUND > seen.y + box.top / seen.scale &&
+      y - height - ABOVE < seen.y + box.bottom / seen.scale,
   )
 
 /**

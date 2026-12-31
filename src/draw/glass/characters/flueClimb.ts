@@ -186,14 +186,33 @@ export const flueClimb: Character = {
     })
     for (const [row, left, right] of [
       [4, 10, 22],
-      [10, 10, 22],
-      [16, 10, 23],
-      [22, 10, 22],
-      [28, 10, 22],
+      [7, 10, 13],
+      [10, 14, 22],
+      [13, 19, 23],
+      [16, 10, 12],
+      [19, 10, 12],
+      [22, 12, 22],
+      [25, 17, 22],
+      [28, 10, 14],
       [34, 10, 22],
       [40, 7, 25],
     ])
       grate(cut, left, right, row)
+    // Struts under those that hold on to one wall only
+    for (const [row, out, wall] of [
+      [7, 12.4, 10],
+      [10, 15, 22],
+      [13, 19.7, 23],
+      [22, 13, 22],
+      [25, 17.7, 22],
+      [28, 13.3, 10],
+    ]) {
+      const down = Math.min(1.7, Math.abs(wall - out) * 0.6)
+      beam(cut, [out, row + 0.5, wall, row + 0.5 + down], 7, {
+        colors: IRON,
+        light: 0.46,
+      })
+    }
     // Cranes for the kettles, on pins in the wall, and the kettle on one of them
     for (const [row, from] of [
       [43, 20],
@@ -221,6 +240,15 @@ export const flueClimb: Character = {
         lead: 7,
       })
     }
+    // A wall that was built into it, to make the smoke go round
+    slab(cut, [12, 14 + UNDER_LIP, 14, 19], {
+      colors: ["#5a3c4c", "#644452", "#503648"],
+      light: 0.42,
+      cut: bricks(60, 36, 6),
+      lead: 6,
+      inner: 2.6,
+    })
+    slab(cut, [11.9, 18.6, 14.1, 19], { colors: IRON, light: 0.5 })
     // Logs, one on another, each with its rings
     slab(cut, [22, 49 + UNDER_LIP, 27, 52], {
       colors: ["#38242e"],

@@ -7,7 +7,11 @@ import type { Panes } from "./sheet"
  *
  *   glass   the color once it is lit, and how much of the pixel is glass
  *   detail  which way glass and lead slope, right and down, and the number of
- *           the pane in 12 bits
+ *           the pane in 14 bits
+ *
+ * A sheet with holes has two things in the last byte of its glass. Up to the
+ * middle it is lead, and that much of it is there. From there on it is all there,
+ * and that much is glass. It works as the edge of a hole is always lead.
  */
 export type Maps = Readonly<{
   glass: Uint8Array<ArrayBuffer>
@@ -38,6 +42,7 @@ const findLead = (
   fine: number,
   across: number,
   down: number,
+  density: number,
 ) => {
   const lineX = new Float32Array(across * down)
   const lineY = new Float32Array(across * down)
@@ -81,7 +86,7 @@ const findLead = (
       const i = y * across + x
       lineX[i] = sumX / count / fine
       lineY[i] = sumY / count / fine
-      half[i] = wide / 2
+      half[i] = (wide * density) / 2
     }
   }
 
@@ -140,11 +145,27 @@ const soften = (map: Float32Array, across: number, passes: number) => {
   }
 }
 
-export const shade = (panes: Panes, fine: number): Maps => {
+/** Where the sheet is that was cut, and how many pixels go to one of its own. */
+type Frame = Readonly<{ x: number; y: number; density: number }>
+const WHOLE: Frame = { x: 0, y: 0, density: 1 }
+
+/** Whether what is behind can be seen through any of it is told by `hasHoles`. */
+export const shade = (
+  panes: Panes,
+  fine: number,
+  frame = WHOLE,
+  hasHoles = false,
+): Maps => {
   const { ids, width, list } = panes
   const across = width / fine
   const down = panes.height / fine
-  const { lineX, lineY, half, far } = findLead(panes, fine, across, down)
+  const { lineX, lineY, half, far } = findLead(
+    panes,
+    fine,
+    across,
+    down,
+    frame.density,
+  )
   const { low, middle, fine: grain } = noise()
   const glass = new Uint8Array(across * down * 4)
   const detail = new Uint8Array(across * down * 4)
@@ -154,34 +175,39 @@ export const shade = (panes: Panes, fine: number): Maps => {
     return {
       right: Math.cos(angle),
       down: Math.sin(angle),
-      x: scatter(id, 4) * 500 + 4096,
-      y: scatter(id, 5) * 500 + 4096,
+      x: scatter(id, 4) * 500 + 8192,
+      y: scatter(id, 5) * 500 + 8192,
     }
   })
   const slopeX = new Float32Array(across * down)
   const slopeY = new Float32Array(across * down)
   const color = [0, 0, 0]
+  const unit = 1 / frame.density
 
   for (let y = 0; y < down; y += 1) {
     for (let x = 0; x < across; x += 1) {
       const i = y * across + x
       const id = ids[(y * width + x) * fine]
       const pane = list[id]
+      // Far from its edge, a hole is nothing at all.
+      if (hasHoles && pane.isHole && far[i] > 2) continue
       const streak = streaks[id]
+      const atX = frame.x + x * unit
+      const atY = frame.y + y * unit
       const toX = x + 0.5 - lineX[i]
       const toY = y + 0.5 - lineY[i]
       const length = Math.hypot(toX, toY) || 1
-      const out = far[i]
+      const out = far[i] * unit
 
-      const along = x * streak.right + y * streak.down
-      const aside = y * streak.right - x * streak.down
+      const along = atX * streak.right + atY * streak.down
+      const aside = atY * streak.right - atX * streak.down
       const streaked = cloudAt(
         middle,
         along * 0.35 + streak.x,
         aside * 1.5 + streak.y,
       )
-      const cloudy = cloudAt(low, x * 1.1 + streak.x, y * 1.1 + streak.y)
-      const grainy = cloudAt(grain, x + streak.x, y + streak.y)
+      const cloudy = cloudAt(low, atX * 1.1 + streak.x, atY * 1.1 + streak.y)
+      const grainy = cloudAt(grain, atX + streak.x, atY + streak.y)
       const { even } = pane
       let uneven =
         1 +
@@ -198,7 +224,7 @@ export const shade = (panes: Panes, fine: number): Maps => {
         ? 0.35 * (0.5 - (0.5 * (toX + toY)) / (Math.abs(toX) + Math.abs(toY)))
         : 0
       const light = pane.light * (uneven * edge + bevel)
-      const clear = clamp(out + 0.5)
+      const clear = clamp(far[i] + 0.5)
       const wide = half[i] > 0 ? half[i] : 1
       const shine = Math.max(0, -(toX * 0.6 + toY * 0.8) / wide)
       const lead = 0.05 + 0.13 * Math.min(1, shine) ** 2
@@ -215,7 +241,11 @@ export const shade = (panes: Panes, fine: number): Maps => {
         const vivid = grey + (color[part] - grey) * SATURATION
         glass[to + part] = 255 * clamp(vivid)
       }
-      glass[to + 3] = 255 * clear
+      glass[to + 3] = !hasHoles
+        ? 255 * clear
+        : pane.isHole
+          ? 127 * (1 - clear)
+          : 128 + 127 * clear
 
       const isLead = out < 0
       const slope = isLead

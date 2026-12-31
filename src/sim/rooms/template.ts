@@ -11,6 +11,7 @@ import {
   SCREEN_ROWS,
   SCREEN_WIDTH,
 } from "@/src/sim/grid"
+import type { TrapPlan } from "@/src/sim/traps/trap"
 
 /*
  * A room is drawn as a picture. A screen of it is 32 by 18 marks, and it may be up
@@ -18,7 +19,7 @@ import {
  *
  *   .  empty            L R T B  a door at the left, right, top or bottom edge
  *   #  solid            @        where a new heir comes in
- *   -  platform         o $      a jar, a chest
+ *   -  platform         o $ *    a jar, a chest, a trove that wakes what guards it
  *   0 to 9          what `furniture` says: a piece that can be played with
  *   ^  spikes           others   a foe, by the mark in its file
  *   ~  leaf: a platform that gives way for a while when it is stood on. All
@@ -40,7 +41,7 @@ import {
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-export type Kind = "start" | "hall" | "treasure" | "boss"
+export type Kind = "start" | "hall" | "treasure" | "trap" | "boss"
 
 type Words = Readonly<Record<string, string>>
 /** A picture, and what marks of its own in it are to be drawn as. */
@@ -60,7 +61,11 @@ export type RoomTemplate = Picture &
     tale?: string
     /** Which piece of furniture each number in the picture is. */
     furniture?: Readonly<Record<number, FurnitureName>>
+    /** What the castle itself does in it: see `src/sim/traps/`. */
+    traps?: readonly TrapPlan[]
   }>
+
+export const trapsOf = ({ traps = [] }: RoomTemplate) => traps
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]
@@ -75,7 +80,7 @@ export type Screen = Readonly<{ column: number; row: number }>
 export type Door = Readonly<{ side: Side; screen: Screen; box: Box }>
 
 /** A platform that is drawn as what it says, in cells. */
-export type Ledge = Readonly<{
+type Ledge = Readonly<{
   word: string
   column: number
   row: number
