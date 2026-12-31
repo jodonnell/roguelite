@@ -42,6 +42,7 @@ import { thimbles } from "./thimbles"
 import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
+import { fuse } from "./fuse"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -58,6 +59,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   diary,
   doorstop,
   drawer,
+  fuse,
   honeyPlug,
   inkNib,
   jelly,

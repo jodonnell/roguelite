@@ -14,6 +14,9 @@ const asItIs: Pose = () => {}
 
 /** How else furniture may come to rest, once somebody has played with it. */
 const POSES: Partial<Record<FurnitureName, Pose>> = {
+  fuse: (piece) => {
+    piece.state = "hangs"
+  },
   bud: (piece) => {
     piece.state = "open"
   },

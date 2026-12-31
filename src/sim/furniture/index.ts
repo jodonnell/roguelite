@@ -41,6 +41,7 @@ import { thimbles } from "./thimbles"
 import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
+import { fuse } from "./fuse"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -57,6 +58,7 @@ export const furniture = {
   diary,
   doorstop,
   drawer,
+  fuse,
   honeyPlug,
   inkNib,
   jelly,
