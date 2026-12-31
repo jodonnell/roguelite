@@ -1,14 +1,24 @@
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import { windOf } from "@/src/sim/heroes/knacks/miller"
+import {
+  isWaiting,
+  type Stage,
+  stageNow,
+  waitsOf,
+} from "@/src/sim/heroes/styles/miller"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, followThrough, overshoot } from "../pose"
 import {
   aim,
+  blend,
   type Change,
   type Clock,
+  CUT_AHEAD,
+  cutOf,
   fallenWith,
   hold,
   holdBoth,
@@ -173,8 +183,141 @@ const throwing = ({ hero }: Run): Change => {
   return { bodyTurn: 0.12, bodyX: 6, nearHandX: 108, nearHandY: -88 }
 }
 
+/** The stone drawn back flat before his belly, to push it ahead. */
+const pulledIn: Change = {
+  lean: -0.08,
+  bodyX: -14,
+  bodyY: 5,
+  bodyTurn: -0.08,
+  ...holdBoth(-44, -56, -0.02),
+}
+/** All the way up, until he nearly falls over backwards. */
+const raised: Change = {
+  lean: -0.16,
+  tall: 1.07,
+  bodyTurn: -0.14,
+  helmTurn: 0.08,
+  ...holdBoth(-8, -130, -2.2),
+}
+/** So far behind him that the stone is by the ground again, and he on his heels. */
+const wound: Change = {
+  lean: -0.26,
+  tall: 0.9,
+  bodyX: -10,
+  bodyY: 12,
+  bodyTurn: -0.24,
+  helmTurn: 0.3,
+  ...holdBoth(-20, -118, -3.1),
+}
+
+/** It goes up for as long as he holds it, and trembles when it can't go further. */
+const heldPose = ({ hero, stats }: Run, time: number): Change => {
+  const { heave: up, quake: full } = waitsOf(stats)
+  if (hero.charge < up) return blend(pulledIn, raised, hero.charge / up)
+  const part = Math.min(1, (hero.charge - up) / (full - up))
+  const pose = blend(raised, wound, part)
+  const tremble = Math.sin(time * 2.1) * (part < 1 ? part * 0.4 : 1)
+  return {
+    ...pose,
+    bodyX: (pose.bodyX ?? 0) + tremble * 2,
+    weaponTurn: (pose.weaponTurn ?? 0) + tremble * 0.03,
+  }
+}
+
+const letGo: Record<Stage, Change> = {
+  shove: {
+    lean: 0.16,
+    bodyX: 10,
+    bodyY: 6,
+    bodyTurn: 0.05,
+    ...holdBoth(6, -58, -0.12),
+  },
+  heave: {
+    lean: 0.18,
+    tall: 0.86,
+    bodyX: 8,
+    bodyY: 6,
+    bodyTurn: 0.14,
+    ...holdBoth(58, -72, -0.24),
+  },
+  quake: {
+    lean: 0.3,
+    tall: 0.82,
+    bodyX: 12,
+    bodyY: 16,
+    bodyTurn: 0.2,
+    helmTurn: -0.2,
+    ...holdBoth(54, -70, 0.1),
+  },
+}
+/** For this part of the rest after a quake he only leans on the stick. */
+const SUNK = 0.55
+
+/** With his own stone: how far he holds it back, and how he lets go. */
+const striking = (run: Run, stage: Stage, { stride, time }: Clock) => {
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
+  const legs = !hero.isGrounded
+    ? dangling
+    : Math.abs(hero.vx) > 1 && stage === "shove"
+      ? legsOf(running(stride))
+      : braced
+  const key = `${stage} ${hero.swings}`
+  const cutting = cutOf(run)
+  if (cutting) {
+    const { at, steps } = cutting
+    const cut = aim(`cut ${key}`, steps, heave, letGo[stage], legs)
+    return { ...cut, at: at + CUT_AHEAD, isLong: true }
+  }
+  if (swingPhase(hero, stats) === "windup") {
+    const walks = hero.isGrounded && Math.abs(hero.vx) > 1
+    const steps = walks ? legsOf(running(stride)) : legs
+    const pose = heldPose(run, time)
+    return aim(`held ${hero.swings}`, stats.windup, easeOut, pose, steps)
+  }
+  const rested = hero.moveSteps - stats.windup - stats.active
+  if (stage === "quake" && rested < stats.recovery * SUNK) {
+    return aim(`sunk ${hero.swings}`, 5, overshoot, sunk)
+  }
+  return aim(`rest ${key}`, stats.recovery, followThrough, idle(0), legs)
+}
+
+/** How high he sits on the stone as it rolls, and where its middle is then. */
+const SEAT = -44
+const HUB = { x: 6, y: -STONE_SIZE }
+const STICK_TURN = 1.95
+
+/** He sits on it, holds on to the stick, and his feet run along. */
+const rolling = ({ hero }: Run, { time }: Clock): Change => {
+  const wobble = Math.sin(time * 0.55) * 0.05
+  const turn = STICK_TURN + wobble
+  const x = HUB.x - Math.cos(turn) * STONE_AT
+  const y = HUB.y - SEAT - Math.sin(turn) * STONE_AT
+  const paddle = Math.sin(time * 0.8)
+  const isUp = hero.isGrounded ? 0 : 1
+  return {
+    y: SEAT,
+    tall: 0.9,
+    bodyY: 6,
+    bodyTurn: 0.1 + wobble,
+    helmTurn: -0.1 - wobble,
+    ...holdBoth(x, y, turn),
+    nearLegX: 34 + paddle * 12,
+    nearLegY: 10 - isUp * 14,
+    nearLegTurn: -0.5 - paddle * 0.5,
+    farLegX: -34 - paddle * 12,
+    farLegY: 8 - isUp * 12,
+    farLegTurn: 0.7 - paddle * 0.5,
+  }
+}
+
 const byKnack = (run: Run, clock: Clock) => {
   const { hero } = run
+  const stage = stageNow(run)
+  if (stage) return striking(run, stage, clock)
+  if (hero.move === "dash" && run.stats.ownDash === "miller") {
+    return aim("rolling", 4, overshoot, rolling(run, clock))
+  }
   const { knack, move } = hero
   if (knack?.of !== "miller") return null
   const { turning, sinceThrow } = knack
@@ -196,19 +339,31 @@ const byKnack = (run: Run, clock: Clock) => {
   return aim("throwing", 5, overshoot, pose)
 }
 
+const idle = (time: number): Change => {
+  const breath = Math.sin(time * 0.045)
+  return {
+    bodyY: 2 + breath * 2.5,
+    nearLegX: 26,
+    farLegX: -26,
+    ...hold(84, -58 + breath * 2, -1.34 + breath * 0.02),
+    farHandX: -56,
+    farHandY: -46 + breath * 2,
+  }
+}
+/** The stone sinks into the ground, and he leans on the stick. */
+const sunk: Change = {
+  bodyY: 14,
+  lean: -0.04,
+  nearLegX: 36,
+  nearLegTurn: -0.5,
+  farLegX: -34,
+  farLegTurn: 0.4,
+  ...holdBoth(52, -112, 0.72),
+}
+
 const moves: Partial<Moves> = {
   knack: byKnack,
-  idle: (time) => {
-    const breath = Math.sin(time * 0.045)
-    return {
-      bodyY: 2 + breath * 2.5,
-      nearLegX: 26,
-      farLegX: -26,
-      ...hold(84, -58 + breath * 2, -1.34 + breath * 0.02),
-      farHandX: -56,
-      farHandY: -46 + breath * 2,
-    }
-  },
+  idle,
   running,
   stride: 140,
   // The stone pulls it back on the way up, and lifts it on the way down.
@@ -316,16 +471,7 @@ const moves: Partial<Moves> = {
     farLegTurn: 0.6,
     ...holdBoth(6, -58, Math.PI / 2),
   },
-  // The stone sinks into the ground, and he leans on the stick.
-  slammed: {
-    bodyY: 14,
-    lean: -0.04,
-    nearLegX: 36,
-    nearLegTurn: -0.5,
-    farLegX: -34,
-    farLegTurn: 0.4,
-    ...holdBoth(52, -112, 0.72),
-  },
+  slammed: sunk,
   // The stone stands on its edge.
   fallen: fallenWith([52, -15, -0.285], undefined, 0.22),
   // Up with the stone, like a cup that he has won.
@@ -351,14 +497,20 @@ const moves: Partial<Moves> = {
   boredSteps: 170,
 }
 
+/** What he would strike with if he let go now. */
+const GLOWS: Record<Stage, number> = { shove: 0, heave: 0.35, quake: 1 }
+
 /** A big man with a beard like a fire, and a millstone on a stick. */
 export const miller: HeroGlass = {
   moves,
   // It glows as he holds on to it, until it turns.
   weaponGlow: {
     color: "#ffdf9a",
-    much: ({ hero: { knack } }) =>
-      knack?.of === "miller" ? windOf(knack) * 0.9 : 0,
+    much(run) {
+      const { knack } = run.hero
+      if (isWaiting(run)) return GLOWS[stageNow(run) ?? "shove"]
+      return knack?.of === "miller" ? windOf(knack) * 0.9 : 0
+    },
   },
   isArmInFront: true,
   anatomy: {

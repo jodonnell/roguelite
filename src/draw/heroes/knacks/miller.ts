@@ -7,6 +7,7 @@ import {
   THIN_STEPS,
 } from "@/src/sim/flour"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
+import { QUAKE_REACH } from "@/src/sim/juggernaut"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, THUMP_REACH } from "@/src/sim/stone"
 import { placeOf } from "../../between"
@@ -18,9 +19,11 @@ import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
 import { createPromise } from "../../flour/promise"
 import { createWake } from "../../flour/wake"
+import { createWheel } from "../../flour/wheel"
 import type { KnackLook } from "./look"
 
 const FLOUR = ["#fff6e2", "#f3dfc4", "#e4e6f2"]
+const STONES = ["#a9b6c4", "#bcc8d4", "#7f8c9c"]
 const SPARKS = ["#fff6c8", "#ffd45a", "#ffffff"]
 
 /** Whether the stone runs along the ground just now, and strikes sparks there. */
@@ -44,6 +47,7 @@ export const miller: KnackLook = {
     const blooms = createBlooms()
     const dust = createDust()
     const gauge = createGauge()
+    const wheel = createWheel()
     let time = 0
     let isStill = false
 
@@ -106,6 +110,50 @@ export const miller: KnackLook = {
           })
           break
         }
+        case "wound":
+        case "full": {
+          // Where the stone is, over his head or behind him.
+          const isFull = what === "full"
+          const at = isFull
+            ? { x: x - run.hero.facing * 110, y: y - 70 }
+            : { x: x - run.hero.facing * 60, y: y - 190 }
+          sparks.crack(at, { reach: isFull ? 84 : 46, colors: SPARKS })
+          sparks.glow(at, isFull ? 170 : 90, "#a87f30")
+          if (isFull) dust.skirt(x, y, 90)
+          break
+        }
+        case "quake":
+          dust.skirt(run.hero.x, y, QUAKE_REACH)
+          sparks.crack({ x, y: y - 12 }, { reach: 150, colors: SPARKS })
+          sparks.burst(event, {
+            count: 22,
+            inFront: 6,
+            colors: STONES,
+            vy: -11,
+            speed: 11,
+            size: 26,
+            gravity: 0.6,
+            life: 38,
+          })
+          break
+        case "crash": {
+          const at = { x: x + run.hero.facing * 40, y: y - 50 }
+          sparks.crack(at, { reach: 70, colors: SPARKS })
+          sparks.burst(at, {
+            count: 10,
+            colors: STONES,
+            vx: -run.hero.facing * 6,
+            vy: -5,
+            speed: 6,
+            size: 20,
+            gravity: 0.5,
+            life: 26,
+          })
+          break
+        }
+        case "bowled":
+          sparks.crack(event, { reach: 80, colors: SPARKS })
+          break
         case "thump":
           dust.skirt(x, y, THUMP_REACH)
           sparks.burst(event, {
@@ -156,6 +204,19 @@ export const miller: KnackLook = {
       })
     }
 
+    /** Dust behind the stone as he rolls, and behind whoever he has thrown. */
+    const trail = ({ hero }: Run, { hurled }: MillerKnack) => {
+      const isDusty = hero.isGrounded && Math.abs(hero.vx) > 5
+      if (wheel.view.visible && isDusty && time % 3 === 0) {
+        const at = { x: hero.x - hero.facing * 34, y: hero.y - 10 }
+        dust.puff({ ...at, vx: -hero.vx / 6, vy: -1.5, size: 15, life: 20 })
+      }
+      for (const { x, y, vx, height } of time % 2 === 0 ? hurled : []) {
+        const at = { x: x - vx, y: y - height / 2 }
+        dust.puff({ ...at, vx: vx / 5, vy: -0.5, size: 18, life: 14 })
+      }
+    }
+
     /** A cloud trails after itself as it flies, and falls as it gets thin. */
     const shed = ({ clouds: all }: MillerKnack) => {
       for (const { x, y, vx, vy, reach, age, id } of all) {
@@ -194,7 +255,7 @@ export const miller: KnackLook = {
           dust.view,
         ],
       }),
-      before: new Container(),
+      before: new Container({ children: [wheel.view] }),
       gauge: gauge.view,
       step(run) {
         const { knack } = run.hero
@@ -216,6 +277,9 @@ export const miller: KnackLook = {
         time += 1
         promise.step(run)
         wake.step(run.hero, knack.turning)
+        const { move } = run.hero
+        wheel.step(run.hero, move === "dash" && run.stats.ownDash === "miller")
+        trail(run, knack)
         spray(run, knack)
         shed(knack)
         dust.step()
@@ -231,6 +295,7 @@ export const miller: KnackLook = {
         const { x, y } = placeOf(run.hero, now)
         promise.draw(run, x, y)
         wake.draw()
+        wheel.draw(x, y, run.hero.facing)
         blooms.draw(now)
         dust.draw(now)
         gauge.draw(knack)

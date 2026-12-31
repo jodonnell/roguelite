@@ -475,7 +475,7 @@ const smooth = (from: number, to: number, value: number) => {
   return part * part * (3 - 2 * part)
 }
 
-const blend = (from: Change, to: Change, part: number): Change => {
+export const blend = (from: Change, to: Change, part: number): Change => {
   const names = Object.keys({ ...from, ...to }) as HeroNumber[]
   return Object.fromEntries(
     names.map((name) => {
@@ -489,7 +489,7 @@ const blend = (from: Change, to: Change, part: number): Change => {
  * A blow that lands holds everything still in the first step that cuts. The
  * blade is this many steps ahead, so that it is seen on what it hits.
  */
-const CUT_AHEAD = 1.5
+export const CUT_AHEAD = 1.5
 
 export type Clock = Readonly<{
   time: number
