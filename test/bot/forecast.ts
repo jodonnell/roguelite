@@ -105,10 +105,11 @@ export const forecast = (
   const hero: Hero = { ...run.hero, knack, craft, safeSteps: 1e9 }
   const here = run.rooms[run.at]
   const hasTraps = here.traps.length > 0
+  const isChanged = hasTraps || sight.foes.some(({ kind }) => kind === "rubric")
   const room: Room = {
     ...here,
-    // Traps change it, and they are seen as they are now.
-    grid: hasTraps ? here.grid.map((row) => [...row]) : here.grid,
+    // Traps and a Rubric change it, and they are seen as they are now.
+    grid: isChanged ? here.grid.map((row) => [...row]) : here.grid,
     traps: structuredClone(here.traps),
     props: here.props.map((prop) => ({ ...prop })),
     // Foes hit each other too. One that would fall leaves nothing in the real room.

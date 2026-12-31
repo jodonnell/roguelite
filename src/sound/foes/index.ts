@@ -7,6 +7,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
 import { crumbailiff } from "./crumbailiff"
 import { dandelord } from "./dandelord"
@@ -29,6 +30,7 @@ import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
+import { rubric } from "./rubric"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -47,6 +49,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   biter,
   buttress,
   candleback,
+  circumspect,
   cousin,
   crumbailiff,
   dandelord,
@@ -68,6 +71,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   overdue,
   pewter,
   puddlewick,
+  rubric,
   slipsmith,
   sloshpot,
   stenotaph,

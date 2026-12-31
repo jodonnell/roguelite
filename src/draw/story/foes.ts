@@ -52,6 +52,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It had five eyes, and didn't see that coming.",
     "Let sleeping potatoes lie, somebody had told %.",
   ],
+  circumspect: [
+    "The Circumspect had come full circle.",
+    "It had always kept its distance. % hadn't.",
+    "There was no point left in it.",
+  ],
   gavelkind: [
     "The Gavelkind was overruled.",
     "% appealed, and was heard.",
@@ -111,6 +116,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Yolkel wanted to be just like %. It was, briefly.",
     "It came out of its shell in the end.",
     "Sunny side up. It would have liked that.",
+  ],
+  rubric: [
+    "The Rubric rubbed % up the wrong way.",
+    "It was a mistake, and it was rubbed out.",
+    "Nothing was left of it but crumbs.",
   ],
   slipsmith: [
     "The Slipsmith slipped up.",

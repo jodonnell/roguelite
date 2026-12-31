@@ -58,6 +58,7 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
+import { stepRubbed } from "./rubbed"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
@@ -413,6 +414,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepCraft(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
+  stepRubbed(run)
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)

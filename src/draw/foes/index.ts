@@ -3,6 +3,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
 import type { FoeGlass } from "./figure"
 import { dandelord } from "./dandelord"
@@ -25,6 +26,7 @@ import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
+import { rubric } from "./rubric"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -38,6 +40,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   biter,
   buttress,
   candleback,
+  circumspect,
   cousin,
   dandelord,
   crumbailiff,
@@ -59,6 +62,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   overdue,
   pewter,
   puddlewick,
+  rubric,
   slipsmith,
   sloshpot,
   stenotaph,

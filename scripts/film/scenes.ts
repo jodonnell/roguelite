@@ -364,6 +364,44 @@ const break_ = (kind: PropName, hits: number) =>
     steps: 34 * hits + 84,
   })
 
+/** A circle is drawn in the hall of the pages. */
+const circle = (press: Press, hasFriend = false) =>
+  inRoom({
+    room: "tornDays",
+    part: 4,
+    column: 8,
+    floor: 34,
+    stage(run) {
+      alone(run)
+      put(run, "circumspect", { away: 6, health: 34 })
+      if (!hasFriend) return
+      put(run, "candleback", { away: 13, health: 40 })
+      run.hero.x += 2 * CELL
+    },
+    press,
+    steps: 290,
+  })
+
+/** A ledge that isn't to be there for long. */
+const ledge = (press: Press) =>
+  inRoom({
+    room: "writingMachine",
+    part: 4,
+    column: 16,
+    floor: 10,
+    stage(run) {
+      alone(run)
+      const foe = put(run, "rubric", { away: 6, health: 38 })
+      foe.y = foe.wasY = 14 * CELL
+      foe.x = foe.wasX = 23 * CELL
+      run.hero.x = 20 * CELL
+      // It isn't to fall asleep there.
+      run.heir = { ...run.heir, quirk: "storyteller" }
+    },
+    press,
+    steps: 330,
+  })
+
 /** The doorward at each of his doors, among foes that take a lot. */
 const atDoor = (
   find: FindName | null,
@@ -1152,6 +1190,27 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         run.hero.health = 1
       },
       steps: 112,
+    }),
+  /** The foes that only the last part has: one goes in to it, and one stays where it is. */
+  "circumspect-in": () =>
+    circle((at) => ({
+      right: at > 78 && at < 98,
+      attack: at > 176 && at % 24 < 3,
+    })),
+  "circumspect-friend": () => circle(() => ({}), true),
+  /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
+  "rubric-drop": () => ledge(() => ({})),
+  "rubric-over": () =>
+    ledge((at, { rooms, at: here, hero }) => {
+      const [foe] = rooms[here].foes
+      if (!foe) return {}
+      const far = hero.x - foe.x
+      const isDown = foe.attack === "flat"
+      return {
+        jump: foe.mood === "strike" && Math.abs(far) < 250,
+        left: isDown && (far > 90 || foe.moodSteps < 6),
+        attack: isDown && foe.moodSteps > 8 && at % 24 < 3,
+      }
     }),
   chest: () => break_("chest", 3),
   trove: () => break_("trove", 5),

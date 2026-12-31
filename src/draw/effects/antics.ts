@@ -21,6 +21,7 @@ const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
 const SHUSH = ["#fff0cc", "#a9b4ff"]
+const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -323,6 +324,23 @@ const antics: Readonly<
     wakes(at, { ring, burst }) {
       ring(at, 70, INK_COLORS, 12)
       burst(at, { count: 6, colors: INK_COLORS, vy: -6, speed: 4, size: 14 })
+    },
+  },
+  rubric: {
+    rubs(at, { burst, dust }) {
+      const from = { x: at.x, y: at.y - 6 }
+      burst(from, { count: 3, colors: CRUMBS, vy: -5, speed: 4, size: 14 })
+      dust(from, { count: 2, speed: 3, size: 18 })
+    },
+    hops: (at, { dust }) => dust(at, { count: 4, speed: 5, size: 18 }),
+    aghast(at, { say }) {
+      say("oh.", { x: at.x, y: at.y - 104 }, { color: CRUMBS[1], size: 0.85 })
+    },
+    flops(at, { burst, dust, ring, shakeBy }) {
+      ring(at, 70, CRUMBS, 10)
+      burst(at, { count: 7, colors: CRUMBS, vy: -7, speed: 6, size: 17 })
+      dust(at, { count: 7, speed: 7, size: 24 })
+      shakeBy(5)
     },
   },
   slipsmith: {

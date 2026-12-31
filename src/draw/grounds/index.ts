@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
+import { circumspect } from "./circumspect"
 import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
 import { hushpuppet } from "./hushpuppet"
@@ -9,17 +10,20 @@ import type { Ground } from "./ground"
 import { drawOil } from "./oil"
 import { inglecrook } from "./inglecrook"
 import { pewter } from "./pewter"
+import { rubric } from "./rubric"
 import { slipsmith } from "./slipsmith"
 import { yolkel } from "./yolkel"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
+  circumspect,
   crumbailiff,
   gavelkind,
   inglecrook,
   hushpuppet,
   lumbago,
   pewter,
+  rubric,
   slipsmith,
   yolkel,
 }
