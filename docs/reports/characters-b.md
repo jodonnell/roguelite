@@ -60,6 +60,23 @@ All of these are pushed as `furniture` events, and share one plain sound for now
 
 `claude/characters-a` is merged in, as these rooms need its furniture, so its nine rooms come along. `claude/depth` isn't.
 
+## A round of the tester through all furniture
+
+`test/tester/furnished.test.ts` plays with the furniture of each room, once per room in the check and as often as wanted with
+`SOAK` and `FROM`. In the last 486 runs through 27 rooms it found nothing. Until then it found, and this is mended:
+
+- **The rose** spilled its gold without telling anybody.
+- **The harbor:** a slope lay on a hatch, so a jump up through it ended inside of the slope. All rooms are tested for that now.
+- **The gallery:** two doors in the ceiling of one screen counted as one, 26 cells wide, and one could come in inside of stone.
+  It has one there now. This is tested for all rooms too.
+- **The porch:** a head that slipped past a corner got into a slanting ceiling. That was in `sim/body.ts`, and only there is it
+  different: nothing else about moving has changed.
+- **`test/tester/watch.ts`** wrongly told of foes that fall just as the hero leaves, of finds that last for good, and of finds that
+  cost health.
+
+Left as it is, since it isn't my room: in `eggTimer` the sand rises until who stands at its edge, near column 26, has 6 pixels of
+the head in stone (`SOAK=1 FROM=3001`). One cell less of wall on either side, in the row over the platform in the middle, is enough.
+
 ## For others
 
 - **`claude/space`:** a slope that ends right at an edge throws the hero back up, again and again. My rooms have a flat cell there.
