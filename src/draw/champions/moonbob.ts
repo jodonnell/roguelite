@@ -1,4 +1,4 @@
-import { dress, gem, GOLD, PEARL } from "./dress"
+import { dress, gem, gilded, GOLD, PEARL } from "./dress"
 
 const SILVER = "#c8d4f4"
 const RAYS = 16
@@ -6,12 +6,12 @@ const RAYS = 16
 /** An old moon of silver, with a ring of rays, and a diadem that slips. */
 export const moonbob = dress("moonbob", {
   colors: {
-    "#e39a35": SILVER,
-    "#d08a2e": "#a4b0e0",
-    "#ffcf4a": "#eef2ff",
-    "#3a4fc0": "#6a34a8",
-    "#2f3a9a": "#4a2480",
-    "#4a4ad0": "#8a48c8",
+    "#d88a2c": SILVER,
+    "#fff0a0": "#fdf6e0",
+    "#8a3a34": "#5a4ab0",
+    "#2c3fb4": "#6a2ca8",
+    "#6aa8ff": "#d08aff",
+    "#160c50": "#260a50",
   },
   parts: {
     rays: {
@@ -31,8 +31,9 @@ export const moonbob = dress("moonbob", {
           ],
           colors: [i % 2 ? SILVER : GOLD],
           isSharp: true,
-          light: 1.35,
+          light: 1.2,
           outer: 4.5,
+          painted: i % 2 ? { deep: "#4a3a9a", high: "#fdf6e0" } : gilded(),
         }
       }),
     },
@@ -45,11 +46,11 @@ export const moonbob = dress("moonbob", {
           points: [
             -36, 6, -30, -10, -14, -8, -2, -28, 10, -9, 26, -10, 34, 6, 0, -2,
           ],
-          colors: [GOLD, "#ffe890", GOLD],
+          colors: [GOLD],
           isSharp: true,
-          light: 1.4,
+          light: 1.2,
           outer: 4,
-          cut: (x) => Math.floor((x + 36) / 24),
+          painted: gilded(),
         },
         gem(-1, -11, 5.5, "#5ad8d0"),
         gem(-29, -11, 4, PEARL),
@@ -61,5 +62,6 @@ export const moonbob = dress("moonbob", {
     rest: { pose: { diadem: { turn: 0.3, y: 6, x: 6 } } },
   },
   fits: 0.93,
-  splinters: [SILVER, "#ffe9a0", "#8a48c8", GOLD, "#ffffff"],
+  glow: { color: "#8a5ae8", floor: "#d8d0ff" },
+  splinters: [SILVER, "#ffe9a0", "#8a48c8", GOLD, "#fdf6e0"],
 })
