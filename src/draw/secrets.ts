@@ -170,6 +170,8 @@ const READS = 90
 /** The name of a room is in the same place, and first. */
 const NAME_STEPS = 200
 const PAGE = { y: 226, size: 0.4, words: 412 }
+/** It is lower by this while the hero is in the upper half, so as not to hide it. */
+const LOWER = { by: 488, over: 620 }
 
 /** What a new pane tells: where it belongs, and a line of the story. */
 const createPage = () => {
@@ -199,10 +201,12 @@ const createPage = () => {
   let sinceRoom = Infinity
   let shown: Run | null = null
   let from = { x: 0, y: 0 }
+  let down = 0
 
   const tell = (event: Gained, run: Run, corner: Corner) => {
     told = event
     steps = 0
+    down = run.hero.y - corner.y < LOWER.over ? LOWER.by : 0
     if (!rose) {
       rose = createRose()
       rose.view.position.set(STAGE_WIDTH / 2, PAGE.y)
@@ -260,7 +264,7 @@ const createPage = () => {
       const goes = Math.min(1, (FLIES + STAYS + GOES - time) / GOES)
       const comes = Math.min(1, time / 18)
       page.alpha = Math.min(comes, goes)
-      page.y = -(1 - comes) * 20 - (1 - goes) * 14
+      page.y = down - (1 - comes) * 20 - (1 - goes) * 14
       for (const [i, text] of [title, line, count].entries()) {
         const from = isLast ? 20 : FLIES - 8
         text.alpha = Math.max(0, Math.min(1, (time - from - i * 14) / 22))
@@ -281,7 +285,7 @@ const createPage = () => {
       const part = lands * lands * (3 - 2 * lands)
       flying.position.set(
         mix(from.x, STAGE_WIDTH / 2 + goal.x * PAGE.size, part),
-        mix(from.y, PAGE.y + goal.y * PAGE.size, part) -
+        mix(from.y, down + PAGE.y + goal.y * PAGE.size, part) -
           Math.sin(part * Math.PI) * 60,
       )
       flying.scale.set(
