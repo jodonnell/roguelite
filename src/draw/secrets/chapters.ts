@@ -69,6 +69,24 @@ const figures: Readonly<Record<SecretName, Glass>> = {
       GOLD,
     ),
   ],
+  // Eyes in the dark, all of them curious
+  shyShutters: [
+    [-28, -20, 13],
+    [6, -30, 9],
+    [30, -4, 14],
+    [-8, 14, 16],
+    [-38, 26, 8],
+    [24, 34, 10],
+  ].flatMap(([x, y, r]) => [
+    pane(ellipse(x, y, r * 1.3, r, 14), ["#ffe58a", "#fff0b0"], {
+      light: 1.25,
+      cut: (px) => (px < x ? 0 : 1),
+    }),
+    pane(ellipse(x + 2, y, r * 0.4, r * 0.62, 10), ["#3a2458"], {
+      light: 0.4,
+      outer: 1.6,
+    }),
+  ]),
   // Two who dance, around a drum
   sleepyDrum: [
     pane(
@@ -141,6 +159,7 @@ const figures: Readonly<Record<SecretName, Glass>> = {
 const GROUNDS: Readonly<Record<SecretName, readonly string[]>> = {
   inTurn: ["#8a4a8c", "#9c589c", "#7a407c"],
   strayKey: ["#2f7a94", "#3c8ca6", "#286a84"],
+  shyShutters: ["#3a2a6a", "#46347c", "#30225c"],
   sleepyDrum: ["#5c3c8c", "#6c489c", "#4e327c"],
   pinwheels: ["#3a6ab0", "#487cc4", "#305c9c"],
   politeKnight: ["#3f7a5c", "#4c8c6a", "#346a4e"],

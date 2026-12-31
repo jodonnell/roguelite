@@ -4,6 +4,7 @@ import type { SecretName } from "./names"
 import { pinwheels } from "./pinwheels"
 import { politeKnight } from "./politeKnight"
 import type { SecretKind } from "./secret"
+import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 
@@ -14,6 +15,7 @@ import { strayKey } from "./strayKey"
 export const secrets: Readonly<Record<SecretName, SecretKind>> = {
   inTurn,
   strayKey,
+  shyShutters,
   sleepyDrum,
   pinwheels,
   politeKnight,

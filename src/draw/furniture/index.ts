@@ -40,6 +40,7 @@ import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
 import { pinwheel } from "./pinwheel"
 import { politeKnight } from "./politeKnight"
+import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 
@@ -75,6 +76,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   readingPile,
   rose,
   sand,
+  shyShutters,
   sleepyDrum,
   spool,
   stormJar,

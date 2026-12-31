@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { Input } from "@/src/sim/input"
 import { CELL } from "@/src/sim/grid"
+import { createFoe } from "@/src/sim/stepFoes"
 import { CHIME_HIGH, sparkAt } from "@/src/sim/furniture/chime"
 import { DRUM, DRUM_BEATS } from "@/src/sim/furniture/sleepyDrum"
+import { SHUTTERS } from "@/src/sim/furniture/shyShutters"
 import { wayOfKey } from "@/src/sim/secrets/key"
 import { partsOf, pieceIn, type Laid } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
@@ -111,6 +113,53 @@ describe("a stray key", () => {
     play(run, {}, 1)
     expect(laid.isSolved).toBe(true)
     expect(run.secrets.key).toBeNull()
+  })
+})
+
+describe("a shy window", () => {
+  const before = () => {
+    const { run, laid } = castleWith("shyShutters")
+    goTo(run, laid.room)
+    const window = partOf(run, laid)
+    standBefore(run, window, CELL)
+    return { run, laid, window }
+  }
+
+  it("stays shut as long as one looks at it", () => {
+    const { run, laid, window } = before()
+    play(run, {}, 600)
+    expect(window.turn).toBe(0)
+    expect(laid.isSolved).toBe(false)
+  })
+
+  it("opens for one who stands with the back to it", () => {
+    const { run, laid } = before()
+    run.hero.facing = -1
+    playUntil(run, isSolved(laid))
+  })
+
+  it("slams shut when one turns round too soon", () => {
+    const { run, laid, window } = before()
+    run.hero.facing = -1
+    playUntil(run, () => window.turn > 0.7)
+    run.hero.facing = 1
+    expect(told(play(run, {}, 20), "shyShutters", "slams")).toBe(true)
+    expect(window.turn).toBe(0)
+    expect(laid.isSolved).toBe(false)
+  })
+
+  it("peeps out at who is far away, and doesn't dare to open in a fight", () => {
+    const { run, laid, window } = before()
+    const foe = createFoe("candleback", 500, 200, 200)
+    run.rooms[run.at].foes = [foe]
+    run.hero.facing = -1
+    run.hero.safeSteps = 1e6
+    play(run, {}, 300)
+    expect(laid.isSolved).toBe(false)
+    run.hero.x = window.x + 40 * CELL
+    run.hero.isGrounded = false
+    play(run, {}, 1)
+    expect(SHUTTERS.high).toBeGreaterThan(SHUTTERS.tall)
   })
 })
 

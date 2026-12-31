@@ -39,6 +39,7 @@ import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
 import { pinwheel } from "./pinwheel"
 import { politeKnight } from "./politeKnight"
+import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
 
@@ -86,6 +87,7 @@ export const furniture = {
   mothShelf,
   pinwheel,
   politeKnight,
+  shyShutters,
   sleepyDrum,
   strayKey,
 } satisfies Record<string, FurnitureKind>
