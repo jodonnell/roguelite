@@ -1,6 +1,6 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
-import { foes } from "@/src/sim/foes"
+import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
@@ -24,6 +24,9 @@ const HEALTH_COLORS = ["#e42038", "#f03044", "#d41a34"]
 /** With less than this part of its health, a hero is in danger. */
 const LOW = 0.3
 const BOSS = { width: 54, height: 26, most: 16 }
+/** Two that fight together have a shorter one each, with a gap between them. */
+const PAIR = { width: 41, height: 26, most: 10 }
+const PAIR_GAP = 64
 const BOSS_Y = 1020
 const BOSS_COLORS = ["#f08a2e", "#ffa03e", "#e07a28"]
 const FIREFLY = {
@@ -79,8 +82,26 @@ const createDanger = () => {
   return danger
 }
 
-const lordOf = (run: Run) =>
-  run.rooms[run.at].foes.find(({ kind }) => (foes[kind] as FoeKind).isBoss)
+const lordsOf = (run: Run) =>
+  run.rooms[run.at].foes.filter(({ kind }) => (foes[kind] as FoeKind).isBoss)
+
+/** The bar of a boss, with its name over it, around `x`. */
+const createLordBar = (look: typeof BOSS, x: number) => {
+  const bar = createBar({ ...look, colors: BOSS_COLORS })
+  bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
+  const title = say("", x, BOSS_Y - 34, { size: 32 })
+  const view = new Container({ children: [bar.view, title] })
+  return {
+    view,
+    draw(kind: FoeName, health: number, seconds: number) {
+      title.text = foes[kind].name
+      bar.draw(look.most, health / foes[kind].health, seconds)
+      // The name of one that has fallen fades.
+      const wanted = health > 0 ? 1 : 0.4
+      view.alpha += (wanted - view.alpha) * (1 - Math.exp(-seconds * 4))
+    },
+  }
+}
 
 /** What has to be known in a fight, around the edge of the picture. */
 /** `gauge` shows how it stands with the knack of the hero. */
@@ -111,16 +132,23 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
 
-  const lordBar = createBar({ ...BOSS, colors: BOSS_COLORS })
-  lordBar.view.position.set((STAGE_WIDTH - BOSS.width * BOSS.most) / 2, BOSS_Y)
-  const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
-  const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
+  const aside = (PAIR.width * PAIR.most + PAIR_GAP) / 2
+  const single = [createLordBar(BOSS, STAGE_WIDTH / 2)]
+  const pair = [-aside, aside].map((by) =>
+    createLordBar(PAIR, STAGE_WIDTH / 2 + by),
+  )
+  const lord = new Container({
+    children: [...single, ...pair].map(({ view }) => view),
+    alpha: 0,
+  })
 
   own.addChild(bar.view, amount, coin, gold, firefly, gauge)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
   let drawnFor: Run | null = null
+  /** Every boss that was in this fight, also when it has fallen. */
+  let lords: FoeName[] = []
   let jump = 0
   let time = 0
 
@@ -128,6 +156,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     drawnFor = run
     gold.text = String(run.gold)
     lord.alpha = 0
+    lords = []
   }
 
   const drawFirefly = ({ hero, stats }: Run) => {
@@ -201,13 +230,19 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearLord(run, LORD_BOX, seconds)
       coach.draw(game, hands.device(), seconds)
 
-      const boss = lordOf(run)
-      const way = boss ? 2.5 : -2.5
+      const here = lordsOf(run)
+      const way = here.length > 0 ? 2.5 : -2.5
+      if (here.length > lords.length) lords = here.map(({ kind }) => kind)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
       lord.y = 24 * (1 - lord.alpha) ** 2
-      const left = boss ? boss.health / foes[boss.kind].health : 0
-      if (boss) lordName.text = foes[boss.kind].name
-      if (lord.alpha > 0) lordBar.draw(BOSS.most, left, seconds)
+      if (lord.alpha === 0) return
+      const shown = lords.length > 1 ? pair : single
+      for (const { view } of [...single, ...pair]) view.visible = false
+      lords.slice(0, shown.length).forEach((kind, i) => {
+        const health = here.find((foe) => foe.kind === kind)?.health ?? 0
+        shown[i].view.visible = true
+        shown[i].draw(kind, health, seconds)
+      })
     },
   }
 }

@@ -187,6 +187,16 @@ describe("the ring", () => {
     playUntil(run, () => foe.health < health, {}, 60)
   })
 
+  it("sends back at once what still hung in the air", () => {
+    const run = inHall()
+    const note = shoot(run, "quaver")
+    note.waits = 1000
+    ring(run)
+    expect(note.isFriendly).toBe(true)
+    const { x } = note
+    playUntil(run, () => note.x !== x, {}, 60)
+  })
+
   it("sends shots back harder than they came", () => {
     const run = inHall()
     const shot = shoot(run)

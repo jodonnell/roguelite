@@ -176,6 +176,7 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.damage *= TURNED_DAMAGE
   delete shot.lasts
   delete shot.drift
+  delete shot.waits
   delete shot.goesOn
 }
 
