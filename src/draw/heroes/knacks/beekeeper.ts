@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
+import { type Bee, HONEY_STEPS } from "@/src/sim/heroes/knacks/bees/bee"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
@@ -14,6 +14,8 @@ import type { KnackLook } from "./look"
 
 const NIGHT = "#2a1a30"
 const HONEY = ["#ffd45a", "#fff2b8", "#ffb52a"]
+const HONEYED = { colors: HONEY, speed: 7, gravity: 0.3 }
+const LOST = { colors: ["#c8ecf4", "#6a6690"], speed: 3, vy: -1 }
 
 /** A fat bee that flies to the right. */
 const body: Glass = [
@@ -167,6 +169,56 @@ const drawThreads = (threads: Graphics, run: Run, part: number) => {
   }
 }
 
+/** How long the drops of honey are, one beside the other, as parts of the longest. */
+const DROPS = [0.5, 1, 0.35, 0.8, 0.45]
+
+/** Honey runs down whoever she has touched, and there is less of it all the time. */
+const drawHoney = (honey: Graphics, run: Run, time: number, part: number) => {
+  honey.clear()
+  const { knack } = run.hero
+  if (knack?.of !== "beekeeper") return
+  for (const foe of run.rooms[run.at].foes) {
+    const left = ((knack.honey[foe.id] ?? 0) - time) / HONEY_STEPS
+    if (left <= 0) continue
+    const { x, y } = placeOf(foe, part)
+    const wide = Math.min(foe.width * 0.8, 120)
+    const top = y - foe.height * 0.94
+    const deep = 18 + Math.min(50, foe.height * 0.42) * Math.min(1, left * 1.3)
+    const half = wide / DROPS.length / 2
+    const outline = (more: number) => {
+      honey.moveTo(x - wide / 2 - more, top - more)
+      DROPS.forEach((long, i) => {
+        const from = x - wide / 2 + i * half * 2
+        const sway = Math.sin(time * 0.07 + i * 1.9) * 3
+        const low = top + deep * long + sway + more
+        honey
+          .lineTo(from - (i === 0 ? more : 0), low - half)
+          .quadraticCurveTo(
+            from + half,
+            low + half,
+            from + half * 2,
+            low - half,
+          )
+          .lineTo(from + half * 2, top + deep * 0.22)
+      })
+      honey.lineTo(x + wide / 2 + more, top - more)
+      honey.quadraticCurveTo(
+        x,
+        top - 16 - more,
+        x - wide / 2 - more,
+        top - more,
+      )
+    }
+    outline(4)
+    honey.fill({ color: INK })
+    outline(0)
+    honey.fill({ color: "#ffb52a" })
+    honey
+      .ellipse(x - wide * 0.24, top + 2, wide * 0.13, 4)
+      .fill({ color: "#fff2b8", alpha: 0.9 })
+  }
+}
+
 /** When the run is over they come and circle over their keeper. */
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
@@ -175,6 +227,7 @@ export const beekeeper: KnackLook = {
   create(sparks) {
     const flying = new Container()
     const threads = new Graphics()
+    const honey = new Graphics()
     const gauge = createGauge()
     const views: ReturnType<typeof createBeeView>[] = []
     /** Where they are once the rules have nothing more to say of them. */
@@ -194,6 +247,14 @@ export const beekeeper: KnackLook = {
         case "part":
           sparks.crack(at, { reach: 70, colors: HONEY })
           sparks.burst(at, { count: 6, size: 18, vy: -2, ...honey })
+          return
+        case "honey":
+          sparks.ring(at, 100, HONEY)
+          sparks.burst(at, { count: 8, size: 20, vy: -3, ...HONEYED })
+          return
+        // They look about for her, and turn back.
+        case "lost":
+          sparks.burst(at, { count: 5, size: 11, life: 26, ...LOST })
           return
         case "send":
           sparks.burst(at, { count: 3, size: 14, life: 14, ...honey })
@@ -239,7 +300,7 @@ export const beekeeper: KnackLook = {
 
     return {
       behind: new Container({ children: [threads] }),
-      before: flying,
+      before: new Container({ children: [honey, flying] }),
       gauge: gauge.view,
       step(run) {
         const bees = beesOf(run)
@@ -272,6 +333,7 @@ export const beekeeper: KnackLook = {
         const bees = after ?? beesOf(run)
         bees.forEach((bee, i) => views[i]?.draw(bee, time + i * 7, part))
         drawThreads(threads, run, part)
+        drawHoney(honey, run, time, part)
         gauge.draw(bees)
       },
     }

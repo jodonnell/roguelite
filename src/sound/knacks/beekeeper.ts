@@ -27,6 +27,15 @@ export const beekeeper: KnackSounds = {
     tone(synth, { type: "sawtooth", from, to: from * 2.2, ...dart })
     tone(synth, { from: 900, to: 1200, length: 0.05, loud: 0.08 })
   },
+  // Sticky, and they have smelled it.
+  honey(synth) {
+    tone(synth, { from: 260, to: 130, length: 0.12, loud: 0.3 })
+    swarm(synth, 300, 520, 0.24)
+  },
+  // Where is she?
+  lost(synth) {
+    swarm(synth, 340, 180, 0.2)
+  },
   guard(synth) {
     swarm(synth, 420, 200, 0.22)
     tone(synth, { from: 210, to: 90, length: 0.16, loud: 0.35 })

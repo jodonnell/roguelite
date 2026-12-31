@@ -1,13 +1,22 @@
-import type { Box } from "@/src/sim/body"
+import { type Box, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
-import { type BeekeeperKnack, foeWith, middleOf, setTask, tell } from "./bee"
+import {
+  type BeekeeperKnack,
+  foeWith,
+  middleOf,
+  setTask,
+  smear,
+  tell,
+} from "./bee"
 
 /*
- * Her dipper is a baton, and no weapon: it only opens chests and the like. Each stroke of it sends one more bee to whom it points at,
- * and all that are out along with it.
+ * Her dipper is a baton, and no weapon: it only opens chests and the like. Each stroke
+ * of it sends one more bee to whom it points at, and all that are out along with it.
+ * But whoever it touches has honey on, and there they sting much harder.
  */
 
 const STINGS = 8
@@ -84,10 +93,13 @@ export const dipperBox = ({ hero, stats }: Run): Box | null => {
   }
 }
 
-const bat = (run: Run) => {
+const bat = (state: BeekeeperKnack, run: Run) => {
   const box = dipperBox(run)
   if (!box) return
   cutShots(run, box)
+  for (const foe of run.rooms[run.at].foes) {
+    if (boxesOf(foe).some((one) => overlaps(box, one))) smear(state, run, foe)
+  }
   hitIn(run, box, () => 0, { kind: "swing", sparesFoes: true })
 }
 
@@ -109,7 +121,7 @@ const point = (state: BeekeeperKnack, run: Run) => {
 export const stepDipper = (state: BeekeeperKnack, run: Run) => {
   state.rest = Math.max(0, state.rest - 1)
   point(state, run)
-  bat(run)
+  bat(state, run)
 }
 
 /** Whom the others are on. */
