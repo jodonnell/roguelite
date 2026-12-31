@@ -6,7 +6,7 @@ export const miller: HeroKind = {
   blurb: "Fills the air with flour and sets it off. His stone is hard to stop.",
   stats: {
     ...PLAIN_STATS,
-    health: 150,
+    health: 130,
     speed: 7.8,
     weight: 1.8,
     damage: 20,
