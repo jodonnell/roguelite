@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { candleNames } from "@/src/sim/candles"
 import { endingOf } from "@/src/sim/endings"
-import { hasGate, mostLit, openCandles, toggleCandle } from "@/src/sim/gate"
-import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import {
+  hasGate,
+  litFor,
+  mostLit,
+  openCandles,
+  toggleCandle,
+} from "@/src/sim/gate"
+import { createLegacy, endRun, type Legacy, openParts } from "@/src/sim/legacy"
 import { newRun } from "./play"
 
 const winWith = (legacy: Legacy, count: number) => {
@@ -22,6 +28,23 @@ describe("the gate", () => {
     expect(hasGate(legacy)).toBe(true)
     expect(mostLit(legacy)).toBe(1)
     expect(openCandles(legacy).length).toBeGreaterThan(1)
+  })
+
+  it("has a door for each part that is open, before there are candles", () => {
+    const legacy = createLegacy(1)
+    legacy.deepest = 2
+    legacy.bosses = 2
+    expect(hasGate(legacy)).toBe(true)
+    expect(openCandles(legacy)).toEqual([])
+    expect(openParts(legacy)).toEqual([0, 1, 2])
+  })
+
+  it("lets candles burn only for who comes in at the front", () => {
+    const legacy = createLegacy(1)
+    winWith(legacy, 0)
+    legacy.lit = [candleNames[0]]
+    expect(litFor(legacy, 0)).toEqual(legacy.lit)
+    expect(litFor(legacy, 1)).toEqual([])
   })
 
   it("lets a family light one more each time it wins with all of them", () => {

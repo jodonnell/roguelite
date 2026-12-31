@@ -1,6 +1,6 @@
 import { openCandles } from "./gate"
 import { craftable } from "./gear/wardrobe"
-import type { Legacy } from "./legacy"
+import { type Legacy, openParts } from "./legacy"
 
 /*
  * What a family hasn't seen yet of the places that it needn't go to on its way from
@@ -15,7 +15,11 @@ const PLACES = {
     ...Object.entries(legacy.gear.has).map(([piece, tier]) => piece + tier),
     ...craftable(legacy),
   ],
-  gate: (legacy: Legacy): readonly string[] => openCandles(legacy),
+  /** The candles, and the ways into deeper parts. */
+  gate: (legacy: Legacy): readonly string[] => [
+    ...openCandles(legacy),
+    ...openParts(legacy).slice(1).map(String),
+  ],
 }
 export type NewsPlace = keyof typeof PLACES
 

@@ -11,6 +11,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createDeeperView } from "./deeper"
 import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
@@ -81,6 +82,8 @@ const VEIL_FADE = 0.86
 
 /** If the first room takes longer than this, a run begins without its glass. */
 const LONGEST_WAIT_MS = 6000
+/** For so long at least one sees how far up the castle one has come. */
+const PASSAGE_MS = 2600
 
 /** `hasFamily` is whether others were sent before, who heard the opening. */
 export const createView = (
@@ -138,6 +141,7 @@ export const createView = (
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
+    createDeeperView(),
     createExitsView(),
     laundry,
     { view: moonrise.back },
@@ -246,16 +250,32 @@ export const createView = (
   })
   root.addChild(run, screens.view)
 
+  /** Has all painted that is seen first in a run. */
+  const prepare = (next: Run) => {
+    room.prepare(next)
+    furniture.prepare(next)
+    traps.prepare(next)
+    foes.prepare(next)
+    quirks.prepare(next)
+    hud.prepare()
+    hero.prepare(next)
+  }
+
   /** Since when a run waits for its first room, in milliseconds. */
   let waitsSince: number | null = null
   const isUnready = (screen: Screen) => {
-    const isNew = screen.name === "run" && screen.run.step === 0
-    if (!isNew || room.isReady(screen.run)) {
+    const isNew = screen.name === "run" && screen.run.step === screen.run.began
+    if (!isNew) {
       waitsSince = null
       return false
     }
+    const isDeeper = screen.run.began > 0
+    if (waitsSince === null && isDeeper) prepare(screen.run)
     waitsSince ??= performance.now()
-    return performance.now() - waitsSince < LONGEST_WAIT_MS
+    const waited = performance.now() - waitsSince
+    // The page between two parts is there to be read, however fast the painting is.
+    if (isDeeper && waited < PASSAGE_MS) return true
+    return waited < LONGEST_WAIT_MS && !room.isReady(screen.run)
   }
   const isWaiting = (screen: Screen) =>
     screen.name === "run" && !screen.isPaused && isUnready(screen)
@@ -275,7 +295,7 @@ export const createView = (
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step <= 1) {
+      if (now.step - now.began <= 1) {
         veil.alpha = 1
         turns.begin()
       }
@@ -324,15 +344,7 @@ export const createView = (
       if (isNew && !isEnding && screens.isPainted(screen)) {
         preparedOn = screen.name
         const next = game.foresee()
-        if (next) {
-          room.prepare(next)
-          furniture.prepare(next)
-          traps.prepare(next)
-          foes.prepare(next)
-          quirks.prepare(next)
-          hud.prepare()
-          hero.prepare(next)
-        }
+        if (next) prepare(next)
       }
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))

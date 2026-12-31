@@ -1,3 +1,4 @@
+import { hasRoom } from "@/src/sim/parts"
 import { describe, expect, it } from "vitest"
 import { almanacFor, type Custom, sinceOf, type Sort } from "@/src/sim/almanac"
 import { ATTRACTIONS } from "@/src/sim/attractions"
@@ -127,7 +128,7 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
     )
     const newRooms = (Object.keys(rooms) as RoomName[]).filter((room) => {
       // Those without a page of their own are too many.
-      return isNew("room", room) && gone > 1
+      return isNew("room", room) && gone > 1 && hasRoom(0, room)
     })
     const newWeapons = (Object.keys(weapons) as WeaponName[]).filter((weapon) =>
       isNew("weapon", weapon),

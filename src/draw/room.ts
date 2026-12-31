@@ -50,6 +50,7 @@ import { type MoodName, moods } from "./moods"
 import { BOSS_STANDS } from "./moments/bossEnd"
 import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
+import { looksOf } from "./parts"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 import { openStorage } from "@/src/session/storage"
@@ -352,10 +353,23 @@ export const createRoomView = (): RoomView => {
     frames.clear()
     painters.forget()
   }
+  /** Lets go of the skies that aren't over this castle. The one that is shown stays. */
+  const forgetOutsides = ({ part }: Run) => {
+    const { moods } = looksOf(part)
+    for (const [name, source] of outsides) {
+      if (moods.some((mood) => name.includes(mood))) continue
+      if (scene.isFar(source)) continue
+      source.destroy()
+      outsides.delete(name)
+    }
+  }
   /** Nothing of another castle is kept. This one may have been foreseen. */
   const beginCastle = (run: Run) => {
     const next = castleSeed(run)
-    if (next !== seed) forgetCastle()
+    if (next !== seed) {
+      forgetCastle()
+      forgetOutsides(run)
+    }
     seed = next
   }
 

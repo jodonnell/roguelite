@@ -12,6 +12,8 @@ import { scenes } from "./scenes"
 
 const PAINT_MS = 60_000
 const SETTLE_MS = 1500
+/** For so many frames the page between two parts is seen. */
+const PAGE_FRAMES = 150
 
 const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
 
@@ -60,7 +62,18 @@ const film = async (name: string, isCalm: boolean) => {
   view.step(game.screen)
   await wait(() => !view.isWaiting(game.screen))
   let at = 0
+  let pageFrames = 0
   const goOn = () => {
+    const { screen } = game
+    const isOnPage =
+      screen.name === "run" &&
+      screen.run.began > 0 &&
+      screen.run.step === screen.run.began
+    // The page between two parts goes by the clock, which knows nothing of the film.
+    if (isOnPage && (pageFrames < PAGE_FRAMES || view.isWaiting(screen))) {
+      pageFrames += 1
+      return
+    }
     step(NO_BUTTONS, at)
     view.step(game.screen)
     at += 1

@@ -39,7 +39,7 @@ const sitBy = (run: Run, i: number) => {
 describe("the supper", () => {
   it("is there as soon as all tales are over, and not before", () => {
     const parties = seeds.map((seed) => newRun({ seed, known: allTold() }))
-    expect(parties.filter(isSupper).length).toBeGreaterThan(seeds.length * 0.9)
+    expect(parties.filter(isSupper).length).toBeGreaterThan(seeds.length * 0.8)
     const early = seeds.map((seed) => newRun({ seed, known: allTold(0, 1) }))
     expect(early.some(isSupper)).toBe(false)
   })

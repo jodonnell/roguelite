@@ -3,12 +3,12 @@ import type { Game } from "../src/session/game"
 import { drawNothing, startDrawing } from "./drawing"
 import { errorsOf } from "./errors"
 import { paintPages } from "./paintPages"
-import { beginRun, goToBoss, seeRoom, winRoom } from "./playRun"
+import { beginRun, goDeeper, goToBoss, seeRoom, winRoom } from "./playRun"
 import { doUntil, press, pressUntil } from "./press"
 
 declare const game: Game
 
-test("whoever wins against the boss sees the end, and the next heir", async ({
+test("whoever wins against a boss gets into the next part, and in the end to the next heir", async ({
   page,
 }) => {
   // A busy computer draws it several times as slowly.
@@ -27,6 +27,15 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
   await test.step("sees the room", () => seeRoom(page, name))
   await test.step("fights", () => winRoom(page))
   expect(errors, name).toEqual([])
+  await test.step("goes deeper", async () => {
+    await goDeeper(page)
+    await seeRoom(page, "the next part")
+    expect(errors).toEqual([])
+  })
+  // The other parts go like this one. In the last hall there is no way deeper.
+  await page.evaluate(() => {
+    if (game.screen.name === "run") game.screen.run.ending = "won"
+  })
   await test.step("reads the pages after it", async () => {
     await expect
       .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })

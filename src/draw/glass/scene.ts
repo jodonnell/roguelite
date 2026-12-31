@@ -331,6 +331,7 @@ export const createScene = () => {
   const inLight = createLayer()
   let fallMesh: Mesh<Geometry, Shader> | null = null
   const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
+  const farShown: Partial<Record<FarPart, TextureSource>> = {}
   const tiles = new Map<string, Tile>()
   /** Dark glass stands in for the pieces of the far wall that are to come. */
   const curtains = new Map<string, Graphics>()
@@ -427,8 +428,15 @@ export const createScene = () => {
       fallMesh.blendMode = "multiply"
       inLight.view.addChild(fallMesh)
     },
+    /** Whether this is what is shown of the world outside. */
+    isFar: (source: TextureSource) => Object.values(farShown).includes(source),
     showFar(part: FarPart, source: TextureSource) {
-      farMeshes[part]?.destroy()
+      farShown[part] = source
+      const last = farMeshes[part]
+      // It would hold on to the glass of a sky that is given back.
+      const lastShader = last?.shader
+      last?.destroy()
+      lastShader?.destroy()
       const layer = outsides[part]
       const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
       const mesh = new Mesh<Geometry, Shader>({

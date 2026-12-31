@@ -10,6 +10,7 @@ import { arrive } from "@/src/sim/hidden/goIn"
 import { createLore } from "@/src/sim/hidden/lore"
 import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
 import { NO_INPUT } from "@/src/sim/input"
+import { hasRoom, parts } from "@/src/sim/parts"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -45,6 +46,7 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 const castleWith = (name: RoomName, seed: number, heir: Heir) => {
   // Those that teach are only in the castle of the first heir.
   const isFirst = rooms[name].kind === "first"
+  const part = parts.findIndex((_, i) => hasRoom(i, name))
   const lore = {
     ...createLore(),
     // What a family hasn't seen yet is hidden first.
@@ -56,6 +58,7 @@ const castleWith = (name: RoomName, seed: number, heir: Heir) => {
       heir,
       stats: statsOf(heir, {}),
       gone: isFirst ? 0 : undefined,
+      part,
       lore: rooms[name].kind === "hidden" ? lore : undefined,
     })
     const at = run.castle.rooms.findIndex(({ template }) => template === name)

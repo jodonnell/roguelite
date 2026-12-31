@@ -1,4 +1,4 @@
-import { almanacFor } from "./almanac"
+import type { Almanac } from "./almanac"
 import { type RoomName, rooms } from "./rooms"
 import { type Keeper, pick } from "./random"
 import type { Run } from "./state"
@@ -31,10 +31,8 @@ export type LastCastle = Readonly<{
 const isHall = (name: RoomName) => rooms[name].kind === "hall"
 
 /** Whether an heir is the first for whom one of the weapons is there. */
-const hasNewWeapon = (gone: number) =>
-  (Object.keys(weapons) as WeaponName[]).some((name) =>
-    almanacFor(gone).isNew("weapon", name),
-  )
+const hasNewWeapon = ({ isNew }: Almanac) =>
+  (Object.keys(weapons) as WeaponName[]).some((name) => isNew("weapon", name))
 
 /** What is not to come again at once, for one part of a run. */
 export type Before<What> = Readonly<{
@@ -51,14 +49,14 @@ export type Before<What> = Readonly<{
  */
 export const chooseAttractions = (
   keeper: Keeper,
-  gone: number,
+  almanac: Almanac,
   { seen = [], lately = [] }: Before<Attraction> = {},
 ): readonly Attraction[] => {
-  const { has, isNew } = almanacFor(gone)
+  const { has, isNew } = almanac
   const chosen = ATTRACTIONS.filter(
     (name) =>
       !seen.includes(name) &&
-      (isNew("custom", name) || (name === "weapons" && hasNewWeapon(gone))),
+      (isNew("custom", name) || (name === "weapons" && hasNewWeapon(almanac))),
   )
   const isRested = (name: Attraction) => !lately.includes(name)
   const addOneOf = (names: readonly Attraction[]) => {
@@ -87,16 +85,16 @@ export const chooseAttractions = (
   return chosen
 }
 
-/** What there is to be remembered of the castle of a run that is over. */
-export const castleOf = ({
-  castle,
-  holds: attractions,
-  at,
-}: Run): LastCastle => {
+/**
+ * What there is to be remembered of the castle of a run: of all the parts that it has
+ * been to. How far it came is counted in the last of them.
+ */
+export const castleOf = ({ castle, holds, at, past }: Run): LastCastle => {
   const { rooms: all, boss } = castle
+  const halls = all.map(({ template }) => template).filter(isHall)
   return {
-    halls: all.map(({ template }) => template).filter(isHall),
-    attractions,
+    halls: [...new Set([...(past?.halls ?? []), ...halls])],
+    attractions: [...new Set([...(past?.attractions ?? []), ...holds])],
     far: Math.min(1, all[at].away / all[boss].away),
   }
 }
