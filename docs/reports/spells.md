@@ -27,7 +27,10 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
 - A lectern keeps away from a weapon's stand, and a won room gives one of the two, not both.
 - Candle and flare were called Candle End at first. As there is a find called The Last Candle-End, it is Down to the Wick now.
 - Up opens a bundle or the shop first, and takes a spell once that is done. A won room with either gives no lectern.
-- The witch's fireflies aren't in the registry: they are for `claude/knack-foxglove`.
+- The witch's fireflies aren't in the registry: they are for `claude/knack-foxglove`. So Jar With a Loose Lid and Second
+  Helpings change nothing in a found spell, and their hits don't bring the next cast nearer.
+- On slopes the cabbage is planted along the ground and the tub leans, with its shadow where it will land.
+- The key can be set in the options, as Found spell.
 
 ## What is weak
 
@@ -38,6 +41,7 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
 - The echo of an Encore can be missed in a crowd, though its number is seen.
 - The hero's pose while casting is small, and the same for all spells.
 - The cabbage can fall off the edge of a platform, onto what is below. I left it, as it can be aimed so.
+- Planted uphill on a steep slope, the cabbage is half hidden behind the hero until the hero moves.
 - The coach at the top of the screen teaches the key once, and nothing shows how each spell is used best.
 
 ## For a person to judge
@@ -69,9 +73,8 @@ The hero's moves, how hits feel and the five heroes' numbers are as they were.
   `state.ts`, `events.ts`, `foes/foe.ts`.
 - `src/draw/`: `view.ts`, `effects.ts`, `glass/lights.ts` (conjured things light the walls), `foes.ts` (held foes stand still),
   `hero.ts` (hidden as a dart), `heroes/moves.ts` (a pose), `hud.ts`, `hud/coach.ts`, `pages/keys.ts`, `pages/pause.ts`.
-- `src/session/buttons.ts` and `src/sound/play.ts`.
-- `test/tester/`: its hands cast found spells as well, it counts what Take It Back mends, and heroes that it
-  made sturdy stay so when they are healed in the step in which they take a weapon.
+- `src/session/bindings.ts` and `src/draw/pages/bindings.ts` (a line each, for the key), and `src/sound/play.ts`.
+- `test/tester/`: its hands cast found spells as well, and it counts what Take It Back mends.
 
 ## For the other branches
 
