@@ -64,6 +64,8 @@ const HURT_STEPS = 16
 
 /** How fast it slides down a wall that it clings to. */
 const SLIDE_SPEED = 2.4
+/** How fast it runs up one, if it can. */
+const WALL_RUN_SPEED = 10
 const HOP_UP_SPEED = 19
 const HOP_ASIDE_SPEED = 11
 /** After a hop from a wall it can't turn back to it for so long. */
@@ -105,6 +107,8 @@ export type Hero = Body & {
   coyote: number
   /** The side of the wall that it clings to, or 0. */
   cling: Direction | 0
+  /** For how many steps it can still run up a wall, until it has a floor again. */
+  wallSteps: number
   /** Steps in which it flies off from a wall, wherever it wants to go. */
   hopSteps: number
   /** It rises by a jump that letting go of the key cuts short. */
@@ -170,6 +174,7 @@ export const createHero = (
   takeWait: 0,
   coyote: 0,
   cling: 0,
+  wallSteps: stats.wallRun,
   hopSteps: 0,
   isJumping: false,
   airJumps: stats.airJumps,
@@ -231,6 +236,7 @@ export const blowStats = (
 export const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
+  hero.wallSteps = stats.wallRun
 }
 
 /** Throws the hero up again from what its plunge has hit. */
@@ -281,7 +287,7 @@ const run = (hero: Hero, { airControl }: Stats, speed: number) => {
 
 const jump = (
   hero: Hero,
-  { jumpSpeed }: Stats,
+  { jumpSpeed, wallRun }: Stats,
   grid: Grid,
   events: GameEvent[],
 ) => {
@@ -300,6 +306,7 @@ const jump = (
     hero.vy = -HOP_UP_SPEED
     hero.hopSteps = HOP_STEPS
     hero.cling = 0
+    hero.wallSteps = wallRun
     events.push({ type: "jump", x, y })
   } else if (hero.airJumps > 0) {
     hero.airJumps -= 1
@@ -532,13 +539,22 @@ const land = (hero: Hero, stats: Stats, events: GameEvent[]) => {
 const wallHeld = (hero: Hero, grid: Grid): Direction | 0 => {
   const way = wayOf(hero)
   const isBusy = hero.move !== "free" && hero.move !== "swing"
-  if (way === 0 || hero.isGrounded || hero.vy < 0 || isBusy) return 0
+  if (way === 0 || hero.isGrounded || isBusy || hero.hopSteps > 0) return 0
+  const isRunningUp = hero.wallSteps > 0
+  if (hero.vy < 0 && !isRunningUp) return 0
   const column = Math.floor((hero.x + way * (hero.width / 2 + 1)) / CELL)
   const isWallAt = (up: number) =>
     cellAt(grid, column, Math.floor((hero.y - up) / CELL)) === "solid"
-  // Hands and feet both need a hold.
-  if (!isWallAt(1) || !isWallAt(hero.height * 0.7)) return 0
+  // Hands and feet both need a hold. Whoever runs gets over the edge on its feet.
+  if (!isWallAt(1) || (!isRunningUp && !isWallAt(hero.height * 0.7))) return 0
   return way > 0 ? 1 : -1
+}
+
+/** Up a wall that it holds on to, as long as it has breath for that. */
+const runUp = (hero: Hero) => {
+  if (hero.cling === 0 || hero.wallSteps === 0) return
+  hero.wallSteps -= 1
+  hero.vy = Math.min(hero.vy, -WALL_RUN_SPEED)
 }
 
 /** What comes of standing on something, and of having just come down on it. */
@@ -559,6 +575,7 @@ const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
+  runUp(hero)
   if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
   else hero.coyote = countDown(hero.coyote)
 }
