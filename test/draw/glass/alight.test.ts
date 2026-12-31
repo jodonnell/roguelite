@@ -91,6 +91,30 @@ test("the panes go out one by one, the nearest last", () => {
   expect(airBelow(alight)).toBe(0)
 })
 
+test("a flare is over in time, and leaves only what glimmered before", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.spread(100, 100, 50, 0.4)
+  stepAll(alight)
+  const glimmer = litOf(alight, NEAR)
+  expect(glimmer).toBeGreaterThan(0)
+  expect(glimmer).toBeLessThan(255)
+
+  const STEPS = 50
+  let most = 0
+  alight.flare(100, 100, 2000, STEPS)
+  for (let step = 0; step < STEPS; step += 1) {
+    alight.step()
+    most = Math.max(most, litOf(alight, FAR))
+  }
+  expect(most).toBeGreaterThan(200)
+  expect(litOf(alight, FAR)).toBe(0)
+  expect(litOf(alight, NEAR)).toBe(glimmer)
+
+  alight.spread(100, 100, Infinity)
+  stepAll(alight)
+  expect(litOf(alight, NEAR)).toBe(255)
+})
+
 test("beams turn with the sun", () => {
   const alight = createAlight(createRoom(), 0)
   alight.settle(100, 100, 400)

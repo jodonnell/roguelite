@@ -64,7 +64,13 @@ const PAINT_AHEAD = 2
  */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
 /** What lights up of the window behind the boss. */
-const CRACK_REACH = 52
+const CRACK_REACH = 44
+const CRACK_LIGHT = 0.4
+/** It is over before the boss begins its first attack. */
+const GREETING_STEPS = 56
+/** How long the beams sweep when a room is won, and when the run is. */
+const BURST_STEPS = 110
+const WON_STEPS = 198
 const WINDOW_REACH = 560
 /** What is left of all that moves on the wall while there are foes. */
 const FIGHT_CALM = 0.2
@@ -270,19 +276,24 @@ export const createRoomView = (): RoomView => {
     hangings.view.visible = true
   }
 
-  /** Its window lights up behind the boss: first the crack, then all of it. */
+  /**
+   * Its window flares up behind the boss as it lands. In the fight only the
+   * crack glimmers: the boss has to be the brightest thing in the room.
+   */
   const greetBoss = (run: Run, now: Shown, alight: Alight, window: Place) => {
     const boss = run.rooms[run.at].foes[0]
     if (now.entrance === "none") {
       now.entrance = "crack"
       for (const { x, y } of CRACK) {
-        alight.spread(window.x + x, window.y + y, CRACK_REACH)
+        alight.spread(window.x + x, window.y + y, CRACK_REACH, CRACK_LIGHT)
       }
     }
     if (now.entrance === "down" || !boss?.isGrounded) return
     now.entrance = "down"
-    alight.spread(window.x, window.y, WINDOW_REACH)
-    burst.start(0.5, 1)
+    // If it has begun to fight already, the window stays dark.
+    if (boss.attack) return
+    alight.flare(window.x, window.y, WINDOW_REACH, GREETING_STEPS)
+    burst.start(0.5, 1, GREETING_STEPS)
   }
 
   const spread = (run: Run, now: Shown, alight: Alight, window: Place) => {
@@ -305,7 +316,11 @@ export const createRoomView = (): RoomView => {
     alight.spread(window.x, window.y, Infinity)
     const size = Math.min(1, 0.5 + lostFoes * 0.1)
     const isWon = run.ending === "won"
-    burst.start(size, scatter(run.at, seed) < 0.5 ? -1 : 1, isWon ? 1.8 : 1)
+    burst.start(
+      size,
+      scatter(run.at, seed) < 0.5 ? -1 : 1,
+      isWon ? WON_STEPS : BURST_STEPS,
+    )
   }
 
   /** Where the stage is on the screen, and for how many pixels to work it out. */

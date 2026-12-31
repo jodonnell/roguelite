@@ -3,7 +3,6 @@
  * through the room and back to their place.
  */
 
-const STEPS = 110
 /** The light swells until here, and then goes down to what it stays at. */
 const SWELL_STEPS = 16
 /** How far aside the sun goes, and how much brighter its beams get. */
@@ -16,15 +15,15 @@ const smooth = (from: number, to: number, value: number) => {
 }
 
 export const createBurst = () => {
-  let age = STEPS
-  let steps = STEPS
+  let steps = 1
+  let age = steps
   let big = 0
   let side = 1
   return {
-    /** `size` is 1 for a room full of foes, and `lasts` 1 for the usual time. */
-    start(size: number, to: number, lasts = 1) {
+    /** `size` is 1 for a room full of foes. */
+    start(size: number, to: number, lasts: number) {
       age = 0
-      steps = STEPS * lasts
+      steps = lasts
       big = size
       side = to
     },
