@@ -1,27 +1,19 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
-import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { newRun, play, playUntil } from "../play"
+import { createFoe } from "@/src/sim/stepFoes"
+import { atBoss as atBossOf, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
 
 /** A run in which the hero has just walked in on the boss. */
-const atBoss = (seed = 1) => {
-  const run = newRun({ seed })
-  const { boss, rooms } = run.castle
-  const [side, before] = Object.entries(rooms[boss].exits)[0]
-  run.at = before
-  enterRoom(run, boss, side as Side)
-  return run
-}
+const atBoss = () => atBossOf("bellChamber")
 /** The same, once the boss has come down and can be hurt. */
 const atLandedBoss = () => {
   const run = atBoss()
@@ -498,6 +490,21 @@ describe("the tollcrab", () => {
       expect(box.left).toBeGreaterThanOrEqual(body.left)
       expect(box.right).toBeLessThanOrEqual(body.right)
     }
+  })
+
+  it("has not lost the castle while there is another", () => {
+    const run = atLandedBoss()
+    const boss = bossOf(run)
+    const other = createFoe("tollcrab", 99, boss.x, boss.y)
+    run.rooms[run.at].foes.push(other)
+    boss.mood = "rest"
+    hurtFoe(run, boss, 10_000, 1)
+    expect(run.ending).toBeNull()
+    letRest(other)
+    playUntil(run, () => other.safeSteps === 0 && other.isGrounded)
+    letRest(other)
+    hurtFoe(run, other, 10_000, 1)
+    expect(run.ending).toBe("won")
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {

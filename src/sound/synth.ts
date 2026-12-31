@@ -79,6 +79,9 @@ export const softer = (synth: Synth, part: number): Synth => {
   return { ...synth, out: gain }
 }
 
+/** A gain can't fade from nothing, so what is silent isn't played at all. */
+const isHeard = ({ loud }: Shape) => loud > 0
+
 /** A gain that gets loud and fades, from `start` to `end`. */
 const shaped = (
   { context, out, at, pace = 1 }: Synth,
@@ -126,6 +129,7 @@ const slide = (
 export const tone = (synth: Synth, options: Tone) => {
   const { type = "sine", from, to = from, cutoff, wobble } = options
   const { context } = synth
+  if (!isHeard(options)) return
   const { node, start, end } = shaped(synth, options)
   const source = context.createOscillator()
   source.type = type
@@ -162,6 +166,7 @@ const noiseOf = (context: BaseAudioContext): AudioBuffer => {
 export const noise = (synth: Synth, options: Noise) => {
   const { filter = "bandpass", from, to = from, q = 1 } = options
   const { context } = synth
+  if (!isHeard(options)) return
   const loud = options.loud * (filter === "bandpass" ? BAND_GAIN : 1)
   const { node, start, end } = shaped(synth, { ...options, loud })
   const source = context.createBufferSource()
