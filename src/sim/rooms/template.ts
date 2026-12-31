@@ -19,7 +19,7 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  *
  *   .  empty            L R T B  a door at the left, right, top or bottom edge
  *   #  solid            @        where a new heir comes in
- *   -  platform         o $      a jar, a chest
+ *   -  platform         o $ *    a jar, a chest, a trove that wakes what guards it
  *   0 to 9          what `furniture` says: a piece that can be played with
  *   ^  spikes           others   a foe, by the mark in its file
  *   ~  leaf: a platform that gives way for a while when it is stood on. All

@@ -70,7 +70,7 @@ const isAwake = (trap: Trap, run: Run): boolean => {
   if (trap.isSpent) return false
   const { props } = run.rooms[run.at]
   if (trap.isAsleep) {
-    if (props.some(({ kind }) => kind === "chest")) return false
+    if (props.some(({ kind }) => kind === "trove")) return false
     trap.isAsleep = false
     tell(trap, run, "woke")
   }

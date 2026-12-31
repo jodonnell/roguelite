@@ -260,7 +260,7 @@ const SOUNDS: {
 
   // Things.
   propHit(synth, { prop, isBroken }) {
-    if (prop === "chest") {
+    if (prop !== "jar") {
       thump(synth, vary(155), 0.4, 0.1)
       const lid = { length: 0.09, loud: 0.3, cutoff: 1500 }
       tone(synth, { type: "square", from: 300, to: 170, ...lid })
