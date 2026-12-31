@@ -289,6 +289,7 @@ export const treble: FoeGlass = {
         "rest timber": eyes(EYES, "dazed"),
         "rest dive": eyes(EYES, "dazed"),
         "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
+        "rest flat": eyes(EYES, "dazed"),
       },
     },
     lip: { on: "chest", at: [8, -46], glass: lip },
@@ -324,7 +325,7 @@ export const treble: FoeGlass = {
       pose: {
         chest: { turn: -0.06 },
         backGlove: { turn: 0.3 },
-        frontGlove: { turn: -3, x: 2 },
+        frontGlove: { turn: -3, x: -3 },
         lip: { y: -5 },
       },
       steps: 18,

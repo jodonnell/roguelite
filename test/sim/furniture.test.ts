@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
 import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
-import type { FurnitureKind } from "@/src/sim/furniture/piece"
+import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -70,6 +70,9 @@ describe("furniture", () => {
 
 const kinds = Object.entries(allFurniture()) as [FurnitureName, FurnitureKind][]
 const struckKinds = kinds.filter(([, { struck }]) => struck)
+/** What keeps a secret doesn't ask for a blow, though it feels one. */
+const askingKinds = struckKinds.filter(([, { asks }]) => asks !== KEEPS_QUIET)
+const quietKinds = struckKinds.filter(([, { asks }]) => asks === KEEPS_QUIET)
 const inRoom = (kind: FurnitureName) => roomWith(kind, { 1: "@", 14: "1" }, 17)
 const knocks = ({ events }: Run) =>
   events.flatMap((event) => (event.type === "knock" ? [event.isHit] : []))
@@ -84,7 +87,7 @@ const strikeBeside = (run: Run, away: number, met: number[] = []) => {
 }
 
 describe("a piece that can be struck", () => {
-  it.each(struckKinds)("asks for it where a blow meets it: %s", (kind) => {
+  it.each(askingKinds)("asks for it where a blow meets it: %s", (kind) => {
     const run = inRoom(kind)
     // A bubble has to come up first.
     playUntil(run, () => askedOf(pieceOf(run), run).length > 0)
@@ -115,9 +118,18 @@ describe("a piece that can be struck", () => {
     expect(askedOf(pieceOf(run), run)).toEqual([])
   })
 
-  it.each(struckKinds)("answers a blow at once: %s", (kind) => {
+  it.each(askingKinds)("answers a blow at once: %s", (kind) => {
     const run = inRoom(kind)
     playUntil(run, () => askedOf(pieceOf(run), run).length > 0)
+    run.events = []
+    strikeAt(run)
+    expect(knocks(run)).toEqual([true])
+  })
+
+  it.each(quietKinds)("answers a blow, but asks for none: %s", (kind) => {
+    const run = inRoom(kind)
+    play(run, {}, 1)
+    expect(askedOf(pieceOf(run), run)).toEqual([])
     run.events = []
     strikeAt(run)
     expect(knocks(run)).toEqual([true])

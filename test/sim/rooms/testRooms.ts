@@ -16,7 +16,6 @@ import {
   SCREEN_WIDTH,
 } from "@/src/sim/grid"
 import { COYOTE_STEPS, type Hero } from "@/src/sim/hero"
-import { heroes } from "@/src/sim/heroes"
 import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
@@ -34,6 +33,8 @@ import { createTraps, trapKind } from "@/src/sim/stepTraps"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { offerWeapon } from "@/src/sim/stands"
 import type { Ledge } from "@/src/sim/furniture/piece"
+import type { Stats } from "@/src/sim/stats"
+import { movers } from "../movers"
 import { ledgesOf, posesOf, rideTo } from "./poses"
 import { type Spot, standAt, triesFrom, type Trip } from "./tries"
 
@@ -150,6 +151,7 @@ type Tried = Map<string, Map<string, readonly Trip[]>>
  * same `tried` try nothing twice.
  */
 const createSearch = (
+  stats: Stats,
   tried: Tried,
   plan: Plan,
   poses: readonly (readonly Ledge[])[],
@@ -160,6 +162,7 @@ const createSearch = (
     const known = tried.get(key) ?? new Map<string, readonly Trip[]>()
     tried.set(key, known)
     const ground = {
+      stats,
       plan,
       hold: (hero: Hero) => holdOn(ledges, hero),
       touchesSpikes: (hero: Hero) => touchesSpikes(hero, plan),
@@ -253,17 +256,6 @@ export const testRooms = (file: number) => {
     const isLesson = kind === "first"
     const poses = restingIn(plan, furniture)
     const [atRest, ...others] = poses
-    const tried: Tried = new Map()
-    const search = createSearch(tried, plan, [atRest])
-    const bareSearch = has("leaf")
-      ? createSearch(tried, bare, [atRest])
-      : search
-    const playing = others.length ? createSearch(tried, plan, poses) : search
-    const inSpikes = has("spikes")
-      ? createSearch(tried, bare, poses, false)
-      : others.length
-        ? createSearch(tried, bare, poses)
-        : bareSearch
 
     it("fills whole screens, three each way at most", () => {
       const rows = template.picture.trim().split("\n")
@@ -284,122 +276,143 @@ export const testRooms = (file: number) => {
       )
     })
 
-    it("lets a hero into all of its screens", () => {
-      const { spots } = search(standAt(plan, plan.doors[0]))
-      for (const screen of plan.screens) {
-        const isIn = spots.some(({ x, y }) =>
-          isSameScreen(screenAt(x, y - CELL), screen),
-        )
-        expect(isIn, `${screen.column}, ${screen.row}`).toBe(true)
-      }
-    })
+    describe.each(movers)("for the $name", ({ stats }) => {
+      const tried: Tried = new Map()
+      const search = createSearch(stats, tried, plan, [atRest])
+      const bareSearch = has("leaf")
+        ? createSearch(stats, tried, bare, [atRest])
+        : search
+      const playing = others.length
+        ? createSearch(stats, tried, plan, poses)
+        : search
+      const inSpikes = has("spikes")
+        ? createSearch(stats, tried, bare, poses, false)
+        : others.length
+          ? createSearch(stats, tried, bare, poses)
+          : bareSearch
 
-    it.skipIf(isLesson).each([
-      { how: "with its leaves", now: search },
-      { how: "without its leaves", now: bareSearch },
-      ...others.map((pose) => ({
-        how: "after somebody played with it",
-        now: createSearch(tried, bare, [pose]),
-      })),
-    ])("has every door in reach of a basic jump $how", ({ now }) => {
-      const doors = doorsOf(plan)
-      for (const door of doors) {
-        const { reached } = now(standAt(plan, plan.doors[door]))
-        const others = doors.filter((other) => other !== door)
-        expect([...reached], `from the ${nameOf(plan, door)}`).toEqual(
-          expect.arrayContaining(others),
-        )
-      }
-    })
+      it("lets a hero into all of its screens", () => {
+        const { spots } = search(standAt(stats, plan, plan.doors[0]))
+        for (const screen of plan.screens) {
+          const isIn = spots.some(({ x, y }) =>
+            isSameScreen(screenAt(x, y - CELL), screen),
+          )
+          expect(isIn, `${screen.column}, ${screen.row}`).toBe(true)
+        }
+      })
 
-    it("has every door in reach whatever its traps are doing", () => {
-      for (const state of statesOf(template)) {
-        const doors = doorsOf(state)
-        const now = createSearch(tried, state, restingIn(state, furniture))
+      it.skipIf(isLesson).each([
+        { how: "with its leaves", now: search },
+        { how: "without its leaves", now: bareSearch },
+        ...others.map((pose) => ({
+          how: "after somebody played with it",
+          now: createSearch(stats, tried, bare, [pose]),
+        })),
+      ])("has every door in reach of a basic jump $how", ({ now }) => {
+        const doors = doorsOf(plan)
         for (const door of doors) {
-          const { reached } = now(standAt(state, state.doors[door]))
+          const { reached } = now(standAt(stats, plan, plan.doors[door]))
           const others = doors.filter((other) => other !== door)
-          expect([...reached], `from the ${nameOf(state, door)}`).toEqual(
+          expect([...reached], `from the ${nameOf(plan, door)}`).toEqual(
             expect.arrayContaining(others),
           )
         }
-      }
-    })
+      })
 
-    const expectPropsInReach = (spots: readonly Spot[]) => {
-      for (const { mark, x, y } of plan.marks) {
-        if (!propByMark(mark)) continue
-        const isNear = spots.some(
-          (spot) =>
-            spot.y === y && Math.abs(spot.x - x) < heroes.miller.stats.reach,
-        )
-        expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
-      }
-    }
-    it.skipIf(isLesson)("has every jar and chest in reach", () => {
-      expectPropsInReach(playing(standAt(plan, plan.doors[0])).spots)
-    })
-
-    it.runIf(furniture && !isLesson)(
-      "has them in reach after all in it was struck",
-      () => {
-        const { now, poses: left } = struckIn(plan, furniture)
-        const after = createSearch(tried, now, left)
-        expectPropsInReach(after(standAt(now, now.doors[0])).spots)
-      },
-    )
-
-    it.skipIf(isLesson)(
-      "has every floor in reach on which foes of a later wave may stand",
-      () => {
-        const [side] = doorsOf(plan)
-        const { spots } = playing(standAt(plan, plan.doors[side]))
-        const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
-        const floors = floorsIn(
-          plan.grid,
-          plan.doors.map(({ box }) => box),
-          homes,
-        )
-        const lost = floors.filter(
-          ({ x, y }) =>
-            !spots.some(
-              (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
-            ),
-        )
-        expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
-      },
-    )
-
-    it.skipIf(isLesson)("has every weapon that it offers in reach", () => {
-      const { spots } = playing(standAt(plan, plan.doors[0]))
-      const run = newRun()
-      const room = createRoom(plan, plan.doors, 0)
-      run.rooms[run.at] = room
-      room.grid.forEach((cells, row) =>
-        cells.forEach((cell, column) => {
-          if (cell !== "solid" && cell !== "platform") return
-          room.stands = []
-          run.unfound = ["ladle"]
-          const wanted = { x: (column + 0.5) * CELL, y: row * CELL }
-          offerWeapon(run, run.at, wanted)
-          for (const { x, y } of room.stands) {
-            const isNear = spots.some(
-              (spot) => Math.abs(spot.y - y) < 1 && Math.abs(spot.x - x) < CELL,
+      it("has every door in reach whatever its traps are doing", () => {
+        for (const state of statesOf(template)) {
+          const doors = doorsOf(state)
+          const now = createSearch(
+            stats,
+            tried,
+            state,
+            restingIn(state, furniture),
+          )
+          for (const door of doors) {
+            const { reached } = now(standAt(stats, state, state.doors[door]))
+            const others = doors.filter((other) => other !== door)
+            expect([...reached], `from the ${nameOf(state, door)}`).toEqual(
+              expect.arrayContaining(others),
             )
-            expect(isNear, `at ${x / CELL}, ${y / CELL}`).toBe(true)
           }
-        }),
+        }
+      })
+
+      const expectPropsInReach = (spots: readonly Spot[]) => {
+        for (const { mark, x, y } of plan.marks) {
+          if (!propByMark(mark)) continue
+          const isNear = spots.some(
+            (spot) => spot.y === y && Math.abs(spot.x - x) < stats.reach,
+          )
+          expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
+        }
+      }
+      it.skipIf(isLesson)("has every jar and chest in reach", () => {
+        expectPropsInReach(playing(standAt(stats, plan, plan.doors[0])).spots)
+      })
+
+      it.runIf(furniture && !isLesson)(
+        "has them in reach after all in it was struck",
+        () => {
+          const { now, poses: left } = struckIn(plan, furniture)
+          const after = createSearch(stats, tried, now, left)
+          expectPropsInReach(after(standAt(stats, now, now.doors[0])).spots)
+        },
+      )
+
+      it.skipIf(isLesson)(
+        "has every floor in reach on which foes of a later wave may stand",
+        () => {
+          const [side] = doorsOf(plan)
+          const { spots } = playing(standAt(stats, plan, plan.doors[side]))
+          const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
+          const floors = floorsIn(
+            plan.grid,
+            plan.doors.map(({ box }) => box),
+            homes,
+          )
+          const lost = floors.filter(
+            ({ x, y }) =>
+              !spots.some(
+                (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
+              ),
+          )
+          expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
+        },
+      )
+
+      it.skipIf(isLesson)("has every weapon that it offers in reach", () => {
+        const { spots } = playing(standAt(stats, plan, plan.doors[0]))
+        const run = newRun()
+        const room = createRoom(plan, plan.doors, 0)
+        run.rooms[run.at] = room
+        room.grid.forEach((cells, row) =>
+          cells.forEach((cell, column) => {
+            if (cell !== "solid" && cell !== "platform") return
+            room.stands = []
+            run.unfound = ["ladle"]
+            const wanted = { x: (column + 0.5) * CELL, y: row * CELL }
+            offerWeapon(run, run.at, wanted)
+            for (const { x, y } of room.stands) {
+              const isNear = spots.some(
+                (spot) =>
+                  Math.abs(spot.y - y) < 1 && Math.abs(spot.x - x) < CELL,
+              )
+              expect(isNear, `at ${x / CELL}, ${y / CELL}`).toBe(true)
+            }
+          }),
+        )
+      })
+
+      it.skipIf(isLesson)(
+        "has a way out of every place that a hero can fall into",
+        () => {
+          const { lost } = inSpikes(standAt(stats, bare, bare.doors[0]))
+          const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
+          expect(places).toEqual([])
+        },
       )
     })
-
-    it.skipIf(isLesson)(
-      "has a way out of every place that a hero can fall into",
-      () => {
-        const { lost } = inSpikes(standAt(bare, bare.doors[0]))
-        const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
-        expect(places).toEqual([])
-      },
-    )
 
     it("has ground under all that stands in it, and not a leaf", () => {
       for (const { mark, x, y } of plan.marks) {

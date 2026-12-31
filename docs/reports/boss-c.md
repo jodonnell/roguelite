@@ -4,100 +4,83 @@ A fat bellows and a tall tin organ pipe, left over from the organ of the chapel.
 each says that they are the music. They wait in a room of their own, the organ loft, before a window of an organ with its longest
 pipe missing. Which boss a castle has goes by its seed: the castle could choose between boss rooms already.
 
-Pictures are in `docs/shots/boss-c/`. `fight.mp4` has pieces of one fight: a scale sung twice, him covering her, and a chord.
+Pictures are in `docs/shots/boss-c/`: a quarrel, a note hit back, her dive caught, "not again!", and the one left alone.
+`fight.mp4` is half a minute of one fight, played by the careful bot with the bellguard and no upgrades.
 
-## The fight
+## The third round
 
-- **Entrance:** he lies flat and fills himself up, she taps her foot. Nothing hurts or can be hurt.
-- **Shut or out of breath:** blows ring off both of them, with a "clang!", until an attack is over. Then that one gasps, with white
-  clouds over its head, and can be hit for as long as they are seen.
-- **Together:** while one gasps, the other soon begins an attack of its own, and covers it. Now and then they play as one.
-- **Below 70% of all their health:** they cover each other at once, she is shot at the ceiling, and he barges twice.
-- **Alone:** the one that is left grieves, puts on what is left of the other, gets back up to 40% of its health, is faster, and
-  has a new attack.
-- **End:** both come back as light, and for once play in tune.
+The user found bosses hard by their numbers, easy by what they do, and slow because dodging was waiting. So the pair is now
+about **turning what they do against them**. Nothing is shut any more, and nothing goes "clang!".
 
-| Attack | Warning | Answer | Opening |
-| --- | --- | --- | --- |
-| Barge (he) | scrapes the floor | jump over him, later twice | dazed at the wall. If he ran into her, they quarrel and both are open |
-| Puffs (he) | swells, nozzle up | swing at the three balls of dust | out of breath |
-| Topple (she) | sways, the floor is red | get behind her, or away and jump the wave from her head | lies flat |
-| Scale (she) | arm up, notes hang on threads over red lines | stand between two, then step to where one was | after the second row hangs |
-| Chord (both) | he pumps up beside her | jump each of three waves | he is out of breath, and she isn't |
-| Skylark, dive (both) | she gets on his back, then a red shaft | leave the shaft, jump two waves | he is empty, then she is stuck |
-| Pogo (he, alone) | climbs on her pipe | run under him, jump the wave of his last landing | winded |
-| Yodel (she, alone) | each note swells before it goes | jump the low ones, stay down for the high ones | hoarse |
+- **Every blow counts, but only 12% while they are ready for it.** It lands with a small puff and a small number. Once one is out of
+  breath, a blow counts in full, with all its light.
+- **Get one to hit the other, and they quarrel:** both are open for 48 steps. They don't fall for the same twice in a row: then the
+  other one hops over it, "not again!".
+- **Stop one at the right moment, and it goes flat:** it is open for 52 steps, and what it still had in the air is gone.
+- **Weakened (below 80%), they play over each other:** he comes while her notes fall, and she sings over his dust.
 
-## Why it was too easy, and what changed
+| Attack               | Safe answer                       | Daring answer, that opens them                               |
+| -------------------- | --------------------------------- | ------------------------------------------------------------ |
+| Barge (he)           | jump over him, later twice        | have her behind you: he runs into her. Or come down on him   |
+| Puffs (he)           | cut them                          | have her behind you: she chokes on them. Or come down on him |
+| Topple (she)         | get behind her                    | have him where she falls                                     |
+| Scale (she)          | stand between the notes           | hit a note back at her, or come down on her                  |
+| Chord (both)         | jump three waves                  | come down on him: they quarrel                               |
+| Skylark, dive (both) | leave the shaft, jump the waves   | hit her in the air, or have him under her                    |
+| Pogo (he, alone)     | run under him                     | hit him while he stands on the pipe                          |
+| Yodel (she, alone)   | jump the low, stay under the high | hit a high note back, or come down on her                    |
 
-At first a decent player won all of 160 fights with them. It wasn't their health: they took twice as much each second as the tollcrab.
+Around that, all is as it was: an entrance that hurts nobody, the one that is left grieves, gets back up to 40% and learns a new
+attack, and at the end both play in tune.
 
-- **Somebody was always open.** They could be hit at any time, and twice as hard at rest. Now only at rest, and not harder.
-- **The best opening came by itself.** Each chord ended in a quarrel. Now they only quarrel if he runs into her, and for less long.
-- **Rest was safe.** The other one waited until it was over. Now it attacks after 12 steps of it, and after 2 later on.
-- **Two attacks asked for nothing.** One could stand still in the scale, and the barge was a single jump.
-- **Their hits were weak:** 10 to 16, against 14 to 22 of the tollcrab. Now they take 15 to 21.
-- One swing that met both was only a tenth of all blows, so that was hardly it.
-
-Their health is what it was: 760 each. Wind-ups are as long as they were, too.
-
-**A mistake was found on the way:** if both stood on the very same spot, they waited forever to get beside each other. As they
-can't be hit then, the run could not have gone on. A test holds that now.
+**A moment for each knack.** Bellguard: his ring sends dust and notes back, and his mighty blow stops whoever it meets. Grandmother:
+with both sewn, a tug flings them at each other, but not twice in a row. Miller: Huffkin breathes in the flour and sneezes. Foxglove:
+an open flower sings a note back. Magpie: a theft puts them out. The riposte no longer works on one that only stands and
+sings, as it was free there.
 
 ## What was measured
 
-`npm run balance bosses` goes to each boss unhurt, 40 fights in each row. "Before" is the pair as it first came to main, on the main
-of that day. The rest is with the newest main, its large rooms and finds. 40 fights are few: 15% more or less can be chance.
+`npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. "Before" is the pair of the second round,
+on the main of that day. The other bosses are as they are after their own third rounds.
 
-| who plays | gold spent | tollcrab: won | pair before: won | pair now: won | pair now: health left | seconds of a won fight, before | now |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| decent | 0 | 3% | 100% | 0% | 53% | 26 | - |
-| decent | 700 | 8% | 100% | 0% | 40% | 22 | - |
-| decent | 2500 | 13% | 100% | 18% | 23% | 19 | 49 |
-| decent | 8000 | 75% | 100% | 45% | 9% | 15 | 50 |
-| mashing | 0 | 0% | 0% | 0% | 97% | - | - |
-| mashing | 700 | 0% | 5% | 0% | 96% | 47 | - |
-| mashing | 2500 | 0% | 5% | 0% | 93% | 33 | - |
-| mashing | 8000 | 0% | 28% | 0% | 86% | 61 | - |
+| who plays | gold spent | tollcrab: won | Eiderdowager: won | pair before: won | pair now: won | seconds of a won fight, before | now |
+| --------- | ---------- | ------------- | ----------------- | ---------------- | ------------- | ------------------------------ | --- |
+| decent    | 0          | 20%           | 10%               | 0%               | 23%           | -                              | 42  |
+| decent    | 700        | 55%           | 28%               | 18%              | 48%           | 69                             | 45  |
+| decent    | 2500       | 75%           | 35%               | 38%              | 55%           | 48                             | 42  |
+| decent    | 8000       | 98%           | 80%               | 70%              | 85%           | 45                             | 32  |
+| mashing   | 0          | 0%            | 0%                | 0%               | 0%            | -                              | -   |
+| mashing   | 700        | 0%            | 0%                | 0%               | 0%            | -                              | -   |
+| mashing   | 2500       | 0%            | 0%                | 0%               | 0%            | -                              | -   |
+| mashing   | 8000       | 3%            | 25%               | 5%               | 8%            | 197                            | 90  |
 
-Families that play decently, heir after heir, and only meet one boss: `npm run balance legacies decent organLoft`, or `bellChamber`.
-There were 40 of each on the old main, and 20 on the newest, where castles are larger.
+How long a decent player goes without a chance for a full blow, in the longest such wait of each fight:
 
-| first win | tollcrab, old main | pair before, old main | pair now, old main | tollcrab, newest main | pair now, newest main |
-| --- | --- | --- | --- | --- | --- |
-| with heir, in the middle | 7 | 2 | 7 | 8 | 8 to 9 |
-| with heir, from and to | 2 to 9 | 1 to 4 | 3 to 11 | 2 to 12 | 4 to 15 |
-| by the first heir | 0% | 50% | 0% | 0% | 0% |
+|        | in the middle | at worst |
+| ------ | ------------- | -------- |
+| before | 3.8 to 4.6 s  | 6.6 s    |
+| now    | 1.6 s         | 2.4 s    |
 
-On the newest main, the bot lost its way in a large castle for 25 minutes in some runs of 27 of these 40 families. Such an heir didn't win, so
-the last two columns may be a little too high, for both bosses.
+Before, nothing at all could be done in that time. Now a muffled blow still can. What is left of the wait are the wind-ups of
+the chord and the skylark, and the start of her topple.
 
-**The Eiderdowager is easier than both:** a decent player won 18%, 33%, 55% and 98% against her. That isn't my job, so I left her alone.
-
-**Without upgrades and unhit:** the careful bot (`test/sim/foes/duetBot.ts`) does it with each hero, which is in the tests. It won all of ten
-fights, and was never hit, in 136 to 197 seconds. It looks 46 steps ahead, and is patient: a person who dares more is quicker, and is hit.
-
-## Chosen
-
-- One rule for both, as two are to be watched at once: whoever gasps can be hit, and nobody else.
-- The room has no platforms: jumping up under one put heroes on it by accident.
-- Only the last hop of the pogo makes a wave. If each did, it came together with the next hop, and there was no answer to both.
+**Without upgrades and unhit:** the careful bot does it with each hero, in 86 to 182 seconds. The tests hold that, on the hardest part for four of them.
 
 ## Weak
 
-- No person has played it. All of the above comes from bots and from pictures.
-- The bots know every attack from the start. Somebody who sees them for the first time will need more heirs.
-- Eight of the 20 families still won by heir 5. It is as wide with the tollcrab, where six did.
-- Without upgrades the fight is long: more than two minutes if one is never hit.
-- That the one who is left gets health back is only seen in its bar.
-- Near a wall, both can stand in the same place. Then a blow at the one that gasps clangs on the other as well.
+- No person has played this round. The bots know every answer from the start, and a person has to find them.
+- The foxglove seldom wins before the most expensive upgrades, and the miller often wins without any. It is alike with the Eiderdowager.
+- With 8000 gold a won fight takes 32 seconds, less than was asked for. It is alike with the other two.
+- Four tests of champions failed once, in one of about ten full runs, just after main was merged: `slopes.test.ts` and
+  `knacks/champions.test.ts`, all with the leaflet. They passed ever after, alone and shuffled, and I didn't find out why. Files in
+  `test/sim` share a process, so one may leave something behind for another.
 - The storyteller says of the last one that nobody wept, and may be wrong.
 
 ## For a person to judge
 
-- Is it clear at once that blows only count while one gasps?
-- Is "clang!" too much, when a swing meets both?
-- Is the second row of the scale fair the first time it is seen?
+- Does one find out alone that they can be made to hit each other? The first barge usually shows it.
+- Is a muffled blow clearly less than a full one?
+- Is "not again!" understood?
 - Does the 40% of health feel like a second wind, or like a cheat?
 
 ## Changed outside of this job
@@ -114,6 +97,15 @@ fights, and was never hit, in 136 to 197 seconds. It looks 46 steps ahead, and i
 - `src/sound/foes/plain.ts`: a plain clang, for all who can be shut and have no voice of their own.
 - `reach.test.ts`, `company.test.ts`, and the tests of the tollcrab and of sounds: they no longer take the tollcrab for the only boss.
 
+In the third round:
+
+- `foe.ts` and `hurt.ts`: a foe can have a `counter` (what stops it, and what then happens) and `yields` (what part of a blow counts).
+  Nobody else has either, so nothing changes for others.
+- `shotWays.ts`, `stepShots.ts`: her notes can be sent back, as the balls could.
+- `flour.ts`, `tug.ts`, `grandmother.ts`, `foxglove.ts`, `startle.ts`: the moments of the knacks.
+- `effects/hits.ts`, `foes.ts`, `play.ts`: muffled blows, and the events `flat` and `wary`.
+- `test/bot/bot.ts`: the bots know of answers. `trinkets/duet.test.ts` puts the magpie on the side where there is room.
+
 ## Sounds to make
 
 They have the plain voice now, and `quarrel` and `pump` a plain sound.
@@ -124,3 +116,4 @@ They have the plain voice now, and `quarrel` and `pump` a plain sound.
   rings as it falls. Dive: a whistle that falls. Yodel: low and warm for what is to be jumped, thin and cracked for what isn't.
 - **Chord:** three pumps, each more out of tune. **Quarrel:** a low grumble and a high one, by turns, never words.
 - **One falls:** the note of the other stops short. **End:** the same chord, in tune at last.
+- **Flat:** the tune sags and stops. **Wary:** a short, smug squeak. They have plain sounds now. A muffled blow is only softer.

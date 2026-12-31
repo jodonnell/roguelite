@@ -158,7 +158,7 @@ const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
         const isTop = above && above !== "solid" && !isSlant(above)
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
-        g.rect(x, y + 2, CELL + 0.5, 14).fill("#c99a35")
+        g.rect(x, y + 2, CELL + 0.5, 8).fill("#9fc0d4")
       }
     }),
   )

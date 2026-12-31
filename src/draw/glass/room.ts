@@ -7,7 +7,8 @@ import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
 import { shards } from "./cuts"
-import { cutDeck } from "./decks"
+import { cutDeck, cutDeckEdge } from "./decks"
+import { behind } from "./behind"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
@@ -17,7 +18,7 @@ import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
-import { cutStone } from "./stone"
+import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
@@ -450,14 +451,14 @@ export const cutRoom = ({
   const lamps = hasLamps ? placeLamps(cells, seed, isLampInWay) : []
   for (const { word, box: at } of great) {
     greats[word]({
-      cut: ground.cutterAt({ x: at.left, y: at.top, scale: 1 }),
+      cut: behind(ground.cutterAt({ x: at.left, y: at.top, scale: 1 })),
       hues: mood,
       seed,
       width: at.right - at.left,
       height: at.bottom - at.top,
     })
   }
-  character.back?.(farBehind(ground.cut, wall.cut, cells), seed)
+  character.back?.(farBehind(behind(ground.cut), wall.cut, cells), seed)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing
@@ -474,7 +475,7 @@ export const cutRoom = ({
     cutDeck({ cut: ground.cut, ...own })
   }
   cutThreads(ground, cells, mood, leaves)
-  cutStone({
+  const stone = {
     sheet: ground,
     cells,
     mood,
@@ -482,12 +483,27 @@ export const cutRoom = ({
     hasStairs: looks?.slopes === "stairs",
     hasNiches: character.hasRoses ?? true,
     stoneCut: character.stoneCut,
-  })
+  }
+  cutStone(stone)
   character.front?.(ground.cut, seed)
+  cutLips(stone)
+  for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)
-  cutFront(sheets.front.cut, mood, seed, front, -front.x)
+  cutFront(
+    sheets.front.cut,
+    mood,
+    seed,
+    front,
+    -front.x,
+    ways.map((way) => {
+      const { left, right, top, bottom } = way.box
+      const from = toLayer("front", cells, left, top)
+      const to = toLayer("front", cells, right, bottom)
+      return { left: from.x, right: to.x, top: from.y, bottom: to.y }
+    }),
+  )
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1

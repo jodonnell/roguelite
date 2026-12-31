@@ -322,6 +322,7 @@ export const huffkin: FoeGlass = {
         rest: eyes(EYES, "tired"),
         "rest barge": eyes(EYES, "dazed"),
         "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
+        "rest flat": eyes(EYES, "dazed"),
       },
     },
     backBrow: { on: "face", at: [-19, -41], glass: brow(1) },
