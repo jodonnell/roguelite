@@ -61,8 +61,8 @@ Which heir they wait for is in `src/sim/almanac.ts`, on pages that had no upgrad
 
 - All tricks have tests that failed first, in `test/sim/tricks/`. The unit tests pass here, and the browser tests at GitHub.
 - I looked at the effects in a browser, one staged picture each, not in motion.
-- The bot of `npm run balance` played 24 runs for each row, before the last two merges of `main` (the pair that can be answered, the
-  acrobat) and before the attic's things were moved apart:
+- The bot of `npm run balance` played 24 runs for each row, before the last three merges of `main` (the pair that can be answered, the
+  acrobat, the fencer) and before the attic's things were moved apart:
 
 | Two levels of it, nothing else | `main`: won, at the boss | here: won, at the boss |
 | ------------------------------ | ------------------------ | ---------------------- |
@@ -86,8 +86,8 @@ are the same as without, so **that one isn't measured at all**. Levels 3 to 6, w
 
 - **The sounds were never heard** by anybody. They are short and quiet on purpose.
 - **Last levels have not been measured**, only tested one by one. They are the first thing for claude/balance to look at.
-- **The new Magpie** came last. The tricks are as strong with its small stabs as with other heroes, which one test checks for the egg.
-  Nobody has played it with them, and Nimble Wrists is the one to try first.
+- **The new Magpie and Grandmother** came last. The tricks reckon with small stabs too, which one test checks for the egg.
+  Nobody has played these two with them, and Nimble Wrists is the one to try first.
 - **Attic Key:** by some doors of the scullery there is little free floor. Then a thing stands on a shelf near by, and has to be climbed to.
 - **The Deep Purse** is still the least felt of all before its third level.
 - **The Swallow Ribbon and the Loose Lid's first levels** I left as they were.
