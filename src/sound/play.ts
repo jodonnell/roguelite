@@ -94,6 +94,8 @@ const LOUD_VARIES = 0.18
 const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
+  ...MOMENTS,
+
   // The hero.
   jump(synth) {
     const from = vary(230, 0.09)
@@ -377,22 +379,6 @@ const SOUNDS: {
     }
   },
 
-  // What weapons do. These are plain, until they get their own.
-  charged: (synth) => chimes(synth, ["C5", "G5"], 0.05, 0.16),
-  toll(synth) {
-    bell(synth, { pitch: 196, length: 1.4, loud: 0.3 })
-    thump(synth, 46, 0.7, 0.3)
-  },
-  found: (synth) => chimes(synth, ["C5", "E5", "A5"], 0.09, 0.15),
-  take(synth) {
-    chimes(synth, ["A4", "E5"], 0.05, 0.16)
-    thump(synth, 150, 0.3, 0.08)
-  },
-  catch: (synth) => thump(synth, 210, 0.16, 0.07),
-  scoop: (synth) => chimes(synth, ["F5", "A5"], 0.06, 0.12),
-  serve: (synth) =>
-    noise(synth, { from: 500, to: 1500, length: 0.16, loud: 0.24, q: 1.4 }),
-
   // Rooms.
   room(synth) {
     // A large page turns.
@@ -508,7 +494,7 @@ const SOUNDS: {
 
 /** Makes the sound of a cue. One that has no sound yet is silent. */
 export const playCue = (synth: Synth, cue: Cue) => {
-  const play = { ...SOUNDS, ...MOMENTS }[cue.type] as
+  const play = SOUNDS[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
   const often = OFTEN[cue.type]
   play?.(often ? softer(synth, vary(often, LOUD_VARIES)) : synth, cue)
