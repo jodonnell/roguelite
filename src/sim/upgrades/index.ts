@@ -2,6 +2,7 @@ import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
+import { fireflyJar } from "./fireflyJar"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
 import { nimbleWrists } from "./nimbleWrists"
@@ -20,6 +21,7 @@ export const upgrades = {
   carelessMatch,
   cloudBoots,
   deepPurse,
+  fireflyJar,
   heavyHeels,
   honeyThimble,
   nimbleWrists,

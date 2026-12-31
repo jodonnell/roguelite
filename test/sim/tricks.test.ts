@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
-import type { HeroName } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -267,5 +267,29 @@ describe("the third time that is a charm", () => {
     })
     expect(ages).toEqual(ages.toSorted((a, b) => a - b))
     expect(new Set(ages).size).toBe(3)
+  })
+})
+
+describe("the jar with a loose lid", () => {
+  const cast = (hero: HeroName, level: number) => {
+    const run = wearing("fireflyJar", { hero, level })
+    play(run, { spell: true }, 1)
+    return run.shots.filter(({ look }) => look === "firefly")
+  }
+
+  it("gives fireflies to every hero, and one more to the witch", () => {
+    for (const hero of Object.keys(heroes) as HeroName[]) {
+      expect(cast(hero, 1).length, hero).toBe(cast(hero, 0).length + 1)
+      const [firefly] = cast(hero, 1)
+      expect(firefly.damage, hero).toBeGreaterThan(0)
+    }
+  })
+
+  it("lets them rest before they fly again", () => {
+    const run = wearing("fireflyJar")
+    play(run, { spell: true }, 1)
+    play(run, {}, 5)
+    play(run, { spell: true }, 5)
+    expect(run.shots).toHaveLength(1)
   })
 })
