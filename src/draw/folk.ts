@@ -13,6 +13,7 @@ import { createBubble } from "./folk/bubble"
 import type { Pose } from "./folk/figure"
 import { folkLooks } from "./folk/index"
 import { createSlate } from "./folk/slate"
+import { createTable } from "./folk/table"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { say } from "./pages/text"
@@ -33,6 +34,7 @@ const LOOKS_WITHIN = 700
 const JOLT = 0.93
 /** No words are higher than this. */
 const HIGHEST = 70
+const SEATS_APART = 140
 
 /** How high the ceiling is over somebody who has stepped aside so far. */
 const roofOver = ({ rooms }: Run, { room, x, y }: Guest, aside: number) =>
@@ -129,6 +131,7 @@ const barkOf = ({ state, steps }: Guest): string | null => {
 export const createFolkView = (hands: Hands): FolkView => {
   const figures = new Container()
   const wall = createWall()
+  const table = createTable()
   const pointer = createPointer()
   const bubble = createBubble(hands)
   const bark = createBark()
@@ -182,7 +185,7 @@ export const createFolkView = (hands: Hands): FolkView => {
 
   return {
     view: new Container({
-      children: [wall.view, figures, pointer],
+      children: [wall.view, figures, table.view, pointer],
     }),
     words: new Container({ children: [hint.view, bark.view, bubble.view] }),
     slate: slate.view,
@@ -247,6 +250,16 @@ export const createFolkView = (hands: Hands): FolkView => {
         pointer.position.set(
           from.x + Math.cos(turn) * (52 + beat),
           from.y + 34 + Math.sin(turn) * (34 + beat),
+        )
+      }
+      const sitters = guests.filter(({ state }) => state === AT_SUPPER)
+      table.view.visible = sitters.length > 0 && sitters[0].room === at
+      if (table.view.visible) {
+        const xs = sitters.map(({ x }) => x)
+        table.draw(
+          [Math.min(...xs) - SEATS_APART, Math.max(...xs) + SEATS_APART],
+          sitters[0].y,
+          now,
         )
       }
     },
