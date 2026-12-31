@@ -7,7 +7,8 @@ import type { Hands } from "@/src/draw/pages/page"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL } from "@/src/sim/grid"
 import type { Lying } from "@/src/sim/gear/bag"
-import { PIECE_FALLS, pieceNear } from "@/src/sim/gear/ground"
+import { atHand } from "@/src/sim/atHand"
+import { PIECE_FALLS } from "@/src/sim/gear/ground"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createLinger, turns } from "../turns"
@@ -151,7 +152,7 @@ export const createLyingView = (hands: Hands): LyingView => {
     const { hero, finds, rooms, at } = run
     if (finds.offer || run.ending || !isWon(rooms[at])) return null
     const awayOf = ({ x }: One) => Math.abs(x - hero.x)
-    const within = Math.abs(hero.vx) < 1 ? pieceNear(run) : undefined
+    const within = Math.abs(hero.vx) < 1 ? atHand(run).piece : undefined
     const near = shown.filter(
       (one) =>
         // Known already, it is read again only by whoever stops in front of it.
@@ -233,7 +234,7 @@ export const createLyingView = (hands: Hands): LyingView => {
       const { card } = readable
       if (hints.view.parent !== card.view) card.view.addChild(hints.view)
       hints.view.position.set(card.width / 2, card.footY)
-      hints.view.alpha = pieceNear(run) === readable.lying ? 1 : 0.45
+      hints.view.alpha = atHand(run).piece === readable.lying ? 1 : 0.45
       hints.draw(
         [["take", readable.item.isOwn ? "Take it back" : "Put it on"]],
         hands.device(),

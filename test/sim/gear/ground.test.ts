@@ -4,7 +4,8 @@ import { setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
 import { freshSpell } from "@/src/sim/conjure"
 import { createGear } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
-import { pieceNear, PIECE_FALLS } from "@/src/sim/gear/ground"
+import { atHand } from "@/src/sim/atHand"
+import { PIECE_FALLS } from "@/src/sim/gear/ground"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
@@ -110,7 +111,7 @@ describe("a piece that lies in a room", () => {
     lie(run, "knockerCap", 0, 50)
     const { x, y } = run.hero
     run.rooms[run.at].stands = [{ weapon: "weathercock", x, y }]
-    expect(pieceNear(run)).toBeUndefined()
+    expect(atHand(run).piece).toBeUndefined()
     pressUp(run)
     expect(run.weapon).toBe("weathercock")
     expect(run.gear.worn.head).toBeUndefined()

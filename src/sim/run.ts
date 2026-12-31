@@ -18,7 +18,7 @@ import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
 import { stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
-import { canOpen, chooseCard } from "./finds/offers"
+import { chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
@@ -34,7 +34,7 @@ import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
 import { createGear, type GearOptions } from "./gear/bag"
-import { pieceNear, placePieces, takePiece } from "./gear/ground"
+import { placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
@@ -372,7 +372,8 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   odd.busySteps = Math.max(0, odd.busySteps - 1)
   const quirks = quirksOf(run.heir)
   if (!run.ending) for (const { step } of quirks) step?.(run)
-  if (!canOpen(run)) (pieceNear(run) ? takePiece : takeWeapon)(run)
+  takePiece(run)
+  takeWeapon(run)
   keepBoons(run)
   castSpell(run)
   readLectern(run)

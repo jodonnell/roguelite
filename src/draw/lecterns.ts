@@ -1,8 +1,9 @@
+import { atHand } from "@/src/sim/atHand"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { type Lectern, lecternNear } from "@/src/sim/lecterns"
+import type { Lectern } from "@/src/sim/lecterns"
 import { spells } from "@/src/sim/spells"
 import type { Room, Run } from "@/src/sim/state"
 import { createCalm } from "./calm"
@@ -181,7 +182,7 @@ export const createLecternsView = (hands: Hands): LecternsView => {
           (one, i) => one === shown[i].lectern && one.held === shown[i].held,
         )
       if (!isShown) show(run.rooms[run.at])
-      const near = lecternNear(run)
+      const near = atHand(run).lectern
       const time = step + alpha
       const calm = calmOf(run, alpha)
       const first = shown.find(
