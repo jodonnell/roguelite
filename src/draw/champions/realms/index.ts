@@ -4,11 +4,13 @@ import type { Run } from "@/src/sim/state"
 import { buttress } from "./buttress"
 import { lonesole } from "./lonesole"
 import type { Realm } from "./realm"
+import { slipsmith } from "./slipsmith"
 
 /** Those that change the room around them. */
 const realms: Partial<Record<FoeName, () => Realm>> = {
   buttress,
   lonesole,
+  slipsmith,
 }
 
 type RealmsView = Readonly<{

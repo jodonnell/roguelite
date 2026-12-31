@@ -10,6 +10,7 @@ import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
+import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 
 export const championGlasses: Readonly<Partial<Record<FoeName, FoeGlass>>> = {
@@ -23,5 +24,6 @@ export const championGlasses: Readonly<Partial<Record<FoeName, FoeGlass>>> = {
   omnibus,
   overdue,
   puddlewick,
+  slipsmith,
   sloshpot,
 }

@@ -35,6 +35,7 @@ export const crown = (foe: Foe): Foe => {
       greeted: 0,
       hails: 0,
       hasCake: isOdd(foe),
+      stolen: 0,
     },
     health: healthOfChampion(foe.kind),
     width: Math.round(width * champion.size),
@@ -53,6 +54,7 @@ export const prizeOf = (run: Run, { kind, reign }: Foe) => ({
 
 export const leaveReward = (run: Run, foe: Foe) => {
   const { kind, x, y, height } = foe
+  champions[kind]?.falls?.(foe, run)
   // Of two, it is the last one that leaves it.
   const { foes } = run.rooms[run.at]
   if (foes.some((one) => one !== foe && one.reign && one.kind === kind)) return

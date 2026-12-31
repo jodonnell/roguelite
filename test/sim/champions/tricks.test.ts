@@ -31,6 +31,7 @@ const HARMFUL = [
   ["omnibus", {}],
   ["overdue", {}],
   ["puddlewick", {}],
+  ["slipsmith", {}],
   ["sloshpot", {}],
 ] as const
 

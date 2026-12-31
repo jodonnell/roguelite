@@ -16,6 +16,8 @@ export type Reign = {
   hails: number
   /** It leaves a cake too. That is settled, and seen, before the fight. */
   hasCake: boolean
+  /** How much of the hero's health it has on it. */
+  stolen: number
 }
 
 /**
@@ -63,6 +65,8 @@ export type Champion = Readonly<{
    */
   wants?: (foe: Foe, run: Run) => boolean | null
   trick: OwnTrick | Extra | Whole
+  /** What happens besides when it falls. */
+  falls?: (foe: Foe, run: Run) => void
   /** What it minds in every step, whatever it is doing. */
   minds?: (foe: Foe, run: Run) => void
   /** What else is different about it than about its kind. */

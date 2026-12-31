@@ -10,6 +10,7 @@ import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
+import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 
 /** Who may come as a champion, once in a while: see `crown.ts`. */
@@ -24,5 +25,6 @@ export const champions: Partial<Record<FoeName, Champion>> = {
   omnibus,
   overdue,
   puddlewick,
+  slipsmith,
   sloshpot,
 }

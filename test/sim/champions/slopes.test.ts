@@ -37,6 +37,7 @@ const HARMFUL = [
   "candleback",
   "omnibus",
   "puddlewick",
+  "slipsmith",
   "sloshpot",
 ] as const
 const CASES = HARMFUL.flatMap((kind) =>
