@@ -292,6 +292,14 @@ const atRest = (piece: Piece): Piece => ({
   steps: 0,
 })
 
+/** What a bot thinks of going home. With it, it looks around before it goes to a lord. */
+type Homing = Readonly<{
+  isWorthIt: () => boolean
+  isRisky: () => boolean
+  /** It won't take its purse to this lord, whom nobody of its family has beaten. */
+  isShy: boolean
+}>
+
 export const createBot = (
   run: Run,
   level: Level,
@@ -300,8 +308,8 @@ export const createBot = (
   hasLures = false,
   /** What else it goes for once there is peace. */
   wants: () => readonly Want[] = () => [],
-  /** Whether it has had enough, and looks for a way home. */
-  hasEnough: () => boolean = () => false,
+  /** When it goes home, if it ever does. */
+  homing: Homing | null = null,
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
@@ -326,6 +334,14 @@ export const createBot = (
   let wander = { spot: 0, step: -WANDERS_FOR }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
+  /** Whether all halls but the lord's were looked into. */
+  const hasSeenAll = () =>
+    run.rooms.every(({ isVisited }, at) => isVisited || at === run.castle.boss)
+  /** Whether it looks for a way home now. */
+  const hasEnough = () =>
+    homing !== null &&
+    homing.isWorthIt() &&
+    (homing.isRisky() || (homing.isShy && hasSeenAll()))
   const straying = createStraying(run, keeper)
   const gifts = createGifts(run, keeper, hasEnough)
   const drumming = createDrumming(run)
@@ -399,9 +415,10 @@ export const createBot = (
   const isWanted = (room: number) => {
     const { isVisited } = run.rooms[room]
     if (level.isHurried) return room === run.castle.boss
-    if (!hasEnough()) return !isVisited
+    const isLords = room === run.castle.boss
+    if (!hasEnough()) return !isVisited && !(homing && isLords && !hasSeenAll())
     const isKnown = waysHomeOf(run).some((way) => way.room === room)
-    return isVisited ? isKnown && room !== run.at : room !== run.castle.boss
+    return isVisited ? isKnown && room !== run.at : !isLords
   }
   const sideOnwards = (): number | null => {
     // The lord has fallen, and it goes on as soon as it can.

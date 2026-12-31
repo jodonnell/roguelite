@@ -213,6 +213,8 @@ export type Setting = Readonly<{
   /** How much gold the family lacks for what it wants next, and when it goes home. */
   lacks?: number
   greed?: Greed
+  /** The farthest part that the family has come to. */
+  deepest?: number
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -259,11 +261,10 @@ const startWith = ({
   })
 }
 
-/** When a bot goes home: never, once it is worth it and is getting risky, or at once. */
+/** When a bot goes home: never, once it is worth it and risky, or at once. */
 export type Greed = "greedy" | "sensible" | "timid"
 const HURT_ENOUGH = 0.5
-const RISKY: Readonly<Record<Greed, number>> = {
-  greedy: 0,
+const RISKY: Readonly<Record<Exclude<Greed, "greedy">, number>> = {
   sensible: HURT_ENOUGH,
   timid: 2,
 }
@@ -272,7 +273,7 @@ const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
-  const { lacks = Infinity, greed = "sensible" } = setting
+  const { lacks, greed = "sensible", deepest = 0 } = setting
   let run = startWith(setting)
   const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
@@ -297,7 +298,13 @@ export const playRun = (setting: Setting) => {
       keeper,
       setting.hasLures,
       undefined,
-      () => run.gold >= lacks && partOfHealth(run) < RISKY[greed],
+      lacks === undefined || greed === "greedy"
+        ? null
+        : {
+            isWorthIt: () => run.gold >= lacks,
+            isRisky: () => partOfHealth(run) < RISKY[greed],
+            isShy: run.part >= deepest,
+          },
     )
     const here = new Map<number, Visit>()
     const fought = new Set<number>()
@@ -625,6 +632,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
       lacks: lackOf(legacy),
+      deepest: legacy.deepest,
     })
     endRun(legacy, run)
     comeHome(legacy)
@@ -671,6 +679,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       gone,
       left: leftOf(legacy),
       lacks: lackOf(legacy),
+      deepest: legacy.deepest,
     })
     endRun(legacy, run)
     comeHome(legacy)
@@ -721,6 +730,7 @@ export const playLegacy = (
       boss,
       color: startColorOf(legacy),
       lacks: lackOf(legacy),
+      deepest: legacy.deepest,
       greed,
     })
     endRun(legacy, run)
