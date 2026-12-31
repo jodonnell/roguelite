@@ -18,6 +18,8 @@ const HALL_SCREENS = 8
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
+/** So many rooms with traps there are, or one more. None is in the only way on. */
+const TRAP_ROOMS = 2
 /** The boss is at least this many screens away. */
 const LEAST_WAY_TO_BOSS = 5
 /** New halls grow from one of the last few, which makes a long castle. */
@@ -250,6 +252,24 @@ const emptyEndsOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/**
+ * The gaps that leave the farthest place to the boss, if as many rooms as this are
+ * to come one behind the other there.
+ */
+const nearGapsOf = (
+  places: readonly Place[],
+  from: readonly number[],
+  deep: number,
+): Gap[] => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(...awayOf(places))
+  return gapsOf(places, from).filter(({ from: room, door }) => {
+    const { screen } = places[room].template.plan.doors[door]
+    const away = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+    return away + deep <= farthest
+  })
+}
+
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (keeper: Keeper): Place[] | null => {
   const template = pick(
@@ -270,13 +290,34 @@ const layOut = (keeper: Keeper): Place[] | null => {
     left -= countOf(places[places.length - 1].template)
   }
   const halls = placed()
+  const traps = TRAP_ROOMS + draw(keeper, 2)
+  for (let i = 0; i < traps; i += 1) {
+    const fits = fitsIn(
+      places,
+      nearGapsOf(places, halls.slice(1), 2),
+      "trap",
+    ).filter((fit) => !places.some(({ template }) => template === fit.template))
+    if (fits.length === 0) return null
+    // First which one, or the large ones, which fit in few places, were rare.
+    const template = pick(keeper, [...new Set(fits.map((fit) => fit.template))])
+    addRoom(
+      keeper,
+      places,
+      fits.filter((fit) => fit.template === template),
+    )
+  }
+  const trapRooms = placed().slice(halls.length)
   addShortcuts(keeper, places)
   for (let i = 0; i < TREASURES; i += 1) {
-    // Nor is an end the first thing that one finds.
     const fitsAt = (from: readonly number[]) =>
-      fitsIn(places, gapsOf(places, from), "treasure")
-    const atEnds = fitsAt(emptyEndsOf(places))
-    const fits = atEnds.length > 0 ? atEnds : fitsAt(halls.slice(1))
+      fitsIn(places, nearGapsOf(places, from, 1), "treasure")
+    // The first is what one braves a trap room for, where it fits behind one. Others
+    // go where there would be nothing, and no end is the first thing that one finds.
+    const wanted = i === 0 ? [trapRooms] : []
+    const fits =
+      [...wanted, emptyEndsOf(places), halls.slice(1)]
+        .map(fitsAt)
+        .find(({ length }) => length > 0) ?? []
     if (!addRoom(keeper, places, fits)) return null
   }
 

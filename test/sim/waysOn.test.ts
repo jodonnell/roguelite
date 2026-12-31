@@ -60,13 +60,14 @@ describe("the ways on in a castle", () => {
   it("end soon where they end, and where there is something to be had", () => {
     for (const castle of castles) {
       for (const part of endsOf(castle)) {
-        expect(part.size).toBeLessThanOrEqual(2)
+        expect(part.size).toBeLessThanOrEqual(3)
         const last = [...part].filter(
           (room) => castle.rooms[room].exits.length === 1,
         )
         for (const room of last) {
           const { kind, picture } = templateOf(castle, room)
-          expect(kind === "treasure" || picture.includes("$")).toBe(true)
+          // Those with traps pay as well.
+          expect(kind !== "hall" || picture.includes("$")).toBe(true)
         }
       }
     }

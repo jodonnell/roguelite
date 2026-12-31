@@ -35,7 +35,7 @@ export const knocksFirst: QuirkLook = ({ shout, ring }) => {
   return {
     before,
     step({ events, hero, freeze, rooms, at }) {
-      if (events.some(({ type }) => type === "knock")) {
+      if (events.some(({ type }) => type === "politeKnock")) {
         // On the door behind it, wherever that is.
         const wide = rooms[at].grid[0].length * CELL
         const x = Math.max(80, Math.min(wide - 220, hero.x - hero.facing * 40))

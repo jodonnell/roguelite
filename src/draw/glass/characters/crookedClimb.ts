@@ -2,7 +2,17 @@ import { bricks, fan, shards } from "../cuts"
 import { arch, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
-import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
+import {
+  at,
+  beam,
+  cells,
+  glow,
+  level,
+  range,
+  slab,
+  UNDER_LIP,
+  upright,
+} from "./tools"
 
 const ASH = ["#6e6648", "#787050", "#645c42", "#827a58"]
 const RINDS = [
@@ -202,14 +212,21 @@ export const crookedClimb: Character = {
     }
     const racks = [
       [26, 1, 7],
-      [23, 5, 11],
-      [20, 1, 7],
-      [17, 5, 11],
-      [14, 1, 7],
-      [11, 5, 11],
-      [8, 1, 7],
-      [6, 5, 11],
+      [23, 3, 14],
+      [20, 1, 5],
+      [20, 11, 13],
+      [17, 9, 16],
+      [11, 1, 6],
+      [8, 8, 10],
+      [6, 12, 16],
     ] as const
+    beam(cut, [12, 17.4, 12, 23], 8, { colors: ASH, light: 0.42 })
+    // What the cupboard stands on
+    slab(cut, [5.3, 20, 9.8, 20.42], {
+      colors: ASH,
+      light: 0.46,
+      cut: upright(85),
+    })
     racks.forEach(([row, left, right], i) => rack(cut, left, right, row, i * 3))
     slab(cut, [2.6, 4.2, 10.4, 4.52], {
       colors: ASH,
@@ -264,5 +281,28 @@ export const crookedClimb: Character = {
         cut: upright(75),
       })
     beam(cut, [38.7, 31.3, 38.7, 34], 8, { colors: ASH, light: 0.44 })
+  },
+  front(cut) {
+    // The cupboard for the cheeses that are not to be touched
+    slab(cut, [7, 14 + UNDER_LIP, 9, 20], {
+      colors: ASH,
+      light: 0.46,
+      cut: level(120),
+      lead: 6,
+    })
+    for (const y of [14.75, 17.4]) {
+      slab(cut, [7.3, y, 8.7, y + 2.2], {
+        colors: ["#4e6a58", "#587462", "#46604e"],
+        light: 0.44,
+        cut: fan(at(8), at(y + 1.1), 8),
+        lead: 5,
+        inner: 2.4,
+      })
+      cut(ellipse(at(8), at(y + 1.1), 9), {
+        colors: CURD,
+        light: 0.46,
+        lead: 4,
+      })
+    }
   },
 }

@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
+import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 
@@ -86,6 +87,17 @@ const drawPane = (g: Graphics, places: Screen[], colors: string[]) => {
   }
 }
 
+/** The mark of a room with traps: teeth that are about to meet. */
+const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  for (const way of [1, -1]) {
+    const teeth = [-13, 9, -9, 1.5, -4.5, 7, 0, 1.5, 4.5, 7, 9, 1.5, 13, 9]
+    g.poly(teeth.map((at, i) => (i % 2 ? down + at * way : across + at)))
+    g.fill(LEAD)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -125,6 +137,10 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       row: row + screen.row,
     }))
     drawPane(g, places, colors)
+    const isTrapRoom = templates[castle.rooms[room].template].kind === "trap"
+    if (isTrapRoom && isVisited) {
+      drawJaws(g, placeOf(castle, room, screens[0]))
+    }
     if (!isLords) continue
     // The bell that hangs there
     const { x, y } = placeOf(castle, room, screens[0])

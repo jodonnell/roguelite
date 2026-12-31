@@ -10,7 +10,7 @@ import { readPicture, type RoomTemplate } from "./rooms/template"
  */
 
 /** So many rooms are behind a door that leads to an end, at most. */
-const LONGEST_END = 2
+const LONGEST_END = 3
 
 const templateOf = (castle: Castle, room: number): RoomTemplate =>
   rooms[castle.rooms[room].template]
@@ -29,9 +29,10 @@ const partBehind = (castle: Castle, from: number, to: number) => {
   return part
 }
 
+/** A treasure, a trap that guards something, or a hall with a chest. */
 const isWorthTheWay = (castle: Castle, room: number) => {
   const { kind, picture } = templateOf(castle, room)
-  return kind === "treasure" || picture.includes("$")
+  return kind !== "hall" || picture.includes("$")
 }
 
 const hasClearStart = (castle: Castle) => {
