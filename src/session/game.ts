@@ -51,6 +51,8 @@ export type Game = Readonly<{
   foresee: () => Run | null
   /** Pauses a run, as nobody is there to play it. */
   goAway: () => void
+  /** Keeps the gold of a run that is left for good. */
+  leave: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -212,6 +214,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     },
     goAway() {
       if (screen.name === "run") screen.isPaused = true
+    },
+    leave() {
+      if (screen.name === "run") save(screen.run)
     },
     choose(what) {
       if (!isSettled()) return

@@ -169,7 +169,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       room.load()
       sendNext(app.renderer)
-      paintAhead(app.renderer)
+      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       seenFor += seconds

@@ -13,6 +13,7 @@ import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
 import { createMenu } from "./src/session/menu"
+import { createQuit } from "./src/session/quit"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
@@ -44,6 +45,7 @@ const startGame = async () => {
     comfort,
     bindings,
     fullScreen,
+    quit: createQuit(game.leave),
     setListener: buttonReader.setListener,
     showRumble: rumble.show,
   })

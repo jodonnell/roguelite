@@ -85,15 +85,15 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
-/** What this may take of a frame. */
-const WORK_MS = 4
+/** What this may take of a frame: more on a page, as little else goes on. */
+const WORK_MS = { page: 9, run: 4 }
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer) => {
+export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
   renderer = to
   // Glows are soon made, and a warning needs them.
-  makeHalosAhead(to, WORK_MS / 2)
-  preloader.work(WORK_MS)
+  makeHalosAhead(to, WORK_MS[during] / 2)
+  preloader.work(WORK_MS[during])
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

@@ -1,5 +1,6 @@
-import { colorGlass, type Cuts, type Painting } from "./paintPart"
+import type { Cuts, Painting } from "./paintPart"
 import PartWorker from "./partWorker?worker&inline"
+import { paintCuts } from "./window"
 
 /**
  * Paints pictures that are cut on another thread, one after the other. What that
@@ -13,11 +14,11 @@ export const createPartPainter = () => {
   worker.onerror = () => {
     worker?.terminate()
     worker = null
-    for (const { cuts, onDone } of waiting.splice(0)) onDone(colorGlass(cuts))
+    for (const { cuts, onDone } of waiting.splice(0)) onDone(paintCuts(cuts))
   }
   return (cuts: Cuts): Promise<Painting> =>
     new Promise((onDone) => {
-      if (!worker) return onDone(colorGlass(cuts))
+      if (!worker) return onDone(paintCuts(cuts))
       waiting.push({ cuts, onDone })
       worker.postMessage(cuts)
     })
