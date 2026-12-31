@@ -23,6 +23,10 @@ const HEIGHT = 46
 const AHEAD = 58
 const GRAVITY = 1.2
 const GROWING_STEPS = 18
+/** Longer than a foe is in the air: nobody is thrown twice who can walk away. */
+const REGROWING_STEPS = 80
+/** So many foes it flings, one after another. */
+const FLINGS = 3
 const LASTS = 900
 /** Whoever walks here from no farther than this is soon on it. */
 const COMES_FROM = 360
@@ -85,7 +89,7 @@ const throwHero = (run: Run, cabbage: Conjured) => {
 
 export const springCabbage: Spell = {
   name: "Spring Cabbage",
-  blurb: "Plant a cabbage. It flings up whoever steps on it.",
+  blurb: "Plant a cabbage. It flings whoever steps on it, three times.",
   cost: 110,
   aims(run) {
     const place = placeFor(run)
@@ -108,6 +112,7 @@ export const springCabbage: Spell = {
       ...place,
       width: WIDTH,
       height: HEIGHT,
+      reach: FLINGS,
     })
     return true
   },
@@ -115,13 +120,18 @@ export const springCabbage: Spell = {
     thing.vy += GRAVITY
     moveBody(thing, run.rooms[run.at].grid)
     if (thing.look === "sprout") {
-      if (thing.age < GROWING_STEPS || !thing.isGrounded) return true
+      const grows = thing.reach < FLINGS ? REGROWING_STEPS : GROWING_STEPS
+      if (thing.age < grows || !thing.isGrounded) return true
       become(thing, "grown")
       tell(run, thing, "came")
       return true
     }
     throwHero(run, thing)
-    if (fling(run, thing)) return false
+    if (fling(run, thing)) {
+      thing.reach -= 1
+      become(thing, "sprout")
+      return thing.reach > 0
+    }
     if (thing.age < LASTS) return true
     tell(run, thing, "ended")
     return false
