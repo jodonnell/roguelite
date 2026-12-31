@@ -55,7 +55,7 @@ const maw: Glass = [
 ]
 
 const CELL = { width: 38, height: 26 }
-const STEP = { x: 54, y: 41 }
+const STEP = { x: 64, y: 52 }
 const LEAD = "#120e24"
 const PATH = "#c89a3c"
 /** The way to a room that nobody has been in. */
@@ -227,7 +227,8 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     else if (color >= 1) drawPane(g, screens, ["#ffc83e", "#ffe08a"])
     else drawPane(g, screens, ["#6c78b4", "#8a96cc"])
     const { kind } = templates[castle.rooms[room].template]
-    if (kind === "trap" && isVisited) drawJaws(g, cornerOf(screens[0]))
+    if (kind === "trap" && isVisited && room !== run.at)
+      drawJaws(g, cornerOf(screens[0]))
     const { x: across, y: down } = middle(screens[0])
     if (kind === "nook") {
       // Somebody lives there, and has something to say.
@@ -235,7 +236,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
       g.fill(LEAD)
     }
-    if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
+    // Where the hero is, its own mark is enough.
+    if (isLocked(rooms[room]) && room !== run.at)
+      drawGate(g, cornerOf(screens[0]))
     if (!isLords) continue
     // The bell that hangs there
     g.poly(
@@ -313,6 +316,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
       const isNew = castle !== run.castle
       castle = run.castle
       const now = [
+        run.at,
         reach && Object.values(placeOfHero(run)),
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
