@@ -30,6 +30,12 @@ const isUnder = (body: Body) => {
   return Math.max(vaultAt(left), vaultAt(right)) <= top + 0.01
 }
 
+/** Whether one of its upper corners is in stone, by more than a hair. */
+const isIn = (body: Body, room: typeof grid) => {
+  const { left, right, top } = boxOf(body)
+  return [left + 0.01, right - 0.01].some((x) => isStoneAt(room, x, top + 0.01))
+}
+
 describe("a slanting ceiling", () => {
   it("is stone above its line, and air below it", () => {
     for (let x = WALL + 5; x < 13 * CELL; x += 13) {
@@ -60,6 +66,28 @@ describe("a slanting ceiling", () => {
       }
     },
   )
+
+  it("lets nobody into it who hangs at a ledge that is right under it", () => {
+    const tight = readPicture(String.raw`
+################
+######//........
+####//..........
+##//............
+#---------------
+#..............#
+################
+`).grid
+    for (let from = 5; from < 9; from += 0.05) {
+      // It has just let go of the ledge, and rises a little before it plunges.
+      const body = createBody(from * CELL, 4 * CELL + 1, 56, 126)
+      if (isIn(body, tight)) continue
+      for (let step = 0; step < 12; step += 1) {
+        Object.assign(body, { vx: -3, vy: -1 })
+        moveBody(body, tight)
+        expect(isIn(body, tight), `from ${from}, at ${body.x}`).toBe(false)
+      }
+    }
+  })
 
   it("lets one walk under it as far as the head goes", () => {
     const low = readPicture(String.raw`
@@ -93,6 +121,37 @@ describe("a slanting ceiling", () => {
       Object.assign(body, { vx: 5, vy: -4 })
       moveBody(body, grid, true)
       expect(isUnder(body)).toBe(true)
+    }
+  })
+
+  it("is a wall from its open end, and pulls nobody down who falls past", () => {
+    const { grid: corbel } = readPicture(String.raw`
+################
+#..............#
+#..............#
+######.........#
+#####/.........#
+####/..........#
+#..............#
+#..............#
+#..............#
+#..............#
+################
+`)
+    for (const width of [40, 56, 110]) {
+      for (const speed of [1.5, 8.5, 23]) {
+        const body = createBody(8 * CELL, 3 * CELL, width, 50)
+        for (let step = 0; step < 200; step += 1) {
+          const { x, y } = body
+          body.vx = -speed
+          body.vy = Math.min(23, body.vy + 1)
+          const { vy } = body
+          moveBody(body, corbel)
+          const most = vy + Math.abs(body.x - x) + 0.01
+          expect(body.y - y, `at ${x}, ${y}`).toBeLessThanOrEqual(most)
+        }
+        expect(body.y).toBe(10 * CELL)
+      }
     }
   })
 })

@@ -5,6 +5,7 @@ import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -48,61 +49,71 @@ import { tellingWindow } from "./tellingWindow"
 import { urn } from "./urn"
 import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 
-/** Everything in rooms that can be played with. */
-export const furniture = {
-  aunt,
-  bellows,
-  boards,
-  bubble,
-  bud,
-  chandelier,
-  cheese,
-  diary,
-  doorstop,
-  drawer,
-  honeyPlug,
-  inkNib,
-  jelly,
-  knightHand,
-  letterGoose,
-  lighthouse,
-  moth,
-  mouseTrap,
-  nightLamp,
-  pennyJam,
-  popUp,
-  readingPile,
-  rose,
-  sand,
-  spool,
-  stormJar,
-  stuckDrawer,
-  suds,
-  towerClock,
-  trolley,
-  turnpole,
-  twinBells,
-  visor,
-  waxLid,
-  whaleTail,
-  // These are the parts of secrets: see `src/sim/secrets/`.
-  chime,
-  farDoor,
-  foesBell,
-  greatWindow,
-  keepsake,
-  keyhole,
-  litDoor,
-  mothShelf,
-  pinwheel,
-  politeKnight,
-  sealedDoor,
-  shyShutters,
-  sleepyDrum,
-  strayKey,
-  tellingWindow,
-  thinWall,
-  urn,
-} satisfies Record<string, FurnitureKind>
+const everything = () =>
+  ({
+    aunt,
+    bellows,
+    boards,
+    bubble,
+    bud,
+    chandelier,
+    cheese,
+    cork,
+    diary,
+    doorstop,
+    drawer,
+    honeyPlug,
+    inkNib,
+    jelly,
+    knightHand,
+    letterGoose,
+    lighthouse,
+    moth,
+    mouseTrap,
+    nightLamp,
+    pennyJam,
+    popUp,
+    readingPile,
+    rose,
+    sand,
+    spool,
+    stormJar,
+    stuckDrawer,
+    suds,
+    towerClock,
+    trolley,
+    turnpole,
+    twinBells,
+    visor,
+    waxLid,
+    whaleTail,
+    // These are the parts of secrets: see `src/sim/secrets/`.
+    chime,
+    farDoor,
+    foesBell,
+    greatWindow,
+    keepsake,
+    keyhole,
+    litDoor,
+    mothShelf,
+    pinwheel,
+    politeKnight,
+    sealedDoor,
+    shyShutters,
+    sleepyDrum,
+    strayKey,
+    tellingWindow,
+    thinWall,
+    urn,
+  }) satisfies Record<string, FurnitureKind>
 
-export type FurnitureName = keyof typeof furniture
+type Furniture = ReturnType<typeof everything>
+export type FurnitureName = keyof Furniture
+let furniture: Furniture | null = null
+
+/**
+ * Everything in rooms that can be played with. It is put together only when it is
+ * needed: some of it hurts, and so calls the rules, which call the furniture.
+ * Whichever file is read first, the others are there by then.
+ */
+export const allFurniture = (): Furniture => (furniture ??= everything())

@@ -31,6 +31,8 @@ export const mapOf = ({ castle, rooms }: Run) =>
 
 /** All side doors of a room that are walled up, and that a hero can walk up to. */
 export const walledDoors = (run: Run, room: number): Walled[] => {
+  // Nobody slips out through a wall where the gates come down.
+  if (run.rooms[room].siege) return []
   const { template, exits, ...place } = run.castle.rooms[room]
   const spots = spotsIn(run, room, { aside: 0, over: WALL_HIGH })
   return readPicture(templates[template]).doors.flatMap(

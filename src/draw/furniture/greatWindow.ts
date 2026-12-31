@@ -13,14 +13,23 @@ export const greatWindow: FurnitureLook = {
     const { view, show } = createRose()
     view.position.set(piece.x, piece.y - SILL - ROSE)
     let much = 0
+    /** How loudly it hums, which is seen in its light. */
+    let hums = 0
     return {
       view,
       draw(run, alpha) {
         much = countPanes(run.panes) / 24
+        hums += ((piece.state === "hums" ? 1 : 0) - hums) * 0.06
         show(run.panes, run.step + alpha)
       },
       lights: () => [
-        opalLight(piece.x, piece.y - ROSE, 0.3 + much * 0.8, piece.steps, 900),
+        opalLight(
+          piece.x,
+          piece.y - ROSE,
+          0.3 + much * 0.8 + hums * (0.4 + 0.12 * Math.sin(piece.steps / 13)),
+          piece.steps,
+          900,
+        ),
       ],
     }
   },

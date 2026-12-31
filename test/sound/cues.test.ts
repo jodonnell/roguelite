@@ -442,9 +442,11 @@ describe("the light that runs through the castle after a win", () => {
     const [lord] = run.rooms[boss].foes
     Object.assign(lord, { mood: "rest", safeSteps: 0 })
     hurtFoe(run, lord, 10_000, 1)
+    // No light comes to a room behind a room that nobody has found.
     const dark = run.rooms.filter(
-      ({ isVisited, fallen, lostFoes }) =>
-        !isVisited || fallen.length < lostFoes,
+      ({ isVisited, fallen, lostFoes }, room) =>
+        rooms[room].exits.length > 0 &&
+        (!isVisited || fallen.length < lostFoes),
     )
     const heard = Array.from({ length: 1000 }).flatMap(() =>
       game.screen.name === "run" ? play(1) : [],

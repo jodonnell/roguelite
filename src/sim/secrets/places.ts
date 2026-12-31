@@ -1,5 +1,5 @@
 import { type Box, overlaps } from "@/src/sim/body"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, type Grid, isSlope } from "@/src/sim/grid"
 import { draw, type Keeper } from "@/src/sim/random"
@@ -146,18 +146,18 @@ const around = ({ x, y }: Place, aside: number, up: number): Box => ({
 
 /** What is there already, and may not be stood in front of. */
 const taken = (run: Run, at: number): Box[] => {
-  const { doors, props, stands, pieces } = run.rooms[at]
+  const { doors, props, stands, lecterns, pieces } = run.rooms[at]
   const { seller } = run.finds
   return [
     ...doors.map(({ box }) => grow(box, FROM_DOOR)),
-    ...[...props, ...stands].map((one) =>
+    ...[...props, ...stands, ...lecterns].map((one) =>
       grow(around(one, CELL / 2, CELL), FROM_OTHERS),
     ),
     ...(seller?.room === at
       ? [grow(around(seller, 2 * CELL, 4 * CELL), FROM_OTHERS)]
       : []),
     ...pieces.flatMap((piece) => {
-      const { boxes, ledges }: FurnitureKind = furniture[piece.kind]
+      const { boxes, ledges }: FurnitureKind = allFurniture()[piece.kind]
       const tops = (ledges?.(piece, run) ?? []).map(({ left, right, y }) => ({
         left,
         right,

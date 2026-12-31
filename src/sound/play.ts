@@ -1,9 +1,23 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
+import {
+  CHAMPION_SHOTS,
+  playArrived,
+  playBounce,
+  playChime,
+  playCrash,
+  playCrownFell,
+  playGatesOpened,
+  playGatesShut,
+  playSentBack,
+  playSplash,
+  playWaveComes,
+} from "./champions"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playKnack } from "./knacks"
 import {
   bossFalls,
   bossLands,
@@ -15,6 +29,7 @@ import {
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
+import { soundOfSpell } from "./spells"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -65,6 +80,7 @@ const turnPage = (synth: Synth) => {
 }
 
 const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
+  ...CHAMPION_SHOTS,
   blot(synth) {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
@@ -203,6 +219,9 @@ const SOUNDS: {
     tone(synth, { type: "triangle", from: 880, to: 210, ...shape })
     noise(synth, { from: 2600, to: 600, ...shape })
   },
+  spell(synth, { spell, deed }) {
+    soundOfSpell(synth, spell, deed)
+  },
   slam(synth) {
     thump(synth, 48, 0.62, 0.28)
     noise(synth, { filter: "lowpass", from: 900, length: 0.25, loud: 0.38 })
@@ -264,6 +283,8 @@ const SOUNDS: {
     }
   },
 
+  knack: playKnack,
+
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),
   foeWindup: (synth, { foe, attack, pace }) =>
@@ -322,6 +343,16 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  crownFell: playCrownFell,
+  bounced: playBounce,
+  splash: playSplash,
+  crash: playCrash,
+  chime: playChime,
+  gatesShut: playGatesShut,
+  gatesOpened: playGatesOpened,
+  waveComes: playWaveComes,
+  arrived: playArrived,
+  sentBack: playSentBack,
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
   quarrel(synth) {
     // One grumbles, and the other squeaks, both at once.
@@ -365,7 +396,7 @@ const SOUNDS: {
 
   // Things.
   propHit(synth, { prop, isBroken }) {
-    if (prop === "chest") {
+    if (prop !== "jar") {
       thump(synth, vary(155), 0.4, 0.1)
       const lid = { length: 0.09, loud: 0.3, cutoff: 1500 }
       tone(synth, { type: "square", from: 300, to: 170, ...lid })

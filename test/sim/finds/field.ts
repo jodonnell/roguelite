@@ -29,6 +29,8 @@ export const fieldWith = (
   stats: Partial<Stats> = {},
 ): Run => {
   const run = runIn(FIELD, { stats })
+  // It is about the finds alone: his bell would take what they are to answer to.
+  run.hero.knack = null
   // Nobody comes by who is not asked for.
   run.finds.seller = null
   // Foes only stand there to be hit, unless a test says otherwise.

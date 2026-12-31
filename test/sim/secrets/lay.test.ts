@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { secrets } from "@/src/sim/secrets"
+import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { SECRETS } from "@/src/sim/secrets/lay"
 import { SECRET_NAMES } from "@/src/sim/secrets/names"
@@ -14,7 +15,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { hurtHero } from "@/src/sim/hurt"
 import { newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
-import { solve } from "@/src/sim/secrets/secret"
+import { partsOf, solve } from "@/src/sim/secrets/secret"
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
 
@@ -73,6 +74,33 @@ describe("the secrets of a castle", () => {
       )
       expect(leads).not.toContain(hidden)
       expect(castle.rooms[hidden]?.exits ?? []).toEqual([])
+    }
+  })
+
+  it("open no way out of a room that shuts its gates", () => {
+    const besieged = SEEDS.flatMap((seed) =>
+      (["sealedDoor", "roomBehind"] as const).flatMap((kind) => {
+        const run = newRun({ seed, panes: allBut(kind) })
+        return run.secrets.laid.flatMap(({ room, way }) =>
+          way ? [run.rooms[room], run.rooms[way.to]] : [],
+        )
+      }),
+    )
+    expect(besieged.length).toBeGreaterThan(0)
+    expect(besieged.filter(({ siege }) => siege)).toEqual([])
+  })
+
+  it("keep clear of a lectern", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        for (const { x, y } of run.rooms[laid.room].lecterns) {
+          for (const part of partsOf(run, laid)) {
+            if (part.y !== y) continue
+            expect(Math.abs(part.x - x)).toBeGreaterThan(CELL)
+          }
+        }
+      }
     }
   })
 
