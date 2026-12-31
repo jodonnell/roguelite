@@ -37,6 +37,7 @@ import {
   nightfall,
   windowBursts,
 } from "./moments"
+import { playLordDoor, playThroughDoor } from "./lordDoors"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { QUIRK_SOUNDS } from "./quirks"
@@ -160,6 +161,9 @@ const SOUNDS: {
     noise(synth, { filter: "lowpass", from: 700, length: 0.16, loud: 0.42 })
     boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
   },
+  lordDoor: (synth, { lord, isKnown }) => playLordDoor(synth, lord, isKnown),
+  throughDoor: (synth, { lord, beat, near }) =>
+    playThroughDoor(synth, lord, beat, near),
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   oddment: (synth, { what }) => playOddment(synth, what),
