@@ -21,6 +21,7 @@ import {
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, HOW_TO_CLOSE, PALE, say, SEA } from "./text"
+import { createBeads, createSetsLine } from "./worn"
 
 const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
@@ -80,27 +81,26 @@ const createKeys = (run: Run, device: Device) => {
 }
 
 /** The heir, at the top of the page. */
-const createHead = ({ heir }: Run) => {
+const createHead = ({ heir, gear: { worn } }: Run) => {
   const bare = { isBare: true }
-  const hero = createPortrait(heir.hero, {
-    width: 236,
-    height: 210,
-    scale: 1.25,
-  })
+  const box = { width: 236, height: 210, scale: 1.25 }
+  const hero = createPortrait(heir.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
+  const name = say(heir.name, LEFT, 256, { ...bare, size: 48, color: GOLD })
   const odd = oddnessOf(heir)
   const blurb = odd.isDouble
-    ? say(odd.blurb, LEFT, 372, { ...bare, size: 23, wrap: 740 })
-    : say(odd.blurb, LEFT, 360, { ...bare, size: 25 })
+    ? say(odd.blurb, LEFT, 352, { ...bare, size: 21, wrap: 740 })
+    : say(odd.blurb, LEFT, 346, { ...bare, size: 25 })
   blurb.style.align = "left"
   const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
+      createBeads(worn, { ...PAUSE_ROUND, radius: PAUSE_ROUND.radius + 8 }),
+      createSetsLine(worn, LEFT, 392),
       fromLeft(fitTo(name, 740)),
       fromLeft(
-        fitTo(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA }), 740),
+        fitTo(say(kind, LEFT, 304, { ...bare, size: 28, color: SEA }), 740),
       ),
       fromLeft(fitTo(blurb, 740)),
     ],

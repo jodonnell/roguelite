@@ -1,3 +1,4 @@
+import { wear, type Worn } from "./gear"
 import { type HeroName, heroes } from "./heroes"
 import type { Ancestor } from "./legacy"
 import { FIRST_NAMES, LAST_NAMES } from "./names"
@@ -101,13 +102,14 @@ const likenessTo = (
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirks. The weapon is one that it has found, or null for the
- * one that it sets out with.
+ * upgrades, by what it wears and by its quirks. The weapon is one that it has
+ * found, or null for the one that it sets out with.
  */
 export const statsOf = (
   heir: Heir,
   levels: Levels,
   weapon: WeaponName | null = null,
+  worn: Worn = {},
 ): Stats => {
   const kind = heroes[heir.hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -117,6 +119,7 @@ export const statsOf = (
     const level = levels[name] ?? 0
     if (level > 0 && (onlyFor ?? heir.hero) === heir.hero) change(stats, level)
   }
+  wear(stats, worn)
   for (const { change } of quirksOf(heir)) change?.(stats)
   return stats
 }
