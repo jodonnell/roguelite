@@ -7,6 +7,7 @@ import {
   tellCraftFelled,
   tellCraftHit,
   tellCraftHurt,
+  takeByCraft,
 } from "./craft"
 import { startMove } from "./hero"
 import type { Run } from "./state"
@@ -62,7 +63,7 @@ export const tellFelled = (run: Run, foe: Foe) => {
 
 export const takesHarm = (run: Run, harm: Harm): boolean => {
   const now = active(run)
-  return now?.knack.takes?.(now.state, run, harm) ?? false
+  return !!now?.knack.takes?.(now.state, run, harm) || takeByCraft(run, harm)
 }
 
 export const tellHurt = (run: Run, harm: Harm) => {

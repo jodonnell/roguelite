@@ -5,6 +5,7 @@ import {
   HANDFULS,
   kindle,
   stepClouds,
+  waft,
 } from "@/src/sim/flour"
 import { type Hero, isPlunging, startMove, swingPhase } from "@/src/sim/hero"
 import { ownStats } from "@/src/sim/heirs"
@@ -315,7 +316,10 @@ export const miller: Knack<MillerKnack> = {
   after(state, run) {
     const { hero, stats } = run
     const box = swingBox(hero, stats)
-    if (box) kindle(run, state.clouds, box, stageNow(run) === "quake")
+    const stage = stageNow(run)
+    // What he holds back strikes sparks. A shove is only wind.
+    if (box && stage === "shove") waft(run, state.clouds, box, hero.facing)
+    else if (box) kindle(run, state.clouds, box, stage === "quake")
     state.hurled = state.hurled.filter((thing) => stepHurled(run, thing))
     if (hero.thrown) kindle(run, state.clouds, boxOf(hero.thrown))
     if (isPlunging(hero) || hero.hasSlammed) {

@@ -1,11 +1,22 @@
 import type { Box } from "@/src/sim/body"
+import { floorUnder } from "@/src/sim/finds/harm"
 import { startMove } from "@/src/sim/hero"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { hitIn } from "@/src/sim/hits"
 import { type Door, type DoorwardKnack, type Lent, tell } from "./door/door"
-import { canLetIn, guardBack, letIn, letShotsIn, stepGuest } from "./door/letIn"
+import { HATCH_HOP, stepFlung } from "./door/hatch"
+import { breakOut, checkOut, stepKept, throwOut } from "./door/keep"
+import { kindOfDoor } from "./door/kind"
+import {
+  canLetIn,
+  guardBack,
+  letIn,
+  letShotsIn,
+  stepGuests,
+} from "./door/letIn"
+import { stepShove } from "./door/shove"
 import { ride, tryRide } from "./door/ride"
 import { MOST_TURNS, stepSlam, wind } from "./door/slam"
 import type { Knack } from "./knack"
@@ -27,6 +38,8 @@ const HOP = 9
 /** As much of the door as stops what is thrown. */
 const DOOR_HALF = 36
 const DOOR_HEIGHT = 128
+/** It stops little when it lies on the floor. */
+const HATCH_HEIGHT = 16
 
 const BURST_REACH = 130
 const REACH_PER_TURN = 18
@@ -88,9 +101,13 @@ const lend = ({
 }
 
 const setDown = (state: DoorwardKnack, run: Run) => {
-  const { x, y } = run.hero
-  const bare = { age: 0, turns: 0, turnRest: 0, slam: null }
-  state.door = { x, y, ...bare, ...lend(run) }
+  const { x, y, isGrounded } = run.hero
+  const { grid } = run.rooms[run.at]
+  // A hatch lies on the floor. It doesn't hang in the air.
+  const falls = kindOfDoor(run) === "hatch" && !isGrounded
+  const foot = (falls && floorUnder(grid, x, y - 1)) || y
+  const bare = { age: 0, turns: 0, turnRest: 0, slam: null, shove: 0 }
+  state.door = { x, y: foot, ...bare, ...lend(run) }
   tell(run, "set down", 0, run.hero)
 }
 
@@ -118,7 +135,8 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   tell(run, "leave", 0, hero)
   takeDoor(state, run)
   state.wasWound = turns === MOST_TURNS
-  Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: -HOP })
+  const hop = kindOfDoor(run) === "hatch" ? HATCH_HOP : HOP
+  Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: -hop })
   hero.isGrounded = false
   hero.isJumping = false
   hero.airJumps = stats.airJumps
@@ -136,10 +154,12 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
     bottom: y + BURST_BELOW,
   }
   const damage = stats.doorDamage * (DAMAGE_UNWOUND + turns * DAMAGE_PER_TURN)
+  const lodgers = checkOut(state, run, { x, y })
   hitIn(run, around, () => damage, {
     kind: "knack",
     wayTo: (foe) => (foe.x < x ? -1 : 1),
   })
+  throwOut(state, run, lodgers)
 }
 
 export const doorward: Knack<DoorwardKnack> = {
@@ -147,7 +167,9 @@ export const doorward: Knack<DoorwardKnack> = {
     of: "doorward",
     door: null,
     wasWound: false,
-    guest: null,
+    guests: [],
+    kept: [],
+    flung: [],
     ride: null,
   }),
 
@@ -191,7 +213,9 @@ export const doorward: Knack<DoorwardKnack> = {
   takes: guardBack,
 
   // A blow to him, and the lock springs back.
-  hurt({ door }, run) {
+  hurt(state, run) {
+    const { door } = state
+    if (door) breakOut(state, run, door)
     if (!door || door.turns === 0) return
     tell(run, `unwind ${door.turns}`, 0, door)
     door.turns = 0
@@ -200,15 +224,18 @@ export const doorward: Knack<DoorwardKnack> = {
   // It is a door: what is thrown at it stays outside.
   after(state, run) {
     const { door } = state
-    stepGuest(state, run)
+    stepGuests(state, run)
+    stepFlung(state, run)
     if (!door) return
-    stepSlam(run, door)
+    stepShove(run, door)
+    stepSlam(state, run, door)
+    stepKept(state, run, door)
     const { x, y } = door
     const count = run.shots.length
     cutShots(run, {
       left: x - DOOR_HALF,
       right: x + DOOR_HALF,
-      top: y - DOOR_HEIGHT,
+      top: y - (kindOfDoor(run) === "hatch" ? HATCH_HEIGHT : DOOR_HEIGHT),
       bottom: y,
     })
     if (run.shots.length < count) tell(run, "knock", 0, door)
@@ -216,7 +243,7 @@ export const doorward: Knack<DoorwardKnack> = {
 
   enteredRoom(state, run) {
     takeDoor(state, run)
-    state.guest = null
+    Object.assign(state, { guests: [], kept: [], flung: [] })
     state.ride = null
   },
 }
