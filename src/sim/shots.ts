@@ -9,6 +9,7 @@ export type ShotLook =
   | "button"
   | "charm"
   | "chick"
+  | "china"
   | "chip"
   | "clapper"
   | "down"
@@ -33,6 +34,7 @@ export type ShotLook =
   | "seed"
   | "shard"
   | "soup"
+  | "spark"
   | "squeal"
   | "star"
   | "tread"
@@ -64,6 +66,8 @@ export type Shot = Body & {
   drift?: number
   /** It goes on after it has hit. */
   goesOn?: boolean
+  /** Its hits don't hold everything still. */
+  isLight?: boolean
   /** The number of the foe that it comes back to: see `ownWays.ts`. */
   by?: number
   /** How often that has hit it back. */
@@ -86,6 +90,7 @@ type Launch = Readonly<
     splash?: number
     drift?: number
     goesOn?: boolean
+    isLight?: boolean
     /** Whom it doesn't hit, by number. */
     struck?: number[]
     by?: number

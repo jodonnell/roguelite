@@ -19,13 +19,14 @@ const FELT = {
     plunge: 12,
     bounce: -18,
   },
+  // So near she only pushes. What her light does is in `styles/foxglove.test.ts`.
   foxglove: {
-    hits: [6, 7],
-    steps: 25,
+    hits: [4, 2],
+    steps: 21,
     frozen: 5,
-    thrown: 8.944,
-    reach: 216,
-    plunge: 8.399999999999636,
+    thrown: 20.124000000000002,
+    reach: 389,
+    plunge: 6.399999999999636,
     bounce: -18,
   },
   grandmother: {
@@ -46,13 +47,15 @@ const FELT = {
     plunge: 14.399999999999636,
     bounce: -19,
   },
+  // The key is only tapped here, which is his shove. The blow of 20 is in
+  // `styles/miller.test.ts`, as he has to hold his stone back for it.
   miller: {
-    hits: [14, 20],
-    steps: 39,
-    frozen: 5,
-    thrown: 19.005999999999997,
-    reach: 244,
-    plunge: 28,
+    hits: [6, 7],
+    steps: 26,
+    frozen: 4,
+    thrown: 28.508999999999997,
+    reach: 200,
+    plunge: 20,
     bounce: -16,
   },
 }

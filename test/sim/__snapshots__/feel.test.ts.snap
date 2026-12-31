@@ -66,7 +66,7 @@ exports[`what has been approved stays as it is > for the beekeeper 1`] = `
 exports[`what has been approved stays as it is > for the bellguard 1`] = `
 {
   "dashes": [
-    279,
+    332,
     0,
   ],
   "jumps": [
@@ -110,21 +110,21 @@ exports[`what has been approved stays as it is > for the doorward 1`] = `
 exports[`what has been approved stays as it is > for the foxglove 1`] = `
 {
   "dashes": [
-    279,
+    280,
     0,
   ],
   "jumps": [
-    256,
-    212,
+    244,
+    237,
   ],
   "runs": [
-    263,
+    251,
     0,
   ],
   "strikes": {
-    "damage": 7,
+    "damage": 2,
     "freeze": 5,
-    "landed": 6,
+    "landed": 4,
   },
 }
 `;
@@ -176,15 +176,15 @@ exports[`what has been approved stays as it is > for the magpie 1`] = `
 exports[`what has been approved stays as it is > for the miller 1`] = `
 {
   "dashes": [
-    271,
+    458,
     0,
   ],
   "jumps": [
-    215,
-    212,
+    188,
+    205,
   ],
   "runs": [
-    220,
+    194,
     0,
   ],
   "strikes": {

@@ -10,6 +10,8 @@ const FLIES = 5
 const APART = 1.6
 /** How far a firefly gets from the way that all of them go. */
 const STRAYS = 15
+/** How far while they hang where she has left them. */
+const HANGING = 46
 
 const createFly = () => {
   const wings = [createPart(flyWing).view, createPart(flyWing).view]
@@ -42,6 +44,8 @@ export const createSwarm = () => {
   let time = 0
   /** They swell between two flowers, where they sting hardest. */
   let swell = 1
+  /** How much they hang about, from 0 to 1. */
+  let loose = 0
 
   const at = (steps: number): PointData => {
     const i = Math.max(0, Math.min(path.length - 1, steps))
@@ -59,6 +63,7 @@ export const createSwarm = () => {
         path = path.length > 1 ? path.slice(0, -2) : []
         return
       }
+      loose += ((swarm.waits > 0 ? 1 : 0) - loose) * 0.25
       const isBetween = swarm.pollen > 0 && swarm.stops.length > 0
       swell += ((isBetween ? 1.45 : 1) - swell) * 0.3
       if (path.length === 0) path.push({ x: swarm.wasX, y: swarm.wasY })
@@ -94,12 +99,15 @@ export const createSwarm = () => {
         const behind = i * APART + 1 - alpha
         const here = at(behind)
         const before = at(behind + 1)
-        const turn = Math.atan2(here.y - before.y, here.x - before.x)
-        const aside = i === 0 ? 4 : STRAYS
-        const place = {
-          x: here.x + Math.cos(now * 0.31 + i * 2.4) * aside,
-          y: here.y + Math.sin(now * 0.43 + i * 1.9) * aside,
-        }
+        const aside = mix(i === 0 ? 4 : STRAYS, HANGING, loose)
+        const stray = (when: number, from: PointData) => ({
+          x: from.x + Math.cos(when * 0.31 + i * 2.4) * aside,
+          y: from.y + Math.sin(when * 0.43 + i * 1.9) * aside,
+        })
+        const place = stray(now, here)
+        const last = loose > 0.5 ? stray(now - 1, before) : before
+        const next = loose > 0.5 ? place : here
+        const turn = Math.atan2(next.y - last.y, next.x - last.x)
         one.pose(place, turn, now + i * 3, (0.95 - i * 0.07) * swell)
       })
     },

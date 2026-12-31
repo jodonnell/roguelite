@@ -2,7 +2,8 @@ import type { Upgrade } from "./upgrade"
 
 export const swallowRibbon: Upgrade = {
   name: "Swallow Ribbon",
-  blurb: "Nothing can hurt it in a dash. Then it gets a second one.",
+  blurb: "Dash through harm as if it weren't there.",
+  brings: ["Nothing hurts in a dash.", "Dash twice before landing."],
   feather: 14,
   levels: 2,
   cost: 240,

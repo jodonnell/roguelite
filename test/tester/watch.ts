@@ -165,7 +165,9 @@ export const watch = (run: Run) => {
     if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
     if (hero.soup > stats.ladleful) tell("soup without a ladle")
     if (hero.streak > stats.streakMost) tell("too much of a streak")
-    if (hero.move === "swing" && hero.charge > stats.chargeSteps) {
+    // Whoever attacks in its own way also says itself for how long it waits.
+    const isUsual = hero.move === "swing" && !stats.ownAttack
+    if (isUsual && hero.charge > stats.chargeSteps) {
       tell("held back for too long")
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
@@ -224,6 +226,9 @@ export const watch = (run: Run) => {
       if (event.type === "folk") gold += event.gold
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
+      }
+      if (event.type === "upgrade" && event.what === "pays") {
+        gold += paid(run, room, run.stats.roomPay)
       }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {

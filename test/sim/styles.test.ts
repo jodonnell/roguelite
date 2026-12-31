@@ -13,7 +13,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { launch } from "@/src/sim/shots"
-import type { Stats } from "@/src/sim/stats"
+import { PLAIN_STATS, type Stats } from "@/src/sim/stats"
 import { heroes } from "@/src/sim/heroes"
 import { wield } from "@/src/sim/weapons/wield"
 import { weapons } from "@/src/sim/weapons"
@@ -31,8 +31,11 @@ const HALL = `
 #.......@......................#
 ################################
 `
+/** Nobody in here has an attack or a dash of its own, if a test doesn't say so. */
+const { dashSpeed, dashSteps, dashRest, ownAttack, ownDash } = PLAIN_STATS
+const PLAIN = { dashSpeed, dashSteps, dashRest, ownAttack, ownDash }
 const hall = (stats: Partial<Stats> = {}) => {
-  const run = runIn(HALL, { stats })
+  const run = runIn(HALL, { stats: { ...PLAIN, ...stats } })
   run.hero.safeSteps = 1e6
   return run
 }

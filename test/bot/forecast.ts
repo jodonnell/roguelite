@@ -30,14 +30,13 @@ const copyFoe = (foe: Foe): Foe => ({
   bond: foe.bond && { ...foe.bond },
 })
 
+const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
+
 export const see = (run: Run): Sight => ({
   step: run.step,
   foes: run.rooms[run.at].foes.map(copyFoe),
   shots: run.shots.filter((s) => !s.isFriendly).map(copyShot),
 })
-
-/** What it hits in a thought it hasn't hit in truth. */
-const copyShot = (shot: Shot): Shot => ({ ...shot, struck: [...shot.struck] })
 
 /** Where all foes and shots are thought to be, for each step from now on. */
 export type Forecast = readonly Readonly<{
@@ -87,7 +86,6 @@ export const forecast = (
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
-    // It is only thought of, and so is whom it strikes.
     shots: sight.shots.map(copyShot),
     events: [],
   }

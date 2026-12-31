@@ -49,10 +49,10 @@ it("the millstone thumps on furniture", () => {
   run.hero.y = pieceOf(run).homeY
   run.hero.x -= 9 * CELL
   run.hero.isGrounded = true
-  play(run, { attack: true }, 240)
+  play(run, { spell: true }, 240)
   const { left, right } = ledgeOf(run)
   Object.assign(run.hero, { x: (left + right) / 2, y: at })
   Object.assign(run.hero, { vx: 0, vy: 0, isGrounded: false })
-  const events = play(run, { attack: true }, 60)
+  const events = play(run, { spell: true }, 60)
   expect(toldOf(events)).toContain("thump")
 })

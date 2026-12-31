@@ -17,6 +17,9 @@ import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
 import { throwWeapon } from "./thrown"
+import { middleOf, show } from "./tricks/around"
+import { heave } from "./tricks/heels"
+import { countHop, hopping } from "./tricks/hops"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
@@ -49,7 +52,8 @@ export const swingBox = (hero: Hero, usual: Stats): Box | null => {
     }
   }
   const front = hero.x + hero.facing * stats.reach
-  const behind = isCharged(hero, stats) ? stats.reach : SWING_BEHIND
+  const isAround = stats.allRound || isCharged(hero, stats)
+  const behind = isAround ? stats.reach : SWING_BEHIND
   const back = hero.x - hero.facing * behind
   return {
     left: Math.min(front, back),
@@ -80,9 +84,11 @@ const plunge = (run: Run) => {
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  const damageTo = () =>
+    stats.damage * stats.plunge * angerOf(run) * hopping(run)
   if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
+    countHop(run)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
     }
@@ -109,6 +115,7 @@ const slam = (run: Run) => {
     kind: "slam",
     wayTo: awayFrom(run.hero),
   })
+  heave(run)
 }
 
 /** Whether a swing meets a foe with the tip of the weapon. */
@@ -143,6 +150,9 @@ export const strike = (run: Run) => {
   const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
   if (isFirstCut) {
     if (stats.isThrown) throwWeapon(run)
+    else if (stats.allRound && !hero.isHigh) {
+      show(run, "nimbleWrists", "round", middleOf(hero), stats.reach)
+    }
     serveSoup(run)
     attackOf(stats)?.strike?.(run)
     if (isCharged(hero, stats)) {
@@ -155,7 +165,8 @@ export const strike = (run: Run) => {
   if (box) cutShots(run, box)
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)
-  const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
+  const isAround = stats.allRound || isCharged(hero, stats)
+  const wayTo = isAround ? awayFrom(hero) : undefined
   const pushTo = (foe: Foe) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)

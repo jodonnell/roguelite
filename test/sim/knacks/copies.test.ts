@@ -1,3 +1,4 @@
+import { statsOf } from "@/src/sim/heirs"
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
 import { sendHome } from "@/src/sim/stepFoes"
@@ -62,6 +63,9 @@ describe("a copy", () => {
   it("doesn't open one when the fireflies sting it either", () => {
     const opened = (isCopy: boolean) => {
       const run = alone("foxglove")
+      // They fly at a swing with what she has found.
+      run.weapon = "ladle"
+      run.stats = statsOf(run.heir, {}, "ladle")
       page(run, 4, isCopy)
       plantAt(run, { x: run.hero.x + 600, y: run.hero.y })
       const [flower] = knackIn(run, "foxglove").flowers

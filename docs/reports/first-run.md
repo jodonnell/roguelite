@@ -32,12 +32,12 @@ One table in `src/sim/almanac.ts`. To change the order, move a name to another h
 | --- | --- | --- | --- | --- |
 | 1 | Bellguard, Storyteller | Candleback, Biter, Sloshpot | the first castle, the pretzel | |
 | 2 | Foxglove, Miller, 2 quirks | Puddlewick | most rooms, 2 weapons | Cloud Boots, Whetstone, Porridge |
-| 3 | Magpie, 2 quirks | Leaflet | Paper Bridge, bundles of finds | Deep Purse, Heavy Heels |
-| 4 | Grandmother, 2 quirks | Moonbob | the pair of the organ loft, found spells | Swallow Ribbon |
-| 5 | 2 quirks | Buttress | rooms full of traps, the seller, the ladle | Honey Thimble |
-| 6 | 3 quirks | Dingle | the Eiderdowager, foes that work in pairs | Nimble Wrists |
-| 7 | 2 quirks | Omnibus | halls that lock, the weathercock | |
-| 8 | 3 quirks | Overdue | champions, the Sunken Kitchen | |
+| 3 | Magpie, 2 quirks | Leaflet | Paper Bridge, bundles of finds, halls that lock | Deep Purse, Heavy Heels |
+| 4 | Grandmother, 2 quirks | Moonbob | the pair of the organ loft, found spells, foes that work in pairs | Swallow Ribbon |
+| 5 | 2 quirks | Buttress | rooms full of traps, the seller, the ladle, champions | Honey Thimble |
+| 6 | 3 quirks | Dingle | the Eiderdowager | Nimble Wrists |
+| 7 | 2 quirks | Omnibus | the weathercock | |
+| 8 | 3 quirks | Overdue | the Sunken Kitchen | |
 | 9 | 3 quirks | | the Pendulum Loft | |
 | 10 | 2 quirks | | the Last Dance, the woodpecker | |
 
@@ -68,7 +68,8 @@ What isn't in the table opens by itself between the 4th and the 10th. The other 
 2. Is the opening clear: that the crab in the bell did it?
 3. Is the fall funny the first time? It takes 5 seconds, and a key ends it after 2.
 4. Is a first castle that is always the same dull if you delete the save often?
-5. Is it too long until the seventh heir locks a hall?
+5. Halls lock from the third heir on, foes pair up from the fourth, and champions come with the fifth. It was the seventh, the
+   sixth and the eighth, until the castle was to be harder. Is that too soon now?
 
 ## Sounds
 

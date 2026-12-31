@@ -1,3 +1,4 @@
+import { ASK } from "@/src/sim/foes/ask"
 import { between, line, ring, spot, wash } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -352,14 +353,19 @@ export const omnibus: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, moodSteps }, time, walked }) {
+  stirs({ foe: { mood, moodSteps, attack }, time, walked }) {
     const step = Math.sin(walked / 9) * 0.35
     const breath = Math.sin(time * 0.08)
     const isCalm = mood === "idle"
     const pant = mood === "rest" ? Math.sin(time * 0.18) * 0.03 : 0
     /** In the air its covers flap, and its boots kick. */
     const flap = mood === "strike" ? Math.sin(moodSteps * 0.42) : 0
+    // Before it slams down, all of it shakes, more and more, and its covers gape.
+    const isSlam = attack === ASK && mood === "windup"
+    const rage = isSlam ? Math.min(1, moodSteps / 40) : 0
+    const shake = Math.sin(moodSteps * 1.3) * rage
     return {
+      all: { x: shake * 7, turn: shake * 0.04 },
       farBoot: { turn: step + flap * 0.35 },
       nearBoot: { turn: -step - flap * 0.35 },
       // It mutters: the books shift against each other.
@@ -371,7 +377,8 @@ export const omnibus: FoeGlass = {
       top: {
         x: isCalm ? -breath * 4 : 0,
         tall: pant,
-        turn: breath * 0.015 - flap * 0.07,
+        turn: breath * 0.015 - flap * 0.07 + rage * 0.1,
+        y: -rage * 16,
       },
     }
   },

@@ -7,7 +7,7 @@ import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import { ownWays } from "./ownWays"
 import type { Shot, ShotLook } from "./shots"
-import { goItsWay, meetWall, sendBack, SUNG } from "./shotWays"
+import { goItsWay, meetWall, returnShot, sendBack, SUNG } from "./shotWays"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
@@ -19,7 +19,12 @@ const SEEK_TURN = 0.14
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = [
+/** Whether a blade gets through this shot, and turns it. */
+export const canCut = ({ look, isFriendly }: Shot) =>
+  !isFriendly && !UNCUT.includes(look)
+
+/** No blade and no bell stops these. */
+export const UNCUT: readonly ShotLook[] = [
   "bell",
   "groan",
   "gust",
@@ -56,7 +61,8 @@ export const cutShots = (run: Run, box: Box) => {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
     } else if (!sendBack(run, shot) && !UNCUT.includes(shot.look)) {
-      burst(run, shot)
+      if (run.stats.returnsShots) returnShot(run, shot)
+      else burst(run, shot)
       if (shot.look === "button") cutThread(run)
     }
   }
@@ -109,6 +115,7 @@ const flyOn = (run: Run, shot: Shot): boolean => {
   if (shot.helpings === 0) return false
   if (!seekFoe(run, shot, FULL_TURN, () => true)) return false
   shot.helpings -= 1
+  shot.damage *= run.stats.helpingGrows
   shot.age = 0
   return true
 }
@@ -138,11 +145,14 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   shot.struck.push(foe.id)
   // What stands still throws a foe back to where it came from.
   const way = shot.vx || foe.x - shot.x
+  const { freeze } = run
   const { damage, look } = shot
   // What came out of the pair goes down the throat of who made it.
   const isMighty = look === "puff" || SUNG.includes(look)
   const how = { kind: "shot", look, isMighty } as const
   hurtFoe(run, foe, damage, way < 0 ? -1 : 1, how)
+  const isThere = run.rooms[run.at].foes.includes(foe)
+  if (shot.isLight && isThere) run.freeze = freeze
   splash(run, shot, foe)
   return !flyOn(run, shot)
 }

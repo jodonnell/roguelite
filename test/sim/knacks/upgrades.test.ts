@@ -91,6 +91,8 @@ describe("second helpings", () => {
   /** Which foes the fireflies sting, with a flower that none of them is near. */
   const stung = (level: number, floor = "#.@......c..c..c....#") => {
     const run = wearing("secondHelpings", "foxglove", level, floor)
+    // At a swing with her own staff they stay in.
+    run.stats.ownAttack = null
     const knack = run.hero.knack as FoxgloveKnack
     play(run, { spell: true }, 1)
     playUntil(run, () => knack.flowers.length > 0)
@@ -163,15 +165,16 @@ describe("the sourdough spine", () => {
   const turning = (level: number) => {
     const run = wearing("sourdoughSpine", "miller", level, "#.......@.......#")
     const knack = run.hero.knack as MillerKnack
-    playUntil(run, () => knack.turning !== null, { attack: true })
-    play(run, { attack: true }, 20)
+    playUntil(run, () => knack.turning !== null, { spell: true })
+    play(run, { spell: true }, 20)
     return { run, knack }
   }
   const hurt = (level: number) => {
     const { run, knack } = turning(level)
     if (!knack.turning) throw new Error("It doesn't turn")
     const heft = heftOf(knack.turning)
-    hurtHero(run, 20, 0)
+    // More than he shrugs off by himself.
+    hurtHero(run, run.stats.poise * 2, 0)
     const { hero } = run
     return {
       lost: run.stats.health - hero.health,

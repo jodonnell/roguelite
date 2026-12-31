@@ -5,6 +5,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
+import { guardMoves } from "./guardMoves"
 import { armOf, legOf } from "./limbs"
 import { aim, type Change, type Moves } from "./moves"
 
@@ -243,7 +244,7 @@ const knack: Moves["knack"] = (run, { time }) => {
 const GLOWS = [0, 0.55, 0.8, 1]
 
 export const bellguard: HeroGlass = {
-  moves: { knack },
+  moves: { knack, ...guardMoves },
   weaponGlow: { color: "#ffc62e", much: (run) => GLOWS[tollsOf(run)] },
   isBlind: isDazed,
   isCovered: (run) => (bellOf(run)?.bell ?? "worn") !== "worn",

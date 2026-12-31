@@ -631,6 +631,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     ],
   })
   const { bladeLight, weaponLength } = glass
+  /** Nothing is seen of it either. */
+  const tip = new Container({ x: weaponLength })
+  parts.weapon.addChild(tip)
   const moves = movesOf(glass)
   const { scale, hanging } = parts.anatomy
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
@@ -728,6 +731,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const name = `cut ${run.hero.swings} ${cutting.cut}`
       const isNew = streakOf !== name
       if (run.hero.thrown) return
+      // The witch's staff only hits whoever she pushes. All else is thrown light.
+      const isCasting = run.stats.ownAttack === "foxglove"
+      if (isCasting && run.hero.struck.length === 0) return
       if (isNew) streaks.begin(glass.isThrust ? thrustLook : bladeLook)
       streakOf = name
       const isFar = cutting.cut % 2 === 1 && glass.farWeapon !== undefined
@@ -854,7 +860,12 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
 
   return {
     view,
-    spots: () => ({ crown: spotOf(parts.crown), back: spotOf(parts.back) }),
+    spots: () => ({
+      crown: spotOf(parts.crown),
+      back: spotOf(parts.back),
+      hand: spotOf(parts.weapon),
+      tip: spotOf(tip),
+    }),
     step(run) {
       for (const event of run.events) feel(run, event)
       if (run.step !== lastStep) move(run)
