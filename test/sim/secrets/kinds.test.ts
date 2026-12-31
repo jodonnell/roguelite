@@ -273,6 +273,7 @@ describe("a bell with a foe's likeness", () => {
       [foe, true],
     ])
     const [called] = room.foes
+    called.health = 1000
     expect(isClear(called, room.grid)).toBe(true)
     // It isn't rung by whoever has just come.
     expect(Math.abs(called.x - bell.x)).toBeGreaterThan(2 * CELL)
