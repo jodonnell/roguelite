@@ -4,6 +4,8 @@
  * what is chosen.
  */
 
+import { TAIL } from "@/src/session/feathers"
+
 type Place = Readonly<{ x: number; y: number }>
 type View = Readonly<{ x: number; y: number; zoom: number }>
 
@@ -52,6 +54,14 @@ export const viewOfAll = (places: readonly Place[]): View | null => {
   return null
 }
 
+/** The hen in the middle, with her chicks at her feet: as much of her as there is room for. */
+const viewOfHen = (places: readonly Place[]): View => {
+  const zoom = FARTHEST
+  const lowest = Math.max(...places.map((place) => place.y))
+  const foot = WINDOW.foot - ROOM.down * zoom - 8
+  return { x: TAIL.x, y: lowest - (foot - SPRING) / zoom, zoom }
+}
+
 /** Moves as little as it can to have a place well within the window. */
 const follow = (view: View, place: Place): View => {
   const { zoom } = view
@@ -94,17 +104,15 @@ export const createHenCamera = () => {
       chosen: Place,
       shown: readonly Place[] = [],
     ) {
-      const before = now ?? { ...chosen, zoom: FARTHEST }
+      const before = now ?? viewOfHen(all)
       const middle = {
         x: middleOf([...shown, chosen].map(({ x }) => x)),
         y: middleOf([...shown, chosen].map(({ y }) => y)),
       }
       const to =
         viewOfAll(all) ??
-        follow(
-          { ...before, zoom: FARTHEST },
-          shown.length > 0 ? middle : chosen,
-        )
+        // It never strays from the hen farther than it has to, so that she is seen.
+        follow(viewOfHen(all), shown.length > 0 ? middle : chosen)
       const part = now ? 1 - Math.exp(-seconds * SPEED) : 1
       now = {
         x: before.x + (to.x - before.x) * part,
