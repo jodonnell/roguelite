@@ -3,9 +3,9 @@ import type { HeroKind } from "./hero"
 
 export const beekeeper: HeroKind = {
   name: "Beekeeper",
-  blurb: "Only points. Five bees do all the rest.",
+  blurb: "Honeys them. Five bees do all the rest.",
   knack: "Lift the foe that is stung, and fling it. Or call the bees home",
-  attack: "Point, and a bee goes. Hold it for more",
+  attack: "Dab honey on a foe near you, and the bees go for it",
   dash: "Hold it, and the bees at home carry you",
   stats: {
     ...PLAIN_STATS,
