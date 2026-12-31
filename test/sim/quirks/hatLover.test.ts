@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
+import { hatLover } from "@/src/sim/quirks/hatLover"
 import { launch } from "@/src/sim/shots"
+import { paperDart } from "@/src/sim/spells/paperDart"
+import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
 
@@ -39,6 +43,25 @@ describe("someone who is fond of hats", () => {
     foe.x = run.hero.x
     playUntil(run, ({ hero }) => hero.move === "hurt")
     expect(countOf(run)).toBe(3)
+  })
+
+  it("loses none to a foe that is held or dazed, nor as a paper dart", () => {
+    const meets = (change: (run: Run, foe: Foe) => void) => {
+      const { run, foe } = wearing(8)
+      // Over the head, where only the hats are.
+      Object.assign(foe, {
+        x: run.hero.x,
+        y: run.hero.y - run.hero.height - 40,
+      })
+      foe.vy = 0
+      change(run, foe)
+      hatLover.step?.(run)
+      return countOf(run)
+    }
+    expect(meets(() => {})).toBe(7)
+    expect(meets((_, foe) => (foe.heldSteps = 50))).toBe(8)
+    expect(meets((_, foe) => (foe.dazedSteps = 50))).toBe(8)
+    expect(meets((run) => paperDart.cast(run))).toBe(8)
   })
 
   it("loses only a hat to what meets the hats", () => {

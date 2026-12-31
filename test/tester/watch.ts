@@ -95,8 +95,8 @@ const COST: Partial<Record<FindName, number>> = {
 }
 
 /** What a jar or a foe pays here, by the hero's share. */
-const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
+  Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
@@ -123,6 +123,7 @@ export const watch = (run: Run) => {
   let looks = 0
   const allWeapons = weaponsOf(run)
   let swungFor = 0
+  /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
 
   const watchWeapons = () => {
@@ -150,14 +151,14 @@ export const watch = (run: Run) => {
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
       if (event.type === "foeFell" && event.rank !== "copy") {
-        gold += paid(run, kindOf(event.kind).gold)
+        gold += paid(run, room, kindOf(event.kind).gold)
       }
       if (event.type === "crownFell") {
-        gold += paid(run, champions[event.kind]?.gold ?? 0)
+        gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
       if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, PROPS[event.prop].gold)
+        gold += paid(run, room, PROPS[event.prop].gold)
       }
     }
     const now = goldOf(run)
@@ -165,7 +166,8 @@ export const watch = (run: Run) => {
     const gives = run.events.some(({ type }) => type === "furniture")
     const pays = PAYING.some((name) => hasQuirk(run.heir, name))
     const extra =
-      (gives ? paid(run, MOST_GIVEN) : 0) + (pays ? paid(run, MOST_PAID) : 0)
+      (gives ? paid(run, room, MOST_GIVEN) : 0) +
+      (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
@@ -177,13 +179,21 @@ export const watch = (run: Run) => {
     const { hero, stats, events } = run
     let most = health
     // Late wounds come one by one.
-    let least = health - (run.finds.has.includes("lateClock") ? 1 : 0)
+    // And some finds are paid for with a part of all the health there is.
+    let least =
+      Math.min(health, stats.health) -
+      (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "picked") most += event.value
       if (event.type === "helpedUp") most = stats.health
+      const isMended =
+        event.type === "spell" &&
+        event.spell === "takeItBack" &&
+        event.deed === "worked"
+      if (isMended) most += event.reach
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }

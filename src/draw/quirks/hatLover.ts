@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { type Hat, HAT_HEIGHT } from "@/src/sim/quirks/hatLover"
+import { isDart } from "@/src/sim/spells/paperDart"
 import { coronet, DARK_GOLD, GOLD } from "../champions/dress"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
@@ -350,8 +351,9 @@ export const hatLover: QuirkLook = ({ burst }) => {
       }
       lost = lost.filter(({ age }) => age < FLIES_STEPS)
     },
-    draw({ rooms, at, hero, ending }, alpha, { crown }) {
-      tower.visible = ending !== "fallen" || worn.length > 0
+    draw(run, alpha, { crown }) {
+      const { rooms, at, hero } = run
+      tower.visible = worn.length > 0 && !isDart(run)
       tower.position.set(crown.x, crown.y + 9)
       tower.rotation = crown.turn
       tower.scale.x = hero.facing

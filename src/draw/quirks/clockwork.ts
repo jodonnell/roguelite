@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+import { isDart } from "@/src/sim/spells/paperDart"
 import type { QuirkLook } from "./look"
 
 /** A great key, seen from its side: its stem goes to the left from 0, 0. */
@@ -72,7 +73,9 @@ export const clockwork: QuirkLook = ({ shout, burst, ring }) => {
       speed += ((wound === 0 ? 0 : wanted) - speed) * 0.3
       turn += speed
     },
-    draw({ hero, odd }, alpha, { back }) {
+    draw(run, alpha, { back }) {
+      const { hero, odd } = run
+      behind.visible = !isDart(run)
       behind.position.set(back.x, back.y)
       behind.rotation =
         back.turn + ((odd.wound ?? 1) === 0 ? hero.facing * -0.35 : 0)

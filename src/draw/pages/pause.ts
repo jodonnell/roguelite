@@ -2,6 +2,7 @@ import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
+import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
@@ -32,7 +33,7 @@ const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
 
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, spell }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   ["attack", "Attack"],
@@ -42,6 +43,9 @@ const deedsOf = ({ stats }: Run): [Deed, string][] => [
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
   ...(stats.fireflies > 0
     ? ([["spell", "Send out fireflies"]] as [Deed, string][])
+    : []),
+  ...(spell
+    ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
     : []),
 ]
 

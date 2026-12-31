@@ -3,6 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { Hero } from "@/src/sim/hero"
 import { scatterGold } from "@/src/sim/loot"
 import type { ShotLook } from "@/src/sim/shots"
+import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burstSoon } from "./burstSoon"
@@ -62,6 +63,8 @@ const isKnocked = (run: Run, hats: Hats): boolean => {
     run.rooms[run.at].foes.some(
       (foe) =>
         foe.safeSteps === 0 &&
+        foe.heldSteps === 0 &&
+        foe.dazedSteps === 0 &&
         !kindOf(foe.kind).isHarmless?.(foe) &&
         overlaps(box, boxOf(foe)),
     )
@@ -81,7 +84,7 @@ export const hatLover: Quirk = {
     run.odd.hats ??= { worn: [], rest: 0 }
     const { hats } = run.odd
     hats.rest = Math.max(0, hats.rest - 1)
-    if (hats.worn.length === 0 || hats.rest > 0) return
+    if (hats.worn.length === 0 || hats.rest > 0 || isDart(run)) return
     if (isKnocked(run, hats)) lose(run, hats, 1)
   },
   react(run) {

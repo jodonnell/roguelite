@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
@@ -73,7 +74,10 @@ export const createHeroView = (): HeroFigure => {
       flying.step(run)
     },
     draw(run, alpha) {
-      show(run).draw(run, alpha)
+      const { view: figure, draw } = show(run)
+      draw(run, alpha)
+      // As a paper dart, it is all there is of it.
+      figure.visible = !isDart(run)
       flying.draw(run, alpha)
       const { hero, step } = run
       const { x, y } = placeOf(hero, alpha)

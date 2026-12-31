@@ -9,6 +9,7 @@ import { moves } from "./moves"
 import { quirks } from "./quirks"
 import { rooms } from "./rooms"
 import type { Shows, Tools } from "./show"
+import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
 
@@ -23,6 +24,7 @@ const shows: Shows = {
   ...moves,
   ...quirks,
   ...rooms,
+  ...spells,
   ...upgrades,
   ...weapons,
   // They are heard, or seen in the hero and on the cards.

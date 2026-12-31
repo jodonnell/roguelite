@@ -43,6 +43,9 @@ is left.
 - What is said in a room, and the numbers and boasts, keep clear of a champion's name and of the banner of the waves
   (`src/draw/signs.ts`). The picture is `champions.jpg`.
 
+**With found spells:** as a paper dart the hero has no hats and no key to be seen, and no hat can be knocked off. A foe that is
+held or sees stars knocks off none either. Which spells go well with which quirks was not measured.
+
 ## What was measured
 
 - **No quirk makes a run impossible.** A bot that can't die and hits five times as hard went from the first room past the boss with
@@ -113,6 +116,7 @@ tests here ask that one castle out of three is won.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
 - `src/sim/quirks/index.ts`: `own.test.ts` draws an heir from a seed, and with it a quirk. Clockwork changes how fast that
   heir hits, so it changed places with the storyteller. Another quirk in the list may do that again: the test should name one.
+- For found spells: `isDart` in `spells/paperDart.ts`, which `draw/hero.ts` asks as well.
 - For champions: `foes/foe.ts` (`isCopy`), `champions/leaflet.ts`, `stepFoes.ts`, and `rank` in the event of a foe that fell.
   `draw/siege.ts` and `champions/plate.ts` say where their signs are, and `sparks/` heeds it. `sparks/place.ts` takes the
   size of a foe from the foe, as champions are larger.
