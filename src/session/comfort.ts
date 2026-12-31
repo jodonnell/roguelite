@@ -5,6 +5,7 @@ import type { SaveStorage } from "./save"
 export const COMFORT_CHOICES = {
   shake: ["full", "less", "none"],
   flashes: ["full", "fewer"],
+  danger: ["red", "thorns"],
   words: ["usual", "larger"],
   numbers: ["shown", "hidden"],
   rumble: ["full", "less", "none"],
@@ -37,6 +38,8 @@ export type Comfort = Readonly<{
   readonly words: number
   /** Whether a blow shows what it takes. */
   readonly numbers: boolean
+  /** Whether what strikes is told by its shape too, and not by red alone. */
+  readonly hasThorns: boolean
   /** The easier way, for the rules. */
   readonly help: Help
   /** Chooses by the number of the choice. There is nothing past the ends. */
@@ -107,6 +110,9 @@ export const createComfort = (
     },
     get numbers() {
       return choices.numbers === "shown"
+    },
+    get hasThorns() {
+      return choices.danger === "thorns"
     },
     get help() {
       const { harm, foes } = choices

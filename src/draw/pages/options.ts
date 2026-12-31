@@ -10,6 +10,7 @@ import { MOST_VOLUME } from "@/src/session/volume"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { INK } from "@/src/draw/look"
 import { STAGE_WIDTH } from "@/src/draw/size"
+import { createThornsSample } from "@/src/draw/thorns/sample"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createPanel } from "./panel"
@@ -29,6 +30,7 @@ type Chosen = Exclude<OptionRow, "all" | "music" | "sounds">
 const PANES: Readonly<Record<Chosen, readonly string[]>> = {
   shake: ["Full", "Less", "None"],
   flashes: ["Full", "Fewer"],
+  danger: ["Red", "Red with thorns"],
   words: ["Usual", "Larger"],
   numbers: ["Shown", "Hidden"],
   screen: ["Window", "Whole screen"],
@@ -45,6 +47,7 @@ const ROWS: Readonly<Record<OptionRow, readonly [string, string]>> = {
   sounds: ["Sounds", "Blows, steps, and the warnings of foes."],
   shake: ["Shaking", "How much the picture shakes when something hits hard."],
   flashes: ["Flashes", "How brightly glass flares up when it is hit."],
+  danger: ["Danger", "Thorns grow on all that is about to hurt you."],
   words: ["Words", "The size of small words, and of the numbers in a fight."],
   numbers: ["Numbers", "What each blow takes, as a number."],
   screen: ["Screen", "In its window, or over the whole screen."],
@@ -97,7 +100,7 @@ export const createOptionsPage = (hands: Hands): Page => {
           return fitTo(label, place.width - 22)
         })
     const target = new Container({ eventMode: "static", cursor: "pointer" })
-    target.hitArea = new Rectangle(LEFT - 60, y - 29, 1500 - LEFT + 80, 58)
+    target.hitArea = new Rectangle(LEFT - 60, y - 27, 1500 - LEFT + 80, 54)
     const paneAt = (x: number) => {
       const part = (x - OPTION_PANES.x) / OPTION_PANES.width
       const count = panesOfOption(row)
@@ -131,16 +134,19 @@ export const createOptionsPage = (hands: Hands): Page => {
   const line = say("", MIDDLE, 942, { size: 27, isBare: true, color: PALE })
   /** Shows what the size of words does to those of a fight. */
   const sample = say("12", 1562, heightOfOption("numbers"), { size: 34 })
+  const thorns = createThornsSample()
+  thorns.view.position.set(OPTION_PANES.x - 96, heightOfOption("danger"))
   const hints = createHints(MIDDLE, 992, 26, (deed) => {
     if (deed === "back" || deed === "confirm" || deed === "mute") {
       hands.press(deed)
     }
   })
   content.addChild(
-    say("Options", MIDDLE, 122, { size: 52, isBare: true }),
+    say("Settings", MIDDLE, 122, { size: 52, isBare: true }),
     ...rows.flatMap(({ target, name, labels }) => [target, name, ...labels]),
     marker,
     sample,
+    thorns.view,
     line,
     hints.view,
   )
@@ -188,6 +194,8 @@ export const createOptionsPage = (hands: Hands): Page => {
       sample.visible = isSampled && comfort.numbers && age < 1.2
       sample.y = heightOfOption(option) - 20 * Math.min(1, age * 3)
       sample.alpha = Math.min(1, (1.2 - age) * 4)
+      thorns.view.visible = option === "danger"
+      thorns.draw(seconds, comfort.hasThorns)
       hints.draw(
         [
           ["back", "Back"],

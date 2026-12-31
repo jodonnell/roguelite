@@ -30,6 +30,7 @@ export const OPTION_ROWS = [
   "sounds",
   "shake",
   "flashes",
+  "danger",
   "words",
   "numbers",
   "screen",

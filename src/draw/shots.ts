@@ -47,7 +47,7 @@ const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
 }
 
 /** Ink that flies to the right, with a tail behind it. */
-const blot: Glass = [
+export const blot: Glass = [
   {
     points: [
       28, 0, 20, -20, 0, -27, -20, -19, -52, -12, -30, -4, -62, 4, -28, 9, -40,
