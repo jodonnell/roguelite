@@ -473,6 +473,8 @@ const cutDoors = (sheet: Sheet, cells: Cells) => {
 }
 
 const LAMPS = 2
+/** Near the floor a lamp would look like something to hit. */
+const LOWEST_LAMP_ROW = 8
 
 /** Hangs lamps from the ceiling, where nothing else is. */
 const placeLamps = (
@@ -490,7 +492,7 @@ const placeLamps = (
         (down) => cells.at(column + aside, top + down) === "empty",
       ),
     )
-    if (top > 0 && isOpen) free.push({ column, top })
+    if (top > 0 && top <= LOWEST_LAMP_ROW && isOpen) free.push({ column, top })
   }
   free.sort((a, b) => scatter(a.column, seed) - scatter(b.column, seed))
   const lamps: Lamp[] = []
