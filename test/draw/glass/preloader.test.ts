@@ -82,4 +82,16 @@ describe("the preloader", () => {
     preloader.work(PIECES * 5)
     expect(begun).toEqual(["helm", "arm", "cape", "leg"])
   })
+
+  it("makes what is needed soon after what is seen now, and before the rest", () => {
+    const { preloader, begun } = createWork()
+    preloader.want("cape")
+    preloader.want("leg", undefined, true)
+    preloader.want("helm", () => {})
+    preloader.want("cape", undefined, true)
+    preloader.want("leg")
+    preloader.want("arm")
+    preloader.work(PIECES * 5)
+    expect(begun).toEqual(["helm", "leg", "cape", "arm"])
+  })
 })

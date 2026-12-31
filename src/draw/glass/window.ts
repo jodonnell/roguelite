@@ -400,6 +400,8 @@ const tonesOf = ({ red, green, blue }: Pane, painted: Painted): Tones => {
 /** How far each pixel is from the edge of the lead, and how the lead shines. */
 type Lines = Readonly<{ far: Float32Array; shine: Float32Array }>
 
+const OUTSIDE = 6
+
 /** Draws the lead as a pen would, with a line that swells and thins. */
 const drawLines = (
   { places, panes, width }: Cuts,
@@ -432,13 +434,20 @@ const drawLines = (
     rough[i] = Math.min(40, long - half)
     shine[i] = Math.max(0, (toX * 0.5 - toY * 0.8) / half)
   }
-  // Pixels make steps in it, which are smoothed away.
+  // Pixels make steps in it, which are smoothed away. Nothing is seen of those
+  // that lie well outside.
   let far = rough
+  const last = places.length - 1
   for (const step of [1, width, 1, width]) {
-    const made = new Float32Array(places.length)
-    for (let i = 0; i < places.length; i += 1) {
-      const at = (by: number) => far[i + by * step] ?? far[i]
-      made[i] = (at(-2) + at(2) + (at(-1) + at(1)) * 4 + far[i] * 6) / 16
+    const made = far.slice()
+    for (let i = 2 * step; i <= last - 2 * step; i += 1) {
+      if (places[i] === 0 && far[i] > OUTSIDE) continue
+      made[i] =
+        (far[i - 2 * step] +
+          far[i + 2 * step] +
+          (far[i - step] + far[i + step]) * 4 +
+          far[i] * 6) /
+        16
     }
     far = made
   }

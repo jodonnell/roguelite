@@ -76,9 +76,9 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
-/** Has pictures painted that will be needed later. */
-export const preloadGlass = (pictures: readonly Glass[]) => {
-  for (const glass of pictures) preloader.want(glass)
+/** Has pictures painted that will be needed later, or soon. */
+export const preloadGlass = (pictures: readonly Glass[], isSoon = false) => {
+  for (const glass of pictures) preloader.want(glass, undefined, isSoon)
 }
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */

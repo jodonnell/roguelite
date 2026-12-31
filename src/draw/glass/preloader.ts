@@ -3,9 +3,9 @@ import type { Pieces } from "./paintPart"
 type Preloader<Key, Result> = Readonly<{
   /**
    * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that has none.
+   * goes before all that has none. What is needed soon goes before the rest.
    */
-  want: (key: Key, onDone?: (result: Result) => void) => void
+  want: (key: Key, onDone?: (result: Result) => void, isSoon?: boolean) => void
   /** Works for about this many milliseconds, if there is anything to do. */
   work: (ms: number) => void
 }>
@@ -14,12 +14,13 @@ type Job<Key, Result> = {
   key: Key
   pieces: Pieces<Result>
   waiting: ((result: Result) => void)[]
+  isSoon: boolean
   /** Another thread is at it. */
   isAway: boolean
 }
 
 /** So many are with another thread at once: what is urgent mustn't wait for more. */
-const MOST_AWAY = 4
+const MOST_AWAY = 10
 
 /**
  * Makes things ahead of time, one after the other, in pieces that are too small
@@ -32,26 +33,25 @@ export const createPreloader = <Key, Result>(
   const made = new Map<Key, Result>()
   let jobs: Job<Key, Result>[] = []
 
-  const isUrgent = ({ waiting }: Job<Key, Result>) => waiting.length > 0
+  const urgencyOf = ({ waiting, isSoon }: Job<Key, Result>) =>
+    waiting.length > 0 ? 2 : isSoon ? 1 : 0
 
   return {
-    want(key, onDone) {
+    want(key, onDone, isSoon = false) {
       const known = made.get(key)
       if (known !== undefined) return onDone?.(known)
       const job = jobs.find((other) => other.key === key) ?? {
         key,
         pieces: make(key),
         waiting: [],
+        isSoon: false,
         isAway: false,
       }
       if (!jobs.includes(job)) jobs.push(job)
-      if (!onDone) return
-      job.waiting.push(onDone)
-      // Those that are urgent keep their order, and so do the others.
-      jobs = [
-        ...jobs.filter(isUrgent),
-        ...jobs.filter((other) => !isUrgent(other)),
-      ]
+      if (onDone) job.waiting.push(onDone)
+      if (isSoon) job.isSoon = true
+      // Those that are as urgent as each other keep their order.
+      if (onDone || isSoon) jobs.sort((a, b) => urgencyOf(b) - urgencyOf(a))
     },
     work(ms) {
       const until = now() + ms

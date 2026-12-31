@@ -154,11 +154,12 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         } else foeView.destroy()
       }
       if (!isHere) {
-        // Few runs have more than some of them, so they are painted when needed.
-        for (const { foes: there } of run.rooms) {
+        // Those of this castle are painted before all others, and those that stand
+        // here before them. Few runs have more than some of the champions.
+        const others = run.rooms.filter((_, i) => i !== run.at)
+        for (const { foes: there } of [run.rooms[run.at], ...others]) {
           for (const foe of there) {
-            if (!foe.reign) continue
-            preloadGlass(picturesOf(glassOf(foe)))
+            preloadGlass(picturesOf(glassOf(foe)), true)
             preloadHalos(glowingOf(glassOf(foe)))
           }
         }
