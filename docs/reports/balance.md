@@ -5,10 +5,11 @@ the top of `scripts/balance.mjs` lists the parts. The newest round is on top.
 
 ## The rounds
 
-First win is the heir who first beats a boss, in the middle of 20 families of a decent player. The aim is heir 6 to 12.
+First win is the heir who first beats a boss, in the middle of 20 families of a decent player. The aim was heir 6 to 12, and is 4 to 7 since round 5.
 
 | round | first win   | boss fights won, in the middle | what was changed, and why                                                                                                                                           |
 | ----- | ----------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 5     | heir 6 to 4 | 44 s to 47 s                   | Weak families: less rage, an easier first boss, a share of each hit for each hero. Heroes much closer together                                                      |
 | 4     | heir 2 to 3 | 45 s to 42 s                   | Fewer and smaller cakes, bosses that hurt more as they break, foes that hurt more farther in, a pair that might alone can't keep down, sturdier foes by candlelight |
 | 3     | heir 3 to 4 | 60 s to 54 s                   | Jars hide a cake 1 in 14 times and not 1 in 7, chests 1 in 4 and not 1 in 3. Healing gave back most of what was lost                                                |
 | 2     | heir 1 to 6 | 15 s to 45 s                   | Foes dangerous instead of tough, company, cheaper first upgrades, a boss of 1500 health                                                                             |
@@ -16,6 +17,84 @@ First win is the heir who first beats a boss, in the middle of 20 families of a 
 
 Rounds 2 and 3 can't be compared with each other: the bot plays much better now, and two bosses, knacks, finds, traps and
 quirks came in between.
+
+## Round 5: weak families, and nine heroes close together
+
+A family begins with half its health and two thirds of its damage now (`claude/tree`), four heroes fight in new ways (`claude/play-9`), and castles hold
+less (`claude/pacing`). All of that is in these numbers. "Before" is round 4 with the weak start on top.
+
+### How it stands, for a decent player
+
+- **The first win** comes at heir 4 in the middle of 16 families, at the earliest at heir 2 and at the latest at heir 8. The aim is 4 to 7. Six of the 16
+  won before heir 4, so it is at the easy end.
+- **A won boss fight** takes 47 s in the middle for those families. The aim is 35 to 60.
+- **The first heirs** fall after 2.4 to 4 minutes of the bot, which hurries. A person takes about twice as long, by the guess of `claude/tree`.
+- **The first boss** was won by 4% of heroes with 2000 gold spent, and by 45% now.
+- **All nine heroes** win 28 to 63% of their fights with bosses with 2000 gold spent. It was 3 to 43%.
+
+### Each hero against each boss
+
+Won, of 8 fights each. 2000 gold is about what a family has spent by heir 5 or 6. The last columns are of all 40 fights of a hero, and may be off by 15 in a hundred.
+
+| hero        | Tollcrab | the pair | Eiderdowager | Hundredwight | Stenotaph | all, 2000 gold | before | all, 10,000 gold | before |
+| ----------- | -------- | -------- | ------------ | ------------ | --------- | -------------- | ------ | ---------------- | ------ |
+| warhorse    | 63%      | 50%      | 88%          | 63%          | 50%       | **63%**        | 35%    | 85%              | 48%    |
+| angler      | 50%      | 75%      | 25%          | 63%          | 88%       | **60%**        | 43%    | 85%              | 57%    |
+| magpie      | 38%      | 100%     | 50%          | 63%          | 25%       | **55%**        | 25%    | 70%              | 40%    |
+| grandmother | 25%      | 75%      | 38%          | 75%          | 38%       | **50%**        | 23%    | 80%              | 40%    |
+| beekeeper   | 25%      | 50%      | 25%          | 75%          | 50%       | **45%**        | 43%    | 80%              | 55%    |
+| doorward    | 88%      | 50%      | 50%          | 13%          | 25%       | **45%**        | 20%    | 78%              | 13%    |
+| miller      | 38%      | 50%      | 38%          | 38%          | 38%       | **40%**        | 5%     | 98%              | 25%    |
+| foxglove    | 25%      | 25%      | 50%          | 25%          | 38%       | **33%**        | 15%    | 73%              | 23%    |
+| bellguard   | 38%      | 0%       | 0%           | 38%          | 63%       | **28%**        | 3%     | 85%              | 15%    |
+
+The beekeeper and the horse, whom you felt so differently at the organ pair, win as often there now, in 39 and 44 s.
+
+### What was changed
+
+| What                              | Before                                | Now                                                                           |
+| --------------------------------- | ------------------------------------- | ----------------------------------------------------------------------------- |
+| Rage: Tollcrab                    | 1.05, 1.3, 1.6                        | none at first, then 1.1 and 1.25                                              |
+| Rage: Eiderdowager                | 1.2, 1.5, 1.9                         | none at first, then 1.2 and 1.5                                               |
+| Rage: Hundredwight                | 1.2, 1.4, 1.7                         | none at first, then 1.2 and 1.5                                               |
+| Rage: the pair                    | 1.3, and 1.9 for the one that is left | none, and 1.5 for the one that is left                                        |
+| Tollcrab, as it is the first boss | 1700 health, hits of 18 to 22         | 1450 health, hits of 15 to 18, and a twelfth of a second more between attacks |
+| One hit on an unhurt hero         | could fell the slight ones            | never takes more than 80%, whoever deals it. Only candles add to that         |
+
+**Each hero takes a share of its own of every hit:** bellguard 0.6, foxglove 0.72, miller 0.75, doorward 0.88, grandmother 0.9, warhorse 1.25, the others all of it. It is
+`tender` in the stats, and works beside what a family buys. The angler has 72 health instead of 78. I chose this as it changes nothing of how a hero moves
+or strikes, so the bellguard's sword is as you approved it.
+
+**Kept from round 4:** the pair can't be kept lying down, the grandmother and the doorward are mended, cakes are rare and small, and foes hurt up to 1.6 times as much deep in the castle.
+Cakes didn't have to be taken back: a cake of 16 is a quarter of the health of a new hero. The numbers of the tree are untouched.
+
+### What I looked at and left alone
+
+- **The first siege** isn't too hard: 14 of the 15 heirs with one in their castle came to the boss, and one fell while its gates were shut. Of all others 56% came to the boss.
+- **Heir 2 has the hardest time:** 44% come to the boss, after 94% of the first heirs, who have a small castle of their own. It is the first full castle with only three upgrades.
+- **The beekeeper's stings:** she isn't ahead any more.
+
+### What is weak
+
+- **The bellguard** won none of 16 fights against the pair and the Eiderdowager with 2000 gold. He is slow, and his wins against the Stenotaph took 120 s, where the aim is 80. Only more damage would
+  mend that, and his sword is approved: that is yours to decide.
+- **Some pairs are still far apart:** the doorward wins 88% against the Tollcrab and 13% against the Hundredwight. With 8 fights each, one alone says little.
+- **The fast ones are quick against some bosses:** the war horse beats the Eiderdowager in 24 s, the beekeeper the Hundredwight in 25 s.
+- **Not measured again:** the climb through the castle fight by fight, families of beginners and experts, and candles with the new tree.
+- **Families were measured before** the last small change to the war horse, the bellguard and the foxglove.
+
+### What a person should judge
+
+1. Is the Tollcrab a fair first boss: feared by the first heirs, and beaten by the fourth or fifth?
+2. Does the bellguard feel sturdy, or do hits on him feel like nothing?
+3. The organ pair, once as the beekeeper and once as the horse: are they about as hard now?
+
+### Outside of my job
+
+- `test/bot/`: families buy no other heroes when only their strength is measured, killers are named by the rules, and ways through rooms are kept between measurings.
+- `npm run balance` plays fewer families. With 4 cores 8 of them take about 3 minutes, and all heroes against all bosses about 13. That is more than the
+  minute that was asked for. For one boss it is 2 to 3 minutes, for one hero 1 to 2.
+- Tests of `help`, `hurt`, `knack`, `tricks`, `candles` and `takeItBack` know now that a hero may take only a part of a hit.
 
 ## Round 4: nine heroes, and a pair that could be kept lying down
 
