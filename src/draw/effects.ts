@@ -557,7 +557,7 @@ export const createEffects = (
           headStart: 2,
           inFront: 5,
         })
-        say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 44 })
+        say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 0.9 })
         shakeBy(24)
         break
       case "chime":
@@ -566,7 +566,6 @@ export const createEffects = (
       case "crownFell": {
         const { name } = champions[event.kind] ?? {}
         const colors = championGlasses[event.kind]?.splinters ?? GOLD
-        ring(event, 300, GOLD, 26)
         ring(event, 460, GOLD, 34)
         glow(event, 460, GOLD[0], 28)
         beams(event, 430, GOLD, 44)
@@ -583,7 +582,7 @@ export const createEffects = (
         if (name) {
           say(
             `${name} is no more`,
-            { x, y: y - 130 },
+            { x, y: y - 210 },
             { color: "#ffe08a", busy: mustBeSeen(run) },
           )
         }
