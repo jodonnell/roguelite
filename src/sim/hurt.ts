@@ -124,12 +124,12 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, damage, direction, isMighty } = blow
+  const { foe, direction, isMighty } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
   if (!isMighty && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -142,6 +142,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
+  const damage = blow.damage * (softness?.(foe) ?? 1)
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -157,11 +158,16 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
-  if (isBoss) {
-    run.ending = "won"
-    colorCastle(run)
-  }
   room.foes = room.foes.filter((other) => other !== foe)
+  if (isBoss) {
+    const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
+    // The swing that felled this one doesn't fell another as well.
+    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    if (lords.length === 0) {
+      run.ending = "won"
+      colorCastle(run)
+    }
+  }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   tellFelled(run, foe)

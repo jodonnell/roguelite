@@ -9,6 +9,7 @@ const SEMITONES: Readonly<Record<string, number>> = {
   Eb: 3,
   E: 4,
   F: 5,
+  "F#": 6,
   G: 7,
   Ab: 8,
   A: 9,
