@@ -6,6 +6,7 @@ import { onStage } from "./onStage"
 import type { Quirk } from "./quirk"
 import { springHeels } from "./springHeels"
 import { storyteller } from "./storyteller"
+import { wellMannered } from "./wellMannered"
 
 /** Every quirk that an heir can have. */
 export const quirks = {
@@ -16,6 +17,7 @@ export const quirks = {
   onStage,
   springHeels,
   storyteller,
+  wellMannered,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks

@@ -1,3 +1,5 @@
+import type { Bow } from "./wellMannered"
+
 /** What the quirks of an heir keep in a run. Most heirs need little of it. */
 export type Odd = {
   /**
@@ -12,6 +14,7 @@ export type Odd = {
   isTold: boolean
   /** How loud an audience claps that only the heir can hear, up to 100. */
   applause?: number
+  bow?: Bow
 }
 
 export const createOdd = (): Odd => ({
