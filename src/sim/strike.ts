@@ -84,6 +84,9 @@ const hitIn = (
   return foesMet.length + propsMet.length > 0
 }
 
+/** How much harder a hit is for those that went before it. */
+const angerOf = ({ hero, stats }: Run) => 1 + stats.streakDamage * hero.streak
+
 const plunge = (run: Run) => {
   const { hero, stats, events } = run
   const { left, right, bottom } = boxOf(hero)
@@ -95,7 +98,10 @@ const plunge = (run: Run) => {
   }
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (hitIn(run, under, () => stats.damage * stats.plunge) || isOnSpikes) {
+  if (
+    hitIn(run, under, () => stats.damage * stats.plunge * angerOf(run)) ||
+    isOnSpikes
+  ) {
     bounce(hero, stats, events)
   }
 }
@@ -120,15 +126,15 @@ const slam = (run: Run) => {
 }
 
 /** What a swing takes from a foe, by where it meets it. */
-const swingDamage = ({ hero, stats }: Run, foe: Foe): number => {
+const swingDamage = (run: Run, foe: Foe): number => {
+  const { hero, stats } = run
   const gap = Math.abs(foe.x - hero.x) - foe.width / 2
   const isAtTip = gap >= stats.reach * stats.tipFrom
-  const angry = 1 + stats.streakDamage * hero.streak
   const held = hero.charge / Math.max(1, stats.chargeSteps)
   return (
     stats.damage *
     (isAtTip ? 1 : stats.nearDamage) *
-    angry *
+    angerOf(run) *
     (1 + (stats.chargeDamage - 1) * held)
   )
 }

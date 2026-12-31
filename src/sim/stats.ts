@@ -45,6 +45,11 @@ export type Stats = {
   streakDamage: number
   streakMost: number
   streakSteps: number
+  /**
+   * How fast a swing from the ground throws the hero up, if it does. Then each
+   * attack in the air is a plunge, which springs off the ground as well.
+   */
+  vault: number
   speed: number
   /** Fireflies sent out by one spell, and the steps until the next. */
   fireflies: number
@@ -85,6 +90,7 @@ export const PLAIN_WEAPON = {
   streakDamage: 0,
   streakMost: 0,
   streakSteps: 0,
+  vault: 0,
 } satisfies Partial<Stats>
 
 /**

@@ -1,4 +1,5 @@
 import { clapper } from "./clapper"
+import { steeple } from "./steeple"
 import type { Weapon } from "./weapon"
 import { weathercock } from "./weathercock"
 import { woodpecker } from "./woodpecker"
@@ -6,6 +7,7 @@ import { woodpecker } from "./woodpecker"
 /** Every weapon that can be found. */
 export const weapons = {
   clapper,
+  steeple,
   weathercock,
   woodpecker,
 } satisfies Record<string, Weapon>

@@ -279,7 +279,7 @@ const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   faceWay(hero)
   hero.attackWait = 0
   hero.struck = []
-  if (hero.held.down && !hero.isGrounded) {
+  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
     startMove(hero, "plunge")
     return
   }
@@ -294,6 +294,14 @@ const isNextCut = ({ moveSteps }: Hero, { windup, active, cuts }: Stats) => {
   const cutSteps = Math.ceil(active / cuts)
   const steps = moveSteps - windup
   return steps > 0 && steps < active && steps % cutSteps === 0
+}
+
+/** Throws the hero up from the ground, by the weapon that it stands on. */
+const vault = (hero: Hero, stats: Stats) => {
+  hero.vy = -stats.vault
+  hero.isGrounded = false
+  hero.isJumping = false
+  hero.coyote = 0
 }
 
 /** A swing on the ground takes the hero a little forward. */
@@ -327,7 +335,10 @@ const MOVES: Record<
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
-    if (hero.moveSteps === stats.windup) lunge(hero, stats)
+    if (hero.moveSteps === stats.windup) {
+      lunge(hero, stats)
+      if (stats.vault > 0 && hero.isGrounded) vault(hero, stats)
+    }
     if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, grid, events)
     cutJump(hero)
@@ -351,14 +362,15 @@ const MOVES: Record<
   },
 }
 
-const land = (hero: Hero, events: GameEvent[]) => {
+const land = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   const { x, y } = hero
   if (hero.move !== "plunge") events.push({ type: "land", x, y })
   else {
-    hero.vx = 0
     hero.hasSlammed = true
     startMove(hero, "free")
     events.push({ type: "slam", x, y })
+    if (stats.vault > 0 && hero.held.attack) vault(hero, stats)
+    else hero.vx = 0
   }
 }
 
@@ -369,7 +381,7 @@ const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   if (hero.isGrounded) {
     hero.coyote = COYOTE_STEPS
     refresh(hero, stats)
-    if (!wasGrounded) land(hero, events)
+    if (!wasGrounded) land(hero, stats, events)
   } else hero.coyote = countDown(hero.coyote)
 }
 
@@ -390,7 +402,10 @@ export const stepHero = (
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
-  hero.streakLeft = countDown(hero.streakLeft)
+  // What springs forgets nothing for as long as it stays in the air.
+  if (stats.vault === 0 || hero.isGrounded) {
+    hero.streakLeft = countDown(hero.streakLeft)
+  }
   if (hero.streakLeft === 0) hero.streak = 0
   MOVES[hero.move](hero, stats, grid, events)
   move(hero, grid, stats, events)
