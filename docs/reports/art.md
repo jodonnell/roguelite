@@ -29,32 +29,63 @@ The whole game was to look as if one master of stained glass had made it. This i
 
 The clip is [won.mp4](../shots/art/won.mp4): The Soup Well is won, and lights up pane by pane.
 
+## The second round
+
+**The light of a window falls on whoever stands in it.** In a won room, heroes, folk, jars and chests take the color of the pane that
+the light came through: green under the tree of bells, violet at the organ. Before is left, now is right:
+
+![A miller and a cloche, before and now](../shots/art/light.jpg)
+
+[light.mp4](../shots/art/light.mp4) shows three of them walk through it. In a fight next to nothing of it is seen, so foes stay as
+they were.
+
+It is one more rectangle and one look at a texture for each pixel. Without a graphics card a frame took about 15% longer. I had no
+real card to measure on. If frames are late, the game turns to its simple light by itself, and that does without it.
+
+| Was weak                                         | Now                                                                                         |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------- |
+| Candles that looked alike                        | The small hours are an hourglass, and wax is a cake with a seal. The find stays a candle    |
+| Blank heads in the family's rose window          | A hat, a bun, a bell, a beard and a beak                                                    |
+| The great window hid who stood before it         | Its foot is a third darker, up to about three times the height of a hero                    |
+| `flueClimb`, 39 when won                         | 42: the moon shines down the flue, and sparks go up ([picture](../shots/art/lit-rooms.jpg)) |
+| `lostProperty`, 40                               | 44: a lamp behind the shelves                                                               |
+| `tooManyDoors`, 42                               | 43: light behind and under each door, each with a color of its own                          |
+| `giantTable`, 42                                 | 46: a brighter moon, candle and mouse houses                                                |
+| The jelly was as bright as a foe                 | Bottle green until the room is won                                                          |
+| The gray gallery, 39 in a fight, and ribbons, 45 | 35 and 40                                                                                   |
+| New pages and upgrades were on no sheet          | The gate, the chronicle, the day, an ending and all upgrades are on that of the pages       |
+
+The great-aunt was never a candle: she has a bonnet, spectacles and a bag. My first report was wrong there, and she stays.
+
+The ten candles, the new finds and the upgrades hold up beside the rest, and I changed nothing in them.
+
 ## What is weak, and what it should become
 
-These want drawing anew, or belong to somebody else. The weakest first.
+The weakest first.
 
 1. **The name of the game** is still "Game Name" (`src/draw/pages/title.ts`, `index.html`). Once there is one, its letters should be cut
    from glass and leaded, as all else on that page is.
-2. **Four candles look alike:** the quirk `greatAunt`, the badge `smallHours`, the material wax and the find `lastCandleEnd`. Only the find
-   should stay a candle. The aunt could be her bonnet and two eyes, the badge a clock that shows three, and wax a cake with a seal.
-3. **The family in the secret rose window** has blank heads. Each should have one mark of its own at that size: a bell, a hat,
-   a beak, a beard, a bun.
-4. **The great window is by far the brightest thing** in a won room, and hides who stands before it. Its middle should be calm: large panes
-   of one color there, and the small bright ones around the edge.
-5. **`flueClimb`, `lostProperty`, `tooManyDoors` and `giantTable` are the darkest won rooms** (38 to 42, others have 45 to 75). Each wants one
-   more thing that `shines`: embers that wake up the whole flue, a lit ticket window, light under some of the doors.
-6. **The jelly on the giant's table** is as bright a green as a foe while one fights. It should be a bottle green until it is won.
-7. **The title has places for eleven heroes** (`PLACES` in `title.ts`), in two rows. Nine are there. A twelfth wouldn't be shown.
-8. **The gray gallery and the ribbons** are brighter than all others in a fight (40 to 45), so foes stand out least there.
+2. **At the gate, candles that aren't lit are nearly black,** so one can't tell who they are before choosing. Those that can be lit
+   should be seen as well as the first three are. For claude/pages.
+3. **In the chronicle, deeds that aren't done are too dark to be read as pictures.** Twice as bright, and in one color, would do.
+   For claude/pages.
+4. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
+5. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
+6. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
+7. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
+- Whether the light on the heroes is strong enough to be noticed, or too strong: `FALL` and `MOST_FALL` in `src/draw/glass/scene.ts`.
+- Whether it is steady at 60 frames on a real computer, above all a laptop at full size.
 - Whether won rooms are now bright enough, or have lost some of their night.
 - Whether Huffkin and Dame Treble are still who they were.
 - The page of what is kept: a piece that was chosen is lit, and the one looked at only has a frame. I read that twice.
 
 ## What I chose
 
+- The badge of the small hours is an hourglass and not a clock, as a find is a clock already.
+- The light also dims a little what it doesn't color. If it only added, white hair and cloches lost their drawing.
 - Bristow's glasses are amber and not white, as they are his eyes.
 - The light of won rooms follows how much their windows let in, so a new room gets it without a number of its own.
 - Painting all glass took about two and a half times as long as flat glass (30 against 11 seconds of a worker, for 458
@@ -62,6 +93,7 @@ These want drawing anew, or belong to somebody else. The weakest first.
 
 ## Changed outside of my job
 
+- `src/draw/view.ts` and `src/draw/room.ts`: one layer more, between the world and the front, for the light that falls.
 - `src/draw/room.ts`: how much a won room lights up, from `src/draw/glass/reward.ts`.
 - `characters/honeyCellar.ts` and `characters/giantTable.ts`: colors, and the two lit houses. Nothing that holds was moved.
 - `src/draw/pages/title.ts` and `keep.ts`: places and a plate, as above.
