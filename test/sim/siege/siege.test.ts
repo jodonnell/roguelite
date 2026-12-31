@@ -78,10 +78,11 @@ describe("rooms with waves", () => {
     expect(share).toBeLessThan(0.95)
   })
 
-  it("are halls that aren't next to the start", () => {
+  it("are halls without traps that aren't next to the start", () => {
     for (const { run, room } of HELD) {
       const { template, away } = run.castle.rooms[room]
       expect(rooms[template].kind).toBe("hall")
+      expect(run.rooms[room].traps).toEqual([])
       expect(away).toBeGreaterThan(1)
     }
   })

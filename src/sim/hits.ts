@@ -6,8 +6,10 @@ import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
+import { isPlunging } from "./hero"
 import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
+import { hitTraps } from "./stepTraps"
 import { blowOn } from "./tricks"
 
 const PROP_FREEZE = 3
@@ -79,10 +81,16 @@ export const hitIn = (
     struck.push(prop.id)
     hitProp(run, prop)
   }
+  const hasStruck = strikeFurniture(run, box, struck)
+  const isPlunge = isPlunging(hero)
+  const isFelt = hitTraps(run, box, {
+    direction: hero.facing,
+    isPlunge,
+    struck,
+  })
   if (foesMet.length > 0) {
     hero.streak = Math.min(stats.streakMost, hero.streak + 1)
     hero.streakLeft = stats.streakSteps
   }
-  const hasStruck = strikeFurniture(run, box, struck)
-  return foesMet.length + propsMet.length > 0 || hasStruck
+  return foesMet.length + propsMet.length > 0 || hasStruck || isFelt
 }

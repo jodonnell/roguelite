@@ -10,6 +10,7 @@ import { moves } from "./moves"
 import { quirks } from "./quirks"
 import { rooms } from "./rooms"
 import type { Shows, Tools } from "./show"
+import { traps } from "./traps"
 import { spells } from "./spells"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
@@ -26,6 +27,7 @@ const shows: Shows = {
   ...moves,
   ...quirks,
   ...rooms,
+  ...traps,
   ...spells,
   ...upgrades,
   ...weapons,

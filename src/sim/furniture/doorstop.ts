@@ -49,6 +49,15 @@ const AFTER: Readonly<Record<string, readonly [number, string]>> = {
   lowers: [LIFT_STEPS, ""],
 }
 
+const boxes = ({ x, y }: Piece): readonly Box[] => [
+  {
+    left: x + BELL.x - BELL_ASIDE,
+    right: x + BELL.x + BELL_ASIDE,
+    top: y - BELL.high,
+    bottom: y - BELL.low,
+  },
+]
+
 /**
  * The dog of the family, which got too big for the house. It is a hill to climb. At
  * the doorbell it lifts its head for a while, with whoever is on it.
@@ -67,14 +76,8 @@ export const doorstop: FurnitureKind = {
       at(HEAD, liftOf(piece) * LIFT),
     ]
   },
-  boxes: ({ x, y }): Box[] => [
-    {
-      left: x + BELL.x - BELL_ASIDE,
-      right: x + BELL.x + BELL_ASIDE,
-      top: y - BELL.high,
-      bottom: y - BELL.low,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     const { x, y } = piece
     tell(run, piece, "ring", { x: x + BELL.x, y: y - BELL.high })
