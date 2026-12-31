@@ -44,4 +44,5 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 2,
     far: [25, 15],
   },
+  lens: { kind: "lens", column: 6, row: FLOOR - 9, columns: 20, rows: 9 },
 }
