@@ -482,7 +482,13 @@ describe("the way through the game", () => {
     const game = newGame()
     // Others open for the second heir, whoever that is.
     game.legacy.family.length = 1
-    const { hero } = toRun(game).heir
+    // The first on offer is of the same kind as the one before.
+    press(game, "confirm")
+    game.step({ ...NO_BUTTONS, right: true })
+    choose(game, 1)
+    press(game, "confirm")
+    press(game, "confirm")
+    const { hero } = runOf(game).heir
     const others = names.filter((name) => !isOpen(game.legacy, name))
     die(game)
     const { opened } = summaryOf(game)
