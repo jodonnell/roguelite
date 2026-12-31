@@ -12,6 +12,71 @@ half: measure twice. With `--slow`, threads that paint and the drawing itself st
 `e2e/speed.spec.ts` keeps limits that don't depend on a computer: 2 MB loaded, 60 draws and 1 MB sent in a still frame, and
 450 MB on the graphics card as a run begins.
 
+## Round 7: the memory that pictures take
+
+Before is main at d69042d. After is this branch, with main at f4a0496a in it for the numbers of `npm run speed`. A script walks through eight castles, door by door, with 1.5 seconds in each room, which is
+faster than anybody plays.
+
+**What held it,** on main after 46 rooms and 10 runs:
+
+| What                                                | MB  | Now                                                               |
+| --------------------------------------------------- | --- | ----------------------------------------------------------------- |
+| Glass of 15 pages, 17 MB each                       | 249 | packed once out of sight for 10 seconds: about 40 of 83           |
+| Furniture and traps of all rooms ever seen, growing | 210 | 100 at most, the rest packed to a quarter                         |
+| Foes, heroes, weapons and shots, painted ahead      | 155 | kept. It grows to 201 once all five parts of the castle were seen |
+| What pages show, 38 of it for the opening           | 133 | the opening isn't made for a family that heard it                 |
+| The worlds outside, and small things                | 100 | kept                                                              |
+
+| Pictures in memory, MB             | Before | After |
+| ---------------------------------- | ------ | ----- |
+| After 1 castle                     | 436    | 378   |
+| After 3 castles                    | 656    | 599   |
+| After 6 castles                    | 843    | 657   |
+| After 8 castles                    | 882    | 678   |
+| Most on the graphics card          | 565    | 498   |
+| Ten heirs, both with main f4a0496a | 667    | 584   |
+
+It hardly grows after the fourth castle. Another walk, of ten castles, stayed at 620 to 645 MB from the sixth on. So the gain is a quarter after a long time, and little in the first minutes.
+
+| Not slower                                            | Before           | After            |
+| ----------------------------------------------------- | ---------------- | ---------------- |
+| Title in glass, first and second visit                | 1.8 to 2.2 s     | 1.8 and 1.9 s    |
+| First room, for who hurries                           | 6.2 to 7.2 s     | 6.1 and 6.6 s    |
+| Frames at doors, middle and slowest                   | 14.2 and 27.5 ms | 11.1 and 15.2 ms |
+| Fights, middle and slowest                            | 11.4 and 105 ms  | 6.8 and 87 ms    |
+| New rooms with anything plain, 1.5 s in each          | 26 of 68         | 26 of 68         |
+| Rooms come back to with anything plain, 1.5 s in each | 5 of 68          | 7 of 68          |
+| The same two with 4 s in each                         | 11 and 2 of 42   | 12 and 3 of 42   |
+
+This VM has no graphics card, and the same build differs by a sixth from one run to the next. So the smaller times are no gain that I would claim, and 5 against 7 rooms may be chance. Rooms with something
+plain were there before too: mostly the first of a run, while the glass is still being painted.
+
+**Mended**
+
+- **Pictures of rooms left long ago are packed** (`near.ts`, `pack.ts`). 100 MB of what was near stay. A room with all that is behind its doors has 22 MB, or 59 at most, over 1,310 rooms of 150 castles. At
+  first I let go of them and had them painted again: then more rooms had something plain (32 and 34 of 68), so they are packed instead.
+- **Pages are packed** once they were away for ten seconds (`packed.ts`), on a thread of their own. To unpack one takes 75 ms, to paint it again about a second.
+- **The opening isn't made** for a family that was there before. That saves 55 MB.
+- **Three pictures were painted anew each time, and all kept:** the floor under a demo of an upgrade, 2 MB each time it began again, the gates of waves, and ounces.
+- **`npm run speed`** didn't run on main any more, as its bot asked for a variable of the computer.
+
+**Looked at, and not worth doing**
+
+- **The fullest fights:** with nine foes, a frame takes 6 ms without finds, and 9 to 14 with all of them: up to nine bees, two ghosts, six guests, jars and fire. 1 in 100 takes 18 to 31 ms, against 10 to 23. It is
+  the sum of many small things, and none has more than a twentieth. Only with foes that fell and came back at once, up to 237 jars at a time, were frames slow (40 to 85 ms). No room has that many foes.
+- **The first load:** 3.7 MB, or 1.3 packed, as before. No part of it was slow enough to mend.
+- **Packing foes and shots too:** they are 200 MB in the end. But they may come at any moment, and would be plain until unpacked.
+- **Another limit for each machine:** only some browsers tell how much memory there is, and only roughly. One limit that is far above what a room needs is simpler, and it is the same everywhere.
+
+**What is weak:** 600 to 700 MB is still much. Memory is highest for the first ten seconds, before pages are packed. Who hurries to the upgrades may see one frame of that page before its glass, as it fades in.
+
+**For a person to judge:** on a weak laptop with a real graphics card, go back through many doors late in a run, and open a page after a long fight. Nothing should be plain, and nothing should stumble.
+
+**Changed outside the job:** `ounces.ts`, `siege.ts`, `upgrades/demos/stage.ts`, `screens.ts`, `pages/surface.ts`, and `e2e/limits.spec.ts`, which no longer expects the opening for a known family.
+
+**A test that may fail by chance, not of this job:** "a castle can be won by a beekeeper with holeInPocket and wellMannered" took 70.9 seconds of a processor once at GitHub, where 60 are allowed. It passed here.
+I left it as it is: it plays the rules, which this branch doesn't touch.
+
 ## Round 6: all glass is painted
 
 Measured on main at b91dbe7, before and after. There was no graphics card, so frames are far fewer than on a real
@@ -56,7 +121,7 @@ after it was entered, before and after. Look at the two fish and at the large ha
 
 **What is weak**
 
-- **Memory of the computer:** painted pixels are kept, 0.6 to 0.7 GB after ten heirs, about as much as before. It was flat by then
+- **Memory of the computer** (mended in round 7): painted pixels are kept, 0.6 to 0.7 GB after ten heirs, about as much as before. It was flat by then
   in one run, and still grew by 15 MB for each heir in another. To paint again what is far
   away would halve it, and show plain glass now and then.
 - **`NEXT` in `screens.ts` has to know of a new page.** If it doesn't, the page still works, and takes one longer frame as it is first drawn.
@@ -167,11 +232,12 @@ here, all screens of a room are kept at once. What could be better there:
 
 ## Rounds
 
-| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card  | Mended                                                                                                                                  |
-| ----- | ------- | ----- | ------------------- | ----------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB            | all of the above                                                                                                                        |
-| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at     | nothing: no slower                                                                                                                      |
-| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at     | nothing: more to draw, and no part of it stands out                                                                                     |
-| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB            | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
-| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB            | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
-| 6     | b91dbe7 | 2.0 s | 6.1 to 7 s          | 9.2 and 30.1 ms               | 472 MB, ten heirs | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
+| Round | Main    | Title        | First room, hurried | Fight, middle and 1 in 100    | Most on the card  | Mended                                                                                                                                  |
+| ----- | ------- | ------------ | ------------------- | ----------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5 | 1.7 s        | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB            | all of the above                                                                                                                        |
+| 2     | aa0208e | 1.7 s        | 4.2 s               | 4.3 and 11.5 ms               | not looked at     | nothing: no slower                                                                                                                      |
+| 3     | 4120999 | 1.8 s        | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at     | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc | 1.6 s        | 4.2 s               | 4.4 and 10.9 ms               | 470 MB            | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424 | 1.9 s        | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB            | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
+| 6     | b91dbe7 | 2.0 s        | 6.1 to 7 s          | 9.2 and 30.1 ms               | 472 MB, ten heirs | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
+| 7     | d69042d | 1.8 to 1.9 s | 6.1 to 6.6 s        | 6.8 and 44.2 ms               | 434 MB, ten heirs | memory of pictures: see above                                                                                                           |
