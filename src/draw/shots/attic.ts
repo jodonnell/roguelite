@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import { chick } from "@/src/draw/foes/chick"
+import { between, line } from "@/src/draw/glass/brush"
 import { createHalo } from "@/src/draw/glass/halo"
 import { createPart } from "@/src/draw/glass/part"
 import type { Glass, Shape } from "@/src/draw/glass/paintPart"
@@ -17,29 +18,48 @@ const flyingChick = chick("flying")
 const dizzyChick = chick("dizzy")
 const CHICK_SCALE = 0.62
 
+const HUSK = "#c87e3a"
+const husk = { deep: "#6a2444", high: "#ffdc90", round: 5 }
+
 /** A seed under its parachute, which flies seed first, to the right. */
 const seed: Glass = [
   {
     points: limb([-18, 0, 16, 0], [2.2, 2.6]),
-    colors: ["#c88a4a"],
+    colors: [HUSK],
     outer: 3.4,
+    painted: husk,
   },
   {
     points: [
       -8, 0, -16, 9, -15, 20, -24, 15, -32, 19, -32, 8, -40, 0, -32, -8, -32,
       -19, -24, -15, -15, -20, -16, -9,
     ],
-    colors: ["#ffffff", "#cfeaff"],
-    light: 1.25,
+    colors: ["#dfe8ff"],
+    light: 1.6,
     outer: 4,
-    inner: 2,
-    cut: (x, y) => (y < -6 ? 0 : y < 6 ? 1 : 2) + (x < -24 ? 1 : 0),
+    painted: {
+      deep: "#7070d8",
+      high: "#fffdec",
+      round: 9,
+      relief: 0.7,
+      strokes: between(
+        [-10, 0, -15, 9, -18, 17],
+        [-10, 0, -15, -9, -18, -17],
+        5,
+        (points, i) =>
+          line(i === 2 ? [-10, 0, -36, 0] : points, 2, {
+            paint: "#5a58c0",
+            strength: 0.7,
+          }),
+      ),
+    },
   },
   {
     points: ellipse(20, 0, 10, 6, 10),
-    colors: ["#c88a4a"],
-    light: 1.2,
+    colors: [HUSK],
+    light: 1.3,
     outer: 3.6,
+    painted: husk,
   },
 ]
 
@@ -49,7 +69,13 @@ const arc = (x: number, r: number, thick: number): Shape => {
   for (const way of turns) points.push(x + Math.cos(way) * r, Math.sin(way) * r)
   for (const way of turns.toReversed())
     points.push(x - thick + Math.cos(way) * r, Math.sin(way) * r * 0.86)
-  return { points, colors: ["#ffd45a", "#fff8e0"], light: 1.3, outer: 4 }
+  return {
+    points,
+    colors: ["#f2b030"],
+    light: 1.5,
+    outer: 4,
+    painted: { deep: "#a84a3a", high: "#fff8b8", round: 6 },
+  }
 }
 /** A shout that flies to the right, and gets louder on the way. */
 const hoot: Glass = [arc(-46, 24, 9), arc(-36, 38, 11), arc(-22, 52, 13)]

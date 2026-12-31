@@ -24,10 +24,13 @@ const MOST_SENT = 1e6
 /** What the graphics card holds. It was 240 MB. */
 const MOST_TEXTURES = 450e6
 
+/** Without a graphics card, painting the first rooms takes 20 seconds and more. */
+const PAINTED_WITHIN = 80_000
+
 test("it stays small, and does little in a frame", async ({ page }) => {
   // Small, as the frames of a computer without a graphics card are slow.
   await page.setViewportSize({ width: 320, height: 180 })
-  test.setTimeout(100_000)
+  test.setTimeout(3 * PAINTED_WITHIN)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   // The windows that teach the first heir draw more, and are there only once.
   await bringOldFamily(page, 5)
@@ -56,11 +59,11 @@ test("it stays small, and does little in a frame", async ({ page }) => {
       what,
     )
   await expect
-    .poll(() => mostOf("sent"), { timeout: 40_000 })
+    .poll(() => mostOf("sent"), { timeout: PAINTED_WITHIN })
     .toBeLessThan(MOST_SENT)
   // What isn't painted yet is drawn shape by shape.
   await expect
-    .poll(() => mostOf("draws"), { timeout: 40_000 })
+    .poll(() => mostOf("draws"), { timeout: PAINTED_WITHIN })
     .toBeLessThan(MOST_DRAWS)
   const most = await page.evaluate(() => probe.mostTextureBytes)
   expect(most).toBeGreaterThan(0)

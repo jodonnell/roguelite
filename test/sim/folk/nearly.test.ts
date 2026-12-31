@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { JARS, puzzleOf } from "@/src/sim/folk/nearly"
+import { JARS, JARS_FROM, puzzleOf } from "@/src/sim/folk/nearly"
 import { play } from "../play"
 import { answer, listen, meet } from "./meet"
 
@@ -38,7 +38,12 @@ describe("Duke Nearly", () => {
 
   it("pays whoever finds the gold", () => {
     const { run, guest } = meet("nearly")
-    answer(run, JARS[puzzleOf(guest).prize])
+    const { prize } = puzzleOf(guest)
+    // His own room has space for all his jars, and here he stands far enough right.
+    guest.x = run.hero.x - JARS_FROM[1]
+    run.hero.x = guest.x - 60
+    answer(run, JARS[prize])
+    run.hero.x = guest.x + JARS_FROM[prize]
     play(run, {}, 120)
     expect(run.gold).toBeGreaterThan(1)
     expect(run.folk.known.nearly?.deeds).toBe(1)

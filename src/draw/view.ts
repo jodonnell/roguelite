@@ -37,6 +37,7 @@ import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createSpikesView } from "./spikes"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createSweepView } from "./sweep"
@@ -75,6 +76,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const leaves = createLeavesView()
   const traps = createTrapsView()
   const furniture = createFurnitureView(hands.comfort)
+  const spikes = createSpikesView()
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
@@ -114,6 +116,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
     createGiveView(),
+    spikes,
     siege,
     stands,
     things,
@@ -198,6 +201,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         traps,
         { view: traps.front },
         leaves,
+        spikes,
         siege,
         things,
         foes,

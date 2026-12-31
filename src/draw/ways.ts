@@ -1,7 +1,7 @@
 import type { PointData } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import type { Side } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import type { Corner } from "./hud/clear"
 
 /** A way out of the room that one is in, for all that has to leave it clear. */
@@ -13,10 +13,14 @@ export type OpenWay = Readonly<{
   isVisited: boolean
 }>
 
+/** Whether gates are down. A second group of foes comes without any. */
+export const isLocked = ({ siege }: Room): boolean =>
+  siege?.state === "shut" && siege.gates.length > 0
+
 /** The ways out that are open now. The last room of a castle has none. */
 export const openWays = ({ castle, rooms, at }: Run): OpenWay[] => {
-  const { doors, siege } = rooms[at]
-  if (at === castle.boss || siege?.state === "shut") return []
+  const { doors } = rooms[at]
+  if (at === castle.boss || isLocked(rooms[at])) return []
   return doors.map(({ side, box }, i) => {
     const { to } = castle.rooms[at].exits[i]
     return { side, box, to, isVisited: rooms[to].isVisited }
