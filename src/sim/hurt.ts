@@ -162,8 +162,12 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   room.foes = room.foes.filter((other) => other !== foe)
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
-    // The swing that felled this one doesn't fell another as well.
-    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    // The blow that felled this one doesn't fell another as well, not even if they
+    // have shared it.
+    for (const lord of lords) {
+      lord.safeSteps = STUN_STEPS
+      lord.health = Math.max(lord.health, 1)
+    }
     if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)

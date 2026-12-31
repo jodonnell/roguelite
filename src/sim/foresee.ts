@@ -1,7 +1,7 @@
 import type { Box } from "./body"
 import type { Foe } from "./foes/foe"
 import type { Run } from "./state"
-import { harmsOf, stepFoes } from "./stepFoes"
+import { harmsOf, kindOf, stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
 
 /** Something will be here. Each belongs to a foe, or to one of its shots. */
@@ -33,8 +33,12 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
   if (foe.mood !== "windup" && foe.mood !== "strike") return []
   const room = run.rooms[run.at]
   const ghost = { ...foe, lag: null }
+  // One of a pair does what it does together with the other.
+  const { isBoss } = kindOf(foe.kind)
+  const others = isBoss ? room.foes.filter((other) => other !== foe) : []
+  const foes = [ghost, ...others.map((other) => ({ ...other, lag: null }))]
   const rooms = [...run.rooms]
-  rooms[run.at] = { ...room, foes: [ghost], props: [], loot: [], fallen: [] }
+  rooms[run.at] = { ...room, foes, props: [], loot: [], fallen: [] }
   const dream: Run = {
     ...run,
     rooms,
