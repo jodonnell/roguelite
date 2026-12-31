@@ -140,7 +140,7 @@ const createTale = (run: Run, legacy: Legacy) => {
   const went = hasWon
     ? `Through all of the castle, by ${seen} rooms`
     : `Fell ${parts[part].where}, the ${ordinalOf(part)} part`
-  const more = feat ?? `${seen} rooms seen`
+  const more = feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   // This one is the last of the family by now.

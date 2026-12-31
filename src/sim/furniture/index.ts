@@ -106,12 +106,22 @@ import { gift } from "./gift"
 import { greatButton } from "./greatButton"
 import { greatCoin } from "./greatCoin"
 import { greatCake } from "./greatCake"
+import { countingBeads } from "./countingBeads"
+import { typeKey } from "./typeKey"
+import { seesaw } from "./seesaw"
+import { chimneyPot } from "./chimneyPot"
+import { oldVane } from "./oldVane"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
 
 const everything = () =>
   ({
     greatDoor,
+    countingBeads,
+    typeKey,
+    seesaw,
+    chimneyPot,
+    oldVane,
     greatCake,
     greatCoin,
     greatButton,

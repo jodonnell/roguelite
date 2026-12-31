@@ -320,6 +320,10 @@ export const sloshpot: FoeGlass = {
           // It hangs out its tongue.
           disc(25, -27, 5, 8, INK, { light: 1.2, outer: 2, painted: ink }),
         ],
+        // Its mouth is a small round, as somebody blows through it.
+        asleep: [
+          disc(21, -35, 6, 5, NIGHT, { light: 0.5, outer: 2, painted: {} }),
+        ],
       },
     },
     eyes: {
@@ -329,6 +333,7 @@ export const sloshpot: FoeGlass = {
         windup: eyesIn("angry", "#e81c10"),
         strike: eyesIn("wide", "#e81c10"),
         rest: eyesIn("tired"),
+        asleep: eyesIn("shut"),
       },
     },
   },
@@ -392,8 +397,21 @@ export const sloshpot: FoeGlass = {
       steps: 18,
       ease: overshoot,
     },
+    // It sits on its feet, its lid is shut, and its quill hangs down.
+    asleep: {
+      pose: {
+        pot: { wide: 0.07, tall: -0.1, turn: 0.07, y: 6 },
+        blob: { tall: -1, wide: -0.4 },
+        lid: { turn: 0, y: 2 },
+        quill: { turn: -0.35, x: 6 },
+        farFoot: { x: -8 },
+        nearFoot: { x: 8 },
+      },
+      steps: 20,
+      ease: overshoot,
+    },
   },
-  stirs({ foe: { mood, moodSteps, attack }, time, walked }) {
+  stirs({ foe: { mood, moodSteps, attack, isAsleep }, time, walked }) {
     const step = Math.sin(walked / 9) * 0.3
     const slosh = Math.sin(time * 0.11)
     const isWarning = mood === "windup"
@@ -404,7 +422,7 @@ export const sloshpot: FoeGlass = {
     /** It is thrown back by what it spits out, and wobbles. */
     const recoil = mood === "strike" ? Math.exp(-moodSteps / 7) : 0
     // What boils in it knocks at the lid.
-    const knock = Math.max(0, Math.sin(time * 0.055)) ** 12
+    const knock = Math.max(0, Math.sin(time * (isAsleep ? 0.05 : 0.055))) ** 12
     const isCalm = mood === "idle"
     return {
       all: { x: -recoil * 9, turn: -recoil * 0.12 },

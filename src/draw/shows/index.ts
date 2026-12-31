@@ -1,4 +1,5 @@
 import type { HeroName } from "@/src/sim/heroes"
+import { OWN_WAYS } from "@/src/sim/trial"
 import type { Scenes } from "./scene"
 
 /** What each hero shows of itself. A test plays them all, so they do what they say. */
@@ -8,7 +9,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["attack", "attack"],
       row: "..@.c..c.",
       beats: [[16], [3, "attack"], [30], [3, "attack"], [40]],
-      deeds: ["throw"],
+      deeds: OWN_WAYS.angler,
     },
     dash: {
       keys: ["dash"],
@@ -28,7 +29,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["attack"],
       row: ".@....c..",
       beats: [[20], [40, "attack"], [50, "left"]],
-      deeds: ["send"],
+      deeds: OWN_WAYS.beekeeper,
     },
     dash: {
       keys: ["dash"],
@@ -56,7 +57,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
         [3, "attack"],
         [50],
       ],
-      deeds: ["foeHit"],
+      deeds: OWN_WAYS.bellguard,
     },
     dash: {
       keys: ["dash"],
@@ -77,7 +78,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["spell", "attack"],
       row: "...@.c...",
       beats: [[14], [3, "spell"], [18, "left"], [10], [3, "attack"], [46]],
-      deeds: ["slam"],
+      deeds: OWN_WAYS.doorward,
     },
     dash: {
       keys: ["dash"],
@@ -105,7 +106,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
         [50, "attack"],
         [50],
       ],
-      deeds: ["light", "full light"],
+      deeds: OWN_WAYS.foxglove,
     },
     dash: {
       keys: ["dash"],
@@ -133,7 +134,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["attack"],
       row: "..@...c..",
       beats: [[20], [3, "attack"], [44], [3, "attack"], [50]],
-      deeds: ["tip"],
+      deeds: OWN_WAYS.grandmother,
     },
     dash: {
       keys: ["dash", "attack"],
@@ -161,7 +162,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["dash", "attack"],
       row: "..@.c....",
       beats: [[20], [3, "dash", "right"], [14], [50, "attack"], [30]],
-      deeds: ["foeHit"],
+      deeds: OWN_WAYS.magpie,
     },
     dash: {
       keys: ["dash"],
@@ -189,7 +190,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["attack"],
       row: "..@.c....",
       beats: [[16], [56, "attack"], [70]],
-      deeds: ["quake", "full"],
+      deeds: OWN_WAYS.miller,
     },
     dash: {
       keys: ["dash"],
@@ -209,7 +210,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
       keys: ["attack"],
       row: ".....@.c.",
       beats: [[20], [3, "attack"], [30], [14, "left"], [20]],
-      deeds: ["off"],
+      deeds: OWN_WAYS.warhorse,
     },
     dash: {
       keys: ["dash"],

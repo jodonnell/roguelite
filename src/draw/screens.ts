@@ -60,6 +60,9 @@ type PageName =
 /** What is behind these is still seen. */
 const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
+/** There is nothing to choose on these: a click anywhere goes on. */
+const TURNED: readonly PageName[] = ["opening", "ending", "summary", "daily"]
+
 /** What each page can lead to. All others needn't be on the graphics card. */
 const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
   title: ["opening", "keep", "heirs", "daily", "chronicle", "options"],
@@ -138,9 +141,10 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
   let isSettled = false
   /** A page hears the mouse only while it is meant. One that goes never does. */
   const listen = () => {
+    const isTurned = current !== null && TURNED.includes(current)
+    const isMeant = isTurned ? mouse.canTurn() : mouse.isAwake()
     for (const [name, { view }] of Object.entries(pages)) {
-      view.interactiveChildren =
-        name === current && isSettled && mouse.isAwake()
+      view.interactiveChildren = name === current && isSettled && isMeant
     }
   }
   // Heard before Pixi hears it, so that the page is awake by then.
@@ -186,6 +190,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
         view.addChild(page.view)
         shown.set(page, shown.get(page) ?? 0)
       }
+      mouse.wait(seconds)
       current = next
       ;({ isSettled } = game)
       listen()
