@@ -6,6 +6,7 @@ import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
+import { holdersOf, isHere } from "./hunter/hunter"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
 import { type Keeper, pick } from "./random"
@@ -436,7 +437,8 @@ export const stepSiege = (run: Run) => {
   if (!siege || siege.state === "won" || run.ending) return
   const hasGates = siege.gates.length > 0
   if (hasGates && siege.state === "open") {
-    if (isClearOfDoors(run, siege)) shut(run, room, siege)
+    // Nobody is locked in with the hunter.
+    if (isClearOfDoors(run, siege) && !isHere(run)) shut(run, room, siege)
     return
   }
   if (siege.coming.length > 0) {
@@ -444,7 +446,7 @@ export const stepSiege = (run: Run) => {
     if (siege.steps >= COMING_STEPS) arrive(run, room, siege)
     return
   }
-  if (room.foes.length > 0) {
+  if (holdersOf(room).length > 0) {
     siege.steps = 0
     return
   }

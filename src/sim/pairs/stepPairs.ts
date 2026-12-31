@@ -8,7 +8,7 @@ import { draw, pick } from "@/src/sim/random"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
-import { isTooSoon, mayBegin } from "@/src/sim/turns"
+import { isAwed, isTooSoon, mayBegin } from "@/src/sim/turns"
 import { type PairName, pairs } from "./index"
 import type { Pair } from "./pair"
 
@@ -95,7 +95,7 @@ export const stepPairs = (run: Run) => {
   if (bound.length === 0) {
     run.pairRest = Math.max(0, run.pairRest - 1)
     const isKnown = almanacFor(run.gone, run.part).has("custom", "pairs")
-    if (run.pairRest === 0 && !run.ending && isKnown) form(run)
+    if (run.pairRest === 0 && !run.ending && isKnown && !isAwed(run)) form(run)
     return
   }
   const lead = bound.find(({ bond }) => bond?.isLead)

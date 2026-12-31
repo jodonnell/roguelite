@@ -1,5 +1,6 @@
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { scatterGold } from "@/src/sim/loot"
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -156,7 +157,8 @@ export const eft: Folk = {
     const { state, counts } = guest
     if (!isBet(state) || run.ending) return
     const room = run.rooms[run.at]
-    const { foes, siege } = room
+    const { siege } = room
+    const foes = holdersOf(room)
     if (counts.room < 0) {
       const isLords = foes.some(({ kind }) => kindOf(kind).isBoss)
       if (foes.length === 0 || isLords) return

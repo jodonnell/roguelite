@@ -10,6 +10,7 @@ import { foes } from "./foes"
 import { folk } from "./folk"
 import { gear } from "./gear"
 import { hits } from "./hits"
+import { hunter } from "./hunter"
 import { loot } from "./loot"
 import { moves } from "./moves"
 import { quirks } from "./quirks"
@@ -34,6 +35,7 @@ const shows: Shows = {
   ...folk,
   ...gear,
   ...hits,
+  ...hunter,
   ...loot,
   ...moves,
   ...quirks,

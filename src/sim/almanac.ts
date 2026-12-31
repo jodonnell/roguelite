@@ -54,6 +54,8 @@ export type Custom =
   | "pairs"
   /** Foes with a crown. */
   | "champions"
+  /** Who smells gold, and comes after it: see `hunter/`. */
+  | "hunter"
 
 type Names = Readonly<{
   quirk: QuirkName
@@ -76,11 +78,11 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["springHeels", "featherlight"],
-    foe: ["puddlewick"],
+    foe: ["puddlewick", "vespergilt"],
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
     upgrade: ["cloudBoots", "whetstone", "porridge", "quiltedVest"],
-    custom: ["gear"],
+    custom: ["gear", "hunter"],
   },
   {
     quirk: ["mothFriend", "goose"],

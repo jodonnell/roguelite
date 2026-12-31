@@ -1,6 +1,7 @@
 import type { FurnitureName } from "./furniture"
 import { createPiece, type Piece } from "./furniture/piece"
 import { CELL } from "./grid"
+import { holdersOf } from "./hunter/hunter"
 import { findLeaves } from "./leaves"
 import { PROPS, propByMark } from "./props"
 import { type Door, gridWith, type Plan } from "./rooms/template"
@@ -34,8 +35,10 @@ const findPieces = (
 }
 
 /** Whether no foe is left in a room, and none is still to come. */
-export const isWon = ({ foes, siege }: Room): boolean =>
-  foes.length === 0 && !siege?.waves.length && !siege?.coming.length
+export const isWon = (room: Room): boolean =>
+  holdersOf(room).length === 0 &&
+  !room.siege?.waves.length &&
+  !room.siege?.coming.length
 
 export const createRoom = (
   plan: Plan,

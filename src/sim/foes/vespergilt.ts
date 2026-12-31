@@ -1,0 +1,441 @@
+import {
+  type Box,
+  boxOf,
+  type Direction,
+  isClear,
+  moveBody,
+} from "@/src/sim/body"
+import { ceilingAbove, type Grid } from "@/src/sim/grid"
+import { BAT_HALF, isWayFree, wayThrough } from "@/src/sim/hunter/flight"
+import type { Run } from "@/src/sim/state"
+import {
+  type Foe,
+  type FoeKind,
+  flyBy,
+  type Hunt,
+  setMood,
+  turnToHero,
+  wayToHero,
+} from "./foe"
+
+/*
+ * The vampire of this castle. It has nothing against blood, but gold keeps better. Where
+ * it is and when it comes is up to `hunter/`. Here is what it does in the room of the
+ * hero: it comes as a bat, which harms nobody and gets everywhere, and within reach it
+ * takes its own shape. Only that can strike, and each strike is one that warns.
+ */
+
+/** Its shapes: a bat, its own, and low as it rushes. */
+const BAT = { width: 2 * BAT_HALF, height: 2 * BAT_HALF }
+const OWN = { width: 84, height: 164 }
+const LOW = { width: 132, height: 82 }
+/** Each wing of the bat, beside its body. */
+const WING = { width: 62, height: 46 }
+
+/** How fast the bat is, with an empty and with a full purse. The slowest hero runs 6.8. */
+export const BAT_SPEED = [3.3, 5] as const
+/** It is off faster than it comes. */
+const LEAVES_FASTER = 1.5
+const BAT_ACCELERATION = 0.14
+
+/** From so near it takes its own shape. */
+export const REACH = 330
+/** The hero has got away from it at so far. Then it is a bat again. */
+const OUT_OF_REACH = 640
+/** For so long it changes, before it can do anything. */
+const DON_STEPS = 54
+const SHED_STEPS = 34
+/** It has another shape after this much of a change. */
+const CHANGED = 0.5
+/** It stands and looks for so long, until it knows what to do. */
+const LOOKS = [34, 16] as const
+const DRIFT_SPEED = 1.8
+
+/** The rush: it draws back low, and goes right through where the hero was. */
+const RUSH_WINDUP = 44
+const RUSH_AGAIN_WINDUP = 32
+/** From here on it no longer follows with its eyes, so one can get out of its way. */
+const RUSH_AIMED = 0.6
+const RUSH_SPEED = 21
+const RUSH_STEPS = 24
+const RUSH_REST = 74
+/** With so much gold about it comes back a second time. */
+const GREEDY = 0.62
+/** It rushes no steeper than this. */
+const RUSH_SLOPE = 0.55
+
+/** The purse: its cloak opens, and draws all in. Then it snaps shut. */
+const PURSE_NEAR = 250
+const PURSE_WINDUP = 56
+const PURSE_OPENS = 14
+/** So much it draws the hero to itself in each step. The slowest gets away from that. */
+const PURSE_PULL = 2.6
+const PURSE_PULLS_WITHIN = 420
+const PURSE_STEPS = 9
+const PURSE_REST = 70
+const PURSE_SIZE = { width: 250, height: 176 }
+/** A blow into the open lining. */
+const STUNG_REST = 96
+
+/** The visit from above: it goes up over the hero, waits, and comes down. */
+const DROP_WINDUP = 62
+const DROP_AIMED = 0.72
+const DROP_HEIGHT = 270
+const DROP_LEAST = 130
+const DROP_SPEED = 27
+const DROP_STEPS = 34
+const DROP_REST = 70
+
+const MOST_SINK = 5
+
+/** What it does if nothing tells it what it is after: it is after the hero. */
+const PLAIN: Hunt = { to: null, mayTurn: true, hunger: 0.5 }
+
+const huntOf = ({ hunt }: Foe) => hunt ?? PLAIN
+
+export const isBat = ({ width }: Pick<Foe, "width">) => width === BAT.width
+
+const between = ([kind, bold]: readonly [number, number], part: number) =>
+  kind + (bold - kind) * part
+
+const middleOf = ({ x, y, height }: Foe) => ({ x, y: y - height / 2 })
+
+const ASIDE = [0, 20, -20, 40, -40, 60, -60]
+const UP = [0, -20, 20, -40, 40, -60, 60, -84, 84]
+
+/** Takes another shape around the same middle, or as near as it fits. */
+const takeShape = (
+  foe: Foe,
+  grid: Grid,
+  shape: Readonly<{ width: number; height: number }>,
+): boolean => {
+  if (foe.width === shape.width) return true
+  const { x, y, width, height } = foe
+  const low = y - height / 2 + shape.height / 2
+  for (const up of UP) {
+    for (const aside of ASIDE) {
+      Object.assign(foe, { ...shape, x: x + aside, y: low + up })
+      if (isClear(foe, grid)) return true
+    }
+  }
+  Object.assign(foe, { x, y, width, height })
+  return false
+}
+
+/** Makes a bat of it at once, as nobody is there to see it. */
+export const foldUp = (foe: Foe) => {
+  const { y } = middleOf(foe)
+  Object.assign(foe, { ...BAT, y: y + BAT_HALF, vx: 0, vy: 0, attack: "" })
+  Object.assign(foe, { stunSteps: 0, heldSteps: 0, dazedSteps: 0 })
+  setMood(foe, "idle")
+}
+
+/** Whether its own shape has room here, or right beside. */
+const canTurn = (foe: Foe, grid: Grid) => takeShape({ ...foe }, grid, OWN)
+
+const seesHero = (foe: Foe, { hero, rooms, at }: Run) =>
+  isWayFree(
+    rooms[at].grid,
+    middleOf(foe),
+    { x: hero.x, y: hero.y - hero.height / 2 },
+    10,
+  )
+
+const flyOn = (foe: Foe, run: Run) => {
+  const { to, mayTurn, hunger } = huntOf(foe)
+  const { hero, rooms, at } = run
+  const { grid } = rooms[at]
+  const here = middleOf(foe)
+  const goal = to ?? { x: hero.x, y: hero.y - hero.height / 2 }
+  const { next } = wayThrough(grid, here, goal)
+  const [x, y] = [next.x - here.x, next.y - here.y]
+  const far = Math.hypot(x, y)
+  const speed = between(BAT_SPEED, hunger) * (to ? LEAVES_FASTER : 1)
+  const part = far === 0 ? 0 : Math.min(speed, far) / far
+  foe.vx += (x * part - foe.vx) * (far < 40 ? 1 : BAT_ACCELERATION)
+  foe.vy += (y * part - foe.vy) * (far < 40 ? 1 : BAT_ACCELERATION)
+  if (Math.abs(foe.vx) > 0.4) foe.facing = foe.vx < 0 ? -1 : 1
+  if (to || !mayTurn || wayToHero(foe, run).distance > REACH) return
+  if (!seesHero(foe, run) || !canTurn(foe, grid)) return
+  foe.attack = "dons"
+  turnToHero(foe, run)
+  setMood(foe, "windup")
+}
+
+const begin = (foe: Foe, attack: string) => {
+  foe.solo = attack
+  foe.attack = attack
+  foe.cracks = 0
+  setMood(foe, "windup")
+}
+
+const shed = (foe: Foe) => {
+  foe.attack = "sheds"
+  setMood(foe, "rest")
+}
+
+/** Whether there is room over the hero to come down from. */
+const hasHeadroom = ({ rooms, at }: Run, { x, y }: Run["hero"]) =>
+  y - 126 - ceilingAbove(rooms[at].grid, x, y - 90) > DROP_LEAST
+
+/** What it does next, by where the hero is and by what it did last. */
+const choose = (foe: Foe, run: Run) => {
+  const { to } = huntOf(foe)
+  const { x, y, distance } = wayToHero(foe, run)
+  if (to || distance > OUT_OF_REACH || !seesHero(foe, run)) {
+    shed(foe)
+    return
+  }
+  turnToHero(foe, run)
+  const canDrop = foe.solo !== "drop" && hasHeadroom(run, run.hero)
+  const isFlat = Math.abs(y) <= RUSH_SLOPE * Math.abs(x)
+  if (distance < PURSE_NEAR && foe.solo !== "purse") begin(foe, "purse")
+  else if (isFlat && (foe.solo !== "rush" || !canDrop)) begin(foe, "rush")
+  else if (canDrop) begin(foe, "drop")
+  else begin(foe, "rush")
+}
+
+const slowDown = (foe: Foe, by = 0.85) => {
+  foe.vx *= by
+  foe.vy *= by
+}
+
+/** Out of breath, it comes down to where a blow reaches it. */
+const sink = (foe: Foe, { hero }: Run) => {
+  foe.vx *= 0.9
+  const left = hero.y - foe.y
+  foe.vy += (Math.max(-1, Math.min(MOST_SINK, left / 12)) - foe.vy) * 0.15
+}
+
+const rush = (foe: Foe, run: Run) => {
+  const { grid } = run.rooms[run.at]
+  const { hunger } = huntOf(foe)
+  if (foe.mood === "windup") {
+    const lasts = foe.cracks > 0 ? RUSH_AGAIN_WINDUP : RUSH_WINDUP
+    const part = foe.moodSteps / lasts
+    if (part <= RUSH_AIMED) {
+      turnToHero(foe, run)
+      const { x, y } = wayToHero(foe, run)
+      const steep = RUSH_SLOPE * Math.abs(x)
+      const down = Math.max(-steep, Math.min(steep, y))
+      const far = Math.hypot(x, down) || 1
+      foe.aimX = x / far
+      foe.aimY = down / far
+      // It gets down to the height at which it will go.
+      foe.vx = -foe.aimX * 2.4 * (1 - part)
+      foe.vy += (Math.max(-4, Math.min(4, y / 14)) - foe.vy) * 0.2
+    } else slowDown(foe, 0.7)
+    if (part >= 0.3) takeShape(foe, grid, LOW)
+    if (foe.moodSteps < lasts) return
+    foe.vx = foe.aimX * RUSH_SPEED
+    foe.vy = foe.aimY * RUSH_SPEED
+    setMood(foe, "strike")
+    return
+  }
+  if (foe.mood === "strike") {
+    foe.vx = foe.aimX * RUSH_SPEED
+    if (foe.moodSteps < RUSH_STEPS && !foe.hitWall) return
+    const { distance } = wayToHero(foe, run)
+    const comesBack =
+      foe.cracks === 0 && hunger > GREEDY && !foe.hitWall && distance < 560
+    if (comesBack) {
+      foe.cracks = 1
+      setMood(foe, "windup")
+    } else setMood(foe, "rest")
+    return
+  }
+  if (foe.moodSteps > 14) takeShape(foe, grid, OWN)
+  sink(foe, run)
+  if (foe.moodSteps >= RUSH_REST) stand(foe)
+}
+
+const purseBox = (foe: Foe): Box => {
+  const { x, y } = middleOf(foe)
+  const { width, height } = PURSE_SIZE
+  return {
+    left: x - width / 2,
+    right: x + width / 2,
+    top: y - height / 2,
+    bottom: y + height / 2,
+  }
+}
+
+/** Moves the hero a little nearer, as far as no wall is in its way. */
+const drawIn = (foe: Foe, { hero, rooms, at }: Run) => {
+  const x = foe.x - hero.x
+  if (Math.abs(x) < 30) return
+  const y = foe.y - hero.y
+  if (Math.hypot(x, y) > PURSE_PULLS_WITHIN || hero.move === "dash") return
+  const drawn = { ...hero, vx: Math.sign(x) * PURSE_PULL, vy: 0 }
+  moveBody(drawn, rooms[at].grid)
+  hero.x = drawn.x
+  if (hero.isGrounded) hero.y = drawn.y
+}
+
+const purse = (foe: Foe, run: Run) => {
+  if (foe.mood === "windup") {
+    const { y } = wayToHero(foe, run)
+    slowDown(foe)
+    foe.vy += Math.max(-0.5, Math.min(0.5, y / 60))
+    if (foe.moodSteps < PURSE_OPENS) turnToHero(foe, run)
+    else drawIn(foe, run)
+    if (foe.moodSteps >= PURSE_WINDUP) setMood(foe, "strike")
+    return
+  }
+  if (foe.mood === "strike") {
+    slowDown(foe, 0.5)
+    if (foe.moodSteps >= PURSE_STEPS) setMood(foe, "rest")
+    return
+  }
+  sink(foe, run)
+  if (foe.moodSteps >= PURSE_REST) stand(foe)
+}
+
+/** It holds its side, where it was stung in the lining. */
+const stung = (foe: Foe, run: Run) => {
+  sink(foe, run)
+  if (foe.moodSteps >= STUNG_REST) stand(foe)
+}
+
+const drop = (foe: Foe, run: Run) => {
+  const { hero, rooms, at } = run
+  const { grid } = rooms[at]
+  if (foe.mood === "windup") {
+    const part = foe.moodSteps / DROP_WINDUP
+    if (part <= DROP_AIMED) {
+      const roof = ceilingAbove(grid, hero.x, hero.y - 90)
+      const top = Math.max(roof + foe.height + 4, hero.y - DROP_HEIGHT)
+      foe.aimX = hero.x
+      foe.aimY = hero.y
+      turnToHero(foe, run)
+      const left = Math.max(6, DROP_WINDUP * DROP_AIMED - foe.moodSteps)
+      foe.vx = Math.max(-13, Math.min(13, (hero.x - foe.x) / (left / 3)))
+      foe.vy = Math.max(-13, Math.min(13, (top - foe.y) / (left / 3)))
+    } else slowDown(foe, 0.4)
+    if (foe.moodSteps < DROP_WINDUP) return
+    foe.vx = 0
+    foe.vy = DROP_SPEED
+    setMood(foe, "strike")
+    return
+  }
+  if (foe.mood === "strike") {
+    foe.vx = 0
+    const isDown = foe.isGrounded || foe.y >= foe.aimY
+    if (!isDown && foe.moodSteps < DROP_STEPS) return
+    run.events.push({ type: "thud", x: foe.x, y: foe.y })
+    foe.vy = 0
+    setMood(foe, "rest")
+    return
+  }
+  sink(foe, run)
+  if (foe.moodSteps >= DROP_REST) stand(foe)
+}
+
+const stand = (foe: Foe) => {
+  foe.attack = "stands"
+  setMood(foe, "idle")
+}
+
+const don = (foe: Foe, run: Run) => {
+  slowDown(foe, 0.8)
+  turnToHero(foe, run)
+  if (foe.moodSteps === Math.round(DON_STEPS * CHANGED)) {
+    if (!takeShape(foe, run.rooms[run.at].grid, OWN)) {
+      foldUp(foe)
+      return
+    }
+  }
+  if (foe.moodSteps >= DON_STEPS) stand(foe)
+}
+
+const WAYS: Readonly<Record<string, (foe: Foe, run: Run) => void>> = {
+  dons: don,
+  rush,
+  purse,
+  drop,
+  stung,
+  sheds(foe) {
+    slowDown(foe)
+    if (foe.moodSteps >= SHED_STEPS) foldUp(foe)
+  },
+  stands(foe, run) {
+    // Something has dazed it.
+    if (foe.mood !== "idle") {
+      stand(foe)
+      return
+    }
+    const { x, y } = wayToHero(foe, run)
+    turnToHero(foe, run)
+    flyBy(foe, x, y, DRIFT_SPEED, 0.1)
+    if (foe.moodSteps >= between(LOOKS, huntOf(foe).hunger)) choose(foe, run)
+  },
+}
+
+/** Whether its cloak stands open, and its lining with it. */
+export const isOpen = ({ attack, mood, moodSteps }: Foe) =>
+  attack === "purse" && mood === "windup" && moodSteps >= PURSE_OPENS
+
+/** Its wings, which a blow meets as well. */
+const wingsOf = (foe: Foe) => {
+  const { x, y } = middleOf(foe)
+  return ([-1, 1] as const).map((side: Direction) => {
+    const near = x + (side * foe.width) / 2
+    const far = near + side * WING.width
+    return {
+      hurts: false,
+      box: {
+        left: Math.min(near, far),
+        right: Math.max(near, far),
+        top: y - WING.height / 2,
+        bottom: y + WING.height / 2,
+      },
+    }
+  })
+}
+
+export const vespergilt: FoeKind = {
+  name: "The Vespergilt",
+  mark: "V",
+  ...BAT,
+  health: 800,
+  weight: 9,
+  touch: 26,
+  flies: true,
+  gold: 260,
+  isHarmless: ({ mood }) => mood !== "strike",
+  parts(foe) {
+    if (isBat(foe)) return wingsOf(foe)
+    if (foe.attack !== "purse") return []
+    if (foe.mood === "strike") return [{ box: purseBox(foe), hurts: true }]
+    return []
+  },
+  // The bat is half smoke.
+  softness: (foe) => (isBat(foe) ? 0.5 : 1),
+  tramples: (foe) =>
+    foe.mood === "strike"
+      ? {
+          box: foe.attack === "purse" ? purseBox(foe) : boxOf(foe),
+          damage: 24,
+        }
+      : null,
+  counter: {
+    isMet: isOpen,
+    answer(foe) {
+      foe.attack = "stung"
+      setMood(foe, "rest")
+    },
+  },
+  act(foe, run) {
+    const way = foe.attack === "" ? undefined : WAYS[foe.attack]
+    if (way && !(foe.attack === "dons" && foe.mood !== "windup")) {
+      way(foe, run)
+      return
+    }
+    if (!isBat(foe)) stand(foe)
+    else {
+      if (foe.mood !== "idle") setMood(foe, "idle")
+      foe.attack = ""
+      flyOn(foe, run)
+    }
+  },
+}

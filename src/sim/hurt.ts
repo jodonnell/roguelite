@@ -16,6 +16,8 @@ import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf, lossOf } from "./help"
+import { fellHunter } from "./hunter/beaten"
+import { isHunter } from "./hunter/hunter"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -179,6 +181,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 
 /** A foe has no health left. */
 const fell = (run: Run, foe: Foe, direction: Direction) => {
+  if (isHunter(foe)) {
+    fellHunter(run, foe)
+    return
+  }
   if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2

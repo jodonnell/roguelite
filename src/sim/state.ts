@@ -14,6 +14,7 @@ import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hidden } from "./hidden/hidden"
+import type { Hunter } from "./hunter/hunter"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
@@ -155,6 +156,8 @@ export type Run = {
   recipe: Recipe
   /** The rooms in it that nobody knows of, and what the family knows by now. */
   hidden: Hidden
+  /** Who comes after the gold, if anybody does. */
+  hunter: Hunter | null
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and all that lies about to be worn. */

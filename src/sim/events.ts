@@ -247,6 +247,15 @@ export type GameEvent = Readonly<
     | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    /**
+     * What the hunter is up to: it has made up its mind, is a room away, comes in, is
+     * startled by who comes in, is off, has lost the trail, or was beaten.
+     */
+    | {
+        type: "hunter"
+        what:
+          "calls" | "nears" | "comes" | "shies" | "leaves" | "loses" | "beaten"
+      }
     | QuirkEvent
   )
 >

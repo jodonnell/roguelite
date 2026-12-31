@@ -1,6 +1,8 @@
 import { isLit } from "./candles/candles"
 import { byBoldness } from "./climb"
 import type { Foe, FoeKind } from "./foes/foe"
+import { isBat } from "./foes/vespergilt"
+import { isHere, isHunter } from "./hunter/hunter"
 import { isInSight } from "./sight"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
@@ -42,7 +44,7 @@ const isFollower = ({ bond }: Foe) => !!bond && !bond.isLead
 /** A boss does as it likes, and a foe that harms nobody needs no turn. */
 const isFree = ({ kind, attack }: Foe) => {
   const { isBoss, helps } = kindOf(kind)
-  return !!isBoss || (!!helps && attack === "")
+  return !!isBoss || isHunter({ kind }) || (!!helps && attack === "")
 }
 
 const isAttacking = (foe: Foe) =>
@@ -61,7 +63,12 @@ const othersThan = (foe: Foe, run: Run) =>
       isInSight(other, run),
   )
 
+/** Whether the hunter is about in its own shape. Everybody else holds their breath. */
+export const isAwed = (run: Run) =>
+  isHere(run) && run.hunter !== null && !isBat(run.hunter.foe)
+
 export const mayBegin = (foe: Foe, run: Run): boolean => {
+  if (isAwed(run)) return false
   const others = othersThan(foe, run)
   const { boldness } = run.rooms[run.at]
   const apart = byBoldness(boldness, ...BEGINS_APART)
