@@ -18,8 +18,8 @@ import { createLinger, turns } from "./turns"
 import { textIn, words } from "./words"
 
 /*
- * The weapons that stand in a room. A found one stands with its tip up, and what
- * the hero left there has its tip in the ground.
+ * The weapons that stand in a room. A found one stands with its tip up. What somebody
+ * has left there has its tip in the ground, and says whose it was if that one fell.
  */
 
 type StandsView = Readonly<{
@@ -53,8 +53,8 @@ const heap: Glass = [
   },
 ]
 
-const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
-  if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
+const lookOf = ({ weapon, of }: Stand, { heir: { hero } }: Run) => {
+  if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: !of }
   const own = heroLooks[hero]
   const { weapon: glass, weaponLength: length } = own.armed ?? own
   return { ...heroes[hero].weapon, glass, length, isUp: false }
@@ -76,7 +76,12 @@ const createStand = (stand: Stand, run: Run) => {
       .ellipse(0, -high / 2, 74 * part, (high / 2 + 46) * part)
       .fill({ color: GLOW, alpha: 0.1 })
   }
-  const title = words(name, 0, 0, { size: 34, color: "#fff3cf", hasEdge: true })
+  const whole = stand.of ? `${stand.of}'s ${name}` : name
+  const title = words(whole, 0, 0, {
+    size: 34,
+    color: "#fff3cf",
+    hasEdge: true,
+  })
   const line = words(blurb, 0, 42, {
     size: 25,
     color: "#ffffff",

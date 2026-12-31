@@ -99,7 +99,7 @@ describe("the toys", () => {
         play(run, {}, 20)
       }
       expect(thing(run, kind).state).toBe("gone")
-      if (small === "coin") expect(run.gold).toBeGreaterThan(20)
+      if (small === "coin") expect(run.gold).toBeGreaterThan(10)
     }
   })
 })

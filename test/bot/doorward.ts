@@ -16,9 +16,7 @@ const SLAM_LASTS = 40
 
 /** Whether it fights with a door that stands somewhere. */
 export const standingDoor = (run: Run, hero: Hero = run.hero) =>
-  run.stats.ownAttack === "doorward" && hero.knack?.of === "doorward"
-    ? hero.knack.door
-    : null
+  hero.knack?.of === "doorward" ? hero.knack.door : null
 
 /** The door in the thoughts of a bot, which must not slam in truth. */
 export const doorIn = (run: Run, hero: Hero): (() => Slam | null) | null => {

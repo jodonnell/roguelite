@@ -2,18 +2,19 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { byBoldness } from "@/src/sim/climb"
 import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
-import { draw, type Keeper, pick } from "@/src/sim/random"
+import { type Keeper, pick } from "@/src/sim/random"
 import type { Plan } from "@/src/sim/rooms/template"
-import type { Room } from "@/src/sim/state"
+import { rooms } from "@/src/sim/rooms"
+import type { Room, Run } from "@/src/sim/state"
 import { champions } from "./index"
 import { crown } from "./crown"
 
 /*
- * Where champions are met: seldom at first, and in about every other of the last
- * rooms. One of the foes that are there anyway wears the crown.
+ * Where champions are met: one in a castle that has them, seldom near the start. One of
+ * the foes that are there anyway wears the crown. Only a full house has more.
  */
 
-/** How often, in percent, where the foes are kind and where they are bold. */
+/** How likely a hall is to have one, where the foes are kind and where they are bold. */
 const ODDS = { kind: 8, bold: 45 }
 /** A larger room stands for as many small ones, but for no more than this. */
 const MOST_COUNTED = 2
@@ -54,28 +55,58 @@ export const crowned = (
   return isClear && isFree(room, box) ? lord : null
 }
 
-/** Gives a crown to one of the foes in a room that is this far away, sometimes. */
-export const crownSome = (
+const oddsOf = ({ boldness, screens }: Room) =>
+  byBoldness(boldness, ODDS.kind, ODDS.bold) *
+  Math.min(MOST_COUNTED, screens.length)
+
+/** Gives a crown to one of the foes in a room. Tells whether any of them can wear it. */
+const crownIn = (
   keeper: Keeper,
   room: Room,
   { doors }: Pick<Plan, "doors">,
-  away: number,
-) => {
-  const by = ({ kind, bold }: typeof ODDS) =>
-    byBoldness(room.boldness, kind, bold)
-  const odds = by(ODDS) * Math.min(MOST_COUNTED, room.screens.length)
-  if (draw(keeper, 100) >= odds || away < LEAST_AWAY) return
+  isCrowded: boolean,
+): boolean => {
   const boxes = doors.map(({ box }) => box)
   const lords = room.foes.flatMap((foe) => crowned(foe, room, boxes) ?? [])
-  if (lords.length === 0) return
+  if (lords.length === 0) return false
   const lord = pick(
     keeper,
     lords.flatMap((one) =>
       Array<Foe>(champions[one.kind]?.chances ?? 1).fill(one),
     ),
   )
-  // Those that came along last stay away.
+  // Those that came along last stay away, unless everybody is at home.
   const others = room.foes.filter(({ id }) => id !== lord.id)
-  room.foes = [lord, ...others.slice(0, Math.round(by(MOST_FOES)) - 1)]
+  const most = isCrowded
+    ? Infinity
+    : Math.round(byBoldness(room.boldness, MOST_FOES.kind, MOST_FOES.bold))
+  room.foes = [lord, ...others.slice(0, most - 1)]
   room.lostFoes = room.foes.length
+  return true
+}
+
+/**
+ * Has so many halls of a castle have a champion each. The bolder the foes in one are,
+ * the likelier it is chosen.
+ */
+export const crownSome = (
+  keeper: Keeper,
+  { rooms: places }: Run["castle"],
+  built: readonly Room[],
+  plans: readonly Pick<Plan, "doors">[],
+  { count = 1, isCrowded = false } = {},
+) => {
+  let missing = count
+  let left = places.flatMap(({ template, away }, i) =>
+    rooms[template].kind === "hall" && away >= LEAST_AWAY ? [i] : [],
+  )
+  while (missing > 0 && left.length > 0) {
+    // The likelier a room is to have one, the more often it is there.
+    const chances = left.flatMap((i) =>
+      Array<number>(Math.ceil(oddsOf(built[i]))).fill(i),
+    )
+    const chosen = pick(keeper, chances)
+    if (crownIn(keeper, built[chosen], plans[chosen], isCrowded)) missing -= 1
+    left = left.filter((i) => i !== chosen)
+  }
 }

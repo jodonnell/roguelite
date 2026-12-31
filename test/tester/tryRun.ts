@@ -139,6 +139,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (!known) run.hero.health = run.stats.health
     known = run.stats
   }
+  const lost = names[(seed + 3) % names.length]
   const start = () => {
     known = null
     const stats = statsOf(heir, levels, null, worn)
@@ -156,7 +157,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       isBySmallDoor: seed % 5 === 0,
       gone: goneBy(seed),
       left: {
-        weapon: names[(seed + 3) % names.length],
+        lost: lost && { weapon: lost, of: "Wren", far: (seed % 5) / 4 },
         hasWon: seed % 3 === 0,
         grudges: foeNames.slice(seed % foeNames.length).slice(0, 3),
       },

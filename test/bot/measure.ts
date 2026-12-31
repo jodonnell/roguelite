@@ -4,6 +4,7 @@ import { type CandleName, candleNames } from "@/src/sim/candles"
 import { castsOf, freshSpell } from "@/src/sim/conjure"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
+import type { Known } from "@/src/sim/folk/folk"
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { mostLit } from "@/src/sim/gate"
@@ -24,7 +25,6 @@ import type { QuirkName } from "@/src/sim/quirks"
 import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
 import type { Worn } from "@/src/sim/gear"
 import { addCompany } from "@/src/sim/company"
-import { crownSome } from "@/src/sim/champions/court"
 import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
@@ -172,6 +172,10 @@ export type Setting = Readonly<{
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
+  /** What the folk know of the family. Without it, none of them is there. */
+  known?: Known
+  /** What is to be known of the castle before anybody has done anything in it. */
+  look?: (run: Run) => unknown
 }>
 
 const healthOfBosses = (run: Run) =>
@@ -190,6 +194,7 @@ const startWith = ({
   renown = 0,
   gone,
   left,
+  known,
 }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const run = startRun({
@@ -202,6 +207,7 @@ const startWith = ({
       gear: { worn, renown },
       gone,
       left,
+      known,
     })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
@@ -211,6 +217,7 @@ const startWith = ({
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
+  const first = setting.look?.(run)
   for (const find of setting.finds ?? []) giveFind(run, find)
   const bossHealth = healthOfBosses(run)
   const keeper = { random: seedRandom(random + 7) }
@@ -300,12 +307,12 @@ export const playRun = (setting: Setting) => {
     ),
     made: 0,
   }
-  return { run, result }
+  return { run, result, first }
 }
 
 /** Longer than anybody takes to clear a room. */
 const LONGEST_VISIT = 100 * 60
-/** The room is as far from the start as this: it has company, and maybe a champion. */
+/** The room is as far from the start as this: it has company. */
 const AWAY = 4
 const BOLDNESS = 0.5
 
@@ -323,7 +330,6 @@ export const playRoom = (setting: Setting, name: RoomName) => {
     gone: MANY_GONE,
     isCrowded: false,
   })
-  crownSome(keeper, room, plan, AWAY)
   run.rooms[at] = room
   // All of its doors are walled up behind the hero.
   const castleRooms = run.castle.rooms.map((one, i) =>
@@ -427,7 +433,7 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
-const shop = (legacy: Legacy) => {
+export const shop = (legacy: Legacy) => {
   for (;;) {
     const names = namesOf(upgrades).filter((name) => {
       const cost = costOf(legacy, name)

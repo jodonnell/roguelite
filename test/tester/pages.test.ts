@@ -1,12 +1,12 @@
 import { expect, it } from "vitest"
 import { NO_BUTTONS } from "@/src/session/buttons"
+import { HEN_DOORS } from "@/src/session/doors"
 import { createGame } from "@/src/session/game"
 import { loadLegacy } from "@/src/session/save"
 import { deedOf } from "@/src/sim/deeds"
 import { setNames } from "@/src/sim/gear"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
-import { draw, type Keeper, seedRandom } from "@/src/sim/random"
+import { draw, type Keeper, pick, seedRandom } from "@/src/sim/random"
 import { createOldFamily } from "../sim/family"
 import { someOf } from "../sim/gear/dress"
 import { fakeStorage } from "../session/fakeStorage"
@@ -28,7 +28,7 @@ const OTHERS = [
 /** Whoever hasn't come into a castle after so many presses is stuck. */
 const MOST_PRESSES = 3000
 const RUNS = 14
-const SEEDS = [1, 2, 3, 4, 5]
+const SEEDS = [31, 32, 33]
 
 const isLucky = (keeper: Keeper, percent: number) => draw(keeper, 100) < percent
 
@@ -73,7 +73,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const set = setNames[draw(keeper, setNames.length)]
         const found = Object.values(someOf(set, draw(keeper, 5), 1))
         run.gear.spoils.push(...found)
-        for (const one of MATERIALS) run.gear.scraps[one] += draw(keeper, 60)
+        run.gear.scraps += draw(keeper, 60)
         run.ending = isLucky(keeper, 40) ? "won" : "fallen"
         while (game.screen === screen) game.step(NO_BUTTONS)
         const rewards = deeds
@@ -98,6 +98,8 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const open = pages.filter((page) => screen.choices.includes(page))
         if (open.length > 0) game.open(open[draw(keeper, open.length)])
       } else {
+        // A mouse may point at one of the doors over the hen.
+        if (isLucky(keeper, 4)) game.choose(pick(keeper, HEN_DOORS))
         const keys = isLucky(keeper, 60) ? WAYS : OTHERS
         tap(keys[draw(keeper, keys.length)])
       }

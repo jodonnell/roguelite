@@ -8,6 +8,7 @@ import type { Item, PieceName } from "@/src/sim/gear"
 import {
   craft,
   gainOf,
+  hasPegs,
   keep,
   outfitOf,
   renownOf,
@@ -453,7 +454,7 @@ export const createGame = ({
           break
         }
         if (right || down) {
-          const places = wardrobePlaces(legacy.gear.pegs)
+          const places = wardrobePlaces(legacy.gear.pegs, hasPegs(legacy.gear))
           screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
         }
         if (!isConfirmed) break
@@ -614,7 +615,7 @@ export const createGame = ({
           lastFeather = what
         }
       } else if (screen.name === "wardrobe") {
-        const places = wardrobePlaces(legacy.gear.pegs)
+        const places = wardrobePlaces(legacy.gear.pegs, hasPegs(legacy.gear))
         if (isOneOf(places, what)) screen.chosen = what
       } else if (screen.name === "gate") {
         const open: readonly string[] = ["go", ...openCandles(legacy)]
