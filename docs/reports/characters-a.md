@@ -61,8 +61,8 @@ This goes for all furniture, also that of the other jobs.
 
 - `npm run check` and the browser tests pass. Here the browser tests ran with the installed Chromium, as Playwright's own
   version can't be downloaded in this VM.
-- The tester played 120 runs, 30 with each kind of hands, and found nothing wrong. After the last merge of `main` it played 36
-  more.
+- The tester plays whole runs with four kinds of hands. In the last 72, on the newest `main`, it found nothing wrong. It also
+  played 18 times in every room with furniture, and found only what is told below, in a room that isn't mine.
 - A bot of the level "decent" got through all nine. On average it lost about 33 health in the attic, and 0 to 50 in most
   others. The dance floor is the hardest: 8 to 111. That was measured before the finds came in, and in single rooms.
 - I looked at every room and every piece in motion, frame by frame. **No person has played them, and I heard none of the sounds.**
@@ -110,11 +110,9 @@ The knock on a hit and the rattle of a near miss (`knock`) have sounds of their 
 
 ## Found in `main`, and left alone
 
-The tester finds a hero in a wall with `SOAK=24 FROM=900`, on a plain `main` as well. Neither has to do with furniture.
-
-- **A boss behind a door in the roof**, such as in `lowGallery` (expert, seed 903): the room shuts as the hero comes in, and its
-  head is still in the doorway. `placeAt` in `src/sim/doors.ts` would have to put it one cell lower there.
-- **A sloped ceiling** in `honeyCellar` (expert, seeds 906 and 917): the head goes a little way into it in a jump.
+- **A foe and a coin in a wall** of `hungryLoft`: `SOAK=1 FROM=915 npx vitest run test/tester/furnished`.
+- **A boss behind a door in the roof**: the room shuts as the hero comes in, and its head is still in the doorway for a moment.
+  I saw it in `lowGallery`, before the last merge. `placeAt` in `src/sim/doors.ts` would have to put it one cell lower there.
 
 ## What I changed outside my job
 
