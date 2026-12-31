@@ -51,7 +51,6 @@ const createWords = (name: FindName, has: readonly FindName[]) => {
       ),
       after: 6,
     },
-    { text: say(line, 0, 0, { ...bare, size: 25, color: PALE }), after: 20 },
     { text: say(does, 0, 0, { ...bare, size: 27, color: CREAM }), after: 16 },
   ]
   if (pair) {
@@ -59,9 +58,13 @@ const createWords = (name: FindName, has: readonly FindName[]) => {
     const text = `With ${findOf(other).name}: ${pair.line}`
     parts.push({
       text: say(text, 0, 0, { ...bare, size: 24, color: SEA }),
-      after: 0,
+      after: 16,
     })
   }
+  parts.push({
+    text: say(line, 0, 0, { ...bare, size: 23, color: PALE }),
+    after: 0,
+  })
   const high = parts.reduce(
     (sum, { text, after }) => sum + text.height + after,
     0,
@@ -142,15 +145,16 @@ const createCard = (
   }
 }
 
-const titleOf = (offer: Offer, taken: number): string => {
+const titleOf = (offer: Offer, taken: number, isGreedy: boolean): string => {
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
     return taken > 0
       ? "“One more, dear? They get lonely.”"
       : "“It's all a little damp, dear.”"
   }
-  if (taken > 0) return "And one more"
-  return offer.picks > 1 ? "Two of these are yours" : "One of these is yours"
+  return isGreedy
+    ? "One of these is yours, and one is the wishbone's"
+    : "One of these is yours"
 }
 
 /** Three cards of glass over the run, and one to be chosen. */
@@ -298,6 +302,7 @@ export const createCardsPage = (hands: Hands): Page => {
       const said = titleOf(
         { ...offer, refusals: offer.refusals - refusals },
         taken,
+        run.finds.has.includes("greedyWishbone"),
       )
       if (!isGone && title.text !== said) title.text = said
       const isBelow = chosen === "instead"
