@@ -5,6 +5,8 @@ and can be played with, and a name that is written across the picture when one f
 
 - `docs/shots/characters-a/nine-rooms.jpg`: all nine, whole and empty
 - `docs/shots/characters-a/great-things.mp4` (13 s) and `great-things.jpg`: four of the great things at work
+- `docs/shots/characters-a/furniture.mp4` (21 s, silent): how one finds out that furniture can be struck, and the book lift
+- `docs/shots/characters-a/ladders.jpg`: the four ways up that were all alike, as they are now
 - `docs/shots/characters-a/attic.jpg` and `supper.jpg`: in play
 
 ## The rooms
@@ -27,6 +29,34 @@ and can be played with, and a name that is written across the picture when one f
 - For all rooms with furniture, a test strikes everything in it and then asks whether all jars and chests can still be got at.
   It found that whoever cut down the whale's tail first had lost the chest for good. The loft is lower now.
 
+## Finding out that it can be struck
+
+This goes for all furniture, also that of the other jobs.
+
+- **A glint** runs over the very part that is to be struck, or jumped on: knob, cork, wedge, rope, tap, bud, dial. It comes about
+  every 5 seconds, and three times as often when the hero is near. It is pale and silent, dimmer while there are foes, and dimmer
+  still for who has asked for fewer flashes. Whoever has struck a thing once sees it glint less often, and what is used up no more.
+- **A near miss** has the thing tremble and glint, with a quiet rattle.
+- **A hit** answers in the same step: a jolt, a small flash, a few splinters and a knock. What the thing does comes after that.
+- A piece says with `asks` where it wants a blow. Without it, all of what can be struck glints. The rules are in
+  `stepFurniture.ts`, the looks in `src/draw/furniture/glints.ts`.
+- The glint is so small that it doesn't have to ask `flashes.ask()`.
+- **The cheese turns red** while it leans. The glint now invites a blow at its wedge from below, and it hurts who stays there.
+
+## Four ways up
+
+| Room           | Before                  | Now                                                                                   |
+| -------------- | ----------------------- | ------------------------------------------------------------------------------------- |
+| `flueClimb`    | grates, all the same    | narrow and wide ones on alternate walls, a gap, and a wall in the flue to go round    |
+| `bellRopes`    | a zigzag of planks      | from the scaffold out over the pit, on a plank that hangs from ropes, and back        |
+| `crookedClimb` | a zigzag of shelves     | long and very short shelves, two gaps, and a cupboard to go round                     |
+| `bookStairs`   | a ladder of eight rungs | **a book lift** (`bookLift`): stand still on it, and it takes you up past all shelves |
+
+- One can leave the lift halfway, through a hatch. It comes down again by itself. Who only walks over it isn't taken along.
+- Without the lift, the shelves can be climbed from a pile of books at their foot.
+- **The dance floor** has two dancers fewer. A bot of the level "decent" lost 92 health there on average of 16 runs, and now 61.
+  The other rooms with new ways up take 15 to 54, and the dairy is the hardest of them.
+
 ## How it was tried
 
 - `npm run check` and the browser tests pass. Here the browser tests ran with the installed Chromium, as Playwright's own
@@ -39,9 +69,9 @@ and can be played with, and a name that is written across the picture when one f
 
 ## What is weak
 
-- **Ladders of ledges.** The flue, the bell scaffold, the cheese shelves and the library ladder are all zigzags of short ledges
-  with even steps. They look different and climb alike.
-- **The dance floor** is the hardest by far, and swings the most from run to run.
+- **The dance floor** is still the hardest of the nine, though no longer by far, and swings from run to run (0 to 225).
+- **Only the library has a thing that moves** on its way up. The other three differ by their ledges alone.
+- **A near miss is only seen by who strikes.** Who never strikes near furniture has just the glint to go by.
 - **The egg timer and the desk** are one screen each, and nearer to the old rooms than the other seven.
 - **The bot of the balance reports doesn't use furniture.** It goes round it, so it says nothing of the quick ways.
 - **Large rooms take a while to be painted** on a slow computer: flat shapes are seen until then. In this VM, without a graphics
@@ -51,11 +81,12 @@ and can be played with, and a name that is written across the picture when one f
 
 ## For a person to judge
 
-- Is it found out without a word that these things can be struck? Nothing says so but their looks.
+- Is the glint enough to find out without a word that these things can be struck? And is it too much in the tenth run?
 - Is it fun to be thrown by the jelly and the gust, or does it take the hero out of one's hands?
 - Is the fall of the chandelier worth the climb, when the galleries are the way round?
 - Is the name across the picture welcome, or in the way in the third run?
-- Is the dance floor too much for a first castle?
+- Is the dance floor still too much for a first castle?
+- Does one understand that the book lift wants one to stand still?
 
 ## Sounds
 
@@ -72,9 +103,23 @@ Each piece pushes an event `furniture` with a word. Until they get their own, al
 | `sand`        | `pops`, `done`                   | a cork, a long hiss that gets thinner, the ring of a kitchen timer |
 | `drawer`      | `slides`, `shuts`, `sticks`      | wood on wood, a clap, a stubborn thud                              |
 | `bellows`     | `blows`                          | a deep breath out, with soot in it                                 |
+| `bookLift`    | `rises`, `stops`                 | a rope over a dry wheel, a soft stop. The ride has no word yet     |
 | `jelly`       | `wobbles`, `boings`              | a wet spring, higher the higher it throws                          |
 
+The knock on a hit and the rattle of a near miss (`knock`) have sounds of their own, which I couldn't hear either.
+
+## Found in `main`, and left alone
+
+The tester finds a hero in a wall with `SOAK=24 FROM=900`, on a plain `main` as well. Neither has to do with furniture.
+
+- **A boss behind a door in the roof**, such as in `lowGallery` (expert, seed 903): the room shuts as the hero comes in, and its
+  head is still in the doorway. `placeAt` in `src/sim/doors.ts` would have to put it one cell lower there.
+- **A sloped ceiling** in `honeyCellar` (expert, seeds 906 and 917): the head goes a little way into it in a jump.
+
 ## What I changed outside my job
+
+- For the glints: `effects/rooms.ts`, `play.ts` and `events.ts` got the `knock`, and pieces of `characters-b` and
+  `characters-c` an `asks` where they can be used up.
 
 - **`src/sim/hero.ts`**, which was not to be touched: `stand` is taken out of `move` as a function of its own, and the speed of
   a plunge is exported, so that furniture can hold a hero just as the floor does. No number and no movement changed.
