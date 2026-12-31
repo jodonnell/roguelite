@@ -1,8 +1,13 @@
 # Balance
 
 A bot plays whole runs against the rules, without a browser, and the numbers of the game were set by what it met.
-`npm run balance` plays them all in three to four minutes. `npm run balance legacies` plays only families, heir after heir;
-`heroes`, `foes` and `upgrades` are the other parts, and each takes about a minute.
+`npm run balance` plays them all. `npm run balance legacies` plays only families, heir after heir, and
+`npm run balance legacies decent` only those of a decent player; `heroes`, `foes` and `upgrades` are the other parts. Each takes
+one to two minutes.
+
+This is the second round. The first made the game harder by giving everybody more health, which made every fight longer and took
+from what was liked most. Now **common foes fall in as many blows as they did in the build that was played**, and are dangerous
+instead.
 
 ## The bot
 
@@ -11,31 +16,35 @@ at random between runs. It has three levels: a beginner sees everything 350 ms l
 
 ## Before and after
 
-|                                     | before      | after        | aim             |
-| ----------------------------------- | ----------- | ------------ | --------------- |
-| decent: first win, in the middle    | heir 1      | heir 8       | heir 8 to 12    |
-| decent: first wins, all 20 families | heir 1 to 2 | heir 5 to 12 |                 |
-| decent: heir 1 wins                 | 80%         | 0%           | dies            |
-| expert: first win, in the middle    | heir 1      | heir 4       | early, not easy |
-| expert: heir 1 wins                 | 100%        | 8% (1 of 12) |                 |
-| beginner: first win, in the middle  | heir 3      | heir 16      |                 |
-| decent: boss fights that were won   | 14 to 15 s  | about 60 s   | 60 to 90 s      |
-| decent: gold in the first run       | 610         | 279          |                 |
+"Before" is the build that was played.
 
-The expert's fights with the boss are longer, 80 to 140 s, as it gets there with fewer upgrades.
+|                                       | before     | after                | aim              |
+| ------------------------------------- | ---------- | -------------------- | ---------------- |
+| decent: first win, in the middle      | heir 1     | heir 6               | heir 6 to 12     |
+| decent: first wins, all 20 families   | heir 1, 2  | heir 2 to 9          |                  |
+| decent: families that win by heir 5   | 20 of 20   | 5 of 20              |                  |
+| decent: heir 1 wins                   | 80%        | 0%                   | hardly any       |
+| decent: boss fights won, in seconds   | 15         | 23 to 65, middle 45  | 45 to 75         |
+| decent: bought something after a run  |            | 100%, also the first | nearly every run |
+| expert: first win, in the middle      | heir 1     | heir 3               |                  |
+| expert: heir 1 wins                   | 100%       | 25% (3 of 12)        |                  |
+| expert: boss fights won, in seconds   | 14         | 36 to 85, middle 53  | 45 to 75         |
+| beginner: first win, in the middle    | heir 3     | heir 18              |                  |
+| beginner: boss fights won, in seconds | 7 to 18    | 27 to 46, middle 35  | 45 to 75         |
 
 A decent family, heir after heir, now:
 
 | heir | upgrades | won | at the boss | rooms cleared | minutes | gold | health at boss | boss left |
 | ---- | -------- | --- | ----------- | ------------- | ------- | ---- | -------------- | --------- |
-| 1    | 0        | 0%  | 55%         | 6.3           | 2.4     | 279  | 60%            | 86%       |
-| 2    | 1.8      | 0%  | 80%         | 8.1           | 3.2     | 409  | 81%            | 69%       |
-| 3    | 4.2      | 0%  | 100%        | 8.1           | 3.0     | 435  | 87%            | 65%       |
-| 4    | 6.7      | 0%  | 100%        | 8.6           | 3.1     | 491  | 89%            | 62%       |
-| 5    | 9.3      | 10% | 100%        | 9.3           | 3.2     | 600  | 85%            | 47%       |
-| 6    | 11.4     | 22% | 100%        | 9.1           | 3.3     | 556  | 95%            | 40%       |
-| 8    | 15.2     | 33% | 100%        | 8.2           | 2.9     | 603  | 93%            | 23%       |
-| 10   | 19.0     | 75% | 100%        | 8.0           | 3.8     | 859  | 100%           | 4%        |
+| 1    | 0        | 0%  | 55%         | 7.0           | 2.7     | 439  | 53%            | 79%       |
+| 2    | 2.9      | 5%  | 90%         | 8.9           | 3.4     | 687  | 58%            | 69%       |
+| 3    | 6.3      | 5%  | 84%         | 8.1           | 3.0     | 670  | 66%            | 52%       |
+| 4    | 9.1      | 11% | 100%        | 8.6           | 3.2     | 730  | 77%            | 40%       |
+| 5    | 10.9     | 6%  | 100%        | 8.8           | 3.2     | 800  | 88%            | 44%       |
+| 6    | 13.1     | 47% | 100%        | 8.1           | 2.8     | 882  | 94%            | 22%       |
+| 8    | 16.3     | 50% | 100%        | 9.3           | 3.2     | 1173 | 93%            | 13%       |
+
+After the first round, the third heir came to the boss with 87% health. Now it is 66%, and over 80% only from the fifth on.
 
 ### Heroes
 
@@ -43,83 +52,129 @@ Played decently, 14 runs each, so a win more or less is chance. "Boss left" says
 
 | hero        | won with no gold spent, before | after | at the boss, after | won with 1800 spent, before | after | boss left, after |
 | ----------- | ------------------------------ | ----- | ------------------ | --------------------------- | ----- | ---------------- |
-| bellguard   | 86%                            | 0%    | 57%                | 100%                        | 14%   | 44%              |
-| foxglove    | 50%                            | 0%    | 86%                | 100%                        | 7%    | 53%              |
-| grandmother | 57%                            | 0%    | 79%                | 100%                        | 7%    | 38%              |
-| magpie      | 29%                            | 0%    | 50%                | 100%                        | 7%    | 51%              |
-| miller      | 100%                           | 0%    | 86%                | 100%                        | 14%   | 34%              |
+| bellguard   | 86%                            | 0%    | 29%                | 100%                        | 0%    | 49%              |
+| foxglove    | 50%                            | 0%    | 57%                | 100%                        | 0%    | 51%              |
+| grandmother | 57%                            | 0%    | 36%                | 100%                        | 0%    | 45%              |
+| magpie      | 29%                            | 0%    | 36%                | 100%                        | 0%    | 52%              |
+| miller      | 100%                           | 0%    | 57%                | 100%                        | 36%   | 16%              |
 
 ### Foes
 
 Health that a decent player loses to each one met, with 700 gold spent.
 
-| foe        | before | after | heroes felled, after |
-| ---------- | ------ | ----- | -------------------- |
-| tollcrab   | 19.2   | 88.0  | 108 of 108           |
-| buttress   | 4.2    | 5.6   | 0                    |
-| omnibus    | 4.0    | 5.5   | 0                    |
-| puddlewick | 1.5    | 5.2   | 2                    |
-| moonbob    | 7.3    | 5.0   | 0                    |
-| candleback | 1.1    | 3.4   | 4                    |
-| biter      | 1.5    | 3.2   | 1                    |
-| sloshpot   | 1.0    | 2.3   | 3                    |
-| leaflet    | 1.6    | 2.0   | 0                    |
-| overdue    | 0.5    | 1.6   | 0                    |
-| dingle     | 0.6    | 0.6   | 0                    |
+| foe        | before | after |
+| ---------- | ------ | ----- |
+| tollcrab   | 19.2   | 70.3  |
+| omnibus    | 4.0    | 8.1   |
+| buttress   | 4.2    | 6.0   |
+| puddlewick | 1.5    | 4.6   |
+| moonbob    | 7.3    | 4.5   |
+| biter      | 1.5    | 3.0   |
+| candleback | 1.1    | 2.9   |
+| sloshpot   | 1.0    | 2.1   |
+| leaflet    | 1.6    | 2.1   |
+| overdue    | 0.5    | 1.6   |
+| dingle     | 0.6    | 0.5   |
 
-### Rooms
-
-A hall took 1 to 15 health before and takes 4 to 22 now. The hardest are `ribbonShelves` 21.7, `bookStairs` 21.2, `lowGallery`
-20.6 and `fineDesk` 19.4. A room takes about 20 seconds. Treasure rooms take at most 18, and the easy ones nothing.
+The hardest rooms are `sunkenKitchen` 28.9, `twinTowers` 26.8 and `giantTable` 26.0; before, the hardest hall took 15.3. No room
+stands out, and a room takes about 24 seconds, three or four more than before.
 
 ### Upgrades
 
-Two levels of one upgrade and nothing else, 24 runs each now.
+Two levels of one upgrade and nothing else, 24 runs each. "None" is the same without any.
 
-| upgrade       | at the boss, before | after | boss left, after |
-| ------------- | ------------------- | ----- | ---------------- |
-| none          | 80%                 | 50%   | 86%              |
-| honeyThimble  | 98%                 | 96%   | 80%              |
-| porridge      | 95%                 | 83%   | 82%              |
-| nimbleWrists  | 90%                 | 79%   | 82%              |
-| cloudBoots    | 93%                 | 75%   | 75%              |
-| heavyHeels    | 90%                 | 67%   | 81%              |
-| whetstone     | 93%                 | 63%   | 76%              |
-| deepPurse     | 83%                 | 58%   | 89%              |
-| swallowRibbon | 95%                 | 50%   | 79%              |
+| upgrade       | at the boss | boss left |
+| ------------- | ----------- | --------- |
+| none          | 33%         | 72%       |
+| deepPurse     | 58%         | 85%       |
+| nimbleWrists  | 63%         | 71%       |
+| cloudBoots    | 67%         | 67%       |
+| honeyThimble  | 67%         | 74%       |
+| porridge      | 67%         | 73%       |
+| swallowRibbon | 67%         | 76%       |
+| heavyHeels    | 71%         | 73%       |
+| whetstone     | 71%         | 71%       |
 
 ## What I changed
 
-- **The boss:** health 340 to 3600, wave and touch 18 to 24, chips 14 to 20.
-- **Foes**, health and then touch: biter 18 to 26, 12 to 18. Candleback 28 to 44, 16 to 22. Sloshpot 20 to 32, 8 to 12, and its
-  blot 14 to 20. Puddlewick 30 to 44, 12 to 16, and its puddle 12 to 16. Buttress 40 to 48, 14 to 13. Omnibus 38 to 55, 15 to 17.
-  Overdue 26 to 38, 6 to 10. Dingle 14 to 16, 6 to 8. Leaflet 9 to 12 and moonbob 40 to 56, which touch as before.
-- **Heroes:** miller damage 20 to 16, plunge 1.4 to 1.1, health 150 to 140. Magpie damage 5 to 6, health 75 to 100. Grandmother
-  damage 9 to 11. Foxglove health 70 to 80, fireflies 11 to 13. The bellguard is as he was.
-- **Prices** of the first level, with the same growth: porridge 30 to 100, whetstone 35 to 120, deepPurse 40 to 110, nimbleWrists
-  45 to 150, heavyHeels 50 to 130, honeyThimble 55 to 170, swallowRibbon 60 to 140, cloudBoots 90 to 260.
-- **Rooms:** fourteen of my twenty have new foes in them (the commit says thirteen, which is a miscount). `danceFloor`, `fineDesk`
-  and `ribbonShelves` lost one foe each, as they hurt far more than the rest.
-- **Outside the numbers:** `src/sim/strike.ts` now gives away the boxes of a swing and a plunge, so that the bot knows what it can
-  hit. `package.json` has the script, and the settings of knip know it. A test of the save gives the hero more gold, as nothing
-  costs less than 100 now. How the hero moves and how a hit feels are untouched.
+All of it is compared with the build that was played.
+
+- **Common foes** have their old health. They do more harm: biter 12 to 18, candleback 16 to 20, sloshpot 8 to 12 and its blot 14
+  to 20, puddlewick and its puddle 12 to 16, omnibus 15 to 17, overdue 6 to 10, dingle 6 to 8. The buttress has 13 instead of 14. No
+  wind-up is shorter. A test keeps every attack of a common foe at about a quarter of the frailest hero's health or less.
+- **Company:** the further a room is from the start, the more foes come along: one more with each room after the first, five at
+  most. Each foe says who goes with it (a dingle with who it can ring for, a puddlewick with what comes from above), and they
+  stand near each other, never near a door. Gold rises by 6% with each room. This is `src/sim/company.ts`.
+- **Heroes** have their old damage. Health: bellguard 100 to 110, foxglove 70 to 85, grandmother 85 to 95, magpie 75 to 115, miller 150
+  to 130. Foxglove's fireflies come a little more often.
+- **Prices** begin low and grow by more: porridge 80, deepPurse 90, whetstone and swallowRibbon 140, heavyHeels 160, honeyThimble 170,
+  nimbleWrists 190, cloudBoots 260. Each level costs 2 to 3.2 times the last. Heavy Heels add 0.2 to a plunge for each level, not 0.3,
+  and the Honey Thimble heals 1 for each level, not 1 and 2 more for each level.
+- **The boss** has 1500 health instead of 340, three phases, five new attacks and claws that count. See below.
+- **A jar:** the first round took a jar out of `fineDesk` and called it a foe. It is back.
+
+## The tollcrab, also for who draws it
+
+`foe.cracks` is 0, 1 or 2. It cracks at 68% and at 34% of its health: mood "rest", attack "crack", for 60 steps in which nothing hurts
+it. Its times get shorter with each phase, to 72% in the last, which is what they were in its old second half.
+
+| phase | between attacks                       | attacks                               |
+| ----- | ------------------------------------- | ------------------------------------- |
+| 1     | creeps nearer                         | toll, scuttle, peal                   |
+| 2     | sidles off, to where no weapon gets   | toll, scuttle, peal, echo, hang, drop |
+| 3     | hops at the hero, bell and all        | scuttle, echo, hang, drop, fling      |
+| any   | after three bounces on it in a row    | shrug                                 |
+
+While it is idle, and as it scuttles, its bell is pulled down and blows do nothing.
+
+| attack  | wind-up                                              | strike                                                       | answer                                    | opening                                |
+| ------- | ---------------------------------------------------- | ------------------------------------------------------------ | ----------------------------------------- | -------------------------------------- |
+| toll    | heaves its bell up, claws beside it                  | slams it down, a wave runs each way                          | jump                                      | claws flat on the floor                |
+| scuttle | leans back, one claw raised ahead                    | runs claw first into the wall                                | jump over it                              | the claw is stuck in the wall          |
+| peal    | claws low                                            | tosses chips up, which fall around the hero                  | walk out from under them                  | claws flat on the floor                |
+| echo    | hums, claws held up as if to listen                  | listens; a wave comes from each wall                         | jump one by one, or where they meet       | long: it listens on, claws up          |
+| hang    | takes hold of its rope with both claws               | hauls itself up and swings along over the hero               | keep walking                              | none, goes on to drop                  |
+| drop    | hangs quite still, the rope creaks, claws spread     | falls                                                        | step aside                                | the longest: its bell is stuck         |
+| fling   | one claw takes hold of the bell, far back and high   | the bell slides past the hero and back; the crab sits bare   | jump it, twice                            | while the bell is out, and after       |
+| shrug   | tucks its claws in and hums                          | rings go out from the bell and throw off who is on it        | get down and aside                        | dizzy, but guarded from above          |
+
+**Claws.** A foe can have `parts` now: boxes beside its body, given by its mood, attack and steps. `clawsOf` in
+`src/sim/foes/tollcrabClaws.ts` gives the two claws, the one ahead first, with `box` and `hurts`. **Draw each claw in its box**, 100 wide and
+74 high. They reach 200 to each side while it is calm, 235 in a slam, and 265 ahead in a scuttle; the body is 115.
+
+- They hurt only in a strike, and only when `hurts` says so. A claw that hangs there while the boss is calm does no harm.
+- A blow at a claw takes what a blow at the body does, and one that meets both counts once. When the bell is shut, so are they.
+- After a scuttle the claw is stuck, and can be hit from where the body is out of reach.
+
+**Until it is redrawn, the claws are hit where none is seen:** the glass still has them tucked in. New attacks show its plain wind-up,
+strike and rest. The flung bell is a big chip for now, and the knell plain rings.
+
+## What I touched outside my job
+
+- `src/draw/effects.ts` and `src/draw/shots.ts` know the crack, the bell and the knell. In the drawing of the tollcrab, only when its two other
+  cracks open: that went by its old 340 health, and goes by `foe.cracks` now.
+- `src/sound/` has the crack and a warning for each new attack, each tested to last as long as its wind-up.
+- `strike.ts`, `hurt.ts` and `stepShots.ts` look at parts too, and count bounces. How the hero moves and how a hit feels are untouched.
+- Shots can slow down and turn (`drift`), and go on after they hit (`goesOn`).
 
 ## What is weak
 
-- **The bot isn't a person.** It knows each room and each foe's habits from the first run, and it never gets better. A person
-  starts worse and learns. So a person may need more runs at first, and fewer later.
-- **From the third heir on, almost everybody reaches the boss** with more than 80% health, and nearly all deaths are there.
-  The castle before it is a warm-up by then. Harder rooms would make the first runs too short; deeper castles might be the answer.
-- **The boss does what he did, only for four times as long.** Whether that is a fight or a chore, the bot can't tell.
-- About half of what the boss loses is lost to plunges, bouncing on him again and again. It is safe and strong.
-- Swallow Ribbon alone brought no one further than no upgrade did. The bot dashes, but may not be good at it, so I only made it cheaper.
-- Eight beginner families and twelve expert ones are few. Their numbers may be off by two heirs or so.
+- **Fights with the boss are at the short end.** Half of the won ones of a decent player are under 45 seconds, and the shortest is 23. Those
+  are the miller's, whose plunges are the strongest. More health would make the others' fights a chore.
+- **The miller is the best at the boss, by far**, and the other four are close together. Giving him less damage would change his feel,
+  so I took health from him and no more.
+- **A beginner needs 18 heirs**, and one family of eight didn't win in 25. The bot never learns, and a person does, so it should be fewer.
+- **Rooms far from the start are crowded**, with up to five foes more than were drawn.
+- **From the fifth heir on, nearly everybody reaches the boss**, with over 80% health. It is later than it was, but it still happens.
+- **The bot isn't a person.** It knows every attack from the first run, so it can't say whether the new ones are clear to somebody who sees them for
+  the first time.
+- Twenty families are few: the middle may be off by an heir.
 
 ## For a person to judge
 
-1. Is the boss still fun after a minute? If not, lower `HEALTH` in `tollcrab.ts` and raise his damage. That is the first number to try.
-2. Does bouncing on the boss feel clever, or like cheating?
-3. Do common foes take too many hits? A candleback takes over half as many again as before. The combat was liked as it was, so this matters most.
-4. Is an upgrade or two after a run enough to want another run?
-5. Is the first death, after two or three minutes, fair? Do you know what felled you?
-6. Do the magpie and the witch feel weak at the boss? They get him down to half where the miller gets him to a third.
+1. Is each new attack of the boss understood the second time it comes? Echo and fling are the ones I am least sure of.
+2. Is the last phase wild, or only messy?
+3. Does the shrug feel like an answer to bouncing, or like a punishment? Three bounces are free.
+4. Are five more foes fun, or too much? `MOST_COMPANY` in `company.ts` is the number.
+5. Is it fair that the boss can't be hurt between its attacks?
+6. Is the miller too good?
