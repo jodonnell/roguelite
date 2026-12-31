@@ -16,8 +16,8 @@ import { atBoss } from "../play"
 
 /** Looking ahead: a jump and a bit, so that it isn't caught as it lands. */
 const LOOKS_AHEAD = 46
-/** It holds on to what it has begun for so many steps. */
-const HOLDS = 4
+/** It holds on to what it has begun for so many steps. To think more often is slow. */
+const HOLDS = 8
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
 const MOST_STEPS = 60 * 260
