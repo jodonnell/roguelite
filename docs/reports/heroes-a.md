@@ -1,90 +1,79 @@
 # Heroes A: the war horse and the moat angler
 
-Two new heirs, each with a knack on the spell key. Pictures and a clip (`moves.mp4`) are in `docs/shots/heroes-a/`.
+Two new heirs, each with a main attack, a dash and a defence of its own. In `docs/shots/heroes-a/`: `heirs.jpg` (their cards),
+`ride.jpg`, `throw.jpg`, `dive.jpg` and a clip, `moves.mp4`. The pictures are from just before the last merge of main; since then
+only the damage of the horse has changed.
 
-## War Horse
+## War Horse: all run-up
 
-Its knight ran away, so it took up the lance. It still wears his helmet, which is far too small, and an empty saddle.
+Its knight ran away, so it took up the lance. 125 health, the slowest walk of all (7.2), heavy in the air.
 
-- **Knack, the gallop:** after a short run-up the lance comes down, and rides down whatever is ahead without a button. Two foes in
-  a row are full tilt: golden light, faster still, and no guard or ward stops it. Each foe on the lance gives a horseshoe back.
-- **V costs a horseshoe,** of which there are three. From standing it rears and is off at once. At a gallop it wheels round at full
-  speed. A blow with the lance out of a gallop has all of the gallop in it.
-- **Strength:** foes in a row, and much health. **Weakness:** slow blows, and small rooms. Walls and guards throw it back.
-- **Idle:** it scrapes the floor with a hoof and looks round for its rider.
+- **Run:** it gets faster for as long as it runs one way, and the lance comes down as it does. At a gallop it goes twice as fast and
+  rides down all that is ahead, without a button. A hit only grazes it then. It slides on when it should stop.
+- **Attack:** a shove at a stand, which makes room for a run-up. Out of a gallop, one blow with all of the gallop in it.
+- **Dash:** wheels round at full speed. At a stand it hops back and kicks.
+- **V, for a horseshoe:** rears, and is off at a gallop at once. While it gallops: full tilt, which no guard stops. Two foes in a row
+  do that too. Foes on the lance and blows at a stand win horseshoes back.
+- **Weak:** at a stand, in small rooms, and against guards, which throw it back.
 
-## Moat Angler
+## Moat Angler: fights with what is on its boat
 
-Somebody small under an upturned boat, with an oar.
+Somebody small under an upturned boat. 78 health, the least of all, speed 9.8, and the boat catches the air as it falls.
 
-- **Knack, the hook (V):** it flies farther than any blow, slanting up with up held, and down with down held in the air. What it
-  catches sits on the boat. Attack or V throws it, and it bowls over whatever is there and leaves all of them dazed. With down held
-  it is slammed down close by.
-- **What is too heavy or on its guard** stays, and the angler goes over it on the line, out of reach, and lands behind it. A plunge
-  from up there works. So the hook is of use against a buttress, a moonbob and the boss too.
-- **Risk:** a foe on the boat gets loose after three seconds, and falls off when the angler is hurt. Then the hook rests, and blows
-  that land make that shorter.
-- **Strength:** picks who is out of a fight. **Weakness:** little health, and no blows while a foe is on the boat.
-- **Idle:** rows in the air, and shows how big the one was that got away.
-
-## With the weapons that are found
-
-Both take all six, and keep their knacks with them: the horse rides foes down with a ladle just as well. The horse is strong and
-slow with them (1.1, 1.2, arm 1.1), the angler light and quick (0.9, 0.9, arm 1). Nobody has yet played these pairs for long.
+- **Attack:** the oar flips a light foe onto the boat. The next press throws it at the nearest one ahead (up: a lob; down: all at
+  once).
+- **V:** scoops up who is near, or, held, fishes in the moat: a pike that pierces, a boot that hops, a helmet that breaks guards.
+- **Dash:** dives into the floor, goes under foes and attacks, and comes up under a foe, which is on the boat then.
+- **Defence:** whatever is on the boat takes a hit each in place of the angler. So: throw it, or keep it?
+- **Weak:** with an empty boat, and against heavy foes, which can't be carried.
 
 ## What was measured
 
-Before the found weapons were merged in: bots that also press V, 14 runs each, in an unsaved copy of `test/bot`. At the boss with 0, 600 and 1800 gold spent:
-
-| hero      | 0   | 600 | 1800 |
-| --------- | --- | --- | ---- |
-| bellguard | 29% | 93% | 100% |
-| magpie    | 36% | 79% | 100% |
-| war horse | 57% | 86% | 100% |
-| angler    | 36% | 50% | 93%  |
-
-The angler was much weaker at first (7%), so it got more health and damage. The bot uses the hook badly: without V, it gets to
-43%, 71% and 100%. A person has to say how strong the hook really is.
+- Hands that press at random and can't fall, against the pair of bosses, 8 runs each, in steps: grandmother 8900, magpie 10000,
+  foxglove 10200, **war horse 12400**, bellguard 12700, **angler 13100**, miller 13500.
+- A bot that thinks little got both through 6 castles of 6, before the harder castle was merged. It can't fall and hits hard there:
+  that only shows that no room stops them. How strong they are in good hands, nobody has measured.
+- `npm run check` and the 16 browser tests pass on the merged branch.
 
 ## What is weak
 
-- Nothing in the game tells a player to press V. The hints at the start (`src/draw/hud/coach.ts`) belong to another job.
-- The gauge is where the frame of the knacks puts it. Since the health bar got smaller, that is over a lamp in some rooms.
-- The rope over a foe on the boat looks a little like the handle of a basket.
-- In low halls a tall foe on the boat gets stuck at ceilings, and is lost if the angler walks on.
-- The horse shows its worth in long halls. In towers it has little but its blows.
-- Both are drawn in the old style, and will be redrawn.
+- Nobody but bots has played them. I looked at their moves in single frames, and could not listen to the sounds.
+- The horse should have far more health (about 160), but a test says that the miller has the most. The miller gets 200 on
+  `claude/style-miller`: raise the horse after that. It can't walk any slower, as the room `cellarBend` needs 7.2.
+- In towers the horse has little but its blows and its kick.
+- On the boat, the boot hides much of the pike under it.
+- The bots know neither the wheel, the shy nor the dive (`OWN_DASHES` in `test/bot/bot.ts`), so they play both badly.
 
 ## To judge
 
-- Does the gallop feel like the player's doing, though it needs no button? Is a wall too hard on it?
-- Is three seconds on the boat the right time? Does a throw go where you expect?
-- Is it clear that the angler, and not the foe, flies if a foe is too heavy?
+- Is the slide of the horse fun, or in the way? Is the run-up (22 steps of walk, then 22 to the gallop) short enough?
+- Is it plain that the boat is a shield? Is three seconds or so of holding a foe right?
+- Does the throw go where you expect?
 
-## What each thing sounds like now, and should
+## What each thing should sound like
 
-All have a first sound in `src/sound/knacks/`, which I could not listen to. When hurt, both have the plain cry.
+All have a plain first sound in `src/sound/knacks/`, and a cry in `src/sound/heroes/`.
 
-| `what`                    | It should sound like                              |
-| ------------------------- | ------------------------------------------------- |
-| `gallop`                  | hooves on stone, in threes                        |
-| `ride`, `fullTilt`        | a lance that rings; the second with a proud neigh |
-| `rear`, `wheel`           | a neigh; hooves that skid                         |
-| `stumble`, `noShoe`       | a startled neigh and clatter; one dull hoof       |
-| `cast`, `catch`           | a line that runs out and clicks; a plucked rope   |
-| `throw`, `crash`          | a heave; a splash and a thud                      |
-| `vault`, `slip`, `notYet` | a rope drawn tight; a snap; a small wooden knock  |
-| hurt: horse, angler       | a snort; a hollow knock on a boat                 |
+| `what`                    | It should sound like                                  |
+| ------------------------- | ----------------------------------------------------- |
+| `gallop`                  | hooves on stone, in threes                            |
+| `ride`, `fullTilt`        | a lance that rings; the second with a proud neigh     |
+| `rear`, `wheel`, `skid`   | a neigh; hooves that turn; hooves that scrape         |
+| `shy`, `stumble`          | a snort and a kick; a startled neigh and clatter      |
+| `shoe`, `noShoe`          | a small clink of iron; one dull hoof                  |
+| `scoop`, `cast`, `bite`   | a wooden plop; a line that runs out; a tug and a drip |
+| `throw`, `hop`, `crash`   | a heave; a rubber boot; a splash and a thud           |
+| `shield`, `slip`, `full`  | a knock on a hull; a squeak; a full, dull knock       |
+| `drop`, `dive`, `surface` | a whistle; a gulp of water; a burst of it             |
 
 ## Outside the job
 
-- `src/sim/loot.ts`: **a cake no longer sticks in the shelf over its jar.** Main has this bug. Its soak test met it once the new
-  heroes had changed who plays which seed.
-- `src/sim/hits.ts`: a blow says of what kind it is, for the knacks. This came with merging the knacks and the found weapons, which
-  both had changed `hero.ts`, `hurt.ts`, `strike.ts`, `run.ts` and `src/draw/hero.ts`. Look at that merge if both land apart.
-- `test/sim/weapons/own.test.ts` goes over the five approved heroes only, and not over all there are.
-- `src/sim/hits.ts`: `hitProp` is exported, as the lance and the hook break jars.
-- `test/sim/heroes.test.ts`: a new test holds the blows of the first five heroes fast. The one that says who reaches far with the
-  spell key leaves these two out, as their knacks do.
-- The frame of the knacks from `claude/knack-bellguard` is merged in, up to "Put the knacks together only when one is needed".
-- `scripts/balance.mjs` still names the first five heroes only.
+- **Merged in:** `claude/styles`, which wasn't in main yet, and main. They clashed in `testRooms.ts`, `test/bot/ways.ts`, `bot.ts`,
+  `hurt.ts` and `coach.ts`: `test/sim/rooms/tries.ts` takes the stats of a hero now. Look at that merge (`e99b4766`) with care.
+- `src/draw/heroes/knacks/look.ts`, `src/draw/hero.ts`: a knack can hide the figure of its hero, for the dive.
+- `src/draw/effects.ts`: no streaks behind the angler while it is under.
+- `src/sim/heroes/styles/`: a dash that a knack steers, so that upgrades for dashes work for both.
+- `src/sim/tales.ts`: five lines for each on the cards.
+- `test/tester/watch.ts`: it knows that copies of a page have no gold in them.
+- `src/sim/loot.ts`: a cake no longer sticks in the shelf over its jar.
+- `test/sim/weapons/own.test.ts` and `heroes.test.ts` hold the five approved heroes, and not these two.
