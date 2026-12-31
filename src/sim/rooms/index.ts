@@ -10,6 +10,7 @@ import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
+import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
 import { goldenNook } from "./goldenNook"
 import { greatSpine } from "./greatSpine"
@@ -58,6 +59,7 @@ export const rooms = {
   eggTimer,
   fineDesk,
   flueClimb,
+  galleryOfOne,
   giantTable,
   goldenNook,
   greatSpine,
