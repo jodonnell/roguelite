@@ -30,7 +30,15 @@ import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
-import { boatIn, horseIn, mindOf, statsIn, swarmIn, thinkOn } from "./mind"
+import {
+  boatIn,
+  horseIn,
+  mindOf,
+  SENDS_FROM,
+  statsIn,
+  swarmIn,
+  thinkOn,
+} from "./mind"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
@@ -394,8 +402,15 @@ export const createBot = (
       )
       return
     }
-    if (["foxglove", "beekeeper"].includes(run.stats.ownAttack ?? "")) {
-      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
+    const { ownAttack } = run.stats
+    if (ownAttack === "foxglove" || ownAttack === "beekeeper") {
+      const isNear = ownAttack === "beekeeper"
+      spotsToCastFrom(
+        run,
+        ways.spots,
+        box,
+        isNear ? SENDS_FROM : undefined,
+      ).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
       return
@@ -562,11 +577,16 @@ export const createBot = (
       how: "swing" | "plunge" | "knack",
       {
         isMighty,
+        isPiercing = false,
         stopAt,
         struck: known = hero.struck,
         stops = true,
       }: Partial<ReturnType<typeof weightOf>> &
-        Readonly<{ struck?: number[]; stops?: boolean }> = {},
+        Readonly<{
+          struck?: number[]
+          stops?: boolean
+          isPiercing?: boolean
+        }> = {},
     ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
@@ -584,7 +604,8 @@ export const createBot = (
         const isStrong = isMighty || might > 1 || !!fencer?.isMighty()
         const isAnswer = !!kind.counter?.isMet(foe, how, isStrong)
         const isCovered = !isStrong && !isAnswer
-        const isGuarded = isCovered && kind.guards?.(foe, asIf, way)
+        const isGuarded =
+          isCovered && !isPiercing && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
         const through = (isCovered && kind.yields?.(foe, how)) || 1
@@ -696,6 +717,14 @@ export const createBot = (
       const ride = horse?.ride()
       if (ride && hitIn(ride.box, ride.damage, t, "knack", ride)) {
         horse?.hasRidden()
+      }
+      const leap = horse?.leap(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      if (leap) {
+        const { struck } = leap
+        const { length } = struck
+        if (hitIn(leap.box, leap.damage, t, "knack", { struck })) {
+          horse?.hasLeapt(struck.slice(length))
+        }
       }
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []

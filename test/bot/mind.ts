@@ -1,6 +1,11 @@
 import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
+import {
+  type Bee,
+  hasHoney,
+  HEARS,
+  HONEYED,
+} from "@/src/sim/heroes/knacks/bees/bee"
 import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
@@ -15,7 +20,10 @@ import {
   HARDENED,
   isGalloping,
   JOUST_DAMAGE,
+  hoovesOf,
   lanceReach,
+  LEAP_DAMAGE,
+  LEAP_SAFE_STEPS,
   lanceOf,
   RIDE_DAMAGE,
   type WarhorseKnack,
@@ -58,11 +66,14 @@ type Ride = Readonly<{ box: Box; damage: number; struck: number[] }>
 export type Horse = Readonly<{
   /** After each step: what is on the lance, if it gallops. */
   ride: () => Ride | null
+  /** After each step: whom of these its hooves get in a leap. */
+  leap: (foes: readonly Foe[]) => Ride | null
   /** How many times as strong a swing is, which may have a gallop in it. */
   edge: () => number
   /** It has ridden somebody down, or has met one with a swing. */
   hasRidden: () => void
   hasKicked: () => void
+  hasLeapt: (whom: readonly number[]) => void
   /** The part of a hit that it feels. */
   feels: () => number
   isOver: (foe: Foe) => boolean
@@ -84,9 +95,26 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
             struck: state.ridden,
           }
         : null,
+    leap(foes) {
+      if (hero.isGrounded) {
+        state.leapt = []
+        return null
+      }
+      if (hero.move !== "free" && hero.move !== "swing") return null
+      const beside = foes.filter((foe) => foe.y - foe.height < hero.y - 10)
+      return {
+        box: hoovesOf(hero),
+        damage: ownStats(run).damage * LEAP_DAMAGE,
+        struck: [...state.leapt, ...beside.map(({ id }) => id)],
+      }
+    },
     edge: () => (state.heavySwing === hero.swings ? JOUST_DAMAGE : 1),
     hasRidden() {
       state.row += 1
+    },
+    hasLeapt(whom) {
+      state.leapt.push(...whom)
+      hero.safeSteps = Math.max(hero.safeSteps, LEAP_SAFE_STEPS)
     },
     hasKicked() {
       if (hero.blow?.isByBody) state.kicked = hero.swings
@@ -156,6 +184,10 @@ const STINGS = 8
 /** A bee that is sent stings by itself, and yet not always to the end. */
 const SENT_PART = 0.5
 const TO_GUARD = 3
+/** From so far she still sends bees, and they hear her on their way. */
+export const SENDS_FROM = HEARS * 0.7
+/** With less than this left it wants to put on more of it. */
+const HONEY_LOW = 60
 
 /** The bees in the thoughts of a bot. */
 export type Swarm = Readonly<{
@@ -183,11 +215,24 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
     step(foes) {
       if (hero.swings === strokes) return 0
       strokes = hero.swings
-      const isAhead = foes.some(({ x }) => (x - hero.x) * hero.facing > 0)
+      const isAhead = ({ x }: Foe) => (x - hero.x) * hero.facing > 0
+      const heard = foes.filter(
+        (foe) => isAhead(foe) && Math.abs(foe.x - hero.x) < HEARS,
+      )
+      const isNear = (foe: Foe) =>
+        Math.abs(foe.x - hero.x) - foe.width / 2 < run.stats.reach &&
+        !hasHoney(knack, run.step + HONEY_LOW, foe.id)
+      const worth = run.stats.beeDamage * STINGS * SENT_PART
+      // Honey is worth more than a bee, for as long as there is little left.
+      const honey = heard.some(isNear) ? worth * HONEYED : 0
       const next = bees.find(isThere)
-      if (!isAhead || !next) return -0.5
+      if (heard.length === 0 || !next) return honey || -0.5
       away(next)
-      return run.stats.beeDamage * STINGS * SENT_PART
+      return (
+        honey +
+        worth *
+          (heard.some((f) => hasHoney(knack, run.step, f.id)) ? HONEYED : 1)
+      )
     },
     isUnder: () => isWhirled(knack),
     shields() {

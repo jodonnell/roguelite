@@ -26,6 +26,7 @@ type Hit = Readonly<{
   struck: number[]
   /** Whether it throws a foe out of what it does. */
   stops: boolean
+  isPiercing: boolean
 }>
 
 /** The lights that a bot throws in its thoughts, by the rules themselves. */
@@ -51,7 +52,14 @@ export const lightsIn = (run: Run, hero: Hero): Caster | null => {
       const bolts = feed(bolt, garden.flowers, stats.reach)?.bolts ?? [bolt]
       return bolts.filter((one) => {
         const { damage, struck, isFull } = one
-        const what = { box: boxOfBolt(one), damage, struck, stops: isFull }
+        const isPiercing = isFull && one.fed.length > 0
+        const what = {
+          box: boxOfBolt(one),
+          damage,
+          struck,
+          stops: isFull,
+          isPiercing,
+        }
         return !hit(what) || isFull
       })
     })
@@ -97,22 +105,24 @@ export const spotsToCastFrom = (
   run: Run,
   spots: readonly Spot[],
   box: Box,
+  farthest = FARTHEST,
 ): Map<number, number> => {
   const found = new Map<number, number>()
   const to = { x: (box.left + box.right) / 2, y: (box.top + box.bottom) / 2 }
   const half = run.hero.height / 2
   spots.forEach(({ x, y, rise }, spot) => {
     const aside = Math.max(box.left - x, x - box.right, 0)
-    if (aside > FARTHEST) return
+    if (aside > farthest) return
     // Level with it, or in a jump, or from right below.
     const over = y - half - box.bottom
     const under = box.top - (y - half)
-    const isBelow = aside < CELL && over > 0 && over < FARTHEST
+    const isBelow = aside < CELL && over > 0 && over < farthest
     if (under > 14 || (over > Math.max(0, rise) + 14 && !isBelow)) return
     const at = Math.min(y - half, Math.max(to.y, y - half - rise))
     const from = isBelow ? { x, y: y - half } : { x, y: at }
     if (!isInSight(run, from, isBelow ? to : { x: to.x, y: at })) return
-    const crowding = Math.max(0, APART - aside) / 14
+    const apart = Math.min(APART, farthest / 3)
+    const crowding = Math.max(0, apart - aside) / 14
     const steps = crowding + aside / 40 + (over > 14 ? 14 : 0)
     found.set(spot, steps)
   })

@@ -438,11 +438,15 @@ if (isWanted("matches")) {
       const list = listOf(at)
       const won = percent(part(list, ({ isWon }) => isWon))
       const left = percent(mean(list.map((fight) => fight.left)))
-      row[`${one.room}, ${one.spent} gold`] = `${won} (${left} left)`
+      const wins = list.filter(({ isWon }) => isWon)
+      const took = wins.length
+        ? `${Math.round(mean(wins.map(({ steps }) => steps)) / 60)} s`
+        : "never"
+      row[`${one.room}, ${one.spent} gold`] = `${won} (${took}, ${left} left)`
     })
     return row
   })
-  print("Each hero against each boss, won, and what was left of it", rows)
+  print("Each hero against each boss: won, in how long, what was left", rows)
 }
 
 if (isWanted("spells")) {
