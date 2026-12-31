@@ -121,6 +121,14 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       pluck(later(synth, 0.14), pitchOf("D6"), 0.11, 0.5)
     },
   },
+  dogEar: {
+    pages(synth) {
+      for (let i = 0; i < 6; i += 1) {
+        const leaf = { after: i * 0.035, length: 0.07, loud: 0.15 - i * 0.015 }
+        noise(synth, { from: vary(1700 + i * 260, 0.15), q: 0.9, ...leaf })
+      }
+    },
+  },
 }
 
 export const soundOfUpgrade = (

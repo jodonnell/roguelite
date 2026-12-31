@@ -93,6 +93,8 @@ export type Hero = Body & {
   honey: number
   /** A hit in this swing has made it harder. */
   hasRisen: boolean
+  /** It has cast a found spell in this room. */
+  hasCast: boolean
   /** What a hit has set loose, and comes when all moves again. */
   owed: ("scald" | "pot" | "shell")[]
   /** A hit has got through to it that it has yet to answer. */
@@ -167,6 +169,7 @@ export const createHero = (
   hasStood: false,
   honey: 0,
   hasRisen: false,
+  hasCast: false,
   owed: [],
   isStung: false,
   calmSteps: 0,

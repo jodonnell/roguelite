@@ -136,6 +136,10 @@ export type Stats = {
   /** How much harder a blow is that answers one of the other hand. */
   duet: number
   duetRings: boolean
+  /** As it casts a found spell, pages blow all away. */
+  loosePages: boolean
+  /** The first cast in each room costs nothing. */
+  givesCast: boolean
   /** For how many steps the foe that is nearest to it then sticks where it is. */
   stickSteps: number
   /** How much health it can have on top of all of it, by what heals it. */
@@ -252,6 +256,8 @@ export const PLAIN_STATS = {
   atticSpell: false,
   duet: 0,
   duetRings: false,
+  loosePages: false,
+  givesCast: false,
   honeyKept: 0,
   potBursts: false,
   floatSpeed: null,

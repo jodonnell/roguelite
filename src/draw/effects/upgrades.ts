@@ -169,6 +169,20 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
       glow(event, 150, GOLD[0], 12)
     },
   },
+  dogEar: {
+    pages(event, { burst, ring }) {
+      ring(event, event.reach, PAPER, 20)
+      burst(event, {
+        count: 18,
+        colors: PAPER,
+        speed: 17,
+        size: 40,
+        gravity: 0.08,
+        life: 48,
+        inFront: 5,
+      })
+    },
+  },
 }
 
 /** What upgrades do. */

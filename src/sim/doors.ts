@@ -78,6 +78,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   placeAt(run, door)
   run.hero.moths = run.stats.moths
   run.hero.hasStood = false
+  run.hero.hasCast = false
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   tellKnack(run, "enteredRoom")
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })

@@ -15,7 +15,8 @@ const HEAVY = 5
 export const isHeavy = ({ kind, reign }: Foe): boolean =>
   kindOf(kind).weight >= HEAVY || reign !== null
 
-const wayFrom = ({ hero }: Run, { x }: Foe): Direction => (x < hero.x ? -1 : 1)
+export const wayFrom = ({ hero }: Run, { x }: Foe): Direction =>
+  x < hero.x ? -1 : 1
 
 /** The foes that are as near as this to the middle of the hero. */
 export const foesAround = ({ hero, rooms, at }: Run, reach: number): Foe[] => {
