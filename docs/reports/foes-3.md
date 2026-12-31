@@ -93,5 +93,7 @@ Under "A foe":
 ## For whoever keeps the checks
 
 `test/sim/quirks/castle/first.test.ts`, "by a foxglove with goose and mightySneeze", may take 60 seconds of a processor. At GitHub it takes 31 to
-46, but it took 62 once, on a slow machine where all other tests were slow too, and failed for that. The castle was won. With the new foes
-the bot needs 6% more steps there. I changed neither the test nor its limit, so on such a machine it can fail again.
+46, but with the new foes it took 60.5 and 62 on slow machines, and failed for that. The castle was won each time. The bot thinks some
+15% longer there, as it meets the foes in another way and needs 6% more steps. So `stepFurniture.ts` no longer works out the ledges of
+the furniture when nobody can stand on them. That takes 10% off, and all goes as before, step for step. I changed neither the test nor its limit.
+It is still the test that is nearest to it.
