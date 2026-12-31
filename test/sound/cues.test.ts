@@ -3,6 +3,7 @@ import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
+import type { GameEvent } from "@/src/sim/events"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -264,6 +265,23 @@ describe("what is heard of a run", () => {
       const { foe } = withMood("dingle", "windup")
       foe.mood = "strike"
       expect(hushed()).toEqual([])
+    })
+
+    it("is hushed when another attack comes in between", () => {
+      const { run, foe } = withMood("tollcrab", "windup")
+      foe.attack = "shrug"
+      const cues = typesOf(listen(game, NO_BUTTONS))
+      expect(cues).toContain("foeWindup")
+      expect(cues.indexOf("hush")).toBe(0)
+      // It cracks, and is dazed by that.
+      Object.assign(foe, { attack: "crack", mood: "rest", cracks: 2 })
+      const crack = { type: "crack", x: 0, y: 0 } as unknown as GameEvent
+      run.events = [crack]
+      const then = listen(game, NO_BUTTONS)
+      expect(typesOf(then)).toContain("hush")
+      expect(then).toContainEqual(
+        expect.objectContaining({ type: "crack", cracks: 2 }),
+      )
     })
 
     it("stops snoring before its warning is heard", () => {

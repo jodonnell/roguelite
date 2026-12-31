@@ -8,6 +8,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { cracksIn } from "./coming"
 import type { Maker } from "./voices"
 
 /*
@@ -42,13 +43,15 @@ export type Cue = Readonly<
     | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
-    | (Voiced & { type: "foeRest"; foe: FoeName; hasRammed: boolean })
+    | ({ type: "foeRest"; hasRammed: boolean } & OfFoe)
     /** What these had begun to say has no more reason. */
     | { type: "hush"; voices: readonly Maker[] | "all" }
     /** A leaf, this many cells long, begins to give way. */
     | (Voiced & { type: "rustle"; length: number })
     /** A dingle rings, which does nothing if there is nobody to ward. */
     | { type: "ring"; hasWarded: boolean }
+    /** The boss's bell cracks further, for the first or the second time. */
+    | { type: "crack"; cracks: number }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -118,7 +121,9 @@ type Seen = {
   shots: ReadonlySet<Shot>
   foes: ReadonlyMap<
     Foe,
-    Readonly<Pick<Foe, "x" | "mood" | "moodSteps" | "hitWall" | "purse">>
+    Readonly<
+      Pick<Foe, "x" | "mood" | "attack" | "moodSteps" | "hitWall" | "purse">
+    >
   >
 }
 
@@ -134,8 +139,8 @@ const see = (run: Run): Seen => {
     shots: new Set(run.shots),
     foes: new Map(
       here.map((foe) => {
-        const { x, mood, moodSteps, hitWall, purse } = foe
-        return [foe, { x, mood, moodSteps, hitWall, purse }]
+        const { x, mood, attack, moodSteps, hitWall, purse } = foe
+        return [foe, { x, mood, attack, moodSteps, hitWall, purse }]
       }),
     ),
   }
@@ -146,6 +151,14 @@ const leafAt = ({ x, y }: { x: number; y: number }): Maker => `leaf ${x} ${y}`
 /** What a leaf crackles is over when it tears, which may be in the same step. */
 const ofTorn = ({ events }: Run): Maker[] =>
   events.filter(({ type }) => type === "tear").map(leafAt)
+
+/** What follows on a mood if nothing gets in between. */
+const NEXT: Readonly<Record<Foe["mood"], Foe["mood"] | null>> = {
+  idle: null,
+  windup: "strike",
+  strike: "rest",
+  rest: null,
+}
 
 /** The nearest foe to a place that can guard itself: the blow was on that one. */
 const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
@@ -165,6 +178,8 @@ const createRunListener = () => {
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideOf(event.x)
     const { stats, heir } = run
+    const name: string = event.type
+    if (name === "crack") return { type: "crack", side, cracks: cracksIn(run) }
     switch (event.type) {
       case "swing": {
         const { windup, active, recovery, cuts } = stats
@@ -212,7 +227,7 @@ const createRunListener = () => {
         const isLaden = foe.purse > 0
         return [{ type: "foeIdle", side, foe: kind, beat, isLaden, voices }]
       }
-      if (mood === (was?.mood ?? "idle")) return []
+      if (mood === was?.mood && attack === was.attack) return []
       if (mood === "windup") {
         const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
         return [{ type: "foeWindup", side, foe: kind, attack, pace, voices }]
@@ -222,7 +237,7 @@ const createRunListener = () => {
       }
       if (mood === "rest") {
         const hasRammed = !!was?.hitWall
-        return [{ type: "foeRest", side, foe: kind, hasRammed, voices }]
+        return [{ type: "foeRest", side, foe: kind, attack, hasRammed, voices }]
       }
       return []
     })
@@ -232,9 +247,12 @@ const createRunListener = () => {
     if (run.at !== at) return [{ type: "hush", side: 0, voices: "all" }]
     const here = new Set(run.rooms[at].foes)
     const voices = [...were]
-      .filter(([foe, { mood }]) => {
-        const isOver = mood === "idle" || foe.mood === "idle"
-        return !here.has(foe) || (foe.mood !== mood && isOver)
+      .filter(([foe, { mood, attack }]) => {
+        if (!here.has(foe)) return true
+        // An attack goes from its wind-up to its rest without a break.
+        const isSame = foe.attack === attack
+        if (isSame && NEXT[mood] === foe.mood) return false
+        return foe.mood !== mood || (mood !== "idle" && !isSame)
       })
       .map(([{ id }]) => id)
     return voices.length > 0 ? [{ type: "hush", side: 0, voices }] : []
