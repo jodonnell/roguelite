@@ -2,7 +2,7 @@ import { noise, tone, vary } from "../synth"
 import type { WeaponVoice } from "./weapon"
 
 /** Its crust crackles in this many places. */
-const CRUMBS = 4
+const CRUMBS = 6
 
 /** Fresh from the oven: it whirrs through its three holes, and its crust cracks. */
 export const pretzel: WeaponVoice = {
@@ -18,11 +18,11 @@ export const pretzel: WeaponVoice = {
   },
   hit(synth) {
     for (let i = 0; i < CRUMBS; i += 1) {
-      const crumb = { after: vary(i * 0.022, 0.4), length: 0.022 }
+      const crumb = { after: vary(i * 0.032, 0.3), length: 0.03 }
       const from = vary(1500, 0.3)
-      noise(synth, { from, q: 1.6, loud: 0.6 - i * 0.1, ...crumb })
+      noise(synth, { from, q: 1.6, loud: 1.1 - i * 0.12, ...crumb })
     }
-    tone(synth, { from: vary(330), to: 210, length: 0.06, loud: 0.3 })
+    tone(synth, { from: vary(330), to: 210, length: 0.06, loud: 0.2 })
   },
   taken(synth) {
     for (let i = 0; i < 6; i += 1) {
