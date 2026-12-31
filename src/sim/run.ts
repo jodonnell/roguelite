@@ -58,6 +58,7 @@ import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
+import { trampleFoes } from "./trample"
 import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
@@ -246,6 +247,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
+  trampleFoes(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)

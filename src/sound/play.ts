@@ -400,6 +400,25 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
+  // These are plain, until they get better ones.
+  verdict(synth) {
+    thump(synth, 96, 0.5, 0.16)
+    noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
+  },
+  bonk(synth) {
+    thump(synth, 62, 0.55, 0.24)
+  },
+  oiled(synth) {
+    tone(synth, { from: 300, to: 900, length: 0.16, loud: 0.2 })
+  },
+  slip(synth) {
+    tone(synth, { from: 1300, to: 260, length: 0.3, loud: 0.2 })
+    thump(later(synth, 0.28), 90, 0.4, 0.16)
+  },
+  peep(synth, { value }) {
+    // Each eye is a step higher, and so it is heard how many there are.
+    chime(synth, rising(value * 2), 0.16, 0.2)
+  },
   thud(synth) {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const

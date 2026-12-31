@@ -42,6 +42,8 @@ export type Foe = Body & {
   heldSteps: number
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
+  /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
+  oilSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */
@@ -73,8 +75,10 @@ export type Foe = Body & {
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
   box: Box
-  /** Whether it hurts now who touches it. A blow at it always hurts the foe. */
+  /** Whether it hurts now who touches it. A blow at it hurts the foe. */
   hurts: boolean
+  /** Unless it is hard: then blows go through it, and do nothing. */
+  isHard?: boolean
 }>
 
 /** One kind of foe. Speeds are in pixels per step. */
@@ -93,6 +97,8 @@ export type FoeKind = Readonly<{
   parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
+  /** What it hurts of the other foes now, as it doesn't look who is there. */
+  tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */

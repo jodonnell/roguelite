@@ -113,6 +113,18 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       light: 1.1,
     },
   ],
+  /** The hat of its office, with the badge. */
+  crumbailiff: ([, , baize, gold]) => [
+    {
+      points: [-24, 0, -20, -22, 0, -29, 20, -23, 24, 0],
+      colors: [baize],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    brim(baize, 31),
+    disc(2, -13, 7, 7, gold, { outer: 3, light: 1.3 }),
+  ],
   dingle: ([a, , b, gold]) => [
     {
       points: [
@@ -155,6 +167,32 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: (x) => Math.floor((x + 23) / 12),
     },
     brim(blush, 26),
+  ],
+  /** A nightcap, that has slept in many beds. */
+  fortywink: ([, , , cap, white]) => [
+    {
+      points: [
+        -22, 0, -20, -16, -4, -29, 16, -30, 33, -14, 24, -12, 14, -17, 22, 0,
+      ],
+      colors: [cap, white],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => Math.floor(-y / 9),
+    },
+    brim(white, 25),
+    disc(32, -10, 6.5, 6.5, white, { outer: 3, light: 1.2 }),
+  ],
+  /** A wig, with a curl at each side. */
+  gavelkind: ([, , wig]) => [
+    {
+      points: [-25, 2, -26, -13, -13, -26, 0, -23, 13, -26, 26, -13, 25, 2],
+      colors: [wig, "#f4dcb8"],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    disc(-26, 0, 8, 7, wig, { outer: 3, light: 1.1 }),
+    disc(26, 0, 8, 7, wig, { outer: 3, light: 1.1 }),
   ],
   /** A small cushion of patches with a button, and a fluff of down that got out. */
   eiderdowager: ([a, b, c, gold]) => [
@@ -275,6 +313,19 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(a, 28),
   ],
+  /** The cushion that was on it, with its tassels. */
+  pewter: ([, , velvet, gold]) => [
+    {
+      points: [-29, -2, -31, -12, -20, -23, 20, -23, 31, -12, 29, -2, 0, 3],
+      colors: [velvet],
+      outer: 4,
+      light: 1.15,
+      cut: half,
+    },
+    disc(0, -14, 5, 4, gold, { outer: 2.6, light: 1.4 }),
+    disc(-30, 0, 5, 6, gold, { outer: 3, light: 1.2 }),
+    disc(30, 0, 5, 6, gold, { outer: 3, light: 1.2 }),
+  ],
   puddlewick: ([a, b, flame]) => [
     {
       points: [-21, 0, -19, -15, -8, -25, 8, -25, 19, -15, 21, 0],
@@ -290,6 +341,24 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       light: 1.5,
     },
     brim(b, 26),
+  ],
+  /** A funnel. */
+  slipsmith: ([copper, tin, , , gold]) => [
+    {
+      points: [-4, -20, -3, -45, 6, -45, 6, -20],
+      colors: [tin],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.2,
+    },
+    {
+      points: [-27, 0, -6, -24, 8, -24, 27, 0],
+      colors: [copper, tin],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    brim(gold, 28),
   ],
   /** An ink pot, turned over. */
   sloshpot: ([a, b, c]) => [
