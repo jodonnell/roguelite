@@ -9,7 +9,7 @@ export const BEAM_WIDE = 0.1
 const BEAM_STEPS = 330
 /** It goes down over the deck and up again, twice. */
 const HIGHEST = 0.02
-const LOWEST = 0.62
+const LOWEST = 0.37
 const STUN_STEPS = 130
 /** What is this heavy doesn't mind being dazzled. */
 const STEADY_WEIGHT = 5

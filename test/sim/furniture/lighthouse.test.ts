@@ -5,7 +5,11 @@ import { pieceOf, roomWith, strikeAt } from "./roomWith"
 describe("the lighthouse", () => {
   /** Its lamp is far from the foe, but looks its way. */
   const harbor = () =>
-    roomWith("lighthouse", { 3: "...................1", 14: "w......" }, 16)
+    roomWith(
+      "lighthouse",
+      { 3: "...................1", 8: "w......", 9: "-------" },
+      16,
+    )
 
   it("sends its beam round when it is hit, and dazzles whatever is in it", () => {
     const run = harbor()
