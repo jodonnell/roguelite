@@ -1,4 +1,5 @@
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -20,6 +21,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
@@ -43,6 +45,7 @@ import { whaleTail } from "./whaleTail"
 const everything = () =>
   ({
     aunt,
+    bedsheet,
     bellows,
     boards,
     bookLift,
@@ -66,6 +69,7 @@ const everything = () =>
     moth,
     mouseTrap,
     nightLamp,
+    ownHouse,
     pennyJam,
     popUp,
     readingPile,

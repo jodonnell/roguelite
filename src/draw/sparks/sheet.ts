@@ -33,7 +33,7 @@ type Paint = (context: CanvasRenderingContext2D) => void
 /** Letters are this high, from the foot of a line to the top of a number. */
 export const LETTER_HEIGHT = 46
 const LETTER_SIZE = 72
-const LETTERS = "0123456789+-!abcdefghijklmnopqrstuvwxyz"
+const LETTERS = "0123456789+-!?abcdefghijklmnopqrstuvwxyz"
 /** A mighty blow breaks its number into an upper and a lower part. */
 const DIGITS = "0123456789"
 const LETTER_LEAD = 13

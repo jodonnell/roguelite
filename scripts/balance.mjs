@@ -3,6 +3,7 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance climb           how hard each fight on the way to the boss is
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
@@ -28,6 +29,7 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
 const parts = [
   "legacies",
+  "climb",
   "heroes",
   "bosses",
   "foes",
@@ -222,6 +224,8 @@ const summary = (list) => ({
   won: percent(part(list, didWin)),
   "at the boss": percent(part(list, ({ isAtBoss }) => isAtBoss)),
   "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+  "rooms fought in": round(mean(list.map((run) => run.fights)), 1),
+  "seconds fought": round(mean(list.map((run) => run.foughtSteps / 60))),
   minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
   gold: round(mean(list.map((run) => run.gold))),
   "health at boss": percent(
@@ -284,6 +288,47 @@ if (isWanted("legacies")) {
     console.log(
       `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )
+  }
+}
+
+if (isWanted("climb")) {
+  for (const spent of [0, 700, 1800]) {
+    const all = (await playAll(runs(60, { spent }))).flat()
+    // One that stands before a foe for minutes would tell nothing of the fights.
+    const list = all.filter((run) => run.ending !== "lost")
+    const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((fight) => {
+      const met = list.flatMap((run) => {
+        const visit = run.visits.find((one) => one.fight === fight)
+        const isLast = run.visits.at(-1) === visit
+        return visit ? [{ ...visit, isLast, run }] : []
+      })
+      return {
+        fight,
+        heirs: met.length,
+        foes: round(mean(met.map(({ foes }) => foes)), 1),
+        "of its health lost": percent(
+          mean(met.map(({ lost, run }) => lost / run.health)),
+        ),
+        "lost in a minute of fighting": percent(
+          sum(met.map(({ lost, run }) => lost / run.health)) /
+            sum(met.map(({ fought }) => fought / 3600)),
+        ),
+        "fell there": percent(
+          part(met, ({ isLast, run }) => isLast && run.ending === "fallen"),
+        ),
+      }
+    })
+    const lords = list.flatMap((run) => {
+      const lost = run.visits.at(-1).lost / run.health
+      return run.isAtBoss ? [{ lost, minutes: run.bossSteps / 3600 }] : []
+    })
+    const costs = ({ lost }) => lost
+    print(`The way to the boss, with ${spent} gold spent`, rows)
+    console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
+    console.log(
+      `Lost in a minute with the boss: ${percent(sum(lords.map(costs)) / sum(lords.map(({ minutes }) => minutes)))}`,
+    )
+    console.log(`Got stuck: ${percent(1 - list.length / all.length)}`)
   }
 }
 

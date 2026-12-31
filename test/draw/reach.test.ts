@@ -1,10 +1,12 @@
 import { championGlasses } from "@/src/draw/champions"
+import { boxOf } from "@/src/sim/body"
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
 import { crown } from "@/src/sim/champions/crown"
 import { foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import { boxesOf, createFoe, harmsOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, kindOf } from "@/src/sim/stepFoes"
+import { provoke } from "@/test/sim/foes/provoked"
 import { play, runIn } from "@/test/sim/play"
 
 const HALL = `
@@ -77,7 +79,8 @@ const watch = (
   )
   for (let i = 0; i < STEPS; i += 1) {
     Object.assign(run.hero, { ...heroAt, vx: 0, vy: 0, safeSteps: 99 })
-    play(run, {}, 1)
+    // One of them only does something if there is a noise.
+    play(run, provoke(foe, i), 1)
     figure.step(foe, run.freeze > 0)
     figure.draw(foe, 1)
     const { left, right, top, bottom } = figure.edges(false)
@@ -86,8 +89,14 @@ const watch = (
     const toRight = right - Math.max(...boxes.map((box) => box.right))
     const isRight = foe.facing > 0
     const front = isRight ? right : -left
+    // What is hard isn't a part of the figure: `grounds/` draws it.
+    const own = (kindOf(kind).parts?.(foe) ?? []).filter(
+      ({ hurts, isHard }) => hurts && !isHard,
+    )
     const hurtsTo = Math.max(
-      ...harmsOf(foe).map((box) => (isRight ? box.right : -box.left)),
+      ...[boxOf(foe), ...own.map(({ box }) => box)].map((box) =>
+        isRight ? box.right : -box.left,
+      ),
     )
     look(
       foe,
@@ -109,6 +118,10 @@ const PLACES = [
   { x: 880, y: 420 },
 ]
 
+/** One of them cares for nobody but who is on its mat. */
+const placesFor = (kind: Foe["kind"]) =>
+  kind === "crumbailiff" ? [...PLACES, { x: 720, y: FLOOR }] : PLACES
+
 describe.each(all)("what is drawn of a $name", (which) => {
   const farthest: Record<string, number> = {}
   /** How far it falls short of its box ahead of it, at the best of each strike. */
@@ -118,7 +131,7 @@ describe.each(all)("what is drawn of a $name", (which) => {
 
   /** Each fight is a hook of its own, as all of them take long on a busy computer. */
   const measure = (how: { purse?: number; health?: number }) =>
-    PLACES.forEach((place) =>
+    placesFor(kind).forEach((place) =>
       beforeAll(() =>
         watch(
           which,

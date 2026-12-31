@@ -88,6 +88,35 @@ export const createThreadsView = (): ThreadsView => {
     pointNeedle(last, before, isSewing && sewn < 1)
   }
 
+  /** What her buttons are on. It shows the way they go once it is pulled. */
+  const drawButtonThread = (foe: Foe, { shots }: Run) => {
+    const hers = shots.filter(
+      ({ look, isFriendly }) => look === "button" && !isFriendly,
+    )
+    if (hers.length === 0) return
+    const placeOf = ({ x, y, height }: Pick<Foe, "x" | "y" | "height">) => ({
+      x,
+      y: y - height / 2,
+    })
+    const her = placeOf(foe)
+    if (hers.some(({ vx, vy }) => vx || vy)) {
+      for (const shot of hers) sew([placeOf(shot), her])
+      return
+    }
+    for (const { color, width } of [
+      { color: INK, width: 9 },
+      { color: "#fff0d0", width: 4.5 },
+    ]) {
+      const first = placeOf(hers[0])
+      thread.moveTo(first.x, first.y)
+      for (const shot of hers.slice(1)) {
+        const { x, y } = placeOf(shot)
+        thread.lineTo(x, y)
+      }
+      thread.lineTo(her.x, her.y).stroke({ color, width, join: "round" })
+    }
+  }
+
   type Place = Readonly<{ x: number; y: number }>
   const pointNeedle = (at: Place, before: Place, isSeen: boolean) => {
     needle.visible = isSeen
@@ -142,7 +171,9 @@ export const createThreadsView = (): ThreadsView => {
       needle.visible = false
       for (const foe of run.rooms[run.at].foes) {
         const isGoing = foe.mood === "windup" || foe.mood === "strike"
-        if (foe.kind === "eiderdowager" && isGoing) drawWay(foe, run)
+        if (foe.kind !== "eiderdowager") continue
+        if (isGoing) drawWay(foe, run)
+        drawButtonThread(foe, run)
       }
     },
   }

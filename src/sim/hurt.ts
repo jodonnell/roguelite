@@ -16,6 +16,7 @@ import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
+import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
 
@@ -147,6 +148,8 @@ type HurtOptions = Readonly<{
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
+  /** What flew into it, if that was it. */
+  look?: ShotLook
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -158,6 +161,7 @@ export const hurtFoe = (
   {
     kind = "find",
     push = blowStats(run.hero, run.stats).push,
+    look,
   }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
@@ -172,6 +176,9 @@ export const hurtFoe = (
   }
   changeBlow(run, blow)
   land(run, blow, push)
+  if (foe.health > 0) {
+    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
+  }
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
@@ -180,7 +187,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, yields, softness, onHit } = kindOf(
+    foe.kind,
+  )
   const isGuarding = !isMighty && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
@@ -194,7 +203,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1)
+  const isCovered = isGuarding && !!yields
+  const part = (softness?.(foe) ?? 1) * (isCovered ? yields(foe) : 1)
+  const dealt = blow.damage * run.odd.blow * part
   foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
