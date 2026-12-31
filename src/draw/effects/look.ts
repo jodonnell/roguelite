@@ -17,6 +17,7 @@ export const SHOT_COLORS = {
   bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
+  chick: ["#ffe04a", "#ffffff", "#d8f0ff"],
   chip: ["#ffcf4a", "#e39a35"],
   down: DOWN,
   firefly: ["#d9ff7a", "#f4ffd0"],

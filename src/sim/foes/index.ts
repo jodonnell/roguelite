@@ -1,3 +1,4 @@
+import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
@@ -17,6 +18,7 @@ import { treble } from "./treble"
 
 /** Every kind of foe. */
 export const foes = {
+  battledore,
   biter,
   buttress,
   candleback,

@@ -3,6 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
+import { chick } from "./foes/chick"
 import { disc, NO_LEAD } from "./foes/pieces"
 import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
@@ -255,6 +256,10 @@ const knell: Glass = Array.from({ length: 10 }, (_, i) => {
   }
 })
 
+const flyingChick = chick("flying")
+const dizzyChick = chick("dizzy")
+const CHICK_SCALE = 0.62
+
 type ShotView = Readonly<{
   view: Container
   /** What only this look does, drawn where the shot is. */
@@ -440,6 +445,36 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
         const wide = Math.min(1, 0.5 + age / 8)
         view.rotation = Math.atan2(shot.vy, shot.vx)
         view.scale.set(wide, 0.7 + Math.min(0.3, age / 30))
+      },
+    }
+  },
+  chick() {
+    const halo = createHalo(flyingChick)
+    const flying = new Container({
+      children: [halo, createPart(flyingChick).view],
+    })
+    const dizzy = createPart(dizzyChick).view
+    const view = new Container({ children: [flying, dizzy] })
+    return {
+      view,
+      draw(shot, age) {
+        const { isDown = false, isFriendly, vx, vy } = shot
+        flying.visible = !isDown
+        dizzy.visible = isDown
+        halo.tint = isFriendly ? FRIENDLY : DANGER
+        view.scale.set(CHICK_SCALE)
+        if (!isDown) {
+          turnAhead(view, shot)
+          view.rotation += Math.sin(age * 0.9) * 0.12
+          // It is the right way up, whichever way it goes.
+          view.scale.y *= vx < 0 ? -1 : 1
+          return
+        }
+        // It tumbles, sits up, and sees stars.
+        const isFalling = Math.abs(vy) > 1
+        view.rotation = isFalling
+          ? age * 0.3
+          : -Math.PI / 2 + Math.sin(age * 0.14) * 0.3
       },
     }
   },
@@ -677,6 +712,7 @@ export const createShotsView = (): ShotsView => {
     knell,
     blot,
     charm,
+    flyingChick,
     chip,
     wave,
     flame,
@@ -692,7 +728,7 @@ export const createShotsView = (): ShotsView => {
     tuft,
     honk,
   ]
-  preloadGlass([...glowing, pool, wing])
+  preloadGlass([...glowing, pool, wing, dizzyChick])
   preloadHalos(glowing)
   const view = new Container()
   const views = new Map<Shot, ShotView>()

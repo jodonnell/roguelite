@@ -1,7 +1,9 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
+import { hitBack } from "./chick"
 import type { Foe } from "./foes/foe"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
+import { ownWays } from "./ownWays"
 import type { Shot, ShotLook } from "./shots"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
@@ -41,7 +43,8 @@ const canScoop = (run: Run, { look }: Shot) =>
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
-    if (canScoop(run, shot)) {
+    if (shot.look === "chick") hitBack(run, shot)
+    else if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
     } else if (!UNCUT.includes(shot.look)) burst(run, shot)
@@ -132,6 +135,11 @@ const hitHero = (run: Run, shot: Shot): boolean =>
 
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
+    const goItsWay = ownWays[shot.look]
+    if (goItsWay) {
+      goItsWay(run, shot)
+      continue
+    }
     holdStill(shot)
     const pace = shot.isFriendly ? 1 : run.help.pace
     shot.age += pace

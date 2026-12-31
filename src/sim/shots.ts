@@ -6,6 +6,7 @@ export type ShotLook =
   | "bell"
   | "blot"
   | "charm"
+  | "chick"
   | "chip"
   | "down"
   | "firefly"
@@ -47,6 +48,12 @@ export type Shot = Body & {
   drift?: number
   /** It goes on after it has hit. */
   goesOn?: boolean
+  /** The number of the foe that it comes back to: see `ownWays.ts`. */
+  by?: number
+  /** How often that has hit it back. */
+  rally?: number
+  /** It lies there, and hurts nobody. */
+  isDown?: boolean
 }
 
 type Launch = Readonly<
@@ -62,6 +69,7 @@ type Launch = Readonly<
     goesOn?: boolean
     /** Whom it doesn't hit, by number. */
     struck?: number[]
+    by?: number
   }
 >
 
