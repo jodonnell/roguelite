@@ -29,7 +29,7 @@ less (`claude/pacing`). All of that is in these numbers. "Before" is round 4 wit
   won before heir 4, so it is at the easy end.
 - **A won boss fight** takes 47 s in the middle for those families. The aim is 35 to 60.
 - **The first heirs** fall after 2.4 to 4 minutes of the bot, which hurries. A person takes about twice as long, by the guess of `claude/tree`.
-- **The first boss** was won by 4% of heroes with 2000 gold spent, and by 45% now.
+- **The first boss** was beaten in 4% of fights with 2000 gold spent, and is in 43% now.
 - **All nine heroes** win 28 to 63% of their fights with bosses with 2000 gold spent. It was 3 to 43%.
 
 ### Each hero against each boss

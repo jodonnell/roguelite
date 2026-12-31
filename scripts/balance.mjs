@@ -1,7 +1,7 @@
 /*
  * Has bots play whole runs by the rules of the game, and tells how they fared.
  *
- *   npm run balance                 all of it, in two or three minutes
+ *   npm run balance                 all of it, which takes long: rather ask for a part
  *   npm run balance legacies        heir after heir, until the boss is beaten
  *   npm run balance climb           how hard each fight on the way to the boss is, and
  *                                   what the castle and the boss cost in all
