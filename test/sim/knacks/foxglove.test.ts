@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import { launch } from "@/src/sim/shots"

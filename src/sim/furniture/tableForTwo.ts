@@ -1,3 +1,4 @@
+import { giveWards } from "@/src/sim/folk/boons"
 import { answerOddment } from "@/src/sim/secrets/recipe"
 import { boxAround, isPeaceful } from "@/src/sim/secrets/secret"
 import { feed } from "@/src/sim/tricks/honey"
@@ -18,8 +19,6 @@ export const CHAIR = { aside: 132, half: 38, high: 58 }
 export const SERVED_AFTER = 110
 /** What the supper heals, as a part of all health. */
 const FILLS = 0.4
-/** What is too much is taken along, up to this much. */
-const LEFTOVERS = 15
 
 const seat = ({ x, y, vx }: Piece): Ledge => ({
   left: x + vx * CHAIR.aside - CHAIR.half,
@@ -60,7 +59,8 @@ export const tableForTwo: FurnitureKind = {
     const value = Math.ceil(stats.health * FILLS)
     const left = value - (stats.health - hero.health)
     feed(run, value)
-    if (left > 0) hero.honey = Math.max(hero.honey, Math.min(LEFTOVERS, left))
+    // A moth comes for the crumbs, and takes a hit.
+    if (left > 0) giveWards(run, 1)
     run.events.push({ type: "cake", value, x: hero.x, y: hero.y - 90 })
     answerOddment(run, piece, at)
   },

@@ -281,8 +281,9 @@ describe("what the small ones give", () => {
     expect(spilled(jar.run)).toBeGreaterThan(10)
 
     const cup = hallWith("fullCup")
+    const { damage } = cup.run.stats
     answers.fullCup(cup)
-    expect(cup.run.hero.honey).toBeGreaterThan(0)
+    expect(cup.run.stats.damage).toBeGreaterThan(damage)
 
     const aunt = hallWith("dizzyAunt")
     answers.dizzyAunt(aunt)
@@ -305,6 +306,10 @@ describe("what the small ones give", () => {
     table.run.hero.health = 10
     answers.tableForTwo(table)
     expect(table.run.hero.health).toBeGreaterThan(10)
+
+    const full = hallWith("tableForTwo")
+    answers.tableForTwo(full)
+    expect(full.run.hero.moths).toBeGreaterThan(full.run.stats.moths)
   })
 
   it("is one foe less somewhere ahead, for the one that was let go", () => {

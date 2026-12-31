@@ -169,6 +169,7 @@ const goOn = (run: Run, bolt: Bolt, reach: number): boolean => {
   bolt.vy = (next.y / next.far) * kind.speed
   bolt.left = stepsFor(kind, reach)
   bolt.helpings -= 1
+  bolt.damage *= run.stats.helpingGrows
   return true
 }
 

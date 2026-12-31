@@ -4,7 +4,6 @@ import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { sendHome } from "@/src/sim/stepFoes"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import { upgrades } from "@/src/sim/upgrades"
 import type { Input } from "@/src/sim/input"
@@ -200,10 +199,10 @@ describe("the careless match", () => {
   })
 })
 
-describe("the third time that is a charm", () => {
+describe("the parting word", () => {
   /** Which of six swings have flown on. */
   const echoes = (level: number) => {
-    const run = wearing("thirdCharm", { level })
+    const run = wearing("partingWord", { level })
     return [1, 2, 3, 4, 5, 6].filter(() => {
       play(run, { attack: true }, 1)
       const isOver = (now: Run) => isFree(now) && now.shots.length === 0
@@ -211,13 +210,13 @@ describe("the third time that is a charm", () => {
     })
   }
 
-  it("lets every third swing fly on by itself", () => {
-    expect(echoes(1)).toEqual([3, 6])
+  it("lets every swing fly on by itself", () => {
+    expect(echoes(1)).toEqual([1, 2, 3, 4, 5, 6])
     expect(echoes(0)).toEqual([])
   })
 
   it("hits a foe that the sword doesn't reach", () => {
-    const run = wearing("thirdCharm", { level: 3, floor: "#..@.....c.....#" })
+    const run = wearing("partingWord", { level: 3, floor: "#..@.....c.....#" })
     const [foe] = foesOf(run)
     const { health } = foe
     run.hero.swings = 2
@@ -228,7 +227,7 @@ describe("the third time that is a charm", () => {
 
   it("gets farther at each level", () => {
     const ages = [1, 2, 3].map((level) => {
-      const run = wearing("thirdCharm", { level, floor: "#.@............#" })
+      const run = wearing("partingWord", { level, floor: "#.@............#" })
       run.hero.swings = 2
       play(run, { attack: true }, 1)
       playUntil(run, ({ shots }) => shots.length > 0)
@@ -391,34 +390,12 @@ describe("the magpie's hand in somebody else's pocket", () => {
     playUntil(run, isFree)
     return { run, foe, lost: health - foe.health }
   }
-  const coins = ({ rooms, at }: Run) => rooms[at].loot.length
 
-  it("hits a foe harder from behind, and spills its gold", () => {
+  it("hits a foe harder from behind", () => {
     const behind = stab(1)
     const before = stab(-1)
     expect(behind.lost).toBeGreaterThan(before.lost)
-    expect(coins(behind.run)).toBeGreaterThan(0)
-    expect(coins(before.run)).toBe(0)
     expect(stab(1, 2).lost).toBeGreaterThan(behind.lost)
-  })
-
-  it("finds each pocket full only once, even by coming back later", () => {
-    const { run, foe } = stab(1)
-    const had = coins(run)
-    const [sent] = sendHome([foe])
-    for (const again of [foe, sent]) {
-      run.rooms[run.at].foes = [again]
-      again.x = run.hero.x + 2 * CELL
-      again.facing = 1
-      again.health = 1000
-      again.mood = "rest"
-      again.moodSteps = -10_000
-      const spilled = play(run, { attack: true }, 1)
-      spilled.push(...playUntil(run, isFree))
-      expect(typesOf(spilled)).toContain("foeHit")
-      expect(typesOf(spilled)).not.toContain("pocket")
-    }
-    expect(coins(run)).toBeLessThanOrEqual(had)
   })
 })
 
@@ -429,7 +406,7 @@ describe("the upgrades in a hand that holds something it has found", () => {
     keys: Partial<Input>,
     steps: number,
   ) => {
-    const run = wield(weapon, EMPTY, { levels: { thirdCharm: 1 } })
+    const run = wield(weapon, EMPTY, { levels: { partingWord: 1 } })
     run.hero.swings = 2
     play(run, keys, steps)
     playUntil(run, ({ shots }) => shots.length > 0)
@@ -454,19 +431,6 @@ describe("the upgrades in a hand that holds something it has found", () => {
     const long = stats.windup + stats.chargeSteps + 1
     const held = flownWith("clapper", { attack: true }, long)
     expect(held.damage).toBeGreaterThan(2 * quick.damage)
-  })
-
-  it("a pretzel picks a pocket on its way home", () => {
-    const run = wield("pretzel", HALL, {
-      hero: "magpie",
-      levels: { backPocket: 1 },
-    })
-    const foe = apart(run, 2 * CELL)
-    foe.facing = -1
-    const events = play(run, { attack: true }, 1)
-    events.push(...playUntil(run, ({ hero }) => hero.thrown !== null))
-    events.push(...playUntil(run, ({ hero }) => hero.thrown === null))
-    expect(typesOf(events).filter((type) => type === "pocket")).toHaveLength(1)
   })
 
   it("her patience lasts for as long as a blow is held back", () => {

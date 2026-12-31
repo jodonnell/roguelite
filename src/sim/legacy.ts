@@ -15,7 +15,8 @@ import type { Recipe } from "./secrets/recipe"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
-import type { Upgrade } from "./upgrades/upgrade"
+import { beforeOf, branchOf, heroOf, namesIn, needOf } from "./upgrades/tree"
+import type { Branch } from "./upgrades/upgrade"
 import type { WeaponName } from "./weapons"
 import type { Left } from "./leftBehind"
 
@@ -88,29 +89,85 @@ export const createLegacy = (seed: number): Legacy => ({
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** Whether the family is ready for this upgrade, and has done what it waits for. */
-export const isOpen = (legacy: Legacy, name: UpgradeName): boolean => {
-  if (!almanacFor(legacy.family.length).has("upgrade", name)) return false
-  const { needs }: Upgrade = upgrades[name]
-  switch (needs?.type) {
-    case "lit":
-      return (legacy.levels[needs.upgrade as UpgradeName] ?? 0) >= needs.level
-    case "bosses":
-      return legacy.bosses >= needs.count
+/** How much dearer all others get by each upgrade that the family owns. */
+const DEARER = 0.03
+
+const levelIn = ({ levels }: Pick<Legacy, "levels">, name: UpgradeName) =>
+  levels[name] ?? 0
+
+/** How many lights are lit on a branch. */
+export const lightsIn = (legacy: Legacy, branch: Branch): number =>
+  namesIn(branch).reduce((sum, name) => sum + levelIn(legacy, name), 0)
+
+/** Whether all that has a last level is complete on the branch of this one. */
+const isWhole = (legacy: Legacy, name: UpgradeName) =>
+  namesIn(branchOf(name)).every(
+    (other) =>
+      upgrades[other].levels === Infinity ||
+      levelIn(legacy, other) >= upgrades[other].levels,
+  )
+
+/** Whether the family has done what an upgrade waits for. */
+/**
+ * How deep the family has been in the castle: how many of its bosses it has got past.
+ * All that opens with the depth asks here.
+ */
+export const depthOf = ({ bosses }: Pick<Legacy, "bosses">): number => bosses
+
+const isMet = (legacy: Legacy, name: UpgradeName): boolean => {
+  const need = needOf(name)
+  const before = beforeOf(name)
+  switch (need?.type) {
+    case "before":
+      return before !== null && levelIn(legacy, before) >= need.level
+    case "lights":
+      return lightsIn(legacy, branchOf(name)) >= need.count
+    case "whole":
+      return isWhole(legacy, name)
+    case "deep":
+      return depthOf(legacy) >= need.count
     case "gone":
-      return legacy.family.some(({ hero }) => hero === needs.hero)
+      return legacy.family.some(({ hero }) => hero === need.hero)
     case undefined:
       return true
   }
 }
 
+/**
+ * Whether the hen has grown the feather of this upgrade. As long as it isn't open too,
+ * it is only a dark shape.
+ */
+export const isGrown = (legacy: Legacy, name: UpgradeName): boolean => {
+  if (levelIn(legacy, name) > 0) return true
+  const before = beforeOf(name)
+  if (before) {
+    const isNext = levelIn(legacy, before) > 0
+    return isNext && (needOf(name)?.type !== "whole" || isMet(legacy, name))
+  }
+  return heroOf(name) === null || isMet(legacy, name)
+}
+
+/** Whether the family can buy it, if it has the gold. */
+export const isOpen = (legacy: Legacy, name: UpgradeName): boolean =>
+  isGrown(legacy, name) &&
+  almanacFor(legacy.family.length).has("upgrade", name) &&
+  isMet(legacy, name)
+
+/** How many other upgrades the family owns. Each of them makes this one dearer. */
+export const ownedBeside = ({ levels }: Legacy, name: UpgradeName): number =>
+  names.filter((other) => other !== name && levels[other]).length
+
+/** How much dearer it is by them, as a part of its price. */
+export const dearerBy = (legacy: Legacy, name: UpgradeName): number =>
+  ownedBeside(legacy, name) * DEARER
+
 /** The price of the next level, or null if there is none to buy now. */
 export const costOf = (legacy: Legacy, name: UpgradeName): number | null => {
   if (!isOpen(legacy, name)) return null
-  const { levels } = legacy
   const { cost, growth, levels: most } = upgrades[name]
-  const level = levels[name] ?? 0
-  return level < most ? Math.round(cost * growth ** level) : null
+  const level = levelIn(legacy, name)
+  if (level >= most) return null
+  return Math.round(cost * growth ** level * (1 + dearerBy(legacy, name)))
 }
 
 /** What the gold is enough for now, each taken alone. */
@@ -143,11 +200,20 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
   return true
 }
 
+/** Up to this price, an heir always brings home what the cheapest upgrade costs. */
+const SMALL_PRICE = 140
+
+/** What an heir is found to have had in its boots, if it hasn't got much. */
+const bootMoney = (legacy: Legacy): number => {
+  if (legacy.family.length === 0) return upgrades[FIRST_UPGRADE].cost
+  const costs = names.map((name) => costOf(legacy, name) ?? Infinity)
+  const missing = Math.min(...costs) - legacy.gold
+  return Math.min(...costs) > SMALL_PRICE ? 0 : missing
+}
+
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
-  if (legacy.family.length === 0) {
-    run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
-  }
+  run.gold = Math.max(bootMoney(legacy), run.gold)
   const {
     heir,
     gold,
@@ -184,14 +250,23 @@ export const endRun = (legacy: Legacy, run: Run) => {
 /** What the one who sets out next finds at the start, of the last that went. */
 export const leftOf = ({ family }: Legacy): Left | undefined => {
   const last = family.at(-1)
-  return last && { weapon: last.weapon ?? null, hasWon: last.hasWon }
+  const fellers = family
+    .toReversed()
+    .flatMap(({ felledBy }) => (felledBy?.type === "foe" ? felledBy.kind : []))
+  return (
+    last && {
+      weapon: last.weapon ?? null,
+      hasWon: last.hasWon,
+      grudges: [...new Set(fellers)],
+    }
+  )
 }
 
 /** A castle never has more color than this at the start: some is always lost. */
 const MOST_START_COLOR = 0.35
 /** How many upgrades it takes to get half of that, and what a boss counts for. */
-const HALFWAY = 20
-const BOSS_COUNTS_FOR = 5
+const HALFWAY = 40
+const BOSS_COUNTS_FOR = 8
 
 /** The color that a new castle has, from bosses beaten and upgrades bought. */
 export const startColorOf = ({ levels, bosses }: Legacy): number => {

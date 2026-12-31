@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/src/sim/events"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Heir } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
@@ -32,6 +33,7 @@ ${floor}
 `,
     { heir, stats: statsOf(heir, { [name]: level }) },
   )
+  run.levels = { [name]: level }
   for (const foe of foesOf(run)) {
     foe.mood = "rest"
     foe.moodSteps = -10_000

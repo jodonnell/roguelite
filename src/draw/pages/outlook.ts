@@ -4,11 +4,12 @@ import {
   affordable,
   costOf,
   goalOf,
+  isGrown,
   isOpen,
   type Legacy,
 } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import type { Atlas } from "./atlas"
+import { createPicture } from "@/src/draw/upgrades/picture"
 import { taskOf } from "./needs"
 import { CREAM, GOLD, PALE, say, SEA } from "./text"
 
@@ -24,7 +25,7 @@ type Item = Readonly<{
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-const PICTURE = 0.62
+const PICTURE = 130
 const PICTURE_ROOM = 150
 const APART = 84
 /** So much room there is for all of it. */
@@ -58,7 +59,9 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
     const under = upgrades[name].name
     items.push({ name, over, overColor: GOLD, under, part })
   }
-  const dark = names.find((name) => !isOpen(legacy, name))
+  const dark = names.find(
+    (name) => isGrown(legacy, name) && !isOpen(legacy, name),
+  )
   if (!goal && dark) {
     const under = taskOf(legacy, dark)
     const over = "Still in the dark"
@@ -67,14 +70,12 @@ const itemsOf = (legacy: Legacy, opened: readonly UpgradeName[]): Item[] => {
   return items
 }
 
-const createItem = (
-  atlas: Atlas,
-  { name, over, overColor, under, isDark, part }: Item,
-) => {
+const createItem = ({ name, over, overColor, under, isDark, part }: Item) => {
   const view = Object.assign(new Container(), { long: 0 })
-  const picture = atlas.put(view, name, PICTURE_ROOM / 2 - 12, 0)
-  picture?.scale.set(PICTURE)
-  if (picture && isDark) picture.tint = CLOSED
+  const picture = createPicture(name, PICTURE)
+  picture.x = PICTURE_ROOM / 2 - 12
+  if (isDark) picture.tint = CLOSED
+  view.addChild(picture)
   const lift = part === undefined ? 0 : -16
   const bare = { isBare: true }
   const first = say(over, PICTURE_ROOM, lift - 22, {
@@ -108,11 +109,10 @@ const createItem = (
 
 /** A line about what the family can light next, and how much is missing. */
 export const createOutlook = (
-  atlas: Atlas,
   legacy: Legacy,
   opened: readonly UpgradeName[],
 ): Container => {
-  const items = itemsOf(legacy, opened).map((item) => createItem(atlas, item))
+  const items = itemsOf(legacy, opened).map((item) => createItem(item))
   if (items.length === 0) {
     const all = say("Nothing is left to light but the way", 0, 0, {
       size: 34,

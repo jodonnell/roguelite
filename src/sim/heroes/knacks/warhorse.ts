@@ -1,7 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
-import { type Hero, startMove } from "@/src/sim/hero"
+import { canDash, type Hero, spendDash, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
@@ -221,10 +221,8 @@ export const lanceOf = ({ x, y, facing }: Hero, reach: number): Box => ({
 /** Round at once, with all the speed that it has, or back a little from a stand. */
 const useReins = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
-  if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
-  hero.dashWait = 0
-  hero.dashes -= 1
-  hero.dashRest = run.stats.dashRest
+  if (hero.dashWait === 0 || !canDash(hero, run.stats)) return
+  spendDash(hero, run.stats)
   hero.struck = []
   if (isGalloping(state)) {
     setPhase(state, "wheel")

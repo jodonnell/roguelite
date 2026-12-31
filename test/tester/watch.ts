@@ -8,6 +8,7 @@ import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
 import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
@@ -46,13 +47,14 @@ const DEEP = 1
 /** Seven stars, once all of them are awake, for whoever gets more than others too. */
 const PAID_BY_STARS = 7 * 11 * 4
 
-/** What a trap pays: for each heap under a rug, and for the song of a choir. */
-const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
-  prize: 22,
-  solved: 120,
+/** What a trap pays: for each heap under a rug, each blow on a wagon, and the song of a choir. */
+const PAID_BY_TRAPS: Partial<
+  Record<TrapName, Partial<Record<TrapAct, number>>>
+> = {
+  rug: { prize: 22 },
+  express: { prize: 18 },
+  choir: { solved: 120 },
 }
-/** What the train loses at each blow, which is less than what lies under a rug. */
-const PAID_BY_TRAIN = 18
 
 /** Whether there is a slope in or right next to a body. */
 const isAtSlope = (body: Body, grid: Grid) => {
@@ -266,13 +268,9 @@ export const watch = (run: Run) => {
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
-      if (event.type === "pocket") gold += event.value
       if (event.type === "folk") gold += event.gold
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
-      }
-      if (event.type === "upgrade" && event.what === "pays") {
-        gold += paid(run, room, run.stats.roomPay)
       }
       if (event.type === "furniture" && event.what === "shakes") {
         shaken += paid(run, room, PROPS.jar.gold * MOST_JARS)
@@ -280,10 +278,8 @@ export const watch = (run: Run) => {
       if (event.type === "furniture" && event.what === "all") {
         shaken += PAID_BY_STARS
       }
-      if (event.type === "trap") {
-        const isTrain = event.trap === "express" && event.act === "prize"
-        gold += isTrain ? PAID_BY_TRAIN : (PAID_BY_TRAPS[event.act] ?? 0)
-      }
+      if (event.type === "trap")
+        gold += PAID_BY_TRAPS[event.trap]?.[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }

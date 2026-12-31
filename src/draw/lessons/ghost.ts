@@ -37,7 +37,7 @@ const SMALL = 0.72
 export const OVER_SILL = 14
 
 /** The edges on all that can be stood on, which say as in the game what is solid. */
-const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
+export const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
   const shapes: Glass[number][] = []
   const kindAt = (column: number, row: number) => {
     const cell = cellAt(grid, column, row)
@@ -106,6 +106,16 @@ const createStand = ({ weapon, x, y }: Stand) => {
   return view
 }
 
+/** What is held in each step of it. */
+export const inputsOf = (beats: Lesson["beats"]): readonly Input[] =>
+  beats.flatMap(([steps, ...keys]) => {
+    const held = Object.assign(
+      { ...NO_INPUT },
+      ...keys.map((key) => ({ [key]: true })),
+    )
+    return Array.from({ length: steps }, () => held as Input)
+  })
+
 /** Somebody who shows a lesson, by the same rules as those of the game. */
 export const createGhost = (lesson: Lesson) => {
   const run = createStageOf(lesson)
@@ -124,14 +134,7 @@ export const createGhost = (lesson: Lesson) => {
   const { size = SMALL } = lesson
   view.scale.set(size)
   view.position.set(-NARROW / 2, (CELL - high) * size - OVER_SILL)
-  const beats = lesson.beats.flatMap(([steps, ...keys]) => {
-    const input: Input = { ...NO_INPUT }
-    const held = Object.assign(
-      { ...input },
-      ...keys.map((key) => ({ [key]: true })),
-    )
-    return Array.from({ length: steps }, () => held as Input)
-  })
+  const beats = inputsOf(lesson.beats)
   let at = 0
   let hero: HeroFigure | null = null
   let stand: Container | null = null

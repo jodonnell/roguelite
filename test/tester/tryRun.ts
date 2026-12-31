@@ -52,7 +52,8 @@ const levelsFor = (keeper: { random: number }): Levels => {
   const share = draw(keeper, 5)
   const levels: Levels = {}
   for (const name of Object.keys(upgrades) as UpgradeName[]) {
-    const most = upgrades[name].levels
+    // Some upgrades have no last level.
+    const most = Math.min(upgrades[name].levels, 12)
     // Some have none of them, some have all, and most have a few.
     levels[name] = share === 0 ? 0 : share === 4 ? most : draw(keeper, most + 1)
   }

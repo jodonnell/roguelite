@@ -455,6 +455,12 @@ describe("her upgrades", () => {
     expect(hit(1)).toHaveLength(2)
     expect(hit(2)).toHaveLength(3)
   })
+
+  it("make them hit harder each time, in the end", () => {
+    const [first, second, third] = damageWith({ secondHelpings: 3 }, [5, 7, 9])
+    expect(second).toBeGreaterThan(first)
+    expect(third).toBeGreaterThan(second)
+  })
 })
 
 it("is frail, and floats", () => {

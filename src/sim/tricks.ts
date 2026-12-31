@@ -5,20 +5,16 @@ import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
 import { blowStats } from "./hero"
 import { hasPointed } from "./heroes/knacks/bees/order"
-import { spillGold } from "./loot"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
 import { returnShot } from "./shotWays"
 import { sendFireflies } from "./spell"
 import type { Run } from "./state"
 import { usualDamage } from "./stats"
-import { kindOf } from "./stepFoes"
 import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
 import { hitAround, middleOf, show } from "./tricks/around"
-import { breakPot, holdFast } from "./tricks/honey"
-import { endHops } from "./tricks/hops"
-import { biteWithCoins, payRoom } from "./tricks/purse"
+import { holdFast } from "./tricks/honey"
 
 /*
  * What the upgrades add to a fight that no hero can do by itself. Each does nothing
@@ -26,13 +22,9 @@ import { biteWithCoins, payRoom } from "./tricks/purse"
  */
 
 const HELM_REACH = 250
-/** How far the porridge splashes. */
-const SCALD_REACH = 230
 const SHELL_REACH = 340
 const KICK_UNDER = 150
 const KICK_ASIDE = 34
-/** What falls out of a pocket, as a part of what the foe leaves in the end. */
-const POCKET_PART = 0.4
 /** For how long one has to stand still, and what still counts as that. */
 export const CALM_STEPS = 40
 const STILL_SPEED = 1
@@ -132,10 +124,15 @@ export const isCutting = (run: Run) => {
   return (hero.move === "swing" && hero.moveSteps === windup) || hasPointed(run)
 }
 
-/** Lets every third swing fly on by itself. */
+/** Lets some swings fly on by themselves, or all of them. */
 const flyOn = (run: Run) => {
   const { hero, stats } = run
-  if (!isCutting(run) || stats.charm === 0 || hero.swings % 3 !== 0) return
+  if (
+    !isCutting(run) ||
+    stats.charm === 0 ||
+    hero.swings % stats.charmEvery !== 0
+  )
+    return
   launch(run, {
     look: "charm",
     isFriendly: true,
@@ -183,19 +180,6 @@ const calmDown = (run: Run) => {
   events.push({ type: "calm", x: hero.x, y: hero.y })
 }
 
-/** Lets the gold fall out of a foe's pocket, if nobody has been there before. */
-const pick = (run: Run, foe: Foe) => {
-  if (foe.isPicked) return
-  foe.isPicked = true
-  const y = foe.y - foe.height / 2
-  const gold = kindOf(foe.kind).gold * POCKET_PART
-  const value = spillGold(run, gold, foe.x, y)
-  run.events.push({ type: "pocket", x: foe.x, y, value })
-  if (!run.stats.pocketDash) return
-  run.hero.dashRest = 0
-  run.hero.dashes = run.stats.dashes
-}
-
 /** What a blow of the hero's takes from this foe, with all that adds to it. */
 export const blowOn = (
   run: Run,
@@ -205,7 +189,6 @@ export const blowOn = (
 ): number => {
   const { hero, stats } = run
   const isBehind = stats.backstab > 0 && direction === foe.facing
-  if (isBehind) pick(run, foe)
   const patience = hero.meantSteps > 0 ? stats.patience : 0
   const risen = hero.hasRisen ? stats.leaven : 0
   const behind = isBehind ? stats.backstab : 0
@@ -243,28 +226,16 @@ const burstOut = (run: Run) => {
   if (owed.length === 0) return
   hero.owed = []
   if (run.ending) return
-  if (owed.includes("scald")) {
-    show(run, "porridge", "scald", middleOf(hero), SCALD_REACH)
-    hitAround(run, SCALD_REACH, usualDamage(stats) * stats.scald)
-  }
   if (owed.includes("shell")) {
     show(run, "spareEgg", "shell", middleOf(hero), SHELL_REACH)
     hitAround(run, SHELL_REACH, usualDamage(stats) * stats.shellDamage)
   }
-  if (owed.includes("pot")) breakPot(run)
-}
-
-/** What comes after all blows of a step. */
-export const settleTricks = (run: Run) => {
-  payRoom(run)
 }
 
 export const stepTricks = (run: Run) => {
   burstOut(run)
-  biteWithCoins(run)
   settleDough(run)
   kick(run)
-  endHops(run)
   calmDown(run)
   flyOn(run)
   shakeJar(run)

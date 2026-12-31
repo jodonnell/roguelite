@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Heir } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
@@ -151,13 +152,11 @@ describe("somebody else's pocket", () => {
       play(run, { spell: true }, 1)
       playUntil(run, isFree)
       const { health } = foe
-      const events = play(run, { attack: true }, 1)
-      events.push(...playUntil(run, isFree))
-      const isPicked = events.some(({ type }) => type === "pocket")
-      return { lost: health - foe.health, isPicked }
+      play(run, { attack: true }, 1)
+      playUntil(run, isFree)
+      return health - foe.health
     }
-    expect(stab(1).isPicked).toBe(true)
-    expect(stab(1).lost).toBeGreaterThan(stab(0).lost)
+    expect(stab(1)).toBeGreaterThan(stab(0))
   })
 })
 

@@ -2,17 +2,18 @@ import type { Upgrade } from "./upgrade"
 
 export const fireflyJar: Upgrade = {
   name: "Jar With a Loose Lid",
-  blurb: "Swing, and a firefly gets out now and then. They know the way.",
+  does: "Fireflies fly out as you swing.",
+  joke: "They know the way, and they know everybody.",
   brings: [
     "One firefly at a time.",
-    "Two at a time.",
-    "Three at a time, and each flies on to a second foe.",
+    "Two fireflies at a time.",
+    "Three, and each flies on to a second enemy.",
   ],
-  feather: 6,
+  branch: "finds",
+  place: 1,
   levels: 3,
-  cost: 420,
-  growth: 2.4,
-  needs: { type: "bosses", count: 1 },
+  cost: 300,
+  growth: 1.5,
   change(stats, level) {
     stats.strays = level
     if (level >= 3) stats.strayHelpings = 1
