@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { Legacy } from "@/src/sim/legacy"
 import { foes } from "@/src/sim/foes"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import type { Run } from "@/src/sim/state"
 import { smooth } from "../between"
 import { STAGE_WIDTH } from "../stage"
@@ -12,6 +13,8 @@ const COMES = 14
 const GOES = 20
 /** Its name is said once in a run, and the family is told once what to do. */
 const STAYS = { name: 70, line: 150 }
+/** From so near it is in the picture, and one sees whose name that is. */
+const IN_SIGHT = { x: 900, y: 520 }
 const LINE = "It smells gold. Run."
 
 /** Says who it is as it comes in for the first time, over all that goes on. */
@@ -31,6 +34,10 @@ export const createArrival = () => {
   let steps = Infinity
   let shown: Run | null = null
   let hasSaid = false
+  const isInSight = ({ hero, hunter }: Run) =>
+    !!hunter &&
+    Math.abs(hunter.foe.x - hero.x) < IN_SIGHT.x &&
+    Math.abs(hunter.foe.y - hero.y) < IN_SIGHT.y
   return {
     view,
     step(run: Run) {
@@ -41,10 +48,7 @@ export const createArrival = () => {
       }
       shown = run
       steps += 1
-      const comes = run.events.some(
-        (event) => event.type === "hunter" && event.what === "comes",
-      )
-      if (comes && !hasSaid && run.hunter?.mood === "hunts") {
+      if (!hasSaid && isHuntedHere(run) && isInSight(run)) {
         hasSaid = true
         steps = 0
       }

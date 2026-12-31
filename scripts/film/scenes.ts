@@ -336,6 +336,7 @@ const bringNear = (run: Run, away: number) => {
 const hunted = ({
   seed = 3,
   press = () => ({}),
+  stage,
   before,
   after,
   steps = 300,
@@ -343,6 +344,8 @@ const hunted = ({
 }: Readonly<{
   seed?: number
   press?: Press
+  /** What there is from the first step on, and what is changed as the film begins. */
+  stage?: (run: Run) => void
   before?: (run: Run) => void
   after?: (at: number, run: Run) => void
   steps?: number
@@ -355,6 +358,7 @@ const hunted = ({
   for (const { to } of run.castle.rooms[run.at].exits) {
     run.rooms[to].isVisited = true
   }
+  stage?.(run)
   const waitsFor = () => isIn && huntOf(run).room !== run.at
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
@@ -399,10 +403,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "hunter-nears": () =>
     hunted({
       steps: 420,
-      before(run) {
-        const { foe, room } = huntOf(run)
+      stage(run) {
+        const hunter = huntOf(run)
+        const { foe, room } = hunter
+        // The hero has just come in by the door behind which it is.
+        const { exits } = run.castle.rooms[run.at]
+        const { door } = exits.find(({ to }) => to === room) ?? exits[0]
+        enterRoom(run, run.at, door)
         const away = farthestFrom(run.rooms[room].grid, foe)
-        Object.assign(foe, { x: away.x, y: away.y + foe.height / 2 })
+        const part = 0.3
+        const x = foe.x + (away.x - foe.x) * part
+        Object.assign(foe, { x, y: away.y + foe.height / 2 })
+        hunter.hasSeen = false
+      },
+      // Whoever goes a few steps sees the door that one came by.
+      press: (at, run) => {
+        const isLeft =
+          run.hero.x < (run.rooms[run.at].grid[0].length * CELL) / 2
+        return at < 30 ? { right: isLeft, left: !isLeft } : {}
       },
     }),
   "hunter-fights": () =>
@@ -422,6 +440,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       before(run) {
         bringNear(run, 70)
         huntOf(run).foe.health = 1
+        huntOf(run).fresh = 1
       },
       press: (at, run) => {
         const { foe } = huntOf(run)

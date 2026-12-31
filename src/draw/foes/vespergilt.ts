@@ -380,17 +380,19 @@ const sail = (way: 1 | -1): Glass => {
     [8, 0, 46, -20, 74, 34],
     [8, 4, 30, -8, 38, 34],
   ]
+  const cuts = alongLines(at([58, -60, 74, 50]), at([92, -60, 113, 40]))
   return [
     {
       points: at([
         0, -16, 26, -30, 62, -46, 104, -42, 148, -18, 126, -8, 113, 26, 92, 10,
         74, 38, 56, 16, 38, 37, 24, 16, 2, 26,
       ]),
-      colors: [PLUM, "#5c2a94", "#3f1a70"],
-      light: 1.35,
+      // Their tips are of leaf gold, so that one knows this bat from afar.
+      colors: [PLUM, "#6a34a8", LINING],
+      light: 1.5,
       outer: 6,
       inner: 2.6,
-      cut: alongLines(at([58, -60, 74, 50]), at([92, -60, 113, 40])),
+      cut: (x, y) => (way > 0 ? 2 - cuts(x, y) : cuts(x, y)),
       painted: {
         deep: PLUM_DEEP,
         high: PLUM_LIGHT,

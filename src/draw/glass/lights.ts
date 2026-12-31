@@ -99,9 +99,9 @@ export const createLights = () => {
       const hunter = run.rooms[run.at].foes.filter(isHunter).map((foe) => ({
         x: foe.x,
         y: foe.y - foe.height / 2,
-        reach: 340,
+        reach: 430,
         color: GILT,
-        strength: 0.9,
+        strength: 1.4,
       }))
       const nearLamps = lamps.toSorted((a, b) => farFrom(a) - farFrom(b))
       const left = castleLight(run)
