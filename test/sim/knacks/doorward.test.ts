@@ -132,6 +132,21 @@ describe("a door that is carried along", () => {
       expect(burst(1)).toBeGreaterThan(burst(0))
     })
 
+    it("through any ward, but only when it is wound up all the way", () => {
+      const burstAt = (turns: number) => {
+        const run = facing()
+        const [foe] = foesOf(run)
+        press(run)
+        doorOf(run)!.turns = turns
+        foe.x = run.hero.x + 100
+        foe.isWarded = true
+        press(run)
+        return foe.health
+      }
+      expect(burstAt(MOST_TURNS - 1)).toBe(1000)
+      expect(burstAt(MOST_TURNS)).toBeLessThan(1000)
+    })
+
     it("but not while a blow throws him about", () => {
       const run = facing("#......@.........#")
       press(run)

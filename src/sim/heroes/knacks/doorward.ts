@@ -37,6 +37,8 @@ export type DoorwardKnack = {
   of: "doorward"
   /** Where he has set it down, if he has. */
   door: Door | null
+  /** It was wound up all the way when he last came out of it. */
+  wasWound: boolean
 }
 
 export const MOST_TURNS = 5
@@ -108,6 +110,7 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   // Whoever looks where he was sees him gone.
   tell(run, "leave", 0, hero)
   takeDoor(state, run)
+  state.wasWound = turns === MOST_TURNS
   Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: -HOP })
   hero.isGrounded = false
   hero.isJumping = false
@@ -128,7 +131,7 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
 }
 
 export const doorward: Knack<DoorwardKnack> = {
-  create: () => ({ of: "doorward", door: null }),
+  create: () => ({ of: "doorward", door: null, wasWound: false }),
 
   step(state, run) {
     const { hero } = run
@@ -141,6 +144,11 @@ export const doorward: Knack<DoorwardKnack> = {
     startMove(hero, "free")
     if (door) comeOut(state, run, door)
     else setDown(state, run)
+  },
+
+  // Nothing keeps out a door that is wound up all the way.
+  strike({ wasWound }, _, blow) {
+    if (blow.kind === "knack" && wasWound) blow.isMighty = true
   },
 
   // Each blow of the key that lands winds up the door, wherever it is.
