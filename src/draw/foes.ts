@@ -136,11 +136,11 @@ export const createFoesView = (flashes: Flashes): FoesView => {
    * before them. Few runs have more than some of the champions.
    */
   const prepare = ({ rooms, at }: Run) => {
-    const others = rooms.filter((_, i) => i !== at)
-    for (const { foes } of [rooms[at], ...others]) {
+    for (const [i, { foes }] of rooms.entries()) {
       for (const foe of foes) {
-        preloadGlass(picturesOf(glassOf(foe)), true)
-        preloadHalos(glowingOf(glassOf(foe)))
+        const glass = glassOf(foe)
+        preloadGlass(picturesOf(glass), i === at ? "first" : "soon")
+        preloadHalos(glowingOf(glass))
       }
     }
   }

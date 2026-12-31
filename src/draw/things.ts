@@ -3,12 +3,16 @@ import type { Loot } from "@/src/sim/loot"
 import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
+import { arePainted, preloadGlass } from "./glass/part"
 import { createCrowd } from "./things/crowd"
 import { lootGlass } from "./things/loot"
 import { propGlass } from "./things/props"
 
 type ThingsView = Readonly<{
   view: Container
+  /** Has what lies in the room painted, and tells whether it is. */
+  prepare: (run: Run) => void
+  isReady: (run: Run) => boolean
   draw: (run: Run, alpha: number) => void
 }>
 
@@ -22,10 +26,11 @@ export const createThingsView = (): ThingsView => {
     ...Object.values(lootGlass),
   ])
 
-  const drawProp = ({ kind, id, x, y }: Prop) => {
+  const glassOf = ({ kind, id }: Prop) => {
     const looks = propGlass[kind]
-    crowd.put(looks[id % looks.length], { x, y })
+    return looks[id % looks.length]
   }
+  const glassesIn = ({ rooms, at }: Run) => rooms[at].props.map(glassOf)
 
   const drawLoot = (loot: Loot, alpha: number) => {
     const { x, y } = placeOf(loot, alpha)
@@ -45,9 +50,11 @@ export const createThingsView = (): ThingsView => {
 
   return {
     view: crowd.view,
+    prepare: (run) => preloadGlass(glassesIn(run), "first"),
+    isReady: (run) => arePainted(glassesIn(run)),
     draw(run, alpha) {
       const { props, loot } = run.rooms[run.at]
-      for (const prop of props) drawProp(prop)
+      for (const prop of props) crowd.put(glassOf(prop), prop)
       for (const one of loot) drawLoot(one, alpha)
       crowd.finish()
     },

@@ -4,7 +4,7 @@ import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
 import { piecesAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
-import { preloadGlass } from "./glass/part"
+import { arePainted, preloadGlass } from "./glass/part"
 import { furnitureLooks } from "./furniture/index"
 import type { FurnitureFigure } from "./furniture/figure"
 
@@ -13,6 +13,8 @@ type FurnitureView = Readonly<{
   front: Container
   /** Has painted what is near, also before the run begins. */
   prepare: (run: Run) => void
+  /** Whether all that stands in the room is painted. */
+  isReady: (run: Run) => boolean
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
   lights: () => readonly Light[]
@@ -43,15 +45,20 @@ export const createFurnitureView = (): FurnitureView => {
     }
     prepare(run)
   }
+  /** All that can be seen of what stands in a room. */
+  const glassesIn = (run: Run, room: number) => {
+    const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
+      furniture?: Record<number, keyof typeof furnitureLooks>
+    }
+    return Object.values(furniture).flatMap(
+      (kind) => furnitureLooks[kind].glasses,
+    )
+  }
   /** What stands here and behind the doors is painted before the hero gets there. */
   const prepare = (run: Run) => {
+    preloadGlass(glassesIn(run, run.at), "first")
     for (const { room } of piecesAround(run, 1)) {
-      const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
-        furniture?: Record<number, keyof typeof furnitureLooks>
-      }
-      for (const kind of Object.values(furniture)) {
-        preloadGlass(furnitureLooks[kind].glasses, true)
-      }
+      preloadGlass(glassesIn(run, room), "soon")
     }
   }
 
@@ -59,6 +66,7 @@ export const createFurnitureView = (): FurnitureView => {
     view,
     front,
     prepare,
+    isReady: (run) => arePainted(glassesIn(run, run.at)),
     step(run) {
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)

@@ -127,13 +127,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
+  /** What a run begins with, the most important first. Nothing of it is seen half done. */
+  const seenFirst = [room, hero, furniture, things, foes]
   /** For how long the screen has been seen, in seconds. */
   let seenFor = 0
   const isWaiting = (screen: Screen) =>
     screen.name === "run" &&
     screen.run.step === 0 &&
     !(seenScreen === "run" && seenFor >= MOST_WAIT) &&
-    ![room, hero, foes].every(({ isReady }) => isReady(screen.run))
+    !seenFirst.every(({ isReady }) => isReady(screen.run))
   let seenScreen: Screen["name"] | null = null
 
   return {
@@ -175,15 +177,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         seenFor = 0
         const next = screen.name === "run" ? screen.run : game.foresee()
         if (next) {
-          room.prepare(next)
-          hero.prepare(next)
-          foes.prepare(next)
-          furniture.prepare(next)
+          for (const { prepare } of seenFirst) prepare(next)
         }
       }
       room.load()
       sendNext(app.renderer)
-      paintAhead(app.renderer)
+      paintAhead(app.renderer, isWaiting(screen))
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       seenFor += seconds

@@ -17,7 +17,7 @@ import {
   type Pieces,
 } from "./paintPart"
 import { createPartPainter } from "./partPainter"
-import { createPreloader } from "./preloader"
+import { createPreloader, type When } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
 
@@ -76,9 +76,9 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
-/** Has pictures painted that will be needed later, or soon. */
-export const preloadGlass = (pictures: readonly Glass[], isSoon = false) => {
-  for (const glass of pictures) preloader.want(glass, undefined, isSoon)
+/** Has pictures painted that will be needed at some time. */
+export const preloadGlass = (pictures: readonly Glass[], when?: When) => {
+  for (const glass of pictures) preloader.want(glass, undefined, when)
 }
 
 export const arePainted = (pictures: readonly Glass[]) =>
@@ -88,15 +88,17 @@ export const arePainted = (pictures: readonly Glass[]) =>
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
-/** What this may take of a frame. */
+/** What this may take of a frame, and when all waits for it anyway. */
 const WORK_MS = 4
+const WAITING_MS = 24
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer) => {
+export const paintAhead = (to: Renderer, isWaiting: boolean) => {
   renderer = to
+  const ms = isWaiting ? WAITING_MS : WORK_MS
   // Glows are soon made, and a warning needs them.
-  makeHalosAhead(to, WORK_MS / 2)
-  preloader.work(WORK_MS)
+  makeHalosAhead(to, ms / 2)
+  preloader.work(ms)
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

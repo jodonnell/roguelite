@@ -1,11 +1,16 @@
 import type { Pieces } from "./paintPart"
 
+/** When something is needed that isn't seen yet. "first" is when all waits for it. */
+export type When = "later" | "soon" | "first"
+const URGENCY = { later: 0, soon: 1, first: 4 }
+const SEEN_URGENCY = 2
+
 type Preloader<Key, Result> = Readonly<{
   /**
    * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that has none. What is needed soon goes before the rest.
+   * goes before all that has none, but for what is wanted "first".
    */
-  want: (key: Key, onDone?: (result: Result) => void, isSoon?: boolean) => void
+  want: (key: Key, onDone?: (result: Result) => void, when?: When) => void
   /** Whether it is made. */
   has: (key: Key) => boolean
   /** Works for about this many milliseconds, if there is anything to do. */
@@ -16,7 +21,7 @@ type Job<Key, Result> = {
   key: Key
   pieces: Pieces<Result>
   waiting: ((result: Result) => void)[]
-  isSoon: boolean
+  when: When
   /** Another thread is at it. */
   isAway: boolean
 }
@@ -35,25 +40,26 @@ export const createPreloader = <Key, Result>(
   const made = new Map<Key, Result>()
   let jobs: Job<Key, Result>[] = []
 
-  const urgencyOf = ({ waiting, isSoon }: Job<Key, Result>) =>
-    waiting.length > 0 ? 2 : isSoon ? 1 : 0
+  const urgencyOf = ({ waiting, when }: Job<Key, Result>) =>
+    URGENCY[when] + (waiting.length > 0 ? SEEN_URGENCY : 0)
 
   return {
-    want(key, onDone, isSoon = false) {
+    want(key, onDone, when = "later") {
       const known = made.get(key)
       if (known !== undefined) return onDone?.(known)
       const job = jobs.find((other) => other.key === key) ?? {
         key,
         pieces: make(key),
         waiting: [],
-        isSoon: false,
+        when,
         isAway: false,
       }
       if (!jobs.includes(job)) jobs.push(job)
       if (onDone) job.waiting.push(onDone)
-      if (isSoon) job.isSoon = true
+      if (URGENCY[when] > URGENCY[job.when]) job.when = when
       // Those that are as urgent as each other keep their order.
-      if (onDone || isSoon) jobs.sort((a, b) => urgencyOf(b) - urgencyOf(a))
+      if (onDone || when !== "later")
+        jobs.sort((a, b) => urgencyOf(b) - urgencyOf(a))
     },
     has: (key) => made.has(key),
     work(ms) {

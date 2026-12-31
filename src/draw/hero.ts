@@ -109,7 +109,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     far,
     gauge,
-    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
+    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), "first"),
     isReady: (run) => arePainted(picturesOf(glassOf(run))),
     step(run) {
       const { figure, knack } = show(run)
