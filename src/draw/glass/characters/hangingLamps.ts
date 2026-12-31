@@ -12,15 +12,16 @@ const ROSE = { x: at(16), y: at(5) }
 /** Where each flight begins, which way it goes up, and in how many steps of 3 cells. */
 const FLIGHTS = [
   { x: 28, y: 50, way: -1, count: 7 },
-  { x: 4, y: 41, way: 1, count: 7 },
-  { x: 28, y: 32, way: -1, count: 7 },
+  { x: 4, y: 41, way: 1, count: 4 },
   { x: 4, y: 23, way: 1, count: 7 },
   { x: 28, y: 14, way: -1, count: 4 },
 ] as const
 const LANDINGS = [
   [1, 7, 43],
-  [25, 31, 34],
-  [1, 7, 25],
+  [1, 5, 36],
+  [23, 31, 34],
+  [26, 31, 27],
+  [1, 9, 25],
   [25, 31, 16],
 ] as const
 /** Out from under a lamp to the wall that it hangs on. */
@@ -67,6 +68,75 @@ const flight = (
     ...BRASS,
     light: 0.46,
   })
+}
+
+/** What the lamplighter put up where the stair fell: poles on the steps below, and boards. */
+const SCAFFOLD = [
+  { from: 17, to: 21, boards: [36, 31], feet: [47.4, 48.6] },
+  { from: 11, to: 15, boards: [28], feet: [39.2, 38.2] },
+] as const
+const WOOD = { colors: ["#8a6648", "#96704e", "#7c5a42"], light: 0.44 }
+
+const scaffold = (
+  cut: Cutter,
+  { from, to, boards, feet }: (typeof SCAFFOLD)[number],
+) => {
+  const [left, right] = [from + 0.5, to - 0.5]
+  const top = Math.min(...boards)
+  const low = Math.min(...feet)
+  for (let y = top + 0.4; y + 3.4 < low; y += 3.6) {
+    beam(cut, [left, y + 3.4, right, y], 0.13, WOOD)
+    beam(cut, [left, y, right, y + 3.4], 0.13, WOOD)
+  }
+  beam(cut, [left, feet[0], left, top - 0.7], 0.26, WOOD)
+  beam(cut, [right, feet[1], right, top - 0.7], 0.26, WOOD)
+  for (const y of boards) {
+    board(cut, [from, y, to - from, 0.42], { ...WOOD, light: 0.58 })
+    // Rope, where they are tied
+    for (const x of [left, right]) {
+      board(cut, [x - 0.22, y + 0.42, 0.44, 0.4], {
+        colors: ["#b09a70"],
+        light: 0.5,
+      })
+    }
+  }
+}
+
+/** Where the stair broke off: stumps of its steps, and the shape of it on the wall. */
+const broken = (cut: Cutter) => {
+  cut(cells([16, 38.4, 17.1, 37.9, 16.6, 38.8, 17.5, 39.4, 16, 39.9]), {
+    colors: STAIR.colors,
+    light: 0.42,
+    unlit: 0.72,
+    cut: bricks(40, 30, 2),
+    lead: 5,
+  })
+  for (const [x, y, way] of [
+    [24.8, 33.9, -1],
+    [9, 25.3, 1],
+  ]) {
+    cut(
+      cells([
+        x,
+        y + 0.3,
+        x + way * 1.1,
+        y + 0.6,
+        x + way * 0.7,
+        y + 1.1,
+        x + way * 1.4,
+        y + 1.7,
+        x - way * 0.6,
+        y + 1.9,
+      ]),
+      {
+        colors: STAIR.colors,
+        light: 0.38,
+        unlit: 0.72,
+        cut: bricks(44, 30, 3),
+        lead: 5,
+      },
+    )
+  }
 }
 
 /** Windows that go up with the stair. Each has an evening of its own behind it. */
@@ -159,6 +229,8 @@ export const hangingLamps: Character = {
       cut: strips(0, 150),
       lead: 6,
     })
+    for (const one of SCAFFOLD) scaffold(cut, one)
+    broken(cut)
     for (const one of FLIGHTS) flight(cut, one)
     for (const [from, to, y] of LANDINGS) {
       board(cut, [from, y, to - from, 0.5], { ...STAIR, light: 0.52 })

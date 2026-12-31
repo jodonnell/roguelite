@@ -224,6 +224,31 @@ export const honeyCellar: Character = {
       })
     }
     bees(cut)
+    // One of the plugs gave way long ago. What came out of it lies there still.
+    cut(hexagon(4.6, 25.4, 0.62), {
+      colors: ["#e8a83a", "#d8942c"],
+      light: 0.6,
+      unlit: 0.8,
+      cut: fan(at(4.6), at(25.4), 6),
+      lead: 6,
+    })
+    cut(hexagon(4.6, 25.4, 0.36), {
+      colors: ["#4a2a24"],
+      light: 0.3,
+      lead: 4,
+    })
+    cut(limb(cells([4.6, 25.6, 4.65, 26.8, 4.6, 27.9]), [13, 9, 16]), {
+      colors: HONEY,
+      light: 0.6,
+      unlit: 0.76,
+      lead: 4,
+    })
+    cut(ellipse(at(4.6), at(27.95), 128, 14, 24), {
+      colors: HONEY,
+      light: 0.58,
+      unlit: 0.76,
+      lead: 4,
+    })
     // The queen's cell shines through its wax to all sides.
     cut(hexagon(16, 18, 5.2), {
       colors: ["#e0a038", "#ecb44c", "#d49030", "#f0c468"],

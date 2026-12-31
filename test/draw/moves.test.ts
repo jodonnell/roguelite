@@ -1,5 +1,6 @@
 import { createPoser } from "@/src/draw/pose"
 import {
+  aim,
   aimOf,
   type HeroNumber,
   type HeroPose,
@@ -142,5 +143,16 @@ describe("the weapon", () => {
     expect(looks * LENGTH).toBeLessThan(-down.weaponY + 15)
     const low = { ...down, weaponY: 0 }
     expect(weaponLengthOf(low, LENGTH, HIP)).toBeGreaterThan(0.2)
+  })
+})
+
+describe("a knack", () => {
+  it("has moves of its own, which come before all but a hit and the end", () => {
+    const run = runIn(FLOOR)
+    const own = aim("own", 5, (part) => part, { lean: 1 })
+    const moves = { ...MOVES, knack: () => own }
+    expect(aimOf(run, clock, moves)).toBe(own)
+    run.hero.move = "hurt"
+    expect(aimOf(run, clock, moves).key).toBe("hurt")
   })
 })

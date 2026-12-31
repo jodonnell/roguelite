@@ -61,22 +61,57 @@ const throne = (cut: Cutter) => {
       lead: 5.5,
     })
   }
-  // On the left it has a stair of carved leaves, for a page with a duster.
-  for (const [from, to, y] of [
-    [5, 9, 25],
-    [3, 7, 22],
-    [6, 9, 19],
-  ]) {
-    const foot = from < 5 ? 1 : 8
-    cut(cells([from + 0.2, y + 0.3, to - 0.2, y + 0.3, foot, y + 2.4]), {
-      colors: THRONE.colors,
-      light: 0.36,
-      unlit: 0.7,
-      cut: fan(at(foot), at(y + 2.4), 22),
-      lead: 5,
+}
+
+/** His sword stands on its point beside him. It has been too heavy for a while now. */
+const sword = (cut: Cutter) => {
+  cut(cells([4.3, 22.8, 6.7, 22.8, 6.5, 32, 5.5, 34, 4.5, 32]), {
+    colors: STEEL,
+    light: 0.5,
+    unlit: 0.72,
+    cut: (x, y) => (x < at(5.5) ? 0 : 1) + Math.floor(y / 150) * 2,
+    lead: 7,
+  })
+  // Grip and pommel: a lion that has bitten into something hard
+  board(cut, [5.05, 19.4, 0.9, 2.8], { colors: THRONE.colors, light: 0.46 })
+  cut(ellipse(at(5.5), at(19.9), 74, 54, 20), {
+    colors: BRASS.colors,
+    light: 0.48,
+    unlit: 0.72,
+    cut: fan(at(5.5), at(19.9), 10),
+    lead: 6,
+  })
+  for (const way of [-1, 1]) {
+    cut(ellipse(at(5.5 + way * 0.42), at(19.85), 8, 9, 10), {
+      colors: DEEP,
+      light: 0.2,
+      lead: 2,
     })
-    board(cut, [from, y, to - from, 0.4], { ...THRONE, light: 0.5 })
+    // The guard gets thicker to its ends, which are paws.
+    cut(ellipse(at(5.5 + way * 2.95), at(22.6), 34, 34, 16), {
+      ...BRASS,
+      light: 0.5,
+      lead: 6,
+    })
   }
+  board(cut, [4, 19, 3, 0.4], { ...BRASS, light: 0.58 })
+  board(cut, [2, 22, 7, 0.5], { ...BRASS, light: 0.58 })
+  // His shield leans on the throne, with a hedgehog on it.
+  cut(cells([7, 25, 11, 25, 11, 28.4, 9.8, 31, 9, 31.8, 8.2, 31, 7, 28.4]), {
+    colors: ["#3e6a86", "#4a7690", "#36607c"],
+    light: 0.44,
+    unlit: 0.72,
+    cut: fan(at(9), at(28), 12),
+    lead: 7,
+  })
+  cut(
+    cells([
+      7.8, 28.9, 8, 28, 8.2, 28.2, 8.4, 27.4, 8.7, 27.9, 9, 27.1, 9.3, 27.9,
+      9.7, 27.5, 9.7, 28.2, 10.3, 28.7, 9.8, 28.95,
+    ]),
+    { ...BRASS, light: 0.54, cut: strips(1.4, 26), lead: 4 },
+  )
+  board(cut, [7, 25, 4, 0.4], { ...BRASS, light: 0.58 })
 }
 
 const knight = (cut: Cutter) => {
@@ -304,6 +339,7 @@ export const guardedHoard: Character = {
       )
     }
     throne(cut)
+    sword(cut)
     heap(cut, 4.6, 3.4, 1.5)
     heap(cut, 16, 3, 1.1)
     heap(cut, 28.6, 2.2, 1.7)

@@ -17,6 +17,7 @@ import {
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playKnack } from "./knacks"
 import {
   bossFalls,
   bossLands,
@@ -275,6 +276,8 @@ const SOUNDS: {
       noise(synth, { from, q: 1.2, ...shape })
     }
   },
+
+  knack: playKnack,
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),
