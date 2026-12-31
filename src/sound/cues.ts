@@ -17,6 +17,7 @@ import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
+import { createNearing } from "./hunter"
 import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 
@@ -101,6 +102,8 @@ export type Cue = Readonly<
     | { type: "crack"; cracks: number }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
+    /** The hunter is a room or two away: from 0, as far as it is heard, to 1. */
+    | { type: "hunterNears"; near: number }
     /** A blow on what guards this foe, which did nothing. */
     | { type: "clang"; foe: FoeName }
     | { type: "heroHurt"; hero: HeroName }
@@ -257,6 +260,7 @@ const createRunListener = () => {
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
   const readyNow = createReadiness()
+  const nearingNow = createNearing()
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
@@ -411,6 +415,16 @@ const createRunListener = () => {
         return { type: "candle", ...told, x, y, side: sideIn(run, x) }
       })
 
+  /** It is heard from the door behind which it is. */
+  const ofHunter = (run: Run): Cue[] => {
+    const nearing = nearingNow(run)
+    if (!nearing) return []
+    const { near, door } = nearing
+    const box = door === null ? null : run.rooms[run.at].doors[door].box
+    const side = box ? sideIn(run, (box.left + box.right) / 2) : 0
+    return [{ type: "hunterNears", side, near }]
+  }
+
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
@@ -471,6 +485,7 @@ const createRunListener = () => {
       ...ofPurses(run, before),
       ...ofShots(run, before),
       ...ofEchoes(run),
+      ...ofHunter(run),
       ...ofRoom(run, before),
     )
     seen = see(run)

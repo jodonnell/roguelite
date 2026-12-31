@@ -39,6 +39,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB),
   treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  vespergilt: ["dons", "rush", "purse", "drop"],
 }
 /** These need something that isn't here, such as a partner: so it is written down. */
 const STEPS: Readonly<Record<string, number>> = {
@@ -55,6 +56,7 @@ const STEPS: Readonly<Record<string, number>> = {
   "treble skylark": 54,
   "treble dive": 46,
   "treble yodel": 46,
+  "vespergilt dons": 54,
 }
 
 /** How many seconds a foe really winds up for. */

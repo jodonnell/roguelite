@@ -20,6 +20,7 @@ import { furnitureSounds } from "./furniture"
 import { playCrit, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { playFriend, playHidden } from "./hidden"
+import { playHunter, playNearing } from "./hunter"
 import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
@@ -160,6 +161,8 @@ const SOUNDS: {
     noise(synth, { filter: "lowpass", from: 700, length: 0.16, loud: 0.42 })
     boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
   },
+  hunter: (synth, { what }) => playHunter(synth, what),
+  hunterNears: (synth, { near }) => playNearing(synth, near),
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   oddment: (synth, { what }) => playOddment(synth, what),

@@ -1,0 +1,81 @@
+import type { GameEvent } from "@/src/sim/events"
+import { nearingOf } from "@/src/sim/hunter/nearing"
+import type { Run } from "@/src/sim/state"
+import { coin, drone, vespergilt, wingbeat } from "./foes/vespergilt"
+import { breath, jingle } from "./materials"
+import { later, softer, type Synth } from "./synth"
+
+/*
+ * What is heard of the hunter while it isn't there: two beats of great wings and a coin,
+ * again and again, sooner and louder the nearer it is.
+ */
+
+type What = Extract<GameEvent, { type: "hunter" }>["what"]
+
+/** How many steps go by from one time to the next, far away and next door. */
+const APART = [190, 58] as const
+/** It keeps quieter as long as it only follows. */
+const PROWLING = { apart: 2.2, loud: 0.5 }
+
+/** Tells in which steps it is heard, and how near it is then. */
+export const createNearing = () => {
+  let wait = 0
+  return (run: Run): { near: number; door: number | null } | null => {
+    const nearing = nearingOf(run)
+    if (!nearing || nearing.rooms === 0 || run.ending || run.freeze > 0) {
+      return null
+    }
+    wait -= 1
+    if (wait > 0) return null
+    const { near, door } = nearing
+    const isHunting = run.hunter?.mood === "hunts"
+    const [slow, quick] = APART
+    const steps = slow + (quick - slow) * near
+    wait = Math.round(steps * (isHunting ? 1 : PROWLING.apart))
+    return { near: near * (isHunting ? 1 : PROWLING.loud), door }
+  }
+}
+
+export const playNearing = (synth: Synth, near: number) => {
+  const own = softer(synth, 0.25 + near * 0.75)
+  wingbeat(own, 0.5)
+  wingbeat(own, 0.36, 0.24)
+  coin(own, 0.14, 0.5)
+}
+
+const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
+  /** Somewhere it has made up its mind. */
+  calls(synth) {
+    drone(synth, { pitch: 73, to: 65, loud: 0.24, attack: 0.5, length: 1.1 })
+    coin(synth, 0.16, 0.35, 1175)
+    coin(synth, 0.12, 0.8, 988)
+  },
+  nears(synth) {
+    wingbeat(synth, 0.4)
+    drone(synth, { pitch: 82, loud: 0.12, attack: 0.3, length: 0.5 })
+  },
+  comes(synth) {
+    drone(synth, { pitch: 73, to: 98, loud: 0.34, attack: 0.16, length: 0.9 })
+    for (const after of [0, 0.16, 0.34]) wingbeat(synth, 0.55, after)
+    coin(synth, 0.16, 0.55, 1175)
+  },
+  shies(synth) {
+    breath(synth, { from: 1500, to: 600, length: 0.3, loud: 0.4 })
+    for (const after of [0.05, 0.17, 0.28]) wingbeat(synth, 0.45, after)
+  },
+  leaves(synth) {
+    for (const after of [0, 0.2, 0.42])
+      wingbeat(synth, 0.4 - after * 0.6, after)
+  },
+  /** It sighs, and drops a coin. That is how annoyed it is. */
+  loses(synth) {
+    breath(synth, { from: 800, to: 260, length: 0.8, loud: 0.26 })
+    for (const after of [0.5, 0.68, 0.79, 0.86]) coin(synth, 0.1, after, 1318)
+  },
+  beaten(synth) {
+    vespergilt.fell?.(synth)
+    jingle(later(synth, 0.5), 18, 0.1, 0.07)
+  },
+}
+
+export const playHunter = (synth: Synth, what: What) => SOUNDS[what](synth)
