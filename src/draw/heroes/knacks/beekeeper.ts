@@ -3,6 +3,7 @@ import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
+import { line } from "../../glass/brush"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
@@ -25,21 +26,38 @@ const body: Glass = [
   },
   {
     points: oval(-2, 0, 23, 17),
-    colors: ["#ffc42e", NIGHT],
+    colors: ["#ffb82a"],
     light: 1.5,
     outer: 4.5,
-    inner: 2,
-    cut: (x) => Math.floor((x + 26) / 10),
+    painted: {
+      deep: "#c8501c",
+      high: "#fff0a0",
+      strokes: [-17, -7, 3].map((x) =>
+        line([x, -17, x + 4, 0, x, 17], 5.4, { paint: NIGHT, strength: 1 }),
+      ),
+    },
   },
-  { points: oval(16, -2, 11, 11), colors: ["#ffd45a"], light: 1.4, outer: 4 },
+  {
+    points: oval(16, -2, 11, 11),
+    colors: ["#ffd45a"],
+    light: 1.4,
+    outer: 4,
+    painted: { high: "#fff6c0" },
+  },
   { points: oval(20, -4, 3.6, 4.4), colors: [NIGHT], light: 0.3, outer: 0 },
 ]
 const wing: Glass = [
   {
     points: [0, 0, -14, -12, -20, -32, -4, -36, 8, -16],
-    colors: ["#eafcff"],
+    colors: ["#c8ecf4"],
     light: 1.4,
     outer: 3,
+    painted: {
+      strokes: [
+        line([2, -4, -6, -18, -10, -33], 1.6, { strength: 0.5 }),
+        line([2, -6, 0, -20, -3, -34], 1.6, { strength: 0.5 }),
+      ],
+    },
   },
 ]
 

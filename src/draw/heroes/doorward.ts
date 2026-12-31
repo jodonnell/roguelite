@@ -1,8 +1,17 @@
 import type { Run } from "@/src/sim/state"
-import type { Glass } from "../glass/paintPart"
-import { eyesOf, oval } from "./faces"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import {
   type Change,
   fallenWith,
@@ -12,13 +21,14 @@ import {
   once,
 } from "./moves"
 
-const SKIN = "#ffc49a"
-const WHISKERS = ["#fbf4e6", "#e8e2dc"]
-const COAT = ["#f07a34", "#e06a28"]
-const DARK_COAT = "#a8441c"
-const BRASS = "#ffcf4a"
-const DOOR = ["#3ccfa4", "#2fbd94", "#4fdcb2"]
-const FRAME = ["#8a5ac8", "#7a4ab8"]
+const COAT = { color: "#d8682c", deep: "#5a143e", high: "#ffc06a" } as const
+const DARK_COAT = "#8a3428"
+const BRASS = "#e8b84a"
+const BRASS_DEEP = "#7a3a30"
+const BRASS_HIGH = "#fff2a8"
+const WOOD = { color: "#2c9c8c", deep: "#1c2468", high: "#a8f4c0" }
+const FRAME = "#6a4a9c"
+const WHISKER = { color: "#e4dcd0", deep: "#5a5a9c", high: "#fffbe4" }
 
 /** The door goes on so far to each side of the hand that holds it. */
 const UNDER = 60
@@ -40,40 +50,108 @@ const arch = (less: number, foot: number): number[] => {
   return [...corners, SPRING, round, foot, round]
 }
 
+const plate = { deep: BRASS_DEEP, high: BRASS_HIGH, round: 5 }
+
 /** It lies along the x axis, with its foot on the left. */
 export const door: Glass = [
   {
     points: arch(0, -UNDER),
-    colors: FRAME,
+    colors: [FRAME],
     isSharp: true,
-    light: 1.05,
     outer: 6,
-    cut: (x, y) =>
-      x < SPRING
-        ? (y < 0 ? 0 : 1) + (x < 6 ? 0 : 2)
-        : 4 + Math.floor((Math.atan2(y, x - SPRING) / Math.PI + 0.5) * 5),
+    painted: {
+      deep: "#241050",
+      high: "#c8a8ff",
+      round: 10,
+      strokes: along(arch(5, -UNDER), 24, (x, y) => {
+        // The stones of the arch that it once stood in.
+        const [far, across] = x > SPRING ? [x - SPRING, y] : [0, y]
+        const long = Math.max(1, Math.hypot(far, across))
+        const [a, b] = [(far / long) * 7, (across / long) * 7]
+        return line([x - a, y - b, x + a, y + b], 2, { strength: 0.6 })
+      }),
+    },
   },
   {
-    points: arch(12, -UNDER + 5),
-    colors: DOOR,
+    points: arch(13, -UNDER + 5),
+    colors: [WOOD.color],
     isSharp: true,
-    light: 1.2,
+    light: 1.12,
     outer: 4,
-    // Planks.
-    cut: (x, y) => Math.floor((y + HALF) / 22) + (x < 10 ? 0 : 5),
+    inner: 2.6,
+    // Three planks.
+    cut: (_, y) => Math.floor((y + 14) / 28),
+    painted: {
+      ...WOOD,
+      round: 20,
+      hatch: 0.08,
+      grain: 0,
+      strokes: [
+        ...[-28, 0, 28].flatMap((y, i) =>
+          [-7, 1, 8].map((aside, k) =>
+            line(
+              [
+                -50,
+                y + aside,
+                -10 + i * 9,
+                y + aside + (k - 1) * 2.4,
+                40 - k * 14,
+                y + aside,
+                112 - Math.abs(y) * 0.6 - k * 8,
+                y + aside - 1,
+              ],
+              1.6,
+              { paint: "#143a58", strength: 0.6 },
+            ),
+          ),
+        ),
+        // Where it was kicked, year after year.
+        wash([-50, -30, -48, 0, -50, 30], 16, 0.45),
+        wash([60, 33, 96, 20, 110, 2], 7, 0.45, "light"),
+      ],
+    },
   },
   // Two bands of brass, from the hinges on.
-  ...[-36, 46].map((x) => ({
-    points: [x - 7, -46, x + 7, -46, x + 4, 18, x, 28, x - 4, 18],
+  ...[-32, 40].map((x) => ({
+    points: [x - 7, -46, x + 7, -46, x + 5, 16, x, 28, x - 5, 16],
     colors: [BRASS],
     isSharp: true,
-    light: 1.1,
-    outer: 3.5,
+    outer: 3.6,
+    painted: {
+      ...plate,
+      strokes: [-36, -16, 4].map((y) =>
+        spot(ring(x, y, 2.4).slice(0, 24), "ink", { strength: 0.8 }),
+      ),
+    },
   })),
-  // The peephole, and the lock.
-  { points: oval(84, 0, 14), colors: ["#fff2b8"], light: 1.6, outer: 4 },
-  { points: oval(4, 30, 10), colors: [BRASS], light: 1.2, outer: 3 },
-  { points: oval(4, 30, 3.5), colors: ["#1a1030"], light: 0.3, outer: 0 },
+  {
+    // There is light behind it, wherever it stands.
+    points: ring(80, 0, 15).slice(0, 24),
+    colors: ["#ffe08a"],
+    light: 1.7,
+    outer: 4.5,
+    painted: {
+      deep: "#ff9a3a",
+      high: "#fffbd8",
+      strokes: [
+        line([65, 0, 95, 0], 2.4, { width: [2.4] }),
+        line([80, -15, 80, 15], 2.4, { width: [2.4] }),
+      ],
+    },
+  },
+  {
+    points: ring(2, 29, 10).slice(0, 24),
+    colors: [BRASS],
+    light: 1.2,
+    outer: 3.4,
+    painted: {
+      ...plate,
+      strokes: [
+        spot(ring(3, 29, 3.4).slice(0, 24), "ink"),
+        line([2, 29, -6, 29], 3),
+      ],
+    },
+  },
 ]
 
 /** Bent under it, with the door on his back. */
@@ -419,114 +497,307 @@ const keyMoves: Partial<Moves> = {
   }),
 }
 
+const helm: Glass = [
+  {
+    // As bald and as long as an egg.
+    points: [
+      -26, -4, -34, -32, -29, -62, -8, -84, 18, -83, 37, -64, 42, -34, 34, -4,
+      4, 6,
+    ],
+    colors: ["#c87850"],
+    outer: 5,
+    painted: {
+      deep: "#4a1c50",
+      high: "#ffd0a0",
+      round: 26,
+      strokes: [
+        // Under his brows it is as dark as in a hall.
+        wash([2, -50, 22, -52, 42, -50], 19, 0.8, "#4a1c50"),
+        wash([-30, -68, -10, -80, 16, -80], 10, 0.4),
+        line([-22, -56, -18, -48, -21, -40], 1.8, { strength: 0.5 }),
+      ],
+    },
+  },
+  {
+    points: [-14, -46, -22, -44, -24, -32, -17, -25, -10, -30, -8, -40],
+    colors: ["#d88858"],
+    outer: 3.4,
+    painted: {
+      deep: "#4a1c50",
+      high: "#ffd0a0",
+      strokes: [line([-12, -40, -18, -36, -14, -30], 1.8)],
+    },
+  },
+  {
+    // Whiskers that could sweep a floor, in two great wings.
+    points: [
+      36, -28, 52, -30, 66, -24, 82, -34, 78, -14, 62, 2, 46, 4, 33, -6, 20, 5,
+      0, 14, -24, 14, -44, 6, -56, -10, -54, -30, -40, -18, -22, -14, 0, -20,
+      18, -28,
+    ],
+    colors: [WHISKER.color],
+    light: 1.12,
+    outer: 5,
+    inner: 2.4,
+    cut: alongLines([35, -34, 33, 10]),
+    painted: {
+      ...WHISKER,
+      round: 15,
+      strokes: [
+        ...between(
+          [30, -24, 4, -16, -22, -9, -51, -24],
+          [30, -10, 8, 6, -22, 10, -48, -6],
+          6,
+          (points) => line(points, 2, { paint: "#5a5a9c", strength: 0.75 }),
+        ),
+        ...between(
+          [40, -25, 54, -25, 66, -20, 78, -29],
+          [40, -8, 50, -1, 62, -3, 76, -20],
+          4,
+          (points) => line(points, 2, { paint: "#5a5a9c", strength: 0.75 }),
+        ),
+        wash([26, -23, 4, -17, -16, -12], 5, 0.6, "light"),
+      ],
+    },
+  },
+  {
+    points: [26, -36, 34, -43, 44, -40, 49, -31, 44, -23, 32, -22, 25, -28],
+    colors: ["#d87850"],
+    light: 1.1,
+    outer: 4,
+    painted: { deep: "#7a2450", high: "#ffc8a0", round: 9 },
+  },
+]
+
+/** They hang over his eyes, and go up when he wonders. */
+const browsAt = (up: number, frown: number): Glass =>
+  ([-1, 1] as const).map((side): Shape => {
+    const x = side * 13
+    const inner = -13 - up + frown
+    const outer = -11 - up - frown * 0.6
+    const [left, right] = side < 0 ? [outer, inner] : [inner, outer]
+    return {
+      points: [
+        x - 13,
+        left + 5,
+        x - 9,
+        left - 5,
+        x,
+        (left + right) / 2 - 8,
+        x + 9,
+        right - 5,
+        x + 13,
+        right + 5,
+        x,
+        (left + right) / 2 + 3,
+      ],
+      colors: [WHISKER.color],
+      light: 1.15,
+      outer: 3.2,
+      painted: {
+        ...WHISKER,
+        strokes: [
+          line(
+            [x - 8, left + 1, x, (left + right) / 2 - 3, x + 8, right + 1],
+            1.6,
+            {
+              paint: "#5a5a9c",
+              strength: 0.7,
+            },
+          ),
+        ],
+      },
+    }
+  })
+
+const eyesIn = (look: Look, up: number, frown: number): Glass => [
+  ...[-11, 11].flatMap((x) =>
+    lampEye(
+      {
+        x,
+        y: 0,
+        size: 6.6,
+        color: "#ffd45a",
+        high: "#fffbd8",
+        inward: x < 0 ? 1 : -1,
+        dark: "#2a1038",
+      },
+      look,
+    ),
+  ),
+  ...browsAt(up, frown),
+]
+
+const brassButton = (x: number, y: number): Stroke[] => [
+  spot(ring(x, y, 4.4).slice(0, 24), BRASS_DEEP),
+  spot(ring(x + 0.6, y - 0.6, 3).slice(0, 24), BRASS_HIGH),
+]
+
+const sleeve = (color: string, glove: string): Glass => [
+  {
+    points: [33, -10, 46, -14, 58, -9, 63, 1, 57, 12, 43, 13, 33, 9],
+    colors: [glove],
+    outer: 4.5,
+    painted: {
+      ...WHISKER,
+      strokes: [
+        line([50, -6, 59, -4], 1.7, { strength: 0.6 }),
+        line([50, 2, 60, 3], 1.7, { strength: 0.6 }),
+      ],
+    },
+  },
+  {
+    points: [
+      -12, -12, 8, -15, 26, -13, 40, -13, 42, 0, 40, 13, 24, 14, 6, 13, -12, 12,
+    ],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      deep: COAT.deep,
+      high: COAT.high,
+      strokes: [
+        line([33, -13, 35, 0, 33, 13], 4, { paint: BRASS, strength: 1 }),
+        line([4, -7, 14, -2, 24, -4], 1.8, { strength: 0.5 }),
+      ],
+    },
+  },
+]
+
+const bootOf = (color: string): Glass => [
+  {
+    points: [-10, -8, 11, -8, 11, 16, -12, 16],
+    colors: ["#34386a"],
+    outer: 4,
+    painted: {},
+  },
+  {
+    points: [-15, 10, 11, 10, 14, 20, 30, 23, 38, 32, 36, 40, -14, 40, -17, 26],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      deep: "#180c40",
+      high: "#c8a8ff",
+      strokes: [
+        line([-14, 34, 10, 35, 34, 34], 2, { strength: 0.7 }),
+        wash([12, 24, 24, 26], 4, 0.6, "light"),
+      ],
+    },
+  },
+]
+
 /** What he is with the door and without it. */
 const man = {
   anatomy: {
     neck: { x: 6, y: -86, turn: 0 },
     hat: { x: 2, y: -74 },
     eyes: { x: 22, y: -46 },
-    nearShoulder: { x: 20, y: -82 },
+    nearShoulder: { x: 20, y: -80 },
     farShoulder: { x: -20, y: -82 },
     cape: { x: -14, y: -44 },
     hanging: [0.5, 0.35, 0.3].map((by) => Math.PI / 2 + by),
   },
-  helm: [
-    // As bald and as long as an egg.
-    {
-      points: [
-        -28, -6, -34, -34, -28, -64, -6, -84, 20, -82, 38, -62, 42, -32, 34, -6,
-        4, 4,
-      ],
-      colors: [SKIN],
-      light: 1.1,
-    },
-    // An ear.
-    { points: oval(-14, -36, 7, 9), colors: ["#f0a47c"], outer: 3 },
-    // Whiskers that could sweep a floor.
-    {
-      points: [
-        -26, -28, -12, -22, 6, -26, 24, -24, 40, -27, 58, -20, 74, -30, 66, -6,
-        48, 2, 32, -8, 16, 4, -8, 10, -30, 8, -48, -6, -46, -24, -36, -16,
-      ],
-      colors: WHISKERS,
-      light: 1.2,
-      cut: (x) => Math.floor((x + 50) / 26),
-    },
-    { points: oval(36, -31, 12, 9), colors: ["#ff9a7a"], light: 1.1, outer: 4 },
-    // His brows are of the same make.
-    {
-      points: [2, -62, 20, -66, 20, -58, 4, -54],
-      colors: [WHISKERS[0]],
-      light: 1.3,
-      outer: 2.5,
-    },
-    {
-      points: [28, -66, 42, -64, 42, -56, 28, -58],
-      colors: [WHISKERS[0]],
-      light: 1.3,
-      outer: 2.5,
-    },
-  ],
+  helm,
   // A small round cap, on one side.
   hat: [
     {
-      points: [-26, 2, -24, -22, 18, -26, 24, -4],
-      colors: [DOOR[0], DOOR[1]],
-      isSharp: true,
-      light: 1.15,
-      cut: (x) => (x < 0 ? 0 : 1),
+      points: [
+        -25, 2, -26, -14, -20, -26, 0, -30, 18, -28, 25, -16, 24, -4, 0, -2,
+      ],
+      colors: [WOOD.color],
+      light: 1.1,
+      outer: 4.5,
+      painted: {
+        ...WOOD,
+        round: 10,
+        strokes: [
+          line([-14, -26, -16, -4], 1.8, { strength: 0.6 }),
+          line([8, -28, 10, -4], 1.8, { strength: 0.6 }),
+        ],
+      },
     },
     {
-      points: [-28, 4, -28, -5, 25, -11, 26, -2],
+      points: [-30, 5, -29, -5, 0, -8, 28, -12, 30, -3, 0, 3],
       colors: [BRASS],
-      isSharp: true,
-      outer: 3.5,
+      outer: 3.6,
+      painted: plate,
     },
-    { points: oval(-4, -27, 6), colors: [BRASS], light: 1.2, outer: 3.5 },
+    {
+      points: ring(-4, -33, 6.5).slice(0, 24),
+      colors: [BRASS],
+      light: 1.2,
+      outer: 3.4,
+      painted: plate,
+    },
   ],
-  eyes: eyesOf({ apart: 10, across: 7, down: 8 }),
+  eyes: {
+    calm: eyesIn("calm", 0, 0),
+    tired: eyesIn("tired", -3, -3),
+    fierce: eyesIn("angry", -2, 4),
+    hurt: eyesIn("shut", 3, -3),
+  },
   body: [
     {
+      // One long coat, buttoned up to where the whiskers begin.
       points: [
-        -25, -64, 27, -64, 34, -30, 44, 12, 22, 8, 4, 14, -40, 12, -30, -30,
+        -26, -64, 0, -68, 28, -64, 36, -34, 46, 10, 24, 9, 6, 15, -16, 10, -42,
+        14, -40, -4, -32, -34,
       ],
-      colors: COAT,
-      light: 1.05,
-      cut: (x, y) => (x < 6 ? 0 : 1) + (y < -26 ? 0 : 2),
-    },
-    {
-      points: [8, -64, 26, -64, 22, -36, 10, -36],
-      colors: ["#fff0c8"],
-      isSharp: true,
-      light: 1.25,
-      outer: 3,
-    },
-    ...[-30, -18, -6].flatMap((y) => [
-      { points: oval(12, y, 4), colors: [BRASS], light: 1.2, outer: 2 },
-      { points: oval(27, y, 4), colors: [BRASS], light: 1.2, outer: 2 },
-    ]),
-    // Epaulettes.
-    {
-      points: [-34, -66, -14, -70, -12, -58, -34, -54],
-      colors: [BRASS],
-      light: 1.1,
-      outer: 3.5,
+      colors: [COAT.color],
+      outer: 5,
+      inner: 2.6,
+      cut: alongLines([10, -70, 8, -30, 6, 20]),
+      painted: {
+        ...COAT,
+        round: 22,
+        hatch: 0.12,
+        grain: 1.5,
+        strokes: [
+          ...between(
+            [-20, -24, -28, -4, -34, 8],
+            [2, -24, 0, -4, 0, 10],
+            4,
+            (points) => line(points, 2.2, { paint: COAT.deep, strength: 0.7 }),
+          ),
+          line([22, -24, 28, -6, 32, 6], 2.2, {
+            paint: COAT.deep,
+            strength: 0.7,
+          }),
+          // The shadow of all that beard.
+          wash([-26, -60, 4, -56, 30, -60], 18, 0.6),
+          ...[-36, -21, -6].flatMap((y) => [
+            ...brassButton(1 - (y + 36) * 0.04, y),
+            ...brassButton(18 + (y + 36) * 0.06, y),
+          ]),
+          wash([-40, 8, -16, 5, 6, 10, 24, 4, 42, 5], 5, 0.4, "light"),
+        ],
+      },
     },
   ],
-  nearArm: armOf(COAT[0], "#fff4dc"),
-  farArm: armOf(DARK_COAT, "#d8ccb8"),
-  nearLeg: legOf("#3a4468", "#7a4ab8"),
-  farLeg: legOf("#2a3250", "#5c3890"),
+  nearArm: sleeve(COAT.color, "#ece4d4"),
+  farArm: sleeve(DARK_COAT, "#a8a0b0"),
+  nearLeg: bootOf("#6a4aa8"),
+  farLeg: bootOf("#483078"),
   // The tails of his coat.
   cape: [
     {
       points: [0, -13, 24, -16, 50, -14, 40, 0, 50, 13, 24, 15, 0, 12],
-      colors: [DARK_COAT, "#983c18"],
+      colors: [DARK_COAT],
       isSharp: true,
+      outer: 4.5,
+      inner: 2.2,
       cut: (_: number, y: number) => (y < 0 ? 0 : 1),
+      painted: {
+        deep: COAT.deep,
+        high: COAT.high,
+        strokes: [
+          line([4, -6, 40, -8], 1.8, { strength: 0.6 }),
+          line([4, 6, 40, 8], 1.8, { strength: 0.6 }),
+        ],
+      },
     },
   ],
-  ownColors: [COAT[0], WHISKERS[0], DOOR[0], BRASS],
+  glow: { color: "#c86a34", floor: "#ffb06a" },
+  ownColors: [COAT.color, WHISKER.color, WOOD.color, BRASS],
 } satisfies Partial<HeroGlass>
 
 const withKey: HeroGlass = {
@@ -536,43 +807,71 @@ const withKey: HeroGlass = {
     // It is as long as his arm, and he has never lost it.
     {
       points: [6, -6, 89, -6, 89, 6, 6, 6],
-      colors: [BRASS, "#ffc030"],
+      colors: [BRASS],
       isSharp: true,
       light: 1.25,
       outer: 4.5,
-      cut: (x) => (x < 48 ? 0 : 1),
+      painted: {
+        ...plate,
+        strokes: [22, 28, 56].map((x) =>
+          line([x, -6, x + 1, 6], 2.4, { strength: 0.7 }),
+        ),
+      },
     },
     {
       points: [
         62, 4, 72, 4, 72, 26, 78, 26, 78, 14, 84, 14, 84, 32, 91, 32, 91, 4,
       ],
-      colors: ["#ffdc6a"],
+      colors: [BRASS],
       isSharp: true,
       light: 1.25,
       outer: 4,
+      painted: plate,
     },
     {
-      points: oval(-8, 0, 21),
-      colors: [BRASS, "#ffb93a"],
+      points: ring(-8, 0, 22).slice(0, 24),
+      colors: [BRASS],
       light: 1.2,
       outer: 5,
-      cut: (x) => (x < -8 ? 0 : 1),
+      painted: { ...plate, round: 9 },
     },
-    { points: oval(-8, 0, 9), colors: [DOOR[0]], light: 1.5, outer: 3.5 },
+    {
+      points: ring(-8, 0, 9).slice(0, 24),
+      colors: ["#6affd0"],
+      light: 1.6,
+      outer: 3.6,
+      painted: { deep: WOOD.color, high: "#e8fff0" },
+    },
   ],
   weaponLength: 90,
+  glow: {
+    ...man.glow,
+    lamp: { x: -8, y: 0, reach: 54, color: "#4ae8b8" },
+  },
   bladeLight: ["#fff2b8", "#ffd45a", "#ffffff"],
 }
 
 /** The door on his back, for when he has something else in his hands. */
 const BACK = { x: -34, y: -46, size: 0.8 }
-const doorOnBack: Glass = door.map(({ points, cut, ...pane }) => ({
-  ...pane,
-  points: points.map((_, i) =>
+const onBack = (points: readonly number[]) =>
+  points.map((_, i) =>
     i % 2
       ? BACK.y - points[i - 1] * BACK.size
       : BACK.x + points[i + 1] * BACK.size,
-  ),
+  )
+const doorOnBack: Glass = door.map(({ points, cut, painted, ...pane }) => ({
+  ...pane,
+  points: onBack(points),
+  painted: painted && {
+    ...painted,
+    round: (painted.round ?? 12) * BACK.size,
+    grain: 1.57,
+    strokes: painted.strokes?.map((stroke) => ({
+      ...stroke,
+      points: onBack(stroke.points),
+      width: stroke.width.map((wide) => wide * BACK.size),
+    })),
+  },
   cut:
     cut &&
     ((x: number, y: number) =>
@@ -597,5 +896,9 @@ export const doorward: HeroGlass = {
   isWeaponAtBack: true,
   weapon: door,
   weaponLength: OVER,
+  glow: {
+    ...man.glow,
+    lamp: { x: 80, y: 0, reach: 62, color: "#ffc45a" },
+  },
   bladeLight: ["#b8ffe8", "#5fe0ba", "#ffffff"],
 }
