@@ -90,6 +90,12 @@ export const stepConjured = (run: Run) => {
   }
 }
 
+/** What was conjured stays behind with a room, and a worn spell is as new. */
+export const leaveSpells = (run: Run) => {
+  run.conjured = []
+  if (run.spell) delete run.spell.cracks
+}
+
 /** Lets a spell that is ready see all that has happened in this step. */
 export const watchSpell = (run: Run) => {
   const { spell } = run

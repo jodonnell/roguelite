@@ -31,6 +31,9 @@ const MENDING_PULL = 0.3
 const partLeft = (age: number) =>
   Math.max(0, Math.min(1, (LASTS - age) / (LASTS - WHOLE_STEPS)))
 
+/** With every cast the mirror cracks, and shows only half as much the next time. */
+const cracksOf = ({ spell }: Run) => spell?.cracks ?? 0
+
 const splintersOf = ({ conjured }: Run) =>
   conjured.find(({ look }) => look === "splinters")
 
@@ -69,7 +72,7 @@ const fly = (run: Run, bolt: Conjured): boolean => {
 
 export const takeItBack: Spell = {
   name: "Take It Back",
-  blurb: "Right after a hurt: half comes back, the rest once it hits.",
+  blurb: "Undoes a hurt. It cracks each time, until the next room.",
   when: "right after a hurt",
   cost: 340,
   isReflex: true,
@@ -85,13 +88,15 @@ export const takeItBack: Spell = {
       y: y - height / 2 + SIZE / 2,
       width: SIZE,
       height: SIZE,
-      reach: hurt.damage,
+      reach: hurt.damage * 0.5 ** cracksOf(run),
+      count: cracksOf(run),
     })
   },
   cast(run) {
     const splinters = splintersOf(run)
     if (!splinters) return false
     const taken = splinters.reach * partLeft(splinters.age)
+    if (run.spell) run.spell.cracks = cracksOf(run) + 1
     become(splinters, "mending")
     mend(run, splinters, taken * AT_ONCE)
     const { spell, x, y, width, height } = splinters

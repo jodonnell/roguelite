@@ -71,7 +71,12 @@ export type Spell = Readonly<{
 }>
 
 /** A spell in the hero's hands or on a lectern, and what was fought for it. */
-export type HeldSpell = { name: SpellName; effort: number }
+export type HeldSpell = {
+  name: SpellName
+  effort: number
+  /** How often it was cast in this room, if that wears it out. */
+  cracks?: number
+}
 
 /*
  * What spells have in common.
