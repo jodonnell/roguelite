@@ -1,0 +1,278 @@
+import { Container, Graphics } from "pixi.js"
+import { heroes } from "@/src/sim/heroes"
+import type { Legacy } from "@/src/sim/legacy"
+import { quirks } from "@/src/sim/quirks"
+import { LIGHT_STEPS } from "@/src/session/game"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Run } from "@/src/sim/state"
+import type { Light } from "@/src/draw/glass/filter"
+import { createShards } from "@/src/draw/glass/shards"
+import { INK } from "@/src/draw/look"
+import { STAGE_WIDTH } from "@/src/draw/size"
+import { createSpring } from "@/src/draw/spring"
+import { createHints } from "./keys"
+import type { Hands, Page } from "./page"
+import {
+  FAMILY_PANES,
+  FAMILY_ROW,
+  LAST_STANDS,
+  LAST_WINDOW,
+  placeOfPane,
+} from "./plates/family"
+import { createPortrait } from "./portrait"
+import { createSteps } from "./steps"
+import { createSurface } from "./surface"
+import { createTurner } from "./turner"
+import { createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
+
+const MIDDLE = STAGE_WIDTH / 2
+/** When the light sets out for the new pane, and when it gets there. */
+const SETS_OUT = 0.9
+const ARRIVES = LIGHT_STEPS / STEPS_PER_SECOND
+const FLARE_SECONDS = 0.8
+/** After this, all glass is painted, and stands as it will. */
+const FITTED_SECONDS = 3
+const OPEN = [["empty"]] as const
+const STARS = ["#ffffff", "#ffe27a", "#ffc23e"]
+
+type Ancestor = Legacy["family"][number]
+
+/** How many of the oldest have moved up and out of the window, in full rows. */
+const countGone = (count: number) =>
+  Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
+
+const createPane = ({ hero, name, hasWon }: Ancestor, pane: number) => {
+  const { x, y } = placeOfPane(pane)
+  const portrait = createPortrait(hero, { width: 108, height: 128, scale: 0.6 })
+  portrait.view.y = -9
+  const label = say(name.split(" ")[0], 0, 19, {
+    size: 23,
+    isBare: true,
+    color: hasWon ? GOLD : "#d9d2ee",
+  })
+  const view = new Container({
+    x,
+    y,
+    children: [portrait.view, fitTo(label, 132)],
+  })
+  if (hasWon) {
+    // A star in the top of the pane, for whoever has quieted the bell
+    const points = Array.from({ length: 10 }, (_, i) => {
+      const far = i % 2 ? 7 : 16
+      const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
+      return [44 + Math.cos(turn) * far, -140 + Math.sin(turn) * far]
+    }).flat()
+    const star = new Graphics().poly(points).fill("#ffe27a")
+    star.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
+    view.addChild(star)
+  }
+  return { view, fit: portrait.fit }
+}
+
+/** How it went, on the glass below the hero. */
+const createTale = ({ heir, gold, rooms }: Run) => {
+  const bare = { isBare: true }
+  const seen = rooms.filter(({ isVisited }) => isVisited).length
+  const lit = rooms.filter(({ color }) => color >= 1).length
+  const purse = createPurse(0, 212, 50)
+  const of = `${heroes[heir.hero].name}, ${quirks[heir.quirk].name}`
+  const view = new Container({
+    children: [
+      fitTo(say(heir.name, 0, 58, { ...bare, size: 48, color: GOLD }), 450),
+      fitTo(say(of, 0, 104, { ...bare, size: 28, color: SEA }), 450),
+      ...(gold > 0 ? [purse.view] : []),
+      say(
+        gold > 0 ? "for those who come after" : "Not a coin came back",
+        0,
+        gold > 0 ? 262 : 214,
+        { ...bare, size: 26 },
+      ),
+      say(
+        `${seen} of ${rooms.length} rooms seen, ${lit} full of light`,
+        0,
+        150,
+        {
+          ...bare,
+          size: 26,
+        },
+      ),
+    ],
+  })
+  return { view, draw: (seconds: number) => purse.draw(gold, seconds) }
+}
+
+/** The end of a run: whoever it was becomes a pane in the family's window. */
+export const createSummaryPage = (hands: Hands): Page => {
+  const surface = createSurface("summary")
+  const title = say("", MIDDLE, 50, { size: 56 })
+  const stand = new Container(LAST_WINDOW)
+  stand.y -= LAST_STANDS
+  const panes = new Container()
+  const spark = new Graphics()
+  const shards = createShards()
+  const hints = createHints(MIDDLE, 1050)
+  const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
+  const content = new Container({
+    children: [title, stand, panes, gone, spark, shards.view, hints.view],
+  })
+  const view = new Container({
+    children: [surface.view, createTurner(hands), content],
+  })
+
+  let run: Run | null = null
+  let last: ReturnType<typeof createPortrait> | null = null
+  let tale: ReturnType<typeof createTale> | null = null
+  let all: ReturnType<typeof createPane>[] = []
+  let newest = 0
+  let isLit = false
+  let hasArrived = false
+  let time = 0
+  const stepsIn = createSteps()
+  const pop = createSpring(0, { stiffness: 0.18, damping: 0.72 })
+
+  const sparkAt = () => {
+    const part = Math.max(
+      0,
+      Math.min(1, (time - SETS_OUT) / (ARRIVES - SETS_OUT)),
+    )
+    const eased = part * part * (3 - 2 * part)
+    const to = placeOfPane(newest)
+    const from = { x: LAST_WINDOW.x, y: LAST_WINDOW.y - LAST_STANDS - 120 }
+    return {
+      x: from.x + (to.x - from.x) * eased,
+      y: from.y + (to.y - 70 - from.y) * eased - Math.sin(part * Math.PI) * 170,
+      isFlying: part > 0 && part < 1,
+    }
+  }
+
+  const light = (hasWon: boolean) => {
+    const glow = surface.glow()
+    if (!glow) return
+    const { x, y } = LAST_WINDOW
+    const way = { from: { x, y: y - LAST_STANDS }, speed: 1300 }
+    glow.turn("wall", 0.3)
+    glow.turn("frame", hasWon ? 1 : 0.6, way)
+    glow.turn("panel", 0.8)
+    glow.turn("wood", 0.55)
+    glow.turn("sky", hasWon ? 1 : 0.55, { ...way, flash: hasWon ? 0.7 : 0.2 })
+    for (let pane = 0; pane < newest; pane += 1) {
+      glow.turn(`pane ${pane}`, 0.62, { from: placeOfPane(0), speed: 1700 })
+    }
+  }
+
+  return {
+    view,
+    setPlate: surface.setPlate,
+    enter({ screen, legacy }) {
+      if (screen.name !== "summary") return
+      const { run: now } = screen
+      run = now
+      time = 0
+      isLit = false
+      hasArrived = false
+      surface.glow()?.darken()
+      shards.clear()
+      pop.set(0)
+      const hasWon = run.ending === "won"
+      const { heir } = run
+      title.text = hasWon
+        ? "The bell is quiet at last"
+        : `Here ends the tale of ${heir.name}`
+      for (const child of stand.removeChildren())
+        child.destroy({ children: true })
+      last = createPortrait(heir.hero, { width: 440, height: 340, scale: 1.75 })
+      tale = createTale(run)
+      stand.addChild(last.view, tale.view)
+
+      for (const child of panes.removeChildren())
+        child.destroy({ children: true })
+      const { family } = legacy
+      const out = countGone(family.length)
+      all = family.slice(out).map(createPane)
+      newest = all.length - 1
+      panes.addChild(...all.map((pane) => pane.view))
+      const place = placeOfPane(FAMILY_ROW / 2)
+      gone.position.set(place.x - 70, 142)
+      gone.text = out > 0 ? `The family, and ${out} before them` : "The family"
+    },
+    draw({ screen }, { seconds, shown: part }) {
+      if (!run) return
+      time += seconds
+      // A press brings the light there at once.
+      const hasLight = screen.name !== "summary" || screen.hasLight
+      if (hasLight) time = Math.max(time, ARRIVES)
+      else time = Math.min(time, ARRIVES - 0.01)
+      const hasWon = run.ending === "won"
+      const glow = surface.glow()
+      if (glow && !isLit) {
+        isLit = true
+        light(hasWon)
+      }
+      const at = sparkAt()
+      if (!hasArrived && time >= ARRIVES) {
+        hasArrived = true
+        const to = placeOfPane(newest)
+        const middle = { x: to.x, y: to.y - 70 }
+        glow?.turn(`pane ${newest}`, 1, { from: middle, speed: 500, flash: 1 })
+        glow?.flash("wood", { from: middle, speed: 900, flash: 0.35 })
+        shards.star(middle, 120)
+        shards.burst(middle, {
+          count: 34,
+          colors: STARS,
+          vy: -6,
+          speed: 12,
+          size: 18,
+        })
+        pop.kick(0.2)
+      }
+      for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
+        pop.step(hasArrived ? 1 : 0)
+        shards.step(OPEN)
+        if (at.isFlying) {
+          shards.burst(at, { count: 1, colors: STARS, speed: 3, size: 13 })
+        }
+      }
+      shards.draw(0)
+      spark.clear()
+      if (at.isFlying) {
+        spark.circle(at.x, at.y, 24).fill({ color: "#ffd98a", alpha: 0.4 })
+        spark.circle(at.x, at.y, 12).fill("#fffbe8")
+      }
+      if (time < FITTED_SECONDS) for (const pane of all) pane.fit()
+      last?.fit()
+      tale?.draw(seconds)
+      const youngest = all[newest]
+      if (youngest) {
+        youngest.view.alpha = Math.min(1, Math.max(0, pop.now()))
+        youngest.view.scale.set(0.6 + 0.4 * pop.now())
+      }
+      hints.draw([["confirm", "Turn the page"]], hands.device())
+      content.alpha = part
+
+      const lights: Light[] = []
+      if (at.isFlying) {
+        lights.push({ ...at, reach: 420, color: [1, 0.85, 0.5], strength: 1.6 })
+      }
+      const age = (time - ARRIVES) / FLARE_SECONDS
+      if (age > 0 && age < 1) {
+        const { x, y } = placeOfPane(newest)
+        const strength = 2.4 * (1 - age) ** 2
+        lights.push({
+          x,
+          y: y - 70,
+          reach: 230,
+          color: [1, 0.85, 0.5],
+          strength,
+        })
+      }
+      lights.push({
+        x: LAST_WINDOW.x + Math.sin(time * 0.6) * 150,
+        y: 460 + Math.cos(time * 0.8) * 90,
+        reach: 420,
+        color: [1, 0.86, 0.62],
+        strength: 0.4,
+      })
+      surface.draw(seconds, part, lights)
+    },
+  }
+}

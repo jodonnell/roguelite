@@ -38,7 +38,9 @@ export const foeOf = (run: Run): Foe => foesOf(run)[0]
 export const calm = (foe: Foe) => {
   foe.mood = "rest"
   foe.moodSteps = -10_000
-  if (foe.kind === "tollcrab") foe.attack = "toll"
+  if (foe.kind !== "tollcrab") return
+  // It would drop in from above first.
+  Object.assign(foe, { attack: "toll", y: foe.homeY, safeSteps: 0 })
 }
 
 /** Presses the button of the knack once, and holds others with it. */

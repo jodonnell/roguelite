@@ -542,7 +542,7 @@ export const tollcrab: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, attack, moodSteps, health }, time, walked }) {
+  stirs({ foe: { mood, attack, moodSteps, cracks: opened }, time, walked }) {
     const pace = walked / (mood === "strike" ? 26 : 13)
     const breath = Math.sin(time * 0.06)
     const isCalm = mood === "idle"
@@ -565,8 +565,8 @@ export const tollcrab: FoeGlass = {
         : 0
     const strain = mood === "windup" ? Math.sin(time * 1.3) * 0.012 : 0
     const reel = mood === "rest" ? Math.sin(time * 0.12) * 0.14 : 0
-    /** One more crack when it is down to half, and another near its end. */
-    const opened = (from: number) => (health < from ? 0 : -1)
+    /** Its bell cracks once more with each phase. */
+    const from = (phase: number) => (opened >= phase ? 0 : -1)
     return {
       body: {
         y: isCalm ? -Math.abs(Math.sin(pace)) * 5 + breath * 2 : breath * 2,
@@ -574,8 +574,8 @@ export const tollcrab: FoeGlass = {
       },
       bell: { turn: ringing + strain + Math.sin(pace) * 0.02 },
       curl: { tall: breath * 0.02 },
-      leftCrack: { wide: opened(170), tall: opened(170) },
-      rightCrack: { wide: opened(85), tall: opened(85) },
+      leftCrack: { wide: from(1), tall: from(1) },
+      rightCrack: { wide: from(2), tall: from(2) },
       farStalk: { turn: Math.sin(time * 0.045) * 0.1 + reel },
       nearStalk: { turn: Math.sin(time * 0.051 + 1) * 0.1 - reel },
       frontArm: { turn: breath * 0.05 },

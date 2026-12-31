@@ -38,7 +38,7 @@ const spill = (foe: Foe, run: Run, count: number) => {
   launch(run, {
     look: "puddle",
     size: PUDDLE_SIZE,
-    damage: 12,
+    damage: 16,
     gravity: 0,
     x: places[count],
     y: foe.y,
@@ -56,8 +56,10 @@ export const puddlewick: FoeKind = {
   height: 104,
   health: 30,
   weight: 1.6,
-  touch: 12,
+  touch: 16,
   gold: 11,
+  // They come from above, while the floor burns.
+  goesWith: ["overdue", "biter"],
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {

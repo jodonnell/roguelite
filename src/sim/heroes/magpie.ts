@@ -7,7 +7,7 @@ export const magpie: HeroKind = {
     "Darts through foes, takes what they do it with, and throws it at them. Clings to walls. Very frail.",
   stats: {
     ...PLAIN_STATS,
-    health: 60,
+    health: 80,
     speed: 11.5,
     weight: 0.8,
     damage: 5,
