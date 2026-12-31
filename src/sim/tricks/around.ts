@@ -15,11 +15,10 @@ const HEAVY = 5
 export const isHeavy = ({ kind, reign }: Foe): boolean =>
   kindOf(kind).weight >= HEAVY || reign !== null
 
-export const wayFrom = ({ hero }: Run, { x }: Foe): Direction =>
-  x < hero.x ? -1 : 1
+const wayFrom = ({ hero }: Run, { x }: Foe): Direction => (x < hero.x ? -1 : 1)
 
 /** The foes that are as near as this to the middle of the hero. */
-export const foesAround = ({ hero, rooms, at }: Run, reach: number): Foe[] => {
+const foesAround = ({ hero, rooms, at }: Run, reach: number): Foe[] => {
   const y = hero.y - hero.height / 2
   return rooms[at].foes.filter(
     (foe) => Math.hypot(foe.x - hero.x, foe.y - foe.height / 2 - y) <= reach,
@@ -40,7 +39,17 @@ export const show = (
   what: string,
   { x, y }: Readonly<{ x: number; y: number }>,
   reach = 0,
-) => run.events.push({ type: "upgrade", upgrade, what, x, y, reach })
+  to?: Readonly<{ x: number; y: number }>,
+) =>
+  run.events.push({
+    type: "upgrade",
+    upgrade,
+    what,
+    x,
+    y,
+    reach,
+    ...(to && { to: { x: to.x, y: to.y } }),
+  })
 
 export const middleOf = ({
   x,

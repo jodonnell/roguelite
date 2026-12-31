@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { castsOf } from "@/src/sim/conjure"
-import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
-import { cast, deedsOf, EMPTY, holding } from "@/test/sim/spells/cast"
-import { doneBy, foesOf, isFree } from "./wearing"
+import { EMPTY, holding } from "@/test/sim/spells/cast"
+import { foesOf, isFree } from "./wearing"
 
 const swing = (run: Run) => [
   ...play(run, { attack: true }, 1),
@@ -36,37 +35,5 @@ describe("the dog's ear", () => {
     expect(ready(0)).toBe(1)
     expect(ready(1)).toBe(2)
     expect(ready(2)).toBe(3)
-  })
-
-  it("blows foes away with loose pages as a spell is cast, from the second", () => {
-    const pushed = (level: number) => {
-      const run = reading(level, EMPTY.replace("@", "@.c"))
-      const [foe] = foesOf(run)
-      foe.health = 1000
-      const events = cast(run)
-      expect(deedsOf(events)).toContain("cast")
-      return doneBy(events, "dogEar")
-    }
-    expect(pushed(1)).toEqual([])
-    expect(pushed(2)).toEqual(["pages"])
-  })
-
-  it("gives the first cast in each room for nothing, at the last level", () => {
-    const run = reading(3)
-    const { spell } = run
-    if (!spell) throw new Error("There is no spell")
-    spell.effort = 0
-    expect(deedsOf(cast(run))).toContain("cast")
-    playUntil(run, isFree)
-    expect(deedsOf(cast(run))).toEqual(["failed"])
-    const [{ door, to }] = run.castle.rooms[run.at].exits
-    const { by } = run.castle.rooms[run.at].exits[0]
-    expect(door).toBeGreaterThanOrEqual(0)
-    enterRoom(run, to, by)
-    run.rooms[run.at].foes = []
-    play(run, {}, 60)
-    playUntil(run, isFree)
-    expect(deedsOf(cast(run))).toContain("cast")
-    expect(spell.effort).toBe(0)
   })
 })

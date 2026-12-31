@@ -2,7 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
 import { clamp01, mix, placeOf } from "./between"
-import type { Atlas } from "./pages/atlas"
+import { createPicture } from "./upgrades/picture"
 
 /** They wait until the room is seen, come one after the other, and hang there. */
 const FROM = 34
@@ -22,7 +22,7 @@ const LEAST_Y = 150
  * What the family has paid for flies into the hero as it sets out, so that one sees
  * where it went.
  */
-export const createGiftsView = (atlas: Atlas) => {
+export const createGiftsView = () => {
   const view = new Container()
   let shown: Run | null = null
   let gifts: { view: Container; glow: Graphics }[] = []
@@ -41,9 +41,7 @@ export const createGiftsView = (atlas: Atlas) => {
         for (const part of [1, 0.8, 0.6]) {
           glow.circle(0, 0, 105 * part).fill({ color: "#ffe9a8", alpha: 0.13 })
         }
-        const gift = new Container()
-        const picture = atlas.put(gift, name, 0, 0)
-        picture?.setSize(SIZE, SIZE)
+        const gift = createPicture(name, SIZE)
         view.addChild(glow, gift)
         return { view: gift, glow }
       })

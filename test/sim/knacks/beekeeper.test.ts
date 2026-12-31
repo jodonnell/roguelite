@@ -8,6 +8,7 @@ import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
+import { putMightIn } from "@/src/sim/strength"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
 
@@ -530,7 +531,8 @@ describe("bees", () => {
   it("sting harder with a whetstone", () => {
     const { stats } = facing()
     const { beeDamage } = stats
-    upgrades.whetstone.change(stats, 1)
+    upgrades.whetstone.change?.(stats, 1)
+    putMightIn(stats)
     expect(stats.beeDamage).toBeGreaterThan(beeDamage)
   })
 })

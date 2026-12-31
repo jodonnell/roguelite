@@ -6,7 +6,7 @@ import {
   richesOf,
 } from "@/src/sim/candles"
 import { hurtHero } from "@/src/sim/hurt"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { startRun } from "@/src/sim/run"
 
 const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const

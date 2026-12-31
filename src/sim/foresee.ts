@@ -66,6 +66,8 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
     // Nor do any others find each other there.
     pairRest: Infinity,
     events: [],
+    // Nor does anything of the family's.
+    levels: {},
   }
   const omens: Omen[] = []
   const thrown: object[] = []
