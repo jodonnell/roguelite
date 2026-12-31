@@ -1,6 +1,6 @@
 import { type Body, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
 import type { Shot } from "@/src/sim/shots"
@@ -102,9 +102,7 @@ const isFreeBetween = (
   for (let i = 0; i <= count; i += 1) {
     const x = from.x + ((to.x - from.x) * i) / Math.max(1, count)
     const y = from.y + ((to.y - from.y) * i) / Math.max(1, count)
-    if (cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL)) === "solid") {
-      return false
-    }
+    if (isStoneAt(grid, x, y)) return false
   }
   return true
 }

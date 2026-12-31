@@ -1,6 +1,6 @@
 import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, isThin } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { BlowKind, Knack } from "./knack"
@@ -54,8 +54,7 @@ const sewToWall = (run: Run, yarn: Yarn) => {
   const { y } = handOf(run)
   for (let far = 0; far <= stats.reach; far += CELL / 4) {
     const x = hero.x + hero.facing * far
-    const cell = cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
-    if (cell !== "solid") continue
+    if (!isStoneAt(grid, x, y)) continue
     sew(run, yarn, { x: x - (hero.facing * CELL) / 4, y }, null)
     return
   }

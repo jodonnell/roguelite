@@ -1,6 +1,6 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
-import { CELL, cellAt, isThin } from "@/src/sim/grid"
+import { CELL, cellAt, isSlope, isThin, slantAt } from "@/src/sim/grid"
 import { swingPhase } from "@/src/sim/hero"
 import {
   farBetween,
@@ -68,7 +68,10 @@ const layDown = (run: Run, points: PointData[]) => {
     const tight = mix(first.y, last.y, i / (points.length - 1))
     const column = Math.floor(x / CELL)
     for (let row = Math.ceil(tight / CELL); row * CELL < y + 6; row += 1) {
+      const slope = slantAt(grid, x, row * CELL)
       const cell = cellAt(grid, column, row)
+      if (slope !== null && isSlope(cell) && y > slope - 6)
+        return { x, y: Math.max(tight, slope - 6) }
       const isOnTop = cellAt(grid, column, row - 1) !== "solid"
       if (isOnTop && (cell === "solid" || isThin(cell)))
         return { x, y: Math.max(tight, row * CELL - 6) }

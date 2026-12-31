@@ -7,7 +7,7 @@ import {
   holdStill,
 } from "./body"
 import type { Foe } from "./foes/foe"
-import { CELL, cellAt, type Grid } from "./grid"
+import { type Grid, isStoneAt } from "./grid"
 import { refresh, startMove } from "./hero"
 import { hurtFoe } from "./hurt"
 import { boxOfProp } from "./props"
@@ -151,9 +151,6 @@ export const kindle = (run: Run, clouds: readonly Cloud[], sparks: Box) => {
   }
 }
 
-const isSolidAt = (grid: Grid, { x, y }: Place) =>
-  cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL)) === "solid"
-
 /** Whether there is no wall between two places. */
 const isOpen = (grid: Grid, from: Place, to: Place) => {
   const count = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 20)
@@ -161,7 +158,7 @@ const isOpen = (grid: Grid, from: Place, to: Place) => {
     const part = i / count
     const x = from.x + (to.x - from.x) * part
     const y = from.y + (to.y - from.y) * part
-    if (isSolidAt(grid, { x, y })) return false
+    if (isStoneAt(grid, x, y)) return false
   }
   return true
 }
@@ -235,18 +232,14 @@ const drift = (cloud: Cloud, grid: Grid) => {
   cloud.age += 1
   cloud.reach += (cloud.fullReach - cloud.reach) * SPREADING
   const { x, y } = cloud
-  if (isSolidAt(grid, { x: x + cloud.vx, y })) cloud.vx = 0
-  if (isSolidAt(grid, { x: x + cloud.vx, y: y + cloud.vy })) cloud.vy = 0
+  if (isStoneAt(grid, x + cloud.vx, y)) cloud.vx = 0
+  if (isStoneAt(grid, x + cloud.vx, y + cloud.vy)) cloud.vy = 0
   cloud.x += cloud.vx
   cloud.y += cloud.vy
   cloud.vx *= DRAG
   cloud.vy *= DRAG
-  const under = cellAt(
-    grid,
-    Math.floor(cloud.x / CELL),
-    Math.floor((cloud.y + cloud.reach) / CELL),
-  )
-  if (cloud.vy >= -1 && under === "solid") cloud.y -= BILLOWING
+  const isLow = isStoneAt(grid, cloud.x, cloud.y + cloud.reach)
+  if (cloud.vy >= -1 && isLow) cloud.y -= BILLOWING
 }
 
 /** Moves them all on by a step, and tells what is left of them after it. */

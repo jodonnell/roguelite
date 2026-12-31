@@ -69,15 +69,21 @@ export const slantsIn = (grid: Grid): Slants => {
   return found
 }
 
-/** Whether a point is in stone. */
-export const isStoneAt = (grid: Grid, x: number, y: number): boolean => {
+/** How high the line of a slope or a roof is at a place, if that is in its cell. */
+export const slantAt = (grid: Grid, x: number, y: number): number | null => {
   const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
   const cell = cellAt(grid, column, row)
-  const roof = roofIn(cell)
-  const line = roof ?? (isSlope(cell) ? SLOPES[cell] : null)
-  if (!line) return cell === "solid"
-  const at = row * CELL + line[0] + (line[1] - line[0]) * (x / CELL - column)
-  return roof ? y < at : y >= at
+  const line = roofIn(cell) ?? (isSlope(cell) ? SLOPES[cell] : null)
+  if (!line) return null
+  return row * CELL + line[0] + (line[1] - line[0]) * (x / CELL - column)
+}
+
+/** Whether a point is in stone. */
+export const isStoneAt = (grid: Grid, x: number, y: number): boolean => {
+  const cell = cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
+  const at = slantAt(grid, x, y)
+  if (at === null) return cell === "solid"
+  return isSlope(cell) ? y >= at : y < at
 }
 
 /** How high the stone is over a place. */

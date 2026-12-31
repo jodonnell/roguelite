@@ -1,5 +1,5 @@
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, isThin } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -93,7 +93,7 @@ const isStuck = (run: Run, needle: Needle, fromY: number) => {
   const { grid } = run.rooms[run.at]
   const column = Math.floor(needle.x / CELL)
   const row = Math.floor(needle.y / CELL)
-  if (cellAt(grid, column, row) === "solid") return true
+  if (isStoneAt(grid, needle.x, needle.y)) return true
   const edge = Math.max(row, Math.floor(fromY / CELL))
   const hasCrossed = Math.floor(fromY / CELL) !== row
   return hasCrossed && isThin(cellAt(grid, column, edge))

@@ -24,8 +24,9 @@ const pull = (run: Run, foe: Foe, x: number, y: number) => {
   if (Math.abs(across) > CLOSE) drawn.vx = Math.sign(across) * speed
   if (flies && Math.abs(down) > CLOSE) drawn.vy = Math.sign(down) * speed
   moveBody(drawn, run.rooms[run.at].grid, flies)
+  // What walks goes up and down slopes with it.
   foe.x = drawn.x
-  if (flies) foe.y = drawn.y
+  foe.y = drawn.y
 }
 
 const swallow = (run: Run, x: number, y: number) => {

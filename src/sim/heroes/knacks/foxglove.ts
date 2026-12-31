@@ -1,5 +1,12 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
+import {
+  CELL,
+  cellAt,
+  type Grid,
+  isStoneAt,
+  isThin,
+  slantAt,
+} from "@/src/sim/grid"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -98,6 +105,8 @@ const THROW_CARRY = 0.7
 const THROW_UP = { ahead: 7, up: 27 }
 const THROW_DOWN = 18
 const MOST_FALL = 26
+/** So often in a step it is looked whether a seed is in a slope. */
+const LOOKS = 4
 /** Whoever holds the key for so long changes places. */
 export const SWAP_STEPS = 11
 /** It is seen from here on which flower that will be. */
@@ -147,8 +156,22 @@ const isOutside = (grid: Grid, { x, y }: Place) =>
 
 type Root = Pick<Flower, "x" | "y" | "upX" | "upY">
 
+/** Where a seed gets into a slope or a slanting ceiling in this step, if it does. */
+const meetSlant = ({ x, y, vx, vy }: Seed, grid: Grid): Root | null => {
+  for (let i = 1; i <= LOOKS; i += 1) {
+    const at = { x: x + (vx * i) / LOOKS, y: y + (vy * i) / LOOKS }
+    if (!isStoneAt(grid, at.x, at.y)) continue
+    const line = slantAt(grid, at.x, at.y)
+    if (line === null) return null
+    return { x: at.x, y: line, upX: 0, upY: at.y >= line ? -1 : 1 }
+  }
+  return null
+}
+
 /** Moves a seed on. Tells where it takes root, if it does. */
 const flyOn = (seed: Seed, grid: Grid): Root | null => {
+  const slant = meetSlant(seed, grid)
+  if (slant) return slant
   const { x, y, vx, vy } = seed
   const nextX = x + vx
   if (cellOf(grid, nextX, y) === "solid") {
@@ -173,8 +196,8 @@ const flyOn = (seed: Seed, grid: Grid): Root | null => {
 
 /** What a flower grows on may go: leaves tear. */
 const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
-  const cell = cellOf(grid, x - upX, y - upY)
-  return cell === "solid" || isThin(cell)
+  const [inX, inY] = [x - upX, y - upY]
+  return isStoneAt(grid, inX, inY) || isThin(cellOf(grid, inX, inY))
 }
 
 export const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
@@ -453,7 +476,13 @@ const isClear = ({ hero }: Run, grid: Grid, x: number, y: number) => {
       if (cell === "solid" || cell === "spikes") return false
     }
   }
+  // On a slope she stands on the middle of her feet.
+  const isInSlant =
+    isStoneAt(grid, x, bottom - 1) ||
+    isStoneAt(grid, left + 1, top + 1) ||
+    isStoneAt(grid, right - 1, top + 1)
   return (
+    !isInSlant &&
     !isOutside(grid, { x: left, y: top }) &&
     !isOutside(grid, { x: right, y: bottom })
   )
