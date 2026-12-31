@@ -1,3 +1,4 @@
+import { claimShots } from "@/src/sim/feller"
 import { isLit } from "@/src/sim/candles/candles"
 import { almanacFor } from "@/src/sim/almanac"
 import { byBoldness } from "@/src/sim/climb"
@@ -108,10 +109,12 @@ export const stepPairs = (run: Run) => {
     for (const foe of bound)
       foe.stunSteps = Math.max(foe.stunSteps, STARTLED_STEPS)
     pair.breaks?.({ lead, mate }, run)
+    claimShots(run, bound)
     return
   }
   const { mood, moodSteps } = lead
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
+  claimShots(run, bound)
   const isEarly =
     lead.mood !== mood &&
     ((lead.mood === "windup" && !mayBegin(lead, run)) ||

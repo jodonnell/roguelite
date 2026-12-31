@@ -70,7 +70,7 @@ export const inkNib: FurnitureKind = {
     const foe = foes.find((one) => overlaps(drop, boxOf(one)))
     const isOnHero = overlaps(drop, boxOf(run.hero))
     if (foe) hurtFoe(run, foe, FOE_DAMAGE, foe.x < piece.x ? -1 : 1)
-    if (isOnHero) hurtHero(run, HERO_DAMAGE, piece.x)
+    if (isOnHero) hurtHero(run, HERO_DAMAGE, piece.x, { piece: piece.kind })
     const under = cellAt(
       grid,
       Math.floor(piece.x / CELL),

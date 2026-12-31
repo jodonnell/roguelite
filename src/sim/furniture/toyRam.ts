@@ -78,7 +78,7 @@ const charge = (piece: Piece, run: Run) => {
   const { hero } = run
   // Whoever struck it is behind it.
   if ((hero.x - x) * way > 0 && overlaps(box, boxOf(hero))) {
-    hurtHero(run, HERO_DAMAGE, x)
+    hurtHero(run, HERO_DAMAGE, x, { piece: piece.kind })
   }
   if (!isThere) return
   const front = x + way * (RAM_HALF + STRIDE)

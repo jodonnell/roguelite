@@ -81,7 +81,8 @@ const fall = (piece: Piece, run: Run) => {
     if (foe.stunSteps > 0 || !overlaps(box, boxOf(foe))) continue
     hurtFoe(run, foe, FOE_DAMAGE, foe.x < piece.homeX ? -1 : 1)
   }
-  if (overlaps(box, boxOf(hero))) hurtHero(run, HERO_DAMAGE, piece.homeX)
+  if (overlaps(box, boxOf(hero)))
+    hurtHero(run, HERO_DAMAGE, piece.homeX, { piece: piece.kind })
   const row = Math.floor(box.bottom / CELL)
   if (cellAt(grid, Math.floor(piece.homeX / CELL), row) !== "solid") return
   piece.turn -= box.bottom - row * CELL

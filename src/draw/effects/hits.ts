@@ -171,7 +171,7 @@ export const hits = {
       size: 28,
       headStart: 2,
     })
-    if (comfort.numbers) {
+    if (comfort.numbers && event.damage > 0) {
       numbers.lose(
         event.damage,
         // It flies the way that the hero does, and off the foe.
