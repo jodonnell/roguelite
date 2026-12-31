@@ -214,6 +214,7 @@ export const createEffects = (): Effects => {
         break
       case "burst": {
         const color = {
+          bell: "#e0ad4c",
           blot: "#5a3fc0",
           chip: "#e0ad4c",
           firefly: "#d9ff7a",

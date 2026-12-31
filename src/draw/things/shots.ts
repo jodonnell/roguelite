@@ -100,6 +100,7 @@ const firefly: Glass = [
 
 /** A knell is nothing but rings of light. */
 export const shotGlass: Readonly<Record<Exclude<ShotLook, "knell">, Glass>> = {
+  bell: chip,
   blot,
   chip,
   wave,

@@ -2,7 +2,7 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { FOE_GRAVITY, type Foe } from "./foe"
+import { FOE_GRAVITY, type Foe, turnToHero } from "./foe"
 
 type Attack = Readonly<{
   windupSteps: number
@@ -24,6 +24,11 @@ const HANGS_AT = 8.5 * CELL
 const HANG_STEPS = 95
 const HAUL_SPEED = 20
 const FOLLOW_SPEED = 9
+const BELL_SIZE = 104
+/** It is out for so long, and as long on its way back. */
+const BELL_STEPS = 60
+const BELL_PAST = 2.5 * CELL
+const BELL_FARTHEST = 13 * CELL
 const CHIPS = 5
 const CHIP_GRAVITY = 0.42
 const CHIP_FLIGHT = 74
@@ -114,6 +119,41 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       if (foe.moodSteps < 2 || !foe.isGrounded) return false
       thud(foe, run)
       return true
+    },
+  },
+  /**
+   * Flings its whole bell along the floor, past the hero, and it comes sliding back.
+   * Jump it, hit the crab that sits there bare, and mind your back.
+   */
+  fling: {
+    windupSteps: 50,
+    restSteps: 56,
+    strike(foe, run) {
+      foe.vx = 0
+      if (foe.moodSteps > 1) return foe.moodSteps > 2 * BELL_STEPS
+      turnToHero(foe, run)
+      const { x, facing } = foe
+      const wall = facing > 0 ? (ROOM_COLUMNS - 1) * CELL : CELL
+      const far = Math.min(
+        Math.abs(run.hero.x - x) + BELL_PAST,
+        Math.abs(wall - x) - BELL_SIZE / 2 - 1,
+        BELL_FARTHEST,
+      )
+      const speed = (2 * far) / BELL_STEPS
+      launch(run, {
+        look: "bell",
+        size: BELL_SIZE,
+        damage: 22,
+        gravity: 0,
+        x,
+        y: foe.y,
+        vx: facing * speed,
+        vy: 0,
+        drift: (-facing * speed) / BELL_STEPS,
+        lasts: 2 * BELL_STEPS - 2,
+        goesOn: true,
+      })
+      return false
     },
   },
   /** Runs straight into the far wall. Jump over it, then hit it. */

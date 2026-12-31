@@ -17,6 +17,7 @@ type ThingsView = Readonly<{
 
 /** The glow around each shot. */
 const GLOWS: Readonly<Record<ShotLook, string>> = {
+  bell: "#ffc46b",
   blot: "#a98aff",
   chip: "#ffc46b",
   wave: "#ffc46b",
@@ -90,6 +91,13 @@ export const createThingsView = (): ThingsView => {
         glow(40)
         crowd.put(glass, { x, y, angle: Math.atan2(vy, vx) })
         break
+      case "bell": {
+        // A great chip will do until the bell has a picture of its own.
+        const angle = (age + alpha) * 0.2 * Math.sign(vx)
+        glow(80)
+        crowd.put(glass, { x, y, angle, wide: 2.4, high: 2.4 })
+        break
+      }
       case "chip":
         glow(40)
         crowd.put(glass, { x, y, angle: (age + alpha) * 0.22 * Math.sign(vx) })

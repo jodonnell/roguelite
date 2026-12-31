@@ -51,6 +51,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     const shape = { attack: 0.4, length: 0.12, loud: 0.26, cutoff: 1800 }
     tone(synth, { type: "sawtooth", from: 240, to: 620, wobble, ...shape })
   },
+  /** It swings the bell round and round, quicker and quicker. */
+  fling(synth) {
+    let after = 0
+    for (let i = 0; i < 5; i += 1) {
+      const shape = { after, attack: 0.06, length: 0.07, loud: 0.3 + i * 0.03 }
+      noise(synth, { from: 300 + i * 90, to: 900 + i * 220, q: 3, ...shape })
+      after += 0.2 - i * 0.02
+    }
+  },
   /** A hum that swells: whoever is on the bell feels it first. */
   shrug(synth) {
     const wobble = { rate: 21, depth: 16 }
@@ -75,6 +84,9 @@ export const tollcrab: Partial<FoeVoice> = {
       const shape = { attack: 0.1, length: 0.4, loud: 0.35 }
       const [from, to] = attack === "hang" ? [300, 1200] : [1400, 200]
       noise(synth, { from, to, ...shape })
+    } else if (attack === "fling") {
+      bell(synth, { pitch: 220, length: 1.8, loud: 0.45, bent: 0.05 })
+      noise(synth, { from: 500, to: 1600, hold: 0.5, length: 0.6, loud: 0.3 })
     } else if (attack === "shrug") {
       bell(synth, { pitch: 294, length: 1.4, loud: 0.6, bent: 0.02 })
       noise(synth, { from: 300, to: 1800, length: 0.35, loud: 0.35 })

@@ -62,7 +62,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.72,
-    attacks: ["scuttle", "peal", "echo", "hang"],
+    attacks: ["scuttle", "echo", "hang", "fling"],
     /** It hops at the hero, bell and all. */
     move(foe, run) {
       if (!foe.isGrounded) return

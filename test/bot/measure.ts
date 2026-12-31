@@ -53,6 +53,7 @@ type Result = Readonly<{
 const LONGEST = 25 * 60 * 60
 
 const THROWN_BY: Partial<Record<ShotLook, string>> = {
+  bell: "tollcrab",
   blot: "sloshpot",
   chip: "tollcrab",
   knell: "tollcrab",

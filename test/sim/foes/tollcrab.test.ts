@@ -199,8 +199,8 @@ describe("the tollcrab", () => {
     return boss
   }
 
-  it("knows more attacks after a crack", () => {
-    const known = [0, 1].map((cracks) => {
+  it("knows more attacks after each crack", () => {
+    const known = [0, 1, 2].map((cracks) => {
       const run = atBoss()
       crackTo(run, cracks)
       return new Set(attacksOf(run, 6000))
@@ -209,6 +209,7 @@ describe("the tollcrab", () => {
       [...known[i]].filter((attack) => !known[i - 1].has(attack))
     expect(isNew(1)).toContain("echo")
     expect(isNew(1)).toContain("hang")
+    expect(isNew(2)).toContain("fling")
   })
 
   it("has the walls send its toll back, from both sides", () => {
@@ -260,6 +261,28 @@ describe("the tollcrab", () => {
     watch(run, 60, () => {})
     expect(boss.attack).toBe("crack")
     expect(boss.y).toBe(floor)
+  })
+
+  it("flings its bell out along the floor, and gets it back", () => {
+    const run = atBoss()
+    const boss = beginIn(run, "fling")
+    boss.facing = -1
+    run.hero.x = 6 * CELL
+    playUntil(run, ({ shots }) => shots.length > 0)
+    const [thrown] = run.shots
+    let farthest = boss.x
+    let isBare = true
+    while (run.shots.includes(thrown)) {
+      watch(run, 1, () => {
+        farthest = Math.min(farthest, thrown.x)
+        isBare &&= boss.mood === "strike" && boss.vx === 0
+      })
+    }
+    // It went past the hero, never into the wall, and is home when it is gone.
+    expect(farthest).toBeLessThan(run.hero.x)
+    expect(farthest).toBeGreaterThan(CELL)
+    expect(Math.abs(thrown.x - boss.x)).toBeLessThan(boss.width / 2)
+    expect(isBare).toBe(true)
   })
 
   it("isn't thrown about or stopped by blows", () => {
