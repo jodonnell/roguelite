@@ -1,5 +1,73 @@
 # The hunter
 
+## Round 2: deadlier for whoever stays
+
+The first round's hunter was beaten too easily. A poor heir who didn't run won 89% of the fights against it, and 17% of those
+against the Tollcrab (18 fights each). Where this part and the older one below differ, this one holds.
+
+### What is new
+
+- **It strikes in goes:** three to five strikes, each with its wind-up, and only then it has to breathe. It is one more for some 370
+  gold and up, and one more once it has lost half its health.
+- **Staying close costs breath:** it rests half as long if somebody stays right beside it. Whoever keeps away has more time,
+  ends its go, and is let go of sooner.
+- **Its cloak is around it** as it rushes and drops, and takes more than half of each blow. Open are its lining, and it itself as
+  it breathes.
+- **Its hits do it good:** each mends an eighth of its health, with a gold ring and two coins to hear.
+- **It breaks off only when it is losing:** when a meeting has cost it a third of its health and it has less left than the hero.
+- **It bears tricks as a lord does.** A theft, the bell or honey stopped it like any small foe. The magpie won every fight by that.
+- **The husband in the portrait** tells a tale of it in each castle, after his question. There are four, two of them with a hint,
+  and one for when it is beaten.
+- Its health is the same, and so are its hits (44).
+
+### Who stays and fights
+
+Fights won, by the same heirs against each. They are unhurt at first and can't leave. If the hunter breaks off, it is sent back at
+once. In the last columns is what the foe had left on the average.
+
+| Player   | Gold spent | Hunter | Tollcrab | Left: hunter | Left: Tollcrab |
+| -------- | ---------- | ------ | -------- | ------------ | -------------- |
+| beginner | 700        | 0%     | 6%       | 73%          | 42%            |
+| beginner | 2,000      | 13%    | 0%       | 60%          | 43%            |
+| beginner | 16,000     | 38%    | 44%      | 41%          | 9%             |
+| decent   | 700        | 41%    | 16%      | 42%          | 25%            |
+| decent   | 2,000      | 22%    | 33%      | 47%          | 14%            |
+| decent   | 16,000     | 71%    | 93%      | 17%          | 1%             |
+
+- **How sure this is:** 16 to 18 fights a number, and 45 for the decent ones against the Tollcrab. So each may be off by 20
+  points. The beginners met it with hits of 40, not 44.
+- **Reached:** a beginner loses to it, a family that has just beaten the first lord mostly does too, and a rich one can beat it.
+- **Not surely reached:** a poor family in decent hands should nearly always lose, and won 7 of 17. With almost the same rules it was
+  20% of 45 fights before, so the truth is likely between. The first meeting takes 12 to 18 seconds.
+
+### Who runs
+
+One meeting each in real castles, with 700 or 2,000 gold spent:
+
+- **2 of 38 fell,** and 92% weren't even hurt. With the rules of round 1 and nearly the same bots 4 of 76 fell.
+- Of the slow ones, the doorward and the miller, none of 8 was hurt. That is few.
+- The bots ran badly before: they stopped to hit it, changed their minds about the door, and stood at a great door without
+  pressing the key. That is mended, so the numbers of round 1 further down can't be compared with these.
+
+### Not measured
+
+How many of all heirs it fells, and how many beat it, over whole runs with these last rules. In 22 whole runs halfway through this
+round, with the bots that ran badly, it hunted 15 heirs, felled 4 and was beaten by 3 rich ones. It should fell fewer now. Whether that is
+still one in ten, `npm run balance` will tell.
+
+### Which number to turn
+
+| If it is                | turn                                                   | where           |
+| ----------------------- | ------------------------------------------------------ | --------------- |
+| too hard or soft at all | `touch` (44): 36 and 40 were tried, and changed little | `vespergilt.ts` |
+| too soft for who stays  | `BEATS` (3) up, or `BREATHES_CROWDED` (36) down        | `vespergilt.ts` |
+| too hard for who runs   | `GOES_ON_WITHIN` (400) or `AWAY` (290) down            | `vespergilt.ts` |
+| beaten too often        | `FEEDS` (0.12) up                                      | `stepHunter.ts` |
+
+For AGENTS.md: a foe that bears tricks as a lord does is told by `bearsLikeLord` in `src/sim/champions/bearing.ts`.
+
+# Round 1
+
 Branch `claude/hunter`. Somebody in this castle smells gold, and comes after whoever carries it.
 
 ![Its eyes in the dark behind the door, and its mark on the map](../shots/hunter/door.jpg)
