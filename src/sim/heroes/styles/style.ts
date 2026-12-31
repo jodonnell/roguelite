@@ -16,7 +16,7 @@ export type Moving = Readonly<{
  * What the attack button does with the weapon that a hero sets out with, on the
  * ground and in the air. One that it finds is swung as that weapon says.
  */
-type Attack = Readonly<{
+export type Attack = Readonly<{
   /**
    * In each step in which it could begin a blow: while it is free, and all through a
    * swing. `hero.attackWait` is above 0 while a press waits, and `hero.held.attack`

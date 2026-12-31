@@ -1,3 +1,4 @@
+import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
 import { ladle } from "./ladle"
 import { pretzel } from "./pretzel"
@@ -8,6 +9,7 @@ import { woodpecker } from "./woodpecker"
 
 /** Every weapon that can be found. */
 export const weapons = {
+  chandelier,
   clapper,
   ladle,
   pretzel,

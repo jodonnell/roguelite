@@ -22,7 +22,7 @@ import {
 import { type HeroFigure, INK, type Spot } from "./look"
 import { weaponLooks } from "./weapons"
 import { createFlying } from "./weapons/flying"
-import { armWith } from "./weapons/weapon"
+import { armWith, type Scene } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
 export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
@@ -48,6 +48,7 @@ type Shown = Readonly<{
   /** What is seen of it at other times. */
   other?: HeroFigure
   knack: KnackView
+  scene?: Scene
 }>
 
 /** For so many steps before the end a large hero wavers. */
@@ -93,7 +94,12 @@ export const createHeroView = (sparks: Sparks): HeroView => {
   // Those that are found can wait until all that is seen at once is painted.
   const looks = Object.values(weaponLooks)
   preloadGlass(
-    looks.flatMap(({ glass, load }) => [glass, ...(load ? [load.glass] : [])]),
+    looks.flatMap(({ glass, load, stages, scene }) => [
+      glass,
+      ...(load ? [load.glass] : []),
+      ...(stages?.all.map((stage) => stage.glass) ?? []),
+      ...(scene?.pictures ?? []),
+    ]),
   )
   const flying = createFlying()
   const view = new Container()
@@ -121,6 +127,12 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     return knack
   }
 
+  const showScene = ({ weapon }: Run): Scene | undefined => {
+    shown?.scene?.behind.destroy({ children: true })
+    shown?.scene?.before.destroy({ children: true })
+    return weapon ? weaponLooks[weapon].scene?.create() : undefined
+  }
+
   /** The figure is a new one for each weapon and each piece of gear as well. */
   const show = (run: Run): Shown => {
     const {
@@ -136,11 +148,17 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     const glass = glassOf(run)
     const figure = createFigure(glass, isSameRun)
     const other = glass.other && createFigure(glass.other.glass, isSameRun)
+    const scene = showScene(run)
     // Between what of the knack is behind the hero, and what is before it.
-    for (const one of other ? [figure, other] : [figure]) {
-      view.addChildAt(one.view, view.getChildIndex(knack.before))
+    for (const one of [
+      scene?.behind,
+      figure.view,
+      other?.view,
+      scene?.before,
+    ]) {
+      if (one) view.addChildAt(one, view.getChildIndex(knack.before))
     }
-    shown = { run, weapon, worn, glass, figure, other, knack }
+    shown = { run, weapon, worn, glass, figure, other, knack, scene }
     return shown
   }
 
@@ -181,6 +199,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       const now = show(run)
       figureOf(now, run).step(run)
       now.knack.step(run)
+      now.scene?.step(run)
       flying.step(run)
     },
     draw(run, alpha) {
@@ -195,6 +214,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       figure.view.position.set(x * (1 - size), y * (1 - size))
       if (knack.hides?.(run)) figure.view.visible = false
       knack.draw(run, alpha)
+      now.scene?.draw(run, alpha)
       flying.draw(run, alpha)
       const { hero, step } = run
       moth.visible = hero.moths > 0

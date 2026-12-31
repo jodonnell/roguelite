@@ -164,6 +164,7 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   colorGrew: 0.6,
   propHit: 0.55,
   find: 0.7,
+  craft: 0.6,
   nip: 0.4,
   scrap: 0.5,
 }
@@ -632,6 +633,8 @@ const SOUNDS: {
   castleLit: (synth, cue) => lightRuns(synth, cue),
 
   // Finds.
+  craft: (synth, { weapon, what, force }) =>
+    voiceOfWeapon(weapon)?.crafts?.[what]?.(synth, force),
   find: (synth, { find, reach }) => playFind(synth, find, reach),
   eaten: (synth) => playEaten(synth),
   nip(synth) {
