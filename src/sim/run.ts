@@ -40,6 +40,7 @@ import {
 import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
+import { stepGale } from "./gale"
 import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
@@ -50,6 +51,7 @@ import { stepHidden } from "./hidden/goIn"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
+import { type Beaten, drawIdea } from "./ideas"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
@@ -57,6 +59,7 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
+import { stepRubbed } from "./rubbed"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
@@ -67,6 +70,7 @@ import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
+import { placeHigh } from "./secrets/high/lay"
 import { placeSecrets } from "./secrets/lay"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
@@ -126,6 +130,8 @@ type RunOptions = Readonly<{
   gone?: number
   /** The halls of lords that the family has been in. */
   met?: readonly RoomName[]
+  /** And how often it has beaten them: see `ideas.ts`. */
+  beaten?: Beaten
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
@@ -160,6 +166,7 @@ export const startRun = ({
   gear,
   gone = MANY_GONE,
   met = [],
+  beaten = {},
   isNew = false,
   left,
   part = 0,
@@ -266,6 +273,8 @@ export const startRun = ({
     way: null,
     lordDoors,
     met,
+    beaten,
+    idea: drawIdea(random, castle.rooms[castle.boss].template, beaten),
     passing: null,
     isNew,
     left,
@@ -332,6 +341,7 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  placeHigh(run)
   layToSleep(run)
   beginTricks(run)
   return run
@@ -407,10 +417,12 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepCraft(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
+  stepRubbed(run)
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
   trampleFoes(run)
+  stepGale(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)

@@ -12,6 +12,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
+import { drop, ideaPoses, signs, signsOf } from "./stenotaphIdeas"
 
 const STONE = "#a9c6bd"
 const STONE_LIGHT = "#c2dbcd"
@@ -417,6 +418,7 @@ export const stenotaph: FoeGlass = {
     nearFoot: { isLost: true, at: [40, -27], glass: foot },
     slab: { isLost: true, glass: slab },
     plate: { isLost: true, on: "slab", at: [4, -90], glass: plate },
+    ...signs,
     firstCrack: {
       isLost: true,
       on: "slab",
@@ -491,6 +493,7 @@ export const stenotaph: FoeGlass = {
       isBehind: true,
       glass: quill,
     },
+    drop,
   },
   // Nothing of him flies about: `furniture/lastPage.ts` shows what becomes of him.
   poses: {
@@ -566,6 +569,7 @@ export const stenotaph: FoeGlass = {
       steps: 10,
       ease: easeOut,
     },
+    ...ideaPoses,
     "windup rule": {
       pose: {
         ...arms(OVERHEAD, OVERHEAD, LEVEL),
@@ -610,6 +614,7 @@ export const stenotaph: FoeGlass = {
       farFoot: { y: Math.max(0, -rocks) * -60 },
       nearFoot: { y: Math.max(0, rocks) * -60 },
       firstCrack: { wide: cracks > 0 ? 0 : -1 },
+      ...signsOf(foe),
       secondCrack: { wide: cracks > 1 ? 0 : -1 },
     }
   },

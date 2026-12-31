@@ -380,6 +380,153 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
       bell(later(synth, 0.08), { pitch: 784, length: 0.6, loud: 0.24 })
     },
   },
+  hotoven: {
+    // Its latch lifts, its hinge complains, and behind it the fire draws air.
+    windup(synth) {
+      click(synth, { pitch: 294, loud: 0.42, length: 0.07 })
+      const slowly = { after: 0.1, attack: 0.6, length: 0.34 }
+      creak(synth, { from: 98, to: 247, loud: 0.42, ...slowly })
+      noise(synth, { from: 220, to: 700, q: 0.8, loud: 0.42, ...slowly })
+      for (const [i, after] of beats(6, 0.5, 1.4).entries()) {
+        flick(synth, { pitch: 900 + i * 90, loud: 0.26, after: 0.5 + after })
+      }
+    },
+    strike(synth) {
+      // A roar, and all that spits in it.
+      const roar = { attack: 0.05, hold: 0.45, length: 0.4 }
+      noise(synth, {
+        filter: "lowpass",
+        from: 900,
+        to: 340,
+        loud: 0.5,
+        ...roar,
+      })
+      tone(synth, { type: "triangle", from: 73, to: 58, loud: 0.34, ...roar })
+      for (const after of beats(8, 0.75)) {
+        flick(synth, { pitch: vary(1500, 0.3), loud: 0.2, after })
+      }
+    },
+    blow(synth) {
+      // Shut, with a clang that goes through all of the kitchen.
+      thump(synth, 82, 0.6, 0.18, 0.4)
+      bell(synth, { pitch: 233, length: 0.9, loud: 0.42, bent: 0.04 })
+      click(synth, { pitch: 520, loud: 0.3, after: 0.1, length: 0.05 })
+    },
+  },
+  lastword: {
+    // The screws turn, tooth by tooth, and a very large mouth draws breath.
+    windup(synth) {
+      for (const [i, after] of beats(11, 1.3, 1.5).entries()) {
+        knock(synth, { pitch: 165 + i * 11, loud: 0.3, after, length: 0.07 })
+      }
+      const inwards = { after: 0.5, attack: 1, length: 0.3 }
+      breath(synth, { from: 240, to: 1500, loud: 0.42, ...inwards })
+      tone(synth, { from: 73, to: 147, loud: 0.34, ...inwards })
+    },
+    strike(synth) {
+      // All of the word at once, and then what it says.
+      thump(synth, 44, 0.8, 0.3, 0.5)
+      thump(later(synth, 0.03), 87, 0.5, 0.16, 0.8)
+      const hush = { after: 0.06, attack: 0.05, hold: 0.16, length: 0.4 }
+      noise(synth, { from: 2300, to: 1500, q: 0.8, loud: 0.34, ...hush })
+    },
+    blow(synth) {
+      bar(synth, { pitch: vary(196, 0.03), length: 0.3, loud: 0.42 })
+      for (const after of beats(4, 0.2)) {
+        click(synth, { pitch: 420, loud: 0.24, after: 0.05 + after })
+      }
+    },
+  },
+  snore: {
+    // He breathes in through his nose, and his cap flaps. It goes up, and stops.
+    windup(synth) {
+      const rasp = { rate: 27, depth: 34 }
+      const draws = { attack: 0.72, length: 0.1 }
+      tone(synth, { from: 62, to: 117, loud: 0.5, wobble: rasp, ...draws })
+      noise(synth, { from: 220, to: 760, q: 1.6, loud: 0.6, ...draws })
+      for (const [i, after] of beats(9, 0.74, 1.2).entries()) {
+        flap(synth, { pitch: 260 + i * 22, loud: 0.3, after, length: 0.05 })
+      }
+    },
+    strike(synth) {
+      const gale = { attack: 0.12, hold: 0.9, length: 0.9 }
+      noise(synth, { from: 420, to: 900, q: 0.8, loud: 0.42, ...gale })
+      noise(synth, { from: 1100, to: 700, q: 5, loud: 0.16, ...gale })
+      tone(synth, { from: 587, to: 494, loud: 0.05, ...gale })
+      // The slates let go.
+      for (const after of [0, 0.05, 0.12]) {
+        bar(synth, { pitch: vary(880, 0.08), after, length: 0.07, loud: 0.2 })
+      }
+    },
+    blow(synth) {
+      // Right on the nose
+      squeak(synth, { from: 330, to: 520, length: 0.14, loud: 0.34 })
+      thump(synth, 140, 0.3, 0.08, 0.2)
+    },
+  },
+  upright: {
+    // The rope creaks, a strand goes, and another, and the strings hum along.
+    windup(synth) {
+      creak(synth, { from: 175, to: 262, attack: 0.3, length: 0.2, loud: 0.5 })
+      for (const [i, after] of [0.12, 0.34, 0.5, 0.62].entries()) {
+        flick(synth, { pitch: 1500 + i * 260, loud: 0.5, after })
+      }
+      const hum = { attack: 0.5, length: 0.12, loud: 0.12 }
+      tone(synth, { from: 147, to: 156, ...hum })
+      tone(synth, { from: 220, to: 233, ...hum })
+    },
+    // It falls, and all that is loose in it goes along.
+    strike(synth) {
+      noise(synth, {
+        from: 1100,
+        to: 300,
+        q: 1,
+        attack: 0.16,
+        length: 0.08,
+        loud: 0.4,
+      })
+      tone(synth, {
+        from: 440,
+        to: 110,
+        attack: 0.05,
+        length: 0.18,
+        loud: 0.16,
+      })
+    },
+    blow(synth) {
+      click(synth, { pitch: 520, loud: 0.4, length: 0.05 })
+      for (const after of beats(7, 0.3, 0.8)) {
+        click(synth, { pitch: 340, loud: 0.2, after: 0.05 + after })
+      }
+    },
+  },
+  blot: {
+    // The pot creaks on its rope and tips, and gulps itself empty, quicker and quicker.
+    windup(synth) {
+      creak(synth, { from: 300, to: 170, attack: 0.18, loud: 0.3 })
+      for (const [i, after] of beats(8, 0.68, 0.75).entries()) {
+        const at = 0.22 + after
+        const from = 330 - i * 26
+        gulp(synth, { from, to: from * 0.55, after: at, loud: 0.34 })
+      }
+      const pour = { after: 0.3, attack: 0.5, length: 0.14, loud: 0.3 }
+      noise(synth, { filter: "lowpass", from: 260, to: 800, ...pour })
+    },
+    strike(synth) {
+      thump(synth, 58, 0.6, 0.24, 0.5)
+      const surge = { attack: 0.16, hold: 0.1, length: 0.6, loud: 0.42 }
+      noise(synth, { filter: "lowpass", from: 900, to: 240, ...surge })
+      tone(synth, {
+        from: 73,
+        to: 110,
+        wobble: { rate: 9, depth: 7 },
+        ...surge,
+      })
+    },
+    blow(synth) {
+      gulp(synth, { from: 220, to: 90, loud: 0.4 })
+    },
+  },
   yawn: {
     // A yawn of stone, so wide that one has to yawn along.
     windup(synth) {
@@ -409,9 +556,44 @@ const ofAny: Partial<Record<TrapAct, (synth: Synth, trap: TrapName) => void>> =
       bell(synth, { pitch: pitchOf("A5"), length: 1.1, loud: 0.24 })
       glow(synth, pitchOf("E5"), 0.12)
     },
-    // The cuckoo counts along.
-    tick(synth) {
+    // All keys at once, and the springs of the bed.
+    lands(synth) {
+      thump(synth, 50, 0.8, 0.26, 0.4)
+      for (const [i, note] of ["D3", "F3", "A3", "C4", "E4", "A4"].entries()) {
+        const pitch = pitchOf(note)
+        const after = i * 0.012
+        bell(synth, { pitch, after, length: 1.6 - i * 0.1, loud: 0.17 })
+      }
+      const wobble = { rate: 13, depth: 70 }
+      const spring = { after: 0.03, attack: 0.01, length: 0.5, wobble }
+      tone(synth, {
+        type: "triangle",
+        from: 175,
+        to: 440,
+        loud: 0.26,
+        ...spring,
+      })
+    },
+    // The cuckoo counts along, and the ink comes on, wave after wave.
+    tick(synth, trap) {
+      if (trap === "blot") {
+        const roll = { attack: 0.2, hold: 0.04, length: 0.34 }
+        noise(synth, {
+          filter: "lowpass",
+          from: vary(300, 0.2),
+          to: 620,
+          loud: 0.26,
+          ...roll,
+        })
+        gulp(synth, { from: vary(120, 0.2), to: 64, after: 0.2, loud: 0.26 })
+        return
+      }
       bell(synth, { pitch: pitchOf("E5"), length: 0.25, loud: 0.2 })
+    },
+    // Something is gone, and all that was in it.
+    lost(synth) {
+      gulp(synth, { from: 260, to: 70, length: 0.2, loud: 0.4 })
+      tinkle(later(synth, 0.06), 4, 0.05)
     },
     prize(synth, trap) {
       // Gold under the rug, and silver on the shelves.

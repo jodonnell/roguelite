@@ -38,6 +38,7 @@ import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
+import { createLordSays } from "./moments/lordSays"
 import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -57,6 +58,7 @@ import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
 import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
+import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -196,6 +198,7 @@ export const createView = (
     },
     { view: foes.over },
     shots,
+    createThornsView(hands.comfort),
     {
       ...secrets,
       step: (now) => secrets.step(now, seen, roomName.isShown()),
@@ -205,6 +208,7 @@ export const createView = (
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    { view: foes.before },
     {
       view: worn.before,
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
@@ -230,6 +234,7 @@ export const createView = (
     { view: furniture.front },
     { view: traps.front },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
+    createLordSays(),
     { view: folk.words },
     { view: lying.cards },
   ]

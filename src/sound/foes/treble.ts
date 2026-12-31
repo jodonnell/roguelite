@@ -1,4 +1,4 @@
-import { breath, thump } from "../materials"
+import { beats, breath, thump } from "../materials"
 import { pitchOf } from "../scale"
 import { bar, later, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
@@ -104,6 +104,30 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       loud: 0.3,
     })
   },
+  /** She counts them in. */
+  rope(synth) {
+    for (const [i, note] of ["D4", "D4", "A4"].entries()) {
+      pipe(synth, {
+        from: pitchOf(note),
+        after: i * 0.26,
+        attack: 0.02,
+        length: 0.2,
+        loud: 0.2,
+      })
+    }
+  },
+  /** The first drops, one by one and then all together. */
+  umbrella(synth) {
+    const notes = ["A5", "F5", "C5", "D5", "A5", "F5", "D5", "A5", "C5"]
+    for (const [i, after] of beats(notes.length, 0.72, 1.7).entries()) {
+      bar(synth, {
+        pitch: pitchOf(notes[i]),
+        after,
+        length: 0.15,
+        loud: 0.14 + i * 0.022,
+      })
+    }
+  },
 }
 
 /** Dame Treble: whatever she does, she does it in tune. She thinks. */
@@ -128,6 +152,27 @@ export const treble: Partial<FoeVoice> = {
           loud: 0.15,
         })
       }
+    } else if (attack === "umbrella") {
+      // It rains for as long as she can hold it.
+      const notes = ["D5", "F5", "A5", "C5"]
+      for (let i = 0; i < 24; i += 1) {
+        bar(synth, {
+          pitch: vary(pitchOf(notes[(i * 3) % 4]), 0.004),
+          after: i * 0.062,
+          length: 0.14,
+          loud: 0.15 * (1 - i / 34),
+        })
+      }
+      pipe(synth, {
+        from: pitchOf("D4"),
+        attack: 0.12,
+        hold: 0.9,
+        length: 0.4,
+        loud: 0.13,
+      })
+    } else if (attack === "rope" || attack === "tangle") {
+      // And off it goes.
+      pipe(synth, { from: pitchOf("D5"), length: 0.2, loud: 0.13 })
     } else pipe(synth, { from: pitchOf("A5"), length: 0.26, loud: 0.17 })
   },
   rest: (synth) =>

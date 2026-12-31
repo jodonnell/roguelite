@@ -15,6 +15,7 @@ import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hidden } from "./hidden/hidden"
+import type { Beaten, IdeaName } from "./ideas"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
@@ -23,6 +24,7 @@ import type { Loot } from "./loot"
 import type { LordDoor } from "./lordDoors"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
+import type { Rubbed } from "./rubbed"
 import type { RoomName } from "./rooms"
 import type { Door, Screen } from "./rooms/template"
 import type { Recipe } from "./secrets/recipe"
@@ -50,6 +52,8 @@ export type Room = {
   /** The doors that lead somewhere, as the exits of the room in the castle. */
   doors: readonly Door[]
   leaves: Leaf[]
+  /** What a Rubric has rubbed out of its ledges. */
+  rubbed?: readonly Rubbed[]
   isVisited: boolean
   /**
    * How far its color has come back: from 0, all charcoal, to 1, painted. It has
@@ -111,6 +115,9 @@ export type Run = {
   lordDoors: LordDoor[]
   /** The halls that the family has been in, by their doors. */
   met: readonly RoomName[]
+  /** How often it had beaten each lord, and what the one of this part has thought of. */
+  beaten: Beaten
+  idea: IdeaName | null
   /** For how many steps the hero has been on its way there. */
   passing: number | null
   /** The family has never sent this hero before. */

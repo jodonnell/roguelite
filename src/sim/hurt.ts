@@ -17,6 +17,7 @@ import { type Foe, setMood } from "./foes/foe"
 import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
+import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
@@ -124,7 +125,8 @@ export const hurtHero = (
   const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
-  hero.health = Math.max(0, hero.health - lost)
+  const isSpared = typeof by === "object" && "trap" in by && by.isMerciful
+  hero.health = Math.max(isSpared ? Math.min(1, before) : 0, before - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {
@@ -191,7 +193,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { gold, isBoss } = kindOf(foe.kind)
-  room.fallen.push({ x, y })
+  // Soup is no part of who holds a room: see `candles/secondHelping.ts`.
+  if (foe.kind !== "tureen") room.fallen.push({ x, y })
   split(run, foe, direction)
   if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)
@@ -223,7 +226,7 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
   if (!foe.isCopy) tellGone(run, foe)
-  if (!foe.isCopy) spillGold(run, payOf(foe, gold), x, y)
+  if (!foe.isCopy) spillGold(run, payOf(foe, gold) * payOfIdea(run), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }

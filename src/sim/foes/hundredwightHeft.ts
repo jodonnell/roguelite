@@ -3,6 +3,7 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "./foe"
+import type { Idea } from "./hundredwightAgain"
 
 /*
  * The great scales, and who is in them: what the Hundredwight and his furniture both
@@ -35,6 +36,10 @@ export type Heft = Readonly<{
   top: number
   /** Where the hero came in. */
   came: number
+  /** What he has thought of since he was beaten: see `hundredwightAgain.ts`. */
+  idea?: Idea
+  /** His ring is out in the hall. */
+  isBare?: boolean
 }>
 
 /** From the middle of the room to that of each pan, and half as wide as one is. */

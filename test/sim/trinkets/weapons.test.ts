@@ -21,7 +21,12 @@ describe("the magpie with a found weapon", () => {
     calm(foeOf(run))
     pressKnack(run)
     playUntil(run, () => collarOf(run).length === 1)
-    playUntil(run, ({ hero }) => hero.move === "free" && hero.isGrounded)
+    playUntil(
+      run,
+      // A landing may be a blow of its own, which stops everything for a moment.
+      ({ hero, freeze }) =>
+        hero.move === "free" && hero.isGrounded && freeze === 0,
+    )
     pressKnack(run, { left: true })
     expect(knackOf(run).thrown).toHaveLength(1)
     playUntil(run, ({ hero }) => hero.x > 17 * 60, { right: true })

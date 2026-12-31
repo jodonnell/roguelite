@@ -17,7 +17,7 @@ import { GO_PLACE } from "./feathers"
 type Place = Readonly<{ x: number; y: number }>
 
 /** Its compartments, the first of which has its left top here. */
-export const CABINET = { x: 176, y: 178, width: 188, height: 138 }
+export const CABINET = { x: 176, y: 178, width: 141, height: 138 }
 
 /** What can be chosen: something to make, or one of the two ways on. */
 export type WardrobeChoice = Craft | "go" | "hen"

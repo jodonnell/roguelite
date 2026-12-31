@@ -23,9 +23,9 @@ sleeps, does what the first window shows, and it wakes.
   corner of the Spare Room, beside the window that shows the slide under it, and leaves whoever takes the weapon in peace.
 - **The second castle is a step, not a wall.** The first has at most 4 foes in a room, and the second had up to 9. Now it has
   at most 6. From the third on nothing has changed.
-- **The first feather of each kind is felt.** The first step is the largest, and the later ones give less. All levels together
-  are as strong as before. The first whetstone gives 16% and saves the bellguard a blow on a common foe. The vest says "A
-  Candleback hits you for 16, then 14.4".
+- **The first feather is felt.** The first whetstone gives 16% and saves every hero a blow on a common foe. With each of the
+  others the first step is the largest too, but only a little. All levels together are as strong as before. The vest tells
+  what a Candleback takes, before and after.
 - **A click turns a page** that has nothing to choose, half a second after it came, also with a mouse that lay still. Where
   there is something to choose, the mouse still has to move first. With a mouse, the pages show its sign.
 - **For the tester:** "Take it" shows only where the key works, it says "One room seen", and Tab is named beside Esc.
@@ -41,7 +41,7 @@ sleeps, does what the first window shows, and it wakes.
 | heir   | 1   | 2   | 3   | 4   | 5   | 6   |
 | ------ | --- | --- | --- | --- | --- | --- |
 | before | 47% | 19% | 34% | 31% | 47% | 78% |
-| after  | 34% | 69% | 69% | 56% | 50% | 72% |
+| after  | 34% | 63% | 69% | 56% | 66% | 72% |
 
 - Heirs 2 and 3 are no longer a step back. Within the first minute, 3% and 0% of them fall, and before it were 28% and 13%.
 - With 32 families, chance moves each number by about 9 points either way. So I had 60 more first heirs play: 30 got there
@@ -49,7 +49,22 @@ sleeps, does what the first window shows, and it wakes.
 - "After" also has the great doors that came with `main`, and "before" doesn't.
 - Bots always take the first heir on offer, which is now the learned hero. A person may choose another.
 
-Decent players are still being measured.
+Decent players, 16 families:
+
+| heir                 | 1    | 2   | 3    | 4   | 5   | 6    |
+| -------------------- | ---- | --- | ---- | --- | --- | ---- |
+| before, at the lord  | 100% | 75% | 88%  | 81% | 93% | 93%  |
+| after, at the lord   | 69%  | 81% | 100% | 88% | 93% | 100% |
+| before, past the lord | 0%  | 13% | 31%  | 25% | 40% | 67%  |
+| after, past the lord | 0%   | 6%  | 56%  | 56% | 60% | 80%  |
+
+- They get to the first lord as often as before: 88% of all six heirs, both times.
+- **But they beat it sooner.** I had first made every first feather about twice as strong. By heir 4 a family owns seven
+  kinds, and together that was too much: 79% of heirs 4 to 6 got past the lord, and 43% before. So I took most of it back,
+  except for the whetstone. With the same seven feathers on, 7 of 48 runs now beat the lord, as many as in the old game, and
+  it was 12 with the strong ones. In whole families it is still 65% instead of 43%. With 16 families part of that may be
+  chance, and part is that heirs 2 and 3 bring home more. If that is too soon for you, the feathers' prices are the place.
+- The stronger first feathers had already been merged into `main`. The mended ones come with the last commits here.
 
 ## The weakest things, and what became of them
 

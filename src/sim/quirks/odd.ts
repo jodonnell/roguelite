@@ -1,9 +1,14 @@
+import type { Present } from "./birthday"
+import type { Band } from "./brassBand"
+import type { Stone } from "./giantSteps"
 import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { Flower } from "./greenFingers"
 import type { Hats } from "./hatLover"
 import type { Chat } from "./jarTalker"
 import type { ShadowBlow } from "./lateShadow"
+import type { Bubble } from "./neverRinsed"
+import type { Packed } from "./neverUnpacked"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
 
@@ -36,6 +41,20 @@ export type Odd = {
   /** How far a spring is wound up, from 0 to 1. */
   wound?: number
   chat?: Chat
+  band?: Band
+  bubbles?: Bubble[]
+  presents?: Present[]
+  /** How many there have been. */
+  wrapped?: number
+  /** What is in its suitcases, and the rooms in which it could pack one again. */
+  cases?: Packed[]
+  wonIn?: number[]
+  stones?: Stone[]
+  /** The step from which on another comes loose, and until when nobody shakes a foe. */
+  nextStone?: number
+  shaken?: Record<number, number>
+  /** How far a giant has got with its step. */
+  strode?: number
 }
 
 export const createOdd = (): Odd => ({

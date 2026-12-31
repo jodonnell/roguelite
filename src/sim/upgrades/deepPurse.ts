@@ -1,6 +1,6 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.2, 0.08, 0.07, 0.05] as const
+const STEPS = [0.15, 0.1, 0.08, 0.07] as const
 
 export const deepPurse: Upgrade = {
   name: "Deep Purse",

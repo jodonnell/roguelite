@@ -48,7 +48,7 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   smallDoor: "The small door",
   daily: "Castle of the day",
   chronicle: "Chronicle",
-  options: "Options",
+  options: "Settings",
   quit: "Quit",
 }
 const CHOICE = {

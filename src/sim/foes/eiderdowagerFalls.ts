@@ -15,8 +15,16 @@ export type Fall =
   | "snapped"
   /** A blow met her head on. */
   | "batted"
+  /** The elastic that was to pull her back was cut. */
+  | "unstrung"
 
-const FALLS: readonly string[] = ["tangled", "stuffed", "snapped", "batted"]
+const FALLS: readonly string[] = [
+  "tangled",
+  "stuffed",
+  "snapped",
+  "batted",
+  "unstrung",
+]
 /** In these she takes a way through the room that was shown before. */
 const WAYS = ["swoop", "tuck", "hem", "leak"]
 

@@ -316,7 +316,7 @@ export const createPausePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["goOn", "Go on"],
-          ["enter", "Options"],
+          ["enter", "Settings"],
           ["mute", isMuted ? "Sound on" : "Mute"],
           ["clear", isAsked ? "Yes, quit" : "Quit"],
         ],

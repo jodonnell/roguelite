@@ -43,7 +43,7 @@ export type Harm = Readonly<{
         | { foe: Foe }
         | { shot: Shot }
         | { piece: FurnitureName }
-        | { trap: TrapName }
+        | { trap: TrapName; isMerciful?: boolean }
         | { candle: CandleName }
       >
     | "spikes"

@@ -1,6 +1,15 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 
+/** A foe on its way into another. */
+export type Flight = {
+  foe: number
+  to: number
+  steps: number
+  /** All that were in it since the blow. They share this, and each is hit once. */
+  struck: number[]
+}
+
 /** What the sets remember. Each of these is of one set alone. */
 export type Powers = {
   /** A blow of the hero's has met a foe in this step. */
@@ -23,6 +32,9 @@ export type Powers = {
   coinRest: number
   /** Small Hours: for how long no hit gives any health back. */
   warmRest: number
+  /** Skittle Alley: who flies into whom, and whom this dash has hit, by number. */
+  flights: Flight[]
+  rolled: number[]
 }
 
 /**

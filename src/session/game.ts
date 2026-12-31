@@ -284,6 +284,7 @@ export const createGame = ({
       color: startColorOf(from),
       gone: from.family.length,
       met: from.met,
+      beaten: from.beaten,
       // The first of all has a castle that teaches everything.
       isNew:
         from.family.length > 0 &&

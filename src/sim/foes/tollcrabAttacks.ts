@@ -6,9 +6,10 @@ import { launch, type Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { FOE_GRAVITY, type Foe, setMood, turnToHero } from "./foe"
 import { CLAW_REACH, clawsOf } from "./tollcrabClaws"
+import { guestAttacks } from "./tollcrabGuest"
 import { bonk, mindOf } from "./tollcrabMind"
 
-type Attack = Readonly<{
+export type Attack = Readonly<{
   windupSteps: number
   /** So long it is open, once the hero has earned that. */
   restSteps: number
@@ -99,7 +100,7 @@ const runOn = (foe: Foe, run: Run, speed: number) => {
 
 /** A wave runs along the floor each way. */
 const sendWaves = (
-  foe: Foe,
+  foe: Pick<Foe, "x" | "y" | "width">,
   run: Run,
   how: Readonly<{ bounces?: number; lasts?: number }>,
 ) => {
@@ -434,4 +435,6 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return false
     },
   },
+  // These it only does if it has thought of them.
+  ...guestAttacks({ sendWaves, begin }),
 }

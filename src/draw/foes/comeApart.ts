@@ -229,6 +229,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { clatters: ["shell"], topples: ["head"] },
     apart: 3,
   },
+  // Its legs go their own ways at last.
+  circumspect: {
+    most: "clatters",
+    but: { topples: ["farLeg", "nearLeg"], springs: ["head", "bow"] },
+    apart: 4,
+  },
   cousin: {
     most: "rises",
     but: { topples: ["sack"], clatters: ["monocle"], sails: ["moustache"] },
@@ -269,9 +275,29 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     isFromBelow: true,
   },
   glimmer: { most: "rises" },
+  tureen: {
+    most: "clatters",
+    but: { sails: ["nearWing", "farWing"], springs: ["lid"] },
+    apart: 2,
+  },
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
+  hatboa: {
+    most: "sails",
+    but: { springs: ["lid"], topples: ["box"], sinks: ["gap"] },
+  },
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
+  inglecrook: {
+    most: "topples",
+    but: { clatters: ["door", "cap"], springs: ["elbow"] },
+    apart: 2,
+  },
+  // The hand is out of it: it was only ever a glove.
+  hushpuppet: {
+    most: "sails",
+    but: { springs: ["button", "fingertip"], sinks: ["cuff"] },
+    apart: 3,
+  },
   leaflet: {
     most: "sails",
     but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },
@@ -279,6 +305,17 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   lonesole: {
     most: "springs",
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
+  },
+  // Its back gives way bone by bone, and its hat comes down last.
+  lumbago: {
+    most: "topples",
+    but: {
+      sails: ["shade", "fringe", "shawl"],
+      springs: ["bulb", "cord"],
+      clatters: ["cane"],
+    },
+    apart: 3,
+    isFromBelow: true,
   },
   moonbob: {
     most: "clatters",
@@ -303,6 +340,20 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
+  // Its sleeve sails off, and what was in it bounces.
+  rubric: { most: "springs", but: { sails: ["sleeve"] } },
+  // Its eye goes back to where it came from.
+  skylurk: {
+    most: "clatters",
+    but: { rises: ["eye"], topples: ["frame"] },
+    apart: 2,
+  },
+  // It shuts up like a telescope, and then doesn't.
+  rodomontade: {
+    most: "springs",
+    but: { topples: ["skirt"], clatters: ["nearArm", "farArm"] },
+    apart: 3,
+  },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
@@ -313,9 +364,16 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
   },
+  // All air, to the last.
+  sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
   treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
+  // It ends as most eggs do: fried.
+  yolkel: {
+    most: "clatters",
+    but: { sails: ["cape"], sinks: ["inside"], topples: ["foot"] },
+  },
 }
 
 const mannerOf = ({ most, but = {} }: Parting, name: string): Manner => {
