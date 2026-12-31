@@ -90,7 +90,7 @@ const PAGES: readonly Page[] = [
     custom: ["finds"],
   },
   {
-    quirk: ["exaggerates", "hatLover"],
+    quirk: ["exaggerates", "hatLover", "neverRinsed"],
     foe: ["pewter"],
     room: ["toadstools"],
     upgrade: ["swallowRibbon"],

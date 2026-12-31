@@ -221,4 +221,10 @@ export const QUIRK_SOUNDS: {
       hum(synth, 520, 390, 0.5)
     }
   },
+  caught(synth) {
+    // Something goes in, and the skin of the bubble sings.
+    tone(synth, { from: 300, to: 1100, length: 0.09, loud: 0.16 })
+    const wobble = { rate: 11, depth: 30 }
+    tone(synth, { from: 1175, after: 0.08, length: 0.3, loud: 0.07, wobble })
+  },
 }

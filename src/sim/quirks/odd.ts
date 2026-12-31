@@ -5,6 +5,7 @@ import type { Flower } from "./greenFingers"
 import type { Hats } from "./hatLover"
 import type { Chat } from "./jarTalker"
 import type { ShadowBlow } from "./lateShadow"
+import type { Bubble } from "./neverRinsed"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
 
@@ -38,6 +39,7 @@ export type Odd = {
   wound?: number
   chat?: Chat
   band?: Band
+  bubbles?: Bubble[]
 }
 
 export const createOdd = (): Odd => ({

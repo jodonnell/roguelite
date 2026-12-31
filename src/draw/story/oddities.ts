@@ -48,6 +48,10 @@ export const ODD_LINES: Readonly<
     "Music: three mice. Words: %.",
     "The band would like it known that it was not asked.",
   ],
+  caught: [
+    "It was a clean fight, on one side.",
+    "% had not been dried properly.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

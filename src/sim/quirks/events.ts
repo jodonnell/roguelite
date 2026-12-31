@@ -40,4 +40,6 @@ export type QuirkEvent = Readonly<
   | { type: "chat" | "given"; prop: Listener }
   /** Three mice play, and at which note of it they are. */
   | { type: "band"; plays: Piece; note: number }
+  /** A soap bubble has caught a shot. */
+  | { type: "caught" }
 >

@@ -13,6 +13,7 @@ import { lateShadow } from "./lateShadow"
 import type { QuirkLook } from "./look"
 import { magnetic } from "./magnetic"
 import { mightySneeze } from "./mightySneeze"
+import { neverRinsed } from "./neverRinsed"
 import { onStage } from "./onStage"
 import { ownCloud } from "./ownCloud"
 import { wellMannered } from "./wellMannered"
@@ -35,4 +36,5 @@ export const quirkLooks: Partial<Record<QuirkName, QuirkLook>> = {
   knocksFirst,
   jarTalker,
   brassBand,
+  neverRinsed,
 }

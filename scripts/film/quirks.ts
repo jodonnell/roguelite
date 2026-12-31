@@ -4,6 +4,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { launch } from "@/src/sim/shots"
 import { createFoe } from "@/src/sim/stepFoes"
 import { CELL } from "@/src/sim/grid"
 import { inRoom, type Scene } from "./scenes"
@@ -27,6 +28,18 @@ const shown: Partial<Record<QuirkName, Shown>> = {
       attack: at > 90 && at % 34 < 3,
     }),
     steps: 260,
+  },
+  neverRinsed: {
+    foes: [["puddlewick", 8]],
+    press: (at) => ({ attack: at > 10 && at % 40 < 3 }),
+    after(at, run) {
+      if (at % 40 !== 25 || at < 40) return
+      launch(run, {
+        ...{ look: "blot", damage: 5, gravity: 0, size: 26 },
+        ...{ x: run.hero.x + 420, y: run.hero.y - 60, vx: -9, vy: 0 },
+      })
+    },
+    steps: 200,
   },
 }
 

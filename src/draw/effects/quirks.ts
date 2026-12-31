@@ -27,4 +27,5 @@ export const quirks = {
   chat: nothing,
   given: nothing,
   band: nothing,
+  caught: nothing,
 } satisfies Partial<Shows>
