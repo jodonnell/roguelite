@@ -59,9 +59,26 @@ the wall. The rest of that round held up.
 - The omnibus and the slipsmith only changed a little when they just stand there. What is new shows when they move.
 - I heard none of the sounds, as there are no ears here. The tests only tell that they are as long as the wind-ups.
 
-## What each costs
+## What each costs, and what did not work
 
-The bots are still measuring this against `main`.
+Health that bots lost to each one they met, in 120 runs with 700 gold spent (`npm run balance foes`):
+
+| Foe        | Before | Now |
+| ---------- | ------ | --- |
+| Sloshpot   | 1.7    | 1.6 |
+| Biter      | 1.6    | 1.8 |
+| Puddlewick | 3.1    | 1.9 |
+| Omnibus    | 5.9    | 3.7 |
+| Leaflet    | 1.0    | 1.0 |
+| Slipsmith  | 1.7    | 1.5 |
+| Dingle     | 0.4    | 0.3 |
+| Dandelord  | 0.3    | 0.4 |
+
+**So by these numbers the eight are not harder.** The puddlewick and the omnibus even cost less. The likely reasons, which I didn't test: a snap takes the
+place of a slam and is easier for a bot to get away from, and wax to both sides puts only half as much on each. The tricks make fights less
+samey, but if the castle is to be less easy, somebody has to turn up numbers too, such as the speed of these wind-ups.
+The bots don't wonder at anything new, as people do. This was measured just before a burning page began to leave its fire where it leapt
+off, and before `main` was merged in.
 
 ## What should change in AGENTS.md
 
