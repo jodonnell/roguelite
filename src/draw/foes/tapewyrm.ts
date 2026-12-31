@@ -1,0 +1,323 @@
+import { LONGEST, tapeOf } from "@/src/sim/foes/tapewyrm"
+import type { Glass, Shape } from "../glass/paintPart"
+import { ellipse, limb } from "../glass/shapes"
+import { creep, easeOut, overshoot } from "../pose"
+import type { FoeGlass } from "./figure"
+import { disc, eyes, NIGHT } from "./pieces"
+
+const SCALE = 0.6
+const ORCHID = "#e05ae6"
+const MINT = "#7cf0c0"
+const TAPE = "#ffe04a"
+const CREAM = "#fff3b8"
+const ROSE = "#ffa040"
+const STEEL = "#d8e8ff"
+
+/** Its tape comes out in pieces of this length, in pixels of the room. */
+const PIECE = 60
+const PIECES = Math.ceil(LONGEST / PIECE)
+/** Its mouth, from the middle of its feet. */
+const MOUTH = [0, -62] as const
+
+const mark = (x: number, tall: number): Shape => ({
+  points: [
+    x - 2.5,
+    -13,
+    x + 2.5,
+    -13,
+    x + 2.5,
+    -13 + tall,
+    x - 2.5,
+    -13 + tall,
+  ],
+  colors: [NIGHT],
+  isSharp: true,
+  light: 0.4,
+  outer: 0,
+})
+
+const long = PIECE / SCALE
+/** Marked like a tape, but for the numbers, on which nobody agrees. */
+const piece: Glass = [
+  {
+    points: [-2, -15, long + 2, -15, long + 2, 15, -2, 15],
+    colors: [TAPE, CREAM],
+    isSharp: true,
+    light: 1.15,
+    outer: 4,
+    inner: 0,
+    cut: (x) => (x < long / 2 ? 0 : 1),
+  },
+  mark(long * 0.25, 10),
+  mark(long * 0.5, 17),
+  mark(long * 0.75, 10),
+  mark(long * 0.98, 24),
+]
+
+const tape = Object.fromEntries(
+  Array.from({ length: PIECES }, (_, i) => [
+    `tape${i}`,
+    {
+      at: [MOUTH[0] + i * long, MOUTH[1]] as const,
+      glass: piece,
+      isLost: true,
+    },
+  ]),
+)
+
+const EYES = {
+  at: [
+    [2, -14],
+    [28, -13],
+  ],
+  size: 12,
+} as const
+
+const foot = (y: number): Shape[] => [
+  {
+    points: limb([18, y, -8, y + 3, -34, y], [9, 7, 6]),
+    colors: [MINT],
+    outer: 4,
+  },
+  disc(-38, y, 7, 13, ROSE, { outer: 4 }),
+]
+
+const pin = (x: number, y: number, way: number, color: string): Shape[] => {
+  const [a, b] = [Math.cos(way), Math.sin(way)]
+  return [
+    {
+      points: limb([x, y, x + a * 22, y + b * 22], [2.4, 2]),
+      colors: [STEEL],
+      light: 1.2,
+      outer: 2.4,
+    },
+    disc(x + a * 25, y + b * 25, 6, 6, color, { light: 1.3, outer: 3 }),
+  ]
+}
+
+/** A tailor's tape that has read about dragons. */
+export const tapewyrm: FoeGlass = {
+  scale: SCALE,
+  // All of its tape would be squashed with it.
+  gives: 0,
+  parts: {
+    ...tape,
+    body: { at: [0, -60] },
+    tail: {
+      on: "body",
+      at: [-30, 30],
+      late: 0.5,
+      points: Math.PI * 0.8,
+      isBehind: true,
+      glass: [
+        {
+          points: limb([0, 0, -18, 14, -8, 26, 8, 18], [11, 10, 8, 5]),
+          colors: [TAPE, CREAM],
+          cut: (x, y) => Math.floor((x + y + 60) / 12),
+        },
+      ],
+    },
+    upperFoot: { on: "body", at: [-20, -24], glass: foot(0) },
+    lowerFoot: { on: "body", at: [-20, 24], glass: foot(0) },
+    pins: {
+      on: "body",
+      late: 0.15,
+      glass: [
+        ...pin(-24, -30, -2.2, ROSE),
+        ...pin(-6, -38, -1.8, TAPE),
+        ...pin(12, -38, -1.4, "#ffffff"),
+      ],
+    },
+    drum: {
+      on: "body",
+      glass: [
+        {
+          points: ellipse(-6, 0, 43, 45, 22),
+          colors: [ORCHID, "#f48af0"],
+          light: 1.15,
+          outer: 6,
+          cut: (x, y) =>
+            Math.floor(((Math.atan2(y, x + 6) + Math.PI) / Math.PI) * 4),
+        },
+      ],
+    },
+    spool: {
+      on: "body",
+      at: [-10, 4],
+      glass: [
+        {
+          points: ellipse(0, 0, 24, 24, 16),
+          colors: [TAPE, CREAM],
+          light: 1.1,
+          cut: (x, y) =>
+            Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 3),
+        },
+        disc(0, 0, 7, 7, STEEL, { light: 1.2, outer: 3 }),
+      ],
+    },
+    head: { on: "body", at: [18, -4], late: 0.08 },
+    jaw: {
+      on: "head",
+      at: [2, 10],
+      glass: [
+        {
+          points: [-8, -4, 40, -2, 42, 8, 26, 20, 0, 18],
+          colors: [MINT],
+        },
+      ],
+    },
+    skull: {
+      on: "head",
+      glass: [
+        {
+          points: [-18, -30, 14, -36, 38, -24, 50, -8, 48, 4, 2, 8, -18, 4],
+          colors: [MINT, "#8ff2d8"],
+          cut: (_, y) => (y < -12 ? 0 : 1),
+        },
+        disc(43, -9, 2.6, 2.6, NIGHT, { light: 0.4, outer: 0.5 }),
+      ],
+    },
+    face: {
+      on: "head",
+      blinks: true,
+      looks: {
+        idle: eyes(EYES, "calm"),
+        windup: eyes(EYES, "angry"),
+        "windup reel": eyes(EYES, "wide"),
+        strike: eyes(EYES, "angry"),
+        rest: eyes(EYES, "tired"),
+        "rest snapped": eyes(EYES, "dazed"),
+      },
+    },
+    // A thimble, worn as a crown.
+    thimble: {
+      on: "head",
+      at: [2, -32],
+      late: 0.12,
+      hops: 0.5,
+      glass: [
+        {
+          points: [-15, 2, -11, -20, -4, -25, 6, -25, 12, -20, 16, 2],
+          colors: [STEEL, "#a8c0f0"],
+          light: 1.2,
+          cut: (x, y) => (Math.floor(x / 9) + Math.floor(y / 9)) & 1,
+        },
+      ],
+    },
+    // What is left of a tape that has snapped.
+    rag: {
+      on: "head",
+      at: [44, 10],
+      late: 0.5,
+      hangs: true,
+      isLost: true,
+      glass: [
+        {
+          points: [-9, -2, 9, -2, 10, 26, 3, 20, -2, 30, -9, 22],
+          colors: [TAPE, CREAM],
+          isSharp: true,
+          cut: (_, y) => Math.floor(y / 10),
+        },
+      ],
+    },
+  },
+  poses: {
+    idle: { pose: { rag: { wide: -1, tall: -1 } } },
+    // It takes a deep breath, and aims along its nose.
+    windup: {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { x: -8, wide: 0.05, tall: 0.05 },
+        head: { x: -14 },
+        jaw: { turn: 0.32, y: 5 },
+        thimble: { turn: -0.2 },
+        spool: { turn: -2.4 },
+      },
+      steps: 36,
+      ease: creep,
+    },
+    strike: {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { x: 4, wide: 0.05, tall: -0.05 },
+        head: { x: 5 },
+        jaw: { turn: 0.36, y: 7 },
+        spool: { turn: 9 },
+      },
+      steps: 5,
+    },
+    "windup reel": {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { x: -6, wide: 0.12, tall: -0.08 },
+        head: { x: 6 },
+        jaw: { turn: 0.22, y: 5 },
+        upperFoot: { x: -2, wide: 0.1 },
+        lowerFoot: { x: -2, wide: 0.1 },
+      },
+      steps: 14,
+      ease: overshoot,
+    },
+    "strike reel": {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { x: 2, wide: 0.1, tall: -0.1 },
+        head: { x: 5 },
+        jaw: { turn: 0.22, y: 5 },
+        upperFoot: { turn: 0.5, x: 6 },
+        lowerFoot: { turn: -0.5, x: 6 },
+      },
+      steps: 4,
+    },
+    rest: {
+      pose: {
+        rag: { wide: -1, tall: -1 },
+        body: { tall: -0.06, wide: 0.03, y: 2 },
+        head: { y: 6 },
+        jaw: { turn: 0.15, y: 3 },
+      },
+      steps: 12,
+      ease: easeOut,
+    },
+    "rest snapped": {
+      pose: {
+        body: { turn: 0.25, tall: -0.12, wide: 0.05, y: 12 },
+        head: { y: 8, turn: 0.15 },
+        jaw: { turn: 0.3, y: 5 },
+        thimble: { x: 10, turn: 0.5, y: 5 },
+        upperFoot: { turn: -0.4 },
+        lowerFoot: { turn: 0.3, y: -6 },
+      },
+      steps: 9,
+      ease: easeOut,
+    },
+  },
+  stirs({ foe, time, down }) {
+    const { mood, moodSteps, attack } = foe
+    const out = tapeOf(foe)
+    const pieces = Object.fromEntries(
+      Array.from({ length: PIECES }, (_, i) => {
+        const part = Math.max(0, Math.min(1, out / PIECE - i))
+        /** It hums while it is taut. */
+        const hum =
+          attack === "reel" && mood === "windup"
+            ? Math.sin(moodSteps * 2.4 + i * 0.6) * 2.5
+            : 0
+        return [`tape${i}`, { wide: part - 1, tall: part ? 0 : -1, y: hum }]
+      }),
+    )
+    const isClimbing = mood === "idle" && Math.abs(down) > 0.5
+    const step = isClimbing ? Math.sin(time * 0.5) : 0
+    const pant = mood === "rest" ? Math.sin(moodSteps * 0.2) : 0
+    return {
+      ...pieces,
+      upperFoot: { y: step * 7 },
+      lowerFoot: { y: -step * 7 },
+      spool: { turn: mood === "strike" && attack ? -moodSteps * 0.5 : 0 },
+      jaw: { turn: pant * 0.06 },
+      tail: { turn: Math.sin(time * 0.09) * 0.2 },
+      body: { turn: step * 0.05 },
+    }
+  },
+  splinters: [ORCHID, MINT, TAPE, ROSE, STEEL],
+}

@@ -1,6 +1,9 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import type { Heir } from "@/src/sim/heirs"
+import { cutGlass } from "@/src/draw/furniture/cutGlass"
+import { fan } from "@/src/draw/glass/cuts"
+import { createPart } from "@/src/draw/glass/part"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { mix } from "@/src/draw/between"
@@ -20,6 +23,21 @@ const MIDDLE = STAGE_WIDTH / 2
 const WIDTH = 420
 const TWO_LINES = 80
 const BOX = { width: 430, height: 350, scale: 1.75 }
+
+/** Whoever has one goes for the first time. */
+const star = cutGlass((cut) => {
+  const points = Array.from({ length: 10 }, (_, i) => {
+    const far = i % 2 ? 19 : 42
+    const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
+    return [Math.cos(turn) * far, Math.sin(turn) * far]
+  }).flat()
+  cut(points, {
+    colors: ["#ffe27a", "#fff0b0", "#ffd24a"],
+    light: 1.35,
+    cut: fan(0, 0, 10),
+    lead: 7,
+  })
+})
 
 /** An heir in its window. All places are from where its hero stands. */
 const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
@@ -60,7 +78,11 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
       }),
     ],
   })
-  const view = new Container({ x, y, children: [portrait.view, text] })
+  const sign = createPart(star).view
+  sign.position.set(-150, -330)
+  sign.visible = !isKnown
+  const view = new Container({ x, y, children: [portrait.view, text, sign] })
+  let time = 0
   const hop = createSpring(0, { stiffness: 0.16, damping: 0.76 })
   let near = 0
   return {
@@ -70,6 +92,9 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
     draw(isChosen: boolean, seconds: number) {
       near += ((isChosen ? 1 : 0) - near) * (1 - Math.exp(-seconds * 12))
       portrait.fit()
+      time += seconds
+      sign.rotation = Math.sin(time * 1.7) * 0.16
+      sign.scale.set(1 + Math.sin(time * 3.4) * 0.07)
       const up = hop.now()
       portrait.view.y = Math.min(0, -up)
       const size = mix(0.94, 1, near)
@@ -145,6 +170,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter() {
       isLit = false
       chosen = -1

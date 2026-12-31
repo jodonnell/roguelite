@@ -20,7 +20,7 @@ const errandIn = (name: RoomName) => {
 
 /** Tests that each hero gets through these rooms without being hurt. */
 export const testUnhurt = (names: readonly RoomName[]) =>
-  describe.each(names)("the trap room %s", { timeout: 60_000 }, (name) => {
+  describe.each(names)("the trap room %s", (name) => {
     const { doors } = readPicture(rooms[name])
 
     it("does no harm to who waits where they came in", () => {

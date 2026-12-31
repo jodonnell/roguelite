@@ -1,31 +1,34 @@
 import { dress, gem, GOLD, PEARL } from "./dress"
 
-const TEAL = "#4fb8a8"
-const DEEP = "#2a6a80"
-const FACE = "#dcf4ec"
+const SEA = "#2cb090"
+const FACE = "#c4ecdc"
+const HAIR = "#c06030"
 
-const TINES = 5
+const bright = { deep: "#a0502c", high: "#fff8b8" }
+
+const TINES = 3
 
 /** She has the keys to all the shelves, and a comb as high as a door. */
 export const overdue = dress("overdue", {
   colors: {
-    "#a890f0": TEAL,
-    "#8f78e0": "#44a498",
-    "#9a80e8": "#40a090",
-    "#6a52c0": DEEP,
-    "#5a42a8": "#235870",
-    "#dccfff": FACE,
-    "#c8b8ff": "#bce4d8",
-    "#b8a0ff": "#74ccb8",
+    "#8f78f0": SEA,
+    "#3a2a9c": "#1c4a90",
+    "#e8ccff": "#d0ffd0",
+    "#8c2c8c": HAIR,
+    "#3c1268": "#5a1a50",
+    "#ff9ad0": "#ffc870",
+    "#e2d6ff": FACE,
+    "#9a7ae0": "#4a8ab8",
+    "#fff4e8": "#fffff0",
   },
   parts: {
     comb: {
       on: "head",
-      at: [2, -58],
+      at: [4, -65],
       isBehind: true,
       late: 0.12,
       glass: Array.from({ length: TINES }, (_, i) => {
-        const way = -Math.PI / 2 + (i - (TINES - 1) / 2) * 0.42
+        const way = -Math.PI / 2 + (i - (TINES - 1) / 2) * 0.66
         const at = (far: number, aside: number) => [
           Math.cos(way) * far - Math.sin(way) * aside,
           Math.sin(way) * far + Math.cos(way) * aside,
@@ -34,14 +37,15 @@ export const overdue = dress("overdue", {
           {
             points: [
               ...at(0, 5),
-              ...at(26, 11),
+              ...at(27, 12),
               ...at(42, 0),
-              ...at(26, -11),
+              ...at(27, -12),
               ...at(0, -5),
             ],
-            colors: [i % 2 ? "#ffe07a" : GOLD],
-            light: 1.3,
+            colors: [i % 2 ? "#ffd050" : GOLD],
+            light: 1.45,
             outer: 4,
+            painted: bright,
           },
           gem(
             ...(at(29, 0) as [number, number]),
@@ -77,10 +81,11 @@ export const overdue = dress("overdue", {
           x,
           -6,
         ],
-        colors: [i ? "#ffe07a" : GOLD],
+        colors: [i ? "#ffd050" : GOLD],
         isSharp: true,
-        light: 1.25,
+        light: 1.4,
         outer: 3,
+        painted: bright,
       })),
     },
   },
@@ -98,5 +103,6 @@ export const overdue = dress("overdue", {
     },
   },
   fits: 0.9,
-  splinters: [TEAL, FACE, DEEP, GOLD, "#fff0c4"],
+  glow: { color: "#2a8a80", floor: "#8af0c0" },
+  splinters: [SEA, FACE, HAIR, GOLD, "#fff0c4"],
 })
