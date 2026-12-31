@@ -1,6 +1,7 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
 import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { CELL, type Grid, hasSpikes } from "@/src/sim/grid"
 import {
   blowStats,
@@ -292,6 +293,10 @@ const atRest = (piece: Piece): Piece => ({
   steps: 0,
 })
 
+const LOOKS_AROUND_FOR = 4 * 60 * STEPS_PER_SECOND
+/** After so long in a part it has lost its way home, and goes on. */
+const GOES_ON_AFTER = 2 * LOOKS_AROUND_FOR
+
 /** What a bot thinks of going home. With it, it looks around before it goes to a lord. */
 type Homing = Readonly<{
   isWorthIt: () => boolean
@@ -334,12 +339,22 @@ export const createBot = (
   let wander = { spot: 0, step: -WANDERS_FOR }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
-  /** Whether all halls but the lord's were looked into. */
+  /**
+   * Whether all halls but the lord's were looked into, but those that nobody knows of.
+   * Some doors are beyond it, so it doesn't look for ever.
+   */
   const hasSeenAll = () =>
-    run.rooms.every(({ isVisited }, at) => isVisited || at === run.castle.boss)
+    run.step - run.began > LOOKS_AROUND_FOR ||
+    run.castle.rooms.every(
+      ({ exits }) =>
+        !exits.some(
+          ({ to }) => to !== run.castle.boss && !run.rooms[to].isVisited,
+        ),
+    )
   /** Whether it looks for a way home now. */
   const hasEnough = () =>
     homing !== null &&
+    run.step - run.began < GOES_ON_AFTER &&
     homing.isWorthIt() &&
     (homing.isRisky() || (homing.isShy && hasSeenAll()))
   const straying = createStraying(run, keeper)
