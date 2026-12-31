@@ -10,8 +10,8 @@ export const sixthBee: Upgrade = {
   branch: "beekeeper",
   place: 0,
   levels: 2,
-  cost: 380,
-  growth: 2.6,
+  cost: 760,
+  growth: 1.64,
   change(stats, level) {
     stats.bees += level
   },

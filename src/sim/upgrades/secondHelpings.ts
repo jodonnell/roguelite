@@ -11,8 +11,8 @@ export const secondHelpings: Upgrade = {
   branch: "foxglove",
   place: 0,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
+  cost: 520,
+  growth: 1.52,
   change(stats, level) {
     stats.helpings = level
     if (level >= 3) stats.helpingGrows = 1.3

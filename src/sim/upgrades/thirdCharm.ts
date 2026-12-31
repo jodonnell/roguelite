@@ -11,8 +11,8 @@ export const thirdCharm: Upgrade = {
   branch: "strike",
   place: 3,
   levels: 3,
-  cost: 480,
-  growth: 2.3,
+  cost: 960,
+  growth: 1.52,
   needs: { type: "bosses", count: 1 },
   change(stats, level) {
     stats.charm = 0.5 + 0.2 * level

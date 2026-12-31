@@ -11,8 +11,8 @@ export const longLook: Upgrade = {
   branch: "grandmother",
   place: 0,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
+  cost: 520,
+  growth: 1.52,
   change(stats, level) {
     stats.patience = 0.6 + 0.8 * level
     if (level >= 3) stats.isMeant = true

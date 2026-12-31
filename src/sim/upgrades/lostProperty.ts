@@ -10,6 +10,6 @@ export const lostProperty: Upgrade = {
   branch: "finds",
   place: 2,
   levels: 2,
-  cost: 520,
-  growth: 2.6,
+  cost: 1040,
+  growth: 1.64,
 }

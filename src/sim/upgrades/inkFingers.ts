@@ -11,6 +11,6 @@ export const inkFingers: Upgrade = {
   branch: "finds",
   place: 3,
   levels: 3,
-  cost: 380,
-  growth: 2.3,
+  cost: 760,
+  growth: 1.52,
 }

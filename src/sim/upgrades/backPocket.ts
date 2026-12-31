@@ -12,8 +12,8 @@ export const backPocket: Upgrade = {
   branch: "magpie",
   place: 0,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
+  cost: 520,
+  growth: 1.52,
   change(stats, level) {
     stats.backstab = 0.35 * level
     if (level >= 3) stats.pocketDash = true

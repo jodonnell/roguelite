@@ -12,8 +12,8 @@ export const sourdoughSpine: Upgrade = {
   branch: "miller",
   place: 0,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
+  cost: 520,
+  growth: 1.52,
   change(stats, level) {
     stats.steadiness = 0.1 + 0.15 * level
     if (level >= 3) stats.leaven = 0.6

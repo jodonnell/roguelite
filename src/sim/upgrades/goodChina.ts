@@ -11,8 +11,8 @@ export const goodChina: Upgrade = {
   branch: "gold",
   place: 1,
   levels: 3,
-  cost: 150,
-  growth: 2.4,
+  cost: 300,
+  growth: 1.56,
 
   change(stats, level) {
     stats.jarShards = level >= 2 ? 4 : 3

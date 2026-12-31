@@ -7,7 +7,7 @@ export const oneMoreStroke: Upgrade = {
   branch: "strike",
   place: 5,
   levels: Infinity,
-  cost: 900,
+  cost: 1500,
   growth: 1.14,
   needs: { type: "whole" },
   change(stats, level) {

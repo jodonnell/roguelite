@@ -11,6 +11,6 @@ export const oldGrudges: Upgrade = {
   branch: "gold",
   place: 3,
   levels: 3,
-  cost: 360,
-  growth: 2.3,
+  cost: 720,
+  growth: 1.52,
 }

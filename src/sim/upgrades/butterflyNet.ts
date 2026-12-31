@@ -11,6 +11,6 @@ export const butterflyNet: Upgrade = {
   branch: "dash",
   place: 2,
   levels: 3,
-  cost: 300,
-  growth: 2.3,
+  cost: 600,
+  growth: 1.52,
 }

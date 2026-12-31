@@ -11,8 +11,8 @@ export const heavyHeels: Upgrade = {
   branch: "plunge",
   place: 1,
   levels: 3,
-  cost: 160,
-  growth: 2.5,
+  cost: 320,
+  growth: 1.6,
   // The first one that a family buys is before it, and this is soon seen.
   needs: { type: "before", level: 1 },
   change(stats, level) {

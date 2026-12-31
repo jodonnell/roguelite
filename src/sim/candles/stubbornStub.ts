@@ -22,7 +22,7 @@ const STAYS_DOWN: readonly FoeName[] = ["cousin", "glimmer", "moonbob"]
 export const stubbornStub: Candle = {
   name: "The Stubborn Stub",
   rule: "Whoever falls leaves a glimmer, and gets up again from it. Put it out!",
-  riches: 0.1,
+  riches: 0.05,
   flame: "#8ff0d0",
 }
 

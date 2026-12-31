@@ -11,8 +11,8 @@ export const fireflyJar: Upgrade = {
   branch: "finds",
   place: 1,
   levels: 3,
-  cost: 420,
-  growth: 2.4,
+  cost: 840,
+  growth: 1.56,
   change(stats, level) {
     stats.strays = level
     if (level >= 3) stats.strayHelpings = 1

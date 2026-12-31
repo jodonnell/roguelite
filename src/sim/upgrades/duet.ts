@@ -11,8 +11,8 @@ export const duet: Upgrade = {
   branch: "knack",
   place: 0,
   levels: 3,
-  cost: 220,
-  growth: 2.4,
+  cost: 440,
+  growth: 1.56,
 
   change(stats, level) {
     stats.duet = 0.2 + 0.2 * level

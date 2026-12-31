@@ -10,8 +10,8 @@ export const spareEgg: Upgrade = {
   branch: "life",
   place: 3,
   levels: 2,
-  cost: 300,
-  growth: 2.6,
+  cost: 600,
+  growth: 1.64,
   change(stats, level) {
     stats.eggs = 1
     stats.eggHealth = 0.1 + 0.25 * level

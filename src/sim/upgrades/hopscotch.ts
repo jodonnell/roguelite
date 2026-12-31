@@ -11,8 +11,8 @@ export const hopscotch: Upgrade = {
   branch: "plunge",
   place: 2,
   levels: 3,
-  cost: 190,
-  growth: 2.4,
+  cost: 380,
+  growth: 1.56,
   change(stats, level) {
     stats.hopDamage = 0.25
     stats.mostHops = level >= 2 ? 6 : 3

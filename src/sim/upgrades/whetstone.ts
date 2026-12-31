@@ -14,8 +14,8 @@ export const whetstone: Upgrade = {
   branch: "strike",
   place: 0,
   levels: 6,
-  cost: 140,
-  growth: 2.4,
+  cost: 280,
+  growth: 1.56,
   change(stats, level) {
     stats.damage *= 1 + 0.2 * level
     stats.fireflyDamage *= 1 + 0.2 * level

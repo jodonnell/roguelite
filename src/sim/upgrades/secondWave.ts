@@ -11,6 +11,6 @@ export const secondWave: Upgrade = {
   branch: "angler",
   place: 0,
   levels: 3,
-  cost: 260,
-  growth: 2.3,
+  cost: 520,
+  growth: 1.52,
 }

@@ -11,8 +11,8 @@ export const honeyThimble: Upgrade = {
   branch: "life",
   place: 1,
   levels: 3,
-  cost: 170,
-  growth: 2.6,
+  cost: 340,
+  growth: 1.64,
   change(stats, level) {
     stats.healthPerFoe = level
     stats.stickSteps = 30 + 15 * level

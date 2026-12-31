@@ -12,7 +12,7 @@ export const helpingHand: Upgrade = {
   place: 4,
   isGreat: true,
   levels: 3,
-  cost: 1700,
-  growth: 1.9,
+  cost: 1600,
+  growth: 1.35,
   needs: { type: "lights", count: 8 },
 }

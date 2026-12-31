@@ -11,8 +11,8 @@ export const dogEar: Upgrade = {
   branch: "finds",
   place: 0,
   levels: 3,
-  cost: 190,
-  growth: 2.4,
+  cost: 380,
+  growth: 1.56,
 
   change(stats, level) {
     stats.casts += level

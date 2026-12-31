@@ -11,6 +11,6 @@ export const overripe: Upgrade = {
   branch: "knack",
   place: 2,
   levels: 3,
-  cost: 320,
-  growth: 2.3,
+  cost: 640,
+  growth: 1.52,
 }

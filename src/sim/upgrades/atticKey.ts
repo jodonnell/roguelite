@@ -11,8 +11,8 @@ export const atticKey: Upgrade = {
   branch: "gold",
   place: 2,
   levels: 3,
-  cost: 180,
-  growth: 2.4,
+  cost: 360,
+  growth: 1.56,
 
   change(stats, level) {
     stats.atticWeapons = Math.min(2, level)

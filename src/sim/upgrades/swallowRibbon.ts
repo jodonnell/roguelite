@@ -7,8 +7,8 @@ export const swallowRibbon: Upgrade = {
   branch: "dash",
   place: 0,
   levels: 2,
-  cost: 240,
-  growth: 2.5,
+  cost: 480,
+  growth: 1.6,
   change(stats, level) {
     stats.dashIsSafe = true
     if (level >= 2) stats.dashes += 1

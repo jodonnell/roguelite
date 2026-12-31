@@ -11,8 +11,8 @@ export const nimbleWrists: Upgrade = {
   branch: "strike",
   place: 1,
   levels: 3,
-  cost: 190,
-  growth: 2.6,
+  cost: 380,
+  growth: 1.64,
   change(stats, level) {
     const part = 1 - 0.15 * level
     stats.windup = Math.max(1, Math.round(stats.windup * part))

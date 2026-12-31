@@ -10,8 +10,8 @@ export const cloudBoots: Upgrade = {
   branch: "plunge",
   place: 0,
   levels: 2,
-  cost: 260,
-  growth: 3.2,
+  cost: 240,
+  growth: 1.88,
   change(stats, level) {
     stats.airJumps += level
     if (level >= 2) stats.airKick = 0.8

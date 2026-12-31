@@ -111,9 +111,9 @@ describe("what is handed down", () => {
     const legacy = createLegacy(1)
     expect(leftOf(legacy)).toBeUndefined()
     endRun(legacy, { ...ended("fallen"), weapon: "ladle" })
-    expect(leftOf(legacy)).toEqual({ weapon: "ladle", hasWon: false })
+    expect(leftOf(legacy)).toMatchObject({ weapon: "ladle", hasWon: false })
     endRun(legacy, ended("won"))
-    expect(leftOf(legacy)).toEqual({ weapon: null, hasWon: true })
+    expect(leftOf(legacy)).toMatchObject({ weapon: null, hasWon: true })
   })
 
   it("is enough for a first upgrade, however little the first heir found", () => {

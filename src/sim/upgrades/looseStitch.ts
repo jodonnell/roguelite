@@ -12,6 +12,6 @@ export const looseStitch: Upgrade = {
   branch: "grandmother",
   place: 1,
   levels: 3,
-  cost: 340,
-  growth: 2.3,
+  cost: 680,
+  growth: 1.52,
 }

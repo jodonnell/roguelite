@@ -11,6 +11,6 @@ export const interruption: Upgrade = {
   branch: "knack",
   place: 1,
   levels: 3,
-  cost: 240,
-  growth: 2.4,
+  cost: 480,
+  growth: 1.56,
 }

@@ -11,6 +11,6 @@ export const spiltMilk: Upgrade = {
   branch: "life",
   place: 2,
   levels: 3,
-  cost: 280,
-  growth: 2.4,
+  cost: 560,
+  growth: 1.56,
 }
