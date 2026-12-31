@@ -1,9 +1,7 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import type { Find, Finds } from "./find"
-import { type FindName, finds } from "./index"
-
-const findOf = (name: FindName): Find => finds[name]
+import type { Finds } from "./find"
+import { type FindName, findOf } from "./index"
 
 /**
  * What finds do is heard by other finds, which may do something in turn. Of a step

@@ -69,6 +69,10 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
 }
 
+/** Whether the foe that has just fallen was the last one of its room. */
+export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
+  rooms[at].foes.length === 0 && !ending
+
 export const tallyOf = ({ finds }: Run, find: FindName): number =>
   finds.tallies[find] ?? 0
 
