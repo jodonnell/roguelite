@@ -207,7 +207,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     sights = []
     path.clear()
     attacks = new Map()
-    ways = waysThrough(run.castle.rooms[at].template)
+    ways = waysThrough(run.castle.rooms[at].template, run.heir.hero)
     progress = { foes: -1, health: 0, props: 0, step: run.step }
   }
 
