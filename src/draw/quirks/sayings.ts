@@ -24,8 +24,8 @@ const LEAST_STEPS = 110
 const STEPS_PER_LETTER = 2.2
 const EDGE = 14
 const MAKES_WAY_BY = 0.15
-/** Health and gold are in one upper corner, and the map in the other. */
-const CORNER = { width: 340, height: 100 }
+/** Health, gold and the gauge of the knack are in one upper corner, and the map in the other. */
+const CORNER = { width: 340, height: 132 }
 
 const createBubble = (text: string) => {
   const line = words(text, 0, 0, { size: 26, wrap: WIDEST })

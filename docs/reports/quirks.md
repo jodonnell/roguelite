@@ -46,6 +46,9 @@ is left.
 **With found spells:** as a paper dart the hero has no hats and no key to be seen, and no hat can be knocked off. A foe that is
 held or sees stars knocks off none either. Which spells go well with which quirks was not measured.
 
+**With the heroes' knacks:** a sneeze is held back until the hero is out of its bell, or done with whatever its knack does. All hats
+stay on the bell. Quirks strike as finds do, so no knack hears of it. Balance was measured before the knacks came in.
+
 ## What was measured
 
 - **No quirk makes a run impossible.** A bot that can't die and hits five times as hard went from the first room past the boss with

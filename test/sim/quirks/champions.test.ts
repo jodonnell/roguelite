@@ -119,6 +119,21 @@ describe("what quirks do to a champion", () => {
   })
 })
 
+describe("a sneeze in the middle of a knack", () => {
+  it("waits until the hero is out of its bell", () => {
+    const { run } = meet("mightySneeze", "sloshpot", false)
+    calmFoe(run)
+    play(run, { spell: true }, 1)
+    expect(run.hero.move).toBe("knack")
+    run.odd.sneezeIn = 1
+    const events = play(run, { spell: true }, 5)
+    expect(events.some(({ type }) => type === "sneeze")).toBe(false)
+    expect(run.hero.move).toBe("knack")
+    playUntil(run, () => run.events.some(({ type }) => type === "sneeze"))
+    expect(run.hero.move).toBe("free")
+  })
+})
+
 describe("a copy of Page One", () => {
   const fellCopy = (quirk: QuirkName) => {
     const { run, foe } = meet(quirk, "leaflet")

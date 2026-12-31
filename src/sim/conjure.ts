@@ -41,7 +41,10 @@ export const castFound = (run: Run) => {
   const { hero, spell } = run
   if (!spell || hero.conjureWait === 0) return
   const { cost, cast, isReflex } = spellOf(spell.name)
-  const isAble = hero.move === "free" || (isReflex && hero.move === "hurt")
+  // A hurt and a knack leave the hands free for no more than a reflex.
+  const isAble =
+    hero.move === "free" ||
+    (isReflex && (hero.move === "hurt" || hero.move === "knack"))
   if (!isAble || run.ending) return
   hero.conjureWait = 0
   if (spell.effort < cost || !cast(run)) {

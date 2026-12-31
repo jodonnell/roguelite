@@ -1,4 +1,4 @@
-import { AIR, WHITE, bladeLightOf } from "./look"
+import { AIR, MOST_SHAKE, WHITE, bladeLightOf } from "./look"
 import type { Shows } from "./show"
 
 /** What a hero stirs up as it moves. */
@@ -63,5 +63,9 @@ export const moves = {
         })
       }
     }
+  },
+  // The rest of it is drawn by the knack itself.
+  knack({ force }, { shakeBy }) {
+    shakeBy(force * MOST_SHAKE)
   },
 } satisfies Partial<Shows>

@@ -64,8 +64,9 @@ export const mightySneeze: Quirk = {
     if (level >= 0) {
       events.push({ type: "tickle", x: hero.x, y: hero.y, level })
     }
-    // It has to land first if it is thrown about, or bows.
-    if (odd.sneezeIn > 0 || hero.move === "hurt" || odd.busySteps > 0) return
+    // It holds it back while it is thrown about, bows, or is busy with its knack.
+    const isHeld = hero.move === "hurt" || hero.move === "knack"
+    if (odd.sneezeIn > 0 || isHeld || odd.busySteps > 0) return
     odd.sneezeIn = next()
     sneeze(run)
   },

@@ -6,6 +6,7 @@ import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -40,7 +41,7 @@ const isAtSlope = (body: Body, grid: Grid) => {
   return false
 }
 
-const isInWall = (body: Body, grid: Grid) => {
+export const isInWall = (body: Body, grid: Grid) => {
   const { left, right, top, bottom } = boxOf(body)
   // The middle of the feet stands on a slope, so the sides reach into what rises.
   const slope = isAtSlope(body, grid) ? 1 : 0
@@ -160,6 +161,9 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
+      if (event.type === "knack" && event.what === "fine") {
+        gold += paid(run, room, FINE)
+      }
     }
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
@@ -185,6 +189,8 @@ export const watch = (run: Run) => {
       (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
+      // The crown leaves only half of all health.
+      if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "picked") most += event.value

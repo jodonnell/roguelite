@@ -342,6 +342,7 @@ const FLAT = {
 export const eiderdowager: FoeGlass = {
   scale: 0.62,
   scatters: 2.6,
+  trick: ["cap"],
   parts: {
     farWing: {
       isLost: true,
