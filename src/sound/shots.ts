@@ -2,6 +2,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { tinkle } from "./glass"
 import { letterLands, pennyLands } from "./gear"
 import { goose } from "./foes/eiderdowager"
+import { tomeLands } from "./foes/hushpuppet"
 import {
   breath,
   flap,
@@ -49,6 +50,7 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
   },
   clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
+  tome: tomeLands,
   down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),
   drop(synth) {
     noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })

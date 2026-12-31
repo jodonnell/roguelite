@@ -179,6 +179,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
+  // The hand is out of it: it was only ever a glove.
+  hushpuppet: {
+    most: "sails",
+    but: { springs: ["button", "fingertip"], sinks: ["cuff"] },
+    apart: 3,
+  },
   leaflet: {
     most: "sails",
     but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },

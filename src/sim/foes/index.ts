@@ -14,6 +14,7 @@ import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
@@ -45,6 +46,7 @@ export const foes = {
   gavelkind,
   huffkin,
   hundredwight,
+  hushpuppet,
   leaflet,
   lonesole,
   moonbob,

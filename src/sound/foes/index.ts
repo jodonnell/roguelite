@@ -18,6 +18,7 @@ import { gavelkind } from "./gavelkind"
 import { glimmer } from "./glimmer"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
@@ -54,6 +55,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   glimmer,
   huffkin,
   hundredwight,
+  hushpuppet,
   leaflet,
   lonesole,
   moonbob,

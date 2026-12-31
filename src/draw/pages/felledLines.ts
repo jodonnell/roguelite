@@ -24,6 +24,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
   huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
+  hushpuppet: "A Hushpuppet asked # for silence, and got a lot of it.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",
   moonbob: "A Moonbob swung by. # should have swung away.",

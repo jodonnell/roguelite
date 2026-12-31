@@ -38,6 +38,12 @@ export const partings: Readonly<
       after(i * 9, () => ring(at, reach, MOON, 22))
     }
   },
+  // It has the last word, and it is a quiet one.
+  hushpuppet(at, { say, after }) {
+    after(16, () =>
+      say("…shh", { x: at.x, y: at.y - 90 }, { color: "#d8d0ff", size: 0.7 }),
+    )
+  },
   leaflet(at, { burst }) {
     burst(at, {
       count: 6,

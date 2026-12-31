@@ -57,6 +57,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% appealed, and was heard.",
     "Case closed. So was the lid.",
   ],
+  hushpuppet: [
+    "The Hushpuppet got the silence it had asked for.",
+    "Nobody was in it. % looked twice.",
+    "Shh, it said, and for once it was speaking to itself.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",

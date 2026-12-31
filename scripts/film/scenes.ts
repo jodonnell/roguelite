@@ -442,6 +442,25 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 170,
     }),
   ...bossesFilms,
+  /** Two of the Quiet Floor: a jump that a candleback pays for, and then silence. */
+  hushpuppet: () =>
+    inRoom({
+      room: "lowGallery",
+      floor: 17,
+      column: 57,
+      stage(run) {
+        alone(run)
+        put(run, "hushpuppet", { away: 6, health: 28 })
+        const near = put(run, "candleback", { away: 1.5, health: 40 })
+        Object.assign(near, { stunSteps: 175, facing: -1 })
+      },
+      press: (at) => ({
+        attack: at >= 150 && at < 153,
+        left: at >= 156 && at < 190,
+        right: at >= 290 && at < 326,
+      }),
+      steps: 400,
+    }),
   hurt: () =>
     inRoom({
       stage(run) {

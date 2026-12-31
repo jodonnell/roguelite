@@ -16,6 +16,7 @@ const SAYS = { color: "#dfe9ff", size: 0.85 }
 const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
+const SHUSH = ["#fff0cc", "#a9b4ff"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -128,6 +129,12 @@ const antics: Readonly<
     slips(at, { burst, say }) {
       burst(at, { count: 5, colors: GOLD, speed: 6, size: 16 })
       say("oh", { x: at.x, y: at.y - 220 }, { color: "#e8ecff", size: 0.8 })
+    },
+  },
+  hushpuppet: {
+    shh(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 50 }, 90, SHUSH, 12)
+      say("SHH!", { x: at.x, y: at.y - 34 }, { color: "#fff0cc", size: 0.95 })
     },
   },
   leaflet: {

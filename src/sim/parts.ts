@@ -84,6 +84,7 @@ export const parts: readonly Part[] = [
     foes: [
       "overdue",
       "eavesdropper",
+      "hushpuppet",
       "leaflet",
       "candleback",
       "puddlewick",
