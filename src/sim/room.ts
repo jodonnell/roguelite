@@ -68,6 +68,7 @@ export const createRoom = (
     pieces: findPieces(plan, furniture),
     loot: [],
     traps: createTraps(traps, grid),
+    lecterns: [],
     siege: null,
     stands: [],
   }

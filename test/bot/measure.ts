@@ -1,4 +1,5 @@
 import { boxOf, overlaps } from "@/src/sim/body"
+import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -16,6 +17,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { HANDS } from "../tester/hands"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
 type Visit = {
@@ -56,11 +58,15 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
   chip: "tollcrab",
+  groan: "the pair",
   down: "eiderdowager",
   honk: "eiderdowager",
   knell: "tollcrab",
   pillow: "eiderdowager",
   puddle: "puddlewick",
+  puff: "huffkin",
+  quaver: "treble",
+  squeal: "treble",
   quill: "eiderdowager",
   wave: "tollcrab",
 }
@@ -91,16 +97,29 @@ export type Setting = Readonly<{
   heir: Heir
   levels: Levels
   level: LevelName
+  /** Only castles with this boss room, if it is said. */
+  boss?: RoomName
 }>
 
-export const playRun = ({ random, heir, levels, level }: Setting) => {
-  const run = startRun({
-    random,
-    heir,
-    stats: statsOf(heir, levels),
-    levels,
-    color: 0,
-  })
+const healthOfBosses = (run: Run) =>
+  run.rooms[run.castle.boss].foes
+    .filter(({ kind }) => kindOf(kind).isBoss)
+    .reduce((sum, { health }) => sum + health, 0)
+
+/** The run of this seed, or of the next one that has the right boss. */
+const startWith = ({ random, heir, levels, boss }: Setting): Run => {
+  for (let i = 0; ; i += 1) {
+    const stats = statsOf(heir, levels)
+    const run = startRun({ random: random + i, heir, levels, stats, color: 0 })
+    const { rooms, boss: at } = run.castle
+    if (!boss || rooms[at].template === boss) return run
+  }
+}
+
+export const playRun = (setting: Setting) => {
+  const { random, heir, levels, level } = setting
+  const run = startWith(setting)
+  const bossHealth = healthOfBosses(run)
   const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
   const templateAt = () => run.castle.rooms[run.at].template
   const visits = new Map<number, Visit>()
@@ -137,9 +156,6 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
   for (let i = 0; run.ending === "won" && i < 200; i += 1) {
     stepRun(run, { ...run.hero.held, attack: false, jump: false })
   }
-  const boss = run.rooms[run.castle.boss].foes.find(
-    ({ kind }) => kindOf(kind).isBoss,
-  )
   const isAtBoss = visits.has(run.castle.boss)
   const halls = [...visits.values()].filter((v) => v.isCleared)
   const result: Result = {
@@ -152,7 +168,7 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     roomsCleared: halls.length,
     isAtBoss,
     bossSteps,
-    bossLeft: isAtBoss && boss ? boss.health / kindOf(boss.kind).health : 0,
+    bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
     killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
     visits: [...visits.values()],
@@ -162,6 +178,39 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
   }
   return { run, result }
+}
+
+/** How a fight went that began at the door of the boss. */
+type Fight = Readonly<{
+  isWon: boolean
+  steps: number
+  hits: number
+  left: number
+}>
+
+/** Nobody hammers on for longer than this. */
+const LONGEST_FIGHT = 5 * 60 * 60
+
+/** Goes straight to the boss, unhurt: with a bot, or with hands that only mash. */
+export const playBoss = (
+  setting: Setting,
+  hands: LevelName | "mashing",
+): Fight => {
+  const run = startWith(setting)
+  const { rooms, boss } = run.castle
+  const [{ door }] = rooms[boss].exits
+  const health = healthOfBosses(run)
+  enterRoom(run, boss, door)
+  const keeper = { random: seedRandom(setting.random + 7) }
+  const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
+  const mash = HANDS.mashing(keeper)
+  let hits = 0
+  while (!run.ending && run.step < LONGEST_FIGHT) {
+    stepRun(run, bot ? bot.input() : mash(run))
+    hits += run.events.filter(({ type }) => type === "heroHurt").length
+  }
+  const left = healthOfBosses(run) / health
+  return { isWon: run.ending === "won", steps: run.step, hits, left }
 }
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
@@ -185,7 +234,12 @@ export const outfitFor = (gold: number, seed: number): Levels => {
 }
 
 /** Heir after heir, until the boss is beaten or this many have fallen. */
-export const playLegacy = (seed: number, level: LevelName, most: number) => {
+export const playLegacy = (
+  seed: number,
+  level: LevelName,
+  most: number,
+  boss?: RoomName,
+) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
   while (results.length < most && legacy.bosses === 0) {
@@ -197,6 +251,7 @@ export const playLegacy = (seed: number, level: LevelName, most: number) => {
       heir,
       levels: legacy.levels,
       level,
+      boss,
     })
     endRun(legacy, run)
     results.push(result)
