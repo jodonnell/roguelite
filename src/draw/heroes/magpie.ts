@@ -1,31 +1,314 @@
-import { drawPerson, type HeroLook, INK } from "../look"
+import type { Glass } from "../glass/paintPart"
+import { eyesOf, line, NIGHT } from "./faces"
+import type { HeroGlass } from "./figure"
+import { armOf, legOf } from "./limbs"
+import { type Change, fallenWith, hold, type Moves } from "./moves"
 
-export const magpie: HeroLook = {
-  trail: "#a9d8ff",
-  body(g, paint) {
-    drawPerson(g, paint, "#34435e")
-    // A hood with a beak, and tail feathers.
-    g.moveTo(-36, -76)
-      .quadraticCurveTo(-46, -142, 4, -136)
-      .quadraticCurveTo(34, -134, 62, -112)
-      .quadraticCurveTo(26, -112, 0, -104)
-      .quadraticCurveTo(-14, -92, -14, -72)
-      .closePath()
-      .fill(paint("#22293a"))
-      .stroke({ color: paint(INK), width: 5, join: "round" })
-    g.poly([-24, -34, -70, -20, -62, -8, -26, -18]).fill(paint("#22293a"))
-    g.ellipse(-2, -44, 13, 20).fill(paint("#ffffff"))
-  },
-  weapon(g, paint) {
-    for (const y of [-9, 9]) {
-      g.moveTo(8, y)
-        .lineTo(58, y - 4)
-        .quadraticCurveTo(86, y, 80, y + 20)
-        .stroke({ color: paint(INK), width: 13, cap: "round" })
-      g.moveTo(8, y)
-        .lineTo(58, y - 4)
-        .quadraticCurveTo(84, y, 80, y + 18)
-        .stroke({ color: paint("#dfe6ec"), width: 6, cap: "round" })
+const HOOD = ["#3466a8", "#2b5a9a"]
+const WHITE = "#f4faff"
+const TUNIC = "#4fae5a"
+const SKIN = "#f0a878"
+const RED = ["#ff4a36", "#e83a2c"]
+const GOLD = "#ffcf4a"
+const STEEL = ["#e4f6ff", "#cfeaf6"]
+const GLOVE = "#2a3552"
+
+/** The far hand and the knife in it. */
+const holdFar = (x: number, y: number, turn: number): Change => ({
+  farHandX: x,
+  farHandY: y,
+  farWeaponTurn: turn,
+})
+
+const crouching: Change = {
+  nearLegX: 28,
+  nearLegTurn: -0.2,
+  farLegX: -30,
+  farLegTurn: 0.12,
+}
+
+/** Low and long, with its arms like wings behind it. */
+const running = (stride: number): Change => {
+  const swing = Math.sin(stride)
+  const lift = Math.cos(stride)
+  const bob = Math.abs(lift)
+  return {
+    lean: 0.4,
+    bodyY: 8 - bob * 6,
+    helmTurn: -0.2,
+    ...hold(-28, -72 - bob * 4, -3.1 + swing * 0.08),
+    ...holdFar(-62, -88 - bob * 4, 3.45 - swing * 0.08),
+    nearLegX: 6 + swing * 20,
+    nearLegY: -Math.max(0, lift) * 15,
+    nearLegTurn: -swing * 1.1,
+    farLegX: -8 - swing * 20,
+    farLegY: -Math.max(0, -lift) * 15,
+    farLegTurn: swing * 1.1,
+  }
+}
+
+const flick = (part: number) => 1 - (1 - part) ** 4.4
+
+const moves: Partial<Moves> = {
+  // It is never quite still.
+  idle: (time) => {
+    const breath = Math.sin(time * 0.1)
+    return {
+      bodyY: 7 + breath * 2,
+      ...crouching,
+      ...hold(58, -58 + breath * 2, -0.62 + Math.sin(time * 0.1 - 0.8) * 0.06),
+      ...holdFar(-58, -48 + breath * 2, 2.72 + breath * 0.05),
     }
   },
+  running,
+  stride: 200,
+  rising: {
+    lean: 0.3,
+    ...hold(-20, -74, -3.05),
+    ...holdFar(-60, -88, 3.35),
+    nearLegX: 22,
+    nearLegY: -20,
+    nearLegTurn: -0.9,
+    farLegX: -16,
+    farLegY: -4,
+    farLegTurn: 1,
+  },
+  // Its arms are spread as if it could fly.
+  falling: {
+    lean: 0.12,
+    ...hold(66, -108, -0.7),
+    ...holdFar(-68, -112, 3.9),
+    nearLegX: 20,
+    nearLegY: -16,
+    nearLegTurn: -0.7,
+    farLegX: -18,
+    farLegY: -16,
+    farLegTurn: 0.7,
+  },
+  dashing: {
+    lean: 0.72,
+    tall: 0.76,
+    helmTurn: -0.35,
+    ...hold(-34, -74, -3),
+    ...holdFar(-60, -92, 3.3),
+    nearLegX: 4,
+    nearLegY: -8,
+    nearLegTurn: 0.9,
+    farLegX: -20,
+    farLegY: -12,
+    farLegTurn: 1.3,
+  },
+  // One knife, and then the other.
+  swings: [
+    {
+      windup: {
+        lean: -0.05,
+        bodyY: 6,
+        bodyTurn: -0.12,
+        ...hold(8, -112, -2.6),
+        ...holdFar(-58, -60, 2.75),
+      },
+      cuts: [
+        {
+          lean: 0.16,
+          bodyX: 16,
+          bodyY: 6,
+          bodyTurn: 0.1,
+          ...crouching,
+          ...hold(78, -72, -0.1),
+          ...holdFar(-62, -88, 2.9),
+        },
+        {
+          lean: 0.14,
+          bodyX: 30,
+          bodyY: 6,
+          bodyTurn: 0.08,
+          ...crouching,
+          nearLegX: 44,
+          ...hold(-2, -98, -2.5),
+          ...holdFar(44, -84, -0.3),
+        },
+      ],
+      ease: flick,
+    },
+    {
+      windup: {
+        lean: -0.02,
+        tall: 0.92,
+        bodyY: 8,
+        bodyTurn: -0.12,
+        ...hold(-26, -62, -3.35),
+        ...holdFar(-52, -112, 3.7),
+      },
+      cuts: [
+        {
+          lean: 0.1,
+          bodyX: 16,
+          ...crouching,
+          ...hold(72, -94, -0.6 - Math.PI * 2),
+          ...holdFar(-46, -122, 3.8),
+        },
+        {
+          lean: 0.18,
+          tall: 0.92,
+          bodyX: 30,
+          bodyY: 6,
+          bodyTurn: 0.08,
+          ...crouching,
+          nearLegX: 44,
+          ...hold(-16, -72, -3.1 - Math.PI * 2),
+          ...holdFar(44, -76, Math.PI * 2 - 0.2),
+        },
+      ],
+      ease: flick,
+    },
+  ],
+  plungeWindup: {
+    tall: 0.86,
+    ...hold(26, -122, 1.1),
+    ...holdFar(-22, -122, 2),
+    nearLegX: 20,
+    nearLegY: -20,
+    nearLegTurn: -0.9,
+    farLegX: -12,
+    farLegY: -16,
+    farLegTurn: 0.8,
+  },
+  plunging: {
+    tall: 1.12,
+    ...hold(24, -66, Math.PI / 2 - 0.06),
+    ...holdFar(-20, -66, Math.PI / 2 + 0.06),
+    nearLegX: 14,
+    nearLegY: -26,
+    nearLegTurn: -0.8,
+    farLegX: -8,
+    farLegY: -22,
+    farLegTurn: 0.8,
+  },
+  // On both knives and both feet.
+  slammed: {
+    tall: 0.92,
+    bodyY: 14,
+    ...hold(62, -78, Math.PI / 2 - 0.1),
+    ...holdFar(-58, -78, Math.PI / 2 + 0.1),
+    nearLegX: 34,
+    nearLegTurn: -0.6,
+    farLegX: -32,
+    farLegTurn: 0.6,
+  },
+  fallen: fallenWith([60, -18, 0.02], [205, -20, -0.1]),
+}
+
+/** A knife like the beak of a bird. */
+const knife: Glass = [
+  {
+    points: [-14, -6, 14, -6, 14, 6, -14, 6],
+    colors: ["#7a3f2a"],
+    isSharp: true,
+    outer: 4,
+  },
+  {
+    points: [
+      18, -9, 44, -7, 72, -13, 96, -26, 114, -30, 104, -8, 84, 8, 54, 15, 18,
+      10,
+    ],
+    colors: STEEL,
+    light: 1.1,
+    cut: (x) => (x < 62 ? 0 : 1),
+  },
+  {
+    points: [10, -18, 21, -17, 21, 18, 10, 18],
+    colors: [GOLD],
+    isSharp: true,
+    outer: 4,
+  },
+]
+
+/** A thief in a hood, with a collar of feathers, a red scarf and two knives. */
+export const magpie: HeroGlass = {
+  moves,
+  anatomy: {
+    scale: 0.69,
+    neck: { x: 8, y: -90, turn: 0 },
+    hat: { x: 2, y: -92 },
+    eyes: { x: 24, y: -44 },
+    nearShoulder: { x: 20, y: -76 },
+    farShoulder: { x: -20, y: -76 },
+    cape: { x: -22, y: -90 },
+    hanging: [1.5, 1.15, 1.3, 1.6, 1.35].map((by) => Math.PI / 2 + by),
+  },
+  helm: [
+    {
+      points: [
+        -30, 2, -52, -22, -54, -58, -34, -90, 4, -102, 40, -90, 58, -58, 56,
+        -22, 38, 2, 4, 8,
+      ],
+      colors: HOOD,
+      cut: (x, y) => (y < -76 ? 0 : x < -14 ? 1 : 2),
+    },
+    {
+      points: [-8, -62, 24, -70, 50, -62, 53, -36, 44, -14, 8, -12, -10, -34],
+      colors: [NIGHT],
+      light: 0.5,
+    },
+    {
+      points: [-4, -28, 24, -25, 50, -30, 43, -12, 24, -6, 6, -10],
+      colors: [SKIN],
+      outer: 3.5,
+    },
+    line([16, -17, 28, -14, 41, -20, 29, -11]),
+  ],
+  // The tip of the hood.
+  hat: [
+    {
+      points: [
+        26, 6, 16, -16, -8, -28, -44, -24, -60, -12, -40, -12, -26, -2, -28, 8,
+      ],
+      colors: HOOD,
+      cut: (x) => (x < -18 ? 0 : 1),
+    },
+  ],
+  eyes: eyesOf({ apart: 13, across: 9.5, down: 9.5, shut: WHITE }),
+  body: [
+    {
+      points: [-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14],
+      colors: [TUNIC],
+      cut: (x) => (x < 0 ? 0 : 1),
+    },
+    {
+      points: [-31, -24, 31, -24, 31, -13, -31, -13],
+      colors: [GOLD],
+      isSharp: true,
+      outer: 4,
+    },
+    ...[0, 1, 2, 3, 4, 5, 6].map((i) => {
+      const x = -45 + i * 13
+      return {
+        points: [x, -64, x + 13, -64, x + 14, -40, x + 7, -27, x - 1, -40],
+        colors: [i % 2 ? WHITE : HOOD[0]],
+        isSharp: true,
+        outer: 4,
+      }
+    }),
+  ],
+  nearArm: armOf("#5abc64", GLOVE, 0.85),
+  farArm: armOf("#2f7d44", GLOVE, 0.85),
+  nearLeg: legOf("#a06438", "#3a4f86"),
+  farLeg: legOf("#7a4a2a", "#2c3c68"),
+  cape: [
+    {
+      points: [
+        0, -11, 24, -16, 52, -13, 80, -22, 106, -20, 92, -4, 108, 14, 78, 14,
+        50, 15, 24, 12, 0, 11,
+      ],
+      colors: RED,
+      isSharp: true,
+      cut: (x, y) => Math.floor((x + y * 0.3) / 36),
+    },
+  ],
+  weapon: knife,
+  farWeapon: knife,
+  weaponLength: 112,
+  bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
+  ownColors: [HOOD[0], WHITE, RED[0], TUNIC],
 }

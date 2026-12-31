@@ -1,0 +1,119 @@
+import type { Glass, Shape } from "../glass/paintPart"
+import type { Mood } from "./moves"
+
+export const NIGHT = "#1a1030"
+const WHITE = "#fff8ea"
+
+export const oval = (
+  x: number,
+  y: number,
+  across: number,
+  down = across,
+): number[] =>
+  Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).flatMap((turn) => [
+    x + Math.cos(turn) * across,
+    y + Math.sin(turn) * down,
+  ])
+
+/** Something small and dark: a mouth, or a brow. */
+export const line = (points: readonly number[], color = NIGHT): Shape => ({
+  points,
+  colors: [color],
+  isSharp: true,
+  light: 0.4,
+  outer: 2,
+})
+
+type Eyes = Readonly<{
+  /** How far each is from the middle, and how large it is. */
+  apart: number
+  across: number
+  down: number
+  /** What they are pressed shut with. */
+  shut?: string
+}>
+
+/** Two eyes with a pupil each, that look ahead. */
+export const eyesOf = ({
+  apart,
+  across,
+  down,
+  shut = NIGHT,
+}: Eyes): Readonly<Record<Mood, Glass>> => {
+  const pupil = (x: number, y: number): Shape => ({
+    points: oval(x + across * 0.3, y, across * 0.34, down * 0.36),
+    colors: [NIGHT],
+    light: 0.3,
+    outer: 1.5,
+  })
+  const white = (points: readonly number[], isSharp = false): Shape => ({
+    points,
+    colors: [WHITE],
+    isSharp,
+    light: 1.35,
+    outer: 3,
+  })
+  const [far, near] = [-apart, apart]
+  const top = -down
+  return {
+    calm: [far, near].flatMap((x) => [
+      white(oval(x, 0, across, down)),
+      pupil(x, 0),
+    ]),
+    // The brows are down towards the nose.
+    fierce: [
+      white(
+        [
+          far - across,
+          top,
+          far + across,
+          top * 0.2,
+          far + across * 0.8,
+          down * 0.8,
+          far - across * 0.7,
+          down * 0.8,
+        ],
+        true,
+      ),
+      white(
+        [
+          near + across,
+          top,
+          near - across,
+          top * 0.2,
+          near - across * 0.8,
+          down * 0.8,
+          near + across * 0.7,
+          down * 0.8,
+        ],
+        true,
+      ),
+      pupil(far, down * 0.15),
+      pupil(near, down * 0.15),
+    ],
+    hurt: [far, near].map((x) => {
+      const way = x < 0 ? 1 : -1
+      const [wide, high] = [across * way, down * 0.8]
+      return {
+        ...line(
+          [
+            x - wide,
+            -high,
+            x + wide,
+            0,
+            x - wide,
+            high,
+            x - wide * 0.8,
+            high * 0.3,
+            x,
+            0,
+            x - wide * 0.8,
+            -high * 0.3,
+          ],
+          shut,
+        ),
+        light: shut === NIGHT ? 0.4 : 1.4,
+      }
+    }),
+  }
+}

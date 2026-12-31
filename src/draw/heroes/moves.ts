@@ -32,6 +32,11 @@ const STAND = {
   weaponX: 60,
   weaponY: -60,
   weaponTurn: -1.12,
+  /** Which way a second weapon points, in the far hand. */
+  farWeaponTurn: 2.7,
+  /** How far that one has slipped out of the hand. */
+  farSlipX: 0,
+  farSlipY: 0,
   nearHandX: 60,
   nearHandY: -60,
   farHandX: -46,
@@ -47,12 +52,11 @@ const STAND = {
 }
 export type HeroNumber = keyof typeof STAND
 export type HeroPose = Numbers<HeroNumber>
-type Change = Partial<HeroPose>
-
-export const standing: HeroPose = STAND
+/** What is different from standing still. */
+export type Change = Partial<HeroPose>
 
 /** The weapon at a place, held by the near hand. */
-const hold = (x: number, y: number, turn: number): Change => ({
+export const hold = (x: number, y: number, turn: number): Change => ({
   weaponX: x,
   weaponY: y,
   weaponTurn: turn,
@@ -60,7 +64,7 @@ const hold = (x: number, y: number, turn: number): Change => ({
   nearHandY: y,
 })
 /** The same, by both hands. */
-const holdBoth = (x: number, y: number, turn: number): Change => ({
+export const holdBoth = (x: number, y: number, turn: number): Change => ({
   ...hold(x, y, turn),
   farHandX: x - Math.cos(turn) * 13,
   farHandY: y - Math.sin(turn) * 13,
@@ -150,7 +154,7 @@ const falling: Change = {
  * One way to swing a weapon. A hero goes through its own, one after the other.
  * The rules say how long each part takes.
  */
-export type Swing = Readonly<{
+type Swing = Readonly<{
   /** It is drawn back, so that it is seen that a blow comes. */
   windup: Change
   /** Where each cut ends, for as many as the hero has in one swing. */
@@ -209,9 +213,6 @@ const upSwing: Swing = {
   ease: snap,
 }
 
-/** What a hero does that has no swings of its own. */
-const SWINGS: readonly Swing[] = [downSwing, upSwing]
-
 const plungeWindup: Change = {
   tall: 0.9,
   ...tuckedLegs,
@@ -224,7 +225,7 @@ const plunging: Change = {
   farLegY: -16,
   ...holdBoth(6, -76, Math.PI / 2),
 }
-/** He leans on the weapon, which stands upright before him. */
+/** He leans on the weapon, which stands in the ground before him. */
 const slammed: Change = {
   lean: 0.03,
   bodyY: 13,
@@ -267,23 +268,50 @@ const hurt: Change = {
   farLegTurn: -0.4,
 }
 
-/** Flat on its back, with the weapon beside it, and then its light goes out. */
-const fallen: Change = {
-  lean: -1.62,
-  y: -52,
-  helmTurn: -0.1,
-  helmY: 6,
-  weaponX: -24,
-  weaponY: 49,
-  weaponTurn: 1.8,
-  nearHandX: 44,
-  nearHandY: -92,
-  farHandX: -50,
-  farHandY: -104,
-  nearLegX: 2,
-  nearLegTurn: 0.5,
-  farLegX: -26,
-  farLegTurn: 0.35,
+/** Flat on its back, this far turned and lifted. */
+const LYING = { lean: -1.62, y: -52 }
+
+/**
+ * Puts a weapon on the ground beside someone who lies there. `x` and `y` are
+ * where it was held, with the feet at 0, 0, and `turn` is which way it points.
+ */
+const onGround = (x: number, y: number, turn: number) => {
+  const [cos, sin] = [Math.cos(LYING.lean), Math.sin(LYING.lean)]
+  const up = y - LYING.y
+  return {
+    x: x * cos + up * sin,
+    y: up * cos - x * sin,
+    turn: turn - LYING.lean,
+  }
+}
+/** Where its hands are when it has let go, and all that lies there with it. */
+export const fallenWith = (
+  weapon: readonly [x: number, y: number, turn: number],
+  far?: readonly [x: number, y: number, turn: number],
+): Change => {
+  const near = onGround(...weapon)
+  const farHand = { farHandX: -50, farHandY: -104 }
+  const other = far && onGround(...far)
+  return {
+    ...LYING,
+    ...farHand,
+    ...(other && {
+      farSlipX: other.x - farHand.farHandX,
+      farSlipY: other.y - farHand.farHandY,
+      farWeaponTurn: other.turn,
+    }),
+    helmTurn: -0.1,
+    helmY: 6,
+    weaponX: near.x,
+    weaponY: near.y,
+    weaponTurn: near.turn,
+    nearHandX: 44,
+    nearHandY: -92,
+    nearLegX: 2,
+    nearLegTurn: 0.5,
+    farLegX: -26,
+    farLegTurn: 0.35,
+  }
 }
 const FLUNG_STEPS = 14
 const LYING_STEPS = 44
@@ -301,6 +329,57 @@ const cheering = (time: number): Change => {
     farLegTurn: hop * 0.3,
   }
 }
+
+/** With the weapon held up, as something flies out of it. */
+const casting: Change = {
+  tall: 1.05,
+  bodyTurn: -0.06,
+  ...hold(50, -112, -1.4),
+}
+
+/** All that a hero does. What goes on for a while changes with the time. */
+export type Moves = Readonly<{
+  idle: (time: number) => Change
+  /** The stride goes round once for every two steps of the feet. */
+  running: (stride: number) => Change
+  /** How many pixels it gets in one stride. */
+  stride: number
+  rising: Change
+  falling: Change
+  dashing: Change
+  /** One after the other. */
+  swings: readonly Swing[]
+  plungeWindup: Change
+  plunging: Change
+  slammed: Change
+  casting: Change
+  /** Flat on its back, with its weapon beside it. */
+  fallen: Change
+  cheering: (time: number) => Change
+}>
+
+/** How a hero moves that does not say otherwise: as the bellguard does. */
+export const MOVES: Moves = {
+  idle,
+  running,
+  stride: 150,
+  rising,
+  falling,
+  dashing,
+  swings: [downSwing, upSwing],
+  plungeWindup,
+  plunging,
+  slammed,
+  casting,
+  fallen: fallenWith([50, -33, 0.1]),
+  cheering,
+}
+
+/** Standing still, as in a picture. */
+export const standingAs = ({ idle }: Pick<Moves, "idle">): HeroPose => ({
+  ...STAND,
+  ...idle(0),
+})
 
 const smooth = (from: number, to: number, value: number) => {
   const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
@@ -331,6 +410,7 @@ export type Clock = Readonly<{
 }>
 
 const SLAM_STEPS = 14
+const CASTING_STEPS = 9
 
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
@@ -359,8 +439,9 @@ const aim = (
 
 const swingAim = (
   run: Run,
-  swings: readonly Swing[],
+  { swings, idle }: Moves,
   legs: Change,
+  isSteady: boolean,
 ): Aim<HeroNumber> | null => {
   const { hero, stats } = run
   const phase = swingPhase(hero, stats)
@@ -373,8 +454,10 @@ const swingAim = (
     const { cut, at, steps } = cutting
     // If it has no more cuts of its own, it goes on with those of the next.
     const pose = cuts[cut] ?? swingAt(cut).cuts[0]
+    // Whoever stands still can also step into it.
+    const changes = isSteady ? [legs, pose] : [pose, legs]
     return {
-      ...aim(`cut ${number} ${cut}`, steps, ease, pose, legs),
+      ...aim(`cut ${number} ${cut}`, steps, ease, ...changes),
       at: at + CUT_AHEAD,
       isLong: true,
     }
@@ -388,24 +471,28 @@ const swingAim = (
 export const aimOf = (
   run: Run,
   clock: Clock,
-  swings: readonly Swing[] = SWINGS,
+  moves: Moves = MOVES,
 ): Aim<HeroNumber> => {
   const { hero, ending, endingSteps } = run
   const { time, stride, sinceSlam } = clock
+  const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
-    if (endingSteps < LYING_STEPS) return aim("lying", 15, overshoot, fallen)
-    return aim("dark", DARK_STEPS, (part) => part, fallen, { light: 0.32 })
+    if (endingSteps < LYING_STEPS)
+      return aim("lying", 15, overshoot, moves.fallen)
+    return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
+      light: 0.32,
+    })
   }
   if (ending === "won" && hero.isGrounded && hero.move === "free") {
-    return aim("cheering", 10, overshoot, cheering(time))
+    return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
-  if (hero.move === "dash") return aim("dash", 3, easeOut, dashing)
+  if (hero.move === "dash") return aim("dash", 3, easeOut, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
-      ? aim("plunge", 3, overshoot, plunging)
-      : aim("plunge windup", 5, easeOut, plungeWindup)
+      ? aim("plunge", 3, overshoot, moves.plunging)
+      : aim("plunge windup", 5, easeOut, moves.plungeWindup)
   }
 
   const ways = running(stride)
@@ -418,16 +505,21 @@ export const aimOf = (
     farLegY: change.farLegY,
     farLegTurn: change.farLegTurn,
   })
+  const isSteady = hero.isGrounded && Math.abs(hero.vx) <= 5
   const legs = !hero.isGrounded
     ? legsOf(air)
-    : Math.abs(hero.vx) > 5
-      ? legsOf(ways)
-      : wideLegs
-  const swing = swingAim(run, swings, legs)
+    : isSteady
+      ? wideLegs
+      : legsOf(ways)
+  const swing = swingAim(run, moves, legs, isSteady)
   if (swing) return swing
+  const { fireflies, fireflyRest } = run.stats
+  if (fireflies > 0 && hero.spellRest > fireflyRest - CASTING_STEPS) {
+    return aim("casting", 4, overshoot, moves.casting, legs)
+  }
   if (!hero.isGrounded) return aim("air", 7, easeOut, air)
   if (sinceSlam < (isRunning(hero) ? 4 : SLAM_STEPS)) {
-    return aim("slam", 4, overshoot, slammed)
+    return aim("slam", 4, overshoot, moves.slammed)
   }
   return isRunning(hero)
     ? aim("run", 9, overshoot, ways)
@@ -442,6 +534,51 @@ export const moodOf = ({ hero, ending }: Run): Mood => {
   return hero.move === "free" ? "calm" : "fierce"
 }
 
+/**
+ * Which way a weapon points in the hand of a body that is stretched, before the
+ * body leans. The weapon itself is stiff: it turns with it, and isn't stretched.
+ */
+export const stiffTurnOf = ({
+  weaponTurn,
+  bodyTurn,
+  tall,
+}: HeroPose): number => {
+  const turn = weaponTurn + bodyTurn
+  return Math.atan2(Math.sin(turn) * tall, Math.cos(turn) / tall)
+}
+
+/**
+ * Where a place on a weapon is, with the feet at 0, 0. It is held at 0, 0 of its
+ * own, and points along its x axis.
+ */
+export const placeOnWeapon = (
+  pose: HeroPose,
+  hip: number,
+  along: number,
+  aside = 0,
+): Readonly<{ x: number; y: number }> => {
+  const { lean, tall, y, bodyX, bodyY, bodyTurn, weaponX, weaponY } = pose
+  const upper = weaponY + hip
+  const [cos, sin] = [Math.cos(bodyTurn), Math.sin(bodyTurn)]
+  const handX = (bodyX + weaponX * cos - upper * sin) / tall
+  const handY = (bodyY - hip + weaponX * sin + upper * cos) * tall
+  const turn = stiffTurnOf(pose)
+  const wide = handX + Math.cos(turn) * along - Math.sin(turn) * aside
+  const high = handY + Math.sin(turn) * along + Math.cos(turn) * aside
+  return {
+    x: wide * Math.cos(lean) - high * Math.sin(lean),
+    y: y + wide * Math.sin(lean) + high * Math.cos(lean),
+  }
+}
+
+/** The same pose, as if the weapon in the far hand was the only one. */
+export const farHandOf = <Pose extends HeroPose>(pose: Pose): Pose => ({
+  ...pose,
+  weaponX: pose.farHandX + pose.farSlipX,
+  weaponY: pose.farHandY + pose.farSlipY,
+  weaponTurn: pose.farWeaponTurn,
+})
+
 /** How far the tip may go into the ground, and how short a weapon may look. */
 const TIP_DEPTH = 8
 const LEAST_LENGTH = 0.25
@@ -451,25 +588,12 @@ const LEAST_LENGTH = 0.25
  * ground: it seems to tilt towards whoever is watching.
  */
 export const weaponLengthOf = (
-  { lean, tall, y, bodyX, bodyY, bodyTurn, ...pose }: HeroPose,
+  pose: HeroPose,
   length: number,
   hip: number,
 ): number => {
-  const { weaponX, weaponY, weaponTurn } = pose
-  const upper = weaponY + hip
-  const handX =
-    bodyX + weaponX * Math.cos(bodyTurn) - upper * Math.sin(bodyTurn)
-  const handY =
-    bodyY - hip + weaponX * Math.sin(bodyTurn) + upper * Math.cos(bodyTurn)
-  const turn = weaponTurn + bodyTurn
-  // Stretching comes first, and then it is turned about the feet.
-  const heightOf = (px: number, py: number) =>
-    -y - ((px / tall) * Math.sin(lean) + py * tall * Math.cos(lean))
-  const hand = heightOf(handX, handY)
-  const tip = heightOf(
-    handX + Math.cos(turn) * length,
-    handY + Math.sin(turn) * length,
-  )
+  const hand = -placeOnWeapon(pose, hip, 0).y
+  const tip = -placeOnWeapon(pose, hip, length).y
   if (tip >= -TIP_DEPTH) return 1
   return Math.max(LEAST_LENGTH, (hand + TIP_DEPTH) / (hand - tip))
 }

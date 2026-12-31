@@ -69,8 +69,8 @@ export const createView = ({ app, root }: Stage): View => {
       story.step(now)
     },
     draw(game, alpha) {
-      paintAhead(app.renderer)
       const { screen } = game
+      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
