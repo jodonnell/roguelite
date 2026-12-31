@@ -3,12 +3,22 @@ import { bell } from "../synth"
 import { bass, drum, horn, lute, shaker, tap } from "./instruments"
 import { BEATS, between, noteAt, type Piece } from "./piece"
 
+/** The boss cracks with this much of its health gone, and then once more. */
+const SECOND = 0.32
+const THIRD = 0.66
+/** From here on, a part is heard as soon as the boss has cracked. */
+const since = (crack: number) => between(crack - 0.01, crack)
+/** A bar here goes three and four, against the drums' four and three. */
+const TOLLS = [0, 3]
+
 /**
  * The fight in the bell chamber. It goes by how much of the boss's health is gone,
- * not by color, which there is none of until the very end.
+ * not by color, which there is none of until the very end. With each crack others
+ * join in, and it gets faster.
  */
 export const boss: Piece = {
   pace: 0.165,
+  hurries: (gone) => (gone < SECOND ? 1 : gone < THIRD ? 0.94 : 0.88),
   phrases: [
     {
       tune: [
@@ -84,7 +94,7 @@ export const boss: Piece = {
     },
     {
       name: "horn",
-      heard: between(0.15, 0.4),
+      heard: since(SECOND),
       play(synth, moment) {
         const note = noteAt(moment.phrase.over ?? [], moment)
         if (note) horn(synth, note.pitch, note.beats * moment.pace, 0.11)
@@ -92,7 +102,7 @@ export const boss: Piece = {
     },
     {
       name: "strings",
-      heard: between(0.45, 0.6),
+      heard: between(SECOND, 0.5),
       play(synth, { phrase, bar, beat, pace }) {
         const pitch = pitchOf(phrase.chords[bar][(beat * 3) % 4])
         const loud = beat === 0 || beat === 4 ? 0.1 : 0.06
@@ -103,8 +113,16 @@ export const boss: Piece = {
       },
     },
     {
+      name: "great drum",
+      heard: since(THIRD),
+      play(synth, { bar, beat }) {
+        if (TOLLS.includes(beat)) drum(synth, 0.42, 41)
+        if (bar % 2 > 0 && beat === 5) drum(synth, 0.26, 52)
+      },
+    },
+    {
       name: "choir of bells",
-      heard: between(0.7, 0.9),
+      heard: since(THIRD),
       play(synth, { phrase, bar, beat, pace }) {
         if (beat !== 0 && beat !== 4) return
         const pitch = pitchOf(phrase.chords[bar][beat === 0 ? 3 : 2])

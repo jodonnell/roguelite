@@ -25,6 +25,16 @@ describe("the castle's music", () => {
   })
 })
 
+describe("the boss's music", () => {
+  it("gains instruments with each crack in the bell", () => {
+    const [first, second, third] = [0, 0.5, 0.9].map((gone) =>
+      countHeard(pieces.boss, gone),
+    )
+    expect(second).toBeGreaterThan(first)
+    expect(third).toBeGreaterThan(second)
+  })
+})
+
 describe.each(Object.entries<Piece>(pieces))("the piece %s", (_, piece) => {
   it("has notes that can be played, for every beat of its bars", () => {
     for (const { tune, over, chords } of piece.phrases) {

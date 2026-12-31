@@ -45,6 +45,8 @@ export const createConductor = (
   /** The beats of this phrase that were played. */
   let place = 0
   let nextAt = 0
+  /** How long the beats of this bar last. */
+  let pace = 0
   let ahead = AHEAD_SECONDS
   let lastTurn = context.currentTime
 
@@ -101,6 +103,8 @@ export const createConductor = (
       lastRest = null
       place = BARS * BEATS
     }
+    const { pace: usual, hurries }: Piece = pieces[name]
+    pace = usual * (hurries?.(feeling) ?? 1)
     // The first note of a piece is to be heard.
     const seconds = isNew ? BEGIN_SECONDS : SWELL_SECONDS
     for (const part of pieces[name].parts) {
@@ -117,7 +121,6 @@ export const createConductor = (
       if (phrase !== piece.phrases[0]) lastRest = phrase
       place = 0
     }
-    const { pace } = piece
     const bar = Math.floor(place / BEATS)
     const moment = { phrase, bar, beat: place % BEATS, pace }
     for (const part of piece.parts) {
