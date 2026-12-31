@@ -613,7 +613,7 @@ const create = (): KnackView => {
     for (const foe of foes) {
       const { x, y } = placeOf(foe, alpha)
       const top = y - foe.height - 34
-      const owed = state.debts[foe.id] ?? 0
+      const owed = state.debts[foe.id]?.blows ?? 0
       if (owed > 0) drawDebt(seals, { x, y: y + 13 }, owed)
       const robbed = state.robbed[foe.id]
       if (!robbed || robbed.steps === 0) continue

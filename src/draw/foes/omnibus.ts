@@ -1,5 +1,5 @@
 import type { Glass, Shape } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { eyes, NIGHT } from "./pieces"
 
@@ -213,8 +213,8 @@ export const omnibus: FoeGlass = {
         teeth: { y: -10 },
         lowTeeth: { y: 10 },
       },
-      steps: 16,
-      ease: overshoot,
+      steps: 36,
+      ease: creep,
     },
     // In the air it comes apart as far as the strap lets it.
     strike: {
@@ -244,17 +244,27 @@ export const omnibus: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood }, time, walked }) {
+  stirs({ foe: { mood, moodSteps }, time, walked }) {
     const step = Math.sin(walked / 9) * 0.35
     const breath = Math.sin(time * 0.08)
     const isCalm = mood === "idle"
     const pant = mood === "rest" ? Math.sin(time * 0.18) * 0.03 : 0
+    /** In the air its covers flap, and its boots kick. */
+    const flap = mood === "strike" ? Math.sin(moodSteps * 0.42) : 0
     return {
-      farBoot: { turn: step },
-      nearBoot: { turn: -step },
+      farBoot: { turn: step + flap * 0.35 },
+      nearBoot: { turn: -step - flap * 0.35 },
       // It mutters: the books shift against each other.
-      middle: { x: isCalm ? breath * 3 : 0, y: isCalm ? -2 - breath * 2 : 0 },
-      top: { x: isCalm ? -breath * 4 : 0, tall: pant, turn: breath * 0.015 },
+      middle: {
+        x: isCalm ? breath * 3 : 0,
+        y: isCalm ? -2 - breath * 2 : flap * 5,
+        turn: flap * 0.05,
+      },
+      top: {
+        x: isCalm ? -breath * 4 : 0,
+        tall: pant,
+        turn: breath * 0.015 - flap * 0.07,
+      },
     }
   },
   splinters: [PURPLE, TEAL, ORANGE, PAPER[0], GOLD],

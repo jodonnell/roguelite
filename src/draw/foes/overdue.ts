@@ -1,6 +1,6 @@
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
@@ -202,23 +202,23 @@ export const overdue: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: { arm: { turn: -0.15, wide: -0.2 } } },
+    idle: { pose: { arm: { turn: -0.15, wide: -0.23 } } },
     // It draws itself up, with the bill high over its head.
     windup: {
       pose: {
-        all: { x: -10, turn: -0.1 },
+        all: { x: -21, turn: -0.1 },
         gown: { tall: 0.08, wide: -0.06 },
         head: { turn: 0.12, x: 6 },
-        arm: { turn: -1.6, wide: -0.35 },
+        arm: { turn: -2, wide: -0.35 },
         bill: { wide: 0.2, tall: 0.2 },
         glasses: { y: 4 },
       },
-      steps: 16,
-      ease: overshoot,
+      steps: 38,
+      ease: creep,
     },
     strike: {
       pose: {
-        all: { turn: 0.16, x: -20 },
+        all: { turn: 0.16, x: -30 },
         head: { turn: -0.2, x: 6 },
         arm: { turn: -0.35, wide: -0.4 },
         bill: { wide: 0.2, tall: 0.2 },
@@ -246,17 +246,19 @@ export const overdue: FoeGlass = {
       steps: 8,
     },
   },
-  stirs({ foe: { mood }, time }) {
+  stirs({ foe: { mood, moodSteps }, time }) {
     const float = Math.sin(time * 0.07)
     const isAngry = mood === "windup" || mood === "strike"
+    /** It hits about itself with the bill all the way. */
+    const swat = mood === "strike" ? Math.sin(moodSteps * 0.36) : 0
     return {
-      all: { y: isAngry ? 0 : float * 5 },
+      all: { y: isAngry ? 0 : float * 5, turn: swat * 0.04 },
       tail: {
         turn: Math.sin(time * 0.09 + 1) * 0.08,
         wide: Math.sin(time * 0.13) * 0.05,
       },
-      arm: { turn: isAngry ? 0 : float * 0.12 },
-      head: { turn: Math.sin(time * 0.05) * 0.04 },
+      arm: { turn: isAngry ? -swat * 0.5 : float * 0.12 },
+      head: { turn: Math.sin(time * 0.05) * 0.04 - swat * 0.05 },
     }
   },
   splinters: [LAVENDER, FACE, DEEP, PAPER, GOLD],

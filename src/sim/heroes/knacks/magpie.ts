@@ -8,7 +8,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
-import { FINE } from "@/src/sim/trinkets/stamp"
+import { FINE, FINE_REST } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
 import type { Knack } from "./knack"
 
@@ -368,6 +368,9 @@ export const magpie: Knack<MagpieKnack> = {
     const { hero } = run
     if (hero.move !== "knack") state.act = null
     forgive(state)
+    for (const debt of Object.values(state.debts)) {
+      debt.rest = Math.max(0, debt.rest - 1)
+    }
     state.lastThrow.steps += 1
     state.lastPluck.steps += 1
     if (hero.spellWait === 0 || hero.move === "hurt") return
@@ -439,11 +442,13 @@ export const magpie: Knack<MagpieKnack> = {
     if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
   },
   hit(state, run, { foe }) {
-    const owed = state.debts[foe.id] ?? 0
-    if (owed === 0) return
-    state.debts[foe.id] = owed - 1
+    const debt = state.debts[foe.id]
+    if (!debt || debt.blows === 0 || debt.rest > 0) return
+    debt.blows -= 1
+    debt.rest = FINE_REST
     const { x, y } = middleOf(foe)
     spillGold(run, FINE, x, y)
+    tellOf(run, "fine", 0, { x, y })
   },
   hurt(state, run) {
     state.act = null

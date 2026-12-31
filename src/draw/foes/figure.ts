@@ -89,6 +89,8 @@ export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
   /** The parts that a thief takes, and that it is without for a while. */
   trick?: readonly string[]
+  /** How far it is squashed by blows and falls. Most foes do that by 1. */
+  gives?: number
   /** Its parts are drawn larger than they are in a room. */
   scale?: number
   /**
@@ -106,6 +108,7 @@ export type FoeGlass = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
 const BLINK_STEPS = 7
 const UP = -Math.PI / 2
@@ -118,6 +121,8 @@ const RESTING_LIGHT = 0.74
 export const WARNING = "#ff2f14"
 export const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
+/** How much a foe swells with every breath while it rests. */
+const PANTING = 0.035
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
 
@@ -366,7 +371,8 @@ const joinParts = (glass: FoeGlass) => {
 export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
-  hit: (direction: number) => void
+  /** One of many small hits lights it up for a shorter time. */
+  hit: (direction: number, isSmall?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   /** Whether it is without its trick now. */
   strip: (isBare: boolean) => void
@@ -398,7 +404,7 @@ const SHRINKING_STEPS = 14
 /** `seed` is any number, and makes it move at other times than others do. */
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
-  const { scale = SCALE, stirs, poses } = glass
+  const { scale = SCALE, gives = 1, stirs, poses } = glass
   const view = new Container({ children: [glow, root] })
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
@@ -471,6 +477,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     if (foe.isGrounded) walked += ahead
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
+      // It pulls itself together after a rest, and shakes its head.
+      if (mood.startsWith("rest") && foe.mood === "idle") {
+        squash.hit(0.12)
+        tilt.kick(-0.05)
+      }
       // Each mood begins with a jolt, so that the change is seen.
       if (mood && foe.mood !== "idle") {
         squash.hit(foe.mood === "strike" ? 0.1 : -0.1)
@@ -483,15 +494,22 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     const pose = poseOf(foe)
     const all = pose[ALL] ?? {}
     was = now
-    const turn = (all.turn ?? 0) + tilt.now()
+    const turn = (all.turn ?? 0) + tilt.now() * gives
+    const given = 1 + (squash.scale() - 1) * gives
     now = {
       x: all.x ?? 0,
       y: all.y ?? 0,
       turn,
       wide:
-        ((1 + (all.wide ?? 0)) / squash.scale()) *
+        ((1 + (all.wide ?? 0)) / given) *
         (sinceTurn === 0 ? 0.5 : sinceTurn === 1 ? 0.85 : 1),
-      tall: (1 + (all.tall ?? 0)) * squash.scale(),
+      tall: (1 + (all.tall ?? 0)) * given,
+    }
+    if (foe.mood === "rest") {
+      // It is out of breath, and calms down.
+      const breath = Math.sin(foe.moodSteps * 0.2) * PANTING * gives
+      now.tall *= 1 + breath
+      now.wide *= 1 - breath * 0.6
     }
     const speed = { ahead, down }
     for (const joint of joints) {
@@ -522,9 +540,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction) {
-      flashSteps = FLASH_STEPS
-      squash.hit(-0.22)
+    hit(direction, isSmall = false) {
+      flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
+      squash.hit(isSmall ? -0.08 : -0.22)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09)
       for (const joint of joints) joint.kick(-away * 0.12)

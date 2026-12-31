@@ -1,6 +1,6 @@
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes } from "./pieces"
 
@@ -162,13 +162,13 @@ export const buttress: FoeGlass = {
         head: { x: -10, y: 30, turn: 0.32 },
         ...allLegs((i) => ({ turn: i < 2 ? -0.3 : 0.25 })),
       },
-      steps: 18,
-      ease: overshoot,
+      steps: 38,
+      ease: creep,
     },
     strike: {
       pose: {
-        all: { x: 0 },
-        body: { turn: 0.08, wide: 0.05 },
+        all: { turn: 0.05, x: -4 },
+        body: { turn: 0.08, wide: 0.06 },
         head: { x: 4, y: 18, turn: 0.12 },
       },
       steps: 5,
@@ -176,7 +176,7 @@ export const buttress: FoeGlass = {
     rest: {
       pose: {
         body: { turn: -0.05, y: 6 },
-        head: { x: -27, y: 30, turn: 0.42 },
+        head: { x: -30, y: 30, turn: 0.42 },
         ...allLegs((i) => ({ turn: i < 2 ? 0.3 : -0.35 })),
       },
       steps: 14,
@@ -184,12 +184,17 @@ export const buttress: FoeGlass = {
     },
   },
   stirs({ foe: { mood, moodSteps }, time, walked }) {
-    const pace = walked / 11
+    // Its hooves would flicker if they kept up with its ram.
+    const isRamming = mood === "strike"
+    const pace = walked / (isRamming ? 30 : 11)
     const isStanding = mood === "windup" || mood === "rest"
     const scrape = mood === "windup" ? Math.sin(moodSteps * 0.5) : 0
     const sway = mood === "rest" ? Math.sin(time * 0.13) : 0
     return {
-      all: { turn: sway * 0.04 },
+      all: {
+        turn: sway * 0.04 + (isRamming ? Math.cos(pace * 2) * 0.05 : 0),
+        y: isRamming ? -Math.abs(Math.sin(pace)) * 8 : 0,
+      },
       body: { tall: Math.sin(time * 0.06) * 0.012 },
       head: {
         turn: Math.sin(time * 0.06 + 1) * 0.03 + sway * 0.16,

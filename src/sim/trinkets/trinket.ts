@@ -29,8 +29,8 @@ export type Lying = {
 export type Things = {
   thrown: Thrown[]
   lying: Lying[]
-  /** For how many blows more a foe pays, by its number. */
-  debts: Record<number, number>
+  /** For how many blows more a foe pays, and in how many steps again. */
+  debts: Record<number, { blows: number; rest: number }>
   /** Those that come back into the collar by themselves. */
   returned: Thrown[]
   /** Where something pulls the magpie to, for so many steps more. */

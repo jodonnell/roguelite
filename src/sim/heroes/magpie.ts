@@ -22,4 +22,9 @@ export const magpie: HeroKind = {
     active: 6,
     recovery: 5,
   },
+  weapon: {
+    name: "Two Knives",
+    blurb: "One for each hand, and both are quick.",
+  },
+  hand: { strength: 0.65, tempo: 0.6, arm: 1 },
 }
