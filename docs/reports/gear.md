@@ -11,7 +11,7 @@ Pictures: `docs/shots/gear/` (`tiers.jpg`, `keep.jpg`, `wardrobe.jpg`, and `gear
 | Night Porter | blocking and patience       | Stand still, and a door shuts before you. It takes one blow  | The door is thrown open when struck, hits all near, and your next blow is twice as hard |
 | Late Post    | speed, and never being hit  | A feather for each foe that falls, for speed and harder blows. One hit, and all are gone | With five feathers, each swing sends a letter on ahead       |
 | Sunday Bell  | one mighty blow             | The first blow on a foe is half as hard again                | Hold your blows for three seconds, and the next is three times as hard, and rings     |
-| Lamplighter  | spells                      | Hits bring the spell back sooner, and a firefly joins you    | A spell leaves a lamp. In its light, swings send out fireflies                        |
+| Lamplighter  | spells                      | A firefly flies out with your swings, and a found spell comes back twice as soon | Your knack or a found spell leaves a lamp. In its light, swings send out fireflies |
 | Last Fair    | gold and luck               | A quarter more gold, and better pieces                       | Coins that you pick up are thrown with your next swings                               |
 | Small Hours  | living on little            | Below half of your health, blows are a quarter harder        | Below half, hits give health back. Once in each room, a blow that would fell you doesn't |
 
@@ -100,7 +100,8 @@ With nothing on it is 13% and 40%, and with whatever is found 20% and 28%.
 - **`claude/deeper`:** `gear.renown` and the screens from the start decide how fine a find is (`draws.ts`). Depth should be added there.
 - **Secrets and trap rooms:** `lay` in `src/sim/gear/ground.ts` puts a piece somewhere, and `BETTER` says how much finer. They aren't in `main` yet, so
   nothing lies there now.
-- **Knacks:** the Lamplighter hears the event "cast" and found spells. A knack on the same key should push one of them.
+- **Knacks:** the Lamplighter's lamp is lit whenever a knack takes the press of the spell key (`hasBegun` in `powers/lamplighter.ts`), so a new hero's
+  works too. The five knacks came into `main` while I worked: before them, that set lent a firefly to who had no spell.
 
 ## Sounds
 
