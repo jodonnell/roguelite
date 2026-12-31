@@ -148,6 +148,44 @@ describe("the secrets of a castle", () => {
     }
   })
 
+  it("aren't in the castle of the first heir, which teaches", () => {
+    expect(newRun({ gone: 0 }).secrets.laid).toEqual([])
+    expect(newRun({ gone: 1 }).secrets.laid.length).toBeGreaterThan(0)
+  })
+
+  it("leave those who live in the castle alone", () => {
+    let homes = 0
+    for (const seed of SEEDS) {
+      const run = newRun({ seed, known: {} })
+      const lived = run.folk.guests.map(({ room }) => room)
+      homes += lived.length
+      for (const { room, sign, way } of run.secrets.laid) {
+        expect(lived).not.toContain(room)
+        expect(lived).not.toContain(sign?.room)
+        expect(lived).not.toContain(way?.to)
+      }
+    }
+    expect(homes).toBeGreaterThan(0)
+  })
+
+  it("don't hide what lies there to be worn", () => {
+    let near = 0
+    for (let seed = 1; seed <= 150; seed += 1) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        for (const { room, x, y } of run.gear.lying) {
+          if (room !== laid.room) continue
+          near += 1
+          for (const part of partsOf(run, laid)) {
+            const isBeside = part.y === y && Math.abs(part.x - x) <= CELL
+            expect(isBeside, `${laid.kind}, seed ${seed}`).toBe(false)
+          }
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
+  })
+
   it("are never needed: no way on is walled up for them", () => {
     for (const seed of SEEDS) {
       const { castle } = newRun({ seed })

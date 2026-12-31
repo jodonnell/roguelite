@@ -1,3 +1,4 @@
+import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { secrets } from "./index"
 import { SECRET_NAMES } from "./names"
@@ -19,6 +20,8 @@ const roomsOf = ({ room, sign, way }: Laid) => [
  * looks for the last one forever.
  */
 export const placeSecrets = (run: Run) => {
+  // The first castle teaches, and one can't learn two things at a time.
+  if (run.gone === 0) return
   // From numbers of its own, so that a run is as it would be without them.
   const keeper = { random: (run.random ^ 0x5ec2e7) >>> 0 }
   const names = shuffled(keeper, SECRET_NAMES)
@@ -29,16 +32,19 @@ export const placeSecrets = (run: Run) => {
     ...names.filter((name) => !isKept(name)),
   ]
   const { castle } = run
-  const all = castle.rooms.map((_, room) => room)
+  // Whoever lives in the castle has enough to say without them.
+  const all = castle.rooms.flatMap(({ template }, room) =>
+    room === castle.boss || rooms[template].kind === "nook" ? [] : [room],
+  )
   for (const name of inOrder) {
     const { laid } = run.secrets
     if (laid.length === SECRETS) return
     const used = laid.flatMap(roomsOf)
-    const rooms = shuffled(
+    const free = shuffled(
       keeper,
-      all.filter((room) => room !== castle.boss && !used.includes(room)),
+      all.filter((room) => !used.includes(room)),
     )
-    const one = secrets[name].lay({ run, keeper, rooms })
+    const one = secrets[name].lay({ run, keeper, rooms: free })
     if (one) laid.push(one)
   }
 }
