@@ -14,7 +14,7 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
   didn't work together, were found by `try`.
 - `npm run test:slowest`: the slowest files and tests.
 - **A limit:** a unit test that takes more than 5 seconds of a processor fails, and says what to do. The slowest plain one
-  takes 1.5. Time spent waiting doesn't count, so a busy computer makes none fail. The files in `test/setup/longFiles.ts` may
+  takes 1.7 there. Time spent waiting doesn't count, so a busy computer makes none fail. The files in `test/setup/longFiles.ts` may
   take 60 for a test. They are begun first, and dealt out evenly. One long file can't be split over machines, so it needs
   several files, as the rooms, the soaks and the castles of the quirks have.
 - `npm run big-files`, a part of `check`: refuses files over 5 MB that a branch adds, in any of its commits.
@@ -68,7 +68,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
-| 4 | ROW4 |
+| 4 | afd9163f | 6665 | 142 s, and 163 s with up to 62 s of waiting; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -107,7 +107,7 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
 
 | Seconds of a processor, here | Before | Now |
 | --- | --- | --- |
-| **All unit tests** | **742** | **470** |
+| **All unit tests** | **742** | **470**, and about 480 with the newest `main` |
 | The pair of bosses, all nine heroes | 104 | 49 |
 | The trap rooms without a hurt | 119 | 53 |
 | Every door | 70 | 30 |
@@ -131,6 +131,9 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
 - **The browser halves** took 42 and 138 s, as the two longest tests ran at once on the same machine, and last. The run through the
   castle took 78 s there and may take 90. Each machine begins with one of them now. Files go by the alphabet, so
   `wholeRun` is called `castle` and `speed` is called `limits`.
+- **The gates** (`test/tester/gates.test.ts`, new) are a test for each room, as all in one took up to 10 s at GitHub.
+
+The three parts of the unit tests ran for 69, 72 and 75 s in the last run, and for 108, 128 and 282 s before.
 
 **Failed by chance.** Of the 20 runs that failed last, 13 met the limit of five seconds (`own`, `tollcrab`, `gates`, `siege`), and in
 7 a sound test failed. All tests were run five times, with both suites at once on four cores:
@@ -138,7 +141,7 @@ run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than
 - **Sound:** painting the glass left no time for the music. It isn't painted there now, nor where keys, mouse and the save are tried.
 - **A click that was made twice:** after a slow frame comes one without a step of the game. The test looked too soon, clicked again
   and came a page too far. It failed once in the five rounds. Browser tests wait for a step now, by one helper, `e2e/press.ts`.
-- FIVE
+- **Nothing else:** the unit tests passed in all of seven rounds, and the browser tests in 96 tries of 96 since.
 
 Tried and left alone: to give `stepRun` the stats without copying them changes what the doorward's toll does, and to keep the plans of
 rooms saves 1 ms for a castle.
