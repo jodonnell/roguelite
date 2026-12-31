@@ -2,6 +2,11 @@ import type { FoeName } from "@/src/sim/foes"
 
 /** What is only true of one kind of foe, as it falls. */
 export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
+  battledore: [
+    "Game, set, and splinters.",
+    "The Battledore was beaten at its own game.",
+    "The chick has asked not to be named.",
+  ],
   biter: [
     "% closed the book for good.",
     "The Biter ended in the middle of a sentence.",
@@ -17,6 +22,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% blew it out and made a wish.",
     "It burned at both ends, and now at neither.",
   ],
+  dandelord: [
+    "The Dandelord went to seed.",
+    "He was a weed, but only by birth.",
+    "% made a wish, and it came true at once.",
+  ],
   dingle: [
     "The last thing the Dingle rang was wrong.",
     "Nobody will answer that bell again.",
@@ -26,6 +36,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",
     "It was only a pamphlet, but it had a point.",
+  ],
+  lonesole: [
+    "The Lonesole has joined the other one.",
+    "That was the last step. It was a small one.",
+    "% showed it the boot.",
   ],
   moonbob: [
     "The Moonbob set, a little early.",
@@ -52,10 +67,20 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Ink everywhere, and nothing written.",
     "That will not come out of the rug.",
   ],
+  tapewyrm: [
+    "The Tapewyrm didn't measure up.",
+    "It was cut short, by about a head.",
+    "Measured twice, said %, and hit once.",
+  ],
   tollcrab: [
     "The Tollcrab waived the toll.",
     "The great bell cracked, and % took the credit.",
     "It had asked for change, and got it.",
+  ],
+  eavesdropper: [
+    "The Eavesdropper has heard enough.",
+    "It heard that coming. It heard everything coming.",
+    "It hung on every word, and then let go.",
   ],
   eiderdowager: [
     "The Eiderdowager was put to bed.",

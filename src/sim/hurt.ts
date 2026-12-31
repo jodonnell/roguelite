@@ -164,7 +164,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
   const isGuarding = !isMighty && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
@@ -178,7 +178,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const dealt = blow.damage * run.odd.blow
+  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1)
   foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -194,6 +194,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     damage: dealt,
     direction,
   })
+  if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
     // One that is stunned for longer already stays so.
     const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS

@@ -11,6 +11,7 @@ import { preloadHalos } from "./glass/halo"
 import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
+import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import {
   DANGER,
@@ -523,6 +524,7 @@ const honk: Glass = [
 })
 
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
+  ...atticShots,
   ...championShots,
   bell(glow) {
     const inner = withHalo(flungBell, glow)
@@ -825,8 +827,14 @@ export const createShotsView = (): ShotsView => {
     tuft,
     honk,
   ]
-  preloadGlass([...glowing, pool, wing, ...championShotGlass])
-  preloadHalos(glowing)
+  preloadGlass([
+    ...glowing,
+    pool,
+    wing,
+    ...atticShotGlass,
+    ...championShotGlass,
+  ])
+  preloadHalos([...glowing, ...atticShotGlass])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 
