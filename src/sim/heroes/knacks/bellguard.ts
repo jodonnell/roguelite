@@ -4,7 +4,7 @@ import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { burst } from "@/src/sim/stepShots"
+import { burst, ON_FLOOR } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
 import type { Blow, BlowKind, Harm, Knack } from "./knack"
 
@@ -165,8 +165,7 @@ const turnBack = (run: Run, shot: Shot) => {
   const way = target
     ? { x: target.x - from.x, y: target.y - from.y }
     : { x: -shot.vx || run.hero.facing, y: -shot.vy }
-  // A wave can't leave the floor.
-  if (shot.look === "wave") way.y = 0
+  if (ON_FLOOR.includes(shot.look)) way.y = 0
   const far = Math.hypot(way.x, way.y) || 1
   shot.vx = (way.x / far) * speed
   shot.vy = (way.y / far) * speed

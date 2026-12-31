@@ -6,6 +6,7 @@ import {
   goTo,
   HEALTH,
   inRoom,
+  isFree,
   isHarmless,
   otherOf,
   paceOf,
@@ -147,14 +148,15 @@ const TURNS: Readonly<Record<string, Turn>> = {
       return false
     },
   },
-  /** Has him pump her. He says when it is over. */
+  /** Has him pump her. He says when it is over, or is kept from it. */
   chord: {
     windupSteps: 48,
     restSteps: 0,
     approach: gather,
-    strike(foe) {
+    strike(foe, run) {
       settle(foe)
-      return false
+      const him = otherOf(foe, run)
+      return !him || him.mood === "rest" || isFree(him)
     },
   },
   /** Gets on his back, and is shot up to where the hero is. */

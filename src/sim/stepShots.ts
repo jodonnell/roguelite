@@ -25,6 +25,9 @@ const UNCUT: readonly ShotLook[] = [
   "wave",
 ]
 
+/** These can't leave the floor, whoever sent them. */
+export const ON_FLOOR: readonly ShotLook[] = ["groan", "wave"]
+
 export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
@@ -112,7 +115,7 @@ export const stepShots = (run: Run) => {
     holdStill(shot)
     shot.age += 1
     if (shot.waits && shot.age <= shot.waits) continue
-    if (shot.isFriendly && shot.look !== "wave") seekFoe(run, shot)
+    if (shot.isFriendly && !ON_FLOOR.includes(shot.look)) seekFoe(run, shot)
     shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
     shot.x += shot.vx
