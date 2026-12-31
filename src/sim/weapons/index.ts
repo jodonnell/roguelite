@@ -1,6 +1,7 @@
 import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
 import { ladle } from "./ladle"
+import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { Weapon } from "./weapon"
@@ -12,6 +13,7 @@ export const weapons = {
   chandelier,
   clapper,
   ladle,
+  pancake,
   pretzel,
   steeple,
   weathercock,
