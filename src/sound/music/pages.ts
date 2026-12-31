@@ -18,7 +18,7 @@ export const pages: Piece = {
         stage.hit(at, "hook", "dust", { loud: 0.5 * loud, seconds: pace * 8 })
       },
     },
-    calmDrums(() => 0.5),
+    calmDrums(() => 0.65),
     subs(
       [
         [
@@ -38,7 +38,7 @@ export const pages: Piece = {
       name: "music box",
       on: "musicBox",
       line: panes.hook,
-      loud: 0.4,
+      loud: 0.55,
       rings: 2,
       heard: () => 1,
     }),

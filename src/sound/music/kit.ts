@@ -424,16 +424,17 @@ export const rootOf = (name: HitName): number | null =>
 
 const GAP_SECONDS = 0.05
 
-const backwards = (context: BaseAudioContext, buffer: AudioBuffer) => {
-  const { length, sampleRate } = buffer
-  const back = context.createBuffer(1, length, sampleRate)
-  back.copyToChannel(buffer.getChannelData(0).slice().reverse(), 0)
-  return back
+const SAMPLE_RATE = 44100
+
+const bufferOf = (samples: Float32Array<ArrayBuffer>) => {
+  const { length } = samples
+  const buffer = new AudioBuffer({ length, sampleRate: SAMPLE_RATE })
+  buffer.copyToChannel(samples, 0)
+  return buffer
 }
 
 /** Makes them all in one go, away from where the game runs, and cuts them apart. */
-export const makeKit = async (context: BaseAudioContext): Promise<Kit> => {
-  const { sampleRate } = context
+export const makeKit = async (): Promise<Kit> => {
   const names = Object.keys(RECIPES) as HitName[]
   const starts = new Map<HitName, number>()
   let end = 0
@@ -441,29 +442,19 @@ export const makeKit = async (context: BaseAudioContext): Promise<Kit> => {
     starts.set(name, end)
     end += RECIPES[name].seconds + GAP_SECONDS
   }
-  const offline = new OfflineAudioContext(
-    1,
-    Math.ceil(end * sampleRate),
-    sampleRate,
-  )
+  const length = Math.ceil(end * SAMPLE_RATE)
+  const context = new OfflineAudioContext(1, length, SAMPLE_RATE)
   for (const name of names) {
     const { make }: Recipe = RECIPES[name]
-    make({
-      context: offline,
-      out: offline.destination,
-      at: starts.get(name) ?? 0,
-    })
+    make({ context, out: context.destination, at: starts.get(name) ?? 0 })
   }
-  const all = (await offline.startRendering()).getChannelData(0)
+  const all = (await context.startRendering()).getChannelData(0)
   const cut = (name: HitName) => {
-    const from = Math.round((starts.get(name) ?? 0) * sampleRate)
-    const length = Math.round(RECIPES[name].seconds * sampleRate)
-    const buffer = context.createBuffer(1, length, sampleRate)
-    buffer.copyToChannel(all.subarray(from, from + length), 0)
-    return buffer
+    const from = Math.round((starts.get(name) ?? 0) * SAMPLE_RATE)
+    const to = from + Math.round(RECIPES[name].seconds * SAMPLE_RATE)
+    return all.slice(from, to)
   }
-  const kit = Object.fromEntries(
-    names.map((name) => [name, cut(name)]),
-  ) as Record<HitName, AudioBuffer>
-  return { ...kit, crashBack: backwards(context, kit.crash) }
+  const hits = names.map((name) => [name, bufferOf(cut(name))])
+  const kit = Object.fromEntries(hits) as Record<HitName, AudioBuffer>
+  return { ...kit, crashBack: bufferOf(cut("crash").reverse()) }
 }

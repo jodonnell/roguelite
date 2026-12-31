@@ -105,7 +105,7 @@ export const escapement: Piece = {
       chords: CHORDS,
       hook: HOOK,
       over: OVER,
-      lead: ["harpsichord", 0.5],
+      lead: ["harpsichord", 0.72],
       soft: ["harpsichord", 0.42],
       stab: ["harmonica", 0.1, ["..........x.....", "......x........."]],
       ripple: [0, 2, 5, 3, 6, 3, 5, 2],

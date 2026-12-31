@@ -29,7 +29,9 @@ const listenIn = () => {
   const { connect } = AudioNode.prototype
   let port: MessagePort | null = null
   AudioNode.prototype.connect = function (this: AudioNode, ...to: unknown[]) {
-    if (to[0] instanceof AudioDestinationNode) {
+    // The instruments of the music are made in a context that nobody hears.
+    const isHeard = this.context instanceof AudioContext
+    if (isHeard && to[0] instanceof AudioDestinationNode) {
       const { context } = this
       void context.audioWorklet.addModule(url).then(() => {
         const node = new AudioWorkletNode(context, "ear")
