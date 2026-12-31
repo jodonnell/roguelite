@@ -6,6 +6,8 @@ import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { type Idea, ideas } from "@/src/sim/foes/hundredwightAgain"
+import { himIn, setHeft } from "@/src/sim/foes/hundredwightHeft"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
@@ -386,11 +388,53 @@ const enterRealRoom = (): Scene => {
   }
 }
 
+/** The Hundredwight once he has thought about it, and somebody who has the answer. */
+const againFilm = (idea: Idea): Scene =>
+  inRoom({
+    room: "weighHouse",
+    ...OF_BOSS,
+    column: 3,
+    steps: 620,
+    isEntry: true,
+    after(at, run) {
+      const him = himIn(run)
+      if (at === 0 && him) setHeft(him, { idea })
+    },
+    press(at, { hero, rooms, at: room, shots }) {
+      const [him] = rooms[room].foes
+      if (!him || at < 150) return {}
+      const rolling = shots.find(
+        ({ look, x, vx, isFriendly }) =>
+          (look === "hoop" || look === "wave") &&
+          !isFriendly &&
+          (hero.x - x) * vx > 0 &&
+          Math.abs(hero.x - x) < Math.abs(vx) * 15,
+      )
+      // It lets the ring go by once, and strikes it as that comes back.
+      const isBack = rolling?.look === "hoop" && rolling.vx > 0
+      if (rolling) return isBack ? { attack: at % 8 < 3, left: true } : JUMPS
+      if (idea === "bowls") return hero.isGrounded ? {} : JUMPS
+      // It waits in the pan until Plumb hangs still, and steps out of it.
+      const isAimed = him.attack === "plumb" && him.mood !== "windup"
+      const to = isAimed ? 5 * CELL : 11 * CELL
+      if (Math.abs(hero.x - to) < 12) return {}
+      return { left: hero.x > to, right: hero.x < to, jump: !isAimed }
+    },
+  })
+const JUMPS = { jump: true } as const
+const againFilms = Object.fromEntries(
+  (Object.keys(ideas) as Idea[]).map((idea) => [
+    `boss-again-${idea}`,
+    () => againFilm(idea),
+  ]),
+)
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   ...lordDoorFilms,
+  ...againFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

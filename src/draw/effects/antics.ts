@@ -110,6 +110,27 @@ const antics: Readonly<
       burst(at, { count: 12, colors: IRON, vy: -8, speed: 9, size: 24 })
       shakeBy(20)
     },
+    bowls(at, { dust, shakeBy }) {
+      dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
+      shakeBy(5)
+    },
+    trips(at, { ring, crack, burst, say, shakeBy }) {
+      ring(at, 150, MOON, 16)
+      crack(at, { way: 0, reach: 110, colors: GOLD, count: 8 })
+      burst(at, { count: 12, colors: GOLD, vy: -8, speed: 10, size: 22 })
+      say("oof!", { x: at.x, y: at.y - 286 }, { color: MOON[0], size: 1.1 })
+      shakeBy(13)
+    },
+    bonked(at, { ring, burst, say, shakeBy }) {
+      ring(at, 130, MOON, 16)
+      burst(at, { count: 10, colors: IRON, vy: -7, speed: 9, size: 22 })
+      say("Plumb!", { x: at.x, y: at.y - 140 }, { color: MOON[0], size: 1 })
+      shakeBy(15)
+    },
+    thuds(at, { dust, shakeBy }) {
+      dust(at, { count: 14, speed: 12, size: 34, vy: -1 })
+      shakeBy(14)
+    },
     catches(at, { crack, glow }) {
       glow(at, 80, MOON[0], 10)
       crack(at, { way: 0, reach: 50, colors: GOLD, count: 5 })

@@ -19,6 +19,11 @@ import { realmShotGlass, realmShots } from "./shots/realms"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
+  againShotGlass,
+  againShotHalos,
+  againShots,
+} from "./shots/hundredwight"
+import {
   DANGER,
   FRIENDLY,
   SCALE,
@@ -645,6 +650,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...weedShots,
   candle: candleShot,
   ...gearShots,
+  ...againShots,
   bell(glow) {
     const inner = withHalo(lostBell, glow)
     const view = new Container({ children: [inner] })
@@ -1042,8 +1048,9 @@ export const createShotsView = (): ShotsView => {
     ...realmShotGlass,
     ...weedGlass,
     ...gearShotGlass,
+    ...againShotGlass,
   ])
-  preloadHalos([...glowing, ...atticShotGlass, ...weedGlass])
+  preloadHalos([...glowing, ...againShotHalos, ...atticShotGlass, ...weedGlass])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 

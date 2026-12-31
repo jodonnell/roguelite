@@ -9,6 +9,7 @@ import { placesIn } from "./stands"
 import type { Room } from "./state"
 import type { WeaponName } from "./weapons"
 import type { LastCastle } from "./attractions"
+import type { Beaten } from "./again"
 
 /*
  * How a run begins from the second heir on: next to the way out, and with something of
@@ -33,6 +34,8 @@ export type Left = Readonly<{
   lost?: Lost | null
   /** The kinds of foes that have felled one of them, the last of all first. */
   grudges?: readonly FoeName[]
+  /** How often the family has beaten each lord: see `again.ts`. */
+  beaten?: Beaten
 }>
 
 type Place = Readonly<{ x: number; y: number }>

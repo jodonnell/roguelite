@@ -13,8 +13,10 @@ import {
   sideOf,
   TRAVEL,
 } from "./hundredwightHeft"
+import { plumb } from "./hundredwightPlumb"
+import { bowl } from "./hundredwightRing"
 
-type Attack = Readonly<{
+export type Attack = Readonly<{
   windupSteps: number
   restSteps: number
   /** So often he does it, by how often he has cracked. Once, if nothing is said. */
@@ -209,6 +211,9 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return fly(foe, run)
     },
   },
+  // Only once he has thought about it: see `hundredwightAgain.ts`.
+  bowl,
+  plumb,
 }
 
 /** From so near his ring gets at somebody. */
