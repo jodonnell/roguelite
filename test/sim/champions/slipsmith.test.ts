@@ -22,6 +22,14 @@ describe("Duke Butterhands", () => {
     expect(run.ending).toBeNull()
   })
 
+  it("shows all that is lost, not only what the blow itself does", () => {
+    const { run, hero, foe } = meet("slipsmith", { aside: 7 })
+    const { health } = hero
+    const events = playUntil(run, () => (foe.reign?.stolen ?? 0) > 0)
+    const hurt = events.find(({ type }) => type === "heroHurt")
+    expect(hurt).toMatchObject({ damage: health - hero.health })
+  })
+
   it("runs away with that, and can be caught up with", () => {
     const { run, hero, foe } = untilRobbed()
     playUntil(run, () => foe.mood === "idle")

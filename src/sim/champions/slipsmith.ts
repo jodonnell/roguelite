@@ -69,6 +69,12 @@ const rob = (foe: Foe, run: Run) => {
   const taken = Math.min(part, hero.health - 1, MOST - reign.stolen)
   if (taken <= 0) return
   hero.health -= taken
+  // It is one blow, so all that it costs is told at once.
+  run.events = run.events.map((event) =>
+    event.type === "heroHurt"
+      ? { ...event, damage: event.damage + taken }
+      : event,
+  )
   reign.stolen += taken
   tell(foe, run, "takes")
 }
