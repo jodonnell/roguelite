@@ -14,7 +14,7 @@ import { type FindName, findNames } from "./index"
 
 /*
  * Where finds come from. The first chest that breaks in a treasure room has a
- * bundle in it, and so has a boss that doesn't end the run. A bundle opens into
+ * bundle in it, and so have a trove and a boss that doesn't end the run. A bundle opens into
  * three cards, of which one can be taken. The seller has three of her own.
  */
 
@@ -121,8 +121,10 @@ const findBundles = (run: Run) => {
   const isTreasure = rooms[castle.rooms[at].template].kind === "treasure"
   for (const event of run.events) {
     const { x, y } = event
-    if (event.type === "propHit" && event.prop === "chest" && event.isBroken) {
-      if (!isTreasure || finds.opened.includes(at)) continue
+    if (event.type === "propHit" && event.isBroken) {
+      const hasOne =
+        event.prop === "trove" || (event.prop === "chest" && isTreasure)
+      if (!hasOne || finds.opened.includes(at)) continue
       finds.opened.push(at)
       putBundle(run, x, y)
     }

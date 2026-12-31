@@ -1,0 +1,170 @@
+import { Container, Graphics } from "pixi.js"
+import { middleOf } from "@/src/sim/traps/trap"
+import { disc } from "../foes/pieces"
+import { ellipse } from "../glass/shapes"
+import type { Glass } from "../glass/paintPart"
+import { createPart } from "../glass/part"
+import { INK } from "../look"
+import { createSpring } from "../spring"
+import {
+  drawRope,
+  RED,
+  redHalo,
+  type TrapLook,
+  warningOf,
+  WARM,
+} from "./figure"
+
+const GLASS = 62
+const HALF = 30
+
+/** The lens from the side of the room, with its handle up. */
+const ring: Glass = [
+  {
+    points: ellipse(0, 0, 62, 62, 26),
+    colors: ["#ffcf4a", "#e39a35", "#ffb93a"],
+    light: 1.1,
+    outer: 5.5,
+    cut: (x, y) => Math.floor((Math.atan2(y, x) / (Math.PI * 2) + 1) * 12),
+  },
+  {
+    points: ellipse(0, 0, 46, 46, 24),
+    colors: ["#bfe8ff", "#9ad4f8", "#d8f4ff", "#a8dcf4"],
+    light: 1.2,
+    outer: 4,
+    cut: (x, y) =>
+      Math.hypot(x, y) < 18
+        ? 9
+        : Math.floor((Math.atan2(y, x) / (Math.PI * 2) + 1.06) * 7),
+  },
+]
+/** What it hangs in: a fork, that doesn't turn with it. */
+const fork: Glass = [
+  {
+    points: [
+      -11, -104, 11, -104, 13, -80, 60, -58, 80, -20, 80, 8, 66, 8, 64, -16, 48,
+      -46, 0, -64, -48, -46, -64, -16, -66, 8, -80, 8, -80, -20, -60, -58, -13,
+      -80,
+    ],
+    colors: ["#b8703a", "#a86432"],
+    light: 0.9,
+    outer: 5,
+    cut: (x, y) => (x < 0 ? 0 : 1) + (y < -40 ? 0 : 2),
+  },
+  ...[-73, 73].map((x) => disc(x, 0, 13, 13, "#ffcf4a", { outer: 4.5 })),
+]
+
+type Light = "wanders" | "warns" | "burns"
+const BEAM: Readonly<Record<Light, readonly [string, number]>> = {
+  wanders: ["#fff2b8", 0.26],
+  warns: ["#ff6a30", 0.3],
+  burns: ["#ff3a1e", 0.62],
+}
+
+export const lens: TrapLook = {
+  glasses: [ring, fork],
+  splinters: ["#d8f4ff", "#9ad4f8", "#ffcf4a"],
+  create({ box }, ceiling) {
+    const x = middleOf(box)
+    const y = box.top + GLASS
+    const beam = new Graphics()
+    const halo = redHalo(ring)
+    const glass = new Container({
+      children: [halo, createPart(ring).view],
+      x,
+      y,
+    })
+    const holder = createPart(fork).view
+    const rope = new Graphics()
+    const top = ceiling(x, y)
+    drawRope(rope, x, top, y - 96)
+    rope.visible = top < y - 96
+    const tilt = createSpring(0, { stiffness: 0.12, damping: 0.8 })
+    let spot = 0
+    let heat = 0
+    return {
+      view: new Container({ children: [rope, beam, holder, glass] }),
+      draw(trap, at, time) {
+        const warned = warningOf(trap)
+        const { mood, moodSteps } = trap
+        const isBurning = mood === "strike"
+        spot = at
+        heat = isBurning ? 1 : warned
+        const down = box.bottom - y
+        glass.rotation = tilt.step(-Math.atan2(at, down) * 0.8)
+        holder.position.set(x, y)
+        halo.alpha = isBurning ? 1 : warned * 0.8
+        beam.clear()
+        if (mood === "rest" && moodSteps > 10) return
+        const look: Light = isBurning
+          ? "burns"
+          : warned > 0
+            ? "warns"
+            : "wanders"
+        const [color, alpha] = BEAM[look]
+        const end = HALF * (isBurning ? 1 : 1.7 - warned * 0.7)
+        const steady = isBurning ? 1 + Math.sin(time * 2.3) * 0.08 : 1
+        // It is cut into panes from side to side, as all light is here.
+        const cuts = 3
+        for (let i = 0; i < cuts; i += 1) {
+          const [a, b] = [i / cuts, (i + 1) / cuts].map((part) => part * 2 - 1)
+          const pane = [
+            x + a * 42,
+            y + 20,
+            x + b * 42,
+            y + 20,
+            x + at + b * end * steady,
+            box.bottom,
+            x + at + a * end * steady,
+            box.bottom,
+          ]
+          beam.poly(pane).fill({ color, alpha: alpha * (i === 1 ? 1.25 : 1) })
+          if (look === "wanders") continue
+          beam.poly(pane).stroke({ color: INK, width: 3, alpha: 0.4 })
+        }
+        if (isBurning) {
+          beam
+            .poly([
+              x - 12,
+              y + 20,
+              x + 12,
+              y + 20,
+              x + at + 15,
+              box.bottom,
+              x + at - 15,
+              box.bottom,
+            ])
+            .fill({ color: "#fff4d0", alpha: 0.9 })
+        }
+        const edge = [
+          [x - 42, y + 20, x + at - end, box.bottom],
+          [x + 42, y + 20, x + at + end, box.bottom],
+        ]
+        for (const line of look === "wanders" ? [] : edge) {
+          beam
+            .poly(line, false)
+            .stroke({ color: "#ff3a1e", width: 5, alpha: 0.4 + heat * 0.6 })
+        }
+        const pool = 10 + heat * 3
+        beam.ellipse(x + at, box.bottom - 3, end + 6, pool)
+        beam.fill({
+          color: isBurning ? "#fff4d0" : color,
+          alpha: 0.5 + heat * 0.4,
+        })
+        beam.stroke({
+          color: look === "wanders" ? "#ffe9a0" : "#ff3a1e",
+          width: 3,
+        })
+      },
+      lights: () => [
+        {
+          x: x + spot,
+          y: box.bottom - 20,
+          reach: 190 + heat * 120,
+          color: heat > 0 ? RED : WARM,
+          strength: 0.5 + heat * 0.6,
+        },
+      ],
+    }
+  },
+}

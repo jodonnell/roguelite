@@ -31,6 +31,7 @@ import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
+import { soundOfTrap } from "./traps"
 import { soundOfSpell } from "./spells"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
@@ -176,11 +177,27 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
+  knock(synth, { isHit }) {
+    if (!isHit) {
+      // It rattles where it is: twice, and hardly to be heard.
+      for (const at of [0, 0.055]) {
+        const pitch = vary(620, 0.08)
+        const again = later(synth, at)
+        tone(again, { from: pitch, to: pitch * 0.8, length: 0.05, loud: 0.07 })
+      }
+      return
+    }
+    // Knuckles on wood, with a little glass in it.
+    tone(synth, { from: vary(300, 0.08), to: 150, length: 0.1, loud: 0.26 })
+    tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
+    noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
+  },
   furniture(synth) {
     // A plain knock, until each has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })

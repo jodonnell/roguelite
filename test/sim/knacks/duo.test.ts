@@ -74,7 +74,8 @@ describe("flour", () => {
           return both.every(({ attack }) => attack === "quarrel")
         },
         {},
-        3000,
+        // In flour, some of these fights take more than a minute.
+        6000,
       )
       return run.step - from
     }

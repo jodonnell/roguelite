@@ -20,6 +20,7 @@ import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
+import type { Trap } from "./traps/trap"
 import type { Levels } from "./upgrades"
 import type { WeaponName } from "./weapons"
 
@@ -49,6 +50,7 @@ export type Room = {
   /** What there is to play with. */
   pieces: Piece[]
   loot: Loot[]
+  traps: Trap[]
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null

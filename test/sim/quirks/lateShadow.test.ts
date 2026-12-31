@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { SHADOW_LATE } from "@/src/sim/quirks/lateShadow"
 import { statsOf } from "@/src/sim/heirs"
 import { play, runIn } from "../play"
 import { calmFoe, HALL, runWith } from "./odd"
+// After all others: a quirk that is read first is not yet in the list of quirks.
+import { SHADOW_LATE } from "@/src/sim/quirks/lateShadow"
 
 describe("a late shadow", () => {
   it("strikes where its heir did, a little later", () => {
