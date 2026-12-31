@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { freshSpell } from "@/src/sim/conjure"
 import { boxOf } from "@/src/sim/body"
+import { createPiece } from "@/src/sim/furniture/piece"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -144,6 +145,20 @@ describe("a room that is won", () => {
       expect(Math.abs(found[0].x - x)).toBeLessThan(3 * CELL)
       expect(found[0].y).toBe(boxOf(foe).bottom)
     }
+  })
+
+  it("leaves it clear of the furniture, which may move", () => {
+    const all = SEEDS.flatMap((seed) => {
+      let clock = 0
+      const { found } = won(seed, (run) => {
+        clock = run.hero.x + 100
+        const piece = createPiece("towerClock", 900, clock, run.hero.y)
+        run.rooms[run.at].pieces = [piece]
+      })
+      return found.map(({ x }) => Math.abs(x - clock))
+    })
+    expect(all.length).toBeGreaterThan(0)
+    for (const away of all) expect(away).toBeGreaterThan(2 * CELL)
   })
 
   it("leaves none when all spells have been found", () => {

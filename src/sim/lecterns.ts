@@ -23,9 +23,12 @@ const READ_WITHIN = 60
 /** So far apart from weapons, nobody reads what both of them do at once. */
 const FROM_STANDS = 9 * CELL
 const OVER_STANDS = 5 * CELL
+/** Furniture may move, so it is kept clear of by this. */
+const FROM_FURNITURE = 2 * CELL
+const OVER_FURNITURE = 4 * CELL
 
 const canStand = (
-  { grid, props, lecterns, stands }: Room,
+  { grid, props, pieces, lecterns, stands }: Room,
   column: number,
   row: number,
 ) => {
@@ -48,9 +51,15 @@ const canStand = (
       Math.abs(stand.x - x) >= FROM_STANDS ||
       Math.abs(stand.y - row * CELL) >= OVER_STANDS,
   )
+  const isClear = pieces.every(
+    ({ homeX, homeY, length }) =>
+      Math.abs(homeX - x) >= (length * CELL) / 2 + FROM_FURNITURE ||
+      Math.abs(homeY - row * CELL) >= OVER_FURNITURE,
+  )
   return (
     isSafe &&
     isApart &&
+    isClear &&
     ![...props, ...lecterns].some(
       (other) => other.y === row * CELL && Math.abs(other.x - x) < 1.5 * CELL,
     )
