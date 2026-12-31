@@ -42,7 +42,8 @@ const pairs = names.slice(0, half).map((quirk, i) => ({
   quirk,
   second: names[half + i] as QuirkName | undefined,
   hero: heroNames[i % heroNames.length],
-  random: i,
+  // From here on, castles in which none of them wanders about for very long.
+  random: i + 300,
 }))
 
 const FILES = 4
