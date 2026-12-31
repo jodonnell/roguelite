@@ -72,7 +72,9 @@ export const createCoach = (): Coach => {
       for (const { type } of run.events) {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
-        if (type === "knack") known.add(run.heir.hero)
+        // A blow may tell of itself as a knack does, but isn't on that key.
+        const isKnack = type === "knack" && run.hero.held.spell
+        if (isKnack) known.add(run.heir.hero)
       }
       if (run.events.some(isConjuring)) done.add("conjure")
     },
