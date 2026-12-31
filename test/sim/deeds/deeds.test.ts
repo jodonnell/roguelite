@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import type { CandleName } from "@/src/sim/candles"
+import { type CandleName, candleNames } from "@/src/sim/candles"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
@@ -23,10 +23,10 @@ const winAtBoss = (change: (run: Run) => void = () => {}) => {
 }
 
 describe("the deeds", () => {
-  it("are about forty, a third of them funny, and each has a name of its own", () => {
-    expect(deedNames.length).toBeGreaterThanOrEqual(40)
-    const follies = deedNames.filter(isFolly).length
-    expect(Math.abs(follies / deedNames.length - 1 / 3)).toBeLessThan(0.05)
+  it("are a few besides the wins, some of them funny, and each has a name of its own", () => {
+    const wins = Object.keys(heroes).length
+    expect(deedNames.length - wins).toBeLessThanOrEqual(18)
+    expect(deedNames.filter(isFolly).length).toBeGreaterThanOrEqual(4)
     const names = deedNames.map((name) => deedOf(name).name)
     expect(new Set(names).size).toBe(names.length)
   })
@@ -66,7 +66,6 @@ describe("what a lord has to do with", () => {
       hurt(run, 5)
     })
     expect(isDone(scratched, "notAScratch")).toBe(false)
-    expect(isDone(scratched, "shellfish")).toBe(true)
   })
 
   it("remembers a hero that nearly did it, and one that barely did", () => {
@@ -91,32 +90,19 @@ describe("what is done with candles", () => {
   it("counts how many burnt at a win", () => {
     expect(isDone(winWith([]), "firstLight")).toBe(false)
     expect(isDone(winWith(["timidTaper"]), "firstLight")).toBe(true)
-    expect(isDone(winWith(["timidTaper"]), "halfAChandelier")).toBe(false)
-  })
-
-  it("counts what is taken back from the cousin", () => {
-    const run = litRun("cousinsCandle")
-    const cousin = addFoe(run, "cousin", 300)
-    cousin.purse = 200
-    play(run, {}, 2)
-    fellFoe(run, cousin)
-    expect(isDone(run, "familyMatters")).toBe(true)
+    expect(isDone(winWith(["timidTaper"]), "goodNight")).toBe(false)
+    expect(isDone(winWith(candleNames), "goodNight")).toBe(true)
   })
 })
 
 describe("the follies", () => {
-  it("see who stands still for too long, and who hits only air", () => {
+  it("see who stands still for too long", () => {
     const run = litRun()
     addFoe(run, "candleback", -850).stunSteps = 1e6
     play(run, {}, 50 * STEPS_PER_SECOND)
     expect(isDone(run, "stillLife")).toBe(false)
     play(run, {}, 11 * STEPS_PER_SECOND)
     expect(isDone(run, "stillLife")).toBe(true)
-    for (let i = 0; i < 30; i += 1) {
-      play(run, { attack: true }, 5)
-      play(run, {}, 45)
-    }
-    expect(isDone(run, "freshAir")).toBe(true)
   })
 
   it("see who goes to and fro through a door", () => {
@@ -138,28 +124,26 @@ describe("the follies", () => {
     const run = newRun()
     hurt(run, 1e4)
     expect(isDone(run, "shortReign")).toBe(true)
-    expect(isDone(run, "cantTakeIt")).toBe(false)
+    expect(isDone(run, "stillLife")).toBe(false)
   })
 })
 
 describe("the chronicle", () => {
   it("writes each deed down once, and pays for it once", () => {
     const legacy = createLegacy(1)
-    expect(chronicle(legacy, ["crownsOff"])).toEqual(["crownsOff"])
+    expect(chronicle(legacy, ["returnToSender"])).toEqual(["returnToSender"])
     const { gold } = legacy
     expect(gold).toBeGreaterThan(0)
-    expect(chronicle(legacy, ["crownsOff"])).toEqual([])
+    expect(chronicle(legacy, ["returnToSender"])).toEqual([])
     expect(legacy.gold).toBe(gold)
   })
 
   it("sees what takes a whole family", () => {
     const legacy = createLegacy(1)
-    const [heir] = drawHeirs(legacy)
-    for (let i = 0; i < 10; i += 1) {
-      expect(chronicle(legacy)).toEqual([])
-      legacy.family.push({ ...heir, gold: 0, rooms: 1, hasWon: false })
-    }
-    expect(chronicle(legacy)).toEqual(["fullTable"])
+    expect(chronicle(legacy)).toEqual([])
+    const day = { day: "2031-04-09", steps: 1, rooms: 1, of: 1, tries: 1 }
+    legacy.days.push({ ...day, hasWon: true })
+    expect(chronicle(legacy)).toEqual(["todaysCastle"])
   })
 
   it("names children after deeds, and makes heirs a little better", () => {
@@ -172,7 +156,7 @@ describe("the chronicle", () => {
     expect(names(["shortReign"]).some(isOops)).toBe(true)
     const [heir] = drawHeirs({ random: 1 })
     const plain = statsOf(heir, {})
-    const better = statsOf(heir, {}, null, {}, ["byAThread", "crownsOff"])
+    const better = statsOf(heir, {}, null, {}, ["byAThread", "returnToSender"])
     expect(better.health).toBeGreaterThan(plain.health)
     expect({ ...better, health: plain.health }).toEqual(plain)
   })

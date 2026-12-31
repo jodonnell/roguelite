@@ -1,4 +1,4 @@
-import { disc, eyes, NIGHT } from "../foes/pieces"
+import { disc, NIGHT } from "../foes/pieces"
 import { bricks, fan } from "../glass/cuts"
 import type { Glass } from "../glass/paintPart"
 import { arch, box, ellipse } from "../glass/shapes"
@@ -160,18 +160,6 @@ export const letter: Glass = [
   disc(0, 6, 13, 13, "#7ab4f0", { light: 1.2, outer: 4 }),
 ]
 
-export const crown: Glass = [
-  {
-    points: [-46, 30, -54, -26, -26, -2, 0, -42, 26, -2, 54, -26, 46, 30],
-    colors: GOLD,
-    isSharp: true,
-    light: 1.25,
-    outer: 7,
-    cut: (x) => Math.floor((x + 60) / 31),
-  },
-  disc(0, 14, 8, 8, "#7fe0d0", { light: 1.4, outer: 3 }),
-]
-
 export const moon: Glass = [
   {
     points: [
@@ -185,20 +173,6 @@ export const moon: Glass = [
   },
 ]
 
-export const feather: Glass = [
-  {
-    points: [
-      0, 64, -22, 30, -32, -6, -22, -44, 0, -66, 22, -44, 32, -6, 22, 30,
-    ],
-    colors: ["#5ab0e8", "#7fe0d0", "#ff9ccc", "#ffd45a"],
-    light: 1.1,
-    outer: 7,
-    cut: (x, y) =>
-      (x < 0 ? 0 : 1) + 2 * Math.floor((y + Math.abs(x) * 0.8 + 80) / 24),
-  },
-  disc(0, -20, 14, 17, "#fff2c0", { light: 1.5, outer: 4 }),
-]
-
 export const sun: Glass = [
   {
     points: starPoints(58, 40, 10),
@@ -210,33 +184,6 @@ export const sun: Glass = [
   },
   disc(0, 0, 30, 30, "#fff0b8", { light: 1.6, outer: 4 }),
 ]
-
-const wing = (side: number): Glass[number] => ({
-  points: [
-    side * 20,
-    4,
-    side * 40,
-    -30,
-    side * 78,
-    -44,
-    side * 74,
-    -20,
-    side * 82,
-    -4,
-    side * 62,
-    6,
-    side * 60,
-    20,
-    side * 40,
-    20,
-  ],
-  colors: ["#e8f4ff", "#ffffff"],
-  light: 1.1,
-  outer: 5,
-  cut: (x) => Math.floor(Math.abs(x) / 22),
-})
-/** Behind something that leaves. */
-export const wings: Glass = [wing(-1), wing(1)]
 
 export const pear: Glass = [
   {
@@ -291,35 +238,6 @@ export const spikes: Glass = [-44, -15, 15, 44].map((x) => ({
   outer: 5,
   cut: (px: number) => (px < x ? 0 : 1),
 }))
-
-export const bubbles: Glass = [
-  disc(-18, 22, 32, 32, "#9ae4f4", { light: 1.05, outer: 6 }),
-  disc(26, -12, 22, 22, "#bff4ff", { light: 1.1, outer: 5 }),
-  disc(8, -48, 13, 13, "#e0fbff", { light: 1.2, outer: 4 }),
-  ...eyes(
-    {
-      at: [
-        [-28, 18],
-        [-8, 18],
-      ],
-      size: 9,
-    },
-    "wide",
-  ),
-  disc(-18, 36, 6, 7, NIGHT, { outer: 1 }),
-]
-
-/** Whoever only looks. */
-export const lookers: Glass = eyes(
-  {
-    at: [
-      [-28, 0],
-      [28, 0],
-    ],
-    size: 26,
-  },
-  "calm",
-)
 
 /** The sweep of a blow. */
 export const sweep: Glass = [

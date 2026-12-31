@@ -25,7 +25,7 @@ const TITLE_X = 701
 const FIRST_AT = 0.7
 const NEXT_AFTER = 0.55
 const SHADE = "#23235a"
-const SMALL = 1
+const SMALL = 1.3
 
 /** What a deed is good for, in a few words. */
 const rewardOf = (reward: Reward): string => {
@@ -245,7 +245,8 @@ export const createChroniclePage = (hands: Hands): Page => {
         const size = SMALL * (1 + hop.now() + (name === chosen ? 0.08 : 0))
         picture.scale.set(size)
       }
-      tell(chosen, isIn(chosen))
+      // Whoever has just done it is told at once, also if it was a secret.
+      tell(chosen, done.includes(chosen))
       hints.draw(
         [
           ["look", "Look around"],
