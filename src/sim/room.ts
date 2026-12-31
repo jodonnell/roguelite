@@ -6,6 +6,10 @@ import { createFoe, foeByMark } from "./stepFoes"
 import { createTraps } from "./stepTraps"
 import type { TrapPlan } from "./traps/trap"
 
+/** A number that nothing in a room has yet. */
+export const nextIdIn = ({ foes, props }: Room) =>
+  Math.max(-1, ...[...foes, ...props].map(({ id }) => id)) + 1
+
 export const createRoom = (
   plan: Plan,
   open: readonly Side[],
@@ -25,6 +29,7 @@ export const createRoom = (
     startColor,
     lostFoes: foes.length,
     fallen: [],
+    riches: 1,
     foes,
     props: plan.marks.flatMap(({ mark, x, y }, id) => {
       const kind = propByMark(mark)
