@@ -68,6 +68,18 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       noise(synth, { from: 1400, to: 2600, length: 0.3, loud: 0.08, q: 2 })
     },
   },
+  tapewyrm: {
+    snaps(synth) {
+      noise(synth, { from: 5200, to: 700, length: 0.16, loud: 0.5, q: 0.6 })
+      tone(synth, { from: 880, to: 70, length: 0.3, loud: 0.4 })
+    },
+    cut(synth) {
+      // Two blades that meet, and what was tight flies off.
+      noise(synth, { from: 6400, to: 3000, length: 0.06, loud: 0.3, q: 2 })
+      const off = { after: 0.05, length: 0.22, loud: 0.3 }
+      tone(synth, { from: 240, to: 980, ...off })
+    },
+  },
 }
 
 /** Something that a champion does beside its moods, by its word for it. */

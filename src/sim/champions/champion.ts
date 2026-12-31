@@ -4,6 +4,7 @@ import { isStoneAt } from "@/src/sim/grid"
 import { nextIdIn } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import type { Tape } from "./tapes"
 
 /** What only a champion has: null for all other foes. */
 export type Reign = {
@@ -22,6 +23,9 @@ export type Reign = {
   pact: "" | "offered" | "taken" | "refused"
   /** How large what it rolls has become. */
   dough: number
+  /** What it has hung up in the room, and how many of these have been cut. */
+  tapes: Tape[]
+  cuts: number
 }
 
 /**

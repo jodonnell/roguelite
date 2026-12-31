@@ -38,6 +38,8 @@ export const crown = (foe: Foe): Foe => {
       stolen: 0,
       pact: champion.offers ? "offered" : "",
       dough: 0,
+      tapes: [],
+      cuts: 0,
     },
     health: healthOfChampion(foe.kind),
     width: Math.round(width * champion.size),

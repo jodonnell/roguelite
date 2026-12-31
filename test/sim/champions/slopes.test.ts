@@ -40,6 +40,7 @@ const HARMFUL = [
   "puddlewick",
   "slipsmith",
   "sloshpot",
+  "tapewyrm",
 ] as const
 const CASES = HARMFUL.flatMap((kind) =>
   WAYS.map(([way, foeAt, heroAt]) => ({ kind, way, foeAt, heroAt })),

@@ -13,6 +13,7 @@ import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
+import { tapewyrm } from "./tapewyrm"
 
 export const championGlasses: Readonly<Partial<Record<FoeName, FoeGlass>>> = {
   biter,
@@ -28,4 +29,5 @@ export const championGlasses: Readonly<Partial<Record<FoeName, FoeGlass>>> = {
   puddlewick,
   slipsmith,
   sloshpot,
+  tapewyrm,
 }

@@ -150,7 +150,7 @@ export const crumbailiff: Champion = {
   greeting: "Eat now. Pay later.",
   size: 1.5,
   crown: 14,
-  health: 6.2,
+  health: 7.5,
   chances: 2,
   gold: 60,
   offers: true,

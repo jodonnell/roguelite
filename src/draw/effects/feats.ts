@@ -4,6 +4,7 @@ import type { Shows, Tools } from "./show"
 
 /** Dough, flour and bills. */
 const PAPER = ["#fff0c8", "#ffe6b0", "#ffffff"]
+const TAPE = ["#f6cc4a", "#fffbc8", "#f08ab8"]
 /** What heals. */
 const LIFE = ["#8af06a", "#e8ffb0"]
 
@@ -101,6 +102,33 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       })
       const over = { x: at.x, y: at.y - 80 }
       say("slurp", over, { color: LIFE[1], size: 0.7 })
+    },
+  },
+  tapewyrm: {
+    snaps(at, { ring, shakeBy, burst }) {
+      ring(at, 150, TAPE, 16)
+      burst(at, {
+        count: 12,
+        colors: TAPE,
+        vy: -4,
+        speed: 13,
+        size: 24,
+        life: 30,
+      })
+      shakeBy(14)
+    },
+    cut(at, { say, burst, ring }) {
+      ring(at, 80, TAPE, 10)
+      burst(at, {
+        count: 10,
+        colors: TAPE,
+        vy: -4,
+        speed: 12,
+        size: 22,
+        life: 28,
+      })
+      const over = { x: at.x, y: at.y - 70 }
+      say("snip!", over, { color: TAPE[0], size: 0.9 })
     },
   },
 }

@@ -13,6 +13,7 @@ import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
+import { tapewyrm } from "./tapewyrm"
 
 /** Who may come as a champion, once in a while: see `crown.ts`. */
 export const champions: Partial<Record<FoeName, Champion>> = {
@@ -29,4 +30,5 @@ export const champions: Partial<Record<FoeName, Champion>> = {
   puddlewick,
   slipsmith,
   sloshpot,
+  tapewyrm,
 }

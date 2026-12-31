@@ -34,6 +34,7 @@ const HARMFUL = [
   ["puddlewick", {}],
   ["slipsmith", {}],
   ["sloshpot", {}],
+  ["tapewyrm", {}],
 ] as const
 
 /** As it was made, and with the slowest foes that one can choose. */
