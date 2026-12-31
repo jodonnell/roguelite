@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
+import { boxOf } from "@/src/sim/body"
+import { CELL } from "@/src/sim/grid"
+import { spillCake } from "@/src/sim/loot"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil, runIn } from "./play"
@@ -73,6 +76,15 @@ describe("loot", () => {
     hurtFoe(run, foe, foe.health, 1)
     play(run, {}, 200)
     expect(run.gold).toBe(0)
+  })
+
+  it("is never inside the shelf over a jar", () => {
+    const run = floor("#......@.o.....#")
+    const [jar] = roomOf(run).props
+    // The lowest shelf that a jar fits under.
+    const shelf = jar.y - CELL
+    spillCake(run, jar.x, jar.y - CELL / 2)
+    expect(boxOf(roomOf(run).loot[0]).top).toBeGreaterThanOrEqual(shelf)
   })
 
   it("heals if it is a honey cake", () => {

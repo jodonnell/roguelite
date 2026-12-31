@@ -78,8 +78,9 @@ export const dropGold = (run: Run, part: number) => {
   scatterGold(run, dropped, hero.x, hero.y - hero.height / 2)
 }
 
+/** The middle of it is there at first, so that it is in no shelf over a jar. */
 export const spillCake = (run: Run, x: number, y: number) =>
-  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
+  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y + CAKE_SIZE / 2)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
   const { hero, stats } = run
