@@ -1,5 +1,5 @@
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
-import { stunOf } from "@/src/sim/champions/bearing"
+import { bearsLikeLord, stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
 import { isMasked } from "@/src/sim/finds/borrowedFace"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
@@ -8,7 +8,7 @@ import { type Hero, refresh, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { interrupt } from "@/src/sim/trinkets/startle"
@@ -194,7 +194,7 @@ const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
 const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   const { hero, stats } = run
   const { x, y } = middleOf(foe)
-  const { isBoss } = kindOf(foe.kind)
+  const isBoss = bearsLikeLord(foe)
   const isLord = isBoss || !!foe.reign
   const steps = isLord ? BOSS_ROBBED_STEPS : ROBBED_STEPS
   state.robbed[foe.id] = {

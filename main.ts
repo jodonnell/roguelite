@@ -19,6 +19,7 @@ import { createQuit } from "./src/session/quit"
 import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
+import { goToHall } from "./src/sim/hidden/lay"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
@@ -72,6 +73,11 @@ const startGame = async () => {
   stage.root.addChild(volumeView.view, lostPad.view)
   const sound = createSound(game, volume, menu, bindings)
 
+  const goUnderTheBed = () => {
+    if (game.screen.name === "run") goToHall(game.screen.run)
+  }
+  let isToGo = query.has("debug") && query.has("bed")
+
   const loop = createLoop({
     step() {
       const { screen } = game
@@ -89,6 +95,11 @@ const startGame = async () => {
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
+      if (screen.name !== "run") isToGo = query.has("debug") && query.has("bed")
+      else if (isToGo && !view.isWaiting(screen)) {
+        isToGo = false
+        goUnderTheBed()
+      }
       if (!view.isWaiting(screen)) {
         const aim = buttonReader.aim()
         const isAiming = aim && screen.name === "run"
@@ -142,7 +153,7 @@ const startGame = async () => {
 
   // With ?debug the game can be looked into and changed from the console.
   if (query.has("debug"))
-    Object.assign(window, { game, menu, comfort, bindings })
+    Object.assign(window, { game, menu, comfort, bindings, goUnderTheBed })
   document.documentElement.dataset.started = "true"
 }
 

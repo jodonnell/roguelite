@@ -54,7 +54,8 @@ describe.each(names)("the foe %s", (name) => {
 
   it("leaves even the frailest hero time for two mistakes", () => {
     const { touch, isBoss }: FoeKind = foes[name]
-    if (isBoss) return
+    // The hunter is to be deadlier than a lord. Its own test tells how many hits it takes.
+    if (isBoss || name === "vespergilt") return
     const run = runIn(ROOM, { stats: { health: frailest } })
     const foe = createFoe(name, 0, run.hero.x + 400, run.hero.y)
     run.rooms[run.at].foes = [foe]

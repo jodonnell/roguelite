@@ -1,7 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
+import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isKept } from "@/src/sim/heroes/knacks/door/keep"
+import { isHunter } from "@/src/sim/hunter/hunter"
+import { nearingOf } from "@/src/sim/hunter/nearing"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -23,10 +26,11 @@ import {
 } from "./foes/signs"
 import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
-import { createPart, preloadGlass } from "./glass/part"
+import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
+import { createHollowFigure } from "./hollow"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -55,7 +59,11 @@ const STANDS_SHAKES = 20
 
 const createFoeView = (foe: Foe) => {
   const { id, kind, reign, width, height } = foe
-  const figure = createFoeFigure(glassOf(foe), id)
+  // Whoever isn't there without a light is drawn twice.
+  const figure =
+    kind === "nobody"
+      ? createHollowFigure(id)
+      : createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
@@ -157,6 +165,18 @@ const looksIn = ({ foes, siege }: Room) => [
   ...(siege?.waves.flat() ?? []).map((name) => foeGlasses[name]),
 ]
 
+/** All kinds that may be met in this part of the castle. */
+const kindsIn = ({ rooms }: Run): ReadonlySet<FoeName> => {
+  const there = rooms.flatMap(({ foes, siege }) => [
+    ...foes.map(({ kind }) => kind),
+    ...(siege?.waves.flat() ?? []),
+  ])
+  const parts = there.flatMap((kind) => kindOf(kind).splitsInto?.kind ?? [])
+  return new Set([...there, ...parts])
+}
+/** These come from nowhere, so their glass is always at hand. */
+const isSudden = (kind: FoeName) => !!kindOf(kind).byCandle
+
 type FoeView = ReturnType<typeof createFoeView>
 
 type Fallen = {
@@ -215,7 +235,26 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     return added
   }
 
+  let castle: Run["castle"] | null = null
+  /** The foes of all other parts wait packed: they are half of all that is painted. */
+  const enterCastle = (run: Run) => {
+    castle = run.castle
+    const all = Object.keys(foeGlasses) as FoeName[]
+    restGlass(all.flatMap((kind) => picturesOf(foeGlasses[kind])))
+    const here = [...kindsIn(run), ...all.filter(isSudden)]
+    preloadGlass(here.flatMap((kind) => picturesOf(foeGlasses[kind])))
+  }
+
+  /** It may come in by any door, and is to be all there as it does. */
+  const prepareHunter = (run: Run) => {
+    if (!run.hunter || !nearingOf(run)) return
+    const look = glassOf(run.hunter.foe)
+    // What is asked for last is painted first: the wings, as it comes as a bat.
+    preloadGlass(picturesOf(look).toReversed(), "next")
+    preloadHalos(glowingOf(look), "next")
+  }
   const prepare = (run: Run) => {
+    if (run.castle !== castle) enterCastle(run)
     // The nearest come last, and so are painted first.
     for (const room of roomsAround(run, 1).toReversed()) {
       for (const look of looksIn(run.rooms[room])) {
@@ -223,6 +262,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         preloadHalos(glowingOf(look), "next")
       }
     }
+    prepareHunter(run)
   }
 
   return {
@@ -240,16 +280,19 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const falls = run.events.filter(
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
+        const isBeaten = isHunter(foe) && !!run.hunter?.isBeaten
         const fall = falls.find(({ x }) => x === foe.x) ?? falls[0]
-        if (isHere && fall?.type === "foeFell") {
+        const isFall = fall?.type === "foeFell"
+        if (isHere && (isFall || isBeaten)) {
           all.addChild(foeView.view)
-          const { direction } = fall
-          const force = lastBlow(run.events, fall)
+          const direction = isFall ? fall.direction : run.hero.facing
+          const force = isFall ? lastBlow(run.events, fall) : 1
           const crowd = fallen.length
           const isEnd =
-            kindOf(foe.kind).isBoss &&
-            isWon(run.rooms[run.at]) &&
-            !isUnbroken(foe.kind)
+            isBeaten ||
+            (!!kindOf(foe.kind).isBoss &&
+              isWon(run.rooms[run.at]) &&
+              !isUnbroken(foe.kind))
           const stands = isEnd ? BOSS_STANDS : 0
           fallen.push({ foeView, direction, force, stands })
           if (isEnd) foeView.falter(0)
@@ -267,6 +310,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           }
         }
       }
+      if (run.events.some(({ type }) => type === "hunter")) prepareHunter(run)
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((one) => {
           const { foeView, direction, force } = one

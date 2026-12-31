@@ -53,6 +53,11 @@ const LEVELS: Readonly<Record<string, number>> = {
   moonbob: 1.71,
   "moonbob trick": 1.32,
   "mouseTrap creaks": 1.35,
+  "nobody clap": 0.67,
+  "nobody fetch": 1.6,
+  "nobody shove": 1.15,
+  "nobody slap": 0.74,
+  "nobody sweep": 1.38,
   omnibus: 1.63,
   "omnibus snap": 1.72,
   "overdue trick": 0.5,
@@ -116,6 +121,10 @@ const LEVELS: Readonly<Record<string, number>> = {
   "treble timber": 0.54,
   "treble umbrella": 0.56,
   "treble yodel": 0.87,
+  "vespergilt dons": 0.7,
+  "vespergilt rush": 0.47,
+  "vespergilt purse": 0.62,
+  "vespergilt drop": 0.82,
 }
 
 /** As loud as the others of its kind. */

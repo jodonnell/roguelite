@@ -114,10 +114,32 @@ const SIZES = 4 / 3
 /** What may be needed at any moment, and so is never forgotten. */
 const lasting = new WeakSet<Glass>()
 
-const near = createNear<Glass>((glass) => {
+/** What isn't needed for now, and is packed as soon as it is painted. */
+const resting = new Set<Glass>()
+
+/** Packs a picture. If it is still shown somewhere, it is sent again. */
+const letGoOf = (glass: Glass) => {
   const known = preloader.get(glass)
   if (!known) return
   const { painting, normal, flash } = known
+  if (canPack && !packed.has(glass)) packed.set(glass, packPainting(painting))
+  preloader.forget(glass)
+  for (const { source } of [normal, flash]) source.unload()
+}
+
+/** Packs one that rests. One in a frame isn't felt. */
+const packNext = () => {
+  for (const glass of resting) {
+    if (!preloader.get(glass)) continue
+    resting.delete(glass)
+    return letGoOf(glass)
+  }
+}
+
+const near = createNear<Glass>((glass) => {
+  const known = preloader.get(glass)
+  if (!known) return
+  const { normal, flash } = known
   // Large things hardly ever glare, and then it is sent soon enough.
   const isLarge = normal.source.pixelWidth * normal.source.pixelHeight >= LARGE
   const sources = [normal, ...(isLarge ? [] : [flash])].map(
@@ -136,12 +158,7 @@ const near = createNear<Glass>((glass) => {
       for (const source of sources) source.autoGarbageCollect = !isKept
     },
     forget() {
-      if (lasting.has(glass)) return
-      if (canPack && !packed.has(glass))
-        packed.set(glass, packPainting(painting))
-      preloader.forget(glass)
-      // If it is still shown somewhere, it is sent again.
-      for (const source of sources) source.unload()
+      if (!lasting.has(glass)) letGoOf(glass)
     },
   }
 }, MOST_NEAR)
@@ -157,9 +174,21 @@ export const preloadGlass = (
   when: "later" | "next" = "later",
 ) => {
   for (const glass of pictures) {
+    resting.delete(glass)
     preloader.want(glass, when)
     if (when === "next") near.want(glass)
     else lasting.add(glass)
+  }
+}
+
+/**
+ * Says of pictures that they won't be needed for long. They are painted all the same, but
+ * wait packed: to unpack one takes a frame or two.
+ */
+export const restGlass = (pictures: readonly Glass[]) => {
+  for (const glass of pictures) {
+    lasting.delete(glass)
+    resting.add(glass)
   }
 }
 
@@ -184,6 +213,7 @@ export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
   makeHalosAhead(to, { ...most, ms: most.ms / 2 })
   preloader.work(most)
   near.send(most.mostSent)
+  packNext()
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

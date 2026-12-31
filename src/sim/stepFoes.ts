@@ -17,6 +17,7 @@ import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { stepOil } from "./foes/oil"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { isHunter } from "./hunter/hunter"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { isInSight } from "./sight"
@@ -44,7 +45,8 @@ export const natureOf = ({ kind, reign }: Foe): FoeKind => {
 export const boxesOf = (foe: Foe): Box[] => {
   const parts = natureOf(foe).parts?.(foe) ?? []
   const soft = parts.filter(({ isHard }) => !isHard)
-  return [boxOf(foe), ...soft.map(({ box }) => box)]
+  const body = kindOf(foe.kind).isHollow ? [] : [boxOf(foe)]
+  return [...body, ...soft.map(({ box }) => box)]
 }
 
 /** Where nobody is. The body comes first, also if it does no harm. */
@@ -118,24 +120,26 @@ export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
 
 /**
  * Puts foes back where they belong, as if they had never seen the hero. But what
- * they have taken from it they keep.
+ * they have taken from it they keep. The hunter has no home here, and is off.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map((left) => {
-    const { kind, id, homeX, homeY, purse, isCopy, reign } = left
-    const foe = createFoe(kind, id, homeX, homeY)
-    const { isSore, rises, hasRisen } = left
-    Object.assign(foe, { purse, isCopy, isSore, rises })
-    if (hasRisen) return weaken(foe)
-    if (isCopy) foe.health = left.health
-    if (!reign) return foe
-    const lord = crown(foe)
-    // It has seen this hero before, and has nothing more to say.
-    const { greeted, stolen, pact, hasCake } = reign
-    if (lord.reign)
-      Object.assign(lord.reign, { greeted, stolen, pact, hasCake })
-    return lord
-  })
+  foesHere
+    .filter((foe) => !isHunter(foe))
+    .map((left) => {
+      const { kind, id, homeX, homeY, purse, isCopy, reign } = left
+      const foe = createFoe(kind, id, homeX, homeY)
+      const { isSore, rises, hasRisen } = left
+      Object.assign(foe, { purse, isCopy, isSore, rises })
+      if (hasRisen) return weaken(foe)
+      if (isCopy) foe.health = left.health
+      if (!reign) return foe
+      const lord = crown(foe)
+      // It has seen this hero before, and has nothing more to say.
+      const { greeted, stolen, pact, hasCake } = reign
+      if (lord.reign)
+        Object.assign(lord.reign, { greeted, stolen, pact, hasCake })
+      return lord
+    })
 
 /**
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
@@ -219,7 +223,8 @@ const stepFoe = (run: Run, foe: Foe) => {
   // One with a crown lies on the floor as long as it sees stars.
   const flies = natureOf(foe).flies && !(foe.reign && foe.dazedSteps > 0)
   const isHeld = flies || foe.isGrounded
-  if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
+  const isResting = foe.mood === "idle" && isHeld && !isHunter(foe)
+  if (isResting && isFarAway(foe, run)) {
     holdStill(foe)
     return
   }

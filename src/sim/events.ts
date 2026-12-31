@@ -12,6 +12,7 @@ import type { PieceName, SetName } from "./gear"
 import type { PropName } from "./props"
 import type { RoomName } from "./rooms"
 import type { OddmentName, SecretName } from "./secrets/names"
+import type { LowName } from "./secrets/low/names"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { Sweep } from "./sweep"
@@ -197,6 +198,8 @@ export type GameEvent = Readonly<
         what: "opens" | "line" | "whole" | "spoon"
         secret: OddmentName
       }
+    /** One of the secrets of the two lowest parts is found out. */
+    | { type: "lowSecret"; what: LowName }
     /** What the one who came along from the quilt hills does. */
     | { type: "friend"; what: "inhales" | "yawns" }
     /** The first who fell is swept out. */
@@ -250,6 +253,23 @@ export type GameEvent = Readonly<
     | { type: "scrap"; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    /**
+     * What the hunter is up to: it has made up its mind, is a room away, comes in, is
+     * startled by who comes in, is off, has lost the trail, has had enough blows for now, mends by a hit of its own, or was beaten.
+     */
+    | {
+        type: "hunter"
+        what:
+          | "calls"
+          | "nears"
+          | "comes"
+          | "shies"
+          | "leaves"
+          | "loses"
+          | "flees"
+          | "feeds"
+          | "beaten"
+      }
     | QuirkEvent
   )
 >

@@ -12,6 +12,7 @@ import type { Heft } from "./hundredwightHeft"
 import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
 import type { Bolt } from "./rodomontade"
+import type { Hollow } from "./nobodyMind"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
@@ -103,9 +104,23 @@ export type Foe = Body & {
   idea?: Idea
   /** The lightning that a Rodomontade calls. It is never changed in place. */
   bolt?: Bolt | null
+  /** What Nobody is up to. It is never changed in place. */
+  hollow?: Hollow
+  /** What the hunter is up to. It is never changed in place. */
+  hunt?: Hunt
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
+
+/** What the hunter is after, as `hunter/` has made up its mind. */
+export type Hunt = Readonly<{
+  /** It is after the hero, or on its way to this place, to be off. */
+  to: Readonly<{ x: number; y: number }> | null
+  /** Whether it may take its own shape now. */
+  mayTurn: boolean
+  /** How strongly the gold draws it, from 0 to 1. */
+  hunger: number
+}>
 
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{
@@ -153,6 +168,10 @@ export type FoeKind = Readonly<{
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
+  /** Its hall is a secret: the run goes on when it falls. */
+  isSecret?: boolean
+  /** There is nothing of it but its parts, and no blow meets it anywhere else. */
+  isHollow?: boolean
   /** Only a candle at the gate brings it, whatever the family has met. */
   byCandle?: boolean
   /** It comes down into the room from so far above its place. */

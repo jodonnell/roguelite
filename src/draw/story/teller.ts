@@ -31,6 +31,7 @@ const WORTH: Partial<Record<Topic, number>> = {
 }
 const WORTH_OF_FOE = 3
 const WORTH_OF_ODD = 5
+const WORTH_OF_HUNTER = 20
 
 /** Every so many foes of a kind it says what is only true of that one. */
 const OWN_LINE_EVERY = 3
@@ -91,6 +92,10 @@ export const createTeller = (random: () => number = Math.random) => {
       if (isWon(rooms[at])) return about("roomWon")
       return { text: ofFoe(fell.kind), worth: WORTH_OF_FOE }
     }
+    const isCashedIn = events.some(
+      (event) => event.type === "hunter" && event.what === "beaten",
+    )
+    if (isCashedIn) return { text: ofFoe("vespergilt"), worth: WORTH_OF_HUNTER }
     if (types.has("heroHurt")) {
       const isWeak = hero.health <= stats.health * WEAK
       return about(isWeak ? "weak" : "heroHurt")

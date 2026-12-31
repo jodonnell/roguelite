@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** Two bells on one rope over a deep pit, and louvers above them. */
 export const bellRopes: RoomTemplate = {
   kind: "hall",
+  hasNoWayHome: true,
   name: "The Two Who Don't Speak",
   tale: "They were hung on one rope to save money, and have quarreled ever since.",
   furniture: { 1: "twinBells", 2: "toyRam" },

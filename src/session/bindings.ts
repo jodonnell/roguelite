@@ -12,6 +12,8 @@ export type Action =
   | keyof Input
   /** Down and attack at once. */
   | "plunge"
+  /** The whole map, for as long as it is held. */
+  | "map"
   | "pause"
   | "mute"
   | "louder"
@@ -40,7 +42,8 @@ const FIRST: Readonly<Record<Action, Bound>> = {
   },
   spell: { keys: ["KeyV", "KeyI", "Mouse2"], pad: ["Pad3"] },
   conjure: { keys: ["KeyF", "KeyO"], pad: ["Pad4", "Pad6"] },
-  pause: { keys: ["Tab", "KeyP"], pad: [] },
+  map: { keys: ["Tab"], pad: ["Pad8"] },
+  pause: { keys: ["KeyP"], pad: [] },
   mute: { keys: ["KeyM"], pad: [] },
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },
   quieter: { keys: ["Minus", "NumpadSubtract"], pad: [] },
@@ -55,6 +58,7 @@ export const ACTIONS = Object.keys(FIRST) as readonly Action[]
 /** The game can be played without these, or they have a key that is always theirs. */
 const SPARE: readonly Action[] = [
   "plunge",
+  "map",
   "pause",
   "mute",
   "louder",

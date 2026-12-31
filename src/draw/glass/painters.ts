@@ -1,5 +1,6 @@
 import { type Job, nameOf, type Result } from "./jobs"
 import type { RoomPlan } from "./room"
+import { createRest, type Thread } from "./thread"
 import PaintWorker from "./worker?worker&inline"
 
 type Painters = Readonly<{
@@ -14,12 +15,6 @@ type Painters = Readonly<{
   /** Forgets all rooms, as those of the next castle are others. */
   forget: () => void
 }>
-
-/** What is used of a worker. */
-type Painter = Pick<
-  Worker,
-  "postMessage" | "terminate" | "onmessage" | "onerror"
->
 
 /** One thread is left for the game, and one for the rest of the computer. */
 const MOST_WORKERS = Math.max(
@@ -69,13 +64,16 @@ const describe = ({
 
 /** Paints rooms on other threads, so that the game never waits for them. */
 export const createPainters = (
-  createWorker: () => Painter = () => new PaintWorker(),
+  createWorker: () => Thread = () => new PaintWorker(),
   atOnce = MOST_WORKERS,
 ): Painters => {
   const painted = new Map<string, Result>()
   let waiting: Job[] = []
-  const busy = new Map<Painter, string>()
-  const idle: Painter[] = []
+  const busy = new Map<Thread, string>()
+  const idle: Thread[] = []
+  const rest = createRest(() => {
+    for (const worker of idle.splice(0)) worker.terminate()
+  })
   /** How often workers have failed at something. */
   const failures = new Map<string, number>()
   /** What is still being painted for a castle that is over isn't kept. */
@@ -85,6 +83,8 @@ export const createPainters = (
     (failures.get(nameOf(job)) ?? 0) >= MOST_TRIES
 
   const start = () => {
+    if (waiting.length > 0) rest.begin()
+    else if (busy.size === 0) rest.rest()
     while (waiting.length > 0) {
       const worker = idle.pop() ?? (busy.size < atOnce ? createWorker() : null)
       if (!worker) return

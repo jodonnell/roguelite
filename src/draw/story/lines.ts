@@ -181,6 +181,14 @@ export const LINES = {
     "It was over. % began at once to make it longer.",
     "The castle was won, and will be mislaid by morning.",
   ],
+  home: [
+    "% went home. It is an odd end, as everybody lived.",
+    "Up went %, among the pillowcases.",
+    "The rest of the castle was left for a day with better light.",
+    "% came home with the washing, and was hung out to dry.",
+    "The hero left before the end, and took the silver along.",
+    "It was a wise chapter, and so a short one.",
+  ],
   fallen: [
     "To be continued, by somebody else.",
     "And here the ink runs out.",

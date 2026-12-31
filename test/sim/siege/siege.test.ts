@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
+import { scatterGold } from "@/src/sim/loot"
 import { boxOfProp, PROPS } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
@@ -138,6 +139,24 @@ describe("the gates", () => {
       const hero = boxOf(run.hero)
       expect(siege.gates.some((gate) => overlaps(gate, hero))).toBe(false)
     }
+  })
+})
+
+describe("gold in a doorway", () => {
+  it("comes to the hero as the gate shuts on it, instead of into the wall", () => {
+    const { run, siege } = enter(SOME[0])
+    const [gate] = siege.gates
+    scatterGold(run, 5, gate.right - 1, gate.bottom)
+    const { loot } = run.rooms[run.at]
+    for (const one of loot) {
+      const x = (gate.left + gate.right) / 2
+      Object.assign(one, { x, y: gate.bottom, vx: 0, vy: 0 })
+    }
+    run.stats.coinReach = -1e4
+    goIn(run)
+    playUntil(run, () => siege.state === "shut")
+    expect(loot.length).toBeGreaterThan(0)
+    expect(loot.every(({ isTaken }) => isTaken)).toBe(true)
   })
 })
 

@@ -7,6 +7,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { type RoomName, rooms as templates } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import type { Left } from "@/src/sim/leftBehind"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
@@ -17,7 +18,6 @@ import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
 import type { Beaten, IdeaName } from "@/src/sim/ideas"
-import type { Left } from "@/src/sim/leftBehind"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -42,11 +42,15 @@ type Options = Readonly<{
   beaten?: Beaten
   /** How many heirs have gone before. */
   gone?: number
+  /** Whether nobody has sent this hero before. */
+  isNew?: boolean
   /** The part of the castle. Its lord ends the run, unless another is the last. */
   part?: number
   last?: number
   /** What there is to the castle: all, unless it is said how many have gone before. */
   holds?: readonly Attraction[]
+  /** Whether the hunter is about, who would come into anything else. */
+  isHunted?: boolean
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -67,14 +71,16 @@ export const newRun = ({
   isBySmallDoor,
   left,
   gone,
+  isNew,
   met,
   beaten,
   part = 0,
   last = part,
   // Or half of what is tested would be missing in most castles.
   holds = gone === undefined ? ATTRACTIONS : undefined,
-}: Options = {}): Run =>
-  startRun({
+  isHunted = false,
+}: Options = {}): Run => {
+  const run = startRun({
     random: seedRandom(seed),
     heir,
     color,
@@ -86,6 +92,7 @@ export const newRun = ({
     isBySmallDoor,
     left,
     gone,
+    isNew,
     met,
     beaten,
     part,
@@ -93,6 +100,9 @@ export const newRun = ({
     holds,
     stats: { ...bellguard.stats, ...stats },
   })
+  if (!isHunted) run.hunter = null
+  return run
+}
 
 /** A run in a room of its own, drawn as a picture. The hero stands at `@`. */
 export const runIn = (picture: string, options?: Options): Run => {

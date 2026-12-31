@@ -14,11 +14,14 @@ import { isCrit } from "./finds/crits"
 import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
+import { breakRide } from "./homeward"
 import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { payOfIdea } from "./ideas"
 import { harmOf, lossOf } from "./help"
+import { fellHunter } from "./hunter/beaten"
+import { isHunter } from "./hunter/hunter"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -37,7 +40,7 @@ import {
 import { feed } from "./tricks/honey"
 import { isLucky } from "./tricks/luck"
 import { softenTrial } from "./trial"
-import { beginWay } from "./way"
+import { beginWay, freeHall } from "./way"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -84,6 +87,9 @@ const hatch = (run: Run): boolean => {
   return true
 }
 
+/** However many thorny finds there are, they take no more than this part of a hit. */
+const MOST_THORNY = 0.6
+
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
 export const hurtHero = (
   run: Run,
@@ -101,6 +107,8 @@ export const hurtHero = (
     tellSlipped(run, harm)
     return false
   }
+  // Whatever becomes of the hit, nobody gets away in the middle of one.
+  breakRide(run)
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
@@ -117,12 +125,13 @@ export const hurtHero = (
   const isSwinging = hero.move === "swing" || hero.move === "knack"
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
-  const steady = isSteady ? damage * (1 - steadiness) : damage
+  const steady = isSteady ? damage * Math.max(0, 1 - steadiness) : damage
   // No foe or trap fells a hero who is unhurt, however weak the family begins.
   const whole = steady * stats.harm * stats.tender
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(whole, most))
-  const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
+  const thorny = Math.min(MOST_THORNY, gainOf(run, "thorns"))
+  const taken = harmOf(run, softened) * (1 - thorny)
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
   const isSpared = typeof by === "object" && "trap" in by && by.isMerciful
@@ -188,6 +197,10 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 
 /** A foe has no health left. */
 const fell = (run: Run, foe: Foe, direction: Direction) => {
+  if (isHunter(foe)) {
+    fellHunter(run, foe)
+    return
+  }
   if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -214,7 +227,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
       lord.safeSteps = STUN_STEPS
       lord.health = Math.max(lord.health, 1)
     }
-    if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
+    if (lords.length === 0 && kindOf(foe.kind).isSecret) freeHall(run)
+    else if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
     else if (lords.length === 0 && run.part < run.last) beginWay(run)
     else if (lords.length === 0) {
       run.ending = "won"

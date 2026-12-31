@@ -7,13 +7,14 @@ import {
   costOf,
   createLegacy,
   endRun,
-  gainedIn,
+  learnedIn,
   goalOf,
   isOpen,
   openParts,
   startColorOf,
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
+import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createOldFamily } from "./family"
 import { beginWay } from "@/src/sim/way"
@@ -70,11 +71,50 @@ describe("what is handed down", () => {
     expect(legacy.family.map((one) => one.felledBy)).toEqual([felledBy, null])
   })
 
-  it("is the gold of a run, however it ended", () => {
-    const legacy = createLegacy(1)
-    endRun(legacy, ended("fallen", 300))
+  it("is the gold of whoever came home, or beat the last lord", () => {
+    const legacy = createOldFamily()
+    endRun(legacy, ended("home", 300))
     endRun(legacy, ended("won", 500))
     expect(legacy.gold).toBe(800)
+  })
+
+  it("is nothing of what the others carried", () => {
+    const legacy = createOldFamily()
+    const run = ended("fallen", 300)
+    run.gear.scraps = 9
+    run.gear.spoils.push({ piece: "knockerCap", tier: 1 })
+    endRun(legacy, run)
+    expect(legacy.gold).toBe(0)
+    expect(legacy.gear.scraps).toBe(0)
+    expect(legacy.gear.brought).toEqual([])
+    // But it is known what there is to be had, and what it has cost.
+    expect(legacy.gear.known).toContain("nightPorter")
+    expect(legacy.family.at(-1)).toMatchObject({ gold: 0, lost: 300 })
+  })
+
+  it("is all that whoever came home had on it", () => {
+    const legacy = createOldFamily()
+    const run = ended("home", 300)
+    run.gear.scraps = 9
+    run.gear.spoils.push({ piece: "knockerCap", tier: 1 })
+    endRun(legacy, run)
+    expect(legacy.gear.scraps).toBe(9)
+    expect(legacy.gear.brought).toHaveLength(1)
+  })
+
+  it("is somebody who is alive, though it isn't a win", () => {
+    const legacy = createLegacy(1)
+    const felledBy = { type: "spikes" } as const
+    endRun(legacy, Object.assign(ended("home"), { felledBy, weapon: "ladle" }))
+    expect(legacy.family[0]).toMatchObject({
+      hasWon: false,
+      cameHome: true,
+      felledBy: null,
+      lost: 0,
+    })
+    expect([legacy.wins, legacy.bosses, legacy.brightest]).toEqual([0, 0, 0])
+    // It has brought its weapon along.
+    expect(leftOf(legacy)?.lost).toBeNull()
   })
 
   it("is every pane of the great window that was found, however it ended", () => {
@@ -102,11 +142,13 @@ describe("what is handed down", () => {
     expect(legacy.family).toEqual([
       {
         ...first.heir,
-        gold: 300,
+        gold: upgrades[FIRST_UPGRADE].cost,
+        lost: 300,
         rooms: 1,
         part: 0,
         lords: 0,
         hasWon: false,
+        cameHome: false,
         weapon: null,
         felledBy: null,
         castle: castleOf(first),
@@ -114,10 +156,12 @@ describe("what is handed down", () => {
       {
         ...second.heir,
         gold: 500,
+        lost: 0,
         rooms: 1,
         part: 0,
         lords: 1,
         hasWon: true,
+        cameHome: false,
         weapon: null,
         felledBy: null,
         castle: castleOf(second),
@@ -138,10 +182,10 @@ describe("what is handed down", () => {
     const legacy = createLegacy(1)
     expect(openParts(legacy)).toEqual([0])
     const run = newRun({ part: 0, last: 2 })
-    expect(openParts(gainedIn(legacy, run))).toEqual([0])
+    expect(openParts(learnedIn(legacy, run))).toEqual([0])
     comeInto(run, run.castle.boss)
     beginWay(run)
-    const gained = gainedIn(legacy, run)
+    const gained = learnedIn(legacy, run)
     expect(openParts(gained)).toEqual([0, 1])
     expect(gained.bosses).toBe(1)
     endRun(legacy, Object.assign(run, { ending: "fallen" }))
@@ -185,24 +229,21 @@ describe("what is handed down", () => {
     expect(affordable(legacy)).not.toEqual([])
   })
 
-  it("is enough for one more upgrade, as long as the family is young", () => {
+  it("is that only once: the second heir has nothing in its boots", () => {
     const legacy = createLegacy(1)
-    for (let gone = 1; gone < 12; gone += 1) {
-      legacy.gold = 0
-      endRun(legacy, ended("fallen", 3))
-      expect(affordable(legacy), `after ${gone}`).not.toEqual([])
-      // Whoever has bought the cheap ones finds that the next cost more.
-      for (const name of affordable(legacy)) buy(legacy, name)
-    }
-  })
-
-  it("is only what was found, once upgrades have become dear", () => {
-    const legacy = createLegacy(1)
-    endRun(legacy, ended("fallen"))
-    for (const name of names) legacy.levels[name] = 3
+    endRun(legacy, ended("fallen", 3))
     legacy.gold = 0
     endRun(legacy, ended("fallen", 3))
-    expect(legacy.gold).toBe(3)
+    expect(legacy.gold).toBe(0)
+  })
+
+  it("is what is learned, but no gold, as long as a run goes on", () => {
+    const legacy = createLegacy(1)
+    const run = Object.assign(newRun(), { gold: 90, panes: { inTurn: 1 } })
+    expect(learnedIn(legacy, run)).toMatchObject({
+      gold: 0,
+      panes: { inTurn: 1 },
+    })
   })
 
   it("has no color at first, nor from an heir that only fell", () => {

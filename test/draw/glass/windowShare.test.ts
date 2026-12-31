@@ -8,7 +8,7 @@ const roomWith = (fallen: number, foes: number, waves: string[][] = []) =>
       {
         color: 0,
         fallen: Array.from({ length: fallen }),
-        foes: Array.from({ length: foes }),
+        foes: Array.from({ length: foes }, () => ({ kind: "biter" })),
         siege: { waves, coming: [] },
       },
     ],

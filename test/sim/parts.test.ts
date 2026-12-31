@@ -6,6 +6,7 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import { hasFoe, hasRoom, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
+import { newRun } from "./play"
 
 const SEEDS = Array.from({ length: 40 }, (_, seed) => seed)
 const castleOf = (part: number, seed: number, gone = MANY_GONE) =>
@@ -35,6 +36,24 @@ describe("the parts of the castle", () => {
         name,
       ).toBe(true)
     }
+  })
+})
+
+describe("the gold in a part", () => {
+  it("is more in each that lies deeper, so that it tempts to go on", () => {
+    /** How rich the halls are, whatever foes are in them. */
+    const richesIn = (part: number) => {
+      const all = SEEDS.slice(0, 12).flatMap((random) => {
+        const { castle, rooms: inside } = newRun({ seed: random, part })
+        return inside
+          .filter((_, at) => castle.rooms[at]?.away === 2)
+          .map(({ riches }) => riches)
+      })
+      return all.reduce((sum, one) => sum + one, 0) / all.length
+    }
+    numbers.slice(1).forEach((part) => {
+      expect(richesIn(part)).toBeGreaterThan(richesIn(part - 1) * 1.1)
+    })
   })
 })
 

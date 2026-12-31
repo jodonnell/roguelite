@@ -219,7 +219,7 @@ const taken = (run: Run, at: number): Box[] => {
   ]
 }
 
-type Need = Readonly<{
+export type Need = Readonly<{
   /** So many cells to each side of it are floor as well. */
   aside: number
   /** So many cells over all of these are free. */

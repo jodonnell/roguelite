@@ -13,6 +13,7 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
+import { createNearing } from "./hunter"
 import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 import type { Cue } from "./cues"
@@ -114,6 +115,7 @@ export const createRunListener = () => {
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
   const readyNow = createReadiness()
+  const nearingNow = createNearing()
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
@@ -268,6 +270,16 @@ export const createRunListener = () => {
         return { type: "candle", ...told, x, y, side: sideIn(run, x) }
       })
 
+  /** It is heard from the door behind which it is. */
+  const ofHunter = (run: Run): Cue[] => {
+    const nearing = nearingNow(run)
+    if (!nearing) return []
+    const { near, door } = nearing
+    const box = door === null ? null : run.rooms[run.at].doors[door].box
+    const side = box ? sideIn(run, (box.left + box.right) / 2) : 0
+    return [{ type: "hunterNears", side, near }]
+  }
+
   /** What is heard of a lord through its door, while nobody has opened that. */
   const ofLordDoor = (run: Run, before: Seen): Cue[] => {
     const door = lordDoorIn(run)
@@ -345,6 +357,7 @@ export const createRunListener = () => {
       ...ofPurses(run, before),
       ...ofShots(run, before),
       ...ofEchoes(run),
+      ...ofHunter(run),
       ...ofRoom(run, before),
       ...ofLordDoor(run, before),
     )

@@ -23,6 +23,7 @@ import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
+import { nobody } from "./nobody"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
@@ -39,6 +40,7 @@ import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
 import { yolkel } from "./yolkel"
 import { tureen } from "./tureen"
+import { vespergilt } from "./vespergilt"
 
 export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   battledore,
@@ -64,6 +66,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   lonesole,
   lumbago,
   moonbob,
+  nobody,
   omnibus,
   overdue,
   pewter,
@@ -80,4 +83,5 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   treble,
   yolkel,
   tureen,
+  vespergilt,
 }

@@ -1,3 +1,4 @@
+import { isHunter } from "@/src/sim/hunter/hunter"
 import { kindOf } from "@/src/sim/stepFoes"
 import { stagger } from "@/src/sim/furniture/fight"
 import type { Run } from "@/src/sim/state"
@@ -48,6 +49,7 @@ const inReach = (run: Run, { x, y }: Friend) =>
   run.rooms[run.at].foes.filter(
     (foe) =>
       !kindOf(foe.kind).isBoss &&
+      !isHunter(foe) &&
       foe.reign === null &&
       Math.hypot(foe.x - x, foe.y - foe.height / 2 - y) < YAWN_REACH,
   )

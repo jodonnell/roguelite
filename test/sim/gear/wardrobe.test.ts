@@ -93,6 +93,7 @@ describe("the end of a run", () => {
     const legacy = createLegacy(1)
     const run = newRun()
     run.gear.scraps = 3
+    run.ending = "home"
     run.gear.lying = [
       { room: run.at, x: 0, y: 0, item: item("quoitCuff"), age: 9 },
     ]

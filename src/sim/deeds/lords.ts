@@ -16,6 +16,12 @@ export const lords = {
     reward: { type: "last", name: "Inkerman" },
     inRun: (_, feats) => feats.lords.some(({ kind }) => kind === "stenotaph"),
   },
+  noInterest: {
+    name: "No Interest",
+    how: "Beat the Vespergilt, who hunts for gold.",
+    reward: { type: "last", name: "Goldhunter" },
+    inRun: ({ hunter }) => !!hunter?.isBeaten,
+  },
   byAThread: {
     name: "By a Thread",
     how: `Win with ${THREAD} health or less.`,

@@ -123,7 +123,11 @@ describe("hidden rooms", () => {
   })
 
   it("are all there now and then, those first that the family hasn't seen", () => {
-    const kinds = castles.flatMap(({ hidden }) =>
+    // The rarest are in one of twenty castles.
+    const more = SEEDS.map((seed) =>
+      newRun({ seed: 100 + seed, gone: 12, known: {}, lore: createLore() }),
+    )
+    const kinds = [...castles, ...more].flatMap(({ hidden }) =>
       hidden.ways.map(({ kind }) => kind),
     )
     expect([...new Set(kinds)].sort()).toEqual([...HIDDEN_NAMES].sort())

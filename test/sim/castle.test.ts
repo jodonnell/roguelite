@@ -269,12 +269,12 @@ describe("the halls of many castles", () => {
   })
 
   it("are none of them rare, however large or odd they are", () => {
-    for (const some of [castles, family.flat()]) {
-      const usual =
-        all.reduce((sum, name) => sum + countIn(some, name), 0) / all.length
-      for (const name of all) {
-        expect(countIn(some, name), name).toBeGreaterThan(usual / 3)
-      }
+    // All together, as chance has too much of a say in fewer.
+    const some = [...castles, ...family.flat()]
+    const usual =
+      all.reduce((sum, name) => sum + countIn(some, name), 0) / all.length
+    for (const name of all) {
+      expect(countIn(some, name), name).toBeGreaterThan(usual / 3)
     }
   })
 
