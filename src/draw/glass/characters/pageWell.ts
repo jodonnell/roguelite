@@ -36,6 +36,30 @@ const corbel = (cut: Cutter, x: number, y: number, way: 1 | -1, long: number) =>
     },
   )
 
+/** A fish of a few panes, that swims this way. */
+const fish = (cut: Cutter, x: number, y: number, long: number, way: 1 | -1) => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) =>
+      i & 1 ? y + value * long : x + way * value * long,
+    )
+  const look = {
+    colors: ["#6aa8c0", "#5a98b4"],
+    light: 0.54,
+    unlit: 0.64,
+    lead: 5,
+  }
+  cut(at([-0.42, 0, -0.72, -0.24, -0.62, 0, -0.72, 0.24]), look)
+  cut(at([0.5, 0, 0.25, -0.2, -0.1, -0.24, -0.45, 0, -0.1, 0.24, 0.25, 0.2]), {
+    ...look,
+    cut: strips(0, long * 0.2),
+  })
+  cut(ellipse(x + way * long * 0.3, y - long * 0.04, 6, 6, 10), {
+    colors: ["#e8dca8"],
+    light: 0.6,
+    lead: 3,
+  })
+}
+
 /** What she wrote and drew: lines of ink, and some small pictures. */
 const writing = (cut: Cutter, left: number, right: number, y: number) => {
   for (let row = 0; row < 5; row += 1) {
@@ -226,6 +250,9 @@ export const pageWell: Character = {
         lead: 3,
       })
     }
+    fish(cut, 470, 1690, 130, 1)
+    fish(cut, 1420, 1610, 150, -1)
+    fish(cut, 1530, 1730, 80, -1)
     // Her pen, as long as the well is wide, went down first.
     cut(limb([420, 2030, 1180, 1420], [13, 20]), {
       colors: ["#7a68b8", "#6a5aa8", "#8a78c4"],

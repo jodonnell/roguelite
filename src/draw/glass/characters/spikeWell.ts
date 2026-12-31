@@ -169,6 +169,46 @@ export const spikeWell: Character = {
         cut: fan(x, 2040, 7, [150]),
       })
     }
+    // In the walks hang his things: a hat, a can, shears and a spade.
+    for (const x of [660, 930, 2910, 3180]) {
+      cut(ellipse(x, 1010, 9, 9, 12), { colors: LIGHT, light: 0.55, lead: 4 })
+    }
+    const straw = { colors: ["#a8925c", "#98844f"], light: 0.52, unlit: 0.62 }
+    cut(ellipse(660, 1080, 104, 74, 32), { ...straw, cut: fan(660, 1080, 14) })
+    cut(ellipse(660, 1070, 56, 44, 26), { ...straw, cut: fan(660, 1070, 8) })
+    const tin = { colors: ["#6a8aa0", "#5e7e94"], light: 0.54, unlit: 0.62 }
+    cut(limb([885, 1120, 890, 1026, 930, 1012, 972, 1030, 975, 1120], [8, 8]), {
+      ...tin,
+      cut: strips(1.2, 44),
+    })
+    cut(limb([970, 1180, 1050, 1100, 1064, 1074], [13, 9]), {
+      ...tin,
+      cut: strips(-0.7, 38),
+    })
+    cut([870, 1110, 990, 1110, 1000, 1236, 860, 1236], {
+      ...tin,
+      cut: strips(0, 35),
+    })
+    for (const way of [-1, 1]) {
+      cut(limb([3180, 1190, 3180 + way * 36, 1030], [9, 9]), {
+        colors: WOOD,
+        light: 0.55,
+        cut: strips(1.4, 48),
+      })
+      cut(
+        [3180 - way * 12, 1180, 3180 + way * 16, 1184, 3180 - way * 34, 1330],
+        { ...tin, cut: strips(Math.PI / 2, 52) },
+      )
+    }
+    cut(limb([2910, 1012, 2910, 1290], [8, 8]), {
+      colors: WOOD,
+      light: 0.55,
+      cut: strips(1.5, 60),
+    })
+    cut([2866, 1280, 2954, 1280, 2946, 1360, 2910, 1396, 2874, 1360], {
+      ...tin,
+      cut: strips(0, 30),
+    })
     // The gardener's ladder, held fast
     for (const x of [1985, 2085]) {
       cut(limb([x, 1640, x - 90, 1010], [10, 10]), {
@@ -243,6 +283,31 @@ export const spikeWell: Character = {
           cut: strips(0.4, 70),
         },
       )
+    }
+    // Steps down into the crypt, let into the bank on one side
+    for (const [row, from, to] of [
+      [26, 4, 7],
+      [28, 1, 4],
+      [31, 2, 6],
+      [26, 57, 60],
+      [28, 57, 63],
+      [31, 58, 62],
+    ]) {
+      cut(box(from * 60, row * 60 + 16, (to - from) * 60, 26), {
+        colors: LIGHT,
+        light: 0.6,
+        unlit: 0.7,
+        cut: strips(0, 60),
+      })
+      if (row === 26) continue
+      const wall = from < 32 ? 60 : 3780
+      const end = from < 32 ? to * 60 - 40 : from * 60 + 40
+      cut(limb([wall, row * 60 + 130, end, row * 60 + 42], [12, 9]), {
+        colors: LIGHT,
+        light: 0.6,
+        unlit: 0.7,
+        cut: strips(0.4, 60),
+      })
     }
     // Ivy over the edges of the banks
     for (const [x, y] of [

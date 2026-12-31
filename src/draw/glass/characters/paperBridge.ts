@@ -1,5 +1,5 @@
 import { bricks, fan, shards, strips } from "../cuts"
-import { box, ellipse, limb } from "../shapes"
+import { arch, box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 
@@ -65,6 +65,25 @@ const sail = (
       lead: 1.5,
     })
   }
+}
+
+/** A fish of a few panes, that swims this way. */
+const fish = (cut: Cutter, x: number, y: number, long: number, way: 1 | -1) => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) =>
+      i & 1 ? y + value * long : x + way * value * long,
+    )
+  const look = { colors: FOAM, light: 0.54, unlit: 0.64, lead: 5 }
+  cut(at([-0.42, 0, -0.72, -0.24, -0.62, 0, -0.72, 0.24]), look)
+  cut(at([0.5, 0, 0.25, -0.2, -0.1, -0.24, -0.45, 0, -0.1, 0.24, 0.25, 0.2]), {
+    ...look,
+    cut: strips(0, long * 0.2),
+  })
+  cut(ellipse(x + way * long * 0.3, y - long * 0.04, 6, 6, 10), {
+    colors: ["#e8dca8"],
+    light: 0.6,
+    lead: 3,
+  })
 }
 
 const crate = (
@@ -214,6 +233,29 @@ export const paperBridge: Character = {
       inner: 2.2,
     }
     cut(box(60, 1560, 5640, 480), sea)
+    // Under the rock: the anchor of the last ship that left, and who lives there now
+    const iron = { colors: SHADE, light: 0.52, unlit: 0.62, lead: 7 }
+    cut(limb([4960, 1990, 4870, 1790], [15, 12]), {
+      ...iron,
+      cut: strips(1.1, 62),
+    })
+    cut(
+      limb(
+        [4800, 1900, 4850, 1990, 4960, 2010, 5060, 1950, 5070, 1850],
+        [6, 15, 19, 15, 6],
+      ),
+      { ...iron, cut: strips(0, 70) },
+    )
+    cut(limb([4810, 1850, 4950, 1800], [9, 9]), { ...iron, cut: strips(0, 48) })
+    cut(ellipse(4860, 1762, 32, 32, 24), {
+      ...iron,
+      cut: fan(4860, 1762, 8, [18]),
+    })
+    fish(cut, 4560, 1880, 120, 1)
+    fish(cut, 5290, 1830, 150, -1)
+    fish(cut, 5440, 1930, 90, -1)
+    fish(cut, 520, 1800, 130, 1)
+    fish(cut, 690, 1880, 84, 1)
     // The hold: ribs, and a lantern light between them
     cut(
       [1080, 1380, 4080, 1380, 4050, 1880, 3960, 2040, 1200, 2040, 1110, 1880],
@@ -340,6 +382,27 @@ export const paperBridge: Character = {
   },
   front(cut) {
     const paper = { colors: PAPER, light: 0.6, unlit: 0.7 }
+    // The keeper lives in the rock, and is at home.
+    for (const [x, y, wide] of [
+      [4770, 1290, 52],
+      [5020, 1160, 44],
+      [5240, 1330, 60],
+      [5420, 1050, 44],
+      [4980, 1500, 44],
+    ]) {
+      cut(arch(x, y + wide, wide * 2.5, wide * 3), {
+        colors: MAST,
+        light: 0.6,
+        cut: fan(x, y - wide, 11),
+      })
+      cut(arch(x, y + wide, wide * 1.7, wide * 2.5), {
+        colors: GLOW,
+        light: 0.72,
+        unlit: 0.6,
+        cut: (px, py) => (px < x ? 0 : 1) + (py < y - wide * 0.4 ? 2 : 0),
+        lead: 5,
+      })
+    }
     // The deck and the two sides of the hull, with a fold every few cells
     const folds = (x: number, y: number) =>
       Math.floor((x + (y - DECK) * 0.8) / 156) * 2 + (y > DECK + 72 ? 1 : 0)
