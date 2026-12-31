@@ -33,7 +33,10 @@ describe("the choir", () => {
 
   it("sings when its bells are struck in the order of the thread", () => {
     const run = start()
-    const foe = putFoe(run, trapIn(run).box.left + 20)
+    // It is there to be sung at, so it stands away from the last bell.
+    const { left, right } = trapIn(run).box
+    const isLastLeft = orderIn(run).at(-1)! < 2
+    const foe = putFoe(run, isLastLeft ? right - 20 : left + 20)
     const { health } = foe
     for (const bell of orderIn(run)) ring(run, bell)
     expect(trapIn(run).isSpent).toBe(true)

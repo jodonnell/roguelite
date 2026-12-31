@@ -19,6 +19,15 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
+import { goldenNook } from "./goldenNook"
+import { greatSpine } from "./greatSpine"
+import { guardedHoard } from "./guardedHoard"
+import { hangingLamps } from "./hangingLamps"
+import { honeyCellar } from "./honeyCellar"
+import { hungryLoft } from "./hungryLoft"
+import { inkDrip } from "./inkDrip"
+import { jarPantry } from "./jarPantry"
+import { longShelves } from "./longShelves"
 import { lowGallery } from "./lowGallery"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
@@ -50,6 +59,15 @@ export const characters: Partial<Record<RoomName, Character>> = {
   lostSong,
   quarterPast,
   highNoon,
+  goldenNook,
+  greatSpine,
+  guardedHoard,
+  hangingLamps,
+  honeyCellar,
+  hungryLoft,
+  inkDrip,
+  jarPantry,
+  longShelves,
   lowGallery,
   pageWell,
   paperBridge,

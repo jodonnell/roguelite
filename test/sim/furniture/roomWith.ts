@@ -52,6 +52,5 @@ export const setOn = (run: Run, which = 0, speed = 1) => {
 export const strikeAt = (run: Run, which = 0) => {
   const box: Box =
     kindIn(run).boxes?.(pieceOf(run), run)[which] ?? boxOf(run.hero)
-  run.hero.struck = []
-  return strikeFurniture(run, box, run.hero.struck)
+  return strikeFurniture(run, box, [])
 }

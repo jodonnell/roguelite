@@ -229,6 +229,24 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/**
+ * The gaps that leave the farthest place to the boss, if as many rooms as this are
+ * to come one behind the other there.
+ */
+const nearGapsOf = (
+  places: readonly Place[],
+  from: readonly number[],
+  deep: number,
+): Gap[] => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(...awayOf(places))
+  return gapsOf(places, from).filter(({ from: room, door }) => {
+    const { screen } = places[room].template.plan.doors[door]
+    const away = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+    return away + deep <= farthest
+  })
+}
+
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (keeper: Keeper): Place[] | null => {
   const template = pick(
@@ -249,7 +267,7 @@ const layOut = (keeper: Keeper): Place[] | null => {
   const halls = placed()
   const traps = TRAP_ROOMS + draw(keeper, 2)
   for (let i = 0; i < traps; i += 1) {
-    const fits = fitsIn(places, gapsOf(places, halls), "trap").filter(
+    const fits = fitsIn(places, nearGapsOf(places, halls, 2), "trap").filter(
       (fit) => !places.some(({ template }) => template === fit.template),
     )
     if (fits.length === 0) return null
@@ -265,7 +283,7 @@ const layOut = (keeper: Keeper): Place[] | null => {
   addShortcuts(keeper, places)
   for (let i = 0; i < TREASURES; i += 1) {
     const fitsAt = (from: readonly number[]) =>
-      fitsIn(places, gapsOf(places, from), "treasure")
+      fitsIn(places, nearGapsOf(places, from, 1), "treasure")
     // The first is what one braves a trap room for, where it fits behind one.
     const behindTraps = i === 0 ? fitsAt(trapRooms) : []
     const fits = behindTraps.length > 0 ? behindTraps : fitsAt(halls)

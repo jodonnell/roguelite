@@ -5,6 +5,8 @@
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
   browser. While working, `npm run test:changed` runs only the tests that a change affects. `npm run test:slowest` lists
   the slowest.
+- Somebody works at this computer, so the unit tests leave half of its cores free, and the browser tests let all else go
+  first. On a cloud VM nobody does: put `CI=1` before them there.
 - Files over 5 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
 - `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
   still pass once joined. Neither changes anything here.
@@ -57,8 +59,8 @@ a second file and line, under the same name, in `src/draw/`.
   way to the boss. `test/sim/rooms/unhurt.ts` plays the real game until each hero gets through by every door unhurt, and gets
   what is to be had there. `*` is a trove: traps with `isDare` sleep until somebody takes it.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
-- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in
-  `src/draw/effects.ts`, and give it a sound in `src/sound/play.ts`.
+- **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
+  kind in `src/draw/effects/`, and give it a sound in `src/sound/play.ts`.
 
 `/?debug&seed=5` starts from that seed if there is no save, and puts the game in the console as `game`.
 
