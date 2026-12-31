@@ -3,6 +3,9 @@ import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
 import type { Run } from "@/src/sim/state"
 
 /** Whether a decent player would use this knack just now. */
+/** For so long a door may stand where nobody is. */
+const LEFT_ALONE = 90
+
 const wants: {
   readonly [Name in KnackState["of"]]?: (
     knack: Extract<KnackState, { of: Name }>,
@@ -26,6 +29,8 @@ const wants: {
         (foe) => Math.abs(foe.x - x) < far && Math.abs(foe.y - hero.y) < 130,
       )
     if (!door) return hero.isGrounded && near(hero.x, 190)
+    // Nobody comes to it where it stands now.
+    if (door.age > LEFT_ALONE && !near(door.x, 600)) return true
     const isWound = door.turns >= 3 && near(door.x, 150)
     const isInDanger = rooms[at].foes.some(
       ({ mood, x }) => mood === "windup" && Math.abs(x - hero.x) < 160,
