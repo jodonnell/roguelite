@@ -38,6 +38,10 @@ drawing.
 - **20,000 rooms with things strewn about at random:** the up key is for the same thing as before in each.
 - **Every sound** is the same code as before, apart from the one line that looks up an antic.
 - No pictures were compared this time: the drawings only got the same sums from another file.
+- **All unit and browser tests pass**, here and at GitHub.
+- **For claude/ci:** `test/sim/quirks/castle/third.test.ts` is close to its limit. One run at GitHub failed, as its beekeeper took 68
+  seconds of a processor where 60 are allowed, and the next one passed. On `main` the file took between 40 and 69 seconds. The rules
+  aren't slower than there: over twelve rounds of the same runs the two differ by 1.4 %, and one round from the next by far more.
 
 ## What waits
 
