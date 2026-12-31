@@ -78,6 +78,11 @@ same to the byte in `main` and in the merge.
   and once more with every figure put through the slow painter: **nobody in a run,** but for one part in 2 or 3 frames as it
   begins. The heroes on the title are plain for some 28 frames, which is half a second at 60 of them, and those of the heirs for
   23 to 43. Here, without a graphics card, that is 2 to 3 seconds.
+- **Who hurries** through all pages at once sees at most 13 plain parts as the run begins, and nearly none after 5 seconds. It
+  was up to 37, for 9 seconds: the title's five heroes and all health bars were painted before the hero who was already out in
+  the castle. Now what came to be seen last is painted first (`preloader.ts`), which is less code than before.
+- **The audience of who is on stage** was plain at first, as nobody had asked for it before the run. What a quirk brings is
+  now painted on the pages, as furniture is.
 - **If more bosses are painted as the crab is,** a second thread for figures is the next step. It isn't needed yet.
 
 ## For claude/depth
