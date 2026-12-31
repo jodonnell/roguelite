@@ -6,6 +6,7 @@ import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { sendBack } from "@/src/sim/shotWays"
 import { burst, ON_FLOOR } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
 import { ringBack } from "@/src/sim/tricks"
@@ -174,10 +175,12 @@ const turnBack = (run: Run, shot: Shot) => {
   const [target] = run.rooms[run.at].foes
     .map(middleOf)
     .sort((a, b) => farFrom(a, from) - farFrom(b, from))
-  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
   const way = target
     ? { x: target.x - from.x, y: target.y - from.y }
     : { x: -shot.vx || run.hero.facing, y: -shot.vy }
+  // What a sword can send back as well goes back as hard, and no harder.
+  if (!sendBack(run, shot, way.x < 0 ? -1 : 1)) shot.damage *= TURNED_DAMAGE
+  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
   if (ON_FLOOR.includes(shot.look)) way.y = 0
   const far = Math.hypot(way.x, way.y) || 1
   shot.vx = (way.x / far) * speed
@@ -186,7 +189,6 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.age = 0
   shot.isFriendly = true
   shot.seeks = !ON_FLOOR.includes(shot.look)
-  shot.damage *= TURNED_DAMAGE
   delete shot.lasts
   delete shot.drift
   delete shot.waits

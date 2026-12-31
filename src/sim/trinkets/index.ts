@@ -43,6 +43,11 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
 
 /** What a foe's shot is, once the magpie has it. */
 const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
+  ball: "ink",
+  drop: "flame",
+  ember: "flame",
+  gust: "ribbon",
+  note: "bell",
   bell: "bell",
   blot: "ink",
   chip: "bell",
