@@ -5,7 +5,7 @@ import { at, beam, cells, glow, range, slab, upright } from "./tools"
 
 const STEEL = ["#4c5c50", "#56685a", "#425246"]
 const BRASS = ["#a88c50", "#b4985a", "#9a7e46"]
-const PAPER = ["#c8ac64", "#d2b872", "#bca05a"]
+const PAPER = ["#dcc68c", "#e6d29a", "#d0b87c"]
 const INK = { colors: ["#2c2a34"], light: 0.26, lead: 1.5 }
 /** How long the words are in each line, before it thought better of it. */
 const LINES = [
@@ -41,7 +41,7 @@ export const writingMachine: Character = {
     // The letter, as far as it has got
     slab(cut, [7.4, 0, 24.6, 9.6], {
       colors: PAPER,
-      light: glow(16, 3, 10, 0.4, 0.58),
+      light: glow(16, 3, 10, 0.48, 0.7),
       unlit: 0.6,
       cut: strips(Math.PI / 2, 74),
       inner: 1.6,
@@ -85,7 +85,7 @@ export const writingMachine: Character = {
           16 + u * 8 + 0.28,
           16.6 + v * 5.6 + 0.28,
         ],
-        { colors: BRASS, light: 0.46, lead: 3 },
+        { colors: BRASS, light: 0.62, lead: 3 },
       )
     }
     for (const side of [-1, 1]) {

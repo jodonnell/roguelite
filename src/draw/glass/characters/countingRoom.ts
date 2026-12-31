@@ -7,9 +7,9 @@ import { at, beam, glow, range, slab, upright } from "./tools"
 const FRAME = ["#8a7048", "#967a50", "#7c6440"]
 const ROD = ["#a08c5c"]
 const BEADS = [
-  ["#5a7a50", "#64865a"],
-  ["#a08a4c", "#ac9656"],
-  ["#54707c", "#5e7c88"],
+  ["#3f8f86", "#4a9c92"],
+  ["#c89a3e", "#d4a84c"],
+  ["#5a7cb8", "#6688c4"],
 ]
 /** Both frames, from post to post. Whoever built the second one didn't trust the first. */
 const FRAMES = [
@@ -30,7 +30,7 @@ const oldRow = (
     const x = i < left ? from + 1.1 + i * 0.86 : to - 1.1 - (11 - i) * 0.86
     cut(ellipse(at(x), at(y), 23, 31, 14), {
       colors: BEADS[(seed + Math.floor(i / 4)) % 3],
-      light: 0.4,
+      light: 0.54,
       cut: fan(at(x), at(y), 5),
       lead: 4,
     })
@@ -38,7 +38,7 @@ const oldRow = (
 }
 /** Four strokes and one across, as far as an arm gets. */
 const strokes = (cut: Cutter, x: number, y: number) => {
-  const chalk = { colors: ["#b8b490"], light: 0.44, lead: 1.6 }
+  const chalk = { colors: ["#f0ecd0"], light: 0.66, lead: 1.6 }
   for (const i of range(0, 3))
     beam(cut, [x + i * 0.32, y, x + i * 0.32 + 0.05, y + 1], 2.6, chalk)
   beam(cut, [x - 0.2, y + 0.75, x + 1.2, y + 0.2], 2.6, chalk)
@@ -53,6 +53,7 @@ export const countingRoom: Character = {
   },
   stone: ["#3c4632", "#444e38", "#343e2c", "#4c5640"],
   window: null,
+  windowsAt: [{ x: 31, y: 12.7 }],
   shine: { x: at(31), y: at(7) },
   hasNave: false,
   hasSlabs: false,

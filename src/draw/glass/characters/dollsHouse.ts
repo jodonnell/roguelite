@@ -10,11 +10,13 @@ const TILE = ["#7a5474", "#865e7e", "#6e4a68"]
 
 /** The wallpaper of each floor, from the attic down. Nobody asked the dolls. */
 const FLOORS = [
-  { from: 0, to: 10, paper: ["#5c4a6c", "#665274"] },
-  { from: 10, to: 16, paper: ["#7a5a6c", "#866476"] },
-  { from: 16, to: 22, paper: ["#4c6074", "#566a7e"] },
-  { from: 22, to: 28, paper: ["#7a6a54", "#86745e"] },
-  { from: 28, to: 34, paper: ["#56706a", "#607a74"] },
+  // In two halves, as one that large would be as far away as a wall.
+  { from: 0, to: 5, paper: ["#5a4a86", "#645490"] },
+  { from: 5, to: 10, paper: ["#5a4a86", "#645490"] },
+  { from: 10, to: 16, paper: ["#96566e", "#a46078"] },
+  { from: 16, to: 22, paper: ["#3e6a90", "#48769c"] },
+  { from: 22, to: 28, paper: ["#94743e", "#a28048"] },
+  { from: 28, to: 34, paper: ["#3e7c6a", "#488876"] },
 ] as const
 
 /** The same house again, as small as it was in there. */
@@ -93,6 +95,11 @@ export const dollsHouse: Character = {
   stone: ["#6a4c60", "#745468", "#5e4456", "#7c5c6e"],
   stoneCut: bricks(76, 30, 5),
   window: null,
+  windowsAt: [
+    { x: 16.5, y: 7.2 },
+    { x: 13, y: 12.7 },
+    { x: 17, y: 24.6 },
+  ],
   shine: { x: at(16), y: at(8) },
   hasNave: false,
   hasSlabs: false,
@@ -102,12 +109,12 @@ export const dollsHouse: Character = {
     for (const [i, { from, to, paper }] of FLOORS.entries()) {
       slab(cut, [1, from, 31, to], {
         colors: paper,
-        light: 0.44,
-        unlit: 0.64,
-        cut: strips(0, i % 2 ? 42 : 64),
+        light: 0.5,
+        unlit: 0.62,
+        cut: strips(0, to % 4 ? 64 : 42),
         inner: 2,
       })
-      if (from === 0) continue
+      if (to <= 10) continue
       slab(cut, [1, to - 0.9, 31, to], {
         colors: WHITE,
         light: 0.36,
@@ -116,7 +123,7 @@ export const dollsHouse: Character = {
       for (const x of range(2.6, 30, 5.4)) {
         cut(ellipse(at(x), at(from + 1.7), 16, 20, 12), {
           colors: [paper[1]],
-          light: 0.58,
+          light: 0.8,
           cut: fan(at(x), at(from + 1.7), 4),
           lead: 3,
         })

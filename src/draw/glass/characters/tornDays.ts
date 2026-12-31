@@ -4,7 +4,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, range, slab } from "./tools"
 
-const PAPER = ["#c0a65e", "#ccb26a", "#b49a54"]
+const PAPER = ["#dcc68c", "#e6d29a", "#d0b87c"]
 const BRASS = ["#a88c50", "#b4985a"]
 const INK = { colors: ["#2e3428"], light: 0.28, lead: 1.6 }
 const GOLD = ["#d8b050", "#e4bc5c"]
@@ -31,8 +31,8 @@ const leaf = (
     ),
     {
       colors: PAPER,
-      light: 0.46,
-      unlit: 0.64,
+      light: 0.56,
+      unlit: 0.6,
       cut: (px, py) => (py < at(y - h + 1) + (px - at(x)) * lean ? 0 : 1),
       lead: 5.5,
     },
@@ -47,7 +47,7 @@ const leaf = (
   const thin = 12 + (day % 5) * 9
   cut(ellipse(mx + 50 - thin, my, thin, 46, 18), {
     colors: GOLD,
-    light: 0.54,
+    light: 0.72,
     lead: 3,
   })
   for (const i of range(0, 2 + (day % 3))) {
@@ -86,6 +86,10 @@ export const tornDays: Character = {
   },
   stone: ["#384432", "#404e3a", "#303c2c", "#485642"],
   window: null,
+  windowsAt: [
+    { x: 16, y: 5.8 },
+    { x: 16, y: 27.2 },
+  ],
   shine: { x: at(16), y: at(5) },
   hasNave: false,
   hasSlabs: false,

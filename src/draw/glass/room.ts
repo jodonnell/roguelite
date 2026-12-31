@@ -539,7 +539,13 @@ export const cutRoom = ({
       isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL)
         ? 60
         : tally.thingsAt(column, row)
-    cutHomeWindows(home, cells, { ...tally, thingsAt }, { wall, ground })
+    cutHomeWindows(
+      home,
+      cells,
+      { ...tally, thingsAt },
+      { wall, ground },
+      character.windowsAt,
+    )
   }
   const { boards = PALE_WOOD } = character
   if (!hasSlabs && boards) {

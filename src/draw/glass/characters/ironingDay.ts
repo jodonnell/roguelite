@@ -88,6 +88,7 @@ export const ironingDay: Character = {
   },
   stone: ["#4a3a4c", "#544254", "#403244", "#5c485a"],
   window: null,
+  windowsAt: [{ x: 9.6, y: 10 }],
   shine: { x: at(16), y: at(4) },
   hasNave: false,
   hasSlabs: false,
@@ -111,7 +112,7 @@ export const ironingDay: Character = {
       beam(cut, [x(12), 9, x(9), 5.5], 8, { colors: OAK, light: 0.42 })
     }
     slab(cut, [2, 5.2, 30, 5.7], { colors: OAK, cut: upright(150) })
-    for (const [i, x] of [4.5, 8.3, 23.8, 27.6].entries()) shirt(cut, x, 8.6, i)
+    for (const [i, x] of [4.2, 23.8, 27.6].entries()) shirt(cut, x, 8.6, i)
     beam(cut, [2.5, 7.65, 10.4, 7.65], 5, { colors: IRON })
     beam(cut, [21.8, 7.65, 29.5, 7.65], 5, { colors: IRON })
     dial(cut)

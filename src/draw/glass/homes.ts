@@ -314,9 +314,10 @@ const spotsFor = (
         for (let across = 0; across < wide; across += 1) {
           const [x, y] = [column + across, row + down]
           const cell = cells.at(x, y)
-          // A ledge may cross its foot, but no more than that.
+          // A ledge may cross its foot, and its middle only where nothing else is left.
           if (cell !== "empty")
-            worth += cell === "platform" ? 5 : MOST_HIDDEN + 1
+            worth +=
+              cell === "platform" ? (down < high - 1 ? 14 : 5) : MOST_HIDDEN + 1
           worth += thingsAt(x, y)
           if (isWalled(x, y)) walled += 1
         }
@@ -350,10 +351,18 @@ export const cutHomeWindows = (
   cells: Cells,
   tally: Tally,
   { wall, ground }: Sheets,
+  wanted?: readonly Place[],
 ) => {
   const { window, frame } = homeOf(part)
   const nothing = { colors: ["#000000"], isHole: true, lead: 0 }
-  for (const spot of spotsFor(window, cells, tally)) {
+  const spots = wanted
+    ? wanted.map(({ x, y }) => ({
+        x,
+        y,
+        isWalled: tally.isWalled(Math.floor(x), Math.floor(y)),
+      }))
+    : spotsFor(window, cells, tally)
+  for (const spot of spots) {
     const here = { x: c(spot.x), y: c(spot.y), scale: 1 }
     const there = { ...toLayer("wall", cells, here.x, here.y), scale: 1 }
     if (spot.isWalled) wall.cutterAt(there)(window.outline(SWAY), nothing)
