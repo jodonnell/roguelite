@@ -15,6 +15,9 @@ const asItIs: Pose = () => {}
 
 /** How else furniture may come to rest, once somebody has played with it. */
 const POSES: Partial<Record<FurnitureName, Pose>> = {
+  fuse: (piece) => {
+    piece.state = "hangs"
+  },
   bookLift: (piece) => {
     piece.y -= LIFT_RISE
   },
@@ -30,11 +33,18 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   suds: (piece) => {
     piece.y -= 6 * CELL
   },
+  toad: (piece) => {
+    piece.state = "holds"
+    piece.turn = 1
+  },
   towerClock: (piece) => {
     piece.spin = 1
   },
   turnpole: (piece) => {
     piece.turn = Math.PI
+  },
+  weatherPair: (piece) => {
+    piece.turn = 1
   },
 }
 

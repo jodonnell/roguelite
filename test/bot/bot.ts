@@ -8,6 +8,7 @@ import {
   isPlunging,
   stepHero,
 } from "@/src/sim/hero"
+import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
@@ -21,6 +22,7 @@ import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -68,6 +70,19 @@ export const LEVELS = {
   },
 } satisfies Record<string, Level>
 export type LevelName = keyof typeof LEVELS
+
+const NO_RIDE = { x: 0, y: 0 }
+
+/** The same room with furniture of its own, as that feels who lands on it. */
+const imagine = (run: Run, hero: Hero, events: []): Run | null => {
+  const room = run.rooms[run.at]
+  if (room.pieces.length === 0) return null
+  const rooms: Run["rooms"] = []
+  const pieces = room.pieces.map((piece) => ({ ...piece }))
+  rooms[run.at] = { ...room, pieces, foes: [], loot: [] }
+  const odd = structuredClone(run.odd)
+  return { ...run, hero, events, odd, rooms, shots: [] }
+}
 
 const WAYS = [1, -1, 0] as const
 
@@ -193,6 +208,9 @@ export type Bot = Readonly<{
   givenUp: ReadonlySet<number>
 }>
 
+/** Their knacks turn the dash key into something else, which it can't foresee. */
+const OWN_DASHES: readonly HeroName[] = ["angler", "warhorse"]
+
 export const createBot = (
   run: Run,
   level: Level,
@@ -202,6 +220,7 @@ export const createBot = (
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
+  const hasOwnDash = OWN_DASHES.includes(run.heir.hero)
   const givenUp = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
@@ -393,6 +412,7 @@ export const createBot = (
     }
     const left = new Map<number, number>()
     const events: [] = []
+    const imagined = imagine(run, hero, events)
     const danger = dangerIn(run)
     const lure = luring.isOn ? lureIn(run) : undefined
     let isSetOff = lure?.state !== ""
@@ -477,7 +497,10 @@ export const createBot = (
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      // Furniture holds it too, as far as it stays where it is.
+      if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
       worth +=
         acrobat?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? []) ?? 0
@@ -623,7 +646,7 @@ export const createBot = (
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
     const more = [
-      ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
+      ...(hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash ? dashes : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),

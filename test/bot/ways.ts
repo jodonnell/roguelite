@@ -13,7 +13,7 @@ import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
-import { moverFor } from "../sim/movers"
+import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
 import { standAt, triesFrom } from "../sim/rooms/tries"
 
@@ -156,10 +156,13 @@ const findWays = (
 
 const known = new Map<string, Ways>()
 
-/** The ways of a hero, or of whoever gets around no better than it does. */
+/**
+ * The ways of a hero by its own jumps: one that floats lands elsewhere than one that
+ * drops, and wouldn't find the places of another.
+ */
 export const waysThrough = (room: RoomName, hero: HeroName): Ways => {
-  const { name, stats } = moverFor(hero)
-  const key = `${room} ${name}`
+  const { stats } = plain(hero)
+  const key = `${room} ${hero}`
   const found = known.get(key)
   if (found) return found
   const { furniture }: RoomTemplate = rooms[room]

@@ -14,6 +14,13 @@ import { type Keeper, pick } from "./random"
 export const LONGEST_TALE = 118
 
 const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
+  angler: [
+    "Nods if the boat allows it",
+    "Has never been seen dry",
+    "Knows a pike to talk to",
+    "Has caught six left boots",
+    "Rows to the shops",
+  ],
   bellguard: [
     "Rings when nodding",
     "Sleeps in the bell",
@@ -48,6 +55,13 @@ const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
     "Has never hurried",
     "Sat on a chest once",
     "Calls the millstone Dear",
+  ],
+  warhorse: [
+    "Kept the lance, not the knight",
+    "Takes corners badly",
+    "Was at every battle first",
+    "Has eaten a flag",
+    "Won't be sat on again",
   ],
 }
 

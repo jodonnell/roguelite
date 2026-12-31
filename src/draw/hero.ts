@@ -126,7 +126,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       const { figure, knack } = show(run)
       figure.draw(run, alpha)
       // As a paper dart, it is all there is of it.
-      figure.view.visible = !isDart(run)
+      figure.view.visible = !isDart(run) && !knack.hides?.(run)
       knack.draw(run, alpha)
       flying.draw(run, alpha)
       const { hero, step } = run
