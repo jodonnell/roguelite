@@ -15,6 +15,7 @@ import {
   sizeOf,
   type Pieces,
 } from "./paintPart"
+import { isPainted, paintWindow } from "./window"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
@@ -30,7 +31,9 @@ type Textures = Readonly<{
 let renderer: Renderer | null = null
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
-  const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
+  const { width, height, left, top, ...pixels } = yield* isPainted(glass)
+    ? paintWindow(glass)
+    : paintGlass(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
   const orig = new Rectangle(
     0,
