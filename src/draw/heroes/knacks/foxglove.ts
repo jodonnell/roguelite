@@ -1,13 +1,12 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import {
-  type Flower,
   type FoxgloveKnack,
   HOLD_STEPS,
   LANTERN,
   MOST_FLOWERS,
-  mouthOf,
   SWAP_STEPS,
 } from "@/src/sim/heroes/knacks/foxglove"
+import { type Flower, mouthOf } from "@/src/sim/heroes/knacks/garden/flower"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -29,6 +28,7 @@ import {
   STALK,
 } from "./foxgloveGlass"
 import { createBlooms } from "./foxgloveBloom"
+import { createLights } from "./foxgloveLights"
 import { createSwarm } from "./foxgloveSwarm"
 import { createGlowing } from "./glowing"
 import type { KnackLook, KnackView } from "./look"
@@ -266,8 +266,9 @@ const create = (sparks: Sparks): KnackView => {
   const aiming = new Graphics()
   const vines = new Graphics()
   const swarm = createSwarm()
+  const lights = createLights()
   const before = new Container({
-    children: [vines, aiming, flying, swarm.view],
+    children: [vines, aiming, flying, swarm.view, lights.view],
   })
   const gauge = createGauge()
   const flowers = new Map<number, FlowerView>()
@@ -367,6 +368,45 @@ const create = (sparks: Sparks): KnackView => {
         sparks.glow(event, 190, PETAL[2])
         petals(18, 13, -3)
         break
+      case "light":
+        sparks.glow(event, 80, GLOW)
+        sparks.burst(event, { count: 3, colors: LIGHT, speed: 5, size: 13 })
+        break
+      case "full":
+        sparks.ring(event, 70, LIGHT)
+        sparks.glow(event, 150, GLOW)
+        break
+      case "full light":
+        blooms.bloom(event, 105, LIGHT)
+        sparks.glow(event, 200, GLOW)
+        sparks.burst(event, { count: 12, colors: LIGHT, speed: 11, size: 20 })
+        break
+      case "push":
+        sparks.ring(event, 78, LIGHT)
+        sparks.burst(event, { count: 6, colors: LIGHT, speed: 8, size: 15 })
+        break
+      case "split":
+      case "grow":
+        nearest(garden, event)?.press()
+        blooms.bloom(event, event.what === "split" ? 62 : 96, [
+          PETAL[2],
+          "#fff0c8",
+          PETAL[0],
+        ])
+        sparks.glow(event, 130, PETAL[2])
+        break
+      case "fade":
+        sparks.burst(event, { count: 4, colors: LIGHT, speed: 3, size: 12 })
+        break
+      case "left":
+        sparks.glow(event, 170, GLOW)
+        petals(8, 6, -3)
+        break
+      case "blink":
+        blooms.bloom(event, 110, [PETAL[0], PETAL[2], "#fff0c8"])
+        sparks.glow(event, 150, PETAL[2])
+        petals(8, 9, -3)
+        break
       case "spring":
         nearest(garden, event)?.press()
         petals(12, 9, -6)
@@ -460,11 +500,14 @@ const create = (sparks: Sparks): KnackView => {
       }
       drawSeeds(garden, alpha)
       swarm.draw(part)
+      lights.draw(run, garden.bolts, { x, y }, time + part, part)
       const lantern = { x: x + hero.facing * LANTERN.x, y: y - LANTERN.y }
       const mouths = garden.flowers.map(mouthOf)
       // The way home is another one only if there are two flowers or more.
       const home = mouths.length > 1 ? [lantern] : []
-      const stops = mouths.length > 0 ? [lantern, ...mouths, ...home] : []
+      // With her own staff they stay in, so there is no way to show.
+      const isShown = mouths.length > 0 && run.stats.ownAttack === null
+      const stops = isShown ? [lantern, ...mouths, ...home] : []
       drawThread(
         thread,
         stops,

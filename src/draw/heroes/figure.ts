@@ -728,6 +728,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const name = `cut ${run.hero.swings} ${cutting.cut}`
       const isNew = streakOf !== name
       if (run.hero.thrown) return
+      // The witch's staff only hits whoever she pushes. All else is thrown light.
+      const isCasting = run.stats.ownAttack === "foxglove"
+      if (isCasting && run.hero.struck.length === 0) return
       if (isNew) streaks.begin(glass.isThrust ? thrustLook : bladeLook)
       streakOf = name
       const isFar = cutting.cut % 2 === 1 && glass.farWeapon !== undefined

@@ -13,6 +13,10 @@ export type Plan = Readonly<{
   /** From which step on it holds the attack, and for how many. */
   attackAt: number
   attackFor: number
+  /** It holds the attack until all has gathered, and only then turns. */
+  gathers: boolean
+  /** It holds up for as long as it holds the attack. */
+  up: boolean
   dashAt: number
   castAt: number
 }>
@@ -27,6 +31,8 @@ export const plan = (what: Partial<Plan>): Plan => ({
   down: false,
   attackAt: NEVER,
   attackFor: 1,
+  gathers: false,
+  up: false,
   dashAt: NEVER,
   castAt: NEVER,
   ...what,
@@ -41,6 +47,36 @@ const held = [1, -1, 0].flatMap((way) =>
   HOLDS.map((attackFor) => plan({ way, attackAt: 0, attackFor })),
 )
 
+/** She throws small lights, or gathers a large one where she stands or on her way. */
+const casting = (): Plan[] =>
+  [1, -1]
+    .flatMap((way) => [
+      // As short as it can be, to look that way before she throws.
+      plan({ way, after: 0, turnAt: 2, attackAt: 1 }),
+      plan({ way: -way, after: way, turnAt: 16, attackAt: 17 }),
+      plan({ way: -way, after: way, turnAt: 30, attackAt: 31 }),
+      plan({ way, up: true, attackAt: 0, attackFor: 3 }),
+      plan({ way, after: 0, turnAt: 2, attackAt: 0, gathers: true }),
+      plan({ way, attackAt: 0, gathers: true }),
+      plan({ way: -way, after: way, attackAt: 0, gathers: true }),
+      plan({ way, jumpAt: 1, attackAt: 0, gathers: true }),
+      plan({ way: -way, after: way, jumpAt: 1, attackAt: 0, gathers: true }),
+    ])
+    .concat(
+      plan({ attackAt: 0, gathers: true }),
+      plan({ jumpAt: 1, attackAt: 0, gathers: true }),
+      plan({ up: true, attackAt: 0, attackFor: 3 }),
+      plan({ up: true, attackAt: 0, gathers: true }),
+      plan({ up: true, jumpAt: 1, attackAt: 10, attackFor: 3 }),
+    )
+
+const castingInAir = (): Plan[] =>
+  [1, 0, -1].flatMap((way) => [
+    plan({ way, up: true, jumpAt: 0, attackAt: 0, attackFor: 3 }),
+    plan({ way, down: true, attackAt: 0, attackFor: 12 }),
+    plan({ way, jumpAt: 0, attackAt: 0, gathers: true }),
+    plan({ way: -way, after: way, jumpAt: 0, attackAt: 0, gathers: true }),
+  ])
 const SIDES = [1, -1]
 /** He charges and strikes out of that, or tolls the bell. */
 const charges = SIDES.flatMap((way) => [
@@ -109,6 +145,7 @@ export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
   bellguard: { ground: guardOnGround, air: guardInAir },
+  foxglove: { ground: casting(), air: castingInAir() },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
   magpie: { ground: magpieOnGround, air: magpieInAir },
   miller: { ground: held, air: held },

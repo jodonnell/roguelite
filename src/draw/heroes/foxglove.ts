@@ -13,6 +13,11 @@ import {
   SWAP_STEPS,
   THROW_REST,
 } from "@/src/sim/heroes/knacks/foxglove"
+import {
+  gatherSteps,
+  isGathered,
+  wayOfLight,
+} from "@/src/sim/heroes/styles/foxglove"
 import type { Run } from "@/src/sim/state"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -115,9 +120,65 @@ const arriving: Change = {
   farLegTurn: 0.35,
 }
 
-const knack: Moves["knack"] = (run, { stride }) => {
+/** The staff is behind her, and her free hand holds what gathers there. */
+const gathering = (part: number, time: number, high: number): Change => ({
+  lean: -0.06 - part * 0.05,
+  tall: 1 - part * 0.05,
+  bodyY: 3 * part,
+  bodyTurn: -0.06 - 0.1 * high,
+  helmTurn: -0.14 * high,
+  ...hold(-34, -78 - part * 10, -1.95 + Math.sin(time * 0.3) * 0.03),
+  farHandX: 50 - Math.abs(high) * 22,
+  farHandY: -84 - high * 36,
+})
+/** The staff goes the way of the light, which is up, down or slanting. */
+const throwing = (across: number, along: number): Change => ({
+  lean: across * 0.06,
+  tall: along < 0 ? 1.08 : 0.96,
+  bodyTurn: along * 0.1,
+  helmTurn: along * 0.16,
+  ...hold(12 + across * 30, -78 + along * 26, Math.atan2(along, across)),
+  farHandX: -56,
+  farHandY: -76 + along * 20,
+})
+/** What a large light does to her. */
+const kicked: Change = {
+  lean: -0.2,
+  bodyX: -8,
+  bodyTurn: -0.12,
+  ...hold(30, -86, -0.3),
+  farHandX: -62,
+  farHandY: -104,
+}
+const KICK_STEPS = 9
+
+/** How she throws light, unless it goes straight ahead: that is a blow as any. */
+const casting: Moves["knack"] = (run, { time }) => {
+  const { hero, stats, rooms, at } = run
+  if (stats.ownAttack !== "foxglove" || hero.move !== "swing") return null
+  const way = wayOfLight(hero, rooms[at].grid)
+  const [across, along] = [Math.abs(way.x), way.y]
+  const cut = hero.moveSteps - stats.windup
+  if (hero.charge > 0 && cut < 0) {
+    const part = Math.min(1, hero.charge / gatherSteps(stats))
+    return aim("gathering", 8, easeOut, gathering(part, time, -along))
+  }
+  const isKicked = isGathered(hero, stats) && cut >= stats.active
+  if (isKicked && cut < stats.active + KICK_STEPS) {
+    return aim("kicked", 3, overshoot, kicked)
+  }
+  if (along === 0 || cut < 0 || cut >= stats.active) return null
+  return aim(`throwing ${hero.swings}`, 2, easeOut, throwing(across, along))
+}
+
+const knack: Moves["knack"] = (run, clock) => {
+  const { stride } = clock
   const garden = gardenOf(run)
   const { hero } = run
+  const isBlinking = hero.move === "dash" && run.stats.ownDash === "foxglove"
+  if (isBlinking) return aim("blinking", 4, overshoot, arriving)
+  const cast = casting(run, clock)
+  if (cast) return cast
   if (!garden || hero.move !== "free") return null
   const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
   const { nearLegX, nearLegY, nearLegTurn, farLegX, farLegY, farLegTurn } =
@@ -213,7 +274,7 @@ const moves: Partial<Moves> = {
           lean: 0.12,
           bodyX: 10,
           bodyTurn: 0.08,
-          ...hold(74, -74, -0.12),
+          ...hold(34, -74, -0.12),
           farHandX: -60,
           farHandY: -98,
           nearLegX: 30,
@@ -238,7 +299,7 @@ const moves: Partial<Moves> = {
           lean: 0.02,
           tall: 1.08,
           bodyX: 10,
-          ...hold(76, -98, -0.6 - Math.PI * 2),
+          ...hold(38, -98, -0.6 - Math.PI * 2),
           farHandX: -54,
           farHandY: -52,
           nearLegX: 14,

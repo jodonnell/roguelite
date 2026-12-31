@@ -10,6 +10,8 @@ import {
 } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { isGathered } from "@/src/sim/heroes/styles/foxglove"
+import type { Stats } from "@/src/sim/stats"
 import { boxOfProp } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper } from "@/src/sim/random"
@@ -21,6 +23,7 @@ import { canSew, fencerIn, sewAs } from "./grandmother"
 import { wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
+import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
@@ -147,21 +150,28 @@ const airJumps = WAYS.map((way) => plan({ way, jumpAt: 1 }))
 const GROUND_PLANS = onGround()
 const AIR_PLANS = inAir()
 
-const inputOf = (p: Plan, step: number, hero: Hero): Input => {
-  const now = step < p.turnAt ? p.way : p.after
+const inputOf = (p: Plan, step: number, hero: Hero, stats: Stats): Input => {
+  const isFull = hero.move === "swing" && isGathered(hero, stats)
+  const turns = p.gathers && p.turnAt === NEVER ? isFull : step >= p.turnAt
+  const now = turns ? p.after : p.way
+  const attackFor = p.gathers ? (isFull ? 0 : NEVER) : p.attackFor
   // Down is held to drop at once, and in a plunge only as it begins.
   const isPlunge = p.down && p.attackAt < NEVER
   return {
     ...NO_INPUT,
     left: now < 0,
     right: now > 0,
+    up:
+      p.up &&
+      step >= p.attackAt &&
+      (p.gathers || step <= p.attackAt + p.attackFor),
     jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
     down: p.down && (isPlunge ? step >= p.attackAt : step < 4),
     attack:
       step >= p.attackAt &&
-      step < p.attackAt + p.attackFor &&
+      step < p.attackAt + attackFor &&
       // What is held already can only be held on.
-      (p.attackFor > 1 || !hero.held.attack),
+      (attackFor > 1 || !hero.held.attack),
     dash: step === p.dashAt,
     spell: step === p.castAt,
   }
@@ -296,6 +306,12 @@ export const createBot = (
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box) => {
     const { reach } = run.stats
+    if (run.stats.ownAttack === "foxglove") {
+      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
+        goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
+      )
+      return
+    }
     ways.spots.forEach(({ x, y, rise }, spot) => {
       const aside = Math.max(box.left - x, x - box.right, 0)
       if (aside > reach - 30) return
@@ -387,6 +403,7 @@ export const createBot = (
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
+    const lights = lightsIn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = roomNow()
@@ -424,17 +441,23 @@ export const createBot = (
       box: Box,
       plain: number,
       t: number,
-      how: "swing" | "plunge",
-      { isMighty, stopAt }: Partial<ReturnType<typeof weightOf>> = {},
+      how: "swing" | "plunge" | "knack",
+      {
+        isMighty,
+        stopAt,
+        struck: known = hero.struck,
+        stops = true,
+      }: Partial<ReturnType<typeof weightOf>> &
+        Readonly<{ struck?: number[]; stops?: boolean }> = {},
     ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
       const damage = plain * might
       const sight = seen[Math.min(t, seen.length - 1)]
       for (const foe of sight?.foes ?? []) {
-        if (hero.struck.includes(foe.id)) continue
+        if (known.includes(foe.id)) continue
         if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
-        hero.struck.push(foe.id)
+        known.push(foe.id)
         hasHit = true
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
@@ -460,7 +483,8 @@ export const createBot = (
         if (isAnswer) worth += ANSWER_WORTH * soon
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
-        const isTickle = acrobat?.isTickle(edge) ?? fencer?.isTickle(foe)
+        const isTickle =
+          !stops || (acrobat?.isTickle(edge) ?? fencer?.isTickle(foe))
         if (health <= dealt) calm.set(foe.id, 1e9)
         else if (kind.weight < 5 && !isTickle)
           calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))
@@ -468,7 +492,7 @@ export const createBot = (
       const clapper = sight?.shots.find(
         (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
       )
-      if (clapper && !hasRung) {
+      if (clapper && stops && !hasRung) {
         hasRung = true
         worth += CLAPPER_WORTH * (1 - t / 130)
       }
@@ -490,9 +514,8 @@ export const createBot = (
       }
       for (const prop of props) {
         const id = prop.id
-        if (hero.struck.includes(id) || !overlaps(box, boxOfProp(prop)))
-          continue
-        hero.struck.push(id)
+        if (known.includes(id) || !overlaps(box, boxOfProp(prop))) continue
+        known.push(id)
         hasHit = true
         worth += 2 * (1 - t / 130)
       }
@@ -505,7 +528,7 @@ export const createBot = (
       bell?.step(t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
       const wasGrounded = hero.isGrounded
-      stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      stepHero(hero, stats, inputOf(p, t, hero, stats), grid, events)
       // Furniture holds it too, as far as it stays where it is.
       if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
@@ -544,6 +567,11 @@ export const createBot = (
       if (weight.blow) {
         hitIn(weight.blow.box, weight.blow.damage, t, "swing", weight)
       }
+      lights?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [], (one) =>
+        hitIn(one.box, one.damage, t, "knack", one),
+      )
+      if (lights && t === p.castAt)
+        worth += plantWorth(run, hero, seen[0]?.foes)
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,
@@ -604,9 +632,13 @@ export const createBot = (
       ) {
         hurt(SPIKES_DAMAGE, t, false)
       }
-      // It thinks a blow that is held back through to its end.
-      const isHeld = p.attackFor > 1 && hero.move === "swing"
+      // It thinks a blow that is held back, or a light that gathers, through to its end.
+      const isHeld = (p.gathers || p.attackFor > 1) && hero.move === "swing"
       if (t >= LOOKAHEAD && hero.isGrounded && !isHeld) break
+    }
+    // What it has thrown flies on.
+    for (let on = t; lights?.isFlying() && on < t + LONGEST; on += 1) {
+      lights.fly((one) => hitIn(one.box, one.damage, on, "knack", one))
     }
     // Whoever has seen it knows by now that a wall catches its claw.
     const [crab] = seen[0]?.foes ?? []
@@ -682,6 +714,7 @@ export const createBot = (
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),
+      ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
     const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]
     const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]
@@ -719,7 +752,7 @@ export const createBot = (
       const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
       if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))
         think()
-      const input = inputOf(now, since, hero)
+      const input = inputOf(now, since, hero, run.stats)
       since += 1
       thinkIn -= 1
       return wantsKnack(run) ? { ...input, spell: !hero.held.spell } : input

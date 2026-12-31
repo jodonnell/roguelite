@@ -391,6 +391,9 @@ const createRunListener = () => {
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
+      // The witch hardly moves her staff: what comes out of it is heard instead.
+      const isCast = run.stats.ownAttack === "foxglove"
+      if (event.type === "swing" && isCast) continue
       if (event.type === "swing" && canHoldBack(run)) {
         isHeldBack = true
         continue

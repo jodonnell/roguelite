@@ -199,6 +199,8 @@ describe.each(names)("the %s", (name) => {
     const { hero } = run
     const step = (attack: boolean) => {
       play(run, { attack }, 1)
+      // The staff of the witch leaves light only when it hits somebody.
+      hero.struck = [1]
       figure.step(run)
     }
     // The light of the first swing gets as far as its blade.
