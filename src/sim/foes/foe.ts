@@ -145,8 +145,6 @@ export type FoeKind = Readonly<{
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
   feels?: (foe: Foe, run: Run, blow: Felt) => void
-  /** What part of a blow gets through to it now, if not all of it. */
-  yields?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

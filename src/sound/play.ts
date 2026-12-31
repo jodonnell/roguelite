@@ -17,6 +17,7 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
+import { FIGHTS, warnOf } from "./fights"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -192,6 +193,7 @@ const SOUNDS: {
     tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
     noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
   },
+  ...FIGHTS,
   knock(synth, { isHit }) {
     if (!isHit) {
       // It rattles where it is: twice, and hardly to be heard.
@@ -207,7 +209,8 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth, { piece }) {
+  furniture(synth, { piece, what }) {
+    if (what === "warns" && warnOf(synth, piece)) return
     if (piece === "bedsheet") {
       // Wet linen flaps.
       noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })

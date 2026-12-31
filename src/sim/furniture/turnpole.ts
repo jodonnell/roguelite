@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
+import { smooth } from "@/src/sim/smooth"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** How high its seats are, and on which side of it: they turn together. */
@@ -13,8 +14,6 @@ export const REACH = 190
 export const SEAT_HALF = 78
 const POLE_HALF = 18
 const TURN_STEPS = 62
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** It stands between two cells, as rooms have no middle one. */
 export const axisOf = ({ x }: Piece) => x + CELL / 2
