@@ -65,6 +65,19 @@ describe("the pancake that must be caught", () => {
     expect(panOf(run).cake?.x).toBeCloseTo(there?.x ?? 0, -1)
   })
 
+  it("falls through a ledge over the head of whoever waits below", () => {
+    const roofed = EMPTY.replace(/(#\.+#\n){3}(#\.+@)/, (rows) =>
+      rows.replace(/#\.+#\n/, `#${"-".repeat(28)}#\n`),
+    )
+    const run = wield("pancake", roofed)
+    toss(run, { up: true })
+    const events = playUntil(run, (now) => {
+      goUnder(now)
+      return isIn(now) || !!panOf(now).cake?.isDown
+    })
+    expect(whats(events)).toContain("caught")
+  })
+
   it("is picked up again, or makes room for a new one", () => {
     const run = wield("pancake", EMPTY)
     toss(run)

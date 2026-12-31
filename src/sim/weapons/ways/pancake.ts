@@ -7,7 +7,7 @@ import {
   overlaps,
 } from "@/src/sim/body"
 import { floorUnder } from "@/src/sim/finds/harm"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { swingPhase } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
@@ -106,11 +106,17 @@ const fly = (cake: Pick<Cake, "x" | "y" | "vx" | "vy">) => {
   cake.y += cake.vy
 }
 
-/** The floor that it would fall on in its next step. */
+/**
+ * The floor that it would fall on in its next step. Ledges over the hero let it
+ * through, or it would lie where nobody can catch it.
+ */
 const floorBelow = (run: Run, { x, y, vy }: Pick<Cake, "x" | "y" | "vy">) => {
   if (vy <= 0) return null
-  const floor = floorUnder(run.rooms[run.at].grid, x, y - CELL / 2)
-  return floor !== null && y + vy >= floor ? floor : null
+  const { grid } = run.rooms[run.at]
+  const floor = floorUnder(grid, x, y - CELL / 2)
+  if (floor === null || y + vy < floor) return null
+  const cell = cellAt(grid, Math.floor(x / CELL), Math.floor(floor / CELL))
+  return isThin(cell) && floor < run.hero.y - CELL / 2 ? null : floor
 }
 
 const hitAll = (state: PancakeCraft, run: Run, cake: Cake): boolean => {
