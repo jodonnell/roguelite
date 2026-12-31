@@ -14,8 +14,8 @@ import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { NO_LEAD } from "./pieces"
 
-const SHELL = "#b02c64"
-const SHELL_LIGHT = "#ff8038"
+const SHELL = "#94204e"
+const SHELL_LIGHT = "#f0603c"
 const SHELL_DEEP = "#5c0c44"
 const PLUM = "#4c2a86"
 const WAX = "#f4dcae"
@@ -204,7 +204,7 @@ export const candleback: FoeGlass = {
               wash(
                 [-60, -84, -20, -100, 30, -96, 56, -76],
                 34,
-                0.32,
+                0.22,
                 "#ff8a3a",
               ),
               ...between(
