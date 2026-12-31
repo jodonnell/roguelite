@@ -1,0 +1,180 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: foes</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>foes</h1>
+<audio controls src="foes.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="0.88">battledore idle</button>
+<button data-from="0.91" data-to="2.34">battledore  windup</button>
+<button data-from="2.37" data-to="3.36">battledore  strike</button>
+<button data-from="3.39" data-to="4.35">battledore  rest</button>
+<button data-from="4.38" data-to="5.28">battledore return windup</button>
+<button data-from="5.31" data-to="6.25">battledore return strike</button>
+<button data-from="6.28" data-to="7.25">battledore return rest</button>
+<button data-from="7.28" data-to="8.19">battledore hit</button>
+<button data-from="8.22" data-to="9.40">battledore fell</button>
+<button data-from="9.43" data-to="10.09">biter idle</button>
+<button data-from="10.12" data-to="11.53">biter  windup</button>
+<button data-from="11.56" data-to="12.45">biter  strike</button>
+<button data-from="12.48" data-to="13.14">biter  rest</button>
+<button data-from="13.17" data-to="14.14">biter hit</button>
+<button data-from="14.17" data-to="15.20">biter fell</button>
+<button data-from="15.23" data-to="15.90">buttress idle</button>
+<button data-from="15.93" data-to="17.26">buttress  windup</button>
+<button data-from="17.29" data-to="18.56">buttress  strike</button>
+<button data-from="18.59" data-to="20.46">buttress  rest</button>
+<button data-from="20.49" data-to="21.43">buttress hit</button>
+<button data-from="21.46" data-to="22.52">buttress fell</button>
+<button data-from="22.55" data-to="23.21">candleback idle</button>
+<button data-from="23.24" data-to="24.51">candleback  windup</button>
+<button data-from="24.54" data-to="25.74">candleback  strike</button>
+<button data-from="25.77" data-to="26.43">candleback  rest</button>
+<button data-from="26.46" data-to="27.40">candleback hit</button>
+<button data-from="27.43" data-to="28.46">candleback fell</button>
+<button data-from="28.49" data-to="29.48">cousin idle</button>
+<button data-from="29.51" data-to="30.90">cousin  windup</button>
+<button data-from="30.93" data-to="31.89">cousin  strike</button>
+<button data-from="31.92" data-to="32.84">cousin  rest</button>
+<button data-from="32.87" data-to="33.76">cousin hit</button>
+<button data-from="33.79" data-to="35.08">cousin fell</button>
+<button data-from="35.11" data-to="35.78">dandelord idle</button>
+<button data-from="35.81" data-to="37.35">dandelord  windup</button>
+<button data-from="37.38" data-to="38.32">dandelord  strike</button>
+<button data-from="38.35" data-to="39.50">dandelord  rest</button>
+<button data-from="39.53" data-to="40.47">dandelord hit</button>
+<button data-from="40.50" data-to="41.61">dandelord fell</button>
+<button data-from="41.64" data-to="42.30">crumbailiff idle</button>
+<button data-from="42.33" data-to="43.71">crumbailiff roll windup</button>
+<button data-from="43.74" data-to="45.66">crumbailiff roll strike</button>
+<button data-from="45.69" data-to="46.35">crumbailiff roll rest</button>
+<button data-from="46.38" data-to="47.40">crumbailiff hit</button>
+<button data-from="47.43" data-to="48.51">crumbailiff fell</button>
+<button data-from="48.54" data-to="49.20">dingle idle</button>
+<button data-from="49.23" data-to="51.08">dingle  windup</button>
+<button data-from="51.11" data-to="51.77">dingle  strike</button>
+<button data-from="51.80" data-to="52.46">dingle  rest</button>
+<button data-from="52.49" data-to="53.53">dingle hit</button>
+<button data-from="53.56" data-to="54.61">dingle fell</button>
+<button data-from="54.64" data-to="55.31">eavesdropper idle</button>
+<button data-from="55.34" data-to="56.84">eavesdropper  windup</button>
+<button data-from="56.87" data-to="57.85">eavesdropper  strike</button>
+<button data-from="57.88" data-to="58.55">eavesdropper  rest</button>
+<button data-from="58.58" data-to="59.40">eavesdropper hit</button>
+<button data-from="59.43" data-to="60.56">eavesdropper fell</button>
+<button data-from="60.59" data-to="62.04">glimmer idle</button>
+<button data-from="62.07" data-to="64.10">glimmer  windup</button>
+<button data-from="64.13" data-to="65.08">glimmer  strike</button>
+<button data-from="65.11" data-to="65.77">glimmer  rest</button>
+<button data-from="65.80" data-to="66.74">glimmer hit</button>
+<button data-from="66.77" data-to="67.83">glimmer fell</button>
+<button data-from="67.86" data-to="69.91">fortywink idle</button>
+<button data-from="69.94" data-to="71.61">fortywink  windup</button>
+<button data-from="71.64" data-to="73.39">fortywink  strike</button>
+<button data-from="73.42" data-to="74.59">fortywink  rest</button>
+<button data-from="74.62" data-to="75.49">fortywink hit</button>
+<button data-from="75.52" data-to="76.61">fortywink fell</button>
+<button data-from="76.64" data-to="77.30">gavelkind idle</button>
+<button data-from="77.33" data-to="79.01">gavelkind  windup</button>
+<button data-from="79.04" data-to="80.08">gavelkind  strike</button>
+<button data-from="80.11" data-to="82.16">gavelkind  rest</button>
+<button data-from="82.19" data-to="83.07">gavelkind hit</button>
+<button data-from="83.10" data-to="84.25">gavelkind fell</button>
+<button data-from="84.28" data-to="84.94">leaflet idle</button>
+<button data-from="84.97" data-to="86.26">leaflet  windup</button>
+<button data-from="86.29" data-to="87.11">leaflet  strike</button>
+<button data-from="87.14" data-to="88.09">leaflet  rest</button>
+<button data-from="88.12" data-to="88.99">leaflet hit</button>
+<button data-from="89.02" data-to="90.05">leaflet fell</button>
+<button data-from="90.08" data-to="90.74">lonesole idle</button>
+<button data-from="90.77" data-to="92.16">lonesole  windup</button>
+<button data-from="92.19" data-to="93.13">lonesole  strike</button>
+<button data-from="93.16" data-to="94.03">lonesole  rest</button>
+<button data-from="94.06" data-to="94.96">lonesole hit</button>
+<button data-from="94.99" data-to="96.09">lonesole fell</button>
+<button data-from="96.12" data-to="98.39">moonbob idle</button>
+<button data-from="98.42" data-to="100.12">moonbob  windup</button>
+<button data-from="100.15" data-to="102.95">moonbob  strike</button>
+<button data-from="102.98" data-to="105.53">moonbob  rest</button>
+<button data-from="105.56" data-to="106.59">moonbob hit</button>
+<button data-from="106.62" data-to="107.79">moonbob fell</button>
+<button data-from="107.82" data-to="108.49">omnibus idle</button>
+<button data-from="108.52" data-to="109.81">omnibus  windup</button>
+<button data-from="109.84" data-to="110.99">omnibus  strike</button>
+<button data-from="111.02" data-to="112.00">omnibus  rest</button>
+<button data-from="112.03" data-to="112.91">omnibus hit</button>
+<button data-from="112.94" data-to="114.09">omnibus fell</button>
+<button data-from="114.12" data-to="114.78">overdue idle</button>
+<button data-from="114.81" data-to="116.24">overdue  windup</button>
+<button data-from="116.27" data-to="117.61">overdue  strike</button>
+<button data-from="117.64" data-to="118.30">overdue  rest</button>
+<button data-from="118.33" data-to="119.27">overdue hit</button>
+<button data-from="119.30" data-to="120.47">overdue fell</button>
+<button data-from="120.50" data-to="121.17">pewter idle</button>
+<button data-from="121.20" data-to="122.63">pewter  windup</button>
+<button data-from="122.66" data-to="123.76">pewter  strike</button>
+<button data-from="123.79" data-to="125.87">pewter  rest</button>
+<button data-from="125.90" data-to="126.93">pewter hit</button>
+<button data-from="126.96" data-to="128.18">pewter fell</button>
+<button data-from="128.21" data-to="128.88">puddlewick idle</button>
+<button data-from="128.91" data-to="130.43">puddlewick  windup</button>
+<button data-from="130.46" data-to="131.40">puddlewick  strike</button>
+<button data-from="131.43" data-to="132.09">puddlewick  rest</button>
+<button data-from="132.12" data-to="133.02">puddlewick hit</button>
+<button data-from="133.05" data-to="134.08">puddlewick fell</button>
+<button data-from="134.11" data-to="134.78">slipsmith idle</button>
+<button data-from="134.81" data-to="136.21">slipsmith oil windup</button>
+<button data-from="136.24" data-to="137.14">slipsmith oil strike</button>
+<button data-from="137.17" data-to="137.83">slipsmith oil rest</button>
+<button data-from="137.86" data-to="139.22">slipsmith squirt windup</button>
+<button data-from="139.25" data-to="140.28">slipsmith squirt strike</button>
+<button data-from="140.31" data-to="140.98">slipsmith squirt rest</button>
+<button data-from="141.01" data-to="141.97">slipsmith hit</button>
+<button data-from="142.00" data-to="143.17">slipsmith fell</button>
+<button data-from="143.20" data-to="143.87">sloshpot idle</button>
+<button data-from="143.90" data-to="145.33">sloshpot  windup</button>
+<button data-from="145.36" data-to="146.27">sloshpot  strike</button>
+<button data-from="146.30" data-to="146.97">sloshpot  rest</button>
+<button data-from="147.00" data-to="147.96">sloshpot hit</button>
+<button data-from="147.99" data-to="149.05">sloshpot fell</button>
+<button data-from="149.08" data-to="149.74">tapewyrm idle</button>
+<button data-from="149.77" data-to="151.34">tapewyrm  windup</button>
+<button data-from="151.37" data-to="152.31">tapewyrm  strike</button>
+<button data-from="152.34" data-to="153.01">tapewyrm  rest</button>
+<button data-from="153.04" data-to="154.19">tapewyrm reel windup</button>
+<button data-from="154.22" data-to="155.18">tapewyrm reel strike</button>
+<button data-from="155.21" data-to="155.87">tapewyrm reel rest</button>
+<button data-from="155.90" data-to="156.82">tapewyrm hit</button>
+<button data-from="156.85" data-to="161.82">tapewyrm fell</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

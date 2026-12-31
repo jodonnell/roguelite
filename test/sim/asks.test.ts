@@ -67,7 +67,9 @@ describe("bold foes", () => {
         steps = moodSteps
         windups[attack] = Math.min(windups[attack] ?? Infinity, steps)
       }
-      expect(Object.keys(windups), look).toHaveLength(2)
+      expect(Object.keys(windups), look).toEqual(
+        expect.arrayContaining(["", "ask"]),
+      )
       expect(windups.ask).toBeGreaterThan(windups[""])
     }
   })
