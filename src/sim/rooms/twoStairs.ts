@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** A weather house in a shaft: up on his side when it rains, and on hers in the sun. */
 export const twoStairs: RoomTemplate = {
   kind: "hall",
+  hasNoWayHome: true,
   name: "The Weather House",
   tale: "He comes out for the rain, and she for the sun. They last met at their wedding.",
   furniture: { 1: "weatherPair", 2: "windChime" },

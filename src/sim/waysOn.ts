@@ -75,3 +75,42 @@ const hasGoodEnds = (castle: Castle) => {
 
 export const showsWayOn = (castle: Castle) =>
   hasClearStart(castle) && hasGoodEnds(castle)
+
+/** How many doors each room is away from this one. */
+const doorsFrom = ({ rooms: all }: Castle, from: number) => {
+  const found = new Map([[from, 0]])
+  for (const [room, far] of found) {
+    for (const { to } of all[room].exits) {
+      if (!found.has(to)) found.set(to, far + 1)
+    }
+  }
+  return found
+}
+
+/**
+ * The halls that nobody comes through who goes straight to the lord, and that aren't
+ * right before his. Those that aren't beside the start come first.
+ */
+export const sideHalls = (castle: Castle): number[] => {
+  const { start, boss, lodger, rooms: all } = castle
+  const [fromStart, toBoss] = [
+    doorsFrom(castle, start),
+    doorsFrom(castle, boss),
+  ]
+  const awayOf = (room: number) => fromStart.get(room) ?? Infinity
+  const straight = awayOf(boss)
+  return all
+    .flatMap((_, room) => {
+      const { kind, hasNoWayHome } = templateOf(castle, room)
+      const left = toBoss.get(room) ?? Infinity
+      const isAside = awayOf(room) + left > straight
+      const isGood =
+        kind === "hall" &&
+        !hasNoWayHome &&
+        room !== lodger &&
+        left > 1 &&
+        isAside
+      return isGood ? [room] : []
+    })
+    .sort((a, b) => Number(awayOf(b) > 1) - Number(awayOf(a) > 1))
+}

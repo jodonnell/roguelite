@@ -14,7 +14,7 @@ import {
   type Side,
   wayOf,
 } from "./rooms/template"
-import { showsWayOn } from "./waysOn"
+import { showsWayOn, sideHalls } from "./waysOn"
 
 /**
  * The halls of a part take up about this many screens, however large each is. It is as
@@ -39,7 +39,15 @@ const GROWS_FROM = 4
 /** So often a castle is tried with the same halls, before it gets others. */
 const TRIES = 40
 /** And so often with others, before it takes some that were there before. */
-const ROUNDS = 10
+const ROUNDS = 12
+/** One in this many castles may have the only hall aside of the way beside the start. */
+const BESIDE_START_ODDS = 4
+/**
+ * Where there is much beside the way, the way itself is short. So of those castles whose
+ * lord is only this far off, in screens, one in so many is taken, and none if he is nearer.
+ */
+const SHORT = 5
+const SHORT_ODDS = 3
 /** One in this many pairs of doors that meet is open, for a way round. */
 const SHORTCUT_ODDS = 2
 
@@ -538,6 +546,19 @@ export const arrange = (spots: readonly Spot[]): Castle => {
   return finish(places)
 }
 
+/** Whether there is a hall aside of the way to the lord, for the way home. */
+const hasSideHall = (keeper: Keeper, castle: Castle) => {
+  const [first] = sideHalls(castle)
+  if (first === undefined) return false
+  const { away } = castle.rooms[castle.boss]
+  if (away < SHORT) return false
+  if (away === SHORT && draw(keeper, SHORT_ODDS) > 0) return false
+  const isBeside = castle.rooms[castle.start].exits.some(
+    ({ to }) => to === first,
+  )
+  return !isBeside || draw(keeper, BESIDE_START_ODDS) === 0
+}
+
 const tryCastle = (
   keeper: Keeper,
   open: readonly Template[],
@@ -546,7 +567,9 @@ const tryCastle = (
 ): Castle | null => {
   const laidOut = layOut(keeper, open, queue, wishes)
   const castle = laidOut && finish(laidOut.places, undefined, laidOut.lodger)
-  return castle && showsWayOn(castle) ? castle : null
+  return castle && showsWayOn(castle) && hasSideHall(keeper, castle)
+    ? castle
+    : null
 }
 
 export const buildCastle = (
