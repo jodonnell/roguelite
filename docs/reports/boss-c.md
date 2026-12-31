@@ -40,18 +40,19 @@ sings, as it was free there.
 
 ## What was measured
 
-`npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. "Before" is the pair of the second round.
+`npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. "Before" is the pair of the second round,
+on the main of that day. The other bosses are as they are after their own third rounds.
 
 | who plays | gold spent | tollcrab: won | Eiderdowager: won | pair before: won | pair now: won | seconds of a won fight, before | now |
 | --------- | ---------- | ------------- | ----------------- | ---------------- | ------------- | ------------------------------ | --- |
-| decent    | 0          | 5%            | 28%               | 0%               | 13%           | -                              | 40  |
-| decent    | 700        | 13%           | 35%               | 18%              | 45%           | 69                             | 44  |
-| decent    | 2500       | 25%           | 48%               | 38%              | 68%           | 48                             | 39  |
-| decent    | 8000       | 63%           | 95%               | 70%              | 95%           | 45                             | 35  |
+| decent    | 0          | 25%           | 10%               | 0%               | 23%           | -                              | 42  |
+| decent    | 700        | 55%           | 28%               | 18%              | 48%           | 69                             | 45  |
+| decent    | 2500       | 75%           | 35%               | 38%              | 55%           | 48                             | 42  |
+| decent    | 8000       | 98%           | 80%               | 70%              | 85%           | 45                             | 32  |
 | mashing   | 0          | 0%            | 0%                | 0%               | 0%            | -                              | -   |
 | mashing   | 700        | 0%            | 0%                | 0%               | 0%            | -                              | -   |
-| mashing   | 2500       | 0%            | 3%                | 0%               | 0%            | -                              | -   |
-| mashing   | 8000       | 0%            | 13%               | 5%               | 3%            | -                              | 122 |
+| mashing   | 2500       | 0%            | 0%                | 0%               | 0%            | -                              | -   |
+| mashing   | 8000       | 3%            | 25%               | 5%               | 8%            | 197                            | 90  |
 
 How long a decent player goes without a chance for a full blow, in the longest such wait of each fight:
 
@@ -63,15 +64,13 @@ How long a decent player goes without a chance for a full blow, in the longest s
 Before, nothing at all could be done in that time. Now a muffled blow still can. What is left of the wait are the wind-ups of
 the chord and the skylark, and the start of her topple.
 
-**Without upgrades and unhit:** the careful bot does it with each hero. The tests hold that, on the hardest part for four of them.
+**Without upgrades and unhit:** the careful bot does it with each hero, in 86 to 182 seconds. The tests hold that, on the hardest part for four of them.
 
 ## Weak
 
 - No person has played this round. The bots know every answer from the start, and a person has to find them.
-- With some gold it is still easier than the other two bosses, most of all at 700 and 2500. Harder numbers would mend that, and
-  those are what the user didn't want. `MUFFLED` in `duet.ts` is the first thing to turn.
 - The foxglove seldom wins before the most expensive upgrades, and the miller often wins without any. It is alike with the Eiderdowager.
-- With 8000 gold a won fight takes 35 seconds, less than was asked for.
+- With 8000 gold a won fight takes 32 seconds, less than was asked for. It is alike with the other two.
 - Four tests of champions failed once, in one of about ten full runs, just after main was merged: `slopes.test.ts` and
   `knacks/champions.test.ts`, all with the leaflet. They passed ever after, alone and shuffled, and I didn't find out why. Files in
   `test/sim` share a process, so one may leave something behind for another.
@@ -100,8 +99,10 @@ the chord and the skylark, and the start of her topple.
 
 In the third round:
 
-- `foe.ts` and `hurt.ts`: a foe can have a `counter` (what stops it, and what then happens) and `muffles` (what part of a blow counts).
-  Nobody else has either, so nothing changes for others.
+- `foe.ts` and `hurt.ts`: a foe can have a `counter`: what stops it, and what then happens. `yields`, which the tollcrab has too, is told
+  the kind of a blow. A blow that is held off so now looks small, **with the tollcrab as well**.
+- `test/bot/measure.ts`: on the newest main nothing was bought in `npm run balance`, as upgrades only open to a family with some
+  heirs. So all its rows were without upgrades. It shops for an old family now. Numbers from between the two are wrong.
 - `shotWays.ts`, `stepShots.ts`: her notes can be sent back, as the balls could.
 - `flour.ts`, `tug.ts`, `grandmother.ts`, `foxglove.ts`, `startle.ts`: the moments of the knacks.
 - `effects/hits.ts`, `foes.ts`, `play.ts`: muffled blows, and the events `flat` and `wary`.
