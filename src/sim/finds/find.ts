@@ -1,6 +1,7 @@
 import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
+import type { HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import type { FindName } from "./index"
 import type { Theme } from "./themes"
@@ -21,6 +22,10 @@ export type Find = Readonly<{
   more?: string
   /** The direction that it takes a run into, together with others. */
   theme: Theme
+  /** Only this hero is offered it, as it changes what its knack does. */
+  hero?: HeroName
+  /** Whoever has it is offered no other of this kind. */
+  isSole?: boolean
   /** Does something once, when it is found. */
   found?: (run: Run) => void
   /** Does something when this happens. `isOwn` says that no find did it. */

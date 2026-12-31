@@ -5,6 +5,7 @@ import { oiled, slips } from "../foes/slipsmith"
 import { trill } from "../foes/dingle"
 import { championSounds } from "../champions"
 import { SHOTS } from "../shots"
+import { breakDown } from "../breaks"
 import { playCrit } from "../finds"
 import { comeToGrief, crackOpen } from "../foes/tollcrab"
 import { hits } from "../heroes/moves"
@@ -49,8 +50,10 @@ export const soundsOfFoes: Sounds = {
     noise(synth, { from: 1700, to: 500, ...burst })
     const pop = { after: 0.03, length: 0.2, loud: 0.24 }
     tone(synth, { type: "triangle", from: 520, to: 1250, ...pop })
-    tinkle(later(synth, 0.05), 5, 0.06)
-    voiceOf(kind).fell?.(synth)
+    tinkle(later(synth, 0.05), 3, 0.05)
+    const { fell } = voiceOf(kind)
+    breakDown(synth, kind, !!fell)
+    fell?.(synth)
   },
   antic: (synth, { foe, what }) => voiceOf(foe).antics?.[what]?.(synth),
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),

@@ -33,6 +33,8 @@ export type WeaponLook = Readonly<{
   /** How it is swung. */
   swings: Moves["swings"]
   highSwing?: Moves["highSwing"]
+  /** It guards the hero as it is drawn back, so it is seen there in each blow of its own. */
+  guardsAs?: Change
   /** How it is carried, where that is not as the hero's own weapon is. */
   carried?: Readonly<{ standing?: Change; moving?: Change }>
   /** How it is held just now, if not as ever. */
@@ -96,12 +98,18 @@ const holding = (
     swings,
     highSwing,
     carried,
+    guardsAs,
     heldAs,
     stages,
   }: WeaponLook,
   arm: number,
 ): HeroGlass => {
   const own: Moves = { ...MOVES, ...hero.moves }
+  const { swingOf } = own
+  const guarding: Moves["swingOf"] = (run) => {
+    const swing = swingOf?.(run)
+    return swing ? { ...swing, windup: { ...swing.windup, ...guardsAs } } : null
+  }
   const thick = Math.max(
     ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 1)),
   )
@@ -113,6 +121,7 @@ const holding = (
     dashing: { ...own.dashing, ...carried?.moving },
     swings,
     highSwing,
+    swingOf: guardsAs ? guarding : swingOf,
     plungeWindup: {
       ...own.plungeWindup,
       ...pointDown(8, PLUNGE_UNDER - 56, long),

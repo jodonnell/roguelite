@@ -1,4 +1,4 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { isStoneAt } from "@/src/sim/grid"
 import type { Blow, Harm } from "@/src/sim/heroes/knacks/knack"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
@@ -65,35 +65,51 @@ export const canLetIn = (
 export const letIn = (state: DoorwardKnack, run: Run, foe: Foe) => {
   // It may have fallen by the blow itself.
   if (foe.health <= 0) return
-  const { hero, stats } = run
+  const { hero } = run
   tell(run, "let in", 0, { x: foe.x, y: hero.y })
   const at = outBehind(run)
   Object.assign(foe, { ...at, wasX: at.x, wasY: at.y })
-  foe.vx = -hero.facing * OUT_SPEED
+  sendOut(state, run, foe, hero.facing > 0 ? -1 : 1)
+}
+
+/** Out it flies, over whoever is there. */
+export const sendOut = (
+  state: DoorwardKnack,
+  run: Run,
+  foe: Foe,
+  way: Direction,
+  carried = 0,
+) => {
+  foe.vx = way * OUT_SPEED
   foe.vy = -OUT_RISE
   foe.isGrounded = false
   foe.stunSteps = Math.max(foe.stunSteps, GUEST_STEPS)
   foe.dazedSteps = Math.max(foe.dazedSteps, LOST_STEPS)
-  state.guest = {
+  state.guests = state.guests.filter((guest) => guest.foe !== foe.id)
+  state.guests.push({
     foe: foe.id,
     steps: 0,
-    damage: stats.damage * GUEST_DAMAGE,
+    carried,
+    damage: run.stats.damage * GUEST_DAMAGE,
     struck: [foe.id],
-  }
-  tell(run, "let out", 0.1, at)
+  })
+  tell(run, "let out", 0.1, foe)
 }
 
 /** On its way out it falls over whoever is there. */
-export const stepGuest = (state: DoorwardKnack, run: Run) => {
-  const { guest } = state
+export const stepGuests = (state: DoorwardKnack, run: Run) => {
+  if (state.guests.length === 0) return
+  state.guests = state.guests.filter((guest) => stepGuest(run, guest))
+}
+
+/** Tells whether it still flies. */
+const stepGuest = (run: Run, guest: DoorwardKnack["guests"][number]) => {
   const { foes } = run.rooms[run.at]
-  const foe = foes.find(({ id }) => id === guest?.foe)
-  if (!guest || !foe || guest.steps >= GUEST_STEPS) {
-    state.guest = null
-    return
-  }
+  const foe = foes.find(({ id }) => id === guest.foe)
+  if (!foe || guest.steps >= GUEST_STEPS) return false
   guest.steps += 1
   const way = foe.vx < 0 ? -1 : 1
+  if (guest.steps <= guest.carried && !foe.hitWall) foe.vx = way * OUT_SPEED
   const box = boxOf(foe)
   for (const other of foes) {
     if (guest.struck.includes(other.id) || !overlaps(box, boxOf(other))) {
@@ -102,6 +118,7 @@ export const stepGuest = (state: DoorwardKnack, run: Run) => {
     guest.struck.push(other.id)
     hurtFoe(run, other, guest.damage, way, { kind: "knack" })
   }
+  return true
 }
 
 /** Shots go in as well, and fly on behind him. They are his guests now. */
