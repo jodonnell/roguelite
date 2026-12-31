@@ -73,6 +73,32 @@ describe("Somebody's Husband", () => {
     expect(run.hero.health).toBeLessThan(health)
   })
 
+  describe("on what comes after gold", () => {
+    const told = (options: Parameters<typeof meet>[1], isBeaten = false) => {
+      const { run } = meet("husband", options)
+      if (run.hunter) run.hunter.isBeaten = isBeaten
+      answer(run, "worth")
+      return { run, said: listen(run).said }
+    }
+
+    it("tells a tale once in a castle, and another to the next heir", () => {
+      const { run, said } = told({ isHunted: true })
+      expect(said.length).toBeGreaterThan(1)
+      expect(listen(run).said).toHaveLength(1)
+      const memory = { met: 1 }
+      expect(told({ isHunted: true, memory }).said).not.toEqual(said)
+    })
+
+    it("has heard at once if it was beaten", () => {
+      const { said } = told({ isHunted: true })
+      expect(told({ isHunted: true }, true).said).not.toEqual(said)
+    })
+
+    it("says nothing of it where it isn't", () => {
+      expect(told({}).said).toHaveLength(1)
+    })
+  })
+
   it("has his wife's name again, once his tale is over", () => {
     const nameAt = (chapter: number) =>
       nameOf(meet("husband", { memory: { chapter } }).run.folk.known, "husband")

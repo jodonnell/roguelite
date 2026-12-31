@@ -36,8 +36,10 @@ const SHIES_WITHIN = 8 * CELL
 const SHIES_STEPS = 75
 /** It has had enough if so long neither of them has hurt the other. */
 const BORED_AFTER = 70 * STEPS_PER_SECOND
-/** After blows that took such a part of its health it calls that a bad bargain. */
+/** Blows that took such a part of its health are a bad bargain, if the hero is better off. */
 const ENOUGH = 0.34
+/** Each hit that it lands mends this part of all its health. */
+const FEEDS = 0.12
 /** From here on it is a room away, and before that two. */
 const COMES_NEARER = 0.55
 /** With this much of an appetite it doesn't leave if somebody walks in on it. */
@@ -110,7 +112,7 @@ export const releaseHunter = (run: Run, before?: Hunter | null) => {
   run.hunter = hunter
 }
 
-type What = "calls" | "nears" | "comes" | "shies" | "leaves" | "loses"
+type What = "calls" | "nears" | "comes" | "shies" | "leaves" | "loses" | "feeds"
 const tell = (run: Run, what: What, { x, y }: Spot = run.hero) =>
   run.events.push({ type: "hunter", what, x, y })
 
@@ -274,6 +276,27 @@ const loseTrail = (run: Run, hunter: Hunter) => {
   tell(run, "loses")
 }
 
+/** It has nothing against blood, and whatever it hits does it good. */
+const feed = (run: Run, hunter: Hunter) => {
+  const { foe } = hunter
+  const hasHit = run.events.some(
+    (event) => event.type === "heroHurt" && event.foe === ID,
+  )
+  if (!hasHit || foe.health >= vespergilt.health) return
+  foe.health = Math.min(
+    vespergilt.health,
+    foe.health + vespergilt.health * FEEDS,
+  )
+  tell(run, "feeds", middleOf(hunter))
+}
+
+/** It has paid dearly in this meeting, and has less left than the hero. */
+const isLosing = ({ hero, stats }: Run, { foe, fresh }: Hunter) => {
+  const { health } = vespergilt
+  const hasPaid = fresh - foe.health > health * ENOUGH
+  return hasPaid && foe.health / health < hero.health / stats.health
+}
+
 /** What it is after in the room that the hero is in. */
 const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
   const { foe, here } = hunter
@@ -283,6 +306,7 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
   const middle = middleOf(hunter)
   const heroAt = { x: run.hero.x, y: run.hero.y - run.hero.height / 2 }
   if (hunter.mood === "hunts") {
+    feed(run, hunter)
     const isHurt = run.events.some(
       (event) =>
         (event.type === "heroHurt" || event.type === "foeHit") &&
@@ -292,7 +316,7 @@ const huntHere = (run: Run, hunter: Hunter): Hunt | null => {
     const { far } = isFighting ? { far: 0 } : wayThrough(grid, middle, heroAt)
     const isComing = far <= SMELLS_WITHIN || run.hero.vx === 0
     hunter.lost = isComing ? Math.max(0, hunter.lost - 2) : hunter.lost + 1
-    if (hunter.fresh - foe.health > vespergilt.health * ENOUGH) {
+    if (isLosing(run, hunter)) {
       breakOff(hunter)
       spillHoard(run, foe)
     } else if (hunter.lost >= LOSES_AFTER || hunter.idle >= BORED_AFTER) {

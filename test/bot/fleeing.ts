@@ -17,6 +17,8 @@ const HEALTHY = 0.7
 const IN_ITS_WAY = 400
 /** So much rather it takes the door that it wants to go through anyway. */
 const ONWARDS = 60
+/** It doesn't think of another door before it was after one for so long. */
+const STICKS_TO = 8 * STEPS_PER_SECOND
 /** The hunter flies so far in each step, or a little less. */
 const ITS_SPEED = 4.5
 
@@ -43,10 +45,7 @@ export const createFleeing = (run: Run) => {
       const isAfterIt = hunter?.mood === "hunts" && hunter.hasSeen
       if (!hunter || !isAfterIt || !isShunned(run) || run.way) return null
       if (run.rooms[run.at].siege?.state === "shut") return null
-      if (
-        chosen?.at === run.at &&
-        run.step - chosen.step < 2 * STEPS_PER_SECOND
-      )
+      if (chosen?.at === run.at && run.step - chosen.step < STICKS_TO)
         return chosen.door
       const { hero, castle, at } = run
       const { exits } = castle.rooms[at]

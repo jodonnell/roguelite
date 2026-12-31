@@ -72,6 +72,12 @@ const SOUNDS: Readonly<Record<What, (synth: Synth) => void>> = {
     breath(synth, { from: 800, to: 260, length: 0.8, loud: 0.26 })
     for (const after of [0.5, 0.68, 0.79, 0.86]) coin(synth, 0.1, after, 1318)
   },
+  /** It has been paid. */
+  feeds(synth) {
+    breath(synth, { from: 1100, to: 420, length: 0.3, loud: 0.3 })
+    coin(synth, 0.16, 0.12, 988)
+    coin(synth, 0.16, 0.22, 1318)
+  },
   /** That was more than it had meant to spend. */
   flees(synth) {
     breath(synth, { from: 700, to: 2100, length: 0.34, loud: 0.42 })

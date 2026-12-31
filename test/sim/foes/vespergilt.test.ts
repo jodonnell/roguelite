@@ -10,6 +10,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { statsOf } from "../grown"
 import { mayBegin } from "@/src/sim/turns"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { play, playUntil, runIn } from "../play"
 
 const WIDE = 64
@@ -156,6 +157,111 @@ describe("the vespergilt itself", () => {
       expect(away).toBeGreaterThan((foe.width + hero.width) / 2)
       return false
     })
+  })
+
+  /** How often it strikes before it stands and looks again, with the hero so far away. */
+  const goesOn = (change: (foe: Foe, run: Run) => void) => {
+    const { run, foe } = meet(260)
+    run.hero.safeSteps = 1e9
+    playUntil(run, () => foe.attack === "stands")
+    change(foe, run)
+    let strikes = 0
+    playUntil(run, () => foe.mood === "windup")
+    playUntil(run, () => {
+      if (foe.mood === "strike" && foe.moodSteps === 0) strikes += 1
+      return foe.attack === "stands"
+    })
+    return strikes
+  }
+  const smells = (hunger: number) => (foe: Foe) => {
+    foe.hunt = { to: null, mayTurn: true, hunger }
+  }
+
+  it("strikes more than once in a go, and more often for more gold", () => {
+    const poor = goesOn(smells(0.3))
+    expect(poor).toBeGreaterThan(1)
+    expect(goesOn(smells(0.8))).toBeGreaterThan(poor)
+  })
+
+  it("strikes more often in a go once it is badly hurt", () => {
+    const hurt = goesOn((foe) => {
+      smells(0.3)(foe)
+      foe.health *= 0.4
+    })
+    expect(hurt).toBeGreaterThan(goesOn(smells(0.3)))
+  })
+
+  it("ends its go if the hero has run off by then", () => {
+    const { run, foe, hero } = meet(260)
+    hero.safeSteps = 1e9
+    smells(0.8)(foe)
+    playUntil(run, () => foe.mood === "strike")
+    hero.x = foe.x + 520
+    playUntil(run, () => foe.mood === "rest")
+    playUntil(run, () => {
+      hero.x = foe.x + 450
+      expect(foe.mood).toBe("rest")
+      return foe.moodSteps > STEPS_PER_SECOND / 2
+    })
+  })
+
+  it("warns of each strike of a go", () => {
+    const { run, foe } = meet(260)
+    run.hero.safeSteps = 1e9
+    let warned = 0
+    let strikes = 0
+    let before = foe.mood
+    playUntil(
+      run,
+      () => {
+        if (foe.mood === "strike" && before !== "strike") {
+          expect(warned).toBeGreaterThan(STEPS_PER_SECOND / 2)
+          strikes += 1
+        }
+        warned = foe.mood === "windup" ? warned + 1 : 0
+        before = foe.mood
+        return strikes > 12
+      },
+      {},
+      6000,
+    )
+  })
+
+  it("wraps its cloak around itself in a go, but not as it breathes", () => {
+    const lostBy = (attack: string, mood: Foe["mood"]) => {
+      const { run, foe } = at(attack, attack === "purse" ? 120 : 300)
+      playUntil(
+        run,
+        () => foe.mood === mood && (mood === "rest" || foe.moodSteps > 12),
+      )
+      const { health } = foe
+      hurtFoe(run, foe, 20, 1)
+      return health - foe.health
+    }
+    expect(lostBy("rush", "windup")).toBeLessThan(lostBy("rush", "rest"))
+    expect(lostBy("purse", "windup")).toBeCloseTo(lostBy("rush", "rest"))
+  })
+
+  it("breathes after a go, but less if somebody stays right beside it", () => {
+    const breathes = (aside: number) => {
+      const { run, foe, hero } = meet(260)
+      hero.safeSteps = 1e9
+      let longest = 0
+      playUntil(run, () => foe.attack === "stands")
+      playUntil(run, () => foe.mood === "strike")
+      playUntil(run, () => {
+        if (foe.mood === "rest") {
+          hero.x = foe.x + aside
+          longest = Math.max(longest, foe.moodSteps)
+        }
+        return foe.attack === "stands"
+      })
+      return longest
+    }
+    const beside = breathes(130)
+    // There is time for a blow or two.
+    expect(beside).toBeGreaterThan(STEPS_PER_SECOND / 2)
+    expect(breathes(340)).toBeGreaterThan(beside * 1.4)
   })
 
   it("fells most young heirs with its third hit, and none with its first", () => {

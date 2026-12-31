@@ -9,6 +9,7 @@ import {
   outfitFor,
   playBoss,
   playCandles,
+  playDuel,
   playHen,
   playLegacy,
   playRoom,
@@ -28,6 +29,13 @@ type Job =
       spent: number
       hands: LevelName | "mashing"
       spell?: SpellName
+    }
+  | {
+      kind: "duel"
+      setting: Setting
+      spent: number
+      hands: LevelName | "mashing"
+      gold: number
     }
   | {
       kind: "legacy"
@@ -58,6 +66,8 @@ const play = (job: Job) => {
       return playRoom(outfit(job.setting, job.spent), job.room)
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands, job.spell)]
+    case "duel":
+      return [playDuel(outfit(job.setting, job.spent), job.hands, job.gold)]
     case "legacy":
       return playLegacy(
         job.seed,

@@ -27,14 +27,15 @@ type Options = Readonly<{
   gold?: number
   seed?: number
   stats?: Partial<Stats>
+  isHunted?: boolean
 }>
 
 /** A run in which the hero has just come up to one of the folk. */
 export const meet = (
   name: FolkName,
-  { memory, gold = 0, seed, stats }: Options = {},
+  { memory, gold = 0, seed, stats, isHunted }: Options = {},
 ): Met => {
-  const run = runIn(PARLOR, { seed, stats })
+  const run = runIn(PARLOR, { seed, stats, isHunted })
   run.gold = gold
   if (memory) {
     run.folk.known[name] = { ...createMemory(), away: AWAY, ...memory }
