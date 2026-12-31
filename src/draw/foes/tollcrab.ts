@@ -1,75 +1,74 @@
 import { fan } from "../glass/cuts"
+import { type Gem, gem } from "../glass/jewel"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
+import { RAGE, type Stare, stare } from "../glass/stares"
+import { HOLLOW, lit, RAMPS } from "../glass/stones"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const BRONZE = ["#d9923a", "#c47a30", "#e8a848"]
-const GOLD = "#ffcf4a"
-const VERDIGRIS = "#2fb0a0"
-const RED = "#f05a3c"
-const DEEP_RED = "#c8344a"
-const PINK = "#ff9ab0"
-const CREAM = "#fff0c4"
-const LEAD = { outer: 6.5 }
+const BRONZE: Gem = { ramp: RAMPS.brass, heart: [10, -96, 84, 0.5], bevel: 9 }
+const LIP: Gem = { ramp: RAMPS.brass, light: 0.52, bevel: 6 }
+/** Rain has turned one band of it green. */
+const GREEN: Gem = { ramp: RAMPS.verdigris, light: 0.5, bevel: 5 }
+const GOLD: Gem = { ramp: RAMPS.gold, bevel: 5, isPlain: true }
+const STUD: Gem = { ramp: RAMPS.gold, style: "dome", light: 0.6, isPlain: true }
+const CORAL: Gem = { ramp: RAMPS.opal, heart: [30, -20, 80, 0.5], bevel: 8 }
+const LIMB: Gem = { ramp: RAMPS.opal, light: 0.3, bevel: 6 }
+const CLAW: Gem = { ramp: RAMPS.opal, heart: [30, -4, 44, 0.45], bevel: 8 }
+const TOOTH: Gem = { ramp: RAMPS.pearl, light: 0.7, bevel: 3, isPlain: true }
+const SOFT: Gem = { ramp: RAMPS.petal, light: 0.5, bevel: 7 }
+
+const mirroredStone = ({ heart, ...stone }: Gem): Gem =>
+  heart ? { ...stone, heart: [-heart[0], heart[1], heart[2], heart[3]] } : stone
 
 /** The same from the other side. */
 const mirrored = (glass: Glass): Glass =>
-  glass.map(({ points, cut, ...rest }) => ({
+  glass.map(({ points, cut, gem: stone, ...rest }) => ({
     ...rest,
+    ...(stone && { gem: mirroredStone(stone) }),
     points: points.map((value, i) => (i % 2 ? value : -value)),
     ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
   }))
 
-/** Which stave of the bell a place is in. It is narrower at the top. */
+/** One great pane in the middle of the bell, and narrow ones at its sides. */
 const stave = (x: number, y: number) => {
-  const half = 78 + (y + 184) * 0.42
-  return Math.floor(((x / half + 1) / 2) * 6)
+  const across = x / (78 + (y + 184) * 0.42)
+  return across < -0.6 ? 0 : across < 0.5 ? 1 : 2
 }
-const course = (y: number) => (y < -132 ? 0 : y < -70 ? 1 : 2)
 
 const bell: Glass = [
-  {
-    points: [
+  gem(
+    [
       -156, 4, -134, -28, -116, -92, -96, -144, -44, -177, 0, -184, 44, -177,
       96, -144, 116, -92, 134, -28, 156, 4, 0, 10,
     ],
-    colors: BRONZE,
-    cut: (x, y) => course(y) * 10 + stave(x, y),
-    inner: 3.6,
-    outer: 8,
-  },
-  {
-    // Rain has turned one band of it green.
-    points: [-121, -78, 0, -72, 121, -78, 126, -52, 0, -45, -126, -52],
-    colors: [VERDIGRIS, "#3fc8b0", "#23909a"],
-    cut: (x) => Math.floor((x + 130) / 37),
-    outer: 5,
-  },
-  ...[-93, -31, 31, 93].map((x) =>
-    disc(x, -61 + Math.abs(x) * -0.03, 8, 8, GOLD, { light: 1.3, outer: 2.6 }),
+    BRONZE,
+    {
+      cut: (x, y) =>
+        y < -140 + (x / 24) ** 2 * 0.5
+          ? 9
+          : stave(x, y) + (y < -60 ? 0 : 10 + Math.floor((x + 170) / 57)),
+      inner: 4,
+      outer: 8,
+    },
   ),
-  {
-    points: [-92, -122, -76, -146, -54, -158, -66, -140, -80, -112, -88, -94],
-    colors: ["#fff3c8"],
-    light: 1.45,
-    outer: 2,
-  },
-  {
-    points: [-166, -14, 0, -7, 166, -14, 170, 9, 0, 17, -170, 9],
-    colors: [GOLD, "#ffb93a", "#ffe08a"],
-    light: 1.05,
+  gem([-121, -78, 0, -72, 121, -78, 126, -52, 0, -45, -126, -52], GREEN, {
+    cut: (x) => Math.floor((x + 124) / 62),
+    outer: 5,
+  }),
+  ...[-93, -31, 31, 93].map((x) =>
+    gem(ellipse(x, -61 + Math.abs(x) * -0.03, 9, 9, 14), STUD, { outer: 3 }),
+  ),
+  gem([-166, -14, 0, -7, 166, -14, 170, 9, 0, 17, -170, 9], LIP, {
     cut: (x) => Math.floor((x + 170) / 38),
-    ...LEAD,
-  },
+    outer: 6.5,
+  }),
 ]
 
-const crack = (
-  points: Shape["points"],
-  color: string,
-  light: number,
-): Glass => [{ points, colors: [color], light, isSharp: true, outer: 3 }]
+const crack = (points: Shape["points"], stone: Gem): Glass => [
+  gem(points, stone, { isSharp: true, outer: 3 }),
+]
 const GREAT_CRACK = [
   26, -180, 38, -150, 20, -128, 48, -100, 26, -72, 46, -42, 38, -8, 30, -38, 10,
   -70, 32, -100, 6, -126, 24, -150,
@@ -84,99 +83,76 @@ const RIGHT_CRACK = [
 
 /** Light comes out of the cracks when it is about to do something. */
 const cracks = (points: Shape["points"]) => ({
-  idle: crack(points, NIGHT, 0.4),
-  windup: crack(points, "#ff9a3a", 1.8),
-  strike: crack(points, "#fff0a0", 1.8),
+  idle: crack(points, { ...HOLLOW, isPlain: true }),
+  windup: crack(points, lit(RAMPS.amber, 0.6)),
+  strike: crack(points, lit(RAMPS.amber, 1)),
 })
 
 const leg: Glass = [
-  {
-    points: [
-      -4, -10, 22, -30, 42, -24, 50, 14, 58, 50, 44, 50, 34, 18, 26, -4, 6, 12,
-    ],
-    colors: [DEEP_RED, "#a82a48"],
-    cut: (_, y) => (y < 0 ? 0 : 1),
-    ...LEAD,
-  },
+  gem(
+    [-4, -10, 22, -30, 42, -24, 50, 14, 58, 50, 44, 50, 34, 18, 26, -4, 6, 12],
+    LIMB,
+    { cut: (_, y) => (y < 0 ? 0 : 1), outer: 6.5 },
+  ),
 ]
 
 const arm: Glass = [
-  {
-    points: limb([-6, 0, 24, -4, 54, 0], [14, 17, 14]),
-    colors: [DEEP_RED],
+  gem(limb([-6, 0, 24, -4, 54, 0], [14, 17, 14]), LIMB, {
     cut: (x) => (x < 22 ? 0 : 1),
-    ...LEAD,
-  },
+    outer: 6.5,
+  }),
 ]
 
 /** The palm, and the jaw that doesn't move. */
 const claw: Glass = [
-  ...[60, 78].map((x, i) => ({
-    points: [x, 10 + i * 4, x + 8, -6 + i * 4, x + 15, 13 + i * 4],
-    colors: [CREAM],
-    isSharp: true,
-    outer: 3,
-  })),
-  {
-    points: [
+  ...[60, 78].map((x, i) =>
+    gem([x, 10 + i * 4, x + 8, -6 + i * 4, x + 15, 13 + i * 4], TOOTH, {
+      isSharp: true,
+      outer: 3,
+    }),
+  ),
+  // One great stone, and a tip.
+  gem(
+    [
       -12, 0, 6, -28, 34, -38, 56, -20, 58, 4, 88, 14, 112, 8, 96, 32, 56, 42,
       14, 34,
     ],
-    colors: [RED, "#ff7048", "#e04a3c"],
-    cut: (x, y) => (x < 26 ? 0 : x < 64 ? 1 : 2) + (y < 2 ? 0 : 3),
-    ...LEAD,
-  },
-  disc(20, -4, 9, 9, GOLD, { light: 1.2, outer: 3 }),
+    CLAW,
+    { cut: (x, y) => (x - y * 0.4 < 60 ? 0 : 1), outer: 6.5 },
+  ),
+  gem(ellipse(18, -2, 9, 9, 14), STUD, { outer: 3 }),
 ]
 const pincer: Glass = [
-  ...[26, 44].map((x) => ({
-    points: [x, 2, x + 7, 16, x + 15, 1],
-    colors: [CREAM],
-    isSharp: true,
-    outer: 3,
-  })),
-  {
-    points: [-8, 8, -8, -18, 16, -38, 52, -36, 78, -8, 70, 6, 44, -4, 16, 8],
-    colors: ["#ff7048", RED],
-    cut: (x) => Math.floor((x + 8) / 30),
-    ...LEAD,
-  },
+  ...[26, 44].map((x) =>
+    gem([x, 2, x + 7, 16, x + 15, 1], TOOTH, { isSharp: true, outer: 3 }),
+  ),
+  gem([-8, 8, -8, -18, 16, -38, 52, -36, 78, -8, 70, 6, 44, -4, 16, 8], CLAW, {
+    cut: (x) => (x < 46 ? 0 : 1),
+    outer: 6.5,
+  }),
 ]
 
-/** One of its two eyes: the first is behind the other. */
-const eye = (which: 0 | 1) => {
-  const size = 19
-  const look = (stare: Parameters<typeof eyes>[1]): Glass => {
-    const both = eyes(
-      {
-        at: [
-          [0, 0],
-          [0, 0],
-        ],
-        size,
-      },
-      stare,
-    )
-    const half = both.length / 2
-    return both.slice(which * half, (which + 1) * half)
-  }
+/** A black ball with a light in it. */
+const eye = () => {
+  const look = (mood: Stare): Glass => [
+    gem(ellipse(0, 0, 20, 21, 16), HOLLOW, { outer: 6 }),
+    ...stare({ at: [[4, 0]], across: 10.5, down: 11.5, rage: RAGE }, mood),
+  ]
   return {
     idle: look("calm"),
-    windup: look("angry"),
+    windup: look("fierce"),
     "windup toll": look("wide"),
-    strike: look("angry"),
+    strike: look("fierce"),
     rest: look("tired"),
     "rest scuttle": look("dazed"),
   }
 }
 
 const stalk: Glass = [
-  {
-    points: limb([0, 8, 2, -18, 0, -46], [10, 8, 9]),
-    colors: [RED],
+  gem(limb([0, 8, 2, -18, 0, -46], [10, 8, 9]), CLAW, {
     cut: (_, y) => Math.floor(y / 20),
     outer: 5,
-  },
+  }),
 ]
 
 const FRONT_LEGS = [28, 62, 98]
@@ -208,16 +184,14 @@ export const tollcrab: FoeGlass = {
       on: "body",
       at: [0, -14],
       glass: [
-        {
-          points: [
+        gem(
+          [
             -96, 10, -100, -40, -78, -96, -20, -122, 42, -114, 88, -72, 98, -20,
             94, 10,
           ],
-          colors: [PINK, "#f07a9a", "#ffb8c0"],
-          cut: fan(14, -52, 9, [26, 62]),
-          light: 1.05,
-          ...LEAD,
-        },
+          SOFT,
+          { cut: fan(14, -52, 9, [26, 62]), outer: 6.5 },
+        ),
       ],
     },
     bell: { on: "body", at: [0, -34], hops: 0.2 },
@@ -228,15 +202,8 @@ export const tollcrab: FoeGlass = {
       late: 0.7,
       hangs: true,
       glass: [
-        {
-          points: [-5, 0, 5, 0, 6, 34, -6, 34],
-          colors: [GOLD],
-          isSharp: true,
-        },
-        disc(0, 42, 19, 18, "#ff6a5a", {
-          cut: (x) => (x < 0 ? 0 : 1),
-          light: 1.1,
-        }),
+        gem([-5, 0, 5, 0, 6, 34, -6, 34], GOLD, { isSharp: true }),
+        gem(ellipse(0, 42, 19, 18, 14), STUD),
       ],
     },
     inside: {
@@ -244,20 +211,14 @@ export const tollcrab: FoeGlass = {
       isBehind: true,
       looks: {
         idle: [
-          {
-            points: ellipse(0, 0, 156, 20),
-            colors: ["#3a1c60"],
-            light: 0.5,
+          gem(ellipse(0, 0, 156, 20), HOLLOW, {
             cut: (x) => Math.floor((x + 160) / 64),
-          },
+          }),
         ],
         "windup toll": [
-          {
-            points: ellipse(0, 0, 156, 24),
-            colors: ["#ff8a2e", "#ff6a24"],
-            light: 1.5,
+          gem(ellipse(0, 0, 156, 24), lit(RAMPS.amber, 0.62), {
             cut: (x) => Math.floor((x + 160) / 64),
-          },
+          }),
         ],
       },
     },
@@ -267,15 +228,14 @@ export const tollcrab: FoeGlass = {
       hops: 0.5,
       late: 0.1,
       glass: [
-        {
-          points: [
+        gem(
+          [
             -26, 8, -32, -18, -18, -42, 0, -49, 18, -42, 32, -18, 26, 8, 12, 8,
             16, -16, 9, -28, 0, -31, -9, -28, -16, -16, -12, 8,
           ],
-          colors: [GOLD, "#ffb93a"],
-          cut: (x) => (x < 0 ? 0 : 1),
-          ...LEAD,
-        },
+          GOLD,
+          { outer: 6.5 },
+        ),
       ],
     },
     // The rope that it was once rung by.
@@ -285,17 +245,19 @@ export const tollcrab: FoeGlass = {
       late: 0.35,
       bends: [3.1, 2.4, 1.9, 1.7, 1.6, 1.6],
       glass: [
-        {
-          points: [
+        gem(
+          [
             0, -7, 40, -8, 90, -8, 140, -8, 150, -14, 182, -16, 172, -6, 190, 0,
             172, 6, 182, 16, 150, 14, 140, 8, 90, 8, 40, 8, 0, 7,
           ],
-          colors: ["#e0385a", CREAM],
-          isSharp: true,
-          cut: (x, y) => (x > 146 ? 90 : Math.floor((x + y * 0.8 + 20) / 17)),
-          outer: 5,
-          inner: 2.6,
-        },
+          GREEN,
+          {
+            isSharp: true,
+            cut: (x, y) => (x > 146 ? 90 : Math.floor((x + y * 0.8 + 20) / 17)),
+            outer: 5,
+            inner: 2.6,
+          },
+        ),
       ],
     },
     dome: { on: "bell", glass: bell },
@@ -318,25 +280,31 @@ export const tollcrab: FoeGlass = {
     shell: {
       on: "body",
       glass: [
-        {
-          points: [
+        gem(
+          [
             -148, -4, -122, -30, -56, -40, 0, -43, 56, -40, 122, -30, 148, -4,
             116, 28, 50, 40, -50, 40, -116, 28,
           ],
-          colors: [RED, "#ff7048", DEEP_RED],
-          cut: fan(30, -10, 11, [44]),
-          inner: 3.6,
-          outer: 7.5,
-        },
+          CORAL,
+          {
+            // A great plate on top, and small ones along its edge.
+            cut: (x, y) =>
+              y > 12 - (x / 60) ** 2 * 3.4
+                ? 10 + Math.floor((x + 160) / 36)
+                : x < -44 - y * 0.5
+                  ? 0
+                  : 1,
+            inner: 3.8,
+            outer: 7.5,
+          },
+        ),
         ...(
           [
-            [-92, -8, 9],
-            [-62, 10, 7],
-            [-108, 10, 6],
+            [-88, -10, 9],
+            [-64, -14, 6.5],
+            [-107, -3, 6],
           ] as const
-        ).map(([x, y, r]) =>
-          disc(x, y, r, r, "#ffc23a", { light: 1.2, outer: 2.6 }),
-        ),
+        ).map(([x, y, r]) => gem(ellipse(x, y, r, r, 14), STUD, { outer: 3 })),
       ],
     },
     mouth: {
@@ -344,37 +312,28 @@ export const tollcrab: FoeGlass = {
       at: [76, 16],
       looks: {
         idle: [
-          {
-            points: [-34, -6, 0, 2, 36, -8, 30, 6, 0, 13, -28, 6],
-            colors: ["#5a1450"],
-            light: 0.5,
+          gem([-34, -6, 0, 2, 36, -8, 30, 6, 0, 13, -28, 6], HOLLOW, {
             outer: 4,
-          },
+          }),
         ],
         windup: [
-          {
-            points: [-36, -10, 0, -4, 38, -12, 32, 10, 0, 17, -30, 10],
-            colors: ["#ffffff"],
-            light: 1.1,
+          gem([-36, -10, 0, -4, 38, -12, 32, 10, 0, 17, -30, 10], TOOTH, {
             outer: 4,
             cut: (x, y) => Math.floor((x + 40) / 13) + (y < 3 ? 0 : 20),
-          },
+          }),
         ],
         strike: [
-          {
-            points: [-36, -14, 0, -10, 38, -16, 34, 12, 0, 24, -30, 14],
-            colors: ["#5a1450"],
-            light: 0.5,
+          gem([-36, -14, 0, -10, 38, -16, 34, 12, 0, 24, -30, 14], HOLLOW, {
             outer: 4,
-          },
-          disc(4, 12, 18, 7, "#ff6a7a", { outer: 2 }),
+          }),
+          gem(ellipse(4, 12, 18, 7, 14), CLAW, { outer: 2 }),
         ],
       },
     },
     farStalk: { on: "body", at: [56, -26], late: 0.45, glass: stalk },
-    farEye: { on: "farStalk", at: [0, -56], blinks: true, looks: eye(0) },
+    farEye: { on: "farStalk", at: [0, -56], blinks: true, looks: eye() },
     nearStalk: { on: "body", at: [100, -22], late: 0.45, glass: stalk },
-    nearEye: { on: "nearStalk", at: [0, -56], blinks: true, looks: eye(1) },
+    nearEye: { on: "nearStalk", at: [0, -56], blinks: true, looks: eye() },
     frontArm: { on: "body", at: [96, -14], late: 0.06, glass: arm },
     frontClaw: { on: "frontArm", at: [54, 0], late: 0.1, glass: claw },
     frontPincer: {
@@ -592,5 +551,5 @@ export const tollcrab: FoeGlass = {
       }),
     }
   },
-  splinters: [BRONZE[0], GOLD, RED, VERDIGRIS, BRONZE[2], PINK],
+  splinters: ["#f3c238", "#ffd35a", "#ff8222", "#58d8b8", "#bd8418", "#f3c4ff"],
 }
