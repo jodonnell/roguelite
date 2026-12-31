@@ -13,12 +13,34 @@ import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { type MoodName, moods } from "@/src/draw/moods"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL, type Cell } from "@/src/sim/grid"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { gridWith, type Picture, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
 const moodNames = Object.keys(moods) as MoodName[]
-const planFor = (room: Picture, i = 0): RoomPlan => ({
+/** It has a bit of everything, and nothing of its own. */
+const PLAIN_ROOM = `
+####TTTT########################
+#..............................#
+#..............................#
+#..............................#
+#..------......................#
+#..............................#
+#..................d...........#
+#.......------.................#
+#..............................#
+#..................s...........#
+#.............--------.........#
+#..............................#
+#..............................#
+L.......---...........---......R
+L..............................R
+L....oc........l..........o....R
+########^^^^^######^^^^^########
+################################
+`
+const planFor = (room: Picture, i = 0, name?: RoomName): RoomPlan => ({
+  name,
   grid: gridWith(readPicture(room), readPicture(room).doors),
   looks: readPicture(room),
   leaves: [],
@@ -28,7 +50,7 @@ const planFor = (room: Picture, i = 0): RoomPlan => ({
   mood: moodNames[i % moodNames.length],
 })
 const all = Object.entries(rooms).map(
-  ([name, room], i) => [name, planFor(room, i)] as const,
+  ([name, room], i) => [name, planFor(room, i, name as RoomName)] as const,
 )
 
 describe("what a room stands on", () => {
@@ -65,7 +87,7 @@ describe("the glass of a room", () => {
     expect(count).toBeLessThan(MOST_PANES)
   })
 
-  const plan = planFor(rooms.spikeWell)
+  const plan = planFor({ picture: PLAIN_ROOM })
   const size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
   const ground = tilesOf("ground", size)
   let frame: RoomFrame

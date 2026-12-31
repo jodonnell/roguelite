@@ -44,6 +44,8 @@ export const createLights = () => {
       lamps: readonly { x: number; y: number }[],
       lanterns: readonly Lantern[],
       time: number,
+      /** What shines from the furniture. */
+      furniture: readonly Light[] = [],
     ): Light[] {
       const { hero, shots } = run
       const middle = hero.y - hero.height / 2
@@ -79,6 +81,7 @@ export const createLights = () => {
           color: look === "firefly" ? SPELL : WARM,
           strength: look === "firefly" ? 1.2 : 0.7,
         })),
+        ...furniture,
         ...lanterns
           .toSorted((a, b) => farFrom(a) - farFrom(b))
           .slice(0, NEAR_LANTERNS)

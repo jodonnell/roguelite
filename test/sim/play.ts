@@ -3,7 +3,7 @@ import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
 import { enterRoom } from "@/src/sim/doors"
 import { type RoomName, rooms as templates } from "@/src/sim/rooms"
-import { readPicture } from "@/src/sim/rooms/template"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -16,6 +16,8 @@ type Options = Readonly<{
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  /** What the numbers in the picture stand for. */
+  furniture?: RoomTemplate["furniture"]
 }>
 
 const PLAIN: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
@@ -37,7 +39,7 @@ export const newRun = ({
 export const runIn = (picture: string, options?: Options): Run => {
   const run = newRun(options)
   const plan = readPicture(picture)
-  run.rooms[run.at] = createRoom(plan, plan.doors, 0)
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, options?.furniture)
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true

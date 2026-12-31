@@ -155,33 +155,40 @@ const layOut = (plan: RoomPlan): Layout => {
   return layout
 }
 
-/** The light that comes through the far wall, for each block of the room. */
+/** Glass that lets light in is in the far wall, or in what stands before it. */
+const SHINING = ["wall", "ground"] as const
+
+/** The light that comes in through glass, for each block of the room. */
 const findRoomShine = ({ panes, size, first }: Layout, airColumns: number) => {
-  const { ids, width, list } = panes.wall
-  const area = layerArea("wall", size)
   const blocks = (airColumns * size.height) / BLOCK
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
-  const samples = new Uint8Array(blocks)
-  for (let i = 0; i < ids.length; i += 1) {
-    const pane = list[ids[i]]
-    const x = ((i % width) + 0.5) / ROUGH + area.x
-    const y = (Math.floor(i / width) + 0.5) / ROUGH + area.y
-    const at = toRoom("wall", size, x, y)
-    if (at.x < 0 || at.y < 0 || at.x >= size.width || at.y >= size.height) {
-      continue
+  for (const name of SHINING) {
+    const { ids, width, list } = panes[name]
+    if (!list.some(({ shines }) => shines)) continue
+    const area = layerArea(name, size)
+    const samples = new Uint8Array(blocks)
+    const own = new Float32Array(blocks * 3)
+    for (let i = 0; i < ids.length; i += 1) {
+      const pane = list[ids[i]]
+      const x = ((i % width) + 0.5) / ROUGH + area.x
+      const y = (Math.floor(i / width) + 0.5) / ROUGH + area.y
+      const at = toRoom(name, size, x, y)
+      if (at.x < 0 || at.y < 0 || at.x >= size.width || at.y >= size.height) {
+        continue
+      }
+      const block =
+        Math.floor(at.y / BLOCK) * airColumns + Math.floor(at.x / BLOCK)
+      samples[block] += 1
+      if (!pane.shines) continue
+      shinePane[block] = first[name] + ids[i]
+      for (let part = 0; part < 3; part += 1) {
+        own[block * 3 + part] += Math.min(1, pane.color[part] * pane.light)
+      }
     }
-    const block =
-      Math.floor(at.y / BLOCK) * airColumns + Math.floor(at.x / BLOCK)
-    samples[block] += 1
-    if (!pane.shines) continue
-    shinePane[block] = first.wall + ids[i]
-    for (let part = 0; part < 3; part += 1) {
-      shine[block * 3 + part] += Math.min(1, pane.color[part] * pane.light)
+    for (let i = 0; i < own.length; i += 1) {
+      shine[i] += own[i] / (samples[Math.floor(i / 3)] || 1)
     }
-  }
-  for (let i = 0; i < shine.length; i += 1) {
-    shine[i] /= samples[Math.floor(i / 3)] || 1
   }
   return { shine, shinePane }
 }

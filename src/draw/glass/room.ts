@@ -1,8 +1,11 @@
 import { moods, type MoodName } from "@/src/draw/moods"
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL, type Grid } from "@/src/sim/grid"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Plan } from "@/src/sim/rooms/template"
 import { type Cells, createCells, isSlant } from "./cells"
+import { characters } from "./characters"
+import type { Character } from "./characters/character"
 import { shards } from "./cuts"
 import { cutDeck } from "./decks"
 import { cutWays, lanternsOf, type Way } from "./doors"
@@ -51,6 +54,8 @@ export type RoomPlan = Readonly<{
   seed: number
   window: WindowName
   mood: MoodName
+  /** Which room it is, if it has a character of its own. */
+  name?: RoomName
 }>
 
 const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
@@ -339,12 +344,21 @@ export const cutRoom = ({
   leaves,
   ways,
   seed,
-  window: name,
+  window,
   mood: moodName,
+  name,
   looks,
 }: RoomPlan): RoomGlass => {
   const cells = createCells(grid)
-  const mood: Mood = moods[moodName]
+  const character: Character = (name && characters[name]) ?? {}
+  const { hues, hasNave = true, hasSlabs = true, hasLamps = true } = character
+  /** Its walls and its stone may be its own. All else is as around it. */
+  const mood: Mood = {
+    ...moods[moodName],
+    ...hues,
+    stone: character.stone ?? moods[moodName].stone,
+  }
+  const hasWindow = character.window !== null
   const sheetOf = (layer: LayerName) => {
     const { width, height } = layerArea(layer, cells)
     return createSheet(width, height)
@@ -355,7 +369,7 @@ export const cutRoom = ({
     ground: sheetOf("ground"),
     front: sheetOf("front"),
   }
-  const picture: Picture = windows[name]
+  const picture: Picture = windows[character.window ?? window]
   const great = (looks?.greats ?? []).filter(({ word }) => greats[word])
   const isAtGreat = (px: number, py: number) =>
     great.some(
@@ -369,9 +383,11 @@ export const cutRoom = ({
     x: (picture.width * place.scale) / 2,
     y: (picture.height * place.scale) / 2,
   }
-  const middle = { x: place.x, y: place.y - half.y }
+  const middle = character.shine ?? { x: place.x, y: place.y - half.y }
   const isAtWindow = (x: number, y: number) =>
-    Math.abs(x - middle.x) < half.x + 50 && Math.abs(y - middle.y) < half.y + 40
+    hasWindow &&
+    Math.abs(x - middle.x) < half.x + 50 &&
+    Math.abs(y - middle.y) < half.y + 40
 
   // The far wall
   const { wall } = sheets
@@ -389,49 +405,52 @@ export const cutRoom = ({
     cut: shards(118, seed),
     inner: 2,
   })
-  const bays = findBays(cells, isAtWindow).map((bay) => {
-    const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
-    const to = toLayer("wall", cells, bay.x + bay.width / 2, bay.floor)
-    return {
-      x: (from.x + to.x) / 2,
-      width: to.x - from.x,
-      ceiling: from.y,
-      floor: to.y,
-    }
-  })
-  cutWall({
-    cut: (points, glass) => wall.cut(points, { unlit: 0.62, ...glass }),
-    mood,
-    seed: Math.floor(scatter(seed, 2) * 997),
-    bays,
-    light: wallLight,
-  })
-  cutWindow(wall, picture, mood, {
-    ...place,
-    x: onWall.x,
-    y: onWall.y + half.y,
-  })
+  if (hasNave) {
+    const bays = findBays(cells, isAtWindow).map((bay) => {
+      const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
+      const to = toLayer("wall", cells, bay.x + bay.width / 2, bay.floor)
+      return {
+        x: (from.x + to.x) / 2,
+        width: to.x - from.x,
+        ceiling: from.y,
+        floor: to.y,
+      }
+    })
+    cutWall({
+      cut: (points, glass) => wall.cut(points, { unlit: 0.62, ...glass }),
+      mood,
+      seed: Math.floor(scatter(seed, 2) * 997),
+      bays,
+      light: wallLight,
+    })
+  }
+  if (hasWindow) {
+    cutWindow(wall, picture, mood, {
+      ...place,
+      x: onWall.x,
+      y: onWall.y + half.y,
+    })
+  }
 
-  cutHall({
-    cut: (points, glass) => sheets.hall.cut(points, { unlit: 0.62, ...glass }),
-    mood,
-    seed,
-    cells,
-    place: (px, py) => toLayer("hall", cells, px, py),
-    isTaken: (px, py) => isAtWindow(px, py) || isAtGreat(px, py),
-  })
+  if (hasNave)
+    cutHall({
+      cut: (points, glass) =>
+        sheets.hall.cut(points, { unlit: 0.62, ...glass }),
+      mood,
+      seed,
+      cells,
+      place: (px, py) => toLayer("hall", cells, px, py),
+      isTaken: (px, py) => isAtWindow(px, py) || isAtGreat(px, py),
+    })
 
   // The ground
   const { ground } = sheets
   const footings = planFootings(cells, seed)
-  const chains = ropesOf(footings)
-  const lamps = placeLamps(
-    cells,
-    seed,
-    (at) =>
-      Math.abs(at - middle.x) < half.x + 50 ||
-      chains.some((chain) => Math.abs(at - chain.x) < 50),
-  )
+  const chains = hasSlabs ? ropesOf(footings) : []
+  const isLampInWay = (at: number) =>
+    Math.abs(at - middle.x) < half.x + 50 ||
+    chains.some((chain) => Math.abs(at - chain.x) < 50)
+  const lamps = hasLamps ? placeLamps(cells, seed, isLampInWay) : []
   for (const { word, box: at } of great) {
     greats[word]({
       cut: ground.cutterAt({ x: at.left, y: at.top, scale: 1 }),
@@ -441,6 +460,7 @@ export const cutRoom = ({
       height: at.bottom - at.top,
     })
   }
+  character.back?.(ground.cut, seed)
   cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
@@ -454,7 +474,7 @@ export const cutRoom = ({
         to * CELL < right &&
         row * CELL > top + (bottom - top) / 4,
     )
-    const own = { cells, mood, seed, footing, word, isOnGreat }
+    const own = { cells, mood, seed, footing, word, isOnGreat, hasSlabs }
     cutDeck({ cut: ground.cut, ...own })
   }
   cutThreads(ground, cells, mood, leaves)
@@ -464,7 +484,9 @@ export const cutRoom = ({
     mood,
     seed,
     hasStairs: looks?.slopes === "stairs",
+    hasNiches: character.hasRoses ?? true,
   })
+  character.front?.(ground.cut, seed)
   cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)
@@ -475,7 +497,10 @@ export const cutRoom = ({
   const aside = side * (480 + scatter(seed, 4) * 320)
   return {
     sheets,
-    sun: { x: middle.x + aside, y: Math.min(-420, middle.y - 1000) },
+    sun: character.sun ?? {
+      x: middle.x + aside,
+      y: Math.min(-420, middle.y - 1000),
+    },
     window: toRoom("wall", cells, onWall.x, onWall.y),
     lamps,
     chains,

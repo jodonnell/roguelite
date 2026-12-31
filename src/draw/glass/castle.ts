@@ -1,5 +1,6 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { boardCells } from "@/src/sim/furniture/boards"
 import type { Cell, Grid } from "@/src/sim/grid"
 import {
   gridWith,
@@ -8,7 +9,7 @@ import {
   readPicture,
 } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { findLeaves } from "@/src/sim/leaves"
 import { type MoodName, moods } from "@/src/draw/moods"
 import { isSlant } from "./cells"
@@ -43,8 +44,19 @@ const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
-const lasting = (grid: Grid): Grid =>
-  grid.map((cells) => cells.map((cell) => (isPainted(cell) ? cell : "empty")))
+const lasting = (grid: Grid, { pieces }: Room): Grid => {
+  const floors = pieces
+    .filter(({ kind }) => kind === "boards")
+    .map((piece) => boardCells(piece))
+  return grid.map((cells, row) =>
+    cells.map((cell, column) => {
+      const isBoard = floors.some(
+        (one) => one.row === row && column >= one.from && column < one.to,
+      )
+      return isPainted(cell) && !isBoard ? cell : "empty"
+    }),
+  )
+}
 
 /** Pictures are read once, as this is asked in every step. */
 const plans = new Map<Picture, Plan>()
@@ -66,41 +78,21 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
 }
 
 const BOSS_MOOD: MoodName = "tempest"
-/** A part of the castle has so many rooms. A lone one goes with its neighbor. */
+/** A part of the castle has about so many rooms, and there are at least so many. */
 const PART_ROOMS = 3
-const LEAST_ROOMS = 2
+const LEAST_PARTS = 3
 
-/** All parts of the castle but the room of the boss, from the start on. */
-const partsOf = (run: Run) => {
-  const { rooms, start, boss } = run.castle
-  const beside = (room: number) =>
-    rooms[room].exits.map(({ to }) => to).filter((to) => to !== boss)
-  const parts: number[][] = []
-  const partAt = new Map<number, number[]>()
-  const put = (room: number, part: number[]) => {
-    part.push(room)
-    partAt.set(room, part)
-  }
-  for (const first of doorsFrom(run, start).keys()) {
-    if (first === boss || partAt.has(first)) continue
-    const part: number[] = []
-    put(first, part)
-    for (const room of part) {
-      for (const next of beside(room)) {
-        if (part.length < PART_ROOMS && !partAt.has(next)) put(next, part)
-      }
-    }
-    const near = beside(first).find((room) => partAt.get(room) !== part)
-    const other = near === undefined ? undefined : partAt.get(near)
-    if (part.length < LEAST_ROOMS && other) put(first, other)
-    else parts.push(part)
-  }
-  return parts
+/** Which part of the castle a room is in, counted on the way from the start. */
+const partOf = (run: Run, room: number) => {
+  const { start, boss } = run.castle
+  const way = [...doorsFrom(run, start).keys()].filter((one) => one !== boss)
+  const parts = Math.max(LEAST_PARTS, Math.round(way.length / PART_ROOMS))
+  return Math.floor((Math.max(0, way.indexOf(room)) * parts) / way.length)
 }
 
 /**
- * Rooms next to each other share a mood, and behind them begins another. Which
- * comes first differs from castle to castle.
+ * Rooms that are as far into the castle share a mood, and behind them begins another.
+ * Which comes first differs from castle to castle.
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
@@ -111,8 +103,7 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
         scatter(seed, a.charCodeAt(0) * 7 + a.length) -
         scatter(seed, b.charCodeAt(0) * 7 + b.length),
     )
-  const part = partsOf(run).findIndex((rooms) => rooms.includes(room))
-  return names[Math.max(0, part) % names.length]
+  return names[partOf(run, room) % names.length]
 }
 
 /** The map has places below 0, and this many aren't enough to get there. */
@@ -136,7 +127,10 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const plan = planned(rooms[template])
   const { ledges, greats, slopes } = plan
   return {
-    grid: lasting(willShut ? gridWith(plan, []) : run.rooms[room].grid),
+    grid: lasting(
+      willShut ? gridWith(plan, []) : run.rooms[room].grid,
+      run.rooms[room],
+    ),
     leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
       column,
       row,
@@ -151,6 +145,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     looks: { ledges, greats, slopes },
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
+    name: template,
     window: BOSS_WINDOWS[template] ?? names[at % names.length],
   }
 }

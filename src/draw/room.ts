@@ -16,7 +16,7 @@ import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { isSlant, lineIn } from "./glass/cells"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
-import { sourceOf } from "./glass/filter"
+import { type Light, sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
 import { type Job, nameOf } from "./glass/jobs"
 import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
@@ -72,7 +72,7 @@ type RoomView = Readonly<{
    */
   restore: () => void
   /** Brings what is shown one step nearer to how the room is. */
-  step: (run: Run) => void
+  step: (run: Run, furniture?: readonly Light[]) => void
   /**
    * Puts all of it where it is seen from now, and tells from where that is. A
    * pixel of the stage is so many `pixels` of the screen wide.
@@ -719,7 +719,7 @@ export const createRoomView = (): RoomView => {
       weather.draw(seen, light * castleLight(run))
       return seen
     },
-    step(run) {
+    step(run, furniture = []) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
       note.visible = noteSteps > 0
@@ -776,7 +776,8 @@ export const createRoomView = (): RoomView => {
       hangings.step(run, castleLight(run))
       const { x, y } = arrival.door()
       scene.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
-      scene.setLights(lights.all(run, hangings.lights(), frame.lanterns, time))
+      const lamps = hangings.lights()
+      scene.setLights(lights.all(run, lamps, frame.lanterns, time, furniture))
       scene.setBodies([run.hero, ...run.shots, ...foes])
     },
   }

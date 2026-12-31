@@ -10,6 +10,7 @@ import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
+import { createFurnitureView } from "./furniture"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -18,6 +19,7 @@ import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
+import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
@@ -48,7 +50,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const laundry = createLaundryView()
   const leaves = createLeavesView()
+  const furniture = createFurnitureView()
   const things = createThingsView()
+  const roomName = createRoomName()
   const trade = createTradeView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
@@ -70,6 +74,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     children: [
       room.middle,
       laundry.view,
+      furniture.view,
+      roomName.view,
       leaves.view,
       stands.view,
       things.view,
@@ -81,6 +87,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       shots.view,
       hero.view,
       finds.front,
+      furniture.front,
       effects.front,
     ],
   })
@@ -119,11 +126,19 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
-      for (const { view } of [leaves, things, foes]) {
+      for (const { view } of [
+        furniture,
+        { view: furniture.front },
+        leaves,
+        things,
+        foes,
+      ]) {
         view.tint = light * 0x10101
       }
+      furniture.step(now)
       flashes.step()
-      room.step(now)
+      room.step(now, furniture.lights())
+      roomName.step(now)
       laundry.step(now)
       trade.step(now)
       foes.step(now)
@@ -135,7 +150,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     draw(game, alpha) {
       const { screen } = game
-      paintAhead(app.renderer)
+      const isInRun = screen.name === "run" && !isWaiting(screen)
+      paintAhead(app.renderer, isInRun ? "run" : "page")
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
@@ -145,7 +161,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       if (isNew && !isEnding && screens.isPainted(screen)) {
         preparedOn = screen.name
         const next = game.foresee()
-        if (next) room.prepare(next)
+        if (next) {
+          room.prepare(next)
+          furniture.prepare(next)
+        }
       }
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))
@@ -168,6 +187,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
           STAGE_WIDTH / 2 - camera.x * camera.scale,
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
+        roomName.draw(world)
+        furniture.draw(screen.run, alpha)
         laundry.draw()
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)

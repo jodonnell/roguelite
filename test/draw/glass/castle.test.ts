@@ -50,7 +50,7 @@ test("a cell that comes and goes doesn't change what is painted", () => {
 })
 
 test("a run goes through several moods, and the boss has its own", () => {
-  for (const random of [1, 5, 8, 21]) {
+  for (let random = 1; random < 40; random += 1) {
     const run = createRun(random)
     const moodAt = (room: number) => moodOf(run, castleSeed(run), room)
     const { boss } = run.castle

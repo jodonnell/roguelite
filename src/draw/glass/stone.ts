@@ -37,6 +37,8 @@ type StoneOptions = Readonly<{
   seed: number
   /** Slopes are stairs here, and not ramps. */
   hasStairs: boolean
+  /** Whether anything is let into thick stone. */
+  hasNiches: boolean
 }>
 
 const cutMass = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
@@ -575,7 +577,7 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
 export const cutStone = (options: StoneOptions) => {
   cutVaults(options)
   cutMass(options)
-  cutNiches(options)
+  if (options.hasNiches) cutNiches(options)
   cutCracks(options)
   cutEdges(options)
   cutLips(options)

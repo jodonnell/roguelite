@@ -29,6 +29,8 @@ type DeckOptions = Readonly<{
   word: string | undefined
   /** A great thing behind it holds it, and is to be seen. */
   isOnGreat: boolean
+  /** If not, the room shows itself what it is and what holds it. */
+  hasSlabs: boolean
 }>
 type Place = Readonly<{
   left: number
@@ -402,14 +404,14 @@ const HOLDS: Record<
 
 /** Cuts a platform and all that holds it, but ropes that swing. */
 export const cutDeck = (options: DeckOptions) => {
-  const { cut, footing, seed, cells, mood, word, isOnGreat } = options
+  const { cut, footing, seed, cells, mood, word, isOnGreat, hasSlabs } = options
   const { from, to, row, hold, key } = footing
   const left = from * CELL
   const right = to * CELL
   const y = row * CELL
   const place = { left, right, y, chance: scatter(key, seed + 77) }
   if (isOnGreat) cutSpan(options, place)
-  else HOLDS[hold](options, place)
+  else if (hasSlabs) HOLDS[hold](options, place)
   if (word) {
     ledges[word]?.({
       cut,

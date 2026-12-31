@@ -37,9 +37,11 @@ export const keyOf = ({
   seed,
   window,
   mood,
+  name,
 }: RoomPlan): string =>
   [
     window,
+    name,
     seed,
     mood,
     leaves.map(({ column, row, length }) => [column, row, length]),
