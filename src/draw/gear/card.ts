@@ -137,7 +137,7 @@ export const setRow = (
   return [badge, name, pips]
 }
 
-/** What a set begins to do, or no longer does. */
+/** What a set begins to do, would do with more of it, or no longer does. */
 const wakesOf = ({
   sets: grown,
 }: ReturnType<typeof compare>): { text: string; color: string } | null => {
@@ -146,6 +146,15 @@ const wakesOf = ({
     const [, pale] = SET_COLORS[set]
     if (before < WHOLE && after >= WHOLE) return { text: four, color: pale }
     if (before < SOME && after >= SOME) return { text: two, color: pale }
+  }
+  for (const { set, before, after } of grown) {
+    if (after <= before) continue
+    const { two, four } = sets[set]
+    const next = after < SOME ? SOME : WHOLE
+    return {
+      text: `${next} of these: ${after < SOME ? two : four}`,
+      color: PALE,
+    }
   }
   for (const { set, before, after } of grown) {
     const isLost =
