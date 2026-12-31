@@ -1,12 +1,14 @@
 import { Container } from "pixi.js"
 import { DECOY_STEPS } from "@/src/sim/trinkets/ink"
-import { disc } from "../foes/pieces"
+import { line, spot } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { comeAndGo, type TrinketLook } from "./look"
 
-const VIOLET = ["#7a4af0", "#9a72ff", "#6236d0"]
+const VIOLET = "#7444e8"
+const WET = { deep: "#28106c", high: "#d0a8ff" }
 
 /** The magpie as a blot: its hood, its collar and its feet, all in one. */
 const double: Glass = [
@@ -16,19 +18,41 @@ const double: Glass = [
       -146, -62, -170, -22, -172, 14, -184, 46, -166, 58, -130, 48, -96, 52,
       -64, 32, -46, 36, -16, 62, -6, 44, 0,
     ],
-    colors: VIOLET,
+    colors: [VIOLET],
     light: 1.2,
     outer: 6,
-    cut: (x, y) => (y < -98 ? 0 : y < -48 ? 1 : 2) + (x < 0 ? 0 : 2),
+    painted: {
+      ...WET,
+      round: 34,
+      strokes: [
+        // Where the collar and the wings would be, it has only run.
+        line([-50, -92, -24, -78, 4, -86, 28, -76, 50, -90], 4),
+        line([36, -160, 46, -142, 44, -120], 5, { paint: "light" }),
+        line([-32, -50, -20, -36, -26, -18], 3, { strength: 0.6 }),
+      ],
+    },
   },
-  disc(8, -132, 10, 11, "#fff8ff", { light: 1.7, outer: 3 }),
-  disc(36, -132, 10, 11, "#fff8ff", { light: 1.7, outer: 3 }),
+  ...[8, 36].flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: -132,
+        size: 10,
+        color: "#ff8ae0",
+        high: "#ffe0f8",
+        inward: i ? -1 : 1,
+        dark: "#180a40",
+      },
+      "sly",
+    ),
+  ),
   // It sticks out its tongue at whoever looks.
   {
     points: [14, -112, 30, -112, 29, -98, 22, -92, 15, -98],
-    colors: ["#ff9ae8"],
+    colors: ["#f088dc"],
     light: 1.3,
     outer: 3,
+    painted: { deep: "#8a2a9c", high: "#ffe0ff", round: 6 },
   },
 ]
 const SCALE = 0.69
@@ -40,12 +64,15 @@ export const ink: TrinketLook = {
       points: [
         0, -32, 9, -14, 21, 2, 22, 17, 11, 28, -8, 29, -21, 19, -21, 4, -9, -13,
       ],
-      colors: VIOLET,
-      light: 1.3,
+      colors: [VIOLET],
+      light: 1.25,
       outer: 5,
-      cut: (x, y) => (y < -2 ? 0 : x < 2 ? 1 : 2),
+      painted: {
+        ...WET,
+        round: 20,
+        strokes: [spot([9, -4, 16, 5, 16, 14, 11, 10, 9, 3], "#f4e8ff")],
+      },
     },
-    disc(-8, 10, 5, 7, "#f0e4ff", { light: 1.8, outer: 2 }),
   ],
   colors: ["#9a72ff", "#c8b0ff", "#6236d0"],
   points: -Math.PI / 2,

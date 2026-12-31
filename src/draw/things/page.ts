@@ -1,4 +1,5 @@
 import { CELL } from "@/src/sim/grid"
+import { line } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 
 /** How thick a page is, and how far its corners curl up over it. */
@@ -12,7 +13,7 @@ const made = new Map<number, Glass>()
 
 /**
  * A page of a book from its edge, this many cells long, with 0 in the middle of
- * its height. Pale all over, and stitched in red: a platform that holds is gold
+ * its height. Pale all over, and stitched in violet, by hand: a platform that holds is gold
  * above and green below.
  */
 export const pageGlass = (cells: number): Glass => {
@@ -47,24 +48,23 @@ export const pageGlass = (cells: number): Glass => {
         -1,
         bottom - 3,
       ],
-      colors: ["#fff8e6", "#ffefd2", "#fff4dc"],
+      colors: ["#f2e2c0"],
       isSharp: true,
-      light: 1.35,
+      light: 1.2,
       outer: 4.5,
-      inner: 2.2,
-      cut: (x) => Math.floor((x - from + 14) / 56),
+      painted: {
+        deep: "#8a609a",
+        high: "#fffbe8",
+        round: 6,
+        strokes: Array.from({ length: stitches }, (_, i) => {
+          const x = from + i * 28
+          const y = (top + bottom) / 2
+          return line([x - 7, y + 1.5, x, y, x + 7, y - 1.5], 3.4, {
+            paint: "#7a3aa8",
+          })
+        }),
+      },
     },
-    ...Array.from({ length: stitches }, (_, i) => {
-      const x = from + i * 28
-      const y = (top + bottom) / 2
-      return {
-        points: [x - 7, y, x, y - 3.5, x + 7, y, x, y + 3.5],
-        colors: ["#ff5f68"],
-        isSharp: true,
-        light: 1.2,
-        outer: 1.6,
-      }
-    }),
   ]
   made.set(cells, page)
   return page

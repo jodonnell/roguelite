@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
 import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
+import { alongLines } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { heroLooks } from "./heroes"
 import { weaponLooks } from "./weapons"
@@ -36,10 +37,10 @@ const GLOW = "#ffe9a8"
 const heap: Glass = [
   {
     points: [-44, 4, -30, -9, -20, -5, -9, -17, 6, -9, 18, -15, 30, -5, 44, 4],
-    colors: ["#ffb84d", "#7c5cc4", "#38b8c8", "#e0405e"],
+    colors: ["#c88a3c", "#6a4cb0", "#2a8f9c"],
     isSharp: true,
-    light: 1.15,
-    cut: (x) => Math.floor((x + 44) / 22),
+    cut: alongLines([-20, -20, -10, 6], [14, -20, 6, 6]),
+    painted: { round: 10 },
   },
 ]
 
