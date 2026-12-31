@@ -46,32 +46,36 @@ can't be hit then, the run could not have gone on. A test holds that now.
 
 ## What was measured
 
-`npm run balance bosses` goes to each boss unhurt, 40 fights in each row. The tollcrab wasn't touched, so it has one number.
+`npm run balance bosses` goes to each boss unhurt, 40 fights in each row. "Before" is the pair as it first came to main, on the main
+of that day. The rest is with the newest main, its large rooms and finds. 40 fights are few: 15% more or less can be chance.
 
 | who plays | gold spent | tollcrab: won | pair before: won | pair now: won | pair now: health left | seconds of a won fight, before | now |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| decent | 0 | 3% | 100% | 0% | 59% | 26 | - |
-| decent | 700 | 5% | 100% | 8% | 38% | 22 | 47 |
-| decent | 2500 | 15% | 100% | 5% | 26% | 19 | 45 |
-| decent | 8000 | 65% | 100% | 57% | 5% | 15 | 49 |
+| decent | 0 | 3% | 100% | 0% | 53% | 26 | - |
+| decent | 700 | 8% | 100% | 0% | 40% | 22 | - |
+| decent | 2500 | 13% | 100% | 18% | 23% | 19 | 49 |
+| decent | 8000 | 75% | 100% | 45% | 9% | 15 | 50 |
 | mashing | 0 | 0% | 0% | 0% | 97% | - | - |
-| mashing | 700 | 0% | 5% | 0% | 97% | 47 | - |
-| mashing | 2500 | 0% | 5% | 0% | 94% | 33 | - |
-| mashing | 8000 | 0% | 28% | 0% | 88% | 61 | - |
+| mashing | 700 | 0% | 5% | 0% | 96% | 47 | - |
+| mashing | 2500 | 0% | 5% | 0% | 93% | 33 | - |
+| mashing | 8000 | 0% | 28% | 0% | 86% | 61 | - |
 
-Families that play decently, heir after heir, 40 of them: `npm run balance legacies decent organLoft 2`, or `bellChamber`.
+Families that play decently, heir after heir, and only meet one boss: `npm run balance legacies decent organLoft`, or `bellChamber`.
+There were 40 of each on the old main, and 20 on the newest, where castles are larger.
 
-| | tollcrab | pair before | pair now |
-| --- | --- | --- | --- |
-| first win with heir, in the middle | 7 | 2 | 7 |
-| first win with heir, from and to | 2 to 9 | 1 to 4 | 3 to 11 |
-| won by the first heir | 0% | 50% | 0% |
+| first win | tollcrab, old main | pair before, old main | pair now, old main | tollcrab, newest main | pair now, newest main |
+| --- | --- | --- | --- | --- | --- |
+| with heir, in the middle | 7 | 2 | 7 | 8 | 8 to 9 |
+| with heir, from and to | 2 to 9 | 1 to 4 | 3 to 11 | 2 to 12 | 4 to 15 |
+| by the first heir | 0% | 50% | 0% | 0% | 0% |
 
-With either boss, by the seed, it is heir 6 in the middle, from 2 to 11, and a won fight takes 48 seconds.
+On the newest main, the bot lost its way in a large castle for 25 minutes in some runs of 27 of these 40 families. Such an heir didn't win, so
+the last two columns may be a little too high, for both bosses.
 
-**Without upgrades and unhit:** the careful bot (`test/sim/foes/duetBot.ts`) does it with each hero, which is in the tests. In ten fights
-it was never hit. It won nine, in 142 to 193 seconds, and in one it wasn't done after 200. It looks 46 steps ahead, and is patient: a
-person who dares more is quicker, and is hit.
+**The Eiderdowager is easier than both:** a decent player won 18%, 33%, 55% and 98% against her. That isn't my job, so I left her alone.
+
+**Without upgrades and unhit:** the careful bot (`test/sim/foes/duetBot.ts`) does it with each hero, which is in the tests. It won all of ten
+fights, and was never hit, in 136 to 197 seconds. It looks 46 steps ahead, and is patient: a person who dares more is quicker, and is hit.
 
 ## Chosen
 
@@ -83,8 +87,8 @@ person who dares more is quicker, and is hit.
 
 - No person has played it. All of the above comes from bots and from pictures.
 - The bots know every attack from the start. Somebody who sees them for the first time will need more heirs.
-- Sixteen of the 40 families still won by heir 5. It is as wide with the tollcrab, where 13 did.
-- Without upgrades the fight is long: two to three minutes if one is never hit.
+- Eight of the 20 families still won by heir 5. It is as wide with the tollcrab, where six did.
+- Without upgrades the fight is long: more than two minutes if one is never hit.
 - That the one who is left gets health back is only seen in its bar.
 - Near a wall, both can stand in the same place. Then a blow at the one that gasps clangs on the other as well.
 - The storyteller says of the last one that nobody wept, and may be wrong.
@@ -102,10 +106,11 @@ person who dares more is quicker, and is hit.
   a moment. Nothing changes for the tollcrab.
 - `shots.ts`, `stepShots.ts`: a shot can wait before it flies, and there are four new looks.
 - `foe.ts`, `stepFoes.ts`, `events.ts`: `turns`, `solo`, `isAlone`, and the events `quarrel` and `pump`.
-- `hud.ts`: two bars side by side if there are two bosses. `effects.ts`, `story.ts`, `castle.ts` and `score.ts` go by who is a boss,
+- `hud.ts`: two bars side by side if there are two bosses. `effects/`, `story.ts`, `castle.ts` and `score.ts` go by who is a boss,
   and no longer by the name of the tollcrab.
 - `foes.ts`: whoever is about to strike is drawn in front.
 - `test/bot/` and `scripts/balance.mjs`: each boss by itself, families that meet only one, and what is left of both of a pair.
+- `src/sim/finds/`: a blow at a worn-out boss no longer counts double, so what finds did about that is gone. `finds.md` still tells of it.
 - `src/sound/foes/plain.ts`: a plain clang, for all who can be shut and have no voice of their own.
 - `reach.test.ts`, `company.test.ts`, and the tests of the tollcrab and of sounds: they no longer take the tollcrab for the only boss.
 
