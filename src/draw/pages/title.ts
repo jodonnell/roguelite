@@ -1,12 +1,14 @@
-import { Container } from "pixi.js"
+import { Container, Rectangle } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { mix } from "@/src/draw/between"
 import { drawHero } from "@/src/draw/hero"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { words } from "@/src/draw/words"
+import type { TitleChoice } from "@/src/session/menu"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
 import { createSurface } from "./surface"
+import { PALE, say } from "./text"
 import { createTurner } from "./turner"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -33,6 +35,13 @@ const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 8) |
   Math.round(mix(66, 255, light))
 
+/** The two ways on, one above the other. */
+const CHOICES: readonly Readonly<{ choice: TitleChoice; text: string }>[] = [
+  { choice: "begin", text: "Begin" },
+  { choice: "options", text: "Options" },
+]
+const CHOICE = { y: 936, height: 58 }
+
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
   const surface = createSurface("title")
@@ -52,10 +61,34 @@ export const createTitlePage = (hands: Hands): Page => {
     hasEdge: true,
   })
   name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
-  const hints = createHints(MIDDLE, 990, 34)
-  const text = new Container({ children: [name, hints.view] })
+  const hints = createHints(MIDDLE, 0, 34)
+  const others = CHOICES.map(({ choice, text }, i) => {
+    const y = CHOICE.y + i * CHOICE.height
+    const label = say(text, MIDDLE, y, { size: 32, color: PALE })
+    const target = new Container({ y, eventMode: "static", cursor: "pointer" })
+    const half = CHOICE.height / 2
+    target.hitArea = new Rectangle(MIDDLE - 170, -half, 340, half * 2)
+    target.on("pointerover", () => hands.menu.pointAtTitle(choice))
+    target.on("pointertap", () => {
+      hands.menu.pointAtTitle(choice)
+      hands.press("confirm")
+    })
+    return { choice, text, y, label, target }
+  })
+  const text = new Container({
+    children: [
+      name,
+      ...others.flatMap(({ label, target }) => [label, target]),
+      hints.view,
+    ],
+  })
   const view = new Container({
-    children: [surface.view, createTurner(hands), family, text],
+    children: [
+      surface.view,
+      createTurner(hands, () => hands.menu.pointAtTitle("begin")),
+      family,
+      text,
+    ],
   })
   let time = 0
   let isRising = false
@@ -83,7 +116,13 @@ export const createTitlePage = (hands: Hands): Page => {
       text.alpha = shown
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
-      hints.draw([["confirm", "Begin"]], hands.device())
+      for (const { choice, text: says, label, y } of others) {
+        const isChosen = choice === hands.menu.title
+        label.visible = !isChosen
+        if (!isChosen) continue
+        hints.view.y = y
+        hints.draw([["confirm", says]], hands.device())
+      }
       hints.view.alpha = 0.92 + 0.08 * Math.sin(time * 2.6)
       surface.draw(seconds, shown, [
         {

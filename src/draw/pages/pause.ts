@@ -25,6 +25,7 @@ const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
   all: "All sound",
   music: "Music",
+  sounds: "Sounds",
 }
 const LEFT = 760
 const KEYS_TOP = 446
@@ -163,10 +164,11 @@ export const createPausePage = (hands: Hands): Page => {
     isBare: true,
     color: PALE,
   })
-  const hints = createHints(MIDDLE, 930, 26)
-  hints.view.eventMode = "static"
-  hints.view.cursor = "pointer"
-  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
+  const hints = createHints(MIDDLE, 930, 26, (deed) => {
+    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+      hands.press(deed)
+    }
+  })
   const content = new Container({
     children: [
       wall,
@@ -186,14 +188,8 @@ export const createPausePage = (hands: Hands): Page => {
     children: [surface.view, shape, edge, content, found],
   })
   const view = new Container({ children: [shade, panel] })
-  hints.view.on("pointertap", (event) => {
-    // The first half goes on, and the other is for the sound.
-    const { x } = event.getLocalPosition(hints.view)
-    if (x < 0 || hands.device() === "pad") hands.press("pause")
-    else hands.press("mute")
-  })
   let fit = () => {}
-  let shownFor = ""
+  let shownFor: Device | null = null
   let foundLights: readonly number[] = []
 
   return {
@@ -217,7 +213,7 @@ export const createPausePage = (hands: Hands): Page => {
       found.visible = list !== null
       outline(list !== null)
       panel.x = list ? PAUSE_ASIDE : 0
-      shownFor = ""
+      shownFor = null
     },
     draw({ screen }, { seconds, shown }) {
       const device = hands.device()
@@ -257,6 +253,7 @@ export const createPausePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["pause", "Go on"],
+          ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
         ],
         device,
@@ -264,7 +261,7 @@ export const createPausePage = (hands: Hands): Page => {
       view.alpha = shown
       // It is put in from above, as a bookmark is.
       panel.y = -46 * (1 - shown) ** 2
-      surface.draw(seconds, 1, [])
+      surface.draw(seconds, shown, [])
     },
   }
 }
