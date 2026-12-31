@@ -5,7 +5,7 @@ type Painted = Readonly<{
   send: () => void
   /** Whether the graphics card keeps it, also while it isn't seen. */
   keep: (isKept: boolean) => void
-  /** Lets go of its pixels too: it is painted again if it is wanted again. */
+  /** Lets go of its pixels too. They have to be found anew if it is wanted again. */
   forget: () => void
 }>
 
@@ -35,12 +35,17 @@ export const createNear = <Key>(
   /** What was wanted last comes last. */
   const kept = new Map<Key, Painted>()
 
+  let isFull = false
+
+  /** Only one is forgotten in a frame, as that takes a moment. */
   const makeRoom = () => {
     let bytes = 0
+    isFull = false
     for (const [key, picture] of [...kept].toReversed()) {
       bytes += picture.bytes
       picture.keep(bytes <= most.card)
-      if (bytes <= most.memory) continue
+      if (bytes <= most.memory || isFull) continue
+      isFull = true
       kept.delete(key)
       picture.forget()
     }
@@ -62,7 +67,7 @@ export const createNear = <Key>(
         picture.send()
         sent += picture.bytes
       }
-      if (sent > 0) makeRoom()
+      if (sent > 0 || isFull) makeRoom()
     },
   }
 }

@@ -1,4 +1,4 @@
-import type { Parcel } from "./packed"
+import type { Parcel } from "./pack"
 
 /** Packs what comes unpacked, and the other way round, one after the other. */
 let last: Promise<void> = Promise.resolve()

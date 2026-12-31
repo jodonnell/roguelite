@@ -68,6 +68,17 @@ describe("what is near", () => {
     expect(forgotten).toEqual(["crab"])
   })
 
+  it("is forgotten one by one, as each takes a moment", () => {
+    const { near, forgotten } = createCard(BYTES, new Set(), BYTES)
+    for (const key of ["crab", "goose", "bell"]) near.want(key)
+    near.send(Infinity)
+    expect(forgotten).toHaveLength(1)
+    near.send(Infinity)
+    expect(new Set(forgotten)).toEqual(new Set(["crab", "goose"]))
+    near.send(Infinity)
+    expect(forgotten).toHaveLength(2)
+  })
+
   it("is sent again when it is wanted again, as it may be gone by then", () => {
     const { near, sent } = createCard(BYTES)
     for (const key of ["crab", "goose", "crab"]) {
