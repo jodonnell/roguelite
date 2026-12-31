@@ -26,8 +26,8 @@ exports[`what has been approved stays as it is > for the angler 1`] = `
     0,
   ],
   "jumps": [
-    262,
-    212,
+    266,
+    237,
   ],
   "runs": [
     270,
@@ -154,11 +154,11 @@ exports[`what has been approved stays as it is > for the miller 1`] = `
 exports[`what has been approved stays as it is > for the warhorse 1`] = `
 {
   "dashes": [
-    -183,
+    -181,
     28,
   ],
   "jumps": [
-    201,
+    198,
     212,
   ],
   "runs": [

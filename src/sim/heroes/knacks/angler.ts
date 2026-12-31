@@ -94,7 +94,6 @@ const TORN_AFTER = 30
 const DIVE_SPEED = 17
 const DIVE_STEPS = 40
 const LEAST_DIVE = 9
-const DIVE_REST = 30
 const DROP_SPEED = 25
 /** What it does to those that it comes up under. */
 const SPLASH = { aside: 95, high: 150, damage: 1, push: 0.5 }
@@ -252,10 +251,11 @@ const useDash = (state: AnglerKnack, run: Run) => {
   if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
   hero.dashWait = 0
   hero.dashes -= 1
-  hero.dashRest = DIVE_REST + DIVE_STEPS
+  hero.dashRest = run.stats.dashRest + DIVE_STEPS
+  hero.struck = []
   hero.isJumping = false
   turn(hero)
-  startMove(hero, "knack")
+  startMove(hero, "dash")
   setPhase(state, hero.isGrounded ? "dive" : "drop")
   tell(run, state.phase, 0.2, hero)
 }
@@ -266,7 +266,7 @@ const surface = (state: AnglerKnack, run: Run) => {
   const { aside, high, damage, push } = SPLASH
   const { x, y } = hero
   letGo(state, hero)
-  hero.dashRest = DIVE_REST
+  hero.dashRest = run.stats.dashRest
   state.sinceSurfaced = 0
   hero.struck = []
   tell(run, "surface", 0.3, hero)
@@ -289,6 +289,8 @@ const dive = (state: AnglerKnack, run: Run) => {
   }
   turn(hero)
   hero.vx = hero.facing * DIVE_SPEED
+  // It keeps to the floor, and comes up where that ends.
+  hero.vy = 1
   const isOver = !hero.held.dash || state.steps >= DIVE_STEPS
   const wantsUp = hero.jumpWait > 0 || hero.attackWait > 0
   if (!hero.isGrounded || (state.steps > LEAST_DIVE && (isOver || wantsUp))) {
@@ -516,8 +518,10 @@ export const angler: Knack<AnglerKnack> = {
     state.sinceThrow += 1
     state.sinceSurfaced += 1
     // A blow has broken it off.
-    if (state.phase !== "calm" && hero.move !== "knack") setPhase(state, "calm")
+    const isMovedByIt = hero.move === "knack" || hero.move === "dash"
+    if (state.phase !== "calm" && !isMovedByIt) setPhase(state, "calm")
     if (["free", "swing", "plunge"].includes(hero.move)) useDash(state, run)
+    if (hero.move === "dash") dive(state, run)
     if (hero.move === "free") {
       if (hero.attackWait > 0 && state.boat.length > 0) throwLoad(state, run)
       else if (hero.spellWait > 0) useBoat(state, run)
@@ -532,10 +536,6 @@ export const angler: Knack<AnglerKnack> = {
     const { hero } = run
     if (state.phase === "fish") {
       fish(state, run)
-      return
-    }
-    if (state.phase === "dive" || state.phase === "drop") {
-      dive(state, run)
       return
     }
     hero.vx *= 0.9

@@ -121,7 +121,9 @@ export const createEffects = (
   const trail = (run: Run) => {
     const { hero, heir } = run
     const isFalling = isPlunging(hero)
-    if (hero.move !== "dash" && !isFalling) return
+    // Under water it leaves a wake instead.
+    const isDashing = hero.move === "dash" && heir.hero !== "angler"
+    if (!isDashing && !isFalling) return
     const colors = [...bladeLightOf(run), heroLooks[heir.hero].ownColors[0]]
     const { x, y, height, width } = hero
     for (let i = 0; i < 2; i += 1) {

@@ -340,7 +340,7 @@ const moves: Partial<Moves> = {
   knack({ hero }, { time, stride }) {
     const { knack } = hero
     if (knack?.of !== "warhorse") return null
-    if (hero.move === "knack") {
+    if (hero.move === "knack" || hero.move === "dash") {
       if (knack.phase === "rear") {
         return aim("rear", 9, overshoot, rearing(time))
       }

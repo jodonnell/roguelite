@@ -319,7 +319,7 @@ const moves: Partial<Moves> = {
     const { knack } = hero
     if (knack?.of !== "angler") return null
     const { phase, steps, sinceThrow, sinceSurfaced, boat, bite } = knack
-    if (hero.move === "knack") {
+    if (hero.move === "knack" || hero.move === "dash") {
       if (phase === "drop" || phase === "dive") {
         return aim("plunge", 3, easeOut, plunging)
       }

@@ -5,6 +5,8 @@ export const warhorse: HeroKind = {
   name: "War Horse",
   blurb: "A slow walk, a hard gallop. Nothing stops it once it has a run-up.",
   knack: "Rear up into a gallop, or on to full tilt",
+  attack: "Shove, or strike with all of a gallop",
+  dash: "Hop back and kick, or wheel round",
   stats: {
     ...PLAIN_STATS,
     health: 125,
@@ -13,7 +15,12 @@ export const warhorse: HeroKind = {
     damage: 8,
     push: 2.3,
     bounce: 17,
+    // It is heavy: it steers badly in the air, and comes down hard.
+    airControl: 0.85,
+    fallSpeed: 28,
+    dashRest: 28,
     reach: 195,
+    ownDash: "warhorse",
     windup: 9,
     active: 4,
     recovery: 12,

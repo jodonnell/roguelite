@@ -74,7 +74,6 @@ const SHY_STEPS = 11
 const KICK = { until: 5, reach: 135, high: 120, damage: 1.5, push: 1.2 }
 const SHY_SPEED = 15
 const SHY_UP = 8
-const DASH_REST = 28
 
 const REAR_STEPS = 15
 const WHEEL_STEPS = 10
@@ -194,7 +193,7 @@ const lanceOf = ({ x, y, facing }: Hero, reach: number): Box => ({
   bottom: y - LANCE_BOTTOM,
 })
 
-const kick = (run: Run) => {
+const kick = (state: WarhorseKnack, run: Run) => {
   const { hero } = run
   const { reach, high, damage, push } = KICK
   const box = { ...lanceOf(hero, reach), top: hero.y - high, bottom: hero.y }
@@ -202,6 +201,7 @@ const kick = (run: Run) => {
   hitIn(run, box, () => own.damage * damage, {
     kind: "knack",
     pushTo: () => own.push * push,
+    struck: state.ridden,
   })
 }
 
@@ -211,7 +211,8 @@ const useReins = (state: WarhorseKnack, run: Run) => {
   if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
   hero.dashWait = 0
   hero.dashes -= 1
-  hero.dashRest = DASH_REST
+  hero.dashRest = run.stats.dashRest
+  hero.struck = []
   if (isGalloping(state)) {
     setPhase(state, "wheel")
     hero.facing = hero.facing > 0 ? -1 : 1
@@ -220,12 +221,12 @@ const useReins = (state: WarhorseKnack, run: Run) => {
     if (way !== 0) hero.facing = way > 0 ? 1 : -1
     calmDown(state, run)
     setPhase(state, "shy")
-    hero.struck = []
+    state.ridden = []
     hero.vx = -hero.facing * SHY_SPEED
     hero.vy = -SHY_UP
     hero.isJumping = false
   }
-  startMove(hero, "knack")
+  startMove(hero, "dash")
   tell(run, state.phase, 0.1)
 }
 
@@ -271,6 +272,32 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
   stumble(state, run)
 }
 
+/** One step of all that isn't running: it rears, wheels, shies or stumbles. */
+const steer = (state: WarhorseKnack, run: Run) => {
+  const { hero, stats } = run
+  if (state.phase === "stumble") {
+    if (state.steps < STUMBLE_STEPS) return
+    startMove(hero, "free")
+    calmDown(state, run)
+    return
+  }
+  if (state.phase === "shy") {
+    if (state.steps < SHY_STEPS) return
+    startMove(hero, "free")
+    hero.vx *= WHEEL_BRAKING / 2
+    calmDown(state, run)
+    return
+  }
+  hero.vx *= WHEEL_BRAKING
+  const isReady =
+    state.steps >= (state.phase === "wheel" ? WHEEL_STEPS : REAR_STEPS)
+  if (!isReady) return
+  startMove(hero, "free")
+  gallop(state, run)
+  state.bolting = BOLT_STEPS
+  hero.vx = hero.facing * stats.speed
+}
+
 export const warhorse: Knack<WarhorseKnack> = {
   create: () => ({
     of: "warhorse",
@@ -292,43 +319,21 @@ export const warhorse: Knack<WarhorseKnack> = {
   step(state, run) {
     const { hero } = run
     state.steps += 1
+    if (hero.move === "dash") steer(state, run)
     runOn(state, run)
     if (hero.move === "free") useShoe(state, run)
     // Out of a blow as well, as others can dash.
     if (["free", "swing", "plunge"].includes(hero.move)) useReins(state, run)
     // A blow has thrown it out of this.
-    const isMovedByIt = hero.move === "knack"
+    const isMovedByIt = hero.move === "knack" || hero.move === "dash"
     if (!isMovedByIt && !["calm", "gallop"].includes(state.phase)) {
       calmDown(state, run)
     }
   },
-  move(state, run) {
-    const { hero, stats } = run
-    if (state.phase === "stumble") {
-      if (state.steps < STUMBLE_STEPS) return
-      startMove(hero, "free")
-      calmDown(state, run)
-      return
-    }
-    if (state.phase === "shy") {
-      if (state.steps < SHY_STEPS) return
-      startMove(hero, "free")
-      hero.vx *= WHEEL_BRAKING / 2
-      calmDown(state, run)
-      return
-    }
-    hero.vx *= WHEEL_BRAKING
-    const isReady =
-      state.steps >= (state.phase === "wheel" ? WHEEL_STEPS : REAR_STEPS)
-    if (!isReady) return
-    startMove(hero, "free")
-    gallop(state, run)
-    state.bolting = BOLT_STEPS
-    hero.vx = hero.facing * stats.speed
-  },
+  move: steer,
   after(state, run) {
     const { hero } = run
-    if (state.phase === "shy" && state.steps < KICK.until) kick(run)
+    if (state.phase === "shy" && state.steps < KICK.until) kick(state, run)
     slideOn(state, run)
     state.going = hero.vx
     if (hero.move === "swing" && isGalloping(state)) {
@@ -336,7 +341,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       calmDown(state, run)
       return
     }
-    if (hero.move === "knack") return
+    if (hero.move === "knack" || hero.move === "dash") return
     if (!isRunning(run, state)) {
       const hasHitWall = isGalloping(state) && hero.vx === 0
       if (hasHitWall && hero.move === "free") tell(run, "skid", 0.2)

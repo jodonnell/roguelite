@@ -208,11 +208,22 @@ describe("the dash key", () => {
     expect(foe.x).toBeGreaterThan(x + 2 * CELL)
   })
 
-  it("never is a common dash, not even out of a blow", () => {
+  it("shies out of a blow as well", () => {
     const run = runWith("#..............@...............#")
     play(run, { attack: true }, 3)
     play(run, { attack: true, dash: true }, 1)
-    expect(run.hero.move).toBe("knack")
+    expect(knackOf(run).phase).toBe("shy")
+  })
+
+  it("is made safe, and hits, by what makes a dash do that", () => {
+    const run = runWith("#..............@...............#")
+    Object.assign(run.stats, { dashIsSafe: true, dashDamage: 1 })
+    playUntil(run, gallops, RIGHT)
+    play(run, { ...RIGHT, dash: true }, 1)
+    const { health } = run.hero
+    hurtHero(run, 10, run.hero.x + 10)
+    expect(run.hero.health).toBe(health)
+    expect(knackOf(run).phase).toBe("wheel")
   })
 
   it("only makes it shy back from a stand, which isn't far", () => {
@@ -220,7 +231,7 @@ describe("the dash key", () => {
     const { x } = run.hero
     run.hero.facing = 1
     play(run, { dash: true }, 1)
-    expect(run.hero.move).not.toBe("dash")
+    expect(knackOf(run).phase).toBe("shy")
     playUntil(run, ({ hero }) => hero.move === "free" && hero.isGrounded)
     expect(run.hero.facing).toBe(1)
     expect(run.hero.x).toBeLessThan(x - run.hero.width)

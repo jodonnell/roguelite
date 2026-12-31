@@ -221,6 +221,16 @@ describe("diving", () => {
     expect(boatOf(run)).toEqual(["foe"])
   })
 
+  it("hurts those it passes under, with what makes a dash do that", () => {
+    const run = start()
+    run.stats.dashDamage = 1
+    const foe = still(run, "tollcrab", 4)
+    const { health } = foe
+    dive(run, { right: true })
+    playUntil(run, () => run.hero.x > foe.x, { right: true, dash: true })
+    expect(foe.health).toBeLessThan(health)
+  })
+
   it("doesn't go on for ever", () => {
     const run = start()
     playUntil(run, isFree, { dash: true }, 1)
