@@ -19,6 +19,7 @@ import {
 } from "./paintPart"
 import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
+import { createNear } from "./near"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { isShown } from "./shown"
@@ -31,9 +32,6 @@ type Textures = Readonly<{
   left: number
   top: number
 }>
-
-/** Where the pictures go, so that they are there before they are shown. */
-let renderer: Renderer | null = null
 
 let paint: ((cuts: Cuts) => Promise<Painting>) | null = null
 
@@ -50,9 +48,6 @@ function* paintElsewhere(glass: Glass): Pieces<Painting> {
   return painting
 }
 
-/** So many pixels are large. */
-const LARGE = 200_000
-
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
   const textures: Texture[] = []
@@ -68,16 +63,14 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
       format: "rgba8unorm",
       alphaMode: "premultiplied-alpha",
       autoGenerateMipmaps: true,
+      // Pixi has it sent when it is drawn, and lets go of it a minute after that.
+      autoGarbageCollect: true,
     })
-    const isFlash = resource === pixels.flash
-    // Large things hardly ever glare, and then they are sent soon enough.
-    const isSent = !isFlash || width * height < LARGE
-    if (isSent) renderer?.texture.initSource(source)
     // It is shown in the units of its shapes, and has more pixels than that.
     const perUnit = GLASS_RESOLUTION / scale
     const orig = new Rectangle(0, 0, wide / perUnit, high / perUnit)
     textures.push(new Texture({ source, orig }))
-    yield isSent ? resource.length : undefined
+    yield
   }
   const [normal, flash] = textures
   return { normal, flash, left, top }
@@ -86,12 +79,48 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
+/** So many pixels are large. */
+const LARGE = 200_000
+/** What is near has so many bytes on the graphics card. Rooms have more. */
+const MOST_NEAR = 70e6
+/** With all of its smaller sizes, a picture takes so much more. */
+const SIZES = 4 / 3
+
+const near = createNear<Glass>((glass) => {
+  const known = preloader.get(glass)
+  if (!known) return
+  const { normal, flash } = known
+  // Large things hardly ever glare, and then it is sent soon enough.
+  const isLarge = normal.source.pixelWidth * normal.source.pixelHeight >= LARGE
+  const sources = [normal, ...(isLarge ? [] : [flash])].map(
+    ({ source }) => source,
+  )
+  return {
+    bytes: sources.reduce(
+      (sum, { pixelWidth, pixelHeight }) =>
+        sum + pixelWidth * pixelHeight * 4 * SIZES,
+      0,
+    ),
+    send() {
+      for (const source of sources) renderer?.texture.initSource(source)
+    },
+    keep(isKept) {
+      for (const source of sources) source.autoGarbageCollect = !isKept
+    },
+  }
+}, MOST_NEAR)
+/** Where the pictures go, so that they are there before they are shown. */
+let renderer: Renderer | null = null
+
 /** Has pictures painted that will be needed later, or that may be seen next. */
 export const preloadGlass = (
   pictures: readonly Glass[],
   when: "later" | "next" = "later",
 ) => {
-  for (const glass of pictures) preloader.want(glass, when)
+  for (const glass of pictures) {
+    preloader.want(glass, when)
+    if (when === "next") near.want(glass)
+  }
 }
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */
@@ -102,7 +131,7 @@ export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
  * What this may take of a frame, and how many bytes of each kind it may send: more
  * on a page, as little else goes on. Most pictures are far smaller than this.
  */
-const WORK = { page: { ms: 9, sent: Infinity }, run: { ms: 3, sent: 5e5 } }
+const WORK = { page: { ms: 9, sent: 3e6 }, run: { ms: 3, sent: 5e5 } }
 
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
@@ -110,7 +139,8 @@ export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
   // Glows are soon made, and a warning needs them.
   const { ms, sent } = WORK[during]
   makeHalosAhead(to, ms / 2, sent)
-  preloader.work(ms, sent)
+  preloader.work(ms)
+  near.send(sent)
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

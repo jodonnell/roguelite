@@ -14,6 +14,8 @@ type Preloader<Key, Result> = Readonly<{
     when?: "later" | "next" | Done<Result>,
     isSeen?: () => boolean,
   ) => void
+  /** It, if it is made. */
+  get: (key: Key) => Result | undefined
   /**
    * Works for about this many milliseconds, if there is anything to do, and sends
    * nothing more once so many bytes went to the graphics card.
@@ -75,6 +77,7 @@ export const createPreloader = <Key, Result>(
       else job.isNext = true
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
+    get: (key) => made.get(key),
     work(ms, mostSent = Infinity) {
       const until = now() + ms
       let sent = 0
