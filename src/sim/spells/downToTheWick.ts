@@ -20,6 +20,8 @@ export const FLARING_STEPS = 16
 /** How far it gets with all of one's health, and with none. */
 const LEAST_REACH = 150
 const MOST_REACH = 430
+/** With more than this part of its health, a hero does better to wait. */
+const LOW = 0.5
 /** The same for what it takes, in plain blows. */
 const LEAST_DAMAGE = 1
 const MOST_DAMAGE = 6
@@ -65,6 +67,7 @@ export const downToTheWick: Spell = {
   blurb: "Burns all around you. The less health, the more.",
   cost: 170,
   aims(run) {
+    if (run.hero.health > run.stats.health * LOW) return []
     const reach = reachOf(run)
     return placesOf(foesHere(run).filter((foe) => isReached(run, foe, reach)))
   },

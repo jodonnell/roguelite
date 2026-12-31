@@ -61,8 +61,10 @@ describe("what a spell is good for right now", () => {
     }
   })
 
-  it("tells whom the flare would reach, which are more with less health", () => {
-    const run = withFoes("downToTheWick", 1, 5)
+  it("keeps the candle until much health is lost, and then tells whom it reaches", () => {
+    const run = withFoes("downToTheWick", 1, 6)
+    expect(aimsOf(run, "downToTheWick")).toEqual([])
+    run.hero.health = run.stats.health * 0.4
     expect(aimsOf(run, "downToTheWick")).toHaveLength(1)
     run.hero.health = 1
     expect(aimsOf(run, "downToTheWick")).toHaveLength(2)
