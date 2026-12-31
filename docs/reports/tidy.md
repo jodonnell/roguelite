@@ -21,8 +21,9 @@ Nothing that is seen, heard or felt has changed. Only files that no other branch
 
 ![Traps, spells and Bristow, as before](../shots/tidy/unchanged.jpg)
 
-- At GitHub, `play.spec.ts` and `speed.spec.ts` ran out of time once, and passed when run again. Here they take as long as on
-  `main`. For claude/ci: `speed.spec.ts` needs 22 s alone and 37 s beside another, and gives up after 40.
+- **For claude/ci:** at GitHub, `play.spec.ts` and `speed.spec.ts` often run out of time, and with them `sound.spec.ts` once.
+  They do so on `heroes-b`, `secrets-2` and `joined` too, and passed here when run again. `play.spec.ts` needs 20 to 25 of its
+  30 seconds there on a good day. On this machine all browser tests pass, and take as long as on `main`.
 
 ## What waits until its files are free
 
