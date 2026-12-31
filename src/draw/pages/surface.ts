@@ -95,8 +95,8 @@ export const createSurface = (name: PlateName): Surface => {
       glow = createGlow(painted)
       const sources = createRoomSources(painted)
       maps = Object.values(sources)
-      sendSoon(maps)
-      isAway = false
+      // It is sent as soon as it may be seen.
+      isAway = true
       filter.showRoom(sources)
       filter.setSun(painted.sun.x, painted.sun.y)
       glass.visible = true
