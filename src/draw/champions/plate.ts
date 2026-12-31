@@ -5,6 +5,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
+import { hangSign } from "../signs"
 import { STAGE_WIDTH } from "../stage"
 import { words } from "../words"
 import { coronet, DARK_GOLD, GOLD } from "./dress"
@@ -20,6 +21,9 @@ const HEIGHT = 20
 const PANES = 10
 /** It lies on the wall over the room, and comes down from above it. */
 const Y = 40
+/** So much of it is over that, and under it. */
+const ABOVE = 40
+const BELOW = 56
 const HIDDEN_Y = -70
 const COMES_BY = 0.14
 /** How fast the pale part of the bar follows, so that a loss is seen. */
@@ -59,6 +63,7 @@ export const createPlate = (): Plate => {
   return {
     view,
     step(run) {
+      hangSign("champion", null)
       const lord = run.rooms[run.at].foes.find(({ reign }) => reign)
       if (run !== shownIn || run.at !== at) {
         shown = null
@@ -79,6 +84,14 @@ export const createPlate = (): Plate => {
       const to = sinceFall > STAYS_STEPS ? HIDDEN_Y : Y
       view.y += (to - view.y) * COMES_BY
       if (sinceFall > STAYS_STEPS * 2) shown = null
+      if (sinceFall > STAYS_STEPS) return
+      // Where it will be, also while it still comes down.
+      hangSign("champion", {
+        left: STAGE_WIDTH / 2 - WIDTH / 2,
+        right: STAGE_WIDTH / 2 + WIDTH / 2,
+        top: Y - ABOVE,
+        bottom: Y + BELOW,
+      })
     },
     draw() {
       view.visible = !!shown
