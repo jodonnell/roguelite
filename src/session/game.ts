@@ -7,11 +7,13 @@ import { hasGate, openCandles, toggleCandle } from "@/src/sim/gate"
 import type { Item, PieceName } from "@/src/sim/gear"
 import {
   craft,
+  gainOf,
   hasWardrobe,
   keep,
   outfitOf,
   renownOf,
   wearOwn,
+  worthKeeping,
 } from "@/src/sim/gear/wardrobe"
 import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
@@ -236,14 +238,20 @@ export const createGame = ({
     })
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
-    const { brought, picks, has } = legacy.gear
-    if (brought.length === 0) {
+    const { gear } = legacy
+    const { brought, picks } = gear
+    const worthy = worthKeeping(gear)
+    if (brought.length > 0 && worthy.length <= picks) {
+      // There is nothing to choose.
+      keep(gear, worthy)
+      save()
+    }
+    if (gear.brought.length === 0) {
       const heirs = drawHeirs(legacy, legacy.family.length, legacy.deeds)
       show({ name: "heirs", heirs, chosen: 0 })
       return
     }
-    const gainOf = ({ piece, tier }: Item) => tier - (has[piece] ?? -1)
-    const gains = brought.map(gainOf)
+    const gains = brought.map((item) => gainOf(gear, item))
     const chosen = gains.indexOf(Math.max(...gains))
     show({ name: "keep", brought, picks, chosen, kept: [], doneSteps: 0 })
   }
@@ -459,10 +467,18 @@ export const createGame = ({
           (screen.chosen + right + brought.length) % brought.length
         if (!isConfirmed) break
         const { chosen } = screen
-        screen.kept = kept.includes(chosen)
-          ? kept.filter((one) => one !== chosen)
-          : [...kept, chosen]
-        if (screen.kept.length < picks) break
+        if (kept.includes(chosen)) {
+          screen.kept = kept.filter((one) => one !== chosen)
+          break
+        }
+        const all = [...kept, chosen]
+        screen.kept = all
+        if (all.length < picks) {
+          // On to the next that isn't kept yet.
+          do screen.chosen = (screen.chosen + 1) % brought.length
+          while (all.includes(screen.chosen))
+          break
+        }
         keep(legacy.gear, screen.kept)
         save()
         break

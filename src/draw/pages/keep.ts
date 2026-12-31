@@ -273,24 +273,18 @@ export const createKeepPage = (hands: Hands): Page => {
       shards.draw(0)
       const left = picks - kept.length
       line.text = isDone
-        ? brought.length > picks
-          ? "The rest goes into the pot."
-          : "All of it stays."
+        ? "The rest goes into the pot."
         : left > 1
           ? "Two of these stay. The rest is melted."
           : kept.length > 0
             ? "And one more."
-            : brought.length > 1
-              ? "One of these stays. The rest is melted."
-              : "It stays with the family."
+            : "One of these stays. The rest is melted."
       plate.visible = !isDone
       hints.draw(
         isDone
           ? []
           : [
-              ...(brought.length > 1
-                ? [["choose", "Look at another"] as const]
-                : []),
+              ["choose", "Look at another"],
               [
                 "confirm",
                 kept.includes(chosen) ? "Rather not" : "Keep this one",

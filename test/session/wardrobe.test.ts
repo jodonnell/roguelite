@@ -76,6 +76,7 @@ describe("what an heir has brought", () => {
   it("is as many pieces as may be kept, and one can think again", () => {
     const game = open({ brought: found, picks: 2 })
     press(game, "confirm")
+    choose(game, 1)
     press(game, "confirm")
     expect(game.screen).toMatchObject({ kept: [] })
     choose(game, 0)
@@ -86,6 +87,26 @@ describe("what an heir has brought", () => {
     // Whoever is in a hurry doesn't see the rest melt.
     press(game, "confirm")
     expect(game.screen.name).toBe("heirs")
+  })
+
+  it("is all kept by who only ever presses yes", () => {
+    const game = open({ brought: found, picks: 2 })
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ name: "keep", chosen: 2 })
+    press(game, "confirm")
+    expect(Object.keys(game.legacy.gear.has)).toHaveLength(2)
+  })
+
+  it("is asked about only if there is something to choose", () => {
+    const two = found.slice(0, 2)
+    const game = open({ brought: two, picks: 2 })
+    expect(game.screen.name).toBe("heirs")
+    expect(game.legacy.gear.has).toEqual({ knockerCap: 0, quoitCuff: 2 })
+    expect(JSON.parse(saved ?? "").gear.brought).toEqual([])
+    // What the family has as good is only good for the pot.
+    const other = open({ brought: two, picks: 1, has: { quoitCuff: 2 } })
+    expect(other.screen.name).toBe("heirs")
+    expect(other.legacy.gear.has).toEqual({ knockerCap: 0, quoitCuff: 2 })
   })
 
   it("is still there if the page was closed before", () => {
