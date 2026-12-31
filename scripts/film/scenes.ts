@@ -4,6 +4,7 @@ import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
+import { hurtFoe } from "@/src/sim/hurt"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -180,6 +181,48 @@ const fallOf = (kind: FoeName, isLast: boolean) =>
     },
     press: strikeAt(4),
     steps: isLast ? 170 : 75,
+  })
+
+/** A foe breaks as what it is made of, nothing guards it, and the blow may be a hard one. */
+const breakOf = (kind: FoeName, damage: number) =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      const foe = put(run, kind, { up: (foes[kind] as FoeKind).flies ? 1 : 0 })
+      foe.heldSteps = 30
+      foe.health = 99
+      put(run, "candleback", { away: 14, health: 90 })
+    },
+    press: strikeAt(4),
+    after(_, run) {
+      const [foe] = run.rooms[run.at].foes
+      if (foe.id !== 50 || foe.health === 99) return
+      foe.health = 1
+      run.events = []
+      hurtFoe(run, foe, damage, 1)
+    },
+    steps: 150,
+  })
+
+/** One of each fall at once. */
+const breakTen = () =>
+  inRoom({
+    stage(run) {
+      alone(run)
+      const ten = kinds.filter((_, i) => i % 2 === 0).slice(0, 10)
+      ten.forEach((kind, i) => {
+        const away = (i % 2 ? 1 : -1) * (2 + Math.floor(i / 2) * 1.6)
+        put(run, kind, { away }).heldSteps = 60
+      })
+      put(run, "candleback", { away: 14, health: 90 })
+    },
+    after(at, run) {
+      if (at !== 12) return
+      for (const foe of run.rooms[run.at].foes.slice(0, -1)) {
+        hurtFoe(run, foe, 18, foe.x < run.hero.x ? -1 : 1)
+      }
+    },
+    steps: 150,
   })
 
 const break_ = (kind: PropName, hits: number) =>
@@ -390,6 +433,13 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
+  ...Object.fromEntries(
+    kinds.flatMap((kind) => [
+      [`breaks-${kind}`, () => breakOf(kind, 8)],
+      [`breaks-hard-${kind}`, () => breakOf(kind, 24)],
+    ]),
+  ),
+  "breaks-ten": breakTen,
   ...lordDoorFilms,
   last: () => fallOf("candleback", true),
   deeper,
