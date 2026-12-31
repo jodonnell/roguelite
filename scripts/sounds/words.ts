@@ -100,7 +100,10 @@ export const knackWords = (): string[] =>
     Object.entries(KNACK_FILES).flatMap(([hero, places]) => {
       const own = [`/knacks/${hero}.ts`, ...places]
       const told = own.flatMap(filesOf).flatMap(([, code]) => [
-        ...wordsIn(code, /\btell(?:Of)?\(\s*(?:run,\s*)?([^{}`]*?)[),{]/g),
+        ...wordsIn(
+          code,
+          /\btell(?:Of)?\(\s*(?:run,\s*)?(?:cloud,\s*)?([^{}`]*?)[),{]/g,
+        ),
         // One that is chosen just before it is told.
         ...wordsIn(code, /const what = ([^{}\n]*)\n/g),
       ])

@@ -17,7 +17,7 @@ import { FIGHTS, TELLS, warnOf } from "./fights"
 import { furnitureSounds } from "./furniture"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
-import { cryOf } from "./heroes"
+import { hurt } from "./heroes"
 import { dashes, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
@@ -224,10 +224,7 @@ const SOUNDS: {
     noise(synth, { from: 2600, length: 0.02, loud: 0.12 })
     tone(synth, { from: 1568, to: 2093, after: 0.03, length: 0.16, loud: 0.07 })
   },
-  heroHurt(synth, { hero }) {
-    thump(synth, 70, 0.62, 0.22)
-    cryOf(hero)(synth)
-  },
+  heroHurt: (synth, { hero }) => hurt(synth, hero),
   heroFell: (synth) => nightfall(synth),
   hatch(synth) {
     // A shell cracks twice, and something in it is wide awake.

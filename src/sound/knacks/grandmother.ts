@@ -33,8 +33,8 @@ export const grandmother: KnackSounds = {
   },
   riposte(synth) {
     noise(synth, { from: 1700, to: 2900, q: 2, length: 0.08, loud: 0.26 })
-    bell(synth, { pitch: 880, length: 0.9, loud: 0.42 })
-    bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.3 })
+    bell(synth, { pitch: 880, length: 0.9, loud: 0.24 })
+    bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.16 })
   },
   /** The needle whistles, and the yarn runs off its ball. */
   throw(synth) {

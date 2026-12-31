@@ -37,7 +37,7 @@ export const magpie: KnackSounds = {
   },
   stole(synth) {
     boing(synth, { from: 440, to: 660, length: 0.08, loud: 0.34, rate: 30 })
-    ting(synth, pitchOf("A5"), 0.36)
+    ting(synth, pitchOf("A5"), 0.24)
     jingle(later(synth, 0.12), 3, 0.09)
   },
   /** Nobody was there. */
@@ -51,7 +51,7 @@ export const magpie: KnackSounds = {
     })
     knock(synth, { pitch: 700, loud: 0.34, after: 0.11, length: 0.03 })
   },
-  plucked: (synth) => ting(synth, pitchOf("D6"), 0.26),
+  plucked: (synth) => ting(synth, pitchOf("D6"), 0.2),
   threw(synth) {
     flick(synth, { pitch: 1500, loud: 0.5 })
     noise(synth, { from: 900, to: 1700, length: 0.09, loud: 0.17 })
@@ -82,7 +82,7 @@ export const magpie: KnackSounds = {
     ting(later(synth, 0.05), pitchOf("F5"), 0.2)
   },
   brass(synth) {
-    bar(synth, { pitch: vary(784, 0.02), length: 0.5, loud: 0.36 })
+    bar(synth, { pitch: vary(784, 0.02), length: 0.5, loud: 0.24 })
   },
   flame(synth) {
     noise(synth, { from: 420, to: 1100, attack: 0.07, length: 0.3, loud: 0.42 })
@@ -91,7 +91,7 @@ export const magpie: KnackSounds = {
     }
   },
   bell: (synth) =>
-    bell(synth, { pitch: pitchOf("F5"), length: 1.7, loud: 0.42 }),
+    bell(synth, { pitch: pitchOf("F5"), length: 1.2, loud: 0.24 }),
   ink: (synth) =>
     gulp(synth, { from: 130, to: 392, attack: 0.08, length: 0.17, loud: 0.46 }),
   splash(synth) {

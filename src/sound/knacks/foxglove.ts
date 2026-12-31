@@ -51,11 +51,11 @@ export const foxglove: KnackSounds = {
     tone(synth, { from: 392, to: 784, attack: 0.03, length: 0.24, loud: 0.24 })
     glint(synth, 1568, 0.12, 0.09)
   },
-  fade: (synth) => glint(synth, vary(1900, 0.05), 0.03),
+  fade: (synth) => glint(synth, vary(1318, 0.05), 0.07),
 
   // A blink: she is gone here, and there again.
   left(synth) {
-    noise(synth, { from: 3000, to: 700, q: 1.4, length: 0.12, loud: 0.24 })
+    noise(synth, { from: 1500, to: 520, q: 1.4, length: 0.12, loud: 0.24 })
   },
   blink(synth) {
     tone(synth, { from: 330, to: 990, after: 0.03, length: 0.12, loud: 0.24 })
@@ -64,7 +64,7 @@ export const foxglove: KnackSounds = {
 
   // Her garden.
   throw(synth) {
-    noise(synth, { from: 900, to: 1900, length: 0.08, loud: 0.16 })
+    noise(synth, { from: 900, to: 1900, length: 0.08, loud: 0.34 })
   },
   root(synth) {
     tone(synth, { from: vary(196), to: 330, length: 0.12, loud: 0.26 })

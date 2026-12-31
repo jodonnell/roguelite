@@ -125,14 +125,14 @@ export const dashes: Partial<Record<HeroName, (synth: Synth) => void>> = {
   miller(synth) {
     for (const after of [0, 0.09, 0.17, 0.24]) {
       const from = vary(105, 0.08)
-      tone(synth, { from, to: from * 0.7, after, length: 0.09, loud: 0.42 })
+      tone(synth, { from, to: from * 0.7, after, length: 0.09, loud: 0.76 })
     }
     noise(synth, {
       filter: "lowpass",
       from: 420,
       attack: 0.05,
       length: 0.3,
-      loud: 0.42,
+      loud: 0.76,
     })
   },
   /** A blink is told by the knack, so only a petal is left here. */
