@@ -106,6 +106,10 @@ export type Finds = {
   changed: Stats | null
   /** What each of them counts. */
   tallies: Partial<Record<FindName, number>>
+  /** The harm that some of them save up, to do it all at once. */
+  saved: Partial<Record<FindName, number>>
+  /** The step of the run from which on those that rest can act again. */
+  restsUntil: Partial<Record<FindName, number>>
   /** What is in the room of this number. */
   things: Thing[]
   at: number

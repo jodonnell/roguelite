@@ -5,7 +5,6 @@ import { type FindLook, pane } from "./look"
 /** Something in it wants out. */
 export const duchessCushion: FindLook = {
   colors: ["#ff9ae0", "#ffe2f6", "#d85ac0"],
-  pops: 24,
   emblem: [
     pane(
       limb([-34, 40, 34, 48, -34, 60, 34, 68, -30, 80], [5, 5, 5, 5, 5]),
