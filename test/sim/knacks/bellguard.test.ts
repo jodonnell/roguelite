@@ -4,6 +4,7 @@ import {
   type BellguardKnack,
   RING_WITHIN,
 } from "@/src/sim/heroes/knacks/bellguard"
+import { foes } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
@@ -140,6 +141,19 @@ describe("the ring", () => {
     expect(foe.stunSteps).toBe(stunSteps)
   })
 
+  it("lets nobody hurt him who is still stunned by it", () => {
+    const run = inHall()
+    ring(run)
+    const foe = foeOf(run)
+    playUntil(run, () => run.hero.safeSteps === 0, {}, 60)
+    const { health } = run.hero
+    expect(foe.stunSteps).toBeGreaterThan(1)
+    foe.x = run.hero.x
+    play(run, {}, 1)
+    expect(run.hero.health).toBe(health)
+    playUntil(run, () => run.hero.health < health, {}, 90)
+  })
+
   it("leaves alone what is far away", () => {
     const run = inHall()
     foeOf(run).x = run.hero.x + 12 * CELL
@@ -256,6 +270,38 @@ describe("what he rings by moving", () => {
       return run.hero.x - x
     }
     expect(slid(true)).toBeGreaterThan(2 * slid(false))
+  })
+
+  /** Out of a dash he slides in the bell, into a foe that comes to stand before him. */
+  const slideAt = (mood: "idle" | "strike", mark = "c") => {
+    const run = inHall(HALL.replace("c", mark))
+    const foe = foeOf(run)
+    foe.x = 25 * CELL
+    foe.y = run.hero.y
+    foe.safeSteps = 0
+    run.stats.dashes = 1
+    run.hero.dashes = 1
+    play(run, { right: true, dash: true }, 1)
+    play(run, { right: true, spell: true }, 1)
+    play(run, { spell: true }, RING_WITHIN)
+    setMood(foe, mood)
+    foe.x = run.hero.x + (foe.width + run.hero.width) / 2 - 2
+    return { run, foe, events: play(run, { spell: true }, 2) }
+  }
+
+  it("bowls over what it slides into, and slides on", () => {
+    const { run, foe, events } = slideAt("idle")
+    expect(whatOf(events)).toContain("bowled")
+    expect(bellOf(run).bell).toBe("down")
+    expect(run.hero.vx).toBeGreaterThan(0)
+    expect(foe.vx).toBeGreaterThan(run.hero.vx)
+    expect(foe.stunSteps).toBeGreaterThan(0)
+    expect(foe.health).toBe(foes[foe.kind].health)
+  })
+
+  it("bowls over nobody who strikes just then, nor anyone as heavy as the boss", () => {
+    expect(whatOf(slideAt("strike").events)).toContain("knocked")
+    expect(whatOf(slideAt("idle", "X").events)).toContain("knocked")
   })
 
   it("is thrown up again by what rings under him, also by spikes", () => {

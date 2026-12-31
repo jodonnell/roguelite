@@ -1,6 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
-import { bounce, type Hero, startMove } from "@/src/sim/hero"
+import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -77,8 +77,17 @@ const DONG_FALL = 14
 const DONG_REACH = 170
 const DONG_STUN_STEPS = 26
 
+/** It slides while he has this much of his running speed, and bowls with this. */
+const SLIDES_FROM = 0.5
+const BOWLS_FROM = 0.68
+/** Who is bowled over flies ahead of the bell. */
+const BOWLED_STEPS = 50
+const BOWL_PUSH = 11
+const BOWL_UP = 9
+const BOWL_FREEZE = 4
+
 /** What is left of his speed in the bell: it slides if he is fast. */
-const SLIDE = 0.955
+const SLIDE = 0.96
 const STOP = 0.8
 const AIR = 0.985
 /** The bell is heavy: it ends a jump, and pulls him down. */
@@ -113,6 +122,8 @@ const duck = (state: BellguardKnack, run: Run) => {
   hero.spellWait = 0
   hero.vy = Math.max(hero.vy, -DUCK_RISE)
   hero.isJumping = false
+  // A dash that has only just begun is as fast as any.
+  if (hero.move === "dash") hero.vx = hero.facing * DASH_SPEED
   state.safeSteps = hero.safeSteps
   hero.safeSteps = 0
   moveBell(state, "down")
@@ -232,6 +243,21 @@ const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
   run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
 }
 
+/** A bell that slides fast goes through whoever isn't too heavy, unless it strikes. */
+const canBowl = ({ hero, stats }: Run, foe: Foe) =>
+  Math.abs(hero.vx) > stats.speed * BOWLS_FROM &&
+  foe.mood !== "strike" &&
+  kindOf(foe.kind).weight < STEADY_WEIGHT
+
+const bowl = (run: Run, foe: Foe) => {
+  const { hero } = run
+  stun(foe, hero, BOWLED_STEPS)
+  foe.vx = hero.vx + Math.sign(hero.vx) * BOWL_PUSH
+  foe.vy = -BOWL_UP
+  run.freeze = Math.max(run.freeze, BOWL_FREEZE)
+  tell(run, "bowled", 0.2, middleOf(foe))
+}
+
 const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
   spellWait > 0 && rest === 0 && bell === "worn" && move !== "hurt"
 
@@ -282,18 +308,21 @@ export const bellguard: Knack<BellguardKnack> = {
       hero.vx += (way * stats.speed * OVER_SPEED - hero.vx) * 0.2
       return
     }
-    const isFast = Math.abs(hero.vx) > stats.speed
+    const isFast = Math.abs(hero.vx) > stats.speed * SLIDES_FROM
     hero.vx *= hero.isGrounded ? (isFast ? SLIDE : STOP) : AIR
     if (!hero.isGrounded) hero.vy += DUCK_WEIGHT
   },
 
   takes(state, run, harm) {
-    if (state.bell !== "down") return false
     const { by } = harm
     const foe = typeof by === "object" && "foe" in by ? by.foe : null
-    if (state.caught || (foe && foe.stunSteps > 0)) return true
+    // Whoever is stunned can't hurt him.
+    if (foe && foe.stunSteps > 0) return true
+    if (state.bell !== "down") return false
+    if (state.caught) return true
     if (state.bellSteps >= RING_WITHIN) {
-      knock(state, run, harm)
+      if (foe && canBowl(run, foe)) bowl(run, foe)
+      else knock(state, run, harm)
       return true
     }
     const isSpiky = by === "spikes"
