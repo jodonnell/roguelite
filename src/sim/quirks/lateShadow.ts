@@ -1,5 +1,6 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
+import { forceOf } from "@/src/sim/strike"
 import { hurtLightly } from "./hurtLightly"
 import type { Quirk } from "./quirk"
 
@@ -16,12 +17,13 @@ export type ShadowBlow = Readonly<{
   damage: number
 }>
 
-const seenBlow = ({ hero, stats, step }: Run): ShadowBlow => {
+const seenBlow = (run: Run): ShadowBlow => {
+  const { hero, stats, step } = run
   const front = hero.x + hero.facing * stats.reach
   return {
     at: step + SHADOW_LATE,
     direction: hero.facing,
-    damage: stats.damage * stats.cuts * SHARE,
+    damage: forceOf(run) * stats.cuts * SHARE,
     box: {
       left: Math.min(hero.x, front),
       right: Math.max(hero.x, front),

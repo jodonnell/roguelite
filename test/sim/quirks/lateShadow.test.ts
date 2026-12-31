@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { SHADOW_LATE } from "@/src/sim/quirks/lateShadow"
-import { play } from "../play"
-import { calmFoe, runWith } from "./odd"
+import { statsOf } from "@/src/sim/heirs"
+import { play, runIn } from "../play"
+import { calmFoe, HALL, runWith } from "./odd"
 
 describe("a late shadow", () => {
   it("strikes where its heir did, a little later", () => {
@@ -30,5 +31,36 @@ describe("a late shadow", () => {
     play(run, { attack: true }, 1)
     play(run, {}, 2 * SHADOW_LATE)
     expect(foe.health).toBe(health)
+  })
+
+  it("strikes once for a blow that is held back, and as hard as that was", () => {
+    const heir = {
+      name: "Wren",
+      hero: "bellguard",
+      quirk: "lateShadow",
+    } as const
+    const echoOf = (held: number) => {
+      const run = runIn(HALL, { heir, stats: statsOf(heir, {}, "clapper") })
+      run.weapon = "clapper"
+      const foe = calmFoe(run)
+      foe.x = run.hero.x + 90
+      foe.health = 10_000
+      play(run, { attack: true }, held)
+      const echoes: number[] = []
+      for (let i = 0; i < 4 * SHADOW_LATE; i += 1) {
+        const { health } = foe
+        const events = play(run, {}, 1)
+        foe.x = run.hero.x + 90
+        if (events.some(({ type }) => type === "echo")) {
+          echoes.push(health - foe.health)
+        }
+      }
+      return echoes
+    }
+    const quick = echoOf(1)
+    const slow = echoOf(100)
+    expect(quick).toHaveLength(1)
+    expect(slow).toHaveLength(1)
+    expect(slow[0]).toBeGreaterThan(quick[0])
   })
 })
