@@ -78,6 +78,7 @@ export const rug: TrapKind = {
   name: "Ruckus Rug",
   damage: 13,
   foeDamage: 24,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps, box, at } = trap
     const { hero } = run
@@ -91,7 +92,8 @@ export const rug: TrapKind = {
         turnTo(trap, run, "windup")
         break
       case "windup":
-        if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
+        if (moodSteps >= WINDUP_STEPS)
+          turnTo(trap, run, "strike", 0, rollOf(trap))
         break
       case "strike": {
         // It rolls up first, and then out again.

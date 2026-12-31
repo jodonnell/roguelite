@@ -25,6 +25,7 @@ export const overboil: TrapKind = {
   name: "Overboil",
   damage: 10,
   foeDamage: 14,
+  windup: WINDUP_STEPS,
   again: 50,
   tosses: 13,
   act(trap, run) {

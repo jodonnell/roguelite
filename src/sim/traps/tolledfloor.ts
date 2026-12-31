@@ -38,6 +38,7 @@ export const tolledfloor: TrapKind = {
   name: "Tolled Floor",
   damage: 12,
   foeDamage: 26,
+  windup: WINDUP_STEPS,
   again: 40,
   tosses: 25,
   act(trap, run) {

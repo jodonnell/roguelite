@@ -36,6 +36,7 @@ export const lens: TrapKind = {
   name: "Burning Glass",
   damage: 12,
   foeDamage: 22,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps, box } = trap
     const most = (box.right - box.left) / 2 - EDGE
@@ -48,7 +49,10 @@ export const lens: TrapKind = {
         break
       }
       case "windup":
-        if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
+        if (moodSteps >= WINDUP_STEPS) {
+          const x = middleOf(box) + trap.at
+          turnTo(trap, run, "strike", 0, { x, y: box.bottom })
+        }
         break
       case "strike":
         if (moodSteps >= STRIKE_STEPS) turnTo(trap, run, "rest")

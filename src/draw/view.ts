@@ -19,6 +19,7 @@ import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
+import { createTrapsView } from "./traps"
 
 type View = Readonly<{
   /** Called after each step of the game, to show what happened in it. */
@@ -35,6 +36,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const leaves = createLeavesView()
   const furniture = createFurnitureView()
+  const traps = createTrapsView()
   const things = createThingsView()
   const roomName = createRoomName()
   const foes = createFoesView()
@@ -52,12 +54,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     children: [
       room.view,
       furniture.view,
+      traps.view,
       leaves.view,
       things.view,
       foes.view,
       shots.view,
       hero.view,
       furniture.front,
+      traps.front,
       effects.view,
     ],
   })
@@ -78,6 +82,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [
         furniture,
         { view: furniture.front },
+        traps,
+        { view: traps.front },
         leaves,
         things,
         foes,
@@ -85,7 +91,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         view.tint = light * 0x10101
       }
       furniture.step(now)
-      room.step(now, furniture.lights())
+      traps.step(now)
+      room.step(now, [...furniture.lights(), ...traps.lights()])
       roomName.step(now)
       foes.step(now)
       hero.step(now)
@@ -106,6 +113,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.position.set(camera.x + x, camera.y + y)
         world.scale.set(camera.scale)
         furniture.draw(screen.run, alpha)
+        traps.draw(screen.run, alpha)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)

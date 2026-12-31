@@ -66,6 +66,8 @@ export type TrapKind = Readonly<{
   /** What it takes from a hero, and from a foe. */
   damage: number
   foeDamage: number
+  /** For how many steps it warns, if nobody brings it on with a blow. */
+  windup: number
   /** A strike that goes on hurts the same foe again after so many steps. */
   again?: number
   /** How fast it throws foes up, if it does more than push them. */

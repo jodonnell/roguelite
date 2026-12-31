@@ -6,6 +6,7 @@ import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
 import { FONT } from "./stage"
+import { trapLooks } from "./traps/index"
 
 /*
  * What is only there to be felt: splinters, rings of glass, light, numbers and the
@@ -310,6 +311,29 @@ export const createEffects = (): Effects => {
           shakeBy(18)
         }
         break
+      case "trap": {
+        const { splinters } = trapLooks[event.trap]
+        const { act } = event
+        if (act === "blow") {
+          ring(event, 70, PAPER)
+          burst(event, { count: 8, colors: splinters, speed: 8, size: 10 })
+          shakeBy(6)
+        } else if (act === "right" || act === "prize") {
+          ring(event, 130, GOLD)
+          glow(event, 200, "#ffd45a")
+        } else if (act === "solved") {
+          for (const reach of [160, 330, 560]) ring(event, reach, GOLD)
+          glow(event, 520, "#ffd45a")
+          shakeBy(8)
+        } else if (act === "woke") {
+          glow(event, 240, "#ff3a1e")
+          shakeBy(16)
+        } else if (act === "strike") {
+          burst(event, { count: 9, colors: splinters, speed: 9, size: 11 })
+          shakeBy(9)
+        }
+        break
+      }
       case "room":
         shards.clear()
         rings.clear()

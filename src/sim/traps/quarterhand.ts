@@ -50,6 +50,7 @@ export const quarterhand: TrapKind = {
   name: "Quarter Hand",
   damage: 14,
   foeDamage: 26,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps } = trap
     switch (mood) {

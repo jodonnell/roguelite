@@ -42,6 +42,7 @@ export const proofreader: TrapKind = {
   name: "Proofreader",
   damage: 14,
   foeDamage: 26,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps, box } = trap
     const { hero } = run
@@ -52,12 +53,13 @@ export const proofreader: TrapKind = {
         trap.goal += clamp(y - trap.goal, -FOLLOWS, FOLLOWS)
         // It reads only what is on its page.
         if (moodSteps >= IDLE_STEPS && isInside(run, box)) {
-          turnTo(trap, run, "windup")
+          turnTo(trap, run, "windup", 0, placeOf(trap))
         }
         break
       }
       case "windup":
-        if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
+        if (moodSteps >= WINDUP_STEPS)
+          turnTo(trap, run, "strike", 0, placeOf(trap))
         break
       case "strike":
         trap.at = moodSteps / STRIKE_STEPS

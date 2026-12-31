@@ -27,6 +27,7 @@ export const toaster: TrapKind = {
   name: "Early Toaster",
   damage: 12,
   foeDamage: 20,
+  windup: WINDUP_STEPS,
   tosses: 15,
   act(trap, run) {
     const { mood, moodSteps } = trap
@@ -35,7 +36,10 @@ export const toaster: TrapKind = {
         if (moodSteps >= IDLE_STEPS) turnTo(trap, run, "windup")
         break
       case "windup":
-        if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
+        if (moodSteps >= WINDUP_STEPS) {
+          const x = middleOf(trap.box)
+          turnTo(trap, run, "strike", 0, { x, y: trap.box.bottom })
+        }
         break
       case "strike":
         trap.at = moodSteps * (THROW - (GRAVITY * moodSteps) / 2)

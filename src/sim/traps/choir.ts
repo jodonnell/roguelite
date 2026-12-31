@@ -4,12 +4,12 @@ import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { around, tell, type Trap, type TrapKind, turnTo } from "./trap"
 
-const BELLS = 4
+export const BELLS = 4
 const WINDUP_STEPS = 52
 const SCREAM_STEPS = 12
 const REST_STEPS = 40
 /** How far a scream gets, and how large a bell is. */
-const SCREAM = 150
+export const SCREAM = 150
 const BELL = { half: 36, high: 42 }
 /** Some hang higher than others, as a part of the room there is. */
 const HANGS = [0.35, 0.8, 0, 0.6]
@@ -18,7 +18,7 @@ const PRIZE = 120
 const NOBODY = -1
 
 /** The middle of a bell. */
-const bellAt = ({ box }: Pick<Trap, "box">, bell: number) => ({
+export const bellAt = ({ box }: Pick<Trap, "box">, bell: number) => ({
   x: box.left + ((bell + 0.5) / BELLS) * (box.right - box.left),
   y:
     box.top +
@@ -66,6 +66,7 @@ export const choir: TrapKind = {
   name: "Forgetful Choir",
   damage: 14,
   foeDamage: 30,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps } = trap
     if (trap.order.length === 0) {

@@ -24,6 +24,7 @@ export const tomes: TrapKind = {
   name: "Tumbling Tomes",
   damage: 14,
   foeDamage: 28,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps, box } = trap
     switch (mood) {
@@ -39,7 +40,10 @@ export const tomes: TrapKind = {
         break
       }
       case "windup":
-        if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
+        if (moodSteps >= WINDUP_STEPS) {
+          const x = (trap.way > 0 ? box.left : box.right) + trap.way * trap.at
+          turnTo(trap, run, "strike", 0, { x, y: box.bottom - 70 })
+        }
         break
       case "strike":
         trap.at += FALL_SPEED

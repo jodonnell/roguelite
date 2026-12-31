@@ -30,6 +30,7 @@ export const snapfolio: TrapKind = {
   name: "Snapfolio",
   damage: 14,
   foeDamage: 24,
+  windup: WINDUP_STEPS,
   act(trap, run) {
     const { mood, moodSteps } = trap
     switch (mood) {
