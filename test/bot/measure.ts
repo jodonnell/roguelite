@@ -459,9 +459,10 @@ const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
-const shop = (legacy: Legacy) => {
+const shop = (legacy: Legacy, takesEggs = true) => {
   for (;;) {
     const names = namesOf(upgrades).filter((name) => {
+      if (!takesEggs && name.endsWith("Comes")) return false
       const cost = costOf(legacy, name)
       return cost !== null && cost <= legacy.gold
     })
@@ -495,7 +496,8 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   }))
   legacy.bosses = 1
   legacy.gold = gold
-  shop(legacy)
+  // Another hero makes this one no stronger.
+  shop(legacy, false)
   return legacy.levels
 }
 

@@ -491,7 +491,8 @@ if (isWanted("bosses")) {
 }
 
 if (isWanted("matches")) {
-  const spents = [0, 1800]
+  // As much as a family has when it first wins, and long after that.
+  const spents = [2000, 10000]
   const cases = PLAYED.flatMap((hero) =>
     spents.flatMap((spent) =>
       BOSSES.filter((one) => one === (boss ?? one)).map((room) => {
@@ -500,7 +501,7 @@ if (isWanted("matches")) {
     ),
   )
   const each = cases.map(({ hero, spent, room }) =>
-    runs(12, { hero, spent }).map((job) => ({
+    runs(8, { hero, spent }).map((job) => ({
       ...job,
       kind: "boss",
       hands: "decent",
@@ -527,6 +528,25 @@ if (isWanted("matches")) {
   print(
     "Each hero against each boss, won, and what was left of it",
     rowsOf(wonAndLeft),
+  )
+  // This says more than who won, when there are few fights.
+  print(
+    "How far ahead each hero is: its health left, less that of the boss",
+    PLAYED.map((hero) => {
+      const row = { hero }
+      for (const spent of spents) {
+        const lists = cases.flatMap((one, at) =>
+          one.hero === hero && one.spent === spent ? [listOf(at)] : [],
+        )
+        const aheads = lists.map((list) =>
+          mean(list.map(({ kept, left }) => kept - left)),
+        )
+        const won = percent(part(lists.flat(), ({ isWon }) => isWon))
+        row[`${spent} gold`] =
+          `${percent(mean(aheads))} (won ${won}, by boss ${aheads.map(percent).join(" ")})`
+      }
+      return row
+    }),
   )
   const keptAndTime = (list) => {
     const won = list.filter(({ isWon }) => isWon)
