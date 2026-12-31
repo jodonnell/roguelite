@@ -9,6 +9,7 @@ import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
@@ -27,6 +28,7 @@ export const createView = ({ app, root }: Stage): View => {
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
+  const shots = createShotsView()
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud()
@@ -42,6 +44,7 @@ export const createView = ({ app, root }: Stage): View => {
       leaves.view,
       things.view,
       foes.view,
+      shots.view,
       hero.view,
       effects.view,
     ],
@@ -64,8 +67,8 @@ export const createView = ({ app, root }: Stage): View => {
       story.step(now)
     },
     draw(game, alpha) {
-      paintAhead(app.renderer)
       const { screen } = game
+      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
@@ -73,6 +76,7 @@ export const createView = ({ app, root }: Stage): View => {
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(screen.run)
