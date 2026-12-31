@@ -10,6 +10,12 @@ type Throw = Readonly<{
   vy?: number
   speed?: number
   size?: number
+  /** Dust hangs in the air, and what is heavy falls. */
+  gravity?: number
+  /** For about how many steps it lasts. */
+  life?: number
+  /** It has flown for so many steps already, to be seen while all stands still. */
+  headStart?: number
 }>
 
 type Shards = Readonly<{
@@ -31,6 +37,9 @@ type Shard = {
   /** Its corners, as far from its middle as it is long. */
   corners: readonly number[]
   color: string
+  gravity: number
+  /** How thick the lead around it is. */
+  lead: number
   angle: number
   spin: number
   /** It tumbles, and glints whenever it is flat to the eye. */
@@ -79,27 +88,44 @@ export const createShards = (): Shards => {
     view
       .poly(points)
       .fill("#ffffff")
-      .stroke({ color: INK, width: 4 * left + 1, join: "round" })
+      .stroke({ color: INK, width: 4 * left + 1, join: "bevel" })
   }
 
   return {
     view,
-    burst({ x, y }, { count, colors, vx = 0, vy = 0, speed = 9, size = 15 }) {
+    burst(
+      { x, y },
+      {
+        count,
+        colors,
+        vx = 0,
+        vy = 0,
+        speed = 9,
+        size = 15,
+        gravity = GRAVITY,
+        life = 33,
+        headStart = 0,
+      },
+    ) {
       for (let i = 0; i < count; i += 1) {
         const way = Math.random() * Math.PI * 2
         const fast = chance(0.2, 1) * speed
+        const across = vx * chance(0.3, 1.3) + Math.cos(way) * fast
+        const down = vy * chance(0.3, 1.3) + Math.sin(way) * fast
         shards.push({
-          x,
-          y,
-          vx: vx * chance(0.3, 1.3) + Math.cos(way) * fast,
-          vy: vy * chance(0.3, 1.3) + Math.sin(way) * fast,
+          x: x + across * headStart,
+          y: y + down * headStart,
+          vx: across,
+          vy: down,
           corners: cutCorners(size * chance(0.6, 1.2)),
           color: colors[i % colors.length],
+          gravity,
+          lead: Math.min(1.6, size * 0.14),
           angle: way,
           spin: chance(-0.35, 0.35),
           tumble: chance(0.15, 0.4),
           age: 0,
-          life: chance(20, 46),
+          life: chance(0.6, 1.4) * life,
         })
       }
     },
@@ -110,7 +136,7 @@ export const createShards = (): Shards => {
       for (const shard of shards) {
         shard.age += 1
         shard.vx *= 0.97
-        shard.vy = shard.vy * 0.985 + GRAVITY
+        shard.vy = shard.vy * 0.985 + shard.gravity
         shard.angle += shard.spin
         const below = cellAt(
           grid,
@@ -132,7 +158,7 @@ export const createShards = (): Shards => {
     draw(alpha) {
       view.clear()
       for (const shard of shards) {
-        const { corners, color, angle, spin, tumble, age, life } = shard
+        const { corners, color, lead, angle, spin, tumble, age, life } = shard
         const turned = Math.cos(tumble * (age + alpha))
         const size = Math.min(1, ((life - age) / life) * 2.2)
         const x = shard.x + shard.vx * alpha
@@ -150,7 +176,7 @@ export const createShards = (): Shards => {
         view
           .poly(points)
           .fill(turned > 0.93 ? "#ffffff" : color)
-          .stroke({ color: INK, width: 1.6, join: "round" })
+          .stroke({ color: INK, width: lead, join: "bevel" })
       }
       for (const star of stars) drawStar(star, alpha)
     },

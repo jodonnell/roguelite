@@ -11,6 +11,7 @@ import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
+import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
@@ -29,6 +30,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
+  const shots = createShotsView()
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud(hands)
@@ -45,6 +47,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       leaves.view,
       things.view,
       foes.view,
+      shots.view,
       hero.view,
       effects.view,
     ],
@@ -80,6 +83,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(game, seconds)
