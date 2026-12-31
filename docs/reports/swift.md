@@ -100,14 +100,16 @@ here, all screens of a room are kept at once. What could be better there:
 ## What is weak
 
 - Who hurries through all pages within seconds may still see large furniture plain for a second, as the foam in the scullery.
+- The tool brings the save of an old family, as a new one begins in a castle that teaches, where the bot stays in one room.
 - The bot of the tool plays seed 5 alone, so a slow room elsewhere isn't found.
 - Whether 450 MB is too much for a weak laptop, a person has to try.
 
 ## Rounds
 
-| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card | Mended                                                                             |
-| ----- | ------- | ----- | ------------------- | ----------------------------- | ---------------- | ---------------------------------------------------------------------------------- |
-| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB           | all of the above                                                                   |
-| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at    | nothing: no slower                                                                 |
-| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at    | nothing: more to draw, and no part of it stands out                                |
-| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB           | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long |
+| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card | Mended                                                                                                                                  |
+| ----- | ------- | ----- | ------------------- | ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB           | all of the above                                                                                                                        |
+| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at    | nothing: no slower                                                                                                                      |
+| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at    | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB           | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB           | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |

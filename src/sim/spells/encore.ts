@@ -1,5 +1,5 @@
 import { type Box, boxOf } from "@/src/sim/body"
-import { swingPhase } from "@/src/sim/hero"
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { plungeBox, swingBox } from "@/src/sim/strike"
@@ -24,7 +24,7 @@ const THROWN_ASIDE = 33
 
 /** Leaves an echo in a box, which looks the way of the blow that was there. */
 const leaveEcho = (run: Run, look: string, box: Box, damage: number) => {
-  const { stats } = run
+  const stats = blowStats(run.hero, run.stats)
   conjure(run, {
     spell: "encore",
     look,
@@ -45,7 +45,8 @@ const isCarriedOff = ({ hero, events }: Run) =>
 
 /** Where the blow of this step hits, and what an echo of it looks like. */
 const blowOf = (run: Run): readonly [string, Box] | null => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   if (swingPhase(hero, stats) !== "active" && !isCarriedOff(run)) return null
   const swing = swingBox(hero, stats)
   if (swing) return [hero.isHigh ? "thrust" : "echo", swing]
@@ -57,7 +58,8 @@ const blowOf = (run: Run): readonly [string, Box] | null => {
 }
 
 const listen = (run: Run, baton: Conjured) => {
-  const { hero, stats, events } = run
+  const { hero, events } = run
+  const stats = blowStats(hero, run.stats)
   if (events.some(({ type }) => type === "bounce")) {
     baton.count += 1
     leaveEcho(run, "stamp", plungeBox(hero), stats.damage * stats.plunge)

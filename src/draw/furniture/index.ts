@@ -45,6 +45,20 @@ import { visor } from "./visor"
 import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { chime } from "./chime"
+import { foesBell } from "./foesBell"
+import { greatWindow } from "./greatWindow"
+import { keepsake } from "./keepsake"
+import { keyhole } from "./keyhole"
+import { mothShelf } from "./mothShelf"
+import { pinwheel } from "./pinwheel"
+import { politeKnight } from "./politeKnight"
+import { shyShutters } from "./shyShutters"
+import { sleepyDrum } from "./sleepyDrum"
+import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
+import { urn } from "./urn"
+import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -57,39 +71,56 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   bud,
   chandelier,
   cheese,
+  chime,
   cork,
   diary,
   dinnerGong,
   doorman,
   doorstop,
   drawer,
+  farDoor,
+  foesBell,
+  greatWindow,
   drum,
   flatIron,
   hatStack,
   honeyPlug,
   inkNib,
   jelly,
+  keepsake,
+  keyhole,
   knightHand,
   letterGoose,
   lighthouse,
+  litDoor,
   moth,
+  mothShelf,
   mouseTrap,
   nightLamp,
   ownHouse,
   pennyJam,
+  pinwheel,
+  politeKnight,
   popUp,
   readingPile,
   rose,
   sand,
+  sealedDoor,
+  shyShutters,
+  sleepyDrum,
   spool,
   stormJar,
+  strayKey,
   stuckDrawer,
   suds,
+  tellingWindow,
+  thinWall,
   towerClock,
   toyRam,
   trolley,
   turnpole,
   twinBells,
+  urn,
   visor,
   wallMap,
   waxLid,
