@@ -45,8 +45,10 @@ heir falls: five of them run through the room and strike what is there, and the 
 - **Folk:** no secret is in their homes, nor before the wall that Ajar belongs in. Ajar can't be brought to a hidden room.
 - **Gear:** no secret covers what lies there to be worn.
 - **The first castle** has none, and neither has a boss's room.
+- **The harder castle:** no secret stands among spikes. In a room of waves, a secret stays dim and the knight waits until the last
+  wave has fallen, and none of the ways out of such a room is walled up for one.
 - **Rooms with depth:** a way that opens is painted with its wall open from the start and covered until then, so the room isn't
-  painted anew. Its neighbors keep their colors. Pages and the pane that flies follow the camera of a room.
+  painted anew. Its neighbors keep their colors and their windows. Pages and the pane that flies follow the camera of a room.
 
 ## What I mended last
 
@@ -63,6 +65,7 @@ The drum's eyes looked like arrows, the shutters looked cross instead of shy, an
 4. **The thin wall** can be missed: its crack is thin on purpose, and in a room of light bricks it is hardly there.
 5. The panes on strings are dull while they are dark. Only the spark says that they are more than lamps.
 6. "Keepsake" now means two things in the code: what the folk give, and the piece of furniture that holds a pane.
+7. Laying the secrets takes about 2 ms of the 7 that a castle takes. It was 6, which made a test of the Tollcrab run out of time.
 
 ## What a person should judge
 
