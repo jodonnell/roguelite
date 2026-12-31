@@ -1,9 +1,10 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { boardCells } from "@/src/sim/furniture/boards"
 import type { Grid } from "@/src/sim/grid"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
@@ -29,10 +30,19 @@ const isBossRoom = (run: Run, room: number) => {
 const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
-const lasting = (grid: Grid): Grid =>
-  grid.map((cells) =>
-    cells.map((cell) => (PAINTED.includes(cell) ? cell : "empty")),
+const lasting = (grid: Grid, { pieces }: Room): Grid => {
+  const floors = pieces
+    .filter(({ kind }) => kind === "boards")
+    .map((piece) => boardCells(piece))
+  return grid.map((cells, row) =>
+    cells.map((cell, column) => {
+      const isBoard = floors.some(
+        (one) => one.row === row && column >= one.from && column < one.to,
+      )
+      return PAINTED.includes(cell) && !isBoard ? cell : "empty"
+    }),
   )
+}
 
 /** What a room is painted from. Rooms near each other have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
@@ -50,6 +60,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   return {
     grid: lasting(
       willShut ? gridWith(readPicture(picture), []) : run.rooms[room].grid,
+      run.rooms[room],
     ),
     seed: seed + room * 17,
     name: run.castle.rooms[room].template,

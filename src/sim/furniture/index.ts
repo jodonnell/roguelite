@@ -1,4 +1,5 @@
 import { bellows } from "./bellows"
+import { boards } from "./boards"
 import { chandelier } from "./chandelier"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
@@ -11,6 +12,7 @@ import { whaleTail } from "./whaleTail"
 /** Everything in rooms that can be played with. */
 export const furniture = {
   bellows,
+  boards,
   chandelier,
   drawer,
   jelly,

@@ -26,7 +26,8 @@ const findPieces = (
     if (!kind || isNext(id)) return []
     let last = id
     while (last + 1 < marks.length && isNext(last + 1)) last += 1
-    return [createPiece(kind, id, (x + marks[last].x) / 2, y)]
+    const middle = (x + marks[last].x) / 2
+    return [createPiece(kind, id, middle, y, last - id + 1)]
   })
 }
 

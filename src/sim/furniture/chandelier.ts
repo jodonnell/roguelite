@@ -1,6 +1,7 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
+import { boardsAt, breakBoards } from "./boards"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** How wide its ring is, and how high it is with its candles below. */
@@ -107,6 +108,13 @@ export const chandelier: FurnitureKind = {
       hurtHero(run, HERO_DAMAGE, piece.x)
     }
     if (cellAt(grid, column, row) !== "solid") return
+    const boards = boardsAt(run.rooms[run.at], piece.x, piece.y + HEIGHT)
+    if (boards) {
+      // They slow it down, but no more than that.
+      breakBoards(run, boards)
+      piece.vy /= 2
+      return
+    }
     piece.y = row * CELL - HEIGHT
     piece.turn = 0
     piece.vy = 0

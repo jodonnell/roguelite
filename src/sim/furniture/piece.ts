@@ -9,6 +9,8 @@ export type Piece = {
   /** Where its mark is in the picture: the middle of the foot of that cell. */
   homeX: number
   homeY: number
+  /** How many marks touch to make it. */
+  length: number
   x: number
   y: number
   /** How far it is turned, in radians. */
@@ -70,11 +72,13 @@ export const createPiece = (
   id: number,
   x: number,
   y: number,
+  length = 1,
 ): Piece => ({
   kind,
   id,
   homeX: x,
   homeY: y,
+  length,
   x,
   y,
   turn: 0,
