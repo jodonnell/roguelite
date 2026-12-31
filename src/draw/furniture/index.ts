@@ -38,6 +38,7 @@ import { whaleTail } from "./whaleTail"
 import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
 import { cauldron } from "./cauldron"
+import { thimbles } from "./thimbles"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -72,6 +73,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stormJar,
   stuckDrawer,
   suds,
+  thimbles,
   toad,
   towerClock,
   trolley,

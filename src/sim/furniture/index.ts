@@ -37,6 +37,7 @@ import { whaleTail } from "./whaleTail"
 import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
 import { cauldron } from "./cauldron"
+import { thimbles } from "./thimbles"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -71,6 +72,7 @@ export const furniture = {
   stormJar,
   stuckDrawer,
   suds,
+  thimbles,
   toad,
   towerClock,
   trolley,
