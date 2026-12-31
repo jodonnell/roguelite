@@ -39,6 +39,7 @@ const marksOf = (deed: Deed, { kind, marks }: Device): readonly string[] => {
   }
   // The stick does it, whatever is set.
   if (deed === "move" && kind === "pad") return ["stick"]
+  if (deed === "plunge" && marks.plunge) return [marks.plunge]
   const parts: readonly Part[] = DEEDS[deed]
   return parts.map((part) => (part === "+" ? part : marks[part]))
 }

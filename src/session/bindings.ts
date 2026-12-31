@@ -8,41 +8,58 @@ import type { SaveStorage } from "./save"
  */
 
 /** All that a key can be set for. */
-export type Action = keyof Input | "pause" | "mute" | "louder" | "quieter"
+export type Action =
+  | keyof Input
+  /** Down and attack at once. */
+  | "plunge"
+  | "pause"
+  | "mute"
+  | "louder"
+  | "quieter"
 /** What is held in the hands. */
 export type Kind = "keys" | "pad"
 type Slots = readonly string[]
 type Bound = Readonly<Record<Kind, Slots>>
 
 /** So many keys, and so many buttons, can do the same. */
-export const SLOTS = 3
+export const SLOTS = 4
 
 /** In the order in which they are shown. The first key is the one that is named. */
 const FIRST: Readonly<Record<Action, Bound>> = {
   left: { keys: ["ArrowLeft", "KeyA"], pad: ["Pad14"] },
   right: { keys: ["ArrowRight", "KeyD"], pad: ["Pad15"] },
-  up: { keys: ["ArrowUp", "KeyW"], pad: ["Pad12"] },
+  up: { keys: ["ArrowUp", "KeyW", "KeyR"], pad: ["Pad12"] },
   down: { keys: ["ArrowDown", "KeyS"], pad: ["Pad13"] },
   jump: { keys: ["Space", "KeyZ", "KeyK"], pad: ["Pad0"] },
   attack: { keys: ["KeyX", "KeyJ", "Mouse0"], pad: ["Pad2"] },
   // Shift comes last: pressed five times, it brings up a question from Windows.
-  dash: { keys: ["KeyC", "KeyL", "ShiftLeft"], pad: ["Pad1", "Pad5", "Pad7"] },
+  plunge: { keys: ["Mouse1", "ShiftLeft"], pad: [] },
+  dash: {
+    keys: ["KeyC", "KeyL", "KeyE", "KeyQ"],
+    pad: ["Pad1", "Pad5", "Pad7"],
+  },
   spell: { keys: ["KeyV", "KeyI", "Mouse2"], pad: ["Pad3"] },
-  conjure: { keys: ["KeyF", "KeyO", "KeyE"], pad: ["Pad4", "Pad6"] },
-  pause: { keys: ["KeyP"], pad: [] },
+  conjure: { keys: ["KeyF", "KeyO"], pad: ["Pad4", "Pad6"] },
+  pause: { keys: ["KeyP", "Tab"], pad: [] },
   mute: { keys: ["KeyM"], pad: [] },
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },
   quieter: { keys: ["Minus", "NumpadSubtract"], pad: [] },
 }
 /** What lies under the hands of somebody who holds a mouse, the best of it first. */
 const BESIDE_MOUSE: Slots = (
-  "Mouse0 Mouse2 Mouse1 Mouse3 Mouse4 " +
-  "KeyW KeyA KeyS KeyD Space ShiftLeft KeyE KeyQ KeyF KeyR"
+  "Mouse0 Mouse2 ShiftLeft Mouse1 Mouse3 Mouse4 " +
+  "KeyW KeyA KeyS KeyD Space KeyE KeyQ KeyF KeyR"
 ).split(" ")
 export const ACTIONS = Object.keys(FIRST) as readonly Action[]
 
 /** The game can be played without these, or they have a key that is always theirs. */
-const SPARE: readonly Action[] = ["pause", "mute", "louder", "quieter"]
+const SPARE: readonly Action[] = [
+  "plunge",
+  "pause",
+  "mute",
+  "louder",
+  "quieter",
+]
 
 /**
  * These lead through the pages whatever is set, so nobody can lock themselves out,

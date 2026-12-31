@@ -15,8 +15,8 @@ const TOP = 228
 const HEIGHT = 636
 const ACTION_ROWS = BINDING_ROWS.length - 1
 const PITCH = Math.min(56, HEIGHT / ACTION_ROWS)
-const KEYS = { x: 636, width: 194, pitch: 204 }
-const PADS = { x: 1278, width: 104, pitch: 114 }
+const KEYS = { x: 636, width: 145, pitch: 153 }
+const PADS = { x: 1278, width: 78, pitch: 85.5 }
 
 /** Where a key is shown. The last row has one wide place alone. */
 export const placeOfSlot = (row: (typeof BINDING_ROWS)[number], at: number) => {

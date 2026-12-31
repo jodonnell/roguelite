@@ -36,10 +36,10 @@ describe("what the keys do", () => {
 
   it("can be set anew, and is the same when the game is opened again", () => {
     const [old] = bindings.of("jump", "keys")
-    expect(bindings.set("jump", "keys", 0, "KeyQ")).toEqual({ type: "set" })
+    expect(bindings.set("jump", "keys", 0, "KeyG")).toEqual({ type: "set" })
     const again = createBindings(storage)
-    expect(again.of("jump", "keys")[0]).toBe("KeyQ")
-    expect(again.actionOf("KeyQ")).toBe("jump")
+    expect(again.of("jump", "keys")[0]).toBe("KeyG")
+    expect(again.actionOf("KeyG")).toBe("jump")
     expect(again.actionOf(old)).toBeUndefined()
   })
 
@@ -107,7 +107,7 @@ describe("what the keys do", () => {
 
   it("is as it was at the start after one step", () => {
     const first = all(bindings)
-    bindings.set("jump", "keys", 0, "KeyQ")
+    bindings.set("jump", "keys", 0, "KeyG")
     bindings.set("dash", "pad", 0, "Pad4")
     expect(bindings.isFirst).toBe(false)
     bindings.reset()
@@ -122,7 +122,7 @@ describe("what the keys do", () => {
       '{"jump":{"keys":[],"pad":["Pad0"]}}',
       '{"jump":{"keys":["KeyX"],"pad":["Pad0"]}}',
       '{"jump":{"keys":["Escape"],"pad":["Pad0"]}}',
-      '{"jump":{"keys":"KeyQ"}}',
+      '{"jump":{"keys":"KeyG"}}',
     ]) {
       const { isFirst } = createBindings(fakeStorage({ bindings: text }))
       expect(isFirst).toBe(true)

@@ -184,7 +184,7 @@ test("the keys alone lead to all options, which last", async ({ page }) => {
     await press(page, "ArrowDown")
   }
   await press(page, "Enter")
-  await press(page, "KeyQ")
+  await press(page, "KeyG")
   await press(page, "Escape")
   await press(page, "Escape")
   expect(await pageOf(page)).toBe(null)
@@ -193,5 +193,5 @@ test("the keys alone lead to all options, which last", async ({ page }) => {
   await page.reload()
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await page.evaluate(() => comfort.shake)).toBeLessThan(1)
-  expect(await page.evaluate(() => bindings.actionOf("KeyQ"))).toBe("jump")
+  expect(await page.evaluate(() => bindings.actionOf("KeyG"))).toBe("jump")
 })
