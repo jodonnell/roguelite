@@ -63,7 +63,7 @@ describe("flour", () => {
       const run = facing("miller")
       const both = foesOf(run)
       for (const foe of both) {
-        Object.assign(foe, { mood: "idle", attack: "to chord" })
+        Object.assign(foe, { mood: "idle", attack: "to skylark" })
       }
       const from = run.step
       playUntil(
@@ -71,7 +71,7 @@ describe("flour", () => {
         () => {
           knackOf(run).clouds = []
           if (isSown) for (const foe of both) sow(run, foe)
-          return both.every(({ attack }) => attack === "quarrel")
+          return both.some(({ attack }) => attack === "dive")
         },
         {},
         // In flour, some of these fights take more than a minute.
@@ -205,14 +205,23 @@ describe("the thread", () => {
     expect(yarnOf(run).knots).toHaveLength(2)
   })
 
-  it("takes her to them, and moves neither", () => {
+  it("flings them at each other with a tug, so that they quarrel", () => {
     const run = sewn()
-    const places = foesOf(run).map(({ x }) => x)
-    const from = Math.abs(run.hero.x - places[1])
+    const [he, she] = foesOf(run)
+    const apart = Math.abs(he.x - she.x)
     play(run, { spell: true }, 1)
-    playUntil(run, () => !yarnOf(run).pull)
-    expect(Math.abs(run.hero.x - places[1])).toBeLessThan(from)
-    expect(foesOf(run).map(({ x }) => x)).toEqual(places)
+    playUntil(run, () => he.attack === "quarrel" && she.attack === "quarrel")
+    play(run, {}, 15)
+    expect(Math.abs(he.x - she.x)).toBeLessThan(apart)
+    expect(yarnOf(run).knots).toHaveLength(0)
+  })
+
+  it("doesn't fling them at each other twice in a row", () => {
+    const run = sewn()
+    const [he] = foesOf(run)
+    he.wary = "tug"
+    play(run, { spell: true }, 30)
+    expect(he.attack).not.toBe("quarrel")
   })
 })
 
@@ -221,8 +230,8 @@ it.each(names)(
   (hero) => {
     const run = facing(hero, 3)
     run.hero.dashes = 1
-    // They can only be hit while they are out of breath, so it takes a while.
-    mash(run, 60 * 300, 7)
+    // Who only mashes seldom gets them out of breath, so it takes a while.
+    mash(run, 60 * 600, 7)
     expect(run.ending).toBe("won")
   },
 )
