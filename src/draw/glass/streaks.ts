@@ -1,9 +1,8 @@
-import { Graphics, type PointData } from "pixi.js"
+import { Container, Graphics, type PointData } from "pixi.js"
 import { mix } from "../between"
 import { INK } from "../look"
-
-/** One line across a streak: at a blade, from its tip to its hilt. */
-type Edge = Readonly<{ outer: PointData; inner: PointData }>
+import type { Glass } from "./paintPart"
+import { createSweep, type Edge, type Sweep } from "./sweep"
 
 export type StreakLook = Readonly<{
   colors: readonly string[]
@@ -11,10 +10,12 @@ export type StreakLook = Readonly<{
   taper: number
   /** How much of the way to the inside it is wide, where it is widest. */
   width: number
+  /** Glass that is bent to it, instead of panes. */
+  glass?: Glass
 }>
 
 type Streaks = Readonly<{
-  view: Graphics
+  view: Container
   /** The next edges go into a new streak. */
   begin: (look: StreakLook) => void
   /** The streak goes on to here. */
@@ -35,6 +36,7 @@ type Streak = {
   age: number
   /** How many edges have gone from its start. */
   gone: number
+  sweep: Sweep | null
 }
 
 /** A pane goes from one edge to the next but one, and has lead around it. */
@@ -59,8 +61,24 @@ const outlineOf = (edges: readonly Edge[], from: number, to: number) => [
 
 /** Panes of light that whatever is fast leaves behind. */
 export const createStreaks = (): Streaks => {
-  const view = new Graphics()
+  const panes = new Graphics()
+  const sweeps = new Container()
+  const view = new Container({ children: [sweeps, panes] })
   let streaks: Streak[] = []
+  /** Those that aren't seen now, to be used again. */
+  const spare = new Map<Glass, Sweep[]>()
+
+  const takeSweep = ({ glass, colors }: StreakLook): Sweep | null => {
+    if (!glass) return null
+    const sweep = spare.get(glass)?.pop() ?? createSweep(glass, colors[0])
+    sweeps.addChild(sweep.view)
+    return sweep
+  }
+  const putAway = ({ look: { glass }, sweep }: Streak) => {
+    if (!glass || !sweep) return
+    sweeps.removeChild(sweep.view)
+    spare.set(glass, [...(spare.get(glass) ?? []), sweep])
+  }
 
   const shapeOf = ({ look, edges, age }: Streak) => {
     const thin = 1 - 0.5 * Math.min(1, age / (HOLD_STEPS + LEAVING_STEPS))
@@ -77,29 +95,35 @@ export const createStreaks = (): Streaks => {
   const drawStreak = (streak: Streak, alpha: number) => {
     const { colors } = streak.look
     const coming = Math.floor(streak.fresh * (1 - alpha))
-    const seen = shapeOf(streak).slice(0, streak.edges.length - coming)
+    const { sweep, edges } = streak
+    if (sweep) {
+      const seen = edges.slice(0, edges.length - coming)
+      sweep.draw(seen, Math.min(1, streak.gone / (seen.length - 1)))
+      return
+    }
+    const seen = shapeOf(streak).slice(0, edges.length - coming)
     const left = seen.slice(streak.gone)
     if (left.length < 2) return
     for (const width of GLOWS) {
-      view
+      panes
         .poly(outlineOf(left, 0, 1))
         .stroke({ color: colors[0], width, alpha: 0.14, join: "round" })
     }
-    const panes: Edge[][] = []
+    const cut: Edge[][] = []
     for (let i = 0; i < left.length - 1; i += EDGES_PER_PANE) {
-      panes.push(left.slice(i, i + EDGES_PER_PANE + 1))
+      cut.push(left.slice(i, i + EDGES_PER_PANE + 1))
     }
-    panes.forEach((pane, i) => {
+    cut.forEach((pane, i) => {
       const color = colors[(i + streak.gone / EDGES_PER_PANE) % colors.length]
-      view.poly(outlineOf(pane, 0, 1)).fill(color)
+      panes.poly(outlineOf(pane, 0, 1)).fill(color)
       // Light gathers in the middle of a pane.
-      view
+      panes
         .poly(outlineOf(pane, 0.28, 0.6))
         .fill({ color: "#ffffff", alpha: 0.4 })
     })
     // The lead goes last, over the light of the panes on both sides.
-    for (const pane of panes) {
-      view
+    for (const pane of cut) {
+      panes
         .poly(outlineOf(pane, 0, 1))
         .stroke({ color: INK, width: 3.5, join: "round" })
     }
@@ -108,7 +132,14 @@ export const createStreaks = (): Streaks => {
   return {
     view,
     begin(look) {
-      streaks.push({ look, edges: [], fresh: 0, age: 0, gone: 0 })
+      streaks.push({
+        look,
+        edges: [],
+        fresh: 0,
+        age: 0,
+        gone: 0,
+        sweep: takeSweep(look),
+      })
     },
     add(edge) {
       const streak = streaks.at(-1)
@@ -132,17 +163,21 @@ export const createStreaks = (): Streaks => {
           streak.gone += EDGES_PER_PANE
         }
       }
-      streaks = streaks.filter(
-        ({ edges, gone, age }) => age <= HOLD_STEPS || gone < edges.length - 1,
-      )
+      streaks = streaks.filter((streak) => {
+        const { edges, gone, age } = streak
+        const isLeft = age <= HOLD_STEPS || gone < edges.length - 1
+        if (!isLeft) putAway(streak)
+        return isLeft
+      })
     },
     draw(alpha) {
-      view.clear()
+      panes.clear()
       for (const streak of streaks) drawStreak(streak, alpha)
     },
     clear() {
+      for (const streak of streaks) putAway(streak)
       streaks = []
-      view.clear()
+      panes.clear()
     },
   }
 }

@@ -71,6 +71,13 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
+/** Calls back with its picture as soon as that is painted, for what bends it. */
+export const wantTexture = (glass: Glass, show: (texture: Texture) => void) => {
+  preloader.want(glass, ({ normal }) => {
+    show(normal)
+  })
+}
+
 /** What painting may take of a frame: more on a page, as little else goes on. */
 const WORK_MS = { page: 9, run: 4 }
 

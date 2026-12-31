@@ -1,4 +1,5 @@
 import { dark, ember, type Glance, melt, wisp } from "../glass/melt"
+import { crescent, ribbons } from "../glass/sweep"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import type { HeroGlass } from "./figure"
@@ -23,8 +24,8 @@ const spot = (x: number, y: number, a: number, b: number): Shape =>
   melt(
     ellipse(x, y, a, b, 10),
     [
-      [x, y - b * 0.4, "#fff4ff", 1.35],
-      [x, y + b, "#ff9af0", 1.1],
+      [x, y - b * 0.4, "#fff4ff", 1.6],
+      [x, y + b, "#ffc4f6", 1.5],
     ],
     { outer: 2.6, milk: 0 },
   )
@@ -522,6 +523,10 @@ export const foxglove: HeroGlass = {
   ],
   weaponLength: 143,
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
+  sweeps: {
+    blade: crescent(["#dcff7a", "#7cc828", "#f2ffb0"]),
+    body: ribbons([VIOLET, ORCHID, BLUSH]),
+  },
   ownColors: [VIOLET, ORCHID, FIRE, BLUSH],
   lights: [
     { on: "weapon", at: [98, 35], color: "#a8e83c", reach: 62, trail: 22 },

@@ -103,6 +103,8 @@ export type HeroGlass = Readonly<{
   farWeapon?: Glass
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
+  /** What its blade and its dash leave behind, if that isn't panes. */
+  sweeps?: Readonly<{ blade: Glass; body: Glass }>
   ownColors: readonly string[]
   /** What shines on it, and what leaves light in the air behind it. */
   lights?: readonly Light[]
@@ -268,7 +270,7 @@ const joinParts = (glass: HeroGlass) => {
     })
     // It lies down on the ground rather than going through it.
     bendSpine(capePoints, bends, cape.length, -6)
-    capeTip.position.copyFrom(capePoints[capePoints.length - 1])
+    capeTip.position.copyFrom(capePoints[capePoints.length - 4])
   }
 
   const face = (mood: Mood, isBlinking: boolean) => {
@@ -377,7 +379,7 @@ const joinParts = (glass: HeroGlass) => {
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
   const { cape, body, collar, helm, hat, eyes, gleam } = glass
-  const { weapon, farWeapon } = glass
+  const { weapon, farWeapon, sweeps } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
@@ -391,6 +393,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
+    ...Object.values(sweeps ?? {}),
   ].filter((part) => part !== undefined)
 }
 
@@ -511,8 +514,18 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const moves = movesOf(glass)
   const { scale, hanging } = parts.anatomy
   const tall = BODY_HEIGHT * scale
-  const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
-  const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
+  const bladeLook: StreakLook = {
+    colors: bladeLight,
+    taper: 0,
+    width: 1,
+    glass: glass.sweeps?.blade,
+  }
+  const bodyLook: StreakLook = {
+    colors: ownColors,
+    taper: 0.5,
+    width: 0.9,
+    glass: glass.sweeps?.body,
+  }
 
   const atRest = restOf(glass)
   const poser = createPoser<HeroNumber>(standingAs(moves), TURNING)

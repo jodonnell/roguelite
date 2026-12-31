@@ -1,5 +1,6 @@
 import { mix } from "../between"
 import { dark, ember, type Glance, melt, wisp } from "../glass/melt"
+import { crescent, ribbons } from "../glass/sweep"
 import type { Glass, Shape } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
 import { type Change, fallenWith, hold, type Moves } from "./moves"
@@ -577,6 +578,10 @@ export const magpie: HeroGlass = {
   farWeapon: knife,
   weaponLength: 112,
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
+  sweeps: {
+    blade: crescent(["#b8ecff", "#3f9cf0", "#a8b0ff"]),
+    body: ribbons([VIOLET, SKY, SHEEN]),
+  },
   ownColors: [BLUE, MOON, SHEEN, VIOLET],
   lights: [{ on: "cape", color: "#3f6fd8", trail: 13 }],
   pool: ["#5a3ab8", "#2a6cc0"],

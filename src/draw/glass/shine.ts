@@ -43,6 +43,13 @@ const streak = paintLight((x, y) => {
   return Math.max(0, 1 - Math.abs(y) / Math.max(0.02, wide)) ** 1.5 * wide
 })
 
+/** It is brightest along its middle, and shortly before its newer end. */
+export const band = paintLight((x, y) => {
+  const along = (x + 1) / 2
+  const end = Math.min(1, (1 - along) / 0.3)
+  return (1 - Math.abs(y)) ** 2 * along ** 1.5 * end * 0.7
+})
+
 /** A spot of light that reaches this far. */
 export const createSpot = (color: string, reach: number): Sprite => {
   const sprite = new Sprite({ texture: spot, anchor: 0.5, tint: color })
@@ -80,7 +87,7 @@ export const createPool = (colors: readonly string[], width: number): Pool => {
       if (!view.visible) return
       view.position.set(x, y + POOL_DEPTH)
       view.scale.set(facing * (1.25 - near * 0.25), 1)
-      for (const sprite of spots) sprite.alpha = 0.8 * near
+      for (const sprite of spots) sprite.alpha = 0.7 * near
     },
   }
 }
