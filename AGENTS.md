@@ -70,6 +70,10 @@ it, such as a tale. A drawing takes its sizes and times from the rules, and does
 - **A champion** of a kind of foe: `src/sim/champions/` and `src/draw/champions/`, under the name of that foe. It has one trick
   of its own, with a wind-up.
 - **What two foes do together:** `src/sim/pairs/`, and who does it in `test/sim/pairs/pairs.test.ts`.
+- **One of the folk**, who live in the castle and don't fight: `src/sim/folk/`, `src/draw/folk/` and a test in `test/sim/folk/`.
+  `folk.ts` says what each has to say. Walking on is always the first answer, and costs nothing.
+- **A set of gear:** `src/sim/gear/sets/` and `src/draw/gear/sets/`, a line in `src/draw/gear/index.ts` and `colors.ts`, and
+  in `src/sim/gear/powers/` what wearing it does beyond stats. `test/sim/gear/powers.test.ts` plays it.
 - **A trinket**, which the magpie steals: `src/sim/trinkets/` and `src/draw/trinkets/`. `POCKETS` says which foe has it.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
