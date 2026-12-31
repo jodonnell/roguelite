@@ -31,7 +31,8 @@ and can be played with, and a name that is written across the picture when one f
 
 - `npm run check` and the browser tests pass. Here the browser tests ran with the installed Chromium, as Playwright's own
   version can't be downloaded in this VM.
-- SOAK_LINE
+- The tester played 120 runs, 30 with each kind of hands, and found nothing wrong. That was before the last merge of `main`,
+  after which only the short round of `npm run check` was played.
 - A bot of the level "decent" got through all nine. On average it lost about 33 health in the attic, and 0 to 50 in most
   others. The dance floor is the hardest: 8 to 111. That was measured before the finds came in, and in single rooms.
 - I looked at every room and every piece in motion, frame by frame. **No person has played them, and I heard none of the sounds.**
