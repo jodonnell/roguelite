@@ -4,11 +4,12 @@ A critic plays the newest `main` and says what would make it better. The newest 
 
 ## Round 4, at b91dbe79
 
-Nearly everything is new since round 3.
+Nearly everything is new since round 3. I played b91dbe79. While I wrote, d6ed41e9 came in and mended three of my findings, so I looked again there and wrote others in their place.
+The bot I measured with was mended in it too, so **all numbers about who wins are from d6ed41e9**, unless it says otherwise.
 
 **How it is now.** The rooms have become places: the pop-up book, the sleeping dog, the dry dock. The first castle teaches without a word.
 But each good thing was put on top of all the others, and nothing was taken away. From the fifth heir on, nearly every castle holds everything there is,
-and from the tenth on nobody loses to a boss any more. The game now needs less more than it needs more.
+and from the tenth on hardly anybody loses to a boss any more. The game now needs less more than it needs more.
 
 **Must not be lost**
 
@@ -20,13 +21,13 @@ and from the tenth on nobody loses to a boss any more. The game now needs less m
 
 ### What the user said last
 
-| What was said                                                      | Now                                                   | What I saw                                                                                                                                                                                      |
-| ------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The castle is too easy beside the boss                             | **Mended early, turned round late**                   | The first castle cost 4 of 5 bots two thirds of their health or more, and 8 of 15 of the heirs 2 to 4 fell before the boss. But from heir 10 on, all 30 who reached a boss beat it (finding 1). |
-| Bosses must not be a slog                                          | **Mended, nearly too well**                           | A won boss fight takes 49 s for heirs 2 to 4, and 30 s later. A good player needs 19 s in a late family.                                                                                        |
-| Some powerups were uninspired                                      | **Mended**                                            | The finds now do things: the light of a room in a bottle, a wound that comes later. With six of them one sees nothing any more (finding 6).                                                     |
-| The classes felt samey                                             | **Half mended**                                       | What V does is different for all nine. An attack of their own have only the first five, and only until they pick up a weapon (finding 3).                                                       |
-| Exits, floors to drop through and the foreground were hard to read | **Exits and floors mended, the foreground not quite** | Arrows and light at each way out, and a notched edge on what one falls through. Some figures of the scenery are still louder than the foes (finding 15).                                        |
+| What was said                                                      | Now                                                   | What I saw                                                                                                                                               |
+| ------------------------------------------------------------------ | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The castle is too easy beside the boss                             | **Mended early, turned round late**                   | 7 of 12 early heirs (2 to 4) fell before the boss. But from heir 10 on, a decent player beat the boss in 32 of the 34 runs that got there (finding 1).   |
+| Bosses must not be a slog                                          | **Mended, nearly too well**                           | A won boss fight takes 39 s for heirs 2 to 4, 25 s for 5 to 9, and 18 to 20 s later.                                                                     |
+| Some powerups were uninspired                                      | **Mended**                                            | The finds now do things: the light of a room in a bottle, a wound that comes later. With six of them one sees nothing any more (finding 6).              |
+| The classes felt samey                                             | **Half mended**                                       | What V does is different for all nine. An attack of their own have only the first five, and only until they pick up a weapon (finding 3).                |
+| Exits, floors to drop through and the foreground were hard to read | **Exits and floors mended, the foreground not quite** | Arrows and light at each way out, and a notched edge on what one falls through. Some figures of the scenery are still louder than the foes (finding 15). |
 
 The castle and the boss: ![The duchess and her red line](../shots/critic/duchess.jpg)
 The powerups, six at once: ![Where is the miller?](../shots/critic/where-is-the-miller.jpg)
@@ -37,23 +38,27 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 
 ### Twenty findings, the most important first
 
-**1. "I can't lose any more."** (large)
+The pictures are from b91dbe79, except where it says otherwise.
 
-- **What happens:** the family outgrows the castle. All players below are bots. "Won" counts all runs, also those that ended before the boss.
+**1. "I can't lose any more, not even with all ten candles."** (large)
 
-  | Decent player   | Runs | Won | Reached the boss | Beat it, once there | Gold in a run |
-  | --------------- | ---- | --- | ---------------- | ------------------- | ------------- |
-  | Heir 1          | 5    | 0%  | 60%              | 0%                  | 160           |
-  | Heirs 2 to 4    | 15   | 27% | 47%              | 57%                 | 660           |
-  | Heirs 5 to 9    | 22   | 64% | 82%              | 78%                 | 1460          |
-  | From heir 10 on | 22   | 82% | 82%              | 100%                | 2810          |
+- **What happens:** the family outgrows the castle. All players here are bots. "Won" counts all runs, also those that ended before the boss.
 
-  Even the bot that plays like a beginner won 5 of 5 from heir 10 on. The families had up to 7 candles lit.
+  | Decent player   | Runs | Won | Reached the boss | A won boss fight | Gold in a run |
+  | --------------- | ---- | --- | ---------------- | ---------------- | ------------- |
+  | Heir 1          | 4    | 0   | 4                |                  | 170           |
+  | Heirs 2 to 4    | 12   | 5   | 5                | 39 s             | 810           |
+  | Heirs 5 to 9    | 20   | 17  | 17               | 25 s             | 2100          |
+  | Heirs 10 to 14  | 16   | 13  | 14               | 20 s             | 4100          |
+  | From heir 15 on | 21   | 19  | 20               | 18 s             | 7630          |
 
-- **Why it hurts:** the candles are the promise that it goes on after the first win. If seven of them change nothing about who wins, there is no reason to light an eighth.
-- **What I'd do:** let each lit candle also make foes and bosses stronger, by about as much as three upgrade levels are worth, and say that one number at the gate. Cakes aren't the
-  cause: when I let them heal 10 instead of 25, late families won as often (80%), and none of the 6 runs of heirs 2 to 4 was won. So leave the cakes alone.
-- **Touches:** `src/sim/candles/`, where foes get their health and damage. Then `claude/balancer`.
+  With all ten candles lit, 20 of 22 runs were won, those of a player like a beginner among them.
+
+- **Why it hurts:** the candles are the promise that it goes on after the first win. The gate says that the castle hits harder with them, and it does: about three times as hard with all ten.
+  It just doesn't matter, as nothing lives long enough to hit. A fight that ends before the foe's first blow isn't a fight.
+- **What I'd do:** two things, in this order. Slow the growth (finding 11). Then let each candle also give foes and bosses more health, about 12%, so that a boss with ten candles
+  takes 40 to 50 s: that is about as long as an early heir takes now. Not less healing: on b91dbe79 I let cakes heal 10 instead of 25, and late families won as often as before, while none of 6 early runs was won.
+- **Touches:** `harmBy` in `src/sim/candles/candles.ts` and where foes get their health. Then `claude/balancer`.
 
 **2. "This room again."** (small)
 
@@ -67,7 +72,7 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 
 - **What happens:** `ownAttack` belongs to the weapon that a hero sets out with. The first find replaces it with what that weapon does, which is the same for everybody. As each heir finds the last one's weapon near the start, that can happen in the first minute.
 - **Why it hurts:** the user's wish was that classes differ, and five attacks were made for it. One key press puts them away, and the other four heroes never had one. It isn't even stronger: with their own weapon the bots won 20 of 29 runs,
-  with what they found 16 of 30. That is too few runs to say that finds are worse, but they are no clear gain.
+  with what they found 16 of 30 (b91dbe79, the bot before it was mended). That is too few runs to say that finds are worse, but they are no clear gain.
 - **What I'd do:** a hero keeps their attack, and a found weapon adds its own trick to it: the pretzel comes back, the steeple springs. As a first step, don't put the last heir's weapon by the start. The beekeeper, doorward, warhorse and angler get their own attack after that.
 - **Touches:** `src/sim/weapons/`, `src/sim/heroes/styles/`, `src/sim/leftBehind.ts`.
 
@@ -78,9 +83,9 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 - **What I'd do:** each castle draws three of these, and no more. Bring them in one at a time: one new system for each heir, from the second on.
 - **Touches:** `src/sim/castle.ts`, `src/sim/firstCastle.ts`.
 
-**5. "When can I play again?"** (middling)
+**5. "I won. When can I play again?"** (small)
 
-- **What happens:** after the first fall there are 4 pages, after a later win 8: the ending, summary, chronicle, keep, heirs, hen, wardrobe and gate. They hold 260 to 310 words.
+- **What happens:** after a fall this is mended now: `docs/reports/pages.md` tells of 3 seconds for who is in a hurry. After a later win there are still 8 pages: the ending, summary, chronicle, keep, heirs, hen, wardrobe and gate. They hold 260 to 310 words.
   ![What comes between two runs](../shots/critic/eight-pages.jpg)
 - **Why it hurts:** "one more run" lives from how short this is. The hen is the page one wants, and it comes sixth.
 - **What I'd do:** three pages: what happened, who goes next, the hen. The chronicle opens from the title only. The wardrobe and the gate are doors on the page of the hen, which glow when there is something new.
@@ -99,16 +104,16 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 - **What happens:** the family with a storyteller put 1026 words on the screen in a run of 6.9 minutes, 148 a minute. Without one it is still about 100 a minute for later heirs.
   ![Four texts at once](../shots/critic/four-texts.jpg)
 - **Why it hurts:** people read about 200 words a minute when they do nothing else. So the texts go unread, and the good jokes go with them.
-- **What I'd do:** one text at a time, with an order: danger, then what one can pick up, then jokes. No tale under a room's name after the first visit. The storyteller speaks three times in a run.
-- **Touches:** `src/draw/roomName.ts`, `src/draw/story.ts`, `src/draw/hud/`.
+- **What I'd do:** one text at a time, with an order: danger, then what one can pick up, then jokes. The tale under a room's name already waits until the room is won now. The storyteller speaks three times in a run.
+- **Touches:** `src/draw/story.ts`, `src/draw/hud/`, `src/draw/stands.ts`.
 
-**8. "The title is in front of the fight."** (small)
+**8. "I paid for the light, and now it's off."** (small)
 
-- **What happens:** the name and tale of a room stand across the middle for 200 steps, also when a siege begins and a champion comes. It was in my first round too.
-  ![A title over a siege](../shots/critic/title-over-siege.jpg)
-- **Why it hurts:** the first three seconds of a siege are when one has to look.
-- **What I'd do:** in a room with foes, the name alone, small, at the bottom left, or once the room is won.
-- **Touches:** `src/draw/roomName.ts`.
+- **What happens:** the candle "The Dim Relation" turns the whole castle dark, but for the hero and whoever has fallen. Who lights all they may has it from the fifth candle on, in every run.
+  ![The Dim Relation](../shots/critic/dim-relation.jpg)
+- **Why it hurts:** the glass is what this game has and others don't. The reward for winning five times is not to see it, and not to see a warning either.
+- **What I'd do:** a room starts dark and each foe that falls lights a part of its window, until all of it shines. Foes and their red warnings always glow by themselves.
+- **Touches:** `src/draw/candles/dark.ts`.
 
 **9. "What a nice angler. Why am I a bell?"** (small)
 
@@ -129,14 +134,14 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 
 **11. "I bought five things and don't know which."** (small)
 
-- **What happens:** a run pays 160 gold at first and 1460 to 2810 later. So five or six feathers are bought in one visit, and by heir 9 a family has about 20 of the 74 levels.
+- **What happens:** a run pays 170 gold at first, 2100 by heirs 5 to 9, and 7630 from heir 15 on. So five or more feathers are bought in one visit. One family had all 74 levels at heir 21, another at heir 23.
 - **Why it hurts:** the grind that one loves is "only 40 more". With five at once nothing is wished for, and nothing is felt in the next run.
-- **What I'd do:** pay less for the depth of a castle, so that a run buys one or two. All 74 levels cost about 67,000 gold together, which is enough to last.
+- **What I'd do:** pay less for the depth of a castle, so that a run buys one or two. All 74 levels cost about 67,000 gold together, so with 1500 in a late run they would last for more than 40 runs. The same goes for what candles add to the gold.
 - **Touches:** `src/sim/loot.ts`, what a boss pays. Together with finding 1, as it slows the same growth.
 
 **12. "I won already?"** (small)
 
-- **What happens:** the five families of the decent bot first won with heir 3, 3, 4, 4 and 5. The aim was 6 to 12.
+- **What happens:** the four families of the decent bot first won with heir 2, 3, 3 and 5, and the two of the beginner both with heir 5. The aim was 6 to 12.
 - **Why it hurts:** the first win is the best moment there is, and it comes before one has longed for it.
 - **What I'd do:** finding 11 first, then measure again. Don't make bosses longer for it.
 - **Touches:** numbers only. For `claude/balancer`.
@@ -190,34 +195,34 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
 - **What I'd do:** hold them back until the room is won, and show a new one openly. Cut them to about 25.
 - **Touches:** `src/draw/hud/deeds.ts`, the chronicle.
 
-**20. "What killed me?"** (small)
+**20. "What are all these little pictures?"** (small)
 
-- **What happens:** the page after a fall names no killer. It also says "5 of 10 rooms seen, 10 full of light". It was open in my first round.
-- **Why it hurts:** "the candleback again!" is what makes one start the next run.
-- **What I'd do:** one line with the picture of the foe, and one count of rooms.
-- **Touches:** the summary page. The rules already know what the last blow was.
+- **What happens:** at the top left stand health, gold, the gauge of the knack, jars, sets with dots, candles, the spell with its key, and the finds at the bottom. None has a word, and all have the same size.
+- **Why it hurts:** what somebody new needs in a fight, health and knack, is lost among what nobody needs there.
+- **What I'd do:** in a fight only health, knack and spell. Gold, jars, sets, candles and finds come back when the room is won, and the pause page says what each is.
+- **Touches:** `src/draw/hud/`.
 
 ### What to cut, and what to bring later
 
-- **Cut:** four of the five materials, half of the deeds, the tales under names after the first visit, the chronicle between runs, the last heir's weapon by the start.
+- **Cut:** four of the five materials, half of the deeds, the chronicle between runs, the last heir's weapon by the start.
 - **Later:** sieges from heir 3, gear from heir 4, champions from heir 5, folk from heir 6, candles after the first win. Pegs once a set is whole.
 - **Leave as they are:** the finds, the bosses, the hen, the rooms. They carry the game.
 
 ### The older findings
 
-| Round | Finding                                                  | Now                                                                                                                 |
-| ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| 3     | The miller wins too often                                | Better. From heir 4 on he won 6 of 7, the beekeeper 10 of 11.                                                       |
-| 3     | Bosses that a hero can never beat                        | Mended for the grandmother and the magpie at Tollcrab. The witch won neither of her 2 late runs, which says little. |
-| 3     | Supper for One is dark and bare                          | Still there (10)                                                                                                    |
-| 3     | Painted next to flat                                     | Mended                                                                                                              |
-| 3     | The dash hint hides behind V                             | Mended                                                                                                              |
-| 2     | Take It Back is too strong                               | Better. It has half its strength.                                                                                   |
-| 2     | Halls without danger                                     | Mended early, open late (1)                                                                                         |
-| 2     | Words in the fight, cakes on spikes, the gate on the map | The words of stands wait now, and the other two are mended                                                          |
-| 1     | Same first room, spikes in a won room, won but dark      | Mended                                                                                                              |
-| 1     | Nothing new after a win                                  | Mended by the candles, if they come to matter (1)                                                                   |
-| 1     | The name of the room over the fight, the unknown killer  | Still there (8, 20)                                                                                                 |
+| Round | Finding                                                  | Now                                                                                                                                                                            |
+| ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 3     | The miller wins too often                                | Still so, and the beekeeper with him: from heir 4 on they won 12 of 12 and 15 of 15. The grandmother won 4 of 11, and mostly fell in the halls. This is for `claude/balancer`. |
+| 3     | Bosses that a hero can never beat                        | Mended for the grandmother and the magpie at Tollcrab. The witch won 4 of 5 late runs.                                                                                         |
+| 3     | Supper for One is dark and bare                          | Still there (10)                                                                                                                                                               |
+| 3     | Painted next to flat                                     | Mended                                                                                                                                                                         |
+| 3     | The dash hint hides behind V                             | Mended                                                                                                                                                                         |
+| 2     | Take It Back is too strong                               | Better. It has half its strength.                                                                                                                                              |
+| 2     | Halls without danger                                     | Mended early, open late (1)                                                                                                                                                    |
+| 2     | Words in the fight, cakes on spikes, the gate on the map | The words of stands wait now, and the other two are mended                                                                                                                     |
+| 1     | Same first room, spikes in a won room, won but dark      | Mended                                                                                                                                                                         |
+| 1     | Nothing new after a win                                  | Mended by the candles, if they come to matter (1)                                                                                                                              |
+| 1     | The name of the room over the fight, the unknown killer  | Mended in d6ed41e9, and well: "bitten by a Biter", with its picture, and what the next feather still costs                                                                     |
 
 ### How I played
 
@@ -225,12 +230,16 @@ The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
   to its seventh heir, and at the sixth my player got stuck in a room and had to begin that castle again. Families of ten and more I had only in the rules alone.
 - **As film:** all nine heroes in a hall, with a find or with their own weapon. Of the bosses I filmed Tollcrab and the duchess,
   and saw the organ pair in runs only.
-- **In the rules alone:** about 145 runs of families of bots, up to heir 16, and 59 to compare weapons. They always take the first weapon, and stop after 12 minutes, which counts as not won. That happened mostly to the warhorse and the
+- **In the rules alone:** about 145 runs of families of bots on b91dbe79, 59 more to compare weapons, and about 110 on d6ed41e9 with the mended bot, up to heir 24. They always take the first weapon, and stop after 12 minutes, which counts as not won. That happened mostly to the warhorse and the
   doorward. The groups are small, so take a difference of 20% between heroes as nothing.
 - **For the user to judge:** how the attacks feel in the hand, all sound, and whether the jokes are funny the fifth time.
 
-**For `claude/tester`:** the opening sends in the wrong heir (9). A secret deed that was just done is shown as "?" (19). "5 of 10 rooms seen, 10 full of light" (20). In `soupWell`, bots lost
-80% of their health to 2 foes, over 10 runs: is it the soup that boils over, or the bot?
+**For `claude/tester`**
+
+- **The rules throw an error** if the Eiderdowager is dazed while her seam bursts. `stepFoes.ts:215` then puts her to "rest", with the attack "seam", which has none (`eiderdowager.ts:254`, `attack.rest`).
+  Seen in what a bot thought ahead, with the rules of the game: a magpie with all ten candles, `dryingLoft`, 2 cracks, step 25911. Her "wake" has none either. I haven't seen it in the browser.
+- The opening sends in the wrong heir (9). A secret deed that was just done is shown as "?" (19).
+- In `soupWell` bots lose half of their health to 2 foes, in 16 runs. Is it the soup, or the bot?
 
 ## Round 3, at 39ac8ccf
 
