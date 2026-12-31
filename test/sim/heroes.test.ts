@@ -100,4 +100,17 @@ describe("the heroes", () => {
     expect(most("damage")).toBe("miller")
     expect(most("health")).toBe("miller")
   })
+
+  // Whoever plays has approved how these feel: nothing new may change them.
+  it("leaves the blows of the first five as they are", () => {
+    const blowOf = (name: HeroName) => {
+      const { windup, active, recovery, reach, damage } = heroes[name].stats
+      return [windup, active, recovery, reach, damage]
+    }
+    expect(blowOf("bellguard")).toEqual([5, 5, 9, 165, 10])
+    expect(blowOf("foxglove")).toEqual([5, 4, 10, 150, 7])
+    expect(blowOf("grandmother")).toEqual([5, 3, 9, 240, 9])
+    expect(blowOf("magpie")).toEqual([2, 6, 5, 128, 5])
+    expect(blowOf("miller")).toEqual([13, 6, 14, 178, 20])
+  })
 })
