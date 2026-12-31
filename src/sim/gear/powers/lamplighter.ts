@@ -14,6 +14,8 @@ const LAMP_PART = 0.85
 const LAMP_REST = 16
 /** How high over its foot it burns. */
 const LAMP_HEIGHT = 96
+/** It stands so far behind the hero, or nobody would see it. */
+const BEHIND = 72
 
 const isInLight = ({ gear, hero, at }: Run) => {
   const { lamp } = gear.powers
@@ -62,9 +64,12 @@ export const lamplighter: Power = {
     const isLit = hasBegun(run) || hasCast
     // One that burns stays, so that a fight can be held around it.
     if (count < WHOLE || !isLit || isInLight(run)) return
-    const { x } = hero
-    const y = floorUnder(run.rooms[run.at].grid, x, hero.y - hero.height / 2)
+    const { grid } = run.rooms[run.at]
+    const floorAt = (x: number) => floorUnder(grid, x, hero.y - hero.height / 2)
+    const behind = hero.x - hero.facing * BEHIND
+    const y = floorAt(hero.x)
     if (y === null) return
+    const x = floorAt(behind) === y ? behind : hero.x
     gear.powers.lamp = { room: run.at, x, y, steps: LAMP_STEPS }
     tellPower(run, "lamplighter", "lamp", { x, y }, LAMP_REACH)
   },

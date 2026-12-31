@@ -7,6 +7,7 @@ import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import { LAMP_REACH, LAMP_STEPS } from "@/src/sim/gear/powers/lamplighter"
 import { freshSpell } from "@/src/sim/conjure"
 import { createKnack } from "@/src/sim/knack"
+import { CELL } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
@@ -214,6 +215,18 @@ describe("the Lamplighter", () => {
     run.hero.x = x
     play(run, {}, LAMP_STEPS)
     expect(count(swing(run))).toHaveLength(0)
+  })
+
+  it("puts it down a step behind, but not into a wall", () => {
+    const run = withKnack(WHOLE)
+    const { x, width } = run.hero
+    play(run, { spell: true }, 2)
+    expect(run.gear.powers.lamp?.x).toBeLessThan(x - width / 2)
+
+    const other = withKnack(WHOLE)
+    other.hero.x = CELL + other.hero.width / 2
+    play(other, { spell: true }, 2)
+    expect(other.gear.powers.lamp?.x).toBeGreaterThan(CELL)
   })
 
   it("lets the lamp stand while the hero is in its light", () => {
