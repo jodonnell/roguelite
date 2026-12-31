@@ -21,6 +21,8 @@ export const pottersApology: Find = {
       const { hits, height } = PROPS.jar
       const id = Math.max(-1, ...ids) + 1
       room.props = [...room.props, { kind: "jar", id, x, y: floor, hits }]
+      // The blow that felled the foe doesn't break the jar as well.
+      run.hero.struck.push(id)
       tell(run, "pottersApology", { x, y: floor - height / 2 }, 60)
     },
   },

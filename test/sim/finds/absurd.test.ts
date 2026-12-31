@@ -1,0 +1,130 @@
+import { describe, expect, it } from "vitest"
+import type { FoeName } from "@/src/sim/foes"
+import { type FindName, findNames, findOf } from "@/src/sim/finds"
+import { NO_INPUT } from "@/src/sim/input"
+import { draw, type Keeper, seedRandom } from "@/src/sim/random"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { play } from "../play"
+import { fieldWith, putFoe } from "./field"
+
+/*
+ * No finds together may freeze the game, last for ever or keep the hero from ever
+ * being hurt. Each pair is played by somebody who presses keys at random.
+ */
+
+const PAIRS = findNames.flatMap((first, i) =>
+  findNames.slice(i + 1).map((second): FindName[] => [first, second]),
+)
+const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
+const FIGHT_STEPS = 700
+
+/** Fights as wildly as it can, with ever new foes, jars, gold and cakes. */
+const fight = (run: Run, steps: number) => {
+  const keeper: Keeper = { random: seedRandom(7) }
+  const room = run.rooms[run.at]
+  let mostThings = 0
+  let frozen = 0
+  for (let i = 0; i < steps; i += 1) {
+    if (room.foes.length < 3) {
+      const kind = FOES[draw(keeper, FOES.length)]
+      const away = draw(keeper, 900) - 450
+      putFoe(run, away, { kind, health: 25, isStill: false })
+    }
+    if (room.props.length < 2) {
+      const x = run.hero.x + 90
+      room.props.push({ kind: "jar", id: 5000 + i, x, y: 540, hits: 1 })
+    }
+    const press = (odds: number) => draw(keeper, odds) === 0
+    const isRight = draw(keeper, 60) < 30
+    frozen += run.freeze > 0 ? 1 : 0
+    stepRun(run, {
+      ...NO_INPUT,
+      right: isRight,
+      left: !isRight,
+      attack: press(2),
+      jump: press(3),
+      dash: press(4),
+      down: press(3),
+    })
+    mostThings = Math.max(mostThings, run.finds.things.length)
+  }
+  return { mostThings, frozen: frozen / steps }
+}
+/** For how many steps the hero lasts beside somebody who only touches it. */
+const lastsFor = (run: Run, most: number) => {
+  run.hero.safeSteps = 0
+  let steps = 0
+  while (!run.ending && steps < most) {
+    const { foes } = run.rooms[run.at]
+    if (foes.length === 0) putFoe(run, 0, { health: 10_000 })
+    foes[0].x = run.hero.x
+    foes[0].y = run.hero.y
+    play(run, { attack: steps % 2 === 0, dash: steps % 9 === 0 }, 1)
+    steps += 1
+  }
+  return steps
+}
+const alone = lastsFor(fieldWith([]), 10_000)
+
+const check = (names: readonly FindName[]) => {
+  const run = fieldWith(names)
+  const { mostThings, frozen } = fight(run, FIGHT_STEPS)
+  expect(run.step).toBeGreaterThan(FIGHT_STEPS / 4)
+  expect(frozen).toBeLessThan(0.75)
+  expect(mostThings).toBeLessThan(50)
+  expect(Number.isFinite(run.gold + run.hero.health)).toBe(true)
+  expect(run.gold).toBeGreaterThanOrEqual(0)
+
+  // It all comes to rest, but for what only goes along with the hero.
+  run.rooms[run.at].foes = []
+  run.hero.health = run.stats.health
+  play(run, {}, 400)
+  const { things } = run.finds
+  expect(things.filter(({ lasts }) => lasts !== Infinity)).toHaveLength(0)
+  expect(things.length).toBeLessThanOrEqual(2)
+
+  const steps = lastsFor(fieldWith(names), alone * 5)
+  expect(steps).toBeLessThan(alone * 5)
+}
+
+describe("every find", () => {
+  it.each(findNames)("%s has a name, a line and plain words", (name) => {
+    const { name: title, line, does } = findOf(name)
+    expect(title.length).toBeLessThan(32)
+    expect(line.length).toBeLessThan(90)
+    expect(does.length).toBeLessThan(150)
+  })
+
+  it("has a name of its own", () => {
+    const titles = findNames.map((name) => findOf(name).name)
+    expect(new Set(titles).size).toBe(findNames.length)
+  })
+
+  it("does more than change numbers, but for three at most", () => {
+    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    // One of them is the wishbone, whose rule is that of the cards.
+    expect(plain.length).toBeLessThanOrEqual(4)
+  })
+})
+
+describe("two finds together", () => {
+  it.each(PAIRS)("%s and %s do nothing absurd", (...names) => {
+    check(names)
+  })
+})
+
+describe("all finds together", () => {
+  it("still make a game", () => {
+    check(findNames)
+  })
+
+  it("go the same way again with the same seed", () => {
+    const again = () => {
+      const run = fieldWith(findNames)
+      fight(run, 200)
+      return { hero: run.hero, gold: run.gold, random: run.random }
+    }
+    expect(again()).toEqual(again())
+  })
+})

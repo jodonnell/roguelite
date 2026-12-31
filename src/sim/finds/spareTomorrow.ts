@@ -9,8 +9,8 @@ import {
   tell,
 } from "./harm"
 
-/** What it gets up with, as a part of its health. */
-const WELL = 0.4
+/** What it gets up with, as a part of its health. The candle-end burns with it. */
+const WELL = 0.3
 const SAFE_STEPS = 100
 const REACH = 420
 
