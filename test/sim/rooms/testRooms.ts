@@ -449,6 +449,17 @@ export const testRooms = (file: number) => {
       }
     })
 
+    it("has one door at most at each side of a screen, all of it open", () => {
+      plan.doors.forEach(({ box: { left, right, top, bottom } }, door) => {
+        for (let y = top; y < bottom; y += CELL) {
+          for (let x = left; x < right; x += CELL) {
+            const isShut = isStoneAt(plan.grid, x + CELL / 2, y + CELL / 2)
+            expect(isShut, `${nameOf(plan, door)} at ${x / CELL}`).toBe(false)
+          }
+        }
+      })
+    })
+
     it("has side doors that are three cells high", () => {
       plan.doors.forEach(({ side, box }, door) => {
         if (side === "top" || side === "bottom") return
