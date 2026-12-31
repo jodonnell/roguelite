@@ -220,7 +220,7 @@ export const fullCup = secretLook({
 export const saucer = secretLook({
   glasses: [table, dish, crumb],
   create(piece) {
-    const halo = createHalo(dish.slice(1), 34)
+    const halo = createHalo(dish, 34)
     halo.blendMode = "add"
     const biscuit = createPart(crumb).view
     biscuit.position.set(24, 4)
@@ -235,12 +235,12 @@ export const saucer = secretLook({
         const isServed = piece.state === "served"
         halo.tint = opalTint(time)
         // It beckons while it is empty.
-        halo.alpha = isServed ? 0.1 : 0.4 + Math.sin(time / 16) * 0.2
+        halo.alpha = isServed ? 0.1 : 0.62 + Math.sin(time / 16) * 0.24
         // Somebody has had a bite of it by then.
         biscuit.scale.x = isServed ? 0.6 : 1
       },
       lights: () => [
-        opalLight(piece.x, piece.y - CUP_HIGH, 0.3, piece.steps, 240),
+        opalLight(piece.x, piece.y - CUP_HIGH, 0.5, piece.steps, 300),
       ],
     }
   },

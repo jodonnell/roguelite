@@ -7,6 +7,8 @@ import { type FurnitureKind, setState, tell } from "./piece"
 
 /** How high its middle is over the floor. */
 export const CLOCK_HIGH = 214
+/** How high its roof is. */
+export const CLOCK_TOP = CLOCK_HIGH + 82
 /** So often somebody has to come in before it strikes. */
 export const VISITS = 3
 /** First one is in the room, and then one is counted. */

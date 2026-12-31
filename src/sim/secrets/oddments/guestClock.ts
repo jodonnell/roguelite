@@ -5,7 +5,7 @@ export const guestClock: SecretKind = {
   sign: "A clock with three hours, that goes on only when somebody comes in.",
   answer: "Go out and come back, until it strikes three.",
   lay: (site) =>
-    layOddment(site, "guestClock", { aside: 1, over: 5 }, () => ({
+    layOddment(site, "guestClock", { aside: 1, over: 6 }, () => ({
       length: 0,
     })),
 }

@@ -6,12 +6,13 @@ import { hatBox, HOOKS } from "@/src/sim/furniture/hatTree"
 import { TALLEST } from "@/src/sim/furniture/heightMarks"
 import { CHAIR } from "@/src/sim/furniture/tableForTwo"
 import { TRICKS_ASKED } from "@/src/sim/furniture/frontRow"
-import { VISITS } from "@/src/sim/furniture/guestClock"
-import { CELL } from "@/src/sim/grid"
+import { CLOCK_TOP, VISITS } from "@/src/sim/furniture/guestClock"
+import { CELL, cellAt } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { ODDMENT_NAMES, type OddmentName } from "@/src/sim/secrets/names"
 import { oddments } from "@/src/sim/secrets/oddments"
+import { STAGE_ASIDE } from "@/src/sim/secrets/oddments/frontRow"
 import { ALL_LINES, LINES } from "@/src/sim/secrets/recipe"
 import { type Laid, partsOf } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
@@ -195,6 +196,37 @@ describe("in the rooms of a castle", () => {
       answers[kind]({ run, laid, piece, other })
       const { template } = run.castle.rooms[laid.room]
       expect(laid.isSolved, `seed ${seed}, ${template}`).toBe(true)
+    }
+  })
+})
+
+describe("where the small ones are", () => {
+  it("has the clock hang free of the shelves over it", () => {
+    let from = 1
+    for (let i = 0; i < 12; i += 1) {
+      const { run, laid, seed } = castleOf("guestClock", from)
+      from = seed + 1
+      const [{ x, y }] = partsOf(run, laid)
+      const { grid } = run.rooms[laid.room]
+      const over = (up: number) =>
+        cellAt(grid, Math.floor(x / CELL), y / CELL - up)
+      for (let up = 1; (up - 1) * CELL < CLOCK_TOP + CELL / 2; up += 1) {
+        expect(over(up), `seed ${seed}`).toBe("empty")
+      }
+    }
+  })
+
+  it("has the guest sit before the stage, and not at its edge", () => {
+    let from = 1
+    for (let i = 0; i < 12; i += 1) {
+      const { run, laid, seed } = castleOf("frontRow", from)
+      from = seed + 1
+      const [{ x, y }] = partsOf(run, laid)
+      const { grid } = run.rooms[laid.room]
+      for (let by = -STAGE_ASIDE; by <= STAGE_ASIDE; by += 1) {
+        const cell = cellAt(grid, Math.floor(x / CELL) + by, y / CELL - 1)
+        expect(cell, `seed ${seed}`).not.toBe("solid")
+      }
     }
   })
 })
