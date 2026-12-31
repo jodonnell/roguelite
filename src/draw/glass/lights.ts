@@ -1,5 +1,6 @@
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { spellLooks } from "../spells"
 import type { Light } from "./filter"
 import { castleLight, heroLight } from "./nightfall"
 
@@ -38,7 +39,7 @@ export const createLights = () => {
       /** What shines from the furniture. */
       furniture: readonly Light[] = [],
     ): Light[] {
-      const { hero, shots } = run
+      const { hero, shots, conjured } = run
       const middle = hero.y - hero.height / 2
       const flicker = (i: number) =>
         0.92 + 0.08 * Math.sin(time * (0.2 + i * 0.05) + i * 2)
@@ -71,6 +72,16 @@ export const createLights = () => {
           color: look === "firefly" ? SPELL : WARM,
           strength: look === "firefly" ? 1.2 : 0.7,
         })),
+        ...conjured.map(({ x, y, height, spell, look, age, reach }) => {
+          const isFlare = look === "flare"
+          return {
+            x,
+            y: y - height / 2,
+            reach: isFlare ? reach * 1.7 : 280,
+            color: spellLooks[spell].light,
+            strength: isFlare ? 2 * Math.max(0, 1 - age / 16) : 1,
+          }
+        }),
         ...furniture,
         ...nearLamps.map(({ x, y }, i) => ({
           x,

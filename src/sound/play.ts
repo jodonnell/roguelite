@@ -36,6 +36,7 @@ import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
 import { shotSounds } from "./shots"
 import { calm, hatch, helm, pocket, scratch, stray } from "./upgrades"
+import { soundOfSpell } from "./spells"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -176,6 +177,9 @@ const SOUNDS: {
     const shape = { attack: 0.07, length: 0.24, loud: 0.24 }
     tone(synth, { type: "triangle", from: 880, to: 210, ...shape })
     noise(synth, { from: 2600, to: 600, ...shape })
+  },
+  spell(synth, { spell, deed }) {
+    soundOfSpell(synth, spell, deed)
   },
   slam(synth) {
     thump(synth, 48, 0.62, 0.28)

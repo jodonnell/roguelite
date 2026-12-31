@@ -4,6 +4,8 @@ import type { FoeName } from "./foes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
+import type { SpellName } from "./spells"
+import type { Deed } from "./spells/spell"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds read
@@ -70,6 +72,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** What a found spell does, and how far around that place. */
+    | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
     | { type: "stray" }
     | { type: "swing"; direction: Direction }
