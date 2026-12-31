@@ -15,7 +15,7 @@ import {
   wayOf,
 } from "./rooms/template"
 import { rowsFor } from "./threshold"
-import { hallsForWayHome, showsWayOn, sideHalls } from "./waysOn"
+import { hallsForWayHome, hasSideHallIf, showsWayOn, sideHalls } from "./waysOn"
 
 /**
  * The halls of a part take up about this many screens, however large each is. It is as
@@ -313,16 +313,17 @@ const distancesIn = (places: readonly Place[]): Map<number, number> => {
 }
 
 /** How far each room is from the start, to where one first comes into it. */
-const awayOf = (places: readonly Place[]): number[] => {
-  const distances = distancesIn(places)
-  return places.map((place) =>
+const awayOf = (
+  places: readonly Place[],
+  distances = distancesIn(places),
+): number[] =>
+  places.map((place) =>
     Math.min(
       ...place.template.plan.screens.map(
         (screen) => distances.get(keyOf(add(place, screen))) ?? Infinity,
       ),
     ),
   )
-}
 
 /** Links all doors that meet, and none else. */
 const linkAll = (places: Place[]) => {
@@ -465,21 +466,28 @@ const addHalls = (
   return true
 }
 
-/** Puts a lord as far away from the start as there is a place in these rooms. */
+/** Where a lord can be: as far away from the start as there is a place in these rooms. */
+const gapsForLord = (places: readonly Place[], halls: readonly number[]) => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places, distances))
+  return gapsOf(places, halls)
+    .filter((gap) => isForLord(places, gap))
+    .map((gap) => {
+      const { screen } = places[gap.from].template.plan.doors[gap.door]
+      const at = add(places[gap.from], screen)
+      return { gap, far: distances.get(keyOf(at)) ?? 0 }
+    })
+    .filter(({ far }) => far >= farthest)
+}
+
+/** Puts a lord as far away from the start as he can be. */
 const addLord = (
   keeper: Keeper,
   all: readonly Template[],
   places: Place[],
   halls: readonly number[],
 ): boolean => {
-  const distances = distancesIn(places)
-  const farthest = Math.max(LEAST_WAY_TO_BOSS - 1, ...awayOf(places))
-  const gaps = gapsOf(places, halls).filter((gap) => {
-    if (!isForLord(places, gap)) return false
-    const { from, door } = gap
-    const { screen } = places[from].template.plan.doors[door]
-    return (distances.get(keyOf(add(places[from], screen))) ?? 0) >= farthest
-  })
+  const gaps = gapsForLord(places, halls).map(({ gap }) => gap)
   return addRoom(keeper, places, fitsIn(all, places, gaps))
 }
 
@@ -533,6 +541,17 @@ const layOut = (
   }
   const trapRooms = placed().slice(halls.length)
   addShortcuts(keeper, places)
+  // What is still to come takes places away, and adds none. So most of the castles that
+  // are of no use are known by now, and most of the time is saved.
+  if (!hasLodger) {
+    const sofar = finish(places)
+    const isLong = (far: number) => relaxed > 1 || far + 1 >= SHORT
+    const isGood = gapsForLord(places, halls).some(
+      ({ gap, far }) =>
+        isLong(far) && (relaxed > 2 || hasSideHallIf(sofar, gap.from)),
+    )
+    if (!isGood) return null
+  }
 
   let lodger: number | null = null
   if (hasLodger) {
