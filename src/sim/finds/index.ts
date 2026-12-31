@@ -1,4 +1,5 @@
 import { borrowedFace } from "./borrowedFace"
+import { answeringMirror } from "./answeringMirror"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
@@ -7,6 +8,7 @@ import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
 import type { Find } from "./find"
+import { flightyCarpet } from "./flightyCarpet"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
 import { jamJarEcho } from "./jamJarEcho"
@@ -23,16 +25,19 @@ import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { revolvingDoor } from "./revolvingDoor"
 import { runawaySails } from "./runawaySails"
+import { skyNail } from "./skyNail"
 import { sockThunder } from "./sockThunder"
 import { spareRoom } from "./spareRoom"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
+import { welcomeMat } from "./welcomeMat"
 
 /** Every find that can turn up in a run. */
 const finds = {
   borrowedFace,
+  answeringMirror,
   bottledSunset,
   cellarHatch,
   clingingDough,
@@ -40,6 +45,7 @@ const finds = {
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,
+  flightyCarpet,
   greedyWishbone,
   guestBook,
   jamJarEcho,
@@ -56,12 +62,14 @@ const finds = {
   quarrelsomeKettle,
   revolvingDoor,
   runawaySails,
+  skyNail,
   sockThunder,
   spareRoom,
   tableForOne,
   threeLeggedMetronome,
   upturnedPocket,
   wrongMill,
+  welcomeMat,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

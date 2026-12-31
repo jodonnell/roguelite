@@ -25,9 +25,10 @@ import {
 } from "./lordDoors"
 import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
+import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
 import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
-import { holdFinds, stepFinds } from "./finds/stepFinds"
+import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
 import {
@@ -385,6 +386,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
   stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
+  if (holdOnCarpet(run, wasGrounded)) tellKnack(run, "landed")
   run.step += 1
   Object.assign(odd, { blow: 1, pace: 1 })
   odd.busySteps = Math.max(0, odd.busySteps - 1)
@@ -414,6 +416,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   rewardRoom(run)
   foldSpikes(run)
   stepLoot(run)
+  meetFoes(run)
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")
