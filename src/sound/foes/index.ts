@@ -18,6 +18,7 @@ import { gavelkind } from "./gavelkind"
 import { glimmer } from "./glimmer"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { inglecrook } from "./inglecrook"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
@@ -32,6 +33,7 @@ import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
+import { yolkel } from "./yolkel"
 import { pairStrikes, pairVoices, trickVoices } from "./tricks"
 import type { FoeVoice } from "./voice"
 import { evened } from "../levels"
@@ -54,6 +56,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   glimmer,
   huffkin,
   hundredwight,
+  inglecrook,
   leaflet,
   lonesole,
   moonbob,
@@ -67,6 +70,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   tapewyrm,
   tollcrab,
   treble,
+  yolkel,
 }
 
 export const voiceOf = (foe: FoeName): FoeVoice => ({

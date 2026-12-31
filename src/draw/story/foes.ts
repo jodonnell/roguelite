@@ -57,6 +57,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% appealed, and was heard.",
     "Case closed. So was the lid.",
   ],
+  inglecrook: [
+    "The Inglecrook has gone out. It didn't say where.",
+    "% closed the door on it, and the matter.",
+    "It bit off more than it could stew.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",
@@ -91,6 +96,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Puddlewick became mostly puddle.",
     "It melted away, as compliments do.",
     "Mind the wax, said %, to nobody.",
+  ],
+  yolkel: [
+    "The Yolkel wanted to be just like %. It was, briefly.",
+    "It came out of its shell in the end.",
+    "Sunny side up. It would have liked that.",
   ],
   slipsmith: [
     "The Slipsmith slipped up.",

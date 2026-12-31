@@ -130,6 +130,21 @@ const antics: Readonly<
       say("oh", { x: at.x, y: at.y - 220 }, { color: "#e8ecff", size: 0.8 })
     },
   },
+  inglecrook: {
+    slammed(at, { ring, crack, burst, glow, say, shakeBy }) {
+      glow(at, 130, FIRE[0], 12)
+      ring(at, 90, GOLD, 12)
+      crack(at, { way: 0, reach: 70, colors: GOLD, count: 6 })
+      burst(at, { count: 9, colors: FIRE, vy: -5, speed: 8, size: 16 })
+      say("mmf!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
+      shakeBy(10)
+    },
+    choked(at, { ring, burst, say }) {
+      ring(at, 70, STONY, 12)
+      burst(at, { count: 8, colors: ASH, vy: -6, speed: 5, size: 20 })
+      say("hrk!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
+    },
+  },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
       ring(at, 70, FIRE, 12)
@@ -250,6 +265,15 @@ const antics: Readonly<
       crack(at, { way: 0, reach: 90, colors: GOLD, count: 7 })
       burst(at, { count: 9, colors: TAPE, speed: 10, size: 22, life: 34 })
       say("snap!", { x: at.x, y: at.y - 70 }, { color: TAPE[0], size: 0.8 })
+    },
+  },
+  yolkel: {
+    lands(at, { ring, dust, burst, shakeBy }) {
+      ring(at, 70, GOLD, 10)
+      dust(at, { count: 7, speed: 7, size: 24, vy: -1 })
+      const bits = { colors: ["#f2d2a4", "#fffbe4"], life: 30 }
+      burst(at, { count: 6, vy: -7, speed: 5, size: 13, ...bits })
+      shakeBy(5)
     },
   },
 }

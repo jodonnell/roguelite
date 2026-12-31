@@ -5,15 +5,19 @@ import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
 import type { Ground } from "./ground"
 import { drawOil } from "./oil"
+import { inglecrook } from "./inglecrook"
 import { pewter } from "./pewter"
 import { slipsmith } from "./slipsmith"
+import { yolkel } from "./yolkel"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
+  inglecrook,
   pewter,
   slipsmith,
+  yolkel,
 }
 
 type GroundsView = Readonly<{

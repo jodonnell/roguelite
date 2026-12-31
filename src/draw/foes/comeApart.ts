@@ -272,6 +272,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
+  inglecrook: {
+    most: "topples",
+    but: { clatters: ["door", "cap"], springs: ["elbow"] },
+    apart: 2,
+  },
   leaflet: {
     most: "sails",
     but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },
@@ -316,6 +321,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
   treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
+  // It ends as most eggs do: fried.
+  yolkel: {
+    most: "clatters",
+    but: { sails: ["cape"], sinks: ["inside"], topples: ["foot"] },
+  },
 }
 
 const mannerOf = ({ most, but = {} }: Parting, name: string): Manner => {

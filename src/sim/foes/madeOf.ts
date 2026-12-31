@@ -31,6 +31,7 @@ const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
   glimmer: "ghost",
   huffkin: "wood",
   hundredwight: "metal",
+  inglecrook: "metal",
   leaflet: "paper",
   lonesole: "cloth",
   moonbob: "metal",
