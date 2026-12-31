@@ -36,8 +36,16 @@ a second file and line, under the same name, in `src/draw/`.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a feather of its own in the tail of the hen. Until it
   gets a picture in `src/draw/upgrades/`, a plain stone stands in for it.
-- **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
-  can be reached with a basic jump: a platform is at most 3 cells above the last.
+- **A room:** `src/sim/rooms/`, as a picture of marks, which `template.ts` explains. Copy `dryDock.ts` or `twoStairs.ts`.
+  - It is 1 to 3 screens of 32 by 18 marks each way, and whole screens of `%` aren't there, for an L or a ring. Each side of
+    each screen may have a door.
+  - `/` and `\` are slopes: alone they rise by 1 cell in 1, two side by side by 1 in 2. Right under `#` they are a ceiling.
+    Write a picture that has `\` with `String.raw`.
+  - `ledges`, `greats` and `slopes` give marks of your own a word, such as "beam" or "barge", for the drawing alone. How a word
+    looks is one file and one line in `src/draw/glass/ledges/` or `src/draw/glass/greats/`. Read a room with
+    `readPicture(room)`, not `readPicture(room.picture)`, or its own marks are lost.
+  - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
+  - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in
   `src/draw/effects.ts`, and give it a sound in `src/sound/play.ts`.
@@ -64,6 +72,8 @@ Big pieces of work can go to a cloud VM of their own. Do small jobs, merging and
 - **Read along** with `mcp__claude-code-remote__list_events`, and talk to it with `SendMessage`.
 - **Nobody is told when it is done.** Have it push an empty commit named `Done: ...` last, and wait for that in the background,
   for 75 minutes at most without a push. One can freeze: start another from what it had pushed, and tell the old one to stop.
+- **It never writes back.** A cloud session sends nothing to a session on this computer, also not in answer to a message, and
+  asks the user nothing: that needs an approval each time. It pushes, and says the rest in its report and closing message.
 - **Whoever started it** checks its branch, merges the latest `main` into it, sees the tests at GitHub pass, and merges it.
   A cloud session never pushes to `main` or `deploy`.
 - `scripts/cloud-start.sh` gets Node and the packages ready there, and does nothing on this computer.

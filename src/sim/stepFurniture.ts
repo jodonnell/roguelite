@@ -96,20 +96,18 @@ export const holdOnLedges = (
 export const strikeFurniture = (
   run: Run,
   box: Box,
-  /** What this blow has hit already, which is added to. */
-  hit: number[],
+  met: number[] = run.hero.struck,
 ): boolean => {
-  const { hero } = run
   let hasStruck = false
   for (const piece of run.rooms[run.at].pieces) {
     const { struck, boxes } = furnitureOf(piece.kind)
-    if (!struck || hit.includes(piece.id)) continue
+    if (!struck || met.includes(piece.id)) continue
     const which =
       boxes?.(piece, run).findIndex((other) => overlaps(box, other)) ?? -1
     if (which < 0) continue
-    hit.push(piece.id)
+    met.push(piece.id)
     piece.hits += 1
-    struck(piece, run, hero.facing, which)
+    struck(piece, run, run.hero.facing, which)
     hasStruck = true
   }
   return hasStruck

@@ -1,6 +1,8 @@
 import { CELL } from "@/src/sim/grid"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
 
@@ -43,13 +45,11 @@ const mashingHands = (keeper: Keeper): Hands => {
   }
 }
 
-const NO_DOOR = { side: undefined, box: undefined }
-
 /** The first door on the way to a room that nobody was in, if there is one. */
 const wayOnwards = (run: Run): number | null => {
   const from = new Map<number, number | null>([[run.at, null]])
   for (const [room, first] of from) {
-    for (const [door, { to }] of run.castle.rooms[room].exits.entries()) {
+    for (const { door, to } of run.castle.rooms[room].exits) {
       if (from.has(to)) continue
       if (!run.rooms[to].isVisited) return first ?? door
       from.set(to, first ?? door)
@@ -76,20 +76,22 @@ const wanderingHands = (keeper: Keeper): Hands => {
       onwards = wayOnwards(run)
     }
     const { foes, loot } = run.rooms[at]
-    const { side, box: door } =
-      onwards === null ? NO_DOOR : run.rooms[at].doors[onwards]
+    const { template } = run.castle.rooms[at]
+    const door =
+      onwards === null ? null : readPicture(rooms[template]).doors[onwards]
+    const { side = null, box = null } = door ?? {}
     const isDoorFirst = run.step % 2400 > 900
     const [foe] = foes
     const aim =
-      door && (isDoorFirst || !foe)
+      box && (isDoorFirst || !foe)
         ? {
             x:
               side === "left"
-                ? -CELL
+                ? box.left - CELL
                 : side === "right"
-                  ? door.right + CELL
-                  : (door.left + door.right) / 2,
-            y: side === "bottom" ? door.bottom + CELL : door.bottom,
+                  ? box.right + CELL
+                  : (box.left + box.right) / 2,
+            y: side === "bottom" ? box.bottom + CELL : box.bottom,
           }
         : (foe ?? loot[0] ?? hero)
     if (strays > 0) strays -= 1

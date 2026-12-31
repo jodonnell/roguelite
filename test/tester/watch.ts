@@ -1,5 +1,5 @@
 import { type Body, boxOf } from "@/src/sim/body"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, cellAt, type Grid, slantsIn } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -16,7 +16,13 @@ const MOST_SHOTS = 80
 const DEEP = 1
 
 const isInWall = (body: Body, grid: Grid) => {
-  const { left, right, top, bottom } = boxOf(body)
+  const { left, right, ...box } = boxOf(body)
+  // On a slope the feet are at its middle, and a corner of the body is in it. So is
+  // one of the head under a ceiling that slants.
+  const { slopes, roofs } = slantsIn(grid)
+  const slant = (right - left) / 2
+  const bottom = box.bottom - (slopes ? slant : 0)
+  const top = Math.min(bottom - 2 * DEEP, box.top + (roofs ? slant : 0))
   for (let y = top + DEEP; ; y = Math.min(y + CELL, bottom - DEEP)) {
     for (let x = left + DEEP; ; x = Math.min(x + CELL, right - DEEP)) {
       const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]

@@ -94,8 +94,8 @@ describe("the weapons in a castle", () => {
       const all = castle.rooms.map((_, room) => room)
       const treasures = all.filter((room) => kindOf(run, room) === "treasure")
       expect(treasures.some(has)).toBe(true)
-      const [{ to }] = castle.rooms[castle.boss].exits
-      expect(has(to)).toBe(true)
+      const [before] = castle.rooms[castle.boss].exits
+      expect(has(before.to)).toBe(true)
       expect(has(castle.boss)).toBe(false)
     }
   })

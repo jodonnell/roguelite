@@ -9,6 +9,7 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
+  isStoneAt,
   SCREEN_COLUMNS,
   SCREEN_ROWS,
   SCREEN_WIDTH,
@@ -142,7 +143,9 @@ const createSearch = (
 ) => {
   const run = restingIn(plan, furniture)
   const trips = new Map<string, Trip[]>()
-  const keyOf = ({ x, y }: Spot) => `${Math.round(x / 30)},${Math.round(y)}`
+  // On a slope each place has a height of its own.
+  const keyOf = ({ x, y }: Spot) =>
+    `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
   const tripsFrom = (spot: Spot) => {
     const key = keyOf(spot)
     const known = trips.get(key)
@@ -153,7 +156,7 @@ const createSearch = (
     trips.set(key, found)
     return found
   }
-  return (from: Spot): Found => {
+  const search = (from: Spot): Found => {
     const reached = new Set<number>()
     const seen = new Set([keyOf(from)])
     const open = [from]
@@ -169,6 +172,24 @@ const createSearch = (
     }
     return { reached, spots }
   }
+  /** The places that a hero can get to from here, but not out of by any door. */
+  const findTraps = (from: Spot): readonly Spot[] => {
+    let left = search(from).spots
+    const leadsOut = new Set<string>()
+    for (let before = Infinity; left.length < before;) {
+      before = left.length
+      left = left.filter((spot) => {
+        const isOut = tripsFrom(spot).some(
+          ({ doors, stop }) =>
+            doors.length > 0 || (stop && leadsOut.has(keyOf(stop))),
+        )
+        if (isOut) leadsOut.add(keyOf(spot))
+        return !isOut
+      })
+    }
+    return left
+  }
+  return { search, findTraps }
 }
 
 /** The room as it is while all of its leaves are gone. */
@@ -191,9 +212,6 @@ const standAt = (plan: Plan, by: number): Spot => {
   return { x: hero.x, y: hero.y }
 }
 
-/** A search of three screens takes a while when all else runs beside it. */
-const OPTIONS = { timeout: 60_000 }
-
 /** A hero that has just come in by a door, at the one end of it and the other. */
 const entrances = (name: string, plan: Plan, by: number) =>
   [0, SCREEN_WIDTH - 1].map((x) => {
@@ -206,23 +224,27 @@ const entrances = (name: string, plan: Plan, by: number) =>
     return { hero: run.hero, foes: run.rooms[room].foes }
   })
 
+/** A large room takes a few seconds to go through, and more on a busy computer. */
+const SLOW_TEST = { timeout: 60_000 }
+
 /**
  * Tests all rooms of these kinds. It takes a while, so the halls have a file of
  * their own, and the two run at once.
  */
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
-  describe.each(templates)("the room %s", OPTIONS, (name, template) => {
+  describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
     const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
-    const search = createSearch(plan, furniture)
-    const bareSearch = has("leaf") ? createSearch(bare, furniture) : search
-    const inSpikes = has("spikes")
+    const whole = createSearch(plan, furniture)
+    const torn = has("leaf") ? createSearch(bare, furniture) : whole
+    const { search } = whole
+    const { findTraps } = has("spikes")
       ? createSearch(bare, furniture, false)
-      : bareSearch
+      : torn
 
     it("fills whole screens, three each way at most", () => {
       const rows = template.picture.trim().split("\n")
@@ -255,7 +277,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
 
     it.each([
       ["with", search],
-      ["without", bareSearch],
+      ["without", torn.search],
     ])("has every door in reach of a basic jump %s its leaves", (_, now) => {
       const doors = doorsOf(plan)
       for (const door of doors) {
@@ -280,11 +302,8 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has a way out of every place that a hero can fall into", () => {
-      for (const spot of inSpikes(standAt(bare, 0)).spots) {
-        const { reached } = inSpikes(spot)
-        const { x, y } = spot
-        expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
-      }
+      const places = findTraps(standAt(bare, 0))
+      expect(places.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
     })
 
     it("has ground under all that stands in it, and not a leaf", () => {
@@ -295,6 +314,16 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         if (/\d/.test(mark)) continue
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
+      }
+    })
+
+    it("has no foe that stands in a wall", () => {
+      const { grid, foes } = createRoom(plan, [], 0)
+      for (const foe of foes) {
+        const { left, right, top, bottom } = boxOf(foe)
+        const y = (top + bottom) / 2
+        const isIn = [left, right].some((x) => isStoneAt(grid, x, y))
+        expect(isIn, `${foe.kind} at ${foe.x / CELL}`).toBe(false)
       }
     })
 

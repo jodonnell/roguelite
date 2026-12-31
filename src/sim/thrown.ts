@@ -2,6 +2,7 @@ import { type Body, boxOf, createBody, holdStill } from "./body"
 import { CELL, cellAt } from "./grid"
 import type { Run } from "./state"
 import { cutShots } from "./stepShots"
+import { callBack } from "./callBack"
 import { hitIn } from "./hits"
 
 /** A weapon that has left the hand, and comes back to it. */
@@ -37,15 +38,6 @@ export const throwWeapon = ({ hero, stats }: Run) => {
     age: 0,
     struck: [],
   }
-}
-
-/** Makes it turn round, wherever it is. It can hit all again on its way. */
-export const callBack = (thrown: Thrown) => {
-  if (thrown.isReturning) return
-  thrown.isReturning = true
-  thrown.struck = []
-  thrown.vx = 0
-  thrown.vy = 0
 }
 
 const flyOut = (run: Run, thrown: Thrown) => {
