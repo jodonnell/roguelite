@@ -17,7 +17,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
-import { canCast, castAs, isSameShot } from "./magpie"
+import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysThrough } from "./ways"
@@ -361,6 +361,7 @@ export const createBot = (
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
+    const acrobat = acrobatIn(run, hero)
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0
@@ -417,7 +418,8 @@ export const createBot = (
         const isCovered = might === 1 && !isAnswer
         const through = (isCovered && kind.yields?.(foe, how)) || 1
         const soft = kind.softness?.(foe) ?? 1
-        const dealt = Math.min(health, damage * soft * through)
+        const edge = acrobat?.edgeOn(foe) ?? 1
+        const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
         const isLifted =
@@ -428,7 +430,9 @@ export const createBot = (
         if (isAnswer) worth += ANSWER_WORTH * soon
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
-        if (kind.weight < 5) calm.set(foe.id, health <= dealt ? 1e9 : t + 18)
+        const isStopped = kind.weight < 5 && !acrobat?.isTickle(edge)
+        if (health <= dealt) calm.set(foe.id, 1e9)
+        else if (isStopped) calm.set(foe.id, t + 18)
       }
       const clapper = sight?.shots.find(
         (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
@@ -480,6 +484,7 @@ export const createBot = (
         worth += (dealt + (isFelled ? FELL_WORTH : 0)) * (1 - t / 130)
         calm.set(foe.id, health <= dealt ? 1e9 : t + steps)
       }
+      worth += acrobat?.step(inSight?.foes ?? []) ?? 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
@@ -493,7 +498,8 @@ export const createBot = (
         }
       }
       const swing = swingBox(hero, stats)
-      if (swing) hitIn(swing, blowStats(hero, stats).damage, t, "swing")
+      if (swing && hitIn(swing, blowStats(hero, stats).damage, t, "swing"))
+        acrobat?.hit()
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,
@@ -520,7 +526,7 @@ export const createBot = (
           hurt(15, t)
         }
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of sight?.foes ?? []) {
+        for (const foe of acrobat?.isPassing() ? [] : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
           if (isHarmless?.(foe) || bell?.wardsOff(foe)) continue

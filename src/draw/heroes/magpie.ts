@@ -20,6 +20,7 @@ import {
   aim,
   type Change,
   type Clock,
+  cutOf,
   fallenWith,
   hold,
   type Moves,
@@ -174,6 +175,44 @@ const clinging = (time: number): Change => ({
   farLegTurn: 1.2,
 })
 
+/** Straight up the wall as if that was the floor, on its toes. */
+const runningUp = (time: number): Change => {
+  const swing = Math.sin(time * 0.75)
+  const lift = Math.cos(time * 0.75)
+  return {
+    // It looks away from the wall, and leans back from it as it goes.
+    lean: 0.34,
+    tall: 1.08,
+    bodyX: 4,
+    bodyY: -4 + Math.abs(swing) * 4,
+    helmTurn: -0.5,
+    ...hold(40, -112 + swing * 10, -1.2),
+    ...holdFar(-34, -128 - swing * 10, 3.9),
+    nearLegX: -24 + lift * 6,
+    nearLegY: -14 + swing * 16,
+    nearLegTurn: 1.25,
+    farLegX: -26 - lift * 6,
+    farLegY: -14 - swing * 16,
+    farLegTurn: 1.25,
+  }
+}
+
+/** Head down over a foe, one knife and then the other. */
+const peckingDown = (isNear: boolean): Change => ({
+  lean: 0.62,
+  y: -10,
+  bodyY: 4,
+  helmTurn: 0.1,
+  ...(isNear ? hold(60, -34, 1.15) : hold(20, -104, -0.4)),
+  ...(isNear ? holdFar(-30, -112, 3.5) : holdFar(52, -40, 1.2)),
+  nearLegX: -16,
+  nearLegY: -22,
+  nearLegTurn: 1.1,
+  farLegX: -30,
+  farLegY: -30,
+  farLegTurn: 1.45,
+})
+
 /** For so long its arm is seen to throw, or to take something out of the air. */
 const TOSS_STEPS = 9
 const HOP_LEAN: Change = { lean: 0.5, tall: 1.12 }
@@ -211,6 +250,13 @@ const byKnack = (run: Run, clock: Clock) => {
       ? aim("flit windup", 3, creep, setting)
       : aim("flit", 2, easeOut, darting(act.wayY))
   }
+  if (hero.move === "swing" && !run.weapon && !hero.isGrounded) {
+    const cut = cutOf(run)
+    if (!cut) return null
+    const isNear = (hero.swings + cut.cut) % 2 === 0
+    const key = `peck ${hero.swings} ${cut.cut}`
+    return aim(key, 2, flick, peckingDown(isNear))
+  }
   if (hero.move !== "free" || swingPhase(hero, stats)) return null
   if (lastThrow.steps < TOSS_STEPS) {
     const pose = tossing(lastThrow.x, lastThrow.y)
@@ -225,7 +271,9 @@ const byKnack = (run: Run, clock: Clock) => {
     return aim(name, 3, overshoot, pose, legsOn(hero, clock))
   }
   if (hero.cling !== 0) {
-    return aim("cling", 5, overshoot, clinging(clock.time))
+    return hero.vy < 0
+      ? aim("run up", 3, easeOut, runningUp(clock.time))
+      : aim("cling", 5, overshoot, clinging(clock.time))
   }
   return hero.hopSteps > 0
     ? aim("hop off", 4, easeOut, falling(clock.time), HOP_LEAN)

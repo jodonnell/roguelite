@@ -51,6 +51,7 @@ export const createRoom = (
   const grid = gridWith(plan, open)
   return {
     grid,
+    painted: null,
     screens: plan.screens,
     doors: open,
     leaves: findLeaves(grid),

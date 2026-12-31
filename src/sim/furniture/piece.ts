@@ -69,6 +69,9 @@ export type FurnitureKind = Readonly<{
 /** A ledge that nobody can stand on. */
 export const NOWHERE: Ledge = { left: 0, right: 0, y: -1e6 }
 
+/** What `asks` is of a piece that never glints, as it keeps a secret. */
+export const KEEPS_QUIET = (): readonly Box[] => []
+
 /** Whether the hero stands on a ledge now. */
 export const isOn = ({ hero }: Run, { left, right, y }: Ledge) =>
   hero.isGrounded &&
