@@ -5,7 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
-import { heroes } from "@/src/sim/heroes"
+import { miller } from "@/src/sim/heroes/knacks/miller"
 import { upgrades } from "@/src/sim/upgrades"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -460,7 +460,7 @@ describe("what is heard of a run", () => {
     const toMiller = () => {
       const run = toRun()
       run.heir = { ...run.heir, hero: "miller" }
-      const knack = heroes.miller.knack.create(run.stats)
+      const knack = miller.create(run.stats)
       run.hero.knack = knack
       hereOf(run).foes = []
       play(2)
