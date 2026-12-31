@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind, Knack } from "./knack"
+import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
@@ -10,7 +11,6 @@ import { daze, goThrough, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
   createYarn,
   handOf,
-  isHeavy,
   isSewn,
   sew,
   sewnFoes,

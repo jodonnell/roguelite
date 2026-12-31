@@ -6,11 +6,11 @@ import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { isHeavy } from "./heavy"
 import {
   drop,
   farBetween,
   foeWith,
-  isHeavy,
   type Knot,
   middleOf,
   type Pull,

@@ -138,6 +138,8 @@ const UNCAUGHT: readonly ShotLook[] = ["bell", "knell", "puddle"]
 /** Whoever weighs so much can't be held. */
 const STEADY_WEIGHT = 5
 
+/** So little of a flower is out of the ground at first. */
+const SPROUT = 4
 /** How high over its root a flower is where the fireflies fly to it. */
 const MOUTH = 62
 
@@ -209,6 +211,10 @@ const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
   return isStoneAt(grid, inX, inY) || isThin(cellOf(grid, inX, inY))
 }
 
+/** A gate has come down on it. */
+const isBuried = (grid: Grid, { x, y, upX, upY }: Flower) =>
+  isStoneAt(grid, x + upX * SPROUT, y + upY * SPROUT)
+
 export const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
   x: x + upX * MOUTH,
   y: y + upY * MOUTH,
@@ -264,8 +270,13 @@ const stepFlowers = (state: FoxgloveKnack, run: Run) => {
   const { grid } = run.rooms[run.at]
   for (const flower of state.flowers) {
     flower.steps += 1
-    if (isHeldBy(grid, flower)) continue
+    const isLost = isBuried(grid, flower)
+    if (!isLost && isHeldBy(grid, flower)) continue
     state.flowers = state.flowers.filter((other) => other !== flower)
+    if (isLost) {
+      tell(run, "wither", flower)
+      continue
+    }
     const { id, x, y, isOpen } = flower
     dropSeed(state, { id, isOpen, x, y: y + 1, vx: 0, vy: 0 })
   }

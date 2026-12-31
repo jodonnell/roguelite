@@ -40,7 +40,7 @@ const isAtSlope = (body: Body, grid: Grid) => {
   return false
 }
 
-const isInWall = (body: Body, grid: Grid) => {
+export const isInWall = (body: Body, grid: Grid) => {
   const { left, right, top, bottom } = boxOf(body)
   // The middle of the feet stands on a slope, so the sides reach into what rises.
   const slope = isAtSlope(body, grid) ? 1 : 0

@@ -222,7 +222,7 @@ describe("foes on one thread", () => {
     const [foe] = foesOf(run)
     const at = (x: number, y: number) => ({ x, y, wasX: x, wasY: y })
     yarnOf(run).knots = [
-      { foe: null, ...at(12 * CELL, 6 * CELL), length: 9999 },
+      { foe: null, ...at(12 * CELL, CELL), length: 9999 },
       { foe: null, ...at(12 * CELL, FLOOR), length: 9999 },
     ]
     Object.assign(foe, { facing: 1, mood: "strike", moodSteps: 0 })

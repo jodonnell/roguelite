@@ -1,14 +1,15 @@
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { isHeavy } from "./heavy"
 import {
   farBetween,
   foeWith,
   handOf,
-  isHeavy,
   isSewn,
   type Knot,
   middleOf,
@@ -22,6 +23,8 @@ const TRIP_DAMAGE = 0.8
 const TRIPPED_STEPS = 40
 /** What does not strike stretches a thread so far before it tears. */
 const STRETCHES = 1.7
+/** How long a needle is. */
+const NEEDLE = 26
 /** And so far from her hand. */
 const FARTHEST = 1100
 /** What each other foe on the thread takes of a blow. */
@@ -99,10 +102,27 @@ const watch = (run: Run, yarn: Yarn, from: Knot, to: Knot): boolean => {
   return true
 }
 
+/** Whether there still is something that a needle can stick in: gates open. */
+const isStuck = (run: Run, { x, y }: Knot) => {
+  const { grid } = run.rooms[run.at]
+  return [0, -NEEDLE, NEEDLE].some((across) =>
+    [0, -NEEDLE, NEEDLE].some((down) => {
+      const [column, row] = [x + across, y + down].map((at) =>
+        Math.floor(at / CELL),
+      )
+      return (
+        isStoneAt(grid, x + across, y + down) ||
+        isThin(cellAt(grid, column, row))
+      )
+    }),
+  )
+}
+
 /** Follows the foes on the thread, and does what it does by itself. */
 export const stepThread = (run: Run, yarn: Yarn) => {
-  // What has fallen gives its yarn back at once.
-  const isThere = ({ foe }: Knot) => foe === null || !!foeWith(run, foe)
+  // What has fallen, or was opened, gives its yarn back at once.
+  const isThere = (knot: Knot) =>
+    knot.foe === null ? isStuck(run, knot) : !!foeWith(run, knot.foe)
   yarn.balls += yarn.knots.filter((knot) => !isThere(knot)).length
   yarn.knots = yarn.knots.filter(isThere)
   for (const knot of yarn.knots) {
