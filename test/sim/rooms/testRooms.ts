@@ -22,10 +22,13 @@ import {
   type Kind,
   type Plan,
   readPicture,
+  type RoomTemplate,
   type Side,
   SIDES,
 } from "@/src/sim/rooms/template"
+import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 
 const doorsOf = ({ doors }: Plan) => SIDES.filter((side) => doors[side])
@@ -83,7 +86,16 @@ const touchesSpikes = (hero: Hero, plan: Plan) =>
       ) === "spikes",
   )
 
+/** A run in this room, with its furniture at rest: it may hold the hero. */
+const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run => {
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, SIDES, 0, furniture)
+  return run
+}
+const NO_RIDE = { x: 0, y: 0 }
+
 const attempt = (
+  run: Run,
   plan: Plan,
   from: Spot,
   { way, after, turnAt, keys }: Try,
@@ -91,6 +103,7 @@ const attempt = (
 ): Trip => {
   const hero = createHero(from.x, from.y, SLOW)
   hero.isGrounded = true
+  run.hero = hero
   for (let step = 0; step < 90; step += 1) {
     const now = step < turnAt ? way : after
     const input: Input = {
@@ -100,7 +113,9 @@ const attempt = (
       jump: keys.jump,
       down: keys.down && step < turnAt,
     }
+    const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
+    holdOnLedges(run, wasGrounded, NO_RIDE)
     const door = doorAt(hero)
     if (door) return { doors: [door], stop: null }
     if (avoidsSpikes && touchesSpikes(hero, plan))
@@ -114,14 +129,21 @@ const attempt = (
 }
 
 /** Which doors a hero gets to from a place, by the real movement. */
-const createSearch = (plan: Plan, avoidsSpikes = true) => {
+const createSearch = (
+  plan: Plan,
+  furniture: RoomTemplate["furniture"],
+  avoidsSpikes = true,
+) => {
+  const run = restingIn(plan, furniture)
   const trips = new Map<string, Trip[]>()
   const keyOf = ({ x, y }: Spot) => `${Math.round(x / 30)},${Math.round(y)}`
   const tripsFrom = (spot: Spot) => {
     const key = keyOf(spot)
     const known = trips.get(key)
     if (known) return known
-    const found = TRIES.map((what) => attempt(plan, spot, what, avoidsSpikes))
+    const found = TRIES.map((what) =>
+      attempt(run, plan, spot, what, avoidsSpikes),
+    )
     trips.set(key, found)
     return found
   }
@@ -187,9 +209,12 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
-    const search = createSearch(plan)
-    const bareSearch = has("leaf") ? createSearch(bare) : search
-    const inSpikes = has("spikes") ? createSearch(bare, false) : bareSearch
+    const { furniture }: RoomTemplate = template
+    const search = createSearch(plan, furniture)
+    const bareSearch = has("leaf") ? createSearch(bare, furniture) : search
+    const inSpikes = has("spikes")
+      ? createSearch(bare, furniture, false)
+      : bareSearch
 
     it("fills the screen", () => {
       expect(plan.grid).toHaveLength(ROOM_ROWS)
