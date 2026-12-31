@@ -32,10 +32,14 @@ const LONGEST_SHOT = 10 * 60
 const LONGEST_THROW = 5 * 60
 /** So much longer than its blow a swing lasts at most, if it isn't held back. */
 const SWING_MORE = 15
+/** So long a pancake hangs in one place at most, though it should fly. */
+const LONGEST_HANG = 30
 /** All the china that two bedsheets smash in a row is over 70 by itself. */
 const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */
 const MOST_THINGS = 60
+/** For how long loot may stick in a wall. */
+const LONGEST_STUCK = 60
 /** Gates open, or somebody comes, long before there has been peace for this long. */
 const LONGEST_PEACE = 5 * 60
 const MOST_OUT = 20 * CELL
@@ -170,11 +174,14 @@ export const watch = (run: Run) => {
   const allWeapons = weaponsOf(run)
   const allSpells = spellsOf(run)
   let peaceFor = 0
-  /** Loot that was in a wall a step ago. */
-  const stuck = new Set<object>()
+  /** Loot that is in a wall, and since when. */
+  const stuck = new Map<object, number>()
   let swungFor = 0
   /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
+
+  /** For so many steps in a row a pancake hasn't moved, though it should fly. */
+  let hangsFor = 0
 
   const watchWeapons = () => {
     const { hero, stats, at } = run
@@ -188,13 +195,20 @@ export const watch = (run: Run) => {
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
     swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
-    const { windup, active, recovery } = blowStats(hero, stats)
+    // Laid twice, as the hero's own step does: there a blow of its style undoes what
+    // the weapon has made of its times.
+    const blow = blowStats(hero, blowStats(hero, stats))
+    const { windup, active, recovery } = blow
     if (swungFor > windup + active + recovery + SWING_MORE)
       tell(`never done swinging ${run.weapon}`)
     const { thrown } = hero
     if (thrown && !stats.isThrown) tell("thrown, but never held")
     if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")
     if (thrown && room !== at) tell("thrown into another room")
+    const cake = hero.craft?.of === "pancake" ? hero.craft.cake : null
+    const hangs = cake && !cake.isDown && cake.x === cake.wasX
+    hangsFor = hangs && !run.freeze && cake.y === cake.wasY ? hangsFor + 1 : 0
+    if (hangsFor > LONGEST_HANG) tell("a pancake that hangs in the air")
     room = at
   }
 
@@ -261,8 +275,8 @@ export const watch = (run: Run) => {
       }
     }
     const now = goldOf(run)
-    // Some furniture has gold in it, and says so when it comes out.
-    const gives = run.events.some(({ type }) => type === "furniture")
+    // Some furniture has gold in it, and says so each time that it comes out.
+    const gives = run.events.filter(({ type }) => type === "furniture").length
     const pays = PAYING.some((name) => hasQuirk(run.heir, name))
     const felled = run.events.reduce(
       (sum, event) =>
@@ -274,9 +288,12 @@ export const watch = (run: Run) => {
       (hasQuirk(run.heir, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +
-      (gives ? paid(run, room, MOST_GIVEN) : 0) +
+      gives * paid(run, room, MOST_GIVEN) +
       (pays ? paid(run, room, MOST_PAID) : 0)
-    if (now > gold + extra && !hadCards) tell("gold out of nothing")
+    // With other things on, the hero's share of gold is another one at once.
+    const isAnother = run.events.some(({ type }) => type === "pieceWorn")
+    if (now > gold + extra && !hadCards && !isAnother)
+      tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
     copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
@@ -351,11 +368,19 @@ export const watch = (run: Run) => {
         tell(`${one.look} outside`)
       // A gate that shuts on a coin pushes it out again.
       const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
-      if (isStuck && stuck.has(one)) tell(`${one.look} in a wall`)
-      if (isStuck) stuck.add(one)
+      // It is pushed out of a ledge, or comes by itself, but not at once.
+      const since = stuck.get(one) ?? run.step
+      if (!isStuck) stuck.delete(one)
+      else stuck.set(one, since)
+      if (isStuck && run.step - since > LONGEST_STUCK)
+        tell(`${one.look} in a wall`)
     }
     for (const shot of shots) {
-      if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
+      // A chick waits on the floor for as long as its racket is out of sight.
+      const isWaiting = shot.look === "chick" && shot.isDown
+      // Some wait for as long as somebody has silenced them.
+      const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
+      if (isOld && !isWaiting) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")

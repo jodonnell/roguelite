@@ -80,6 +80,9 @@ const PHASES: readonly Phase[] = [
   },
 ]
 
+/** So fast he comes over the pan again that he falls into. */
+const FALLS_ASIDE = 12
+
 const isOpen = (foe: Foe) =>
   foe.attack === "thrown" || foe.attack === "over" || isHanging(foe)
 
@@ -136,6 +139,10 @@ const begin = (foe: Foe, run: Run, attack: string) => {
   turnToHero(foe, run)
 }
 
+/** Something may have stopped him between two attacks: he has nothing to rest from. */
+const restOf = (attack: string) =>
+  attack in ATTACKS ? ATTACKS[attack].restSteps : 0
+
 const act = (foe: Foe, run: Run) => {
   if (!foe.attack) takePlace(foe, run)
   if (foe.attack === "wake") {
@@ -143,11 +150,18 @@ const act = (foe: Foe, run: Run) => {
     return
   }
   const phase = PHASES[foe.cracks]
-  const { isUp } = heftOf(foe)
+  const { isUp, side } = heftOf(foe)
   const next = PHASES.at(foe.cracks + 1)
   if (next && foe.health <= next.from * HEALTH && !isUp) crack(foe, run)
   if (foe.attack === "thrown") {
     foe.vx = 0
+    fly(foe, run)
+    return
+  }
+  if (isUp && foe.mood !== "strike") {
+    // Something has stopped him up there, and now he falls.
+    const far = panX(scalesIn(run), side, foe) - foe.x
+    foe.vx = Math.max(-FALLS_ASIDE, Math.min(FALLS_ASIDE, far))
     fly(foe, run)
     return
   }
@@ -173,8 +187,7 @@ const act = (foe: Foe, run: Run) => {
       break
     case "rest": {
       sit(foe, run)
-      const steps =
-        foe.attack === "over" ? OVER_STEPS : ATTACKS[foe.attack].restSteps
+      const steps = foe.attack === "over" ? OVER_STEPS : restOf(foe.attack)
       if (foe.moodSteps < steps * (foe.attack === "over" ? 1 : phase.pace))
         break
       if (foe.attack === "over") antic(foe, run, "rises")

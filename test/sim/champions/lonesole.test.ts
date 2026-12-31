@@ -18,6 +18,18 @@ const meetBoth = () => {
   return { ...met, left, right }
 }
 
+/** There are three cells between the ledge and the ceiling, and the boots are higher. */
+const LOW = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#------------------------------#
+#..............................#
+#..............@...............#
+################################
+`
+
 const isUp = ({ mood, attack }: Foe) =>
   mood === "windup" || mood === "strike" || attack === "lifted"
 
@@ -85,6 +97,15 @@ describe("Left and Right", () => {
     const { health } = hero
     playUntil(run, () => !isUp(left) && !isUp(right))
     expect(hero.health).toBe(health)
+  })
+
+  it("tread through a ledge that is too near the ceiling to stand on", () => {
+    const { run, hero } = meet("lonesole", { aside: 6, picture: LOW })
+    hero.safeSteps = 1e6
+    const [boot] = foesOf(run)
+    playUntil(run, isAt(boot, "rest"))
+    expect(boot.y).toBe(hero.y)
+    playUntil(run, () => foesOf(run).every((foe) => foe.y === hero.y))
   })
 
   it("trip over each other if the one in the air is hit twice", () => {
