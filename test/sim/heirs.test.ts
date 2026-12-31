@@ -67,8 +67,60 @@ describe("the kinds of heirs", () => {
     for (const heirs of draws({ anglerComes: 1 }, family)) {
       expect(heirs).toContain("angler")
     }
-    const known = draws({ anglerComes: 1 }, [...family, of("angler")])
+    const met = { ...of("angler"), lords: 1 }
+    const known = draws({ anglerComes: 1 }, [...family, met, met])
     expect(known.some((heirs) => !heirs.includes("angler"))).toBe(true)
+  })
+})
+
+describe("the hero that a family has just learned", () => {
+  const gone = (more: Partial<Ancestor> = {}): Ancestor => ({
+    name: "Wren Underbell",
+    hero: "miller",
+    quirk: "goose",
+    gold: 30,
+    rooms: 4,
+    hasWon: false,
+    ...more,
+  })
+  const byLord = gone({
+    felledBy: { type: "foe", kind: "tollcrab", isChampion: false },
+  })
+  const byFoe = gone({
+    felledBy: { type: "foe", kind: "biter", isChampion: false },
+  })
+  const firsts = (family: readonly Ancestor[]) =>
+    Array.from(
+      { length: 60 },
+      (_, seed) =>
+        drawHeirs({ random: seedRandom(seed), family, levels: {} })[0].hero,
+    )
+
+  it("is on offer again until two of them have met a lord", () => {
+    for (const family of [[byFoe], [byLord], [byLord, byFoe, byFoe]]) {
+      expect(new Set(firsts(family))).toEqual(new Set(["miller"]))
+    }
+  })
+
+  it("comes by chance after that, as all others do", () => {
+    const beyond = gone({ part: 1, lords: 1 })
+    for (const family of [
+      [byLord, byLord],
+      [beyond, byLord, byFoe],
+    ]) {
+      expect(new Set(firsts(family)).size).toBeGreaterThan(1)
+    }
+  })
+
+  it("leaves room for whoever is new to the family", () => {
+    for (let seed = 0; seed < 60; seed += 1) {
+      const heirs = drawHeirs({
+        random: seedRandom(seed),
+        family: [byFoe],
+        levels: {},
+      })
+      for (const { hero } of heirs.slice(1)) expect(hero).not.toBe("miller")
+    }
   })
 })
 

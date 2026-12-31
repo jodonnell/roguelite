@@ -60,7 +60,6 @@ const stand = (run: Run) => {
     find: "olderSister",
     x,
     y: floor - SISTER.height / 2,
-    reach: SISTER_REACH,
     lasts: Infinity,
   })
   tell(run, "olderSister", { x, y: floor }, 0)

@@ -1,4 +1,6 @@
-import type { Upgrade } from "./upgrade"
+import { type Upgrade, upTo } from "./upgrade"
+
+const STEPS = [0.5, 0.2, 0.2] as const
 
 export const warmPie: Upgrade = {
   name: "A Warm Pie",
@@ -11,6 +13,6 @@ export const warmPie: Upgrade = {
   cost: 140,
   growth: 1.5,
   change(stats, level) {
-    stats.cakeShare += 0.3 * level
+    stats.cakeShare += upTo(STEPS, level)
   },
 }

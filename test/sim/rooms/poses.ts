@@ -24,6 +24,12 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   bud: (piece) => {
     piece.state = "open"
   },
+  countingBeads: (piece) => {
+    piece.turn = 1
+  },
+  seesaw: (piece) => {
+    piece.turn = 1
+  },
   diary: (piece) => {
     piece.vx = 1
   },

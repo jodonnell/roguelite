@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { isInHeap } from "@/src/draw/heap"
 import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import { setMood } from "@/src/sim/foes/foe"
@@ -161,6 +162,13 @@ describe("the older sister", () => {
     play(run, {}, 1)
     expect(sisters(run)).toHaveLength(1)
     expect(sisters(run)[0].x).toBeGreaterThan(x)
+  })
+
+  it("covers nobody, as she stands behind them all", () => {
+    const run = bellWith("olderSister")
+    play(run, { spell: true }, 12)
+    expect(run.finds.things).toHaveLength(1)
+    expect(isInHeap(run)).toBe(false)
   })
 
   it("is never put into a wall", () => {

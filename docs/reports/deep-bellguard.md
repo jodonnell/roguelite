@@ -4,8 +4,7 @@
 ![Butter above, the clapper below](../shots/deep-bellguard/butter-and-clapper.jpg)
 ![He bows to a room that he has won](../shots/deep-bellguard/bow.jpg)
 
-Clips next to them: `all-three.mp4` and `bow.mp4`. I played him with scripted keys in the browser, and with bots. No person has
-played this yet, and I played no whole run in the browser.
+Clips next to them: `all-three.mp4` and `bow.mp4`. I played him with scripted keys in the browser, and with bots. No person has played this yet, and I played no whole run in the browser.
 
 ## The three weakest things about how he played, mended
 
@@ -24,26 +23,18 @@ played this yet, and I played no whole run in the browser.
 **See it:** `OUT=<folder> npm run film -- bell-butter`, or `bell-sister`, `bell-clapper`, `bell-all`, `bell-bow`. In a run, any seed: be
 the bellguard, and the finds turn up among the others.
 
-## The five weakest things that I saw, and mended
+**The five weakest things that I saw, and mended:** the sister couldn't be seen until she was first struck; she stood hidden behind him; the
+butter was lost on dark floors; the racing bell slid out of doors in the middle of a fight; the first bow looked like a fall.
 
-The sister couldn't be seen until she was first struck; she stood hidden behind him; the butter was lost on dark floors; the racing
-bell slid out of doors in the middle of a fight; the first bow looked like a fall.
+## Balance, by bots (few runs, so small differences are chance)
 
-## Balance, before and after (bots, few runs, so small differences are chance)
-
-|                                | 0 gold    | 600 gold  | 1800 gold | ahead of bosses, 2000 gold | 10000 gold  |
-| ------------------------------ | --------- | --------- | --------- | -------------------------- | ----------- |
-| rooms cleared, or health ahead | 3.2 → 3.1 | 4.8 → 4.1 | 7.4 → 7.4 | -58% → -61%                | -26% → -27% |
-| at the boss, or bosses won     | 21% → 14% | 43% → 50% | 71% → 64% | 5% → 8%                    | 33% → 25%   |
-
+Rooms cleared with 0, 600 and 1800 gold: 3.2, 4.8, 7.4 before, and 3.1, 4.1, 7.4 now. How far ahead of the bosses he is, with 2000 and
+10000 gold: -58% and -26% before, and -61% and -27% now. Bosses won: 5% and 33% before, 8% and 25% now. That was before the last merge.
 These are without his finds. What the finds are worth isn't measured: bots duck and let go, and don't plan. They also hardly save light.
 
-## Still weak
+**Still weak:**
 
 - The clapper's glow could grow more clearly with each hit that it keeps, and his bow makes no sound.
 - With all three finds, the butter carries him away from his sister, so he rarely gets to strike her.
 - GitHub's queue was long, and another session asked not to wait for it: so all of `npm run check` was run on this VM instead.
-
-## For AGENTS.md
-
-A find with a `hero` is offered to that hero alone, and its rules may live in the knack (`src/sim/heroes/knacks/bell/`).
+- For AGENTS.md: a find with a `hero` is offered to that hero alone, and its rules may live in the knack (`src/sim/heroes/knacks/bell/`).

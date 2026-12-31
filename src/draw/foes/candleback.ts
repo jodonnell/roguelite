@@ -387,6 +387,7 @@ export const candleback: FoeGlass = {
         windup: eyesIn("angry", "#e81c10"),
         strike: eyesIn("angry", "#e81c10"),
         rest: eyesIn("dazed"),
+        asleep: eyesIn("shut"),
       },
     },
   },
@@ -423,8 +424,19 @@ export const candleback: FoeGlass = {
       steps: 12,
       ease: easeOut,
     },
+    // Its chin is on the floor, its feet are under it, and its candles are out.
+    asleep: {
+      pose: {
+        shell: { y: 22, turn: 0.03 },
+        head: { x: -4, y: 24, turn: 0.3 },
+        ...allFlames(() => ({ tall: -0.94, wide: -0.8 })),
+        ...allLegs((i) => ({ turn: i < 2 ? 1.1 : -1.1, x: i < 2 ? 6 : -6 })),
+      },
+      steps: 20,
+      ease: easeOut,
+    },
   },
-  stirs({ foe: { mood, moodSteps }, time, walked }) {
+  stirs({ foe: { mood, moodSteps, isAsleep }, time, walked }) {
     const isCalm = mood === "idle"
     // Its feet would flicker if they kept up with its charge.
     const isCharging = mood === "strike"
@@ -432,6 +444,8 @@ export const candleback: FoeGlass = {
     const scrape = mood === "windup" ? Math.sin(moodSteps * 0.9) * 0.3 : 0
     const glimmer = (Math.sin(time * 0.17) + Math.sin(time * 0.41)) * 0.012
     const breath = Math.sin(time * (mood === "rest" ? 0.16 : 0.07))
+    // What is out doesn't flicker.
+    const burns = isAsleep ? 0.1 : 1
     return {
       all: {
         turn: isCharging ? Math.cos(pace * 2) * 0.05 : 0,
@@ -450,8 +464,8 @@ export const candleback: FoeGlass = {
       })),
       roses: { wide: glimmer, tall: glimmer },
       ...allFlames((i) => ({
-        tall: Math.sin(time * 0.31 + i * 2.1) * 0.13,
-        wide: Math.sin(time * 0.23 + i * 1.3) * 0.08,
+        tall: Math.sin(time * 0.31 + i * 2.1) * 0.13 * burns,
+        wide: Math.sin(time * 0.23 + i * 1.3) * 0.08 * burns,
       })),
     }
   },
