@@ -2,6 +2,9 @@ import type { RoomName } from "@/src/sim/rooms"
 import type { Character } from "./character"
 import { atticBeams } from "./atticBeams"
 import { bandRoom } from "./bandRoom"
+import { bellChamber } from "./bellChamber"
+import { organLoft } from "./organLoft"
+import { dryingLoft } from "./dryingLoft"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { cloakroom } from "./cloakroom"
@@ -63,6 +66,9 @@ import { tooManyDoors } from "./tooManyDoors"
 export const characters: Partial<Record<RoomName, Character>> = {
   atticBeams,
   bandRoom,
+  bellChamber,
+  organLoft,
+  dryingLoft,
   bellRopes,
   bookStairs,
   cloakroom,
