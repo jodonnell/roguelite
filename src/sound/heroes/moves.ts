@@ -1,5 +1,14 @@
 import type { HeroName } from "@/src/sim/heroes"
-import { breath, creak, flap, flick, gulp, knock } from "../materials"
+import {
+  breath,
+  click,
+  creak,
+  flap,
+  flick,
+  gulp,
+  knock,
+  thump,
+} from "../materials"
 import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 
 /*
@@ -94,6 +103,57 @@ export const swings: Partial<Record<HeroName, Swing>> = {
   warhorse(synth, { at }) {
     rush(synth, 620, 1250, at, 0.46, 0.13)
     knock(synth, { pitch: 165, loud: 0.34, after: at + 0.03 })
+  },
+}
+
+/**
+ * What a hero's own weapon is made of, as it meets a foe. It lies on top of the blow
+ * itself, which has the weight.
+ */
+export const hits: Partial<Record<HeroName, (synth: Synth) => void>> = {
+  // Bronze.
+  bellguard: (synth) =>
+    bell(synth, { pitch: vary(330), length: 0.2, loud: 0.3 }),
+  // A thimble's worth of steel.
+  grandmother(synth) {
+    flick(synth, { pitch: 1700, loud: 0.42 })
+    bar(synth, { pitch: vary(784), length: 0.1, loud: 0.2 })
+  },
+  // A beak would have done as well.
+  magpie(synth) {
+    knock(synth, { pitch: 520, loud: 0.42, length: 0.04 })
+    bar(synth, { pitch: vary(1175), length: 0.07, loud: 0.13 })
+  },
+  // Stone, and a cloud of flour.
+  miller(synth) {
+    thump(synth, vary(56), 0.76, 0.24, 0.2)
+    noise(synth, {
+      from: 900,
+      to: 420,
+      attack: 0.03,
+      length: 0.2,
+      loud: 0.34,
+      q: 0.6,
+    })
+  },
+  // Wet wood.
+  angler(synth) {
+    knock(synth, { pitch: 220, loud: 0.62, length: 0.1 })
+    gulp(synth, { from: 262, to: 494, after: 0.05, loud: 0.26 })
+  },
+  // It comes off again only slowly.
+  beekeeper(synth) {
+    knock(synth, { pitch: 294, loud: 0.42 })
+    gulp(synth, { from: 392, to: 220, after: 0.04, length: 0.14, loud: 0.34 })
+  },
+  doorward(synth) {
+    bar(synth, { pitch: vary(392), length: 0.2, loud: 0.42 })
+    click(synth, { pitch: 294, loud: 0.34, after: 0.02, length: 0.05 })
+  },
+  // Ash wood, that would like to split.
+  warhorse(synth) {
+    knock(synth, { pitch: 165, loud: 0.72, length: 0.13 })
+    flick(synth, { pitch: 1100, loud: 0.42, after: 0.02 })
   },
 }
 

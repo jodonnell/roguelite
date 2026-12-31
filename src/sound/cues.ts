@@ -70,6 +70,8 @@ export type Cue = Readonly<
         foe: FoeName
         damage: number
         streak: number
+        /** Whose own weapon it was, or null if something else has hit. */
+        hero: HeroName | null
       })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
@@ -287,6 +289,7 @@ const createRunListener = () => {
         )
         const weapon = byItself ? null : weaponOf(run)
         const streak = streakOf(run)
+        const isOwn = !byItself && !weapon && run.hero.move === "swing"
         return {
           type: "foeHit",
           side,
@@ -294,6 +297,7 @@ const createRunListener = () => {
           damage: event.damage,
           weapon,
           streak,
+          hero: isOwn ? heir.hero : null,
         }
       }
       case "crack": {

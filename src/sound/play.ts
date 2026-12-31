@@ -18,7 +18,7 @@ import { furnitureSounds } from "./furniture"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { hurt } from "./heroes"
-import { dashes, swings } from "./heroes/moves"
+import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -280,7 +280,7 @@ const SOUNDS: {
     noise(synth, { from: vary(2300, 0.1), to: 1300, ...fizz })
   },
   clang: (synth, { foe }) => voiceOf(foe).clang?.(synth),
-  foeHit(synth, { foe, damage, weapon, streak }) {
+  foeHit(synth, { foe, damage, weapon, streak, hero }) {
     const hard = Math.min(1.5, Math.sqrt(damage / MIDDLING_BLOW))
     const length = vary(0.12 + 0.05 * hard, 0.12)
     // The low body of it is felt, while the bright parts would tire.
@@ -288,6 +288,7 @@ const SOUNDS: {
     voiceOf(foe).hit(softer(synth, vary(0.28, LOUD_VARIES)))
     const found = voiceOfWeapon(weapon)
     found?.hit(softer(synth, vary(0.4, LOUD_VARIES)), { streak })
+    if (hero) hits[hero]?.(softer(synth, vary(0.4, LOUD_VARIES)))
     // Many small pecks are not to break as much glass as one great blow.
     if (Math.random() < hard) {
       tinkle(synth, 1 + Math.round(Math.random()), 0.04)

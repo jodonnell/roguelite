@@ -419,6 +419,19 @@ describe("what is heard of a run", () => {
     })
   })
 
+  it("knows whose own weapon has hit, and not when it was something else", () => {
+    const run = toRun()
+    addFoes(run, 1)
+    const hit = { type: "foeHit", foe: 900, damage: 5, direction: 1 } as const
+    const heardOf = (move: Run["hero"]["move"]) => {
+      run.hero.move = move
+      run.events = [{ ...hit, kind: "swing", x: 0, y: 0 } as GameEvent]
+      return listen(game).find(({ type }) => type === "foeHit")
+    }
+    expect(heardOf("swing")).toMatchObject({ hero: run.heir.hero })
+    expect(heardOf("free")).toMatchObject({ hero: null })
+  })
+
   it("tells color that grows from a room that is clear", () => {
     const run = toRun()
     addFoes(run, 2)
@@ -543,7 +556,7 @@ describe("the light that runs through the castle after a win", () => {
 })
 
 describe("equal cues of one step", () => {
-  const bare = { weapon: null, streak: 0 }
+  const bare = { weapon: null, hero: null, streak: 0 }
 
   it("are heard once, from the middle of where they are", () => {
     const hit = { type: "foeHit", foe: "biter", damage: 5, ...bare } as const

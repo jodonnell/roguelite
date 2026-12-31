@@ -4,7 +4,7 @@ import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
-import { heroes } from "@/src/sim/heroes"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
 import { spells } from "@/src/sim/spells"
 import { traps } from "@/src/sim/traps"
@@ -124,6 +124,7 @@ const hitOf = (foe: FoeName, weapon: string | null = null) => ({
   damage: 10,
   weapon,
   streak: 0,
+  hero: null as HeroName | null,
 })
 
 const alone = (names: readonly string[]) =>
@@ -155,6 +156,7 @@ export const readBook = (): Book => ({
         weapon: null,
         stage: 0,
       }),
+      entry(`${hero} hits`, { ...hitOf("biter"), hero }),
       entry(`${hero} dashes`, { type: "dash", hero, direction: 1 }),
       entry(`${hero} is hurt`, { type: "heroHurt", hero, damage: 10 }),
       entry(`${hero} can again`, { type: "knackReady", hero }),
