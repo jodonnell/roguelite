@@ -32,7 +32,8 @@ and a found spell is filled by each light, a third for each of three that were o
 
 ## How she does
 
-Bots of the "decent" level, with upgrades for 600 gold, on today's main:
+Bots of the "decent" level, with upgrades for 600 gold, on main just before the four newest heroes came in. The other heroes were
+played just before the last time that I made her lights brighter, which changes nothing for them:
 
 | Hero        | Castles won | Got to the boss |
 | ----------- | ----------- | --------------- |
