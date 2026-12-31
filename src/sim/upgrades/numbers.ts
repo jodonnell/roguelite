@@ -1,5 +1,12 @@
+import { candleback } from "@/src/sim/foes/candleback"
 import type { Stats } from "@/src/sim/stats"
 import type { Shown } from "./upgrade"
+
+/**
+ * What a Candleback takes from who runs into it. Nobody can picture 113 percent of a
+ * hit, but all have met this one.
+ */
+const OF_CANDLEBACK = candleback.touch
 
 type Sort = Readonly<{
   word: string
@@ -12,7 +19,10 @@ type Sort = Readonly<{
 export const NUMBERS: Readonly<Record<Shown, Sort>> = {
   damage: { word: "Damage", of: ({ damage }) => damage },
   health: { word: "Health", of: ({ health }) => health },
-  harm: { word: "Damage taken", of: ({ harm }) => harm, isPart: true },
+  harm: {
+    word: "A Candleback hits you for",
+    of: ({ harm, tender }) => OF_CANDLEBACK * harm * tender,
+  },
   lucky: { word: "Double blows", of: ({ luck }) => luck, isPart: true },
   mending: {
     word: "Health for each",
