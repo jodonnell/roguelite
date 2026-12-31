@@ -44,4 +44,17 @@ describe("the biter", () => {
     expect(run.hero.health).toBe(run.stats.health)
     playUntil(run, () => mood(run) === "idle")
   })
+
+  it("isn't lost when it winds up just where the hero is", () => {
+    const run = runIn(ROOM)
+    playUntil(run, () => mood(run) === "windup")
+    const { hero } = run
+    hero.safeSteps = 1000
+    const biter = biterOf(run)
+    biter.x = hero.x
+    biter.y = hero.y - hero.height / 2 + biter.height / 2
+    Object.assign(biter, { vx: 0, vy: 0 })
+    play(run, {}, 1)
+    expect(biter.x).toBeCloseTo(hero.x, -1)
+  })
 })

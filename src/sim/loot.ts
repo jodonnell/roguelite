@@ -1,4 +1,5 @@
 import { type Body, createBody, moveBody } from "./body"
+import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import type { Run } from "./state"
 
@@ -27,6 +28,7 @@ const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
 
+/** Has something fly out, with its middle at this place. */
 const spill = (
   run: Run,
   { look, value }: Pick<Loot, "look" | "value">,
@@ -35,7 +37,7 @@ const spill = (
 ) => {
   const size = look === "coin" ? COIN_SIZE : CAKE_SIZE
   run.rooms[run.at].loot.push({
-    ...createBody(x, y, size, size),
+    ...createBody(x, y + size / 2, size, size),
     vx: draw(run, 13) - 6,
     vy: -8 - draw(run, 8),
     look,
@@ -88,6 +90,15 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   run.events.push({ type: look, x, y, value })
 }
 
+/** Keeps loot from rolling out of an open door. */
+const keepInside = (loot: Loot, grid: Grid) => {
+  const half = loot.width / 2
+  const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
+  if (x === loot.x) return
+  loot.x = x
+  loot.vx *= -BOUNCINESS
+}
+
 export const stepLoot = (run: Run) => {
   const { hero } = run
   const room = run.rooms[run.at]
@@ -110,6 +121,7 @@ export const stepLoot = (run: Run) => {
     loot.vy += GRAVITY
     const { vy } = loot
     moveBody(loot, room.grid)
+    keepInside(loot, room.grid)
     if (loot.isGrounded) {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS

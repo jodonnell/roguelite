@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
+import { scatterGold, spillCake } from "@/src/sim/loot"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil, runIn } from "./play"
 
@@ -152,4 +157,39 @@ describe("a room that the hero comes back to", () => {
     leaveAndReturn(run)
     expect(roomOf(run).foes[0]).toMatchObject({ x, y, health, mood: "idle" })
   })
+
+  it("doesn't roll out of an open door, where nobody would find it", () => {
+    const run = runIn(`
+################
+#..............#
+L..............#
+L..............#
+L......@.......#
+################
+`)
+    const room = roomOf(run)
+    for (let i = 0; i < 40; i += 1) scatterGold(run, 1, CELL, run.hero.y)
+    play(run, {}, 5 * STEPS_PER_SECOND)
+    expect(room.loot.length + run.gold).toBe(40)
+    for (const coin of room.loot) {
+      expect(boxOf(coin).left).toBeGreaterThanOrEqual(0)
+    }
+  })
+})
+
+it("comes out of the middle of a jar, and not into a low ceiling", () => {
+  const run = runIn(`
+################
+#..............#
+#..............#
+#.@....#########
+#......#..o....#
+################
+`)
+  const room = roomOf(run)
+  const [jar] = room.props
+  spillCake(run, jar.x, jar.y - PROPS[jar.kind].height / 2)
+  const [cake] = room.loot
+  expect(boxOf(cake).top).toBeGreaterThan(jar.y - CELL)
+  expect(boxOf(cake).bottom).toBeLessThan(jar.y)
 })

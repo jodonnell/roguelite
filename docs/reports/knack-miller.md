@@ -77,6 +77,7 @@ All have the plain sound now, as "knack" events of "miller":
 ## Changed outside of my job
 
 - `stepFoes.ts`, `stepShots.ts`: flour slows what is in it. `foes/foe.ts`: a foe may have a `lag`.
+- `loot.ts`: a cake no longer starts inside a low ceiling. The soak test of `main` found that with a bellguard, once this was merged.
 - `hero.ts`, `strike.ts`: `refresh` and `hitIn` are exported.
 - `src/draw/hero.ts`, `view.ts`, `heroes/knacks/look.ts`: a knack may show something behind the foes (`far`).
 - New files: `src/sim/flour.ts`, `stone.ts`, `foresee.ts` and `src/draw/flour/`. `foresee(run, foe)` is of use for others too.
