@@ -180,7 +180,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   hundredwight: PLAIN,
   hatboa: {
     most: "sails",
-    but: { springs: ["lid"], topples: ["box"] },
+    but: { springs: ["lid"], topples: ["box"], sinks: ["gap"] },
   },
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   leaflet: {

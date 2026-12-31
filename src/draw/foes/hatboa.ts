@@ -256,20 +256,32 @@ export const hatboa: FoeGlass = {
             ],
           },
         },
-      ],
-    },
-    // Somebody looks out through the gap.
-    gap: {
-      at: [0, RIM + 4],
-      glass: [
+        // The dark in it, right under its lid.
         {
-          points: [-68, -20, 68, -20, 70, 16, 0, 20, -70, 16],
+          points: [
+            -68,
+            RIM - 16,
+            68,
+            RIM - 16,
+            70,
+            RIM + 20,
+            0,
+            RIM + 24,
+            -70,
+            RIM + 20,
+          ],
           colors: [NIGHT],
           isSharp: true,
           light: 0.4,
           outer: 3,
           painted: {},
         },
+      ],
+    },
+    // Somebody looks out through the gap.
+    gap: {
+      at: [0, RIM + 4],
+      glass: [
         ...lampEye(
           {
             color: "#ffd23a",

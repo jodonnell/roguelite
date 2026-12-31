@@ -222,11 +222,7 @@ export const skylurk: FoeGlass = {
             }),
           },
         }),
-      ],
-    },
-    sky: {
-      on: "frame",
-      glass: [
+        // Its sky stays in it when it falls, and only the moon goes up.
         disc(0, MIDDLE, INSIDE, INSIDE, SKY, {
           light: 1.1,
           outer: 5,
