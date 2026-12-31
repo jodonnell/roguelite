@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { freshSpell } from "@/src/sim/conjure"
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { RIPE_STEPS } from "@/src/sim/finds/prizePumpkin"
@@ -93,6 +94,21 @@ describe("the one skittle", () => {
   })
 })
 
+describe("a skittle with a jar that explodes", () => {
+  it("fells one with the other, and both explode", () => {
+    const run = plainRun(["oneSkittle", "pottersApology"])
+    putFoe(run, NEAR, { health: 1 })
+    putFoe(run, 420, { health: 1 })
+    const third = putFoe(run, 560)
+    swing(run)
+    const jars = play(run, {}, 90).filter(
+      (one) => one.type === "find" && one.find === "pottersApology",
+    )
+    expect(jars).toHaveLength(2)
+    expect(lossOf(third)).toBeGreaterThan(0)
+  })
+})
+
 describe("the tuning fork", () => {
   it("rings from who is hit to the others, the near ones first", () => {
     const run = plainRun(["tuningFork"])
@@ -118,6 +134,19 @@ describe("the tuning fork", () => {
       return lossOf(other)
     }
     expect(rung(["eggshellCrown"])).toBeCloseTo(rung([]) * 2)
+  })
+
+  it("rings twice as hard for a giant", () => {
+    const rung = (isLarge: boolean) => {
+      const run = plainRun(["tuningFork", "tableForOne"])
+      run.finds.tallies.tableForOne = isLarge ? 500 : 0
+      putFoe(run, NEAR)
+      const other = putFoe(run, 500)
+      swing(run)
+      playUntil(run, () => lossOf(other) > 0, {}, 60)
+      return lossOf(other)
+    }
+    expect(rung(true)).toBeCloseTo(rung(false) * 2)
   })
 
   it("is felt as much with a weapon that hits softly", () => {
@@ -284,6 +313,18 @@ describe("the prize pumpkin", () => {
     const { run } = ripe(["leftBehindShadow"])
     play(run, { right: true, dash: true }, 1)
     playUntil(run, () => thingsOf(run, "prizePumpkin").length === 0, {}, 90)
+  })
+
+  it("is burst by an echo", () => {
+    const { run, foe } = ripe(["jamJarEcho"])
+    const before = lossOf(foe)
+    run.spell = freshSpell("springCabbage")
+    const events = play(run, { conjure: true }, 2)
+    events.push(...play(run, {}, 20))
+    expect(events.map((one) => one.type === "find" && one.find)).toContain(
+      "prizePumpkin",
+    )
+    expect(lossOf(foe)).toBeGreaterThan(before)
   })
 
   it("has bees in it, with a jar of them", () => {
