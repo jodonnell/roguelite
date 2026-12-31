@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { ouncesIn, panX, panY } from "@/src/sim/foes/hundredwightHeft"
-import { greatScales } from "@/src/sim/furniture/greatScales"
+import { forceOf, greatScales } from "@/src/sim/furniture/greatScales"
 import { CELL } from "@/src/sim/grid"
+import { fishUp, type Load } from "@/src/sim/heroes/knacks/boat/load"
 import { launch } from "@/src/sim/shots"
 import { play } from "../play"
 import {
@@ -57,6 +58,19 @@ describe("the great scales", () => {
     plungeInto(run, side, 3 * CELL)
     play(run, {}, 10)
     expect(door?.y).toBeCloseTo(panY(scales, side))
+  })
+
+  it("feel what the angler has on the boat", () => {
+    const forceWith = (boat: Load[]) => {
+      const run = facingHim(0, "angler")
+      if (run.hero.knack?.of !== "angler") throw new Error("No boat")
+      run.hero.knack.boat = boat
+      const landing = { fall: 3 * CELL, isPlunge: false }
+      return forceOf(run, scalesOf(run), freeSide(run), landing)
+    }
+    const boot = fishUp("boot", 0, 0)
+    expect(forceWith([boot])).toBeGreaterThan(forceWith([]))
+    expect(forceWith([boot, boot])).toBeGreaterThan(forceWith([boot]))
   })
 
   it("carry the little weights, which hurt nobody there", () => {

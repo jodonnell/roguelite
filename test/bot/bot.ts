@@ -23,7 +23,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
-import { wantsKnack } from "./knacks"
+import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
@@ -876,6 +876,10 @@ export const createBot = (
       const { hero, step } = run
       path.set(step, { x: hero.x, y: hero.y })
       if (run.freeze > 0) return hero.held
+      if (fishesNow(run)) {
+        thinkIn = 0
+        return { ...NO_INPUT, spell: true }
+      }
       const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
       if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))
         think()

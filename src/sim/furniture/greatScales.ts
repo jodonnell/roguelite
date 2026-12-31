@@ -26,7 +26,7 @@ export const PLUNGE_FALL = 60
 const FALL_PART = 0.45
 /** Below this a pan only dips. */
 const LEAST_FORCE = 70
-/** What each little weight in the pan adds. */
+/** What each little weight in the pan adds, and each thing that is brought along. */
 const OUNCE_FORCE = 50
 /** A door in it counts as much as two of them. */
 const DOOR_FORCE = 100
@@ -36,6 +36,10 @@ const WEIGHT_POWER = 0.22
 /** How far down the hero alone presses a pan. */
 const LEANS = 0.6
 const EASE = 0.045
+
+/** What the moat angler has on the boat. */
+const loadOf = ({ hero }: Run) =>
+  hero.knack?.of === "angler" ? hero.knack.boat.length : 0
 
 const doorIn = ({ hero }: Run) =>
   hero.knack?.of === "doorward" ? hero.knack.door : null
@@ -79,7 +83,7 @@ export const forceOf = (
 ) => {
   const heavy = run.stats.weight ** WEIGHT_POWER
   const more =
-    ouncesIn(run, side).length * OUNCE_FORCE +
+    (ouncesIn(run, side).length + loadOf(run)) * OUNCE_FORCE +
     (hasDoor(run, scales, side) ? DOOR_FORCE : 0)
   return (isPlunge ? fall + PLUNGE_FALL : fall * FALL_PART) * heavy + more
 }
