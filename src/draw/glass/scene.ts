@@ -40,7 +40,7 @@ const MOST_BODIES = 14
  * How soon the light from the windows is seen on heroes, foes and things, and by how
  * much of what they are it can make them brighter. No blending can add more than 1.
  */
-const FALL = 6
+const FALL = 4
 const MOST_FALL = 0.95
 /** How much of that it takes away again, from all colors alike. */
 const TAKEN = 0.6
@@ -81,6 +81,7 @@ uniform vec4 uMood;
 uniform vec4 uDoor;
 uniform vec4 uSun;
 uniform sampler2D uAir;
+uniform float uFall;
 
 // Light in the air is known for where a place is seen from right before it.
 vec3 beamAt(vec2 p, out float onStone) {
@@ -115,8 +116,8 @@ vec4 fallAt(vec2 at) {
   vec3 light = max(texture(uAir, at / uSun.zw).rgb, 0.);
   light = max(mix(vec3(dot(light, vec3(.333))), light, 1.9), 0.) * uMood.y * uMood.w;
   float most = max(light.r, max(light.g, light.b)) + .001;
-  float strength = ${MOST_FALL} * (1. - exp(-most * shaftAt(at) * ${FALL}.));
-  return vec4(light / most, ${TAKEN}) * strength * uMood.z;
+  float strength = ${MOST_FALL} * (1. - exp(-most * ${FALL}.));
+  return vec4(light / most, ${TAKEN}) * strength * uFall * uMood.z;
 }
 // The far wall has that light already, so it is drawn darker by as much.
 vec3 beforeFall(vec3 color) {
@@ -131,7 +132,11 @@ void main() {
   finalColor = fallAt(vAt) * uColor.a;
 }`
 
-const sheetOf = (quality: Quality, isFront: boolean) => `${HEAD}
+const sheetOf = (
+  quality: Quality,
+  isFront: boolean,
+  hasFall = quality === "full" && !isFront,
+) => `${HEAD}
 uniform sampler2D uGlass;
 uniform highp sampler2D uDetail;
 uniform sampler2D uPanes;
@@ -203,7 +208,7 @@ void main() {
   }`
       : ""
   }
-  finalColor = vec4(${isFront ? "shown(color)" : "beforeFall(shown(color))"}, 1.) * there * uMood.z * uColor;
+  finalColor = vec4(${hasFall ? "beforeFall(shown(color))" : "shown(color)"}, 1.) * there * uMood.z * uColor;
 }`
 
 const outside = `${HEAD}
@@ -277,6 +282,8 @@ type Tile = {
 export const createScene = () => {
   const lights = new UniformGroup({
     uMood: vec4(),
+    /** Whether the light of the windows falls on whoever stands in it. */
+    uFall: { value: 1, type: "f32" },
     // The door that the hero came in by, how far its light has run, and
     // how bright the dust is
     uDoor: vec4([0, 0, 1e5, 0]),
@@ -478,6 +485,8 @@ export const createScene = () => {
     setQuality(to: Quality) {
       if (to === quality) return
       quality = to
+      // A slow computer does without it, so nothing has to be darker for it.
+      lights.uniforms.uFall = to === "full" ? 1 : 0
       for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[to]
     },
     showAlight(alight: Pick<Alight, "panes" | "air">, airColumns: number) {
@@ -564,6 +573,7 @@ export const createScene = () => {
           y: STAGE_HEIGHT / 2 + (camera.y - STAGE_HEIGHT / 2) * pace,
         })
       }
+      inLight.view.visible = quality === "full"
       setPlace(inLight, 1, camera, camera)
       for (const { mesh, layer, area } of tiles.values()) {
         const { position, scale } = layers[layer].view
