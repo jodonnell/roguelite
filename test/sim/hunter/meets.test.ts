@@ -91,7 +91,10 @@ describe("the hunter in the room of the hero", () => {
     const events = play(run, {}, STEPS_PER_SECOND)
     expect(whats(events)).toContain("shies")
     expect(isBat(hunter.foe)).toBe(true)
-    expect(Math.abs(hunter.foe.x - run.hero.x)).toBeGreaterThan(200)
+    const { foe } = hunter
+    // Aside or up, as the room has it.
+    const far = Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
+    expect(far).toBeGreaterThan(200)
   })
 
   it("is off by a door if somebody walks in on it as it prowls", () => {

@@ -358,7 +358,10 @@ describe("an heir that sets out further in", () => {
       Math.min(
         ...castlesOf(part).flatMap(({ castle, rooms }) =>
           castle.rooms.flatMap(({ away }, room) =>
-            away === 1 ? [rooms[room].boldness] : [],
+            // Nobody is bold in a room of traps.
+            away === 1 && rooms[room].traps.length === 0
+              ? [rooms[room].boldness]
+              : [],
           ),
         ),
       )
