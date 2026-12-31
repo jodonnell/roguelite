@@ -2,6 +2,69 @@
 
 Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
 
+## Third round: champions, spells, finds, locked rooms, furniture, knacks, quirks and traps
+
+**In short:** no gate stays shut for good, no room is a dead end, and no run hangs. The bot that stood still for minutes was at
+fault itself, in six ways. Five small faults of the game are mended.
+
+### Why the bot stood still, which the critic had seen
+
+All of it was the bot, not the rooms. **Whatever was measured with it before this is skewed**, most of all time in rooms and the length of runs.
+
+- Its map had furniture as floor, but its look-ahead fell through it. That was the Porch: about 50 seconds there are 6 now.
+- It took holes for floor, and furniture for where it was at first. It gave up behind gates that were shut.
+- It didn't dash over the hole that broken boards leave in the Last Dance (`danceFloor`), and thought itself 11 pixels short of the
+  moonbob in the Tower That Counts Blows (`pendulumLoft`): seven minutes with one foe left.
+- In very long rooms it went to and fro between two of them.
+
+Now the expert with four times the health won 19 of 19 castles in the last such try. It still takes one to three minutes over a few
+rooms with fights (`pendulumLoft`, `paperBridge`), and knows nothing of traps.
+
+### Mended in the game, each with a test that failed first
+
+1. **An inkpot was pulled into a wall** by the book that carries it ("Air Mail"), if it had caught on a corner.
+2. **The sand of the Egg Timer lifted a hero into the ceiling** of two alcoves, where walking got it nowhere. They are a cell wider.
+3. **The witch came out with her head in a slanting ceiling** if her flower hung beside one, by up to three pixels.
+4. **A bathtub that slid out at a door** went on outside for ten seconds.
+5. **The glass threw pictures away that a filter still held**, at each room that was left. Pixi complained each time.
+
+### What was tried and holds
+
+- 669 locked rooms, entered by every door that has one: every gate opened, nobody came where no hero gets, and the hoard was in reach.
+  A small part of that is in the tests (`gates.test.ts`).
+- Some 3,400 fights with the three bosses, and about 1,700 other runs with all kinds of hands. Of those, about 200 came after the last
+  change, without any trouble.
+- Every spot of every piece of furniture that holds a hero, 926 of them, while it does what it does: nobody is crushed.
+- In the browser, with random buttons at six times the speed: 160 rooms, 9 runs, 31 kinds of rooms, no error. The memory of the page stays at
+  about 35 MB, and that of its pictures goes up and down between 450 and 800 MB.
+
+### What is new in the tools
+
+- The expert takes weapons, spells, bundles and what the seller has, chooses cards, and plays with furniture and the knacks (`greedy.ts`).
+  `npm run balance` doesn't do that: its bot still leaves spells and finds alone.
+- The watcher also minds spells, finds, cards, things that are conjured, and gates that stay shut in peace.
+
+### Left, worst first
+
+- **The unit tests take 90 to 200 seconds on four cores**, twice what they took. The castles of the quirks (`test/sim/quirks/castle/`) are over a third of it.
+- **In the Last Dance, only a dash leads from the right to the left once the boards are broken.** Every hero has one and it isn't hard, but nothing
+  tells so, and with the gates shut a foe may be left on the other side.
+- **With the pretzel, the steeple or the weathercock, the moonbob in the tower can't be hit from the floor.** From the ledges it can.
+- A coin that a closing gate catches is in the stone for one step. Nobody sees it.
+
+**Not looked at:** the keys of one's own beyond their browser test, how it plays at a real 60 frames, and whatever came into `main` after the traps.
+
+### For a person to judge
+
+- Whether the hole in the Last Dance should have a step on its right side.
+
+### Changed outside of my job
+
+`src/sim/pairs/airMail.ts`, `rooms/eggTimer.ts`, `heroes/knacks/foxglove.ts`, `spells/somebodysBathtub.ts`, `src/draw/room.ts`,
+`test/bot/` and `e2e/wholeRun.spec.ts`, a few lines each but for the bot. Nothing new is to be heard or seen, so there are no new pictures.
+
+# Rounds one and two
+
 ## What there is
 
 - **`test/tester/`** plays runs by the rules alone, from different seeds, with every hero, quirk and upgrade. Four pairs of
@@ -61,8 +124,6 @@ Each has a test that failed first. The woodpecker's growing numbers have one in 
 - **Keys go by their place, but are shown by their American names.** On a German keyboard Z and Y are swapped, on a French one
   W and Z. The arrows and the space bar are right everywhere.
 - **The left Shift dashes.** Pressed five times, it brings up a question from Windows.
-- **The expert gives up on a foe now and then**, mostly the two sloshpots in `twinTowers`. By the picture of the room they can
-  be reached with a basic jump, so I think it is the bot.
 - **With the pretzel out, a plunge still hits** as hard as with it in hand. Left so, as it reads like a choice.
 
 ## What a person should judge
