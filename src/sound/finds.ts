@@ -61,6 +61,10 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       glow(later(synth, 0.06 + i * 0.1), pitchOf(note), 0.16, 1.6 - i * 0.2)
     }
   },
+  cellarHatch(synth) {
+    boom(synth, 70, 0.3, 0.2)
+    knock(later(synth, 0.09), 260, 0.18)
+  },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
     const from = pitchOf("D5")
@@ -225,9 +229,18 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     })
     tone(synth, { from: 1250, to: 1900, attack: 0.05, length: 0.3, loud: 0.06 })
   },
+  revolvingDoor(synth) {
+    noise(synth, { from: 400, to: 1500, attack: 0.1, length: 0.4, loud: 0.2 })
+    knock(later(synth, 0.3), 330, 0.14)
+  },
   sockThunder(synth) {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
+  },
+  spareRoom(synth) {
+    // Three knocks, and somebody has a room.
+    for (let i = 0; i < 3; i += 1) knock(later(synth, i * 0.12), 300, 0.2)
+    bell(later(synth, 0.4), { pitch: pitchOf("A5"), length: 0.5, loud: 0.13 })
   },
   tableForOne(synth, reach) {
     if (reach > 200) {

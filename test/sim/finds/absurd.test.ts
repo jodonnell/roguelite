@@ -13,8 +13,10 @@ import { fieldWith, putFoe } from "./field"
  * being hurt. Each pair is played by somebody who presses keys at random.
  */
 
-const PAIRS = findNames.flatMap((first, i) =>
-  findNames.slice(i + 1).map((second): FindName[] => [first, second]),
+/** What changes a knack does nothing here, as nobody has one. */
+const PLAIN = findNames.filter((name) => !findOf(name).only)
+const PAIRS = PLAIN.flatMap((first, i) =>
+  PLAIN.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
 const FIGHT_STEPS = 500
@@ -108,7 +110,7 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    const plain = PLAIN.map(findOf).filter(({ on, step }) => !on && !step)
     expect(plain).toHaveLength(0)
   })
 })

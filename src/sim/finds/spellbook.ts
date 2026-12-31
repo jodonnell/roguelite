@@ -1,4 +1,5 @@
 import { freshSpell } from "@/src/sim/conjure"
+import type { HeroName } from "@/src/sim/heroes"
 import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { heroMiddle } from "./harm"
@@ -9,8 +10,15 @@ import { type FindName, findOf } from "./index"
  * one along, and there is none of them where no spell is left to be brought.
  */
 
-export const canTurnUp = ({ spell, unread }: Run, name: FindName): boolean =>
-  findOf(name).theme !== "spells" || spell !== null || unread.length > 0
+/** One that changes a knack is for its hero, who has none of that kind yet. */
+const isForKnack = ({ heir, finds }: Run, only: HeroName): boolean =>
+  heir.hero === only && !finds.has.some((name) => findOf(name).only)
+
+export const canTurnUp = (run: Run, name: FindName): boolean => {
+  const { theme, only } = findOf(name)
+  if (only && !isForKnack(run, only)) return false
+  return theme !== "spells" || run.spell !== null || run.unread.length > 0
+}
 
 export const bringSpell = (run: Run) => {
   if (run.spell || run.unread.length === 0) return
