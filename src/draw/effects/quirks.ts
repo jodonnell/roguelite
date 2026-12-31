@@ -23,7 +23,7 @@ export const quirks = {
   hatsOff: nothing,
   beat: nothing,
   ranDown: nothing,
-  knock: nothing,
+  politeKnock: nothing,
   chat: nothing,
   given: nothing,
 } satisfies Partial<Shows>
