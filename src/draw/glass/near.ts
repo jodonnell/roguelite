@@ -5,6 +5,8 @@ type Painted = Readonly<{
   send: () => void
   /** Whether the graphics card keeps it, also while it isn't seen. */
   keep: (isKept: boolean) => void
+  /** Lets go of its pixels too. They have to be found anew if it is wanted again. */
+  forget: () => void
 }>
 
 type Near<Key> = Readonly<{
@@ -14,25 +16,39 @@ type Near<Key> = Readonly<{
   send: (mostSent: number) => void
 }>
 
+type Most = Readonly<{
+  /** So many bytes stay on the graphics card. */
+  card: number
+  /** And so many in the memory. */
+  memory: number
+}>
+
 /**
- * Keeps on the graphics card what may be seen next, or has just been. Of that it
- * holds so many bytes: what was wanted longest ago has to go first.
+ * Keeps what may be seen next, or has just been. There is room for so much: what
+ * was wanted longest ago has to go first.
  */
 export const createNear = <Key>(
   find: (key: Key) => Painted | undefined,
-  mostBytes: number,
+  most: Most,
 ): Near<Key> => {
   const unsent = new Set<Key>()
   /** What was wanted last comes last. */
   const kept = new Map<Key, Painted>()
-  let bytes = 0
 
-  const letGo = (key: Key) => {
-    const known = kept.get(key)
-    if (!known) return
-    kept.delete(key)
-    bytes -= known.bytes
-    known.keep(false)
+  let isFull = false
+
+  /** Only one is forgotten in a frame, as that takes a moment. */
+  const makeRoom = () => {
+    let bytes = 0
+    isFull = false
+    for (const [key, picture] of [...kept].toReversed()) {
+      bytes += picture.bytes
+      picture.keep(bytes <= most.card)
+      if (bytes <= most.memory || isFull) continue
+      isFull = true
+      kept.delete(key)
+      picture.forget()
+    }
   }
 
   return {
@@ -46,17 +62,12 @@ export const createNear = <Key>(
         const picture = find(key)
         if (!picture) continue
         unsent.delete(key)
-        letGo(key)
+        kept.delete(key)
         kept.set(key, picture)
-        picture.keep(true)
         picture.send()
-        bytes += picture.bytes
         sent += picture.bytes
       }
-      for (const key of kept.keys()) {
-        if (bytes <= mostBytes) break
-        letGo(key)
-      }
+      if (sent > 0 || isFull) makeRoom()
     },
   }
 }

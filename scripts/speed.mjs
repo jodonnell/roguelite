@@ -42,6 +42,8 @@ await build({
 await build({
   root,
   logLevel: "error",
+  // The bot asks it where it may keep what it has learned. A page has none.
+  define: { "process.env": "{}" },
   build: {
     outDir: `${cache}/bot`,
     lib: {

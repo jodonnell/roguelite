@@ -10,8 +10,15 @@ import type { Glass } from "./glass/paintPart"
 const NIGHT = "#1a0a2c"
 const EYE = { size: 5.4, color: "#ffc23a", high: "#fff8c0", dark: NIGHT }
 
-/** An ounce: 40 wide and 42 high, with its middle at 0, 0. */
-export const ounce = (look: Look): Glass => [
+const known = new Map<Look, Glass>()
+/** An ounce: 40 wide and 42 high, with its middle at 0, 0. It is the same one each time. */
+export const ounce = (look: Look): Glass => {
+  const made = known.get(look) ?? paintOunce(look)
+  known.set(look, made)
+  return made
+}
+
+const paintOunce = (look: Look): Glass => [
   {
     points: ring(0, -19, 9, 8).slice(0, 24),
     colors: ["#b8661e"],

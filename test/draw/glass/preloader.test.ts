@@ -49,6 +49,17 @@ describe("the preloader", () => {
     }
   })
 
+  it("makes a thing again that was forgotten", () => {
+    const { preloader, begun } = createWork()
+    preloader.want("helm")
+    preloader.work({ ms: PIECES * 2 })
+    preloader.forget("helm")
+    expect(preloader.get("helm")).toBeUndefined()
+    preloader.want("helm")
+    preloader.work({ ms: PIECES * 2 })
+    expect(begun).toEqual(["helm", "helm"])
+  })
+
   it("goes on with others while one is away, but has few away at once", async () => {
     const begun: string[] = []
     const comeBack: (() => void)[] = []
