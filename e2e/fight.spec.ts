@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { hurry } from "./hurry"
 
 declare const game: Game
 
 test("a long fight doesn't fill the memory with pictures of numbers", async ({
   page,
 }) => {
+  await hurry(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await expect(async () => {
