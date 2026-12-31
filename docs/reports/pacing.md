@@ -28,7 +28,7 @@ This mends findings 2, 4 and 13 of the critic's fourth round.
 
 ## Measured
 
-What is in the castles of 40 families. "Before" is `main` as it was when I began, "after" is this branch with all of today's `main` in it.
+What is in the castles of 40 families. "Before" is `main` as it was when I began, "after" is this branch with the `main` of that hour in it, before the nine new ways to fight.
 
 | From heir 11 on, in how many castles | before     | after      |
 | ------------------------------------ | ---------- | ---------- |
@@ -63,7 +63,7 @@ chance, or not.
 Heirs 4 and 5 were played with the new order, but before the halls were short again: 8 and 17 of 28 at the boss (tree alone: 18 and
 14), and 3 and 4 wins (4 and 3). So heir 4, who meets the siege, is the one to look at next.
 
-Not measured again since the last merge of `main`, which changed powerups: how often anybody wins. On the old, strong start, heirs from 6
+Not measured again since the last merges of `main`, which changed powerups and how each hero fights: how often anybody wins. On the old, strong start, heirs from 6
 on won 92% to 100% with and without this branch.
 
 Before the new tree, a family had 15 of the 24 pieces of gear by heir 12 instead of 21, and more than two pegs from heir 8 or 9 instead of heir 3.
@@ -103,4 +103,6 @@ at the boss, and called foes left scraps.
 - **claude/descent:** `chooseAttractions` and `buildCastle` are asked once for each part of a run. Give them what the parts before had as
   `seen`, and what the last run had as `lately`. What was seen only comes again when nothing else is left.
 - **claude/happenings** puts its happenings on a page that has something else new on it, in the old almanac. They need a page of their own.
+- **Bots:** the new castles led them to two mistakes in the tools, not in the game, both mended: a bot that had found a weapon slammed the doorward's
+  real door while it only thought about it, and the tester called the bellguard's slow third blow endless.
 - Whoever still names a material of gear (`gear.materials`, `made`) now has `gear.scraps`, one number.
