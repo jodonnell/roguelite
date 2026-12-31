@@ -12,6 +12,7 @@ import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
+import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createHeroView } from "./hero"
@@ -33,7 +34,12 @@ import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 
+/** A run begins after so many seconds, even if its first room can't be painted. */
+const MOST_WAIT = 6
+
 type View = Readonly<{
+  /** Whether a run has to wait until its first room can be shown. */
+  isWaiting: (screen: Screen) => boolean
   /** Called after each step of the game, to show what happened in it. */
   step: (screen: Screen) => void
   /** Called for each frame, somewhere between two steps. */
@@ -121,7 +127,17 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
+  /** For how long the screen has been seen, in seconds. */
+  let seenFor = 0
+  const isWaiting = (screen: Screen) =>
+    screen.name === "run" &&
+    screen.run.step === 0 &&
+    !(seenScreen === "run" && seenFor >= MOST_WAIT) &&
+    ![room, hero, foes].every(({ isReady }) => isReady(screen.run))
+  let seenScreen: Screen["name"] | null = null
+
   return {
+    isWaiting,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
@@ -153,11 +169,27 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     draw(game, alpha) {
       const { screen } = game
-      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
+      // The title's own window is what everybody waits for first.
+      if (screen.name !== seenScreen && screens.isPainted(screen)) {
+        seenScreen = screen.name
+        seenFor = 0
+        const next = screen.name === "run" ? screen.run : game.foresee()
+        if (next) {
+          room.prepare(next)
+          hero.prepare(next)
+          foes.prepare(next)
+          furniture.prepare(next)
+        }
+      }
+      room.load()
+      sendNext(app.renderer)
+      paintAhead(app.renderer)
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
+      seenFor += seconds
       const isEnding = screen.name === "summary" && !screens.isCovering()
-      run.visible = screen.name === "run" || isEnding
+      const stays = isWaiting(screen)
+      run.visible = (screen.name === "run" && !stays) || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         // On whole pixels of the screen, or the glass would shimmer as it goes by.
@@ -177,7 +209,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       showCursor(
         screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
       )
-      screens.draw(game, seconds)
+      // The last page stays until there is something to see behind it.
+      screens.draw(game, seconds, stays)
     },
   }
 }

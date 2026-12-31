@@ -11,6 +11,8 @@ import type { FurnitureFigure } from "./furniture/figure"
 type FurnitureView = Readonly<{
   view: Container
   front: Container
+  /** Has painted what is near, also before the run begins. */
+  prepare: (run: Run) => void
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
   lights: () => readonly Light[]
@@ -39,13 +41,16 @@ export const createFurnitureView = (): FurnitureView => {
       view.addChild(figure.view)
       if (figure.front) front.addChild(figure.front)
     }
-    // What stands behind the doors is painted before the hero gets there.
+    prepare(run)
+  }
+  /** What stands here and behind the doors is painted before the hero gets there. */
+  const prepare = (run: Run) => {
     for (const { room } of piecesAround(run, 1)) {
       const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
         furniture?: Record<number, keyof typeof furnitureLooks>
       }
       for (const kind of Object.values(furniture)) {
-        preloadGlass(furnitureLooks[kind].glasses)
+        preloadGlass(furnitureLooks[kind].glasses, true)
       }
     }
   }
@@ -53,6 +58,7 @@ export const createFurnitureView = (): FurnitureView => {
   return {
     view,
     front,
+    prepare,
     step(run) {
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)

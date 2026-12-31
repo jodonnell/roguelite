@@ -18,7 +18,10 @@ type Screens = Readonly<{
   view: Container
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
-  draw: (game: Game, seconds: number) => void
+  /** Whether the title is painted, or no longer shown. */
+  isPainted: (screen: Screen) => boolean
+  /** If it `stays`, the page isn't turned yet. */
+  draw: (game: Game, seconds: number, stays: boolean) => void
 }>
 
 const plateNames = Object.keys(plates) as PlateName[]
@@ -55,6 +58,7 @@ export const createScreens = (hands: Hands): Screens => {
   const view = new Container()
   let current: PageName | null = null
   let isCovering = true
+  let isTitlePainted = false
   const panels = new Set(PANELS.map((name) => pages[name]))
 
   const mouse = createMouse()
@@ -85,13 +89,17 @@ export const createScreens = (hands: Hands): Screens => {
   paintPlates(plateNames, (name, painted) => {
     if (name === "emblems") atlas.set(painted)
     else pages[name].setPlate(painted)
+    if (name !== "title") return
+    isTitlePainted = true
+    performance.mark("title painted")
   })
 
   return {
     view,
     isCovering: () => isCovering,
-    draw(game, seconds) {
-      const next = hands.menu.page ?? pageOf(game.screen)
+    isPainted: ({ name }) => name !== "title" || isTitlePainted,
+    draw(game, seconds, stays) {
+      const next = hands.menu.page ?? (stays ? current : pageOf(game.screen))
       // The options lie over the title, which goes on behind them.
       const isBehind = hands.menu.page && game.screen.name === "title"
       const behind = isBehind ? pages.title : null

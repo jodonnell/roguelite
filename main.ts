@@ -1,5 +1,6 @@
 import "./style.css"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
+import { startPainting } from "./src/draw/pages/painter"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
@@ -19,6 +20,7 @@ import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
+  startPainting()
   const stage = await createStage()
   const volumeView = createVolumeView()
   const storage = openStorage()
@@ -75,9 +77,11 @@ const startGame = async () => {
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
-      game.step(buttons)
-      view.step(game.screen)
-      rumble.step(game)
+      if (!view.isWaiting(screen)) {
+        game.step(buttons)
+        view.step(game.screen)
+        rumble.step(game)
+      }
       sound.step(game, buttons)
     },
   })
@@ -93,6 +97,20 @@ const startGame = async () => {
   for (const type of ["blur", "gamepaddisconnected"]) {
     window.addEventListener(type, game.goAway)
   }
+
+  // The graphics card may be taken away for a while, as when a laptop wakes up.
+  // Nobody can see then, and what is made meanwhile would stay broken.
+  const { app } = stage
+  app.canvas.addEventListener("webglcontextlost", () => {
+    app.stop()
+    loop.stop()
+  })
+  app.canvas.addEventListener("webglcontextrestored", () => {
+    // Pixi believes that some pictures are still there, and shows them black.
+    app.renderer.resetState()
+    app.start()
+    loop.start()
+  })
 
   // With ?debug the game can be looked into and changed from the console.
   if (query.has("debug"))

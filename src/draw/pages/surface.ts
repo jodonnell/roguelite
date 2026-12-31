@@ -13,6 +13,7 @@ import {
   type Light,
 } from "@/src/draw/glass/filter"
 import { createQuality } from "@/src/draw/glass/quality"
+import { sendSoon } from "@/src/draw/glass/uploads"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createGlow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
@@ -87,7 +88,9 @@ export const createSurface = (name: PlateName): Surface => {
     glow: () => glow,
     setPlate(painted) {
       glow = createGlow(painted)
-      filter.showRoom(createRoomSources(painted))
+      const sources = createRoomSources(painted)
+      sendSoon(Object.values(sources))
+      filter.showRoom(sources)
       filter.setSun(painted.sun.x, painted.sun.y)
       glass.visible = true
     },

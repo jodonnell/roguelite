@@ -5,7 +5,7 @@ import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
-import { preloadGlass } from "./glass/part"
+import { arePainted, preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
 import { paintStreaks } from "./glass/streaks"
@@ -28,6 +28,9 @@ export const drawHero = (name: HeroName): Container =>
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
   Readonly<{
+    /** Has it painted before the run begins, and tells whether it is. */
+    prepare: (run: Run) => void
+    isReady: (run: Run) => boolean
     /** What of its knack is seen behind the foes. */
     far: Container
     /** The gauge of its knack, where it belongs at the health bar. */
@@ -106,6 +109,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     far,
     gauge,
+    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
+    isReady: (run) => arePainted(picturesOf(glassOf(run))),
     step(run) {
       const { figure, knack } = show(run)
       figure.step(run)

@@ -15,13 +15,17 @@ import {
   warning as warningGlass,
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
-import { createPart, preloadGlass } from "./glass/part"
+import { arePainted, createPart, preloadGlass } from "./glass/part"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
   view: Container
+  /** Has all of this castle painted that are to be met. */
+  prepare: (run: Run) => void
+  /** Whether those of the room are painted. */
+  isReady: (run: Run) => boolean
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
@@ -127,6 +131,20 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const isFlashing = () => flashes.ask() > 0.5
   let shown: Readonly<{ run: Run; at: number }> | null = null
 
+  /**
+   * Has those of this castle painted before all others, and those that stand here
+   * before them. Few runs have more than some of the champions.
+   */
+  const prepare = ({ rooms, at }: Run) => {
+    const others = rooms.filter((_, i) => i !== at)
+    for (const { foes } of [rooms[at], ...others]) {
+      for (const foe of foes) {
+        preloadGlass(picturesOf(glassOf(foe)), true)
+        preloadHalos(glowingOf(glassOf(foe)))
+      }
+    }
+  }
+
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
     if (known) return known
@@ -138,6 +156,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
 
   return {
     view,
+    prepare,
+    isReady: ({ rooms, at }) =>
+      rooms[at].foes.every((foe) => arePainted(picturesOf(glassOf(foe)))),
     step(run) {
       const { foes, grid } = run.rooms[run.at]
       const isHere = shown?.run === run && shown.at === run.at
@@ -153,17 +174,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           fallen.push(foeView)
         } else foeView.destroy()
       }
-      if (!isHere) {
-        // Those of this castle are painted before all others, and those that stand
-        // here before them. Few runs have more than some of the champions.
-        const others = run.rooms.filter((_, i) => i !== run.at)
-        for (const { foes: there } of [run.rooms[run.at], ...others]) {
-          for (const foe of there) {
-            preloadGlass(picturesOf(glassOf(foe)), true)
-            preloadHalos(glowingOf(glassOf(foe)))
-          }
-        }
-      }
+      if (!isHere) prepare(run)
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((foeView) => {
           if (isHere && foeView.scatter(grid)) return true

@@ -37,6 +37,7 @@ import { scatter } from "./glass/noise"
 import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
+import { hasJustSent, sendSoon } from "./glass/uploads"
 import { createQuality } from "./glass/quality"
 import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
@@ -55,6 +56,12 @@ import { openStorage } from "@/src/session/storage"
 
 type RoomView = Readonly<{
   view: Container
+  /** Has the room painted that a run begins in, and then those around it. */
+  prepare: (next: Run) => void
+  /** Whether all that is seen of that room at first is painted. */
+  isReady: (run: Run) => boolean
+  /** Makes what is painted ready to be shown. Called once in each frame. */
+  load: () => void
   /** What is told of the light, over everything. */
   note: Container
   /** Brings what is shown one step nearer to how the room is. */
@@ -228,8 +235,6 @@ export const createRoomView = (): RoomView => {
   const arrival = createArrival()
   const burst = createBurst()
   const sources = new Map<string, RoomSources>()
-  /** The maps that the graphics card doesn't have yet. */
-  let toUpload: TextureSource[] = []
   let shown: Shown | null = null
   let seed = 0
   let time = 0
@@ -251,7 +256,6 @@ export const createRoomView = (): RoomView => {
   const forgetCastle = () => {
     castle.clear()
     for (const source of small.values()) source.destroy()
-    toUpload = toUpload.filter((source) => !source.destroyed)
     small.clear()
     toShrink = []
   }
@@ -261,8 +265,7 @@ export const createRoomView = (): RoomView => {
     if (!painted) return
     const source = createSmallSource(painted)
     small.set(next.piece, source)
-    // Its tile is drawn soon, so it must not wait behind the others.
-    toUpload.unshift(source)
+    sendSoon([source])
     toShrink = toShrink.filter((one) => one !== next)
   }
 
@@ -271,7 +274,7 @@ export const createRoomView = (): RoomView => {
     if (known) return known
     const made = createRoomSources(painted)
     sources.set(key, made)
-    toUpload.push(...Object.values(made))
+    sendSoon(Object.values(made))
     return made
   }
 
@@ -300,16 +303,21 @@ export const createRoomView = (): RoomView => {
       // A filter holds on to the last one until it has the next.
       if (near.has(key) || panes.some(({ part }) => part?.key === key)) continue
       for (const source of Object.values(made)) source.destroy()
-      toUpload = toUpload.filter((source) => !source.destroyed)
       sources.delete(key)
     }
   }
+  /** Nothing of another castle is kept. This one may have been foreseen. */
+  const beginCastle = (run: Run) => {
+    const next = castleSeed(run)
+    if (next !== seed) painters.forget()
+    seed = next
+    aroundKey = ""
+  }
   const enter = (run: Run) => {
     if (shown?.run !== run) {
-      painters.forget()
+      beginCastle(run)
       litRooms.clear()
       forgetCastle()
-      seed = castleSeed(run)
     } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     aroundKey = ""
     const { grid, fallen, color, screens } = run.rooms[run.at]
@@ -346,6 +354,7 @@ export const createRoomView = (): RoomView => {
     if (!painted || part.painted) return false
     const { fallen, startColor } = run.rooms[run.at]
     const alight = createAlight(painted, startColor)
+    performance.mark("room painted")
     part.painted = painted
     part.alight = alight
     // What came alight before the hero was here is so at once.
@@ -528,10 +537,7 @@ export const createRoomView = (): RoomView => {
   view.onRender = (renderer: Renderer) => {
     if (!near.visible) return
     for (const pane of panes) if (pane.part) fitScreen(pane, renderer)
-    // One map in a frame is little enough not to be felt.
-    const next = toUpload.shift()
-    if (next) renderer.texture.initSource(next)
-    else quality.frame(performance.now())
+    if (!hasJustSent()) quality.frame(performance.now())
   }
 
   addEventListener("keydown", ({ code, repeat }) => {
@@ -544,6 +550,21 @@ export const createRoomView = (): RoomView => {
   return {
     view,
     note,
+    prepare(next) {
+      beginCastle(next)
+      lookAhead(next)
+    },
+    isReady: (run) =>
+      piecesAround(run, 1)
+        .filter(({ room }) => room === run.at)
+        .map((piece) => keyOf(planOf(run, seed, piece)))
+        .every((key) => painters.get(key) || painters.isHopeless(key)),
+    load() {
+      for (const key of nextKeys) {
+        const painted = sources.has(key) ? undefined : painters.get(key)
+        if (painted) sourcesOf(key, painted)
+      }
+    },
     step(run, others = []) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
@@ -559,10 +580,6 @@ export const createRoomView = (): RoomView => {
       hush.step(run)
       lights.step(run)
       arrival.step(run)
-      for (const key of nextKeys) {
-        const painted = sources.has(key) ? undefined : painters.get(key)
-        if (painted) sourcesOf(key, painted)
-      }
       const now = shown
       const isNew = now.parts
         .map((part) => light(run, now, part))

@@ -6,6 +6,8 @@ type Preloader<Key, Result> = Readonly<{
    * goes before all that has none. What is needed soon goes before the rest.
    */
   want: (key: Key, onDone?: (result: Result) => void, isSoon?: boolean) => void
+  /** Whether it is made. */
+  has: (key: Key) => boolean
   /** Works for about this many milliseconds, if there is anything to do. */
   work: (ms: number) => void
 }>
@@ -53,6 +55,7 @@ export const createPreloader = <Key, Result>(
       // Those that are as urgent as each other keep their order.
       if (onDone || isSoon) jobs.sort((a, b) => urgencyOf(b) - urgencyOf(a))
     },
+    has: (key) => made.has(key),
     work(ms) {
       const until = now() + ms
       while (now() < until) {
