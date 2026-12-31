@@ -1,60 +1,260 @@
-import { INK } from "../look"
-import type { FoeLook } from "./look"
+import type { Glass, Shape } from "../glass/paintPart"
+import { easeOut, overshoot } from "../pose"
+import type { FoeGlass } from "./figure"
+import { eyes, NIGHT } from "./pieces"
 
-/** The books that are bound up in it, from the bottom up. */
-const TOMES = [
-  { width: 108, height: 32, color: "#8a4f7d" },
-  { width: 96, height: 26, color: "#3f7f86" },
-  { width: 104, height: 30, color: "#c9713f" },
-]
-/** How high it stands, and how far the books gape, in each mood. */
-const POSE = {
-  idle: { legs: 16, gape: 0 },
-  windup: { legs: 5, gape: -4 },
-  strike: { legs: 26, gape: 9 },
-  rest: { legs: 7, gape: 0 },
+const PURPLE = "#8a4fc0"
+const TEAL = "#23a59a"
+const ORANGE = "#e8783a"
+const PAPER = ["#fff0c4", "#ffe2a0"]
+const GOLD = "#ffcf4a"
+const RED = "#e0385a"
+
+/** A closed book from its foot up: the spine is behind, the pages in front. */
+const tome = (width: number, height: number, color: string): Shape[] => {
+  const left = -width / 2
+  return [
+    {
+      points: [
+        left + 6,
+        -height,
+        left + width,
+        -height,
+        left + width,
+        0,
+        left + 6,
+        0,
+        left - 3,
+        -height / 2,
+      ],
+      colors: [color],
+      isSharp: true,
+      cut: (x) => (x < left + 16 ? 0 : x < 10 ? 1 : 2),
+    },
+    {
+      points: [
+        left + 28,
+        -height + 13,
+        left + width + 3,
+        -height + 13,
+        left + width - 4,
+        -height / 2,
+        left + width + 3,
+        -13,
+        left + 28,
+        -13,
+      ],
+      colors: PAPER,
+      isSharp: true,
+      outer: 3,
+      inner: 1.8,
+      cut: (_, y) => Math.floor(y / 7),
+    },
+    {
+      points: [
+        left + 12,
+        -height + 4,
+        left + 20,
+        -height + 4,
+        left + 20,
+        -4,
+        left + 12,
+        -4,
+      ],
+      colors: [GOLD],
+      isSharp: true,
+      outer: 2.4,
+      light: 1.2,
+    },
+  ]
 }
 
-export const omnibus: FoeLook = (g, paint, { mood }) => {
-  const { legs, gape } = POSE[mood]
-  const ink = { color: paint(INK), width: 5, join: "round" } as const
-  for (const x of [-34, 14]) {
-    g.roundRect(x, -legs - 6, 20, legs + 6, 6).fill(paint(INK))
-  }
-  let y = -legs
-  TOMES.forEach(({ width, height, color }, i) => {
-    const left = -width / 2 + (i === 1 ? 5 : 0)
-    // The pages look out in front, and the spine is at its back.
-    g.roundRect(left, y - height, width, height, 7)
-      .fill(paint(color))
-      .stroke(ink)
-    g.rect(left + 22, y - height + 7, width - 22, height - 14)
-      .fill(paint("#fff3d6"))
-      .stroke({ ...ink, width: 3 })
-    g.rect(left + 8, y - height + 4, 5, height - 8).fill(paint("#ffd98a"))
-    y -= height + gape
+const teeth = (from: number, count: number, way: 1 | -1): Shape[] =>
+  Array.from({ length: count }, (_, i) => {
+    const x = from + i * 20
+    return {
+      points: [x, way * -4, x + 18, way * -4, x + 9, way * 15],
+      colors: ["#ffffff"],
+      isSharp: true,
+      light: 1.1,
+      outer: 3,
+    }
   })
-  // Its mouth is where two of the books part.
-  const mouth = -legs - TOMES[0].height - gape / 2
-  for (let x = -6; x < 46; x += 13) {
-    g.poly([x, mouth - 5, x + 12, mouth - 5, x + 6, mouth + 9])
-      .fill(paint("#ffffff"))
-      .stroke({ ...ink, width: 2 })
-  }
-  // One strap holds it all together, and strains before it leaps.
-  const top = y + gape
-  g.rect(-24, top - 3, 13, -legs - top + 5)
-    .fill(paint("#5a3a2a"))
-    .stroke({ ...ink, width: 3 })
-  g.roundRect(-29, (top - legs) / 2 - 11, 23, 22, 4)
-    .fill(paint("#ffd24d"))
-    .stroke({ ...ink, width: 4 })
-  const isAngry = mood === "windup" || mood === "strike"
-  for (const x of [12, 38]) {
-    g.circle(x, top - 4, 12)
-      .fill(paint(isAngry ? "#ffb03c" : "#ffffff"))
-      .stroke({ ...ink, width: 4 })
-    if (mood === "rest") g.rect(x - 10, top - 6, 20, 5).fill(paint(INK))
-    else g.circle(x + 4, top - 4, 5).fill(paint(INK))
-  }
+
+const boot: Glass = [
+  {
+    points: [-12, -10, 12, -10, 13, 16, 26, 26, 27, 38, -13, 38, -13, 16],
+    colors: ["#7a3f2a"],
+    cut: (_, y) => (y < 12 ? 0 : 1),
+  },
+]
+
+const EYES = {
+  at: [
+    [8, -15],
+    [46, -15],
+  ],
+  size: 18,
+} as const
+
+/** Three old books bound up in one strap, that go everywhere together. */
+export const omnibus: FoeGlass = {
+  scale: 0.61,
+  parts: {
+    farBoot: { at: [-34, -38], glass: boot },
+    nearBoot: { at: [22, -38], glass: boot },
+    low: {
+      at: [0, -28],
+      hops: 0.2,
+      glass: tome(152, 42, PURPLE),
+    },
+    gape: {
+      on: "low",
+      at: [0, -42],
+      isBehind: true,
+      glass: [
+        {
+          points: [-50, 6, 62, 6, 62, -30, -50, -30],
+          colors: ["#5a1450"],
+          isSharp: true,
+          light: 0.5,
+        },
+      ],
+    },
+    lowTeeth: {
+      on: "low",
+      at: [0, -42],
+      isBehind: true,
+      glass: teeth(-12, 4, -1),
+    },
+    middle: {
+      on: "low",
+      at: [5, -42],
+      hops: 0.45,
+      late: 0.1,
+      glass: tome(134, 36, TEAL),
+    },
+    teeth: {
+      on: "middle",
+      isBehind: true,
+      glass: teeth(-26, 5, 1),
+    },
+    top: {
+      on: "middle",
+      at: [-4, -36],
+      hops: 0.7,
+      late: 0.15,
+      glass: tome(146, 42, ORANGE),
+    },
+    bookmark: {
+      on: "top",
+      at: [-60, -20],
+      isBehind: true,
+      late: 0.22,
+      bends: [2.5, 1.9, 1.7, 1.6],
+      glass: [
+        {
+          points: [0, -9, 24, -9, 52, -10, 43, 0, 52, 10, 24, 9, 0, 9],
+          colors: [RED],
+          isSharp: true,
+          cut: (x) => Math.floor(x / 14),
+        },
+      ],
+    },
+    eyes: {
+      on: "top",
+      at: [0, -42],
+      blinks: true,
+      looks: {
+        idle: eyes(EYES, "calm"),
+        windup: eyes(EYES, "angry"),
+        strike: eyes(EYES, "wide"),
+        rest: eyes(EYES, "tired"),
+      },
+    },
+    strap: {
+      on: "low",
+      at: [-32, 3],
+      glass: [
+        {
+          points: [-10, 0, 10, 0, 10, -124, -10, -124],
+          colors: ["#8a4a30"],
+          isSharp: true,
+          cut: (_, y) => Math.floor(y / 32),
+        },
+        {
+          points: [-17, -46, 17, -46, 17, -78, -17, -78],
+          colors: [GOLD],
+          isSharp: true,
+          light: 1.15,
+        },
+        {
+          points: [-7, -55, 7, -55, 7, -69, -7, -69],
+          colors: [NIGHT],
+          isSharp: true,
+          light: 0.4,
+          outer: 2,
+        },
+      ],
+    },
+  },
+  poses: {
+    idle: { pose: { teeth: { y: -10 }, lowTeeth: { y: 10 } } },
+    // It presses itself together like a spring, and the strap bulges.
+    windup: {
+      pose: {
+        farBoot: { x: -14, y: 14, tall: -0.38 },
+        nearBoot: { x: 14, y: 14, tall: -0.38 },
+        low: { y: 14, wide: 0.12, tall: -0.12 },
+        middle: { tall: -0.16, x: 7 },
+        top: { tall: -0.18, x: -9, turn: 0.05 },
+        strap: { tall: -0.12, wide: 0.35 },
+        teeth: { y: -10 },
+        lowTeeth: { y: 10 },
+      },
+      steps: 16,
+      ease: overshoot,
+    },
+    // In the air it comes apart as far as the strap lets it.
+    strike: {
+      pose: {
+        all: { turn: 0.04 },
+        farBoot: { turn: 0.55, y: -20, tall: -0.2 },
+        nearBoot: { turn: -0.3, y: -20, tall: -0.2 },
+        low: { y: 22, turn: 0.04 },
+        middle: { y: -12, turn: -0.08 },
+        top: { y: 0, turn: -0.05 },
+        strap: { tall: 0.12, wide: -0.2 },
+      },
+      steps: 6,
+    },
+    rest: {
+      pose: {
+        farBoot: { x: -16, turn: 0.7, y: 4 },
+        nearBoot: { x: 16, turn: -0.7, y: 4 },
+        low: { y: 20, tall: -0.05 },
+        middle: { x: 10, turn: 0.05 },
+        top: { x: -16, turn: -0.09, tall: -0.05 },
+        strap: { tall: -0.02, turn: -0.03 },
+        teeth: { y: -10 },
+        lowTeeth: { y: 10 },
+      },
+      steps: 10,
+      ease: easeOut,
+    },
+  },
+  stirs({ foe: { mood }, time, walked }) {
+    const step = Math.sin(walked / 9) * 0.35
+    const breath = Math.sin(time * 0.08)
+    const isCalm = mood === "idle"
+    const pant = mood === "rest" ? Math.sin(time * 0.18) * 0.03 : 0
+    return {
+      farBoot: { turn: step },
+      nearBoot: { turn: -step },
+      // It mutters: the books shift against each other.
+      middle: { x: isCalm ? breath * 3 : 0, y: isCalm ? -2 - breath * 2 : 0 },
+      top: { x: isCalm ? -breath * 4 : 0, tall: pant, turn: breath * 0.015 },
+    }
+  },
+  splinters: [PURPLE, TEAL, ORANGE, PAPER[0], GOLD],
 }

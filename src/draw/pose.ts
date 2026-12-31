@@ -16,6 +16,8 @@ export const mixPose = <Name extends string>(
 /** How a change goes by: from 0 at the start to 1 at the end. */
 export type Ease = (part: number) => number
 
+/** Slow at first: it lingers, and then it goes. */
+export const easeIn: Ease = (part) => part ** 2.4
 /** Fast at first. */
 export const easeOut: Ease = (part) => 1 - (1 - part) ** 3
 /** Fast at first, and then it goes on slowly, so that it never freezes. */

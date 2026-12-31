@@ -693,14 +693,6 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       }
       case "foeFell":
         if (run.rooms[run.at].foes.length === 0) sinceWon = 0
-        shards.burst(event, {
-          count: 24,
-          colors: ["#d8385a", "#8a4fc0", "#ffc23a", "#fff0c4", "#2fb5a0"],
-          vx: event.direction * 7,
-          vy: -8,
-          speed: 13,
-          size: 18,
-        })
         break
       case "propHit":
         shards.star(event, 46)
