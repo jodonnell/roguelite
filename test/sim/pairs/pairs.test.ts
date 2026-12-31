@@ -345,3 +345,44 @@ describe("with slower foes", () => {
     playUntil(run, () => isAtRest(run))
   })
 })
+
+describe("a pot that stands in a pit", () => {
+  it("isn't pulled into its wall by the book that fetches it", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#......@.......................#
+##############..################
+##############..################
+################################
+`)
+    const { hero } = run
+    const edge = 14 * CELL
+    const pot = createFoe("sloshpot", 1, edge + CELL, hero.y + 2 * CELL)
+    const book = createFoe("biter", 2, edge + 3 * CELL, hero.y - 3 * CELL)
+    for (const foe of [pot, book]) {
+      foe.moodSteps = 25
+      foe.facing = -1
+      foe.isGrounded = true
+    }
+    foesOf(run).push(book, pot)
+    let wasCarried = false
+    for (let i = 0; i < 400; i += 1) {
+      hero.safeSteps = 5
+      play(run, {}, 1)
+      wasCarried ||= book.bond?.beat === 1
+      if (pot.y > hero.y + 1) {
+        expect(pot.x - pot.width / 2).toBeGreaterThanOrEqual(edge - 1)
+      }
+    }
+    expect(wasCarried).toBe(true)
+  })
+})
