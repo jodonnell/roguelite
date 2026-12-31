@@ -3,6 +3,8 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
+ *   npm run balance parts           how each part of the castle goes, on a way from the
+ *                                   top, and for whoever sets out right there
  *   npm run balance climb           how hard each fight on the way to the boss is
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
@@ -34,8 +36,9 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = [
+const sections = [
   "legacies",
+  "parts",
   "climb",
   "heroes",
   "bosses",
@@ -48,8 +51,8 @@ const parts = [
   "unhurt",
   "lures",
 ]
-const wanted = parts.filter((part) => process.argv.includes(part))
-const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
+const wanted = sections.filter((name) => process.argv.includes(name))
+const isWanted = (name) => wanted.length === 0 || wanted.includes(name)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
 
 const HEROES = [
@@ -258,6 +261,34 @@ const killersOf = (list) =>
     .join(", ")
 
 /** How a group of runs went, in one row. */
+/** What each part of the castle does to those who come into it. */
+const printParts = (title, list) => {
+  const legs = list.flatMap((run) => run.legs)
+  const rows = BOSSES.flatMap((_, at) => {
+    const here = legs.filter((leg) => leg.part === at)
+    const through = here.filter(({ hasBeaten }) => hasBeaten)
+    const lords = here.filter(({ isAtBoss }) => isAtBoss)
+    const shareOf = (all, valueOf) => percent(mean(all.map(valueOf)))
+    if (here.length === 0) return []
+    return {
+      part: at + 1,
+      "come in": `${here.length} of ${list.length}`,
+      "with health": shareOf(here, ({ healthAtStart }) => healthAtStart),
+      "at its boss": percent(part(here, ({ isAtBoss }) => isAtBoss)),
+      "health there": shareOf(lords, ({ healthAtBoss }) => healthAtBoss),
+      "beat it": percent(part(lords, ({ hasBeaten }) => hasBeaten)),
+      "health left": shareOf(through, ({ healthLeft }) => healthLeft),
+      "get through": percent(part(here, ({ hasBeaten }) => hasBeaten)),
+      "minutes if through": round(
+        mean(through.map(({ steps }) => steps / 3600)),
+        1,
+      ),
+      "gold if through": round(mean(through.map(({ gold }) => gold))),
+    }
+  })
+  print(title, rows)
+}
+
 const summary = (list) => ({
   won: percent(part(list, didWin)),
   "at the boss": percent(part(list, ({ isAtBoss }) => isAtBoss)),
@@ -321,11 +352,39 @@ if (isWanted("legacies")) {
         .map((win) => (win === Infinity ? `over ${MOST_HEIRS}` : win))
         .join(", ")}. In the middle: ${middle(wins)}.`,
     )
+    const deepest = legacies.map((heirs) =>
+      BOSSES.map((_, at) => {
+        const heir = heirs.findIndex((run) =>
+          run.legs.some((leg) => leg.part === at && leg.hasBeaten),
+        )
+        return heir < 0 ? Infinity : heir + 1
+      }),
+    )
+    console.log(
+      `First past each lord, in the middle: ${BOSSES.map((room, at) => `${room} with heir ${middle(deepest.map((l) => l[at]))}`).join(", ")}.`,
+    )
+    printParts(`${level}: part after part`, legacies.flat())
     const fights = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
     const seconds = fights.map((run) => Math.round(run.bossSteps / 60))
     console.log(
       `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )
+  }
+}
+
+if (isWanted("parts")) {
+  for (const spent of [0, 700, 1800, 4000]) {
+    const list = (await playAll(runs(40, { spent }))).flat()
+    printParts(`Part after part, with ${spent} gold spent`, list)
+    console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
+  }
+  // Whoever sets out deeper has a family that has been there.
+  for (const spent of [700, 1800]) {
+    for (let first = 1; first < BOSSES.length; first += 1) {
+      const setting = { spent, part: first }
+      const list = (await playAll(runs(30, setting))).flat()
+      printParts(`Straight into part ${first + 1}, with ${spent} spent`, list)
+    }
   }
 }
 
