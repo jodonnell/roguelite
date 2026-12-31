@@ -144,6 +144,22 @@ describe("a foe on the boat", () => {
     expect(others.filter((one) => one.health < 1000).length).toBeGreaterThan(1)
   })
 
+  it("leaves all that it hit dazed for a moment", () => {
+    const run = start()
+    const foe = add(run, "candleback", 200)
+    land(run)
+    const other = add(run, "candleback", 420)
+    foe.stunSteps = 0
+    other.stunSteps = 0
+    run.hero.safeSteps = 10_000
+    play(run, { attack: true }, 1)
+    playUntil(run, isTossing)
+    playUntil(run, (now) => !isTossing(now))
+    play(run, {}, 35)
+    expect(foe.stunSteps).toBeGreaterThan(0)
+    expect(other.stunSteps).toBeGreaterThan(0)
+  })
+
   it("is slammed down close by while down is held", () => {
     const run = start()
     const foe = add(run, "candleback", 200)

@@ -79,7 +79,7 @@ const TORN_AT = 330
 const TORN_AFTER = 30
 
 const CATCH_PART = 0.5
-const CRASH_PART = 2.3
+const CRASH_PART = 2.1
 const CRASH_AROUND = 60
 const TOSS_GRAVITY = 1.1
 const THROW = { vx: 25, vy: -6 }
@@ -88,6 +88,8 @@ const SLAM = { vx: 16, vy: 5 }
 const TOSS_STEPS = 70
 /** For so long it harms nobody after it has come down. */
 const DAZED_STEPS = 12
+/** And for so long all that were in it do nothing. */
+const STARS_STEPS = 48
 
 /** From this weight on, a foe stays where it is. */
 const HEAVY = 5
@@ -259,6 +261,12 @@ const hook = (state: AnglerKnack, run: Run, foe: Foe) => {
   tell(run, "catch", 0.2, foe)
 }
 
+/** The boss and its like don't mind. */
+const daze = (foe: Foe) => {
+  if (kindOf(foe.kind).weight >= HEAVY) return
+  foe.stunSteps = Math.max(foe.stunSteps, STARS_STEPS)
+}
+
 const boxAround = (x: number, y: number, size: number): Box => ({
   left: x - size / 2,
   right: x + size / 2,
@@ -317,6 +325,7 @@ const crash = (state: AnglerKnack, run: Run, toss: Toss, foe: Foe) => {
   const way: Direction = toss.vx < 0 ? -1 : 1
   hurtFoe(run, foe, run.stats.damage * CRASH_PART, way, "knack")
   foe.safeSteps = DAZED_STEPS
+  daze(foe)
 }
 
 const bowlOver = (run: Run, toss: Toss, foe: Foe, around: number) => {
@@ -334,7 +343,9 @@ const bowlOver = (run: Run, toss: Toss, foe: Foe, around: number) => {
     if (!boxesOf(other).some((met) => overlaps(box, met))) continue
     toss.hits.push(other.id)
     const way: Direction = toss.vx < 0 ? -1 : 1
+    const { health } = other
     hurtFoe(run, other, run.stats.damage * CRASH_PART, way, "knack")
+    if (other.health < health) daze(other)
   }
   for (const prop of room.props) {
     if (toss.hits.includes(prop.id) || !overlaps(box, boxOfProp(prop))) continue
