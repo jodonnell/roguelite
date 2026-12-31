@@ -1,6 +1,7 @@
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { mightOf } from "./finds/harm"
+import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
 import { blowStats } from "./hero"
 import { hurtFoe } from "./hurt"
@@ -180,7 +181,8 @@ export const blowOn = (
   const isBehind = stats.backstab > 0 && direction === foe.facing
   if (isBehind) pick(run, foe)
   const patience = hero.meantSteps > 0 ? stats.patience : 0
-  return damage * (1 + patience) * (1 + (isBehind ? stats.backstab : 0))
+  const all = damage * (1 + patience) * (1 + (isBehind ? stats.backstab : 0))
+  return strengthen(run, foe, all)
 }
 
 export const stepTricks = (run: Run) => {

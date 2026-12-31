@@ -68,6 +68,10 @@ Played by the bots, with upgrades for 1800 gold:
 - `test/sim/rooms/getThrough.ts`: the search for a way through a trap room lets who comes in from above land first. It took the magpie for
   stuck in "Soup of the Day", as it ran off the ledge before it stood on it.
 
+- `test/sim/rooms/tries.ts`: main now tries jumps in one place, for the slowest hero, and `claude/styles` tries them for each hero that has a
+  hard time getting around. Joined, it takes the stats of who tries. **The other styles meet the same clash: take these files from here.**
+- `src/draw/hud/coach.ts`: the first castle teaches how to fight now, so a hero's own words for its attack are only on the pause page.
+
 "The music leaves no gaps when frames are slow" failed once at GitHub (a gap of 1.05 seconds, where 1 is allowed). It passes 6 times of 6
 here, and fails on `claude/slow-music` too, so I take it for a slow machine. I left it as it is.
 

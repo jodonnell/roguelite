@@ -35,13 +35,27 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  *      a great thing behind all else, which is as large as the box around all of its
  *      marks. Two of them, in opposite corners, are enough. See src/draw/glass/.
  *
+ *   &  whoever lives here, in a nook
+ *
  *   %  a part of the room that isn't there, for an L or a ring: whole screens
  *
  * Each side of each screen can have a door, where the room ends there. One that
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-export type Kind = "start" | "hall" | "treasure" | "trap" | "boss"
+export type Kind =
+  | "start"
+  | "hall"
+  | "treasure"
+  | "trap"
+  | "boss"
+  /** It is there only if somebody lives in it now: see `src/sim/folk/`. */
+  | "nook"
+  /** Only for the first heir of the family: see `firstCastle.ts`. */
+  | "first"
+
+/** The mark of whoever lives in a nook. */
+export const GUEST_MARK = "&"
 
 type Words = Readonly<Record<string, string>>
 /** A picture, and what marks of its own in it are to be drawn as. */
@@ -61,6 +75,8 @@ export type RoomTemplate = Picture &
     tale?: string
     /** Which piece of furniture each number in the picture is. */
     furniture?: Readonly<Record<number, FurnitureName>>
+    /** Whether a weapon is always there to be taken. */
+    hasWeapon?: boolean
     /** What the castle itself does in it: see `src/sim/traps/`. */
     traps?: readonly TrapPlan[]
   }>
@@ -80,7 +96,7 @@ export type Screen = Readonly<{ column: number; row: number }>
 export type Door = Readonly<{ side: Side; screen: Screen; box: Box }>
 
 /** A platform that is drawn as what it says, in cells. */
-export type Ledge = Readonly<{
+type Ledge = Readonly<{
   word: string
   column: number
   row: number
