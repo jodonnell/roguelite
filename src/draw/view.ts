@@ -7,6 +7,7 @@ import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
+import { createFolkView } from "./folk"
 import { createFoesView } from "./foes"
 import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
@@ -55,6 +56,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const things = createThingsView()
   const roomName = createRoomName()
   const trade = createTradeView(hands)
+  const folk = createFolkView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
@@ -80,6 +82,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     stands,
     things,
     trade,
+    folk,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
@@ -93,6 +96,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       step: (now) => effects.step(now, camera.at(1)),
       draw: (_run, alpha) => effects.draw(alpha),
     },
+    { view: folk.words },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({ children: [hud.view, story.view] })
@@ -148,7 +152,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.visible = edge.alpha > 0
       }
       showCursor(
-        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+        screen.name !== "run" ||
+          screen.isPaused ||
+          !!screen.run.finds.offer ||
+          !!screen.run.folk.talk,
       )
       screens.draw(game, seconds)
     },

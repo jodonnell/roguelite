@@ -16,7 +16,7 @@ const POKED_WITHIN = 110
 const POKED_STEPS = 100
 
 /** Whoever the hero is near enough to talk to, if up is for nothing else there. */
-const guestNear = (run: Run): Guest | undefined => {
+export const guestNear = (run: Run): Guest | undefined => {
   const { hero, at, folk } = run
   if (!hero.isGrounded || canOpen(run) || standNear(run)) return undefined
   const isNear = ({ room, x, y }: Guest) =>

@@ -1,15 +1,6 @@
-import type { FolkName } from "@/src/sim/folk"
+import { folkLooks } from "../folk/index"
 import type { Shows } from "./show"
 
-/** The light that each of them throws. None is red. */
-const COLORS: Readonly<Record<FolkName, readonly string[]>> = {
-  bristow: ["#ffb45e", "#ffe0a0", "#c8783c"],
-  eft: ["#4fd8c4", "#c8fff0", "#2a8fa0"],
-  ajar: ["#6ea8ff", "#ffe09a", "#3c6ec8"],
-  husband: ["#ffd978", "#fff2c8", "#b08a3c"],
-  selvage: ["#c69aff", "#ffc4f0", "#7a4fc8"],
-  nearly: ["#b07aff", "#ffe38a", "#e8e0f4"],
-}
 const GIFT = ["#ffe9a0", "#fff7dc", "#ffc84a"]
 
 /** What comes of talking to somebody. The talk itself is in `src/draw/folk/`. */
@@ -17,7 +8,7 @@ export const folk = {
   folk({ x, y, folk: name, what, gold, health }, tools) {
     const { burst, ring, glow } = tools
     const at = { x, y }
-    const colors = COLORS[name]
+    const colors = folkLooks[name].colors
     if (what === "keepsake") {
       for (const reach of [120, 220, 340]) ring(at, reach, GIFT)
       glow(at, 420, GIFT[0])

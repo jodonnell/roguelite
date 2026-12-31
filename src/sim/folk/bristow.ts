@@ -137,7 +137,7 @@ export const bristow: Folk = {
   offers(run, guest) {
     if (guest.state !== "") return null
     const { what } = WARES[guest.counts.ware]
-    return deal(run, guest, `This is ${what}. For you, ${priceNow(guest)}.`)
+    return deal(run, guest, `I have ${what}. For you, ${priceNow(guest)}.`)
   },
   answers(run, guest, id) {
     const { counts } = guest

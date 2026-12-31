@@ -15,7 +15,11 @@ const CHOICE_SETTLES = 16
 const SAFE_STEPS = 45
 
 /** It is always the first, so that nobody takes anything who only presses on. */
-const LEAVE: Choice = { id: "leave", word: "Walk on", does: "" }
+const LEAVE: Choice = {
+  id: "leave",
+  word: "Walk on",
+  does: "It costs nothing.",
+}
 
 const show = (run: Run, guest: Guest, { lines, choices = [] }: Saying) => {
   run.folk.talk = {

@@ -6,7 +6,7 @@ import { say } from "./say"
 
 export const JARS = ["left", "middle", "right"] as const
 /** How far each jar stands from him, and where its gold comes out. */
-const JARS_FROM = [-560, -400, -240] as const
+export const JARS_FROM = [-560, -400, -240] as const
 const GOLD = 45
 
 /** What a label says: that the gold is in a jar, or that it isn't. */
