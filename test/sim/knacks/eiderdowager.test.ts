@@ -76,6 +76,17 @@ describe("a knack", () => {
     playUntil(run, () => her.health < health, {}, 200)
   })
 
+  it("fills her up with her own pillow, if it is the bell", () => {
+    const { run, her } = facing("bellguard")
+    begin(her, "pillows")
+    const isNear = ({ shots, hero }: Run) =>
+      shots.some(({ x, y }) => Math.hypot(x - hero.x, y - hero.y + 40) < 150)
+    playUntil(run, isNear, {}, 300)
+    run.hero.safeSteps = 0
+    playUntil(run, () => her.attack === "stuffed", { spell: true }, 120)
+    expect(her.mood).toBe("rest")
+  })
+
   it("holds her on a thread, but doesn't move her, if it is the yarn", () => {
     const { run, her } = facing("grandmother")
     const yarn = run.hero.knack as Yarn

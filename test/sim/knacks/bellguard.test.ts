@@ -331,7 +331,9 @@ describe("what he rings by moving", () => {
 
   it("bowls over nobody who strikes just then, nor anyone as heavy as the boss", () => {
     expect(whatOf(slideAt("strike").events)).toContain("knocked")
-    expect(whatOf(slideAt("idle", "X").events)).toContain("knocked")
+    const { foe, events } = slideAt("idle", "X")
+    expect(whatOf(events)).not.toContain("bowled")
+    expect(foe.stunSteps).toBe(0)
   })
 
   it("is thrown up again by what rings under him, also by spikes", () => {

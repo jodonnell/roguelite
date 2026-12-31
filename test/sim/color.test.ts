@@ -10,10 +10,11 @@ const roomOf = (run: Run) => run.rooms[run.at]
 const inRoom = (isIt: (foes: number) => boolean, color = 0, seed = 1): Run => {
   const run = newRun({ color, seed })
   const room = run.rooms.findIndex(
-    ({ foes }, i) =>
+    ({ foes, siege }, i) =>
       i !== run.castle.boss &&
       i !== run.at &&
       isIt(foes.length) &&
+      !siege &&
       // No more of them come while they fall.
       !foes.some(({ kind }) => kindOf(kind).splitsInto),
   )
