@@ -2,6 +2,85 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 3, at 39ac8ccf
+
+A short round, for the knacks of the heroes and the painted characters. The quirks came in while I wrote, and wait for the next one.
+
+**How it is now.** Every hero now asks for something else, and one sees it within three seconds. That is the greatest step since I started.
+But the miller wins far more often than any other, so for who wants to win there is one hero.
+
+**Must not be lost**
+- The witch's garden: the line of beads says where the fireflies will fly, and the lights go off between two flowers.
+- The thread of the grandmother, bright even in the darkest room, and the thief who runs off with a foe's brow.
+- The painted witch, magpie and candleback. They look like the window that the rooms were always painted as.
+
+**Is every hero really played differently?** Yes. The witch prepares a place, the miller plays around his clouds, the grandmother ties foes together, the magpie
+goes through them, and the bellguard waits for the blow. A clip of four: [knacks.mp4](../shots/critic/knacks.mp4).
+**Which button is never needed?** V, for the miller. He won 26 of 37 boss fights without it, and 31 of 37 with it. The witch won 3 of 38 without
+and 10 of 38 with it.
+
+Boss fights won by a decent player who comes in unhurt:
+
+| Hero | 700 gold spent | 2500 gold spent | Never won, in both together |
+| --- | --- | --- | --- |
+| Miller | 27 of 48 | 31 of 37 | |
+| Bellguard | 11 of 52 | 20 of 38 | |
+| Magpie | 13 of 49 | 12 of 37 | Tollcrab, 0 of 28 |
+| Grandmother | 8 of 50 | 10 of 37 | Tollcrab, 0 of 30 |
+| Foxglove witch | 3 of 51 | 10 of 38 | Organ pair, 0 of 30 |
+
+### Findings, the most worth it first
+
+**1. "I take the miller, he just wins."** (small)
+- **See it:** the table. In the browser, seed 41, the first heir of the family was a miller. He won with nothing bought, and with that the game's goal was reached in five minutes.
+- **Why:** who is offered a miller has no reason to look at the others, and all their new knacks go unplayed. The first win should be the family's, not the card's.
+- **What I'd do:** his plunge does 1.4 times his damage, the bellguard's 1.2, and he has the hardest blow as well. I tried out three things, 80 fights each, with 700 gold:
+
+  | As it is | Health 100 instead of 130 | Plunge 1 instead of 1.4 | Both |
+  | --- | --- | --- | --- |
+  | 56 won | 40 won | 26 won | 11 won |
+
+  So the plunge at 1, and nothing else: that puts him next to the magpie and still first. His swing, which the user approved, stays as it is. **For the user to judge**, as the plunge is part of how he feels.
+- **Touches:** `src/sim/heroes/miller.ts`, one number.
+
+**2. "With her I needn't even try this boss."** (middling)
+- **See it:** the last column of the table. My bot uses the needle and the seeds in a plain way, so a person will do better. But 0 of 30 is a wall.
+- **Why:** which boss is up there is luck, and so are the three heirs. Together they can make a run that is lost at the door.
+- **What I'd do:** first look at why, with one fight each: the grandmother and the magpie at the Tollcrab (it is open to blows only for moments, and my guess is that both do too little in one), the
+  witch at the pair (my guess: they come from both sides, and her garden is for one place). Then give the knack a way in: a needle that holds in the shell, a theft that opens it, a flower that catches a note.
+- **Touches:** `src/sim/heroes/knacks/`, `src/sim/foes/tollcrab.ts`, `src/sim/foes/treble.ts`.
+
+**3. "What is there to see in here?"** (middling)
+- **See it:** Supper for One (`giantTable`), seed 82, the grandmother. One comes in at the bottom, fights for half a minute on a bare floor in front of dark boards, and sees legs of a table.
+  It is the darkest picture of all my rounds (20 of 255 in the middle). The supper, with its jelly, cake and candles, is two screens further up.
+  ![Under the table](../shots/critic/under-the-table.jpg)
+- **Why:** the lower doors lead here, and nothing on that floor is worth a fight: no furniture, and one color. It is the "box" that the user doesn't want.
+- **What I'd do:** let the supper reach the floor: a dropped spoon to stand on, crumbs, the giant's slippers and the hem of a cloth to climb. And let light fall through
+  the cloth, so that one sees that there is a feast above. Look at it after `claude/depth`, which brings light into rooms.
+- **Touches:** `src/sim/rooms/giantTable.ts`, its drawing, and a piece of furniture.
+
+**4. "Which of them is from this game?"** (large)
+- **See it:** any fight with a candleback and a sloshpot. One is painted, with eyes that glow, the other is flat, with white cartoon eyes.
+  ![Painted and flat](../shots/critic/painted-and-flat.jpg)
+- **Why:** each looks good by itself. Together the flat ones look unfinished, and there are more of them.
+- **What I'd do:** first those that are met most: sloshpot, biter, puddlewick, omnibus. The other two heroes before that, as one of the three on the page of heirs is nearly always flat now.
+- **Touches:** `src/draw/foes/`, `src/draw/heroes/`, after `docs/art/standard.md`. If a session is on it already, take this as the order.
+
+**5. "How do I dash?"** (small)
+- **See it:** in the first run, the hint at the top shows V until V was used, and only then the dash. In a bellguard's run it still said "Duck into the bell, just before a blow" after two and a half minutes.
+- **Why:** the dash is worth twice the wins (round 2), and whoever doesn't dare to try the bell never hears of it. V is the harder one to understand.
+- **What I'd do:** the dash first, then V, and V when the first foe is near, as most knacks do nothing without one.
+- **Touches:** `src/draw/hud/coach.ts`. `claude/first-run` teaches moves in windows. The order in its hints is the same, so check it there.
+
+### The findings of round 2
+
+All six are still there, as nothing for them has come in yet: Take It Back (1), what a spell does (2), halls without danger (3), words in the fight (4), cakes on spikes (5) and the
+gate on the map (6). In 24 more runs of a bot, 2 heirs fell before the boss.
+
+**How I played.** Films of all five heroes in the browser, 3 runs of a family there, and 30 runs and about 940 boss fights of a bot in the rules alone. It plays the bell and the theft as well as a decent
+player might. For the seeds, the flour and the needle I gave it plain habits, and it never uses the turning stone: so the miller is rather better than the table says.
+**For the user to judge:** how each knack feels in the hand.
+
 ## Round 2, at e69e01c
 
 **How it is now.** The fights have got the peaks that they lacked: a locked room with its waves is the best minute of a run, and champions are
