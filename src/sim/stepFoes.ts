@@ -1,4 +1,4 @@
-import { boxOf, createBody, moveBody } from "./body"
+import { type Box, boxOf, createBody, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
@@ -10,6 +10,19 @@ const STUN_BRAKING = 0.86
 
 const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
+
+/** All of it that a blow can meet: its body, and what it has beside it. */
+export const boxesOf = (foe: Foe): Box[] => {
+  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  return [boxOf(foe), ...parts.map(({ box }) => box)]
+}
+
+/** All of it that hurts now who touches it, if its touch does harm at all. */
+export const harmsOf = (foe: Foe): Box[] => {
+  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const harmful = parts.filter(({ hurts }) => hurts)
+  return [boxOf(foe), ...harmful.map(({ box }) => box)]
+}
 
 export const foeByMark = (mark: string): FoeName | undefined =>
   names.find((name) => kindOf(name).mark === mark)

@@ -14,7 +14,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createBot, type LevelName, LEVELS } from "./bot"
 
@@ -65,7 +65,9 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 const culpritOf = (run: Run, damage: number): string => {
   const box = boxOf(run.hero)
   const foe = run.rooms[run.at].foes.find(
-    (one) => kindOf(one.kind).touch === damage && overlaps(box, boxOf(one)),
+    (one) =>
+      kindOf(one.kind).touch === damage &&
+      harmsOf(one).some((harm) => overlaps(box, harm)),
   )
   if (foe) return foe.kind
   const still = run.shots.find(

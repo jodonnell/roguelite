@@ -8,6 +8,7 @@ import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
+import { boxesOf } from "./stepFoes"
 import { cutShots } from "./stepShots"
 
 /** A swing also gets what is just over the head, and close behind the hand. */
@@ -66,10 +67,10 @@ const hitIn = (
 ): boolean => {
   const { hero } = run
   const { foes, props } = run.rooms[run.at]
-  const isMet = (id: number, other: Box) =>
-    !hero.struck.includes(id) && overlaps(box, other)
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
-  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
+  const isMet = (id: number, boxes: readonly Box[]) =>
+    !hero.struck.includes(id) && boxes.some((other) => overlaps(box, other))
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
     hurtFoe(run, foe, damage, wayTo(foe))

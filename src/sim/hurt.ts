@@ -6,7 +6,7 @@ import { startMove } from "./hero"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { Run } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, harmsOf, kindOf } from "./stepFoes"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -148,7 +148,8 @@ const fine = (run: Run, foe: Foe, part: number) => {
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.safeSteps > 0 || !overlaps(box, boxOf(foe))) continue
+    if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
+      continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
     if (isHarmless?.(foe)) continue
     const { health } = run.hero

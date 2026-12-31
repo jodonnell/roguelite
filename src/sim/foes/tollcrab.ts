@@ -10,6 +10,7 @@ import {
   wayToHero,
 } from "./foe"
 import { ATTACKS } from "./tollcrabAttacks"
+import { clawsOf } from "./tollcrabClaws"
 
 /** How it is after each crack. */
 type Phase = Readonly<{
@@ -103,6 +104,7 @@ export const tollcrab: FoeKind = {
   gold: 220,
   isBoss: true,
   pace: paceOf,
+  parts: clawsOf,
   guards({ mood, attack, y, height }, { hero }) {
     // While it moves, or cracks, it has its bell pulled down over all of it.
     if (mood === "idle" || attack === "crack") return true

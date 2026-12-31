@@ -2,6 +2,7 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { CLAW_REACH } from "./tollcrabClaws"
 import { FOE_GRAVITY, type Foe, turnToHero } from "./foe"
 
 type Attack = Readonly<{
@@ -35,6 +36,8 @@ const CHIP_FLIGHT = 74
 
 const KNELL_SIZE = 330
 const KNELL_STEPS = 18
+
+const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
 const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
@@ -156,12 +159,17 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       return false
     },
   },
-  /** Runs straight into the far wall. Jump over it, then hit it. */
+  /**
+   * Runs straight into the far wall, claw first, and the claw gets stuck in it.
+   * Jump over it, then hit it.
+   */
   scuttle: {
     windupSteps: 42,
     restSteps: 84,
     strike(foe, run) {
-      if (foe.moodSteps > 2 && foe.hitWall) {
+      const wall = foe.facing > 0 ? (gridOf(run)[0].length - 1) * CELL : CELL
+      const left = (wall - foe.x) * foe.facing - CLAW_REACH
+      if (left <= 0 || (foe.moodSteps > 2 && foe.hitWall)) {
         foe.vx = 0
         thud(foe, run)
         return true

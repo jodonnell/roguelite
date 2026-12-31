@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
+import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
-import { hurtFoe } from "@/src/sim/hurt"
+import { heroes } from "@/src/sim/heroes"
+import { hurtFoe, touchFoes } from "@/src/sim/hurt"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
@@ -334,6 +337,121 @@ describe("the tollcrab", () => {
     boss.attack = "peal"
     hurtFoe(run, boss, 1, 1)
     expect(boss.mood).toBe("windup")
+  })
+
+  /** The claw that is farthest out, on the side that it faces or behind. */
+  const clawOf = (boss: Foe, way: 1 | -1) => {
+    const claws = clawsOf(boss).map(({ box, hurts }) => ({
+      ...box,
+      hurts,
+      x: (box.left + box.right) / 2,
+    }))
+    const [claw] = claws.sort((a, b) => (b.x - a.x) * boss.facing * way)
+    return claw
+  }
+  /** The boss as it is in this mood, in the middle of the room. */
+  const poseIn = (run: Run, mood: Foe["mood"], attack: string, steps = 30) => {
+    const boss = bossOf(run)
+    boss.x = (ROOM_COLUMNS * CELL) / 2
+    return Object.assign(boss, { mood, attack, moodSteps: steps, vx: 0 })
+  }
+  /** Puts the hero where a claw is, but clear of the body. */
+  const putAt = (run: Run, claw: ReturnType<typeof clawOf>) => {
+    const boss = bossOf(run)
+    const { hero } = run
+    const isRight = claw.x > boss.x
+    const edge = isRight ? claw.right : claw.left
+    const x = edge + (isRight ? 1 : -1) * (hero.width / 2 - 10)
+    Object.assign(hero, { x, y: boss.y, vx: 0, vy: 0, safeSteps: 0 })
+    expect(overlaps(boxOf(hero), boxOf(boss))).toBe(false)
+  }
+
+  it("has claws that reach out beside its body, one on each side", () => {
+    const boss = poseIn(atBoss(), "idle", "")
+    const body = boxOf(boss)
+    expect(clawsOf(boss)).toHaveLength(2)
+    expect(clawOf(boss, 1).left).toBeLessThan(body.left)
+    expect(clawOf(boss, -1).right).toBeGreaterThan(body.right)
+  })
+
+  it("hurts with a claw in a strike, and with none that only hangs there", () => {
+    const touch = (mood: Foe["mood"], attack: string) => {
+      const run = atBoss()
+      const boss = poseIn(run, mood, attack, 10)
+      putAt(run, clawOf(boss, 1))
+      touchFoes(run)
+      return run.stats.health - run.hero.health
+    }
+    expect(touch("strike", "scuttle")).toBeGreaterThan(0)
+    expect(touch("idle", "")).toBe(0)
+    expect(touch("windup", "scuttle")).toBe(0)
+    expect(touch("rest", "scuttle")).toBe(0)
+  })
+
+  it("is hurt by a blow at a claw that is stretched out", () => {
+    const run = atBoss()
+    const boss = poseIn(run, "rest", "scuttle", 1)
+    const claw = clawOf(boss, 1)
+    const { hero, stats } = run
+    // The body is out of reach from here, and the claw isn't.
+    const x = claw.left - stats.reach + 20
+    Object.assign(hero, { x, y: boss.y, facing: 1 })
+    expect(x + stats.reach).toBeLessThan(boxOf(boss).left)
+    playUntil(run, () => boss.health < tollcrab.health, { attack: true }, 30)
+  })
+
+  it("takes a blow that meets its body and a claw only once", () => {
+    const run = atBoss()
+    const boss = poseIn(run, "rest", "scuttle", 1)
+    const { hero, stats } = run
+    Object.assign(hero, { x: boxOf(boss).left - 30, y: boss.y, facing: 1 })
+    hero.safeSteps = 100
+    const events = play(run, { attack: true }, 25)
+    expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(1)
+    expect(boss.health).toBe(tollcrab.health - stats.damage)
+  })
+
+  it("gets a claw stuck in the wall that it runs into", () => {
+    const run = atBoss()
+    const boss = beginIn(run, "scuttle")
+    run.hero.x = 3 * CELL
+    boss.facing = -1
+    watch(run, 1, () => {})
+    while (boss.mood !== "rest") watch(run, 1, () => {})
+    const claw = clawOf(boss, 1)
+    // Its tip is in the wall, and all the rest can be got at.
+    expect(claw.left).toBeLessThanOrEqual(CELL)
+    expect(claw.right).toBeGreaterThan(CELL)
+    expect(boxOf(boss).left - CELL).toBeGreaterThan(run.hero.width)
+  })
+
+  it("can be jumped over as it scuttles, claws and all, by each hero", () => {
+    for (const { stats } of Object.values(heroes)) {
+      const isCleared = (wait: number) => {
+        const run = atBoss()
+        Object.assign(run, { stats })
+        const boss = beginIn(run, "scuttle")
+        boss.facing = -1
+        Object.assign(run.hero, { x: 5 * CELL, health: stats.health })
+        playUntil(run, () => boss.mood === "strike")
+        play(run, {}, wait)
+        play(run, { jump: true, right: true }, 60)
+        return run.hero.health === stats.health && run.hero.x > boss.x
+      }
+      const waits = Array.from({ length: 50 }, (_, wait) => wait)
+      // There is more than one right moment.
+      expect(waits.filter(isCleared).length).toBeGreaterThan(3)
+    }
+  })
+
+  it("pulls its claws in when it hums", () => {
+    const boss = poseIn(atBoss(), "strike", "shrug")
+    const body = boxOf(boss)
+    for (const { box, hurts } of clawsOf(boss)) {
+      expect(hurts).toBe(false)
+      expect(box.left).toBeGreaterThanOrEqual(body.left)
+      expect(box.right).toBeLessThanOrEqual(body.right)
+    }
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {

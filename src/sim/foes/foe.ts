@@ -1,4 +1,4 @@
-import type { Body, Direction } from "@/src/sim/body"
+import type { Body, Box, Direction } from "@/src/sim/body"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -45,6 +45,13 @@ export type Foe = Body & {
   hitWall: boolean
 }
 
+/** Something beside its body that belongs to it, such as a claw. */
+export type Part = Readonly<{
+  box: Box
+  /** Whether it hurts now who touches it. A blow at it always hurts the foe. */
+  hurts: boolean
+}>
+
 /** One kind of foe. Speeds are in pixels per step. */
 export type FoeKind = Readonly<{
   name: string
@@ -57,6 +64,8 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** What it has beside its body now, by its mood, its attack and its steps. */
+  parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */

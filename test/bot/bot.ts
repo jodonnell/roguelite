@@ -6,7 +6,7 @@ import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
 import { type Side, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { doorAt, type Ways, waysThrough } from "./ways"
@@ -264,7 +264,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     if (!isLeft || isBossRoom()) {
       for (const { id } of foes) {
         const seen = sight.foes.find((foe) => foe.id === id)
-        if (seen) spotsAt(goals, boxOf(seen))
+        for (const box of seen ? boxesOf(seen) : []) spotsAt(goals, box)
       }
     }
     if (goals.size === 0) {
@@ -314,7 +314,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       let hasHit = false
       const sight = seen[Math.min(t, seen.length - 1)]
       for (const foe of sight?.foes ?? []) {
-        if (hero.struck.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+        if (hero.struck.includes(foe.id)) continue
+        if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
         hero.struck.push(foe.id)
         hasHit = true
         const kind = kindOf(foe.kind)
@@ -376,7 +377,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         for (const foe of sight?.foes ?? []) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
-          if (isHarmless?.(foe) || !overlaps(box, boxOf(foe))) continue
+          if (isHarmless?.(foe)) continue
+          if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
           hurt(touch)
           break
         }

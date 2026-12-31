@@ -4,6 +4,7 @@ import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
@@ -54,7 +55,9 @@ const seekFoe = (run: Run, shot: Shot) => {
 /** Tells whether it hit something. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
-  const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
+  const foe = foes.find((one) =>
+    boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
+  )
   if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
   return !!foe
 }
