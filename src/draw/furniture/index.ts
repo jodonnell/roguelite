@@ -25,6 +25,7 @@ import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
+import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
@@ -107,6 +108,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   ham,
   drum,
   flatIron,
+  greatScales,
   hatStack,
   honeyPlug,
   inkNib,

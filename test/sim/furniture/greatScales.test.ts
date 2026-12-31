@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest"
+import { ouncesIn, panX, panY } from "@/src/sim/foes/hundredwightHeft"
+import { greatScales } from "@/src/sim/furniture/greatScales"
+import { CELL } from "@/src/sim/grid"
+import { launch } from "@/src/sim/shots"
+import { play } from "../play"
+import {
+  facingHim,
+  freeSide,
+  him,
+  holdOver,
+  plungeInto,
+  scalesOf,
+} from "../foes/weighing"
+
+const whatIsTold = (events: ReturnType<typeof play>) =>
+  events.flatMap((event) => (event.type === "furniture" ? [event.what] : []))
+
+describe("the great scales", () => {
+  it("hang down where he is, and up where he isn't", () => {
+    const run = facingHim()
+    const scales = scalesOf(run)
+    const free = freeSide(run)
+    expect(panY(scales, free)).toBeLessThan(him(run).y - 4 * CELL)
+  })
+
+  it("only dip if somebody drops in", () => {
+    const run = facingHim()
+    const side = freeSide(run)
+    holdOver(run, side, CELL)
+    const events = play(run, {}, 40, () => run.hero.isGrounded)
+    expect(whatIsTold(events)).toEqual(["dips"])
+    expect(him(run).y).toBe(scalesOf(run).homeY)
+  })
+
+  it("carry the hero down with them after a plunge, and back up again", () => {
+    const run = facingHim()
+    const side = freeSide(run)
+    const events = plungeInto(run, side, 3 * CELL)
+    expect(whatIsTold(events)).toEqual(["slams"])
+    const from = run.hero.y
+    play(run, {}, 10)
+    expect(run.hero.y).toBeGreaterThan(from + 2 * CELL)
+    expect(run.hero.y).toBeCloseTo(panY(scalesOf(run), side))
+  })
+
+  it("carry the door of the doorward, which weighs as well", () => {
+    const run = facingHim(0, "doorward")
+    const side = freeSide(run)
+    const scales = scalesOf(run)
+    holdOver(run, side, 1)
+    play(run, {}, 5)
+    play(run, { spell: true }, 5)
+    const { knack } = run.hero
+    const door = knack?.of === "doorward" ? knack.door : null
+    expect(door?.y).toBeCloseTo(panY(scales, side))
+    plungeInto(run, side, 3 * CELL)
+    play(run, {}, 10)
+    expect(door?.y).toBeCloseTo(panY(scales, side))
+  })
+
+  it("carry the little weights, which hurt nobody there", () => {
+    const run = facingHim()
+    const side = freeSide(run)
+    const scales = scalesOf(run)
+    launch(run, {
+      look: "ounce",
+      size: 40,
+      damage: 10,
+      gravity: 0.5,
+      x: panX(scales, side),
+      y: panY(scales, side) - CELL,
+      vx: 0,
+      vy: 1,
+    })
+    play(run, {}, 40)
+    expect(ouncesIn(run, side)).toHaveLength(1)
+    holdOver(run, side, 1)
+    play(run, {}, 20)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("are worth coming down in only where he isn't", () => {
+    const run = facingHim()
+    const scales = scalesOf(run)
+    const [spot] = greatScales.asks?.(scales, run) ?? []
+    const middle = (spot.left + spot.right) / 2
+    expect(middle).toBe(panX(scales, freeSide(run)))
+  })
+})

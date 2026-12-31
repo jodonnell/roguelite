@@ -32,6 +32,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
     aim: "Huffkin and the Dame take turns. Hit the one that is resting. It feels it.",
   },
+  hundredwight: {
+    fear: "The Hundredwight? Going up. No, wait. Coming down.",
+    worth:
+      "The Hundredwight has never been paid. He took it all in brass weights.",
+    aim: "The Hundredwight sits in one pan. Come down hard in the other. From high up.",
+  },
 }
 /** And of one that he hasn't heard of yet. */
 const RUMOR: Gossip = {

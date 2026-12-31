@@ -7,6 +7,7 @@ import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import type { Heft } from "./hundredwightHeft"
 import type { FoeName } from "./index"
 import type { Mind } from "./tollcrabMind"
 
@@ -86,6 +87,8 @@ export type Foe = Body & {
   wary: string
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
+  /** What the Hundredwight does. It is never changed in place. */
+  heft?: Heft
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
