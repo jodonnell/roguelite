@@ -4,7 +4,6 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
-  RendererType,
   Sprite,
   Texture,
 } from "pixi.js"
@@ -79,8 +78,6 @@ export const createSurface = (name: PlateName): Surface => {
     filter.setFrame(from(corner.x), from(corner.y), scale)
   }
   view.onRender = (renderer: Renderer) => {
-    // Only WebGL can show the glass.
-    if (renderer.type !== RendererType.WEBGL) glass.visible = false
     if (glass.visible) fitScreen(renderer)
   }
 
