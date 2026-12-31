@@ -34,10 +34,10 @@ A bot played the same four castles before and after, with the same outcome. The 
 
 | Castle                                | Before | Now |
 | ------------------------------------- | ------ | --- |
-| Seed 5, bellguard with a storyteller  | 173    | 39  |
-| Seed 21, miller with a great-aunt     | 160    | 39  |
-| Seed 33, foxglove                     | 87     | 31  |
-| Seed 44, magpie, storyteller and jars | 222    | 31  |
+| Seed 5, bellguard with a storyteller  | 173    | 34  |
+| Seed 21, miller with a great-aunt     | 160    | 33  |
+| Seed 33, foxglove                     | 87     | 34  |
+| Seed 44, magpie, storyteller and jars | 222    | 26  |
 
 The bot runs through a castle in 3 to 5 minutes. Somebody who takes longer reads fewer words in a minute.
 
@@ -72,6 +72,7 @@ Then:
 7. "The second wave" and "The hoard is yours!" told what the gates show. They are gone.
 8. Five foes hit at once still have five numbers. Left, as the numbers were asked for.
 9. "... is no more" and the bar of a champion say the same. Left to `claude/moments`.
+   Its own new texts (the name of a boss, the most gold ever, what was just taken) ask for the turn now as well.
 10. The standing books of the book stairs are the brightest thing in their room. Left: they fall on whoever is there.
 
 ## For AGENTS.md
