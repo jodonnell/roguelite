@@ -5,7 +5,8 @@ import { hold } from "../heroes/moves"
 import type { WeaponLook } from "./weapon"
 import { snap } from "./swings"
 
-const PLUM = { deep: "#34144e", high: "#f0b0c8" }
+/** Brown corduroy, worn pale where it lay against the door. */
+const CORD = { deep: "#5a1c4e", high: "#ffe0a0" }
 const CREAM = { deep: "#8a5a88", high: "#fff6d0" }
 const TEAL = { deep: "#143a6e", high: "#b4f8ec" }
 /** Each piece that it grows by is of another cloth. */
@@ -18,11 +19,64 @@ const SHORTEST = 116
 
 const leg = (x: number): Shape => ({
   points: [x - 8, 8, x + 8, 8, x + 9, 26, x + 17, 32, x + 12, 38, x - 7, 38],
-  colors: ["#a86484"],
+  colors: ["#c07444"],
   outer: 4,
-  painted: { ...PLUM, round: 7 },
+  painted: { ...CORD, round: 7 },
 })
 
+/** The long nose that finds everything, and an ear that hears a tin from afar. */
+const headOf = (neck: number, isFull: boolean): Glass => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) => (i % 2 ? value : neck + value))
+  return [
+    {
+      points: at([
+        -14, -14, -4, -36, 16, -43, 34, -34, 44, -17, 62, -11, 64, 7, 44, 16,
+        14, 20, -8, 14,
+      ]),
+      colors: ["#d88a4c", "#f4dcb0"],
+      light: 1.12,
+      outer: 6,
+      inner: 2.6,
+      cut: alongLines(at([4, 24, 30, 0, 70, -6])),
+      painted: {
+        ...CORD,
+        round: 17,
+        strokes: [line(at([30, 10, 46, 8, 60, 2]), 3)],
+      },
+    },
+    {
+      points: ring(neck + 61, -10, 9, 8).slice(0, 24),
+      colors: ["#2c1848"],
+      outer: 3,
+      painted: {
+        deep: "#120828",
+        high: "#a090e0",
+        strokes: [spot(ring(neck + 63, -13, 2.6).slice(0, 24), "#fff6e0")],
+      },
+    },
+    {
+      points: at([-8, -38, 6, -38, 10, -12, 2, 20, -14, 24, -22, 4]),
+      colors: ["#8a4468"],
+      outer: 4,
+      painted: { ...CORD, high: "#f0b0b0", round: 11 },
+    },
+    ...lampEye(
+      {
+        x: neck + 25,
+        y: -21,
+        size: 8,
+        color: "#ffd060",
+        high: "#fffbe0",
+        inward: 1,
+        dark: "#1c0a30",
+      },
+      isFull ? "tired" : "calm",
+    ),
+  ]
+}
+
+const SIZES = 5
 /** So many pieces longer than it was sewn. */
 const dog = (size: number): Glass => {
   const more = size * PIECE
@@ -31,8 +85,8 @@ const dog = (size: number): Glass => {
     {
       // Its tail, by which it is held.
       points: [-34, -13, -22, -15, 2, -7, 24, -14, 24, 8, 0, 7, -24, -5],
-      colors: ["#8c4a78"],
-      painted: { ...PLUM, round: 8 },
+      colors: ["#d88a4c"],
+      painted: { ...CORD, round: 8 },
     },
     leg(26),
     leg(neck - 6),
@@ -71,8 +125,8 @@ const dog = (size: number): Glass => {
     }),
     {
       points: [18, -15, 34, -19, 38, 0, 34, 19, 18, 15, 12, 0],
-      colors: ["#8c4a78"],
-      painted: { ...PLUM, round: 14 },
+      colors: ["#d88a4c"],
+      painted: { ...CORD, round: 14 },
     },
     {
       points: [
@@ -87,87 +141,12 @@ const dog = (size: number): Glass => {
         neck - 18,
         17,
       ],
-      colors: ["#8c4a78"],
-      painted: { ...PLUM, round: 15 },
+      colors: ["#d88a4c"],
+      painted: { ...CORD, round: 15 },
     },
-    {
-      // Its head, and the long nose that finds everything.
-      points: [
-        neck - 6,
-        -16,
-        neck + 8,
-        -30,
-        neck + 26,
-        -28,
-        neck + 42,
-        -12,
-        neck + 60,
-        -7,
-        neck + 62,
-        6,
-        neck + 40,
-        13,
-        neck + 14,
-        14,
-        neck - 4,
-        4,
-      ],
-      colors: ["#8c4a78", "#e8c890"],
-      light: 1.08,
-      outer: 6,
-      inner: 2.6,
-      cut: alongLines([neck + 10, 16, neck + 32, 0, neck + 66, -4]),
-      painted: {
-        ...PLUM,
-        high: "#ffd0c0",
-        round: 14,
-        strokes: [line([neck + 34, 7, neck + 46, 5, neck + 58, 2], 2.6)],
-      },
-    },
-    {
-      points: ring(neck + 59, -5, 7, 6).slice(0, 24),
-      colors: ["#2c1848"],
-      outer: 3,
-      painted: {
-        deep: "#120828",
-        high: "#a090e0",
-        strokes: [spot(ring(neck + 60, -7, 2).slice(0, 24), "#fff6e0")],
-      },
-    },
-    {
-      points: [
-        neck - 2,
-        -26,
-        neck + 9,
-        -27,
-        neck + 13,
-        -8,
-        neck + 6,
-        12,
-        neck - 9,
-        14,
-        neck - 13,
-        0,
-      ],
-      colors: ["#6a3468"],
-      outer: 4,
-      painted: { ...PLUM, round: 9 },
-    },
-    ...lampEye(
-      {
-        x: neck + 24,
-        y: -15,
-        size: 6,
-        color: "#ffd060",
-        high: "#fffbe0",
-        inward: 1,
-        dark: "#1c0a30",
-      },
-      size === SIZES - 1 ? "tired" : "calm",
-    ),
+    ...headOf(neck, size === SIZES - 1),
   ]
 }
-const SIZES = 5
 const dogs = Array.from({ length: SIZES }, (_, size) => ({
   glass: dog(size),
   length: SHORTEST + size * PIECE,

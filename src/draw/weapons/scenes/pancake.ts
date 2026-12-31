@@ -12,7 +12,7 @@ import { cakeGlass } from "./pancakeGlass"
 const SCALE = 0.78
 const COOL = ["#fff0c0", "#ffd070", "#f0b050"]
 const HOT = ["#fff8d0", "#ffc040", "#ff9a30"]
-const HALF_TRAIL = 20
+const HALF_TRAIL = 27
 
 const create = (): Scene => {
   const behind = new Container()
@@ -52,28 +52,26 @@ const create = (): Scene => {
     })
   }
 
-  /** Four slivers on the floor, that close in as it comes down. */
+  /** Two slivers on the floor, that close in as it comes down. */
   const drawMark = (run: Run, alpha: number) => {
     mark.clear()
     const { craft } = run.hero
     if (!landing || craft?.of !== "pancake" || !craft.cake) return
     const { x, y } = landing
     const high = y - placeOf(craft.cake, alpha).y
-    const open = 26 + Math.min(1, high / 420) * 34
+    const open = 30 + Math.min(1, high / 420) * 40
     for (const way of [-1, 1]) {
       mark
         .poly([
           x + way * open,
-          y - 3,
+          y - 2,
+          x + way * (open + 34),
+          y - 24,
           x + way * (open + 26),
-          y - 13,
-          x + way * (open + 20),
-          y - 3,
-          x + way * (open + 26),
-          y + 5,
+          y - 2,
         ])
-        .fill("#ffe27a")
-        .stroke({ color: INK, width: 4, join: "miter" })
+        .fill("#fff0a0")
+        .stroke({ color: INK, width: 5, join: "miter" })
     }
   }
 

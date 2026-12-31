@@ -35,15 +35,20 @@ const pan: Glass = [
   {
     // It is seen from above.
     points: oval(MIDDLE, 0, 42, 42, 16),
-    colors: ["#4a62a8"],
+    colors: ["#6c86c8"],
     outer: 6,
     light: 1.05,
     painted: {
       ...IRON,
       round: 9,
       strokes: [
-        spot(oval(MIDDLE, 0, 31, 31, 16), "#1c1a50", { soft: 2 }),
-        wash([MIDDLE - 18, 14, MIDDLE, 22, MIDDLE + 18, 14], 7, 0.5, "#4a62a8"),
+        spot(oval(MIDDLE, 0, 32, 32, 16), "#151038", { soft: 2 }),
+        wash(
+          [MIDDLE - 20, 12, MIDDLE - 4, 22, MIDDLE + 16, 18],
+          6,
+          0.6,
+          "#5a4a98",
+        ),
         line([MIDDLE + 8, -24, MIDDLE + 21, -14, MIDDLE + 25, 0], 4, {
           paint: "light",
         }),

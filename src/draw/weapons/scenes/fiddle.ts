@@ -15,9 +15,9 @@ const PALE = "#fff8e0"
 const NOTES = ["high", "level", "low"] as const
 const LEAVES_STEPS = 9
 /** Where the tune is seen, over the head, and how far apart its notes are. */
-const OVER = 176
-const APART = 15
-const SPREAD = 26
+const OVER = 186
+const APART = 17
+const SPREAD = 32
 
 type Gone = {
   note: Note
@@ -38,88 +38,106 @@ const pane = (
     .fill({ color, alpha: alpha * 0.92 })
     .stroke({ color: INK, width: 5, join: "miter", alpha })
 
-/** Panes that lean the way the chord goes, each a bit farther than the last. */
+/** How many waves go after each other, how far apart, and how thick they are. */
+const WAVES = 3
+const WAVE_APART = 0.24
+const THICK = 0.13
+/** So many panes to a wave, and how far it bulges the way it goes. */
+const PANES = 5
+const BULGE = 0.16
+
+/** Waves of sound, the first where the chord hits now and the others behind it. */
 const drawChord = (drawing: Graphics, chord: Gone, age: number) => {
+  const { note, facing } = chord
   const part = Math.min(1, age / CHORD_STEPS)
   const left = Math.max(0, age - CHORD_STEPS) / LEAVES_STEPS
-  const { left: x1, right: x2, top, bottom } = chordBox(chord, part)
   const alpha = (1 - left) ** 1.4
-  const colors = [
-    NOTE_COLORS[chord.note],
-    PALE,
-    ...NOTES.map((n) => NOTE_COLORS[n]),
-  ]
-  const isUp = chord.note === "high"
-  /** From 0 to 1 along its way and across it. */
-  const at = (along: number, across: number) =>
-    isUp
-      ? [mix(x1, x2, across), mix(bottom, top, along)]
-      : [
-          chord.facing > 0 ? mix(x1, x2, along) : mix(x2, x1, along),
-          mix(top, bottom, across),
-        ]
-  const lane = (
-    from: number,
-    to: number,
-    count: number,
-    seed: number,
-    flip = 1,
-  ) => {
-    for (let i = 0; i < count; i += 1) {
-      // It thins out from where it came.
-      const start = Math.max(i / count, left)
-      const end = (i + 0.93) / count
-      if (end <= start) continue
-      const point = i === count - 1 ? 1 : end
-      const thin = 1 - left * 0.7
-      const middle = (from + to) / 2
-      const half = ((to - from) / 2) * thin
-      const lean = flip * 0.035
+  const { left: x1, right: x2, top, bottom } = chordBox(chord, 1)
+  const at = (along: number, across: number) => {
+    if (note === "high") return [mix(x1, x2, across), mix(bottom, top, along)]
+    const from = facing > 0 ? x1 : x2
+    const to = facing > 0 ? x2 : x1
+    return [mix(from, to, along), mix(top, bottom, across)]
+  }
+  if (note === "low") {
+    drawFloor(drawing, chord, part, left)
+    return
+  }
+  for (let wave = WAVES - 1; wave >= 0; wave -= 1) {
+    const front = part - wave * WAVE_APART + left * 0.12
+    if (front < 0.06) continue
+    // It opens on its way, up to where it hits.
+    const half = 0.5 * Math.min(1, 0.45 + front) * (1 - left * 0.3)
+    const deep = THICK * (1 - wave * 0.2) * (1 - left * 0.6)
+    for (let i = 0; i < PANES; i += 1) {
+      const edge = (across: number, back: number) => {
+        const aside = across * 2 - 1
+        return at(
+          Math.max(0, front - BULGE * aside ** 2 - back),
+          0.5 + aside * half,
+        )
+      }
+      const [from, to] = [i / PANES, (i + 1) / PANES]
+      // It is thickest in its middle.
+      const thick = (across: number) =>
+        deep * (0.25 + 0.75 * Math.sin(Math.PI * across))
+      const color =
+        i === (PANES - 1) / 2 ? PALE : NOTE_COLORS[NOTES[(i + wave) % 3]]
       pane(
         drawing,
         [
-          ...at(start + lean, middle - half),
-          ...at(end - 0.02 + lean, middle - half),
-          ...at(point, middle),
-          ...at(end - 0.02 - lean, middle + half),
-          ...at(start - lean, middle + half),
+          ...edge(from, 0),
+          ...edge(to, 0),
+          ...edge(to, thick(to)),
+          ...edge(from, thick(from)),
         ],
-        colors[(i * 2 + seed) % colors.length],
-        alpha,
+        wave === 0
+          ? color
+          : NOTE_COLORS[NOTES[(NOTES.indexOf(note) + wave) % 3]],
+        alpha * (1 - wave * 0.2),
       )
     }
   }
-  if (chord.note === "low") {
-    // Waves on the floor, to both sides, higher where they are now.
-    const middle = (x1 + x2) / 2
-    for (const way of [-1, 1]) {
-      for (let i = 0; i < 5; i += 1) {
-        const from = i / 5
-        if (from < left) continue
-        const high = (bottom - top) * (0.45 + 0.55 * ((i + 1) / 5)) * (1 - left)
-        const far = (x2 - x1) / 2
-        const near = middle + way * far * from
-        const tip = middle + way * far * (from + 0.2)
-        pane(
-          drawing,
-          [
-            near,
-            bottom,
-            near + (tip - near) * 0.35,
-            bottom - high,
-            tip,
-            bottom,
-          ],
-          colors[(i * 2) % colors.length],
-          alpha,
-        )
-      }
+}
+
+/** Splinters that spring up out of the floor, to both sides, highest where it is now. */
+const FLOOR_PANES = 6
+const drawFloor = (
+  drawing: Graphics,
+  chord: Gone,
+  part: number,
+  left: number,
+) => {
+  const { left: x1, right: x2, top, bottom } = chordBox(chord, 1)
+  const middle = (x1 + x2) / 2
+  const long = (x2 - x1) / 2 / FLOOR_PANES
+  for (const way of [-1, 1]) {
+    for (let i = 0; i < FLOOR_PANES; i += 1) {
+      const since = part * FLOOR_PANES - i
+      if (since <= 0) continue
+      const grown = Math.min(1, since * 1.6)
+      const sinks = Math.max(0, 1 - Math.max(0, since - 1.6) * 0.16)
+      const high = (bottom - top) * grown * sinks * (1 - left)
+      if (high < 4) continue
+      const near = middle + way * long * i
+      const lean = way * long * 0.55
+      pane(
+        drawing,
+        [
+          near + way * 3,
+          bottom,
+          near + lean * 1.2,
+          bottom - high * 0.62,
+          near + lean * 2.1,
+          bottom - high,
+          near + way * long,
+          bottom,
+        ],
+        i % 3 === 2 ? PALE : NOTE_COLORS[NOTES[(2 - (i % 3) + 3) % 3]],
+        1 - left,
+      )
     }
-    return
   }
-  lane(0.03, 0.34, 4, 1)
-  lane(0.36, 0.64, 3, 0)
-  lane(0.66, 0.97, 4, 2, -1)
 }
 
 const create = (): Scene => {
@@ -139,7 +157,7 @@ const create = (): Scene => {
       const much = shown[note]
       if (much < 0.04) return
       const at = { x: x + (i - 1) * SPREAD, y: y - OVER + (i - 1) * APART }
-      const size = 11 * much
+      const size = 15 * much
       tune
         .poly([
           at.x - size,
@@ -154,11 +172,11 @@ const create = (): Scene => {
         .fill(NOTE_COLORS[note])
         .stroke({ color: INK, width: 4 })
         .moveTo(at.x + size, at.y)
-        .lineTo(at.x + size, at.y - 26 * much)
+        .lineTo(at.x + size, at.y - 34 * much)
         .stroke({ color: INK, width: 5 })
         .moveTo(at.x + size, at.y)
-        .lineTo(at.x + size, at.y - 25 * much)
-        .stroke({ color: NOTE_COLORS[note], width: 2 })
+        .lineTo(at.x + size, at.y - 33 * much)
+        .stroke({ color: NOTE_COLORS[note], width: 2.6 })
     })
   }
 
