@@ -149,6 +149,8 @@ type Shown = Known & {
   grid: Grid
   frame: RoomFrame | null
   alight: Alight | null
+  /** Its light has changed since the last frame. */
+  hasNewLight: boolean
   /** Its pieces that aren't shown yet. */
   toShow: TileJob[]
   /** How many of the fallen have been seen to fall. */
@@ -420,6 +422,7 @@ export const createRoomView = (): RoomView => {
       grid,
       frame: null,
       alight: null,
+      hasNewLight: false,
       toShow: [],
       fallen: fallen.length,
       isClear,
@@ -607,6 +610,10 @@ export const createRoomView = (): RoomView => {
         x: whole(now.x, ((STAGE_WIDTH / 2) * pixels) % 1),
         y: whole(now.y, ((STAGE_HEIGHT / 2) * pixels) % 1),
       }
+      if (shown?.hasNewLight && shown.alight && shown.frame) {
+        shown.hasNewLight = false
+        scene.showAlight(shown.alight, shown.frame.airColumns)
+      }
       scene.look(seen)
       const light = shown?.isClear ? 1 : 0.55
       weather.draw(seen, light * castleLight(run))
@@ -645,7 +652,7 @@ export const createRoomView = (): RoomView => {
       spread(run, shown, alight, frame.window)
       burst.step()
       alight.turn(burst.aside())
-      if (alight.step()) scene.showAlight(alight, frame.airColumns)
+      if (alight.step()) shown.hasNewLight = true
       if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       const { foes } = run.rooms[run.at]

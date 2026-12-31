@@ -94,12 +94,19 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
   }
 
   const air = createAir(room)
-  const lightAir = () => air.light(panes, aside)
-  lightAir()
+  /** Several steps may go by between two frames: it is worked out for the last. */
+  let isStale = true
+  const lightAir = () => {
+    isStale = true
+  }
 
   return {
     panes,
-    air: air.map,
+    get air() {
+      if (isStale) air.light(panes, aside)
+      isStale = false
+      return air.map
+    },
     spread(x, y, reach, most = 1) {
       forEachNear(x, y, reach, (pane, far) => {
         const start = now + (far + chance[pane] * MOST_DELAY) / SPEED
