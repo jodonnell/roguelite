@@ -760,7 +760,7 @@ export const createRoomView = (): RoomView => {
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
       const here = run.rooms[run.at]
       const isCalm = isRoomWon(here)
-      const coming = here.siege?.coming ?? []
+      const { coming = [], gates = [] } = here.siege ?? {}
       calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm
@@ -780,7 +780,14 @@ export const createRoomView = (): RoomView => {
       scene.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
       const lamps = hangings.lights()
       scene.setLights(lights.all(run, lamps, frame.lanterns, time, furniture))
-      scene.setBodies([run.hero, ...here.foes, ...coming, ...run.shots])
+      const shut = gates.map(({ left, right, top, bottom }) => ({
+        x: (left + right) / 2,
+        y: bottom,
+        width: right - left,
+        height: bottom - top,
+      }))
+      const bodies = [run.hero, ...here.foes, ...coming, ...shut, ...run.shots]
+      scene.setBodies(bodies)
     },
   }
 }

@@ -34,7 +34,7 @@ import { type Area, MOST_PANES } from "./sheet"
 /** How wide the edge of the light is that comes in with the hero. */
 const EDGE = 300
 /** The front makes way for so many bodies at most. */
-const MOST_BODIES = 10
+const MOST_BODIES = 14
 
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
