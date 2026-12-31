@@ -2,13 +2,17 @@ import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Grid } from "@/src/sim/grid"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
 
-const BOSS_WINDOW: WindowName = "crackedBell"
+/** The great window behind each boss. No other room has it. */
+const BOSS_WINDOWS: Partial<Record<RoomName, WindowName>> = {
+  bellChamber: "crackedBell",
+  dryingLoft: "gooseFields",
+}
 
 /** A number of its own for each castle, from how it is laid out. */
 export const castleSeed = ({ castle }: Run): number =>
@@ -37,22 +41,22 @@ const lasting = (grid: Grid): Grid =>
 /** What a room is painted from. Rooms near each other have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
-    .filter((name) => name !== BOSS_WINDOW)
+    .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
     .sort(
       (a, b) =>
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const isLast = room === run.castle.boss
   // The doors of the last room are shut as soon as the hero is in it.
-  const { picture } = rooms[run.castle.rooms[room].template]
+  const { template } = run.castle.rooms[room]
+  const { picture } = rooms[template]
   const willShut = room !== run.at && isBossRoom(run, room)
   return {
     grid: lasting(
       willShut ? gridWith(readPicture(picture), []) : run.rooms[room].grid,
     ),
     seed: seed + room * 17,
-    window: isLast ? BOSS_WINDOW : names[room % names.length],
+    window: BOSS_WINDOWS[template] ?? names[room % names.length],
   }
 }
 
