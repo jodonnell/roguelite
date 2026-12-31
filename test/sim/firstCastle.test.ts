@@ -123,10 +123,15 @@ describe("the castle of the first heir", () => {
     }
   })
 
-  it("has the first foe alone", () => {
+  it("has each kind of foe alone, before several come at once", () => {
     const { rooms } = begin()
-    const counts = rooms.map(({ foes }) => foes.length)
-    expect(counts.find((count) => count > 0)).toBe(1)
+    const kindsIn = (name: RoomName) =>
+      rooms[numberOf(name)].foes.map(({ kind }) => kind)
+    const alone = (["longWelcome", "pantryDrop", "spareRoom"] as const).map(
+      kindsIn,
+    )
+    expect(alone).toEqual([["candleback"], ["sloshpot"], ["biter"]])
+    expect(new Set(kindsIn("guardRoom"))).toEqual(new Set(alone.flat()))
   })
 })
 
@@ -194,6 +199,55 @@ describe("the pantry", () => {
     play(run, {}, 10)
     play(run, { down: true, jump: true }, 2)
     playUntil(run, () => templateAt(run) === "bandRoom")
+  })
+})
+
+describe("the first Sloshpot", () => {
+  it("sleeps while one walks over it, and wakes once one is down there", () => {
+    const run = at("pantryDrop", "longWelcome")
+    const { hero } = run
+    const [pot] = run.rooms[run.at].foes
+    const { health } = hero
+    playUntil(run, () => hero.x > pot.x - CELL / 4, { right: true })
+    play(run, {}, 300)
+    expect(hero.health).toBe(health)
+    expect(pot.isAsleep).toBe(true)
+    play(run, { down: true, jump: true }, 2)
+    hero.x = pot.x - 4 * CELL
+    playUntil(run, () => hero.y === pot.y)
+    play(run, {}, 2)
+    expect(pot.isAsleep).toBe(false)
+    playUntil(run, () => pot.mood === "windup")
+  })
+
+  it("falls to whoever drops through the shelf and plunges", () => {
+    const run = at("pantryDrop", "longWelcome")
+    const { hero } = run
+    const [pot] = run.rooms[run.at].foes
+    playUntil(run, () => hero.x > pot.x - CELL / 4, { right: true })
+    play(run, {}, 20)
+    for (const more of [0, 1, 2]) {
+      hero.x = pot.x
+      if (more === 0) play(run, { down: true, jump: true }, 2)
+      play(run, {}, 6)
+      const { health } = pot
+      play(run, { down: true, attack: true }, 2)
+      playUntil(run, () => pot.health < health)
+    }
+    expect(run.rooms[run.at].foes).toEqual([])
+  })
+})
+
+describe("the first Biter", () => {
+  it("lets the hero take the weapon in peace", () => {
+    const run = at("spareRoom", "bandRoom")
+    const { hero } = run
+    const [{ x }] = run.rooms[run.at].stands
+    const [biter] = run.rooms[run.at].foes
+    playUntil(run, () => hero.x < x, { left: true })
+    play(run, {}, 200)
+    expect(biter.mood).toBe("idle")
+    playUntil(run, () => biter.mood === "windup", { left: true })
   })
 })
 

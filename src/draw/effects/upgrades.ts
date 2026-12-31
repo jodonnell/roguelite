@@ -19,6 +19,7 @@ const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
 const DOUGH = ["#ffe2b0", "#e8b46a", "#fff6e0"]
 const PALM = ["#f4a6e6", "#ffd45a", "#ffffff"]
+const HONEY = ["#ffc23a", "#fff0a0", "#ffe27a"]
 const SEA = ["#5ad8d0", "#c8fff4", "#3a8ac8"]
 
 type Trick = (
@@ -32,6 +33,13 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
   nimbleWrists: {
     round(event, { ring }, run) {
       ring(event, event.reach, bladeLightOf(run), 11)
+    },
+  },
+  honeyThimble: {
+    feeds({ x, y }, { burst, glow }) {
+      glow({ x, y }, 90, HONEY[0], 14)
+      const drops = { colors: HONEY, gravity: -0.12, life: 38 }
+      burst({ x, y }, { count: 7, vy: -4, speed: 4, size: 15, ...drops })
     },
   },
   luckyPenny: {

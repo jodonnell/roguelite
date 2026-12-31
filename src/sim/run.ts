@@ -26,7 +26,7 @@ import {
 import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
+import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -73,6 +73,7 @@ import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import type { Panes } from "./secrets/window"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
+import { layToSleep, stepSleepers } from "./sleep"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
 import { castSpell } from "./spell"
@@ -89,6 +90,7 @@ import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
+import { stepTrial } from "./trial"
 import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
@@ -190,7 +192,8 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
-        isTrial: isNew,
+        // Further in, the entrance of the part is the place for that.
+        isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
         halls: { seen: seen?.halls, lately: lately?.halls },
       })
@@ -218,7 +221,8 @@ export const startRun = ({
   const lordDoors = hangDoors(castle, inside, met)
   for (const room of inside) replaceClosed(keeper, room, almanac)
   for (const door of lordDoors) clearThreshold(inside[door.room], door)
-  if (isFirst) for (const room of inside) thinOut(room, MOST_AT_FIRST)
+  if (gone <= THINNED && part === 0)
+    for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }
@@ -333,6 +337,7 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  layToSleep(run)
   beginTricks(run)
   return run
 }
@@ -434,4 +439,6 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   for (const { react } of quirks) react?.(run)
   stepCandles(run)
   stepDeeds(run)
+  stepSleepers(run)
+  stepTrial(run)
 }

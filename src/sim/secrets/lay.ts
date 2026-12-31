@@ -115,9 +115,11 @@ export const placeSecrets = (run: Run) => {
     return among.filter((room) => !used.has(room))
   }
   const roomsWhere = (isGood: (template: RoomName, room: number) => boolean) =>
-    castle.rooms.flatMap(({ template }, room) =>
-      isGood(template, room) ? [room] : [],
-    )
+    castle.rooms.flatMap(({ template }, room) => {
+      // Its first room shows a new hero what it can do, and nothing hangs before that.
+      if (run.isNew && room === castle.start) return []
+      return isGood(template, room) ? [room] : []
+    })
   if (isFirst) {
     // The first castle teaches, and one can't learn two things at a time.
     const later = roomsWhere((template) => FIRST_ROOMS.includes(template))

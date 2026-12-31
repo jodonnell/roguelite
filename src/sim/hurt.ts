@@ -35,6 +35,7 @@ import {
 } from "./tricks/bought"
 import { feed } from "./tricks/honey"
 import { isLucky } from "./tricks/luck"
+import { softenTrial } from "./trial"
 import { beginWay } from "./way"
 
 /** After a hit, nothing hurts the hero for this long. */
@@ -117,7 +118,8 @@ export const hurtHero = (
   const whole = steady * stats.harm * stats.tender
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(whole, most))
-  const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
+  const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
+  const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -192,7 +194,11 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   colorRoom(room)
   room.foes = room.foes.filter((other) => other !== foe)
   if (!foe.isCopy) {
+    const { health } = run.hero
     feed(run, run.stats.healthPerFoe)
+    if (run.hero.health > health) {
+      show(run, "honeyThimble", "feeds", middleOf(run.hero))
+    }
   }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
@@ -368,7 +374,8 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = natureOf(foe)
-    if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
+    if (isHarmless?.(foe) || foe.isAsleep) continue
+    if (foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

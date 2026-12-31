@@ -70,6 +70,8 @@ export type Foe = Body & {
   reign: Reign | null
   /** It was made by Page One, and is worth nothing. */
   isCopy: boolean
+  /** It lies there with its lights out, and neither does nor harms anything. */
+  isAsleep: boolean
   /** For so many steps it only sees stars, and its touch does no harm. */
   dazedSteps: number
   /** It does something together with another: see `pairs/`. */

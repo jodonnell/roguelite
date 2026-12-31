@@ -4,6 +4,7 @@ import type { FindName } from "@/src/sim/finds"
 import { isWhole } from "@/src/sim/finds/eggshellCrown"
 import type { Thing } from "@/src/sim/finds/find"
 import { isLit } from "@/src/sim/finds/lastCandleEnd"
+import { faceOf } from "@/src/sim/finds/borrowedFace"
 import { GUEST_WINDUP } from "@/src/sim/finds/guestBook"
 import { CLAP_STEPS } from "@/src/sim/finds/jestersApplause"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
@@ -32,8 +33,10 @@ import {
   SUN_SIZE,
 } from "./bag/pictures"
 import { placeOf } from "./between"
+import { FACE_UNDER, face, lining } from "./finds/borrowedFace"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
+import { createPaling } from "./heap"
 import { createFoeFigure, type FoeFigure } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import type { Glass } from "./glass/paintPart"
@@ -98,23 +101,35 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
+  /** How much is seen of the find that is drawn now. */
+  let seenPart = 1
+  const paling = createPaling()
+  const paled = (crowd: ReturnType<typeof createCrowd>) => ({
+    ...crowd,
+    put: (glass: Glass, pose: Parameters<typeof crowd.put>[1]) =>
+      crowd.put(glass, { ...pose, alpha: (pose.alpha ?? 1) * seenPart }),
+  })
+  const clouds = paled(
+    createCrowd([lining, mover, sun, moon, puff, coldFlame, flame, slash]),
+  )
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
-  const small = createCrowd([
-    applause,
-    clock,
-    hush,
-    foeFire,
-    needle,
-    comet,
-    bee,
-    jar,
-    chair,
-  ])
-  const worn = createCrowd([headCrown])
+  const small = paled(
+    createCrowd([
+      applause,
+      clock,
+      hush,
+      foeFire,
+      needle,
+      comet,
+      bee,
+      jar,
+      chair,
+    ]),
+  )
+  const worn = createCrowd([face, headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
   const cast = new Map<Thing, Container>()
@@ -176,7 +191,7 @@ export const createFindsView = (): FindsView => {
       thing.facing * (1 + crouch * 0.14),
       1 - crouch * 0.2 + 0.1 * Math.sin(struck * Math.PI),
     )
-    figure.alpha = 0.64 * clamp01(old / 5) * (1 - struck)
+    figure.alpha = 0.64 * clamp01(old / 5) * (1 - struck) * seenPart
     if (struck === 0) return
     const turned = thing.facing * (1 - (1 - struck) ** 2) * TURN * 0.8
     for (const half of [0, Math.PI]) {
@@ -223,7 +238,7 @@ export const createFindsView = (): FindsView => {
     figure.draw(foe, 1)
     const fades = clamp01((guest.lasts - old) / GUEST_FADES)
     const shown = rise * (0.25 + 0.75 * fades)
-    figure.view.alpha = 0.85 * shown
+    figure.view.alpha = 0.85 * shown * seenPart
     // Its own light sets it off from the wall, and from who is still alive.
     for (const far of [1, 0.72]) {
       under
@@ -437,8 +452,21 @@ export const createFindsView = (): FindsView => {
     clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
   }
 
+  /** Here it was done: the pocket of whoever was robbed, inside out. */
+  const gapes: Show = ({ age, lasts }, at, { alpha, now }) => {
+    const old = age + alpha
+    const out = Math.min(
+      1,
+      clamp01((old - 6) / 12),
+      clamp01((lasts - old) / 12),
+    )
+    const size = out * (1 + 0.04 * Math.sin(now * 0.1))
+    clouds.put(lining, { ...at, y: at.y - 4, wide: size, high: size })
+  }
+
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
+    borrowedFace: gapes,
     quarrelsomeKettle: steam,
     duchessCushion: pricks,
     leftBehindShadow: shadow,
@@ -550,8 +578,10 @@ export const createFindsView = (): FindsView => {
       bolts.clear()
       over.clear()
       for (const thing of things) {
+        seenPart = paling(run, thing, thing)
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
+      seenPart = 1
       if (!run.ending) {
         drawBurning(moment)
         drawAlong(moment)
@@ -570,6 +600,27 @@ export const createFindsView = (): FindsView => {
       }
     },
     wear(run, { crown }) {
+      const worked = run.ending ? undefined : faceOf(run)
+      if (worked) {
+        const { facing } = run.hero
+        const left = worked.lasts - worked.age
+        const on = clamp01(worked.age / 7)
+        // It slips more and more before it falls off.
+        const slips = clamp01(1 - left / 70)
+        const turn =
+          crown.turn + facing * (slips * 0.5 + 0.05 * Math.sin(run.step * 0.12))
+        const down = FACE_UNDER.y - (1 - on) * 34 + slips * 9
+        const aside = facing * FACE_UNDER.x
+        const [cos, sin] = [Math.cos(crown.turn), Math.sin(crown.turn)]
+        worn.put(face, {
+          x: crown.x + aside * cos - down * sin,
+          y: crown.y + aside * sin + down * cos,
+          angle: turn,
+          wide: facing * (1.5 - on * 0.5),
+          high: 1.5 - on * 0.5,
+          alpha: on,
+        })
+      }
       if (isWhole(run) && !run.ending) {
         // It hovers over the head, which stays the hero's own.
         const y = crown.y - CROWN_OVER + Math.sin(run.step / 24) * 3

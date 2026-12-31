@@ -1,4 +1,11 @@
-import { boxOf, createBody, holdStill, overlaps } from "@/src/sim/body"
+import {
+  boxOf,
+  createBody,
+  type Direction,
+  holdStill,
+  overlaps,
+} from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { hitProp } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -65,8 +72,16 @@ const knockOver = (run: Run, one: Thrown) => {
   }
 }
 
+/** Is told of each foe that something thrown has hit, and which way that flew. */
+type Struck = (foe: Foe, way: Direction) => void
+
 /** Tells whether it is still on its way. */
-const fly = (run: Run, things: Things, one: Thrown): boolean => {
+const fly = (
+  run: Run,
+  things: Things,
+  one: Thrown,
+  struck: Struck,
+): boolean => {
   const { gravity, damage, lasts, hooksEdges, meets }: Trinket =
     trinkets[one.trinket]
   holdStill(one)
@@ -84,7 +99,9 @@ const fly = (run: Run, things: Things, one: Thrown): boolean => {
   )
   if (foe) {
     one.struck = foe.id
-    hurtFoe(run, foe, damage, one.vx < 0 ? -1 : 1, { kind: "knack" })
+    const way: Direction = one.vx < 0 ? -1 : 1
+    hurtFoe(run, foe, damage, way, { kind: "knack" })
+    struck(foe, way)
     return meets(run, things, one, { foe })
   }
   if (isInWall(run, one)) return meets(run, things, one, "wall")
@@ -101,8 +118,8 @@ const lie = (run: Run, things: Things, one: Lying): boolean => {
 }
 
 /** One step of all that the magpie has thrown. */
-export const stepThings = (run: Run, things: Things) => {
-  things.thrown = things.thrown.filter((one) => fly(run, things, one))
+export const stepThings = (run: Run, things: Things, struck: Struck) => {
+  things.thrown = things.thrown.filter((one) => fly(run, things, one, struck))
   const over = things.lying.filter((one) => !lie(run, things, one))
   things.lying = things.lying.filter((one) => !over.includes(one))
 }
