@@ -64,9 +64,11 @@ const createBand = (
     if (context.state === "running") conductor?.play(score)
   }, MUSIC_TURN_MS)
   return {
-    hear({ type }: Cue) {
+    hear(cue: Cue) {
+      const { type } = cue
       if (type === "heroHurt") dippedUntil = context.currentTime + DIP_SECONDS
-      const seconds = WAYS[type]
+      const isTrapUp = type === "trap" && cue.act === "windup"
+      const seconds = isTrapUp ? WAYS.foeWindup : WAYS[type]
       if (seconds) conductor?.makeWay(seconds)
     },
     step(screen: Screen) {

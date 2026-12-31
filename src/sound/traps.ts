@@ -19,7 +19,7 @@ type Warning = Readonly<{
 }>
 
 const WARNINGS: Readonly<Record<TrapName, Warning>> = {
-  choir: { from: 520, to: 780, knocks: 7, seconds: 0.8, isBell: true },
+  choir: { from: 523.25, to: 783.99, knocks: 7, seconds: 0.8, isBell: true },
   lens: { from: 900, to: 2100, knocks: 9, seconds: 0.8 },
   overboil: { from: 130, to: 260, knocks: 9, seconds: 1.4 },
   proofreader: { from: 1500, to: 1900, knocks: 6, seconds: 0.8 },
@@ -27,9 +27,12 @@ const WARNINGS: Readonly<Record<TrapName, Warning>> = {
   rug: { from: 170, to: 330, knocks: 6, seconds: 0.8 },
   snapfolio: { from: 240, to: 520, knocks: 5, seconds: 0.65 },
   toaster: { from: 1150, to: 1150, knocks: 8, seconds: 1 },
-  tolledfloor: { from: 400, to: 400, knocks: 4, seconds: 0.95, isBell: true },
+  tolledfloor: { from: 440, to: 440, knocks: 4, seconds: 0.95, isBell: true },
   tomes: { from: 210, to: 150, knocks: 4, seconds: 0.65 },
 }
+
+/** Below this a knock would be lost under the low strings. */
+const DEEP = 350
 
 const warn = (synth: Synth, trap: TrapName) => {
   const { from, to, knocks, seconds, isBell } = WARNINGS[trap]
@@ -42,6 +45,15 @@ const warn = (synth: Synth, trap: TrapName) => {
     else {
       const knock = { after, length: 0.07, loud }
       tone(synth, { type: "triangle", from: pitch, to: pitch * 0.8, ...knock })
+      if (pitch > DEEP) continue
+      // The music of a fight is thick down there, so it also knocks above it.
+      const above = { ...knock, length: 0.09, loud: loud * 1.6 }
+      tone(synth, {
+        type: "triangle",
+        from: pitch * 4,
+        to: pitch * 3,
+        ...above,
+      })
     }
   }
 }
