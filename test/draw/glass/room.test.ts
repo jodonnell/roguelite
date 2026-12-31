@@ -13,7 +13,7 @@ const planFor = (picture: string, i = 0): RoomPlan => ({
   window: names[i % names.length],
 })
 
-describe.concurrent("the glass of a room", () => {
+describe("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
     (_, room, i) => {
