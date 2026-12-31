@@ -1,0 +1,129 @@
+import { bricks, fan, strips } from "../cuts"
+import { ellipse } from "../shapes"
+import type { Cutter } from "../sheet"
+import type { Character } from "./character"
+import { at, beam, cells, glow, range, slab, upright } from "./tools"
+
+const OAK = ["#7c5c56", "#886660", "#70524e"]
+const IRON = ["#5c566e", "#686078", "#524c64"]
+const BRASS = ["#b08a50", "#c09a5c"]
+const CLOTH = [
+  ["#a88c9c", "#b496a4"],
+  ["#8c94ac", "#98a0b6"],
+  ["#b0a088", "#bcac94"],
+]
+const DIAL = { x: 16, y: 9 }
+
+/** A shirt on its hanger, pressed so well that it stands by itself. */
+const shirt = (cut: Cutter, x: number, y: number, which: number) => {
+  beam(cut, [x, y - 1, x, y], 3, { colors: IRON, lead: 3 })
+  cut(
+    cells(
+      ...[
+        [-0.3, 0],
+        [-1.5, 0.6],
+        [-1.7, 2.4],
+        [-1.1, 2.5],
+        [-0.9, 1.5],
+        [-0.95, 3.6],
+        [0.95, 3.6],
+        [0.9, 1.5],
+        [1.1, 2.5],
+        [1.7, 2.4],
+        [1.5, 0.6],
+        [0.3, 0],
+      ].flatMap(([u, v]) => [x + u * 0.9, y + v]),
+    ),
+    {
+      colors: CLOTH[which % CLOTH.length],
+      light: 0.5,
+      cut: (px) => (px < at(x) ? 0 : 1),
+      lead: 5,
+    },
+  )
+  for (const row of [0.9, 1.7, 2.5]) {
+    cut(ellipse(at(x), at(y + row), 4, 4, 8), { colors: BRASS, lead: 2 })
+  }
+}
+
+/** The scales that did it before the board: they only ever told the truth. */
+const dial = (cut: Cutter) => {
+  const [x, y] = [at(DIAL.x), at(DIAL.y)]
+  slab(cut, [15.3, 11, 16.7, 16], { colors: IRON, cut: upright(28) })
+  cut(ellipse(x, y, at(3), at(3), 40), {
+    colors: BRASS,
+    light: 0.46,
+    cut: fan(x, y, 20),
+    lead: 6,
+  })
+  cut(ellipse(x, y, at(2.55), at(2.55), 40), {
+    colors: ["#a89a98", "#b4a6a0"],
+    light: 0.56,
+    cut: fan(x, y, 12, [at(1.6)]),
+    lead: 5,
+  })
+  for (const i of range(0, 11)) {
+    const turn = (i / 12) * Math.PI * 2
+    const [u, v] = [Math.cos(turn), Math.sin(turn)]
+    beam(
+      cut,
+      [DIAL.x + u * 2, DIAL.y + v * 2, DIAL.x + u * 2.35, DIAL.y + v * 2.35],
+      4,
+      { colors: IRON, light: 0.3, lead: 2 },
+    )
+  }
+  beam(cut, [DIAL.x, DIAL.y, DIAL.x + 1.7, DIAL.y + 1], [7, 2], {
+    colors: ["#3a2c48"],
+    light: 0.3,
+    lead: 3,
+  })
+}
+
+export const ironingDay: Character = {
+  hues: {
+    wall: ["#5a4458", "#644c60", "#503e52", "#6a5264"],
+    column: ["#8a6c80", "#967688"],
+    niche: ["#6c5468", "#785e70"],
+    deep: ["#3c2e40", "#443448"],
+  },
+  stone: ["#4a3a4c", "#544254", "#403244", "#5c485a"],
+  window: null,
+  shine: { x: at(16), y: at(4) },
+  hasNave: false,
+  hasSlabs: false,
+  hasRoses: false,
+  back(cut) {
+    slab(cut, [1, 0, 31, 17], {
+      colors: ["#604a5c", "#6a5264", "#564254", "#725a6a"],
+      light: glow(16, 8, 11, 0.26, 0.5),
+      unlit: 0.62,
+      cut: strips(0, 96),
+      inner: 2.4,
+    })
+    // The roof is held up by one frame, as if it were a ship turned over.
+    for (const side of [-1, 1]) {
+      const x = (far: number) => 16 + side * far
+      beam(cut, [x(15), 6.3, x(5.4), 1.4], 15, {
+        colors: OAK,
+        cut: strips(0.4 * side, 130),
+      })
+      beam(cut, [x(12), 5, x(12), 16], 12, { colors: OAK })
+      beam(cut, [x(12), 9, x(9), 5.5], 8, { colors: OAK, light: 0.42 })
+    }
+    slab(cut, [2, 5.2, 30, 5.7], { colors: OAK, cut: upright(150) })
+    for (const [i, x] of [4.5, 8.3, 23.8, 27.6].entries()) shirt(cut, x, 8.6, i)
+    beam(cut, [2.5, 7.65, 10.4, 7.65], 5, { colors: IRON })
+    beam(cut, [21.8, 7.65, 29.5, 7.65], 5, { colors: IRON })
+    dial(cut)
+    // A stove for the irons, cold, with the smallest one still on it
+    slab(cut, [26.6, 13, 30, 16], {
+      colors: IRON,
+      light: 0.44,
+      cut: bricks(66, 60, 2),
+    })
+    cut(cells(27.4, 13, 27.5, 12.4, 28.3, 12, 29.3, 12.2, 29.6, 13), {
+      colors: ["#8a86a0"],
+      light: 0.5,
+    })
+  },
+}
