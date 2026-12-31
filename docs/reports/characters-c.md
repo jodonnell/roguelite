@@ -155,3 +155,7 @@ played with in another way (rattle, turn a page, be lifted, lure, tap, spring, c
 
 **What went, as `characters-a` had it first:** a skeleton of a bookworm, a pair of scales, a chandelier to cut down, and a row of
 books that topples.
+
+## Later
+
+What can be stood on was made clear in all rooms: see [clear-rooms.md](clear-rooms.md).

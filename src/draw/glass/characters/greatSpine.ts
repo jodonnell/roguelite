@@ -2,9 +2,10 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { block, body, ledge } from "./holding"
 import { at, beam, board, cells } from "./joinery"
 
-const LEATHER = ["#6a2f44", "#74364a", "#5e2a42", "#7c3e4c"]
+const LEATHER = ["#8e5a50", "#9a645a", "#824e4a", "#a46e60"]
 const GILT = { colors: ["#a87e36", "#b68c40", "#967032"], light: 0.54 }
 const PAPER = ["#8a7c74", "#94867a", "#80746e", "#9c8e80"]
 const WOOD = { colors: ["#5e4256", "#68485a", "#543c52"] }
@@ -78,14 +79,12 @@ const endpaper = (cut: Cutter) => {
   }
 }
 
-/** Where the book leans: a back like a tower, bound in red, with bands of gold. */
+/** Where the book leans: a back like a tower, bound in leather, with bands of gold. */
 const spine = (cut: Cutter) => {
-  cut(cells([32, 0, 36, 0, 36, 18, 32, 18]), {
+  body(cut, cells([32, 0, 36, 0, 36, 18, 32, 18]), {
     colors: LEATHER,
-    light: 0.46,
-    unlit: 0.7,
+    light: 0.6,
     cut: shards(110, 5),
-    lead: 7,
   })
   for (const y of [1.2, 5.2, 9.2, 13.2, 16.8]) {
     board(cut, [32, y, 4, 0.5], GILT)
@@ -240,13 +239,7 @@ const house = (cut: Cutter) => {
       light: 0.46,
     })
   }
-  for (const y of [17, 14, 11, 8]) {
-    const from = y === 17 ? 40 : 42
-    board(cut, [from, y, 63 - from, 0.42], { ...PLASTER, light: 0.56 })
-  }
-  board(cut, [45, 5, 15, 0.36], { ...WOOD, light: 0.54 })
   board(cut, [49, 4, 6, 1], { colors: ["#4a6a7c", "#547486"], light: 0.46 })
-  board(cut, [49, 4, 6, 0.3], { ...GILT, light: 0.56 })
 }
 
 /** What the house stands on, and how one gets up there from the book. */
@@ -283,7 +276,6 @@ const table = (cut: Cutter) => {
   }
   // A drawer that is open, and a basket under it
   board(cut, [56, 18.12, 6, 0.9], { ...WOOD, light: 0.4 })
-  board(cut, [56, 19, 6, 0.4], { ...WOOD, light: 0.54 })
   for (const x of [50.6, 57.4]) beam(cut, [x, 18.1, x, 22], 0.1, WOOD)
   cut(cells([50, 22, 58, 22, 57.4, 23.5, 50.6, 23.5]), {
     colors: ["#8a6a48", "#94744e", "#7e6042"],
@@ -292,7 +284,6 @@ const table = (cut: Cutter) => {
     cut: bricks(46, 26, 3),
     lead: 6,
   })
-  board(cut, [50, 22, 8, 0.32], { colors: ["#94744e"], light: 0.56 })
   // A bookmark, and a ribbon that got caught on the corner of the table
   for (const [x, top, long, color] of [
     [32.2, 18, 5, "#7c3e5a"],
@@ -302,8 +293,6 @@ const table = (cut: Cutter) => {
   ] as const) {
     board(cut, [x, top, 0.42, long], { colors: [color], light: 0.46 })
   }
-  board(cut, [36, 20, 4, 0.4], { colors: ["#7c6a3e"], light: 0.56 })
-  board(cut, [31, 23, 5, 0.4], { colors: ["#7c3e5a"], light: 0.56 })
   for (const x of [31.6, 33, 34.4]) {
     cut(cells([x, 23.4, x + 0.9, 23.4, x + 0.45, 24.4]), {
       colors: ["#7c3e5a", "#7c6a3e"],
@@ -312,6 +301,22 @@ const table = (cut: Cutter) => {
     })
   }
 }
+
+const FLOORBOARD = ["#c89a98", "#d4a6a2", "#ba8c8c"]
+const TIMBER = ["#a87a80", "#b4868a", "#9c6e76"]
+/** All that one can stand on, from one column to another at a row. */
+const HOLDING = [
+  [40, 63, 17, FLOORBOARD],
+  [42, 63, 14, FLOORBOARD],
+  [42, 63, 11, FLOORBOARD],
+  [42, 63, 8, FLOORBOARD],
+  [45, 60, 5, TIMBER],
+  [49, 55, 4, ["#6a98ac", "#78a4b6"]],
+  [56, 62, 19, TIMBER],
+  [50, 58, 22, ["#c09a68", "#cca674"]],
+  [36, 40, 20, ["#b89c5c", "#c4a868"]],
+  [31, 36, 23, ["#a8608a", "#b46c94"]],
+] as const
 
 export const greatSpine: Character = {
   hues: {
@@ -335,10 +340,14 @@ export const greatSpine: Character = {
     table(cut)
     house(cut)
   },
+  holds(cut) {
+    for (const [from, to, y, colors] of HOLDING)
+      ledge(cut, [from, to, y], { colors })
+  },
   front(cut) {
     spine(cut)
     // Its cover, seen from the edge, under and over all of the pages
-    board(cut, [0, 18, 32, 0.95], { colors: LEATHER, light: 0.42 })
+    block(cut, [0, 18, 32, 0.95], { colors: LEATHER, light: 0.56 })
     board(cut, [8, 18.95, 24, 0.24], GILT)
     // Where the two pages meet, the thread shows that holds the book.
     cut(cells([31.4, 34, 32.6, 34, 32.2, 36, 31.8, 36]), {

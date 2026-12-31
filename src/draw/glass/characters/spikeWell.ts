@@ -73,6 +73,7 @@ export const spikeWell: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#a89cc0", "#b4a8ca", "#9c90b6"],
   shine: { x: 1920, y: 260 },
   sun: { x: 1620, y: -560 },
   back(cut) {
@@ -236,8 +237,6 @@ export const spikeWell: Character = {
         leaves(cut, points[at * 2], points[at * 2 + 1], i + at * 2.4)
       }
     })
-  },
-  front(cut) {
     // What holds the galleries
     const spots = [
       [8, 12, 24],
@@ -309,6 +308,8 @@ export const spikeWell: Character = {
         cut: strips(0.4, 60),
       })
     }
+  },
+  front(cut) {
     // Ivy over the edges of the banks
     for (const [x, y] of [
       [1200, 1440],

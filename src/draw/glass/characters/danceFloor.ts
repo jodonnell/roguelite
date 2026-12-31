@@ -221,6 +221,7 @@ export const danceFloor: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#b08cae", "#bc98b8", "#a4809f"],
   hasRoses: false,
   back(cut) {
     slab(cut, [1, 0, 63, 24], {
