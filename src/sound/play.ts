@@ -3,6 +3,7 @@ import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
 
@@ -87,6 +88,7 @@ const LOUD_VARIES = 0.18
 const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
+  ...QUIRK_SOUNDS,
   // The hero.
   jump(synth) {
     const from = vary(230, 0.09)
