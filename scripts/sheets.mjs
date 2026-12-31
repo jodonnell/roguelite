@@ -6,6 +6,7 @@
  *   npm run sheets heroes foes      only these, of heroes, foes, folk, things, rooms,
  *                                   play, pages and scenes, which show what finds do
  *   npm run sheets rooms jarPantry  only what has this in its name
+ *   npm run sheets rooms spikeWell part3  the same, as it is in that part of the castle
  *
  * Every picture is drawn by the game itself. "things" finds each piece of glass in
  * src/draw/, and the others go through the lists of the game: so new ones come onto
