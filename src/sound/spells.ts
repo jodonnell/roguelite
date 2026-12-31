@@ -11,6 +11,7 @@ import { later, noise, type Synth, tone } from "./synth"
 const NOTES: Readonly<Record<SpellName, string>> = {
   downToTheWick: "A3",
   encore: "A4",
+  longCarpet: "G3",
   paperDart: "D5",
   somebodysBathtub: "D3",
   springCabbage: "G4",

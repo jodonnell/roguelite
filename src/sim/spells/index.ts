@@ -1,5 +1,6 @@
 import { downToTheWick } from "./downToTheWick"
 import { encore } from "./encore"
+import { longCarpet } from "./longCarpet"
 import { paperDart } from "./paperDart"
 import { somebodysBathtub } from "./somebodysBathtub"
 import type { Spell } from "./spell"
@@ -12,6 +13,7 @@ import { takeItBack } from "./takeItBack"
 export const spells = {
   downToTheWick,
   encore,
+  longCarpet,
   paperDart,
   somebodysBathtub,
   springCabbage,
