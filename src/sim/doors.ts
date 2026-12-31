@@ -11,6 +11,8 @@ import { kindOf, sendHome } from "./stepFoes"
 const STEP_IN = 6
 /** For how long nothing hurts it there. */
 const SAFE_STEPS = 40
+/** For how long no two foes there do something together. */
+const PAIRS_WAIT_STEPS = 100
 
 const planAt = (run: Run, room: number) =>
   readPicture(rooms[run.castle.rooms[room].template].picture)
@@ -54,6 +56,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])

@@ -69,12 +69,12 @@ const drawTarget = (g: Graphics, at: Place, wide: number, isSure: boolean) => {
       at.x + to * wide,
       at.y - 3,
       at.x + to * wide * 0.8,
-      at.y - 15,
+      at.y - 26,
       at.x + from * wide * 0.8,
-      at.y - 15,
+      at.y - 26,
     ]
     g.poly(pane)
-      .fill({ color: DANGER, alpha: isSure ? 1 : 0.7 })
+      .fill({ color: DANGER, alpha: isSure ? 1 : 0.8 })
       .stroke({ color: INK, width: 4, join: "round" })
   }
 }
