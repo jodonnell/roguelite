@@ -38,13 +38,18 @@ sleeps, does what the first window shows, and it wakes.
 
 `npm run balance evenings beginner`, 32 families, with bots that also begin in the Fitting Room:
 
-| heir                          | 1   | 2   | 3   | 4   | 5   | 6   |
-| ----------------------------- | --- | --- | --- | --- | --- | --- |
-| before                        | 47% | 19% | 34% | 31% | 47% | 78% |
-| after, without the last steps | 56% | 38% | 69% | 63% | 69% | 72% |
+| heir   | 1   | 2   | 3   | 4   | 5   | 6   |
+| ------ | --- | --- | --- | --- | --- | --- |
+| before | 47% | 19% | 34% | 31% | 47% | 78% |
+| after  | 34% | 69% | 69% | 56% | 50% | 72% |
 
-"The last steps" are the thinner second castle and the great doors from `main`. The numbers with them, and those of decent
-players, are still being measured.
+- Heirs 2 and 3 are no longer a step back. Within the first minute, 3% and 0% of them fall, and before it were 28% and 13%.
+- With 32 families, chance moves each number by about 9 points either way. So I had 60 more first heirs play: 30 got there
+  before, and 38 now. The 34% was bad luck, and the first evening is no harder than it was.
+- "After" also has the great doors that came with `main`, and "before" doesn't.
+- Bots always take the first heir on offer, which is now the learned hero. A person may choose another.
+
+Decent players are still being measured.
 
 ## The weakest things, and what became of them
 
