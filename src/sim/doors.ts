@@ -1,6 +1,7 @@
 import type { Body } from "./body"
 import { colorRoom } from "./color"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { tellKnack } from "./knack"
 import { rooms } from "./rooms"
 import {
   type Door,
@@ -16,6 +17,8 @@ import { kindOf, sendHome } from "./stepFoes"
 const STEP_IN = 6
 /** For how long nothing hurts it there. */
 const SAFE_STEPS = 40
+/** For how long no two foes there do something together. */
+const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
   readPicture(rooms[run.castle.rooms[room].template])
@@ -64,6 +67,8 @@ export const enterRoom = (run: Run, room: number, by: number) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  run.conjured = []
+  run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
@@ -71,6 +76,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   placeAt(run, door)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
+  tellKnack(run, "enteredRoom")
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }
 

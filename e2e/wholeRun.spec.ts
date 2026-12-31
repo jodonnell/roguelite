@@ -89,9 +89,12 @@ const winRoom = (page: Page) =>
       "win the room",
       (run) => {
         const { hero } = run
-        const { foes, grid } = run.rooms[run.at]
+        const { foes, grid, siege } = run.rooms[run.at]
         steps += 1
-        if (foes.length === 0) return "done"
+        if (foes.length === 0) {
+          // More of them may be on their way.
+          return siege?.state === "shut" ? {} : "done"
+        }
         const [foe] = foes
         foe.health = Math.min(foe.health, 1)
         if (steps % SWING === 0) {
@@ -143,6 +146,14 @@ const roomNow = (page: Page) =>
     const { castle, at } = game.screen.run
     return { name: castle.rooms[at].template, isLast: at === castle.boss }
   })
+
+/** Whether the gates have come down behind the hero. */
+const isShutIn = (page: Page) =>
+  page.evaluate(
+    () =>
+      game.screen.name === "run" &&
+      game.screen.run.rooms[game.screen.run.at].siege?.state === "shut",
+  )
 
 /** How many colors the room has, if those that are nearly the same are one. */
 const colorsOf = async (page: Page) => {
@@ -198,7 +209,7 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
     await test.step(room.name, async () => {
       await lookOn(page)
       // To fight in all of them would take twice as long, and show little more.
-      if (i === 1 || isLast) await winRoom(page)
+      if (i === 1 || isLast || (await isShutIn(page))) await winRoom(page)
       await expect
         .poll(() => colorsOf(page), {
           message: room.name,

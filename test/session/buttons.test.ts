@@ -183,3 +183,15 @@ it("lets a page hear which key is pressed, and the game doesn't", () => {
   expect(pads.read()).toMatchObject({ attack: false })
   expect(heard).toEqual(["KeyX", "Pad2"])
 })
+
+it("has keys and shoulder buttons for the spell that was found", () => {
+  for (const code of ["KeyF", "KeyO"]) {
+    key("keydown", code)
+    expect(read()).toMatchObject({ conjure: true, spell: false })
+    key("keyup", code)
+    expect(read().conjure).toBe(false)
+  }
+  for (const shoulder of [4, 6]) {
+    expect(setup(() => [padWith(shoulder)]).read().conjure).toBe(true)
+  }
+})
