@@ -80,6 +80,8 @@ export type Level = Readonly<{
   tricks: number
   /** It goes straight to the boss, and not to every room first. */
   isHurried?: boolean
+  /** It fights the hunter too, whatever comes of that. */
+  isStubborn?: boolean
 }>
 
 export const LEVELS = {
@@ -334,7 +336,8 @@ export const createBot = (
 
   const roomNow = () => run.rooms[run.at]
   /** The foes that it wants to beat. Most let the hunter be. */
-  const rivals = () => (isShunned(run) ? holdersOf(roomNow()) : roomNow().foes)
+  const rivals = () =>
+    isShunned(run) && !level.isStubborn ? holdersOf(roomNow()) : roomNow().foes
   const isQuiet = () => rivals().length === 0
   const isBossRoom = () =>
     run.at === run.castle.boss || run.at === run.castle.lodger
@@ -380,7 +383,7 @@ export const createBot = (
   /** Whether something still changes in this room. */
   const watchProgress = () => {
     const { props } = roomNow()
-    const foes = holdersOf(roomNow())
+    const foes = rivals()
     const health = foes.reduce((sum, foe) => sum + foe.health, 0)
     if (
       foes.length !== progress.foes ||

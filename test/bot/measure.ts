@@ -559,6 +559,95 @@ export const playBoss = (
   return { isWon: run.ending === "won", steps: run.step, hits, left, kept }
 }
 
+/** Rooms of all kinds in which the hunter is met: even ones, and some with ledges. */
+const DUEL_ROOMS = [
+  "dryDock",
+  "twoStairs",
+  "toadstools",
+  "honeyCellar",
+] as const
+
+/** How it went between somebody who doesn't run and the hunter. */
+type Duel = Fight &
+  Readonly<{
+    /** How often it broke off, and whether the hero had stood that the first time. */
+    fled: number
+    hasStoodOne: boolean
+    /** How long the first meeting took. */
+    firstSteps: number
+    /** What it was hit by. */
+    by: Readonly<Record<string, number>>
+  }>
+
+/**
+ * Has somebody fight the hunter to the end, unhurt at first and with no way out. If it
+ * breaks off it is sent back at once, so this is harder than the same in a castle.
+ */
+export const playDuel = (
+  setting: Setting,
+  hands: LevelName | "mashing",
+  gold: number,
+): Duel => {
+  const run = startWith({ ...setting, gone: setting.gone ?? 2 })
+  const name = DUEL_ROOMS[setting.random % DUEL_ROOMS.length]
+  const template: RoomTemplate = rooms[name]
+  const plan = readPicture(template)
+  const at = run.at === 0 ? 1 : 0
+  run.rooms[at] = createRoom(plan, plan.doors, 0, template.furniture)
+  const castleRooms = run.castle.rooms.map((one, i) =>
+    i === at ? { ...one, template: name, exits: [] } : one,
+  )
+  Object.assign(run, { castle: { ...run.castle, rooms: castleRooms } })
+  const side = plan.doors.findIndex(
+    (door) => door.side === "left" || door.side === "right",
+  )
+  enterRoom(run, at, side)
+  run.rooms[at].grid = gridWith(plan, [])
+  const { hunter } = run
+  if (!hunter) throw new Error("Nobody hunts here")
+  const { foe } = hunter
+  const health = foe.health
+  const come = () => Object.assign(hunter, { mood: "hunts", fresh: foe.health })
+  hunter.room = at
+  come()
+  const keeper = { random: seedRandom(setting.random + 7) }
+  const bot =
+    hands === "mashing"
+      ? null
+      : createBot(run, { ...LEVELS[hands], isStubborn: true }, keeper)
+  const mash = HANDS.mashing(keeper)
+  const by: Record<string, number> = {}
+  let [hits, fled, firstSteps] = [0, 0, 0]
+  while (!run.ending && !hunter.isBeaten && run.step < LONGEST_FIGHT) {
+    // It smells the same all the time, whatever falls out of it.
+    run.gold = gold
+    const { attack } = foe
+    stepRun(run, bot ? bot.input() : mash(run))
+    for (const { type } of run.events) {
+      if (type !== "heroHurt") continue
+      hits += 1
+      by[attack] = (by[attack] ?? 0) + 1
+    }
+    if (hunter.mood === "hunts" || hunter.isBeaten) continue
+    fled += run.events.some((e) => e.type === "hunter" && e.what === "flees")
+      ? 1
+      : 0
+    firstSteps ||= run.step
+    come()
+  }
+  return {
+    isWon: hunter.isBeaten,
+    steps: run.step,
+    hits,
+    left: Math.max(0, foe.health) / health,
+    kept: Math.max(0, run.hero.health / run.stats.health),
+    fled,
+    hasStoodOne: fled > 0 || hunter.isBeaten,
+    firstSteps: firstSteps || run.step,
+    by,
+  }
+}
+
 const sum = (list: readonly number[]) => list.reduce((a, b) => a + b, 0)
 const namesOf = (all: typeof upgrades) => Object.keys(all) as UpgradeName[]
 
