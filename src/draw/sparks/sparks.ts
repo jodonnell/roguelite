@@ -110,8 +110,13 @@ const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const easeOut = (part: number) => 1 - (1 - part) ** 3
 const pick = (colors: Colors, i: number) => colors[i % colors.length]
 
-/** `light` is how bright flashes are: from 0, none at all, to 1. */
-export const createSparks = (font: string, light: () => number): Sparks => {
+/** A glow that reaches less far is too small to flash. */
+const LARGE = 140
+
+/** How bright flashes are: from 0, none at all, to 1. */
+type Light = Readonly<{ small: () => number; large: () => number }>
+
+export const createSparks = (font: string, light: Light): Sparks => {
   const sheet = sparkSheet(font)
   const under = createPieces(sheet.pane)
   const shine = createPieces(sheet.glow)
@@ -378,7 +383,8 @@ export const createSparks = (font: string, light: () => number): Sparks => {
       }
     },
     glow(at, reach, color, life = 14) {
-      const bright = Math.min(light(), MOST_LIGHT - shining)
+      const wanted = reach < LARGE ? light.small() : light.large()
+      const bright = Math.min(wanted, MOST_LIGHT - shining)
       if (bright <= 0.05) return
       shining += bright * 0.4
       // A little of its color, as light on a dark wall soon turns white.
@@ -391,7 +397,7 @@ export const createSparks = (font: string, light: () => number): Sparks => {
       })
     },
     beams(at, reach, colors, life = 26) {
-      if (light() < 0.5) return
+      if (light.small() < 0.5) return
       const count = 12
       const from = Math.random() * FULL
       for (let i = 0; i < count; i += 1) {

@@ -8,6 +8,7 @@ import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import type { Flashes } from "./flashes"
 import { foeGlasses } from "./foes/index"
 import { heroLooks } from "./heroes"
 import { openDoors, shutDoor } from "./sparks/doors"
@@ -85,8 +86,12 @@ const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
+  flashes: Flashes,
 ): Effects => {
-  const sparks = createSparks(FONT, () => comfort.flashes)
+  const sparks = createSparks(FONT, {
+    small: () => comfort.flashes,
+    large: flashes.ask,
+  })
   const { burst, crack, ring, glow, beams, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
