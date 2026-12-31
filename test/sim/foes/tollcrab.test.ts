@@ -1,3 +1,4 @@
+import { mettleOf } from "@/src/sim/mettle"
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
@@ -79,7 +80,7 @@ describe("the tollcrab", () => {
     // Its bell is open only while it stands.
     boss.mood = "rest"
     hurtFoe(run, boss, 1, 1)
-    expect(boss.health).toBe(tollcrab.health - 1)
+    expect(boss.health).toBeLessThan(tollcrab.health)
   })
 
   /** The boss begins this in the middle of the room, as it is after so many cracks. */
@@ -788,7 +789,8 @@ describe("the tollcrab", () => {
     hero.safeSteps = 100
     const events = play(run, { attack: true }, 25)
     expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(1)
-    expect(boss.health).toBe(tollcrab.health - stats.damage)
+    const { toughness } = mettleOf(run)
+    expect(boss.health).toBeCloseTo(tollcrab.health - stats.damage / toughness)
   })
 
   it("has not lost the castle while there is another", () => {

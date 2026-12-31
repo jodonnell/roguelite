@@ -2,10 +2,13 @@ import { Container } from "pixi.js"
 import { isWon } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
+import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "./stage"
 import { turns } from "./turns"
 import { words } from "./words"
+
+type Named = Readonly<{ name?: string; tale?: string }>
 
 const COMES = 26
 const STAYS = 130
@@ -47,7 +50,7 @@ export const createRoomName = () => {
   let said = ""
 
   /** With its tale, or without that if there were many words just now. */
-  const begin = ({ name: called = "", tale: line = "" }: RoomTemplate) => {
+  const begin = ({ name: called = "", tale: line = "" }: Named) => {
     for (const more of [line, ""]) {
       if (!turns.ask("room", "place", `${called} ${more}`)) continue
       said = `${called} ${more}`
@@ -95,6 +98,12 @@ export const createRoomName = () => {
         steps = Infinity
       }
       if ((isNew || run.at !== at) && !isFight) peace = AFTER_FIGHT - COMES
+      // Where the hero sets out. On the way from part to part, the page tells it.
+      if (isNew && run.began === 0 && run.gone > 0) {
+        // The room itself may tell its own name some other time.
+        begin(parts[run.part])
+        told.add(template)
+      }
       at = run.at
       // It doesn’t come while somebody talks.
       if (isFight) peace = 0

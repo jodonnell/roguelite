@@ -5,6 +5,7 @@ import { LINES } from "@/src/draw/story/lines"
 import { ODD_LINES } from "@/src/draw/story/oddities"
 import { createMoments } from "@/src/draw/story/moments"
 import { createTeller } from "@/src/draw/story/teller"
+import { goDeeper } from "@/src/sim/descent"
 import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
 import type { Siege } from "@/src/sim/siege"
@@ -50,6 +51,15 @@ describe("a bag", () => {
 })
 
 describe("the storyteller", () => {
+  it("goes on with the tale further in, and doesn't begin it again", () => {
+    const tell = createTeller()
+    const run = goDeeper(runWith("storyteller"))
+    const lines: readonly string[] = LINES.deeper.map((line) =>
+      line.replaceAll("%", run.heir.name.split(" ")[0]),
+    )
+    expect(lines).toContain(tell(run)?.text)
+  })
+
   /** What is said as the same thing happens again and again. */
   const tellMany = (event: GameEvent, times: number) => {
     const tell = createTeller()

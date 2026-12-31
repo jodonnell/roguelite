@@ -74,7 +74,7 @@ export const createTeller = (random: () => number = Math.random) => {
       seen = new Set([at])
       fortune = FORTUNE
       still = 0
-      return about("start")
+      return about(run.past ? "deeper" : "start")
     }
     if (ending) return endingSteps === 1 ? about(ending) : null
 

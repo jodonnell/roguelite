@@ -8,6 +8,7 @@ import { gearSounds } from "./gear"
 import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
+import { descentSounds } from "./descent"
 import { playFolk } from "./folk"
 import { playOddment, playSecret } from "./secrets"
 import { SHOTS } from "./shots"
@@ -335,6 +336,7 @@ const SOUNDS: {
   feat: (synth, { kind, what }) => playFeat(synth, kind, what),
   record: goldRecord,
   ...championSounds,
+  ...descentSounds,
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),

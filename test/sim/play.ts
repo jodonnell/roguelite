@@ -34,6 +34,9 @@ type Options = Readonly<{
   isBySmallDoor?: boolean
   /** How many heirs have gone before. */
   gone?: number
+  /** The part of the castle. Its lord ends the run, unless another is the last. */
+  part?: number
+  last?: number
   /** What there is to the castle: all, unless it is said how many have gone before. */
   holds?: readonly Attraction[]
   /** What the numbers in the picture stand for. */
@@ -55,6 +58,8 @@ export const newRun = ({
   lore,
   isBySmallDoor,
   gone,
+  part = 0,
+  last = part,
   // Or half of what is tested would be missing in most castles.
   holds = gone === undefined ? ATTRACTIONS : undefined,
 }: Options = {}): Run =>
@@ -69,6 +74,8 @@ export const newRun = ({
     lore,
     isBySmallDoor,
     gone,
+    part,
+    last,
     holds,
     stats: { ...bellguard.stats, ...stats },
   })
@@ -93,7 +100,7 @@ export const comeInto = (run: Run, room: number) => {
   enterRoom(run, room, door)
 }
 
-/** Has the hero walk in on the boss of this room, whichever the seed chose. */
+/** Has the hero walk in on the boss of this room, who is the last there is. */
 export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
   const place = castle.rooms[castle.boss]
@@ -105,6 +112,7 @@ export const enterBoss = (run: Run, template: RoomName) => {
   Object.assign(place, { template, exits: [{ ...exit, door: by }] })
   rooms[castle.boss] = createRoom(plan, [plan.doors[by]], 0, furniture)
   run.at = exit.to
+  run.last = run.part
   enterRoom(run, castle.boss, by)
 }
 

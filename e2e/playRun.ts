@@ -158,6 +158,32 @@ const goOn = (page: Page) =>
     })
   }, doors)
 
+/** Out of the hall of a lord who has fallen, into the next part of the castle. */
+export const goDeeper = async (page: Page) => {
+  await page.evaluate(() => {
+    let part = -1
+    let isAtWay = false
+    return playOn("go deeper", (run) => {
+      const { way, hero } = run
+      if (part < 0) part = run.part
+      if (run.part > part) return "done"
+      if (!way?.isOpen) return {}
+      if (!isAtWay) {
+        hero.x = (way.box.left + way.box.right) / 2
+        hero.y = way.box.bottom
+      }
+      isAtWay = true
+      return { [way.side]: true }
+    })
+  })
+  // The page between them stays until the first room behind it is painted.
+  await page.waitForFunction(
+    () =>
+      game.screen.name === "run" &&
+      game.screen.run.step > game.screen.run.began + 1,
+  )
+}
+
 /** Where the hero is, and whether the boss is there. */
 const roomNow = (page: Page) =>
   page.evaluate(() => {

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { parts } from "@/src/sim/parts"
 import { newRun } from "../sim/play"
 import { walkEverywhere } from "./walker"
 
@@ -31,7 +32,8 @@ export const testEveryDoor = (file: number) => {
       let shut = 0
       for (let i = 0; i < CASTLES; i += 1) {
         const seed = FROM + i + all.indexOf(hero) * APART
-        const run = newRun({ seed, heir, stats: statsOf(heir, {}) })
+        const part = (i + all.indexOf(hero)) % parts.length
+        const run = newRun({ seed, heir, stats: statsOf(heir, {}), part })
         const { ways, lost } = walkEverywhere(run)
         walked += ways
         shut += run.rooms.filter(({ siege }) => siege?.state === "won").length

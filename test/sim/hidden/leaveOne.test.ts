@@ -57,7 +57,7 @@ describe("the honest box", () => {
   it("has what one before has left, and lets go of nothing for nothing", () => {
     const first = inside("leaveOne").run
     kneel(first)
-    const [own, other] = first.finds.offer!.cards
+    const [own, , other] = first.finds.offer!.cards
     const { run } = inside("leaveOne", { lore: { box: own } })
     giveFind(run, other)
     kneel(run)

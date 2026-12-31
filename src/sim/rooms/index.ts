@@ -7,6 +7,7 @@ import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { dryDock } from "./dryDock"
 import { dryingLoft } from "./dryingLoft"
+import { dumbwaiter } from "./dumbwaiter"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { fittingRoom } from "./fittingRoom"
@@ -70,6 +71,9 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { goodRoom } from "./goodRoom"
 import { redPen } from "./redPen"
+import { landing } from "./landing"
+import { margin } from "./margin"
+import { ridge } from "./ridge"
 import { lateBreakfast } from "./lateBreakfast"
 import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
@@ -93,6 +97,7 @@ export const rooms = {
   danceFloor,
   dryDock,
   dryingLoft,
+  dumbwaiter,
   eggTimer,
   fineDesk,
   flueClimb,
@@ -109,12 +114,14 @@ export const rooms = {
   inkDrip,
   jarPantry,
   laidTable,
+  landing,
   lateBreakfast,
   longFall,
   longShelves,
   lostProperty,
   lostSong,
   lowGallery,
+  margin,
   nearlyThrone,
   organLoft,
   pageClimb,
@@ -124,6 +131,7 @@ export const rooms = {
   pendulumLoft,
   fittingRoom,
   porch,
+  ridge,
   quarterPast,
   contraryRoom,
   cuckooStair,

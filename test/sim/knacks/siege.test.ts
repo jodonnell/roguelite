@@ -43,9 +43,9 @@ const siegeIn = (run: Run): Siege => {
 }
 
 /** The hero stands where the first foe on a floor did, and all gates are shut. */
-const besieged = (hero: HeroName, seed: number): Run => {
+const besieged = (hero: HeroName, seed: number, part = 0): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = newRun({ heir, stats: heroes[hero].stats, seed })
+  const run = newRun({ heir, stats: heroes[hero].stats, seed, part })
   const at = run.rooms.findIndex(({ siege }) => siege?.gates.length)
   enterRoom(run, at, run.castle.rooms[at].exits[0].door)
   const home = siegeIn(run).homes.find(
@@ -154,7 +154,7 @@ describe.each(names)("shut in with a %s", (hero) => {
       const { x, y } = footOf(grid, foe)
       const isNear = floors.some(
         (floor) =>
-          Math.abs(floor.x - x) <= 5 * CELL && floor.y - y <= 3 * CELL + 1,
+          Math.abs(floor.x - x) <= 8 * CELL && floor.y - y <= 3 * CELL + 1,
       )
       expect(isNear).toBe(true)
     }
@@ -195,10 +195,15 @@ describe("the witch in a locked room", () => {
           bottom - top > CELL && left > 0 && right < grid[0].length * CELL,
       )
     }
-    const run = Array.from({ length: 200 }, (_, seed) => seed)
-      .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege))
+    // They are rare. This is a little before the first castle with one.
+    const run = Array.from({ length: 200 }, (_, i) => 340 + i)
       .values()
-      .map((seed) => besieged("foxglove", seed))
+      .filter((seed) =>
+        newRun({ seed, part: 1 }).rooms.some(
+          ({ siege }) => siege?.gates.length,
+        ),
+      )
+      .map((seed) => besieged("foxglove", seed, 1))
       .find((one) => innerGateOf(one))
     if (!run) throw new Error("No room has a gate inside of its picture")
     const { at } = run

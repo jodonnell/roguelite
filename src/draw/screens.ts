@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import type { Run } from "@/src/sim/state"
 import { createMouse } from "@/src/session/mouse"
 import { createCardsPage } from "./pages/cards"
 import { createChroniclePage } from "./pages/chronicle"
@@ -13,6 +14,7 @@ import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
+import { createPassagePage } from "./pages/passage"
 import { createPausePage } from "./pages/pause"
 import { type PlateName, plates } from "./pages/plates"
 import { createSummaryPage } from "./pages/summary"
@@ -49,7 +51,12 @@ const createNoPage = (): Page => ({
 const TURN_SECONDS = 0.3
 
 type PageName =
-  Exclude<Screen["name"], "run"> | "pause" | "cards" | "options" | "bindings"
+  | Exclude<Screen["name"], "run">
+  | "pause"
+  | "passage"
+  | "cards"
+  | "options"
+  | "bindings"
 /** What is behind these is still seen. */
 const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
@@ -70,6 +77,7 @@ const NEXT: Readonly<Record<PageName | "ending run", readonly PageName[]>> = {
   options: ["bindings"],
   bindings: ["options"],
   cards: [],
+  passage: [],
   "ending run": ["summary", "ending", "daily"],
 }
 /** These come up in the middle of a run, and at once. */
@@ -81,13 +89,20 @@ const mayFollow = (
   page: PageName | null,
 ): readonly PageName[] => {
   if (page) return [...AT_HAND, ...NEXT[page]]
+  // It is needed as soon as one goes, and that may be a while after it opened.
+  if (screen.name === "run" && screen.run.way) return [...AT_HAND, "passage"]
   const isEnding = screen.name === "run" && !!screen.run.ending
   return isEnding ? NEXT["ending run"] : AT_HAND
 }
 
+/** Whether the hero is on its way from one part of the castle to the next. */
+const isBetween = ({ passing, step, began }: Run) =>
+  passing !== null || (step > 0 && step === began)
+
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
   if (screen.isPaused) return "pause"
+  if (isBetween(screen.run)) return "passage"
   return screen.run.finds.offer ? "cards" : null
 }
 
@@ -102,6 +117,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     keep: createKeepPage(hands),
     summary: createSummaryPage(hands),
     gate: createGatePage(hands),
+    passage: createPassagePage(),
     ending: createEndingPage(hands),
     chronicle: createChroniclePage(hands),
     daily: createDailyPage(hands),

@@ -101,11 +101,16 @@ const startGame = async () => {
     // A frame may come before it is told below that the card is gone.
     app.stage.visible = !context?.isContextLost()
     if (!app.stage.visible) return
-    loop.advance()
-    view.draw(game, loop.alpha())
-    growWords(comfort.words)
-    volumeView.draw(volume, game.screen)
-    volumeView.view.visible &&= !menu.page
+    // Pixi would never draw again after a single error.
+    try {
+      loop.advance()
+      view.draw(game, loop.alpha())
+      growWords(comfort.words)
+      volumeView.draw(volume, game.screen)
+      volumeView.view.visible &&= !menu.page
+    } catch (error) {
+      reportError(error)
+    }
   })
   loop.start()
   // Another window is used, or a gamepad was pulled out.

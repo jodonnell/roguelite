@@ -1,4 +1,5 @@
-import type { Attraction } from "./attractions"
+import type { Left } from "./leftBehind"
+import type { Attraction, LastCastle } from "./attractions"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { RunDeeds } from "./deeds/stepDeeds"
@@ -32,6 +33,7 @@ import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
 import type { Levels, UpgradeName } from "./upgrades"
+import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
@@ -73,7 +75,10 @@ export type Room = {
   stands: Stand[]
 }
 
-/** One heir's way through one castle. Each step changes it in place. */
+/**
+ * One heir's way through one part of the castle. Each step changes it in place. The next
+ * part is another one: see `descent.ts`.
+ */
 export type Run = {
   /** The kinds of foes that have felled one of the family, the last of all first. */
   grudges: readonly FoeName[]
@@ -86,8 +91,23 @@ export type Run = {
   levels: Levels
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
+  /** The part of the castle that this is, where it set out, and which is the last. */
+  part: number
+  from: number
+  last: number
+  /** The step in which this part began, and how many rooms were seen before it. */
+  began: number
+  seenBefore: number
+  /** What the parts before this one were like, all together. */
+  past: LastCastle | null
+  /** The way into the next part, once the lord of this one has fallen. */
+  way: Way | null
+  /** For how many steps the hero has been on its way there. */
+  passing: number | null
   /** The family has never sent this hero before. */
   isNew: boolean
+  /** What the heir before has left. */
+  left: Left | undefined
   stats: Stats
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>

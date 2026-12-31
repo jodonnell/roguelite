@@ -155,7 +155,17 @@ describe("what is played", () => {
     enterBoss(run, "bellChamber")
     run.rooms[run.at].foes[0].cracks = 2
     const last = scoreOf(game.screen)!.part
-    run.castle = { ...run.castle, lodger: run.at }
+    run.castle = { ...run.castle, lodger: run.at, boss: run.at + 1 }
+    expect(scoreOf(game.screen)!.part).toBeLessThan(last)
+  })
+
+  it("keeps it for the lord of the last part, too", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterBoss(run, "bellChamber")
+    run.rooms[run.at].foes[0].cracks = 2
+    const last = scoreOf(game.screen)!.part
+    run.last = run.part + 1
     expect(scoreOf(game.screen)!.part).toBeLessThan(last)
   })
 

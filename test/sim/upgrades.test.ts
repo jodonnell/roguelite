@@ -43,7 +43,7 @@ const readyFor = (name: UpgradeName) => {
   if (need?.type === "gone") {
     endRun(legacy, { ...run, heir: { ...heir, hero: need.hero } })
   }
-  if (need?.type === "deep") legacy.bosses = need.count
+  if (need?.type === "deep") legacy.deepest = need.count
   for (const other of others) legacy.levels[other] = 1
   const before = beforeOf(name)
   if (before && need?.type === "before") legacy.levels[before] = need.level
