@@ -4,6 +4,7 @@ import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
 import { echoIn, thrownIn } from "@/src/sim/foes/tollcrabIdeas"
 import { scalesIn } from "@/src/sim/foes/hundredwightHeft"
 import { echoBell } from "@/src/sim/furniture/echoBell"
+import { lampIn } from "@/src/sim/foes/nobodyMind"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
 import { harmOfThrown } from "@/src/sim/furniture/thrownBell"
 import { recordIn } from "@/src/sim/record"
@@ -125,9 +126,14 @@ export const forecast = (
       ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
   }
-  const isWithHouse = [houseIn, scalesIn, recordIn, thrownIn, echoIn].some(
-    (find) => !!find(run),
-  )
+  const isWithHouse = [
+    houseIn,
+    scalesIn,
+    recordIn,
+    thrownIn,
+    echoIn,
+    lampIn,
+  ].some((find) => !!find(run))
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {

@@ -28,6 +28,7 @@ import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
+import { createHollowFigure } from "./hollow"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -56,7 +57,11 @@ const STANDS_SHAKES = 20
 
 const createFoeView = (foe: Foe) => {
   const { id, kind, reign, width, height } = foe
-  const figure = createFoeFigure(glassOf(foe), id)
+  // Whoever isn't there without a light is drawn twice.
+  const figure =
+    kind === "nobody"
+      ? createHollowFigure(id)
+      : createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],

@@ -1,4 +1,5 @@
 import { championGlasses } from "@/src/draw/champions"
+import { createHollowFigure } from "@/src/draw/hollow"
 import { boxOf } from "@/src/sim/body"
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
@@ -73,10 +74,13 @@ const watch = (
   // The boss does other things when it is hurt.
   foe.health *= health
   room.foes = [foe]
-  const figure = createFoeFigure(
-    (isChampion && championGlasses[kind]) || foeGlasses[kind],
-    1,
-  )
+  const figure =
+    kind === "nobody"
+      ? createHollowFigure(1)
+      : createFoeFigure(
+          (isChampion && championGlasses[kind]) || foeGlasses[kind],
+          1,
+        )
   for (let i = 0; i < STEPS; i += 1) {
     Object.assign(run.hero, { ...heroAt, vx: 0, vy: 0, safeSteps: 99 })
     // One of them only does something if there is a noise.

@@ -15,6 +15,9 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import { pieceNames, pieceOf, type SetName, setOf } from "@/src/sim/gear"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { CELL } from "@/src/sim/grid"
+import { lampOf } from "@/src/sim/hidden/leadLamp"
+import { createLore } from "@/src/sim/hidden/lore"
+import { BED_PART, WORN } from "@/src/sim/hidden/nobody"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { IdeaOf } from "@/src/sim/ideas"
@@ -333,12 +336,13 @@ const deeper = (): Scene => {
 const kinds = (Object.keys(foes) as FoeName[]).filter(
   (kind) => !(foes[kind] as FoeKind).isBoss,
 )
-const bosses: readonly [FoeName, RoomName][] = [
+const bosses: readonly (readonly [FoeName, RoomName, number?])[] = [
   ["tollcrab", "bellChamber"],
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
   ["hundredwight", "weighHouse"],
   ["stenotaph", "recordHall"],
+  ["nobody", "underTheBed", 4],
 ]
 
 const fallOf = (kind: FoeName, isLast: boolean) =>
@@ -648,16 +652,25 @@ const goTo = (game: Game, name: string) => {
 }
 
 const bossesFilms = Object.fromEntries(
-  bosses.flatMap(([kind, room]) => [
+  bosses.flatMap(([kind, room, part]) => [
     [
       `boss-comes-${kind}`,
-      () => inRoom({ room, ...OF_BOSS, column: 3, steps: 130, isEntry: true }),
+      () =>
+        inRoom({
+          room,
+          part,
+          ...OF_BOSS,
+          column: 3,
+          steps: 130,
+          isEntry: true,
+        }),
     ],
     [
       `boss-turns-${kind}`,
       () =>
         inRoom({
           room,
+          part,
           ...OF_BOSS,
           column: 13,
           skips: 110,
@@ -694,6 +707,7 @@ const bossesFilms = Object.fromEntries(
       () =>
         inRoom({
           room,
+          part,
           ...OF_BOSS,
           column: 13,
           skips: 110,
@@ -848,13 +862,53 @@ const atLordDoor = (
     },
   }
 }
+/** Nobody has a door. */
+const withDoors = bosses.filter(([, hall]) =>
+  parts.some(({ boss }) => boss === hall),
+)
 const lordDoorFilms = Object.fromEntries(
-  bosses.flatMap(([, hall]) => [
+  withDoors.flatMap(([, hall]) => [
     [`lord-door-${hall}`, () => atLordDoor(hall, {})],
     [`lord-known-${hall}`, () => atLordDoor(hall, { isKnown: true, seed: 9 })],
     [`lord-lodger-${hall}`, () => atLordDoor(hall, { isSmall: true })],
   ]),
 )
+
+/** What Nobody has left behind, or his bed: its lamp is struck, and then it. */
+const ofLead = (part: number) => (): Scene => {
+  for (let seed = 1; seed < 60; seed += 1) {
+    const worn = part === BED_PART ? [...WORN] : []
+    const run = newRun({
+      seed,
+      part,
+      last: BED_PART,
+      lore: { ...createLore(), worn, hasWon: true },
+      heir: { name: "Wren", hero: "bellguard", quirk: "goodNapper" },
+    })
+    const { rooms: built, hero } = run
+    const isIt = ({ kind }: { kind: string }) => /^lead|^leftB/.test(kind)
+    const at = built.findIndex(({ pieces }) => pieces.some(isIt))
+    const piece = built[at]?.pieces.find(isIt)
+    if (!piece) continue
+    Object.assign(built[at], { foes: [], siege: null, color: 1 })
+    enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+    const x = lampOf(piece).x + 64
+    Object.assign(hero, { x, wasX: x, y: piece.y, wasY: piece.y, facing: -1 })
+    return {
+      game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+      skips: 30,
+      steps: 330,
+      step: (buttons, step) =>
+        stepRun(run, {
+          ...buttons,
+          attack: (step > 60 && step < 64) || (step > 160 && step < 164),
+          left: step > 100 && step < 112,
+          down: part === BED_PART && step > 130 && step < 260,
+        }),
+    }
+  }
+  throw new Error("No castle has it")
+}
 
 const enterRealRoom = (): Scene => {
   const game = realGame(0)
@@ -1084,6 +1138,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 150,
     }),
   ...bossesFilms,
+  "lead-hat": ofLead(0),
+  "lead-coat": ofLead(1),
+  "lead-gloves": ofLead(2),
+  "lead-bed": ofLead(BED_PART),
   "crowd-skittle": () =>
     crowdWith(
       ["oneSkittle"],

@@ -37,7 +37,7 @@ import {
 import { feed } from "./tricks/honey"
 import { isLucky } from "./tricks/luck"
 import { softenTrial } from "./trial"
-import { beginWay } from "./way"
+import { beginWay, freeHall } from "./way"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -214,7 +214,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
       lord.safeSteps = STUN_STEPS
       lord.health = Math.max(lord.health, 1)
     }
-    if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
+    if (lords.length === 0 && kindOf(foe.kind).isSecret) freeHall(run)
+    else if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
     else if (lords.length === 0 && run.part < run.last) beginWay(run)
     else if (lords.length === 0) {
       run.ending = "won"

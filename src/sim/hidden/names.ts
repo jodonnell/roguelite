@@ -13,4 +13,5 @@ export const HIDDEN_NAMES = [
   "otherSide",
 ] as const
 
-export type HiddenName = (typeof HIDDEN_NAMES)[number]
+/** Those, and the one that no castle has by chance: see `nobody.ts`. */
+export type HiddenName = (typeof HIDDEN_NAMES)[number] | "underTheBed"
