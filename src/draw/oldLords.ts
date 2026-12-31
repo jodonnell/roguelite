@@ -10,7 +10,7 @@ import { huffkin } from "./foes/huffkin"
 import { tollcrab } from "./foes/tollcrab"
 
 /** They are of ink, as all that he reads out. */
-const INKED = 0x97a8ff
+const INKED = 0x7088ff
 const DANGER = "#ff3b2a"
 const DARK = "#1a1030"
 const ROPED = "#8fa4ff"
@@ -148,7 +148,7 @@ export const createOldLords = () => {
       figure.draw({ ...foe, x: 0, y: 0, wasX: 0, wasY: 0 }, alpha)
       shown.view.position.set(x, y)
       shown.view.rotation = 0
-      ghosts.alpha = light * (him?.mood === "strike" ? 0.95 : 0.78)
+      ghosts.alpha = light * (him?.mood === "strike" ? 1 : 0.86)
       if (name !== "clapper" || !now) return
       // He hangs from it by his house.
       const top = { x: now.old.fold, y: ROPE.top }

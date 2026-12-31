@@ -123,9 +123,9 @@ const writeWord = (
       alpha: 0.55 * red * pulse,
     })
   }
-  stroke(g, box, way, grown + 0.07, { color: DEEP, alpha: 0.75 * dries })
+  stroke(g, box, way, grown + 0.07, { color: DEEP, alpha: mix(0.4, 0.8, red) * dries })
   const color = isNow ? PALE : red > 0.35 ? DANGER : INK
-  stroke(g, box, way, grown, { color, alpha: mix(0.35, 1, red) * dries })
+  stroke(g, box, way, grown, { color, alpha: mix(0.24, 1, red) * dries })
 }
 
 const slash = (

@@ -516,7 +516,7 @@ export const stenotaph: FoeGlass = {
     },
     "windup stamp": {
       pose: {
-        ...arms([-0.4, -1.2], [-0.3, -0.6], UP),
+        ...arms([-0.4, -1.2], [-0.3, -0.6], LEVEL),
         all: { tall: -0.22, wide: 0.08 },
       },
       steps: 20,
@@ -545,7 +545,7 @@ export const stenotaph: FoeGlass = {
     },
     "windup blots": {
       pose: {
-        ...arms([-0.5, -0.9], [0.3, 0.2], -1.9),
+        ...arms([-0.5, -0.9], [0.3, 0.2], -2.9),
         all: { turn: 0.12, tall: -0.06 },
       },
       steps: 18,
