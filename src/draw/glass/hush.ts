@@ -1,5 +1,6 @@
 import { Container, FillGradient, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import { castleLight } from "./nightfall"
 
 const SIZE = 100
 /** How much wider than who stands there it is. */
@@ -33,6 +34,7 @@ export const createHush = () => {
   return {
     view,
     step(run: Run) {
+      view.alpha = castleLight(run)
       const bodies = [run.hero, ...run.rooms[run.at].foes]
       while (view.children.length < bodies.length) view.addChild(createShade())
       view.children.forEach((shade, i) => {

@@ -7,7 +7,7 @@ export const foxglove: HeroKind = {
     "Plants foxgloves, and sends her fireflies from one to the next. Frail.",
   stats: {
     ...PLAIN_STATS,
-    health: 70,
+    health: 85,
     speed: 9.5,
     weight: 0.9,
     damage: 5,

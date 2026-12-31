@@ -1,5 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import type { Light } from "./filter"
+import { castleLight, heroLight } from "./nightfall"
 
 type Color = Light["color"]
 const WARM: Color = [1, 0.72, 0.4]
@@ -42,7 +43,7 @@ export const createLights = () => {
       if (freeze === 0) for (const spark of sparks) spark.steps += 1
       sparks = sparks.filter(({ steps }) => steps < SPARK_STEPS)
       for (const { type, x, y } of events) {
-        if (type === "room") sparks = []
+        if (type === "room") sparks = [{ x, y: y - 60, steps: 0, big: 2 }]
         if (type !== "foeHit" && type !== "foeFell") continue
         sparks.push({ x, y, steps: 0, big: type === "foeFell" ? 1.5 : 1 })
       }
@@ -68,14 +69,8 @@ export const createLights = () => {
       const nearLamps = lamps.toSorted(
         (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
       )
-      return [
-        {
-          x: hero.x + hero.facing * 20,
-          y: middle - 20,
-          reach: 330,
-          color: WARM,
-          strength: 0.6,
-        },
+      const left = castleLight(run)
+      const others = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
           y,
@@ -98,6 +93,19 @@ export const createLights = () => {
           reach: 300,
           color: LAMP,
           strength: 0.95 * flicker(i),
+        })),
+      ]
+      return [
+        {
+          x: hero.x + hero.facing * 20,
+          y: middle - 20,
+          reach: 330,
+          color: WARM,
+          strength: 0.6 * heroLight(run),
+        },
+        ...others.map((light) => ({
+          ...light,
+          strength: light.strength * left,
         })),
       ]
     },

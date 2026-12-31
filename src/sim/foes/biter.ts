@@ -33,9 +33,11 @@ export const biter: FoeKind = {
   height: 52,
   health: 18,
   weight: 0.7,
-  touch: 12,
+  touch: 18,
   flies: true,
   gold: 7,
+  // One at the feet and one overhead.
+  goesWith: ["candleback", "sloshpot", "biter"],
   act(foe, run) {
     const way = wayToHero(foe, run)
     switch (foe.mood) {
