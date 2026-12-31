@@ -48,17 +48,26 @@ Three of four castles with a room fit for it have one, never next to the start. 
 There are two waves, or three from the fourth door on, the last led by a champion. The locks on the gates count them. Rings show for
 a second where foes will arrive, never near the hero if there is another place. Then there is a hoard: 80 gold and a cake.
 
+## With finds
+
+No find breaks off a champion's trick: bees and thunder hurt it, and it goes on. A blow by a find parts a pair like any other. A room
+counts as won only once its last wave has fallen (`isWon` in `room.ts`), so Auntie Drizzle keeps her umbrella shut until then, and
+the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, so none is in a locked room.
+
 ## Measured, with the bot
 
 - **Waves against the same room without them** (90 rooms, the expert bot, before pairs were made to come more often): 21 seconds
   instead of 11, and 25 health lost instead of 18.
 - **Pairs** (the decent bot): one in about three rooms with two foes or more. Most are broken up by a blow before they strike.
+- **The same rooms on `main`, without turns and pairs**: with up to six foes there is no difference. With seven and more, turns had
+  made them easier, so pairs find each other sooner there. Over 260 such rooms the decent bot now loses 34 health instead of 36, and
+  the expert 20 as before. Chance alone makes 1 to 2 of difference.
 
 ## What is weak
 
 - Nobody but bots has played this. The numbers are a first guess.
-- Pincers and Bellwether are seldom seen, as few rooms have both foes on one floor: 5 and 6 times in 195 rooms, Torch 48.
-- Turns make full rooms easier than they were when claude/rooms set the numbers.
+- Pincers and Bellwether are seldom seen, as few rooms have both foes on one floor: 5 and 6 times in 195 rooms, Torch 48,
+  counted before pairs came sooner in full rooms.
 - A locked room can't be left, also with little health.
 - The window gets bright with each foe that falls, so the last wave stands before more light than the first.
 - Page One is small, and its crown is most of what sets it apart from its copies.
@@ -79,6 +88,8 @@ a second where foes will arrive, never near the hero if there is another place. 
   for the new things. `moonbob.ts` takes its height from the foe, and `dingle.ts` says that it needs no turn to help.
 - `src/draw/`: `foes.ts`, `foes/figure.ts`, `shots.ts` (its shared part is now `shots/shotView.ts`), `effects.ts`, `view.ts`, `props.ts`,
   and `hud.ts`, which hides the keys while a champion's name is there. `src/sound/play.ts` calls the new sounds.
+- Finds: "Applause for a Jester" spares a champion in the middle of its trick, "Pickled Bees" knows the hoard, and `harm.ts`,
+  `offers.ts` and `stands.ts` ask `isWon`.
 - Tests: `company.test.ts` counts later waves, `testRooms.ts` checks that waves arrive within reach. The bot's `forecast.ts` shared
   parts of foes with the real run, and now copies them. `watch.ts` of the tester counts the gold of champions.
 
