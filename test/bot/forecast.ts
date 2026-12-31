@@ -1,6 +1,7 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
+import { scalesIn } from "@/src/sim/foes/hundredwightHeft"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
@@ -80,7 +81,8 @@ export const forecast = (
 ): Forecast => {
   // What it knows may change by what they do, like the flour that one breathes in.
   const knack = structuredClone(run.hero.knack)
-  const hero: Hero = { ...run.hero, knack, safeSteps: 1e9 }
+  const craft = structuredClone(run.hero.craft)
+  const hero: Hero = { ...run.hero, knack, craft, safeSteps: 1e9 }
   const here = run.rooms[run.at]
   const hasTraps = here.traps.length > 0
   const room: Room = {
@@ -92,10 +94,17 @@ export const forecast = (
     // Foes hit each other too. One that would fall leaves nothing in the real room.
     loot: [],
     fallen: [],
-    foes: sight.foes.map(copyFoe),
+    // His own weight may fell him: that isn't for a thought to do.
+    foes: sight.foes
+      .map(copyFoe)
+      .map((foe) =>
+        foe.kind === "hundredwight"
+          ? { ...foe, health: Math.max(foe.health, 150) }
+          : foe,
+      ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
   }
-  const isWithHouse = !!houseIn(run)
+  const isWithHouse = !!houseIn(run) || !!scalesIn(run)
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {

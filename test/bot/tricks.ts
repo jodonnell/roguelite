@@ -65,7 +65,7 @@ const copyOf = (run: Run): Run => {
     siege: null,
   }
   const { stats, finds, gear, folk, hero, spell, shots, conjured, odd } = run
-  const { candles, deeds, pocket, secrets } = run
+  const { candles, deeds, hidden, pocket, secrets } = run
   return {
     ...run,
     rooms,
@@ -84,6 +84,7 @@ const copyOf = (run: Run): Run => {
       odd,
       candles,
       deeds,
+      hidden,
       secrets,
     }),
     events: [],

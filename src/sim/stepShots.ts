@@ -1,5 +1,6 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { hitBack } from "./chick"
+import { meetByCraft } from "./craft"
 import { cutThread } from "./foes/eiderdowagerFalls"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
@@ -58,6 +59,7 @@ export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
     if (shot.look === "chick") hitBack(run, shot)
+    else if (meetByCraft(run, shot)) continue
     else if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
@@ -162,6 +164,7 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   return !flyOn(run, shot)
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
+  !shot.isDown &&
   overlaps(boxOf(run.hero), boxOf(shot)) &&
   hurtHero(run, shot.damage, shot.wasX, { shot })
 

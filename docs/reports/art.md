@@ -59,6 +59,40 @@ The great-aunt was never a candle: she has a bonnet, spectacles and a bag. My fi
 
 The ten candles, the new finds and the upgrades hold up beside the rest, and I changed nothing in them.
 
+## The third round
+
+**The hall of a boss comes alight as the boss loses health.** With the first third the middle of the great window shines, with the
+second all of it, and with the last blow the whole hall. Each hall has walls of its own now, which catch some of that light: a belfry,
+ranks of pipes with one missing, and quilts among sacks of down. Left is before, then a boss with all of its health, and with a third:
+
+![The three halls](../shots/art/halls.jpg)
+
+[thirds.mp4](../shots/art/thirds.mp4) shows it in motion, and after that a room by the light of The Dim Relation.
+
+- **Supper for One** has light behind the far side of the tablecloth, on which the two places are laid in thread. On the floor are his
+  slippers, those that he put out for a guest, and a spoon. In a fight the room went from 23 to 29. Before and now:
+
+  ![Supper for One](../shots/art/supper.jpg)
+
+- **The Dim Relation:** a room starts dark, and whoever falls gives a slice of its window back, until all of it shines. The dark lies
+  behind the foes now, so they and their warnings are always seen. Left is before, with two fallen; then now, with none and with two:
+
+  ![The Dim Relation](../shots/art/dim.jpg)
+
+- **Heroes are who they are.** Of all that one wears the finest two are seen, and nothing on its head. Honey runs from the weapon, and
+  the eggshell crown hovers over the hat. Above before, below now, with the same things on, but for the crown,
+  which I only put on them below:
+
+  ![Five heroes with all they can wear](../shots/art/worn.jpg)
+
+| Brightness                   | All health | A third gone | Two thirds gone | Won |
+| ---------------------------- | ---------- | ------------ | --------------- | --- |
+| The bells of Tollcrab        | 25         | 34           | 45              | 68  |
+| The organ of the two         | 27         | 39           | 50              | 75  |
+| The loft of the Eiderdowager | 32         | 42           | 52              | 78  |
+
+The first three columns are of the whole picture with its bars, so they are a little higher than those of the sheets.
+
 ## What is weak, and what it should become
 
 The weakest first.
@@ -72,10 +106,16 @@ The weakest first.
 4. **The upgrades are flatter than all else.** They are cut and leaded alike, but not painted, as they are drawn on a page's plate.
 5. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
 6. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
-7. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
+7. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
+8. **The weighhouse and the hall of records** (claude/boss-d, claude/boss-e) get the light of the thirds by themselves, as it goes by
+   health and window. I haven't seen them with it. Their walls are for whoever draws them.
+9. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
+- Whether a boss is still seen at once when two thirds of its health are gone, above all Tollcrab, who is orange before orange. Less
+  light is `STAGES` in `src/draw/glass/bossLight.ts`, and the swell with each third is `THIRD` in `src/draw/room.ts`.
+- Whether one misses the hats that one found. They are only seen in the wardrobe now.
 - Whether the light on the heroes is strong enough to be noticed, or too strong: `FALL` and `MOST_FALL` in `src/draw/glass/scene.ts`.
 - Whether it is steady at 60 frames on a real computer, above all a laptop at full size.
 - Whether won rooms are now bright enough, or have lost some of their night.
@@ -84,6 +124,11 @@ The weakest first.
 
 ## What I chose
 
+- The light of a boss never goes back, also when it gets up again by the last candle.
+- Of two things that are as fine as each other, that is seen which covers less of the hero. What was bought counts by its level.
+- The dark of The Dim Relation keeps its rule and its words. Only what is seen changed, and eyes in the dark are gone, as all of a foe
+  is seen.
+- In a fight in the dark, those who are still to come count too, so the window is only whole with the last of them.
 - The badge of the small hours is an hourglass and not a clock, as a find is a clock already.
 - The light also dims a little what it doesn't color. If it only added, white hair and cloches lost their drawing.
 - Bristow's glasses are amber and not white, as they are his eyes.
@@ -93,6 +138,8 @@ The weakest first.
 
 ## Changed outside of my job
 
+- `src/draw/candles/`, `src/draw/view.ts`: the dark is a layer of its own, behind the effects and the foes.
+- `src/draw/gear/dressed.ts`, `src/draw/upgrades/worn.ts`, `src/draw/finds.ts`: what is worn, by `src/draw/gear/seen.ts`.
 - `src/draw/view.ts` and `src/draw/room.ts`: one layer more, between the world and the front, for the light that falls.
 - `src/draw/room.ts`: how much a won room lights up, from `src/draw/glass/reward.ts`.
 - `characters/honeyCellar.ts` and `characters/giantTable.ts`: colors, and the two lit houses. Nothing that holds was moved.
@@ -101,4 +148,11 @@ The weakest first.
   test may at GitHub. It checks the same.
 - `package.json`, `knip.json` and `tsconfig.json`: a line each for the sheets.
 
-No box, time or number of the rules was changed. New sounds: none are needed.
+No box, time or number of the rules was changed.
+
+**For claude/ci:** the browser test "past the boss" ran out of its 90 seconds at GitHub on 38ca0de2 of `main`, and on this branch after I
+had merged that. The same commit took 66 seconds on `start`. Here both take 14 to 15 seconds, so it is the machine there and not the
+light. I left the test as it is.
+
+**Sounds:** each third of a boss could be heard as the window lights up: a low chord of glass that swells for a second, higher with the
+second third. A slice of the window in the dark could be one note of it. Neither is there yet.

@@ -12,7 +12,7 @@ import {
 import { castsIn } from "@/src/sim/conjure"
 import { allFurniture } from "@/src/sim/furniture"
 import type { HeroName } from "@/src/sim/heroes"
-import type { Input } from "@/src/sim/input"
+import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper, pick } from "@/src/sim/random"
@@ -21,7 +21,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
-import { wantsKnack } from "./knacks"
+import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
@@ -44,6 +44,7 @@ import {
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -490,6 +491,9 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
+      for (const [spot, steps] of spotsOverPan(run, sight.foes, ways.spots)) {
+        goals.set(spot, steps)
+      }
       const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
         return seen ? boxesOf(seen) : []
@@ -576,11 +580,13 @@ export const createBot = (
     // To call back what it has thrown in its thoughts must not do so in truth.
     const hero: Hero = {
       ...run.hero,
+      craft: structuredClone(run.hero.craft),
       struck: [...struck],
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
     const lights = lightsIn(run, hero)
+    const landing = landingOn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = room
@@ -648,6 +654,9 @@ export const createBot = (
         const through = (isCovered && kind.yields?.(foe, how)) || 1
         const soft = kind.softness?.(foe) ?? 1
         const edge = acrobat?.edgeOn(foe) ?? fencer?.edgeOn(foe) ?? 1
+        // Whoever has heard iron once knows that it is in vain.
+        const isIron = foe.kind === "hundredwight" && through < 0.3
+        if (isIron) continue
         const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
@@ -717,6 +726,10 @@ export const createBot = (
       }
       events.length = 0
       const inSight = seen[Math.min(t, seen.length - 1)]
+      const landed = landing?.(wasGrounded, (later) => {
+        return seen[Math.min(t + later, seen.length - 1)]?.foes ?? []
+      })
+      worth += (landed ?? 0) * (1 - t / 130)
       for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
         const { foe, damage, calm: steps } = clang
         const health = left.get(foe.id) ?? foe.health
@@ -845,7 +858,9 @@ export const createBot = (
   /** What it costs to get to where it wants to be, from there on. */
   const placeWorth = ({ steps, side }: Goal, { x, y }: Hero, t: number) => {
     // One that doesn't know the way from there would rather not go.
-    const rest = Math.min(3000, ways.from(steps, x, y))
+    const rest = isInFreePan(run, { x, y })
+      ? 0
+      : Math.min(3000, ways.from(steps, x, y))
     return -(t + rest) * STEP_COST * (side === null ? 1 : 1.5)
   }
 
@@ -1014,6 +1029,10 @@ export const createBot = (
       if (beat) {
         thinkIn = 0
         return beat
+      }
+      if (fishesNow(run)) {
+        thinkIn = 0
+        return { ...NO_INPUT, spell: true }
       }
       const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
       if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))

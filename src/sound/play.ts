@@ -18,6 +18,7 @@ import { FIGHTS, TELLS, warnOf } from "./fights"
 import { furnitureSounds } from "./furniture"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
+import { playFriend, playHidden } from "./hidden"
 import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
@@ -28,6 +29,7 @@ import {
   bossFalls,
   bossLands,
   burstOfLight,
+  goldRecord,
   lightRuns,
   nightfall,
   windowBursts,
@@ -66,6 +68,7 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   colorGrew: 0.6,
   propHit: 0.55,
   find: 0.7,
+  craft: 0.6,
   nip: 0.6,
   scrap: 0.5,
 }
@@ -141,7 +144,8 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth, { piece, what }) {
+  furniture(synth, { piece, what, id }) {
+    if (playHidden(synth, piece, what, id)) return
     if (what === "warns" && warnOf(synth, piece)) return
     const told = `${piece} ${what}`
     TELLS[told]?.(evened(synth, told))
@@ -153,6 +157,7 @@ const SOUNDS: {
     noise(synth, { filter: "lowpass", from: 700, length: 0.16, loud: 0.42 })
     boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
   },
+  friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
@@ -329,6 +334,7 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  record: goldRecord,
   ...championSounds,
   candleLit: playCandleLit,
   deed: playDeed,
@@ -521,7 +527,7 @@ const SOUNDS: {
       glow(at, rising(from + i), 0.08)
     }
   },
-  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
+  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.2), foes),
   bossWoke(synth, { falls }) {
     if (falls) {
       bossFalls(synth)
@@ -537,6 +543,8 @@ const SOUNDS: {
   castleLit: (synth, cue) => lightRuns(synth, cue),
 
   // Finds.
+  craft: (synth, { weapon, what, force }) =>
+    voiceOfWeapon(weapon)?.crafts?.[what]?.(synth, force),
   find: (synth, { find, reach }) => playFind(synth, find, reach),
   eaten: (synth) => playEaten(synth),
   nip(synth) {

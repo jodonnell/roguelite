@@ -16,7 +16,7 @@ type Way = Readonly<{
   flash?: number
 }>
 
-type Glow = Readonly<{
+export type Glow = Readonly<{
   /** Four bytes for each pane: how lit, its flash, its light when unlit, chance. */
   panes: Uint8Array<ArrayBuffer>
   air: Uint8Array<ArrayBuffer>

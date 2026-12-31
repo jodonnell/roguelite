@@ -1,4 +1,4 @@
-import { enterRoom } from "@/src/sim/doors"
+import { enterRoom, type Place } from "@/src/sim/doors"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { createRoom } from "@/src/sim/room"
@@ -57,16 +57,20 @@ const MOST_NODES = 6000
 /** The steps that are left count so much more than those before. Any way will do. */
 const HASTE = 3
 /** Whoever has not landed after so many steps came in some other way. */
-const LANDING = 40
+const LANDING = 120
 
 /** A copy that can be played on. What never changes is shared. */
 const copy = (run: Run): Run => {
   const { rooms: all, hero, random, step, freeze, gold } = run
-  const { foes, props, loot, traps, grid, leaves, ...rest } = all[run.at]
-  const moved = structuredClone({ hero, props, loot, traps })
+  const { foes, props, loot, traps, pieces, grid, leaves, ...rest } =
+    all[run.at]
+  const moved = structuredClone({ hero, props, loot, traps, pieces })
+  // Whoever gallops changes how fast it is.
+  const stats = { ...run.stats }
   const room = { ...rest, foes, leaves, ...moved }
   return {
     ...run,
+    stats,
     random,
     step,
     freeze,
@@ -80,12 +84,16 @@ const copy = (run: Run): Run => {
   }
 }
 
-/** A hero that has just come into this room. */
-export const comeIn = (name: RoomName, hero: HeroName, by: number): Run => {
+/** A hero that has just come into this room, by a door or to a place in it. */
+export const comeIn = (
+  name: RoomName,
+  hero: HeroName,
+  by: number | Place,
+): Run => {
   const template: RoomTemplate = rooms[name]
   const plan = readPicture(template)
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = newRun({ heir, stats: heroes[hero].stats })
+  const run = newRun({ heir, stats: { ...heroes[hero].stats } })
   const at = run.castle.rooms.length - 1
   Object.assign(run.castle.rooms[at], {
     template: name,
@@ -111,7 +119,7 @@ type Way = Readonly<{ steps: number; inputs: readonly Input[] }>
 export const getThrough = (
   name: RoomName,
   hero: HeroName,
-  { by, out }: Readonly<{ by: number; out: number }>,
+  { by, out }: Readonly<{ by: number | Place; out: number }>,
   errands: readonly Errand[] = ["leave"],
 ): Way | null => {
   const ways = waysThrough(name, hero)

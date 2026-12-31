@@ -1,6 +1,21 @@
+import type { Container } from "pixi.js"
+import type { GameEvent } from "@/src/sim/events"
+import type { Run } from "@/src/sim/state"
+import type { Tools } from "../effects/show"
 import type { Glass } from "../glass/paintPart"
 import type { HeroGlass } from "../heroes/figure"
 import { type Change, hold, layDown, MOVES, type Moves } from "../heroes/moves"
+
+/** What is seen of a weapon outside of the hands that hold it. */
+export type Scene = Readonly<{
+  /** Behind the hero, and before it. */
+  behind: Container
+  before: Container
+  /** Called after each step, also while all stands still. */
+  step: (run: Run) => void
+  draw: (run: Run, alpha: number) => void
+}>
+type Craft = GameEvent & { type: "craft" }
 
 /** A weapon of glass that any hero can hold. */
 export type WeaponLook = Readonly<{
@@ -20,6 +35,19 @@ export type WeaponLook = Readonly<{
   highSwing?: Moves["highSwing"]
   /** How it is carried, where that is not as the hero's own weapon is. */
   carried?: Readonly<{ standing?: Change; moving?: Change }>
+  /** How it is held just now, if not as ever. */
+  heldAs?: (run: Run) => Change | null
+  /** What it looks like by what has become of it. The first is `glass` itself. */
+  stages?: Readonly<{
+    of: (run: Run) => number
+    all: readonly Readonly<{ glass: Glass; length: number }>[]
+  }>
+  /** What of it is seen elsewhere, and all that has to be painted for that. */
+  scene?: Readonly<{ pictures: readonly Glass[]; create: () => Scene }>
+  /** How what only it does is shown, by the word of the "craft" event. */
+  crafts?: Readonly<
+    Record<string, (event: Craft, tools: Tools, run: Run) => void>
+  >
 }>
 
 /** How far below the feet its tip is in a plunge, and how deep it sinks in. */
@@ -68,15 +96,16 @@ const holding = (
     swings,
     highSwing,
     carried,
+    heldAs,
+    stages,
   }: WeaponLook,
   arm: number,
 ): HeroGlass => {
   const own: Moves = { ...MOVES, ...hero.moves }
-  const long = length * arm
   const thick = Math.max(
     ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 1)),
   )
-  const moves: Moves = {
+  const movesWith = (long: number): Moves => ({
     ...own,
     idle: (time) => ({ ...own.idle(time), ...carried?.standing }),
     running: (stride) => ({ ...own.running(stride), ...carried?.moving }),
@@ -91,10 +120,18 @@ const holding = (
     plunging: { ...own.plunging, ...pointDown(6, PLUNGE_UNDER, long) },
     slammed: { ...own.slammed, ...pointDown(58, SUNK, long) },
     fallen: layDown(own.fallen, 40, thick * arm),
-  }
+  })
   return {
     ...hero,
-    moves,
+    moves: movesWith(length * arm),
+    heldAs,
+    weaponStages: stages && {
+      of: stages.of,
+      all: stages.all.map((stage) => ({
+        ...stage,
+        moves: movesWith(stage.length * arm),
+      })),
+    },
     weapon: glass,
     // The lamp hung on its own.
     ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
