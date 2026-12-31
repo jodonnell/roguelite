@@ -4,16 +4,233 @@ A critic plays the newest `main` and says what would make it better. The newest 
 
 ## Round 4, at b91dbe79
 
-**First version: the films of the bosses and of three heroes are still being looked at.** Nearly everything is new since round 3.
+Nearly everything is new since round 3.
 
 **How it is now.** The rooms have become places: the pop-up book, the sleeping dog, the dry dock. The first castle teaches without a word.
-But each good thing was added on top of all the others, and nothing was taken away. From the fifth heir on, each castle holds everything there is.
-The game now needs less more than it needs more.
+But each good thing was put on top of all the others, and nothing was taken away. From the fifth heir on, nearly every castle holds everything there is,
+and from the tenth on nobody loses to a boss any more. The game now needs less more than it needs more.
 
-![Where is the miller?](../shots/critic/where-is-the-miller.jpg)
-A miller late in a family, with six finds that I gave him. He is in the heap on the right.
+**Must not be lost**
 
-![What comes between two runs, after a win](../shots/critic/eight-pages.jpg)
+- Doorstop the dog on the porch, the pop-up book, the guard who isn't in, and the dovecote with its folded letters. These are rooms that one tells others about.
+- The windows in the first castle that show a move instead of naming it.
+- A won room fills with light. It is the best reward of the game, and costs no word.
+- The duchess's red line that shows where she will sweep. Every blow in the halls could be as clear.
+- The jokes. There are too many at once, but they are good.
+
+### What the user said last
+
+| What was said                                                      | Now                                                   | What I saw                                                                                                                                                                                      |
+| ------------------------------------------------------------------ | ----------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The castle is too easy beside the boss                             | **Mended early, turned round late**                   | The first castle cost 4 of 5 bots two thirds of their health or more, and 8 of 15 of the heirs 2 to 4 fell before the boss. But from heir 10 on, all 30 who reached a boss beat it (finding 1). |
+| Bosses must not be a slog                                          | **Mended, nearly too well**                           | A won boss fight takes 49 s for heirs 2 to 4, and 30 s later. A good player needs 19 s in a late family.                                                                                        |
+| Some powerups were uninspired                                      | **Mended**                                            | The finds now do things: the light of a room in a bottle, a wound that comes later. With six of them one sees nothing any more (finding 6).                                                     |
+| The classes felt samey                                             | **Half mended**                                       | What V does is different for all nine. An attack of their own have only the first five, and only until they pick up a weapon (finding 3).                                                       |
+| Exits, floors to drop through and the foreground were hard to read | **Exits and floors mended, the foreground not quite** | Arrows and light at each way out, and a notched edge on what one falls through. Some figures of the scenery are still louder than the foes (finding 15).                                        |
+
+The castle and the boss: ![The duchess and her red line](../shots/critic/duchess.jpg)
+The powerups, six at once: ![Where is the miller?](../shots/critic/where-is-the-miller.jpg)
+The classes, with the same found weapon: ![Bellguard and witch with one pretzel](../shots/critic/same-pretzel.jpg)
+And with their own, bellguard, witch, beekeeper and doorward: [own-attacks.mp4](../shots/critic/own-attacks.mp4)
+The exits and floors: ![Ways out and floors](../shots/critic/ways-out.jpg)
+The foreground: ![A moth before the foes](../shots/critic/moth-before-foes.jpg)
+
+### Twenty findings, the most important first
+
+**1. "I can't lose any more."** (large)
+
+- **What happens:** the family outgrows the castle. All players below are bots. "Won" counts all runs, also those that ended before the boss.
+
+  | Decent player   | Runs | Won | Reached the boss | Beat it, once there | Gold in a run |
+  | --------------- | ---- | --- | ---------------- | ------------------- | ------------- |
+  | Heir 1          | 5    | 0%  | 60%              | 0%                  | 160           |
+  | Heirs 2 to 4    | 15   | 27% | 47%              | 57%                 | 660           |
+  | Heirs 5 to 9    | 22   | 64% | 82%              | 78%                 | 1460          |
+  | From heir 10 on | 22   | 82% | 82%              | 100%                | 2810          |
+
+  Even the bot that plays like a beginner won 5 of 5 from heir 10 on. The families had up to 7 candles lit.
+
+- **Why it hurts:** the candles are the promise that it goes on after the first win. If seven of them change nothing about who wins, there is no reason to light an eighth.
+- **What I'd do:** let each lit candle also make foes and bosses stronger, by about as much as three upgrade levels are worth, and say that one number at the gate. Cakes aren't the
+  cause: when I let them heal 10 instead of 25, late families won as often (80%), and none of the 6 runs of heirs 2 to 4 was won. So leave the cakes alone.
+- **Touches:** `src/sim/candles/`, where foes get their health and damage. Then `claude/balancer`.
+
+**2. "This room again."** (small)
+
+- **What happens:** in 200 castles of heirs 13 and later, Egg Timer was in 66%, Split Pantry in 63% and Ribbon Shelves in 62%. The Great Spine was in 10%, Supper for One and the dance floor in 5%.
+- **Why it hurts:** the most beautiful rooms are the rarest. Who plays ten runs thinks that there are eight rooms, while there are 29 halls.
+- **What I'd do:** `addRoom` in `castle.ts` first picks a gap and then a room that fits. Small rooms with a door on each side fit nearly everywhere, so they win. Pick the room first, then a gap for
+  it, and hold back the rooms of the last castle. More small halls with four doors would help too.
+- **Touches:** `src/sim/castle.ts`, and a test that no hall is in more than about a third of the castles.
+
+**3. "I found a weapon, and now I'm nobody."** (large)
+
+- **What happens:** `ownAttack` belongs to the weapon that a hero sets out with. The first find replaces it with what that weapon does, which is the same for everybody. As each heir finds the last one's weapon near the start, that can happen in the first minute.
+- **Why it hurts:** the user's wish was that classes differ, and five attacks were made for it. One key press puts them away, and the other four heroes never had one. It isn't even stronger: with their own weapon the bots won 20 of 29 runs,
+  with what they found 16 of 30. That is too few runs to say that finds are worse, but they are no clear gain.
+- **What I'd do:** a hero keeps their attack, and a found weapon adds its own trick to it: the pretzel comes back, the steeple springs. As a first step, don't put the last heir's weapon by the start. The beekeeper, doorward, warhorse and angler get their own attack after that.
+- **Touches:** `src/sim/weapons/`, `src/sim/heroes/styles/`, `src/sim/leftBehind.ts`.
+
+**4. "Every castle has everything."** (middling)
+
+- **What happens:** from heir 5 on, a siege is in 96% of castles, a trap room and a weapon stand in all, somebody to talk to in 97%, a champion in 96% or more, a lectern in 89%, a piece of gear in all, a seller in 68% or more.
+- **Why it hurts:** what is always there is no event. No two castles are told apart by what happened in them, and somebody new meets eight systems in one evening.
+- **What I'd do:** each castle draws three of these, and no more. Bring them in one at a time: one new system for each heir, from the second on.
+- **Touches:** `src/sim/castle.ts`, `src/sim/firstCastle.ts`.
+
+**5. "When can I play again?"** (middling)
+
+- **What happens:** after the first fall there are 4 pages, after a later win 8: the ending, summary, chronicle, keep, heirs, hen, wardrobe and gate. They hold 260 to 310 words.
+  ![What comes between two runs](../shots/critic/eight-pages.jpg)
+- **Why it hurts:** "one more run" lives from how short this is. The hen is the page one wants, and it comes sixth.
+- **What I'd do:** three pages: what happened, who goes next, the hen. The chronicle opens from the title only. The wardrobe and the gate are doors on the page of the hen, which glow when there is something new.
+- **Touches:** `src/draw/`, the order of the pages.
+
+**6. "Where am I?"** (middling)
+
+- **What happens:** the picture above, of the miller with six finds, or this one, of a single exchange: a heart, two rings, two words, a star, three numbers, a tower and a deed. One can't see the hero in either.
+  ![One exchange](../shots/critic/one-exchange.jpg)
+- **Why it hurts:** a fight feels great when one sees why one was hit. Here one dies in a heap of one's own effects.
+- **What I'd do:** three rules. The hero and any foe that winds up are always drawn on top. A foe shows one number, which adds up. Of rings, stars and words, two are on screen at most, and the newest wins.
+- **Touches:** `src/draw/effects/`, the order of the layers.
+
+**7. "Who is talking now?"** (middling)
+
+- **What happens:** the family with a storyteller put 1026 words on the screen in a run of 6.9 minutes, 148 a minute. Without one it is still about 100 a minute for later heirs.
+  ![Four texts at once](../shots/critic/four-texts.jpg)
+- **Why it hurts:** people read about 200 words a minute when they do nothing else. So the texts go unread, and the good jokes go with them.
+- **What I'd do:** one text at a time, with an order: danger, then what one can pick up, then jokes. No tale under a room's name after the first visit. The storyteller speaks three times in a run.
+- **Touches:** `src/draw/roomName.ts`, `src/draw/story.ts`, `src/draw/hud/`.
+
+**8. "The title is in front of the fight."** (small)
+
+- **What happens:** the name and tale of a room stand across the middle for 200 steps, also when a siege begins and a champion comes. It was in my first round too.
+  ![A title over a siege](../shots/critic/title-over-siege.jpg)
+- **Why it hurts:** the first three seconds of a siege are when one has to look.
+- **What I'd do:** in a room with foes, the name alone, small, at the bottom left, or once the room is won.
+- **Touches:** `src/draw/roomName.ts`.
+
+**9. "What a nice angler. Why am I a bell?"** (small)
+
+- **What happens:** the opening sends the moat angler to the castle, and then one plays Barnaby the bellguard. The opening takes the first five heroes of the list, which is in the order of the alphabet now.
+  It also shows the beekeeper and the doorward, whom a family only gets later.
+  ![The wrong heir](../shots/critic/wrong-heir.jpg)
+- **Why it hurts:** it is the first half minute of the game, and it breaks its own story.
+- **What I'd do:** name the five who are there from the start, with the bellguard as the one who goes.
+- **Touches:** `src/draw/opening/family.ts`.
+
+**10. "The first big room is a black one."** (middling)
+
+- **What happens:** Supper for One is in every first castle. Its floor is flat and nearly black, and the supper is a screen further up. It was finding 3 of the last round.
+  ![Dark under the table](../shots/critic/dark-table.jpg)
+- **Why it hurts:** the first room of real size is what one judges the game by.
+- **What I'd do:** light through the tablecloth, a fallen spoon and the giant's slippers to climb on. Or put the pop-up book in the first castle.
+- **Touches:** `src/sim/rooms/giantTable.ts` and its drawing, `src/sim/firstCastle.ts`.
+
+**11. "I bought five things and don't know which."** (small)
+
+- **What happens:** a run pays 160 gold at first and 1460 to 2810 later. So five or six feathers are bought in one visit, and by heir 9 a family has about 20 of the 74 levels.
+- **Why it hurts:** the grind that one loves is "only 40 more". With five at once nothing is wished for, and nothing is felt in the next run.
+- **What I'd do:** pay less for the depth of a castle, so that a run buys one or two. All 74 levels cost about 67,000 gold together, which is enough to last.
+- **Touches:** `src/sim/loot.ts`, what a boss pays. Together with finding 1, as it slows the same growth.
+
+**12. "I won already?"** (small)
+
+- **What happens:** the five families of the decent bot first won with heir 3, 3, 4, 4 and 5. The aim was 6 to 12.
+- **Why it hurts:** the first win is the best moment there is, and it comes before one has longed for it.
+- **What I'd do:** finding 11 first, then measure again. Don't make bosses longer for it.
+- **Touches:** numbers only. For `claude/balancer`.
+
+**13. "Five kinds of scrap?"** (large)
+
+- **What happens:** gear has 5 materials, 5 tiers, 6 sets, 24 pieces and pegs, beside gold, 23 upgrades, 24 finds and 10 candles.
+- **Why it hurts:** the user asked for tiers and sets, and they are good. The materials only add five small numbers to compare, and nothing on the pages says why one would want more thread than wax.
+- **What I'd do:** one kind of scrap. Keep the tiers and the sets. Let the pegs come later, once a set is whole.
+- **Touches:** `src/sim/` gear, the keep page, the wardrobe.
+
+**14. "The boss lives in the plainest room."** (middling)
+
+- **What happens:** all three bosses stand on a flat floor in the dark, while the halls have dogs and pop-up books. The backs are well drawn, but one hardly sees them.
+- **Why it hurts:** the top of the castle should be the picture one remembers.
+- **What I'd do:** light first: the bell behind Tollcrab glows more with each third of health it loses. Then one thing for each that changes the floor in the last third.
+- **Touches:** `src/sim/rooms/bellChamber.ts`, `organLoft.ts`, `dryingLoft.ts` and their drawings.
+
+**15. "I hit the moth for a while."** (small)
+
+- **What happens:** the giant moth among the hanging lamps is bigger and brighter than any foe, and stands before them. In the picture above it looks like the boss.
+- **Why it hurts:** what is big, light and has eyes is read as a foe.
+- **What I'd do:** a rule for all scenery: with eyes, it is darker than the foes and behind them. Dim the moth while there are foes, and let it glow when the room is won.
+- **Touches:** the drawing of `hangingLamps`.
+
+**16. "The hint has been there for five minutes."** (small)
+
+- **What happens:** the hint for V stays until V is pressed once, through all fights and in every run of a later hero.
+- **Why it hurts:** what never leaves isn't read, and it stands where the names of champions come.
+- **What I'd do:** show it for 6 seconds when the first foe is near, three times at most, and then only on the pause page.
+- **Touches:** `src/draw/hud/coach.ts`.
+
+**17. "Everybody wears the same hat."** (middling)
+
+- **What happens:** late heroes wear the helm, coat, garters and wings of all upgrades and gear at once. In the films the horse and the angler can still be told by their shape, but bellguard, beekeeper and doorward nearly only by what they hold.
+- **Why it hurts:** the painted heroes are the pride of this game, and they get covered.
+- **What I'd do:** show at most two worn things, those with the highest tier. The head stays the hero's own.
+- **Touches:** `src/draw/upgrades/worn.ts`, the drawing of the gear.
+
+**18. "Keep this one? I did."** (small)
+
+- **What happens:** Enter on a piece keeps it, and Enter again gives it back, as the cursor stays there. With two pieces and room for two there is nothing to choose, but the page still comes.
+- **Why it hurts:** who hurries through the pages loses what they found.
+- **What I'd do:** after a pick, the cursor goes to the next piece. With no choice to make, skip the page.
+- **Touches:** the keep page.
+
+**19. "A deed: ?"** (small)
+
+- **What happens:** there are 49 deeds. New ones slide in over boss fights, 4 s each, in a queue. On the page "New in the chronicle" a secret one is shown as "?", with "You will know it when it happens", though it just happened.
+- **Why it hurts:** the praise comes at the wrong time, and then doesn't say for what.
+- **What I'd do:** hold them back until the room is won, and show a new one openly. Cut them to about 25.
+- **Touches:** `src/draw/hud/deeds.ts`, the chronicle.
+
+**20. "What killed me?"** (small)
+
+- **What happens:** the page after a fall names no killer. It also says "5 of 10 rooms seen, 10 full of light". It was open in my first round.
+- **Why it hurts:** "the candleback again!" is what makes one start the next run.
+- **What I'd do:** one line with the picture of the foe, and one count of rooms.
+- **Touches:** the summary page. The rules already know what the last blow was.
+
+### What to cut, and what to bring later
+
+- **Cut:** four of the five materials, half of the deeds, the tales under names after the first visit, the chronicle between runs, the last heir's weapon by the start.
+- **Later:** sieges from heir 3, gear from heir 4, champions from heir 5, folk from heir 6, candles after the first win. Pegs once a set is whole.
+- **Leave as they are:** the finds, the bosses, the hen, the rooms. They carry the game.
+
+### The older findings
+
+| Round | Finding                                                  | Now                                                                                                                 |
+| ----- | -------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| 3     | The miller wins too often                                | Better. From heir 4 on he won 6 of 7, the beekeeper 10 of 11.                                                       |
+| 3     | Bosses that a hero can never beat                        | Mended for the grandmother and the magpie at Tollcrab. The witch won neither of her 2 late runs, which says little. |
+| 3     | Supper for One is dark and bare                          | Still there (10)                                                                                                    |
+| 3     | Painted next to flat                                     | Mended                                                                                                              |
+| 3     | The dash hint hides behind V                             | Mended                                                                                                              |
+| 2     | Take It Back is too strong                               | Better. It has half its strength.                                                                                   |
+| 2     | Halls without danger                                     | Mended early, open late (1)                                                                                         |
+| 2     | Words in the fight, cakes on spikes, the gate on the map | The words of stands wait now, and the other two are mended                                                          |
+| 1     | Same first room, spikes in a won room, won but dark      | Mended                                                                                                              |
+| 1     | Nothing new after a win                                  | Mended by the candles, if they come to matter (1)                                                                   |
+| 1     | The name of the room over the fight, the unknown killer  | Still there (8, 20)                                                                                                 |
+
+### How I played
+
+- **In the browser, with keys only:** two new families and what became of them, 11 heirs in all, through each page, at the speed of a decent player. Not one family of ten in a row, as was asked: the long one got
+  to its seventh heir, and at the sixth my player got stuck in a room and had to begin that castle again. Families of ten and more I had only in the rules alone.
+- **As film:** all nine heroes in a hall, with a find or with their own weapon. Of the bosses I filmed Tollcrab and the duchess,
+  and saw the organ pair in runs only.
+- **In the rules alone:** about 145 runs of families of bots, up to heir 16, and 59 to compare weapons. They always take the first weapon, and stop after 12 minutes, which counts as not won. That happened mostly to the warhorse and the
+  doorward. The groups are small, so take a difference of 20% between heroes as nothing.
+- **For the user to judge:** how the attacks feel in the hand, all sound, and whether the jokes are funny the fifth time.
+
+**For `claude/tester`:** the opening sends in the wrong heir (9). A secret deed that was just done is shown as "?" (19). "5 of 10 rooms seen, 10 full of light" (20). In `soupWell`, bots lost
+80% of their health to 2 foes, over 10 runs: is it the soup that boils over, or the bot?
 
 ## Round 3, at 39ac8ccf
 
