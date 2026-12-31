@@ -189,6 +189,16 @@ describe("the workshop", () => {
     expect(legacy.gold).toBeLessThan(gold)
   })
 
+  it("asks for less the first time", () => {
+    const { gear, ...legacy } = rich()
+    gear.known = ["nightPorter"]
+    const first = orderFor(gear, "wrongKeys")
+    craft({ ...legacy, gear }, "wrongKeys")
+    const second = orderFor(gear, "knockerCap")
+    expect(first?.gold).toBeLessThan(second?.gold ?? 0)
+    expect(first?.materials.brass).toBeLessThan(second?.materials.brass ?? 0)
+  })
+
   it("tells how much of what it takes is there", () => {
     const legacy = createLegacy(1)
     expect(readinessOf(legacy, "wrongKeys")).toBeNull()

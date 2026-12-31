@@ -40,6 +40,8 @@ export type Wardrobe = {
   brought: Item[]
   /** So many of them it can keep. */
   picks: number
+  /** Whether anything was ever made. */
+  hasMade: boolean
 }
 
 const FIRST_PEGS = 2
@@ -53,6 +55,7 @@ export const createWardrobe = (): Wardrobe => ({
   known: [],
   brought: [],
   picks: 0,
+  hasMade: false,
 })
 
 /** What the workshop asks for. */
@@ -66,9 +69,11 @@ export type Craft = PieceName | "peg"
 
 /** Starlight can't be made. It falls out of the sky, far into a castle. */
 export const FINEST_MADE = 3
+/** The first new piece is for practice, so that there is one after two runs. */
+const PRACTICE = { gold: 80, each: 3 }
 /** The gold and the material of each kind, by the tier that it gets. */
 const PRICES = [
-  { gold: 110, each: 5 },
+  { gold: 130, each: 6 },
   { gold: 140, each: 6 },
   { gold: 320, each: 11 },
   { gold: 650, each: 18 },
@@ -91,13 +96,15 @@ const order = (
 
 /** What the next step of a piece costs, or null if there is none now. */
 export const orderFor = (
-  { has, known }: Wardrobe,
+  { has, known, hasMade }: Wardrobe,
   name: PieceName,
 ): Order | null => {
   const { made } = pieceOf(name)
   const tier = has[name]
   if (tier === undefined) {
-    return known.includes(setOf(name)) ? order(PRICES[0], made) : null
+    return known.includes(setOf(name))
+      ? order(hasMade ? PRICES[0] : PRACTICE, made)
+      : null
   }
   return tier < FINEST_MADE ? order(PRICES[tier + 1], made) : null
 }
@@ -131,7 +138,10 @@ export const craft = (legacy: Legacy, what: Craft): boolean => {
   legacy.gold -= wanted.gold
   for (const one of MATERIALS) gear.materials[one] -= wanted.materials[one] ?? 0
   if (what === "peg") gear.pegs += 1
-  else add(gear, what, (gear.has[what] ?? -1) + 1)
+  else {
+    if (gear.has[what] === undefined) gear.hasMade = true
+    add(gear, what, (gear.has[what] ?? -1) + 1)
+  }
   return true
 }
 

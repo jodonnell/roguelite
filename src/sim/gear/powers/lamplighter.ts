@@ -11,7 +11,7 @@ export const LAMP_STEPS = 420
 /** How far its light gets. */
 export const LAMP_REACH = 270
 /** What a firefly from the lamp takes, and how long none comes after it. */
-const LAMP_PART = 0.6
+const LAMP_PART = 0.85
 const LAMP_REST = 16
 /** How high over its foot it burns. */
 const LAMP_HEIGHT = 96

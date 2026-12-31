@@ -4,9 +4,9 @@ import type { Power } from "./power"
 import { tellPower } from "./tell"
 
 const HALF = 0.5
-const HARDER = 4 / 3
+const HARDER = 1.25
 /** What a hit gives back, as a part of all its health, and how often it can. */
-const WARMTH = 0.015
+const WARMTH = 0.012
 const WARM_REST = 18
 
 const isLow = ({ hero, stats }: Run) => hero.health < stats.health * HALF

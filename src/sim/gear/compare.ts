@@ -5,7 +5,9 @@ import { countOf, type Item, pieceOf, type SetName, setOf } from "./index"
 import type { Slot } from "./piece"
 
 /** How a stat is told: what it adds, a part more than now, or a part as such. */
-type Way = "count" | "part" | "share"
+type Way = "count" | "part" | "share" | "reach"
+/** Reaches are told as a part of this, about as far as a sword gets. */
+const REACH = 200
 
 /**
  * What is told of a piece, the most important first. A stat that isn't here can be
@@ -33,7 +35,7 @@ const TOLD: readonly Readonly<{
   { stat: "fireflyRest", words: "speed of spells", way: "part", isLess: true },
   { stat: "helpings", words: "foes for each firefly", way: "count" },
   { stat: "plunge", words: "strength of plunges", way: "share" },
-  { stat: "slamReach", words: "reach of landings", way: "count" },
+  { stat: "slamReach", words: "reach of landings", way: "reach" },
   { stat: "flames", words: "flames where you land", way: "count" },
   { stat: "healthPerFoe", words: "health for each foe", way: "count" },
   { stat: "push", words: "force of blows", way: "part" },
@@ -60,6 +62,7 @@ type Comparison = Readonly<{
 
 const byOf = (way: Way, before: number, after: number): number => {
   if (way === "count") return after - before
+  if (way === "reach") return ((after - before) / REACH) * 100
   if (way === "share") return (after - before) * 100
   return before === 0 ? 0 : (after / before - 1) * 100
 }
