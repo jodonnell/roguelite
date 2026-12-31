@@ -5,6 +5,7 @@ import type { Menu } from "@/src/session/menu"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
+import { makeKit } from "./music/kit"
 import { type Score, scoreOf } from "./music/score"
 import { createMenuListener, playMenu } from "./pages/keys"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
@@ -32,20 +33,38 @@ const MUSIC_TURN_MS = 50
 /** What was missed for no longer than this is still heard, a little late. */
 const WAKING_STEPS = 20
 
-/** The music, which makes way for a blow to the hero. */
-const createBand = (context: AudioContext, { music }: Output) => {
-  const seat = context.createGain()
-  seat.connect(music)
-  const conductor = createConductor(context, seat)
+/** So long the music makes way for a warning, a strike, and a blow that lands. */
+const WAYS: Partial<Record<Cue["type"], number>> = {
+  foeWindup: 0.4,
+  foeStrike: 0.2,
+  foeHit: 0.12,
+}
+
+/** The music, which makes way for what the hero has to hear. */
+const createBand = (context: AudioContext, output: Output) => {
+  const seatIn = (to: AudioNode) => {
+    const seat = context.createGain()
+    seat.connect(to)
+    return seat
+  }
+  const dry = seatIn(output.music)
+  const hall = seatIn(output.musicHall)
+  let conductor: ReturnType<typeof createConductor> | null = null
   let dippedUntil = 0
   let loud = 1
   let score: Score | null = null
+  // The instruments are made first, beside the game. Until then it has no music.
+  void makeKit(context).then((kit) => {
+    conductor = createConductor(context, kit, { dry, hall })
+  })
   setInterval(() => {
-    if (context.state === "running") conductor.play(score)
+    if (context.state === "running") conductor?.play(score)
   }, MUSIC_TURN_MS)
   return {
-    dip() {
-      dippedUntil = context.currentTime + DIP_SECONDS
+    hear({ type }: Cue) {
+      if (type === "heroHurt") dippedUntil = context.currentTime + DIP_SECONDS
+      const seconds = WAYS[type]
+      if (seconds) conductor?.makeWay(seconds)
     },
     step(screen: Screen) {
       const isPaused = screen.name === "run" && screen.isPaused
@@ -53,7 +72,9 @@ const createBand = (context: AudioContext, { music }: Output) => {
       const now = isDipped ? DIPPED_MUSIC : isPaused ? PAUSED_MUSIC : 1
       if (now !== loud) {
         const seconds = isDipped ? 0.02 : 0.25
-        seat.gain.setTargetAtTime(now, context.currentTime, seconds)
+        for (const { gain } of [dry, hall]) {
+          gain.setTargetAtTime(now, context.currentTime, seconds)
+        }
       }
       loud = now
       score = scoreOf(screen)
@@ -144,7 +165,7 @@ export const createSound = (
         }
         const synth = synthAt(context, output, cue.side, crowd)
         playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
-        if (cue.type === "heroHurt") band?.dip()
+        band?.hear(cue)
       }
       band?.step(now.screen)
     },

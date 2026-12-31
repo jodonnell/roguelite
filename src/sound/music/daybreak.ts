@@ -1,103 +1,69 @@
-import { glow } from "../glass"
-import { pitchOf } from "../scale"
-import { bass, horn, lute, musicBox, reed } from "./instruments"
-import { BEATS, between, noteAt, type Piece } from "./piece"
+import { subs } from "./basses"
+import { breaks, calmDrums, landings, rides } from "./drums"
+import { ripples, stabs, tune } from "./hooks"
+import { panes, ROLLING } from "./panes"
+import { between, type Mood, type Piece } from "./piece"
+
+const from =
+  (start: number, end: number) =>
+  ({ color }: Mood) =>
+    between(start, end)(color)
 
 /**
- * The title. It is still night in the window: a low hum, and one music box. As the
- * sun rises in there the others wake up, one with almost every bar.
+ * The title. It is still night in the window: one music box, and a hum. As the sun
+ * rises in there the others wake up, and in the end the drums roll behind the glass.
  */
 export const daybreak: Piece = {
-  pace: 0.31,
-  dawns: 4,
-  phrases: [
-    {
-      tune: [
-        "D4 - A4 - D5 - -",
-        "C5 - G4 - E5 - -",
-        "F5 - E5 - C5 - A4",
-        "B4 - - - D5 - -",
-      ],
-      chords: [
-        ["D3", "A3", "D4", "F4"],
-        ["C3", "G3", "C4", "E4"],
-        ["F3", "A3", "C4", "F4"],
-        ["G3", "B3", "D4", "G4"],
-      ],
-    },
-    {
-      tune: [
-        "A4 - D5 - F5 - -",
-        "G5 - E5 - C5 - -",
-        "D5 - F5 - A5 - -",
-        "G5 - - - - . .",
-      ],
-      chords: [
-        ["D3", "A3", "D4", "F4"],
-        ["C3", "G3", "C4", "E4"],
-        ["Bb2", "F3", "Bb3", "D4"],
-        ["C3", "G3", "C4", "E4"],
-      ],
-    },
-  ],
+  ...panes,
+  dawns: 16,
   parts: [
-    {
-      name: "night",
-      heard: (sun) => 1 - 0.6 * sun,
-      play(synth, { bar, beat, pace }) {
-        if (beat > 0 || bar % 2 > 0) return
-        const seconds = BEATS * pace
-        reed(synth, pitchOf("D2"), seconds * 1.6, 0.14)
-        reed(synth, pitchOf("A2"), seconds * 1.6, 0.08)
-      },
-    },
-    {
+    tune({
       name: "music box",
+      on: "musicBox",
+      line: panes.hook,
+      loud: 0.36,
+      rings: 3,
       heard: () => 1,
-      play(synth, moment) {
-        const note = noteAt(moment.phrase.tune, moment)
-        if (note) musicBox(synth, note.pitch, 1.5, 0.15)
-        if (note || moment.beat % 2 > 0) return
-        // Under a long note its drum goes on turning, and plucks a soft one.
-        const { chords } = moment.phrase
-        musicBox(synth, pitchOf(chords[moment.bar][3]), 1, 0.05)
-      },
-    },
-    {
-      name: "glass",
-      heard: between(0.1, 0.5),
-      play(synth, { phrase, bar, beat, pace }) {
-        if (beat > 0) return
-        for (const note of phrase.chords[bar].slice(2)) {
-          glow(synth, pitchOf(note) * 2, 0.05, BEATS * pace * 0.7)
-        }
-      },
-    },
-    {
-      name: "lute",
-      heard: between(0.3, 0.75),
-      play(synth, { phrase, bar, beat, pace }) {
-        const pitch = pitchOf(phrase.chords[bar][[0, 1, 2, 3, 2, 3, 1][beat]])
-        lute(synth, pitch, pace * 3, beat === 0 ? 0.1 : 0.06)
-      },
-    },
-    {
-      name: "bass",
-      heard: between(0.5, 0.75),
-      play(synth, { phrase, bar, beat, pace }) {
-        const [root, fifth] = phrase.chords[bar]
-        if (beat === 0) bass(synth, pitchOf(root) / 2, pace * 4, 0.2)
-        if (beat === 4) bass(synth, pitchOf(fifth) / 2, pace * 2.5, 0.14)
-      },
-    },
-    {
-      name: "horn",
-      heard: between(0.75, 1),
-      play(synth, moment) {
-        const note = noteAt(moment.phrase.tune, moment)
-        if (!note) return
-        horn(synth, note.pitch / 2, note.beats * moment.pace, 0.09)
-      },
-    },
+    }),
+    stabs(panes.chords, ["x..............."], {
+      name: "panes",
+      on: "choir",
+      loud: 0.16,
+      rings: 7.4,
+      heard: () => 1,
+    }),
+    calmDrums((mood) => from(0.1, 0.25)(mood) * (mood.color < 0.75 ? 0.6 : 0)),
+    subs(
+      [
+        [
+          "D2 - - - - - - -",
+          "- - - - - - . .",
+          "F1 - - - - - - -",
+          "- - - - - - . .",
+          "C2 - - - - - - -",
+          "- - - - - - . .",
+          "G1 - - - - - - -",
+          "A1 - - - - - . .",
+        ],
+      ],
+      (mood) => from(0.2, 0.5)(mood) * 0.8,
+    ),
+    ripples(panes.chords, [4, 5, 7, 6, 5, 7, 4, 5, 7, 6, 5, 7], {
+      name: "ripples",
+      on: "musicBox",
+      loud: 0.14,
+      part: 2,
+      heard: from(0.4, 0.6),
+    }),
+    tune({
+      name: "harmonica",
+      on: "harmonicaHigh",
+      line: panes.hook,
+      loud: 0.22,
+      heard: from(0.45, 0.75),
+    }),
+    breaks([ROLLING], ({ color }) => (color >= 0.75 ? 0.62 : 0)),
+    rides("x.x.x.x.x.x.x.x.", ({ color }) => (color >= 1 ? 0.5 : 0)),
+    landings,
   ],
 }
