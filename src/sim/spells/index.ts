@@ -2,6 +2,7 @@ import { downToTheWick } from "./downToTheWick"
 import { encore } from "./encore"
 import { longCarpet } from "./longCarpet"
 import { paperDart } from "./paperDart"
+import { sameDoorTwice } from "./sameDoorTwice"
 import { somebodyElsesHat } from "./somebodyElsesHat"
 import { somebodysBathtub } from "./somebodysBathtub"
 import type { Spell } from "./spell"
@@ -16,6 +17,7 @@ export const spells = {
   encore,
   longCarpet,
   paperDart,
+  sameDoorTwice,
   somebodyElsesHat,
   somebodysBathtub,
   springCabbage,

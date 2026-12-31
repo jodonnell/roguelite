@@ -4,6 +4,7 @@ import { encore } from "./encore"
 import { longCarpet } from "./longCarpet"
 import type { SpellLook } from "./look"
 import { paperDart } from "./paperDart"
+import { sameDoorTwice } from "./sameDoorTwice"
 import { somebodyElsesHat } from "./somebodyElsesHat"
 import { somebodysBathtub } from "./somebodysBathtub"
 import { springCabbage } from "./springCabbage"
@@ -17,6 +18,7 @@ export const spellLooks: Readonly<Record<SpellName, SpellLook>> = {
   encore,
   longCarpet,
   paperDart,
+  sameDoorTwice,
   somebodyElsesHat,
   somebodysBathtub,
   springCabbage,
