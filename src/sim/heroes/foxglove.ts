@@ -6,8 +6,8 @@ export const foxglove: HeroKind = {
   blurb:
     "Throws light from afar, best through her own foxgloves. Frail, and lost in a corner.",
   knack: "Plant, or hold to change places",
-  attack: "Throw light, or hold to gather more",
-  dash: "Blink ahead, or into a flower",
+  attack: "Throw or gather light",
+  dash: "Blink, or into a flower",
   stats: {
     ...PLAIN_STATS,
     health: 65,
@@ -21,8 +21,8 @@ export const foxglove: HeroKind = {
     ownDash: "foxglove",
     dashSteps: 7,
     dashRest: 46,
-    // What her plunge does. A push takes a quarter of it, a small light over half,
-    // and a large one three times as much. See `styles/foxglove.ts`.
+    // A push takes a quarter of it, a small light all of it, and a large one almost
+    // five times as much. See `styles/foxglove.ts` and `knacks/garden/lantern.ts`.
     damage: 8,
     plunge: 0.8,
     lunge: 0,
