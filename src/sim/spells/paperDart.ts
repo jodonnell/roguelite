@@ -1,0 +1,111 @@
+import { boxOf, overlaps } from "@/src/sim/body"
+import type { Hero } from "@/src/sim/hero"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import {
+  aimOf,
+  awayFrom,
+  become,
+  conjure,
+  type Conjured,
+  foeById,
+  foesHere,
+  follow,
+  type Spell,
+  tell,
+} from "./spell"
+
+const SPEED = 18
+const LASTS = 34
+/** How sharply it turns to where the arrows point, in each step. */
+const TURN = 0.15
+/** What falling adds to its speed before it is moved, on its way down and up. */
+const FALLING = 1.35
+const RISING = 1
+/** What it takes from those that it flies through, in plain blows. */
+const CUT = 0.7
+/** What a blow out of it takes besides, in plain blows. */
+const EDGE = 1.6
+/** What is left of its speed in the end. */
+const LEFT_OVER = 0.45
+
+const isStriking = ({ move }: Hero) => move === "swing" || move === "plunge"
+
+const steer = ({ hero }: Run, dart: Conjured, aim: number) => {
+  const { held } = hero
+  if (held.left || held.right || held.up || held.down) {
+    const off = Math.atan2(Math.sin(aim - dart.way), Math.cos(aim - dart.way))
+    dart.way += Math.max(-TURN, Math.min(TURN, off))
+  }
+  const [right, down] = [Math.cos(dart.way), Math.sin(dart.way)]
+  if (Math.abs(right) > 0.2) hero.facing = right < 0 ? -1 : 1
+  hero.vx = right * SPEED
+  const fast = down * SPEED
+  hero.vy = fast - (fast < RISING ? RISING : FALLING)
+}
+
+const cut = (run: Run, dart: Conjured) => {
+  const box = boxOf(run.hero)
+  for (const foe of foesHere(run)) {
+    if (dart.struck.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+    dart.struck.push(foe.id)
+    hurtFoe(run, foe, dart.might * CUT, awayFrom(0, Math.cos(dart.way)))
+  }
+}
+
+/** The blow that ends the flight hits all that it meets once more. */
+const strikeOut = (run: Run, edge: Conjured): boolean => {
+  const hit = run.events.flatMap((event) =>
+    event.type === "foeHit" ? [event] : [],
+  )
+  for (const { foe: id, direction } of hit) {
+    const foe = foeById(run, id)
+    if (foe) hurtFoe(run, foe, edge.might * EDGE, direction)
+  }
+  if (hit.length > 0) tell(run, edge, "struck")
+  return hit.length === 0 && isStriking(run.hero)
+}
+
+export const paperDart: Spell = {
+  name: "Paper Dart",
+  blurb:
+    "Folds you into a dart. Steer it, and strike out of it: that hits hard.",
+  cost: 85,
+  cast(run) {
+    const { x, y, width, height } = run.hero
+    const dart = conjure(run, {
+      spell: "paperDart",
+      look: "dart",
+      x,
+      y,
+      width,
+      height,
+      way: aimOf(run),
+    })
+    steer(run, dart, dart.way)
+    return true
+  },
+  step(run, thing) {
+    const { hero } = run
+    follow(thing, run)
+    if (thing.look === "edge") return strikeOut(run, thing)
+    if (isStriking(hero)) {
+      become(thing, "edge")
+      return true
+    }
+    const isStopped = thing.age > 1 && hero.vx === 0 && Math.abs(hero.vy) < 1
+    // A dash, a jump and a wall end it.
+    const isOver = hero.move !== "free" || hero.isJumping || isStopped
+    if (isOver || thing.age > LASTS) {
+      tell(run, thing, "ended")
+      if (isOver) return false
+      hero.vx *= LEFT_OVER
+      hero.vy *= LEFT_OVER
+      return false
+    }
+    hero.safeSteps = Math.max(hero.safeSteps, 2)
+    cut(run, thing)
+    steer(run, thing, aimOf(run))
+    return true
+  },
+}

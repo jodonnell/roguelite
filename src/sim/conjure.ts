@@ -72,3 +72,10 @@ export const stepConjured = (run: Run) => {
     run.conjured = run.conjured.filter((other) => other !== thing)
   }
 }
+
+/** Lets a spell that is ready see all that has happened in this step. */
+export const watchSpell = (run: Run) => {
+  const { spell } = run
+  if (!spell || run.ending || castsOf(run) < 1) return
+  spellOf(spell.name).watch?.(run)
+}

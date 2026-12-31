@@ -1,7 +1,7 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
-import { castFound, chargeSpell, stepConjured } from "./conjure"
+import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
@@ -97,5 +97,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  watchSpell(run)
   goThroughDoors(run)
 }

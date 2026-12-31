@@ -54,6 +54,8 @@ export type Spell = Readonly<{
   cast: (run: Run) => boolean
   /** One step of what it has conjured. Tells whether that is still there. */
   step: (run: Run, thing: Conjured) => boolean
+  /** Looks at what has happened in a step, while the hero could cast it. */
+  watch?: (run: Run) => void
 }>
 
 /** A spell in the hero's hands or on a lectern, and what was fought for it. */
@@ -123,6 +125,25 @@ export const become = (thing: Conjured, look: string) => {
 
 export const foesHere = (run: Run): readonly Foe[] => run.rooms[run.at].foes
 
+export const foeById = (run: Run, id: number | null): Foe | undefined =>
+  foesHere(run).find((foe) => foe.id === id)
+
 /** Which way something is thrown from here. */
 export const awayFrom = (x: number, other: number): Direction =>
   other < x ? -1 : 1
+
+/** Where the arrows point, or ahead: 0 is right, and it turns by way of down. */
+export const aimOf = ({ hero: { held, facing } }: Run): number => {
+  const down = Number(held.down) - Number(held.up)
+  const right = Number(held.right) - Number(held.left)
+  return Math.atan2(down, right || (down ? 0 : facing))
+}
+
+/** Lays a thing on its hero, and has it go where that goes. */
+export const follow = (thing: Conjured, { hero }: Run) => {
+  thing.x = hero.x
+  thing.y = hero.y
+  thing.wasX = hero.wasX
+  thing.wasY = hero.wasY
+  thing.facing = hero.facing
+}

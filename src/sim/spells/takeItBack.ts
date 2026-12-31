@@ -1,0 +1,92 @@
+import { boxOf, overlaps } from "@/src/sim/body"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import {
+  awayFrom,
+  become,
+  conjure,
+  type Conjured,
+  foeById,
+  foesHere,
+  type Spell,
+  tell,
+} from "./spell"
+
+const SIZE = 40
+/** The splinters hang in the air for so long, and are all there until then. */
+const LASTS = 100
+const WHOLE_STEPS = 40
+/** What comes back to the foe, as a part of what the hero has lost. */
+const RETURNED = 1.6
+const BOLT_SPEED = 24
+const BOLT_LASTS = 120
+/** They fly back into the hero, which is only to be seen. */
+const MENDING_STEPS = 14
+
+/** How much of the harm can still be taken back. */
+const partLeft = (age: number) =>
+  Math.max(0, Math.min(1, (LASTS - age) / (LASTS - WHOLE_STEPS)))
+
+const splintersOf = ({ conjured }: Run) =>
+  conjured.find(({ look }) => look === "splinters")
+
+const nearestTo = (run: Run, { x, y }: Conjured) => {
+  const awayOf = (foe: { x: number; y: number }) =>
+    Math.hypot(foe.x - x, foe.y - y)
+  return foesHere(run).toSorted((a, b) => awayOf(a) - awayOf(b))[0]
+}
+
+/** It flies through walls, to whom it is meant for. */
+const fly = (run: Run, bolt: Conjured): boolean => {
+  const foe = foeById(run, bolt.foe) ?? nearestTo(run, bolt)
+  if (!foe || bolt.age > BOLT_LASTS) return false
+  bolt.foe = foe.id
+  const x = foe.x - bolt.x
+  const y = foe.y - foe.height / 2 - (bolt.y - bolt.height / 2)
+  bolt.way = Math.atan2(y, x)
+  const part = Math.min(1, BOLT_SPEED / Math.hypot(x, y))
+  bolt.x += x * part
+  bolt.y += y * part
+  if (!overlaps(boxOf(bolt), boxOf(foe))) return true
+  tell(run, bolt, "struck")
+  hurtFoe(run, foe, bolt.might, awayFrom(0, x))
+  return false
+}
+
+export const takeItBack: Spell = {
+  name: "Take It Back",
+  blurb: "Cast it right after you are hurt. The hurt goes back to who did it.",
+  cost: 170,
+  watch(run) {
+    const hurt = run.events.find(({ type }) => type === "heroHurt")
+    if (hurt?.type !== "heroHurt") return
+    run.conjured = run.conjured.filter(({ look }) => look !== "splinters")
+    const { x, y, height } = run.hero
+    conjure(run, {
+      spell: "takeItBack",
+      look: "splinters",
+      x,
+      y: y - height / 2 + SIZE / 2,
+      width: SIZE,
+      height: SIZE,
+      reach: hurt.damage,
+    })
+  },
+  cast(run) {
+    const splinters = splintersOf(run)
+    if (!splinters) return false
+    const { hero, stats } = run
+    const taken = splinters.reach * partLeft(splinters.age)
+    hero.health = Math.min(stats.health, hero.health + taken)
+    become(splinters, "mending")
+    const { spell, x, y, width, height } = splinters
+    const might = taken * RETURNED + splinters.might
+    conjure(run, { spell, look: "bolt", x, y, width, height, might })
+    return true
+  },
+  step(run, thing) {
+    if (thing.look === "bolt") return fly(run, thing)
+    if (thing.look === "mending") return thing.age < MENDING_STEPS
+    return !run.ending && thing.age < LASTS
+  },
+}
