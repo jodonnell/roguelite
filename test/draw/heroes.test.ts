@@ -88,7 +88,10 @@ describe.each(names)("the %s", (name) => {
         step({ ...keys, attack: true })
         expect(run.hero.swings).toBe(swing)
         while (run.hero.moveSteps < run.stats.windup - 1) step(keys)
-        expect(aheadOf(pose(), false)).toBeLessThan(0)
+        // It points back, or for a thrust, its tip is drawn back.
+        const tip = placeOnWeapon(pose(), HIP, glass.weaponLength)
+        const isDrawn = tip.x * anatomyOf(glass).scale < run.stats.reach * 0.55
+        expect(isDrawn || aheadOf(pose(), false) < 0).toBe(true)
         if (glass.farWeapon) expect(aheadOf(pose(), true)).toBeLessThan(0)
         while (phase() !== "active") step(keys)
         let cuts = 0

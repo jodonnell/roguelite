@@ -17,6 +17,7 @@ import {
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playKnack } from "./knacks"
 import {
   bossFalls,
   bossLands,
@@ -28,6 +29,7 @@ import {
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
+import { soundOfSpell } from "./spells"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -216,6 +218,9 @@ const SOUNDS: {
     tone(synth, { type: "triangle", from: 880, to: 210, ...shape })
     noise(synth, { from: 2600, to: 600, ...shape })
   },
+  spell(synth, { spell, deed }) {
+    soundOfSpell(synth, spell, deed)
+  },
   slam(synth) {
     thump(synth, 48, 0.62, 0.28)
     noise(synth, { filter: "lowpass", from: 900, length: 0.25, loud: 0.38 })
@@ -276,6 +281,8 @@ const SOUNDS: {
       noise(synth, { from, q: 1.2, ...shape })
     }
   },
+
+  knack: playKnack,
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),

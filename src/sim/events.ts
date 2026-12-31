@@ -1,9 +1,12 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
+import type { SpellName } from "./spells"
+import type { Deed } from "./spells/spell"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds read
@@ -70,6 +73,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** What a found spell does, and how far around that place. */
+    | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
     | { type: "stray" }
     | { type: "swing"; direction: Direction }
@@ -96,6 +101,8 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** What a foe did beside its moods, in a word of its own. */
     | { type: "antic"; foe: FoeName; what: string }
+    /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
+    | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */

@@ -1,6 +1,7 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import { hitBack } from "./chick"
 import type { Foe } from "./foes/foe"
+import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import { ownWays } from "./ownWays"
@@ -29,7 +30,10 @@ const UNCUT: readonly ShotLook[] = [
   "wave",
 ]
 
-const burst = (run: Run, shot: Shot) => {
+/** These can't leave the floor, whoever sent them. */
+export const ON_FLOOR: readonly ShotLook[] = ["groan", "gust", "wave"]
+
+export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2
@@ -113,7 +117,7 @@ const splash = (run: Run, shot: Shot, hit: Foe) => {
     const away = Math.hypot(foe.x - x, foe.y - y)
     if (foe === hit || away > around) continue
     const direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction)
+    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction, { kind: "shot" })
   }
 }
 
@@ -129,13 +133,13 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   shot.struck.push(foe.id)
   // What stands still throws a foe back to where it came from.
   const way = shot.vx || foe.x - shot.x
-  hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1)
+  hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1, { kind: "shot" })
   splash(run, shot, foe)
   return !flyOn(run, shot)
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
   overlaps(boxOf(run.hero), boxOf(shot)) &&
-  hurtHero(run, shot.damage, shot.wasX)
+  hurtHero(run, shot.damage, shot.wasX, { shot })
 
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
@@ -145,16 +149,21 @@ export const stepShots = (run: Run) => {
       continue
     }
     holdStill(shot)
-    const pace = shot.isFriendly ? 1 : run.help.pace
-    shot.age += pace
+    const usual = shot.isFriendly ? 1 : run.help.pace
+    shot.age += usual
     if (shot.waits && shot.age <= shot.waits) continue
     if (shot.seeks) seekFoe(run, shot, SEEK_TURN, (x) => x * shot.vx > 0)
+    const isSlowed = !shot.isFriendly && isShotInFlour(run, shot)
+    const pace = isSlowed ? usual * FLOUR_PACE : usual
     shot.vx += (shot.drift ?? 0) * pace
     shot.vy += shot.gravity * pace
     shot.x += shot.vx * pace
     shot.y += shot.vy * pace
     const isThere = goItsWay(run, shot)
+    const wasFriendly = shot.isFriendly
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
+    // A knack may have turned it back, or put it out already.
+    if (shot.isFriendly !== wasFriendly || !run.shots.includes(shot)) continue
     if ((hasHit && !shot.goesOn) || !isThere) burst(run, shot)
     else if (isInWall(run, shot)) {
       meetWall(run, shot)

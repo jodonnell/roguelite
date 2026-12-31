@@ -123,14 +123,14 @@ export const stepChick = (run: Run, shot: Shot) => {
       boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
     )
     if (foe) {
-      hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
+      hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, { kind: "shot" })
       if (foe === owner) owner.attack = "missed"
       comeDown(shot)
       return
     }
   } else if (
     overlaps(boxOf(run.hero), boxOf(shot)) &&
-    hurtHero(run, shot.damage, shot.wasX)
+    hurtHero(run, shot.damage, shot.wasX, { shot })
   ) {
     comeDown(shot)
     return
