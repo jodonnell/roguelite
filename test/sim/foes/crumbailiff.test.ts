@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { foes } from "@/src/sim/foes"
 import { matOf } from "@/src/sim/foes/crumbailiff"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -122,22 +121,6 @@ describe("the crumbailiff", () => {
       play(run, {}, 5)
       expect(run.hero.health).toBe(health)
       playUntil(run, () => bailiff.x > left && mood(run) === "idle")
-    })
-
-    it("is hurt twice as much", () => {
-      const lost = (isOff: boolean) => {
-        const { run, bailiff, left } = thrownOff()
-        if (!isOff) {
-          bailiff.x = left + CELL
-          play(run, {}, 3)
-          expect(mood(run)).toBe("idle")
-        }
-        standAt(run, bailiff.x - 1.5 * CELL)
-        run.hero.facing = 1
-        play(run, { attack: true }, 12)
-        return foes.crumbailiff.health - bailiff.health
-      }
-      expect(lost(true)).toBe(2 * lost(false))
     })
   })
 

@@ -38,6 +38,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** Steps for which it is held quite still, and does no harm. */
+  heldSteps: number
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
   /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
@@ -50,10 +52,14 @@ export type Foe = Body & {
   isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** In flour, a step takes it two: this far it has yet to go in the second. */
+  lag?: Readonly<{ x: number; y: number }> | null
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
   /** It is a champion: see `champions/`. */
   reign: Reign | null
+  /** It was made by Page One, and is worth nothing. */
+  isCopy: boolean
   /** For so many steps it only sees stars, and its touch does no harm. */
   dazedSteps: number
   /** It does something together with another: see `pairs/`. */
@@ -111,8 +117,6 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
-  /** How many times over a blow counts now. Once, if nothing is said. */
-  softness?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */

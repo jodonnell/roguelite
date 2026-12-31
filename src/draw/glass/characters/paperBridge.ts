@@ -409,7 +409,7 @@ export const paperBridge: Character = {
     for (const [left, right] of [
       [1080, 1680],
       [1980, 3120],
-      [3420, 4080],
+      [3300, 4080],
     ]) {
       cut(box(left, DECK + 16, right - left, 104), { ...paper, cut: folds })
       cut(limb([left + 10, DECK + 74, right - 10, DECK + 74], [4, 4]), {
@@ -462,8 +462,11 @@ export const paperBridge: Character = {
       })
     }
     // Hatches are rope nets, and yards have a sail rolled up on them.
-    for (const left of [1680, 3120]) {
-      cut(box(left, DECK + 16, 300, 16), {
+    for (const [left, long] of [
+      [1680, 300],
+      [3120, 180],
+    ]) {
+      cut(box(left, DECK + 16, long, 16), {
         colors: MAST,
         light: 0.62,
         cut: strips(0, 30),

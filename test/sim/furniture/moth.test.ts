@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
@@ -37,14 +37,14 @@ const shaft = (floor = "......................") => {
   const { pieces } = run.rooms[run.at]
   const [high, low, moth] = pieces
   const light = (lamp: Piece) => {
-    const [box] = furniture.nightLamp.boxes?.(lamp, run) ?? []
+    const [box] = allFurniture().nightLamp.boxes?.(lamp, run) ?? []
     strikeFurniture(run, box, [])
     play(run, {}, 1)
   }
   return { run, high, low, moth, light }
 }
 const backOf = (moth: Piece, run: Run) => {
-  const [ledge] = furniture.moth.ledges?.(moth, run) ?? []
+  const [ledge] = allFurniture().moth.ledges?.(moth, run) ?? []
   return ledge
 }
 const far = (a: Piece, b: Piece) => Math.hypot(a.x - b.x, a.y - b.y)
@@ -132,6 +132,32 @@ describe("the moth", () => {
     expect(run.hero.y).toBeCloseTo(backOf(moth, run).y)
     // From the last one it goes down again to the first.
     playUntil(run, () => low.state === "lit")
+  })
+
+  it("sheds gold at each lamp that it carries somebody to, but only once", () => {
+    const { run, high, low, moth, light } = shaft()
+    const lie = () => run.gold + run.rooms[run.at].loot.length
+    // Down in a corner, away from the moth
+    Object.assign(run.hero, { x: 2 * CELL, y: 20 * CELL })
+    light(low)
+    playUntil(run, () => moth.state === "rests")
+    expect(lie()).toBe(0)
+    const { left, right, y } = backOf(moth, run)
+    const x = (left + right) / 2
+    Object.assign(run.hero, { x, y: y - 1, vy: 1, isGrounded: false })
+    playUntil(run, () => high.state === "lit")
+    play(run, {}, 1)
+    playUntil(run, () => moth.state === "rests")
+    const first = lie()
+    expect(first).toBeGreaterThan(0)
+    playUntil(run, () => low.state === "lit")
+    play(run, {}, 1)
+    playUntil(run, () => moth.state === "rests")
+    playUntil(run, () => high.state === "lit")
+    play(run, {}, 1)
+    const all = lie()
+    playUntil(run, () => moth.state === "rests")
+    expect(lie()).toBe(all)
   })
 
   it("knocks over a foe that is in its way", () => {

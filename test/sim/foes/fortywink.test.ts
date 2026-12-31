@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
 import { EYES, openEyes } from "@/src/sim/foes/fortywink"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
@@ -124,18 +125,26 @@ describe("the fortywink", () => {
     )
   })
 
+  /** Hits it in its sleep, or as it lies there after a roll, and lets it get up. */
+  const lostTo = (blow: number, isAsleep: boolean) => {
+    const run = runIn(ROOM)
+    const potato = potatoOf(run)
+    run.hero.safeSteps = 1000
+    if (!isAsleep) Object.assign(potato, { mood: "rest", attack: `${EYES}` })
+    hurtFoe(run, potato, blow, 1)
+    play(run, {}, 40)
+    return { run, damage: foes.fortywink.health - potato.health }
+  }
+
   it("takes three times as much in its sleep, and is wide awake then", () => {
-    const lost = (isAsleep: boolean) => {
-      const run = runIn(ROOM)
-      const potato = potatoOf(run)
-      potato.x = run.hero.x + 2 * CELL
-      run.hero.safeSteps = 1000
-      if (!isAsleep) potato.mood = "rest"
-      play(run, { attack: true }, 12)
-      return { run, damage: foes.fortywink.health - potato.health }
-    }
-    const { run, damage } = lost(true)
-    expect(damage).toBe(3 * lost(false).damage)
+    const { run, damage } = lostTo(10, true)
+    expect(damage).toBe(3 * lostTo(10, false).damage)
     playUntil(run, () => mood(run) === "windup", {}, 40)
+  })
+
+  it("is hardly ever felled in its sleep, but wakes up with next to nothing", () => {
+    const { run, damage } = lostTo(foes.fortywink.health / 2, true)
+    expect(potatoOf(run).kind).toBe("fortywink")
+    expect(damage).toBe(foes.fortywink.health - 1)
   })
 })

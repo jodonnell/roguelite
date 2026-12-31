@@ -24,7 +24,8 @@ const MOST_WALLS = 2
 const ROLL_STEPS = 260
 const REST_STEPS = 90
 const TRAMPLES = 20
-const SLEEPING_SOFTNESS = 3
+/** A blow in its sleep counts so many times. But one that wakes it never fells it. */
+const RUDELY = 3
 
 /** How many of its eyes are open. It is told by its attack, so that it can be drawn. */
 export const openEyes = ({ attack }: Foe): number => Number(attack) || 0
@@ -49,8 +50,11 @@ const sleep = (foe: Foe, run: Run) => {
     if (foe.isGrounded) setMood(foe, "windup")
     return
   }
-  if (foe.health < healthAsleep(foe)) setEyes(foe, EYES)
-  else if (hearsNoise(foe, run)) {
+  const lost = healthAsleep(foe) - foe.health
+  if (lost > 0) {
+    foe.health = Math.max(1, foe.health - (RUDELY - 1) * lost)
+    setEyes(foe, EYES)
+  } else if (hearsNoise(foe, run)) {
     setEyes(foe, openEyes(foe) + 1)
     const y = foe.y - foe.height
     run.events.push({ type: "peep", x: foe.x, y, value: openEyes(foe) })
@@ -101,8 +105,6 @@ export const fortywink: FoeKind = {
   // They keep the hero swinging.
   goesWith: ["leaflet", "biter"],
   isHarmless: ({ mood }) => mood !== "strike",
-  softness: ({ mood, attack }) =>
-    mood === "idle" && Number(attack || 0) < EYES ? SLEEPING_SOFTNESS : 1,
   tramples: (foe) =>
     foe.mood === "strike" ? { box: boxOf(foe), damage: TRAMPLES } : null,
   act(foe, run) {

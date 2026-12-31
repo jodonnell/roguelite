@@ -17,7 +17,9 @@ export const trampleFoes = (run: Run) => {
       // A blow throws it, and it can't be hit again until it is itself.
       if (other === foe || other.stunSteps > 0) continue
       if (!overlaps(harm.box, boxOf(other))) continue
-      hurtFoe(run, other, harm.damage, other.x < middle ? -1 : 1, 1)
+      hurtFoe(run, other, harm.damage, other.x < middle ? -1 : 1, {
+        push: 1,
+      })
       other.vy = Math.min(other.vy, -TOSS / kindOf(other.kind).weight)
     }
   }

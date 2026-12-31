@@ -76,17 +76,4 @@ describe("the gavelkind", () => {
     play(run, { attack: true }, 12)
     expect(mood(run)).toBe("idle")
   })
-
-  it("is hurt more while its head is stuck in the floor", () => {
-    const lost = (isStuck: boolean) => {
-      const run = runIn(ROOM)
-      const judge = judgeOf(run)
-      judge.x = run.hero.x + 2 * CELL
-      run.hero.safeSteps = 1000
-      if (isStuck) playUntil(run, () => mood(run) === "rest")
-      play(run, { attack: true }, 12)
-      return foes.gavelkind.health - judge.health
-    }
-    expect(lost(true)).toBeGreaterThan(lost(false))
-  })
 })

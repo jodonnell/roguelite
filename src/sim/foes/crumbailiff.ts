@@ -95,7 +95,6 @@ export const crumbailiff: FoeKind = {
   // They make heroes go where they shouldn't.
   goesWith: ["sloshpot", "biter"],
   isHarmless: ({ attack }) => attack === "lost",
-  softness: ({ attack }) => (attack === "lost" ? 2 : 1),
   parts: ({ mood, attack, aimX, aimY }) =>
     mood === "strike" && attack === "roll"
       ? [

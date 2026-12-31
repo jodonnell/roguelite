@@ -5,6 +5,7 @@ import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -39,7 +40,7 @@ const isAtSlope = (body: Body, grid: Grid) => {
   return false
 }
 
-const isInWall = (body: Body, grid: Grid) => {
+export const isInWall = (body: Body, grid: Grid) => {
   const { left, right, top, bottom } = boxOf(body)
   // The middle of the feet stands on a slope, so the sides reach into what rises.
   const slope = isAtSlope(body, grid) ? 1 : 0
@@ -94,8 +95,15 @@ const COST: Partial<Record<FindName, number>> = {
 }
 
 /** What a jar or a foe pays here, by the hero's share. */
-const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
+  Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
+
+const copiesIn = ({ rooms, at }: Run) =>
+  rooms[at].foes.filter(({ isCopy }) => isCopy).map(({ id }) => id)
+
+type Place = Readonly<{ x: number; y: number }>
+const isOneOf = (places: readonly Place[], { x, y }: Place) =>
+  places.some((place) => place.x === x && place.y === y)
 
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is
@@ -111,6 +119,7 @@ export const watch = (run: Run) => {
   let looks = 0
   const allWeapons = weaponsOf(run)
   let swungFor = 0
+  /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
 
   const watchWeapons = () => {
@@ -134,22 +143,34 @@ export const watch = (run: Run) => {
   /** Whether cards were looked at before this step: then finds are bought. */
   let hadCards = false
 
+  /** The numbers of the copies in the room before this step, which pay nothing. */
+  let copies = copiesIn(run)
+
   const watchGold = () => {
+    const torn = run.events.flatMap((event) =>
+      event.type === "foeHit" && copies.includes(event.foe) ? [event] : [],
+    )
+    copies = copiesIn(run)
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
-      if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "foeFell" && !isOneOf(torn, event))
+        gold += paid(run, room, kindOf(event.kind).gold)
       if (event.type === "crownFell") {
-        gold += paid(run, champions[event.kind]?.gold ?? 0)
+        gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
       if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, PROPS[event.prop].gold)
+        gold += paid(run, room, PROPS[event.prop].gold)
+      }
+      if (event.type === "knack" && event.what === "fine") {
+        gold += paid(run, room, FINE)
       }
     }
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
-    if (gives && now > gold && now <= gold + paid(run, MOST_GIVEN)) gold = now
+    if (gives && now > gold && now <= gold + paid(run, room, MOST_GIVEN))
+      gold = now
     if (now !== gold && !hadCards)
       tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
@@ -161,11 +182,21 @@ export const watch = (run: Run) => {
     const { hero, stats, events } = run
     let most = health
     // Late wounds come one by one.
-    let least = health - (run.finds.has.includes("lateClock") ? 1 : 0)
+    // And some finds are paid for with a part of all the health there is.
+    let least =
+      Math.min(health, stats.health) -
+      (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
+      // The crown leaves only half of all health.
+      if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
+      const isMended =
+        event.type === "spell" &&
+        event.spell === "takeItBack" &&
+        event.deed === "worked"
+      if (isMended) most += event.reach
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
