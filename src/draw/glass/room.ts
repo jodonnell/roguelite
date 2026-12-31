@@ -245,6 +245,16 @@ const cutSpikes = (sheet: Sheet, cells: Cells) => {
         inner: 2.2,
         lead: 4,
       })
+      // Red is as dark as the wall for some eyes, and a pale tip isn't for any.
+      const down = tip + 17
+      const half = (10 * (down - tip)) / (bottom - tip)
+      const middle = lean + ((x - lean) * (down - tip)) / (bottom - tip)
+      sheet.cut([middle - half, down, lean, tip, middle + half, down], {
+        colors: ["#fff0d4"],
+        light: 1.5,
+        unlit: 1,
+        lead: 3,
+      })
     }
   }
 }

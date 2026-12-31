@@ -1,22 +1,42 @@
+import { backPocket } from "./backPocket"
+import { brambleGarters } from "./brambleGarters"
+import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
 import { deepPurse } from "./deepPurse"
+import { fireflyJar } from "./fireflyJar"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
+import { longLook } from "./longLook"
 import { nimbleWrists } from "./nimbleWrists"
+import { politeHelm } from "./politeHelm"
 import { porridge } from "./porridge"
+import { secondHelpings } from "./secondHelpings"
+import { sourdoughSpine } from "./sourdoughSpine"
+import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
 import type { Upgrade } from "./upgrade"
+import { thirdCharm } from "./thirdCharm"
 import { whetstone } from "./whetstone"
 
 /** Every upgrade there is to buy. */
 export const upgrades = {
+  backPocket,
+  brambleGarters,
+  carelessMatch,
   cloudBoots,
   deepPurse,
+  fireflyJar,
   heavyHeels,
   honeyThimble,
+  longLook,
   nimbleWrists,
+  politeHelm,
   porridge,
+  secondHelpings,
+  sourdoughSpine,
+  spareEgg,
   swallowRibbon,
+  thirdCharm,
   whetstone,
 } satisfies Record<string, Upgrade>
 

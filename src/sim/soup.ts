@@ -4,6 +4,8 @@ import { launch } from "./shots"
 const SOUP_SIZE = 44
 const SOUP_SPEED = 19
 const SOUP_SPLASH = 130
+/** After this many steps it lands, whatever it was meant for. */
+const SOUP_STEPS = 70
 
 export const isLadleFull = ({ hero, stats }: Run) =>
   stats.ladleful > 0 && hero.soup >= stats.ladleful
@@ -34,6 +36,8 @@ export const serveSoup = (run: Run) => {
     vx: hero.facing * SOUP_SPEED,
     vy: 0,
     isFriendly: true,
+    seeks: true,
+    lasts: SOUP_STEPS,
     splash: SOUP_SPLASH,
   })
   events.push({ type: "serve", x, y, direction: hero.facing })

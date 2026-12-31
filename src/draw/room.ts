@@ -6,6 +6,7 @@ import {
   type Renderer,
   type TextureSource,
 } from "pixi.js"
+import type { FoeName } from "@/src/sim/foes"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Camera, createCamera, sizeOfRoom } from "./camera"
@@ -31,6 +32,7 @@ import { createFarSource, createScene } from "./glass/scene"
 import { createStore } from "./glass/store"
 import { createWeather } from "./glass/weather"
 import { CRACK } from "./glass/windows/crackedBell"
+import { EMBERS } from "./glass/windows/gooseFields"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import type { Mood } from "./moods/mood"
@@ -100,7 +102,12 @@ const LOOK_STEPS = 12
  * more than this many, and shown larger.
  */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
-/** What lights up of the window behind the boss. */
+/** What lights up of the window behind each boss. */
+const GLIMMERS: Partial<Record<FoeName, typeof CRACK>> = {
+  tollcrab: CRACK,
+  huffkin: CRACK,
+  eiderdowager: EMBERS,
+}
 const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
 /** It is over before the boss begins its first attack. */
@@ -553,14 +560,18 @@ export const createRoomView = (): RoomView => {
     const boss = run.rooms[run.at].foes[0]
     if (now.entrance === "none") {
       now.entrance = "crack"
-      for (const { x, y } of CRACK) {
+      for (const { x, y } of GLIMMERS[boss?.kind] ?? []) {
         alight.spread(window.x + x, window.y + y, CRACK_REACH, CRACK_LIGHT)
       }
     }
-    if (now.entrance === "down" || !boss?.isGrounded) return
+    if (now.entrance === "down" || !boss) return
+    // One comes down on the floor, and another gets up from it and says so.
+    const isWaking = boss.attack === "wake"
+    const hasSpoken = run.events.some(({ type }) => type === "honk")
+    if (isWaking ? !hasSpoken : !boss.isGrounded) return
     now.entrance = "down"
     // If it has begun to fight already, the window stays dark.
-    if (boss.attack) return
+    if (boss.attack && !isWaking) return
     alight.flare(window.x, window.y, WINDOW_REACH, GREETING_STEPS)
     burst.start(0.5, 1, GREETING_STEPS)
   }

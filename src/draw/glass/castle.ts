@@ -19,6 +19,7 @@ import { type WindowName, windows } from "./windows"
 /** The window behind each boss, by its room. No other room has it. */
 const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   bellChamber: "crackedBell",
+  dryingLoft: "gooseFields",
   organLoft: "windOrgan",
 }
 

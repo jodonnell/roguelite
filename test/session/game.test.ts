@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
+import { isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
-import { upgrades } from "@/src/sim/upgrades"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 
 let saved: string | null
 const storage = {
@@ -38,6 +40,11 @@ const runOf = ({ screen }: Game): Run => {
   if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
   return screen.run
 }
+const summaryOf = ({ screen }: Game) => {
+  if (screen.name !== "summary") throw new Error(`On the ${screen.name}`)
+  return screen
+}
+const names = Object.keys(upgrades) as UpgradeName[]
 const toRun = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("upgrades")
@@ -181,6 +188,19 @@ describe("the way through the game", () => {
     die(game)
     wait(game, LIGHT_STEPS)
     expect(game.screen).toMatchObject({ name: "summary", hasLight: true })
+  })
+
+  it("tells at the end of a run what it has opened in the tail", () => {
+    const game = newGame()
+    const { hero } = toRun(game).heir
+    const others = names.filter((name) => !isOpen(game.legacy, name))
+    die(game)
+    const { opened } = summaryOf(game)
+    expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
+    expect(opened).not.toEqual([])
+    for (const name of opened) {
+      expect((upgrades[name] as Upgrade).needs).toEqual({ type: "gone", hero })
+    }
   })
 
   it("keeps the gold of an heir that fell, to spend on an upgrade", () => {
