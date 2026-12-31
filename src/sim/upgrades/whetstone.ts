@@ -5,8 +5,8 @@ export const whetstone: Upgrade = {
   blurb: "All that you hit is hit a fifth harder.",
   feather: 10,
   levels: 6,
-  cost: 35,
-  growth: 1.5,
+  cost: 140,
+  growth: 2.4,
   change(stats, level) {
     stats.damage *= 1 + 0.2 * level
     stats.fireflyDamage *= 1 + 0.2 * level
