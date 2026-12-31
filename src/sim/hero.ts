@@ -7,6 +7,7 @@ import {
 } from "./body"
 import type { GameEvent } from "./events"
 import { CELL, cellAt, type Grid } from "./grid"
+import type { KnackState } from "./heroes/knacks"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 
@@ -69,7 +70,8 @@ const HOP_ASIDE_SPEED = 11
 /** After a hop from a wall it can't turn back to it for so long. */
 const HOP_STEPS = 9
 
-type Move = "free" | "swing" | "plunge" | "dash" | "hurt"
+/** In "knack" its knack moves it, and it does nothing else. */
+type Move = "free" | "swing" | "plunge" | "dash" | "hurt" | "knack"
 
 export type Hero = Body & {
   facing: Direction
@@ -106,9 +108,16 @@ export type Hero = Body & {
   struck: number[]
   /** A plunge has just landed. */
   hasSlammed: boolean
+  /** What its knack keeps, if it has one. */
+  knack: KnackState | null
 }
 
-export const createHero = (x: number, y: number, stats: Stats): Hero => ({
+export const createHero = (
+  x: number,
+  y: number,
+  stats: Stats,
+  knack: KnackState | null = null,
+): Hero => ({
   ...createBody(x, y, HERO_WIDTH, HERO_HEIGHT),
   facing: 1,
   health: stats.health,
@@ -132,6 +141,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   swings: 0,
   struck: [],
   hasSlammed: false,
+  knack,
 })
 
 const countDown = (steps: number) => Math.max(0, steps - 1)
@@ -316,7 +326,7 @@ const dash = (hero: Hero, stats: Stats) => {
 }
 
 const MOVES: Record<
-  Move,
+  Exclude<Move, "knack">,
   (hero: Hero, stats: Stats, grid: Grid, events: GameEvent[]) => void
 > = {
   dash,
@@ -393,6 +403,7 @@ export const stepHero = (
   input: Input,
   grid: Grid,
   events: GameEvent[],
+  tell: (what: "step" | "move" | "landed") => void = () => {},
 ) => {
   hero.jumpWait = countDown(hero.jumpWait)
   hero.attackWait = countDown(hero.attackWait)
@@ -405,6 +416,10 @@ export const stepHero = (
   hero.hopSteps = hero.move === "hurt" ? 0 : countDown(hero.hopSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
-  MOVES[hero.move](hero, stats, grid, events)
+  tell("step")
+  if (hero.move === "knack") tell("move")
+  else MOVES[hero.move](hero, stats, grid, events)
+  const wasGrounded = hero.isGrounded
   move(hero, grid, stats, events)
+  if (hero.isGrounded && !wasGrounded) tell("landed")
 }

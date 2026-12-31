@@ -29,6 +29,10 @@ a second file and line, under the same name, in `src/draw/`.
   It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
   What is heard when it is hurt is in `src/sound/heroes/`.
+- **A knack**, which is what only one hero can do, on the spell key: `src/sim/heroes/knacks/`, with its state as plain data in
+  `hero.knack`. `knack.ts` there says when each part of it is called. Its picture and its gauge at the health bar are in
+  `src/draw/heroes/knacks/`, its poses are `moves.knack` of the hero's glass, and its sounds are in `src/sound/knacks/`.
+  It tells of itself with "knack" events, each with a `what` of its own.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a place on the page.
 - **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
