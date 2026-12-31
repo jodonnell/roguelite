@@ -6,9 +6,11 @@ import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { offerWeapon, takeWeapon } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { HANDS, type HandsName } from "./hands"
 import { type Trouble, watch } from "./watch"
 
@@ -37,6 +39,25 @@ const levelsFor = (keeper: { random: number }): Levels => {
   return levels
 }
 
+/** Puts a weapon at the feet of the hero, who takes it at once. */
+const arm = (run: Run, weapon: WeaponName) => {
+  const { hero } = run
+  hero.isGrounded = true
+  hero.takeWait = 1
+  run.rooms[run.at].stands.push({ weapon, x: hero.x, y: hero.y })
+  takeWeapon(run)
+}
+
+/** Leaves another weapon in every room, to be changed again and again. */
+const furnish = (run: Run) => {
+  const { unfound } = run
+  run.rooms.forEach((_, room) => {
+    run.unfound = Object.keys(weapons) as WeaponName[]
+    offerWeapon(run, room)
+  })
+  run.unfound = unfound
+}
+
 const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   const keeper = { random: seedRandom(seed) }
   const heroNames = Object.keys(heroes) as HeroName[]
@@ -46,28 +67,46 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
   }
   const levels = levelsFor(keeper)
-  const stats: Stats = statsOf(heir, levels)
   // It isn't here to win, but to see all of the castle.
-  if (hands === "wandering" && draw(keeper, 3) > 0) {
-    stats.health = 5000
-    stats.damage *= 3
-  }
+  const isSturdy = hands === "wandering" && draw(keeper, 3) > 0
   const random = draw(keeper, 2 ** 32)
+  // Most have a weapon from the start, each with every hero in turn.
+  const names = [null, ...(Object.keys(weapons) as WeaponName[])]
+  const weapon = names[seed % names.length]
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
+
+  /** The stats are made anew with each weapon that it takes. */
+  let known: Stats | null = null
+  const toughen = (run: Run) => {
+    if (!isSturdy || run.stats === known) return
+    run.stats.health = 5000
+    run.stats.damage *= 3
+    if (!known) run.hero.health = run.stats.health
+    known = run.stats
+  }
   const start = () => {
-    const run = startRun({ random, heir, stats, levels, color: 0 })
+    known = null
+    const stats = statsOf(heir, levels)
+    const run = startRun({ random, heir, levels, stats, color: 0 })
+    if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
     const [side] = SIDES.filter((one) => rooms[boss].exits[one] !== undefined)
     if (isAtBoss) enterRoom(run, boss, side)
+    if (weapon) arm(run, weapon)
+    toughen(run)
     return run
   }
-  return { heir, levels, keeper, start }
+  const step = (run: Run, input: Input) => {
+    stepRun(run, input)
+    toughen(run)
+  }
+  return { heir, levels, keeper, start, step }
 }
 
 /** Plays one run, and tells of all that is wrong with it. */
 export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
-  const { heir, levels, keeper, start } = begin({ seed, hands: name })
+  const { heir, levels, keeper, start, step } = begin({ seed, hands: name })
   const run = start()
   const hands = HANDS[name](keeper, run)
   const watcher = watch(run)
@@ -75,7 +114,7 @@ export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
   while (inputs.length < steps && run.endingSteps < AFTER_END) {
     const input = hands(run)
     inputs.push(input)
-    stepRun(run, input)
+    step(run, input)
     watcher.look()
   }
   return { run, heir, levels, troubles: watcher.troubles(), inputs }
@@ -83,7 +122,8 @@ export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
 
 /** Plays a run again with the same buttons, and tells whether it is the same. */
 export const isRepeatable = (trial: Trial, { run, inputs }: Tried): boolean => {
-  const again = begin(trial).start()
-  for (const input of inputs) stepRun(again, input)
+  const { start, step } = begin(trial)
+  const again = start()
+  for (const input of inputs) step(again, input)
   return JSON.stringify(again) === JSON.stringify(run)
 }

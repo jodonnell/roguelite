@@ -3,6 +3,10 @@ import { buildCastle } from "./castle"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
+import { createFinds } from "./finds/bag"
+import { canOpen, chooseCard } from "./finds/offers"
+import { placeSeller } from "./finds/seller"
+import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
@@ -73,6 +77,7 @@ export const startRun = ({
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
+    finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -80,6 +85,7 @@ export const startRun = ({
     events: [],
   }
   placeWeapons(run)
+  placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -92,10 +98,15 @@ export const stepRun = (run: Run, input: Input) => {
   const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
-  if (run.freeze > 0) {
-    run.freeze -= 1
-    readInput(hero, held)
+  const { offer } = run.finds
+  if (offer || run.freeze > 0) {
+    if (offer) chooseCard(run, offer, held)
+    else {
+      run.freeze -= 1
+      readInput(hero, held)
+    }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     return
   }
@@ -103,7 +114,7 @@ export const stepRun = (run: Run, input: Input) => {
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
-  takeWeapon(run)
+  if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
   stepTricks(run)
   strike(run)
@@ -115,5 +126,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFinds(run)
   goThroughDoors(run)
 }

@@ -144,7 +144,7 @@ export const stepShots = (run: Run) => {
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (!shot.isFriendly && isGone(run, shot)) {
+    else if (isGone(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
     } else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
