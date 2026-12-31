@@ -55,7 +55,9 @@ describe("the heroes", () => {
     expect(taken("foxglove", "spell", FAR)).toBeGreaterThan(0)
     for (const name of names) {
       expect(taken(name, "attack", FAR)).toBe(0)
-      if (name !== "foxglove") expect(taken(name, "spell", FAR)).toBe(0)
+      // The horse gets there, and so does the angler's hook.
+      if (["foxglove", "warhorse", "angler"].includes(name)) continue
+      expect(taken(name, "spell", FAR)).toBe(0)
     }
   })
 
