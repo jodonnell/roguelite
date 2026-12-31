@@ -56,8 +56,12 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
   chip: "tollcrab",
+  down: "eiderdowager",
+  honk: "eiderdowager",
   knell: "tollcrab",
+  pillow: "eiderdowager",
   puddle: "puddlewick",
+  quill: "eiderdowager",
   wave: "tollcrab",
 }
 

@@ -88,19 +88,25 @@ const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
   chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
 }
 
+const DOWN = ["#fff6dc", "#fff0e6", WHITE]
+
 const SHOT_COLORS = {
   bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
+  down: DOWN,
   firefly: ["#d9ff7a", "#f4ffd0"],
   flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
   groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
+  honk: GOLD,
   knell: GOLD,
+  pillow: DOWN,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
   quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
   squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
+  quill: ["#ffeec4", "#7ac8ff"],
   soup: SOUP,
   wave: GOLD,
 }
@@ -733,6 +739,39 @@ export const createEffects = (
         glow(event, 200, "#5ad8d0")
         shakeBy(6)
         break
+      case "honk":
+        ring(event, 66, GOLD)
+        glow(event, 130, "#ffd45a")
+        // Over her cap: her face has to be seen.
+        say(
+          "honk!",
+          { x, y: y - 190 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
+        shakeBy(6)
+        break
+      case "seam":
+        ring(event, 300, DOWN, 26)
+        glow(event, 420, "#fff0d0", 22)
+        // It comes down slowly, all over the room.
+        burst(event, {
+          count: 30,
+          colors: DOWN,
+          vy: -3,
+          speed: 15,
+          size: 38,
+          gravity: 0.05,
+          spread: 60,
+          life: 90,
+          inFront: 8,
+        })
+        say(
+          "rrrip!",
+          { x, y: y - 190 },
+          { color: WHITE, size: 0.8, busy: mustBeSeen(run) },
+        )
+        shakeBy(24)
+        break
       case "hiccup":
         say("hic!", { x, y: y - 160 }, { color: WHITE })
         break
@@ -866,6 +905,24 @@ export const createEffects = (
     shakeBy(16)
   }
 
+  /** Through its burst seams a quilt loses a feather now and then. */
+  const leak = ({ kind, cracks, x, y, height, vx }: Foe, step: number) => {
+    if (kind !== "eiderdowager" || cracks === 0) return
+    if (step % Math.round(14 / cracks) !== 0) return
+    burst(
+      { x: x + chance(-60, 60), y: y - height * chance(0.2, 0.6) },
+      {
+        count: 1,
+        colors: DOWN,
+        vx: vx * 0.3,
+        speed: 2,
+        size: 30,
+        gravity: 0.05,
+        life: 60,
+      },
+    )
+  }
+
   return {
     behind: sparks.behind,
     front: sparks.front,
@@ -881,6 +938,7 @@ export const createEffects = (
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
       if (isStill) return
+      for (const foe of foes) leak(foe, run.step)
       sparks.step(grid)
       wrecks.step(grid)
       trail(run)

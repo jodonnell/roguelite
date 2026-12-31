@@ -55,6 +55,8 @@ type FoePart = Readonly<{
    */
   bends?: readonly number[]
   blinks?: boolean
+  /** Nothing of it is left when the foe falls. */
+  isLost?: boolean
   /**
    * It is nothing but light of this color, as flames and sounds are. Only that may
    * be far outside of where the foe can be hit.
@@ -606,6 +608,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       wrecks = joints
         .toReversed()
         .filter(({ part }) => part.glass ?? part.looks)
+        .filter(({ part }) => !part.isLost)
         .map((joint) => {
           const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })
           const from = view.toLocal({ x, y })
@@ -623,6 +626,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         })
         .toReversed()
       for (const wreck of wrecks) view.addChild(wreck.view)
+      for (const { part, view: lost } of joints) {
+        if (part.isLost) lost.removeFromParent()
+      }
       sinceFall = 0
     },
     scatter(grid) {

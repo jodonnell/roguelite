@@ -17,6 +17,7 @@ const SPLASH_PART = 0.5
 const UNCUT: readonly ShotLook[] = [
   "bell",
   "groan",
+  "honk",
   "knell",
   "puddle",
   "squeal",

@@ -76,6 +76,15 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
   },
+  down(synth) {
+    noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
+  },
+  pillow(synth) {
+    noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
+  },
+  quill(synth) {
+    noise(synth, { from: 3400, to: 1800, length: 0.05, loud: 0.12 })
+  },
   firefly(synth) {
     const from = vary(1568, 0.04)
     tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
@@ -327,6 +336,21 @@ const SOUNDS: {
   },
 
   bossLanded: (synth) => bossLands(synth),
+
+  honk(synth) {
+    for (const [after, pitch] of [
+      [0, 392],
+      [0.1, 294],
+    ]) {
+      const from = vary(pitch, 0.04)
+      const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
+      tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
+    }
+  },
+  seam(synth) {
+    noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })
+    thump(synth, 60, 0.6, 0.3)
+  },
 
   // Things.
   propHit(synth, { prop, isBroken }) {

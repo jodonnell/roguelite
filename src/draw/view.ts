@@ -7,10 +7,12 @@ import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
+import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -37,12 +39,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const shots = createShotsView()
   const camera = createCamera()
   const room = createRoomView()
+  const laundry = createLaundryView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const trade = createTradeView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
+  const geese = createGeeseView()
   const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
@@ -57,6 +61,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const world = new Container({
     children: [
       room.view,
+      laundry.view,
       leaves.view,
       stands.view,
       things.view,
@@ -64,6 +69,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       effects.behind,
       finds.back,
       foes.view,
+      geese.view,
       shots.view,
       hero.view,
       finds.front,
@@ -88,8 +94,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       flashes.step()
       room.step(now)
+      laundry.step(now)
       trade.step(now)
       foes.step(now)
+      geese.step(now)
       hero.step(now)
       effects.step(now, camera.at(1))
       hud.step(now, camera.at(1))
@@ -112,12 +120,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const from = room.draw(screen.run, alpha, seen)
         world.position.set(from.x + x, from.y + y)
         world.scale.set(from.scale)
+        laundry.draw()
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         trade.draw(screen.run, alpha)
         finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        geese.draw(alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)

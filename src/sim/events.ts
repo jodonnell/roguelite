@@ -20,6 +20,7 @@ export type GameEvent = Readonly<
           | "crack"
           | "thud"
           | "hiccup"
+          | "honk"
           | "moth"
           | "ring"
           | "wardBroke"
@@ -32,6 +33,7 @@ export type GameEvent = Readonly<
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
           | "calm"
+          | "seam"
           /** A bundle of finds comes out of a chest. */
           | "bundle"
           /** Its cards are shown, or those of the seller. */
