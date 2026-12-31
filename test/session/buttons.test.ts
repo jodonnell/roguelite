@@ -21,10 +21,10 @@ const padWith = (...pressed: number[]): Pad => ({
     pressed: pressed.includes(i),
   })),
 })
-let { read, press, device, bindings, setListener } = setup()
+let { read, press, device, aim, bindings, setListener } = setup()
 beforeEach(() => {
   window.dispatchEvent(new Event("blur"))
-  ;({ read, press, device, bindings, setListener } = setup())
+  ;({ read, press, device, aim, bindings, setListener } = setup())
 })
 
 it("holds a button for as long as its key is down", () => {
@@ -263,6 +263,24 @@ describe("the mouse", () => {
       attack: "X",
       plunge: "",
     })
+  })
+
+  it("tells where it is when it strikes, and for a moment after", () => {
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 40 }))
+    read()
+    expect(aim()).toBeNull()
+    key("keydown", "KeyX")
+    read()
+    expect(aim()).toBeNull()
+    mouse("mousedown")
+    read()
+    window.dispatchEvent(new MouseEvent("mousemove", { clientX: 70 }))
+    expect(aim()).toMatchObject({ x: 70 })
+    mouse("mouseup")
+    read()
+    expect(aim()).not.toBeNull()
+    for (let i = 0; i < 60; i += 1) read()
+    expect(aim()).toBeNull()
   })
 
   it("can be set for something, without the same click setting it again", () => {
