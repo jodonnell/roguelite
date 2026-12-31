@@ -388,7 +388,7 @@ const feather = (at: number): Shape[] => {
 
 /** The edge of its hood, that lies around the dark. */
 const RIM = [
-  -13, -40, -10, -66, 24, -75, 54, -66, 59, -36, 48, -8, 8, -4, -9, -16,
+  -14, -44, -6, -64, 24, -72, 54, -64, 62, -44, 52, -27, 26, -24, 2, -26,
 ]
 
 const helm: Glass = [
@@ -431,6 +431,10 @@ const helm: Glass = [
           ),
         ),
         line([-16, -98, 10, -86, 46, -80], 2, { strength: 0.5 }),
+        // Two folds, where it is pulled up over the chin.
+        line([-8, -14, 14, -8, 38, -14, 54, -26], 2.4, { strength: 0.6 }),
+        line([2, -3, 20, 0, 40, -6], 2.2, { strength: 0.55 }),
+        wash([-2, -20, 22, -16, 48, -22], 7, 0.34, "light"),
       ],
     },
   },
@@ -442,7 +446,7 @@ const helm: Glass = [
       high: "#fff0a0",
       strokes: along([...RIM, ...RIM.slice(0, 2)], 22, (x, y) =>
         spot(
-          ring(x + (24 - x) * 0.06, y + (-40 - y) * 0.06, 1.5).slice(0, 24),
+          ring(x + (24 - x) * 0.06, y + (-46 - y) * 0.08, 1.5).slice(0, 24),
           "ink",
         ),
       ),
@@ -450,33 +454,28 @@ const helm: Glass = [
   },
   {
     points: [
-      -7, -40, -4, -60, 24, -68, 49, -60, 53, -36, 43, -13, 10, -9, -5, -20,
+      -8, -45, -2, -59, 24, -66, 49, -59, 56, -44, 48, -32, 26, -29, 4, -31,
     ],
-    colors: ["#1c1244"],
-    light: 0.62,
+    colors: ["#160c3a"],
+    light: 0.55,
     outer: 3,
-    painted: {
-      deep: "#08041a",
-      strokes: [wash([0, -62, 24, -66, 48, -58], 14, 0.4)],
-    },
+    painted: { deep: "#05020f" },
   },
   {
-    // All that is seen of its face is a mask with a beak, and that smiles.
+    // A beak of dark horn on its mask. One corner of it smiles.
     points: [
-      15, -27, 25, -34, 37, -33, 49, -25, 59, -10, 45, -15, 31, -15, 19, -18,
+      23, -39, 34, -44, 46, -40, 58, -28, 63, -12, 50, -21, 38, -24, 27, -29,
     ],
-    colors: [GOLD],
-    light: 1.05,
-    outer: 3.6,
+    colors: ["#e09a34"],
+    outer: 3.4,
     painted: {
-      deep: "#6a2a3a",
-      high: "#fff0a0",
-      round: 12,
+      deep: "#5a1c3c",
+      high: "#ffe070",
+      round: 9,
       strokes: [
-        line([16, -22, 27, -20, 40, -21, 54, -14], 2.2),
-        line([18, -25, 15, -21], 2, { strength: 0.8 }),
-        spot(ring(28, -28, 1.6, 1).slice(0, 24), "ink"),
-        line([26, -34, 38, -31, 50, -23], 2, { paint: "light", strength: 0.6 }),
+        line([24, -34, 36, -30, 48, -27, 59, -17], 2),
+        wash([48, -26, 58, -18], 6, 0.4),
+        line([30, -40, 42, -38, 52, -30], 2, { paint: "light", strength: 0.6 }),
       ],
     },
   },
@@ -486,9 +485,9 @@ const eyesIn = (look: Look): Glass =>
   ([1, -1] as const).flatMap((inward) =>
     lampEye(
       {
-        x: -13 * inward,
+        x: -15 * inward,
         y: 0,
-        size: 7.8,
+        size: 7.6,
         color: EYE,
         high: "#8af6ff",
         inward,
@@ -561,7 +560,7 @@ export const magpie: HeroGlass = {
     scale: 0.69,
     neck: { x: 8, y: -90, turn: 0 },
     hat: { x: 2, y: -92 },
-    eyes: { x: 24, y: -46 },
+    eyes: { x: 21, y: -47 },
     nearShoulder: { x: 20, y: -76 },
     farShoulder: { x: -20, y: -76 },
     cape: { x: -22, y: -90 },
@@ -590,7 +589,7 @@ export const magpie: HeroGlass = {
     },
   ],
   eyes: {
-    calm: eyesIn("calm"),
+    calm: eyesIn("sly"),
     tired: eyesIn("tired"),
     fierce: eyesIn("angry"),
     hurt: eyesIn("shut"),

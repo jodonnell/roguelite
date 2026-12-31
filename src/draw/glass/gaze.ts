@@ -2,7 +2,8 @@ import { line, ring, spot, type Stroke, wash } from "./brush"
 import type { Glass, Shape } from "./paintPart"
 
 /** What an eye says. */
-export type Look = "calm" | "tired" | "angry" | "wide" | "dazed" | "shut"
+export type Look =
+  "calm" | "sly" | "tired" | "angry" | "wide" | "dazed" | "shut"
 
 type Eye = Readonly<{
   x: number
@@ -101,6 +102,18 @@ export const lampEye = (
           -1.9, -0.85, -1.15, -0.95, -0.4, -1.35, 0.5, -1.4, 1.25, -0.45, 0.9,
           -0.45, 0.4, -0.72, -0.5, -0.55, -1.1, -0.1,
         ]),
+      ]
+    case "sly":
+      // The lid goes straight across, and it looks out from under it.
+      return [
+        ...hollow,
+        lamp(
+          at([
+            -1.35, -0.35, -0.4, -0.5, 0.6, -0.4, 1.2, 0.05, 0.7, 0.75, -0.2,
+            0.85, -1, 0.4,
+          ]),
+          pupilAt(0.3, 0.12, 0.3, 0.55),
+        ),
       ]
     case "wide":
       return [
