@@ -12,6 +12,7 @@ In that skill, only the part "The job" is for you. The rest is for the session t
 - What others are making right now is theirs. Look with `git branch -r` and `npm run clashes`, and stay out of files that clash.
 - Ask nothing, and write to no other session: choose, and say in your report what you chose. Run nothing that waits for an approval: change
   nothing in `.git/`, and delete nothing with `rm` and a wildcard.
+  A guard refuses such calls: then do it another way, and don't try the same again.
 - Your report is `docs/reports/<name>.md`, brief and plain, the newest round on top: what you found, what you changed, what is
   weak, what a person has to judge. Say what you didn't check.
 - At the end of a round, merge the newest `origin/main`, see GitHub pass, and push an empty commit "Done: <job>". A round that finds nothing

@@ -20,7 +20,7 @@ const plate: PaintedPlate = {
   shinePane: new Uint16Array(AIR_COLUMNS * AIR_ROWS),
   clear: new Float32Array(AIR_COLUMNS * AIR_ROWS),
   sun: { x: 0, y: -500 },
-  lamps: [],
+  airColumns: AIR_COLUMNS,
   pieces: null,
   groups: ["pair", "other"],
   groupOf: Uint16Array.of(0, 0, 0, 1),

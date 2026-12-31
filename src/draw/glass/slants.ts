@@ -1,12 +1,5 @@
-import {
-  type Cell,
-  CELL,
-  isSlope,
-  roofIn,
-  SCREEN_COLUMNS,
-  SCREEN_ROWS,
-  SLOPES,
-} from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
+import { type Cells, lineIn } from "./cells"
 import { strips } from "./cuts"
 import { box, type Points, type Spans } from "./shapes"
 import type { Glass, Sheet } from "./sheet"
@@ -16,30 +9,16 @@ import type { Glass, Sheet } from "./sheet"
  * walked on as the slope that they follow, and no step is far from that.
  */
 
-type At = (column: number, row: number) => Cell | undefined
-
 /** How high a step is. Three go into a cell. */
 const STEP = CELL / 3
 
-/** The line across a cell between stone and air, down from its top. */
-const lineIn = (cell: Cell | undefined) => {
-  if (!cell) return null
-  const roof = roofIn(cell)
-  if (roof) return { left: roof[0], right: roof[1], isRoof: true }
-  if (!isSlope(cell)) return null
-  const [left, right] = SLOPES[cell]
-  return { left, right, isRoof: false }
-}
-export const isSlant = (cell: Cell | undefined) => lineIn(cell) !== null
-
-/** What is stone of a screen, row by row. */
+/** What is stone in a room, row by row. */
 export const stoneOf = (
-  at: At,
-  isSolid: (column: number, row: number) => boolean,
+  { at, isSolid, columns, height }: Cells,
   hasStairs: boolean,
 ): Spans => ({
   top: 0,
-  bottom: SCREEN_ROWS * CELL,
+  bottom: height,
   at(y) {
     const row = Math.floor(y / CELL)
     const down = y - row * CELL
@@ -49,7 +28,7 @@ export const stoneOf = (
       if (spans.at(-1) === from) spans[spans.length - 1] = to
       else spans.push(from, to)
     }
-    for (let column = 0; column < SCREEN_COLUMNS; column += 1) {
+    for (let column = 0; column < columns; column += 1) {
       const x = column * CELL
       if (isSolid(column, row)) add(x, x + CELL)
       const line = lineIn(at(column, row))
@@ -70,11 +49,10 @@ export const stoneOf = (
 type Run = { points: number[]; isRoof: boolean }
 
 /** The lines between stone and air that go on from one cell to the next. */
-const runsIn = (at: At): Run[] => {
+const runsIn = ({ at, rows, columns }: Cells): Run[] => {
   const runs: Run[] = []
-  // One that begins or ends in the screens beside this one is cut there.
-  for (let column = -1; column <= SCREEN_COLUMNS; column += 1) {
-    for (let row = -1; row <= SCREEN_ROWS; row += 1) {
+  for (let column = 0; column < columns; column += 1) {
+    for (let row = 0; row < rows; row += 1) {
       const line = lineIn(at(column, row))
       if (!line) continue
       const x = column * CELL
@@ -143,11 +121,17 @@ type Trims = Readonly<{
   hasStairs: boolean
 }>
 
-export const cutSlants = (sheet: Sheet, at: At, trims: Trims) => {
+export const cutSlants = (sheet: Sheet, cells: Cells, trims: Trims) => {
   const { lip, rim, lipTop, lipHeight, hasStairs } = trims
-  for (const { points, isRoof } of runsIn(at)) {
+  for (const { points, isRoof } of runsIn(cells)) {
     if (isRoof) {
-      sheet.cut(bandAlong(points, -10, -2), { ...rim, cut: strips(0, 92) })
+      // Two courses follow it: a dark one, and a pale one at its edge.
+      sheet.cut(bandAlong(points, -52, -20), {
+        ...rim,
+        light: 0.32,
+        cut: strips(0, 74),
+      })
+      sheet.cut(bandAlong(points, -22, 0), { ...rim, cut: strips(0, 92) })
       continue
     }
     if (!hasStairs) {
