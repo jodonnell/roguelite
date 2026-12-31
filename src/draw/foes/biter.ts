@@ -1,6 +1,6 @@
 import { ellipse, limb } from "../glass/shapes"
 import type { Glass, Shape } from "../glass/paintPart"
-import { easeIn, overshoot } from "../pose"
+import { easeIn, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 
 const ROSE = "#e0486a"
@@ -180,12 +180,12 @@ export const biter: FoeGlass = {
         farWing: { turn: 0.5 },
         eye: { wide: 0.2, tall: 0.2 },
       },
-      steps: 18,
-      ease: overshoot,
+      steps: 34,
+      ease: creep,
     },
     strike: {
       pose: {
-        body: { x: 2, turn: 0.02 },
+        body: { x: -9, turn: 0.02, wide: 0.1, tall: -0.1 },
         upper: { turn: -0.17 },
         lower: { turn: 0.13 },
         gullet: { tall: -0.55 },
@@ -198,7 +198,7 @@ export const biter: FoeGlass = {
     // It hangs in the air with its mouth full of nothing.
     rest: {
       pose: {
-        body: { turn: 0.02, x: -9 },
+        body: { turn: 0.02, x: -13 },
         upper: { turn: -0.06 },
         lower: { turn: 0.1 },
         gullet: { tall: -0.9 },
@@ -215,7 +215,7 @@ export const biter: FoeGlass = {
     const calm = mood === "idle" ? 1 : 0.2
     const chew = Math.sin(time * 0.17) * 0.07 * calm
     // It snaps as it flies.
-    const snap = mood === "strike" ? Math.sin(foe.moodSteps * 0.62) * 0.11 : 0
+    const snap = mood === "strike" ? Math.sin(foe.moodSteps * 0.5) * 0.15 : 0
     const isAiming = mood === "windup" || mood === "strike"
     const aim = isAiming ? Math.atan2(foe.aimY, Math.abs(foe.aimX) || 1) : 0
     return {
