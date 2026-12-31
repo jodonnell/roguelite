@@ -1,4 +1,4 @@
-import type { Body, Direction } from "@/src/sim/body"
+import type { Body, Box, Direction } from "@/src/sim/body"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -26,6 +26,10 @@ export type Foe = Body & {
   attack: string
   /** For how many steps the hero has been behind it, if it minds. */
   behindSteps: number
+  /** How often the hero has bounced on it since it last stood. */
+  bounces: number
+  /** How often it has cracked further, if it does. */
+  cracks: number
   /** Where it has taken aim: the way there, one long. */
   aimX: number
   aimY: number
@@ -41,6 +45,13 @@ export type Foe = Body & {
   hitWall: boolean
 }
 
+/** Something beside its body that belongs to it, such as a claw. */
+export type Part = Readonly<{
+  box: Box
+  /** Whether it hurts now who touches it. A blow at it always hurts the foe. */
+  hurts: boolean
+}>
+
 /** One kind of foe. Speeds are in pixels per step. */
 export type FoeKind = Readonly<{
   name: string
@@ -53,16 +64,22 @@ export type FoeKind = Readonly<{
   weight: number
   /** What it takes from a hero that touches it. */
   touch: number
+  /** What it has beside its body now, by its mood, its attack and its steps. */
+  parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while it lives, and the run is won when it falls. */
   isBoss?: boolean
+  /** It comes down into the room from so far above its place. */
+  fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** Who comes along with it further from the start: see `company.ts`. */
+  goesWith?: readonly FoeName[]
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
@@ -72,6 +89,9 @@ export type FoeKind = Readonly<{
   /** Decides what it does in a step: its mood and its speed. */
   act: (foe: Foe, run: Run) => void
 }>
+
+/** What pulls down each foe that doesn't fly, in every step. */
+export const FOE_GRAVITY = 1.2
 
 /*
  * What foes have in common. A kind puts its `act` together from these.

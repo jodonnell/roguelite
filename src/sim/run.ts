@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
@@ -39,6 +40,16 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   if (!start) throw new Error("The start room has no @ for the hero")
   const knack = createKnack(heir.hero, stats)
   const hero = createHero(start.x, start.y, stats, knack)
+  const built = plans.map((plan, room) =>
+    createRoom(
+      plan,
+      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      color,
+    ),
+  )
+  built.forEach((room, i) =>
+    addCompany(keeper, room, plans[i], castle.rooms[i].away),
+  )
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -46,13 +57,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     // Some of them change while it is on its way.
     stats: { ...stats },
     castle,
-    rooms: plans.map((plan, room) =>
-      createRoom(
-        plan,
-        SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
-        color,
-      ),
-    ),
+    rooms: built,
     at: castle.start,
     enteredBy: null,
     hero,

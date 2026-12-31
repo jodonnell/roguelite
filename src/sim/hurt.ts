@@ -6,8 +6,9 @@ import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
+import { nextIdIn } from "./room"
 import type { Run } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, harmsOf, kindOf } from "./stepFoes"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -75,8 +76,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   if (!splitsInto) return
   const { kind, count } = splitsInto
   const room = run.rooms[run.at]
-  const firstId =
-    Math.max(...[...room.foes, ...room.props].map(({ id }) => id)) + 1
+  const firstId = nextIdIn(room)
   for (let i = 0; i < count; i += 1) {
     const part = createFoe(kind, firstId + i, foe.x, foe.y - foe.height / 3)
     // They go back to where the whole was at home, which is clear of the doors.
@@ -193,7 +193,8 @@ const fine = (run: Run, foe: Foe, part: number) => {
 export const touchFoes = (run: Run) => {
   const box = boxOf(run.hero)
   for (const foe of run.rooms[run.at].foes) {
-    if (foe.safeSteps > 0 || !overlaps(box, boxOf(foe))) continue
+    if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
+      continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
     if (isHarmless?.(foe)) continue
     const { health } = run.hero
