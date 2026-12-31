@@ -8,6 +8,7 @@ import { honeyThimble } from "./honeyThimble"
 import { nimbleWrists } from "./nimbleWrists"
 import { politeHelm } from "./politeHelm"
 import { porridge } from "./porridge"
+import { secondHelpings } from "./secondHelpings"
 import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
@@ -27,6 +28,7 @@ export const upgrades = {
   nimbleWrists,
   politeHelm,
   porridge,
+  secondHelpings,
   sourdoughSpine,
   spareEgg,
   swallowRibbon,

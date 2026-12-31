@@ -14,6 +14,9 @@ export type Shot = Body & {
   isFriendly: boolean
   /** For how many steps it has flown. */
   age: number
+  /** How many more foes it flies on to, and those that it has hit, by number. */
+  helpings: number
+  struck: number[]
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
 }
@@ -22,17 +25,20 @@ type Launch = Readonly<
   Pick<Shot, "look" | "damage" | "gravity" | "x" | "y" | "vx" | "vy"> & {
     size: number
     isFriendly?: boolean
+    helpings?: number
     lasts?: number
   }
 >
 
 export const launch = (
   run: Run,
-  { size, x, y, isFriendly = false, ...rest }: Launch,
+  { size, x, y, isFriendly = false, helpings = 0, ...rest }: Launch,
 ) => {
   run.shots.push({
     ...createBody(x, y, size, size),
     isFriendly,
+    helpings,
+    struck: [],
     age: 0,
     ...rest,
   })

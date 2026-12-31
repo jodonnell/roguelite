@@ -32,33 +32,57 @@ const isInWall = (run: Run, { x, y, height }: Shot) => {
   return cellAt(grid, Math.floor(x / CELL), row) === "solid"
 }
 
-/** Turns a shot a little towards the nearest foe that isn't behind it. */
-const seekFoe = (run: Run, shot: Shot) => {
+const FULL_TURN = 1
+
+/**
+ * Turns a shot towards the nearest foe that it hasn't hit yet, and that `isMeant`.
+ * Tells whether there is any.
+ */
+const seekFoe = (
+  run: Run,
+  shot: Shot,
+  turn: number,
+  isMeant: (x: number) => boolean,
+): boolean => {
   const wayTo = (foe: Foe) => {
     const x = foe.x - shot.x
     const y = foe.y - foe.height / 2 - (shot.y - shot.height / 2)
     return { x, y, distance: Math.hypot(x, y) }
   }
   const [way] = run.rooms[run.at].foes
+    .filter(({ id }) => !shot.struck.includes(id))
     .map(wayTo)
-    .filter(({ x, distance }) => x * shot.vx > 0 && distance < SEEK_WITHIN)
+    .filter(({ x, distance }) => isMeant(x) && distance < SEEK_WITHIN)
     .sort((a, b) => a.distance - b.distance)
-  if (!way) return
+  if (!way) return false
   const speed = Math.hypot(shot.vx, shot.vy)
-  shot.vx += ((way.x / way.distance) * speed - shot.vx) * SEEK_TURN
-  shot.vy += ((way.y / way.distance) * speed - shot.vy) * SEEK_TURN
+  const distance = Math.max(1, way.distance)
+  shot.vx += ((way.x / distance) * speed - shot.vx) * turn
+  shot.vy += ((way.y / distance) * speed - shot.vy) * turn
+  return true
 }
 
-/** Tells whether it hit something. */
+/** Sends a shot on to another foe, wherever that is, if it still can. */
+const flyOn = (run: Run, shot: Shot): boolean => {
+  if (shot.helpings === 0) return false
+  if (!seekFoe(run, shot, FULL_TURN, () => true)) return false
+  shot.helpings -= 1
+  shot.age = 0
+  return true
+}
+
+/** Tells whether it hit something, and has come to its end there. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
-  const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
-  if (foe) {
-    // What stands still throws a foe back to where it came from.
-    const way = shot.vx || foe.x - shot.x
-    hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1)
-  }
-  return !!foe
+  const foe = foes.find(
+    (one) => !shot.struck.includes(one.id) && overlaps(boxOf(one), boxOf(shot)),
+  )
+  if (!foe) return false
+  shot.struck.push(foe.id)
+  // What stands still throws a foe back to where it came from.
+  const way = shot.vx || foe.x - shot.x
+  hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1)
+  return !flyOn(run, shot)
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
   overlaps(boxOf(run.hero), boxOf(shot)) &&
@@ -68,7 +92,9 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
-    if (shot.look === "firefly") seekFoe(run, shot)
+    if (shot.look === "firefly") {
+      seekFoe(run, shot, SEEK_TURN, (x) => x * shot.vx > 0)
+    }
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy

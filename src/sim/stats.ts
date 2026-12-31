@@ -62,6 +62,8 @@ export type Stats = {
   charm: number
 
   charmSteps: number
+  /** To how many more foes a firefly flies on after the first. */
+  helpings: number
 }
 
 /**
@@ -94,4 +96,5 @@ export const PLAIN_STATS = {
   flames: 0,
   charm: 0,
   charmSteps: 0,
+  helpings: 0,
 } satisfies Partial<Stats>

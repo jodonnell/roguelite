@@ -293,3 +293,26 @@ describe("the jar with a loose lid", () => {
     expect(run.shots).toHaveLength(1)
   })
 })
+
+describe("the witch's second helpings", () => {
+  /** Sends one firefly to the right, and tells which foes it has hit. */
+  const send = (level: number) => {
+    const run = wearing("secondHelpings", {
+      hero: "foxglove",
+      level,
+      floor: "#..@...c..c..c.#",
+    })
+    const events = play(run, { spell: true }, 1)
+    events.push(...playUntil(run, ({ shots }) => shots.length === 0))
+    return events.flatMap((event) =>
+      event.type === "foeHit" ? [event.foe] : [],
+    )
+  }
+
+  it("send a firefly on from one foe to the next, but never back", () => {
+    expect(send(0)).toHaveLength(1)
+    expect(new Set(send(1)).size).toBe(2)
+    expect(new Set(send(2)).size).toBe(3)
+    expect(send(2)).toHaveLength(3)
+  })
+})
