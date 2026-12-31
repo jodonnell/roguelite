@@ -16,6 +16,7 @@ import type { Recipe } from "@/src/sim/secrets/recipe"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
 import type { Lore } from "@/src/sim/hidden/lore"
+import type { Left } from "@/src/sim/leftBehind"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -32,6 +33,8 @@ type Options = Readonly<{
   /** What they know of hidden rooms. Without it, there are none. */
   lore?: Lore
   isBySmallDoor?: boolean
+  /** What the heir before has left. */
+  left?: Left
   /** The halls of lords that the family knows. */
   met?: readonly RoomName[]
   /** How many heirs have gone before. */
@@ -59,6 +62,7 @@ export const newRun = ({
   known,
   lore,
   isBySmallDoor,
+  left,
   gone,
   met,
   part = 0,
@@ -76,6 +80,7 @@ export const newRun = ({
     known,
     lore,
     isBySmallDoor,
+    left,
     gone,
     met,
     part,

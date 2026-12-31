@@ -33,6 +33,13 @@ import { shadowJar } from "./shadowJar"
 import { shyPot } from "./shyPot"
 import { tableForTwo } from "./tableForTwo"
 import { fullCup, saucer } from "./fullCup"
+import { fallingStar } from "./fallingStar"
+import { farRoof } from "./farRoof"
+import { fullStop } from "./fullStop"
+import { looseThread } from "./looseThread"
+import { signHere } from "./signHere"
+import { thirstyPot } from "./thirstyPot"
+import { wishStar } from "./wishStar"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
 import { greatScales } from "./greatScales"
@@ -250,4 +257,11 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   whaleTail,
   zip,
   windChime,
+  fallingStar,
+  farRoof,
+  fullStop,
+  looseThread,
+  signHere,
+  thirstyPot,
+  wishStar,
 }

@@ -299,6 +299,7 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
     castle,
     lost: lostBy(family),
     grudges: [...new Set(fellers)],
+    last: { name: last.name, felledBy: last.felledBy ?? null },
   }
 }
 

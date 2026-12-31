@@ -113,6 +113,13 @@ import { chimneyPot } from "./chimneyPot"
 import { oldVane } from "./oldVane"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
+import { fallingStar } from "./fallingStar"
+import { farRoof } from "./farRoof"
+import { fullStop } from "./fullStop"
+import { looseThread } from "./looseThread"
+import { signHere } from "./signHere"
+import { thirstyPot } from "./thirstyPot"
+import { wishStar } from "./wishStar"
 
 const everything = () =>
   ({
@@ -243,6 +250,14 @@ const everything = () =>
     shadowJar,
     shyPot,
     tableForTwo,
+    // These are high up: see `src/sim/secrets/high/`.
+    fallingStar,
+    farRoof,
+    fullStop,
+    looseThread,
+    signHere,
+    thirstyPot,
+    wishStar,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

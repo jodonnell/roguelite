@@ -2,6 +2,7 @@ import type { Box } from "@/src/sim/body"
 import { CELL, type Grid } from "@/src/sim/grid"
 import { shutDoor } from "../sparks/doors"
 import { GOLD, PAPER, STONE, WHITE } from "./look"
+import { showHigh } from "./high"
 import type { Shows, Tools } from "./show"
 
 const LILAC = ["#c9a2ff", "#efe0ff", "#a47cf0"]
@@ -113,7 +114,9 @@ export const rooms = {
       life: 20,
     })
   },
-  furniture(event, { ring, dust, shakeBy }) {
+  furniture(event, tools, run) {
+    const { ring, dust, shakeBy } = tools
+    showHigh(event, tools, run)
     // Dust, wherever something moves. What else there is to see is its own.
     dust(event, { count: 8, speed: 5 })
     if (["crash", "breaks", "booms"].includes(event.what)) {
