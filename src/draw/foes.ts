@@ -186,7 +186,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
-          const isSmall = run.stats.repeats || !!event.isMuffled
+          const isSmall =
+            run.stats.repeats || !!event.isMuffled || !!event.isLight
           viewOf(foe).hit(event.direction, isSmall, isFlashing())
         }
       }

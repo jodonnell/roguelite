@@ -117,6 +117,8 @@ export type GameEvent = Readonly<
         damage: number
         direction: Direction
         isMuffled?: true
+        /** It was a pinprick, which the foe hardly notices. */
+        isLight?: boolean
       }
     | {
         type: "foeFell"

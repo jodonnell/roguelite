@@ -1,3 +1,5 @@
+import type { HeroName } from "./heroes"
+
 /**
  * All that a hero is good and bad at. A hero starts with some, and upgrades and
  * quirks change them. Speeds are in pixels per step.
@@ -16,6 +18,8 @@ export type Stats = {
   bounce: number
   /** What it gets of the gold there is: 1 is all as it comes. */
   goldShare: number
+  /** How many times as much a blow takes from a foe that is open to it. */
+  edge: number
   /** How far a swing gets, from the middle of the body. */
   reach: number
   /** The steps of a swing: before it can hit, while it hits, and after. */
@@ -24,6 +28,8 @@ export type Stats = {
   recovery: number
   /** How far over the head a swing gets. Below 0 it stays under the top of it. */
   over: number
+  /** And how far under the feet, in the air. */
+  under: number
   /** How fast a swing takes the hero forward, and a hit throws it back. */
   lunge: number
   recoil: number
@@ -64,7 +70,20 @@ export type Stats = {
   soupDamage: number
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
+  /** Whose way to attack and to dash it has, if not that of all. See `styles/`. */
+  ownAttack: HeroName | null
+  ownDash: HeroName | null
   speed: number
+  /** How fast it leaves the ground: a hero has to get up 3 cells. */
+  jumpSpeed: number
+  /** How well it steers in the air, how strongly it is pulled down, and its fastest fall. */
+  airControl: number
+  gravity: number
+  fallSpeed: number
+  /** How fast and for how many steps it dashes, and from one dash to the next. */
+  dashSpeed: number
+  dashSteps: number
+  dashRest: number
   /**
    * Fireflies sent out by one spell, what each sting takes, and for how many steps
    * they rest when they are back. The witch's are her knack, and go by a swing.
@@ -88,6 +107,8 @@ export type Stats = {
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
   clings: boolean
+  /** For how many steps it runs up a wall, until it only clings to it. */
+  wallRun: number
   /** The part of its gold that it drops when it is hit. */
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
@@ -127,6 +148,7 @@ export const PLAIN_WEAPON = {
   cuts: 1,
   bounce: 18,
   over: 50,
+  under: 30,
   lunge: 8,
   recoil: 4,
   tipFrom: 0,
@@ -145,6 +167,8 @@ export const PLAIN_WEAPON = {
   ladleful: 0,
   soupDamage: 1,
   isThrown: false,
+  // It goes with the weapon that the hero sets out with.
+  ownAttack: null as HeroName | null,
 } satisfies Partial<Stats>
 
 /**
@@ -154,6 +178,15 @@ export const PLAIN_WEAPON = {
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
   weight: 1,
+  edge: 1,
+  jumpSpeed: 21,
+  airControl: 1,
+  gravity: 1,
+  fallSpeed: 23,
+  dashSpeed: 23,
+  dashSteps: 12,
+  dashRest: 32,
+  ownDash: null,
   plunge: 1.2,
   goldShare: 1,
   fireflies: 0,
@@ -167,6 +200,7 @@ export const PLAIN_STATS = {
   healthPerFoe: 0,
   floatSpeed: null,
   clings: false,
+  wallRun: 0,
   goldDropped: 0,
   moths: 0,
   eggs: 0,
@@ -182,3 +216,7 @@ export const PLAIN_STATS = {
   patience: 0,
   backstab: 0,
 } satisfies Partial<Stats>
+
+/** What a blow takes in the middle, whether the foe is open to it or not. */
+export const usualDamage = ({ damage, edge }: Stats) =>
+  (damage * (1 + edge)) / 2

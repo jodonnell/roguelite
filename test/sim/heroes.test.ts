@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil, runIn } from "./play"
+import { play, runIn } from "./play"
 
 const names = Object.keys(heroes) as HeroName[]
 
@@ -29,7 +29,6 @@ ${floor}
   return run
 }
 const foeOf = (run: Run) => run.rooms[run.at].foes[0]
-const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** The health that one press of a button takes from the foe. */
 const taken = (
@@ -50,11 +49,14 @@ describe("the heroes", () => {
     expect(taken(name, "attack")).toBeGreaterThan(0)
   })
 
-  it("has a thief whose swing hits twice", () => {
-    const run = facing("magpie")
-    const events = play(run, { attack: true }, 1)
-    events.push(...playUntil(run, isFree))
-    expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)
+  it("has a thief who stabs more often than anybody else", () => {
+    const hitsOf = (name: HeroName) =>
+      play(facing(name), { attack: true }, 90).filter(
+        ({ type }) => type === "foeHit",
+      ).length
+    for (const name of names.filter((other) => other !== "magpie")) {
+      expect(hitsOf("magpie")).toBeGreaterThan(2 * hitsOf(name))
+    }
   })
 
   it("has a grandmother who reaches farthest, and a miller who hits hardest", () => {
