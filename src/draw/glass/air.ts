@@ -24,39 +24,67 @@ export const createAir = ({
   LitGlass,
   "shine" | "shinePane" | "clear" | "sun" | "airColumns"
 >): Air => {
-  const rows = clear.length / columns
   const map = new Uint8Array(clear.length * 4)
   for (let block = 0; block < clear.length; block += 1) {
     map[block * 4 + 3] = clear[block] < CLEAR_AIR ? 255 : 0
   }
   const light = new Float32Array(clear.length * 3)
+  /** From where light comes into each block: the left one of two, or -1. */
+  const above = new Int32Array(clear.length)
+  /** How much of it comes from the right one. */
+  const parts = new Float32Array(clear.length)
+  let aimedAt: number | null = null
+
+  const aim = (aside: number) => {
+    if (aside === aimedAt) return
+    aimedAt = aside
+    for (let block = 0; block < clear.length; block += 1) {
+      const column = block % columns
+      const row = (block - column) / columns
+      const down = (row + 0.5) * BLOCK - sun.y
+      const from = column - ((column + 0.5) * BLOCK - sun.x - aside) / down
+      const left = Math.floor(from)
+      const hasAbove = row > 0 && left >= 0 && left + 1 < columns
+      above[block] = hasAbove ? ((row - 1) * columns + left) * 3 : -1
+      parts[block] = from - left
+    }
+  }
 
   return {
     map,
-    /** Each row gets the light of the one above, a little nearer to the sun. */
+    /**
+     * Each row gets the light of the one above, a little nearer to the sun. A
+     * large room has 60,000 blocks, and most are dark in a fight.
+     */
     light(panes, aside = 0) {
-      const sunX = sun.x + aside
-      for (let row = 0; row < rows; row += 1) {
-        const down = (row + 0.5) * BLOCK - sun.y
-        for (let column = 0; column < columns; column += 1) {
-          const block = row * columns + column
-          const slope = ((column + 0.5) * BLOCK - sunX) / down
-          const from = column - slope
-          const left = Math.floor(from)
-          const part = from - left
-          const hasAbove = row > 0 && left >= 0 && left + 1 < columns
-          const above = (block - column - columns + left) * 3
-          const lit = (panes[shinePane[block] * 4] / 255) * SHINE
-          for (let color = 0; color < 3; color += 1) {
-            const i = block * 3 + color
-            const coming = hasAbove
-              ? light[above + color] * (1 - part) +
-                light[above + 3 + color] * part
-              : 0
-            light[i] = coming * clear[block] + shine[i] * lit
-            map[block * 4 + color] = Math.min(255, light[i] * 255)
-          }
+      aim(aside)
+      for (let block = 0; block < clear.length; block += 1) {
+        let red = 0
+        let green = 0
+        let blue = 0
+        const from = above[block]
+        if (from >= 0) {
+          const right = parts[block] * clear[block]
+          const left = clear[block] - right
+          red = light[from] * left + light[from + 3] * right
+          green = light[from + 1] * left + light[from + 4] * right
+          blue = light[from + 2] * left + light[from + 5] * right
         }
+        const i = block * 3
+        const pane = panes[shinePane[block] * 4]
+        if (pane > 0) {
+          const lit = (pane / 255) * SHINE
+          red += shine[i] * lit
+          green += shine[i + 1] * lit
+          blue += shine[i + 2] * lit
+        }
+        light[i] = red
+        light[i + 1] = green
+        light[i + 2] = blue
+        const to = block * 4
+        map[to] = Math.min(255, red * 255)
+        map[to + 1] = Math.min(255, green * 255)
+        map[to + 2] = Math.min(255, blue * 255)
       }
     },
   }
