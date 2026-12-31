@@ -6,7 +6,9 @@ import {
   type Plan,
   readPicture,
   type RoomTemplate,
+  trapsOf,
 } from "@/src/sim/rooms/template"
+import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { newRun } from "../sim/play"
@@ -149,8 +151,9 @@ const known = new Map<RoomName, Ways>()
 export const waysThrough = (room: RoomName): Ways => {
   const { furniture }: RoomTemplate = rooms[room]
   const plan = readPicture(rooms[room])
-  const open = { ...plan, grid: gridWith(plan, plan.doors) }
-  const ways = known.get(room) ?? findWays(open, furniture)
+  const grid = gridWith(plan, plan.doors)
+  createTraps(trapsOf(rooms[room]), grid)
+  const ways = known.get(room) ?? findWays({ ...plan, grid }, furniture)
   known.set(room, ways)
   return ways
 }

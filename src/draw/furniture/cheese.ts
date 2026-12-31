@@ -1,4 +1,4 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import { CHEESE_RADIUS, LEANING_STEPS, wayOf } from "@/src/sim/furniture/cheese"
 import { CELL } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
@@ -72,7 +72,11 @@ export const cheese: FurnitureLook = {
     const body = createPart(wheel).view
     const block = createPart(wedge).view
     const wedgeX = piece.homeX + way * 0.95 * R
-    const view = new Container({ children: [body, block] })
+    // It is red as long as it leans, as all is that is about to hurt.
+    const danger = new Graphics()
+      .circle(0, 0, R + 4)
+      .stroke({ color: "#ff3b4e", width: 8 })
+    const view = new Container({ children: [body, danger, block] })
     let lift = 0
     return {
       view,
@@ -90,6 +94,9 @@ export const cheese: FurnitureLook = {
         const turn = mix(piece.wasTurn, piece.turn, alpha)
         body.position.set(x + way * part * 9, y - R - lift)
         body.rotation = turn + way * part * 0.06 + tremble
+        danger.visible = isLeaning
+        danger.position.copyFrom(body)
+        danger.alpha = 0.35 + 0.35 * part + 0.3 * Math.sin(steps * 0.4)
         // The wedge is knocked out over the edge of the hill.
         const flies = piece.state === "" ? 0 : isLeaning ? steps : WEDGE_FLIES
         block.visible = flies < WEDGE_FLIES
@@ -101,6 +108,18 @@ export const cheese: FurnitureLook = {
         block.rotation = way * flies * 0.16
         block.alpha = Math.min(1, (WEDGE_FLIES - flies) / 12)
       },
+      lights: () =>
+        piece.state === "leans"
+          ? [
+              {
+                x: piece.x,
+                y: piece.y - R,
+                reach: 420,
+                color: [1, 0.2, 0.25],
+                strength: 0.7,
+              },
+            ]
+          : [],
     }
   },
 }
