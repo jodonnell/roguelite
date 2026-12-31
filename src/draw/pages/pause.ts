@@ -21,6 +21,7 @@ import {
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { createBeads, createSetsLine } from "./worn"
 
 const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
@@ -76,23 +77,22 @@ const createKeys = (run: Run, device: Device) => {
 }
 
 /** The heir, at the top of the page. */
-const createHead = ({ heir }: Run) => {
+const createHead = ({ heir, gear: { worn } }: Run) => {
   const bare = { isBare: true }
-  const hero = createPortrait(heir.hero, {
-    width: 236,
-    height: 210,
-    scale: 1.25,
-  })
+  const box = { width: 236, height: 210, scale: 1.25 }
+  const hero = createPortrait(heir.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
+  const name = say(heir.name, LEFT, 258, { ...bare, size: 48, color: GOLD })
   const quirk = quirks[heir.quirk]
   const kind = `${heroes[heir.hero].name}, ${quirk.name}`
   const view = new Container({
     children: [
       hero.view,
+      createBeads(worn, { ...PAUSE_ROUND, radius: PAUSE_ROUND.radius + 8 }),
+      createSetsLine(worn, LEFT, 392),
       fromLeft(fitTo(name, 740)),
-      fromLeft(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA })),
-      fromLeft(fitTo(say(quirk.blurb, LEFT, 360, { ...bare, size: 25 }), 740)),
+      fromLeft(say(kind, LEFT, 306, { ...bare, size: 28, color: SEA })),
+      fromLeft(fitTo(say(quirk.blurb, LEFT, 348, { ...bare, size: 25 }), 740)),
     ],
   })
   return { view, fit: hero.fit }
