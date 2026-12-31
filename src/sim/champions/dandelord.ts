@@ -3,7 +3,7 @@ import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, ceilingAbove, isStoneAt } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { type Champion, TRICK } from "./champion"
+import { type Champion, TRICK, noticesFrom } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
 const NOTICES = 18 * CELL
@@ -37,7 +37,7 @@ const drift = (foe: Foe, run: Run) => {
   const { grid } = run.rooms[run.at]
   const { x, y, distance } = wayToHero(foe, run)
   turnToHero(foe, run)
-  const isNear = distance < NOTICES
+  const isNear = distance < noticesFrom(foe, NOTICES)
   const right = isNear ? x - Math.sign(x || 1) * ASIDE : 0
   const isUnder = isStoneAt(grid, foe.x, foe.y - foe.height - 14)
   const down = isNear ? y - ABOVE : 0

@@ -4,7 +4,7 @@ import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { feed } from "@/src/sim/tricks/honey"
-import { type Champion, type Reign, TRICK } from "./champion"
+import { type Champion, type Reign, TRICK, noticesFrom } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
 /** Its cake stands so far beside it, towards the middle of the room. */
@@ -128,12 +128,12 @@ const pace = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
   foe.attack = ""
   const away = Math.abs(x)
+  const isNear = distance < noticesFrom(foe, NOTICES)
   const way = away > FAR ? 1 : away < NEAR ? -1 : 0
   const to = foe.x + foe.facing * way * (foe.width / 2 + CELL / 2)
   const mayGo = way !== 0 && isOpen(gridOf(run), foe, to) !== null
-  foe.vx = mayGo && distance < NOTICES ? foe.facing * way * WALK_SPEED : 0
-  if (distance > NOTICES || foe.moodSteps < IDLE_STEPS || !foe.isGrounded)
-    return
+  foe.vx = mayGo && isNear ? foe.facing * way * WALK_SPEED : 0
+  if (!isNear || foe.moodSteps < IDLE_STEPS || !foe.isGrounded) return
   foe.vx = 0
   foe.attack = TRICK
   setMood(foe, "windup")

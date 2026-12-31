@@ -3,7 +3,7 @@ import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { type Champion, type Reign, TRICK } from "./champion"
+import { type Champion, type Reign, TRICK, noticesFrom } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 import { crosses, TAPE_HALF } from "./tapes"
 
@@ -82,7 +82,7 @@ const hang = (foe: Foe, reign: Reign, run: Run) => {
   turnToHero(foe, run)
   foe.attack = ""
   reign.beat = 0
-  const isNear = distance < NOTICES
+  const isNear = distance < noticesFrom(foe, NOTICES)
   const left = isNear ? climb(foe, run) : 0
   foe.vy += Math.sin(foe.moodSteps / 11) * 0.6
   if (!isNear || foe.moodSteps < IDLE_STEPS) return

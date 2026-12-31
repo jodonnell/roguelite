@@ -3,6 +3,7 @@ import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { dazeLord } from "@/src/sim/champions/daze"
 import type { FoeName } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
@@ -92,3 +93,16 @@ describe("the rest of a champion", () => {
     expect(lies(5)).toBeLessThanOrEqual(lies(0) + 1)
   })
 })
+
+describe.each(["slipsmith", "crumbailiff", "tapewyrm", "dandelord"] as const)(
+  "the %s, once it has been hit",
+  (kind) => {
+    it("comes for whoever has gone to the other end of the hall", () => {
+      const { run, hero, foe } = meet(kind, { aside: 15 })
+      hero.x = 2 * CELL
+      hero.safeSteps = 1e6
+      hurtFoe(run, foe, 1, 1)
+      playUntil(run, () => foe.mood === "strike", {}, 700)
+    })
+  },
+)

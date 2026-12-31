@@ -4,7 +4,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { feed } from "@/src/sim/tricks/honey"
-import { type Champion, TRICK } from "./champion"
+import { type Champion, TRICK, noticesFrom } from "./champion"
 import { dazeLord, softWhenDazed } from "./daze"
 
 /** It gets no nearer than this before it slides. */
@@ -110,7 +110,7 @@ const wait = (foe: Foe, run: Run) => {
   const { x, y } = wayToHero(foe, run)
   const away = Math.abs(x)
   turnToHero(foe, run)
-  const isOnFloor = Math.abs(y) < 5 * CELL && away < NOTICES
+  const isOnFloor = Math.abs(y) < 5 * CELL && away < noticesFrom(foe, NOTICES)
   const mayWalk = isOnFloor && !isBlocked(foe, run, foe.facing)
   foe.vx = mayWalk && away > SLIDES_FROM ? foe.facing * WALK_SPEED : 0
   if (!foe.isGrounded || !isOnFloor || foe.moodSteps < WAITS_STEPS) return
@@ -142,7 +142,7 @@ export const slipsmith: Champion = {
   greeting: "Nothing up my sleeve. Not yet.",
   size: 1.7,
   crown: 16,
-  health: 9,
+  health: 8,
   chances: 6,
   gold: 60,
   traits: {

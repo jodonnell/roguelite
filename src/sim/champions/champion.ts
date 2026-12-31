@@ -104,6 +104,10 @@ export const HAIL_STEPS = 48
 export const CHAMPION_WEIGHT = 1.8
 export const CHAMPION_STUN = 6
 
+/** From how far it goes for a hero. Once it has been hit, it lets nobody get away. */
+export const noticesFrom = ({ isNicked }: Foe, usual: number): number =>
+  isNicked ? 2 * usual : usual
+
 const isUp = ({ attack, mood }: Foe) => attack === TRICK && mood !== "idle"
 
 /** Whether it winds up or strikes with its trick. No blow stops or moves it then. */
