@@ -90,7 +90,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     const run = startRun({ random, heir, levels, stats, color: 0 })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
-    if (isAtBoss) enterRoom(run, boss, rooms[boss].exits[0].door)
+    const [{ door }] = rooms[boss].exits
+    if (isAtBoss) enterRoom(run, boss, door)
     if (weapon) arm(run, weapon)
     toughen(run)
     return run

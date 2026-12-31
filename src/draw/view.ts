@@ -105,8 +105,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       trade.step(now)
       foes.step(now)
       hero.step(now)
-      effects.step(now)
-      hud.step(now)
+      effects.step(now, camera.at(1))
+      hud.step(now, camera.at(1))
       story.step(now)
     },
     draw(game, alpha) {

@@ -131,9 +131,9 @@ const goOn = (page: Page) =>
         }
       }
       const { exits, template } = castle.rooms[at]
-      const [exit] = exits.toSorted(
-        (a, b) => (away.get(a.to) ?? Infinity) - (away.get(b.to) ?? Infinity),
-      )
+      const awayBy = ({ to }: (typeof exits)[number]) =>
+        away.get(to) ?? Infinity
+      const [exit] = exits.toSorted((a, b) => awayBy(a) - awayBy(b))
       const { side, box: door } = doors[template][exit.door]
       hero.x = (door.left + door.right) / 2
       hero.y = side === "bottom" ? door.top + hero.height : door.bottom

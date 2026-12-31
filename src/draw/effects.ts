@@ -3,7 +3,7 @@ import type { Comfort } from "@/src/session/comfort"
 import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { FindName } from "@/src/sim/finds"
-import { CELL } from "@/src/sim/grid"
+import { CELL, type Grid } from "@/src/sim/grid"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
@@ -18,7 +18,7 @@ import { createNumbers } from "./sparks/numbers"
 import { mustBeSeen } from "./sparks/place"
 import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
-import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
+import { FONT } from "./stage"
 import { propGlass } from "./things/props"
 import { weaponLooks } from "./weapons"
 
@@ -34,7 +34,8 @@ type Effects = Readonly<{
   /** What goes behind the foes and the hero, and what goes before them. */
   behind: Container
   front: Container
-  step: (run: Run) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: PointData) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
   shake: () => { x: number; y: number }
@@ -118,6 +119,7 @@ export const createEffects = (
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
   const numbers = createNumbers(FONT)
+  let corner: PointData = { x: 0, y: 0 }
   const { say } = numbers
   /** The pictures of finds that have just done something. */
   const popping = new Container()
@@ -321,9 +323,9 @@ export const createEffects = (
     dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
   }
 
-  const shut = ({ left, right, top, bottom }: Box) => {
+  const shut = ({ left, right, top, bottom }: Box, grid: Grid) => {
     const isTall = bottom - top > right - left
-    const isLeft = left < STAGE_WIDTH / 2
+    const isLeft = left < (grid[0].length * CELL) / 2
     const inwards = isLeft ? 1 : -1
     // All of it comes from the edge that the hero sees.
     const edge = isLeft ? right : left
@@ -331,7 +333,7 @@ export const createEffects = (
     for (let at = CELL / 4; at < long; at += CELL / 2) {
       const from = isTall
         ? { x: edge, y: top + at }
-        : { x: left + at, y: top < STAGE_HEIGHT / 2 ? bottom : top }
+        : { x: left + at, y: top < (grid.length * CELL) / 2 ? bottom : top }
       burst(from, {
         count: 3,
         colors: STONE,
@@ -524,7 +526,7 @@ export const createEffects = (
       }
       case "coin":
         glint(event, 0.8, GOLD[1])
-        sparks.send(event, PURSE)
+        sparks.send(event, { x: corner.x + PURSE.x, y: corner.y + PURSE.y })
         break
       case "fine":
         glow(event, 120, "#ffd45a")
@@ -741,7 +743,7 @@ export const createEffects = (
         const side = Math.sign(hero.vx)
         if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
         const door = shutDoor(run)
-        if (door) after(SHUT_AFTER, () => shut(door))
+        if (door) after(SHUT_AFTER, () => shut(door, run.rooms[run.at].grid))
         break
       }
       case "swing":
@@ -794,13 +796,14 @@ export const createEffects = (
   return {
     behind: sparks.behind,
     front: sparks.front,
-    step(run) {
+    step(run, seen) {
+      corner = seen
       for (const event of run.events) show(event, run)
       const { foes, props, grid } = run.rooms[run.at]
       foesBefore = foes
       propsBefore = props
       // They are read while all else stands still.
-      numbers.step()
+      numbers.step(corner)
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0

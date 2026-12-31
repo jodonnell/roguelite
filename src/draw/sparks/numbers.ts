@@ -44,7 +44,8 @@ type Numbers = Readonly<{
   /** Gold that is lost, with a coin beside it. */
   gold: (gold: number, at: PointData) => void
   say: (words: string, at: PointData, say: Say) => void
-  step: () => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (seen: PointData) => void
   draw: (alpha: number) => void
   clear: () => void
 }>
@@ -141,6 +142,7 @@ export const createNumbers = (font: string): Numbers => {
   const sheet = sparkSheet(font)
   const pieces = createPieces(sheet.petal)
   let tags: Tag[] = []
+  let seen: PointData = { x: 0, y: 0 }
 
   const partOf = (
     piece: Piece,
@@ -219,7 +221,7 @@ export const createNumbers = (font: string): Numbers => {
       age: 0,
       holds: 24,
       ...tag,
-      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)]),
+      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)], seen),
       width,
       parts,
     })
@@ -386,7 +388,8 @@ export const createNumbers = (font: string): Numbers => {
         busy,
       )
     },
-    step() {
+    step(corner) {
+      seen = corner
       for (const tag of tags) tag.age += 1
       const isOver = ({ age, holds }: Tag) => age >= holds + FALL_STEPS
       const over = tags.filter(isOver)

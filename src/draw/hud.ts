@@ -14,8 +14,8 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
   view: Container
-  step: (run: Run) => void
   /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
   draw: (game: Game, seconds: number, seen: Corner) => void
 }>
 
@@ -198,9 +198,9 @@ export const createHud = (hands: Hands): Hud => {
     view: new Container({
       children: [danger, own, map.view, found.view, lordly, coaching],
     }),
-    step(run) {
+    step(run, seen) {
       coach.step(run)
-      found.step(run)
+      found.step(run, seen)
     },
     draw(game, seconds, seen) {
       const { screen } = game
