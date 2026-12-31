@@ -191,7 +191,7 @@ describe("the gander's cough", () => {
       value,
       age: 0,
       isTaken: true,
-      hop: 0,
+      over: null,
     })
     play(run, {}, 30)
   }

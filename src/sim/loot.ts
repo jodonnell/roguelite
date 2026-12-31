@@ -1,7 +1,7 @@
-import { type Body, boxOf, createBody, holdStill, moveBody } from "./body"
-import { CELL, type Grid, hasSpikes, isStoneAt } from "./grid"
+import { type Body, createBody, moveBody } from "./body"
+import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
-import { floorsIn } from "./siege"
+import { goOverEdge, hopOut } from "./spikes"
 import type { Run } from "./state"
 
 /** Something that heals or pays, and is picked up by going near it. */
@@ -12,8 +12,8 @@ export type Loot = Body & {
   age: number
   /** It flies to the hero now, and stops at nothing. */
   isTaken: boolean
-  /** For so many steps it still flies off spikes, to a floor, and stops at nothing. */
-  hop: number
+  /** The place it hops to, out of spikes, and how high it has to be first. */
+  over: { x: number; y: number } | null
 }
 
 const COIN_SIZE = 26
@@ -28,8 +28,6 @@ const TAKEN_FROM_AGE = 22
 const TAKEN_WITHIN = 170
 const HAD_WITHIN = 46
 const TAKEN_SPEED = 20
-/** Off spikes, it flies so high over the higher end of its way. */
-const HOP_OVER = 1.2 * CELL
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
 
@@ -49,7 +47,7 @@ const spill = (
     value,
     age: 0,
     isTaken: false,
-    hop: 0,
+    over: null,
   })
 }
 
@@ -113,77 +111,6 @@ const keepInside = (loot: Loot, grid: Grid) => {
   loot.vx *= -BOUNCINESS
 }
 
-const isOnSpikes = (loot: Loot, grid: Grid) => {
-  const { left, right, bottom } = boxOf(loot)
-  return loot.isGrounded && hasSpikes(grid, left, right, bottom - 1)
-}
-
-type Place = Readonly<{ x: number; y: number }>
-
-/** How it has to fly off to come down on a place, and to be there after `hop` steps. */
-const hopTo = (loot: Loot, { x, y }: Place) => {
-  const down = y - loot.y
-  const rise = HOP_OVER + Math.max(0, -down)
-  const hop = Math.ceil(
-    Math.sqrt((2 * rise) / GRAVITY) + Math.sqrt((2 * (rise + down)) / GRAVITY),
-  )
-  return {
-    hop,
-    vx: (x - loot.x) / hop,
-    vy: down / hop - (GRAVITY * (hop + 1)) / 2,
-  }
-}
-type Hop = ReturnType<typeof hopTo>
-
-/** Whether it meets no stone on that way. */
-const isFreeWay = ({ x, y, height }: Loot, { hop, vx, vy }: Hop, grid: Grid) =>
-  Array.from({ length: hop }, (_, i) => i + 1).every((step) => {
-    const high = y + vy * step + (GRAVITY * step * (step + 1)) / 2
-    return [1, height].every(
-      (over) => !isStoneAt(grid, x + vx * step, high - over),
-    )
-  })
-
-/**
- * Has it bounce off spikes, to the nearest floor that can be reached from there or
- * from where the hero is. If there is none, it comes to the hero.
- */
-const hopOff = (run: Run, loot: Loot) => {
-  const awayOf = ({ x, y }: Place) => Math.hypot(x - loot.x, y - loot.y)
-  const { grid } = run.rooms[run.at]
-  const hops = floorsIn(grid, [], [loot, run.hero])
-    .sort((a, b) => awayOf(a) - awayOf(b))
-    .map((floor) => hopTo(loot, floor))
-  const hop = hops.find((one) => isFreeWay(loot, one, grid)) ?? hops[0]
-  if (hop) Object.assign(loot, hop, { isGrounded: false })
-  else loot.isTaken = run.ending !== "fallen"
-}
-
-const flyOn = (loot: Loot) => {
-  holdStill(loot)
-  loot.vy += GRAVITY
-  loot.x += loot.vx
-  loot.y += loot.vy
-  loot.hop -= 1
-  // Rounded, or it might be a trifle below the platform that is to hold it.
-  if (loot.hop > 0) return
-  loot.y = Math.round(loot.y)
-  loot.vx = 0
-}
-
-const fallOn = (run: Run, loot: Loot) => {
-  const { grid } = run.rooms[run.at]
-  loot.vy += GRAVITY
-  const { vy } = loot
-  moveBody(loot, grid)
-  keepInside(loot, grid)
-  if (isOnSpikes(loot, grid)) hopOff(run, loot)
-  else if (loot.isGrounded) {
-    loot.vx *= 0.7
-    if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
-  }
-}
-
 export const stepLoot = (run: Run) => {
   const { hero } = run
   const room = run.rooms[run.at]
@@ -203,12 +130,21 @@ export const stepLoot = (run: Run) => {
       room.loot = room.loot.filter((other) => other !== loot)
       continue
     }
-    if (loot.hop > 0) flyOn(loot)
-    else fallOn(run, loot)
+    loot.vy += GRAVITY
+    goOverEdge(loot, GRAVITY)
+    const { vy } = loot
+    moveBody(loot, room.grid)
+    keepInside(loot, room.grid)
+    let isStuck = false
+    if (loot.isGrounded) {
+      loot.vx *= 0.7
+      if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
+      isStuck = hopOut(loot, room.grid, GRAVITY)
+    }
     // When the run is won, all of it comes by itself.
     const isNear = distance < TAKEN_WITHIN || run.ending === "won"
-    // It hangs in a door in the floor, where nobody could get it.
-    const isLost = loot.y === room.grid.length * CELL
+    // It hangs in a door in the floor, or lies on spikes, where nobody could get it.
+    const isLost = isStuck || loot.y === room.grid.length * CELL
     if (
       loot.age > TAKEN_FROM_AGE &&
       (isNear || isLost) &&

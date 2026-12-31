@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
-import { CELL, hasSpikes, isStoneAt } from "@/src/sim/grid"
+import { CELL, hasSpikes } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms, type RoomName } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
@@ -91,7 +91,7 @@ describe("loot", () => {
       value: 20,
       age: 0,
       isTaken: false,
-      hop: 0,
+      over: null,
     })
     playUntil(run, ({ hero }) => hero.health > 10)
   })
@@ -250,8 +250,8 @@ describe("what falls on spikes", () => {
     const { left, right, bottom } = boxOf(loot)
     return hasSpikes(roomOf(run).grid, left, right, bottom - 1)
   }
-  const lies = ({ hop, isGrounded, vy }: Loot) =>
-    hop === 0 && isGrounded && vy === 0
+  const lies = ({ over, isGrounded, vy }: Loot) =>
+    !over && isGrounded && vy === 0
   const settle = (run: Run) =>
     playUntil(run, () => roomOf(run).loot.every(lies))
 
@@ -267,19 +267,20 @@ describe("what falls on spikes", () => {
 `)
     spillCake(run, 22.5 * CELL, 3 * CELL)
     const [cake] = roomOf(run).loot
-    playUntil(run, () => cake.hop > 0)
+    playUntil(run, () => cake.over !== null)
     settle(run)
     expect(isOnSpikes(run, cake)).toBe(false)
     expect(cake.x).toBeGreaterThan(24 * CELL)
     expect(cake.y).toBe(5 * CELL)
   })
 
-  it("gets out of a pit from which nobody could jump", () => {
+  it("comes to the hero out of a pit that is too deep to hop out of", () => {
     const run = runIn(`
 ################################
 #..............................#
 #..............................#
 #..@...........................#
+############........############
 ############........############
 ############........############
 ############........############
@@ -288,34 +289,10 @@ describe("what falls on spikes", () => {
 ############^^^^^^^^############
 ################################
 `)
+    run.hero.health = 10
     spillCake(run, 16 * CELL, 5 * CELL)
-    const [cake] = roomOf(run).loot
-    playUntil(run, () => cake.hop > 0)
-    settle(run)
-    expect(cake.y).toBe(4 * CELL)
-  })
-
-  it("takes a way around stone, if there is one", () => {
-    const run = runIn(`
-################################
-#..............................#
-#..............................#
-#..@...........................#
-#............#######...........#
-#..............................#
-#..............................#
-#######^^^^^^^^^^^^^^^^^########
-################################
-`)
-    spillCake(run, 16.5 * CELL, 6 * CELL)
-    const [cake] = roomOf(run).loot
-    playUntil(run, () => cake.hop > 0)
-    playUntil(run, () => {
-      const { x, y, height } = cake
-      expect(isStoneAt(roomOf(run).grid, x, y - height / 2)).toBe(false)
-      return lies(cake)
-    })
-    expect(isOnSpikes(run, cake)).toBe(false)
+    playUntil(run, () => roomOf(run).loot.length === 0)
+    expect(run.hero.health).toBeGreaterThan(10)
   })
 
   it("comes to the hero if there is no floor for it", () => {

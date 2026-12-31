@@ -1,4 +1,5 @@
 import { almanacFor } from "@/src/sim/almanac"
+import { byBoldness } from "@/src/sim/climb"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
@@ -12,6 +13,8 @@ import type { Pair } from "./pair"
 /** Between two times that foes do something together, so that it stays special. */
 const LEAST_REST = 200
 const REST_VARIES = 160
+/** Where foes are bold, it is only so much of that. */
+const BOLD_REST = 0.45
 /** Among more foes than this, two find each other sooner. */
 const CROWD = 3
 /** They have been at ease for so long before. */
@@ -74,7 +77,8 @@ const part = (run: Run, team: readonly Foe[]) => {
     if (foe.mood !== "rest") setMood(foe, "idle")
   }
   const { length } = run.rooms[run.at].foes
-  const rest = LEAST_REST + draw(run, REST_VARIES)
+  const wait = byBoldness(run.rooms[run.at].boldness, 1, BOLD_REST)
+  const rest = (LEAST_REST + draw(run, REST_VARIES)) * wait
   run.pairRest = Math.round(rest * Math.min(1, CROWD / length))
 }
 

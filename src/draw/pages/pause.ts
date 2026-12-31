@@ -269,7 +269,7 @@ export const createPausePage = (hands: Hands): Page => {
         keys.addChild(createKeys(screen.run, device))
       }
       fit()
-      if (screen.name === "run") map.draw(screen.run, 1)
+      if (screen.name === "run") map.draw(screen.run, seconds, 1)
       const { levels, chosen, isMuted } = volume
       for (const { row, name, y } of rows) {
         const isChosen = row === chosen

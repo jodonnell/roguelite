@@ -256,8 +256,7 @@ export const watch = (run: Run) => {
     for (const one of loot) {
       if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
         tell(`${one.look} outside`)
-      if (!one.isTaken && one.hop === 0 && isInWall(one, grid))
-        tell(`${one.look} in a wall`)
+      if (!one.isTaken && isInWall(one, grid)) tell(`${one.look} in a wall`)
     }
     for (const shot of shots) {
       if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
