@@ -15,9 +15,11 @@ import {
   heftOf,
   isAhead,
   isDone,
+  isFreeToHold,
+  ownStats,
   sink,
   startTurning,
-  stoneBox,
+  stoneBoxes,
   THUMP_REACH,
   turnDamage,
   type Turning,
@@ -40,6 +42,8 @@ export type MillerKnack = {
   sinceThrow: number
   /** Steps until flour runs out of his hand again, in a dash. */
   sowing: number | null
+  /** For how many steps the key of the knack has been held. */
+  pressed: number
   /** The stone, while it goes round and round. */
   turning: Turning | null
 }
@@ -56,8 +60,15 @@ const KEEPS = 0.6
 const SOW_EVERY = 4
 const SOWN_REACH = 68
 
-/** What a blow grinds of a handful, and a hit of the turning stone. */
+/** After so many steps he goes on from the throw, and turns what he holds. */
+const HOLD_STEPS = 14
+
+/**
+ * What a blow grinds of a handful, if it is as hard as those of his stone, and a
+ * hit of the turning stone.
+ */
 const BLOW_GRIST = 0.5
+const WHOLE_BLOW = 17
 const TURN_GRIST = 0.2
 /** It grinds by itself too: a handful in so many steps. */
 const GRIND_STEPS = 80
@@ -150,9 +161,11 @@ const canThrow = ({ hero, stats }: Run) =>
 const tryThrow = (state: MillerKnack, run: Run) => {
   const { hero } = run
   state.sinceThrow += 1
-  if (hero.spellWait === 0 || state.sinceThrow < THROW_REST) return
+  // While one key keeps the stone turning, the other throws.
+  const key = state.turning?.key === "spell" ? "attackWait" : "spellWait"
+  if (hero[key] === 0 || state.sinceThrow < THROW_REST) return
   if (!canThrow(run)) return
-  hero.spellWait = 0
+  hero[key] = 0
   if (state.handfuls === 0) {
     tell(run, "empty", 0)
     return
@@ -181,16 +194,34 @@ const jump = ({ hero, events }: Run, turning: Turning) => {
   events.push({ type: "jump", x: hero.x, y: hero.y })
 }
 
+/** By which key he goes on to turn what he holds, if he does so now. */
+const holdsOn = (
+  { pressed }: MillerKnack,
+  { hero, stats }: Run,
+): Turning["key"] | null => {
+  if (!isFreeToHold(stats)) {
+    const isReady = hero.move === "free" && !hero.thrown
+    return isReady && pressed >= HOLD_STEPS ? "spell" : null
+  }
+  // The blow is over, and he has not let go of the key yet.
+  const isStruck =
+    hero.move === "swing" && hero.moveSteps === stats.windup + stats.active
+  return isStruck && hero.held.attack ? "attack" : null
+}
+
 /** The stone hits what it passes, and strikes sparks. */
 const strikeWith = (state: MillerKnack, run: Run, turning: Turning) => {
-  const box = stoneBox(run.hero, turning)
   const { hero } = run
-  hitIn(run, box, () => turnDamage(turning, run.stats), {
-    kind: "knack",
-    wayTo: awayFrom(hero),
-  })
-  cutShots(run, box)
-  kindle(run, state.clouds, box)
+  const own = ownStats(run)
+  for (const box of stoneBoxes(hero, turning)) {
+    hitIn(run, box, () => turnDamage(turning, own), {
+      kind: "knack",
+      wayTo: awayFrom(hero),
+      pushTo: () => own.push,
+    })
+    cutShots(run, box)
+    kindle(run, state.clouds, box)
+  }
 }
 
 const holdOn = (state: MillerKnack, run: Run, turning: Turning) => {
@@ -201,7 +232,7 @@ const holdOn = (state: MillerKnack, run: Run, turning: Turning) => {
   steer(run, turning)
   jump(run, turning)
   gain(state, run, 1 / GRIND_STEPS)
-  if (!run.hero.held.attack) turning.isLetGo = true
+  if (!run.hero.held[turning.key]) turning.isLetGo = true
 }
 
 /** He lets go, and it takes him along as it flies out ahead of him. */
@@ -230,11 +261,12 @@ export const miller: Knack<MillerKnack> = {
     grist: 0,
     sinceThrow: THROW_REST,
     sowing: null,
+    pressed: 0,
     turning: null,
   }),
 
   step(state, run) {
-    const { hero, stats } = run
+    const { hero } = run
     if (hero.move !== "knack") state.turning = null
     tryThrow(state, run)
     if (hero.move !== "dash") state.sowing = null
@@ -245,14 +277,13 @@ export const miller: Knack<MillerKnack> = {
         sow(state, run)
       }
     }
-    // The blow is over, and he has not let go of the key yet.
-    const isStruck =
-      hero.move === "swing" && hero.moveSteps === stats.windup + stats.active
-    if (!isStruck || !hero.held.attack) return
+    state.pressed = hero.held.spell ? state.pressed + 1 : 0
+    const key = holdsOn(state, run)
+    if (!key) return
     startMove(hero, "knack")
     hero.struck = []
     hero.attackWait = 0
-    state.turning = startTurning(hero)
+    state.turning = startTurning(run, key)
   },
 
   move(state, run) {
@@ -270,6 +301,7 @@ export const miller: Knack<MillerKnack> = {
     const { hero, stats } = run
     const box = swingBox(hero, stats)
     if (box) kindle(run, state.clouds, box)
+    if (hero.thrown) kindle(run, state.clouds, boxOf(hero.thrown))
     if (isPlunging(hero) || hero.hasSlammed) {
       kindle(run, state.clouds, boxOf(hero))
     }
@@ -281,9 +313,10 @@ export const miller: Knack<MillerKnack> = {
     }
   },
 
-  hit(state, run, { kind }) {
+  hit(state, run, { kind, damage }) {
     if (kind === "other") return
-    gain(state, run, kind === "knack" ? TURN_GRIST : BLOW_GRIST)
+    const blow = Math.min(1, damage / WHOLE_BLOW) * BLOW_GRIST
+    gain(state, run, kind === "knack" ? TURN_GRIST : blow)
   },
   felled(state, run) {
     gain(state, run, 1)
@@ -299,7 +332,8 @@ export const miller: Knack<MillerKnack> = {
 
   landed({ turning, clouds }, run) {
     if (!turning || heftOf(turning) < THUMP.least) return
-    const { hero, stats } = run
+    const { hero } = run
+    const own = ownStats(run)
     const { x, y } = hero
     const box = {
       left: x - THUMP.reach,
@@ -307,8 +341,9 @@ export const miller: Knack<MillerKnack> = {
       top: y - THUMP.height,
       bottom: y,
     }
-    hitIn(run, box, () => stats.damage * THUMP.damage, {
+    hitIn(run, box, () => own.damage * THUMP.damage, {
       kind: "knack",
+      pushTo: () => own.push,
       wayTo: awayFrom(hero),
     })
     kindle(run, clouds, box)

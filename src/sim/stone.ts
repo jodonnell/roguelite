@@ -1,5 +1,7 @@
 import type { Box, Direction } from "./body"
 import type { Hero } from "./hero"
+import { statsOf } from "./heirs"
+import type { Run } from "./state"
 import type { Stats } from "./stats"
 
 /*
@@ -18,6 +20,10 @@ export type Turning = {
   leftOfRound: number
   /** He has let it go, and it still has some way to go. */
   isLetGo: boolean
+  /** Which key he holds to keep it turning. */
+  key: "attack" | "spell"
+  /** How far from his feet the tip is of what he has found, or null for his stone. */
+  tip: number | null
   /** Steps since it flew out ahead of him, once he has let it go. */
   hauled: number | null
 }
@@ -37,14 +43,34 @@ const GROUND = 0.22
 const HAUL_STEPS = 8
 const DRAG_STEPS = { light: 4, heavy: 36 }
 
-/** What it goes round, from his feet, and how far from there its middle is. */
+/** What it goes round, from his feet, and how far from there his hands are. */
 const HAND = { x: 8, y: -58 }
-const ROD = 102
-/** How far away from it he holds the stick, as he does without the turning. */
-const HELD = 88
-/** From the middle of the stone to its edge, and how far out it hits. */
-const STONE = 35
-const STONE_HITS = 44
+const HELD = 14
+/**
+ * How far from there the middle of the stone is, then from that to its edge, and
+ * how far out it hits.
+ */
+const STONE = { rod: 102, edge: 35, hits: 44 }
+/** The end of what he has found is not as large. */
+const END = { edge: 20, hits: 30 }
+/** One that is thrown reaches far, but isn't longer for that. */
+const THROWN_TIP = 105
+/** What is longer than the stone hits less hard, as it gets more. */
+const OWN_TIP = HAND.x + STONE.rod + STONE.hits
+
+const sizeOf = ({ tip }: Pick<Turning, "tip">) =>
+  tip === null ? STONE : { ...END, rod: tip - HAND.x - END.edge }
+
+/** Whether to hold the attack on means nothing else with this weapon. */
+export const isFreeToHold = (stats: Stats): boolean =>
+  !stats.repeats &&
+  !stats.isThrown &&
+  stats.chargeSteps === 0 &&
+  stats.vault === 0
+
+/** What he is by himself, whatever he has found. */
+export const ownStats = ({ weapon, stats, heir, levels }: Run): Stats =>
+  weapon ? statsOf(heir, levels) : stats
 
 const mix = (light: number, heavy: number, part: number) =>
   light + (heavy - light) * part
@@ -58,44 +84,51 @@ export const byHeft = (
 ) => mix(light, heavy, heftOf(turning))
 
 /** It goes on the way that the blow before it went. */
-export const startTurning = ({ swings }: Hero): Turning => ({
+export const startTurning = (
+  { hero: { swings }, weapon, stats }: Run,
+  key: Turning["key"],
+): Turning => ({
   steps: 0,
   angle: FLUNG,
   spin: swings % 2 === 1 ? 1 : -1,
   leftOfRound: ROUND,
   isLetGo: false,
+  key,
+  tip: weapon ? (stats.isThrown ? THROWN_TIP : stats.reach) : null,
   hauled: null,
 })
 
 type Place = Readonly<{ x: number; y: number }>
 
 /**
- * His hand and the middle of the stone, when it is at some angle. Over the ground
- * the stone swings nearer to him.
+ * His hand and the middle of the stone, or the end of what else he turns, and how
+ * large that is. Over the ground it swings nearer to him.
  */
 export const stoneAt = (
   { x, y, facing, isGrounded }: Pick<Hero, "x" | "y" | "facing" | "isGrounded">,
-  angle: number,
-): Readonly<{ hand: Place; stone: Place }> => {
-  const [across, down] = [Math.cos(angle), Math.sin(angle)]
-  const deep = HAND.y + down * (ROD + STONE)
-  const long = isGrounded && deep > 0 ? -HAND.y / (down * (ROD + STONE)) : 1
+  turning: Pick<Turning, "angle" | "tip">,
+): Readonly<{ hand: Place; stone: Place; edge: number }> => {
+  const { rod, edge } = sizeOf(turning)
+  const [across, down] = [Math.cos(turning.angle), Math.sin(turning.angle)]
+  const deep = HAND.y + down * (rod + edge)
+  const long = isGrounded && deep > 0 ? -HAND.y / (down * (rod + edge)) : 1
   const place = (far: number) => ({
     x: x + facing * (HAND.x + across * far),
     y: y + HAND.y + down * far,
   })
-  return { hand: place(ROD - HELD), stone: place(ROD * long) }
+  return { hand: place(HELD), stone: place(rod * long), edge }
 }
 
-/** Where the stone hits now. */
-export const stoneBox = (hero: Hero, { angle }: Turning): Box => {
-  const { x, y } = stoneAt(hero, angle).stone
-  return {
-    left: x - STONE_HITS,
-    right: x + STONE_HITS,
-    top: y - STONE_HITS,
-    bottom: y + STONE_HITS,
-  }
+/** Where it hits now: the stone by itself, and all else along the whole of it. */
+export const stoneBoxes = (hero: Hero, turning: Turning): Box[] => {
+  const { hits, rod } = sizeOf(turning)
+  const { hand, stone } = stoneAt(hero, turning)
+  const count = turning.tip === null ? 1 : Math.ceil(rod / (hits * 2))
+  return Array.from({ length: count }, (_, i) => {
+    const x = stone.x + ((hand.x - stone.x) * i) / count
+    const y = stone.y + ((hand.y - stone.y) * i) / count
+    return { left: x - hits, right: x + hits, top: y - hits, bottom: y + hits }
+  })
 }
 
 /** Turns it on. Tells whether it has gone round him once more. */
@@ -136,4 +169,6 @@ const HAULS = { light: 0.6, heavy: 1.45 }
 
 /** What it takes from a foe as it goes round, and as it flies out. */
 export const turnDamage = (turning: Turning, { damage }: Stats) =>
-  damage * byHeft(turning.hauled === null ? HITS : HAULS, turning)
+  damage *
+  Math.min(1, OWN_TIP / (turning.tip ?? OWN_TIP)) *
+  byHeft(turning.hauled === null ? HITS : HAULS, turning)

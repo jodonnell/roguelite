@@ -16,6 +16,7 @@ import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
+import { ownStats } from "./stone"
 
 /*
  * Flour that hangs in the air. It slows what is in it, and a spark sets it off.
@@ -201,9 +202,11 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
     farFrom(cloud, box) < reach && isOpen(grid, cloud, middleOf(box))
   run.freeze = Math.max(run.freeze, BOOM_FREEZE)
   tell(run, cloud, "boom", (reach / BOOM_REACH) * BOOM_FORCE)
+  // It is the flour that hits, and not what he has found.
+  const { damage, push } = ownStats(run)
   for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
     const way: Direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, run.stats.damage * BOOM_DAMAGE, way)
+    hurtFoe(run, foe, damage * BOOM_DAMAGE, way, { push })
   }
   for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
     hitProp(run, prop)

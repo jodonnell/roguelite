@@ -126,7 +126,7 @@ export const miller: KnackLook = {
       if (!turning || !isGrinding(run, knack)) return
       const { hero } = run
       const heft = heftOf(turning)
-      const { x } = stoneAt(hero, turning.angle).stone
+      const { x } = stoneAt(hero, turning).stone
       // They fly off the way that the stone goes over the ground.
       const way =
         turning.hauled === null

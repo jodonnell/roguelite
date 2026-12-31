@@ -67,7 +67,7 @@ const HIP = 30
 const holdStone = (body: Change, turning: Turning): Change => {
   const { lean = 0, bodyX = 0, bodyY = 0, bodyTurn = 0 } = body
   const still = { x: 0, y: 0, facing: 1, isGrounded: false } as const
-  const { hand } = stoneAt(still, turning.angle)
+  const { hand } = stoneAt(still, turning)
   const back = (x: number, y: number, turn: number) => ({
     x: x * Math.cos(turn) + y * Math.sin(turn),
     y: y * Math.cos(turn) - x * Math.sin(turn),
