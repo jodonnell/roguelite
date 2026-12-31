@@ -43,7 +43,7 @@ export const ODD_LINES: Readonly<
   ],
   hatsOff: ["Hats off, as they say, to %."],
   ranDown: ["The hero ran down. Please wind."],
-  knock: ["% knocked. It is that kind of story."],
+  politeKnock: ["% knocked. It is that kind of story."],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

@@ -34,7 +34,7 @@ export type QuirkEvent = Readonly<
   /** A spring has run down. */
   | { type: "ranDown" }
   /** Knock, knock. */
-  | { type: "knock" }
+  | { type: "politeKnock" }
   /** Someone begins to talk with a jar, and is given what is in it. */
   | { type: "chat" | "given"; prop: Listener }
 >

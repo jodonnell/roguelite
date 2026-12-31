@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import { hatLover } from "@/src/sim/quirks/hatLover"
+import { quirks } from "@/src/sim/quirks"
 import { launch } from "@/src/sim/shots"
 import { paperDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
@@ -55,7 +55,7 @@ describe("someone who is fond of hats", () => {
       })
       foe.vy = 0
       change(run, foe)
-      hatLover.step?.(run)
+      quirks.hatLover.step?.(run)
       return countOf(run)
     }
     expect(meets(() => {})).toBe(7)

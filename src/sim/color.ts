@@ -1,9 +1,15 @@
 import type { Room, Run } from "./state"
+import { BELLS } from "./traps/trap"
 
-/** Brings color back to a room, by how many of its foes have fallen. */
+/**
+ * Brings color back to a room, by how many of its foes have fallen. One without foes
+ * has it at once, or by how much of its riddle is solved.
+ */
 export const colorRoom = (room: Room) => {
-  const { lostFoes, fallen, startColor } = room
-  const part = lostFoes === 0 ? 1 : fallen.length / lostFoes
+  const { lostFoes, fallen, startColor, traps } = room
+  const hasRiddle = traps.some(({ kind }) => kind === "choir")
+  const most = lostFoes || (hasRiddle ? BELLS : 0)
+  const part = most === 0 ? 1 : fallen.length / most
   const color = part >= 1 ? 1 : startColor + (1 - startColor) * part
   // It is never lost again in the same run.
   room.color = Math.max(room.color, color)
