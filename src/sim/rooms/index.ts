@@ -20,6 +20,7 @@ import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
 import { longShelves } from "./longShelves"
 import { lowGallery } from "./lowGallery"
+import { organLoft } from "./organLoft"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
@@ -63,6 +64,7 @@ export const rooms = {
   jarPantry,
   longShelves,
   lowGallery,
+  organLoft,
   pageWell,
   paperBridge,
   paperVault,

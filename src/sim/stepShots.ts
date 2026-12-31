@@ -16,7 +16,14 @@ const FRIENDLY_STEPS = 70
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
+const UNCUT: readonly ShotLook[] = [
+  "bell",
+  "groan",
+  "knell",
+  "puddle",
+  "squeal",
+  "wave",
+]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -101,6 +108,7 @@ export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
     shot.age += 1
+    if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly) seekFoe(run, shot)
     shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
@@ -108,7 +116,7 @@ export const stepShots = (run: Run) => {
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (!shot.isFriendly && isGone(run, shot)) {
+    else if (isGone(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
     } else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)

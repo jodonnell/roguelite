@@ -1,0 +1,189 @@
+import type { Foe } from "@/src/sim/foes/foe"
+import type { HeroName } from "@/src/sim/heroes"
+import { heroes } from "@/src/sim/heroes"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import { draw, type Keeper } from "@/src/sim/random"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { atBoss } from "../play"
+
+/*
+ * Plays the fight with the pair. It tries out a few things that a player might do
+ * next, in copies of the fight, and does the best of them. It looks less far ahead
+ * than the shortest wind-up and strike take, so it can't know an attack that hasn't
+ * begun to be seen.
+ */
+
+/** Looking ahead: a jump and a bit, so that it isn't caught as it lands. */
+const LOOKS_AHEAD = 46
+/** It holds on to what it has begun for so many steps. */
+const HOLDS = 4
+/** A hit counts as much as so much damage. */
+const MINDS_HITS = 1000
+const MOST_STEPS = 60 * 150
+
+type Plan = Readonly<{
+  way: number
+  after: number
+  turnAt: number
+  jumpFor: number
+  attackAt: number
+}>
+const NEVER = 1000
+
+const PLANS: readonly Plan[] = [1, -1, 0].flatMap((way) =>
+  [
+    { way },
+    { way, attackAt: 1 },
+    { way, after: 0, turnAt: 10 },
+    { way, jumpFor: 7 },
+    { way, jumpFor: 22 },
+    { way, jumpFor: 22, attackAt: 10 },
+    { way, after: -way, turnAt: 18, jumpFor: 22 },
+    { way, after: 0, turnAt: 14, jumpFor: 12 },
+  ].map((plan) => ({
+    after: way,
+    turnAt: NEVER,
+    jumpFor: 0,
+    attackAt: NEVER,
+    ...plan,
+  })),
+)
+
+const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
+  const way = step < plan.turnAt ? plan.way : plan.after
+  return {
+    ...NO_INPUT,
+    left: way < 0,
+    right: way > 0,
+    jump: step > 0 && step <= plan.jumpFor,
+    attack: step === plan.attackAt,
+    // Fireflies go out whenever they have rested.
+    spell: canCast && step % 2 === 1,
+  }
+}
+
+const copy = (run: Run): Run => ({
+  ...run,
+  hero: { ...run.hero, struck: [...run.hero.struck] },
+  shots: run.shots.map((shot) => ({ ...shot })),
+  rooms: run.rooms.map((room, i) =>
+    i === run.at
+      ? {
+          ...room,
+          fallen: [...room.fallen],
+          loot: [],
+          foes: room.foes.map((foe) => ({ ...foe })),
+        }
+      : { ...room },
+  ),
+  events: [],
+})
+
+/** One that falls is worth more than its health, as the other takes heart. */
+const FELLED = 500
+const healthOf = (foes: readonly Foe[]) =>
+  foes.reduce((sum, { health }) => sum + health + FELLED, 0)
+const foesOf = (run: Run) => run.rooms[run.at].foes
+
+/** How good it is to be there: near one that can be hit, and not in a corner. */
+const placeWorth = (run: Run): number => {
+  const { hero, stats, ending } = run
+  if (ending) return MINDS_HITS / 2
+  const far = Math.min(
+    ...foesOf(run).map(({ x, mood }) => {
+      const away = Math.abs(x - hero.x)
+      // It keeps its distance from one that may begin something.
+      if (mood === "rest") return Math.max(0, away - stats.reach * 0.6)
+      return Math.abs(away - stats.reach * 1.1) * 0.5
+    }),
+  )
+  const middle = Math.abs(hero.x - 960)
+  return -far * 0.02 - Math.max(0, middle - 600) * 0.02
+}
+
+/** `from` is for how many steps it has done this already. */
+const worthOf = (
+  run: Run,
+  plan: Plan,
+  from: number,
+  canCast: boolean,
+): number => {
+  const tried = copy(run)
+  const { health } = tried.hero
+  const before = healthOf(foesOf(tried))
+  let worth = 0
+  for (let step = 0; step < LOOKS_AHEAD; step += 1) {
+    stepRun(tried, inputOf(plan, from + step, canCast))
+    if (tried.hero.health < health) {
+      return worth - MINDS_HITS - (LOOKS_AHEAD - step)
+    }
+    if (tried.freeze > 0) step -= 1
+    if (tried.ending) break
+  }
+  worth += before - healthOf(foesOf(tried))
+  return worth + placeWorth(tried)
+}
+
+export type Fight = Readonly<{
+  hero: HeroName
+  seed: number
+  isWon: boolean
+  hits: number
+  seconds: number
+  /** Which attacks it saw. */
+  attacks: ReadonlySet<string>
+}>
+
+/** `slips` is the part of what it does that it does without thinking. */
+export const playFight = (
+  hero: HeroName,
+  seed: number,
+  slips = 0,
+  onStep: (run: Run, input: Input) => void = () => {},
+): Fight => {
+  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const { stats } = heroes[hero]
+  const run = atBoss("organLoft", { heir, stats, seed })
+  if (slips > 0) run.hero.health = NEVER * 10
+  const keeper: Keeper = { random: seed }
+  const canCast = stats.fireflies > 0
+  const attacks = new Set<string>()
+  let hits = 0
+  let steps = 0
+  let plan = PLANS[0]
+  let held = 0
+  let sinceThought = HOLDS
+  while (!run.ending && steps < MOST_STEPS) {
+    if (sinceThought >= HOLDS && run.freeze === 0) {
+      sinceThought = 0
+      const isSlip = slips > 0 && draw(keeper, 1000) < slips * 1000
+      const judge = (one: Plan, from: number) =>
+        isSlip ? draw(keeper, 100) : worthOf(run, one, from, canCast)
+      let best = judge(plan, held)
+      for (const one of PLANS) {
+        const worth = judge(one, 0)
+        if (worth <= best) continue
+        best = worth
+        plan = one
+        held = 0
+      }
+    }
+    const { health } = run.hero
+    const isFrozen = run.freeze > 0
+    const input = inputOf(plan, held, canCast)
+    stepRun(run, input)
+    if (!isFrozen) {
+      held += 1
+      sinceThought += 1
+    }
+    steps += 1
+    if (run.hero.health < health) hits += 1
+    for (const { mood, attack } of foesOf(run)) {
+      if (mood === "strike") attacks.add(attack)
+    }
+    onStep(run, input)
+  }
+  const isWon = run.ending === "won"
+  return { hero, seed, isWon, hits, seconds: steps / 60, attacks }
+}
