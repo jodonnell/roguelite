@@ -20,7 +20,7 @@ on the left and now on the right, at the same step of the same fight.
   since the ram hurts. Faces on the walls were dark in a fight already.
 - **16, hints.** One at a time, while it is of use, for 6 seconds, once in a castle and in three castles at most. All keys are on
   the page of the pause.
-- **19, deeds.** Told once the room is won, after its name. 26 are left of 49.
+- **19, deeds.** Told once the room is won, after its name. 27 are left of 51.
 - **20, what is on the screen.** In a fight: health, the knack, the spell and the map. Gold shows for a moment when some is picked
   up. The rest comes back when the room is won.
 - **Why one was hit.** Not one of the findings, but in the words of the task: whoever did it is lit red and stays in front.
@@ -48,10 +48,10 @@ The bot runs through a castle in 3 to 5 minutes. Somebody who takes longer reads
 - **They happen by themselves:** Hats Off, Just a Nibble, Heavy Pockets, Odds and Ends, In and Out, A Short Audience, Spring
   Cleaning, Knock Knock, Long Overdue, Fast Food, The Air Had It Coming, You Can't Take It with You, A Twice-Told Tale.
 - **They are chores:** A Full Table, One Whole Feather, A Week Away, Just Looking, Family Matters.
-- **Another one says it already:** Out of Its Shell, Rude Awakening, The Final Chord (each win beats a lord), Half a Chandelier.
+- **Another one says it already:** Out of Its Shell, Rude Awakening, The Final Chord, and the new A Weight Off (each win beats a lord), Half a Chandelier.
 - **It is only luck:** Pardon Me.
 
-What stayed is a win with each hero, what takes skill or courage, and five jokes. The names and small boons of those that went are
+What stayed is a win with each hero, what takes skill or courage, and six jokes, A Light Lunch of the weighhouse among them. The names and small boons of those that went are
 gone with them, so a family that has done all is a little weaker than before. A joke that was just done is now told at once on
 "New in the chronicle", and not with a "?".
 

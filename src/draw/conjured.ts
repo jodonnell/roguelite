@@ -20,7 +20,8 @@ export const createConjuredView = (): ConjuredView => {
   }
   return {
     view,
-    draw({ conjured, freeze }, alpha) {
+    draw(run, alpha) {
+      const { conjured, freeze } = run
       for (const [thing, shown] of views) {
         if (conjured.includes(thing)) continue
         shown.view.destroy({ children: true })
@@ -35,7 +36,10 @@ export const createConjuredView = (): ConjuredView => {
         }
         const { x, y } = placeOf(thing, alpha)
         shown.view.position.set(x, y)
-        shown.draw(thing, thing.age + (freeze > 0 ? 0 : alpha))
+        shown.draw(thing, thing.age + (freeze > 0 ? 0 : alpha), {
+          run,
+          alpha,
+        })
       }
     },
   }

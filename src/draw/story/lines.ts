@@ -13,6 +13,7 @@ export const LINES = {
     "Long ago, about a minute, % set out.",
     "Our hero was brave, quick and modest, said our hero.",
     "The part before this was mostly stairs.",
+    "% was good at hiding. Great-Uncle Osbert was better.",
   ],
   room: [
     "And so % came to yet another room.",
@@ -43,6 +44,7 @@ export const LINES = {
     "The room pretended not to know %.",
     "Back again. The reader may turn two pages.",
     "It looked smaller from this side.",
+    "They never did find Osbert. He knocks when he is bored.",
   ],
   foeFell: [
     "And that was the end of the #.",

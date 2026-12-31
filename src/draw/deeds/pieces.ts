@@ -185,6 +185,33 @@ export const sun: Glass = [
   disc(0, 0, 30, 30, "#fff0b8", { light: 1.6, outer: 4 }),
 ]
 
+const wing = (side: number): Glass[number] => ({
+  points: [
+    side * 20,
+    4,
+    side * 40,
+    -30,
+    side * 78,
+    -44,
+    side * 74,
+    -20,
+    side * 82,
+    -4,
+    side * 62,
+    6,
+    side * 60,
+    20,
+    side * 40,
+    20,
+  ],
+  colors: ["#e8f4ff", "#ffffff"],
+  light: 1.1,
+  outer: 5,
+  cut: (x) => Math.floor(Math.abs(x) / 22),
+})
+/** Behind something that leaves. */
+export const wings: Glass = [wing(-1), wing(1)]
+
 export const pear: Glass = [
   {
     points: [

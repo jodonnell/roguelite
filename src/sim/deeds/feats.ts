@@ -20,6 +20,8 @@ export type Feats = {
   bounces: number
   mostBounces: number
   sentBack: number
+  /** How often it was thrown up by the great scales. */
+  flung: number
   /** For how long it has stood still. */
   stillSteps: number
   /** The last rooms, and how often it went back to where it had just come from. */
@@ -41,6 +43,7 @@ export const createFeats = (at: number): Feats => ({
   bounces: 0,
   mostBounces: 0,
   sentBack: 0,
+  flung: 0,
   stillSteps: 0,
   before: null,
   toAndFro: 0,
@@ -78,6 +81,9 @@ const countEvents = (run: Run, feats: Feats) => {
         break
       case "sentBack":
         feats.sentBack += 1
+        break
+      case "antic":
+        if (event.what === "flings") feats.flung += 1
         break
     }
   }

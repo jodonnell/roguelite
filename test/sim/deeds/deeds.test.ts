@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { type CandleName, candleNames } from "@/src/sim/candles"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
-import { chronicle } from "@/src/sim/deeds/stepDeeds"
+import { chronicle, stepDeeds } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -118,6 +118,21 @@ describe("the follies", () => {
     }
     play(run, {}, STEPS_PER_SECOND)
     expect(isDone(run, "whatWasIt")).toBe(true)
+  })
+
+  it("tell who was thrown about by the great scales", () => {
+    const run = newRun()
+    const thrown = () => {
+      const { x, y } = run.hero
+      run.events = [
+        { type: "antic", foe: "hundredwight", what: "flings", x, y },
+      ]
+      stepDeeds(run)
+    }
+    thrown()
+    expect(isDone(run, "lightLunch")).toBe(false)
+    for (let i = 0; i < 20; i += 1) thrown()
+    expect(isDone(run, "lightLunch")).toBe(true)
   })
 
   it("see who falls right at the start", () => {

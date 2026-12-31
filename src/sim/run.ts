@@ -12,7 +12,7 @@ import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
-import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
+import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -35,6 +35,11 @@ import { pieceNear, placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
+import { stepFriend } from "./hidden/friend"
+import { stepHidden } from "./hidden/goIn"
+import { createHidden } from "./hidden/hidden"
+import { placeHidden } from "./hidden/lay"
+import type { Lore } from "./hidden/lore"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, readInput, stepHero } from "./hero"
@@ -94,6 +99,10 @@ type RunOptions = Readonly<{
   panes?: Panes
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What the family knows of hidden rooms. Without it, there are none. */
+  lore?: Lore
+  /** It begins in the small house, and chooses there where it goes on. */
+  isBySmallDoor?: boolean
   /** What it sets out in. Its `stats` must be with that on. */
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
@@ -113,6 +122,8 @@ export const startRun = ({
   boons = deeds,
   panes = {},
   known,
+  lore,
+  isBySmallDoor,
   gear,
   gone = MANY_GONE,
   left,
@@ -195,6 +206,7 @@ export const startRun = ({
     ),
     shots: [],
     spell: null,
+    pocket: null,
     unread: almanac.has("custom", "spells")
       ? (Object.keys(spells) as SpellName[])
       : [],
@@ -204,6 +216,7 @@ export const startRun = ({
     finds: createFinds(castle.start),
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
+    hidden: createHidden(lore),
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -229,6 +242,7 @@ export const startRun = ({
   placeSecrets(run)
   // Last, so that the castle is the same without it.
   openAttic(run)
+  placeHidden(run, isBySmallDoor)
   return run
 }
 
@@ -239,7 +253,8 @@ export const stepRun = (run: Run, input: Input) => {
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   stepSweep(run)
-  const isBusy = run.ending === "fallen" || odd.busySteps > 0
+  const isBusy =
+    run.ending === "fallen" || odd.busySteps > 0 || run.hidden.going !== null
   const held = isBusy ? NO_INPUT : input
   odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
@@ -305,11 +320,13 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")
-  watchSpell(run)
+  watchSpells(run)
   rewardWithSpell(run)
   stepFinds(run)
   stepSecrets(run)
   stepGear(run)
+  stepHidden(run)
+  stepFriend(run)
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)

@@ -5,6 +5,7 @@ const HASTY = 30 * STEPS_PER_SECOND
 const STILL = 60 * STEPS_PER_SECOND
 const NEARLY = 0.04
 const TO_AND_FRO = 6
+const FLUNG = 8
 
 /** Nobody sets out to do these, and nobody is told how. */
 export const follies = {
@@ -38,5 +39,11 @@ export const follies = {
     how: `Go to and fro through a door, ${TO_AND_FRO} times in a row.`,
     reward: gold(40),
     inRun: (_, { toAndFro }) => toAndFro >= TO_AND_FRO,
+  },
+  lightLunch: {
+    name: "A Light Lunch",
+    how: `Be thrown up by the great scales ${FLUNG} times.`,
+    reward: { type: "last", name: "Shuttlecock" },
+    inRun: (_, { flung }) => flung >= FLUNG,
   },
 } satisfies Record<string, Deed>

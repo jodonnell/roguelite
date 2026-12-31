@@ -16,7 +16,7 @@ import {
   thump,
 } from "./materials"
 import { pitchOf } from "./scale"
-import { bar, later, noise, type Synth, tone, vary } from "./synth"
+import { bar, later, noise, type Synth, tone } from "./synth"
 
 type Sound = (synth: Synth) => void
 
@@ -263,39 +263,51 @@ const SPELLS: Readonly<Record<SpellName, Own>> = {
       }
     },
   },
-  encore: {
-    /** Two gloves, that clap. */
+  stitchInTime: {
+    /** A thread is pulled off its spool. */
     cast(synth) {
-      for (const after of [0, 0.13]) {
-        noise(synth, {
-          from: vary(620, 0.08),
-          after,
-          attack: 0.003,
-          length: 0.07,
-          loud: 0.72,
-          q: 0.8,
-        })
-      }
+      for (const [i, after] of beats(6, 0.2, 0.8).entries())
+        click(synth, { pitch: 700 + i * 90, loud: 0.3, after })
+      breath(synth, { from: 900, to: 1700, attack: 0.1, loud: 0.3 })
     },
-    came: (synth) => glow(synth, pitchOf("F4"), 0.26, 0.3),
+    came(synth) {
+      bar(synth, { pitch: pitchOf("D5"), length: 0.2, loud: 0.2 })
+      bar(synth, { pitch: pitchOf("A5"), after: 0.07, length: 0.3, loud: 0.2 })
+    },
+    /** The thread twitches, and all feel it. */
     worked(synth) {
-      breath(synth, {
-        from: 1100,
-        to: 1900,
-        attack: 0.04,
-        length: 0.12,
-        loud: 0.42,
-      })
+      boing(synth, { from: 392, to: 330, length: 0.2, loud: 0.3, rate: 24 })
     },
-    /** The blow itself, softer and without what was low in it. */
+    /** The needle goes through. */
     struck(synth) {
-      noise(synth, { from: 1500, to: 900, length: 0.1, loud: 0.46 })
-      tone(synth, { from: 392, to: 262, length: 0.1, loud: 0.26 })
+      flick(synth, { pitch: 1500, loud: 0.5 })
+      squeak(synth, { from: 523, to: 784, length: 0.06, loud: 0.26 })
     },
+    /** It snaps. */
     ended(synth) {
-      for (const [i, after] of beats(6, 0.36, 0.7).entries()) {
-        noise(synth, { from: 700, after, length: 0.04, loud: 0.34 - i * 0.045 })
-      }
+      flick(synth, { pitch: 1100, loud: 0.5 })
+      boing(synth, { from: 440, to: 220, length: 0.2, loud: 0.24, rate: 20 })
+    },
+  },
+  wrongWayUp: {
+    /** All that is in a globe slides over, and hangs for a moment. */
+    cast(synth) {
+      tone(synth, { from: 175, to: 440, attack: 0.2, length: 0.12, loud: 0.26 })
+      tinkle(synth, 4, 0.08)
+    },
+    came(synth) {
+      thump(synth, 62, 0.5, 0.3, 0.2)
+      chimes(synth, ["D6", "A5", "F5", "D5"], 0.07, 0.13, 0.7)
+    },
+    worked: (synth) => glow(synth, pitchOf("D5"), 0.2, 0.3),
+    struck(synth) {
+      thump(synth, 73, 0.62, 0.2, 0.3)
+      tinkle(synth, 2, 0.06)
+    },
+    /** And back again. */
+    ended(synth) {
+      tone(synth, { from: 440, to: 175, attack: 0.05, length: 0.3, loud: 0.26 })
+      chimes(synth, ["D5", "F5", "A5"], 0.07, 0.13, 0.7)
     },
   },
 }
