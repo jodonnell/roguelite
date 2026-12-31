@@ -11,6 +11,7 @@ import { shortWick } from "./shortWick"
 import { soreLoser } from "./soreLoser"
 import { stubbornStub } from "./stubbornStub"
 import { timidTaper } from "./timidTaper"
+import { turnkey } from "./turnkey"
 
 /** Every candle, in the order in which they can be lit: the hardest come last. */
 export const candles = {
@@ -20,6 +21,7 @@ export const candles = {
   secondHelping,
   stubbornStub,
   dimRelation,
+  turnkey,
   fullHouse,
   shortWick,
   backtalker,

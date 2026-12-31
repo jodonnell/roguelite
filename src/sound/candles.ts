@@ -156,6 +156,40 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 900, to: 2100, attack: 0.03, length: 0.16, loud: 0.3 })
     glow(later(synth, 0.05), pitchOf("A5"), 0.24, 0.5)
   },
+  "turnkey thrown"(synth) {
+    // Catch! It whirls as it goes, and jingles.
+    for (const after of [0, 0.09, 0.18, 0.27, 0.36]) {
+      bell(synth, { pitch: vary(1568, 0.02), after, length: 0.1, loud: 0.13 })
+    }
+    breath(synth, { from: 700, to: 1500, attack: 0.2, length: 0.3, loud: 0.2 })
+  },
+  "turnkey caught"(synth) {
+    click(synth, { pitch: 700, loud: 0.2, length: 0.04 })
+    jingle(later(synth, 0.03), 2, 0.1)
+  },
+  "turnkey found"(synth) {
+    jingle(synth, 4, 0.12)
+    ;["A4", "D5"].forEach((note, i) => {
+      chime(later(synth, 0.08 + i * 0.1), pitchOf(note), 0.18, 0.7)
+    })
+  },
+  "turnkey unlocks"(synth) {
+    // Far away, two locks fall to the floor, one after the other.
+    ;["D4", "A4", "D5", "F5"].forEach((note, i) => {
+      chime(later(synth, i * 0.09), pitchOf(note), 0.18, 0.9)
+    })
+    for (const after of [0.5, 0.66]) {
+      knock(synth, { pitch: 196, loud: 0.34, after })
+      bell(synth, { pitch: 740, after, length: 0.3, loud: 0.1 })
+    }
+  },
+  "turnkey rattles"(synth) {
+    // They hold.
+    for (const after of [0, 0.1, 0.19, 0.32]) {
+      knock(synth, { pitch: vary(247, 0.06), loud: 0.32, after, length: 0.05 })
+      bell(synth, { pitch: vary(620, 0.05), after, length: 0.08, loud: 0.13 })
+    }
+  },
   "hungryRoom comes": (synth) => growl(synth, 62, 84, 1.1),
   "hungryRoom opens"(synth) {
     // A stomach, and a jaw that is opened further and further.

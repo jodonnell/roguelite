@@ -136,6 +136,7 @@ const wick = pair(-84, 14, 14)
 const soup = pair(-74, 17, 13)
 const stub = pair(-42, 20, 13)
 const dim = pair(-112, 13, 12)
+const warder = pair(-106, 14, 13)
 const back = pair(-104, 15, 12)
 const maw = pair(-104, 21, 13)
 const lodging = pair(-88, 16, 13)
@@ -214,6 +215,52 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
       disc(9, -50, 6, 7, "#ff9ccc", { outer: 2 }),
     ],
     wicks: [{ x: 0, y: -112, size: 0.95 }],
+  },
+  turnkey: {
+    body: [
+      ...wax(62, 146, ["#a8f0e6", "#4fe6dc", "#d6fff4"]),
+      // A belt, and all that hangs from it: nobody else knows what each is for.
+      {
+        points: [-36, -50, 0, -44, 36, -50, 36, -38, 0, -32, -36, -38],
+        colors: ["#8a5a3a"],
+        outer: 4,
+      },
+      {
+        points: ellipse(0, -28, 17, 16, 20),
+        colors: ["#f0c45a"],
+        outer: 4,
+      },
+      disc(0, -28, 9, 8, NIGHT, { light: 0.4, outer: 2 }),
+      ...[-13, 3, 17].map((x, i) => ({
+        points: [
+          x - 4,
+          -20,
+          x + 4,
+          -20,
+          x + 4,
+          -4,
+          x + 11,
+          -3,
+          x + 11,
+          5,
+          x + 4,
+          6,
+          x - 4,
+          8,
+        ],
+        colors: [["#f0c45a", "#cfe4f4", "#ff9ccc"][i]],
+        light: 1.1,
+        outer: 3,
+      })),
+    ],
+    asleep: [...eyes(warder, "shut"), line(-82, 11, 0)],
+    awake: [
+      ...eyes(warder, "calm"),
+      // It speaks through a keyhole.
+      disc(0, -80, 7, 7, NIGHT, { light: 0.4, outer: 2 }),
+      lip([-4, -78, 4, -78, 8, -64, -8, -64]),
+    ],
+    wicks: [{ x: 0, y: -150, size: 0.95 }],
   },
   stubbornStub: {
     body: [

@@ -8,6 +8,7 @@ import { createJaws } from "./hungryRoom"
 import { createWake } from "./lastWord"
 import { createNightJaws } from "./shortWick"
 import { createTempers } from "./sore"
+import { createKeysView, createLocksView } from "./turnkey"
 
 type Layer = Readonly<{
   view: Container
@@ -40,7 +41,12 @@ export const createCandlesView = (
   windowLight: () => WindowLight | null,
 ): CandlesView => ({
   night: group(createDark(corner, windowLight)),
-  back: group(createNightJaws(), createWake(), createTempers()),
+  back: group(
+    createLocksView(),
+    createNightJaws(),
+    createWake(),
+    createTempers(),
+  ),
   over: group(createEchoes()),
-  front: group(createJaws()),
+  front: group(createJaws(), createKeysView()),
 })
