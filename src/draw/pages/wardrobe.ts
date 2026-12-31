@@ -182,9 +182,10 @@ const createSign = (column: number) => {
 const createPouch = () => {
   const picture = createPart(scrapGlass).view
   picture.scale.set(0.34)
-  const count = say("", 44, 0, { size: 38, color: SCRAP_COLORS[1] })
-  count.anchor.set(0, 0.5)
-  const view = new Container({ ...POUCH, children: [picture, count] })
+  const count = say("", 44, -14, { size: 38, color: SCRAP_COLORS[1] })
+  const name = say("scraps", 44, 22, { size: 24, color: PALE })
+  for (const text of [count, name]) text.anchor.set(0, 0.5)
+  const view = new Container({ ...POUCH, children: [picture, count, name] })
   return { view, count }
 }
 
@@ -534,7 +535,7 @@ export const createWardrobePage = (hands: Hands): Page => {
     }
     addOrder(legacy, order, 672)
     if (order.scraps > gear.scraps) {
-      const words = "Every foe leaves scraps, and so does all that is melted."
+      const words = "Fallen foes leave scraps, and so does all that is melted."
       panel.addChild(
         say(words, x, isMade ? 764 : 738, {
           ...bare,

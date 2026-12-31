@@ -68,18 +68,18 @@ const createStand = (stand: Stand, run: Run) => {
       .ellipse(0, -high / 2, 74 * part, (high / 2 + 46) * part)
       .fill({ color: GLOW, alpha: 0.1 })
   }
-  const title = words(name, 0, 0, { size: 34, color: "#fff3cf", hasEdge: true })
-  const line = words(
-    stand.of ? `${stand.of} fell here. ${blurb}` : blurb,
-    0,
-    42,
-    {
-      size: 25,
-      color: "#ffffff",
-      wrap: 560,
-      hasEdge: true,
-    },
-  )
+  const whole = stand.of ? `${stand.of}'s ${name}` : name
+  const title = words(whole, 0, 0, {
+    size: 34,
+    color: "#fff3cf",
+    hasEdge: true,
+  })
+  const line = words(blurb, 0, 42, {
+    size: 25,
+    color: "#ffffff",
+    wrap: 560,
+    hasEdge: true,
+  })
   line.anchor.set(0.5, 0)
   line.y = 22
   const key = words("Up: take it", 0, 0, {
