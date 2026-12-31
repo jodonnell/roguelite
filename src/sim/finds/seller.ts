@@ -37,7 +37,8 @@ const isFree = (
   )
 }
 
-const placesIn = (room: Room): Place[] =>
+/** Where there is room for somebody who sits there: the middle of its feet. */
+export const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) =>
       column >= FROM_WALL &&

@@ -133,7 +133,15 @@ export const stepRun = (run: Run, input: Input) => {
       run.freeze -= 1
       readInput(hero, held)
     }
-    for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    for (const body of [
+      hero,
+      ...foes,
+      ...run.shots,
+      ...loot,
+      ...run.folk.guests,
+    ]) {
+      holdStill(body)
+    }
     for (const piece of pieces) holdPiece(piece)
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)

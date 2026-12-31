@@ -239,7 +239,7 @@ const fall = (
 }
 
 /** Leaves a body where it is, and draws it so. */
-export const holdStill = (body: Body) => {
+export const holdStill = (body: Pick<Body, "x" | "y" | "wasX" | "wasY">) => {
   body.wasX = body.x
   body.wasY = body.y
 }

@@ -37,6 +37,7 @@ import { thimbleWell } from "./thimbleWell"
 import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
+import { tooManyDoors } from "./tooManyDoors"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
@@ -84,6 +85,7 @@ export const rooms = {
   threeLofts,
   toadstools,
   toothyPassage,
+  tooManyDoors,
   twinTowers,
   twoStairs,
   pendulumLoft,

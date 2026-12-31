@@ -5,6 +5,7 @@ import type { Shows } from "./show"
 const COLORS: Readonly<Record<FolkName, readonly string[]>> = {
   bristow: ["#ffb45e", "#ffe0a0", "#c8783c"],
   eft: ["#4fd8c4", "#c8fff0", "#2a8fa0"],
+  ajar: ["#6ea8ff", "#ffe09a", "#3c6ec8"],
 }
 const GIFT = ["#ffe9a0", "#fff7dc", "#ffc84a"]
 
