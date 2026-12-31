@@ -40,6 +40,7 @@ import { castleLight } from "./glass/nightfall"
 import { createHangings } from "./hangings"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
+import { openStorage } from "@/src/session/storage"
 
 /*
  * The room behind everything, as stained glass: unlit while it is lost, alight
@@ -213,7 +214,7 @@ export const createRoomView = (): RoomView => {
   view.addChild(castle.view, near)
 
   const painters = createPainters()
-  const quality = createQuality(localStorage)
+  const quality = createQuality(openStorage())
   const lights = createLights()
   const arrival = createArrival()
   const burst = createBurst()

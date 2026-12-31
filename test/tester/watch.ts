@@ -1,0 +1,155 @@
+import { type Body, boxOf } from "@/src/sim/body"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
+import { PROPS } from "@/src/sim/props"
+import type { Room, Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+
+/** Something that must never be so, and since when it is. */
+export type Trouble = Readonly<{ what: string; step: number }>
+
+/** Longer than any blow holds everything still. */
+const LONGEST_FREEZE = 60
+/** No shot is of any use for longer than this. */
+const LONGEST_SHOT = 10 * 60
+const MOST_SHOTS = 80
+/** A body may stand this deep in a wall: less is a matter of rounding. */
+const DEEP = 1
+
+/** Whether there is a slope in or right next to a body. */
+const isAtSlope = (body: Body, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(body)
+  const [first, last] = [left, right].map((x) => Math.floor(x / CELL))
+  const [highest, lowest] = [top, bottom].map((y) => Math.floor(y / CELL))
+  for (let row = highest; row <= lowest; row += 1) {
+    for (let column = first; column <= last; column += 1) {
+      if (isSlope(cellAt(grid, column, row))) return true
+    }
+  }
+  return false
+}
+
+const isInWall = (body: Body, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(body)
+  // The middle of the feet stands on a slope, so the sides reach into what rises.
+  const slope = isAtSlope(body, grid) ? 1 : 0
+  for (let y = top + DEEP; ; y = Math.min(y + CELL, bottom - DEEP)) {
+    for (let x = left + DEEP; ; x = Math.min(x + CELL, right - DEEP)) {
+      const isRise = bottom - y <= Math.abs(x - body.x) * slope + slope * 2
+      if (!isRise && isStoneAt(grid, x, y)) return true
+      if (x >= right - DEEP) break
+    }
+    if (y >= bottom - DEEP) return false
+  }
+}
+
+/** The first number anywhere in a value that isn't one. */
+const findBadNumber = (value: unknown, path = ""): string | null => {
+  if (typeof value === "number") return Number.isFinite(value) ? null : path
+  if (typeof value !== "object" || value === null) return null
+  for (const [key, inner] of Object.entries(value)) {
+    const found = findBadNumber(inner, `${path}.${key}`)
+    if (found) return found
+  }
+  return null
+}
+
+const goldIn = ({ loot, foes }: Room) =>
+  loot.reduce(
+    (sum, { look, value }) => sum + (look === "coin" ? value : 0),
+    0,
+  ) + foes.reduce((sum, { purse }) => sum + purse, 0)
+const goldOf = (run: Run) =>
+  run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
+
+/** What a jar or a foe pays here, by the hero's share. */
+const paid = (run: Run, gold: number) =>
+  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+
+/**
+ * Looks at a run after each of its steps, and tells once of each thing that is
+ * wrong with it.
+ */
+export const watch = (run: Run) => {
+  const troubles = new Map<string, Trouble>()
+  const tell = (what: string) => {
+    if (!troubles.has(what)) troubles.set(what, { what, step: run.step })
+  }
+  let gold = goldOf(run)
+  let { health } = run.hero
+  let looks = 0
+
+  const watchGold = () => {
+    for (const event of run.events) {
+      if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "propHit" && event.isBroken) {
+        gold += paid(run, PROPS[event.prop].gold)
+      }
+    }
+    const now = goldOf(run)
+    if (now !== gold) tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
+    gold = now
+    if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
+  }
+
+  const watchHealth = () => {
+    const { hero, stats, events } = run
+    let most = health
+    let least = health
+    for (const event of events) {
+      if (event.type === "heroHurt") least -= event.damage
+      if (event.type === "cake") most += event.value
+      if (event.type === "foeFell") most += stats.healthPerFoe
+    }
+    if (hero.health > most) tell("health out of nothing")
+    if (hero.health < Math.max(0, least)) tell("health lost without a hit")
+    if (hero.health > stats.health) tell("too much health")
+    if (hero.health <= 0 && !run.ending) tell("alive without health")
+    health = hero.health
+  }
+
+  const watchPlaces = () => {
+    const { hero, shots } = run
+    const { grid, foes, loot } = run.rooms[run.at]
+    const name = run.castle.rooms[run.at].template
+    const isOutside = ({ x, y }: Body, by: number) =>
+      x < -by ||
+      y < -by ||
+      x > grid[0].length * CELL + by ||
+      y > grid.length * CELL + by
+    if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
+    if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
+    for (const foe of foes) {
+      if (isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
+      if (isOutside(foe, 0)) tell(`${foe.kind} outside`)
+      if (foe.health <= 0) tell(`${foe.kind} without health`)
+    }
+    if (new Set(foes.map(({ id }) => id)).size < foes.length) {
+      tell("two foes with one number")
+    }
+    for (const one of loot) {
+      if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
+        tell(`${one.look} outside`)
+      if (!one.isTaken && isInWall(one, grid)) tell(`${one.look} in a wall`)
+    }
+    for (const shot of shots) {
+      if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
+      if (isOutside(shot, 20 * CELL)) tell(`${shot.look} far outside`)
+    }
+    if (shots.length > MOST_SHOTS) tell("too many shots")
+  }
+
+  return {
+    look() {
+      watchGold()
+      watchHealth()
+      watchPlaces()
+      if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
+      looks += 1
+      if (looks % 30 > 0) return
+      const { castle: _, rooms, ...rest } = run
+      const bad = findBadNumber({ ...rest, room: rooms[run.at] })
+      if (bad) tell(`no number: ${bad}`)
+    },
+    troubles: (): readonly Trouble[] => [...troubles.values()],
+  }
+}

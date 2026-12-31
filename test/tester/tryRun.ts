@@ -1,0 +1,88 @@
+import { enterRoom } from "@/src/sim/doors"
+import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { Input } from "@/src/sim/input"
+import { type QuirkName, quirks } from "@/src/sim/quirks"
+import { draw, pick, seedRandom } from "@/src/sim/random"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
+import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { HANDS, type HandsName } from "./hands"
+import { type Trouble, watch } from "./watch"
+
+/** All that a run comes from. The same gives the same run. */
+type Trial = Readonly<{ seed: number; hands: HandsName; steps: number }>
+
+export type Tried = Readonly<{
+  run: Run
+  heir: Heir
+  levels: Levels
+  troubles: readonly Trouble[]
+  inputs: readonly Input[]
+}>
+
+/** For how long a run is stepped on after its end, as the game does. */
+const AFTER_END = 260
+
+const levelsFor = (keeper: { random: number }): Levels => {
+  const share = draw(keeper, 5)
+  const levels: Levels = {}
+  for (const name of Object.keys(upgrades) as UpgradeName[]) {
+    const most = upgrades[name].levels
+    // Some have none of them, some have all, and most have a few.
+    levels[name] = share === 0 ? 0 : share === 4 ? most : draw(keeper, most + 1)
+  }
+  return levels
+}
+
+const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
+  const keeper = { random: seedRandom(seed) }
+  const heroNames = Object.keys(heroes) as HeroName[]
+  const heir: Heir = {
+    name: `Heir ${seed}`,
+    hero: heroNames[seed % heroNames.length],
+    quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
+  }
+  const levels = levelsFor(keeper)
+  const stats: Stats = statsOf(heir, levels)
+  // It isn't here to win, but to see all of the castle.
+  if (hands === "wandering" && draw(keeper, 3) > 0) {
+    stats.health = 5000
+    stats.damage *= 3
+  }
+  const random = draw(keeper, 2 ** 32)
+  // The boss is far away, so some go straight to it.
+  const isAtBoss = hands !== "expert" && seed % 4 === 0
+  const start = () => {
+    const run = startRun({ random, heir, stats, color: 0 })
+    const { rooms, boss } = run.castle
+    const [{ door }] = rooms[boss].exits
+    if (isAtBoss) enterRoom(run, boss, door)
+    return run
+  }
+  return { heir, levels, keeper, start }
+}
+
+/** Plays one run, and tells of all that is wrong with it. */
+export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
+  const { heir, levels, keeper, start } = begin({ seed, hands: name })
+  const run = start()
+  const hands = HANDS[name](keeper, run)
+  const watcher = watch(run)
+  const inputs: Input[] = []
+  while (inputs.length < steps && run.endingSteps < AFTER_END) {
+    const input = hands(run)
+    inputs.push(input)
+    stepRun(run, input)
+    watcher.look()
+  }
+  return { run, heir, levels, troubles: watcher.troubles(), inputs }
+}
+
+/** Plays a run again with the same buttons, and tells whether it is the same. */
+export const isRepeatable = (trial: Trial, { run, inputs }: Tried): boolean => {
+  const again = begin(trial).start()
+  for (const input of inputs) stepRun(again, input)
+  return JSON.stringify(again) === JSON.stringify(run)
+}
