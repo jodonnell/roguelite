@@ -173,6 +173,8 @@ const SPIKES_DAMAGE = 15
 const PATIENCE = 40 * 60
 /** And so long for gold that it can't get at. */
 const LOOT_PATIENCE = 4 * 60
+/** Shut in with foes that it finds no way to, it goes somewhere else so often. */
+const WANDERS_FOR = 2 * 60
 
 type Goal = Readonly<{ steps: Float64Array; side: number | null }>
 
@@ -198,10 +200,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   const noticed = new Map<string, boolean>()
   let attacks = new Map<number, { mood: string; count: number }>()
   let looted = { left: 0, step: 0 }
+  let wander = { spot: 0, step: -WANDERS_FOR }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
   const roomNow = () => run.rooms[run.at]
   const isBossRoom = () => run.at === run.castle.boss
+  const isShutIn = () => roomNow().siege?.state === "shut"
 
   const comeIn = () => {
     at = run.at
@@ -221,6 +225,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       props.length !== progress.props ||
       health !== progress.health
     ) {
+      // Where it can't leave, it tries again after every blow that it lands.
+      if (isShutIn()) givenUp.delete(at)
       progress = {
         foes: foes.length,
         health,
@@ -294,6 +300,14 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         !run.hero.isGrounded
       )
         return { steps, side: null }
+    }
+    // It only knows the floors that stay as they are: furniture moves some of them.
+    if (isLeft && isShutIn()) {
+      if (run.step - wander.step >= WANDERS_FOR) {
+        wander = { spot: draw(keeper, ways.spots.length), step: run.step }
+      }
+      const steps = ways.stepsTo(new Map([[wander.spot, 0]]))
+      return { steps, side: null }
     }
     // More are on their way. It would rather not turn its back on them.
     if (!isLeft && !isWon(roomNow())) {
