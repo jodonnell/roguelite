@@ -41,7 +41,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView()
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects()
+  const effects = createEffects(hands.comfort)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -57,12 +57,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       stands.view,
       things.view,
       trade.view,
+      effects.behind,
       finds.back,
       foes.view,
       shots.view,
       hero.view,
       finds.front,
-      effects.view,
+      effects.front,
     ],
   })
   const edge = new Container({ children: [hud.view, story.view] })

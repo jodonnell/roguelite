@@ -45,4 +45,22 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
 
   await fontsIn(2)
   expect(await fontsIn(8)).toBe(0)
+
+  // Every peck in a row hits harder than the last, and its number is larger.
+  await page.evaluate(() => {
+    if (game.screen.name !== "run") throw new Error("Not in a run")
+    const { run } = game.screen
+    const { x, y } = run.hero
+    run.rooms[run.at].stands = [{ weapon: "woodpecker", x, y }]
+  })
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp", { delay: 80 })
+    expect(
+      await page.evaluate(
+        () => game.screen.name === "run" && game.screen.run.weapon,
+      ),
+    ).toBe("woodpecker")
+  }).toPass()
+  await fontsIn(1)
+  expect(await fontsIn(12)).toBe(0)
 })

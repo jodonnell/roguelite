@@ -3,6 +3,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture, type Side, SIDES } from "@/src/sim/rooms/template"
+import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
 
@@ -37,7 +38,9 @@ const mashingHands = (keeper: Keeper): Hands => {
       left: way < 0,
       right: way > 0,
       down: isDown,
-      attack: isOn,
+      // Now and then it lets go, or holds on for a while.
+      attack: run.step % 200 < 120 ? isOn : run.step % 200 < 185,
+      up: draw(keeper, 8) === 0,
       jump: draw(keeper, 3) === 0,
       dash: draw(keeper, 3) === 0,
       spell: !isOn,
@@ -70,8 +73,10 @@ const wanderingHands = (keeper: Keeper): Hands => {
   let at = -1
   let side: Side | null = null
   let jumpFor = 0
+  let holdFor = 0
   return (run) => {
     const { hero } = run
+    if (holdFor > 0) holdFor -= 1
     if (run.at !== at) {
       at = run.at
       side = wayOnwards(run)
@@ -109,13 +114,19 @@ const wanderingHands = (keeper: Keeper): Hands => {
         Math.abs(x - hero.x) < run.stats.reach + 60 &&
         Math.abs(y - hero.y) < 3 * CELL,
     )
+    // What is held back, or pecks on, needs a key that stays down.
+    if (isNear && draw(keeper, 40) === 0) holdFor = 10 + draw(keeper, 80)
+    const isAtStand = standNear(run) !== undefined
     return {
       ...NO_INPUT,
+      up: (isAtStand || isNear) && draw(keeper, isAtStand ? 12 : 4) === 0,
       left: isFar && way < 0,
       right: isFar && way > 0,
       down: isBelow && draw(keeper, 3) > 0,
       jump: jumpFor > 1 || (isBelow && run.step % 12 < 3),
-      attack: (isNear || draw(keeper, 30) === 0) && run.step % 6 === 0,
+      attack:
+        holdFor > 0 ||
+        ((isNear || draw(keeper, 30) === 0) && run.step % 6 === 0),
       dash: draw(keeper, 60) === 0,
       spell: isNear && run.step % 40 === 0,
     }
