@@ -1,7 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
-import { quirks } from "@/src/sim/quirks"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
@@ -12,6 +11,7 @@ import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import type { Atlas } from "./atlas"
 import { createHints } from "./keys"
+import { oddnessOf } from "./oddness"
 import { createOutlook } from "./outlook"
 import type { Hands, Page } from "./page"
 import {
@@ -79,7 +79,7 @@ const createTale = ({ heir, gold, rooms }: Run) => {
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   const lit = rooms.filter(({ color }) => color >= 1).length
   const purse = createPurse(0, 212, 50)
-  const of = `${heroes[heir.hero].name}, ${quirks[heir.quirk].name}`
+  const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const view = new Container({
     children: [
       fitTo(say(heir.name, 0, 58, { ...bare, size: 48, color: GOLD }), 450),

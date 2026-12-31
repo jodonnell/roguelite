@@ -1,5 +1,4 @@
 import type { Box } from "@/src/sim/body"
-import { kindOf } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Corner } from "../hud/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
@@ -26,8 +25,7 @@ export const mustBeSeen = ({ hero, rooms, at }: Run): Box[] => [
   boxAround({ x: hero.x, y: hero.y - HERO.height / 2 }, HERO),
   ...rooms[at].foes
     .filter(({ mood }) => mood === "windup")
-    .map(({ kind, x, y }) => {
-      const { width, height } = kindOf(kind)
+    .map(({ x, y, width, height }) => {
       const tall = height + SIGN.height
       return boxAround(
         { x, y: y - tall / 2 },

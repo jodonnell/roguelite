@@ -2,12 +2,13 @@ import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import type { Heir } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
-import { quirks } from "@/src/sim/quirks"
+import type { Legacy } from "@/src/sim/legacy"
 import { mix } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { createHints } from "./keys"
+import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { HEIR_STANDS, HEIR_WINDOWS } from "./plates/heirs"
 import { createPortrait } from "./portrait"
@@ -17,10 +18,13 @@ import { createPurse, fitTo, GOLD, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 const WIDTH = 420
+const TWO_LINES = 80
 const BOX = { width: 430, height: 350, scale: 1.75 }
 
 /** An heir in its window. All places are from where its hero stands. */
-const createHeir = ({ name, hero, quirk }: Heir, x: number, y: number) => {
+const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
+  const { name, hero, tale } = heir
+  const odd = oddnessOf(heir)
   const portrait = createPortrait(hero, BOX)
   const bare = { isBare: true }
   const line = new Graphics()
@@ -30,21 +34,27 @@ const createHeir = ({ name, hero, quirk }: Heir, x: number, y: number) => {
     .fill(SEA)
     .stroke({ color: INK, width: 3 })
   line.y = 196
+  // Whoever has played this hero before would rather hear about the heir.
+  const about = say((isKnown && tale) || heroes[hero].blurb, 0, 148, {
+    ...bare,
+    size: 25,
+    color: "#d9d2ee",
+    wrap: WIDTH,
+  })
+  // There is room for two lines, or for three smaller ones.
+  if (about.height > TWO_LINES) {
+    Object.assign(about.style, { fontSize: 21, lineHeight: 25 })
+  }
   const text = new Container({
     children: [
       fitTo(say(name, 0, 54, { ...bare, size: 46, color: GOLD }), WIDTH),
       say(heroes[hero].name, 0, 96, { ...bare, size: 30 }),
-      say(heroes[hero].blurb, 0, 148, {
-        ...bare,
-        size: 25,
-        color: "#d9d2ee",
-        wrap: WIDTH,
-      }),
+      about,
       line,
-      say(quirks[quirk].name, 0, 232, { ...bare, size: 32, color: SEA }),
-      say(quirks[quirk].blurb, 0, 286, {
+      fitTo(say(odd.name, 0, 232, { ...bare, size: 32, color: SEA }), WIDTH),
+      say(odd.blurb, 0, odd.isDouble ? 290 : 286, {
         ...bare,
-        size: 25,
+        size: odd.isDouble ? 21 : 25,
         color: "#d9d2ee",
         wrap: WIDTH,
       }),
@@ -113,13 +123,18 @@ export const createHeirsPage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   })
 
-  const show = (heirs: readonly Heir[]) => {
+  const show = (heirs: readonly Heir[], { family }: Legacy) => {
     if (shown?.heirs === heirs) return shown.all
     for (const child of stand.removeChildren())
       child.destroy({ children: true })
     const all = heirs.map((heir, i) => {
       const { x, y } = HEIR_WINDOWS[i]
-      const made = createHeir(heir, x, y - HEIR_STANDS)
+      const made = createHeir(
+        heir,
+        x,
+        y - HEIR_STANDS,
+        family.some(({ hero }) => hero === heir.hero),
+      )
       stand.addChild(made.view)
       return made
     })
@@ -140,7 +155,7 @@ export const createHeirsPage = (hands: Hands): Page => {
       time += seconds
       if (game.screen.name === "heirs") screen = game.screen
       if (!screen) return
-      const all = show(screen.heirs)
+      const all = show(screen.heirs, game.legacy)
       const glow = surface.glow()
       const isNew = chosen !== screen.chosen
       if (isNew && chosen >= 0) all[screen.chosen]?.hop()

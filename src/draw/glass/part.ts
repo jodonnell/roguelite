@@ -11,7 +11,6 @@ import {
 import {
   type Glass,
   GLASS_RESOLUTION,
-  colorGlass,
   cutGlass,
   type Cuts,
   sizeOf,
@@ -23,6 +22,7 @@ import { createThread } from "./thread"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
+import { paintCuts } from "./window"
 
 type Textures = Readonly<{
   normal: Texture
@@ -39,7 +39,7 @@ let paint: ((cuts: Cuts) => Promise<Painting>) | null = null
 function* paintElsewhere(glass: Glass): Pieces<Painting> {
   const cuts = yield* cutGlass(glass)
   // Tests draw without other threads, and without glass.
-  paint ??= createThread(() => new PartWorker(), colorGlass)
+  paint ??= createThread(() => new PartWorker(), paintCuts)
   let painting: Painting | null = null
   while (!painting) {
     yield paint(cuts).then((done) => {

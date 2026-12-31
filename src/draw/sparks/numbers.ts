@@ -3,6 +3,7 @@ import type { Box } from "@/src/sim/body"
 import { mix } from "../between"
 import type { Corner } from "../hud/clear"
 import { createPieces } from "./pieces"
+import { signsOver } from "../signs"
 import { boxAround, findPlace } from "./place"
 import { LETTER_HEIGHT, type LetterPart, type Piece, sparkSheet } from "./sheet"
 
@@ -231,7 +232,12 @@ export const createNumbers = (
       holds: 24,
       ...tag,
       size,
-      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)], seen),
+      to: findPlace(
+        tag.to,
+        box,
+        [...busy, ...signsOver(seen), ...boxesOf(tags)],
+        seen,
+      ),
       width,
       parts,
     })

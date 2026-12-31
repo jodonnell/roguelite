@@ -1,19 +1,64 @@
+import { clockwork } from "./clockwork"
+import { exaggerates } from "./exaggerates"
 import { featherlight } from "./featherlight"
+import { goodNapper } from "./goodNapper"
+import { goose } from "./goose"
+import { greatAunt } from "./greatAunt"
+import { greenFingers } from "./greenFingers"
+import { hatLover } from "./hatLover"
+import { hearsWaltz } from "./hearsWaltz"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
+import { jarTalker } from "./jarTalker"
+import { knocksFirst } from "./knocksFirst"
+import { lateShadow } from "./lateShadow"
+import { magnetic } from "./magnetic"
+import { mightySneeze } from "./mightySneeze"
 import { mothFriend } from "./mothFriend"
+import { onStage } from "./onStage"
+import { ownCloud } from "./ownCloud"
 import type { Quirk } from "./quirk"
 import { springHeels } from "./springHeels"
 import { storyteller } from "./storyteller"
+import { wellMannered } from "./wellMannered"
 
 /** Every quirk that an heir can have. */
 export const quirks = {
+  // First the one that changes nothing in the rules.
+  storyteller,
+  exaggerates,
   featherlight,
+  goodNapper,
+  goose,
+  greatAunt,
+  greenFingers,
+  hatLover,
+  hearsWaltz,
   hiccups,
   holeInPocket,
+  jarTalker,
+  knocksFirst,
+  lateShadow,
+  magnetic,
+  mightySneeze,
   mothFriend,
+  onStage,
+  ownCloud,
   springHeels,
-  storyteller,
+  clockwork,
+  wellMannered,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks
+
+/** What an heir has that quirks come from. */
+type Odd = Readonly<{ quirk: QuirkName; second?: QuirkName }>
+
+const namesOf = ({ quirk, second }: Odd): QuirkName[] =>
+  second ? [quirk, second] : [quirk]
+
+export const quirksOf = (heir: Odd): Quirk[] =>
+  namesOf(heir).map((name) => quirks[name])
+
+export const hasQuirk = (heir: Odd, name: QuirkName): boolean =>
+  namesOf(heir).includes(name)
