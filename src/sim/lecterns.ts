@@ -2,8 +2,10 @@ import { freshSpell } from "./conjure"
 import { canOpen } from "./finds/offers"
 import { CELL, cellAt } from "./grid"
 import { draw, pick } from "./random"
+import { isWon } from "./room"
 import { rooms } from "./rooms"
 import type { Deed, HeldSpell } from "./spells/spell"
+import { isInRoom } from "./stands"
 import type { Room, Run } from "./state"
 
 /** A stand with a spell on it, or with nothing, if that was taken. */
@@ -28,7 +30,7 @@ const FROM_FURNITURE = 2 * CELL
 const OVER_FURNITURE = 4 * CELL
 
 const canStand = (
-  { grid, props, pieces, lecterns, stands }: Room,
+  { grid, props, pieces, lecterns, stands, siege }: Room,
   column: number,
   row: number,
 ) => {
@@ -39,6 +41,11 @@ const canStand = (
   for (let up = 1; up <= CELLS_OVER; up += 1) {
     if (cellAt(grid, column, row - up) !== "empty") return false
   }
+  // Nor is a gate, which opens again.
+  const isGate = siege?.bars.some(
+    (bar) => bar.column === column && bar.row === row,
+  )
+  if (isGate) return false
   // It isn't put on the last cell before an edge or a thorn.
   const isSafe = [column - 1, column + 1].every(
     (beside) =>
@@ -70,7 +77,9 @@ const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
-      return isInside && canStand(room, column, row)
+      return isInside &&
+        isInRoom(room, column, row) &&
+        canStand(room, column, row)
         ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
         : []
     }),
@@ -105,10 +114,11 @@ export const placeSpells = (run: Run) => {
 /** Now and then, there is one where the last foe of a room fell. */
 export const rewardWithSpell = (run: Run) => {
   const { finds, at } = run
-  const { foes, fallen, lecterns, stands } = run.rooms[at]
+  const room = run.rooms[at]
+  const { fallen, lecterns, stands } = room
   const last = fallen.at(-1)
   const hasJustWon =
-    foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
+    isWon(room) && run.events.some(({ type }) => type === "foeFell")
   if (!hasJustWon || !last || run.ending) return
   // One thing at a time to be read, bought or opened.
   const isSold = finds.seller?.room === at

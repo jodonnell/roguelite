@@ -4,6 +4,7 @@ import { boxOf } from "@/src/sim/body"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
+import type { Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil, runIn } from "@/test/sim/play"
 import { deedsOf, EMPTY, HALL } from "./spells/cast"
@@ -159,6 +160,69 @@ describe("a room that is won", () => {
     })
     expect(all.length).toBeGreaterThan(0)
     for (const away of all) expect(away).toBeGreaterThan(2 * CELL)
+  })
+
+  /** Gates that are shut, with nobody left to come. */
+  const siegeIn = (run: Run, more: Partial<Siege> = {}): Siege => ({
+    state: "shut",
+    gates: [],
+    doors: [],
+    count: 2,
+    waves: [],
+    hasLord: false,
+    homes: run.rooms[run.at].foes.map((foe) => ({ ...foe })),
+    coming: [],
+    steps: 0,
+    bars: [],
+    ...more,
+  })
+
+  it("leaves none as long as more foes are to come", () => {
+    for (const seed of SEEDS) {
+      const { found } = won(seed, (run) => {
+        const waves: Siege["waves"] = [["candleback"]]
+        run.rooms[run.at].siege = siegeIn(run, { waves })
+      })
+      expect(found).toEqual([])
+    }
+  })
+
+  it("leaves none on a gate in the floor, which opens again", () => {
+    const all = SEEDS.flatMap((seed) => {
+      let from = 0
+      const { found } = won(seed, (run) => {
+        from = Math.floor((run.hero.x + 100) / CELL) - 1
+        const row = run.hero.y / CELL
+        const bars = [0, 1, 2, 3].map(
+          (i) => ({ column: from + i, row, was: "empty" }) as const,
+        )
+        run.rooms[run.at].siege = siegeIn(run, { bars })
+      })
+      return found.map(({ x }) => Math.floor(x / CELL) - from)
+    })
+    expect(all.length).toBeGreaterThan(0)
+    for (const column of all) expect(column < 0 || column > 3).toBe(true)
+  })
+
+  it("keeps the hoard clear of it", () => {
+    const run = runIn(EMPTY)
+    const { x, y } = run.hero
+    const room = run.rooms[run.at]
+    // Right where the hoard would be otherwise.
+    const lecterns = [-3, 3].map((cells) => ({
+      held: freshSpell("encore"),
+      x: x + cells * CELL,
+      y,
+    }))
+    room.lecterns = lecterns
+    const [home] = runIn(HALL).rooms[run.at].foes
+    room.siege = siegeIn(run, { homes: [home] })
+    playUntil(run, () => room.siege?.state === "won")
+    const hoard = room.props.find(({ kind }) => kind === "hoard")
+    expect(hoard).toBeDefined()
+    for (const lectern of lecterns) {
+      expect(Math.abs((hoard?.x ?? 0) - lectern.x)).toBeGreaterThan(2 * CELL)
+    }
   })
 
   it("leaves none when all spells have been found", () => {
