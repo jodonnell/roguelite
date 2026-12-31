@@ -12,7 +12,8 @@ import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import type { ShotLook } from "@/src/sim/shots"
+import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/strike"
 import type { Knack } from "./knack"
@@ -123,6 +124,8 @@ const CROWDED = 46
 const CATCH_UP = 96
 const CATCH_ASIDE = 42
 export const HOLD_STEPS = 80
+/** Too heavy, too loud and too wet for a glove. */
+const UNCAUGHT: readonly ShotLook[] = ["bell", "knell", "puddle"]
 /** Whoever weighs so much can't be held. */
 const STEADY_WEIGHT = 5
 
@@ -264,7 +267,9 @@ const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   const box = boxOfFlower(flower)
   const shot = run.shots.find(
     (one) =>
-      !one.isFriendly && one.look !== "puddle" && overlaps(box, boxOf(one)),
+      !one.isFriendly &&
+      !UNCAUGHT.includes(one.look) &&
+      overlaps(box, boxOf(one)),
   )
   if (shot) {
     burst(run, shot)
@@ -370,10 +375,10 @@ const sting = (run: Run, swarm: Swarm) => {
     bottom: y + half,
   }
   const { foes, props } = run.rooms[run.at]
-  const isMet = (id: number, other: Box) =>
-    !stung.includes(id) && overlaps(box, other)
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
-  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
+  const isMet = (id: number, boxes: readonly Box[]) =>
+    !stung.includes(id) && boxes.some((other) => overlaps(box, other))
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     stung.push(foe.id)
     swarm.hasStung = true

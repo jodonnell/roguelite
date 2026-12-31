@@ -5,7 +5,7 @@ import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
-import { createFoe } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "@/test/sim/play"
@@ -269,6 +269,24 @@ describe("a flower that is open", () => {
     expect(flower()).toMatchObject({ isOpen: true, foe: null })
   })
 
+  it("sends its fireflies through the claws of the tollcrab as well", () => {
+    const { run, flower } = withFlower(HERE.replace("c", "."), {})
+    const boss = createFoe("tollcrab", 90, 24 * CELL, FLOOR)
+    boss.y = FLOOR
+    Object.assign(boss, { mood: "rest", attack: "toll" })
+    foesOf(run).push(boss)
+    const [body, ...claws] = boxesOf(boss)
+    const claw = claws.toSorted((a, b) => a.left - b.left)[0]
+    expect(claw.left).toBeLessThan(body.left)
+    // The flower stands where only the claw is.
+    boss.x += flower().x - claw.left - 5
+    const { health } = boss
+    expect(run.hero.x).toBeLessThan(flower().x)
+    playUntil(run, () => gardenOf(run).swarm !== null, { attack: true })
+    playUntil(run, () => gardenOf(run).swarm === null)
+    expect(boss.health).toBeLessThan(health)
+  })
+
   it("can't hold what is too heavy", () => {
     const { run, flower } = withFlower(HERE.replace("c", "."))
     const boss = createFoe("tollcrab", 90, 24 * CELL, FLOOR)
@@ -290,6 +308,18 @@ describe("a flower that is open", () => {
     playUntil(run, () => run.shots.length === 0)
     expect(run.hero.health).toBe(health)
     expect(flower.isOpen).toBe(false)
+  })
+
+  it("lets go by what no hand could stop", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    const [flower] = flowersOf(run)
+    flower.isOpen = true
+    const from = { x: flower.x, y: FLOOR - 30, vx: 0, vy: 0 }
+    launch(run, { look: "bell", size: 40, damage: 9, gravity: 0, ...from })
+    play(run, {}, 3)
+    expect(run.shots).toHaveLength(1)
+    expect(flower.isOpen).toBe(true)
   })
 
   it("is opened by a seed that lands on it", () => {
