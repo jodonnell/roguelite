@@ -187,6 +187,14 @@ describe("the ring", () => {
     playUntil(run, () => foe.health < health, {}, 60)
   })
 
+  it("sends shots back harder than they came", () => {
+    const run = inHall()
+    const shot = shoot(run)
+    const { damage } = shot
+    play(run, { spell: true }, 1)
+    expect(shot.damage).toBeGreaterThan(damage)
+  })
+
   it("turns shots at what is behind him, if nothing is before him", () => {
     const run = inHall()
     foeOf(run).x = run.hero.x - 4 * CELL
