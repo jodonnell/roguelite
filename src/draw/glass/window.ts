@@ -3,7 +3,7 @@
  * but each shape is round and lit from the upper right, a brush has been over it,
  * and the lead is a drawn line: it swells in the shadow and where it meets.
  */
-import type { Painted, Stroke } from "./brush"
+import { type Painted, smooth, type Stroke } from "./brush"
 import {
   channelsOf,
   clamp,
@@ -116,6 +116,7 @@ function* formOf(
         inside[row * width + x] = 1000
       }
     }
+    if (row % ROWS_AT_ONCE === 0) yield
   }
   yield
   const DIAGONAL = Math.SQRT2
@@ -134,6 +135,7 @@ function* formOf(
       )
       if (way < 0) most = Math.max(most, inside[i])
     }
+    yield
   }
   yield
   const curves = Math.min(round ?? most, most)
@@ -182,43 +184,15 @@ const readAt = (
   )
 }
 
-/** The way of a brush, with enough points on it to be round. */
-const smooth = (points: readonly number[], isClosed: boolean): number[] => {
-  const count = points.length / 2
-  if (count < 3) return [...points]
-  const at = (i: number, axis: number) =>
-    points[
-      (isClosed ? (i + count) % count : Math.max(0, Math.min(count - 1, i))) *
-        2 +
-        axis
-    ]
-  const found: number[] = []
-  const steps = 5
-  for (let i = 0; i < (isClosed ? count : count - 1); i += 1) {
-    for (let step = 0; step < steps; step += 1) {
-      const t = step / steps
-      for (const axis of [0, 1]) {
-        const [a, b, c, d] = [-1, 0, 1, 2].map((by) => at(i + by, axis))
-        found.push(
-          0.5 *
-            (2 * b +
-              (c - a) * t +
-              (2 * a - 5 * b + 4 * c - d) * t * t +
-              (3 * b - a - 3 * c + d) * t * t * t),
-        )
-      }
-    }
-  }
-  if (!isClosed) found.push(at(count - 1, 0), at(count - 1, 1))
-  return found
-}
-
 const widthAt = (widths: readonly number[], part: number) => {
   const at = part * (widths.length - 1)
   const i = Math.min(widths.length - 2, Math.floor(at))
   if (widths.length === 1) return widths[0]
   return widths[i] + (widths[i + 1] - widths[i]) * (at - i)
 }
+
+/** So many rows are painted before the game may go on. */
+const ROWS_AT_ONCE = 8
 
 /** All that the brush has left on the glass. */
 type Enamel = Readonly<{
@@ -238,7 +212,7 @@ function* brushOn(
   const color = new Float32Array(places.length * 4)
   const wet = new Float32Array(places.length)
 
-  const lay = (stroke: Stroke, shape: number) => {
+  const lay = function* (stroke: Stroke, shape: number): Pieces<void> {
     const { width: widths, soft, isFilled = false, paint, strength } = stroke
     const way = smooth(stroke.points, isFilled)
     const isTone = paint === "shade" || paint === "light"
@@ -290,6 +264,7 @@ function* brushOn(
             wet[at] = Math.max(wet[at], clamp(edge / soft + 0.5))
           })
         }
+        if (row % ROWS_AT_ONCE === 0) yield
       }
       if (across.length === 0) return
     } else {
@@ -314,6 +289,7 @@ function* brushOn(
             if (much > wet[i]) wet[i] = much
           },
         )
+        yield
       }
     }
     for (let row = first; row <= last; row += 1) {
@@ -333,13 +309,13 @@ function* brushOn(
         color[i * 4 + 2] += (blue - color[i * 4 + 2]) * much
         color[i * 4 + 3] += (1 - color[i * 4 + 3]) * much
       }
+      if (row % ROWS_AT_ONCE === 0) yield
     }
   }
 
   for (const [number, { painted }] of glass.entries()) {
     for (const stroke of painted?.strokes ?? []) {
-      lay(stroke, number + 1)
-      yield
+      yield* lay(stroke, number + 1)
     }
   }
   return { tone, color }

@@ -39,6 +39,40 @@ export type Painted = Readonly<{
 
 type More = Partial<Omit<Stroke, "points">>
 
+/** The way of a brush, with enough points on it to be round. */
+export const smooth = (
+  points: readonly number[],
+  isClosed = false,
+): number[] => {
+  const count = points.length / 2
+  if (count < 3) return [...points]
+  const at = (i: number, axis: number) =>
+    points[
+      (isClosed ? (i + count) % count : Math.max(0, Math.min(count - 1, i))) *
+        2 +
+        axis
+    ]
+  const found: number[] = []
+  const steps = 5
+  for (let i = 0; i < (isClosed ? count : count - 1); i += 1) {
+    for (let step = 0; step < steps; step += 1) {
+      const t = step / steps
+      for (const axis of [0, 1]) {
+        const [a, b, c, d] = [-1, 0, 1, 2].map((by) => at(i + by, axis))
+        found.push(
+          0.5 *
+            (2 * b +
+              (c - a) * t +
+              (2 * a - 5 * b + 4 * c - d) * t * t +
+              (3 * b - a - 3 * c + d) * t * t * t),
+        )
+      }
+    }
+  }
+  if (!isClosed) found.push(at(count - 1, 0), at(count - 1, 1))
+  return found
+}
+
 /** A line that begins thin, swells, and thins out again. */
 export const line = (
   points: readonly number[],
@@ -165,8 +199,9 @@ export const alongLines = (...lines: readonly (readonly number[])[]) => {
     }
     return side > 0
   }
+  const ways = lines.map((points) => smooth(points))
   return (x: number, y: number) =>
-    lines.reduce(
+    ways.reduce(
       (key, points, i) => key + (isPast(points, x, y) ? 1 << i : 0),
       0,
     )
