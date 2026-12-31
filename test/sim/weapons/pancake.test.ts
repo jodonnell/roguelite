@@ -38,6 +38,28 @@ describe("the pancake that must be caught", () => {
     expect(whats(playUntil(run, isIn, {}, 200))).toContain("caught")
   })
 
+  it.each(["left", "right"])("comes back off a wall to the %s", (way) => {
+    const run = wield("pancake", EMPTY)
+    play(run, { [way]: true }, 400)
+    toss(run, { [way]: true })
+    playUntil(run, isIn, {}, 200)
+    toss(run, { [way]: true, up: true })
+    playUntil(run, isIn, {}, 300)
+  })
+
+  it("comes back out of a gate that shuts on it", () => {
+    const run = wield("pancake", EMPTY)
+    toss(run)
+    play(run, {}, 5)
+    const cake = panOf(run).cake!
+    const { grid } = run.rooms[run.at]
+    const column = Math.floor(cake.x / CELL)
+    // On its far side.
+    cake.x = (column + 0.9) * CELL
+    for (let row = 0; row < grid.length; row += 1) grid[row][column] = "solid"
+    playUntil(run, isIn, {}, 300)
+  })
+
   it("gets hotter with each catch, and hits harder", () => {
     const run = wield("pancake", HALL)
     const hits: number[] = []
