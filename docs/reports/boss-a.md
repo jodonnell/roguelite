@@ -20,11 +20,11 @@ Measured with a decent bot before anything was changed:
 Its bell is shut: blows clang. It peeps out in each wind-up, and a blow does half its harm then, but not from right above. It lies
 open only when it has come to grief, and shuts again once it has lost a tenth of its health. Its body hurts only in a strike.
 
-| phase                | what is new                                                                                          | attacks                                     |
-| -------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------- |
-| 1, all of its health | each attack once, in a fixed order, and then as it likes                                             | clapper, scuttle, toll, peal                |
-| 2, from 68%          | what goes out comes back: waves turn at the walls, the crab runs twice, and throws its clapper twice | hang and drop, toll, clapper, scuttle, peal |
-| 3, from 34%          | it is out of its house, bare and quick. The bell hangs in the room by its rope                       | nip, pull, pounce                           |
+| phase                | what is new                                                                                                                               | attacks                                     |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| 1, all of its health | each attack once, in a fixed order, and then as it likes                                                                                  | clapper, scuttle, toll, peal                |
+| 2, from 68%          | what goes out comes back: waves turn at the walls, the crab runs twice, and throws its clapper twice                                      | hang and drop, toll, clapper, scuttle, peal |
+| 3, from 34%          | it is out of its house, bare and quick, with its claws before it: blows do 60% until it lies open. The bell hangs in the room by its rope | nip, pull, pounce                           |
 
 Between phases it cracks: its shots vanish, and nobody can hurt anybody for over a second.
 
@@ -35,7 +35,7 @@ Between phases it cracks: its shots vanish, and nobody can hurt anybody for over
 | Toll       | heaves its bell up          | go under it, and land 3 blows (4 in phase 2) before it falls. Or jump the wave | "clonk!": the bell falls on its own head                                                                      |
 | Peal       | claws low                   | walk out from under the chips                                                  | they stay in the floor for 9 seconds. Clear them with a blow, or have it trip over them: "whoops!"            |
 | Hang, drop | climbs its rope             | the same as with the toll, from below. Or step aside                           | the same                                                                                                      |
-| Nip        | taps its claws              | jump, twice                                                                    | it is bare, and can be hit all the time                                                                       |
+| Nip        | taps its claws              | jump, twice                                                                    | it can be hit all the time, and lies open for a moment after                                                  |
 | Pull       | claws up at the rope        | jump its bell, or hit that as it swings                                        | "home again!": it flies into the crab                                                                         |
 | Pounce     | crouches                    | get out from under it, twice                                                   | as with nip. Shards trip it here too                                                                          |
 
@@ -53,12 +53,13 @@ open. He could also bounce on it through every wind-up, which was most of the fi
 
 | gold spent | Tollcrab before: won | now: won | organ pair now: won | Eiderdowager now: won | seconds of a won fight now |
 | ---------- | -------------------- | -------- | ------------------- | --------------------- | -------------------------- |
-| 0          | 3%                   | 38%      | 3%                  | 28%                   | 44                         |
-| 700        | 3%                   | 57%      | 28%                 | 35%                   | 41                         |
-| 2500       | 23%                  | 95%      | 33%                 | 48%                   | 35                         |
-| 8000       | 53%                  | 98%      | 65%                 | 95%                   | 30                         |
+| 0          | 3%                   | 23%      | 3%                  | 28%                   | 43                         |
+| 700        | 3%                   | 57%      | 28%                 | 35%                   | 43                         |
+| 2500       | 23%                  | 88%      | 33%                 | 48%                   | 38                         |
+| 8000       | 53%                  | 98%      | 65%                 | 95%                   | 32                         |
 
-Mere mashing won nothing up to 2500 gold when last measured, and 5% with 8000.
+Another 60 fights in each row gave 17%, 45% and 78% for the first three, so the truth is likely in between. Mere mashing wins nothing up to
+2500 gold, and 8% with 8000.
 
 **The longest wait.** Another count, of 60 fights each, with 0, 700 and 2500 gold:
 
@@ -70,7 +71,8 @@ Mere mashing won nothing up to 2500 gold when last measured, and 5% with 8000.
 So its bell isn't shut for less long than before. What got shorter is the time without doing it harm. The longest of all is 2.7 s, before and now;
 now that is while it cracks, which is the moment to breathe.
 
-`npm run balance unhurt`: with no upgrade, a bot that looks ahead won 10 of 10, two with each hero, and was never hit. That took 20 to 51 seconds.
+`npm run balance unhurt`: with no upgrade, a bot that looks ahead won 10 of 10, two with each hero, and 9 of them without a hit. That took
+21 to 55 seconds.
 
 ## A mistake found on the way
 
@@ -80,10 +82,11 @@ it warns first, and each of the five heroes plays that rally in a test.
 
 ## What is weak
 
-- **The foxglove** wins far less than the others with a decent bot. She can do it: the bot that looks ahead wins with her, unhurt.
-  Whether it is her or how the bot plays her, I can't say.
-- **The miller** is the fastest by far, with some fights of less than 20 seconds.
-- **It is easier than the other two bosses** for the bot, at each amount of gold, and with 2500 it nearly always wins.
+- **The foxglove** wins far less than the others with a decent bot: 1 of 12 with 700 gold. It is the same with the other two bosses, 0 of 12
+  with each, so it is she, or how the bot plays her. The bot that looks ahead wins with her, unhurt.
+- **The miller** is the fastest by far.
+- **With upgrades it is easier than the other two bosses** for the bot. Letting it lose less in one opening, and take less when bare, was
+  tried: without upgrades that cost 17% → 10% of the fights, with 2500 gold 78% → 73%. So it stayed as it is.
 - **The bot knows every attack from the start.** It says nothing about whether they are understood.
 - `docs/reports/balance.md` still tells of the old fight. It has a line about that now.
 

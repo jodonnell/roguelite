@@ -11,6 +11,7 @@ import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { knackIn } from "../knacks/arena"
 import { atBoss as atBossOf, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
@@ -140,7 +141,6 @@ describe("the tollcrab", () => {
     const whole = lossIn({ mood: "rest", attack: "scuttle" })
     expect(lossIn({ mood: "windup", attack: "scuttle" })).toBeLessThan(whole)
     expect(lossIn({ mood: "windup", attack: "toll" })).toBe(whole)
-    expect(lossIn({ mood: "windup", attack: "nip", cracks: 2 })).toBe(whole)
   })
 
   it("has bronze over it as it takes aim, whoever bounces up there", () => {
@@ -157,6 +157,22 @@ describe("the tollcrab", () => {
     expect(isHurtFromAbove({ mood: "rest", attack: "toll" })).toBe(true)
     const bare = { mood: "windup", attack: "nip", cracks: 2 } as const
     expect(isHurtFromAbove(bare)).toBe(true)
+  })
+
+  it("holds its claws before it once it is bare, until it lies open", () => {
+    const run = atLandedBoss()
+    const boss = bossOf(run)
+    const lostAs = (what: Partial<Foe>) => {
+      const health = 100
+      Object.assign(boss, { cracks: 2, health, safeSteps: 0, ...what })
+      hurtFoe(run, boss, 10, 1)
+      return health - boss.health
+    }
+    const behindClaws = lostAs({ mood: "windup", attack: "pounce" })
+    expect(behindClaws).toBeGreaterThan(0)
+    expect(lostAs({ mood: "rest", attack: "stars" })).toBeGreaterThan(
+      behindClaws,
+    )
   })
 
   it("is never shut for much longer than a second", () => {
@@ -495,6 +511,35 @@ describe("the tollcrab", () => {
       expect(isHurt(run)).toBe(false)
     })
 
+    it("is caught by an open flower of the foxglove", () => {
+      const run = atBossOf("bellChamber", {
+        heir: { name: "Wren", hero: "foxglove", quirk: "storyteller" },
+        stats: heroes.foxglove.stats,
+      })
+      playUntil(run, () => bossOf(run).isGrounded)
+      play(run, {}, 1)
+      const boss = beginIn(run, "clapper")
+      Object.assign(run.hero, { x: boss.x - 9 * CELL, facing: 1 })
+      // It grows between the two.
+      const { flowers } = knackIn(run, "foxglove")
+      flowers.push({
+        id: 1,
+        x: boss.x - 5 * CELL,
+        y: boss.y,
+        upX: 0,
+        upY: -1,
+        steps: 60,
+        isOpen: true,
+        foe: null,
+        holdSteps: 0,
+        holdX: 0,
+        holdY: 0,
+      })
+      playUntil(run, ({ shots }) => shots.length > 0)
+      expect(seeThrough(run)).toBe(true)
+      expect(isHurt(run)).toBe(false)
+    })
+
     describe.each(Object.keys(heroes) as HeroName[])(
       "against the %s",
       (hero) => {
@@ -605,7 +650,7 @@ describe("the tollcrab", () => {
         Object.assign(boss, { mood, attack: "nip" })
         const { health } = boss
         hurtFoe(run, boss, 1, 1)
-        expect(boss.health).toBe(health - 1)
+        expect(boss.health).toBeLessThan(health)
       }
     })
 

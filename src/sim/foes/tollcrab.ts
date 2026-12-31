@@ -41,6 +41,7 @@ const CRACK_STEPS = 35
 const MOST_AT_ONCE = 0.1
 /** What part of a blow gets at it as it takes aim. */
 const PEEPS_OUT = 0.5
+const BEHIND_CLAWS = 0.6
 /** The last crack leaves it with nothing to hide in. */
 const BARE = 2
 
@@ -181,11 +182,14 @@ export const tollcrab: FoeKind = {
     if (mood === "windup") return isOver(foe, hero)
     return mood !== "strike" || attack !== "hang"
   },
-  /** As it peeps out in a wind-up, its bell takes half. One that is lifted takes none. */
-  yields: ({ mood, attack, cracks }) =>
-    cracks < BARE && mood === "windup" && !ATTACKS[attack]?.bears
-      ? PEEPS_OUT
-      : 1,
+  /**
+   * As it peeps out in a wind-up, its bell takes half. One that is lifted takes none.
+   * Out of its bell, it holds its claws before it until it lies open.
+   */
+  yields({ mood, attack, cracks }) {
+    if (cracks === BARE) return mood === "rest" ? 1 : BEHIND_CLAWS
+    return mood === "windup" && !ATTACKS[attack]?.bears ? PEEPS_OUT : 1
+  },
   act(foe, run) {
     const mind = mindOf(foe)
     if (foe.health < mind.health) mind.blows += 1
