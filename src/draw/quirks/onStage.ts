@@ -6,6 +6,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { createPart, type Part, preloadGlass } from "../glass/part"
 import { STAGE_WIDTH } from "../stage"
 import type { Screen } from "@/src/sim/rooms/template"
+import { openWays } from "../ways"
 import type { QuirkLook } from "./look"
 
 /*
@@ -278,12 +279,26 @@ export const onStage: QuirkLook = ({ shout }) => {
       }
       thrown = thrown.filter(({ age }) => age <= THROW_STEPS + LIE_STEPS)
     },
-    draw({ rooms, at }, alpha, _, time, seen) {
+    draw(run, alpha, _, time, seen) {
+      const { rooms, at } = run
       const { grid, screens } = rooms[at]
       left = seen.x
       wide = STAGE_WIDTH / seen.scale
       curtain.position.copyFrom(seen)
       curtain.scale.set(1 / seen.scale)
+      // It is drawn aside where a way up is behind it.
+      const ways = openWays(run).filter(({ side }) => side === "top")
+      curtain.children.forEach((loop, i) => {
+        const from = seen.x + (i * LOOP) / seen.scale
+        const to = from + LOOP / seen.scale
+        loop.visible = !ways.some(
+          ({ box }) =>
+            box.right > from &&
+            box.left < to &&
+            box.bottom > seen.y &&
+            box.top < seen.y + LOOP / 4,
+        )
+      })
       const isCross = sinceBoo < 80
       people.forEach(({ view, body, hands, own, seat }, i) => {
         // Whoever is out of sight on one side takes the next seat on the other.

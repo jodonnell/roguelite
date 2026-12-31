@@ -36,6 +36,8 @@ const CELL = { width: 38, height: 26 }
 const STEP = { x: 54, y: 41 }
 const LEAD = "#120e24"
 const PATH = "#c89a3c"
+/** The way to a room that nobody has been in. */
+const NEW_PATH = "#fff2c4"
 
 /** Where a screen of the castle goes, by its place among all of them. */
 const cornerOf = ({ column, row }: Screen) => ({
@@ -175,10 +177,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     const { x, y } = cornerOf(screen)
     return { x: x + CELL.width / 2, y: y + CELL.height / 2 }
   }
-  for (const [color, width] of [
-    [LEAD, 14],
-    [PATH, 6],
-  ] as const) {
+  for (const isLead of [true, false]) {
     for (const room of known) {
       castle.rooms[room].exits.forEach(({ to: next }, i) => {
         const { side, screen } = rooms[room].doors[i]
@@ -190,6 +189,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
         const row = castle.rooms[room].row + screen.row
         const from = middle({ column, row })
         const to = middle({ column: column + right, row: row + down })
+        const isNew = !rooms[room].isVisited || !rooms[next].isVisited
+        const color = isLead ? LEAD : isNew ? NEW_PATH : PATH
+        const width = (isLead ? 8 : 0) + (isNew ? 10 : 6)
         g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
       })
     }

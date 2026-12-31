@@ -270,13 +270,20 @@ export const moveBody = (
   return { hitWall }
 }
 
-/** Lets go of the platform that a body stands on. It can't of a floor. */
-export const dropThrough = (body: Body, grid: Grid): boolean => {
+/** Whether a body stands on nothing but what one can drop through. */
+export const canDrop = (body: Body, grid: Grid): boolean => {
+  if (!body.isGrounded) return false
   const { left, right } = boxOf(body)
   const row = firstCell(body.y)
   for (let column = firstCell(left); column <= lastCell(right); column += 1) {
     if (isStone(cellAt(grid, column, row))) return false
   }
+  return true
+}
+
+/** Lets go of the platform that a body stands on. It can't of a floor. */
+export const dropThrough = (body: Body, grid: Grid): boolean => {
+  if (!canDrop(body, grid)) return false
   body.y += 1
   body.isGrounded = false
   return true

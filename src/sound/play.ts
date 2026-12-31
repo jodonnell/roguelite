@@ -415,6 +415,13 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
+  noWayDown(synth) {
+    // Knuckles on a thick floor
+    for (const after of [0, 0.07]) {
+      const from = vary(150, 0.06)
+      tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
+    }
+  },
   // These are plain, until they get better ones.
   verdict(synth) {
     thump(synth, 96, 0.5, 0.16)
