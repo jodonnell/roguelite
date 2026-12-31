@@ -73,6 +73,9 @@ type Swarm = {
   stung: number[]
   /** They have stung a foe since they left her. */
   hasStung: boolean
+  /** Foes that they went on to for a second helping. They are at the last. */
+  fed: number[]
+  isFeeding: boolean
 }
 
 export type FoxgloveKnack = {
@@ -142,6 +145,8 @@ const SWARM_SIZE = 56
 const BETWEEN_PART = 2
 /** What the pollen of one flower adds to their speed, so that a long way is no long wait. */
 const POLLEN_SPEED = 0.25
+/** From so near they smell the next foe, if they want more. */
+const MORE_WITHIN = 620
 /** A sting is felt less than a blow, as there are many, and far away. */
 const STING_FREEZE = 2
 
@@ -380,6 +385,8 @@ const sendSwarm = (state: FoxgloveKnack, run: Run) => {
     pollen: 0,
     stung: [],
     hasStung: false,
+    fed: [],
+    isFeeding: false,
   }
   tell(run, "send", { x, y })
 }
@@ -416,14 +423,34 @@ const sting = (run: Run, swarm: Swarm) => {
   }
 }
 
-/** Where they go now: to the next flower that is still there, or home. */
+const middleOf = ({ x, y, height }: Foe): Place => ({ x, y: y - height / 2 })
+
+/** After the last flower they go on to the nearest foes, if one doesn't fill them. */
+const findMore = (run: Run, swarm: Swarm) => {
+  const { x, y, fed } = swarm
+  if (fed.length >= run.stats.helpings) return
+  const farTo = (foe: Foe) => {
+    const to = middleOf(foe)
+    return Math.hypot(to.x - x, to.y - y)
+  }
+  const [next] = run.rooms[run.at].foes
+    .filter((foe) => !fed.includes(foe.id) && farTo(foe) < MORE_WITHIN)
+    .sort((a, b) => farTo(a) - farTo(b))
+  if (next) fed.push(next.id)
+  swarm.isFeeding = !!next
+}
+
+/** Where they go now: to the next flower that is still there, to a foe, or home. */
 const targetOf = (
   { flowers }: FoxgloveKnack,
-  { stops }: Swarm,
+  { stops, fed, isFeeding }: Swarm,
   run: Run,
 ): Place => {
   const flower = flowers.find(({ id }) => id === stops[0])
-  return flower ? mouthOf(flower) : heartOf(run)
+  if (flower) return mouthOf(flower)
+  const { foes } = run.rooms[run.at]
+  const foe = isFeeding && foes.find(({ id }) => id === fed.at(-1))
+  return foe ? middleOf(foe) : heartOf(run)
 }
 
 const isCutting = ({ hero, stats }: Run) => swingPhase(hero, stats) === "active"
@@ -459,6 +486,12 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
     if (flower && swarm.hasStung) open(run, flower)
     if (flower) swarm.pollen += 1
     swarm.stops.shift()
+    if (swarm.stops.length === 0) findMore(run, swarm)
+  } else if (swarm.isFeeding) {
+    // It has had its sting, on the way there.
+    swarm.stung = swarm.fed.slice(-1)
+    swarm.isFeeding = false
+    findMore(run, swarm)
   } else {
     state.swarm = null
     const isMet = isMeeting(run)
@@ -558,6 +591,8 @@ const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
       pollen: 0,
       stung: [],
       hasStung: false,
+      fed: [],
+      isFeeding: false,
     }
     state.swarm = { x, y, wasX: x, wasY: y, ...way }
   }

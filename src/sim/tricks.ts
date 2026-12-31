@@ -42,20 +42,24 @@ const AROUND = 22
 
 const wayFrom = ({ hero }: Run, { x }: Foe): Direction => (x < hero.x ? -1 : 1)
 
-/** Rings back at all who are near, once the hero has been hit. */
-const answer = (run: Run) => {
+/** The helm rings back at all who are near, with so much of its strength. */
+export const ringBack = (run: Run, part: number) => {
   const { hero, stats, events } = run
-  if (!hero.isStung) return
-  hero.isStung = false
   if (stats.answer === 0 || run.ending) return
   const y = hero.y - hero.height / 2
   events.push({ type: "helm", x: hero.x, y })
   for (const foe of run.rooms[run.at].foes) {
     const far = Math.hypot(foe.x - hero.x, foe.y - foe.height / 2 - y)
     if (far > HELM_REACH) continue
-    const damage = stats.damage * stats.answer
+    const damage = stats.damage * stats.answer * part
     hurtFoe(run, foe, damage, wayFrom(run, foe), { kind: "find" })
   }
+}
+
+/** Once the hero has been hit, the helm says so. */
+const answer = (run: Run) => {
+  if (run.hero.isStung) ringBack(run, 1)
+  run.hero.isStung = false
 }
 
 /** Hits all that the hero dashes through, each once in a dash. */

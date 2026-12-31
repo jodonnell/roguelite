@@ -332,6 +332,8 @@ export const miller: Knack<MillerKnack> = {
   },
 
   hurt({ turning }, run) {
+    // With a spine of sourdough nothing has stopped it.
+    if (run.hero.move === "knack") return
     if (!turning || turning.isLetGo || heftOf(turning) < HEAVY) return
     turning.steps -= HIT_COSTS
     run.hero.vx = 0

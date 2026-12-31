@@ -250,8 +250,9 @@ export const stepClouds = (
   const { grid } = run.rooms[run.at]
   for (const cloud of clouds) drift(cloud, grid)
   for (const shot of run.shots) {
-    // Burning wax doesn't ask whose flour it is.
-    if (shot.look === "puddle") kindle(run, clouds, boxOf(shot))
+    // Fire doesn't ask whose flour it is.
+    if (shot.look === "puddle" || shot.look === "flame")
+      kindle(run, clouds, boxOf(shot))
   }
   const lit = clouds.filter(({ fuse }) => fuse !== null)
   for (const cloud of lit) cloud.fuse = (cloud.fuse ?? 1) - 1

@@ -70,7 +70,9 @@ export const hurtHero = (
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  const isSteady = stats.steadiness > 0 && hero.move === "swing"
+  // The stone that a knack turns is swung as well.
+  const isSwinging = hero.move === "swing" || hero.move === "knack"
+  const isSteady = stats.steadiness > 0 && isSwinging
   const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)

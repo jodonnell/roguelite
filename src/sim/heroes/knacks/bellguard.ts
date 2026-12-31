@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst, ON_FLOOR } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
+import { ringBack } from "@/src/sim/tricks"
 import type { Blow, BlowKind, Harm, Knack } from "./knack"
 
 /*
@@ -53,6 +54,8 @@ const KNOCK_BACK = 9
 const KNOCK_UP = 13
 
 const RING_REACH = 260
+/** A helm that answers does so to what it has caught, too, but it hurts less. */
+const RINGS_BACK = 0.5
 const RING_FREEZE = 8
 const RING_SAFE_STEPS = 26
 const STUN_STEPS = 64
@@ -215,6 +218,7 @@ const ring = (
   if (isBlow) {
     state.tolls = Math.min(MOST_TOLLS, state.tolls + 1)
     state.tollSteps = TOLL_STEPS
+    ringBack(run, RINGS_BACK)
   }
   ringOut(run, middleOf(hero), RING_REACH)
   moveBell(state, "worn")
