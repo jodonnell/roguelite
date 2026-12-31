@@ -8,6 +8,8 @@ import {
 import type { GameEvent } from "./events"
 import { CELL, cellAt, type Grid } from "./grid"
 import type { KnackState } from "./heroes/knacks"
+import { allStyles } from "./heroes/styles"
+import type { Moving } from "./heroes/styles/style"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
@@ -115,6 +117,11 @@ export type Hero = Body & {
   conjuring: number
   /** How many times it has swung. */
   swings: number
+  /** What this swing or plunge does otherwise than its stats say, if anything. */
+  blow: Readonly<Partial<Stats>> | null
+  /** How many blows in a row it has struck, if it counts them, and for how long. */
+  chain: number
+  chainLeft: number
   /** This swing goes up, and not ahead. */
   isHigh: boolean
   /** The tip has hit in this swing, so that it needs no long rest. */
@@ -171,6 +178,9 @@ export const createHero = (
   spellRest: 0,
   conjuring: 0,
   swings: 0,
+  blow: null,
+  chain: 0,
+  chainLeft: 0,
   isHigh: false,
   isQuick: false,
   charge: 0,
@@ -200,6 +210,21 @@ export const readInput = (hero: Hero, input: Input) => {
 export const startMove = (hero: Hero, move: Move) => {
   hero.move = move
   hero.moveSteps = 0
+}
+
+/** How it attacks and dashes, if not as all do. */
+export const attackOf = ({ ownAttack }: Stats) =>
+  ownAttack ? allStyles()[ownAttack]?.attack : undefined
+export const dashOf = ({ ownDash }: Stats) =>
+  ownDash ? allStyles()[ownDash]?.dash : undefined
+
+/** Its stats as they are in the blow that it strikes just now. */
+export const blowStats = (
+  { move, blow, hasSlammed }: Hero,
+  stats: Stats,
+): Stats => {
+  const isStriking = move === "swing" || move === "plunge" || hasSlammed
+  return blow && isStriking ? { ...stats, ...blow } : stats
 }
 
 /** What it gets back by standing, or by bouncing. */
@@ -325,10 +350,12 @@ const tryDash = (hero: Hero, stats: Stats, events: GameEvent[]) => {
 
 /** Which part of a swing the hero is in, if it swings at all. */
 export const swingPhase = (
-  { move, moveSteps, isQuick }: Hero,
-  { windup, active, recovery, tipRecovery }: Stats,
+  hero: Hero,
+  stats: Stats,
 ): "windup" | "active" | "recovery" | null => {
+  const { move, moveSteps, isQuick } = hero
   if (move !== "swing") return null
+  const { windup, active, recovery, tipRecovery } = blowStats(hero, stats)
   if (moveSteps < windup) return "windup"
   if (moveSteps < windup + active) return "active"
   const rest = isQuick ? (tipRecovery ?? recovery) : recovery
@@ -336,8 +363,10 @@ export const swingPhase = (
 }
 
 /** Whether the blow is as strong as it gets by waiting. */
-export const isCharged = ({ charge }: Hero, { chargeSteps }: Stats) =>
-  chargeSteps > 0 && charge >= chargeSteps
+export const isCharged = (hero: Hero, stats: Stats) => {
+  const { chargeSteps } = blowStats(hero, stats)
+  return chargeSteps > 0 && hero.charge >= chargeSteps
+}
 
 /** Keeps a swing from its first cut while the key is held. */
 const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
@@ -350,27 +379,54 @@ const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   events.push({ type: "charged", x: hero.x, y: hero.y })
 }
 
-/** Swings, or plunges if it is in the air and down is held. */
-const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
-  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
-  if (!isWanted || hero.move !== "free") return
+/** Goes down with the weapon first. The blow says what is other than its stats. */
+export const startPlunge = ({ hero }: Moving, blow: Hero["blow"] = null) => {
   faceWay(hero)
   hero.attackWait = 0
   hero.struck = []
-  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
-    startMove(hero, "plunge")
-    return
-  }
-  if (hero.thrown) {
-    callBack(hero.thrown)
-    return
-  }
+  hero.blow = blow
+  startMove(hero, "plunge")
+}
+
+/** Swings. The blow says what is other than its stats this time. */
+export const startBlow = (
+  { hero, stats, events }: Moving,
+  blow: Hero["blow"] = null,
+) => {
+  faceWay(hero)
+  hero.attackWait = 0
+  hero.struck = []
+  hero.blow = blow
   hero.swings += 1
-  hero.isHigh = stats.goesHigh && hero.held.up
+  hero.isHigh = (blow?.goesHigh ?? stats.goesHigh) && hero.held.up
   hero.isQuick = false
   hero.charge = 0
   startMove(hero, "swing")
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
+}
+
+/** Swings, or plunges if it is in the air and down is held. */
+const tryAttack = (now: Moving) => {
+  const { hero, stats } = now
+  const own = attackOf(stats)
+  if (own) {
+    own.press(now)
+    return
+  }
+  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
+  if (!isWanted || hero.move !== "free") return
+  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
+    startPlunge(now)
+    return
+  }
+  if (hero.thrown) {
+    faceWay(hero)
+    hero.attackWait = 0
+    hero.struck = []
+    callBack(hero.thrown)
+    return
+  }
+  startBlow(now)
 }
 
 /** Whether the swing begins to cut again just now. */
@@ -398,7 +454,13 @@ const lunge = (hero: Hero, { lunge: speed }: Stats) => {
 export const isPlunging = ({ move, moveSteps }: Hero): boolean =>
   move === "plunge" && moveSteps > PLUNGE_WINDUP
 
-const dash = (hero: Hero, stats: Stats) => {
+const dash = (now: Moving) => {
+  const { hero, stats } = now
+  const own = dashOf(stats)
+  if (own) {
+    own.step(now)
+    return
+  }
   hero.vx = hero.facing * stats.dashSpeed
   hero.vy = 0
   if (hero.moveSteps < stats.dashSteps) return
@@ -406,15 +468,15 @@ const dash = (hero: Hero, stats: Stats) => {
   hero.vx = hero.facing * stats.speed
 }
 
-const MOVES: Record<
-  Exclude<Move, "knack">,
-  (hero: Hero, stats: Stats, grid: Grid, events: GameEvent[]) => void
-> = {
+const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
   dash,
-  hurt(hero) {
+  hurt({ hero }) {
     if (hero.moveSteps >= HURT_STEPS) startMove(hero, "free")
   },
-  swing(hero, stats, grid, events) {
+  swing(now) {
+    const { hero, grid, events } = now
+    attackOf(now.stats)?.during?.(now)
+    const stats = blowStats(hero, now.stats)
     holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
@@ -431,21 +493,25 @@ const MOVES: Record<
       // Only a new press calls back what has just been thrown.
       if (hero.thrown) hero.attackWait = 0
     }
-    tryAttack(hero, stats, events)
-    tryDash(hero, stats, events)
+    tryAttack(now)
+    tryDash(hero, now.stats, events)
   },
-  plunge(hero, stats, _, events) {
+  plunge(now) {
+    const { hero, events } = now
+    attackOf(now.stats)?.during?.(now)
+    const stats = blowStats(hero, now.stats)
     run(hero, stats, stats.speed * PLUNGE_STEERING)
     // A little up first, which shows what is coming.
     hero.vy = isPlunging(hero) ? PLUNGE_SPEED : -1
-    tryDash(hero, stats, events)
+    tryDash(hero, now.stats, events)
   },
-  free(hero, stats, grid, events) {
+  free(now) {
+    const { hero, stats, grid, events } = now
     faceWay(hero)
     run(hero, stats, stats.speed)
     jump(hero, stats, grid, events)
     cutJump(hero)
-    tryAttack(hero, stats, events)
+    tryAttack(now)
     tryDash(hero, stats, events)
   },
 }
@@ -489,7 +555,8 @@ export const stand = (
 
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
-  if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
+  const isHeld = hero.move === "dash" && !dashOf(stats)?.falls
+  if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
   if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
@@ -523,9 +590,11 @@ export const stepHero = (
     hero.streakLeft = countDown(hero.streakLeft)
   }
   if (hero.streakLeft === 0) hero.streak = 0
+  hero.chainLeft = countDown(hero.chainLeft)
+  if (hero.chainLeft === 0) hero.chain = 0
   tell("step")
   if (hero.move === "knack") tell("move")
-  else MOVES[hero.move](hero, stats, grid, events)
+  else MOVES[hero.move]({ hero, stats, grid, events })
   const wasGrounded = hero.isGrounded
   move(hero, grid, stats, events)
   if (hero.isGrounded && !wasGrounded) tell("landed")

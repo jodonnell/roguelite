@@ -1,5 +1,6 @@
 import { overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
@@ -11,6 +12,8 @@ const REACH = 430
 const HIGH = 150
 const FLAME = 1.1
 const FLAME_STEPS = 18
+
+const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
 
 /** How far it is this way until a wall, or its whole reach. */
 const openAhead = (run: Run): number => {
@@ -41,21 +44,21 @@ export const dragonsLeftovers: Find = {
       putThing(run, {
         find: "dragonsLeftovers",
         ...heroMiddle(run),
-        lasts: run.stats.windup + FLAME_STEPS,
+        lasts: windupOf(run) + FLAME_STEPS,
       })
     },
   },
   move(run, flame) {
-    if (flame.age > run.stats.windup) return
+    if (flame.age > windupOf(run)) return
     // It comes with the blow, and until then only smolders. That can be held back.
     const { move, moveSteps } = run.hero
-    if (move === "swing" && moveSteps < run.stats.windup) {
-      flame.age = Math.min(flame.age, run.stats.windup - 1)
+    if (move === "swing" && moveSteps < windupOf(run)) {
+      flame.age = Math.min(flame.age, windupOf(run) - 1)
     }
     const { x, y } = heroMiddle(run)
     flame.x = x
     flame.y = y
-    if (flame.age < run.stats.windup) return
+    if (flame.age < windupOf(run)) return
     flame.facing = run.hero.facing
     flame.reach = openAhead(run)
     const end = x + flame.facing * flame.reach
