@@ -42,6 +42,7 @@ import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { chase } from "./chase"
 import { candleFilms } from "./candles"
+import { bargainScenes } from "./bargains"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
 import { quirkScenes } from "./quirks"
@@ -1230,6 +1231,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...bargainScenes,
   ...thornScenes,
   ...moveFilms,
   ...filmsOfBell({ inRoom, alone, put }),
