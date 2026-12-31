@@ -97,6 +97,7 @@ import { greatButton } from "./greatButton"
 import { greatCoin } from "./greatCoin"
 import { greatCake } from "./greatCake"
 import { greatDoor } from "./greatDoor"
+import { greatRecord } from "./greatRecord"
 
 const everything = () =>
   ({
@@ -148,6 +149,7 @@ const everything = () =>
     doorstop,
     drawer,
     fuse,
+    greatRecord,
     ham: dangler,
     drum,
     flatIron,

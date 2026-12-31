@@ -58,6 +58,7 @@ import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
 import { foesBell } from "./foesBell"
+import { greatRecord } from "./greatRecord"
 import { greatWindow } from "./greatWindow"
 import { keepsake } from "./keepsake"
 import { keyhole } from "./keyhole"
@@ -159,6 +160,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   drawer,
   farDoor,
   foesBell,
+  greatRecord,
   greatWindow,
   fuse,
   ham,
