@@ -60,9 +60,11 @@ export const startRun = ({
       trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
-  built.forEach((room, i) =>
-    addCompany(keeper, room, plans[i], castle.rooms[i].away),
-  )
+  built.forEach((room, i) => {
+    const { template, away } = castle.rooms[i]
+    const isCrowded = rooms[template].kind === "trap"
+    addCompany(keeper, room, plans[i], { away, isCrowded })
+  })
   const run: Run = {
     random: keeper.random,
     step: 0,

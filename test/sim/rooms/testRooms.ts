@@ -22,22 +22,46 @@ import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
   type Kind,
-  type Picture,
   type Plan,
   readPicture,
   type RoomTemplate,
+  trapsOf,
   isSameScreen,
   screenAt,
 } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { createTraps, trapKind } from "@/src/sim/stepTraps"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 
-/** A room with all of its doors open. */
-const openPlan = (picture: Picture): Plan => {
-  const plan = readPicture(picture)
-  return { ...plan, grid: gridWith(plan, plan.doors) }
+/** A room with all of its doors open. The panes of its traps are all there. */
+const openPlan = (template: RoomTemplate): Plan => {
+  const plan = readPicture(template)
+  const grid = gridWith(plan, plan.doors)
+  const laid = grid.map((cells) => [...cells])
+  createTraps(trapsOf(template), laid)
+  // They come back by themselves, so they aren't left out as other leaves are.
+  const cells = grid.map((row, at) =>
+    row.map((cell, i) =>
+      cell !== laid[at][i] && laid[at][i] === "leaf" ? "platform" : cell,
+    ),
+  )
+  return { ...plan, grid: cells }
+}
+/** The room in each state that one of its traps can be in, with the others at rest. */
+const statesOf = (template: RoomTemplate): Plan[] => {
+  const plan = openPlan(template)
+  return createTraps(
+    trapsOf(template),
+    plan.grid.map((cells) => [...cells]),
+  )
+    .flatMap((trap) => trapKind(trap.kind).states?.(trap) ?? [])
+    .map((lay) => {
+      const grid = plan.grid.map((cells) => [...cells])
+      lay(grid)
+      return { ...plan, grid }
+    })
 }
 /** The numbers of its doors, and what a failure is to say of one. */
 const doorsOf = ({ doors }: Plan) => doors.map((_, door) => door)
@@ -286,6 +310,20 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         expect([...reached], `from the ${nameOf(plan, door)}`).toEqual(
           expect.arrayContaining(others),
         )
+      }
+    })
+
+    it("has every door in reach whatever its traps are doing", () => {
+      for (const state of statesOf(template)) {
+        const doors = doorsOf(state)
+        const { search: now } = createSearch(state, furniture)
+        for (const door of doors) {
+          const { reached } = now(standAt(state, door))
+          const others = doors.filter((other) => other !== door)
+          expect([...reached], `from the ${nameOf(state, door)}`).toEqual(
+            expect.arrayContaining(others),
+          )
+        }
       }
     })
 

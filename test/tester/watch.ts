@@ -1,6 +1,7 @@
 import { type Body, boxOf } from "@/src/sim/body"
 import { CELL, cellAt, type Grid, slantsIn } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import type { TrapAct } from "@/src/sim/traps/trap"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -14,6 +15,12 @@ const LONGEST_SHOT = 10 * 60
 const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
+
+/** What a trap pays: for each heap under a rug, and for the song of a choir. */
+const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
+  prize: 22,
+  solved: 120,
+}
 
 const isInWall = (body: Body, grid: Grid) => {
   const { left, right, ...box } = boxOf(body)
@@ -75,6 +82,7 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, PROPS[event.prop].gold)
       }
+      if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
     }
     const now = goldOf(run)
     if (now !== gold) tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
