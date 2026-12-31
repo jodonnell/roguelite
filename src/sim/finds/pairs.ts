@@ -57,6 +57,22 @@ export const pairs: readonly Pair[] = [
     both: ["purseWithTeeth", "gandersCough"],
     line: "The purse lays an egg with every third bite.",
   },
+  {
+    both: ["movingGhost", "pottersApology"],
+    line: "Every foe leaves a jar, and every jar calls the ghost.",
+  },
+  {
+    both: ["cheatingRacket", "librariansShush"],
+    line: "Shots that are hushed fly back at them.",
+  },
+  {
+    both: ["movingGhost", "moonInABucket"],
+    line: "Whoever is hit by a chair floats up as well.",
+  },
+  {
+    both: ["jamJarEcho", "librariansShush"],
+    line: "A spell lets the echoes out too.",
+  },
 ]
 
 /** What a find makes together with one of these, if it does. */

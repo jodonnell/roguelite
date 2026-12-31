@@ -1,6 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
-import { foesNear, heroMiddle, hit, mightOf, save, tell } from "./harm"
+import { foesNear, hasFind, heroMiddle, hit, mightOf, save, tell } from "./harm"
 import { isKnackUsed } from "./knackUse"
 
 /** What is kept of each blow, and how many plain ones there is room for. */
@@ -37,6 +37,9 @@ export const jamJarEcho: Find = {
     },
     knack(run, event) {
       if (isKnackUsed(event)) letOut(run)
+    },
+    spell(run, { deed }) {
+      if (deed === "cast" && hasFind(run, "librariansShush")) letOut(run)
     },
   },
   count: (run) => Math.round(fullness(run)),

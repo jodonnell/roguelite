@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import { findOf, type FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
+import { giveFind } from "@/src/sim/finds/bag"
+import { createPiece } from "@/src/sim/furniture/piece"
+import { APART, BELL_HEIGHT } from "@/src/sim/furniture/twinBells"
+import { hitProp } from "@/src/sim/hits"
 import { createKnack } from "@/src/sim/knack"
+import { launch } from "@/src/sim/shots"
 import { spillCake } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
@@ -173,6 +178,67 @@ describe("the echo in a jam jar", () => {
     swing(run)
     foe.x = run.hero.x + 900
     expect(ring(run)).toBe(0)
+  })
+})
+
+describe("the librarian's shush", () => {
+  it("brings a spell for whoever has none, and leaves one that is there", () => {
+    const run = fieldWith([])
+    run.spell = null
+    giveFind(run, "librariansShush")
+    const names = [run.spell].map((spell: Run["spell"]) => spell?.name)
+    expect(names).not.toContain(undefined)
+    expect(run.unread).not.toContain(names[0])
+
+    const other = fieldWith([])
+    other.spell = { name: "encore", effort: 3 }
+    giveFind(other, "librariansShush")
+    expect(other.spell).toEqual({ name: "encore", effort: 3 })
+  })
+
+  it("has all be still when a spell is cast, and drops their shots", () => {
+    const run = fieldWith(["librariansShush"])
+    run.spell = { name: "springCabbage", effort: 1000 }
+    const foe = putFoe(run, 400, { isStill: false })
+    const boss = putFoe(run, -400, { kind: "moonbob" })
+    const shot = { size: 30, damage: 10, gravity: 0, vx: -1, vy: 0 }
+    const { x, y } = run.hero
+    launch(run, { look: "blot", x: x + 300, y: y - 300, ...shot })
+    play(run, { conjure: true }, 2)
+    expect(foe.heldSteps).toBeGreaterThan(boss.heldSteps)
+    expect(boss.heldSteps).toBeGreaterThan(0)
+    expect(run.shots.filter(({ isFriendly }) => !isFriendly)).toHaveLength(0)
+    playUntil(run, () => foe.heldSteps === 0)
+  })
+})
+
+describe("a ghost in the removal trade", () => {
+  it("throws chairs when furniture is struck", () => {
+    const run = fieldWith(["movingGhost"])
+    const { x, y } = run.hero
+    run.rooms[run.at].pieces.push(
+      createPiece("twinBells", 900, x + APART, y - BELL_HEIGHT),
+    )
+    const foe = putFoe(run, 500)
+    run.events = []
+    swing(run)
+    playUntil(run, () => lossOf(foe) > 0, {}, 200)
+  })
+
+  it("comes when a jar breaks, but not if nobody is there", () => {
+    const run = fieldWith(["movingGhost"])
+    putJar(run, 100)
+    swing(run)
+    play(run, {}, 5)
+    expect(run.finds.things).toHaveLength(0)
+    const foe = putFoe(run, -400)
+    putJar(run, 100)
+    hitProp(run, run.rooms[run.at].props[0])
+    putJar(run, 100)
+    swing(run)
+    playUntil(run, () => lossOf(foe) > 0, {}, 100)
+    play(run, {}, 100)
+    expect(run.finds.things).toHaveLength(0)
   })
 })
 

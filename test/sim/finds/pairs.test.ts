@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { findNames, type FindName, findOf } from "@/src/sim/finds"
 import { pairOf, pairs } from "@/src/sim/finds/pairs"
 import { STEAM_REACH } from "@/src/sim/finds/quarrelsomeKettle"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -190,5 +191,46 @@ describe("pairs that do something wonderful", () => {
       {},
       400,
     )
+  })
+
+  it("send hushed shots back", () => {
+    const run = fieldWith(["cheatingRacket", "librariansShush"])
+    run.spell = { name: "springCabbage", effort: 1000 }
+    const foe = putFoe(run, 500)
+    const { x, y } = run.hero
+    const flight = { size: 30, damage: 10, gravity: 0, vx: -1, vy: 0 }
+    launch(run, { look: "blot", x: x + 300, y: y - 60, ...flight })
+    play(run, { conjure: true }, 2)
+    expect(run.shots.every(({ isFriendly }) => isFriendly)).toBe(true)
+    playUntil(run, () => lossOf(foe) > 0)
+  })
+
+  it("have chairs make foes float", () => {
+    const run = fieldWith(["movingGhost", "moonInABucket"])
+    const foe = putFoe(run, 500, { isStill: false })
+    const { y } = foe
+    const jar = {
+      kind: "jar",
+      id: 7000,
+      x: run.hero.x + 90,
+      y,
+      hits: 1,
+    } as const
+    run.rooms[run.at].props.push(jar)
+    swing(run)
+    playUntil(run, () => foe.y < y - 100)
+  })
+
+  it("let the echoes out with a spell", () => {
+    const run = fieldWith(["jamJarEcho", "librariansShush"])
+    run.spell = { name: "springCabbage", effort: 1000 }
+    putFoe(run, 100)
+    swing(run)
+    putFoe(run, -200)
+    const events = play(run, { conjure: true }, 2)
+    const echoes = events.filter(
+      (one) => one.type === "find" && one.find === "jamJarEcho",
+    )
+    expect(echoes).toHaveLength(1)
   })
 })

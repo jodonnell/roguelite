@@ -1,6 +1,7 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { FLOUR_PACE, isShotInFlour } from "./flour"
+import { serveBack } from "./finds/cheatingRacket"
 import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
@@ -50,8 +51,8 @@ export const cutShots = (run: Run, box: Box) => {
     if (canScoop(run, shot)) {
       run.shots = run.shots.filter((other) => other !== shot)
       fillLadle(run, run.stats.ladleful)
-    } else if (!UNCUT.includes(shot.look) && !sendBack(run, shot))
-      burst(run, shot)
+    } else if (UNCUT.includes(shot.look)) continue
+    else if (!serveBack(run, shot) && !sendBack(run, shot)) burst(run, shot)
   }
 }
 
