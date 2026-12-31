@@ -87,7 +87,8 @@ All have a plain sound. What I would like to hear:
 - **Rules:** `castle.ts`, `company.ts`, `siege.ts`, `stands.ts`, `lecterns.ts`, `heirs.ts`, `finds/offers.ts`, `finds/seller.ts` and
   `pairs/stepPairs.ts` ask the almanac. `run.ts` knows how many have gone and what was left. `legacy.ts` keeps the weapon of each heir.
 - **A mistake in `pairs/airMail.ts`:** a book could fetch a pot into a wall.
-- **Drawing:** `room.ts` can prepare a room, `roomName.ts` skips the first rooms, `hud.ts` hides the map, `coach.ts` lost its first keys,
+- **Drawing:** `room.ts` can prepare a room, `roomName.ts` skips the first rooms, `hud.ts` hides the map, `coach.ts` lost its first keys
+  and tells of the dash before the knack,
   `moves.ts` and `nightfall.ts` know the sweep, `heirs.ts` has the star.
 - **Sound:** cues for the tolls, and plain sounds in `play.ts`.
 - **Tests:** browser tests start with an old family (`e2e/oldFamily.ts`). The tester enters rooms from the side of the start.
