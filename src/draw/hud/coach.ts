@@ -75,6 +75,8 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
   let place = PLACES[0]
+  /** A room was entered, and the best place is looked for again. */
+  let isAnew = true
   let isDown = false
   let drops = 0
 
@@ -106,6 +108,7 @@ export const createCoach = (): Coach => {
       if (from?.run !== run) from = { run, x: run.hero.x }
       if (Math.abs(run.hero.x - from.x) > WALKED) done.add("move")
       const hasLeft = run.events.some(({ type }) => type === "room")
+      if (hasLeft) isAnew = true
       if (hasLeft && isDown && !run.hero.isGrounded) drops += 1
       isDown = isAtWayDown(run, openWays(run))
       for (const { type } of run.events) {
@@ -123,7 +126,9 @@ export const createCoach = (): Coach => {
       const ways = openWays(screen.run)
       const isFree = (one: typeof place) =>
         isClear(boxAt(one, REACH), ways, seen)
-      const next = isFree(place) ? place : (PLACES.find(isFree) ?? place)
+      const next =
+        isFree(place) && !isAnew ? place : (PLACES.find(isFree) ?? place)
+      isAnew &&= next !== place
       const isSame = now === shown && next === place
       // The old ones go before the new ones come.
       const way = isSame && wanted.length > 0 ? 4 : -7
