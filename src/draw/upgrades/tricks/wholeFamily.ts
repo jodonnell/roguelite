@@ -63,8 +63,19 @@ const createFrame = (who: number) => {
   return { view, figure, inside, mask }
 }
 
-/** From the foe to the middle of the frame. */
-const ASIDE = 190
+/**
+ * They hang over the foe, as on a wall, so that it is still seen what that is up
+ * to: from its middle to theirs, in two rows.
+ */
+const PLACES = [
+  { x: -100, y: -240 },
+  { x: 60, y: -300 },
+  { x: -30, y: -430 },
+  { x: 200, y: -220 },
+  { x: -250, y: -330 },
+  { x: 130, y: -470 },
+  { x: -180, y: -500 },
+]
 
 export const createWholeFamily = (): TrickView => {
   const before = new Container()
@@ -74,7 +85,7 @@ export const createWholeFamily = (): TrickView => {
     draw({ run, alpha, over }) {
       const { frames } = framesOf(run)
       for (const { view } of shown.values()) view.visible = false
-      for (const { who, x, y, side, age: steps } of frames) {
+      for (const { who, x, y, age: steps } of frames) {
         const age = steps + alpha
         if (age < 0) continue
         let one = shown.get(who)
@@ -87,18 +98,21 @@ export const createWholeFamily = (): TrickView => {
         const comes = smooth(age / 9)
         const goes = smooth((FRAME_LASTS - age) / 10)
         view.visible = true
-        view.position.set(x + side * ASIDE, y - 24)
-        view.scale.set(comes * goes * 0.95 + 0.001)
-        view.rotation = side * (0.07 + (1 - comes) * 0.5)
+        const place = PLACES[who % PLACES.length]
+        const lean = place.x < 0 ? -1 : 1
+        view.position.set(x + place.x, y + place.y)
+        view.scale.set(comes * goes * 0.85 + 0.001)
+        view.rotation = lean * (0.05 + (1 - comes) * 0.5)
         // Whoever is in it draws back, and then leans out of it to strike.
         const back = smooth((age - 9) / 12) * (age < STEPS_OUT - 3 ? 1 : 0)
         const out = smooth((age - STEPS_OUT + 3) / 3) * smooth((46 - age) / 10)
         const isOut = out > 0
         inside.mask = isOut ? null : mask
         mask.visible = !isOut
-        figure.scale.x = -side
-        figure.x = side * (back * 12 - out * 86)
-        figure.rotation = side * (back * 0.14 - out * 0.3)
+        figure.scale.x = -lean
+        figure.x = lean * (back * 12 - out * 60)
+        figure.y = 74 + out * 96
+        figure.rotation = lean * (back * 0.14 - out * 0.35)
         if (!isOut || age > STEPS_OUT + 8) continue
         // What it swings is seen as one bright cut across the foe.
         const long = 110 * (1 - (age - STEPS_OUT) / 9)

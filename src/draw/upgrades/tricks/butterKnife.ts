@@ -81,6 +81,8 @@ export const createButterKnife = (): TrickView => {
       // It trembles as it stands there, and then goes, or scrapes along.
       const since = age - KNIFE_FALLS
       const shaken = Math.exp(-since / 5)
+      // What it stands before is seen through it.
+      const clear = 1 - 0.45 * Math.min(1, Math.max(0, since - 7) / 6)
       glass.position.set(at.x, at.y + 6)
       glass.scale.set(1 + 0.1 * shaken, 1 - 0.12 * shaken)
       glass.rotation = Math.sin(since * 1.9) * 0.05 * shaken
@@ -88,8 +90,8 @@ export const createButterKnife = (): TrickView => {
       if (level > 2) {
         glass.rotation +=
           falling.way * 0.22 * Math.min(1, Math.max(0, goes) / 6)
-        glass.alpha = Math.min(1, Math.max(0, (34 - goes) / 8))
-      } else glass.alpha = Math.min(1, Math.max(0, -goes / 8))
+        glass.alpha = clear * Math.min(1, Math.max(0, (34 - goes) / 8))
+      } else glass.alpha = clear * Math.min(1, Math.max(0, -goes / 8))
     },
   }
 }

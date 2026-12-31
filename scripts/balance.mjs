@@ -519,7 +519,7 @@ if (isWanted("upgrades")) {
 }
 
 if (isWanted("hen")) {
-  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+  const jobs = Array.from({ length: Math.ceil(8 * times) }, (_, i) => ({
     kind: "hen",
     seed: 100 + i * 104729,
     level: "decent",
@@ -571,7 +571,7 @@ if (isWanted("finds")) {
 }
 
 if (isWanted("candles")) {
-  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+  const jobs = Array.from({ length: Math.ceil(8 * times) }, (_, i) => ({
     kind: "candles",
     seed: 100 + i * 104729,
     level: "decent",

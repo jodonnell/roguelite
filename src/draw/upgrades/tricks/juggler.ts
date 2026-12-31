@@ -7,18 +7,18 @@ import type { TrickView } from "./look"
 
 /** Each way to hit has a color of its own. */
 const COLORS: Readonly<Record<Way, readonly string[]>> = {
-  swing: ["#ffd45a", "#fff2b8"],
+  swing: ["#ffd45a", "#fff8d0"],
   plunge: ["#7ac0ff", "#d4ecff"],
   knack: ["#f48ae0", "#ffd0f4"],
   shot: ["#8ce89a", "#dcffe0"],
 }
 const ball = (colors: readonly string[]): Glass => [
   {
-    points: ellipse(0, 0, 15, 15, 18),
+    points: ellipse(0, 0, 21, 21, 20),
     colors,
-    light: 1.35,
+    light: 1.15,
     outer: 4.5,
-    cut: (x, y) => (Math.abs(x + y * 0.4) < 5 ? 1 : 0),
+    cut: (x, y) => (Math.abs(x + y * 0.4) < 6 ? 1 : 0),
   },
 ]
 /** How long one ball is in the air, how high and how wide it goes. */

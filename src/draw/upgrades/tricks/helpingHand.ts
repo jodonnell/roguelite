@@ -15,15 +15,22 @@ const SKIN = ["#e88ad8", "#f4a6e6", "#d272c4"]
 const CUFF = ["#ffd45a", "#ffe48c"]
 const SLEEVE = ["#5a48b4", "#6a58c8", "#4a3a9c"]
 
-/** It comes from the left, with its palm to the front, and stands at 0, 0. */
-const hand: Glass = [
+/** A length of the sleeve. As many of them as it takes go on to the left. */
+const LENGTH = 512
+const sleeve: Glass = [
   {
-    points: [-760, -150, -210, -176, -196, -40, -760, -58],
+    points: [-LENGTH, -164, 0, -164, 0, -48, -LENGTH, -48],
     colors: SLEEVE,
     light: 0.95,
+    isSharp: true,
     outer: 6,
-    cut: (x) => Math.floor((x + 900) / 128),
+    cut: (x) => Math.floor((x + LENGTH * 2) / 128),
   },
+]
+const LENGTHS = 5
+
+/** It comes from the left, with its palm to the front, and stands at 0, 0. */
+const hand: Glass = [
   ...(
     [
       [-34, -128, -58, -238, 20],
@@ -68,7 +75,12 @@ const hand: Glass = [
 ]
 
 export const createHelpingHand = (): TrickView => {
-  const { view: glass } = createPart(hand)
+  const arm = Array.from({ length: LENGTHS }, (_, i) => {
+    const { view } = createPart(sleeve)
+    view.x = -196 - i * (LENGTH - 3)
+    return view
+  })
+  const glass = new Container({ children: [...arm, createPart(hand).view] })
   const before = new Container({ children: [glass] })
   return {
     before,
