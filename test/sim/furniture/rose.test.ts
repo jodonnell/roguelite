@@ -59,5 +59,8 @@ describe("the rose in the courtyard", () => {
     strikeBud(run, 1)
     playUntil(run, () => flower?.state === "open")
     expect(loot.length).toBeGreaterThan(0)
+    // Whoever watches is told in the same step.
+    const told = run.events.filter(({ type }) => type === "furniture")
+    expect(told).toContainEqual(expect.objectContaining({ what: "spills" }))
   })
 })

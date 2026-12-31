@@ -107,3 +107,7 @@ export const createPurse = (x: number, y: number, size: number): Purse => {
     },
   }
 }
+
+/** Told where a browser doesn't let the game close itself. */
+export const HOW_TO_CLOSE =
+  "The browser keeps this window open. Close it with Alt+F4, or Cmd+Q on a Mac."

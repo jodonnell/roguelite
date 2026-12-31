@@ -27,6 +27,7 @@ const FIRST: Readonly<Record<Action, Bound>> = {
   // Shift comes last: pressed five times, it brings up a question from Windows.
   dash: { keys: ["KeyC", "KeyL", "ShiftLeft"], pad: ["Pad1", "Pad5", "Pad7"] },
   spell: { keys: ["KeyV", "KeyI"], pad: ["Pad3"] },
+  conjure: { keys: ["KeyF", "KeyO"], pad: ["Pad4", "Pad6"] },
   pause: { keys: ["KeyP"], pad: [] },
   mute: { keys: ["KeyM"], pad: [] },
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },

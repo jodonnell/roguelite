@@ -15,6 +15,7 @@ import {
   supperBell,
   weddingBells,
 } from "./dangler"
+import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -67,6 +68,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   cheese,
   chime,
   deskBell,
+  cork,
   diary,
   doorstop,
   drawer,

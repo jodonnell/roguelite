@@ -1,6 +1,6 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import {
   type Cell,
@@ -53,7 +53,7 @@ const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 /** Cells that come and go are drawn elsewhere, and are empty here. */
 const lasting = (grid: Grid, { pieces }: Room): Grid => {
   const stones = pieces.flatMap((piece) => {
-    const kind: FurnitureKind = furniture[piece.kind]
+    const kind: FurnitureKind = allFurniture()[piece.kind]
     return kind.stones?.(piece) ?? []
   })
   return grid.map((cells, row) =>

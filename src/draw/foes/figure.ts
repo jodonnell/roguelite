@@ -89,6 +89,8 @@ type FoePose = Readonly<{
  */
 export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
+  /** The parts that a thief takes, and that it is without for a while. */
+  trick?: readonly string[]
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -375,6 +377,8 @@ export type FoeFigure = Readonly<{
   /** One of many small hits lights it up for a shorter time. */
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
+  /** Whether it is without its trick now. */
+  strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
@@ -556,6 +560,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
+    strip(isBare) {
+      for (const name of glass.trick ?? []) known[name].view.visible = !isBare
+    },
     draw(foe, given) {
       if (!facing) step(foe, false)
       const alpha = isStill ? 1 : given
@@ -610,7 +617,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // What hangs on something comes off before that does.
       wrecks = joints
         .toReversed()
-        .filter(({ part }) => part.glass ?? part.looks)
+        .filter(({ part, view: own }) => {
+          return own.visible && (part.glass ?? part.looks)
+        })
         .filter(({ part }) => !part.isLost)
         .map((joint) => {
           const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })

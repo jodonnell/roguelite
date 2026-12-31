@@ -1,7 +1,7 @@
 import type { Box } from "./body"
 import { isClear, overlaps } from "./body"
 import { CELL } from "./grid"
-import { furniture, type FurnitureName } from "./furniture"
+import { allFurniture, type FurnitureName } from "./furniture"
 import {
   type FurnitureKind,
   holdPiece,
@@ -11,7 +11,7 @@ import {
 import { PLUNGE_SPEED, stand } from "./hero"
 import type { Run } from "./state"
 
-const furnitureOf = (kind: FurnitureName): FurnitureKind => furniture[kind]
+const furnitureOf = (kind: FurnitureName): FurnitureKind => allFurniture()[kind]
 
 /** A foot is on a ledge if it is no further from it than this. */
 const TINY = 0.5
@@ -73,13 +73,18 @@ export const stepFurniture = (run: Run): { x: number; y: number } => {
   return ride
 }
 
-/** Holds a hero that has come down on a ledge in this step. */
+/**
+ * Holds a hero that has come down on a ledge in this step. Tells whether it was in
+ * the air until then.
+ */
 export const holdOnLedges = (
   run: Run,
   wasGrounded: boolean,
   ride: Readonly<{ x: number; y: number }>,
-) => {
+): boolean => {
   const { hero, stats, events } = run
+  // The floor may have caught it already.
+  const isInAir = !hero.isGrounded
   const under = ledgesOf(run)
     .filter(
       (ledge) =>
@@ -103,6 +108,7 @@ export const holdOnLedges = (
   // It is seen to go along all the way.
   hero.wasX -= ride.x
   hero.wasY -= ride.y
+  return !!under && isInAir && !wasGrounded
 }
 
 /** Strikes the pieces that a blow meets, each only once. Tells whether any was. */

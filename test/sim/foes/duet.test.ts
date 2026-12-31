@@ -419,9 +419,9 @@ describe("the two as one", () => {
     const seen = new Set<unknown>()
     let landed = 0
     playUntil(run, () => pairOf(run)[0].mood === "strike")
-    // What they do next is for another test.
-    const isNext = () => pairOf(run).some(({ mood }) => mood === "windup")
-    for (let i = 0; i < 300 && !isNext(); i += 1) {
+    // What they begin after it is another attack, which asks for something else.
+    const isOver = () => pairOf(run).some(({ mood }) => mood === "windup")
+    for (let i = 0; i < 300 && !isOver(); i += 1) {
       const next = run.shots.find(
         (shot) => shot.vx < 0 && Math.abs(shot.x - run.hero.x) < 2.6 * CELL,
       )
@@ -629,5 +629,58 @@ describe("the one that is left", () => {
     }
     expect(heights.size).toBe(2)
     expect(isUnhurt(run)).toBe(true)
+  })
+})
+
+describe("the pair, when one of them is stunned", () => {
+  /** Whether both begin something again, whatever has come between. */
+  const goOn = (run: Run) => {
+    const begun = new Set<string>()
+    const were = new Map(pairOf(run).map((foe) => [foe, foe.mood]))
+    watch(run, 1800, () => {
+      for (const foe of pairOf(run)) {
+        const isNew = foe.mood === "windup" && were.get(foe) !== "windup"
+        if (isNew) begun.add(foe.kind)
+        were.set(foe, foe.mood)
+      }
+    })
+    expect(begun).toEqual(new Set(["huffkin", "treble"]))
+  }
+
+  it.each(["huffkin", "treble"] as const)(
+    "goes on if a chord of %s is cut off",
+    (kind) => {
+      const run = inFight()
+      const isPlaying = () =>
+        pairOf(run).every(
+          (foe) => `${foe.attack} ${foe.mood}` === "chord strike",
+        )
+      for (let i = 0; i < 3000 && !isPlaying(); i += 1) watch(run, 1)
+      expect(isPlaying()).toBe(true)
+      Object.assign(get(run, kind), {
+        mood: "rest",
+        moodSteps: 0,
+        stunSteps: 28,
+      })
+      goOn(run)
+    },
+  )
+
+  it.each([
+    ["huffkin", "chord"],
+    ["treble", "chord"],
+    ["huffkin", "skylark"],
+    ["treble", "skylark"],
+  ] as const)("goes on if %s comes late to a %s", (kind, attack) => {
+    const run = inFight()
+    for (const foe of pairOf(run)) {
+      Object.assign(foe, { mood: "idle", moodSteps: 0, attack: `to ${attack}` })
+    }
+    const late = get(run, kind)
+    const [a, b] = pairOf(run)
+    // Stunned just before both are there, so that only the other one is.
+    for (let i = 0; i < 600 && Math.abs(a.x - b.x) > 140; i += 1) watch(run, 1)
+    late.stunSteps = 28
+    goOn(run)
   })
 })
