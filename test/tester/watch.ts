@@ -305,7 +305,9 @@ export const watch = (run: Run) => {
       (run.finds.has.includes("bottledSunset") ? paid(run, room, felled) : 0) +
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
-    if (now > gold + extra && !hadCards) tell("gold out of nothing")
+    // With other things on, the hero's share of gold is another one at once.
+    const isAnother = run.events.some(({ type }) => type === "pieceWorn")
+    if (now > gold + extra && !hadCards && !isAnother) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
     copies = run.rooms[run.at].foes.flatMap(({ isCopy, id }) =>
