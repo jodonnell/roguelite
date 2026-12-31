@@ -17,7 +17,9 @@ Nobody got stuck on a page, and every hero can beat both new lords.
 5. **A foe thrown by the angler while a spell held it** gained speed all the while, went into the floor and left its coins there.
 6. **The witch sank into a slope** that she blinked to by a hair too low.
 7. **A boot of "Left and Right" hung in a ledge** for good under a low ceiling, or put its head into the stone.
-8. **A crowned foe came in with its head in a slanting ceiling** (the Desk of Last Reminders).
+8. **A Moonbob swung into the rock and jumped through the wall.** In the place of another foe it could hang on far too long a rod. Now it only
+   hangs where its whole swing is free.
+9. **A crowned foe came in with its head in a slanting ceiling** (the Desk of Last Reminders).
 
 ### What the testers do now
 
@@ -28,7 +30,8 @@ Nobody got stuck on a page, and every hero can beat both new lords.
 
 ### What was tried and holds
 
-- Some 2,000 long runs and thousands of fights with the lords. The last 300 runs and all the fights after the last merge found nothing.
+- Some 2,000 long runs and thousands of fights with the lords. The last 290 runs and several hundred fights, on nearly the newest main,
+  found only the ladle (see below).
 - The expert with every hero, at 3,000 health: the Hundredwight falls in 21 to 73 seconds, the Stenotaph in 84 to 142. This was before the last merge.
 - Falling and winning in the same step, with each find, quirk and upgrade and every hero: a run is one or the other, never both.
 - 180 families through all pages by the rules, and 14 in the real browser, by keys or by a made-up gamepad: no error of the game's own, and no dead
@@ -36,6 +39,10 @@ Nobody got stuck on a page, and every hero can beat both new lords.
 
 ### Left
 
+- **The Soup Ladle isn't light in a blow that a hero strikes in its own way.** The guard's third blow with an empty ladle takes 42 steps, where the
+  ladle's own times say 28; the sound goes by the short ones. `blowStats` in `hero.ts` is laid twice, and the second time the hero's blow undoes
+  what the ladle made of it. I left it, as mending it changes how long the heroes' blows last, and that isn't mine to change. To see it: the
+  bellguard with a ladle, three blows in a row.
 - **What pictures take grew from 680 MB to 1,140 MB over 372 rooms** and 28 runs, ever slower: 20 MB in the last 35 rooms. It was 790 last time, with fewer
   rooms and foes to draw. It levels off, but a small computer may not have that much. To see it: `Runtime.getHeapUsage`, `backingStorageSize`.
 - **Two texts of danger at once:** the first keeps the turn, so the line about the gates may never be read while a champion greets
@@ -52,7 +59,7 @@ what came with the last merge beyond its own tests, and music.
 
 ### Changed outside of my job
 
-`src/sim/`: `foes/hundredwight.ts`, `foes/stenotaph.ts`, `hidden/goIn.ts`, `weapons/ways/pancake.ts`, `heroes/knacks/warhorse.ts`, `heroes/knacks/angler.ts`,
+`src/sim/`: `foes/hundredwight.ts`, `foes/stenotaph.ts`, `foes/moonbob.ts`, `hidden/goIn.ts`, `weapons/ways/pancake.ts`, `heroes/knacks/warhorse.ts`, `heroes/knacks/angler.ts`,
 `heroes/knacks/garden/flower.ts`, `champions/lonesole.ts` and `champions/court.ts`, a few lines each, and `test/bot/`. One commit ("Give no crown
 to who would have the head in a slanting ceiling") fails its own test by a pixel; the next one puts that right. Nothing new is to be seen or heard, so there are no new pictures.
 
