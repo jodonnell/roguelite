@@ -18,7 +18,7 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
   take 60 for a test. They are begun first, and dealt out evenly. One long file can't be split over machines, so it needs
   several files, as the rooms, the soaks and the castles of the quirks have.
 - `npm run big-files`, a part of `check`: refuses files over 5 MB that a branch adds, in any of its commits.
-- `e2e/wholeRun.spec.ts` plays seed 5 up to the boss, and on to the next heir. It fails on any error in the console, a room
+- `e2e/castle.spec.ts` plays seed 5 up to the boss, and on to the next heir. It fails on any error in the console, a room
   that isn't seen, a door that doesn't lead out, a foe or boss that can't be beaten.
 
 ![Rooms of the whole run, lost and won](../shots/ci/what-the-smoke-test-sees.jpg)
@@ -68,6 +68,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
+| 4 | ROW4 |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -98,6 +99,49 @@ tester's files in one process, the long runs and the rooms in twice as many file
 **Gentle outside of GitHub:** on four cores, all unit tests keep 2.2 of them busy, and take 70 s instead of 45. On more cores
 it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
 draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
+
+### Round 4
+
+`main` had 6,629 tests, half as many again. The unit tests took 742 s of a processor here, twice as long as after round 3, and a
+run took 278 and 285 s at GitHub. Its processors are about 2.9 times slower than those here.
+
+| Seconds of a processor, here | Before | Now |
+| --- | --- | --- |
+| **All unit tests** | **742** | **470** |
+| The pair of bosses, all nine heroes | 104 | 49 |
+| The trap rooms without a hurt | 119 | 53 |
+| Every door | 70 | 30 |
+| The castles of the quirks | 111 | 62 |
+| The soaks | 83 | 52 |
+| The tricks of champions | 9 | 3 |
+
+- **Node loads the game itself.** Vite wraps each use of an import, and that cost a quarter of all long tests. It takes two lines in
+  `vite.config.ts`, and `test/setup/load.ts` to say where `@/` leads to. No test was changed for it. Vitest still calls this
+  experimental: if an update breaks it, take the two lines out, and all runs as before, only slower.
+- **The ways through a room**, which rooms, bots and walkers ask for, take half as long. The ledges of furniture were looked for in
+  each step, though nothing moves there. Three small changes in `src/sim/` go with it (`grid.ts`, `slopes.ts`,
+  `stepFurniture.ts`): fights, soaks and walks were the same step by step, before and after.
+- **The pair:** the bot weighs everything every 12 steps and not every 8, and still looks every 4 whether it is safe. It won 36
+  fights of 36 without a hit; before, it was hit in 3. Every 16, it is hit in 3 again.
+- **The soup well** took two light heroes 10 and 4 s, and takes 1 now, as the search is in more haste.
+- **Plain tests** that took 2 to 8 s at GitHub take 1.7 at most. They check the same: the dodger stops once a way is safe to the
+  end, the tollcrab is jumped over 4 times and not 50, and what the last wave brings is seen without playing those between.
+- **Dealing out:** one file took 154 s of the 164 that its machine was busy. It is two files now, the trap rooms are four, and every
+  door is three. `longFiles.ts` has true times, also for files that are long only by many quick tests.
+- **The browser halves** took 42 and 138 s, as the two longest tests ran at once on the same machine, and last. The run through the
+  castle took 78 s there and may take 90. Each machine begins with one of them now. Files go by the alphabet, so
+  `wholeRun` is called `castle` and `speed` is called `limits`.
+
+**Failed by chance.** Of the 20 runs that failed last, 13 met the limit of five seconds (`own`, `tollcrab`, `gates`, `siege`), and in
+7 a sound test failed. All tests were run five times, with both suites at once on four cores:
+
+- **Sound:** painting the glass left no time for the music. It isn't painted there now, nor where keys, mouse and the save are tried.
+- **A click that was made twice:** after a slow frame comes one without a step of the game. The test looked too soon, clicked again
+  and came a page too far. It failed once in the five rounds. Browser tests wait for a step now, by one helper, `e2e/press.ts`.
+- FIVE
+
+Tried and left alone: to give `stepRun` the stats without copying them changes what the doorward's toll does, and to keep the plans of
+rooms saves 1 ms for a castle.
 
 ### Round 3
 
