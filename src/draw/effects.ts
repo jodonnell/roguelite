@@ -8,6 +8,26 @@ import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import {
+  WHITE,
+  GOLD,
+  PAPER,
+  AIR,
+  MINT,
+  PRESENT,
+  RAIN,
+  HURT,
+  SOUP,
+  CAKE,
+  STONE,
+  PROP_COLORS,
+  SHOT_COLORS,
+  QUARREL,
+  chance,
+  middleOf,
+  bladeLightOf,
+  wayTo,
+} from "./effects/look"
 import { createPops } from "./effects/pops"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
@@ -19,7 +39,6 @@ import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { propGlass } from "./things/props"
-import { weaponLooks } from "./weapons"
 
 /*
  * What is only there to be felt: splinters, light, numbers and the shaking of the
@@ -60,47 +79,6 @@ const SHUT_AFTER = 22
 /** A room that is won shows its doors after the last blow was seen. */
 const DOORS_AFTER = 40
 const GLINT_EVERY = 50
-
-const WHITE = "#ffffff"
-const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
-const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
-const AIR = [WHITE, "#a9d8ff"]
-const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
-const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
-const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
-const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
-const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
-const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
-const STONE = ["#8f86c4", "#6a62a0", "#c99a35"]
-const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
-  jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
-  chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
-}
-
-const SHOT_COLORS = {
-  bell: GOLD,
-  blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
-  chip: ["#ffcf4a", "#e39a35"],
-  firefly: ["#d9ff7a", "#f4ffd0"],
-  groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
-  knell: GOLD,
-  puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
-  puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
-  quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
-  squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
-  soup: SOUP,
-  wave: GOLD,
-}
-
-const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
-const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
-/** The light of what the hero holds now. */
-const bladeLightOf = ({ heir, weapon }: Run) =>
-  (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight
-/** Which way something is thrown that goes to a side, and a little up. */
-const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
