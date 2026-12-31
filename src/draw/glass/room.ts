@@ -385,7 +385,7 @@ const hangPlatforms = ({ at, isSolid, stretches }: Cells): Chain[] =>
     },
   )
 
-const cutPlatforms = (sheet: Sheet, cells: Cells) => {
+const cutPlatforms = (sheet: Sheet, cells: Cells, areHung: boolean) => {
   const { isSolid, at } = cells
   for (const { from, to, row } of cells.stretches(
     (column, on) => at(column, on) === "platform",
@@ -394,7 +394,7 @@ const cutPlatforms = (sheet: Sheet, cells: Cells) => {
     const right = to * CELL
     const y = row * CELL
     const isFree = !isSolid(from - 1, row) && !isSolid(to, row)
-    if (isFree) {
+    if (isFree && areHung) {
       const middle = (left + right) / 2
       sheet.cut(
         [
@@ -561,7 +561,8 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
   character.back?.(sheet.cut, seed)
 
   cutDoors(sheet, cells)
-  const chains = hangPlatforms(cells)
+  const areHung = character.hasChains ?? true
+  const chains = areHung ? hangPlatforms(cells) : []
   const lamps =
     character.hasLamps === false
       ? []
@@ -574,7 +575,9 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
         )
   cutSpikes(sheet, cells)
   cutStone(sheet, cells, character.stone)
-  for (const { x, y, reach } of findRoses(cells)) {
+  for (const { x, y, reach } of (character.hasRoses ?? true)
+    ? findRoses(cells)
+    : []) {
     cutBlindRose({
       cut: sheet.cut,
       hues,
@@ -584,7 +587,7 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
       reach: reach * CELL,
     })
   }
-  cutPlatforms(sheet, cells)
+  cutPlatforms(sheet, cells, areHung)
   cutLips(sheet, cells)
   character.front?.(sheet.cut, seed)
 
