@@ -19,7 +19,7 @@ const PANED = 4
 const SMALL = 3
 const MANY_ROOMS = 12
 /** There are never fewer than this, even if two have to share a room. */
-export const FEWEST = 5
+export const FEWEST = 4
 export const MOST = PANED + SMALL + 1
 /** So many of those with panes take a while: they lead elsewhere, or have to be thought about. */
 export const LARGE: readonly SecretName[] = [

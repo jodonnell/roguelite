@@ -13,6 +13,7 @@ import { arrive } from "@/src/sim/hidden/goIn"
 import { createLore, TOYS } from "@/src/sim/hidden/lore"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
+import { parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import { offerWeapon, takeWeapon } from "@/src/sim/stands"
@@ -139,6 +140,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (!known) run.hero.health = run.stats.health
     known = run.stats
   }
+  // Every part of the castle has its turn.
+  const part = Math.floor(seed / 2) % parts.length
   const lost = names[(seed + 3) % names.length]
   const start = () => {
     known = null
@@ -149,6 +152,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       levels,
       stats,
       color: 0,
+      part,
+      last: part,
       candles,
       gear: { worn, renown: seed % 4 },
       known: knownBy(seed),

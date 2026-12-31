@@ -10,6 +10,7 @@ import { LONGEST_TALE } from "@/src/sim/tales"
 import type { Run } from "@/src/sim/state"
 import type { Levels } from "@/src/sim/upgrades"
 import { FIRST_HEROES } from "@/src/sim/upgrades/eggs"
+import { parts } from "@/src/sim/parts"
 import { play, playUntil, runIn } from "./play"
 
 describe("the heirs to choose from", () => {
@@ -151,6 +152,18 @@ describe("the heirs of a family", () => {
     for (const heirs of [...after([]), ...after([elder])]) {
       const ends = heirs.map(({ tale }) => tale?.split(", and ").at(-1))
       expect(new Set(ends).size).toBe(heirs.length)
+    }
+  })
+
+  it("speak of how deep in the castle the last one got", () => {
+    const deep = after([{ ...elder, part: 2, lords: 1 }]).flat()
+    const shallow = after([elder]).flat()
+    const isTold = ({ tale }: Heir) => !!tale?.includes(parts[2].name)
+    expect(deep.some(isTold)).toBe(true)
+    expect(shallow.some(isTold)).toBe(false)
+    for (const { tale = "" } of deep) {
+      expect(tale).not.toContain("@")
+      expect(tale.length).toBeLessThanOrEqual(LONGEST_TALE)
     }
   })
 

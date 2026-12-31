@@ -102,7 +102,8 @@ const layIn = (
   const { startColor } = run.rooms[run.castle.boss]
   const { furniture }: RoomTemplate = templates[kind]
   const room = createRoom(plan, [plan.doors[door]], startColor, furniture)
-  room.boldness = boldnessAt(away + 1, run.castle)
+  room.riches = run.rooms[host].riches
+  room.boldness = boldnessAt(away + 1, run.castle, undefined, run.part)
   // It is painted with its door, but has none that anybody could know of.
   room.painted = { grid: room.grid, doors: room.doors }
   room.doors = []
@@ -195,6 +196,9 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
     if (ways.every((way) => way.kind !== kind)) isLaid(kind)
   }
   placeGreat(run, keeper, lore)
-  layIn(run, keeper, NEXT_DOOR, run.castle.start)
+  // Whoever is behind the first wall of all is there only once.
+  if (run.part === run.from) {
+    layIn(run, keeper, NEXT_DOOR, run.castle.start)
+  }
   if (isBySmallDoor) beginSmall(run)
 }

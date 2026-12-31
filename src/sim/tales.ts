@@ -1,5 +1,6 @@
 import type { Heir } from "./heirs"
 import type { HeroName } from "./heroes"
+import { parts } from "./parts"
 import type { Ancestor } from "./legacy"
 import type { QuirkName } from "./quirks"
 import { type Keeper, pick } from "./random"
@@ -176,12 +177,20 @@ const AS_FIRST = [
   "was nearest to the door",
 ]
 
-/** `#` is the first name of the last one, or of whoever this one takes after. */
+/**
+ * `#` is the first name of the last one, or of whoever this one takes after, and `@` the
+ * part of the castle that it got to.
+ */
 const AFTER = {
   won: [
     "wants a window too, like #",
     "is tired of hearing about #",
     "has seen the light that # let in",
+  ],
+  deep: [
+    "asks daily about “@”",
+    "will write # from “@”",
+    "has #'s slippers from “@”",
   ],
   early: [
     "means to get past #'s first door",
@@ -213,8 +222,14 @@ const LIKE = {
 const RICH = 120
 const FEW_ROOMS = 3
 
-const causeOf = ({ hasWon, rooms, gold }: Ancestor): keyof typeof AFTER => {
+const causeOf = ({
+  hasWon,
+  rooms,
+  gold,
+  lords = 0,
+}: Ancestor): keyof typeof AFTER => {
   if (hasWon) return "won"
+  if (lords > 0) return "deep"
   if (gold >= RICH) return "rich"
   if (rooms < FEW_ROOMS) return "early"
   return gold === 0 ? "poor" : "late"
@@ -240,7 +255,10 @@ export const tellOf = (
       ? AFTER[causeOf(last)]
       : AS_FIRST
   const name = about ? firstNameOf(about) : ""
-  const all = ends.map((end) => `, and ${end.replace("#", name)}.`)
+  const where = parts[about?.part ?? 0].name
+  const all = ends.map(
+    (end) => `, and ${end.replace("#", name).replace("@", where)}.`,
+  )
   // No two who stand side by side say the same.
   const end = pick(
     keeper,

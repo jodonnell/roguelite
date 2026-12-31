@@ -164,6 +164,10 @@ type Talk = {
 export type Company = {
   known: Known
   guests: Guest[]
+  /** Those that the hero has talked to in the parts of the castle before. */
+  past: Guest[]
+  /** Whether anybody lives here at all, as far as this family knows. */
+  isThere: boolean
   talk: Talk | null
   boons: Boon[]
   /** The stats that these have changed: other ones have to be changed again. */

@@ -24,8 +24,9 @@ const FOR_EACH_GONE = 2
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.55
-/** How much more gold there is with each room. */
-const RICHER = 0.04
+/** How much more gold there is with each room, and in each part further in. */
+const RICHER = 0.03
+const RICHER_PART = 0.03
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
@@ -115,15 +116,18 @@ export const addCompany = (
     gone,
     isCrowded,
     more = 0,
+    part = 0,
   }: Readonly<{
     away: number
     gone: number
     isCrowded: boolean
     more?: number
+    part?: number
   }>,
 ) => {
-  const { has } = almanacFor(gone)
-  room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
+  const { has } = almanacFor(gone, part)
+  room.riches =
+    RICHES + RICHER * Math.max(0, away - AS_DRAWN) + RICHER_PART * part
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
@@ -133,7 +137,7 @@ export const addCompany = (
   // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
-  const count = Math.min(FOR_EACH_GONE * gone, bold) + more
+  const count = Math.min(FOR_EACH_GONE * (gone + part), bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)

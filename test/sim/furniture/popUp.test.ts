@@ -76,9 +76,11 @@ describe("the book that pops up", () => {
     strikeAt(run)
     play(run, {}, FOLD_STEPS * 2 + 2)
     const { x, y } = pieceOf(run)
-    Object.assign(near, { x: (left + right) / 2, y, stunSteps: FOLD_STEPS * 2 })
+    // Neither is about to go anywhere.
+    const still = { y, vx: 0, mood: "rest", moodSteps: 0, stunSteps: 0 }
+    Object.assign(near, still, { x: (left + right) / 2 })
     // In the fold, nothing comes up.
-    Object.assign(far, { x, y, stunSteps: FOLD_STEPS * 2 })
+    Object.assign(far, still, { x })
     strikeAt(run)
     let nearest = y
     let farthest = y

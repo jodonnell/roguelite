@@ -1,5 +1,6 @@
 import { harmBy, sturdinessBy } from "./candles/candles"
 import { byBoldness } from "./climb"
+import { mettleOf } from "./mettle"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
@@ -30,7 +31,8 @@ const MOST_PART = 0.6
 export const harmOf = (run: Run, damage: number): number => {
   const { help, candles, stats } = run
   const { boldness } = run.rooms[run.at]
-  const harder = damage * furyIn(run) * byBoldness(boldness, 1, BOLD_HARM)
+  const bold = byBoldness(boldness, 1, BOLD_HARM) * mettleOf(run).harm
+  const harder = damage * furyIn(run) * bold
   const most = Math.max(damage, stats.health * MOST_PART)
   const harm = Math.min(harder, most)
   return Math.ceil(harm * help.harm * harmBy(candles.lit.length))
@@ -40,8 +42,8 @@ export const harmOf = (run: Run, damage: number): number => {
  * What a hit of this much takes from a foe. It is told as if it were all, and the
  * phases of bosses stay where they are.
  */
-export const lossOf = ({ candles }: Run, damage: number): number =>
-  damage / sturdinessBy(candles.lit.length)
+export const lossOf = (run: Run, damage: number): number =>
+  damage / sturdinessBy(run.candles.lit.length) / mettleOf(run).toughness
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count

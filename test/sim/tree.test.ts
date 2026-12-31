@@ -34,6 +34,7 @@ const great = (): Legacy => ({
       .map((one) => ({ ...one, hero })),
   ),
   bosses: 100,
+  wins: 1,
   gold: 1e9,
 })
 const isEndless = (name: UpgradeName) => upgrades[name].levels === Infinity

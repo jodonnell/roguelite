@@ -1,6 +1,7 @@
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { statsOf } from "@/src/sim/heirs"
+import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -22,10 +23,10 @@ const HALL = Array.from({ length: 18 }, (_, row) => {
     : ".".repeat(32)
 }).join("\n")
 
-const plainRun = (hero: HeroName, seed: number): Run => {
+const plainRun = (hero: HeroName, seed: number, part = 0): Run => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const random = seedRandom(seed)
-  return startRun({ random, heir, color: 0, stats: statsOf(heir, {}) })
+  return startRun({ random, heir, color: 0, stats: statsOf(heir, {}), part })
 }
 
 export const emptyHall = (hero: HeroName): Run => {
@@ -43,21 +44,25 @@ export const runInRoom = (
   hero: HeroName,
   seed: number,
 ): Run => {
-  const run = plainRun(hero, seed)
+  const isHall = rooms[name].kind === "boss"
+  const part = Math.max(
+    0,
+    parts.findIndex(({ boss }) => boss === name),
+  )
+  const run = plainRun(hero, seed, part)
   const template: RoomTemplate = rooms[name]
   const plan = readPicture(template)
+  // One comes into the hall of a lord from the left, and its other door is a wall.
+  const used = plan.doors.filter(({ side }) => !isHall || side !== "right")
   // Doors open into the dark, as they do in the game.
-  const room = createRoom(
-    plan,
-    plan.doors,
-    0,
-    template.furniture,
-    trapsOf(template),
-  )
+  const room = createRoom(plan, used, 0, template.furniture, trapsOf(template))
   room.isVisited = true
   const { castle, rooms: built } = run
   // Each of them leads to the other room there is.
-  const exits = plan.doors.map((door) => ({ door, to: 1, by: door }))
+  const exits = used.map((one) => {
+    const door = plan.doors.indexOf(one)
+    return { door, to: 1, by: door }
+  })
   const place = { column: seed, row: 0, exits, away: 0, template: name }
   const { exits: ways, ...boss } = castle.rooms[castle.boss]
   const last = { ...boss, exits: ways.map((way) => ({ ...way, to: 0 })) }
@@ -67,7 +72,7 @@ export const runInRoom = (
     castle: {
       rooms: [place, last],
       start: 0,
-      boss: template.kind === "boss" ? 0 : 1,
+      boss: isHall ? 0 : 1,
     },
   })
   run.finds.seller = null

@@ -4,7 +4,7 @@ import { dailyOf, endDaily } from "@/src/sim/daily"
 import { type DeedName, deedNames } from "@/src/sim/deeds"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { endingOf, type EndingPart } from "@/src/sim/endings"
-import { openCandles, toggleCandle } from "@/src/sim/gate"
+import { litFor, openCandles, toggleCandle } from "@/src/sim/gate"
 import type { Item, PieceName } from "@/src/sim/gear"
 import {
   craft,
@@ -22,14 +22,17 @@ import {
   affordable,
   buy,
   endRun,
+  gainedIn,
   isGrown,
   isOpen,
+  openParts,
   leftOf,
   type Legacy,
   startColorOf,
 } from "@/src/sim/legacy"
 import { lookAt, newsAt } from "@/src/sim/news"
 import { draw } from "@/src/sim/random"
+import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
@@ -38,7 +41,13 @@ import { type Buttons, NO_BUTTONS } from "./buttons"
 import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { nextFeather, nextPlace } from "./feathers"
 import type { TitleChoice, TitlePage } from "./menu"
-import { deedPlaces, gatePlaces } from "./places"
+import {
+  deedPlaces,
+  type GateDoor,
+  gatePlaces,
+  isGateDoor,
+  partBehind,
+} from "./places"
 import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 import { type WardrobeChoice, wardrobePlaces } from "./wardrobe"
@@ -66,7 +75,7 @@ export type Screen =
   | {
       name: "gate"
       heir: Heir
-      chosen: CandleName | "go"
+      chosen: CandleName | GateDoor
       /** How often there was one candle too many. */
       refusals: number
     }
@@ -121,7 +130,13 @@ export type Screen =
 type ScreenName = Screen["name"]
 /** An heir or a card by its number, an upgrade, or the way into the castle. */
 type Choice =
-  number | UpgradeName | HenDoor | WardrobeChoice | CandleName | DeedName
+  | number
+  | UpgradeName
+  | HenDoor
+  | WardrobeChoice
+  | CandleName
+  | GateDoor
+  | DeedName
 
 export type Game = Readonly<{
   legacy: Legacy
@@ -175,7 +190,7 @@ export const MELT_STEPS = 80
 const FALLEN_STEPS = 110
 /** So much of a fall is always seen. After that, a press goes on. */
 const FALL_SEEN_STEPS = 50
-const WON_STEPS = 260
+const WON_STEPS = 320
 
 /** These change how loud it is, and nothing on the title. */
 const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
@@ -197,6 +212,12 @@ const isOneOf = <Name>(
   places: ReadonlyMap<Name, unknown>,
   what: unknown,
 ): what is Name => (places as ReadonlyMap<unknown, unknown>).has(what)
+
+/** The part of the castle that a door leads into, if one is chosen. */
+const partOf = (screen: Screen): number =>
+  screen.name === "gate" && isGateDoor(screen.chosen)
+    ? partBehind(screen.chosen)
+    : 0
 
 export const createGame = ({
   storage,
@@ -230,13 +251,7 @@ export const createGame = ({
   }
   /** What the hero has on it is safe from a page that is closed. */
   const save = (run?: Run) =>
-    saveLegacy(storage, {
-      ...legacy,
-      gold: legacy.gold + (run?.gold ?? 0),
-      panes: run?.panes ?? legacy.panes,
-      recipe: run?.recipe ?? legacy.recipe,
-      lore: run?.hidden.lore ?? legacy.lore,
-    })
+    saveLegacy(storage, run ? gainedIn(legacy, run) : legacy)
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
     const { gear } = legacy
@@ -258,7 +273,7 @@ export const createGame = ({
   }
 
   /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
-  const beginRun = (from: Legacy, heir: Heir) => {
+  const beginRun = (from: Legacy, heir: Heir, part = 0) => {
     const worn = outfitOf(from.gear)
     return startRun({
       random: draw(from, 2 ** 32),
@@ -273,7 +288,8 @@ export const createGame = ({
         from.family.every(({ hero }) => hero !== heir.hero),
       left: leftOf(from),
       gear: { worn, renown: renownOf(from) },
-      candles: from.lit,
+      part,
+      candles: litFor(from, part),
       deeds: from.deeds,
       panes: from.panes,
       recipe: from.recipe,
@@ -283,8 +299,8 @@ export const createGame = ({
       isBySmallDoor,
     })
   }
-  const nextRun = (heir: Heir) => {
-    const run = beginRun(legacy, heir)
+  const nextRun = (heir: Heir, part = 0) => {
+    const run = beginRun(legacy, heir, part)
     save()
     return run
   }
@@ -313,14 +329,21 @@ export const createGame = ({
     save()
     show({ name: door, heir, chosen: "go", refusals: 0 })
   }
+  /** The candles that may be lit, and the doors that a lord has left open. */
+  const isAtGate = (what: unknown): what is CandleName | GateDoor =>
+    isGateDoor(what)
+      ? openParts(legacy).includes(partBehind(what))
+      : (openCandles(legacy) as readonly unknown[]).includes(what)
   const visit = (day: string) => {
-    const { random, heir, levels, candles } = dailyOf(day)
+    const { random, heir, levels, candles, part } = dailyOf(day)
     const run = startRun({
       random,
       heir,
       levels,
       stats: statsOf(heir, levels),
       color: 0,
+      part,
+      last: part,
       candles,
       deeds: legacy.deeds,
       // It is the same for everybody, whatever their families have done.
@@ -438,16 +461,16 @@ export const createGame = ({
           break
         }
         if (right || down) {
-          const open: readonly string[] = ["go", ...openCandles(legacy)]
           const places = new Map(
-            [...gatePlaces].filter(([name]) => open.includes(name)),
+            [...gatePlaces].filter(([name]) => isAtGate(name)),
           )
           const { chosen } = screen
           screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") setOut(nextRun(screen.heir))
-        else if (toggleCandle(legacy, screen.chosen)) save()
+        if (isGateDoor(screen.chosen)) {
+          setOut(nextRun(screen.heir, partBehind(screen.chosen)))
+        } else if (toggleCandle(legacy, screen.chosen)) save()
         else screen.refusals += 1
         break
       case "wardrobe": {
@@ -513,9 +536,17 @@ export const createGame = ({
         )
         const isKept = run.events.some(
           ({ type }) =>
-            type === "room" || type === "secret" || type === "oddment",
+            type === "room" ||
+            type === "secret" ||
+            type === "oddment" ||
+            type === "wayOpened",
         )
         if (!day && isKept) save(run)
+        const next = onward(run)
+        if (next !== run) {
+          screen.run = next
+          break
+        }
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         const isHurried =
           run.ending === "fallen" &&
@@ -582,7 +613,9 @@ export const createGame = ({
     foresee() {
       if (screen.name === "run") return null
       const copy = { ...legacy }
-      if ("heir" in screen) return beginRun(copy, screen.heir)
+      if ("heir" in screen) {
+        return beginRun(copy, screen.heir, partOf(screen))
+      }
       if (screen.name === "opening") return screen.next
       const gone = copy.family.length
       if (gone === 0) return beginRun(copy, FIRST_HEIR)
@@ -626,8 +659,7 @@ export const createGame = ({
         const places = wardrobePlaces(legacy.gear.pegs, hasPegs(legacy.gear))
         if (isOneOf(places, what)) screen.chosen = what
       } else if (screen.name === "gate") {
-        const open: readonly string[] = ["go", ...openCandles(legacy)]
-        if (open.includes(what)) screen.chosen = what as CandleName | "go"
+        if (isAtGate(what)) screen.chosen = what
       } else if (
         screen.name === "chronicle" &&
         deedPlaces.has(what as DeedName)

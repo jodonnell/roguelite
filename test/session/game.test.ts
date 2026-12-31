@@ -152,6 +152,7 @@ describe("the way back into a fight", () => {
   const fallen = () => {
     const game = openOldGame()
     game.legacy.bosses = 1
+    game.legacy.deepest = 1
     game.legacy.gear.known = ["latePost"]
     press(game, "confirm")
     const run = toRun(game)

@@ -18,15 +18,15 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
  */
 
 /** The steps of the ending in which the picture draws back. */
-const BACK_FROM = 84
+const BACK_FROM = 144
 const BACK_STEPS = 96
 /** Before that, health, gold and map fade out, but not until gold has come in. */
 const CLEARING_STEPS = 30
 /** Light goes on to the next room after so many steps, at most. */
 const ROOM_STEPS = 13
-const LIGHT_FROM = 104
+const LIGHT_FROM = 164
 /** By then it is in all of them. */
-const LIGHT_TO = 204
+const LIGHT_TO = 264
 const LIGHT_STEPS = 26
 /** What is seen of a room that is still lost. */
 const LOST = 0.13

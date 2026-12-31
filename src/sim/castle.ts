@@ -1,5 +1,6 @@
 import { ALL_OPEN, type Almanac } from "./almanac"
 import type { Before } from "./attractions"
+import { hasRoom, parts } from "./parts"
 import { draw, type Keeper, pick, shuffled } from "./random"
 import { type RoomName, rooms } from "./rooms"
 import {
@@ -15,21 +16,24 @@ import {
 } from "./rooms/template"
 import { showsWayOn } from "./waysOn"
 
-/** The halls take up about this many screens, however large each is. */
-const HALL_SCREENS = 10
+/**
+ * The halls of a part take up about this many screens, however large each is. It is as
+ * few as leave room for the largest ones, as a run leads through several parts.
+ */
+const HALL_SCREENS = 8
 /** The last may be larger by this, or only the smallest would ever be the last. */
 const MOST_OVER = 1
 /** Each hall is a fight, and there are at least so many, however large they are. */
-const LEAST_HALLS = 5
+export const LEAST_HALLS = 3
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
 /** So many rooms with traps there are, or one more. None is in the only way on. */
-const TRAP_ROOMS = 2
+const TRAP_ROOMS = 1
 /** The boss is at least this many screens away. */
-const LEAST_WAY_TO_BOSS = 5
+const LEAST_WAY_TO_BOSS = 4
 /** Behind the hall of a lodger there is one storey more, of so many screens. */
-const STOREY_SCREENS = 3
+const STOREY_SCREENS = 2
 /** New halls grow from one of the last few, which makes a long castle. */
 const GROWS_FROM = 4
 /** So often a castle is tried with the same halls, before it gets others. */
@@ -91,14 +95,26 @@ const templates: readonly Omit<Template, "isNew">[] = (
   kind: rooms[name].kind,
   plan: readPicture(rooms[name]),
 }))
-/** The rooms that a castle may have by now. */
-const openIn = ({ has, isNew }: Almanac): Template[] =>
+/** The rooms that this part of a castle may have by now. */
+const openIn = ({ has, isNew }: Almanac, part: number): Template[] =>
   templates
     .filter(
       ({ name, kind }) =>
-        has("room", name) && (kind !== "trap" || has("custom", "traps")),
+        hasRoom(part, name) &&
+        has("room", name) &&
+        (kind !== "trap" || has("custom", "traps")),
     )
     .map((one) => ({ ...one, isNew: isNew("room", one.name) }))
+
+/** The halls of the lords from further up, or of any other where there is none. */
+const lodgersFor = (part: number): Template[] => {
+  const earlier = parts.slice(0, part)
+  const others = parts.filter((_, i) => i !== part)
+  const halls = (earlier.length > 0 ? earlier : others).map(({ boss }) => boss)
+  return templates
+    .filter(({ name }) => halls.includes(name))
+    .map((one) => ({ ...one, isNew: false }))
+}
 
 const countOf = ({ plan }: Pick<Template, "plan">) =>
   Math.min(MOST_COUNTED, plan.screens.length)
@@ -342,7 +358,8 @@ const nearGapsOf = (
  * The halls that a castle draws, or one part of a longer way, in the order in which it
  * would have them: those that are new to the family first. It is asked once for each.
  * `relaxed` is how often it was asked in vain: at first it leaves out all that was there
- * before, then only what this run has had, and in the end nothing.
+ * before, then only what this run has had, with what the last had at the end, and at
+ * last nothing.
  */
 const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   keeper: Keeper,
@@ -352,7 +369,11 @@ const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
 ): readonly Hall[] => {
   const out = [[...seen, ...lately], seen][relaxed] ?? []
   const halls = shuffled(keeper, all).filter(({ name }) => !out.includes(name))
-  return halls.sort((a, b) => Number(b.isNew) - Number(a.isNew))
+  const isOld = ({ name }: Hall) => lately.includes(name)
+  return halls.sort(
+    (a, b) =>
+      Number(b.isNew) - Number(a.isNew) || Number(isOld(a)) - Number(isOld(b)),
+  )
 }
 
 /**
@@ -406,6 +427,8 @@ const addLord = (
 
 type Wishes = Readonly<{
   hasLodger?: boolean
+  /** The part of the castle that this is. */
+  part?: number
   /** Whether it has rooms with traps. Without a word, it has them. */
   hasTraps?: boolean
   /** The halls that aren't wanted again at once. */
@@ -420,7 +443,7 @@ const layOut = (
   keeper: Keeper,
   templates: readonly Template[],
   queued: readonly Template[],
-  { hasLodger, isTrial }: Wishes,
+  { hasLodger, isTrial, part = 0 }: Wishes,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
   const template = pick(keeper, of(isTrial ? "trial" : "start"))
@@ -451,7 +474,7 @@ const layOut = (
 
   let lodger: number | null = null
   if (hasLodger) {
-    if (!addLord(keeper, of("boss"), places, halls)) return null
+    if (!addLord(keeper, lodgersFor(part), places, halls)) return null
     lodger = places.length - 1
     // No way leads round it, as doors that only meet stay shut now.
     if (!addHalls(keeper, queue, places, lodger, STOREY_SCREENS)) return null
@@ -502,10 +525,11 @@ export type Spot = Readonly<{ template: RoomName; column: number; row: number }>
 
 /** A castle that is always the same. All doors that meet are open. */
 export const arrange = (spots: readonly Spot[]): Castle => {
-  const all = openIn(ALL_OPEN)
   const places = spots.flatMap(({ template: name, column, row }): Place[] => {
-    const template = all.find((one) => one.name === name)
-    return template ? [{ template, column, row, exits: [] }] : []
+    const template = templates.find((one) => one.name === name)
+    return template
+      ? [{ template: { ...template, isNew: false }, column, row, exits: [] }]
+      : []
   })
   linkAll(places)
   return finish(places)
@@ -528,7 +552,9 @@ export const buildCastle = (
   wishes: Wishes = {},
 ): Castle => {
   const { hasTraps = true } = wishes
-  const open = openIn(almanac).filter(({ kind }) => hasTraps || kind !== "trap")
+  const open = openIn(almanac, wishes.part ?? 0).filter(
+    ({ kind }) => hasTraps || kind !== "trap",
+  )
   const halls = open.filter(({ kind }) => kind === "hall")
   for (let round = 0; ; round += 1) {
     const relaxed = Math.floor(round / ROUNDS)
@@ -553,7 +579,7 @@ export const addNook = (
   castle: Castle,
   name: RoomName,
 ): Castle => {
-  const all = openIn(ALL_OPEN)
+  const all = templates.map((one) => ({ ...one, isNew: false }))
   const choice = all.filter((template) => template.name === name)
   const places: Place[] = castle.rooms.map((room) => ({
     template: all.find((one) => one.name === room.template) ?? choice[0],

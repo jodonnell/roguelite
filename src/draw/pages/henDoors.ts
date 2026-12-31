@@ -20,7 +20,7 @@ const NAMES: Readonly<Record<HenDoor, string>> = {
 }
 const TOLD: Readonly<Record<HenDoor, string>> = {
   wardrobe: "What was found to wear, and what can be made of the scraps.",
-  gate: "Light a candle there, and the castle is harder and pays better.",
+  gate: "It leads straight into any part whose lord has fallen before.",
 }
 
 /** What the panel says of a door. */
@@ -73,8 +73,11 @@ export const createHenDoors = (
   return {
     view: new Container({ children: doors.map(({ view }) => view) }),
     draw(legacy: Legacy, chosen: string, time: number, glow: Glow | null) {
-      const { gear, gold, bosses, brightest, looked } = legacy
-      const now = JSON.stringify([gear, gold, bosses, brightest, looked])
+      const { gear, gold, deepest, wins, brightest, looked } = legacy
+      const now = JSON.stringify([
+        [gear, gold, looked],
+        [deepest, wins, brightest],
+      ])
       const hasChanged = now !== key
       key = now
       for (const one of doors) {

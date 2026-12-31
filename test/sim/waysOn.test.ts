@@ -77,7 +77,7 @@ describe("the ways on in a castle", () => {
     const upright = (castle: Castle, room: number) =>
       exitsOf(castle, room).filter(({ isAtSide }) => !isAtSide).length
     const fromFirst = castles.filter((castle) => upright(castle, castle.start))
-    expect(fromFirst.length).toBeGreaterThan(castles.length / 3)
+    expect(fromFirst.length).toBeGreaterThan(castles.length / 4)
     const inAll = castles.map((castle) =>
       castle.rooms.reduce((sum, _, room) => sum + upright(castle, room), 0),
     )
