@@ -26,17 +26,17 @@ between visits, apart from the save. A bell in the corner shows it on the pages,
 
 **The hero**
 
-| What              | Sound                                                                                         |
-| ----------------- | --------------------------------------------------------------------------------------------- |
-| Jump, air jump    | A short round chirp upwards. In the air it is higher, with a puff                             |
-| Landing           | A soft, low pat                                                                               |
-| Dash              | A quick rush that rises                                                                       |
-| Swing             | A rush of air, loudest just when it can hit. Knives: two thin flicks. Millstone: a low hum too |
-| Plunge, slam      | A whistle that falls, then a deep thump with rubble                                           |
-| Bounce            | A wobbly spring                                                                               |
-| Fireflies         | Three glassy notes upwards, and a tiny one as each goes out                                   |
-| Hiccup, moth      | A squeaky hic; a flutter of dry wings                                                         |
-| The hero falls    | The music stops, and five bells go down                                                       |
+| What           | Sound                                                                                          |
+| -------------- | ---------------------------------------------------------------------------------------------- |
+| Jump, air jump | A short round chirp upwards. In the air it is higher, with a puff                              |
+| Landing        | A soft, low pat                                                                                |
+| Dash           | A quick rush that rises                                                                        |
+| Swing          | A rush of air, loudest just when it can hit. Knives: two thin flicks. Millstone: a low hum too |
+| Plunge, slam   | A whistle that falls, then a deep thump with rubble                                            |
+| Bounce         | A wobbly spring                                                                                |
+| Fireflies      | Three glassy notes upwards, and a tiny one as each goes out                                    |
+| Hiccup, moth   | A squeaky hic; a flutter of dry wings                                                          |
+| The hero falls | The music stops, and five bells go down                                                        |
 
 **Being hurt** is always a dull thump, for which the music makes way, and then the hero's own cry:
 
@@ -46,17 +46,45 @@ between visits, apart from the save. A bell in the corner shows it on the pages,
 - Magpie Thief: two dry squawks.
 - Miller: a grunt, and a puff of flour.
 
-**Foes.** Any blow is a thump, deeper for more damage, with what the foe is made of on top. One that falls bursts like paper
-and pops upwards.
+**Foes.** Any blow is a thump, deeper for more damage, with what the foe is made of on top and a clink or two of glass. One
+that falls bursts into scraps and a handful of shards, and pops upwards.
 
-| Foe           | Wind-up                                       | Strike                     | When hit      |
-| ------------- | --------------------------------------------- | -------------------------- | ------------- |
-| Biter         | Pages riffle faster and faster                | A swish, and covers snap   | Paper slap    |
-| Candleback    | The flame hisses up over a hum of wings       | A rush, and scurrying feet | Hollow knock  |
-| Sloshpot      | Bubbles come to the boil                      | A wet cough                | Fired clay    |
-| Tollcrab toll | A groan that rises, and a creaking yoke       | The cracked bell, and a boom | Cracked bronze |
-| ... scuttle   | Claws tap faster and faster                   | A low rumble along the floor | the same    |
-| ... peal      | Six small bells go up                         | A higher clang, and a hiss | the same      |
+| Foe           | Wind-up                                       | Strike                                           | When hit                    |
+| ------------- | --------------------------------------------- | ------------------------------------------------ | --------------------------- |
+| Biter         | Pages riffle faster and faster                | A swish, and covers snap                         | Paper slap                  |
+| Candleback    | The flame hisses up over a hum of wings       | A rush, and scurrying feet                       | Hollow knock                |
+| Sloshpot      | Bubbles come to the boil                      | A wet cough                                      | Fired clay                  |
+| Tollcrab toll | A groan that rises, and a creaking yoke       | The cracked bell, and a boom                     | Cracked bronze              |
+| ... scuttle   | Claws tap faster and faster                   | A low rumble along the floor                     | the same                    |
+| ... peal      | Six small bells go up                         | A higher clang, and a hiss                       | the same                    |
+| Buttress      | Three scrapes of a hoof, and a snort          | A gallop                                         | Dull brass                  |
+| Omnibus       | Its binding creaks twice, the second higher   | Heavy covers flap                                | Thick paper                 |
+| Leaflet       | Three quick pairs of flicks                   | A little skip upwards                            | Thin paper                  |
+| Puddlewick    | A moan that sinks, and drops ever faster      | A low splosh                                     | Soft wax                    |
+| Dingle        | Tick and tock in two notes, ever faster       | The trill of its ring                            | A small tock                |
+| Moonbob       | Clicks ever slower, a spring, and then a hush | Two great rushes of air, with a tock as it turns | Clear metal                 |
+| Overdue       | "Tsk tsk", and a ghostly moan that rises      | A sheet rushes past, moaning                     | Cloth, and something hollow |
+
+Only the puddlewick's warning sinks, so it can't be taken for another. `docs/shots/sound/warnings.png` shows the warnings
+next to each other: each picture is 1.2 s long, and pitch goes up to 4000 Hz. The boss's peal isn't in it.
+
+What else is heard of them:
+
+- **Buttress:** a blow on its brow is a short, dull clang. After it rams a wall there is a boom, and then its head rocks to and
+  fro like a plate that comes to rest on a table: that is when to hit it.
+- **Omnibus:** its spine cracks, and nine pages flutter out.
+- **Puddlewick:** each new puddle of wax blips and hisses, and fizzes softly when it has burned down.
+- **Dingle:** a quick trill of two notes is the sound of wards, and no other bell in the game trills. When a ward breaks,
+  a bit of the same trill tumbles down with a pop and shards.
+- **Moonbob:** a quiet snore every three seconds while it sleeps. A blow is stifled, as by a hand, until it is dizzy. Then a
+  music box runs down, and a blow rings clear.
+- **Overdue:** a stamp comes down for the fine, and three coins go down in pitch. While it flees it titters and your gold
+  jingles, from its side of the room. Won back, the coins go up again, more of them for more gold.
+
+**Leaves** crackle until they tear, or are torn at once by a slam, and then the halves flap down. The longer the leaf, the lower.
+
+**Glass.** The shards are soft, short, in tune, and never the same twice. When panes catch light, there is a sound like a
+wet finger on the rim of a glass under the notes. None of their tones is above 3200 Hz.
 
 **Things and rooms**
 
@@ -69,6 +97,31 @@ and pops upwards.
 - Pages: a tick for a choice, a turning page, a stamp and four chimes for an upgrade, two dull knocks for one that is too
   dear, and three notes and a heavy door on the way out.
 
+**What is broken off** falls silent at once: the warning of a foe that is hit out of it, all that a foe says when it falls, and
+everything when the hero leaves the room or the run ends. The moonbob stops snoring before it warns. A dingle that rings for
+nobody only manages five notes.
+
+## What is heard thousands of times
+
+It stays behind the music and is never quite the same twice: pitch, length and loudness vary a little, swings go to and fro,
+and two feet never land quite together. Coins keep their tune, and only their weight and timing vary.
+
+Measured at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
+music in full color:
+
+| What              | Before          | Now             |
+| ----------------- | --------------- | --------------- |
+| Jump, in the air  | -5.5, +2.4 dB   | -7.8, -5.5 dB   |
+| Landing           | -13.3 dB        | -12.4 dB        |
+| Dash              | +4.1 dB         | -5.3 dB         |
+| Swing, any weapon | +5.1 to +7.3 dB | -6.3 to -5.3 dB |
+| Coins             | +1.5 to +4.3 dB | -8.1 to -5.2 dB |
+| A blow that hits  | +6.5 dB         | +0.7 dB         |
+
+A blow is meant to be felt, so it is about as loud as the music and not behind it. What went from it is mostly the bright
+crack: the low thump is nearly as it was. The warnings of foes are 4 to 13 dB above the music. In charcoal the music is some
+8 dB softer, so there a swing is a little louder than it.
+
 ## The music
 
 All of it is in bars of seven beats, two and two and three, so that it limps along a little, like the family does. The castle
@@ -78,14 +131,18 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
   box. With color come a lute, a bass, a drum with a shaker, reeds, and at last a flute that plays the whole tune.
 - **The boss:** faster and darker, with drums, a crawling bass and a cracked bell. It goes by the boss's lost health instead
   of color: a horn joins first, then quick strings, then bells.
+- Another piece begins, and instruments join in or stop, only between two bars: 1.3 s at most in the castle. When the hero
+  falls it stops at once.
 - **The pages:** the castle's tune, slowly, on the music box with a few strings of the lute.
 
 `docs/shots/sound/color-returns.png` is the spectrum of a played room: time goes to the right, and pitch goes up.
 
 ## What works
 
-- Unit tests cover which cue is heard when, that instruments join as color returns, and the volume. A browser test checks
+- Unit tests cover which cue is heard when, what is broken off, that the music changes between bars, that instruments join as color returns, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
+- A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
+  is tested without another line.
 - Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
 - The music takes about 7% of one core of this VM when the game's drawing is left out.
 
@@ -126,28 +183,38 @@ That run had the fixes below as well, so it doesn't tell their parts in it from 
 - A blow whose page hangs for 0.4 s right after it is as loud as any other (0.32-0.36, against 0.28-0.32 on time).
 
 The highest peak at full volume, rendered through the real output with the full music under it (1 is the most that a speaker
-can play):
+can play). "At first" is before the ceiling was put in:
 
-| Moment                          | Before | Now  |
-| ------------------------------- | ------ | ---- |
-| One blow                        | 0.78   | 0.48 |
-| One blow that fells             | 1.43   | 0.82 |
-| Three foes fall, the room clear | 2.68   | 0.87 |
-| The boss falls                  | 1.68   | 0.90 |
-| Hurt while the bell tolls       | 1.73   | 0.90 |
+| Moment                                                                                            | At first     | Now  |
+| ------------------------------------------------------------------------------------------------- | ------------ | ---- |
+| One blow                                                                                          | 0.78         | 0.26 |
+| One blow that fells                                                                               | 1.43         | 0.49 |
+| The boss falls                                                                                    | 1.68         | 0.75 |
+| Six kinds of foe wind up in one step                                                              | not measured | 0.43 |
+| Six kinds are hit in one step                                                                     | not measured | 0.62 |
+| Six kinds are hit and fall in one step, room clear                                                | not measured | 0.89 |
+| All six warn, strike, are hit and fall in one step, with the ring, a slam, a thud and a hurt hero | not measured | 0.96 |
+
+Blows on several kinds of foe in one step now share their loudness: six were five times as loud as one, and are now twice as
+loud. Warnings are never turned down.
 
 The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
 - Nobody has listened to it yet: the balance, the flute and the horn are the likeliest to need another go.
-- A foe that is hit in its wind-up is still heard winding up, for half a second at most.
-- The music doesn't wait for the end of a bar when the room changes. The next piece begins at once.
+- The sounds of a room go on while the game is paused, for two seconds at most.
 - There are no footsteps, and no warning when health is low.
 - In a browser, a gamepad alone may not start the sound until a key or the mouse is pressed. That is the browser's rule. The
   packaged game is told to allow it, but I haven't tried that there.
 
+- The new foes were made to be told apart by how they move in pitch and time, and I checked that only by their pictures. The
+  buttress's three scrapes and the omnibus's two creaks are the nearest to each other.
+- A foe that waits off to the side is heard as loud as one next to the hero, so the snore may be too much, or too little.
+
 ## Outside my job
+
+For the new foes nothing was changed outside `src/sound/` and its tests. Before that:
 
 - `playwright.config.ts`: the browser tests run one at a time.
 - `src/session/game.ts`: tells whether a page takes presses yet, so that an early one isn't called too dear.

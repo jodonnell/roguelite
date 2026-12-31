@@ -11,25 +11,37 @@ type Painters = Readonly<{
   forget: () => void
 }>
 
+/** What is used of a worker. */
+type Painter = Pick<
+  Worker,
+  "postMessage" | "terminate" | "onmessage" | "onerror"
+>
+
 const MOST_WORKERS = 2
+/** How often a room is tried if its worker fails. */
+const MOST_TRIES = 2
 
 /** The same for plans that look the same. */
 export const keyOf = ({ grid, seed, window }: RoomPlan): string =>
   [window, seed, ...grid.map((cells) => cells.join(" "))].join("\n")
 
 /** Paints rooms on other threads, so that the game never waits for them. */
-export const createPainters = (): Painters => {
+export const createPainters = (
+  createWorker: () => Painter = () => new PaintWorker(),
+): Painters => {
   const painted = new Map<string, Painted>()
   let waiting: RoomPlan[] = []
-  const busy = new Map<Worker, string>()
-  const idle: Worker[] = []
+  const busy = new Map<Painter, string>()
+  const idle: Painter[] = []
+  /** How often workers have failed at a room. */
+  const failures = new Map<string, number>()
   /** What is still being painted for a castle that is over isn't kept. */
   let castle = 0
 
   const start = () => {
     while (waiting.length > 0) {
       const worker =
-        idle.pop() ?? (busy.size < MOST_WORKERS ? new PaintWorker() : null)
+        idle.pop() ?? (busy.size < MOST_WORKERS ? createWorker() : null)
       if (!worker) return
       const [plan] = waiting.splice(0, 1)
       const key = keyOf(plan)
@@ -41,6 +53,17 @@ export const createPainters = (): Painters => {
         idle.push(worker)
         start()
       }
+      worker.onerror = () => {
+        // It may be broken, so another one takes its place.
+        worker.terminate()
+        busy.delete(worker)
+        if (from === castle) {
+          const count = (failures.get(key) ?? 0) + 1
+          failures.set(key, count)
+          if (count < MOST_TRIES) waiting.unshift(plan)
+        }
+        start()
+      }
       worker.postMessage(plan)
     }
   }
@@ -50,7 +73,8 @@ export const createPainters = (): Painters => {
       const doing = new Set(busy.values())
       waiting = plans.filter((plan) => {
         const key = keyOf(plan)
-        return !painted.has(key) && !doing.has(key)
+        const isHopeless = (failures.get(key) ?? 0) >= MOST_TRIES
+        return !painted.has(key) && !doing.has(key) && !isHopeless
       })
       start()
     },
@@ -59,6 +83,7 @@ export const createPainters = (): Painters => {
       castle += 1
       waiting = []
       painted.clear()
+      failures.clear()
     },
   }
 }

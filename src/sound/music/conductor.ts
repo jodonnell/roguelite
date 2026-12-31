@@ -16,7 +16,9 @@ const AHEAD_OF_WAIT = 1.5
 const AHEAD_FADE = 0.98
 /** A little breath before a piece begins. */
 const BREATH_SECONDS = 0.12
-/** How slowly those who play get louder and softer. */
+/** How slowly the first of a piece get loud. */
+const BEGIN_SECONDS = 0.02
+/** How slowly those who play get louder and softer later on. */
 const SWELL_SECONDS = 0.7
 const HUSH_SECONDS = 0.35
 
@@ -65,25 +67,51 @@ export const createConductor = (
     }
     return seat
   }
-  const setLoud = (part: Part, loud: number, seconds: number) => {
+  const setLoud = (part: Part, loud: number, at: number, seconds: number) => {
     const seat = seatOf(part)
     if (seat.loud === loud) return
     seat.loud = loud
-    seat.gain.gain.setTargetAtTime(loud, context.currentTime, seconds)
+    seat.gain.gain.setTargetAtTime(loud, at, seconds)
   }
 
-  const start = (name: PieceName | null) => {
-    if (playing) {
-      for (const part of pieces[playing].parts) setLoud(part, 0, HUSH_SECONDS)
+  const stop = () => {
+    if (!playing) return
+    const { currentTime } = context
+    for (const part of pieces[playing].parts) {
+      const seat = seatOf(part)
+      seat.loud = 0
+      // Some of them may have been about to join in.
+      seat.gain.gain.cancelScheduledValues(currentTime)
+      seat.gain.gain.setTargetAtTime(0, currentTime, HUSH_SECONDS)
     }
-    playing = name
-    phrase = null
-    lastRest = null
-    place = BARS * BEATS
-    nextAt = context.currentTime + BREATH_SECONDS
+    playing = null
   }
 
-  const playBeat = (piece: Piece) => {
+  /** Between two bars: only here another piece begins, or others play along. */
+  const beginBar = ({ piece: name, feeling }: Score) => {
+    const isNew = name !== playing
+    if (isNew) {
+      if (playing) {
+        for (const part of pieces[playing].parts) {
+          setLoud(part, 0, nextAt, HUSH_SECONDS)
+        }
+      }
+      playing = name
+      phrase = null
+      lastRest = null
+      place = BARS * BEATS
+    }
+    // The first note of a piece is to be heard.
+    const seconds = isNew ? BEGIN_SECONDS : SWELL_SECONDS
+    for (const part of pieces[name].parts) {
+      setLoud(part, part.heard(feeling), nextAt, seconds)
+    }
+  }
+
+  const playBeat = (score: Score) => {
+    if (place % BEATS === 0) beginBar(score)
+    if (!playing) return
+    const piece: Piece = pieces[playing]
     if (!phrase || place >= BARS * BEATS) {
       phrase = nextPhrase(piece, phrase, lastRest)
       if (phrase !== piece.phrases[0]) lastRest = phrase
@@ -103,16 +131,17 @@ export const createConductor = (
   return {
     play(score) {
       lookAhead()
-      const name = score?.piece ?? null
-      if (name !== playing) start(name)
-      if (!score) return
-      const piece: Piece = pieces[score.piece]
-      for (const part of piece.parts) {
-        setLoud(part, part.heard(score.feeling), SWELL_SECONDS)
+      if (!score) {
+        stop()
+        return
+      }
+      if (!playing) {
+        place = 0
+        nextAt = context.currentTime + BREATH_SECONDS
       }
       // After a stall it goes on from here, instead of catching up on it all.
       nextAt = Math.max(nextAt, context.currentTime)
-      while (nextAt < context.currentTime + ahead) playBeat(piece)
+      while (nextAt < context.currentTime + ahead) playBeat(score)
     },
   }
 }

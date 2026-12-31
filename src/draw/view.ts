@@ -68,8 +68,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       story.step(now)
     },
     draw(game, alpha) {
-      paintAhead(app.renderer)
       const { screen } = game
+      paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
