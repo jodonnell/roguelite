@@ -30,12 +30,12 @@ const heavySwing: Swing = {
   },
   cuts: [
     {
-      lean: 0.32,
-      tall: 0.84,
-      bodyX: 22,
+      lean: 0.2,
+      tall: 0.88,
+      bodyX: 20,
       bodyY: 8,
-      bodyTurn: 0.22,
-      helmTurn: 0.14,
+      bodyTurn: 0.12,
+      helmTurn: 0.08,
       weaponX: 78,
       weaponY: -46,
       weaponTurn: -0.34,
@@ -56,13 +56,13 @@ const swingOf = ({ hero, stats }: Run): Swing | null =>
 
 /** The bell goes first, and he is behind it with all his weight. */
 const charging: Change = {
-  lean: 0.5,
+  lean: 0.28,
   tall: 0.88,
   bodyX: 6,
-  bodyTurn: 0.12,
-  helmX: 26,
-  helmY: 20,
-  helmTurn: 0.5,
+  bodyTurn: 0.1,
+  helmX: 24,
+  helmY: 18,
+  helmTurn: 0.36,
   weaponX: -52,
   weaponY: -52,
   weaponTurn: -3.5,
