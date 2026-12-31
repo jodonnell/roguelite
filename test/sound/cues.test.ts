@@ -433,7 +433,9 @@ describe("the light that runs through the castle after a win", () => {
     const { rooms, boss } = run.castle
     enterRoom(run, boss, "left")
     listen(game, NO_BUTTONS)
-    hurtFoe(run, run.rooms[boss].foes[0], 10_000, 1)
+    const [lord] = run.rooms[boss].foes
+    Object.assign(lord, { mood: "rest", safeSteps: 0 })
+    hurtFoe(run, lord, 10_000, 1)
     const dark = run.rooms.filter(
       ({ isVisited, fallen, lostFoes }) =>
         !isVisited || fallen.length < lostFoes,
