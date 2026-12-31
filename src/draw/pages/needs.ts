@@ -1,4 +1,3 @@
-import { foes } from "@/src/sim/foes"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -19,7 +18,7 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     }
     case "bosses": {
       const had = legacy.bosses
-      return `Quiet the ${foes.tollcrab.name} ${timesOf(needs.count - had, had)}`
+      return `Win the castle back ${timesOf(needs.count - had, had)}`
     }
     case "gone":
       return `Send a ${heroes[needs.hero].name} into the castle`
