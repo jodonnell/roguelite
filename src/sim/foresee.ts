@@ -33,10 +33,11 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
   if (foe.mood !== "windup" && foe.mood !== "strike") return []
   const room = run.rooms[run.at]
   const ghost = { ...foe, lag: null }
-  // One of a pair does what it does together with the other.
+  // One of a pair does what it does together with the other, each in its turn.
   const { isBoss } = kindOf(foe.kind)
-  const others = isBoss ? room.foes.filter((other) => other !== foe) : []
-  const foes = [ghost, ...others.map((other) => ({ ...other, lag: null }))]
+  const foes = room.foes
+    .filter((other) => isBoss || other === foe)
+    .map((other) => (other === foe ? ghost : { ...other, lag: null }))
   const rooms = [...run.rooms]
   rooms[run.at] = { ...room, foes, props: [], loot: [], fallen: [] }
   const dream: Run = {

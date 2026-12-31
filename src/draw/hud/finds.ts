@@ -7,12 +7,13 @@ import { createSpring } from "@/src/draw/spring"
 import { STAGE_HEIGHT } from "@/src/draw/stage"
 import { type FindName, findOf } from "@/src/sim/finds"
 import type { Run } from "@/src/sim/state"
-import { createClearing } from "./clear"
+import { type Corner, createClearing } from "./clear"
 
 type FindsRow = Readonly<{
   view: Container
-  step: (run: Run) => void
-  draw: (run: Run, seconds: number) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
+  draw: (run: Run, seconds: number, seen: Corner) => void
 }>
 
 const LEFT = 60
@@ -48,14 +49,17 @@ export const createFindsRow = (): FindsRow => {
   let items: Item[] = []
   let shownFor: Run | null = null
 
-  const add = (name: FindName, { hero }: Run, isNew: boolean) => {
+  const add = (name: FindName, { hero }: Run, seen: Corner, isNew: boolean) => {
     const back = new Graphics().circle(0, 0, RADIUS + 3).fill("#120e24")
     back.circle(0, 0, RADIUS).fill({ color: "#2a2c70", alpha: 0.9 })
     const picture = createPart(findLooks[name].emblem).view
     const count = say("", 19, 15, { size: 23, color: "#fff4d6" })
     const view = new Container({ children: [back, picture, count] })
     const from = isNew
-      ? { x: hero.x, y: Math.max(120, hero.y - HELD.over) }
+      ? {
+          x: hero.x - seen.x,
+          y: Math.max(120, hero.y - seen.y - HELD.over),
+        }
       : null
     const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
     const x = LEFT + items.length * APART
@@ -65,7 +69,7 @@ export const createFindsRow = (): FindsRow => {
 
   return {
     view: new Container({ children: [row, flying] }),
-    step(run) {
+    step(run, seen) {
       if (shownFor !== run) {
         for (const { view } of items) view.destroy({ children: true })
         items = []
@@ -75,7 +79,7 @@ export const createFindsRow = (): FindsRow => {
         event.type === "gained" ? [event.find] : [],
       )
       for (const name of run.finds.has.slice(items.length)) {
-        add(name, run, gained.includes(name))
+        add(name, run, seen, gained.includes(name))
       }
       for (const event of run.events) {
         if (event.type !== "find") continue
@@ -91,7 +95,7 @@ export const createFindsRow = (): FindsRow => {
         row.addChild(item.view)
       }
     },
-    draw(run, seconds) {
+    draw(run, seconds, seen) {
       const apart = Math.min(APART, WIDEST / Math.max(1, items.length - 1))
       items.forEach((item, i) => {
         const { name, view, picture, count, hop, from, age } = item
@@ -135,7 +139,7 @@ export const createFindsRow = (): FindsRow => {
         top: Y - 34,
         bottom: STAGE_HEIGHT,
       }
-      if (items.length > 0) clear(run, box, seconds)
+      if (items.length > 0) clear(run, box, seconds, seen)
     },
   }
 }

@@ -172,6 +172,7 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.gravity = 0
   shot.age = 0
   shot.isFriendly = true
+  shot.seeks = !ON_FLOOR.includes(shot.look)
   shot.damage *= TURNED_DAMAGE
   delete shot.lasts
   delete shot.drift

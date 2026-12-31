@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { enterRoom } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
@@ -8,7 +7,7 @@ import { statsOf } from "@/src/sim/heirs"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil, runIn } from "../play"
+import { comeInto, play, playUntil, runIn } from "../play"
 
 const hall = (floor: string, above = "#................#") => `
 ##################
@@ -369,7 +368,7 @@ describe("yarn", () => {
   it("is all there again in the next room", () => {
     const run = start("#..@.............#")
     yarnOf(run).balls = 0
-    enterRoom(run, (run.at + 1) % run.rooms.length, "left")
+    comeInto(run, (run.at + 1) % run.rooms.length)
     expect(yarnOf(run).balls).toBe(MOST_BALLS)
   })
 })

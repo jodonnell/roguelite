@@ -67,7 +67,7 @@ const copy = (run: Run): Run => ({
   ...run,
   // With all that its knack keeps.
   hero: structuredClone(run.hero),
-  shots: run.shots.map((shot) => ({ ...shot })),
+  shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at
       ? {

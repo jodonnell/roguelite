@@ -3,7 +3,7 @@ import { boxOf } from "@/src/sim/body"
 import { createCloud, isFoeInFlour } from "@/src/sim/flour"
 import type { Foe } from "@/src/sim/foes/foe"
 import { foresee } from "@/src/sim/foresee"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import { MOST_BALLS, sew, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
@@ -15,7 +15,7 @@ import { atBoss, play, playUntil } from "@/test/sim/play"
 
 /* The knacks of all heroes against the two of the organ loft, who go together. */
 
-const MIDDLE = (ROOM_COLUMNS * CELL) / 2
+const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
 const names = Object.keys(heroes) as HeroName[]
 
 const foesOf = (run: Run) => run.rooms[run.at].foes
@@ -240,7 +240,7 @@ const mash = (run: Run, steps: number, seed: number) => {
     for (const foe of foesOf(run)) {
       const { left, right } = boxOf(foe)
       expect(left).toBeGreaterThan(0)
-      expect(right).toBeLessThan(ROOM_COLUMNS * CELL)
+      expect(right).toBeLessThan(SCREEN_COLUMNS * CELL)
       expect(foe.y).toBeLessThan(18 * CELL)
     }
   }

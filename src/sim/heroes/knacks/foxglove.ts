@@ -1,12 +1,5 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  isThin,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
+import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -149,8 +142,8 @@ const tell = (run: Run, what: string, { x, y }: Place, force = 0) =>
 const cellOf = (grid: Grid, x: number, y: number) =>
   cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
 
-const isOutside = ({ x, y }: Place) =>
-  x < 0 || y < 0 || x > ROOM_COLUMNS * CELL || y > ROOM_ROWS * CELL
+const isOutside = (grid: Grid, { x, y }: Place) =>
+  x < 0 || y < 0 || x > grid[0].length * CELL || y > grid.length * CELL
 
 type Root = Pick<Flower, "x" | "y" | "upX" | "upY">
 
@@ -206,7 +199,11 @@ const stepSeeds = (state: FoxgloveKnack, run: Run) => {
     seed.wasX = seed.x
     seed.wasY = seed.y
     const root = flyOn(seed, grid)
-    if (!root && !isOutside(seed) && cellOf(grid, seed.x, seed.y) !== "spikes")
+    if (
+      !root &&
+      !isOutside(grid, seed) &&
+      cellOf(grid, seed.x, seed.y) !== "spikes"
+    )
       continue
     state.seeds = state.seeds.filter((other) => other !== seed)
     if (!root) {
@@ -456,7 +453,10 @@ const isClear = ({ hero }: Run, grid: Grid, x: number, y: number) => {
       if (cell === "solid" || cell === "spikes") return false
     }
   }
-  return !isOutside({ x: left, y: top }) && !isOutside({ x: right, y: bottom })
+  return (
+    !isOutside(grid, { x: left, y: top }) &&
+    !isOutside(grid, { x: right, y: bottom })
+  )
 }
 
 /** So far from the flower she may be put, where there is no room beside it. */

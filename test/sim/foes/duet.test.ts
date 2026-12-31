@@ -3,13 +3,13 @@ import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { huffkin } from "@/src/sim/foes/huffkin"
 import { treble } from "@/src/sim/foes/treble"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { atBoss, play, playUntil } from "../play"
 
-const MIDDLE = (ROOM_COLUMNS * CELL) / 2
+const MIDDLE = (SCREEN_COLUMNS * CELL) / 2
 const FLOOR = 16 * CELL
 
 const find = ({ rooms, at }: Run, kind: Foe["kind"]) =>

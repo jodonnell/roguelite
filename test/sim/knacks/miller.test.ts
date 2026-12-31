@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
-import { CLOUD_STEPS, type Cloud, HANDFULS, THIN_STEPS } from "@/src/sim/flour"
+import {
+  CLOUD_STEPS,
+  type Cloud,
+  createCloud,
+  HANDFULS,
+  THIN_STEPS,
+} from "@/src/sim/flour"
 import type { Foe, Mood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
@@ -12,7 +18,7 @@ import { heftOf } from "@/src/sim/stone"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
-import { play, playUntil, runIn } from "@/test/sim/play"
+import { comeInto, play, playUntil, runIn } from "@/test/sim/play"
 
 const hall = (floor: string) => `
 ########################
@@ -173,6 +179,24 @@ describe("what is in the flour", () => {
     const free = walked(false)
     expect(free).toBeGreaterThan(5)
     expect(walked(true) / free).toBeCloseTo(0.5, 1)
+  })
+
+  it("doesn't get into a wall that it is kept out of", () => {
+    const run = start("#...................@..#")
+    run.hero.safeSteps = 10_000
+    const wall = 23 * CELL
+    const [foe] = foesOf(start(AHEAD))
+    foesOf(run).push(foe)
+    calm(foe)
+    knackOf(run).clouds.push(
+      createCloud(1, { x: wall - CELL, y: foe.y - CELL, vx: 0, vy: 0 }),
+    )
+    for (let i = 0; i < 6; i += 1) {
+      // As if it had grown there.
+      if (!foe.lag) foe.x = wall
+      play(run, {}, 1)
+      expect(boxOf(foe).right).toBeLessThanOrEqual(wall)
+    }
   })
 
   it("takes twice as long to strike", () => {
@@ -505,13 +529,9 @@ describe("the turning stone", () => {
 it("leaves its flour behind when he goes to another room", () => {
   const run = start()
   sow(run)
-  const { hero } = run
-  hero.x = -1
-  run.castle.rooms[run.at].exits.left = run.at === 0 ? 1 : 0
-  play(run, {}, 1)
+  comeInto(run, run.at === 0 ? 1 : 0)
   expect(cloudsOf(run)).toEqual([])
   expect(knackOf(run).handfuls).toBe(HANDFULS)
-  expect(boxOf(hero).left).toBeGreaterThan(0)
 })
 
 describe("the claws of the boss", () => {

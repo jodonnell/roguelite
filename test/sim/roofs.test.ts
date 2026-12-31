@@ -1,0 +1,98 @@
+import { describe, expect, it } from "vitest"
+import { type Body, boxOf, createBody, moveBody } from "@/src/sim/body"
+import { ceilingAbove, CELL, isStoneAt } from "@/src/sim/grid"
+import { readPicture } from "@/src/sim/rooms/template"
+
+/** A vault: steep at its sides, and gentle at its top. */
+const VAULT = String.raw`
+################
+#####//..\\#####
+####/......\####
+###/........\###
+###..........###
+###..........###
+###..........###
+###..........###
+################
+`
+const { grid } = readPicture(VAULT)
+const FLOOR = 8 * CELL
+const WALL = 3 * CELL
+/** How low the vault comes down at a place. */
+const vaultAt = (x: number) => {
+  const aside = Math.min(x, 16 * CELL - x) - WALL
+  const steep = Math.min(aside, 2 * CELL)
+  const gentle = Math.max(0, Math.min(aside - steep, 2 * CELL))
+  return 4 * CELL - steep - gentle / 2
+}
+const isUnder = (body: Body) => {
+  const { left, right, top } = boxOf(body)
+  return Math.max(vaultAt(left), vaultAt(right)) <= top + 0.01
+}
+
+describe("a slanting ceiling", () => {
+  it("is stone above its line, and air below it", () => {
+    for (let x = WALL + 5; x < 13 * CELL; x += 13) {
+      expect(isStoneAt(grid, x, vaultAt(x) - 2), `${x}`).toBe(true)
+      expect(isStoneAt(grid, x, vaultAt(x) + 2), `${x}`).toBe(false)
+      expect(ceilingAbove(grid, x, FLOOR - 1)).toBeCloseTo(vaultAt(x))
+    }
+  })
+
+  it.each([0, 9, -9, 23])(
+    "stops a head on its way up, just where it is, at a speed of %d aside",
+    (vx) => {
+      for (const at of [4, 5.2, 7, 8, 10, 12]) {
+        const body = createBody(at * CELL, FLOOR, 56, 126)
+        body.isGrounded = true
+        body.vy = -24
+        let highest = Infinity
+        for (let step = 0; step < 80; step += 1) {
+          body.vx = vx
+          body.vy = Math.min(23, body.vy + 1)
+          moveBody(body, grid)
+          expect(isUnder(body), `from ${at}, at ${body.x}`).toBe(true)
+          highest = Math.min(highest, body.y)
+        }
+        expect(body.y).toBe(FLOOR)
+        expect(highest).toBeLessThan(FLOOR - CELL)
+        if (vx === 0) expect(body.x).toBe(at * CELL)
+      }
+    },
+  )
+
+  it("lets one walk under it as far as the head goes", () => {
+    const low = readPicture(String.raw`
+################
+#############..#
+##########//...#
+########//.....#
+######//.......#
+####//.........#
+#..............#
+################
+`).grid
+    const body = createBody(14 * CELL, 7 * CELL, 56, 110)
+    body.isGrounded = true
+    for (let step = 0; step < 200; step += 1) {
+      body.vx = -7
+      body.vy += 1.2
+      moveBody(body, low)
+      expect(body.y).toBe(7 * CELL)
+    }
+    // Here there is just as much room as it is high, or a step more.
+    const { left, top } = boxOf(body)
+    const ceiling = ceilingAbove(low, left, 7 * CELL - 1)
+    expect(ceiling).toBeLessThanOrEqual(top)
+    expect(ceiling).toBeGreaterThan(top - 7)
+  })
+
+  it("is hit by what flies", () => {
+    const body = createBody(8 * CELL, 5 * CELL, 72, 52)
+    for (let step = 0; step < 200; step += 1) {
+      Object.assign(body, { vx: 5, vy: -4 })
+      moveBody(body, grid, true)
+      expect(isUnder(body)).toBe(true)
+    }
+  })
+})

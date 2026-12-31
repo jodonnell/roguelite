@@ -119,7 +119,9 @@ export const FLOUR_PACE = 0.5
 /** Stops a foe that is in flour halfway through its step. */
 export const slowInFlour = (run: Run, foe: Foe) => {
   if (!isFoeInFlour(run, foe)) return
-  foe.lag = { x: (foe.x - foe.wasX) / 2, y: (foe.y - foe.wasY) / 2 }
+  // Halfway out of a wall is still in it.
+  const part = foe.hitWall ? 0 : 0.5
+  foe.lag = { x: (foe.x - foe.wasX) * part, y: (foe.y - foe.wasY) * part }
   foe.x -= foe.lag.x
   foe.y -= foe.lag.y
 }

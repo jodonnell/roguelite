@@ -1,4 +1,4 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -73,7 +73,7 @@ const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))
 
 const LEFTMOST = 3 * CELL
-const RIGHTMOST = (ROOM_COLUMNS - 3) * CELL
+const RIGHTMOST = (SCREEN_COLUMNS - 3) * CELL
 export const inRoom = (x: number) => clamp(x, LEFTMOST, RIGHTMOST)
 
 /** Goes to a place, and stands there. */

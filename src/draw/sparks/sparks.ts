@@ -1,5 +1,5 @@
 import { Container, type Particle, type PointData } from "pixi.js"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { mix } from "../between"
 import { createPieces } from "./pieces"
 import { type Piece, sparkSheet } from "./sheet"
@@ -260,9 +260,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
     if (spark.act === "fly") {
       spark.vx *= 0.97
       spark.vy = spark.vy * 0.985 + spark.gravity
-      const column = Math.floor(spark.x / CELL)
-      const row = Math.floor((spark.y + spark.vy) / CELL)
-      if (spark.vy > 0 && cellAt(grid, column, row) === "solid") {
+      if (spark.vy > 0 && isStoneAt(grid, spark.x, spark.y + spark.vy)) {
         spark.vy *= -0.38
         spark.vx *= 0.6
         spark.spin *= -0.5

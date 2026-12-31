@@ -110,8 +110,8 @@ describe("the marks in the rooms", () => {
     expect(new Set(known).size).toBe(known.length)
   })
 
-  it.each(Object.entries(rooms))("are all known in %s", (_, { picture }) => {
-    for (const { mark } of readPicture(picture).marks) {
+  it.each(Object.entries(rooms))("are all known in %s", (_, room) => {
+    for (const { mark } of readPicture(room).marks) {
       expect(known).toContain(mark)
     }
   })
