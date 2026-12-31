@@ -34,8 +34,8 @@ export const wormWithAmbitions: FindLook = {
       { x: 2, y: -26, size: 7, color: "#ffb01e", high: "#fffbd0", inward: 1 },
       "sly",
     ),
-    pane([-36, -44, 22, -48, 24, -38, -34, -33], "#3a5ac8", { outer: 6 }),
-    pane([-26, -46, -28, -82, 8, -86, 12, -49], ["#4a6ae0", "#5c7cf0"], {
+    pane([-38, -50, 22, -54, 24, -43, -36, -39], "#3a5ac8", { outer: 6 }),
+    pane([-26, -52, -28, -86, 8, -90, 12, -55], ["#4a6ae0", "#5c7cf0"], {
       cut: strips(1.5, 20),
     }),
   ],
