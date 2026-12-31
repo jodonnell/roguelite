@@ -307,6 +307,59 @@ describe("what is heard of a run", () => {
     })
   })
 
+  describe("a weapon that was found", () => {
+    /** As the rules on claude/bellguard will have it. */
+    const wield = (run: Run, weapon: string, stats = {}) =>
+      Object.assign(run, { weapon, stats: { ...run.stats, ...stats } })
+    const happen = (run: Run, ...events: object[]) => {
+      run.events = events.map(
+        (event) => ({ x: 0, y: 0, ...event }) as GameEvent,
+      )
+      return listen(game, NO_BUTTONS)
+    }
+    const hit = { type: "foeHit", foe: 900, damage: 3 }
+
+    it("is known by its swings and its hits, but not by a firefly's", () => {
+      const run = toRun()
+      addFoes(run, 1)
+      wield(run, "ladle")
+      const cues = happen(run, { type: "swing", direction: 1 }, hit)
+      for (const type of ["swing", "foeHit"]) {
+        const heard = expect.objectContaining({ type, weapon: "ladle" })
+        expect(cues).toContainEqual(heard)
+      }
+      expect(
+        happen(run, hit, { type: "burst", shot: "firefly" }),
+      ).toContainEqual(
+        expect.objectContaining({ type: "foeHit", weapon: null }),
+      )
+    })
+
+    it("tells which one was taken", () => {
+      const run = toRun()
+      wield(run, "steeple")
+      const taken = { type: "take", weapon: "steeple" }
+      expect(happen(run, { type: "take" })).toContainEqual(
+        expect.objectContaining(taken),
+      )
+    })
+
+    it("is heard to swing only when it is let go", () => {
+      const run = toRun()
+      wield(run, "clapper", { chargeSteps: 50 })
+      const { hero, stats } = run
+      const swings = (moveSteps: number, ...events: object[]) => {
+        Object.assign(hero, { move: "swing", moveSteps })
+        const types = typesOf(happen(run, ...events))
+        return types.filter((type) => type === "swing").length
+      }
+      expect(swings(0, { type: "swing", direction: 1 })).toBe(0)
+      expect(swings(stats.windup - 1)).toBe(0)
+      expect(swings(stats.windup)).toBe(1)
+      expect(swings(stats.windup + 1)).toBe(0)
+    })
+  })
+
   it("knows which foe was hit, even if it fell", () => {
     const run = toRun()
     addFoes(run, 2)
@@ -374,8 +427,10 @@ describe("what is heard of a run", () => {
 })
 
 describe("equal cues of one step", () => {
+  const bare = { weapon: null, streak: 0 }
+
   it("are heard once, from the middle of where they are", () => {
-    const hit = { type: "foeHit", foe: "biter", damage: 5 } as const
+    const hit = { type: "foeHit", foe: "biter", damage: 5, ...bare } as const
     const hits = [-1, 0, 0.4].map((side): Cue => ({ ...hit, side }))
     const jump: Cue = { type: "jump", side: 0, x: 0, y: 0 }
     const [one, ...rest] = mergeCues([...hits, jump])
@@ -393,7 +448,7 @@ describe("equal cues of one step", () => {
   })
 
   it("stay apart if they are not of the same thing", () => {
-    const hit = { type: "foeHit", side: 0, damage: 5 } as const
+    const hit = { type: "foeHit", side: 0, damage: 5, ...bare } as const
     const cues: Cue[] = [
       { ...hit, foe: "biter" },
       { ...hit, foe: "sloshpot" },

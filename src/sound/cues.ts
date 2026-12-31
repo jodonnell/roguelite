@@ -8,7 +8,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { cracksIn } from "./coming"
+import { canHoldBack, cracksIn, isSent, streakOf, weaponOf } from "./coming"
 import type { Maker } from "./voices"
 
 /*
@@ -18,6 +18,8 @@ import type { Maker } from "./voices"
 
 /** It can be broken off by a "hush" of all who make it. */
 type Voiced = { voices: readonly Maker[] }
+/** With what the hero did it: something found, or null for its own weapon. */
+type Armed = { weapon: string | null }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
@@ -29,9 +31,23 @@ export type Cue = Readonly<
   { side: number } & (
     | Exclude<GameEvent, { type: Retold }>
     /** `heft` is 0 for knives and 1 for a millstone. */
-    | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
+    | (Armed & {
+        type: "swing"
+        heft: number
+        windupSeconds: number
+        cuts: number
+      })
+    /** What found weapons do beside that. */
+    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
+    | (Armed & { type: "take" })
     | { type: "plunge" }
-    | { type: "foeHit"; foe: FoeName; damage: number }
+    /** `streak` is how many hits went before it, if the weapon counts them. */
+    | (Armed & {
+        type: "foeHit"
+        foe: FoeName
+        damage: number
+        streak: number
+      })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
         type: "foeIdle"
@@ -174,23 +190,52 @@ const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
+  /** A swing has begun that can be held back, and has not been let go. */
+  let isHeldBack = false
+
+  const swingOf = (run: Run, windupSteps: number): Cue => {
+    const { windup, active, recovery, cuts } = run.stats
+    const steps = windup + active + recovery - QUICK_SWING
+    const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
+    const windupSeconds = windupSteps / STEPS_PER_SECOND
+    const side = sideOf(run.hero.x)
+    const weapon = weaponOf(run)
+    return { type: "swing", side, heft, windupSeconds, cuts, weapon }
+  }
+
+  /** The swing that was held back, in the step in which it is let go. */
+  const ofLetGo = (run: Run): Cue[] => {
+    const { move, moveSteps } = run.hero
+    if (move !== "swing") isHeldBack = false
+    if (!isHeldBack || moveSteps < run.stats.windup) return []
+    isHeldBack = false
+    return [swingOf(run, 0)]
+  }
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideOf(event.x)
-    const { stats, heir } = run
+    const { heir } = run
     const name: string = event.type
     if (name === "crack") return { type: "crack", side, cracks: cracksIn(run) }
+    if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
-      case "swing": {
-        const { windup, active, recovery, cuts } = stats
-        const steps = windup + active + recovery - QUICK_SWING
-        const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
-        const windupSeconds = windup / STEPS_PER_SECOND
-        return { type: "swing", side, heft, windupSeconds, cuts }
-      }
+      case "swing":
+        return swingOf(run, run.stats.windup)
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
-        return { type: "foeHit", side, foe, damage: event.damage }
+        const byItself = run.events.some(
+          (other) => other.type === "burst" && isSent(other.shot),
+        )
+        const weapon = byItself ? null : weaponOf(run)
+        const streak = streakOf(run)
+        return {
+          type: "foeHit",
+          side,
+          foe,
+          damage: event.damage,
+          weapon,
+          streak,
+        }
       }
       case "rustle": {
         const { length } = event
@@ -301,8 +346,13 @@ const createRunListener = () => {
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
+      if (event.type === "swing" && canHoldBack(run)) {
+        isHeldBack = true
+        continue
+      }
       cues.push(ofEvent(event, run, before))
     }
+    cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
     }
