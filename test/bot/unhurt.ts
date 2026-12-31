@@ -93,7 +93,7 @@ const copyOf = (run: Run, random: number): Run => {
     random,
     rooms,
     hero: { ...run.hero, struck: [...run.hero.struck] },
-    shots: run.shots.map((shot) => ({ ...shot })),
+    shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   }
 }
 

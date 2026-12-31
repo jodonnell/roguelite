@@ -92,6 +92,7 @@ describe("the eiderdowager", () => {
   it("only harms who touches her as she strikes", () => {
     const { run, boss } = awake()
     const { hero } = run
+    hero.x = MIDDLE
     for (const mood of ["idle", "windup", "rest"] as const) {
       setMood(boss, mood)
       Object.assign(boss, { x: hero.x, y: hero.y })
