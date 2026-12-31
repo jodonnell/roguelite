@@ -3,9 +3,11 @@ import { chandelier } from "./chandelier"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
+import { letterGoose } from "./letterGoose"
 import type { FurnitureKind } from "./piece"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
+import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { whaleTail } from "./whaleTail"
 
@@ -16,9 +18,11 @@ export const furniture = {
   doorstop,
   drawer,
   jelly,
+  letterGoose,
   readingPile,
   sand,
   stuckDrawer,
+  turnpole,
   twinBells,
   whaleTail,
 } satisfies Record<string, FurnitureKind>

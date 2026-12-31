@@ -30,6 +30,7 @@ import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
+import { posesOf, rideTo } from "./poses"
 
 const doorsOf = ({ doors }: Plan) => SIDES.filter((side) => doors[side])
 
@@ -86,12 +87,17 @@ const touchesSpikes = (hero: Hero, plan: Plan) =>
       ) === "spikes",
   )
 
-/** A run in this room, with its furniture at rest: it may hold the hero. */
-const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run => {
-  const run = newRun()
-  run.rooms[run.at] = createRoom(plan, SIDES, 0, furniture)
-  return run
-}
+/**
+ * Runs in this room with its furniture at rest, as it may hold the hero: one for each
+ * way in which it can be at rest.
+ */
+const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run[] =>
+  posesOf(Object.values(furniture ?? {})).map((pose) => {
+    const run = newRun()
+    run.rooms[run.at] = createRoom(plan, SIDES, 0, furniture)
+    run.rooms[run.at].pieces.forEach(pose)
+    return run
+  })
 const NO_RIDE = { x: 0, y: 0 }
 
 const attempt = (
@@ -128,22 +134,25 @@ const attempt = (
   }
 }
 
-/** Which doors a hero gets to from a place, by the real movement. */
+/**
+ * Which doors a hero gets to from a place, by the real movement. With more than one
+ * run, it may also ride the furniture from how it rests in one to how in another.
+ */
 const createSearch = (
   plan: Plan,
-  furniture: RoomTemplate["furniture"],
+  runs: readonly Run[],
   avoidsSpikes = true,
 ) => {
-  const run = restingIn(plan, furniture)
   const trips = new Map<string, Trip[]>()
   const keyOf = ({ x, y }: Spot) => `${Math.round(x / 30)},${Math.round(y)}`
   const tripsFrom = (spot: Spot) => {
     const key = keyOf(spot)
     const known = trips.get(key)
     if (known) return known
-    const found = TRIES.map((what) =>
-      attempt(run, plan, spot, what, avoidsSpikes),
-    )
+    const found = runs.flatMap((run) => [
+      ...TRIES.map((what) => attempt(run, plan, spot, what, avoidsSpikes)),
+      ...runs.map((to) => ({ doors: [], stop: rideTo(run, to, spot) })),
+    ])
     trips.set(key, found)
     return found
   }
@@ -210,11 +219,16 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
-    const search = createSearch(plan, furniture)
-    const bareSearch = has("leaf") ? createSearch(bare, furniture) : search
+    const runs = restingIn(plan, furniture)
+    const [atRest, ...others] = runs
+    const search = createSearch(plan, [atRest])
+    const bareSearch = has("leaf") ? createSearch(bare, [atRest]) : search
+    const playing = others.length ? createSearch(plan, runs) : search
     const inSpikes = has("spikes")
-      ? createSearch(bare, furniture, false)
-      : bareSearch
+      ? createSearch(bare, runs, false)
+      : others.length
+        ? createSearch(bare, runs)
+        : bareSearch
 
     it("fills the screen", () => {
       expect(plan.grid).toHaveLength(ROOM_ROWS)
@@ -222,9 +236,13 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it.each([
-      ["with", search],
-      ["without", bareSearch],
-    ])("has every door in reach of a basic jump %s its leaves", (_, now) => {
+      { how: "with its leaves", now: search },
+      { how: "without its leaves", now: bareSearch },
+      ...others.map((run) => ({
+        how: "after somebody played with it",
+        now: createSearch(bare, [run]),
+      })),
+    ])("has every door in reach of a basic jump $how", ({ now }) => {
       const sides = doorsOf(plan)
       for (const side of sides) {
         const { reached } = now(standAt(plan, side))
@@ -237,7 +255,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
 
     it("has every jar and chest in reach", () => {
       const [side] = doorsOf(plan)
-      const { spots } = search(standAt(plan, side))
+      const { spots } = playing(standAt(plan, side))
       for (const { mark, x, y } of plan.marks) {
         if (!propByMark(mark)) continue
         const isNear = spots.some(
