@@ -1,22 +1,39 @@
 import type { Pieces } from "./paintPart"
 
+type Done<Result> = (result: Result) => void
+
+export type Work = Readonly<{
+  /** For about so many milliseconds. */
+  ms: number
+  /** Only for so many at what isn't seen yet. */
+  unseenMs?: number
+  /** Nothing more is sent once so many bytes went to the graphics card. */
+  mostSent?: number
+}>
+
 type Preloader<Key, Result> = Readonly<{
   /**
-   * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that was wanted until then.
+   * It is made some time later. What is seen now is called back for, and goes first:
+   * `isShown` tells whether it is, as a page is there long before it is shown. Then
+   * comes what may be seen next, and at last all else. Of what is as urgent, that
+   * goes first which came to be wanted last: the rest may be gone.
    */
-  want: (key: Key, onDone?: (result: Result) => void) => void
-  /**
-   * Works for about this many milliseconds, if there is anything to do, and sends
-   * no more than so many pictures to the graphics card.
-   */
-  work: (ms: number, mostSent?: number) => void
+  want: (
+    key: Key,
+    when?: "later" | "next" | Done<Result>,
+    isShown?: () => boolean,
+  ) => void
+  /** It, if it is made. */
+  get: (key: Key) => Result | undefined
+  /** Works for a part of a frame, if there is anything to do. */
+  work: (most: Work) => void
 }>
 
 type Job<Key, Result> = {
   key: Key
   pieces: Pieces<Result>
-  waiting: ((result: Result) => void)[]
+  waiting: { onDone: Done<Result>; isSeen: () => boolean }[]
+  isNext: boolean
   /** Another thread is at it. */
   isAway: boolean
 }
@@ -33,48 +50,64 @@ export const createPreloader = <Key, Result>(
   now: () => number = () => performance.now(),
 ): Preloader<Key, Result> => {
   const made = new Map<Key, Result>()
+  /** What came to be wanted last is the first of them, but for what can wait. */
   let jobs: Job<Key, Result>[] = []
 
+  const isSeen = ({ waiting }: Job<Key, Result>) =>
+    waiting.some((one) => one.isSeen())
+  const mostUrgent = () => {
+    const here = jobs.filter(({ isAway }) => !isAway)
+    if (jobs.length - here.length >= MOST_AWAY) return
+    return here.find(isSeen) ?? here.find(({ isNext }) => isNext) ?? here[0]
+  }
+
   return {
-    want(key, onDone) {
+    want(key, when = "later", isShown = () => true) {
+      const onDone = typeof when === "function" ? when : null
       const known = made.get(key)
       if (known !== undefined) return onDone?.(known)
       const job = jobs.find((other) => other.key === key) ?? {
         key,
         pieces: make(key),
         waiting: [],
+        isNext: false,
         isAway: false,
       }
-      if (!onDone) {
+      if (when === "later") {
         if (!jobs.includes(job)) jobs.push(job)
         return
       }
-      job.waiting.push(onDone)
-      // The page that wanted the others may have been left since.
+      if (onDone) job.waiting.push({ onDone, isSeen: isShown })
+      else job.isNext = true
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
-    work(ms, mostSent = Infinity) {
-      const until = now() + ms
+    get: (key) => made.get(key),
+    work({ ms, unseenMs = ms, mostSent = Infinity }) {
+      const from = now()
       let sent = 0
-      while (now() < until && sent < mostSent) {
-        const away = jobs.filter(({ isAway }) => isAway).length
-        const job = away < MOST_AWAY && jobs.find(({ isAway }) => !isAway)
-        if (!job) return
-        const { key, pieces, waiting } = job
-        const { done, value } = pieces.next()
+      const next = () => {
+        const job = mostUrgent()
+        return job && { job, most: isSeen(job) ? ms : unseenMs }
+      }
+      let one = next()
+      while (one && now() - from < one.most && sent < mostSent) {
+        const { job } = one
+        const { done, value } = job.pieces.next()
         if (!done) {
-          if (value === "sent") sent += 1
+          if (typeof value === "number") sent += value
           else if (value) {
             job.isAway = true
             void value.then(() => {
               job.isAway = false
             })
+            one = next()
           }
           continue
         }
         jobs = jobs.filter((other) => other !== job)
-        made.set(key, value)
-        for (const onDone of waiting) onDone(value)
+        made.set(job.key, value)
+        for (const { onDone } of job.waiting) onDone(value)
+        one = next()
       }
     },
   }

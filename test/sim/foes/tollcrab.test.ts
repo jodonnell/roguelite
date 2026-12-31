@@ -328,16 +328,19 @@ describe("the tollcrab", () => {
         const boss = beginIn(before, "scuttle")
         Object.assign(before.hero, { x: 5 * CELL, health: stats.health })
         playUntil(before, () => boss.mood === "strike")
-        const isCleared = (wait: number) => {
+        const isCleared = () => {
           const run = structuredClone(before)
-          play(run, {}, wait)
           play(run, { jump: true, right: true }, 60)
           const crab = run.rooms[run.at].foes.find(({ id }) => id === boss.id)
           return run.hero.health === stats.health && run.hero.x > crab!.x
         }
-        const waits = Array.from({ length: 50 }, (_, wait) => wait)
         // There is more than one right moment.
-        expect(waits.filter(isCleared).length).toBeGreaterThan(3)
+        let right = 0
+        for (let waited = 0; waited < 50 && right <= 3; waited += 1) {
+          if (isCleared()) right += 1
+          play(before, {}, 1)
+        }
+        expect(right).toBeGreaterThan(3)
       }
     })
 

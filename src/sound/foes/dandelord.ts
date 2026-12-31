@@ -1,7 +1,8 @@
-import { noise, tone, vary } from "../synth"
+import { beats, breath, flick, mumble, pop } from "../materials"
+import { noise, tone } from "../synth"
 import type { FoeVoice } from "./voice"
 
-/** A lord of fluff: it hums to itself, and draws a breath through its nose. */
+/** A vain dandelion: one very long breath in, and all its hair goes out. */
 export const dandelord: Partial<FoeVoice> = {
   idle(synth, { beat }) {
     // Two notes, that go up: it is pleased with what it sees.
@@ -12,18 +13,64 @@ export const dandelord: Partial<FoeVoice> = {
     tone(synth, { type: "triangle", from: 392, after: 0.3, wobble, ...hum })
   },
   windup(synth) {
-    const breath = { attack: 0.5, length: 0.24, q: 1.6 }
-    noise(synth, { from: 480, to: 2700, loud: 0.42, ...breath })
-    const strain = { attack: 0.5, length: 0.22, loud: 0.11 }
-    const wobble = { rate: 11, depth: 14 }
-    tone(synth, { type: "triangle", from: 260, to: 640, wobble, ...strain })
+    breath(synth, {
+      from: 320,
+      to: 1500,
+      attack: 0.66,
+      length: 0.1,
+      loud: 0.42,
+    })
+    // It hums to itself the while, as it knows how it looks.
+    const wobble = { rate: 5.5, depth: 13 }
+    const hum = { attack: 0.55, length: 0.18, loud: 0.17 }
+    tone(synth, { from: 294, to: 440, wobble, ...hum })
   },
   strike(synth) {
-    noise(synth, { from: 1700, to: 260, length: 0.42, loud: 0.42, q: 0.7 })
-    tone(synth, { from: 480, to: 170, length: 0.2, loud: 0.22 })
+    noise(synth, {
+      from: 1700,
+      to: 600,
+      attack: 0.02,
+      length: 0.24,
+      loud: 0.38,
+    })
+    for (const after of beats(6, 0.3))
+      flick(synth, { pitch: 2300, loud: 0.09, after })
+  },
+  rest(synth, { attack }) {
+    if (attack === "blown") return
+    mumble(synth, { pitch: 230, syllables: 2, loud: 0.1, after: 0.15 })
   },
   hit(synth) {
-    noise(synth, { from: vary(900, 0.1), length: 0.1, loud: 0.26, q: 0.6 })
-    tone(synth, { from: vary(330), to: 250, length: 0.09, loud: 0.16 })
+    noise(synth, { from: 1200, to: 700, q: 0.6, length: 0.1, loud: 0.3 })
+    tone(synth, { from: 330, to: 250, length: 0.1, loud: 0.24 })
+  },
+  fell(synth) {
+    const sigh = { after: 0.06, attack: 0.05, length: 0.4, loud: 0.14 }
+    tone(synth, { from: 440, to: 196, wobble: { rate: 5, depth: 12 }, ...sigh })
+  },
+  antics: {
+    puffs(synth) {
+      breath(synth, {
+        from: 1200,
+        to: 700,
+        attack: 0.02,
+        length: 0.12,
+        loud: 0.26,
+      })
+    },
+    /** Bald! */
+    blown(synth) {
+      noise(synth, {
+        from: 800,
+        to: 2300,
+        attack: 0.03,
+        length: 0.18,
+        loud: 0.36,
+      })
+      pop(synth, { pitch: 300, loud: 0.24, after: 0.06 })
+      const gasp = { after: 0.16, attack: 0.09, length: 0.16, loud: 0.2 }
+      tone(synth, { type: "triangle", from: 392, to: 784, ...gasp })
+      breath(synth, { from: 700, to: 1700, ...gasp })
+    },
   },
 }
