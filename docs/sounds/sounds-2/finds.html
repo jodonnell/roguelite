@@ -1,0 +1,95 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: finds</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>finds</h1>
+<audio controls src="finds.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="2.93">bottledSunset</button>
+<button data-from="2.96" data-to="3.90">cheatingRacket</button>
+<button data-from="3.93" data-to="4.94">cometOnALeash</button>
+<button data-from="4.97" data-to="6.07">dragonsLeftovers</button>
+<button data-from="6.10" data-to="7.00">duchessCushion</button>
+<button data-from="7.03" data-to="8.25">eggshellCrown</button>
+<button data-from="8.28" data-to="9.31">gandersCough</button>
+<button data-from="9.34" data-to="10.26">greedyWishbone</button>
+<button data-from="10.29" data-to="11.95">jamJarEcho</button>
+<button data-from="11.98" data-to="13.39">jestersApplause</button>
+<button data-from="13.42" data-to="14.87">lastCandleEnd</button>
+<button data-from="14.90" data-to="16.21">lateClock</button>
+<button data-from="16.24" data-to="17.19">leftBehindShadow</button>
+<button data-from="17.22" data-to="18.50">librariansShush</button>
+<button data-from="18.53" data-to="19.48">moonInABucket</button>
+<button data-from="19.51" data-to="20.66">movingGhost</button>
+<button data-from="20.69" data-to="21.56">pickledBees</button>
+<button data-from="21.59" data-to="22.48">pottersApology</button>
+<button data-from="22.51" data-to="23.41">purseWithTeeth</button>
+<button data-from="23.44" data-to="24.47">quarrelsomeKettle</button>
+<button data-from="24.50" data-to="25.56">sockThunder</button>
+<button data-from="25.59" data-to="28.16">spareTomorrow</button>
+<button data-from="28.19" data-to="29.32">tableForOne</button>
+<button data-from="29.35" data-to="30.38">threeLeggedMetronome</button>
+<button data-from="30.41" data-to="31.68">eaten</button>
+<button data-from="31.71" data-to="32.60">nip</button>
+<button data-from="32.63" data-to="34.04">bundle</button>
+<button data-from="34.07" data-to="35.33">cards</button>
+<button data-from="35.36" data-to="36.40">browse</button>
+<button data-from="36.43" data-to="38.25">gained</button>
+<button data-from="38.28" data-to="39.87">umbrella</button>
+<button data-from="39.90" data-to="40.98">pocket</button>
+<button data-from="41.01" data-to="41.98">coin</button>
+<button data-from="42.01" data-to="43.04">coin 5</button>
+<button data-from="43.07" data-to="44.57">cake</button>
+<button data-from="44.60" data-to="45.50">jar</button>
+<button data-from="45.53" data-to="46.45">chest</button>
+<button data-from="46.48" data-to="47.30">porridge skin</button>
+<button data-from="47.33" data-to="48.48">porridge scald</button>
+<button data-from="48.51" data-to="50.43">porridge stand</button>
+<button data-from="50.46" data-to="51.42">whetstone keen</button>
+<button data-from="51.45" data-to="52.58">deepPurse pays</button>
+<button data-from="52.61" data-to="53.41">nimbleWrists dashCut</button>
+<button data-from="53.44" data-to="54.36">nimbleWrists round</button>
+<button data-from="54.39" data-to="55.22">honeyThimble stick</button>
+<button data-from="55.25" data-to="56.21">honeyThimble pot</button>
+<button data-from="56.24" data-to="57.14">cloudBoots kick</button>
+<button data-from="57.17" data-to="58.29">heavyHeels heave</button>
+<button data-from="58.32" data-to="59.17">brambleGarters thorns</button>
+<button data-from="59.20" data-to="60.45">spareEgg shell</button>
+<button data-from="60.48" data-to="61.51">sourdoughSpine rises</button>
+<button data-from="61.54" data-to="62.92">duet answer</button>
+<button data-from="62.95" data-to="63.92">dogEar pages</button>
+<button data-from="63.95" data-to="64.82">goodChina smash</button>
+<button data-from="64.85" data-to="65.95">hopscotch hop</button>
+<button data-from="65.98" data-to="70.95">hopscotch home</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

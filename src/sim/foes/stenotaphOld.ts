@@ -74,7 +74,7 @@ export const olds = {
   },
   clapper: {
     windupSteps: 46,
-    width: 176,
+    width: 160,
     height: 150,
     placeAt({ side, fold }, steps) {
       const turn = side * WIDEST * Math.cos((Math.PI * steps) / SWING_STEPS)

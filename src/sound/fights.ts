@@ -1,7 +1,9 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import { readsOut } from "./foes/stenotaph"
+import { evened } from "./levels"
 import { tinkle } from "./glass"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import { beats, boing, click, creak, flick, knock } from "./materials"
+import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
 import { pitchOf } from "./scale"
 
 /*
@@ -46,9 +48,51 @@ const WARNINGS: Partial<Record<FurnitureName, (synth: Synth) => void>> = {
   },
 }
 
+/** What else is about to happen, if one does nothing about it. */
+export const TELLS: Readonly<Record<string, (synth: Synth) => void>> = {
+  "mouseTrap creaks"(synth) {
+    // A great spring, and wood that has never liked it.
+    for (const [i, after] of [0, 0.36, 0.68, 0.92].entries()) {
+      const from = 175 + i * 40
+      creak(synth, { from, to: from * 1.5, after, loud: 0.5, length: 0.09 })
+    }
+    boing(synth, { from: 98, to: 220, attack: 0.9, length: 0.14, loud: 0.3 })
+  },
+  "chandelier cut"(synth) {
+    click(synth, { pitch: 740, loud: 0.42, length: 0.06 })
+    // The chain runs, link by link, and its glass begins to shake.
+    beats(9, 0.5, 1.5).forEach((after, i) => {
+      const pitch = i % 2 ? 660 : 784
+      bar(synth, { pitch, after: 0.04 + after, length: 0.05, loud: 0.26 })
+    })
+    tinkle(later(synth, 0.2), 6, 0.05)
+  },
+  "saw cracks"(synth) {
+    for (const [i, after] of [0, 0.22, 0.4, 0.54, 0.64].entries()) {
+      const pitch = 340 - i * 24
+      knock(synth, { pitch, after, loud: 0.36, length: 0.05 })
+      noise(synth, { from: 1200, after, length: 0.03, loud: 0.3 })
+    }
+  },
+  "cannon burns"(synth) {
+    // The fuse fizzes, and the higher the shorter.
+    const fuse = { attack: 0.6, length: 0.14, loud: 0.42, q: 2 }
+    noise(synth, { from: 700, to: 1200, ...fuse })
+    // And all of its iron hums with it.
+    tone(synth, { from: 98, to: 165, attack: 0.6, length: 0.14, loud: 0.3 })
+    for (const after of beats(8, 0.7, 1.3)) {
+      flick(synth, { pitch: 1000, after, loud: 0.2 })
+    }
+  },
+}
+
+/** Whether a piece warns of something by this. */
+export const isTell = (piece: string, what: string): boolean =>
+  (what === "warns" && piece in WARNINGS) || `${piece} ${what}` in TELLS
+
 /** Plays its warning, if it has one. */
 export const warnOf = (synth: Synth, piece: FurnitureName): boolean => {
-  WARNINGS[piece]?.(synth)
+  WARNINGS[piece]?.(evened(synth, piece))
   return piece in WARNINGS
 }
 
@@ -82,9 +126,8 @@ export const FIGHTS = {
     })
   },
   readied(synth: Synth) {
-    // Small and high, so that it is heard over a fight and warns of nothing.
-    tone(synth, { from: pitchOf("A5"), length: 0.22, loud: 0.09 })
-    tone(later(synth, 0.09), { from: pitchOf("D6"), length: 0.34, loud: 0.09 })
-    tinkle(later(synth, 0.12), 2, 0.03)
+    // A catch falls shut. It has only one note, as two would be a knack.
+    click(synth, { pitch: 420, loud: 0.24, length: 0.05 })
+    bar(synth, { pitch: pitchOf("F5"), after: 0.06, length: 0.3, loud: 0.13 })
   },
 }

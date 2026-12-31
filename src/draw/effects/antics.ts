@@ -1,5 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
-import { GOLD, SHOT_COLORS, WHITE } from "./look"
+import { GOLD, INK_COLORS, SHOT_COLORS, WHITE } from "./look"
+import { OIL } from "./partings"
 import type { Shows, Tools } from "./show"
 
 const CHICK = SHOT_COLORS.chick
@@ -9,6 +10,8 @@ const HAIR = SHOT_COLORS.seed.slice(0, 2)
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const SAYS = { color: "#dfe9ff", size: 0.85 }
+const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
+const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -28,6 +31,12 @@ const antics: Readonly<
       burst(at, { count: 6, colors: CHICK, speed: 8, size: 18, life: 26 })
       say("peep!", { x: at.x, y: at.y - 56 }, { color: "#ffe04a", size: 0.7 })
       shakeBy(8)
+    },
+  },
+  biter: {
+    dips(at, { burst, ring }) {
+      ring(at, 46, INK_COLORS, 10)
+      burst(at, { count: 8, colors: INK_COLORS, vy: -6, speed: 4, size: 16 })
     },
   },
   dandelord: {
@@ -57,6 +66,20 @@ const antics: Readonly<
       burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
       say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
       shakeBy(7)
+    },
+  },
+  leaflet: {
+    kindled(at, { ring, burst, glow, say }) {
+      ring(at, 70, FIRE, 12)
+      glow(at, 150, FIRE[0], 14)
+      const sparks = { colors: FIRE, gravity: -0.05, life: 34 }
+      burst(at, { count: 10, vy: -5, speed: 5, size: 14, ...sparks })
+      say("hot!", { x: at.x, y: at.y - 50 }, { color: FIRE[0], size: 0.7 })
+    },
+    burnt(at, { burst, glow }) {
+      glow(at, 110, FIRE[0], 16)
+      const ash = { colors: ASH, inFront: 4, gravity: -0.04, life: 60 }
+      burst(at, { count: 18, vy: -3, speed: 3, size: 16, spread: 18, ...ash })
     },
   },
   lonesole: {
@@ -137,6 +160,12 @@ const antics: Readonly<
     stands(at, { dust, say }) {
       dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
       say("noted", { x: at.x, y: at.y - 300 }, { ...SAYS, size: 0.7 })
+    },
+  },
+  slipsmith: {
+    skids(at, { burst, dust }) {
+      burst(at, { count: 9, colors: OIL, vy: -6, speed: 6, size: 16 })
+      dust(at, { count: 6, speed: 7, size: 24 })
     },
   },
   tapewyrm: {

@@ -5,12 +5,12 @@ import type { FoeVoice } from "./voice"
 export const candleback: Partial<FoeVoice> = {
   windup(synth) {
     noise(synth, {
-      filter: "highpass",
-      from: 2600,
-      to: 5200,
+      from: 900,
+      to: 1900,
+      q: 0.8,
       attack: 0.42,
       length: 0.12,
-      loud: 0.13,
+      loud: 0.24,
     })
     const wobble = { rate: 31, depth: 26 }
     const shape = { attack: 0.4, length: 0.14, loud: 0.12, cutoff: 900 }

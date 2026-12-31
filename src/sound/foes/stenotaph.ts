@@ -100,27 +100,6 @@ const STRIKES: Sounds = {
   },
 }
 
-/** The boss: a gravestone. Whatever he says sounds of stone, paper or a small bell. */
-export const stenotaph: Partial<FoeVoice> = {
-  idle(synth, { beat }) {
-    if (beat % 3 === 0) scratch(synth, 0, 1900, 0.12)
-  },
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
-  strike: (synth, attack) => STRIKES[attack]?.(synth),
-  hit(synth) {
-    noise(synth, { from: vary(620, 0.1), q: 1.4, length: 0.06, loud: 0.36 })
-    tone(synth, { from: vary(180, 0.06), to: 120, length: 0.08, loud: 0.3 })
-  },
-  fell(synth) {
-    // He is still for the first time. Then somebody else writes.
-    tone(synth, { from: 98, to: 49, length: 0.9, loud: 0.5 })
-    for (let i = 0; i < 9; i += 1) scratch(synth, 0.7 + i * 0.16, 1500, 0.2)
-    for (const [i, pitch] of [330, 415, 494, 659].entries()) {
-      bell(synth, { pitch, after: 2.3 + i * 0.36, length: 2, loud: 0.17 })
-    }
-  },
-}
-
 const turned = (synth: Synth) => {
   const page = { attack: 0.22, length: 0.4, loud: 0.34, q: 0.9 }
   noise(synth, { from: 900, to: 3000, ...page })
@@ -171,8 +150,27 @@ const ANTICS: Sounds = {
   },
 }
 
-/** Tells whether he had anything to say about it. */
-export const playAntic = (synth: Synth, what: string) => ANTICS[what]?.(synth)
+/** The boss: a gravestone. Whatever he says sounds of stone, paper or a small bell. */
+export const stenotaph: Partial<FoeVoice> = {
+  idle(synth, { beat }) {
+    if (beat % 3 === 0) scratch(synth, 0, 1900, 0.12)
+  },
+  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.stamp)(synth),
+  strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.stamp)(synth),
+  antics: ANTICS,
+  hit(synth) {
+    noise(synth, { from: vary(620, 0.1), q: 1.4, length: 0.06, loud: 0.36 })
+    tone(synth, { from: vary(180, 0.06), to: 120, length: 0.08, loud: 0.3 })
+  },
+  fell(synth) {
+    // He is still for the first time. Then somebody else writes.
+    tone(synth, { from: 98, to: 49, length: 0.9, loud: 0.5 })
+    for (let i = 0; i < 9; i += 1) scratch(synth, 0.7 + i * 0.16, 1500, 0.2)
+    for (const [i, pitch] of [330, 415, 494, 659].entries()) {
+      bell(synth, { pitch, after: 2.3 + i * 0.36, length: 2, loud: 0.17 })
+    }
+  },
+}
 
 /** A blow is about to be done once more: it is heard backwards, before it is. */
 export const readsOut = (synth: Synth) => {
