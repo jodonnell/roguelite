@@ -33,7 +33,7 @@ Running, jumping and the first blow are as they were. In `feel.test.ts` only the
 
 ## How often he wins
 
-Whole castles, played by the bots of a decent player, all with the same code as here:
+Whole castles, played by the bots of a decent player, all with the same code:
 
 | Hero        | With no gold | With 1800 gold |
 | ----------- | ------------ | -------------- |
@@ -43,7 +43,8 @@ Whole castles, played by the bots of a decent player, all with the same code as 
 | Grandmother | 3 of 20      | 12 of 16       |
 | Foxglove    | 0 of 20      | 3 of 16        |
 
-- So he is level with the best. Only he and the Magpie have their new styles here: **play all five against each other once they are
+- So he is level with the best. Only he and the Magpie had their new styles then, and the Grandmother got hers
+  since: **play all five against each other once they are
   joined.**
 - **Castles are easier for everybody than a day ago.** On an older `main` the Miller won 24 of 40 with 1800 gold, and he 20 of 40. Then I
   merged a newer one, and he won 36 of 40 with the same numbers. I have not looked for the cause. It came with the merge of Huffkin and
