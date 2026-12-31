@@ -7,6 +7,7 @@ import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
 import { bringOldFamily } from "./oldFamily"
+import { pressUntil } from "./press"
 
 /** Says what is held in the next step, or that all of it is done. */
 type Hands = (run: Run) => Partial<Buttons> | "done"
@@ -187,13 +188,6 @@ const colorsOf = async (page: Page) => {
       .size
   }, picture)
 }
-
-/** Presses a key until this is shown, whatever pages there are before it. */
-const pressUntil = (page: Page, screen: string) =>
-  expect(async () => {
-    await page.keyboard.press("Enter", { delay: 40 })
-    expect(await page.evaluate(() => game.screen.name)).toBe(screen)
-  }).toPass({ intervals: [50] })
 
 test("a run goes from room to room, past the boss and on to the next heir", async ({
   page,
