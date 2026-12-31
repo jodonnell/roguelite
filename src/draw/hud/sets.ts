@@ -17,8 +17,8 @@ const APART = 60
 const SIZE = 0.24
 const LEAD = "#120e24"
 
-/** Scraps fly in here. From the corner of the picture. */
-export const POUCH = { x: 176, y: 100 }
+/** Scraps fly in here, right of the gauge of a knack. From the corner of the picture. */
+export const POUCH = { x: 410, y: 102 }
 
 const drawPouch = () =>
   new Graphics()

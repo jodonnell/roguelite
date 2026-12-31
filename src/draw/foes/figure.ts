@@ -5,6 +5,7 @@ import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
+import { createSpill, type Glow } from "../glass/spill"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
@@ -62,6 +63,8 @@ type FoePart = Readonly<{
    * be far outside of where the foe can be hit.
    */
   light?: string
+  /** How bright the glow around that is, from 0 to 1. */
+  shine?: number
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -89,6 +92,8 @@ type FoePose = Readonly<{
  */
 export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
+  /** The parts that a thief takes, and that it is without for a while. */
+  trick?: readonly string[]
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -100,6 +105,8 @@ export type FoeGlass = Readonly<{
   poses: Readonly<Record<string, FoePose>>
   /** What moves all the time: added to the pose. */
   stirs?: (moment: Moment) => Pose
+  /** The light that it throws around it, and on the floor. */
+  glow?: Glow
   /** Its parts lie about for longer than those of others. */
   scatters?: number
   /** It falls apart into these colors. */
@@ -204,7 +211,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       const place = new Container({ children: [halo] })
       if (part.light) {
         halo.tint = part.light
-        halo.alpha = SHINING
+        halo.alpha = part.shine ?? SHINING
       } else {
         halos.push(place)
         layer.attach(halo)
@@ -375,6 +382,8 @@ export type FoeFigure = Readonly<{
   /** One of many small hits lights it up for a shorter time. */
   hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
+  /** Whether it is without its trick now. */
+  strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
@@ -406,6 +415,7 @@ const SLANTING = 0.16
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
   const { scale = SCALE, gives = 1, stirs, poses } = glass
+  let spill: ReturnType<typeof createSpill> | null = null
   const view = new Container({ children: [glow, root] })
   const targets = flatten(glass)
   const poser = createPoser<string>(targets.idle)
@@ -481,6 +491,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     wasSlant = slant
     slant = mix(slant, foe.isGrounded ? foe.tilt : 0, 0.3)
     if (foe.isGrounded) walked += ahead
+    if (glass.glow && !spill) {
+      spill = createSpill(glass.glow, foe.width, foe.height)
+      view.addChildAt(spill.view, 0)
+    }
+    spill?.step(foe.isGrounded)
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
       // It pulls itself together after a rest, and shakes its head.
@@ -556,6 +571,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
+    strip(isBare) {
+      for (const name of glass.trick ?? []) known[name].view.visible = !isBare
+    },
     draw(foe, given) {
       if (!facing) step(foe, false)
       const alpha = isStill ? 1 : given
@@ -575,6 +593,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
       )
+      spill?.draw(0, 0, light, alpha)
       const isBlinking = foe.mood === "idle" && time % BLINK_EVERY < BLINK_STEPS
       for (const joint of joints) {
         const { on } = joint.part
@@ -603,6 +622,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     edges,
     shatter(direction, isFlashing = true) {
       glow.detachAll()
+      spill?.view.destroy({ children: true })
+      spill = null
       // It can do no more harm, so nothing of it is red.
       for (const { halos } of joints) {
         for (const place of halos) place.visible = false
@@ -610,7 +631,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // What hangs on something comes off before that does.
       wrecks = joints
         .toReversed()
-        .filter(({ part }) => part.glass ?? part.looks)
+        .filter(({ part, view: own }) => {
+          return own.visible && (part.glass ?? part.looks)
+        })
         .filter(({ part }) => !part.isLost)
         .map((joint) => {
           const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })

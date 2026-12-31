@@ -11,41 +11,52 @@ trolley, the moth and the storm, with [stills of them](../shots/characters-c/pla
 - **The trap** (`hungryLoft`): its bar does 60 to foes and 18 to you, 66 steps after its bait is struck. Is that time enough?
 - **The book** (`greatSpine`): whoever stands on a scene that folds is thrown up. Funny, or a nuisance in a fight?
 - **The moth** (`hangingLamps`): it goes on to the next lamp by itself once you stay on its back. Does one find that out?
-- **How dark it is.** `hungryLoft` and `longShelves` are the darkest before they are won.
+- **The cork** (`inkDrip`): a plunge on it shoots you some 16 cells up the bottle. Does one think of trying that?
+- **How light it is.** In `hungryLoft` and `longShelves` the wall is now a calm blue before they are won, so that shelves, foes and
+  you stand out: [before and after](../shots/characters-c/before-they-are-won.jpg). They change less when they are won.
 
 ## What is weak
 
-- `hangingLamps` is mostly a stair. The moth carries it, and whoever never strikes a lamp walks up three screens.
-- `inkDrip` is climbed over ten barbs of one feather, which are much alike.
-- The knight's left side is a plain ladder of shelves next to his hand.
-- The plugs of wax in `honeyCellar` are only met by a blow in a jump, and nothing says so.
+- Nothing says that a plunge works on the cork, other than that it bobs. It is the only piece that asks for one.
+- The moth goes on by itself, so whoever wants a chest on its way has to jump off in time.
 - The great pieces turn into glass after the room does, so for a moment they are flat. Here, without a graphics card, that took
   up to a minute. I couldn't measure it on a real one.
-- Weapons that are offered may stand in front of a piece that is played with: `canStand` in `stands.ts` doesn't know them.
+
+## What was polished afterwards
+
+- `hangingLamps`: the stair broke off in the middle, and a scaffold is the slow way past. The moth flies straight up, and sheds
+  gold at each lamp that it takes you to, once a lamp. A second chest lies on a ledge by the wall.
+- `inkDrip`: a cork floats in the ink. The climb is now stumps, tongues of the label, a barb, a thread of glass, and the bent end of
+  the feather, no two alike. [The cork and the moth](../shots/characters-c/cork-and-moth.jpg), and [moving](../shots/characters-c/cork-and-moth.mp4).
+- `guardedHoard`: his sword and his shield lean beside him, and are the way up on the left.
+- `honeyCellar`: one plug is by the door, at the height of a blow. They bulge, more so when you are near, honey drips past them into a
+  puddle, and one that gave way long ago shows what is behind. The glint is left to characters-a.
+- No weapon is offered in front of a piece that can be struck or stood on, in any room.
 
 ## What each should sound like
 
 They all push `furniture` events, and have the plain knock for now.
 
-| Piece | Says | Should sound like |
-| --- | --- | --- |
-| `pennyJam` | crash | a jammed coin that gives way, then a slide of pennies inside china |
-| `popUp` | folds, standsUp | a stiff page turned, then a clap of cardboard |
-| `knightHand` | creaks, stops | an iron elbow without oil, then a clunk |
-| `visor` | clanks | a pan lid thrown open |
-| `nightLamp`, `moth` | lights, takesOff | a wick that catches, then a carpet beaten slowly |
-| `honeyPlug` | cracks, runs | wax that snaps, then a thick, slow gulp |
-| `waxLid` | cracks, breaks | a thin crust of ice, but warm |
-| `mouseTrap` | creaks, crash, winds | a spring drawn tight (the warning), a slam, a ratchet |
-| `inkNib` | taps, drips, splashes | a pen on glass, a fat drop, a splash |
-| `stormJar` | chimes, thunder, clears | a glass rim, thunder in a bucket, one bird |
-| `trolley` | rolls, bumps | four wheels, one of which squeaks, then buffers |
+| Piece               | Says                    | Should sound like                                                                 |
+| ------------------- | ----------------------- | --------------------------------------------------------------------------------- |
+| `pennyJam`          | crash                   | a jammed coin that gives way, then a slide of pennies inside china                |
+| `popUp`             | folds, standsUp         | a stiff page turned, then a clap of cardboard                                     |
+| `knightHand`        | creaks, stops           | an iron elbow without oil, then a clunk                                           |
+| `visor`             | clanks                  | a pan lid thrown open                                                             |
+| `cork`              | bobs, dunks, pops       | a hollow knock, a gulp, and the best cork of the year                             |
+| `nightLamp`, `moth` | lights, takesOff, sheds | a wick that catches, then a carpet beaten slowly; `sheds`: a sieve of small coins |
+| `honeyPlug`         | cracks, runs            | wax that snaps, then a thick, slow gulp                                           |
+| `waxLid`            | cracks, breaks          | a thin crust of ice, but warm                                                     |
+| `mouseTrap`         | creaks, crash, winds    | a spring drawn tight (the warning), a slam, a ratchet                             |
+| `inkNib`            | taps, drips, splashes   | a pen on glass, a fat drop, a splash                                              |
+| `stormJar`          | chimes, thunder, clears | a glass rim, thunder in a bucket, one bird                                        |
+| `trolley`           | rolls, bumps            | four wheels, one of which squeaks, then buffers                                   |
 
 ## What I changed outside of my job
 
 - `body.ts`: a body that is stuck in a wall is no longer put through it when it goes the other way.
 - `stepFurniture.ts`: a ledge that goes up catches who is coming down on it. The moth flew through its rider.
-- `stands.ts`: no weapon stands in the doorway beyond a door, where a part of the room isn't there.
+- `stands.ts`: no weapon stands in the doorway beyond a door, where a part of the room isn't there, nor in front of furniture.
 - `room.ts` and `character.ts` in `src/draw/glass/`: a character may say how its stone is cut (`stoneCut`).
 - `test/bot/ways.ts`: the bot that knows the ways through a room knows what furniture holds.
 
@@ -58,8 +69,8 @@ They all push `furniture` events, and have the plain knock for now.
 
 - All unit tests and all 13 browser tests pass. The browser tests ran with the Chromium that is installed here, as the one that
   the project asks for isn't.
-- The tester played 99 more runs over the last two merges, and found only the rose.
-- A slope in a floor may not end at a wall or under a low ceiling: the hero sticks there.
+- The tester played 99 more runs over the last two merges, and found only the rose. After the polish it played its random, mashing and
+  wandering players from seeds 700 and 900, 20 runs of each, and found nothing.
 
 ## The plan
 
@@ -67,7 +78,7 @@ This was written before anything was built. What came out differently:
 
 - `goldenNook`: the horse he saved up for is on the penny that is jammed in the slot. Struck, it falls with what was behind it.
 - `greatSpine`: a dolls' house and a table stand over the open page. The slow way goes up through them, not over bookmarks.
-- `hangingLamps`: one stair winds round the wall, and its last steps are of iron.
+- `hangingLamps`: one broken stair winds round the wall, and its last steps are of iron.
 - `hungryLoft`: the mouse left a parlor in the wall, and a cat sits in the window before the moon.
 - `inkDrip`: a second pen hangs in the neck, and the drops fall from that one.
 - `longShelves`: the rails don't cross a gap, but a landing with a scaffold and the stacks under it.

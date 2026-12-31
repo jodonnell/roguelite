@@ -5,8 +5,12 @@ import { CELL } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
-import { placesIn as placesForStands, standNear } from "@/src/sim/stands"
-import type { Room, Run } from "@/src/sim/state"
+import {
+  placesIn as placesForStands,
+  standNear,
+  thingsIn,
+} from "@/src/sim/stands"
+import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Lying } from "./bag"
 import { drawItem } from "./draws"
@@ -36,12 +40,14 @@ const FROM_LECTERN = 3 * CELL
 
 type Place = Readonly<{ x: number; y: number }>
 
-const placesIn = (room: Room): Place[] =>
-  placesForStands(room).filter(({ x, y }) =>
+const placesIn = (run: Run, at: number): Place[] => {
+  const room = run.rooms[at]
+  return placesForStands(room, thingsIn(run, at)).filter(({ x, y }) =>
     room.lecterns.every(
       (lectern) => lectern.y !== y || Math.abs(lectern.x - x) >= FROM_LECTERN,
     ),
   )
+}
 
 const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
   const { gear, castle } = run
@@ -55,7 +61,7 @@ const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
 export const placePieces = (run: Run) => {
   run.castle.rooms.forEach(({ template }, room) => {
     if (rooms[template].kind !== "treasure") return
-    const places = placesIn(run.rooms[room])
+    const places = placesIn(run, room)
     if (places.length === 0) return
     lay(run, room, BETTER.treasure, places[draw(run.gear, places.length)])
   })
@@ -65,7 +71,7 @@ export const placePieces = (run: Run) => {
 const placeNear = (run: Run, x: number, y: number): Place | undefined => {
   const room = run.rooms[run.at]
   const { lying } = run.gear
-  const [place] = placesIn(room)
+  const [place] = placesIn(run, run.at)
     .filter((one) =>
       lying.every((other) => other.room !== run.at || other.x !== one.x),
     )

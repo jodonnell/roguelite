@@ -2,7 +2,6 @@ import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
-import { quirks } from "@/src/sim/quirks"
 import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
@@ -10,6 +9,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
 import { createFindsList } from "./finds"
 import { createHints, type Deed, keysOf } from "./keys"
+import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { FOUND_OUTLINE } from "./plates/found"
 import {
@@ -20,7 +20,7 @@ import {
 } from "./plates/pause"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
-import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { CREAM, fitTo, GOLD, HOW_TO_CLOSE, PALE, say, SEA } from "./text"
 import { createBeads, createSetsLine } from "./worn"
 
 const MIDDLE = STAGE_WIDTH / 2
@@ -33,8 +33,14 @@ const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
 
+/** Its knack has the key of the spell, if it has one. */
+const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
+  if (knack) return [["spell", knack.split(",")[0]]]
+  return fireflies > 0 ? [["spell", "Send out fireflies"]] : []
+}
+
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats, spell }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   ["attack", "Attack"],
@@ -42,9 +48,7 @@ const deedsOf = ({ stats, spell }: Run): [Deed, string][] => [
   ["drop", "Drop through a floor"],
   ["take", "Take or open"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
-  ...(stats.fireflies > 0
-    ? ([["spell", "Send out fireflies"]] as [Deed, string][])
-    : []),
+  ...spellOf(heroes[heir.hero].knack, stats.fireflies),
   ...(spell
     ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
     : []),
@@ -82,17 +86,23 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
   const box = { width: 236, height: 210, scale: 1.25 }
   const hero = createPortrait(heir.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 258, { ...bare, size: 48, color: GOLD })
-  const quirk = quirks[heir.quirk]
-  const kind = `${heroes[heir.hero].name}, ${quirk.name}`
+  const name = say(heir.name, LEFT, 256, { ...bare, size: 48, color: GOLD })
+  const odd = oddnessOf(heir)
+  const blurb = odd.isDouble
+    ? say(odd.blurb, LEFT, 352, { ...bare, size: 21, wrap: 740 })
+    : say(odd.blurb, LEFT, 346, { ...bare, size: 25 })
+  blurb.style.align = "left"
+  const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
       createBeads(worn, { ...PAUSE_ROUND, radius: PAUSE_ROUND.radius + 8 }),
       createSetsLine(worn, LEFT, 392),
       fromLeft(fitTo(name, 740)),
-      fromLeft(say(kind, LEFT, 306, { ...bare, size: 28, color: SEA })),
-      fromLeft(fitTo(say(quirk.blurb, LEFT, 348, { ...bare, size: 25 }), 740)),
+      fromLeft(
+        fitTo(say(kind, LEFT, 304, { ...bare, size: 28, color: SEA }), 740),
+      ),
+      fromLeft(fitTo(blurb, 740)),
     ],
   })
   return { view, fit: hero.fit }
@@ -169,10 +179,17 @@ export const createPausePage = (hands: Hands): Page => {
     color: PALE,
   })
   const hints = createHints(MIDDLE, 930, 26, (deed) => {
-    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+    if (
+      deed === "pause" ||
+      deed === "mute" ||
+      deed === "confirm" ||
+      deed === "clear"
+    ) {
       hands.press(deed)
     }
   })
+  /** Below the panel. */
+  const leaving = say("", MIDDLE, 1034, { size: 28 })
   const content = new Container({
     children: [
       wall,
@@ -184,6 +201,7 @@ export const createPausePage = (hands: Hands): Page => {
       marker,
       muted,
       hints.view,
+      leaving,
     ],
   })
   const found = new Container({ x: -PAUSE_ASIDE, eventMode: "static" })
@@ -254,11 +272,18 @@ export const createPausePage = (hands: Hands): Page => {
           }
         }
       }
+      const { quitting } = hands.menu
+      const isAsked = quitting === "asked"
+      leaving.visible = quitting !== null
+      leaving.text = isAsked
+        ? "Quit the game? This run ends, but its gold is kept."
+        : HOW_TO_CLOSE
       hints.draw(
         [
           ["pause", "Go on"],
           ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
+          ["clear", isAsked ? "Yes, quit" : "Quit"],
         ],
         device,
       )

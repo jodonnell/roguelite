@@ -23,6 +23,8 @@ describe("a spell that was found", () => {
     const run = holding("springCabbage", EMPTY)
     play(run, { spell: true }, 2)
     expect(run.conjured).toEqual([])
+    // He is in his bell by now.
+    playUntil(run, isFree)
     expect(deedsOf(cast(run))).toContain("cast")
     expect(run.conjured).not.toEqual([])
   })

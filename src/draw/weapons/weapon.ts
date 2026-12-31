@@ -82,12 +82,15 @@ export const armWith = (
     ...hero,
     moves,
     weapon: glass,
+    // The lamp hung on its own.
+    ...(hero.glow && { glow: { ...hero.glow, lamp: undefined } }),
     weaponLength: length,
     weaponScale: arm,
     weaponLoad: load,
     isThrust,
     isWeaponInFront: isInFront,
     farWeapon: undefined,
+    cover: undefined,
     bladeLight,
   }
 }

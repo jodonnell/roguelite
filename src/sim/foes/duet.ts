@@ -188,7 +188,8 @@ export const isHarmless = ({ mood }: Foe) => mood !== "strike"
  */
 export const isShut = ({ mood }: Foe) => mood !== "rest"
 
-const isFree = ({ mood, attack }: Foe) =>
+/** Has nothing to do just now. */
+export const isFree = ({ mood, attack }: Foe) =>
   mood === "idle" && !attack.startsWith(TO) && attack !== "entrance"
 
 const begin = (foe: Foe, attack: string) => {
