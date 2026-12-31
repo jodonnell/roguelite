@@ -60,6 +60,26 @@ half: measure twice. With `--slow`, threads that paint and the drawing itself st
   the drawing that Pixi brings along and never uses would save 30 kB that aren't loaded anyway. Neither was touched.
 - **The simple light** was looked through and left alone: it is picked by late frames, not by a guess, and that needs a real card.
 
+## What painted characters cost
+
+`window.ts` is painted on the same thread as all other figures (`partPainter.ts`). All 348 pictures of heroes and foes were the
+same to the byte in `main` and in the merge.
+
+| | Painting, on its thread | Cutting, in the game | On the graphics card |
+| --- | --- | --- | --- |
+| A plain character | 45 to 75 ms | 3 to 8 ms | 2 to 4.5 MB |
+| A painted one | 215 to 300 ms | 6 to 21 ms | 3.5 to 4 MB, no more than plain |
+| The tollcrab, painted | 1.2 s | 71 ms | 19 MB |
+
+- **25 painted characters** are about 6.5 seconds of work for that thread, once in a visit, besides the bosses. Frames get no
+  slower by it, and neither does the title. Each new character is some 4 MB more on the graphics card, painted or not: ten more
+  foes and heroes are 40 MB.
+- **Who is seen in plain colors?** Counted frame by frame, for a player who looks at each page for 3 seconds, on seeds 5 and 6,
+  and once more with every figure put through the slow painter: **nobody in a run,** but for one part in 2 or 3 frames as it
+  begins. The heroes on the title are plain for some 28 frames, which is half a second at 60 of them, and those of the heirs for
+  23 to 43. Here, without a graphics card, that is 2 to 3 seconds.
+- **If more bosses are painted as the crab is,** a second thread for figures is the next step. It isn't needed yet.
+
 ## For claude/depth
 
 It has taken in this branch up to ea658a8, and its limit for a castle on the graphics card is the right answer to large rooms:
@@ -86,3 +106,4 @@ here, all screens of a room are kept at once. What could be better there:
 | 1 | 068f7d5 | 1.7 s | 4.1 to 5.6 s | 3.9 and 11.6 ms | 448 MB | all of the above |
 | 2 | aa0208e | 1.7 s | 4.2 s | 4.3 and 11.5 ms | not looked at | nothing: no slower |
 | 3 | 4120999 | 1.8 s | 4.5 to 5.7 s | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at | nothing: more to draw, and no part of it stands out |
+| 4 | 39ac8cc | 1.6 s | 4.2 s | 4.4 and 10.9 ms | 470 MB | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long |

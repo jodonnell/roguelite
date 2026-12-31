@@ -133,14 +133,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
 
   /** What a run begins with, the most important first. Nothing of it is seen half done. */
   const seenFirst = [room, hero, furniture, things, foes, quirks]
-  /** For how long the screen has been seen, in seconds. */
-  let seenFor = 0
+  /** The screen that was drawn last, and for how many seconds by now. */
+  let drawn: Screen["name"] | null = null
+  let drawnFor = 0
   const isWaiting = (screen: Screen) =>
     screen.name === "run" &&
     screen.run.step === 0 &&
-    !(seenScreen === "run" && seenFor >= MOST_WAIT) &&
+    !(drawn === "run" && drawnFor >= MOST_WAIT) &&
     !seenFirst.every(({ isReady }) => isReady(screen.run))
-  let seenScreen: Screen["name"] | null = null
 
   return {
     isWaiting,
@@ -179,9 +179,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     draw(game, alpha) {
       const { screen } = game
       // The title's own window is what everybody waits for first.
-      if (screen.name !== seenScreen && screens.isPainted(screen)) {
-        seenScreen = screen.name
-        seenFor = 0
+      if (screen.name !== drawn && screens.isPainted(screen)) {
+        drawn = screen.name
+        drawnFor = 0
         const next = screen.name === "run" ? screen.run : game.foresee()
         if (next) {
           for (const { prepare } of seenFirst) prepare(next)
@@ -189,11 +189,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       room.load()
       sendNext(app.renderer)
-      paintAhead(app.renderer, isWaiting(screen))
+      const during = screen.name === "run" ? "run" : "page"
+      paintAhead(app.renderer, isWaiting(screen) ? "wait" : during)
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       // Whoever waits does so by the clock, however slow the frames are.
-      seenFor += app.ticker.elapsedMS / 1000
+      drawnFor += app.ticker.elapsedMS / 1000
       const isEnding = screen.name === "summary" && !screens.isCovering()
       const stays = isWaiting(screen)
       run.visible = (screen.name === "run" && !stays) || isEnding

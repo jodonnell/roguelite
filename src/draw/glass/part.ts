@@ -105,14 +105,16 @@ export const arePainted = (pictures: readonly Glass[]) =>
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
-/** What this may take of a frame, and when all waits for it anyway. */
-const WORK_MS = 4
-const WAITING_MS = 24
+/**
+ * What this may take of a frame: more on a page, as little else goes on, and most
+ * while a run waits for it.
+ */
+const WORK_MS = { wait: 24, page: 9, run: 4 }
 
 /** Goes on painting what is wanted. Called once in each frame. */
-export const paintAhead = (to: Renderer, isWaiting: boolean) => {
+export const paintAhead = (to: Renderer, during: keyof typeof WORK_MS) => {
   renderer = to
-  const ms = isWaiting ? WAITING_MS : WORK_MS
+  const ms = WORK_MS[during]
   // Glows are soon made, and a warning needs them.
   makeHalosAhead(to, ms / 2)
   preloader.work(ms)
