@@ -46,6 +46,13 @@ export const bellows: FurnitureKind = {
       y: topOf(piece),
     },
   ],
+  // It is no use to strike them, but to jump on them.
+  asks: (piece) => {
+    if (piece.state !== "") return []
+    const { x } = piece
+    const [half, top] = [BELLOWS_WIDTH / 2, topOf(piece)]
+    return [{ left: x - half, right: x + half, top, bottom: top + CELL / 4 }]
+  },
   landed(piece, run, speed) {
     if (speed >= LEAST_SPEED) blow(piece, run)
   },

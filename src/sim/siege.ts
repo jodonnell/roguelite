@@ -55,7 +55,7 @@ const PEACE_STEPS = 40
 const COMING_STEPS = 64
 /** Those that have just arrived look about before they do anything. */
 const DAZED_STEPS = 26
-/** They arrive no nearer to the hero than this, if there is a place. */
+/** They arrive no nearer to the hero than this. */
 const NOT_NEAR = 4 * CELL
 const CLEAR_OF_DOORS = 2 * CELL
 const APART = 1.5 * CELL
@@ -122,7 +122,10 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** Gives one hall of a castle waves, more often than not. */
+/**
+ * Gives one hall of a castle waves, more often than not. A room of the kind "trap" never
+ * has any: behind shut gates, its traps might leave no answer.
+ */
 export const besiegeOne = (
   keeper: Keeper,
   { rooms: places }: Run["castle"],
@@ -282,21 +285,22 @@ const announce = (run: Run, room: Room, siege: Siege) => {
   siege.steps = 0
   wave.forEach((kind, i) => {
     const high = kindOf(kind).flies ? FLIES_AT : 0
-    const made = floors
+    const far = floors
       .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
       .filter((foe) => siege.coming.every((o) => between(o, foe) > APART))
+      .filter((foe) => between(foe, hero) > NOT_NEAR)
       .toSorted((a, b) => between(b, hero) - between(a, hero))
     const lords =
       isLed && i === 0
-        ? made.flatMap((foe) => crowned(foe, room, siege.doors) ?? [])
+        ? far.flatMap((foe) => crowned(foe, room, siege.doors) ?? [])
         : []
-    const guests = lords.length > 0 ? lords : made
-    const far = guests.filter((foe) => between(foe, hero) > NOT_NEAR)
-    const seen = far.filter((foe) => isInFullSight(foe, run))
-    if (guests.length === 0) room.lostFoes -= 1
-    // If none of the places is good, the nearest of the far ones, or the farthest.
-    else if (seen.length === 0) siege.coming.push(far.at(-1) ?? guests[0])
+    const guests = lords.length > 0 ? lords : far
+    const seen = guests.filter((foe) => isInFullSight(foe, run))
+    const nearest = guests.at(-1)
+    // Who finds no place stays away. If none is in sight, it takes the nearest.
+    if (!nearest) room.lostFoes -= 1
+    else if (seen.length === 0) siege.coming.push(nearest)
     else siege.coming.push(pick(run, seen))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
