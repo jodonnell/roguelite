@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { knocksFirst } from "@/src/sim/quirks/knocksFirst"
+import { quirks } from "@/src/sim/quirks"
 import { play } from "../play"
 import { runWith } from "./odd"
 
@@ -9,7 +9,7 @@ describe("someone who always knocks", () => {
     const [foe] = run.rooms[run.at].foes
     const { x } = foe
     run.events = [{ type: "room", x: 0, y: 0 }]
-    knocksFirst.react?.(run)
+    quirks.knocksFirst.react?.(run)
     expect(run.events.at(-1)?.type).toBe("knock")
     play(run, {}, 60)
     expect(foe.x).toBe(x)
