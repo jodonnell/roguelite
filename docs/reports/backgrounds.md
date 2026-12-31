@@ -14,10 +14,13 @@ I filmed each one step by step in the browser. The pictures go from left to righ
   that had no foes only fills with light.
 - **The hero dies** (`dead`). The panes go out one by one, those far from the hero first, and foes and things darken along. The
   hero's own glass goes out after that, as it did. It takes no longer than before.
-- **The boss comes in** (`boss`). It falls from the ceiling. The crack in the bell window glimmers meanwhile, and the thud lights
-  up all of the window and shakes the lamps. The boss then stays still for about a second. The hero can move all the while.
-- **The boss falls** (`castle`). The window bursts, and then the picture draws back until the whole castle is seen, while light
-  runs from room to room through all of it. It fits into the time that the ending already took.
+- **The boss comes in** (`boss`). It falls from the ceiling. The thud makes the whole bell window flash and shakes the lamps.
+  The window is dark again before the first wind-up, and only the crack glimmers through the fight: the middle of the picture has
+  a mean brightness of 21 to 31 of 255 then, and 87 in the flash. The hero can move all the while, and nothing hurts or holds the
+  boss until it has landed.
+- **The boss falls** (`castle`). The window bursts. Health, gold and map fade out, and then the picture draws back until the whole
+  castle is seen, while light runs from room to room through all of it. It fits into the time that the ending already took, and
+  then the page with the family's window comes over it.
 - **Still rooms** (`still`). Dust hangs in the beams, the light breathes, and lamps and chains swing when something goes by. While
   there are foes, dust and breathing go down to a fifth.
 
@@ -96,6 +99,9 @@ measured it on a computer with a graphics card.
 - Painting a room: 0.9 to 1.2 s, in a worker.
 - Sending a map to the graphics card: 5.4 to 5.8 ms here, and there are two for each room.
 - Painting each thing: 2 to 25 ms, in pieces of 4 ms a frame, about 0.2 s for all of them.
+- The way back at the end: the tiles of the castle are now made ahead, one every few steps. The script of the frame at step 84 took
+  6 to 7 ms before and 2 to 7 ms now, like the frames around it. This VM has no graphics card, so the stumble of 35 ms that the
+  review saw couldn't be seen here, and has to be looked at again on a Mac.
 - Working out which panes are alight: 0.4 ms in a step while light spreads (0.8 at most), nothing otherwise.
 - Memory: about 17 MB for each painted room, and as much on the graphics card for this room and its neighbors.
 
@@ -108,8 +114,7 @@ measured it on a computer with a graphics card.
 - If auto has gone to simple, and the screen is capped only after that, it stays simple until G is pressed.
 - A shot in the first second of the game would be only a glow, as its glass isn't painted yet. No foe is that near.
 - The boss's window can't be seen well while the boss is in front of it, and the hero can run into the boss as it lands.
-- At the end the health, gold and map still lie over the castle, and can hide a room in a corner. They belong to the pages.
-- If the boss falls before all rooms are painted, those that are missing are gaps in the castle. The painting begins as the hero
+- If the boss falls before all rooms are painted, those that are missing come into the castle late, or stay gaps. The painting begins as the hero
   comes into the boss room at the latest, and took less than 30 s in the VM.
 - In the jar pantry and the great spine slabs still cross the window, as there is no wall without them that is big enough.
 - What flies off a broken jar is still square bits, from `effects.ts`.
@@ -118,10 +123,13 @@ measured it on a computer with a graphics card.
 
 ## Outside my job
 
-- `src/sim/foes/tollcrab.ts`, `foe.ts` and `stepFoes.ts`: the boss falls in, with a test first. Its first attack comes about two
+- `src/sim/foes/tollcrab.ts`, `foe.ts` and `stepFoes.ts`: the boss falls in, and nothing hurts it until it has
+  landed, each with a test first. Three tests of others now wait until then. Its first attack comes about two
   seconds after the hero, and it did so after half a second before.
 - `src/draw/view.ts`, a shared file: the veil only at the start, what darkens when the hero falls, the camera of the ending, and
   shots painted first.
+- `src/draw/foes/figure.ts`: a foe is squashed a little less when it lands, as the boss came out wider than where it can be hit.
+- `src/draw/pages/surface.ts` and `paintPlate.ts`: they use the glass as it is now, and don't look for a missing WebGL.
 - `main.ts`, `style.css` and `src/draw/stage.ts`, shared files: the page for browsers without WebGL.
 - I took over the commit "Take the air's light and the panes' values out of the room" from `claude/pages`, as both of us change
   that code.
@@ -133,6 +141,6 @@ measured it on a computer with a graphics card.
 
 ## Tests
 
-`npm run check` passes, and so do the seven browser tests. In the VM they ran with the headless shell that is installed there, as
+`npm run check` passes, and so do the eight browser tests. In the VM they ran with the headless shell that is installed there, as
 the version that the project asks for isn't. `e2e/glass.spec.ts` counts the colors of the far wall, which has 3 when it is plain
-and about 900 when it is glass, and checks the page that is shown without WebGL. Quality and painters have unit tests.
+and about 900 when it is glass, and checks the page that is shown without WebGL, also in a small window. Quality and painters have unit tests.
