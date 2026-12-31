@@ -16,6 +16,7 @@ import {
   nightfall,
   windowBursts,
 } from "./moments"
+import { chosePane } from "./pages/keys"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
@@ -480,8 +481,7 @@ const SOUNDS: {
   },
   chose(synth, { heir }) {
     if (heir === null) {
-      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.13 })
-      noise(synth, { from: 2100, length: 0.03, loud: 0.07 })
+      chosePane(synth)
       return
     }
     // Light runs through a window, and each of the three has its own pitch.
