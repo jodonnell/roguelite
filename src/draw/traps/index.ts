@@ -6,6 +6,7 @@ import { express } from "./express"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
+import { lastword } from "./lastword"
 import { yawn } from "./yawn"
 import { lens } from "./lens"
 import { overboil } from "./overboil"
@@ -35,4 +36,5 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   needle,
   usher,
   yawn,
+  lastword,
 }

@@ -38,6 +38,7 @@ import { highNoon } from "./highNoon"
 import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
+import { quietPlease } from "./quietPlease"
 import { moveAlong } from "./moveAlong"
 import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
@@ -127,6 +128,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   cuckooStair,
   dormitory,
   moveAlong,
+  quietPlease,
   nurseryLine,
   mendingRoom,
   goldenNook,

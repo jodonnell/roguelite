@@ -93,4 +93,12 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     columns: 22,
     rows: 11,
   },
+  lastword: {
+    kind: "lastword",
+    column: 3,
+    row: FLOOR - 15,
+    columns: 28,
+    rows: 15,
+    far: [1, FLOOR - 2],
+  },
 }

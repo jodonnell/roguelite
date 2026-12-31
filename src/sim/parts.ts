@@ -80,6 +80,7 @@ export const parts: readonly Part[] = [
       "lostSong",
       "paperVault",
       "guardedHoard",
+      "quietPlease",
     ],
     foes: [
       "overdue",
