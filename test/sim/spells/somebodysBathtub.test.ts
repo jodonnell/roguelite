@@ -91,6 +91,22 @@ it("is gone once it has slid out at a door", () => {
   expect(tub.x - tub.width).toBeLessThan(grid[0].length * CELL)
 })
 
+it.each(["standing", "falling"])(
+  "is gone once it has fallen out at a door in the floor, %s",
+  (look) => {
+    const { run, tub } = landed(EMPTY)
+    const { grid } = run.rooms[run.at]
+    grid[grid.length - 1].fill("empty")
+    tub.look = look
+    // The hero stays where it is.
+    playUntil(run, ({ conjured, hero }) => {
+      Object.assign(hero, { y: 3 * CELL, vy: 0 })
+      return conjured.length === 0
+    })
+    expect(tub.y - tub.height * 2).toBeLessThan(grid.length * CELL)
+  },
+)
+
 it("throws a hero up that plunges onto it", () => {
   const { run, tub } = landed(EMPTY)
   Object.assign(run.hero, { x: tub.x, y: tub.y - 5 * CELL })

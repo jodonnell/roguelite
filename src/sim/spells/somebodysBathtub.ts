@@ -79,9 +79,12 @@ const land = (run: Run, tub: Conjured) => {
   tell(run, tub, "came")
 }
 
-/** Whether it has slid out at a door. There it would go on for ever. */
-const isGone = ({ rooms, at }: Run, { x, width }: Conjured) =>
-  x + width / 2 < 0 || x - width / 2 > rooms[at].grid[0].length * CELL
+/** Whether it has got out at a door. There it would go on for ever. */
+const isGone = ({ rooms, at }: Run, tub: Conjured) => {
+  const { grid } = rooms[at]
+  const { left, right, top } = boxOf(tub)
+  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
+}
 
 /** A blow sends it off, each swing once. */
 const shove = (run: Run, tub: Conjured) => {
@@ -134,7 +137,7 @@ export const somebodysBathtub: Spell = {
       moveBody(thing, run.rooms[run.at].grid, isAbove)
       hitAll(run, thing, FALL_DAMAGE)
       if (thing.isGrounded) land(run, thing)
-      return true
+      return !isGone(run, thing)
     }
     if (thing.age > LASTS) {
       tell(run, thing, "ended")
