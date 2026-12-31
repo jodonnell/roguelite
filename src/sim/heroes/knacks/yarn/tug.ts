@@ -25,7 +25,7 @@ const FOE_SPEED = 27
 const HERO_SPEED = 29
 const THROUGH_SPEED = 31
 /** What a stunned foe keeps of its speed, and what makes it heavy. */
-const STUN_BRAKING = 0.86
+export const STUN_BRAKING = 0.86
 const FOE_GRAVITY = 1.2
 /** Foes that are this near to where they fly have met. */
 const MET_WITHIN = 34

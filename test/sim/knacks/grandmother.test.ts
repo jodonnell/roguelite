@@ -243,6 +243,24 @@ describe("foes on one thread", () => {
   })
 })
 
+describe("a flier that a plunge pulls down", () => {
+  it("lands on a platform that is under it", () => {
+    const run = start("#.....@..........#", "#..........b.....#")
+    const { grid } = run.rooms[run.at]
+    const row = 6
+    for (let column = 9; column < 14; column += 1)
+      grid[row][column] = "platform"
+    const [flier] = foesOf(run)
+    sewAll(run)
+    run.hero.y -= 2 * CELL
+    run.hero.isGrounded = false
+    play(run, { down: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.hasSlammed)
+    play(run, {}, 30)
+    expect(flier.y).toBeCloseTo(row * CELL)
+  })
+})
+
 describe("a foe alone on the thread", () => {
   it("is fetched, dazed, with its yarn", () => {
     const run = start("#..@.....c.......#")

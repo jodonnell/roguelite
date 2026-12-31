@@ -1,11 +1,13 @@
-import { CELL, cellAt } from "@/src/sim/grid"
+import { boxOf } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Knack } from "./knack"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
-import { daze, goThrough, stepPull, tug } from "./yarn/tug"
+import { daze, goThrough, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
   createYarn,
   handOf,
@@ -56,6 +58,20 @@ const sewToWall = (run: Run, yarn: Yarn) => {
   }
 }
 
+/** How far it is down to a platform. By itself, a flier goes through them. */
+const farToPlatform = (run: Run, foe: Foe) => {
+  const { grid } = run.rooms[run.at]
+  const { left, right } = boxOf(foe)
+  // It may lie there already, but for a hair.
+  const row = Math.ceil((foe.y - 1) / CELL)
+  const last = Math.floor((right - 1) / CELL)
+  for (let column = Math.floor(left / CELL); column <= last; column += 1) {
+    if (isThin(cellAt(grid, column, row)))
+      return Math.max(0, row * CELL - foe.y)
+  }
+  return Infinity
+}
+
 /** Pulls down all that flies on the thread, until it lies on the floor. */
 const stepHem = (run: Run, yarn: Yarn) => {
   if (yarn.hemSteps === 0) return
@@ -64,7 +80,7 @@ const stepHem = (run: Run, yarn: Yarn) => {
     const { weight } = kindOf(foe.kind)
     if (weight >= HEAVY || foe.isGrounded) continue
     foe.stunSteps = Math.max(foe.stunSteps, HEM_STUN)
-    foe.vy = HEM_SPEED
+    foe.vy = Math.min(HEM_SPEED, farToPlatform(run, foe) / STUN_BRAKING)
   }
 }
 
