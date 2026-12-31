@@ -18,7 +18,7 @@ import { catchPrize } from "./prize"
 const SLEEP_STEPS = 130
 const WINDUP_STEPS = 58
 const HASTE_STEPS = 34
-export const BLOW_STEPS = 120
+const BLOW_STEPS = 120
 const REST_STEPS = 30
 /** It takes so long until it blows with all its might. */
 const SWELL_STEPS = 10
@@ -84,7 +84,7 @@ export const slatesOf = (trap: Trap): Slate[] =>
   })
 
 /** Whether there is stone close by between a place and the wind. */
-export const isSheltered = (
+const isSheltered = (
   grid: Grid,
   way: number,
   x: number,
