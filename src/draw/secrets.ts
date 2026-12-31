@@ -1,4 +1,4 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import { RELATIVES, strikesAt } from "@/src/sim/secrets/family"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes, type HeroName } from "@/src/sim/heroes"
@@ -8,17 +8,20 @@ import {
   CHAPTERS,
   countPanes,
   isWhole,
+  type Panes,
 } from "@/src/sim/secrets/window"
+import { SECRET_NAMES } from "@/src/sim/secrets/names"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "./between"
 import { createHalo } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { MIDDLE } from "./furniture/greatWindow"
 import { drawHero } from "./hero"
 import { easeOut } from "./pose"
 import { pictures } from "./secrets/chapters"
 import { keyGlasses } from "./secrets/keys"
-import { opalTint } from "./secrets/opal"
-import { createRose, placeInRose, roseGlasses } from "./secrets/rose"
+import { OPAL, opalTint } from "./secrets/opal"
+import { createRose, placeInRose, ROSE, roseGlasses } from "./secrets/rose"
 import type { Corner } from "./hud/clear"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
@@ -167,11 +170,57 @@ const FLIES = 46
 const STAYS = 235
 const GOES = 34
 const READS = 90
+const lastsFor = ({ what }: Gained) =>
+  STAYS + (what === "whole" ? ALIGHT : FLIES)
 /** The name of a room is in the same place, and first. */
 const NAME_STEPS = 200
 const PAGE = { y: 226, size: 0.4, words: 412 }
 /** It is lower by this while the hero is in the upper half, so as not to hide it. */
 const LOWER = { by: 488, over: 620 }
+
+/** Once it is whole, the pictures light up round it, as they come in the story. */
+const LIGHTS_UP = { from: 24, each: 8 }
+const ALIGHT = LIGHTS_UP.from + LIGHTS_UP.each * (SECRET_NAMES.length + 1)
+/** What is lit of the whole window by then. The middle comes last. */
+const litBy = (panes: Panes, time: number): Panes =>
+  Object.fromEntries(
+    SECRET_NAMES.map((name, i) => [
+      name,
+      time > LIGHTS_UP.from + (i + 1) * LIGHTS_UP.each ? panes[name] : 0,
+    ]),
+  )
+const RAYS = 24
+/** The light that then falls out of it on all sides. */
+const createRays = () => {
+  const rays = new Graphics({ blendMode: "add" })
+  for (let i = 0; i < RAYS; i += 1) {
+    const turn = (i / RAYS) * Math.PI * 2
+    const wide = i % 2 ? 0.05 : 0.09
+    const far = 2 * STAGE_WIDTH
+    const [left, right] = [turn - wide, turn + wide]
+    rays
+      .poly([
+        0,
+        0,
+        Math.cos(left) * far,
+        Math.sin(left) * far,
+        Math.cos(right) * far,
+        Math.sin(right) * far,
+      ])
+      .fill({ color: OPAL[i % OPAL.length], alpha: i % 2 ? 0.1 : 0.15 })
+  }
+  return rays
+}
+
+type Spot = Readonly<{ x: number; y: number }>
+/** The middle of the great window itself, if it is in this room, on the screen. */
+const windowIn = (run: Run, corner: Corner): Spot | null => {
+  const window = run.rooms[run.at].pieces.find(
+    ({ kind }) => kind === "greatWindow",
+  )
+  if (!window) return null
+  return { x: window.x - corner.x, y: window.y + MIDDLE - corner.y }
+}
 
 /** What a new pane tells: where it belongs, and a line of the story. */
 const createPage = () => {
@@ -193,7 +242,10 @@ const createPage = () => {
     hasEdge: true,
   })
   const flying = new Container()
-  const page = new Container<Container>({ children: [title, line, count] })
+  const rays = createRays()
+  const page = new Container<Container>({
+    children: [rays, title, line, count],
+  })
   const view = new Container({ children: [page, flying], visible: false })
   const waiting: Gained[] = []
   let told: Gained | null = null
@@ -202,15 +254,35 @@ const createPage = () => {
   let shown: Run | null = null
   let from = { x: 0, y: 0 }
   let down = 0
+  /** The great window needs no small one before it. What is told is written in it. */
+  let real: Spot | null = null
+
+  const arrange = (isWhole: boolean) => {
+    const x = real?.x ?? STAGE_WIDTH / 2
+    // The dark middle of it is a page. Once that is light, there is room below.
+    const isIn = real && !isWhole
+    const [first, second, third] = !real
+      ? [PAGE.words, PAGE.words + 56, PAGE.words + 106]
+      : isIn
+        ? [real.y - 104, real.y - 2, real.y + 100]
+        : [real.y + ROSE + 34, real.y + ROSE + 88, 0]
+    title.position.set(x, first)
+    line.position.set(x, second)
+    count.position.set(x, third)
+    line.style.wordWrapWidth = isIn ? 350 : 1100
+    rays.position.set(x, real?.y ?? PAGE.y)
+  }
 
   const tell = (event: Gained, run: Run, corner: Corner) => {
     told = event
     steps = 0
-    down = run.hero.y - corner.y < LOWER.over ? LOWER.by : 0
+    real = windowIn(run, corner)
+    down = !real && run.hero.y - corner.y < LOWER.over ? LOWER.by : 0
+    arrange(event.what === "whole")
     if (!rose) {
       rose = createRose()
       rose.view.position.set(STAGE_WIDTH / 2, PAGE.y)
-      page.addChildAt(rose.view, 0)
+      page.addChildAt(rose.view, 1)
     }
     for (const old of flying.removeChildren()) old.destroy({ children: true })
     if (event.what === "whole" || !event.secret) {
@@ -225,7 +297,9 @@ const createPage = () => {
     const { title: name, lines } = CHAPTERS[event.secret]
     title.text = name
     line.text = lines[event.pane]
-    count.text = `${countPanes(run.panes)} of ${ALL_PANES} panes of the great window`
+    count.text = real
+      ? `${countPanes(run.panes)} of ${ALL_PANES} panes`
+      : `${countPanes(run.panes)} of ${ALL_PANES} panes of the great window`
   }
 
   return {
@@ -248,7 +322,7 @@ const createPage = () => {
         if (event.what === "pane" || event.what === "whole") waiting.push(event)
       }
       steps += 1
-      if (told && steps > FLIES + STAYS + GOES) told = null
+      if (told && steps > lastsFor(told) + GOES) told = null
       if (!told && waiting.length > 0 && sinceRoom > NAME_STEPS) {
         const next = waiting.shift()
         if (next) tell(next, run, corner)
@@ -261,25 +335,31 @@ const createPage = () => {
       const time = steps + alpha
       const isLast = told.what === "whole"
       const lands = Math.min(1, time / FLIES)
-      const goes = Math.min(1, (FLIES + STAYS + GOES - time) / GOES)
+      const goes = Math.min(1, (lastsFor(told) + GOES - time) / GOES)
       const comes = Math.min(1, time / 18)
       page.alpha = Math.min(comes, goes)
       page.y = down - (1 - comes) * 20 - (1 - goes) * 14
       for (const [i, text] of [title, line, count].entries()) {
-        const from = isLast ? 20 : FLIES - 8
+        const from = real ? 14 : isLast ? ALIGHT : FLIES - 8
         text.alpha = Math.max(0, Math.min(1, (time - from - i * 14) / 22))
       }
       // The new one isn't in its place before it has got there.
       const { secret, pane } = told
-      const panes =
-        lands < 1 && secret && !isLast
+      const panes = isLast
+        ? litBy(run.panes, time)
+        : lands < 1 && secret
           ? { ...run.panes, [secret]: pane }
           : run.panes
       rose.show(panes, run.step + alpha)
-      const swell = isLast ? Math.sin(Math.min(1, time / 40) * Math.PI) : 0
+      rose.view.visible = !real
+      const since = Math.max(0, time - (real ? 0 : ALIGHT))
+      const swell = isLast ? Math.sin(Math.min(1, since / 40) * Math.PI) : 0
+      rays.visible = isLast && since > 0
+      rays.alpha = Math.min(1, since / 16) * (0.6 + 0.4 * swell)
+      rays.rotation = time / 260
       const bump = lands < 1 ? 0 : Math.max(0, 1 - (time - FLIES) / 14) * 0.02
       rose.view.scale.set(PAGE.size * (1 + swell * 0.12 + bump))
-      flying.visible = lands < 1 && !isLast
+      flying.visible = lands < 1 && !isLast && !real
       if (!flying.visible || !secret) return
       const goal = placeInRose(secret)
       const part = lands * lands * (3 - 2 * lands)

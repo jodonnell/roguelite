@@ -6,12 +6,15 @@ import type { FurnitureLook } from "./figure"
 /** How far over the floor its lowest pane is. */
 const SILL = 112
 
+/** Its middle, from where the piece stands. */
+export const MIDDLE = -SILL - ROSE
+
 /** The window by which the family left, in the only room that stayed where it was. */
 export const greatWindow: FurnitureLook = {
   glasses: roseGlasses,
   create(piece) {
     const { view, show } = createRose()
-    view.position.set(piece.x, piece.y - SILL - ROSE)
+    view.position.set(piece.x, piece.y + MIDDLE)
     let much = 0
     /** How loudly it hums, which is seen in its light. */
     let hums = 0

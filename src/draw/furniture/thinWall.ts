@@ -117,14 +117,14 @@ const DEPTHS = [1, 3].map(hollow)
 const hollowOf = (cells: number) => DEPTHS[cells > 1 ? 1 : 0]
 
 /** Dust, in the draft from under a door that isn't one. */
-const MOTES = 7
+const MOTES = 12
 const drawDraft = (g: Graphics, time: number, much: number) => {
   g.clear()
   for (let i = 0; i < MOTES; i += 1) {
-    const age = (time / 74 + i / MOTES) % 1
-    const far = age * (80 + ((i * 37) % 60))
+    const age = (time / 66 + i / MOTES) % 1
+    const far = age * (110 + ((i * 37) % 80))
     const y = -14 - ((i * 53) % 150) + Math.sin(age * 7 + i) * 9
-    g.circle(-far, y, 2.4 + (i % 3) * 1.3).fill({
+    g.circle(-far, y, 3.2 + (i % 3) * 1.7).fill({
       color: i % 2 ? "#ffe9f4" : "#dffcf2",
       alpha: Math.sin(age * Math.PI) * 0.85 * much,
     })
