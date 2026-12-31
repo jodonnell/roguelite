@@ -1,3 +1,4 @@
+import { aunt } from "./aunt"
 import { bellows } from "./bellows"
 import { bubble } from "./bubble"
 import { bud } from "./bud"
@@ -20,6 +21,7 @@ import { whaleTail } from "./whaleTail"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
+  aunt,
   bellows,
   bubble,
   bud,
