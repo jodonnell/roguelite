@@ -23,7 +23,8 @@ more; which ones is up to the player, from the first few. Each says in one line 
 | The Lodger's Candle      | A second lord lives halfway, with one more storey and a hoard behind it.      |
 | The Last Word            | The last lord gets up once more, among falling candles.                       |
 
-Each also makes all that hits hurt 10% more, and pays 5 to 15% more gold. The gate tells both.
+Each also lets all that hits hurt more, by 10% for the first, 75% for five and 190% for ten, and pays 5 to 15% more gold. The gate
+tells both.
 
 **The chronicle.** 45 panes, 14 of them silly and hidden until they are done. Each gives something small of its own: some gold, a
 little health, or a name that heirs can have from then on.
@@ -40,10 +41,10 @@ out from the date, so nothing goes online. Only the first try of a day pays, and
 
 ## The numbers
 
-`npm run balance candles` plays decent families that always light all they may. In four of them (measured before the last merge of
-`main`), the first win came with heir 4 to 10, and all ten candles were beaten by heir 23 to 31, with nearly every upgrade bought.
-With the tenth, they lost 9 of 13 tries. Without the 10% each, and with more gold, they won with all ten within three tries: the rules alone aren't hard
-enough for who has bought everything. Four families are few, so take this as a rough curve.
+`npm run balance candles` plays decent families that always light all they may, and wear and make what they find. In four of them,
+the first win came with heir 1 to 4, and all ten candles were beaten by heir 18 to 27, with nearly every upgrade bought. With the
+tenth, they lost 12 of 16 tries. With an even 10% for each candle they had won with all ten by heir 13 to 17: since the gear came,
+the rules alone aren't hard enough for who has everything. Four families are few, so take this as a rough curve.
 
 ## What I chose
 
@@ -64,7 +65,7 @@ enough for who has bought everything. Four families are few, so take this as a r
 
 - Whether the Backtalker is fun or a nuisance: it punishes standing still after a blow, which some heroes do more than others.
 - Whether Cousin Grabbeth comes too often. He comes at most once to each room.
-- Whether 10% more harm for each candle feels fair, or like only more health with another name.
+- Whether the harm that grows with each candle feels fair, or like only more health with another name.
 - Whether the deeds are funny.
 
 ## Sounds
@@ -87,4 +88,6 @@ Small hooks in shared files, as nothing there could do it: `castle.ts` (a lodger
 foe more), `turns.ts`, `stepFoes.ts`, `hurt.ts` and `loot.ts` (each asks one candle), `help.ts` (harm by the number of candles),
 `heirs.ts` (gifts and names from deeds), `legacy.ts`, `game.ts`, `menu.ts`, the title page, the HUD, `view.ts`, `cues.ts`. The bot
 and the testers know candles too. They found that who jumped under a slanting ceiling just as its feet passed a ledge was put into the
-ceiling: mended in `body.ts`, with a test in `roofs.test.ts`. `wholeRun.spec.ts` now expects the ending after the first win. `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
+ceiling: mended in `body.ts`, with a test in `roofs.test.ts`. `wholeRun.spec.ts` now expects the ending after the first win, and `controls.spec.ts` looks for the options lower on the title.
+With the newcomers of `main`, `newcomers.ts` leaves out whom only a candle brings, and what the family has done still counts for an
+heir that changes its clothes (`stands.ts`, `gear/ground.ts`). `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
