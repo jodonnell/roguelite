@@ -57,6 +57,7 @@ describe("the second helping", () => {
     playUntil(run, () => !!bowlIn(run), {}, LONG)
     const [lord] = lordsIn(run)
     const { health } = lord
+    const { color } = run.rooms[run.at]
     const bowl = bowlIn(run)
     if (!bowl) throw new Error()
     // The weakest blow there is.
@@ -67,6 +68,8 @@ describe("the second helping", () => {
       true,
     )
     expect(lord.health).toBeLessThanOrEqual(health)
+    // The hall is still the lord's.
+    expect(run.rooms[run.at].color).toBe(color)
   })
 
   it("isn't brought to a lord who is quite well, or by nobody's candle", () => {

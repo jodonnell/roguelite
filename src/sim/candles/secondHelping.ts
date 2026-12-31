@@ -87,6 +87,7 @@ export const secondHelping: Candle = {
     const bowl = room.foes.find(isBowl)
     for (const event of events) {
       if (event.type !== "foeFell" || event.kind !== "tureen") continue
+      room.lostFoes -= 1
       spillCake(run, event.x, event.y)
       tellOf(run, "secondHelping", "breaks", event)
     }

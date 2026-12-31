@@ -187,7 +187,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { gold, isBoss } = kindOf(foe.kind)
-  room.fallen.push({ x, y })
+  // Soup is no part of who holds a room: see `candles/secondHelping.ts`.
+  if (foe.kind !== "tureen") room.fallen.push({ x, y })
   split(run, foe, direction)
   if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)
