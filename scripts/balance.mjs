@@ -347,6 +347,14 @@ if (isWanted("legacies")) {
     )
     const fights = legacies.map((heirs) => heirs.at(-1)).filter(didWin)
     const seconds = fights.map((run) => Math.round(run.bossSteps / 60))
+    const byHero = countBy(legacies.flat(), ({ hero }) => hero)
+    console.log(
+      `Won, of all that went as each hero: ${byHero
+        .map(
+          ([hero, all]) => `${hero} ${all.filter(didWin).length}/${all.length}`,
+        )
+        .join(", ")}.`,
+    )
     console.log(
       `Seconds that a won fight took: ${[...seconds].sort((a, b) => a - b).join(", ")}. In the middle: ${middle(seconds)}.`,
     )

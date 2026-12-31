@@ -8,6 +8,7 @@ import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
+import { harmOf } from "@/src/sim/help"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
@@ -140,14 +141,15 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 /** What has just hurt the hero. */
 const culpritOf = (run: Run, damage: number): string => {
   const box = boxOf(run.hero)
+  const isIt = (harm: number) => harmOf(run, harm) === damage
   const foe = run.rooms[run.at].foes.find(
     (one) =>
-      kindOf(one.kind).touch === damage &&
+      isIt(kindOf(one.kind).touch) &&
       harmsOf(one).some((harm) => overlaps(box, harm)),
   )
   if (foe) return foe.kind
   const still = run.shots.find(
-    (shot) => shot.damage === damage && overlaps(box, boxOf(shot)),
+    (shot) => isIt(shot.damage) && overlaps(box, boxOf(shot)),
   )
   if (still) return THROWN_BY[still.look] ?? still.look
   for (const event of run.events) {
@@ -156,7 +158,7 @@ const culpritOf = (run: Run, damage: number): string => {
     if (thrower) return thrower
   }
   const trap = run.rooms[run.at].traps.find(
-    ({ kind, mood }) => mood === "strike" && trapKind(kind).damage === damage,
+    ({ kind, mood }) => mood === "strike" && isIt(trapKind(kind).damage),
   )
   if (trap) return trap.kind
   return "spikes"
@@ -281,7 +283,8 @@ export const playRun = (setting: Setting) => {
       visit.lost += damage
       hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
     }
-    visit.healed += Math.max(0, run.hero.health - left)
+    // The last blow often takes more than there was.
+    visit.healed += Math.max(0, run.hero.health - Math.max(0, left))
     health = run.hero.health
   }
   // What the boss leaves is gathered while the end is shown.
