@@ -57,7 +57,12 @@ describe("the bellguard's bell", () => {
     const run = runIn(FLOOR)
     const knack = run.hero.knack as BellguardKnack
     play(run, { attack: true }, 1)
-    knack.mighty = { key: `swing ${run.hero.swings}`, tolls: 2, hasRung: true }
+    knack.mighty = {
+      key: `swing ${run.hero.swings}`,
+      from: 0,
+      tolls: 2,
+      hasRung: true,
+    }
     expect(tollsOf(run)).toBe(2)
     play(run, {}, 60)
     expect(tollsOf(run)).toBe(0)

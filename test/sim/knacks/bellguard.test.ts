@@ -9,7 +9,9 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play, playUntil, runIn } from "../play"
+import { wield } from "../weapons/wield"
 
 const HALL = `
 ##############################
@@ -417,5 +419,52 @@ describe("the charged sword", () => {
     expect(bellOf(knocked).tolls).toBe(0)
 
     playUntil(charged(), (run) => bellOf(run).tolls === 0)
+  })
+})
+
+describe("the bell with a weapon that was found", () => {
+  const COMMON = HALL.replace("@.c", "@c.")
+  /** What the foe loses in so many steps of holding attack. */
+  const lost = (weapon: WeaponName, tolls: number, steps = 90) => {
+    const run = wield(weapon, COMMON)
+    const foe = foeOf(run)
+    foe.health = 10_000
+    Object.assign(bellOf(run), { tolls, tollSteps: 1000 })
+    const held = run.stats.chargeSteps + 5
+    for (let i = 0; i < steps; i += 1) {
+      foe.vx = 0
+      play(run, { attack: run.stats.repeats || i < held }, 1)
+    }
+    return { taken: 10_000 - foe.health, left: bellOf(run).tolls }
+  }
+
+  it.each(Object.keys(weapons) as WeaponName[])(
+    "charges the %s as well as his sword",
+    (weapon) => {
+      const plain = lost(weapon, 0)
+      const charged = lost(weapon, 3)
+      expect(plain.taken).toBeGreaterThan(0)
+      expect(charged.taken).toBeGreaterThan(plain.taken)
+      expect(charged.left).toBe(0)
+    },
+  )
+
+  it("lasts for as many pecks as there are in the time of a blow", () => {
+    const run = wield("woodpecker", COMMON)
+    const foe = foeOf(run)
+    foe.health = 10_000
+    const peck = () => {
+      const { health } = foe
+      hurtFoe(run, foe, 1, 1, "swing")
+      return health - foe.health
+    }
+    Object.assign(bellOf(run), { tolls: 1, tollSteps: 1000 })
+    const first = peck()
+    run.hero.swings += 1
+    run.step += 7
+    expect(peck()).toBe(first)
+    run.hero.swings += 1
+    run.step += 100
+    expect(peck()).toBeLessThan(first)
   })
 })
