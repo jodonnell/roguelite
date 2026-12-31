@@ -20,4 +20,11 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 5,
     far: [25, 9],
   },
+  quarterhand: {
+    kind: "quarterhand",
+    column: 10,
+    row: FLOOR - 12,
+    columns: 12,
+    rows: 12,
+  },
 }
