@@ -149,26 +149,24 @@ const band = (cut: Cutter) => {
     ),
     { ...wood, isSoft: true, cut: strips2(25.6, 31) },
   )
-  beam(cut, [25.9, 28.6, 26.5, 26.2], 8, { colors: ["#4a3444"], light: 0.44 })
-  // A harp
-  beam(cut, [47.6, 33.8, 45.4, 27.4], 11, { ...wood, cut: level(70) })
-  beam(cut, [45.4, 27.4, 47.4, 26.8, 49.4, 28, 51, 27.8], [11, 10, 9, 7], {
+  const ebony = { colors: ["#54405a"], light: 0.5, lead: 4 }
+  beam(cut, [25.65, 30, 25.9, 25.7], 11, ebony)
+  beam(cut, [25.4, 25.5, 26.5, 25.7], 9, ebony)
+  beam(cut, [25, 32.1, 26.2, 32.1], 8, ebony)
+  // A harp. Its strings go from the neck to the board, as long as there is room.
+  for (const x of [46.3, 47.1, 47.9, 48.7, 49.5, 50.2]) {
+    const long = (51.1 - x) / 5.6
+    beam(cut, [x, 27.6, x + 2.2 * long, 27.6 + 6.4 * long], 2.2, {
+      colors: ["#c8ccd8"],
+      light: 0.6,
+      lead: 1.6,
+    })
+  }
+  beam(cut, [51, 27.6, 47.6, 33.9], 17, { ...wood, cut: level(64) })
+  beam(cut, [47.6, 33.9, 45.4, 27.4], 11, { ...wood, cut: level(70) })
+  beam(cut, [45.4, 27.4, 47.4, 26.8, 49.4, 27.9, 51, 27.6], [14, 11, 10, 13], {
     ...wood,
   })
-  beam(cut, [51, 27.8, 47.8, 33.8], 9, wood)
-  for (const part of [0.2, 0.36, 0.52, 0.68, 0.84]) {
-    const x = 45.4 + part * 5.4
-    beam(
-      cut,
-      [x, 27.8, 47.6 + part * 0.7 + (1 - part) * 0.1, 33.4 - part * 4.4],
-      1.6,
-      {
-        colors: ["#c0c4d0"],
-        light: 0.5,
-        lead: 1.4,
-      },
-    )
-  }
   // A great drum
   cut(ellipse(at(35), at(32), at(1.9)), {
     ...wood,
@@ -183,12 +181,26 @@ const band = (cut: Cutter) => {
   })
   // Stands, with the last page still on them
   for (const x of [21.4, 30.4, 40, 53.6]) {
-    beam(cut, [x, 34, x, 31], 4, { colors: PEARL, light: 0.4, lead: 3.4 })
-    cut(cells(x - 0.9, 30, x + 0.8, 29.7, x + 0.9, 31, x - 0.8, 31.3), {
-      colors: ["#b8b4ac", "#c4c0b4"],
-      light: 0.5,
-      cut: upright(50),
-      lead: 4,
+    for (const [foot, up] of [
+      [-0.6, 33.2],
+      [0.6, 33.2],
+      [0, 31.2],
+    ]) {
+      beam(cut, [x + foot, 34, x, up], 4, {
+        colors: PEARL,
+        light: 0.42,
+        lead: 3.4,
+      })
+    }
+    for (const side of [-1, 1]) {
+      cut(
+        cells(x, 30.2, x + side * 1.05, 29.9, x + side * 1.05, 31.1, x, 31.4),
+        { colors: ["#b8b4ac", "#c4c0b4"], light: 0.5, cut: level(24), lead: 4 },
+      )
+    }
+    beam(cut, [x - 1.15, 31.25, x, 31.5, x + 1.15, 31.25], 6, {
+      ...wood,
+      lead: 3.4,
     })
   }
 }

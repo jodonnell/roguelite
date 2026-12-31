@@ -1,5 +1,6 @@
 import type { Container } from "pixi.js"
 import type { Buttons, Device } from "@/src/session/buttons"
+import type { Comfort } from "@/src/session/comfort"
 import type { Game } from "@/src/session/game"
 import type { Volume } from "@/src/session/volume"
 import type { PaintedPlate } from "./paintPlate"
@@ -11,6 +12,8 @@ export type Hands = Readonly<{
   choose: Game["choose"]
   /** Which is shown where the game is paused, and changed there. */
   volume: Volume
+  /** How much shakes and flashes. No page shows it yet. */
+  comfort: Comfort
 }>
 
 type Frame = Readonly<{

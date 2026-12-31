@@ -59,14 +59,16 @@ export const comeInto = (run: Run, room: number) => {
 /** Has the hero walk in on the boss of this room, whichever the seed chose. */
 export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
-  const boss = castle.rooms[castle.boss]
-  const [exit] = boss.exits
-  const { side } = readPicture(templates[boss.template]).doors[exit.door]
+  const { boss } = castle
+  const { exits } = castle.rooms[boss]
   const plan = readPicture(templates[template])
-  const door = plan.doors.findIndex((other) => other.side === side)
-  Object.assign(boss, { template, exits: [{ ...exit, door }] })
-  rooms[castle.boss] = createRoom(plan, [plan.doors[door]], 0)
-  comeInto(run, castle.boss)
+  Object.assign(castle.rooms[boss], { template })
+  rooms[boss] = createRoom(
+    plan,
+    exits.map(({ door }) => plan.doors[door]),
+    0,
+  )
+  comeInto(run, boss)
 }
 
 /** A run in which the hero has just walked in on the boss of this room. */

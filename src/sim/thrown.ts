@@ -1,5 +1,5 @@
 import { type Body, boxOf, createBody, holdStill } from "./body"
-import { CELL, cellAt } from "./grid"
+import { isStoneAt } from "./grid"
 import type { Run } from "./state"
 import { cutShots } from "./stepShots"
 import { callBack } from "./callBack"
@@ -54,10 +54,7 @@ const flyOut = (run: Run, thrown: Thrown) => {
   thrown.vy *= slower
   const { grid } = run.rooms[run.at]
   const front = thrown.x + (Math.sign(thrown.vx) * SIZE) / 2
-  const [column, row] = [front, thrown.y - SIZE / 2].map((at) =>
-    Math.floor(at / CELL),
-  )
-  if (cellAt(grid, column, row) === "solid") callBack(thrown)
+  if (isStoneAt(grid, front, thrown.y - SIZE / 2)) callBack(thrown)
 }
 
 /** Flies to the hero, through everything. Tells whether it is there. */

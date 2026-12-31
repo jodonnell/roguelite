@@ -10,7 +10,7 @@ export const shelf: CutLedge = ({ cut, hues, x, y, width }) => {
   const count = Math.max(2, Math.ceil(width / BRACKETS) + 1)
   for (let i = 0; i < count; i += 1) {
     const at = x + 24 + ((width - 48) * i) / (count - 1)
-    cut([at - 9, y + 20, at + 9, y + 20, at + 5, y + 46, at - 5, y + 46], {
+    cut([at - 22, y + 24, at + 22, y + 24, at + 6, y + 50, at - 6, y + 50], {
       colors: hues.column,
       light: 0.6,
       unlit: 0.7,

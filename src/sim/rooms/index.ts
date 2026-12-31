@@ -2,6 +2,7 @@ import { atticBeams } from "./atticBeams"
 import { bellChamber } from "./bellChamber"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
+import { cellarBend } from "./cellarBend"
 import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { dryDock } from "./dryDock"
@@ -55,6 +56,7 @@ export const rooms = {
   bellChamber,
   bellRopes,
   bookStairs,
+  cellarBend,
   crookedClimb,
   danceFloor,
   dryDock,

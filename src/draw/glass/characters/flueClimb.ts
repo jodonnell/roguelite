@@ -51,11 +51,11 @@ const fire = (cut: Cutter) => {
     lead: 6,
   })
   const flames = [
-    [-3.1, 3.2, 1],
-    [3, 3.6, -1],
-    [-1.4, 5.4, -1],
-    [1.5, 6, 1],
-    [0, 4.2, 1],
+    [-3.1, 2, 1],
+    [3, 2.3, -1],
+    [-1.4, 3.4, -1],
+    [1.5, 3.9, 1],
+    [0, 2.8, 1],
   ] as const
   for (const [aside, high, lean] of flames) {
     const x = FIRE.x + aside
@@ -79,7 +79,7 @@ const fire = (cut: Cutter) => {
         ),
         { colors, light, unlit: 0.7, shines: true, isSoft: true, lead: 5 },
       )
-    flame(1, ["#d8782c", "#e08a34"], 0.62)
+    flame(1, ["#a8562c", "#b46430"], 0.54)
     flame(0.55, ["#ffc85a", "#ffd878"], 0.7)
   }
 }
