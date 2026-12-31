@@ -1,6 +1,6 @@
 import { type CandleName, candleNames } from "./candles"
 import { drawHeirs, type Heir } from "./heirs"
-import type { Legacy } from "./legacy"
+import { isHome, type Legacy } from "./legacy"
 import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
 import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
@@ -30,6 +30,8 @@ export type Day = {
   rooms: number
   of: number
   tries: number
+  /** Whether somebody has come home from there with gold for the family. */
+  hasPaid?: boolean
 }
 
 type Daily = Readonly<{
@@ -80,12 +82,15 @@ export const dailyOf = (day: string): Daily => {
 }
 
 /** A win is best, and then a fast one. Without one, it is the rooms that count. */
-const isBetter = (a: Omit<Day, "tries">, b: Day) => {
+const isBetter = (a: Omit<Day, "tries" | "hasPaid">, b: Day) => {
   if (a.hasWon !== b.hasWon) return a.hasWon
   return a.hasWon ? a.steps < b.steps : a.rooms > b.rooms
 }
 
-/** Notes how a run on a day went. Its gold counts once a day, for the family. */
+/**
+ * Notes how a run on a day went. Its gold is for the family as any other is, but once a
+ * day: of the first who comes home from there.
+ */
 export const endDaily = (legacy: Legacy, day: string, run: Run) => {
   const now = {
     day,
@@ -104,11 +109,13 @@ export const endDaily = (legacy: Legacy, day: string, run: Run) => {
     (name) => legacy.recipe.includes(name) || run.recipe.includes(name),
   )
   const before = legacy.days.find((one) => one.day === day)
+  const pays = isHome(run) && !before?.hasPaid
+  if (pays) legacy.gold += run.gold
   if (!before) {
-    legacy.gold += run.gold
-    legacy.days.push({ ...now, tries: 1 })
+    legacy.days.push({ ...now, tries: 1, hasPaid: pays })
     return
   }
   before.tries += 1
+  before.hasPaid ||= pays
   if (isBetter(now, before)) Object.assign(before, now)
 }

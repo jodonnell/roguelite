@@ -110,6 +110,8 @@ export const husband: Folk = {
     asked: "#last asked me one thing, and left without a goodbye. Heroes.",
   },
   fell: "#last went in with my advice, and did not come out. It was good advice.",
+  cameHome:
+    "#last went home by the washing. I advised it. I advise it to everyone.",
   won: "#last beat the lord! I told everyone. That is, I told the wall.",
   small: [
     "One question for each castle. I am a gentleman, not a newspaper.",

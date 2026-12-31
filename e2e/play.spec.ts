@@ -35,11 +35,11 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     await page.keyboard.up("ArrowRight")
   })
 
-  await test.step("falls", async () => {
+  await test.step("comes home", async () => {
     await page.evaluate(() => {
       if (game.screen.name !== "run") return
       game.screen.run.gold = 77
-      game.screen.run.ending = "fallen"
+      game.screen.run.ending = "home"
     })
     await expect.poll(() => screenOf(page)).toBe("summary")
   })

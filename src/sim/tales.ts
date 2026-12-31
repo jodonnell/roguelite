@@ -207,6 +207,16 @@ const AFTER = {
     "has spent #'s gold on boots",
     "toasts # with better tea",
   ],
+  home: [
+    "keeps the basket of # in mind",
+    "was told by # when to stop",
+    "has heard # call it a tactic",
+  ],
+  greedy: [
+    "would have gone home when # didn't",
+    "is looking for the purse of #",
+    "has #'s motto: one more room",
+  ],
   poor: [
     "found # had left a button",
     "has read all four words of #'s will",
@@ -220,19 +230,24 @@ const LIKE = {
 
 /** With so much gold it was worth it. With so few rooms it wasn't. */
 const RICH = 120
+/** And whoever fell with so much had been asked to come home. */
+const GREEDY = 250
 const FEW_ROOMS = 3
 
 const causeOf = ({
   hasWon,
   rooms,
   gold,
+  lost = 0,
+  cameHome,
   lords = 0,
 }: Ancestor): keyof typeof AFTER => {
   if (hasWon) return "won"
+  if (cameHome) return gold >= RICH ? "rich" : "home"
+  if (lost >= GREEDY) return "greedy"
   if (lords > 0) return "deep"
-  if (gold >= RICH) return "rich"
   if (rooms < FEW_ROOMS) return "early"
-  return gold === 0 ? "poor" : "late"
+  return lost === 0 ? "poor" : "late"
 }
 
 const firstNameOf = ({ name }: Pick<Heir, "name">) => name.split(" ")[0]

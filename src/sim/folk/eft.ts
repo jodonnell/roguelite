@@ -108,6 +108,8 @@ export const eft: Folk = {
     lost: "#last lost a bet here. I bought a hat. Then I lost it, on another bet.",
   },
   fell: "#last fell. I had money on it. Not much. I am not a monster.",
+  cameHome:
+    "#last went home by the basket. Nobody bets on that. I would have lost.",
   won: "#last beat the lord! I had bet my hat. Notice the hat that I don't have.",
   small: [
     "One bet for each castle. I have a problem, but it has rules.",

@@ -7,6 +7,8 @@ import { deedOf } from "@/src/sim/deeds"
 import { setNames } from "@/src/sim/gear"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
 import { draw, type Keeper, pick, seedRandom } from "@/src/sim/random"
+import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
+import { upgrades } from "@/src/sim/upgrades"
 import { createOldFamily } from "../sim/family"
 import { someOf } from "../sim/gear/dress"
 import { fakeStorage } from "../session/fakeStorage"
@@ -65,7 +67,7 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const { gold: had, deeds } = game.legacy
         const known = [...deeds]
         // The castle of a day pays once.
-        const pays = !day || game.legacy.days.length === 0
+        const mayPay = !day || !game.legacy.days.some((one) => one.hasPaid)
         for (let i = 0; i < 20; i += 1) {
           game.step({ ...NO_BUTTONS, right: true })
         }
@@ -74,13 +76,17 @@ it.each(Object.keys(families))("%s gets through all pages", (name) => {
         const found = Object.values(someOf(set, draw(keeper, 5), 1))
         run.gear.spoils.push(...found)
         run.gear.scraps += draw(keeper, 60)
-        run.ending = isLucky(keeper, 40) ? "won" : "fallen"
+        run.ending = pick(keeper, ["won", "home", "fallen", "fallen"] as const)
+        const pays = mayPay && run.ending !== "fallen"
+        // The first of all has some in its boots.
+        const boots = game.legacy.family.length === 0 && !day
+        const least = boots ? upgrades[FIRST_UPGRADE].cost : 0
         while (game.screen === screen) game.step(NO_BUTTONS)
         const rewards = deeds
           .filter((deed) => !known.includes(deed))
           .map((deed) => deedOf(deed).reward)
           .reduce((sum, one) => sum + (one.type === "gold" ? one.gold : 0), 0)
-        const expected = had + rewards + (pays ? run.gold : 0)
+        const expected = had + rewards + Math.max(least, pays ? run.gold : 0)
         expect(game.legacy.gold).toBe(expected)
         presses = 0
         runs += 1
