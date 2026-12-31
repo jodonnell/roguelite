@@ -15,7 +15,7 @@ export const threeLeggedMetronome: FindLook = {
       ["#d98a48", "#e89c56", "#c87a3c"],
       { isSharp: true, cut: strips(0, 28) },
     ),
-    pane([-14, -58, 14, -58, 32, 18, -32, 18], ["#fff0c8", "#ffe4a8"], {
+    pane([-14, -58, 14, -58, 32, 18, -32, 18], ["#6fd4cc", "#8ae4d4"], {
       isSharp: true,
       light: 1.2,
       cut: strips(1.57, 26),
