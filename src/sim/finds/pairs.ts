@@ -86,11 +86,11 @@ export const pairs: readonly Pair[] = [
     line: "Kills fly on, and the one they hit may explode too.",
   },
   {
-    both: ["dinnerGong", "eggshellCrown"],
+    both: ["tuningFork", "eggshellCrown"],
     line: "The ring of a crit hurts twice as much, too.",
   },
   {
-    both: ["dinnerGong", "tableForOne"],
+    both: ["tuningFork", "tableForOne"],
     line: "A giant's ring hurts twice as much.",
   },
   {

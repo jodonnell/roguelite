@@ -1,7 +1,6 @@
 import { bottledSunset } from "./bottledSunset"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
-import { dinnerGong } from "./dinnerGong"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -24,13 +23,13 @@ import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
+import { tuningFork } from "./tuningFork"
 
 /** Every find that can turn up in a run. */
 const finds = {
   bottledSunset,
   cometOnALeash,
   darningNeedle,
-  dinnerGong,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,
@@ -52,6 +51,7 @@ const finds = {
   sockThunder,
   tableForOne,
   threeLeggedMetronome,
+  tuningFork,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

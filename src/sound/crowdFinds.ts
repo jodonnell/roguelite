@@ -1,5 +1,5 @@
 import type { FindName } from "@/src/sim/finds"
-import { FIRST_NOTE } from "@/src/sim/finds/dinnerGong"
+import { FIRST_NOTE } from "@/src/sim/finds/tuningFork"
 import { pitchOf, rising } from "./scale"
 import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
 
@@ -16,7 +16,7 @@ export const crowdVoices = {
       noise(at, { from: 1900, to: 900, length: 0.03, loud: loud * 0.7 })
     }
   },
-  dinnerGong(synth, reach) {
+  tuningFork(synth, reach) {
     if (reach >= FIRST_NOTE) {
       // Each one that it comes to answers a note higher.
       const pitch = rising(Math.round(reach - FIRST_NOTE))

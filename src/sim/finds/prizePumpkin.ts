@@ -2,7 +2,7 @@ import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { crowdMight, thingsOf } from "./crowd"
 import type { Find, Thing } from "./find"
-import { foesNear, hasFind, hit, putThing, tell } from "./harm"
+import { foesNear, hasFind, hit, type Place, putThing, tell } from "./harm"
 import { letOut } from "./pickledBees"
 
 /** It is ripe when it is so old, and stays so until something hits who has it. */
@@ -11,7 +11,9 @@ const REACH = 190
 const BURST = 1.3
 /** So far it hops to the next one, if its own one falls. */
 const HOPS = 700
-const FOLLOWS = 0.3
+const FOLLOWS = 0.24
+/** So long its rind is seen to fly. It belongs to nobody. */
+const RIND_STEPS = 20
 
 export const isRipe = ({ age }: Thing): boolean => age >= RIPE_STEPS
 
@@ -20,11 +22,12 @@ const pumpkinOn = (run: Run, id: number): Thing | undefined =>
 
 const topOf = ({ x, y, height }: Foe) => ({ x, y: y - height })
 
-const plant = (run: Run, foe: Foe) => {
+const plant = (run: Run, foe: Foe, from: Place = topOf(foe)) => {
   if (foe.health <= 0 || pumpkinOn(run, foe.id)) return
   putThing(run, {
     find: "prizePumpkin",
-    ...topOf(foe),
+    x: from.x,
+    y: from.y,
     foe: foe.id,
     reach: REACH,
     lasts: Infinity,
@@ -36,9 +39,10 @@ const burst = (run: Run, pumpkin: Thing) => {
   pumpkin.lasts = 0
   const { x, y, foe: host } = pumpkin
   tell(run, "prizePumpkin", pumpkin, REACH)
+  putThing(run, { find: "prizePumpkin", x, y, reach: REACH, lasts: RIND_STEPS })
   if (hasFind(run, "pickledBees")) letOut(run, { x, y }, 3)
   for (const foe of foesNear(run, pumpkin, REACH)) {
-    if (foe.id !== host) plant(run, foe)
+    if (foe.id !== host) plant(run, foe, pumpkin)
     hit(run, foe, crowdMight(run) * BURST, x)
   }
 }
@@ -61,6 +65,7 @@ export const prizePumpkin: Find = {
     },
   },
   move(run, pumpkin) {
+    if (pumpkin.foe === null) return
     const host = foeWith(run, pumpkin.foe)
     if (!host) {
       // For a step it is still there, for the blow that felled its own one.

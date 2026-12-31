@@ -93,9 +93,9 @@ describe("the one skittle", () => {
   })
 })
 
-describe("the dinner gong", () => {
+describe("the tuning fork", () => {
   it("rings from who is hit to the others, the near ones first", () => {
-    const run = plainRun(["dinnerGong"])
+    const run = plainRun(["tuningFork"])
     const struck = putFoe(run, NEAR)
     const near = putFoe(run, 400)
     const far = putFoe(run, -500)
@@ -104,13 +104,13 @@ describe("the dinner gong", () => {
     expect(lossOf(far)).toBe(0)
     playUntil(run, () => lossOf(far) > 0, {}, 60)
     const once = [struck, near, far].map((foe) => lossOf(foe))
-    playUntil(run, () => thingsOf(run, "dinnerGong").length === 0, {}, 90)
+    playUntil(run, () => thingsOf(run, "tuningFork").length === 0, {}, 90)
     expect([struck, near, far].map((foe) => lossOf(foe))).toEqual(once)
   })
 
   it("rings as hard as the blow was", () => {
     const rung = (finds: readonly FindName[]) => {
-      const run = plainRun(["dinnerGong", ...finds])
+      const run = plainRun(["tuningFork", ...finds])
       putFoe(run, NEAR)
       const other = putFoe(run, 500)
       swing(run)
@@ -120,13 +120,27 @@ describe("the dinner gong", () => {
     expect(rung(["eggshellCrown"])).toBeCloseTo(rung([]) * 2)
   })
 
+  it("is felt as much with a weapon that hits softly", () => {
+    const rung = (damage: number) => {
+      const run = fieldWith(["tuningFork"], { ownAttack: null })
+      run.stats.damage = damage
+      const struck = putFoe(run, NEAR)
+      const other = putFoe(run, 500)
+      swing(run)
+      playUntil(run, () => lossOf(other) > 0, {}, 60)
+      return { own: lossOf(struck), other: lossOf(other) }
+    }
+    const soft = rung(1)
+    expect(soft.other).toBeGreaterThan(soft.own)
+  })
+
   it("rings no ring of its own ring", () => {
-    const run = plainRun(["dinnerGong"])
+    const run = plainRun(["tuningFork"])
     putFoe(run, NEAR)
     putFoe(run, 300)
     swing(run)
     play(run, {}, 20)
-    expect(thingsOf(run, "dinnerGong").length).toBeLessThanOrEqual(1)
+    expect(thingsOf(run, "tuningFork").length).toBeLessThanOrEqual(1)
   })
 })
 

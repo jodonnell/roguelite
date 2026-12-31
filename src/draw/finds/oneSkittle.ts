@@ -3,6 +3,7 @@ import { lampEye } from "@/src/draw/glass/gaze"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { limb } from "@/src/draw/glass/shapes"
 import { DARK, type FindLook, pane } from "./look"
+import { placed } from "./placed"
 
 /** From its foot at 84 up to its head, as wide on both sides. */
 const BODY = limb(
@@ -10,13 +11,10 @@ const BODY = limb(
   [22, 34, 40, 27, 17, 25, 13],
 )
 
-const bandAt = (y: number) => (y > -32 && y < -8 ? 1 : 0)
-
 /** On the run, and a little proud of it. */
 const skittle: Glass = [
-  pane(BODY, ["#fff0cc", "#4cc4b0"], {
+  pane(BODY, "#fff0cc", {
     light: 1.2,
-    cut: (_, y) => bandAt(y),
     painted: {
       deep: "#8a6ab8",
       high: "#fffbe2",
@@ -32,6 +30,11 @@ const skittle: Glass = [
         line([-7, -42, 2, -39, 11, -43], 2.6),
       ],
     },
+  }),
+  pane([-19, -31, 19, -31, 25, -9, 0, -5, -25, -9], "#3cc0ac", {
+    light: 1.25,
+    outer: 4,
+    painted: { deep: "#2c5ca0", high: "#c8fff0", round: 12 },
   }),
   ...lampEye(
     {
@@ -59,24 +62,8 @@ const skittle: Glass = [
   ),
 ]
 
-const TILT = 0.34
-const tilted = (points: readonly number[]) =>
-  points.map((_, i) => {
-    const at = i - (i % 2)
-    const [x, y] = [points[at], points[at + 1]]
-    return i % 2
-      ? x * Math.sin(TILT) + y * Math.cos(TILT)
-      : x * Math.cos(TILT) - y * Math.sin(TILT)
-  })
-
 /** What is left of whoever fell, and flies on. Its middle is at 0, 0. */
-export const pin: Glass = skittle.map((shape) => ({
-  ...shape,
-  outer: 6,
-  points: shape.points.map((value) => value * 0.62),
-  painted: undefined,
-  cut: shape.cut ? (_: number, y: number) => bandAt(y / 0.62) : undefined,
-}))
+export const pin: Glass = placed(skittle.slice(0, 2), { size: 0.62 })
 
 /** The air behind whoever flies to the right, from 0, 0 back. */
 export const wake: Glass = [
@@ -107,26 +94,6 @@ export const oneSkittle: FindLook = {
     ].map((points) =>
       pane(points, "#7ce0d0", { isSharp: true, outer: 5, light: 1.2 }),
     ),
-    ...skittle.map((shape) => ({
-      ...shape,
-      points: tilted(shape.points).map((value, i) =>
-        i % 2 ? value * 0.98 : value * 0.98 + 18,
-      ),
-      cut: shape.cut
-        ? (x: number, y: number) =>
-            bandAt(
-              (y / 0.98) * Math.cos(TILT) - ((x - 18) / 0.98) * Math.sin(TILT),
-            )
-        : undefined,
-      painted: shape.painted && {
-        ...shape.painted,
-        strokes: shape.painted.strokes?.map((stroke) => ({
-          ...stroke,
-          points: tilted(stroke.points).map((value, i) =>
-            i % 2 ? value * 0.98 : value * 0.98 + 18,
-          ),
-        })),
-      },
-    })),
+    ...placed(skittle, { size: 0.98, tilt: 0.34, x: 18 }),
   ],
 }

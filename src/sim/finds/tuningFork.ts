@@ -1,14 +1,14 @@
-import { carriedOn } from "./crowd"
+import { crowdMight } from "./crowd"
 import type { Find } from "./find"
 import { foesNear, isRested, nip, putThing, rest, tell } from "./harm"
 
 /** The ring gets so much wider in each step, until it is gone. */
 const SPEED = 20
 const RING_STEPS = 44
-/** This part of the blow is in it. */
-const PART = 0.45
+/** It takes this part of a blow, and is as strong for those who hit softly. */
+const PART = 0.5
 /** However fast the hero hits, one ring follows the other. */
-const RESTS = 12
+const RESTS = 24
 /**
  * Whoever the ring comes to rings as well, each a note higher than the last: it is
  * told by how far that reaches.
@@ -16,23 +16,25 @@ const RESTS = 12
 export const FIRST_NOTE = 24
 const MOST_NOTES = 12
 
-export const dinnerGong: Find = {
-  name: "The Dinner Gong",
-  line: "Dinner is long over. It takes that as an insult.",
+export const tuningFork: Find = {
+  name: "The Rude Tuning Fork",
+  line: "It knows one note, and thinks that all of you are out of tune.",
   does: "Each hit rings out and hurts other enemies.",
-  more: "Harder hits ring harder.",
+  more: "The ring goes through walls.",
   theme: "crowds",
   on: {
-    foeHit(run, { foe, x, y, damage }, isOwn) {
-      if (!isOwn || !isRested(run, "dinnerGong")) return
-      rest(run, "dinnerGong", RESTS)
-      tell(run, "dinnerGong", { x, y }, 0)
+    foeHit(run, { foe, x, y, isCrit }, isOwn) {
+      const { finds } = run
+      if (!isOwn || !isRested(run, "tuningFork")) return
+      rest(run, "tuningFork", RESTS)
+      tell(run, "tuningFork", { x, y }, 0)
       putThing(run, {
-        find: "dinnerGong",
+        find: "tuningFork",
         x,
         y,
         foe,
-        damage: damage * PART,
+        damage:
+          crowdMight(run) * PART * finds.force * (isCrit ? finds.crit.harm : 1),
         lasts: RING_STEPS,
       })
     },
@@ -43,8 +45,8 @@ export const dinnerGong: Find = {
       if (foe.id === ring.foe || ring.struck.includes(foe.id)) continue
       const note = FIRST_NOTE + Math.min(MOST_NOTES, ring.struck.length)
       ring.struck.push(foe.id)
-      tell(run, "dinnerGong", { x: foe.x, y: foe.y - foe.height / 2 }, note)
-      nip(run, foe, carriedOn(run, ring.damage), ring.x)
+      tell(run, "tuningFork", { x: foe.x, y: foe.y - foe.height / 2 }, note)
+      nip(run, foe, ring.damage, ring.x)
     }
   },
 }

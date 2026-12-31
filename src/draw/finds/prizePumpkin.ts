@@ -1,9 +1,9 @@
-import { line, wash } from "@/src/draw/glass/brush"
-import { alongLines } from "@/src/draw/glass/brush"
+import { alongLines, line, wash } from "@/src/draw/glass/brush"
 import { lampEye } from "@/src/draw/glass/gaze"
 import type { Glass } from "@/src/draw/glass/paintPart"
 import { limb, soften } from "@/src/draw/glass/shapes"
 import { DARK, type FindLook, pane } from "./look"
+import { placed } from "./placed"
 
 /** It sits on 0, 0. */
 const BODY = soften([
@@ -73,33 +73,31 @@ export const ripePumpkin: Glass = [
   ),
 ]
 
+/** A piece of its rind, that flies to the right. */
+export const rind: Glass = [
+  pane([-32, -10, -22, 8, 0, 17, 22, 8, 32, -10, 0, -3], "#ff9430", {
+    isSharp: true,
+    outer: 5,
+    light: 1.15,
+    painted: { deep: "#8c3c78", high: "#ffd070", round: 10 },
+  }),
+  pane([-20, -8, 0, 5, 20, -8, 0, -4], "#fff2b0", {
+    isSharp: true,
+    outer: 0,
+    light: 1.3,
+  }),
+]
+
 const PAPER = { deep: "#6c58b8", high: "#fdf6ff", round: 6 }
 
 /** It has never forgotten the day of the prize. */
 export const prizePumpkin: FindLook = {
   colors: ["#ffb84e", "#fff2a0", "#98d078"],
   emblem: [
-    ...[
-      stalk,
-      fruit(["#ffa63c", "#ffb84e", "#f8962e"], "#8c3c78", "#fff2a0"),
-    ].map((shape) => ({
-      ...shape,
-      points: shape.points.map((value, i) =>
-        i % 2 ? value * 1.28 + 66 : value * 1.28,
-      ),
-      cut: shape.cut
-        ? (x: number, y: number) => shape.cut?.(x / 1.28, (y - 66) / 1.28) ?? 0
-        : undefined,
-      painted: shape.painted && {
-        ...shape.painted,
-        strokes: shape.painted.strokes?.map((stroke) => ({
-          ...stroke,
-          points: stroke.points.map((value, i) =>
-            i % 2 ? value * 1.28 + 66 : value * 1.28,
-          ),
-        })),
-      },
-    })),
+    ...placed(
+      [stalk, fruit(["#ffa63c", "#ffb84e", "#f8962e"], "#8c3c78", "#fff2a0")],
+      { size: 1.28, y: 66 },
+    ),
     ...lampEye(
       {
         x: -24,
