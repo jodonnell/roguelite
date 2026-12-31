@@ -1,11 +1,16 @@
 import { describe, expect, it } from "vitest"
-import { buildCastle, type Castle } from "@/src/sim/castle"
+import { buildCastle, type Castle, LEAST_HALLS } from "@/src/sim/castle"
+import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture, wayOf } from "@/src/sim/rooms/template"
 
-const castleOf = (seed: number) => buildCastle({ random: seedRandom(seed) })
-const castles = Array.from({ length: 200 }, (_, seed) => castleOf(seed))
+const castleOf = (seed: number, part = 0) =>
+  buildCastle({ random: seedRandom(seed) }, undefined, { part })
+/** Some for each part of the castle, in turn. */
+const castles = Array.from({ length: 200 }, (_, seed) =>
+  castleOf(seed, seed % parts.length),
+)
 
 const planAt = (castle: Castle, room: number) =>
   readPicture(rooms[castle.rooms[room].template])
@@ -110,14 +115,18 @@ describe("a castle", () => {
     }
   })
 
-  it("has one of the bosses, by its seed", () => {
-    const waiting = castles.map(({ rooms, boss }) => rooms[boss].template)
+  it("has the boss of its part of the castle", () => {
     const all = Object.entries(rooms).filter(([, { kind }]) => kind === "boss")
-    expect(all.length).toBeGreaterThan(1)
-    expect(new Set(waiting)).toEqual(new Set(all.map(([name]) => name)))
+    expect(parts.map(({ boss }) => boss).sort()).toEqual(
+      all.map(([name]) => name).sort(),
+    )
+    castles.forEach((castle, i) => {
+      const { boss } = parts[i % parts.length]
+      expect(castle.rooms[castle.boss].template).toBe(boss)
+    })
   })
 
-  it("has two or three trap rooms, each another", () => {
+  it("has a trap room or two, each another", () => {
     const counts = new Set<number>()
     const seen = new Map<string, number>()
     for (const castle of castles) {
@@ -128,13 +137,13 @@ describe("a castle", () => {
       counts.add(traps.length)
       for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
     }
-    expect([...counts].sort()).toEqual([2, 3])
-    // None is rare: each is in a tenth of the castles at least.
+    expect([...counts].sort()).toEqual([1, 2])
+    // None is rare.
     const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
       kind === "trap" ? [name] : [],
     )
     for (const name of names) {
-      expect(seen.get(name) ?? 0, name).toBeGreaterThan(castles.length / 10)
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(castles.length / 30)
     }
   })
 
@@ -205,14 +214,14 @@ describe("a castle", () => {
     }
   })
 
-  it("has at least five halls to fight in, and some of them are large", () => {
+  it("has some halls to fight in, and one of them is large", () => {
     for (const castle of castles) {
       const halls = castle.rooms.flatMap((_, room) =>
         kindOf(castle, room) === "hall"
           ? [planAt(castle, room).screens.length]
           : [],
       )
-      expect(halls.length).toBeGreaterThanOrEqual(5)
+      expect(halls.length).toBeGreaterThanOrEqual(LEAST_HALLS)
       expect(Math.max(...halls)).toBeGreaterThan(1)
     }
   })

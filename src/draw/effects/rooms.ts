@@ -130,6 +130,19 @@ export const rooms = {
       size: 28,
     })
   },
+  wayOpened(event, { burst, ring, glow, beams, shakeBy }) {
+    ring(event, 420, GOLD, 34)
+    glow(event, 620, GOLD[0], 60)
+    beams(event, 560, GOLD, 80)
+    burst(event, {
+      count: 34,
+      colors: [...GOLD, WHITE],
+      vy: -7,
+      speed: 17,
+      size: 34,
+    })
+    shakeBy(12)
+  },
   arrived(event, { burst, ring, glow }) {
     ring(event, 110, LILAC)
     glow(event, 170, LILAC[0])

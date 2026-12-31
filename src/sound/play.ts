@@ -8,6 +8,7 @@ import { gearSounds } from "./gear"
 import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
+import { descentSounds } from "./descent"
 import { playFolk } from "./folk"
 import { playSecret } from "./secrets"
 import { SHOTS } from "./shots"
@@ -330,6 +331,7 @@ const SOUNDS: {
     voiceOf(kind).fell?.(synth)
   },
   ...championSounds,
+  ...descentSounds,
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),

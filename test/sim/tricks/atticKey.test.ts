@@ -28,15 +28,25 @@ describe("the attic key", () => {
   })
 
   it("has a spell beside them at the last level, in every first room", () => {
-    const starts = Object.values(rooms).filter(({ kind }) => kind === "start")
-    const met = new Set<number>()
+    const starts = Object.entries(rooms).flatMap(([name, { kind }]) =>
+      kind === "start" ? [name] : [],
+    )
+    const met = new Set<string>()
     for (const seed of seeds) {
-      const { stands, lecterns, screens } = startWith(3, seed)
+      const stats = statsOf(heir, { atticKey: 3 })
+      // Who takes a shortcut sets out from a first room further in.
+      const { rooms, at, castle } = newRun({
+        seed,
+        heir,
+        stats,
+        part: seed % 2,
+      })
+      const { stands, lecterns } = rooms[at]
       expect(stands).toHaveLength(2)
       expect(lecterns).toHaveLength(1)
-      met.add(screens.length)
+      met.add(castle.rooms[at].template)
     }
-    expect(met.size).toBe(starts.length)
+    expect([...met].sort()).toEqual(starts.sort())
     expect(startWith(2, 1).lecterns).toHaveLength(0)
   })
 

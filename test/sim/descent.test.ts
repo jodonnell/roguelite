@@ -1,0 +1,291 @@
+import { describe, expect, it } from "vitest"
+import type { CandleName } from "@/src/sim/candles"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import { goDeeper, onward } from "@/src/sim/descent"
+import { giveFind } from "@/src/sim/finds/bag"
+import { freshSpell } from "@/src/sim/conjure"
+import { hurtHero, hurtFoe } from "@/src/sim/hurt"
+import { LAST_PART, parts } from "@/src/sim/parts"
+import { seedRandom } from "@/src/sim/random"
+import { startRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { statsOf } from "@/src/sim/heirs"
+import { kindOf } from "@/src/sim/stepFoes"
+import { comeInto, newRun, play, playUntil } from "./play"
+
+const WREN = { name: "Wren", hero: "bellguard", quirk: "storyteller" } as const
+
+const runAt = (
+  part: number,
+  {
+    candles,
+    seed = 3,
+  }: { candles?: readonly CandleName[]; seed?: number } = {},
+): Run =>
+  startRun({
+    random: seedRandom(seed),
+    heir: WREN,
+    stats: statsOf(WREN, {}),
+    color: 0,
+    part,
+    candles,
+  })
+
+const lordsIn = (run: Run) =>
+  run.rooms[run.at].foes.filter(({ kind }) => kindOf(kind).isBoss)
+
+/** Has every lord of the hall fall, one after the other. */
+const fellLords = (run: Run) => {
+  for (let i = 0; lordsIn(run).length > 0 && i < 10; i += 1) {
+    const [lord] = lordsIn(run)
+    lord.safeSteps = 0
+    lord.isWarded = false
+    lord.heldSteps = 1
+    lord.health = 1
+    hurtFoe(run, lord, 1000, 1, { isMighty: true })
+    run.hero.safeSteps = 1000
+    play(run, {}, 5)
+  }
+}
+
+const beatLord = (run: Run) => {
+  comeInto(run, run.castle.boss)
+  fellLords(run)
+}
+
+/** Walks out of the hall by the way that has opened. */
+const walkOn = (run: Run) => {
+  playUntil(run, () => run.way?.isOpen ?? false)
+  const { way, hero } = run
+  if (!way) throw new Error("There is no way on")
+  const isRight = way.side === "right"
+  Object.assign(hero, {
+    x: isRight ? way.box.left - CELL : way.box.right + CELL,
+    y: way.box.bottom,
+    vx: 0,
+    vy: 0,
+    isGrounded: true,
+  })
+  hero.safeSteps = 1000
+  playUntil(run, () => run.passing !== null, { [way.side]: true })
+}
+
+/** The run that goes on behind the lord of this part. */
+const nextOf = (run: Run): Run => {
+  beatLord(run)
+  walkOn(run)
+  playUntil(run, () => onward(run) !== run)
+  return onward(run)
+}
+
+describe("the fall of a lord on the way", () => {
+  it("does not end the run, but opens the way on", () => {
+    const run = runAt(0)
+    beatLord(run)
+    expect(run.ending).toBe(null)
+    playUntil(run, () => run.way?.isOpen ?? false)
+    const events = play(run, {}, 60)
+    expect(run.ending).toBe(null)
+    expect(events.some(({ type }) => type === "heroHurt")).toBe(false)
+  })
+
+  it("opens the side that one hasn't come in by, and that side too", () => {
+    for (let seed = 0; seed < 6; seed += 1) {
+      const run = runAt(0, { seed })
+      beatLord(run)
+      playUntil(run, () => run.way?.isOpen ?? false)
+      const { grid, doors } = run.rooms[run.at]
+      const middle = (box: { top: number; bottom: number }) =>
+        Math.floor((box.top + box.bottom) / 2 / CELL)
+      const left = grid[middle(doors[0].box)][0]
+      const right = grid[middle(doors[0].box)][SCREEN_WIDTH / CELL - 1]
+      expect([left, right]).toEqual(["empty", "empty"])
+      expect(run.way?.side).not.toBe(doors[0].side)
+    }
+  })
+
+  it("leaves a hoard", () => {
+    const run = runAt(0)
+    beatLord(run)
+    const { props } = run.rooms[run.at]
+    expect(props.some(({ kind }) => kind === "hoard")).toBe(true)
+  })
+
+  it("tells of the way as it opens", () => {
+    const run = runAt(0)
+    comeInto(run, run.castle.boss)
+    fellLords(run)
+    const events = playUntil(run, () => run.way?.isOpen ?? false)
+    expect(events.filter(({ type }) => type === "wayOpened").length).toBe(1)
+  })
+
+  it("lets the hero go back for what it has left", () => {
+    const run = runAt(0)
+    beatLord(run)
+    const [{ door }] = run.castle.rooms[run.at].exits
+    const before = run.at
+    const { box, side } = run.rooms[run.at].doors[0]
+    expect(door).toBeGreaterThanOrEqual(0)
+    Object.assign(run.hero, {
+      x: side === "left" ? box.right + CELL : box.left - CELL,
+      y: box.bottom,
+    })
+    playUntil(run, () => run.at !== before, { [side]: true })
+    expect(run.passing).toBe(null)
+  })
+})
+
+describe("the fall of the last lord", () => {
+  it("wins the run", () => {
+    const run = runAt(LAST_PART)
+    beatLord(run)
+    expect(run.ending).toBe("won")
+    expect(run.way).toBe(null)
+  })
+
+  it("does so earlier too, if the run is to end there", () => {
+    const run = newRun()
+    beatLord(run)
+    expect(run.ending).toBe("won")
+  })
+})
+
+describe("the next part", () => {
+  it("begins once the hero has walked through", () => {
+    const run = runAt(0)
+    expect(onward(run)).toBe(run)
+    const next = nextOf(run)
+    expect(next.part).toBe(1)
+    expect(next.at).toBe(next.castle.start)
+    const { boss, rooms } = next.castle
+    expect(rooms[boss].template).toBe(parts[1].boss)
+    expect(next.ending).toBe(null)
+    expect(next.passing).toBe(null)
+  })
+
+  it("leads on to the last one, and that to the end", () => {
+    let run = runAt(0)
+    for (let part = 1; part <= LAST_PART; part += 1) {
+      run = nextOf(run)
+      expect(run.part).toBe(part)
+      expect(run.from).toBe(0)
+    }
+    beatLord(run)
+    expect(run.ending).toBe("won")
+  })
+
+  it("lets the hero keep all that it has", () => {
+    const run = runAt(0)
+    run.weapon = "pretzel"
+    run.gold = 321
+    run.spell = freshSpell("downToTheWick")
+    giveFind(run, "greedyWishbone")
+    run.hero.eggs = 1
+    run.gear.worn = {}
+    const { knack } = run.hero
+    const { heir, stats } = run
+    const next = goDeeper(run)
+    expect(next.weapon).toBe("pretzel")
+    expect(next.gold).toBe(321)
+    expect(next.spell).toEqual(run.spell)
+    expect(next.finds.has).toEqual(["greedyWishbone"])
+    expect(next.hero.eggs).toBe(1)
+    expect(next.hero.knack).toBe(knack)
+    expect(next.heir).toBe(heir)
+    expect(next.stats).toBe(stats)
+    expect(next.step).toBe(run.step)
+    expect(next.began).toBe(run.step)
+  })
+
+  it("keeps the candles, what they do, and what was done", () => {
+    const run = runAt(0, { candles: ["cousinsCandle", "lastWord"] })
+    run.candles.cousin.purse = 40
+    run.deeds.done.push("heavyPockets")
+    const next = goDeeper(run)
+    expect(next.candles.lit).toEqual(run.candles.lit)
+    expect(next.candles.cousin.purse).toBe(40)
+    expect(next.deeds.done).toEqual(["heavyPockets"])
+  })
+
+  it("heals some of what is missing, and not all of it", () => {
+    const run = runAt(0)
+    run.hero.health = 10
+    const { health } = goDeeper(run).hero
+    expect(health).toBeGreaterThan(run.stats.health / 4)
+    expect(health).toBeLessThan(run.stats.health * 0.75)
+  })
+
+  it("takes nothing from a hero that is well", () => {
+    const run = runAt(0)
+    run.hero.honey = 7
+    const { hero, stats } = goDeeper(run)
+    expect(hero.health).toBe(stats.health)
+    expect(hero.honey).toBe(7)
+  })
+
+  it("has weapons to be found, but not the one that the hero has", () => {
+    for (let seed = 0; seed < 5; seed += 1) {
+      const run = runAt(0, { seed })
+      run.weapon = "ladle"
+      const found = goDeeper(run).rooms.flatMap(({ stands }) =>
+        stands.map(({ weapon }) => weapon),
+      )
+      expect(found.length).toBeGreaterThan(0)
+      expect(found).not.toContain("ladle")
+    }
+  })
+
+  it("is another castle each time, and the same one for the same run", () => {
+    const templates = (run: Run) =>
+      goDeeper(run).castle.rooms.map(({ template }) => template)
+    expect(templates(runAt(0))).toEqual(templates(runAt(0)))
+    expect(templates(runAt(0))).not.toEqual(templates(runAt(0, { seed: 4 })))
+  })
+
+  it("is as whole for the first of a family", () => {
+    const run = startRun({
+      random: seedRandom(1),
+      heir: WREN,
+      stats: statsOf(WREN, {}),
+      color: 0,
+      gone: 0,
+    })
+    const next = goDeeper(run)
+    expect(next.gone).toBe(0)
+    expect(next.hasMap).toBe(true)
+    expect(next.castle.rooms[next.castle.boss].template).toBe(parts[1].boss)
+  })
+})
+
+describe("an heir that sets out further in", () => {
+  it("begins there, and has only the rest before it", () => {
+    const run = runAt(1)
+    expect(run.part).toBe(1)
+    expect(run.from).toBe(1)
+    expect(nextOf(run).part).toBe(2)
+  })
+
+  it("meets bolder foes than who begins at the top", () => {
+    const boldest = (run: Run) =>
+      Math.max(...run.rooms.map(({ boldness }) => boldness))
+    const first = (run: Run) =>
+      Math.min(
+        ...run.castle.rooms.flatMap(({ away }, room) =>
+          away === 1 ? [run.rooms[room].boldness] : [],
+        ),
+      )
+    expect(first(runAt(1))).toBeGreaterThan(first(runAt(0)))
+    expect(boldest(runAt(1))).toBeGreaterThan(boldest(runAt(0)))
+    expect(boldest(runAt(2))).toBeGreaterThan(boldest(runAt(1)))
+  })
+
+  it("is hit harder by the same blow", () => {
+    const lostIn = (part: number) => {
+      const run = runAt(part)
+      hurtHero(run, 40, 0)
+      return run.stats.health - run.hero.health
+    }
+    expect(lostIn(1)).toBeGreaterThan(lostIn(0))
+    expect(lostIn(2)).toBeGreaterThan(lostIn(1))
+  })
+})

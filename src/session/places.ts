@@ -1,5 +1,6 @@
 import { type CandleName, candleNames } from "@/src/sim/candles"
 import { type DeedName, deedNames } from "@/src/sim/deeds"
+import { parts } from "@/src/sim/parts"
 
 /*
  * Where things stand on the pages of the gate and of the chronicle. The keys go from
@@ -25,8 +26,25 @@ export const placeOfCandle = (name: CandleName): Place => {
 /** The gate itself, beside them. */
 export const GATE_PLACE: Place = { x: 1562, y: 700 }
 
-export const gatePlaces = new Map<CandleName | "go", Place>([
-  ["go", GATE_PLACE],
+/** The way in at the front, and one into each part of the castle behind that. */
+export type GateDoor = "go" | `go ${number}`
+export const gateDoors = parts.map((_, part): GateDoor =>
+  part === 0 ? "go" : `go ${part}`,
+)
+export const isGateDoor = (what: unknown): what is GateDoor =>
+  (gateDoors as readonly unknown[]).includes(what)
+/** The part of the castle that a door leads into. */
+export const partBehind = (door: GateDoor): number => gateDoors.indexOf(door)
+
+/** Those further in are over the front door, the farthest at the top. */
+const DOOR_APART = 150
+export const placeOfDoor = (part: number): Place => ({
+  x: GATE_PLACE.x,
+  y: GATE_PLACE.y - part * DOOR_APART,
+})
+
+export const gatePlaces = new Map<CandleName | GateDoor, Place>([
+  ...gateDoors.map((door, part) => [door, placeOfDoor(part)] as const),
   ...candleNames.map((name) => [name, placeOfCandle(name)] as const),
 ])
 

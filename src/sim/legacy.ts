@@ -9,6 +9,7 @@ import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
+import { parts } from "./parts"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
@@ -23,6 +24,9 @@ export type Ancestor = Heir &
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
+    /** The part of the castle that it got to, and how many lords it has beaten. */
+    part?: number
+    lords?: number
     /** Who or what got it, unless it has won. */
     felledBy?: Feller | null
     /** What it had found and held at the end. */
@@ -34,8 +38,11 @@ export type Legacy = {
   random: number
   gold: number
   levels: Levels
-  /** How many times the boss was beaten. */
+  /** How many lords were beaten, and how many times the last of them. */
   bosses: number
+  wins: number
+  /** The farthest part of the castle that a way was opened into. */
+  deepest: number
   /** The panes of the great window that were found, by the kind of their secret. */
   panes: Panes
   /** All heirs whose runs are over, the first of them first. */
@@ -62,6 +69,8 @@ export const createLegacy = (seed: number): Legacy => ({
   gold: 0,
   levels: {},
   bosses: 0,
+  wins: 0,
+  deepest: 0,
   panes: {},
   family: [],
   deeds: [],
@@ -131,17 +140,33 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
   return true
 }
 
+/** The parts of the castle that an heir can set out in. */
+export const openParts = ({ deepest }: Pick<Legacy, "deepest">): number[] =>
+  parts.flatMap((_, part) => (part <= deepest ? [part] : []))
+
+/** How many lords have fallen at the end of a part in this run. */
+export const lordsIn = ({ part, from, way, ending }: Run): number =>
+  part - from + (way || ending === "won" ? 1 : 0)
+
+/** What the family has with all that this run has brought until now. */
+export const gainedIn = (legacy: Legacy, run: Run): Legacy => ({
+  ...legacy,
+  gold: legacy.gold + run.gold,
+  panes: run.panes,
+  bosses: legacy.bosses + lordsIn(run),
+  deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
+})
+
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
   if (legacy.family.length === 0) {
     run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
   }
-  const { heir, gold, ending, rooms, weapon, candles, panes, felledBy } = run
+  const { heir, gold, ending, rooms, weapon, candles, felledBy, part } = run
   const hasWon = ending === "won"
-  legacy.gold += gold
-  legacy.panes = panes
+  Object.assign(legacy, gainedIn(legacy, run))
   if (hasWon) {
-    legacy.bosses += 1
+    legacy.wins += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
   }
   bringHome(legacy.gear, run)
@@ -150,8 +175,10 @@ export const endRun = (legacy: Legacy, run: Run) => {
   legacy.family.push({
     ...heir,
     gold,
-    rooms: seen,
+    rooms: run.seenBefore + seen,
     hasWon,
+    part,
+    lords: lordsIn(run),
     felledBy: hasWon ? null : felledBy,
     weapon,
   })

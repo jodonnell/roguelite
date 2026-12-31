@@ -1,4 +1,5 @@
 import { ALL_OPEN, type Almanac } from "./almanac"
+import { hasRoom, parts } from "./parts"
 import { draw, type Keeper, pick } from "./random"
 import { type RoomName, rooms } from "./rooms"
 import {
@@ -14,19 +15,27 @@ import {
 } from "./rooms/template"
 import { showsWayOn } from "./waysOn"
 
-/** The halls take up about this many screens, however large each is. */
-const HALL_SCREENS = 10
+/**
+ * The halls of all parts together take up about this many screens, however large each
+ * is. So a run takes as long with one part more, but none gets smaller than a few.
+ */
+const RUN_SCREENS = 21
+const LEAST_SCREENS = 5
+const HALL_SCREENS = Math.max(
+  LEAST_SCREENS,
+  Math.round(RUN_SCREENS / parts.length),
+)
 /** Each hall is a fight, and there are at least so many, however large they are. */
-const LEAST_HALLS = 5
+export const LEAST_HALLS = 4
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
 /** So many rooms with traps there are, or one more. None is in the only way on. */
-const TRAP_ROOMS = 2
+const TRAP_ROOMS = 1
 /** The boss is at least this many screens away. */
-const LEAST_WAY_TO_BOSS = 5
+const LEAST_WAY_TO_BOSS = 4
 /** Behind the hall of a lodger there is one storey more, of so many screens. */
-const STOREY_SCREENS = 3
+const STOREY_SCREENS = 2
 /** New halls grow from one of the last few, which makes a long castle. */
 const GROWS_FROM = 4
 /** One in this many pairs of doors that meet is open, for a way round. */
@@ -84,14 +93,26 @@ const templates: readonly Omit<Template, "isNew">[] = (
   kind: rooms[name].kind,
   plan: readPicture(rooms[name]),
 }))
-/** The rooms that a castle may have by now. */
-const openIn = ({ has, isNew }: Almanac): Template[] =>
+/** The rooms that this part of a castle may have by now. */
+const openIn = ({ has, isNew }: Almanac, part: number): Template[] =>
   templates
     .filter(
       ({ name, kind }) =>
-        has("room", name) && (kind !== "trap" || has("custom", "traps")),
+        hasRoom(part, name) &&
+        has("room", name) &&
+        (kind !== "trap" || has("custom", "traps")),
     )
     .map((one) => ({ ...one, isNew: isNew("room", one.name) }))
+
+/** The halls of the lords from further up, or of any other where there is none. */
+const lodgersFor = (part: number): Template[] => {
+  const earlier = parts.slice(0, part)
+  const others = parts.filter((_, i) => i !== part)
+  const halls = (earlier.length > 0 ? earlier : others).map(({ boss }) => boss)
+  return templates
+    .filter(({ name }) => halls.includes(name))
+    .map((one) => ({ ...one, isNew: false }))
+}
 
 const countOf = ({ plan }: Pick<Template, "plan">) =>
   Math.min(MOST_COUNTED, plan.screens.length)
@@ -371,14 +392,18 @@ const addLord = (
   return addRoom(keeper, places, fitsIn(all, places, gaps))
 }
 
-type Wishes = Readonly<{ hasLodger?: boolean }>
+type Wishes = Readonly<{
+  hasLodger?: boolean
+  /** The part of the castle that this is. */
+  part?: number
+}>
 type LaidOut = Readonly<{ places: Place[]; lodger: number | null }>
 
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (
   keeper: Keeper,
   templates: readonly Template[],
-  { hasLodger }: Wishes,
+  { hasLodger, part = 0 }: Wishes,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
   const template = pick(keeper, of("start"))
@@ -408,7 +433,7 @@ const layOut = (
 
   let lodger: number | null = null
   if (hasLodger) {
-    if (!addLord(keeper, of("boss"), places, halls)) return null
+    if (!addLord(keeper, lodgersFor(part), places, halls)) return null
     lodger = places.length - 1
     // No way leads round it, as doors that only meet stay shut now.
     if (!addHalls(keeper, of("hall"), places, lodger, STOREY_SCREENS))
@@ -460,10 +485,11 @@ export type Spot = Readonly<{ template: RoomName; column: number; row: number }>
 
 /** A castle that is always the same. All doors that meet are open. */
 export const arrange = (spots: readonly Spot[]): Castle => {
-  const all = openIn(ALL_OPEN)
   const places = spots.flatMap(({ template: name, column, row }): Place[] => {
-    const template = all.find((one) => one.name === name)
-    return template ? [{ template, column, row, exits: [] }] : []
+    const template = templates.find((one) => one.name === name)
+    return template
+      ? [{ template: { ...template, isNew: false }, column, row, exits: [] }]
+      : []
   })
   linkAll(places)
   return finish(places)
@@ -484,7 +510,7 @@ export const buildCastle = (
   almanac: Almanac = ALL_OPEN,
   wishes: Wishes = {},
 ): Castle => {
-  const open = openIn(almanac)
+  const open = openIn(almanac, wishes.part ?? 0)
   let castle = tryCastle(keeper, open, wishes)
   while (!castle) castle = tryCastle(keeper, open, wishes)
   return castle
@@ -500,7 +526,7 @@ export const addNook = (
   castle: Castle,
   name: RoomName,
 ): Castle => {
-  const all = openIn(ALL_OPEN)
+  const all = templates.map((one) => ({ ...one, isNew: false }))
   const choice = all.filter((template) => template.name === name)
   const places: Place[] = castle.rooms.map((room) => ({
     template: all.find((one) => one.name === room.template) ?? choice[0],

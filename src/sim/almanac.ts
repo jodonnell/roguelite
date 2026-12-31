@@ -1,6 +1,8 @@
-import type { FoeName } from "./foes"
+import { type FoeName, foes } from "./foes"
+import type { FoeKind } from "./foes/foe"
 import type { HeroName } from "./heroes"
 import type { QuirkName } from "./quirks"
+import { hasFoe, hasRoom } from "./parts"
 import type { RoomName } from "./rooms"
 import type { UpgradeName } from "./upgrades"
 import type { WeaponName } from "./weapons"
@@ -9,7 +11,8 @@ import type { WeaponName } from "./weapons"
  * When things open, so that each of the first ten heirs meets something that
  * nobody of the family has met before. To change the order, move a name to
  * another heir: all else follows. What is new to an heir is sure to be in its
- * castle. What has no place here comes by itself: see `sinceOf`.
+ * castle. What has no place here comes by itself: see `sinceOf`. The rooms and foes of
+ * the parts further in, see `parts.ts`, are met by whoever gets there first.
  */
 
 /** What there is besides names: each of them is a word that the rules ask for. */
@@ -50,7 +53,6 @@ const PAGES: readonly Page[] = [
     quirk: ["storyteller"],
     foe: ["candleback", "biter", "sloshpot"],
     weapon: ["pretzel"],
-    room: ["bellChamber"],
   },
   {
     hero: ["foxglove", "miller"],
@@ -64,16 +66,16 @@ const PAGES: readonly Page[] = [
   {
     hero: ["magpie"],
     quirk: ["mothFriend", "goose"],
-    foe: ["leaflet"],
-    room: ["paperBridge"],
+    foe: ["crumbailiff"],
+    room: ["flueClimb"],
     upgrade: ["deepPurse", "heavyHeels"],
     custom: ["finds", "siege"],
   },
   {
     hero: ["grandmother"],
     quirk: ["exaggerates", "hatLover"],
-    foe: ["moonbob"],
-    room: ["organLoft"],
+    foe: ["pewter"],
+    room: ["toadstools"],
     upgrade: ["swallowRibbon"],
     custom: ["spells", "pairs"],
   },
@@ -82,7 +84,6 @@ const PAGES: readonly Page[] = [
     quirk: ["goodNapper", "lateShadow"],
     foe: ["buttress"],
     weapon: ["ladle"],
-    room: ["dryDock"],
     upgrade: ["honeyThimble", "dogEar"],
     custom: ["seller", "traps", "champions"],
   },
@@ -90,7 +91,6 @@ const PAGES: readonly Page[] = [
     hero: ["doorward"],
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
-    room: ["dryingLoft"],
     upgrade: ["nimbleWrists"],
   },
   {
@@ -103,29 +103,20 @@ const PAGES: readonly Page[] = [
   {
     hero: ["angler"],
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
-    foe: ["overdue"],
+    foe: ["fortywink"],
     room: ["sunkenKitchen"],
     upgrade: ["goodChina"],
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
-    room: ["pendulumLoft"],
+    room: ["crookedClimb"],
     upgrade: ["duet"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],
     weapon: ["woodpecker"],
-    room: ["danceFloor"],
   },
 ]
-
-/** The parts of a boss that fights in more than one body come with its room. */
-const WITH_ROOM: Readonly<Partial<Record<FoeName, RoomName>>> = {
-  tollcrab: "bellChamber",
-  huffkin: "organLoft",
-  treble: "organLoft",
-  eiderdowager: "dryingLoft",
-}
 
 /** What has no place of its own is spread over the pages from this one on. */
 const SPREAD_FROM = 3
@@ -139,8 +130,8 @@ export const sinceOf = <One extends Sort>(
   sort: One,
   name: Names[One],
 ): number => {
-  const boss = sort === "foe" ? WITH_ROOM[name as FoeName] : undefined
-  if (boss) return sinceOf("room", boss)
+  // There is a lord in every castle.
+  if (sort === "foe" && (foes[name as FoeName] as FoeKind).isBoss) return 0
   const page = PAGES.findIndex((one) =>
     (one[sort] as readonly string[] | undefined)?.includes(name),
   )
@@ -158,11 +149,33 @@ export type Almanac = Readonly<{
   isNew: <One extends Sort>(sort: One, name: Names[One]) => boolean
 }>
 
-/** The almanac for an heir whom so many have gone before. */
-export const almanacFor = (gone: number): Almanac => ({
-  has: (sort, name) => sinceOf(sort, name) <= gone,
-  isNew: (sort, name) => sinceOf(sort, name) === gone,
-})
+/** Who gets into the next part of the castle is ready for as much as so many heirs. */
+const READY_WITH_EACH = 2
+
+/**
+ * The almanac for an heir whom so many have gone before, in this part of the castle.
+ * Each part has rooms and foes of its own. Those of the first open one after the
+ * other, and further in all of them are there.
+ */
+export const almanacFor = (gone: number, part = 0): Almanac => {
+  const ready = gone + READY_WITH_EACH * part
+  const before = part === 0 ? gone - 1 : ready - READY_WITH_EACH
+  const isHome = (sort: Sort, name: string) => {
+    if (sort === "room") return hasRoom(part, name as RoomName)
+    return sort !== "foe" || hasFoe(part, name as FoeName)
+  }
+  const isPlace = (sort: Sort) => sort === "room" || sort === "foe"
+  return {
+    has: (sort, name) =>
+      isHome(sort, name) &&
+      ((part > 0 && isPlace(sort)) || sinceOf(sort, name) <= ready),
+    isNew(sort, name) {
+      const since = sinceOf(sort, name)
+      return isHome(sort, name) && since > before && since <= ready
+    },
+  }
+}
 /** After so many heirs, all has been met long ago. */
 export const MANY_GONE = 1000
-export const ALL_OPEN = almanacFor(MANY_GONE)
+/** All that there is, wherever it is at home. */
+export const ALL_OPEN: Almanac = { has: () => true, isNew: () => false }

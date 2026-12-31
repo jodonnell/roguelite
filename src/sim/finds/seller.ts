@@ -55,7 +55,7 @@ export const placesIn = (room: Room): Place[] =>
 export const placeSeller = (run: Run) => {
   // From numbers of her own, so that a run is as it would be without her.
   const keeper = { random: run.random }
-  const { has, isNew } = almanacFor(run.gone)
+  const { has, isNew } = almanacFor(run.gone, run.part)
   if (!has("custom", "seller")) return
   const isAway = draw(keeper, ODDS) === 0
   if (isAway && !isNew("custom", "seller")) return

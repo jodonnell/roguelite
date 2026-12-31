@@ -4,6 +4,7 @@ import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
+import { depthOf } from "./parts"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
@@ -115,15 +116,17 @@ export const addCompany = (
     gone,
     isCrowded,
     more = 0,
+    part = 0,
   }: Readonly<{
     away: number
     gone: number
     isCrowded: boolean
     more?: number
+    part?: number
   }>,
 ) => {
-  const { has } = almanacFor(gone)
-  room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
+  const { has } = almanacFor(gone, part)
+  room.riches = RICHES + RICHER * Math.max(0, depthOf(part, away) - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
@@ -133,7 +136,7 @@ export const addCompany = (
   // The first heirs meet few at once.
   const bold =
     away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
-  const count = Math.min(FOR_EACH_GONE * gone, bold) + more
+  const count = Math.min(FOR_EACH_GONE * (gone + part), bold) + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const { goesWith = [], bestWith = [] } = kindOf(friend.kind)

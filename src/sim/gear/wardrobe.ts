@@ -1,4 +1,4 @@
-import type { Legacy } from "@/src/sim/legacy"
+import { type Legacy, lordsIn } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import {
   type Item,
@@ -237,9 +237,8 @@ export const finery = ({ gear }: Pick<Run, "gear">): Item[] => [
   ...gear.spoils,
 ]
 
-/** How many of them the family can keep. */
-export const keepsOf = ({ ending }: Pick<Run, "ending">): number =>
-  ending === "won" ? 2 : 1
+/** How many of them the family can keep: one more if a lord has fallen. */
+export const keepsOf = (run: Run): number => (lordsIn(run) > 0 ? 2 : 1)
 
 /** What is left of a piece when it is melted. */
 export const meltOf = ({ piece, tier }: Item): Partial<Materials> =>
@@ -277,7 +276,7 @@ export const bringHome = (wardrobe: Wardrobe, run: Run) => {
       .map(({ item }) => item),
   ]
   const known = seen.map(({ piece }) => setOf(piece))
-  wardrobe.known = [...new Set([...wardrobe.known, ...known])]
+  wardrobe.known = [...new Set([...wardrobe.known, ...gear.glimpsed, ...known])]
 }
 
 /** How many tiers a family gains in the end, and what gets it half of the way. */

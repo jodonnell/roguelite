@@ -27,7 +27,7 @@ export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
     }
     case "bosses": {
       const had = legacy.bosses
-      return `Win the castle back ${timesOf(needs.count - had, had)}`
+      return `Beat a lord of the castle ${timesOf(needs.count - had, had)}`
     }
     case "gone":
       return `Send a ${heroes[needs.hero].name} into the castle`

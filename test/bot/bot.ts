@@ -372,6 +372,8 @@ export const createBot = (
   const isWanted = (room: number) =>
     level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
   const sideOnwards = (): number | null => {
+    // The lord has fallen, and it goes on as soon as it can.
+    if (run.way) return run.way.isOpen && isBossRoom() ? run.way.door : null
     const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
       const exits = [...run.castle.rooms[room].exits]

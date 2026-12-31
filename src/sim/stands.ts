@@ -110,7 +110,7 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
     (a, b) => awayOf(a) - awayOf(b),
   )
   if (!place || run.unfound.length === 0) return
-  const { isNew } = almanacFor(run.gone)
+  const { isNew } = almanacFor(run.gone, run.part)
   const fresh = run.unfound.filter((name) => isNew("weapon", name))
   const weapon = pick(run, fresh.length > 0 ? fresh : run.unfound)
   run.unfound = run.unfound.filter((other) => other !== weapon)
@@ -143,7 +143,8 @@ export const rewardRoom = (run: Run) => {
   const { fallen, stands } = room
   const hasJustWon =
     isWon(room) && run.events.some(({ type }) => type === "foeFell")
-  if (!hasJustWon || run.ending || stands.length > 0) return
+  const isLords = run.at === run.castle.boss
+  if (!hasJustWon || run.ending || isLords || stands.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerWeapon(run, run.at, fallen.at(-1))
 }
 

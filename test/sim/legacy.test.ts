@@ -6,14 +6,17 @@ import {
   costOf,
   createLegacy,
   endRun,
+  gainedIn,
   goalOf,
   isOpen,
+  openParts,
   startColorOf,
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { createOldFamily } from "./family"
-import { newRun } from "./play"
+import { beginWay } from "@/src/sim/way"
+import { comeInto, newRun } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
@@ -92,6 +95,8 @@ describe("what is handed down", () => {
         ...first.heir,
         gold: 300,
         rooms: 1,
+        part: 0,
+        lords: 0,
         hasWon: false,
         weapon: null,
         felledBy: null,
@@ -100,11 +105,38 @@ describe("what is handed down", () => {
         ...second.heir,
         gold: 500,
         rooms: 1,
+        part: 0,
+        lords: 1,
         hasWon: true,
         weapon: null,
         felledBy: null,
       },
     ])
+  })
+
+  it("counts the lords that fell on the way, though the heir did too", () => {
+    const legacy = createLegacy(1)
+    const run = Object.assign(newRun({ part: 1, last: 2 }), { from: 0 })
+    endRun(legacy, Object.assign(run, { ending: "fallen" }))
+    expect(legacy.bosses).toBe(1)
+    expect(legacy.wins).toBe(0)
+    expect(legacy.family[0]).toMatchObject({ part: 1, lords: 1, hasWon: false })
+  })
+
+  it("is the way behind each lord that fell, also in a run that goes on", () => {
+    const legacy = createLegacy(1)
+    expect(openParts(legacy)).toEqual([0])
+    const run = newRun({ part: 0, last: 2 })
+    expect(openParts(gainedIn(legacy, run))).toEqual([0])
+    comeInto(run, run.castle.boss)
+    beginWay(run)
+    const gained = gainedIn(legacy, run)
+    expect(openParts(gained)).toEqual([0, 1])
+    expect(gained.bosses).toBe(1)
+    endRun(legacy, Object.assign(run, { ending: "fallen" }))
+    expect(openParts(legacy)).toEqual([0, 1])
+    endRun(legacy, newRun({ part: 0, last: 2 }))
+    expect(openParts(legacy)).toEqual([0, 1])
   })
 
   it("is the weapon that the last heir had found", () => {

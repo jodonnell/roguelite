@@ -1,10 +1,19 @@
 import { Container, Rectangle } from "pixi.js"
 import type { Screen } from "@/src/session/game"
-import { GATE_PLACE, placeOfCandle } from "@/src/session/places"
+import {
+  GATE_PLACE,
+  type GateDoor,
+  gateDoors,
+  isGateDoor,
+  partBehind,
+  placeOfCandle,
+  placeOfDoor,
+} from "@/src/session/places"
 import { type CandleName, candleNames, candleOf } from "@/src/sim/candles"
 import { harmBy } from "@/src/sim/candles/candles"
 import { mostLit, openCandles } from "@/src/sim/gate"
 import type { Legacy } from "@/src/sim/legacy"
+import { parts } from "@/src/sim/parts"
 import { createPerson, preloadFolk } from "@/src/draw/candles/person"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
@@ -80,9 +89,13 @@ export const createGatePage = (hands: Hands): Page => {
   let time = 0
   const stepsIn = createSteps()
 
-  for (const choice of [...candleNames, "go"] as const) {
+  for (const choice of [...candleNames, ...gateDoors]) {
     const isGo = choice === "go"
-    const at = isGo ? DOOR : placeOfCandle(choice)
+    const at = isGo
+      ? DOOR
+      : isGateDoor(choice)
+        ? placeOfDoor(partBehind(choice))
+        : placeOfCandle(choice)
     const target = new Container({
       ...at,
       eventMode: "static",
@@ -99,7 +112,7 @@ export const createGatePage = (hands: Hands): Page => {
     content.addChildAt(target, 0)
   }
 
-  const tell = (legacy: Legacy, chosen: CandleName | "go") => {
+  const tell = (legacy: Legacy, chosen: CandleName | GateDoor) => {
     const most = mostLit(legacy)
     const { lit } = legacy
     const now = JSON.stringify([chosen, lit, most, refusals])
@@ -122,6 +135,12 @@ export const createGatePage = (hands: Hands): Page => {
         most < candleNames.length
           ? `Win with ${most} ${most === 1 ? "candle" : "candles"} lit, and there is a match for one more.`
           : ""
+      state.style.fill = SEA
+    } else if (isGateDoor(chosen)) {
+      name.text = parts[partBehind(chosen)].name
+      rule.text =
+        "Straight in there. Its foes are bold at once, and the gold and finds of all that comes before stay behind."
+      state.text = lit.length > 0 ? "No candle burns on this way." : ""
       state.style.fill = SEA
     } else {
       const candle = candleOf(chosen)
@@ -225,7 +244,7 @@ export const createGatePage = (hands: Hands): Page => {
       })
       for (let step = 0; step < steps; step += 1) shards.step(OPEN)
       shards.draw(0)
-      const isGoing = chosen === "go"
+      const isGoing = isGateDoor(chosen)
       glow?.turn("door", isGoing ? 1 : 0.3, {
         from: { x: DOOR.x, y: DOOR.y },
         speed: 1300,

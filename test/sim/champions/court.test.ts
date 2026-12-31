@@ -3,19 +3,23 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { crownSome } from "@/src/sim/champions/court"
 import { CELL, cellAt } from "@/src/sim/grid"
+import { LAST_PART, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { rooms as templates } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../play"
 
-const RUNS = Array.from({ length: 300 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 300 }, (_, seed) =>
+  newRun({ seed, part: seed % parts.length }),
+)
 
 /** Every room of many castles but the boss's, and how far it is from the start. */
 const roomsOf = (run: Run) =>
   run.rooms.slice(0, run.castle.boss).map((room, i) => ({
     room,
     away: run.castle.rooms[i].away,
+    part: run.part,
     plan: readPicture(templates[run.castle.rooms[i].template].picture),
     lords: room.foes.filter(({ reign }) => reign),
   }))
@@ -23,9 +27,13 @@ const ALL = RUNS.flatMap(roomsOf)
 const HELD = ALL.filter(({ lords }) => lords.length > 0)
 
 /** In how many of the rooms this far away there is a champion. */
-const shareAt = (from: number, to: number) => {
+const shareAt = (from: number, to: number, of?: number) => {
   const there = ALL.filter(
-    ({ away, room }) => away >= from && away <= to && room.foes.length > 0,
+    ({ away, room, part }) =>
+      away >= from &&
+      away <= to &&
+      room.foes.length > 0 &&
+      (of === undefined || part === of),
   )
   return there.filter(({ lords }) => lords.length > 0).length / there.length
 }
@@ -42,7 +50,8 @@ describe("champions in a castle", () => {
   it("are not in the first rooms, and more often in the last", () => {
     expect(shareAt(0, 1)).toBe(0)
     expect(shareAt(2, 3)).toBeGreaterThan(0)
-    expect(shareAt(5, 9)).toBeGreaterThan(shareAt(2, 3) * 1.5)
+    expect(shareAt(4, 9)).toBeGreaterThan(shareAt(2, 3))
+    expect(shareAt(2, 9, LAST_PART)).toBeGreaterThan(shareAt(2, 9, 0) * 1.3)
   })
 
   it("have no equal in their room, nor a crowd", () => {

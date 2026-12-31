@@ -8,6 +8,14 @@ import type { Castle } from "./castle"
  * health for it, and each still warns for as long.
  */
 
+/**
+ * How bold they are in the first and in the last rooms of each part of the castle. One
+ * begins kinder than the one before has ended, so that there is time to breathe.
+ */
+const FROM_EACH = 0.33
+const LAST_IN_FIRST = 0.6
+const LAST_EACH = 0.2
+
 /** After so many heirs a family has learned enough for foes as bold as they get. */
 const LEARNED_BY = 2
 
@@ -18,10 +26,19 @@ export const boldnessAt = (
   away: number,
   { rooms, boss }: Castle,
   gone = LEARNED_BY,
+  part = 0,
 ): number => {
   const last = Math.max(KIND_UNTIL + 1, rooms[boss].away - 1)
-  const part = (away - KIND_UNTIL) / (last - KIND_UNTIL)
-  return Math.max(0, Math.min(1, part)) * Math.min(1, gone / LEARNED_BY)
+  const way = Math.max(
+    0,
+    Math.min(1, (away - KIND_UNTIL) / (last - KIND_UNTIL)),
+  )
+  // Who has got further in has learned enough on the way.
+  if (part === 0) return LAST_IN_FIRST * way * Math.min(1, gone / LEARNED_BY)
+  return Math.min(
+    1,
+    byBoldness(way, FROM_EACH * part, LAST_IN_FIRST + LAST_EACH * part),
+  )
 }
 
 /** Something between what it is where they are kind, and where they are bold. */

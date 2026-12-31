@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { candleNames } from "@/src/sim/candles"
 import { dailyOf, endDaily } from "@/src/sim/daily"
 import { createLegacy } from "@/src/sim/legacy"
+import { parts } from "@/src/sim/parts"
 import { newRun } from "./play"
 
 describe("the castle of the day", () => {
@@ -16,6 +17,12 @@ describe("the castle of the day", () => {
     expect(new Set(days.flatMap(({ candles }) => candles)).size).toBe(
       candleNames.length,
     )
+  })
+
+  it("is one part of the castle, and now and then each of them", () => {
+    const days = Array.from({ length: 60 }, (_, i) => dailyOf(`day ${i}`))
+    const seen = new Set(days.map(({ part }) => part))
+    expect([...seen].sort()).toEqual(parts.map((_, part) => part))
   })
 
   it("keeps the best of a day, and pays the family once", () => {

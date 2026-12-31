@@ -94,7 +94,7 @@ export const stepPairs = (run: Run) => {
   const bound = foes.filter(({ bond }) => bond)
   if (bound.length === 0) {
     run.pairRest = Math.max(0, run.pairRest - 1)
-    const isKnown = almanacFor(run.gone).has("custom", "pairs")
+    const isKnown = almanacFor(run.gone, run.part).has("custom", "pairs")
     if (run.pairRest === 0 && !run.ending && isKnown) form(run)
     return
   }

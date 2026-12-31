@@ -28,6 +28,7 @@ import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
 import type { Levels } from "./upgrades"
+import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
@@ -69,7 +70,10 @@ export type Room = {
   stands: Stand[]
 }
 
-/** One heir's way through one castle. Each step changes it in place. */
+/**
+ * One heir's way through one part of the castle. Each step changes it in place. The next
+ * part is another one: see `descent.ts`.
+ */
 export type Run = {
   /** The random numbers' state. */
   random: number
@@ -80,6 +84,17 @@ export type Run = {
   levels: Levels
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
+  /** The part of the castle that this is, where it set out, and which is the last. */
+  part: number
+  from: number
+  last: number
+  /** The step in which this part began, and how many rooms were seen before it. */
+  began: number
+  seenBefore: number
+  /** The way into the next part, once the lord of this one has fallen. */
+  way: Way | null
+  /** For how many steps the hero has been on its way there. */
+  passing: number | null
   stats: Stats
   help: Help
   castle: Castle

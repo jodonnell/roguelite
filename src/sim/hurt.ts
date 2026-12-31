@@ -29,6 +29,7 @@ import { isInTurn, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
 import { soften, stand } from "./tricks/porridge"
 import { isKeen, strikeSparks } from "./tricks/whetstone"
+import { beginWay } from "./way"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -182,6 +183,7 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
       lord.health = Math.max(lord.health, 1)
     }
     if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
+    else if (lords.length === 0 && run.part < run.last) beginWay(run)
     else if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)

@@ -1,0 +1,96 @@
+import { setOf } from "./gear"
+import { createOdd } from "./quirks/odd"
+import type { Run } from "./state"
+
+/*
+ * What goes along with the hero from one part of the castle into the next: all that it
+ * is, has and knows. What stood in a room of the part before is left there.
+ */
+
+/** Of what it lacks, a hero gets this part back on the way. */
+const HEALS = 0.5
+
+const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
+  ...hero,
+  health:
+    before.health +
+    Math.ceil(HEALS * Math.max(0, stats.health - before.health)),
+  eggs: before.eggs,
+  honey: before.honey,
+  knack: before.knack,
+  held: before.held,
+  swings: before.swings,
+  moths: Math.max(hero.moths, before.moths),
+})
+
+/** The quirks go on with what isn't about a room. */
+const oddOf = ({ odd }: Run): Run["odd"] => {
+  const { isTold, applause, hasHelped, hats, wound } = odd
+  return { ...createOdd(), isTold, applause, hasHelped, hats, wound }
+}
+
+const gearOf = (
+  { gear, rooms }: Run,
+  { isBare }: Run["gear"],
+): Run["gear"] => ({
+  ...gear,
+  isBare,
+  lying: [],
+  owed: null,
+  // The family learns of what was only seen, too.
+  glimpsed: [
+    ...gear.glimpsed,
+    ...gear.lying
+      .filter(({ room }) => rooms[room].isVisited)
+      .map(({ item }) => setOf(item.piece)),
+  ],
+  powers: { ...gear.powers, lamp: null, breaths: [] },
+})
+
+const findsOf = ({ finds: before }: Run, { finds }: Run): Run["finds"] => {
+  const { has, tallies, saved, restsUntil, wasUp } = before
+  return { ...finds, has, tallies, saved, restsUntil, wasUp }
+}
+
+const folkOf = ({ folk: before }: Run, { folk }: Run): Run["folk"] => {
+  const { known, boons, changed, wards, held, guests, past } = before
+  return {
+    ...folk,
+    known,
+    boons,
+    changed,
+    wards,
+    held,
+    past: [...past, ...guests.filter(({ hasTold }) => hasTold)],
+  }
+}
+
+/** Hands over to a run in the next part, before that is filled. */
+export const carryOver = (before: Run, run: Run) => {
+  const { stats, levels, weapon, spell, gold, help, panes, step } = before
+  const { deeds, candles } = before
+  Object.assign(run, {
+    hero: heroOf(before, run),
+    odd: oddOf(before),
+    gear: gearOf(before, run.gear),
+    finds: findsOf(before, run),
+    folk: folkOf(before, run),
+    // What was left behind may be met again, but not what the hero holds.
+    unfound: run.unfound.filter((name) => name !== weapon),
+    unread: run.unread.filter((name) => name !== spell?.name),
+  })
+  Object.assign(run, { stats, levels, weapon, spell, gold, help, panes, step })
+  run.began = step
+  run.seenBefore =
+    before.seenBefore + before.rooms.filter(({ isVisited }) => isVisited).length
+  run.candles.cousin.purse = candles.cousin.purse
+  run.deeds = {
+    ...deeds,
+    health: run.hero.health,
+    feats: {
+      ...deeds.feats,
+      before: null,
+      room: { at: run.at, steps: 0, isHurt: false, wasWon: false },
+    },
+  }
+}

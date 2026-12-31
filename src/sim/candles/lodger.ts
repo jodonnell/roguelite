@@ -1,9 +1,5 @@
-import { floorUnder } from "@/src/sim/finds/harm"
-import { CELL } from "@/src/sim/grid"
-import { nextIdIn } from "@/src/sim/room"
-import { rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
+import { freeHall } from "@/src/sim/way"
 import type { Candle } from "./candle"
 import { tellOf } from "./candles"
 
@@ -26,17 +22,6 @@ export const moveIn = (room: Room) => {
 
 /** It has fallen. The way on is free, and its rent stands in the middle. */
 export const moveOut = (run: Run) => {
-  const { castle, at } = run
-  const room = run.rooms[at]
-  const { template, exits } = castle.rooms[at]
-  const plan = readPicture(rooms[template])
-  room.grid = gridWith(
-    plan,
-    exits.map(({ door }) => plan.doors[door]),
-  )
-  const x = (room.grid[0].length * CELL) / 2
-  const y = floorUnder(room.grid, x, 2 * CELL)
-  if (y === null) return
-  room.props.push({ kind: "hoard", id: nextIdIn(room), x, y, hits: 4 })
-  tellOf(run, "lodger", "leaves", { x, y })
+  const hoard = freeHall(run)
+  if (hoard) tellOf(run, "lodger", "leaves", hoard)
 }

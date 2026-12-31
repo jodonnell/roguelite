@@ -32,6 +32,8 @@ import {
   readPicture,
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
+import { parts } from "@/src/sim/parts"
+import { onward } from "@/src/sim/descent"
 import { startRun, stepRun } from "@/src/sim/run"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import type { Left } from "@/src/sim/leftBehind"
@@ -71,6 +73,21 @@ const isStruggle = (run: Run) =>
 
 type Hurt = { by: string; room: RoomName; damage: number }
 
+/** How it went in one part of the castle. */
+type Leg = Readonly<{
+  part: number
+  steps: number
+  gold: number
+  roomsCleared: number
+  /** What it had as it came in, before the lord and after it, as a part of all. */
+  healthAtStart: number
+  isAtBoss: boolean
+  healthAtBoss: number
+  bossSteps: number
+  hasBeaten: boolean
+  healthLeft: number
+}>
+
 /** What came of one run. */
 type Result = Readonly<{
   hero: HeroName
@@ -98,6 +115,8 @@ type Result = Readonly<{
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
   givenUp: readonly RoomName[]
+  /** Each part that it has come to. */
+  legs: readonly Leg[]
   upgrades: number
   /** What it wore at the end, by name and tier. */
   worn: readonly string[]
@@ -106,7 +125,7 @@ type Result = Readonly<{
 }>
 
 /** A run that isn't over by then has got stuck. */
-const LONGEST = 25 * 60 * 60
+const LONGEST = 60 * 60 * 60
 
 const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
@@ -165,8 +184,11 @@ export type Setting = Readonly<{
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
-  /** Only castles with this boss room, if it is said. */
+  /** Only the part of the castle that ends with this boss, if it is said. */
   boss?: RoomName
+  /** The part that it sets out in, and the last. Without it, it is the whole castle. */
+  part?: number
+  last?: number
   /** What it has found before it goes in. */
   finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
@@ -178,100 +200,140 @@ const healthOfBosses = (run: Run) =>
     .filter(({ kind }) => kindOf(kind).isBoss)
     .reduce((sum, { health }) => sum + health, 0)
 
-/** The run of this seed, or of the next one that has the right boss. */
 const startWith = ({
   random,
   heir,
   levels,
   boss,
+  part = 0,
+  last,
   candles,
   worn = {},
   renown = 0,
   gone,
   left,
 }: Setting): Run => {
-  for (let i = 0; ; i += 1) {
-    const run = startRun({
-      random: random + i,
-      heir,
-      levels,
-      stats: statsOf(heir, levels, null, worn),
-      color: 0,
-      candles,
-      gear: { worn, renown },
-      gone,
-      left,
-    })
-    const { rooms, boss: at } = run.castle
-    if (!boss || rooms[at].template === boss) return run
-  }
+  const only = parts.findIndex((one) => one.boss === boss)
+  return startRun({
+    random,
+    heir,
+    levels,
+    stats: statsOf(heir, levels, null, worn),
+    color: 0,
+    candles,
+    gear: { worn, renown },
+    gone,
+    left,
+    part: only < 0 ? part : only,
+    last: only < 0 ? last : only,
+  })
 }
+
+const partOfHealth = ({ hero, stats }: Run) => hero.health / stats.health
 
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
-  const run = startWith(setting)
+  let run = startWith(setting)
   for (const find of setting.finds ?? []) giveFind(run, find)
-  const bossHealth = healthOfBosses(run)
   const keeper = { random: seedRandom(random + 7) }
-  const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
-  const templateAt = () => run.castle.rooms[run.at].template
-  const visits = new Map<number, Visit>()
+  const visits: Visit[] = []
   const hurts: Hurt[] = []
   const met: Record<string, number> = {}
-  let health = run.hero.health
-  let bossSteps = 0
+  const legs: Leg[] = []
+  const givenUp: RoomName[] = []
   let foughtSteps = 0
-  let sinceBlow = Infinity
-  const fights = new Set<number>()
-  let healthAtBoss = 0
-  let fightsFound = 0
-  while (!run.ending && run.step < LONGEST) {
-    const { at } = run
-    let visit = visits.get(at)
-    if (!visit) {
-      const isFight = at !== run.castle.boss && run.rooms[at].lostFoes > 0
-      if (isFight) fightsFound += 1
-      visit = {
-        room: templateAt(),
-        steps: 0,
-        lost: 0,
-        isCleared: false,
-        fight: isFight ? fightsFound : 0,
-        foes: run.rooms[at].lostFoes,
-        fought: 0,
+  let fights = 0
+  let bossLeft = 0
+
+  /** Plays this part to its end, and tells whether another one comes. */
+  const playPart = (): boolean => {
+    const { began, gold } = run
+    const healthAtStart = partOfHealth(run)
+    const bossHealth = healthOfBosses(run)
+    const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
+    const here = new Map<number, Visit>()
+    const fought = new Set<number>()
+    let health = run.hero.health
+    let bossSteps = 0
+    let sinceBlow = Infinity
+    let healthAtBoss = 0
+    let next = run
+    while (!run.ending && next === run && run.step < LONGEST) {
+      const { at } = run
+      const isLords = at === run.castle.boss
+      let visit = here.get(at)
+      if (!visit) {
+        const isFight = !isLords && run.rooms[at].lostFoes > 0
+        visit = {
+          room: run.castle.rooms[at].template,
+          steps: 0,
+          lost: 0,
+          isCleared: false,
+          fight: isFight
+            ? 1 + visits.filter(({ fight }) => fight > 0).length
+            : 0,
+          foes: run.rooms[at].lostFoes,
+          fought: 0,
+        }
+        here.set(at, visit)
+        visits.push(visit)
+        for (const { kind } of run.rooms[at].foes)
+          met[kind] = (met[kind] ?? 0) + 1
       }
-      visits.set(at, visit)
-      for (const { kind } of run.rooms[at].foes)
-        met[kind] = (met[kind] ?? 0) + 1
+      if (isLords) {
+        if (bossSteps === 0) healthAtBoss = partOfHealth(run)
+        if (!run.way) bossSteps += 1
+      }
+      stepRun(run, bot.input())
+      if (!isPlain) dressUp(run)
+      visit.steps += 1
+      visit.isCleared = isWon(run.rooms[at])
+      sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
+      if (!isLords && sinceBlow < FIGHT_LASTS) {
+        foughtSteps += 1
+        visit.fought += 1
+        fought.add(at)
+      }
+      for (const event of run.events) {
+        if (event.type !== "heroHurt") continue
+        const damage = Math.min(event.damage, health)
+        visit.lost += damage
+        const by = culpritOf(run, event.damage)
+        hurts.push({ by, room: visit.room, damage })
+      }
+      health = run.hero.health
+      next = onward(run)
     }
-    if (at === run.castle.boss) {
-      if (bossSteps === 0) healthAtBoss = run.hero.health / run.stats.health
-      bossSteps += 1
+    // What the boss leaves is gathered while the end is shown.
+    for (let i = 0; run.ending === "won" && i < 200; i += 1) {
+      stepRun(run, { ...run.hero.held, attack: false, jump: false })
     }
-    stepRun(run, bot.input())
-    if (!isPlain) dressUp(run)
-    visit.steps += 1
-    visit.isCleared = isWon(run.rooms[at])
-    sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
-    if (at !== run.castle.boss && sinceBlow < FIGHT_LASTS) {
-      foughtSteps += 1
-      visit.fought += 1
-      fights.add(at)
-    }
-    for (const event of run.events) {
-      if (event.type !== "heroHurt") continue
-      const damage = Math.min(event.damage, health)
-      visit.lost += damage
-      hurts.push({ by: culpritOf(run, event.damage), room: visit.room, damage })
-    }
-    health = run.hero.health
+    const isAtBoss = here.has(run.castle.boss)
+    const hasBeaten = run.ending === "won" || run.way !== null
+    fights += fought.size
+    givenUp.push(
+      ...[...bot.givenUp].map((room) => run.castle.rooms[room].template),
+    )
+    bossLeft = isAtBoss ? healthOfBosses(run) / bossHealth : 0
+    legs.push({
+      part: run.part,
+      steps: run.step - began,
+      gold: run.gold - gold,
+      roomsCleared: [...here.values()].filter((v) => v.isCleared).length,
+      healthAtStart,
+      isAtBoss,
+      healthAtBoss,
+      bossSteps,
+      hasBeaten,
+      healthLeft: hasBeaten ? partOfHealth(run) : 0,
+    })
+    if (next === run) return false
+    run = next
+    return true
   }
-  // What the boss leaves is gathered while the end is shown.
-  for (let i = 0; run.ending === "won" && i < 200; i += 1) {
-    stepRun(run, { ...run.hero.held, attack: false, jump: false })
-  }
-  const isAtBoss = visits.has(run.castle.boss)
-  const halls = [...visits.values()].filter((v) => v.isCleared)
+  while (playPart());
+
+  const last = legs[legs.length - 1]
   const result: Result = {
     hero: heir.hero,
     quirk: heir.quirk,
@@ -279,20 +341,21 @@ export const playRun = (setting: Setting) => {
     steps: run.step,
     gold: run.gold,
     foughtSteps,
-    fights: fights.size,
-    roomsSeen: visits.size,
-    roomsCleared: halls.length,
+    fights,
+    roomsSeen: visits.length,
+    roomsCleared: visits.filter((v) => v.isCleared).length,
     boss: run.castle.rooms[run.castle.boss].template,
-    isAtBoss,
-    bossSteps,
-    bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
-    healthAtBoss,
+    isAtBoss: last.isAtBoss,
+    bossSteps: last.bossSteps,
+    bossLeft,
+    healthAtBoss: last.healthAtBoss,
     killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
     health: run.stats.health,
-    visits: [...visits.values()],
+    visits,
     hurts,
     met,
-    givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
+    givenUp,
+    legs,
     upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
     worn: Object.values(run.gear.worn).map(
       ({ piece, tier }) => `${piece} ${tier}`,
@@ -489,7 +552,7 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
   return heirs
 }
 
-/** Heir after heir, until the boss is beaten or this many have fallen. */
+/** Heir after heir, until the last boss is beaten or this many have fallen. */
 export const playLegacy = (
   seed: number,
   level: LevelName,
@@ -499,7 +562,7 @@ export const playLegacy = (
 ) => {
   const legacy = createLegacy(seed)
   const results: Result[] = []
-  while (results.length < most && legacy.bosses === 0) {
+  while (results.length < most && legacy.wins === 0) {
     const gone = legacy.family.length
     const heir = gone > 0 ? drawHeirs(legacy)[0] : FIRST_HEIR
     // The workshop comes first, as what it makes is cheap beside a feather.

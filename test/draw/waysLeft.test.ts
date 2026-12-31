@@ -26,8 +26,12 @@ describe("the ways that weren't taken yet", () => {
         expect(run.rooms[to].isVisited).toBe(false)
       }
     })
-    expect(looks).toBe(run.rooms.length)
-    expect(run.rooms.every(({ isVisited }) => isVisited)).toBe(true)
+    // No door leads into a hidden room.
+    const known = run.rooms.filter(
+      (_, room) => run.castle.rooms[room].exits.length > 0,
+    )
+    expect(looks).toBe(known.length)
+    expect(known.every(({ isVisited }) => isVisited)).toBe(true)
   })
 
   it("can be got to from anywhere by the exit that is told", () => {

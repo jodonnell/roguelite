@@ -27,6 +27,9 @@ type Options = Readonly<{
   known?: Known
   /** How many heirs have gone before. */
   gone?: number
+  /** The part of the castle. Its lord ends the run, unless another is the last. */
+  part?: number
+  last?: number
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -43,6 +46,8 @@ export const newRun = ({
   panes,
   known,
   gone,
+  part = 0,
+  last = part,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
@@ -52,6 +57,8 @@ export const newRun = ({
     panes,
     known,
     gone,
+    part,
+    last,
     stats: { ...bellguard.stats, ...stats },
   })
 
@@ -75,7 +82,7 @@ export const comeInto = (run: Run, room: number) => {
   enterRoom(run, room, door)
 }
 
-/** Has the hero walk in on the boss of this room, whichever the seed chose. */
+/** Has the hero walk in on the boss of this room, who is the last there is. */
 export const enterBoss = (run: Run, template: RoomName) => {
   const { castle, rooms } = run
   const place = castle.rooms[castle.boss]
@@ -87,6 +94,7 @@ export const enterBoss = (run: Run, template: RoomName) => {
   Object.assign(place, { template, exits: [{ ...exit, door: by }] })
   rooms[castle.boss] = createRoom(plan, [plan.doors[by]], 0, furniture)
   run.at = exit.to
+  run.last = run.part
   enterRoom(run, castle.boss, by)
 }
 

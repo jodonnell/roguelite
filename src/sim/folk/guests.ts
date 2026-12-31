@@ -18,14 +18,19 @@ const SUPPER_ODDS = 7
 /** One in so many times it is somebody whose tale is over. */
 const OLD_ODDS = 5
 
-export const createCompany = (at: number, known: Known = {}): Company => ({
+export const createCompany = (
+  at: number,
+  known: Known | undefined,
+): Company => ({
   known: Object.fromEntries(
-    Object.entries(known).map(([name, memory]) => [
+    Object.entries(known ?? {}).map(([name, memory]) => [
       name,
       { ...memory, names: [...memory.names] },
     ]),
   ),
   guests: [],
+  past: [],
+  isThere: known !== undefined,
   talk: null,
   boons: [],
   changed: null,
@@ -89,7 +94,19 @@ type Party = Readonly<{ names: readonly FolkName[]; home: RoomName }>
  * Who is in the next castle. Once all tales are over, all of them sit down to a supper,
  * and now and then once more.
  */
-export const chooseParty = (keeper: Keeper, known: Known): Party | null => {
+export const chooseParty = (
+  keeper: Keeper,
+  family: Known,
+  ...before: readonly (readonly Guest[] | undefined)[]
+): Party | null => {
+  // Nobody is met twice by the same heir.
+  const met = before.flatMap((guests) => guests?.map(({ name }) => name) ?? [])
+  const known = Object.fromEntries(
+    Object.entries(family).map(([name, memory]) => [
+      name,
+      met.includes(name as FolkName) ? { ...memory, away: 0 } : memory,
+    ]),
+  ) as Known
   const names = Object.keys(folk) as FolkName[]
   const areAllTold = endedOf(known).length === names.length
   const isFirst = names.every((name) => !known[name]?.suppers)

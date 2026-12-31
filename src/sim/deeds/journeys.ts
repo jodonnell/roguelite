@@ -2,7 +2,8 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { isWon } from "@/src/sim/room"
 import { type Deed, gold, hasWon, haste, health, thrift } from "./deed"
 
-const QUICK = 6 * 60 * STEPS_PER_SECOND
+const QUICK_MINUTES = 15
+const QUICK = QUICK_MINUTES * 60 * STEPS_PER_SECOND
 const RICH = 600
 const FINDS = 5
 
@@ -10,9 +11,9 @@ const FINDS = 5
 export const journeys = {
   inAndOut: {
     name: "In and Out",
-    how: "Win in less than 6 minutes.",
+    how: `Win from the front door in less than ${QUICK_MINUTES} minutes.`,
     reward: haste(1),
-    inRun: (run) => hasWon(run) && run.step < QUICK,
+    inRun: (run) => hasWon(run) && run.from === 0 && run.step < QUICK,
   },
   asICame: {
     name: "As I Came",
@@ -23,9 +24,9 @@ export const journeys = {
   },
   everyPane: {
     name: "Every Last Pane",
-    how: "Win back all rooms of a castle, and its lord last.",
+    how: "Win back all rooms in one part of the castle, its lord’s hall too.",
     reward: gold(150),
-    inRun: (run) => hasWon(run) && run.rooms.every(isWon),
+    inRun: (run) => run.rooms.every(isWon),
   },
   heavyPockets: {
     name: "Heavy Pockets",

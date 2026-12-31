@@ -1,0 +1,167 @@
+import type { FoeName } from "./foes"
+import type { RoomName } from "./rooms"
+
+/*
+ * The castle has several parts, one behind the other, and each ends in the hall of a
+ * lord of its own. To add one, add a line for its lord: what it doesn't say, such as
+ * which rooms it is made of, is then as good as anywhere.
+ */
+
+export type Part = Readonly<{
+  /** The hall of its lord. */
+  boss: RoomName
+  name: string
+  /** Where one is there, to be said of who fell: "on the Quiet Floor". */
+  where: string
+  /** One funny line about it, told once on coming in. */
+  tale: string
+  /** Its rooms and foes, besides those that are at home in no part. */
+  rooms?: readonly RoomName[]
+  foes?: readonly FoeName[]
+}>
+
+export const parts: readonly Part[] = [
+  {
+    boss: "bellChamber",
+    name: "Below Stairs",
+    where: "below stairs",
+    tale: "Something down here is still on the boil.",
+    rooms: [
+      "cellarBend",
+      "eggTimer",
+      "flueClimb",
+      "giantTable",
+      "sunkenKitchen",
+      "splitPantry",
+      "toadstools",
+      "toothyPassage",
+      "wickWalk",
+      "crookedClimb",
+      "goldenNook",
+      "honeyCellar",
+      "jarPantry",
+      "hungryLoft",
+      "lateBreakfast",
+      "soupWell",
+      "twoMinds",
+    ],
+    foes: [
+      "candleback",
+      "biter",
+      "sloshpot",
+      "puddlewick",
+      "buttress",
+      "crumbailiff",
+      "fortywink",
+      "pewter",
+      "dingle",
+      "omnibus",
+    ],
+  },
+  {
+    boss: "organLoft",
+    name: "The Quiet Floor",
+    where: "on the Quiet Floor",
+    tale: "Kindly fall over without a sound.",
+    rooms: [
+      "bookStairs",
+      "fineDesk",
+      "greatSpine",
+      "inkDrip",
+      "longShelves",
+      "lowGallery",
+      "pageWell",
+      "paperBridge",
+      "pendulumLoft",
+      "bellRopes",
+      "ribbonShelves",
+      "paperVault",
+      "guardedHoard",
+      "longFall",
+      "pageClimb",
+      "redPen",
+      "quarterPast",
+      "lostSong",
+    ],
+    foes: [
+      "leaflet",
+      "overdue",
+      "tapewyrm",
+      "gavelkind",
+      "battledore",
+      "eavesdropper",
+      "candleback",
+      "omnibus",
+      "puddlewick",
+      "slipsmith",
+      "sloshpot",
+    ],
+  },
+  {
+    boss: "dryingLoft",
+    name: "Under the Roof",
+    where: "under the roof",
+    tale: "Mind your head. The sky comes in without knocking.",
+    rooms: [
+      "atticBeams",
+      "hangingLamps",
+      "threeLofts",
+      "twinTowers",
+      "twoStairs",
+      "danceFloor",
+      "spikeWell",
+      "dryDock",
+      "ribbonShelves",
+      "crookedClimb",
+      "thimbleWell",
+      "guardedHoard",
+      "hungryLoft",
+      "goodRoom",
+      "highNoon",
+      "longFall",
+    ],
+    foes: [
+      "moonbob",
+      "lonesole",
+      "dandelord",
+      "battledore",
+      "eavesdropper",
+      "biter",
+      "buttress",
+      "leaflet",
+      "slipsmith",
+      "fortywink",
+      "sloshpot",
+    ],
+  },
+]
+
+export const LAST_PART = parts.length - 1
+
+/** A part counts for so many screens on the way to those behind it. */
+const SCREENS_BEFORE = 6
+
+/** How far in a room is that is so many screens from the start of its part. */
+export const depthOf = (part: number, away: number) =>
+  away + SCREENS_BEFORE * part
+
+/** Where the castle is come into from outside, and where from another part of it. */
+const FRONT_DOORS: readonly RoomName[] = ["porch", "scullery"]
+const LANDINGS: readonly RoomName[] = ["landing", "dumbwaiter"]
+
+/** Whether a room is to be found in this part, as far as that goes. */
+export const hasRoom = (part: number, name: RoomName): boolean => {
+  if (parts.some(({ boss }) => boss === name)) return parts[part].boss === name
+  if (FRONT_DOORS.includes(name)) return part === 0
+  if (LANDINGS.includes(name)) return part > 0
+  const { rooms } = parts[part]
+  const isAnywhere = parts.every((one) => !one.rooms?.includes(name))
+  return !rooms || isAnywhere || rooms.includes(name)
+}
+
+/** The same for a foe. */
+export const hasFoe = (part: number, name: FoeName): boolean => {
+  const { foes } = parts[part]
+  const isAnywhere = parts.every((one) => !one.foes?.includes(name))
+  return !foes || isAnywhere || foes.includes(name)
+}

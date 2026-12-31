@@ -1,6 +1,6 @@
 import { type Keeper, seedRandom } from "@/src/sim/random"
 import type { Stats } from "@/src/sim/stats"
-import type { Item, PieceName, Worn } from "./index"
+import type { Item, PieceName, SetName, Worn } from "./index"
 import type { Materials } from "./materials"
 import { noMaterials } from "./materials"
 import type { Powers } from "./powers/power"
@@ -34,6 +34,8 @@ export type Gear = Keeper & {
   dry: number
   /** A champion has fallen in the room of this number, and a piece is due. */
   owed: number | null
+  /** The sets that something was seen of in the parts of the castle before. */
+  glimpsed: SetName[]
   /** What the sets remember, and the stats that they have made faster. */
   powers: Powers
   hastened: Readonly<{ stats: Stats; by: number }> | null
@@ -62,6 +64,7 @@ export const createGear = (
   isBare,
   dry: 1,
   owed: null,
+  glimpsed: [],
   powers: {
     hasStruck: false,
     stillSteps: 0,

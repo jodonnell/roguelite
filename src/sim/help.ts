@@ -11,9 +11,14 @@ export type Help = Readonly<{
 
 export const NO_HELP: Help = { harm: 1, pace: 1 }
 
+/** Each part of the castle further in lets everything hit harder by this part. */
+const HARDER_EACH = 0.12
+
 /** What a hit of this much takes from the hero. It is never nothing. */
-export const harmOf = ({ help, candles }: Run, damage: number): number =>
-  Math.ceil(damage * help.harm * harmBy(candles.lit.length))
+export const harmOf = ({ help, candles, part }: Run, damage: number): number =>
+  Math.ceil(
+    damage * help.harm * harmBy(candles.lit.length) * (1 + part * HARDER_EACH),
+  )
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count

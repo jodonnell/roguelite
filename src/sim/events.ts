@@ -50,6 +50,8 @@ export type GameEvent = Readonly<
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"
+          /** The way into the next part of the castle opens. */
+          | "wayOpened"
           /** A ball of ink hits the floor, and goes on. */
           | "bounced"
           /** Two that charged have run into each other. */
