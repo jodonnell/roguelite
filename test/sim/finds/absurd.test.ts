@@ -108,7 +108,9 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    const plain = findNames
+      .map(findOf)
+      .filter(({ on, step, meets }) => !on && !step && !meets)
     expect(plain).toHaveLength(0)
   })
 })

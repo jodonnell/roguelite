@@ -77,6 +77,38 @@ export const pairs: readonly Pair[] = [
     both: ["greedyWishbone", "jestersApplause"],
     line: "Keep killing and casting, and every hit is a crit.",
   },
+  {
+    both: ["welcomeMat", "sockThunder"],
+    line: "Every enemy you land on calls down lightning.",
+  },
+  {
+    both: ["welcomeMat", "librariansShush"],
+    line: "Bounce from one frozen enemy to the next, and freeze them again.",
+  },
+  {
+    both: ["flightyCarpet", "quarrelsomeKettle"],
+    line: "Steam on the carpet: jump from it, and you fly up high.",
+  },
+  {
+    both: ["flightyCarpet", "leftBehindShadow"],
+    line: "Enemies run under the carpet, and it drops on them.",
+  },
+  {
+    both: ["answeringMirror", "eggshellCrown"],
+    line: "Dash through every attack, and the crown stays whole.",
+  },
+  {
+    both: ["answeringMirror", "cometOnALeash"],
+    line: "Give an attack back, and the comet follows it.",
+  },
+  {
+    both: ["skyNail", "moonInABucket"],
+    line: "They float up, and you stay up there with them.",
+  },
+  {
+    both: ["skyNail", "sockThunder"],
+    line: "Stay in the air, and every further hit calls down lightning.",
+  },
 ]
 
 /** What a find makes together with one of these, if it does. */

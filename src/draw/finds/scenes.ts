@@ -15,10 +15,14 @@ export type Scene = Readonly<{
     isWeak?: true
     /** It goes for the hero, and doesn't only stand there. */
     isAwake?: true
+    /** It is held up as high as a jump. */
+    isAloft?: true
   }>[]
   beats: readonly Beat[]
   /** The step in which something hits the hero. */
   hurtAt?: number
+  /** The step in which all of them attack. */
+  attacksAt?: number
   /** The part of its health that the hero has. Its health is only seen then. */
   health?: number
   hasSpell?: true
@@ -31,6 +35,12 @@ const swings = (count: number, apart = 46): Beat[] =>
   ]).flat()
 
 export const scenes: Readonly<Record<FindName, Scene>> = {
+  answeringMirror: {
+    foes: [{ away: 3.6 }, { away: 6.4, kind: "puddlewick" }],
+    beats: [[34], [2, "right", "dash"], [100]],
+    // It draws back, and is met in the middle of its attack.
+    attacksAt: 14,
+  },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
@@ -52,6 +62,17 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(3), [80]],
     hurtAt: 170,
+  },
+  flightyCarpet: {
+    foes: [{ away: 3.2 }, { away: 5.4, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [15, "right", "jump"],
+      [2, "right", "dash"],
+      [54],
+      [12, "left", "jump"],
+      [90],
+    ],
   },
   greedyWishbone: {
     foes: [
@@ -137,6 +158,13 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 0.9 }, { away: -1.6, kind: "puddlewick" }],
     beats: [[30], [2, "right", "dash"], [130]],
   },
+  skyNail: {
+    foes: [
+      { away: 1.7, isAloft: true },
+      { away: 5, kind: "puddlewick" },
+    ],
+    beats: [[20], [16, "jump"], ...swings(5, 30), [70]],
+  },
   sockThunder: {
     foes: [{ away: -1.8 }, { away: 1.8 }, { away: 3.8, kind: "puddlewick" }],
     beats: [[20], [16, "jump"], [4], [50, "down", "attack"], [60]],
@@ -149,5 +177,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  welcomeMat: {
+    foes: [{ away: 2.4 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[20], [20, "right", "jump"], [120, "jump"]],
+    hasSpell: true,
   },
 }

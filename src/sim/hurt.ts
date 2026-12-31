@@ -11,6 +11,7 @@ import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
 import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
+import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
 import { takesHit } from "./gear/powers"
@@ -89,8 +90,11 @@ export const hurtHero = (
   by: Harm["by"] = "other",
 ): boolean => {
   const { hero, stats } = run
-  if (run.ending || hero.safeSteps > 0) return false
+  if (run.ending) return false
   const harm: Harm = { damage, fromX, by }
+  if (run.finds.has.some((name) => findOf(name).takes?.(run, harm)))
+    return false
+  if (hero.safeSteps > 0) return false
   if (stats.dashIsSafe && hero.move === "dash") {
     tellSlipped(run, harm)
     return false

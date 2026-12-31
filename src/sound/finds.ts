@@ -53,6 +53,14 @@ const clap = (synth: Synth) => {
 }
 
 const VOICES: Readonly<Record<FindName, Voice>> = {
+  answeringMirror(synth) {
+    // The same word twice: once at the glass, and once from it.
+    const from = pitchOf("A5")
+    noise(synth, { from: 4200, to: 2600, length: 0.04, loud: 0.24 })
+    bell(synth, { pitch: from, length: 0.4, loud: 0.17 })
+    bell(synth, { pitch: from * 1.5, length: 0.7, loud: 0.2, after: 0.09 })
+    boom(later(synth, 0.09), 90, 0.2, 0.14)
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -111,6 +119,18 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     for (let i = 0; i < 4; i += 1) {
       bar(synth, { pitch: rising(i), length: 0.3, loud: 0.11, after: i * 0.06 })
     }
+  },
+  flightyCarpet(synth, reach) {
+    if (reach > 0) {
+      // Somebody is rolled up in it.
+      boom(synth, 78, 0.34, 0.2)
+      noise(later(synth, 0.05), { from: 500, to: 1100, length: 0.2, loud: 0.2 })
+      return
+    }
+    // Cloth that is shaken out once.
+    const air = { q: 0.7, attack: 0.03 }
+    noise(synth, { from: 420, to: 1500, ...air, length: 0.2, loud: 0.24 })
+    noise(synth, { from: 900, ...air, after: 0.13, length: 0.06, loud: 0.2 })
   },
   greedyWishbone(synth) {
     noise(synth, { from: 2400, length: 0.025, loud: 0.3 })
@@ -225,6 +245,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     })
     tone(synth, { from: 1250, to: 1900, attack: 0.05, length: 0.3, loud: 0.06 })
   },
+  skyNail(synth) {
+    // A hammer, twice, and then it holds.
+    for (const [i, loud] of [0.16, 0.22].entries()) {
+      bar(synth, { pitch: 1180, length: 0.12, loud, after: i * 0.07 })
+    }
+    glow(later(synth, 0.09), pitchOf("D5"), 0.1, 0.5)
+  },
   sockThunder(synth) {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
@@ -241,6 +268,12 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)
+  },
+  welcomeMat(synth) {
+    // A spring under coconut hair.
+    tone(synth, { from: 150, to: 520, attack: 0.01, length: 0.2, loud: 0.26 })
+    noise(synth, { from: 1100, to: 500, length: 0.08, loud: 0.26 })
+    bar(later(synth, 0.05), { pitch: pitchOf("D5"), length: 0.2, loud: 0.12 })
   },
 }
 
