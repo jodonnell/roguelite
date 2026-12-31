@@ -4,6 +4,7 @@ import {
   cellAt,
   type Grid,
   isSlope,
+  isStoneAt,
   slantsIn,
   isThin,
   SLOPES,
@@ -138,6 +139,8 @@ const endUnder = (
     way > 0 ? at * CELL < box.right - TINY : (at + 1) * CELL > box.left + TINY
   for (let at = from; isUnder(at); at += way) {
     const x = way > 0 ? at * CELL : (at + 1) * CELL - TINY
+    // What is higher than its feet is a wall, and nothing behind that holds it.
+    if (isStoneAt(grid, x, box.bottom - 3 * TINY)) return null
     const footing = footingAt(grid, x, box.bottom - 2 * TINY, to)
     if (!footing) continue
     const y = footing.row * CELL + (way > 0 ? footing.left : footing.right)
