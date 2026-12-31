@@ -1,4 +1,5 @@
 import { clockwork } from "./clockwork"
+import { exaggerates } from "./exaggerates"
 import { featherlight } from "./featherlight"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
@@ -24,6 +25,7 @@ import { wellMannered } from "./wellMannered"
 /** Every quirk that an heir can have. */
 export const quirks = {
   clockwork,
+  exaggerates,
   featherlight,
   goodNapper,
   goose,
