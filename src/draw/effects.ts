@@ -240,10 +240,19 @@ export const createEffects = (
 
   /** For as long as the next swing is a harder one, slivers of light rise around her. */
   const showCalm = ({ step, hero }: Run) => {
-    if (hero.calmSteps <= CALM_STEPS || step % 6 > 0) return
+    if (hero.calmSteps <= CALM_STEPS || step % 5 > 0) return
     const aside = Math.sin(step * 2.4) * 62
     const from = { x: hero.x + aside, y: hero.y - 24 - (step % 5) * 12 }
-    sparks.streak(from, -Math.PI / 2, 40, AIR[step % 2])
+    burst(from, {
+      count: 1,
+      colors: AIR,
+      vy: -3,
+      speed: 0.4,
+      size: 30,
+      gravity: 0,
+      life: 34,
+      inFront: 1,
+    })
   }
 
   const showFall = (
