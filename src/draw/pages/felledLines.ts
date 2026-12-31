@@ -24,6 +24,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
   huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
+  inglecrook: "The Inglecrook took # in. It was very warm of it.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",
   moonbob: "A Moonbob swung by. # should have swung away.",
@@ -37,6 +38,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   tapewyrm: "A Tapewyrm measured #, who came up a little short.",
   tollcrab: "The Tollcrab asked for its toll. It was #.",
   treble: "Dame Treble hit a high note. She also hit #.",
+  yolkel: "A Yolkel looked up to #, and then came down.",
 }
 
 const BY_CHAMPION: Partial<Record<FoeName, string>> = {

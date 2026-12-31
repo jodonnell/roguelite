@@ -123,11 +123,13 @@ const PAGES: readonly Page[] = [
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
+    foe: ["yolkel"],
     room: ["crookedClimb"],
     custom: ["traps"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],
+    foe: ["inglecrook"],
     weapon: ["woodpecker"],
     custom: ["seller"],
   },

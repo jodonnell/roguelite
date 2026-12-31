@@ -38,6 +38,14 @@ export const partings: Readonly<
       after(i * 9, () => ring(at, reach, MOON, 22))
     }
   },
+  // It lets out its last breath, in rings.
+  inglecrook(at, { ring, dust, after }) {
+    dust({ x: at.x, y: at.y + 50 }, { count: 9, speed: 7, size: 28 })
+    for (let i = 0; i < 3; i += 1) {
+      const from = { x: at.x, y: at.y - 60 - i * 54 }
+      after(12 + i * 13, () => ring(from, 34 + i * 16, SMOKE, 26))
+    }
+  },
   leaflet(at, { burst }) {
     burst(at, {
       count: 6,

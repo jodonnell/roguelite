@@ -259,6 +259,30 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
   ],
   /** A page, folded twice. */
+  /** The lid of its pipe, that never sat quite straight. */
+  inglecrook: ([enamel, light, brass, tin]) => [
+    {
+      points: [-9, -12, -8, -30, 9, -30, 10, -12],
+      colors: [tin],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [-22, -26, 0, -44, 24, -30],
+      colors: [brass],
+      outer: 4,
+      light: 1.2,
+    },
+    {
+      points: [-24, 0, -20, -13, 20, -13, 24, 0],
+      colors: [enamel, light],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    brim(brass, 28),
+  ],
   leaflet: ([a, b, white]) => [
     {
       points: [-27, 3, 0, -33, 27, 3],
@@ -472,6 +496,22 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: half,
     },
     brim(c ?? a, 25),
+  ],
+  /** An egg cup, turned over. */
+  yolkel: ([, , china, cape]) => [
+    {
+      points: [-6, -20, -5, -30, -17, -36, 17, -36, 5, -30, 6, -20],
+      colors: [china],
+      outer: 3.5,
+      light: 1.15,
+    },
+    {
+      points: [-25, 0, -23, -13, -10, -23, 10, -23, 23, -13, 25, 0],
+      colors: [china],
+      outer: 4,
+      light: 1.15,
+    },
+    brim(cape, 27),
   ],
 }
 /** What a champion had on, and larger than all hats. */
