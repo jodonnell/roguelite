@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { createBody } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
+import { goose as gooseQuirk } from "@/src/sim/quirks/goose"
 import { spillCake } from "@/src/sim/loot"
 import { play, playUntil } from "../play"
 import { calmFoe, runWith } from "./odd"
@@ -61,8 +61,10 @@ describe("a goose", () => {
     run.hero.isGrounded = true
     play(run, {}, 1)
     enterRoom(run, to, by)
-    const at = createBody(run.hero.x, run.hero.y, 1, 1)
+    // As if it had come in by the door in this very step.
+    gooseQuirk.react?.(run)
     play(run, {}, 90)
-    expect(Math.hypot(goose.x - at.x, goose.y - at.y)).toBeLessThan(600)
+    const { x, y } = run.hero
+    expect(Math.hypot(goose.x - x, goose.y - y)).toBeLessThan(600)
   })
 })

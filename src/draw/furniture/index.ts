@@ -10,17 +10,29 @@ import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
+import { honeyPlug } from "./honeyPlug"
+import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
+import { knightHand } from "./knightHand"
+import { moth } from "./moth"
+import { mouseTrap } from "./mouseTrap"
+import { nightLamp } from "./nightLamp"
+import { pennyJam } from "./pennyJam"
+import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
 import { sand } from "./sand"
+import { stormJar } from "./stormJar"
+import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
+import { visor } from "./visor"
+import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 
 /** How each piece of furniture looks. */
@@ -35,17 +47,29 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   diary,
   doorstop,
   drawer,
+  honeyPlug,
+  inkNib,
   jelly,
+  knightHand,
   letterGoose,
   lighthouse,
+  moth,
+  mouseTrap,
+  nightLamp,
+  pennyJam,
+  popUp,
   readingPile,
   rose,
   sand,
-  stuckDrawer,
   spool,
+  stormJar,
+  stuckDrawer,
   suds,
   towerClock,
+  trolley,
   turnpole,
   twinBells,
+  visor,
+  waxLid,
   whaleTail,
 }
