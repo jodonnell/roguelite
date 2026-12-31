@@ -127,6 +127,7 @@ The pictures are from b91dbe79, except where it says otherwise.
 **10. "The first big room is a black one."** (middling)
 
 - **What happens:** Supper for One is in every first castle. Its floor is flat and nearly black, and the supper is a screen further up. It was finding 3 of the last round.
+  The brighter moon and candle that came in with 9d1fdc79 are for the won room: while one fights, it is as black as before.
   ![Dark under the table](../shots/critic/dark-table.jpg)
 - **Why it hurts:** the first room of real size is what one judges the game by.
 - **What I'd do:** light through the tablecloth, a fallen spoon and the giant's slippers to climb on. Or put the pop-up book in the first castle.
@@ -238,6 +239,7 @@ The pictures are from b91dbe79, except where it says otherwise.
 
 - **The rules throw an error** if the Eiderdowager is dazed while her seam bursts. `stepFoes.ts:215` then puts her to "rest", with the attack "seam", which has none (`eiderdowager.ts:254`, `attack.rest`).
   Seen in what a bot thought ahead, with the rules of the game: a magpie with all ten candles, `dryingLoft`, 2 cracks, step 25911. Her "wake" has none either. I haven't seen it in the browser.
+- `main` is red at GitHub: `test/tester/gates.test.ts` takes 5.0 to 8.2 seconds of a processor and may take 5. Once `duetBot.test.ts` was too slow as well, 60.3 of 60.
 - The opening sends in the wrong heir (9). A secret deed that was just done is shown as "?" (19).
 - In `soupWell` bots lose half of their health to 2 foes, in 16 runs. Is it the soup, or the bot?
 
