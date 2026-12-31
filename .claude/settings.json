@@ -12,6 +12,29 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Edit|Write|NotebookEdit|AskUserQuestion|SendMessage",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"${CLAUDE_CODE_REMOTE:-}\" != true ] || node \"$CLAUDE_PROJECT_DIR\"/scripts/cloud-guard.mjs",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"${CLAUDE_CODE_REMOTE:-}\" != true ] || node \"$CLAUDE_PROJECT_DIR\"/scripts/cloud-guard.mjs",
+            "timeout": 20
+          }
+        ]
+      }
     ]
   }
 }

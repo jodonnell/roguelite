@@ -47,14 +47,16 @@ export const createRoomName = () => {
       if (!seen.has(template)) {
         seen.add(template)
         const said: RoomTemplate = rooms[template]
-        if (said.name) {
+        // Where one learns by looking, nothing is in front of what is to be seen.
+        if (said.name && said.kind !== "first") {
           name.text = said.name
           tale.text = said.tale ?? ""
           steps = 0
         }
       }
       steps += 1
-      view.visible = steps < COMES + STAYS + GOES && !run.ending
+      view.visible =
+        steps < COMES + STAYS + GOES && !run.ending && !run.folk.talk
       if (!view.visible) return
       const come = Math.min(1, steps / COMES)
       const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)

@@ -1,5 +1,6 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
+import { gearSounds, letterLands, pennyLands } from "./gear"
 import { trill } from "./foes/dingle"
 import {
   CHAMPION_SHOTS,
@@ -97,6 +98,8 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   down(synth) {
     noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
   },
+  letter: (synth) => letterLands(synth),
+  penny: (synth) => pennyLands(synth),
   pillow(synth) {
     noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
   },
@@ -141,6 +144,7 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   propHit: 0.55,
   find: 0.7,
   nip: 0.4,
+  scrap: 0.5,
 }
 const LOUD_VARIES = 0.18
 
@@ -173,6 +177,11 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
+  antic(synth) {
+    // A plain hop, until each has a voice of its own.
+    tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
+    noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
+  },
   knock(synth, { isHit }) {
     if (!isHit) {
       // It rattles where it is: twice, and hardly to be heard.
@@ -192,6 +201,13 @@ const SOUNDS: {
     // A plain knock, until each has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
+  },
+  sweep(synth, { what }) {
+    // Plain bristles, and a whistle for who flies away, until it has a voice.
+    const brush = { length: 0.12, loud: 0.16, q: 0.9 }
+    noise(synth, { from: vary(2600, 0.2), to: 1400, ...brush })
+    if (what !== "flings") return
+    tone(synth, { from: 500, to: 1900, length: 0.8, loud: 0.12 })
   },
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth) {
@@ -584,6 +600,29 @@ const SOUNDS: {
       tone(synth, { from, to: from * 1.5, ...drop })
     }
   },
+
+  // Folk. These are plain, until each of them has a voice of its own.
+  folk(synth, { folk, what, health }) {
+    // Somebody's name says how high it speaks.
+    const pitch = rising((folk.charCodeAt(0) + folk.length) % 6)
+    if (what === "speaks" || what === "poked") {
+      const loud = what === "poked" ? 0.16 : 0.09
+      for (const after of [0, 0.07, 0.13]) {
+        const from = vary(pitch / 2, 0.12)
+        const murmur = { after, length: 0.06, loud, cutoff: 1400 }
+        tone(synth, { type: "triangle", from, to: from * 0.9, ...murmur })
+      }
+    } else if (what === "chooses") {
+      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.15 })
+    } else if (what === "refuses" || what === "shuts" || what === "lost") {
+      thump(synth, 110, 0.22, 0.1, 0.3)
+    } else if (what === "keepsake") {
+      chimes(synth, ["D4", "A4", "D5", "F5", "A5", "D6"], 0.11, 0.17, 1.4)
+    } else if (what === "warms") {
+      chime(synth, pitchOf("A5"), 0.05, 0.4)
+    } else chimes(synth, ["D5", "A5"], 0.08, health > 0 ? 0.16 : 0.13, 0.5)
+  },
+  ...gearSounds,
 
   // Pages.
   begun(synth) {

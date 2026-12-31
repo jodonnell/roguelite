@@ -32,6 +32,7 @@ Pictures and a clip (`walk.mp4`, through the dry dock in a fight) are in `docs/s
 - **The small map** shows ways to rooms that nobody has seen paler and wider.
 - **What one can drop through** has a slim edge of ice with a fringe, open below. **What is solid** has a thick edge of gold, which
   nothing else has. Slopes, `ledges`, `greats` and furniture follow, and it can be told in gray too. A test holds it.
+- **The windows of the first castle** show the same two edges. They had one edge for both, so a floor looked open.
 - **While down is held,** such an edge glows and bends. On solid ground nothing does, and down with jump gives a dull knock and
   some gravel. The hero jumps then, as it always did.
 - **What is behind** is darker and less colorful, with thinner lead and no gold edges.
@@ -125,7 +126,7 @@ of a large room (now in half the time), and names of pieces that held a whole ro
 
 ## Changed outside of my job
 
-- For ways out and floors: `hud/coach.ts`, `hud/map.ts`, `story.ts`, `quirks/onStage.ts` (its curtain opens for a way up),
+- For ways out and floors: `lessons/ghost.ts`, `hud/coach.ts`, `hud/map.ts`, `story.ts`, `quirks/onStage.ts` (its curtain opens for a way up),
   `glass/sketch.ts`, `effects/moves.ts`, `sound/cues.ts` and `play.ts`. In the rules, `canDrop` was taken out of `dropThrough` in
   `body.ts`, which does what it did, and `refusal.ts` is new. How the hero moves is untouched.
 
