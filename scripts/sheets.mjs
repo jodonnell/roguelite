@@ -52,7 +52,15 @@ const browser = await chromium.launch(
   existsSync(cloudBrowser) ? { executablePath: cloudBrowser } : {},
 )
 /** Without a graphics card each page keeps a core busy. */
-const sharing = Math.max(1, Math.min(4, availableParallelism()))
+const cores = Math.max(1, Math.min(4, availableParallelism()))
+/** How many pages draw at a time, and into how many parts the work goes. */
+const SHARES = { pages: cores, parts: cores }
+/** Rooms fill a page with gigabytes, so each does only a few of them. */
+const ROOM_SHARES = {
+  pages: Math.min(3, cores),
+  parts: only.length > 0 ? Math.min(3, cores) : 12,
+}
+const isOfRooms = (kind) => kind === "rooms" || kind === "play"
 
 const openPage = async () => {
   const page = await browser.newPage({
@@ -75,44 +83,39 @@ const openPage = async () => {
 await mkdir(out, { recursive: true })
 try {
   // The first one has Vite get everything ready for the others.
-  const pages = [await openPage()]
-  pages.push(
-    ...(await Promise.all(Array.from({ length: sharing - 1 }, openPage))),
-  )
+  await (await openPage()).close()
   for (const kind of chosen.length > 0 ? chosen : kinds) {
-    // What the last kind has put on the stage is gone with a new page.
-    await Promise.all(
-      pages.splice(0).map((page, i, { length }) =>
-        page
-          .evaluate(
+    const { pages, parts } = isOfRooms(kind) ? ROOM_SHARES : SHARES
+    const waiting = Array.from({ length: parts }, (_, i) => i)
+    const tiles = []
+    const work = async () => {
+      for (let i = waiting.shift(); i !== undefined; i = waiting.shift()) {
+        // What the last one has put on the stage is gone with a new page.
+        const page = await openPage()
+        tiles.push(
+          ...(await page.evaluate(
             ([what, names, number, count]) =>
               globalThis.drawTiles(what, names, number, count),
-            [kind, only, i, length],
-          )
-          .then(async (tiles) => {
-            await page.close()
-            return tiles
-          }),
-      ),
-    ).then(async (parts) => {
-      const tiles = parts.flat()
-      const layer = await openPage()
-      for (const sheet of new Set(tiles.map((tile) => tile.sheet))) {
-        const sheets = await layer.evaluate(
-          (own) => globalThis.laySheets(own),
-          tiles.filter((tile) => tile.sheet === sheet),
+            [kind, only, i, parts],
+          )),
         )
-        for (const [i, data] of sheets.entries()) {
-          const file = `${out}/${sheet}${i > 0 ? `-${i + 1}` : ""}.jpg`
-          await writeFile(file, Buffer.from(data.split(",")[1], "base64"))
-          console.log(file)
-        }
+        await page.close()
       }
-      await layer.close()
-    })
-    pages.push(
-      ...(await Promise.all(Array.from({ length: sharing }, openPage))),
-    )
+    }
+    await Promise.all(Array.from({ length: pages }, work))
+    const layer = await openPage()
+    for (const sheet of new Set(tiles.map((tile) => tile.sheet))) {
+      const sheets = await layer.evaluate(
+        (own) => globalThis.laySheets(own),
+        tiles.filter((tile) => tile.sheet === sheet),
+      )
+      for (const [i, data] of sheets.entries()) {
+        const file = `${out}/${sheet}${i > 0 ? `-${i + 1}` : ""}.jpg`
+        await writeFile(file, Buffer.from(data.split(",")[1], "base64"))
+        console.log(file)
+      }
+    }
+    await layer.close()
   }
 } finally {
   await browser.close()
