@@ -1,11 +1,16 @@
 import { type HeroName, heroes } from "./heroes"
-import { type QuirkName, quirks } from "./quirks"
-import type { Quirk } from "./quirks/quirk"
+import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { type Keeper, pick } from "./random"
 import type { Stats } from "./stats"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 
-export type Heir = Readonly<{ name: string; hero: HeroName; quirk: QuirkName }>
+export type Heir = Readonly<{
+  name: string
+  hero: HeroName
+  quirk: QuirkName
+  /** Some heirs of an old family have two. */
+  second?: QuirkName
+}>
 
 const HEIRS = 3
 
@@ -64,14 +69,13 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirk.
+ * upgrades and by its quirks.
  */
-export const statsOf = ({ hero, quirk }: Heir, levels: Levels): Stats => {
-  const stats: Stats = { ...heroes[hero].stats }
+export const statsOf = (heir: Heir, levels: Levels): Stats => {
+  const stats: Stats = { ...heroes[heir.hero].stats }
   for (const [name, level] of Object.entries(levels)) {
     if (level > 0) upgrades[name as UpgradeName].change(stats, level)
   }
-  const { change }: Quirk = quirks[quirk]
-  change?.(stats)
+  for (const { change } of quirksOf(heir)) change?.(stats)
   return stats
 }

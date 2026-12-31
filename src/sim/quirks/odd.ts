@@ -1,0 +1,20 @@
+/** What the quirks of an heir keep in a run. Most heirs need little of it. */
+export type Odd = {
+  /**
+   * What a blow takes now, and how fast the hero runs, as a part of the usual.
+   * Quirks multiply these in each step, as they are 1 again before it.
+   */
+  blow: number
+  pace: number
+  /** For so many steps the hero does nothing of what it is told. */
+  busySteps: number
+  /** Whether any button was held in the last step, also while it was busy. */
+  isTold: boolean
+}
+
+export const createOdd = (): Odd => ({
+  blow: 1,
+  pace: 1,
+  busySteps: 0,
+  isTold: false,
+})

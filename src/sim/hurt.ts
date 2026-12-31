@@ -108,11 +108,19 @@ export const hurtFoe = (
     run.events.push({ type: "wardBroke", x, y })
     return
   }
-  foe.health -= damage
+  const dealt = damage * run.odd.blow
+  foe.health -= dealt
   foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
   foe.vy = -FOE_THROW_UP / weight
   run.freeze = Math.max(run.freeze, HIT_FREEZE)
-  run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
+  run.events.push({
+    type: "foeHit",
+    x,
+    y,
+    foe: foe.id,
+    damage: dealt,
+    direction,
+  })
   if (weight < STEADY_WEIGHT) {
     foe.stunSteps = STUN_STEPS
     setMood(foe, "idle")

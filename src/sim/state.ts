@@ -7,6 +7,7 @@ import type { Hero } from "./hero"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
+import type { Odd } from "./quirks/odd"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
@@ -47,6 +48,8 @@ export type Run = {
   enteredBy: Side | null
   hero: Hero
   shots: Shot[]
+  /** What the quirks of its heir are up to. */
+  odd: Odd
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

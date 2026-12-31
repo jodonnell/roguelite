@@ -8,8 +8,8 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
-import { quirks } from "./quirks"
-import type { Quirk } from "./quirks/quirk"
+import { quirksOf } from "./quirks"
+import { createOdd } from "./quirks/odd"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
@@ -53,6 +53,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     shots: [],
+    odd: createOdd(),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -67,20 +68,25 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
 /** Plays one step with the buttons that are held. */
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
-  const { hero } = run
+  const { hero, odd } = run
   const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
-  const held = run.ending === "fallen" ? NO_INPUT : input
+  const isBusy = run.ending === "fallen" || odd.busySteps > 0
+  const held = isBusy ? NO_INPUT : input
+  odd.isTold = Object.values(input).some(Boolean)
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
     return
   }
-  stepHero(hero, run.stats, held, grid, run.events)
+  const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
+  stepHero(hero, paced, held, grid, run.events)
   run.step += 1
-  const { step }: Quirk = quirks[run.heir.quirk]
-  if (!run.ending) step?.(run)
+  Object.assign(odd, { blow: 1, pace: 1 })
+  odd.busySteps = Math.max(0, odd.busySteps - 1)
+  const quirks = quirksOf(run.heir)
+  if (!run.ending) for (const { step } of quirks) step?.(run)
   castSpell(run)
   strike(run)
   stepLeaves(run)
@@ -90,4 +96,5 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   goThroughDoors(run)
+  for (const { react } of quirks) react?.(run)
 }

@@ -17,3 +17,15 @@ export const quirks = {
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks
+
+/** What an heir has that quirks come from. */
+type Odd = Readonly<{ quirk: QuirkName; second?: QuirkName }>
+
+const namesOf = ({ quirk, second }: Odd): QuirkName[] =>
+  second ? [quirk, second] : [quirk]
+
+export const quirksOf = (heir: Odd): Quirk[] =>
+  namesOf(heir).map((name) => quirks[name])
+
+export const hasQuirk = (heir: Odd, name: QuirkName): boolean =>
+  namesOf(heir).includes(name)

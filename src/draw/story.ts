@@ -1,6 +1,7 @@
 import type { Text } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { foes } from "@/src/sim/foes"
+import { hasQuirk } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
@@ -51,7 +52,7 @@ export const createStory = (): Story => {
         left = SHOWN_STEPS
       }
       const isBossHere = rooms[at].foes.some(({ kind }) => kind === "tollcrab")
-      view.visible = heir.quirk === "storyteller" && left > 0 && !isBossHere
+      view.visible = hasQuirk(heir, "storyteller") && left > 0 && !isBossHere
       view.alpha = Math.min(1, left / 30)
     },
   }
