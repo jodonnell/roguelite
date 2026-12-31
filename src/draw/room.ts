@@ -38,6 +38,7 @@ import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
+import { hasEntered, isEntering } from "./moments/entrance"
 import type { Mood } from "./moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
@@ -83,6 +84,8 @@ type RoomView = Readonly<{
    * pixel of the stage is so many `pixels` of the screen wide.
    */
   draw: (run: Run, alpha: number, pixels: number) => Camera
+  /** The middle of the window of this room, once its glass is there. */
+  window: () => Place | null
   /** How the picture draws back when the castle is won. */
   ending: (
     run: Run,
@@ -97,6 +100,8 @@ const FIGHT_LEVEL = 0.56
 const LEVEL_SPEED = 0.012
 /** How bright the world outside is in a fight, and once it is won. */
 const OUTSIDE = { fight: 0.5, won: 0.92 }
+/** The light from the last foe is at the window so many steps after its fall. */
+const WINDOW_AFTER = 26
 /** For how many steps the glass fades in if the hero was there before it. */
 const APPEAR_STEPS = 24
 /** Rooms are known, but not painted yet, when they are this many doors away. */
@@ -124,6 +129,7 @@ const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
 /** It is over before the boss begins its first attack. */
 const GREETING_STEPS = 56
+const TURN_STEPS = 44
 /** How long the beams sweep when a room is won, and when the run is. */
 const BURST_STEPS = 110
 const WON_STEPS = 198
@@ -190,6 +196,10 @@ type Shown = Known & {
   isLost: boolean
   /** How far the boss has come in, if this is its room. */
   entrance: "none" | "crack" | "down"
+  /** How often the boss has cracked, once it was seen. */
+  cracks: number | null
+  /** In so many steps its window lights up, if it is about to. */
+  toWindow: number | null
   level: number
   /** The level that it rises to once the room is won. */
   wonLevel: number
@@ -511,6 +521,8 @@ export const createRoomView = (): RoomView => {
       isClear,
       isLost: false,
       entrance: "none",
+      cracks: null,
+      toWindow: null,
       level: isClear ? 1 : FIGHT_LEVEL,
       wonLevel: 1,
       part: 0,
@@ -578,14 +590,22 @@ export const createRoomView = (): RoomView => {
         alight.spread(window.x + x, window.y + y, CRACK_REACH, CRACK_LIGHT)
       }
     }
+    const cracks = Math.max(
+      0,
+      ...run.rooms[run.at].foes.map((foe) => foe.cracks),
+    )
+    // It flares up again whenever the boss turns to another way of fighting.
+    now.cracks ??= cracks
+    if (cracks > now.cracks) {
+      alight.flare(window.x, window.y, WINDOW_REACH, TURN_STEPS)
+      burst.start(0.4, -1, TURN_STEPS)
+    }
+    now.cracks = Math.max(now.cracks, cracks)
     if (now.entrance === "down" || !boss) return
-    // One comes down on the floor, and another gets up from it and says so.
-    const isWaking = boss.attack === "wake"
-    const hasSpoken = run.events.some(({ type }) => type === "honk")
-    if (isWaking ? !hasSpoken : !boss.isGrounded) return
+    if (!hasEntered(boss, run)) return
     now.entrance = "down"
     // If it has begun to fight already, the window stays dark.
-    if (boss.attack && !isWaking) return
+    if (boss.attack && !isEntering(boss)) return
     alight.flare(window.x, window.y, WINDOW_REACH, GREETING_STEPS)
     burst.start(0.5, 1, GREETING_STEPS)
   }
@@ -609,6 +629,17 @@ export const createRoomView = (): RoomView => {
     const { x, y } = fallen.at(-1) ?? run.hero
     alight.spread(x, y, Infinity)
     if (lostFoes === 0) return
+    // Lights fly there from the last foe: it is lit as they arrive.
+    now.toWindow = WINDOW_AFTER
+  }
+
+  /** Light bursts in through the window. */
+  const light = (run: Run, now: Shown, alight: Alight, window: Place) => {
+    if (now.toWindow === null) return
+    now.toWindow -= 1
+    if (now.toWindow > 0) return
+    now.toWindow = null
+    const { lostFoes } = run.rooms[run.at]
     alight.spread(window.x, window.y, Infinity)
     const size = Math.min(1, 0.5 + lostFoes * 0.1)
     const isWon = run.ending === "won"
@@ -681,6 +712,7 @@ export const createRoomView = (): RoomView => {
         if (!store.upload(renderer, names)) break
       }
     },
+    window: () => shown?.frame?.window ?? null,
     ending(run, alpha) {
       const { x, y, scale } = seen
       const near = {
@@ -765,6 +797,7 @@ export const createRoomView = (): RoomView => {
       const { alight, frame } = shown
       if (!alight || !frame) return
       spread(run, shown, alight, frame.window)
+      light(run, shown, alight, frame.window)
       burst.step()
       alight.turn(burst.aside())
       if (alight.step()) shown.hasNewLight = true

@@ -5,42 +5,56 @@ import { foeGlasses } from "../foes/index"
 import { championGlasses } from "../champions"
 import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
-import { GOLD, MOST_SHAKE, WHITE, chance, wayTo } from "./look"
+import { burstBoss, showBossEnd } from "../moments/bossEnd"
+import { sendComet } from "../moments/comet"
+import { GOLD, WHITE, chance, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
-/** The finale goes on bursting for so long after the last blow. */
-const FINALE_STEPS = 54
+type At = Readonly<{ x: number; y: number }>
+
 /** A room that is won shows its doors after the last blow was seen. */
 const DOORS_AFTER = 40
 
+/** After a champion fell, for the second ring, and for the words. */
+const CROWN_AFTER = 7
+const TOLD_AFTER = 22
+/** Over the cards of all that it leaves, and off the title of the room. */
+const TOLD_ABOVE = 530
+
+/** Beyond this the window is out of sight, and nothing flies there. */
+const WINDOW_WITHIN = 1500
+const COMETS = 5
+const FLIES_STEPS = 17
+
+/** What was kept from the window goes back to it, and there it gets light. */
+const sendHome = (from: At, colors: readonly string[], tools: Tools) => {
+  const to = tools.window()
+  if (!to || Math.hypot(to.x - from.x, to.y - from.y) > WINDOW_WITHIN) return
+  for (let i = 0; i < COMETS; i += 1) {
+    sendComet(tools, {
+      from,
+      to: { x: to.x + (i - 2) * 34, y: to.y + chance(-50, 50) },
+      steps: FLIES_STEPS,
+      wait: i,
+      color: colors[i % colors.length],
+      size: 1,
+      bend: (i - (COMETS - 1) / 2) * 90,
+    })
+  }
+}
+
 /** Foes that fall, and what follows if it was the last one. */
 export const falls = {
-  foeFell(
-    { x, y, kind, direction },
-    { burst, crack, ring, glow, beams, glint, shakeBy, after, celebrate },
-    run,
-  ) {
+  foeFell({ x, y, kind, direction }, tools, run) {
+    const { burst, crack, ring, glow, beams, glint, shakeBy } = tools
+    const { after } = tools
     const colors = foeGlasses[kind].splinters
     const at = { x, y }
     if (kindOf(kind).isBoss) {
-      ring(at, 420, [...colors, WHITE], 30)
-      glow(at, 620, colors[0], 34)
-      beams(at, 760, GOLD, 60)
-      burst(at, {
-        count: 54,
-        // The other one of a pair may still be fighting.
-        inFront: 8,
-        colors,
-        vx: direction * 7,
-        vy: -8,
-        speed: 24,
-        size: 52,
-        spread: 110,
-        life: 60,
-        headStart: 2,
-      })
-      celebrate({ at, colors, steps: FINALE_STEPS })
-      shakeBy(MOST_SHAKE)
+      const how = { colors, direction }
+      // One of a pair is out of the way of the other at once.
+      if (isWon(run.rooms[run.at])) showBossEnd(at, how, tools)
+      else burstBoss(at, how, tools)
       return
     }
     const isLast = isWon(run.rooms[run.at])
@@ -78,6 +92,7 @@ export const falls = {
     ring(at, 330, GOLD, 30)
     beams(at, 430, GOLD, 38)
     burst(at, { count: 10, colors: GOLD, vy: -9, speed: 12, headStart: 2 })
+    sendHome(at, [...colors, ...GOLD], tools)
     after(DOORS_AFTER, () => {
       for (const { left, right, top, bottom } of openDoors(run)) {
         const door = { x: (left + right) / 2, y: (top + bottom) / 2 }
@@ -90,11 +105,14 @@ export const falls = {
       }
     })
   },
-  crownFell(event, { burst, ring, glow, beams, say, shakeBy }, run) {
+  crownFell(event, tools, run) {
+    const { burst, ring, glow, beams, say, shakeBy, after } = tools
+    const { corner, crowns } = tools
     const { x, y } = event
     const { name } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
-    ring(event, 460, GOLD, 34)
+    crowns.throwUp(event, run.hero.x < x ? 1 : -1)
+    after(CROWN_AFTER, () => ring(event, 460, [...colors, ...GOLD], 34))
     glow(event, 460, GOLD[0], 28)
     beams(event, 430, GOLD, 44)
     burst(event, {
@@ -108,10 +126,13 @@ export const falls = {
       inFront: 6,
     })
     if (name) {
-      say(
-        `${name} is no more`,
-        { x, y: y - 210 },
-        { color: "#ffe08a", busy: mustBeSeen(run) },
+      // The blow is over by then, and its number out of the way.
+      after(TOLD_AFTER, () =>
+        say(
+          `${name} is no more`,
+          { x, y: Math.max(corner().y + 200, y - TOLD_ABOVE) },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        ),
       )
     }
     shakeBy(28)
