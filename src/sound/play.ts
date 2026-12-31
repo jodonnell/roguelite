@@ -22,6 +22,7 @@ import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { soundOfGift, soundOfHappening } from "./happenings"
 import { playKnack } from "./knacks"
 import {
   bossFalls,
@@ -676,6 +677,8 @@ const SOUNDS: {
   },
 
   // Folk. These are plain, until each of them has a voice of its own.
+  happening: (synth, { what }) => soundOfHappening(synth, what),
+  gift: (synth, { what }) => soundOfGift(synth, what),
   folk(synth, { folk, what, health }) {
     // Somebody's name says how high it speaks.
     const pitch = rising((folk.charCodeAt(0) + folk.length) % 6)
