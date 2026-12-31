@@ -280,7 +280,7 @@ export const paceOf = ({ isAlone, health }: Foe) =>
   !isAlone ? 1 : health < HEALTH * 0.4 ? NEARLY_DONE : ALONE
 
 /** One that has lost the other hits so many times as hard. */
-export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.9 : 1.3)
+export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.5 : 1)
 
 /** In these she only stands there and sings, and what she sings is what hurts. */
 const STANDING = ["scale", "yodel"]

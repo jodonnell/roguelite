@@ -58,7 +58,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["heave", "ounces", "whirl"],
     attacks: ["heave", "ounces", "heave"],
     yields: 0.1,
-    fury: 1.2,
+    fury: 1,
   },
   {
     from: 0.67,
@@ -67,7 +67,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["leap", "ounces", "leap", "heave"],
     attacks: ["leap", "ounces", "heave", "leap"],
     yields: 0.1,
-    fury: 1.4,
+    fury: 1.2,
   },
   {
     from: 0.34,
@@ -76,7 +76,7 @@ const PHASES: readonly Phase[] = [
     fresh: ["leap", "leap", "hang", "leap"],
     attacks: ["leap", "leap", "leap", "hang", "ounces"],
     yields: 0.25,
-    fury: 1.7,
+    fury: 1.5,
   },
 ]
 

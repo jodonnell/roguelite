@@ -46,7 +46,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    fury: 1.2,
+    fury: 1,
     idleSteps: 18,
     fresh: ["swoop", "pillows", "quills", "tuck"],
     attacks: ["swoop", "pillows", "quills", "tuck"],
@@ -60,7 +60,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.67,
     pace: 0.9,
-    fury: 1.5,
+    fury: 1.2,
     idleSteps: 12,
     fresh: ["hem", "honk"],
     attacks: ["hem", "honk", "quills", "tuck", "pillows"],
@@ -78,7 +78,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.82,
-    fury: 1.9,
+    fury: 1.5,
     idleSteps: 10,
     fresh: ["leak", "moult"],
     attacks: ["leak", "moult", "honk", "hem", "tuck"],

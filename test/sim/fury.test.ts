@@ -27,7 +27,7 @@ describe("the fury of a boss", () => {
       const [first, second, last] = [0, 1, 2].map((cracks) =>
         costWith(kind, { cracks }),
       )
-      expect(first).toBeGreaterThan(costWith("candleback", {}))
+      expect(first).toBe(costWith("candleback", {}))
       expect(second).toBeGreaterThan(first)
       expect(last).toBeGreaterThan(second)
     },
