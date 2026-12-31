@@ -1,23 +1,33 @@
-import { bell, noise, tone, vary } from "../synth"
+import { creak, knock, thump } from "../materials"
+import { bell, noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
-/** Plain sounds, until the bell gets a voice of its own. */
+/** A bell with a floor under it: bronze rings, and the stone answers. */
+const toll = (synth: Synth, pitch: number, length: number, loud: number) => {
+  bell(synth, { pitch, length, loud })
+  tone(synth, { from: pitch / 2, to: pitch / 2.1, length: 0.3, loud })
+}
+
+/** All of it is cast of one piece: he, his sword, and what falls on others. */
 export const bellguard: KnackSounds = {
+  // The rim meets the floor, and he is in there.
   duck(synth) {
-    const drop = { length: 0.08, loud: 0.2 }
-    tone(synth, { from: vary(300), to: 140, ...drop })
-    noise(synth, { from: 900, length: 0.05, loud: 0.12 })
+    knock(synth, { pitch: 262, loud: 0.42 })
+    bell(synth, { pitch: 294, length: 0.16, loud: 0.13, bent: 0.03 })
   },
   rise(synth) {
-    tone(synth, { from: vary(180), to: 260, length: 0.07, loud: 0.1 })
+    creak(synth, { from: 196, to: 294, attack: 0.05, length: 0.06, loud: 0.34 })
   },
   ring(synth) {
-    bell(synth, { pitch: 587, length: 1.5, loud: 0.5, bent: 0.01 })
-    bell(synth, { pitch: 880, length: 1, loud: 0.24 })
+    bell(synth, { pitch: 587, length: 1.4, loud: 0.26, bent: 0.006 })
+    bell(synth, { pitch: 880, length: 0.9, loud: 0.13 })
+    thump(synth, 98, 0.42, 0.16, 0.2)
   },
+  // One more spark of light is in it.
   caught(synth) {
-    tone(synth, { from: 2350, length: 0.05, loud: 0.12 })
+    tone(synth, { from: 1175, to: 1318, length: 0.1, loud: 0.12 })
   },
+  // A cracked pot.
   knocked(synth) {
     bell(synth, { pitch: 196, length: 0.3, loud: 0.42, bent: 0.09 })
     noise(synth, { from: 500, length: 0.09, loud: 0.3 })
@@ -26,21 +36,20 @@ export const bellguard: KnackSounds = {
     bell(synth, { pitch: 262, length: 0.35, loud: 0.36, bent: 0.03 })
     noise(synth, { from: 700, length: 0.08, loud: 0.3 })
   },
-  dong(synth) {
-    bell(synth, { pitch: 147, length: 0.9, loud: 0.45 })
-  },
-  // Each toll in the sword is higher than the last.
+  dong: (synth) => toll(synth, 196, 0.8, 0.36),
+  // He gathers it, a step higher each time, and it wants to come down.
   "toll 1": (synth) =>
-    bell(synth, { pitch: 1175, after: 0.12, length: 0.7, loud: 0.14 }),
+    bell(synth, { pitch: 587, after: 0.12, length: 0.6, loud: 0.17 }),
   "toll 2": (synth) =>
-    bell(synth, { pitch: 1397, after: 0.12, length: 0.7, loud: 0.16 }),
+    bell(synth, { pitch: 698, after: 0.12, length: 0.7, loud: 0.17 }),
   "toll 3": (synth) =>
-    bell(synth, { pitch: 1760, after: 0.12, length: 0.9, loud: 0.18 }),
-  "mighty 1": (synth) => bell(synth, { pitch: 440, length: 0.8, loud: 0.42 }),
-  "mighty 2": (synth) => bell(synth, { pitch: 349, length: 1.3, loud: 0.5 }),
+    bell(synth, { pitch: 880, after: 0.12, length: 0.9, loud: 0.19 }),
+  // And down it comes: deeper and longer each time.
+  "mighty 1": (synth) => toll(synth, 440, 0.7, 0.24),
+  "mighty 2": (synth) => toll(synth, 330, 1, 0.27),
   "mighty 3"(synth) {
-    bell(synth, { pitch: 147, length: 2.6, loud: 0.6 })
-    bell(synth, { pitch: 294, length: 2, loud: 0.36 })
+    toll(synth, 220, 1.7, 0.3)
+    thump(synth, 52, 0.42, 0.3, 0.2)
   },
   rammed(synth) {
     bell(synth, { pitch: vary(233), length: 0.3, loud: 0.3, bent: 0.04 })
@@ -51,20 +60,21 @@ export const bellguard: KnackSounds = {
     noise(synth, { from: 320, length: 0.2, loud: 0.42 })
   },
   broke(synth) {
-    bell(synth, { pitch: 392, length: 1.1, loud: 0.48 })
-    noise(synth, { from: 1500, length: 0.16, loud: 0.34 })
+    bell(synth, { pitch: 392, length: 0.9, loud: 0.3, bent: 0.03 })
+    noise(synth, { from: 1100, length: 0.16, loud: 0.34 })
   },
   parried(synth) {
-    bell(synth, { pitch: vary(1319), length: 0.25, loud: 0.18 })
+    bell(synth, { pitch: vary(988), length: 0.3, loud: 0.24 })
+    noise(synth, { from: 1500, length: 0.04, loud: 0.26 })
   },
   // The more light goes into it, the lower and longer it tolls.
-  "tolled 1": (synth) => bell(synth, { pitch: 330, length: 1.2, loud: 0.46 }),
-  "tolled 2": (synth) => bell(synth, { pitch: 247, length: 1.8, loud: 0.52 }),
+  "tolled 1": (synth) => toll(synth, 330, 0.9, 0.26),
+  "tolled 2": (synth) => toll(synth, 262, 1.3, 0.28),
   "tolled 3"(synth) {
-    bell(synth, { pitch: 165, length: 2.8, loud: 0.58 })
-    bell(synth, { pitch: 330, length: 2, loud: 0.32 })
+    toll(synth, 196, 1.9, 0.3)
+    bell(synth, { pitch: 392, length: 1.3, loud: 0.13 })
   },
   faded(synth) {
-    tone(synth, { from: 520, to: 340, length: 0.16, loud: 0.08 })
+    tone(synth, { from: 520, to: 340, length: 0.3, loud: 0.17 })
   },
 }
