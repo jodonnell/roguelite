@@ -18,7 +18,7 @@ import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
-import { cutStone } from "./stone"
+import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
@@ -515,7 +515,7 @@ export const cutRoom = ({
     cutDeck({ cut: ground.cut, ...own })
   }
   cutThreads(ground, cells, mood, leaves)
-  cutStone({
+  const stone = {
     sheet: ground,
     cells,
     mood,
@@ -523,8 +523,10 @@ export const cutRoom = ({
     hasStairs: looks?.slopes === "stairs",
     hasNiches: character.hasRoses ?? true,
     stoneCut: character.stoneCut,
-  })
+  }
+  cutStone(stone)
   character.front?.(ground.cut, seed)
+  cutLips(stone)
   for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
 

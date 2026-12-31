@@ -516,7 +516,8 @@ const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
   }
 }
 
-const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+/** The gold on all that is solid, over whatever a room is trimmed with. */
+export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
@@ -574,12 +575,11 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
   })
 }
 
-/** Everything that a room is built of, from its bricks to its gold. */
+/** Everything that a room is built of, but for its gold. */
 export const cutStone = (options: StoneOptions) => {
   cutVaults(options)
   cutMass(options)
   if (options.hasNiches) cutNiches(options)
   cutCracks(options)
   cutEdges(options)
-  cutLips(options)
 }
