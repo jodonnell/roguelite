@@ -348,8 +348,13 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       )
       return
     }
-    const { name, blurb, brings, levels: most, onlyFor }: Upgrade =
-      upgrades[choice]
+    const {
+      name,
+      blurb,
+      brings,
+      levels: most,
+      onlyFor,
+    }: Upgrade = upgrades[choice]
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     const picture = atlas.put(panel, choice, x, 324)
