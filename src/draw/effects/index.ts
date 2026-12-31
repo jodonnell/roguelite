@@ -1,8 +1,11 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { anticShows } from "./antics"
 import { falls } from "./falls"
 import { finds } from "./finds"
 import { foes } from "./foes"
+import { folk } from "./folk"
+import { gear } from "./gear"
 import { hits } from "./hits"
 import { loot } from "./loot"
 import { moves } from "./moves"
@@ -17,9 +20,12 @@ import { weapons } from "./weapons"
 const nothing = () => {}
 
 const shows: Shows = {
+  ...anticShows,
   ...falls,
   ...finds,
   ...foes,
+  ...folk,
+  ...gear,
   ...hits,
   ...loot,
   ...moves,
@@ -31,6 +37,9 @@ const shows: Shows = {
   ...weapons,
   // They are heard, or seen in the hero and on the cards.
   swing: nothing,
+  sweep({ what }, { shakeBy }) {
+    if (what === "flings") shakeBy(7)
+  },
   cards: nothing,
   browse: nothing,
   tooDear: nothing,

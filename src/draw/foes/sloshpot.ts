@@ -1,30 +1,46 @@
+import { line, ring, spot, wash } from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { creep } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { disc, NO_LEAD } from "./pieces"
 
-const BLUE = "#4a9fd8"
-const PALE = "#8fd0f0"
-const NAVY = "#2f5fa8"
-const INK_GLASS = "#6a35d8"
-const DEEP_INK = "#4a22a8"
-const QUILL = "#fff0d0"
+const BLUE = "#2f8ec4"
+const BLUE_HIGH = "#b8f4f0"
+const BLUE_DEEP = "#1c2a7a"
+const INK = "#6a2ed0"
+const INK_HIGH = "#c890ff"
+const INK_DEEP = "#280c6a"
+const QUILL = "#f8e2b0"
+const NIGHT = "#140a34"
+
+const glass = { deep: BLUE_DEEP, high: BLUE_HIGH }
+const ink = { deep: INK_DEEP, high: INK_HIGH }
 
 const foot: Glass = [
   {
-    points: [-12, 0, -13, -13, 6, -14, 18, -6, 20, 1],
-    colors: ["#38408a"],
-    light: 0.9,
+    points: [-13, 0, -14, -12, 4, -15, 18, -8, 21, 1],
+    colors: ["#2a5aa0"],
+    painted: glass,
   },
 ]
 
-const EYES = {
-  at: [
-    [2, -66],
-    [32, -66],
-  ],
-  size: 12,
-} as const
+const eyesIn = (look: Look, pupil?: string): Glass =>
+  ([1, -1] as const).flatMap((inward) =>
+    lampEye(
+      {
+        x: 17 - inward * 16,
+        y: -62,
+        size: 10,
+        color: "#ffc23a",
+        high: "#fff8c0",
+        inward,
+        dark: NIGHT,
+        pupil,
+      },
+      look,
+    ),
+  )
 
 /** A full pot of ink that is easily upset. */
 export const sloshpot: FoeGlass = {
@@ -40,11 +56,20 @@ export const sloshpot: FoeGlass = {
       glass: [
         {
           points: [
-            -4, 10, -10, -12, -21, -32, -18, -52, -6, -38, 3, -14, 4, 10,
+            -4, 10, -10, -12, -22, -31, -19, -52, -5, -39, 4, -14, 4, 10,
           ],
-          colors: [QUILL, "#ffd98a"],
-          cut: (_, y) => Math.floor((y + 60) / 16),
-          outer: 5,
+          colors: [QUILL],
+          outer: 5.4,
+          painted: {
+            deep: "#a8587a",
+            high: "#fffbe6",
+            round: 9,
+            strokes: [
+              line([0, 6, -4, -16, -15, -44], 2.8, { paint: "#8a4a6a" }),
+              line([-17, -26, -9, -24], 2.2, { paint: "#8a4a6a" }),
+              line([-3, -31, -9, -27], 2.2, { paint: "#8a4a6a" }),
+            ],
+          },
         },
       ],
     },
@@ -58,11 +83,15 @@ export const sloshpot: FoeGlass = {
             -32, 6, -40, -16, -24, -40, -4, -34, 10, -50, 32, -34, 42, -12, 32,
             6,
           ],
-          colors: [INK_GLASS, "#8a4ff0"],
-          cut: (x, y) => (x + y * 0.4 < -8 ? 0 : 1),
-          light: 1.25,
+          colors: [INK],
+          light: 1.1,
+          outer: 6,
+          painted: {
+            ...ink,
+            round: 20,
+            strokes: [spot(ring(20, -28, 5, 7).slice(0, 24), "#f0dcff")],
+          },
         },
-        disc(-18, -20, 6, 8, "#d8c0ff", { light: 1.6, outer: 1.6 }),
       ],
     },
     glass: {
@@ -73,32 +102,51 @@ export const sloshpot: FoeGlass = {
             -30, -78, -52, -54, -56, -26, -38, -2, 0, 4, 38, -2, 56, -26, 52,
             -54, 30, -78,
           ],
-          colors: [BLUE, "#58b0e0"],
-          cut: (x, y) => (y < -44 ? 0 : 4) + Math.floor((x + 60) / 38),
-        },
-        {
-          points: [-46, -50, -36, -64, -30, -60, -40, -44, -42, -28, -48, -30],
-          colors: ["#e0f6ff"],
-          light: 1.5,
-          outer: 1.8,
+          colors: [BLUE],
+          outer: 6,
+          painted: {
+            ...glass,
+            round: 22,
+            relief: 0.8,
+            hatch: 0.1,
+            strokes: [wash([-44, -52, -38, -62, -28, -70], 9, 0.7, "#d8fff8")],
+          },
         },
       ],
     },
     ink: {
       on: "pot",
-      at: [0, -28],
+      at: [0, -23],
       late: 0.7,
       hangs: true,
       glass: [
         {
           points: [
-            -53, -10, -28, -14, 0, -8, 28, -14, 53, -10, 51, 8, 38, 24, 0, 30,
-            -38, 24, -51, 8,
+            -52, -10, -28, -14, 0, -8, 28, -14, 52, -10, 50, 8, 37, 19, 0, 24,
+            -37, 19, -50, 8,
           ],
-          colors: [INK_GLASS, DEEP_INK],
-          cut: (x, y) => Math.floor((x + 50) / 34) + (y > 8 ? 4 : 0),
-          light: 1.1,
-          outer: 3.4,
+          colors: [INK],
+          light: 1.05,
+          outer: 3.6,
+          painted: {
+            ...ink,
+            round: 14,
+            hatch: 0.1,
+            strokes: [
+              line([-44, -6, -28, -9, 0, -3, 28, -9, 44, -6], 3.6, {
+                width: [2, 3.8, 2.4, 3.8, 2],
+                paint: "#dcb4ff",
+                strength: 0.85,
+              }),
+              ...[
+                [-24, 8, 4],
+                [-14, 16, 2.6],
+                [28, 6, 3],
+              ].map(([x = 0, y = 0, r = 0]) =>
+                spot(ring(x, y, r).slice(0, 24), "#b07aff"),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -107,10 +155,11 @@ export const sloshpot: FoeGlass = {
       at: [0, -82],
       glass: [
         {
-          points: [-40, -10, 40, -10, 42, 8, -42, 8],
-          colors: [NAVY, "#3a72c0"],
+          points: [-41, -10, 41, -10, 42, 8, -42, 8],
           isSharp: true,
-          cut: (x) => Math.floor((x + 42) / 28),
+          colors: ["#2868b8"],
+          outer: 6,
+          painted: { ...glass, round: 9 },
         },
       ],
     },
@@ -118,28 +167,47 @@ export const sloshpot: FoeGlass = {
       on: "pot",
       blinks: false,
       looks: {
-        idle: [disc(18, -46, 7, 4, NIGHT, { light: 0.4, outer: 2.4 })],
+        idle: [
+          {
+            points: [9, -45, 17, -41, 26, -46, 25, -41, 17, -36, 10, -40],
+            colors: [NIGHT],
+            light: 0.5,
+            outer: NO_LEAD,
+            painted: {},
+          },
+        ],
         windup: [
           // Its lips are pressed together over all that ink.
           {
             points: [
-              4, -46, 12, -50, 20, -45, 28, -50, 34, -45, 26, -40, 12, -40,
+              2, -42, 11, -47, 18, -43, 25, -47, 33, -42, 25, -36, 18, -38, 11,
+              -36,
             ],
             colors: [NIGHT],
-            light: 0.4,
-            outer: 2.4,
+            light: 0.5,
+            outer: NO_LEAD,
+            painted: {},
           },
         ],
         strike: [
-          disc(20, -42, 12, 14, NIGHT, { light: 0.4, outer: 3 }),
-          disc(20, -34, 7, 5, INK_GLASS, { light: 1.4, outer: 1.6 }),
+          disc(20, -37, 13, 14, NIGHT, {
+            light: 0.5,
+            outer: 2.4,
+            painted: {},
+          }),
+          disc(20, -30, 8, 6, INK, {
+            light: 1.3,
+            outer: NO_LEAD,
+            painted: ink,
+          }),
         ],
         rest: [
           {
-            points: [8, -38, 18, -46, 30, -39, 28, -35, 18, -40, 10, -34],
+            points: [6, -34, 18, -42, 30, -34, 28, -30, 18, -36, 9, -30],
             colors: [NIGHT],
-            light: 0.4,
-            outer: 2,
+            light: 0.5,
+            outer: NO_LEAD,
+            painted: {},
           },
         ],
       },
@@ -147,10 +215,10 @@ export const sloshpot: FoeGlass = {
     eyes: {
       on: "pot",
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "wide"),
-        rest: eyes(EYES, "tired"),
+        idle: eyesIn("calm"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("wide", "#e81c10"),
+        rest: eyesIn("tired"),
       },
     },
   },
@@ -208,5 +276,6 @@ export const sloshpot: FoeGlass = {
       nearFoot: { turn: -step },
     }
   },
-  splinters: [BLUE, INK_GLASS, PALE, DEEP_INK, QUILL],
+  glow: { color: "#3a7ae0", floor: "#a880ff" },
+  splinters: [BLUE, INK, BLUE_HIGH, INK_DEEP, QUILL],
 }

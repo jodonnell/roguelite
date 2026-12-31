@@ -68,6 +68,7 @@ const describe = ({
 /** Paints rooms on other threads, so that the game never waits for them. */
 export const createPainters = (
   createWorker: () => Painter = () => new PaintWorker(),
+  atOnce = MOST_WORKERS,
 ): Painters => {
   const painted = new Map<string, Result>()
   let waiting: Job[] = []
@@ -83,8 +84,7 @@ export const createPainters = (
 
   const start = () => {
     while (waiting.length > 0) {
-      const worker =
-        idle.pop() ?? (busy.size < MOST_WORKERS ? createWorker() : null)
+      const worker = idle.pop() ?? (busy.size < atOnce ? createWorker() : null)
       if (!worker) return
       const [job] = waiting.splice(0, 1)
       const name = nameOf(job)

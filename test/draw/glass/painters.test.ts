@@ -15,7 +15,7 @@ const jobFor = (seed: number): Job => {
 }
 const PAINTED = {} as Result
 
-/** Workers that paint or fail only when they are told to. */
+/** Two workers that paint or fail only when they are told to. */
 const createStudio = () => {
   const workers: ReturnType<typeof createWorker>[] = []
   const createWorker = () => {
@@ -46,7 +46,7 @@ const createStudio = () => {
     const worker = createWorker()
     workers.push(worker)
     return worker
-  })
+  }, 2)
   /** The one that paints this room now. */
   const at = (job: Job) =>
     workers.find((worker) => worker.job && nameOf(worker.job) === nameOf(job))
