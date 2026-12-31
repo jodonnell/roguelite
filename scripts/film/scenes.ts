@@ -333,6 +333,8 @@ const ledge = (press: Press) =>
       foe.y = foe.wasY = 14 * CELL
       foe.x = foe.wasX = 23 * CELL
       run.hero.x = 20 * CELL
+      // It isn't to fall asleep there.
+      run.heir = { ...run.heir, quirk: "storyteller" }
     },
     press,
     steps: 330,
@@ -664,12 +666,17 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
   "rubric-drop": () => ledge(() => ({})),
   "rubric-over": () =>
-    ledge((_, run) => ({
-      jump: run.rooms[run.at].foes.some(
-        (foe) => foe.mood === "strike" && Math.abs(foe.x - run.hero.x) < 250,
-      ),
-      right: run.hero.y > 10 * CELL,
-    })),
+    ledge((at, { rooms, at: here, hero }) => {
+      const [foe] = rooms[here].foes
+      if (!foe) return {}
+      const far = hero.x - foe.x
+      const isDown = foe.attack === "flat"
+      return {
+        jump: foe.mood === "strike" && Math.abs(far) < 250,
+        left: isDown && (far > 90 || foe.moodSteps < 6),
+        attack: isDown && foe.moodSteps > 8 && at % 24 < 3,
+      }
+    }),
   chest: () => break_("chest", 3),
   trove: () => break_("trove", 5),
   jar: () => break_("jar", 1),
