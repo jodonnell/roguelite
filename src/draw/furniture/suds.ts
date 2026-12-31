@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import { SINK_HALF, suds as rules, TAP } from "@/src/sim/furniture/suds"
+import { plugOf, SINK_HALF, suds as rules, TAP } from "@/src/sim/furniture/suds"
 import { CELL } from "@/src/sim/grid"
 import { fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
@@ -91,7 +91,7 @@ export const suds: FurnitureLook = {
       handle: createPart(handle).view,
     }
     const jet = new Graphics()
-    const spout = { x: piece.homeX + TAP.x - 66, y: piece.homeY + TAP.y + 30 }
+    const spout = { x: plugOf(piece) + TAP.x - 66, y: piece.homeY + TAP.y + 30 }
     parts.tap.position.set(spout.x, spout.y)
     parts.handle.position.set(spout.x + 50, spout.y - 92)
     const topNow = () => rules.ledges?.(piece, run)[0].y ?? piece.y
@@ -109,8 +109,8 @@ export const suds: FurnitureLook = {
       },
       draw(_, alpha) {
         const top = topNow() - (1 - alpha) * (piece.y - piece.wasY)
-        parts.foam.position.set(piece.x, top)
-        parts.water.position.set(piece.x, top + 40)
+        parts.foam.position.set(plugOf(piece), top)
+        parts.water.position.set(plugOf(piece), top + 40)
         parts.water.scale.y = (piece.homeY - top - 40) / WATER_HIGH
         jet.clear()
         const drop = top - spout.y

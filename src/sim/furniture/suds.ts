@@ -4,12 +4,15 @@ import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 /** How far the sink goes to each side of its plug, and how high its suds stand. */
 export const SINK_HALF = 10 * CELL
 const LOW = 3 * CELL
-const HIGH = 10.5 * CELL
+const HIGH = 9 * CELL
 /** Where the tap is, from the plug. */
 export const TAP = { x: 11.2 * CELL, y: -6 * CELL } as const
 const RISES_BY = 3.4
 const SINKS_BY = 1.1
 const STAYS_STEPS = 110
+
+/** The plug is between two cells, as an even number of them has no middle one. */
+export const plugOf = ({ homeX }: Piece) => homeX + CELL / 2
 
 const topOf = ({ y }: Piece) => y - LOW
 
@@ -20,24 +23,24 @@ const topOf = ({ y }: Piece) => y - LOW
 export const suds: FurnitureKind = {
   ledges: (piece) => [
     {
-      left: piece.x - SINK_HALF,
-      right: piece.x + SINK_HALF,
+      left: plugOf(piece) - SINK_HALF,
+      right: plugOf(piece) + SINK_HALF,
       y: topOf(piece),
     },
   ],
-  boxes: ({ homeX, homeY }) => [
+  boxes: (piece) => [
     {
-      left: homeX + TAP.x - 1.4 * CELL,
-      right: homeX + TAP.x + 0.5 * CELL,
-      top: homeY + TAP.y - 0.8 * CELL,
-      bottom: homeY + TAP.y + 0.9 * CELL,
+      left: plugOf(piece) + TAP.x - 1.4 * CELL,
+      right: plugOf(piece) + TAP.x + 0.5 * CELL,
+      top: piece.homeY + TAP.y - 0.8 * CELL,
+      bottom: piece.homeY + TAP.y + 0.9 * CELL,
     },
   ],
   struck(piece, run) {
     if (piece.state === "rises") return
     setState(piece, "rises")
-    const { homeX, homeY } = piece
-    tell(run, piece, "pours", { x: homeX + TAP.x, y: homeY + TAP.y })
+    const at = { x: plugOf(piece) + TAP.x, y: piece.homeY + TAP.y }
+    tell(run, piece, "pours", at)
   },
   step(piece) {
     const { state, homeY } = piece
