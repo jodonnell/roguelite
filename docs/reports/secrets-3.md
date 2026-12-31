@@ -40,7 +40,7 @@ about 8 castles and the recipe after about 5. Who finds 6 of 10 needs about 13 a
 ## What was weak in the first twelve
 
 1. **One plain sound for all:** `claude/sounds-2` has mended this.
-2. **The room behind a room is always the same:** left to `claude/hidden`.
+2. **The room behind a room is always the same:** `claude/hidden` has made more of them.
 3. **The bell for a foe** is no longer lost when that foe is dead. Three clonks call another one, which carries no gold.
 4. **The thin wall** has a wider and brighter crack, and more light and dust come out of it.
 5. **The dark panes on strings** are lighter, and have a faint shine.
@@ -87,7 +87,10 @@ This time each was looked at in another room, with another hero, on the whole sc
 - `run`, `legacy` and the daily castle hand down the recipe. The game saves when a line is found.
 - The hidden room takes the riches of the room that it lies behind.
 - The pages of secrets ask `roomName.isShown()` instead of counting steps.
-- `claude/hidden` changes `legacy.ts`, `session/game.ts` and the lists of furniture as well. Both sides are to be kept there.
+- **Hidden rooms**, which landed in `main` while I worked, begin in rooms without a secret. With five to eight secrets there were
+  often none left, and half of the castles had no hidden room. Now one may begin where a small secret is, if no emptier room is
+  left. A test holds that the two stand apart.
+- The bot that looks ahead took the real hero into a hidden room by only thinking of it. It thinks with a copy of that now.
 
 ## What should change in AGENTS.md
 
