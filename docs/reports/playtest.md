@@ -26,8 +26,9 @@ And for a beginner the second and third evening are a step back from the first, 
 
 **1. "Over the roofs, and I'm in the nursery again."** (large)
 
-- **What happens:** by `src/sim/parts.ts`, of the 21, 19, 24 and 26 halls of parts two to five not one is their own, and not one of their foes. Only Below Stairs has seven halls of its own. In a run Over the Roofs I came through the toy train, the gold of the pantry and the egg timer. In Where It Is Written I stood in Supper for One, the same hall in the same glass as in the very first castle:
+- **What happens:** by `src/sim/parts.ts`, of the 21, 19, 24 and 26 halls of parts two to five not one is their own, and not one of their foes. Only Below Stairs has seven halls of its own. A run that I filmed came through the toy train, a heap of gold and the egg timer Over the Roofs. In Where It Is Written it came to Supper for One, the same hall in the same glass as in the very first castle:
   ![Supper for One, in part one and in part five](../shots/critic/r5-same-hall.jpg)
+  And whoever goes through a deeper door with a hero that is new to the family starts in the Fitting Room again, not on the Landing or the Ridge.
 - **How to see it:** `/?debug`, a family with all parts open, the door "Over the Roofs" at the gate.
 - **Why it matters:** the way deeper is the big promise of this version. A new part has to be known by its first hall, without its name.
 - **What to do:** share out what is there before anything new is built. Give each part six to eight halls that are in no other: the roofs have the slopes, the wheel, the bells and the dry dock, the Quiet Floor the shelves and the ink, the last part the paper and the clocks. Leave no more than a third shared. Give each part two foes that live nowhere else. Then one color of night and one thing outside the windows for each part. New halls only after that.
@@ -45,13 +46,13 @@ And for a beginner the second and third evening are a step back from the first, 
 - **What happens:** a click strikes to the side where the mouse lies, also if it has lain there for a minute and I am walking the other way. In the film I hold D and click three times at the boxes on the right. The mouse, the red dot, rests on the left. All three blows go left.
   [r5-resting-mouse.mp4](../shots/critic/r5-resting-mouse.mp4)
 - **How to see it:** seed 5, the Cloakroom, mouse at the left, walk to the boxes, click.
-- **Why it matters:** the room scrolls and the hero walks past the mouse all the time, so this comes up in every fight. It is the last thing that still fights a person with a mouse.
+- **Why it matters:** the room scrolls and the hero walks past the mouse all the time, so this comes up again and again. It is the last thing that still fights a person with a mouse.
 - **What to do:** a way that is held wins. The mouse decides only while no way is held, or if it was moved in the last half second.
 - **Touches:** `src/session/buttons.ts` (`aim`).
 
 **4. "Last evening I got to the boss. Tonight I'm dead in the first room."** (small)
 
-- **What happens:** the first heir has a gentle castle and 63 health. The three heirs on offer after that are always other heroes. Two of the first four, the witch and the thief, begin with 45 health, and their first room has two Candlebacks. Mine had 55. Playing by hand I lost both there within nine seconds, to three hits each, with a page about their moves on the wall that I had no time to read.
+- **What happens:** the first heir has a gentle castle and 63 health. The three heirs on offer after that are always other heroes. Two of the first four, the witch and the thief, begin with 45 health, and their first room has two Candlebacks. Mine had 55. My helper, which dodges like a beginner, lost each of them there within nine seconds, to three hits. The three windows with their moves were on the wall behind, and nobody could have read them.
   Bots say the same, but only of beginners. How many heirs reached the first lord:
 
   | Player   | Families | Heir 1 | Heir 2 | Heir 3 | Heir 4 |
@@ -67,7 +68,7 @@ And for a beginner the second and third evening are a step back from the first, 
 
 **5. "One, and then four at once?"** (small)
 
-- **What happens:** the first castle has one Candleback, then three rooms without a foe, then the Guard Room with four at once. Two kinds of them, the Biter in the air and the Sloshpot that throws, one has never seen. I went from 63 health to 0 in there, and lost half of it in the first two seconds.
+- **What happens:** the first castle has one Candleback, then three rooms without a foe, then the Guard Room with four at once. Two kinds of them, the Biter in the air and the Sloshpot that throws, one has never seen. Playing by hand I went from 63 health to 0 in there, and lost half of it in the first two seconds.
 - **How to see it:** seed 5, first heir, the sixth room.
 - **Why it matters:** everything up to there teaches so well. This is the one step that is missing.
 - **What to do:** a Sloshpot alone on the shelf in the Pantry Drop, where the plunge that one just learned is the answer, and a Biter alone in the Spare Room, for the new weapon. The Guard Room can stay.
@@ -140,11 +141,13 @@ And for a beginner the second and third evening are a step back from the first, 
 
 ### For the tester
 
-- "Take it" is shown from 200 pixels away, dimmed, but W only works within 60 (`src/draw/stands.ts`, `src/sim/stands.ts`). I pressed it beside the pretzel and nothing happened.
+- "Take it" is shown from 200 pixels away, dimmed, but W only works within 60 (`src/draw/stands.ts`, `src/sim/atHand.ts`). I pressed it beside the pretzel and nothing happened.
 - The page after a fall says "1 rooms seen".
 - After Tab, the page of the pause says "Esc: Go on". Tab works too.
 
 ### How I played
+
+All of it at 095fc37e. While I wrote, 1097a4eb came in, a round of tidying up. I played a little of that too, in the second part, and the findings still stand there.
 
 - By hand, keys and mouse, looking at pictures: four heirs of one family from seed 5, all of them fallen Below Stairs. For the later fights I let a simple helper walk, jump and click, which sees everything a quarter of a second late and dodges no better than a beginner.
 - Bots in the real browser: seven heirs of one family, and a miller with two of each feather through all parts, from the second and the fourth on, and in the fifth alone. My own bot got lost in a few rooms, and I left those runs out.
