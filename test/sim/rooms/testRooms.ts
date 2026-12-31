@@ -9,6 +9,7 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
+  isSlope,
   isStoneAt,
   SCREEN_COLUMNS,
   SCREEN_ROWS,
@@ -398,6 +399,16 @@ export const testRooms = (file: number) => {
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
       }
+    })
+
+    it("has stone under its slopes, so that nobody gets into them from below", () => {
+      plan.grid.forEach((cells, row) =>
+        cells.forEach((cell, column) => {
+          if (!isSlope(cell)) return
+          const below = cellAt(plan.grid, column, row + 1)
+          expect(below, `under ${column}, ${row}`).toBe("solid")
+        }),
+      )
     })
 
     it("has no foe that stands in a wall", () => {
