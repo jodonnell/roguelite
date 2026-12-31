@@ -13,8 +13,8 @@ const made = new Map<number, Glass>()
 
 /**
  * A page of a book from its edge, this many cells long, with 0 in the middle of
- * its height. Pale all over, and stitched in violet, by hand: a platform that holds is gold
- * above and green below.
+ * its height. Pale all over, and stitched in violet, by hand: a platform that holds has
+ * a slim edge of ice.
  */
 export const pageGlass = (cells: number): Glass => {
   const known = made.get(cells)

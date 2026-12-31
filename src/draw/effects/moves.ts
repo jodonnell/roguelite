@@ -1,10 +1,14 @@
-import { AIR, MOST_SHAKE, WHITE, bladeLightOf } from "./look"
+import { isRefused } from "@/src/sim/refusal"
+import { AIR, MOST_SHAKE, STONE, WHITE, bladeLightOf } from "./look"
 import type { Shows } from "./show"
 
 /** What a hero stirs up as it moves. */
 export const moves = {
-  jump(event, { dust }) {
+  jump(event, { burst, dust }, run) {
     dust(event, { count: 4, speed: 3, size: 20 })
+    // Gravel of the floor that is solid
+    if (isRefused(event, run))
+      burst(event, { count: 4, colors: STONE, vy: -3, speed: 3, size: 13 })
   },
   land(event, { dust }) {
     dust(event, { count: 6, speed: 5, size: 22 })

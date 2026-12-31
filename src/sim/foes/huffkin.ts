@@ -1,23 +1,28 @@
 import { boxOf, overlaps } from "@/src/sim/body"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import {
+  counterOf,
+  fallOut,
   gather,
+  hopOver,
   goTo,
   HEALTH,
   inRoom,
   isHarmless,
   isRoused,
-  isShut,
+  isTugged,
   otherOf,
   paceOf,
   playDuet,
-  quarrel,
+  sneeze,
   settle,
   shake,
   sound,
   thud,
   type Turn,
+  yields,
 } from "./duet"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
@@ -29,13 +34,18 @@ const CELL_AHEAD = 60
 const NEAREST = 300
 const FARTHEST = 400
 
-const BARGE_SPEED = 16
+const BARGE_SPEED = 18
 /** For the end of a wind-up he no longer turns: it is seen where he will go. */
 const AIMED_STEPS = 10
+
+/** From here on she hops over him, if she knows by now that he runs into her. */
+const HOPS_WITHIN = 270
 
 const PUFFS = 3
 const PUFFS_APART = 19
 const PUFF_SPEED = 8.5
+/** Once they are weakened, he has more to cough up. */
+const ROUSED = { puffs: 4, apart: 19, speed: 9.5 }
 
 const PUMPS = 3
 /** A jump takes less than that, so each wave can be jumped by itself. */
@@ -80,14 +90,32 @@ const pump = (foe: Foe, run: Run) => {
   run.events.push({ type: "pump", x: other?.x ?? foe.x, y: foe.y - HEIGHT })
 }
 
+/** He is full of air, so that whoever comes down on him squeezes it out. */
+const SWOLLEN = ["barge", "puffs", "chord", "skylark"]
+const isAnswer = (foe: Foe, kind: BlowKind): boolean => {
+  const { attack, mood, isGrounded } = foe
+  if (attack === "pogo") return mood === "strike" && isGrounded
+  return kind === "plunge" && mood === "strike" && SWOLLEN.includes(attack)
+}
+/** From here on in a wind-up he draws breath, with all that is in it. */
+const INHALES_FROM = 16
+const inhales = (foe: Foe, run: Run): boolean => {
+  const { attack, mood, moodSteps } = foe
+  const isDrawing = mood === "windup" && moodSteps >= INHALES_FROM
+  if (!isDrawing || !["puffs", "chord"].includes(attack)) return false
+  sneeze(foe, run)
+  return true
+}
+
 const TURNS: Readonly<Record<string, Turn>> = {
   /**
    * Runs into the far wall, or into her. Jump over him, then hit him. Later on he
-   * takes aim once more from there: `aimX` tells that he has.
+   * takes aim once more from there: `aimX` tells that he has. Whoever comes down on him
+   * from above stops him.
    */
   barge: {
     windupSteps: 44,
-    restSteps: 66,
+    restSteps: 44,
     windup(foe, run) {
       settle(foe)
       if (foe.moodSteps < 44 * paceOf(foe) - AIMED_STEPS) turnToHero(foe, run)
@@ -98,10 +126,13 @@ const TURNS: Readonly<Record<string, Turn>> = {
       const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
       if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
         thud(foe, run, other.x)
-        foe.aimX = 0
-        quarrel(run, [foe, other])
-        return false
+        if (fallOut(foe, run)) {
+          foe.aimX = 0
+          return false
+        }
       }
+      const isNear = isAhead && Math.abs(other.x - foe.x) < HOPS_WITHIN
+      if (isNear && foe.wary === "barge") hopOver(other, run)
       if (foe.moodSteps > 2 && foe.hitWall) {
         foe.vx = 0
         thud(foe, run)
@@ -114,17 +145,22 @@ const TURNS: Readonly<Record<string, Turn>> = {
       return false
     },
   },
-  /** Coughs up three balls of dust. A swing bursts them. */
+  /**
+   * Coughs up balls of dust. A swing bursts them. If they fly past the hero into her,
+   * the two quarrel, and whoever comes down on him from above stops him.
+   */
   puffs: {
     windupSteps: 42,
-    restSteps: 58,
+    restSteps: 36,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
       turnToHero(foe, run)
       const { moodSteps, facing } = foe
-      const isDue = moodSteps % PUFFS_APART === 1
-      if (isDue && moodSteps < PUFFS * PUFFS_APART) {
+      const { puffs, apart, speed } = isRoused(foe, run)
+        ? ROUSED
+        : { puffs: PUFFS, apart: PUFFS_APART, speed: PUFF_SPEED }
+      if (moodSteps % apart === 1 && moodSteps < puffs * apart) {
         const { x, y, distance } = wayToHero(foe, run)
         launch(run, {
           look: "puff",
@@ -133,17 +169,17 @@ const TURNS: Readonly<Record<string, Turn>> = {
           gravity: 0,
           x: foe.x + facing * (WIDTH / 2),
           y: foe.y - HEIGHT / 2 + 26,
-          vx: (x / (distance || 1)) * PUFF_SPEED,
-          vy: (y / (distance || 1)) * PUFF_SPEED,
+          vx: (x / (distance || 1)) * speed,
+          vy: (y / (distance || 1)) * speed,
         })
       }
-      return moodSteps > PUFFS * PUFFS_APART
+      return moodSteps > puffs * apart
     },
   },
   /** Pumps her three times. Jump each wave as it comes. */
   chord: {
     windupSteps: 48,
-    restSteps: 70,
+    restSteps: 46,
     approach: gather,
     strike(foe, run) {
       settle(foe)
@@ -163,14 +199,14 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Shoots her up to the ceiling, and has no wind left. */
   skylark: {
     windupSteps: 54,
-    restSteps: 62,
+    restSteps: 50,
     approach: gather,
     strike: ({ moodSteps }) => moodSteps > 3,
   },
   /** Hops about on what is left of her. Run under him. */
   pogo: {
     windupSteps: 46,
-    restSteps: 74,
+    restSteps: 50,
     strike(foe, run) {
       if (foe.moodSteps === 1) Object.assign(foe, { aimX: 0, aimY: 0 })
       settle(foe)
@@ -214,7 +250,10 @@ export const huffkin: FoeKind = {
   flies: true,
   pace: paceOf,
   isHarmless,
-  guards: isShut,
+  yields,
+  counter: counterOf(isAnswer),
+  inhales,
+  isTugged,
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,

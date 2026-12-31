@@ -2,7 +2,7 @@ import { daze, stunOf } from "@/src/sim/champions/bearing"
 import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
-import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
+import { bounce, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -130,7 +130,7 @@ const duck = (state: BellguardKnack, run: Run) => {
   hero.vy = Math.max(hero.vy, -DUCK_RISE)
   hero.isJumping = false
   // A dash that has only just begun is as fast as any.
-  if (hero.move === "dash") hero.vx = hero.facing * DASH_SPEED
+  if (hero.move === "dash") hero.vx = hero.facing * run.stats.dashSpeed
   state.safeSteps = hero.safeSteps
   hero.safeSteps = 0
   moveBell(state, "down")

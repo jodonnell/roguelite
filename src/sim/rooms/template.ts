@@ -53,6 +53,8 @@ export type Kind =
   | "nook"
   /** Only for the first heir of the family: see `firstCastle.ts`. */
   | "first"
+  /** Only found by whoever breaks down a wall: see `src/sim/secrets/`. */
+  | "hidden"
 
 /** The mark of whoever lives in a nook. */
 export const GUEST_MARK = "&"

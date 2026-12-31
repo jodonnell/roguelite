@@ -7,6 +7,7 @@ import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
+import { createExitsView } from "./exits"
 import { createFindsView } from "./finds"
 import { createFolkView } from "./folk"
 import { createFoesView } from "./foes"
@@ -18,6 +19,7 @@ import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
+import { createGiveView } from "./give"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -31,6 +33,7 @@ import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import { createSecretsView } from "./secrets"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { createSiegeView } from "./siege"
@@ -86,6 +89,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
+  const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
@@ -107,11 +111,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const layers: readonly Layer[] = [
     { view: room.middle },
     lessons,
+    createExitsView(),
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
+    createGiveView(),
     spikes,
     siege,
     stands,
@@ -126,11 +132,16 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    { view: secrets.back },
     { view: quirks.behind },
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    {
+      ...secrets,
+      step: (now) => secrets.step(now, seen),
+    },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
     { view: aura.front },
@@ -157,7 +168,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({
-    children: [hud.view, plate.view, siege.banner, folk.slate, story.view],
+    children: [
+      hud.view,
+      plate.view,
+      siege.banner,
+      secrets.page,
+      folk.slate,
+      story.view,
+    ],
   })
   /** The room, from the world outside to what is nearer than the hero. */
   const scene = new Container({
@@ -217,7 +235,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, seen)
-      story.step(now)
+      story.step(now, seen)
     },
     draw(game, alpha) {
       const { screen } = game

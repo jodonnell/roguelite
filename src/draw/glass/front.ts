@@ -1,4 +1,5 @@
 import type { Mood } from "@/src/draw/moods/mood"
+import type { Box } from "@/src/sim/body"
 import { fan, strips } from "./cuts"
 import { scatter } from "./noise"
 import { box, ellipse, limb } from "./shapes"
@@ -12,6 +13,9 @@ import type { Area, Cutter } from "./sheet"
 /** How far shapes come in from the edges, at most: floors stay in sight. */
 const DOWN = 250
 const UP = 104
+/** So far along the edges they get, and so near a way out is in their way. */
+const WIDE = 440
+const HIGH = 300
 
 type Corner = Readonly<{
   cut: Cutter
@@ -311,13 +315,27 @@ export const cutFront = (
   seed: number,
   { x, y, width, height }: Area,
   edge: number,
+  /** Nothing stands in front of these. */
+  ways: readonly Box[],
 ) => {
   const [above, below] = SHAPES[mood.edge]
   const options = { cut, mood, seed }
   const left = x + edge
   const right = x + width - edge
-  above({ ...options, x: left, y: y + edge - 12, way: 1 })
-  above({ ...options, x: right, y: y + edge - 12, way: -1 })
-  below({ ...options, x: left, y: y + height - edge + 12, way: 1 })
-  below({ ...options, x: right, y: y + height - edge + 12, way: -1 })
+  for (const [shape, py] of [
+    [above, y + edge - 12],
+    [below, y + height - edge + 12],
+  ] as const) {
+    for (const [px, way] of [
+      [left, 1],
+      [right, -1],
+    ] as const) {
+      const isInWay = ways.some(
+        ({ left: from, right: to, top, bottom }) =>
+          Math.min(Math.abs(from - px), Math.abs(to - px)) < WIDE &&
+          Math.min(Math.abs(top - py), Math.abs(bottom - py)) < HIGH,
+      )
+      if (!isInWay) shape({ ...options, x: px, y: py, way })
+    }
+  }
 }

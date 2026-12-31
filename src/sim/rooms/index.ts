@@ -34,6 +34,7 @@ import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
+import { stillKitchen } from "./stillKitchen"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { theHem } from "./theHem"
 import { theOdds } from "./theOdds"
@@ -112,6 +113,7 @@ export const rooms = {
   soupWell,
   spikeWell,
   splitPantry,
+  stillKitchen,
   sunkenKitchen,
   theHem,
   theOdds,
