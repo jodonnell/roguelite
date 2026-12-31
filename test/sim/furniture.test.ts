@@ -3,6 +3,7 @@ import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
 import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 import { type FurnitureKind, KEEPS_QUIET } from "@/src/sim/furniture/piece"
+import { createFoe } from "@/src/sim/stepFoes"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -73,7 +74,16 @@ const struckKinds = kinds.filter(([, { struck }]) => struck)
 /** What keeps a secret doesn't ask for a blow, though it feels one. */
 const askingKinds = struckKinds.filter(([, { asks }]) => asks !== KEEPS_QUIET)
 const quietKinds = struckKinds.filter(([, { asks }]) => asks === KEEPS_QUIET)
-const inRoom = (kind: FurnitureName) => roomWith(kind, { 1: "@", 14: "1" }, 17)
+const inRoom = (kind: FurnitureName) => {
+  const run = roomWith(kind, { 1: "@", 14: "1" }, 17)
+  // This is sewn to her, and can be cut only while she pulls at it.
+  if (kind === "elastic") {
+    const her = createFoe("eiderdowager", 900, CELL * 6, CELL * 15)
+    const pulls = { attack: "recoil", mood: "windup" } as const
+    run.rooms[run.at].foes.push(Object.assign(her, pulls))
+  }
+  return run
+}
 const knocks = ({ events }: Run) =>
   events.flatMap((event) => (event.type === "knock" ? [event.isHit] : []))
 
