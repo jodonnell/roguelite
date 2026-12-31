@@ -12,8 +12,8 @@ export type Note = Readonly<{
   at: number
   seconds: number
   pitch: number
-  /** From 0 to 1. How loud it is at first, in the middle and in the end. */
-  loud: readonly [number, number, number]
+  /** From 0 to 1. How loud it is at first, in the end, and at even times between. */
+  loud: readonly number[]
   /** The bow goes on from the note before, and only the finger moves. */
   isBound?: boolean
   /** The finger slides here from the note before, for so many seconds. */
@@ -37,6 +37,8 @@ export type Person = Readonly<{
   /** Turns of the hand in a second, and how far each goes. */
   rate: number
   cents: number
+  /** How much each long note comes and goes, although nobody asked for it. */
+  sways: number
   /** How much hair is heard on the string. */
   hair: number
 }>
@@ -49,7 +51,8 @@ export const THICK: StringKind = { bridge: 0.987, finger: 0.98, soft: 0.42 }
 const EVERY = 32
 /** So far a bow goes, in meters, until it has to turn. */
 const BOW = 0.58
-const REACH = 0.5
+/** A player is in another mood after about so many seconds. */
+const MOOD_SECONDS = 2.4
 /** A string that nobody bows is silent after so many seconds. */
 const RINGS_FOR = 1.5
 /** A bow that gets going faster than this gives a push, and not a long note. */
@@ -62,6 +65,13 @@ const about = (random: () => number, value: number, part: number) =>
 const smooth = (from: number, to: number, part: number) => {
   const t = Math.max(0, Math.min(1, part))
   return from + (to - from) * t * t * (3 - 2 * t)
+}
+
+/** Where it is on a way over these values, which are evenly apart. */
+const along = (values: readonly number[], part: number) => {
+  const at = Math.max(0, Math.min(1, part)) * (values.length - 1)
+  const i = Math.min(values.length - 2, Math.floor(at))
+  return smooth(values[i], values[i + 1], at - i)
 }
 
 /** Something that wanders about 0 by chance, about as far as 1. */
@@ -98,6 +108,8 @@ export const createPlayer = (
   const tune = createWander(random, 0.7, step)
   const arm = createWander(random, 0.28, step)
   const wrist = createWander(random, 0.5, step)
+  const mood = createWander(random, MOOD_SECONDS, step)
+  const color = createWander(random, MOOD_SECONDS, step)
   const touch: Touch = { pitch: 440, speed: 0, press: 0, place: 0.12 }
   let phase = random() * 6
   let way = random() < 0.5 ? 1 : -1
@@ -133,12 +145,8 @@ export const createPlayer = (
     if (note) {
       const { at, bites = 0.2, lifts = 0.12 } = note
       const since = now - at
-      const [first, middle, last] = note.loud
-      const part = since / note.seconds
-      level =
-        part < REACH
-          ? smooth(first, middle, part / REACH)
-          : smooth(middle, last, (part - REACH) / (1 - REACH))
+      level = along(note.loud, since / note.seconds)
+      level *= Math.max(0.4, 1 + person.sways * mood())
       if (!note.isBound) level *= smooth(0.12, 1, since / bites)
       const over = since - note.seconds
       if (over > 0) level *= Math.max(0, 1 - over / lifts)
@@ -154,6 +162,7 @@ export const createPlayer = (
         smooth(0, 1, (since - note.waits) / 0.9) *
         (note.trembles ?? 1) *
         note.deep *
+        Math.max(0.2, 1 + 0.4 * color()) *
         (0.45 + 0.65 * level)
       // It goes down from the note further than up.
       const tremor = (Math.sin(phase) - 0.25) * person.cents * shakes
@@ -177,7 +186,7 @@ export const createPlayer = (
     touch.speed = speed * turned
     touch.press = press * (0.6 + 0.4 * Math.abs(turned)) * (1 + 0.08 * arm())
     touch.place =
-      0.165 - 0.075 * level + 0.006 * wrist() + (isShort ? 0.015 : 0)
+      0.165 - 0.075 * level + 0.012 * wrist() + (isShort ? 0.015 : 0)
     // Softly played, it is darker: the hair lies flat, and rounds each wave.
     soft += 0.18 * (0.1 + 0.66 * level ** 0.8 - soft)
 

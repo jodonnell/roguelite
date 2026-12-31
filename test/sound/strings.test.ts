@@ -31,6 +31,7 @@ const PERSON: Person = {
   uneven: 0,
   rate: 5.5,
   cents: 0,
+  sways: 0,
   hair: 0,
 }
 const note = (pitch: number, loud: number): Note => ({

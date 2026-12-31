@@ -122,6 +122,7 @@ const createDesk = (
       uneven: isAlone ? 0.01 : 0.03,
       rate: (isThick ? 5.1 : 5.6) + spread(0.35),
       cents: (isThick ? 14 : 17) + (isAlone ? 6 : 0),
+      sways: isAlone ? 0.1 : 0.16,
       hair: isAlone ? 0.05 : 0.035,
     }
     return { place, player: createPlayer(person, sampleRate, random) }
