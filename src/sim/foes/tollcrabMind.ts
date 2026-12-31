@@ -57,7 +57,7 @@ export const bonk = (
   foe.vx = 0
   setMood(foe, "rest")
   const y = foe.y - foe.height / 2
-  run.events.push({ type: "bonk", x: foe.x, y, what })
+  run.events.push({ type: "grief", x: foe.x, y, what })
   const damage = Math.max(0, Math.min(HURTS[what], foe.health - 1))
   foe.health -= damage
   mindOf(foe).opened = foe.health

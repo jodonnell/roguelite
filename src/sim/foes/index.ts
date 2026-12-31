@@ -2,18 +2,23 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
 import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
 import { eavesdropper } from "./eavesdropper"
 import { eiderdowager } from "./eiderdowager"
+import { fortywink } from "./fortywink"
+import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
+import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
+import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
@@ -26,16 +31,21 @@ export const foes = {
   buttress,
   candleback,
   dandelord,
+  crumbailiff,
   dingle,
   eavesdropper,
   eiderdowager,
+  fortywink,
+  gavelkind,
   huffkin,
   leaflet,
   lonesole,
   moonbob,
   omnibus,
   overdue,
+  pewter,
   puddlewick,
+  slipsmith,
   sloshpot,
   tapewyrm,
   tollcrab,

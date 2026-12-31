@@ -1,4 +1,5 @@
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -44,6 +45,7 @@ import { whaleTail } from "./whaleTail"
 const everything = () =>
   ({
     aunt,
+    bedsheet,
     bellows,
     boards,
     bookLift,
