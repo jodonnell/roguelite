@@ -1,3 +1,4 @@
+import type { Present } from "./birthday"
 import type { Band } from "./brassBand"
 import type { Stone } from "./giantSteps"
 import type { Nap } from "./goodNapper"
@@ -41,6 +42,9 @@ export type Odd = {
   chat?: Chat
   band?: Band
   bubbles?: Bubble[]
+  presents?: Present[]
+  /** How many there have been. */
+  wrapped?: number
   stones?: Stone[]
   /** The step from which on another comes loose, and until when nobody shakes a foe. */
   nextStone?: number

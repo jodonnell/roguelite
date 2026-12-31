@@ -250,4 +250,32 @@ export const QUIRK_SOUNDS: {
     tone(synth, { from: 170, to: 52, length: 0.22, loud: 0.36 })
     noise(synth, { from: 1500, to: 260, length: 0.3, loud: 0.26 })
   },
+  unwraps(synth, { holds }) {
+    noise(synth, { from: 3200, to: 5200, q: 2, length: 0.12, loud: 0.12 })
+    if (holds !== "bang") {
+      hum(synth, 660, 880, 0.05)
+      return
+    }
+    // It ticks faster and faster, and its fuse hisses all the while.
+    noise(synth, { from: 5200, to: 7600, attack: 0.7, length: 0.3, loud: 0.08 })
+    let after = 0
+    for (let gap = 0.17; after < 0.98; gap *= 0.84) {
+      tone(synth, { from: 1500, to: 1100, after, length: 0.03, loud: 0.2 })
+      after += Math.max(0.04, gap)
+    }
+  },
+  opened(synth, { holds }) {
+    if (holds === "bang") {
+      tone(synth, { from: 150, to: 34, length: 0.5, loud: 0.5 })
+      noise(synth, { from: 2600, to: 200, length: 0.5, loud: 0.42 })
+      return
+    }
+    // The first five notes of a birthday song that nobody else sings.
+    ;["G4", "G4", "Bb4", "D5", "G5"].forEach((note, i) =>
+      tone(synth, {
+        ...{ type: "triangle" as const, from: pitchOf(note) },
+        ...{ after: i * 0.075, length: i === 4 ? 0.4 : 0.08, loud: 0.14 },
+      }),
+    )
+  },
 }

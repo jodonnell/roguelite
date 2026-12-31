@@ -1,4 +1,5 @@
 import type { QuirkName } from "@/src/sim/quirks"
+import { dropPresent } from "@/src/sim/quirks/birthday"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
@@ -28,6 +29,22 @@ const shown: Partial<Record<QuirkName, Shown>> = {
       attack: at > 90 && at % 34 < 3,
     }),
     steps: 260,
+  },
+  birthday: {
+    foes: [
+      ["puddlewick", 11],
+      ["candleback", 12],
+    ],
+    // It strikes the one that goes bang over to them, and unwraps the other.
+    press: (at) => ({ attack: at > 25 && at < 28, left: at > 100 && at < 125 }),
+    after(at, run) {
+      const { hero, odd } = run
+      if (at !== 1) return
+      odd.presents = []
+      dropPresent(run, hero.x + 130, hero.y - 60, 20, "bang")
+      dropPresent(run, hero.x - 230, hero.y - 60, 20, "gold")
+    },
+    steps: 190,
   },
   giantSteps: {
     foes: [

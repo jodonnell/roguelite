@@ -109,7 +109,7 @@ const PAGES: readonly Page[] = [
     custom: ["folk"],
   },
   {
-    quirk: ["knocksFirst", "jarTalker"],
+    quirk: ["knocksFirst", "jarTalker", "birthday"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
     room: ["weighHouse"],

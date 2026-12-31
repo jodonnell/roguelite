@@ -56,6 +56,10 @@ export const ODD_LINES: Readonly<
     "The hero came down. So did some of the castle.",
     "Somewhere below, a plate fell off a wall.",
   ],
+  opened: [
+    "It was just what % had always wanted.",
+    "Many happy returns, said the room.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

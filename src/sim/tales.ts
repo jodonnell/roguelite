@@ -81,6 +81,11 @@ const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
 }
 
 const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
+  birthday: [
+    "is nine again today",
+    "sent out the invitations late",
+    "blew out the wrong candles",
+  ],
   brassBand: [
     "can't sneak",
     "is late, but in time",

@@ -28,6 +28,8 @@ export const quirks = {
   given: nothing,
   band: nothing,
   caught: nothing,
+  unwraps: nothing,
+  opened: nothing,
   tramp(event, { dust, shakeBy }) {
     dust(event, { count: 4, speed: 3, size: 17 })
     shakeBy(3)

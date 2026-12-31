@@ -1,4 +1,5 @@
 import type { Direction } from "@/src/sim/body"
+import type { Present } from "./birthday"
 import type { Piece } from "./brassBand"
 import type { Hat } from "./hatLover"
 import type { Listener } from "./jarTalker"
@@ -47,4 +48,6 @@ export type QuirkEvent = Readonly<
   | { type: "quake"; reach: number }
   /** A stone that this shook loose has come down. */
   | { type: "stoneBroke" }
+  /** Somebody touches a present, and a little later it is open. */
+  | { type: "unwraps" | "opened"; holds: Present["holds"] }
 >
