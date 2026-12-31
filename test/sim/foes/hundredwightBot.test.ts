@@ -9,7 +9,7 @@ import { HANDS } from "@/test/tester/hands"
 import { atHim } from "./weighing"
 
 const NAMES = Object.keys(heroes) as HeroName[]
-const TRIES = 6
+const TRIES = 10
 const LONGEST = 120 * STEPS_PER_SECOND
 
 const fight = (hero: HeroName, seed: number) => {

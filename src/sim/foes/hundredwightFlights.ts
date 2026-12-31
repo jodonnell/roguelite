@@ -39,9 +39,9 @@ const GRIPS_HEIGHT = 80
 const MET_HEIGHT = 560
 
 /** Nothing hurts him like his own weight. */
-const FALL_HURTS = 14
-const FALL_HURTS_BY = 0.07
-const MET_HURTS = 26
+const FALL_HURTS = 20
+const FALL_HURTS_BY = 0.1
+const MET_HURTS = 36
 
 /** How high the hero is thrown over a pan that is up, besides how far he has fallen. */
 const FLINGS = 260
@@ -49,7 +49,7 @@ const FLINGS_HIGHEST = 770
 
 const WAVE_SIZE = 56
 const WAVE_SPEED = 10.5
-const WAVE_DAMAGE = 32
+const WAVE_DAMAGE = 36
 
 export const antic = (foe: Foe, run: Run, what: string, y = foe.y) =>
   run.events.push({ type: "antic", foe: foe.kind, what, x: foe.x, y })

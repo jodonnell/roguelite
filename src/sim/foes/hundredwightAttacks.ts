@@ -30,7 +30,7 @@ const OUNCES_APART = 13
 const OUNCE_SIZE = 44
 const OUNCE_FLIGHT = 50
 const OUNCE_PULL = 0.55
-const OUNCE_DAMAGE = 24
+const OUNCE_DAMAGE = 27
 
 const WHIRL_STEPS = 34
 /** How far his ring gets to each side, and how high over his feet it goes round. */
