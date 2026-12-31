@@ -1,5 +1,4 @@
 # Two foes over the roofs
-
 ![The Sockdolager fills itself, blows, and is let go](../shots/foes-part-4/sockdolager.jpg)
 ![Lightning looks for the highest head: a dandelord's, or a sock's](../shots/foes-part-4/rodomontade.jpg)
 
