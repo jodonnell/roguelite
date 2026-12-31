@@ -1,5 +1,6 @@
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { scatterGold } from "@/src/sim/loot"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Choice, Folk, Guest } from "./folk"
@@ -15,6 +16,8 @@ const isBet = (id: string): id is Bet => id in PAYS
 /** A quick room takes so many seconds, and so many more for each foe in it. */
 const QUICK_SECONDS = 8
 const SECONDS_PER_FOE = 5
+/** The time that a wave of foes takes to arrive. */
+const SECONDS_PER_WAVE = 3
 
 /** The bet that is on, as it stands. */
 export type Standing = Readonly<{
@@ -152,12 +155,17 @@ export const eft: Folk = {
   step(run, guest) {
     const { state, counts } = guest
     if (!isBet(state) || run.ending) return
-    const { foes } = run.rooms[run.at]
+    const room = run.rooms[run.at]
+    const { foes, siege } = room
     if (counts.room < 0) {
       const isLords = foes.some(({ kind }) => kindOf(kind).isBoss)
       if (foes.length === 0 || isLords) return
       counts.room = run.at
-      const seconds = QUICK_SECONDS + SECONDS_PER_FOE * foes.length
+      const waves = siege?.waves ?? []
+      const seconds =
+        QUICK_SECONDS +
+        SECONDS_PER_FOE * (foes.length + waves.flat().length) +
+        SECONDS_PER_WAVE * waves.length
       counts.time = seconds * STEPS_PER_SECOND
       counts.left = counts.time
       return
@@ -166,7 +174,7 @@ export const eft: Folk = {
     const isHurt = run.events.some(({ type }) => type === "heroHurt")
     counts.left -= 1
     if (state === "unhurt" && isHurt) settle(run, guest, false)
-    else if (foes.length === 0) settle(run, guest, true)
+    else if (isWon(room)) settle(run, guest, true)
     else if (state === "quick" && counts.left <= 0) settle(run, guest, false)
   },
 }

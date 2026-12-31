@@ -1,4 +1,5 @@
 import { canOpen } from "@/src/sim/finds/offers"
+import { lecternNear } from "@/src/sim/lecterns"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { keepBoons } from "./boons"
@@ -18,7 +19,8 @@ const POKED_STEPS = 100
 /** Whoever the hero is near enough to talk to, if up is for nothing else there. */
 export const guestNear = (run: Run): Guest | undefined => {
   const { hero, at, folk } = run
-  if (!hero.isGrounded || canOpen(run) || standNear(run)) return undefined
+  if (!hero.isGrounded || canOpen(run)) return undefined
+  if (standNear(run) || lecternNear(run)) return undefined
   const isNear = ({ room, x, y }: Guest) =>
     room === at && hero.y === y && Math.abs(hero.x - x) < TALKS_WITHIN
   return folk.guests
