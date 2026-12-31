@@ -151,7 +151,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     if (reach === 0) {
       // Out they go.
       noise(synth, {
-        from: 2600,
+        from: 1500,
         to: 500,
         length: 0.4,
         loud: 0.2,
@@ -159,7 +159,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       })
       return
     }
-    noise(synth, { from: 900, to: 3000, length: 0.12, loud: 0.12 })
+    noise(synth, { from: 900, to: 3000, length: 0.12, loud: 0.24 })
     glow(later(synth, 0.05), pitchOf("D5"), 0.12, 0.5)
   },
   lateClock(synth, reach) {
@@ -181,13 +181,14 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     }
   },
   leftBehindShadow(synth) {
-    noise(synth, { from: 600, to: 2600, length: 0.13, loud: 0.22 })
+    noise(synth, { from: 600, to: 1500, length: 0.13, loud: 0.22 })
     tone(synth, { from: 260, to: 120, length: 0.2, loud: 0.2 })
   },
   librariansShush(synth) {
     noise(synth, {
-      filter: "highpass",
-      from: 3400,
+      from: 1700,
+      to: 1500,
+      q: 0.8,
       attack: 0.05,
       hold: 0.28,
       length: 0.28,
@@ -219,9 +220,9 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       type: "sawtooth",
       from: 210,
       to: 260,
-      cutoff: 900,
+      cutoff: 1300,
       length: 0.18,
-      loud: 0.13,
+      loud: 0.26,
       wobble: { rate: 31, depth: 22 },
     })
   },
@@ -237,8 +238,8 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   quarrelsomeKettle(synth, reach) {
     if (reach === 0) {
       noise(synth, {
-        from: 3000,
-        to: 1700,
+        from: 1900,
+        to: 1300,
         attack: 0.03,
         length: 0.35,
         loud: 0.1,
@@ -246,8 +247,8 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       return
     }
     noise(synth, {
-      from: 2200,
-      to: 4200,
+      from: 1300,
+      to: 2300,
       attack: 0.03,
       length: 0.3,
       loud: 0.13,
@@ -255,7 +256,7 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     tone(synth, { from: 1250, to: 1900, attack: 0.05, length: 0.3, loud: 0.06 })
   },
   sockThunder(synth) {
-    noise(synth, { from: 5200, to: 900, length: 0.08, loud: 0.26, q: 0.5 })
+    noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
   },
   spareTomorrow(synth) {

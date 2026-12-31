@@ -1,3 +1,4 @@
+import { playReady } from "../heroes/ready"
 import { bar, later, noise, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
@@ -32,7 +33,7 @@ export const angler: KnackSounds = {
   // A splash, though there is no water anywhere near.
   crash(synth) {
     tone(synth, { from: 190, to: 52, length: 0.26, loud: 0.5, attack: 0.002 })
-    noise(synth, { from: 1800, to: 420, length: 0.34, loud: 0.4, q: 0.7 })
+    noise(synth, { from: 1200, to: 420, length: 0.34, loud: 0.32, q: 0.7 })
   },
   // It has had enough, and hops off.
   slip(synth) {
@@ -47,13 +48,12 @@ export const angler: KnackSounds = {
   drop: (synth) => tone(synth, { from: 900, to: 300, length: 0.2, loud: 0.14 }),
   // Under, and all sounds go with it.
   dive(synth) {
-    noise(synth, { from: 2400, to: 260, length: 0.3, loud: 0.36, q: 0.7 })
+    noise(synth, { from: 1300, to: 260, length: 0.3, loud: 0.3, q: 0.7 })
     tone(later(synth, 0.05), { from: 260, to: 90, length: 0.25, loud: 0.26 })
   },
   surface(synth) {
     noise(synth, { from: 300, to: 3000, length: 0.3, loud: 0.38, q: 0.7 })
     tone(synth, { from: 110, to: 520, length: 0.2, loud: 0.26 })
   },
-  full: (synth) =>
-    tone(synth, { type: "triangle", from: 200, length: 0.06, loud: 0.14 }),
+  full: (synth) => playReady(synth, "angler"),
 }

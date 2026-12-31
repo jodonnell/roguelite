@@ -1,5 +1,5 @@
 import type { FurnitureName } from "@/src/sim/furniture"
-import { pitchOf } from "./scale"
+import { pitchOf as pitchOfNote } from "./scale"
 import { bell, noise, type Synth, tone, vary } from "./synth"
 
 /*
@@ -9,6 +9,9 @@ import { bell, noise, type Synth, tone, vary } from "./synth"
 
 type Sound = (synth: Synth, id: number) => void
 type Sounds = Partial<Record<FurnitureName, Readonly<Record<string, Sound>>>>
+
+/** Never quite the same twice, but still in tune. */
+const pitchOf = (note: string) => vary(pitchOfNote(note), 0.006)
 
 const STARS = ["A4", "C5", "D5", "E5", "G5", "A5", "C6"] as const
 
@@ -301,7 +304,7 @@ const sounds: Sounds = {
         bent: 0.012,
       })
       bell(synth, {
-        pitch: pitchOf("G#4"),
+        pitch: pitchOf("Ab4"),
         after: 0.02,
         length: 1.8,
         loud: 0.1,
