@@ -20,7 +20,7 @@ const THERE = 40
 /** So often it strays for the same thing. */
 const TIMES = 3
 
-export type Aim = "foes" | "loot" | "props" | "door"
+export type Aim = "foes" | "gift" | "loot" | "props" | "door"
 
 export type Straying = Readonly<{
   /** Whether it doesn't try for this any more, in this room. */

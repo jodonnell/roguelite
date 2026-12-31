@@ -74,7 +74,7 @@ const TURNED_DAMAGE = 2
 export const MOST_TOLLS = 3
 export const TOLL_STEPS = 360
 /** By how many tolls are in it. */
-export const MIGHT = [1, 1.7, 2.3, 3]
+const MIGHT = [1, 1.7, 2.3, 3]
 const MIGHTY_PUSH = 1.6
 const MIGHTY_FREEZE = 10
 const PECKS_STEPS = 30
@@ -100,8 +100,8 @@ const SLIDE = 0.96
 const STOP = 0.8
 const AIR = 0.985
 /** The bell is heavy: it ends a jump, and pulls him down. */
-export const DUCK_RISE = 5
-export const DUCK_WEIGHT = 0.8
+const DUCK_RISE = 5
+const DUCK_WEIGHT = 0.8
 
 const tell = (run: Run, what: string, force: number, at?: Place) => {
   const { x, y, height } = run.hero
