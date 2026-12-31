@@ -8,6 +8,9 @@ import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
+/** The most that a piece of furniture gives away at once, before the hero's share. */
+const MOST_GIVEN = 40
+
 /** Something that must never be so, and since when it is. */
 export type Trouble = Readonly<{ what: string; step: number }>
 
@@ -86,10 +89,6 @@ const COST: Partial<Record<FindName, number>> = {
   tableForOne: TABLE_COST,
 }
 
-/** What a jar or a foe pays here, by the hero's share. */
-const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
-
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is
  * wrong with it.
@@ -105,6 +104,13 @@ export const watch = (run: Run) => {
   const allWeapons = weaponsOf(run)
   let swungFor = 0
   let room = run.at
+
+  /**
+   * What a jar or a foe pays, by the hero's share. The hero may have left the room
+   * in the same step.
+   */
+  const paid = ({ stats, rooms }: Run, gold: number) =>
+    Math.max(1, Math.round(gold * stats.goldShare * rooms[room].riches))
 
   const watchWeapons = () => {
     const { hero, stats, at } = run
@@ -140,6 +146,9 @@ export const watch = (run: Run) => {
       }
     }
     const now = goldOf(run)
+    // Some furniture has gold in it, and says so when it comes out.
+    const gives = run.events.some(({ type }) => type === "furniture")
+    if (gives && now > gold && now <= gold + paid(run, MOST_GIVEN)) gold = now
     if (now !== gold && !hadCards)
       tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now

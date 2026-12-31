@@ -2,6 +2,7 @@ import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { HeroName } from "./heroes"
+import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
 
@@ -78,6 +79,8 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
+    /** What a piece of furniture did, in a word of its own. */
+    | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

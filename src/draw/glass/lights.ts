@@ -55,6 +55,8 @@ export const createLights = () => {
       time: number,
       /** The corner of the screen that they are for. */
       corner: { x: number; y: number },
+      /** What shines from the furniture. */
+      furniture: readonly Light[] = [],
     ): Light[] {
       const { hero, shots } = run
       const middle = hero.y - hero.height / 2
@@ -90,6 +92,7 @@ export const createLights = () => {
           color: look === "firefly" ? SPELL : WARM,
           strength: look === "firefly" ? 1.2 : 0.7,
         })),
+        ...furniture,
         ...nearLamps.map(({ x, y }, i) => ({
           x,
           y,
