@@ -29,8 +29,11 @@ const LONGEST_FREEZE = 60
 const LONGEST_SHOT = 10 * 60
 /** What was thrown is home by then, wherever the hero ran. */
 const LONGEST_THROW = 5 * 60
-/** A swing lasts no longer than this, if it isn't held back. */
-const LONGEST_SWING = 60
+/**
+ * A swing lasts no longer than this, if it isn't held back. The third blow of the
+ * bellguard with a bell clapper lasts longest.
+ */
+const LONGEST_SWING = 70
 /** All the china that two bedsheets smash in a row is over 70 by itself. */
 const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */

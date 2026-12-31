@@ -142,7 +142,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
 /** What has just hurt the hero. */
 const culpritOf = (run: Run, damage: number): string => {
   const box = boxOf(run.hero)
-  const { harm: more } = run.stats
+  const more = run.stats.harm * run.stats.tender
   const isIt = (harm: number) => harmOf(run, harm * more) === damage
   const foe = run.rooms[run.at].foes.find(
     (one) =>

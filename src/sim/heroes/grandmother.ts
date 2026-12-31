@@ -11,7 +11,7 @@ export const grandmother: HeroKind = {
     ...PLAIN_STATS,
     health: 85,
     // She has had worse.
-    harm: 0.9,
+    tender: 0.9,
     speed: 7.5,
     // It just gets her up 3 cells. For more there is her thread.
     jumpSpeed: 20.7,

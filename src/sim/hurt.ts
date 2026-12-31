@@ -111,8 +111,9 @@ export const hurtHero = (
   const isSteady = steadiness > 0 && isSwinging
   const steady = isSteady ? damage * (1 - steadiness) : damage
   // No foe or trap fells a hero who is unhurt, however weak the family begins.
+  const whole = steady * stats.harm * stats.tender
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
-  const softened = softenByCraft(run, Math.min(steady * stats.harm, most))
+  const softened = softenByCraft(run, Math.min(whole, most))
   const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
