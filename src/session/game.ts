@@ -1,6 +1,7 @@
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
+  affordable,
   buy,
   endRun,
   isOpen,
@@ -31,7 +32,13 @@ export type Screen =
       /** How often something was too dear. */
       refusals: number
     }
-  | { name: "run"; run: Run; isPaused: boolean }
+  | {
+      name: "run"
+      run: Run
+      isPaused: boolean
+      /** What was paid for since the last run. */
+      bought: readonly UpgradeName[]
+    }
   | {
       name: "summary"
       run: Run
@@ -78,6 +85,15 @@ const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
+/** The first upgrade that a family is led to: a new move, which is felt at once. */
+const FIRST: UpgradeName = "swallowRibbon"
+const firstOf = (legacy: Legacy) =>
+  legacy.bosses === 0 &&
+  Object.keys(legacy.levels).length === 0 &&
+  affordable(legacy).includes(FIRST)
+    ? FIRST
+    : null
+
 /** Where everything is that can be chosen on the page of upgrades. */
 const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
   ["go", GO_PLACE],
@@ -91,6 +107,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   let screen: Screen = { name: "title" }
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
+  let bought: UpgradeName[] = []
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
@@ -123,7 +140,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       gone: legacy.family.length,
       left: leftOf(legacy),
     })
-    show({ name: "run", run, isPaused: false })
+    show({ name: "run", run, isPaused: false, bought })
+    bought = []
   }
 
   const stepScreen = (
@@ -163,7 +181,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
           const heir = heirs[screen.chosen]
-          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
+          const chosen = firstOf(legacy) ?? "go"
+          show({ name: "upgrades", heir, chosen, refusals: 0 })
         }
         break
       }
@@ -178,8 +197,14 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         }
         if (!isConfirmed) break
         if (screen.chosen === "go") setOut(screen.heir)
-        else if (buy(legacy, screen.chosen)) save()
-        else screen.refusals += 1
+        else {
+          const isFirst = screen.chosen === firstOf(legacy)
+          if (buy(legacy, screen.chosen)) {
+            bought = [...new Set([...bought, screen.chosen])]
+            if (isFirst) screen.chosen = "go"
+            save()
+          } else screen.refusals += 1
+        }
         break
       case "run": {
         const { run } = screen

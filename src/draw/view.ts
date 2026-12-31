@@ -13,6 +13,7 @@ import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
+import { createGiftsView } from "./gifts"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
@@ -73,6 +74,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
+  const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -97,6 +99,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     shots,
     hero,
     sweep,
+    gifts,
     { view: finds.front },
     { view: furniture.front },
     {
@@ -116,6 +119,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
+      gifts.bring(now, screen.bought)
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       camera.step(now)

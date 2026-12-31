@@ -1,7 +1,7 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
-import { createAtlas } from "./pages/atlas"
+import { type Atlas, createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
@@ -17,6 +17,8 @@ import { createUpgradesPage } from "./pages/upgrades"
 
 type Screens = Readonly<{
   view: Container
+  /** The pictures of the upgrades. */
+  atlas: Atlas
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
   draw: (game: Game, seconds: number) => void
@@ -91,6 +93,7 @@ export const createScreens = (hands: Hands): Screens => {
 
   return {
     view,
+    atlas,
     isCovering: () => isCovering,
     draw(game, seconds) {
       const next = hands.menu.page ?? pageOf(game.screen)

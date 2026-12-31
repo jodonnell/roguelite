@@ -296,6 +296,25 @@ describe("the first run of a family", () => {
     turnPage(game)
     expect(game.screen.name).toBe("heirs")
   })
+
+  it("points at a first upgrade that it can pay for, then at the way in", () => {
+    const game = newFamily()
+    die(game)
+    turnPage(game)
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ chosen: "swallowRibbon" })
+    press(game, "confirm")
+    expect(game.legacy.levels).toEqual({ swallowRibbon: 1 })
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
+    press(game, "confirm")
+    // It is seen at once what was bought, and only then.
+    expect(game.screen).toMatchObject({ bought: ["swallowRibbon"] })
+    expect(runOf(game).stats.dashes).toBeGreaterThan(0)
+    die(game)
+    turnPage(game)
+    toRun(game)
+    expect(game.screen).toMatchObject({ bought: [] })
+  })
 })
 
 describe("the save", () => {
