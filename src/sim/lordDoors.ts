@@ -10,6 +10,8 @@ import { NO_INPUT } from "./input"
 import type { Room, Run } from "./state"
 import { calmBefore, isOnThreshold, rowsFor, sillOf } from "./threshold"
 
+export { sillOf }
+
 /*
  * The great doors: each lord has one before its hall, shut, and nobody gets through but
  * by the key that takes things up. Where one can be is in `threshold.ts`, and `castle.ts`
@@ -74,6 +76,10 @@ export const hangDoors = (
     rooms[room].threshold = calmBefore(door)
     rooms[room].pieces = rooms[room].pieces.filter(
       (piece) => !isOnThreshold(rooms[room], piece),
+    )
+    // Jars there would only hide it.
+    rooms[room].props = rooms[room].props.filter(
+      (prop) => !isOnThreshold(rooms[room], prop),
     )
     rooms[room].painted = { grid: grid.map((cells) => [...cells]), doors }
     for (const [column, row] of cellsOf(door.box)) grid[row][column] = "solid"

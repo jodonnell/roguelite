@@ -31,6 +31,7 @@ import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
 import { createMoonriseView } from "./moonrise"
 import { createLeavesView } from "./leaves"
+import { createLordDoorsView } from "./lordDoors"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
@@ -142,6 +143,7 @@ export const createView = (
     { view: room.middle },
     lessons,
     createDeeperView(),
+    createLordDoorsView(),
     createExitsView(),
     laundry,
     { view: moonrise.back },

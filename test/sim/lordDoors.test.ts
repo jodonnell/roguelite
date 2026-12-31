@@ -104,7 +104,7 @@ describe("the way into the hall of a lord", () => {
       })
       expect(run.lordDoors.length).toBeGreaterThan(0)
       for (const { room } of run.lordDoors) {
-        const { foes, stands, lecterns, pieces } = run.rooms[room]
+        const { foes, stands, lecterns, pieces, props } = run.rooms[room]
         const { gear, finds, folk } = run
         const here = [gear.lying, folk.guests, finds.seller ?? []]
           .flat()
@@ -112,7 +112,13 @@ describe("the way into the hall of a lord", () => {
         for (const { homeX: x, homeY: y } of foes) {
           expect(isOnThreshold(run.rooms[room], { x, y })).toBe(false)
         }
-        for (const thing of [...stands, ...lecterns, ...pieces, ...here]) {
+        for (const thing of [
+          ...stands,
+          ...lecterns,
+          ...pieces,
+          ...props,
+          ...here,
+        ]) {
           expect(isOnThreshold(run.rooms[room], thing)).toBe(false)
         }
       }

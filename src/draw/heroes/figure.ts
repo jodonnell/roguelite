@@ -1,3 +1,4 @@
+import { isGoingIn } from "@/src/sim/lordDoors"
 import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
@@ -967,6 +968,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       parts.show(weaponStateOf(run))
       const isSafe =
         hero.safeSteps > 0 &&
+        !isGoingIn(run) &&
         !ending &&
         hero.move !== "hurt" &&
         !(run.odd.bow && run.odd.bow.steps > 0)
