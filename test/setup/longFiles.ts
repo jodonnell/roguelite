@@ -6,11 +6,15 @@
  * Add one only for tests that find what no quick one does.
  */
 const LONG_FILES: Readonly<Record<string, number>> = {
-  "test/sim/foes/duetBot.test.ts": 24,
+  "test/sim/foes/duetBot.test.ts": 7,
+  "test/sim/foes/duetHarder.test.ts": 14,
+  "test/sim/knacks/siege.test.ts": 11,
   "test/sim/rooms/rooms1.test.ts": 14,
   "test/sim/rooms/rooms2.test.ts": 14,
   "test/sim/rooms/rooms3.test.ts": 16,
   "test/sim/rooms/rooms4.test.ts": 14,
+  "test/draw/glass/room.test.ts": 11,
+  "test/tester/furnished.test.ts": 6,
   "test/tester/soak1.test.ts": 20,
   "test/tester/soak2.test.ts": 14,
   "test/tester/soak3.test.ts": 17,

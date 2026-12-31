@@ -287,16 +287,13 @@ const entrances = (name: string, plan: Plan, by: number) =>
     return { hero: run.hero, foes: run.rooms[room].foes }
   })
 
-/** A large room takes a few seconds to go through, and more on a busy computer. */
-const SLOW_TEST = { timeout: 30_000 }
-
 /** A room takes a while, so each of this many files tests its share of them. */
 const FILES = 4
 
 /** Tests the rooms that are for this file, from 0 on. The files run at once. */
 export const testRooms = (file: number) => {
   const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
-  describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
+  describe.each(templates)("the room %s", (name, template) => {
     const plan = openPlan(template)
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
