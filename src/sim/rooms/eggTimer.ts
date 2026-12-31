@@ -7,6 +7,7 @@ export const eggTimer: RoomTemplate = {
   tale: "The cook turned it over, and was called away before the egg was done.",
   furniture: {
     1: "sand",
+    2: "dinnerGong",
   },
   picture: String.raw`
 ##############TTTT##############
@@ -24,7 +25,7 @@ L..o.......----------.......o..R
 #####......----------......#####
 #####-----b.........b.-----#####
 #####......................#####
-#####...o..............o...#####
+#####...o..2...........o...#####
 ##############----##############
 ##############BBBB##############
 `,

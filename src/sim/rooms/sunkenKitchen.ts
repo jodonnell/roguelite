@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** Doors high up on both sides of a deep basin. */
 export const sunkenKitchen: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "dinnerGong" },
   picture: `
 ######################TTTT######
 #..............................#
@@ -10,7 +11,7 @@ export const sunkenKitchen: RoomTemplate = {
 #..............................#
 #....................------....#
 #..............................#
-L..............................R
+L..............1...............R
 L............-----.............R
 L..o........................o..R
 ######....................######

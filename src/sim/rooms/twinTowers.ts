@@ -2,6 +2,7 @@ import type { RoomTemplate } from "./template"
 
 export const twinTowers: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "flatIron" },
   picture: `
 ##############TTTT##############
 #..............................#
@@ -18,7 +19,7 @@ export const twinTowers: RoomTemplate = {
 #..............................#
 L....----..............----....R
 L..............................R
-L.......c..o....##....o.c......R
+L.......c..o.1..##....o.c......R
 ################################
 ################################
 `,
