@@ -7,10 +7,15 @@ import type { HeroGlass } from "./figure"
 import { gemArm, gemLeg } from "./limbs"
 import { type Change, fallenWith, hold, type Moves } from "./moves"
 
-const HOOD: Gem = { ramp: RAMPS.sapphire, heart: [14, -60, 66, 0.4], bevel: 6 }
+const HOOD: Gem = {
+  ramp: RAMPS.sapphire,
+  light: 0.6,
+  heart: [14, -60, 66, 0.4],
+  bevel: 6,
+}
 /** Black feathers shine green when light falls on them. */
-const SHEEN: Gem = { ramp: RAMPS.peacock, light: 0.44, bevel: 4 }
-const DEEP: Gem = { ramp: RAMPS.sapphire, light: 0.4, bevel: 5 }
+const SHEEN: Gem = { ramp: RAMPS.peacock, light: 0.52, bevel: 4 }
+const DEEP: Gem = { ramp: RAMPS.sapphire, light: 0.48, bevel: 5 }
 const WHITE: Gem = { ramp: RAMPS.moon, light: 0.66, bevel: 4 }
 const GOLD: Gem = { ramp: RAMPS.gold, bevel: 3, isPlain: true }
 const GLOVE: Gem = {
@@ -282,7 +287,7 @@ const knife: Glass = [
       18, -9, 44, -7, 72, -13, 96, -26, 114, -30, 104, -8, 84, 8, 54, 15, 18,
       10,
     ],
-    { ...WHITE, bevel: 6, shine: 1.3 },
+    { ...WHITE, bevel: 6, shine: 1.3, spark: [98, -22] },
     { cut: (x) => (x < 62 ? 0 : 1) },
   ),
   gem([10, -18, 21, -17, 21, 18, 10, 18], GOLD, { isSharp: true, outer: 4 }),
@@ -409,5 +414,5 @@ export const magpie: HeroGlass = {
   farWeapon: knife,
   weaponLength: 112,
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
-  ownColors: ["#3683e6", "#e8f4ff", "#22b6b4", "#ffd35a"],
+  ownColors: ["#3683e6", "#22b6b4", "#ffd35a", "#e8f4ff"],
 }

@@ -29,7 +29,7 @@ export const stare = (
   { at, across: a, down: b, ramp = RAMPS.amber, rage = ramp, calm }: Eyes,
   mood: Stare,
 ): Glass =>
-  at.map(([x, y], i): Shape => {
+  at.flatMap(([x, y], i): Shape | Shape[] => {
     /** Away from the other eye. */
     const out = i === 0 && at.length > 1 ? -1 : 1
     const place = (points: readonly number[]) =>
@@ -41,22 +41,28 @@ export const stare = (
         if (calm === "sly") {
           return gem(
             place([
-              -1.1, -0.1, -0.2, -0.42, 1.25, -0.75, 1, 0.35, 0.1, 0.85, -0.8,
-              0.55,
+              -1.05, -0.35, 0, -0.5, 1.15, -0.45, 1.1, 0.25, 0.25, 0.95, -0.75,
+              0.6,
             ]),
             glow,
             lead,
           )
         }
         if (calm === "lash") {
-          return gem(
-            place([
-              -0.95, 0, -0.65, -0.8, 0, -1, 0.7, -0.85, 1.55, -1, 1.1, -0.2,
-              0.75, 0.75, 0, 1.05, -0.7, 0.8,
-            ]),
-            glow,
-            lead,
-          )
+          return [
+            gem(place([0.55, -0.85, 1.95, -1.3, 1.05, -0.1]), glow, {
+              outer: 1,
+              isSharp: true,
+            }),
+            gem(
+              place([
+                -0.95, 0.05, -0.72, -0.7, 0, -1, 0.75, -0.75, 1, 0.05, 0.75,
+                0.7, 0, 1, -0.72, 0.72,
+              ]),
+              glow,
+              lead,
+            ),
+          ]
         }
         return gem(
           place([
@@ -72,7 +78,7 @@ export const stare = (
             -1.2, 0, -0.85, -0.85, 0, -1.25, 0.85, -0.85, 1.2, 0, 0.85, 0.85, 0,
             1.25, -0.85, 0.85,
           ]),
-          { ...glow, ramp: rage, light: 1.05 },
+          { ...glow, ramp: rage, light: 0.72 },
           lead,
         )
       case "fierce":

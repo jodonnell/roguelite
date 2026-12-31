@@ -19,15 +19,20 @@ const CHIN: Gem = {
   heart: [36, 0, 30, 0.35],
 }
 const SKIN: Gem = { ramp: RAMPS.flesh, style: "dome", isPlain: true }
-const HAIR: Gem = { ramp: RAMPS.dusk, light: 0.42, bevel: 5, isPlain: true }
+const HAIR: Gem = { ramp: RAMPS.dusk, light: 0.52, bevel: 5, isPlain: true }
 /** The bell of the flower: dark at its tip, and bright where it opens. */
 const BELL: Gem = { ramp: RAMPS.amethyst, heart: [8, -24, 74, 0.52], bevel: 6 }
 const LIP: Gem = { ramp: RAMPS.petal, light: 0.56, bevel: 5 }
 const SPOT: Gem = { ramp: RAMPS.petal, style: "dome", light: 0.7 }
 const GOLD: Gem = { ramp: RAMPS.gold, bevel: 2.5, isPlain: true }
-const DRESS: Gem = { ramp: RAMPS.plum, bevel: 5, heart: [4, -26, 40, 0.4] }
+const DRESS: Gem = {
+  ramp: RAMPS.plum,
+  light: 0.62,
+  bevel: 5,
+  heart: [4, -26, 40, 0.4],
+}
 const HEM: Gem = { ramp: RAMPS.petal, light: 0.42, bevel: 4 }
-const SLEEVE: Gem = { ramp: RAMPS.plum, light: 0.66, bevel: 5 }
+const SLEEVE: Gem = { ramp: RAMPS.plum, light: 0.74, bevel: 5 }
 const WOOD: Gem = { ramp: RAMPS.smoke, light: 0.6, bevel: 3, isPlain: true }
 const BOOT: Gem = { ramp: RAMPS.dusk, light: 0.4, bevel: 4, isPlain: true }
 const FIREFLIES: Gem = {
@@ -35,7 +40,8 @@ const FIREFLIES: Gem = {
   style: "brilliant",
   bevel: 5,
   shine: 0.8,
-  glow: 1.3,
+  glow: 1.8,
+  spark: [86, 24],
 }
 
 const spot = (x: number, y: number, size: number) =>
@@ -46,7 +52,7 @@ const EYES = {
     [-11, 0],
     [11, 0],
   ],
-  across: 6.5,
+  across: 7,
   down: 9.5,
   ramp: RAMPS.peridot,
   calm: "lash",

@@ -5,7 +5,7 @@ export const RAMPS = {
   /** Old bronze that was polished: yellow, and not orange. */
   brass: ["#62330a", "#c6841a", "#f9c33a", "#fff3b6"],
   topaz: ["#6b2f0c", "#cf7d1f", "#ffb93e", "#fff0b4"],
-  bronze: ["#452a0c", "#94641a", "#d9a02e", "#ffeca0"],
+  bronze: ["#4a2209", "#a8641a", "#e6a032", "#ffeaa4"],
   gold: ["#8a4710", "#e39a24", "#ffd35a", "#fffbd8"],
   emerald: ["#053640", "#0d7d7c", "#2cc0ae", "#c0ffe8"],
   verdigris: ["#0b3f46", "#1f8f86", "#58d8b8", "#d8fff0"],
@@ -42,6 +42,6 @@ export const lit = (ramp: Gem["ramp"], light = 0.95): Gem => ({
   round: 0.2,
   light,
   shine: 0.2,
-  glow: 0.75,
+  glow: 1.6,
   isPlain: true,
 })

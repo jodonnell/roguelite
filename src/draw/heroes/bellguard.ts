@@ -8,6 +8,7 @@ import { gemArm, gemLeg } from "./limbs"
 const HELM: Gem = {
   ramp: RAMPS.brass,
   heart: [16, -66, 72, 0.32],
+  spark: [-10, -90],
   bevel: 5,
   isPlain: true,
 }
@@ -27,6 +28,7 @@ const STEEL: Gem = {
   light: 0.62,
   bevel: 5,
   shine: 1.3,
+  spark: [140, -8],
   isPlain: true,
 }
 

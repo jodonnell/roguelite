@@ -7,7 +7,12 @@ import { HOLLOW, lit, RAMPS } from "../glass/stones"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 
-const BRONZE: Gem = { ramp: RAMPS.brass, heart: [10, -96, 84, 0.5], bevel: 9 }
+const BRONZE: Gem = {
+  ramp: RAMPS.brass,
+  heart: [10, -96, 84, 0.5],
+  spark: [-50, -128],
+  bevel: 9,
+}
 const LIP: Gem = { ramp: RAMPS.brass, light: 0.52, bevel: 6 }
 /** Rain has turned one band of it green. */
 const GREEN: Gem = { ramp: RAMPS.verdigris, light: 0.5, bevel: 5 }
@@ -136,7 +141,7 @@ const pincer: Glass = [
 const eye = () => {
   const look = (mood: Stare): Glass => [
     gem(ellipse(0, 0, 20, 21, 16), HOLLOW, { outer: 6 }),
-    ...stare({ at: [[4, 0]], across: 10.5, down: 11.5, rage: RAGE }, mood),
+    ...stare({ at: [[4, 0]], across: 13, down: 14, rage: RAGE }, mood),
   ]
   return {
     idle: look("calm"),

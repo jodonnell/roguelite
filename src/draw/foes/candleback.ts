@@ -26,7 +26,7 @@ const PANE: Gem = {
   glow: 0.4,
 }
 const HEAD: Gem = { ramp: RAMPS.amethyst, light: 0.42, bevel: 7 }
-const HORN: Gem = { ramp: RAMPS.topaz, light: 0.62, bevel: 6 }
+const HORN: Gem = { spark: [68, -66], ramp: RAMPS.topaz, light: 0.62, bevel: 6 }
 const JAW: Gem = { ramp: RAMPS.pearl, light: 0.5, bevel: 5 }
 const LEG: Gem = { ramp: RAMPS.amethyst, light: 0.34, bevel: 5 }
 const FLAME = "#ffa92e"
@@ -81,8 +81,8 @@ const eyes = (mood: Stare) =>
         [37, -9],
         [60, -9],
       ],
-      across: 8.5,
-      down: 9.5,
+      across: 9.5,
+      down: 10.5,
       rage: RAGE,
     },
     mood,
