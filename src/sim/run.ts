@@ -26,7 +26,7 @@ import {
 import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
-import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
+import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
@@ -216,7 +216,8 @@ export const startRun = ({
   const lordDoors = hangDoors(castle, inside, met)
   for (const room of inside) replaceClosed(keeper, room, almanac)
   for (const door of lordDoors) clearThreshold(inside[door.room], door)
-  if (isFirst) for (const room of inside) thinOut(room, MOST_AT_FIRST)
+  if (gone <= THINNED && part === 0)
+    for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }

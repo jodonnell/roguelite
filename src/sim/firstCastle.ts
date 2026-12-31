@@ -29,6 +29,11 @@ export const FIRST_CASTLE: readonly Spot[] = [
 
 /** No room of it has more foes than this. */
 export const MOST_AT_FIRST = 4
+/**
+ * So is it for the heir after this one. But there some come along, which don't yet in the
+ * first castle, and so it is a step up all the same.
+ */
+export const THINNED = 1
 
 /** Whoever stood nearest to the gate. */
 export const FIRST_HEIR: Heir = {
