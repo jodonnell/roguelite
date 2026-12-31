@@ -36,6 +36,10 @@ import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
 import { starRoof } from "./starRoof"
 import { carpBank } from "./carpBank"
+import { backOfPictures } from "./backOfPictures"
+import { quiltHills } from "./quiltHills"
+import { leaveOne } from "./leaveOne"
+import { thirteenth } from "./thirteenth"
 import { stillKitchen } from "./stillKitchen"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { theHem } from "./theHem"
@@ -117,6 +121,10 @@ export const rooms = {
   splitPantry,
   starRoof,
   carpBank,
+  backOfPictures,
+  quiltHills,
+  leaveOne,
+  thirteenth,
   stillKitchen,
   sunkenKitchen,
   theHem,

@@ -32,6 +32,36 @@ const goesIn: Sound = (synth) => {
   }
 }
 
+/** Wood on wood, some time from now. */
+const knock = (synth: Synth, pitch: number, loud: number, after = 0) => {
+  const from = vary(pitch, 0.04)
+  tone(synth, {
+    type: "triangle",
+    from,
+    to: from * 0.7,
+    after,
+    length: 0.09,
+    loud,
+  })
+  noise(synth, { from: pitch * 5, after, length: 0.025, loud: loud * 0.4 })
+}
+
+/** In, and out again through a mustache. */
+const snore = (synth: Synth) => {
+  const nose = { type: "sawtooth", cutoff: 420, attack: 0.25 } as const
+  const wobble = { rate: 24, depth: 20 }
+  tone(synth, { ...nose, from: 74, to: 104, wobble, length: 0.7, loud: 0.16 })
+  noise(synth, {
+    from: 1500,
+    to: 700,
+    q: 2,
+    after: 1.1,
+    attack: 0.2,
+    length: 0.6,
+    loud: 0.06,
+  })
+}
+
 const sounds: Sounds = {
   coldHearth: {
     takes: goesIn,
@@ -79,6 +109,193 @@ const sounds: Sounds = {
           loud: 0.13,
         })
       }
+    },
+  },
+  crookedPicture: {
+    takes: goesIn,
+    slips(synth) {
+      noise(synth, { from: 700, to: 2400, q: 1.6, length: 0.3, loud: 0.16 })
+      knock(synth, 210, 0.3, 0.26)
+      knock(synth, 170, 0.16, 0.44)
+    },
+    swings: (synth) => knock(synth, 230, 0.2),
+  },
+  eyePortrait: {
+    // Straight through, and somebody far off has an opinion about it.
+    pokes(synth) {
+      noise(synth, { from: 1800, to: 500, q: 0.8, length: 0.1, loud: 0.22 })
+      const cry = { type: "sawtooth", cutoff: 900, attack: 0.02 } as const
+      tone(synth, {
+        ...cry,
+        from: 330,
+        to: 560,
+        after: 0.16,
+        length: 0.16,
+        loud: 0.1,
+      })
+      tone(synth, {
+        ...cry,
+        from: 540,
+        to: 210,
+        after: 0.32,
+        length: 0.4,
+        loud: 0.1,
+      })
+    },
+    nobody(synth) {
+      noise(synth, { from: 1800, to: 500, q: 0.8, length: 0.1, loud: 0.2 })
+      bell(synth, { pitch: 1400, after: 0.14, length: 0.3, loud: 0.07 })
+    },
+  },
+  warmBed: {
+    takes: goesIn,
+    creaks(synth) {
+      tone(synth, {
+        type: "triangle",
+        from: 260,
+        to: 330,
+        length: 0.12,
+        loud: 0.12,
+      })
+      tone(synth, {
+        type: "triangle",
+        from: 350,
+        to: 290,
+        after: 0.1,
+        length: 0.14,
+        loud: 0.1,
+      })
+    },
+  },
+  soundSleeper: {
+    listens(synth) {
+      // The snore breaks off in the middle.
+      const nose = {
+        type: "sawtooth",
+        cutoff: 520,
+        wobble: { rate: 26, depth: 24 },
+      } as const
+      tone(synth, {
+        ...nose,
+        from: 86,
+        to: 128,
+        attack: 0.1,
+        length: 0.4,
+        loud: 0.3,
+      })
+      tone(synth, { from: 380, to: 520, after: 0.62, length: 0.2, loud: 0.1 })
+    },
+    snores: (synth) => snore(synth),
+    turns(synth) {
+      noise(synth, {
+        from: 260,
+        to: 1300,
+        q: 0.7,
+        attack: 0.25,
+        length: 0.7,
+        loud: 0.3,
+      })
+      tone(synth, {
+        type: "sawtooth",
+        cutoff: 480,
+        from: 150,
+        to: 82,
+        attack: 0.05,
+        length: 0.7,
+        loud: 0.24,
+      })
+    },
+  },
+  nightstand: {
+    drops(synth) {
+      for (const [i, note] of (["A5", "E5", "C6"] as const).entries()) {
+        tone(synth, {
+          from: pitchOf(note) * 0.8,
+          to: pitchOf(note),
+          after: i * 0.12,
+          length: 0.3,
+          loud: 0.11,
+        })
+      }
+    },
+  },
+  looseSlab: {
+    takes: goesIn,
+    wobbles(synth) {
+      knock(synth, 120, 0.42)
+      knock(synth, 160, 0.24, 0.12)
+      knock(synth, 150, 0.12, 0.22)
+      tone(synth, { from: 90, to: 60, after: 0.05, length: 0.6, loud: 0.12 })
+    },
+  },
+  honestBox: {
+    opens(synth) {
+      tone(synth, {
+        type: "triangle",
+        from: 190,
+        to: 300,
+        attack: 0.05,
+        length: 0.3,
+        loud: 0.14,
+      })
+      bell(synth, { pitch: pitchOf("D5"), after: 0.2, length: 0.9, loud: 0.1 })
+    },
+    keeps(synth) {
+      knock(synth, 150, 0.36)
+      bell(synth, { pitch: pitchOf("A5"), after: 0.1, length: 0.8, loud: 0.1 })
+    },
+    sighs(synth) {
+      noise(synth, {
+        from: 900,
+        to: 300,
+        q: 1,
+        attack: 0.1,
+        length: 0.5,
+        loud: 0.12,
+      })
+      knock(synth, 150, 0.24, 0.4)
+    },
+  },
+  stoppedClock: {
+    takes: goesIn,
+    ticks(synth) {
+      knock(synth, 760, 0.24)
+      knock(synth, 560, 0.2, 0.12)
+      bell(synth, { pitch: pitchOf("G4"), after: 0.12, length: 0.8, loud: 0.1 })
+    },
+    rattles(synth) {
+      for (const i of [0, 1, 2]) knock(synth, vary(640, 0.2), 0.14, i * 0.06)
+    },
+    strikes(synth) {
+      // The bell of an hour that isn't there
+      bell(synth, {
+        pitch: pitchOf("D4"),
+        length: 2.4,
+        loud: 0.24,
+        bent: 0.012,
+      })
+      bell(synth, {
+        pitch: pitchOf("G#4"),
+        after: 0.02,
+        length: 1.8,
+        loud: 0.1,
+      })
+    },
+  },
+  lastingHour: {
+    ticks(synth) {
+      knock(synth, 900, 0.12)
+      knock(synth, 640, 0.09, 0.09)
+    },
+    over(synth) {
+      bell(synth, { pitch: pitchOf("D4"), length: 1.8, loud: 0.2 })
+      noise(synth, {
+        from: 400,
+        to: 2600,
+        attack: 0.3,
+        length: 0.5,
+        loud: 0.16,
+      })
     },
   },
   sleepingStar: {

@@ -47,6 +47,10 @@ import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { starRoof } from "./starRoof"
 import { carpBank } from "./carpBank"
+import { backOfPictures } from "./backOfPictures"
+import { quiltHills } from "./quiltHills"
+import { leaveOne } from "./leaveOne"
+import { thirteenth } from "./thirteenth"
 import { stillKitchen } from "./stillKitchen"
 import { splitPantry } from "./splitPantry"
 import { threeLofts } from "./threeLofts"
@@ -110,6 +114,10 @@ export const characters: Partial<Record<RoomName, Character>> = {
   spikeWell,
   starRoof,
   carpBank,
+  backOfPictures,
+  quiltHills,
+  leaveOne,
+  thirteenth,
   stillKitchen,
   splitPantry,
   sunkenKitchen,

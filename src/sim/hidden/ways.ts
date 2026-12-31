@@ -29,4 +29,33 @@ export const hiddenRooms: Readonly<Record<HiddenName, HiddenRoom>> = {
     aside: 2,
     over: 4,
   },
+  backOfPictures: {
+    sign: "A picture that hangs crooked, with light at one edge that isn't the lamp's.",
+    answer:
+      "Strike it. It slips aside, and one can jump into the hole behind it.",
+    way: "crookedPicture",
+    aside: 2,
+    over: 6,
+  },
+  quiltHills: {
+    sign: "A bed with nobody in it, whose quilt breathes.",
+    answer: "Stand on it, and do nothing at all until it has swallowed you.",
+    way: "warmBed",
+    aside: 2,
+    over: 5,
+  },
+  leaveOne: {
+    sign: "A slab that sticks out of the floor, and wobbles over some light.",
+    answer: "Jump on it three times, or plunge onto it once.",
+    way: "looseSlab",
+    aside: 2,
+    over: 5,
+  },
+  thirteenth: {
+    sign: "A clock that has stopped, with thirteen hours on its face.",
+    answer: "Strike it on, hour by hour, until it is thirteen.",
+    way: "stoppedClock",
+    aside: 1,
+    over: 6,
+  },
 }

@@ -23,7 +23,7 @@ describe("hidden rooms", () => {
       expect(hidden.length).toBeLessThanOrEqual(2)
     }
     const found = castles.filter(({ hidden }) => hidden.ways.length > 0)
-    expect(found.length).toBeGreaterThan(castles.length * 0.7)
+    expect(found.length).toBeGreaterThan(castles.length * 0.9)
   })
 
   it("aren't in the castle of the first heir, or where nobody learns of them", () => {

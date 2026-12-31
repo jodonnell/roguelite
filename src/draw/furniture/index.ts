@@ -82,9 +82,33 @@ import { sleepingStar } from "./sleepingStar"
 import { smokingChimney } from "./smokingChimney"
 import { deepBasin } from "./deepBasin"
 import { oldCarp } from "./oldCarp"
+import { crookedPicture } from "./crookedPicture"
+import { eyePortrait } from "./eyePortrait"
+import { warmBed } from "./warmBed"
+import { quiltBreath } from "./quiltBreath"
+import { soundSleeper } from "./soundSleeper"
+import { nightstand } from "./soundSleeper"
+import { looseSlab } from "./looseSlab"
+import { honestBox } from "./honestBox"
+import { stoppedClock } from "./stoppedClock"
+import { lastingHour } from "./lastingHour"
+import { stillThing } from "./lastingHour"
+import { stillCoin } from "./lastingHour"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  stillCoin,
+  stillThing,
+  lastingHour,
+  stoppedClock,
+  honestBox,
+  looseSlab,
+  nightstand,
+  soundSleeper,
+  quiltBreath,
+  warmBed,
+  eyePortrait,
+  crookedPicture,
   oldCarp,
   deepBasin,
   coldHearth,

@@ -21,7 +21,16 @@ export type Hidden = {
   /** What the carp has kept from an heir before this one. */
   owed: number
   /** The way that the hero goes in now, from where, and for how many steps. */
-  going: { way: number; steps: number; x: number; y: number } | null
+  going: {
+    way: number
+    steps: number
+    x: number
+    y: number
+    /** It goes back to where it came from instead. */
+    isBack?: boolean
+  } | null
+  /** Rooms that somebody looks into from behind the pictures. */
+  stares: readonly number[] | null
 }
 
 export const createHidden = (lore: Lore | undefined): Hidden => ({
@@ -29,6 +38,7 @@ export const createHidden = (lore: Lore | undefined): Hidden => ({
   lore: lore ? copyLore(lore) : null,
   owed: lore?.deposit ?? 0,
   going: null,
+  stares: null,
 })
 
 /** The way by which one has come into the room that the hero is in. */

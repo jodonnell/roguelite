@@ -25,6 +25,14 @@ export const goIn = (
   tell(run, piece as Piece, "takes")
 }
 
+/** Ends a visit: the hero finds itself back at the way in, none the worse for it. */
+export const goBack = (run: Run) => {
+  const { hidden, hero, at } = run
+  const way = hidden.ways.findIndex(({ to }) => to === at)
+  if (hidden.going || run.ending || way < 0) return
+  hidden.going = { way, steps: 0, x: hero.x, y: hero.y, isBack: true }
+}
+
 /** Where one comes in: the only @ of its picture. */
 const arrivalIn = ({ kind }: HiddenWay): Place => {
   const mark = planOf(kind).marks.find((one) => one.mark === "@")
@@ -61,5 +69,11 @@ export const stepHidden = (run: Run) => {
   hero.safeSteps = Math.max(hero.safeSteps, 2)
   if (going.steps < GOING_STEPS) return
   hidden.going = null
-  arrive(run, hidden.ways[going.way])
+  const way = hidden.ways[going.way]
+  if (!going.isBack) {
+    arrive(run, way)
+    return
+  }
+  const piece = run.rooms[way.room].pieces.find(({ id }) => id === way.piece)
+  if (piece) enterRoom(run, way.room, { x: piece.x, y: piece.y })
 }
