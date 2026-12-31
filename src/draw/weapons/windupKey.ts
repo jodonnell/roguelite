@@ -10,13 +10,13 @@ const BRASS = { deep: "#7a3048", high: "#fff0a0" }
 const LIGHT = ["#e8fbff", "#7accf4", "#ffd87a"]
 const SPARKS = ["#ffd87a", "#fff0c0", "#7accf4"]
 /** Where its wings are. */
-const WINGS = 126
+const WINGS = 132
 
 /** For a toy as large as a house. Nobody has found that yet. */
 export const windupKey: WeaponLook = {
   glass: [
     {
-      points: box(-34, -8, 160, 16),
+      points: box(-34, -8, 166, 16),
       colors: ["#e0a038"],
       isSharp: true,
       light: 1.08,
@@ -42,7 +42,7 @@ export const windupKey: WeaponLook = {
       },
     },
     {
-      points: box(84, -13, 12, 26),
+      points: box(90, -13, 12, 26),
       colors: ["#c07a34"],
       isSharp: true,
       outer: 4,
@@ -50,7 +50,7 @@ export const windupKey: WeaponLook = {
     },
     ...wingsAt(WINGS),
   ],
-  length: 152,
+  length: 158,
   bladeLight: LIGHT,
   isInFront: true,
   swings: [
