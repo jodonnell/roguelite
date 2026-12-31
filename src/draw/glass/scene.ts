@@ -413,7 +413,8 @@ export const createScene = () => {
           ...Object.values(farMeshes).map(({ shader }) => shader as Shader),
         ]
         for (const { resources } of shaders) resources.uAir = air
-        last.destroy()
+        // Shaders of rooms that are gone still know it, so it isn't destroyed.
+        last.unload()
       }
       panes.resource = alight.panes
       air.resource = alight.air

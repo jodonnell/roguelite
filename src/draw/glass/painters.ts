@@ -28,12 +28,26 @@ const MOST_WORKERS = Math.max(
 const MOST_TRIES = 2
 
 /** The same for plans that look the same. */
-export const keyOf = ({ grid, leaves, seed, window, mood }: RoomPlan): string =>
+export const keyOf = ({
+  grid,
+  leaves,
+  ways,
+  seed,
+  window,
+  mood,
+}: RoomPlan): string =>
   [
     window,
     seed,
     mood,
     leaves.map(({ column, row, length }) => [column, row, length]),
+    ways.map(({ side, box, to, isShut }) => [
+      side,
+      box.left,
+      box.top,
+      to,
+      isShut,
+    ]),
     ...grid.map((cells) => cells.join(" ")),
   ].join("\n")
 

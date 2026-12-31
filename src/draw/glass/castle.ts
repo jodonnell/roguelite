@@ -80,7 +80,8 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const isLast = room === run.castle.boss
   // The doors of the last room are shut as soon as the hero is in it.
   const { picture } = rooms[run.castle.rooms[room].template]
-  const willShut = room !== run.at && isBossRoom(run, room)
+  const isShut = isBossRoom(run, room)
+  const willShut = room !== run.at && isShut
   const plan = readPicture(picture)
   return {
     grid: lasting(willShut ? gridWith(plan, []) : run.rooms[room].grid),
@@ -88,6 +89,12 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
       column,
       row,
       length,
+    })),
+    ways: run.rooms[room].doors.map(({ side, box }, i) => ({
+      side,
+      box,
+      to: moodOf(run, seed, run.castle.rooms[room].exits[i].to),
+      isShut,
     })),
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,

@@ -15,6 +15,7 @@ import {
   type Chain,
   cutRoom,
   type Lamp,
+  type Lantern,
   type RoomGlass,
   type RoomPlan,
 } from "./room"
@@ -61,6 +62,7 @@ export type RoomFrame = LitGlass &
     window: Place
     lamps: readonly Lamp[]
     chains: readonly Chain[]
+    lanterns: readonly Lantern[]
   }>
 
 /** The rest lets less of the light on. Rounded as it is in `clear`. */
@@ -203,7 +205,7 @@ export const paintFrame = (plan: RoomPlan): RoomFrame => {
       ...toRoom(name, size, pane.x, pane.y),
     })),
   )
-  const { sun, window, lamps, chains } = glass
+  const { sun, window, lamps, chains, lanterns } = glass
   return {
     ...describePanes({ list }),
     ...findRoomShine(layout, airColumns),
@@ -213,6 +215,7 @@ export const paintFrame = (plan: RoomPlan): RoomFrame => {
     window,
     lamps,
     chains,
+    lanterns,
   }
 }
 

@@ -6,6 +6,7 @@ const jobFor = (seed: number): Job => {
   const plan: RoomPlan = {
     grid: [["empty"]],
     leaves: [],
+    ways: [],
     seed,
     window: "bellTree",
     mood: "night",

@@ -21,6 +21,7 @@ const moodNames = Object.keys(moods) as MoodName[]
 const planFor = (picture: string, i = 0): RoomPlan => ({
   grid: gridWith(readPicture(picture), readPicture(picture).doors),
   leaves: [],
+  ways: [],
   seed: i * 37 + 5,
   window: names[i % names.length],
   mood: moodNames[i % moodNames.length],

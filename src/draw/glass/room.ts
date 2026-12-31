@@ -4,6 +4,7 @@ import { CELL, type Grid } from "@/src/sim/grid"
 import { type Cells, createCells } from "./cells"
 import { shards } from "./cuts"
 import { cutDeck } from "./decks"
+import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
 import { cutHall } from "./hall"
@@ -20,6 +21,7 @@ type Place = Readonly<{ x: number; y: number }>
 /** `top` is where it hangs from. */
 export type Lamp = Place & Readonly<{ top: number }>
 export type Chain = Readonly<{ x: number; top: number; bottom: number }>
+export type Lantern = Place & Readonly<{ color: string }>
 /** A platform that comes and goes: `leaves.ts` draws it. */
 type LeafPlace = Readonly<{ column: number; row: number; length: number }>
 
@@ -33,12 +35,15 @@ export type RoomGlass = Readonly<{
   /** Lamps that hang in it, and burn from the start. */
   lamps: readonly Lamp[]
   chains: readonly Chain[]
+  /** The lanterns at the ways out, and the color of their light. */
+  lanterns: readonly Lantern[]
 }>
 
 /** What a room is painted from: the same makes the same. */
 export type RoomPlan = Readonly<{
   grid: Grid
   leaves: readonly LeafPlace[]
+  ways: readonly Way[]
   seed: number
   window: WindowName
   mood: MoodName
@@ -234,34 +239,6 @@ const cutSpikes = (sheet: Sheet, cells: Cells) => {
   }
 }
 
-/** The way out, a little lighter than the wall. */
-const cutDoors = (sheet: Sheet, cells: Cells, mood: Mood) => {
-  const way = {
-    colors: mood.way,
-    light: 0.52,
-    unlit: 0.85,
-    lead: 5,
-  }
-  for (const column of [0, cells.columns - 1]) {
-    for (let row = 0; row < cells.rows; row += 1) {
-      if (cells.isSolid(column, row)) continue
-      sheet.cut(box(column * CELL, row * CELL, CELL, CELL), {
-        ...way,
-        cut: shards(38, row + column),
-      })
-    }
-  }
-  for (const { from, to, row } of cells.stretches(
-    (column, on) =>
-      (on === 0 || on >= cells.rows - 2) && cells.at(column, on) === "empty",
-  )) {
-    sheet.cut(box(from * CELL, row * CELL, (to - from) * CELL, CELL), {
-      ...way,
-      cut: shards(38, row + from),
-    })
-  }
-}
-
 const LAMPS = 2
 /** Near the floor a lamp would look like something to hit. */
 const LOWEST_LAMP_ROW = 8
@@ -338,6 +315,7 @@ const cutThreads = (
 export const cutRoom = ({
   grid,
   leaves,
+  ways,
   seed,
   window: name,
   mood: moodName,
@@ -423,7 +401,6 @@ export const cutRoom = ({
       Math.abs(at - middle.x) < half.x + 50 ||
       chains.some((chain) => Math.abs(at - chain.x) < 50),
   )
-  cutDoors(ground, cells, mood)
   cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
@@ -431,6 +408,7 @@ export const cutRoom = ({
   }
   cutThreads(ground, cells, mood, leaves)
   cutStone({ sheet: ground, cells, mood, seed })
+  cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)
   cutFront(sheets.front.cut, mood, seed, front, -front.x)
@@ -444,5 +422,10 @@ export const cutRoom = ({
     window: toRoom("wall", cells, onWall.x, onWall.y),
     lamps,
     chains,
+    lanterns: ways
+      .filter(({ isShut }) => !isShut)
+      .flatMap((way) =>
+        lanternsOf(way).map((at) => ({ ...at, color: moods[way.to].way[0] })),
+      ),
   }
 }

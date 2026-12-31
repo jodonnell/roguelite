@@ -69,10 +69,10 @@ type RoomView = Readonly<{
 /** How far light runs from where a foe fell. */
 const SPREAD_REACH = 430
 /** Until the room is clear, foes have to be the brightest thing in it. */
-const FIGHT_LEVEL = 0.52
+const FIGHT_LEVEL = 0.56
 const LEVEL_SPEED = 0.012
 /** How bright the world outside is in a fight, and once it is won. */
-const OUTSIDE = { fight: 0.4, won: 0.92 }
+const OUTSIDE = { fight: 0.5, won: 0.92 }
 /** For how many steps the glass fades in if the hero was there before it. */
 const APPEAR_STEPS = 24
 /** Rooms are known, but not painted yet, when they are this many doors away. */
@@ -625,7 +625,7 @@ export const createRoomView = (): RoomView => {
       hangings.step(run, castleLight(run))
       const { x, y } = arrival.door()
       scene.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
-      scene.setLights(lights.all(run, hangings.lights(), time))
+      scene.setLights(lights.all(run, hangings.lights(), frame.lanterns, time))
       scene.setBodies([run.hero, ...run.shots, ...foes])
     },
   }

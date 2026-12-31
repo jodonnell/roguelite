@@ -1,5 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import type { Light } from "./filter"
+import type { Lantern } from "./room"
 import { castleLight, heroLight } from "./nightfall"
 
 type Color = Light["color"]
@@ -8,6 +9,16 @@ const LAMP: Color = [1, 0.55, 0.2]
 const DANGER: Color = [1, 0.26, 0.14]
 const SPELL: Color = [0.8, 1, 0.45]
 const SPARK: Color = [1, 0.9, 0.7]
+
+/** There is room for a few lights, and the nearest are seen best. */
+const NEAR_LANTERNS = 3
+
+const partsOf = (color: string): Color => {
+  const all = parseInt(color.slice(1), 16)
+  return [all >> 16, (all >> 8) & 255, all & 255].map(
+    (part) => part / 255,
+  ) as unknown as Color
+}
 
 /** A blow lights the glass up for this many steps. */
 const SPARK_STEPS = 12
@@ -31,6 +42,7 @@ export const createLights = () => {
     all(
       run: Run,
       lamps: readonly { x: number; y: number }[],
+      lanterns: readonly Lantern[],
       time: number,
     ): Light[] {
       const { hero, shots } = run
@@ -67,6 +79,16 @@ export const createLights = () => {
           color: look === "firefly" ? SPELL : WARM,
           strength: look === "firefly" ? 1.2 : 0.7,
         })),
+        ...lanterns
+          .toSorted((a, b) => farFrom(a) - farFrom(b))
+          .slice(0, NEAR_LANTERNS)
+          .map(({ x, y, color }) => ({
+            x,
+            y,
+            reach: 210,
+            color: partsOf(color),
+            strength: 0.42,
+          })),
         ...nearLamps.map(({ x, y }, i) => ({
           x,
           y,
