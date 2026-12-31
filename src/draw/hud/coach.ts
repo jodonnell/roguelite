@@ -60,6 +60,8 @@ export const createCoach = (): Coach => {
     view: hints.view,
     step(run) {
       for (const { type } of run.events) {
+        // A blow may tell of itself as a knack does, but isn't on that key.
+        if (type === "knack" && !run.hero.held.spell) continue
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
         if (type === "knack") known.add(run.heir.hero)
