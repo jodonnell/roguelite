@@ -9,6 +9,8 @@ import type { Pair } from "./pair"
 const LEAST_REST = 200
 const REST_VARIES = 160
 /** They have been at ease for so long before. */
+/** Among more foes than this, two find each other sooner. */
+const CROWD = 3
 const EASE_STEPS = 8
 const STARTLED_STEPS = 18
 
@@ -57,7 +59,9 @@ const part = (run: Run, team: readonly Foe[]) => {
     foe.attack = ""
     if (foe.mood !== "rest") setMood(foe, "idle")
   }
-  run.pairRest = LEAST_REST + draw(run, REST_VARIES)
+  const { length } = run.rooms[run.at].foes
+  const rest = LEAST_REST + draw(run, REST_VARIES)
+  run.pairRest = Math.round(rest * Math.min(1, CROWD / length))
 }
 
 /** Goes on with what two foes do together, or has two of them begin. */

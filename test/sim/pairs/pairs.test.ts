@@ -207,6 +207,21 @@ describe("Pincers", () => {
     expect(hero.health).toBeLessThan(run.stats.health)
   })
 
+  it("follow each other sooner the fuller the room is", () => {
+    const restAmong = (others: readonly Placed[]) => {
+      const { run, lead } = meet("torch", others)
+      hurtFoe(run, lead, 1, 1)
+      playUntil(run, () => run.pairRest > 0)
+      return run.pairRest
+    }
+    const crowd = [-13, -12, -11, 11, 12, 13].map((aside): Placed => [
+      "sloshpot",
+      aside,
+      0,
+    ])
+    expect(restAmong(crowd)).toBeLessThan(restAmong([]))
+  })
+
   it("never fell each other", () => {
     const { run, lead, mate } = untilStrike("pincers")
     lead.health = 1
