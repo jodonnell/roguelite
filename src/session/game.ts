@@ -26,6 +26,7 @@ import {
   type Legacy,
   startColorOf,
 } from "@/src/sim/legacy"
+import { lookAt, newsAt } from "@/src/sim/news"
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -218,8 +219,6 @@ export const createGame = ({
         : ["begin", "options", "quit"],
   })
   let screen: Screen = titleNow()
-  /** What was done since the chronicle was last shown. */
-  let fresh: DeedName[] = []
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
   let bought: UpgradeName[] = []
@@ -318,7 +317,7 @@ export const createGame = ({
 
   const endVisit = (run: Run, day: string) => {
     endDaily(legacy, day, run)
-    fresh.push(...chronicle(legacy, run.deeds.done))
+    chronicle(legacy, run.deeds.done)
     save()
     show({ name: "daily", day, run })
   }
@@ -331,16 +330,19 @@ export const createGame = ({
     const part = endingOf(legacy, run)
     endRun(legacy, run)
     if (part) legacy.endings = part
-    fresh.push(...chronicle(legacy, run.deeds.done))
+    chronicle(legacy, run.deeds.done)
     save()
     opened = closed.filter((name) => isOpen(legacy, name))
     if (part) show({ name: "ending", run, part })
     else showSummary(run, opened)
   }
   const showChronicle = () => {
+    const news = newsAt(legacy, "chronicle")
+    const fresh = legacy.deeds.filter((name) => news.includes(name))
     const chosen = fresh[0] ?? legacy.deeds.at(-1) ?? deedNames[0]
     show({ name: "chronicle", chosen, fresh })
-    fresh = []
+    lookAt(legacy, "chronicle")
+    save()
   }
 
   const stepScreen = (
@@ -412,7 +414,7 @@ export const createGame = ({
           const isFirst = screen.chosen === firstOf(legacy)
           if (buy(legacy, screen.chosen)) {
             bought = [...new Set([...bought, screen.chosen])]
-            fresh.push(...chronicle(legacy))
+            chronicle(legacy)
             if (isFirst) screen.chosen = "go"
             save()
           } else screen.refusals += 1
@@ -517,10 +519,8 @@ export const createGame = ({
         if (isConfirmed) showSummary(screen.run, opened)
         break
       case "summary":
-        if (screen.hasLight && isConfirmed) {
-          if (fresh.length > 0) showChronicle()
-          else showHeirs()
-        } else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
+        if (screen.hasLight && isConfirmed) showHeirs()
+        else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
           screen.hasLight = true
         }
         break
@@ -529,16 +529,11 @@ export const createGame = ({
           const { chosen } = screen
           screen.chosen = nextPlace(deedPlaces, chosen, right, right ? 0 : down)
         }
-        // From news one goes on, and from a visit back.
-        if (isPressed("pause")) show(titleNow())
-        else if (isConfirmed && screen.fresh.length > 0) showHeirs()
-        else if (isConfirmed) show(titleNow())
+        if (isPressed("pause") || isConfirmed) show(titleNow())
         break
       case "daily":
-        if (isPressed("pause")) {
-          if (fresh.length > 0) showChronicle()
-          else show(titleNow())
-        } else if (isConfirmed) visit(screen.day)
+        if (isPressed("pause")) show(titleNow())
+        else if (isConfirmed) visit(screen.day)
         break
     }
   }

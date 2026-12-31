@@ -279,7 +279,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       ring.scale.set(1 + 0.02 * Math.sin((time * STEPS_PER_SECOND) / 12))
       for (const { name, view: pane, picture, sign, hop } of made) {
         const has = isIn(name)
-        const isSecret = isFolly(name) && !has
+        const isSecret = isFolly(name) && !done.includes(name)
         picture.visible = !isSecret
         sign.visible = isSecret
         const layer = has ? panes : drawings
@@ -287,11 +287,11 @@ export const createChroniclePage = (hands: Hands): Page => {
         const size = SMALL * (1 + hop.now() + (name === chosen ? 0.08 : 0))
         picture.scale.set(size)
       }
-      tell(chosen, isIn(chosen))
+      tell(chosen, done.includes(chosen))
       hints.draw(
         [
           ["look", "Look around"],
-          fresh.length > 0 ? ["confirm", "Go on"] : ["back", "Back"],
+          ["back", "Back"],
         ],
         hands.device(),
       )

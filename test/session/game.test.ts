@@ -93,12 +93,6 @@ const turnPage = (game: Game) => {
   wait(game, LIGHT_STEPS)
   press(game, "confirm")
 }
-/** Goes on to the next heirs, by the chronicle if there is something new in it. */
-const goHome = (game: Game) => {
-  turnPage(game)
-  if (game.screen.name === "chronicle") press(game, "confirm")
-}
-
 beforeEach(() => {
   saved = null
 })
@@ -227,7 +221,7 @@ describe("what comes next", () => {
     die(game)
     const second = nextOf(game)
     expect(second).not.toEqual(first)
-    goHome(game)
+    turnPage(game)
     expect(toRun(game).castle).toEqual(second)
   })
 
@@ -273,7 +267,7 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("heirs")
     toRun(game)
     die(game)
-    goHome(game)
+    turnPage(game)
     expect(game.screen.name).toBe("heirs")
   })
 
@@ -310,7 +304,7 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("upgrades")
   })
 
-  it("tells the end of the story, and shows what is new in the chronicle", () => {
+  it("tells the end of the story, and then who goes next", () => {
     const game = newGame()
     toRun(game)
     fell(game)
@@ -319,11 +313,24 @@ describe("the way through the game", () => {
     press(game, "confirm")
     expect(game.screen.name).toBe("summary")
     turnPage(game)
-    if (game.screen.name !== "chronicle") throw new Error()
-    expect(game.screen.fresh.length).toBeGreaterThan(0)
-    expect(game.legacy.deeds).toEqual(game.screen.fresh)
-    press(game, "confirm")
     expect(game.screen.name).toBe("heirs")
+  })
+
+  it("keeps what is new in the chronicle for whoever opens it", () => {
+    const before = newGame()
+    win(before)
+    // The page may be closed before.
+    const game = openGame()
+    game.open("chronicle")
+    if (game.screen.name !== "chronicle") throw new Error()
+    expect(game.screen.fresh).not.toEqual([])
+    expect(game.screen.fresh).toEqual(before.legacy.deeds)
+    press(game, "confirm")
+    expect(game.screen.name).toBe("title")
+    for (const one of [game, openGame()]) {
+      one.open("chronicle")
+      expect(one.screen).toMatchObject({ name: "chronicle", fresh: [] })
+    }
   })
 
   it("leads from the title to the chronicle and to the castle of the day", () => {
@@ -443,7 +450,7 @@ describe("the way through the game", () => {
     toRun(game).gold = 100
     die(game)
     expect(game.legacy.gold).toBe(100)
-    goHome(game)
+    turnPage(game)
     press(game, "confirm")
     if (game.screen.name !== "upgrades") throw new Error()
     choose(game, "porridge")
@@ -560,7 +567,7 @@ describe("the first run of a family", () => {
   it("points at a first upgrade that it can pay for, then at the way in", () => {
     const game = newFamily()
     die(game)
-    goHome(game)
+    turnPage(game)
     press(game, "confirm")
     expect(game.screen).toMatchObject({ chosen: FIRST_UPGRADE })
     press(game, "confirm")
@@ -571,7 +578,7 @@ describe("the first run of a family", () => {
     expect(game.screen).toMatchObject({ bought: [FIRST_UPGRADE] })
     expect(runOf(game).stats.airJumps).toBeGreaterThan(0)
     die(game)
-    goHome(game)
+    turnPage(game)
     toRun(game)
     expect(game.screen).toMatchObject({ bought: [] })
   })
@@ -582,7 +589,7 @@ describe("the save", () => {
     const game = newGame()
     toRun(game).gold = 1000
     die(game)
-    goHome(game)
+    turnPage(game)
     press(game, "confirm")
     choose(game, "porridge")
     press(game, "confirm")

@@ -1,5 +1,6 @@
 import { Container, Rectangle } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { newsAt } from "@/src/sim/news"
 import { mix } from "@/src/draw/between"
 import { drawHero } from "@/src/draw/hero"
 import { STAGE_WIDTH } from "@/src/draw/size"
@@ -8,6 +9,7 @@ import type { TitleChoice } from "@/src/session/menu"
 import type { Device } from "@/src/session/buttons"
 import { keysOf } from "./keys"
 import type { Hands, Page } from "./page"
+import { createNewsStar } from "./newsStar"
 import { createSurface } from "./surface"
 import { TITLE_SILL } from "./plates/title"
 import { CREAM, GOLD, HOW_TO_CLOSE, say } from "./text"
@@ -94,7 +96,13 @@ export const createTitlePage = (hands: Hands): Page => {
     return { choice, label, target }
   })
   const row = new Container({ x: TITLE_SILL.x, y: TITLE_SILL.y - 1 })
-  row.addChild(...others.flatMap(({ label, target }) => [label, target]), cap)
+  /** At the upper right of the chronicle, while there is something new in it. */
+  const star = createNewsStar()
+  row.addChild(
+    ...others.flatMap(({ label, target }) => [label, target]),
+    cap,
+    star.view,
+  )
   const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
   const text = new Container({
     children: [name, row, refused],
@@ -132,6 +140,9 @@ export const createTitlePage = (hands: Hands): Page => {
         label.width + between,
         92,
       )
+      if (choice === "chronicle") {
+        star.view.position.set(x + label.width + 18, -20)
+      }
       if (isChosen) cap.x = x - cap.width - 12
       x += label.width + between
     }
@@ -142,7 +153,7 @@ export const createTitlePage = (hands: Hands): Page => {
     setPlate: surface.setPlate,
     rest: surface.rest,
     enter() {},
-    draw({ screen }, { seconds, shown }) {
+    draw({ screen, legacy }, { seconds, shown }) {
       if (screen.name === "title") choices = screen.choices
       const glow = surface.glow()
       if (glow) time += seconds
@@ -164,6 +175,9 @@ export const createTitlePage = (hands: Hands): Page => {
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
       layChoices()
+      const isNew =
+        choices.includes("chronicle") && newsAt(legacy, "chronicle").length > 0
+      star.draw(isNew, time)
       const device = hands.device()
       if (capFor !== device) {
         capFor = device
