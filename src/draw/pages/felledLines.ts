@@ -88,6 +88,8 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   usher: "# stayed for the end, and it came down.",
   hotoven: "# was done on one side, and then on the other.",
   lastword: "# was told to hush, in capitals.",
+  snore: "# was snored off the roof.",
+  upright: "# lay on the wrong half of the bed, under the piano.",
   yawn: "# was bored to death, or rather yawned at.",
 }
 

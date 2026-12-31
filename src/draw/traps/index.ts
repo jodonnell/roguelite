@@ -9,6 +9,8 @@ import { usher } from "./usher"
 import { hotoven } from "./hotoven"
 import { lastword } from "./lastword"
 import { yawn } from "./yawn"
+import { snore } from "./snore"
+import { upright } from "./upright"
 import { lens } from "./lens"
 import { overboil } from "./overboil"
 import { proofreader } from "./proofreader"
@@ -39,4 +41,6 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   yawn,
   lastword,
   hotoven,
+  snore,
+  upright,
 }

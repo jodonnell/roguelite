@@ -21,6 +21,10 @@ export type TrapPlan = Readonly<{
   way?: Direction
   /** The cell of something that belongs to it and stands elsewhere: a tap, a bell. */
   far?: readonly [column: number, row: number]
+  /** The cells of what lies loose, for those that throw such things about. */
+  loose?: readonly (readonly [column: number, row: number])[]
+  /** The cell of a prize in the air, for whoever has it carry them there. */
+  prize?: readonly [column: number, row: number]
   /** It sleeps until somebody takes the trove of the room. */
   isDare?: boolean
 }>
@@ -100,6 +104,8 @@ export type TrapAct =
   | TrapMood
   | "blow"
   | "right"
+  /** What falls has come down. */
+  | "lands"
   | "solved"
   | "woke"
   | "prize"
