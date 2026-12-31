@@ -1,5 +1,5 @@
 import { overlaps } from "@/src/sim/body"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
@@ -16,10 +16,8 @@ const FLAME_STEPS = 18
 const openAhead = (run: Run): number => {
   const { hero, rooms, at } = run
   const { y } = heroMiddle(run)
-  const row = Math.floor(y / CELL)
   for (let far = 0; far < REACH; far += CELL / 4) {
-    const column = Math.floor((hero.x + hero.facing * far) / CELL)
-    if (cellAt(rooms[at].grid, column, row) === "solid") return far
+    if (isStoneAt(rooms[at].grid, hero.x + hero.facing * far, y)) return far
   }
   return REACH
 }
@@ -36,6 +34,9 @@ export const dragonsLeftovers: Find = {
     swing(run) {
       const breaths = tallyOf(run, "dragonsLeftovers")
       if (breaths === 0 || run.rooms[run.at].foes.length === 0) return
+      // One breath at a time, however quick the swings are.
+      const { things } = run.finds
+      if (things.some(({ find }) => find === "dragonsLeftovers")) return
       setTally(run, "dragonsLeftovers", breaths - 1)
       putThing(run, {
         find: "dragonsLeftovers",
@@ -45,8 +46,12 @@ export const dragonsLeftovers: Find = {
     },
   },
   move(run, flame) {
-    // It comes with the blow, and until then only smolders.
     if (flame.age > run.stats.windup) return
+    // It comes with the blow, and until then only smolders. That can be held back.
+    const { move, moveSteps } = run.hero
+    if (move === "swing" && moveSteps < run.stats.windup) {
+      flame.age = Math.min(flame.age, run.stats.windup - 1)
+    }
     const { x, y } = heroMiddle(run)
     flame.x = x
     flame.y = y

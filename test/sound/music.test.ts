@@ -121,10 +121,13 @@ describe("what is played", () => {
     expect(scoreOf(game.screen)).toBeNull()
   })
 
-  it("turns to the boss's next part when its bell cracks, and not before", () => {
+  it.each([
+    ["its bell cracks", "bellChamber"],
+    ["a seam of hers bursts", "dryingLoft"],
+  ] as const)("turns to the boss's next part when %s", (_, room) => {
     const game = newGame()
     const run = toRun(game)
-    enterBoss(run, "bellChamber")
+    enterBoss(run, room)
     const [lord] = run.rooms[run.at].foes
     const playing = () => {
       const { feeling } = scoreOf(game.screen) ?? { feeling: 0 }

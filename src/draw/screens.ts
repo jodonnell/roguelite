@@ -1,8 +1,11 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
+import { createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
+import { createBindingsPage } from "./pages/bindings"
+import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
 import { createPausePage } from "./pages/pause"
@@ -26,7 +29,10 @@ const plateNames = Object.keys(plates) as PlateName[]
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
 
-type PageName = Exclude<Screen["name"], "run"> | "pause" | "cards"
+type PageName =
+  Exclude<Screen["name"], "run"> | "pause" | "cards" | "options" | "bindings"
+/** What is behind these is still seen. */
+const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
@@ -36,23 +42,24 @@ const pageOf = (screen: Screen): PageName | null => {
 
 /** All that is shown besides a run. */
 export const createScreens = (hands: Hands): Screens => {
-  const upgrades = createUpgradesPage(hands)
+  const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
     heirs: createHeirsPage(hands),
-    upgrades,
-    summary: createSummaryPage(hands),
+    upgrades: createUpgradesPage(hands, atlas),
+    summary: createSummaryPage(hands, atlas),
     pause: createPausePage(hands),
     cards: createCardsPage(hands),
+    options: createOptionsPage(hands),
+    bindings: createBindingsPage(hands),
   }
-  /** These lie over a run that can still be seen. */
-  const overRun: readonly Page[] = [pages.pause, pages.cards]
   /** How much of each page is seen, from 0 to 1. */
   const shown = new Map<Page, number>([[pages.title, 1]])
   const view = new Container()
   let current: PageName | null = null
   let isCovering = true
   let isTitlePainted = false
+  const panels = new Set(PANELS.map((name) => pages[name]))
 
   const mouse = createMouse()
   let isSettled = false
@@ -80,7 +87,7 @@ export const createScreens = (hands: Hands): Screens => {
     view.addChild(page.view)
   }
   paintPlates(plateNames, (name, painted) => {
-    if (name === "emblems") upgrades.setEmblems(painted)
+    if (name === "emblems") atlas.set(painted)
     else pages[name].setPlate(painted)
     if (name !== "title") return
     isTitlePainted = true
@@ -92,8 +99,13 @@ export const createScreens = (hands: Hands): Screens => {
     isCovering: () => isCovering,
     isPainted: ({ name }) => name !== "title" || isTitlePainted,
     draw(game, seconds, stays) {
-      const next = stays ? current : pageOf(game.screen)
-      if (next && next !== current) {
+      const next = hands.menu.page ?? (stays ? current : pageOf(game.screen))
+      // The options lie over the title, which goes on behind them.
+      const isBehind = hands.menu.page && game.screen.name === "title"
+      const behind = isBehind ? pages.title : null
+      const isThere = current && next && shown.get(pages[next]) === 1
+      if (isThere && next !== current) mouse.sleep()
+      else if (next && next !== current) {
         const page = pages[next]
         page.enter(game)
         // The first page is there from the start, so nothing got under the mouse.
@@ -108,13 +120,13 @@ export const createScreens = (hands: Hands): Screens => {
       const top = next && pages[next]
       isCovering = false
       for (const [page, before] of shown) {
-        const way = page === top ? 1 : -1
+        const way = page === top || page === behind ? 1 : -1
         const part = before + (way * seconds) / TURN_SECONDS
         const now = Math.max(0, Math.min(1, part))
         page.view.visible = now > 0
         if (now === 0 && page !== top) shown.delete(page)
         else shown.set(page, now)
-        if (now >= 1 && !overRun.includes(page)) isCovering = true
+        if (now >= 1 && !panels.has(page)) isCovering = true
         if (now > 0) page.draw(game, { seconds, shown: now })
       }
     },

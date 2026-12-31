@@ -55,10 +55,10 @@ const scatter = (a: number, b: number) => {
 }
 
 export const createFindsView = (): FindsView => {
-  const clouds = createCrowd([puff, coldFlame, flame])
+  const clouds = createCrowd([puff, coldFlame, flame, slash])
   const shadows = new Container()
   const under = new Graphics()
-  const small = createCrowd([slash, egg, comet, bee])
+  const small = createCrowd([egg, comet, bee])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
   const cast = new Map<Thing, Container>()
@@ -126,7 +126,7 @@ export const createFindsView = (): FindsView => {
     if (struck === 0) return
     const turned = thing.facing * (1 - (1 - struck) ** 2) * TURN * 0.8
     for (const half of [0, Math.PI]) {
-      small.put(slash, {
+      clouds.put(slash, {
         x,
         y,
         angle: turned + half,
@@ -157,9 +157,9 @@ export const createFindsView = (): FindsView => {
       [14, "#ffd83e"],
       [6, "#fffbe0"],
     ] as const) {
-      over.moveTo(points[0].x, points[0].y)
-      for (const point of points.slice(1)) over.lineTo(point.x, point.y)
-      over.stroke({ color, width: width * thick, join: "miter", cap: "butt" })
+      under.moveTo(points[0].x, points[0].y)
+      for (const point of points.slice(1)) under.lineTo(point.x, point.y)
+      under.stroke({ color, width: width * thick, join: "miter", cap: "butt" })
     }
   }
 

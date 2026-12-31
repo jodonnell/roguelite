@@ -1,4 +1,13 @@
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { type Action, ACTIONS, type Bindings, type Kind } from "./bindings"
+import type { createKeyNames } from "./keyNames"
+import {
+  createStick,
+  familyOf,
+  type Pad,
+  type PadFamily,
+  pressedOn,
+} from "./pads"
 
 /** What can be pressed: the hero's buttons, and those of the screens. */
 export type Buttons = Input &
@@ -8,7 +17,11 @@ export type Buttons = Input &
     mute: boolean
     louder: boolean
     quieter: boolean
+    /** On pages only: leaves one, and empties a place on one. */
+    back: boolean
+    clear: boolean
   }>
+type Button = keyof Buttons
 
 export const NO_BUTTONS: Buttons = {
   ...NO_INPUT,
@@ -17,129 +30,262 @@ export const NO_BUTTONS: Buttons = {
   mute: false,
   louder: false,
   quieter: false,
+  back: false,
+  clear: false,
 }
 
-const KEYS: Record<string, keyof Buttons> = {
-  ArrowLeft: "left",
-  KeyA: "left",
-  ArrowRight: "right",
-  KeyD: "right",
-  ArrowUp: "up",
-  KeyW: "up",
-  ArrowDown: "down",
-  KeyS: "down",
-  Space: "jump",
-  KeyZ: "jump",
-  KeyK: "jump",
-  KeyX: "attack",
-  KeyJ: "attack",
-  KeyC: "dash",
-  KeyL: "dash",
-  ShiftLeft: "dash",
-  KeyV: "spell",
-  KeyI: "spell",
-  Enter: "confirm",
+/** Whatever is set, these do this, so that nobody can lock themselves out. */
+const ALWAYS: Readonly<Record<string, Button>> = {
   Escape: "pause",
-  KeyP: "pause",
-  KeyM: "mute",
-  Equal: "louder",
-  NumpadAdd: "louder",
-  Minus: "quieter",
-  NumpadSubtract: "quieter",
+  Enter: "confirm",
+  NumpadEnter: "confirm",
+  Pad9: "pause",
 }
+/** And on pages these do this, even if they do something else in a run. */
+const ON_PAGES: Readonly<Record<string, Button>> = {
+  ArrowLeft: "left",
+  ArrowRight: "right",
+  ArrowUp: "up",
+  ArrowDown: "down",
+  Backspace: "back",
+  Delete: "clear",
+  Pad0: "confirm",
+  Pad1: "back",
+  Pad3: "clear",
+  Pad12: "up",
+  Pad13: "down",
+  Pad14: "left",
+  Pad15: "right",
+}
+const WAYS: readonly (Button | undefined)[] = ["left", "right", "up", "down"]
 
-/** By the numbers of the standard gamepad. */
-const PAD: readonly (keyof Buttons | null)[] = [
-  "jump",
-  "dash",
-  "attack",
-  "spell",
-  null,
-  "dash",
-  null,
-  "dash",
-  null,
-  "pause",
-  null,
-  null,
-  "up",
-  "down",
-  "left",
-  "right",
-]
-const STICK_REACH = 0.45
+/** The names of those that are always the same, to be shown. */
+const FIXED = {
+  keys: { confirm: "Enter", back: "Esc", pause: "Esc", clear: "Del" },
+  pad: { confirm: "Pad0", back: "Pad1", pause: "Pad9", clear: "Pad3" },
+} as const
 
-type Pad = Readonly<{
-  axes: readonly number[]
-  buttons: readonly Readonly<{ pressed: boolean }>[]
+type Mark = Action | keyof (typeof FIXED)["keys"]
+
+/** What was used last, and what is to be pressed on it for everything. */
+export type Device = Readonly<{
+  kind: Kind
+  family: PadFamily
+  /**
+   * What is on a key, such as "X", or a way that it points, such as "left". Or the
+   * number of a gamepad's button, such as "Pad0". If there is none, it is empty.
+   */
+  marks: Readonly<Record<Mark, string>>
 }>
 
-const readPad = (pad: Pad, down: Set<keyof Buttons>) => {
-  pad.buttons.forEach(({ pressed }, number) => {
-    const button = PAD[number]
-    if (pressed && button) down.add(button)
-  })
-  const [across = 0, along = 0] = pad.axes
-  if (across < -STICK_REACH) down.add("left")
-  if (across > STICK_REACH) down.add("right")
-  if (along < -STICK_REACH) down.add("up")
-  if (along > STICK_REACH) down.add("down")
-}
-
-type ButtonsOptions = Readonly<{ gamepads?: () => readonly (Pad | null)[] }>
-
-/** What is held in the hands, to show its own keys. */
-export type Device = "keys" | "pad"
+type ButtonsOptions = Readonly<{
+  bindings: Bindings
+  names: ReturnType<typeof createKeyNames>
+  gamepads?: () => readonly (Pad | null)[]
+}>
 
 type ButtonReader = Readonly<{
-  /** Tells which buttons are held in a step. */
-  read: () => Buttons
+  /**
+   * Tells which buttons are held in a step. On pages, some keys do something else
+   * than in a run.
+   */
+  read: (isOnPage?: boolean) => Buttons
   /** Taps a button, as a click on something does. */
-  press: (button: keyof Buttons) => void
-  /** What was used last. */
+  press: (button: Button) => void
   device: () => Device
+  /** The gamepad that is in use, if it isn't the keys. */
+  pad: () => Pad | null
+  /** Hears the next keys and buttons instead of the game, until it is null. */
+  setListener: (hear: ((code: string) => void) | null) => void
 }>
 
+/** More than this at once is no mashing, but a page that hung. */
+const MOST_WAITING = 12
+
+/** The gamepads, and what is pressed on each. */
+const createPads = (gamepads: () => readonly (Pad | null)[]) => {
+  type Known = {
+    stick: ReturnType<typeof createStick>
+    pressed: ReadonlySet<string>
+  }
+  const known = new Map<number, Known>()
+  let used: number | null = null
+
+  return {
+    used: (): Pad | null =>
+      gamepads().find((pad, i) => pad && (pad.index ?? i) === used) ?? null,
+    /** `fresh` are the buttons that were just pressed. */
+    read() {
+      const pressed = new Set<string>()
+      const ways = new Set<Button>()
+      const fresh: string[] = []
+      const here = new Set<number>()
+      gamepads().forEach((pad, i) => {
+        if (!pad) return
+        const index = pad.index ?? i
+        here.add(index)
+        const before = known.get(index) ?? {
+          stick: createStick(),
+          pressed: new Set<string>(),
+        }
+        const now = pressedOn(pad)
+        const [x = 0, y = 0] = pad.axes
+        const pointed = before.stick.read(x, y)
+        for (const code of now) {
+          pressed.add(code)
+          if (before.pressed.has(code)) continue
+          fresh.push(code)
+          used = index
+        }
+        for (const way of pointed) ways.add(way)
+        if (pointed.size > 0) used = index
+        known.set(index, { ...before, pressed: now })
+      })
+      for (const index of known.keys()) {
+        if (!here.has(index)) known.delete(index)
+      }
+      if (used !== null && !here.has(used)) used = null
+      return { pressed, ways, fresh, isGone: used === null }
+    },
+  }
+}
+
 export const createButtons = ({
+  bindings,
+  names,
   gamepads = () => navigator.getGamepads(),
-}: ButtonsOptions = {}): ButtonReader => {
-  let device: Device = "keys"
+}: ButtonsOptions): ButtonReader => {
+  const pads = createPads(gamepads)
+  let kind: Kind = "keys"
+  let wasOnPage = false
+  let listener: ((code: string) => void) | null = null
   const keysDown = new Set<string>()
-  /** Pressed since the last step, even if they were let go again. */
-  const tapped = new Set<keyof Buttons>()
+  /** What happened to the keys since the last step, in turn. */
+  let waiting: { code: string; isDown: boolean }[] = []
+  const clicked = new Set<Button>()
+  /** Held since before the page was turned, for something that is over. */
+  const stale = new Set<string>()
+
+  const buttonOf = (code: string, isOnPage: boolean): Button | undefined =>
+    ALWAYS[code] ??
+    (isOnPage ? ON_PAGES[code] : undefined) ??
+    bindings.actionOf(code)
+
+  const deviceNow = (): Device => {
+    const nameOf = (action: Action) => {
+      const [code = ""] = bindings.of(action, kind)
+      return kind === "keys" ? names.nameOf(code) : code
+    }
+    const own = ACTIONS.map((action) => [action, nameOf(action)] as const)
+    const pad = pads.used()
+    return {
+      kind,
+      family: pad ? familyOf(pad) : "letters",
+      marks: {
+        ...(Object.fromEntries(own) as Device["marks"]),
+        ...FIXED[kind],
+      },
+    }
+  }
+  let device = deviceNow()
+  /** It stays the same object for as long as nothing about it changes. */
+  const lookAtDevice = () => {
+    const now = deviceNow()
+    if (JSON.stringify(now) !== JSON.stringify(device)) device = now
+  }
 
   window.addEventListener("keydown", (event) => {
-    const button = KEYS[event.code]
-    if (!button || event.metaKey || event.ctrlKey) return
+    const { code } = event
+    if (event.metaKey || event.ctrlKey) return
+    names.learn(event)
+    if (listener) {
+      if (!/^F\d+$/.test(code)) event.preventDefault()
+      if (!event.repeat) listener(code)
+      return
+    }
+    if (!buttonOf(code, true) && !buttonOf(code, false)) return
     event.preventDefault()
     if (event.repeat) return
-    keysDown.add(event.code)
-    tapped.add(button)
-    device = "keys"
+    waiting.push({ code, isDown: true })
+    kind = "keys"
   })
   window.addEventListener("keyup", ({ code }) => {
     // A Mac tells of no other key that goes up while Cmd is down.
-    if (code.startsWith("Meta")) keysDown.clear()
-    else keysDown.delete(code)
+    if (code.startsWith("Meta")) {
+      waiting = []
+      keysDown.clear()
+    } else waiting.push({ code, isDown: false })
   })
   window.addEventListener("blur", () => {
+    waiting = []
     keysDown.clear()
-    tapped.clear()
+    clicked.clear()
   })
 
+  /**
+   * Goes on to what the keys are in this step. A button that went down and up again
+   * is down in this step and up in the next, so that no press is lost.
+   */
+  const takeKeys = (isOnPage: boolean) => {
+    if (waiting.length > MOST_WAITING) waiting = waiting.slice(-MOST_WAITING)
+    const changed = new Set<Button>()
+    waiting = waiting.filter(({ code, isDown }) => {
+      const button = buttonOf(code, isOnPage)
+      if (button && changed.has(button)) return true
+      if (button) changed.add(button)
+      stale.delete(code)
+      if (isDown) keysDown.add(code)
+      else keysDown.delete(code)
+      return false
+    })
+  }
+
   return {
-    read() {
-      const down = new Set(tapped)
-      tapped.clear()
-      for (const code of keysDown) down.add(KEYS[code])
-      const count = down.size
-      for (const pad of gamepads()) if (pad) readPad(pad, down)
-      if (down.size > count) device = "pad"
-      const buttons: Record<keyof Buttons, boolean> = { ...NO_BUTTONS }
-      for (const button of down) buttons[button] = true
+    read(isOnPage = false) {
+      const pad = pads.read()
+      if (wasOnPage !== isOnPage) {
+        for (const code of [...keysDown, ...pad.pressed]) {
+          const now = buttonOf(code, isOnPage)
+          const isSame = now === buttonOf(code, wasOnPage)
+          if (!isSame || !WAYS.includes(now)) stale.add(code)
+        }
+        for (const code of pad.fresh) stale.delete(code)
+        wasOnPage = isOnPage
+      }
+      takeKeys(isOnPage)
+      for (const code of stale) {
+        if (code.startsWith("Pad") && !pad.pressed.has(code)) stale.delete(code)
+      }
+      if (listener) {
+        // What it hears isn't pressed for the game as well.
+        for (const code of pad.fresh) {
+          stale.add(code)
+          listener?.(code)
+        }
+      }
+      if (pad.fresh.length > 0 || (pad.ways.size > 0 && keysDown.size === 0)) {
+        kind = "pad"
+      }
+      if (kind === "pad" && pad.isGone) kind = "keys"
+      lookAtDevice()
+
+      const buttons: Record<Button, boolean> = { ...NO_BUTTONS }
+      for (const button of [...clicked, ...pad.ways]) buttons[button] = true
+      clicked.clear()
+      for (const code of [...keysDown, ...pad.pressed]) {
+        const button = buttonOf(code, isOnPage)
+        if (button && !stale.has(code)) buttons[button] = true
+      }
       return buttons
     },
-    press: (button) => tapped.add(button),
+    press: (button) => clicked.add(button),
     device: () => device,
+    pad: () => (kind === "pad" ? pads.used() : null),
+    setListener(hear) {
+      listener = hear
+      if (!hear) return
+      waiting = []
+      keysDown.clear()
+    },
   }
 }

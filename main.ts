@@ -4,10 +4,16 @@ import { startPainting } from "./src/draw/pages/painter"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
+import { growWords } from "./src/draw/words"
+import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
+import { createFullScreen } from "./src/session/fullScreen"
 import { createGame } from "./src/session/game"
+import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
+import { createMenu } from "./src/session/menu"
+import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
@@ -22,28 +28,57 @@ const startGame = async () => {
     storage,
     seed: Number(query.get("seed") ?? Date.now()),
   })
-  const buttonReader = createButtons()
+  const bindings = createBindings(storage)
+  const names = createKeyNames(storage)
+  void askForNames(names.learnAll)
+  const buttonReader = createButtons({ bindings, names })
   const volume = createVolume(storage)
-  const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches
-  const comfort = createComfort(storage, isCalm)
+  const comfort = createComfort(
+    storage,
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
+  const fullScreen = createFullScreen(game.goAway)
+  const rumble = createRumble({ comfort, pad: buttonReader.pad })
+  const menu = createMenu({
+    volume,
+    comfort,
+    bindings,
+    fullScreen,
+    setListener: buttonReader.setListener,
+    showRumble: rumble.show,
+  })
   const view = createView(stage, {
     device: buttonReader.device,
     press: buttonReader.press,
     choose: game.choose,
     volume,
+    menu,
     comfort,
+    bindings,
+    nameOf: names.nameOf,
+    fullScreen,
   })
   stage.root.addChild(volumeView.view)
-  const sound = createSound(game, volume)
+  const sound = createSound(game, volume, menu)
 
   const loop = createLoop({
     step() {
-      const buttons = buttonReader.read()
       const { screen } = game
-      volume.step(buttons, screen.name === "run" && screen.isPaused)
+      const isPaused = screen.name === "run" && screen.isPaused
+      const isOnPage =
+        screen.name !== "run" ||
+        isPaused ||
+        menu.page !== null ||
+        // The cards are chosen as on any page.
+        screen.run.finds.offer !== null
+      const pressed = buttonReader.read(isOnPage)
+      volume.step(pressed, isPaused && !menu.page)
+      const buttons = menu.step(pressed, screen)
+      if (screen.name === "run") screen.run.help = comfort.help
       if (!view.isWaiting(screen)) {
         game.step(buttons)
         view.step(game.screen)
+        rumble.step(game)
       }
       sound.step(game, buttons)
     },
@@ -51,7 +86,9 @@ const startGame = async () => {
   stage.app.ticker.add(() => {
     loop.advance()
     view.draw(game, loop.alpha())
+    growWords(comfort.words)
     volumeView.draw(volume, game.screen)
+    volumeView.view.visible &&= !menu.page
   })
   loop.start()
   // Another window is used, or a gamepad was pulled out.
@@ -74,7 +111,8 @@ const startGame = async () => {
   })
 
   // With ?debug the game can be looked into and changed from the console.
-  if (query.has("debug")) Object.assign(window, { game, comfort })
+  if (query.has("debug"))
+    Object.assign(window, { game, menu, comfort, bindings })
   document.documentElement.dataset.started = "true"
 }
 

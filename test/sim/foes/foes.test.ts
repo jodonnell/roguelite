@@ -7,7 +7,7 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { heroes } from "@/src/sim/heroes"
 import { PROPS } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
-import { readPicture } from "@/src/sim/rooms/template"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { createFoe, stepFoes } from "@/src/sim/stepFoes"
 import { play, runIn } from "../play"
 
@@ -110,9 +110,10 @@ describe("the marks in the rooms", () => {
     expect(new Set(known).size).toBe(known.length)
   })
 
-  it.each(Object.entries(rooms))("are all known in %s", (_, { picture }) => {
-    for (const { mark } of readPicture(picture).marks) {
-      expect(known).toContain(mark)
+  it.each(Object.entries(rooms))("are all known in %s", (_, room) => {
+    const { furniture = {} }: RoomTemplate = room
+    for (const { mark } of readPicture(room).marks) {
+      expect([...known, ...Object.keys(furniture)]).toContain(mark)
     }
   })
 })

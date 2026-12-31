@@ -17,6 +17,8 @@ type Hit = Readonly<{
   /** The health that the foe has when nothing has hit it yet. */
   health: number
   hasFelled: boolean
+  /** Small harm goes on and on: its number doesn't hop, and is small if alone. */
+  isQuiet?: boolean
   /** Where the blow lands, which way it goes, and where the number should go. */
   from: PointData
   direction: number
@@ -44,7 +46,8 @@ type Numbers = Readonly<{
   /** Gold that is lost, with a coin beside it. */
   gold: (gold: number, at: PointData) => void
   say: (words: string, at: PointData, say: Say) => void
-  step: () => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (seen: PointData) => void
   draw: (alpha: number) => void
   clear: () => void
 }>
@@ -116,6 +119,9 @@ const LOST = "#ff3b30"
 const HEALED = "#8df58a"
 const GOLD = "#ffd24a"
 
+/** Of harm that no blow came with. */
+const QUIET_SIZE = 0.62
+
 const RAYS = 9
 /** How far they reach to each side, so that they cover nothing either. */
 const RAYS_REACH = 84
@@ -137,10 +143,15 @@ const flyAt = (age: number) => {
   return 1 + 2.6 * left ** 3 + 1.6 * left ** 2
 }
 
-export const createNumbers = (font: string): Numbers => {
+export const createNumbers = (
+  font: string,
+  /** How many times as large as usual they are. */
+  larger: () => number,
+): Numbers => {
   const sheet = sparkSheet(font)
   const pieces = createPieces(sheet.petal)
   let tags: Tag[] = []
+  let seen: PointData = { x: 0, y: 0 }
 
   const partOf = (
     piece: Piece,
@@ -201,7 +212,7 @@ export const createNumbers = (font: string): Numbers => {
     tag: Pick<Tag, "from" | "to"> & Partial<Tag>,
     busy: readonly Box[] = [],
   ) => {
-    const { size = 1 } = tag
+    const size = (tag.size ?? 1) * larger()
     const reach = parts.some(({ isRay }) => isRay) ? RAYS_REACH : 0
     const box = {
       width: Math.max(width * size + 8, reach * 2),
@@ -213,13 +224,13 @@ export const createNumbers = (font: string): Numbers => {
       share: 0,
       blows: 1,
       way: "burst",
-      size,
       snap: 0.5,
       tilt: 0,
       age: 0,
       holds: 24,
       ...tag,
-      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)]),
+      size,
+      to: findPlace(tag.to, box, [...busy, ...boxesOf(tags)], seen),
       width,
       parts,
     })
@@ -235,6 +246,7 @@ export const createNumbers = (font: string): Numbers => {
     damage,
     health,
     hasFelled,
+    isQuiet = false,
     from,
     direction,
     to,
@@ -259,10 +271,14 @@ export const createNumbers = (font: string): Numbers => {
           ? SCRATCH
           : PLAIN
     // Each blow that is added makes it larger too, but not without end.
-    const blows = (known?.blows ?? 0) + 1
-    const grown = Math.min(MOST_GROWN, (blows - 1) * GROWN_BY)
+    const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
+    const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)
     const plain = 0.8 + 0.28 * clamp((share - PLAIN_FROM) / 0.6)
-    const size = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const loud = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
+    const size = blows === 0 ? QUIET_SIZE : loud
+    const holds = hasFelled || isMighty ? 32 : 24
+    // One that is there already only counts on, where it is.
+    const isCounting = isQuiet && known !== undefined
     const rays = hasFelled
       ? Array.from({ length: RAYS }, (_, i) =>
           partOf(sheet.petal, colors[i % colors.length], {
@@ -273,7 +289,7 @@ export const createNumbers = (font: string): Numbers => {
         )
       : []
     const letters = spell(
-      String(Math.round(value)),
+      String(Math.max(1, Math.round(value))),
       color,
       hasFelled || isMighty,
     )
@@ -286,13 +302,14 @@ export const createNumbers = (font: string): Numbers => {
         blows,
         // The next blow makes it jump where it is.
         from: known ? placeOf(known, 0) : from,
-        to,
+        to: isCounting ? known.to : to,
+        age: isCounting ? SNAP_STEPS : 0,
         size,
         snap: hasFelled ? 0.9 : isMighty ? 0.75 : 0.6,
         tilt: direction * 0.07,
-        holds: hasFelled || isMighty ? 32 : 24,
+        holds: isCounting ? holds + SNAP_STEPS : holds,
       },
-      busy,
+      isCounting ? [] : busy,
     )
   }
 
@@ -386,7 +403,8 @@ export const createNumbers = (font: string): Numbers => {
         busy,
       )
     },
-    step() {
+    step(corner) {
+      seen = corner
       for (const tag of tags) tag.age += 1
       const isOver = ({ age, holds }: Tag) => age >= holds + FALL_STEPS
       const over = tags.filter(isOver)
