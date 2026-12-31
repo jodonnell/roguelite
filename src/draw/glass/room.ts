@@ -385,7 +385,7 @@ const hangPlatforms = ({ at, isSolid, stretches }: Cells): Chain[] =>
     },
   )
 
-const cutPlatforms = (sheet: Sheet, cells: Cells, areHung: boolean) => {
+const cutPlatforms = (sheet: Sheet, cells: Cells, hasSlabs: boolean) => {
   const { isSolid, at } = cells
   for (const { from, to, row } of cells.stretches(
     (column, on) => at(column, on) === "platform",
@@ -394,7 +394,7 @@ const cutPlatforms = (sheet: Sheet, cells: Cells, areHung: boolean) => {
     const right = to * CELL
     const y = row * CELL
     const isFree = !isSolid(from - 1, row) && !isSolid(to, row)
-    if (isFree && areHung) {
+    if (isFree && hasSlabs) {
       const middle = (left + right) / 2
       sheet.cut(
         [
@@ -561,8 +561,8 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
   character.back?.(sheet.cut, seed)
 
   cutDoors(sheet, cells)
-  const areHung = character.hasChains ?? true
-  const chains = areHung ? hangPlatforms(cells) : []
+  const hasSlabs = character.hasSlabs ?? true
+  const chains = hasSlabs ? hangPlatforms(cells) : []
   const lamps =
     character.hasLamps === false
       ? []
@@ -587,7 +587,7 @@ export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
       reach: reach * CELL,
     })
   }
-  cutPlatforms(sheet, cells, areHung)
+  cutPlatforms(sheet, cells, hasSlabs)
   cutLips(sheet, cells)
   character.front?.(sheet.cut, seed)
 

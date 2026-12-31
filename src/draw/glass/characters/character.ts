@@ -22,10 +22,10 @@ export type Character = Readonly<{
   /** Whether arches and columns stand along the far wall. They do, if it says nothing. */
   hasNave?: boolean
   /**
-   * Whether platforms hang on chains, as they do if it says nothing. If not, `back`
-   * has to show what holds each of them.
+   * Whether each platform is a slab on chains. If not, only its edge of gold is cut, and
+   * `back` or `front` shows what it is and what holds it.
    */
-  hasChains?: boolean
+  hasSlabs?: boolean
   /** Whether blind windows are let into thick stone. They are, if it says nothing. */
   hasRoses?: boolean
   /** Whether lamps hang in it. They do, if it says nothing. */

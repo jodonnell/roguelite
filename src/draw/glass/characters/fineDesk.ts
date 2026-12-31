@@ -191,7 +191,7 @@ export const fineDesk: Character = {
   sun: { x: LAMP.x, y: -200 },
   hasNave: false,
   hasLamps: false,
-  hasChains: false,
+  hasSlabs: false,
   back(cut) {
     // The wall behind is papered in stripes, over boards.
     cut(box(0, 0, at(32), at(12)), {

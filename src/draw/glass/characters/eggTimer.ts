@@ -148,7 +148,7 @@ export const eggTimer: Character = {
   sun: { x: at(27), y: -420 },
   hasNave: false,
   hasLamps: false,
-  hasChains: false,
+  hasSlabs: false,
   hasRoses: false,
   back(cut) {
     // Panes of the two bulbs, bent around their middles
