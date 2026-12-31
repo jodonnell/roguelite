@@ -3,7 +3,7 @@
 A reason to go on after the first win: ten candles at the gate, a chronicle of 45 deeds, a castle of the day, and an ending in
 three steps.
 
-![The gate](../shots/deeper/gate.png)
+![The gate](../shots/deeper/gate.jpg)
 
 ## What there is
 
@@ -32,6 +32,11 @@ little health, or a name that heirs can have from then on.
 out from the date, so nothing goes online. Only the first try of a day pays, and the best is kept.
 
 **The endings.** With the first win, with five candles and with ten, the castle is found out to be somebody who couldn't sleep.
+
+![The last word](../shots/deeper/last-word.jpg) ![The third ending](../shots/deeper/ending.jpg)
+![The chronicle](../shots/deeper/chronicle.jpg)
+
+`docs/shots/deeper/candles.mp4` shows the cousin, the hungry room, the backtalker and the last word, one after the other.
 
 ## The numbers
 
@@ -81,4 +86,5 @@ All have a plain sound now. What they should be like:
 Small hooks in shared files, as nothing there could do it: `castle.ts` (a lodger and a storey more), `company.ts` and `run.ts` (one
 foe more), `turns.ts`, `stepFoes.ts`, `hurt.ts` and `loot.ts` (each asks one candle), `help.ts` (harm by the number of candles),
 `heirs.ts` (gifts and names from deeds), `legacy.ts`, `game.ts`, `menu.ts`, the title page, the HUD, `view.ts`, `cues.ts`. The bot
-and the testers know candles too. `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
+and the testers know candles too. They found that who jumped under a slanting ceiling just as its feet passed a ledge was put into the
+ceiling: mended in `body.ts`, with a test in `roofs.test.ts`. `wholeRun.spec.ts` now expects the ending after the first win. `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
