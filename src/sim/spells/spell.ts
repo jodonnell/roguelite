@@ -56,6 +56,8 @@ export type Spell = Readonly<{
   name: string
   /** What it does, in one short line. */
   blurb: string
+  /** When to cast it, for one that does nothing at any other time. */
+  when?: string
   /** For how many steps one has to hit foes for it, so to speak: see `effortOf`. */
   cost: number
   /** It can be cast while the hero still reels from a hurt, or uses its knack. */

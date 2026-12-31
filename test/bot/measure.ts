@@ -1,6 +1,8 @@
 import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
+import { castsOf, freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -25,6 +27,7 @@ import {
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
@@ -348,12 +351,39 @@ type Fight = Readonly<{
 /** Nobody hammers on for longer than this. */
 const LONGEST_FIGHT = 5 * 60 * 60
 
+/** From so near, a spell gets at a foe. */
+const CASTS_WITHIN = 5 * CELL
+
+/**
+ * Whether somebody would cast the found spell now: at once if a foe is ahead and
+ * near, or, if it is to turn a hurt back, as soon as that was noticed.
+ */
+const createCaster = (run: Run, { reaction }: { reaction: number }) => {
+  let hurtAt = -Infinity
+  return (): boolean => {
+    const { hero, spell, events, step } = run
+    if (events.some(({ type }) => type === "heroHurt")) hurtAt = step
+    if (!spell || castsOf(run) < 1 || step % 2 > 0) return false
+    if (spells[spell.name].isReflex) {
+      const since = step - hurtAt
+      return since >= reaction && since < 3 * reaction
+    }
+    return run.rooms[run.at].foes.some(
+      ({ x, y }) =>
+        (x - hero.x) * hero.facing > 0 &&
+        Math.hypot(x - hero.x, y - hero.y) < CASTS_WITHIN,
+    )
+  }
+}
+
 /** Goes straight to the boss, unhurt: with a bot, or with hands that only mash. */
 export const playBoss = (
   setting: Setting,
   hands: LevelName | "mashing",
+  spell?: SpellName,
 ): Fight => {
   const run = startWith(setting)
+  if (spell) run.spell = freshSpell(spell)
   const { rooms, boss } = run.castle
   const [{ door }] = rooms[boss].exits
   const health = healthOfBosses(run)
@@ -361,9 +391,10 @@ export const playBoss = (
   const keeper = { random: seedRandom(setting.random + 7) }
   const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
   const mash = HANDS.mashing(keeper)
+  const casts = bot && createCaster(run, LEVELS[setting.level])
   let hits = 0
   while (!run.ending && run.step < LONGEST_FIGHT) {
-    stepRun(run, bot ? bot.input() : mash(run))
+    stepRun(run, bot ? { ...bot.input(), conjure: !!casts?.() } : mash(run))
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
