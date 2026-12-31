@@ -33,5 +33,6 @@ nothing. A stronger stamp made it worse still, so I think it stamps for a quick 
 - Bots don't understand the three finds: their strength isn't measured. No pair has one, and they are dealt no more often.
 - I played three short parts by keyboard. The stamp and the crash I only saw in staged films. Nobody has heard the new sounds.
 - `castle/first.test.ts` timed out once at GitHub with the horse, and passed since. I didn't find out why, and it has little to spare.
+- "All finds together" in `absurd.test.ts` now plays what one hero can hold, not the finds of four heroes at once: that never ended.
 
-**For AGENTS.md:** a word on finds: `only: "<hero>"` offers one to that hero alone, with its rules by the knack, as in `knacks/tack/`.
+**For AGENTS.md:** a word on finds: `hero: "<hero>"` offers one to that hero alone, with its rules by the knack, as in `knacks/tack/`.

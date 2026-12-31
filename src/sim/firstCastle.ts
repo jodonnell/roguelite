@@ -14,11 +14,11 @@ export const FIRST_CASTLE: readonly Spot[] = [
   { template: "cloakroom", column: 0, row: 0 },
   // To watch for red, and to fight one foe.
   { template: "longWelcome", column: 1, row: 0 },
-  // To drop through a shelf, and to plunge.
+  // To drop through a shelf, and to plunge, which is good against a Sloshpot too.
   { template: "pantryDrop", column: 2, row: 0 },
   // The map, and to bounce.
   { template: "bandRoom", column: 2, row: 1 },
-  // To take a weapon.
+  // To take a weapon, for a foe that flies.
   { template: "spareRoom", column: 1, row: 1 },
   // To use all of it.
   { template: "guardRoom", column: 3, row: 1 },
@@ -29,6 +29,11 @@ export const FIRST_CASTLE: readonly Spot[] = [
 
 /** No room of it has more foes than this. */
 export const MOST_AT_FIRST = 4
+/**
+ * So is it for the heir after this one. But there some come along, which don't yet in the
+ * first castle, and so it is a step up all the same.
+ */
+export const THINNED = 1
 
 /** Whoever stood nearest to the gate. */
 export const FIRST_HEIR: Heir = {

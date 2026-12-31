@@ -45,7 +45,7 @@ const foesOf = (run: Run) => run.rooms[run.at].foes
 const whatsOf = (events: ReturnType<typeof play>) =>
   events.map((event) => (event.type === "knack" ? event.what : event.type))
 describe("the finds of the war horse", () => {
-  const own = findNames.filter((name) => findOf(name).only === "warhorse")
+  const own = findNames.filter((name) => findOf(name).hero === "warhorse")
 
   it("are three, and offered to nobody else", () => {
     expect(own).toHaveLength(3)

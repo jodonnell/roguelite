@@ -1,4 +1,6 @@
-import type { Upgrade } from "./upgrade"
+import { type Upgrade, upTo } from "./upgrade"
+
+const STEPS = [0.09, 0.05, 0.04, 0.04, 0.03] as const
 
 export const ironPetticoat: Upgrade = {
   name: "The Iron Petticoat",
@@ -11,6 +13,6 @@ export const ironPetticoat: Upgrade = {
   cost: 320,
   growth: 1.35,
   change(stats, level) {
-    stats.harm -= 0.05 * level
+    stats.harm -= upTo(STEPS, level)
   },
 }

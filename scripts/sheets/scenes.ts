@@ -22,7 +22,7 @@ export const layScenes = async (
   const show = createFindStage(createHands().comfort)
   let isPainted = false
   for (const [order, find] of findNames.entries()) {
-    const hero = findOf(find).only ?? names[order % names.length]
+    const hero = findOf(find).hero ?? names[order % names.length]
     if (!isMine(order) || !isWanted(`${find} ${hero}`)) continue
     if (!isPainted) {
       await paintAll(

@@ -8,7 +8,7 @@ export const weathervaneShoe: Find = {
   does: "Hold jump to gallop on air.",
   more: "Until you land, all your hits are crits.",
   theme: "crits",
-  only: "warhorse",
+  hero: "warhorse",
   step(run) {
     const { knack } = run.hero
     if (knack?.of === "warhorse" && knack.onAir > 0)

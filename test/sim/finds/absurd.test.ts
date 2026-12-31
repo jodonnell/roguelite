@@ -13,10 +13,10 @@ import { fieldWith, putFoe } from "./field"
  * being hurt. Each pair is played by somebody who presses keys at random.
  */
 
-/** Those of one hero alone are played by it, beside its knack. */
-const ofAll = findNames.filter((name) => !findOf(name).only)
-const PAIRS = ofAll.flatMap((first, i) =>
-  ofAll.slice(i + 1).map((second): FindName[] => [first, second]),
+/** What changes a knack does nothing here, as nobody has one. */
+const PLAIN = findNames.filter((name) => !findOf(name).hero)
+const PAIRS = PLAIN.flatMap((first, i) =>
+  PLAIN.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
 const FIGHT_STEPS = 500
@@ -110,7 +110,7 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    const plain = PLAIN.map(findOf).filter(({ on, step }) => !on && !step)
     expect(plain).toHaveLength(0)
   })
 })
@@ -121,9 +121,14 @@ describe("two finds together", () => {
   })
 })
 
+/** Nobody can have those of two heroes at once. */
+const OWNERS = [...new Set(findNames.map((name) => findOf(name).hero))]
+const allOf = (owner: (typeof OWNERS)[number]) =>
+  findNames.filter((name) => [undefined, owner].includes(findOf(name).hero))
+
 describe("all finds together", () => {
-  it("still make a game", () => {
-    check(findNames, 20)
+  it.each(OWNERS)("still make a game, with those of the %s", (owner) => {
+    check(allOf(owner), 20)
   })
 
   it("go the same way again with the same seed", () => {

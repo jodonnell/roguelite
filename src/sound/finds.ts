@@ -53,6 +53,21 @@ const clap = (synth: Synth) => {
 }
 
 const VOICES: Readonly<Record<FindName, Voice>> = {
+  borrowedFace(synth, reach) {
+    if (reach > 0) {
+      // It drops, and rolls on its rim.
+      for (const after of [0, 0.09, 0.15]) {
+        knock(later(synth, after), 620 - after * 900, 0.24 - after)
+      }
+      return
+    }
+    // Somebody hums as if nothing had happened.
+    for (const [i, note] of ["D4", "F4", "E4"].entries()) {
+      const at = later(synth, 0.16 + i * 0.13)
+      const hum = { attack: 0.03, length: 0.13, loud: 0.2 }
+      tone(at, { type: "triangle", from: pitchOf(note), ...hum })
+    }
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -73,6 +88,22 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
         wobble: { rate: 7, depth: 6 },
       })
     }
+  },
+  cellarHatch(synth) {
+    boom(synth, 70, 0.3, 0.2)
+    knock(later(synth, 0.09), 260, 0.18)
+  },
+  clingingDough(synth) {
+    // A wet slap, and it won't come off again.
+    noise(synth, { from: 700, to: 260, length: 0.07, loud: 0.3 })
+    tone(synth, {
+      from: 150,
+      to: 330,
+      after: 0.05,
+      attack: 0.04,
+      length: 0.14,
+      loud: 0.24,
+    })
   },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
@@ -203,6 +234,12 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       wobble: { rate: 6, depth: 14 },
     })
   },
+  otherEnd(synth) {
+    // The string is wound in at once, and there it is.
+    tone(synth, { from: 260, to: 1040, attack: 0.01, length: 0.1, loud: 0.26 })
+    noise(synth, { from: 900, to: 3600, length: 0.1, loud: 0.22 })
+    bell(later(synth, 0.09), { pitch: pitchOf("D6"), length: 0.4, loud: 0.17 })
+  },
   pickledBees(synth) {
     tone(synth, {
       type: "sawtooth",
@@ -238,9 +275,22 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     })
     tone(synth, { from: 1250, to: 1900, attack: 0.05, length: 0.3, loud: 0.06 })
   },
+  revolvingDoor(synth) {
+    noise(synth, { from: 400, to: 1500, attack: 0.1, length: 0.4, loud: 0.2 })
+    knock(later(synth, 0.3), 330, 0.14)
+  },
+  runawaySails(synth) {
+    // Cloth fills with wind.
+    noise(synth, { from: 350, to: 800, attack: 0.06, length: 0.2, loud: 0.3 })
+  },
   sockThunder(synth) {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
+  },
+  spareRoom(synth) {
+    // Three knocks, and somebody has a room.
+    for (let i = 0; i < 3; i += 1) knock(later(synth, i * 0.12), 300, 0.2)
+    bell(later(synth, 0.4), { pitch: pitchOf("A5"), length: 0.5, loud: 0.13 })
   },
   tableForOne(synth, reach) {
     if (reach > 200) {
@@ -274,6 +324,21 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)
+  },
+  upturnedPocket(synth) {
+    // Cloth is turned out with a snap, and all of it is off.
+    noise(synth, { from: 500, to: 2400, length: 0.1, loud: 0.3 })
+    for (let i = 0; i < 4; i += 1) {
+      const after = 0.02 + i * 0.03
+      bar(synth, { pitch: rising(i), length: 0.16, loud: 0.15, after })
+    }
+  },
+  wrongMill(synth) {
+    // Ah, and choo.
+    tone(synth, { from: 420, to: 620, attack: 0.05, length: 0.05, loud: 0.18 })
+    const choo = { after: 0.11, attack: 0.004 }
+    noise(synth, { from: 3400, to: 900, ...choo, length: 0.16, loud: 0.42 })
+    tone(synth, { from: 560, to: 210, ...choo, length: 0.13, loud: 0.26 })
   },
 }
 

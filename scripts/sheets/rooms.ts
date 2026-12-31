@@ -146,6 +146,7 @@ export const layRooms = async (
   stage: Stage,
   papers: Readonly<{ rooms: Paper | null; play: Paper | null }>,
   { isWanted, isMine }: Wanted,
+  part?: number,
 ) => {
   const { app, root } = stage
   const view = createView(stage, createHands(), true)
@@ -179,7 +180,7 @@ export const layRooms = async (
   for (const [number, name] of names.entries()) {
     if (!isMine(number)) continue
     const all = Object.keys(heroes) as HeroName[]
-    const run = runInRoom(name, all[number % all.length], number)
+    const run = runInRoom(name, all[number % all.length], number, part)
     const game = gameWith({ name: "run", run, isPaused: false, bought: [] })
     const [room] = run.rooms
     const wide = room.grid[0].length * CELL
@@ -262,7 +263,7 @@ export const layRooms = async (
       const whole = new Rectangle(0, 0, wide, high)
       papers.rooms?.add(
         number,
-        `${name}${isLit ? ", won" : ""}: ${brightnessOf(canvas)}`,
+        `${name}${part === undefined ? "" : ` in ${part}`}${isLit ? ", won" : ""}: ${brightnessOf(canvas)}`,
         cutOut(canvas, whole, SMALL),
       )
     }

@@ -8,7 +8,7 @@ export const carouselTicket: Find = {
   does: "Walls turn your gallop round.",
   more: "Keep holding the same key to ride on and on.",
   theme: "thorns",
-  only: "warhorse",
+  hero: "warhorse",
   on: {
     knack(run, { what }) {
       if (what === "carousel") tell(run, "carouselTicket", heroMiddle(run), 110)

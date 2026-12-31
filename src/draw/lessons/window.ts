@@ -16,7 +16,7 @@ const HIGH = 340
 const FRAME = 16
 /** The window is over its keys. */
 const KEYS_UNDER = 40
-const KEY_SCALE = 1.15
+const KEY_SCALE = 1.55
 const DONE_STEPS = 40
 
 const NIGHT = ["#27357e", "#2c3f8c", "#223074", "#314897"]
@@ -93,7 +93,12 @@ export type Scenery = Readonly<{
   step: () => void
   draw: (alpha: number) => void
 }>
-type Hung = Pick<Lesson, "x" | "y" | "keys"> & Readonly<{ wide: Wide }>
+type Hung = Pick<Lesson, "x" | "y" | "keys"> &
+  Readonly<{
+    wide: Wide
+    /** All of it may be smaller, where there is less room. */
+    scale?: number
+  }>
 
 type Shown = Lesson["keys"][number] | "plunge"
 
@@ -162,10 +167,11 @@ export const createWindow = (
   scene.mask = hole
   // Those that fight here have to be brighter than who only shows it.
   scene.tint = 0xdadcf4
-  const under = new Container({ y: KEYS_UNDER + 8 })
+  const under = new Container({ y: KEYS_UNDER + 16 })
   const view = new Container({
     x: hung.x * CELL,
     y: hung.y * CELL,
+    scale: hung.scale ?? 1,
     children: [dark, gold, scene, createPart(frame).view, sign, under],
   })
   let keys: ReturnType<typeof createKeys> | null = null

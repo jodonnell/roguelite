@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest"
 import { statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import type { Levels } from "@/src/sim/upgrades"
+import { foes } from "@/src/sim/foes"
+import { createFoe } from "@/src/sim/stepFoes"
+import { type Levels, upgrades } from "@/src/sim/upgrades"
+import { NUMBERS, sayNumber } from "@/src/sim/upgrades/numbers"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import { play } from "@/test/sim/play"
 import { doneBy, foesOf, wearing } from "@/test/sim/tricks/wearing"
 
 const heroNames = Object.keys(heroes) as HeroName[]
@@ -66,6 +71,98 @@ describe("the strength of a family", () => {
       expect(all.health, hero).toBeGreaterThan(stats.health * 1.3)
       expect(all.harm, hero).toBeLessThan(stats.harm)
     }
+  })
+})
+
+describe("the first feather of each kind", () => {
+  /** What a hero that only taps the key does to a foe that keeps still, hit by hit. */
+  const hitsOf = (hero: HeroName, levels: Levels) => {
+    const run = wearing("whetstone", {
+      hero,
+      level: 0,
+      floor: "#.@............#",
+    })
+    run.stats = statsWith(hero, levels)
+    const away = { foxglove: 300, grandmother: 240 }[hero as string] ?? 90
+    const foe = createFoe("candleback", 1, run.hero.x + away, run.hero.y)
+    foe.health = 1e6
+    run.rooms[run.at].foes = [foe]
+    const hits: number[] = []
+    for (let step = 0; step < 400; step += 1) {
+      Object.assign(foe, { x: run.hero.x + away, y: run.hero.y, vx: 0, vy: 0 })
+      Object.assign(foe, { mood: "rest", moodSteps: -1e4 })
+      Object.assign(run.hero, { facing: 1, safeSteps: 100 })
+      for (const event of play(run, { attack: step % 2 === 0 }, 1)) {
+        if (event.type === "foeHit") hits.push(event.damage)
+      }
+    }
+    return hits
+  }
+  const countFor = (health: number, hits: readonly number[]) => {
+    let left = health
+    return hits.findIndex((hit) => (left -= hit) <= 0) + 1
+  }
+  const COMMON = ["candleback", "biter", "sloshpot", "puddlewick"] as const
+
+  it("saves every hero a blow on a common foe, if it is the whetstone", () => {
+    for (const hero of heroNames) {
+      const before = hitsOf(hero, {})
+      const after = hitsOf(hero, { whetstone: 1 })
+      const saved = COMMON.map(
+        (name) =>
+          countFor(foes[name].health, before) -
+          countFor(foes[name].health, after),
+      )
+      expect(Math.max(...saved), hero).toBeGreaterThan(0)
+      // Those come first that the bellguard meets first.
+      if (hero === "bellguard") expect(saved[0]).toBeGreaterThan(0)
+    }
+  })
+
+  it("brings more than any that comes after it", () => {
+    for (const name of [
+      "whetstone",
+      "porridge",
+      "quiltedVest",
+      "ironPetticoat",
+      "luckyPenny",
+      "honeyThimble",
+      "warmPie",
+      "deepPurse",
+    ] as const) {
+      const { shows, levels } = upgrades[name] as Upgrade
+      if (!shows) throw new Error(`${name} shows no number`)
+      const at = Array.from({ length: levels + 1 }, (_, level) =>
+        NUMBERS[shows].of(statsWith("bellguard", { [name]: level })),
+      )
+      const gains = at.slice(1).map((value, i) => Math.abs(value - at[i]))
+      expect(Math.max(...gains.slice(1)), name).toBeLessThan(gains[0] * 0.7)
+    }
+  })
+
+  it("tells the vest in what a foe takes", () => {
+    const run = wearing("whetstone", { level: 0, floor: "#.@............#" })
+    for (const level of [0, 1]) {
+      run.stats = statsWith("bellguard", { quiltedVest: level })
+      run.hero.safeSteps = 0
+      const { health } = run.hero
+      hurtHero(run, foes.candleback.touch, 0)
+      const said = Number(sayNumber("harm", run.stats))
+      expect(health - run.hero.health).toBe(Math.ceil(said))
+    }
+  })
+
+  it("shows the drop of honey, if there is something to heal", () => {
+    const run = wearing("honeyThimble", { floor: "#..@.cc........#" })
+    const [first, second] = foesOf(run)
+    const fell = (foe: typeof first) => {
+      run.events = []
+      hurtFoe(run, foe, foe.health, 1)
+      return doneBy(run.events, "honeyThimble")
+    }
+    expect(fell(first)).toEqual([])
+    run.hero.health -= 10
+    expect(fell(second)).toEqual(["feeds"])
   })
 })
 

@@ -11,7 +11,7 @@ export const toastingFork: Find = {
   does: "Enemies you ride down stay on your lance.",
   more: "Ram a wall, and they crash and burn.",
   theme: "fire",
-  only: "warhorse",
+  hero: "warhorse",
   on: {
     knack(run, { what, x, y }) {
       if (what === "crash") tell(run, "toastingFork", { x, y }, CRASH_REACH)

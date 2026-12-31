@@ -99,6 +99,7 @@ export const createFoe = (
     waited: 0,
     reign: null,
     isCopy: false,
+    isAsleep: false,
     dazedSteps: 0,
     bond: null,
     turns: 0,
@@ -237,6 +238,8 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
     if (flies) foe.vy *= STUN_BRAKING
+  } else if (foe.isAsleep) {
+    foe.vx = 0
   } else if (isTurn && foe.dazedSteps > 0) {
     foe.dazedSteps -= 1
     foe.mood = "rest"
