@@ -151,7 +151,7 @@ wet finger on the rim of a glass under the notes. None of their tones is above 3
   draws back. Then light runs from door to door, and each door is a step of a tune. The players join in as in a room that
   gets its color back: music box, lute, bass, drum, reeds, horn. Each room that was dark adds a glass of its own, from its
   side. The tune is counted from its end, so it comes home with the last room however large the castle is. Only there the
-  family's sad chord turns into a glad one: that note is in no other sound or music of the game.
+  family's sad chord turns into a glad one: that note is in no other tune of the game.
 
 **What is broken off** falls silent at once: the warning of a foe that is hit out of it, all that a foe says when it falls, and
 everything when the hero leaves the room or the run ends. The moonbob stops snoring before it warns. A dingle that rings for
@@ -204,8 +204,9 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
 
 - Unit tests cover which cue is heard when, what is broken off, that the music changes between bars, that instruments join as color returns, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
-- I played the title, a purchase, the boss through all its phases, a win and the light after it in a browser, and the six
-  weapons with claude/bellguard merged. Each cue came once and at its time, and there were no errors.
+- I played this in a browser: the title, a purchase, the boss through all its phases, a win, the light after it, and the six
+  weapons with claude/bellguard merged. There were no errors. The clapper's full charge I only checked step by step, without
+  the browser.
 - A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
   is tested without another line.
 - Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
@@ -252,14 +253,14 @@ can play). "At first" is before the ceiling was put in:
 
 | Moment                                                                                            | At first     | Now  |
 | ------------------------------------------------------------------------------------------------- | ------------ | ---- |
-| One blow                                                                                          | 0.78         | 0.26 |
-| One blow that fells                                                                               | 1.43         | 0.49 |
+| One blow                                                                                          | 0.78         | 0.28 |
+| One blow that fells                                                                               | 1.43         | 0.52 |
 | The boss falls, and the window bursts                                                             | 1.68         | 0.85 |
 | The boss cracks and hits the hero in one step                                                     | not measured | 0.93 |
 | The last room of the castle lights up                                                             | not measured | 0.57 |
 | Six kinds of foe wind up in one step                                                              | not measured | 0.43 |
-| Six kinds are hit in one step                                                                     | not measured | 0.62 |
-| Six kinds are hit and fall in one step, room clear                                                | not measured | 0.89 |
+| Six kinds are hit in one step                                                                     | not measured | 0.70 |
+| Six kinds are hit and fall in one step, room clear                                                | not measured | 0.92 |
 | All six warn, strike, are hit and fall in one step, with the ring, a slam, a thud and a hurt hero | not measured | 0.96 |
 
 Blows on several kinds of foe in one step now share their loudness: six were five times as loud as one, and are now twice as
@@ -269,7 +270,14 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
-- Nobody has listened to it yet: the balance, the flute and the horn are the likeliest to need another go.
+- Nobody has listened to it yet: the balance, the flute, the horn and the fiddle are the likeliest to need another go.
+- That a weapon is known with closed eyes is what they were made for, and their pictures differ. Only ears can tell. The
+  hits of the ladle, the pretzel and the woodpecker are the nearest to each other.
+- The bell and the knell that the boss sends out are heard when they leave it, and not as they come nearer.
+- A browser is silent until a key or the mouse is pressed, and a press leaves the title. So there its music is heard only by
+  those who press something else first. The packaged game may play it at once.
+- `homeward.ts` has the times of the light after a win once more, as `src/draw/castle.ts` keeps them to itself. If they change
+  there, they have to change here.
 - The sounds of a room go on while the game is paused, for two seconds at most.
 - There are no footsteps, and no warning when health is low.
 - In a browser, a gamepad alone may not start the sound until a key or the mouse is pressed. That is the browser's rule. The
@@ -281,7 +289,7 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## Outside my job
 
-For the new foes nothing was changed outside `src/sound/` and its tests. Before that:
+For the new foes, voices, moments and music nothing was changed outside `src/sound/`, its tests and this report. Before that:
 
 - `playwright.config.ts`: the browser tests run one at a time.
 - `src/session/game.ts`: tells whether a page takes presses yet, so that an early one isn't called too dear.
