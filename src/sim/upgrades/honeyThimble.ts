@@ -5,9 +5,9 @@ export const honeyThimble: Upgrade = {
   blurb: "Heal a little for every foe that falls.",
   page: { x: 86, y: 72 },
   levels: 3,
-  cost: 55,
-  growth: 1.8,
+  cost: 170,
+  growth: 2.6,
   change(stats, level) {
-    stats.healthPerFoe = 1 + 2 * level
+    stats.healthPerFoe = level
   },
 }

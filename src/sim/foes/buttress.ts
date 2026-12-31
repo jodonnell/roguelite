@@ -38,8 +38,10 @@ export const buttress: FoeKind = {
   height: 84,
   health: 40,
   weight: 2.4,
-  touch: 14,
+  touch: 13,
   gold: 13,
+  // It holds the front, for one that throws or one that wards.
+  goesWith: ["sloshpot", "dingle"],
   guards(foe, { hero }, direction) {
     const isFromAbove = hero.y <= foe.y - foe.height
     return foe.mood !== "rest" && !isFromAbove && direction !== foe.facing

@@ -1,16 +1,28 @@
-import { boxOf, createBody, moveBody } from "./body"
+import { type Box, boxOf, createBody, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
-import type { Foe, FoeKind } from "./foes/foe"
+import { FOE_GRAVITY, type Foe, type FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
 import type { Run } from "./state"
 
-const GRAVITY = 1.2
 const MAX_FALL_SPEED = 20
 /** What a stunned foe keeps of its speed in each step. */
 const STUN_BRAKING = 0.86
 
 const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
+
+/** All of it that a blow can meet: its body, and what it has beside it. */
+export const boxesOf = (foe: Foe): Box[] => {
+  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  return [boxOf(foe), ...parts.map(({ box }) => box)]
+}
+
+/** All of it that hurts now who touches it, if its touch does harm at all. */
+export const harmsOf = (foe: Foe): Box[] => {
+  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const harmful = parts.filter(({ hurts }) => hurts)
+  return [boxOf(foe), ...harmful.map(({ box }) => box)]
+}
 
 export const foeByMark = (mark: string): FoeName | undefined =>
   names.find((name) => kindOf(name).mark === mark)
@@ -34,6 +46,8 @@ export const createFoe = (
     moodSteps: 0,
     attack: "",
     behindSteps: 0,
+    bounces: 0,
+    cracks: 0,
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
@@ -74,6 +88,7 @@ export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
     const kind = kindOf(foe.kind)
+    if (run.hero.isGrounded) foe.bounces = 0
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
@@ -83,7 +98,7 @@ export const stepFoes = (run: Run) => {
       foe.moodSteps += 1
       kind.act(foe, run)
     }
-    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
+    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
     keepInside(foe, grid)
   }

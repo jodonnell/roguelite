@@ -5,8 +5,8 @@ export const porridge: Upgrade = {
   blurb: "20 more health.",
   page: { x: 14, y: 30 },
   levels: 6,
-  cost: 30,
-  growth: 1.45,
+  cost: 80,
+  growth: 2,
   change(stats, level) {
     stats.health += 20 * level
   },

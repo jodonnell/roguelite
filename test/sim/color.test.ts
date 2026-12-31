@@ -77,6 +77,8 @@ describe("the color of a room", () => {
     const run = newRun()
     goTo(run, run.castle.boss)
     expect(run.rooms.some(({ color }) => color < 1)).toBe(true)
+    // Its bell is open only while it stands.
+    roomOf(run).foes[0].mood = "rest"
     fell(run)
     expect(run.rooms.every(({ color }) => color === 1)).toBe(true)
   })
