@@ -13,5 +13,7 @@ export const createOldFamily = (seed = 1): Legacy => ({
     gold: 0,
     rooms: 1,
     hasWon: false,
+    // Some of them got as far as to a lord, so it needs no more help.
+    lords: 1,
   })),
 })
