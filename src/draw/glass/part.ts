@@ -134,6 +134,8 @@ const createGlassView = (
       lights.forEach((light, i) => {
         const at = turn - (i / lights.length) * Math.PI * 2
         light.alpha = isGlaring ? 0 : 0.5 + 0.5 * Math.cos(at)
+        // What is hardly seen needn't be drawn.
+        light.visible = light.alpha > 0.05
       })
     },
   }
