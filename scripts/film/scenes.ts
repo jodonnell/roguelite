@@ -491,6 +491,20 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }),
   "hunter-fights": () =>
     hunted({ isIn: true, steps: 900, before: (run) => bringNear(run, 560) }),
+  /** Each hit does it good, and it has a longer breath once it is hurt. */
+  "hunter-feeds": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before(run) {
+        bringNear(run, 300)
+        huntOf(run).foe.health = 560
+        huntOf(run).fresh = 560
+        // No blow throws it out by the door that it stands at.
+        Object.assign(run.stats, { health: 400, weight: 1e6 })
+        Object.assign(run.hero, { health: 400, safeSteps: 0 })
+      },
+    }),
   /** Whoever keeps going gets away. */
   "hunter-loses": () =>
     hunted({
