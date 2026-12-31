@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
+import { doorPassed, enterRoom } from "@/src/sim/doors"
 import { createCloud } from "@/src/sim/flour"
 import {
   CELL,
@@ -167,6 +167,36 @@ describe("the witch in a locked room", () => {
     }
   })
 
+  it("has no way out through a flower behind a gate of a bent room", () => {
+    // Its doors lie inside of the picture, where a screen is missing beside them.
+    const innerGateOf = (run: Run) => {
+      const { grid, siege } = run.rooms[run.at]
+      return siege?.gates.find(
+        ({ left, right, top, bottom }) =>
+          bottom - top > CELL && left > 0 && right < grid[0].length * CELL,
+      )
+    }
+    const run = Array.from({ length: 200 }, (_, seed) => seed)
+      .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege))
+      .values()
+      .map((seed) => besieged("foxglove", seed))
+      .find((one) => innerGateOf(one))
+    if (!run) throw new Error("No room has a gate inside of its picture")
+    const { at } = run
+    const { left, right, bottom } = innerGateOf(run)!
+    for (const x of [left - CELL / 2, right + CELL / 2]) {
+      Object.assign(knackIn(run, "foxglove"), {
+        flowers: [],
+        swapRest: 0,
+        rest: 0,
+      })
+      plantAt(run, { x, y: bottom })
+      play(run, { spell: true }, 16)
+      checkAll(run, at)
+      play(run, {}, 3)
+    }
+  })
+
   it("loses a flower that a gate comes down on", () => {
     const run = besieged("foxglove", SEEDS[0])
     const [gate] = siegeIn(run).gates
@@ -217,6 +247,8 @@ describe("the miller in a locked room", () => {
         const y = bottom - top > CELL ? bottom : top + 2 * CELL + 60
         if (x < CELL || isStoneAt(grid, x, y - 40)) continue
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
+        // Beside a bent room, that may be outside of it.
+        if (doorPassed(run.rooms[at].doors, hero) >= 0) continue
         if (isInWall(hero, grid)) continue
         for (const down of [0, 60]) {
           const from = { x: x + way * 60, y: y - 40 + down, vx: 0, vy: 0 }
