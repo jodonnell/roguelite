@@ -540,7 +540,7 @@ export const cutOf = ({
   return { cut: Math.floor(passed / steps), at: passed % steps, steps }
 }
 
-const aim = (
+export const aim = (
   key: string,
   steps: number,
   ease: Ease,

@@ -27,6 +27,7 @@ import {
   stiffTurnOf,
   weaponLengthOf,
 } from "./moves"
+import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */
 type Anatomy = Readonly<{
@@ -103,6 +104,14 @@ export type HeroGlass = Readonly<{
   bladeLight: readonly string[]
   ownColors: readonly string[]
 }>
+
+/** A head that goes back or forth, on top of whatever else it does. */
+const nodded = (pose: HeroPose, head: Head): HeroPose => ({
+  ...pose,
+  helmX: pose.helmX + head.helmX,
+  helmY: pose.helmY + head.helmY,
+  helmTurn: pose.helmTurn + head.helmTurn,
+})
 
 /** The pose, and how wide it is while it turns round. */
 type Frame = Readonly<Record<HeroNumber | "wide", number>>
@@ -695,12 +704,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       })
     } else drag.lie()
     squash.step()
-    const aim = aimOf(
-      run,
-      { time, stride, sinceSlam, sinceLand, sinceWon, still },
-      moves,
-    )
-    const pose: HeroPose = poser(aim)
+    const aim =
+      oddAimOf(run, time) ??
+      aimOf(run, { time, stride, sinceSlam, sinceLand, sinceWon, still }, moves)
+    const pose: HeroPose = nodded(poser(aim), oddHead(run, time))
     doing = aim.key
     still = STANDING.includes(doing) ? still + 1 : 0
     const foe = watched(run)
@@ -758,9 +765,13 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
-      parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
+      parts.face(moodOf(run), isShut(run) || time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
-      const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
+      const isSafe =
+        hero.safeSteps > 0 &&
+        !ending &&
+        hero.move !== "hurt" &&
+        !(run.odd.bow && run.odd.bow.steps > 0)
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
       streaks.draw(isStill ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)

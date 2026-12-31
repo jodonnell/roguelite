@@ -8,7 +8,7 @@ import { burstSoon } from "./burstSoon"
 import type { Quirk } from "./quirk"
 
 /** The nose begins to tickle so many steps before, and then even more. */
-const TICKLE_STEPS = [84, 42] as const
+export const TICKLE_STEPS = [84, 42] as const
 const LEAST_BETWEEN = 440
 const MORE_BETWEEN = 260
 const REACH = 380
