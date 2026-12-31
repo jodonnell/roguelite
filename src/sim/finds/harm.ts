@@ -5,6 +5,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Thing } from "./find"
+import type { FindName } from "./index"
 
 /*
  * What finds have in common: how they hurt foes, count, and put things down.
@@ -37,10 +38,19 @@ export const foesNear = (run: Run, at: Place, reach: number): Foe[] =>
     .filter((foe) => farFrom(at, foe) <= reach)
     .sort((a, b) => farFrom(at, a) - farFrom(at, b))
 
+export const foeOf = (run: Run, id: number | null): Foe | undefined =>
+  run.rooms[run.at].foes.find((foe) => foe.id === id)
+
 export const heroMiddle = ({ hero }: Run): Place => ({
   x: hero.x,
   y: hero.y - hero.height / 2,
 })
+
+/** As strong as a blow: it throws the foe away from where it came from. */
+export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
+  const way: Direction = foe.x < fromX ? -1 : 1
+  hurtFoe(run, foe, damage, way)
+}
 
 /**
  * Takes health and nothing else, for what goes on and on: a foe that was thrown
@@ -57,6 +67,13 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   foe.health -= damage
   const { x, y } = middleOf(foe)
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
+}
+
+export const tallyOf = ({ finds }: Run, find: FindName): number =>
+  finds.tallies[find] ?? 0
+
+export const setTally = ({ finds }: Run, find: FindName, tally: number) => {
+  finds.tallies[find] = tally
 }
 
 type NewThing = Place &
@@ -76,3 +93,7 @@ export const putThing = (run: Run, thing: NewThing) => {
     struck: [],
   })
 }
+
+/** Shows that a find does something here, as far as this. */
+export const tell = (run: Run, find: FindName, { x, y }: Place, reach = 60) =>
+  run.events.push({ type: "find", find, x, y, reach })

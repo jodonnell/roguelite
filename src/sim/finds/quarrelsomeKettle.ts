@@ -1,3 +1,5 @@
+import type { Foe } from "@/src/sim/foes/foe"
+import type { Run } from "@/src/sim/state"
 import type { Find } from "./find"
 import { foesNear, heroMiddle, mightOf, nip, putThing } from "./harm"
 
@@ -6,6 +8,14 @@ const STEAM_LASTS = 96
 /** It scalds once in so many steps, and takes this part of a blow. */
 const SCALD_STEPS = 24
 const SCALD = 0.2
+
+/** Whether a foe stands in steam. Thunder likes that. */
+export const isInSteam = (run: Run, foe: Foe): boolean =>
+  run.finds.things.some(
+    (thing) =>
+      thing.find === "quarrelsomeKettle" &&
+      foesNear(run, thing, thing.reach).includes(foe),
+  )
 
 export const quarrelsomeKettle: Find = {
   name: "The Quarrelsome Kettle",
