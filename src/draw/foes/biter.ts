@@ -446,7 +446,7 @@ export const biter: FoeGlass = {
     const pull = isStuck ? Math.max(0, Math.sin(moodSteps * 0.16)) ** 3 : 0
     const wide = { idle: 0.36, windup: 0.16, strike: 0.05, rest: 0.13 }[mood]
     const beat = flap * (isStuck ? 0.1 + pull * 0.4 : wide)
-    const drips = isInked ? 1 + Math.sin(time * 0.15) * 0.12 : 0
+    const drips = isInked ? 1.6 + Math.sin(time * 0.15) * 0.2 : 0
     const ear = Math.max(0, Math.sin(time * 0.043)) ** 24
     return {
       body: {
@@ -461,7 +461,7 @@ export const biter: FoeGlass = {
       gullet: { tall: -snap * 1.4 - chew * 2 },
       nearEar: { turn: -ear * 0.7 },
       farEar: { turn: ear * 0.4 },
-      drips: { tall: drips, wide: isInked ? 1 : 0 },
+      drips: { tall: drips, wide: isInked ? 1.12 : 0 },
     }
   },
   glow: { color: "#a03a6a", floor: "#ff9a8a" },

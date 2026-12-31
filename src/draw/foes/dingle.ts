@@ -440,10 +440,10 @@ export const dingle: FoeGlass = {
     "rest drop": {
       pose: {
         ...SILENT,
-        bell: { tall: -0.24, wide: 0.13, y: 38 },
+        bell: { tall: -0.14, wide: 0.1, y: 26 },
         leftTail: { y: -24, wide: -0.6 },
         rightTail: { y: -24, wide: -0.6 },
-        cap: { y: 12, turn: 0.12, tall: -0.12 },
+        cap: { y: 9, turn: 0.14, tall: -0.04 },
         band: { y: 10, turn: 0.12 },
         clapper: { y: -14 },
         leftHand: { turn: 0.75, y: 14 },

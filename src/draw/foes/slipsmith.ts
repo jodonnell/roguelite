@@ -236,7 +236,9 @@ export const slipsmith: FoeGlass = {
       on: "can",
       glass: [
         {
-          points: [40, -46, 26, -36, 33, -27, 21, -17, 31, -8, 46, -4, 52, -22],
+          points: [
+            -40, -46, -26, -36, -33, -27, -21, -17, -31, -8, -46, -4, -52, -22,
+          ],
           colors: ["#7a2a4a"],
           isSharp: true,
           light: 0.8,
@@ -245,7 +247,7 @@ export const slipsmith: FoeGlass = {
             deep: COPPER_DEEP,
             high: COPPER_LIGHT,
             strokes: [
-              line([42, -40, 32, -34, 40, -26, 30, -18, 38, -10], 3, {
+              line([-42, -40, -32, -34, -40, -26, -30, -18, -38, -10], 3, {
                 paint: "light",
               }),
             ],
@@ -298,7 +300,7 @@ export const slipsmith: FoeGlass = {
     "rest skid": {
       pose: {
         dent: FLAT,
-        can: { turn: -1.02, x: 24, y: -20, wide: -0.03 },
+        can: { turn: -1.32, x: 30, y: -30, wide: -0.03 },
         nose: { turn: 0.65 },
         lever: { x: 14, y: 22, turn: -0.8 },
         rag: { turn: 1.0, x: 22, y: -4 },
@@ -310,12 +312,12 @@ export const slipsmith: FoeGlass = {
     // It has folded up against the wall, and its springs are showing.
     "rest dented": {
       pose: {
-        can: { wide: -0.16, tall: -0.14, turn: 0.12, x: 8 },
+        can: { wide: -0.16, tall: -0.14, turn: -0.14, x: -8 },
         nose: { turn: 1.05, wide: -0.12 },
         lever: { x: 10, y: 8, turn: 0.6 },
         rag: { turn: 0.1, x: 8 },
-        farFoot: { turn: 0.5, x: 0 },
-        nearFoot: { turn: -0.75, x: 14 },
+        farFoot: { turn: 0.2, x: 6 },
+        nearFoot: { turn: -0.25, x: -4 },
         drop: { tall: -0.4, wide: -0.4 },
       },
       steps: 5,
