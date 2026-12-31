@@ -36,6 +36,11 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
+  /**
+   * The run that comes next, so that its castle can be painted before anybody is
+   * in it. Whose run it is may still change. In a run, nothing is foreseen.
+   */
+  foresee: () => Run | null
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -87,11 +92,17 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   const showHeirs = () =>
     show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
 
+  /** Draws from what is handed to it: the legacy, or a copy to look ahead with. */
+  const beginRun = (from: Legacy, heir: Heir) =>
+    startRun({
+      random: draw(from, 2 ** 32),
+      heir,
+      stats: statsOf(heir, from.levels),
+      color: startColorOf(from),
+    })
   const setOut = (heir: Heir) => {
-    const stats = statsOf(heir, legacy.levels)
-    const random = draw(legacy, 2 ** 32)
+    const run = beginRun(legacy, heir)
     save()
-    const run = startRun({ random, heir, stats, color: startColorOf(legacy) })
     show({ name: "run", run, isPaused: false })
   }
 
@@ -170,6 +181,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       shownSteps += 1
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
+    },
+    foresee() {
+      if (screen.name === "run") return null
+      const copy = { ...legacy }
+      if (screen.name === "upgrades") return beginRun(copy, screen.heir)
+      const heirs = screen.name === "heirs" ? screen.heirs : drawHeirs(copy)
+      return beginRun(copy, heirs[0])
     },
     choose(what) {
       if (!isSettled()) return
