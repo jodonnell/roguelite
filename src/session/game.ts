@@ -1,3 +1,12 @@
+import type { Item, PieceName } from "@/src/sim/gear"
+import {
+  craft,
+  hasWardrobe,
+  keep,
+  outfitOf,
+  renownOf,
+  wearOwn,
+} from "@/src/sim/gear/wardrobe"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
   buy,
@@ -13,6 +22,7 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
+import { type WardrobeChoice, wardrobePlaces } from "./wardrobe"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
@@ -25,6 +35,14 @@ export type Screen =
       /** How often something was too dear. */
       refusals: number
     }
+  | {
+      /** What the heir puts on, and what the workshop makes. */
+      name: "wardrobe"
+      heir: Heir
+      chosen: WardrobeChoice
+      /** How often something could not be done. */
+      refusals: number
+    }
   | { name: "run"; run: Run; isPaused: boolean }
   | {
       name: "summary"
@@ -34,9 +52,19 @@ export type Screen =
       /** The upgrades that were closed before this run, and aren't any more. */
       opened: readonly UpgradeName[]
     }
+  | {
+      /** The family chooses what it keeps of what was found. */
+      name: "keep"
+      brought: readonly Item[]
+      picks: number
+      chosen: number
+      kept: readonly number[]
+      /** For how many steps all has been chosen. */
+      doneSteps: number
+    }
 type ScreenName = Screen["name"]
 /** An heir or a card by its number, an upgrade, or the way into the castle. */
-type Choice = number | UpgradeName | "go"
+type Choice = number | UpgradeName | WardrobeChoice
 
 export type Game = Readonly<{
   legacy: Legacy
@@ -59,9 +87,13 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   upgrades: 12,
   run: 0,
   summary: 40,
+  wardrobe: 12,
+  keep: 20,
 }
 /** On the last page, for how long the light is on its way, unless it is hurried. */
 export const LIGHT_STEPS = 87
+/** For how long the rest is seen to melt, unless it is hurried. */
+export const MELT_STEPS = 80
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
 const WON_STEPS = 260
@@ -78,6 +110,11 @@ const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
     (name) => [name, placeOfFeather(upgrades[name].feather)] as const,
   ),
 ])
+
+const isOneOf = <Name>(
+  places: ReadonlyMap<Name, unknown>,
+  what: unknown,
+): what is Name => (places as ReadonlyMap<unknown, unknown>).has(what)
 
 export const createGame = ({ storage, seed }: GameOptions): Game => {
   const legacy = loadLegacy(storage, seed)
@@ -96,11 +133,22 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
     })
-  const showHeirs = () =>
-    show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
+  /** The three heirs, once it is settled what was found by the last one. */
+  const showHeirs = () => {
+    const { brought, picks, has } = legacy.gear
+    if (brought.length === 0) {
+      show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
+      return
+    }
+    const gainOf = ({ piece, tier }: Item) => tier - (has[piece] ?? -1)
+    const gains = brought.map(gainOf)
+    const chosen = gains.indexOf(Math.max(...gains))
+    show({ name: "keep", brought, picks, chosen, kept: [], doneSteps: 0 })
+  }
 
   const setOut = (heir: Heir) => {
-    const stats = statsOf(heir, legacy.levels)
+    const worn = outfitOf(legacy.gear)
+    const stats = statsOf(heir, legacy.levels, null, worn)
     const random = draw(legacy, 2 ** 32)
     save()
     const run = startRun({
@@ -109,8 +157,18 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       levels: { ...legacy.levels },
       stats,
       color: startColorOf(legacy),
+      gear: { worn, renown: renownOf(legacy) },
     })
     show({ name: "run", run, isPaused: false })
+  }
+
+  /** Puts something on or takes it off, and makes it, or makes it finer. */
+  const useWardrobe = (what: PieceName | "peg", isFiner: boolean) => {
+    const { gear } = legacy
+    if (what === "peg" || isFiner || gear.has[what] === undefined) {
+      return craft(legacy, what)
+    }
+    return wearOwn(gear, what)
   }
 
   const stepScreen = (
@@ -148,10 +206,48 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           )
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") setOut(screen.heir)
-        else if (buy(legacy, screen.chosen)) save()
+        if (screen.chosen === "go") {
+          const { heir } = screen
+          if (hasWardrobe(legacy.gear)) {
+            show({ name: "wardrobe", heir, chosen: "go", refusals: 0 })
+          } else setOut(heir)
+        } else if (buy(legacy, screen.chosen)) save()
         else screen.refusals += 1
         break
+      case "wardrobe": {
+        const { chosen, heir } = screen
+        if (right || down) {
+          const places = wardrobePlaces(legacy.gear.pegs)
+          screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
+        }
+        if (!isConfirmed) break
+        if (chosen === "go") setOut(heir)
+        else if (chosen === "hen") {
+          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
+        } else if (useWardrobe(chosen, isPressed("attack"))) save()
+        else screen.refusals += 1
+        break
+      }
+      case "keep": {
+        const { brought, picks, kept } = screen
+        if (kept.length === picks) {
+          screen.doneSteps += 1
+          if (!isConfirmed && screen.doneSteps < MELT_STEPS) break
+          showHeirs()
+          break
+        }
+        screen.chosen =
+          (screen.chosen + right + brought.length) % brought.length
+        if (!isConfirmed) break
+        const { chosen } = screen
+        screen.kept = kept.includes(chosen)
+          ? kept.filter((one) => one !== chosen)
+          : [...kept, chosen]
+        if (screen.kept.length < picks) break
+        keep(legacy.gear, screen.kept)
+        save()
+        break
+      }
       case "run": {
         const { run } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
@@ -209,7 +305,15 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const offer = screen.name === "run" ? screen.run.finds.offer : null
         // The one after the last card is what there is instead of them.
         if (offer && what <= offer.cards.length) offer.chosen = what
-      } else if (screen.name === "upgrades") screen.chosen = what
+        if (screen.name === "keep" && what in screen.brought) {
+          screen.chosen = what
+        }
+      } else if (screen.name === "upgrades") {
+        if (isOneOf(PLACES, what)) screen.chosen = what
+      } else if (screen.name === "wardrobe") {
+        const places = wardrobePlaces(legacy.gear.pegs)
+        if (isOneOf(places, what)) screen.chosen = what
+      }
     },
   }
 }

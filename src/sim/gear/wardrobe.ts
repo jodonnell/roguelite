@@ -36,6 +36,10 @@ export type Wardrobe = {
   materials: Materials
   /** The sets of which something was seen: more of them can be made. */
   known: SetName[]
+  /** What the last heir has brought, until the family has chosen. */
+  brought: Item[]
+  /** So many of them it can keep. */
+  picks: number
 }
 
 const FIRST_PEGS = 2
@@ -47,6 +51,8 @@ export const createWardrobe = (): Wardrobe => ({
   pegs: FIRST_PEGS,
   materials: noMaterials(),
   known: [],
+  brought: [],
+  picks: 0,
 })
 
 /** What the workshop asks for. */
@@ -62,10 +68,10 @@ export type Craft = PieceName | "peg"
 export const FINEST_MADE = 3
 /** The gold and the material of each kind, by the tier that it gets. */
 const PRICES = [
-  { gold: 90, each: 4 },
-  { gold: 80, each: 4 },
-  { gold: 180, each: 8 },
-  { gold: 380, each: 14 },
+  { gold: 110, each: 5 },
+  { gold: 140, each: 6 },
+  { gold: 320, each: 11 },
+  { gold: 650, each: 18 },
 ]
 /** The same for the third peg, and for each after it. */
 const PEG_PRICES = [
@@ -99,14 +105,14 @@ export const orderFor = (
 export const orderPeg = ({ pegs }: Wardrobe): Order | null =>
   pegs < MOST_PEGS ? order(PEG_PRICES[pegs - FIRST_PEGS], PEG_OF) : null
 
-const orderOf = (wardrobe: Wardrobe, what: Craft) =>
+export const orderOf = (wardrobe: Wardrobe, what: Craft) =>
   what === "peg" ? orderPeg(wardrobe) : orderFor(wardrobe, what)
 
 export type Short = Readonly<{ what: Material | "gold"; missing: number }>
 
 /** What an order still lacks. */
 const shortOf = (
-  { gold, gear }: Legacy,
+  { gold, gear }: Pick<Legacy, "gold"> & Readonly<{ gear: Wardrobe }>,
   { gold: price, materials }: Order,
 ): Short[] =>
   [
@@ -145,23 +151,35 @@ export const craftable = (legacy: Legacy): Craft[] =>
 /** A bit of material is about as hard to come by as so much gold. */
 const GOLD_A_BIT = 12
 
+const weigh = (short: readonly Short[]) =>
+  short.reduce(
+    (sum, { what, missing }) =>
+      sum + missing * (what === "gold" ? 1 : GOLD_A_BIT),
+    0,
+  )
+
+/** How much of what it takes is there, from 0 to 1, or null if it can't be made. */
+export const readinessOf = (legacy: Legacy, what: Craft): number | null => {
+  const wanted = orderOf(legacy.gear, what)
+  if (!wanted) return null
+  const nothing = {
+    gold: 0,
+    gear: { ...legacy.gear, materials: noMaterials() },
+  }
+  return 1 - weigh(shortOf(legacy, wanted)) / weigh(shortOf(nothing, wanted))
+}
+
 /** What is nearest to being made, and what it lacks. */
 export const goalOfGear = (
   legacy: Legacy,
 ): Readonly<{ what: Craft; short: readonly Short[] }> | null => {
-  const wayOf = (short: readonly Short[]) =>
-    short.reduce(
-      (sum, { what, missing }) =>
-        sum + missing * (what === "gold" ? 1 : GOLD_A_BIT),
-      0,
-    )
   const [goal] = pieceNames
     .flatMap((what) => {
       const wanted = orderFor(legacy.gear, what)
       const short = wanted ? shortOf(legacy, wanted) : []
       return short.length > 0 ? [{ what, short }] : []
     })
-    .sort((a, b) => wayOf(a.short) - wayOf(b.short))
+    .sort((a, b) => weigh(a.short) - weigh(b.short))
   return goal ?? null
 }
 
@@ -214,27 +232,32 @@ export const keepsOf = ({ ending }: Pick<Run, "ending">): number =>
   ending === "won" ? 2 : 1
 
 /** What is left of a piece when it is melted. */
-const meltOf = ({ piece, tier }: Item): Partial<Materials> =>
+export const meltOf = ({ piece, tier }: Item): Partial<Materials> =>
   Object.fromEntries(pieceOf(piece).made.map((one) => [one, 2 + tier]))
 
-/** Keeps those with these numbers, and melts the others. */
-export const keep = (
-  wardrobe: Wardrobe,
-  items: readonly Item[],
-  kept: readonly number[],
-) =>
-  items.forEach((item, i) => {
-    const had = wardrobe.has[item.piece] ?? -1
-    if (kept.includes(i) && item.tier > had) {
+/** Keeps those with these numbers of what was brought, and melts the others. */
+export const keep = (wardrobe: Wardrobe, kept: readonly number[]) => {
+  const { brought, has, materials } = wardrobe
+  brought.forEach((item, i) => {
+    if (kept.includes(i) && item.tier > (has[item.piece] ?? -1)) {
       add(wardrobe, item.piece, item.tier)
       return
     }
     const left = meltOf(item)
-    for (const one of MATERIALS) wardrobe.materials[one] += left[one] ?? 0
+    for (const one of MATERIALS) materials[one] += left[one] ?? 0
   })
+  wardrobe.brought = []
+  wardrobe.picks = 0
+}
 
-/** Hands down what foes have left, and what was learned of sets. */
-export const bringHome = (wardrobe: Wardrobe, { gear, rooms }: Run) => {
+/** Whether there is anything to be seen in the wardrobe. */
+export const hasWardrobe = ({ known }: Wardrobe): boolean => known.length > 0
+
+/** Brings what foes have left, what was learned of sets, and what was found. */
+export const bringHome = (wardrobe: Wardrobe, run: Run) => {
+  const { gear, rooms } = run
+  wardrobe.brought = finery(run)
+  wardrobe.picks = Math.min(keepsOf(run), wardrobe.brought.length)
   for (const one of MATERIALS) wardrobe.materials[one] += gear.scraps[one]
   const seen = [
     ...Object.values(gear.worn),
@@ -249,7 +272,7 @@ export const bringHome = (wardrobe: Wardrobe, { gear, rooms }: Run) => {
 
 /** How many tiers a family gains in the end, and what gets it half of the way. */
 const MOST_RENOWN = 3
-const HALFWAY = 24
+const HALFWAY = 40
 const LORD_COUNTS_FOR = 4
 
 /** By how many tiers what is found is better, for all that the family has done. */

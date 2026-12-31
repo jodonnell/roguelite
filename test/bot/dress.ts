@@ -11,14 +11,7 @@ import {
 } from "@/src/sim/gear"
 import { PIECE_FALLS, putOn } from "@/src/sim/gear/ground"
 import { MIGHT } from "@/src/sim/gear/tiers"
-import {
-  craft,
-  craftable,
-  finery,
-  keep,
-  keepsOf,
-  wearOwn,
-} from "@/src/sim/gear/wardrobe"
+import { craft, craftable, keep, wearOwn } from "@/src/sim/gear/wardrobe"
 import type { Legacy } from "@/src/sim/legacy"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
@@ -89,18 +82,17 @@ const hangUp = (legacy: Legacy) => {
 }
 
 /** Keeps the finest, and lets the workshop make what it can. */
-export const comeHome = (legacy: Legacy, run: Run) => {
-  const items = finery(run)
-  const best = items
+export const comeHome = (legacy: Legacy) => {
+  const { brought, picks } = legacy.gear
+  const best = brought
     .map(({ tier, piece }, i) => ({
       i,
       gain: tier - (legacy.gear.has[piece] ?? -1),
     }))
     .sort((a, b) => b.gain - a.gain)
-    .slice(0, keepsOf(run))
+    .slice(0, picks)
   keep(
     legacy.gear,
-    items,
     best.map(({ i }) => i),
   )
   hangUp(legacy)

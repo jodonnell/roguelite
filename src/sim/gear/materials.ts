@@ -32,3 +32,7 @@ const LEFT_BY: Partial<Record<FoeName, Material>> = {
 }
 
 export const leftBy = (foe: FoeName): Material => LEFT_BY[foe] ?? "glass"
+
+/** The foes that leave it, for who wants more. */
+export const leaversOf = (material: Material): FoeName[] =>
+  (Object.keys(LEFT_BY) as FoeName[]).filter((foe) => LEFT_BY[foe] === material)

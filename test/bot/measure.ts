@@ -234,7 +234,7 @@ export const playLegacy = (
       renown: renownOf(legacy),
     })
     endRun(legacy, run)
-    if (!isPlain) comeHome(legacy, run)
+    if (!isPlain) comeHome(legacy)
     results.push({ ...result, made })
   }
   return results

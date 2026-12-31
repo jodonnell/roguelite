@@ -87,7 +87,7 @@ const amountOf = ({ by, isPercent }: Change) =>
   `${by > 0 ? "+" : "−"}${Math.abs(by)}${isPercent ? "%" : ""}`
 
 /** One thing that changes: an arrow, how much, and of what. */
-const changeRow = (change: Change, y: number, wide = WIDE) => {
+export const changeRow = (change: Change, y: number, wide = WIDE) => {
   const color = change.isBetter ? SEA : WORSE
   const arrow = arrowOf(change.isBetter)
   arrow.position.set(PAD + 14, y)
@@ -107,7 +107,7 @@ const changeRow = (change: Change, y: number, wide = WIDE) => {
  * The sign of a set, and a pane for each of its pieces: lit for those that are worn,
  * bright for the one that would come, and an empty ring for the one that would go.
  */
-const setRow = (
+export const setRow = (
   set: SetName,
   before: number,
   after: number,
@@ -157,7 +157,7 @@ const wakesOf = ({
   return null
 }
 
-const SLOT_WORDS = {
+export const SLOT_WORDS = {
   head: "for the head",
   body: "for the body",
   hand: "for the hand",
