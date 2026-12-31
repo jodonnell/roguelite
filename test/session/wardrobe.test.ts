@@ -137,7 +137,10 @@ describe("the wardrobe", () => {
   })
 
   it("makes what is missing with a yes, and finer what is there", () => {
-    const game = open({ has, known, materials: plenty }, { gold: 1000, bosses: 1 })
+    const game = open(
+      { has, known, materials: plenty },
+      { gold: 1000, bosses: 1 },
+    )
     toWardrobe(game)
     choose(game, "wrongKeys")
     press(game, "confirm")
