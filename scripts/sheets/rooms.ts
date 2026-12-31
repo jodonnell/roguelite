@@ -28,6 +28,8 @@ const FLOOR_AT = 0.66
 const APPEAR_STEPS = 30
 const STILL_MS = 1200
 const LIGHT_STEPS = 260
+/** So many holes between the views of a room are filled. */
+const MOST_HOLES = 8
 /** Workers paint a screen in a second or so. */
 const PAINT_MS = 90_000
 
@@ -84,6 +86,33 @@ const putHero = ({ hero }: Run, { x, y, facing = 1 }: Place) =>
     facing,
     isGrounded: true,
   })
+
+type Box = Readonly<{
+  left: number
+  right: number
+  top: number
+  bottom: number
+}>
+const isIn =
+  ({ x, y }: Place) =>
+  ({ left, right, top, bottom }: Box) =>
+    x > left && x < right && y > top && y < bottom
+
+/** Views may leave a hole between them. This finds a place in one, if any. */
+const findHole = (screens: readonly Screen[], shown: readonly Box[]) => {
+  for (const screen of screens) {
+    for (let y = CELL / 2; y < SCREEN_HEIGHT; y += CELL) {
+      for (let x = CELL / 2; x < SCREEN_WIDTH; x += CELL) {
+        const from = {
+          x: screen.column * SCREEN_WIDTH + x,
+          y: screen.row * SCREEN_HEIGHT + y,
+        }
+        if (!shown.some(isIn(from))) return { screen, from }
+      }
+    }
+  }
+  return null
+}
 
 /** All of the foes of a room fall where they are. */
 const winRoom = ({ rooms: [room] }: Run) => {
@@ -184,21 +213,19 @@ export const layRooms = async (
         winRoom(run)
         step(LIGHT_STEPS)
       }
-      const views = PLACES.flatMap((_, i) =>
+      const views: { screen: Screen; from: Place }[] = PLACES.flatMap((_, i) =>
         room.screens.map((screen) => ({ screen, from: placesIn(screen)[i] })),
       )
-      const shown: {
-        left: number
-        right: number
-        top: number
-        bottom: number
-      }[] = []
+      const most = views.length + MOST_HOLES
+      const shown: Box[] = []
+      // More are added while it goes through them.
       for (const [i, { screen, from }] of views.entries()) {
-        const isKnown = shown.some(
-          ({ left, right, top, bottom }) =>
-            from.x > left && from.x < right && from.y > top && from.y < bottom,
-        )
-        if (i >= room.screens.length && isKnown) continue
+        const hole =
+          i === views.length - 1 && i < most
+            ? findHole(room.screens, shown)
+            : null
+        if (hole) views.push(hole)
+        if (i >= room.screens.length && shown.some(isIn(from))) continue
         putHero(run, from)
         step(WAY_STEPS)
         // With a new grid the hero comes in anew, and it is told again when all that
