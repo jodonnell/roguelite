@@ -51,11 +51,15 @@ describe("the heroes", () => {
     expect(taken(name, "attack")).toBeGreaterThan(0)
   })
 
-  it("has a witch who hits from afar, where no other can", () => {
-    expect(taken("foxglove", "spell", FAR)).toBeGreaterThan(0)
+  it("has a witch who hits from afar, and a grandmother who only pricks there", () => {
+    const light = taken("foxglove", "spell", FAR)
+    const prick = taken("grandmother", "spell", FAR)
+    expect(prick).toBeGreaterThan(0)
+    expect(light).toBeGreaterThan(prick)
     for (const name of names) {
       expect(taken(name, "attack", FAR)).toBe(0)
-      if (name !== "foxglove") expect(taken(name, "spell", FAR)).toBe(0)
+      if (name === "foxglove" || name === "grandmother") continue
+      expect(taken(name, "spell", FAR)).toBe(0)
     }
   })
 

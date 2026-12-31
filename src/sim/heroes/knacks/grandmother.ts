@@ -1,7 +1,116 @@
+import { CELL, cellAt } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import type { Knack } from "./knack"
+import { callHome, stepLoose } from "./yarn/loose"
+import { stepNeedle, throwNeedle } from "./yarn/needle"
+import { shareBlow, stepThread } from "./yarn/thread"
+import { daze, goThrough, stepPull, tug } from "./yarn/tug"
+import {
+  createYarn,
+  handOf,
+  HEAVY,
+  isSewn,
+  sew,
+  sewnFoes,
+  tear,
+  tell,
+  type Yarn,
+} from "./yarn/yarn"
 
-export type GrandmotherKnack = { of: "grandmother" }
+export type GrandmotherKnack = Yarn
 
+const RIPOSTE_DAMAGE = 1.6
+const RIPOSTE_FREEZE = 9
+/** How fast a plunge pulls down what flies on her thread. */
+const HEM_SPEED = 20
+const HEM_STEPS = 26
+
+/** What the button does: she throws, tugs, or calls her yarn home. */
+const useYarn = (run: Run, yarn: Yarn) => {
+  const { hero } = run
+  if (hero.spellWait === 0 || yarn.needle || yarn.pull) return
+  if (hero.move !== "free" && hero.move !== "swing") return
+  hero.spellWait = 0
+  // Up or down always throws, so that a foe can be sewn to a wall.
+  const isAimed = hero.held.up || (hero.held.down && !hero.isGrounded)
+  if (yarn.balls > 0 && (isAimed || yarn.knots.length === 0)) {
+    throwNeedle(run, yarn)
+  } else if (yarn.knots.length > 0) tug(run, yarn)
+  else callHome(run, yarn)
+}
+
+/** A lunge right through a foe that is sewn already gets into the wall behind. */
+const sewToWall = (run: Run, yarn: Yarn) => {
+  const { hero, stats } = run
+  if (yarn.balls === 0 || yarn.knots.some(({ foe }) => foe === null)) return
+  const { grid } = run.rooms[run.at]
+  const { y } = handOf(run)
+  for (let far = 0; far <= stats.reach; far += CELL / 4) {
+    const x = hero.x + hero.facing * far
+    const cell = cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
+    if (cell !== "solid") continue
+    sew(run, yarn, { x: x - (hero.facing * CELL) / 4, y }, null)
+    return
+  }
+}
+
+/** Pulls down all that flies on the thread. */
+const hem = (run: Run, yarn: Yarn) => {
+  for (const foe of sewnFoes(run, yarn)) {
+    const { weight } = kindOf(foe.kind)
+    if (weight >= HEAVY || foe.isGrounded) continue
+    foe.stunSteps = Math.max(foe.stunSteps, HEM_STEPS)
+    foe.vy = HEM_SPEED
+  }
+}
+
+/**
+ * Yarn. All that she lunges at is sewn onto one thread, and the button pulls at it:
+ * foes fly together or to her, and she flies to walls and to what is heavy. With
+ * nothing on the thread it throws a knitting needle.
+ */
 export const grandmother: Knack<GrandmotherKnack> = {
-  create: () => ({ of: "grandmother" }),
+  create: createYarn,
+  step(yarn, run) {
+    if (run.hero.move === "hurt" && yarn.pull) yarn.pull = null
+    stepThread(run, yarn)
+    useYarn(run, yarn)
+    stepNeedle(run, yarn)
+    stepPull(run, yarn)
+    stepLoose(run, yarn)
+  },
+  /** She answers a foe in the middle of its strike by going through it. */
+  strike(yarn, run, blow) {
+    const { foe, kind } = blow
+    if (kind !== "swing" || foe.mood !== "strike" || yarn.pull) return
+    blow.isMighty = true
+    blow.damage *= RIPOSTE_DAMAGE
+    blow.push = 0
+    goThrough(run, yarn, foe)
+    for (const loose of yarn.loose) loose.isComing = true
+    run.freeze = Math.max(run.freeze, RIPOSTE_FREEZE)
+    tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
+  },
+  hit(yarn, run, { foe, kind, damage }) {
+    if (kind === "knack" || kind === "other") return
+    if (yarn.pull?.kind === "through" && yarn.pull.foe === foe.id) {
+      if (kindOf(foe.kind).weight < HEAVY) daze(foe)
+    }
+    shareBlow(run, yarn, foe, damage)
+    if (kind === "plunge") hem(run, yarn)
+    if (kind !== "swing" || foe.health <= 0) return
+    if (isSewn(yarn, foe)) sewToWall(run, yarn)
+    else if (yarn.balls > 0) {
+      sew(run, yarn, { x: foe.x, y: foe.y - foe.height / 2 }, foe.id)
+    }
+  },
+  landed(yarn, run) {
+    if (run.hero.hasSlammed) hem(run, yarn)
+  },
+  takes: ({ pull }, { hero }) => !!pull && hero.move === "knack",
+  hurt: (yarn, run) => tear(run, yarn),
+  enteredRoom(yarn) {
+    Object.assign(yarn, createYarn())
+  },
 }
