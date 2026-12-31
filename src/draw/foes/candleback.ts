@@ -208,7 +208,7 @@ export const candleback: FoeGlass = {
           ],
           [
             [x, y - height, "#fff0b8", 1.7],
-            [x, y + 2, HONEY, 1.3],
+            [x, y + 1, "#ffc066", 1.35],
             [x, y + 8, WAX, 1.1],
           ],
           { milk: 0.1, outer: 4.5, fades: [0, y - 6, 0, y + 9] },
