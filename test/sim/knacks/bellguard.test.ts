@@ -270,14 +270,14 @@ describe("the ring", () => {
 })
 
 describe("what he rings by moving", () => {
-  it("rings by running into a foe, but only a blow charges the sword", () => {
+  it("rings by running into a foe, which charges him as well", () => {
     const run = inHall()
     const foe = foeOf(run)
     foe.x = run.hero.x + (foe.width + run.hero.width) / 2 + 10
     play(run, { right: true }, 2)
     const events = play(run, { right: true, spell: true }, RING_WITHIN)
     expect(whatOf(events)).toContain("ring")
-    expect(bellOf(run).tolls).toBe(0)
+    expect(bellOf(run).tolls).toBe(1)
   })
 
   it("doesn't ring by a foe that is stunned already", () => {
@@ -360,12 +360,18 @@ describe("what he rings by moving", () => {
   })
 })
 
+/** His next blow is the third, which is the one that spends the light. */
+const charged = (run: Run, tolls: number) => {
+  Object.assign(bellOf(run), { tolls, tollSteps: 100 })
+  Object.assign(run.hero, { chain: 2, chainLeft: 10 })
+}
+
 describe("the charged sword", () => {
   const struck = (tolls: number, picture = HALL) => {
     const run = inHall(picture)
     const foe = foeOf(run)
     foe.health = 1000
-    Object.assign(bellOf(run), { tolls, tollSteps: 100 })
+    charged(run, tolls)
     const events = play(run, { attack: true }, 1)
     events.push(...play(run, {}, 30))
     return { run, foe, taken: 1000 - foe.health, events }
@@ -406,7 +412,7 @@ describe("the charged sword", () => {
     const run = inHall(HALL.replace("@.c.", "@.cc"))
     const foes = run.rooms[run.at].foes
     for (const foe of foes) foe.health = 1000
-    Object.assign(bellOf(run), { tolls: 1, tollSteps: 100 })
+    charged(run, 1)
     play(run, { attack: true }, 1)
     play(run, {}, 30)
     expect(foes[0].health).toBeLessThan(1000)
@@ -419,7 +425,7 @@ describe("the charged sword", () => {
       const [near, far] = run.rooms[run.at].foes
       near.health = 1000
       far.x = near.x + away
-      Object.assign(bellOf(run), { tolls, tollSteps: 100 })
+      charged(run, tolls)
       play(run, { attack: true }, 1)
       playUntil(run, () => near.health < 1000, {}, 30)
       return far.stunSteps > 0
@@ -431,24 +437,24 @@ describe("the charged sword", () => {
   })
 
   it("loses its charge when he is hurt, when the bell is knocked, and in time", () => {
-    const charged = () => {
+    const lit = () => {
       const run = inHall(EMPTY)
       ring(run)
       playUntil(run, ({ hero }) => hero.safeSteps === 0)
       expect(bellOf(run).tolls).toBe(1)
       return run
     }
-    const hurt = charged()
+    const hurt = lit()
     hurtHero(hurt, 1, 0)
     expect(bellOf(hurt).tolls).toBe(0)
 
-    const knocked = charged()
+    const knocked = lit()
     play(knocked, { spell: true }, RING_WITHIN)
     shoot(knocked)
     play(knocked, { spell: true }, 1)
     expect(bellOf(knocked).tolls).toBe(0)
 
-    playUntil(charged(), (run) => bellOf(run).tolls === 0)
+    playUntil(lit(), (run) => bellOf(run).tolls === 0)
   })
 })
 

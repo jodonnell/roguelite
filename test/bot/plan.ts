@@ -42,6 +42,19 @@ const held = [1, -1, 0].flatMap((way) =>
 )
 
 const SIDES = [1, -1]
+/** He charges and strikes out of that, or tolls the bell. */
+const charges = SIDES.flatMap((way) => [
+  plan({ way, dashAt: 1, attackAt: 8 }),
+  plan({ way, dashAt: 1, attackAt: 17 }),
+  plan({ way, dashAt: 1, turnAt: 18, after: -way, attackAt: 24 }),
+])
+const tolls = [plan({ castAt: 0, attackAt: 2 })]
+const guardOnGround: readonly Plan[] = [...charges, ...tolls]
+const guardInAir: readonly Plan[] = [
+  ...tolls,
+  ...SIDES.map((way) => plan({ way, dashAt: 1 })),
+]
+
 /** It holds the key for as long as it means to stab. */
 const stabbing = { attackFor: 40 }
 /** Through a foe and back at it, over it, or around it. */
@@ -95,6 +108,7 @@ const ripostes = [1, -1, 0].flatMap((way) =>
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
+  bellguard: { ground: guardOnGround, air: guardInAir },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
   magpie: { ground: magpieOnGround, air: magpieInAir },
   miller: { ground: held, air: held },

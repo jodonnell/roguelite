@@ -26,6 +26,8 @@ const swing = (run: Run) => {
   play(run, { attack: true }, 1)
   play(run, {}, 30)
 }
+/** Each of its swings takes as long as the last. */
+const PLAIN = { stats: { ownAttack: null } }
 const wake = (run: Run) => {
   for (let i = 0; i < EYES; i += 1) swing(run)
   expect(mood(run)).toBe("windup")
@@ -63,14 +65,14 @@ describe("the fortywink", () => {
   })
 
   it("rolls at the hero once all its eyes are open", () => {
-    const run = runIn(ROOM)
+    const run = runIn(ROOM, PLAIN)
     wake(run)
     const { health } = run.hero
     playUntil(run, () => run.hero.health < health, {}, 200)
   })
 
   it("comes back from the walls, and then sleeps again", () => {
-    const run = runIn(ROOM)
+    const run = runIn(ROOM, PLAIN)
     run.hero.safeSteps = 10_000
     wake(run)
     const ways = new Set<number>()
@@ -85,7 +87,7 @@ describe("the fortywink", () => {
   })
 
   it("runs over its friends as well", () => {
-    const run = runIn(ROOM)
+    const run = runIn(ROOM, PLAIN)
     run.hero.safeSteps = 10_000
     const friend = createFoe("candleback", 9, 3 * CELL, FLOOR)
     wake(run)

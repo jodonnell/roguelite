@@ -56,6 +56,7 @@ describe("Encore", () => {
     // So that it stays where it is hit.
     foe.heldSteps = 1000
     Object.assign(knackIn(run, "bellguard"), { tolls: 1, tollSteps: 999 })
+    Object.assign(run.hero, { chain: 2, chainLeft: 999 })
     const events = strikeOnce(run)
     expect(whatOf(events).filter((what) => what === "mighty 1")).toHaveLength(1)
     expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)

@@ -59,13 +59,14 @@ describe("the heroes", () => {
     }
   })
 
-  it("has a grandmother who reaches farthest, and a miller who hits hardest", () => {
-    const most = (stat: "reach" | "damage" | "health") =>
-      [...names].sort(
-        (a, b) => heroes[b].stats[stat] - heroes[a].stats[stat],
-      )[0]
+  it("has a grandmother who reaches farthest, a miller who hits hardest, and four who take a lot", () => {
+    const ranked = (stat: "reach" | "damage" | "health") =>
+      [...names].sort((a, b) => heroes[b].stats[stat] - heroes[a].stats[stat])
+    const most = (stat: "reach" | "damage") => ranked(stat)[0]
     expect(most("reach")).toBe("grandmother")
     expect(most("damage")).toBe("miller")
-    expect(most("health")).toBe("miller")
+    const heavy = ["bellguard", "doorward", "miller", "warhorse"]
+    expect(ranked("health").slice(0, 4).sort()).toEqual(heavy)
+    expect(ranked("health")[0]).toBe("miller")
   })
 })

@@ -43,6 +43,7 @@ describe("the bellows", () => {
 
   it("leave one alone who isn't over them, or who dashes out", () => {
     const run = flue()
+    run.stats.ownDash = null
     setOn(run, 0, FAST)
     play(run, {}, 20)
     const { vy } = run.hero

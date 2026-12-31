@@ -172,7 +172,7 @@ const falling = (time: number): Change => ({
  * One way to swing a weapon. A hero goes through its own, one after the other.
  * The rules say how long each part takes.
  */
-type Swing = Readonly<{
+export type Swing = Readonly<{
   /** It is drawn back, so that it is seen that a blow comes. */
   windup: Change
   /** Where each cut ends, for as many as the hero has in one swing. */
@@ -185,7 +185,7 @@ type Swing = Readonly<{
 const snap: Ease = (part) => 1 - (1 - part) ** 4.4
 
 /** From over the head down to the ground. */
-const downSwing: Swing = {
+export const downSwing: Swing = {
   windup: {
     lean: -0.13,
     tall: 1.06,
@@ -207,7 +207,7 @@ const downSwing: Swing = {
   ease: snap,
 }
 /** The next one comes from low behind, along the ground, and up in front. */
-const upSwing: Swing = {
+export const upSwing: Swing = {
   windup: {
     lean: -0.08,
     tall: 0.92,
@@ -425,6 +425,8 @@ export type Moves = Readonly<{
   dashing: Change
   /** One after the other. */
   swings: readonly Swing[]
+  /** Which one it is, for a hero whose blows each do something else. */
+  swingOf?: (run: Run) => Swing | null
   /** What a weapon that can also go up does then. */
   highSwing?: Swing
   plungeWindup: Change
@@ -586,7 +588,7 @@ const heldBack = (windup: Change, charge: number, time: number): Change => {
 
 const swingAim = (
   run: Run,
-  { swings, highSwing, idle }: Moves,
+  { swings, swingOf, highSwing, idle }: Moves,
   legs: Change,
   isSteady: boolean,
   time: number,
@@ -598,7 +600,7 @@ const swingAim = (
   const number = hero.swings
   const swingAt = (at: number) =>
     (hero.isHigh && highSwing) || swings[(number - 1 + at) % swings.length]
-  const { windup, cuts, ease } = swingAt(0)
+  const { windup, cuts, ease } = swingOf?.(run) ?? swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {
     const { cut, at, steps } = cutting
