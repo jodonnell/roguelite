@@ -90,4 +90,10 @@ test("without WebGL, a page says how to turn it on", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("body")).toContainText("needs WebGL")
   await expect(page.locator("canvas")).toHaveCount(0)
+
+  // All of it can be read in a small window too.
+  await page.setViewportSize({ width: 400, height: 300 })
+  await page.mouse.move(200, 150)
+  await page.mouse.wheel(0, 5000)
+  await expect(page.locator("main > :last-child")).toBeInViewport()
 })

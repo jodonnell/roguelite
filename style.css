@@ -8,6 +8,11 @@ canvas {
   display: block;
 }
 
+/* The page without WebGL may be longer than the window */
+body:has(main) {
+  overflow: auto;
+}
+
 /* Only seen where there is no WebGL */
 main {
   max-width: 34em;
