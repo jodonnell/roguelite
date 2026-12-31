@@ -1,3 +1,4 @@
+import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -41,6 +42,7 @@ const tick = (piece: Piece, run: Run) => {
   setState(piece, "strikes")
   tell(run, piece, "strikes")
   for (const foe of run.rooms[run.at].foes) {
+    if (isAtTrick(foe)) continue
     foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
     foe.isWarded = false
     setMood(foe, "idle")
