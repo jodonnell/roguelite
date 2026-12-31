@@ -56,6 +56,14 @@ describe("what the family can long for", () => {
 })
 
 describe("what is handed down", () => {
+  it("is what felled an heir, but not what once nearly did", () => {
+    const legacy = createLegacy(1)
+    const felledBy = { type: "spikes" } as const
+    endRun(legacy, Object.assign(ended("fallen"), { felledBy }))
+    endRun(legacy, Object.assign(ended("won"), { felledBy }))
+    expect(legacy.family.map((one) => one.felledBy)).toEqual([felledBy, null])
+  })
+
   it("is the gold of a run, however it ended", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen", 30))
@@ -70,8 +78,8 @@ describe("what is handed down", () => {
     endRun(legacy, first)
     endRun(legacy, second)
     expect(legacy.family).toEqual([
-      { ...first.heir, gold: 30, rooms: 1, hasWon: false },
-      { ...second.heir, gold: 50, rooms: 1, hasWon: true },
+      { ...first.heir, gold: 30, rooms: 1, hasWon: false, felledBy: null },
+      { ...second.heir, gold: 50, rooms: 1, hasWon: true, felledBy: null },
     ])
   })
 

@@ -105,7 +105,7 @@ export const chandelier: FurnitureKind = {
       hurtFoe(run, foe, FOE_DAMAGE, foe.x < piece.x ? -1 : 1)
     }
     if (hero.y > piece.y + 1 && overlaps(under, boxOf(hero))) {
-      hurtHero(run, HERO_DAMAGE, piece.x)
+      hurtHero(run, HERO_DAMAGE, piece.x, { type: "piece", kind: piece.kind })
     }
     if (cellAt(grid, column, row) !== "solid") return
     const boards = boardsAt(run.rooms[run.at], piece.x, piece.y + HEIGHT)

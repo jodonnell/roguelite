@@ -1,3 +1,4 @@
+import { claimShots } from "@/src/sim/feller"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
@@ -87,10 +88,12 @@ export const stepPairs = (run: Run) => {
     for (const foe of bound)
       foe.stunSteps = Math.max(foe.stunSteps, STARTLED_STEPS)
     pair.breaks?.({ lead, mate }, run)
+    claimShots(run, bound)
     return
   }
   const { mood, moodSteps } = lead
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
+  claimShots(run, bound)
   const isEarly =
     lead.mood !== mood &&
     ((lead.mood === "windup" && !mayBegin(lead, run)) ||

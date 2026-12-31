@@ -9,6 +9,7 @@ import {
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
+import { claimShots } from "./feller"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
@@ -173,6 +174,7 @@ export const stepFoes = (run: Run) => {
       foe.moodSteps += 1
       // Two that do something together are led by `stepPairs`.
       if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
+      claimShots(run, [foe])
     }
     if (!kind.flies) {
       foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)

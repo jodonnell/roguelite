@@ -1,3 +1,4 @@
+import type { Feller } from "./feller"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -11,6 +12,8 @@ type Ancestor = Heir &
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
+    /** Who or what got it, unless it has won. */
+    felledBy: Feller | null
   }>
 
 /** What is handed down from one heir to the next. */
@@ -89,12 +92,21 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (legacy: Legacy, { heir, gold, ending, rooms }: Run) => {
+export const endRun = (
+  legacy: Legacy,
+  { heir, gold, ending, rooms, felledBy }: Run,
+) => {
   const hasWon = ending === "won"
   legacy.gold += gold
   if (hasWon) legacy.bosses += 1
   const seen = rooms.filter(({ isVisited }) => isVisited).length
-  legacy.family.push({ ...heir, gold, rooms: seen, hasWon })
+  legacy.family.push({
+    ...heir,
+    gold,
+    rooms: seen,
+    hasWon,
+    felledBy: hasWon ? null : felledBy,
+  })
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

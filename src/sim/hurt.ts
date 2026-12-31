@@ -7,6 +7,7 @@ import {
 } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
+import { type Feller, fellerOf } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { harmOf } from "./help"
@@ -57,7 +58,12 @@ const hatch = (run: Run): boolean => {
 }
 
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
-export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
+export const hurtHero = (
+  run: Run,
+  damage: number,
+  fromX: number,
+  by: Feller | null = null,
+): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
   if (stats.dashIsSafe && hero.move === "dash") return false
@@ -84,6 +90,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
+    run.felledBy = by
     run.freeze = LAST_FREEZE
   }
   return true
@@ -198,7 +205,7 @@ export const touchFoes = (run: Run) => {
     const { touch, steals, isHarmless } = kindOf(foe.kind)
     if (isHarmless?.(foe) || foe.dazedSteps > 0) continue
     const { health } = run.hero
-    hurtHero(run, touch, foe.x)
+    hurtHero(run, touch, foe.x, fellerOf(foe))
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
     // that gold is for its heirs.
     const isHurt = run.hero.health < health && !run.ending
@@ -210,6 +217,6 @@ export const touchSpikes = (run: Run) => {
   const { hero } = run
   const { left, right } = boxOf(hero)
   if (hasSpikes(run.rooms[run.at].grid, left, right, hero.y - 1)) {
-    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing)
+    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing, { type: "spikes" })
   }
 }

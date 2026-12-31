@@ -53,6 +53,7 @@ export const meetWall = (run: Run, shot: Shot) => {
     vx: 0,
     vy: 0,
     lasts: PUDDLE_STEPS,
+    by: shot.by,
   })
 }
 

@@ -66,7 +66,10 @@ export const whaleTail: FurnitureKind = {
       hurtFoe(run, foe, FOE_DAMAGE, foe.x < tip.x ? -1 : 1)
     }
     if (run.hero.y > tip.y + CELL / 2 && overlaps(under, boxOf(run.hero))) {
-      hurtHero(run, HERO_DAMAGE, tip.x - BONE_LONG)
+      hurtHero(run, HERO_DAMAGE, tip.x - BONE_LONG, {
+        type: "piece",
+        kind: piece.kind,
+      })
     }
     if (piece.turn < DOWN) return
     piece.turn = DOWN

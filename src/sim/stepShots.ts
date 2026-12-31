@@ -131,7 +131,7 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
   overlaps(boxOf(run.hero), boxOf(shot)) &&
-  hurtHero(run, shot.damage, shot.wasX)
+  hurtHero(run, shot.damage, shot.wasX, shot.by)
 
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
