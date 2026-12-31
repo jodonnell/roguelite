@@ -1,9 +1,8 @@
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
-import { boxOf } from "@/src/sim/body"
 import { foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
-import { boxesOf, createFoe, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf, createFoe, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { play, runIn } from "@/test/sim/play"
 
 const HALL = `
@@ -67,8 +66,9 @@ const watch = (
     const toRight = right - Math.max(...boxes.map((box) => box.right))
     const isRight = foe.facing > 0
     const front = isRight ? right : -left
-    const { left: from, right: to } = boxOf(foe)
-    const hurtsTo = isRight ? to : -from
+    const hurtsTo = Math.max(
+      ...harmsOf(foe).map((box) => (isRight ? box.right : -box.left)),
+    )
     look(
       foe,
       {

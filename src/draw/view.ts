@@ -17,6 +17,7 @@ import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 
@@ -39,6 +40,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView()
   const geese = createGeeseView()
   const hero = createHeroView()
+  const stands = createStandsView()
   const effects = createEffects()
   const hud = createHud(hands)
   const story = createStory()
@@ -53,6 +55,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       room.view,
       laundry.view,
       leaves.view,
+      stands.view,
       things.view,
       foes.view,
       geese.view,
@@ -99,6 +102,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.scale.set(camera.scale)
         laundry.draw()
         leaves.draw(screen.run, alpha)
+        stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         geese.draw(alpha)
