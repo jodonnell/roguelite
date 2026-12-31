@@ -23,6 +23,17 @@ const SILVER = ["#8a9ab8", "#98a8c4", "#7c8cac"]
 const CANDLES = { x: 24, y: 8 }
 const byCandle = glow(CANDLES.x, CANDLES.y, 18, 0.3, 0.6)
 
+const SLIPPERS = {
+  his: {
+    felt: ["#4c94a0", "#5aa4ac", "#408694"],
+    tuft: ["#f0d8a0", "#f8e4b8"],
+  },
+  hers: {
+    felt: ["#a474c4", "#b484d0", "#9466b6"],
+    tuft: ["#b8e0d0", "#c8ecdc"],
+  },
+}
+
 /** A chair for a giant: its back, its seat, and its rungs. */
 const farChair = (cut: Cutter) => {
   // The other one, at the far side. Nobody ever sat on it.
@@ -152,6 +163,177 @@ const cloth = (cut: Cutter) => {
   }
 }
 
+/** The cloth from the inside: warm where the light is behind it, and cold far from it. */
+const LINEN = [
+  ["#f0a860", "#f4b870", "#e89c5c"],
+  ["#d88a7c", "#e09a84", "#cc7e7c"],
+  ["#a8709c", "#b47ca4", "#9a6696"],
+  ["#7460a4", "#806cb0", "#6a5698"],
+]
+const THREAD = ["#ffe0a0", "#fff0c8", "#f8d488"]
+/** Behind the far side of the cloth somebody has left a light on the floor. */
+const LEFT_ON = { x: 31.6, y: 30 }
+const throughCloth = glow(LEFT_ON.x, LEFT_ON.y, 10, 0.26, 0.82)
+const inThread = glow(LEFT_ON.x, LEFT_ON.y, 12, 0.4, 0.95)
+const LIT = { unlit: 1, shines: true, lead: 5 }
+/** How far down the far side of the cloth hangs, in scallops, and how wide they are. */
+const HEM = 28.6
+const SCALLOP = 3.2
+
+/** A place that is laid, in thread: a fork, a plate and a spoon. */
+const laidInThread = (cut: Cutter, x: number, y: number) => {
+  const thread = { ...LIT, colors: THREAD, light: inThread, lead: 4 }
+  cut(ellipse(at(x), at(y), 25, 25, 14), {
+    ...thread,
+    cut: fan(at(x), at(y), 8, [13]),
+  })
+  const [fork, scoop] = [x - 1.12, x + 1.12]
+  beam(cut, [fork, y + 1.1, fork, y - 0.4], 3.4, thread)
+  for (const aside of [-0.2, 0, 0.2]) {
+    beam(cut, [fork + aside, y - 0.4, fork + aside, y - 1.1], 2.2, thread)
+  }
+  beam(cut, [scoop, y + 1.1, scoop, y - 0.4], 3.4, thread)
+  cut(ellipse(at(scoop), at(y - 0.7), 9, 14, 10), thread)
+}
+
+/**
+ * The far side of the cloth, with the light behind it. It is what one sees the foes
+ * against that walk under the table.
+ */
+const farCloth = (cut: Cutter) => {
+  // The boards behind it, where the light comes out below the hem
+  slab(cut, [16.8, 27.4, 46.4, 34], {
+    ...LIT,
+    colors: ["#8a5468", "#965c68", "#7c4c66"],
+    light: glow(LEFT_ON.x, 33, 11, 0.2, 0.62),
+    cut: upright(118),
+  })
+  for (const [i, x] of range(17.2, 43, SCALLOP).entries()) {
+    const middle = x + SCALLOP / 2
+    const far = Math.min(3, Math.floor(Math.abs(middle - LEFT_ON.x) / 3.9))
+    cut(
+      cells(
+        x,
+        18.4,
+        x + SCALLOP,
+        18.4,
+        x + SCALLOP,
+        HEM - 0.6,
+        middle + 0.9,
+        HEM + 0.2,
+        middle,
+        HEM + 0.45,
+        middle - 0.9,
+        HEM + 0.2,
+        x,
+        HEM - 0.6,
+      ),
+      {
+        ...LIT,
+        colors: LINEN[far],
+        light: throughCloth,
+        // Folds, and the seams of the lengths that it is sewn from
+        cut: (px, py) =>
+          Math.floor(
+            ((px / at(1) - x) / SCALLOP) * 4 + (py / at(1) - 23) / 34,
+          ) *
+            7 +
+          Math.floor(py / at(1) / 3.1 + (i % 2) * 0.5) +
+          300,
+      },
+    )
+    if (i % 2 === 0) laidInThread(cut, middle, 26)
+    else {
+      cut(ellipse(at(middle), at(26), 13, 13, 4), {
+        ...LIT,
+        colors: THREAD,
+        light: inThread,
+        lead: 4,
+      })
+    }
+  }
+}
+
+/** A slipper that is as long as a table for others. Its toe is on the side of `way`. */
+const slipper = (
+  cut: Cutter,
+  { x, long, way }: Readonly<{ x: number; long: number; way: 1 | -1 }>,
+  { felt, tuft }: Readonly<Record<"felt" | "tuft", readonly string[]>>,
+) => {
+  const floor = 33.95
+  const to = (along: number) => x + way * along * long
+  const up = (part: number) => floor - part * long
+  const shape = (...places: readonly (readonly [number, number])[]) =>
+    cells(...places.flatMap(([along, high]) => [to(along), up(high)]))
+  // What is seen of its lining, where a foot goes in
+  cut(
+    shape([0.02, 0.2], [0.03, 0.34], [0.2, 0.31], [0.45, 0.33], [0.45, 0.2]),
+    {
+      colors: ["#f0dcb8", "#e8d0a8"],
+      light: 0.7,
+      unlit: 1,
+      cut: upright(26),
+    },
+  )
+  cut(
+    shape(
+      [0, 0.05],
+      [0, 0.3],
+      [0.07, 0.25],
+      [0.28, 0.2],
+      [0.4, 0.27],
+      [0.46, 0.38],
+      [0.62, 0.39],
+      [0.82, 0.32],
+      [0.96, 0.19],
+      [1, 0.05],
+    ),
+    {
+      colors: felt,
+      light: 0.72,
+      unlit: 1,
+      cut: fan(at(to(0.5)), at(floor), 10, [at(0.2 * long)]),
+      lead: 6,
+    },
+  )
+  slab(cut, [Math.min(x, to(1)), up(0.06), Math.max(x, to(1)), floor], {
+    colors: ["#c89a5c", "#b88a50"],
+    light: 0.62,
+    unlit: 1,
+    cut: upright(44),
+  })
+  cut(
+    ellipse(at(to(0.56)), at(up(0.42)), 13 * long * 0.32, 12 * long * 0.32, 12),
+    {
+      colors: tuft,
+      light: 0.75,
+      unlit: 1,
+      cut: fan(at(to(0.56)), at(up(0.42)), 7),
+    },
+  )
+}
+
+/** It fell when he fell asleep, and leans where it came to rest. */
+const spoon = (cut: Cutter) => {
+  const [low, high] = [
+    { x: 33.9, y: 33.2 },
+    { x: 37.1, y: 28.2 },
+  ]
+  const along = [0, 0.08, 0.18, 0.28, 0.36, 0.5, 0.8, 0.93, 1].flatMap(
+    (part) => [
+      low.x + (high.x - low.x) * part,
+      low.y + (high.y - low.y) * part,
+    ],
+  )
+  beam(cut, along, [10, 25, 31, 25, 9, 7, 8, 14, 9], {
+    colors: ["#cfdaf4", "#dfe8fa", "#bccaea"],
+    light: 0.72,
+    unlit: 1,
+    cut: shards(44, 5),
+    lead: 6,
+  })
+}
+
 /** The napkins: one is caught under a plate, and hangs down to the floor. */
 const napkins = (cut: Cutter) => {
   range(16, 31, 3).forEach((row, i) => {
@@ -200,7 +382,7 @@ const mouseHouse = (cut: Cutter, x: number, floor: number) => {
   cut(lancet(at(x), at(floor), at(2.2), at(3.2)), {
     colors: ["#f0a848", "#ffc468", "#e89a40"],
     light: 1,
-    unlit: 0.36,
+    unlit: 0.74,
     shines: true,
     cut: fan(at(x), at(floor), 6, [at(1.5)]),
     lead: 5,
@@ -334,6 +516,13 @@ export const giantTable: Character = {
       lead: 5,
     })
     farChair(cut)
+    farCloth(cut)
+    // His own, kicked off, and those that he had put out for a guest
+    slipper(cut, { x: 14.9, long: 5.4, way: -1 }, SLIPPERS.his)
+    slipper(cut, { x: 26.2, long: 5.4, way: 1 }, SLIPPERS.his)
+    slipper(cut, { x: 42.2, long: 3.2, way: 1 }, SLIPPERS.hers)
+    slipper(cut, { x: 48.8, long: 3.2, way: 1 }, SLIPPERS.hers)
+    spoon(cut)
     mouseHouse(cut, 23, 34)
     mouseHouse(cut, 39.5, 34)
     candlestick(cut)

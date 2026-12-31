@@ -165,13 +165,13 @@ export const groundUnder = (
   const to = bottom + right - x + CELL
   const footing = footingAt(grid, x, from - TINY, to)
   const under = footing && spread(grid, box, footing)
+  const first = Math.min(middle, under?.first ?? middle) - 1
+  const last = Math.max(middle, under?.last ?? middle) + 1
   // What is highest holds it.
-  const [ground] = [
-    under,
-    endUnder(grid, box, -1, Math.min(middle, under?.first ?? middle) - 1, to),
-    endUnder(grid, box, 1, Math.max(middle, under?.last ?? middle) + 1, to),
-  ]
-    .filter((one) => one !== null)
-    .sort((a, b) => a.y - b.y)
+  let ground = under
+  const before = endUnder(grid, box, -1, first, to)
+  if (before && !(ground && ground.y <= before.y)) ground = before
+  const after = endUnder(grid, box, 1, last, to)
+  if (after && !(ground && ground.y <= after.y)) ground = after
   return ground?.hasSlope ? ground : null
 }

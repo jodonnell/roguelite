@@ -8,6 +8,7 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { folk } from "@/src/sim/folk"
 import type { Known } from "@/src/sim/folk/folk"
 import { createMemory } from "@/src/sim/folk/memory"
+import { createLore, TOYS } from "@/src/sim/hidden/lore"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { parts } from "@/src/sim/parts"
@@ -138,6 +139,9 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       candles,
       gear: { worn, renown: seed % 4 },
       known: knownBy(seed),
+      lore: { ...createLore(), small: TOYS[seed % TOYS.length] },
+      // Some begin in the small house.
+      isBySmallDoor: seed % 5 === 0,
     })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle

@@ -40,6 +40,8 @@ const splinters = [
   splinter([-10, -18, 14, -4, 6, 16, -14, 8], LILAC[3]),
 ]
 const COUNT = 9
+/** However cracked the mirror is, so many pieces of it are left. */
+const LEAST = 2
 
 /** All of them once more, as something with a point. */
 const bolt: Glass = [
@@ -57,7 +59,7 @@ export const takeItBack: SpellLook = {
   colors: LILAC,
   light: [0.8, 0.65, 1],
   pictures: [...splinters, bolt],
-  create({ look, height }) {
+  create({ look, height, count: cracks }) {
     if (look === "bolt") {
       const inner = glowing(bolt, "#d8c4ff")
       const view = new Container({ children: [inner] })
@@ -71,7 +73,8 @@ export const takeItBack: SpellLook = {
         },
       }
     }
-    const pieces = Array.from({ length: COUNT }, (_, i) =>
+    const whole = Math.max(LEAST, Math.round(COUNT * 0.5 ** cracks))
+    const pieces = Array.from({ length: whole }, (_, i) =>
       look === "splinters"
         ? glowing(splinters[i % splinters.length], "#d8c4ff", 14)
         : createPart(splinters[i % splinters.length]).view,
@@ -81,13 +84,13 @@ export const takeItBack: SpellLook = {
       draw(thing, time) {
         const isMending = thing.look === "mending"
         const left = isMending
-          ? COUNT
-          : (COUNT * (LASTS - time)) / (LASTS - WHOLE_STEPS)
+          ? whole
+          : (whole * (LASTS - time)) / (LASTS - WHOLE_STEPS)
         const out = isMending
           ? 1 - (time / MENDING_STEPS) ** 2
           : 1 - (1 - Math.min(1, time / 9)) ** 3
         pieces.forEach((piece, i) => {
-          const turn = (i / COUNT) * Math.PI * 2 + time * 0.018
+          const turn = (i / whole) * Math.PI * 2 + time * 0.018
           const far = (62 + (i % 3) * 17) * Math.max(0, out)
           piece.position.set(
             Math.cos(turn) * far,

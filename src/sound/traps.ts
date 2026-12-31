@@ -267,6 +267,140 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
       creak(synth, { from: 220, to: 300, after: 0.04, loud: 0.3 })
     },
   },
+  cuckoo: {
+    // The works whirr, it clears its throat, and calls the hour.
+    windup(synth) {
+      for (const [i, after] of beats(10, 0.36, 1.3).entries()) {
+        click(synth, { pitch: 380 + i * 14, loud: 0.2, after })
+      }
+      const call = { attack: 0.03, hold: 0.05, loud: 0.36 }
+      tone(synth, { from: 660, after: 0.4, length: 0.07, ...call })
+      tone(synth, { from: 523, after: 0.59, length: 0.1, ...call })
+    },
+    strike(synth) {
+      const spring = { rate: 21, depth: 50 }
+      const shot = { attack: 0.004, length: 0.4, loud: 0.3, wobble: spring }
+      tone(synth, { type: "triangle", from: 294, to: 587, ...shot })
+      flap(synth, { pitch: 1100, loud: 0.4, length: 0.16 })
+    },
+    blow(synth) {
+      knock(synth, { pitch: 392, loud: 0.38 })
+      jingle(synth, 3, 0.1)
+    },
+  },
+  express: {
+    // It lets off steam, whistles, and sets off slowly.
+    windup(synth) {
+      const steam = { attack: 0.04, hold: 0.1, length: 0.16, loud: 0.4 }
+      noise(synth, { from: 2600, to: 1500, q: 0.7, ...steam })
+      const whistle = { after: 0.34, attack: 0.03, hold: 0.12, length: 0.1 }
+      tone(synth, { from: 988, to: 1047, loud: 0.17, ...whistle })
+      tone(synth, { from: 1175, to: 1245, loud: 0.14, ...whistle })
+      for (const [i, after] of [0.62, 0.78, 0.9].entries()) {
+        const puff = { after, attack: 0.012, length: 0.07, q: 0.9 }
+        noise(synth, { from: 420 + i * 70, to: 260, loud: 0.5, ...puff })
+      }
+    },
+    strike(synth) {
+      for (const [i, after] of beats(8, 0.9, 1.3).entries()) {
+        const puff = { after, attack: 0.01, length: 0.06, q: 0.9 }
+        noise(synth, { from: i % 2 ? 460 : 620, loud: 0.38, ...puff })
+        click(synth, { pitch: 260, loud: 0.14, after: after + 0.03 })
+      }
+    },
+    blow(synth) {
+      bar(synth, { pitch: vary(247, 0.03), length: 0.4, loud: 0.42 })
+      squeak(synth, { from: 1245, to: 880, after: 0.06, loud: 0.24 })
+    },
+  },
+  mirror: {
+    // The same blow, but from its end to its beginning.
+    windup(synth) {
+      const back = { attack: 0.48, length: 0.06 }
+      noise(synth, { from: 500, to: 2300, q: 1.4, loud: 0.36, ...back })
+      tone(synth, { from: 1319, to: 659, loud: 0.17, ...back })
+      tone(synth, { from: 1329, to: 655, loud: 0.12, ...back })
+    },
+    strike(synth) {
+      noise(synth, { from: 2300, to: 600, q: 1.1, length: 0.18, loud: 0.42 })
+      bell(synth, { pitch: 659, length: 0.4, loud: 0.24 })
+    },
+    blow(synth) {
+      bell(synth, { pitch: vary(1319, 0.02), length: 0.7, loud: 0.26 })
+      bell(synth, { pitch: vary(1397, 0.02), length: 0.5, loud: 0.12 })
+    },
+  },
+  needle: {
+    // The thread is pulled tight, and sings higher the tighter it is.
+    windup(synth) {
+      const tight = { attack: 0.5, length: 0.12 }
+      const wobble = { rate: 31, depth: 14 }
+      tone(synth, { from: 392, to: 1047, loud: 0.24, wobble, ...tight })
+      for (const [i, after] of [0.3, 0.45, 0.57, 0.66].entries()) {
+        flick(synth, { pitch: 2300 + i * 300, loud: 0.42, after })
+      }
+    },
+    strike(synth) {
+      flick(synth, { pitch: 3000, loud: 0.42 })
+      const pull = { attack: 0.05, length: 0.2, loud: 0.3, q: 3 }
+      noise(synth, { from: 900, to: 2300, ...pull })
+      tone(synth, { from: 1047, to: 1319, length: 0.12, loud: 0.13 })
+    },
+    blow(synth) {
+      bar(synth, { pitch: vary(1175, 0.03), length: 0.3, loud: 0.3 })
+      flap(synth, { pitch: 500, loud: 0.26, after: 0.04 })
+    },
+  },
+  usher: {
+    // Two taps on the shoulder, and a cough behind the hand.
+    windup(synth) {
+      for (const after of [0, 0.13]) {
+        thump(later(synth, after), 150, 0.3, 0.07, 0.15)
+      }
+      for (const [i, after] of [0.29, 0.43].entries()) {
+        const cough = { after, attack: 0.02, length: 0.08 }
+        noise(synth, {
+          from: 560 - i * 90,
+          to: 380,
+          q: 1.6,
+          loud: 0.6,
+          ...cough,
+        })
+        const chest = { from: 175 - i * 15, to: 117, loud: 0.3, ...cough }
+        tone(synth, { type: "triangle", ...chest })
+      }
+    },
+    strike(synth) {
+      flap(synth, { pitch: 900, loud: 0.4, length: 0.12 })
+      thump(later(synth, 0.1), 78, 0.6, 0.2, 0.2)
+    },
+    blow(synth) {
+      // The bell pull, and far away somebody hears it.
+      flap(synth, { pitch: 700, loud: 0.26 })
+      bell(later(synth, 0.08), { pitch: 784, length: 0.6, loud: 0.24 })
+    },
+  },
+  yawn: {
+    // A yawn of stone, so wide that one has to yawn along.
+    windup(synth) {
+      const wide = { attack: 0.42, hold: 0.04, length: 0.2 }
+      const wobble = { rate: 7, depth: 9 }
+      tone(synth, { from: 98, to: 220, loud: 0.42, wobble, ...wide })
+      breath(synth, { from: 260, to: 900, loud: 0.5, ...wide })
+      creak(synth, { from: 90, to: 165, after: 0.06, attack: 0.3, loud: 0.3 })
+    },
+    strike(synth) {
+      for (const [i, after] of [0, 0.13, 0.26].entries()) {
+        thump(later(synth, after), 88 + i * 12, 0.44, 0.1, 0.9)
+      }
+    },
+    blow(synth) {
+      // An alarm clock.
+      for (const after of beats(9, 0.42)) {
+        bell(synth, { pitch: 1175, after, length: 0.09, loud: 0.2 })
+      }
+    },
+  },
 }
 
 const ofAny: Partial<Record<TrapAct, (synth: Synth, trap: TrapName) => void>> =
@@ -274,6 +408,10 @@ const ofAny: Partial<Record<TrapAct, (synth: Synth, trap: TrapName) => void>> =
     right(synth) {
       bell(synth, { pitch: pitchOf("A5"), length: 1.1, loud: 0.24 })
       glow(synth, pitchOf("E5"), 0.12)
+    },
+    // The cuckoo counts along.
+    tick(synth) {
+      bell(synth, { pitch: pitchOf("E5"), length: 0.25, loud: 0.2 })
     },
     prize(synth, trap) {
       // Gold under the rug, and silver on the shelves.

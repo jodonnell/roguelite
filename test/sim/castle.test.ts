@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { buildCastle, type Castle, LEAST_HALLS } from "@/src/sim/castle"
 import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, wayOf } from "@/src/sim/rooms/template"
 
 const castleOf = (seed: number, part = 0) =>
@@ -12,8 +12,10 @@ const castles = Array.from({ length: 200 }, (_, seed) =>
   castleOf(seed, seed % parts.length),
 )
 
+const names = Object.keys(rooms) as RoomName[]
+const plans = new Map(names.map((name) => [name, readPicture(rooms[name])]))
 const planAt = (castle: Castle, room: number) =>
-  readPicture(rooms[castle.rooms[room].template])
+  plans.get(castle.rooms[room].template)!
 
 /** Where the screens of a room are on the map. */
 const screensOf = (castle: Castle, room: number) =>
@@ -142,8 +144,9 @@ describe("a castle", () => {
     const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
       kind === "trap" ? [name] : [],
     )
+    const all = [...seen.values()].reduce((sum, count) => sum + count, 0)
     for (const name of names) {
-      expect(seen.get(name) ?? 0, name).toBeGreaterThan(castles.length / 30)
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(all / names.length / 4)
     }
   })
 

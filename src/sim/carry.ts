@@ -65,9 +65,16 @@ const folkOf = ({ folk: before }: Run, { folk }: Run): Run["folk"] => {
   }
 }
 
+/** What it has learned of hidden rooms, and who got up to come along. */
+const hiddenOf = ({ hidden: before }: Run, { hidden }: Run): Run["hidden"] => {
+  const { lore, owed, friend } = before
+  return { ...hidden, lore, owed, friend: friend && { ...friend, room: -1 } }
+}
+
 /** Hands over to a run in the next part, before that is filled. */
 export const carryOver = (before: Run, run: Run) => {
-  const { stats, levels, weapon, spell, gold, help, panes, step } = before
+  const { stats, levels, weapon, spell, pocket } = before
+  const { gold, help, panes, step } = before
   const { deeds, candles } = before
   Object.assign(run, {
     hero: heroOf(before, run),
@@ -75,11 +82,15 @@ export const carryOver = (before: Run, run: Run) => {
     gear: gearOf(before, run.gear),
     finds: findsOf(before, run),
     folk: folkOf(before, run),
+    hidden: hiddenOf(before, run),
     // What was left behind may be met again, but not what the hero holds.
     unfound: run.unfound.filter((name) => name !== weapon),
-    unread: run.unread.filter((name) => name !== spell?.name),
+    unread: run.unread.filter(
+      (name) => name !== spell?.name && name !== pocket?.name,
+    ),
   })
-  Object.assign(run, { stats, levels, weapon, spell, gold, help, panes, step })
+  Object.assign(run, { stats, levels, weapon, spell, pocket })
+  Object.assign(run, { gold, help, panes, step })
   run.began = step
   run.seenBefore =
     before.seenBefore + before.rooms.filter(({ isVisited }) => isVisited).length

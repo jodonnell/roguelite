@@ -5,6 +5,8 @@ import { goDeeper, onward } from "@/src/sim/descent"
 import { giveFind } from "@/src/sim/finds/bag"
 import { freshSpell } from "@/src/sim/conjure"
 import { hurtHero, hurtFoe } from "@/src/sim/hurt"
+import { createLore, GIFTS, type Lore } from "@/src/sim/hidden/lore"
+import { NEXT_DOOR } from "@/src/sim/hidden/names"
 import { LAST_PART, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun } from "@/src/sim/run"
@@ -19,8 +21,9 @@ const runAt = (
   part: number,
   {
     candles,
+    lore,
     seed = 3,
-  }: { candles?: readonly CandleName[]; seed?: number } = {},
+  }: { candles?: readonly CandleName[]; lore?: Lore; seed?: number } = {},
 ): Run =>
   startRun({
     random: seedRandom(seed),
@@ -29,6 +32,7 @@ const runAt = (
     color: 0,
     part,
     candles,
+    lore,
   })
 
 const lordsIn = (run: Run) =>
@@ -179,6 +183,7 @@ describe("the next part", () => {
     run.weapon = "pretzel"
     run.gold = 321
     run.spell = freshSpell("downToTheWick")
+    run.pocket = freshSpell("takeItBack")
     giveFind(run, "greedyWishbone")
     run.hero.eggs = 1
     run.gear.worn = {}
@@ -188,6 +193,8 @@ describe("the next part", () => {
     expect(next.weapon).toBe("pretzel")
     expect(next.gold).toBe(321)
     expect(next.spell).toEqual(run.spell)
+    expect(next.pocket).toEqual(run.pocket)
+    expect(next.unread).not.toContain("takeItBack")
     expect(next.finds.has).toEqual(["greedyWishbone"])
     expect(next.hero.eggs).toBe(1)
     expect(next.hero.knack).toBe(knack)
@@ -195,6 +202,20 @@ describe("the next part", () => {
     expect(next.stats).toBe(stats)
     expect(next.step).toBe(run.step)
     expect(next.began).toBe(run.step)
+  })
+
+  it("keeps what was found out about hidden rooms, and who came along", () => {
+    const lore = createLore()
+    lore.brought.push(...GIFTS)
+    const run = runAt(0, { lore })
+    run.hidden.lore?.seen.push("starRoof")
+    const next = goDeeper(run)
+    expect(next.hidden.lore?.seen).toEqual(["starRoof"])
+    expect(next.hidden.friend).not.toBeNull()
+    // Whoever knocks in the first room of all has no second one.
+    const knocks = ({ hidden }: Run) =>
+      hidden.ways.some(({ kind }) => kind === NEXT_DOOR)
+    expect(knocks(next)).toBe(false)
   })
 
   it("keeps the candles, what they do, and what was done", () => {

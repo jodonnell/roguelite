@@ -98,6 +98,7 @@ const PAGES: readonly Page[] = [
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
+    room: ["weighHouse"],
     upgrade: ["atticKey"],
   },
   {

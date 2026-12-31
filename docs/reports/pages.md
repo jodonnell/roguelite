@@ -89,24 +89,75 @@ Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
 ## A second look at all pages
 
 - **From a death into the next fight** took six to nine presses and long waits. Now a press goes on from a fall once 50 steps of
-  it were seen, the summary takes presses sooner, and the spell key leads straight in from the hen, the wardrobe or the gate.
-  The hen tells of that key when there is something on the way. Played in a browser by a script that presses at once, past
-  a new page in the chronicle, it took 171 steps: about 3 seconds at full speed. Nobody has timed a person at it yet.
+  it were seen, the summary takes presses sooner. Played in a browser by a script that presses at once, it took 171 steps: about 3
+  seconds at full speed. Nobody has timed a person at it yet.
   A key that is still held on the way in does nothing there until it is pressed again.
 - **The summary** says large what the family can light next, with a bar for how near that is. It says so if little was left of the
   lord, or if nobody had come as far. A win has a line of its own, where there was a hole.
   The window of the family has three rows instead of four, to make room for that.
-- **The title** has its menu on dark glass, larger, with the chosen line in gold. It lay on the bright path before.
+- **The title** has its menu on dark glass, larger, with the chosen one in gold. It lay on the bright path before.
 - **Pause:** all keys are told in one size. **Chronicle:** its keys are in the middle, below the window.
 - **All that can fell an heir** by now has its words and its picture: foes, champions, furniture, traps, candles and spikes.
 - **Names of rooms** were looked at in a fight (small), in a room that was won (large) and while somebody talks (none).
-- Upgrades, wardrobe, keep, cards, options, keys, gate, endings and the castle of the day were looked at, and only the hen's got
-  the new hint. The page of heirs was left to `claude/play-9`.
+- Upgrades, wardrobe, keep, cards, options, keys, gate, endings and the castle of the day were looked at. The page of heirs was left to `claude/play-9`.
 
-Still weak: the wardrobe and the gate don't tell of the key that leads straight in. The great name of a room lies behind its
+Still weak: the great name of a room lies behind its
 ledges, and can be hard to read there. The second line of a pair on the summary gets smaller when both are long.
+
+## What the art director found weak
+
+- **Gate:** candles that can be lit are brighter, and so is the glass behind them. Only those that the family can't light yet are
+  shadows. After a first win that is all but three.
+- **Chronicle:** what isn't done is a drawing in one color, bright enough to be read. What is done has its colors.
+- **Title:** the ways on stand in a row on the sill of the window, so that the castle and its gate are whole. Left and right lead
+  along it, and up and down still do.
+- **Pause:** how to play this heir. The key, the name and the way of its attack, dash, knack and found spell, in full, and what
+  its hero is about. `src/draw/pages/howTo.ts` takes all of it from the files of the heroes, weapons, spells and sets, so it says
+  whatever `claude/play-9` makes of them. What all heroes can do is one line below.
+
+What there is to wear, find, cast and light, and where it is explained:
+
+| Thing        | Told as it is met              | Told again at the pause | What was mended                                                |
+| ------------ | ------------------------------ | ----------------------- | -------------------------------------------------------------- |
+| Weapon       | Where it stands                | Yes                     | The pause only said "Attack"                                   |
+| Spell        | On its book                    | Yes                     | Nothing                                                        |
+| Find         | On its card                    | Yes                     | Nothing                                                        |
+| Set          | On the card that wakes it      | Yes                     | The pause gave its name, but not what it does                  |
+| Knack        | At the top, until it is used   | Yes                     | The pause broke off at the first comma                         |
+| Dash         | At the top, until it is used   | Yes                     | Told once for all heroes, though each has another. Now to each |
+| Candle       | At the gate, and on a day      | No                      | "No candles lit" stood beside "All as it was"                  |
+| Auntie's lot | She says it, and then her page | No                      | Her page said the same two lines as she does                   |
+
+Stands and books said "Up: take it", whichever key was set. They show the key now.
+
+Still weak: the pieces of a set have a line of their own (`blurb` in `src/sim/gear/sets/`) that is shown nowhere. The pause doesn't
+say which candles burn. With more than five finds and sets, the oldest finds are told by name alone.
+
+## From one run to the next
+
+After findings 5, 9, 18 and 19 of the last playtest:
+
+- **Three pages** lie between two runs: what happened, who goes next, and the hen. From her it goes right into the castle. Two
+  more come only now and then: what to keep, if there is a choice, and a part of the end of the story, three times in all.
+- **Wardrobe and gate** are two small doors over the way in, once the family knows of them. Up leads there from the way in, and
+  back leads home to the hen. A door glows and has a star while there is something behind it that the family hasn't
+  seen: a piece, enough to make one, or a candle. `src/sim/news.ts` knows what, and the save remembers it.
+- The spell key doesn't lead straight in any more, as nothing is left to skip.
+- **The chronicle** opens from the title only, which has the same star. A secret deed that was just done is shown openly.
+- **What to keep:** after a pick the ring goes on to the next piece. The page is left out if no more is worth keeping than there
+  is room for. What is no better than the family's own is melted, as before.
+- **The opening** shows the five who are there from the start, and it is the bellguard who goes.
+
+Pictures: `docs/shots/pages/doors-at-the-hen.jpg` and `docs/shots/pages/opening.jpg`.
+
+Still weak: if the page of what to keep is left out, only the star at the wardrobe tells that something was kept. The title shows
+all heroes, also those who join the family later.
 
 ## For whoever merges
 
+- `claude/tree` clashes with the doors in `game.ts`, `upgrades.ts`, its plate and `game.test.ts`. Take its page, and add:
+  `cutHenDoors(on)` in the plate; `createHenDoors` with its `view`, `draw` and `lights`, and `tellDoor`, in the page; and
+  in `game.ts` what `nextDoor` says before its own `nextFeather`, with "go" in the place of a door. Its hint "Straight in" stood
+  where the doors are, and goes.
 - What hurts the hero is told to `hurtHero` as a knack needs it, and `fellerBy` in `src/sim/feller.ts` makes of that who
   felled it. Furniture says `{ piece: piece.kind }`.

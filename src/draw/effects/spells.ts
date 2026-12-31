@@ -38,7 +38,6 @@ export const spells = {
         say("fft!", { x, y: y - 100 }, { color: FFT[0], busy })
         break
       case "came":
-        if (spell === "encore") break
         ring(at, 70, colors)
         if (spell === "somebodysBathtub") {
           dust({ x, y: y + 40 }, { count: 12, speed: 10 })

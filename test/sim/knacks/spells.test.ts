@@ -41,60 +41,6 @@ describe.each(names)("the %s with a found spell", (hero) => {
   })
 })
 
-describe("Encore", () => {
-  /** One blow at a foe, and all that comes of it. */
-  const strikeOnce = (run: Run) => {
-    cast(run)
-    playUntil(run, isCalm)
-    const events = play(run, { attack: true }, 1)
-    events.push(...play(run, {}, 60))
-    return events
-  }
-
-  it("strikes once more where a blow has charged with the bell", () => {
-    const run = holding("bellguard", "encore")
-    const foe = still(put(run, "sloshpot", 1.5))
-    // So that it stays where it is hit.
-    foe.heldSteps = 1000
-    Object.assign(knackIn(run, "bellguard"), { tolls: 1, tollSteps: 999 })
-    Object.assign(run.hero, { chain: 2, chainLeft: 999 })
-    const events = strikeOnce(run)
-    expect(whatOf(events).filter((what) => what === "mighty 1")).toHaveLength(1)
-    expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)
-  })
-
-  it("strikes once more after the riposte of the grandmother", () => {
-    const run = holding("grandmother", "encore")
-    const foe = put(run, "sloshpot", 2)
-    cast(run)
-    playUntil(run, isCalm)
-    still(foe)
-    play(run, { dash: true }, 1)
-    const events = play(run, { attack: true }, 1)
-    events.push(...play(run, {}, 20))
-    expect(whatOf(events)).toContain("riposte")
-    expect(thingsOf(run, "echo")).toHaveLength(1)
-  })
-
-  it("doesn't take it for a blow when the bell comes down in one", () => {
-    const run = holding("bellguard", "encore")
-    cast(run)
-    playUntil(run, isCalm)
-    play(run, { attack: true }, 1)
-    play(run, { spell: true }, 20)
-    expect(run.conjured.map(({ look }) => look)).toEqual(["baton"])
-  })
-
-  it("doesn't have a foe pay the magpie twice for one blow", () => {
-    const run = holding("magpie", "encore")
-    const foe = still(put(run, "sloshpot", 1.4))
-    foe.heldSteps = 1000
-    knackIn(run, "magpie").debts[foe.id] = { blows: 8, rest: 0 }
-    const events = strikeOnce(run)
-    expect(whatOf(events).filter((what) => what === "fine")).toHaveLength(1)
-  })
-})
-
 describe("Take It Back", () => {
   it("can be cast out of the bell, right after a hurt", () => {
     const run = holding("bellguard", "takeItBack")

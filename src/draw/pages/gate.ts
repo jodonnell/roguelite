@@ -23,7 +23,7 @@ import { GATE_WORDS } from "./plates/gate"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
-import { CREAM, fitTo, GOLD, PALE, ROSE, say, SEA } from "./text"
+import { CREAM, fitTo, GOLD, ROSE, say, SEA } from "./text"
 
 const OPEN = [["empty"]] as const
 const WRAP = 960
@@ -118,8 +118,7 @@ export const createGatePage = (hands: Hands): Page => {
     const now = JSON.stringify([chosen, lit, most, refusals])
     if (now === told) return
     told = now
-    count.text =
-      lit.length === 0 ? "No candles lit" : `${lit.length} of ${most} lit`
+    count.text = lit.length > 0 ? `${lit.length} of ${most} lit` : ""
     const sum = lit.reduce((all, one) => all + candleOf(one).riches, 0)
     riches.text = sum > 0 ? `${Math.round(sum * 100)}% more gold in there` : ""
     const harder = Math.round((harmBy(lit.length) - 1) * 100)
@@ -234,7 +233,7 @@ export const createGatePage = (hands: Hands): Page => {
           person.view.tint = "#191740"
           person.view.alpha = 0.85
         } else person.view.alpha = 1
-        const level = isBurning ? 1 : chosen === one ? 0.7 : 0.12
+        const level = isBurning ? 1 : chosen === one ? 0.75 : 0.36
         const at = placeOfCandle(one)
         glow?.turn(`air ${i}`, open.includes(one) ? level : 0, {
           from: { x: at.x, y: at.y - 140 },
@@ -268,7 +267,6 @@ export const createGatePage = (hands: Hands): Page => {
         hands.device(),
       )
       riches.style.fill = GOLD
-      count.style.fill = legacy.lit.length > 0 ? CREAM : PALE
       tell(legacy, chosen)
       content.alpha = shown
       const at = isGoing

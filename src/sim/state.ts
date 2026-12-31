@@ -10,6 +10,7 @@ import type { Piece } from "./furniture/piece"
 import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
+import type { Hidden } from "./hidden/hidden"
 import type { Help } from "./help"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
@@ -120,8 +121,9 @@ export type Run = {
   shots: Shot[]
   /** What the quirks of its heir are up to. */
   odd: Odd
-  /** The spell that it has found, if it has. */
+  /** The spell that it has found, if it has, and one more: see `conjure.ts`. */
   spell: HeldSpell | null
+  pocket: HeldSpell | null
   /** Those that this castle has not offered yet. */
   unread: readonly SpellName[]
   /** What found spells have put into the room. */
@@ -133,6 +135,8 @@ export type Run = {
   /** What is hidden in this castle, and the panes of the great window by now. */
   secrets: Secrets
   panes: Panes
+  /** The rooms in it that nobody knows of, and what the family knows by now. */
+  hidden: Hidden
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
   /** What it wears, and all that lies about to be worn. */

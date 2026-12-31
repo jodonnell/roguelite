@@ -9,10 +9,12 @@ import {
   type Plan,
   readPicture,
 } from "@/src/sim/rooms/template"
+import { wayTo } from "@/src/sim/hidden/hidden"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
 import { findLeaves } from "@/src/sim/leaves"
-import { type MoodName, moods } from "@/src/draw/moods"
+import type { MoodName } from "@/src/draw/moods"
+import { looksOf } from "@/src/draw/parts"
 import { isSlant } from "./cells"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
@@ -23,6 +25,7 @@ const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   bellChamber: "crackedBell",
   dryingLoft: "gooseFields",
   organLoft: "windOrgan",
+  weighHouse: "moonLine",
 }
 
 /** A number of its own for each castle, from how it is laid out. */
@@ -84,15 +87,17 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
 }
 
 /** The room that a room behind a room is behind, if it is one. */
-const roomBefore = ({ castle, secrets }: Run, room: number) => {
+const roomBefore = (run: Run, room: number) => {
+  const { castle, secrets } = run
   if (rooms[castle.rooms[room].template].kind !== "hidden") return null
-  return secrets.laid.find(({ way }) => way?.to === room)?.room ?? null
+  const behind = secrets.laid.find(({ way }) => way?.to === room)
+  return behind?.room ?? wayTo(run, room)?.room ?? null
 }
 
 const BOSS_MOOD: MoodName = "tempest"
-/** A part of the castle has about so many rooms, and there are at least so many. */
-const PART_ROOMS = 3
-const LEAST_PARTS = 3
+/** A stretch of one mood has about so many rooms, and there are at least so many. */
+const STRETCH_ROOMS = 4
+const LEAST_STRETCHES = 2
 
 /**
  * All rooms, the nearest to the start first. Ways that were walled up don't count, or
@@ -116,30 +121,29 @@ const roomsByDoors = ({ castle, secrets }: Run) => {
   return [...found]
 }
 
-/** Which part of the castle a room is in, counted on the way from the start. */
-const partOf = (run: Run, room: number) => {
+/** In which stretch of the way a room is, counted from the start. */
+const stretchOf = (run: Run, room: number) => {
   const { boss } = run.castle
   const way = roomsByDoors(run).filter((one) => one !== boss)
-  const parts = Math.max(LEAST_PARTS, Math.round(way.length / PART_ROOMS))
-  return Math.floor((Math.max(0, way.indexOf(room)) * parts) / way.length)
+  const all = Math.max(LEAST_STRETCHES, Math.round(way.length / STRETCH_ROOMS))
+  return Math.floor((Math.max(0, way.indexOf(room)) * all) / way.length)
 }
 
 /**
  * Rooms that are as far into the castle share a mood, and behind them begins another.
- * Which comes first differs from castle to castle.
+ * Which comes first differs from castle to castle, and
+ * each part of the castle has moods of its own.
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
   const before = roomBefore(run, room)
   if (before !== null) return moodOf(run, seed, before)
-  const names = (Object.keys(moods) as MoodName[])
-    .filter((name) => name !== BOSS_MOOD)
-    .sort(
-      (a, b) =>
-        scatter(seed, a.charCodeAt(0) * 7 + a.length) -
-        scatter(seed, b.charCodeAt(0) * 7 + b.length),
-    )
-  return names[partOf(run, room) % names.length]
+  const names = looksOf(run.part).moods.toSorted(
+    (a, b) =>
+      scatter(seed, a.charCodeAt(0) * 7 + a.length) -
+      scatter(seed, b.charCodeAt(0) * 7 + b.length),
+  )
+  return names[stretchOf(run, room) % names.length]
 }
 
 /** Where the ways of a room lead that are walled up, or were before one opened them. */
@@ -209,11 +213,13 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   }
 }
 
-/** What is behind a wall of this room that may give way at any moment. */
-const hiddenFrom = ({ secrets, at }: Run): number[] =>
-  secrets.laid.flatMap(({ room, way, isSolved }) =>
+/** What is behind a wall of this room that may give way at any moment, or up its flue. */
+const hiddenFrom = ({ secrets, hidden, at }: Run): number[] => [
+  ...secrets.laid.flatMap(({ room, way, isSolved }) =>
     room === at && way && !isSolved ? [way.to] : [],
-  )
+  ),
+  ...hidden.ways.flatMap(({ room, to }) => (room === at ? [to] : [])),
+]
 
 /** The room itself, then those behind its doors, and so on, up to `far` doors. */
 export const roomsAround = (run: Run, far: number): number[] => {

@@ -13,6 +13,7 @@ import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
+import type { Lore } from "@/src/sim/hidden/lore"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -25,6 +26,9 @@ type Options = Readonly<{
   panes?: Panes
   /** What the folk know of the family. Without it, nobody is there. */
   known?: Known
+  /** What they know of hidden rooms. Without it, there are none. */
+  lore?: Lore
+  isBySmallDoor?: boolean
   /** How many heirs have gone before. */
   gone?: number
   /** The part of the castle. Its lord ends the run, unless another is the last. */
@@ -45,6 +49,8 @@ export const newRun = ({
   candles,
   panes,
   known,
+  lore,
+  isBySmallDoor,
   gone,
   part = 0,
   last = part,
@@ -56,6 +62,8 @@ export const newRun = ({
     candles,
     panes,
     known,
+    lore,
+    isBySmallDoor,
     gone,
     part,
     last,

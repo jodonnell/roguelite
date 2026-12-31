@@ -8,6 +8,8 @@ import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
+import { createLore, type Lore } from "./hidden/lore"
+import type { NewsPlace } from "./news"
 import { seedRandom } from "./random"
 import { parts } from "./parts"
 import type { Panes } from "./secrets/window"
@@ -58,10 +60,14 @@ export type Legacy = {
   days: Day[]
   /** What those who live in the castle know of them. */
   folk: Known
+  /** What they know of rooms that nobody knows of. */
+  lore: Lore
   /** What it has to wear. */
   gear: Wardrobe
   /** Whether it was told what happened to the castle. */
   hasHeard: boolean
+  /** What it has seen of where it needn't go: see `news.ts`. */
+  looked: Partial<Record<NewsPlace, string[]>>
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -79,8 +85,10 @@ export const createLegacy = (seed: number): Legacy => ({
   endings: 0,
   days: [],
   folk: {},
+  lore: createLore(),
   gear: createWardrobe(),
   hasHeard: false,
+  looked: {},
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -153,6 +161,7 @@ export const gainedIn = (legacy: Legacy, run: Run): Legacy => ({
   ...legacy,
   gold: legacy.gold + run.gold,
   panes: run.panes,
+  lore: run.hidden.lore ?? legacy.lore,
   bosses: legacy.bosses + lordsIn(run),
   deepest: Math.max(legacy.deepest, run.way ? run.part + 1 : run.part),
 })

@@ -11,6 +11,7 @@ import { keepPlate } from "./keep"
 import { opening } from "./opening"
 import { optionsPlate } from "./options"
 import { pause } from "./pause"
+import { passagePlate } from "./passage"
 import type { Plate } from "./plate"
 import { title } from "./title"
 import { upgradesPlate } from "./upgrades"
@@ -31,6 +32,7 @@ export const plates = {
   options: optionsPlate,
   bindings: bindingsPlate,
   gate: gatePlate,
+  passage: passagePlate,
   chronicle: chroniclePlate,
   daily: dailyPlate,
   ending: endingPlate,

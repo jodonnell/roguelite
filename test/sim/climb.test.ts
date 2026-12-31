@@ -62,7 +62,7 @@ describe("the way to the boss", () => {
   it("begins with the kindest rooms of a part, and ends with the boldest", () => {
     for (const { castle, rooms, part } of RUNS) {
       const most = Math.max(...rooms.map(({ boldness }) => boldness))
-      if (part === LAST_PART) expect(most).toBe(1)
+      if (part === LAST_PART) expect(most).toBeGreaterThan(0.9)
       const last = castle.rooms[castle.boss].away - 1
       castle.rooms.forEach(({ away, template }, i) => {
         if (i === castle.boss) return

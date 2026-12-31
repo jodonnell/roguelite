@@ -1,4 +1,5 @@
 import { expect, it } from "vitest"
+import { enterRoom } from "@/src/sim/doors"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
@@ -12,14 +13,18 @@ import {
   thingsOf,
 } from "./cast"
 
-/** With a hero who has just walked into a foe, which is gone from there again. */
-const touched = () => {
-  const run = holding("takeItBack")
+/** A foe walks into the hero, and is gone from there again. */
+const touch = (run: Run) => {
   const foe = foeOf(run)
   const home = foe.x
   foe.x = run.hero.x + 40
   playUntil(run, ({ hero }) => hero.health < run.stats.health)
   foe.x = home
+}
+/** With a hero who has just been hurt so. */
+const touched = () => {
+  const run = holding("takeItBack")
+  touch(run)
   return run
 }
 const isUp = ({ hero, freeze }: Run) => hero.move === "free" && freeze === 0
@@ -64,6 +69,42 @@ it("gives back less the longer one waits, and nothing in the end", () => {
   expect(soon).toBeGreaterThan(later)
   expect(later).toBeGreaterThan(0)
   expect(late).toBe(0)
+})
+
+/** The part of a hurt that is back at once, if one can cast it by now. */
+const partBack = (run: Run) => {
+  const { hero, stats } = run
+  Object.assign(hero, { safeSteps: 0, health: stats.health })
+  if (run.spell) run.spell.effort = LONG_HEALTH
+  touch(run)
+  const lost = stats.health - hero.health
+  playUntil(run, isUp)
+  cast(run)
+  const part = 1 - (stats.health - hero.health) / lost
+  playUntil(run, ({ conjured }) => conjured.length === 0)
+  return part
+}
+
+it("cracks with every cast, and gives back half as much the next time", () => {
+  const run = holding("takeItBack")
+  const [first, second, third] = [0, 1, 2].map(() => partBack(run))
+  expect(first).toBeGreaterThan(0)
+  expect(second).toBeCloseTo(first / 2)
+  expect(third).toBeCloseTo(first / 4)
+})
+
+it("is whole again in another room", () => {
+  const run = holding("takeItBack")
+  const first = partBack(run)
+  const { at } = run
+  const { x, y } = run.hero
+  const [{ to, by, door }] = run.castle.rooms[at].exits
+  const { foes } = run.rooms[at]
+  enterRoom(run, to, by)
+  enterRoom(run, at, door)
+  run.rooms[at].foes = foes
+  Object.assign(run.hero, { x, y })
+  expect(partBack(run)).toBeCloseTo(first)
 })
 
 it("costs nothing if there is nothing to take back", () => {

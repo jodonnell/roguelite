@@ -134,6 +134,13 @@ export const parts: readonly Part[] = [
       "sloshpot",
     ],
   },
+  {
+    // All that is heavy ends up there, from every other part.
+    boss: "weighHouse",
+    name: "Over the Roofs",
+    where: "over the roofs",
+    tale: "The moon used to hang up here. It was heavier than it looked.",
+  },
 ]
 
 export const LAST_PART = parts.length - 1

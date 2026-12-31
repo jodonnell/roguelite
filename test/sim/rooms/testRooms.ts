@@ -250,7 +250,7 @@ export const testRooms = (file: number) => {
     const plan = openPlan(template)
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
-    const { furniture, kind }: RoomTemplate = template
+    const { furniture, kind, isOutside }: RoomTemplate = template
     // Those of the first castle are only left by what they teach, which has a test
     // of its own: see `firstCastle.test.ts`.
     const isLesson = kind === "first"
@@ -420,6 +420,8 @@ export const testRooms = (file: number) => {
         if (foe && kindOf(foe).flies) continue
         // Furniture may hang.
         if (/\d/.test(mark)) continue
+        // One may fall into a hidden room.
+        if (mark === "@" && kind === "hidden") continue
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
       }
@@ -504,7 +506,7 @@ export const testRooms = (file: number) => {
             line.slice(column * SCREEN_COLUMNS, (column + 1) * SCREEN_COLUMNS),
           )
         const edge = [
-          ...(isPart(0, -1) ? [] : cells[0]),
+          ...(isPart(0, -1) || isOutside ? [] : cells[0]),
           ...(isPart(0, 1) ? [] : cells[SCREEN_ROWS - 1]),
           ...(isPart(-1, 0) ? [] : cells.map((line) => line[0])),
           ...(isPart(1, 0)
