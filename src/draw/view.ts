@@ -123,8 +123,12 @@ export const createView = (
     createExitsView(),
     laundry,
     { view: furniture.view, draw: furniture.draw },
+    {
+      view: roomName.view,
+      step: roomName.step,
+      draw: () => roomName.draw(world),
+    },
     { view: traps.view, draw: traps.draw },
-    { ...roomName, draw: () => roomName.draw(world) },
     leaves,
     createGiveView(),
     spikes,
@@ -189,6 +193,7 @@ export const createView = (
       hud.view,
       plate.view,
       siege.banner,
+      roomName.small,
       secrets.page,
       folk.slate,
       story.view,
@@ -196,7 +201,7 @@ export const createView = (
   })
   /** The room, from the world outside to what is nearer than the hero. */
   const scene = new Container({
-    children: [room.castle, room.back, world, room.front],
+    children: [room.castle, room.back, world, room.fall, room.front],
   })
   const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)

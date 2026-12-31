@@ -27,7 +27,7 @@ const NAMES: Readonly<Record<Action, string>> = {
   jump: "Jump",
   attack: "Attack",
   dash: "Dash",
-  spell: "Fireflies",
+  spell: "Knack, or fireflies",
   conjure: "Found spell",
   pause: "Pause",
   mute: "Mute",

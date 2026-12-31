@@ -107,7 +107,7 @@ const harm = (trap: Trap, run: Run) => {
   const harms = kind.harms(trap)
   for (const box of harms) {
     if (box.spares !== "hero" && overlaps(box, boxOf(run.hero))) {
-      hurtHero(run, kind.damage, middleOf(box))
+      hurtHero(run, kind.damage, middleOf(box), { trap: trap.kind })
     }
   }
   for (const foe of run.rooms[run.at].foes) {

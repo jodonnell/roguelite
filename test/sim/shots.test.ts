@@ -47,6 +47,13 @@ it("a shot that flies out by a door in the ceiling comes down again", () => {
   expect(run.shots).toEqual([shot])
 })
 
+it("a shot without weight is gone when it flies out by a door in the ceiling", () => {
+  const run = roomWithDoors()
+  launch(run, { ...BLOT, x: 9 * 60, y: 120, vy: -14, gravity: 0 })
+  play(run, {}, 60)
+  expect(run.shots).toEqual([])
+})
+
 describe("a shot that waits", () => {
   const WAITS = 30
   /** One that hangs right on the hero, or somewhere over it. */
