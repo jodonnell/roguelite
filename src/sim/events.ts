@@ -4,6 +4,8 @@ import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
+import type { PieceName, SetName } from "./gear"
+import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
@@ -13,8 +15,8 @@ import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 
 /**
- * What happened in a step, for whoever shows it. Of the rules, only the finds read
- * these: see `finds/stepFinds.ts`.
+ * What happened in a step, for whoever shows it. Of the rules, only the finds and
+ * gear read these: see `finds/stepFinds.ts` and `gear/stepGear.ts`.
  */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
@@ -133,6 +135,14 @@ export type GameEvent = Readonly<
       }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
+    /** Something to wear is there to be taken, or was put on. */
+    | { type: "pieceLeft" | "pieceWorn"; piece: PieceName; tier: number }
+    /** So much of a set is worn now that it does something, or more. */
+    | { type: "setWoke"; set: SetName; count: number }
+    /** What a set did, in a word of its own, and how far it got. */
+    | { type: "power"; set: SetName; what: string; reach: number }
+    /** A foe has left something that gear is made of. */
+    | { type: "scrap"; material: Material; count: number }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
     | QuirkEvent

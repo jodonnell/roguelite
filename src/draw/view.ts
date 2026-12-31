@@ -15,6 +15,8 @@ import { paintAhead } from "./glass/part"
 import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
+import { createAuraView } from "./gear/aura"
+import { createLyingView } from "./gear/lying"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
@@ -78,6 +80,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
+  const lying = createLyingView(hands)
+  const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
   const plate = createPlate()
@@ -106,6 +110,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createLecternsView(),
     trade,
     folk,
+    {
+      ...lying,
+      draw: (now, alpha) => lying.draw(now, alpha, seen),
+    },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     { view: quirks.behind },
@@ -113,7 +121,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    { view: aura.front },
     { view: finds.front },
     {
       view: quirks.before,
@@ -128,6 +138,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       draw: (_run, alpha) => effects.draw(alpha),
     },
     { view: folk.words },
+    { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({

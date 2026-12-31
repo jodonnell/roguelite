@@ -4,6 +4,7 @@ import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
+import type { Gear } from "./gear/bag"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
@@ -97,6 +98,8 @@ export type Run = {
   finds: Finds
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
+  /** What it wears, and all that lies about to be worn. */
+  gear: Gear
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */
