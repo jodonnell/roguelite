@@ -6,6 +6,9 @@ const CHICK = SHOT_COLORS.chick
 
 const ECHO = SHOT_COLORS.hoot
 const HAIR = SHOT_COLORS.seed.slice(0, 2)
+const INKED = ["#7f96ff", "#dfe6ff"]
+const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
+const SAYS = { color: "#dfe9ff", size: 0.85 }
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -62,6 +65,57 @@ const antics: Readonly<
       dust(at, { count: 12, speed: 11, size: 32, vy: -1 })
       burst(at, { count: 7, colors: GOLD, vy: -7, speed: 7, size: 20 })
       shakeBy(13)
+    },
+  },
+  stenotaph: {
+    "looks up"(at, { ring, say, shakeBy }) {
+      ring({ x: at.x, y: at.y + 120 }, 210, INKED, 18)
+      say("Slower, please.", { x: at.x, y: at.y - 46 }, SAYS)
+      shakeBy(4)
+    },
+    jumps(at, { dust, shakeBy }) {
+      dust(at, { count: 9, speed: 8, size: 30, vy: -2 })
+      shakeBy(5)
+    },
+    stamps(at, { dust, burst, shakeBy }) {
+      dust(at, { count: 16, speed: 13, size: 36, vy: -1 })
+      burst(at, { count: 8, colors: STONY, vy: -8, speed: 8, size: 22 })
+      shakeBy(15)
+    },
+    inks(at, { burst, ring }) {
+      ring(at, 70, INKED, 10)
+      burst(at, { count: 9, colors: INKED, vy: -7, speed: 7, size: 20 })
+    },
+    crosses(at, { burst, shakeBy }) {
+      burst(at, { count: 12, colors: INKED, speed: 11, size: 20, life: 26 })
+      shakeBy(8)
+    },
+    rules(_, { shakeBy }) {
+      shakeBy(7)
+    },
+    caught(at, { ring, burst, say, shakeBy }) {
+      ring({ x: at.x, y: at.y + 120 }, 170, INKED, 16)
+      burst(at, { count: 10, colors: STONY, speed: 9, size: 20, life: 30 })
+      say("I wrote that?", { x: at.x, y: at.y - 46 }, SAYS)
+      shakeBy(10)
+    },
+    "mid word"(at, { ring, burst, glow, say, shakeBy }) {
+      glow({ x: at.x, y: at.y + 120 }, 250, "#ffe27a", 14)
+      ring({ x: at.x, y: at.y + 120 }, 220, [WHITE, ...INKED], 18)
+      burst(at, { count: 16, colors: STONY, speed: 12, size: 24, life: 36 })
+      say("Don't interr--", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1 })
+      shakeBy(15)
+    },
+    "own word"(at, { ring, burst, glow, say, shakeBy }) {
+      glow({ x: at.x, y: at.y + 120 }, 320, "#ffe27a", 18)
+      ring({ x: at.x, y: at.y + 120 }, 260, [WHITE, ...GOLD], 20)
+      burst(at, { count: 22, colors: STONY, speed: 14, size: 28, life: 44 })
+      say("That was ME!", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1.1 })
+      shakeBy(20)
+    },
+    stands(at, { dust, say }) {
+      dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
+      say("Noted.", { x: at.x, y: at.y - 300 }, { ...SAYS, size: 0.7 })
     },
   },
   tapewyrm: {

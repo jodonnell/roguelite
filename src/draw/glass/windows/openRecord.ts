@@ -6,6 +6,13 @@ import type { Picture } from "./picture"
 /** The pages, from the fold in the middle, over the sill. */
 export const PAGE = { wide: 340, top: -500, bottom: -76 } as const
 
+/** The lamp over the book shines even while he writes, from the middle of the window. */
+export const LAMPLIGHT = [
+  { x: 0, y: -156 },
+  { x: -30, y: -140 },
+  { x: 30, y: -140 },
+]
+
 /** Where the arch begins to be round, and how far from there the niches are. */
 const SPRING = -370
 const ROUND = 376

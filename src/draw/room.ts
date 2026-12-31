@@ -36,6 +36,7 @@ import { createStore } from "./glass/store"
 import { createWeather } from "./glass/weather"
 import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
+import { LAMPLIGHT } from "./glass/windows/openRecord"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import type { Mood } from "./moods/mood"
@@ -119,6 +120,7 @@ const GLIMMERS: Partial<Record<FoeName, typeof CRACK>> = {
   tollcrab: CRACK,
   huffkin: CRACK,
   eiderdowager: EMBERS,
+  stenotaph: LAMPLIGHT,
 }
 const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
