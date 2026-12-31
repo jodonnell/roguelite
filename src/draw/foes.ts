@@ -16,6 +16,7 @@ import {
 } from "./foes/signs"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { createGroundsView } from "./grounds"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -115,6 +116,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     preloadHalos(glowingOf(look))
   }
   const view = new Container()
+  const grounds = createGroundsView()
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
   const duet = createDuetView()
@@ -122,6 +124,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const ropes = createRopesView()
   const all = new Container({ sortableChildren: true })
   view.addChild(
+    grounds.view,
     pendulums.view,
     ropes.view,
     duet.view,
@@ -192,6 +195,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       }
     },
     draw(run, alpha) {
+      grounds.draw(run, alpha)
       pendulums.draw(run, alpha)
       ropes.draw(run, alpha)
       duet.draw(run, alpha)

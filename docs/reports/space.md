@@ -1,5 +1,41 @@
 # Space: rooms that are more than a box
 
+## Ways on: the dead end that was none
+
+**It was no bug.** `test/tester/everyDoor.test.ts` walks through castles by every exit in both directions, with the rules
+themselves: through floors and ceilings, after gates have shut and opened, over leaves that give way, with each hero. Nobody
+hurts it, and foes fall at once, or it would take too long. All doors opened in
+220 castles of the old layout (2,838 ways, 127 rooms with gates) and in 220 of the new one (4,072 ways, 147 with gates). For more: `SOAK=200 npx vitest run test/tester/everyDoor`.
+
+**Two bugs beside it, both mended.** A flower that the witch had planted out in the doorway of a bent room (an L or a T) took her
+out of it while it was locked. And the sand of the egg timer lifted the hero's head into the ceiling, at the edge.
+
+**But it was easy to think so.** In 47 % of 6,000 castles, no side door of the first room led to the boss: the way there was
+only through its floor or its ceiling. Nearly all of these had a side door, too, and it led to an end. The top door of the porch
+is the best hidden of all, as one gets up there only over the dog.
+
+| Of 6,000 castles, with the trap rooms in both    | before    | now       |
+| ------------------------------------------------ | --------- | --------- |
+| no side door of the first room leads to the boss | 47 %      | 0         |
+| a side door of the first room leads to an end    | 83 %      | 0         |
+| an end right behind the first room               | 62 %      | 0         |
+| longest part that ends, in rooms                 | 8         | 3         |
+| the first room has a way up or down as well      | 92 %      | 42 %      |
+| ways up and down in a castle                     | 3.5       | 3.4       |
+| rooms, and screens to the boss                   | 10.5, 5.9 | 10.4, 6.6 |
+
+- `src/sim/waysOn.ts` says what a clear castle is, and `castle.ts` lays out another until one is. The first hall is always at
+  a side door, and treasures go to halls that would end with nothing. All rooms come about as often as before. A castle takes
+  about 2.6 ms to lay out, where it was 1.6.
+- **What it costs:** the first room has a single side door now, where it had two in 64 % of all castles. With two, one of them
+  nearly always leads to an end. If you miss them: allow one that leads to a short end, in `hasClearStart`.
+- **The map helps.** Each way that wasn't taken yet has an arrow at any time. After 20 seconds of peace without a new room,
+  or 5 where only the way back is left, the way to the nearest one pulses, from the room that one is in. On the bookmark it does
+  so at once. See `ways-on.jpg`.
+- **For whoever merges `castle.ts`:** the loop that places halls has one more filter, `isGoodGap`. Traps
+  and treasures aren't put beside the first room. With the 10 screens of halls from claude/champions it worked too, before the traps came in.
+- **To be judged by a person:** whether the arrows are too much help on the small map, and whether 20 seconds are right.
+
 ## What there is
 
 - **Rooms of 1 to 3 screens each way**, also as an L or a ring. Every side of every screen may have a door. The castle lays
