@@ -4,6 +4,7 @@ import {
   cellAt,
   type Grid,
   isSlope,
+  isStoneAt,
   slantsIn,
   isThin,
   SLOPES,
@@ -95,19 +96,11 @@ export const walkTo = (
   return row * CELL + left + (right - left) * (x / CELL - last)
 }
 
-/**
- * Finds the ground under a body, from no higher than `from`. Tells of it only if
- * there is a slope in it.
- */
-export const groundUnder = (
-  grid: Grid,
-  { left, right, bottom }: Box,
-  from: number,
-): Ground | null => {
-  if (!slantsIn(grid).slopes) return null
-  const x = (left + right) / 2
-  const footing = footingAt(grid, x, from - TINY, bottom + right - x + CELL)
-  if (!footing) return null
+type Footing = NonNullable<ReturnType<typeof footingAt>>
+type Found = Ground & Readonly<{ hasSlope: boolean }>
+
+/** Follows ground from one place to both sides, as far as a body is over it. */
+const spread = (grid: Grid, { left, right }: Box, footing: Footing): Found => {
   const { column, row, y } = footing
   const rows = new Map([[column, row]])
   let hasSlope = footing.left !== footing.right
@@ -128,5 +121,57 @@ export const groundUnder = (
   const first = follow(-1)
   const last = follow(1)
   const tilt = (footing.left - footing.right) / CELL
-  return hasSlope ? { y, tilt, rows, first, last } : null
+  return { y, tilt, rows, first, last, hasSlope }
+}
+
+/**
+ * The ground beside its middle that a body still has a corner on, past the end of
+ * it. It stands there as on any ledge: as high as the end is.
+ */
+const endUnder = (
+  grid: Grid,
+  box: Box,
+  way: Direction,
+  from: number,
+  to: number,
+): Found | null => {
+  const isUnder = (at: number) =>
+    way > 0 ? at * CELL < box.right - TINY : (at + 1) * CELL > box.left + TINY
+  for (let at = from; isUnder(at); at += way) {
+    const x = way > 0 ? at * CELL : (at + 1) * CELL - TINY
+    // What is higher than its feet is a wall, and nothing behind that holds it.
+    if (isStoneAt(grid, x, box.bottom - 3 * TINY)) return null
+    const footing = footingAt(grid, x, box.bottom - 2 * TINY, to)
+    if (!footing) continue
+    const y = footing.row * CELL + (way > 0 ? footing.left : footing.right)
+    return { ...spread(grid, box, footing), y, tilt: 0 }
+  }
+  return null
+}
+
+/**
+ * Finds the ground under a body, from no higher than `from`. Tells of it only if
+ * there is a slope in it.
+ */
+export const groundUnder = (
+  grid: Grid,
+  box: Box,
+  from: number,
+): Ground | null => {
+  if (!slantsIn(grid).slopes) return null
+  const { left, right, bottom } = box
+  const x = (left + right) / 2
+  const middle = Math.floor(x / CELL)
+  const to = bottom + right - x + CELL
+  const footing = footingAt(grid, x, from - TINY, to)
+  const under = footing && spread(grid, box, footing)
+  // What is highest holds it.
+  const [ground] = [
+    under,
+    endUnder(grid, box, -1, Math.min(middle, under?.first ?? middle) - 1, to),
+    endUnder(grid, box, 1, Math.max(middle, under?.last ?? middle) + 1, to),
+  ]
+    .filter((one) => one !== null)
+    .sort((a, b) => a.y - b.y)
+  return ground?.hasSlope ? ground : null
 }
