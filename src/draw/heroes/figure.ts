@@ -1,6 +1,12 @@
 import { clamp } from "@/src/sim/between"
 import { isWon } from "@/src/sim/room"
-import { Container, Graphics, Matrix, type PointData } from "pixi.js"
+import {
+  Container,
+  Graphics,
+  Matrix,
+  type PointData,
+  RenderLayer,
+} from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
 import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
@@ -35,6 +41,10 @@ import {
   weaponLengthOf,
 } from "./moves"
 import { type Head, isShut, oddAimOf, oddHead } from "./oddMoves"
+
+/** The edge that a hero has in a heap: thin, and of a warm light. */
+const EDGE_REACH = 9
+const EDGE_COLOR = "#fff3cf"
 
 /** Where the parts of a hero are joined, with its feet at 0, 0. */
 type Anatomy = Readonly<{
@@ -281,6 +291,27 @@ const joinParts = (glass: HeroGlass) => {
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
   const limbs = [nearLeg, farLeg, nearArm, farArm]
+  /** All of it lies behind the whole hero, and so only its edge is seen. */
+  const edge = new RenderLayer()
+  const edges: Container[] = []
+  for (const [part, picture] of [
+    [nearLeg, glass.nearLeg],
+    [farLeg, glass.farLeg],
+    [nearArm, glass.nearArm],
+    [farArm, glass.farArm],
+    [body, glass.body],
+    [collar, glass.collar],
+    [helm, glass.helm],
+    [hat, glass.hat],
+  ] as const) {
+    if (!picture) continue
+    const light = createHalo(picture, EDGE_REACH)
+    light.tint = EDGE_COLOR
+    light.visible = false
+    part.view.addChild(light)
+    edge.attach(light)
+    edges.push(light)
+  }
   const worn = dress(glass.gear ?? {}, {
     body: body.view,
     bodyGlass: glass.body,
@@ -321,7 +352,7 @@ const joinParts = (glass: HeroGlass) => {
   const back = new Container({ children: [cape.view] })
   const upper = new Container({ children: [behind] })
   const view = new Container({
-    children: [back, farLeg.view, nearLeg.view, upper],
+    children: [edge, back, farLeg.view, nearLeg.view, upper],
   })
   for (const container of [back, upper]) {
     container.pivot.set(0, -hip)
@@ -441,6 +472,13 @@ const joinParts = (glass: HeroGlass) => {
     },
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
+    },
+    /** The light edge around all but the weapon, from 0 to 1. */
+    rim(much: number) {
+      for (const light of edges) {
+        light.visible = much > 0
+        light.alpha = much
+      }
     },
     glow(much: number) {
       if (weaponGlow) weaponGlow.alpha = much
@@ -641,6 +679,8 @@ const SPILL_HEIGHT = 132
 const PROUD_STEPS = 40
 /** It fades and comes back this fast while nothing can hurt it, and never flickers. */
 const SAFE_PACE = (Math.PI * 2) / 26
+/** In a heap it stays nearly whole, and its edge tells that nothing can hurt it. */
+const FADES = { usually: 0.3, inHeap: 0.06 }
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -703,6 +743,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   let sinceHurt = 1000
   let sinceTurn = 1000
   let sinceKnack = 1000
+  /** How much of its light edge is seen. */
+  let rim = 0
   /** Which way it is seen to look. */
   let facing = 1
   let hasLooked = false
@@ -916,6 +958,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
 
   return {
     view,
+    rim(much) {
+      rim = much
+    },
     spots: () => ({
       crown: spotOf(parts.crown),
       back: spotOf(parts.back),
@@ -971,7 +1016,10 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       // It isn't safe because it was hurt, so it is seen whole.
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
       const isFading = isSafe && !isProud
-      parts.view.alpha = isFading ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
+      const wave = Math.cos(time * SAFE_PACE)
+      const fade = mix(FADES.usually, FADES.inHeap, rim)
+      parts.view.alpha = isFading ? 1 - fade + fade * wave : 1
+      parts.rim(rim * (isFading ? 0.75 + 0.25 * wave : 1))
       spill?.draw(x, y, frame.light, alpha)
       if (lamp) {
         // What burns in it is alive, and never quite still.
