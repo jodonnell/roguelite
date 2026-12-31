@@ -4,7 +4,7 @@ import { createGuest } from "@/src/sim/folk/guests"
 import { createMemory } from "@/src/sim/folk/memory"
 import type { Input } from "@/src/sim/input"
 import { launch } from "@/src/sim/shots"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "../play"
 
@@ -82,6 +82,20 @@ export const walkOn = (run: Run) => {
   if (run.folk.talk) press(run, "down")
   playUntil(run, ({ hero }) => hero.isGrounded)
 }
+
+/** One more wave that a room still waits for. */
+export const besieged = ({ foes }: Room): NonNullable<Room["siege"]> => ({
+  state: "shut",
+  gates: [],
+  doors: [],
+  count: 2,
+  waves: [["candleback"]],
+  hasLord: false,
+  homes: foes.map((foe) => ({ ...foe })),
+  coming: [],
+  steps: 0,
+  bars: [],
+})
 
 /** Something hits the hero. */
 export const wound = (run: Run) => {

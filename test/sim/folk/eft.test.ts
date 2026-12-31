@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { Run } from "@/src/sim/state"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
 import { comeInto, play, playUntil } from "../play"
-import { answer, listen, meet, wound } from "./meet"
+import { answer, besieged, listen, meet, wound } from "./meet"
 
 const RICH = 200
 const LONG = 5 * 60 * 60
@@ -74,18 +74,7 @@ describe("Eft Evenhand", () => {
     const { run, guest } = bet("unhurt")
     const { counts: alone } = bet("quick").guest
     const room = run.rooms[run.at]
-    room.siege = {
-      state: "shut",
-      gates: [],
-      doors: [],
-      count: 2,
-      waves: [["candleback"]],
-      hasLord: false,
-      homes: room.foes.map((foe) => ({ ...foe })),
-      coming: [],
-      steps: 0,
-      bars: [],
-    }
+    room.siege = besieged(room)
     room.foes = []
     play(run, {}, 5)
     expect(guest.did).toBe("bet")
@@ -95,13 +84,13 @@ describe("Eft Evenhand", () => {
 
     const { run: slow, guest: other } = meet("eft", { gold: RICH })
     answer(slow, "quick")
-    const besieged = slow.rooms.findIndex(
+    const far = slow.rooms.findIndex(
       ({ foes }, i) => foes.length > 0 && i !== slow.castle.boss,
     )
-    const hall = slow.rooms[besieged]
+    const hall = slow.rooms[far]
     hall.foes = hall.foes.slice(0, 1)
-    hall.siege = { ...room.siege, state: "open", waves: [["candleback"]] }
-    comeInto(slow, besieged)
+    hall.siege = { ...besieged(hall), state: "open" }
+    comeInto(slow, far)
     play(slow, {}, 2)
     expect(other.counts.time).toBeGreaterThan(alone.time)
   })

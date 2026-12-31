@@ -2,6 +2,7 @@ import { placesIn } from "@/src/sim/finds/seller"
 import { CELL } from "@/src/sim/grid"
 import { scatterGold, spillCake } from "@/src/sim/loot"
 import { pick } from "@/src/sim/random"
+import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import type { Folk, Guest, Spot } from "./folk"
@@ -263,7 +264,7 @@ export const ajar: Folk = {
     follow(run, guest)
     const home = homeOf(guest)
     const isThere = isNear(run, home.room, home, HOME_WITHIN)
-    if (isThere && hero.isGrounded && all[at].foes.length === 0) {
+    if (isThere && hero.isGrounded && isWon(all[at])) {
       comeHome(run, guest)
     }
   },

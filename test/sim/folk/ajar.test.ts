@@ -6,7 +6,7 @@ import { CELL, cellAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { comeInto, newRun, play, playUntil } from "../play"
-import { answer, listen, meet, press, wound } from "./meet"
+import { answer, besieged, listen, meet, press, wound } from "./meet"
 
 const gapOf = ({ hero }: Run, { x, y }: Guest) =>
   Math.hypot(hero.x - x, hero.y - y)
@@ -157,5 +157,18 @@ describe("Ajar", () => {
         expect(wayHome(run, guest)).toMatchObject({ x: home.x })
       }
     }
+  })
+
+  it("isn't home while more foes are on their way there", () => {
+    const { run, guest, home } = atItsWall()
+    const room = run.rooms[home.room]
+    room.siege = besieged(room)
+    goTo(run, home)
+    play(run, {}, 3)
+    expect(guest.state).toBe("follows")
+    room.siege = null
+    goTo(run, home)
+    play(run, {}, 3)
+    expect(guest.state).toBe("home")
   })
 })
