@@ -183,6 +183,20 @@ describe("a slope", () => {
     expect(under.y - under.height).toBeCloseTo(5 * CELL)
   })
 
+  it("has nobody in the ground behind it, however fast it comes over", () => {
+    for (let speed = 10; speed <= CELL; speed += 7) {
+      for (let gone = 0; gone < speed; gone += 3) {
+        const x = CREST - 90 + gone
+        const hero = heroOn(x)
+        for (let step = 0; step < 12; step += 1) {
+          Object.assign(hero, { vx: speed, vy: -0.85, isGrounded: false })
+          moveBody(hero, hill, true)
+          expect(hero.y).toBeLessThanOrEqual(groundAt(hero.x) + 0.01)
+        }
+      }
+    }
+  })
+
   it("holds who stands on its high end, over a drop", () => {
     const { grid } = readPicture(String.raw`
 ..........
