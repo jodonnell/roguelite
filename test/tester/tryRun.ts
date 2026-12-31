@@ -8,6 +8,9 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { folk } from "@/src/sim/folk"
 import type { Known } from "@/src/sim/folk/folk"
 import { createMemory } from "@/src/sim/folk/memory"
+import { happeningNames } from "@/src/sim/happenings"
+import type { Lore } from "@/src/sim/happenings/happening"
+import { createLore } from "@/src/sim/happenings/lore"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
@@ -42,6 +45,18 @@ const knownBy = (seed: number): Known => {
     return [name, { ...createMemory(), met: 1, away: 1, deeds: 9, chapter }]
   })
   return Object.fromEntries(all)
+}
+
+/** Something odd is sure to happen soon, now this and now that. */
+const loreOf = (seed: number): Lore => {
+  const next = happeningNames[seed % happeningNames.length]
+  const others = happeningNames.filter((name) => name !== next)
+  return {
+    ...createLore(),
+    seen: Object.fromEntries(others.map((name) => [name, 9])),
+    debt: seed % 7 === 0 ? 40 : 0,
+    homes: seed % 4,
+  }
 }
 
 /** For how long a run is stepped on after its end, as the game does. */
@@ -133,6 +148,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       candles,
       gear: { worn, renown: seed % 4 },
       known: knownBy(seed),
+      lore: loreOf(seed),
     })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
