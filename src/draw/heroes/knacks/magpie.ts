@@ -168,10 +168,12 @@ const createTail = () => {
 }
 
 /** Three sockets at the health bar. The next to be thrown is in the gold one. */
+const SOCKET_WIDTH = 39
 const createGauge = () => {
-  const view = new Container()
+  // It is level with the gold.
+  const view = new Container({ y: -20 })
   const sockets = Array.from({ length: COLLAR_SIZE }, (_, i) => {
-    const x = (i - 1) * 33
+    const x = (i - 1) * SOCKET_WIDTH
     const ring = new Graphics()
     const picture = createAny()
     picture.view.position.set(x, 0)
@@ -184,7 +186,7 @@ const createGauge = () => {
       sockets.forEach(({ x, ring, picture }, i) => {
         const isNext = i === collar.length - 1
         picture.show(collar[i]?.trinket)
-        picture.view.scale.set(isNext ? 0.52 : 0.4)
+        picture.view.scale.set(isNext ? 0.52 : 0.42)
         const points: number[] = []
         for (let corner = 0; corner < 7; corner += 1) {
           const way = (corner / 7) * Math.PI * 2 - Math.PI / 2
@@ -238,15 +240,15 @@ const drawBand = (
 }
 
 /** Over a foe that was robbed: what is missing, and for how long. */
-const MARK_REACH = 15
+const MARK_REACH = 19
 const createMissing = () => {
   const ring = new Graphics()
   const picture = createAny()
-  picture.view.scale.set(0.36)
+  picture.view.scale.set(0.45)
   picture.view.alpha = 0.55
   return {
     view: new Container({ children: [ring, picture.view] }),
-    draw(name: TrinketName, left: number, baffled: number) {
+    draw(name: TrinketName, left: number, baffled: number, wide: number) {
       picture.show(name)
       const end = -Math.PI / 2 + left * Math.PI * 2
       ring
@@ -261,7 +263,7 @@ const createMissing = () => {
       // Its wits go round it for as long as it is safe to touch.
       for (let i = 0; i < 3; i += 1) {
         const turn = baffled * 0.16 + (i * Math.PI * 2) / 3
-        const at = { x: Math.cos(turn) * 40, y: Math.sin(turn) * 11 }
+        const at = { x: Math.cos(turn) * wide, y: Math.sin(turn) * wide * 0.3 }
         ring
           .star(at.x, at.y, 4, 9, 4, turn)
           .fill("#d5f1ff")
@@ -634,7 +636,12 @@ const create = (): KnackView => {
         missing.addChild(view.view)
       }
       view.view.position.set(x, top)
-      view.draw(trinketOf(foe.kind), robbed.steps / robbed.lasts, foe.stunSteps)
+      view.draw(
+        trinketOf(foe.kind),
+        robbed.steps / robbed.lasts,
+        foe.stunSteps,
+        34 + foe.width * 0.2,
+      )
     }
   }
 
