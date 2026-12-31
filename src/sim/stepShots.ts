@@ -55,12 +55,12 @@ const seekFoe = (run: Run, shot: Shot) => {
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
   const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
-  if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
+  if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, "shot")
   return !!foe
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
   overlaps(boxOf(run.hero), boxOf(shot)) &&
-  hurtHero(run, shot.damage, shot.wasX)
+  hurtHero(run, shot.damage, shot.wasX, { shot })
 
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {

@@ -1,5 +1,6 @@
 import type { Direction } from "./body"
 import type { FoeName } from "./foes"
+import type { HeroName } from "./heroes"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
 
@@ -33,5 +34,7 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
+    | { type: "knack"; hero: HeroName; what: string; force: number }
   )
 >

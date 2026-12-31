@@ -1,6 +1,7 @@
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import type { BlowKind } from "./heroes/knacks/knack"
 import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
@@ -62,6 +63,7 @@ const hitIn = (
   run: Run,
   box: Box,
   damage: number,
+  kind: BlowKind,
   wayTo: (foe: Foe) => Direction = () => run.hero.facing,
 ): boolean => {
   const { hero } = run
@@ -72,7 +74,7 @@ const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
-    hurtFoe(run, foe, damage, wayTo(foe))
+    hurtFoe(run, foe, damage, wayTo(foe), kind)
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)
@@ -92,7 +94,7 @@ const plunge = (run: Run) => {
   }
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {
+  if (hitIn(run, under, stats.damage * stats.plunge, "plunge") || isOnSpikes) {
     bounce(hero, stats, events)
   }
 }
@@ -108,7 +110,9 @@ const slam = (run: Run) => {
     bottom: y,
   }
   // It goes out to both sides, whichever way the hero looks.
-  hitIn(run, around, damage * part * SLAM_PART, (foe) => (foe.x < x ? -1 : 1))
+  hitIn(run, around, damage * part * SLAM_PART, "slam", (foe) =>
+    foe.x < x ? -1 : 1,
+  )
 }
 
 /** Hits whatever the hero's weapon is on. */
@@ -118,7 +122,7 @@ export const strike = (run: Run) => {
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
-  if (!box || !hitIn(run, box, stats.damage)) return
+  if (!box || !hitIn(run, box, stats.damage, "swing")) return
   if (hero.isGrounded) hero.vx = -hero.facing * RECOIL
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }

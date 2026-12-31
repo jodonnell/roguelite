@@ -2,7 +2,9 @@ import { boxOf, type Direction, overlaps } from "./body"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { startMove } from "./hero"
+import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import type { Run } from "./state"
 import { createFoe, kindOf } from "./stepFoes"
@@ -29,10 +31,17 @@ const STUN_STEPS = 16
 const STEADY_WEIGHT = 5
 
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
-export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
+export const hurtHero = (
+  run: Run,
+  damage: number,
+  fromX: number,
+  by: Harm["by"] = "other",
+): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
   if (stats.dashIsSafe && hero.move === "dash") return false
+  const harm: Harm = { damage, fromX, by }
+  if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
@@ -48,6 +57,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   startMove(hero, "hurt")
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
+  tellHurt(run, harm)
   if (hero.health === 0) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
@@ -90,13 +100,28 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
+  kind: BlowKind = "other",
 ) => {
   if (foe.safeSteps > 0) return
+  const blow: Blow = {
+    foe,
+    kind,
+    damage,
+    direction,
+    push: 1,
+    isMighty: false,
+  }
+  changeBlow(run, blow)
+  land(run, blow)
+}
+
+const land = (run: Run, blow: Blow) => {
+  const { foe, damage, direction, push, isMighty } = blow
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { weight, gold, isBoss, guards } = kindOf(foe.kind)
-  if (guards?.(foe, run, direction)) {
+  if (!isMighty && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -106,10 +131,10 @@ export const hurtFoe = (
     foe.isWarded = false
     run.freeze = Math.max(run.freeze, HIT_FREEZE)
     run.events.push({ type: "wardBroke", x, y })
-    return
+    if (!isMighty) return
   }
   foe.health -= damage
-  foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
+  foe.vx = (direction * FOE_THROW_BACK * run.stats.push * push) / weight
   foe.vy = -FOE_THROW_UP / weight
   run.freeze = Math.max(run.freeze, HIT_FREEZE)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
@@ -117,6 +142,7 @@ export const hurtFoe = (
     foe.stunSteps = STUN_STEPS
     setMood(foe, "idle")
   }
+  tellHit(run, blow)
   if (foe.health > 0) return
   room.fallen.push({ x, y })
   split(run, foe, direction)
@@ -129,6 +155,7 @@ export const hurtFoe = (
   room.foes = room.foes.filter((other) => other !== foe)
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
+  tellFelled(run, foe)
   spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
 }
@@ -152,7 +179,7 @@ export const touchFoes = (run: Run) => {
     const { touch, steals, isHarmless } = kindOf(foe.kind)
     if (isHarmless?.(foe)) continue
     const { health } = run.hero
-    hurtHero(run, touch, foe.x)
+    hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
     // that gold is for its heirs.
     const isHurt = run.hero.health < health && !run.ending
@@ -164,6 +191,6 @@ export const touchSpikes = (run: Run) => {
   const { hero } = run
   const { left, right } = boxOf(hero)
   if (hasSpikes(run.rooms[run.at].grid, left, right, hero.y - 1)) {
-    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing)
+    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing, "spikes")
   }
 }

@@ -294,6 +294,9 @@ export const createEffects = (): Effects => {
         rings.clear()
         finale = null
         break
+      case "knack":
+        shakeBy(event.force * MOST_SHAKE)
+        break
       case "swing":
         break
     }
