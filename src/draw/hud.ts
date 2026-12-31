@@ -1,6 +1,5 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
-import { createGoldRecord } from "./moments/goldRecord"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -13,9 +12,10 @@ import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
+import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
-import { drawCoin, say } from "./pages/text"
+import { say } from "./pages/text"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
@@ -123,12 +123,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const honey = new Graphics({ x: LEFT, y: TOP })
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
-  const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
-  drawCoin(coin, 0, 0, 17)
-  const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
-  gold.anchor.set(0, 0.5)
-  const record = createGoldRecord()
-  record.view.position.set(coin.x, coin.y)
+  const purse = createPurseSign()
+  purse.view.position.set(LEFT + 14, TOP + 70)
   const firefly = new Graphics()
   const sign = createSpellSign()
   const pouch = createPouch()
@@ -170,7 +166,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   const deeds = createDeedsNote()
   const candles = createCandleRow()
-  const purse = new Container({ children: [record.view, coin, gold] })
   /** What nobody needs in a fight. It comes back when the room is won. */
   const rest = new Container({
     children: [candles.view, pouch.view, worn.view],
@@ -181,7 +176,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     bar.view,
     honey,
     amount,
-    purse,
+    purse.view,
     firefly,
     egg,
     gauge,
@@ -194,14 +189,12 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   let drawnFor: Run | null = null
   /** Every boss that was in this fight, also when it has fallen. */
   let lords: FoeName[] = []
-  let jump = 0
   let time = 0
   /** For how long the hero has had the map, if it was found in this run. */
   let mapSeconds = Infinity
 
   const begin = (run: Run) => {
     drawnFor = run
-    gold.text = String(run.gold)
     lord.alpha = 0
     lords = []
     mapSeconds = Infinity
@@ -296,19 +289,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       danger.alpha += (wanted - danger.alpha) * (1 - Math.exp(-seconds * 8))
       danger.visible = danger.alpha > 0.01
 
-      const now = String(run.gold)
-      if (gold.text !== now) {
-        gold.text = now
-        jump = 1
-        quiet.showGold()
-      }
+      if (purse.draw(run, game.legacy, seconds)) quiet.showGold()
       const { all, purse: ofPurse } = quiet.step(run, seconds)
       rest.alpha = found.view.alpha = all
-      purse.alpha = ofPurse
-      jump = Math.max(0, jump - seconds * 5)
-      record.draw(run, game.legacy, seconds)
-      coin.scale.set(1 + jump * 0.25)
-      gold.scale.set(1 + jump * 0.12)
+      purse.view.alpha = ofPurse
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
