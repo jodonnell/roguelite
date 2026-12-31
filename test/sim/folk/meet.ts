@@ -3,6 +3,7 @@ import type { Guest, Memory } from "@/src/sim/folk/folk"
 import { createGuest } from "@/src/sim/folk/guests"
 import { createMemory } from "@/src/sim/folk/memory"
 import type { Input } from "@/src/sim/input"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "../play"
@@ -80,4 +81,15 @@ export const answer = (run: Run, id: string) => {
 export const walkOn = (run: Run) => {
   if (run.folk.talk) press(run, "down")
   playUntil(run, ({ hero }) => hero.isGrounded)
+}
+
+/** Something hits the hero. */
+export const wound = (run: Run) => {
+  const { hero } = run
+  hero.safeSteps = 0
+  const { x } = hero
+  const y = hero.y - hero.height / 2
+  const still = { gravity: 0, vx: 0, vy: 0, size: 20 }
+  launch(run, { look: "bell", damage: 1, x, y, ...still })
+  playUntil(run, ({ events }) => events.some((e) => e.type === "heroHurt"))
 }

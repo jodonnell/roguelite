@@ -32,6 +32,7 @@ import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
 import { sunkenKitchen } from "./sunkenKitchen"
+import { theOdds } from "./theOdds"
 import { thimbleWell } from "./thimbleWell"
 import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
@@ -78,6 +79,7 @@ export const rooms = {
   spikeWell,
   splitPantry,
   sunkenKitchen,
+  theOdds,
   thimbleWell,
   threeLofts,
   toadstools,
