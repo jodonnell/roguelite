@@ -143,7 +143,7 @@ export const createView = (
     { view: room.middle },
     lessons,
     createDeeperView(),
-    createLordDoorsView(),
+    createLordDoorsView(hands),
     createExitsView(),
     laundry,
     { view: moonrise.back },

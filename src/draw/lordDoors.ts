@@ -1,6 +1,7 @@
 import { Container, FillGradient, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import {
+  canOpenDoor,
   type LordDoor,
   lordDoorIn,
   OPENING_STEPS,
@@ -15,6 +16,10 @@ import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { arch, box } from "./glass/shapes"
 import { gates } from "./lordDoors/index"
+import { flame, signs, stub, STUBS } from "./lordDoors/signs"
+import { createHints } from "./pages/keys"
+import type { Hands } from "./pages/page"
+import { turns } from "./turns"
 import { DOOR_HEIGHT, FRAME, type Gate, LEAVES } from "./lordDoors/gate"
 import { overshoot } from "./pose"
 
@@ -38,7 +43,27 @@ const FLIES_OPEN = 11
 /** What is left of a leaf's width when it is open, and how far it leans then. */
 const EDGE_ON = 0.2
 const LEANS = 0.1
+/** Who waits there is larger than whoever stands before it. */
+const SHADE_SIZE = 1.42
 const LIGHT_REACH = 760
+/** So far before it, it begins to get darker. */
+const DUSK = 15 * CELL
+/** Where something lies that others have left. */
+const SIGN_AT = -372
+/** Their candles stand around both feet of the arch, as each found a place. */
+const CANDLES = [
+  { x: -292, y: 5 },
+  { x: -16, y: 5 },
+  { x: -266, y: 9 },
+  { x: -318, y: 9 },
+  { x: -42, y: 9 },
+] as const
+const MOTES = 7
+const MOTE_STEPS = 420
+/** Its key is shown so far from the sill, beside the glass, and so high. */
+const HINT = { aside: 400, high: 210 }
+const HINT_WAITS = 14
+const HINT_WAITS_IF_KNOWN = 100
 
 const LOOKS = ["shut", "sly", "wide"] as const satisfies readonly Look[]
 type Seen = (typeof LOOKS)[number]
@@ -61,13 +86,13 @@ const paint = (gate: Gate): Painted => ({
       points: arch(0, 0, LEAVES.width + 8, LEAVES.height + 4),
       colors: gate.light,
       isSharp: true,
-      light: 1.25,
+      light: 1.02,
       outer: 4,
       inner: 2,
       cut: fan(0, -120, 20, [90, 190, 290]),
     },
     {
-      points: gate.shade,
+      points: gate.shade.map((at) => at * SHADE_SIZE),
       colors: ["#2a1448"],
       isSharp: true,
       light: 0.4,
@@ -93,6 +118,8 @@ const paint = (gate: Gate): Painted => ({
     return { shut: as("shut"), sly: as("sly"), wide: as("wide") }
   }),
 })
+
+const stubs = STUBS.map(stub)
 
 const known = new Map<Gate, Painted>()
 const paintedOf = (gate: Gate): Painted => {
@@ -124,7 +151,96 @@ const lightOf = (color: string) => {
   return new Graphics().circle(0, 0, 200).fill(fill)
 }
 
-const createDoor = (door: LordDoor, gate: Gate) => {
+/** It gets darker towards the door, so that its light is what one sees. */
+const duskOf = (rows: number) => {
+  const fill = new FillGradient({
+    type: "radial",
+    center: { x: 0.5, y: 0.5 },
+    innerRadius: 0,
+    outerCenter: { x: 0.5, y: 0.5 },
+    outerRadius: 0.5,
+    colorStops: [
+      { offset: 0, color: "#0c0824c0" },
+      { offset: 0.4, color: "#0c082490" },
+      { offset: 1, color: "#0c082400" },
+    ],
+  })
+  // It ends at the ground and at the wall, and fades out before the ceiling.
+  const high = rows * CELL * 1.15
+  const dark = new Graphics().ellipse(0, 0, DUSK, high).fill(fill)
+  const mask = new Graphics().rect(-DUSK, -high, DUSK, high).fill("#ffffff")
+  dark.mask = mask
+  return new Container({ children: [dark, mask] })
+}
+
+/** Whether the ground is even so far, so that something can lie on it. */
+const isEven = ({ rooms, at }: Run, door: LordDoor, aside: number) => {
+  const way = door.side === "left" ? 1 : -1
+  const { grid } = rooms[at]
+  const floor = door.box.bottom / CELL
+  const column = Math.floor((sillOf(door) + way * aside) / CELL)
+  const [on, over] = [grid[floor]?.[column], grid[floor - 1]?.[column]]
+  return on === "solid" && over === "empty"
+}
+
+/**
+ * What others have left there, and the candles that they lit: one for each of the
+ * family who has gone before, as far as there is room.
+ */
+const createSigns = (
+  run: Run,
+  door: LordDoor,
+  { color, size }: Readonly<{ color: string; size: number }>,
+) => {
+  const view = new Container()
+  const left = signs[door.lord]
+  if (left && [-50, 50].every((by) => isEven(run, door, by - SIGN_AT))) {
+    const part = createPart(left).view
+    part.position.set(SIGN_AT, 4)
+    view.addChild(part)
+  }
+  const flames = stubs.slice(0, 1 + run.gone).map((glass, i) => {
+    const candle = new Container({ children: [createPart(glass).view] })
+    candle.position.set(CANDLES[i].x * size, CANDLES[i].y)
+    const light = lightOf("#ffc860")
+    light.blendMode = "add"
+    const burning = createPart(flame).view
+    for (const one of [light, burning]) one.y = -STUBS[i] - 4
+    candle.addChild(light, burning)
+    view.addChild(candle)
+    return { light, burning }
+  })
+  const motes = Array.from({ length: MOTES }, () => {
+    const mote = new Graphics().circle(0, 0, 3).fill(color)
+    mote.blendMode = "add"
+    view.addChild(mote)
+    return mote
+  })
+  return {
+    view,
+    step(time: number, part: number) {
+      flames.forEach(({ light, burning }, i) => {
+        const flicker =
+          Math.sin(time * 0.19 + i * 2.1) * Math.sin(time * 0.071 + i)
+        // The draft from the door bends them.
+        burning.scale.set(0.9 - 0.05 * flicker, 0.92 + 0.12 * flicker)
+        burning.rotation = 0.06 * flicker - 0.5 * part
+        light.scale.set(0.42 + 0.04 * flicker)
+        light.alpha = 0.2
+      })
+      // They come out under the door, and rise as they go.
+      motes.forEach((mote, i) => {
+        const way = (time / MOTE_STEPS + i / MOTES) % 1
+        const sway = Math.sin(time * 0.02 + i * 1.7) * 12
+        mote.position.set(-60 - i * 34 - way * 260, -8 - way * 150 + sway * way)
+        mote.alpha = Math.sin(way * Math.PI) * 0.55
+        mote.scale.set(0.7 + 0.5 * ((i * 7) % 5) * 0.2)
+      })
+    },
+  }
+}
+
+const createDoor = (run: Run, door: LordDoor, gate: Gate, hands: Hands) => {
   const { leaves, behind, frame, beyond, slab, eyes } = paintedOf(gate)
   const rows = door.isSmall
     ? Math.min(door.rows, MOST_ROWS_OF_LODGER)
@@ -185,16 +301,34 @@ const createDoor = (door: LordDoor, gate: Gate) => {
   floor.scale.set(LIGHT_REACH / 200, 0.3)
   floor.x = upright.x
 
+  const left = createSigns(run, door, { color: gate.light[0], size })
   const view = new Container({
-    children: [floor, slide, frameOfSlab, upright],
+    children: [
+      duskOf(door.rows),
+      floor,
+      slide,
+      frameOfSlab,
+      upright,
+      left.view,
+    ],
   })
   view.scale.x = door.side === "left" ? -1 : 1
   view.position.set(sillOf(door), door.box.bottom)
 
+  const way = door.side === "left" ? 1 : -1
+  const hints = createHints(
+    sillOf(door) + way * HINT.aside,
+    door.box.bottom - HINT.high,
+    30,
+  )
+  hints.view.alpha = 0
+
   let awake = 0
   let time = 0
+  let atDoor = 0
   return {
     view,
+    words: hints.view,
     step(run: Run) {
       time += 1
       const { hero } = run
@@ -230,17 +364,24 @@ const createDoor = (door: LordDoor, gate: Gate) => {
       const breath = 0.5 + 0.5 * Math.sin(time / 34)
       inside.visible = part > 0
       glare.alpha =
-        part > 0 ? 0.15 + 0.6 * Math.sin(Math.min(1, part) * Math.PI) : 0
-      glare.scale.set(1 + 1.4 * part)
+        part > 0 ? 0.05 + 0.5 * Math.sin(Math.min(1, part * 1.3) * Math.PI) : 0
+      glare.scale.set(1 + part)
       halo.alpha = 0.3 + 0.14 * breath + 0.4 * part
-      floor.alpha = 0.16 + 0.07 * breath + 0.34 * part
+      left.step(time, part)
+      hints.draw([["take", "Open it"]], hands.device())
+      // Who has met this lord knows how, and only wants to know if it stays there.
+      const waits = door.isKnown ? HINT_WAITS_IF_KNOWN : HINT_WAITS
+      atDoor = canOpenDoor(run) ? atDoor + 1 : 0
+      const isTold = atDoor > waits && turns.ask("lordDoor", "hint", "Open it")
+      hints.view.alpha += ((isTold ? 1 : 0) - hints.view.alpha) * 0.2
+      floor.alpha = 0.12 + 0.06 * breath + 0.34 * part
       slide.y = -SLAB.height * 1.05 * smooth(part)
       slide.visible = part < 1
     },
   }
 }
 
-export const createLordDoorsView = () => {
+export const createLordDoorsView = (hands: Hands) => {
   const view = new Container()
   let shown: LordDoor | null = null
   let step: ((run: Run) => void) | null = null
@@ -261,6 +402,9 @@ export const createLordDoorsView = () => {
             frame,
             beyond,
             slab,
+            ...(signs[lord] ? [signs[lord]] : []),
+            flame,
+            ...stubs,
             ...eyes.flatMap((eye) => LOOKS.map((look) => eye[look])),
           ])
         }
@@ -274,8 +418,8 @@ export const createLordDoorsView = () => {
         }
         const gate = door && gates[door.lord]
         if (door && gate) {
-          const made = createDoor(door, gate)
-          view.addChild(made.view)
+          const made = createDoor(run, door, gate, hands)
+          view.addChild(made.view, made.words)
           ;({ step } = made)
         }
       }
