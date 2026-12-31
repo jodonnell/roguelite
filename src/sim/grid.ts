@@ -43,6 +43,16 @@ export const cellAt = (grid: Grid, column: number, row: number): Cell => {
 /** Whether a cell holds what comes from above, but nothing from below. */
 export const isThin = (cell: Cell) => cell === "platform" || cell === "leaf"
 
+/** Whether a point is in stone. */
+export const isStoneAt = (grid: Grid, x: number, y: number): boolean => {
+  const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
+  const cell = cellAt(grid, column, row)
+  if (!isSlope(cell)) return cell === "solid"
+  const [left, right] = SLOPES[cell]
+  const part = x / CELL - column
+  return y - row * CELL >= left + (right - left) * part
+}
+
 /** Whether there are spikes at a height, somewhere between two places. */
 export const hasSpikes = (
   grid: Grid,

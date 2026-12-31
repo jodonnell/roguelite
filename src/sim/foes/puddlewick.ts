@@ -1,5 +1,5 @@
-import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, patrol, seesHeroAhead, setMood } from "./foe"
 
@@ -19,29 +19,19 @@ const PUDDLE_STEPS = 210
 const placeOfPuddle = (foe: Foe, i: number) =>
   foe.x + foe.facing * (foe.width / 2 + PUDDLE_SIZE / 2 + i * PUDDLE_STEP)
 
-/** Whether there is floor for it to lie on, and nothing in its way. */
-const hasFloor = (foe: Foe, run: Run, x: number) => {
-  const { grid } = run.rooms[run.at]
-  const column = Math.floor(x / CELL)
-  const row = Math.floor((foe.y + 1) / CELL)
-  const under = cellAt(grid, column, row)
-  const isFree = cellAt(grid, column, row - 1) !== "solid"
-  return isFree && (under === "solid" || isThin(under))
-}
-
 const spill = (foe: Foe, run: Run, count: number) => {
-  const places = Array.from({ length: count + 1 }, (_, i) =>
-    placeOfPuddle(foe, i),
-  )
+  const { grid } = run.rooms[run.at]
+  const x = placeOfPuddle(foe, count)
   // Wax runs along the floor: it doesn't get past where one place has none.
-  if (!places.every((x) => hasFloor(foe, run, x))) return
+  const y = walkTo(grid, foe, x)
+  if (y === null) return
   launch(run, {
     look: "puddle",
     size: PUDDLE_SIZE,
     damage: 16,
     gravity: 0,
-    x: places[count],
-    y: foe.y,
+    x,
+    y,
     vx: 0,
     vy: 0,
     lasts: PUDDLE_STEPS,

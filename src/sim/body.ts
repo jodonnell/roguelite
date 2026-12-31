@@ -14,6 +14,8 @@ export type Body = {
   vx: number
   vy: number
   isGrounded: boolean
+  /** How the ground that it stands on rises to the right: 1 is steep, 0 even. */
+  tilt: number
 }
 
 export type Box = Readonly<{
@@ -40,6 +42,7 @@ export const createBody = (
   vx: 0,
   vy: 0,
   isGrounded: false,
+  tilt: 0,
 })
 
 export const boxOf = (body: Body): Box => ({
@@ -170,8 +173,10 @@ const fall = (
   const ground = groundUnder(grid, boxOf(body), from)
   body.y += body.vy
   const row = lastCell(body.y)
-  if (ground && body.y >= ground.y - follows - TINY) body.y = ground.y
-  else if (holds(body, grid, row, from, isFlying, ground)) body.y = row * CELL
+  if (ground && body.y >= ground.y - follows - TINY) {
+    body.y = ground.y
+    body.tilt = ground.tilt
+  } else if (holds(body, grid, row, from, isFlying, ground)) body.y = row * CELL
   else return
   body.vy = 0
   body.isGrounded = true
@@ -193,6 +198,7 @@ export const moveBody = (
   holdStill(body)
   const stood = body.isGrounded && !isFlying
   body.isGrounded = false
+  body.tilt = 0
   const hitWall = moveAcross(body, grid)
   if (body.vy < 0) rise(body, grid)
   else fall(body, grid, isFlying, stood ? Math.abs(body.x - body.wasX) : 0)

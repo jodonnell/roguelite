@@ -12,6 +12,8 @@ import { CELL, cellAt, type Grid, isSlope, isThin, SLOPES } from "./grid"
 export type Ground = Readonly<{
   /** How high it is under the middle of the body. */
   y: number
+  /** How it rises to the right there. */
+  tilt: number
   /** From which row on a column belongs to this ground, and is in nobody's way. */
   rows: ReadonlyMap<number, number>
   /** The first and the last column that it goes to. */
@@ -67,6 +69,34 @@ const hasSlopes = (grid: Grid): boolean => {
 }
 
 /**
+ * How high the ground is at a place, for who walks there from another without
+ * leaving it: over slopes, but no ledges. Null if there is no such way.
+ */
+export const walkTo = (
+  grid: Grid,
+  from: Readonly<{ x: number; y: number }>,
+  x: number,
+): number | null => {
+  const start = footingAt(grid, from.x, from.y - 1, from.y + 1)
+  const way = x < from.x ? -1 : 1
+  const last = Math.floor(x / CELL)
+  let at = Math.floor(from.x / CELL)
+  let row = start?.row ?? Math.round(from.y / CELL)
+  let height = row * CELL + (start ? (way > 0 ? start.right : start.left) : 0)
+  while (at !== last) {
+    at += way
+    const next = nextTo(grid, at, height, way)
+    if (!next) return null
+    row = next.row
+    height = next.y
+  }
+  const cell = cellAt(grid, last, row)
+  if (!isSlope(cell)) return row * CELL
+  const [left, right] = SLOPES[cell]
+  return row * CELL + left + (right - left) * (x / CELL - last)
+}
+
+/**
  * Finds the ground under a body, from no higher than `from`. Tells of it only if
  * there is a slope in it.
  */
@@ -98,5 +128,6 @@ export const groundUnder = (
   }
   const first = follow(-1)
   const last = follow(1)
-  return hasSlope ? { y, rows, first, last } : null
+  const tilt = (footing.left - footing.right) / CELL
+  return hasSlope ? { y, tilt, rows, first, last } : null
 }
