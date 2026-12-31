@@ -133,8 +133,9 @@ const pick = (run: Run, foe: Foe) => {
   if (foe.isPicked) return
   foe.isPicked = true
   const y = foe.y - foe.height / 2
-  spillGold(run, kindOf(foe.kind).gold * POCKET_PART, foe.x, y)
-  run.events.push({ type: "pocket", x: foe.x, y })
+  const gold = kindOf(foe.kind).gold * POCKET_PART
+  const value = spillGold(run, gold, foe.x, y)
+  run.events.push({ type: "pocket", x: foe.x, y, value })
 }
 
 /** What a blow of the hero's takes from this foe, with all that adds to it. */

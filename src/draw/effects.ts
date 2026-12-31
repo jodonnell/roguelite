@@ -1,4 +1,4 @@
-import { BitmapText, Container, type PointData } from "pixi.js"
+import { BitmapText, Container, type PointData, TextStyle } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -67,6 +67,24 @@ export const createEffects = (): Effects => {
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
   }
+  /**
+   * One for each color and size. Pixi makes a font, and a picture of all its
+   * letters, for every new one, and never throws them away.
+   */
+  const styles = new Map<string, TextStyle>()
+  const styleOf = (color: string, size: number) => {
+    const key = `${color} ${size}`
+    const known = styles.get(key)
+    if (known) return known
+    const style = new TextStyle({
+      fontFamily: FONT,
+      fontSize: size,
+      fill: color,
+      stroke: { color: "#2b2433", width: 7 },
+    })
+    styles.set(key, style)
+    return style
+  }
   const { burst } = shards
   const { ring, glow } = rings
   const dust = (at: PointData, count: number, speed: number) =>
@@ -78,15 +96,7 @@ export const createEffects = (): Effects => {
     color: string,
     size = 38,
   ) => {
-    const text = new BitmapText({
-      text: words,
-      style: {
-        fontFamily: FONT,
-        fontSize: size,
-        fill: color,
-        stroke: { color: "#2b2433", width: 7 },
-      },
-    })
+    const text = new BitmapText({ text: words, style: styleOf(color, size) })
     text.anchor.set(0.5)
     text.position.set(x + chance(-16, 16), y)
     tags.addChild(text)
@@ -94,7 +104,8 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhiky", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789", WHITE)
+  tag(FAR_OUTSIDE, 0, "-0123456789", "#ff8a70")
 
   /** For as long as the next swing is a harder one, slivers of light rise around her. */
   const showCalm = ({ step, freeze, hero }: Run) => {

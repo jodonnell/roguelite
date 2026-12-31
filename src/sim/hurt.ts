@@ -39,7 +39,12 @@ const hatch = (run: Run): boolean => {
   hero.health = Math.ceil(stats.health * stats.eggHealth)
   hero.safeSteps = HATCHED_SAFE_STEPS
   run.freeze = LAST_FREEZE
-  run.events.push({ type: "hatch", x: hero.x, y: hero.y })
+  run.events.push({
+    type: "hatch",
+    x: hero.x,
+    y: hero.y,
+    value: hero.health,
+  })
   return true
 }
 
@@ -110,7 +115,8 @@ export const hurtFoe = (
   damage: number,
   direction: Direction,
 ) => {
-  if (foe.safeSteps > 0) return
+  // Nor does a fallen hero win by what it still has in the air.
+  if (foe.safeSteps > 0 || run.ending === "fallen") return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]

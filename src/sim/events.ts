@@ -20,14 +20,10 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
-          /** The hero gets up again where it would have fallen. */
-          | "hatch"
           /** The helm rings back at whoever hit it. */
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
           | "calm"
-          /** A foe was hit from behind, and its gold falls out. */
-          | "pocket"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
@@ -38,6 +34,10 @@ export type GameEvent = Readonly<
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** The hero gets up again where it would have fallen, with this much health. */
+    | { type: "hatch"; value: number }
+    /** A foe was hit from behind, and this much gold falls out of its pocket. */
+    | { type: "pocket"; value: number }
     | { type: "burst"; shot: ShotLook }
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
