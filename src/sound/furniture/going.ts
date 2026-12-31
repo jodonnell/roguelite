@@ -25,7 +25,10 @@ const GOING: Partial<
 > = {
   cheese: { rolls: eachTurnOf(Math.PI / 3) },
   doorstop: { lifts: once, lowers: once },
+  honeyPlug: { runs: eachSteps(42) },
   lighthouse: { shines: eachSteps(30) },
+  moth: { flies: eachSteps(34) },
+  mouseTrap: { winds: eachSteps(9) },
   sand: { runs: eachSteps(20) },
   spool: {
     rolls: eachTurnOf(Math.PI / 2),
@@ -33,6 +36,7 @@ const GOING: Partial<
     stops: eachTurnOf(Math.PI / 2),
   },
   towerClock: { strikes: eachSteps(9) },
+  trolley: { "": eachTurnOf(Math.PI / 2) },
 }
 
 /** Which bit of its state a piece is at, or null if there is nothing to hear. */

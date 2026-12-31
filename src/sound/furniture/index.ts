@@ -9,19 +9,31 @@ import { cheese } from "./cheese"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer } from "./drawer"
+import { honeyPlug } from "./honeyPlug"
+import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
+import { knightHand } from "./knightHand"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
+import { moth } from "./moth"
+import { mouseTrap } from "./mouseTrap"
+import { nightLamp } from "./nightLamp"
+import { pennyJam } from "./pennyJam"
+import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
 import { sand } from "./sand"
 import { spool } from "./spool"
+import { stormJar } from "./stormJar"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { trolley } from "./trolley"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
-import type { FurnitureVoice } from "./voice"
+import { visor } from "./visor"
+import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import type { FurnitureVoice } from "./voice"
 
 /** The furniture with a voice of its own. The rest has a plain knock. */
 export const furnitureVoices: Partial<Record<FurnitureName, FurnitureVoice>> = {
@@ -35,17 +47,29 @@ export const furnitureVoices: Partial<Record<FurnitureName, FurnitureVoice>> = {
   diary,
   doorstop,
   drawer,
+  honeyPlug,
+  inkNib,
   jelly,
+  knightHand,
   letterGoose,
   lighthouse,
+  moth,
+  mouseTrap,
+  nightLamp,
+  pennyJam,
+  popUp,
   readingPile,
   rose,
   sand,
-  stuckDrawer: drawer,
   spool,
+  stormJar,
+  stuckDrawer: drawer,
   suds,
   towerClock,
+  trolley,
   turnpole,
   twinBells,
+  visor,
+  waxLid,
   whaleTail,
 }

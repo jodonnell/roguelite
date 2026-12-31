@@ -5,7 +5,8 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
 
 ## What there is
 
-- **At GitHub**, three jobs side by side: the checks, and two halves of the browser tests. Chromium comes without
+- **At GitHub**, four jobs side by side: two halves of the unit tests, the second with lint, types and such
+  (`npm run check:code`), and two halves of the browser tests. Chromium comes without
   `--with-deps`, which only added fonts, so it needs no cache.
 - `npm run clashes`: which branches clash with `main` and with each other, and in which files. 378 pairs took 1.1 s.
   With one or two names, file by file. `npm run clashes try a b` joins them in a folder of its own and runs lint, types and
@@ -29,7 +30,7 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
 | **All of it** | **84 to 152 s**, and 120 to 207 s with what `main` has now | see the rounds |
 
 Jobs waited 2 to 3 s for a machine, before and after. At most 20 runs were seen going on at once.
-A run takes three machines for about as many seconds in all as it took one before.
+A run takes four machines now.
 
 | Here, on four cores | Before | After |
 | --- | --- | --- |
@@ -61,36 +62,77 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | --- | --- | --- | --- | --- |
 | start | ea6b263 | 920 | 45 s | the workflow, the tests of rooms and of glass |
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
+| 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 
-In round 1 the longest part is the second half of the browser tests: 45 s, most of it the whole run. **The aim of less than
-a minute is missed by some 13 seconds.** Of the unit tests, the tester's runs (8 s a file) and `duetBot.test.ts` (6 s) take
-longest, 56 s in all on four cores.
+In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
+
+### Round 2
+
+**The aim of less than a minute is missed.** With 2190 tests a run took 72 s. The next, with 2244, took 114 s: its browser
+tests waited 46 s for a machine, as other branches were pushed too, and its unit tests took 58 and 64 s. Rooms are searched
+once more there, after their furniture was struck. A job is 17 s on its way before its first test. After that, the longest
+are the unit tests, and the whole run with 36 s.
+
+Mended:
+
+- "A long fight" took 21.7 s of its 30 at GitHub, and takes 4 to 6 now: the game is hurried, and nothing is painted that the
+  test isn't about.
+- "The keys alone lead to all options": nothing is painted either. 14.5 s before, 9.4 s now.
+- "A room is painted the same each time" paints it roughly: 0.27 s and not 1.06.
+- `test/draw/reach.test.ts`: each fight is a hook of its own, instead of up to nine in one.
+- The whole run looks on for half as long, and fights once before the boss: 9.8 s here and not 15.1.
+- Moving anything looked for slopes in empty cells: 14% less of a processor for the bots and the rooms.
+- The unit tests are on two machines. One took 47 s when there were 1630 of them.
+
+No browser test takes more than half of its time at GitHub now. Of the unit tests, those that come nearest to their 5 s are
+the tollcrab that is jumped over and the doors of a castle, with 2.2 and 2.1 s.
+
+Tried, and thrown away, as it gained nothing or next to it: drawing only one frame in five, a window half as large, the
+tester's files in one process, the long runs and the rooms in twice as many files, one set of buttons for each try of a bot.
+
+**Gentle outside of GitHub:** on four cores, all unit tests keep 2.2 of them busy, and take 70 s instead of 45. On more cores
+it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
+draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
 
 ## What is weak
 
 - The whole run plays one seed, and one hero. Six other seeds passed here too, at the end.
-- It takes 18 s here and is most of its half. It adds more than the few seconds that were asked for, but side by side.
+- It takes 10 s here, 36 s at GitHub, and is most of its half. It adds more than the few seconds that
+  were asked for, but side by side.
 - A frame that takes too long isn't noticed: limits for speed are claude/swift's, whose branch wasn't there yet.
 - `clashes try` doesn't run the browser tests.
 - `test:changed` finds nothing for `src/draw/hud.ts` or `src/sound/play.ts`, as no unit test has them. Only the browser does.
 
 ## For a person to judge
 
+- A third machine for the unit tests would save some 10 to 20 s, if one is free. I left it, as runs already wait for
+  machines when several branches are pushed at once: 46 s in the last one.
 - A foe near a door can throw a hero that has just come in back out. Is that wanted?
 
 ## So that branches clash less
 
-Most clashes are in lists that everybody adds a line to, at the same place. I changed none of it: each is a move that clashes
-with every branch now. Once most have landed:
+Most clashes are in lists that everybody adds a line to, at the same place.
 
-1. `src/sim/run.ts` (113 pairs): the order of a step as a list of functions in a file of its own, one to a line.
-2. `src/draw/view.ts` (109): the layers of a room as a list, each `{ view, step, draw }`, from back to front.
-3. `src/draw/effects.ts` (85): a file for each event, as foes and heroes have.
-4. `src/sim/events.ts` (75): the event's type next to the rule that pushes it, and only their union here.
+Done in round 2, by moving code only:
+
+- `src/draw/effects.ts`: what an event looks like is in `src/draw/effects/`, a file for each kind of event (`moves`, `hits`,
+  `falls`, `foes`, `loot`, `weapons`, `finds`, `upgrades`, `rooms`). The types refuse an event that no file shows.
+  The old and the new one were given the same runs and every kind of event, and made the same calls: 113,593 lines.
+- `src/draw/view.ts`: the layers of a room are a list, from back to front. Its order in the picture, and of what is called
+  when, was compared once in the same way. What `main` added since was put in by hand.
+
+**A branch that changed either file clashes once more.** Keep the new files, and move its `case` into the file of its kind:
+`(event, { ring, glow }, run) => ...` has all that a case had. A new layer is one line in the list.
+
+Left for when the knacks have landed:
+
+1. `src/sim/run.ts`: the order of a step as a list of functions in a file of its own, one to a line.
+2. `src/sim/events.ts`: the event's type next to the rule that pushes it, and only their union here.
 
 ## Changed outside of my job
 
 `src/draw/pages/paintPlate.ts`: cutting a page is a function of its own now. The pictures are the same, byte for byte.
 `test/tester/`: the long runs are in three files. `test/sim/rooms/`: the rooms are in four.
+`src/sim/body.ts`, `src/sim/grid.ts`: looking for slopes, see round 2. Everything moves as before.
 No sounds or looks were added, so there is nothing for claude/sound.
 Not tried further: a cache for knip (0.5 s), and a whole run with fewer fights (2 s).

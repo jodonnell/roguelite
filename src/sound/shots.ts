@@ -1,4 +1,5 @@
 import type { ShotLook } from "@/src/sim/shots"
+import { CHAMPION_SHOTS } from "./champions"
 import { puffOut } from "./foes/huffkin"
 import { dropNote, hangScale, yodel } from "./foes/treble"
 import { tinkle } from "./glass"
@@ -27,6 +28,12 @@ export const shotSounds: Partial<Record<ShotLook, ShotSound>> = {
       tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
     },
   },
+  ball: { bursts: CHAMPION_SHOTS.ball },
+  drop: { bursts: CHAMPION_SHOTS.drop },
+  ember: { bursts: CHAMPION_SHOTS.ember },
+  gust: { bursts: CHAMPION_SHOTS.gust },
+  note: { bursts: CHAMPION_SHOTS.note },
+  star: { bursts: CHAMPION_SHOTS.star },
   charm: {
     flies: (synth) => flyingCharm(synth),
     bursts: (synth) => tinkle(synth, 3, 0.05),

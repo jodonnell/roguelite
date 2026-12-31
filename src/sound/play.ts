@@ -5,6 +5,18 @@ import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { bump, inTuneAtLast, pumpChord } from "./foes/duet"
 import { honk, ripSeam } from "./foes/eiderdowager"
+import {
+  playArrived,
+  playBounce,
+  playChime,
+  playCrash,
+  playCrownFell,
+  playGatesOpened,
+  playGatesShut,
+  playSentBack,
+  playSplash,
+  playWaveComes,
+} from "./champions"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { furnitureVoices } from "./furniture"
@@ -266,6 +278,16 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  crownFell: playCrownFell,
+  bounced: playBounce,
+  splash: playSplash,
+  crash: playCrash,
+  chime: playChime,
+  gatesShut: playGatesShut,
+  gatesOpened: playGatesOpened,
+  waveComes: playWaveComes,
+  arrived: playArrived,
+  sentBack: playSentBack,
   shot: (synth, { look, does, ...shot }) =>
     shotSounds[look]?.[does]?.(synth, shot),
   quarrel: (synth) => bump(synth),
@@ -289,7 +311,7 @@ const SOUNDS: {
 
   // Things.
   propHit(synth, { prop, isBroken }) {
-    if (prop === "chest") {
+    if (prop !== "jar") {
       thump(synth, vary(155), 0.4, 0.1)
       const lid = { length: 0.09, loud: 0.3, cutoff: 1500 }
       tone(synth, { type: "square", from: 300, to: 170, ...lid })
