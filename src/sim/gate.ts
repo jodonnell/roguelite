@@ -9,7 +9,8 @@ import type { Legacy } from "./legacy"
 /** There are so many more to choose from than may be lit. */
 const TO_SPARE = 2
 
-export const hasGate = ({ bosses }: Legacy): boolean => bosses > 0
+export const hasGate = ({ bosses }: Pick<Legacy, "bosses">): boolean =>
+  bosses > 0
 
 /** How many may burn at the same time. */
 export const mostLit = (legacy: Legacy): number =>

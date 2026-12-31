@@ -5,6 +5,7 @@ import { emblemOf } from "@/src/draw/upgrades"
 import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { FEATHERS } from "@/src/sim/upgrades/upgrade"
+import { cutHenDoors } from "./henDoors"
 import { type On, type Plate, turnAt } from "./plate"
 import { cutFrame, cutPanel, cutWall, within } from "./wall"
 
@@ -247,6 +248,7 @@ export const upgradesPlate: Plate = {
     for (const name of taken.values()) cutEye(inside, name)
     cutHen(inside)
 
+    cutHenDoors(on)
     cutPanel(on, "panel", arch(1640, 806, 440, 664))
     const { x, y } = GO_PLACE
     const door = [

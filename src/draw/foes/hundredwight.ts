@@ -1,5 +1,4 @@
-import { heftOf } from "@/src/sim/foes/hundredwightHeft"
-import { OVER_STEPS } from "@/src/sim/foes/hundredwight"
+import { heftOf, OVER_STEPS } from "@/src/sim/foes/hundredwightHeft"
 import { OVER_FROM, speedUp } from "@/src/sim/foes/hundredwightFlights"
 import type { Foe } from "@/src/sim/foes/foe"
 import {

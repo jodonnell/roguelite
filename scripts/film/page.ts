@@ -1,0 +1,110 @@
+import { createStage } from "@/src/draw/stage"
+import { createView } from "@/src/draw/view"
+import { NO_BUTTONS } from "@/src/session/buttons"
+import { createHands } from "../sheets/hands"
+import { scenes } from "./scenes"
+
+/*
+ * Plays a scene of the real game, one step at a time, and hands over a picture of each.
+ * `scripts/film.mjs` opens this page. Whatever is thrown by chance is the same each
+ * time, so that two films of a scene can be laid side by side.
+ */
+
+const PAINT_MS = 60_000
+const SETTLE_MS = 1500
+
+const sleep = (ms: number) => new Promise((done) => setTimeout(done, ms))
+
+const throwTheSame = () => {
+  let seed = 7
+  Math.random = () => {
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  }
+}
+
+localStorage.setItem("glass", "full")
+const stage = await createStage()
+const { app } = stage
+app.ticker.stop()
+const hands = createHands()
+const view = createView(stage, hands, true)
+Object.defineProperty(app.ticker, "elapsedMS", { get: () => 1000 / 60 })
+
+const film = async (name: string, isCalm: boolean) => {
+  if (isCalm) {
+    hands.comfort.choose("shake", 2)
+    hands.comfort.choose("flashes", 1)
+  }
+  const {
+    game,
+    step,
+    steps,
+    skips = 0,
+    before,
+    isFirst = false,
+  } = scenes[name]()
+  const draw = () => {
+    view.draw(game, 1)
+    app.render()
+  }
+  const until = performance.now() + PAINT_MS
+  const wait = async (isDone: () => boolean) => {
+    while (!isDone() && performance.now() < until) {
+      draw()
+      await sleep(5)
+    }
+  }
+  performance.clearMarks("room painted")
+  // Whatever is drawn has been stepped before, as in the game.
+  view.step(game.screen)
+  await wait(() => !view.isWaiting(game.screen))
+  let at = 0
+  const goOn = () => {
+    step(NO_BUTTONS, at)
+    view.step(game.screen)
+    at += 1
+  }
+  if (game.screen.name === "run") {
+    // It is no longer dark, as it is in the first steps of an heir.
+    if (!isFirst) game.screen.run.step = 60
+    goOn()
+    const { run } = game.screen
+    const { events } = run
+    // The rules stand still, and what draws them goes on until all is painted.
+    run.events = []
+    const isPainted = () => {
+      view.step(game.screen)
+      return performance.getEntriesByName("room painted").length > 0
+    }
+    await wait(isPainted)
+    run.events = events
+  }
+  const settled = performance.now() + SETTLE_MS
+  await wait(() => performance.now() > settled)
+  throwTheSame()
+  for (let i = 0; i < skips; i += 1) {
+    goOn()
+    if (i % 10 === 0) draw()
+  }
+  before?.()
+  at = 0
+  return {
+    steps,
+    next: (count: number) => {
+      for (let i = 0; i < count; i += 1) goOn()
+      draw()
+      return app.canvas.toDataURL("image/jpeg", 0.92)
+    },
+  }
+}
+
+let now: Awaited<ReturnType<typeof film>> | null = null
+Object.assign(globalThis, {
+  names: Object.keys(scenes),
+  begin: async (name: string, isCalm: boolean) => {
+    now = await film(name, isCalm)
+    return now.steps
+  },
+  next: (count: number) => now?.next(count),
+})

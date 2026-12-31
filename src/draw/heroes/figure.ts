@@ -284,8 +284,6 @@ const joinParts = (glass: HeroGlass) => {
     : createNothing()
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   const worn = dress(glass.gear ?? {}, {
-    head: glass.hat ? hat.view : helm.view,
-    headGlass: glass.hat ?? glass.helm,
     body: body.view,
     bodyGlass: glass.body,
     arm: glass.nearArm ? nearArm.view : null,

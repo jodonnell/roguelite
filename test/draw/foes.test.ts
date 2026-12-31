@@ -106,7 +106,7 @@ describe("the red glow of a foe", () => {
 
   it("is gone when it falls", () => {
     const { figure } = windUp()
-    figure.shatter(1)
+    figure.shatter({ direction: 1 })
     expect(isGlowing(figure.view)).toBe(false)
   })
 })

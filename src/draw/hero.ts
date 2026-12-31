@@ -7,6 +7,7 @@ import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
 import { type Dress, dressOf } from "./gear/dressed"
+import { seenOf } from "./gear/seen"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
@@ -76,8 +77,13 @@ const wearing = (glass: HeroGlass, gear: Dress): HeroGlass => {
 }
 
 /** The hero of a run, with what it holds now. */
-export const glassOf = ({ heir: { hero }, weapon, gear }: Run): HeroGlass => {
-  const own = wearing(heroLooks[hero], dressOf(gear.worn))
+export const glassOf = (run: Run): HeroGlass => {
+  const {
+    heir: { hero },
+    weapon,
+    gear: { worn },
+  } = run
+  const own = wearing(heroLooks[hero], dressOf(worn, seenOf(worn, run.levels)))
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
 

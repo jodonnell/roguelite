@@ -71,7 +71,7 @@ export const createPerson = (name: CandleName) => {
       const tall = 1 + hop.now() + breath
       figure.scale.set(1 / Math.sqrt(Math.max(0.5, tall)), tall)
       figure.rotation = isLit ? Math.sin(time * 1.7) * 0.022 : 0
-      const light = isLit ? 255 : isChosen ? 205 : 138
+      const light = isLit ? 255 : isChosen ? 235 : 190
       figure.tint =
         (light << 16) | (light << 8) | Math.min(255, Math.round(light * 1.25))
       const big = Math.max(0, grown.now())

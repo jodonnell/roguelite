@@ -2,13 +2,13 @@ import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
-import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
 import { createFindsList } from "./finds"
-import { createHints, type Deed, keysOf } from "./keys"
+import { COMMON_WAYS, ownWaysOf } from "./howTo"
+import { createHints, keysOf } from "./keys"
 import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
 import { FOUND_OUTLINE } from "./plates/found"
@@ -30,101 +30,80 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
   sounds: "Sounds",
 }
 const LEFT = 760
-const KEYS_TOP = 446
-const KEYS_HEIGHT = 60
-/** Five rows are closer, so that the lines under the last end above the bar. */
-const KEYS_CLOSER = 52
-const LABEL_WIDTH = 270
-const BLURB = { sizes: [21, 20, 19, 18, 17, 16], wrap: 262, high: 52 }
-
-/** Its knack has the key of the spell, if it has one. */
-const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
-  if (knack) return [["spell", knack.split(",")[0]]]
-  return fireflies > 0 ? [["spell", "Send out fireflies"]] : []
-}
-
-/** What this hero can do, with its keys. */
-const ownDeeds = ({ stats, heir, weapon }: Run): [Deed, string][] => [
-  ["move", "Move"],
-  ["jump", "Jump"],
-  // What it has found is swung as all do.
-  ["attack", (!weapon && heroes[heir.hero].attack) || "Attack"],
-  ["plunge", "Plunge, in the air"],
-  ["drop", "Drop through a floor"],
-  ["take", "Take or open"],
-  ...(stats.dashes > 0
-    ? ([["dash", heroes[heir.hero].dash ?? "Dash"]] as [Deed, string][])
-    : []),
-  ...spellOf(heroes[heir.hero].knack, stats.fireflies),
-]
-
-type Row = Readonly<{ deed: Deed; text: string; blurb?: string }>
-
-/** Each found spell comes last in its column, as there is room for a line under it. */
-const deedsOf = (run: Run): readonly Row[] => {
-  const rows: Row[] = ownDeeds(run).map(([deed, text]) => ({ deed, text }))
-  const [first, second] = [run.spell, run.pocket].map((held): Row[] => {
-    if (!held) return []
-    const { name, blurb } = spells[held.name]
-    return [{ deed: "conjure", text: name, blurb }]
-  })
-  if (second.length === 0) return [...rows, ...first]
-  const left = Math.ceil((rows.length + 2) / 2) - 1
-  return [...rows.slice(0, left), ...first, ...rows.slice(left), ...second]
-}
-
-/** What a found spell does, under its name: smaller, until it fits there. */
-const createBlurb = (blurb: string, x: number, y: number) => {
-  const { sizes, wrap, high } = BLURB
-  const at = (size: number) => {
-    const text = say(blurb, x, y, { size, wrap, color: PALE, isBare: true })
-    text.style.align = "left"
-    text.anchor.set(0, 0)
-    return text
-  }
-  let text = at(sizes[0])
-  for (const size of sizes.slice(1)) {
-    if (text.height <= high) break
-    text.destroy()
-    text = at(size)
-  }
-  return text
-}
+/** What only this hero can do: a key, its name, and how it is done. */
+const OWN = { y: 527, apart: 53, closer: 46, keys: 806, name: 822, how: 1024 }
+const NAME_WIDTH = OWN.how - OWN.name - 14
+const HOW = { width: 516, sizes: [24, 23, 22, 21, 20, 19, 18], high: 52 }
+/** What all can do, in one line. */
+const COMMON = { y: 664, size: 21, width: 1090, between: 34 }
 
 /** The castle as far as it is known, below the heir. */
-const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
+const MAP = { x: 545, y: 562, width: 290, height: 124, most: 1.1 }
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
   return text
 }
 
-const createKeys = (run: Run, device: Device) => {
-  const deeds = deedsOf(run)
-  const rows = Math.ceil(deeds.length / 2)
-  // Fewer of them stand in the middle of the same place.
-  const high = rows > 4 ? KEYS_CLOSER : KEYS_HEIGHT
-  const top = KEYS_TOP + ((4 - rows) * high) / 2
-  const labels = deeds.map(({ text }) =>
-    fitTo(say(text, 0, 0, { size: 25, isBare: true }), LABEL_WIDTH),
-  )
+/** As large as it can be, in the two lines that there is room for. */
+const createHow = (how: string, size: number) => {
+  const text = say(how, OWN.how, 0, { size, wrap: HOW.width, isBare: true })
+  text.style.align = "left"
+  return fromLeft(text)
+}
+
+const createOwnWays = (run: Run, device: Device) => {
+  const ways = ownWaysOf(run)
+  const { sizes, high } = HOW
   // All are as small as the longest has to be.
-  const scale = Math.min(...labels.map((label) => label.scale.x))
-  return new Container({
-    children: deeds.flatMap<Container>(({ deed, blurb }, i) => {
-      const y = top + (i % rows) * high
-      // The keys end where their words begin.
-      const middle = i < rows ? 920 : 1290
-      const keys = keysOf(deed, device)
-      keys.position.set(middle - 14 - keys.long, y)
-      const label = labels[i]
-      label.position.set(middle, y - 1)
-      label.scale.set(scale)
-      if (!blurb) return [keys, fromLeft(label)]
-      return [keys, fromLeft(label), createBlurb(blurb, middle, y + 14)]
-    }),
+  const size =
+    sizes.find((one) =>
+      ways.every(({ how }) => {
+        const text = createHow(how, one)
+        const fits = text.height <= high
+        text.destroy()
+        return fits
+      }),
+    ) ?? sizes[sizes.length - 1]
+  return ways.flatMap<Container>(({ deed, name, how }, i) => {
+    // Two found spells make a fifth row.
+    const apart = ways.length > 4 ? OWN.closer : OWN.apart
+    const y = OWN.y + (i - (ways.length - 1) / 2) * apart
+    const keys = keysOf(deed, device)
+    keys.position.set(OWN.keys - keys.long, y)
+    const title = say(name, OWN.name, y - 1, {
+      size: 26,
+      color: GOLD,
+      isBare: true,
+    })
+    const text = createHow(how, size)
+    text.y = y - 1
+    return [keys, fromLeft(fitTo(title, NAME_WIDTH)), text]
   })
 }
+
+const createCommonWays = (device: Device) => {
+  const { y, size, width, between } = COMMON
+  const row = new Container({ y })
+  let x = 0
+  for (const [deed, text] of COMMON_WAYS) {
+    const keys = keysOf(deed, device)
+    keys.scale.set(0.84)
+    keys.x = x
+    x += keys.long * 0.84 + 10
+    const label = say(text, x, -1, { size, color: PALE, isBare: true })
+    x += label.width + between
+    row.addChild(keys, fromLeft(label))
+  }
+  row.scale.set(Math.min(1, width / (x - between)))
+  row.x = MIDDLE - ((x - between) * row.scale.x) / 2
+  return row
+}
+
+const createKeys = (run: Run, device: Device) =>
+  new Container({
+    children: [...createOwnWays(run, device), createCommonWays(device)],
+  })
 
 /** The heir, at the top of the page. */
 const createHead = ({ heir, gear: { worn } }: Run) => {
@@ -132,21 +111,27 @@ const createHead = ({ heir, gear: { worn } }: Run) => {
   const box = { width: 236, height: 210, scale: 1.25 }
   const hero = createPortrait(heir.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 256, { ...bare, size: 48, color: GOLD })
+  const name = say(heir.name, LEFT, 238, { ...bare, size: 48, color: GOLD })
   const odd = oddnessOf(heir)
   const blurb = odd.isDouble
-    ? say(odd.blurb, LEFT, 352, { ...bare, size: 21, wrap: 740 })
-    : say(odd.blurb, LEFT, 346, { ...bare, size: 25 })
+    ? say(odd.blurb, LEFT, 365, { ...bare, size: 20, color: PALE, wrap: 740 })
+    : say(odd.blurb, LEFT, 358, { ...bare, size: 23, color: PALE })
   blurb.style.align = "left"
   const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
       createBeads(worn, { ...PAUSE_ROUND, radius: PAUSE_ROUND.radius + 8 }),
-      createSetsLine(worn, LEFT, 392),
+      createSetsLine(worn, LEFT, 400),
       fromLeft(fitTo(name, 740)),
       fromLeft(
-        fitTo(say(kind, LEFT, 304, { ...bare, size: 28, color: SEA }), 740),
+        fitTo(say(kind, LEFT, 286, { ...bare, size: 28, color: SEA }), 740),
+      ),
+      fromLeft(
+        fitTo(
+          say(heroes[heir.hero].blurb, LEFT, 324, { ...bare, size: 24 }),
+          740,
+        ),
       ),
       fromLeft(fitTo(blurb, 740)),
     ],
