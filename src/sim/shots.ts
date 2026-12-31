@@ -11,6 +11,7 @@ export type ShotLook =
   | "flame"
   | "knell"
   | "puddle"
+  | "soup"
   | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
@@ -20,6 +21,8 @@ export type Shot = Body & {
   gravity: number
   /** It is the hero's, and hits foes. */
   isFriendly: boolean
+  /** How far around it, it splashes the others when it hits a foe. */
+  splash?: number
   /** For how many steps it has flown. */
   age: number
   /** How many more foes it flies on to, and those that it has hit, by number. */
@@ -39,6 +42,7 @@ type Launch = Readonly<
     isFriendly?: boolean
     helpings?: number
     lasts?: number
+    splash?: number
     drift?: number
     goesOn?: boolean
   }

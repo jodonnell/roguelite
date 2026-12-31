@@ -56,7 +56,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
   const start = () => {
-    const run = startRun({ random, heir, stats, color: 0 })
+    const run = startRun({ random, heir, stats, levels, color: 0 })
     const { rooms, boss } = run.castle
     const [side] = SIDES.filter((one) => rooms[boss].exits[one] !== undefined)
     if (isAtBoss) enterRoom(run, boss, side)

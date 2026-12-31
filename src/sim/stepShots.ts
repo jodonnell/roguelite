@@ -3,12 +3,16 @@ import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
+import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
 const SEEK_TURN = 0.14
+
+/** What a splash takes, as a part of what the shot does. */
+const SPLASH_PART = 0.5
 
 const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
 
@@ -19,11 +23,20 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
+/** A ladle has room for whatever can be cut, and even for burning wax. */
+const canScoop = (run: Run, { look }: Shot) =>
+  run.stats.ladleful > 0 &&
+  !isLadleFull(run) &&
+  (look === "puddle" || !UNCUT.includes(look))
+
 /** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
-    if (!isSafe && overlaps(box, boxOf(shot))) burst(run, shot)
+    if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
+    if (canScoop(run, shot)) {
+      run.shots = run.shots.filter((other) => other !== shot)
+      fillLadle(run, run.stats.ladleful)
+    } else if (!UNCUT.includes(shot.look)) burst(run, shot)
   }
 }
 
@@ -79,6 +92,19 @@ const flyOn = (run: Run, shot: Shot): boolean => {
   return true
 }
 
+/** Hits those who stand around the foe that a shot has hit. */
+const splash = (run: Run, shot: Shot, hit: Foe) => {
+  const around = shot.splash
+  if (!around) return
+  const { x, y } = hit
+  for (const foe of run.rooms[run.at].foes) {
+    const away = Math.hypot(foe.x - x, foe.y - y)
+    if (foe === hit || away > around) continue
+    const direction = foe.x < x ? -1 : 1
+    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction)
+  }
+}
+
 /** Tells whether it hit something, and has come to its end there. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
@@ -92,6 +118,7 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   // What stands still throws a foe back to where it came from.
   const way = shot.vx || foe.x - shot.x
   hurtFoe(run, foe, shot.damage, way < 0 ? -1 : 1)
+  splash(run, shot, foe)
   return !flyOn(run, shot)
 }
 const hitHero = (run: Run, shot: Shot): boolean =>

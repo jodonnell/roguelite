@@ -8,7 +8,10 @@ import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { Input } from "@/src/sim/input"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play, playUntil, runIn } from "./play"
+import { apart, EMPTY, HALL, lostBy, wield } from "./weapons/wield"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
@@ -408,5 +411,68 @@ describe("the magpie's hand in somebody else's pocket", () => {
       expect(typesOf(spilled)).not.toContain("pocket")
     }
     expect(coins(run)).toBeLessThanOrEqual(had)
+  })
+})
+
+describe("the upgrades in a hand that holds something it has found", () => {
+  const names = Object.keys(weapons) as WeaponName[]
+  const flownWith = (
+    weapon: WeaponName,
+    keys: Partial<Input>,
+    steps: number,
+  ) => {
+    const run = wield(weapon, EMPTY, { levels: { thirdCharm: 1 } })
+    run.hero.swings = 2
+    play(run, keys, steps)
+    playUntil(run, ({ shots }) => shots.length > 0)
+    return run.shots[0]
+  }
+
+  it("the third swing flies on, whatever is swung", () => {
+    for (const name of names) {
+      expect(flownWith(name, { attack: true }, 1).look).toBe("charm")
+    }
+  })
+
+  it("it flies up from a thrust that goes up", () => {
+    const { vx, vy } = flownWith("weathercock", { attack: true, up: true }, 1)
+    expect(vx).toBe(0)
+    expect(vy).toBeLessThan(0)
+  })
+
+  it("it hits as hard as the blow that it comes from", () => {
+    const quick = flownWith("clapper", { attack: true }, 1)
+    const { stats } = wield("clapper", EMPTY)
+    const long = stats.windup + stats.chargeSteps + 1
+    const held = flownWith("clapper", { attack: true }, long)
+    expect(held.damage).toBeGreaterThan(2 * quick.damage)
+  })
+
+  it("a pretzel picks a pocket on its way home", () => {
+    const run = wield("pretzel", HALL, {
+      hero: "magpie",
+      levels: { backPocket: 1 },
+    })
+    const foe = apart(run, 2 * CELL)
+    foe.facing = -1
+    const events = play(run, { attack: true }, 1)
+    events.push(...playUntil(run, ({ hero }) => hero.thrown !== null))
+    events.push(...playUntil(run, ({ hero }) => hero.thrown === null))
+    expect(typesOf(events).filter((type) => type === "pocket")).toHaveLength(1)
+  })
+
+  it("her patience lasts for as long as a blow is held back", () => {
+    const blow = (level: number) => {
+      const run = wield("clapper", HALL, {
+        hero: "grandmother",
+        levels: { longLook: level },
+      })
+      apart(run, CELL)
+      play(run, {}, CALM_STEPS + 1)
+      play(run, { attack: true }, 3 * CALM_STEPS)
+      playUntil(run, isFree)
+      return lostBy(run)
+    }
+    expect(blow(1)).toBeGreaterThan(1.5 * blow(0))
   })
 })

@@ -19,6 +19,7 @@ const SCALE = 0.7
 /** Whatever hurts the hero has the glow of a warning around it. */
 const DANGER = "#ff3a1e"
 const FRIENDLY = "#d9ff7a"
+const SOUP_GLOW = "#ffd45a"
 
 /** Ink that flies to the right, with a tail behind it. */
 const blot: Glass = [
@@ -131,6 +132,21 @@ const wing: Glass = [
   },
 ]
 
+/** A dollop, with a pea and a piece of carrot in it. */
+const soup: Glass = [
+  {
+    points: [
+      -62, 4, -34, -14, -14, -26, 12, -30, 32, -14, 34, 8, 18, 26, -8, 28, -30,
+      16,
+    ],
+    colors: ["#ff8a2a", "#ffa53c", "#ff7420"],
+    light: 1.4,
+    cut: strips(0.6, 24),
+  },
+  disc(11, -8, 8, 8, "#9be04a", { light: 1.5, outer: 3 }),
+  disc(-9, 9, 8, 7, "#ffe27a", { light: 1.6, outer: 3 }),
+]
+
 const KNELL_REACH = 150
 /** A ring of sound. It is light, and so it has no lead. */
 const knell: Glass = Array.from({ length: 10 }, (_, i) => {
@@ -234,7 +250,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       draw(shot, age) {
         const left = shot.lasts ? (shot.lasts - age) / 8 : 1
         view.alpha = Math.max(0, Math.min(1, left))
-        const wide = Math.min(1, 0.5 + age / 8) * Math.sign(shot.vx)
+        const wide = Math.min(1, 0.5 + age / 8)
+        view.rotation = Math.atan2(shot.vy, shot.vx)
         view.scale.set(wide, 0.7 + Math.min(0.3, age / 30))
       },
     }
@@ -307,6 +324,17 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  soup() {
+    const view = withHalo(soup, SOUP_GLOW)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        const wobble = Math.sin(age * 0.7) * 0.12
+        view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
+      },
+    }
+  },
   firefly() {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -329,9 +357,9 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([flungBell, knell, blot, charm, chip, wave, pool])
+  preloadGlass([flungBell, knell, blot, charm, chip, wave, pool, soup])
   preloadGlass([flame, kindFlame, firefly, wing])
-  preloadHalos([flungBell, knell, blot, charm, chip, wave])
+  preloadHalos([flungBell, knell, blot, charm, chip, wave, soup])
   preloadHalos([flame, kindFlame, firefly])
   const view = new Container()
   const views = new Map<Shot, ShotView>()

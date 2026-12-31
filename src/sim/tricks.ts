@@ -3,10 +3,11 @@ import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe } from "./hurt"
 import { spillGold } from "./loot"
+import { powerOf } from "./strike"
 import { launch } from "./shots"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
-import { hitIn } from "./strike"
+import { hitIn } from "./hits"
 
 /*
  * What the upgrades add to a fight that no hero can do by itself. Each does nothing
@@ -58,7 +59,7 @@ const scratch = (run: Run) => {
   if (hero.moveSteps === 0) hero.struck = []
   const { left, right, top, bottom } = boxOf(hero)
   const around = { left: left - AROUND, right: right + AROUND, top, bottom }
-  hitIn(run, around, stats.damage * stats.dashDamage)
+  hitIn(run, around, () => stats.damage * stats.dashDamage)
 }
 
 /** Leaves flames where a plunge has landed. Those of the last one go out. */
@@ -100,12 +101,12 @@ const flyOn = (run: Run) => {
     look: "charm",
     isFriendly: true,
     size: CHARM_SIZE,
-    damage: stats.damage * stats.charm,
+    damage: powerOf(run) * stats.charm,
     gravity: 0,
-    x: hero.x + hero.facing * CHARM_FROM,
+    x: hero.x + (hero.isHigh ? 0 : hero.facing * CHARM_FROM),
     y: hero.y - (hero.height - CHARM_SIZE) / 2,
-    vx: hero.facing * CHARM_SPEED,
-    vy: 0,
+    vx: hero.isHigh ? 0 : hero.facing * CHARM_SPEED,
+    vy: hero.isHigh ? -CHARM_SPEED : 0,
     lasts: stats.charmSteps,
   })
 }
