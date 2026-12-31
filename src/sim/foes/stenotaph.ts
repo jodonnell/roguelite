@@ -1,5 +1,6 @@
 import { pick } from "@/src/sim/random"
-import { turnPage } from "@/src/sim/record"
+import { spillCake } from "@/src/sim/loot"
+import { foldOf, turnPage } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
 import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
@@ -22,16 +23,16 @@ type Phase = Readonly<{
   hasHis: boolean
 }>
 
-const HEALTH = 1150
+const HEALTH = 2300
 /** So long he writes on without looking up, if nobody comes near. */
 export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */
 const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
 /** What gets through as he rocks. Even then he is stone. */
-const ROCKING_YIELDS = 0.8
+const ROCKING_YIELDS = 0.5
 /** After he has rocked, a word hurts him, but he stands fast for so long. */
-const WARY_STEPS = 110
+const WARY_STEPS = 140
 
 const PHASES: readonly Phase[] = [
   {
@@ -40,30 +41,40 @@ const PHASES: readonly Phase[] = [
     idleSteps: 14,
     fresh: ["stamp", "cross", "blots"],
     attacks: ["stamp", "cross", "blots", "stamp"],
-    yields: 0.08,
+    yields: 0.02,
     isMirrored: false,
     hasHis: false,
   },
   {
-    from: 0.67,
+    from: 0.76,
     pace: 0.88,
     idleSteps: 10,
     fresh: ["stamp", "rule", "rule", "stamp"],
     attacks: ["stamp", "cross", "rule", "stamp", "blots"],
-    yields: 0.08,
+    yields: 0.02,
     isMirrored: true,
     hasHis: false,
   },
   {
-    from: 0.34,
+    from: 0.52,
     pace: 0.72,
     idleSteps: 6,
     // Whoever is near him as he crosses that out has it written where he still stands.
     fresh: ["cross", "blots", "stamp", "stamp"],
     attacks: ["stamp", "cross", "blots", "stamp", "cross"],
-    yields: 0.1,
+    yields: 0.02,
     isMirrored: false,
     hasHis: true,
+  },
+  {
+    from: 0.27,
+    pace: 0.8,
+    idleSteps: 8,
+    fresh: ["clapper", "bellows", "quilt", "stamp"],
+    attacks: ["clapper", "bellows", "quilt", "stamp", "bellows", "cross"],
+    yields: 0.02,
+    isMirrored: false,
+    hasHis: false,
   },
 ]
 
@@ -103,6 +114,8 @@ const crack = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
   turnPage(run, PHASES[foe.cracks])
+  // Whoever lies awake here is glad of the company.
+  spillCake(run, foldOf(run), foe.y - foe.height)
 }
 
 const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
@@ -138,11 +151,13 @@ const act = (foe: Foe, run: Run) => {
       } else if (foe.moodSteps < phase.idleSteps) break
       begin(foe, run, phase)
       break
-    case "windup":
-      attack.aim?.(foe, run)
-      if (foe.moodSteps < attack.windupSteps * phase.pace) break
+    case "windup": {
+      const stepsLeft = attack.windupSteps * phase.pace - foe.moodSteps
+      attack.aim?.(foe, run, stepsLeft)
+      if (stepsLeft > 0) break
       setMood(foe, "strike")
       break
+    }
     case "strike":
       if (attack.strike(foe, run) && foe.mood === "strike") setMood(foe, "rest")
       break
@@ -174,15 +189,16 @@ export const stenotaph: FoeKind = {
   height: 262,
   health: HEALTH,
   weight: 100,
-  touch: 20,
+  touch: 13,
   gold: 240,
   isBoss: true,
   flies: true,
   parts: partsOf,
   isHarmless: (foe) => !isDangerous(foe),
   isBodyHarmless: ({ attack }) => attack !== "stamp",
-  yields(foe, kind) {
-    if (kind === "find") return 1
+  isStone: true,
+  yields(foe) {
+    if (clerkOf(foe).isTold) return 1
     return foe.attack === "caught" ? ROCKING_YIELDS : PHASES[foe.cracks].yields
   },
   act,

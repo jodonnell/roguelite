@@ -17,10 +17,12 @@ import { usualDamage } from "./stats"
 /** So many steps after it was done, all is done again. */
 export const ECHO_STEPS = 90
 /** What a blow of the echo takes from him, before all that makes blows harder. */
-const WORD = 38
+const WORD = 56
+/** His own word takes so much more from him. */
+export const OWN_WORD = 1.7
 /** Nobody's blows count for less there than this, or for more. */
 const LEAST_MIGHT = 0.8
-const MOST_MIGHT = 2.6
+const MOST_MIGHT = 1.3
 
 /** What he did himself, and where that did harm. */
 export type OwnWords = Readonly<{ foe: Foe; harms: readonly Box[] }>

@@ -3,6 +3,7 @@ import { CELL, cellAt, type Grid, isStoneAt, isThin } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood } from "./foe"
+import type { Old } from "./stenotaphOld"
 
 /** What the Stenotaph keeps of what he does. */
 export type Clerk = Readonly<{
@@ -17,6 +18,10 @@ export type Clerk = Readonly<{
   wary: number
   /** How long he has rocked the last time, by how he was caught. */
   rocks: number
+  /** He is struck by a word just now: that is what his stone lets through. */
+  isTold: boolean
+  /** One of the old lords, whom he reads out. */
+  old: Old | null
   /** Where the hero was when he looked up. */
   came: number
 }>
@@ -29,6 +34,8 @@ const NOTHING: Clerk = {
   deaf: 0,
   wary: 0,
   rocks: 0,
+  isTold: false,
+  old: null,
   came: 0,
 }
 
@@ -64,12 +71,14 @@ const DEAF_STEPS = 9
 export const ROCK_STEPS = 48
 const LONGER = 18
 /** How much more it takes from him then. */
-const MID_WORD = 1.4
+const MID_WORD = 1.5
 
 /** He hardly listens to what is only said again, while he rocks or stands fast. */
-const SAID_AGAIN = 0.08
+const SAID_AGAIN = 0.03
 /** While he has to stand fast for longer than this, not even that helps. */
 const WARIEST = 45
+/** What is said to him while he stands fast makes him do it for this much longer. */
+const PATIENCE = 30
 
 /** He can't be caught then: he only looks up, or turns the page. */
 const isBusy = ({ attack }: Foe) =>
@@ -90,8 +99,13 @@ export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   const isOffGuard = isOwn || (isMidWord && wary < WARIEST)
   const isAgain = isRocking || (wary > 0 && !isOffGuard)
   const damage = word * (isAgain ? SAID_AGAIN : isMidWord ? MID_WORD : 1)
+  setClerk(foe, { isTold: true })
   hurtFoe(run, foe, damage, way, { isMighty: true, push: 0 })
-  setClerk(foe, { deaf: DEAF_STEPS })
+  setClerk(foe, { isTold: false, deaf: DEAF_STEPS })
+  // Whoever never stops talking isn't listened to.
+  if (!isRocking && isAgain) {
+    setClerk(foe, { wary: Math.max(clerkOf(foe).wary, WARIEST + PATIENCE) })
+  }
   // He stands fast after he has rocked, but not in the middle of something.
   if (foe.health <= 0 || isAgain) return
   setClerk(foe, { rocks: ROCK_STEPS + (isLong ? LONGER : 0) })

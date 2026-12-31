@@ -3,25 +3,26 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Foe, Part } from "./foe"
+import { oldIn, readings } from "./stenotaphOld"
 import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
 
 /** One of the things that he does, in steps. */
-type Attack = Readonly<{
+export type Attack = Readonly<{
   windupSteps: number
   restSteps: number
-  /** What he does in each step of the wind-up. */
-  aim?: (foe: Foe, run: Run) => void
+  /** What he does in each step of the wind-up, and how many of them are left. */
+  aim?: (foe: Foe, run: Run, stepsLeft: number) => void
   /** Tells whether it is over. */
   strike: (foe: Foe, run: Run) => boolean
 }>
 
 /* The stamp: he comes down where the hero was. */
-export const FLIGHT_STEPS = 30
+export const FLIGHT_STEPS = 34
 const FLIES_HIGH = 330
 const LEAST_HIGH = 120
 /** Whoever is by as he lands is shaken off their feet: so far to each side. */
 const SHOCK_STEPS = 7
-export const SHOCK_REACH = 150
+export const SHOCK_REACH = 136
 const SHOCK_HEIGHT = 46
 
 /* The cross: two strokes through the place where the hero was. */
@@ -39,7 +40,7 @@ const RULE_HEIGHT = 40
 const RULED_AT = { low: 62, high: 196 } as const
 
 const BLOTS = 5
-const BLOT = { look: "blot", size: 38, damage: 14, gravity: 0.55 } as const
+const BLOT = { look: "blot", size: 38, damage: 11, gravity: 0.55 } as const
 const BLOT_FLIES = 44
 const BLOTS_APART = 205
 
@@ -115,8 +116,8 @@ const flingInk = (foe: Foe, run: Run): boolean => {
 }
 
 /** He puts his pen on the hero, and takes it off a moment before he strikes. */
-const penOn = (foe: Foe, { hero }: Run, steps: number) => {
-  if (foe.moodSteps > steps - PEN_RESTS) return
+const penOn = (foe: Foe, { hero }: Run, stepsLeft: number) => {
+  if (stepsLeft < PEN_RESTS) return
   foe.aimX = hero.x
   foe.aimY = hero.y - hero.height / 2
 }
@@ -151,14 +152,13 @@ export const ruledBox = (foe: Foe): Box => {
   }
 }
 
-const CROSS_WINDUP = 44
-
 export const ATTACKS: Readonly<Record<string, Attack>> = {
-  stamp: { windupSteps: 34, restSteps: 40, strike: flyOn },
+  ...readings,
+  stamp: { windupSteps: 38, restSteps: 44, strike: flyOn },
   cross: {
-    windupSteps: CROSS_WINDUP,
+    windupSteps: 44,
     restSteps: 44,
-    aim: (foe, run) => penOn(foe, run, CROSS_WINDUP),
+    aim: penOn,
     strike(foe, run) {
       if (foe.moodSteps === 1) {
         antic(foe, run, "crosses", { x: foe.aimX, y: foe.aimY })
@@ -192,6 +192,8 @@ export const partsOf = (foe: Foe): readonly Part[] => {
   if (foe.mood !== "strike") return []
   if (foe.attack === "cross") return crossAt(foe.aimX, foe.aimY).map(hard)
   if (foe.attack === "rule") return [hard(ruledBox(foe))]
+  const old = oldIn(foe)
+  if (old) return [hard(old.box)]
   if (!isLanding(foe)) return []
   const { bottom } = boxOf(foe)
   return [

@@ -10,6 +10,7 @@ import {
   heardIn,
   type Line,
   openBook,
+  OWN_WORD,
   type OwnWords,
   wordOf,
 } from "@/src/sim/record"
@@ -18,10 +19,8 @@ import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type FurnitureKind, tell } from "./piece"
 
 /** What a blow of its own echo takes from the hero, and what his does. */
-const ECHO_DAMAGE = 11
-const HIS_DAMAGE = 18
-/** His own word takes so much more from him. */
-const OWN_WORD = 1.7
+const ECHO_DAMAGE = 12
+const HIS_DAMAGE = 13
 
 /** A blow is heard to come this long before it does. */
 const WARNS_STEPS = 20

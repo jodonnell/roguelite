@@ -17,8 +17,8 @@ import type { Run } from "@/src/sim/state"
  */
 
 /** What an echo of its own takes from it, and what one of his does. */
-const ECHO_DAMAGE = 11
-const HIS_DAMAGE = 18
+const ECHO_DAMAGE = 12
+const HIS_DAMAGE = 13
 /** Beside what the word itself takes, it leaves him open for a while. */
 const CAUGHT_WORTH = 24
 /** He may be gone by then, or the hero may be there itself. */

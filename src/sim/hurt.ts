@@ -252,7 +252,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, softness, onHit, counter } = kindOf(foe.kind)
+  const { weight, guards, yields, isStone, softness, onHit, counter } = kindOf(
+    foe.kind,
+  )
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
@@ -267,7 +269,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const through = (isGuarding && yields?.(foe, kind)) || 1
+  const isHard = isGuarding || !!isStone
+  const through = (isHard && yields?.(foe, kind)) || 1
   const isMuffled = through < 1
   const isFirst = isKeen(run, blow)
   const keen = isFirst ? 1 + run.stats.keen : 1

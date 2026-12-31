@@ -178,6 +178,8 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
+  /** It is no guard that it holds up: not even a mighty blow gets more through to it. */
+  isStone?: boolean
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
