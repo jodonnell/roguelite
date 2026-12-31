@@ -58,7 +58,7 @@ const hitProp = (run: Run, prop: Prop) => {
  * Hits what is in a box, each thing only once. Tells whether there was any. Foes
  * are thrown the way that the hero looks, if nothing else is said.
  */
-const hitIn = (
+export const hitIn = (
   run: Run,
   box: Box,
   damage: number,

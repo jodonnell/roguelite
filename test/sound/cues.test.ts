@@ -406,7 +406,9 @@ describe("what is heard of the pages", () => {
 
   it("tells an upgrade that is bought from one that is too dear", () => {
     press("confirm")
-    press("up")
+    if (game.screen.name !== "upgrades") throw new Error("There is no page")
+    game.screen.chosen = "porridge"
+    play(1)
     expect(typesOf(press("confirm"))).toEqual(["tooDear"])
     game.legacy.gold = 10_000
     expect(typesOf(press("confirm"))).toEqual(["bought"])

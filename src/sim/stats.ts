@@ -51,6 +51,8 @@ export type Stats = {
   steadiness: number
   /** What each hit on it takes from the foes around it, as a part of its damage. */
   answer: number
+  /** What a dash takes from all it goes through, as a part of the damage. */
+  dashDamage: number
 }
 
 /**
@@ -79,4 +81,5 @@ export const PLAIN_STATS = {
   eggHealth: 0,
   steadiness: 0,
   answer: 0,
+  dashDamage: 0,
 } satisfies Partial<Stats>

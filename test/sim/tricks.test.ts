@@ -3,7 +3,7 @@ import { type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import type { UpgradeName } from "@/src/sim/upgrades"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "./play"
 
 /*
@@ -121,5 +121,40 @@ describe("the bellguard's helm that answers", () => {
     const run = wearing("politeHelm", { floor: FLOOR })
     run.hero.moths = 1
     expect(typesOf(hit(run))).not.toContain("helm")
+  })
+})
+
+describe("the bramble garters", () => {
+  /** Dashes through two foes, with nothing that could hurt the hero. */
+  const dashThrough = (level: number) => {
+    const run = wearing("brambleGarters", { level, floor: "#..@.c..c......#" })
+    run.stats.dashes = 1
+    run.stats.dashIsSafe = true
+    run.hero.dashes = 1
+    const events = play(run, { dash: true }, 1)
+    return { run, events: [...events, ...playUntil(run, isFree)] }
+  }
+  const hits = (level: number) =>
+    dashThrough(level).events.flatMap((event) =>
+      event.type === "foeHit" ? [event] : [],
+    )
+
+  it("hurt each foe that the hero dashes through, once", () => {
+    const ids = hits(1).map(({ foe }) => foe)
+    expect(ids).toHaveLength(2)
+    expect(new Set(ids).size).toBe(2)
+    expect(hits(0)).toEqual([])
+  })
+
+  it("hurt more at each level", () => {
+    for (let level = 2; level <= upgrades.brambleGarters.levels; level += 1) {
+      expect(hits(level)[0].damage).toBeGreaterThan(hits(level - 1)[0].damage)
+    }
+  })
+
+  it("don't stop the dash", () => {
+    const { run } = dashThrough(1)
+    const [, last] = foesOf(run)
+    expect(run.hero.x).toBeGreaterThan(last.homeX)
   })
 })

@@ -1,7 +1,8 @@
-import type { Direction } from "./body"
+import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { hurtFoe } from "./hurt"
 import type { Run } from "./state"
+import { hitIn } from "./strike"
 
 /*
  * What the upgrades add to a fight that no hero can do by itself. Each does nothing
@@ -9,6 +10,8 @@ import type { Run } from "./state"
  */
 
 const HELM_REACH = 250
+/** Thorns stand off a little on both sides. */
+const AROUND = 22
 
 const wayFrom = ({ hero }: Run, { x }: Foe): Direction => (x < hero.x ? -1 : 1)
 
@@ -27,6 +30,17 @@ const answer = (run: Run) => {
   }
 }
 
+/** Hits all that the hero dashes through, each once in a dash. */
+const scratch = (run: Run) => {
+  const { hero, stats } = run
+  if (hero.move !== "dash" || stats.dashDamage === 0) return
+  if (hero.moveSteps === 0) hero.struck = []
+  const { left, right, top, bottom } = boxOf(hero)
+  const around = { left: left - AROUND, right: right + AROUND, top, bottom }
+  hitIn(run, around, stats.damage * stats.dashDamage)
+}
+
 export const stepTricks = (run: Run) => {
+  scratch(run)
   answer(run)
 }
