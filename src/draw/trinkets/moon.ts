@@ -1,6 +1,6 @@
-import { line, spot } from "../glass/brush"
 import { Container, Graphics } from "pixi.js"
 import { MOON_REACH, MOON_STEPS } from "@/src/sim/trinkets/moon"
+import { line, ring } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -16,27 +16,26 @@ const crescent: Glass = [
       10, -30, -12, -27, -28, -10, -28, 11, -13, 27, 10, 30, 24, 20, 6, 15, -3,
       0, 5, -15, 24, -20,
     ],
-    colors: COLORS,
-    light: 1.6,
+    colors: ["#a8d4ff"],
+    light: 1.4,
     outer: 5,
-    cut: (_, y) => (y < -10 ? 0 : y < 11 ? 1 : 2),
     painted: {
-      deep: "#4a62d8",
+      deep: "#4a5cd8",
       high: "#ffffff",
-      depth: 0.7,
+      round: 12,
       strokes: [
-        spot([-22, -4, -17, -7, -15, -2, -19, 1], "#6a88e0"),
-        spot([-14, 14, -10, 13, -9, 17, -13, 18], "#6a88e0"),
-        line([-9, -19, -5, -22, 0, -23], 1.8),
+        line(ring(-15, 5, 4), 2, { width: [2], strength: 0.6 }),
+        line(ring(-9, -14, 3), 2, { width: [2], strength: 0.6 }),
       ],
     },
   },
   {
     points: [17, -12, 20, -3, 29, 0, 20, 3, 17, 12, 14, 3, 5, 0, 14, -3],
-    colors: ["#fff6b0"],
+    colors: ["#ffe880"],
     isSharp: true,
-    light: 1.8,
+    light: 1.6,
     outer: 3,
+    painted: { deep: "#e09030", high: "#ffffe0" },
   },
 ]
 

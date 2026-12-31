@@ -1,6 +1,6 @@
-import { line } from "../glass/brush"
 import { Container } from "pixi.js"
 import { FIRE_REACH, FIRE_STEPS, groundOfFire } from "@/src/sim/trinkets/flame"
+import { spot } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -17,18 +17,15 @@ const tongue: Glass = [
       -19, 0, -24, -20, -14, -42, -3, -58, 2, -84, 13, -54, 22, -34, 21, -12,
       15, 0,
     ],
-    colors: ["#ffd23a", "#ffe88a"],
-    light: 1.6,
+    colors: ["#ffcf3a"],
+    light: 1.45,
     outer: 4,
-    cut: (x, y) => (x * 2 < y / 4 + 12 ? 0 : 1),
-    painted: { deep: "#f08a1c", high: "#ffee9a", depth: 0.7 },
-  },
-  {
-    points: [-10, 0, -11, -16, 0, -40, 10, -16, 9, 0],
-    colors: ["#aef4ff"],
-    light: 1.8,
-    outer: 2.6,
-    painted: { deep: "#4aa8f0", high: "#ffffff", depth: 0.6 },
+    painted: {
+      deep: "#e88a18",
+      high: "#fffab0",
+      relief: 0.6,
+      strokes: [spot([-11, 0, -12, -16, 0, -42, 11, -16, 10, 0], "#4aa8ff")],
+    },
   },
 ]
 
@@ -50,25 +47,15 @@ export const flame: TrinketLook = {
         -17, 22, -24, 4, -13, -12, -6, -30, 6, -18, 9, -34, 22, -8, 22, 10, 15,
         24,
       ],
-      colors: ["#ffbe3c"],
-      light: 1.55,
+      colors: ["#ffb52e"],
+      light: 1.4,
       outer: 5,
       painted: {
-        deep: "#e87a1a",
-        high: "#ffe88a",
-        depth: 0.7,
-        strokes: [
-          line([-14, 16, -15, 4, -7, -10, -5, -20], 2, { paint: "light" }),
-          line([13, 14, 14, -4, 9, -20], 2, { paint: "light" }),
-        ],
+        deep: "#e07018",
+        high: "#fff6a0",
+        relief: 0.6,
+        strokes: [spot([-10, 21, -11, 7, 0, -10, 11, 7, 10, 21], "#4aa8ff")],
       },
-    },
-    {
-      points: [-8, 22, -9, 8, 1, -8, 10, 8, 8, 22],
-      colors: ["#aef4ff"],
-      light: 1.8,
-      outer: 3,
-      painted: { deep: "#4aa8f0", high: "#ffffff", depth: 0.6 },
     },
   ],
   colors: ["#ffd45a", "#fff6c8", "#8ae8ff"],
