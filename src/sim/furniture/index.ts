@@ -38,6 +38,7 @@ import { bedWheel } from "./bedWheel"
 import { toad } from "./toad"
 import { cauldron } from "./cauldron"
 import { thimbles } from "./thimbles"
+import { zip } from "./zip"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -81,6 +82,7 @@ export const furniture = {
   visor,
   waxLid,
   whaleTail,
+  zip,
 } satisfies Record<string, FurnitureKind>
 
 export type FurnitureName = keyof typeof furniture

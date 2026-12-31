@@ -32,6 +32,7 @@ import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { thimbleWell } from "./thimbleWell"
+import { toothyPassage } from "./toothyPassage"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -67,4 +68,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   thimbleWell,
   threeLofts,
   toadstools,
+  toothyPassage,
 }
