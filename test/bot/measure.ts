@@ -13,6 +13,8 @@ import type { QuirkName } from "@/src/sim/quirks"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
+import { isWon } from "@/src/sim/room"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -24,6 +26,17 @@ type Visit = {
   lost: number
   isCleared: boolean
 }
+/** So long after a blow or an attack it still counts as a fight. */
+const FIGHT_LASTS = 90
+
+/** Whether blows fall, or somebody who is seen is about to deal one. */
+const isStruggle = (run: Run) =>
+  run.events.some(({ type }) => type === "foeHit" || type === "heroHurt") ||
+  run.rooms[run.at].foes.some(
+    (foe) =>
+      (foe.mood === "windup" || foe.mood === "strike") && isInSight(foe, run),
+  )
+
 type Hurt = { by: string; room: RoomName; damage: number }
 
 /** What came of one run. */
@@ -33,6 +46,9 @@ type Result = Readonly<{
   ending: "won" | "fallen" | "lost"
   steps: number
   gold: number
+  /** For how long it fought before the boss, and in how many halls. */
+  foughtSteps: number
+  fights: number
   roomsSeen: number
   /** Halls, treasure and all that it has cleared. */
   roomsCleared: number
@@ -108,6 +124,9 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
   const met: Record<string, number> = {}
   let health = run.hero.health
   let bossSteps = 0
+  let foughtSteps = 0
+  let sinceBlow = Infinity
+  const fights = new Set<number>()
   let healthAtBoss = 0
   while (!run.ending && run.step < LONGEST) {
     const { at } = run
@@ -124,7 +143,12 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     }
     stepRun(run, bot.input())
     visit.steps += 1
-    visit.isCleared = run.rooms[at].foes.length === 0
+    visit.isCleared = isWon(run.rooms[at])
+    sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
+    if (at !== run.castle.boss && sinceBlow < FIGHT_LASTS) {
+      foughtSteps += 1
+      fights.add(at)
+    }
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
       const damage = Math.min(event.damage, health)
@@ -148,6 +172,8 @@ export const playRun = ({ random, heir, levels, level }: Setting) => {
     ending: run.ending ?? "lost",
     steps: run.step,
     gold: run.gold,
+    foughtSteps,
+    fights: fights.size,
     roomsSeen: visits.size,
     roomsCleared: halls.length,
     isAtBoss,

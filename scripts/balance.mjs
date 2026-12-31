@@ -161,6 +161,8 @@ const summary = (list) => ({
   won: percent(part(list, didWin)),
   "at the boss": percent(part(list, ({ isAtBoss }) => isAtBoss)),
   "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+  "rooms fought in": round(mean(list.map((run) => run.fights)), 1),
+  "seconds fought": round(mean(list.map((run) => run.foughtSteps / 60))),
   minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
   gold: round(mean(list.map((run) => run.gold))),
   "health at boss": percent(
