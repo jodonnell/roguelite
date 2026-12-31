@@ -165,7 +165,7 @@ export const bells: Sounds = {
   },
   "fuse sprays"(synth) {
     const fountain = { attack: 0.05, hold: 0.1, length: 0.36, loud: 0.24 }
-    noise(synth, { from: 1000, to: 1500, q: 0.7, ...fountain })
+    noise(synth, { from: 620, to: 950, q: 0.9, ...fountain })
   },
   "fuse rises"(synth) {
     noise(synth, { from: 500, to: 1900, attack: 0.2, length: 0.5, loud: 0.42 })

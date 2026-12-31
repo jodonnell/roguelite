@@ -70,7 +70,11 @@ export const foxglove: KnackSounds = {
     tone(synth, { from: vary(196), to: 330, length: 0.12, loud: 0.26 })
     noise(synth, { from: 700, length: 0.05, loud: 0.14 })
   },
-  wither: (synth) => petals(synth, 0.24, 0.07),
+  // It dries up from the tip down, and lets its petals go.
+  wither(synth) {
+    creak(synth, { from: 392, to: 220, attack: 0.05, length: 0.1, loud: 0.3 })
+    petals(synth, 0.24, 0.05)
+  },
   open(synth) {
     glint(synth, vary(659, 0.02), 0.13)
     petals(synth, 0.18, 0.12)

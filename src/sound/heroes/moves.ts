@@ -178,7 +178,7 @@ export const dashes: Partial<Record<HeroName, (synth: Synth) => void>> = {
   },
   magpie(synth) {
     for (const [i, after] of [0, 0.045, 0.09].entries()) {
-      flap(synth, { pitch: 1100 + i * 260, loud: 0.42, after, length: 0.05 })
+      flap(synth, { pitch: 700 + i * 170, loud: 0.42, after, length: 0.05 })
     }
   },
   /** He doesn't dash. He rolls. */
