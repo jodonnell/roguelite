@@ -45,6 +45,23 @@ Every page around the castle is now stained glass, painted by the same painter a
 
 All of these are fixed.
 
+## Who felled the heir, and the names of rooms
+
+After the first playtest (`docs/reports/playtest.md` on `claude/critic`, findings 5 and 10):
+
+- The last page says in one line who or what felled the heir, with its picture. Each foe, champion and piece of furniture that
+  hurts has a line of its own, and so have spikes. The family's window keeps a round mark of it on each pane; winners keep
+  their star. A new foe without a line in `src/draw/pages/felledLines.ts` gets a plain one.
+- The rules remember it in `src/sim/feller.ts`. A shot belongs to the foe that stood nearest to it when it was thrown, so where
+  two of a kind that throw stand close together, the wrong one can be blamed.
+- While there are foes, the name of a room is small in the lower right corner, and goes at the first blow, given or taken. Once
+  the room is won, its name and tale are written large, as a reward. Rooms without foes have them at once.
+- In a room of waves the large name waits until "The hoard is yours!" has gone. Champions and bosses keep their bars to
+  themselves: the corner is clear of both.
+- Weak: a hero who leaves within a second of the last blow doesn't see the large name until it comes back.
+
+Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
+
 ## What is weak
 
 - I only saw it drawn by software, at a few frames a second. How it moves, and how fast it is, has to be judged on a real
