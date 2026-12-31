@@ -229,7 +229,8 @@ export const createEffects = (): Effects => {
         told += 1
         tag(
           x,
-          y - 60,
+          // Two that are told at once stand one over the other.
+          y - 60 - (isTold ? (told % 3) * 42 : 0),
           isTold ? boastOf(told) : String(Math.round(event.damage)),
           WHITE,
         )

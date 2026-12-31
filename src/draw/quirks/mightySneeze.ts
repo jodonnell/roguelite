@@ -21,7 +21,7 @@ export const mightySneeze: QuirkLook = ({ shout, burst, ring, glow }) => ({
       const { direction } = event
       shout(
         "TCHOO!",
-        { x: hero.x + direction * 130, y: hero.y - 170 },
+        { x: hero.x + direction * 200, y: hero.y - 118 },
         { size: 62, color: "#e4f2ff", rises: 3 },
       )
       ring(nose, 210, GUST)
