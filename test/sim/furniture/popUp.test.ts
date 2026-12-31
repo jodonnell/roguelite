@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
 import { NOWHERE } from "@/src/sim/furniture/piece"
 import { FOLD_STEPS } from "@/src/sim/furniture/popUp"
 import { play } from "../play"
@@ -74,6 +75,8 @@ describe("the book that pops up", () => {
     strikeAt(run)
     play(run, {}, FOLD_STEPS * 2 + 2)
     const { x, y } = pieceOf(run)
+    // Foes a screen away would rest.
+    Object.assign(run.hero, { x: x - 8 * CELL, y, safeSteps: Infinity })
     Object.assign(near, { x: (left + right) / 2, y, stunSteps: 0 })
     // In the fold, nothing comes up.
     Object.assign(far, { x, y, stunSteps: 0 })

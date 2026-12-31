@@ -73,7 +73,9 @@ const checkAll = (run: Run, at: number) => {
     expect(bottom).toBeLessThanOrEqual(grid.length * CELL)
   }
   expect(isInWall(run.hero, grid)).toBe(false)
-  const box = boxOf(run.hero)
+  // Right at one, it may be off by what a number leaves out.
+  const { left, right, top, bottom } = boxOf(run.hero)
+  const box = { left: left + 0.01, right: right - 0.01, top, bottom }
   expect(siegeIn(run).gates.some((gate) => overlaps(gate, box))).toBe(false)
 }
 

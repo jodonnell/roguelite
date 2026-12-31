@@ -146,9 +146,15 @@ describe("the secrets of a castle", () => {
   it("never glint, as what does is no secret", () => {
     for (const name of SECRET_NAMES) {
       const { run, laid } = castleWith(name)
-      const ids = [laid.room, laid.keptIn, laid.sign?.room ?? laid.room]
-      for (const room of ids) {
-        const hidden = new Set([...laid.parts, laid.keepsake, laid.sign?.piece])
+      const { room: own, parts, keptIn, keepsake, sign } = laid
+      // Each room counts its things for itself.
+      const places = [
+        { room: own, ids: parts },
+        { room: keptIn, ids: [keepsake] },
+        ...(sign ? [{ room: sign.room, ids: [sign.piece] }] : []),
+      ]
+      for (const { room, ids } of places) {
+        const hidden = new Set(ids)
         run.at = room
         for (const piece of run.rooms[room].pieces) {
           if (hidden.has(piece.id)) expect(askedOf(piece, run)).toEqual([])
