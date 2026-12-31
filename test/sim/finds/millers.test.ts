@@ -162,6 +162,16 @@ describe("the runaway sails", () => {
     expect(turnFor(run, 120).high).toBeGreaterThan(CELL)
   })
 
+  it("get him further up than any jump, but not to the top of a tower", () => {
+    const top = "#..............................#\n"
+    const tower = `${"#".repeat(32)}\n${top.repeat(30)}#..............@...............#\n${"#".repeat(32)}`
+    const run = alone("miller", tower)
+    giveFind(run, "runawaySails")
+    const { high } = turnFor(run, 400, { up: true })
+    expect(high).toBeGreaterThan(6 * CELL)
+    expect(high).toBeLessThan(12 * CELL)
+  })
+
   it("let him drop as soon as he lets go", () => {
     const run = millerWith("runawaySails")
     turnFor(run, 140, { up: true })

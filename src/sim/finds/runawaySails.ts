@@ -5,7 +5,7 @@ import { floorUnder, setTally, tallyOf } from "./harm"
 /** So high he hovers: what runs along the ground is still met by the stone. */
 const HOVERS = 1.4 * CELL
 /** For so many steps the wind carries him. Then he sinks, until he has let go. */
-const WIND_STEPS = 170
+export const WIND_STEPS = 170
 const CLIMBS = 6.5
 const SINKS = 3
 /** How soon he follows the wind. */

@@ -1,4 +1,5 @@
 import { Container } from "pixi.js"
+import { WIND_STEPS } from "@/src/sim/finds/runawaySails"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import type { Run } from "@/src/sim/state"
 import { between, line, wash } from "../glass/brush"
@@ -78,7 +79,10 @@ export const createSails = () => {
       if (!view.visible) return
       const isOpen = turning !== null
       open += ((isOpen ? 1 : 0) - open) * OPENS
-      turn += isOpen ? 0.24 : IDLES + Math.abs(hero.vx) * 0.006
+      // They slow down before the wind is gone, and then only flutter.
+      const gone = (finds.tallies.runawaySails ?? 0) / WIND_STEPS
+      const wind = Math.max(0.12, Math.min(1, (1 - gone) * 4))
+      turn += isOpen ? 0.24 * wind : IDLES + Math.abs(hero.vx) * 0.006
     },
     draw(x: number, y: number, facing: number) {
       if (!view.visible) return
