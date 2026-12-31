@@ -52,7 +52,10 @@ describe("the wall of the first room", () => {
     )
     const events = play(run, {}, 400)
     const knocks = events.filter(
-      (event) => event.type === "furniture" && event.what === "knocks",
+      (event) =>
+        event.type === "furniture" &&
+        event.piece === "knockingWall" &&
+        event.what === "knocks",
     )
     expect(knocks).toHaveLength(KNOCKS.length)
   })
