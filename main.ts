@@ -68,7 +68,7 @@ const startGame = async () => {
     game.legacy.family.length > 0,
   )
   stage.root.addChild(volumeView.view)
-  const sound = createSound(game, volume, menu)
+  const sound = createSound(game, volume, menu, bindings)
 
   const loop = createLoop({
     step() {
