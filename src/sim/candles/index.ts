@@ -6,6 +6,7 @@ import { fullHouse } from "./fullHouse"
 import { hungryRoom } from "./hungryRoom"
 import { lastWord } from "./lastWord"
 import { lodger } from "./lodger"
+import { shortWick } from "./shortWick"
 import { soreLoser } from "./soreLoser"
 import { stubbornStub } from "./stubbornStub"
 import { timidTaper } from "./timidTaper"
@@ -18,6 +19,7 @@ export const candles = {
   stubbornStub,
   dimRelation,
   fullHouse,
+  shortWick,
   backtalker,
   hungryRoom,
   lodger,

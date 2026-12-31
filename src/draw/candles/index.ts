@@ -6,6 +6,7 @@ import { createDark } from "./dark"
 import { createEchoes } from "./echoes"
 import { createJaws } from "./hungryRoom"
 import { createWake } from "./lastWord"
+import { createNightJaws } from "./shortWick"
 import { createTempers } from "./sore"
 
 type Layer = Readonly<{
@@ -39,7 +40,7 @@ export const createCandlesView = (
   windowLight: () => WindowLight | null,
 ): CandlesView => ({
   night: group(createDark(corner, windowLight)),
-  back: group(createWake(), createTempers()),
+  back: group(createNightJaws(), createWake(), createTempers()),
   over: group(createEchoes()),
   front: group(createJaws()),
 })

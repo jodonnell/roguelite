@@ -132,6 +132,7 @@ const TEETH = "#fff6dc"
 const timid = pair(-104, 13, 12)
 const cousin = pair(-92, 14, 12)
 const sore = pair(-78, 19, 14)
+const wick = pair(-84, 14, 14)
 const stub = pair(-42, 20, 13)
 const dim = pair(-112, 13, 12)
 const back = pair(-104, 15, 12)
@@ -239,6 +240,22 @@ export const folk: Readonly<Record<CandleName, Folk>> = {
       { x: 38, y: -108, size: 0.65 },
       { x: 0, y: -138, size: 0.85 },
     ],
+  },
+  shortWick: {
+    body: [
+      ...wax(62, 118, ["#4a62b8", "#3c50a0", "#8aa6f0"]),
+      // The dark has had a bite of it already.
+      {
+        points: [36, -66, 22, -62, 27, -53, 15, -46, 26, -39, 21, -29, 36, -26],
+        colors: ["#120a2c"],
+        isSharp: true,
+        light: 0.35,
+        outer: 3.6,
+      },
+    ],
+    asleep: [...eyes(wick, "shut"), line(-58, 9, 0, -8)],
+    awake: [...eyes(wick, "wide"), mouth(-57, 9, 6, -8)],
+    wicks: [{ x: 0, y: -122, size: 0.42 }],
   },
   backtalker: {
     body: wax(58, 146, ["#c9a2ff", "#b088f0", "#e4d0ff"]),

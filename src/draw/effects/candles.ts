@@ -8,6 +8,8 @@ import type { Shows, Tools } from "./show"
 const PINK = ["#ff9ccc", "#fff3dc", "#ffcf4a"]
 const MINT = ["#8ff0d0", "#e8fff4", "#3fc0a0"]
 const VIOLET = ["#c9a2ff", "#efe0ff", "#a47cf0"]
+const LIGHT = ["#5f9cff", "#fff2c0", WHITE]
+const DARK = ["#4a3a9e", "#fff0c8", "#2c1c64"]
 const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
 
 type CandleEvent = Extract<GameEvent, { type: "candle" }>
@@ -75,6 +77,18 @@ const shows: Partial<Record<CandleName, Record<string, Show>>> = {
       glow(middle, 260, GOLD[0])
       burst(middle, { count: 16, colors: GOLD, vy: -8, speed: 8, size: 24 })
       say("The rent!", { x, y: y - 170 }, { color: GOLD[0], size: 0.7 })
+    },
+  },
+  shortWick: {
+    flares(event, { ring, glow, burst }) {
+      ring(event, 210, LIGHT, 22)
+      glow(event, 320, LIGHT[1])
+      burst(event, { count: 14, colors: DARK, speed: 13, size: 30 })
+    },
+    snaps(event, { ring, burst, shakeBy }) {
+      ring(event, 120, DARK)
+      burst(event, { count: 9, colors: DARK, speed: 8, size: 26 })
+      shakeBy(12)
     },
   },
   hungryRoom: {

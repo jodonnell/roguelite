@@ -88,6 +88,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
 const BY_CANDLE: Partial<Record<CandleName, string>> = {
   backtalker: "# struck well. The Backtalker said the same.",
   hungryRoom: "# was a light supper for the Hungry Room.",
+  shortWick: "# ran out of light. The dark had been waiting for that.",
   lastWord: "# had as good as won. The Last Word thought otherwise.",
 }
 

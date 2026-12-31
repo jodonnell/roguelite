@@ -116,6 +116,25 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     })
     knock(synth, { pitch: 165, loud: 0.34, after: 0.5 })
   },
+  "shortWick opens"(synth) {
+    // The dark draws in its breath, from all sides, and higher until it shuts.
+    breath(synth, { from: 210, to: 1250, attack: 1, length: 0.12, loud: 0.5 })
+    const wobble = { rate: 8, depth: 9 }
+    const drone = { attack: 1, length: 0.1, loud: 0.26, wobble }
+    tone(synth, { type: "triangle", from: 98, to: 233, ...drone })
+    for (const after of beats(5, 0.95, 0.7)) {
+      click(synth, { pitch: 900, after, length: 0.03, loud: 0.12 })
+    }
+  },
+  "shortWick snaps"(synth) {
+    knock(synth, { pitch: 196, loud: 0.6, length: 0.08 })
+    breath(synth, { from: 900, to: 160, length: 0.35, loud: 0.34 })
+  },
+  "shortWick flares"(synth) {
+    // A match, and it catches.
+    noise(synth, { from: 900, to: 2100, attack: 0.03, length: 0.16, loud: 0.3 })
+    glow(later(synth, 0.05), pitchOf("A5"), 0.24, 0.5)
+  },
   "hungryRoom comes": (synth) => growl(synth, 62, 84, 1.1),
   "hungryRoom opens"(synth) {
     // A stomach, and a jaw that is opened further and further.
