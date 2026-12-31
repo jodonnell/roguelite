@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { craftIn } from "@/src/sim/craft"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { isRiposte } from "@/src/sim/heroes/styles/grandmother"
@@ -125,6 +126,12 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     return events.some((e) => e.type === "craft" && e.what === "grows")
   },
   fiddle: (hero) => crafts(hero, "fiddle"),
+  gong(hero) {
+    const run = facing(hero, "gong")
+    craftIn(run.hero, "gong").hum = 1
+    const events = [1, 2, 3].flatMap(() => pressOnce(run))
+    return events.some((e) => e.type === "craft" && e.what === "booms")
+  },
   ladle(hero) {
     const run = facing(hero, "ladle")
     run.hero.soup = run.stats.ladleful
@@ -163,6 +170,7 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     play(run, { up: true, attack: true }, 3)
     return run.hero.isHigh
   },
+  windupKey: (hero) => crafts(hero, "windupKey"),
   woodpecker(hero) {
     const run = facing(hero, "woodpecker", 30)
     const foe = run.rooms[run.at].foes[0]

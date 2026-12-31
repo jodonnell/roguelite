@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { craftIn } from "@/src/sim/craft"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import type { Weapon } from "@/src/sim/weapons/weapon"
@@ -21,6 +22,8 @@ describe.each(pairs)("the trick of the %s, with the %s", (weapon, hero) => {
   /** Strikes ahead, up and low, over and over, and jumps. */
   const fight = () => {
     const run = wield(weapon, HALL, { hero })
+    // Nobody hits back here, so it was hit before.
+    if (weapon === "gong") craftIn(run.hero, weapon).hum = 1
     let lost = 0
     const events = [
       {},

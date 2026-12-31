@@ -84,6 +84,12 @@ export const tellCraftFelled = (run: Run, foe: Foe) => {
   now?.way.felled?.(now.state, run, foe)
 }
 
+/** Whether the weapon takes a harm for the hero. */
+export const takeByCraft = (run: Run, harm: Harm): boolean => {
+  const now = active(run)
+  return now?.way.takes?.(now.state, run, harm) ?? false
+}
+
 /** What the weapon leaves of a harm to the hero. */
 export const softenByCraft = (run: Run, damage: number): number => {
   const now = active(run)

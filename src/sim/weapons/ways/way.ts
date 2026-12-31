@@ -35,6 +35,8 @@ export type Way<State> = Readonly<{
   /** It has landed. The foe may have fallen by it. */
   hit?: (state: State, run: Run, blow: Readonly<Blow>) => void
   felled?: (state: State, run: Run, foe: Foe) => void
+  /** Whether the weapon takes this for the hero, who is then not hurt. */
+  takes?: (state: State, run: Run, harm: Harm) => boolean
   /** What is left of a harm to the hero. */
   softens?: (state: State, run: Run, damage: number) => number
   hurt?: (state: State, run: Run, harm: Harm) => void
