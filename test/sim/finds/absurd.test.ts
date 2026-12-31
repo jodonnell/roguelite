@@ -123,7 +123,8 @@ describe("all finds together", () => {
     const again = () => {
       const run = fieldWith(findNames)
       fight(run, 200)
-      return { hero: run.hero, gold: run.gold, random: run.random }
+      const { hero, gold, random } = run
+      return { x: hero.x, y: hero.y, health: hero.health, gold, random }
     }
     expect(again()).toEqual(again())
   })

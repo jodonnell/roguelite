@@ -182,6 +182,9 @@ describe("a boss", () => {
     run.at = run.castle.boss
     const [boss] = run.rooms[run.at].foes
     run.hero.x = boss.x
+    // It has come down, and has its guard down too.
+    boss.safeSteps = 0
+    boss.mood = "rest"
     // The only one there is ends the run, and then there is no use for it.
     hurtFoe(run, boss, boss.health, 1)
     play(run, {}, 60)

@@ -17,6 +17,7 @@ export type GameEvent = Readonly<
           | "land"
           | "slam"
           | "bounce"
+          | "crack"
           | "thud"
           | "hiccup"
           | "moth"
