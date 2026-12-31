@@ -8,7 +8,7 @@ type Preloader<Key, Result> = Readonly<{
   want: (key: Key, onDone?: (result: Result) => void) => void
   /**
    * Works for about this many milliseconds, if there is anything to do, and sends
-   * no more than so many pictures to the graphics card.
+   * nothing more once so many bytes went to the graphics card.
    */
   work: (ms: number, mostSent?: number) => void
 }>
@@ -63,7 +63,7 @@ export const createPreloader = <Key, Result>(
         const { key, pieces, waiting } = job
         const { done, value } = pieces.next()
         if (!done) {
-          if (value === "sent") sent += 1
+          if (typeof value === "number") sent += value
           else if (value) {
             job.isAway = true
             void value.then(() => {

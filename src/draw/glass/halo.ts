@@ -46,7 +46,7 @@ function* makeHalo(glass: Glass): Pieces<Halo> {
     alphaMode: "premultiplied-alpha",
   })
   renderer?.texture.initSource(source)
-  yield "sent"
+  yield pixels.length
   // It has fewer pixels than units.
   const orig = new Rectangle(
     0,
@@ -63,7 +63,7 @@ export const preloadHalos = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
-/** Goes on making them, for about so many milliseconds, and sends so many. */
+/** Goes on making them, for about so many milliseconds, and sends so many bytes. */
 export const makeHalosAhead = (to: Renderer, ms: number, sent: number) => {
   renderer = to
   preloader.work(ms, sent)

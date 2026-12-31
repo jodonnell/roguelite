@@ -76,7 +76,7 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
     const perUnit = GLASS_RESOLUTION / scale
     const orig = new Rectangle(0, 0, wide / perUnit, high / perUnit)
     textures.push(new Texture({ source, orig }))
-    yield isSent ? "sent" : undefined
+    yield isSent ? resource.length : undefined
   }
   const [normal, flash] = textures
   return { normal, flash, left, top }
@@ -96,10 +96,10 @@ export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
 /**
- * What this may take of a frame, and how many pictures of each kind it may send:
- * more on a page, as little else goes on.
+ * What this may take of a frame, and how many bytes of each kind it may send: more
+ * on a page, as little else goes on. Most pictures are far smaller than this.
  */
-const WORK = { page: { ms: 9, sent: Infinity }, run: { ms: 3, sent: 1 } }
+const WORK = { page: { ms: 9, sent: Infinity }, run: { ms: 3, sent: 5e5 } }
 
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {

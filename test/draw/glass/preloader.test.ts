@@ -74,18 +74,20 @@ describe("the preloader", () => {
     expect(begun.length).toBe(before + 1)
   })
 
-  it("sends only so many pictures to the graphics card at once", () => {
+  it("sends only so much to the graphics card at once, but always something", () => {
     const sent: string[] = []
     const preloader = createPreloader(function* (key: string): Pieces<string> {
       sent.push(key)
-      yield "sent"
+      yield key === "crab" ? 1000 : 10
       return key
     })
-    for (const key of ["cape", "leg", "arm"]) preloader.want(key)
-    preloader.work(1000, 1)
-    expect(sent).toEqual(["cape"])
+    for (const key of ["cape", "leg", "crab", "arm"]) preloader.want(key)
+    preloader.work(1000, 20)
+    expect(sent).toEqual(["cape", "leg"])
+    preloader.work(1000, 20)
+    expect(sent).toEqual(["cape", "leg", "crab"])
     preloader.work(1000)
-    expect(sent).toEqual(["cape", "leg", "arm"])
+    expect(sent).toEqual(["cape", "leg", "crab", "arm"])
   })
 
   it("makes what is to be seen now before what is only for later", () => {
