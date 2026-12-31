@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
+import { statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
 import { launch } from "@/src/sim/shots"
 import type { Input } from "@/src/sim/input"
 import { boxesOf, createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import type { Stats } from "@/src/sim/stats"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
@@ -141,6 +143,9 @@ const sendOut = (run: Run) => {
 const stungIn = (events: ReturnType<typeof play>, foe: number) =>
   events.filter((event) => event.type === "foeHit" && event.foe === foe).length
 
+const tells = (events: ReturnType<typeof play>, what: string) =>
+  events.some((event) => event.type === "knack" && event.what === what)
+
 describe("the fireflies", () => {
   const NEAR = "#..............@...c.....c.....#"
 
@@ -237,14 +242,25 @@ describe("the fireflies", () => {
     expect(restAfter({ attack: true })).toBe(0)
   })
 
+  it.each(Object.keys(weapons) as WeaponName[])(
+    "fly out at a swing with the %s as well",
+    (weapon) => {
+      const run = withFoes(NEAR)
+      run.weapon = weapon
+      run.stats = statsOf(run.heir, {}, weapon)
+      const [near] = foesOf(run)
+      near.x = run.hero.x + 250
+      const events = sendOut(run)
+      expect(tells(events, "send")).toBe(true)
+      expect(run.stats.fireflyDamage).toBe(heroes.foxglove.stats.fireflyDamage)
+    },
+  )
+
   it("break the jars on their way", () => {
     const run = witchIn(HALL.replace("@......", "@...o.."))
     expect(sendOut(run).some(({ type }) => type === "propHit")).toBe(true)
   })
 })
-
-const tells = (events: ReturnType<typeof play>, what: string) =>
-  events.some((event) => event.type === "knack" && event.what === what)
 
 describe("a flower that is open", () => {
   /** A witch with a flower at her feet and a foe that is `away` from it. */

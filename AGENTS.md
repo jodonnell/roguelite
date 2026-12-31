@@ -33,6 +33,10 @@ a second file and line, under the same name, in `src/draw/`.
   `hero.knack`. `knack.ts` there says when each part of it is called. Its picture and its gauge at the health bar are in
   `src/draw/heroes/knacks/`, its poses are `moves.knack` of the hero's glass, and its sounds are in `src/sound/knacks/`.
   It tells of itself with "knack" events, each with a `what` of its own.
+- **A weapon:** `src/sim/weapons/` and `src/draw/weapons/`, and a test in `test/sim/weapons/`. It says how it is fought with,
+  where that isn't as with a sword (`PLAIN_WEAPON` in `stats.ts`). The hero keeps its body, and its `hand` says how strongly,
+  how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those
+  fast. Its glass points right from the hand, and a test checks that its tip is where the rules hit, for every hero.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a feather of its own in the tail of the hen. Until it
   gets a picture in `src/draw/upgrades/`, a plain stone stands in for it.

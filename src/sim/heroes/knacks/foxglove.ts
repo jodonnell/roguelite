@@ -15,7 +15,7 @@ import type { Run } from "@/src/sim/state"
 import type { ShotLook } from "@/src/sim/shots"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
-import { hitProp } from "@/src/sim/strike"
+import { hitProp } from "@/src/sim/hits"
 import type { Knack } from "./knack"
 
 /*
