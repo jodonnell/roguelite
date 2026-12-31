@@ -152,6 +152,7 @@ export const parts: readonly Part[] = [
       "moonbob",
       "dandelord",
       "rodomontade",
+      "sockdolager",
       "buttress",
       "omnibus",
       "sloshpot",

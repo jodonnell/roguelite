@@ -8,6 +8,7 @@ import { drawOil } from "./oil"
 import { pewter } from "./pewter"
 import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
+import { sockdolager } from "./sockdolager"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
@@ -16,6 +17,7 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   pewter,
   rodomontade,
   slipsmith,
+  sockdolager,
 }
 
 type GroundsView = Readonly<{

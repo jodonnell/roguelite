@@ -226,6 +226,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
   },
+  // All air, to the last.
+  sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
   treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },

@@ -390,6 +390,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(b, 26),
   ],
   /** A funnel. */
+  /** What is left of the toe. */
+  sockdolager: ([cloth, cream, toe]) => [
+    {
+      points: [-21, 0, -19, -18, -8, -30, 10, -32, 25, -24, 24, -12, 20, 0],
+      colors: [cloth, cream, toe],
+      outer: 4,
+      light: 1.2,
+      cut: (_, y) => (y > -10 ? 0 : y > -20 ? 1 : 2),
+    },
+    brim(cream, 25),
+  ],
   /** A ball of glass, with what is left of the rod. */
   rodomontade: ([copper, glass, light]) => [
     {

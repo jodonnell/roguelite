@@ -16,6 +16,7 @@ import { candleGlass, candleShot } from "./shots/candle"
 import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import { realmShotGlass, realmShots } from "./shots/realms"
+import { roofShotGlass, roofShots } from "./shots/roofs"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
@@ -642,6 +643,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...atticShots,
   ...championShots,
   ...realmShots,
+  ...roofShots,
   ...weedShots,
   candle: candleShot,
   ...gearShots,
@@ -1040,10 +1042,11 @@ export const createShotsView = (): ShotsView => {
     ...atticShotGlass,
     ...championShotGlass,
     ...realmShotGlass,
+    ...roofShotGlass,
     ...weedGlass,
     ...gearShotGlass,
   ])
-  preloadHalos([...glowing, ...atticShotGlass, ...weedGlass])
+  preloadHalos([...glowing, ...atticShotGlass, ...roofShotGlass, ...weedGlass])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 

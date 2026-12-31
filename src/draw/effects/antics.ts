@@ -19,6 +19,7 @@ const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 const BOLT = ["#fff6c8", "#ffd45a", "#bff4ff"]
+const AIRY = ["#dff6ff", "#fff3d8", "#ffb27a"]
 const SOOT = ["#6a5a8a", "#a89ac0", "#4a3a6a"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -145,6 +146,15 @@ const antics: Readonly<
       glow(at, 110, FIRE[0], 16)
       const ash = { colors: ASH, inFront: 4, gravity: -0.04, life: 60 }
       burst(at, { count: 18, vy: -3, speed: 3, size: 16, spread: 18, ...ash })
+    },
+  },
+  sockdolager: {
+    bursts(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 130, AIRY, 14)
+      glow(at, 150, AIRY[0], 12)
+      burst(at, { count: 12, colors: AIRY, speed: 10, size: 20, life: 34 })
+      say("pfffft!", { x: at.x, y: at.y - 60 }, { color: AIRY[0], size: 0.9 })
+      shakeBy(8)
     },
   },
   lonesole: {

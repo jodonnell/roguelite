@@ -130,8 +130,8 @@ const roofs = (stage: (run: Run) => void, press?: Press) => () =>
   inRoom({
     room: "bellRopes",
     part: 3,
-    column: 9,
-    floor: 24,
+    column: 7,
+    floor: 35,
     stage(run) {
       alone(run)
       stage(run)
@@ -545,6 +545,23 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "roofs-rod-other": roofs((run) => {
     put(run, "rodomontade", { away: 5, health: 40 })
     put(run, "dandelord", { away: 9, up: 4, health: 12 })
+  }),
+  "roofs-sock-gale": roofs(
+    (run) => {
+      put(run, "sockdolager", { away: 6, up: 1, health: 32 })
+      put(run, "leaflet", { away: 3, up: 2, health: 12 })
+    },
+    (at) => ({ jump: at > 90 && at < 110, right: at > 90 && at < 130 }),
+  ),
+  "roofs-sock-burst": roofs(
+    (run) => {
+      put(run, "sockdolager", { away: 3, up: 1, health: 32 })
+    },
+    (at) => ({ right: at > 40 && at < 58, attack: at >= 56 && at < 58 }),
+  ),
+  "roofs-sock-rod": roofs((run) => {
+    put(run, "sockdolager", { away: 7, up: 1, health: 32 })
+    put(run, "rodomontade", { away: 3, health: 40 })
   }),
   upgrade() {
     const game = realGame(5000)

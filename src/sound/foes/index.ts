@@ -28,6 +28,7 @@ import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
 import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
+import { sockdolager } from "./sockdolager"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
@@ -65,6 +66,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   rodomontade,
   slipsmith,
   sloshpot,
+  sockdolager,
   stenotaph,
   tapewyrm,
   tollcrab,

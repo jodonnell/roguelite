@@ -33,6 +33,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   puddlewick: "A Puddlewick dripped on #, who was not waxproof.",
   rodomontade: "A Rodomontade ducked, and # was the tallest one there.",
   slipsmith: "# slipped up. The Slipsmith had seen to that.",
+  sockdolager: "A Sockdolager blew, and # went with the wind.",
   sloshpot: "A Sloshpot was spilled all over #. It won't wash out.",
   stenotaph: "The Stenotaph put a full stop after #.",
   tapewyrm: "A Tapewyrm measured #, who came up a little short.",

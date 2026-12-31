@@ -112,6 +112,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "For once somebody wrote something about him.",
     "He took it all down, and then % took him down.",
   ],
+  sockdolager: [
+    "The Sockdolager is out of breath, for good.",
+    "The other one of the pair has been told.",
+    "% put a sock in it.",
+  ],
   tapewyrm: [
     "The Tapewyrm didn't measure up.",
     "It was cut short, by about a head.",

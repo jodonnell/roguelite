@@ -39,6 +39,7 @@ import {
 import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
+import { stepGale } from "./gale"
 import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
@@ -409,6 +410,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepPairs(run)
   stepFoes(run)
   trampleFoes(run)
+  stepGale(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)

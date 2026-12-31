@@ -157,6 +157,7 @@ export const anticWords = (): string[] => [
   "rodomontade startled",
   "rodomontade strikes",
   "rodomontade struck",
+  "sockdolager bursts",
   "tapewyrm hooks",
   "tapewyrm snaps",
 ]

@@ -56,6 +56,7 @@ export const SHOT_COLORS = {
   shard: ["#ffcf4a", "#e39a35", "#d9923a"],
   spark: ["#fff2b8", "#ffd45a", WHITE],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
+  slate: ["#8a9af0", "#c8d4ff", "#5a5ac0"],
   soup: SOUP,
   surf: ["#5ad8d0", "#c8fff4", "#3a8ac8"],
   wave: GOLD,
