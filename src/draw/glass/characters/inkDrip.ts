@@ -12,16 +12,11 @@ const LIGHT = { x: at(16), y: at(1.5) }
 /** The shaft of the quill: from the ink on the left up through the neck. */
 const shaftAt = (y: number) => 5.6 + (34 - y) * 0.48
 
-/** Each barb that holds a hero: from, to, and how high. */
+/** Each barb that holds a hero: from, to, how high, and how far its end curls up. */
 const BARBS = [
-  [9, 13, 25],
-  [11, 15, 22],
-  [11, 15, 19],
-  [14, 18, 16],
-  [14, 18, 13],
-  [17, 21, 10],
-  [17, 21, 7],
-  [18, 22, 4],
+  [13, 18, 16, 0.2],
+  [17, 20, 10, 1.1],
+  [18, 22, 4, 0.1],
 ] as const
 
 const quill = (cut: Cutter) => {
@@ -47,7 +42,7 @@ const quill = (cut: Cutter) => {
     colors: ["#c0b8a0", "#b0a894"],
     light: 0.56,
   })
-  for (const [from, to, y] of BARBS) {
+  for (const [from, to, y, curl] of BARBS) {
     // A barb is joined to the shaft, and gets thin to the other side.
     const root = shaftAt(y + 0.6)
     cut(
@@ -56,23 +51,45 @@ const quill = (cut: Cutter) => {
         y,
         to,
         y,
-        to - 0.1,
-        y + 0.35,
-        root + 0.4,
-        y + 1.1,
+        to + 0.5,
+        y - curl,
+        to + 0.4,
+        y + 0.3,
+        root + 0.5,
+        y + 1.5,
         root - 0.4,
-        y + 1.2,
+        y + 1.4,
         from + 0.1,
-        y + 0.35,
+        y + 0.4,
       ]),
       {
         colors: FEATHER,
         light: 0.58,
-        unlit: 0.68,
+        unlit: 0.72,
         cut: fan(at(root), at(y + 1.6), 30),
         lead: 5.5,
       },
     )
+  }
+  // One is bent, and the ink that ran down it has set in drops.
+  cut(cells([16, 7, 21, 7, 20.7, 7.6, 18.9, 8.1, 18.2, 8.7, 16.4, 7.7]), {
+    colors: FEATHER,
+    light: 0.58,
+    unlit: 0.72,
+    cut: strips(1.2, 36),
+    lead: 5.5,
+  })
+  for (const [x, long] of [
+    [16.6, 1.5],
+    [19.4, 0.9],
+    [20.3, 1.7],
+  ]) {
+    cut(limb(cells([x, 7.4, x, 7.4 + long]), [8, 13]), {
+      colors: INK,
+      light: 0.5,
+      unlit: 0.72,
+      lead: 4,
+    })
   }
   // Below its feather it is bare, but for the rings of a pen that was cut often.
   for (const [from, to, y] of [
@@ -154,6 +171,49 @@ const shelfOfGlass = (cut: Cutter, from: number, to: number, y: number) => {
   )
 }
 
+const PAPER = ["#9a9478", "#a8a084", "#8c886e"]
+/** The label has come off in tongues, which curl in and are stiff with old glue. */
+const TONGUES = [
+  [18, 24, 19],
+  [21, 26, 22],
+  [20, 26, 25],
+] as const
+const tongue = (cut: Cutter, [from, to, y]: (typeof TONGUES)[number]) => {
+  const root = 28.4
+  cut(cells([to - 0.6, y + 0.1, root, y - 1.1, root, y + 1.3, to - 1, y + 1]), {
+    colors: PAPER,
+    light: 0.4,
+    unlit: 0.7,
+    cut: strips(-0.3, 70),
+    lead: 6,
+  })
+  cut(
+    cells([
+      from,
+      y,
+      to,
+      y,
+      to - 0.3,
+      y + 0.9,
+      from + 1.2,
+      y + 0.7,
+      from + 0.9,
+      y + 1.3,
+      from + 0.2,
+      y + 1.2,
+      from - 0.1,
+      y + 0.6,
+    ]),
+    {
+      colors: PAPER,
+      light: 0.58,
+      unlit: 0.72,
+      cut: strips(Math.PI / 2, 74),
+      lead: 6,
+    },
+  )
+}
+
 export const inkDrip: Character = {
   hues: {
     wall: ["#1e4456", "#224c5c", "#1c3c54", "#28545e"],
@@ -229,6 +289,15 @@ export const inkDrip: Character = {
         lead: 6,
       },
     )
+    // A thread that the glassblower drew too thick runs round the neck.
+    cut(cells([19, 13, 22, 13, 24, 12.4, 24, 14.6, 21.4, 14, 19.3, 13.7]), {
+      colors: BOTTLE,
+      light: 0.54,
+      unlit: 0.72,
+      cut: shards(44, 5),
+      lead: 6,
+    })
+    for (const one of TONGUES) tongue(cut, one)
     shelfOfGlass(cut, 25, 30, 31)
     shelfOfGlass(cut, 26, 31, 28)
     // Where the other pen hangs from the neck, by its clip
