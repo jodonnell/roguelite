@@ -1,21 +1,22 @@
 ---
 name: crew
-description: Start, wake and look after the standing cloud VMs of this game (ci, tester, playtester, refactorer, optimizer, balancer, art director), each of which has a skill of its own. Use when the user says /crew, asks to set up or wake "the crew" or several of these jobs, or asks whether they are keeping up with main. Costs a VM for each job, so never start one unasked.
+description: Start, wake and look after the standing cloud VMs of this game (ci, tester, playtester, refactorer, optimizer, balancer, art director, boss designer), each of which has a skill of its own. Use when the user says /crew, asks to set up or wake "the crew" or several of these jobs, or asks whether they are keeping up with main. Costs a VM for each job, so never start one unasked.
 ---
 
 # /crew
 
-Seven jobs that are never finished, each done by a cloud VM of its own. This skill calls theirs.
+Eight jobs that are never finished, each done by a cloud VM of its own. This skill calls theirs.
 
-| Skill               | Job, branch and VM | Wake it when main has new code of |
-| ------------------- | ------------------ | --------------------------------- |
-| `crew-ci`           | `ci`               | 1 commit                          |
-| `crew-tester`       | `tester`           | 1 commit                          |
-| `crew-playtester`   | `critic`           | 30 commits                        |
-| `crew-refactorer`   | `tidy`             | 30 commits                        |
-| `crew-optimizer`    | `swift`            | 30 commits                        |
-| `crew-balancer`     | `balance`          | 30 commits                        |
-| `crew-art-director` | `art`              | 30 commits                        |
+| Skill                | Job, branch and VM | Wake it when main has new code of |
+| -------------------- | ------------------ | --------------------------------- |
+| `crew-ci`            | `ci`               | 1 commit                          |
+| `crew-tester`        | `tester`           | 1 commit                          |
+| `crew-playtester`    | `critic`           | 30 commits                        |
+| `crew-refactorer`    | `tidy`             | 30 commits                        |
+| `crew-optimizer`     | `swift`            | 30 commits                        |
+| `crew-balancer`      | `balance`          | 30 commits                        |
+| `crew-art-director`  | `art`              | 30 commits                        |
+| `crew-boss-designer` | `boss-design`      | 30 commits, or a new boss         |
 
 ## What was asked
 

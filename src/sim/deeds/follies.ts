@@ -40,6 +40,12 @@ export const follies = {
     reward: gold(40),
     inRun: (_, { toAndFro }) => toAndFro >= TO_AND_FRO,
   },
+  nobodyDidIt: {
+    name: "Nobody Did It",
+    how: "Look under the bed, and shake hands with him.",
+    reward: { type: "last", name: "Somebody" },
+    inRun: (_, { lords }) => lords.some(({ kind }) => kind === "nobody"),
+  },
   lightLunch: {
     name: "A Light Lunch",
     how: `Be thrown up by the great scales ${FLUNG} times.`,

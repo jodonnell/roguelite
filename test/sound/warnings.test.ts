@@ -3,6 +3,7 @@ import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { ATTACKS as HUNDREDWIGHT } from "@/src/sim/foes/hundredwightAttacks"
+import { ATTACKS as NOBODYS } from "@/src/sim/foes/nobodyAttacks"
 import { ATTACKS as STENOTAPH } from "@/src/sim/foes/stenotaphAttacks"
 import { ATTACKS as TOLLCRAB } from "@/src/sim/foes/tollcrabAttacks"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -37,6 +38,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   slipsmith: ["oil", "squirt"],
   sloshpot: ["", "lead"],
   stenotaph: Object.keys(STENOTAPH),
+  nobody: Object.keys(NOBODYS),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB),
   treble: [

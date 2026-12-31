@@ -8,6 +8,7 @@ import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { arrive } from "@/src/sim/hidden/goIn"
 import { createLore } from "@/src/sim/hidden/lore"
+import { BED_PART, UNDER_BED, WORN } from "@/src/sim/hidden/nobody"
 import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
 import { NO_INPUT } from "@/src/sim/input"
 import { hasRoom, parts } from "@/src/sim/parts"
@@ -46,11 +47,14 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 const castleWith = (name: RoomName, seed: number, heir: Heir) => {
   // Those that teach are only in the castle of the first heir.
   const isFirst = rooms[name].kind === "first"
-  const part = parts.findIndex((_, i) => hasRoom(i, name))
+  const part =
+    name === UNDER_BED ? BED_PART : parts.findIndex((_, i) => hasRoom(i, name))
   const lore = {
     ...createLore(),
     // What a family hasn't seen yet is hidden first.
     seen: HIDDEN_NAMES.filter((one) => one !== name),
+    // What one of them needs is only given to whoever has all of this.
+    ...(name === UNDER_BED && { worn: [...WORN] }),
   }
   for (let i = 0; i < MOST_CASTLES; i += 1) {
     const run = newRun({

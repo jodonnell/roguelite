@@ -7,7 +7,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-JOBS="ci tester critic tidy swift balance art"
+JOBS="ci tester critic tidy swift balance art boss-design"
 CODE="src test e2e scripts package.json"
 # Kept beside the branches, as all worktrees share them.
 NOTES="$(git rev-parse --path-format=absolute --git-common-dir)/crew"
@@ -17,7 +17,8 @@ AWAKE_SECONDS=3600
 skill_of() {
   case "$1" in
     critic) echo crew-playtester ;; tidy) echo crew-refactorer ;; swift) echo crew-optimizer ;;
-    balance) echo crew-balancer ;; art) echo crew-art-director ;; *) echo "crew-$1" ;;
+    balance) echo crew-balancer ;; art) echo crew-art-director ;;
+    boss-design) echo crew-boss-designer ;; *) echo "crew-$1" ;;
   esac
 }
 # How many commits of code may come into main before it is worth a new round.
@@ -50,9 +51,9 @@ status() {
   for job in ${1:-$JOBS}; do
     state=$(state_of "$job")
     if [ "$state" = none ]; then
-      printf '%-8s %-7s nothing pushed yet\n' "$job" "$state"
+      printf '%-11s %-7s nothing pushed yet\n' "$job" "$state"
     else
-      printf '%-8s %-7s %4s commits behind   %s\n' "$job" "$state" "$(behind_of "$job")" \
+      printf '%-11s %-7s %4s commits behind   %s\n' "$job" "$state" "$(behind_of "$job")" \
         "$(git log -1 --format='%ar: %s' "origin/claude/$job")"
     fi
   done

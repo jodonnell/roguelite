@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
+import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isWon } from "@/src/sim/room"
@@ -23,10 +24,11 @@ import {
 } from "./foes/signs"
 import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
-import { createPart, preloadGlass } from "./glass/part"
+import { createPart, preloadGlass, restGlass } from "./glass/part"
 import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
+import { createHollowFigure } from "./hollow"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -55,7 +57,11 @@ const STANDS_SHAKES = 20
 
 const createFoeView = (foe: Foe) => {
   const { id, kind, reign, width, height } = foe
-  const figure = createFoeFigure(glassOf(foe), id)
+  // Whoever isn't there without a light is drawn twice.
+  const figure =
+    kind === "nobody"
+      ? createHollowFigure(id)
+      : createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
@@ -157,6 +163,18 @@ const looksIn = ({ foes, siege }: Room) => [
   ...(siege?.waves.flat() ?? []).map((name) => foeGlasses[name]),
 ]
 
+/** All kinds that may be met in this part of the castle. */
+const kindsIn = ({ rooms }: Run): ReadonlySet<FoeName> => {
+  const there = rooms.flatMap(({ foes, siege }) => [
+    ...foes.map(({ kind }) => kind),
+    ...(siege?.waves.flat() ?? []),
+  ])
+  const parts = there.flatMap((kind) => kindOf(kind).splitsInto?.kind ?? [])
+  return new Set([...there, ...parts])
+}
+/** These come from nowhere, so their glass is always at hand. */
+const isSudden = (kind: FoeName) => !!kindOf(kind).byCandle
+
 type FoeView = ReturnType<typeof createFoeView>
 
 type Fallen = {
@@ -215,7 +233,18 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     return added
   }
 
+  let castle: Run["castle"] | null = null
+  /** The foes of all other parts wait packed: they are half of all that is painted. */
+  const enterCastle = (run: Run) => {
+    castle = run.castle
+    const all = Object.keys(foeGlasses) as FoeName[]
+    restGlass(all.flatMap((kind) => picturesOf(foeGlasses[kind])))
+    const here = [...kindsIn(run), ...all.filter(isSudden)]
+    preloadGlass(here.flatMap((kind) => picturesOf(foeGlasses[kind])))
+  }
+
   const prepare = (run: Run) => {
+    if (run.castle !== castle) enterCastle(run)
     // The nearest come last, and so are painted first.
     for (const room of roomsAround(run, 1).toReversed()) {
       for (const look of looksIn(run.rooms[room])) {

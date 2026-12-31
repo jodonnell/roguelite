@@ -22,6 +22,7 @@ import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
+import { nobody } from "./nobody"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
@@ -64,6 +65,7 @@ export const foes = {
   lonesole,
   lumbago,
   moonbob,
+  nobody,
   omnibus,
   overdue,
   pewter,

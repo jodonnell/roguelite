@@ -44,7 +44,8 @@ export const natureOf = ({ kind, reign }: Foe): FoeKind => {
 export const boxesOf = (foe: Foe): Box[] => {
   const parts = natureOf(foe).parts?.(foe) ?? []
   const soft = parts.filter(({ isHard }) => !isHard)
-  return [boxOf(foe), ...soft.map(({ box }) => box)]
+  const body = kindOf(foe.kind).isHollow ? [] : [boxOf(foe)]
+  return [...body, ...soft.map(({ box }) => box)]
 }
 
 /** Where nobody is. The body comes first, also if it does no harm. */

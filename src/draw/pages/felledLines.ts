@@ -32,6 +32,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   lonesole: "A Lonesole tried # on for size, from above.",
   lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
+  nobody: "Nobody got #. It is quite true. Look under the bed.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
