@@ -96,7 +96,7 @@ test("the music leaves no gaps when frames are slow", async ({ page }) => {
   )
   starts.sort((a, b) => a - b)
   const gaps = starts.slice(1).map((at, i) => at - starts[i])
-  // The tune on the pages has a note or a string at least every other beat.
+  // The music box of the title plucks something at least every other beat.
   expect(starts.at(-1)).toBeGreaterThan(3)
   expect(Math.max(...gaps)).toBeLessThan(1)
 })

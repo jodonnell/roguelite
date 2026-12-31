@@ -57,6 +57,10 @@ export const daybreak: Piece = {
       play(synth, moment) {
         const note = noteAt(moment.phrase.tune, moment)
         if (note) musicBox(synth, note.pitch, 1.5, 0.15)
+        if (note || moment.beat % 2 > 0) return
+        // Under a long note its drum goes on turning, and plucks a soft one.
+        const { chords } = moment.phrase
+        musicBox(synth, pitchOf(chords[moment.bar][3]), 1, 0.05)
       },
     },
     {
