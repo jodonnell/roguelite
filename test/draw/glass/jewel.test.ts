@@ -49,7 +49,8 @@ describe("a painted stone", () => {
 
   it("is solid inside, and nothing is outside of it", () => {
     expect(lookAt(0, 0, 0).alpha).toBeCloseTo(255)
-    expect(lookAt(-SIDE - 5, -SIDE - 5, 0).alpha).toBe(0)
+    // The block looked at has to fit into the corner of the picture.
+    expect(lookAt(jewel.left + 2, jewel.top + 2, 0).alpha).toBe(0)
   })
 
   it("glares when it is hit", () => {
