@@ -26,7 +26,7 @@ vi.mock("@/src/sim/heroes/knacks", () => {
     create: (): Probe => ({ of: "bellguard", told: [] }),
     ...Object.fromEntries(noting),
   }
-  return { knacks: { bellguard } }
+  return { allKnacks: () => ({ bellguard }) }
 })
 
 const HALL = `
