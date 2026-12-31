@@ -7,6 +7,7 @@
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
@@ -23,7 +24,15 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
+const parts = [
+  "legacies",
+  "heroes",
+  "bosses",
+  "foes",
+  "upgrades",
+  "unhurt",
+  "lures",
+]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -325,6 +334,72 @@ if (isWanted("upgrades")) {
     await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
   }
   print("What an upgrade brings by itself", rows)
+}
+
+if (isWanted("lures")) {
+  const names = [
+    "cellarBend",
+    "eggTimer",
+    "longShelves",
+    "ribbonShelves",
+    "sunkenKitchen",
+    "toadstools",
+    "giantTable",
+    "greatSpine",
+    "pageWell",
+    "splitPantry",
+    "toothyPassage",
+    "twinTowers",
+    "atticBeams",
+    "dryDock",
+    "fineDesk",
+    "lowGallery",
+    "paperBridge",
+    "spikeWell",
+    "threeLofts",
+    "twoStairs",
+    "wickWalk",
+  ]
+  const jobs = [false, true].flatMap((hasLures) =>
+    names.flatMap((room) =>
+      runs(5, { spent: 700 }).map((job) => ({
+        ...job,
+        kind: "room",
+        room,
+        setting: { ...job.setting, hasLures },
+      })),
+    ),
+  )
+  const all = (await playAll(jobs)).map((fight, i) => ({
+    ...fight,
+    hasLures: jobs[i].setting.hasLures,
+  }))
+  const row = (list) => {
+    const harm = sum(list.map((one) => one.harm.all))
+    return {
+      "harm by it": percent(sum(list.map((one) => one.harm.byThings)) / harm),
+      "to dazed foes": percent(sum(list.map((o) => o.harm.toDazed)) / harm),
+      "set off": round(mean(list.map(({ setOff }) => setOff)), 1),
+      felled: round(mean(list.map(({ felled }) => felled)), 1),
+      "health lost": round(mean(list.map(({ lost }) => lost)), 1),
+      cleared: percent(part(list, ({ isCleared }) => isCleared)),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  }
+  const [without, luring] = [false, true].map((is) =>
+    all.filter(({ hasLures }) => hasLures === is),
+  )
+  print("What luring foes brings, with 700 gold spent", [
+    { player: "never lures", ...row(without) },
+    { player: "lures now and then", ...row(luring) },
+  ])
+  print(
+    "Room by room, for who lures",
+    names.map((room) => ({
+      room,
+      ...row(luring.filter((one) => one.room === room)),
+    })),
+  )
 }
 
 if (isWanted("unhurt")) {
