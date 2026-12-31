@@ -1,5 +1,7 @@
 import { harmBy } from "./candles/candles"
+import { byBoldness } from "./climb"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 
 /** An easier way, for those who want one. It can change in the middle of a run. */
 export type Help = Readonly<{
@@ -11,9 +13,21 @@ export type Help = Readonly<{
 
 export const NO_HELP: Help = { harm: 1, pace: 1 }
 
+/** So many times as much all hurts in the last rooms before the boss. */
+const BOLD_HARM = 1.6
+
+/** How much more all hurts by the rage of a boss that is there. */
+const furyIn = ({ rooms, at }: Run): number =>
+  Math.max(1, ...rooms[at].foes.map((foe) => kindOf(foe.kind).fury?.(foe) ?? 1))
+
 /** What a hit of this much takes from the hero. It is never nothing. */
-export const harmOf = ({ help, candles }: Run, damage: number): number =>
-  Math.ceil(damage * help.harm * harmBy(candles.lit.length))
+export const harmOf = (run: Run, damage: number): number => {
+  const { help, candles } = run
+  const { boldness } = run.rooms[run.at]
+  const bold = byBoldness(boldness, 1, BOLD_HARM)
+  const harder = harmBy(candles.lit.length) * furyIn(run) * bold
+  return Math.ceil(damage * help.harm * harder)
+}
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count

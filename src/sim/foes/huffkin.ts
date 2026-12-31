@@ -5,6 +5,7 @@ import type { Run } from "@/src/sim/state"
 import {
   counterOf,
   fallOut,
+  furyOf,
   gather,
   hopOver,
   goTo,
@@ -249,6 +250,7 @@ export const huffkin: FoeKind = {
   // He falls by himself, so that he can hop up through the balconies.
   flies: true,
   pace: paceOf,
+  fury: furyOf,
   isHarmless,
   yields,
   counter: counterOf(isAnswer),

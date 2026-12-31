@@ -11,6 +11,8 @@ type Phase = Readonly<{
   from: number
   /** Her wind-ups are this much of what they are at first. */
   pace: number
+  /** All hurts so many times as much. */
+  fury: number
   idleSteps: number
   /** What is new. It comes first, and by itself. */
   fresh: readonly string[]
@@ -44,6 +46,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
+    fury: 1.2,
     idleSteps: 18,
     fresh: ["swoop", "pillows", "quills", "tuck"],
     attacks: ["swoop", "pillows", "quills", "tuck"],
@@ -57,6 +60,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.67,
     pace: 0.9,
+    fury: 1.5,
     idleSteps: 12,
     fresh: ["hem", "honk"],
     attacks: ["hem", "honk", "quills", "tuck", "pillows"],
@@ -74,6 +78,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.82,
+    fury: 1.9,
     idleSteps: 10,
     fresh: ["leak", "moult"],
     attacks: ["leak", "moult", "honk", "hem", "tuck"],
@@ -88,6 +93,7 @@ const PHASES: readonly Phase[] = [
 ]
 
 const paceOf = ({ cracks }: Foe) => PHASES[cracks].pace
+const furyOf = ({ cracks }: Foe) => PHASES[cracks].fury
 
 /** Nothing can hurt her now, nor in the next step. */
 const keepSafe = (foe: Foe) => {
@@ -198,6 +204,7 @@ export const eiderdowager: FoeKind = {
   isBoss: true,
   flies: true,
   pace: paceOf,
+  fury: furyOf,
   parts: headOf,
   isHarmless: ({ mood }) => mood !== "strike",
   feels: feel,

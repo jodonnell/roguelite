@@ -171,6 +171,8 @@ export type FoeKind = Readonly<{
    * themselves is a "find".
    */
   yields?: (foe: Foe, kind: BlowKind) => number
+  /** How many times as much all hurts by now while it is there. Once, if nothing is said. */
+  fury?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
