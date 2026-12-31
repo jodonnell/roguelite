@@ -1,6 +1,6 @@
 import { boxOf } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import {
@@ -67,9 +67,8 @@ const fly = (run: Run, frame: Conjured): boolean => {
     hold(run, frame, foe)
     return true
   }
-  const column = Math.floor(frame.x / CELL)
-  const row = Math.floor((frame.y - frame.height / 2) / CELL)
-  const isInWall = cellAt(run.rooms[run.at].grid, column, row) === "solid"
+  const { grid } = run.rooms[run.at]
+  const isInWall = isStoneAt(grid, frame.x, frame.y - frame.height / 2)
   if (frame.age < LASTS && !isInWall) return true
   tell(run, frame, "ended")
   return false

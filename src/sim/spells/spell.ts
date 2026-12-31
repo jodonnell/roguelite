@@ -6,7 +6,7 @@ import {
   overlaps,
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { boxesOf } from "@/src/sim/stepFoes"
@@ -146,20 +146,21 @@ export const foeById = (run: Run, id: number | null): Foe | undefined =>
 export const awayFrom = (x: number, other: number): Direction =>
   other < x ? -1 : 1
 
-/** Whether nothing solid is in a box. */
-export const isFree = (grid: Grid, { left, right, top, bottom }: Box) => {
-  const last = (to: number) => Math.ceil(to / CELL) - 1
-  for (let row = Math.floor(top / CELL); row <= last(bottom); row += 1) {
-    for (
-      let column = Math.floor(left / CELL);
-      column <= last(right);
-      column += 1
-    ) {
-      if (cellAt(grid, column, row) === "solid") return false
-    }
-  }
-  return true
+/** Stone is looked for in a box at points no farther apart than this. */
+const LOOKS_EVERY = CELL / 4
+
+/** Points from one end to the other, and none of them quite at an end. */
+const pointsIn = (from: number, to: number): number[] => {
+  const count = Math.ceil((to - from) / LOOKS_EVERY)
+  const step = (to - from - 0.02) / count
+  return Array.from({ length: count + 1 }, (_, i) => from + 0.01 + i * step)
 }
+
+/** Whether no stone is in a box, slopes and slanting ceilings included. */
+export const isFree = (grid: Grid, { left, right, top, bottom }: Box) =>
+  pointsIn(top, bottom).every((y) =>
+    pointsIn(left, right).every((x) => !isStoneAt(grid, x, y)),
+  )
 
 /** Where the arrows point, or ahead: 0 is right, and it turns by way of down. */
 export const aimOf = ({ hero: { held, facing } }: Run): number => {

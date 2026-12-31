@@ -1,6 +1,7 @@
 import { type Box, boxOf, moveBody, overlaps } from "@/src/sim/body"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import {
@@ -31,6 +32,24 @@ const FLUNG_STEPS = 56
 const TOO_HEAVY = 5
 /** How much higher it throws a hero than a foe does. */
 const TRAMPOLINE = 1.4
+
+/** A step ahead, along the ground there is or off its edge. Else at the feet. */
+const placeFor = (run: Run) => {
+  const { grid } = run.rooms[run.at]
+  const { x, y, facing } = run.hero
+  const ahead = x + facing * AHEAD
+  // All of it has to be on the slope, and not only its middle.
+  const edge = walkTo(grid, { x, y }, ahead + (facing * WIDTH) / 2)
+  const ground = edge === null ? null : walkTo(grid, { x, y }, ahead)
+  if (ground !== null) return { x: ahead, y: ground }
+  const box: Box = {
+    left: ahead - WIDTH / 2,
+    right: ahead + WIDTH / 2,
+    top: y - HEIGHT,
+    bottom: y,
+  }
+  return { x: isFree(grid, box) ? ahead : x, y }
+}
 
 const fling = (run: Run, cabbage: Conjured) => {
   const box = boxOf(cabbage)
@@ -66,19 +85,11 @@ export const springCabbage: Spell = {
   cost: 110,
   cast(run) {
     run.conjured = run.conjured.filter(({ spell }) => spell !== "springCabbage")
-    const { x, y, facing } = run.hero
-    const ahead = x + facing * AHEAD
-    const place: Box = {
-      left: ahead - WIDTH / 2,
-      right: ahead + WIDTH / 2,
-      top: y - HEIGHT,
-      bottom: y,
-    }
+    const place = placeFor(run)
     conjure(run, {
       spell: "springCabbage",
       look: "sprout",
-      x: isFree(run.rooms[run.at].grid, place) ? ahead : x,
-      y,
+      ...place,
       width: WIDTH,
       height: HEIGHT,
     })

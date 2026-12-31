@@ -119,6 +119,8 @@ const emblem: Glass = [...shocked, ...foam, ...tub].map(
 )
 
 const BUBBLES = 5
+/** How much of a slope is seen in how it stands. */
+const LEANS = 0.6
 
 export const somebodysBathtub: SpellLook = {
   emblem,
@@ -144,7 +146,7 @@ export const somebodysBathtub: SpellLook = {
     let last = 0
     return {
       view,
-      draw({ look, vx, y, way }, time) {
+      draw({ look, vx, y, way, isGrounded, tilt }, time) {
         const isFalling = look === "falling"
         const isSliding = Math.abs(vx) > 2
         shadow.clear()
@@ -159,7 +161,9 @@ export const somebodysBathtub: SpellLook = {
         calm.visible = !isFalling && !isSliding
         wide.visible = !calm.visible
         const landing = look === "standing" ? 1 - popIn(time, 12) : 0
-        const wanted = isSliding ? Math.sin(time * 0.7) * 0.05 - vx * 0.004 : 0
+        const shaking = isSliding ? Math.sin(time * 0.7) * 0.05 - vx * 0.004 : 0
+        // It leans into a slope, but stays where it can be hit.
+        const wanted = shaking - (isGrounded ? Math.atan(tilt) * LEANS : 0)
         turn += (wanted - turn) * Math.min(1, 0.3 * Math.max(0, time - last))
         last = time
         inner.rotation = isFalling ? Math.sin(time * 0.4) * 0.09 : turn

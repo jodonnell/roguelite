@@ -1,6 +1,8 @@
 import { boxOf, type Direction, moveBody, overlaps } from "@/src/sim/body"
+import { slantsIn } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { swingBox } from "@/src/sim/strike"
 import {
@@ -44,14 +46,21 @@ const placeFor = (run: Run) => {
     top: y - HEIGHT,
     bottom: y,
   })
+  /** On a slope, what is higher there than the ground at the middle of the tub. */
+  const over = slantsIn(grid).slopes ? WIDTH / 2 : 0
   let x = hero.x
+  let y = hero.y - over
+  let way = hero.y
   for (let ahead = -AHEAD; ahead <= AHEAD; ahead += 10) {
     const place = hero.x + hero.facing * ahead
-    if (isFree(grid, boxAt(place, hero.y))) x = place
+    const ground = walkTo(grid, hero, place) ?? hero.y
+    if (!isFree(grid, boxAt(place, ground - over))) continue
+    x = place
+    y = ground - over
+    way = ground
   }
-  let y = hero.y
   while (hero.y - y < ABOVE && isFree(grid, boxAt(x, y - 10))) y -= 10
-  return { x, y }
+  return { x, y, way }
 }
 
 const hitAll = (run: Run, tub: Conjured, damage: number, way?: Direction) => {
@@ -108,8 +117,8 @@ export const somebodysBathtub: Spell = {
     const spell = "somebodysBathtub"
     const place = placeFor(run)
     const size = { width: WIDTH, height: HEIGHT }
-    // It falls past all platforms down to where the hero stands.
-    conjure(run, { spell, look: "falling", ...place, ...size, way: run.hero.y })
+    // It falls past all platforms down to the ground that the hero stands on.
+    conjure(run, { spell, look: "falling", ...place, ...size })
     return true
   },
   step(run, thing) {
