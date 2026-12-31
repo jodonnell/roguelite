@@ -99,20 +99,14 @@ const penny = (cut: Cutter, x: number, y: number, i: number) => {
 
 /** The hill of money. What is seen of it is where one can stand. */
 const hill = (cut: Cutter) => {
-  cut(
-    cells([
-      11, 16, 11, 12, 12, 12, 12, 11, 13, 11, 13, 10, 14, 10, 14, 9, 18, 9, 18,
-      10, 19, 10, 19, 11, 20, 11, 20, 12, 21, 12, 21, 16,
-    ]),
-    {
-      colors: ["#7a5528", "#87602a", "#6c4a2a"],
-      light: 0.4,
-      unlit: 0.72,
-      cut: shards(46, 8),
-      lead: 5,
-    },
-  )
-  const steps = [14, 13, 12, 11, 11, 11, 11]
+  cut(cells([10, 16, 10, 12, 11, 12, 14, 9, 18, 9, 21, 12, 22, 12, 22, 16]), {
+    colors: ["#7a5528", "#87602a", "#6c4a2a"],
+    light: 0.4,
+    unlit: 0.72,
+    cut: shards(46, 8),
+    lead: 5,
+  })
+  const steps = [13.6, 12.6, 11.6, 10, 10, 10, 10]
   let i = 0
   for (let row = 6; row >= 0; row -= 1) {
     const from = steps[row] + 0.45
