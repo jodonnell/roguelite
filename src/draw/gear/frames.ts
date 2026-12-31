@@ -26,6 +26,9 @@ const petals = (count: number, far: number, size: number, colors: string[]) =>
     )
   })
 
+/** Cut where two spikes meet, as a joint in a tip fills it with lead. */
+const spikes = (count: number) => fan(0, 0, count, [1])
+
 const hoop = (colors: string[], rays: number, light = 1.15) =>
   pane(ellipse(0, 0, 118), colors, { cut: fan(0, 0, rays), light, outer: 7 })
 
@@ -45,7 +48,7 @@ export const frames: readonly Glass[] = [
   [
     pane(starOf(0, 0, 146, 108, 8), ["#c48cff", "#a65ff2"], {
       isSharp: true,
-      cut: fan(0, 0, 16),
+      cut: spikes(8),
       light: 1.35,
       outer: 7,
     }),
@@ -55,9 +58,9 @@ export const frames: readonly Glass[] = [
   [
     pane(starOf(0, 0, 150, 104, 12), ["#c4f4ff", "#fff0b8", "#ffd0f2"], {
       isSharp: true,
-      cut: fan(0, 0, 24),
+      cut: spikes(12),
       light: 1.6,
-      outer: 6,
+      outer: 5,
     }),
     hoop(["#ffffff", "#e4f6ff", "#fff6d8"], 24, 1.5),
     back,
