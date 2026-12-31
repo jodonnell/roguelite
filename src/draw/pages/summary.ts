@@ -126,7 +126,8 @@ const createEnd = (by: Feller | null, says: string) => {
   const line = say(says, 0, 0, {
     size: 27,
     color: CREAM,
-    wrap: FELLED_WIDE,
+    // Without a picture beside it there is more room.
+    wrap: by ? FELLED_WIDE : WIDE,
     isBare: true,
   })
   const view = new Container({ y: 153 })
