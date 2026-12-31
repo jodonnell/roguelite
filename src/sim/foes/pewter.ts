@@ -111,8 +111,9 @@ export const pewter: FoeKind = {
   weight: 2.2,
   touch: 16,
   gold: 13,
-  // One that makes heroes jump, and one that makes it hurry.
-  goesWith: ["puddlewick", "leaflet"],
+  // One that makes heroes jump, and one that comes from above. Burning wax would
+  // leave no place to stand behind it.
+  goesWith: ["candleback", "leaflet"],
   isHarmless: ({ mood }) => mood === "windup" || mood === "rest",
   guards(foe, { hero }, direction) {
     if (foe.mood === "rest") return false
