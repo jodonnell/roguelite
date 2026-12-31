@@ -19,6 +19,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createGlow, type Glow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
+import { createPacked } from "./packed"
 import { sketchPlate } from "./sketch"
 import { openStorage } from "@/src/session/storage"
 
@@ -58,6 +59,7 @@ export const createSurface = (name: PlateName): Surface => {
   const filter = createGlassFilter()
   let glow: Glow | null = null
   let maps: TextureSource[] = []
+  let packed: ReturnType<typeof createPacked> | null = null
   let isAway = false
   let time = 0
   let appeared = 0
@@ -93,17 +95,27 @@ export const createSurface = (name: PlateName): Surface => {
       glow = createGlow(painted)
       const sources = createRoomSources(painted)
       maps = Object.values(sources)
-      // It is sent as soon as it may be seen.
+      packed = createPacked(maps)
+      // It is there as soon as it may be seen.
       isAway = true
+      void packed.rest()
       filter.showRoom(sources)
       filter.setSun(painted.sun.x, painted.sun.y)
-      glass.visible = true
     },
     rest(isResting) {
-      if (isResting === isAway || !areSent(maps)) return
+      if (!packed || isResting === isAway || !areSent(maps)) return
       isAway = isResting
-      if (isResting) for (const map of maps) map.unload()
-      else sendSoon(maps)
+      if (isResting) {
+        glass.visible = false
+        for (const map of maps) map.unload()
+        void packed.rest()
+        return
+      }
+      void packed.wake().then((isThere) => {
+        if (!isThere) return
+        glass.visible = true
+        sendSoon(maps)
+      })
     },
     draw(seconds, shown, lights) {
       time += seconds
