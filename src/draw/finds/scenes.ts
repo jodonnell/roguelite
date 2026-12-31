@@ -35,6 +35,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
   },
+  clingingDough: {
+    foes: [{ away: 4, isAwake: true }, { away: 7 }],
+    beats: [[16], [2, "spell"], [70], [14, "attack"], [80]],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
@@ -137,6 +141,16 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 0.9 }, { away: -1.6, kind: "puddlewick" }],
     beats: [[30], [2, "right", "dash"], [130]],
   },
+  runawaySails: {
+    foes: [{ away: 2.4 }, { away: 5, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [100, "spell"],
+      [60, "spell", "right"],
+      [30, "spell", "up"],
+      [90],
+    ],
+  },
   sockThunder: {
     foes: [{ away: -1.8 }, { away: 1.8 }, { away: 3.8, kind: "puddlewick" }],
     beats: [[20], [16, "jump"], [4], [50, "down", "attack"], [60]],
@@ -149,5 +163,9 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  wrongMill: {
+    foes: [{ away: 4 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[16], [2, "spell"], [120]],
   },
 }

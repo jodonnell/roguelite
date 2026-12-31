@@ -38,6 +38,10 @@ export type Cloud = Body & {
   fuse: number | null
   /** A full blow has lit it, so it goes up harder and further. */
   isGreat: boolean
+  /** The foe that it sticks to, by number, if a find has it stick. */
+  on: number | null
+  /** For how many steps it has tickled somebody's nose, if there is pepper in it. */
+  tickled: number
 }
 
 /** How many handfuls he can have on him. */
@@ -91,6 +95,8 @@ export const createCloud = (
   age: 0,
   fuse: null,
   isGreat: false,
+  on: null,
+  tickled: 0,
 })
 
 const farFrom = ({ x, y }: Place, box: Box) =>
@@ -162,6 +168,10 @@ const light = (run: Run, cloud: Cloud, fuse: number, isGreat = false) => {
   }
   cloud.fuse = Math.min(cloud.fuse ?? fuse, fuse)
 }
+
+/** Sets off this one alone. */
+export const lightCloud = (run: Run, cloud: Cloud) =>
+  light(run, cloud, FUSE_STEPS)
 
 /** Sets off the clouds that sparks fall into here. */
 export const kindle = (

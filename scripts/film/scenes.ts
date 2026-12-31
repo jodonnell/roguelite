@@ -21,6 +21,7 @@ import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
+import { millerScenes } from "./miller"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -391,6 +392,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   ...lordDoorFilms,
+  ...millerScenes,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>
