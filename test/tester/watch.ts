@@ -55,7 +55,11 @@ const isInWall = (body: Body, grid: Grid) => {
 
 /** The first number anywhere in a value that isn't one. */
 const findBadNumber = (value: unknown, path = ""): string | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? null : path
+  if (typeof value === "number") {
+    // Some things never go out by themselves.
+    const isForGood = value === Infinity && path.endsWith(".lasts")
+    return Number.isFinite(value) || isForGood ? null : path
+  }
   if (typeof value !== "object" || value === null) return null
   for (const [key, inner] of Object.entries(value)) {
     const found = findBadNumber(inner, `${path}.${key}`)

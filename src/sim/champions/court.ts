@@ -12,8 +12,10 @@ import { crown } from "./crown"
  * start. One of the foes that are there anyway wears the crown.
  */
 
-/** How often, in percent, for each door between a room and the start. */
+/** How often, in percent, for each screen between a room and the start. */
 const ODDS = [0, 0, 7, 12, 18, 25, 32, 38]
+/** A larger room stands for as many small ones, but for no more than this. */
+const MOST_COUNTED = 2
 /** A champion has less company than others. */
 const MOST_FOES = 5
 const CLEAR_OF_DOORS = 2 * CELL
@@ -53,7 +55,9 @@ export const crownSome = (
   { doors }: Pick<Plan, "doors">,
   away: number,
 ) => {
-  const odds = ODDS[Math.min(away, ODDS.length - 1)]
+  const odds =
+    ODDS[Math.min(away, ODDS.length - 1)] *
+    Math.min(MOST_COUNTED, room.screens.length)
   if (draw(keeper, 100) >= odds) return
   const boxes = doors.map(({ box }) => box)
   const lords = room.foes.flatMap((foe) => crowned(foe, room, boxes) ?? [])

@@ -7,7 +7,8 @@ A clip of the four pairs and a locked room, 18 seconds: [together.mp4](../shots/
 ## Champions
 
 Any of the ten foes can come as one: larger, crowned, with a name and a bar at the top. None is met less than two screens from the
-start; there it is 7 rooms in 100, and 38 from the seventh screen on. A champion has at most four others with it, and leaves 40 to 55 gold
+start; there it is 7 rooms in 100, and 38 from the seventh screen on, and twice that
+in rooms of two screens or more. Every other run meets one. A champion has at most four others with it, and leaves 40 to 55 gold
 and always a cake. No blow breaks off its trick: it has to be answered.
 
 | foe        | champion           | trick                                                | answer                                           |
