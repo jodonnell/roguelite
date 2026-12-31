@@ -39,11 +39,11 @@ import { chase } from "./chase"
 import { candleFilms } from "./candles"
 import { millerScenes } from "./miller"
 import { thornScenes } from "./thorns"
+import { quirkScenes } from "./quirks"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
 import { tollcrabFilms } from "./tollcrabAgain"
-import { quirkScenes } from "./quirks"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
