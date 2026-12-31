@@ -31,11 +31,19 @@ type Screens = Readonly<{
 }>
 
 /** In which order pages are painted. Only the first of a family sees the opening. */
-const plateNames = (hasFamily: boolean): readonly PlateName[] => {
-  const names = Object.keys(plates) as PlateName[]
-  if (!hasFamily) return names
-  return [...names.filter((name) => name !== "opening"), "opening"]
-}
+const plateNames = (hasFamily: boolean): readonly PlateName[] =>
+  (Object.keys(plates) as PlateName[]).filter(
+    (name) => !hasFamily || name !== "opening",
+  )
+
+/** Stands for a page that won't be seen, as its glass would take 55 MB. */
+const createNoPage = (): Page => ({
+  view: new Container(),
+  setPlate() {},
+  rest() {},
+  enter() {},
+  draw() {},
+})
 
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
@@ -87,7 +95,7 @@ const pageOf = (screen: Screen): PageName | null => {
 export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
-    opening: createOpeningPage(hands),
+    opening: hasFamily ? createNoPage() : createOpeningPage(hands),
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands),
     wardrobe: createWardrobePage(hands),
