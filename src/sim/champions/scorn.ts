@@ -6,6 +6,8 @@ import { champions } from "./index"
 
 /** By how many blows in a row a champion lets itself be stopped before it strikes. */
 const PATIENCE = 4
+/** So much of its waiting is over then. */
+const HURRY = 90
 
 /** Whether nothing stops it any more until it has struck. */
 const isFirm = ({ reign }: Foe): boolean => !!reign && reign.scorn >= PATIENCE
@@ -15,8 +17,12 @@ const brace = (foe: Foe, run: Run) => {
   const { kind, x, y, height, reign } = foe
   const champion = champions[kind]
   if (!champion || !reign) return
-  // The others go by what they are up to, and are only no longer stopped.
-  if ("acts" in champion.trick || champion.wants?.(foe, run) === false) return
+  if ("acts" in champion.trick) {
+    // These know themselves what comes next. It comes sooner.
+    if (foe.mood === "idle") foe.moodSteps += HURRY
+    return
+  }
+  if (champion.wants?.(foe, run) === false) return
   run.events.push({ type: "feat", kind, what: "braces", x, y: y - height })
   reign.beat = 0
   foe.attack = TRICK

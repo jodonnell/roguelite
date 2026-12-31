@@ -26,7 +26,7 @@ const GLASS = "#2a1650"
 const OVER = 74
 const TAIL = 20
 /** It keeps clear of the edge, and of the name at the top. */
-const EDGE = { side: 30, top: 150 }
+const EDGE = { side: 30, top: 190 }
 
 const createPlate = (run: Run, foe: Foe) => {
   const text = words(champions[foe.kind]?.greeting ?? "", 0, 0, {
@@ -106,20 +106,22 @@ export const createGreetingView = (): GreetingView => {
       const tall = STAGE_HEIGHT / seen.scale
       const within = (value: number, least: number, most: number) =>
         Math.max(least, Math.min(most, value))
-      const x = within(
-        foe.x,
-        seen.x + half + EDGE.side,
-        seen.x + wide - half - EDGE.side,
-      )
-      const y = within(
-        foe.y - foe.height - OVER,
-        seen.y + high + EDGE.top,
-        seen.y + tall - EDGE.side,
-      )
+      const inX = (x: number) =>
+        within(x, seen.x + half + EDGE.side, seen.x + wide - half - EDGE.side)
+      const inY = (y: number) =>
+        within(
+          y,
+          seen.y + high + EDGE.top / seen.scale,
+          seen.y + tall - EDGE.side,
+        )
       // It follows whoever says it, but not every step of it.
       const pace = age <= 1 ? 1 : 0.12
       const at = shown.view.position
-      at.set(at.x + (x - at.x) * pace, at.y + (y - at.y) * pace)
+      const over = foe.y - foe.height - OVER
+      at.set(
+        inX(at.x + (foe.x - at.x) * pace),
+        inY(at.y + (over - at.y) * pace),
+      )
       const big = Math.min(1, age / COMES_STEPS)
       shown.view.scale.set(1 + 0.3 * (1 - big) * big * 4 * 0.4, big)
       shown.view.alpha = Math.min(1, (STAYS_STEPS - age) / FADES_STEPS)

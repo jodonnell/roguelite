@@ -142,7 +142,7 @@ export const slipsmith: Champion = {
   greeting: "Nothing up my sleeve. Not yet.",
   size: 1.7,
   crown: 16,
-  health: 6.6,
+  health: 9,
   chances: 6,
   gold: 60,
   traits: {

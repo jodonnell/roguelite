@@ -12,14 +12,15 @@ import { meet } from "./arena"
 const STEADY_WEIGHT = 5
 /** As fast as anybody can hit. */
 const BETWEEN = 14
-const MANY = 12
+const MANY = 8
 
-/** The others are out of reach, or guard themselves, or go by what they are up to. */
+/** The others are out of reach, or guard themselves. */
 const light = (Object.keys(champions) as FoeName[]).filter(
   (kind) =>
     kindOf(kind).weight < STEADY_WEIGHT &&
     kind !== "buttress" &&
-    !("acts" in (champions[kind]?.trick ?? {})),
+    kind !== "dandelord" &&
+    kind !== "lonesole",
 )
 
 describe.each(light)("the great %s", (kind) => {
@@ -65,6 +66,7 @@ describe("a champion that has had enough", () => {
       })
     }
     expect(told).toEqual(["braces"])
+    playUntil(run, () => foe.mood === "rest")
     expect(foe.reign?.scorn).toBe(0)
   })
 })

@@ -22,7 +22,7 @@ export const leaflet: Champion = {
   greeting: "Everybody quotes me.",
   size: 1.6,
   crown: 28,
-  health: 11,
+  health: 14,
   chances: 3,
   gold: 40,
   wants({ reign }, run) {
