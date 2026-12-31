@@ -55,7 +55,11 @@ const isInWall = (body: Body, grid: Grid) => {
 
 /** The first number anywhere in a value that isn't one. */
 const findBadNumber = (value: unknown, path = ""): string | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? null : path
+  // What burns until something puts it out lasts for ever.
+  const isEndless = value === Infinity && path.endsWith(".lasts")
+  if (typeof value === "number") {
+    return Number.isFinite(value) || isEndless ? null : path
+  }
   if (typeof value !== "object" || value === null) return null
   for (const [key, inner] of Object.entries(value)) {
     const found = findBadNumber(inner, `${path}.${key}`)
@@ -163,6 +167,8 @@ export const watch = (run: Run) => {
     let least = health - (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
+      // The crown leaves only half of all health.
+      if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "find" && event.find === "spareTomorrow") {

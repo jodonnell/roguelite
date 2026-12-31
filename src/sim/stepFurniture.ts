@@ -29,6 +29,9 @@ const ledgesOf = (run: Run): Held[] =>
     ),
   )
 
+/** How low it was a step ago or is now: one that rises takes up who is over it. */
+const lowest = ({ y, piece }: Held) => y + Math.max(0, piece.wasY - piece.y)
+
 const isOver = ({ hero }: Run, { left, right }: Ledge) =>
   hero.x + hero.width / 2 > left && hero.x - hero.width / 2 < right
 
@@ -76,7 +79,7 @@ export const holdOnLedges = (
     .filter(
       (ledge) =>
         hero.vy >= 0 &&
-        hero.wasY <= ledge.y + TINY &&
+        hero.wasY <= lowest(ledge) + TINY &&
         hero.y >= ledge.y &&
         isOver(run, ledge),
     )
