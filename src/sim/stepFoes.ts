@@ -78,6 +78,8 @@ export const createFoe = (
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
     oilSteps: 0,
+    alight: 0,
+    isInked: false,
     isWarded: false,
     purse: 0,
     isPicked: false,
