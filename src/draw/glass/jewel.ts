@@ -40,6 +40,8 @@ export type Gem = Readonly<{
   shine?: number
   /** How much it glows into what is around it. */
   glow?: number
+  /** Where a star of light flashes on it now and then. */
+  spark?: readonly [x: number, y: number]
   /** Whether its own cuts are gold wire, or just dark. */
   isPlain?: boolean
 }>
@@ -53,6 +55,10 @@ export const gem = (
 
 export const isJewel = (glass: Glass) =>
   glass.some((shape) => shape.gem !== undefined)
+
+/** Where stars of light flash on a piece of glass. */
+export const sparksOf = (glass: Glass) =>
+  glass.flatMap((shape) => (shape.gem?.spark ? [shape.gem.spark] : []))
 
 /** How many ways glints are sorted by. */
 export const GLINT_WAYS = 3

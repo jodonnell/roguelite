@@ -75,6 +75,27 @@ const SWAY = 0.75
 const PER_PIXEL = 0.017
 const PER_MS = 0.0011
 
+/** How large a star is painted, and how large it is at most. */
+const STAR = 32
+const STAR_SIZE = 46
+let star: Texture | null = null
+/** Four thin points of light. As it isn't solid, it is added to the stone. */
+const starOf = () => {
+  if (star) return star
+  const resource = new Uint8Array(STAR * STAR * 4)
+  for (let i = 0; i < STAR * STAR; i += 1) {
+    const x = Math.abs(((i % STAR) + 0.5) / STAR - 0.5) * 2
+    const y = Math.abs((Math.floor(i / STAR) + 0.5) / STAR - 0.5) * 2
+    const arms = Math.max(0, 1 - x - y * 9) + Math.max(0, 1 - y - x * 9)
+    const core = Math.max(0, 1 - Math.hypot(x, y) * 3.2)
+    resource.fill(255 * Math.min(1, arms + core), i * 4, i * 4 + 3)
+  }
+  star = new Texture({ source: sourceOf(resource, STAR, STAR) })
+  return star
+}
+/** Of the time, a star is seen this seldom. */
+const RARE = 0.93
+
 /**
  * Lets light wander over a picture of stones. It always comes from the same side
  * of the room, whichever way a figure faces, and runs over it as it moves.
@@ -83,6 +104,7 @@ export const addLights = (
   view: Container,
   picture: Container,
   { glints, glow, left, top }: Lights,
+  sparks: readonly (readonly [number, number])[],
 ) => {
   const spill = new Sprite({ texture: glow, x: left, y: top })
   view.addChildAt(spill, 0)
@@ -90,6 +112,12 @@ export const addLights = (
     (texture) => new Sprite({ texture, x: picture.x, y: picture.y }),
   )
   sprites.forEach((sprite, i) => view.addChildAt(sprite, 2 + i))
+  const stars = sparks.map(([x, y]) => {
+    const flash = new Sprite({ texture: starOf(), anchor: 0.5, x, y })
+    // Over the picture and its glints, and under all that is fastened to it.
+    view.addChildAt(flash, 2 + sprites.length)
+    return flash
+  })
   const ways = sprites.map((_, i) => [Math.cos(wayOf(i)), Math.sin(wayOf(i))])
   view.onRender = () => {
     const { a, b, c, d, tx, ty } = view.worldTransform
@@ -105,6 +133,13 @@ export const addLights = (
     sprites.forEach((sprite, i) => {
       const facing = (x * ways[i][0] + y * ways[i][1]) / long
       sprite.alpha = Math.max(0, facing) ** 1.3
+    })
+    stars.forEach((flash, i) => {
+      const wave = Math.sin(performance.now() * 0.0016 + tx * 0.021 + i * 2.4)
+      const much = Math.max(0, (wave - RARE) / (1 - RARE))
+      flash.visible = much > 0
+      flash.setSize(STAR_SIZE * (0.4 + 0.6 * much))
+      flash.alpha = much
     })
   }
 }

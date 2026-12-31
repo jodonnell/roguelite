@@ -19,7 +19,7 @@ import {
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { addLights, type Lights, texturesOf } from "./glints"
-import { isJewel, paintJewel } from "./jewel"
+import { isJewel, paintJewel, sparksOf } from "./jewel"
 import { createSketch } from "./sketch"
 
 type Textures = Readonly<{
@@ -112,7 +112,9 @@ const createGlassView = (
     }
     turnTo(isGlaring)
     view.addChildAt(picture, 0)
-    if (textures.lights && !isBent) addLights(view, picture, textures.lights)
+    if (textures.lights && !isBent) {
+      addLights(view, picture, textures.lights, sparksOf(glass))
+    }
   })
   return {
     view,
