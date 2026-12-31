@@ -1,24 +1,23 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
-import {
-  featherOf,
-  GO_PLACE,
-  placeOfFeather,
-  TAIL,
-} from "@/src/session/feathers"
+import { GO_PLACE, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
-import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
+import { costOf, dearerBy, type Legacy, ownedBeside } from "@/src/sim/legacy"
 import { hasGate } from "@/src/sim/gate"
 import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { heroOf } from "@/src/sim/upgrades/tree"
-import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import { branchOf, heroOf, PLUMES } from "@/src/sim/upgrades/tree"
+import type { Plume, Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
+import { arch } from "@/src/draw/glass/shapes"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
-import { emblemOf } from "@/src/draw/upgrades"
-import { type Atlas, SHADE } from "./atlas"
+import { BRANCH_COLORS } from "@/src/draw/upgrades/colors"
+import { createPicture, SHADE } from "@/src/draw/upgrades/picture"
+import { createHenCamera, onPage, WINDOW } from "./hen/camera"
+import { EYE_REACH, type Feather } from "./hen/feather"
+import { createTail } from "./hen/tail"
 import { createHints } from "./keys"
 import { hintOf } from "./needs"
 import { oddnessOf } from "./oddness"
@@ -42,107 +41,29 @@ type Choice = Extract<Screen, { name: "upgrades" }>["chosen"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const PANEL = { x: 1640, width: 380 }
-const EYE_REACH = 68
 /**
  * A mouse has to stay on a feather for so long to choose it. The way to what the
  * panel says goes over other feathers.
  */
 const POINTING_SECONDS = 0.09
-/** After this time, one that has opened shows itself. */
-const OPENING_SECONDS = 0.7
 /** How long the light of a purchase takes to go. */
 const FLARE_SECONDS = 0.9
 /** Splinters fall through the page without landing. */
 const OPEN = [["empty"]] as const
 
-const placeOf = (name: UpgradeName) => placeOfFeather(featherOf(name))
-
-/** What the next level costs, below the eye of its feather. */
-const createTag = (name: UpgradeName) => {
-  const { x, y } = placeOf(name)
-  const plate = new Graphics()
-  const price = say("", 0, 0, { size: 25, isBare: true })
-  const view = new Container({ x, y: y + 84, children: [plate, price] })
-  const spring = createSpring(1, { stiffness: 0.2, damping: 0.74 })
-  let drawn = ""
-  return {
-    view,
-    kick: () => spring.kick(0.16),
-    step: () => view.scale.set(spring.step(1)),
-    draw(legacy: Legacy) {
-      const cost = costOf(legacy, name)
-      const canPay = cost !== null && cost <= legacy.gold
-      const isClosed = !isOpen(legacy, name)
-      const now = `${cost} ${canPay} ${isClosed}`
-      if (now === drawn) return
-      drawn = now
-      plate.clear()
-      price.text = cost === null ? "" : String(cost)
-      if (isClosed) return
-      if (cost === null) {
-        const star = Array.from({ length: 10 }, (_, i) => {
-          const far = i % 2 ? 6.5 : 15
-          const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
-          return [Math.cos(turn) * far, Math.sin(turn) * far]
-        }).flat()
-        plate
-          .poly(star)
-          .fill("#ffe27a")
-          .stroke({ color: INK, width: 4, join: "round", alignment: 0 })
-        return
-      }
-      const half = Math.max(29, price.width / 2 + 13)
-      plate.roundRect(-half, -17, half * 2, 34, 10).fill(INK)
-      plate
-        .roundRect(-half + 3, -14, half * 2 - 6, 28, 7)
-        .fill(canPay ? "#ffc93c" : "#34346e")
-      if (canPay)
-        plate.roundRect(-half + 6, -12, half * 2 - 12, 9, 4).fill("#ffe48c")
-      price.style.fill = canPay ? INK : "#a3a3d2"
-    },
-  }
-}
-
-/** Lies over the picture of an upgrade that is closed, so that it is only a shape. */
-const createVeil = (name: UpgradeName) => {
-  const { x, y } = placeOf(name)
-  const dark = new Graphics().circle(0, 0, EYE_REACH + 1)
-  dark.fill({ color: "#0e0b24", alpha: 0.6 })
-  // It stands where the price will be.
-  const sign = say("?", 0, 86, { size: 40, color: "#a3a3e2" })
-  const view = new Container({ x, y, children: [dark, sign], visible: false })
-  let isClosed: boolean | null = null
-  let waited = 0
-  return {
-    view,
-    kick: () => {
-      sign.scale.set(1.35)
-    },
-    /** Tells whether it breaks just now. */
-    draw(legacy: Legacy, seconds: number): boolean {
-      const isNow = !isOpen(legacy, name)
-      isClosed ??= isNow
-      sign.scale.set(1 + (sign.scale.x - 1) * Math.exp(-seconds * 9))
-      // What opened while the family was away breaks when they can see it.
-      waited = isClosed && !isNow ? waited + seconds : 0
-      const isBreaking = waited > OPENING_SECONDS
-      if (isBreaking || isNow) isClosed = isNow
-      view.visible = isClosed
-      return isBreaking
-    },
-  }
-}
-
 /** The hen's tail, where the gold of those who fell goes. */
-export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
+export const createUpgradesPage = (hands: Hands): Page => {
   const surface = createSurface("upgrades")
   const purse = createPurse(PANEL.x, 76, 58)
-  const tags = new Map(names.map((name) => [name, createTag(name)]))
-  const veils = new Map(names.map((name) => [name, createVeil(name)]))
   const ring = new Graphics()
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
   const shards = createShards()
+  const tail = createTail(shards)
+  const camera = createHenCamera()
+  /** Behind what is chosen, which alone has a glow. */
+  const glowing = new Graphics()
+  glowing.blendMode = "add"
   /** The light that comes in through a feather as it is paid for. */
   const rays = new Graphics()
   rays.blendMode = "add"
@@ -152,27 +73,44 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   })
   const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
   const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
-  const buyHint = createHints(PANEL.x, 756)
+  const buyHint = createHints(PANEL.x, 770)
   buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
   buyHint.view.cursor = "pointer"
   buyHint.view.on("pointertap", () => hands.press("confirm"))
-  const hints = createHints(700, 1006, 25, (deed) => {
-    if (deed === "straight") hands.press("spell")
-  })
-  const content = new Container({
+  // In the corners beside the window, where nothing else is.
+  const lookHint = createHints(178, 52, 25)
+  const straightHint = createHints(1262, 52, 25, () => hands.press("spell"))
+  /** Where she is. It is seen through the window, and moves behind it. */
+  const targets = new Container()
+  const world = new Container({
     children: [
-      ...[...veils.values()].map(({ view }) => view),
+      tail.back,
+      glowing,
+      tail.front,
       rays,
       ring,
-      ...[...tags.values()].map(({ view }) => view),
+      shards.view,
+      targets,
+    ],
+  })
+  const { x: middle, foot, width, height } = WINDOW
+  const outline = [...arch(middle, foot, width, height)]
+  const opening = new Graphics().poly(outline).fill("#ffffff")
+  const land = new Container({ children: [opening, world], mask: opening })
+  const edge = new Graphics().poly(outline)
+  edge.stroke({ color: INK, width: 9, join: "round" })
+  const content = new Container({
+    children: [
+      land,
+      edge,
       panel,
       doorName,
       setsOut,
       goHint.view,
       buyHint.view,
-      hints.view,
+      lookHint.view,
+      straightHint.view,
       purse.view,
-      shards.view,
     ],
   })
   const view = new Container({ children: [surface.view, content] })
@@ -188,32 +126,21 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   let levels: Legacy["levels"] = {}
   let refusals = 0
   let time = 0
+  let glowColor = ""
+  /** The feather that was chosen last. */
+  let last: UpgradeName | null = null
   let flare: { x: number; y: number; age: number; big: number } | null = null
   const stepsIn = createSteps()
-  const springs = [GO_PLACE.x, GO_PLACE.y].map((start) =>
+  const springs = [TAIL.x, TAIL.y].map((start) =>
     createSpring(start, { stiffness: 0.3, damping: 0.62 }),
   )
 
   /** What the mouse is on, and for how long. */
   let pointed: { choice: Choice; seconds: number } | null = null
 
-  for (const choice of [...names, "go"] as const) {
-    const { x, y } = choice === "go" ? GO_PLACE : placeOf(choice)
-    const target = new Container({
-      x,
-      y,
-      eventMode: "static",
-      cursor: "pointer",
-    })
-    target.hitArea =
-      choice === "go"
-        ? new Rectangle(-220, -98, 440, 190)
-        : new Rectangle(
-            -EYE_REACH,
-            -EYE_REACH,
-            EYE_REACH * 2,
-            EYE_REACH * 2 + 34,
-          )
+  const listenAt = (choice: Choice, target: Container) => {
+    target.eventMode = "static"
+    target.cursor = "pointer"
     target.on("pointerover", () => {
       pointed = { choice, seconds: 0 }
     })
@@ -224,53 +151,61 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       hands.choose(choice)
       hands.press("confirm")
     })
-    content.addChildAt(target, 0)
   }
+  const door = new Container({ ...GO_PLACE })
+  door.hitArea = new Rectangle(-220, -98, 440, 190)
+  listenAt("go", door)
+  content.addChildAt(door, 0)
+  /** What a mouse can point at, for each feather that has grown. */
+  const pointers = new Map<UpgradeName, Container>()
+  const fitTargets = () => {
+    for (const [name, target] of pointers) {
+      if (tail.feathers.has(name)) continue
+      target.destroy()
+      pointers.delete(name)
+    }
+    for (const [name, { place, size }] of tail.feathers) {
+      if (pointers.has(name)) continue
+      const target = new Container({ ...place })
+      const reach = EYE_REACH * size
+      target.hitArea = new Rectangle(-reach, -reach, reach * 2, reach * 2 + 34)
+      listenAt(name, target)
+      targets.addChild(target)
+      pointers.set(name, target)
+    }
+  }
+  const placeOf = (name: UpgradeName) => tail.feathers.get(name)?.place ?? TAIL
+  const onStage = (place: Readonly<{ x: number; y: number }>) =>
+    onPage(place, camera.now())
 
   const levelOf = (name: UpgradeName) => levels[name] ?? 0
+  /** How much of what has a last level is lit. */
   const shareOf = () => {
-    const most = names.reduce((sum, name) => sum + upgrades[name].levels, 0)
-    return names.reduce((sum, name) => sum + levelOf(name), 0) / most
+    const ending = names.filter(
+      (name) => (upgrades[name] as Upgrade).levels < 99,
+    )
+    const most = ending.reduce((sum, name) => sum + upgrades[name].levels, 0)
+    return ending.reduce((sum, name) => sum + levelOf(name), 0) / most
   }
 
-  /** Lights what has been bought. The light comes from the hen. */
-  const light = (from: { x: number; y: number }, flash = 0) => {
+  /** The sky gets lighter with all that the family owns. The light comes from her. */
+  const light = (place: Readonly<{ x: number; y: number }>, flash = 0) => {
     const glow = surface.glow()
     if (!glow) return
-    const share = shareOf()
-    const way = { from, speed: 1500, flash }
+    const share = Math.sqrt(shareOf())
+    const way = { from: onStage(place), speed: 1500, flash }
     glow.turn("wall", 0.3)
     glow.turn("frame", 0.55 + 0.45 * share, way)
     glow.turn("panel", 0.8)
-    glow.turn("sky", 0.45 + 0.55 * share, way)
-    glow.turn("land", 0.45 + 0.55 * share, way)
-    glow.turn("hen", 0.8 + 0.2 * share, way)
-    glow.turn("buds", 0.3 + 0.6 * share, way)
-    for (const name of names) {
-      const level = levelOf(name)
-      const part = level / upgrades[name].levels
-      glow.turn(`${name} vane`, level ? 0.45 + 0.55 * part : 0, way)
-      glow.turn(`${name} eye`, level ? 0.5 + 0.5 * part : 0, way)
-      glow.turn(`${name} emblem`, level ? 0.8 + 0.2 * part : 0, way)
-      for (let i = 0; i < level; i += 1) glow.turn(`${name} ${i}`, 1, way)
-    }
+    glow.turn("sky", 0.3 + 0.7 * share, way)
   }
 
   const celebrate = (name: UpgradeName) => {
     const at = placeOf(name)
     const isDone = levelOf(name) === upgrades[name].levels
-    light(at, 0.4)
-    const glow = surface.glow()
-    const near = { from: at, speed: 900 }
-    for (const part of ["vane", "eye", "emblem"]) {
-      glow?.flash(`${name} ${part}`, { ...near, flash: 1 })
-    }
-    glow?.flash(`${name} ${levelOf(name) - 1}`, { flash: 1 })
-    for (const group of ["sky", "buds", "hen"]) {
-      glow?.flash(group, { from: at, speed: 1300, flash: isDone ? 0.8 : 0.4 })
-    }
+    light(at, isDone ? 0.8 : 0.4)
     flare = { ...at, age: 0, big: isDone ? 1.5 : 1 }
-    const colors = ["#ffffff", "#ffe27a", ...emblemOf(name).feather]
+    const colors = ["#ffffff", "#ffe27a", ...BRANCH_COLORS[branchOf(name)]]
     shards.star(at, isDone ? 190 : 140)
     shards.burst(at, {
       count: isDone ? 70 : 40,
@@ -279,27 +214,31 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       speed: isDone ? 17 : 13,
       size: 21,
     })
-    tags.get(name)?.kick()
+    tail.feathers.get(name)?.kick()
     fresh = Math.min(fresh, 0.5)
   }
 
-  /** The veil comes off in splinters, and there is light for a moment. */
-  const unveil = (name: UpgradeName) => {
-    const at = placeOf(name)
-    const glow = surface.glow()
-    for (const part of ["vane", "eye", "emblem"]) {
-      glow?.flash(`${name} ${part}`, { from: at, speed: 900, flash: 0.9 })
-    }
-    shards.star(at, 130)
-    shards.burst(at, {
-      count: 34,
-      colors: ["#2a2560", "#4a4490", "#8f8fd0", "#ffffff"],
+  /** A feather springs out of the hen, or what was dark opens: both with splinters. */
+  const herald = ({ name, place, kick }: Feather, what: "grows" | "opens") => {
+    const isOpening = what === "opens"
+    const colors = isOpening
+      ? ["#4a4490", "#8f8fd0", "#ffffff", ...BRANCH_COLORS[branchOf(name)]]
+      : ["#2a2560", "#4a4490", "#8f8fd0"]
+    shards.star(place, isOpening ? 130 : 90)
+    shards.burst(place, {
+      count: isOpening ? 34 : 18,
+      colors,
       vy: -5,
-      speed: 12,
+      speed: isOpening ? 12 : 9,
       size: 22,
     })
-    tags.get(name)?.kick()
-    fresh = 0
+    surface.glow()?.flash("sky", {
+      from: onStage(place),
+      speed: 1300,
+      flash: isOpening ? 0.5 : 0.35,
+    })
+    kick()
+    if (isOpening) fresh = 0
   }
 
   const tell = (game: Game, choice: Choice) => {
@@ -314,8 +253,8 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       cost,
       canPay,
       legacy.gold,
-      atlas.isReady(),
-      veils.get(choice as UpgradeName)?.view.visible,
+      dearerBy(legacy, choice as UpgradeName),
+      choice !== "go" && tail.feathers.get(choice)?.isDark(),
     ])
     if (shown?.key === key) return
     const isOther = !shown?.key.startsWith(
@@ -360,52 +299,67 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     }
     const { name, blurb, brings, levels: most }: Upgrade = upgrades[choice]
     const onlyFor = heroOf(choice)
-    const isClosed = veils.get(choice)?.view.visible
+    const isClosed = tail.feathers.get(choice)?.isDark()
     const level = legacy.levels[choice] ?? 0
-    const picture = atlas.put(panel, choice, x, 324)
-    if (picture && isClosed) picture.tint = SHADE
+    const picture = createPicture(choice, 186)
+    picture.position.set(x, 290)
+    panel.addChild(picture)
+    const branch = onlyFor
+      ? `Only for the ${heroes[onlyFor].name}`
+      : PLUMES[branchOf(choice) as Plume]
+    const [, , branchColor] = BRANCH_COLORS[branchOf(choice)]
+    panel.addChild(
+      fitTo(
+        say(branch, x, 170, { ...bare, size: 27, color: branchColor }),
+        300,
+      ),
+    )
     if (isClosed) {
+      picture.tint = SHADE
       const hint = hintOf(legacy, choice)
       panel.addChild(
-        say("Still in the dark", x, 462, { ...bare, size: 40, color: PALE }),
-        say(hint, x, 590, { ...bare, size: 29, wrap: width - 20 }),
+        say("Still in the dark", x, 440, { ...bare, size: 40, color: PALE }),
+        say(hint, x, 570, { ...bare, size: 29, wrap: width - 20 }),
       )
       return
     }
     panel.addChild(
-      fitTo(say(name, x, 462, { ...bare, size: 44, color: GOLD }), width),
+      fitTo(say(name, x, 424, { ...bare, size: 44, color: GOLD }), width),
     )
-    const pips = new Graphics()
-    for (let i = 0; i < most; i += 1) {
-      const at = x + (i - (most - 1) / 2) * 38
-      pips.poly([at, 498, at + 13, 511, at, 524, at - 13, 511])
-      pips
-        .fill(i < level ? "#ffd24a" : "#3a3a78")
-        .stroke({ color: INK, width: 4, join: "round" })
+    if (most === Infinity) {
+      const often = level === 0 ? "There is no end to it" : `Lit ${level} times`
+      const said = level === 1 ? "Lit once" : often
+      panel.addChild(say(said, x, 472, { ...bare, size: 26, color: SEA }))
+    } else {
+      const pips = new Graphics()
+      for (let i = 0; i < most; i += 1) {
+        const at = x + (i - (most - 1) / 2) * 38
+        pips.poly([at, 459, at + 13, 472, at, 485, at - 13, 472])
+        pips
+          .fill(i < level ? "#ffd24a" : "#3a3a78")
+          .stroke({ color: INK, width: 4, join: "round" })
+      }
+      panel.addChild(pips)
     }
+    const next = Math.min(level, brings.length - 1)
     panel.addChild(
-      pips,
-      say(blurb, x, onlyFor ? 580 : 566, {
+      say(blurb, x, 528, {
         ...bare,
         size: 25,
         color: "#d9d2ee",
         wrap: width - 20,
       }),
       // What is to be had for the price, or was last.
-      say(brings[Math.min(level, most - 1)], x, 640, {
+      say(brings[next], x, 610, {
         ...bare,
         size: 27,
         color: cost === null ? CREAM : GOLD,
         wrap: width - 16,
       }),
     )
-    if (onlyFor) {
-      const text = `Only for the ${heroes[onlyFor].name}`
-      panel.addChild(say(text, x, 542, { ...bare, size: 21, color: SEA }))
-    }
     if (cost === null) {
       panel.addChild(
-        say("Complete, for good", x, 704, { ...bare, size: 32, color: SEA }),
+        say("Complete, for good", x, 716, { ...bare, size: 32, color: SEA }),
       )
       return
     }
@@ -418,12 +372,28 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     const coin = new Graphics()
     drawCoin(coin, 0, 2, 22)
     const long = 56 + price.width
-    coin.position.set(x - long / 2 + 22, 696)
-    price.position.set(x - long / 2 + 56, 696)
+    coin.position.set(x - long / 2 + 22, 688)
+    price.position.set(x - long / 2 + 56, 688)
     panel.addChild(coin, price)
+    const owned = ownedBeside(legacy, choice)
+    if (owned > 0) {
+      const more = Math.round(dearerBy(legacy, choice) * 100)
+      const text = `${more}% dearer for ${owned} that you own`
+      panel.addChild(say(text, x, 728, { ...bare, size: 22, color: PALE }))
+    }
     if (!canPay) {
       const text = `${cost - legacy.gold} more gold needed`
-      panel.addChild(say(text, x, 754, { ...bare, size: 26, color: PALE }))
+      panel.addChild(say(text, x, 768, { ...bare, size: 26, color: ROSE }))
+    }
+  }
+
+  const drawGlow = (name: UpgradeName) => {
+    const [, color] = BRANCH_COLORS[branchOf(name)]
+    if (color === glowColor) return
+    glowColor = color
+    glowing.clear()
+    for (let reach = 164; reach > 66; reach -= 7) {
+      glowing.circle(0, 0, reach).fill({ color, alpha: 0.055 })
     }
   }
 
@@ -462,14 +432,14 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     if (flare) {
       const left = 1 - flare.age / FLARE_SECONDS
       lights.push({
-        x: flare.x,
-        y: flare.y,
+        ...onStage(flare),
         reach: (300 + 700 * (1 - left)) * flare.big,
         color: [1, 0.86, 0.56],
         strength: 3 * left ** 2,
       })
     }
-    const [x, y] = springs.map((spring) => spring.now())
+    const isGoing = screen?.chosen === "go"
+    const { x, y } = isGoing ? GO_PLACE : onStage(ring)
     lights.push(
       { x, y, reach: 270, color: [1, 0.82, 0.5], strength: 0.85 },
       // Something goes by outside, and the lead glints.
@@ -494,6 +464,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       refusals = 0
       pointed = null
       shown = null
+      camera.reset()
       shards.clear()
       flare = null
       surface.glow()?.darken()
@@ -523,10 +494,9 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
-        const veil = chosen === "go" ? undefined : veils.get(chosen)
-        if (veil?.view.visible) veil.kick()
-        else purse.shake()
-        if (chosen !== "go") tags.get(chosen)?.kick()
+        const feather = chosen === "go" ? null : tail.feathers.get(chosen)
+        if (!feather?.isDark()) purse.shake()
+        feather?.kick()
       }
       const isGoing = chosen === "go"
       surface.glow()?.turn("door", isGoing ? 1 : 0.35, {
@@ -535,18 +505,31 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
         flash: isGoing ? 0.3 : 0,
       })
 
-      const target = isGoing ? GO_PLACE : placeOf(chosen)
-      for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
-        springs[0].step(target.x)
-        springs[1].step(target.y)
+      const steps = stepsIn(seconds)
+      tail.draw(legacy, seconds, steps, herald)
+      fitTargets()
+      if (chosen !== "go") last = chosen
+      const at = last ? placeOf(last) : TAIL
+      camera.step(seconds, tail.places(), at, tail.news())
+      const { x: atX, y: atY, zoom } = camera.now()
+      const corner = onPage({ x: 0, y: 0 }, { x: atX, y: atY, zoom })
+      world.position.set(corner.x, corner.y)
+      world.scale.set(zoom)
+
+      for (let i = 0; i < steps; i += 1) {
+        springs[0].step(at.x)
+        springs[1].step(at.y)
         shards.step(OPEN)
-        for (const tag of tags.values()) tag.step()
       }
       const [x, y] = springs.map((spring) => spring.now())
+      const size = chosen === "go" ? 1 : (tail.feathers.get(chosen)?.size ?? 1)
       ring.position.set(x, y)
-      const far = Math.hypot(x - GO_PLACE.x, y - GO_PLACE.y)
-      ring.alpha = isGoing ? Math.min(1, far / 400) * 0.6 : 1
-      ring.scale.set(1 + 0.03 * Math.sin(time * 5))
+      ring.visible = !isGoing
+      ring.scale.set(size * (1 + 0.03 * Math.sin(time * 5)))
+      glowing.visible = !isGoing
+      glowing.position.set(x, y)
+      glowing.scale.set(size)
+      if (chosen !== "go") drawGlow(chosen)
       shards.draw(0)
       if (flare) {
         flare.age += seconds
@@ -554,10 +537,6 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       }
       drawRays()
 
-      for (const tag of tags.values()) tag.draw(legacy)
-      for (const [name, veil] of veils) {
-        if (veil.draw(legacy, seconds)) unveil(name)
-      }
       purse.draw(legacy.gold, seconds)
       tell(game, chosen)
       fresh = Math.min(1, fresh + seconds * 7)
@@ -581,11 +560,9 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       buyHint.view.eventMode = canPay ? "static" : "none"
       buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
       const isOnTheWay = isDressing || hasGate(legacy)
-      hints.draw(
-        [
-          ["look", "Look around"],
-          ...(isOnTheWay ? ([["straight", "Straight in"]] as const) : []),
-        ],
+      lookHint.draw([["look", "Look around"]], hands.device())
+      straightHint.draw(
+        isOnTheWay ? [["straight", "Straight in"]] : [],
         hands.device(),
       )
       content.alpha = part

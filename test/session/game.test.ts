@@ -1,6 +1,7 @@
 import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import { feathersOf } from "@/src/session/feathers"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { hurtHero } from "@/src/sim/hurt"
@@ -466,7 +467,8 @@ describe("the way through the game", () => {
         seen.add(chosen())
       }
     }
-    expect(seen).toEqual(new Set(["go", ...Object.keys(upgrades)]))
+    const grown = [...feathersOf(game.legacy).keys()]
+    expect(seen).toEqual(new Set(["go", ...grown]))
   })
 
   it("counts how often an upgrade was too dear, so that it can be shown", () => {

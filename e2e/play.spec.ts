@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
-import { featherOf, GO_PLACE, placeOfFeather } from "../src/session/feathers"
+import { GO_PLACE } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 import { bringOldFamily } from "./oldFamily"
 import { passFrames } from "./frames"
@@ -74,7 +74,8 @@ test("a mouse leads into the castle too", async ({ page }) => {
       expect(await screenOf(page)).toBe(screen)
     }).toPass()
   await clickUntil(STAGE_WIDTH / 2, STAGE_HEIGHT / 2, "heirs")
-  const { x, y } = placeOfFeather(featherOf("heavyHeels"))
+  // The middle of the tail is nearly where the heir in the middle was.
+  const [x, y] = [STAGE_WIDTH / 2, STAGE_HEIGHT / 2]
   await clickUntil(x, y, "upgrades")
 
   // A feather lies where the heir was. More clicks there don't buy it, nor does

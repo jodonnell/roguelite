@@ -11,7 +11,6 @@ import { INK } from "@/src/draw/look"
 import { whenSized } from "@/src/draw/words"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
-import type { Atlas } from "./atlas"
 import { createHints } from "./keys"
 import { oddnessOf } from "./oddness"
 import { createOutlook } from "./outlook"
@@ -151,7 +150,7 @@ const createTale = (run: Run, legacy: Legacy) => {
 }
 
 /** The end of a run: whoever it was becomes a pane in the family's window. */
-export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
+export const createSummaryPage = (hands: Hands): Page => {
   const surface = createSurface("summary")
   const title = say("", MIDDLE, 50, { size: 56 })
   const stand = new Container(LAST_WINDOW)
@@ -161,7 +160,6 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
   const shards = createShards()
   const hints = createHints(LAST_WINDOW.x, 1050)
   const outlook = new Container(OUTLOOK)
-  let showOutlook = () => {}
   const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
   const content = new Container({
     children: [
@@ -247,12 +245,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
 
       for (const child of outlook.removeChildren())
         child.destroy({ children: true })
-      // Its pictures may not be painted yet.
-      showOutlook = () => {
-        if (!atlas.isReady()) return
-        showOutlook = () => {}
-        outlook.addChild(createOutlook(atlas, legacy, opened))
-      }
+      outlook.addChild(createOutlook(legacy, opened))
       outlook.alpha = 0
 
       for (const child of panes.removeChildren())
@@ -303,7 +296,6 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
           shards.burst(at, { count: 1, colors: STARS, speed: 3, size: 13 })
         }
       }
-      showOutlook()
       if (hasArrived) outlook.alpha = Math.min(1, outlook.alpha + seconds * 3)
       shards.draw(0)
       spark.clear()

@@ -129,7 +129,7 @@ export const layPages = async (
   )
   for (const [order, name] of Object.keys(plates).entries()) {
     if (!isMine(order)) continue
-    if (name === "emblems" || !isWanted(name)) continue
+    if (!isWanted(name)) continue
     if (!shown[name]) {
       console.warn(`Say in scripts/sheets/pages.ts how one gets to "${name}"`)
       continue

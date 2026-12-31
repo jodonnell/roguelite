@@ -103,7 +103,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
-  const gifts = createGiftsView(screens.atlas)
+  const gifts = createGiftsView()
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)

@@ -19,6 +19,7 @@ import {
   affordable,
   buy,
   endRun,
+  isGrown,
   isOpen,
   leftOf,
   type Legacy,
@@ -30,7 +31,7 @@ import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
-import { featherOf, GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import { nextFeather, nextPlace } from "./feathers"
 import type { TitleChoice } from "./menu"
 import { deedPlaces, gatePlaces } from "./places"
 import { OPENING } from "./opening"
@@ -182,11 +183,8 @@ const firstOf = (legacy: Legacy) =>
     ? FIRST_UPGRADE
     : null
 
-/** Where everything is that can be chosen on the page of upgrades. */
-const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
-  ["go", GO_PLACE],
-  ...names.map((name) => [name, placeOfFeather(featherOf(name))] as const),
-])
+const isUpgrade = (what: unknown): what is UpgradeName =>
+  (names as readonly unknown[]).includes(what)
 
 const isOneOf = <Name>(
   places: ReadonlyMap<Name, unknown>,
@@ -219,6 +217,8 @@ export const createGame = ({
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
   let bought: UpgradeName[] = []
+  /** Where one was on the hen, for the way back to it. */
+  let lastFeather: UpgradeName | null = null
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
@@ -385,12 +385,10 @@ export const createGame = ({
       }
       case "upgrades":
         if (right || down) {
-          screen.chosen = nextPlace(
-            PLACES,
-            screen.chosen,
-            right,
-            right ? 0 : down,
-          )
+          const { chosen } = screen
+          const way = [right, right ? 0 : down] as const
+          screen.chosen = nextFeather(legacy, chosen, ...way, lastFeather)
+          if (screen.chosen !== "go") lastFeather = screen.chosen
         }
         if (!isConfirmed) break
         if (screen.chosen === "go") {
@@ -582,7 +580,11 @@ export const createGame = ({
         return
       }
       if (screen.name === "upgrades") {
-        if (isOneOf(PLACES, what)) screen.chosen = what
+        if (what === "go") screen.chosen = what
+        else if (isUpgrade(what) && isGrown(legacy, what)) {
+          screen.chosen = what
+          lastFeather = what
+        }
       } else if (screen.name === "wardrobe") {
         const places = wardrobePlaces(legacy.gear.pegs)
         if (isOneOf(places, what)) screen.chosen = what

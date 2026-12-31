@@ -136,7 +136,7 @@ export const isOpen = (legacy: Legacy, name: UpgradeName): boolean =>
   isMet(legacy, name)
 
 /** How many other upgrades the family owns. Each of them makes this one dearer. */
-const ownedBeside = ({ levels }: Legacy, name: UpgradeName): number =>
+export const ownedBeside = ({ levels }: Legacy, name: UpgradeName): number =>
   names.filter((other) => other !== name && levels[other]).length
 
 /** How much dearer it is by them, as a part of its price. */
