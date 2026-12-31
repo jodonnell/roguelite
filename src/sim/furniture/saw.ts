@@ -28,7 +28,7 @@ const GRAVITY = 1.1
 const MOST_SPEED = 24
 const FOE_DAMAGE = 60
 const HERO_DAMAGE = 12
-const GOLD = 45
+const GOLD = 40
 
 /** The stone right under the saw, which it is about to saw off. */
 export const sawnCells = ({ homeX, homeY }: Piece): Stones =>

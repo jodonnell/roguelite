@@ -91,4 +91,22 @@ describe("the wheel of beds", () => {
     for (let i = 0; i < 70; i += 1) hold()
     expect(foe.health).toBeLessThan(health)
   })
+
+  it("doesn't take the hero into a low ceiling", () => {
+    const run = roomWith("bedWheel", { 8: "1" }, 26)
+    const { x, y } = pieceOf(run)
+    const room = run.rooms[run.at]
+    const lower = y - 5 * CELL
+    room.grid = room.grid.map((cells, row) =>
+      row < lower / CELL ? cells.map(() => "solid" as const) : cells,
+    )
+    const which = places(run).findIndex((bed) => bed.x < x && bed.y > y)
+    setOn(run, which)
+    run.hero.facing = 1
+    strikeAt(run)
+    playUntil(run, (now) => {
+      expect(now.hero.y - now.hero.height).toBeGreaterThanOrEqual(lower - 1)
+      return isAtRest(now)
+    })
+  })
 })
