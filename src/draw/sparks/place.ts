@@ -1,5 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
+import type { Corner } from "../hud/clear"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 
 /** The "!" of a foe that winds up is above it, and takes up this much. */
@@ -51,7 +52,7 @@ export const findPlace = (
   wanted: Place,
   size: Size,
   busy: readonly Box[],
-  seen: Place = { x: 0, y: 0 },
+  seen: Corner = { x: 0, y: 0, scale: 1 },
 ): Place => {
   let best = wanted
   let least = Infinity
@@ -62,11 +63,17 @@ export const findPlace = (
       const place = {
         x: Math.max(
           seen.x + EDGE + size.width / 2,
-          Math.min(seen.x + STAGE_WIDTH - EDGE - size.width / 2, x),
+          Math.min(
+            seen.x + STAGE_WIDTH / seen.scale - EDGE - size.width / 2,
+            x,
+          ),
         ),
         y: Math.max(
           seen.y + EDGE + size.height / 2,
-          Math.min(seen.y + STAGE_HEIGHT - EDGE - size.height / 2, y),
+          Math.min(
+            seen.y + STAGE_HEIGHT / seen.scale - EDGE - size.height / 2,
+            y,
+          ),
         ),
       }
       const box = boxAround(place, size)
