@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
-import { CELL } from "@/src/sim/grid"
+import { CELL, hasSpikes } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import { scatterGold, spillCake } from "@/src/sim/loot"
+import { rooms, type RoomName } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
+import { type Loot, scatterGold, spillCake } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
@@ -241,4 +243,96 @@ it("comes out of the middle of a jar, and not into a low ceiling", () => {
   const [cake] = room.loot
   expect(boxOf(cake).top).toBeGreaterThan(jar.y - CELL)
   expect(boxOf(cake).bottom).toBeLessThan(jar.y)
+})
+
+describe("what falls on spikes", () => {
+  const isOnSpikes = (run: Run, loot: Loot) => {
+    const { left, right, bottom } = boxOf(loot)
+    return hasSpikes(roomOf(run).grid, left, right, bottom - 1)
+  }
+  const lies = ({ over, isGrounded, vy }: Loot) =>
+    !over && isGrounded && vy === 0
+  const settle = (run: Run) =>
+    playUntil(run, () => roomOf(run).loot.every(lies))
+
+  it("bounces to the nearest floor beside them", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..@...........................#
+#######^^^^^^^^^^^^^^^^^########
+################################
+`)
+    spillCake(run, 22.5 * CELL, 3 * CELL)
+    const [cake] = roomOf(run).loot
+    playUntil(run, () => cake.over !== null)
+    settle(run)
+    expect(isOnSpikes(run, cake)).toBe(false)
+    expect(cake.x).toBeGreaterThan(24 * CELL)
+    expect(cake.y).toBe(5 * CELL)
+  })
+
+  it("comes to the hero out of a pit that is too deep to hop out of", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..@...........................#
+############........############
+############........############
+############........############
+############........############
+############........############
+############........############
+############^^^^^^^^############
+################################
+`)
+    run.hero.health = 10
+    spillCake(run, 16 * CELL, 5 * CELL)
+    playUntil(run, () => roomOf(run).loot.length === 0)
+    expect(run.hero.health).toBeGreaterThan(10)
+  })
+
+  it("comes to the hero if there is no floor for it", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..@...........................#
+#^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^#
+################################
+`)
+    run.hero.safeSteps = 10_000
+    run.hero.health = 10
+    spillCake(run, 16 * CELL, 3 * CELL)
+    playUntil(run, () => roomOf(run).loot.length === 0)
+    expect(run.hero.health).toBeGreaterThan(10)
+  })
+
+  const spiky = (Object.keys(rooms) as RoomName[]).filter((name) =>
+    rooms[name].picture.includes("^"),
+  )
+  it.each(spiky)("lies nowhere on spikes in %s", (name) => {
+    const { marks, grid } = readPicture(rooms[name])
+    const run = runIn(rooms[name].picture)
+    const { foes } = roomOf(run)
+    // It stands where the first foe did, who stood on a floor that can be reached.
+    Object.assign(run.hero, { x: marks[0].x, y: marks[0].y, safeSteps: 10_000 })
+    foes.length = 0
+    grid.forEach((row, y) =>
+      row.forEach((cell, x) => {
+        if (cell === "spikes") {
+          scatterGold(run, 1, (x + 0.5) * CELL, (y + 0.5) * CELL)
+        }
+      }),
+    )
+    const { length } = roomOf(run).loot
+    expect(length).toBeGreaterThan(0)
+    settle(run)
+    expect(roomOf(run).loot.filter((one) => isOnSpikes(run, one))).toEqual([])
+    expect(roomOf(run).loot.length + run.gold).toBe(length)
+  })
 })
