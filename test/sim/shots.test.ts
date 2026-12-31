@@ -23,14 +23,18 @@ L.@............R
 `)
 
 it.each([
-  { way: "the floor", vx: 0, x: 9 },
-  { way: "a side", vx: 20, x: 13 },
-])("a shot that flies out by a door in $way is gone", ({ vx, x }) => {
+  { whose: "a foe's", isFriendly: false, way: "the floor", vx: 0, x: 9 },
+  { whose: "a foe's", isFriendly: false, way: "a side", vx: 20, x: 13 },
+  { whose: "a hero's", isFriendly: true, way: "a side", vx: 20, x: 13 },
+])("$whose shot is gone when it flies out by $way", ({ vx, x, isFriendly }) => {
   const run = roomWithDoors()
   const y = run.hero.y - run.hero.height / 2
-  launch(run, { ...BLOT, x: x * 60, y, vx, gravity: vx ? 0 : BLOT.gravity })
-  play(run, {}, 120)
+  const gravity = vx ? 0 : BLOT.gravity
+  launch(run, { ...BLOT, x: x * 60, y, vx, gravity, isFriendly })
+  const events = play(run, {}, 120)
   expect(run.shots).toEqual([])
+  // Nobody is to hear it end out there.
+  expect(events.map(({ type }) => type)).not.toContain("burst")
 })
 
 it("a shot that flies out by a door in the ceiling comes down again", () => {
