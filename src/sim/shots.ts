@@ -6,9 +6,11 @@ export type ShotLook =
   | "ball"
   | "bell"
   | "blot"
+  | "button"
   | "charm"
   | "chick"
   | "chip"
+  | "clapper"
   | "down"
   | "drop"
   | "ember"
@@ -29,6 +31,7 @@ export type ShotLook =
   | "quaver"
   | "quill"
   | "seed"
+  | "shard"
   | "soup"
   | "squeal"
   | "star"
@@ -53,7 +56,7 @@ export type Shot = Body & {
   struck: number[]
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
-  /** So often it still bounces off the floor. */
+  /** So often it still bounces off the floor, or a wave off a wall. */
   bounces?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number

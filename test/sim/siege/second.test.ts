@@ -98,7 +98,7 @@ describe("a second group", () => {
       untilTheyCome(run)
       for (const foe of room.foes) expect(foe.stunSteps).toBeGreaterThan(0)
     }
-    expect(near).toBeGreaterThan(HELD.length * 0.9)
+    expect(near).toBeGreaterThan(HELD.length * 0.95)
   })
 
   it("locks nobody in", () => {

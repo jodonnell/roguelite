@@ -16,7 +16,7 @@ export const omnibus: FoeKind = {
   touch: 17,
   gold: 7,
   // A ward on it, or a thief while all look up.
-  goesWith: ["dingle", "overdue"],
+  goesWith: ["dingle", "overdue", "gavelkind"],
   splitsInto: { kind: "leaflet", count: 3 },
   act: leapAtHero({
     noticesWithin: 760,

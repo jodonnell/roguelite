@@ -16,7 +16,8 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
-import { crackOpen } from "./foes/tollcrab"
+import { FIGHTS, warnOf } from "./fights"
+import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -95,6 +96,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   chip(synth) {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
+  },
+  button(synth) {
+    const pitch = vary(1760, 0.05)
+    bell(synth, { pitch, length: 0.12, loud: 0.12, bent: 0.05 })
   },
   down(synth) {
     noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
@@ -183,6 +188,7 @@ const SOUNDS: {
     tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
     noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
   },
+  ...FIGHTS,
   knock(synth, { isHit }) {
     if (!isHit) {
       // It rattles where it is: twice, and hardly to be heard.
@@ -198,7 +204,13 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth) {
+  furniture(synth, { piece, what }) {
+    if (what === "warns" && warnOf(synth, piece)) return
+    if (piece === "bedsheet") {
+      // Wet linen flaps.
+      noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
+      return
+    }
     // A plain knock, until each has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
@@ -322,6 +334,7 @@ const SOUNDS: {
   foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   crack: (synth, { cracks }) => crackOpen(synth, cracks),
+  grief: (synth, { what }) => comeToGrief(synth, what),
   wax(synth) {
     const from = vary(250, 0.08)
     tone(synth, { from, to: from * 1.5, length: 0.05, loud: 0.13 })
@@ -402,6 +415,25 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
+  // These are plain, until they get better ones.
+  verdict(synth) {
+    thump(synth, 96, 0.5, 0.16)
+    noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
+  },
+  bonk(synth) {
+    thump(synth, 62, 0.55, 0.24)
+  },
+  oiled(synth) {
+    tone(synth, { from: 300, to: 900, length: 0.16, loud: 0.2 })
+  },
+  slip(synth) {
+    tone(synth, { from: 1300, to: 260, length: 0.3, loud: 0.2 })
+    thump(later(synth, 0.28), 90, 0.4, 0.16)
+  },
+  peep(synth, { value }) {
+    // Each eye is a step higher, and so it is heard how many there are.
+    chime(synth, rising(value * 2), 0.16, 0.2)
+  },
   thud(synth) {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const
@@ -419,6 +451,17 @@ const SOUNDS: {
       const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
       tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
     }
+  },
+  floored(synth, { how }) {
+    // What it was is heard first, and then all of her at once.
+    if (how === "snapped") {
+      tone(synth, { from: 1400, to: 240, length: 0.12, loud: 0.3 })
+    } else if (how === "stuffed") {
+      tone(synth, { from: 160, to: 520, length: 0.14, loud: 0.34 })
+    } else {
+      noise(synth, { from: 1700, to: 420, length: 0.2, loud: 0.4, q: 0.7 })
+    }
+    thump(later(synth, 0.05), 64, 0.55, 0.26)
   },
   seam(synth) {
     noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })

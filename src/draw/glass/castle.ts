@@ -113,7 +113,22 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
 /** The map has places below 0, and this many aren't enough to get there. */
 const FAR_OFF = 6000
 
-/** What a room is painted from. Rooms near each other have other windows. */
+/**
+ * Which of so many windows a room has: by its place on the map, or the next one if a
+ * room behind its doors that comes before it has that already.
+ */
+const windowAt = ({ castle }: Run, room: number, count: number): number => {
+  const chosen: number[] = []
+  for (const { column, row, exits } of castle.rooms.slice(0, room + 1)) {
+    const taken = new Set(exits.map(({ to }) => chosen[to]))
+    let at = (FAR_OFF + column + 2 * row) % count
+    for (let i = 1; i < count && taken.has(at); i += 1) at = (at + 1) % count
+    chosen.push(at)
+  }
+  return chosen[room]
+}
+
+/** What a room is painted from. Rooms with a door between them have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
     .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
@@ -122,9 +137,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const { template, column, row } = run.castle.rooms[room]
-  // By its place on the map, no two that touch have the same.
-  const at = FAR_OFF + column + 2 * row
+  const { template } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
@@ -150,7 +163,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
     name: template,
-    window: BOSS_WINDOWS[template] ?? names[at % names.length],
+    window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],
   }
 }
 

@@ -1,9 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import { follow } from "./follow"
+import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 
 export type Box = Readonly<{
   left: number
@@ -14,7 +15,8 @@ export type Box = Readonly<{
 
 type MapView = Readonly<{
   view: Container
-  draw: (run: Run, seconds: number) => void
+  /** `pace` is how soon it follows the hero: in a second, or at once from 1 on. */
+  draw: (run: Run, seconds: number, pace?: number) => void
   /** What it covers of the stage. */
   box: () => Box
 }>
@@ -122,6 +124,49 @@ const drawJaws = (g: Graphics, { x, y }: { x: number; y: number }) => {
   }
 }
 
+/** Whether a room will shut its gates, or has. Once it is won, they stay open. */
+const isLocked = ({ siege }: Room) => !!siege && siege.state !== "won"
+
+/** The mark of such a room: a gate that has come down. */
+const drawGate = (g: Graphics, { x, y }: { x: number; y: number }) => {
+  const across = x + CELL.width / 2
+  const down = y + CELL.height / 2
+  const bars = [-8, 0, 8]
+  for (const [more, color] of [
+    [2, LEAD],
+    [0, "#ffe9b0"],
+  ] as const) {
+    for (const high of [-7, 1]) {
+      g.rect(
+        across - 11 - more,
+        down + high - more,
+        22 + 2 * more,
+        3 + 2 * more,
+      )
+    }
+    for (const bar of bars) {
+      const [left, right] = [
+        across + bar - 1.5 - more,
+        across + bar + 1.5 + more,
+      ]
+      const top = down - 10 - more
+      g.poly([
+        left,
+        top,
+        right,
+        top,
+        right,
+        down + 6,
+        across + bar,
+        down + 10 + more,
+        left,
+        down + 6,
+      ])
+    }
+    g.fill(color)
+  }
+}
+
 /** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
@@ -166,6 +211,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
       g.fill(LEAD)
     }
+    if (isLocked(rooms[room])) drawGate(g, cornerOf(screens[0]))
     if (!isLords) continue
     // The bell that hangs there
     g.poly(
@@ -185,7 +231,8 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.stroke({ color: "#ffffff", width: 4 })
   here.circle(CELL.width / 2, CELL.height / 2, 6)
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
-  const view = new Container({ children: [panes, here] })
+  const arrows = createArrows(CELL, STEP, !reach)
+  const view = new Container({ children: [panes, here, arrows.view] })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -204,6 +251,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   const show = (run: Run) => {
     const known = knownOf(run).filter((room) => isNear(run, room))
     drawRooms(panes, run, known)
+    arrows.show(run, known)
     const places = known.flatMap((room) => screensOf(run, room).map(cornerOf))
     const left = Math.min(...places.map(({ x }) => x))
     const top = Math.min(...places.map(({ y }) => y))
@@ -223,21 +271,23 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   return {
     view,
     box: () => box,
-    draw(run, seconds) {
+    draw(run, seconds, wanted = seconds) {
       const isNew = castle !== run.castle
       castle = run.castle
       const now = [
         reach && Object.values(placeOfHero(run)),
         ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
         ...run.rooms.map(({ isVisited }) => isVisited),
+        ...run.rooms.map(isLocked),
       ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now
         show(run)
       }
-      const pace = isNew ? 1 : seconds
+      const pace = isNew ? 1 : wanted
       follow(view, corner, pace)
       follow(here, cornerOf(placeOfHero(run)), pace)
+      arrows.draw(run, seconds)
     },
   }
 }

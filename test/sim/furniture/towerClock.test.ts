@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { TRICK } from "@/src/sim/champions/champion"
+import { crown } from "@/src/sim/champions/crown"
+import { setMood } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
 import { play, playUntil } from "../play"
 import { HOURS } from "@/src/sim/furniture/towerClock"
@@ -34,6 +37,20 @@ describe("the clock that runs on blows", () => {
     playUntil(run, () => pieceOf(run).state === "strikes", {}, 60)
     play(run, {}, 1)
     expect(foe.stunSteps).toBeGreaterThan(60)
+  })
+
+  it("breaks off no champion's trick", () => {
+    const run = tower({ 15: "c" })
+    const { foes } = run.rooms[run.at]
+    const lord = crown(foes[0])
+    foes[0] = lord
+    nearlyTwelve(run)
+    lord.attack = TRICK
+    setMood(lord, "windup")
+    strikeAt(run)
+    expect(pieceOf(run).state).toBe("strikes")
+    expect(lord.mood).toBe("windup")
+    expect(lord.stunSteps).toBe(0)
   })
 
   it("lets its two weights change places then, with who stands on one", () => {

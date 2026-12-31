@@ -1,5 +1,5 @@
-import { byBoldness } from "@/src/sim/climb"
 import { almanacFor } from "@/src/sim/almanac"
+import { byBoldness } from "@/src/sim/climb"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"

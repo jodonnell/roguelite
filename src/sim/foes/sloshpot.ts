@@ -32,7 +32,7 @@ export const sloshpot: FoeKind = {
   touch: 12,
   gold: 10,
   // Somebody to stand behind.
-  goesWith: ["buttress", "candleback"],
+  goesWith: ["buttress", "candleback", "crumbailiff"],
   act(foe, run) {
     const way = wayToHero(foe, run)
     if (foe.isGrounded) foe.vx = 0

@@ -5,7 +5,7 @@ export const bellRopes: RoomTemplate = {
   kind: "hall",
   name: "The Two Who Don't Speak",
   tale: "They were hung on one rope to save money, and have quarreled ever since.",
-  furniture: { 1: "twinBells" },
+  furniture: { 1: "twinBells", 2: "toyRam" },
   picture: String.raw`
 ##############TTTT##############
 ########................########
@@ -40,7 +40,7 @@ L..............11..............R
 #..............................#
 #..--------....................R
 #..............................R
-#.......c............m...s..o..R
+#.......c..2.........p...s..o..R
 ##############----##############
 ##############BBBB##############
 `,

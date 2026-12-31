@@ -8,19 +8,20 @@ import type { Castle } from "./castle"
  * health for it, and each still warns for as long.
  */
 
+/** After so many heirs a family has learned enough for foes as bold as they get. */
+const LEARNED_BY = 2
+
 /** This far from the start they are as they are drawn. */
 const KIND_UNTIL = 1
-/** They are as bold as they get once so many heirs have gone. For the first they are kind. */
-const FULL_AFTER = 2
 
 export const boldnessAt = (
   away: number,
   { rooms, boss }: Castle,
-  gone: number,
+  gone = LEARNED_BY,
 ): number => {
   const last = Math.max(KIND_UNTIL + 1, rooms[boss].away - 1)
   const part = (away - KIND_UNTIL) / (last - KIND_UNTIL)
-  return Math.max(0, Math.min(1, part)) * Math.min(1, gone / FULL_AFTER)
+  return Math.max(0, Math.min(1, part)) * Math.min(1, gone / LEARNED_BY)
 }
 
 /** Something between what it is where they are kind, and where they are bold. */

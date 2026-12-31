@@ -60,6 +60,7 @@ import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
+import { trampleFoes } from "./trample"
 import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
@@ -114,7 +115,6 @@ export const startRun = ({
     ),
   )
   for (const room of inside) replaceClosed(keeper, room, almanac)
-  introduce(keeper, inside, almanac)
   if (gone === 0) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
@@ -129,6 +129,8 @@ export const startRun = ({
       crownSome(court, room, plans[i], away)
     }
   })
+  // After the crowning, as some of the others stay away from a champion.
+  introduce(keeper, inside, almanac)
   sendMore(court, castle, inside, plans, almanac)
   if (almanac.isNew("custom", "champions")) crownOne(court, inside, plans)
   const first = inside[castle.start]
@@ -251,6 +253,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
+  trampleFoes(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)

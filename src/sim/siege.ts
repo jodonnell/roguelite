@@ -67,7 +67,7 @@ const SECOND_PEACE_STEPS = 12
 export const COMING_STEPS = 64
 /** Those that have just arrived look about before they do anything. */
 const DAZED_STEPS = 26
-/** They arrive no nearer to the hero than this, if there is a place. */
+/** They arrive no nearer to the hero than this. */
 const NOT_NEAR = 4 * CELL
 /** A second group rather comes nearer than out of sight. */
 const SECOND_NOT_NEAR = 2.5 * CELL
@@ -362,7 +362,8 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const seen = isSecond
       ? nearOf(inSight, hero)
       : inSight.filter((foe) => far.includes(foe))
-    const unseen = far.length > 0 ? far.slice(-1) : guests.slice(0, 1)
+    const nearest = isSecond ? guests.slice(0, 1) : []
+    const unseen = far.length > 0 ? far.slice(-1) : nearest
     // Those who come without gates are all seen, or fewer of them come.
     const others = isSecond && siege.coming.length > 0 ? [] : unseen
     const good = seen.length > 0 ? seen : others.filter(isClear)
