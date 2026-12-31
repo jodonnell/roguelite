@@ -124,6 +124,8 @@ const PAYING: readonly QuirkName[] = [
   "onStage",
 ]
 const MOST_PAID = 100
+/** What a boss brings under the tallest tower, as so many bosses. */
+const MOST_BY_HATS = 3
 /** Nobody gets well faster in its sleep than that. */
 const MOST_SLEPT = 0.2
 
@@ -212,7 +214,15 @@ export const watch = (run: Run) => {
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
     const pays = PAYING.some((name) => hasQuirk(run.heir, name))
+    const felled = run.events.reduce(
+      (sum, event) =>
+        sum + (event.type === "foeFell" ? kindOf(event.kind).gold : 0),
+      0,
+    )
     const extra =
+      (hasQuirk(run.heir, "hatLover")
+        ? paid(run, room, felled * MOST_BY_HATS)
+        : 0) +
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
@@ -268,7 +278,8 @@ export const watch = (run: Run) => {
     if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {
-      if (isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
+      // Halfway through a step in flour it may cut a corner.
+      if (!foe.lag && isInWall(foe, grid)) tell(`${foe.kind} in a wall`)
       if (isOutside(foe, 0)) tell(`${foe.kind} outside`)
       if (foe.health <= 0) tell(`${foe.kind} without health`)
     }
