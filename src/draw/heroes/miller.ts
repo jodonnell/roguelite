@@ -1,7 +1,18 @@
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
+import type { Run } from "@/src/sim/state"
+import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
+import { easeOut, overshoot } from "../pose"
+import {
+  aim,
+  type Change,
+  type Clock,
+  fallenWith,
+  hold,
+  holdBoth,
+  type Moves,
+} from "./moves"
 
 const SKIN = "#ffb384"
 const BEARD = ["#ff8a24", "#f27a18", "#ff9a34"]
@@ -46,7 +57,139 @@ const running = (stride: number): Change => {
 /** It is on what it hits in the first step that cuts, and then goes on slowly. */
 const heave = (part: number) => 1 - (1 - part) ** 7
 
+const SCALE = 0.72
+const HIP = 30
+
+/**
+ * The stone where the rules have it, however he leans: his hands go to where they
+ * have to be for that.
+ */
+const holdStone = (body: Change, turning: Turning): Change => {
+  const { lean = 0, bodyX = 0, bodyY = 0, bodyTurn = 0 } = body
+  const still = { x: 0, y: 0, facing: 1, isGrounded: false } as const
+  const { hand } = stoneAt(still, turning.angle)
+  const back = (x: number, y: number, turn: number) => ({
+    x: x * Math.cos(turn) + y * Math.sin(turn),
+    y: y * Math.cos(turn) - x * Math.sin(turn),
+  })
+  const upright = back(hand.x / SCALE, hand.y / SCALE, lean)
+  const held = back(upright.x - bodyX, upright.y - bodyY + HIP, bodyTurn)
+  return holdBoth(held.x, held.y - HIP, turning.angle - lean - bodyTurn)
+}
+
+const braced: Change = {
+  nearLegX: 36,
+  nearLegTurn: -0.35,
+  farLegX: -34,
+  farLegTurn: 0.35,
+}
+const dangling: Change = {
+  nearLegX: 26,
+  nearLegY: -10,
+  nearLegTurn: -0.5,
+  farLegX: -26,
+  farLegY: -8,
+  farLegTurn: 0.5,
+}
+
+/** He leans away from the stone, and further the heavier it is. */
+const turningPose = (
+  { hero }: Run,
+  turning: Turning,
+  { stride }: Clock,
+): Change => {
+  const heft = heftOf(turning)
+  const pull = 0.05 + heft * 0.17
+  const body: Change = {
+    lean: -Math.cos(turning.angle) * pull,
+    bodyX: -Math.cos(turning.angle) * 5,
+    bodyY: 8 + Math.sin(turning.angle) * (3 + heft * 5),
+    helmTurn: Math.cos(turning.angle + 0.8) * pull * 0.8,
+  }
+  const legs = !hero.isGrounded
+    ? dangling
+    : Math.abs(hero.vx) > 1
+      ? legsOf(running(stride))
+      : braced
+  return { ...body, ...holdStone(body, turning), ...legs }
+}
+
+const legsOf = ({
+  nearLegX,
+  nearLegY,
+  nearLegTurn,
+  farLegX,
+  farLegY,
+  farLegTurn,
+}: Change): Change => ({
+  nearLegX,
+  nearLegY,
+  nearLegTurn,
+  farLegX,
+  farLegY,
+  farLegTurn,
+})
+
+/** It takes him along: arms ahead, belly down, and his feet far behind. */
+const hauledPose = ({ hero }: Run, turning: Turning): Change => {
+  const pulled = Math.min(1, Math.abs(hero.vx) / 16)
+  const paddle = Math.sin((turning.hauled ?? 0) * 0.9) * 0.3 * pulled
+  const body: Change = {
+    lean: 0.1 + pulled * 0.42,
+    bodyX: 6,
+    bodyY: 4,
+    helmTurn: -pulled * 0.3,
+  }
+  return {
+    ...body,
+    ...holdStone(body, turning),
+    nearLegX: 14 - pulled * 22,
+    nearLegY: -4 * pulled,
+    nearLegTurn: pulled * 0.7 + paddle,
+    farLegX: -20 - pulled * 14,
+    farLegY: -7 * pulled,
+    farLegTurn: 0.2 + pulled * 0.8 - paddle,
+  }
+}
+
+const THROW_STEPS = 11
+/** Out of the pocket, and away: up, down or ahead. */
+const throwing = ({ hero }: Run): Change => {
+  const { up, down } = hero.held
+  if (up) {
+    return { tall: 1.07, helmTurn: -0.2, nearHandX: 54, nearHandY: -138 }
+  }
+  if (down) {
+    return { tall: 0.92, bodyY: 8, nearHandX: 70, nearHandY: -34 }
+  }
+  return { bodyTurn: 0.12, bodyX: 6, nearHandX: 108, nearHandY: -88 }
+}
+
+const byKnack = (run: Run, clock: Clock) => {
+  const { hero } = run
+  const { knack, move } = hero
+  if (knack?.of !== "miller") return null
+  const { turning, sinceThrow } = knack
+  if (move === "knack" && turning) {
+    return turning.hauled === null
+      ? aim("turning", 1, easeOut, turningPose(run, turning, clock))
+      : aim("hauled", 1, easeOut, hauledPose(run, turning))
+  }
+  if (move !== "free" || sinceThrow >= THROW_STEPS) return null
+  const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+  const legs = !hero.isGrounded
+    ? dangling
+    : isRunning
+      ? legsOf(running(clock.stride))
+      : braced
+  // The other hand has the stone, on his shoulder.
+  const held = holdBoth(-30, -70, -2.2)
+  const pose = { ...held, ...throwing(run), ...legs }
+  return aim("throwing", 5, overshoot, pose)
+}
+
 const moves: Partial<Moves> = {
+  knack: byKnack,
   idle: (time) => {
     const breath = Math.sin(time * 0.045)
     return {
@@ -205,7 +348,7 @@ export const miller: HeroGlass = {
   moves,
   isArmInFront: true,
   anatomy: {
-    scale: 0.72,
+    scale: SCALE,
     neck: { x: 6, y: -92, turn: 0 },
     hat: { x: 2, y: -60 },
     eyes: { x: 20, y: -45 },

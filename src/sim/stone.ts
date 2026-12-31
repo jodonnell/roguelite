@@ -73,7 +73,7 @@ type Place = Readonly<{ x: number; y: number }>
  * His hand and the middle of the stone, when it is at some angle. Over the ground
  * the stone swings nearer to him.
  */
-const stoneAt = (
+export const stoneAt = (
   { x, y, facing, isGrounded }: Pick<Hero, "x" | "y" | "facing" | "isGrounded">,
   angle: number,
 ): Readonly<{ hand: Place; stone: Place }> => {

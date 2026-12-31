@@ -50,14 +50,14 @@ export const CLOUD_STEPS = 420
 export const THIN_STEPS = 40
 
 /** From the spark to the boom: long enough to get out of it, or into it. */
-const FUSE_STEPS = 16
+export const FUSE_STEPS = 16
 /** A cloud that goes up lights those that touch it, and they burn faster. */
 const NEXT_FUSE_STEPS = 6
 /** How far a boom gets, as a part of the cloud, and what it does to foes. */
 const BOOM_PART = 1.3
-const BOOM_REACH = CLOUD_REACH * BOOM_PART
+export const BOOM_REACH = CLOUD_REACH * BOOM_PART
 /** How strongly a whole one is felt. That of a smaller cloud is less. */
-const BOOM_FORCE = 0.35
+export const BOOM_FORCE = 0.35
 const BOOM_DAMAGE = 0.6
 const BOOM_FREEZE = 3
 /** How fast it throws a hero that stands in its middle, or at its edge. */

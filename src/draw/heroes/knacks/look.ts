@@ -4,6 +4,8 @@ import type { Glass } from "../../glass/paintPart"
 
 /** What is seen of a knack, for one run. */
 export type KnackView = Readonly<{
+  /** In the room, behind the foes too, if it needs that. */
+  far?: Container
   /** In the room, behind the hero and before it. */
   behind: Container
   before: Container
