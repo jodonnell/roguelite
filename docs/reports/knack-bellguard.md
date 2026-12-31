@@ -17,6 +17,7 @@ A clip: [bell.mp4](../shots/knack-bellguard/bell.mp4), a little slower than the 
 - **The mighty blow** is 1.7, 2.3 or 3 times as hard. With two tolls it rings where it lands, with three in all of the room.
 - **Out of a dash** he slides in the bell and bowls over what he meets. **In the air** he drops, and lands with a dong that stuns.
 - **The boss** loses the strike that he catches. Its flung bell flies back at it, and its knell is silenced.
+- **Huffkin and Dame Treble** are cut off by a ring too, and are out of breath then, so blows do double. Their notes can be sent back.
 - **Every weapon** can be charged. A pretzel is one blow on both its ways, and the woodpecker's pecks are one for half a second.
 - Small bells over his head and at the health bar count the tolls, and show how long they last. The hint at the top shows V first.
 
@@ -41,6 +42,7 @@ tolls up, so they say nothing of what a master does. Next to the others he is in
 
 ## What is weak
 
+- The pair of bosses came in at the very end. The rules with them are tested, but I have not looked at many pictures of that fight.
 - The clapper, held back fully, with three tolls hits about nine times as hard as a sword. It takes three catches and a long wait.
 - Fireflies: the bell takes V, so a bellguard who has them can't send them out until claude/spells gives them another key.
 - The hint goes away once V was pressed, also if nothing rang.
@@ -84,6 +86,7 @@ They are "knack" events, each with a `what`. Plain sounds are in `src/sound/knac
 - `src/draw/hud.ts`, `hud/coach.ts`, `pages/pause.ts` of claude/pages: the gauge and the words for V.
 - `src/draw/shots.ts`: a shot that was turned back glows gold, not red.
 - `src/draw/heroes/figure.ts` and `moves.ts`: poses, a glow and a cover for knacks.
+- `src/sim/foes/treble.ts`: she stops her chord when Huffkin was kept from his. Else a ring at the wrong time left her singing for ever.
 - `test/bot/` of claude/rooms: the bots can duck.
 
 ## Not done

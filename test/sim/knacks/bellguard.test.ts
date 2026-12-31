@@ -176,7 +176,15 @@ describe("the ring", () => {
     expect(boss.mood).toBe("rest")
   })
 
-  it.each(["blot", "chip", "wave"] as const)("turns back a %s", (look) => {
+  it.each([
+    "blot",
+    "chip",
+    "wave",
+    "groan",
+    "squeal",
+    "puff",
+    "quaver",
+  ] as const)("turns back a %s", (look) => {
     const run = inHall()
     const foe = foeOf(run)
     foe.x = run.hero.x + 4 * CELL
@@ -185,6 +193,18 @@ describe("the ring", () => {
     play(run, { spell: true }, 1)
     expect(shot.isFriendly).toBe(true)
     playUntil(run, () => foe.health < health, {}, 60)
+  })
+
+  it("sends one back at once that still hangs there", () => {
+    const run = inHall()
+    foeOf(run).x = run.hero.x + 6 * CELL
+    const hanging = shoot(run, "quaver", 0)
+    hanging.x += 2 * CELL
+    hanging.waits = 500
+    ring(run)
+    expect(hanging.isFriendly).toBe(true)
+    const { x } = hanging
+    playUntil(run, () => hanging.x > x, {}, 20)
   })
 
   it("sends shots back harder than they came", () => {

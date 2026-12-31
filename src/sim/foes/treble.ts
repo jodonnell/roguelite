@@ -1,0 +1,269 @@
+import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { draw } from "@/src/sim/random"
+import { launch } from "@/src/sim/shots"
+import {
+  gather,
+  goTo,
+  HEALTH,
+  inRoom,
+  isFree,
+  isHarmless,
+  otherOf,
+  paceOf,
+  playDuet,
+  settle,
+  softness,
+  sound,
+  thud,
+  type Turn,
+} from "./duet"
+import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+
+const WIDTH = 70
+const HEIGHT = 230
+
+const HOP_SPEED = 3.4
+/** She keeps him between the hero and herself, so far away from him. */
+const BEHIND_HIM = 210
+const ALONE_AWAY = 380
+
+const TIMBER_FROM = 170
+const TIMBER_SPEED = 7.5
+/** She doesn't run after a hero for longer than this. */
+const TIMBER_PATIENCE = 110
+const TIMBER_REST = 104
+const FALL_STEPS = 10
+const RISE_STEPS = 16
+
+const NOTES = 9
+const NOTES_APART = 200
+const NOTE_SIZE = 44
+/** The first note hangs for so long, and each other for so much longer. */
+const NOTE_WAITS = 32
+const NOTE_AFTER = 9
+
+const JUMP_STEPS = 16
+const FLIGHT_SPEED = 46
+/** With her head in the ceiling. */
+const STUCK_AT = CELL + HEIGHT
+const TRACK_STEPS = 24
+const TRACK_SPEED = 4.5
+
+const BEAT_STEPS = 48
+const BEAT_WAITS = 20
+/** A hero that stands is lower than this, and one that jumps is not. */
+const OVER_HEADS = 150
+/** Which of her four notes are high. */
+const YODELS = [
+  [false, true, false, true],
+  [true, false, false, true],
+  [false, true, true, false],
+  [true, false, true, false],
+]
+
+const HALF_CIRCLE = Math.PI / 2
+
+/** How far she has toppled, as an angle: a quarter turn is flat on the floor. */
+export const leanOf = (foe: Foe): number => {
+  const { mood, attack, moodSteps } = foe
+  if (attack !== "timber") return 0
+  if (mood === "strike") {
+    return HALF_CIRCLE * Math.min(1, moodSteps / FALL_STEPS) ** 2
+  }
+  if (mood !== "rest") return 0
+  const left = TIMBER_REST * paceOf(foe) - moodSteps
+  const part = Math.max(0, Math.min(1, left / RISE_STEPS))
+  return HALF_CIRCLE * part * part * (3 - 2 * part)
+}
+
+/** What she is singing now, or is about to: whether it is high. */
+export const isHighNow = ({ aimY, moodSteps }: Foe): boolean =>
+  YODELS[aimY]?.[Math.floor((moodSteps - 1) / BEAT_STEPS)] ?? false
+
+/** Topples about the edge of her foot. `aimX` is how far that has moved her. */
+const topple = (foe: Foe) => {
+  const lean = leanOf(foe)
+  const [across, up] = [Math.sin(lean), Math.cos(lean)]
+  foe.width = WIDTH * up + HEIGHT * across
+  foe.height = HEIGHT * up + WIDTH * across
+  const moved = ((HEIGHT * across + WIDTH * (1 - up)) / 2) * foe.facing
+  if (lean === 0 && foe.aimX === 0) return
+  foe.vx += moved - foe.aimX
+  foe.aimX = moved
+}
+
+const TURNS: Readonly<Record<string, Turn>> = {
+  /** Falls flat on her face, on whoever is there. Get behind her, or away. */
+  timber: {
+    windupSteps: 44,
+    restSteps: TIMBER_REST,
+    approach(foe, run) {
+      settle(foe)
+      turnToHero(foe, run)
+      const to = run.hero.x - foe.facing * TIMBER_FROM
+      goTo(foe, inRoom(to), TIMBER_SPEED)
+      const isNear = Math.abs(run.hero.x - foe.x) <= TIMBER_FROM + CELL / 2
+      return isNear || foe.moodSteps > TIMBER_PATIENCE
+    },
+    windup(foe, run) {
+      settle(foe)
+      foe.aimX = 0
+      // She sways for a while before it is clear to where.
+      if (foe.moodSteps < 16) turnToHero(foe, run)
+    },
+    strike(foe, run) {
+      settle(foe)
+      foe.vx = 0
+      if (foe.moodSteps === FALL_STEPS) {
+        thud(foe, run, foe.x + foe.facing * (HEIGHT / 2))
+      }
+      return foe.moodSteps > FALL_STEPS + 3
+    },
+  },
+  /** Has a scale hang from the ceiling, and drops it. Stand between two notes. */
+  scale: {
+    windupSteps: 46,
+    restSteps: 122,
+    strike(foe, run) {
+      settle(foe)
+      foe.vx = 0
+      if (foe.moodSteps > 1) return foe.moodSteps > 8
+      const shift = draw(run, CELL)
+      const isFromLeft = draw(run, 2) === 0
+      const first = (ROOM_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
+      for (let i = 0; i < NOTES; i += 1) {
+        const order = isFromLeft ? i : NOTES - 1 - i
+        launch(run, {
+          look: "quaver",
+          size: NOTE_SIZE,
+          damage: 12,
+          gravity: 0.9,
+          x: first - CELL / 2 + shift + i * NOTES_APART,
+          y: CELL * 1.2 + NOTE_SIZE,
+          vx: 0,
+          vy: 0,
+          waits: NOTE_WAITS + order * NOTE_AFTER,
+        })
+      }
+      return false
+    },
+  },
+  /** Has him pump her. He says when it is over, or is kept from it. */
+  chord: {
+    windupSteps: 48,
+    restSteps: 0,
+    approach: gather,
+    strike(foe, run) {
+      settle(foe)
+      const him = otherOf(foe, run)
+      return !him || him.mood === "rest" || isFree(him)
+    },
+  },
+  /** Gets on his back, and is shot up to where the hero is. */
+  skylark: {
+    windupSteps: 54,
+    restSteps: 0,
+    approach: gather,
+    windup(foe, run) {
+      const him = otherOf(foe, run)
+      if (!him) return
+      const left = JUMP_STEPS - foe.moodSteps + 1
+      const top = him.y - him.height
+      foe.vx = left > 0 ? (him.x - foe.x) / left : 0
+      const part = Math.min(1, foe.moodSteps / JUMP_STEPS)
+      const over = Math.sin(part * Math.PI) * CELL
+      const to = him.y + (top - him.y) * part - over
+      foe.vy = to - foe.y
+    },
+    strike(foe, run) {
+      if (foe.moodSteps === 1) foe.aimY = inRoom(run.hero.x)
+      const x = foe.aimY - foe.x
+      const y = STUCK_AT - foe.y
+      const far = Math.hypot(x, y)
+      const part = Math.min(1, FLIGHT_SPEED / (far || 1))
+      foe.vx = x * part
+      foe.vy = y * part
+      if (part < 1) return false
+      thud(foe, run, foe.aimY, CELL)
+      foe.aimY = 0
+      foe.attack = "dive"
+      setMood(foe, "windup")
+      return false
+    },
+  },
+  /** Comes loose, and down. Be elsewhere, and jump the waves that she makes. */
+  dive: {
+    windupSteps: 46,
+    restSteps: 100,
+    windup(foe, run) {
+      foe.vy = 0
+      const isLooking = foe.moodSteps < TRACK_STEPS
+      if (isLooking) goTo(foe, inRoom(run.hero.x), TRACK_SPEED)
+    },
+    strike(foe, run) {
+      foe.vx = 0
+      foe.vy = Math.min(FLIGHT_SPEED, 6 + foe.moodSteps * 3)
+      if (foe.moodSteps < 2 || !foe.isGrounded) return false
+      for (const way of [-1, 1]) {
+        sound(run, way, { x: foe.x + (way * WIDTH) / 2, y: foe.y })
+      }
+      thud(foe, run)
+      return true
+    },
+  },
+  /** Has only her own breath, and her voice breaks: jump it, or stay down. */
+  yodel: {
+    windupSteps: 46,
+    restSteps: 104,
+    strike(foe, run) {
+      settle(foe)
+      foe.vx = 0
+      if (foe.moodSteps === 1) foe.aimY = draw(run, YODELS.length)
+      const notes = YODELS[0].length
+      if (foe.moodSteps > notes * BEAT_STEPS) {
+        foe.aimY = 0
+        return true
+      }
+      if (foe.moodSteps % BEAT_STEPS !== 1) return false
+      const isHigh = isHighNow(foe)
+      const y = foe.y - (isHigh ? OVER_HEADS : 0)
+      for (const way of [-1, 1]) {
+        const at = { x: foe.x + way * WIDTH, y }
+        sound(run, way, at, isHigh ? "squeal" : "groan", BEAT_WAITS)
+      }
+      return false
+    },
+  },
+}
+
+/** A tall tin organ pipe. She has the voice, and so she says that she is. */
+export const treble: FoeKind = {
+  name: "Dame Treble",
+  mark: "t",
+  width: WIDTH,
+  height: HEIGHT,
+  health: HEALTH,
+  weight: 40,
+  touch: 16,
+  gold: 110,
+  isBoss: true,
+  flies: true,
+  pace: paceOf,
+  isHarmless,
+  softness,
+  act(foe, run) {
+    playDuet(foe, run, {
+      turns: TURNS,
+      solos: ["timber", "scale"],
+      lament: "yodel",
+      stroll(_, { hero }, him) {
+        const { x, away } = him
+          ? { x: him.x, away: BEHIND_HIM }
+          : { x: hero.x, away: ALONE_AWAY }
+        const side = Math.sign((him ?? foe).x - hero.x) || 1
+        goTo(foe, inRoom(x + side * away), HOP_SPEED)
+      },
+    })
+    topple(foe)
+  },
+}

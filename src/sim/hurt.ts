@@ -99,7 +99,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 export const hurtFoe = (
   run: Run,
   foe: Foe,
-  damage: number,
+  force: number,
   direction: Direction,
   kind: BlowKind = "other",
   push = run.stats.push,
@@ -109,7 +109,7 @@ export const hurtFoe = (
   const blow: Blow = {
     foe,
     kind,
-    damage,
+    damage: force,
     direction,
     push: 1,
     isMighty: false,
@@ -119,11 +119,11 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, push: number) => {
-  const { foe, damage, direction, isMighty } = blow
+  const { foe, damage: force, direction, isMighty } = blow
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
   if (!isMighty && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -136,6 +136,7 @@ const land = (run: Run, blow: Blow, push: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
+  const damage = force * (softness?.(foe) ?? 1)
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * push * blow.push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -152,11 +153,16 @@ const land = (run: Run, blow: Blow, push: number) => {
   split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
-  if (isBoss) {
-    run.ending = "won"
-    colorCastle(run)
-  }
   room.foes = room.foes.filter((other) => other !== foe)
+  if (isBoss) {
+    const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
+    // The swing that felled this one doesn't fell another as well.
+    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    if (lords.length === 0) {
+      run.ending = "won"
+      colorCastle(run)
+    }
+  }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   tellFelled(run, foe)
