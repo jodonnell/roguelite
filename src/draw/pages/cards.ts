@@ -87,6 +87,7 @@ const createCard = (
   slot: number,
   { finds: { has } }: Run,
   price: number | null,
+  isNew: boolean,
 ) => {
   const { x, y } = CARD_WINDOWS[slot]
   const picture = new Container({
@@ -113,6 +114,8 @@ const createCard = (
   }
   const hop = createSpring(0, { stiffness: 0.16, damping: 0.76 })
   let near = 0
+  // They come one after the other, but for those that were there before.
+  let age = isNew ? -slot * 0.09 : 1
   return {
     name,
     slot,
@@ -122,7 +125,10 @@ const createCard = (
     draw(isChosen: boolean, time: number, seconds: number, gold: number) {
       near += ((isChosen ? 1 : 0) - near) * (1 - Math.exp(-seconds * 12))
       const up = hop.now()
-      const size = PICTURE_SIZE * mix(0.84, 1, near)
+      age += seconds
+      const grown = Math.max(0, Math.min(1, age / 0.26))
+      const over = grown * (1 + 0.28 * Math.sin(grown * Math.PI))
+      const size = PICTURE_SIZE * mix(0.84, 1, near) * over
       picture.y = -up - near * 5 * Math.sin(time * 2.2)
       picture.scale.set(size * (1 - up * 0.003), size * (1 + up * 0.004))
       picture.rotation = near * 0.035 * Math.sin(time * 1.4)
@@ -228,7 +234,7 @@ export const createCardsPage = (hands: Hands): Page => {
     const one = now.cards.length === 1
     const price = now.isShop ? priceOf(of) : null
     cards = now.cards.map((name, i) =>
-      createCard(name, one ? 1 : slots[i], of, price),
+      createCard(name, one ? 1 : slots[i], of, price, true),
     )
     stand.addChild(...cards.map((card) => card.view))
   }
@@ -240,7 +246,9 @@ export const createCardsPage = (hands: Hands): Page => {
     taken += 1
     const price = now.isShop ? priceOf(of) : null
     for (const { view: gone } of cards) gone.destroy({ children: true })
-    cards = left.map(({ name, slot }) => createCard(name, slot, of, price))
+    cards = left.map(({ name, slot }) =>
+      createCard(name, slot, of, price, false),
+    )
     if (cards.length > 0) stand.addChild(...cards.map((card) => card.view))
   }
 

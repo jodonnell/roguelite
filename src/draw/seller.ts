@@ -143,7 +143,7 @@ const createDrizzle = () => {
       canopy.visible = isOpen
       if (!isOpen) {
         // She breathes under there, and is dim beside any foe.
-        shut.tint = "#9a94c4"
+        shut.tint = "#b4aed4"
         shut.scale.set(1 + 0.012 * Math.sin(now * 0.05), 1)
         shut.rotation = 0.012 * Math.sin(now * 0.031)
         return

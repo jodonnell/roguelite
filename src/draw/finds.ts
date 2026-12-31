@@ -122,7 +122,7 @@ export const createFindsView = (): FindsView => {
       thing.facing * (1 + crouch * 0.14),
       1 - crouch * 0.2 + 0.1 * Math.sin(struck * Math.PI),
     )
-    figure.alpha = 0.78 * clamp(old / 5) * (1 - struck)
+    figure.alpha = 0.64 * clamp(old / 5) * (1 - struck)
     if (struck === 0) return
     const turned = thing.facing * (1 - (1 - struck) ** 2) * TURN * 0.8
     for (const half of [0, Math.PI]) {

@@ -350,7 +350,14 @@ export const createEffects = (): Effects => {
       }
       case "nip":
         burst(event, { count: 3, colors: PAPER, speed: 5, size: 7, life: 16 })
-        tag(x, y - 46, String(Math.max(1, Math.round(event.damage))), CREAM, 27)
+        // To one side, as it often comes along with a blow.
+        tag(
+          x + (event.foe % 2 ? 44 : -44) + chance(-14, 14),
+          y - 30,
+          String(Math.max(1, Math.round(event.damage))),
+          CREAM,
+          27,
+        )
         break
       case "bundle":
         glow(event, 150, "#c89aff")
