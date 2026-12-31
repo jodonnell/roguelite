@@ -19,9 +19,12 @@ export const HAND = { x: 36, y: -118 }
 const MOST_LINKS = 12
 /** It is larger before the hero than behind it, by this part. */
 const NEARER = 0.1
-const LIGHT = ["#ffe9a8", "#ffc85a", "#c8b4ff"]
-const TRAIL: StreakLook = { colors: LIGHT, taper: 0.5, width: 0.9 }
-const HALF_TRAIL = 30
+const TRAIL: StreakLook = {
+  colors: ["#ffb03c", "#ffd35e", "#e8842c"],
+  taper: 0.15,
+  width: 0.9,
+}
+const HALF_TRAIL = 21
 
 const create = (): Scene => {
   const behind = new Container()
