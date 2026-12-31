@@ -2,66 +2,62 @@
 
 Tools that play the game many times over, and what they found. Pictures are in `docs/shots/tester/`.
 
-## Third round: champions, spells, finds, locked rooms, furniture, knacks, quirks and traps
+## Third round: champions, spells, finds, gates, furniture, knacks, quirks, traps, and what came while I was at it
 
-**In short:** no gate stays shut for good, no room is a dead end, and no run hangs. The bot that stood still for minutes was at
-fault itself, in six ways. Five small faults of the game are mended.
+**In short:** two runs could end up where nobody could win them, both are mended. No gate stays shut for good any more, and nothing
+throws an error in the browser. The bot that stood still for minutes was at fault itself, so **what was measured with it before is skewed**.
+
+### Mended in the game, worst first, each with a test that failed first
+
+1. **A run that couldn't be won.** On a short ledge a pewter can't tumble, and with three cells of air over it nobody can come down on it
+   either, so nothing hurt it. Behind shut gates that was the end. There were 43 such places in 21 halls. A foe can now say where it
+   `fits`, and company, newcomers and waves ask. It doesn't tumble in under a low ceiling either.
+2. **A book lift pulled the hero into the wall** beside its shaft, if it stood at the edge. It is left behind now.
+3. **The sand of the Egg Timer lifted a hero into the ceiling** of two alcoves, where walking got it nowhere. They are a row higher.
+4. **An eavesdropper did nothing more** once it had shouted up through an open hatch: its hoot flew on for ever, and it waits for that.
+5. **An inkpot was pulled into a wall** by the book that carries it ("Air Mail").
+6. **The witch came out with her head in a slanting ceiling**, by up to three pixels.
+7. **A bathtub that got out at a door or a hatch** went on out there.
 
 ### Why the bot stood still, which the critic had seen
 
-All of it was the bot, not the rooms. **Whatever was measured with it before this is skewed**, most of all time in rooms and the length of runs.
-
-- Its map had furniture as floor, but its look-ahead fell through it. That was the Porch: about 50 seconds there are 6 now.
-- It took holes for floor, and furniture for where it was at first. It gave up behind gates that were shut.
-- It didn't dash over the hole that broken boards leave in the Last Dance (`danceFloor`), and thought itself 11 pixels short of the
-  moonbob in the Tower That Counts Blows (`pendulumLoft`): seven minutes with one foe left.
-- In very long rooms it went to and fro between two of them.
-
-Now the expert with four times the health won 19 of 19 castles in the last such try. It still takes one to three minutes over a few
-rooms with fights (`pendulumLoft`, `paperBridge`), and knows nothing of traps.
-
-### Mended in the game, each with a test that failed first
-
-1. **An inkpot was pulled into a wall** by the book that carries it ("Air Mail"), if it had caught on a corner.
-2. **The sand of the Egg Timer lifted a hero into the ceiling** of two alcoves, where walking got it nowhere. They are a cell wider.
-3. **The witch came out with her head in a slanting ceiling** if her flower hung beside one, by up to three pixels.
-4. **A bathtub that slid out at a door** went on outside for ten seconds.
-5. **The glass threw pictures away that a filter still held**, at each room that was left. Pixi complained each time.
+It was never the room. Its map had furniture as floor but its look-ahead fell through it (the Porch: 50 seconds there are 6 now); it
+took holes for floor; it took furniture for where it was at first; it gave up behind shut gates; it didn't dash over the hole that
+broken boards leave; and it went to and fro between two long rooms. Its thoughts also changed the real run: flour was breathed in, and
+foes ticked off, that it had only imagined.
 
 ### What was tried and holds
 
-- 669 locked rooms, entered by every door that has one: every gate opened, nobody came where no hero gets, and the hoard was in reach.
-  A small part of that is in the tests (`gates.test.ts`).
-- Some 3,400 fights with the three bosses, and about 1,700 other runs with all kinds of hands. Of those, about 200 came after the last
-  change, without any trouble.
-- Every spot of every piece of furniture that holds a hero, 926 of them, while it does what it does: nobody is crushed.
-- In the browser, with random buttons at six times the speed: 160 rooms, 9 runs, 31 kinds of rooms, no error. The memory of the page stays at
-  about 35 MB, and that of its pictures goes up and down between 450 and 800 MB.
-
-### What is new in the tools
-
-- The expert takes weapons, spells, bundles and what the seller has, chooses cards, and plays with furniture and the knacks (`greedy.ts`).
-  `npm run balance` doesn't do that: its bot still leaves spells and finds alone.
-- The watcher also minds spells, finds, cards, things that are conjured, and gates that stay shut in peace.
+- About 3,000 runs with all kinds of hands, and some 2,700 short fights with the three bosses. The last 240 of the runs, on the newest rules, had
+  no trouble at all, and each that was played again with the same buttons was the same.
+- 250 castles' worth of gates and second groups, by every door: each opened again, and nobody came where no hero gets. A small part is in
+  the tests (`gates.test.ts`).
+- Every spot of every piece of furniture there was before the last merges that holds a hero, 926 of them, while it does what it does.
+- In the browser, with random buttons at six times the speed: no error, and the script's memory stays between 35 and 50 MB. TEXTURES
 
 ### Left, worst first
 
-- **The unit tests take 90 to 200 seconds on four cores**, twice what they took. The castles of the quirks (`test/sim/quirks/castle/`) are over a third of it.
-- **In the Last Dance, only a dash leads from the right to the left once the boards are broken.** Every hero has one and it isn't hard, but nothing
-  tells so, and with the gates shut a foe may be left on the other side.
-- **With the pretzel, the steeple or the weathercock, the moonbob in the tower can't be hit from the floor.** From the ledges it can.
-- A coin that a closing gate catches is in the stone for one step. Nobody sees it.
+- **`fineDesk` and `pendulumLoft` can take minutes.** In the first a pewter on the top ledge has to be plunged onto, in the second the moonbob hangs
+  high. With the pretzel, the steeple or the weathercock it can't be hit from the floor there. It can be done, but nothing tells how. To see it:
+  the expert took 285 seconds in the first (seed 8060051 in `tryRun.ts`) and 377 in the second (6040051), mostly from its own clumsiness.
+- **The unit tests take 150 to 290 seconds on four cores.** The castles of the quirks (`test/sim/quirks/castle/`) were over a third of it when I looked.
+- **In the Last Dance, only a dash leads from the right to the left once the boards are broken.** Every hero has one, but nothing tells so.
+- **`npm run balance` leaves spells, finds and weapons alone.** Only the expert of the tester takes them (`greedy.ts`).
+- The bot can't use the dash keys of the angler and the war horse, and the angler was slow to get out of the Egg Timer (219 seconds).
 
-**Not looked at:** the keys of one's own beyond their browser test, how it plays at a real 60 frames, and whatever came into `main` after the traps.
+**Not looked at:** how it plays at a real 60 frames, keys of one's own beyond their browser test, and the finds that came in with the last merge beyond
+the unit tests.
 
 ### For a person to judge
 
+- Whether a pewter on a ledge should show that it wants to be plunged onto.
 - Whether the hole in the Last Dance should have a step on its right side.
 
 ### Changed outside of my job
 
-`src/sim/pairs/airMail.ts`, `rooms/eggTimer.ts`, `heroes/knacks/foxglove.ts`, `spells/somebodysBathtub.ts`, `src/draw/room.ts`,
-`test/bot/` and `e2e/wholeRun.spec.ts`, a few lines each but for the bot. Nothing new is to be heard or seen, so there are no new pictures.
+`src/sim/`: `foes/pewter.ts`, `foes/foe.ts`, `siege.ts`, `company.ts`, `newcomers.ts`, `stepFoes.ts`, `stepFurniture.ts`, `stepShots.ts`, `pairs/airMail.ts`,
+`rooms/eggTimer.ts`, `heroes/knacks/garden/flower.ts` and `spells/somebodysBathtub.ts`, a few lines each. `test/bot/` more than that. The browser test of a whole run
+also refuses pictures that are thrown away while they are still held. Nothing new is to be heard or seen, so there are no new pictures.
 
 # Rounds one and two
 
