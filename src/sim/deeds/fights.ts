@@ -31,10 +31,4 @@ export const fights = {
     reward: gold(80),
     inRun: (_, { sentBack }) => sentBack >= SENT_BACK,
   },
-  crownsOff: {
-    name: "Hats Off",
-    how: "Take the crown off a champion.",
-    reward: gold(60),
-    inRun: (_, { champions }) => champions > 0,
-  },
 } satisfies Record<string, Deed>

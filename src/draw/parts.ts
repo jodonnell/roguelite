@@ -38,6 +38,12 @@ const LOOKS: readonly [Look, ...Look[]] = [
     glass: ["#3f5a72", "#4a6a80", "#465a7e"],
     light: ["#d8ecff", "#fff2c0", "#c0dcf4"],
   },
+  // Ivory and ink
+  {
+    moods: ["vellum", "night"],
+    glass: ["#5a4670", "#665078", "#4e3f66"],
+    light: ["#fff0c8", "#f0dcaa", "#ffe4b4"],
+  },
 ]
 
 const COUNTED = ["first", "second", "third", "fourth", "fifth", "sixth"]

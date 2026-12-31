@@ -9,6 +9,7 @@ import { fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
+import { dimmed } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { createHop, lightOf } from "./ready"
 
@@ -101,7 +102,7 @@ const spoon = cutGlass((cut) => {
   cut(ellipse(0, 74, 13, 19, 20), { colors: ["#dce4ee"], light: 0.9, lead: 4 })
 })
 
-export const dinnerGong: FurnitureLook = {
+export const dinnerGong: FurnitureLook = dimmed({
   glasses: [stand, awake, asleep, spoon],
   create(piece) {
     const { homeX: x, homeY: y } = piece
@@ -169,4 +170,4 @@ export const dinnerGong: FurnitureLook = {
       lights: () => lightOf(piece, x, y - GONG_HIGH, false),
     }
   },
-}
+})

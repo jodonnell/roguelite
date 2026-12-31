@@ -186,7 +186,7 @@ export const MELT_STEPS = 80
 const FALLEN_STEPS = 110
 /** So much of a fall is always seen. After that, a press goes on. */
 const FALL_SEEN_STEPS = 50
-const WON_STEPS = 260
+const WON_STEPS = 320
 
 /** These change how loud it is, and nothing on the title. */
 const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]

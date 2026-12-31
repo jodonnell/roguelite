@@ -7,6 +7,7 @@ import { night } from "./night"
 import { supper } from "./supper"
 import { tempest } from "./tempest"
 import { tiles } from "./tiles"
+import { vellum } from "./vellum"
 
 /** Every mood that a part of the castle can have. */
 export const moods = {
@@ -18,6 +19,7 @@ export const moods = {
   supper,
   tempest,
   tiles,
+  vellum,
 } satisfies Record<string, Mood>
 
 export type MoodName = keyof typeof moods

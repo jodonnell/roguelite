@@ -1,20 +1,20 @@
 import type { PointData, Text } from "pixi.js"
-import { foes } from "@/src/sim/foes"
-import type { FoeKind } from "@/src/sim/foes/foe"
 import { hasQuirk } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import type { Corner } from "./hud/clear"
 import { STAGE_WIDTH } from "./stage"
+import { createMoments } from "./story/moments"
 import { createTeller } from "./story/teller"
+import { turns } from "./turns"
 import { boxAt, isClear, openWays } from "./ways"
 import { words } from "./words"
 
 /** Everybody can read a line of so many letters in so many steps. */
-const LEAST_STEPS = 80
-const STEPS_PER_LETTER = 2.4
-/** A line that has stood this long may give way to the next. */
-const FINISHED = 0.7
+const LEAST_STEPS = 100
+const STEPS_PER_LETTER = 2.6
 const FADE_STEPS = 24
+/** A line waits for its turn for so long, and is never told if it doesn't come. */
+const WAITS_STEPS = 900
 
 /** Where a line is told: the first of these that no way out is behind. */
 const PLACES = [
@@ -32,8 +32,6 @@ type Story = Readonly<{
   step: (run: Run, seen: Corner) => void
 }>
 
-const isBoss = (kind: FoeKind) => !!kind.isBoss
-
 /** Tells the tale of an heir who is a storyteller. */
 export const createStory = (): Story => {
   const view = words("", PLACES[0].x, PLACES[0].y, {
@@ -41,37 +39,41 @@ export const createStory = (): Story => {
     color: "#fff8e4",
     hasEdge: true,
   })
-  view.visible = false
-  const tell = createTeller()
+  view.alpha = 0
+  const momentOf = createMoments(createTeller())
+  let line = ""
+  /** For how long it is still to be read, and to wait for its turn. */
   let left = 0
-  let steps = 1
+  let waits = 0
   return {
     view,
     step(run, seen) {
-      const { heir, rooms, at } = run
-      if (!hasQuirk(heir, "storyteller")) {
+      if (!hasQuirk(run.heir, "storyteller")) {
         view.visible = false
         return
       }
-      left = Math.max(0, left - 1)
-      // It finishes a sentence before the next, unless it can't wait.
-      const isFree = left < steps * (1 - FINISHED)
-      const told = tell(run)
+      const next = momentOf(run)
+      if (next) {
+        line = next
+        left = LEAST_STEPS + line.length * STEPS_PER_LETTER
+        waits = WAITS_STEPS
+      }
+      const isWaiting = left > 0 && waits > 0
+      const isTold = isWaiting && turns.ask("story", "joke", line)
       const ways = openWays(run)
       const isFine = (place: PointData) =>
         isClear(boxAt(place, view), ways, seen)
-      if (told && (isFree || told.isUrgent)) {
-        view.text = told.text
-        steps = LEAST_STEPS + told.text.length * STEPS_PER_LETTER
-        left = steps
+      if (isTold && view.text !== line) {
+        view.text = line
+        view.alpha = 0
         view.position.copyFrom(PLACES.find(isFine) ?? PLACES[0])
       }
-      const isBossHere = rooms[at].foes.some(({ kind }) => isBoss(foes[kind]))
-      view.visible = left > 0 && !isBossHere
-      if (!view.visible) return
+      if (isTold) left -= 1
+      else waits -= 1
       const most = isFine(view) ? 1 : BEHIND
-      view.alpha += (most - view.alpha) * 0.2
-      view.alpha = Math.min(view.alpha, left / FADE_STEPS)
+      const wanted = isTold ? Math.min(most, left / FADE_STEPS) : 0
+      view.alpha += (wanted - view.alpha) * 0.2
+      view.visible = view.alpha > 0.01
     },
   }
 }

@@ -13,17 +13,11 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ounce } from "../ounces"
 import { createPortrait } from "../pages/portrait"
-import { cakeFace, cakeLeg, lootGlass } from "../things/loot"
-import { propGlass } from "../things/props"
 import {
   bowl,
-  bubbles,
   bundle,
-  crown,
   door,
-  feather,
   letter,
-  lookers,
   moon,
   pear,
   rose,
@@ -127,34 +121,10 @@ const wins = Object.fromEntries(
 const pictures: Readonly<Record<DeedName, Picture>> = {
   ...wins,
   notAScratch: () => [piece(shield)],
-  shellfish: () => [foe("tollcrab")],
-  featherbed: () => [foe("eiderdowager")],
-  finalChord: () => [
-    foe("treble", { x: -14 }),
-    foe("huffkin", { x: 30, size: 48 }),
-  ],
-  weightOff: () => [foe("hundredwight")],
+  offTheRecord: () => [foe("stenotaph")],
   byAThread: () => [piece(threadHeart, { size: 104 })],
-  shortAudience: () => [
-    piece(findLooks.lateClock.emblem, { y: 10, size: 74 }),
-    piece(crown, { y: -34, size: 44 }),
-  ],
-  inAndOut: () => [
-    piece(door, { x: -16, size: 90 }),
-    piece(findLooks.lateClock.emblem, { x: 26, y: 20, size: 50 }),
-  ],
   asICame: () => [piece(bundle)],
   everyPane: () => [piece(rose)],
-  heavyPockets: () => [
-    piece(propGlass.hoard[0]),
-    piece(lootGlass.coin, { x: 26, y: -34, size: 26 }),
-  ],
-  oddsAndEnds: () => [
-    piece(findLooks.quarrelsomeKettle.emblem, { x: -24, y: -20, size: 48 }),
-    piece(findLooks.sockThunder.emblem, { x: 24, y: -22, size: 48 }),
-    piece(findLooks.threeLeggedMetronome.emblem, { x: -22, y: 26, size: 48 }),
-    piece(findLooks.jamJarEcho.emblem, { x: 24, y: 24, size: 48 }),
-  ],
   threeAtOnce: () => [
     ...[-32, 0, 32].map((x, i) => foe("biter", { x, y: 34 - i * 7, size: 38 })),
     piece(sweep, { y: -12, size: 98 }),
@@ -168,10 +138,6 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     piece(swirl, { x: -26, size: 56 }),
     piece(letter, { x: 10, size: 76, turn: -0.2 }),
   ],
-  crownsOff: () => [
-    foe("biter", { x: -8, y: 46, size: 58 }),
-    piece(crown, { x: 20, y: -28, size: 48, turn: 0.5 }),
-  ],
   firstLight: () => [
     piece([...folk.timidTaper.body, ...folk.timidTaper.awake], {
       y: 18,
@@ -179,10 +145,6 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     }),
     piece(flameOf("#ffe08a"), { y: -36, size: 34 }),
   ],
-  halfAChandelier: () =>
-    [0, 1, 2, 3, 4].map((i) =>
-      candle(i, { x: (i - 2) * 21, y: Math.abs(i - 2) * -8 + 14, size: 54 }),
-    ),
   goodNight: () => [
     piece(moon, { y: -20, size: 54 }),
     ...candleNames.map((_, i) =>
@@ -193,49 +155,20 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
       }),
     ),
   ],
-  twiceTold: () => [
-    foe("biter", { x: 16, y: 10, size: 56, alpha: 0.45, tint: "#a0e8f8" }),
-    foe("biter", { x: -10, y: 42, size: 56 }),
-  ],
-  familyMatters: () => [foe("cousin")],
   offTheMenu: () => [
     piece([...folk.hungryRoom.body, ...folk.hungryRoom.awake], { size: 92 }),
   ],
-  fullTable: () => [
-    hero("foxglove", { x: -26, y: 14, size: 48 }),
-    hero("miller", { x: 26, y: 14, size: 48 }),
-    piece(findLooks.tableForOne.emblem, { y: 20, size: 60 }),
-  ],
-  oneWholeFeather: () => [piece(feather, { size: 100, turn: 0.35 })],
   todaysCastle: () => [
     piece(sun, { size: 98 }),
     piece(door, { y: 14, size: 52 }),
   ],
-  aWeekAway: () =>
-    Array.from({ length: 7 }, (_, i) => {
-      const turn = (i / 6) * Math.PI * 2
-      const far = i === 6 ? 0 : 34
-      const at = { x: Math.sin(turn) * far, y: -Math.cos(turn) * far }
-      return piece(sun, { ...at, size: 34 })
-    }),
   shortReign: () => [
     piece(findLooks.eggshellCrown.emblem, { turn: 0.5, size: 86 }),
-  ],
-  cantTakeIt: () => [
-    piece(wings, { y: -4, size: 104 }),
-    piece(lootGlass.coin, { size: 46 }),
-  ],
-  justANibble: () => [piece(lootGlass.cake, { size: 86 })],
-  springCleaning: () => [
-    piece(propGlass.jar[0], { x: -20, y: 6, size: 64, turn: -0.5 }),
-    piece(propGlass.jar[0], { x: 26, y: 20, size: 48, turn: 1.6 }),
-    piece(star, { x: 20, y: -28, size: 36 }),
   ],
   stillLife: () => [
     piece(pear, { x: 6, y: -14, size: 70 }),
     piece(bowl, { y: 24, size: 82 }),
   ],
-  freshAir: () => [piece(swirl)],
   soClose: () => [
     foe("treble", { x: -10, size: 76 }),
     piece(threadHeart, { x: 32, y: -22, size: 58 }),
@@ -245,18 +178,6 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     piece(door, { x: -26, size: 74 }),
     piece(door, { x: 26, size: 74 }),
   ],
-  justLooking: () => [
-    piece(lootGlass.coin, { y: 14, size: 62 }),
-    piece(lookers, { y: -26, size: 66 }),
-  ],
-  pardonMe: () => [piece(bubbles)],
-  fastFood: () => [
-    piece(cakeLeg, { x: -16, y: 34, size: 28 }),
-    piece(cakeLeg, { x: 14, y: 34, size: 28 }),
-    piece([...lootGlass.cake, ...cakeFace], { y: -6, size: 78 }),
-  ],
-  longOverdue: () => [foe("overdue")],
-  knockKnock: () => [foe("buttress")],
   lightLunch: () => [
     piece(wings, { y: -2, size: 104 }),
     piece(ounce("wide"), { y: 4, size: 58 }),

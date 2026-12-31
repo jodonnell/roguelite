@@ -1,23 +1,33 @@
 import { Container, Graphics } from "pixi.js"
 import { type DeedName, deedOf } from "@/src/sim/deeds"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { pictureOf } from "../deeds"
 import { INK } from "../look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../size"
+import { turns } from "../turns"
 import { words } from "../words"
 
 const SIZE = { width: 400, height: 96 }
 const AT = { x: STAGE_WIDTH - 24, y: STAGE_HEIGHT - 24 }
-const STAYS_SECONDS = 4
-const COMES_SECONDS = 0.35
+const STAYS_STEPS = 4 * STEPS_PER_SECOND
+/** The name of the room is read first. */
+const AFTER_PEACE = 5 * STEPS_PER_SECOND
+const COMES_STEPS = 0.35 * STEPS_PER_SECOND
 
-/** Tells what has just gone into the chronicle, in the corner, one after another. */
+/**
+ * Tells what has just gone into the chronicle, in the corner, one after another. It
+ * waits until the room is won: nobody is praised in the middle of a fight.
+ */
 export const createDeedsNote = () => {
   const card = new Container()
   const view = new Container({ children: [card], visible: false })
   let shownIn: Run | null = null
   let waiting: DeedName[] = []
+  let told = ""
   let age = Infinity
+  let peace = 0
   /** At the left, if the way deeper is behind its place at the right. */
   let x = AT.x
 
@@ -35,16 +45,14 @@ export const createDeedsNote = () => {
     picture.scale.set(0.76)
     picture.position.set(-width + height / 2, -height / 2)
     const from = -width + height + 12
-    const lines = [
-      words("For the chronicle", from, -66, { size: 21, color: "#b9b6e0" }),
-      words(deedOf(name).name, from, -34, { size: 30, color: "#ffd45e" }),
-    ]
-    for (const line of lines) {
-      line.anchor.set(0, 0.5)
-      const free = -from - 16
-      if (line.width > free) line.scale.set(free / line.width)
-    }
-    card.addChild(plate, picture, ...lines)
+    const line = words(deedOf(name).name, from, -height / 2, {
+      size: 32,
+      color: "#ffd45e",
+    })
+    line.anchor.set(0, 0.5)
+    const free = -from - 16
+    if (line.width > free) line.scale.set(free / line.width)
+    card.addChild(plate, picture, line)
   }
 
   return {
@@ -62,17 +70,27 @@ export const createDeedsNote = () => {
       for (const event of run.events) {
         if (event.type === "deed") waiting.push(event.deed)
       }
-    },
-    draw(seconds: number) {
-      age += seconds
-      if (age > STAYS_SECONDS) {
-        const next = waiting.shift()
-        view.visible = !!next
-        if (!next) return
-        put(next)
-        age = 0
+      age += 1
+      peace = isWon(run.rooms[run.at]) ? peace + 1 : 0
+      if (age <= STAYS_STEPS) {
+        // Whatever matters more has it go.
+        const goes = STAYS_STEPS - COMES_STEPS
+        if (!turns.ask("deed", "place", told)) age = Math.max(age, goes)
+        return
       }
-      const way = Math.min(age, STAYS_SECONDS - age) / COMES_SECONDS
+      view.visible = false
+      const [next] = waiting
+      if (!next || peace < AFTER_PEACE) return
+      const line = deedOf(next).name
+      if (!turns.ask("deed", "place", line)) return
+      waiting.shift()
+      told = line
+      put(next)
+      view.visible = true
+      age = 0
+    },
+    draw() {
+      const way = Math.min(age, STAYS_STEPS - age) / COMES_STEPS
       const part = Math.max(0, Math.min(1, way))
       const eased = 1 - (1 - part) ** 3
       card.position.set(x, AT.y + (SIZE.height + 40) * (1 - eased))

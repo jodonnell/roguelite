@@ -5,6 +5,7 @@ import { fan, shards, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 
 const FUR = ["#d8924e", "#e0a35e", "#c67e44", "#d48c4c"]
@@ -192,7 +193,7 @@ const bracket = cutGlass((cut) => {
   cut(ellipse(44, 28, 13, 13, 14), { colors: BRASS, light: 0.9, lead: 4 })
 })
 
-export const doorstop: FurnitureLook = {
+export const doorstop: FurnitureLook = withEyes({
   glasses: [body, paws, tail, head, brow, shut, open, ear, neck, pull, bracket],
   create(piece) {
     const part = (glass: typeof body) => createPart(glass).view
@@ -279,4 +280,4 @@ export const doorstop: FurnitureLook = {
       },
     }
   },
-}
+})

@@ -24,6 +24,7 @@ import { OPAL, opalTint } from "./secrets/opal"
 import { createRose, placeInRose, ROSE, roseGlasses } from "./secrets/rose"
 import type { Corner } from "./hud/clear"
 import { STAGE_WIDTH } from "./stage"
+import { turns } from "./turns"
 import { words } from "./words"
 
 /** The key that comes along: behind the hero, and drawn to where its door is. */
@@ -305,7 +306,7 @@ const createPage = () => {
     line.text = lines[event.pane]
     count.text = real
       ? `${countPanes(run.panes)} of ${ALL_PANES} panes`
-      : `${countPanes(run.panes)} of ${ALL_PANES} panes of the great window`
+      : `${countPanes(run.panes)} of ${ALL_PANES} panes`
   }
 
   return {
@@ -329,7 +330,14 @@ const createPage = () => {
       }
       steps += 1
       if (told && steps > lastsFor(told) + GOES) told = null
-      if (!told && waiting.length > 0 && sinceRoom > NAME_STEPS) {
+      const mayTell =
+        (!!told || (waiting.length > 0 && sinceRoom > NAME_STEPS)) &&
+        turns.ask("secrets", "find", `${title.text} ${line.text}`)
+      if (told && !mayTell) {
+        waiting.unshift(told)
+        told = null
+      }
+      if (!told && mayTell) {
         const next = waiting.shift()
         if (next) tell(next, run, corner)
       }

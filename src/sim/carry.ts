@@ -97,11 +97,10 @@ export const carryOver = (before: Run, run: Run) => {
   run.candles.cousin.purse = candles.cousin.purse
   run.deeds = {
     ...deeds,
-    health: run.hero.health,
     feats: {
       ...deeds.feats,
       before: null,
-      room: { at: run.at, steps: 0, isHurt: false, wasWon: false },
+      room: { at: run.at, isHurt: false, wasWon: false },
     },
   }
 }

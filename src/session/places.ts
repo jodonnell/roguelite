@@ -55,7 +55,7 @@ export const gatePlaces = new Map<CandleName | GateDoor, Place>([
 
 /** The panes of the chronicle, in rows. */
 const WINDOW = { left: 74, top: 150, width: 1254, height: 826 }
-const DEED_COLUMNS = 8
+const DEED_COLUMNS = 7
 const DEED_ROWS = Math.ceil(deedNames.length / DEED_COLUMNS)
 export const DEED_PANE = {
   width: WINDOW.width / DEED_COLUMNS,

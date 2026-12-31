@@ -7,6 +7,7 @@ import { fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 
 const W = CELL
@@ -143,7 +144,7 @@ const bubble = cutGlass((cut) => {
 const NOSE_AT = -86
 
 /** A door that sleeps standing up. He is drawn up into the wall when he lets one by. */
-export const doorman: FurnitureLook = {
+export const doorman: FurnitureLook = withEyes({
   glasses: [slab, nose, ring, lids, eyes, pupils, moustache, cap, bubble],
   create(piece) {
     const part = (glass: typeof slab) => createPart(glass).view
@@ -222,4 +223,4 @@ export const doorman: FurnitureLook = {
       },
     }
   },
-}
+})
