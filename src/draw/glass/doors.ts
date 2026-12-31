@@ -112,7 +112,7 @@ const cutOpening = (cut: Cutter, { side, box: at, to }: Way) => {
     cut(lay(part), {
       colors: beyond.way,
       light: 0.5 + part * 1.5,
-      unlit: 0.94,
+      unlit: 0.76,
       cut: strips(isAside ? Math.PI / 2 : 0, 68),
       lead: 4,
       inner: 1.4,
@@ -120,9 +120,9 @@ const cutOpening = (cut: Cutter, { side, box: at, to }: Way) => {
   }
   const reach = Math.max(right - left, bottom - top) * 0.62
   cut(lay(0.4), {
-    colors: beyond.way.map((color) => mixed(color, "#fffbe8", 0.45)),
+    colors: beyond.way.map((color) => mixed(color, "#fffbe8", 0.32)),
     light: (x, y) => 1.24 - 0.5 * (Math.hypot(x - eye.x, y - eye.y) / reach),
-    unlit: 0.95,
+    unlit: 0.76,
     cut: fan(eye.x, eye.y, 10),
     lead: 3.4,
     inner: 1,
