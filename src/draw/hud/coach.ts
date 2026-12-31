@@ -24,10 +24,10 @@ const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
   cast: "spell",
   knack: "spell",
 }
-const FIRST: readonly [Deed, string][] = [
+const firstOf = ({ heir }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
-  ["attack", "Attack"],
+  ["attack", heroes[heir.hero].attack ?? "Attack"],
 ]
 /** Whether a found spell has just been cast. */
 const isConjuring = (event: GameEvent) =>
@@ -45,18 +45,19 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats, heir, finds, spell }: Run, isFirst: boolean) => {
+  const wantedFor = (run: Run, isFirst: boolean) => {
+    const { stats, heir, finds, spell } = run
     // The cards say themselves what to press.
     if (finds.offer) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
-    const first = isFirst ? FIRST.filter(isNew) : []
+    const first = isFirst ? firstOf(run).filter(isNew) : []
     if (first.length > 0) return first
     // Each hero has another, so it is shown for each.
     const { knack } = heroes[heir.hero]
     if (knack && !known.has(heir.hero)) return [["spell", knack] as const]
     const more: [Deed, string][] = []
     if (isFirst) more.push(["plunge", "Plunge, in the air"])
-    if (stats.dashes > 0) more.push(["dash", "Dash"])
+    if (stats.dashes > 0) more.push(["dash", heroes[heir.hero].dash ?? "Dash"])
     if (stats.fireflies > 0 && !knack)
       more.push(["spell", "Send out fireflies"])
     if (spell) more.push(["conjure", spells[spell.name].name])
