@@ -1,0 +1,68 @@
+import { boxOf, overlaps } from "@/src/sim/body"
+import { CELL, isStoneAt } from "@/src/sim/grid"
+import type { Harm } from "@/src/sim/heroes/knacks/knack"
+import type { Run } from "@/src/sim/state"
+import { startMove } from "@/src/sim/hero"
+import { letGo } from "./lift"
+import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
+
+/*
+ * Bees that are at home throw themselves between their keeper and a blow. Those
+ * that it knocks out lie there until she picks them up.
+ */
+
+/** So many make a wall. With fewer at home she has to look out for herself. */
+const BEES_TO_GUARD = 3
+const SAFE_STEPS = 40
+const GUARD_FREEZE = 6
+const DOWN_STEPS = 420
+/** They can't be caught before they lie somewhere. */
+const TUMBLE_STEPS = 16
+const GRAVITY = 1
+
+export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
+  const { hero } = run
+  // Those that carry her are at home too, and let go of her for it.
+  const isFlown = state.lift?.foe === null
+  const home = state.bees.filter(
+    ({ task }) => task === "home" || (isFlown && task === "carry"),
+  )
+  // What she runs into herself, nobody can keep from her.
+  if (harm.by === "spikes" || home.length < BEES_TO_GUARD) return false
+  if (isFlown) {
+    letGo(state)
+    startMove(hero, "free")
+  }
+  const away = hero.x < harm.fromX ? -1 : 1
+  home.slice(0, BEES_TO_GUARD).forEach((bee, i) => {
+    setTask(bee, "down")
+    bee.vx = away * (5 + i * 3)
+    bee.vy = -11 + i * 2
+  })
+  hero.safeSteps = SAFE_STEPS
+  run.freeze = Math.max(run.freeze, GUARD_FREEZE)
+  tell(run, "guard", middleOf(hero), 0.3)
+  return true
+}
+
+export const lie = (run: Run, bee: Bee) => {
+  const { grid } = run.rooms[run.at]
+  const isStone = (x: number, y: number) => isStoneAt(grid, x, y)
+  if (isStone(bee.x, bee.y)) {
+    // It lies on top of what it fell into.
+    if (!isStone(bee.x, bee.y - CELL)) {
+      while (isStone(bee.x, bee.y - 1)) bee.y -= 1
+    }
+    bee.vx = 0
+    bee.vy = 0
+  } else {
+    bee.vy += GRAVITY
+    if (isStone(bee.x + bee.vx, bee.y - bee.height)) bee.vx *= -0.4
+    bee.x += bee.vx
+    bee.y += Math.min(bee.vy, CELL / 3)
+  }
+  const isFound =
+    bee.taskSteps > TUMBLE_STEPS && overlaps(boxOf(bee), boxOf(run.hero))
+  if (isFound) tell(run, "picked", middleOf(bee))
+  if (isFound || bee.taskSteps > DOWN_STEPS) setTask(bee, "home")
+}

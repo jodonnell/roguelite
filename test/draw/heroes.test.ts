@@ -45,17 +45,28 @@ const FLOOR = `
 /** The lead around the glass is about this wide. */
 const LEAD = 8
 const HIP = 30
-const names = Object.keys(heroes) as HeroName[]
+/** The doorward is another man without his door. */
+const KEYED = "doorward with his key"
+type Look = HeroName | typeof KEYED
+const names: Look[] = [...(Object.keys(heroes) as HeroName[]), KEYED]
+const heroOf = (name: Look) => (name === KEYED ? "doorward" : name)
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
   Math.cos(lean + bodyTurn + (isFar ? pose.farWeaponTurn : pose.weaponTurn))
 
 /** Follows a hero with its own times and moves, one step after the other. */
-const follow = (name: HeroName, clock = LONG_AGO) => {
-  const glass: HeroGlass = heroLooks[name]
+const follow = (name: Look, clock = LONG_AGO) => {
+  const hero = heroOf(name)
+  const own: HeroGlass = heroLooks[hero]
+  const glass = (name === KEYED && own.other?.glass) || own
   const moves = { ...MOVES, ...glass.moves }
-  const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
+  const run = runIn(FLOOR, {
+    heir: { name: "Wren", hero, quirk: "storyteller" },
+    stats: heroes[hero].stats,
+  })
+  if (name === KEYED) play(run, { spell: true }, 1)
+  play(run, {}, 30)
   const poser = createPoser<HeroNumber>(standingAs(moves), [
     "weaponTurn",
     "farWeaponTurn",
@@ -110,7 +121,7 @@ describe.each(names)("the %s", (name) => {
   it("is as far as it hits in the first step of each cut", () => {
     const { run, glass, phase, pose, step } = follow(name)
     const { scale, hip } = anatomyOf(glass)
-    const { reach } = heroes[name].stats
+    const { reach } = run.stats
     // The glass goes on a little after the tip, and the hero in the next step.
     const [least, most] = [reach * 0.9, reach * 1.2]
     for (let i = 0; i < 20; i += 1) step()
@@ -183,9 +194,9 @@ describe.each(names)("the %s", (name) => {
   })
 
   it("reaches about as far as it hits", () => {
-    const { reach, windup, active } = heroes[name].stats
-    const run = runIn(FLOOR, { stats: { ...heroes[name].stats } })
-    const figure = createFigure(heroLooks[name])
+    const { run, glass } = follow(name)
+    const { reach, windup, active } = run.stats
+    const figure = createFigure(glass)
     const { hero } = run
     const step = (attack: boolean) => {
       play(run, { attack }, 1)

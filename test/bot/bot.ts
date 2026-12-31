@@ -18,6 +18,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
+import { wantsKnack } from "./knacks"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
@@ -81,7 +82,8 @@ const imagine = (run: Run, hero: Hero, events: []): Run | null => {
   const pieces = room.pieces.map((piece) => ({ ...piece }))
   rooms[run.at] = { ...room, pieces, foes: [], loot: [] }
   const odd = structuredClone(run.odd)
-  return { ...run, hero, events, odd, rooms, shots: [] }
+  const secrets = structuredClone(run.secrets)
+  return { ...run, hero, events, odd, secrets, rooms, shots: [] }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -690,7 +692,7 @@ export const createBot = (
       const input = inputOf(now, since, hero)
       since += 1
       thinkIn -= 1
-      return input
+      return wantsKnack(run) ? { ...input, spell: !hero.held.spell } : input
     },
   }
 }

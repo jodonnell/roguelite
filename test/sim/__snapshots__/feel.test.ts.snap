@@ -41,6 +41,28 @@ exports[`what has been approved stays as it is > for the angler 1`] = `
 }
 `;
 
+exports[`what has been approved stays as it is > for the beekeeper 1`] = `
+{
+  "dashes": [
+    238,
+    10,
+  ],
+  "jumps": [
+    235,
+    212,
+  ],
+  "runs": [
+    241,
+    0,
+  ],
+  "strikes": {
+    "damage": 3,
+    "freeze": 5,
+    "landed": 5,
+  },
+}
+`;
+
 exports[`what has been approved stays as it is > for the bellguard 1`] = `
 {
   "dashes": [
@@ -59,6 +81,28 @@ exports[`what has been approved stays as it is > for the bellguard 1`] = `
     "damage": 10,
     "freeze": 5,
     "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the doorward 1`] = `
+{
+  "dashes": [
+    580,
+    0,
+  ],
+  "jumps": [
+    196,
+    212,
+  ],
+  "runs": [
+    199,
+    0,
+  ],
+  "strikes": {
+    "damage": 18,
+    "freeze": 5,
+    "landed": 10,
   },
 }
 `;
