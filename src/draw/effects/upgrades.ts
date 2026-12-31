@@ -20,6 +20,7 @@ const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
 const DOUGH = ["#ffe2b0", "#e8b46a", "#fff6e0"]
 const PALM = ["#f4a6e6", "#ffd45a", "#ffffff"]
 const HONEY = ["#ffc23a", "#fff0a0", "#ffe27a"]
+const DOWN = ["#ffe08a", "#fff6d0", "#ffc05e"]
 const SEA = ["#5ad8d0", "#c8fff4", "#3a8ac8"]
 
 type Trick = (
@@ -154,6 +155,77 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
     strikes(event, { crack, glint }) {
       crack(event, { reach: 90, colors: [...GOLD, "#d8b0ff"], count: 6 })
       glint(event, 1, GOLD[1])
+    },
+  },
+  youngest: {
+    crouches({ x, y, reach }, { glow }) {
+      glow({ x, y: y - 24 * reach }, 60 * reach, DOWN[0], 18)
+    },
+    pecks(event, { burst, crack, shakeBy }) {
+      const large = event.reach
+      crack(event, { reach: 60 + 34 * large, colors: DOWN, count: 6 })
+      const flies = { vy: -5, speed: 5 + large * 2, size: 14 + large * 5 }
+      burst(event, { count: 5 + large * 3, colors: DOWN, ...flies })
+      if (large > 2) shakeBy(large * 4)
+    },
+    grows({ x, y, reach }, { beams, burst, glow, ring, say }, run) {
+      ring({ x, y }, 90 * reach, GOLD, 22)
+      glow({ x, y }, 150 * reach, GOLD[0], 20)
+      beams({ x, y }, 120 * reach, PAPER, 30)
+      burst({ x, y }, { count: 18, colors: DOWN, vy: -7, speed: 9, size: 24 })
+      const at = { x, y: y - 40 - 50 * reach }
+      say("bigger!", at, { color: "#ffe08a", busy: mustBeSeen(run) })
+    },
+  },
+  henWings: {
+    opens({ x, y }, { burst, ring }) {
+      ring({ x, y }, 90, AIR, 14)
+      burst({ x, y }, { count: 8, colors: AIR, vy: 5, speed: 6, size: 20 })
+    },
+    beats({ x, y }, { burst, dust }) {
+      dust({ x, y: y + 60 }, { count: 4, speed: 5, vy: 7 })
+      burst({ x, y }, { count: 3, colors: AIR, vy: 3, speed: 4, size: 15 })
+    },
+    tires({ x, y }, { burst }) {
+      const falls = { gravity: 0.08, life: 60, speed: 4, size: 22 }
+      burst({ x, y }, { count: 9, colors: AIR, ...falls })
+    },
+  },
+  longSecond: {
+    begins(event, { glow, ring }) {
+      for (const [i, reach] of [170, 420, 900].entries()) {
+        ring(event, reach, SEA, 20 + i * 9)
+      }
+      glow(event, 260, "#bff4ff", 14)
+    },
+    ends(event, { ring }) {
+      ring(event, 150, AIR, 14)
+    },
+  },
+  longGoodbye: {
+    leaves(event, { ring }) {
+      ring(event, 80, GOLD, 12)
+    },
+    knocks(event, { burst, crack, shakeBy }) {
+      crack(event, { reach: event.reach * 2, colors: GOLD, count: 8 })
+      burst(event, { count: 8, colors: GOLD, vy: -6, speed: 9, size: 24 })
+      shakeBy(9)
+    },
+    bursts(event, { burst, dust }) {
+      const flies = { vy: -6, speed: 8, size: 26 }
+      burst(event, { count: 12, colors: [...GOLD, ...PALM], ...flies })
+      dust(event, { count: 6, speed: 6 })
+    },
+  },
+  firmHandshake: {
+    shakes(event, { crack, glow, ring, say, shakeBy }, run) {
+      ring(event, 130, GOLD, 16)
+      glow(event, 190, GOLD[1], 10)
+      const way = wayTo(run.hero.facing)
+      crack(event, { way, reach: 190, colors: GOLD, count: 9 })
+      const at = { x: event.x, y: event.y - 130 }
+      say("charmed!", at, { color: "#ffe08a", busy: mustBeSeen(run) })
+      shakeBy(11)
     },
   },
   secondWave: {
