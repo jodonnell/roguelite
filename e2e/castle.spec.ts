@@ -7,7 +7,7 @@ import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
 import { bringOldFamily } from "./oldFamily"
-import { pressUntil } from "./press"
+import { doUntil, press, pressUntil } from "./press"
 
 /** Says what is held in the next step, or that all of it is done. */
 type Hands = (run: Run) => Partial<Buttons> | "done"
@@ -234,6 +234,11 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
     .toBe("ending")
   // The first win tells the first part of the end of the story.
   await pressUntil(page, "summary")
-  await pressUntil(page, "heirs")
+  // Of what a winner brings home, the family may keep two: Enter alone would only take
+  // the same one and put it back.
+  await doUntil(page, "heirs", async () => {
+    await press(page, "ArrowRight")
+    await press(page, "Enter")
+  })
   expect(errors).toEqual([])
 })
