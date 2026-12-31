@@ -61,7 +61,10 @@ describe("who has got up", () => {
   it("comes along, and yawns until foes are dazed", () => {
     const run = newRun({ seed: 2, lore })
     const room = run.castle.rooms.findIndex(
-      (_, i) => i !== run.castle.boss && run.rooms[i].foes.length > 0,
+      (_, i) =>
+        i !== run.castle.boss &&
+        !run.rooms[i].siege &&
+        run.rooms[i].foes[0]?.reign === null,
     )
     const [foe] = run.rooms[room].foes
     goTo(run, room)

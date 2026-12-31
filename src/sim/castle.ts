@@ -16,17 +16,12 @@ import {
 import { showsWayOn } from "./waysOn"
 
 /**
- * The halls of all parts together take up about this many screens, however large each
- * is. So a run takes as long with one part more, but none gets smaller than a few.
+ * The halls of a part take up about this many screens, however large each is. It is as
+ * few as leave room for the largest ones, as a run leads through several parts.
  */
-const RUN_SCREENS = 21
-const LEAST_SCREENS = 5
-const HALL_SCREENS = Math.max(
-  LEAST_SCREENS,
-  Math.round(RUN_SCREENS / parts.length),
-)
+const HALL_SCREENS = 8
 /** Each hall is a fight, and there are at least so many, however large they are. */
-export const LEAST_HALLS = 4
+export const LEAST_HALLS = 3
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2

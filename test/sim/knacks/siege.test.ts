@@ -194,7 +194,7 @@ describe("the witch in a locked room", () => {
       )
     }
     // They are rare. This is a little before the first castle with one.
-    const run = Array.from({ length: 200 }, (_, i) => 300 + i)
+    const run = Array.from({ length: 200 }, (_, i) => 340 + i)
       .values()
       .filter((seed) =>
         newRun({ seed, part: 1 }).rooms.some(

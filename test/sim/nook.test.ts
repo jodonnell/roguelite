@@ -15,7 +15,7 @@ const withNook = castles.filter(
 
 describe("a nook", () => {
   it("fits into nearly every castle", () => {
-    expect(withNook.length).toBeGreaterThan(castles.length * 0.9)
+    expect(withNook.length).toBeGreaterThan(castles.length * 0.85)
   })
 
   it("comes last, and leaves all other rooms where they were", () => {

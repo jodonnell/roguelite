@@ -1,4 +1,5 @@
 import type { Castle } from "./castle"
+import { LAST_PART } from "./parts"
 
 /*
  * How bold the foes of a room are: from 0 in the first ones, which teach, to 1 in the
@@ -12,9 +13,8 @@ import type { Castle } from "./castle"
  * How bold they are in the first and in the last rooms of each part of the castle. One
  * begins kinder than the one before has ended, so that there is time to breathe.
  */
-const FROM_EACH = 0.33
+const FROM_IN_LAST = 0.75
 const LAST_IN_FIRST = 0.6
-const LAST_EACH = 0.2
 
 /** After so many heirs a family has learned enough for foes as bold as they get. */
 const LEARNED_BY = 2
@@ -35,9 +35,11 @@ export const boldnessAt = (
   )
   // Who has got further in has learned enough on the way.
   if (part === 0) return LAST_IN_FIRST * way * Math.min(1, gone / LEARNED_BY)
-  return Math.min(
-    1,
-    byBoldness(way, FROM_EACH * part, LAST_IN_FIRST + LAST_EACH * part),
+  const further = part / LAST_PART
+  return byBoldness(
+    way,
+    FROM_IN_LAST * further,
+    byBoldness(further, LAST_IN_FIRST, 1),
   )
 }
 
