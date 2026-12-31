@@ -2,6 +2,7 @@ import { bellows } from "./bellows"
 import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
+import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
@@ -21,6 +22,7 @@ export const furniture = {
   bubble,
   bud,
   chandelier,
+  diary,
   doorstop,
   drawer,
   jelly,
