@@ -211,6 +211,17 @@ describe("Nobody", () => {
     }
   })
 
+  it("doesn't hide behind the lamp when he takes it off its rail", () => {
+    const run = facingHim(0)
+    him(run).x = 1000
+    standBy(run, 500, 0)
+    him(run).health = nobody.health * 0.6
+    playUntil(run, () => lampOf(run).state === "held", {}, 200)
+    playUntil(run, () => him(run).attack !== "crack", {}, 200)
+    const { x } = lampOf(run)
+    expect(Math.abs(x - him(run).x)).toBeGreaterThan(110)
+  })
+
   it("has his hands before his face then, and catches the next one", () => {
     const run = facingHim(1)
     him(run).x = 1100

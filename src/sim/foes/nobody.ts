@@ -54,6 +54,10 @@ const NEAR_LIGHT = 190
 /** It may lie there for so long before he comes for it. */
 const LEAVES_IT = 70
 
+/** So far from himself he holds the lamp, and so far before whoever he looks at. */
+const ARM = 170
+const BEFORE = 120
+
 const PHASES: readonly Phase[] = [
   {
     from: 1,
@@ -136,9 +140,6 @@ const restHands = (foe: Foe, run: Run) => {
   }
 }
 
-/** So far from himself he holds the lamp, and so far before whoever he looks at. */
-const ARM = 170
-const BEFORE = 120
 /** He holds the lamp before him, and looks for the hero with it. */
 const carry = (foe: Foe, run: Run) => {
   const lamp = lampIn(run)
@@ -211,7 +212,7 @@ const stepCrack = (foe: Foe, run: Run) => {
     const to =
       foe.cracks === 2
         ? { x: foe.x, y: foe.y - 320 }
-        : { x: foe.x, y: foe.y - 420 }
+        : { x: foe.x + (foe.x < run.hero.x ? ARM : -ARM), y: foe.y - 330 }
     moveHand(foe, 0, to, 40)
   }
   if (foe.cracks === 2 && foe.moodSteps >= CRACK_STEPS - 12) {
