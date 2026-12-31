@@ -2,6 +2,7 @@ import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
 import { ownHouse } from "@/src/sim/furniture/ownHouse"
+import { recordIn } from "@/src/sim/record"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Room, Run } from "@/src/sim/state"
@@ -70,12 +71,19 @@ export const forecast = (
   const { fallen, loot, ...here } = run.rooms[run.at]
   const room: Room = {
     ...here,
-    foes: sight.foes.map(copyFoe),
+    // His own words may fell him: that isn't for a thought to do.
+    foes: sight.foes
+      .map(copyFoe)
+      .map((foe) =>
+        foe.kind === "stenotaph"
+          ? { ...foe, health: Math.max(foe.health, 600) }
+          : foe,
+      ),
     pieces: here.pieces.map((piece) => ({ ...piece })),
     fallen: [...fallen],
     loot: loot.map((one) => ({ ...one })),
   }
-  const isWithHouse = !!houseIn(run)
+  const isWithHouse = !!houseIn(run) || !!recordIn(run)
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {

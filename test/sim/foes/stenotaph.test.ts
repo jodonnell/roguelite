@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { CRACK_STEPS, stenotaph, WAKE_STEPS } from "@/src/sim/foes/stenotaph"
 import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
+import { clerkOf, hear } from "@/src/sim/foes/stenotaphMind"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -88,7 +89,7 @@ describe("the Stenotaph", () => {
     untilHeard(run)
     const { health } = him(run)
     hurtFoe(run, him(run), 20, 1, { kind: "swing" })
-    expect(health - him(run).health).toBeGreaterThanOrEqual(20)
+    expect(health - him(run).health).toBeGreaterThan(20 / 2)
     playUntil(run, () => him(run).attack === "ready", {}, 200)
   })
 
@@ -114,6 +115,37 @@ describe("the Stenotaph", () => {
       return health - him(run).health
     })
     expect(busy).toBeGreaterThan(idle)
+  })
+
+  /** What he feels of a word that he hears now. */
+  const feels = (run: Run) => {
+    const { health } = him(run)
+    him(run).clerk = { ...clerkOf(him(run)), deaf: 0 }
+    hear(him(run), run, { word: 20, fromX: 0, isOwn: false })
+    return health - him(run).health
+  }
+
+  it("hardly listens to what is only said again", () => {
+    const run = facingHim()
+    const first = feels(run)
+    expect(him(run).attack).toBe("caught")
+    expect(feels(run)).toBeLessThan(first / 2)
+    playUntil(run, () => him(run).attack === "ready", {}, 200)
+    wait(run)
+    expect(feels(run)).toBeLessThan(first / 2)
+    expect(him(run).attack).not.toBe("caught")
+  })
+
+  it("can soon be caught again in the middle of something", () => {
+    const run = facingHim()
+    feels(run)
+    playUntil(run, () => him(run).attack === "ready", {}, 200)
+    wait(run)
+    play(run, {}, 90)
+    begin(run, "cross")
+    play(run, {}, 2)
+    feels(run)
+    expect(him(run).attack).toBe("caught")
   })
 
   it("comes down where the hero was as he jumped", () => {

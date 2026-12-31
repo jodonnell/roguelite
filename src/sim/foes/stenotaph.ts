@@ -22,14 +22,16 @@ type Phase = Readonly<{
   hasHis: boolean
 }>
 
-const HEALTH = 720
+const HEALTH = 1150
 /** So long he writes on without looking up, if nobody comes near. */
 export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */
 const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
+/** What gets through as he rocks. Even then he is stone. */
+const ROCKING_YIELDS = 0.8
 /** After he has rocked, a word hurts him, but he stands fast for so long. */
-const WARY_STEPS = 60
+const WARY_STEPS = 110
 
 const PHASES: readonly Phase[] = [
   {
@@ -38,7 +40,7 @@ const PHASES: readonly Phase[] = [
     idleSteps: 14,
     fresh: ["stamp", "cross", "blots"],
     attacks: ["stamp", "cross", "blots", "stamp"],
-    yields: 0.12,
+    yields: 0.08,
     isMirrored: false,
     hasHis: false,
   },
@@ -48,7 +50,7 @@ const PHASES: readonly Phase[] = [
     idleSteps: 10,
     fresh: ["stamp", "rule", "rule", "stamp"],
     attacks: ["stamp", "cross", "rule", "stamp", "blots"],
-    yields: 0.12,
+    yields: 0.08,
     isMirrored: true,
     hasHis: false,
   },
@@ -56,9 +58,10 @@ const PHASES: readonly Phase[] = [
     from: 0.34,
     pace: 0.72,
     idleSteps: 6,
-    fresh: ["stamp", "cross", "stamp"],
-    attacks: ["stamp", "stamp", "cross", "stamp", "blots"],
-    yields: 0.2,
+    // Whoever is near him as he crosses that out has it written where he still stands.
+    fresh: ["cross", "blots", "stamp", "stamp"],
+    attacks: ["stamp", "cross", "blots", "stamp", "cross"],
+    yields: 0.1,
     isMirrored: false,
     hasHis: true,
   },
@@ -171,7 +174,7 @@ export const stenotaph: FoeKind = {
   height: 262,
   health: HEALTH,
   weight: 100,
-  touch: 26,
+  touch: 20,
   gold: 240,
   isBoss: true,
   flies: true,
@@ -180,7 +183,7 @@ export const stenotaph: FoeKind = {
   isBodyHarmless: ({ attack }) => attack !== "stamp",
   yields(foe, kind) {
     if (kind === "find") return 1
-    return foe.attack === "caught" ? 1 : PHASES[foe.cracks].yields
+    return foe.attack === "caught" ? ROCKING_YIELDS : PHASES[foe.cracks].yields
   },
   act,
 }

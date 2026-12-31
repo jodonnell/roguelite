@@ -17,7 +17,7 @@ import { usualDamage } from "./stats"
 /** So many steps after it was done, all is done again. */
 export const ECHO_STEPS = 90
 /** What a blow of the echo takes from him, before all that makes blows harder. */
-const WORD = 27
+const WORD = 38
 /** Nobody's blows count for less there than this, or for more. */
 const LEAST_MIGHT = 0.8
 const MOST_MIGHT = 2.6

@@ -61,10 +61,15 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 /** One word rings in him for so long before the next one can. */
 const DEAF_STEPS = 9
 /** How long he rocks, and how much longer if he was caught in the middle of something. */
-export const ROCK_STEPS = 62
-const LONGER = 20
+export const ROCK_STEPS = 48
+const LONGER = 18
 /** How much more it takes from him then. */
 const MID_WORD = 1.4
+
+/** He hardly listens to what is only said again, while he rocks or stands fast. */
+const SAID_AGAIN = 0.08
+/** While he has to stand fast for longer than this, not even that helps. */
+const WARIEST = 45
 
 /** He can't be caught then: he only looks up, or turns the page. */
 const isBusy = ({ attack }: Foe) =>
@@ -80,11 +85,15 @@ export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   const isMidWord =
     !isRocking && (foe.mood === "windup" || foe.mood === "strike")
   const way: Direction = foe.x < fromX ? -1 : 1
-  const damage = word * (isMidWord ? MID_WORD : 1)
+  const isLong = isMidWord || isOwn
+  // Somebody who can wait finds him in the middle of something, and off his guard.
+  const isOffGuard = isOwn || (isMidWord && wary < WARIEST)
+  const isAgain = isRocking || (wary > 0 && !isOffGuard)
+  const damage = word * (isAgain ? SAID_AGAIN : isMidWord ? MID_WORD : 1)
   hurtFoe(run, foe, damage, way, { isMighty: true, push: 0 })
   setClerk(foe, { deaf: DEAF_STEPS })
-  if (foe.health <= 0 || isRocking || wary > 0) return
-  const isLong = isMidWord || isOwn
+  // He stands fast after he has rocked, but not in the middle of something.
+  if (foe.health <= 0 || isAgain) return
   setClerk(foe, { rocks: ROCK_STEPS + (isLong ? LONGER : 0) })
   foe.attack = "caught"
   setMood(foe, "rest")

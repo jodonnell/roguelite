@@ -29,6 +29,7 @@ import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
+import { recordFor, strikeAt } from "./record"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
@@ -435,7 +436,9 @@ export const createBot = (
     if (!isLeft || isBossRoom()) {
       const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
-        return seen ? boxesOf(seen) : []
+        if (!seen) return []
+        const instead = strikeAt(run, seen)
+        return instead ? [instead] : boxesOf(seen)
       })
       // From some places it just gets there, or the foe comes nearer.
       for (const slack of [0, 40, 160]) {
@@ -500,6 +503,7 @@ export const createBot = (
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
+    const record = recordFor(run, hero)
     const lights = lightsIn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
@@ -555,6 +559,8 @@ export const createBot = (
       const might = bell?.might() ?? 1
       const damage = plain * might
       const sight = seen[Math.min(t, seen.length - 1)]
+      const word = record?.strike(box, t, seen.at(-1)?.foes ?? []) ?? 0
+      worth += word * (1 - t / 130)
       for (const foe of sight?.foes ?? []) {
         if (known.includes(foe.id)) continue
         if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
@@ -704,8 +710,12 @@ export const createBot = (
         if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
           hurt(15, t)
         }
+        const echo = record?.damageIn(t) ?? 0
+        if (echo > 0) hurt(echo, t)
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of acrobat?.isPassing() ? [] : (sight?.foes ?? [])) {
+        for (const foe of isSafeFrom || acrobat?.isPassing()
+          ? []
+          : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
           const isOff = weight.isRolledOver(foe) || bell?.wardsOff(foe)
