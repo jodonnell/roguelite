@@ -48,6 +48,7 @@ import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
+import { createPointer } from "./pointer"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
@@ -221,6 +222,7 @@ export const createWardrobePage = (hands: Hands): Page => {
   const pegBar = createBar()
   const pegWords = say("", 0, 0, { size: 40, color: "#a3a3e2" })
   const ring = new Graphics()
+  const pointer = createPointer()
   const shards = createShards()
   const panel = new Container()
   const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
@@ -252,6 +254,7 @@ export const createWardrobePage = (hands: Hands): Page => {
       goHint.view,
       wearHint.view,
       makeHint.view,
+      pointer.view,
       purse.view,
       shards.view,
     ],
@@ -578,10 +581,12 @@ export const createWardrobePage = (hands: Hands): Page => {
   }
 
   /** The ring lies around whatever is chosen, in its own shape. */
+  const isRound = (choice: WardrobeChoice) =>
+    choice === "peg" || choice === "hen"
   const drawRing = (choice: WardrobeChoice) => {
     ring.clear()
     if (choice === "go") return
-    const isCell = choice !== "peg" && choice !== "hen"
+    const isCell = !isRound(choice)
     for (const [color, wide] of [
       [INK, 13],
       ["#fffbe8", 6],
@@ -702,6 +707,9 @@ export const createWardrobePage = (hands: Hands): Page => {
       drawRing(chosen)
       ring.position.set(x, y)
       ring.scale.set(1 + 0.015 * Math.sin(time * 5))
+      const over =
+        place === GO_PLACE ? 90 : isRound(chosen) ? 46 : height / 2 - 6
+      pointer.draw(x, y - over, seconds)
       shards.draw(0)
       if (flare) {
         flare.age += seconds
