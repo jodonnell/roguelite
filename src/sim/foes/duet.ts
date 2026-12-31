@@ -88,6 +88,13 @@ const LATER = [
   "chord",
 ] as const
 
+/** Something new comes so many turns sooner than what it takes the place of. */
+const SOONER = 2
+
+/** What they have thought of, if this is their hall. */
+export const ideaOf = ({ idea, at, castle }: Run) =>
+  at === castle.boss ? idea : null
+
 /** What an attack is called while one still gets to where it begins. */
 const TO = "to "
 
@@ -176,7 +183,7 @@ const hush = (run: Run) => {
 }
 
 /** Both have had enough of each other, and see nothing else. */
-const quarrel = (run: Run, both: readonly Foe[]) => {
+export const quarrel = (run: Run, both: readonly Foe[]) => {
   hush(run)
   for (const foe of both) {
     setMood(foe, "rest")
@@ -210,7 +217,12 @@ export const hopOver = (foe: Foe, run: Run) => {
   run.events.push({ type: "wary", x: foe.x, y: foe.y - foe.height })
 }
 
-const AS_ONE = ["chord", "skylark"]
+/** What they do as one. The last two are new ideas: see `ideas.ts`. */
+const AS_ONE: readonly string[] = ["chord", "skylark", "rope", "umbrella"]
+
+/** Whether the other one is in this too, or about to be. */
+export const joins = ({ attack }: Foe, what: string) =>
+  attack === what || attack === TO + what
 
 /** It was stopped in what it did, and has to find the tune again. */
 const goFlat = (foe: Foe, run: Run) => {
@@ -281,7 +293,7 @@ export const paceOf = ({ isAlone, health }: Foe) =>
 export const furyOf = ({ isAlone }: Foe) => (isAlone ? 1.5 : 1)
 
 /** In these she only stands there and sings, and what she sings is what hurts. */
-const STANDING = ["scale", "yodel"]
+const STANDING = ["scale", "yodel", "rope", "tangle", "umbrella"]
 /** Only one that comes at the hero hurts who touches it. */
 export const isHarmless = ({ mood, attack }: Foe) =>
   mood !== "strike" || STANDING.includes(attack)
@@ -338,9 +350,11 @@ const takeTurn = (
   const breath = isHasty ? HASTY_BREATH_STEPS : BREATH_STEPS
   if (foe.moodSteps < breath) return
   const order = isHasty ? LATER : AT_FIRST
-  const next = order[(foe.turns + other.turns) % order.length]
+  const planned = order[(foe.turns + other.turns) % order.length]
+  // What they have thought of takes the place of what they did together before.
+  const next = (planned === "chord" && ideaOf(run)) || planned
   const isOtherFree = isFree(other) && other.moodSteps >= breath
-  if (next === "chord" || next === "skylark") {
+  if (AS_ONE.includes(next)) {
     if (!isOtherFree) return
     begin(foe, next)
     begin(other, next)
@@ -401,7 +415,9 @@ const moveOn = (foe: Foe, run: Run, player: Player, other: Foe | undefined) => {
     foe.attack = "ready"
     setMood(foe, "idle")
     // One of the two has the first word.
-    if (foe.kind === "huffkin") foe.turns = draw(run, 2)
+    if (foe.kind === "huffkin") {
+      foe.turns = draw(run, 2) + (ideaOf(run) ? SOONER : 0)
+    }
     return
   }
   if (foe.attack === "grief") {
