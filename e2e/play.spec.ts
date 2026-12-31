@@ -12,6 +12,8 @@ declare const game: Game
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
+  // It takes some 20 seconds at GitHub, and more on a slow day there.
+  test.setTimeout(90_000)
   await bringOldFamily(page, 5)
   await paintNothing(page)
   await hurry(page)

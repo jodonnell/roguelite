@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import { LISTENS } from "@/src/sim/furniture/soundSleeper"
 import { line, ring, spot, wash } from "../glass/brush"
 import { fan } from "../glass/cuts"
+import { EYE_LIGHT, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
@@ -56,15 +57,18 @@ export const shutEyes: Glass = [-30, 14].map((x) => ({
   outer: 1.4,
 }))
 /** One of them opens, and that is worse than two. */
-const openEye: Glass = [
+const openEye = lampEye(
   {
-    points: ellipse(-30, -36, 9, 9, 18),
-    colors: ["#fffbe8"],
-    light: 1.2,
-    outer: 3.4,
-    painted: { strokes: [spot(ring(-32, -35, 3.6), "ink")] },
+    x: -30,
+    y: -36,
+    size: 8,
+    color: EYE_LIGHT,
+    high: "#fff8c0",
+    inward: 1,
+    dark: "#7a4470",
   },
-]
+  "wide",
+)
 export const nightcap: Glass = [
   {
     points: [

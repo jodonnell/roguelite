@@ -93,6 +93,29 @@ ranks of pipes with one missing, and quilts among sacks of down. Left is before,
 
 The first three columns are of the whole picture with its bars, so they are a little higher than those of the sheets.
 
+## The fourth round
+
+- **The hall of the Hundredwight has walls of its own** (`characters/weighHouse.ts`): at both sides a cabinet of drawers up to the
+  roof, where all that was ever weighed is put away. Its panes catch the light of the thirds. Nothing was added between them, and no
+  weights stand on it, as those are what one has to look out for. ![Before and after](../shots/art/weigh-house.jpg)
+  On the sheets it is 27 in the fight and 62 when won. The mean of the whole picture went from 14 to 19 with all his health, from 25
+  to 35 with two thirds gone, and from 36 to 53 when won. That is a plainer measure than the one of the table above.
+- **The toy engine is not flat.** In `docs/shots/traps-2/nursery-line.jpg` it is the plain sketch that stands in for glass until it is
+  painted: the picture was taken too soon. Painted, it belongs to its wagons, so I left it as it is.
+  ![The engine](../shots/art/nursery-express.jpg)
+  On this slow machine, which has no graphics card, it took 1.1 seconds from a cold start, going straight into the room. In a run it
+  is asked for from the room before. I didn't time that.
+- **Three pairs of eyes were white or pale:** Osbert, the sound sleeper and the sleeping star. They glow now, as the standard asks.
+- **Left as they are:** the other five new traps, the six new rooms, the eight hidden ones, and the spells. I looked at them on the
+  sheets, and none is clearly below the standard. I didn't look at them moving.
+  The five newest champions and the four newest weapons came in while I was at it: I saw them in pictures, and left them too.
+- **The hall of the Stenotaph has walls of its own too** (`characters/recordHall.ts`), as he came into main just in time: the volumes
+  that are full, as high as the roof lets them, alike on both sides of the fold. The eyes of the castle hung on a column and a wall,
+  and now each looks in through a dark window. They were white and flat, and are dim amber lamps now (`castleEyes.ts`).
+  ![Before and after](../shots/art/record-hall.jpg)
+  On the sheets it is 25 in the fight. At his end it is 81, which is more than any other room: the page that lights up made it 76
+  before. I left it so, as it is the end of the game.
+
 ## What is weak, and what it should become
 
 The weakest first.
@@ -107,9 +130,7 @@ The weakest first.
 5. **The four dark rooms have light now, but much stone around it,** so their numbers grew by little. More would need another shape.
 6. **The ribbons** are still the brightest room in a fight. What is left is the ground, which has to be seen.
 7. **The outer ends of Supper for One,** beside the legs of the table, are still dark in a fight.
-8. **The weighhouse and the hall of records** (claude/boss-d, claude/boss-e) get the light of the thirds by themselves, as it goes by
-   health and window. I haven't seen them with it. Their walls are for whoever draws them.
-9. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
+8. **The title has places for eleven heroes** (`PLACES` in `title.ts`). Nine are there. A twelfth wouldn't be shown.
 
 ## What a person should judge
 
@@ -121,6 +142,7 @@ The weakest first.
 - Whether won rooms are now bright enough, or have lost some of their night.
 - Whether Huffkin and Dame Treble are still who they were.
 - The page of what is kept: a piece that was chosen is lit, and the one looked at only has a frame. I read that twice.
+- Whether the eyes of the castle, in the hall of the Stenotaph, are still seen enough now that they are dimmer.
 
 ## What I chose
 
@@ -138,6 +160,8 @@ The weakest first.
 
 ## Changed outside of my job
 
+- `src/draw/furniture/`: the eyes in `osbertsDoor.ts`, `soundSleeper.ts`, `sleepingStar.ts` and `castleEyes.ts`, and nothing else
+  there.
 - `src/draw/candles/`, `src/draw/view.ts`: the dark is a layer of its own, behind the effects and the foes.
 - `src/draw/gear/dressed.ts`, `src/draw/upgrades/worn.ts`, `src/draw/finds.ts`: what is worn, by `src/draw/gear/seen.ts`.
 - `src/draw/view.ts` and `src/draw/room.ts`: one layer more, between the world and the front, for the light that falls.
