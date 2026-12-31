@@ -21,17 +21,34 @@ type Dress = Readonly<{
   poses?: Poses
   /** How large it is drawn, if not as much larger as it is. */
   fits?: number
+  /** The light around it, if it is not that of its kind. */
+  glow?: FoeGlass["glow"]
   splinters: readonly string[]
 }>
 
+/** The glass, its shadow and light, and whatever is brushed on it. */
 const recolor = (
   glass: Glass | undefined,
   colors: Dress["colors"],
-): Glass | undefined =>
-  glass?.map((shape) => ({
+): Glass | undefined => {
+  const dyed = <Color extends string | undefined>(color: Color) =>
+    ((color && colors[color]) ?? color) as Color
+  return glass?.map(({ painted, ...shape }) => ({
     ...shape,
-    colors: shape.colors.map((color) => colors[color] ?? color),
+    colors: shape.colors.map(dyed),
+    ...(painted && {
+      painted: {
+        ...painted,
+        deep: dyed(painted.deep),
+        high: dyed(painted.high),
+        strokes: painted.strokes?.map((stroke) => ({
+          ...stroke,
+          paint: dyed(stroke.paint),
+        })),
+      },
+    }),
   }))
+}
 
 /** The poses of its kind, with more in them. */
 const mergePoses = (plain: Poses, more: Poses): Poses =>
@@ -50,7 +67,7 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
 
 export const dress = (
   kind: FoeName,
-  { colors, parts, poses = {}, fits = 1, splinters }: Dress,
+  { colors, parts, poses = {}, fits = 1, glow, splinters }: Dress,
 ): FoeGlass => {
   const plain = foeGlasses[kind]
   const recolored = Object.fromEntries(
@@ -77,6 +94,7 @@ export const dress = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, poses),
+    glow: glow ?? plain.glow,
     splinters,
   }
 }
