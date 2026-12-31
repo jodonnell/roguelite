@@ -1,0 +1,120 @@
+import { beats, tune } from "../hands"
+import type { Chords, Line, Phase, Mood, Piece } from "../piece"
+
+const CANTUS: Line = [
+  ...["G5 - Eb5 D5", "C5 - - Eb5", "F5 - Eb5 C5", "D5 - - ."],
+  ...["G5 - Ab5 G5", "F5 - - Ab5", "Eb5 - D5 -", "C5 - - -"],
+]
+const ALTO: Line = [
+  ...["Eb4 - - -", "Eb4 - - -", "Ab4 - F4 -", "G4 - - -"],
+  ...["Eb4 - - -", "F4 - - -", "G4 - - F4", "E4 - - -"],
+]
+const TENOR: Line = [
+  ...["C4 - Bb3 -", "Ab3 - C4 -", "C4 - - -", "C4 - B3 -"],
+  ...["C4 - - -", "Ab3 - - -", "C4 - B3 -", "G3 - - -"],
+]
+const BASS: Line = [
+  ...["C3 - - -", "Ab2 - - -", "F2 - - -", "G2 - - -"],
+  ...["C3 - Bb2 -", "C#3 - - -", "G2 - - -", "C3 - - -"],
+]
+const CHORDS: Chords = [
+  ...["C3 C4 Eb4", "Ab2 Ab3 Eb4", "F2 C4 F4", "G2 B3 G4"],
+  ...["C3 C4 Eb4", "C#3 Ab3 F4", "G2 B3 G4", "C3 G3 E4"],
+]
+/** From the last two bars into the light. */
+const last = (line: Line): Line => [...line.slice(6), "- - - -", ". . . ."]
+const when =
+  (...phases: readonly Phase[]) =>
+  ({ phase }: Mood) =>
+    phases.includes(phase) ? 1 : 0
+
+const voices = (["alto", "tenor", "bass"] as const).flatMap((name, i) => {
+  const line = [ALTO, TENOR, BASS][i]
+  return [
+    tune({
+      name,
+      on: "choir",
+      line,
+      loud: [0.42, 0.45, 0.62][i],
+      heard: when("fight"),
+    }),
+    tune({
+      name: `${name} hums`,
+      on: "choir",
+      line: last(line),
+      loud: [0.32, 0.32, 0.4][i],
+      heard: when("won"),
+    }),
+  ]
+})
+
+export const evensong: Piece = {
+  pace: 60 / 47 / 3,
+  beat: 3,
+  bars: 8,
+  sway: [1.02, 1, 1, 1.1],
+  fights: [4],
+  tune: CANTUS,
+  chords: CHORDS,
+  parts: [
+    tune({
+      name: "glass",
+      on: "glass",
+      line: CANTUS,
+      loud: 0.8,
+      heard: when("calm"),
+    }),
+    tune({
+      name: "one voice",
+      on: "choir",
+      line: ALTO,
+      loud: 0.26,
+      heard: when("calm"),
+      plays: (bar) => bar > 0,
+    }),
+    tune({
+      name: "far bell",
+      on: "bell",
+      line: ["C4 - - -", ". . . .", "C4 - - -", ". . G3 ."],
+      loud: 0.26,
+      heard: when("calm"),
+    }),
+    tune({
+      name: "sopranos",
+      on: "choir",
+      line: CANTUS,
+      part: 1,
+      loud: 0.6,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "glass above",
+      on: "glass",
+      line: CANTUS,
+      loud: 0.5,
+      heard: when("fight"),
+    }),
+    ...voices,
+    tune({
+      name: "great bell",
+      on: "bell",
+      line: ["C3 - - -", ". . . .", "G3 - - -", "C3 - - -"],
+      loud: 0.55,
+      heard: when("fight"),
+    }),
+    beats({
+      name: "drum",
+      marks: ["X.....x....."],
+      loud: 0.85,
+      part: 0.89,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "glass at the end",
+      on: "glass",
+      line: last(CANTUS),
+      loud: 0.75,
+      heard: when("won"),
+    }),
+  ],
+}

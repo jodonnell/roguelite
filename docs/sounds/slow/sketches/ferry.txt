@@ -1,0 +1,104 @@
+import { beats, figure, hold, tune } from "../hands"
+import type { Chords, Line, Phase, Mood, Piece } from "../piece"
+
+const AIR: Line = [
+  "B4 - E5 D5 - B4 A4 - G4 A4 - -",
+  "F#4 - A4 D5 - - - - C#5 A4 - -",
+  "G4 - B4 E5 - D5 B4 - A4 G4 - -",
+  "F#4 - - - - - - - . . . .",
+  "G5 - F#5 D5 - B4 D5 - E5 D5 - -",
+  "C#5 - E5 A5 - - - - F#5 E5 - -",
+  "E5 - D5 B4 - G4 A4 - B4 A4 - F#4",
+  "E4 - - - - - - - . . . .",
+]
+const CHORDS: Chords = [
+  "E2 B2 E3 G3 B3",
+  "D2 A2 D3 F#3 A3",
+  "C2 G2 E3 G3 B3",
+  "B2 F#3 A3 D4 F#4",
+  "G2 D3 G3 B3 D4",
+  "A2 E3 A3 C#4 E4",
+  "C2 G2 E3 G3 A3",
+  "E2 B2 E3 F#3 B3",
+]
+const BREATH = [0.85, 1, 0.95, 0.75]
+const when =
+  (...phases: readonly Phase[]) =>
+  ({ phase }: Mood) =>
+    phases.includes(phase) ? 1 : 0
+
+export const ferry: Piece = {
+  pace: 60 / 54 / 3,
+  beat: 3,
+  bars: 8,
+  sway: [1.03, 0.98, 1, 1.12],
+  fights: [4],
+  tune: AIR,
+  chords: CHORDS,
+  parts: [
+    tune({
+      name: "flute",
+      on: "flute",
+      line: AIR,
+      loud: 0.62,
+      breath: BREATH,
+      heard: when("calm", "won"),
+    }),
+    figure({
+      name: "harp",
+      on: "harp",
+      chords: CHORDS,
+      figures: ["0..2.34..3..", "0..23.4...2."],
+      loud: 0.44,
+      rings: 9,
+      heard: when("calm", "won"),
+    }),
+    tune({
+      name: "low bow",
+      on: "cello",
+      line: AIR,
+      part: 0.5,
+      loud: 0.62,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "all bows",
+      on: "strings",
+      line: AIR,
+      loud: 0.95,
+      breath: BREATH,
+      heard: when("fight"),
+    }),
+    figure({
+      name: "oars",
+      on: "harp",
+      chords: CHORDS,
+      figures: ["0.123.0.123."],
+      loud: 0.42,
+      rings: 6,
+      heard: when("fight"),
+    }),
+    hold({
+      name: "deep water",
+      on: "strings",
+      chords: CHORDS,
+      which: [0, 1],
+      loud: 0.6,
+      heard: when("fight"),
+    }),
+    beats({
+      name: "drum",
+      marks: ["X....ox....."],
+      loud: 0.75,
+      heard: when("fight"),
+    }),
+    hold({
+      name: "mist",
+      on: "strings",
+      chords: CHORDS,
+      which: [1, 2],
+      loud: 0.2,
+      heard: when("won"),
+    }),
+  ],
+}

@@ -1,0 +1,151 @@
+import { beats, figure, hold, tune } from "../hands"
+import type { Chords, Line, Mood, Phase, Piece } from "../piece"
+
+/** The family's lullaby. It stops one note before its end, as nobody is left to sing it. */
+const LULLABY: Line = [
+  ...["F5 - E5", "D5 - A4", "Bb4 - D5", "A4 - -"],
+  ...["G4 Bb4 D5", "F5 - D5", "E5 - C#5", "- - ."],
+  ...["D5 - F5", "E5 - C5", "A5 - G5", "F5 - -"],
+  ...["G5 - Bb5", "A5 F5 D5", "E5 - C#5", "- - ."],
+]
+const CHORDS: Chords = [
+  ...["D3 A3 D4 F4", "C3 A3 D4 F4", "Bb2 F3 Bb3 D4", "A2 F3 A3 C4"],
+  ...["G2 D3 Bb3 D4", "F2 D3 A3 D4", "A2 E3 G3 C#4", "A2 E3 G3 C#4"],
+  ...["Bb2 F3 Bb3 D4", "C3 G3 C4 E4", "F2 C3 A3 F4", "D3 A3 D4 F4"],
+  ...["G2 D3 Bb3 D4", "A2 D3 A3 F4", "A2 E3 G3 C#4", "A2 E3 G3 C#4"],
+]
+/** Here is the note that was missing, and the same tune in a warmer light. */
+const HOME: Line = [
+  ...["D5 - -", "- - A4"],
+  ...["F5 - E5", "D5 - A4", "Bb4 - D5", "A4 - -"],
+  ...["G4 Bb4 D5", "F5 - D5", "E5 - C5", "F5 - -"],
+]
+const HOME_CHORDS: Chords = [
+  ...["D3 A3 D4 A4", "Bb2 F3 Bb3 D4"],
+  ...["F2 C3 A3 F4", "D3 A3 D4 F4", "Bb2 F3 Bb3 D4", "A2 F3 C4 F4"],
+  ...["G2 D3 Bb3 D4", "Bb2 F3 Bb3 D4", "C3 G3 Bb3 E4", "F2 C3 A3 C4"],
+]
+const BREATH = [0.8, 0.85, 0.95, 0.8, 0.85, 1, 0.9, 0.7]
+
+const when =
+  (phase: Phase, loud: (mood: Mood) => number = () => 1) =>
+  (mood: Mood) =>
+    mood.phase === phase ? loud(mood) : 0
+
+export const lullaby: Piece = {
+  pace: 60 / 66 / 4,
+  beat: 4,
+  bars: 16,
+  sway: [1.03, 0.98, 0.98, 1.05, 0.98, 1, 1.08, 1.2],
+  fights: [0, 8],
+  tune: LULLABY,
+  chords: CHORDS,
+  parts: [
+    tune({
+      name: "music box",
+      on: "musicBox",
+      line: LULLABY,
+      loud: 0.6,
+      breath: BREATH,
+      heard: when("calm"),
+    }),
+    tune({
+      name: "low keys",
+      on: "piano",
+      line: CHORDS.map((chord) => `${chord.split(" ")[0]} - -`),
+      loud: 0.36,
+      rings: 1.3,
+      heard: when("calm"),
+      plays: (bar) => bar % 8 < 7,
+    }),
+    figure({
+      name: "piano in the dark",
+      on: "piano",
+      chords: CHORDS,
+      figures: ["....2...3...", "....3...2..."],
+      loud: 0.2,
+      heard: when("calm"),
+      plays: (bar) => bar % 8 > 1 && bar % 8 < 7,
+    }),
+    tune({
+      name: "cello",
+      on: "cello",
+      line: LULLABY,
+      part: 0.5,
+      loud: 0.85,
+      breath: BREATH,
+      heard: when("fight"),
+    }),
+    figure({
+      name: "piano",
+      on: "piano",
+      chords: CHORDS,
+      figures: ["0.1.2.3.2.1."],
+      loud: 0.34,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "deep keys",
+      on: "piano",
+      line: CHORDS.map((chord) => `${chord.split(" ")[0]} - -`),
+      loud: 0.55,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "deeper keys",
+      on: "piano",
+      line: CHORDS.map((chord) => `${chord.split(" ")[0]} - -`),
+      part: 0.5,
+      loud: 0.4,
+      heard: when("fight"),
+    }),
+    hold({
+      name: "strings",
+      on: "strings",
+      chords: CHORDS,
+      which: [0, 1, 2],
+      loud: 0.4,
+      heard: when("fight"),
+    }),
+    beats({
+      name: "heart",
+      marks: ["X.x.....o..."],
+      loud: 0.7,
+      heard: when("fight"),
+    }),
+    tune({
+      name: "piano sings",
+      on: "piano",
+      line: HOME,
+      loud: 1.1,
+      rings: 1.4,
+      heard: when("won"),
+    }),
+    tune({
+      name: "box above",
+      on: "musicBox",
+      line: HOME,
+      part: 2,
+      loud: 0.2,
+      heard: when("won"),
+    }),
+    tune({
+      name: "cello below",
+      on: "cello",
+      line: [
+        ...["D4 - -", "F4 - -", "C4 - -", "A3 - -", "F3 - -", "F3 - C4"],
+        ...["Bb3 - -", "Bb3 - -", "G3 - Bb3", "A3 - -"],
+      ],
+      loud: 0.3,
+      heard: when("won"),
+    }),
+    figure({
+      name: "piano follows",
+      on: "piano",
+      chords: HOME_CHORDS,
+      figures: ["0...2...3...", "0...3...2..."],
+      loud: 0.32,
+      heard: when("won"),
+    }),
+  ],
+}
