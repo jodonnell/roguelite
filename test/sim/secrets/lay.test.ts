@@ -20,6 +20,8 @@ import { partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
 import { askedOf } from "@/src/sim/stepFurniture"
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
+/** To look at only: whoever plays on in one needs a castle of its own. */
+const RUNS = Array.from({ length: 150 }, (_, i) => newRun({ seed: i + 1 }))
 
 describe("the secrets of a castle", () => {
   it("are of other kinds, and in rooms of their own", () => {
@@ -48,9 +50,7 @@ describe("the secrets of a castle", () => {
 
   it("are all there now and then", () => {
     const kinds = new Set(
-      Array.from({ length: 150 }, (_, seed) => newRun({ seed })).flatMap(
-        (run) => run.secrets.laid.map(({ kind }) => kind),
-      ),
+      RUNS.flatMap(({ secrets: { laid } }) => laid.map(({ kind }) => kind)),
     )
     expect([...kinds].sort()).toEqual([...SECRET_NAMES].sort())
   })
@@ -116,8 +116,7 @@ describe("the secrets of a castle", () => {
 
   it("are out of reach of every trap", () => {
     let near = 0
-    for (let seed = 1; seed <= 150; seed += 1) {
-      const run = newRun({ seed })
+    for (const [i, run] of RUNS.entries()) {
       for (const laid of run.secrets.laid) {
         const { room, parts, sign } = laid
         const all = [
@@ -135,7 +134,7 @@ describe("the secrets of a castle", () => {
               piece.x < box.right &&
               piece.y > box.top &&
               piece.y <= box.bottom
-            expect(isIn, `${laid.kind}, seed ${seed}`).toBe(false)
+            expect(isIn, `${laid.kind}, seed ${i + 1}`).toBe(false)
           }
         }
       }
@@ -199,15 +198,14 @@ describe("the secrets of a castle", () => {
 
   it("don't hide what lies there to be worn", () => {
     let near = 0
-    for (let seed = 1; seed <= 150; seed += 1) {
-      const run = newRun({ seed })
+    for (const [i, run] of RUNS.entries()) {
       for (const laid of run.secrets.laid) {
         for (const { room, x, y } of run.gear.lying) {
           if (room !== laid.room) continue
           near += 1
           for (const part of partsOf(run, laid)) {
             const isBeside = part.y === y && Math.abs(part.x - x) <= CELL
-            expect(isBeside, `${laid.kind}, seed ${seed}`).toBe(false)
+            expect(isBeside, `${laid.kind}, seed ${i + 1}`).toBe(false)
           }
         }
       }
