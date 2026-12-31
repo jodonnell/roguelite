@@ -3,6 +3,7 @@ import { chambersOf } from "@/src/sim/furniture/modelCastle"
 import { toyOf } from "@/src/sim/furniture/toy"
 import { createLore, TOYS } from "@/src/sim/hidden/lore"
 import type { Run } from "@/src/sim/state"
+import { CELL } from "@/src/sim/grid"
 import { newRun, play, playUntil } from "../play"
 import { goTo, standAt, told } from "../secrets/hide"
 import { castleWith, inside, thing, wayPiece } from "./find"
@@ -115,6 +116,23 @@ describe("the small door", () => {
     playUntil(run, ({ at }) => at !== run.hidden.great!.room, { up: true }, 200)
     expect(run.castle.rooms[run.at].template).toBe("smallHouse")
     expect(run.hidden.lore?.hasSmallDoor).toBe(true)
+  })
+
+  it("leaves a way out on foot to who came by the great one", () => {
+    const run = newRun({ seed: 5, lore })
+    const house = run.hidden.ways.find(({ kind }) => kind === "smallHouse")!
+    goTo(run, run.hidden.great!.room)
+    const { x, y } = thing(run, "greatDoor")
+    standAt(run, x, y)
+    playUntil(run, ({ at }) => at === house.to, { up: true }, 200)
+    const [{ side, box }] = run.rooms[house.to].doors
+    const isLeft = side === "left"
+    standAt(run, isLeft ? box.left + CELL : box.right - CELL, box.bottom)
+    playUntil(run, ({ at }) => at !== house.to, {
+      left: isLeft,
+      right: !isLeft,
+    })
+    expect(run.at).toBe(house.room)
   })
 
   it("lets a run begin in the small house, and go on wherever one strikes", () => {
