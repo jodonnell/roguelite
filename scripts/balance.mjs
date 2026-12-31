@@ -94,10 +94,11 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
-/** Each has a picture under its own name. */
+/** Each has a picture under its own name. These beside them are of all. */
+const NO_FINDS = ["colors", "index", "look", "scenes", "stage"]
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
-  .filter((name) => name !== "index" && name !== "look")
+  .filter((name) => !NO_FINDS.includes(name))
 const SPELLS = [
   "downToTheWick",
   "paperDart",
