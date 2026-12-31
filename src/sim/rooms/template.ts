@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import type { FurnitureName } from "@/src/sim/furniture"
 import { CELL, type Cell, type Grid } from "@/src/sim/grid"
 
 /*
@@ -7,6 +8,7 @@ import { CELL, type Cell, type Grid } from "@/src/sim/grid"
  *   .  empty            L R T B  a door at the left, right, top or bottom edge
  *   #  solid            @        where a new heir comes in
  *   -  platform         o $      a jar, a chest
+ *   0 to 9          what `furniture` says: a piece that can be played with
  *   ^  spikes           others   a foe, by the mark in its file
  *   ~  leaf: a platform that gives way for a while when it is stood on. All
  *      that touch are one. No door may be out of reach without them.
@@ -16,7 +18,15 @@ import { CELL, type Cell, type Grid } from "@/src/sim/grid"
  */
 export type Kind = "start" | "hall" | "treasure" | "boss"
 
-export type RoomTemplate = Readonly<{ kind: Kind; picture: string }>
+export type RoomTemplate = Readonly<{
+  kind: Kind
+  picture: string
+  /** Its name, and one line of its story. They are shown when one first enters. */
+  name?: string
+  tale?: string
+  /** Which piece of furniture each number in the picture is. */
+  furniture?: Readonly<Record<number, FurnitureName>>
+}>
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]

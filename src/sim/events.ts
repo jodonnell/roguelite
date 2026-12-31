@@ -1,5 +1,6 @@
 import type { Direction } from "./body"
 import type { FoeName } from "./foes"
+import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
 
@@ -34,5 +35,7 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** What a piece of furniture did, in a word of its own. */
+    | { type: "furniture"; piece: FurnitureName; id: number; what: string }
   )
 >

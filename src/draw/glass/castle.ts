@@ -52,6 +52,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
       willShut ? gridWith(readPicture(picture), []) : run.rooms[room].grid,
     ),
     seed: seed + room * 17,
+    name: run.castle.rooms[room].template,
     window: isLast ? BOSS_WINDOW : names[room % names.length],
   }
 }

@@ -337,15 +337,24 @@ const land = (hero: Hero, events: GameEvent[]) => {
   }
 }
 
+/** What comes of standing on something, and of having just come down on it. */
+export const stand = (
+  hero: Hero,
+  stats: Stats,
+  wasGrounded: boolean,
+  events: GameEvent[],
+) => {
+  hero.coyote = COYOTE_STEPS
+  refresh(hero, stats)
+  if (!wasGrounded) land(hero, events)
+}
+
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
-  if (hero.isGrounded) {
-    hero.coyote = COYOTE_STEPS
-    refresh(hero, stats)
-    if (!wasGrounded) land(hero, events)
-  } else hero.coyote = countDown(hero.coyote)
+  if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
+  else hero.coyote = countDown(hero.coyote)
 }
 
 export const stepHero = (
