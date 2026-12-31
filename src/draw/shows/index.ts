@@ -7,7 +7,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     attack: {
       keys: ["attack", "attack"],
       row: "..@.c..c.",
-      beats: [[20], [3, "attack"], [34], [3, "attack"], [60]],
+      beats: [[16], [3, "attack"], [30], [3, "attack"], [40]],
       deeds: ["throw"],
     },
     dash: {
@@ -18,8 +18,8 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     },
     knack: {
       keys: ["spell"],
-      row: "...@.c...",
-      beats: [[20], [3, "spell"], [40], [3, "attack"], [50]],
+      row: ".@....c..",
+      beats: [[14], [64, "spell"], [10], [3, "attack"], [40]],
       deeds: ["scoop", "bite"],
     },
   },
@@ -76,19 +76,19 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     attack: {
       keys: ["spell", "attack"],
       row: "...@.c...",
-      beats: [[16], [3, "spell"], [18, "left"], [14], [3, "attack"], [60]],
+      beats: [[14], [3, "spell"], [18, "left"], [10], [3, "attack"], [46]],
       deeds: ["slam"],
     },
     dash: {
       keys: ["dash"],
       row: "@...c....",
-      beats: [[20], [60, "dash", "right"], [40]],
+      beats: [[16], [44, "dash", "right"], [30]],
       deeds: ["sledge"],
     },
     knack: {
       keys: ["spell"],
       row: "...@.c...",
-      beats: [[20], [3, "spell"], [40], [3, "spell"], [50]],
+      beats: [[16], [3, "spell"], [34], [3, "spell"], [36]],
       deeds: ["burst 0", "let out"],
     },
   },

@@ -184,20 +184,20 @@ const drawnUp: Change = {
 }
 /** And out they go, both at once, as far as they get. */
 const kickedOut: Change = {
-  lean: 0.72,
-  tall: 1.08,
-  y: -16,
+  lean: 0.86,
+  tall: 1.1,
+  y: -30,
   helmX: 6,
   helmTurn: -0.5,
   ...hold(62, -34, -0.86),
   farHandX: 66,
   farHandY: -20,
-  nearLegX: -46,
-  nearLegY: -34,
-  nearLegTurn: 1,
-  farLegX: -58,
-  farLegY: -14,
-  farLegTurn: 0.72,
+  nearLegX: -78,
+  nearLegY: -44,
+  nearLegTurn: 1.35,
+  farLegX: -88,
+  farLegY: -16,
+  farLegTurn: 1.15,
 }
 
 /** Nearly there at once, and then it leans on it. */

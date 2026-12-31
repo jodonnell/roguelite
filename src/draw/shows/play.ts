@@ -12,7 +12,7 @@ import type { Scene } from "./scene"
 
 /** A scene is so many cells wide, and so many more lie on each side of it. */
 export const SCENE_WIDE = 9
-export const BESIDE = 10
+export const BESIDE = 16
 export const HIGH = 9
 /** They are here to be hit, so they take a lot. */
 const FOE_HEALTH = 400
@@ -68,10 +68,8 @@ export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
   }
   let run = begin()
 
-  const calm = (foe: Foe) => {
-    if (foe.mood === "windup" || foe.mood === "strike") foe.mood = "rest"
-    foe.moodSteps = 0
-  }
+  /** It rests, before it can begin anything, and after each step again. */
+  const calm = (foe: Foe) => Object.assign(foe, { mood: "rest", moodSteps: 0 })
 
   return {
     run: () => run,
@@ -88,6 +86,7 @@ export const createPlay = (name: HeroName, { row, beats, isFight }: Scene) => {
       run.hero.health = health
       if (!isFight) run.rooms[0].foes.forEach(calm)
       stepRun(run, inputs[at])
+      if (!isFight) run.rooms[0].foes.forEach(calm)
       if (run.freeze === 0) at += 1
       return isOver
     },

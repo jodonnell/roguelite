@@ -21,7 +21,7 @@ const WHOLE = SCENE_WIDE + BESIDE * 2
 export const SEEN_WIDE = 7.4
 /** It is looked after when it runs off, and never gets nearer to the edge than this. */
 const FROM_EDGE = 1.5 * CELL
-const FOLLOWS = 0.28
+const FOLLOWS = 0.45
 
 const floor = [goldLip(0, WHOLE * CELL, (HIGH - 1) * CELL)]
 
