@@ -21,6 +21,7 @@ import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
+import { isShown } from "./shown"
 import { createSketch } from "./sketch"
 import { paintCuts } from "./window"
 
@@ -85,11 +86,13 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
-/** Has pictures painted that will be needed later, or that are to be seen next. */
-export const preloadGlass = (pictures: readonly Glass[], isNext = false) => {
-  for (const glass of pictures) preloader.want(glass, isNext ? noop : undefined)
+/** Has pictures painted that will be needed later, or that may be seen next. */
+export const preloadGlass = (
+  pictures: readonly Glass[],
+  when: "later" | "next" = "later",
+) => {
+  for (const glass of pictures) preloader.want(glass, when)
 }
-const noop = () => {}
 
 /** Calls back as soon as a picture is painted, for those who cut it up. */
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
@@ -125,7 +128,7 @@ const createGlassView = (
   const view = new Container()
   let isGlaring = false
   let turnTo: Part["flash"] = () => {}
-  preloader.want(glass, (textures) => {
+  const onDone = (textures: Textures) => {
     if (view.destroyed) return
     const picture = show(textures)
     turnTo = (isFlashing) => {
@@ -133,7 +136,8 @@ const createGlassView = (
     }
     turnTo(isGlaring)
     view.addChildAt(picture, 0)
-  })
+  }
+  preloader.want(glass, onDone, () => isShown(view))
   return {
     view,
     flash(isFlashing) {

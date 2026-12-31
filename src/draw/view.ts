@@ -265,6 +265,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         if (next) {
           room.prepare(next)
           furniture.prepare(next)
+          traps.prepare(next)
+          foes.prepare(next)
           quirks.prepare(next)
           hud.prepare()
           hero.prepare(next)
@@ -273,7 +275,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))
       const stays = isWaiting(screen)
-      run.visible = (screen.name === "run" && !isUnready(screen)) || isEnding
+      // While it waits it isn't drawn, but its glass is what is painted first.
+      run.visible = screen.name === "run" || isEnding
+      run.renderable = screen.name !== "run" || !isUnready(screen)
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const pixels = root.scale.x * app.renderer.resolution

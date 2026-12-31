@@ -1,11 +1,19 @@
 import type { Pieces } from "./paintPart"
 
+type Done<Result> = (result: Result) => void
+
 type Preloader<Key, Result> = Readonly<{
   /**
-   * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that was wanted until then.
+   * It is made some time later. What is seen now is called back for, and goes first:
+   * `isSeen` tells whether it is, as a page is there long before it is shown. Then
+   * comes what may be seen next, and at last all else. Of what is as urgent, that
+   * goes first which came to be wanted last: the rest may be gone.
    */
-  want: (key: Key, onDone?: (result: Result) => void) => void
+  want: (
+    key: Key,
+    when?: "later" | "next" | Done<Result>,
+    isSeen?: () => boolean,
+  ) => void
   /**
    * Works for about this many milliseconds, if there is anything to do, and sends
    * nothing more once so many bytes went to the graphics card.
@@ -16,7 +24,8 @@ type Preloader<Key, Result> = Readonly<{
 type Job<Key, Result> = {
   key: Key
   pieces: Pieces<Result>
-  waiting: ((result: Result) => void)[]
+  waiting: { onDone: Done<Result>; isSeen: () => boolean }[]
+  isNext: boolean
   /** Another thread is at it. */
   isAway: boolean
 }
@@ -33,48 +42,62 @@ export const createPreloader = <Key, Result>(
   now: () => number = () => performance.now(),
 ): Preloader<Key, Result> => {
   const made = new Map<Key, Result>()
+  /** What came to be wanted last is the first of them, but for what can wait. */
   let jobs: Job<Key, Result>[] = []
 
+  const mostUrgent = () => {
+    const here = jobs.filter(({ isAway }) => !isAway)
+    if (jobs.length - here.length >= MOST_AWAY) return
+    return (
+      here.find(({ waiting }) => waiting.some(({ isSeen }) => isSeen())) ??
+      here.find(({ isNext }) => isNext) ??
+      here[0]
+    )
+  }
+
   return {
-    want(key, onDone) {
+    want(key, when = "later", isSeen = () => true) {
+      const onDone = typeof when === "function" ? when : null
       const known = made.get(key)
       if (known !== undefined) return onDone?.(known)
       const job = jobs.find((other) => other.key === key) ?? {
         key,
         pieces: make(key),
         waiting: [],
+        isNext: false,
         isAway: false,
       }
-      if (!onDone) {
+      if (when === "later") {
         if (!jobs.includes(job)) jobs.push(job)
         return
       }
-      job.waiting.push(onDone)
-      // The page that wanted the others may have been left since.
+      if (onDone) job.waiting.push({ onDone, isSeen })
+      else job.isNext = true
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     work(ms, mostSent = Infinity) {
       const until = now() + ms
       let sent = 0
-      while (now() < until && sent < mostSent) {
-        const away = jobs.filter(({ isAway }) => isAway).length
-        const job = away < MOST_AWAY && jobs.find(({ isAway }) => !isAway)
-        if (!job) return
-        const { key, pieces, waiting } = job
-        const { done, value } = pieces.next()
+      let job = mostUrgent()
+      while (job && now() < until && sent < mostSent) {
+        const { done, value } = job.pieces.next()
         if (!done) {
           if (typeof value === "number") sent += value
           else if (value) {
-            job.isAway = true
+            const away = job
+            away.isAway = true
             void value.then(() => {
-              job.isAway = false
+              away.isAway = false
             })
+            job = mostUrgent()
           }
           continue
         }
-        jobs = jobs.filter((other) => other !== job)
+        const { key, waiting } = job
+        jobs = jobs.filter((other) => other.key !== key)
         made.set(key, value)
-        for (const onDone of waiting) onDone(value)
+        for (const { onDone } of waiting) onDone(value)
+        job = mostUrgent()
       }
     },
   }

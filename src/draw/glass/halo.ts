@@ -9,6 +9,7 @@ import HaloWorker from "./haloWorker?worker&inline"
 import { HALO_RESOLUTION, type HaloPixels, paintHalo } from "./paintHalo"
 import { curveThrough, type Glass, type Pieces } from "./paintPart"
 import { createPreloader } from "./preloader"
+import { isShown } from "./shown"
 import { createThread } from "./thread"
 
 /** How far the glow reaches if nothing else is said. */
@@ -58,9 +59,12 @@ function* makeHalo(glass: Glass): Pieces<Halo> {
 }
 const preloader = createPreloader(makeHalo)
 
-/** Has the glows made that will be needed later. */
-export const preloadHalos = (pictures: readonly Glass[]) => {
-  for (const glass of pictures) preloader.want(glass)
+/** Has the glows made that will be needed later, or that may be seen next. */
+export const preloadHalos = (
+  pictures: readonly Glass[],
+  when: "later" | "next" = "later",
+) => {
+  for (const glass of pictures) preloader.want(glass, when)
 }
 
 /** Goes on making them, for about so many milliseconds, and sends so many bytes. */
@@ -76,10 +80,14 @@ export const makeHalosAhead = (to: Renderer, ms: number, sent: number) => {
 export const createHalo = (glass: Glass, reach?: number): Sprite => {
   if (reach) reaches.set(glass, reach)
   const sprite = new Sprite(Texture.EMPTY)
-  preloader.want(glass, ({ texture, left, top }) => {
-    if (sprite.destroyed) return
-    sprite.texture = texture
-    sprite.position.set(left, top)
-  })
+  preloader.want(
+    glass,
+    ({ texture, left, top }) => {
+      if (sprite.destroyed) return
+      sprite.texture = texture
+      sprite.position.set(left, top)
+    },
+    () => isShown(sprite),
+  )
   return sprite
 }

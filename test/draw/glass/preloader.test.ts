@@ -107,4 +107,32 @@ describe("the preloader", () => {
     preloader.work(PIECES * 5)
     expect(begun).toEqual(["title", "hero", "heir"])
   })
+
+  it("makes what is behind the next door after what is seen, and before the rest", () => {
+    const { preloader, begun } = createWork()
+    for (const key of ["title", "cape"]) preloader.want(key)
+    preloader.want("helm", () => {})
+    for (const key of ["foe", "cape", "helm"]) preloader.want(key, "next")
+    preloader.work(PIECES * 5)
+    expect(begun).toEqual(["helm", "cape", "foe", "title"])
+  })
+
+  it("leaves what is on a page that isn't shown until all that may be seen next is made", () => {
+    const { preloader, begun } = createWork()
+    let isShown = false
+    preloader.want("cape")
+    preloader.want("title", () => {})
+    preloader.want(
+      "ending",
+      () => {},
+      () => isShown,
+    )
+    preloader.want("foe", "next")
+    preloader.work(PIECES * 2)
+    expect(begun).toEqual(["title", "foe"])
+    preloader.want("trap", "next")
+    isShown = true
+    preloader.work(PIECES * 3)
+    expect(begun.slice(2)).toEqual(["ending", "trap", "cape"])
+  })
 })
