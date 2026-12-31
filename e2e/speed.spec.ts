@@ -49,10 +49,11 @@ test("it stays small, and does little in a frame", async ({ page }) => {
       (key) => Math.max(...probe.frames.slice(-30).map((frame) => frame[key])),
       what,
     )
-  await expect
-    .poll(() => mostOf("sent"), { timeout: 40_000 })
-    .toBeLessThan(MOST_SENT)
-  expect(await mostOf("draws")).toBeLessThan(MOST_DRAWS)
+  await expect(async () => {
+    expect(await mostOf("sent")).toBeLessThan(MOST_SENT)
+    // What isn't painted yet is drawn as plain shapes, which takes many draws.
+    expect(await mostOf("draws")).toBeLessThan(MOST_DRAWS)
+  }).toPass({ timeout: 40_000 })
   const most = await page.evaluate(() => probe.mostTextureBytes)
   expect(most).toBeGreaterThan(0)
   expect(most).toBeLessThan(MOST_TEXTURES)
