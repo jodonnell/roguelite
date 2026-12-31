@@ -34,3 +34,14 @@ export const giveFind = (run: Run, name: FindName) => {
   run.finds.has.push(name)
   findOf(name).found?.(run)
 }
+
+/** Takes a find out of the bag, with all that it was up to. */
+export const loseFind = (run: Run, name: FindName) => {
+  const { finds } = run
+  finds.has = finds.has.filter((other) => other !== name)
+  finds.things = finds.things.filter(({ find }) => find !== name)
+  delete finds.tallies[name]
+  delete finds.saved[name]
+  delete finds.restsUntil[name]
+  if (name === "leftBehindShadow") run.lure = null
+}

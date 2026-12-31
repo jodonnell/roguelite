@@ -618,3 +618,37 @@ describe("the save", () => {
     expect(newGame().legacy.gold).toBe(0)
   })
 })
+
+describe("the small door", () => {
+  it("isn't on the title before one of the family has gone through it", () => {
+    const { screen } = openOldGame()
+    expect(screen.name === "title" && screen.choices).not.toContain("smallDoor")
+  })
+
+  it("has a run begin in the small house, and only that run", () => {
+    const game = openOldGame()
+    game.legacy.lore.hasSmallDoor = true
+    game.open("smallDoor")
+    expect(game.screen.name).toBe("heirs")
+    press(game, "confirm")
+    for (let i = 0; i < 6 && game.screen.name !== "run"; i += 1) {
+      press(game, "confirm")
+    }
+    const run = runOf(game)
+    expect(run.castle.rooms[run.at].template).toBe("smallHouse")
+
+    run.hero.safeSteps = 0
+    for (let hits = 0; hits < 9 && !run.ending; hits += 1) {
+      run.hero.safeSteps = 0
+      hurtHero(run, 10_000, 0)
+    }
+    for (let i = 0; i < 20; i += 1) {
+      wait(game, 300)
+      press(game, "confirm")
+      if (game.screen.name === "run" && game.screen.run !== run) break
+    }
+    const next = runOf(game)
+    expect(next).not.toBe(run)
+    expect(next.at).toBe(next.castle.start)
+  })
+})

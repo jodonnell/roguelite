@@ -10,14 +10,18 @@ import {
   type Conjured,
   foeById,
   foesHere,
+  foesInSight,
   follow,
   isMet,
+  placesOf,
   type Spell,
   tell,
 } from "./spell"
 
 const SPEED = 18
 const LASTS = 34
+/** Whoever winds up nearer than this is better flown away from, or through. */
+const DANGER = 380
 /** How sharply it turns to where the arrows point, in each step. */
 const TURN = 0.15
 /** What falling adds to its speed before it is moved, on its way down and up. */
@@ -102,6 +106,11 @@ export const paperDart: Spell = {
   name: "Paper Dart",
   blurb: "Fly through enemies. Attack in flight for a hard hit.",
   cost: 85,
+  aims(run) {
+    const near = foesInSight(run, run.hero, DANGER)
+    const isInDanger = near.some(({ mood }) => mood === "windup")
+    return isInDanger ? placesOf([run.hero]) : []
+  },
   cast(run) {
     const { x, y, width, height } = run.hero
     const dart = conjure(run, {

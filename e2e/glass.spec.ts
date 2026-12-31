@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
 import { bringOldFamily } from "./oldFamily"
+import { pressUntil } from "./press"
 
 declare const game: Game
 
@@ -20,10 +21,7 @@ const startRun = async (page: Page) => {
   await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
-  await expect(async () => {
-    await page.keyboard.press("Enter", { delay: 80 })
-    expect(await page.evaluate(() => game.screen.name)).toBe("run")
-  }).toPass()
+  await pressUntil(page, "run")
   return errors
 }
 

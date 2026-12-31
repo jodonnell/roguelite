@@ -1,5 +1,6 @@
 import { type Box, boxOf, moveBody, overlaps } from "@/src/sim/body"
 import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
+import { CELL } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { walkTo } from "@/src/sim/slopes"
@@ -23,7 +24,13 @@ const HEIGHT = 46
 const AHEAD = 58
 const GRAVITY = 1.2
 const GROWING_STEPS = 18
+/** Longer than a foe is in the air: nobody is thrown twice who can walk away. */
+const REGROWING_STEPS = 80
+/** So many foes it flings, one after another. */
+const FLINGS = 3
 const LASTS = 900
+/** Whoever walks here from no farther than this is soon on it. */
+const COMES_FROM = 360
 /** What it takes, in plain blows. */
 const DAMAGE = 1.5
 const FLING_UP = 25
@@ -83,8 +90,20 @@ const throwHero = (run: Run, cabbage: Conjured) => {
 
 export const springCabbage: Spell = {
   name: "Spring Cabbage",
-  blurb: "Plant a cabbage that flings enemies up. It flings you, too.",
+  blurb: "Plant a cabbage that flings enemies up. It does so three times.",
   cost: 110,
+  aims(run) {
+    const place = placeFor(run)
+    const comes = foesHere(run).some(
+      ({ x, y, vx, isGrounded, kind }) =>
+        isGrounded &&
+        kindOf(kind).weight < TOO_HEAVY &&
+        Math.abs(y - place.y) < HEIGHT &&
+        Math.abs(x - place.x) < COMES_FROM &&
+        vx * (place.x - x) > 0,
+    )
+    return comes ? [place] : []
+  },
   cast(run) {
     run.conjured = run.conjured.filter(({ spell }) => spell !== "springCabbage")
     const place = placeFor(run)
@@ -94,20 +113,29 @@ export const springCabbage: Spell = {
       ...place,
       width: WIDTH,
       height: HEIGHT,
+      reach: FLINGS,
     })
     return true
   },
   step(run, thing) {
     thing.vy += GRAVITY
-    moveBody(thing, run.rooms[run.at].grid)
+    const { grid } = run.rooms[run.at]
+    moveBody(thing, grid)
+    // There are holes without a floor.
+    if (thing.y - HEIGHT > grid.length * CELL) return false
     if (thing.look === "sprout") {
-      if (thing.age < GROWING_STEPS || !thing.isGrounded) return true
+      const grows = thing.reach < FLINGS ? REGROWING_STEPS : GROWING_STEPS
+      if (thing.age < grows || !thing.isGrounded) return true
       become(thing, "grown")
       tell(run, thing, "came")
       return true
     }
     throwHero(run, thing)
-    if (fling(run, thing)) return false
+    if (fling(run, thing)) {
+      thing.reach -= 1
+      become(thing, "sprout")
+      return thing.reach > 0
+    }
     if (thing.age < LASTS) return true
     tell(run, thing, "ended")
     return false

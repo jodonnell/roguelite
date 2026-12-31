@@ -36,6 +36,7 @@ import { createStore } from "./glass/store"
 import { createWeather } from "./glass/weather"
 import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
+import { MOONSHINE } from "./glass/windows/moonLine"
 import { createHangings } from "./hangings"
 import { type MoodName, moods } from "./moods"
 import type { Mood } from "./moods/mood"
@@ -119,6 +120,7 @@ const GLIMMERS: Partial<Record<FoeName, typeof CRACK>> = {
   tollcrab: CRACK,
   huffkin: CRACK,
   eiderdowager: EMBERS,
+  hundredwight: MOONSHINE,
 }
 const CRACK_REACH = 44
 const CRACK_LIGHT = 0.4
@@ -581,11 +583,15 @@ export const createRoomView = (): RoomView => {
     if (now.entrance === "down" || !boss) return
     // One comes down on the floor, and another gets up from it and says so.
     const isWaking = boss.attack === "wake"
-    const hasSpoken = run.events.some(({ type }) => type === "honk")
-    if (isWaking ? !hasSpoken : !boss.isGrounded) return
+    const hasSpoken = run.events.some(
+      (event) =>
+        event.type === "honk" ||
+        (event.type === "antic" && event.what === "rises"),
+    )
+    if (!hasSpoken && (isWaking || !boss.isGrounded)) return
     now.entrance = "down"
     // If it has begun to fight already, the window stays dark.
-    if (boss.attack && !isWaking) return
+    if (boss.attack && !isWaking && !hasSpoken) return
     alight.flare(window.x, window.y, WINDOW_REACH, GREETING_STEPS)
     burst.start(0.5, 1, GREETING_STEPS)
   }

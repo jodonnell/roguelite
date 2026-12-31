@@ -11,6 +11,7 @@ import {
   foeById,
   foesHere,
   isMet,
+  placesOf,
   type Spell,
   tell,
 } from "./spell"
@@ -31,6 +32,32 @@ const slanted = (run: Run): number => {
   const up = Number(held.down) - Number(held.up)
   const isBack = Math.cos(aimOf(run)) < -0.01 || (up !== 0 && facing < 0)
   return isBack ? Math.PI - up * STEEPEST : up * STEEPEST
+}
+
+/** Whom it would catch if it were thrown now. */
+const wouldCatch = (run: Run): Foe | undefined => {
+  const { x, y, height } = run.hero
+  const { grid } = run.rooms[run.at]
+  const way = slanted(run)
+  const middle = y - height / 2
+  for (let far = SPEED; far < SPEED * LASTS; far += SPEED) {
+    const [across, down] = [
+      x + Math.cos(way) * far,
+      middle + Math.sin(way) * far,
+    ]
+    if (isStoneAt(grid, across, down)) return undefined
+    const box = {
+      left: across - WIDTH / 2,
+      right: across + WIDTH / 2,
+      top: down - HEIGHT / 2,
+      bottom: down + HEIGHT / 2,
+    }
+    const foe = foesHere(run).find(
+      (one) => one.safeSteps === 0 && isMet(one, box),
+    )
+    if (foe) return foe
+  }
+  return undefined
 }
 
 const hold = (run: Run, frame: Conjured, foe: Foe) => {
@@ -81,6 +108,10 @@ export const stillLife: Spell = {
   name: "Still Life",
   blurb: "Throw a frame that freezes enemies. They look better in it.",
   cost: 140,
+  aims(run) {
+    const foe = wouldCatch(run)
+    return foe && foe.heldSteps === 0 ? placesOf([foe]) : []
+  },
   cast(run) {
     const { x, y, height } = run.hero
     conjure(run, {

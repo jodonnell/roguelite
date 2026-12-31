@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
@@ -25,9 +26,12 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createMoonriseView } from "./moonrise"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createFriendView } from "./friend"
+import { createIris } from "./iris"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -70,7 +74,12 @@ const VEIL_FADE = 0.86
 /** If the first room takes longer than this, a run begins without its glass. */
 const LONGEST_WAIT_MS = 6000
 
-export const createView = ({ app, root }: Stage, hands: Hands): View => {
+/** `hasFamily` is whether others were sent before, who heard the opening. */
+export const createView = (
+  { app, root }: Stage,
+  hands: Hands,
+  hasFamily: boolean,
+): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
   const room = createRoomView()
@@ -89,6 +98,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const friend = createFriendView()
+  const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
@@ -102,7 +113,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const candles = createCandlesView(() => seen)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
-  const screens = createScreens(hands)
+  const screens = createScreens(hands, hasFamily)
+  const iris = createIris()
   const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
@@ -117,6 +129,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     lessons,
     createExitsView(),
     laundry,
+    { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
     {
       view: roomName.view,
@@ -143,9 +156,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     candles.back,
     { view: secrets.back },
     { view: quirks.behind },
+    createAimsView(),
     foes,
     createConjuredView(),
+    friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
     shots,
     {
@@ -198,7 +214,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const scene = new Container({
     children: [room.castle, room.back, world, room.fall, room.front],
   })
-  const run = new Container({ children: [scene, room.note, veil, edge] })
+  const run = new Container({
+    children: [scene, room.note, iris.view, veil, edge],
+  })
   root.addChild(run, screens.view)
 
   /** Since when a run waits for its first room, in milliseconds. */
@@ -250,6 +268,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
+      iris.step(now)
       plate.step(now)
       hud.step(now, seen)
       story.step(now, seen)
@@ -270,6 +289,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         if (next) {
           room.prepare(next)
           furniture.prepare(next)
+          traps.prepare(next)
+          foes.prepare(next)
           quirks.prepare(next)
           hud.prepare()
           hero.prepare(next)
@@ -278,7 +299,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))
       const stays = isWaiting(screen)
-      run.visible = (screen.name === "run" && !isUnready(screen)) || isEnding
+      // While it waits it isn't drawn, but its glass is what is painted first.
+      run.visible = screen.name === "run" || isEnding
+      run.renderable = screen.name !== "run" || !isUnready(screen)
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const pixels = root.scale.x * app.renderer.resolution
@@ -297,6 +320,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
         for (const { draw } of layers) draw?.(screen.run, alpha)
+        iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
         plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)
