@@ -4,6 +4,11 @@ Branch `claude/tree`. A family begins weak, buys strength in plain numbers, and 
 enough to look forward to. Heroes hatch there as well. 41 things to buy, 29 old ones cut.
 
 ![The hen with a young family](../shots/tree/young.jpg)
+![After some ten heirs, with a show in the arch](../shots/tree/grown.jpg)
+![The beekeeper has hatched](../shots/tree/hatched.jpg)
+![Nearly the whole tail](../shots/tree/whole.jpg)
+
+The hatching as a clip: `docs/shots/tree/hatching.mp4`. The families in the pictures were put together for them.
 
 ## What you will notice
 
@@ -140,7 +145,23 @@ lights in it; prices lay under the ring; the show stuck out of its arch; "Sooner
 fell to two hits; the first steps of strength were too small to feel; lucky blows looked like all others; the last show's
 sparks flew on into the next.
 
-@@SECOND@@
+Second round, mended:
+
+1. Second Helpings spoke of fireflies, which stay at home unless she found another weapon. It speaks of her lights now, and
+   they too hit harder with each enemy.
+2. The Warm Pie healed more than the number that rose over the hero.
+3. A price that was too high turned red. Red means danger and nothing else.
+4. "111% dearer" late on. It says "2.1 times the price" now.
+5. A beginner's heir could come home with 16 gold, which bought nothing.
+6. The word for the branch lay across the show.
+7. Cloud Boots jumped out of the top of their picture.
+
+And three that I left:
+
+8. The last great feathers stand at the edge of the window until one goes there. The page moves along, but one sees half a
+   piano at first.
+9. The Warm Pie and the Iron Petticoat are bought by reason, not by longing.
+10. Seven feathers have only a picture and a number. That is right for plain strength, but the page is stiller there.
 
 ## What should change in AGENTS.md
 
