@@ -3,9 +3,15 @@ import { kindOf } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 import type { Boon } from "./folk"
 
+/** These are only ever whole. */
+const WHOLE: readonly Boon["stat"][] = ["health", "dashRest"]
+
 const change = (stats: Stats, { stat, times = 1, plus = 0 }: Boon) => {
-  const now = stats[stat] * times + plus
-  stats[stat] = stat === "health" ? Math.max(1, Math.round(now)) : now
+  const was = stats[stat]
+  // What can't be done yet begins with `plus`, and is only made better after that.
+  const isFloat = stat === "floatSpeed"
+  const now = isFloat && was !== null ? was * times : (was ?? 0) * times + plus
+  stats[stat] = WHOLE.includes(stat) ? Math.max(1, Math.round(now)) : now
 }
 
 /** If the run was given other stats, what the folk gave changes those as well. */

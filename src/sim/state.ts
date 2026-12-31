@@ -11,6 +11,7 @@ import type { Gear } from "./gear/bag"
 import type { Cell, Grid } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
+import type { Happenings } from "./happenings/happening"
 import type { Hero } from "./hero"
 import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
@@ -120,6 +121,8 @@ export type Run = {
   panes: Panes
   /** Whom one can talk to in it, and what they know of the family. */
   folk: Company
+  /** The odd things that happen in it, and what comes of them. */
+  happenings: Happenings
   /** What it wears, and all that lies about to be worn. */
   gear: Gear
   /** The gold it has picked up. */

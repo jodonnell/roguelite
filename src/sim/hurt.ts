@@ -15,6 +15,7 @@ import { fellerBy } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
+import { makeWish } from "./happenings/gifts/makeWish"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
 import { blowStats, startMove } from "./hero"
@@ -124,7 +125,7 @@ export const hurtHero = (
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
-  if (hero.health === 0 && !stand(run) && !hatch(run)) {
+  if (hero.health === 0 && !stand(run) && !makeWish(run) && !hatch(run)) {
     run.ending = "fallen"
     run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE

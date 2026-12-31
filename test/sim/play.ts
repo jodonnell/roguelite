@@ -13,6 +13,7 @@ import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
 import type { Panes } from "@/src/sim/secrets/window"
 import type { Known } from "@/src/sim/folk/folk"
+import type { Lore } from "@/src/sim/happenings/happening"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 
 type Options = Readonly<{
@@ -25,6 +26,8 @@ type Options = Readonly<{
   panes?: Panes
   /** What the folk know of the family. Without it, nobody is there. */
   known?: Known
+  /** What it knows of happenings. Without it, there are none. */
+  lore?: Lore
   /** How many heirs have gone before. */
   gone?: number
   /** What the numbers in the picture stand for. */
@@ -42,6 +45,7 @@ export const newRun = ({
   candles,
   panes,
   known,
+  lore,
   gone,
 }: Options = {}): Run =>
   startRun({
@@ -51,6 +55,7 @@ export const newRun = ({
     candles,
     panes,
     known,
+    lore,
     gone,
     stats: { ...bellguard.stats, ...stats },
   })

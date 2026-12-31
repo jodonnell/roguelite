@@ -6,6 +6,8 @@ import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
 import type { Fall } from "./foes/eiderdowagerFalls"
 import type { Bonk } from "./foes/tollcrabMind"
+import type { GiftName } from "./happenings/gifts"
+import type { HappeningName } from "./happenings"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
@@ -193,6 +195,21 @@ export type GameEvent = Readonly<
     | {
         type: "folk"
         folk: FolkName
+        what: string
+        gold: number
+        health: number
+      }
+    /** The same for what happens in a room, and for what has come of it. */
+    | {
+        type: "happening"
+        happening: HappeningName
+        what: string
+        gold: number
+        health: number
+      }
+    | {
+        type: "gift"
+        gift: GiftName
         what: string
         gold: number
         health: number

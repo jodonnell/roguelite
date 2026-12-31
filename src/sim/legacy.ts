@@ -7,6 +7,8 @@ import { handDown } from "./folk/tales"
 import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
+import type { Lore } from "./happenings/happening"
+import { createLore, handOnLore } from "./happenings/lore"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Panes } from "./secrets/window"
@@ -51,6 +53,8 @@ export type Legacy = {
   days: Day[]
   /** What those who live in the castle know of them. */
   folk: Known
+  /** What it knows of the odd things that happen in there. */
+  lore: Lore
   /** What it has to wear. */
   gear: Wardrobe
   /** Whether it was told what happened to the castle. */
@@ -70,6 +74,7 @@ export const createLegacy = (seed: number): Legacy => ({
   endings: 0,
   days: [],
   folk: {},
+  lore: createLore(),
   gear: createWardrobe(),
   hasHeard: false,
 })
@@ -147,6 +152,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
+  legacy.lore = handOnLore(run)
   legacy.family.push({
     ...heir,
     gold,

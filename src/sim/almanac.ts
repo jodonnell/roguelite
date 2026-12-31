@@ -30,6 +30,8 @@ type Custom =
   | "pairs"
   /** Foes with a crown. */
   | "champions"
+  /** Small odd things that happen in rooms that are won. */
+  | "happenings"
 
 type Names = Readonly<{
   hero: HeroName
@@ -59,7 +61,7 @@ const PAGES: readonly Page[] = [
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
     upgrade: ["cloudBoots", "whetstone", "porridge"],
-    custom: ["gear"],
+    custom: ["gear", "happenings"],
   },
   {
     hero: ["magpie"],

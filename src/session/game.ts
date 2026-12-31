@@ -265,6 +265,7 @@ export const createGame = ({
       panes: from.panes,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
+      lore: from.lore,
     })
   }
   const nextRun = (heir: Heir) => {

@@ -34,6 +34,9 @@ import { createGear, type GearOptions } from "./gear/bag"
 import { pieceNear, placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
 import { stepPowers } from "./gear/powers"
+import type { Lore } from "./happenings/happening"
+import { createHappenings } from "./happenings/lore"
+import { stepHappenings } from "./happenings/stepHappenings"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
@@ -94,6 +97,8 @@ type RunOptions = Readonly<{
   panes?: Panes
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
+  /** What it knows of odd things that happen. Without it, none of them does. */
+  lore?: Lore
   /** What it sets out in. Its `stats` must be with that on. */
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
@@ -113,6 +118,7 @@ export const startRun = ({
   boons = deeds,
   panes = {},
   known,
+  lore,
   gear,
   gone = MANY_GONE,
   left,
@@ -205,6 +211,7 @@ export const startRun = ({
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
     folk: createCompany(castle.start, known),
+    happenings: createHappenings(random, gone, lore),
     gear: createGear(random, {
       ...gear,
       isBare: !almanac.has("custom", "gear"),
@@ -260,6 +267,8 @@ export const stepRun = (run: Run, input: Input) => {
       ...run.conjured,
       ...loot,
       ...run.folk.guests,
+      ...(run.happenings.scene?.actors ?? []),
+      ...run.happenings.gifts,
     ]) {
       holdStill(body)
     }
@@ -313,6 +322,7 @@ export const stepRun = (run: Run, input: Input) => {
   goThroughDoors(run)
   stepSiege(run)
   stepFolk(run)
+  stepHappenings(run)
   for (const { react } of quirks) react?.(run)
   stepCandles(run)
   stepDeeds(run)
