@@ -6,6 +6,7 @@
  *   npm run balance climb           how hard each fight on the way to the boss is
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
+ *   npm run balance matches         each hero against each boss, from its door on
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
@@ -21,7 +22,7 @@
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
  * that boss.
- * With the name of a hero after it, `heroes` and `unhurt` only play that one.
+ * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
@@ -39,6 +40,7 @@ const parts = [
   "climb",
   "heroes",
   "bosses",
+  "matches",
   "spells",
   "foes",
   "upgrades",
@@ -53,6 +55,7 @@ const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
 
 const HEROES = [
+  "angler",
   "beekeeper",
   "bellguard",
   "doorward",
@@ -60,6 +63,7 @@ const HEROES = [
   "grandmother",
   "magpie",
   "miller",
+  "warhorse",
 ]
 const QUIRKS = [
   "featherlight",
@@ -408,6 +412,37 @@ if (isWanted("bosses")) {
     }
   }
   print("Each boss, from its door on and unhurt", rows)
+}
+
+if (isWanted("matches")) {
+  const spents = [0, 1800]
+  const cases = PLAYED.flatMap((hero) =>
+    spents.flatMap((spent) => BOSSES.map((room) => ({ hero, spent, room }))),
+  )
+  const each = cases.map(({ hero, spent, room }) =>
+    runs(12, { hero, spent }).map((job) => ({
+      ...job,
+      kind: "boss",
+      hands: "decent",
+      setting: { ...job.setting, boss: room },
+    })),
+  )
+  // All at once, so that no worker waits for the last fight of a row.
+  const played = await playAll(each.flat())
+  const listOf = (at) =>
+    played.slice(at * each[0].length, (at + 1) * each[0].length).flat()
+  const rows = PLAYED.map((hero) => {
+    const row = { hero }
+    cases.forEach((one, at) => {
+      if (one.hero !== hero) return
+      const list = listOf(at)
+      const won = percent(part(list, ({ isWon }) => isWon))
+      const left = percent(mean(list.map((fight) => fight.left)))
+      row[`${one.room}, ${one.spent} gold`] = `${won} (${left} left)`
+    })
+    return row
+  })
+  print("Each hero against each boss, won, and what was left of it", rows)
 }
 
 if (isWanted("spells")) {
