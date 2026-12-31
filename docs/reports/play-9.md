@@ -5,37 +5,37 @@ of the heirs shows how each one fights, and a new room lets one try it. Pictures
 
 ## The nine, side by side
 
-| Hero        | Health | Speed | Weight | Reach | Attack (X)                                     | Dash (C)                             | Defence and way out                            |
-| ----------- | ------ | ----- | ------ | ----- | ---------------------------------------------- | ------------------------------------ | ---------------------------------------------- |
-| Miller      | 200    | 6.8   | 2.4    | 178   | Hold and let go: shove, heave or quake         | Rolls on his stone, through foes     | Small hits don't stop him                      |
-| War horse   | 160    | 7.2   | 2.4    | 150   | Kicks backwards, and is thrown off by it       | Wheels round and gallops             | A gallop hurts it less, and carries it away    |
-| Doorward    | 128    | 7     | 1.7    | door  | Slams the door he set down, wherever he is     | Rides the door like a sledge         | Stands behind the door                         |
-| Bellguard   | 125    | 9.5   | 1      | 165   | A plain sword                                  | Rams with the bell                   | Ducks into the bell, and tolls the blow back   |
-| Grandmother | 85     | 7.5   | 0.9    | 240   | Thrusts, best with the very tip                | Lunges, and steps away               | Keeps them at the length of her needle         |
-| Angler      | 78     | 9.8   | 0.6    | 180   | Flips a foe onto the boat, then throws it      | Lies down under the boat, and slides | What is on the boat takes the hit              |
-| Foxglove    | 65     | 9     | 0.8    | far   | Throws light, stronger through her own flowers | Swaps places with her lights         | Is never where the light was                   |
-| Beekeeper   | 64     | 8.6   | 0.8    | far   | Points, and one bee after another goes         | Her bees lift her off                | Bees whirl round her, and her stick bats shots |
-| Magpie      | 56     | 12.5  | 0.7    | 128   | Many small cuts, from behind                   | Darts through a foe, and marks it    | Speed, and nothing else                        |
+| Hero        | Health | Speed | Weight | Reach | Attack (X)                                       | Dash (C)                             | Defence and way out                            |
+| ----------- | ------ | ----- | ------ | ----- | ------------------------------------------------ | ------------------------------------ | ---------------------------------------------- |
+| Miller      | 200    | 6.8   | 2.4    | 178   | Hold and let go: shove, heave or quake           | Rolls on his stone, through foes     | Small hits don't stop him                      |
+| War horse   | 160    | 7.2   | 2.4    | 150   | Kicks backwards, and tramples whom it leaps over | Wheels round and gallops             | A near miss puts a horseshoe on                |
+| Doorward    | 108    | 7     | 1.7    | door  | Slams the door he set down, wherever he is       | Rides the door like a sledge         | Stands behind the door                         |
+| Bellguard   | 125    | 9.5   | 1      | 165   | A plain sword                                    | Rams with the bell                   | Ducks into the bell, and tolls the blow back   |
+| Grandmother | 85     | 7.5   | 0.9    | 240   | Thrusts, best with the very tip                  | Lunges, and steps away               | Keeps them at the length of her needle         |
+| Angler      | 78     | 9.8   | 0.6    | 180   | Flips a foe onto the boat, then throws it        | Lies down under the boat, and slides | What is on the boat takes the hit              |
+| Foxglove    | 70     | 9     | 0.8    | far   | Throws light, stronger through her own flowers   | Swaps places with her lights         | Is never where the light was                   |
+| Beekeeper   | 64     | 8.6   | 0.8    | far   | Dabs honey on them, and the bees go for it       | Her bees lift her off                | Bees whirl round her, and her stick bats shots |
+| Magpie      | 56     | 12.5  | 0.7    | 128   | Many small cuts, from behind                     | Darts through a foe, and marks it    | Speed, and nothing else                        |
 
 What a fight looks like, second by second:
 
 - **Miller:** 1 waits with the stone held back. 2 is hit, and goes on. 3 lets go: one blow ends it.
-- **War horse:** 1 kicks who is behind it, and flies off. 2 wheels round. 3 comes through at a gallop, lance first. 4 is far away.
+- **War horse:** 1 kicks who is behind it, and flies off. 2 comes through at a gallop, lance first. 3 leaps over the answer, and tramples who gave it.
 - **Doorward:** 1 sets the door down and walks off. 2 they come up to it. 3 it slams on them. 4 calls it back.
 - **Bellguard:** 1 strikes. 2 ducks. 3 the blow rings back. 4 strikes who is stunned.
 - **Grandmother:** 1 one thrust. 2 a step back. 3 one thrust.
 - **Angler:** 1 flips the first foe up. 2 looks for the second. 3 throws one at the other.
 - **Foxglove:** 1 plants. 2 throws light through it. 3 swaps places when they are near.
-- **Beekeeper:** 1 points, and walks away. 2 the bees sting. 3 calls them back, or has none to fly with.
+- **Beekeeper:** 1 goes near and dabs honey on. 2 steps back, not too far, and the bees sting twice as hard. 3 goes in again before it has run off.
 - **Magpie:** 1 through it. 2 four cuts in its back. 3 gone.
 
 ## Who was too near to whom
 
 - **Before:** the war horse and the angler both had a slow plain swing, once they stood still. The doorward had a key that was a sword. The beekeeper hit with her
   stick, which was the safest thing to do.
-- **Now the nearest two are the foxglove and the beekeeper:** both are frail, and hurt from afar. One aims and stands, the other points and
-  runs, and pays with her own shield. After them come the bellguard and the doorward, who both wait for a blow.
-- **What the four still share with a swordsman:** a found weapon is swung by all of them like a sword. All plunge with down and attack. The angler's oar hits like a weak sword on what is too heavy for the boat: there it splashes, and the moat gives
+- **Now the nearest two are the foxglove and the beekeeper:** both are frail, and most of what they do isn't done by hand. One
+  stays far away, the other has to go in and out. After them come the bellguard and the doorward, who both wait for a blow.
+- **What the four still share with a swordsman:** all plunge with down and attack. The angler's oar hits like a weak sword on what is too heavy for the boat: there it splashes, and the moat gives
   something else to throw. The bellguard stays the plain one on purpose, to measure the others by.
 
 ## What each of the four has got
@@ -43,8 +43,35 @@ What a fight looks like, second by second:
 - **War horse:** at a stand it turns its back and kicks. That throws it off the other way, with most of a run-up. 160 health.
 - **Doorward:** no key-sword. While the door stands, X slams it, however far away he is.
 - **Angler:** the oar only puts something on the boat, and the next press throws it.
-- **Beekeeper:** strikes nobody. Her dipper only opens chests and the like, and bats shots away. The same five bees are sting, shield and wings, so whoever sends them all off can't fly. 64 health.
+- **Beekeeper:** her dipper hardly hurts. It leaves honey, opens chests and bats shots away. The same five bees are sting, shield and wings, so whoever sends them all off can't fly. 64 health.
 - **Miller** has 200 health instead of 180, as you asked for.
+
+## After you played the organ pair
+
+- **The beekeeper was easy from the left end of the hall.** Now her bees hear her only from about six cells away. Farther off they look about, and come home
+  without a sting. A sting is less than half as strong as before, but twice that where her dipper has left honey, which runs down the foe for four seconds. A test
+  has her stand at the far wall and only send bees: she wins against no boss.
+- **The horse dodged all the time, and never came to hit.** Now its dodging is its attack. Whoever it leaps over gets its hooves, and is thrown
+  behind it, so being caught between the two is where it does most. A blow that just misses it puts a horseshoe on, and those pay for the next gallop. The bot
+  ends that fight in 44 seconds, and the bellguard in 69.
+- **The other seven:** I had each stand at the far end, unable to be hurt, and strike for 90 seconds. Nobody but the angler and the beekeeper won so, and those only
+  because the bosses come to them. Without that help they fall.
+- **The foxglove** couldn't beat the bell chamber. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
+  about a fifth stronger, and she comes out of a blink with time to get clear.
+- **The doorward** won nearly every fight with nothing bought. He has 108 health instead of 128, and his door hits a little less hard.
+
+## A found weapon adds, and takes nothing away
+
+Each hero keeps their own attack with any weapon, and the weapon adds its trick: the pretzel comes back, the steeple springs, the ladle has soup.
+
+How a new weapon plugs in:
+
+- It says its trick in its own stats, or hooks into `startBlow` and `startPlunge` in `src/sim/hero.ts`. Every hero's blow begins there. It never asks who holds it.
+- `tryAttack` in the same file is the one place where a press meets the hero's own attack. It also calls back a weapon that has flown off.
+- `src/sim/weapons/wield.ts` puts the two together.
+- `test/sim/weapons/tricks.test.ts` plays every hero with every weapon. A new one needs one line in `TRICKS` there, or it doesn't compile.
+- `claude/weapons-2` fits this, by reading it: I didn't join the two. Its weapons need their lines in `TRICKS`, and one that is loose must still let the horse kick
+  (`isByBody` in `swingBox`).
 
 ## Telling it
 
@@ -83,37 +110,39 @@ Second round:
 
 ## How strong they are
 
-Won by the bot of a decent player from the door of the boss on, 12 fights each, with nothing bought and with 1800 gold spent (`npm run balance matches`):
+Won by the bot of a decent player from the door of the boss on, and in how many seconds, 12 fights each (`npm run balance matches`):
 
-| Hero        | Bell chamber | Organ loft | Drying loft | The same, 1800 gold |
-| ----------- | ------------ | ---------- | ----------- | ------------------- |
-| Angler      | 25%          | 100%       | 50%         | 92, 100, 83%        |
-| Beekeeper   | 58%          | 92%        | 83%         | 83, 100, 100%       |
-| Bellguard   | 50%          | 33%        | 17%         | 100, 75, 75%        |
-| Doorward    | 100%         | 100%       | 50%         | 100, 92, 100%       |
-| Foxglove    | 0%           | 8%         | 50%         | 0, 25, 83%          |
-| Grandmother | 8%           | 100%       | 50%         | 75, 100, 75%        |
-| Magpie      | 33%          | 50%        | 67%         | 83, 83, 83%         |
-| Miller      | 8%           | 67%        | 8%          | 67, 100, 83%        |
-| War horse   | 25%          | 83%        | 92%         | 100, 100, 100%      |
+| Hero        | Bell chamber | Organ loft | Drying loft | Bell, 1800 gold | Organ, 1800 | Drying, 1800 |
+| ----------- | ------------ | ---------- | ----------- | --------------- | ----------- | ------------ |
+| Angler      | 25%, 36 s    | 100%, 30 s | 50%, 29 s   | 92%, 32 s       | 100%, 25 s  | 92%, 23 s    |
+| Beekeeper   | 42%, 30 s    | 83%, 31 s  | 67%, 42 s   | 58%, 27 s       | 100%, 27 s  | 67%, 37 s    |
+| Bellguard   | 50%, 57 s    | 17%, 69 s  | 25%, 53 s   | 100%, 42 s      | 58%, 51 s   | 75%, 38 s    |
+| Doorward    | 75%, 37 s    | 100%, 46 s | 8%, 56 s    | 92%, 32 s       | 75%, 37 s   | 75%, 42 s    |
+| Foxglove    | 8%, 36 s     | 33%, 35 s  | 92%, 18 s   | 33%, 30 s       | 50%, 33 s   | 100%, 17 s   |
+| Grandmother | 8%, 35 s     | 100%, 31 s | 42%, 29 s   | 75%, 35 s       | 100%, 24 s  | 83%, 25 s    |
+| Magpie      | 33%, 34 s    | 50%, 41 s  | 58%, 29 s   | 83%, 33 s       | 92%, 37 s   | 92%, 26 s    |
+| Miller      | 8%, 45 s     | 67%, 58 s  | 8%, 48 s    | 67%, 39 s       | 92%, 37 s   | 83%, 36 s    |
+| Warhorse    | 75%, 36 s    | 92%, 44 s  | 100%, 24 s  | 92%, 29 s       | 100%, 33 s  | 100%, 19 s   |
 
-Before this, the angler won 8% at best, and the war horse nothing in the drying loft. Part of the difference is that the bots know how to play them now. Twelve fights are few:
-a row may be off by 15 points or so.
+Twelve fights are few: a row may be off by 15 points or more. A bot also plays the horse better than a person does at first.
 
 For `claude/balance`:
 
-- **The foxglove is the weakest by far,** and the bell chamber is nearly out of her reach. With the hands of an expert the bot won there 8% of the fights with nothing bought
-  and 17% with 1800 gold, so it can be done, but only just. I left her as she is, since her numbers are held fast by `own.test.ts`.
-- **The doorward, the beekeeper and the war horse are the strongest,** and close to each other. The doorward was so before.
-- Before my last fix the beekeeper couldn't plunge. She won nothing in the bell chamber then, with nothing bought.
+- **The war horse is the strongest now,** at least in the hands of a bot. `LEAP_DAMAGE` in `knacks/warhorse.ts` is the number to turn down. I left it, as you found it too weak.
+- **The foxglove is still the weakest in the bell chamber,** but wins there now: 8% with nothing bought, 33% with 1800 gold.
+- **The miller and the grandmother** win there only once in twelve with nothing bought too.
+- **The bellguard is the slowest** against every boss. His sword is approved, so I left it.
+- **The angler and the grandmother** win every fight with the organ pair.
 
 ## What was approved, and what of it changed
 
 `feel.test.ts` holds fast how heroes run, jump, dash and strike. Runs and jumps of all nine are as they were. For the angler, the beekeeper and the war horse I
-changed what it says of the strike, and for the beekeeper of the dash, as those are new. `own.test.ts` and `evenGround.test.ts` are untouched.
+changed what it says of the strike, and for the beekeeper of the dash, as those are new. Her strike changed once more with the honey. The numbers in
+`own.test.ts` and `evenGround.test.ts` are untouched.
 
 ## What should be changed in AGENTS.md
 
+- **A weapon:** it keeps the hero's own attack and adds a trick. It needs a line in `TRICKS` in `test/sim/weapons/tricks.test.ts`.
 - **A hero** also needs: three scenes in `src/draw/shows/index.ts` (a test plays them and sees whether they do what they say), its strength in
   `src/draw/pages/gauges.ts`, and a blurb that fits on one line.
 - **A style**, which isn't there at all: `src/sim/heroes/styles/`, with `ownAttack` and `ownDash` in the stats. It says what X and C do when they aren't a swing
@@ -126,5 +155,6 @@ changed what it says of the strike, and for the beekeeper of the dash, as those 
 ## For you to judge
 
 - Whether the kick that throws the horse away feels good, or takes it too far from the fight.
-- Whether walking off while the bees sting is fun for longer than one castle.
+- Whether going in to dab honey on, and out again, makes the beekeeper brave enough.
+- Whether the horse's leap over a foe feels like an attack when you do it, and not only when a bot does.
 - Whether the Fitting Room is wanted each time a hero is new, so up to eight times.
