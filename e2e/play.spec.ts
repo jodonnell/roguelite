@@ -3,13 +3,14 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE, placeOfFeather } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
 import { upgrades } from "../src/sim/upgrades"
+import { passFrames } from "./frames"
 
 declare const game: Game
 
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 const press = async (page: Page, key: string) => {
   await page.keyboard.down(key)
-  await page.waitForTimeout(80)
+  await passFrames(page)
   await page.keyboard.up(key)
 }
 /** Presses a key until a screen is shown, as it takes a moment to settle. */
@@ -64,7 +65,7 @@ test("a mouse leads into the castle too", async ({ page }) => {
       await page.mouse.move(...onPage(x, y - 100))
       await page.mouse.move(...onPage(x, y))
       await page.mouse.down()
-      await page.waitForTimeout(80)
+      await passFrames(page)
       await page.mouse.up()
       expect(await screenOf(page)).toBe(screen)
     }).toPass()

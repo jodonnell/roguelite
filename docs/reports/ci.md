@@ -5,7 +5,7 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
 
 ## What there is
 
-- **At GitHub**, four jobs side by side: two halves of the unit tests, the second with lint, types and such
+- **At GitHub**, five jobs side by side: three parts of the unit tests, the last with lint, types and such
   (`npm run check:code`), and two halves of the browser tests. Chromium comes without
   `--with-deps`, which only added fonts, so it needs no cache.
 - `npm run clashes`: which branches clash with `main` and with each other, and in which files. 378 pairs took 1.1 s.
@@ -13,6 +13,10 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
   tests there. Five pairs were merged for real, and the same files clashed. Two branches that merged without a clash, but
   didn't work together, were found by `try`.
 - `npm run test:slowest`: the slowest files and tests.
+- **A limit:** a unit test that takes more than 5 seconds of a processor fails, and says what to do. The slowest plain one
+  takes 1.5. Time spent waiting doesn't count, so a busy computer makes none fail. The files in `test/setup/longFiles.ts` may
+  take 60 for a test. They are begun first, and dealt out evenly. One long file can't be split over machines, so it needs
+  several files, as the rooms, the soaks and the castles of the quirks have.
 - `npm run big-files`, a part of `check`: refuses files over 5 MB that a branch adds, in any of its commits.
 - `e2e/wholeRun.spec.ts` plays seed 5 up to the boss, and on to the next heir. It fails on any error in the console, a room
   that isn't seen, a door that doesn't lead out, a foe or boss that can't be beaten.
@@ -63,6 +67,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | start | ea6b263 | 920 | 45 s | the workflow, the tests of rooms and of glass |
 | 1 | 8927cb4 | 1332 | 73 s | the long runs of the tester, the pages; the whole run is new |
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
+| 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -94,6 +99,47 @@ tester's files in one process, the long runs and the rooms in twice as many file
 it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
 draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
 
+### Round 3
+
+**Waiting and running.** `checks (2)` ran for 78 to 89 s in the first runs after round 2, and for 138 to 177 s in the slow ones. It
+had four of the longest files, by chance: Vitest deals them out by their names. In the same runs, jobs waited up to 161 s
+for a machine. 20 jobs may run at once, which is five runs before and four now, and ten branches were pushed together.
+
+Mended, in seconds of a processor here:
+
+| | Before | Now |
+| --- | --- | --- |
+| The four files of rooms | 100 | 39 |
+| The pair of bosses, all five fights | 42 with the old pair | 30 with the harder one, and four of the fights halved |
+| The soaks | 51 | 40, and 48 with the trap rooms |
+| The castles of the quirks | 83 with the trap rooms | 49 |
+
+- **Rooms:** each room was searched several times, and each time the same jumps were tried again. Now each jump is tried
+  once. What tries have in common until they turn is gone through once, and `down` only where something can be dropped
+  through. With a hero that jumps lower, the same 111 tests fail as before. The bot finds its ways with the same code.
+- **The pair:** the bot looks every four steps whether it is still safe, as before, but weighs all 24 plans only every eight, or
+  as soon as it isn't. It won 51 fights of 51 without a hit. One that only looked every eight was hit in 2 of 24 fights.
+- **Quirks:** in peace, the bot thought as often as the best one, and it went to every side room before the boss. Now it goes
+  straight there, as the test asks if a castle can be won. The soaks go to side rooms with quirks.
+- Nothing was moved to `main` alone: all soaks still run in each run. To halve the soaks and the castles on branches would
+  save about 7% of a run, and their faults would come out only once merged.
+
+**The 18 runs that failed:** 14 told only of something real: seven of the large files on `claude/sound`, the others of
+mistakes in the work of a branch, or of drawing too much. In the other four there was chance, or a slow machine:
+
+- the tollcrab (`claude/traps`) and later the pair (`main`) ran out of time by the clock. Only the processor counts now;
+- the long fight (`claude/boss-c`, `claude/backgrounds`) did too. Round 2 mended that;
+- a gamepad and the keys (`claude/backgrounds`, twice) were pressed for 80 ms, in which a slow machine draws no frame. The
+  tests wait for frames now. At first they held a key for four, in which a slow menu repeats it: that failed here once.
+
+**The aim of 90 s is met by four jobs of five, and only once they run.** At 4:56 UTC, 13 branches were waiting or running.
+What would help most now is out of my hands: to push less often, or more than 20 jobs at once.
+
+**Fewer machines?** Each costs 17 s to get ready, out of some 300 s for a run, so one less makes room for 6% more runs. The
+unit tests have one more now: machines differ by a factor of two, and with two parts a slow one took 79 s and a fast one 41 s
+for the same work. Less work, and fewer runs, shorten the queue more. Branches cancel their older runs already, 39 of
+the last 200. 31 tested files that had been tested before, 19 of them empty commits: `[skip ci]` in their text avoids that.
+
 ## What is weak
 
 - The whole run plays one seed, and one hero. Six other seeds passed here too, at the end.
@@ -105,8 +151,6 @@ draws without a graphics card, so half of them can't be promised there. I couldn
 
 ## For a person to judge
 
-- A third machine for the unit tests would save some 10 to 20 s, if one is free. I left it, as runs already wait for
-  machines when several branches are pushed at once: 46 s in the last one.
 - A foe near a door can throw a hero that has just come in back out. Is that wanted?
 
 ## So that branches clash less
