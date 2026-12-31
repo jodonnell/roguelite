@@ -40,8 +40,15 @@ const pigeonholes = (cut: Cutter) => {
       const y = 8.1 + row * 1.22
       const i = row * 4 + column
       cut(box(at(x), at(y), at(0.98), at(0.98)), {
-        colors: ["#2c2240", "#332748"],
-        light: 0.3,
+        // Somebody left a lamp on behind the shelves.
+        ...(i % 3 === 1
+          ? { colors: ["#2c2240", "#332748"], light: 0.3 }
+          : {
+              colors: [["#f0a850", "#ffc870", "#ffdc98"][(i * 7) % 3]],
+              light: 0.95 - Math.abs(row - 1.5) * 0.12,
+              unlit: 0.26,
+              shines: true,
+            }),
         lead: 4,
       })
       const middle = at(x + 0.49)
@@ -106,8 +113,8 @@ export const lostProperty: Character = {
     })
     cut(ellipse(HOLE.x, HOLE.y, 80, 80, 32), {
       colors: ["#ffc46a", "#f0a85a", "#ffd890", "#e8986a"],
-      light: 0.95,
-      unlit: 0.45,
+      light: 1.1,
+      unlit: 0.4,
       cut: fan(HOLE.x, HOLE.y + 60, 13, [44, 88]),
       shines: true,
       lead: 5,
