@@ -40,7 +40,7 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
   }
 }
 
-const hitProp = (run: Run, prop: Prop) => {
+export const hitProp = (run: Run, prop: Prop) => {
   const room = run.rooms[run.at]
   const { gold, cakeOdds, height } = PROPS[prop.kind]
   const { x, kind } = prop
