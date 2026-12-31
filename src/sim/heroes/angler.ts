@@ -10,6 +10,8 @@ export const angler: HeroKind = {
   stats: {
     ...PLAIN_STATS,
     health: 78,
+    // There is little to him under the coat.
+    harm: 1.1,
     speed: 9.8,
     weight: 0.6,
     damage: 7,

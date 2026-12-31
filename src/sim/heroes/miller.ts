@@ -10,6 +10,8 @@ export const miller: HeroKind = {
   stats: {
     ...PLAIN_STATS,
     health: 200,
+    // So much flour is soft.
+    harm: 0.82,
     speed: 6.8,
     weight: 2.4,
     poise: 12,

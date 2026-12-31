@@ -10,6 +10,8 @@ export const bellguard: HeroKind = {
   stats: {
     ...PLAIN_STATS,
     health: 125,
+    // The bell takes a part of each hit.
+    harm: 0.74,
     damage: 10,
     reach: 165,
     windup: 5,
