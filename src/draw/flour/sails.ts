@@ -52,8 +52,8 @@ export const sailPictures = [sail, axle]
 
 const SAILS = 4
 /** On his back: where, and how large they are while they hang there, and in the wind. */
-const BACK = { x: -10, y: -66 }
-const SIZE = { folded: 0.5, open: 1.3 }
+const BACK = { x: -10, y: -72 }
+const SIZE = { folded: 0.85, open: 1.3 }
 const OPENS = 0.16
 const IDLES = 0.012
 
