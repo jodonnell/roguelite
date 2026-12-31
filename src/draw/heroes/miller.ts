@@ -157,7 +157,14 @@ const THROW_STEPS = 11
 const throwing = ({ hero }: Run): Change => {
   const { up, down } = hero.held
   if (up) {
-    return { tall: 1.07, helmTurn: -0.2, nearHandX: 54, nearHandY: -138 }
+    return {
+      tall: 1.08,
+      lean: -0.1,
+      bodyTurn: -0.1,
+      helmTurn: -0.28,
+      nearHandX: 78,
+      nearHandY: -168,
+    }
   }
   if (down) {
     return { tall: 0.92, bodyY: 8, nearHandX: 70, nearHandY: -34 }

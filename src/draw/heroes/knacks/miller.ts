@@ -69,7 +69,7 @@ export const miller: KnackLook = {
           )
           break
         case "kindle":
-          shards.star(event, 34)
+          shards.star(event, 62)
           rings.glow(event, 130, "#a87f30")
           shards.burst(event, {
             count: 7,
@@ -95,7 +95,7 @@ export const miller: KnackLook = {
           })
           break
         case "haul": {
-          const at = { x: x + run.hero.facing * 100, y: y - 70 }
+          const at = { x: x + run.hero.facing * 190, y: y - 74 }
           shards.star(at, 60)
           shards.burst(at, {
             count: 14,
@@ -186,10 +186,17 @@ export const miller: KnackLook = {
     return {
       far: clouds.far,
       behind: new Container({
-        children: [clouds.near, wake.view, dust.view, grit.view],
+        children: [
+          clouds.near,
+          blooms.view,
+          omens.view,
+          wake.view,
+          dust.view,
+          grit.view,
+        ],
       }),
       before: new Container({
-        children: [omens.view, blooms.view, rings.view, shards.view],
+        children: [rings.view, shards.view],
       }),
       gauge: gauge.view,
       step(run) {
