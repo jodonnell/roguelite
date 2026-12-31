@@ -1,6 +1,8 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
+import { createGreetingView } from "./champions/greeting"
 import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
@@ -33,6 +35,8 @@ import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { INK } from "./look"
+import { createBossName } from "./moments/bossName"
+import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
@@ -49,6 +53,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { turns } from "./turns"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -92,6 +97,7 @@ export const createView = (
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
+  const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const finds = createFindsView()
@@ -101,16 +107,17 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
-  const effects = createEffects(hands.comfort, flashes)
+  const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
-  const candles = createCandlesView(() => seen)
+  const greeting = createGreetingView()
+  const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
@@ -136,6 +143,11 @@ export const createView = (
       step: roomName.step,
       draw: () => roomName.draw(world),
     },
+    {
+      view: bossName.view,
+      step: bossName.step,
+      draw: () => bossName.draw(world),
+    },
     { view: traps.view, draw: traps.draw },
     leaves,
     createGiveView(),
@@ -144,13 +156,14 @@ export const createView = (
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
     },
+    candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     candles.back,
@@ -163,6 +176,15 @@ export const createView = (
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
+    // The hero, and whoever is about to strike, are before all that a blow throws up.
+    { view: quirks.sparks },
+    { view: finds.along },
+    {
+      view: effects.front,
+      step: (now) => effects.step(now, seen),
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+    { view: foes.over },
     shots,
     {
       ...secrets,
@@ -178,6 +200,7 @@ export const createView = (
     candles.front,
     { view: aura.front },
     sweep,
+    createPrizeView(),
     gifts,
     {
       view: finds.front,
@@ -190,11 +213,7 @@ export const createView = (
     },
     { view: furniture.front },
     { view: traps.front },
-    {
-      view: effects.front,
-      step: (now) => effects.step(now, seen),
-      draw: (_run, alpha) => effects.draw(alpha),
-    },
+    { view: greeting.view, step: (now) => greeting.step(now, seen) },
     { view: folk.words },
     { view: lying.cards },
   ]
@@ -204,7 +223,6 @@ export const createView = (
       hud.view,
       plate.view,
       siege.banner,
-      roomName.small,
       secrets.page,
       folk.slate,
       story.view,
@@ -242,7 +260,11 @@ export const createView = (
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step <= 1) veil.alpha = 1
+      if (now.step <= 1) {
+        veil.alpha = 1
+        turns.begin()
+      }
+      turns.step(isWon(now.rooms[now.at]) || !!now.ending)
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
@@ -257,6 +279,7 @@ export const createView = (
         siege,
         things,
         foes,
+        { view: foes.over },
         { view: quirks.behind },
         { view: quirks.before },
       ]) {

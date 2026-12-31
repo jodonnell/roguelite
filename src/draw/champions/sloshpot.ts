@@ -6,6 +6,7 @@ const COLLAR = "#8a3ab8"
 
 /** A count of old glass, with a high collar, and a crown for a stopper. */
 export const sloshpot = dress("sloshpot", {
+  crown: "blob",
   colors: {
     "#2f8ec4": GREEN,
     "#b8f4f0": "#e8ffb0",

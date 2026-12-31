@@ -42,6 +42,8 @@ import { propGlass } from "./things/props"
 type FindsView = Readonly<{
   /** Lies behind foes, so that they are always seen in it. */
   back: Container
+  /** Flies along with the hero, and is behind it. */
+  along: Container
   front: Container
   draw: (run: Run, alpha: number) => void
   /** Shows what the hero wears of them, once it is known where its head is. */
@@ -68,6 +70,9 @@ const HAND = { turn: 0.72, long: 58, over: 176 }
 const FIRE_STEPS = 18
 /** Bees that wait fly around the hero this far off. */
 const SWARM = { wide: 62, high: 26, up: 96 }
+
+/** How far over the head a crown hovers. */
+const CROWN_OVER = 22
 
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 const hasFoes = ({ rooms, at }: Run) => rooms[at].foes.length > 0
@@ -491,7 +496,8 @@ export const createFindsView = (): FindsView => {
 
   return {
     back: new Container({ children: [under, clouds.view, shadows, bolts] }),
-    front: new Container({ children: [worn.view, small.view, over] }),
+    along: new Container({ children: [small.view, over] }),
+    front: worn.view,
     draw(run, alpha) {
       const { things } = run.finds
       const moment = { run, alpha, now: run.step + alpha }
@@ -515,7 +521,9 @@ export const createFindsView = (): FindsView => {
     },
     wear(run, { crown }) {
       if (isWhole(run) && !run.ending) {
-        worn.put(headCrown, { x: crown.x, y: crown.y + 6, angle: crown.turn })
+        // It hovers over the head, which stays the hero's own.
+        const y = crown.y - CROWN_OVER + Math.sin(run.step / 24) * 3
+        worn.put(headCrown, { x: crown.x, y, angle: crown.turn * 0.4 })
       }
       worn.finish()
     },

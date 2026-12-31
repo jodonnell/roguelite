@@ -1,9 +1,12 @@
-import { Container, Graphics, type Text } from "pixi.js"
+import { createHints } from "./pages/keys"
+import type { Hands } from "./pages/page"
+import { Container, Graphics } from "pixi.js"
 import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
+import { clamp01 } from "./between"
 import { createCalm } from "./calm"
 import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
@@ -11,7 +14,8 @@ import { alongLines } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { heroLooks } from "./heroes"
 import { weaponLooks } from "./weapons"
-import { words } from "./words"
+import { createLinger, turns } from "./turns"
+import { textIn, words } from "./words"
 
 /*
  * The weapons that stand in a room. A found one stands with its tip up, and what
@@ -27,12 +31,16 @@ type StandsView = Readonly<{
 const SCALE = 0.72
 /** How deep it is in the ground, behind the heap around it. */
 const SUNK = 10
-/** From so near, it says what it does. */
-const READ_WITHIN = 330
+/** To whoever stays so near, it says what it is and does. */
+const READ_WITHIN = 200
+const COMES_BY = 0.2
 const WORDS_FROM_EDGE = 300
 /** Its words are over the head of whoever stands in front of it, hat and all. */
 const TALLEST_HERO = 195
 const GLOW = "#ffe9a8"
+/** What was just left there is read only when the other one is in the hand. */
+const TAKEN_STEPS = 74
+const READ_STEPS = 16
 
 /** Broken panes and earth, where something was driven in. Its foot is at 0, 0. */
 const heap: Glass = [
@@ -77,14 +85,10 @@ const createStand = (stand: Stand, run: Run) => {
   })
   line.anchor.set(0.5, 0)
   line.y = 22
-  const key = words("Up: take it", 0, 0, {
-    size: 25,
-    color: "#ffd45a",
-    hasEdge: true,
-  })
-  key.y = line.y + line.height + 18
+  const hints = createHints(0, line.y + line.height + 26, 25)
+  const key = hints.view
   const { width: wide } = sizeOfRoom(run.rooms[run.at].grid)
-  const text = new Container<Text>({ children: [title, line, key] })
+  const text = new Container({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, stand.x)),
     Math.max(40, stand.y - Math.max(high, TALLEST_HERO) - key.y - 30),
@@ -94,12 +98,12 @@ const createStand = (stand: Stand, run: Run) => {
   })
   thing.position.set(stand.x, stand.y)
   const view = new Container({ children: [thing, text] })
+  text.alpha = 0
   return {
     view,
     glow,
-    title,
-    line,
     key,
+    hints,
     text,
     x: stand.x,
     weapon: stand.weapon,
@@ -107,11 +111,14 @@ const createStand = (stand: Stand, run: Run) => {
 }
 type Shown = ReturnType<typeof createStand>
 
-export const createStandsView = (): StandsView => {
+export const createStandsView = (hands: Hands): StandsView => {
   preloadGlass([heap])
   const view = new Container()
   const calmOf = createCalm()
+  const lingers = createLinger()
   let shown: Shown[] = []
+  /** The step in which one was taken here. */
+  let takenAt = -Infinity
   let seen: Readonly<{ run: Run; at: number }> | null = null
 
   const isShown = (run: Run) => {
@@ -124,6 +131,9 @@ export const createStandsView = (): StandsView => {
     )
   }
   const show = (run: Run) => {
+    const isHere = seen?.run === run && seen.at === run.at
+    const isSwap = isHere && run.rooms[run.at].stands.length === shown.length
+    takenAt = isSwap ? run.step : -Infinity
     for (const one of shown) one.view.destroy({ children: true })
     shown = run.rooms[run.at].stands.map((stand) => createStand(stand, run))
     for (const one of shown) view.addChild(one.view)
@@ -136,20 +146,23 @@ export const createStandsView = (): StandsView => {
       if (!isShown(run)) show(run)
       const { hero, step, at } = run
       const near = standNear(run)
-      const calm = calmOf(run, alpha)
+      const since = step + alpha - takenAt - TAKEN_STEPS
+      const calm = calmOf(run, alpha) * clamp01(since / READ_STEPS)
       const aways = shown.map(({ x }, i) =>
         Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y),
       )
       // Where two are near, only one is read, or their words would run together.
       const first = aways.indexOf(Math.min(READ_WITHIN, ...aways))
-      shown.forEach(({ glow, line, key, text }, i) => {
-        const isRead = i === first
+      const mayRead = lingers(shown[first], step) && calm > 0
+      shown.forEach(({ glow, key, hints, text }, i) => {
+        hints.draw([["take", "Take it"]], hands.device())
+        const isRead =
+          i === first && mayRead && turns.ask("stand", "find", textIn(text))
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
-        line.visible = isRead
         // Up is for something else where that is nearer.
-        key.visible = isRead && !canOpen(run)
+        key.visible = !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
-        text.alpha = calm * (isRead ? 1 : 0.8)
+        text.alpha += ((isRead ? calm : 0) - text.alpha) * COMES_BY
       })
     },
   }

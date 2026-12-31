@@ -2,7 +2,9 @@ import { Container, Graphics, type PointData } from "pixi.js"
 import type { Corner } from "../hud/clear"
 import { INK } from "../look"
 import { downFromSigns } from "../signs"
+import { amongFew } from "../sparks/few"
 import { STAGE_WIDTH } from "../stage"
+import { turns } from "../turns"
 import { words } from "../words"
 
 type Word = Readonly<{ size?: number; color?: string; rises?: number }>
@@ -10,8 +12,11 @@ type Word = Readonly<{ size?: number; color?: string; rises?: number }>
 export type Sayings = Readonly<{
   /** A word that rises and fades. */
   shout: (text: string, at: PointData, how?: Word) => void
-  /** A bubble with a line in it, that follows whoever says it. */
-  speak: (text: string, at: () => PointData) => void
+  /**
+   * A bubble with a line in it, that follows whoever says it. Tells whether it is said:
+   * not if there is a fight, or somebody else has the turn.
+   */
+  speak: (text: string, at: () => PointData) => boolean
 }>
 
 type Shout = { view: Container; vy: number; age: number }
@@ -55,6 +60,7 @@ export const createSayings = () => {
   let shouts: Shout[] = []
   let bubble:
     | (ReturnType<typeof createBubble> & {
+        text: string
         at: () => PointData
         age: number
         /** How far it has gone down to make way for what is over the room. */
@@ -68,14 +74,25 @@ export const createSayings = () => {
   }
   const sayings: Sayings = {
     shout(text, { x, y }, { size = 34, color = "#fff8e4", rises = 4 } = {}) {
+      if (!turns.shout(text)) return
       const word = words(text, x, y, { size, color, hasEdge: true })
       view.addChild(word)
-      shouts.push({ view: word, vy: -rises, age: 0 })
+      const one: Shout = { view: word, vy: -rises, age: 0 }
+      shouts.push(one)
+      amongFew({
+        isOver: () => one.age >= SHOUT_LIFE,
+        end() {
+          if (one.age >= SHOUT_LIFE) return
+          one.age = SHOUT_LIFE
+          word.visible = false
+        },
+      })
     },
     speak(text, at) {
-      hush()
-      bubble = { ...createBubble(text), at, age: 0, down: 0 }
+      if (bubble || !turns.ask("saying", "joke", text)) return false
+      bubble = { ...createBubble(text), text, at, age: 0, down: 0 }
       view.addChild(bubble.view)
+      return true
     },
   }
   return {
@@ -92,7 +109,8 @@ export const createSayings = () => {
       shouts = shouts.filter(({ age }) => age < SHOUT_LIFE)
       if (!bubble) return
       bubble.age += 1
-      if (bubble.age > bubble.steps) hush()
+      const isOver = bubble.age > bubble.steps
+      if (isOver || !turns.ask("saying", "joke", bubble.text)) hush()
     },
     draw(seen: Corner) {
       if (!bubble) return
@@ -124,7 +142,10 @@ export const createSayings = () => {
     },
     clear() {
       hush()
-      for (const { view: word } of shouts) word.destroy()
+      for (const one of shouts) {
+        one.age = SHOUT_LIFE
+        one.view.destroy()
+      }
       shouts = []
     },
   }

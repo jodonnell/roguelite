@@ -159,6 +159,12 @@ export const hits = {
     const side = Math.sign(hero.vx)
     ring(chest, 130, HURT, 18)
     glow(chest, 230, "#ff3a1e", 20)
+    // Why it was hit: whoever did it is lit for a moment as well.
+    const foe = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
+    if (foe) {
+      const middle = { x: foe.x, y: foe.y - foe.height / 2 }
+      glow(middle, foe.height * 1.6 + 60, HURT[0], 24)
+    }
     // Off him, where the blow came from. He himself has to be seen.
     const from = { x: chest.x - side * 34, y: chest.y }
     crack(from, { way: wayTo(-side), reach: 84, colors: HURT, count: 7 })

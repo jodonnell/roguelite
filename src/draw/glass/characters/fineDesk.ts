@@ -305,8 +305,8 @@ export const fineDesk: Character = {
     }
   },
   holds(cut) {
-    // The ledgers on top of each pile
-    ledge(cut, [23, 28, 7], { colors: ["#a87088", "#b47c92"] })
+    // The ledgers on top of each pile. One is an atlas, and far too large for it.
+    ledge(cut, [19, 28, 7], { colors: ["#a87088", "#b47c92"] })
     ledge(cut, [26, 29, 13], { colors: ["#b08868", "#bc9474"] })
   },
 }

@@ -4,6 +4,7 @@ import { CELL } from "@/src/sim/grid"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
 import { cutGlass } from "./cutGlass"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 
 const LIPS = ["#c98a9e", "#b87a90"]
@@ -102,7 +103,7 @@ const TOES = [0, 1, 2, 3, 4].map((i) => ({
 }))
 const STRING = [0, 1, 2, 3, 4, 5, 6, 7, 8]
 
-export const aunt: FurnitureLook = {
+export const aunt: FurnitureLook = withEyes({
   glasses: [white, pupil, merry, brow, calm, laughing, pearl, toe],
   create(piece, run) {
     const part = (glass: typeof white) => createPart(glass).view
@@ -209,4 +210,4 @@ export const aunt: FurnitureLook = {
       ],
     }
   },
-}
+})

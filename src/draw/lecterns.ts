@@ -1,3 +1,5 @@
+import { createHints } from "./pages/keys"
+import type { Hands } from "./pages/page"
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { type Lectern, lecternNear } from "@/src/sim/lecterns"
@@ -10,7 +12,8 @@ import type { Glass, Shape } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
 import { limb } from "./glass/shapes"
 import { spellLooks } from "./spells"
-import { words } from "./words"
+import { createLinger, turns } from "./turns"
+import { textIn, words } from "./words"
 
 type LecternsView = Readonly<{
   view: Container
@@ -18,7 +21,8 @@ type LecternsView = Readonly<{
 }>
 
 /** From so near, it says what the spell on it does. */
-const READ_WITHIN = 330
+const READ_WITHIN = 200
+const COMES_BY = 0.2
 const WORDS_FROM_EDGE = 300
 /** How high the spell floats over it, and its words over that. */
 const FLOATS_AT = 152
@@ -131,26 +135,32 @@ const createLectern = (lectern: Lectern, wide: number) => {
     hasEdge: true,
   })
   line.anchor.set(0.5, 0)
-  const key = words("Up: take it", 0, line.y + line.height + 18, {
-    size: 25,
-    color: "#ffd45a",
-    hasEdge: true,
-  })
+  const hints = createHints(0, line.y + line.height + 26, 25)
+  const key = hints.view
   const text = new Container({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, x)),
     Math.max(40, y - FLOATS_AT - WORDS_OVER - key.y),
   )
+  text.alpha = 0
   view.addChild(text)
-  return { view, held, lectern, light, emblem, text: { all: text, line, key } }
+  return {
+    view,
+    held,
+    lectern,
+    light,
+    emblem,
+    text: { all: text, key, hints },
+  }
 }
 type Shown = ReturnType<typeof createLectern>
 
 /** The spells that wait in a room to be read. */
-export const createLecternsView = (): LecternsView => {
+export const createLecternsView = (hands: Hands): LecternsView => {
   preloadGlass([stand])
   const view = new Container()
   const calmOf = createCalm()
+  const lingers = createLinger()
   let shown: Shown[] = []
 
   const show = ({ lecterns, grid }: Room) => {
@@ -174,18 +184,24 @@ export const createLecternsView = (): LecternsView => {
       const near = lecternNear(run)
       const time = step + alpha
       const calm = calmOf(run, alpha)
-      for (const { lectern, light, emblem, text } of shown) {
+      const first = shown.find(
+        ({ lectern: { x, y }, text }) =>
+          text && Math.hypot(hero.x - x, hero.y - y) < READ_WITHIN,
+      )
+      const mayRead = lingers(first?.lectern, step) && calm > 0
+      for (const one of shown) {
+        const { lectern, light, emblem, text } = one
         if (!light || !emblem || !text) continue
         const isRead =
-          Math.hypot(hero.x - lectern.x, hero.y - lectern.y) < READ_WITHIN
+          one === first &&
+          mayRead &&
+          turns.ask("lectern", "find", textIn(text.all))
         light.alpha = 0.8 + Math.sin(time * 0.07) * 0.2
         emblem.position.set(0, -FLOATS_AT + Math.sin(time * 0.05) * 6)
         emblem.rotation = Math.sin(time * 0.037) * 0.09
-        text.line.visible = text.key.visible = isRead
+        text.hints.draw([["take", "Take it"]], hands.device())
         text.key.alpha = near === lectern ? 1 : 0.55
-        // From afar, its name is right over it.
-        text.all.pivot.y = isRead ? 0 : -(text.key.y - 10)
-        text.all.alpha = calm * (isRead ? 1 : 0.85)
+        text.all.alpha += ((isRead ? calm : 0) - text.all.alpha) * COMES_BY
       }
     },
   }

@@ -80,6 +80,8 @@ export const crumbailiff = (): Ground => {
       pins.keep(foes)
     },
     draw(foe, scene) {
+      // The one with a crown has a whole room, and no mat.
+      if (foe.reign) return
       const { grid, alpha } = scene
       mats.of(foe, grid)
       const { mood, attack, moodSteps, facing } = foe
