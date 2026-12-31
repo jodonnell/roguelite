@@ -1,9 +1,11 @@
+import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import {
+  type Ancestor,
   buy,
   costOf,
   createLegacy,
@@ -14,11 +16,21 @@ import {
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
-import type { RoomName } from "@/src/sim/rooms"
 import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
 import type { Worn } from "@/src/sim/gear"
+import { addCompany } from "@/src/sim/company"
+import { crownSome } from "@/src/sim/champions/court"
+import { createRoom } from "@/src/sim/room"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import {
+  gridWith,
+  readPicture,
+  type RoomTemplate,
+} from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
+import { isWon } from "@/src/sim/room"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { trapKind } from "@/src/sim/stepTraps"
@@ -32,12 +44,28 @@ type Visit = {
   steps: number
   lost: number
   healed: number
-  /** How many screens it is from the start, and how many foes there were. */
+  /** How many screens it is from the start. */
   away: number
-  foes: number
   isBoss: boolean
   isCleared: boolean
+  /** Which of the rooms with foes it was: 1 is the first. The boss has none. */
+  fight: number
+  /** How many foes held it, with those that came later. */
+  foes: number
+  /** For how many steps it was fought in. */
+  fought: number
 }
+/** So long after a blow or an attack it still counts as a fight. */
+const FIGHT_LASTS = 90
+
+/** Whether blows fall, or somebody who is seen is about to deal one. */
+const isStruggle = (run: Run) =>
+  run.events.some(({ type }) => type === "foeHit" || type === "heroHurt") ||
+  run.rooms[run.at].foes.some(
+    (foe) =>
+      (foe.mood === "windup" || foe.mood === "strike") && isInSight(foe, run),
+  )
+
 type Hurt = { by: string; room: RoomName; damage: number }
 
 /** What came of one run. */
@@ -47,21 +75,26 @@ type Result = Readonly<{
   ending: "won" | "fallen" | "lost"
   steps: number
   gold: number
+  /** For how long it fought before the boss, and in how many halls. */
+  foughtSteps: number
+  fights: number
   roomsSeen: number
   /** Halls, treasure and all that it has cleared. */
   roomsCleared: number
+  /** The room of the boss that this castle has. */
+  boss: RoomName
   isAtBoss: boolean
   bossSteps: number
   bossLeft: number
   /** What it had when it came to the boss. */
   healthAtBoss: number
   killer: string
+  /** The most health that it can have. */
+  health: number
   visits: readonly Visit[]
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
   givenUp: readonly RoomName[]
-  /** The health that it had at most. */
-  most: number
   upgrades: number
   /** What it wore at the end, by name and tier. */
   worn: readonly string[]
@@ -76,7 +109,9 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
   chick: "battledore",
+  button: "eiderdowager",
   chip: "tollcrab",
+  clapper: "tollcrab",
   groan: "the pair",
   down: "eiderdowager",
   honk: "eiderdowager",
@@ -89,6 +124,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quill: "eiderdowager",
   hoot: "eavesdropper",
   seed: "dandelord",
+  shard: "tollcrab",
   wave: "tollcrab",
 }
 
@@ -130,6 +166,8 @@ export type Setting = Readonly<{
   boss?: RoomName
   /** How many of the family went before, what that opens, and what they have left. */
   before?: Pick<Parameters<typeof startRun>[0], "gone" | "left" | "color">
+  /** Whether it lures foes to what stands in rooms. */
+  hasLures?: boolean
 }>
 
 const healthOfBosses = (run: Run) =>
@@ -165,27 +203,36 @@ export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
   const bossHealth = healthOfBosses(run)
-  const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
+  const keeper = { random: seedRandom(random + 7) }
+  const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
   const templateAt = () => run.castle.rooms[run.at].template
   const visits = new Map<number, Visit>()
   const hurts: Hurt[] = []
   const met: Record<string, number> = {}
   let health = run.hero.health
   let bossSteps = 0
+  let foughtSteps = 0
+  let sinceBlow = Infinity
+  const fights = new Set<number>()
   let healthAtBoss = 0
+  let fightsFound = 0
   while (!run.ending && run.step < LONGEST) {
     const { at } = run
     let visit = visits.get(at)
     if (!visit) {
+      const isFight = at !== run.castle.boss && run.rooms[at].lostFoes > 0
+      if (isFight) fightsFound += 1
       visit = {
         room: templateAt(),
         steps: 0,
         lost: 0,
         healed: 0,
         away: run.castle.rooms[at].away,
-        foes: run.rooms[at].lostFoes,
         isBoss: at === run.castle.boss,
         isCleared: false,
+        fight: isFight ? fightsFound : 0,
+        foes: run.rooms[at].lostFoes,
+        fought: 0,
       }
       visits.set(at, visit)
       for (const { kind } of run.rooms[at].foes)
@@ -198,7 +245,13 @@ export const playRun = (setting: Setting) => {
     stepRun(run, bot.input())
     if (!isPlain) dressUp(run)
     visit.steps += 1
-    visit.isCleared = run.rooms[at].foes.length === 0
+    visit.isCleared = isWon(run.rooms[at])
+    sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
+    if (at !== run.castle.boss && sinceBlow < FIGHT_LASTS) {
+      foughtSteps += 1
+      visit.fought += 1
+      fights.add(at)
+    }
     let left = health
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
@@ -222,18 +275,21 @@ export const playRun = (setting: Setting) => {
     ending: run.ending ?? "lost",
     steps: run.step,
     gold: run.gold,
+    foughtSteps,
+    fights: fights.size,
     roomsSeen: visits.size,
     roomsCleared: halls.length,
+    boss: run.castle.rooms[run.castle.boss].template,
     isAtBoss,
     bossSteps,
     bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
     killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    health: run.stats.health,
     visits: [...visits.values()],
     hurts,
     met,
     givenUp: [...bot.givenUp].map((room) => run.castle.rooms[room].template),
-    most: run.stats.health,
     upgrades: Object.values(levels).reduce((sum, one) => sum + one, 0),
     worn: Object.values(run.gear.worn).map(
       ({ piece, tier }) => `${piece} ${tier}`,
@@ -241,6 +297,65 @@ export const playRun = (setting: Setting) => {
     made: 0,
   }
   return { run, result }
+}
+
+/** Longer than anybody takes to clear a room. */
+const LONGEST_VISIT = 100 * 60
+/** The room is as far from the start as this: it has company, and maybe a champion. */
+const AWAY = 4
+const BOLDNESS = 0.5
+
+/** Fights in one room alone, unhurt when it comes in, and tells what did the harm. */
+export const playRoom = (setting: Setting, name: RoomName) => {
+  const run = startWith(setting)
+  const template: RoomTemplate = rooms[name]
+  const plan = readPicture(template)
+  const at = run.at === 0 ? 1 : 0
+  const room = createRoom(plan, plan.doors, 0, template.furniture)
+  const keeper = { random: seedRandom(setting.random + 7) }
+  room.boldness = BOLDNESS
+  addCompany(keeper, room, plan, {
+    away: AWAY,
+    gone: MANY_GONE,
+    isCrowded: false,
+  })
+  crownSome(keeper, room, plan, AWAY)
+  run.rooms[at] = room
+  // All of its doors are walled up behind the hero.
+  const castleRooms = run.castle.rooms.map((one, i) =>
+    i === at ? { ...one, template: name, exits: [] } : one,
+  )
+  Object.assign(run, { castle: { ...run.castle, rooms: castleRooms } })
+  const sides = plan.doors.flatMap(({ side }, i) =>
+    side === "left" || side === "right" ? [i] : [],
+  )
+  enterRoom(run, at, sides[draw(keeper, sides.length)])
+  room.grid = gridWith(plan, [])
+  const lures = setting.hasLures
+  const bot = createBot(run, LEVELS[setting.level], keeper, lures)
+  const harm = { all: 0, byThings: 0, toDazed: 0 }
+  let lost = 0
+  let setOff = 0
+  let felled = 0
+  while (!run.ending && room.foes.length > 0 && run.step < LONGEST_VISIT) {
+    const before = room.foes.map((foe) => ({ foe, was: foe.health }))
+    const dazed = before.filter(({ foe }) => foe.dazedSteps > 0)
+    stepRun(run, bot.input())
+    const lostBy = ({ foe, was }: (typeof before)[number]) =>
+      was - Math.max(0, foe.health)
+    harm.all += before.reduce((sum, one) => sum + lostBy(one), 0)
+    harm.toDazed += dazed.reduce((sum, one) => sum + lostBy(one), 0)
+    for (const event of run.events) {
+      if (event.type === "crushed") {
+        harm.byThings += event.harm
+        if (!room.foes.some(({ id }) => id === event.foe)) felled += 1
+      }
+      if (event.type === "furniture" && event.what === "warns") setOff += 1
+      if (event.type === "heroHurt") lost += event.damage
+    }
+  }
+  const isCleared = room.foes.length === 0
+  return { room: name, harm, lost, setOff, felled, isCleared, steps: run.step }
 }
 
 /** How a fight went that began at the door of the boss. */
@@ -290,18 +405,30 @@ const shop = (legacy: Legacy) => {
 
 const heroNames = Object.keys(heroes) as HeroName[]
 
-/** The upgrades that somebody has who has spent this much gold. */
+/** So many have to go before one for whom all upgrades are open. */
+const GONE_FOR_ALL = Math.max(
+  ...(Object.keys(upgrades) as UpgradeName[]).map((name) =>
+    sinceOf("upgrade", name),
+  ),
+)
+const ANCESTOR: Ancestor = {
+  name: "Bot",
+  hero: "bellguard",
+  quirk: "storyteller",
+  gold: 0,
+  rooms: 1,
+  hasWon: false,
+}
+
+/** The upgrades that somebody has whose family has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
-  // Upgrades open one after another, and some once a certain hero has gone.
-  legacy.family = [...heroNames, ...heroNames].map((hero) => ({
-    ...FIRST_HEIR,
-    hero,
-    gold: 0,
-    rooms: 0,
-    hasWon: false,
-    weapon: null,
-  }))
+  // Nobody buys anything before the first heir has fallen, and some of it waits for a
+  // hero to have gone.
+  legacy.family = Array.from(
+    { length: GONE_FOR_ALL + heroNames.length },
+    (_, i) => ({ ...ANCESTOR, hero: heroNames[i % heroNames.length] }),
+  )
   legacy.gold = gold
   shop(legacy)
   return legacy.levels

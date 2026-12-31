@@ -50,6 +50,16 @@ describe("the lonesole", () => {
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 120)
   })
 
+  it("rises past who struck it on the floor without hurting", () => {
+    const run = over()
+    run.hero.x += 5 * CELL
+    playUntil(run, () => mood(run) === "rest")
+    run.hero.x = bootOf(run).x
+    hurtFoe(run, bootOf(run), 1, 1)
+    playUntil(run, ({ hero }) => bootOf(run).y < hero.y - hero.height)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
   it("comes down where the hero was, and lies there", () => {
     const run = over()
     const { x } = bootOf(run)

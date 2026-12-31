@@ -17,7 +17,7 @@ const REST_STEPS = 56
 /** It follows more slowly than any hero runs. */
 const FOLLOWS = 4.2
 /** How wide the light is where it burns, and how far apart its boxes are. */
-const HALF = 30
+export const HALF = 30
 const APART = 44
 /** The spot stays this far inside of its place. */
 const EDGE = HALF + 4
@@ -25,7 +25,10 @@ const GLASS = 62
 /** The beam begins this far below the middle of the glass. */
 const BELOW = 80
 
-const glassOf = ({ box }: Trap) => ({ x: middleOf(box), y: box.top + GLASS })
+export const glassOf = ({ box }: Pick<Trap, "box">) => ({
+  x: middleOf(box),
+  y: box.top + GLASS,
+})
 
 /**
  * A lens on a long arm that gathers the light of the window. Its spot creeps after the

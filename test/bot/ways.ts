@@ -20,6 +20,8 @@ import {
 } from "@/src/sim/rooms/template"
 import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
+import type { Run } from "@/src/sim/state"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { newRun } from "../sim/play"
 import { SLOW, standAt, triesFrom } from "../sim/rooms/tries"
 import { holdOn, keyOf, ledgesNow } from "./ledges"
@@ -72,13 +74,13 @@ type Net = Readonly<{
   exits: readonly (readonly [spot: number, steps: number])[][]
 }>
 
-const findNet = (plan: Plan, ledges: readonly Ledge[]): Net => {
+/** How what stands in a room holds a hero, or throws it up again. */
+type Hold = (hero: Hero, wasGrounded: boolean) => void
+
+const findNet = (plan: Plan, hold: Hold): Net => {
   const ground = {
     plan,
-    /** What the furniture has to stand on. */
-    hold(hero: Hero, wasGrounded: boolean) {
-      holdOn(ledges, hero, SLOW, wasGrounded)
-    },
+    hold,
     touchesSpikes({ x, y, width }: Hero) {
       return hasSpikes(plan.grid, x - width / 2, x + width / 2, y - 1)
     },
@@ -161,13 +163,18 @@ const waysFrom = (plan: Plan, { spots, exits }: Net): Ways => {
   }
 }
 
-const ledgesAtRest = (
-  plan: Plan,
-  furniture: RoomTemplate["furniture"],
-): Ledge[] => {
-  const run = newRun()
-  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
-  return ledgesNow(run)
+const NO_RIDE = { x: 0, y: 0 }
+
+/** Furniture that nobody has touched: a drum throws up whoever comes down on it. */
+const createHold = (run: Run): Hold => {
+  const { pieces } = run.rooms[run.at]
+  const rest = structuredClone(pieces)
+  return (hero, wasGrounded) => {
+    pieces.forEach((piece, i) => Object.assign(piece, rest[i]))
+    run.hero = hero
+    run.events = []
+    holdOnLedges(run, wasGrounded, NO_RIDE)
+  }
 }
 
 /** Ledges that have moved are taken to have moved by whole steps of this. */
@@ -219,15 +226,20 @@ export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
   const grid = gridWith(plan, plan.doors)
   createTraps(trapsOf(rooms[room]), grid)
   const open = { ...plan, grid }
-  const rest = ledgesAtRest(open, furniture)
+  const run = newRun()
+  run.rooms[run.at] = createRoom(open, open.doors, 0, furniture)
+  const rest = ledgesNow(run)
   const ledges = now ? roughly(rest, now) : rest
   const isAtRest = keyOf(ledges) === keyOf(rest)
+  const hold: Hold = isAtRest
+    ? createHold(run)
+    : (hero, wasGrounded) => holdOn(ledges, hero, SLOW, wasGrounded)
   const key = isAtRest ? room : `${room} ${keyOf(ledges)}`
   const ways =
     known.get(key) ??
     waysFrom(
       open,
-      kept(key, () => findNet(open, ledges)),
+      kept(key, () => findNet(open, hold)),
     )
   known.set(key, ways)
   return ways

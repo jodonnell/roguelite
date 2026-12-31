@@ -3,13 +3,15 @@
  *
  *   npm run balance                 all of it, in two or three minutes
  *   npm run balance legacies        heir after heir, until the boss is beaten
- *   npm run balance climb           the health that each room costs, by how far it is
+ *   npm run balance climb           how hard each fight on the way to the boss is, and
+ *                                   what the castle and the boss cost in all
  *   npm run balance heroes          each hero, with more and more gold spent
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance gear            what each set brings, and how a family fares that
  *                                   wears nothing
+ *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
@@ -37,6 +39,7 @@ const parts = [
   "upgrades",
   "gear",
   "unhurt",
+  "lures",
 ]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
@@ -121,7 +124,9 @@ await build({
 })
 /** Whatever the ways through rooms come from: they are kept while it is the same. */
 const WAYS_FROM = [
-  ...["body", "grid", "hero", "slopes"].map((name) => `src/sim/${name}.ts`),
+  ...["body", "grid", "hero", "slopes", "stepFurniture"].map(
+    (name) => `src/sim/${name}.ts`,
+  ),
   ...["src/sim/rooms", "src/sim/furniture", "src/sim/heroes"].flatMap((dir) =>
     readdirSync(`${root}${dir}`)
       .filter((name) => name.endsWith(".ts"))
@@ -239,6 +244,8 @@ const summary = (list) => ({
   won: percent(part(list, didWin)),
   "at the boss": percent(part(list, ({ isAtBoss }) => isAtBoss)),
   "rooms cleared": round(mean(list.map((run) => run.roomsCleared)), 1),
+  "rooms fought in": round(mean(list.map((run) => run.fights)), 1),
+  "seconds fought": round(mean(list.map((run) => run.foughtSteps / 60))),
   minutes: round(mean(list.map((run) => run.steps / 3600)), 1),
   gold: round(mean(list.map((run) => run.gold))),
   "health at boss": percent(
@@ -305,53 +312,70 @@ if (isWanted("legacies")) {
 }
 
 if (isWanted("climb")) {
-  const rows = []
-  const depths = [
-    ["start", 0, 0],
-    ["1 to 2", 1, 2],
-    ["3 to 4", 3, 4],
-    ["5 to 6", 5, 6],
-    ["7 to 8", 7, 8],
-    ["9 and more", 9, Infinity],
-  ]
+  const totals = []
   for (const [level, spent] of [
     ["decent", 0],
     ["decent", 2000],
     ["expert", 0],
     ["expert", 2000],
   ]) {
-    const list = (await playAll(runs(40, { spent, level }))).flat()
-    const row = { level, "gold spent": spent }
-    const cost = (visits) =>
-      `${percent(mean(visits.map(({ lost, most }) => lost / most)))}`
-    const visits = list.flatMap(({ visits, most }) =>
-      visits.map((visit) => ({ ...visit, most })),
+    const all = (await playAll(runs(40, { spent, level }))).flat()
+    // One that stands before a foe for minutes would tell nothing of the fights.
+    const list = all.filter((run) => run.ending !== "lost")
+    const rows = [1, 2, 3, 4, 5, 6, 7, 8].map((fight) => {
+      const met = list.flatMap((run) => {
+        const visit = run.visits.find((one) => one.fight === fight)
+        const isLast = run.visits.at(-1) === visit
+        return visit ? [{ ...visit, isLast, run }] : []
+      })
+      return {
+        fight,
+        heirs: met.length,
+        foes: round(mean(met.map(({ foes }) => foes)), 1),
+        "of its health lost": percent(
+          mean(met.map(({ lost, run }) => lost / run.health)),
+        ),
+        "lost in a minute of fighting": percent(
+          sum(met.map(({ lost, run }) => lost / run.health)) /
+            sum(met.map(({ fought }) => fought / 3600)),
+        ),
+        "fell there": percent(
+          part(met, ({ isLast, run }) => isLast && run.ending === "fallen"),
+        ),
+      }
+    })
+    const lords = list.flatMap((run) => {
+      const lost = run.visits.at(-1).lost / run.health
+      return run.isAtBoss ? [{ lost, minutes: run.bossSteps / 3600 }] : []
+    })
+    const costs = ({ lost }) => lost
+    print(`The way to the boss, ${level}, with ${spent} gold spent`, rows)
+    console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
+    console.log(
+      `Lost in a minute with the boss: ${percent(sum(lords.map(costs)) / sum(lords.map(({ minutes }) => minutes)))}`,
     )
-    const fights = visits.filter(({ foes, isBoss }) => foes > 0 && !isBoss)
-    for (const [name, from, to] of depths.slice(1)) {
-      row[name] = cost(fights.filter((v) => v.away >= from && v.away <= to))
-    }
-    const each = (sumOf) => percent(mean(list.map((r) => sumOf(r) / r.most)))
-    const outside = ({ visits }) => visits.filter(({ isBoss }) => !isBoss)
-    rows.push({
-      ...row,
-      boss: cost(visits.filter(({ isBoss }) => isBoss)),
-      "castle, all": each((r) => sum(outside(r).map((v) => v.lost))),
-      healed: each((r) => sum(outside(r).map((v) => v.healed))),
-      "fell before the boss": percent(part(list, ({ isAtBoss }) => !isAtBoss)),
-      "health at boss": percent(
-        mean(list.filter((r) => r.isAtBoss).map((r) => r.healthAtBoss)),
+    console.log(`Got stuck: ${percent(1 - list.length / all.length)}`)
+    const each = (sumOf) => percent(mean(list.map((r) => sumOf(r) / r.health)))
+    const costOf = (r, isBoss, what) =>
+      sum(r.visits.filter((one) => one.isBoss === isBoss).map((v) => v[what]))
+    const atBoss = list.filter(({ isAtBoss }) => isAtBoss)
+    totals.push({
+      level,
+      "gold spent": spent,
+      "castle, all": each((r) => costOf(r, false, "lost")),
+      healed: each((r) => costOf(r, false, "healed")),
+      boss: percent(
+        mean(atBoss.map((r) => costOf(r, true, "lost") / r.health)),
       ),
+      "fell before the boss": percent(1 - atBoss.length / list.length),
+      "health at boss": percent(mean(atBoss.map((r) => r.healthAtBoss))),
       won: percent(part(list, didWin)),
       seconds: round(
         mean(list.filter(didWin).map((run) => run.bossSteps / 60)),
       ),
     })
   }
-  print(
-    "What a fight costs, as a part of all health, by screens from the start",
-    rows,
-  )
+  print("What the castle and the boss cost, as a part of all health", totals)
 }
 
 if (isWanted("heroes")) {
@@ -522,6 +546,79 @@ if (isWanted("gear")) {
         })),
     )
   }
+}
+
+if (isWanted("lures")) {
+  const names = [
+    "cellarBend",
+    "eggTimer",
+    "longShelves",
+    "ribbonShelves",
+    "sunkenKitchen",
+    "toadstools",
+    "giantTable",
+    "greatSpine",
+    "pageWell",
+    "splitPantry",
+    "toothyPassage",
+    "twinTowers",
+    "atticBeams",
+    "dryDock",
+    "fineDesk",
+    "lowGallery",
+    "paperBridge",
+    "spikeWell",
+    "threeLofts",
+    "twoStairs",
+    "wickWalk",
+    "hangingLamps",
+    "inkDrip",
+    "bellRopes",
+    "bookStairs",
+    "crookedClimb",
+    "danceFloor",
+    "flueClimb",
+  ]
+  const jobs = [false, true].flatMap((hasLures) =>
+    names.flatMap((room) =>
+      runs(5, { spent: 700 }).map((job) => ({
+        ...job,
+        kind: "room",
+        room,
+        setting: { ...job.setting, hasLures },
+      })),
+    ),
+  )
+  const all = (await playAll(jobs)).map((fight, i) => ({
+    ...fight,
+    hasLures: jobs[i].setting.hasLures,
+  }))
+  const row = (list) => {
+    const harm = sum(list.map((one) => one.harm.all))
+    return {
+      "harm by it": percent(sum(list.map((one) => one.harm.byThings)) / harm),
+      "to dazed foes": percent(sum(list.map((o) => o.harm.toDazed)) / harm),
+      "set off": round(mean(list.map(({ setOff }) => setOff)), 1),
+      felled: round(mean(list.map(({ felled }) => felled)), 1),
+      "health lost": round(mean(list.map(({ lost }) => lost)), 1),
+      cleared: percent(part(list, ({ isCleared }) => isCleared)),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  }
+  const [without, luring] = [false, true].map((is) =>
+    all.filter(({ hasLures }) => hasLures === is),
+  )
+  print("What luring foes brings, with 700 gold spent", [
+    { player: "never lures", ...row(without) },
+    { player: "lures now and then", ...row(luring) },
+  ])
+  print(
+    "Room by room, for who lures",
+    names.map((room) => ({
+      room,
+      ...row(luring.filter((one) => one.room === room)),
+    })),
+  )
 }
 
 if (isWanted("unhurt")) {

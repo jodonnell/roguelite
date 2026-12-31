@@ -58,8 +58,6 @@ export type RoomPlan = Readonly<{
   name?: RoomName
 }>
 
-const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
-
 const outlineOf = ({ shape, width, height }: Picture, grow = 0) => {
   const w = width + grow * 2
   if (shape === "rose") return ellipse(0, -height / 2, w / 2, w / 2, 60)
@@ -226,43 +224,6 @@ const cutWindow = (
   }
 }
 const WINDOW_GLASS = { unlit: 0.24, shines: true, lead: 5.5, inner: 3 }
-
-const cutSpikes = (sheet: Sheet, cells: Cells) => {
-  for (const { from, to, row } of cells.stretches(
-    (column, on) => cells.at(column, on) === "spikes",
-  )) {
-    const bottom = (row + 1) * CELL
-    sheet.cut(box(from * CELL, bottom - 12, (to - from) * CELL, 12), {
-      colors: ["#5a1c44"],
-      light: 0.5,
-      unlit: 0.8,
-      lead: 4,
-    })
-    for (let i = 0; i < (to - from) * 3; i += 1) {
-      const x = from * CELL + 10 + i * 20
-      const tip = bottom - 38 - scatter(i, row + from) * 10
-      const lean = x + (scatter(i, 7) - 0.5) * 8
-      sheet.cut([x - 10, bottom, lean, tip, x + 10, bottom], {
-        colors: ROSE,
-        light: 1.05,
-        unlit: 0.9,
-        cut: (px) => (px < x ? 0 : 1),
-        inner: 2.2,
-        lead: 4,
-      })
-      // Red is as dark as the wall for some eyes, and a pale tip isn't for any.
-      const down = tip + 17
-      const half = (10 * (down - tip)) / (bottom - tip)
-      const middle = lean + ((x - lean) * (down - tip)) / (bottom - tip)
-      sheet.cut([middle - half, down, lean, tip, middle + half, down], {
-        colors: ["#fff0d4"],
-        light: 1.5,
-        unlit: 1,
-        lead: 3,
-      })
-    }
-  }
-}
 
 const LAMPS = 2
 /** Near the floor a lamp would look like something to hit. */
@@ -497,7 +458,6 @@ export const cutRoom = ({
     })
   }
   character.back?.(farBehind(ground.cut, wall.cut, cells), seed)
-  cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing

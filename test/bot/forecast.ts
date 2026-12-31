@@ -1,9 +1,12 @@
 import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { houseIn } from "@/src/sim/foes/tollcrabAttacks"
+import { ownHouse } from "@/src/sim/furniture/ownHouse"
 import type { Hero } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Room, Run } from "@/src/sim/state"
 import { stepFoes } from "@/src/sim/stepFoes"
+import { stepFurniture } from "@/src/sim/stepFurniture"
 import { stepShots } from "@/src/sim/stepShots"
 import { stepTraps, trapKind } from "@/src/sim/stepTraps"
 
@@ -14,9 +17,16 @@ export type Sight = Readonly<{
   shots: readonly Shot[]
 }>
 
+const houseBoxIn = (run: Run): Box | null => {
+  const house = houseIn(run)
+  if (house?.state !== "swings") return null
+  return (house && ownHouse.boxes?.(house, run)[0]) ?? null
+}
+
 /** What is thought of a foe must not change the foe itself. */
 const copyFoe = (foe: Foe): Foe => ({
   ...foe,
+  mind: foe.mind && { ...foe.mind },
   reign: foe.reign && { ...foe.reign },
   bond: foe.bond && { ...foe.bond },
 })
@@ -35,6 +45,8 @@ export type Forecast = readonly Readonly<{
   foes: readonly Foe[]
   shots: readonly Shot[]
   dangers?: readonly Danger[]
+  /** The bell that a Tollcrab has lost, if it hangs there. */
+  house?: Box | null
 }>[]
 
 const dangersIn = ({ traps }: Room): Danger[] =>
@@ -77,7 +89,9 @@ export const forecast = (
     loot: [],
     fallen: [],
     foes: sight.foes.map(copyFoe),
+    pieces: here.pieces.map((piece) => ({ ...piece })),
   }
+  const isWithHouse = !!houseIn(run)
   const rooms: Room[] = []
   rooms[run.at] = room
   const world: Run = {
@@ -98,6 +112,8 @@ export const forecast = (
     if (at) Object.assign(hero, at)
     room.foes = others
     world.events = []
+    // It is seen as it is now, since it swings as anybody can tell.
+    if (isWithHouse && step > run.step) stepFurniture(world)
     stepFoes(world)
     stepShots(world)
     if (hasTraps && step > run.step) stepTraps(world)
@@ -109,6 +125,7 @@ export const forecast = (
       foes: [...others, ...still].map(copyFoe),
       shots: world.shots.map((shot) => ({ ...shot })),
       dangers: hasTraps ? dangersIn(room) : [],
+      house: houseBoxIn(world),
     })
   }
   return seen

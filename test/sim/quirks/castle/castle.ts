@@ -25,7 +25,7 @@ const SLEEPY: Level = {
   care: 1,
   isHurried: true,
 }
-const STRONG = 6
+const STRONG = 10
 /** Whoever isn't through by then, or out of a room, has got stuck. */
 const LONGEST = 10 * 60 * STEPS_PER_SECOND
 const LONGEST_IN_ROOM = 2.5 * 60 * STEPS_PER_SECOND
