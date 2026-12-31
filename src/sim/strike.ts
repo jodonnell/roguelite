@@ -9,6 +9,7 @@ import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { boxesOf } from "./stepFoes"
+import { strikeFurniture } from "./stepFurniture"
 import { cutShots } from "./stepShots"
 import { hitTraps } from "./stepTraps"
 
@@ -80,9 +81,10 @@ const hitIn = (
     hero.struck.push(prop.id)
     hitProp(run, prop)
   }
+  const hasStruck = strikeFurniture(run, box)
   const isPlunge = isPlunging(hero)
   const isFelt = hitTraps(run, box, { direction: hero.facing, isPlunge })
-  return isFelt || foesMet.length + propsMet.length > 0
+  return foesMet.length + propsMet.length > 0 || hasStruck || isFelt
 }
 
 /** Where a plunge hits. */

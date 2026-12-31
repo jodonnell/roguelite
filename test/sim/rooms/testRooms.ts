@@ -236,6 +236,8 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
       for (const { mark, x, y } of plan.marks) {
         const foe = foeByMark(mark)
         if (foe && kindOf(foe).flies) continue
+        // Furniture may hang.
+        if (/\d/.test(mark)) continue
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
       }

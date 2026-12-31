@@ -301,6 +301,15 @@ export const createEffects = (): Effects => {
         })
         shakeBy(MOST_SHAKE)
         break
+      case "furniture":
+        // Dust, wherever something moves. What else there is to see is its own.
+        dust(event, 8, 5)
+        if (event.what === "crash") {
+          ring(event, 190, GOLD)
+          dust(event, 14, 12)
+          shakeBy(18)
+        }
+        break
       case "room":
         shards.clear()
         rings.clear()

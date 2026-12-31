@@ -1,9 +1,12 @@
+import type { RoomName } from "@/src/sim/rooms"
 import { CELL, type Grid, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
 import { bricks, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, type Spans, spansOf } from "./shapes"
 import { createSheet, type Sheet } from "./sheet"
 import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
+import { characters } from "./characters"
+import type { Character } from "./characters/character"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
 
@@ -31,6 +34,8 @@ export type RoomPlan = Readonly<{
   grid: Grid
   seed: number
   window: WindowName
+  /** Which room it is, if it has a character of its own. */
+  name?: RoomName
 }>
 
 const GOLD = ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"]
@@ -227,7 +232,11 @@ const cutWindow = (
 }
 const WINDOW_GLASS = { unlit: 0.24, shines: true, lead: 5.5, inner: 3 }
 
-const cutStone = (sheet: Sheet, cells: Cells) => {
+const cutStone = (
+  sheet: Sheet,
+  cells: Cells,
+  colors: readonly string[] = STONE,
+) => {
   const { isSolid } = cells
   /** How many cells it is to the open: deep stone is nearly black. */
   const depthAt = (x: number, y: number) => {
@@ -253,7 +262,7 @@ const cutStone = (sheet: Sheet, cells: Cells) => {
     at: (y) => rows[Math.floor(y / CELL)] ?? [],
   }
   sheet.lay(spans, {
-    colors: STONE,
+    colors,
     light: (x, y) => [0, 0.5, 0.38, 0.3, 0.25][depthAt(x, y)],
     unlit: 0.72,
     cut: bricks(118, CELL, 5),
@@ -507,13 +516,18 @@ const placeLamps = (
 }
 
 /** Lays out all the glass of a room. */
-export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
+export const cutRoom = ({ grid, seed, window, name }: RoomPlan): RoomGlass => {
+  const character: Character = (name && characters[name]) ?? {}
   const sheet = createSheet(WIDTH, HEIGHT)
   const cells = createCells(grid)
-  const hues = HUES[Math.floor(scatter(seed, 1) * HUES.length)]
-  const picture: Picture = windows[name]
-  const place = findWindowPlace(cells, picture, seed)
-  const middleY = place.y - (picture.height * place.scale) / 2
+  const hues =
+    character.hues ?? HUES[Math.floor(scatter(seed, 1) * HUES.length)]
+  const hasWindow = character.window !== null
+  const picture: Picture = windows[character.window ?? window]
+  const found = findWindowPlace(cells, picture, seed)
+  const { shine } = character
+  const place = shine ? { ...found, x: shine.x } : found
+  const middleY = shine?.y ?? place.y - (picture.height * place.scale) / 2
   /** The wall is lightest around the window. */
   const wallLight = (x: number, y: number) =>
     0.27 +
@@ -527,33 +541,39 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
     inner: 2,
   })
 
-  const halfWindow = (picture.width * place.scale) / 2 + 50
+  const halfWindow = hasWindow ? (picture.width * place.scale) / 2 + 50 : 0
   const bays = findBays(
     cells,
     (x, y) =>
       Math.abs(x - place.x) < halfWindow &&
       Math.abs(y - middleY) < (picture.height * place.scale) / 2 + 40,
   )
-  cutNave({
-    cut: (points, glass) => sheet.cut(points, { unlit: 0.62, ...glass }),
-    hues,
-    seed: Math.floor(scatter(seed, 2) * 997),
-    bays,
-    light: wallLight,
-  })
-  cutWindow(sheet, picture, place)
+  if (character.hasNave ?? true) {
+    cutNave({
+      cut: (points, glass) => sheet.cut(points, { unlit: 0.62, ...glass }),
+      hues,
+      seed: Math.floor(scatter(seed, 2) * 997),
+      bays,
+      light: wallLight,
+    })
+  }
+  if (hasWindow) cutWindow(sheet, picture, found)
+  character.back?.(sheet.cut, seed)
 
   cutDoors(sheet, cells)
   const chains = hangPlatforms(cells)
-  const lamps = placeLamps(
-    cells,
-    seed,
-    (x) =>
-      Math.abs(x - place.x) < halfWindow ||
-      chains.some((chain) => Math.abs(x - chain.x) < 50),
-  )
+  const lamps =
+    character.hasLamps === false
+      ? []
+      : placeLamps(
+          cells,
+          seed,
+          (x) =>
+            Math.abs(x - place.x) < halfWindow ||
+            chains.some((chain) => Math.abs(x - chain.x) < 50),
+        )
   cutSpikes(sheet, cells)
-  cutStone(sheet, cells)
+  cutStone(sheet, cells, character.stone)
   for (const { x, y, reach } of findRoses(cells)) {
     cutBlindRose({
       cut: sheet.cut,
@@ -566,13 +586,14 @@ export const cutRoom = ({ grid, seed, window: name }: RoomPlan): RoomGlass => {
   }
   cutPlatforms(sheet, cells)
   cutLips(sheet, cells)
+  character.front?.(sheet.cut, seed)
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
   const aside = side * (480 + scatter(seed, 4) * 320)
   return {
     sheet,
-    sun: { x: place.x + aside, y: -420 },
+    sun: character.sun ?? { x: place.x + aside, y: -420 },
     window: { x: place.x, y: middleY },
     lamps,
     chains,
