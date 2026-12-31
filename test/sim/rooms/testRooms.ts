@@ -124,13 +124,13 @@ const createSearch = (plan: Plan, avoidsSpikes = true) => {
     trips.set(key, found)
     return found
   }
-  return (from: Spot, isEnough = (_: ReadonlySet<Side>) => false): Found => {
+  return (from: Spot, mostDoors = Infinity): Found => {
     const reached = new Set<Side>()
     const seen = new Set([keyOf(from)])
     const open = [from]
     const spots: Spot[] = []
     for (let spot = open.pop(); spot; spot = open.pop()) {
-      if (isEnough(reached)) break
+      if (reached.size >= mostDoors) break
       spots.push(spot)
       for (const { doors, stop } of tripsFrom(spot)) {
         for (const door of doors) reached.add(door)
@@ -226,7 +226,7 @@ export const testRooms = (file: number) => {
     it("has a way out of every place that a hero can fall into", () => {
       const [side] = doorsOf(bare)
       for (const spot of inSpikes(standAt(bare, side)).spots) {
-        const { reached } = inSpikes(spot, (doors) => doors.size > 0)
+        const { reached } = inSpikes(spot, 1)
         const { x, y } = spot
         expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
       }
