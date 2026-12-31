@@ -26,6 +26,10 @@ const POSES: Partial<Record<FurnitureName, Pose>> = {
   suds: (piece) => {
     piece.y -= 6 * CELL
   },
+  toad: (piece) => {
+    piece.state = "holds"
+    piece.turn = 1
+  },
   towerClock: (piece) => {
     piece.spin = 1
   },

@@ -35,6 +35,7 @@ import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { bedWheel } from "./bedWheel"
+import { toad } from "./toad"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -68,6 +69,7 @@ export const furniture = {
   stormJar,
   stuckDrawer,
   suds,
+  toad,
   towerClock,
   trolley,
   turnpole,
