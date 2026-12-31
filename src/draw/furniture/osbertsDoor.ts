@@ -68,6 +68,7 @@ const hollow: Glass = [
       0,
     ],
     colors: OPAL,
+    isSharp: true,
     light: 1.2,
     outer: 6,
     inner: 2.4,

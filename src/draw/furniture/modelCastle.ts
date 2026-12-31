@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { chambersOf } from "@/src/sim/furniture/modelCastle"
+import { chambersOf, isClosed } from "@/src/sim/furniture/modelCastle"
 import { rooms as templates } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
@@ -10,7 +10,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse } from "../glass/shapes"
 import { GILT, PLINTH } from "../secrets/paint"
-import { opalTint } from "../secrets/opal"
+import { OPAL, opalTint } from "../secrets/opal"
 import type { FurnitureLook } from "./figure"
 import { toyGlass } from "./toys"
 
@@ -55,6 +55,8 @@ const LIT = [
   chamber(["#e89aa8", "#f4aeb8", "#dc8c9c"], 1.02),
   chamber(["#8cc0e0", "#a0d0ec", "#7cb0d4"], 1.02),
 ]
+/** Where one may be let in. */
+const inviting = chamber(OPAL, 1.2)
 const dark = chamber(["#3c3a70", "#464480", "#343262"], 0.5)
 const last = chamber(["#7c50a8", "#8c60b8", "#6c4498"], 0.74)
 /** A rail along what one can walk on, up there. */
@@ -128,6 +130,7 @@ const colorsOf = (run: Run, room: number) => {
 export const modelCastle: FurnitureLook = {
   glasses: [
     ...LIT,
+    inviting,
     dark,
     last,
     rail,
@@ -137,13 +140,15 @@ export const modelCastle: FurnitureLook = {
   ],
   create(piece, run) {
     const parts = chambersOf(piece, run).map((one) => {
+      const invites = createPart(inviting).view
+      invites.visible = false
       const view = new Container({
-        children: [createPart(colorsOf(run, one.room)).view],
+        children: [createPart(colorsOf(run, one.room)).view, invites],
       })
       const { left, right, top, bottom } = one.box
       view.scale.set((right - left) / SIZE.width, (bottom - top) / SIZE.height)
       view.position.set(left, top)
-      return { ...one, view }
+      return { ...one, view, invites, isOpen: !isClosed(run, one.room) }
     })
     const rails = parts.flatMap(({ isTop, box: { left, right, top } }) => {
       if (!isTop) return []
@@ -212,7 +217,10 @@ export const modelCastle: FurnitureLook = {
       draw(now, alpha) {
         const time = now.step + alpha
         const part = Math.max(0, 1 - (shakes + alpha) / SHAKES_STEPS)
-        for (const { room, view: one, box: at } of parts) {
+        for (const { room, view: one, box: at, invites, isOpen } of parts) {
+          // Light goes through all that one can choose, from left to right.
+          invites.visible = now.hidden.isChoosing && isOpen
+          invites.alpha = 0.35 + 0.35 * Math.sin(time / 22 - at.left / 190)
           const by = room === piece.length ? part : 0
           one.position.set(at.left + Math.sin(time * 1.7) * 5 * by, at.top)
         }

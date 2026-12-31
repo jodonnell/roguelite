@@ -272,6 +272,8 @@ export const createGame = ({
     return run
   }
   const setOut = (run: Run) => {
+    // Whoever comes after goes in at the gate again.
+    isBySmallDoor = false
     show({ name: "run", run, isPaused: false, bought })
     bought = []
   }

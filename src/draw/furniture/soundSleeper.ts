@@ -298,7 +298,7 @@ export const nightstand: FurnitureLook = {
   create(piece) {
     const missed = GIFTS.map((name, i) => {
       const shape = createPart(giftGlass[name]).view
-      shape.tint = 0x6a64b0
+      shape.tint = 0xa8a0f0
       const thing = createPart(giftGlass[name]).view
       const view = new Container({ children: [shape, thing] })
       view.position.set((i - 1) * 104, -TOP - HANGS - 96 - (i === 1 ? 24 : 0))
@@ -326,7 +326,7 @@ export const nightstand: FurnitureLook = {
           thing.visible = isThere
           // What isn't there is only a shadow of itself.
           shape.visible = !isThere
-          shape.alpha = 0.6 + 0.12 * Math.sin(time / 34)
+          shape.alpha = 0.78 + 0.14 * Math.sin(time / 34)
           // He has them on by now.
           one.visible = !lore || !isAwake(lore)
         }

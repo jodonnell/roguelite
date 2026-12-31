@@ -554,5 +554,19 @@ describe("the small door", () => {
     }
     const run = runOf(game)
     expect(run.castle.rooms[run.at].template).toBe("smallHouse")
+
+    run.hero.safeSteps = 0
+    for (let hits = 0; hits < 9 && !run.ending; hits += 1) {
+      run.hero.safeSteps = 0
+      hurtHero(run, 10_000, 0)
+    }
+    for (let i = 0; i < 20; i += 1) {
+      wait(game, 300)
+      press(game, "confirm")
+      if (game.screen.name === "run" && game.screen.run !== run) break
+    }
+    const next = runOf(game)
+    expect(next).not.toBe(run)
+    expect(next.at).toBe(next.castle.start)
   })
 })

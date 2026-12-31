@@ -49,7 +49,7 @@ export const chambersOf = ({ x, y }: At, run: Run): readonly Chamber[] => {
 }
 
 /** Rooms that one can't just drop into. */
-const isClosed = ({ castle, rooms }: Run, room: number) => {
+export const isClosed = ({ castle, rooms }: Run, room: number) => {
   const { kind }: RoomTemplate = templates[castle.rooms[room].template]
   return (
     room === castle.boss ||

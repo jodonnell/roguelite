@@ -5,7 +5,6 @@ import type { Corner } from "./hud/clear"
 import { line } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
-import { INK } from "./look"
 import { easeOut } from "./pose"
 import { OPAL } from "./secrets/opal"
 import { MILK } from "./secrets/paint"
@@ -16,6 +15,8 @@ import { MILK } from "./secrets/paint"
  */
 
 /** The leaves of the window around a hole of this size. They grow and shrink with it. */
+/** What is between two rooms: darker than any lead. */
+const BEYOND = "#0d0a1c"
 const HOLE = 150
 const LEAF = 92
 const LEAVES = 18
@@ -62,7 +63,7 @@ export const createIris = () => {
     dark
       .clear()
       .circle(0, 0, hole + LEAF * 0.4 * scale + wide / 2)
-      .stroke({ color: INK, width: wide })
+      .stroke({ color: BEYOND, width: wide })
     ring.scale.set(scale)
     ring.rotation = turn
   }
