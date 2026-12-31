@@ -27,6 +27,8 @@ const SUNK = 10
 /** From so near, it says what it does. */
 const READ_WITHIN = 330
 const WORDS_FROM_EDGE = 300
+/** Its words are over the head of whoever stands in front of it, hat and all. */
+const TALLEST_HERO = 195
 const GLOW = "#ffe9a8"
 
 /** Broken panes and earth, where something was driven in. Its foot is at 0, 0. */
@@ -80,7 +82,7 @@ const createStand = (stand: Stand, run: Run) => {
   const text = new Container<Text>({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(STAGE_WIDTH - WORDS_FROM_EDGE, stand.x)),
-    Math.max(40, stand.y - Math.max(high, 130) - key.y - 30),
+    Math.max(40, stand.y - Math.max(high, TALLEST_HERO) - key.y - 30),
   )
   const thing = new Container({
     children: [glow, picture, createPart(heap).view],
