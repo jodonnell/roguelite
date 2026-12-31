@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createPage } from "@/src/sim/champions/leaflet"
+import { createPage } from "@/src/sim/champions/page"
 import { crown } from "@/src/sim/champions/crown"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"

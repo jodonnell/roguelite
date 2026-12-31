@@ -51,8 +51,12 @@ const names = Object.keys(pairs) as PairName[]
 const foesOf = (run: Run) => run.rooms[run.at].foes
 
 /** A hero with two foes, that are about to do something together. */
-const meet = (name: PairName, others: readonly Placed[] = []) => {
-  const run = runIn(HALL)
+const meet = (
+  name: PairName,
+  others: readonly Placed[] = [],
+  change: Partial<Run> = {},
+) => {
+  const run = Object.assign(runIn(HALL), change)
   const { hero } = run
   foesOf(run).push(
     ...[...TEAMS[name], ...others].map(([kind, aside, above], i) => {
@@ -135,6 +139,13 @@ describe.each(names)("two foes at %s", (name) => {
       1200,
     )
     expect(steps).toBeGreaterThan(200)
+  })
+})
+
+describe("the first heirs of a family", () => {
+  it("never meet two that do something together", () => {
+    const { run } = meet("torch", [], { gone: 1 })
+    expect(foesOf(run).some(({ bond }) => bond)).toBe(false)
   })
 })
 
@@ -349,5 +360,46 @@ describe("with slower foes", () => {
     hero.safeSteps = 1e6
     playUntil(run, () => lead.bond?.pair === name && lead.mood === "strike")
     playUntil(run, () => isAtRest(run))
+  })
+})
+
+describe("a pot that stands in a pit", () => {
+  it("isn't pulled into its wall by the book that fetches it", () => {
+    const run = runIn(`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#......@.......................#
+##############..################
+##############..################
+################################
+`)
+    const { hero } = run
+    const edge = 14 * CELL
+    const pot = createFoe("sloshpot", 1, edge + CELL, hero.y + 2 * CELL)
+    const book = createFoe("biter", 2, edge + 3 * CELL, hero.y - 3 * CELL)
+    for (const foe of [pot, book]) {
+      foe.moodSteps = 25
+      foe.facing = -1
+      foe.isGrounded = true
+    }
+    foesOf(run).push(book, pot)
+    let wasCarried = false
+    for (let i = 0; i < 400; i += 1) {
+      hero.safeSteps = 5
+      play(run, {}, 1)
+      wasCarried ||= book.bond?.beat === 1
+      if (pot.y > hero.y + 1) {
+        expect(pot.x - pot.width / 2).toBeGreaterThanOrEqual(edge - 1)
+      }
+    }
+    expect(wasCarried).toBe(true)
   })
 })

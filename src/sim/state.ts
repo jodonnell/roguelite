@@ -2,7 +2,9 @@ import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
+import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
+import type { Gear } from "./gear/bag"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
@@ -44,6 +46,8 @@ export type Room = {
   fallen: { x: number; y: number }[]
   /** How much gold there is in all that falls or breaks here: 1 is the least. */
   riches: number
+  /** How bold its foes are, from 0 to 1: see `climb.ts`. */
+  boldness: number
   foes: Foe[]
   props: Prop[]
   /** What there is to play with. */
@@ -53,6 +57,8 @@ export type Room = {
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** The cells that have spikes, until those fold away. */
+  spikes: readonly Readonly<{ column: number; row: number }>[]
   stands: Stand[]
 }
 
@@ -65,6 +71,8 @@ export type Run = {
   heir: Heir
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
+  /** How many heirs went before, see `almanac.ts`. */
+  gone: number
   stats: Stats
   help: Help
   castle: Castle
@@ -79,6 +87,8 @@ export type Run = {
   lure: Readonly<{ x: number; y: number }> | null
   /** What it has found and holds now, or null for what it set out with. */
   weapon: WeaponName | null
+  /** The first of the family has to find the map. All others have it. */
+  hasMap: boolean
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
@@ -94,6 +104,10 @@ export type Run = {
   pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
+  /** Whom one can talk to in it, and what they know of the family. */
+  folk: Company
+  /** What it wears, and all that lies about to be worn. */
+  gear: Gear
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

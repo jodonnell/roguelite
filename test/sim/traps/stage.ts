@@ -4,7 +4,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { TrapPlan } from "@/src/sim/traps/trap"
 import type { Trap } from "@/src/sim/traps/trap"
-import { runIn } from "../play"
+import { playUntil, runIn } from "../play"
 
 const HALL = `
 ################################
@@ -39,6 +39,9 @@ export const hallWith = (plan: TrapPlan, options: Options = {}) => {
 
 /** The trap as it is now: coming in by a door makes it anew. */
 export const trapIn = (run: Run): Trap => run.rooms[run.at].traps[0]
+
+export const until = (run: Run, mood: Trap["mood"]) =>
+  playUntil(run, () => trapIn(run).mood === mood)
 
 export const putHero = ({ hero }: Run, x: number, y = FLOOR * CELL) => {
   Object.assign(hero, { x, y, wasX: x, wasY: y, vx: 0, vy: 0 })

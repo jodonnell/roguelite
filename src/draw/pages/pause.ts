@@ -21,6 +21,7 @@ import {
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, HOW_TO_CLOSE, PALE, say, SEA } from "./text"
+import { createBeads, createSetsLine } from "./worn"
 
 const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
@@ -31,6 +32,7 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
 const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
+const BLURB = { sizes: [21, 20, 19, 18, 17, 16], wrap: 262, high: 52 }
 
 /** Its knack has the key of the spell, if it has one. */
 const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
@@ -53,6 +55,24 @@ const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
     : []),
 ]
 
+/** What the found spell does, under its name: smaller, until it fits there. */
+const createBlurb = (blurb: string, x: number, y: number) => {
+  const { sizes, wrap, high } = BLURB
+  const at = (size: number) => {
+    const text = say(blurb, x, y, { size, wrap, color: PALE, isBare: true })
+    text.style.align = "left"
+    text.anchor.set(0, 0)
+    return text
+  }
+  let text = at(sizes[0])
+  for (const size of sizes.slice(1)) {
+    if (text.height <= high) break
+    text.destroy()
+    text = at(size)
+  }
+  return text
+}
+
 /** The castle as far as it is known, below the heir. */
 const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
 
@@ -67,40 +87,41 @@ const createKeys = (run: Run, device: Device) => {
   // Fewer of them stand in the middle of the same place.
   const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
   return new Container({
-    children: deeds.flatMap(([deed, text], i) => {
+    children: deeds.flatMap<Container>(([deed, text], i) => {
       const y = top + (i % rows) * KEYS_HEIGHT
       // The keys end where their words begin.
       const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
       keys.position.set(middle - 14 - keys.long, y)
       const label = say(text, middle, y - 1, { size: 25, isBare: true })
-      return [keys, fromLeft(label)]
+      if (deed !== "conjure" || !run.spell) return [keys, fromLeft(label)]
+      const { blurb } = spells[run.spell.name]
+      return [keys, fromLeft(label), createBlurb(blurb, middle, y + 14)]
     }),
   })
 }
 
 /** The heir, at the top of the page. */
-const createHead = ({ heir }: Run) => {
+const createHead = ({ heir, gear: { worn } }: Run) => {
   const bare = { isBare: true }
-  const hero = createPortrait(heir.hero, {
-    width: 236,
-    height: 210,
-    scale: 1.25,
-  })
+  const box = { width: 236, height: 210, scale: 1.25 }
+  const hero = createPortrait(heir.hero, box, worn)
   hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
-  const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
+  const name = say(heir.name, LEFT, 256, { ...bare, size: 48, color: GOLD })
   const odd = oddnessOf(heir)
   const blurb = odd.isDouble
-    ? say(odd.blurb, LEFT, 372, { ...bare, size: 23, wrap: 740 })
-    : say(odd.blurb, LEFT, 360, { ...bare, size: 25 })
+    ? say(odd.blurb, LEFT, 352, { ...bare, size: 21, wrap: 740 })
+    : say(odd.blurb, LEFT, 346, { ...bare, size: 25 })
   blurb.style.align = "left"
   const kind = `${heroes[heir.hero].name}, ${odd.name}`
   const view = new Container({
     children: [
       hero.view,
+      createBeads(worn, { ...PAUSE_ROUND, radius: PAUSE_ROUND.radius + 8 }),
+      createSetsLine(worn, LEFT, 392),
       fromLeft(fitTo(name, 740)),
       fromLeft(
-        fitTo(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA }), 740),
+        fitTo(say(kind, LEFT, 304, { ...bare, size: 28, color: SEA }), 740),
       ),
       fromLeft(fitTo(blurb, 740)),
     ],
@@ -217,6 +238,7 @@ export const createPausePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen }) {
       if (screen.name !== "run") return
       surface.glow()?.darken()
@@ -247,7 +269,7 @@ export const createPausePage = (hands: Hands): Page => {
         keys.addChild(createKeys(screen.run, device))
       }
       fit()
-      if (screen.name === "run") map.draw(screen.run, 1)
+      if (screen.name === "run") map.draw(screen.run, seconds, 1)
       const { levels, chosen, isMuted } = volume
       for (const { row, name, y } of rows) {
         const isChosen = row === chosen

@@ -1,12 +1,10 @@
 import { doorPassed } from "@/src/sim/doors"
-import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
-import { createHero, stepHero } from "@/src/sim/hero"
-import { heroes } from "@/src/sim/heroes"
-import { NO_INPUT } from "@/src/sim/input"
 import type { Piece } from "@/src/sim/furniture/piece"
+import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
+import { createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { NO_INPUT } from "@/src/sim/input"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
-  type Door,
   gridWith,
   type Plan,
   readPicture,
@@ -16,9 +14,9 @@ import {
 import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import type { Stats } from "@/src/sim/stats"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { newRun } from "../sim/play"
+import { SLOW, standAt, type Trip, triesFrom } from "../sim/rooms/tries"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -26,14 +24,8 @@ import { newRun } from "../sim/play"
  * takes from one to the next, so that a bot knows the way to wherever it wants.
  */
 
-/** Every hero can do what the slowest one can. */
-const SLOW: Stats = {
-  ...heroes.bellguard.stats,
-  speed: Math.min(...Object.values(heroes).map(({ stats }) => stats.speed)),
-}
 /** Spots this near to each other are one. */
 const APART = 30
-const LONGEST_TRY = 300
 /** A way over spikes counts as so many steps more. */
 const SPIKES_STEPS = 240
 /** Furniture may bridge a hole, so there may be a way over it, but nobody knows. */
@@ -55,41 +47,6 @@ export type Ways = Readonly<{
   from: (steps: Float64Array, x: number, y: number) => number
 }>
 
-type Try = Readonly<{
-  way: number
-  after: number
-  turnAt: number
-  jump: boolean
-  down: boolean
-  dashAt?: number
-}>
-
-const TRIES: readonly Try[] = ([1, -1, 0] as const).flatMap((way) =>
-  ([way, 0, -way] as const).flatMap((after) =>
-    [4, 14, 26].flatMap((turnAt) =>
-      [
-        { jump: true, down: false },
-        { jump: false, down: false },
-        { jump: true, down: true },
-      ]
-        .map((keys) => ({ way, after, turnAt, ...keys }))
-        .filter(() => way !== after || turnAt === 4 || way !== 0),
-    ),
-  ),
-)
-
-/** As far as anybody gets, for one who finds no other way. */
-const DASHES: readonly Try[] = [1, -1].flatMap((way) =>
-  [10, 18, 26].map((dashAt) => ({
-    way,
-    after: way,
-    turnAt: 4,
-    jump: true,
-    down: false,
-    dashAt,
-  })),
-)
-
 /** The top of a hero's head, or just about. */
 const HEAD = createHero(0, 0, SLOW).height - 2
 
@@ -98,54 +55,44 @@ const FOOT = createHero(0, 0, SLOW).width / 2
 
 const NO_RIDE = { x: 0, y: 0 }
 
-const attempt = (
-  plan: Plan,
-  /** The room, for its furniture at rest: it may hold the hero. */
-  run: Run,
-  x: number,
-  y: number,
-  { way, after, turnAt, jump, down, dashAt }: Try,
-) => {
-  const hero = createHero(x, y, SLOW)
-  hero.isGrounded = true
-  run.hero = hero
-  let extra = 0
-  for (let step = 0; step < LONGEST_TRY; step += 1) {
-    const now = step < turnAt ? way : after
-    const input = {
-      ...NO_INPUT,
-      left: now < 0,
-      right: now > 0,
-      jump,
-      down: down && step < turnAt,
-      dash: step === dashAt,
-    }
-    const wasGrounded = hero.isGrounded
-    stepHero(hero, SLOW, input, plan.grid, [])
-    // Nothing holds a hero that rises.
-    if (hero.vy >= 0) holdOnLedges(run, wasGrounded, NO_RIDE)
-    const door = doorPassed(plan.doors, hero)
-    if (door >= 0) return { door, hero, steps: step + extra }
-    const half = hero.width / 2
-    if (hasSpikes(plan.grid, hero.x - half, hero.x + half, hero.y - 1)) {
-      extra = SPIKES_STEPS
-    }
-    if (step > turnAt && hero.isGrounded) {
-      return { door: -1, hero, steps: step + extra }
-    }
-  }
-  return null
-}
+type Ground = Parameters<typeof triesFrom>[0]
 
-const placeAt = (plan: Plan, { box, side }: Door) => {
-  const middle = (box.left + box.right) / 2
-  if (side === "left") return { x: box.right + CELL, y: box.bottom }
-  if (side === "right") return { x: box.left - CELL, y: box.bottom }
-  if (side === "bottom") return { x: middle, y: box.top - CELL }
-  const hero = createHero(middle, box.bottom + CELL, SLOW)
-  while (!hero.isGrounded) stepHero(hero, SLOW, NO_INPUT, plan.grid, [])
-  return { x: hero.x, y: hero.y }
-}
+/** As far as anybody gets, with a jump and a dash, for one who finds no other way. */
+const dashesFrom = (
+  { plan, hold, touchesSpikes }: Ground,
+  { x, y }: Readonly<{ x: number; y: number }>,
+): Trip[] =>
+  [1, -1].flatMap((way) =>
+    [10, 18, 26].map((dashAt) => {
+      const hero = createHero(x, y, SLOW)
+      hero.isGrounded = true
+      let isPricked = false
+      let door = -1
+      let steps = 0
+      while (door < 0 && steps < 300 && (steps < 6 || !hero.isGrounded)) {
+        const wasGrounded = hero.isGrounded
+        const input = {
+          ...NO_INPUT,
+          left: way < 0,
+          right: way > 0,
+          jump: true,
+          dash: steps === dashAt,
+        }
+        stepHero(hero, SLOW, input, plan.grid, [])
+        hold(hero, wasGrounded)
+        door = doorPassed(plan.doors, hero)
+        if (door < 0) isPricked ||= touchesSpikes(hero)
+        steps += 1
+      }
+      const isDown = door < 0 && hero.isGrounded
+      return {
+        door: door < 0 ? null : door,
+        stop: isDown ? { x: hero.x, y: hero.y } : null,
+        steps,
+        isPricked,
+      }
+    }),
+  )
 
 /** As high as a basic jump gets, for sure. */
 const JUMP_RISE = 190
@@ -191,12 +138,23 @@ const findWays = (
   plan: Plan,
   { furniture }: RoomTemplate,
   pieces?: readonly Piece[],
-  tries = TRIES,
+  hasDashes = false,
 ): Ways => {
   const run = newRun()
   const room = createRoom(plan, plan.doors, 0, furniture)
   if (pieces) room.pieces = pieces.map((piece) => ({ ...piece }))
   run.rooms[run.at] = room
+  const ground = {
+    plan,
+    /** Its furniture at rest may hold the hero. */
+    hold(hero: Hero, wasGrounded: boolean) {
+      run.hero = hero
+      holdOnLedges(run, wasGrounded, NO_RIDE)
+    },
+    touchesSpikes({ x, y, width }: Hero) {
+      return hasSpikes(plan.grid, x - width / 2, x + width / 2, y - 1)
+    },
+  }
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
@@ -212,23 +170,25 @@ const findWays = (
     return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
-    const { x, y } = placeAt(plan, door)
+    const { x, y } = standAt(plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
   for (let from = 0; from < spots.length; from += 1) {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
-    for (const what of tries) {
-      const found = attempt(plan, run, x, y, what)
-      if (!found) continue
-      const { door, hero, steps } = found
-      if (door >= 0) {
+    const trips = triesFrom(ground, { x, y })
+    if (hasDashes) trips.push(...dashesFrom(ground, { x, y }))
+    for (const trip of trips) {
+      const { door, stop } = trip
+      const steps = trip.steps + (trip.isPricked ? SPIKES_STEPS : 0)
+      if (door !== null) {
         const known = exits[door].get(from) ?? Infinity
         exits[door].set(from, Math.min(known, steps))
         continue
       }
-      const to = numberOf(hero.x, hero.y)
+      if (!stop) continue
+      const to = numberOf(stop.x, stop.y)
       if (to !== from) best.set(to, Math.min(best.get(to) ?? Infinity, steps))
     }
     for (const [to, steps] of best) spots[to].back.push({ to: from, steps })
@@ -297,5 +257,5 @@ export const waysNow = ({ castle, rooms: all, at }: Run): Ways => {
   // Gates open again.
   for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
   const plan = { ...planOf(template), grid }
-  return findWays(plan, rooms[template], pieces, [...TRIES, ...DASHES])
+  return findWays(plan, rooms[template], pieces, true)
 }

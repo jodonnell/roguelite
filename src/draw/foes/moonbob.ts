@@ -1,17 +1,24 @@
-import { fan } from "../glass/cuts"
+import { along, line, spot, ring, wash } from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { disc, NO_LEAD } from "./pieces"
 
-const BRASS = "#e39a35"
-const GOLD = "#ffcf4a"
-const SKY = "#3a4fc0"
-const MOON = "#ffe9a0"
+const BRASS = "#d88a2c"
+const BRASS_HIGH = "#fff0a0"
+const BRASS_DEEP = "#8a3a34"
+const SKY = "#2c3fb4"
+const SKY_HIGH = "#6aa8ff"
+const SKY_DEEP = "#160c50"
+const MOON = "#f8dc98"
+const NIGHT = "#1c0e40"
+
+const brass = { deep: BRASS_DEEP, high: BRASS_HIGH }
 
 /** The middle of the bob, over its foot. */
-const MIDDLE = -80
+const MIDDLE = -78
 
 const star = (r: number): Glass => [
   {
@@ -20,10 +27,11 @@ const star = (r: number): Glass => [
       const far = i % 2 ? r * 0.4 : r
       return [Math.cos(way) * far, Math.sin(way) * far]
     }).flat(),
-    colors: ["#fff3b0"],
+    colors: ["#fff0b0"],
     isSharp: true,
-    light: 1.7,
-    outer: 2.6,
+    light: 1.6,
+    outer: NO_LEAD,
+    painted: {},
   },
 ]
 
@@ -34,24 +42,77 @@ const moon = (color: string, light: number): Glass => [
       -8, -60, 26, -58, 54, -32, 60, 0, 54, 32, 26, 57, -8, 59, -24, 44, -14,
       28, -30, 18, -36, 6, -18, -8, -24, -34,
     ],
-    colors: [color, "#ffd98a"],
+    colors: [color],
     light,
-    outer: 4.5,
-    cut: fan(14, 6, 5, [30]),
+    outer: 5,
+    painted: {
+      deep: "#a85a6a",
+      high: "#fffbe0",
+      round: 26,
+      relief: 0.8,
+      hatch: 0.14,
+      grain: 1.2,
+      strokes: [
+        // Its cheek, and the old holes of a moon.
+        spot(ring(40, 20, 11).slice(0, 24), "#ff9a7a"),
+        spot(ring(22, -44, 6, 4.5).slice(0, 24), "#d89a6a"),
+        spot(ring(38, -34, 3.6, 3).slice(0, 24), "#d89a6a"),
+        spot(ring(20, 48, 5, 3.4).slice(0, 24), "#d89a6a"),
+        line([-28, 12, -20, 15, -14, 12], 3, { paint: "#a85a6a" }),
+      ],
+    },
   },
-  disc(34, 20, 10, 9, "#ff9a7a", { light: 1.1, outer: 2 }),
 ]
 
-const EYES = {
-  at: [
-    [-2, -14],
-    [32, -14],
+const eyesIn = (look: Look, pupil?: string): Glass =>
+  ([1, -1] as const).flatMap((inward) =>
+    lampEye(
+      {
+        x: 14 - inward * 16,
+        y: -13,
+        size: 11,
+        color: "#ffc23a",
+        high: "#fff8c0",
+        inward,
+        dark: NIGHT,
+        pupil,
+      },
+      look,
+    ),
+  )
+
+/** Its lids, while it sleeps. */
+const ASLEEP: Glass = [0, 33].map((x) => ({
+  points: [
+    x - 13,
+    -17,
+    x - 6,
+    -10,
+    x,
+    -8.5,
+    x + 6,
+    -10,
+    x + 13,
+    -17,
+    x + 14,
+    -9,
+    x + 8,
+    -3,
+    x,
+    -1,
+    x - 8,
+    -3,
+    x - 14,
+    -9,
   ],
-  size: 13,
-} as const
+  colors: [NIGHT],
+  light: 0.6,
+  outer: NO_LEAD,
+  painted: {},
+}))
 
 const gape = (a: number, b: number): Shape =>
-  disc(8, 28, a, b, NIGHT, { light: 0.4, outer: 2.6 })
+  disc(8, 28, a, b, NIGHT, { light: 0.5, outer: NO_LEAD, painted: {} })
 
 /** The weight of a great clock, with a moon asleep in it. */
 export const moonbob: FoeGlass = {
@@ -64,10 +125,10 @@ export const moonbob: FoeGlass = {
       points: Math.PI / 2,
       glass: [
         {
-          points: [-10, -8, 10, -8, 14, 6, 0, 18, -14, 6],
-          colors: [GOLD],
+          points: [-13, -8, 13, -8, 16, 5, 0, 20, -16, 5],
+          colors: [BRASS],
           isSharp: true,
-          cut: (x) => (x < 0 ? 0 : 1),
+          painted: { ...brass, round: 7 },
         },
       ],
     },
@@ -75,24 +136,70 @@ export const moonbob: FoeGlass = {
       at: [0, MIDDLE],
       glass: [
         {
-          points: ellipse(0, 0, 77, 77, 32),
-          colors: [BRASS, "#d08a2e", GOLD],
-          cut: fan(0, 0, 14),
-          inner: 3.4,
+          points: ellipse(0, 0, 75, 75, 32),
+          colors: [BRASS],
           outer: 7,
+          painted: {
+            ...brass,
+            round: 15,
+            relief: 0.9,
+            hatch: 0.12,
+            strokes: [
+              // The twelve hours, worn away.
+              ...along(ring(0, 0, 67.5), 12, (x, y, way) =>
+                line(
+                  [
+                    x - Math.sin(way) * 4,
+                    y + Math.cos(way) * 4,
+                    x + Math.sin(way) * 4,
+                    y - Math.cos(way) * 4,
+                  ],
+                  3.4,
+                  { width: [3.4] },
+                ),
+              ),
+            ],
+          },
         },
         {
-          points: ellipse(0, 0, 61, 61, 28),
-          colors: [SKY, "#2f3a9a", "#4a4ad0"],
-          cut: fan(20, 0, 9, [40]),
-          light: 0.85,
+          points: ellipse(0, 0, 59, 59, 28),
+          colors: [SKY],
+          light: 0.9,
           outer: 5,
+          painted: {
+            deep: SKY_DEEP,
+            high: SKY_HIGH,
+            round: 6,
+            relief: 0.3,
+            hatch: 0.1,
+            strokes: [
+              wash([-60, 4, -44, 0, -20, 14], 14, 0.4, "#7a5ae8"),
+              wash([-50, 34, -30, 24, -10, 34], 10, 0.35, "#7a5ae8"),
+            ],
+          },
         },
       ],
     },
-    starA: { on: "bob", at: [-42, -20], glass: star(10) },
-    starB: { on: "bob", at: [-46, 14], glass: star(7) },
-    starC: { on: "bob", at: [-28, 40], glass: star(8) },
+    // The loop that it hung by.
+    loop: {
+      on: "bob",
+      at: [0, -74],
+      isBehind: true,
+      glass: [
+        {
+          points: [-17, 4, -14, -7, 0, -12, 14, -7, 17, 4],
+          colors: [BRASS],
+          outer: 6,
+          painted: {
+            ...brass,
+            round: 6,
+          },
+        },
+      ],
+    },
+    starA: { on: "bob", at: [-41, -20], glass: star(10) },
+    starB: { on: "bob", at: [-47, 12], glass: star(6.5) },
+    starC: { on: "bob", at: [-30, 39], glass: star(7.5) },
     // The moon sits loose in there, and rocks.
     moon: {
       on: "bob",
@@ -100,19 +207,19 @@ export const moonbob: FoeGlass = {
       points: Math.PI / 2,
       hops: 0.15,
       looks: {
-        idle: moon(MOON, 0.95),
-        windup: moon("#fff0b0", 1.35),
-        strike: moon("#fff0b0", 1.35),
-        rest: moon("#d8d0c0", 0.8),
+        idle: moon(MOON, 0.98),
+        windup: moon("#ffe8a0", 1.2),
+        strike: moon("#ffe8a0", 1.2),
+        rest: moon("#c8b0b8", 0.8),
       },
     },
     eyes: {
       on: "moon",
       looks: {
-        idle: eyes(EYES, "shut"),
-        windup: eyes(EYES, "wide"),
-        strike: eyes(EYES, "wide"),
-        rest: eyes(EYES, "dazed"),
+        idle: ASLEEP,
+        windup: eyesIn("wide", "#e81c10"),
+        strike: eyesIn("angry", "#e81c10"),
+        rest: eyesIn("dazed"),
       },
     },
     mouth: {
@@ -120,7 +227,10 @@ export const moonbob: FoeGlass = {
       looks: {
         idle: [gape(5, 4)],
         windup: [gape(9, 11)],
-        strike: [gape(13, 14), disc(9, 36, 7, 5, "#ff5a5a", { outer: 1.6 })],
+        strike: [
+          gape(14, 14),
+          disc(9, 36, 8, 5, "#c84a8a", { outer: NO_LEAD, painted: {} }),
+        ],
         rest: [
           {
             points: [
@@ -129,7 +239,8 @@ export const moonbob: FoeGlass = {
             ],
             colors: [NIGHT],
             light: 0.4,
-            outer: 2,
+            outer: NO_LEAD,
+            painted: {},
           },
         ],
       },
@@ -176,5 +287,6 @@ export const moonbob: FoeGlass = {
       starC: twinkle(2),
     }
   },
-  splinters: [BRASS, SKY, MOON, GOLD, "#ffffff"],
+  glow: { color: "#4a6ae8", floor: "#ffd070" },
+  splinters: [BRASS, SKY, MOON, BRASS_HIGH, SKY_HIGH],
 }

@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import { smooth } from "@/src/sim/smooth"
 import {
   type FurnitureKind,
   type Ledge,
@@ -31,8 +32,6 @@ const LIFT_STEPS = 70
 const LOOK_STEPS = 260
 /** How much higher its head is when it looks about. */
 const LIFT = 230
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** From 0, asleep, to 1, with its head up. */
 export const liftOf = ({ state, steps }: Piece): number => {

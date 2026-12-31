@@ -3,6 +3,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { type Plan, readPicture } from "@/src/sim/rooms/template"
+import { pieceNear } from "@/src/sim/gear/ground"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
@@ -126,7 +127,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
     )
     // What is held back, or pecks on, needs a key that stays down.
     if (isNear && draw(keeper, 40) === 0) holdFor = 10 + draw(keeper, 80)
-    const isAtStand = standNear(run) !== undefined
+    const isAtStand = (standNear(run) ?? pieceNear(run)) !== undefined
     return {
       ...NO_INPUT,
       up: (isAtStand || isNear) && draw(keeper, isAtStand ? 12 : 4) === 0,
@@ -147,7 +148,7 @@ const wanderingHands = (keeper: Keeper): Hands => {
 /** Sees what comes, plays to win, and takes all that there is. */
 const expertHands = (keeper: Keeper, run: Run): Hands => {
   const greed = createGreed(run, keeper)
-  const bot = createBot(run, LEVELS.expert, keeper, greed.wants)
+  const bot = createBot(run, LEVELS.expert, keeper, false, greed.wants)
   return () => greed.add(bot.input())
 }
 

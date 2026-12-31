@@ -1,4 +1,5 @@
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -9,7 +10,12 @@ import { cheese } from "./cheese"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
+import { drum } from "./drum"
+import { hatStack } from "./hatStack"
+import { dinnerGong } from "./dinnerGong"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -17,6 +23,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { letterGoose } from "./letterGoose"
 import { lighthouse } from "./lighthouse"
@@ -30,15 +37,18 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 
 const everything = () =>
   ({
     aunt,
+    bedsheet,
     bellows,
     boards,
     bookLift,
@@ -48,8 +58,13 @@ const everything = () =>
     cheese,
     cork,
     diary,
+    dinnerGong,
+    doorman,
     doorstop,
     drawer,
+    drum,
+    flatIron,
+    hatStack,
     honeyPlug,
     inkNib,
     jelly,
@@ -59,6 +74,7 @@ const everything = () =>
     moth,
     mouseTrap,
     nightLamp,
+    ownHouse,
     pennyJam,
     popUp,
     readingPile,
@@ -69,10 +85,12 @@ const everything = () =>
     stuckDrawer,
     suds,
     towerClock,
+    toyRam,
     trolley,
     turnpole,
     twinBells,
     visor,
+    wallMap,
     waxLid,
     whaleTail,
   }) satisfies Record<string, FurnitureKind>

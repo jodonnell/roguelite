@@ -3,6 +3,7 @@ import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
+import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -464,6 +465,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ legacy }) {
       isLit = false
       levels = { ...legacy.levels }
@@ -542,8 +544,12 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")
       setsOut.text = isGoing ? "" : `${first} is waiting`
+      // Once there is something to wear, that comes first.
+      const isDressing = hasWardrobe(legacy.gear)
+      doorName.text = isDressing ? "To the wardrobe" : "Up to the belfry"
+      const goes = isDressing ? "gets dressed" : "sets out"
       goHint.draw(
-        isGoing ? [["confirm", `${first} sets out`]] : [],
+        isGoing ? [["confirm", `${first} ${goes}`]] : [],
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM

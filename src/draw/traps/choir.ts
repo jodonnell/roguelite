@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { BELLS, farOf, type Trap } from "@/src/sim/traps/trap"
 import { bellAt, SCREAM } from "@/src/sim/traps/choir"
+import { clamp01 } from "../between"
 import { disc, eyes, NIGHT } from "../foes/pieces"
 import { createHalo } from "../glass/halo"
 import { box as rect, ellipse } from "../glass/shapes"
@@ -8,7 +9,6 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
 import {
-  clamp01,
   drawDanger,
   drawRope,
   redHalo,

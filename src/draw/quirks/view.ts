@@ -1,7 +1,7 @@
 import { Container } from "pixi.js"
 import { hasQuirk, type QuirkName, quirks } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
-import type { PointData } from "pixi.js"
+import type { Corner } from "../hud/clear"
 import type { Comfort } from "@/src/session/comfort"
 import type { Flashes } from "../flashes"
 import { createSparks } from "../sparks/sparks"
@@ -14,9 +14,11 @@ import { createSayings } from "./sayings"
 type QuirksView = Readonly<{
   behind: Container
   before: Container
+  /** Has painted what will be seen of them, before the run begins. */
+  prepare: (run: Run) => void
   step: (run: Run) => void
   /** `seen` is the corner of the part of the room that is seen. */
-  draw: (run: Run, alpha: number, spots: Spots, seen: PointData) => void
+  draw: (run: Run, alpha: number, spots: Spots, seen: Corner) => void
 }>
 
 const names = Object.keys(quirks) as QuirkName[]
@@ -48,6 +50,11 @@ export const createQuirksView = (
   let time = 0
   let isStill = false
 
+  const create = ({ heir }: Run): QuirkView[] =>
+    names
+      .filter((name) => hasQuirk(heir, name))
+      .flatMap((name) => quirkLooks[name]?.(tools) ?? [])
+
   /** Each run has new ones, so that nothing is left of the last. */
   const show = (run: Run): QuirkView[] => {
     if (shown?.run === run) return shown.views
@@ -57,9 +64,7 @@ export const createQuirksView = (
       }
     }
     sayings.clear()
-    const views = names
-      .filter((name) => hasQuirk(run.heir, name))
-      .flatMap((name) => quirkLooks[name]?.(tools) ?? [])
+    const views = create(run)
     for (const view of views) {
       if (view.behind) under.addChild(view.behind)
       if (view.before) things.addChild(view.before)
@@ -71,6 +76,13 @@ export const createQuirksView = (
   return {
     behind,
     before,
+    prepare(run) {
+      // Their glass is painted once it is wanted, also if nobody is left to show it.
+      for (const view of create(run)) {
+        view.behind?.destroy({ children: true })
+        view.before?.destroy({ children: true })
+      }
+    },
     step(run) {
       const views = show(run)
       if (run.events.some(({ type }) => type === "room")) {

@@ -10,8 +10,8 @@ import { newRun } from "../sim/play"
 import { HANDS } from "./hands"
 
 /*
- * Goes into the rooms that shut their gates, by each of their doors, and fells
- * all who come. For more of them:
+ * Goes into the rooms that shut their gates, or where a second group comes, by each of
+ * their doors, and fells all who come. For more of them:
  *
  *   SOAK=300 FROM=1000 npx vitest run test/tester/gates
  */
@@ -24,11 +24,11 @@ const STURDY = 1e6
 const ASIDE = 5 * CELL
 const OVER = 4 * CELL
 
-/** Fells all who are there, from both sides in turn, as some have a shield. */
-const fellAll = (run: Run, times: number) => {
+/** Fells all who are there, whatever they hold up against it. */
+const fellAll = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     Object.assign(foe, { isWarded: false, safeSteps: 0 })
-    hurtFoe(run, foe, STURDY, times % 2 === 0 ? 1 : -1)
+    hurtFoe(run, foe, STURDY, 1, { isMighty: true })
   }
 }
 
@@ -56,9 +56,9 @@ const troublesIn = (seed: number, at: number, door: number): string[] => {
         : isNear(x, y, CELL, 1)
       if (!isReached) found.add(`${kind} comes out of reach`)
     }
-    if (siege.state === "shut" && step % FELLS_EVERY === 0) {
-      fellAll(run, step / FELLS_EVERY)
-    }
+    // A second group comes without gates, once the first has fallen.
+    const isFight = siege.state === "shut" || siege.gates.length === 0
+    if (isFight && step % FELLS_EVERY === 0) fellAll(run)
   }
   if (step >= LONGEST) found.add(`stays ${siege.state}`)
   const hoard = room.props.find(({ kind }) => kind === "hoard")
@@ -76,13 +76,13 @@ it(
     let count = 0
     for (let seed = FROM; seed < FROM + CASTLES; seed += 1) {
       const { rooms, castle } = newRun({ seed })
-      const at = rooms.findIndex(({ siege }) => siege)
-      for (const { door } of castle.rooms[at]?.exits ?? []) {
-        count += 1
-        for (const what of troublesIn(seed, at, door)) {
-          found.push(
-            `${castle.rooms[at].template}, seed ${seed}, door ${door}: ${what}`,
-          )
+      for (const [at, { template, exits }] of castle.rooms.entries()) {
+        if (!rooms[at].siege) continue
+        for (const { door } of exits) {
+          count += 1
+          for (const what of troublesIn(seed, at, door)) {
+            found.push(`${template}, seed ${seed}, door ${door}: ${what}`)
+          }
         }
       }
     }

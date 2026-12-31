@@ -3,11 +3,14 @@ import type { Pieces } from "./paintPart"
 type Preloader<Key, Result> = Readonly<{
   /**
    * It is made some time later. If it has an `onDone`, it is to be seen now, and
-   * goes before all that has none.
+   * goes before all that was wanted until then.
    */
   want: (key: Key, onDone?: (result: Result) => void) => void
-  /** Works for about this many milliseconds, if there is anything to do. */
-  work: (ms: number) => void
+  /**
+   * Works for about this many milliseconds, if there is anything to do, and sends
+   * no more than so many pictures to the graphics card.
+   */
+  work: (ms: number, mostSent?: number) => void
 }>
 
 type Job<Key, Result> = {
@@ -32,8 +35,6 @@ export const createPreloader = <Key, Result>(
   const made = new Map<Key, Result>()
   let jobs: Job<Key, Result>[] = []
 
-  const isUrgent = ({ waiting }: Job<Key, Result>) => waiting.length > 0
-
   return {
     want(key, onDone) {
       const known = made.get(key)
@@ -44,28 +45,31 @@ export const createPreloader = <Key, Result>(
         waiting: [],
         isAway: false,
       }
-      if (!jobs.includes(job)) jobs.push(job)
-      if (!onDone) return
+      if (!onDone) {
+        if (!jobs.includes(job)) jobs.push(job)
+        return
+      }
       job.waiting.push(onDone)
-      // Those that are urgent keep their order, and so do the others.
-      jobs = [
-        ...jobs.filter(isUrgent),
-        ...jobs.filter((other) => !isUrgent(other)),
-      ]
+      // The page that wanted the others may have been left since.
+      jobs = [job, ...jobs.filter((other) => other !== job)]
     },
-    work(ms) {
+    work(ms, mostSent = Infinity) {
       const until = now() + ms
-      while (now() < until) {
+      let sent = 0
+      while (now() < until && sent < mostSent) {
         const away = jobs.filter(({ isAway }) => isAway).length
         const job = away < MOST_AWAY && jobs.find(({ isAway }) => !isAway)
         if (!job) return
         const { key, pieces, waiting } = job
         const { done, value } = pieces.next()
         if (!done) {
-          job.isAway = !!value
-          void value?.then(() => {
-            job.isAway = false
-          })
+          if (value === "sent") sent += 1
+          else if (value) {
+            job.isAway = true
+            void value.then(() => {
+              job.isAway = false
+            })
+          }
           continue
         }
         jobs = jobs.filter((other) => other !== job)
