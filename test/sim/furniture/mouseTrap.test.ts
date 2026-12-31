@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { BAR, CREAK_STEPS } from "@/src/sim/furniture/mouseTrap"
+import { BAIT, BAR, CREAK_STEPS } from "@/src/sim/furniture/mouseTrap"
+import { strikeFurniture } from "@/src/sim/stepFurniture"
 import { play, playUntil } from "../play"
 import { pieceOf, roomWith, strikeAt } from "./roomWith"
 
@@ -15,6 +16,14 @@ describe("the mousetrap", () => {
     play(run, {}, CREAK_STEPS - 2)
     expect(pieceOf(run).state).toBe("creaks")
     playUntil(run, isDown(run))
+  })
+
+  it("is sprung by a blow to the bait, which lies beside its spring", () => {
+    const run = loft()
+    const { x, y } = pieceOf(run)
+    const [left, right] = [x + BAIT - 20, x + BAIT + 20]
+    strikeFurniture(run, { left, right, top: y - 60, bottom: y }, [])
+    expect(pieceOf(run).state).toBe("creaks")
   })
 
   it("leaves time to run clear of it from the bait", () => {

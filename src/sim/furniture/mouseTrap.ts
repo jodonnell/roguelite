@@ -11,8 +11,9 @@ export const CREAK_STEPS = 66
 const SNAP_STEPS = 9
 const LIES_STEPS = 260
 const WIND_STEPS = 110
-/** The bait can be touched so far to each side of the spring. */
-const BAIT = 0.9 * CELL
+/** What is touched is the spring, and the bait to the right of it. */
+const SPRING = 0.9 * CELL
+export const BAIT = 2.7 * CELL
 const FOE_DAMAGE = 60
 const HERO_DAMAGE = 18
 
@@ -31,7 +32,7 @@ export const sprungPart = ({ state, steps }: Piece): number => {
 export const mouseTrap: FurnitureKind = {
   boxes: ({ x, y, state }) =>
     state === ""
-      ? [{ left: x - BAIT, right: x + BAIT, top: y - CELL / 2, bottom: y }]
+      ? [{ left: x - SPRING, right: x + BAIT, top: y - CELL / 2, bottom: y }]
       : [],
   struck(piece, run) {
     if (piece.state !== "") return
