@@ -17,6 +17,7 @@ import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
 import { dimmed } from "./dimmed"
+import { createSpark, spark } from "./spark"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -205,18 +206,6 @@ const cord = (isBurnt: boolean): Glass => [
   },
 ]
 const [whole, burnt] = [cord(false), cord(true)]
-const spark: Glass = [
-  {
-    points: [
-      0, -30, 7, -9, 28, -8, 12, 5, 19, 24, 0, 12, -19, 24, -12, 5, -28, -8, -7,
-      -9,
-    ],
-    colors: ["#ffe28a", "#ffcf4a"],
-    light: 1,
-    outer: 4,
-    cut: fan(0, 0, 10),
-  },
-]
 const pot: Glass = [
   {
     points: [-30, 0, -34, -44, -24, -58, 24, -58, 34, -44, 30, 0],
@@ -323,7 +312,7 @@ export const fuse: FurnitureLook = dimmed({
     fire.y = -20
     const carrier = new Container({ children: [fire, createPart(rocket).view] })
     const dragon = createPart(flint).view
-    const glow = createPart(spark).view
+    const glow = createSpark()
     const flies = Array.from({ length: 150 }, (_, i) => {
       const part = createPart(stars[i % 3]).view
       part.visible = false

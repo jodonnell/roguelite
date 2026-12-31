@@ -1,12 +1,13 @@
 import { Container } from "pixi.js"
 import { CANNON, FUSE_STEPS, SHOT, wayOf } from "@/src/sim/furniture/cannon"
 import { mix } from "../between"
-import { fan, shards, strips } from "../glass/cuts"
+import { shards, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { box, limb } from "../glass/shapes"
 import { oval, slices } from "../things/shapes"
 import { dimmed } from "./dimmed"
+import { createSpark, spark } from "./spark"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -111,18 +112,6 @@ const fuse: Glass = [
     outer: 3.4,
   },
 ]
-const spark: Glass = [
-  {
-    points: [
-      0, -22, 6, -7, 21, -5, 9, 4, 14, 18, 0, 9, -14, 18, -9, 4, -21, -5, -6,
-      -7,
-    ],
-    colors: ["#ffe28a", "#ffcf4a"],
-    light: 1,
-    outer: 4,
-    cut: fan(0, 0, 10),
-  },
-]
 /** A pudding, with what somebody poured over it, and a cherry that isn't red. */
 const pudding: Glass = [
   {
@@ -204,7 +193,7 @@ export const cannon: FurnitureLook = dimmed({
     })
     const wick = createPart(fuse).view
     wick.position.set(-W + 22, -H + 8)
-    const glow = createPart(spark).view
+    const glow = createSpark()
     const body = new Container({
       children: [wick, gun, createPart(cart).view, ...wheels, glow],
     })
@@ -283,7 +272,7 @@ export const cannon: FurnitureLook = dimmed({
         glow.visible = burns
         glow.position.set(-W + 26, -H + 8 - 36 * wick.scale.y)
         glow.rotation = time * 0.5
-        glow.scale.set(0.8 + Math.sin(time * 1.9) * 0.25)
+        glow.scale.set(0.75 + Math.sin(time * 1.9) * 0.25)
         // It swells before it goes off, and jumps back when it does.
         const swell = burns ? (1 - left) ** 2 : 0
         const shake = Math.sin(time * 2.4) * swell * 3
