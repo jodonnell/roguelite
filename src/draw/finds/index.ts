@@ -1,6 +1,9 @@
 import type { FindName } from "@/src/sim/finds"
 import { bottledSunset } from "./bottledSunset"
+import { bouquetBoots } from "./bouquetBoots"
+import { clingingSeed } from "./clingingSeed"
 import { cometOnALeash } from "./cometOnALeash"
+import { conductorsBaton } from "./conductorsBaton"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -25,7 +28,10 @@ import type { FindLook } from "./look"
 /** What each find looks like, under the same names as in the rules. */
 export const findLooks: Readonly<Record<FindName, FindLook>> = {
   bottledSunset,
+  bouquetBoots,
+  clingingSeed,
   cometOnALeash,
+  conductorsBaton,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,

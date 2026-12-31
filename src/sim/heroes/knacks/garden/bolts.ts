@@ -78,6 +78,9 @@ const turned = ({ x, y }: Place, by: number): Place => ({
 const stepsFor = ({ speed, far }: Kind, reach: number) =>
   Math.round((reach * far) / speed)
 
+/** How far a small one gets by itself. */
+export const wayToGo = (reach: number) => reach * LOOKS.small.far
+
 const kindOf = (isFull: boolean): Kind => (isFull ? LOOKS.full : LOOKS.small)
 
 type NewBolt = Place &

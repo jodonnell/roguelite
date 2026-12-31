@@ -35,6 +35,27 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
   },
+  bouquetBoots: {
+    foes: [{ away: 8.6 }],
+    beats: [[16], [2, "spell"], [130], ...swings(2, 30), [50]],
+  },
+  clingingSeed: {
+    foes: [{ away: 3.4 }, { away: 7, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [44], ...swings(2, 30), [2, "spell"], [90]],
+  },
+  conductorsBaton: {
+    foes: [{ away: 8.4 }],
+    beats: [
+      [16],
+      [2, "spell"],
+      [40],
+      [8, "left"],
+      [2, "right", "spell"],
+      [50],
+      ...swings(3, 32),
+      [50],
+    ],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],

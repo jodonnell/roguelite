@@ -1,5 +1,8 @@
 import { bottledSunset } from "./bottledSunset"
+import { bouquetBoots } from "./bouquetBoots"
+import { clingingSeed } from "./clingingSeed"
 import { cometOnALeash } from "./cometOnALeash"
+import { conductorsBaton } from "./conductorsBaton"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -24,7 +27,10 @@ import { threeLeggedMetronome } from "./threeLeggedMetronome"
 /** Every find that can turn up in a run. */
 const finds = {
   bottledSunset,
+  bouquetBoots,
+  clingingSeed,
   cometOnALeash,
+  conductorsBaton,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,

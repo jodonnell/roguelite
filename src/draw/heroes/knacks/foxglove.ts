@@ -6,7 +6,16 @@ import {
   MOST_FLOWERS,
   SWAP_STEPS,
 } from "@/src/sim/heroes/knacks/foxglove"
-import { type Flower, mouthOf } from "@/src/sim/heroes/knacks/garden/flower"
+import {
+  boxOfFlower,
+  type Flower,
+  heartOf,
+  mouthOf,
+} from "@/src/sim/heroes/knacks/garden/flower"
+import { wayToGo } from "@/src/sim/heroes/knacks/garden/bolts"
+import { wayOfLight } from "@/src/sim/heroes/styles/foxglove"
+import { isStoneAt } from "@/src/sim/grid"
+import { ownStats } from "@/src/sim/heirs"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
@@ -16,6 +25,7 @@ import { INK } from "../../look"
 import { createSpring } from "../../spring"
 import {
   bell,
+  boot,
   fist,
   fly,
   flyWing,
@@ -44,18 +54,32 @@ const gardenOf = ({ hero }: Run): FoxgloveKnack | null =>
 
 const createFlower = () => {
   const root = createPart(leaves).view
+  const boots = [createPart(boot).view, createPart(boot).view]
+  const aura = new Graphics()
+    .circle(0, -30, 56)
+    .fill({ color: GLOW, alpha: 0.13 })
+    .circle(0, -30, 40)
+    .fill({ color: GLOW, alpha: 0.2 })
   const stem = createPart(stalkGlass).view
   const bells = [createPart(bell).view, createPart(bell).view]
   const shut = createPart(fist).view
   const opened = createGlowing(hand, "#e9a8ff", 0.7)
-  const head = new Container({ children: [shut, opened.view] })
+  const head = new Container({ children: [aura, shut, opened.view] })
   const upper = new Container({ children: [...bells, stem, head] })
-  const view = new Container({ children: [upper, root] })
+  const view = new Container({
+    children: [boots[0], upper, root, boots[1]],
+  })
   /** How far it is out of the ground, and how it bends aside. */
   const grown = createSpring(0, { stiffness: 0.22, damping: 0.74 })
   const bent = createSpring(0, { stiffness: 0.16, damping: 0.86 })
   const spread = createSpring(0, { stiffness: 0.3, damping: 0.68 })
-  let was = { grown: 0, bent: 0, spread: 0 }
+  /** It looks up while a light that is thrown now would fly through it. */
+  const awake = createSpring(0, { stiffness: 0.24, damping: 0.72 })
+  let was = { grown: 0, bent: 0, spread: 0, awake: 0 }
+  let [here, before]: (PointData | null)[] = [null, null]
+  /** How far it has walked in its boots, if it has any. */
+  let walked = 0
+  let isShod = false
   let time = Math.random() * 100
   let reach: PointData | null = null
 
@@ -64,14 +88,46 @@ const createFlower = () => {
     kick: (by: number) => bent.kick(by),
     /** It ducks, and springs up again. */
     press: () => grown.kick(-0.5),
-    step(flower: Flower, held: Foe | undefined, isNext: boolean) {
+    step(
+      flower: Flower,
+      held: Foe | undefined,
+      {
+        isNext,
+        isInWay,
+        hasBoots,
+        carrier,
+      }: Readonly<
+        Record<"isNext" | "isInWay" | "hasBoots", boolean> & {
+          carrier: Foe | undefined
+        }
+      >,
+    ) {
       time += 1
-      was = { grown: grown.now(), bent: bent.now(), spread: spread.now() }
+      was = {
+        grown: grown.now(),
+        bent: bent.now(),
+        spread: spread.now(),
+        awake: awake.now(),
+      }
+      awake.step(isInWay ? 1 : 0)
+      before = here
+      here = { x: flower.x, y: flower.y }
+      isShod = hasBoots && !flower.on
+      if (before) {
+        const [x, y] = [here.x - before.x, here.y - before.y]
+        const gone = x * -flower.upY + y * flower.upX
+        walked += gone
+        // It leans the way that it goes.
+        if (isShod && gone !== 0) bent.kick(Math.sign(gone) * 0.012)
+      }
       grown.step(1)
       // It holds on to its foe, which tugs at it.
       reach = held ? { x: held.x, y: held.y - held.height / 2 } : null
-      let target = Math.sin(time * 0.045) * 0.05 + (isNext ? 0.38 : 0)
-      if (reach) {
+      let target =
+        Math.sin(time * 0.045) * 0.05 + (isNext && !isInWay ? 0.38 : 0)
+      // On somebody's back it is small, and leans away from the face.
+      if (carrier) target -= carrier.facing * 0.7
+      if (reach && !carrier) {
         const across = reach.x - flower.x
         const along = reach.y - flower.y
         const aside = -across * flower.upY + along * flower.upX
@@ -87,20 +143,42 @@ const createFlower = () => {
       const high = mix(was.grown, grown.now(), alpha)
       const bend = mix(was.bent, bent.now(), alpha)
       const open = mix(was.spread, spread.now(), alpha)
-      view.position.set(flower.x, flower.y)
+      const eager = mix(was.awake, awake.now(), alpha)
+      const now = here ?? flower
+      const last = before ?? now
+      view.position.set(mix(last.x, now.x, alpha), mix(last.y, now.y, alpha))
+      // One boot after the other, with a hop in between.
+      const stride = walked * 0.085
+      const hop = isShod ? Math.abs(Math.sin(stride)) * 9 : 0
+      root.visible = !isShod && !flower.on
+      boots.forEach((one, i) => {
+        one.visible = isShod
+        const phase = stride + i * Math.PI
+        const lift = Math.max(0, Math.cos(phase)) * (walked === 0 ? 0 : 1)
+        one.position.set(
+          (i === 0 ? -13 : 13) + Math.sin(phase) * 13,
+          -lift * 14,
+        )
+        one.rotation = -lift * 0.35
+      })
+      const tallBoots = isShod ? 26 : 0
+      upper.position.set(0, -tallBoots - hop)
+      aura.alpha = Math.max(0, eager) * (0.8 + Math.sin(time * 0.16) * 0.2)
       view.rotation = Math.atan2(flower.upX, -flower.upY)
       const isShut = open < 0.35
       shut.visible = isShut
       opened.view.visible = !isShut
       const tall = Math.max(0.02, high)
-      view.scale.set(SCALE * Math.min(1, 0.3 + tall * 0.7), SCALE)
+      const whole = flower.on ? SCALE * 0.72 : SCALE
+      view.scale.set(whole * Math.min(1, 0.3 + tall * 0.7), whole)
       upper.rotation = bend
       stem.scale.set(1, tall)
       head.position.set(0, -STALK * tall + 8)
       // The glove nods while it is shut, and looks up when it is open.
       head.rotation = bend * 0.7 + (isShut ? 0.3 : Math.sin(time * 0.06) * 0.06)
       const size = isShut ? 1.02 + open * 0.3 : 0.6 + open * 0.6
-      head.scale.set(size * (isShut ? 1 : 0.5 + open * 0.5), size)
+      const big = size * (1 + 0.14 * eager)
+      head.scale.set(big * (isShut ? 1 : 0.5 + open * 0.5), big)
       bells.forEach((one, i) => {
         const side = i === 0 ? -1 : 1
         one.position.set(side * 4, (-38 - i * 19) * tall)
@@ -112,6 +190,30 @@ const createFlower = () => {
   }
 }
 type FlowerView = ReturnType<typeof createFlower>
+
+/** The number of the first flower that a light would meet if she threw it now. */
+const flowerInWay = (run: Run, { flowers }: FoxgloveKnack): number | null => {
+  const { hero, stats, rooms, at } = run
+  if (stats.ownAttack !== "foxglove" || flowers.length === 0) return null
+  const { grid } = rooms[at]
+  const from = heartOf(hero)
+  const way = wayOfLight(hero, grid)
+  const boxes = flowers.map((flower) => ({ flower, box: boxOfFlower(flower) }))
+  const [far, stride, half] = [wayToGo(ownStats(run).reach), 20, 17]
+  for (let gone = 0; gone < far; gone += stride) {
+    const [x, y] = [from.x + way.x * gone, from.y + way.y * gone]
+    if (isStoneAt(grid, x, y)) return null
+    const met = boxes.find(
+      ({ box: { left, right, top, bottom } }) =>
+        x > left - half &&
+        x < right + half &&
+        y > top - half &&
+        y < bottom + half,
+    )
+    if (met) return met.flower.id
+  }
+  return null
+}
 
 const AIM = ["#fff0c8", PETAL[2]]
 const BEADS_APART = 42
@@ -317,6 +419,15 @@ const create = (sparks: Sparks): KnackView => {
           size: 18,
         })
         break
+      case "cling":
+        blooms.bloom(event, 64, [PETAL[2], "#ffe08a", PETAL[0]])
+        sparks.burst(event, { count: 9, colors: POLLEN, speed: 7, size: 15 })
+        break
+      case "chorus":
+        nearest(garden, event)?.press()
+        blooms.bloom(event, event.force ? 80 : 44, [PETAL[2], "#fff0c8"])
+        sparks.glow(event, 100, PETAL[2])
+        break
       case "wither":
         petals(9, 5, -1)
         break
@@ -420,6 +531,7 @@ const create = (sparks: Sparks): KnackView => {
       one.view.destroy({ children: true })
       flowers.delete(id)
     }
+    const inWay = flowerInWay(run, garden)
     for (const flower of garden.flowers) {
       let one = flowers.get(flower.id)
       if (!one) {
@@ -431,8 +543,15 @@ const create = (sparks: Sparks): KnackView => {
       one.step(
         flower,
         foes.find(({ id }) => id === flower.foe),
-        // The one that the next seed takes the place of hangs its head.
-        garden.flowers.length === MOST_FLOWERS && flower === garden.flowers[0],
+        {
+          // The one that the next seed takes the place of hangs its head.
+          isNext:
+            garden.flowers.length === MOST_FLOWERS &&
+            flower === garden.flowers[0],
+          isInWay: flower.id === inWay,
+          carrier: foes.find(({ id }) => id === flower.on?.foe),
+          hasBoots: run.finds.has.includes("bouquetBoots"),
+        },
       )
       // It bows as she runs by.
       const near = Math.abs(run.hero.x - flower.x) < 40
@@ -534,6 +653,16 @@ const create = (sparks: Sparks): KnackView => {
 }
 
 export const foxglove: KnackLook = {
-  pictures: [leaves, stalkGlass, bell, hand, fist, seedGlass, fly, flyWing],
+  pictures: [
+    boot,
+    leaves,
+    stalkGlass,
+    bell,
+    hand,
+    fist,
+    seedGlass,
+    fly,
+    flyWing,
+  ],
   create,
 }

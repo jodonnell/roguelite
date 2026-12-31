@@ -130,7 +130,7 @@ const FLOWER_BOUNCE = 1.28
 /** A platform is so thick, and what hangs under it hangs from there. */
 const PLATFORM_DEPTH = 34
 /** A seed this near to a flower opens it instead of taking root. */
-const CROWDED = 46
+export const CROWDED = 46
 
 export const HOLD_STEPS = 80
 /** Too heavy, too loud and too wet for a glove. */
@@ -203,7 +203,7 @@ const flyOn = (seed: Seed, grid: Grid): Root | null => {
 }
 
 /** What a flower grows on may go: leaves tear. */
-const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
+export const isRootedAt = (grid: Grid, { x, y, upX, upY }: Root) => {
   const [inX, inY] = [x - upX, y - upY]
   return isStoneAt(grid, inX, inY) || isThin(cellOf(grid, inX, inY))
 }
@@ -212,7 +212,7 @@ const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
 const isBuried = (grid: Grid, { x, y, upX, upY }: Flower) =>
   isStoneAt(grid, x + upX * SPROUT, y + upY * SPROUT)
 
-const open = (run: Run, flower: Flower) => {
+export const openFlower = (run: Run, flower: Flower) => {
   if (flower.isOpen) return
   flower.isOpen = true
   tell(run, "open", mouthOf(flower))
@@ -221,6 +221,14 @@ const open = (run: Run, flower: Flower) => {
 const shut = (flower: Flower) => {
   flower.isOpen = false
   flower.foe = null
+}
+
+const grow = (state: FoxgloveKnack, { id, isOpen }: Seed, root: Root) => {
+  const held = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
+  const flower: Flower = { id, isOpen, ...root, steps: 0, ...held }
+  state.flowers.push(flower)
+  state.flowers.sort((a, b) => a.id - b.id)
+  return flower
 }
 
 const stepSeeds = (state: FoxgloveKnack, run: Run) => {
@@ -244,15 +252,40 @@ const stepSeeds = (state: FoxgloveKnack, run: Run) => {
       ({ x, y }) => Math.hypot(x - root.x, y - root.y) < CROWDED,
     )
     if (near) {
-      open(run, near)
+      openFlower(run, near)
       continue
     }
-    const { id, isOpen } = seed
-    const held = { foe: null, holdSteps: 0, holdX: 0, holdY: 0 }
-    state.flowers.push({ id, isOpen, ...root, steps: 0, ...held })
-    state.flowers.sort((a, b) => a.id - b.id)
+    grow(state, seed, root)
     tell(run, "root", root)
   }
+}
+
+/** How far a flower on a foe reaches beyond it, to be there before a light hits. */
+const AROUND = 22
+/** So far under the top of its head it takes root. */
+const PERCH = 26
+const BACK = 0.3
+
+const rootOn = ({ x, y, width, height, facing }: Foe): Root => ({
+  // On its back, so that its face and its warnings are seen.
+  x: x - facing * width * BACK,
+  y: y - Math.max(0, height - PERCH),
+  upX: 0,
+  upY: -1,
+})
+
+/** A seed takes root on a foe instead of the ground, and rides along. */
+export const plantOn = (
+  state: FoxgloveKnack,
+  run: Run,
+  seed: Seed,
+  foe: Foe,
+) => {
+  const flower = grow(state, seed, rootOn(foe))
+  const { id, width, height } = foe
+  const aside = width * (0.5 + BACK) + AROUND
+  flower.on = { foe: id, aside, down: Math.max(0, height - PERCH) }
+  tell(run, "cling", mouthOf(flower))
 }
 
 const dropSeed = (state: FoxgloveKnack, seed: Omit<Seed, "wasX" | "wasY">) =>
@@ -262,8 +295,13 @@ const stepFlowers = (state: FoxgloveKnack, run: Run) => {
   const { grid } = run.rooms[run.at]
   for (const flower of state.flowers) {
     flower.steps += 1
+    const carrier = foeWith(run, flower.on?.foe ?? null)
+    if (carrier) {
+      Object.assign(flower, rootOn(carrier))
+      continue
+    }
     const isLost = isBuried(grid, flower)
-    if (!isLost && isHeldBy(grid, flower)) continue
+    if (!isLost && isRootedAt(grid, flower)) continue
     state.flowers = state.flowers.filter((other) => other !== flower)
     if (isLost) {
       tell(run, "wither", flower)
@@ -517,7 +555,7 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   swarm.stung = []
   if (swarm.stops.length > 0) {
     const flower = flowers.find(({ id }) => id === swarm.stops[0])
-    if (flower && swarm.hasStung) open(run, flower)
+    if (flower && swarm.hasStung) openFlower(run, flower)
     if (flower) swarm.pollen += 1
     swarm.stops.shift()
     if (swarm.stops.length === 0) findMore(run, swarm)
@@ -593,7 +631,7 @@ const meetFlowers = (state: FoxgloveKnack, run: Run) => {
   const body = boxOf(hero)
   for (const flower of state.flowers) {
     if (!overlaps(body, boxOfFlower(flower))) continue
-    if (hero.move === "dash") open(run, flower)
+    if (hero.move === "dash") openFlower(run, flower)
     if (!isPlunging(hero)) continue
     bounce(hero, stats, events)
     hero.vy *= FLOWER_BOUNCE
@@ -609,7 +647,7 @@ const flyLights = (state: FoxgloveKnack, run: Run) => {
     state.flowers,
     (what, at, flower) => {
       tell(run, what, at)
-      if (what === "grow" && flower) open(run, flower)
+      if (what === "grow" && flower) openFlower(run, flower)
     },
     state,
   )
@@ -698,7 +736,7 @@ export const foxglove: Knack<FoxgloveKnack> = {
       return Math.hypot(x - at.x, y - at.y)
     }
     const [nearest] = state.flowers.toSorted((a, b) => far(a) - far(b))
-    if (nearest) open(run, nearest)
+    if (nearest) openFlower(run, nearest)
   },
 
   enteredRoom(state) {
