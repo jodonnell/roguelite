@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { follow } from "./follow"
 import type { Castle } from "@/src/sim/castle"
+import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 
@@ -123,11 +124,17 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       row: row + screen.row,
     }))
     drawPane(g, places, colors)
-    if (!isLords) continue
-    // The bell that hangs there
     const { x, y } = placeOf(castle, room, screens[0])
     const across = x + CELL.width / 2
     const down = y + CELL.height / 2
+    if (templates[castle.rooms[room].template].kind === "nook") {
+      // Somebody lives there, and has something to say.
+      g.roundRect(across - 9, down - 8, 18, 12, 4).fill(LEAD)
+      g.poly([across - 5, down + 2, across + 2, down + 2, across - 6, down + 9])
+      g.fill(LEAD)
+    }
+    if (!isLords) continue
+    // The bell that hangs there
     g.poly(
       [-9, 6, -6, 2, -5, -5, 0, -9, 5, -5, 6, 2, 9, 6].map(
         (at, i) => at + (i % 2 ? down : across),

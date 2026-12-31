@@ -46,6 +46,7 @@ export const scoreOf = (screen: Screen): Score | null => {
   const { foes: here, color } = rooms[at]
   const lords = here.filter((foe) => kindOf(foe).isBoss)
   if (lords.length > 0) return { piece: "boss", feeling: despairOf(lords) }
-  const isTreasure = templates[castle.rooms[at].template].kind === "treasure"
-  return { piece: isTreasure ? "treasure" : pieceOf(castle), feeling: color }
+  const { kind } = templates[castle.rooms[at].template]
+  const isCalm = kind === "treasure" || kind === "nook"
+  return { piece: isCalm ? "treasure" : pieceOf(castle), feeling: color }
 }
