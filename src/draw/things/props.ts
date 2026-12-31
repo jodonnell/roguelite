@@ -90,3 +90,34 @@ export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
   ],
   chest: [chest],
 }
+
+type Pane = readonly [x: number, y: number, width: number, height: number]
+
+/** Where the panes of each prop are, to break it along its lead. */
+export const propPanes: Readonly<Record<PropName, readonly Pane[]>> = {
+  jar: [
+    [-22, -69, 44, 15],
+    [-31, -57, 23, 25],
+    [-9, -57, 20, 25],
+    [10, -57, 21, 25],
+    [-32, -34, 18, 17],
+    [-15, -34, 30, 17],
+    [14, -34, 18, 17],
+    [-31, -20, 23, 21],
+    [-9, -20, 20, 21],
+    [10, -20, 21, 21],
+  ],
+  chest: [
+    [-47, -71, 26, 33],
+    [-23, -72, 24, 33],
+    [0, -72, 24, 33],
+    [22, -71, 26, 33],
+    [-48, -42, 38, 13],
+    [10, -42, 38, 13],
+    [-13, -48, 26, 31],
+    [-45, -32, 25, 33],
+    [-22, -20, 22, 21],
+    [0, -20, 22, 21],
+    [21, -32, 25, 33],
+  ],
+}
