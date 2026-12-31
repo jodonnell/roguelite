@@ -48,6 +48,7 @@ const open = (gear: Partial<Wardrobe>, more: Partial<Legacy> = {}) => {
 }
 const toWardrobe = (game: Game) => {
   press(game, "confirm")
+  choose(game, "wardrobe")
   press(game, "confirm")
   expect(game.screen.name).toBe("wardrobe")
 }
@@ -125,13 +126,6 @@ describe("what an heir has brought", () => {
 describe("the wardrobe", () => {
   const has = { knockerCap: 1, bellBonnet: 0 }
   const known: Wardrobe["known"] = ["nightPorter", "sundayBell"]
-
-  it("is passed by while there is nothing in it", () => {
-    const game = open({})
-    press(game, "confirm")
-    press(game, "confirm")
-    expect(game.screen.name).toBe("run")
-  })
 
   it("lets the castle be seen that is entered then", () => {
     const game = open({ has, known })

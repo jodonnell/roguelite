@@ -3,12 +3,11 @@ import { dailyOf, endDaily } from "@/src/sim/daily"
 import { type DeedName, deedNames } from "@/src/sim/deeds"
 import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { endingOf, type EndingPart } from "@/src/sim/endings"
-import { hasGate, openCandles, toggleCandle } from "@/src/sim/gate"
+import { openCandles, toggleCandle } from "@/src/sim/gate"
 import type { Item, PieceName } from "@/src/sim/gear"
 import {
   craft,
   gainOf,
-  hasWardrobe,
   keep,
   outfitOf,
   renownOf,
@@ -33,6 +32,7 @@ import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
+import { type HenDoor, isHenDoor, nextDoor, openDoors } from "./doors"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
 import type { TitleChoice } from "./menu"
 import { deedPlaces, gatePlaces } from "./places"
@@ -56,7 +56,7 @@ export type Screen =
   | {
       name: "upgrades"
       heir: Heir
-      chosen: UpgradeName | "go"
+      chosen: UpgradeName | HenDoor | "go"
       /** How often something was too dear. */
       refusals: number
     }
@@ -117,7 +117,8 @@ export type Screen =
     }
 type ScreenName = Screen["name"]
 /** An heir or a card by its number, an upgrade, or the way into the castle. */
-type Choice = number | UpgradeName | WardrobeChoice | CandleName | DeedName
+type Choice =
+  number | UpgradeName | HenDoor | WardrobeChoice | CandleName | DeedName
 
 export type Game = Readonly<{
   legacy: Legacy
@@ -197,13 +198,6 @@ const isOneOf = <Name>(
   places: ReadonlyMap<Name, unknown>,
   what: unknown,
 ): what is Name => (places as ReadonlyMap<unknown, unknown>).has(what)
-
-/** The pages between an heir and the castle, which can be left out. */
-type OnTheWay = Extract<Screen, { name: "upgrades" | "wardrobe" | "gate" }>
-const canGoStraight = (screen: Screen): screen is OnTheWay =>
-  screen.name === "upgrades" ||
-  screen.name === "wardrobe" ||
-  screen.name === "gate"
 
 export const createGame = ({
   storage,
@@ -294,10 +288,13 @@ export const createGame = ({
     }
     return wearOwn(gear, what)
   }
-  /** To the gate, once there is something to choose at it. */
-  const toGate = (heir: Heir) => {
-    if (!hasGate(legacy)) setOut(nextRun(heir))
-    else show({ name: "gate", heir, chosen: "go", refusals: 0 })
+  const toHen = (heir: Heir, chosen: UpgradeName | "go" = "go") =>
+    show({ name: "upgrades", heir, chosen, refusals: 0 })
+  /** What is new behind a door is seen by going through it. */
+  const goThrough = (door: HenDoor, heir: Heir) => {
+    lookAt(legacy, door)
+    save()
+    show({ name: door, heir, chosen: "go", refusals: 0 })
   }
   const visit = (day: string) => {
     const { random, heir, levels, candles } = dailyOf(day)
@@ -351,10 +348,6 @@ export const createGame = ({
   ) => {
     const isConfirmed =
       isPressed("confirm") || isPressed("jump") || isPressed("attack")
-    if (isPressed("spell") && canGoStraight(screen)) {
-      setOut(nextRun(screen.heir))
-      return
-    }
     const right = Number(isPressed("right")) - Number(isPressed("left"))
     const down = Number(isPressed("down")) - Number(isPressed("up"))
     switch (screen.name) {
@@ -389,27 +382,25 @@ export const createGame = ({
         }
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
-          const heir = heirs[screen.chosen]
-          const chosen = firstOf(legacy) ?? "go"
-          show({ name: "upgrades", heir, chosen, refusals: 0 })
+          toHen(heirs[screen.chosen], firstOf(legacy) ?? "go")
         }
         break
       }
       case "upgrades":
         if (right || down) {
-          screen.chosen = nextPlace(
-            PLACES,
-            screen.chosen,
-            right,
-            right ? 0 : down,
-          )
+          const { chosen } = screen
+          const way = [right, right ? 0 : down] as const
+          const isAtDoor = chosen === "go" || isHenDoor(chosen)
+          const door = isAtDoor
+            ? nextDoor(openDoors(legacy), chosen, ...way)
+            : null
+          const from = isAtDoor ? "go" : chosen
+          screen.chosen = door ?? nextPlace(PLACES, from, ...way)
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") {
-          const { heir } = screen
-          if (hasWardrobe(legacy.gear)) {
-            show({ name: "wardrobe", heir, chosen: "go", refusals: 0 })
-          } else toGate(heir)
+        if (screen.chosen === "go") setOut(nextRun(screen.heir))
+        else if (isHenDoor(screen.chosen)) {
+          goThrough(screen.chosen, screen.heir)
         } else {
           const isFirst = screen.chosen === firstOf(legacy)
           if (buy(legacy, screen.chosen)) {
@@ -422,12 +413,7 @@ export const createGame = ({
         break
       case "gate":
         if (isPressed("pause")) {
-          show({
-            name: "upgrades",
-            heir: screen.heir,
-            chosen: "go",
-            refusals: 0,
-          })
+          toHen(screen.heir)
           break
         }
         if (right || down) {
@@ -445,16 +431,21 @@ export const createGame = ({
         break
       case "wardrobe": {
         const { chosen, heir } = screen
+        if (isPressed("pause")) {
+          toHen(heir)
+          break
+        }
         if (right || down) {
           const places = wardrobePlaces(legacy.gear.pegs)
           screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
         }
         if (!isConfirmed) break
-        if (chosen === "go") toGate(heir)
-        else if (chosen === "hen") {
-          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
-        } else if (useWardrobe(chosen, isPressed("attack"))) save()
-        else screen.refusals += 1
+        if (chosen === "go") setOut(nextRun(heir))
+        else if (chosen === "hen") toHen(heir)
+        else if (useWardrobe(chosen, isPressed("attack"))) {
+          lookAt(legacy, "wardrobe")
+          save()
+        } else screen.refusals += 1
         break
       }
       case "keep": {
@@ -595,7 +586,8 @@ export const createGame = ({
         return
       }
       if (screen.name === "upgrades") {
-        if (isOneOf(PLACES, what)) screen.chosen = what
+        const isDoor = isHenDoor(what) && openDoors(legacy).includes(what)
+        if (isDoor || isOneOf(PLACES, what)) screen.chosen = what
       } else if (screen.name === "wardrobe") {
         const places = wardrobePlaces(legacy.gear.pegs)
         if (isOneOf(places, what)) screen.chosen = what

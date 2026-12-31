@@ -16,13 +16,11 @@ import {
 import { createQuality } from "@/src/draw/glass/quality"
 import { areSent, sendSoon } from "@/src/draw/glass/uploads"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
-import { createGlow } from "./glow"
+import { createGlow, type Glow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
 import { sketchPlate } from "./sketch"
 import { openStorage } from "@/src/session/storage"
-
-type Glow = ReturnType<typeof createGlow>
 
 export type Surface = Readonly<{
   view: Container
