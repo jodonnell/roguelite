@@ -8,6 +8,7 @@ import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { quirks } from "./quirks"
@@ -16,6 +17,7 @@ import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
 import { castSpell } from "./spell"
+import { type SpellName, spells } from "./spells"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
@@ -60,6 +62,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     hero: createHero(start.x, start.y, stats),
     shots: [],
     spell: null,
+    unread: Object.keys(spells) as SpellName[],
     conjured: [],
     gold: 0,
     freeze: 0,
@@ -69,6 +72,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   }
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
+  placeSpells(run)
   return run
 }
 
@@ -91,6 +95,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   castSpell(run)
+  readLectern(run)
   castFound(run)
   const before = run.events.length
   strike(run)
@@ -103,5 +108,6 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   watchSpell(run)
+  rewardWithSpell(run)
   goThroughDoors(run)
 }

@@ -4,11 +4,13 @@ import type { Foe } from "./foes/foe"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hero } from "./hero"
+import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
+import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stats } from "./stats"
 
@@ -32,6 +34,7 @@ export type Room = {
   foes: Foe[]
   props: Prop[]
   loot: Loot[]
+  lecterns: Lectern[]
 }
 
 /** One heir's way through one castle. Each step changes it in place. */
@@ -52,6 +55,8 @@ export type Run = {
   shots: Shot[]
   /** The spell that it has found, if it has. */
   spell: HeldSpell | null
+  /** Those that this castle has not offered yet. */
+  unread: readonly SpellName[]
   /** What found spells have put into the room. */
   conjured: Conjured[]
   /** The gold it has picked up. */

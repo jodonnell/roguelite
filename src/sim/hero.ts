@@ -42,6 +42,7 @@ const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
 const CONJURE_WAIT_STEPS = 10
+const TAKE_WAIT_STEPS = 6
 
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
@@ -83,6 +84,7 @@ export type Hero = Body & {
   dashWait: number
   spellWait: number
   conjureWait: number
+  takeWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
   /** It rises by a jump that letting go of the key cuts short. */
@@ -115,6 +117,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   dashWait: 0,
   spellWait: 0,
   conjureWait: 0,
+  takeWait: 0,
   coyote: 0,
   isJumping: false,
   airJumps: stats.airJumps,
@@ -136,6 +139,7 @@ export const readInput = (hero: Hero, input: Input) => {
   if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
   if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
+  if (isPressed("up")) hero.takeWait = TAKE_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
 }
@@ -367,6 +371,7 @@ export const stepHero = (
   hero.dashWait = countDown(hero.dashWait)
   hero.spellWait = countDown(hero.spellWait)
   hero.conjureWait = countDown(hero.conjureWait)
+  hero.takeWait = countDown(hero.takeWait)
   readInput(hero, input)
   hero.moveSteps += 1
   hero.hasSlammed = false

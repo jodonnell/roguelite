@@ -1,0 +1,115 @@
+import { freshSpell } from "./conjure"
+import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
+import { draw, pick } from "./random"
+import { rooms } from "./rooms"
+import type { Deed, HeldSpell } from "./spells/spell"
+import type { Room, Run } from "./state"
+
+/** A stand with a spell on it, or with nothing, if that was taken. */
+export type Lectern = { held: HeldSpell | null; x: number; y: number }
+
+type Place = Readonly<{ x: number; y: number }>
+
+/** Two of three treasure rooms have one. */
+const TREASURE_ODDS = 3
+/** And so has one in this many rooms that are won. */
+const WON_ODDS = 6
+/** So many cells are free over it, and it is this far from the walls. */
+const CELLS_OVER = 3
+const FROM_WALL = 3
+/** How near to it one has to be to read it. */
+const READ_WITHIN = 60
+
+const canStand = (
+  { grid, props, lecterns }: Room,
+  column: number,
+  row: number,
+) => {
+  const ground = cellAt(grid, column, row)
+  // Platforms at the very bottom are a way out.
+  const isHatch = ground === "platform" && row >= ROOM_ROWS - 2
+  if ((ground !== "solid" && ground !== "platform") || isHatch) return false
+  for (let up = 1; up <= CELLS_OVER; up += 1) {
+    if (cellAt(grid, column, row - up) !== "empty") return false
+  }
+  // It isn't put on the last cell before an edge or a thorn.
+  const isSafe = [column - 1, column + 1].every(
+    (beside) =>
+      cellAt(grid, beside, row) === ground &&
+      cellAt(grid, beside, row - 1) === "empty",
+  )
+  const x = (column + 0.5) * CELL
+  return (
+    isSafe &&
+    ![...props, ...lecterns].some(
+      (other) => other.y === row * CELL && Math.abs(other.x - x) < 1.5 * CELL,
+    )
+  )
+}
+
+const placesIn = (room: Room): Place[] =>
+  room.grid.flatMap((cells, row) =>
+    cells.flatMap((_, column) => {
+      const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
+      return isInside && canStand(room, column, row)
+        ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
+        : []
+    }),
+  )
+
+/** Puts a spell that hasn't been found yet as near to a place as it can be. */
+const offerSpell = (run: Run, at: number, { x, y }: Place) => {
+  const room = run.rooms[at]
+  const awayOf = (place: Place) => Math.hypot(place.x - x, place.y - y)
+  const [place] = placesIn(room).sort((a, b) => awayOf(a) - awayOf(b))
+  if (!place || run.unread.length === 0) return
+  const name = pick(run, run.unread)
+  run.unread = run.unread.filter((other) => other !== name)
+  room.lecterns.push({ held: freshSpell(name), ...place })
+  if (at === run.at) say(run, name, "found", place)
+}
+
+const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
+  run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
+
+/** What a castle has to offer from the start: at one side, down on the floor. */
+export const placeSpells = (run: Run) => {
+  run.castle.rooms.forEach(({ template }, at) => {
+    if (rooms[template].kind !== "treasure") return
+    if (draw(run, TREASURE_ODDS) === 0) return
+    const x = pick(run, [0.25, 0.75]) * ROOM_COLUMNS * CELL
+    offerSpell(run, at, { x, y: ROOM_ROWS * CELL })
+  })
+}
+
+/** Now and then, there is one where the last foe of a room fell. */
+export const rewardWithSpell = (run: Run) => {
+  const { foes, fallen, lecterns } = run.rooms[run.at]
+  const last = fallen.at(-1)
+  const hasJustWon =
+    foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
+  if (!hasJustWon || !last || run.ending || lecterns.length > 0) return
+  if (draw(run, WON_ODDS) === 0) offerSpell(run, run.at, last)
+}
+
+/** The lectern that the hero stands before, if there is something on it. */
+const lecternNear = ({ hero, rooms: all, at }: Run): Lectern | undefined =>
+  hero.isGrounded
+    ? all[at].lecterns.find(
+        ({ held, x, y }) =>
+          held && y === hero.y && Math.abs(x - hero.x) < READ_WITHIN,
+      )
+    : undefined
+
+/** Takes the spell there, and leaves the one that it had until now. */
+export const readLectern = (run: Run) => {
+  const { hero } = run
+  if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
+  const lectern = lecternNear(run)
+  if (!lectern?.held) return
+  const { held } = lectern
+  lectern.held = run.spell
+  run.spell = held
+  hero.takeWait = 0
+  say(run, held.name, "taken", lectern)
+}
