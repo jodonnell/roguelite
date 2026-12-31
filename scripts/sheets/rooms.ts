@@ -95,6 +95,23 @@ const winRoom = ({ rooms: [room] }: Run) => {
   room.color = 1
 }
 
+/** How bright a picture is, from 0 to 255, where there is something. */
+const brightnessOf = (canvas: HTMLCanvasElement) => {
+  const [width, height] = [canvas.width / 8, canvas.height / 8].map(Math.round)
+  const small = new OffscreenCanvas(width, height).getContext("2d")!
+  small.imageSmoothingQuality = "high"
+  small.drawImage(canvas, 0, 0, width, height)
+  const { data } = small.getImageData(0, 0, width, height)
+  let [sum, count] = [0, 0]
+  for (let i = 0; i < data.length; i += 4) {
+    const light = 0.3 * data[i] + 0.59 * data[i + 1] + 0.11 * data[i + 2]
+    if (light < 1) continue
+    sum += light
+    count += 1
+  }
+  return Math.round(sum / Math.max(1, count))
+}
+
 /** A dark and a lit picture of each room that is wanted. */
 export const layRooms = async (
   stage: Stage,
@@ -157,7 +174,6 @@ export const layRooms = async (
         view.step(game.screen)
       }
     }
-    performance.clearMarks("room painted")
     const isPainted = () => {
       view.draw(game, 1)
       app.render()
@@ -185,6 +201,11 @@ export const layRooms = async (
         if (i >= room.screens.length && isKnown) continue
         putHero(run, from)
         step(WAY_STEPS)
+        // With a new grid the hero comes in anew, and it is told again when all that
+        // is seen from here is painted.
+        performance.clearMarks("room painted")
+        room.grid = [...room.grid]
+        step(1)
         const until = performance.now() + PAINT_MS
         while (!isPainted() && performance.now() < until) {
           step(1)
@@ -214,7 +235,7 @@ export const layRooms = async (
       const whole = new Rectangle(0, 0, wide, high)
       papers.rooms?.add(
         number,
-        isLit ? `${name}, won` : name,
+        `${name}${isLit ? ", won" : ""}: ${brightnessOf(canvas)}`,
         cutOut(canvas, whole, SMALL),
       )
     }
