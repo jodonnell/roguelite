@@ -69,7 +69,10 @@ const hitIn = (
   const { foes, props } = run.rooms[run.at]
   const isMet = (id: number, boxes: readonly Box[]) =>
     !hero.struck.includes(id) && boxes.some((other) => overlaps(box, other))
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  // What nothing can hurt now, no blow meets: a plunge doesn't bounce on it.
+  const foesMet = foes.filter(
+    (foe) => foe.safeSteps === 0 && isMet(foe.id, boxesOf(foe)),
+  )
   const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
