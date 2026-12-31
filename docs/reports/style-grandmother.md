@@ -1,7 +1,7 @@
 # The Grandmother, the fencer and puppeteer
 
 She fights by distance and timing, and arranges her foes instead of running after them. Pictures are in
-`docs/shots/style-grandmother/`. The one of the pause page still has the old figure on it.
+`docs/shots/style-grandmother/`.
 
 ## How she is played
 
