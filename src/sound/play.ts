@@ -4,6 +4,14 @@ import { trill } from "./foes/dingle"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import {
+  bossFalls,
+  bossLands,
+  burstOfLight,
+  lightRuns,
+  nightfall,
+  windowBursts,
+} from "./moments"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
@@ -187,12 +195,7 @@ const SOUNDS: {
     thump(synth, 70, 0.62, 0.22)
     cryOf(hero)(synth)
   },
-  heroFell(synth) {
-    ;["A4", "F4", "D4", "A3", "D3"].forEach((note, i) => {
-      const pitch = pitchOf(note)
-      bell(synth, { pitch, after: 0.3 + i * 0.24, length: 1.6, loud: 0.26 })
-    })
-  },
+  heroFell: (synth) => nightfall(synth),
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })
@@ -270,11 +273,7 @@ const SOUNDS: {
     noise(synth, { from: 420, to: 90, ...rumble })
   },
 
-  crack(synth) {
-    thump(synth, 44, 0.8, 0.4)
-    bell(synth, { pitch: 110, length: 2.2, loud: 0.6, bent: 0.05 })
-    noise(synth, { from: 3200, to: 500, length: 0.3, loud: 0.5 })
-  },
+  bossLanded: (synth) => bossLands(synth),
 
   // Things.
   propHit(synth, { prop, isBroken }) {
@@ -381,31 +380,20 @@ const SOUNDS: {
       glow(at, rising(from + i), 0.08)
     }
   },
-  roomCleared(synth) {
-    const at = later(synth, 0.2)
-    chimes(at, ["D5", "A5", "B5", "D6", "F6", "A6"], 0.075, 0.16, 1.1)
-    for (const note of ["D4", "A4", "F5"]) {
-      const swell = { attack: 0.35, hold: 0.3, length: 1.1, loud: 0.09 }
-      tone(at, { type: "triangle", from: pitchOf(note), ...swell })
+  roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
+  bossWoke(synth, { falls }) {
+    if (falls) {
+      bossFalls(synth)
+      return
     }
-    // Every pane has light behind it now.
-    for (const note of ["A5", "D6"]) glow(at, pitchOf(note), 0.09, 1.6)
-  },
-  bossWoke(synth) {
     const at = later(synth, 0.35)
     thump(at, 42, 0.5, 0.5)
     bell(at, { pitch: pitchOf("D3"), length: 3.6, loud: 0.5, bent: 0.018 })
     const door = { attack: 0.25, length: 0.3, loud: 0.3 }
     noise(synth, { filter: "lowpass", from: 500, to: 160, ...door })
   },
-  won(synth) {
-    const at = later(synth, 0.5)
-    const notes = ["D4", "A4", "D5", "F5", "A5", "B5", "D6"]
-    notes.forEach((note, i) => {
-      const after = i * 0.13
-      bell(at, { pitch: pitchOf(note), after, length: 2.6, loud: 0.24 })
-    })
-  },
+  won: (synth) => windowBursts(synth),
+  castleLit: (synth, cue) => lightRuns(synth, cue),
 
   // Pages.
   begun(synth) {

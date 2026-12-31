@@ -10,7 +10,8 @@ export type Score = Readonly<{ piece: PieceName; feeling: number }>
 export const scoreOf = (screen: Screen): Score | null => {
   if (screen.name !== "run") return { piece: "pages", feeling: 0 }
   const { at, rooms, ending } = screen.run
-  if (ending === "fallen") return null
+  // The end of a run has a music of its own, in `moments.ts`.
+  if (ending) return null
   const { foes: here, color } = rooms[at]
   for (const { kind, health } of here) {
     const { isBoss, health: most }: FoeKind = foes[kind]

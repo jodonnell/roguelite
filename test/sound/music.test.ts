@@ -73,7 +73,7 @@ describe("what is played", () => {
     expect(scoreOf(game.screen)).toEqual({ piece: "castle", feeling: 0.25 })
   })
 
-  it("rises as the boss weakens, then has all the castle's color", () => {
+  it("rises as the boss weakens, then makes way for the light", () => {
     const game = newGame()
     const run = toRun(game)
     enterRoom(run, run.castle.boss, "left")
@@ -85,7 +85,7 @@ describe("what is played", () => {
     hurtFoe(run, lord, lord.health / 2, 1)
     expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0.5 })
     hurtFoe(run, lord, lord.health, 1)
-    expect(scoreOf(game.screen)).toEqual({ piece: "castle", feeling: 1 })
+    expect(scoreOf(game.screen)).toBeNull()
   })
 
   it("falls silent with the hero", () => {

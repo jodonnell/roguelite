@@ -434,6 +434,33 @@ describe("what is heard of a run", () => {
   })
 })
 
+describe("the light that runs through the castle after a win", () => {
+  it("goes door by door, comes to every room, and ends when it is all lit", () => {
+    const run = toRun()
+    const { rooms, boss } = run.castle
+    enterRoom(run, boss, "left")
+    listen(game, NO_BUTTONS)
+    hurtFoe(run, run.rooms[boss].foes[0], 10_000, 1)
+    const dark = run.rooms.filter(
+      ({ isVisited, fallen, lostFoes }) =>
+        !isVisited || fallen.length < lostFoes,
+    )
+    const heard = Array.from({ length: 1000 }).flatMap(() =>
+      game.screen.name === "run" ? play(1) : [],
+    )
+    const lit = heard.flatMap((cue) => (cue.type === "castleLit" ? cue : []))
+    expect(lit.length).toBeGreaterThan(1)
+    expect(lit.length).toBeLessThanOrEqual(rooms.length)
+    // One door fewer to go each time, until there is none.
+    expect(lit.map(({ left }) => left)).toEqual(
+      lit.map((_, i) => lit.length - 1 - i),
+    )
+    expect(lit.at(-1)?.part).toBe(1)
+    const all = lit.reduce((sum, cue) => sum + cue.lit, 0)
+    expect(all).toBe(dark.length)
+  })
+})
+
 describe("equal cues of one step", () => {
   const bare = { weapon: null, streak: 0 }
 
