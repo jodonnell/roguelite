@@ -1,4 +1,5 @@
 import { sendBee } from "./bees"
+import { turnKey } from "./door"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
@@ -59,7 +60,7 @@ const hitProp = (run: Run, prop: Prop) => {
  * Hits what is in a box, each thing only once. Tells whether there was any. Foes
  * are thrown the way that the hero looks, if nothing else is said.
  */
-const hitIn = (
+export const hitIn = (
   run: Run,
   box: Box,
   damage: number,
@@ -75,7 +76,9 @@ const hitIn = (
     hero.struck.push(foe.id)
     const { health } = foe
     hurtFoe(run, foe, damage, wayTo(foe))
-    if (foe.health < health) sendBee(run, foe)
+    if (foe.health >= health) continue
+    sendBee(run, foe)
+    turnKey(run)
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)

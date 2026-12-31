@@ -1,3 +1,4 @@
+import { takeDoor } from "./door"
 import { gatherBees } from "./bees"
 import { OPPOSITE } from "./castle"
 import { colorRoom } from "./color"
@@ -60,6 +61,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   colorRoom(run.rooms[room])
   placeAt(run, enteredBy)
   gatherBees(run)
+  takeDoor(run)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })

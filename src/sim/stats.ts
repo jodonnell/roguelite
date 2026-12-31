@@ -46,6 +46,8 @@ export type Stats = {
   /** Bees that fight along, and what each sting takes. */
   bees: number
   beeDamage: number
+  /** What bursting out of its door takes from those around it, if it has a door. */
+  doorDamage: number
 }
 
 /**
@@ -72,4 +74,5 @@ export const PLAIN_STATS = {
   moths: 0,
   bees: 0,
   beeDamage: 0,
+  doorDamage: 0,
 } satisfies Partial<Stats>

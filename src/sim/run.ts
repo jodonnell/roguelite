@@ -2,6 +2,7 @@ import { createBees, stepBees } from "./bees"
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
+import { stepDoor } from "./door"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
@@ -42,7 +43,8 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     random: keeper.random,
     step: 0,
     heir,
-    stats,
+    // Some of them change while it is on its way.
+    stats: { ...stats },
     castle,
     rooms: plans.map((plan, room) =>
       createRoom(
@@ -56,6 +58,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     hero,
     shots: [],
     bees: createBees(hero, stats),
+    door: null,
     gold: 0,
     freeze: 0,
     ending: null,
@@ -86,6 +89,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   castSpell(run)
+  stepDoor(run)
   strike(run)
   stepLeaves(run)
   stepFoes(run)

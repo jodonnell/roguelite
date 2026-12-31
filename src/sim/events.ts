@@ -20,9 +20,12 @@ export type GameEvent = Readonly<
           | "wardBroke"
           | "room"
           | "whistle"
+          | "doorSet"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
+    /** Somebody comes out of a door, this many turns of its key later. */
+    | { type: "doorBurst"; reach: number; turns: number }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
