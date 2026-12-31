@@ -10,7 +10,8 @@ export const SCREEN_HEIGHT = SCREEN_ROWS * CELL
  * A platform holds what comes from above, and lets the rest through. So
  * does a leaf, as long as it is there: see `leaves.ts`.
  */
-export type Cell = "empty" | "solid" | "platform" | "leaf" | "spikes" | Slope
+export type Cell =
+  "empty" | "solid" | "platform" | "leaf" | "spikes" | Slope | Roof
 
 /** Ground that rises or falls to the right: by a whole cell, or by half of one. */
 export type Slope = "up" | "upLow" | "upHigh" | "down" | "downHigh" | "downLow"
@@ -26,6 +27,17 @@ export const SLOPES: Readonly<Record<Slope, readonly [number, number]>> = {
   downLow: [HALF, CELL],
 }
 export const isSlope = (cell: Cell): cell is Slope => cell in SLOPES
+
+/** The same as a slope, but the stone is over its line: a ceiling that slants. */
+export type Roof = `roof ${Slope}`
+const roofs = new Map<Cell, readonly [number, number]>(
+  Object.entries(SLOPES).map(([slope, line]) => [
+    `roof ${slope as Slope}`,
+    line,
+  ]),
+)
+/** How far a roof comes down into its cell, at its left and right. */
+export const roofIn = (cell: Cell) => roofs.get(cell)
 
 /** The cells of a room, row by row from the top. */
 export type Grid = readonly (readonly Cell[])[]
@@ -43,14 +55,42 @@ export const cellAt = (grid: Grid, column: number, row: number): Cell => {
 /** Whether a cell holds what comes from above, but nothing from below. */
 export const isThin = (cell: Cell) => cell === "platform" || cell === "leaf"
 
+type Slants = Readonly<{ slopes: boolean; roofs: boolean }>
+const known = new WeakMap<Grid, Slants>()
+/** Whether a room has any of these. Other cells come and go, but they stay. */
+export const slantsIn = (grid: Grid): Slants => {
+  const has = (isIt: (cell: Cell) => boolean) =>
+    grid.some((cells) => cells.some(isIt))
+  const found = known.get(grid) ?? {
+    slopes: has(isSlope),
+    roofs: has((cell) => !!roofIn(cell)),
+  }
+  known.set(grid, found)
+  return found
+}
+
 /** Whether a point is in stone. */
 export const isStoneAt = (grid: Grid, x: number, y: number): boolean => {
   const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
   const cell = cellAt(grid, column, row)
-  if (!isSlope(cell)) return cell === "solid"
-  const [left, right] = SLOPES[cell]
-  const part = x / CELL - column
-  return y - row * CELL >= left + (right - left) * part
+  const roof = roofIn(cell)
+  const line = roof ?? (isSlope(cell) ? SLOPES[cell] : null)
+  if (!line) return cell === "solid"
+  const at = row * CELL + line[0] + (line[1] - line[0]) * (x / CELL - column)
+  return roof ? y < at : y >= at
+}
+
+/** How high the stone is over a place. */
+export const ceilingAbove = (grid: Grid, x: number, y: number): number => {
+  const column = Math.floor(x / CELL)
+  for (let row = Math.floor(y / CELL); row >= 0; row -= 1) {
+    const cell = cellAt(grid, column, row)
+    const roof = roofIn(cell)
+    if (roof)
+      return row * CELL + roof[0] + (roof[1] - roof[0]) * (x / CELL - column)
+    if (cell === "solid" || isSlope(cell)) return (row + 1) * CELL
+  }
+  return 0
 }
 
 /** Whether there are spikes at a height, somewhere between two places. */

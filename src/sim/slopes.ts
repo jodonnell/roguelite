@@ -1,5 +1,13 @@
 import type { Box, Direction } from "./body"
-import { CELL, cellAt, type Grid, isSlope, isThin, SLOPES } from "./grid"
+import {
+  CELL,
+  cellAt,
+  type Grid,
+  isSlope,
+  slantsIn,
+  isThin,
+  SLOPES,
+} from "./grid"
 
 /*
  * On a slope, a body stands on the middle of its feet: that is where the ground is
@@ -59,15 +67,6 @@ const nextTo = (grid: Grid, column: number, y: number, way: Direction) => {
   return null
 }
 
-/** Whether a room has slopes at all. Cells come and go, but no slopes do. */
-const known = new WeakMap<Grid, boolean>()
-const hasSlopes = (grid: Grid): boolean => {
-  const found =
-    known.get(grid) ?? grid.some((cells) => cells.some((cell) => isSlope(cell)))
-  known.set(grid, found)
-  return found
-}
-
 /**
  * How high the ground is at a place, for who walks there from another without
  * leaving it: over slopes, but no ledges. Null if there is no such way.
@@ -105,7 +104,7 @@ export const groundUnder = (
   { left, right, bottom }: Box,
   from: number,
 ): Ground | null => {
-  if (!hasSlopes(grid)) return null
+  if (!slantsIn(grid).slopes) return null
   const x = (left + right) / 2
   const footing = footingAt(grid, x, from - TINY, bottom + right - x + CELL)
   if (!footing) return null
