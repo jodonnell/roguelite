@@ -14,6 +14,9 @@ export type Volume = Readonly<{
   readonly sinceChange: number
   /** Changes it by what is pressed. On the bookmark, the arrows work too. */
   step: (buttons: Buttons, isPaused: boolean) => void
+  /** For a mouse, which has no need to go there step by step. */
+  set: (row: VolumeRow, level: number) => void
+  toggleMute: () => void
 }>
 
 export const MOST_VOLUME = 10
@@ -55,10 +58,15 @@ export const createVolume = (storage: SaveStorage): Volume => {
       // It may be full or forbidden. The game goes on without it.
     }
   }
-  const change = (row: VolumeRow, by: number) => {
-    levels[row] = Math.max(0, Math.min(MOST_VOLUME, levels[row] + by))
+  const set = (row: VolumeRow, level: number) => {
+    levels[row] = Math.max(0, Math.min(MOST_VOLUME, level))
     // Whoever turns a knob wants to hear it.
     isMuted = false
+    save()
+  }
+  const change = (row: VolumeRow, by: number) => set(row, levels[row] + by)
+  const toggleMute = () => {
+    isMuted = !isMuted
     save()
   }
 
@@ -78,10 +86,7 @@ export const createVolume = (storage: SaveStorage): Volume => {
       held = buttons
       sinceChange += 1
       const isPressed = (key: keyof Buttons) => buttons[key] && !before?.[key]
-      if (isPressed("mute")) {
-        isMuted = !isMuted
-        save()
-      }
+      if (isPressed("mute")) toggleMute()
       if (isPressed("louder")) change("all", 1)
       if (isPressed("quieter")) change("all", -1)
       if (!isPaused) return
@@ -90,5 +95,10 @@ export const createVolume = (storage: SaveStorage): Volume => {
       if (isPressed("right")) change(chosen, 1)
       if (isPressed("left")) change(chosen, -1)
     },
+    set(row, level) {
+      chosen = row
+      set(row, level)
+    },
+    toggleMute,
   }
 }

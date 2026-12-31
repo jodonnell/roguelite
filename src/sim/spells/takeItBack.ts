@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf } from "@/src/sim/body"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
@@ -8,6 +8,7 @@ import {
   type Conjured,
   foeById,
   foesHere,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -47,7 +48,7 @@ const fly = (run: Run, bolt: Conjured): boolean => {
   const part = Math.min(1, BOLT_SPEED / Math.hypot(x, y))
   bolt.x += x * part
   bolt.y += y * part
-  if (!overlaps(boxOf(bolt), boxOf(foe))) return true
+  if (!isMet(foe, boxOf(bolt))) return true
   tell(run, bolt, "struck")
   hurtFoe(run, foe, bolt.might, awayFrom(0, x))
   return false

@@ -9,6 +9,7 @@ import {
   type Conjured,
   foesHere,
   isFree,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -55,7 +56,7 @@ const placeFor = (run: Run) => {
 const hitAll = (run: Run, tub: Conjured, damage: number, way?: Direction) => {
   const box = boxOf(tub)
   for (const foe of foesHere(run)) {
-    if (tub.struck.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+    if (tub.struck.includes(foe.id) || !isMet(foe, box)) continue
     tub.struck.push(foe.id)
     hurtFoe(run, foe, tub.might * damage, way ?? awayFrom(tub.x, foe.x))
   }

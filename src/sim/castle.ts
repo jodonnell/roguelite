@@ -18,6 +18,8 @@ type CastleRoom = {
   row: number
   /** The number of the room behind each door. */
   exits: Partial<Record<Side, number>>
+  /** How many doors it is away from the start. */
+  away: number
 }
 
 export type Castle = Readonly<{
@@ -39,7 +41,7 @@ const WAY: Record<Side, readonly [number, number]> = {
   bottom: [0, 1],
 }
 
-type Place = Omit<CastleRoom, "template"> & { kind: Kind }
+type Place = Omit<CastleRoom, "template" | "away"> & { kind: Kind }
 type Gap = Readonly<{ from: number; side: Side }>
 
 const templates = (Object.keys(rooms) as RoomName[]).map((name) => ({
@@ -129,7 +131,8 @@ const layOut = (keeper: Keeper): Place[] | null => {
 const furnish = (keeper: Keeper, places: readonly Place[]): CastleRoom[] => {
   const uses = new Map<RoomName, number>()
   const usesOf = (name: RoomName) => uses.get(name) ?? 0
-  return places.map(({ kind, exits, column, row }) => {
+  const away = distancesFrom(places, 0)
+  return places.map(({ kind, exits, column, row }, room) => {
     const fitting = templates.filter(
       (template) =>
         template.kind === kind &&
@@ -143,7 +146,7 @@ const furnish = (keeper: Keeper, places: readonly Place[]): CastleRoom[] => {
       fitting.filter((template) => usesOf(template.name) === least),
     )
     uses.set(name, least + 1)
-    return { template: name, column, row, exits }
+    return { template: name, column, row, exits, away: away[room] }
   })
 }
 

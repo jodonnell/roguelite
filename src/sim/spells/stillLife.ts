@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -10,6 +10,7 @@ import {
   type Conjured,
   foeById,
   foesHere,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -52,7 +53,7 @@ const fly = (run: Run, frame: Conjured): boolean => {
   frame.y += Math.sin(frame.way) * SPEED
   const box = boxOf(frame)
   const foe = foesHere(run).find(
-    (one) => one.safeSteps === 0 && overlaps(box, boxOf(one)),
+    (one) => one.safeSteps === 0 && isMet(one, box),
   )
   if (foe?.isWarded) {
     foe.isWarded = false

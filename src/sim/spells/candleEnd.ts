@@ -1,6 +1,7 @@
 import { boxOf } from "@/src/sim/body"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import {
   awayFrom,
   become,
@@ -39,7 +40,7 @@ const flare = (run: Run, wick: Conjured) => {
   }
   const damage = wick.might * between(LEAST_DAMAGE, MOST_DAMAGE, lackOf(run))
   for (const foe of foesHere(run)) {
-    if (isIn(boxOf(foe))) hurtFoe(run, foe, damage, awayFrom(x, foe.x))
+    if (boxesOf(foe).some(isIn)) hurtFoe(run, foe, damage, awayFrom(x, foe.x))
   }
   for (const shot of run.shots) {
     if (shot.isFriendly || !isIn(boxOf(shot))) continue

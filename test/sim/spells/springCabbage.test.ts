@@ -63,6 +63,8 @@ it("throws a hero that plunges onto it higher than a foe does, and stays", () =>
 it("hurts the boss without lifting it", () => {
   const { run, cabbage } = planted(EMPTY)
   const boss = createFoe("tollcrab", 9, cabbage.x, cabbage.y)
+  // It has long landed.
+  Object.assign(boss, { y: cabbage.y, safeSteps: 0, mood: "rest" })
   boss.moodSteps = -100_000
   const { health, y } = boss
   run.rooms[run.at].foes = [boss]

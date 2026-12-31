@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf } from "@/src/sim/body"
 import type { Hero } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -11,6 +11,7 @@ import {
   foeById,
   foesHere,
   follow,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -47,7 +48,7 @@ const steer = ({ hero }: Run, dart: Conjured, aim: number) => {
 const cut = (run: Run, dart: Conjured) => {
   const box = boxOf(run.hero)
   for (const foe of foesHere(run)) {
-    if (dart.struck.includes(foe.id) || !overlaps(box, boxOf(foe))) continue
+    if (dart.struck.includes(foe.id) || !isMet(foe, box)) continue
     dart.struck.push(foe.id)
     hurtFoe(run, foe, dart.might * CUT, awayFrom(0, Math.cos(dart.way)))
   }

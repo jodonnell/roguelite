@@ -9,6 +9,7 @@ import {
   conjure,
   type Conjured,
   foesHere,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -31,7 +32,7 @@ const TRAMPOLINE = 1.4
 const fling = (run: Run, cabbage: Conjured) => {
   const box = boxOf(cabbage)
   const foe = foesHere(run).find(
-    (one) => one.safeSteps === 0 && overlaps(box, boxOf(one)),
+    (one) => one.safeSteps === 0 && isMet(one, box),
   )
   if (!foe) return false
   tell(run, cabbage, "struck")

@@ -1,8 +1,15 @@
-import { type Body, type Box, createBody, type Direction } from "@/src/sim/body"
+import {
+  type Body,
+  type Box,
+  createBody,
+  type Direction,
+  overlaps,
+} from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { boxesOf } from "@/src/sim/stepFoes"
 import type { SpellName } from "./index"
 
 /** Something that a spell has put into the room, or around the hero. */
@@ -125,6 +132,10 @@ export const become = (thing: Conjured, look: string) => {
 }
 
 export const foesHere = (run: Run): readonly Foe[] => run.rooms[run.at].foes
+
+/** Whether any part of a foe that a blow can meet is in a box. */
+export const isMet = (foe: Foe, box: Box) =>
+  boxesOf(foe).some((part) => overlaps(box, part))
 
 export const foeById = (run: Run, id: number | null): Foe | undefined =>
   foesHere(run).find((foe) => foe.id === id)

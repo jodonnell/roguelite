@@ -1,4 +1,4 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf } from "@/src/sim/body"
 import { swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -7,6 +7,7 @@ import {
   type Conjured,
   foesHere,
   follow,
+  isMet,
   type Spell,
   tell,
 } from "./spell"
@@ -50,7 +51,7 @@ const strikeAgain = (run: Run, echo: Conjured) => {
   const box = { ...boxOf(echo), left, right }
   tell(run, echo, "came")
   for (const foe of foesHere(run)) {
-    if (overlaps(box, boxOf(foe))) hurtFoe(run, foe, echo.might, facing)
+    if (isMet(foe, box)) hurtFoe(run, foe, echo.might, facing)
   }
 }
 
