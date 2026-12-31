@@ -18,7 +18,7 @@ const STEP_IN = 6
 const SAFE_STEPS = 40
 
 const planAt = (run: Run, room: number) =>
-  readPicture(rooms[run.castle.rooms[room].template].picture)
+  readPicture(rooms[run.castle.rooms[room].template])
 
 const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))

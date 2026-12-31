@@ -5,7 +5,7 @@ import type { Screen } from "@/src/sim/rooms/template"
 import { bricks, type Cut, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, type Spans, spansOf } from "./shapes"
-import { createSheet, type Sheet } from "./sheet"
+import { createSheet, type Cutter, type Sheet } from "./sheet"
 import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
@@ -539,6 +539,31 @@ const from =
   (x, y) =>
     cut(x + column * WIDTH, y + row * HEIGHT)
 
+/** What is cut in pixels of the whole room goes where it is seen in this screen. */
+const inScreen = ({ column, row }: Screen, cut: Cutter): Cutter => {
+  const [left, top] = [column * WIDTH, row * HEIGHT]
+  return (points, glass) => {
+    const moved = points.map((value, i) => value - (i % 2 ? top : left))
+    const isSeen = (at: 0 | 1, most: number) => {
+      const along = moved.filter((_, i) => i % 2 === at)
+      return Math.max(...along) > -CELL && Math.min(...along) < most + CELL
+    }
+    if (!isSeen(0, WIDTH) || !isSeen(1, HEIGHT)) return
+    const { light, cut: panes } = glass
+    cut(moved, {
+      ...glass,
+      ...(panes && { cut: (x, y) => panes(x + left, y + top) }),
+      ...(typeof light === "function" && {
+        light: (x: number, y: number) => light(x + left, y + top),
+      }),
+    })
+  }
+}
+const placeIn = ({ column, row }: Screen, { x, y }: Place): Place => ({
+  x: x - column * WIDTH,
+  y: y - row * HEIGHT,
+})
+
 /** Lays out all the glass of a screen. */
 export const cutRoom = (plan: RoomPlan): RoomGlass => {
   const { grid, screen, doors, seed, window, name } = plan
@@ -550,14 +575,10 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
   const hasWindow = character.window !== null
   const picture: Picture = windows[character.window ?? window]
   const found = findWindowPlace(cells, picture, seed)
-  // A character is told in pixels of the room, over all of its screens.
-  const [left, top] = [screen.column * WIDTH, screen.row * HEIGHT]
-  const cut = sheet.cutterAt({ x: -left, y: -top, scale: 1 })
-  const { shine, sun } = character
-  const place = shine ? { ...found, x: shine.x - left } : found
-  const middleY = shine
-    ? shine.y - top
-    : place.y - (picture.height * place.scale) / 2
+  const shine = character.shine && placeIn(screen, character.shine)
+  const place = shine ? { ...found, x: shine.x } : found
+  const middleY = shine?.y ?? place.y - (picture.height * place.scale) / 2
+  const cutOwn = inScreen(screen, sheet.cut)
   /** The wall is lightest around the window. */
   const wallLight = (x: number, y: number) =>
     0.27 +
@@ -588,7 +609,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
     })
   }
   if (hasWindow) cutWindow(sheet, picture, found)
-  character.back?.(cut, seed)
+  character.back?.(cutOwn, seed)
 
   cutDoors(sheet, doors)
   const hasSlabs = character.hasSlabs ?? true
@@ -619,16 +640,17 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
   }
   cutPlatforms(sheet, cells, hasSlabs)
   cutLips(sheet, cells)
-  character.front?.(cut, seed)
+  character.front?.(cutOwn, seed)
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
   const aside = side * (480 + scatter(seed, 4) * 320)
   return {
     sheet,
-    sun: sun
-      ? { x: sun.x - left, y: sun.y - top }
-      : { x: place.x + aside, y: -420 },
+    sun: (character.sun && placeIn(screen, character.sun)) ?? {
+      x: place.x + aside,
+      y: -420,
+    },
     window: { x: place.x, y: middleY },
     lamps,
     chains,

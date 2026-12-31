@@ -87,7 +87,6 @@ export const planOf = (
       willShut ? gridWith(readPicture(picture), []) : grid,
       run.rooms[room],
     ),
-    name: place.template,
     screen,
     doors: (isShut ? [] : doors)
       .filter((door) => isSameScreen(door.screen, screen))
@@ -98,6 +97,7 @@ export const planOf = (
         bottom: bottom - down,
       })),
     seed: seed + room * 17,
+    name: run.castle.rooms[room].template,
     window: room === run.castle.boss ? BOSS_WINDOW : names[at % names.length],
   }
 }

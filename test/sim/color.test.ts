@@ -6,9 +6,9 @@ import { comeInto, newRun, playUntil } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
 
-/** A run that has just come into the first room like this. */
-const inRoom = (isIt: (foes: number) => boolean, color = 0): Run => {
-  const run = newRun({ color })
+/** A run that has just come into the first room like this, in the first castle with one. */
+const inRoom = (isIt: (foes: number) => boolean, color = 0, seed = 1): Run => {
+  const run = newRun({ color, seed })
   const room = run.rooms.findIndex(
     ({ foes }, i) =>
       i !== run.castle.boss &&
@@ -17,6 +17,7 @@ const inRoom = (isIt: (foes: number) => boolean, color = 0): Run => {
       // No more of them come while they fall.
       !foes.some(({ kind }) => kindOf(kind).splitsInto),
   )
+  if (room < 0) return inRoom(isIt, color, seed + 1)
   comeInto(run, room)
   return run
 }

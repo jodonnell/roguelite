@@ -1,6 +1,7 @@
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { chandelier } from "./chandelier"
+import { cheese } from "./cheese"
 import { drawer, stuckDrawer } from "./drawer"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
@@ -26,6 +27,7 @@ export const furniture = {
   bellows,
   boards,
   chandelier,
+  cheese,
   drawer,
   honeyPlug,
   inkNib,

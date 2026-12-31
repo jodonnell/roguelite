@@ -21,6 +21,7 @@ import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
   type Kind,
+  type Picture,
   type Plan,
   readPicture,
   isSameScreen,
@@ -33,7 +34,7 @@ import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 
 /** A room with all of its doors open. */
-const openPlan = (picture: string): Plan => {
+const openPlan = (picture: Picture): Plan => {
   const plan = readPicture(picture)
   return { ...plan, grid: gridWith(plan, plan.doors) }
 }
@@ -152,7 +153,7 @@ const createSearch = (
     trips.set(key, found)
     return found
   }
-  return (from: Spot): Found => {
+  const search = (from: Spot): Found => {
     const reached = new Set<number>()
     const seen = new Set([keyOf(from)])
     const open = [from]
@@ -168,6 +169,24 @@ const createSearch = (
     }
     return { reached, spots }
   }
+  /** The places that a hero can get to from here, but not out of by any door. */
+  const findTraps = (from: Spot): readonly Spot[] => {
+    let left = search(from).spots
+    const leadsOut = new Set<string>()
+    for (let before = Infinity; left.length < before;) {
+      before = left.length
+      left = left.filter((spot) => {
+        const isOut = tripsFrom(spot).some(
+          ({ doors, stop }) =>
+            doors.length > 0 || (stop && leadsOut.has(keyOf(stop))),
+        )
+        if (isOut) leadsOut.add(keyOf(spot))
+        return !isOut
+      })
+    }
+    return left
+  }
+  return { search, findTraps }
 }
 
 /** The room as it is while all of its leaves are gone. */
@@ -202,23 +221,27 @@ const entrances = (name: string, plan: Plan, by: number) =>
     return { hero: run.hero, foes: run.rooms[room].foes }
   })
 
+/** A large room takes a few seconds to go through, and more on a busy computer. */
+const SLOW_TEST = { timeout: 30_000 }
+
 /**
  * Tests all rooms of these kinds. It takes a while, so the halls have a file of
  * their own, and the two run at once.
  */
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
-  describe.each(templates)("the room %s", (name, template) => {
-    const plan = openPlan(template.picture)
+  describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
+    const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
-    const search = createSearch(plan, furniture)
-    const bareSearch = has("leaf") ? createSearch(bare, furniture) : search
-    const inSpikes = has("spikes")
+    const whole = createSearch(plan, furniture)
+    const torn = has("leaf") ? createSearch(bare, furniture) : whole
+    const { search } = whole
+    const { findTraps } = has("spikes")
       ? createSearch(bare, furniture, false)
-      : bareSearch
+      : torn
 
     it("fills whole screens, three each way at most", () => {
       const rows = template.picture.trim().split("\n")
@@ -251,7 +274,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
 
     it.each([
       ["with", search],
-      ["without", bareSearch],
+      ["without", torn.search],
     ])("has every door in reach of a basic jump %s its leaves", (_, now) => {
       const doors = doorsOf(plan)
       for (const door of doors) {
@@ -276,11 +299,8 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has a way out of every place that a hero can fall into", () => {
-      for (const spot of inSpikes(standAt(bare, 0)).spots) {
-        const { reached } = inSpikes(spot)
-        const { x, y } = spot
-        expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
-      }
+      const places = findTraps(standAt(bare, 0))
+      expect(places.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
     })
 
     it("has ground under all that stands in it, and not a leaf", () => {
@@ -330,7 +350,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("is closed all round when its doors are walled up", () => {
-      const { grid } = createRoom(readPicture(template.picture), [], 0)
+      const { grid } = createRoom(readPicture(template), [], 0)
       for (const { column, row } of plan.screens) {
         const isPart = (right: number, down: number) =>
           plan.screens.some((one) =>
