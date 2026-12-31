@@ -163,5 +163,14 @@ export const piecesAround = (run: Run, far: number): Piece[] => {
       if (!found.has(key)) found.set(key, { piece: next, away: away + 1 })
     }
   }
-  return [...found.values()].map(({ piece }) => piece)
+  const pieces = [...found.values()].map(({ piece }) => piece)
+  return [...pieces, ...hiddenFrom(run)]
 }
+
+/** What is behind a wall of this room that may give way at any moment. */
+const hiddenFrom = ({ secrets, at, castle }: Run): Piece[] =>
+  secrets.laid.flatMap(({ room, way, isSolved }) => {
+    if (room !== at || !way || isSolved) return []
+    const { doors } = planned(rooms[castle.rooms[way.to].template])
+    return [{ room: way.to, screen: doors[way.by].screen }]
+  })

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { secrets } from "@/src/sim/secrets"
+import { rooms } from "@/src/sim/rooms"
 import { SECRETS } from "@/src/sim/secrets/lay"
 import { SECRET_NAMES } from "@/src/sim/secrets/names"
 import {
@@ -58,6 +59,20 @@ describe("the secrets of a castle", () => {
       const { laid } = newRun({ seed, panes: allBut("inTurn") }).secrets
       if (laid.some(({ kind }) => kind === "inTurn"))
         expect(laid[0].kind).toBe("inTurn")
+    }
+  })
+
+  it("don't show on the map: nothing leads to a room behind a room", () => {
+    for (const seed of SEEDS) {
+      const { castle } = newRun({ seed, panes: allBut("roomBehind") })
+      const hidden = castle.rooms.findIndex(
+        ({ template }) => rooms[template].kind === "hidden",
+      )
+      const leads = castle.rooms.flatMap(({ exits }) =>
+        exits.map(({ to }) => to),
+      )
+      expect(leads).not.toContain(hidden)
+      expect(castle.rooms[hidden]?.exits ?? []).toEqual([])
     }
   })
 

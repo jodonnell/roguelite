@@ -28,7 +28,6 @@ export const roomBehind: SecretKind = {
     const by = plan.doors.findIndex((one) => one.side !== side)
     const to = run.castle.rooms.length
     const { away } = run.castle.rooms[room]
-    // Its own door is open from the start, and nobody gets to it.
     run.castle = {
       ...run.castle,
       rooms: [
@@ -37,13 +36,16 @@ export const roomBehind: SecretKind = {
           template: HIDDEN,
           column,
           row,
-          exits: [{ door: by, to: room, by: door }],
+          exits: [],
           away: away + 1,
         },
       ],
     }
     const { furniture } = templates[HIDDEN]
     const hidden = createRoom(plan, [plan.doors[by]], 1, furniture)
+    // It is painted with its door open, but has none that anybody could know of.
+    hidden.painted = { grid: hidden.grid, doors: hidden.doors }
+    hidden.doors = []
     run.rooms.push(hidden)
     const [window] = hidden.pieces
     const face = faceOf(run, room, door)

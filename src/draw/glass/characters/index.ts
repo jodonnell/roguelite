@@ -27,6 +27,7 @@ import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
+import { stillKitchen } from "./stillKitchen"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -57,4 +58,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   ribbonShelves,
   scullery,
   spikeWell,
+  stillKitchen,
 }

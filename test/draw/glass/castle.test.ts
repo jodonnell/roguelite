@@ -10,6 +10,7 @@ import { createLegacy } from "@/src/sim/legacy"
 import { SCREEN_WIDTH } from "@/src/sim/grid"
 import { enterRoom } from "@/src/sim/doors"
 import { startRun } from "@/src/sim/run"
+import { openWay } from "@/src/sim/secrets/open"
 
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
 
@@ -26,6 +27,8 @@ test("a room is painted ahead just as it is when the hero is in it", () => {
       keyOf(planOf(run, seed, { room, screen })),
     )
   const ahead = run.rooms.map((_, room) => keysOf(room))
+  // A room behind a wall has no door before the wall gives way.
+  for (const laid of run.secrets.laid) openWay(run, laid)
   run.castle.rooms.forEach(({ exits }, room) => {
     enterRoom(run, room, exits[0].door)
     expect(keysOf(room)).toEqual(ahead[room])

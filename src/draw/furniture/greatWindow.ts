@@ -4,7 +4,7 @@ import { opalLight } from "../secrets/opal"
 import type { FurnitureLook } from "./figure"
 
 /** How far over the floor its lowest pane is. */
-const SILL = 66
+const SILL = 112
 
 /** The window by which the family left, in the only room that stayed where it was. */
 export const greatWindow: FurnitureLook = {

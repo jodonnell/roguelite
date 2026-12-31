@@ -66,8 +66,6 @@ export const openWay = (run: Run, { room, way }: Laid) => {
   ]
   for (const side of sides) {
     const { exits } = run.castle.rooms[side.room]
-    // The room behind a room knows its own way out from the start.
-    if (exits.some((exit) => exit.door === side.exit.door)) continue
     openDoor(run, side.room, side.exit.door)
     exits.push(side.exit)
   }
