@@ -428,7 +428,8 @@ export const createUpgradesPage = (
       if (game.screen.name === "upgrades") screen = game.screen
       if (!screen) return
       if (pointed) {
-        pointed.seconds += seconds
+        // One slow picture alone is no reason.
+        pointed.seconds += Math.min(seconds, POINTING_SECONDS / 3)
         if (pointed.seconds >= POINTING_SECONDS) {
           hands.choose(pointed.choice)
           pointed = null
