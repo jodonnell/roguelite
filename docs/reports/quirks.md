@@ -1,0 +1,91 @@
+# Quirks
+
+Sixteen new quirks, on top of six (there were six, not seven). All sixteen are seen on the hero or in the room. An heir of a family
+of five or more can have two. Each heir has a line of its own, and the storyteller has about 200 of them.
+
+Pictures are in `docs/shots/quirks/`: `all.jpg` has most of them close up, `stage.jpg` and `flowers.jpg` are rooms, `heirs.jpg` is
+the choice of an heir, and `quirks.mp4` shows six pieces of fights, played by a bot.
+
+| Quirk                  | Good                                                   | Bad                                     |
+| ---------------------- | ------------------------------------------------------ | --------------------------------------- |
+| Takes It for a Play    | an audience claps for fast fights and throws coins     | booed when hit, less health             |
+| Well-Mannered          | bows to each foe that falls, safe meanwhile, more gold | can do nothing else while it bows       |
+| Followed by a Goose    | it bites ankles                                        | it eats the cake                        |
+| Late Shadow            | the shadow strikes 42 steps later, where the hero was  | less health                             |
+| Own Weather            | a cloud puts out fires, and strikes back with a bolt   | less health                             |
+| Mighty Sneeze          | blows foes away, more gold                             | comes when it likes, after two warnings |
+| Gifted Napper          | heals when it stands still, so much per room           | takes a moment to wake up               |
+| Magnetic               | coins fly to it, some out of the walls                 | shots do, too                           |
+| Green Fingers          | flowers grow where foes fall, and heal                 | hits less hard                          |
+| Great-Aunt Comes Along | helps it up once, and comments on everything           | takes a fifth of the gold               |
+| Fond of Hats           | a hat of each foe, stacked: the taller, the more gold  | all fall off when hit                   |
+| Hears a Waltz          | a blow on three is nearly worth two                    | the others are weaker                   |
+| Goes by Clockwork      | faster and stronger while it is wound up               | weaker when it runs down                |
+| Always Knocks          | foes in a new room stop and wonder                     | hits a little less hard                 |
+| Talks with Jars        | stand by a jar, and it gives twice as much             | takes time                              |
+| Exaggerates            | throws foes farther, more gold                         | less health, and the numbers are lies   |
+
+**The family:** about half of the heirs take after somebody before them, by name and by hero or quirk. No first name of the last
+twenty comes again. The line about an heir is made from its hero, its quirk and what the last one did. It takes the place of the
+hero's description on the card once the family has played that hero.
+
+## What was measured
+
+- **No quirk makes a run impossible.** A bot that can't die and hits five times as hard went from the first room past the boss with
+  each quirk and five heroes (110 castles), and with all 231 pairs (one castle each). It won all of them. Eleven pairs, with every
+  quirk in one of them, are played in the tests, which takes about 15 seconds.
+- **Balance:** the bot at "decent" played 416 runs with upgrades for 900 gold, about 19 for each quirk. Most brought 530 to 850
+  gold. The great-aunt is the poorest and wins the most (17%), hats are the richest. With so few runs, small differences mean nothing.
+  Clockwork and Exaggerates were weak and got a little more after that: **this was not measured again.** Nor was any quirk
+  measured with found weapons.
+- **How heroes feel is held fast:** no quirk changes speed, reach or the times of a swing in the stats, and with all but the
+  clockwork the first steps, a jump and a blow are the same to the pixel. The numbers of the approved weapons are untouched.
+
+## Chosen
+
+- A bad side is always paid for with gold, health or a trick, and never with a worse jump: jumps decide whether a room can be passed.
+- What quirks do to foes (goose, shadow, cloud) is weak, and doesn't break off an attack. The fight stays the hero's.
+- The audience sits below the floor, and nobody sits before a way down.
+- The clockwork does change how fast a hero runs. It is the one exception, and it is only ever faster than plain.
+
+## Weak
+
+- No person has played it. Everything here comes from bots and pictures.
+- Always Knocks is the quietest of them: after the first second of a room there is nothing left of it.
+- A tuft of grass is hard to see until it flowers.
+- Pairs were all played by the bot, but only a few were looked at. Hats and the waltz's bells crowd each other over a tall hero.
+- The tales come from parts, so that after some thirty heirs one knows the parts.
+- Long quirk names and three lines of a tale fill the card to the edge.
+
+## For a person to judge
+
+- Is the bow funny the tenth time, or in the way? Its length is one number in `wellMannered.ts`.
+- Does the sneeze feel like a joke or like a punishment?
+- Does the great-aunt talk too much?
+- Is the shadow told apart from a foe at a glance, in a full room?
+
+## Changed outside of this job
+
+- `run.ts`, `hurt.ts`, `strike.ts`, `state.ts`, `events.ts`: a place for what quirks remember (`odd`), a second hook after each step
+  (`react`), and a factor for blows and for running, which is 1 without a quirk. `forceOf` is taken out of `swingDamage`.
+- `heirs.ts`, `legacy.ts`: `second` and `tale` of an heir.
+- `figure.ts`, `look.ts`, `moves.ts`, `hero.ts`, `view.ts`: the poses of quirks, and where the top of the head and the back are.
+- `effects.ts`: words in place of numbers for Exaggerates. `flying.ts`: a type.
+- `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
+- `own.test.ts`: its heir has a quirk that does nothing, as the one it drew before by chance now changes blows.
+- `tester/watch.ts`: knows which quirks bring gold and health of their own.
+- Huffkin and Dame Treble got hats and lines. A new foe needs both: the types ask for it.
+
+## Sounds to make
+
+All have a plain sound in `src/sound/quirks.ts`.
+
+- **Audience:** small gloved hands in a wooden hall, more of them the better it goes. The boo is low and sorry, not angry.
+- **Bow:** cloth, and a polite hum. **Knock:** two knuckles on oak. **Jar talk:** three notes, and the answer from inside the jar.
+- **Goose:** one short, offended honk. Eating cake: a gulp, then quiet.
+- **Shadow:** the hero's own blow, heard through a wall. **Cloud:** a hiss for fires, a very small thunder.
+- **Sneeze:** two breaths in that climb, a pause, then all of it at once, with an echo in the room.
+- **Nap:** a purring snore, and a start on waking. **Clockwork:** ticking that slows down, and a last tock.
+- **Flowers:** a cork out of a tiny bottle, and two soft notes when picked. **Hats:** a pat, higher for each. All lost: a clatter.
+- **Great-aunt:** a glass harmonica when she helps it up. She mutters, and never in words.
+- **Waltz:** low, high, HIGH. The third should be a pleasure to hit on.
