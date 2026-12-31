@@ -6,7 +6,7 @@ export const miller: HeroKind = {
   blurb: "Swings a millstone on a stick. Slow, heavy and hard to fell.",
   stats: {
     ...PLAIN_STATS,
-    health: 150,
+    health: 130,
     speed: 7.8,
     weight: 1.8,
     damage: 20,
@@ -18,4 +18,9 @@ export const miller: HeroKind = {
     active: 6,
     recovery: 14,
   },
+  weapon: {
+    name: "Millstone",
+    blurb: "It takes a while. Then it takes the wall as well.",
+  },
+  hand: { strength: 1.65, tempo: 1.45, arm: 1.05 },
 }

@@ -6,7 +6,7 @@ export const magpie: HeroKind = {
   blurb: "Two hooked knives and quick feet. Finds more gold than others.",
   stats: {
     ...PLAIN_STATS,
-    health: 75,
+    health: 115,
     speed: 11.5,
     weight: 0.8,
     damage: 5,
@@ -20,4 +20,9 @@ export const magpie: HeroKind = {
     active: 6,
     recovery: 5,
   },
+  weapon: {
+    name: "Two Knives",
+    blurb: "One for each hand, and both are quick.",
+  },
+  hand: { strength: 0.65, tempo: 0.6, arm: 1 },
 }

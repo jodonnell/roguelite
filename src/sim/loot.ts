@@ -1,4 +1,5 @@
 import { type Body, createBody, moveBody } from "./body"
+import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import type { Run } from "./state"
 
@@ -55,9 +56,20 @@ export const scatterGold = (run: Run, total: number, x: number, y: number) => {
   }
 }
 
-/** Spills what a foe or a jar has in it, or as much of it as this hero finds. */
+/**
+ * Spills what a foe or a jar has in it, or as much of it as this hero finds. There
+ * is more of it the further the room is from the start.
+ */
 export const spillGold = (run: Run, gold: number, x: number, y: number) =>
-  scatterGold(run, Math.max(1, Math.round(gold * run.stats.goldShare)), x, y)
+  scatterGold(
+    run,
+    Math.max(
+      1,
+      Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches),
+    ),
+    x,
+    y,
+  )
 
 /** Spills a part of the gold that the hero has on it. */
 export const dropGold = (run: Run, part: number) => {
@@ -75,6 +87,15 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   if (look === "coin") run.gold += value
   else hero.health = Math.min(stats.health, hero.health + value)
   run.events.push({ type: look, x, y, value })
+}
+
+/** Keeps loot from rolling out of an open door. */
+const keepInside = (loot: Loot, grid: Grid) => {
+  const half = loot.width / 2
+  const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
+  if (x === loot.x) return
+  loot.x = x
+  loot.vx *= -BOUNCINESS
 }
 
 export const stepLoot = (run: Run) => {
@@ -99,6 +120,7 @@ export const stepLoot = (run: Run) => {
     loot.vy += GRAVITY
     const { vy } = loot
     moveBody(loot, room.grid)
+    keepInside(loot, room.grid)
     if (loot.isGrounded) {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS

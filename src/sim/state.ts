@@ -9,7 +9,10 @@ import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
+import type { Stand } from "./stands"
 import type { Stats } from "./stats"
+import type { Levels } from "./upgrades"
+import type { WeaponName } from "./weapons"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -26,9 +29,12 @@ export type Room = {
   /** How many foes held it at first, and where those that fell did. */
   lostFoes: number
   fallen: { x: number; y: number }[]
+  /** How much gold there is in all that falls or breaks here: 1 is the least. */
+  riches: number
   foes: Foe[]
   props: Prop[]
   loot: Loot[]
+  stands: Stand[]
 }
 
 /** One heir's way through one castle. Each step changes it in place. */
@@ -38,6 +44,8 @@ export type Run = {
   /** For how many steps it has gone on. */
   step: number
   heir: Heir
+  /** What was bought before it, which goes for every weapon. */
+  levels: Levels
   stats: Stats
   castle: Castle
   /** One for each room of the castle. */
@@ -46,6 +54,10 @@ export type Run = {
   at: number
   enteredBy: Side | null
   hero: Hero
+  /** What it has found and holds now, or null for what it set out with. */
+  weapon: WeaponName | null
+  /** Those that this castle has not offered yet. */
+  unfound: readonly WeaponName[]
   shots: Shot[]
   /** The gold it has picked up. */
   gold: number

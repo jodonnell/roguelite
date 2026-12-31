@@ -4,6 +4,10 @@ import { gridWith, type Plan, type Side } from "./rooms/template"
 import type { Room } from "./state"
 import { createFoe, foeByMark } from "./stepFoes"
 
+/** A number that nothing in a room has yet. */
+export const nextIdIn = ({ foes, props }: Room) =>
+  Math.max(-1, ...[...foes, ...props].map(({ id }) => id)) + 1
+
 export const createRoom = (
   plan: Plan,
   open: readonly Side[],
@@ -22,11 +26,13 @@ export const createRoom = (
     startColor,
     lostFoes: foes.length,
     fallen: [],
+    riches: 1,
     foes,
     props: plan.marks.flatMap(({ mark, x, y }, id) => {
       const kind = propByMark(mark)
       return kind ? [{ kind, id, x, y, hits: PROPS[kind].hits }] : []
     }),
     loot: [],
+    stands: [],
   }
 }

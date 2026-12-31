@@ -6,7 +6,7 @@ export const bellguard: HeroKind = {
   blurb: "A bronze bell for a helm, and a big sword. Good at everything.",
   stats: {
     ...PLAIN_STATS,
-    health: 100,
+    health: 110,
     damage: 10,
     reach: 165,
     windup: 5,
@@ -14,4 +14,9 @@ export const bellguard: HeroKind = {
     recovery: 9,
     speed: 9.5,
   },
+  weapon: {
+    name: "Old Sword",
+    blurb: "It has served three bellguards. Long, quick and honest.",
+  },
+  hand: { strength: 1, tempo: 1, arm: 1 },
 }

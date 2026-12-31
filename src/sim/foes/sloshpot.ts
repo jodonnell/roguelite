@@ -19,8 +19,10 @@ export const sloshpot: FoeKind = {
   height: 78,
   health: 20,
   weight: 1.4,
-  touch: 8,
+  touch: 12,
   gold: 10,
+  // Somebody to stand behind.
+  goesWith: ["buttress", "candleback"],
   act(foe, run) {
     const way = wayToHero(foe, run)
     if (foe.isGrounded) foe.vx = 0
@@ -43,7 +45,7 @@ export const sloshpot: FoeKind = {
           launch(run, {
             look: "blot",
             size: 34,
-            damage: 14,
+            damage: 20,
             gravity: BLOT_GRAVITY,
             x: foe.x,
             y,
