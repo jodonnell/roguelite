@@ -56,7 +56,12 @@ const SLOW: Stats = {
 }
 
 type Spot = Readonly<{ x: number; y: number }>
-type Trip = Readonly<{ doors: number[]; stop: Spot | null }>
+/** Where one try leads to, and whether it touches spikes on its way. */
+type Trip = Readonly<{
+  door: number | null
+  stop: Spot | null
+  isPricked: boolean
+}>
 /** What a search went through: where it stood, and what led where. */
 type Found = Readonly<{
   reached: ReadonlySet<number>
@@ -150,10 +155,10 @@ const attempt = (
   plan: Plan,
   from: Spot,
   { way, after, turnAt, keys }: Try,
-  avoidsSpikes: boolean,
 ): Trip => {
   const hero = createHero(from.x, from.y, SLOW)
   hero.isGrounded = true
+  let isPricked = false
   for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
     const input: Input = {
@@ -166,41 +171,48 @@ const attempt = (
     stepHero(hero, SLOW, input, plan.grid, [])
     holdOn(ledges, hero)
     const door = doorPassed(plan.doors, hero)
-    if (door >= 0) return { doors: [door], stop: null }
-    if (avoidsSpikes && touchesSpikes(hero, plan))
-      return { doors: [], stop: null }
+    if (door >= 0) return { door, stop: null, isPricked }
+    isPricked ||= touchesSpikes(hero, plan)
     if (step > turnAt && hero.isGrounded) break
   }
-  return {
-    doors: [],
-    stop: hero.isGrounded ? { x: hero.x, y: hero.y } : null,
-  }
+  const { x, y } = hero
+  return { door: null, stop: hero.isGrounded ? { x, y } : null, isPricked }
 }
+
+// On a slope each place has a height of its own.
+const keyOf = ({ x, y }: Spot) =>
+  `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
+
+/** What was tried already: by the ground, and by the spot on it. */
+type Tried = Map<string, Map<string, readonly Trip[]>>
 
 /**
  * Which doors a hero gets to from a place, by the real movement. With more than one
- * pose of the furniture, it may also ride that from one to another.
+ * pose of the furniture, it may also ride that from one to another. Searches with the
+ * same `tried` try nothing twice.
  */
 const createSearch = (
+  tried: Tried,
   plan: Plan,
   poses: readonly (readonly Ledge[])[],
   avoidsSpikes = true,
 ) => {
-  const trips = new Map<string, Trip[]>()
-  // On a slope each place has a height of its own.
-  const keyOf = ({ x, y }: Spot) =>
-    `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
-  const tripsFrom = (spot: Spot) => {
-    const key = keyOf(spot)
-    const known = trips.get(key)
-    if (known) return known
-    const found = poses.flatMap((ledges) => [
-      ...TRIES.map((what) => attempt(ledges, plan, spot, what, avoidsSpikes)),
-      ...poses.map((to) => ({ doors: [], stop: rideTo(ledges, to, spot) })),
-    ])
-    trips.set(key, found)
-    return found
-  }
+  const grounds = poses.map((ledges) => {
+    const key = JSON.stringify([plan.grid, ledges])
+    const known = tried.get(key) ?? new Map<string, readonly Trip[]>()
+    tried.set(key, known)
+    return { ledges, known }
+  })
+  const triesFrom = (spot: Spot) =>
+    grounds.flatMap(({ ledges, known }) => {
+      const key = keyOf(spot)
+      const trips =
+        known.get(key) ?? TRIES.map((what) => attempt(ledges, plan, spot, what))
+      known.set(key, trips)
+      return trips.filter(({ isPricked }) => !(avoidsSpikes && isPricked))
+    })
+  const ridesFrom = (spot: Spot) =>
+    poses.flatMap((from) => poses.map((to) => rideTo(from, to, spot)))
   return (from: Spot): Found => {
     const reached = new Set<number>()
     const seen = new Set([keyOf(from)])
@@ -212,9 +224,14 @@ const createSearch = (
     for (let spot = open.pop(); spot; spot = open.pop()) {
       spots.push(spot)
       const key = keyOf(spot)
-      for (const { doors, stop } of tripsFrom(spot)) {
-        for (const door of doors) reached.add(door)
-        if (doors.length > 0) out.push(key)
+      const trips = triesFrom(spot)
+      for (const { door } of trips) {
+        if (door === null) continue
+        reached.add(door)
+        out.push(key)
+      }
+      const stops = [...trips.map(({ stop }) => stop), ...ridesFrom(spot)]
+      for (const stop of stops) {
         if (!stop) continue
         const to = keyOf(stop)
         const known = before.get(to)
@@ -281,19 +298,21 @@ export const testRooms = (file: number) => {
   const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
   describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
     const plan = openPlan(template)
-    // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
     const poses = restingIn(plan, furniture)
     const [atRest, ...others] = poses
-    const search = createSearch(plan, [atRest])
-    const bareSearch = has("leaf") ? createSearch(bare, [atRest]) : search
-    const playing = others.length ? createSearch(plan, poses) : search
+    const tried: Tried = new Map()
+    const search = createSearch(tried, plan, [atRest])
+    const bareSearch = has("leaf")
+      ? createSearch(tried, bare, [atRest])
+      : search
+    const playing = others.length ? createSearch(tried, plan, poses) : search
     const inSpikes = has("spikes")
-      ? createSearch(bare, poses, false)
+      ? createSearch(tried, bare, poses, false)
       : others.length
-        ? createSearch(bare, poses)
+        ? createSearch(tried, bare, poses)
         : bareSearch
 
     it("fills whole screens, three each way at most", () => {
@@ -330,7 +349,7 @@ export const testRooms = (file: number) => {
       { how: "without its leaves", now: bareSearch },
       ...others.map((pose) => ({
         how: "after somebody played with it",
-        now: createSearch(bare, [pose]),
+        now: createSearch(tried, bare, [pose]),
       })),
     ])("has every door in reach of a basic jump $how", ({ now }) => {
       const doors = doorsOf(plan)
@@ -359,7 +378,7 @@ export const testRooms = (file: number) => {
 
     it.runIf(furniture)("has them in reach after all in it was struck", () => {
       const { now, poses: left } = struckIn(plan, furniture)
-      const after = createSearch(now, left)
+      const after = createSearch(tried, now, left)
       expectPropsInReach(after(standAt(now, 0)).spots)
     })
 
