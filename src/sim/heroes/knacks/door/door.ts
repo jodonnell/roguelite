@@ -8,12 +8,6 @@ export type Place = Readonly<{ x: number; y: number }>
 /** What a hero is otherwise at while the door is out of his hands. */
 export type Lent = Pick<
   Stats,
-  | "damage"
-  | "push"
-  | "reach"
-  | "windup"
-  | "active"
-  | "recovery"
   | "speed"
   | "weight"
   | "dashes"
@@ -31,13 +25,15 @@ export type Door = {
   y: number
   /** For how many steps it has stood there. */
   age: number
-  /** How far it is wound up: once for each blow of the key that landed. */
+  /** How far it is wound up: once for each slam that landed. */
   turns: number
   /** Steps until it can be turned again. */
   turnRest: number
+  /** He has called it: for how many steps, and whom it has hit. */
+  slam: { steps: number; struck: number[] } | null
   /** The weapon he has found, with which this was so. */
   weapon: WeaponName | null
-  /** What its bearer was with it, and what he is with the key. */
+  /** What its bearer was with it, and what he is without. */
   before: Lent
   since: Lent
 }

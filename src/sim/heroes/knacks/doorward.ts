@@ -1,22 +1,22 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import type { Box } from "@/src/sim/body"
 import { startMove } from "@/src/sim/hero"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { hitIn } from "@/src/sim/hits"
-import { hurtFoe } from "@/src/sim/hurt"
 import { type Door, type DoorwardKnack, type Lent, tell } from "./door/door"
 import { canLetIn, guardBack, letIn, letShotsIn, stepGuest } from "./door/letIn"
 import { ride, tryRide } from "./door/ride"
+import { MOST_TURNS, stepSlam, wind } from "./door/slam"
 import type { Knack } from "./knack"
 
 /*
  * With his door he is slow, strong and safe from behind, and shows whoever comes in
- * the way out. When he has set it down he is quick and bare, with only its key: that
- * winds it up from afar, and he comes out of it again from wherever he is.
+ * the way out. When he has set it down he is quick and bare, and has only its key: with
+ * that he slams it from afar, which winds it up, and he comes out of it again from
+ * wherever he is.
  */
 
-export const MOST_TURNS = 5
 /** Until the door can be used again: a press isn't to do both. */
 const DOOR_REST = 10
 /** After a burst the hinges need longer. */
@@ -28,11 +28,6 @@ const HOP = 9
 const DOOR_HALF = 36
 const DOOR_HEIGHT = 128
 
-/** So fast it has to come to be thrown back by the door. */
-const SLAM_SPEED = 2
-const SLAM_DAMAGE = 0.6
-const SLAM_PUSH = 1.4
-
 const BURST_REACH = 130
 const REACH_PER_TURN = 18
 /** What it does unwound, and what each turn adds, as parts of its damage. */
@@ -43,10 +38,7 @@ const BURST_BELOW = 30
 
 /** By how much he is quicker without it. */
 const LIGHTER = 1.62
-/** All that comes this soon after a turn belongs to the same blow. */
-const TURN_REST = 9
-
-const withoutDoor = (stats: Stats) => ({
+const withoutDoor = (stats: Stats): Lent => ({
   speed: stats.speed * LIGHTER,
   weight: stats.weight / 2,
   dashes: stats.dashes + 1,
@@ -57,23 +49,7 @@ const withoutDoor = (stats: Stats) => ({
   steadiness: 0,
 })
 
-const withKey = (stats: Stats): Lent => ({
-  damage: stats.damage * 0.34,
-  push: stats.push * 0.7,
-  reach: stats.reach * 0.86,
-  windup: Math.max(1, Math.round(stats.windup * 0.3)),
-  active: stats.active,
-  recovery: Math.round(stats.recovery * 0.34),
-  ...withoutDoor(stats),
-})
-
 const NAMES = [
-  "damage",
-  "push",
-  "reach",
-  "windup",
-  "active",
-  "recovery",
   "speed",
   "weight",
   "dashes",
@@ -85,16 +61,9 @@ const NAMES = [
 ] as const
 
 const lentOf = (stats: Stats): Lent => {
-  const { damage, push, reach, windup, active, recovery } = stats
   const { speed, weight, dashes } = stats
   const { jumpSpeed, airControl, gravity, dashRest, steadiness } = stats
   return {
-    damage,
-    push,
-    reach,
-    windup,
-    active,
-    recovery,
     speed,
     weight,
     dashes,
@@ -106,20 +75,21 @@ const lentOf = (stats: Stats): Lent => {
   }
 }
 
-/** What he is without the door. A weapon that he found stays as it is. */
+/** What he is without the door. How he strikes stays as it is. */
 const lend = ({
   stats,
   weapon,
 }: Run): Pick<Door, "before" | "since" | "weapon"> => {
   const before = lentOf(stats)
-  const since = weapon ? { ...before, ...withoutDoor(stats) } : withKey(stats)
+  const since = withoutDoor(stats)
   Object.assign(stats, since)
   return { before, since, weapon }
 }
 
 const setDown = (state: DoorwardKnack, run: Run) => {
   const { x, y } = run.hero
-  state.door = { x, y, age: 0, turns: 0, turnRest: 0, ...lend(run) }
+  const bare = { age: 0, turns: 0, turnRest: 0, slam: null }
+  state.door = { x, y, ...bare, ...lend(run) }
   tell(run, "set down", 0, run.hero)
 }
 
@@ -168,36 +138,6 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
   })
 }
 
-const wind = (run: Run, door: Door) => {
-  if (door.turns === MOST_TURNS) return
-  door.turns += 1
-  door.turnRest = TURN_REST
-  tell(run, `turn ${door.turns}`, 0, door)
-}
-
-/** Whoever is thrown against it is thrown back again, and winds it up. */
-const slam = (run: Run, door: Door) => {
-  const box: Box = {
-    left: door.x - DOOR_HALF,
-    right: door.x + DOOR_HALF,
-    top: door.y - DOOR_HEIGHT,
-    bottom: door.y,
-  }
-  const foe = run.rooms[run.at].foes.find(
-    (one) =>
-      one.stunSteps > 0 &&
-      (door.x - one.x) * one.vx > 0 &&
-      Math.abs(one.vx) > SLAM_SPEED &&
-      overlaps(box, boxOf(one)),
-  )
-  if (!foe) return
-  const damage = run.stats.doorDamage * SLAM_DAMAGE
-  const back = foe.vx > 0 ? -1 : 1
-  hurtFoe(run, foe, damage, back, { kind: "knack", push: SLAM_PUSH })
-  tell(run, "slam", 0.15, door)
-  if (door.turnRest === 0) wind(run, door)
-}
-
 export const doorward: Knack<DoorwardKnack> = {
   create: () => ({
     of: "doorward",
@@ -235,13 +175,13 @@ export const doorward: Knack<DoorwardKnack> = {
       blow.direction = run.hero.facing > 0 ? -1 : 1
   },
 
-  // Each blow of the key that lands winds up the door, wherever it is.
+  // Each blow of a weapon that he found winds up the door too, wherever it is.
   hit(state, run, blow) {
     const { kind } = blow
     const { door } = state
     if (canLetIn(state, run, blow)) letIn(state, run, blow.foe)
     if (!door || kind === "find" || kind === "knack") return
-    if (door.turnRest === 0) wind(run, door)
+    wind(run, door)
   },
 
   takes: guardBack,
@@ -258,7 +198,7 @@ export const doorward: Knack<DoorwardKnack> = {
     const { door } = state
     stepGuest(state, run)
     if (!door) return
-    slam(run, door)
+    stepSlam(run, door)
     const { x, y } = door
     const count = run.shots.length
     cutShots(run, {

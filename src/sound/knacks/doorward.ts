@@ -1,4 +1,4 @@
-import { MOST_TURNS } from "@/src/sim/heroes/knacks/doorward"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/door/slam"
 import { tinkle } from "../glass"
 import { later, noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
@@ -76,9 +76,17 @@ export const doorward: KnackSounds = {
     wood(synth, vary(120), 0.5, 0.14)
     wood(later(synth, 0.07), vary(170), 0.2, 0.06)
   },
+  // Old hinges, higher and higher: get away from there.
+  creak(synth) {
+    const hinge = { type: "sawtooth", loud: 0.12, cutoff: 1700 } as const
+    tone(synth, { ...hinge, from: 190, to: 330, length: 0.13 })
+    const more = { after: 0.12, length: 0.13 }
+    tone(synth, { ...hinge, from: 300, to: 620, ...more })
+  },
   slam(synth) {
-    wood(synth, vary(140), 0.45, 0.12)
-    const rattle = { after: 0.06, length: 0.05, loud: 0.12, cutoff: 2000 }
+    wood(synth, vary(96), 0.6, 0.2)
+    noise(synth, { from: 1800, to: 300, length: 0.16, loud: 0.3 })
+    const rattle = { after: 0.07, length: 0.05, loud: 0.12, cutoff: 2000 }
     tone(synth, { type: "square", from: 480, to: 360, ...rattle })
   },
   sledge(synth) {
