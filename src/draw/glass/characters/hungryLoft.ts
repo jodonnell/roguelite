@@ -218,12 +218,13 @@ export const hungryLoft: Character = {
         lead: 7,
       })
       beam(cut, [x(33), 8.2, x(4.8), -0.7], 0.5, { ...BEAM, light: 0.46 })
-      for (let i = 1; i < 10; i += 1) {
-        const edge = x(32 - i * 3)
-        const y = roofAt(way < 0 ? edge + 0.5 : edge - 0.5)
-        if (y < 2) continue
-        const left = Math.min(edge, edge - way * 3)
-        board(cut, [left, y - 0.3, 3, 0.3], { ...BEAM, light: 0.5 })
+      // A lath along each stretch of the roof
+      for (let edge = 3; edge < 27; edge += 3) {
+        const [here, y] = [32 - way * (32 - edge), roofAt(edge + 0.5)]
+        const [bend, end] = [here + way * 2, here + way * 3]
+        const under = [here, y + 1, bend, y, end, y]
+        const over = [end, y - 0.3, bend, y - 0.3, here, y + 0.7]
+        cut(cells([...under, ...over]), { ...BEAM, light: 0.5 })
       }
     }
     // The floor of the mouse is the giant's skirting board.
