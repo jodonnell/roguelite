@@ -667,7 +667,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   let sinceHurt = 1000
   let sinceTurn = 1000
   let sinceKnack = 1000
-  let facing = 0
+  /** Which way it is seen to look. */
+  let facing = 1
+  let hasLooked = false
   /** What he was up to in the last step. */
   let doing = ""
   /** Which blow the last streak belongs to. */
@@ -701,7 +703,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     const { hero } = run
     const { x, y } = placeOf(hero, alpha)
     const frame = mixPose(was, now, alpha)
-    parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
+    parts.pose(frame, drag.at(alpha), facing, isStopped(run))
     parts.view.position.set(x, y + frame.y * scale)
     const place = (along: number): PointData => {
       const { x: left, y: top } = view.toLocal(
@@ -734,6 +736,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       // The witch's staff only hits whoever she pushes. All else is thrown light.
       const isCasting = run.stats.ownAttack === "foxglove"
       if (isCasting && run.hero.struck.length === 0) return
+      // A kick is no matter of the weapon.
+      if (moves.isTurned?.(run)) return
       if (isNew) streaks.begin(glass.isThrust ? thrustLook : bladeLook)
       streakOf = name
       const isFar = cutting.cut % 2 === 1 && glass.farWeapon !== undefined
@@ -809,13 +813,15 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     stride +=
       ((hero.isGrounded ? hero.vx * hero.facing : 0) / moves.stride) * 6.283
     was = now
-    if (facing !== hero.facing) {
-      if (facing) {
+    const way = moves.isTurned?.(run) ? -hero.facing : hero.facing
+    if (facing !== way) {
+      if (hasLooked) {
         drag.mirror()
         sinceTurn = 0
         was = { ...was, wide: TURNING_WIDTH }
       }
-      facing = hero.facing
+      facing = way
+      hasLooked = true
     }
     if (run.ending !== "fallen") {
       drag.step({
@@ -884,7 +890,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const frame = mixPose(was, now, alpha)
       const slant = mix(wasSlant, slantNow, alpha)
       frame.lean += slant * hero.facing * LEANING
-      parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run), slant)
+      parts.pose(frame, drag.at(alpha), facing, isStopped(run), slant)
       parts.cover.visible = glass.cover?.isShown(run) ?? false
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)

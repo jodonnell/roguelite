@@ -11,8 +11,8 @@ import type { Knack } from "./knack"
  * The speed of the war horse is all its strength. It is slow at first, gets faster
  * for as long as it runs one way, and slides on when it should stop. At a gallop its
  * lance rides down all that is in its way, without a button, and no hit stops it.
- * At a stand it only shoves with it, to make room for a run-up. A horseshoe saves it one,
- * and each foe on the lance gives one back.
+ * At a stand it only has its hooves, and a kick throws it into a run-up. A horseshoe
+ * saves it one, and each foe on the lance gives one back.
  */
 
 export type WarhorseKnack = {
@@ -28,8 +28,6 @@ export type WarhorseKnack = {
   /** Steps that it has run the same way without a stop. */
   runUp: number
   shoes: number
-  /** Blows from a stand that landed since they last won it one. */
-  luck: number
   /** Foes on the lance, one after the other, without having lost the gallop. */
   row: number
   /** Steps for which it runs on by itself, whatever is held. */
@@ -47,6 +45,8 @@ export type WarhorseKnack = {
   health: number
   /** The number of the swing that has a whole gallop in it. */
   heavySwing: number
+  /** The number of the swing in which its hooves have met a foe. */
+  kicked: number
 }
 
 export const RUN_UP_STEPS = 44
@@ -63,15 +63,11 @@ const ROW_PACE = 0.16
 const FULL_TILT = 2
 
 export const MOST_SHOES = 3
-/** So many blows from a stand win it a horseshoe. */
-export const LUCKY = 2
 /** What it loses of its speed in a step, against its will and with it. */
 const STOPPING = 0.75
 const TURNING = 1.1
 
 const SHY_STEPS = 11
-/** As it hops back it kicks at what is before it. */
-const KICK = { until: 5, reach: 135, high: 120, damage: 1.5, push: 1.2 }
 const SHY_SPEED = 15
 const SHY_UP = 8
 
@@ -85,12 +81,12 @@ const STUMBLE_SPEED = 8
 const STUMBLE_UP = 7
 
 /** What the lance takes at a gallop, as a part of a blow. */
-const RIDE_DAMAGE = 5
+export const RIDE_DAMAGE = 4
 const RIDE_PUSH = 1.5
 /** The same of a swing that has a whole gallop in it. */
-const JOUST_DAMAGE = 6.5
+export const JOUST_DAMAGE = 5.4
 /** What is left of a hit at a gallop. */
-const HARDENED = 0.4
+export const HARDENED = 0.4
 const RIDE_UP = 13
 /** So high above the ground is the lance, from its top to its bottom. */
 const LANCE_TOP = 118
@@ -186,24 +182,12 @@ const useShoe = (state: WarhorseKnack, run: Run) => {
   tell(run, "rear", 0.1)
 }
 
-const lanceOf = ({ x, y, facing }: Hero, reach: number): Box => ({
+export const lanceOf = ({ x, y, facing }: Hero, reach: number): Box => ({
   left: Math.min(x, x + facing * reach),
   right: Math.max(x, x + facing * reach),
   top: y - LANCE_TOP,
   bottom: y - LANCE_BOTTOM,
 })
-
-const kick = (state: WarhorseKnack, run: Run) => {
-  const { hero } = run
-  const { reach, high, damage, push } = KICK
-  const box = { ...lanceOf(hero, reach), top: hero.y - high, bottom: hero.y }
-  const own = ownStats(run)
-  hitIn(run, box, () => own.damage * damage, {
-    kind: "knack",
-    pushTo: () => own.push * push,
-    struck: state.ridden,
-  })
-}
 
 /** Round at once, with all the speed that it has, or back a little from a stand. */
 const useReins = (state: WarhorseKnack, run: Run) => {
@@ -221,7 +205,6 @@ const useReins = (state: WarhorseKnack, run: Run) => {
     if (way !== 0) hero.facing = way > 0 ? 1 : -1
     calmDown(state, run)
     setPhase(state, "shy")
-    state.ridden = []
     hero.vx = -hero.facing * SHY_SPEED
     hero.vy = -SHY_UP
     hero.isJumping = false
@@ -305,13 +288,13 @@ export const warhorse: Knack<WarhorseKnack> = {
     steps: 0,
     runUp: 0,
     shoes: MOST_SHOES,
-    luck: 0,
     row: 0,
     bolting: 0,
     pace: 1,
     speed: 0,
     ridden: [],
     heavySwing: 0,
+    kicked: 0,
     going: 0,
     isSliding: false,
     health: 0,
@@ -333,7 +316,6 @@ export const warhorse: Knack<WarhorseKnack> = {
   move: steer,
   after(state, run) {
     const { hero } = run
-    if (state.phase === "shy" && state.steps < KICK.until) kick(state, run)
     slideOn(state, run)
     state.going = hero.vx
     if (hero.move === "swing" && isGalloping(state)) {
@@ -367,14 +349,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     blow.isMighty = isAtFullTilt(state)
   },
   hit(state, run, { kind, foe }) {
-    if (kind === "swing" || kind === "plunge" || kind === "throw") {
-      state.luck += 1
-      if (state.luck < LUCKY) return
-      state.luck = 0
-      if (state.shoes < MOST_SHOES) tell(run, "shoe", 0.1)
-      state.shoes = Math.min(MOST_SHOES, state.shoes + 1)
-      return
-    }
+    const { hero, stats } = run
+    const isKick = kind === "swing" && state.heavySwing !== hero.swings
+    if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
     if (kind !== "knack" || !isGalloping(state)) return
     foe.vy = Math.min(foe.vy, -RIDE_UP / Math.max(1, kindOf(foe.kind).weight))
     state.shoes = Math.min(MOST_SHOES, state.shoes + 1)

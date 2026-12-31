@@ -3,6 +3,7 @@ import {
   isAtFullTilt,
   isGalloping,
 } from "@/src/sim/heroes/knacks/warhorse"
+import { isKicking } from "@/src/sim/heroes/styles/warhorse"
 import { along, between, line, ring, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
@@ -164,6 +165,41 @@ const stumbling: Change = {
   farLegTurn: -0.8,
 }
 
+/** Down on its forehooves, with its tail to them, and both hind legs drawn up. */
+const drawnUp: Change = {
+  lean: 0.3,
+  tall: 0.88,
+  bodyY: 8,
+  helmX: -4,
+  helmTurn: -0.34,
+  ...hold(52, -54, -0.32),
+  farHandX: 58,
+  farHandY: -36,
+  nearLegX: 26,
+  nearLegY: -16,
+  nearLegTurn: -0.5,
+  farLegX: 6,
+  farLegY: -10,
+  farLegTurn: -0.3,
+}
+/** And out they go, both at once, as far as they get. */
+const kickedOut: Change = {
+  lean: 0.72,
+  tall: 1.08,
+  y: -16,
+  helmX: 6,
+  helmTurn: -0.5,
+  ...hold(62, -34, -0.86),
+  farHandX: 66,
+  farHandY: -20,
+  nearLegX: -46,
+  nearLegY: -34,
+  nearLegTurn: 1,
+  farLegX: -58,
+  farLegY: -14,
+  farLegTurn: 0.72,
+}
+
 /** Nearly there at once, and then it leans on it. */
 const ram = (part: number) => 1 - (1 - part) ** 5
 
@@ -285,6 +321,9 @@ const moves: Partial<Moves> = {
       ease: ram,
     },
   ],
+  swingOf: (run) =>
+    isKicking(run) ? { windup: drawnUp, cuts: [kickedOut], ease: ram } : null,
+  isTurned: isKicking,
   slammed: {
     lean: 0.06,
     bodyY: 13,

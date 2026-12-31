@@ -5,7 +5,6 @@ import { enterRoom } from "@/src/sim/doors"
 import { heroes } from "@/src/sim/heroes"
 import {
   isGalloping,
-  LUCKY,
   MOST_SHOES,
   RUN_UP_STEPS,
   type WarhorseKnack,
@@ -196,18 +195,6 @@ describe("the dash key", () => {
     expect(knackOf(run).shoes).toBe(MOST_SHOES)
   })
 
-  it("kicks at who is before it as it shies", () => {
-    const run = runWith("#..............@.c.............#")
-    const foe = foeOf(run)
-    foe.health = 1000
-    run.hero.facing = 1
-    const { x } = foe
-    play(run, { dash: true }, 1)
-    play(run, {}, 30)
-    expect(foe.health).toBeLessThan(1000)
-    expect(foe.x).toBeGreaterThan(x + 2 * CELL)
-  })
-
   it("shies out of a blow as well", () => {
     const run = runWith("#..............@...............#")
     play(run, { attack: true }, 3)
@@ -239,22 +226,74 @@ describe("the dash key", () => {
   })
 })
 
-describe("the lance at a stand", () => {
-  it("hardly hurts, but sends off who is near", () => {
-    const run = runWith("#...............@..c...........#")
+describe("the hooves, which it has at a stand", () => {
+  const MIDDLE = "#..............@.c.............#"
+  const kick = (run: Run, keys = {}) => {
+    const events = play(run, { ...keys, attack: true }, 1)
+    events.push(...playUntil(run, ({ hero }) => hero.move !== "swing", keys))
+    return events
+  }
+
+  it("kick who is before it far away", () => {
+    const run = runWith(MIDDLE)
     const foe = foeOf(run)
     foe.health = 1000
-    run.hero.facing = 1
     const { x } = foe
-    play(run, { attack: true }, 1)
-    play(run, {}, 60)
-    const lost = 1000 - foe.health
-    expect(lost).toBeGreaterThan(0)
+    kick(run)
+    play(run, {}, 30)
+    expect(foe.health).toBeLessThan(1000)
     expect(foe.x).toBeGreaterThan(x + 3 * CELL)
-    // At a gallop it is another matter.
-    Object.assign(foe, { x: x + 8 * CELL, health: 1000 })
-    playUntil(run, () => foe.health < 1000, RIGHT)
-    expect(1000 - foe.health).toBeGreaterThan(3 * lost)
+  })
+
+  it("throw the horse off the other way by that, nearly at a gallop", () => {
+    const run = runWith(MIDDLE)
+    foeOf(run).health = 1000
+    const { x } = run.hero
+    kick(run)
+    expect(run.hero.facing).toBe(-1)
+    playUntil(run, gallops, { left: true }, RUN_UP_STEPS / 2)
+    expect(run.hero.x).toBeLessThan(x - 2 * CELL)
+  })
+
+  it("don't when they hit nobody", () => {
+    const run = runWith("#..............@...............#")
+    const { x } = run.hero
+    kick(run)
+    play(run, {}, 20)
+    expect(run.hero.facing).toBe(1)
+    expect(Math.abs(run.hero.x - x)).toBeLessThan(CELL)
+  })
+
+  it("don't reach as far as the lance, which is for a gallop", () => {
+    const run = runWith(MIDDLE)
+    const foe = foeOf(run)
+    foe.x = run.hero.x + run.stats.reach + foe.width / 2 - 5
+    const { health } = foe
+    kick(run)
+    expect(foe.health).toBe(health)
+  })
+
+  it("come down on both sides of it out of the air", () => {
+    const run = runWith("#.............c@.c.............#")
+    const all = run.rooms[run.at].foes
+    const { x } = run.hero
+    all[0].x = x - 100
+    all[1].x = x + 100
+    for (const foe of all) foe.health = 1000
+    run.hero.y -= 3 * CELL
+    run.hero.isGrounded = false
+    play(run, { down: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.isGrounded)
+    for (const foe of all) expect(foe.health).toBeLessThan(1000)
+  })
+
+  it("aren't thrown off course by a blow that comes meanwhile", () => {
+    const run = runWith(MIDDLE)
+    play(run, { attack: true }, 3)
+    const { health } = run.hero
+    hurtHero(run, 10, run.hero.x + 10)
+    expect(run.hero.move).toBe("swing")
+    expect(run.hero.health).toBeLessThan(health)
   })
 })
 
@@ -290,22 +329,6 @@ describe("the horseshoes", () => {
     play(run, {}, 30)
     expect(gallops(run)).toBe(false)
     playUntil(run, () => foeOf(run).health < 1000, RIGHT)
-    expect(knackOf(run).shoes).toBe(1)
-  })
-
-  it("are won by blows from a stand too, though not by each", () => {
-    const run = runWith("#..............@..c............#")
-    foeOf(run).health = 1000
-    const { x, y } = foeOf(run)
-    run.hero.facing = 1
-    run.hero.safeSteps = 1e6
-    knackOf(run).shoes = 0
-    for (let i = 0; i < LUCKY; i += 1) {
-      expect(knackOf(run).shoes).toBe(0)
-      Object.assign(foeOf(run), { x, y, vx: 0 })
-      play(run, { attack: true }, 1)
-      playUntil(run, ({ hero, freeze }) => hero.move === "free" && !freeze)
-    }
     expect(knackOf(run).shoes).toBe(1)
   })
 

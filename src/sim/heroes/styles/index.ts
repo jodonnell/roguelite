@@ -5,8 +5,9 @@ import { foxglove } from "./foxglove"
 import { grandmother } from "./grandmother"
 import { magpie } from "./magpie"
 import { miller } from "./miller"
-import { fallsByKnack, steeredByKnack } from "./steeredByKnack"
+import { steeredByKnack } from "./steeredByKnack"
 import type { Style } from "./style"
+import { warhorse } from "./warhorse"
 
 type Styles = Partial<Record<HeroName, Style>>
 let styles: Styles | null = null
@@ -24,5 +25,5 @@ export const allStyles = (): Styles =>
     grandmother,
     magpie,
     miller,
-    warhorse: fallsByKnack,
+    warhorse,
   })
