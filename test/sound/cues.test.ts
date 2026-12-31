@@ -12,6 +12,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
+import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
 
 let game: Game
@@ -22,6 +23,8 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
+  // The first heir of a family sees less of the pages.
+  game.legacy.family.push(...createOldFamily().family)
   // Past the title
   game.step({ ...NO_BUTTONS, confirm: true })
   game.step(NO_BUTTONS)
@@ -67,7 +70,8 @@ describe("what is heard of a run", () => {
   it("hears a jump once, and the landing", () => {
     toRun()
     play(60)
-    const cues = typesOf(play(90, { jump: true }))
+    // A small one, as there may be a door over it.
+    const cues = typesOf([...play(3, { jump: true }), ...play(87)])
     expect(cues.filter((type) => type === "jump")).toHaveLength(1)
     expect(cues).toContain("land")
   })
@@ -268,7 +272,7 @@ describe("what is heard of a run", () => {
 
     it("is hushed when another attack comes in between", () => {
       const { run, foe } = withMood("tollcrab", "windup")
-      foe.attack = "shrug"
+      foe.attack = "toll"
       const cues = typesOf(listen(game))
       expect(cues).toContain("foeWindup")
       expect(cues.indexOf("hush")).toBe(0)

@@ -1,0 +1,305 @@
+import { along, between, line, ring, type Stroke, wash } from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
+import { limb } from "../glass/shapes"
+import { creep, easeOut, overshoot } from "../pose"
+import type { FoeGlass } from "./figure"
+
+const FUR = "#7a52d0"
+const FUR_LIGHT = "#dcb0ff"
+const FUR_DEEP = "#2a1470"
+const ROSE = "#e07ab0"
+const ROSE_DEEP = "#742a7c"
+const LINEN = "#f0e0c4"
+const LINEN_DEEP = "#8a6a9a"
+const BRASS = "#eaa632"
+const BRASS_DEEP = "#7a3440"
+const NIGHT = "#150a2c"
+
+/** It is as good as blind, and has never said so. */
+const eyesIn = (look: Look, pupil?: string): Glass => {
+  const eye = { color: "#ffc83a", high: "#fffac8", dark: NIGHT, pupil }
+  return [
+    ...lampEye({ ...eye, x: -9, y: -7, size: 12, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 23, y: -7, size: 11, inward: -1 }, look),
+  ]
+}
+
+/** It hears a pin drop two towers away, and what the pin said. */
+const ear = (way: 1 | -1): Glass => {
+  const at = (points: readonly number[]) =>
+    points.map((value, i) => (i % 2 ? value : value * way))
+  return [
+    {
+      points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
+      colors: [FUR],
+      light: 1.3,
+      outer: 5.5,
+      painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 14 },
+    },
+    {
+      points: at([10, 4, 16, -18, 32, -38, 48, -44, 51, -30, 40, -8, 24, 6]),
+      colors: [ROSE],
+      light: 1.2,
+      outer: 3.6,
+      painted: {
+        deep: ROSE_DEEP,
+        high: "#ffc8b8",
+        round: 14,
+        strokes: [
+          wash(at([14, 2, 26, 2]), 14, 0.5),
+          // The folds that catch every word.
+          ...between(
+            at([16, -2, 22, -22, 44, -40]),
+            at([28, 0, 38, -12, 49, -32]),
+            3,
+            (points) => line(points, 3, { strength: 0.6 }),
+          ),
+        ],
+      },
+    },
+  ]
+}
+
+const claw = (points: readonly number[], wide: readonly number[]): Glass => [
+  {
+    points: limb([...points], [...wide]),
+    colors: [FUR],
+    light: 1.3,
+    outer: 4.6,
+    painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 7 },
+  },
+]
+const paw = claw([0, 0, 10, 10, 24, 10], [8, 8, 9])
+const foot = claw([0, 0, 4, 12, 16, 15], [8, 8, 7])
+
+/** It points to the right, with its narrow end at 0, 0. */
+const trumpet: Glass = [
+  {
+    points: [0, -5, 24, -8, 42, -22, 52, -25, 52, 25, 42, 22, 24, 8, 0, 5],
+    colors: [BRASS],
+    light: 1.2,
+    outer: 5,
+    painted: {
+      deep: BRASS_DEEP,
+      high: "#fff2a4",
+      round: 14,
+      grain: 0,
+      strokes: [
+        line([17, -9, 19, 0, 17, 9], 3, { width: [3] }),
+        line([23, -9, 25, 0, 23, 9], 2.2, { width: [2.2] }),
+        ...between([28, -3, 46, -14], [28, 3, 46, 14], 4, (points) =>
+          line(points, 2.2, { strength: 0.6 }),
+        ),
+      ],
+    },
+  },
+  {
+    points: [49, -24, 56, -12, 57, 0, 56, 12, 49, 24, 46, 0],
+    colors: [NIGHT],
+    light: 0.5,
+    outer: 3.6,
+    painted: {},
+  },
+]
+
+const mouth = (a: number, b: number): Shape => ({
+  points: ring(9, 16, a, b).slice(0, 24),
+  colors: [NIGHT],
+  light: 0.5,
+  outer: 2.6,
+  painted: {},
+})
+/** Pressed together, as of one who has said nothing at all. */
+const lips: Shape = {
+  points: [-4, 14, 9, 18, 24, 13, 23, 17, 9, 23, -3, 18],
+  colors: [NIGHT],
+  light: 0.5,
+  outer: 1,
+  painted: {},
+}
+
+/** Short hairs that go down along its belly. */
+const tufts = (points: readonly number[], count: number): Stroke[] =>
+  along(points, count, (x, y, way, i) =>
+    line(
+      [
+        x,
+        y,
+        x + Math.sin(way) * 3,
+        y + 6,
+        x + Math.sin(way) * 2 + (i % 2 ? 3 : -3),
+        y + 12,
+      ],
+      2.6,
+      { strength: 0.6 },
+    ),
+  )
+
+/** It says it is only here for the view. Its trumpet is for listening, and for telling. */
+export const eavesdropper: FoeGlass = {
+  scale: 0.57,
+  parts: {
+    body: { at: [0, -72] },
+    farFoot: { on: "body", at: [14, 40], late: 0.3, hangs: true, glass: foot },
+    nearFoot: {
+      on: "body",
+      at: [-16, 42],
+      late: 0.35,
+      hangs: true,
+      glass: foot,
+    },
+    farEar: { on: "body", at: [16, -38], late: 0.22, glass: ear(1) },
+    nearEar: { on: "body", at: [-12, -38], late: 0.22, glass: ear(-1) },
+    trunk: {
+      on: "body",
+      glass: [
+        {
+          points: [
+            0, -54, 24, -48, 42, -26, 46, 4, 42, 34, 24, 52, -4, 55, -30, 48,
+            -44, 26, -44, -4, -38, -30, -22, -48,
+          ],
+          colors: [FUR],
+          light: 1.42,
+          outer: 6,
+          painted: {
+            deep: FUR_DEEP,
+            high: FUR_LIGHT,
+            round: 34,
+            hatch: 0.14,
+            strokes: [
+              ...tufts([-36, 0, -34, 22, -22, 36], 4),
+              // Its belly is softer than what it says.
+              wash([-8, 42, 8, 38, 24, 36], 17, 0.55, "#ffd0f0"),
+              ...tufts([-10, 34, 8, 40, 26, 32], 4),
+              wash([-24, -42, 4, -46, 28, -40], 12, 0.5),
+            ],
+          },
+        },
+      ],
+    },
+    // Tied under the chin, for respectability.
+    bonnet: {
+      on: "body",
+      at: [2, -46],
+      late: 0.1,
+      hops: 0.3,
+      glass: [
+        {
+          points: [
+            -30, 9, -22, -10, -2, -18, 22, -12, 34, 9, 24, 5, 14, 10, 2, 6, -10,
+            10, -20, 5,
+          ],
+          colors: [LINEN],
+          light: 1.45,
+          outer: 5,
+          painted: {
+            deep: LINEN_DEEP,
+            high: "#fffbe4",
+            round: 13,
+            strokes: between(
+              [0, -14, -12, -6, -22, 5],
+              [2, -14, 16, -6, 26, 5],
+              5,
+              (points) => line(points, 2.6, { strength: 0.55 }),
+            ),
+          },
+        },
+      ],
+    },
+    face: {
+      on: "body",
+      at: [0, -12],
+      blinks: true,
+      looks: {
+        idle: eyesIn("sly"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("shut"),
+        rest: eyesIn("calm"),
+        "rest startled": eyesIn("dazed"),
+      },
+    },
+    mouth: {
+      on: "body",
+      at: [0, -4],
+      looks: {
+        idle: [lips],
+        windup: [mouth(5, 5)],
+        strike: [mouth(15, 13)],
+        rest: [lips],
+        "rest startled": [mouth(9, 11)],
+      },
+    },
+    trumpet: { on: "body", at: [16, -40], glass: trumpet },
+    farPaw: { on: "body", at: [26, 14], late: 0.08, glass: paw },
+  },
+  poses: {
+    // The narrow end is in its ear.
+    idle: { pose: { trumpet: { turn: -0.5 }, farPaw: { turn: -1.2 } } },
+    // It takes the other end to its mouth, and folds its ears away.
+    windup: {
+      pose: {
+        body: { turn: -0.16, wide: 0.06, tall: 0.04, x: -4 },
+        trumpet: { x: 2, y: 50, turn: 0 },
+        farPaw: { turn: -0.2 },
+        farEar: { turn: 0.55, wide: -0.3 },
+        nearEar: { turn: -0.55, wide: -0.3 },
+      },
+      steps: 26,
+      ease: creep,
+    },
+    strike: {
+      pose: {
+        body: { turn: 0.14, wide: 0.05, tall: -0.05, x: 2 },
+        trumpet: { x: 4, y: 50, turn: 0, wide: 0.05, tall: 0.2 },
+        farPaw: { turn: -0.2, x: 4 },
+        farEar: { turn: 0.7, wide: -0.35 },
+        nearEar: { turn: -0.7, wide: -0.35 },
+      },
+      steps: 4,
+    },
+    // And? What did they say?
+    rest: {
+      pose: {
+        body: { turn: 0.08, y: 3 },
+        trumpet: { turn: -0.35 },
+        farPaw: { turn: -1.2 },
+        farEar: { wide: 0.06, y: 5 },
+        nearEar: { wide: 0.06, y: 5 },
+      },
+      steps: 16,
+      ease: overshoot,
+    },
+    "rest startled": {
+      pose: {
+        body: { turn: -0.1, tall: -0.14, wide: 0.08, y: 14 },
+        trumpet: { x: 18, y: 84, turn: 0.1, wide: -0.1, tall: -0.1 },
+        farPaw: { turn: -1.7, x: 2, y: -8 },
+        farEar: { turn: 1.5, tall: -0.1, y: 6 },
+        nearEar: { turn: -1.5, tall: -0.1, y: 6 },
+      },
+      steps: 8,
+      ease: easeOut,
+    },
+  },
+  stirs({ foe: { mood, moodSteps, attack }, time }) {
+    const isStartled = attack === "startled"
+    const sway = Math.sin(time * 0.05)
+    const listens = mood === "idle" || (mood === "rest" && !isStartled)
+    /** One ear and then the other pricks up at something. */
+    const prick = (at: number) =>
+      listens ? Math.max(0, Math.sin(time * 0.07 + at)) ** 6 * 0.22 : 0
+    const ringing = isStartled ? Math.sin(moodSteps * 1.3) * 0.05 : 0
+    const breath = mood === "windup" ? Math.min(1, moodSteps / 40) * 0.05 : 0
+    return {
+      body: { turn: listens ? sway * 0.05 : ringing, wide: breath },
+      farEar: { turn: -prick(0) + ringing },
+      nearEar: { turn: prick(2.4) - ringing },
+      trumpet: {
+        turn: mood === "strike" ? Math.sin(moodSteps * 2.2) * 0.05 : 0,
+      },
+    }
+  },
+  glow: { color: "#6a4ad0", floor: "#a88aff" },
+  splinters: [FUR, FUR_LIGHT, ROSE, BRASS, LINEN],
+}

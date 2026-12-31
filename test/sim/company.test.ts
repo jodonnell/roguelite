@@ -50,7 +50,8 @@ describe("the rooms further from the start", () => {
         const isLed = run.rooms[at].foes.some(({ reign }) => reign)
         if (isLed) expect(more({ run, at })).toBeLessThanOrEqual(0)
         else expect(more({ run, at })).toBe(0)
-        if (away > 1) expect(run.rooms[at].riches).toBeGreaterThan(1)
+        const { riches } = run.rooms[at]
+        if (away > 1) expect(riches).toBeGreaterThan(run.rooms[0].riches)
       })
     }
   })

@@ -4,7 +4,7 @@ import {
   CLEAR_AIR,
   describePanes,
   findShine,
-  type Painted,
+  type LitGlass,
 } from "@/src/draw/glass/paint"
 import { type Maps, shade } from "@/src/draw/glass/shade"
 import { createSheet } from "@/src/draw/glass/sheet"
@@ -16,7 +16,8 @@ import type { Plate } from "./plates/plate"
 const FINE = 2
 
 /** A page of glass, and which of its panes are lit together. */
-export type PaintedPlate = Omit<Painted, "window" | "small" | "chains"> &
+export type PaintedPlate = Maps &
+  LitGlass &
   Readonly<{
     groups: readonly string[]
     /** The number of its group for each pane. */
@@ -77,8 +78,8 @@ export const paintPlate = (name: PlateName): PaintedPlate => {
     ...describePanes(panes),
     ...findShine(maps, panes),
     clear: new Float32Array(AIR_COLUMNS * AIR_ROWS).fill(CLEAR_AIR),
+    airColumns: AIR_COLUMNS,
     sun,
-    lamps: [],
     pieces: isPieces ? takePieces(maps) : null,
     groups,
     groupOf,

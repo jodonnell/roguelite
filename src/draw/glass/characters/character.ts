@@ -1,6 +1,6 @@
+import type { Mood } from "@/src/draw/moods/mood"
 import type { Cut } from "../cuts"
 import type { Cutter } from "../sheet"
-import type { Hues } from "../walls"
 import type { WindowName } from "../windows"
 
 type Place = Readonly<{ x: number; y: number }>
@@ -10,8 +10,8 @@ type Place = Readonly<{ x: number; y: number }>
  * it can only use what cuts glass. All of it can be left out.
  */
 export type Character = Readonly<{
-  /** The colors of the far wall, in place of one of the four usual sets. */
-  hues?: Hues
+  /** The colors of the far wall, in place of those of its mood. */
+  hues?: Pick<Mood, "wall" | "column" | "niche" | "deep">
   /** The colors of its stone. */
   stone?: readonly string[]
   /** How its stone is cut, if it isn't laid in courses. */

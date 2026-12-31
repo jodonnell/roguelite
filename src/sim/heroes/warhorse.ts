@@ -12,7 +12,7 @@ export const warhorse: HeroKind = {
     health: 125,
     speed: 7.2,
     weight: 2,
-    damage: 8,
+    damage: 10,
     push: 2.3,
     bounce: 17,
     // It is heavy: it steers badly in the air, and comes down hard.

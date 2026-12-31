@@ -11,6 +11,9 @@ import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
+/** What a hit gives back at most to who has little left. */
+const WARMTH = 100
+
 /** The most that a piece of furniture gives away at once, before the hero's share. */
 const MOST_GIVEN = 40
 
@@ -171,6 +174,7 @@ export const watch = (run: Run) => {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
       }
       if (event.type === "pocket") gold += event.value
+      if (event.type === "folk") gold += event.gold
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
@@ -209,6 +213,10 @@ export const watch = (run: Run) => {
       // The crown leaves only half of all health.
       if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
+      if (event.type === "folk") {
+        most += Math.max(0, event.health)
+        least += Math.min(0, event.health)
+      }
       if (event.type === "foeFell") most += stats.healthPerFoe
       if (event.type === "picked") most += event.value
       if (event.type === "helpedUp") most = stats.health
@@ -220,6 +228,12 @@ export const watch = (run: Run) => {
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
+      // It has at once what it puts on, and loses what it takes off.
+      if (event.type === "pieceWorn") {
+        most = stats.health
+        least = Math.min(least, 1)
+      }
+      if (event.type === "power" && event.what === "warm") most += WARMTH
     }
     if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")

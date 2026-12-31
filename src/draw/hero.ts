@@ -2,8 +2,10 @@ import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
+import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
+import { dressOf } from "./gear/dressed"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
@@ -22,8 +24,8 @@ import { createFlying } from "./weapons/flying"
 import { armWith } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
-export const drawHero = (name: HeroName): Container =>
-  drawFigure(heroLooks[name])
+export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
+  drawFigure({ ...heroLooks[name], gear: dressOf(worn) })
 
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
@@ -37,6 +39,7 @@ type HeroView = HeroFigure &
 type Shown = Readonly<{
   run: Run
   weapon: WeaponName | null
+  worn: Worn
   figure: HeroFigure
   knack: KnackView
 }>
@@ -44,8 +47,8 @@ type Shown = Readonly<{
 const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
-export const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
-  const own = heroLooks[hero]
+export const glassOf = ({ heir: { hero }, weapon, gear }: Run): HeroGlass => {
+  const own = { ...heroLooks[hero], gear: dressOf(gear.worn) }
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
 
@@ -87,17 +90,21 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     return knack
   }
 
-  /** The figure is a new one for each weapon as well. */
+  /** The figure is a new one for each weapon and each piece of gear as well. */
   const show = (run: Run): Shown => {
-    const { weapon } = run
-    if (shown?.run === run && shown.weapon === weapon) return shown
+    const {
+      weapon,
+      gear: { worn },
+    } = run
+    const isSame = shown?.weapon === weapon && shown.worn === worn
+    if (shown?.run === run && isSame) return shown
     const isNew = shown?.run === run
     shown?.figure.view.destroy({ children: true })
     const knack = showKnack(run)
     const figure = createFigure(glassOf(run), isNew)
     // Between what of the knack is behind the hero, and what is before it.
     view.addChildAt(figure.view, view.getChildIndex(knack.before))
-    shown = { run, weapon, figure, knack }
+    shown = { run, weapon, worn, figure, knack }
     return shown
   }
 

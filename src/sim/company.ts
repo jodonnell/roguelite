@@ -1,6 +1,8 @@
+import { almanacFor } from "./almanac"
 import { type Box, boxOf, createBody, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
@@ -16,8 +18,10 @@ import { createFoe, kindOf } from "./stepFoes"
 
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
-const ROOMS_PER_FOE = 1
-const MOST_COMPANY = 5
+/** So many come along in the first room after those, and in the last one. */
+const COMPANY = { least: 2, most: 6 }
+/** There are many fights in a castle, and so there is a little less in each. */
+const RICHES = 0.7
 /** How much more gold there is with each room. */
 const RICHER = 0.06
 
@@ -103,21 +107,30 @@ export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  { away, isCrowded }: Readonly<{ away: number; isCrowded: boolean }>,
+  {
+    away,
+    gone,
+    isCrowded,
+  }: Readonly<{ away: number; gone: number; isCrowded: boolean }>,
 ) => {
-  room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
+  const { has } = almanacFor(gone)
+  room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
   if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
-  const count = Math.min(
-    MOST_COMPANY,
-    Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),
-  )
+  const { least, most } = COMPANY
+  const bold =
+    away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
+  // The first heirs meet few at once.
+  const count = Math.min(gone, bold)
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
-    const names = kindOf(friend.kind).goesWith ?? []
+    const names = (kindOf(friend.kind).goesWith ?? []).filter((name) =>
+      has("foe", name),
+    )
+    if (names.length === 0) continue
     const first = draw(keeper, names.length)
     // If there is no place for the one, there may be for another.
     for (let n = 0; n < names.length; n += 1) {

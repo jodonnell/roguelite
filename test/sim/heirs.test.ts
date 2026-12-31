@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { MANY_GONE } from "@/src/sim/almanac"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
@@ -47,10 +48,10 @@ describe("the heirs of a family", () => {
     hasWon: false,
   }
   const elders = (count: number) => Array.from({ length: count }, () => elder)
-  /** Very many heirs that come after these. */
+  /** Very many heirs that come after these, as if all had opened by then. */
   const after = (family: readonly Ancestor[]) =>
     Array.from({ length: 300 }, (_, seed) =>
-      drawHeirs({ random: seedRandom(seed), family }),
+      drawHeirs({ random: seedRandom(seed), family }, MANY_GONE),
     )
   const surnameOf = ({ name }: Heir) => name.split(" ")[1]
 

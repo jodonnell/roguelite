@@ -166,7 +166,7 @@ exports[`what has been approved stays as it is > for the warhorse 1`] = `
     0,
   ],
   "strikes": {
-    "damage": 8,
+    "damage": 10,
     "freeze": 5,
     "landed": 10,
   },

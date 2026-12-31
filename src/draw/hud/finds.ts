@@ -57,8 +57,8 @@ export const createFindsRow = (): FindsRow => {
     const view = new Container({ children: [back, picture, count] })
     const from = isNew
       ? {
-          x: hero.x - seen.x,
-          y: Math.max(120, hero.y - seen.y - HELD.over),
+          x: (hero.x - seen.x) * seen.scale,
+          y: Math.max(120, (hero.y - seen.y) * seen.scale - HELD.over),
         }
       : null
     const hop = createSpring(0, { stiffness: 0.2, damping: 0.72 })
