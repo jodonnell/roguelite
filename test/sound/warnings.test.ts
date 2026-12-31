@@ -21,6 +21,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   dingle: ["", "drop"],
   eiderdowager: [
     "swoop",
+    "recoil",
     "quills",
     "tuck",
     "pillows",

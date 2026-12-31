@@ -15,6 +15,7 @@ import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
+import type { Idea } from "@/src/sim/foes/eiderdowagerIdeas"
 import type { PropName } from "@/src/sim/props"
 import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -24,7 +25,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
-import { newRun } from "../../test/sim/play"
+import { newRun, withIdea } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
@@ -495,7 +496,7 @@ const ideaFilms = Object.fromEntries(
         skips: 20,
         steps: 560,
         stage(run) {
-          run.idea = idea
+          withIdea(run, idea)
           run.heir = { ...run.heir, quirk: "storyteller" }
           Object.assign(run.castle, { boss: run.at })
         },
@@ -527,6 +528,33 @@ const ideaFilms = Object.fromEntries(
       }),
   ]),
 )
+/** What the eiderdowager has thought of, from when she wakes. */
+const againFilm = (idea: Idea, press?: Press) => () =>
+  inRoom({
+    room: "dryingLoft",
+    ...OF_BOSS,
+    column: 11,
+    steps: 700,
+    isEntry: true,
+    stage(run) {
+      withIdea(run, idea)
+      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.hero.safeSteps = 1e5
+    },
+    press,
+  })
+/** Jumps over her each time that she comes, and cuts it before, or doesn't. */
+const overElastic =
+  (cuts: boolean): Press =>
+  (_, run) => {
+    const [her] = run.rooms[run.at].foes
+    const isNear = Math.abs(her.x - run.hero.x) < 7 * CELL
+    const isTight = her.attack === "recoil" && her.mood === "windup"
+    return {
+      jump: her.mood === "strike" && isNear,
+      attack: cuts && isTight && her.moodSteps > 18,
+    }
+  }
 
 /** Somebody comes to the great door of a lord, waits a little, and goes in. */
 const atLordDoor = (
@@ -648,6 +676,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }),
   ...bossesFilms,
   ...ideaFilms,
+  "again-elastic": againFilm("elastic", overElastic(false)),
+  "again-elastic-cut": againFilm("elastic", overElastic(true)),
+  "again-springs": againFilm("springs", (at, run) => {
+    const [her] = run.rooms[run.at].foes
+    const flies = run.shots.some(
+      ({ look, isDown, x, y }) =>
+        look === "pillow" &&
+        !isDown &&
+        Math.abs(x - run.hero.x) < 2.4 * CELL &&
+        y > run.hero.y - 2 * CELL,
+    )
+    const isDropping = her.attack === "tuck" && her.mood !== "rest"
+    return {
+      right: her.attack === "pillows" && her.mood === "strike",
+      left: isDropping && her.moodSteps > 8 && her.mood === "windup",
+      attack: her.attack === "tuck" && flies && at % 12 < 3,
+    }
+  }),
   hurt: () =>
     inRoom({
       stage(run) {
