@@ -14,12 +14,15 @@ const lieStill = (run: Run, shot: Shot) => {
   }
 }
 
-/** Shots that don't just fly on until they hit something. */
+/**
+ * Shots that don't just fly on until they hit something. They are asked for late, as
+ * some of them need finds, and those need this.
+ */
 export const ownWays: Partial<
   Record<ShotLook, (run: Run, shot: Shot) => void>
 > = {
-  chick: stepChick,
-  hoot: stepHoot,
+  chick: (run, shot) => stepChick(run, shot),
+  hoot: (run, shot) => stepHoot(run, shot),
   rubble: lieStill,
-  sprout: grow,
+  sprout: (run, shot) => grow(run, shot),
 }

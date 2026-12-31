@@ -7,6 +7,7 @@ import {
   TOLL_REACH,
   TOLL_STEPS,
 } from "@/src/sim/heroes/knacks/bellguard"
+import { isUnhurried } from "@/src/sim/heroes/knacks/bell/clapper"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
@@ -15,11 +16,13 @@ import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
 import { INK } from "../../look"
 import { createBellWaves } from "./bellWaves"
+import { createButter } from "./butter"
 import type { KnackLook } from "./look"
 
 const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 const PALE = ["#fff8e0", "#ffe9a0", "#ffffff"]
 const BRONZE = ["#e39a35", "#b8702c", "#ffcf4a"]
+const BUTTER = ["#ffe27a", "#fff6c8", "#ffd23a"]
 const DUST = ["#cfd6ff", "#9aa6e0"]
 
 /** One toll, as a small bell with its clapper: it hangs from 0, 0. */
@@ -121,7 +124,10 @@ export const bellguard: KnackLook = {
     const shining = new Container({ children: [shine] })
     shining.blendMode = "add"
     let shines = 0
-    const behind = new Container({ children: [shining, light, waves.view] })
+    const butter = createButter()
+    const behind = new Container({
+      children: [butter.view, shining, light, waves.view],
+    })
     const tolls = Array.from(
       { length: MOST_TOLLS },
       () => createPart(smallBell).view,
@@ -145,6 +151,8 @@ export const bellguard: KnackLook = {
     let swing = 0
     let time = 0
     let isStill = false
+    /** How much the bell still trembles from a hit that it has kept. */
+    let hums = 0
 
     const show = (event: GameEvent & { type: "knack" }, run: Run) => {
       const { x, y, what } = event
@@ -229,6 +237,22 @@ export const bellguard: KnackLook = {
           if (tolls === 3) waves.peal({ x, y }, 1500, 4, PALE, floor)
           break
         }
+        case "bounced":
+          sparks.crack({ x: x - facing * 44, y }, { reach: 60, colors: PALE })
+          break
+        case "skittled":
+          sparks.crack({ x, y }, { reach: 70, colors: PALE })
+          sparks.burst(
+            { x, y },
+            { count: 8, colors: BUTTER, vx: facing * 6, vy: -6, speed: 6 },
+          )
+          break
+        case "kept": {
+          const kept = Number(much)
+          sparks.crack({ x, y }, { reach: 50 + 14 * kept, colors: PALE })
+          hums = 1
+          break
+        }
         case "rammed":
           sparks.crack({ x: x + facing * 60, y }, { reach: 62, colors: PALE })
           break
@@ -302,6 +326,7 @@ export const bellguard: KnackLook = {
           if (event.type === "knack") show(event, run)
           if (event.type === "room") {
             waves.clear()
+            butter.clear()
             hang = null
             dazed.clear()
           }
@@ -318,6 +343,8 @@ export const bellguard: KnackLook = {
           if (stunSteps === 0) dazed.delete(id)
         }
         const { x, y, vx } = run.hero
+        hums *= 0.9
+        butter.step(run, knack)
         const isDown = knack.bell === "down"
         // Its rim strikes sparks from the floor.
         if (isDown && run.hero.isGrounded && Math.abs(vx) > SCRAPES_FROM) {
@@ -356,6 +383,16 @@ export const bellguard: KnackLook = {
         light.scale.set(1.04 + 0.2 * left, 1.1 + 0.16 * left)
         light.alpha = 0.5 + 0.5 * left
         glow.tint = "#ffc62e"
+        // One that keeps what hits it shines all along, wider with each hit.
+        if (bell === "down" && isUnhurried(run)) {
+          const { kept } = knack
+          const beat = Math.sin(time * (0.12 + 0.13 * kept)) * 0.05
+          const wide = 1.08 + 0.2 * kept + beat + hums * 0.2
+          light.visible = true
+          light.scale.set(wide, wide * 1.03)
+          light.alpha = Math.min(1, 0.45 + 0.2 * kept)
+        }
+        butter.draw()
 
         shining.position.set(x, y)
         shining.scale.set(1.12 + Math.sin(time * 0.12) * 0.03)

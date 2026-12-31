@@ -2,11 +2,12 @@ import type { Run } from "@/src/sim/state"
 import { type FindName, findOf } from "./index"
 
 /*
- * Finds go in five directions. Each further one of the same direction makes all of
+ * Finds go in six directions. Each further one of the same direction makes all of
  * them stronger, so that two or three of them make a run of their own.
  */
 
-export type Theme = "fire" | "crits" | "thorns" | "spells" | "helpers"
+export type Theme =
+  "fire" | "crits" | "thorns" | "spells" | "helpers" | "crowds"
 
 /** What all finds of a direction gain by each further one. */
 const GAINS = {
@@ -20,6 +21,8 @@ const GAINS = {
   spells: 0.25,
   /** Of what helpers take. */
   helpers: 0.4,
+  /** Of what others feel of a blow. */
+  crowds: 0.4,
 } as const satisfies Record<Theme, number>
 
 type Telling = Readonly<{
@@ -39,6 +42,10 @@ export const themes: Readonly<Record<Theme, Telling>> = {
   helpers: {
     name: "Helpers",
     more: `Helper damage +${percent(GAINS.helpers)}`,
+  },
+  crowds: {
+    name: "Crowds",
+    more: `Damage to others +${percent(GAINS.crowds)}`,
   },
 }
 

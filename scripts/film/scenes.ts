@@ -6,13 +6,13 @@ import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
 import { hurtHero } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
+import { giveFind } from "@/src/sim/finds/bag"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
+import type { FindName } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
-import type { FindName } from "@/src/sim/finds"
-import { giveFind } from "@/src/sim/finds/bag"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
@@ -26,8 +26,12 @@ import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { filmsOfBell } from "./bellguard"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
+import { anglerFilms } from "./angler"
+import { grandmotherFilms } from "./grandmother"
+import { witchScenes } from "./foxglove"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -67,7 +71,7 @@ type Take = Readonly<{
 const HALL = { room: "bookStairs", floor: 34, column: 36 } as const
 const OF_BOSS = { floor: 15 } as const
 
-const inRoom = ({
+export const inRoom = ({
   room = HALL.room,
   part,
   hero = "bellguard",
@@ -108,7 +112,7 @@ const inRoom = ({
 }
 
 /** It stands so near to the hero that the next blow fells it. */
-const put = (
+export const put = (
   run: Run,
   kind: FoeName,
   { away = 2, health = 1, up = 0 } = {},
@@ -122,11 +126,16 @@ const put = (
   room.foes.push(foe)
   return foe
 }
-const alone = (run: Run) => {
+export const alone = (run: Run) => {
   run.rooms[run.at].foes = []
   run.rooms[run.at].props = []
   run.rooms[run.at].pieces = []
 }
+/** It doesn't stand so still that it falls asleep. */
+const stirring = (at: number): Partial<Input> => ({
+  left: at % 60 === 40,
+  right: at % 60 === 41,
+})
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
@@ -382,6 +391,102 @@ const doorwardFilms = {
       440,
     ),
 }
+/** What the finds do that change how one moves, each in one go. */
+const moveFilms: Record<string, () => Scene> = {
+  "move-carpet": () =>
+    inRoom({
+      hero: "magpie",
+      stage(run) {
+        alone(run)
+        giveFind(run, "flightyCarpet")
+        put(run, "sloshpot", { away: 7, health: 60 }).stunSteps = 400
+        put(run, "candleback", { away: 9.5, health: 60 }).stunSteps = 400
+      },
+      press: (at) => ({
+        right: at < 34,
+        jump: (at > 6 && at < 24) || (at > 80 && at < 94),
+        dash: at === 26,
+        left: at > 80 && at < 130,
+      }),
+      steps: 175,
+    }),
+  "move-mat": () =>
+    inRoom({
+      hero: "bellguard",
+      stage(run) {
+        alone(run)
+        giveFind(run, "welcomeMat")
+        giveFind(run, "sockThunder")
+        for (const away of [3.4, 8, 12.6])
+          put(run, "sloshpot", { away, health: 60 }).stunSteps = 400
+      },
+      press(at, run) {
+        const next = run.rooms[run.at].foes.find(({ x }) => x > run.hero.x + 60)
+        const [foe] = run.rooms[run.at].foes
+        const to = run.hero.vy > 0 || !next ? (next ?? foe) : next
+        return { right: !!to && to.x > run.hero.x + 8, jump: at > 6 }
+      },
+      steps: 170,
+    }),
+  "move-mirror": () =>
+    inRoom({
+      hero: "bellguard",
+      stage(run) {
+        alone(run)
+        giveFind(run, "answeringMirror")
+        put(run, "biter", { away: 5, health: 90 }).stunSteps = 10
+      },
+      press(_, run) {
+        const [foe] = run.rooms[run.at].foes
+        const isNear = foe && Math.abs(foe.x - run.hero.x) < 3 * CELL
+        const isDue = isNear && foe.mood === "strike"
+        const way = foe && foe.x < run.hero.x ? "left" : "right"
+        return isDue ? { dash: run.step % 2 === 0, [way]: true } : {}
+      },
+      steps: 200,
+    }),
+  "move-nail": () =>
+    inRoom({
+      hero: "bellguard",
+      stage(run) {
+        alone(run)
+        giveFind(run, "skyNail")
+        giveFind(run, "moonInABucket")
+        put(run, "sloshpot", { away: 1.7, health: 120 }).stunSteps = 400
+        put(run, "candleback", { away: 2.8, health: 120 }).stunSteps = 400
+      },
+      press: (at) => ({
+        attack: at % 24 < 2 && at > 5,
+        jump: at > 32 && at < 44,
+      }),
+      steps: 200,
+    }),
+}
+
+/** The hero has these finds, and swings at a crowd. */
+const crowdWith = (
+  finds: readonly FindName[],
+  foesAt: readonly (readonly [FoeName, number, number])[],
+  press: Press,
+  hero: HeroName = "bellguard",
+  steps = 200,
+) =>
+  inRoom({
+    hero,
+    stage(run) {
+      alone(run)
+      for (const find of finds) giveFind(run, find)
+      for (const [kind, away, health] of foesAt) {
+        put(run, kind, { away, health }).stunSteps = steps
+      }
+      run.hero.safeSteps = steps
+    },
+    press,
+    steps,
+  })
+const swingsAt =
+  (...times: readonly number[]): Press =>
+  (at) => ({ attack: times.some((time) => at >= time && at < time + 3) })
 
 /** The real game, with a family that has this much gold. */
 const realGame = (gold: number) => {
@@ -573,7 +678,66 @@ const enterRealRoom = (): Scene => {
   }
 }
 
+/** The war horse with one of the finds that only it is offered. */
+const horseWith = (find: FindName, jumpAt = Infinity) =>
+  inRoom({
+    room: "bellChamber",
+    ...OF_BOSS,
+    hero: "warhorse",
+    column: 3,
+    steps: 190,
+    stage(run) {
+      alone(run)
+      giveFind(run, find)
+      put(run, "sloshpot", { away: 9, health: 60 })
+      put(run, "candleback", { away: 12, health: 70 })
+      put(run, "sloshpot", { away: 15, health: 60 })
+      for (const foe of run.rooms[run.at].foes) foe.stunSteps = 999
+    },
+    press: (at) => ({
+      right: at > 8,
+      spell: at === 8,
+      jump: at >= jumpAt && at < jumpAt + 90,
+    }),
+  })
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
+  "horse-waits": () =>
+    inRoom({
+      room: "bellChamber",
+      ...OF_BOSS,
+      hero: "warhorse",
+      column: 10,
+      stage(run) {
+        alone(run)
+        // One that naps would sleep.
+        run.heir = { ...run.heir, quirk: "storyteller" }
+      },
+      skips: 430,
+      steps: 180,
+    }),
+  "horse-stamp": () =>
+    inRoom({
+      room: "bellChamber",
+      ...OF_BOSS,
+      hero: "warhorse",
+      column: 3,
+      steps: 130,
+      stage(run) {
+        alone(run)
+        for (const away of [11.5, 14.6]) {
+          put(run, "sloshpot", { away, health: 90 })
+        }
+        for (const foe of run.rooms[run.at].foes) foe.stunSteps = 999
+      },
+      press: (at) => ({
+        right: at < 84,
+        spell: at === 56 || at === 84,
+      }),
+    }),
+  "horse-carousel": () => horseWith("carouselTicket"),
+  "horse-fork": () => horseWith("toastingFork"),
+  "horse-air": () => horseWith("weathervaneShoe", 34),
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
@@ -587,6 +751,9 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...lordDoorFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...moveFilms,
+  ...filmsOfBell({ inRoom, alone, put }),
+  ...grandmotherFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>
@@ -600,6 +767,69 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 150,
     }),
   ...bossesFilms,
+  "crowd-skittle": () =>
+    crowdWith(
+      ["oneSkittle"],
+      [
+        ["sloshpot", 1.6, 60],
+        ["candleback", 4.2, 60],
+        ["sloshpot", 7, 60],
+      ],
+      swingsAt(16, 90, 130),
+    ),
+  "crowd-kill": () =>
+    crowdWith(
+      ["oneSkittle", "dragonsLeftovers"],
+      [
+        ["sloshpot", 1.6, 1],
+        ["candleback", 5, 60],
+        ["sloshpot", 7.5, 60],
+      ],
+      swingsAt(16),
+      "foxglove",
+      120,
+    ),
+  "crowd-fork": () =>
+    crowdWith(
+      ["tuningFork", "eggshellCrown"],
+      [
+        ["candleback", 1.7, 200],
+        ["sloshpot", 5, 200],
+        ["candleback", 8, 200],
+        ["sloshpot", -5, 200],
+      ],
+      swingsAt(16, 80),
+      "grandmother",
+      150,
+    ),
+  "crowd-needle": () =>
+    crowdWith(
+      ["darningNeedle", "eggshellCrown"],
+      [
+        ["candleback", 1.7, 200],
+        ["sloshpot", 6, 200],
+        ["sloshpot", 11, 200],
+      ],
+      (at, run) => ({
+        ...swingsAt(16, 84, 172, 214)(at, run),
+        right: (at > 44 && at < 76) || (at > 128 && at < 160),
+      }),
+      "bellguard",
+      260,
+    ),
+  "crowd-pumpkin": () =>
+    crowdWith(
+      ["prizePumpkin", "pickledBees"],
+      [
+        ["candleback", 1.7, 200],
+        ["sloshpot", 4, 200],
+        ["sloshpot", 7.6, 200],
+      ],
+      swingsAt(12, 160),
+      "bellguard",
+      280,
+    ),
+  ...anglerFilms,
   hurt: () =>
     inRoom({
       stage(run) {
@@ -686,6 +916,51 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
+  spellStools: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 3, health: 300 })
+        put(run, "slipsmith", { away: 6, health: 300 })
+        for (const foe of run.rooms[run.at].foes) foe.stunSteps = 900
+        run.spell = freshSpell("flightOfStools")
+      },
+      press: (at) => ({
+        conjure: at === 12,
+        right: at > 14 && at < 130,
+        left: at >= 130 && at < 200,
+        jump: at > 34 && at % 27 < 14,
+      }),
+      steps: 230,
+    }),
+  spellShadow: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 7, health: 300 })
+        put(run, "buttress", { away: 10, health: 300 })
+        for (const foe of run.rooms[run.at].foes) foe.facing = -1
+        run.spell = freshSpell("afraidOfItsShadow")
+      },
+      press: (at) => ({ conjure: at === 26, ...stirring(at) }),
+      after: (_, run) => {
+        run.hero.safeSteps = 2
+      },
+      steps: 330,
+    }),
+  spellTeeth: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        put(run, "candleback", { away: 5, health: 300 })
+        put(run, "slipsmith", { away: 8, health: 300 })
+        put(run, "biter", { away: 10, health: 300, up: 3 })
+        for (const foe of run.rooms[run.at].foes) foe.stunSteps = 900
+        run.spell = freshSpell("secondBestTeeth")
+      },
+      press: (at) => ({ conjure: at === 12, ...stirring(at) }),
+      steps: 270,
+    }),
   "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
@@ -750,6 +1025,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }
   },
   door: enterRealRoom,
+  ...witchScenes,
   "first-step"() {
     const game = realGame(0)
     goTo(game, "run")

@@ -24,6 +24,11 @@ export type Flower = {
   holdSteps: number
   holdX: number
   holdY: number
+  /**
+   * The foe that it grows on, by number, if it doesn't grow on stone. Whatever gets
+   * at that one gets at the flower: so far it reaches to each side, and down.
+   */
+  on?: Readonly<{ foe: number; aside: number; down: number }>
 }
 
 /** How high over its root a flower is where the fireflies fly to it. */
@@ -37,11 +42,15 @@ export const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
   y: y + upY * MOUTH,
 })
 
-export const boxOfFlower = ({ x, y, upX, upY }: Flower): Box => {
+export const boxOfFlower = ({ x, y, upX, upY, on }: Flower): Box => {
   const [endX, endY] = [x + upX * CATCH_UP, y + upY * CATCH_UP]
   const [wide, high] = [Math.abs(upY), Math.abs(upX)].map(
     (part) => part * CATCH_ASIDE,
   )
+  if (on) {
+    const { aside, down } = on
+    return { left: x - aside, right: x + aside, top: endY, bottom: y + down }
+  }
   return {
     left: Math.min(x, endX) - wide,
     right: Math.max(x, endX) + wide,

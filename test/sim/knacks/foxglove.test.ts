@@ -309,6 +309,20 @@ describe("a flower that is open", () => {
     expect(flower().isOpen).toBe(true)
   })
 
+  it("is only the one that is nearest to a foe that falls", () => {
+    const { run } = withFlower("#c.............@..c............#")
+    plant(run, { left: true })
+    const [near, far] = flowersOf(run)
+    const [, foe] = foesOf(run)
+    Object.assign(near, { x: run.hero.x + 3 * CELL })
+    Object.assign(far, { x: 3 * CELL })
+    Object.assign(foe, { health: 1, x: run.hero.x + run.stats.reach / 2 })
+    play(run, { attack: true, right: true }, 1)
+    playUntil(run, () => foesOf(run).length === 1)
+    play(run, {}, 1)
+    expect([near.isOpen, far.isOpen]).toEqual([true, false])
+  })
+
   it("holds the first foe that comes by for a while, and shuts", () => {
     const { run, flower } = withFlower(HERE)
     const [foe] = foesOf(run)
@@ -433,14 +447,19 @@ describe("a key that is held", () => {
     expect(swappedBy({ up: true })).toBe(2)
   })
 
-  it("leaves an open flower open where she was, to catch who is after her", () => {
-    const run = witchIn(HALL)
+  it("leaves an open hand where she was, which catches who is after her", () => {
+    const run = withFoes("#..............@...c...........#")
     plant(run)
     const { x } = run.hero
-    flowersOf(run)[0].isOpen = true
+    const [{ isOpen }] = flowersOf(run)
+    expect(isOpen).toBe(false)
+    const [foe] = foesOf(run)
     swap(run)
     playUntil(run, isRooted)
     expect(flowersOf(run)).toMatchObject([{ x, isOpen: true }])
+    foe.x = x
+    play(run, {}, 2)
+    expect(flowersOf(run)[0].foe).toBe(foe.id)
   })
 
   it("draws the fireflies after her, through what is between", () => {

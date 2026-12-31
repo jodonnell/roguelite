@@ -15,6 +15,7 @@ import {
 } from "@/src/sim/heroes/knacks/foxglove"
 import {
   gatherSteps,
+  IN_A_ROW,
   isGathered,
   wayOfLight,
 } from "@/src/sim/heroes/styles/foxglove"
@@ -76,6 +77,13 @@ const ARRIVED_STEPS = 13
 
 const gardenOf = ({ hero }: Run) =>
   hero.knack?.of === "foxglove" ? hero.knack : null
+
+/** After three small lights the lantern catches its breath. */
+const isBreathing = ({ hero, stats }: Run) =>
+  stats.ownAttack === "foxglove" &&
+  hero.move === "swing" &&
+  hero.chain === IN_A_ROW &&
+  hero.moveSteps > stats.windup + stats.active
 
 /** The far hand has the seed. It goes back with it, and flings it. */
 const winding: Change = {
@@ -807,10 +815,10 @@ export const foxglove: HeroGlass = {
     floor: "#d878ff",
     lamp: { x: 94, y: 35, reach: 82, color: "#8ae83a" },
   },
-  // Nobody is in the lantern while they are out.
+  // Nobody is in the lantern while they are out, and it is dark while it rests.
   cover: {
     glass: darkLantern,
-    isShown: (run) => !!gardenOf(run)?.swarm,
+    isShown: (run) => !!gardenOf(run)?.swarm || isBreathing(run),
   },
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
   ownColors: [BLOOM, PLUM, GLOW, LEAF],
