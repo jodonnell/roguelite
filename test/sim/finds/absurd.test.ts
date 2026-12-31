@@ -122,8 +122,11 @@ describe("two finds together", () => {
 })
 
 describe("all finds together", () => {
-  it("still make a game", () => {
-    check(findNames, 20)
+  // Nobody is offered what is for another hero.
+  const owners = new Set(findNames.map((name) => findOf(name).hero ?? "nobody"))
+  it.each([...owners])("still make a game, with those for %s", (owner) => {
+    const own = findNames.filter((name) => findOf(name).hero === owner)
+    check([...PLAIN, ...own], 20)
   })
 
   it("go the same way again with the same seed", () => {
