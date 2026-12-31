@@ -1,3 +1,4 @@
+import { line } from "../glass/brush"
 import { Container } from "pixi.js"
 import { DECOY_STEPS } from "@/src/sim/trinkets/ink"
 import { disc } from "../foes/pieces"
@@ -6,6 +7,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { comeAndGo, type TrinketLook } from "./look"
 
+const INKY = { deep: "#26107c", high: "#d8c4ff" }
 const VIOLET = ["#7a4af0", "#9a72ff", "#6236d0"]
 
 /** The magpie as a blot: its hood, its collar and its feet, all in one. */
@@ -19,7 +21,19 @@ const double: Glass = [
     colors: VIOLET,
     light: 1.2,
     outer: 6,
-    cut: (x, y) => (y < -98 ? 0 : y < -48 ? 1 : 2) + (x < 0 ? 0 : 2),
+    cut: (_, y) => (y < -98 ? 0 : 1),
+    painted: {
+      ...INKY,
+      round: 24,
+      strokes: [
+        line([-30, -80, -8, -70, 18, -72, 40, -82], 2.6),
+        line([-22, -64, 2, -56, 28, -62], 2.2),
+        line([-30, -150, -36, -128, -28, -106], 5, {
+          paint: "light",
+          strength: 0.7,
+        }),
+      ],
+    },
   },
   disc(8, -132, 10, 11, "#fff8ff", { light: 1.7, outer: 3 }),
   disc(36, -132, 10, 11, "#fff8ff", { light: 1.7, outer: 3 }),
@@ -43,7 +57,10 @@ export const ink: TrinketLook = {
       colors: VIOLET,
       light: 1.3,
       outer: 5,
-      cut: (x, y) => (y < -2 ? 0 : x < 2 ? 1 : 2),
+      painted: {
+        ...INKY,
+        strokes: [line([14, 2, 16, 14, 8, 23], 2.4, { paint: "light" })],
+      },
     },
     disc(-8, 10, 5, 7, "#f0e4ff", { light: 1.8, outer: 2 }),
   ],

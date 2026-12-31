@@ -1,3 +1,4 @@
+import { line } from "../glass/brush"
 import { Container } from "pixi.js"
 import { FIRE_REACH, FIRE_STEPS, groundOfFire } from "@/src/sim/trinkets/flame"
 import { createHalo } from "../glass/halo"
@@ -20,12 +21,14 @@ const tongue: Glass = [
     light: 1.6,
     outer: 4,
     cut: (x, y) => (x * 2 < y / 4 + 12 ? 0 : 1),
+    painted: { deep: "#f08a1c", high: "#ffee9a", depth: 0.7 },
   },
   {
     points: [-10, 0, -11, -16, 0, -40, 10, -16, 9, 0],
     colors: ["#aef4ff"],
     light: 1.8,
     outer: 2.6,
+    painted: { deep: "#4aa8f0", high: "#ffffff", depth: 0.6 },
   },
 ]
 
@@ -47,16 +50,25 @@ export const flame: TrinketLook = {
         -17, 22, -24, 4, -13, -12, -6, -30, 6, -18, 9, -34, 22, -8, 22, 10, 15,
         24,
       ],
-      colors: ["#ffb52e", "#ffd86a"],
+      colors: ["#ffbe3c"],
       light: 1.55,
       outer: 5,
-      cut: (x) => (x < 2 ? 0 : 1),
+      painted: {
+        deep: "#e87a1a",
+        high: "#ffe88a",
+        depth: 0.7,
+        strokes: [
+          line([-14, 16, -15, 4, -7, -10, -5, -20], 2, { paint: "light" }),
+          line([13, 14, 14, -4, 9, -20], 2, { paint: "light" }),
+        ],
+      },
     },
     {
       points: [-8, 22, -9, 8, 1, -8, 10, 8, 8, 22],
       colors: ["#aef4ff"],
       light: 1.8,
       outer: 3,
+      painted: { deep: "#4aa8f0", high: "#ffffff", depth: 0.6 },
     },
   ],
   colors: ["#ffd45a", "#fff6c8", "#8ae8ff"],

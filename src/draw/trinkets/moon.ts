@@ -1,3 +1,4 @@
+import { line, spot } from "../glass/brush"
 import { Container, Graphics } from "pixi.js"
 import { MOON_REACH, MOON_STEPS } from "@/src/sim/trinkets/moon"
 import { createHalo } from "../glass/halo"
@@ -19,6 +20,16 @@ const crescent: Glass = [
     light: 1.6,
     outer: 5,
     cut: (_, y) => (y < -10 ? 0 : y < 11 ? 1 : 2),
+    painted: {
+      deep: "#4a62d8",
+      high: "#ffffff",
+      depth: 0.7,
+      strokes: [
+        spot([-22, -4, -17, -7, -15, -2, -19, 1], "#6a88e0"),
+        spot([-14, 14, -10, 13, -9, 17, -13, 18], "#6a88e0"),
+        line([-9, -19, -5, -22, 0, -23], 1.8),
+      ],
+    },
   },
   {
     points: [17, -12, 20, -3, 29, 0, 20, 3, 17, 12, 14, 3, 5, 0, 14, -3],

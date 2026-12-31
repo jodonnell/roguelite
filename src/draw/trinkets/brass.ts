@@ -1,3 +1,4 @@
+import { line } from "../glass/brush"
 import type { TrinketLook } from "./look"
 import { disc } from "../foes/pieces"
 
@@ -14,6 +15,15 @@ export const brass: TrinketLook = {
       light: 1.4,
       outer: 5,
       cut: (x) => (x < -9 ? 0 : x < 10 ? 1 : 2),
+      painted: {
+        deep: "#a4541c",
+        high: "#fff4b8",
+        round: 9,
+        strokes: [
+          line([-25, 9, -10, 5, 10, 5, 25, 9], 1.6, { width: [1.6] }),
+          line([-5, -17, -1, -10, -4, -5], 1.6),
+        ],
+      },
     },
     disc(-18, -3, 5, 5, "#fff6d0", { light: 1.6, outer: 2.6 }),
     disc(18, -3, 5, 5, "#fff6d0", { light: 1.6, outer: 2.6 }),
