@@ -1,5 +1,6 @@
 import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -143,6 +144,51 @@ export const boatIn = (run: Run, mind: Run | null): Boat | null => {
     isUnder: () => state.phase === "dive",
     shields() {
       if (!state.boat.pop()) return null
+      return LOST_COST
+    },
+  }
+}
+
+const STINGS = 8
+/** A bee that is sent stings by itself, and yet not always to the end. */
+const SENT_PART = 0.5
+const TO_GUARD = 3
+
+/** The bees in the thoughts of a bot. */
+export type Swarm = Readonly<{
+  /** After each step: what it is worth to have sent one at one of these. */
+  step: (foes: readonly Foe[]) => number
+  shields: () => number | null
+}>
+
+export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
+  const knack = mind?.hero.knack
+  if (!mind || knack?.of !== "beekeeper") return null
+  const { hero } = mind
+  const { bees } = knack
+  const away = (bee: Bee | undefined) => {
+    if (bee) Object.assign(bee, { task: "down", taskSteps: 0 })
+  }
+  // Nobody is there in its thoughts, so those that are out would come home.
+  for (const bee of bees) {
+    if (bee.task === "out" || bee.task === "sting") away(bee)
+  }
+  const isThere = ({ task }: Bee) => task === "home" || task === "carry"
+  let strokes = hero.swings
+  return {
+    step(foes) {
+      if (hero.swings === strokes) return 0
+      strokes = hero.swings
+      const isAhead = foes.some(({ x }) => (x - hero.x) * hero.facing > 0)
+      const next = bees.find(isThere)
+      if (!isAhead || !next) return -0.5
+      away(next)
+      return run.stats.beeDamage * STINGS * SENT_PART
+    },
+    shields() {
+      const there = bees.filter(isThere)
+      if (there.length < TO_GUARD) return null
+      there.slice(0, TO_GUARD).forEach(away)
       return LOST_COST
     },
   }

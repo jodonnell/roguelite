@@ -161,11 +161,19 @@ const dives = SIDES.flatMap((way) => [
   plan({ way, attackAt: 1, turnAt: 3, after: -way }),
 ])
 
+/** She points as she goes, and lets herself be carried out of the way. */
+const points = [1, -1, 0].flatMap((way) => [
+  plan({ way, attackAt: 1, attackFor: 40 }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way }),
+  plan({ way, jumpAt: 1, attackAt: 2, attackFor: 40 }),
+])
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
   angler: { ground: dives, air: dives },
+  beekeeper: { ground: points, air: points },
   bellguard: { ground: guardOnGround, air: guardInAir },
   foxglove: { ground: casting(), air: castingInAir() },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },

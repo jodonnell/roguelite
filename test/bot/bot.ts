@@ -27,7 +27,7 @@ import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
-import { boatIn, horseIn, mindOf, statsIn, thinkOn } from "./mind"
+import { boatIn, horseIn, mindOf, statsIn, swarmIn, thinkOn } from "./mind"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "./ways"
@@ -311,7 +311,7 @@ export const createBot = (
       )
       return
     }
-    if (run.stats.ownAttack === "foxglove") {
+    if (["foxglove", "beekeeper"].includes(run.stats.ownAttack ?? "")) {
       spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
@@ -413,6 +413,7 @@ export const createBot = (
     const stats = statsIn(run, mind)
     const horse = horseIn(run, mind)
     const boat = boatIn(run, mind)
+    const swarm = swarmIn(run, mind)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = roomNow()
@@ -436,7 +437,7 @@ export const createBot = (
         }
         return
       }
-      const shield = boat?.shields() ?? null
+      const shield = (boat ?? swarm)?.shields() ?? null
       if (shield !== null) {
         worth -= shield
         hero.safeSteps = 45
@@ -592,7 +593,9 @@ export const createBot = (
         horse?.hasRidden()
       }
       thinkOn(mind)
-      const thrown = boat?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
+      worth += (swarm?.step(others) ?? 0) * (1 - t / 130)
+      const thrown = boat?.step(others)
       if (thrown) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
       }
