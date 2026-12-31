@@ -36,6 +36,8 @@ const APART = 30
 const LONGEST_TRY = 300
 /** A way over spikes counts as so many steps more. */
 const SPIKES_STEPS = 240
+/** Furniture may bridge a hole, so there may be a way over it, but nobody knows. */
+const HOLE_STEPS = 60
 const FAR_AWAY = 1e6
 
 type Link = { to: number; steps: number }
@@ -90,6 +92,9 @@ const DASHES: readonly Try[] = [1, -1].flatMap((way) =>
 
 /** The top of a hero's head, or just about. */
 const HEAD = createHero(0, 0, SLOW).height - 2
+
+/** From the middle of a hero to where its feet end. */
+const FOOT = createHero(0, 0, SLOW).width / 2
 
 const NO_RIDE = { x: 0, y: 0 }
 
@@ -166,6 +171,20 @@ const isOpen = ({ grid }: Plan, from: number, to: number, y: number) => {
     }
   }
   return true
+}
+
+/** Whether there is a hole in the floor between two places on it. */
+const hasHole = ({ grid }: Plan, from: number, to: number, y: number) => {
+  if (y % CELL !== 0) return false
+  const isFloor = (column: number) => cellAt(grid, column, y / CELL) !== "empty"
+  // Who stands at an edge may have the middle over the hole already.
+  const under = (x: number) =>
+    [x - FOOT, x + FOOT].map((at) => Math.floor(at / CELL)).filter(isFloor)
+  const [left, right] = [Math.min(from, to), Math.max(from, to)]
+  const last = under(right)[0] ?? Math.floor(right / CELL)
+  let column = under(left).at(-1) ?? Math.floor(left / CELL)
+  while (column < last && isFloor(column)) column += 1
+  return column < last
 }
 
 const findWays = (
@@ -245,7 +264,8 @@ const findWays = (
       for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
-        const all = steps[spot] + aside / SLOW.speed
+        const hole = hasHole(plan, x, spots[spot].x, y) ? HOLE_STEPS : 0
+        const all = steps[spot] + aside / SLOW.speed + hole
         if (all < best && isOpen(plan, x, spots[spot].x, y)) best = all
       }
       return best

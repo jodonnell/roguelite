@@ -331,15 +331,15 @@ export const createBot = (
   let onwards: number | null = null
 
   /** Spots from which a swing gets at a box, some with a jump. */
-  const spotsAt = (goals: Map<number, number>, box: Box) => {
+  const spotsAt = (goals: Map<number, number>, box: Box, slack = 0) => {
     const { reach } = run.stats
     ways.spots.forEach(({ x, y, rise }, spot) => {
       const aside = Math.max(box.left - x, x - box.right, 0)
-      if (aside > reach - 30) return
+      if (aside > reach - 30 + slack) return
       if (box.top > y + 20) return
       // A swing gets a little over the head as well.
       const above = y - 160 - box.bottom
-      if (above > rise) return
+      if (above > rise + slack) return
       const steps = (above > 0 ? 14 : 0) + aside / 20
       goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps))
     })
@@ -350,9 +350,15 @@ export const createBot = (
     const goals = new Map<number, number>()
     const isLeft = givenUp.has(at)
     if (!isLeft || isLocked()) {
-      for (const { id } of foes) {
+      const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
-        for (const box of seen ? boxesOf(seen) : []) spotsAt(goals, box)
+        return seen ? boxesOf(seen) : []
+      })
+      // From some places it just gets there, or the foe comes nearer.
+      for (const slack of [0, 40, 160]) {
+        if (goals.size === 0) {
+          for (const box of boxes) spotsAt(goals, box, slack)
+        }
       }
     }
     if (goals.size === 0) {
