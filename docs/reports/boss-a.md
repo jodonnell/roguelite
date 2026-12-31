@@ -104,3 +104,9 @@ it warns first, and each of the five heroes plays that rally in a test.
 - `furniture/ownHouse.ts`, in the rules and in the drawing: its bell on the rope.
 - `foresee.ts` and the bots copy what the crab has in mind, or looking ahead would change the real fight. The bots know its tricks.
 - `bellguard.test.ts`: a rolling bellguard goes through a crab that does nothing, as its touch does no harm then.
+
+## Seen on the way, and not mended
+
+`test/sim/knacks/copies.test.ts`, "is what Page One makes of itself, and stays one", failed at GitHub on this branch and twice on `main`
+("It never happened"), and passed later with nothing about it changed. Between the last green `main` and the first red one there were only reports. It never failed
+here, also not with the Node of GitHub. So it goes by chance, perhaps by which tests ran before it in the same worker.
