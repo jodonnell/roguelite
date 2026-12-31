@@ -1,29 +1,29 @@
 import { describe, expect, it } from "vitest"
-import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
-import type { Side } from "@/src/sim/rooms/template"
+import { kindOf } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
-import { newRun } from "./play"
+import { comeInto, newRun } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
 
-/** Walks the hero into a room from one that is next to it. */
-const goTo = (run: Run, room: number) => {
-  const [side, before] = Object.entries(run.castle.rooms[room].exits)[0]
-  run.at = before
-  enterRoom(run, room, side as Side)
-}
 /** A run that has just come into the first room like this. */
 const inRoom = (isIt: (foes: number) => boolean, color = 0): Run => {
   const run = newRun({ color })
   const room = run.rooms.findIndex(
-    ({ foes }, i) => i !== run.castle.boss && i !== run.at && isIt(foes.length),
+    ({ foes }, i) =>
+      i !== run.castle.boss &&
+      i !== run.at &&
+      isIt(foes.length) &&
+      // No more of them come while they fall.
+      !foes.some(({ kind }) => kindOf(kind).splitsInto),
   )
-  goTo(run, room)
+  comeInto(run, room)
   return run
 }
 const fell = (run: Run) => {
   const [foe] = roomOf(run).foes
+  // Nothing keeps it from harm while it rests.
+  Object.assign(foe, { mood: "rest", isWarded: false, safeSteps: 0 })
   hurtFoe(run, foe, foe.health, 1)
   return foe
 }
@@ -58,8 +58,8 @@ describe("the color of a room", () => {
     const room = run.at
     fell(run)
     const { color } = roomOf(run)
-    goTo(run, run.castle.start)
-    goTo(run, room)
+    comeInto(run, run.castle.start)
+    comeInto(run, room)
     expect(roomOf(run).color).toBe(color)
   })
 
@@ -75,10 +75,8 @@ describe("the color of a room", () => {
 
   it("comes back in the whole castle when the boss falls", () => {
     const run = newRun()
-    goTo(run, run.castle.boss)
+    comeInto(run, run.castle.boss)
     expect(run.rooms.some(({ color }) => color < 1)).toBe(true)
-    // Its bell is open only while it stands.
-    roomOf(run).foes[0].mood = "rest"
     fell(run)
     expect(run.rooms.every(({ color }) => color === 1)).toBe(true)
   })

@@ -1,9 +1,8 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
-import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -11,6 +10,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
+import { comeInto } from "../sim/play"
 
 let game: Game
 let listen: ReturnType<typeof createListener>
@@ -88,7 +88,7 @@ describe("what is heard of a run", () => {
 
   it("knows how much the boss hurries in its wind-up", () => {
     const run = toRun()
-    enterRoom(run, run.castle.boss, "left")
+    comeInto(run, run.castle.boss)
     listen(game, NO_BUTTONS)
     const [boss] = hereOf(run).foes
     boss.cracks = 1
@@ -224,7 +224,7 @@ describe("what is heard of a run", () => {
     addFoes(run, 1, "overdue")
     hereOf(run).foes[0].purse = 20
     listen(game, NO_BUTTONS)
-    enterRoom(run, run.castle.boss, "left")
+    comeInto(run, run.castle.boss)
     expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
   })
 
@@ -274,7 +274,7 @@ describe("what is heard of a run", () => {
 
     it("is left behind with all the others in the last room", () => {
       const { run } = withMood("moonbob", "rest")
-      enterRoom(run, run.castle.boss, "left")
+      comeInto(run, run.castle.boss)
       expect(hushed()).toEqual(["all"])
     })
 
@@ -312,7 +312,7 @@ describe("what is heard of a run", () => {
 
   it("hears the boss when the hero comes in, and the bell when it wins", () => {
     const run = toRun()
-    enterRoom(run, run.castle.boss, "left")
+    comeInto(run, run.castle.boss)
     expect(typesOf(listen(game, NO_BUTTONS))).toContain("bossWoke")
     const [boss] = hereOf(run).foes
     boss.mood = "rest"
@@ -353,7 +353,7 @@ describe("what is heard of a run", () => {
       return listen(game, NO_BUTTONS)[0].side
     }
     expect(sideAt(0)).toBe(-1)
-    expect(sideAt(ROOM_COLUMNS * CELL)).toBe(1)
+    expect(sideAt(SCREEN_COLUMNS * CELL)).toBe(1)
   })
 })
 

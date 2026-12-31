@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
-import { CELL, ROOM_COLUMNS } from "../src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
 
 declare const game: Game
 
@@ -27,7 +27,7 @@ type Box = Readonly<{ x: number; y: number; width: number; height: number }>
 /** The pixels of a part of the room, as red, green and blue from 0 to 255. */
 const pixelsIn = async (page: Page, box: Box) => {
   const { width: shown } = page.viewportSize()!
-  const scale = shown / (ROOM_COLUMNS * CELL)
+  const scale = shown / (SCREEN_COLUMNS * CELL)
   const clip = {
     x: box.x * scale,
     y: box.y * scale,

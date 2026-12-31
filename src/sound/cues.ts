@@ -3,7 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
@@ -94,7 +94,6 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
   })
 }
 
-const ROOM_WIDTH = ROOM_COLUMNS * CELL
 /** The steps of the quickest swing, and of the slowest. */
 const QUICK_SWING = 13
 const SLOW_SWING = 33
@@ -104,7 +103,13 @@ const ROW_STEPS = STEPS_PER_SECOND * 0.7
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
 
-const sideOf = (x: number) => (x / ROOM_WIDTH) * 2 - 1
+/** On which side of the picture something is, which is around the hero. */
+const sideIn = ({ hero, rooms, at }: Run, x: number) => {
+  const half = SCREEN_WIDTH / 2
+  const width = rooms[at].grid[0].length * CELL
+  const middle = Math.max(half, Math.min(width - half, hero.x))
+  return Math.max(-1, Math.min(1, (x - middle) / half))
+}
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** What there was after the last step of a run. */
@@ -163,7 +168,7 @@ const createRunListener = () => {
   let sinceCoin = Infinity
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
-    const side = sideOf(event.x)
+    const side = sideIn(run, event.x)
     const { stats, heir } = run
     switch (event.type) {
       case "swing": {
@@ -202,7 +207,7 @@ const createRunListener = () => {
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
       const { kind, attack, mood, moodSteps, x, id } = foe
       const was = were.get(foe)
-      const side = sideOf(x)
+      const side = sideIn(run, x)
       const voices = [id]
       if (mood === "idle") {
         // A blow or a freeze is no reason to begin again.
@@ -246,14 +251,14 @@ const createRunListener = () => {
     return [...were]
       .filter(([foe, { purse }]) => purse > 0 && !here.has(foe))
       .map(([, { x, purse }]) => {
-        return { type: "goldBack", side: sideOf(x), value: purse }
+        return { type: "goldBack", side: sideIn(run, x), value: purse }
       })
   }
 
   const ofShots = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
-      .map(({ x }) => ({ type: "wax", side: sideOf(x) }))
+      .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
@@ -276,7 +281,7 @@ const createRunListener = () => {
   return (run: Run): Cue[] => {
     const before = seen?.run === run ? seen : see(run)
     sinceCoin += 1
-    const side = sideOf(run.hero.x)
+    const side = sideIn(run, run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
     const cues = ofHushed(run, before)
     const torn = ofTorn(run)

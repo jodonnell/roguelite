@@ -31,8 +31,11 @@ export type Alight = Readonly<{
   spread: (x: number, y: number, reach: number) => void
   /** The same, but it was long ago. */
   settle: (x: number, y: number, reach: number) => void
-  /** Goes on by a step. Tells whether anything has changed. */
-  step: () => boolean
+  /**
+   * Goes on by a step. Tells whether anything has changed. What isn't seen is
+   * worked out only when it is seen again.
+   */
+  step: (isSeen: boolean) => boolean
 }>
 
 /** `lasting` is the part of all panes that glimmer from the start. */
@@ -49,6 +52,8 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
   let now = 0
   /** Until when something changes. */
   let changesUntil = 0
+  /** Something has changed while nobody saw it. */
+  let isBehind = false
 
   for (let pane = 0; pane < count; pane += 1) {
     panes[pane * 4] = chance[pane] < lasting ? LASTING * 255 : 0
@@ -114,12 +119,13 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
       })
       lightAir()
     },
-    step() {
+    step(isSeen) {
       now += 1
-      if (now > changesUntil) return false
+      if (!isSeen) isBehind ||= now <= changesUntil
+      if (!isSeen || (now > changesUntil && !isBehind)) return false
       for (let pane = 0; pane < count; pane += 1) {
         const age = now - starts[pane]
-        if (age <= 0 || age > FLASH_STEPS + 1) continue
+        if (age <= 0 || (age > FLASH_STEPS + 1 && !isBehind)) continue
         const lit = smooth(0, CATCH_STEPS, age)
         panes[pane * 4] = Math.max(panes[pane * 4], lit * 255)
         const flash =
@@ -127,6 +133,7 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
           (1 - smooth(CATCH_STEPS / 2, FLASH_STEPS, age))
         panes[pane * 4 + 1] = flash * 255
       }
+      isBehind = false
       lightAir()
       return true
     },

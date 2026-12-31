@@ -1,4 +1,4 @@
-import { CELL } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS, SCREEN_ROWS } from "@/src/sim/grid"
 import { scatter } from "./noise"
 import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "./room"
 import { type Maps, shade } from "./shade"
@@ -45,6 +45,8 @@ export const paintRoom = (plan: RoomPlan): Painted => {
   const { list } = panes
   const maps = shade(panes, FINE)
 
+  const firstColumn = plan.screen.column * SCREEN_COLUMNS
+  const firstRow = plan.screen.row * SCREEN_ROWS
   const blocks = AIR_COLUMNS * AIR_ROWS
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
@@ -52,7 +54,10 @@ export const paintRoom = (plan: RoomPlan): Painted => {
   for (let block = 0; block < blocks; block += 1) {
     const x = (block % AIR_COLUMNS) * BLOCK
     const y = Math.floor(block / AIR_COLUMNS) * BLOCK
-    const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
+    const cell =
+      plan.grid[firstRow + Math.floor(y / CELL)][
+        firstColumn + Math.floor(x / CELL)
+      ]
     if (cell === "solid") clear[block] = STONE
     if (cell === "platform" && y % CELL < BLOCK * 2) clear[block] = PLATFORM
     let samples = 0

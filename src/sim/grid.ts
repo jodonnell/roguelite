@@ -1,8 +1,10 @@
 /** A room is a grid of square cells, this many pixels wide. */
 export const CELL = 60
-/** Every room is one screen. */
-export const ROOM_COLUMNS = 32
-export const ROOM_ROWS = 18
+/** A room is a whole number of screens wide and high, and a screen this many cells. */
+export const SCREEN_COLUMNS = 32
+export const SCREEN_ROWS = 18
+export const SCREEN_WIDTH = SCREEN_COLUMNS * CELL
+export const SCREEN_HEIGHT = SCREEN_ROWS * CELL
 
 /**
  * A platform holds what comes from above, and lets the rest through. So

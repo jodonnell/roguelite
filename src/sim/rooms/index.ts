@@ -4,6 +4,7 @@ import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
+import { dryDock } from "./dryDock"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
@@ -32,6 +33,7 @@ import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
+import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
 import { wickWalk } from "./wickWalk"
 import type { RoomTemplate } from "./template"
@@ -44,6 +46,7 @@ export const rooms = {
   bookStairs,
   crookedClimb,
   danceFloor,
+  dryDock,
   eggTimer,
   fineDesk,
   flueClimb,
@@ -72,6 +75,7 @@ export const rooms = {
   toadstools,
   toothyPassage,
   twinTowers,
+  twoStairs,
   pendulumLoft,
   wickWalk,
 } satisfies Record<string, RoomTemplate>

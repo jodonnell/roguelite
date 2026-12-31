@@ -44,7 +44,7 @@ const airBelow = ({ air }: Alight) =>
   air[((ROW + 20) * AIR_COLUMNS + MIDDLE) * 4]
 const stepAll = (alight: Alight) => {
   let steps = 0
-  while (alight.step()) steps += 1
+  while (alight.step(true)) steps += 1
   return steps
 }
 
@@ -57,7 +57,7 @@ test("panes catch light one by one, only as far as it reaches", () => {
   expect(litOf(alight, FAR)).toBe(0)
 
   alight.spread(100, 100, Infinity)
-  while (litOf(alight, FAR) === 0) expect(alight.step()).toBe(true)
+  while (litOf(alight, FAR) === 0) expect(alight.step(true)).toBe(true)
   stepAll(alight)
   expect(litOf(alight, FAR)).toBe(255)
 })
@@ -79,9 +79,9 @@ test("light falls on stone, and only hangs in the empty air", () => {
 
 test("nothing is worked out again while nothing changes", () => {
   const alight = createAlight(createRoom(), 0)
-  expect(alight.step()).toBe(false)
+  expect(alight.step(true)).toBe(false)
   alight.settle(100, 100, 400)
-  expect(alight.step()).toBe(false)
+  expect(alight.step(true)).toBe(false)
 })
 
 test("what lasted from the castle before glimmers from the start", () => {

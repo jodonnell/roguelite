@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createCamera } from "./camera"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -24,7 +25,8 @@ type View = Readonly<{
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage): View => {
-  const room = createRoomView()
+  const camera = createCamera()
+  const room = createRoomView(camera)
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
@@ -49,7 +51,9 @@ export const createView = ({ app, root }: Stage): View => {
       effects.view,
     ],
   })
-  const run = new Container({ children: [world, veil, hud.view, story.view] })
+  const run = new Container({
+    children: [world, veil, room.note, hud.view, story.view],
+  })
   root.addChild(run, screens.view)
 
   return {
@@ -60,6 +64,7 @@ export const createView = ({ app, root }: Stage): View => {
         veil.alpha = 1
       }
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      camera.step(now)
       room.step(now)
       foes.step(now)
       hero.step(now)
@@ -72,7 +77,12 @@ export const createView = ({ app, root }: Stage): View => {
       run.visible = screen.name === "run"
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        world.position.set(x, y)
+        const seen = camera.at(alpha)
+        // On whole pixels of the screen, or the glass would shimmer as it goes by.
+        const pixels = root.scale.x * app.renderer.resolution
+        const whole = (value: number) => Math.round(value * pixels) / pixels
+        world.position.set(x - whole(seen.x), y - whole(seen.y))
+        room.draw(alpha)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)

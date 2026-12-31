@@ -7,7 +7,7 @@ import type { Hero } from "./hero"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
-import type { Side } from "./rooms/template"
+import type { Door, Screen } from "./rooms/template"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
 
@@ -15,6 +15,10 @@ import type { Stats } from "./stats"
 export type Room = {
   /** It changes only where leaves go and come back. */
   grid: Cell[][]
+  /** Those of its screens that are there. */
+  screens: readonly Screen[]
+  /** The doors that lead somewhere, as the exits of the room in the castle. */
+  doors: readonly Door[]
   leaves: Leaf[]
   isVisited: boolean
   /**
@@ -46,7 +50,8 @@ export type Run = {
   rooms: Room[]
   /** The number of the room that the hero is in. */
   at: number
-  enteredBy: Side | null
+  /** The number of the door that it came in by. */
+  enteredBy: number | null
   hero: Hero
   shots: Shot[]
   /** The gold it has picked up. */
