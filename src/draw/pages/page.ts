@@ -35,6 +35,8 @@ export type Page = Readonly<{
   view: Container
   /** Its glass, some time after it was made. */
   setPlate: (painted: PaintedPlate) => void
+  /** Whether it is far from being seen: then the graphics card needn't hold it. */
+  rest: (isResting: boolean) => void
   /** Called as the game turns to it. */
   enter: (game: Game) => void
   /** Called for each frame while it is seen. As it goes, the game is elsewhere. */

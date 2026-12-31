@@ -1,0 +1,44 @@
+import type { Spot } from "./castle"
+import type { Heir } from "./heirs"
+import type { UpgradeName } from "./upgrades"
+
+/*
+ * The castle that the first heir of a family comes to is always the same. Its first
+ * rooms teach by what is in them: none can be left without having done the one thing
+ * that it is made for. After them it is a castle like any other.
+ */
+
+/** The start comes first, and the boss last. */
+export const FIRST_CASTLE: readonly Spot[] = [
+  // To run, to jump and to hit.
+  { template: "cloakroom", column: 0, row: 0 },
+  // To watch for red, and to fight one foe.
+  { template: "longWelcome", column: 1, row: 0 },
+  // To drop through a shelf, and to plunge.
+  { template: "pantryDrop", column: 2, row: 0 },
+  // The map, and to bounce.
+  { template: "bandRoom", column: 2, row: 1 },
+  // To take a weapon.
+  { template: "spareRoom", column: 1, row: 1 },
+  // To use all of it.
+  { template: "guardRoom", column: 3, row: 1 },
+  // To see how large the castle is.
+  { template: "giantTable", column: 4, row: 0 },
+  { template: "bellChamber", column: 6, row: 1 },
+]
+
+/** No room of it has more foes than this. */
+export const MOST_AT_FIRST = 4
+
+/** Whoever stood nearest to the gate. */
+export const FIRST_HEIR: Heir = {
+  name: "Barnaby Underbell",
+  hero: "bellguard",
+  quirk: "storyteller",
+}
+
+/**
+ * What a family is led to buy first, and what the first heir always leaves enough
+ * gold for: a new move, which is felt with the first jump.
+ */
+export const FIRST_UPGRADE: UpgradeName = "cloudBoots"

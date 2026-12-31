@@ -213,13 +213,18 @@ const createRays = () => {
 }
 
 type Spot = Readonly<{ x: number; y: number }>
+/** Where a place of the room is on the screen. */
+const onScreen = ({ x, y }: Spot, corner: Corner): Spot => ({
+  x: (x - corner.x) * corner.scale,
+  y: (y - corner.y) * corner.scale,
+})
 /** The middle of the great window itself, if it is in this room, on the screen. */
 const windowIn = (run: Run, corner: Corner): Spot | null => {
   const window = run.rooms[run.at].pieces.find(
     ({ kind }) => kind === "greatWindow",
   )
   if (!window) return null
-  return { x: window.x - corner.x, y: window.y + MIDDLE - corner.y }
+  return onScreen({ x: window.x, y: window.y + MIDDLE }, corner)
 }
 
 /** What a new pane tells: where it belongs, and a line of the story. */
@@ -277,7 +282,8 @@ const createPage = () => {
     told = event
     steps = 0
     real = windowIn(run, corner)
-    down = !real && run.hero.y - corner.y < LOWER.over ? LOWER.by : 0
+    const { y } = onScreen(run.hero, corner)
+    down = !real && y < LOWER.over ? LOWER.by : 0
     arrange(event.what === "whole")
     if (!rose) {
       rose = createRose()
@@ -293,7 +299,7 @@ const createPage = () => {
     }
     const { ground, figure } = pictures[event.secret]
     flying.addChild(createPart(event.pane === 0 ? ground : figure).view)
-    from = { x: event.x - corner.x, y: event.y - corner.y }
+    from = onScreen(event, corner)
     const { title: name, lines } = CHAPTERS[event.secret]
     title.text = name
     line.text = lines[event.pane]

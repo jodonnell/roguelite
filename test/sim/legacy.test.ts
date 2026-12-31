@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  leftOf,
   affordable,
   buy,
   costOf,
@@ -11,6 +12,7 @@ import {
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { createOldFamily } from "./family"
 import { newRun } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -19,7 +21,7 @@ const ended = (ending: Run["ending"], gold = 0): Run =>
   Object.assign(newRun(), { ending, gold })
 
 describe("what the family can long for", () => {
-  const poor = () => createLegacy(1)
+  const poor = () => createOldFamily()
   const least = () => {
     const legacy = poor()
     return Math.min(
@@ -58,9 +60,9 @@ describe("what the family can long for", () => {
 describe("what is handed down", () => {
   it("is the gold of a run, however it ended", () => {
     const legacy = createLegacy(1)
-    endRun(legacy, ended("fallen", 30))
-    endRun(legacy, ended("won", 50))
-    expect(legacy.gold).toBe(80)
+    endRun(legacy, ended("fallen", 300))
+    endRun(legacy, ended("won", 500))
+    expect(legacy.gold).toBe(800)
   })
 
   it("is every pane of the great window that was found, however it ended", () => {
@@ -73,14 +75,32 @@ describe("what is handed down", () => {
 
   it("is a family that remembers each heir, in the order they went", () => {
     const legacy = createLegacy(1)
-    const first = ended("fallen", 30)
-    const second = ended("won", 50)
+    const first = ended("fallen", 300)
+    const second = ended("won", 500)
     endRun(legacy, first)
     endRun(legacy, second)
     expect(legacy.family).toEqual([
-      { ...first.heir, gold: 30, rooms: 1, hasWon: false },
-      { ...second.heir, gold: 50, rooms: 1, hasWon: true },
+      { ...first.heir, gold: 300, rooms: 1, hasWon: false, weapon: null },
+      { ...second.heir, gold: 500, rooms: 1, hasWon: true, weapon: null },
     ])
+  })
+
+  it("is the weapon that the last heir had found", () => {
+    const legacy = createLegacy(1)
+    expect(leftOf(legacy)).toBeUndefined()
+    endRun(legacy, { ...ended("fallen"), weapon: "ladle" })
+    expect(leftOf(legacy)).toEqual({ weapon: "ladle", hasWon: false })
+    endRun(legacy, ended("won"))
+    expect(leftOf(legacy)).toEqual({ weapon: null, hasWon: true })
+  })
+
+  it("is enough for a first upgrade, however little the first heir found", () => {
+    const legacy = createLegacy(1)
+    endRun(legacy, ended("fallen", 3))
+    expect(affordable(legacy)).not.toEqual([])
+    const { gold } = legacy
+    endRun(legacy, ended("fallen", 3))
+    expect(legacy.gold).toBe(gold + 3)
   })
 
   it("has no color at first, nor from an heir that only fell", () => {
@@ -100,7 +120,7 @@ describe("what is handed down", () => {
   })
 
   it("has more color with each upgrade, but always much left to restore", () => {
-    const legacy = createLegacy(1)
+    const legacy = createOldFamily()
     let last = 0
     for (const name of Object.keys(upgrades) as UpgradeName[]) {
       while (costOf(legacy, name) !== null) {

@@ -1,5 +1,6 @@
+import { almanacFor, MANY_GONE } from "./almanac"
 import { holdStill } from "./body"
-import { buildCastle } from "./castle"
+import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
@@ -8,9 +9,26 @@ import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
+import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
+import { keepBoons } from "./folk/boons"
+import type { Known } from "./folk/folk"
+import {
+  chooseParty,
+  createCompany,
+  makeRoomFor,
+  seatGuests,
+} from "./folk/guests"
+import { useKeepsakes } from "./folk/keepsakes"
+import { stepFolk } from "./folk/stepFolk"
+import { stepTalk } from "./folk/talk"
+import { createGear, type GearOptions } from "./gear/bag"
+import { pieceNear, placePieces, takePiece } from "./gear/ground"
+import { stepGear } from "./gear/stepGear"
+import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
+import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -22,6 +40,7 @@ import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
 import { seedRandom } from "./random"
+import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
@@ -42,6 +61,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepSweep } from "./sweep"
 import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
@@ -55,6 +75,14 @@ type RunOptions = Readonly<{
   color: number
   /** What the family has of its great window. */
   panes?: Panes
+  /** What the folk know of the family. Without it, none of them is there. */
+  known?: Known
+  /** What it sets out in. Its `stats` must be with that on. */
+  gear?: GearOptions
+  /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
+  gone?: number
+  /** What the heir before this one has left at the start. */
+  left?: Left
 }>
 
 export const startRun = ({
@@ -64,15 +92,24 @@ export const startRun = ({
   stats,
   color,
   panes = {},
+  known,
+  gear,
+  gone = MANY_GONE,
+  left,
 }: RunOptions): Run => {
   const keeper = { random }
-  const castle = buildCastle(keeper)
+  const almanac = almanacFor(gone)
+  const built = gone > 0 ? buildCastle(keeper, almanac) : arrange(FIRST_CASTLE)
+  // From numbers of its own, so that the rest is as it would be without anybody.
+  const host = { random: keeper.random }
+  const party = known ? chooseParty(host, known) : null
+  const castle = makeRoomFor(host, built, party)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
-  const built = plans.map((plan, room) =>
+  const inside = plans.map((plan, room) =>
     createRoom(
       plan,
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
@@ -81,50 +118,77 @@ export const startRun = ({
       trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
+  for (const room of inside) replaceClosed(keeper, room, almanac)
+  introduce(keeper, inside, almanac)
+  if (gone === 0) for (const room of inside) thinOut(room, MOST_AT_FIRST)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
-  built.forEach((room, i) => {
+  inside.forEach((room, i) => {
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
-    addCompany(keeper, room, plans[i], { away, isCrowded })
-    crownSome(court, room, plans[i], away)
+    addCompany(keeper, room, plans[i], { away, gone, isCrowded })
+    if (almanac.has("custom", "champions")) {
+      crownSome(court, room, plans[i], away)
+    }
   })
-  besiegeOne(court, castle, built, plans)
+  besiegeOne(court, castle, inside, plans, almanac)
+  if (almanac.isNew("custom", "champions")) crownOne(court, inside, plans)
+  const first = inside[castle.start]
+  // The first heir has all the time in the world. Those after it know the way.
+  const [door] = gone > 0 ? first.doors : []
+  const from = (door && placeByDoor(first, door)) ?? start
+  if (door && left) leaveBehind(court, first, door, left)
   const run: Run = {
     random: keeper.random,
     step: 0,
     heir,
     levels,
+    gone,
     stats,
     help: NO_HELP,
     castle,
-    rooms: built,
+    rooms: inside,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(start.x, start.y, stats, createKnack(heir.hero, stats)),
+    hero: createHero(from.x, from.y, stats, createKnack(heir.hero, stats)),
     lure: null,
     weapon: null,
-    unfound: Object.keys(weapons) as WeaponName[],
+    hasMap: gone > 0,
+    unfound: (Object.keys(weapons) as WeaponName[]).filter(
+      (name) => almanac.has("weapon", name) && name !== left?.weapon,
+    ),
     shots: [],
     spell: null,
-    unread: Object.keys(spells) as SpellName[],
+    unread: almanac.has("custom", "spells")
+      ? (Object.keys(spells) as SpellName[])
+      : [],
     conjured: [],
     pairRest: 0,
     odd: createOdd(),
     finds: createFinds(castle.start),
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
+    folk: createCompany(castle.start, known),
+    gear: createGear(random, {
+      ...gear,
+      isBare: !almanac.has("custom", "gear"),
+    }),
     gold: 0,
     freeze: 0,
     ending: null,
     endingSteps: 0,
     events: [],
   }
+  if (door)
+    run.hero.facing = from.x < (door.box.left + door.box.right) / 2 ? 1 : -1
   placeWeapons(run)
   placeSeller(run)
+  seatGuests(run, party)
+  useKeepsakes(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
-  placeSpells(run)
+  placeSpells(run, almanac.isNew("custom", "spells"))
+  placePieces(run)
   placeSecrets(run)
   return run
 }
@@ -135,19 +199,31 @@ export const stepRun = (run: Run, input: Input) => {
   const { hero, odd } = run
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
+  stepSweep(run)
   const isBusy = run.ending === "fallen" || odd.busySteps > 0
   const held = isBusy ? NO_INPUT : input
   odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
-  if (offer || run.freeze > 0) {
-    // Whoever is busy can still choose.
-    if (offer) chooseCard(run, offer, run.ending ? held : input)
+  const { talk } = run.folk
+  if (offer || talk || run.freeze > 0) {
+    // Whoever is busy can still choose and talk.
+    const chosen = run.ending ? held : input
+    if (offer) chooseCard(run, offer, chosen)
+    else if (talk) stepTalk(run, chosen)
     else {
       run.freeze -= 1
       readInput(hero, held)
     }
-    const moving = [hero, ...foes, ...run.shots, ...run.conjured, ...loot]
-    for (const body of moving) holdStill(body)
+    for (const body of [
+      hero,
+      ...foes,
+      ...run.shots,
+      ...run.conjured,
+      ...loot,
+      ...run.folk.guests,
+    ]) {
+      holdStill(body)
+    }
     for (const piece of pieces) holdPiece(piece)
     holdTraps(run.rooms[run.at])
     holdFinds(run)
@@ -165,11 +241,13 @@ export const stepRun = (run: Run, input: Input) => {
   odd.busySteps = Math.max(0, odd.busySteps - 1)
   const quirks = quirksOf(run.heir)
   if (!run.ending) for (const { step } of quirks) step?.(run)
-  if (!canOpen(run)) takeWeapon(run)
+  if (!canOpen(run)) (pieceNear(run) ? takePiece : takeWeapon)(run)
+  keepBoons(run)
   castSpell(run)
   readLectern(run)
   castFound(run)
   stepTricks(run)
+  stepPowers(run)
   const before = run.events.length
   strike(run)
   stepThrown(run)
@@ -189,7 +267,9 @@ export const stepRun = (run: Run, input: Input) => {
   rewardWithSpell(run)
   stepFinds(run)
   stepSecrets(run)
+  stepGear(run)
   goThroughDoors(run)
   stepSiege(run)
+  stepFolk(run)
   for (const { react } of quirks) react?.(run)
 }

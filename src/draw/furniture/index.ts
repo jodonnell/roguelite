@@ -10,8 +10,11 @@ import { cheese } from "./cheese"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
+import { drum } from "./drum"
+import { hatStack } from "./hatStack"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -34,6 +37,7 @@ import { towerClock } from "./towerClock"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
@@ -64,11 +68,14 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   chime,
   cork,
   diary,
+  doorman,
   doorstop,
   drawer,
   farDoor,
   foesBell,
   greatWindow,
+  drum,
+  hatStack,
   honeyPlug,
   inkNib,
   jelly,
@@ -105,6 +112,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   twinBells,
   urn,
   visor,
+  wallMap,
   waxLid,
   whaleTail,
 }
