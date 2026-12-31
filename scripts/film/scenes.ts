@@ -30,6 +30,7 @@ import { createOldFamily } from "../../test/sim/family"
 import { newRun, withIdea } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { filmsOfBell } from "./bellguard"
+import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { chase } from "./chase"
 import { millerScenes } from "./miller"
@@ -1054,6 +1055,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ),
   "breaks-ten": breakTen,
   ...lordDoorFilms,
+  ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
   ...moveFilms,
