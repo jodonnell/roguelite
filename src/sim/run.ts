@@ -132,7 +132,6 @@ export const startRun = ({
     wanted ??
     chooseAttractions({ random: seedRandom(random + OWN_NUMBERS) }, gone, {
       lately: left?.castle?.attractions,
-      isWeaponLeft: !!left?.weapon,
     })
   const hasLodger = candles.includes("lodger")
   const built =
@@ -214,7 +213,7 @@ export const startRun = ({
     weapon: null,
     hasMap: gone > 0,
     unfound: (Object.keys(weapons) as WeaponName[]).filter(
-      (name) => almanac.has("weapon", name) && name !== left?.weapon,
+      (name) => almanac.has("weapon", name) && name !== left?.lost?.weapon,
     ),
     shots: [],
     spell: null,

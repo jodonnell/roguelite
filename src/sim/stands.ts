@@ -6,7 +6,7 @@ import { almanacFor } from "./almanac"
 import { holds } from "./attractions"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
-import type { Left } from "./leftBehind"
+import type { Left, Lost } from "./leftBehind"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
 import { isSameScreen, type RoomTemplate, screenAt } from "./rooms/template"
@@ -123,12 +123,12 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
 }
 
 /**
- * Puts the weapon of the last heir about as far from the start as that one came, in a
+ * Puts the weapon that an heir fell with about as far from the start as that one came, in a
  * hall where there is a place for it.
  */
-const leaveWeapon = (run: Run, weapon: WeaponName, { name, castle }: Left) => {
+const leaveWeapon = (run: Run, { weapon, of, far }: Lost) => {
   const { rooms: all, boss } = run.castle
-  const wanted = (castle?.far ?? 1) * all[boss].away
+  const wanted = far * all[boss].away
   const [found] = all
     .map(({ template, away }, at) => ({
       template,
@@ -143,13 +143,13 @@ const leaveWeapon = (run: Run, weapon: WeaponName, { name, castle }: Left) => {
       return places.length > 0 ? [{ room, places }] : []
     })
   if (!found) return
-  found.room.stands.push({ weapon, ...pick(run, found.places), of: name })
+  found.room.stands.push({ weapon, ...pick(run, found.places), of })
 }
 
 /** What a castle has to offer from the start, if it has weapons. */
 export const placeWeapons = (run: Run, left?: Left) => {
   if (!holds(run, "weapons")) return
-  if (left?.weapon) leaveWeapon(run, left.weapon, left)
+  if (left?.lost) leaveWeapon(run, left.lost)
   const { castle } = run
   const all = castle.rooms.map((_, room) => room)
   const templateOf = (room: number): RoomTemplate =>

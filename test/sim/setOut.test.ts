@@ -56,13 +56,13 @@ describe("what the last heir left there", () => {
   })
 
   it("is a chest, if it had beaten the boss", () => {
-    const { props } = startOf(setOut(1, 4, { weapon: null, hasWon: true }))
+    const { props } = startOf(setOut(1, 4, { hasWon: true }))
     expect(props.some(({ kind }) => kind === "chest")).toBe(true)
   })
 
   it("is a few jars otherwise, not in the same number each time", () => {
     const counts = seeds.map((seed) => {
-      const left = { weapon: null, hasWon: false }
+      const left = { hasWon: false }
       const more = startOf(setOut(seed, 4, left)).props.length
       return more - startOf(setOut(seed, 4)).props.length
     })
@@ -72,7 +72,7 @@ describe("what the last heir left there", () => {
 
   it("lies near to where one sets out", () => {
     for (const seed of seeds) {
-      const run = setOut(seed, 12, { weapon: null, hasWon: true })
+      const run = setOut(seed, 12, { hasWon: true })
       const chests = startOf(run).props.filter(({ kind }) => kind === "chest")
       const aways = chests.map(({ x, y }) =>
         Math.hypot(x - run.hero.x, y - run.hero.y),
@@ -82,12 +82,10 @@ describe("what the last heir left there", () => {
   })
 })
 
-describe("the weapon that the last heir fell with", () => {
+describe("a weapon that an heir fell with", () => {
   const fallen = (far: number): Left => ({
-    name: "Wren Oddbody",
-    weapon: "ladle",
     hasWon: false,
-    castle: { halls: [], attractions: ["weapons", "siege", "folk"], far },
+    lost: { weapon: "ladle", of: "Wren Oddbody", far },
   })
   const ladlesIn = (run: Run) =>
     run.rooms.flatMap(({ stands }, room) =>
@@ -100,7 +98,7 @@ describe("the weapon that the last heir fell with", () => {
       .map((seed) => setOut(seed, 20, fallen(far)))
       .filter(({ holds }) => holds.includes("weapons"))
 
-  it("is there again in some castles, and isn't found a second time", () => {
+  it("is there in each castle that has weapons, and isn't found a second time", () => {
     const there = runs(0.5)
     expect(there.length).toBeGreaterThan(seeds.length / 5)
     expect(there.length).toBeLessThan(seeds.length)

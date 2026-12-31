@@ -47,17 +47,12 @@ export type Before<What> = Readonly<{
 /**
  * Draws what a castle holds, or one part of a longer way. It is asked once for each:
  * first comes all that is new to the family, then a danger and a gift, then anything.
- * What was there before only comes again while there isn't enough else, or if somebody
- * has left a weapon there.
+ * What was there before only comes again while there isn't enough else.
  */
 export const chooseAttractions = (
   keeper: Keeper,
   gone: number,
-  {
-    seen = [],
-    lately = [],
-    isWeaponLeft = false,
-  }: Before<Attraction> & { isWeaponLeft?: boolean } = {},
+  { seen = [], lately = [] }: Before<Attraction> = {},
 ): readonly Attraction[] => {
   const { has, isNew } = almanacFor(gone)
   const chosen = ATTRACTIONS.filter(
@@ -65,8 +60,7 @@ export const chooseAttractions = (
       !seen.includes(name) &&
       (isNew("custom", name) || (name === "weapons" && hasNewWeapon(gone))),
   )
-  const isRested = (name: Attraction) =>
-    !lately.includes(name) || (name === "weapons" && isWeaponLeft)
+  const isRested = (name: Attraction) => !lately.includes(name)
   const addOneOf = (names: readonly Attraction[]) => {
     if (chosen.length >= DRAWN) return
     const isLeft = ATTRACTIONS.some(

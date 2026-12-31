@@ -96,18 +96,3 @@ describe("a run of several parts", () => {
     }
   })
 })
-
-describe("what may come again at once", () => {
-  it("is a weapon that somebody has left there", () => {
-    const last: Attraction[] = ["weapons", "siege", "folk"]
-    const held = Array.from({ length: 100 }, (_, seed) =>
-      chooseAttractions({ random: seedRandom(seed) }, FAMILY, {
-        lately: last,
-        isWeaponLeft: true,
-      }),
-    )
-    const count = held.filter((castle) => castle.includes("weapons")).length
-    expect(count).toBeGreaterThan(20)
-    expect(count).toBeLessThan(80)
-  })
-})
