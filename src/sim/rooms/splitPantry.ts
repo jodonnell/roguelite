@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** Two floors. The upper one ends short of the left wall. */
 export const splitPantry: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "flatIron" },
   picture: `
 ######TTTT######################
 #..............................#
@@ -19,7 +20,7 @@ export const splitPantry: RoomTemplate = {
 #..............................#
 L......-----.......-----.......#
 L..............................#
-L......o......c....c........o..#
+L......o......c.1..c........o..#
 ######################----######
 ######################BBBB######
 `,

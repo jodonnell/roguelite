@@ -77,10 +77,11 @@ export const enterBoss = (run: Run, template: RoomName) => {
   const place = castle.rooms[castle.boss]
   const [exit] = place.exits
   const { side } = readPicture(templates[place.template]).doors[exit.door]
+  const { furniture }: RoomTemplate = templates[template]
   const plan = readPicture(templates[template])
   const by = plan.doors.findIndex((door) => door.side === side)
   Object.assign(place, { template, exits: [{ ...exit, door: by }] })
-  rooms[castle.boss] = createRoom(plan, [plan.doors[by]], 0)
+  rooms[castle.boss] = createRoom(plan, [plan.doors[by]], 0, furniture)
   run.at = exit.to
   enterRoom(run, castle.boss, by)
 }

@@ -116,5 +116,3 @@ export const redHalo = (glass: Glass) => {
   halo.alpha = 0
   return halo
 }
-
-export const clamp01 = (value: number) => Math.max(0, Math.min(1, value))

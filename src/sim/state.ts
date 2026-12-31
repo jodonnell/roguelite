@@ -50,6 +50,8 @@ export type Room = {
   fallen: { x: number; y: number }[]
   /** How much gold there is in all that falls or breaks here: 1 is the least. */
   riches: number
+  /** How bold its foes are, from 0 to 1: see `climb.ts`. */
+  boldness: number
   foes: Foe[]
   props: Prop[]
   /** What there is to play with. */
@@ -59,6 +61,8 @@ export type Room = {
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
+  /** The cells that have spikes, until those fold away. */
+  spikes: readonly Readonly<{ column: number; row: number }>[]
   stands: Stand[]
 }
 

@@ -2,7 +2,7 @@ import { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { isSwept, SWEEP } from "@/src/sim/sweep"
-import { mix, placeOf } from "./between"
+import { clamp01, mix, placeOf, smooth } from "./between"
 import { cutGlass } from "./furniture/cutGlass"
 import { fan, strips } from "./glass/cuts"
 import { createPart, preloadGlass } from "./glass/part"
@@ -138,14 +138,9 @@ const CARRIED = -2.15
 const PATS = 3
 const DUSTS = 7
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const smooth = (value: number) => {
-  const part = clamp(value)
-  return part * part * (3 - 2 * part)
-}
 /** How far a part of it has got. */
 const partOf = (time: number, from: number, to: number) =>
-  clamp((time - from) / (to - from))
+  clamp01((time - from) / (to - from))
 
 type Pose = Readonly<{
   /** Seen from its own feet, before it is turned around. */
@@ -233,7 +228,7 @@ const flightAt = (time: number): Flight | null => {
   if (time < scoops) {
     if (time < pats) return { x: 0, y: 0, turn: 0, size: 1 }
     const beat = ((time - pats) / (scoops - pats)) * PATS
-    const bounce = Math.sin(clamp((beat % 1) * 1.6 - 0.6) * Math.PI)
+    const bounce = Math.sin(clamp01((beat % 1) * 1.6 - 0.6) * Math.PI)
     return { x: 0, y: -bounce * 24, turn: bounce * 0.12, size: 1 }
   }
   if (time < flings) {

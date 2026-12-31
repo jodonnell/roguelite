@@ -184,8 +184,9 @@ export const lonesole: FoeKind = {
   softness: ({ mood, attack }) =>
     mood === "rest" ? (attack === "dropped" ? 1.6 : 1.3) : 1,
   onHit(foe) {
-    if (foe.mood === "rest") return
-    foe.attack = "dropped"
+    // One that lies there already is only sent back up.
+    if (foe.mood !== "rest") foe.attack = "dropped"
+    else if (foe.attack !== "dropped") foe.attack = "climbs"
   },
   act(foe, run) {
     // A blow has cut it down.

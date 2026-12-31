@@ -21,7 +21,7 @@ const atItsWall = () => {
   const { run, guest } = led()
   const home = homeOf(guest)
   comeInto(run, home.room)
-  run.rooms[home.room].foes = []
+  Object.assign(run.rooms[home.room], { foes: [], siege: null })
   run.hero.safeSteps = Infinity
   play(run, {}, 2)
   return { run, guest, home }

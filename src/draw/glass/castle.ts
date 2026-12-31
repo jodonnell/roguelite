@@ -40,7 +40,7 @@ const isBossRoom = (run: Run, room: number) => {
   return run.rooms[room].foes.some(({ kind }) => isBoss(foes[kind]))
 }
 
-const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
+const PAINTED: readonly string[] = ["solid", "platform"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
@@ -140,10 +140,36 @@ export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   return names[partOf(run, room) % names.length]
 }
 
+/** Where the ways of a room lead that are walled up, or were before one opened them. */
+const walledTo = ({ secrets }: Run, room: number): number[] =>
+  secrets.laid.flatMap(({ room: from, way }) => {
+    if (!way) return []
+    if (from === room) return [way.to]
+    return way.to === room ? [from] : []
+  })
+
 /** The map has places below 0, and this many aren't enough to get there. */
 const FAR_OFF = 6000
 
-/** What a room is painted from. Rooms near each other have other windows. */
+/**
+ * Which of so many windows a room has: by its place on the map, or the next one if a
+ * room behind its doors that comes before it has that already. Ways that are walled up
+ * count from the start, or a window would change when one is opened.
+ */
+const windowAt = (run: Run, room: number, count: number): number => {
+  const chosen: number[] = []
+  const before = run.castle.rooms.slice(0, room + 1)
+  for (const [here, { column, row, exits }] of before.entries()) {
+    const next = [...exits.map(({ to }) => to), ...walledTo(run, here)]
+    const taken = new Set(next.map((to) => chosen[to]))
+    let at = (FAR_OFF + column + 2 * row) % count
+    for (let i = 1; i < count && taken.has(at); i += 1) at = (at + 1) % count
+    chosen.push(at)
+  }
+  return chosen[room]
+}
+
+/** What a room is painted from. Rooms with a door between them have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
     .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
@@ -154,9 +180,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     )
   // What has come open since then is drawn over it, so it needn't be painted anew.
   const { grid, doors } = run.rooms[room].painted ?? run.rooms[room]
-  const { template, column, row, exits } = run.castle.rooms[room]
-  // By its place on the map, no two that touch have the same.
-  const at = FAR_OFF + column + 2 * row
+  const { template, exits } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
   const willShut = room !== run.at && isShut
@@ -179,7 +203,7 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
     mood: moodOf(run, seed, room),
     seed: seed + room * 17,
     name: template,
-    window: BOSS_WINDOWS[template] ?? names[at % names.length],
+    window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],
   }
 }
 

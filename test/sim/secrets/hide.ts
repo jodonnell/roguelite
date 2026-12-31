@@ -26,9 +26,10 @@ export const castleWith = (kind: SecretName, from = 1): Hidden => {
   throw new Error(`No castle has a ${kind}`)
 }
 
-/** Takes the hero there, with nobody to fight. */
+/** Takes the hero there, with nobody to fight, now or in a later wave. */
 export const goTo = (run: Run, room: number) => {
   run.rooms[room].foes = []
+  run.rooms[room].siege = null
   const [exit] = run.castle.rooms[room].exits
   enterRoom(run, room, exit.door)
 }

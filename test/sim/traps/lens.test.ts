@@ -1,16 +1,13 @@
 import { CELL } from "@/src/sim/grid"
 import { middleOf } from "@/src/sim/traps/trap"
 import { play, playUntil } from "../play"
-import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import { hallWith, isHurt, putFoe, putHero, trapIn, until } from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
   const { run, trap } = hallWith(PLANS.lens)
   return { run, box: trap.box, x: middleOf(trap.box) }
 }
-type Run = ReturnType<typeof start>["run"]
-const until = (run: Run, mood: string) =>
-  playUntil(run, () => trapIn(run).mood === mood)
 
 describe("the burning glass", () => {
   it("finds a hero that stands still, and burns it", () => {
