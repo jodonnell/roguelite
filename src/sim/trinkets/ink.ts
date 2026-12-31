@@ -1,5 +1,5 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { startle } from "./bell"
+import { startle } from "./startle"
 import { floorUnder } from "./ground"
 import { lay, tellOf, type Trinket } from "./trinket"
 
@@ -54,7 +54,7 @@ export const ink: Trinket = {
       for (const foe of foes) {
         const away = Math.abs(foe.x - x) - foe.width / 2
         const isLevel = foe.y > y - 260 && foe.y - foe.height < y + 40
-        if (away < SPLASH_REACH && isLevel) startle(foe, SPLASH_STUN)
+        if (away < SPLASH_REACH && isLevel) startle(run, foe, SPLASH_STUN)
       }
       tellOf(run, "splash", 0.3, { x, y: y - DECOY_HEIGHT / 2 })
       return false

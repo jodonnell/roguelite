@@ -4,6 +4,7 @@ import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import type { FoeGlass } from "./figure"
 import { dingle } from "./dingle"
+import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
@@ -11,12 +12,14 @@ import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
+import { treble } from "./treble"
 
 export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   biter,
   buttress,
   candleback,
   dingle,
+  huffkin,
   leaflet,
   moonbob,
   omnibus,
@@ -24,4 +27,5 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   puddlewick,
   sloshpot,
   tollcrab,
+  treble,
 }

@@ -29,6 +29,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   buttress: "brass",
   candleback: "flame",
   dingle: "bell",
+  huffkin: "brass",
   leaflet: "ribbon",
   moonbob: "moon",
   omnibus: "brass",
@@ -36,6 +37,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   puddlewick: "flame",
   sloshpot: "ink",
   tollcrab: "bell",
+  treble: "bell",
 }
 
 /** What a foe's shot is, once the magpie has it. */
@@ -43,8 +45,12 @@ const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   bell: "bell",
   blot: "ink",
   chip: "bell",
+  groan: "bell",
   knell: "bell",
+  puff: "ribbon",
   puddle: "flame",
+  quaver: "bell",
+  squeal: "bell",
   wave: "bell",
 }
 

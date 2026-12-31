@@ -7,6 +7,7 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
+import { interrupt } from "@/src/sim/trinkets/startle"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
 import { FINE, FINE_REST } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
@@ -176,8 +177,8 @@ const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   }
   state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
   foe.stunSteps = Math.max(foe.stunSteps, BAFFLED_STEPS)
+  interrupt(run, foe)
   if (!isBoss) setMood(foe, "idle")
-  else if (foe.mood === "windup") setMood(foe, "rest")
   scatterGold(run, foe.purse, x, y)
   foe.purse = 0
   hero.airJumps = stats.airJumps
@@ -421,7 +422,7 @@ export const magpie: Knack<MagpieKnack> = {
   after(state, run) {
     for (const foe of run.rooms[run.at].foes) {
       if (!isWithoutTrick(state, foe)) continue
-      if (foe.mood === "windup") setMood(foe, "idle")
+      interrupt(run, foe)
     }
     stepThings(run, state)
     const decoy = state.lying.find(({ trinket }) => trinket === "ink")

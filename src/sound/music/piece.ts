@@ -41,6 +41,13 @@ export type Part = Readonly<{
 
 export type Piece = Readonly<{
   pace: number
+  /** What a beat lasts as a part of that, if the feeling makes it hurry. */
+  hurries?: (feeling: number) => number
+  /**
+   * For how many bars it wakes up, whatever is on the screen: until then it feels
+   * only a part of what it would.
+   */
+  dawns?: number
   /** The first comes every other time, and any of the rest between. */
   phrases: readonly [Phrase, ...Phrase[]]
   parts: readonly Part[]

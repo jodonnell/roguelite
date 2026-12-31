@@ -38,6 +38,9 @@ export const foeOf = (run: Run): Foe => foesOf(run)[0]
 export const calm = (foe: Foe) => {
   foe.mood = "rest"
   foe.moodSteps = -10_000
+  if (foe.kind === "huffkin" || foe.kind === "treble") {
+    Object.assign(foe, { attack: "quarrel", isAlone: true })
+  }
   if (foe.kind !== "tollcrab") return
   // It would drop in from above first.
   Object.assign(foe, { attack: "toll", y: foe.homeY, safeSteps: 0 })
