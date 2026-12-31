@@ -165,6 +165,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     saveLegacy(storage, {
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
+      panes: run?.panes ?? legacy.panes,
     })
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
@@ -192,6 +193,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       gone: from.family.length,
       left: leftOf(from),
       gear: { worn, renown: renownOf(from) },
+      panes: from.panes,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
     })
@@ -328,7 +330,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
             ? { ...buttons, jump: jump || confirm, down: down || back }
             : buttons,
         )
-        if (run.events.some(({ type }) => type === "room")) save(run)
+        if (run.events.some(({ type }) => type === "room" || type === "secret"))
+          save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
         // Nobody has to wait until the first has been swept out.

@@ -58,6 +58,8 @@ describe("whoever lives in the castle", () => {
       const without = newRun({ seed })
       const run = newRun({ seed, known: {} })
       without.rooms.forEach(({ foes, props, stands }, room) => {
+        // A room behind a room comes last, and so after the one of a guest.
+        if (without.secrets.laid.some(({ way }) => way?.to === room)) return
         expect(run.rooms[room]).toMatchObject({ foes, props, stands })
       })
     }
