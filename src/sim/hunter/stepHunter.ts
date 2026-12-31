@@ -36,7 +36,7 @@ const BORED_AFTER = 70 * STEPS_PER_SECOND
 /** From here on it is a room away, and before that two. */
 const COMES_NEARER = 0.55
 /** With this much of an appetite it doesn't leave if somebody walks in on it. */
-const TEMPTED = 0.45
+const TEMPTED = 0.7
 /** Before a door it is out by it. */
 const AT_DOOR = 1.4 * CELL
 /** A number that nobody else in a room has. */

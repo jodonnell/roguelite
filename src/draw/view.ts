@@ -1,5 +1,6 @@
 import { Container, Graphics, Point } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
@@ -35,6 +36,8 @@ import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
+import { createDoorEyesView } from "./hunter/doorEyes"
+import { createTrailView } from "./hunter/trail"
 import { INK } from "./look"
 import { createBossName } from "./moments/bossName"
 import { createPrizeView } from "./moments/prize"
@@ -143,6 +146,7 @@ export const createView = (
     lessons,
     createDeeperView(),
     createExitsView(),
+    createDoorEyesView(),
     laundry,
     { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
@@ -178,6 +182,7 @@ export const createView = (
     { view: secrets.back },
     { view: quirks.behind },
     createAimsView(),
+    createTrailView(),
     foes,
     createConjuredView(),
     friend,
@@ -299,7 +304,8 @@ export const createView = (
         veil.alpha = 1
         turns.begin()
       }
-      turns.step(isWon(now.rooms[now.at]) || !!now.ending)
+      const isPeace = isWon(now.rooms[now.at]) && !isHuntedHere(now)
+      turns.step(isPeace || !!now.ending)
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))

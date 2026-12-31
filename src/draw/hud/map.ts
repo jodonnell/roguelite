@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
+import { createHunterMark } from "../hunter/mark"
 import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
@@ -263,7 +264,10 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
   here.fill("#ffffff").stroke({ color: LEAD, width: 3 })
   const arrows = createArrows(CELL, STEP, !reach)
   const guest = createPart(maw).view
-  const view = new Container({ children: [panes, here, guest, arrows.view] })
+  const hunter = createHunterMark()
+  const view = new Container({
+    children: [panes, here, guest, hunter.view, arrows.view],
+  })
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
@@ -312,6 +316,24 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
     follow(guest, { x: x + CELL.width / 2, y: y + CELL.height / 2 }, pace)
   }
 
+  /** Between the room of the hunter and the next one, so that it is seen to come. */
+  const drawHunter = (run: Run, pace: number) => {
+    const room = hunter.step(run)
+    if (room === null) return
+    const one = run.hunter?.foe
+    const screen = one && screenAt(one.x, one.y - one.height / 2)
+    const all = screensOf(run, room)
+    const { column, row } = run.castle.rooms[room]
+    const own = all.find(
+      (other) =>
+        other.column === column + (screen?.column ?? 0) &&
+        other.row === row + (screen?.row ?? 0),
+    )
+    const { x, y } = cornerOf(own ?? all[0])
+    hunter.view.visible = isNear(run, room)
+    follow(hunter.view, { x: x + CELL.width / 2, y: y + CELL.height / 2 }, pace)
+  }
+
   return {
     view,
     box: () => box,
@@ -333,6 +355,7 @@ export const createMap = ({ reach, lay }: MapOptions): MapView => {
       follow(view, corner, pace)
       follow(here, cornerOf(placeOfHero(run)), pace)
       drawGuest(run, pace)
+      drawHunter(run, pace)
       arrows.draw(run, seconds)
     },
   }

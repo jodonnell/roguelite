@@ -57,6 +57,10 @@ export const hunterOf = ({ hunter }: Pick<Run, "hunter">): Hunter | null =>
 export const isHere = (run: Pick<Run, "hunter" | "at">): boolean =>
   hunterOf(run)?.room === run.at
 
+/** Whether it is in the room of the hero, and after that one. */
+export const isHuntedHere = (run: Pick<Run, "hunter" | "at">): boolean =>
+  isHere(run) && run.hunter?.mood === "hunts"
+
 /** Whether a foe is the hunter, which belongs to no room. */
 export const isHunter = ({ kind }: Pick<Foe, "kind">): boolean =>
   kind === "vespergilt"
