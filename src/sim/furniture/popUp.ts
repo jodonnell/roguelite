@@ -2,6 +2,7 @@ import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { smooth } from "@/src/sim/smooth"
 import {
   type FurnitureKind,
   type Ledge,
@@ -40,13 +41,11 @@ export const CASTLE: readonly PopUp[] = [
 export const TABS = [-17.5, 0, 17.5] as const
 const TAB_HIGH = 1.4 * CELL
 
-const ease = (part: number) => part * part * (3 - 2 * part)
-
 /** How far the wood and the castle stand up now, from 0 to 1. */
 export const standing = ({ state, steps }: Piece) => {
   const turned = steps / FOLD_STEPS
-  const down = 1 - ease(Math.min(1, turned))
-  const up = ease(Math.max(0, Math.min(1, turned - 1)))
+  const down = 1 - smooth(Math.min(1, turned))
+  const up = smooth(Math.max(0, Math.min(1, turned - 1)))
   if (state === "toCastle") return { wood: down, castle: up }
   if (state === "toWood") return { wood: up, castle: down }
   return state === "castle" ? { wood: 0, castle: 1 } : { wood: 1, castle: 0 }
