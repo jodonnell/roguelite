@@ -1,3 +1,4 @@
+import { borrowedFace } from "./borrowedFace"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { cometOnALeash } from "./cometOnALeash"
@@ -15,6 +16,7 @@ import { leftBehindShadow } from "./leftBehindShadow"
 import { librariansShush } from "./librariansShush"
 import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
+import { otherEnd } from "./otherEnd"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
@@ -23,9 +25,11 @@ import { sockThunder } from "./sockThunder"
 import { spareRoom } from "./spareRoom"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
+import { upturnedPocket } from "./upturnedPocket"
 
 /** Every find that can turn up in a run. */
 const finds = {
+  borrowedFace,
   bottledSunset,
   cellarHatch,
   cometOnALeash,
@@ -42,6 +46,7 @@ const finds = {
   librariansShush,
   moonInABucket,
   movingGhost,
+  otherEnd,
   pickledBees,
   pottersApology,
   quarrelsomeKettle,
@@ -50,6 +55,7 @@ const finds = {
   spareRoom,
   tableForOne,
   threeLeggedMetronome,
+  upturnedPocket,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

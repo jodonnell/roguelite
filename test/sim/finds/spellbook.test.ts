@@ -45,7 +45,7 @@ describe("finds that have to do with spells", () => {
 
   it("don't turn up where there are no spells to be had", () => {
     const run = fieldWith([])
-    const plain = findNames.filter((name) => !findOf(name).only)
+    const plain = findNames.filter((name) => !findOf(name).hero)
     expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(plain)
     Object.assign(run, { spell: null, unread: [] })
     const left = findNames.filter((name) => canTurnUp(run, name))

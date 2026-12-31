@@ -56,7 +56,7 @@ const putBeside = (run: Run, aside: number) => {
   return foe
 }
 
-const OWN = findNames.filter((name) => findOf(name).only === "doorward")
+const OWN = findNames.filter((name) => findOf(name).hero === "doorward")
 
 describe("the finds of the doorward", () => {
   it("are offered to him, and to nobody else", () => {

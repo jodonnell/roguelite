@@ -7,5 +7,6 @@ export const cellarHatch: Find = {
   does: "Your door lies flat and flings everyone up.",
   more: "Stand on it, and you fly too.",
   theme: "crits",
-  only: "doorward",
+  hero: "doorward",
+  isSole: true,
 }

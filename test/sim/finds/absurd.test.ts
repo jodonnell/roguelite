@@ -14,7 +14,7 @@ import { fieldWith, putFoe } from "./field"
  */
 
 /** What changes a knack does nothing here, as nobody has one. */
-const PLAIN = findNames.filter((name) => !findOf(name).only)
+const PLAIN = findNames.filter((name) => !findOf(name).hero)
 const PAIRS = PLAIN.flatMap((first, i) =>
   PLAIN.slice(i + 1).map((second): FindName[] => [first, second]),
 )

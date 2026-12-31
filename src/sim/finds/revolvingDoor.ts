@@ -7,5 +7,6 @@ export const revolvingDoor: Find = {
   does: "Hold attack: the door spins, pulling enemies in.",
   more: "Let go, or get hurt, and it stops.",
   theme: "helpers",
-  only: "doorward",
+  hero: "doorward",
+  isSole: true,
 }

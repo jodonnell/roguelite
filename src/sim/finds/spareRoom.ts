@@ -7,5 +7,6 @@ export const spareRoom: Find = {
   does: "Your door locks up small enemies it slams.",
   more: "Burst out before they do, and they fly.",
   theme: "thorns",
-  only: "doorward",
+  hero: "doorward",
+  isSole: true,
 }
