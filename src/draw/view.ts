@@ -4,6 +4,7 @@ import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
@@ -16,6 +17,7 @@ import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
@@ -40,10 +42,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const furniture = createFurnitureView()
   const things = createThingsView()
   const roomName = createRoomName()
+  const trade = createTradeView(hands)
+  const finds = createFindsView()
   const foes = createFoesView()
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects()
+  const effects = createEffects(hands.comfort)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -60,11 +64,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       leaves.view,
       stands.view,
       things.view,
+      trade.view,
+      effects.behind,
+      finds.back,
       foes.view,
       shots.view,
       hero.view,
       furniture.front,
-      effects.view,
+      finds.front,
+      effects.front,
     ],
   })
   const edge = new Container({
@@ -94,6 +102,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       furniture.step(now)
       room.step(now, furniture.lights())
       roomName.step(now)
+      trade.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)
@@ -122,6 +131,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
+        trade.draw(screen.run, alpha)
+        finds.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
@@ -130,7 +141,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }
-      showCursor(screen.name !== "run" || screen.isPaused)
+      showCursor(
+        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+      )
       screens.draw(game, seconds)
     },
   }

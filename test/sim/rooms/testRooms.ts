@@ -21,7 +21,6 @@ import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
-  type Kind,
   type Picture,
   type Plan,
   readPicture,
@@ -30,6 +29,7 @@ import {
   screenAt,
 } from "@/src/sim/rooms/template"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
+import { offerWeapon } from "@/src/sim/stands"
 import type { Ledge } from "@/src/sim/furniture/piece"
 import type { Stats } from "@/src/sim/stats"
 import { ledgesOf, posesOf, rideTo } from "./poses"
@@ -252,12 +252,12 @@ const entrances = (name: string, plan: Plan, by: number) =>
 /** A large room takes a few seconds to go through, and more on a busy computer. */
 const SLOW_TEST = { timeout: 30_000 }
 
-/**
- * Tests all rooms of these kinds. It takes a while, so the halls have a file of
- * their own, and the two run at once.
- */
-export const testRooms = (isKind: (kind: Kind) => boolean) => {
-  const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
+/** A room takes a while, so each of this many files tests its share of them. */
+const FILES = 4
+
+/** Tests the rooms that are for this file, from 0 on. The files run at once. */
+export const testRooms = (file: number) => {
+  const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
   describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
     const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
@@ -332,6 +332,28 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         )
         expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
       }
+    })
+
+    it("has every weapon that it offers in reach", () => {
+      const { spots } = playing(standAt(plan, 0))
+      const run = newRun()
+      const room = createRoom(plan, plan.doors, 0)
+      run.rooms[run.at] = room
+      room.grid.forEach((cells, row) =>
+        cells.forEach((cell, column) => {
+          if (cell !== "solid" && cell !== "platform") return
+          room.stands = []
+          run.unfound = ["ladle"]
+          const wanted = { x: (column + 0.5) * CELL, y: row * CELL }
+          offerWeapon(run, run.at, wanted)
+          for (const { x, y } of room.stands) {
+            const isNear = spots.some(
+              (spot) => Math.abs(spot.y - y) < 1 && Math.abs(spot.x - x) < CELL,
+            )
+            expect(isNear, `at ${x / CELL}, ${y / CELL}`).toBe(true)
+          }
+        }),
+      )
     })
 
     it("has a way out of every place that a hero can fall into", () => {

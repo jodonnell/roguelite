@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
+import { statsOf } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -104,6 +105,18 @@ describe("a leaf", () => {
       attack: true,
     })
     const events = playUntil(run, ({ hero }) => hero.hasSlammed)
+    expect(run.hero.y).toBe(LEAF_TOP)
+    expect(typesOf(events)).toContain("tear")
+  })
+
+  it("tears under what springs up again from it, too", () => {
+    const run = onLeaf()
+    // The steeple bounces on for as long as the key is held.
+    run.stats = statsOf(run.heir, {}, "steeple")
+    Object.assign(run.hero, { y: LEAF_TOP - CELL, isGrounded: false })
+    const events = playUntil(run, ({ hero }) => hero.hasSlammed, {
+      attack: true,
+    })
     expect(run.hero.y).toBe(LEAF_TOP)
     expect(typesOf(events)).toContain("tear")
   })

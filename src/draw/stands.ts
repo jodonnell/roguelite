@@ -1,12 +1,13 @@
 import { Container, Graphics, type Text } from "pixi.js"
+import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
+import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
 import { createPart, preloadGlass } from "./glass/part"
 import type { Glass } from "./glass/paintPart"
 import { heroLooks } from "./heroes"
-import { STAGE_WIDTH } from "./stage"
 import { weaponLooks } from "./weapons"
 import { words } from "./words"
 
@@ -80,8 +81,9 @@ const createStand = (stand: Stand, run: Run) => {
   })
   key.y = line.y + line.height + 18
   const text = new Container<Text>({ children: [title, line, key] })
+  const width = run.rooms[run.at].grid[0].length * CELL
   text.position.set(
-    Math.max(WORDS_FROM_EDGE, Math.min(STAGE_WIDTH - WORDS_FROM_EDGE, stand.x)),
+    Math.max(WORDS_FROM_EDGE, Math.min(width - WORDS_FROM_EDGE, stand.x)),
     Math.max(40, stand.y - Math.max(high, TALLEST_HERO) - key.y - 30),
   )
   const thing = new Container({
@@ -135,7 +137,8 @@ export const createStandsView = (): StandsView => {
         const isRead = away < READ_WITHIN
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         line.visible = isRead
-        key.visible = isRead
+        // Up is for something else where that is nearer.
+        key.visible = isRead && !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
         text.alpha = isRead ? 1 : 0.8
       })

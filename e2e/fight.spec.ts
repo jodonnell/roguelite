@@ -26,7 +26,10 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
         if (element instanceof HTMLCanvasElement) made.push(element)
         return element
       }) as typeof create
-      const foe = run.rooms.flatMap(({ foes }) => foes)[0]
+      // A buttress has a front that nothing gets through.
+      const foe = run.rooms
+        .flatMap(({ foes }) => foes)
+        .find(({ kind }) => kind !== "buttress")!
       run.rooms[run.at].foes = [foe]
       for (let landed = 0; landed < most;) {
         const { health } = foe
@@ -45,4 +48,22 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
 
   await fontsIn(2)
   expect(await fontsIn(8)).toBe(0)
+
+  // Every peck in a row hits harder than the last, and its number is larger.
+  await page.evaluate(() => {
+    if (game.screen.name !== "run") throw new Error("Not in a run")
+    const { run } = game.screen
+    const { x, y } = run.hero
+    run.rooms[run.at].stands = [{ weapon: "woodpecker", x, y }]
+  })
+  await expect(async () => {
+    await page.keyboard.press("ArrowUp", { delay: 80 })
+    expect(
+      await page.evaluate(
+        () => game.screen.name === "run" && game.screen.run.weapon,
+      ),
+    ).toBe("woodpecker")
+  }).toPass()
+  await fontsIn(1)
+  expect(await fontsIn(12)).toBe(0)
 })
