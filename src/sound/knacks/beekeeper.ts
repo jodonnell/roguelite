@@ -52,7 +52,7 @@ export const beekeeper: KnackSounds = {
   },
   sting(synth) {
     const from = vary(420, 0.12)
-    const buzz = { length: 0.06, loud: 0.07, cutoff: 1500 }
+    const buzz = { length: 0.06, loud: 0.17, cutoff: 1500 }
     tone(synth, { type: "sawtooth", from, to: from * 1.5, ...buzz })
   },
   // They strain, and it comes off the floor.

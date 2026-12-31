@@ -14,6 +14,7 @@ import {
   foesHere,
   isFree,
   isMet,
+  placesOf,
   type Spell,
   tell,
 } from "./spell"
@@ -124,6 +125,12 @@ export const somebodysBathtub: Spell = {
   name: "Somebody's Bathtub",
   blurb: "Drops a bathtub ahead. Hit it, and it slides into everyone.",
   cost: 130,
+  aims(run) {
+    const { x, y, way } = placeFor(run)
+    const sides = { left: x - WIDTH / 2, right: x + WIDTH / 2 }
+    const box = { ...sides, top: y - HEIGHT, bottom: way }
+    return placesOf(foesHere(run).filter((foe) => isMet(foe, box)))
+  },
   cast(run) {
     const spell = "somebodysBathtub"
     const place = placeFor(run)

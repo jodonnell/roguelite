@@ -104,12 +104,13 @@ const FINDS = readdirSync(`${root}src/draw/finds`)
   .filter((name) => name !== "index" && name !== "look")
 const SPELLS = [
   "downToTheWick",
-  "encore",
   "paperDart",
   "somebodysBathtub",
   "springCabbage",
   "stillLife",
+  "stitchInTime",
   "takeItBack",
+  "wrongWayUp",
 ]
 /** The pieces of each set, by where they are worn. */
 const SETS = {

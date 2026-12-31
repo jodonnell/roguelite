@@ -12,7 +12,7 @@ import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
-import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
+import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -200,6 +200,7 @@ export const startRun = ({
     ),
     shots: [],
     spell: null,
+    pocket: null,
     unread: almanac.has("custom", "spells")
       ? (Object.keys(spells) as SpellName[])
       : [],
@@ -310,7 +311,7 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")
-  watchSpell(run)
+  watchSpells(run)
   rewardWithSpell(run)
   stepFinds(run)
   stepSecrets(run)

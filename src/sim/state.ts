@@ -107,8 +107,9 @@ export type Run = {
   shots: Shot[]
   /** What the quirks of its heir are up to. */
   odd: Odd
-  /** The spell that it has found, if it has. */
+  /** The spell that it has found, if it has, and one more: see `conjure.ts`. */
   spell: HeldSpell | null
+  pocket: HeldSpell | null
   /** Those that this castle has not offered yet. */
   unread: readonly SpellName[]
   /** What found spells have put into the room. */

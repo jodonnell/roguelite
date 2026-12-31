@@ -3,6 +3,7 @@ import type { Game } from "../src/session/game"
 import { hurry } from "./hurry"
 import { paintNothing } from "./paintNothing"
 import { bringOldFamily } from "./oldFamily"
+import { pressUntil } from "./press"
 
 declare const game: Game
 
@@ -14,10 +15,7 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
   await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
-  await expect(async () => {
-    await page.keyboard.press("Enter", { delay: 80 })
-    expect(await page.evaluate(() => game.screen.name)).toBe("run")
-  }).toPass()
+  await pressUntil(page, "run")
 
   /** Lands so many blows on a foe that never falls, and counts new fonts. */
   const fontsIn = (blows: number) =>

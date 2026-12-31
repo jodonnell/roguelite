@@ -54,6 +54,8 @@ type Errand = "take" | "solve" | "leave"
 type Node = Readonly<{ run: Run; errand: number; rank: number }>
 /** It gives up after so many tries. */
 const MOST_NODES = 6000
+/** The steps that are left count so much more than those before. Any way will do. */
+const HASTE = 3
 /** Whoever has not landed after so many steps came in some other way. */
 const LANDING = 40
 
@@ -241,7 +243,7 @@ export const getThrough = (
       const rest = farOf(run, errands[next])
       const later = (errands.length - 1 - next) * 2000
       inputs.set(run, { from, held })
-      open.push({ run, errand: next, rank: run.step + (rest + later) * 1.6 })
+      open.push({ run, errand: next, rank: run.step + (rest + later) * HASTE })
     }
   }
   return null

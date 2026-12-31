@@ -8,7 +8,7 @@ const wood = (synth: Synth, from: number, loud: number, length: number) => {
   noise(synth, { from: 700, length: length * 0.6, loud: loud * 0.6 })
 }
 
-/** Plain sounds, until the door gets a voice of its own. Each turn is deeper. */
+/** A door that is thrown open: each turn makes it deeper. */
 const burst = (turns: number) => (synth: Synth) => {
   wood(synth, 124 - turns * 8, 0.5 + turns * 0.04, 0.3)
   const boards = { length: 0.1, loud: 0.25, cutoff: 1300 }
@@ -16,14 +16,11 @@ const burst = (turns: number) => (synth: Synth) => {
   tinkle(later(synth, 0.05), 2 + turns, 0.05)
 }
 
-/** A click of the lock, each higher than the last, and a chime with the fifth. */
+/** A click of the lock, each higher than the last. With the fifth it is ready. */
 const turn = (turns: number) => (synth: Synth) => {
   const from = 420 * 1.15 ** turns
   const click = { length: 0.05, loud: 0.13, cutoff: 2400 }
   tone(synth, { type: "square", from, to: from * 1.2, ...click })
-  if (turns < MOST_TURNS) return
-  tone(synth, { from: 1320, after: 0.07, length: 0.5, loud: 0.18 })
-  tone(synth, { from: 1980, after: 0.13, length: 0.5, loud: 0.12 })
 }
 
 /** The spring lets go: as many clicks as there were turns, going down. */
