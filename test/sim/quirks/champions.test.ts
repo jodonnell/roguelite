@@ -7,7 +7,7 @@ import type { QuirkName } from "@/src/sim/quirks"
 import { knocksFirst } from "@/src/sim/quirks/knocksFirst"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
-import { createFoe } from "@/src/sim/stepFoes"
+import { createFoe, sendHome } from "@/src/sim/stepFoes"
 import { foesOf, untilTrick } from "../champions/arena"
 import { play, playUntil } from "../play"
 import { calmFoe, goldAround, runWith } from "./odd"
@@ -134,6 +134,13 @@ describe("a copy of Page One", () => {
   it("is worth no gold", () => {
     expect(goldAround(fellCopy("storyteller").run)).toBe(0)
     expect(goldAround(fellCopy("onStage").run)).toBe(0)
+  })
+
+  it("is still only a copy when the hero comes back", () => {
+    const { foe } = meet("storyteller", "leaflet")
+    const page = createPage(foe, 60, 1)
+    const [back] = sendHome([page])
+    expect(back).toMatchObject({ isCopy: true, health: page.health })
   })
 
   it("gets no hat, no bow and no flower", () => {
