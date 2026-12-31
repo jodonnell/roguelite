@@ -7,6 +7,7 @@ import { createBar } from "./hud/bar"
 import { createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createMap } from "./hud/map"
+import { createSpellSign, SIGN_REACH } from "./hud/spell"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -33,6 +34,8 @@ const FIREFLY = {
   ready: "#dcff7a",
 }
 const LEAD = "#120e24"
+/** The found spell is under the gold. */
+const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
 const COACH_BOX = {
   left: STAGE_WIDTH / 2 - 300,
@@ -52,11 +55,11 @@ const panesOf = (most: number) =>
   Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
 
 /** Where the hero's own health and gold are. */
-const ownBox = ({ stats }: Run) => ({
+const ownBox = ({ stats, spell }: Run) => ({
   left: 0,
   right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
   top: 0,
-  bottom: TOP + 88,
+  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 88,
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -97,6 +100,8 @@ export const createHud = (hands: Hands): Hud => {
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
+  const sign = createSpellSign()
+  sign.view.position.set(LEFT + SIGN_REACH - 4, SIGN_Y)
   const map = createMap({
     reach: { x: 2, y: 1 },
     lay: ({ width }) => ({
@@ -115,7 +120,7 @@ export const createHud = (hands: Hands): Hud => {
   const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
   const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
 
-  own.addChild(bar.view, amount, coin, gold, firefly)
+  own.addChild(bar.view, amount, coin, gold, firefly, sign.view)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -193,6 +198,7 @@ export const createHud = (hands: Hands): Hud => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
+      sign.draw(run, hands.device(), seconds)
       map.draw(run, seconds)
       clearMap(run, map.box(), seconds)
       clearOwn(run, ownBox(run), seconds)

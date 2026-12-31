@@ -15,6 +15,7 @@ const KEYS = {
   drop: { keys: ["down", "+", "Space"], pad: ["down", "+", "A"] },
   dash: { keys: ["C"], pad: ["B"] },
   spell: { keys: ["V"], pad: ["Y"] },
+  conjure: { keys: ["F"], pad: ["LB"] },
   pause: { keys: ["Esc"], pad: ["Start"] },
   mute: { keys: ["M"], pad: [] },
   light: { keys: ["G"], pad: [] },
