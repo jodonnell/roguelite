@@ -44,11 +44,11 @@ const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
-const lasting = (grid: Grid, { pieces }: Room): Grid => {
+const lasting = (grid: Grid, { pieces, siege }: Room): Grid => {
   const floors = pieces
     .filter(({ kind }) => kind === "boards")
     .map((piece) => boardCells(piece))
-  return grid.map((cells, row) =>
+  const painted = grid.map((cells, row) =>
     cells.map((cell, column) => {
       const isBoard = floors.some(
         (one) => one.row === row && column >= one.from && column < one.to,
@@ -56,6 +56,10 @@ const lasting = (grid: Grid, { pieces }: Room): Grid => {
       return isPainted(cell) && !isBoard ? cell : "empty"
     }),
   )
+  for (const { column, row, was } of siege?.bars ?? []) {
+    painted[row][column] = isPainted(was) ? was : "empty"
+  }
+  return painted
 }
 
 /** Pictures are read once, as this is asked in every step. */

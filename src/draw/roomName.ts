@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import { Container } from "pixi.js"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
@@ -56,7 +57,7 @@ export const createRoomName = () => {
       if (!view.visible) return
       const come = Math.min(1, steps / COMES)
       const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)
-      const isFight = run.rooms[run.at].foes.length > 0
+      const isFight = !isWon(run.rooms[run.at])
       view.alpha = come * go * (isFight ? FIGHT_ALPHA : 1)
       // The letters draw together, and the tale follows a little later.
       name.scale.x = 1 + 0.12 * (1 - come) ** 2

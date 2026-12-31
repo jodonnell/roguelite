@@ -1,5 +1,15 @@
 import { mustBeSeen } from "../sparks/place"
-import { DOWN, GOLD, MOST_SHAKE, SHOT_COLORS, SOUP, STONE, WHITE } from "./look"
+import {
+  DOWN,
+  GOLD,
+  INK_COLORS,
+  MOST_SHAKE,
+  SHOT_COLORS,
+  SOUP,
+  STONE,
+  WHITE,
+  wayTo,
+} from "./look"
 import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
@@ -121,5 +131,74 @@ export const foes = {
       ring(event, 130, SOUP)
       burst(event, { count: 8, colors, vy: -6, speed: 11, size: 24 })
     }
+  },
+  sentBack(event, { burst, crack, glow, say, shakeBy }, run) {
+    const { x, y } = event
+    crack(event, {
+      way: wayTo(event.direction),
+      reach: 100,
+      colors: [WHITE, ...INK_COLORS],
+      count: 9,
+    })
+    glow(event, 150, "#d9ff7a", 12)
+    burst(event, {
+      count: 10,
+      colors: INK_COLORS,
+      vx: event.direction * 11,
+      speed: 8,
+      size: 24,
+      headStart: 2,
+    })
+    say("back!", { x, y: y - 80 }, { color: "#d9ff7a", busy: mustBeSeen(run) })
+    shakeBy(10)
+  },
+  bounced(event, { burst }) {
+    burst(event, {
+      count: 5,
+      colors: INK_COLORS,
+      vy: -5,
+      speed: 5,
+      size: 20,
+    })
+  },
+  splash(event, { burst, ring, dust, shakeBy }) {
+    ring(event, 170, INK_COLORS)
+    dust(event, { count: 8, speed: 9 })
+    burst(event, {
+      count: 18,
+      colors: INK_COLORS,
+      vy: -9,
+      speed: 13,
+      size: 32,
+      inFront: 5,
+    })
+    shakeBy(18)
+  },
+  crash(event, { burst, crack, ring, glow, say, shakeBy }) {
+    const { x, y } = event
+    ring(event, 210, GOLD)
+    glow(event, 260, GOLD[0])
+    for (const side of [-1, 1]) {
+      crack(event, {
+        way: wayTo(side),
+        reach: 130,
+        colors: [WHITE, ...GOLD],
+        count: 8,
+      })
+    }
+    burst(event, {
+      count: 16,
+      colors: [...GOLD, WHITE],
+      vy: -7,
+      speed: 15,
+      size: 32,
+      headStart: 2,
+      inFront: 5,
+    })
+    say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 0.9 })
+    shakeBy(24)
+  },
+  chime(event, { ring }) {
+    ring(event, 90, GOLD)
   },
 } satisfies Partial<Shows>

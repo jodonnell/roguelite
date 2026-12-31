@@ -7,6 +7,7 @@ import type { Shows, Tools } from "./show"
 const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
   jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
   chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
+  hoard: ["#a45cf0", "#ffd45a", "#6a3ac0"],
 }
 const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
 
@@ -27,7 +28,7 @@ const wreck = (
   if (!prop) return
   const looks = propGlass[kind]
   wrecks.shatter(looks[prop.id % looks.length], prop, run.hero.facing)
-  dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
+  dust(prop, { count: kind === "jar" ? 5 : 9, speed: 5 })
 }
 
 /** Jars and chests, and what comes out of them. */

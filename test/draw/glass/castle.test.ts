@@ -8,6 +8,7 @@ import { keyOf } from "@/src/draw/glass/painters"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { startRun } from "@/src/sim/run"
 
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
@@ -47,6 +48,34 @@ test("a cell that comes and goes doesn't change what is painted", () => {
     i === row ? cells.map((cell) => (cell === "empty" ? leaf : cell)) : cells,
   )
   expect(keyNow()).toBe(before)
+})
+
+test("gates that come down aren't painted into the stone", () => {
+  const run = createRun(5)
+  const paintedNow = () =>
+    planOf(run, castleSeed(run), run.at).grid.map((cells) => [...cells])
+  const plan = planOf(run, castleSeed(run), run.at)
+  const before = paintedNow()
+  const room = run.rooms[run.at]
+  const [{ box }] = room.doors
+  const [column, row] = [box.left / CELL, box.top / CELL]
+  const was = room.grid[row][column]
+  room.siege = {
+    state: "shut",
+    gates: [box],
+    doors: [box],
+    count: 2,
+    waves: [],
+    hasLord: false,
+    homes: [],
+    coming: [],
+    steps: 0,
+    bars: [{ column, row, was }],
+  }
+  room.grid[row][column] = "solid"
+  expect(was).not.toBe("solid")
+  expect(paintedNow()).toEqual(before)
+  expect(plan.grid).toEqual(before)
 })
 
 test("a run goes through several moods, and the boss has its own", () => {
