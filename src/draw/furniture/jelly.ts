@@ -89,15 +89,24 @@ const glass: Glass = [
   { ...lip(-W * 0.96, W * 0.96, -H + 1) },
 ]
 
+/** While somebody fights there, it is as dark as a bottle, so that no foe hides in it. */
+const DARK = 0.56
+const BRIGHTENS = 0.02
+
 export const jelly: FurnitureLook = {
   glasses: [glass],
   create(piece) {
     const body = createPart(glass).view
     const view = new Container({ children: [body] })
     view.position.set(piece.x, piece.y)
+    let light: number | null = null
     return {
       view,
       draw(run, alpha) {
+        const aim = run.rooms[run.at].foes.length > 0 ? DARK : 1
+        light ??= aim
+        light += Math.max(-BRIGHTENS, Math.min(BRIGHTENS, aim - light))
+        body.tint = [light * light, light, light]
         const by = Math.max(
           -0.42,
           Math.min(0.3, mix(piece.wasTurn, piece.turn, alpha)),
