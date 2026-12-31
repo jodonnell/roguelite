@@ -1,17 +1,32 @@
 import { LONGEST, tapeOf } from "@/src/sim/foes/tapewyrm"
+import {
+  along,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
 const SCALE = 0.6
-const ORCHID = "#e05ae6"
-const MINT = "#7cf0c0"
-const TAPE = "#ffe04a"
-const CREAM = "#fff3b8"
-const ROSE = "#ffa040"
-const STEEL = "#d8e8ff"
+const ORCHID = "#a83cc0"
+const ORCHID_LIGHT = "#ffa8e0"
+const ORCHID_DEEP = "#3a1270"
+const JADE = "#2aa890"
+const JADE_LIGHT = "#c0ffb8"
+const JADE_DEEP = "#124a78"
+const TAPE = "#f6cc4a"
+const TAPE_DEEP = "#a85a3a"
+const TAPE_LIGHT = "#fffbc8"
+const BRASS = "#eaa632"
+const BRASS_DEEP = "#7a3440"
+const NIGHT = "#150a2c"
 
 /** Its tape comes out in pieces of this length, in pixels of the room. */
 const PIECE = 60
@@ -19,39 +34,32 @@ const PIECES = Math.ceil(LONGEST / PIECE)
 /** Its mouth, from the middle of its feet. */
 const MOUTH = [0, -62] as const
 
-const mark = (x: number, tall: number): Shape => ({
-  points: [
-    x - 2.5,
-    -13,
-    x + 2.5,
-    -13,
-    x + 2.5,
-    -13 + tall,
-    x - 2.5,
-    -13 + tall,
-  ],
-  colors: [NIGHT],
-  isSharp: true,
-  light: 0.4,
-  outer: 0,
-})
+const mark = (x: number, tall: number): Stroke =>
+  line([x, -14, x, -14 + tall], 4.6, { width: [4.6], strength: 0.95 })
 
 const long = PIECE / SCALE
 /** Marked like a tape, but for the numbers, on which nobody agrees. */
 const piece: Glass = [
   {
     points: [-2, -15, long + 2, -15, long + 2, 15, -2, 15],
-    colors: [TAPE, CREAM],
+    colors: [TAPE],
     isSharp: true,
-    light: 1.15,
+    light: 1.4,
     outer: 4,
-    inner: 0,
-    cut: (x) => (x < long / 2 ? 0 : 1),
+    painted: {
+      deep: TAPE_DEEP,
+      high: TAPE_LIGHT,
+      round: 7,
+      relief: 0.5,
+      grain: 0,
+      strokes: [
+        mark(long * 0.25, 10),
+        mark(long * 0.5, 17),
+        mark(long * 0.75, 10),
+        mark(long * 0.98, 25),
+      ],
+    },
   },
-  mark(long * 0.25, 10),
-  mark(long * 0.5, 17),
-  mark(long * 0.75, 10),
-  mark(long * 0.98, 24),
 ]
 
 const tape = Object.fromEntries(
@@ -65,33 +73,58 @@ const tape = Object.fromEntries(
   ]),
 )
 
-const EYES = {
-  at: [
-    [2, -14],
-    [28, -13],
-  ],
-  size: 12,
-} as const
+const eyesIn = (look: Look, pupil?: string): Glass => {
+  const eye = { color: "#ffc42e", high: "#fffac0", dark: NIGHT, pupil }
+  return [
+    ...lampEye({ ...eye, x: 3, y: -15, size: 10, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 27, y: -14, size: 9.5, inward: -1 }, look),
+  ]
+}
 
-const foot = (y: number): Shape[] => [
+const jade = { deep: JADE_DEEP, high: JADE_LIGHT }
+const brass = { deep: BRASS_DEEP, high: "#fff2a4" }
+
+const foot: Glass = [
   {
-    points: limb([18, y, -8, y + 3, -34, y], [9, 7, 6]),
-    colors: [MINT],
-    outer: 4,
+    points: limb([18, 0, -8, 3, -34, 0], [9, 7, 6]),
+    colors: [JADE],
+    light: 1.2,
+    outer: 4.6,
+    painted: { ...jade, round: 7 },
   },
-  disc(-38, y, 7, 13, ROSE, { outer: 4 }),
+  // A pad that sticks to walls, and to anything else that it touches.
+  {
+    points: ellipse(-38, 0, 7, 13, 12),
+    colors: [JADE],
+    light: 1.3,
+    outer: 4.4,
+    painted: {
+      ...jade,
+      round: 7,
+      strokes: between([-43, -6, -34, -6], [-43, 6, -34, 6], 3, (points) =>
+        line(points, 2.2, { width: [2.2], strength: 0.6 }),
+      ),
+    },
+  },
 ]
 
-const pin = (x: number, y: number, way: number, color: string): Shape[] => {
+const pin = (x: number, y: number, way: number): Shape[] => {
   const [a, b] = [Math.cos(way), Math.sin(way)]
   return [
     {
-      points: limb([x, y, x + a * 22, y + b * 22], [2.4, 2]),
-      colors: [STEEL],
+      points: limb([x, y, x + a * 20, y + b * 20], [2.6, 2.2]),
+      colors: ["#cfd6ee"],
       light: 1.2,
-      outer: 2.4,
+      outer: 2.6,
+      painted: {},
     },
-    disc(x + a * 25, y + b * 25, 6, 6, color, { light: 1.3, outer: 3 }),
+    {
+      points: ring(x + a * 23, y + b * 23, 6.4).slice(0, 24),
+      colors: [BRASS],
+      light: 1.35,
+      outer: 3.4,
+      painted: { ...brass, round: 6 },
+    },
   ]
 }
 
@@ -112,20 +145,37 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: limb([0, 0, -18, 14, -8, 26, 8, 18], [11, 10, 8, 5]),
-          colors: [TAPE, CREAM],
-          cut: (x, y) => Math.floor((x + y + 60) / 12),
+          colors: [JADE],
+          light: 1.2,
+          outer: 5,
+          painted: {
+            ...jade,
+            round: 8,
+            strokes: along([-4, 4, -16, 14, -8, 24], 4, (x, y, way) =>
+              line(
+                [
+                  x - Math.sin(way) * 8,
+                  y + Math.cos(way) * 8,
+                  x + Math.sin(way) * 8,
+                  y - Math.cos(way) * 8,
+                ],
+                2.2,
+                { width: [2.2], strength: 0.6 },
+              ),
+            ),
+          },
         },
       ],
     },
-    upperFoot: { on: "body", at: [-20, -24], glass: foot(0) },
-    lowerFoot: { on: "body", at: [-20, 24], glass: foot(0) },
+    upperFoot: { on: "body", at: [-20, -24], glass: foot },
+    lowerFoot: { on: "body", at: [-20, 24], glass: foot },
     pins: {
       on: "body",
       late: 0.15,
       glass: [
-        ...pin(-24, -30, -2.2, ROSE),
-        ...pin(-6, -38, -1.8, TAPE),
-        ...pin(12, -38, -1.4, "#ffffff"),
+        ...pin(-24, -30, -2.2),
+        ...pin(-6, -38, -1.8),
+        ...pin(12, -38, -1.4),
       ],
     },
     drum: {
@@ -133,11 +183,24 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: ellipse(-6, 0, 43, 45, 22),
-          colors: [ORCHID, "#f48af0"],
-          light: 1.15,
+          colors: [ORCHID],
+          light: 1.25,
           outer: 6,
-          cut: (x, y) =>
-            Math.floor(((Math.atan2(y, x + 6) + Math.PI) / Math.PI) * 4),
+          painted: {
+            deep: ORCHID_DEEP,
+            high: ORCHID_LIGHT,
+            round: 26,
+            hatch: 0.12,
+            strokes: [
+              line(ring(-6, 0, 37, 39), 2.4, {
+                width: [2.4],
+                paint: TAPE,
+                strength: 0.8,
+              }),
+              // Its head throws its shadow on it.
+              wash([22, -26, 26, 0, 20, 22], 13, 0.5),
+            ],
+          },
         },
       ],
     },
@@ -146,13 +209,30 @@ export const tapewyrm: FoeGlass = {
       at: [-10, 4],
       glass: [
         {
-          points: ellipse(0, 0, 24, 24, 16),
-          colors: [TAPE, CREAM],
-          light: 1.1,
-          cut: (x, y) =>
-            Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 3),
+          points: ellipse(0, 0, 23, 23, 16),
+          colors: [BRASS],
+          light: 1.25,
+          outer: 4.4,
+          painted: {
+            ...brass,
+            round: 9,
+            strokes: Array.from({ length: 5 }, (_, i) => {
+              const way = (i / 5) * Math.PI * 2 + 0.4
+              return spot(
+                ring(Math.cos(way) * 14, Math.sin(way) * 14, 3.8).slice(0, 24),
+                "ink",
+                { strength: 0.85 },
+              )
+            }),
+          },
         },
-        disc(0, 0, 7, 7, STEEL, { light: 1.2, outer: 3 }),
+        {
+          points: ellipse(0, 0, 6.5, 6.5, 12),
+          colors: [BRASS],
+          light: 1.4,
+          outer: 3,
+          painted: { ...brass, round: 6 },
+        },
       ],
     },
     head: { on: "body", at: [18, -4], late: 0.08 },
@@ -162,7 +242,10 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: [-8, -4, 40, -2, 42, 8, 26, 20, 0, 18],
-          colors: [MINT],
+          colors: [JADE],
+          light: 1.15,
+          outer: 5.5,
+          painted: { ...jade, round: 11 },
         },
       ],
     },
@@ -171,22 +254,35 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: [-18, -30, 14, -36, 38, -24, 50, -8, 48, 4, 2, 8, -18, 4],
-          colors: [MINT, "#8ff2d8"],
-          cut: (_, y) => (y < -12 ? 0 : 1),
+          colors: [JADE],
+          light: 1.3,
+          outer: 5.5,
+          painted: {
+            ...jade,
+            round: 17,
+            strokes: [
+              spot(ring(43, -9, 2.4).slice(0, 24), "ink"),
+              line([4, 4, 24, 3, 44, 0], 2.4, { strength: 0.5 }),
+              ...along([-14, -8, -12, -20, -6, -28], 3, (x, y) =>
+                line([x - 3, y - 3, x + 2, y, x - 3, y + 4], 2.2, {
+                  strength: 0.6,
+                }),
+              ),
+            ],
+          },
         },
-        disc(43, -9, 2.6, 2.6, NIGHT, { light: 0.4, outer: 0.5 }),
       ],
     },
     face: {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        "windup reel": eyes(EYES, "wide"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "tired"),
-        "rest snapped": eyes(EYES, "dazed"),
+        idle: eyesIn("calm"),
+        windup: eyesIn("angry", "#e81c10"),
+        "windup reel": eyesIn("wide", "#e81c10"),
+        strike: eyesIn("angry", "#e81c10"),
+        rest: eyesIn("tired"),
+        "rest snapped": eyesIn("dazed"),
       },
     },
     // A thimble, worn as a crown.
@@ -197,10 +293,24 @@ export const tapewyrm: FoeGlass = {
       hops: 0.5,
       glass: [
         {
-          points: [-15, 2, -11, -20, -4, -25, 6, -25, 12, -20, 16, 2],
-          colors: [STEEL, "#a8c0f0"],
-          light: 1.2,
-          cut: (x, y) => (Math.floor(x / 9) + Math.floor(y / 9)) & 1,
+          points: [-16, 2, -12, -20, -5, -26, 7, -26, 13, -20, 17, 2],
+          colors: [BRASS],
+          light: 1.3,
+          outer: 5,
+          painted: {
+            ...brass,
+            round: 11,
+            strokes: [
+              line([-16, -3, 0, -1, 16, -3], 2.4, { width: [2.4] }),
+              ...[-8, -15, -21].flatMap((y, row) =>
+                [-8, -1, 6].map((x) =>
+                  spot(ring(x + (row % 2) * 3.5, y, 1.6).slice(0, 24), "ink", {
+                    strength: 0.75,
+                  }),
+                ),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -214,9 +324,19 @@ export const tapewyrm: FoeGlass = {
       glass: [
         {
           points: [-9, -2, 9, -2, 10, 26, 3, 20, -2, 30, -9, 22],
-          colors: [TAPE, CREAM],
+          colors: [TAPE],
           isSharp: true,
-          cut: (_, y) => Math.floor(y / 10),
+          light: 1.35,
+          outer: 4.4,
+          painted: {
+            deep: TAPE_DEEP,
+            high: TAPE_LIGHT,
+            round: 6,
+            strokes: [
+              line([-9, 6, 0, 6], 2.4, { width: [2.4] }),
+              line([-9, 14, 5, 14], 2.4, { width: [2.4] }),
+            ],
+          },
         },
       ],
     },
@@ -284,7 +404,7 @@ export const tapewyrm: FoeGlass = {
         body: { turn: 0.25, tall: -0.12, wide: 0.05, y: 12 },
         head: { y: 8, turn: 0.15 },
         jaw: { turn: 0.3, y: 5 },
-        thimble: { x: 10, turn: 0.5, y: 5 },
+        thimble: { x: -12, turn: -0.7, y: 4 },
         upperFoot: { turn: -0.4 },
         lowerFoot: { turn: 0.3, y: -6 },
       },
@@ -319,5 +439,6 @@ export const tapewyrm: FoeGlass = {
       body: { turn: step * 0.05 },
     }
   },
-  splinters: [ORCHID, MINT, TAPE, ROSE, STEEL],
+  glow: { color: "#8a3ab0", floor: "#e08aff" },
+  splinters: [ORCHID, JADE, TAPE, BRASS, JADE_LIGHT],
 }

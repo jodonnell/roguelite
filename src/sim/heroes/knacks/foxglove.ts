@@ -9,6 +9,7 @@ import {
 } from "@/src/sim/grid"
 import { daze, heftOf, stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick } from "@/src/sim/champions/champion"
+import { doorPassed } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -545,7 +546,14 @@ const aimedAt = ({ flowers }: FoxgloveKnack, run: Run): Flower | null => {
 
 const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   const { hero } = run
-  const place = placeAt(hero, run.rooms[run.at].grid, flower)
+  const { grid, doors } = run.rooms[run.at]
+  // The door of a bent room may lie inside of its picture.
+  const place = placeAt(
+    hero,
+    grid,
+    flower,
+    (there) => doorPassed(doors, { ...there, height: hero.height }) < 0,
+  )
   if (!place) return
   const heart = heartOf(run.hero)
   const { id, isOpen } = flower

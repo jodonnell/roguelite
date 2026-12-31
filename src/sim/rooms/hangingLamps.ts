@@ -8,6 +8,7 @@ export const hangingLamps: RoomTemplate = {
   furniture: {
     1: "nightLamp",
     2: "moth",
+    3: "toyRam",
   },
   picture: String.raw`
 ########################TTTT####
@@ -61,7 +62,7 @@ export const hangingLamps: RoomTemplate = {
 #..1...............---.........#
 L...............2.....---......R
 L........................---...R
-L.........c.........g..........R
+L.........c.........g..3.......R
 ####----########################
 ####BBBB########################
 `,

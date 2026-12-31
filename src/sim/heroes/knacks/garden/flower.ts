@@ -87,6 +87,8 @@ export const placeAt = (
   hero: Body,
   grid: Grid,
   { x, y, upX, upY }: Flower,
+  /** Whether she may be there for other reasons. */
+  isAllowed: (place: Place) => boolean = () => true,
 ): Place | null => {
   const { width, height } = hero
   const outX = x + upX * (width / 2 + 1)
@@ -98,7 +100,7 @@ export const placeAt = (
         x: outX + (upX ? upX * away * CELL : along),
         y: outY + (upX ? along : upY * away * CELL),
       }
-      if (isClear(hero, grid, place)) return place
+      if (isClear(hero, grid, place) && isAllowed(place)) return place
     }
   }
   return null

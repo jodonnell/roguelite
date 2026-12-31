@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
-import { mix, placeOf } from "./between"
+import { clamp01, mix, placeOf } from "./between"
 import type { Atlas } from "./pages/atlas"
 
 /** They wait until the room is seen, come one after the other, and hang there. */
@@ -17,8 +17,6 @@ const OVER = 250
 const ASIDE = 170
 /** Under a low roof, they hang beside the hero instead. */
 const LEAST_Y = 150
-
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /**
  * What the family has paid for flies into the hero as it sets out, so that one sees
@@ -57,10 +55,11 @@ export const createGiftsView = (atlas: Atlas) => {
         gift.visible = steps > 0 && steps < LAST - GLOW_STEPS
         glow.visible = steps > 0 && steps < LAST
         if (!glow.visible) return
-        const come = clamp(steps / COME_STEPS)
+        const come = clamp01(steps / COME_STEPS)
         const pop = come + Math.sin(come * Math.PI) * 0.3
-        const dive = clamp((steps - COME_STEPS - HANG_STEPS) / DIVE_STEPS) ** 2
-        const spent = clamp((steps - LAST + GLOW_STEPS) / GLOW_STEPS)
+        const dive =
+          clamp01((steps - COME_STEPS - HANG_STEPS) / DIVE_STEPS) ** 2
+        const spent = clamp01((steps - LAST + GLOW_STEPS) / GLOW_STEPS)
         const isLow = y - OVER < LEAST_Y
         const aside = isLow
           ? (i % 2 ? -1 : 1) * ASIDE * (1 + Math.floor(i / 2))

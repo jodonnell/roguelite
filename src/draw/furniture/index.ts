@@ -1,5 +1,6 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -9,12 +10,14 @@ import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
 import { cork } from "./cork"
 import { diary } from "./diary"
+import { dinnerGong } from "./dinnerGong"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
 import { hatStack } from "./hatStack"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -22,6 +25,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
@@ -34,6 +38,7 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
@@ -44,6 +49,7 @@ import { whaleTail } from "./whaleTail"
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
+  bedsheet,
   bellows,
   boards,
   bookLift,
@@ -53,10 +59,12 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   cheese,
   cork,
   diary,
+  dinnerGong,
   doorman,
   doorstop,
   drawer,
   drum,
+  flatIron,
   hatStack,
   honeyPlug,
   inkNib,
@@ -67,6 +75,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   moth,
   mouseTrap,
   nightLamp,
+  ownHouse,
   pennyJam,
   popUp,
   readingPile,
@@ -77,6 +86,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stuckDrawer,
   suds,
   towerClock,
+  toyRam,
   trolley,
   turnpole,
   twinBells,

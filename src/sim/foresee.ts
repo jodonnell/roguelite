@@ -29,6 +29,7 @@ const placeOf = ({ left, right, top, bottom }: Box) => ({
 const copyOf = (foe: Foe): Foe => ({
   ...foe,
   lag: null,
+  mind: foe.mind && { ...foe.mind },
   reign: foe.reign && { ...foe.reign },
   bond: foe.bond && { ...foe.bond },
 })
@@ -48,7 +49,14 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
     .filter((other) => isBoss || other === foe || other.id === foe.bond?.mate)
     .map((other) => (other === foe ? ghost : copyOf(other)))
   const rooms = [...run.rooms]
-  rooms[run.at] = { ...room, foes, props: [], loot: [], fallen: [] }
+  rooms[run.at] = {
+    ...room,
+    foes,
+    props: [],
+    loot: [],
+    fallen: [],
+    pieces: room.pieces.map((piece) => ({ ...piece })),
+  }
   const dream: Run = {
     ...run,
     rooms,

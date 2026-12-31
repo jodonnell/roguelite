@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { tollsBy } from "@/src/session/opening"
-import { mix } from "../between"
+import { clamp01, mix, smooth } from "../between"
 import { cutGlass } from "../furniture/cutGlass"
 import { bricks, fan, strips } from "../glass/cuts"
 import { createPart } from "../glass/part"
@@ -233,11 +233,6 @@ const ring = cutGlass((cut) => {
 
 /** So long a piece is on its way to where it stands now. */
 const MOVE_STEPS = 44
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const smooth = (value: number) => {
-  const part = clamp(value)
-  return part * part * (3 - 2 * part)
-}
 /** Light at which the castle stands after each toll. */
 const LIGHTS = [1, 0.78, 0.6, 0.46, 0.34]
 
@@ -293,7 +288,7 @@ export const createCastle = (tolls: readonly number[]) => {
       const tint = nightTint(lightAt(steps, tolls))
       for (const { kind, piece, stone, panes } of pieces) {
         const at = tolls[kind.toll - 1]
-        const part = clamp((steps - at) / MOVE_STEPS)
+        const part = clamp01((steps - at) / MOVE_STEPS)
         const go = smooth(part)
         const [x, y, angle] = kind.was
         const [toX, toY, toAngle] = kind.is
