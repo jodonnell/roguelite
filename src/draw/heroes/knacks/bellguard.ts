@@ -4,6 +4,7 @@ import {
   MOST_TOLLS,
   OVER_STEPS,
   RING_WITHIN,
+  TOLL_REACH,
   TOLL_STEPS,
 } from "@/src/sim/heroes/knacks/bellguard"
 import type { GameEvent } from "@/src/sim/events"
@@ -70,6 +71,8 @@ const DAZED_FROM = 17
 const TOLLS_APART = 34
 const TOLLS_ABOVE = 168
 const TOLL_SIZE = 0.72
+/** How brightly he shines himself, by the light that he has. */
+const SHINES = [0, 0.32, 0.55, 0.85]
 /** They tremble before they fade. */
 const FADING_STEPS = 90
 
@@ -113,7 +116,12 @@ export const bellguard: KnackLook = {
     const glow = createHalo(standing, 34)
     const light = new Container({ children: [glow] })
     light.blendMode = "add"
-    const behind = new Container({ children: [light, waves.view] })
+    const shine = createHalo(standing, 34)
+    shine.tint = "#ffb93a"
+    const shining = new Container({ children: [shine] })
+    shining.blendMode = "add"
+    let shines = 0
+    const behind = new Container({ children: [shining, light, waves.view] })
     const tolls = Array.from(
       { length: MOST_TOLLS },
       () => createPart(smallBell).view,
@@ -140,7 +148,7 @@ export const bellguard: KnackLook = {
 
     const show = (event: GameEvent & { type: "knack" }, run: Run) => {
       const { x, y, what } = event
-      const { isGrounded } = run.hero
+      const { isGrounded, facing } = run.hero
       const floor = isGrounded ? run.hero.y : Infinity
       const [name, much] = what.split(" ")
       switch (name) {
@@ -221,6 +229,63 @@ export const bellguard: KnackLook = {
           if (tolls === 3) waves.peal({ x, y }, 1500, 4, PALE, floor)
           break
         }
+        case "rammed":
+          sparks.crack({ x: x + facing * 60, y }, { reach: 62, colors: PALE })
+          break
+        case "crushed":
+          sparks.crack({ x, y }, { reach: 120, colors: PALE })
+          sparks.glow({ x, y }, 200, "#ffd45a")
+          sparks.burst(
+            { x, y },
+            {
+              count: 14,
+              colors: BRONZE,
+              vx: -facing * 9,
+              vy: -5,
+              speed: 9,
+              size: 26,
+            },
+          )
+          break
+        case "broke":
+          waves.peal({ x, y }, 200, 2, GOLD, floor)
+          sparks.crack({ x, y }, { reach: 130, colors: GOLD })
+          sparks.glow({ x, y }, 260, "#ffc62e")
+          sparks.burst(
+            { x, y },
+            {
+              count: 20,
+              inFront: 5,
+              colors: GOLD,
+              vx: facing * 12,
+              vy: -4,
+              speed: 11,
+              size: 30,
+            },
+          )
+          break
+        case "parried":
+          sparks.crack({ x, y }, { reach: 48, colors: PALE })
+          sparks.burst({ x, y }, { count: 5, colors: GOLD, speed: 6, size: 15 })
+          break
+        case "tolled": {
+          const spent = Number(much)
+          const reach = TOLL_REACH[spent]
+          waves.peal({ x, y }, reach, 1 + spent, GOLD, floor)
+          sparks.glow({ x, y }, reach * 1.1, "#ffc62e")
+          sparks.burst(
+            { x, y },
+            {
+              count: 12 + 8 * spent,
+              inFront: 6,
+              colors: GOLD,
+              vy: -4,
+              speed: 12 + 3 * spent,
+              size: 24 + 4 * spent,
+            },
+          )
+          break
+        }
         case "faded":
           if (hang) sparks.burst(hang, { count: 6, colors: GOLD, speed: 3 })
           break
@@ -273,6 +338,7 @@ export const bellguard: KnackLook = {
           x: mix(hung.x, target.x, 0.42),
           y: mix(hung.y, target.y, 0.42),
         }
+        shines = mix(shines, SHINES[knack.tolls], 0.2)
         swing = mix(swing, -vx * 0.035, 0.2)
       },
       draw(run, alpha) {
@@ -291,8 +357,12 @@ export const bellguard: KnackLook = {
         light.alpha = 0.5 + 0.5 * left
         glow.tint = "#ffc62e"
 
+        shining.position.set(x, y)
+        shining.scale.set(1.12 + Math.sin(time * 0.12) * 0.03)
+
         const at = hang ?? { x, y }
         const isFading = tollSteps < FADING_STEPS && time % 10 < 4
+        shining.alpha = shines * (isFading ? 0.5 : 1)
         tolls.forEach((one, i) => {
           one.visible = out[i] > 0.05
           one.alpha = isFading ? 0.45 : 1
