@@ -50,6 +50,12 @@ the witch's withering were shrill.
   the sounds are the bellguard's, but the picture still shows the hero that the run began with.
 - The browser tests ran at GitHub, not on this machine. With `CI=1` all unit tests take 6 to 7 minutes here.
 
+## For whoever merges this
+
+`test/tester/gates.test.ts` came in with the newest `main` and fails now and then, there as well as here. Nothing it looks for is wrong:
+it takes 5 to 10 seconds of a processor, and 5 are allowed. It wants fewer rooms, or a line in `test/setup/longFiles.ts`. I left it
+as it is, as it isn't about sound.
+
 ## To change in AGENTS.md
 
 - `npm run sounds` measures all sounds without a speaker: `npm run sounds knacks folk` only those, `npm run sounds pages knacks` makes a
