@@ -1,5 +1,4 @@
 import {
-  colorGlass,
   cutGlass,
   type Glass,
   GLASS_RESOLUTION,
@@ -24,7 +23,7 @@ const paint = () => {
   let count = 0
   for (;;) {
     const { done, value } = pieces.next()
-    if (done) return { painting: colorGlass(value), count }
+    if (done) return { painting: paintCuts(value), count }
     count += 1
   }
 }
@@ -36,9 +35,12 @@ const pixelAt = (
   y: number,
   which: "normal" | "flash" = "normal",
 ) => {
-  const { width, left, top }: Painting = painting
-  const column = Math.floor((x - left) * GLASS_RESOLUTION)
-  const row = Math.floor((y - top) * GLASS_RESOLUTION)
+  const { width: whole, left, top }: Painting = painting
+  // The glare has a quarter of the pixels.
+  const part = which === "flash" ? 0.5 : 1
+  const width = Math.ceil(whole * part)
+  const column = Math.floor((x - left) * GLASS_RESOLUTION * part)
+  const row = Math.floor((y - top) * GLASS_RESOLUTION * part)
   const at = (row * width + column) * 4
   const [red, green, blue, alpha] = painting[which].subarray(at, at + 4)
   return { bright: red + green + blue, alpha }
