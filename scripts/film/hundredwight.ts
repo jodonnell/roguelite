@@ -19,7 +19,7 @@ const crosses = (hero: HeroName): Scene => {
   holdOver(run, freeSide(run), 4 * CELL)
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
-    steps: 260,
+    steps: 200,
     step(_, at) {
       const foe = him(run)
       const away = foe.x - run.hero.x

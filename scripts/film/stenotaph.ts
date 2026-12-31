@@ -16,7 +16,7 @@ const sentence = (hero: HeroName, isBusy: boolean): Scene => {
   standBy(run, -118)
   return {
     game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
-    steps: 300,
+    steps: 230,
     step(_, at) {
       if (isBusy && at === ECHO_STEPS - 24) begin(run, "cross")
       const away = him(run).x - run.hero.x
