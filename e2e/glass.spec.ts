@@ -72,7 +72,7 @@ test("a run waits until its first room is painted", async ({ page }) => {
     const [shown] = performance.getEntriesByName("run shown")
     return { isPainted, waited: performance.now() - shown.startTime }
   })
-  const { isPainted, waited } = await began.jsonValue()
+  const { isPainted, waited } = (await began.jsonValue())!
   // A computer that is busy with much else may take longer than anybody waits.
   expect(isPainted || waited > LONGEST_WAIT_MS * 0.8).toBe(true)
 })
