@@ -9,8 +9,15 @@ import { type FindName, findOf } from "./index"
  * one along, and there is none of them where no spell is left to be brought.
  */
 
-export const canTurnUp = ({ spell, unread }: Run, name: FindName): boolean =>
-  findOf(name).theme !== "spells" || spell !== null || unread.length > 0
+/** What changes a knack is of no use to a hero of another kind either. */
+export const canTurnUp = (
+  { spell, unread, heir }: Run,
+  name: FindName,
+): boolean => {
+  const { theme, only } = findOf(name)
+  if (only && only !== heir.hero) return false
+  return theme !== "spells" || spell !== null || unread.length > 0
+}
 
 export const bringSpell = (run: Run) => {
   if (run.spell || run.unread.length === 0) return

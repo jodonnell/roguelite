@@ -13,8 +13,10 @@ import { fieldWith, putFoe } from "./field"
  * being hurt. Each pair is played by somebody who presses keys at random.
  */
 
-const PAIRS = findNames.flatMap((first, i) =>
-  findNames.slice(i + 1).map((second): FindName[] => [first, second]),
+/** Those of one hero alone are played by it, beside its knack. */
+const ofAll = findNames.filter((name) => !findOf(name).only)
+const PAIRS = ofAll.flatMap((first, i) =>
+  ofAll.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
 const FIGHT_STEPS = 500

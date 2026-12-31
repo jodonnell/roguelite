@@ -8,6 +8,8 @@ import type { Stats } from "@/src/sim/stats"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Knack } from "./knack"
+import { runOnAir } from "./tack/air"
+import { canFork, holdFork, LIFTS_FOR, putOnFork } from "./tack/fork"
 
 /*
  * The speed of the war horse is all its strength. It is slow at first, gets faster
@@ -60,6 +62,11 @@ export type WarhorseKnack = {
   hasDodged: boolean
   /** The number of the swing in which its hooves have met a foe. */
   kicked: number
+  /** What it does with the finds that only it is offered, see `tack/`. */
+  onAir: number
+  fork: number[]
+  /** The way that was held when a wall turned it round, until that is let go. */
+  roundFrom: number
 }
 
 export const RUN_UP_STEPS = 44
@@ -133,6 +140,19 @@ const tell = ({ hero, events }: Run, what: string, force: number) => {
   events.push({ type: "knack", hero: "warhorse", what, force, x, y })
 }
 
+/** The same, but at the tip of its lance. */
+const tellAt = (run: Run, what: string, force: number) => {
+  const { x, y, facing } = run.hero
+  run.events.push({
+    type: "knack",
+    hero: "warhorse",
+    what,
+    force,
+    x: x + facing * lanceReach(run),
+    y: y - (LANCE_TOP + LANCE_BOTTOM) / 2,
+  })
+}
+
 const setPhase = (state: WarhorseKnack, phase: WarhorseKnack["phase"]) => {
   state.phase = phase
   state.steps = 0
@@ -161,7 +181,7 @@ const calmDown = (state: WarhorseKnack, run: Run) => {
 const gallop = (state: WarhorseKnack, run: Run) => {
   setPhase(state, "gallop")
   setPace(state, run, paceOf(state))
-  state.ridden = []
+  state.ridden = [...state.fork]
   tell(run, "gallop", 0.15)
 }
 
@@ -265,8 +285,9 @@ const slideOn = (state: WarhorseKnack, run: Run) => {
 }
 
 const runOn = (state: WarhorseKnack, { hero }: Run) => {
-  if (state.bolting === 0) return
-  state.bolting -= 1
+  if (state.roundFrom !== wayOf(hero)) state.roundFrom = 0
+  if (state.bolting === 0 && state.roundFrom === 0) return
+  state.bolting = Math.max(0, state.bolting - 1)
   const { facing, held } = hero
   hero.held = { ...held, left: facing < 0, right: facing > 0 }
 }
@@ -298,6 +319,35 @@ export const hoovesOf = ({ x, y }: Hero): Box => ({
   top: y - 10,
   bottom: y + LEAP_DEEP,
 })
+
+/** With a ticket for the carousel, a wall only turns it round. */
+const goRound = (state: WarhorseKnack, run: Run) => {
+  const { hero } = run
+  setPhase(state, "wheel")
+  state.roundFrom = wayOf(hero)
+  hero.facing = hero.facing > 0 ? -1 : 1
+  startMove(hero, "dash")
+  tell(run, "carousel", 0.2)
+}
+
+/** Those on the fork are held in a gallop, round a bend, and up to a blow. */
+const holdOn = (state: WarhorseKnack, run: Run) => {
+  if (state.fork.length === 0) return
+  const { hero } = run
+  const { phase, steps, heavySwing } = state
+  const isWheeling = phase === "wheel" && hero.move === "dash"
+  const isStriking = hero.move === "swing" && heavySwing === hero.swings
+  if (!isGalloping(state) && !isWheeling && !isStriking) {
+    state.fork = []
+    return
+  }
+  const isSmashed = holdFork(run, state, {
+    reach: lanceReach(run),
+    damage: ownStats(run).damage * RIDE_DAMAGE,
+    turned: isWheeling ? Math.min(1, steps / WHEEL_STEPS) : 0,
+  })
+  if (isSmashed) tellAt(run, "crash", 0.5)
+}
 
 const LEAPS = ["free", "dash", "swing"]
 
@@ -400,6 +450,40 @@ const steer = (state: WarhorseKnack, run: Run) => {
   hero.vx = hero.facing * stats.speed
 }
 
+/** What its running makes of the step that is just over. */
+const follow = (state: WarhorseKnack, run: Run) => {
+  const { hero } = run
+  trample(state, run)
+  watchDanger(state, run)
+  slideOn(state, run)
+  state.going = hero.vx
+  if (runOnAir(state, run, isGalloping(state))) tell(run, "onAir", 0)
+  if (hero.move === "swing" && isGalloping(state)) {
+    state.heavySwing = hero.swings
+    calmDown(state, run)
+    return
+  }
+  if (hero.move === "knack" || hero.move === "dash") return
+  if (!isRunning(run, state)) {
+    const hasHitWall = isGalloping(state) && hero.vx === 0
+    const hasTicket = run.finds.has.includes("carouselTicket")
+    if (hasHitWall && hasTicket && hero.move === "free") {
+      goRound(state, run)
+      return
+    }
+    if (hasHitWall && hero.move === "free") tell(run, "skid", 0.2)
+    if (state.phase === "gallop" || state.runUp > 0) calmDown(state, run)
+    return
+  }
+  if (isGalloping(state)) {
+    rideDown(state, run)
+    return
+  }
+  if (hero.isGrounded) state.runUp += 1
+  if (state.runUp >= RUN_UP_STEPS) gallop(state, run)
+  else setPace(state, run, paceOf(state))
+}
+
 export const warhorse: Knack<WarhorseKnack> = {
   create: () => ({
     of: "warhorse",
@@ -418,6 +502,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     danger: 0,
     hasDodged: false,
     kicked: 0,
+    onAir: 0,
+    fork: [],
+    roundFrom: 0,
     going: 0,
     isSliding: false,
     health: 0,
@@ -438,32 +525,11 @@ export const warhorse: Knack<WarhorseKnack> = {
   },
   move: steer,
   after(state, run) {
-    const { hero } = run
-    trample(state, run)
-    watchDanger(state, run)
-    slideOn(state, run)
-    state.going = hero.vx
-    if (hero.move === "swing" && isGalloping(state)) {
-      state.heavySwing = hero.swings
-      calmDown(state, run)
-      return
-    }
-    if (hero.move === "knack" || hero.move === "dash") return
-    if (!isRunning(run, state)) {
-      const hasHitWall = isGalloping(state) && hero.vx === 0
-      if (hasHitWall && hero.move === "free") tell(run, "skid", 0.2)
-      if (state.phase === "gallop" || state.runUp > 0) calmDown(state, run)
-      return
-    }
-    if (isGalloping(state)) {
-      rideDown(state, run)
-      return
-    }
-    if (hero.isGrounded) state.runUp += 1
-    if (state.runUp >= RUN_UP_STEPS) gallop(state, run)
-    else setPace(state, run, paceOf(state))
+    follow(state, run)
+    holdOn(state, run)
   },
-  strike(state, { hero }, blow) {
+  strike(state, run, blow) {
+    const { hero } = run
     const { kind } = blow
     const isOfHand = kind === "swing" || kind === "throw"
     if (isOfHand && state.heavySwing === hero.swings) {
@@ -471,6 +537,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       blow.push *= RIDE_PUSH
     }
     if (kind !== "knack" || !isOnLance(state, blow.foe)) return
+    if (canFork(run, state, blow.foe)) blow.damage *= LIFTS_FOR
     blow.push *= RIDE_PUSH
     blow.isMighty = isAtFullTilt(state)
   },
@@ -478,7 +545,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     const { hero, stats } = run
     const isKick = kind === "swing" && state.heavySwing !== hero.swings
     if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
+    if (kind === "swing") state.fork = state.fork.filter((id) => id !== foe.id)
     if (kind !== "knack" || !isOnLance(state, foe)) return
+    if (canFork(run, state, foe)) putOnFork(run, state, foe)
     foe.vy = Math.min(foe.vy, -RIDE_UP / Math.max(1, kindOf(foe.kind).weight))
     gainShoe(state)
     state.row += 1
@@ -515,6 +584,8 @@ export const warhorse: Knack<WarhorseKnack> = {
   },
   enteredRoom(state) {
     state.ridden = []
+    state.fork = []
+    state.roundFrom = 0
     state.shoes = Math.max(1, state.shoes)
   },
 }

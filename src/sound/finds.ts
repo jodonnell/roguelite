@@ -61,6 +61,19 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       glow(later(synth, 0.06 + i * 0.1), pitchOf(note), 0.16, 1.6 - i * 0.2)
     }
   },
+  carouselTicket(synth) {
+    // Three notes of an organ that is a little flat.
+    for (const [i, note] of ["G4", "C5", "E5"].entries()) {
+      tone(later(synth, i * 0.075), {
+        type: "triangle",
+        from: pitchOf(note) * 0.99,
+        attack: 0.012,
+        length: 0.13,
+        loud: 0.17,
+        wobble: { rate: 7, depth: 6 },
+      })
+    }
+  },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
     const from = pitchOf("D5")
@@ -237,6 +250,26 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     // Somebody grows.
     tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
     tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
+  },
+  toastingFork(synth) {
+    // Whoever was on it, and then the plates.
+    boom(synth, 58, 0.42, 0.26)
+    smash(later(synth, 0.03), 0.18)
+    bar(later(synth, 0.05), { pitch: 560, length: 0.5, loud: 0.16 })
+  },
+  weathervaneShoe(synth) {
+    // A gust, and iron that rings without a floor.
+    noise(synth, {
+      from: 700,
+      to: 1900,
+      attack: 0.05,
+      length: 0.3,
+      loud: 0.14,
+    })
+    for (const [i, note] of ["A5", "D6"].entries()) {
+      const after = i * 0.08
+      bell(synth, { pitch: pitchOf(note), length: 0.4, loud: 0.1, after })
+    }
   },
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)

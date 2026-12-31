@@ -35,6 +35,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
   },
+  carouselTicket: {
+    foes: [{ away: 6, kind: "puddlewick" }],
+    beats: [[12], [2, "right", "spell"], [175, "right"]],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
@@ -149,5 +153,13 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  toastingFork: {
+    foes: [{ away: 4 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[16], [2, "right", "spell"], [80, "right"], [60]],
+  },
+  weathervaneShoe: {
+    foes: [{ away: 4 }, { away: 6, kind: "puddlewick" }],
+    beats: [[16], [2, "right", "spell"], [17, "right"], [75, "right", "jump"]],
   },
 }
