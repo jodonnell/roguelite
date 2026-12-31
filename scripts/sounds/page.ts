@@ -3,7 +3,7 @@ import { createConductor } from "@/src/sound/music/conductor"
 import { comesFirst } from "@/src/sound/first"
 import { createOutput, makeWay, synthAt, turnTo } from "@/src/sound/output"
 import { playCue } from "@/src/sound/play"
-import { type Entry, readBook } from "./book"
+import { readBook } from "./book"
 import { type Heard, measure, soundPrint } from "./measure"
 
 /*
@@ -54,15 +54,13 @@ const LEAD = 0.25
 const toSamples = (buffer: AudioBuffer) =>
   Array.from({ length: 2 }, (_, side) => buffer.getChannelData(side))
 
-/** As the samples of a file, 16 bits each and both sides by turns. */
-const toText = (buffer: AudioBuffer): string => {
-  const [left, right] = toSamples(buffer)
-  const bytes = new Uint8Array(left.length * 4)
-  const view = new DataView(bytes.buffer)
-  left.forEach((sample, i) => {
-    view.setInt16(i * 4, Math.max(-1, Math.min(1, sample)) * 32_767, true)
-    view.setInt16(i * 4 + 2, Math.max(-1, Math.min(1, right[i])) * 32_767, true)
+/** As the samples of a file, 16 bits each. */
+const toText = (samples: Float32Array): string => {
+  const view = new DataView(new ArrayBuffer(samples.length * 2))
+  samples.forEach((sample, i) => {
+    view.setInt16(i * 2, Math.max(-1, Math.min(1, sample)) * 32_767, true)
   })
+  const bytes = new Uint8Array(view.buffer)
   let text = ""
   for (let i = 0; i < bytes.length; i += 32_768) {
     text += String.fromCharCode(...bytes.subarray(i, i + 32_768))
@@ -73,6 +71,16 @@ const toText = (buffer: AudioBuffer): string => {
 const book = readBook()
 const LONGEST = 4
 const SHORT = 1.6
+
+/** One sound by itself, up to its end. */
+const alone = async (cue: Cue) => {
+  const samples = toSamples(await render([{ at: 0, cue }], SHORT))
+  const heard = measure(samples, RATE, LEAD)
+  if (heard.length < SHORT - LEAD - 0.2) return { samples, ...heard }
+  // Few are so long that they have to be made again.
+  const all = toSamples(await render([{ at: 0, cue }], LONGEST))
+  return { samples: all, ...measure(all, RATE, LEAD) }
+}
 
 const api = {
   groups: () =>
@@ -90,13 +98,7 @@ const api = {
       const all: Heard[] = []
       let print: number[] = []
       for (let i = 0; i < times; i += 1) {
-        let samples = toSamples(await render([{ at: 0, cue }], SHORT))
-        let one = measure(samples, RATE, LEAD)
-        // Few are so long that they have to be made again, up to their end.
-        if (one.length > SHORT - LEAD - 0.2) {
-          samples = toSamples(await render([{ at: 0, cue }], LONGEST))
-          one = measure(samples, RATE, LEAD)
-        }
+        const { samples, ...one } = await alone(cue)
         all.push(one)
         if (i === 0) print = soundPrint(samples[0], RATE, LEAD)
       }
@@ -108,23 +110,22 @@ const api = {
     }
     return heard
   },
-  /** One after the other, and when each begins. */
-  async renderRow(entries: readonly Entry[], gap: number) {
+  /** All of a group, one after the other, and when each begins. */
+  async renderGroup(group: string, gap = 0.35) {
     let at = 0
-    const moments: Moment[] = []
     const starts: { name: string; at: number }[] = []
-    for (const { name, cue } of entries) {
-      const alone = await render([{ at: 0, cue }], LONGEST)
-      const { length } = measure(toSamples(alone), RATE, LEAD)
-      moments.push({ at, cue })
+    const parts: Float32Array[] = []
+    for (const { name, cue } of book[group]) {
+      const { samples, length } = await alone(cue)
       starts.push({ name, at: at + LEAD })
-      at += Math.min(LONGEST, length) + gap
+      const count = Math.round((LEAD + length + gap) * RATE)
+      const part = new Float32Array(count)
+      // Both sides are the same, as each of them is in the middle.
+      part.set(samples[0].subarray(0, count))
+      parts.push(part)
+      at += count / RATE
     }
-    const buffer = await render(moments, at + 0.5)
-    return { data: toText(buffer), starts, seconds: at + 0.5 }
-  },
-  renderGroup(group: string, gap = 0.35) {
-    return this.renderRow(book[group], gap)
+    return { data: parts.map(toText), starts, seconds: at }
   },
   /** Any of the book, by group and name, at these times. */
   async renderScene(
@@ -138,7 +139,8 @@ const api = {
       return { at, cue: found.cue }
     })
     const buffer = await render(moments, seconds, hasMusic)
-    return { data: toText(buffer), ...measure(toSamples(buffer), RATE, LEAD) }
+    const samples = toSamples(buffer)
+    return { data: [toText(samples[0])], ...measure(samples, RATE, LEAD) }
   },
 }
 export type SoundPage = typeof api

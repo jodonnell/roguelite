@@ -51,9 +51,20 @@ const TIMES = Number(process.env.TIMES ?? 1)
 const encode = (data, file) =>
   execFileSync(
     "ffmpeg",
-    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a 80k ${file}`.split(" "),
-    { input: Buffer.from(data, "base64") },
+    `-v error -y -f s16le -ar 44100 -ac 1 -i - -b:a 56k ${file}`.split(" "),
+    { input: Buffer.concat(data.map((one) => Buffer.from(one, "base64"))) },
   )
+
+const makePage = async (page, group) => {
+  const { data, starts, seconds } = await page.evaluate(
+    (name) => globalThis.sounds.renderGroup(name),
+    group,
+  )
+  const name = group.replaceAll(" ", "-")
+  encode(data, `${out}/${name}.mp3`)
+  await writeFile(`${out}/${name}.html`, pageOf(group, name, starts))
+  console.log(`${out}/${name}.html, ${Math.round(seconds)} s`)
+}
 
 const show = (value, digits, wide) => value.toFixed(digits).padStart(wide)
 const tell = (heard) => {
@@ -89,28 +100,25 @@ const pages = []
 await mkdir(out, { recursive: true })
 try {
   const page = await openPage()
-  const others = await Promise.all(
-    Array.from({ length: isWithPages ? 0 : cores - 1 }, openPage),
-  )
+  const others = await Promise.all(Array.from({ length: cores - 1 }, openPage))
   pages.push(page, ...others)
   const groups = await page.evaluate(() => globalThis.sounds.groups())
   const chosen = groups.filter(
     ({ group }) =>
       words.includes(group) || words.every((word) => word === "pages"),
   )
-  for (const { group } of chosen) {
-    console.log(`\n== ${group}`)
-    if (isWithPages) {
-      const { data, starts, seconds } = await page.evaluate(
-        (name) => globalThis.sounds.renderGroup(name),
-        group,
-      )
-      const name = group.replaceAll(" ", "-")
-      encode(data, `${out}/${name}.mp3`)
-      await writeFile(`${out}/${name}.html`, pageOf(group, name, starts))
-      console.log(`${out}/${name}.html, ${Math.round(seconds)} s`)
-      continue
+  if (isWithPages) {
+    // Each browser takes the next group as soon as it is done with one.
+    const left = [...chosen]
+    const takeAll = async (one) => {
+      for (let next = left.shift(); next; next = left.shift()) {
+        await makePage(one, next.group)
+      }
     }
+    await Promise.all(pages.map(takeAll))
+  }
+  for (const { group } of isWithPages ? [] : chosen) {
+    console.log(`\n== ${group}`)
     const shares = await Promise.all(
       pages.map((one, i) =>
         one.evaluate(
