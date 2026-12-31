@@ -2,25 +2,31 @@ import type { Pieces } from "./paintPart"
 
 type Done<Result> = (result: Result) => void
 
+export type Work = Readonly<{
+  /** For about so many milliseconds. */
+  ms: number
+  /** Only for so many at what isn't seen yet. */
+  unseenMs?: number
+  /** Nothing more is sent once so many bytes went to the graphics card. */
+  mostSent?: number
+}>
+
 type Preloader<Key, Result> = Readonly<{
   /**
    * It is made some time later. What is seen now is called back for, and goes first:
-   * `isSeen` tells whether it is, as a page is there long before it is shown. Then
+   * `isShown` tells whether it is, as a page is there long before it is shown. Then
    * comes what may be seen next, and at last all else. Of what is as urgent, that
    * goes first which came to be wanted last: the rest may be gone.
    */
   want: (
     key: Key,
     when?: "later" | "next" | Done<Result>,
-    isSeen?: () => boolean,
+    isShown?: () => boolean,
   ) => void
   /** It, if it is made. */
   get: (key: Key) => Result | undefined
-  /**
-   * Works for about this many milliseconds, if there is anything to do, and sends
-   * nothing more once so many bytes went to the graphics card.
-   */
-  work: (ms: number, mostSent?: number) => void
+  /** Works for a part of a frame, if there is anything to do. */
+  work: (most: Work) => void
 }>
 
 type Job<Key, Result> = {
@@ -47,18 +53,16 @@ export const createPreloader = <Key, Result>(
   /** What came to be wanted last is the first of them, but for what can wait. */
   let jobs: Job<Key, Result>[] = []
 
+  const isSeen = ({ waiting }: Job<Key, Result>) =>
+    waiting.some((one) => one.isSeen())
   const mostUrgent = () => {
     const here = jobs.filter(({ isAway }) => !isAway)
     if (jobs.length - here.length >= MOST_AWAY) return
-    return (
-      here.find(({ waiting }) => waiting.some(({ isSeen }) => isSeen())) ??
-      here.find(({ isNext }) => isNext) ??
-      here[0]
-    )
+    return here.find(isSeen) ?? here.find(({ isNext }) => isNext) ?? here[0]
   }
 
   return {
-    want(key, when = "later", isSeen = () => true) {
+    want(key, when = "later", isShown = () => true) {
       const onDone = typeof when === "function" ? when : null
       const known = made.get(key)
       if (known !== undefined) return onDone?.(known)
@@ -73,34 +77,37 @@ export const createPreloader = <Key, Result>(
         if (!jobs.includes(job)) jobs.push(job)
         return
       }
-      if (onDone) job.waiting.push({ onDone, isSeen })
+      if (onDone) job.waiting.push({ onDone, isSeen: isShown })
       else job.isNext = true
       jobs = [job, ...jobs.filter((other) => other !== job)]
     },
     get: (key) => made.get(key),
-    work(ms, mostSent = Infinity) {
-      const until = now() + ms
+    work({ ms, unseenMs = ms, mostSent = Infinity }) {
+      const from = now()
       let sent = 0
-      let job = mostUrgent()
-      while (job && now() < until && sent < mostSent) {
+      const next = () => {
+        const job = mostUrgent()
+        return job && { job, most: isSeen(job) ? ms : unseenMs }
+      }
+      let one = next()
+      while (one && now() - from < one.most && sent < mostSent) {
+        const { job } = one
         const { done, value } = job.pieces.next()
         if (!done) {
           if (typeof value === "number") sent += value
           else if (value) {
-            const away = job
-            away.isAway = true
+            job.isAway = true
             void value.then(() => {
-              away.isAway = false
+              job.isAway = false
             })
-            job = mostUrgent()
+            one = next()
           }
           continue
         }
-        const { key, waiting } = job
-        jobs = jobs.filter((other) => other.key !== key)
-        made.set(key, value)
-        for (const { onDone } of waiting) onDone(value)
-        job = mostUrgent()
+        jobs = jobs.filter((other) => other !== job)
+        made.set(job.key, value)
+        for (const { onDone } of job.waiting) onDone(value)
+        one = next()
       }
     },
   }

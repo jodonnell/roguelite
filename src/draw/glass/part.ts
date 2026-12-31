@@ -20,7 +20,7 @@ import {
 import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
 import { createNear } from "./near"
-import { createPreloader } from "./preloader"
+import { createPreloader, type Work } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { isShown } from "./shown"
 import { createSketch } from "./sketch"
@@ -128,19 +128,22 @@ export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
 
 /**
- * What this may take of a frame, and how many bytes of each kind it may send: more
- * on a page, as little else goes on. Most pictures are far smaller than this.
+ * What this may take of a frame: more on a page, as little else goes on. In a run,
+ * what isn't seen yet mustn't be felt. Most pictures are far smaller than a megabyte.
  */
-const WORK = { page: { ms: 9, sent: 3e6 }, run: { ms: 3, sent: 5e5 } }
+const WORK = {
+  page: { ms: 9, mostSent: 3e6 },
+  run: { ms: 3, unseenMs: 1, mostSent: 5e5 },
+} satisfies Record<string, Work>
 
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer, during: keyof typeof WORK) => {
   renderer = to
+  const most = WORK[during]
   // Glows are soon made, and a warning needs them.
-  const { ms, sent } = WORK[during]
-  makeHalosAhead(to, ms / 2, sent)
-  preloader.work(ms)
-  near.send(sent)
+  makeHalosAhead(to, { ...most, ms: most.ms / 2 })
+  preloader.work(most)
+  near.send(most.mostSent)
 }
 
 /** A stiff piece of glass. It turns about the 0, 0 of its shapes. */

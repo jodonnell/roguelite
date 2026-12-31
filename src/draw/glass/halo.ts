@@ -8,7 +8,7 @@ import {
 import HaloWorker from "./haloWorker?worker&inline"
 import { HALO_RESOLUTION, type HaloPixels, paintHalo } from "./paintHalo"
 import { curveThrough, type Glass, type Pieces } from "./paintPart"
-import { createPreloader } from "./preloader"
+import { createPreloader, type Work } from "./preloader"
 import { isShown } from "./shown"
 import { createThread } from "./thread"
 
@@ -67,10 +67,10 @@ export const preloadHalos = (
   for (const glass of pictures) preloader.want(glass, when)
 }
 
-/** Goes on making them, for about so many milliseconds, and sends so many bytes. */
-export const makeHalosAhead = (to: Renderer, ms: number, sent: number) => {
+/** Goes on making them, for a part of a frame. */
+export const makeHalosAhead = (to: Renderer, most: Work) => {
   renderer = to
-  preloader.work(ms, sent)
+  preloader.work(most)
 }
 
 /**
