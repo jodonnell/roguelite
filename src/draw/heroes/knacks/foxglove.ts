@@ -114,6 +114,7 @@ const createFlower = () => {
 }
 type FlowerView = ReturnType<typeof createFlower>
 
+const AIM = ["#fff0c8", PETAL[2]]
 const BEADS_APART = 42
 
 /** The way that the fireflies will take, as beads that run along it. */
@@ -192,7 +193,7 @@ const drawAim = (g: Graphics, at: PointData, part: number, time: number) => {
   for (let i = 0; i < count; i += 1) {
     const way = (i / count) * Math.PI * 2 + time * 0.09
     const [cos, sin] = [Math.cos(way), Math.sin(way)]
-    const [near, far, wide] = [reach, reach + 22, 9]
+    const [near, far, wide] = [reach, reach + 30, 12]
     const middle = (near + far) / 2
     g.poly([
       at.x + cos * near,
@@ -204,8 +205,8 @@ const drawAim = (g: Graphics, at: PointData, part: number, time: number) => {
       at.x + cos * middle + sin * wide,
       at.y + sin * middle - cos * wide,
     ])
-      .fill({ color: PETAL[i % PETAL.length], alpha: 0.4 + 0.6 * part })
-      .stroke({ color: INK, width: 3, alpha: 0.4 + 0.6 * part, join: "round" })
+      .fill({ color: AIM[i % AIM.length], alpha: 0.6 + 0.4 * part })
+      .stroke({ color: INK, width: 3, alpha: 0.6 + 0.4 * part, join: "round" })
   }
 }
 
@@ -334,7 +335,7 @@ const create = (): KnackView => {
       case "catch":
       case "snap":
         nearest(garden, event)?.press()
-        rings.ring(event, 70, [PETAL[0], PETAL[2]])
+        rings.ring(event, 54, [PETAL[0], PETAL[2]])
         petals(10)
         break
       case "let go":
