@@ -43,7 +43,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const laundry = createLaundryView()
   const leaves = createLeavesView()
-  const furniture = createFurnitureView()
+  const furniture = createFurnitureView(hands.comfort)
   const things = createThingsView()
   const roomName = createRoomName()
   const trade = createTradeView(hands)

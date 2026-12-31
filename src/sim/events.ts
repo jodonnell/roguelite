@@ -78,6 +78,8 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /** A blow at a piece of furniture, or one that just missed what it asks for. */
+    | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

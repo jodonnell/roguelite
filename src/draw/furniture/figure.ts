@@ -13,6 +13,8 @@ export type FurnitureFigure = Readonly<{
   view: Container
   /** Before them. Keep it small, as it hides what they do. */
   front?: Container
+  /** What trembles of it when it is struck, if that isn't all of `view`. */
+  trembling?: readonly Container[]
   /** In every step of the game, so that it may go on moving by itself. */
   step?: (run: Run) => void
   /** What the piece has just told. */

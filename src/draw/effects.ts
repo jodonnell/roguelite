@@ -111,6 +111,9 @@ const SHOT_COLORS = {
   wave: GOLD,
 }
 
+/** What flies off furniture: pale, as its glint is. */
+const KNOCKED = ["#fff6dc", "#d8ecf6", "#e8d8b0"]
+
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
@@ -802,6 +805,20 @@ export const createEffects = (
           inFront: 8,
         })
         shakeBy(MOST_SHAKE)
+        break
+      case "knock":
+        // It says that it was this, before it does what it does.
+        if (!event.isHit) break
+        glow(event, 70, KNOCKED[0], 6)
+        glint(event, 0.9, KNOCKED[0])
+        burst(event, {
+          count: 4,
+          colors: KNOCKED,
+          vy: -3,
+          speed: 5,
+          size: 15,
+          life: 20,
+        })
         break
       case "furniture":
         // Dust, wherever something moves. What else there is to see is its own.
