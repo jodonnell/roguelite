@@ -18,6 +18,19 @@ and it was measured before `cellarBend` and the finds were in.
 
 Pictures and a clip are in `docs/shots/space/`.
 
+## Mended after it was in main
+
+- A slope that ends at an edge threw the hero back up. Past the end, a corner now holds a body, as on any ledge. The flat
+  cells that characters-b put there aren't needed any more, but do no harm.
+- Who fell past the end of a slanting ceiling was pulled down by up to two cells. Now that end is a wall.
+- Beside slants, a head could slip past a corner into stone, or a ceiling press a body into the ground.
+- `lowGallery` had two doors at the top of one screen, which were read as one wide door: a hero could come in inside of the
+  stone between them. Such pictures are refused now. The right one couldn't be reached by a jump, so it is gone.
+
+I let bodies of the sizes of all foes and heroes walk, jump and fall all over the rooms that slant, and real heroes and foes
+play in every room but the bosses', coming in by each door. Nobody is thrown or stuck in stone any more, and no foe shakes.
+`everySlant.test.ts` goes on doing the first of these, also for new rooms.
+
 ## What is weak
 
 - **A seam between screens**, seen best on the barge: panes there are cut and colored screen by screen, and so are the beams

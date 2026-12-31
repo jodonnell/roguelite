@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
@@ -101,7 +102,7 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
 
 /** Whether the foe that has just fallen was the last one of its room. */
 export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
-  rooms[at].foes.length === 0 && !ending
+  isWon(rooms[at]) && !ending
 
 export const tallyOf = ({ finds }: Run, find: FindName): number =>
   finds.tallies[find] ?? 0

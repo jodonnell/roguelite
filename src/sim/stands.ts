@@ -1,3 +1,4 @@
+import { isWon } from "./room"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
 import { draw, pick } from "./random"
@@ -96,9 +97,10 @@ export const placeWeapons = (run: Run) => {
 
 /** Now and then, the last foe of a room leaves a weapon where it fell. */
 export const rewardRoom = (run: Run) => {
-  const { foes, fallen, stands } = run.rooms[run.at]
+  const room = run.rooms[run.at]
+  const { fallen, stands } = room
   const hasJustWon =
-    foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
+    isWon(room) && run.events.some(({ type }) => type === "foeFell")
   if (!hasJustWon || run.ending || stands.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerWeapon(run, run.at, fallen.at(-1))
 }
