@@ -99,3 +99,40 @@ it("is the only one of its kind: planting another pulls the first up", () => {
   expect(run.conjured).toHaveLength(1)
   expect(run.conjured[0].look).toBe("sprout")
 })
+
+it("grows back after a fling, but not for ever", () => {
+  const { run, cabbage } = planted()
+  const foe = foeOf(run)
+  let flings = 0
+  playUntil(run, () => {
+    foe.x = cabbage.x
+    const before = lostBy(run)
+    flings += play(run, {}, 1).filter(
+      (event) => event.type === "spell" && event.deed === "struck",
+    ).length
+    expect(lostBy(run)).toBeGreaterThanOrEqual(before)
+    return run.conjured.length === 0
+  })
+  expect(flings).toBeGreaterThan(1)
+})
+
+it("lets a foe that it has flung come down and go before it is grown again", () => {
+  const { run, cabbage } = planted()
+  const foe = foeOf(run)
+  foe.x = cabbage.x
+  playUntil(run, () => foe.vy < 0)
+  playUntil(run, () => {
+    expect(thingsOf(run, "grown")).toEqual([])
+    return foe.isGrounded && foe.stunSteps === 0
+  })
+})
+
+it("is gone when it falls out of the room", () => {
+  // Nothing is under the right half.
+  const pit = EMPTY.replace(/#{32}\n$/, `${"#".repeat(12)}${".".repeat(20)}\n`)
+  const run = holding("springCabbage", pit)
+  run.hero.x = 11.5 * CELL
+  cast(run)
+  thingsOf(run, "sprout")[0].x = 16 * CELL
+  playUntil(run, () => run.conjured.length === 0)
+})
