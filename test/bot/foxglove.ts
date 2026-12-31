@@ -37,7 +37,7 @@ type Caster = Readonly<{
 }>
 
 /** Gives the hero of a thought a lantern of its own, which it can throw from. */
-export const casterIn = (run: Run, hero: Hero): Caster | null => {
+export const lightsIn = (run: Run, hero: Hero): Caster | null => {
   const { stats } = run
   const { knack } = hero
   if (stats.ownAttack !== "foxglove" || knack?.of !== "foxglove") return null

@@ -12,6 +12,7 @@ import { draw, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import { stepRun } from "@/src/sim/run"
+import { openWay } from "@/src/sim/secrets/open"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../sim/play"
 import { HANDS } from "./hands"
@@ -115,6 +116,9 @@ const playIn = (name: RoomName, seed: number) => {
   }
   const { run, at } = castleWith(name, seed, heir)
   run.stats.health = run.hero.health = STURDY
+  // A room behind a room has no door before its wall gives way.
+  const hiding = run.secrets.laid.find(({ way }) => way?.to === at)
+  if (hiding && run.castle.rooms[at].exits.length === 0) openWay(run, hiding)
   // It comes from the side of the start, as whoever plays does.
   const all = run.castle.rooms
   const { door } = all[at].exits.reduce((one, other) =>

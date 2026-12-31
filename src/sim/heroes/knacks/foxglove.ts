@@ -16,6 +16,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import type { ShotLook } from "@/src/sim/shots"
+import { sendBack, SUNG } from "@/src/sim/shotWays"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
@@ -303,7 +304,13 @@ const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
       overlaps(box, boxOf(one)),
   )
   if (shot) {
-    burst(run, shot)
+    // A note is sung on, to whoever sang it.
+    const { foes } = run.rooms[run.at]
+    const far = (foe: Foe) => Math.abs(foe.x - shot.x)
+    const [near] = [...foes].sort((a, b) => far(a) - far(b))
+    const isSung = SUNG.includes(shot.look) && near
+    if (isSung) sendBack(run, shot, near.x < shot.x ? -1 : 1)
+    else burst(run, shot)
     shut(flower)
     tell(run, "snap", mouthOf(flower))
     return

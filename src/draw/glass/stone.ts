@@ -2,9 +2,11 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
 import { bricks, type Cut, fan, shards, strips } from "./cuts"
+import { LIP, LIP_HEIGHT, LIP_TOP } from "./edges"
 import { scatter } from "./noise"
 import { cutSlants, stoneOf } from "./slants"
 import { cornerVault, windowShape } from "./ribs"
+import { receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter, Sheet } from "./sheet"
 
@@ -18,17 +20,6 @@ import type { Cutter, Sheet } from "./sheet"
 const MOST_OUT = 16
 /** A floor sticks out a little over the wall below it. */
 export const OVERHANG = 7
-export const LIP_TOP = 2
-
-/** Bright gold on all that can be stood on. */
-export const LIP = {
-  colors: ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"],
-  light: 1.02,
-  unlit: 0.86,
-  inner: 3.2,
-  lead: 5,
-  even: 0.4,
-}
 
 type StoneOptions = Readonly<{
   sheet: Sheet
@@ -275,7 +266,7 @@ const cutSide = (
 const cutEdges = (options: StoneOptions) => {
   const { sheet, cells, mood, seed } = options
   const { isSolid, isStone, rows, columns } = cells
-  const glass = { colors: mood.rim, light: 0.46, unlit: 0.74 }
+  const glass = { colors: mood.rim, light: 0.62, unlit: 0.78 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
@@ -411,7 +402,7 @@ const findNiches = ({ isSolid, rows, columns }: Cells) => {
 
 /** What was let into thick stone: a blind window, or a niche with a candle. */
 const cutNiches = ({ sheet, cells, mood, seed }: StoneOptions) => {
-  const { cut } = sheet
+  const cut = receding(sheet.cut)
   const dim = { unlit: 0.7, inner: 2.2, lead: 5 }
   for (const [i, niche] of findNiches(cells).entries()) {
     const x = niche.x * CELL
@@ -526,7 +517,8 @@ const cutCracks = ({ sheet, cells, seed }: StoneOptions) => {
   }
 }
 
-const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
+/** The gold on all that is solid, over whatever a room is trimmed with. */
+export const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
   const { isStone, at } = cells
   const tops = cells.stretches(
     (column, row) =>
@@ -558,32 +550,34 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
         { colors: mood.rim, light: 0.52, unlit: 0.75, lead: 5 },
       )
     }
-    sheet.cut(box(left, y, right - left, 15), { ...LIP, cut: strips(0, 76) })
-    sheet.cut(box(from * CELL, y + 17, (to - from) * CELL, 9), {
+    sheet.cut(box(left, y, right - left, LIP_HEIGHT), {
+      ...LIP,
+      cut: strips(0, 76),
+    })
+    sheet.cut(box(from * CELL, y + LIP_HEIGHT + 1, (to - from) * CELL, 13), {
       colors: mood.rim,
-      light: 0.4,
+      light: 0.6,
       unlit: 0.72,
       cut: strips(0, 114),
       lead: 4,
       inner: 2.4,
     })
   }
-  const rim = { colors: mood.rim, light: 0.46, unlit: 0.74, lead: 4 }
+  const rim = { colors: mood.rim, light: 0.6, unlit: 0.78, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,
     rim: { ...rim, inner: 2.4 },
     lipTop: LIP_TOP,
-    lipHeight: 15,
+    lipHeight: LIP_HEIGHT,
     hasStairs,
   })
 }
 
-/** Everything that a room is built of, from its bricks to its gold. */
+/** Everything that a room is built of, but for its gold. */
 export const cutStone = (options: StoneOptions) => {
   cutVaults(options)
   cutMass(options)
   if (options.hasNiches) cutNiches(options)
   cutCracks(options)
   cutEdges(options)
-  cutLips(options)
 }

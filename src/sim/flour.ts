@@ -13,7 +13,7 @@ import { hurtFoe } from "./hurt"
 import { boxOfProp } from "./props"
 import type { Shot } from "./shots"
 import type { Run } from "./state"
-import { boxesOf } from "./stepFoes"
+import { boxesOf, kindOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
 import { ownStats } from "./heirs"
@@ -116,9 +116,21 @@ export const isFoeInFlour = (run: Run, foe: Foe) =>
 /** Shots are this fast in it, and foes take two steps for each of theirs. */
 export const FLOUR_PACE = 0.5
 
+/** Takes away all flour that a foe stands in. */
+const clearAround = ({ hero }: Run, foe: Foe) => {
+  if (hero.knack?.of !== "miller") return
+  hero.knack.clouds = hero.knack.clouds.filter((cloud) =>
+    boxesOf(foe).every((box) => farFrom(cloud, box) >= cloud.reach),
+  )
+}
+
 /** Stops a foe that is in flour halfway through its step. */
 export const slowInFlour = (run: Run, foe: Foe) => {
   if (!isFoeInFlour(run, foe)) return
+  if (kindOf(foe.kind).inhales?.(foe, run)) {
+    clearAround(run, foe)
+    return
+  }
   // Halfway out of a wall is still in it.
   const part = foe.hitWall ? 0 : 0.5
   foe.lag = { x: (foe.x - foe.wasX) * part, y: (foe.y - foe.wasY) * part }

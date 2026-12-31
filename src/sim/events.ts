@@ -9,6 +9,7 @@ import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
 import type { Material } from "./gear/materials"
 import type { PropName } from "./props"
+import type { SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { Sweep } from "./sweep"
@@ -39,6 +40,10 @@ export type GameEvent = Readonly<
           | "wardBroke"
           /** Two that fight together fall out with each other. */
           | "quarrel"
+          /** One of them was stopped in what it did, and is out of tune. */
+          | "flat"
+          /** One of them gets out of the way of the other. */
+          | "wary"
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"
@@ -106,11 +111,13 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
+    /** A muffled one counts only a little, as the foe was ready for it. */
     | {
         type: "foeHit"
         foe: number
         damage: number
         direction: Direction
+        isMuffled?: true
         /** It was a pinprick, which the foe hardly notices. */
         isLight?: boolean
       }
@@ -142,6 +149,17 @@ export type GameEvent = Readonly<
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /**
+     * A secret opens, a pane of the great window was found, it was found before, or the
+     * window is whole. Then the family comes, and strikes.
+     */
+    | {
+        type: "secret"
+        what: "opens" | "pane" | "again" | "whole" | "family" | "strikes"
+        secret: SecretName | null
+        /** Which of the two panes of its chapter it is, from 0. */
+        pane: number
+      }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
     /** A gong sounds, for all in sight. What helps in a fight does so again. */

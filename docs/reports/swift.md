@@ -16,19 +16,19 @@ half: measure twice. With `--slow`, threads that paint and the drawing itself st
 
 "Before" is `main` at the last merge, "after" is the same with this branch.
 
-| What | Before | After |
-| --- | --- | --- |
-| Title in glass after | 2.4 s | 1.7 s |
-| The same, 4 times slower | 3.7 s | 2.6 s |
-| A new run shows its room plain | for 1.5 to 2 s if hurried (claude/joined) | never |
-| Script of a frame in a fight, middle | 8.3 ms | 3.9 ms |
-| Frames in fights over 8 ms | 356 of 654 | 25 of 787 |
-| 1 in 100 in a fight | 19.7 ms | 11.6 ms |
-| At doors, middle and slowest | 10 and 37 ms | 4.5 and 21 ms |
-| Still room, frames over 8 ms | 248 of 1100 | 162 of 1314 |
-| After the graphics card was taken away | room gone, figures black | as before it |
-| Most on the graphics card | 353 MB | 448 MB |
-| Loaded at the start, packed | 499 kB | 501 kB |
+| What                                   | Before                                    | After         |
+| -------------------------------------- | ----------------------------------------- | ------------- |
+| Title in glass after                   | 2.4 s                                     | 1.7 s         |
+| The same, 4 times slower               | 3.7 s                                     | 2.6 s         |
+| A new run shows its room plain         | for 1.5 to 2 s if hurried (claude/joined) | never         |
+| Script of a frame in a fight, middle   | 8.3 ms                                    | 3.9 ms        |
+| Frames in fights over 8 ms             | 356 of 654                                | 25 of 787     |
+| 1 in 100 in a fight                    | 19.7 ms                                   | 11.6 ms       |
+| At doors, middle and slowest           | 10 and 37 ms                              | 4.5 and 21 ms |
+| Still room, frames over 8 ms           | 248 of 1100                               | 162 of 1314   |
+| After the graphics card was taken away | room gone, figures black                  | as before it  |
+| Most on the graphics card              | 353 MB                                    | 448 MB        |
+| Loaded at the start, packed            | 499 kB                                    | 501 kB        |
 
 - **How long was the first room plain on a slow computer?** Who hurried to it saw it plain for 1.6 to 2.1 seconds. Now it is
   painted while the title and the pages after it are shown. Who presses on at once waits on the last page instead.
@@ -65,19 +65,23 @@ half: measure twice. With `--slow`, threads that paint and the drawing itself st
 `window.ts` is painted on the same thread as all other figures (`partPainter.ts`). All 348 pictures of heroes and foes were the
 same to the byte in `main` and in the merge.
 
-| | Painting, on its thread | Cutting, in the game | On the graphics card |
-| --- | --- | --- | --- |
-| A plain character | 45 to 75 ms | 3 to 8 ms | 2 to 4.5 MB |
-| A painted one | 215 to 300 ms | 6 to 21 ms | 3.5 to 4 MB, no more than plain |
-| The tollcrab, painted | 1.2 s | 71 ms | 19 MB |
+|                       | Painting, on its thread | Cutting, in the game | On the graphics card            |
+| --------------------- | ----------------------- | -------------------- | ------------------------------- |
+| A plain character     | 45 to 75 ms             | 3 to 8 ms            | 2 to 4.5 MB                     |
+| A painted one         | 215 to 300 ms           | 6 to 21 ms           | 3.5 to 4 MB, no more than plain |
+| The tollcrab, painted | 1.2 s                   | 71 ms                | 19 MB                           |
 
 - **25 painted characters** are about 6.5 seconds of work for that thread, once in a visit, besides the bosses. Frames get no
   slower by it, and neither does the title. Each new character is some 4 MB more on the graphics card, painted or not: ten more
   foes and heroes are 40 MB.
-- **Who is seen in plain colors?** Counted frame by frame, for a player who looks at each page for 3 seconds, on seeds 5 and 6,
-  and once more with every figure put through the slow painter: **nobody in a run,** but for one part in 2 or 3 frames as it
-  begins. The heroes on the title are plain for some 28 frames, which is half a second at 60 of them, and those of the heirs for
-  23 to 43. Here, without a graphics card, that is 2 to 3 seconds.
+- **Who is seen in plain colors?** Counted frame by frame on seed 5, for a new family that looks at the title and at the opening
+  for 3 to 4 seconds: the hero and the health bar are there from the first step on. Before, the hero was plain for the first
+  second and the health bar for 7. A few hangings and lookers-on follow within 2.5 seconds.
+- **Why it was so:** pictures were painted in the order in which they were asked for, so the hero waited for the title's five
+  heroes, and the health bar for the castle of the opening. Now what came to be seen last is painted first (`preloader.ts`),
+  which is less code than before, and the pages have the next hero, its quirk and the health bar painted.
+- **Who hurries** through all pages had 13 plain parts for more than 6 seconds, and now has 3 after one second.
+- **The title's heroes** are plain for about half a second at 60 frames in a second. Here, without a graphics card, it is two.
 - **If more bosses are painted as the crab is,** a second thread for figures is the next step. It isn't needed yet.
 
 ## For claude/depth
@@ -96,14 +100,16 @@ here, all screens of a room are kept at once. What could be better there:
 ## What is weak
 
 - Who hurries through all pages within seconds may still see large furniture plain for a second, as the foam in the scullery.
+- The tool brings the save of an old family, as a new one begins in a castle that teaches, where the bot stays in one room.
 - The bot of the tool plays seed 5 alone, so a slow room elsewhere isn't found.
 - Whether 450 MB is too much for a weak laptop, a person has to try.
 
 ## Rounds
 
-| Round | Main | Title | First room, hurried | Fight, middle and 1 in 100 | Most on the card | Mended |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | 068f7d5 | 1.7 s | 4.1 to 5.6 s | 3.9 and 11.6 ms | 448 MB | all of the above |
-| 2 | aa0208e | 1.7 s | 4.2 s | 4.3 and 11.5 ms | not looked at | nothing: no slower |
-| 3 | 4120999 | 1.8 s | 4.5 to 5.7 s | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at | nothing: more to draw, and no part of it stands out |
-| 4 | 39ac8cc | 1.6 s | 4.2 s | 4.4 and 10.9 ms | 470 MB | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long |
+| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card | Mended                                                                                                                                  |
+| ----- | ------- | ----- | ------------------- | ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB           | all of the above                                                                                                                        |
+| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at    | nothing: no slower                                                                                                                      |
+| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at    | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB           | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB           | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |

@@ -15,7 +15,7 @@ type LedgeOptions = Readonly<{
 }>
 
 /**
- * Draws what is under a ledge. The gold that is stood on is laid over it later, and
+ * Draws what is under a ledge. The slim edge that is stood on is laid over it later, and
  * nothing goes further down than a platform's glass does: about 45 pixels.
  */
 export type CutLedge = (options: LedgeOptions) => void

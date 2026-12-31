@@ -18,9 +18,10 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { canSew, fencerIn, sewAs } from "./grandmother"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
-import { canCast, castAs, isSameShot } from "./magpie"
-import { casterIn, plantWorth, spotsToCastFrom } from "./foxglove"
+import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
+import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysThrough } from "./ways"
@@ -124,6 +125,9 @@ const ducks = DUCKS.flatMap((castAt) => [
   plan({ castAt }),
   plan({ castAt, attackAt: castAt + 17 }),
 ])
+/** What a press of the knack brings, for those who press it as they please. */
+const casterIn = (run: Run) =>
+  canCast(run) ? castAs : canSew(run) ? sewAs : null
 const airJumps = WAYS.map((way) => plan({ way, jumpAt: 1 }))
 const GROUND_PLANS = onGround()
 const AIR_PLANS = inAir()
@@ -162,6 +166,8 @@ const LOOKAHEAD = 32
 const STEP_COST = 0.07
 const HIT_WORTH = 1
 const FELL_WORTH = 4
+/** An answer that stops a boss leaves it open for a while. */
+const ANSWER_WORTH = 20
 /** Whoever hides from nothing can't do anything else meanwhile. */
 const IN_VAIN_COST = 8
 const SPIKES_DAMAGE = 15
@@ -375,7 +381,9 @@ export const createBot = (
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run)
-    const caster = casterIn(run, hero)
+    const lights = lightsIn(run, hero)
+    const acrobat = acrobatIn(run, hero)
+    const fencer = fencerIn(run, hero)
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0
@@ -409,6 +417,7 @@ export const createBot = (
       box: Box,
       plain: number,
       t: number,
+      how: "swing" | "plunge" | "knack",
       { struck: known = hero.struck, stops = true } = {},
     ): boolean => {
       let hasHit = false
@@ -423,11 +432,15 @@ export const createBot = (
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
         const asIf = { ...run, hero }
-        const isGuarded = might === 1 && kind.guards?.(foe, asIf, way)
+        const isAnswer = !!kind.counter?.isMet(foe, how, might > 1)
+        const isCovered = might === 1 && !fencer?.isMighty() && !isAnswer
+        const isGuarded = isCovered && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = kind.softness?.(foe) ?? 1
-        const dealt = Math.min(health, damage * through)
+        const through = (isCovered && kind.yields?.(foe, how)) || 1
+        const soft = kind.softness?.(foe) ?? 1
+        const edge = acrobat?.edgeOn(foe) ?? fencer?.edgeOn(foe) ?? 1
+        const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
         const isLifted =
@@ -435,10 +448,14 @@ export const createBot = (
           foe.mood !== "rest" &&
           LIFTS.includes(foe.attack)
         if (isLifted) worth += LIFT_WORTH * soon
+        if (isAnswer) worth += ANSWER_WORTH * soon
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
+        const isTickle =
+          !stops || (acrobat?.isTickle(edge) ?? fencer?.isTickle(foe))
         if (health <= dealt) calm.set(foe.id, 1e9)
-        else if (stops && kind.weight < 5) calm.set(foe.id, t + 18)
+        else if (kind.weight < 5 && !isTickle)
+          calm.set(foe.id, t + (fencer?.isMighty() ? 50 : 18))
       }
       const clapper = sight?.shots.find(
         (shot) => shot.look === "clapper" && overlaps(box, boxOf(shot)),
@@ -477,8 +494,11 @@ export const createBot = (
     for (; t < LONGEST; t += 1) {
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
+      fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
       stepHero(hero, stats, inputOf(p, t, hero, stats), grid, events)
       events.length = 0
+      worth +=
+        acrobat?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? []) ?? 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
@@ -486,17 +506,20 @@ export const createBot = (
       }
       if (isPlunging(hero)) {
         const { damage, plunge } = blowStats(hero, stats)
-        if (hitIn(plungeBox(hero), damage * plunge, t)) {
+        if (hitIn(plungeBox(hero), damage * plunge, t, "plunge")) {
           bounce(hero, stats, events)
           events.length = 0
         }
       }
       const swing = swingBox(hero, stats)
-      if (swing) hitIn(swing, blowStats(hero, stats).damage, t)
-      caster?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [], (one) =>
-        hitIn(one.box, one.damage, t, one),
+      if (swing && hitIn(swing, blowStats(hero, stats).damage, t, "swing")) {
+        acrobat?.hit()
+        fencer?.hit()
+      }
+      lights?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [], (one) =>
+        hitIn(one.box, one.damage, t, "knack", one),
       )
-      if (caster && t === p.castAt)
+      if (lights && t === p.castAt)
         worth += plantWorth(run, hero, seen[0]?.foes)
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
@@ -511,20 +534,22 @@ export const createBot = (
         if (foe)
           worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
       }
-      if (t === p.castAt && canCast(run) && seen.length > 0) {
-        const cast = castAs(run, hero, seen[Math.min(t, seen.length - 1)])
+      const caster = t === p.castAt && seen.length > 0 && casterIn(run)
+      if (caster) {
+        const cast = caster(run, hero, seen[Math.min(t, seen.length - 1)])
         worth += cast.worth * (1 - t / 130)
         plucked = cast.shot ?? plucked
         for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
       }
-      const isDashSafe = stats.dashIsSafe && hero.move === "dash"
+      const isDashSafe =
+        (stats.dashIsSafe && hero.move === "dash") || fencer?.isPassing()
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
         if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
           hurt(15, t)
         }
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of sight?.foes ?? []) {
+        for (const foe of acrobat?.isPassing() ? [] : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
           if (isHarmless?.(foe)) continue
@@ -553,8 +578,8 @@ export const createBot = (
       if (t >= LOOKAHEAD && hero.isGrounded && !isGathering) break
     }
     // What it has thrown flies on.
-    for (let on = t; caster?.isFlying() && on < t + LONGEST; on += 1) {
-      caster.fly((one) => hitIn(one.box, one.damage, on, one))
+    for (let on = t; lights?.isFlying() && on < t + LONGEST; on += 1) {
+      lights.fly((one) => hitIn(one.box, one.damage, on, "knack", one))
     }
     // Whoever has seen it knows by now that a wall catches its claw.
     const [crab] = seen[0]?.foes ?? []
@@ -629,7 +654,7 @@ export const createBot = (
       ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
-      ...(canCast(run) && !isCalm ? casts : []),
+      ...(casterIn(run) && !isCalm ? casts : []),
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
     const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]

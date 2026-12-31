@@ -36,7 +36,8 @@ const groundBeside = (
   for (let aside = 1; aside < grid[0].length; aside += 1) {
     const at = column + way * aside
     if (at < 0 || at >= grid[0].length) return null
-    while (cellAt(grid, at, row - up) === "solid") up += 1
+    // Over its top a room goes on, so a wall that gets there has no end.
+    while (up <= HIGHEST && cellAt(grid, at, row - up) === "solid") up += 1
     if (up > HIGHEST) return null
     const cell = cellAt(grid, at, row - up)
     const under = cellAt(grid, at, row - up + 1)
@@ -50,21 +51,26 @@ const groundBeside = (
 
 type Hopper = Body & { over: { x: number; y: number } | null }
 
-/** Has something that lies among spikes jump to the nearest ground beside them. */
-export const hopOut = (body: Hopper, grid: Grid, gravity: number) => {
-  if (!body.isGrounded || !hasSpikes(grid, body.x, body.x, body.y - 1)) return
+/**
+ * Has something that lies among spikes jump to the nearest ground beside them. Tells
+ * whether it is stuck there, as there is none that it gets to.
+ */
+export const hopOut = (body: Hopper, grid: Grid, gravity: number): boolean => {
+  if (!body.isGrounded || !hasSpikes(grid, body.x, body.x, body.y - 1))
+    return false
   const column = Math.floor(body.x / CELL)
   const row = Math.floor((body.y - 1) / CELL)
   const [nearest] = ([1, -1] as const)
     .flatMap((way) => groundBeside(grid, column, row, way) ?? [])
     .toSorted((a, b) => Math.abs(a.aside) - Math.abs(b.aside))
-  if (!nearest) return
+  if (!nearest) return true
   const rise = nearest.up * CELL
   body.vx = 0
   body.vy = -Math.sqrt(2 * gravity * (rise + OVER_EDGE))
   // It goes straight up at first, or it would run into the wall.
   const x = (column + nearest.aside + 0.5) * CELL
   body.over = { x, y: body.y - rise - 1 }
+  return false
 }
 
 /** Sends it to the side as soon as it is higher than the edge. */

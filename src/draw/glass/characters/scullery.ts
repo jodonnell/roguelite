@@ -180,6 +180,7 @@ export const scullery: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#b8d0e0", "#c6dae6", "#aac4d8"],
   shine: { x: 2310, y: 1500 },
   sun: { x: 1650, y: 300 },
   back(cut) {
@@ -307,8 +308,6 @@ export const scullery: Character = {
         cut: strips(0, 30),
       })
     }
-  },
-  front(cut) {
     // What the tap gets its water from
     cut(limb([2937, 2040, 2937, 1736], [17, 15]), {
       colors: COPPER,
@@ -343,6 +342,8 @@ export const scullery: Character = {
       cut: strips(0.9, 24),
       lead: 3,
     })
+  },
+  front(cut) {
     // The sink is of china, with a rim that hangs over.
     for (const x of [1500, 2820]) {
       cut(box(x, 1875, 120, 165), {

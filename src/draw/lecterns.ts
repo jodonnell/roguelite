@@ -3,6 +3,7 @@ import { CELL } from "@/src/sim/grid"
 import { type Lectern, lecternNear } from "@/src/sim/lecterns"
 import { spells } from "@/src/sim/spells"
 import type { Room, Run } from "@/src/sim/state"
+import { createCalm } from "./calm"
 import { createHalo } from "./glass/halo"
 import { line } from "./glass/brush"
 import type { Glass, Shape } from "./glass/paintPart"
@@ -149,6 +150,7 @@ type Shown = ReturnType<typeof createLectern>
 export const createLecternsView = (): LecternsView => {
   preloadGlass([stand])
   const view = new Container()
+  const calmOf = createCalm()
   let shown: Shown[] = []
 
   const show = ({ lecterns, grid }: Room) => {
@@ -171,6 +173,7 @@ export const createLecternsView = (): LecternsView => {
       if (!isShown) show(run.rooms[run.at])
       const near = lecternNear(run)
       const time = step + alpha
+      const calm = calmOf(run, alpha)
       for (const { lectern, light, emblem, text } of shown) {
         if (!light || !emblem || !text) continue
         const isRead =
@@ -182,7 +185,7 @@ export const createLecternsView = (): LecternsView => {
         text.key.alpha = near === lectern ? 1 : 0.55
         // From afar, its name is right over it.
         text.all.pivot.y = isRead ? 0 : -(text.key.y - 10)
-        text.all.alpha = isRead ? 1 : 0.85
+        text.all.alpha = calm * (isRead ? 1 : 0.85)
       }
     },
   }
