@@ -149,14 +149,18 @@ const purseOf = (run: Run, { family }: Legacy) => {
   const { gold, lost = 0 } = family[family.length - 1]
   const isMost = isRecord(gold, family.slice(0, -1))
   if (ending !== "fallen") {
-    const says = isMost
-      ? "The most that anybody ever brought home"
-      : gold > 0
-        ? "brought home, for all who come after"
-        : "Not a coin came along, but somebody did"
+    // The first of all has something in its boots, so that there is a first upgrade.
+    const boots = gold - carried
+    const says =
+      boots > 0
+        ? `brought home, ${boots} of it in its boots`
+        : isMost
+          ? "The most that anybody ever brought home"
+          : gold > 0
+            ? "brought home, for all who come after"
+            : "Not a coin came along, but somebody did"
     return { gold, isLost: false, isMost, says }
   }
-  // The first of all has something in its boots, so that there is a first upgrade.
   const boots = gold > 0 ? `. ${gold} more were in its boots` : ""
   if (lost > 0) {
     return {
