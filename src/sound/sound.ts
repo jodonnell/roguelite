@@ -100,7 +100,7 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       const names = Object.keys(buttons) as (keyof Buttons)[]
       if (names.some((name) => buttons[name] && !held[name])) wake()
       held = buttons
-      const heard = listen(now, buttons)
+      const heard = listen(now)
       turn()
       sinceMissed += 1
       // While it sleeps its clock stands still, and all would sound at once later.
