@@ -73,6 +73,12 @@ export const createHeroView = (sparks: Sparks): HeroView => {
   view.addChild(flying.view, moth)
   let shown: Shown | null = null
 
+  /** All of the hero, and all that it can do. */
+  const glassesFor = (run: Run) => [
+    ...picturesOf(glassOf(run)),
+    ...knackLooks[run.heir.hero].pictures,
+  ]
+
   /** Each run has a new one, so that nothing is left of the last. */
   const showKnack = (run: Run): KnackView => {
     if (shown?.run === run) return shown.knack
@@ -109,8 +115,8 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     far,
     gauge,
-    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), "first"),
-    isReady: (run) => arePainted(picturesOf(glassOf(run))),
+    prepare: (run) => preloadGlass(glassesFor(run), "first"),
+    isReady: (run) => arePainted(glassesFor(run)),
     step(run) {
       const { figure, knack } = show(run)
       figure.step(run)

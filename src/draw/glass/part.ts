@@ -76,8 +76,25 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
 /** Every picture is painted once, however many times it is shown. */
 const preloader = createPreloader(makeTextures)
 
+let used: Glass[] | null = null
+
+/** Makes something, and tells of which pictures it is made. */
+export const noteGlass = <Made>(
+  make: () => Made,
+): { made: Made; pictures: readonly Glass[] } => {
+  const pictures: Glass[] = []
+  const before = used
+  used = pictures
+  try {
+    return { made: make(), pictures }
+  } finally {
+    used = before
+  }
+}
+
 /** Has pictures painted that will be needed at some time. */
 export const preloadGlass = (pictures: readonly Glass[], when?: When) => {
+  used?.push(...pictures)
   for (const glass of pictures) preloader.want(glass, undefined, when)
 }
 
@@ -137,6 +154,7 @@ const createGlassView = (
 
 /** Until it is painted, its shapes are seen in plain colors. */
 export const createPart = (glass: Glass): Part => {
+  used?.push(glass)
   let sketch: Container | null = null
   const part = createGlassView(glass, ({ normal, left, top }) => {
     sketch?.destroy()

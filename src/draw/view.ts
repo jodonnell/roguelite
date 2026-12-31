@@ -128,7 +128,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   root.addChild(run, screens.view)
 
   /** What a run begins with, the most important first. Nothing of it is seen half done. */
-  const seenFirst = [room, hero, furniture, things, foes]
+  const seenFirst = [room, hero, furniture, things, foes, quirks]
   /** For how long the screen has been seen, in seconds. */
   let seenFor = 0
   const isWaiting = (screen: Screen) =>
