@@ -43,6 +43,26 @@ const WINDUPS: Sounds = {
     tone(synth, { type: "triangle", from: 440, ...held, loud: 0.24 })
     tone(synth, { from: 660, ...held, loud: 0.14 })
   },
+  /** A drop swells: it climbs and climbs, and wants to fall. */
+  stop(synth) {
+    tone(synth, { from: 110, to: 440, attack: 0.88, length: 0.14, loud: 0.34 })
+    for (const [i, after] of [0, 0.3, 0.52, 0.68, 0.8, 0.89].entries()) {
+      const tick = { after, attack: 0.02, length: 0.07, loud: 0.3, q: 6 }
+      noise(synth, { from: 900 + i * 180, ...tick })
+    }
+  },
+  /** The pen goes to and fro over a whole page, and two notes hold their breath. */
+  stays(synth) {
+    for (const [i, after] of [0, 0.26, 0.52, 0.78, 1.02].entries()) {
+      const [from, to] = i % 2 ? [2300, 1100] : [1100, 2300]
+      const stroke = { after, attack: 0.16, length: 0.1, loud: 0.32, q: 4 }
+      noise(synth, { from, to, ...stroke })
+    }
+    for (const from of [330, 494]) {
+      const held = { attack: 0.3, hold: 0.75, length: 0.25, loud: 0.13 }
+      tone(synth, { type: "triangle", from, ...held })
+    }
+  },
   /** Somebody large breathes in, through leather. */
   bellows(synth) {
     const breath = { attack: 0.46, length: 0.2, loud: 0.38, q: 1.8 }
@@ -94,6 +114,15 @@ const STRIKES: Sounds = {
   blots(synth) {
     noise(synth, { from: 700, to: 2100, length: 0.18, loud: 0.26 })
   },
+  stop(synth) {
+    tone(synth, { from: 196, to: 41, length: 0.5, loud: 0.8 })
+    noise(synth, { from: 900, to: 160, length: 0.24, loud: 0.5 })
+  },
+  stays(synth) {
+    for (const after of [0, 0.05, 0.1, 0.15]) {
+      noise(synth, { from: 3600, to: 600, after, length: 0.16, loud: 0.34 })
+    }
+  },
   rule(synth) {
     noise(synth, { from: 1200, to: 4200, length: 0.2, loud: 0.4, q: 2 })
     bar(synth, { pitch: 440, length: 0.24, loud: 0.26 })
@@ -112,6 +141,16 @@ const ANTICS: Sounds = {
   "looks up"(synth) {
     bell(synth, { pitch: 988, length: 0.9, loud: 0.26 })
     bell(synth, { pitch: 988, after: 0.16, length: 1.1, loud: 0.2 })
+  },
+  /** He leafs back to somebody whom he knows, and taps his pen on the place. */
+  "has an idea"(synth) {
+    for (const after of [0.05, 0.22, 0.36]) {
+      const leaf = { after, attack: 0.07, length: 0.1, loud: 0.26, q: 1 }
+      noise(synth, { from: 1100, to: 2600, ...leaf })
+    }
+    for (const after of [0.7, 0.84]) {
+      bar(synth, { pitch: 659, after, length: 0.14, loud: 0.24 })
+    }
   },
   /** A large page is turned. */
   "page 1": (synth) => turned(synth),

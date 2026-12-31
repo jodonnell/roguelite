@@ -7,7 +7,8 @@ import { isThrough } from "./way"
  * nothing in it is where it was: only what `carry.ts` says goes along.
  */
 export const goDeeper = (before: Run): Run => {
-  const { heir, levels, stats, gone, part, last, from, candles, deeds } = before
+  const { heir, levels, stats, gone, wins, part, last, from, candles, deeds } =
+    before
   const { random, gear, folk, panes, rooms, castle, met } = before
   return startRun({
     random,
@@ -22,6 +23,7 @@ export const goDeeper = (before: Run): Run => {
     known: folk.isThere ? folk.known : undefined,
     gear: { worn: gear.worn, renown: gear.renown },
     gone,
+    wins,
     part: part + 1,
     last,
     from,

@@ -283,6 +283,7 @@ export const createGame = ({
       stats: statsOf(heir, from.levels, { worn, deeds: from.deeds }),
       color: startColorOf(from),
       gone: from.family.length,
+      wins: from.wins,
       met: from.met,
       // The first of all has a castle that teaches everything.
       isNew:

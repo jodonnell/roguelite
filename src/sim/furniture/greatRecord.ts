@@ -1,6 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hear } from "@/src/sim/foes/stenotaphMind"
+import { isNotTakenDown } from "@/src/sim/foes/stenotaphIdeas"
 import type { Hero } from "@/src/sim/hero"
 import { hurtHero } from "@/src/sim/hurt"
 import {
@@ -45,7 +46,9 @@ const portraitOf = (hero: Hero): Hero => ({
 
 const wordsOf = (foe: Foe): OwnWords => {
   const isHarmless =
-    foe.mood !== "strike" || !!kindOf(foe.kind).isHarmless?.(foe)
+    foe.mood !== "strike" ||
+    isNotTakenDown(foe) ||
+    !!kindOf(foe.kind).isHarmless?.(foe)
   return { foe: { ...foe }, harms: isHarmless ? [] : harmsOf(foe) }
 }
 

@@ -121,6 +121,8 @@ type RunOptions = Readonly<{
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
+  /** How many times it has beaten the last lord of all, who remembers that. */
+  wins?: number
   /** The halls of lords that the family has been in. */
   met?: readonly RoomName[]
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
@@ -156,6 +158,7 @@ export const startRun = ({
   isBySmallDoor,
   gear,
   gone = MANY_GONE,
+  wins = 0,
   met = [],
   isNew = false,
   left,
@@ -252,6 +255,7 @@ export const startRun = ({
     heir,
     levels,
     gone,
+    wins,
     part,
     from,
     last,

@@ -96,6 +96,8 @@ export type Run = {
   levels: Levels
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
+  /** How many times the family has beaten the last lord of all. */
+  wins: number
   /** The part of the castle that this is, where it set out, and which is the last. */
   part: number
   from: number
