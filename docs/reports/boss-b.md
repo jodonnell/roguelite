@@ -16,7 +16,7 @@ bot without upgrades. They are from just before the last merge, which moved a fe
 
 - **Which boss waits** is drawn from the seed with the castle, from the rooms that have a boss. A third one needs only its room.
 - **The entrance:** she lies asleep, rises and honks, and the window lights up. Nothing hurts for 2.5 s, neither her nor the hero.
-- **Three phases.** She glides, then flits, then goes like a balloon. A seam bursts between them, which gives a moment to
+- **Three phases.** She glides, then flits, then hops, as so little is left in her. A seam bursts between them, which gives a moment to
   breathe. She gets thinner and loses down; her cap slips, and then her crown is off.
 - **She can't be bounced on for ever:** after three bounces she slips away, and none counts until the hero has stood.
 
@@ -38,18 +38,19 @@ bot without upgrades. They are from just before the last merge, which moved a fe
 `npm run balance unhurt` (20 s) lets a bot that thinks ahead fight each boss as each hero without upgrades. All five heroes beat
 her without being hit, twice of two times each, in 38 to 66 s. The same script finds a clean win over the tollcrab for each hero.
 
-A decent bot, eight fights each, measured before the last merge:
+A decent bot, eight fights each:
 
 | Hero | Won with 700 gold of upgrades | Won with 1800 | A won fight took |
 | --- | --- | --- | --- |
-| Bellguard | 1 | 4 | 73 to 76 s |
-| Foxglove | 2 | 4 | 55 to 61 s |
-| Grandmother | 2 | 1 | 60 to 72 s |
-| Magpie | 1 | 3 | 58 to 79 s |
-| Miller | 4 | 6 | 44 to 59 s |
+| Bellguard | 0 | 3 | 70 s |
+| Foxglove | 1 | 2 | 56 to 69 s |
+| Grandmother | 1 | 4 | 66 to 77 s |
+| Magpie | 2 | 4 | 54 to 75 s |
+| Miller | 5 | 6 | 44 to 51 s |
 
-Eight fights are few: the grandmother didn't get worse with more upgrades. In whole families she ended about as many runs as the
-tollcrab did before its new fight, and won fights took 54 s in the middle.
+Eight fights are few, so only the rough picture counts. In 20 whole families (`npm run balance legacies decent`) she ended 23
+runs and the tollcrab 28, and the first win came with the fourth heir. A won fight there, with either boss, took 59 s in the
+middle.
 
 ## What was weak, and is better now
 
@@ -63,6 +64,7 @@ like a box, the down like cotton buds, "honk!" covered her face, and she hit too
 - The needle that sews her way is gone before most will see it.
 - The "!" of a tuck comes close to the top of the screen.
 - The miller beats her fastest by far, as it does the tollcrab. That is the hero, so I left it.
+- The bellguard has it hardest: with few upgrades the decent bot never won with him.
 - No bot has fought her with a found weapon. The steeple, which lives from bouncing, will like her least.
 
 ## For a person to judge
