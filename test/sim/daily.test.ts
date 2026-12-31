@@ -1,0 +1,38 @@
+import { describe, expect, it } from "vitest"
+import { candleNames } from "@/src/sim/candles"
+import { dailyOf, endDaily } from "@/src/sim/daily"
+import { createLegacy } from "@/src/sim/legacy"
+import { newRun } from "./play"
+
+describe("the castle of the day", () => {
+  it("is the same for everybody on a day, and another on the next", () => {
+    expect(dailyOf("2031-04-09")).toEqual(dailyOf("2031-04-09"))
+    expect(dailyOf("2031-04-09").random).not.toBe(dailyOf("2031-04-10").random)
+  })
+
+  it("always has a candle, and now and then each of them", () => {
+    const days = Array.from({ length: 200 }, (_, i) => dailyOf(`day ${i}`))
+    expect(days.every(({ candles }) => candles.length > 0)).toBe(true)
+    expect(new Set(days.flatMap(({ candles }) => candles)).size).toBe(
+      candleNames.length,
+    )
+  })
+
+  it("keeps the best of a day, and pays the family once", () => {
+    const legacy = createLegacy(1)
+    const visit = (ending: "won" | "fallen", step: number) => {
+      const run = Object.assign(newRun(), { ending, step, gold: 50 })
+      endDaily(legacy, "today", run)
+    }
+    visit("fallen", 100)
+    visit("won", 900)
+    visit("won", 700)
+    visit("won", 800)
+    visit("fallen", 10)
+    expect(legacy.gold).toBe(50)
+    expect(legacy.days).toHaveLength(1)
+    expect(legacy.days[0]).toMatchObject({ hasWon: true, steps: 700, tries: 5 })
+    expect(legacy.family).toEqual([])
+    expect(legacy.bosses).toBe(0)
+  })
+})

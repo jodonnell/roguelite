@@ -1,3 +1,5 @@
+import type { CandleName } from "./candles"
+import type { Day } from "./daily"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -22,6 +24,13 @@ export type Legacy = {
   bosses: number
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** The candles that burn at the gate, and the most that it has won with. */
+  lit: CandleName[]
+  brightest: number
+  /** How much of the end of the story it has seen: see `endings.ts`. */
+  endings: number
+  /** How it did in the castles of the day. */
+  days: Day[]
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -30,6 +39,10 @@ export const createLegacy = (seed: number): Legacy => ({
   levels: {},
   bosses: 0,
   family: [],
+  lit: [],
+  brightest: 0,
+  endings: 0,
+  days: [],
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -89,10 +102,14 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (legacy: Legacy, { heir, gold, ending, rooms }: Run) => {
+export const endRun = (legacy: Legacy, run: Run) => {
+  const { heir, gold, ending, rooms, candles } = run
   const hasWon = ending === "won"
   legacy.gold += gold
-  if (hasWon) legacy.bosses += 1
+  if (hasWon) {
+    legacy.bosses += 1
+    legacy.brightest = Math.max(legacy.brightest, candles.lit.length)
+  }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.family.push({ ...heir, gold, rooms: seen, hasWon })
 }
