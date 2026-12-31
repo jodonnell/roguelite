@@ -97,7 +97,8 @@ export const planOf = (
     FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
-  const template = rooms[run.castle.rooms[room].template]
+  const name = place.template
+  const template = rooms[name]
   const { ledges, greats, slopes } = planned(template)
   const willShut = room !== run.at && isShut
   const [across, down] = [
@@ -119,8 +120,8 @@ export const planOf = (
         bottom: bottom - down,
       })),
     seed: seed + room * 17,
-    name: run.castle.rooms[room].template,
-    window: BOSS_WINDOWS[place.template] ?? names[at % names.length],
+    name,
+    window: BOSS_WINDOWS[name] ?? names[at % names.length],
     looks: { ledges, greats, slopes },
   }
 }

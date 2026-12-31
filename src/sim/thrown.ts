@@ -1,9 +1,18 @@
-import { boxOf, createBody, holdStill } from "./body"
-import { callBack, type Thrown } from "./flight"
+import { type Body, boxOf, createBody, holdStill } from "./body"
 import { isStoneAt } from "./grid"
 import type { Run } from "./state"
 import { cutShots } from "./stepShots"
+import { callBack } from "./callBack"
 import { hitIn } from "./hits"
+
+/** A weapon that has left the hand, and comes back to it. */
+export type Thrown = Body & {
+  isReturning: boolean
+  /** For how many steps it has flown. */
+  age: number
+  /** What it has hit on this way already, by number. */
+  struck: number[]
+}
 
 const SIZE = 66
 /** For so many steps it flies away, slower and slower. */

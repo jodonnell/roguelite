@@ -128,8 +128,7 @@ describe("the homesick pretzel", () => {
     const run = alone()
     throwIt(run)
     const { exits } = run.castle.rooms[run.at]
-    const [{ to, by }] = exits
-    enterRoom(run, to, by)
+    enterRoom(run, exits[0].to, exits[0].by)
     expect(isHome(run)).toBe(true)
   })
 })

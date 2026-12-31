@@ -9,7 +9,8 @@ import type { GameEvent } from "./events"
 import type { Grid } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
-import { callBack, type Thrown } from "./flight"
+import { callBack } from "./callBack"
+import type { Thrown } from "./thrown"
 
 /*
  * How the hero moves. Speeds are in pixels per step, and times in steps.

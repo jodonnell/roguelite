@@ -12,12 +12,12 @@ import { bricks, type Cut, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, spansOf } from "./shapes"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
+import { characters } from "./characters"
+import type { Character } from "./characters/character"
 import { greats } from "./greats"
 import { ledges } from "./ledges"
 import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
 import { cutSlants, isSlant, stoneOf } from "./slants"
-import { characters } from "./characters"
-import type { Character } from "./characters/character"
 import { type WindowName, windows } from "./windows"
 import type { Picture } from "./windows/picture"
 
@@ -440,12 +440,7 @@ const hangPlatforms = (
     })
   })
 
-const cutPlatforms = (
-  sheet: Sheet,
-  cells: Cells,
-  isPlain: IsPlain,
-  hasSlabs: boolean,
-) => {
+const cutPlatforms = (sheet: Sheet, cells: Cells, isPlain: IsPlain) => {
   const { isSolid, at } = cells
   for (const { from, to, row } of cells.stretches(
     (column, on) => at(column, on) === "platform",
@@ -454,7 +449,7 @@ const cutPlatforms = (
     const right = to * CELL
     const y = row * CELL
     const isFree = !isSolid(from - 1, row) && !isSolid(to, row)
-    if (isFree && hasSlabs && isPlain(from, row)) {
+    if (isFree && isPlain(from, row)) {
       const middle = (left + right) / 2
       sheet.cut(
         [
@@ -619,7 +614,9 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
     width: place.right - place.left,
     height: place.bottom - place.top,
   }))
+  const hasSlabs = character.hasSlabs ?? true
   const isPlain: IsPlain = (column, row) =>
+    hasSlabs &&
     !own.some(
       (ledge) =>
         ledges[ledge.word] &&
@@ -687,8 +684,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
   character.back?.(cutOwn, seed)
 
   cutDoors(sheet, doors)
-  const hasSlabs = character.hasSlabs ?? true
-  const chains = hasSlabs ? hangPlatforms(cells, isPlain) : []
+  const chains = hangPlatforms(cells, isPlain)
   const lamps =
     character.hasLamps === false
       ? []
@@ -727,7 +723,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
       ],
     })
   }
-  cutPlatforms(sheet, cells, isPlain, hasSlabs)
+  cutPlatforms(sheet, cells, isPlain)
   cutLips(sheet, cells)
   cutSlants(sheet, cells.at, {
     lip: LIP,

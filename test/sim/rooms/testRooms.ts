@@ -9,6 +9,7 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
+  isStoneAt,
   SCREEN_COLUMNS,
   SCREEN_ROWS,
   SCREEN_WIDTH,
@@ -313,6 +314,16 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         if (/\d/.test(mark)) continue
         const below = cellAt(plan.grid, Math.floor(x / CELL), y / CELL)
         expect(["solid", "platform"], `under ${mark}`).toContain(below)
+      }
+    })
+
+    it("has no foe that stands in a wall", () => {
+      const { grid, foes } = createRoom(plan, [], 0)
+      for (const foe of foes) {
+        const { left, right, top, bottom } = boxOf(foe)
+        const y = (top + bottom) / 2
+        const isIn = [left, right].some((x) => isStoneAt(grid, x, y))
+        expect(isIn, `${foe.kind} at ${foe.x / CELL}`).toBe(false)
       }
     })
 
