@@ -19,7 +19,7 @@ import {
 } from "./yarn"
 
 /** A foe that strikes gets no further than its thread, and trips. */
-const TRIP_DAMAGE = 0.8
+const TRIP_DAMAGE = 1.1
 const TRIPPED_STEPS = 40
 /** What does not strike stretches a thread so far before it tears. */
 const STRETCHES = 1.7

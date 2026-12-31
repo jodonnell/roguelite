@@ -76,6 +76,8 @@ type Move = "free" | "swing" | "plunge" | "dash" | "hurt" | "knack"
 
 export type Hero = Body & {
   facing: Direction
+  /** The side that it keeps facing whichever way it goes, or 0. */
+  guard: Direction | 0
   health: number
   /** Steps for which nothing can hurt it. */
   safeSteps: number
@@ -116,6 +118,8 @@ export type Hero = Body & {
   airJumps: number
   dashes: number
   dashRest: number
+  /** The way that was held as it began to dash, or 0. */
+  dashWay: Direction | 0
   spellRest: number
   /** For how many steps it is still seen to cast a spell that it has found. */
   conjuring: number
@@ -155,6 +159,7 @@ export const createHero = (
 ): Hero => ({
   ...createBody(x, y, HERO_WIDTH, HERO_HEIGHT),
   facing: 1,
+  guard: 0,
   health: stats.health,
   safeSteps: 0,
   moths: stats.moths,
@@ -180,6 +185,7 @@ export const createHero = (
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
+  dashWay: 0,
   spellRest: 0,
   conjuring: 0,
   swings: 0,
@@ -254,11 +260,16 @@ const approach = (value: number, target: number, change: number) =>
     ? Math.min(target, value + change)
     : Math.max(target, value - change)
 
-const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
+const wayOf = ({ held }: Hero): Direction | 0 =>
+  held.left === held.right ? 0 : held.right ? 1 : -1
 
 const faceWay = (hero: Hero) => {
   if (hero.cling !== 0) {
     hero.facing = hero.cling > 0 ? -1 : 1
+    return
+  }
+  if (hero.guard !== 0) {
+    hero.facing = hero.guard
     return
   }
   const way = wayOf(hero)
@@ -350,6 +361,7 @@ const tryDash = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   hero.dashWait = 0
   hero.dashes -= 1
   hero.dashRest = stats.dashRest
+  hero.dashWay = wayOf(hero)
   hero.isJumping = false
   startMove(hero, "dash")
   events.push({ type: "dash", x: hero.x, y: hero.y, direction: hero.facing })
