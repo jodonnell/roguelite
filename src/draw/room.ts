@@ -36,7 +36,7 @@ import { scatter } from "./glass/noise"
 import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
-import { areSent, hasJustSent, sendSoon } from "./glass/uploads"
+import { hasJustSent, sendSoon } from "./glass/uploads"
 import { createQuality } from "./glass/quality"
 import { CRACK } from "./glass/windows/crackedBell"
 import { EMBERS } from "./glass/windows/gooseFields"
@@ -57,7 +57,7 @@ type RoomView = Readonly<{
   view: Container
   /** Has the room painted that a run begins in, and then those around it. */
   prepare: (next: Run) => void
-  /** Whether all that is seen of that room at first can be shown now. */
+  /** Whether all that is seen of that room at first is painted. */
   isReady: (run: Run) => boolean
   /** Makes what is painted ready to be shown. Called once in each frame. */
   load: () => void
@@ -556,12 +556,8 @@ export const createRoomView = (): RoomView => {
     isReady: (run) =>
       piecesAround(run, 1)
         .filter(({ room }) => room === run.at)
-        .every((piece) => {
-          const key = keyOf(planOf(run, seed, piece))
-          const made = sources.get(key)
-          const isThere = !!made && areSent(Object.values(made))
-          return isThere || painters.isHopeless(key)
-        }),
+        .map((piece) => keyOf(planOf(run, seed, piece)))
+        .every((key) => painters.get(key) || painters.isHopeless(key)),
     load() {
       for (const key of nextKeys) {
         const painted = sources.has(key) ? undefined : painters.get(key)

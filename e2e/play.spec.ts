@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE, placeOfFeather } from "../src/session/feathers"
+import { runBegins } from "./begun"
 import type { Game } from "../src/session/game"
 import { upgrades } from "../src/sim/upgrades"
 
@@ -26,6 +27,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
   await pressUntil(page, "Enter", "heirs")
   await pressUntil(page, "Enter", "upgrades")
   await pressUntil(page, "Enter", "run")
+  await runBegins(page)
 
   const heroX = () =>
     page.evaluate(() =>

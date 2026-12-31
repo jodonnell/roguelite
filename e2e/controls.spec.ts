@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Bindings } from "../src/session/bindings"
 import type { Comfort } from "../src/session/comfort"
+import { runBegins } from "./begun"
 import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
 
@@ -99,6 +100,7 @@ test("a gamepad plugged in at the title leads through a run", async ({
     await tap(page, JUMP)
     expect(await screenOf(page)).toBe("run")
   }).toPass()
+  await runBegins(page)
 
   const from = await heroX(page)
   await lean(page, 0.9)
@@ -132,6 +134,7 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
     await tap(page, JUMP)
     expect(await screenOf(page)).toBe("run")
   }).toPass()
+  await runBegins(page)
   expect(await isPaused(page)).toBe(false)
   await page.evaluate(() => {
     pads[0] = null

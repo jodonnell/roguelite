@@ -28,6 +28,9 @@ import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 
+/** A run begins after so many seconds, even if its first room can't be painted. */
+const MOST_WAIT = 6
+
 type View = Readonly<{
   /** Whether a run has to wait until its first room can be shown. */
   isWaiting: (screen: Screen) => boolean
@@ -92,8 +95,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
+  /** For how long the screen has been seen, in seconds. */
+  let seenFor = 0
   const isWaiting = (screen: Screen) =>
-    screen.name === "run" && screen.run.step === 0 && !room.isReady(screen.run)
+    screen.name === "run" &&
+    screen.run.step === 0 &&
+    !(seen === "run" && seenFor >= MOST_WAIT) &&
+    !room.isReady(screen.run)
   let seen: Screen["name"] | null = null
 
   return {
@@ -133,14 +141,19 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       // The title's own window is what everybody waits for first.
       if (screen.name !== seen && screens.isPainted(screen)) {
         seen = screen.name
+        seenFor = 0
         const next = screen.name === "run" ? screen.run : game.foresee()
-        if (next) room.prepare(next)
+        if (next) {
+          room.prepare(next)
+          furniture.prepare(next)
+        }
       }
       room.load()
       sendNext(app.renderer)
       paintAhead(app.renderer)
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
+      seenFor += seconds
       const isEnding = screen.name === "summary" && !screens.isCovering()
       const stays = isWaiting(screen)
       run.visible = (screen.name === "run" && !stays) || isEnding
