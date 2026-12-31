@@ -1,5 +1,6 @@
 import { Rectangle } from "pixi.js"
 import { plates } from "@/src/draw/pages/plates"
+import { paintAhead } from "@/src/draw/glass/part"
 import { createScreens } from "@/src/draw/screens"
 import type { Stage } from "@/src/draw/stage"
 import type { Screen } from "@/src/session/game"
@@ -18,7 +19,7 @@ import { emptyHall } from "./runs"
 const SCALE = 0.6
 const FRAME = 1 / 30
 const PAINT_MS = 25_000
-const SHOWN_FRAMES = 160
+const SHOWN_FRAMES = 300
 const RENDER_EVERY = 40
 
 export const layPages = async (
@@ -109,6 +110,7 @@ export const layPages = async (
     menuPage = menu
     for (let i = 0; i < frames; i += 1) {
       screens.draw(gameWith(screen, legacy), FRAME, false)
+      paintAhead(app.renderer, "page")
       if (i % RENDER_EVERY === 0) app.render()
       await nextFrame()
     }
