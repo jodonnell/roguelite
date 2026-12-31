@@ -403,7 +403,9 @@ export const watch = (run: Run) => {
     for (const shot of shots) {
       // A chick waits on the floor for as long as its racket is out of sight.
       const isWaiting = shot.look === "chick" && shot.isDown
-      if (shot.age > LONGEST_SHOT && !isWaiting) tell(`${shot.look} never ends`)
+      // Some wait for as long as somebody has silenced them.
+      const isOld = shot.age - (shot.waits ?? 0) > LONGEST_SHOT
+      if (isOld && !isWaiting) tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")
