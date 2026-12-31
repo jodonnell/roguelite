@@ -111,7 +111,8 @@ export const turnToHero = (foe: Foe, { hero }: Run) => {
 export const wayToHero = (foe: Foe, { hero }: Run) => {
   const x = hero.x - foe.x
   const y = hero.y - hero.height / 2 - (foe.y - foe.height / 2)
-  return { x, y, distance: Math.hypot(x, y) }
+  // Never none, as others divide by it.
+  return { x, y, distance: Math.hypot(x, y) || 1 }
 }
 
 /** Flies a way that is this long, slower as it gets there. */

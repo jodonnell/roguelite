@@ -35,6 +35,7 @@ import { type MoodName, moods } from "./moods"
 import type { Mood } from "./moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
+import { openStorage } from "@/src/session/storage"
 
 /*
  * The room behind everything, as stained glass: unlit while it is lost, alight
@@ -231,7 +232,7 @@ export const createRoomView = (): RoomView => {
 
   const painters = createPainters()
   const store = createStore(painters)
-  const quality = createQuality(localStorage)
+  const quality = createQuality(openStorage())
   const lights = createLights()
   const arrival = createArrival()
   const burst = createBurst()
