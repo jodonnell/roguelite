@@ -425,9 +425,9 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       .fill({ color: "#ffe9c9", alpha: 0.7 })
     const way = new Graphics()
       .rect(-22, 0, 44, FAR_DOWN)
-      .fill({ color: DANGER, alpha: 0.1 })
+      .fill({ color: glow, alpha: 0.1 })
       .rect(-2, 0, 4, FAR_DOWN)
-      .fill({ color: DANGER, alpha: 0.55 })
+      .fill({ color: glow, alpha: 0.55 })
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
