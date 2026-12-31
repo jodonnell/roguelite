@@ -45,7 +45,7 @@ on the main of that day. The other bosses are as they are after their own third 
 
 | who plays | gold spent | tollcrab: won | Eiderdowager: won | pair before: won | pair now: won | seconds of a won fight, before | now |
 | --------- | ---------- | ------------- | ----------------- | ---------------- | ------------- | ------------------------------ | --- |
-| decent    | 0          | 25%           | 10%               | 0%               | 23%           | -                              | 42  |
+| decent    | 0          | 20%           | 10%               | 0%               | 23%           | -                              | 42  |
 | decent    | 700        | 55%           | 28%               | 18%              | 48%           | 69                             | 45  |
 | decent    | 2500       | 75%           | 35%               | 38%              | 55%           | 48                             | 42  |
 | decent    | 8000       | 98%           | 80%               | 70%              | 85%           | 45                             | 32  |
@@ -99,10 +99,8 @@ the chord and the skylark, and the start of her topple.
 
 In the third round:
 
-- `foe.ts` and `hurt.ts`: a foe can have a `counter`: what stops it, and what then happens. `yields`, which the tollcrab has too, is told
-  the kind of a blow. A blow that is held off so now looks small, **with the tollcrab as well**.
-- `test/bot/measure.ts`: on the newest main nothing was bought in `npm run balance`, as upgrades only open to a family with some
-  heirs. So all its rows were without upgrades. It shops for an old family now. Numbers from between the two are wrong.
+- `foe.ts` and `hurt.ts`: a foe can have a `counter` (what stops it, and what then happens) and `yields` (what part of a blow counts).
+  Nobody else has either, so nothing changes for others.
 - `shotWays.ts`, `stepShots.ts`: her notes can be sent back, as the balls could.
 - `flour.ts`, `tug.ts`, `grandmother.ts`, `foxglove.ts`, `startle.ts`: the moments of the knacks.
 - `effects/hits.ts`, `foes.ts`, `play.ts`: muffled blows, and the events `flat` and `wary`.

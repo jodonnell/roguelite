@@ -1,11 +1,11 @@
 import { Container, Graphics } from "pixi.js"
 import { middleOf } from "@/src/sim/traps/trap"
+import { clamp01 } from "../between"
 import { disc, NIGHT } from "../foes/pieces"
 import { box as rect } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import {
-  clamp01,
   drawDanger,
   panesIn,
   RED,
