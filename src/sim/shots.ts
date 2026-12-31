@@ -24,6 +24,7 @@ export type ShotLook =
   | "gust"
   | "honk"
   | "hoot"
+  | "horseshoe"
   | "knell"
   | "letter"
   | "note"

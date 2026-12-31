@@ -46,7 +46,7 @@ export const knifeReady = (run: Run, level: number) =>
   Math.min(1, knifeOf(run).saved / at(level, ASKED))
 
 const cut = (run: Run, knife: Knife, damage: number) => {
-  for (const foe of [...run.rooms[run.at].foes]) {
+  for (const foe of run.rooms[run.at].foes) {
     const isMet =
       Math.abs(foe.x - knife.x) < KNIFE_ASIDE + foe.width / 2 &&
       foe.y > knife.y - KNIFE_HIGH &&

@@ -211,7 +211,16 @@ export const endRun = (legacy: Legacy, run: Run) => {
 /** What the one who sets out next finds at the start, of the last that went. */
 export const leftOf = ({ family }: Legacy): Left | undefined => {
   const last = family.at(-1)
-  return last && { weapon: last.weapon ?? null, hasWon: last.hasWon }
+  const fellers = family
+    .toReversed()
+    .flatMap(({ felledBy }) => (felledBy?.type === "foe" ? felledBy.kind : []))
+  return (
+    last && {
+      weapon: last.weapon ?? null,
+      hasWon: last.hasWon,
+      grudges: [...new Set(fellers)],
+    }
+  )
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

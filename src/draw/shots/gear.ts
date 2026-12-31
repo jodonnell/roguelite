@@ -41,10 +41,33 @@ const penny: Glass = [
   },
 ]
 
+/** An old shoe of the war horse, thicker at its toe, with its nails still in. */
+const horseshoe: Glass = [
+  {
+    points: [
+      -16, -26, 4, -27, 21, -16, 27, 0, 21, 16, 4, 27, -16, 26, -18, 13, 0, 13,
+      10, 6, 12, 0, 10, -6, 0, -13, -18, -13,
+    ],
+    colors: ["#ffcf4a", "#ffe07a", "#f0b035"],
+    light: 1.5,
+    outer: 4.5,
+    cut: (x, y) => (x > 6 && Math.abs(y) < 15 ? 1 : y < 0 ? 0 : 2),
+  },
+]
+
 /** Painted ahead of time, as each may come with any swing. */
-export const gearShotGlass = [letter, penny]
+export const gearShotGlass = [horseshoe, letter, penny]
 
 export const gearShots = {
+  horseshoe() {
+    const view = withHalo(horseshoe, FRIENDLY)
+    return {
+      view,
+      draw(_, age) {
+        view.rotation = age * 0.42
+      },
+    }
+  },
   letter() {
     const view = withHalo(letter, FRIENDLY)
     return {

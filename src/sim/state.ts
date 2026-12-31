@@ -4,6 +4,7 @@ import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
 import type { Feller } from "./feller"
 import type { Finds } from "./finds/find"
+import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
@@ -71,6 +72,8 @@ export type Room = {
 
 /** One heir's way through one castle. Each step changes it in place. */
 export type Run = {
+  /** The kinds of foes that have felled one of the family, the last of all first. */
+  grudges: readonly FoeName[]
   /** The random numbers' state. */
   random: number
   /** For how many steps it has gone on. */

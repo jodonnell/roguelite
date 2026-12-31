@@ -26,6 +26,9 @@ const canWalk = (grid: Grid, y: number, from: number, to: number) => {
 type Place = Readonly<{ x: number; y: number }>
 const farFrom = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 
+/** A place for something that waits where a run begins. */
+export const openPlace = (run: Run, at: number) => placeIn(run, at)
+
 /** The nearest free place: best on the floor of the hero, with room for a spell. */
 const placeIn = (run: Run, at: number): Place => {
   const { hero, stats } = run

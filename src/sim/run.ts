@@ -181,6 +181,7 @@ export const startRun = ({
     gone,
     stats: own,
     tricks: {},
+    grudges: left?.grudges ?? [],
     help: NO_HELP,
     castle,
     candles: createCandles(candles, castle),

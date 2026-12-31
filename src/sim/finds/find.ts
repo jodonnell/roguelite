@@ -88,6 +88,8 @@ export type Bundle = {
   y: number
   /** For how many steps it has been seen. */
   age: number
+  /** How many of its cards may be taken, if it is more than one. */
+  picks?: number
 }
 
 /** Somebody who sells finds. */

@@ -111,6 +111,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   down(synth) {
     noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
   },
+  horseshoe(synth) {
+    const pitch = vary(1320, 0.03)
+    bell(synth, { pitch, length: 0.5, loud: 0.2, bent: 0.02 })
+  },
   letter: (synth) => letterLands(synth),
   penny: (synth) => pennyLands(synth),
   pillow(synth) {

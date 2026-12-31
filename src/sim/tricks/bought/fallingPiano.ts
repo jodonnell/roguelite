@@ -79,7 +79,7 @@ export const fallingPiano: Trick = {
       top: y - PIANO_HIGH,
       bottom: y,
     }
-    for (const foe of [...run.rooms[run.at].foes]) {
+    for (const foe of run.rooms[run.at].foes) {
       if (overlaps(box, boxOf(foe))) {
         hit(run, foe, mightOf(run) * at(level, DAMAGE), x)
       }

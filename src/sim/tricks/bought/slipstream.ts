@@ -63,7 +63,7 @@ export const slipstream: Trick = {
   hear(run, level) {
     const wind = windOf(run)
     wind.swept = wind.swept.filter(({ until }) => until > run.step)
-    for (const { id } of [...wind.swept]) {
+    for (const { id } of wind.swept) {
       const foe = foeOf(run, id)
       const met =
         foe &&
