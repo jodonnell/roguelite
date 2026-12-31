@@ -17,5 +17,8 @@ export type FoeVoice = Readonly<{
   /** A blow that did nothing, if it can guard itself. */
   clang?: (synth: Synth) => void
   /** It is worn out, and can be hit. It may have rammed a wall just now. */
-  rest?: (synth: Synth, hasRammed: boolean) => void
+  rest?: (
+    synth: Synth,
+    state: Readonly<{ attack: string; hasRammed: boolean }>,
+  ) => void
 }>

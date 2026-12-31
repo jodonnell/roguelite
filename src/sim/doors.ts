@@ -54,6 +54,7 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  run.hero.thrown = null
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])

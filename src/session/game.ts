@@ -27,7 +27,7 @@ export type Screen =
       hasLight: boolean
     }
 type ScreenName = Screen["name"]
-/** An heir by its number, an upgrade, or the way into the castle. */
+/** An heir or a card by its number, an upgrade, or the way into the castle. */
 type Choice = number | UpgradeName | "go"
 
 export type Game = Readonly<{
@@ -41,6 +41,8 @@ export type Game = Readonly<{
    * in it. Whose run it is may still change. In a run, nothing is foreseen.
    */
   foresee: () => Run | null
+  /** Pauses a run, as nobody is there to play it. */
+  goAway: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -97,6 +99,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     startRun({
       random: draw(from, 2 ** 32),
       heir,
+      levels: { ...from.levels },
       stats: statsOf(heir, from.levels),
       color: startColorOf(from),
     })
@@ -149,7 +152,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const { run } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
         if (screen.isPaused) break
-        stepRun(run, buttons)
+        // On cards, the key for a yes is good as well.
+        stepRun(
+          run,
+          run.finds.offer && buttons.confirm
+            ? { ...buttons, jump: true }
+            : buttons,
+        )
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
@@ -189,12 +198,18 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       const heirs = screen.name === "heirs" ? screen.heirs : drawHeirs(copy)
       return beginRun(copy, heirs[0])
     },
+    goAway() {
+      if (screen.name === "run") screen.isPaused = true
+    },
     choose(what) {
       if (!isSettled()) return
       if (typeof what === "number") {
         if (screen.name === "heirs" && what in screen.heirs) {
           screen.chosen = what
         }
+        const offer = screen.name === "run" ? screen.run.finds.offer : null
+        // The one after the last card is what there is instead of them.
+        if (offer && what <= offer.cards.length) offer.chosen = what
       } else if (screen.name === "upgrades") screen.chosen = what
     },
   }

@@ -19,6 +19,7 @@ import { createGlow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
 import type { PlateName } from "./plates"
 import { sketchPlate } from "./sketch"
+import { openStorage } from "@/src/session/storage"
 
 type Glow = ReturnType<typeof createGlow>
 
@@ -37,7 +38,7 @@ const APPEAR_SECONDS = 0.35
 /** As in the rooms: no more light than this is worked out on large screens. */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
 
-const quality = createQuality(localStorage)
+const quality = createQuality(openStorage())
 
 /** A page of glass, shown in the same light as the rooms of the castle. */
 export const createSurface = (name: PlateName): Surface => {

@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
+import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -25,11 +26,12 @@ const plateNames = Object.keys(plates) as PlateName[]
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
 
-type PageName = Exclude<Screen["name"], "run"> | "pause"
+type PageName = Exclude<Screen["name"], "run"> | "pause" | "cards"
 
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
-  return screen.isPaused ? "pause" : null
+  if (screen.isPaused) return "pause"
+  return screen.run.finds.offer ? "cards" : null
 }
 
 /** All that is shown besides a run. */
@@ -41,7 +43,10 @@ export const createScreens = (hands: Hands): Screens => {
     upgrades,
     summary: createSummaryPage(hands),
     pause: createPausePage(hands),
+    cards: createCardsPage(hands),
   }
+  /** These lie over a run that can still be seen. */
+  const overRun: readonly Page[] = [pages.pause, pages.cards]
   /** How much of each page is seen, from 0 to 1. */
   const shown = new Map<Page, number>([[pages.title, 1]])
   const view = new Container()
@@ -109,7 +114,7 @@ export const createScreens = (hands: Hands): Screens => {
         page.view.visible = now > 0
         if (now === 0 && page !== top) shown.delete(page)
         else shown.set(page, now)
-        if (now >= 1 && page !== pages.pause) isCovering = true
+        if (now >= 1 && !overRun.includes(page)) isCovering = true
         if (now > 0) page.draw(game, { seconds, shown: now })
       }
     },
