@@ -3,6 +3,7 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
+import { stepRun } from "@/src/sim/run"
 import { play } from "../play"
 import { comeIn, getThrough } from "./getThrough"
 
@@ -16,6 +17,27 @@ const errandIn = (name: RoomName) => {
   const { picture, traps = [] }: RoomTemplate = rooms[name]
   if (/[$*]/.test(picture)) return "take"
   return traps.some(({ kind }) => kind === "choir") ? "solve" : null
+}
+
+/**
+ * Goes the way that was found, by a hero of its own. The search plays many copies of a
+ * run at once, and if they shared anything that changes, its way would be a dream.
+ */
+const goes = (
+  name: RoomName,
+  hero: HeroName,
+  { by, out }: Readonly<{ by: number; out: number }>,
+  errands?: Parameters<typeof getThrough>[3],
+) => {
+  const way = getThrough(name, hero, { by, out }, errands)
+  if (!way) return "found no way"
+  const run = comeIn(name, hero, by)
+  for (const input of way.inputs) {
+    stepRun(run, input)
+    if (run.events.some(({ type }) => type === "heroHurt")) return "was hurt"
+    run.events = []
+  }
+  return run.enteredBy === out ? "got through" : "is still in there"
 }
 
 /** Tests that each hero gets through these rooms without being hurt. */
@@ -37,20 +59,15 @@ export const testUnhurt = (names: readonly RoomName[]) =>
     })
 
     describe.each(HEROES)("lets the %s", (hero) => {
-      it("out by any door unhurt", () => {
-        doors.forEach((_, out) => {
-          const by = (out + 1) % doors.length
-          const way = getThrough(name, hero, { by, out })
-          expect(way, `from ${by} to ${out}`).not.toBeNull()
-        })
+      it.each(doors.map((_, out) => out))("out by door %i unhurt", (out) => {
+        const by = (out + 1) % doors.length
+        expect(goes(name, hero, { by, out })).toBe("got through")
       })
 
       const errand = errandIn(name)
       it.runIf(errand)("out with what it has, unhurt", () => {
         const errands = [errand!, "leave"] as const
-        expect(
-          getThrough(name, hero, { by: 0, out: 1 }, errands),
-        ).not.toBeNull()
+        expect(goes(name, hero, { by: 0, out: 1 }, errands)).toBe("got through")
       })
     })
   })
