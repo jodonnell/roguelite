@@ -78,6 +78,14 @@ describe("a dare", () => {
     expect(moods).toContain("strike")
   })
 
+  it("has a bundle of finds for who takes it, wherever it is", () => {
+    const run = dare()
+    breakOpen(run, "chest")
+    expect(run.finds.bundles).toHaveLength(0)
+    breakOpen(run, "trove")
+    expect(run.finds.bundles).toHaveLength(1)
+  })
+
   it("is over after a while", () => {
     const run = dare()
     breakOpen(run, "trove")
