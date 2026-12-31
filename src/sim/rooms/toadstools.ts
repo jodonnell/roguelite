@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** Caps of many heights over a floor of spikes. */
 export const toadstools: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "dinnerGong" },
   picture: `
 ########################TTTT####
 #..............................#
@@ -13,7 +14,7 @@ export const toadstools: RoomTemplate = {
 #.....b........................#
 #................------........#
 #..............z...............#
-#........o..........s..........#
+#........o..........s1.........#
 #.......----......-----........#
 L..............................R
 L.....................---......R

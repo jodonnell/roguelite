@@ -10,12 +10,14 @@ import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
 import { cork } from "./cork"
 import { diary } from "./diary"
+import { dinnerGong } from "./dinnerGong"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
 import { hatStack } from "./hatStack"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -36,6 +38,7 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
@@ -56,10 +59,12 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   cheese,
   cork,
   diary,
+  dinnerGong,
   doorman,
   doorstop,
   drawer,
   drum,
+  flatIron,
   hatStack,
   honeyPlug,
   inkNib,
@@ -81,6 +86,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   stuckDrawer,
   suds,
   towerClock,
+  toyRam,
   trolley,
   turnpole,
   twinBells,

@@ -3,7 +3,7 @@
 All heroes, foes and bosses are leaded glass that an old master has painted: few panes, round forms, two lights, and fine
 brushwork burnt in. This is how to draw one more, so that it looks as if the same hand had made them all.
 
-![Five of them, near, at the size they have in the game, and from their outline alone](standard-cast.jpg)
+![Seven of them, near, at the size they have in the game, and from their outline alone](standard-cast.jpg)
 
 ## What the bellguard teaches
 

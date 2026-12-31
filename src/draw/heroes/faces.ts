@@ -17,7 +17,7 @@ export const oval = (
   ])
 
 /** Something small and dark: a mouth, or a brow. */
-export const line = (points: readonly number[], color = NIGHT): Shape => ({
+const line = (points: readonly number[], color = NIGHT): Shape => ({
   points,
   colors: [color],
   isSharp: true,
@@ -34,7 +34,12 @@ type Eyes = Readonly<{
   shut?: string
 }>
 
-/** Two eyes with a pupil each, that look ahead. */
+/**
+ * Two eyes with a pupil each, that look ahead. Heroes have lamps for eyes instead,
+ * from `lampEye`. The folk on `claude/folk` still look out of these.
+ *
+ * @public
+ */
 export const eyesOf = ({
   apart,
   across,

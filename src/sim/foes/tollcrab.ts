@@ -186,7 +186,7 @@ export const tollcrab: FoeKind = {
    * As it peeps out in a wind-up, its bell takes half. One that is lifted takes none.
    * Out of its bell, it holds its claws before it until it lies open.
    */
-  yields({ mood, attack, cracks }) {
+  softness({ mood, attack, cracks }) {
     if (cracks === BARE) return mood === "rest" ? 1 : BEHIND_CLAWS
     return mood === "windup" && !ATTACKS[attack]?.bears ? PEEPS_OUT : 1
   },

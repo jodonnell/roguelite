@@ -1,7 +1,7 @@
 import { Container } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { OPENING } from "@/src/session/opening"
-import { mix } from "../between"
+import { clamp01, mix, smooth } from "../between"
 import { drawHero } from "../hero"
 import { GATE, nightTint } from "./castle"
 
@@ -47,19 +47,13 @@ const SHOVES = 3
 const MIDDLE = 62
 const FLY_STEPS = 52
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const smooth = (value: number) => {
-  const part = clamp(value)
-  return part * part * (3 - 2 * part)
-}
-
 const standing = (steps: number, i: number): At => {
   const [x, y] = STAND[i]
   // One after the other hops for joy. When it tolls, they all jump with fright.
   const turn = (steps / 34 - i * 0.7) % 5
   const joy = turn > 0 && turn < 1 ? Math.sin(turn * Math.PI) : 0
   const toll = OPENING.tolls.findLast((one) => one <= steps) ?? -Infinity
-  const fright = Math.sin(clamp((steps - toll - i * 2) / 22) * Math.PI)
+  const fright = Math.sin(clamp01((steps - toll - i * 2) / 22) * Math.PI)
   const isGay = steps < OPENING.tolls[0] - 20
   const up = isGay ? joy * 44 : fright * 60
   const way = x < GATE.x ? 1 : -1
@@ -68,11 +62,11 @@ const standing = (steps: number, i: number): At => {
 }
 
 const thrown = (steps: number, i: number): At => {
-  const part = clamp((steps - OPENING.thrown - i * 5) / FLY_STEPS)
+  const part = clamp01((steps - OPENING.thrown - i * 5) / FLY_STEPS)
   const [x, y] = STAND[i]
   const [toX, toY, turn] = HEAP[i]
   const way = x < GATE.x ? 1 : -1
-  const land = clamp(1 - (steps - OPENING.thrown - i * 5 - FLY_STEPS) / 14)
+  const land = clamp01(1 - (steps - OPENING.thrown - i * 5 - FLY_STEPS) / 14)
   return {
     x: mix(x, toX, part),
     y: mix(y, toY, part) - Math.sin(part * Math.PI) * (330 + i * 26),
@@ -101,11 +95,11 @@ const rising = (steps: number, i: number): At => {
 
 const pushing = (steps: number, i: number): At => {
   const { pushes, goes } = OPENING
-  const part = clamp((steps - pushes) / (goes - 22 - pushes)) * SHOVES
+  const part = clamp01((steps - pushes) / (goes - 22 - pushes)) * SHOVES
   const shove = Math.floor(part)
   const by = part - shove
   const gone = Math.min(SHOVES, shove + smooth(by * 1.8 - 0.4)) / SHOVES
-  const heave = part < SHOVES ? Math.sin(clamp(by * 1.4) * Math.PI) : 0
+  const heave = part < SHOVES ? Math.sin(clamp01(by * 1.4) * Math.PI) : 0
   const [x, y] = ROW[i]
   if (i === 0) {
     return {
@@ -144,7 +138,7 @@ const going = (steps: number, i: number): At => {
       squash: 0,
     }
   }
-  const part = clamp((steps - goes - 14) / (shuts - goes - 18))
+  const part = clamp01((steps - goes - 14) / (shuts - goes - 18))
   const hop = Math.abs(Math.sin(part * Math.PI * 4))
   return {
     x: mix(x, GATE.x, part),
