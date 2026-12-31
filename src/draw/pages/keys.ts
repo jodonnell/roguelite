@@ -23,6 +23,8 @@ const DEEDS = {
   back: ["back"],
   clear: ["clear"],
   pause: ["pause"],
+  /** The bookmark goes away with each key that it came with. */
+  goOn: ["pause", "pauseToo"],
   mute: ["mute"],
 } satisfies Record<string, readonly Part[]>
 
