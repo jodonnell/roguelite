@@ -311,6 +311,30 @@ export const blot: TrapLook = {
           join: "round",
         })
       }
+      // Its top is round as well, while that can be seen.
+      if (crest > 0) {
+        const wide = Math.min(at + 4, 1600)
+        const count = Math.max(1, Math.round(wide / 96))
+        const swells = Array.from({ length: count * 6 + 1 }, (_, i) => {
+          const part = i / (count * 6)
+          const swell = Math.abs(Math.sin(part * count * Math.PI))
+          return [
+            edgeOf(now, at - 4 - wide * part),
+            crest + 9 - 30 * swell - 3 * Math.sin(time / 11 + i),
+          ]
+        }).flat()
+        wave
+          .poly([...swells, ...put(wide, crest + 26), ...put(0, crest + 26)])
+          .fill({ color: PANES[0][0] })
+        wave
+          .poly(swells, false)
+          .stroke({ color: LEAD, width: isHot ? 14 : 8, join: "round" })
+        if (isHot) {
+          wave
+            .poly(swells, false)
+            .stroke({ color: DANGER, width: 7, join: "round" })
+        }
+      }
       if (!isHot) return
       wave.poly(rim, false).stroke({ color: LEAD, width: 14, join: "round" })
       wave.poly(rim, false).stroke({ color: DANGER, width: 7, join: "round" })
