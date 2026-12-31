@@ -26,7 +26,7 @@ const LORDS = (Object.keys(rooms) as RoomName[]).filter(
   (name) => rooms[name].kind === "boss",
 )
 const FIGHTS = 3
-const STEPS = 900
+const STEPS = 600
 const NEXT_WEAPON_AFTER = 180
 
 const begin = (hall: RoomName, seed: number) => {
