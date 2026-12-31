@@ -183,9 +183,14 @@ describe("the way through the game", () => {
     for (let i = 0; i < 2; i += 1) {
       const run = runOf(game)
       expect({ heir: run.heir, levels: run.levels }).toEqual({ heir, levels })
-      run.hero.safeSteps = 0
-      hurtHero(run, 10_000, 0)
-      while (game.screen.name === "run") wait(game, 1)
+      // Moths or an egg may save it from the first.
+      for (let hits = 0; hits < 9 && !run.ending; hits += 1) {
+        run.hero.safeSteps = 0
+        hurtHero(run, 10_000, 0)
+      }
+      for (let n = 0; n < 600 && game.screen.name === "run"; n += 1) {
+        wait(game, 1)
+      }
       expect(game.screen.name).toBe("daily")
       if (i === 0) press(game, "confirm")
     }

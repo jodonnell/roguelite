@@ -1,4 +1,5 @@
 import type { FoeName } from "@/src/sim/foes"
+import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { TABLE_COST } from "@/src/sim/finds/tableForOne"
@@ -6,6 +7,7 @@ import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import type { TrapAct } from "@/src/sim/traps/trap"
 import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -27,6 +29,12 @@ const LONGEST_SWING = 60
 const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
+
+/** What a trap pays: for each heap under a rug, and for the song of a choir. */
+const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
+  prize: 22,
+  solved: 120,
+}
 
 /** Whether there is a slope in or right next to a body. */
 const isAtSlope = (body: Body, grid: Grid) => {
@@ -103,6 +111,17 @@ const COST: Partial<Record<FindName, number>> = {
 const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
   Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
+/** Quirks that find gold of their own, and how much of it in one step at most. */
+const PAYING: readonly QuirkName[] = [
+  "hatLover",
+  "jarTalker",
+  "magnetic",
+  "onStage",
+]
+const MOST_PAID = 100
+/** Nobody gets well faster in its sleep than that. */
+const MOST_SLEPT = 0.2
+
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is
  * wrong with it.
@@ -148,7 +167,7 @@ export const watch = (run: Run) => {
   const watchGold = () => {
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
-      if (event.type === "foeFell") {
+      if (event.type === "foeFell" && event.rank !== "copy") {
         const { gold: worth } = kindOf(event.kind)
         gold += paid(run, room, isSore(event) ? worth * 2 : worth)
       }
@@ -159,6 +178,7 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
+      if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }
@@ -166,10 +186,12 @@ export const watch = (run: Run) => {
     const now = goldOf(run)
     // Some furniture has gold in it, and says so when it comes out.
     const gives = run.events.some(({ type }) => type === "furniture")
-    if (gives && now > gold && now <= gold + paid(run, room, MOST_GIVEN))
-      gold = now
-    if (now !== gold && !hadCards)
-      tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
+    const pays = PAYING.some((name) => hasQuirk(run.heir, name))
+    const extra =
+      (gives ? paid(run, room, MOST_GIVEN) : 0) +
+      (pays ? paid(run, room, MOST_PAID) : 0)
+    if (now > gold + extra && !hadCards) tell("gold out of nothing")
+    if (now < gold && !hadCards) tell("gold out of sight")
     gold = now
     hadCards = run.finds.offer !== null
     const { foes } = run.rooms[run.at]
@@ -191,6 +213,8 @@ export const watch = (run: Run) => {
       if (event.type === "gained") least = Math.min(least, stats.health)
       if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
+      if (event.type === "picked") most += event.value
+      if (event.type === "helpedUp") most = stats.health
       const isMended =
         event.type === "spell" &&
         event.spell === "takeItBack" &&
@@ -200,6 +224,7 @@ export const watch = (run: Run) => {
         most = stats.health
       }
     }
+    if (run.odd.nap?.isAsleep) most += MOST_SLEPT
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")
     if (hero.health > stats.health) tell("too much health")

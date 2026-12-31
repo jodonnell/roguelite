@@ -101,6 +101,7 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
     const { isSore, rises, hasRisen } = left
     Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
     if (hasRisen) return weaken(foe)
+    if (isCopy) foe.health = left.health
     return reign ? crown(foe) : foe
   })
 

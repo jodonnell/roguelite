@@ -97,20 +97,24 @@ const placesNear = (
 
 /**
  * Lets others come along with the foes of a room that is this far away, and so many
- * more in a castle that is full.
+ * more in a castle that is full. If it is crowded, as rooms with traps are, it only
+ * gets richer.
  */
 export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  away: number,
-  more = 0,
+  {
+    away,
+    isCrowded,
+    more = 0,
+  }: Readonly<{ away: number; isCrowded: boolean; more?: number }>,
 ) => {
   room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
-  if (drawn.length === 0) return
+  if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const usual = Math.min(
     MOST_COMPANY,

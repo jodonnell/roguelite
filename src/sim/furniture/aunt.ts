@@ -1,6 +1,7 @@
+import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { spillGold } from "@/src/sim/loot"
-import { type FurnitureKind, setState, tell } from "./piece"
+import { type FurnitureKind, type Piece, setState, tell } from "./piece"
 
 /** From the place under her face to the sole of her foot, and to her pearls. */
 export const SOLE = { x: -68 * CELL, y: -2.6 * CELL } as const
@@ -12,16 +13,19 @@ const TOSS = 15
 const STUN_STEPS = 60
 const GOLD = 30
 
+const boxes = ({ x, y }: Piece): readonly Box[] => [
+  {
+    left: x + SOLE.x - 1.3 * CELL,
+    right: x + SOLE.x + 0.6 * CELL,
+    top: y + SOLE.y - 2 * CELL,
+    bottom: y + SOLE.y + 2 * CELL,
+  },
+]
+
 /** A statue that lies down, with a ticklish sole. */
 export const aunt: FurnitureKind = {
-  boxes: ({ x, y }) => [
-    {
-      left: x + SOLE.x - 1.3 * CELL,
-      right: x + SOLE.x + 0.6 * CELL,
-      top: y + SOLE.y - 2 * CELL,
-      bottom: y + SOLE.y + 2 * CELL,
-    },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "laughs")

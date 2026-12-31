@@ -17,6 +17,8 @@ const HALL_SCREENS = 8
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
+/** So many rooms with traps there are, or one more. None is in the only way on. */
+const TRAP_ROOMS = 2
 /** The boss is at least this many screens away. */
 const LEAST_WAY_TO_BOSS = 5
 /** Behind the hall of a lodger there is one storey more, of so many screens. */
@@ -231,6 +233,24 @@ const awayOf = (places: readonly Place[]): number[] => {
   )
 }
 
+/**
+ * The gaps that leave the farthest place to the boss, if as many rooms as this are
+ * to come one behind the other there.
+ */
+const nearGapsOf = (
+  places: readonly Place[],
+  from: readonly number[],
+  deep: number,
+): Gap[] => {
+  const distances = distancesIn(places)
+  const farthest = Math.max(...awayOf(places))
+  return gapsOf(places, from).filter(({ from: room, door }) => {
+    const { screen } = places[room].template.plan.doors[door]
+    const away = distances.get(keyOf(add(places[room], screen))) ?? Infinity
+    return away + deep <= farthest
+  })
+}
+
 /** Adds halls to those from this one on, or tells that there is no place for them. */
 const addHalls = (
   keeper: Keeper,
@@ -277,7 +297,23 @@ const layOut = (keeper: Keeper, { hasLodger }: Wishes): LaidOut | null => {
   )
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
   if (!addHalls(keeper, places, 0, HALL_SCREENS)) return null
-  const halls = places.map((_, room) => room)
+  const placed = () => places.map((_, room) => room)
+  const halls = placed()
+  const traps = TRAP_ROOMS + draw(keeper, 2)
+  for (let i = 0; i < traps; i += 1) {
+    const fits = fitsIn(places, nearGapsOf(places, halls, 2), "trap").filter(
+      (fit) => !places.some(({ template }) => template === fit.template),
+    )
+    if (fits.length === 0) return null
+    // First which one, or the large ones, which fit in few places, were rare.
+    const template = pick(keeper, [...new Set(fits.map((fit) => fit.template))])
+    addRoom(
+      keeper,
+      places,
+      fits.filter((fit) => fit.template === template),
+    )
+  }
+  const trapRooms = placed().slice(halls.length)
   addShortcuts(keeper, places)
 
   let lodger: number | null = null
@@ -291,7 +327,11 @@ const layOut = (keeper: Keeper, { hasLodger }: Wishes): LaidOut | null => {
     }
   }
   for (let i = 0; i < TREASURES; i += 1) {
-    const fits = fitsIn(places, gapsOf(places, halls), "treasure")
+    const fitsAt = (from: readonly number[]) =>
+      fitsIn(places, nearGapsOf(places, from, 1), "treasure")
+    // The first is what one braves a trap room for, where it fits behind one.
+    const behindTraps = i === 0 ? fitsAt(trapRooms) : []
+    const fits = behindTraps.length > 0 ? behindTraps : fitsAt(halls)
     if (!addRoom(keeper, places, fits)) return null
   }
   // The last lord is behind the lodger, however large the halls before are.

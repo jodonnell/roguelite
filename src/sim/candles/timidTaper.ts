@@ -19,6 +19,8 @@ const PANT_STEPS = 60
 const HOP_SPEED = 9
 /** It has to land and look about before it runs. */
 const FROM_AGE = 26
+/** However near it lands, it gets away from there first. */
+const HEAD_START = 24
 
 export const timidTaper: Candle = {
   name: "The Timid Taper",
@@ -36,7 +38,7 @@ export const isTimid = (run: Run, { look }: Loot): boolean =>
 
 /** Nobody catches it before it has had a start. */
 export const isCaught = ({ age }: Loot, distance: number) =>
-  age > FROM_AGE && distance < CAUGHT_WITHIN
+  age > FROM_AGE + HEAD_START && distance < CAUGHT_WITHIN
 
 /** Whether it has no breath left just now. */
 export const isPanting = ({ age }: Loot): boolean =>

@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { spillGold } from "@/src/sim/loot"
 import { type FurnitureKind, type Piece, setState, tell } from "./piece"
@@ -15,14 +16,17 @@ const MOST_SPEED = 22
 
 const lies = ({ state }: Piece) => state === "lies"
 
+const boxes = ({ x, y }: Piece): readonly Box[] => [
+  { left: x - PENNY, right: x + PENNY, top: y - PENNY, bottom: y + PENNY },
+]
+
 /**
  * A penny as big as a cartwheel, which got stuck in the slot of a money box. Blows
  * let coins by, and it by itself in the end. Its middle hangs at its home.
  */
 export const pennyJam: FurnitureKind = {
-  boxes: ({ x, y }) => [
-    { left: x - PENNY, right: x + PENNY, top: y - PENNY, bottom: y + PENNY },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   ledges: (piece) => [
     {
       left: piece.x - PENNY,
