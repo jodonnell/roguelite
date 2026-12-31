@@ -20,6 +20,8 @@ export default defineConfig({
   // as this. With three at once, or two on a page of the usual size, tests run out of
   // time at GitHub. There, two machines have half of the files each, by the alphabet.
   workers: 2,
+  // It says how long each test took, also at GitHub.
+  reporter: "list",
   forbidOnly: !!process.env.CI,
   use: { baseURL: url, viewport: { width: 320, height: 180 } },
   webServer: {
