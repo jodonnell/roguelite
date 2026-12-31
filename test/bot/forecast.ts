@@ -73,6 +73,7 @@ export const forecast = (
     grid: hasTraps ? here.grid.map((row) => [...row]) : here.grid,
     traps: structuredClone(here.traps),
     props: here.props.map((prop) => ({ ...prop })),
+    // Foes hit each other too. One that would fall leaves nothing in the real room.
     loot: [],
     fallen: [],
     foes: sight.foes.map(copyFoe),
@@ -81,6 +82,8 @@ export const forecast = (
   rooms[run.at] = room
   const world: Run = {
     ...run,
+    finds: structuredClone(run.finds),
+    odd: structuredClone(run.odd),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
