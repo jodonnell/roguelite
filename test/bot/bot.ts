@@ -28,6 +28,7 @@ import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -350,7 +351,10 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
-      for (const { id } of foes) {
+      for (const [spot, steps] of spotsOverPan(run, sight.foes, ways.spots)) {
+        goals.set(spot, steps)
+      }
+      for (const { id } of goals.size > 0 ? [] : foes) {
         const seen = sight.foes.find((foe) => foe.id === id)
         for (const box of seen ? boxesOf(seen) : []) spotsAt(goals, box)
       }
@@ -405,6 +409,7 @@ export const createBot = (
     }
     const bell: Bell | null = bellIn(run, hero)
     const lights = lightsIn(run, hero)
+    const landing = landingOn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = roomNow()
@@ -473,6 +478,9 @@ export const createBot = (
         const through = (isCovered && kind.yields?.(foe, how)) || 1
         const soft = kind.softness?.(foe) ?? 1
         const edge = acrobat?.edgeOn(foe) ?? fencer?.edgeOn(foe) ?? 1
+        // Whoever has heard iron once knows that it is in vain.
+        const isIron = foe.kind === "hundredwight" && through < 0.3
+        if (isIron) continue
         const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
@@ -534,6 +542,10 @@ export const createBot = (
       if (imagined) holdOnLedges(imagined, wasGrounded, NO_RIDE)
       events.length = 0
       const inSight = seen[Math.min(t, seen.length - 1)]
+      const landed = landing?.(wasGrounded, (later) => {
+        return seen[Math.min(t + later, seen.length - 1)]?.foes ?? []
+      })
+      worth += (landed ?? 0) * (1 - t / 130)
       for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
         const { foe, damage, calm: steps } = clang
         const health = left.get(foe.id) ?? foe.health
@@ -649,7 +661,9 @@ export const createBot = (
       worth -= Math.max(0, toWall - LURES_WITHIN) * LURE_WORTH
     }
     // One that doesn't know the way from there would rather not go.
-    const rest = Math.min(3000, ways.from(goal.steps, hero.x, hero.y))
+    const rest = isInFreePan(run, hero)
+      ? 0
+      : Math.min(3000, ways.from(goal.steps, hero.x, hero.y))
     // A plan that only stands there gets nowhere.
     if (isInVain) worth -= IN_VAIN_COST
     return worth - (t + rest) * STEP_COST * (isFighting ? 1 : 1.5)
