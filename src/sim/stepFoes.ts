@@ -3,6 +3,7 @@ import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
 import type { Run } from "./state"
+import { actInTurn } from "./turns"
 
 const GRAVITY = 1.2
 const MAX_FALL_SPEED = 20
@@ -41,6 +42,7 @@ export const createFoe = (
     isWarded: false,
     purse: 0,
     hitWall: false,
+    waited: 0,
   }
 }
 
@@ -81,7 +83,7 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= STUN_BRAKING
     } else {
       foe.moodSteps += 1
-      kind.act(foe, run)
+      actInTurn(foe, run, kind.act)
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall

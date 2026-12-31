@@ -39,6 +39,8 @@ export type Foe = Body & {
   purse: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
+  waited: number
 }
 
 /** One kind of foe. Speeds are in pixels per step. */
@@ -63,6 +65,8 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** Its strike harms nobody, but helps the others: it needs no turn for it. */
+  helps?: boolean
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */

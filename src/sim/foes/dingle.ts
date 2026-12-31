@@ -42,6 +42,7 @@ export const dingle: FoeKind = {
   weight: 0.7,
   touch: 6,
   flies: true,
+  helps: true,
   gold: 14,
   act(foe, run) {
     const others = run.rooms[run.at].foes.filter((other) => other !== foe)

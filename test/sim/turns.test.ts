@@ -1,0 +1,141 @@
+import { describe, expect, it } from "vitest"
+import type { FoeName } from "@/src/sim/foes"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL } from "@/src/sim/grid"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { LANDS_APART, turnsIn } from "@/src/sim/turns"
+import { play, runIn } from "./play"
+
+const HALL = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
+
+/** A room with these foes around the hero, which nothing hurts. */
+const fight = (names: readonly FoeName[]) => {
+  const run = runIn(HALL)
+  const { hero } = run
+  hero.safeSteps = 1e6
+  run.rooms[run.at].foes = names.map((name, i) => {
+    const way = i % 2 ? 1 : -1
+    const foe = createFoe(name, i, hero.x + way * (4 + i) * CELL, hero.y)
+    foe.facing = way > 0 ? -1 : 1
+    return foe
+  })
+  return run
+}
+const foesOf = (run: Run) => run.rooms[run.at].foes
+
+type Begun = Readonly<{ foe: Foe; step: number }>
+
+/** Notes when each foe begins its wind-ups and its strikes. */
+const watch = (run: Run, steps: number) => {
+  const windups: Begun[] = []
+  const strikes: Begun[] = []
+  let most = 0
+  for (let step = 0; step < steps; step += 1) {
+    const before = foesOf(run).map(({ mood }) => mood)
+    play(run, {}, 1)
+    foesOf(run).forEach((foe, i) => {
+      if (foe.mood === before[i]) return
+      if (foe.mood === "windup") windups.push({ foe, step })
+      if (foe.mood === "strike") strikes.push({ foe, step })
+    })
+    most = Math.max(
+      most,
+      foesOf(run).filter(({ mood }) => mood === "windup").length,
+    )
+  }
+  return { windups, strikes, most }
+}
+
+const longestGap = (begun: readonly Begun[]) =>
+  Math.max(...begun.slice(1).map(({ step }, i) => step - begun[i].step))
+
+const CROWDS: readonly (readonly FoeName[])[] = [
+  ["candleback", "candleback", "biter"],
+  ["sloshpot", "sloshpot", "sloshpot", "sloshpot"],
+  ["biter", "candleback", "sloshpot", "biter", "candleback", "sloshpot"],
+  ["leaflet", "leaflet", "leaflet", "leaflet", "leaflet", "leaflet"],
+  ["overdue", "omnibus", "biter", "puddlewick"],
+]
+
+describe.each(CROWDS.map((names) => [names.join(", "), names] as const))(
+  "the foes %s",
+  (_, names) => {
+    it("don't all wind up at once", () => {
+      const { most } = watch(fight(names), 1500)
+      expect(most).toBeGreaterThan(0)
+      expect(most).toBeLessThanOrEqual(turnsIn(names.length))
+      expect(turnsIn(names.length)).toBeLessThan(names.length)
+    })
+
+    it("never begin to strike at the same moment", () => {
+      const { strikes } = watch(fight(names), 1500)
+      expect(strikes.length).toBeGreaterThan(3)
+      strikes.slice(1).forEach(({ step }, i) => {
+        expect(step - strikes[i].step).toBeGreaterThanOrEqual(LANDS_APART)
+      })
+    })
+
+    it("each get their turn", () => {
+      const run = fight(names)
+      const { strikes } = watch(run, 2400)
+      const struck = new Set(strikes.map(({ foe }) => foe.id))
+      expect(struck.size).toBe(names.length)
+    })
+
+    it("don't leave the hero alone for long", () => {
+      const run = fight(names)
+      watch(run, 200)
+      const { windups } = watch(run, 1500)
+      expect(longestGap(windups)).toBeLessThan(3 * STEPS_PER_SECOND)
+    })
+  },
+)
+
+describe("a foe that waits for its turn", () => {
+  const lone = (name: FoeName) => {
+    const run = fight([name])
+    return { run, foe: foesOf(run)[0] }
+  }
+
+  it("goes at once if there is no other", () => {
+    const { run, foe } = lone("sloshpot")
+    const { windups } = watch(run, 300)
+    expect(windups.length).toBeGreaterThan(1)
+    expect(foe.waited).toBe(0)
+  })
+
+  it("tells that it waits, and goes before those that came later", () => {
+    const run = fight(["sloshpot", "sloshpot", "sloshpot"])
+    const [busy, late, early] = foesOf(run)
+    busy.mood = "windup"
+    early.moodSteps = 1000
+    play(run, {}, 5)
+    late.moodSteps = 1000
+    play(run, {}, 5)
+    expect(early.waited).toBeGreaterThan(late.waited)
+    expect(late.waited).toBeGreaterThan(0)
+    const { windups } = watch(run, 200)
+    expect(windups[0].foe).toBe(early)
+    expect(early.waited).toBe(0)
+  })
+
+  it("doesn't wait for a bell, which harms nobody", () => {
+    const run = fight(["dingle", "sloshpot"])
+    const [bell, pot] = foesOf(run)
+    bell.mood = "windup"
+    pot.moodSteps = 1000
+    play(run, {}, 1)
+    expect(pot.mood).toBe("windup")
+  })
+})
