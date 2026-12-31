@@ -2,6 +2,7 @@ import type { Container } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
+import { heroes } from "@/src/sim/heroes"
 import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
@@ -21,6 +22,7 @@ const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
   bounce: "plunge",
   dash: "dash",
   cast: "spell",
+  knack: "spell",
 }
 const FIRST: readonly [Deed, string][] = [
   ["move", "Move"],
@@ -38,19 +40,25 @@ export const createCoach = (): Coach => {
   const hints = createHints(STAGE_WIDTH / 2, 48)
   hints.view.alpha = 0
   const done = new Set<Deed>()
+  /** The heroes whose knack was used already. */
+  const known = new Set<string>()
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats, finds, spell }: Run, isFirst: boolean) => {
+  const wantedFor = ({ stats, heir, finds, spell }: Run, isFirst: boolean) => {
     // The cards say themselves what to press.
     if (finds.offer) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
     const first = isFirst ? FIRST.filter(isNew) : []
     if (first.length > 0) return first
+    // Each hero has another, so it is shown for each.
+    const { knack } = heroes[heir.hero]
+    if (knack && !known.has(heir.hero)) return [["spell", knack] as const]
     const more: [Deed, string][] = []
     if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
-    if (stats.fireflies > 0) more.push(["spell", "Send out fireflies"])
+    if (stats.fireflies > 0 && !knack)
+      more.push(["spell", "Send out fireflies"])
     if (spell) more.push(["conjure", spells[spell.name].name])
     return more.filter(isNew)
   }
@@ -63,6 +71,7 @@ export const createCoach = (): Coach => {
       for (const { type } of run.events) {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
+        if (type === "knack") known.add(run.heir.hero)
       }
       if (run.events.some(isConjuring)) done.add("conjure")
     },

@@ -1,6 +1,7 @@
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { FurnitureName } from "./furniture"
+import type { Harm } from "./heroes/knacks/knack"
 import type { Run } from "./state"
 
 /** Who or what can fell a hero. */
@@ -9,11 +10,19 @@ export type Feller =
   | Readonly<{ type: "piece"; kind: FurnitureName }>
   | Readonly<{ type: "spikes" }>
 
-export const fellerOf = ({ kind, reign }: Foe): Feller => ({
+const fellerOf = ({ kind, reign }: Foe): Feller => ({
   type: "foe",
   kind,
   isChampion: reign !== null,
 })
+
+export const fellerBy = (by: Harm["by"]): Feller | null => {
+  if (by === "other") return null
+  if (by === "spikes") return { type: "spikes" }
+  if ("foe" in by) return fellerOf(by.foe)
+  if ("shot" in by) return by.shot.by ?? null
+  return { type: "piece", kind: by.piece }
+}
 
 /**
  * Remembers of all that was just thrown who threw it, as they may be gone when it

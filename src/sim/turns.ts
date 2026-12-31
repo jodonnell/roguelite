@@ -58,8 +58,10 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
     )
   )
     return false
-  // Whoever has waited longest is next.
-  return !others.some(({ waited }) => waited > foe.waited + 1)
+  // Whoever has waited longest is next, unless something has stopped it.
+  return !others.some(
+    ({ waited, stunSteps }) => stunSteps === 0 && waited > foe.waited + 1,
+  )
 }
 
 /** Whether another has just struck, or is just done, so that this one holds back. */

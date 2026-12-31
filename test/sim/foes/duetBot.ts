@@ -20,7 +20,8 @@ const LOOKS_AHEAD = 46
 const HOLDS = 4
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-const MOST_STEPS = 60 * 260
+/** The witch takes longest: she plants no flowers here, so her fireflies stay in. */
+const MOST_STEPS = 60 * 330
 
 type Plan = Readonly<{
   way: number
@@ -65,7 +66,8 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
 
 const copy = (run: Run): Run => ({
   ...run,
-  hero: { ...run.hero, struck: [...run.hero.struck] },
+  // With all that its knack keeps.
+  hero: structuredClone(run.hero),
   shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at

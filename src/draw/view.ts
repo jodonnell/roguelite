@@ -64,11 +64,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
-  const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
+  const hero = createHeroView(effects.sparks)
   const plate = createPlate()
-  const hud = createHud(hands)
+  const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
   const showCursor = createCursor(app)
@@ -90,6 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     siege,
     stands,
     things,
+    { view: hero.far },
     createLecternsView(),
     trade,
     { view: effects.behind },

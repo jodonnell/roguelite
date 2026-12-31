@@ -42,6 +42,7 @@ const ringing = (way: 1 | -1, color: string): Glass =>
 /** The ghost of a small bell, that keeps others from harm. */
 export const dingle: FoeGlass = {
   scale: 0.53,
+  trick: ["clapper"],
   parts: {
     // It hangs from up here, and swings to and fro.
     bell: { at: [0, -106], late: 0.1, points: Math.PI / 2 },

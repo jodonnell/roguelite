@@ -7,11 +7,13 @@ import {
 } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
-import { type Feller, fellerOf } from "./feller"
+import { fellerBy } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
 import { startMove } from "./hero"
+import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { Run } from "./state"
@@ -62,11 +64,13 @@ export const hurtHero = (
   run: Run,
   damage: number,
   fromX: number,
-  by: Feller | null = null,
+  by: Harm["by"] = "other",
 ): boolean => {
   const { hero, stats } = run
   if (run.ending || hero.safeSteps > 0) return false
   if (stats.dashIsSafe && hero.move === "dash") return false
+  const harm: Harm = { damage, fromX, by }
+  if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
@@ -74,7 +78,9 @@ export const hurtHero = (
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  const isSteady = stats.steadiness > 0 && hero.move === "swing"
+  // The stone that a knack turns is swung as well.
+  const isSwinging = hero.move === "swing" || hero.move === "knack"
+  const isSteady = stats.steadiness > 0 && isSwinging
   const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -88,9 +94,10 @@ export const hurtHero = (
   hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
+  tellHurt(run, harm)
   if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
-    run.felledBy = by
+    run.felledBy = fellerBy(by)
     run.freeze = LAST_FREEZE
   }
   return true
@@ -124,21 +131,44 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   room.lostFoes += count
 }
 
+type HurtOptions = Readonly<{
+  /** If it isn't said, it is nothing that a knack should hear of. */
+  kind?: BlowKind
+  /** How hard it throws the foe back, if not as the weapon does. */
+  push?: number
+}>
+
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
   foe: Foe,
   damage: number,
   direction: Direction,
-  push = run.stats.push,
+  { kind = "find", push = run.stats.push }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
+  const blow: Blow = {
+    foe,
+    kind,
+    damage,
+    direction,
+    push: 1,
+    isMighty: false,
+  }
+  changeBlow(run, blow)
+  land(run, blow, push)
+}
+
+const land = (run: Run, blow: Blow, usualPush: number) => {
+  const { foe, direction, isMighty } = blow
+  const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { weight, gold, isBoss, guards } = kindOf(foe.kind)
-  if (foe.heldSteps === 0 && guards?.(foe, run, direction)) {
+  const isGuarding = !isMighty && foe.heldSteps === 0
+  if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -148,8 +178,9 @@ export const hurtFoe = (
     foe.isWarded = false
     run.freeze = Math.max(run.freeze, WARD_FREEZE)
     run.events.push({ type: "wardBroke", x, y })
-    return
+    if (!isMighty) return
   }
+  const { damage } = blow
   foe.health -= damage
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -159,19 +190,26 @@ export const hurtFoe = (
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
   if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
-    foe.stunSteps = foe.reign ? CHAMPION_STUN : STUN_STEPS
+    // One that is stunned for longer already stays so.
+    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
+    foe.stunSteps = Math.max(foe.stunSteps, steps)
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
+  tellHit(run, blow)
   if (foe.health > 0) return
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
-  heal(run, run.stats.healthPerFoe)
+  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
-    // The swing that felled this one doesn't fell another as well.
-    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    // The blow that felled this one doesn't fell another as well, not even if they
+    // have shared it.
+    for (const lord of lords) {
+      lord.safeSteps = STUN_STEPS
+      lord.health = Math.max(lord.health, 1)
+    }
     if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)
@@ -179,7 +217,8 @@ export const hurtFoe = (
   }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
-  spillGold(run, gold, x, y)
+  tellFelled(run, foe)
+  if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }
@@ -204,7 +243,7 @@ export const touchFoes = (run: Run) => {
     const { touch, steals, isHarmless } = kindOf(foe.kind)
     if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
-    hurtHero(run, touch, foe.x, fellerOf(foe))
+    hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:
     // that gold is for its heirs.
     const isHurt = run.hero.health < health && !run.ending
@@ -216,6 +255,6 @@ export const touchSpikes = (run: Run) => {
   const { hero } = run
   const { left, right } = boxOf(hero)
   if (hasSpikes(run.rooms[run.at].grid, left, right, hero.y - 1)) {
-    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing, { type: "spikes" })
+    hurtHero(run, SPIKES_DAMAGE, hero.x + hero.facing, "spikes")
   }
 }

@@ -49,7 +49,7 @@ const landOn = (piece: Piece, run: Run, book: number) => {
     if (overlaps(box, boxOf(foe))) hurtFoe(run, foe, FOE_DAMAGE, 1)
   }
   if (overlaps(box, boxOf(run.hero)))
-    hurtHero(run, HERO_DAMAGE, box.left, { type: "piece", kind: piece.kind })
+    hurtHero(run, HERO_DAMAGE, box.left, { piece: piece.kind })
 }
 
 /**

@@ -3,7 +3,7 @@ import { lineOf } from "@/src/draw/pages/felledLines"
 import { champions } from "@/src/sim/champions"
 import type { Feller } from "@/src/sim/feller"
 import { type FoeName, foes } from "@/src/sim/foes"
-import { type FurnitureName, furniture } from "@/src/sim/furniture"
+import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 
 const kinds = Object.keys(foes) as FoeName[]
 const all: (Feller | null)[] = [
@@ -14,7 +14,7 @@ const all: (Feller | null)[] = [
       isChampion,
     })),
   ),
-  ...(Object.keys(furniture) as FurnitureName[]).map((kind) => ({
+  ...(Object.keys(allFurniture()) as FurnitureName[]).map((kind) => ({
     type: "piece" as const,
     kind,
   })),

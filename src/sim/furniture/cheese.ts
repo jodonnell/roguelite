@@ -48,7 +48,7 @@ const rollOver = (piece: Piece, run: Run) => {
     hurtFoe(run, foe, FOE_DAMAGE, piece.vx < 0 ? -1 : 1)
   }
   if (overlaps(box, boxOf(run.hero)))
-    hurtHero(run, HERO_DAMAGE, piece.x, { type: "piece", kind: piece.kind })
+    hurtHero(run, HERO_DAMAGE, piece.x, { piece: piece.kind })
 }
 
 const lie = (piece: Piece, run: Run) => {

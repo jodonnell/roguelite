@@ -66,10 +66,7 @@ export const mouseTrap: FurnitureKind = {
           }
         }
         if (isSwept(hero))
-          hurtHero(run, HERO_DAMAGE, hero.x - 1, {
-            type: "piece",
-            kind: piece.kind,
-          })
+          hurtHero(run, HERO_DAMAGE, hero.x - 1, { piece: piece.kind })
         if (piece.steps < SNAP_STEPS) break
         setState(piece, "lies")
         tell(run, piece, "crash", { x: piece.x + BAR * 0.7, y: piece.y })
