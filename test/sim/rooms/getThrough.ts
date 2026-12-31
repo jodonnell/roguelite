@@ -65,6 +65,8 @@ const copy = (run: Run): Run => {
   const room = { ...rest, foes, leaves, ...moved }
   return {
     ...run,
+    // A gallop changes how fast it is.
+    stats: { ...run.stats },
     random,
     step,
     freeze,
