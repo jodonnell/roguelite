@@ -5,14 +5,16 @@ import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
+import { knackLooks } from "./heroes/knacks"
+import type { KnackView } from "./heroes/knacks/look"
+import { paintStreaks } from "./glass/streaks"
+import type { Sparks } from "./sparks/sparks"
 import {
   createFigure,
   drawFigure,
   type HeroGlass,
   picturesOf,
 } from "./heroes/figure"
-import { knackLooks } from "./heroes/knacks"
-import type { KnackView } from "./heroes/knacks/look"
 import { type HeroFigure, INK } from "./look"
 import { weaponLooks } from "./weapons"
 import { createFlying } from "./weapons/flying"
@@ -24,18 +26,20 @@ export const drawHero = (name: HeroName): Container =>
 
 type HeroView = HeroFigure &
   Readonly<{
+    /** What of its knack is seen behind the foes. */
+    far: Container
     /** The gauge of its knack, where it belongs at the health bar. */
     gauge: Container
   }>
 
-type Shown = {
+type Shown = Readonly<{
   run: Run
   weapon: WeaponName | null
   figure: HeroFigure
   knack: KnackView
-}
+}>
 
-const GAUGE_PLACE = { x: 290, y: 126 }
+const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
 const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
@@ -44,7 +48,8 @@ const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
 }
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
-export const createHeroView = (): HeroView => {
+export const createHeroView = (sparks: Sparks): HeroView => {
+  paintStreaks()
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
   }
@@ -56,27 +61,31 @@ export const createHeroView = (): HeroView => {
   )
   const flying = createFlying()
   const view = new Container()
+  const far = new Container()
   const gauge = new Container(GAUGE_PLACE)
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })
   view.addChild(flying.view, moth)
   let shown: Shown | null = null
 
-  /** Each run has a new knack, so that nothing is left of the last. */
+  /** Each run has a new one, so that nothing is left of the last. */
   const showKnack = (run: Run): KnackView => {
     if (shown?.run === run) return shown.knack
     if (shown) {
-      const { behind, before, gauge: old } = shown.knack
-      for (const one of [behind, before, old]) one.destroy({ children: true })
+      const { behind, before, gauge: old, far: farOld } = shown.knack
+      for (const one of [behind, before, old, farOld]) {
+        one?.destroy({ children: true })
+      }
     }
-    const knack = knackLooks[run.heir.hero].create()
+    const knack = knackLooks[run.heir.hero].create(sparks)
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
+    if (knack.far) far.addChild(knack.far)
     gauge.addChild(knack.gauge)
     return knack
   }
 
-  /** Each run and each weapon has a new figure, for the same reason. */
+  /** The figure is a new one for each weapon as well. */
   const show = (run: Run): Shown => {
     const { weapon } = run
     if (shown?.run === run && shown.weapon === weapon) return shown
@@ -84,6 +93,7 @@ export const createHeroView = (): HeroView => {
     shown?.figure.view.destroy({ children: true })
     const knack = showKnack(run)
     const figure = createFigure(glassOf(run), isNew)
+    // Between what of the knack is behind the hero, and what is before it.
     view.addChildAt(figure.view, view.getChildIndex(knack.before))
     shown = { run, weapon, figure, knack }
     return shown
@@ -91,6 +101,7 @@ export const createHeroView = (): HeroView => {
 
   return {
     view,
+    far,
     gauge,
     step(run) {
       const { figure, knack } = show(run)
@@ -101,6 +112,8 @@ export const createHeroView = (): HeroView => {
     draw(run, alpha) {
       const { figure, knack } = show(run)
       figure.draw(run, alpha)
+      // As a paper dart, it is all there is of it.
+      figure.view.visible = !run.conjured.some(({ look }) => look === "dart")
       knack.draw(run, alpha)
       flying.draw(run, alpha)
       const { hero, step } = run

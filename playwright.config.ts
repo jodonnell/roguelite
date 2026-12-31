@@ -1,5 +1,6 @@
 import { defineConfig } from "@playwright/test"
 import { createHash } from "node:crypto"
+import { setPriority } from "node:os"
 
 /**
  * Each copy of the game (each worktree) has a port of its own, so that its
@@ -14,13 +15,22 @@ const ownPort = () => {
 const port = Number(process.env.E2E_PORT ?? ownPort())
 const url = `http://127.0.0.1:${port}`
 
+const isAtGitHub = !!process.env.CI
+// One browser alone can fill several cores without a graphics card. Whatever else runs
+// on the computer goes first: the browser and the server take over how urgent this is.
+if (!isAtGitHub) setPriority(10)
+
 export default defineConfig({
   testDir: "e2e",
-  // One at a time: without a graphics card, drawing the game takes all of a small
-  // computer, and two games at once each run at half their speed or less.
-  workers: 1,
-  forbidOnly: !!process.env.CI,
-  use: { baseURL: url },
+  // Without a graphics card, drawing the game takes more than a core, even as small
+  // as this. With three at once, or two on a page of the usual size, tests run out of
+  // time at GitHub. There, two machines have half of the files each, by the alphabet.
+  // Elsewhere, somebody works at the computer meanwhile.
+  workers: isAtGitHub ? 2 : 1,
+  // It says how long each test took, also at GitHub.
+  reporter: "list",
+  forbidOnly: isAtGitHub,
+  use: { baseURL: url, viewport: { width: 320, height: 180 } },
   webServer: {
     // The built game, as that is what players get. It fails if the port is taken.
     command: `npm run build && npm run preview -- --host 127.0.0.1 --port ${port} --strictPort`,

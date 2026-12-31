@@ -65,10 +65,15 @@ export type Stats = {
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
   speed: number
-  /** Fireflies sent out by one spell, and the steps until the next. */
+  /**
+   * Fireflies sent out by one spell, what each sting takes, and for how many steps
+   * they rest when they are back. The witch's are her knack, and go by a swing.
+   */
   fireflies: number
   fireflyDamage: number
   fireflyRest: number
+  /** How often it can cast a spell that it has found, until it has to fight again. */
+  casts: number
   /** Jumps in the air, on top of the one from the ground. */
   airJumps: number
   /** Dashes before the hero has to land again. */
@@ -81,10 +86,39 @@ export type Stats = {
   healthPerFoe: number
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
+  /** It holds on to walls, slides down them slowly, and hops off them. */
+  clings: boolean
   /** The part of its gold that it drops when it is hit. */
   goldDropped: number
   /** Moths, each of which takes a hit for it. New ones come in every room. */
   moths: number
+  /** How often it hatches again where it would fall. */
+  eggs: number
+  /** The part of its health that it hatches with. */
+  eggHealth: number
+  /** The part that hits lose while it swings, and then they don't stop it either. */
+  steadiness: number
+  /** What each hit on it takes from the foes around it, as a part of its damage. */
+  answer: number
+  /** What a dash takes from all it goes through, as a part of the damage. */
+  dashDamage: number
+  /** How many flames a plunge that lands leaves on each side. */
+  flames: number
+  /**
+   * What is left of the damage of every third swing as it flies on, and for how
+   * many steps it does.
+   */
+  charm: number
+
+  charmSteps: number
+  /** How many fireflies get out by themselves, now and then as it swings. */
+  strays: number
+  /** To how many more foes a firefly flies on after the first. */
+  helpings: number
+  /** How much harder it hits after it has stood still for a moment. */
+  patience: number
+  /** How much harder it hits a foe from behind, which then spills some gold. */
+  backstab: number
 }
 
 /** What a weapon does that is swung as a sword is. */
@@ -125,12 +159,26 @@ export const PLAIN_STATS = {
   fireflies: 0,
   fireflyDamage: 0,
   fireflyRest: 0,
+  casts: 1,
   airJumps: 0,
-  dashes: 0,
+  dashes: 1,
   dashIsSafe: false,
   slamReach: 0,
   healthPerFoe: 0,
   floatSpeed: null,
+  clings: false,
   goldDropped: 0,
   moths: 0,
+  eggs: 0,
+  eggHealth: 0,
+  steadiness: 0,
+  answer: 0,
+  dashDamage: 0,
+  flames: 0,
+  charm: 0,
+  charmSteps: 0,
+  strays: 0,
+  helpings: 0,
+  patience: 0,
+  backstab: 0,
 } satisfies Partial<Stats>

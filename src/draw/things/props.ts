@@ -1,5 +1,6 @@
 import type { PropName } from "@/src/sim/props"
 import type { Glass } from "../glass/paintPart"
+import { ellipse } from "../glass/shapes"
 import { box } from "./shapes"
 
 const CREAM = ["#ffeecb", "#ffe2ae"]
@@ -81,6 +82,60 @@ const chest: Glass = [
   },
 ]
 
+/** What waits at the end of the waves: a strongbox that can't hold all of it. */
+const hoard: Glass = [
+  // Coins that lie about before it is even open.
+  ...[-62, 58, -48, 66].map((x, i): Glass[number] => ({
+    points: ellipse(x, -7 - (i > 1 ? 5 : 0), 13, 8, 18),
+    colors: i % 2 ? GOLD : ["#ffe07a", "#ffcf4a"],
+    light: 1.25,
+    outer: 4,
+  })),
+  {
+    points: [-50, -46, 50, -46, 57, -1, -57, -1],
+    colors: ["#7a4fd0", "#8d62e4", "#6a42bc"],
+    isSharp: true,
+    light: 1,
+    outer: 5,
+    cut: (x) => Math.floor((x + 57) / 19),
+  },
+  // Gold swells out under the lid.
+  {
+    points: [
+      -50, -44, -44, -56, -30, -53, -18, -62, -2, -56, 14, -63, 28, -54, 42,
+      -58, 50, -44,
+    ],
+    colors: ["#ffe07a", "#ffcf4a", "#ffb93a"],
+    light: 1.55,
+    outer: 4,
+    inner: 2.4,
+    cut: (x, y) => Math.floor((x + 50) / 13) + (y < -52 ? 1 : 0),
+  },
+  {
+    points: [-55, -60, -44, -86, -20, -98, 20, -98, 44, -86, 55, -60, 0, -76],
+    colors: ["#9a70f0", "#8d62e4", "#a981ff"],
+    light: 1.05,
+    outer: 5,
+    cut: (x) => Math.floor((x + 55) / 22),
+  },
+  ...[-34, 34].map((x): Glass[number] => ({
+    points: box(x - 6, -46, 12, 45),
+    colors: GOLD,
+    isSharp: true,
+    light: 1.15,
+    outer: 4,
+    cut: (_, y) => Math.floor(y / 16),
+  })),
+  {
+    points: ellipse(0, -30, 15, 17, 6),
+    colors: ["#7af0dc", "#aef8ea", "#5ad8d0"],
+    isSharp: true,
+    light: 1.6,
+    outer: 5,
+    cut: (x, y) => (x < 0 ? 0 : 1) + (y < -30 ? 1 : 0),
+  },
+]
+
 /** What each prop may look like. Which of them it is goes by its number. */
 export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
   jar: [
@@ -89,4 +144,47 @@ export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
     jar(["#ffb24a", "#f5a03c"], ["#ff8a5c", "#ffd9a0"]),
   ],
   chest: [chest],
+  hoard: [hoard],
+}
+
+type Pane = readonly [x: number, y: number, width: number, height: number]
+
+/** Where the panes of each prop are, to break it along its lead. */
+export const propPanes: Readonly<Record<PropName, readonly Pane[]>> = {
+  jar: [
+    [-22, -69, 44, 15],
+    [-31, -57, 23, 25],
+    [-9, -57, 20, 25],
+    [10, -57, 21, 25],
+    [-32, -34, 18, 17],
+    [-15, -34, 30, 17],
+    [14, -34, 18, 17],
+    [-31, -20, 23, 21],
+    [-9, -20, 20, 21],
+    [10, -20, 21, 21],
+  ],
+  chest: [
+    [-47, -71, 26, 33],
+    [-23, -72, 24, 33],
+    [0, -72, 24, 33],
+    [22, -71, 26, 33],
+    [-48, -42, 38, 13],
+    [10, -42, 38, 13],
+    [-13, -48, 26, 31],
+    [-45, -32, 25, 33],
+    [-22, -20, 22, 21],
+    [0, -20, 22, 21],
+    [21, -32, 25, 33],
+  ],
+  hoard: [
+    [-55, -98, 38, 38],
+    [-18, -98, 36, 26],
+    [17, -98, 38, 38],
+    [-50, -63, 34, 19],
+    [-16, -63, 32, 19],
+    [16, -63, 34, 19],
+    [-57, -46, 40, 46],
+    [-16, -48, 32, 36],
+    [17, -46, 40, 46],
+  ],
 }

@@ -190,7 +190,7 @@ describe("the horseshoes", () => {
   it("are at least one in every new room", () => {
     const run = runWith(EMPTY)
     knackOf(run).shoes = 0
-    enterRoom(run, run.castle.boss, "left")
+    enterRoom(run, run.castle.boss, 0)
     expect(knackOf(run).shoes).toBe(1)
   })
 })

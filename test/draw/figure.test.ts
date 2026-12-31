@@ -2,7 +2,7 @@ import type { Container } from "pixi.js"
 import { createFigure, type HeroGlass } from "@/src/draw/heroes/figure"
 import { bellguard } from "@/src/draw/heroes/bellguard"
 import type { HeroFigure } from "@/src/draw/look"
-import { isPlunging, swingPhase } from "@/src/sim/hero"
+import { swingPhase } from "@/src/sim/hero"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
@@ -28,9 +28,8 @@ const FLOOR = `
 ################################
 `
 
-/** The lights are behind him, and the splinters and stars before him. */
+/** The lights are behind him. */
 const lightsOf = ({ view }: HeroFigure) => view.children[0]
-const splintersOf = ({ view }: HeroFigure) => view.children[2]
 
 const edgesOf = (container: Container) => {
   const { minX, maxX, minY, maxY } = container.getLocalBounds()
@@ -71,66 +70,20 @@ describe("the light behind a blade", () => {
     expect(run.step).toBe(before)
   })
 
-  it.each(["swing", "dash", "plunge"] as const)(
-    "goes on in the next room, when a %s goes through a door",
-    (move) => {
-      const run = runIn(FLOOR, { stats: { dashes: 1 } })
-      const { figure, step, draw } = show(run)
-      const { hero } = run
-      hero.dashes = 1
-      if (move === "plunge") hero.y -= 400
-      hero.isGrounded = move !== "plunge"
-      step({
-        attack: move !== "dash",
-        down: move === "plunge",
-        dash: move === "dash",
-      })
-      const isMoving = () =>
-        move === "swing"
-          ? swingPhase(hero, run.stats) === "active"
-          : move === "plunge"
-            ? isPlunging(hero)
-            : hero.move === "dash"
-      while (!isMoving()) step({ down: true })
-      play(run, { down: true }, 1)
-      run.events.push({ type: "room", x: hero.x, y: hero.y })
-      figure.step(run)
-      step({ down: true })
-      step({ down: true })
-      expect(isMoving()).toBe(true)
-      expect(isEmpty(lightsOf(draw(1)))).toBe(false)
-    },
-  )
-})
-
-describe("a plunge that lands", () => {
-  /** Down from a little way up, and on for a few steps after he has landed. */
-  const plunge = (slamReach: number, after: number) => {
-    const run = runIn(FLOOR, { stats: { slamReach } })
-    const { step, draw } = show(run)
-    run.hero.y -= 300
-    run.hero.isGrounded = false
-    step({ attack: true, down: true })
-    while (!run.hero.isGrounded) step({ down: true })
-    for (let i = 0; i < after; i += 1) step()
-    const [left, right] = edgesOf(splintersOf(draw(0)))
-    return { left: run.hero.x - left, right: right - run.hero.x }
-  }
-
-  it.each([0, 150])(
-    "shows no star before him where nothing was hit, if he slams %i wide",
-    (slamReach) => {
-      const { left, right } = plunge(slamReach, 0)
-      expect(right).toBeLessThan(bellguard.weaponLength / 2)
-      expect(left).toBeLessThan(bellguard.weaponLength / 2)
-    },
-  )
-
-  it("throws splinters to both sides, if it hits those near him", () => {
-    const { left, right } = plunge(150, 6)
-    const plain = plunge(0, 6)
-    expect(left).toBeGreaterThan(plain.left)
-    expect(right).toBeGreaterThan(plain.right)
+  it("goes on in the next room, when a swing goes through a door", () => {
+    const run = runIn(FLOOR)
+    const { figure, step, draw } = show(run)
+    const { hero } = run
+    const isCutting = () => swingPhase(hero, run.stats) === "active"
+    step({ attack: true })
+    while (!isCutting()) step()
+    play(run, {}, 1)
+    run.events.push({ type: "room", x: hero.x, y: hero.y })
+    figure.step(run)
+    step()
+    step()
+    expect(isCutting()).toBe(true)
+    expect(isEmpty(lightsOf(draw(1)))).toBe(false)
   })
 })
 

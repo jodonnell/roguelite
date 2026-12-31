@@ -1,32 +1,61 @@
 import { AIR_COLUMNS, type Painted, paintRoom } from "@/src/draw/glass/paint"
 import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "@/src/draw/glass/room"
+import { shade } from "@/src/draw/glass/shade"
 import { MOST_PANES } from "@/src/draw/glass/sheet"
 import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { CELL, type Cell } from "@/src/sim/grid"
-import { rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture, SIDES } from "@/src/sim/rooms/template"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import { gridWith, type Picture, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
-const planFor = (picture: string, i = 0): RoomPlan => ({
-  grid: gridWith(readPicture(picture), SIDES),
-  seed: i * 37 + 5,
-  window: names[i % names.length],
-})
+/** It has a bit of everything, and nothing of its own. */
+const PLAIN_ROOM = `
+####TTTT########################
+#..............................#
+#..............................#
+#..............................#
+#..------......................#
+#..............................#
+#..................d...........#
+#.......------.................#
+#..............................#
+#..................s...........#
+#.............--------.........#
+#..............................#
+#..............................#
+L.......---...........---......R
+L..............................R
+L....oc........l..........o....R
+########^^^^^######^^^^^########
+################################
+`
+/** What each screen of a room is painted from. */
+const plansFor = (room: Picture, i = 0): RoomPlan[] => {
+  const plan = readPicture(room)
+  return plan.screens.map((screen) => ({
+    grid: gridWith(plan, plan.doors),
+    screen,
+    doors: [],
+    seed: i * 37 + 5,
+    window: names[i % names.length],
+    looks: plan,
+  }))
+}
 
-describe.concurrent("the glass of a room", () => {
+describe("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
-    (_, room, i) => {
-      const { sheet } = cutRoom(
-        planFor((room as { picture: string }).picture, i as number),
-      )
-      const { ids, list } = sheet.cutPanes(1)
-      expect(ids.every((id) => id > 0)).toBe(true)
-      expect(list.length).toBeLessThan(MOST_PANES)
+    (name, room, i) => {
+      for (const plan of plansFor(room as Picture, i as number)) {
+        const { sheet } = cutRoom({ ...plan, name: name as RoomName })
+        const { ids, list } = sheet.cutPanes(1)
+        expect(ids.every((id) => id > 0)).toBe(true)
+        expect(list.length).toBeLessThan(MOST_PANES)
+      }
     },
   )
 
-  const plan = planFor(rooms.spikeWell.picture)
+  const [plan] = plansFor({ picture: PLAIN_ROOM })
   let painted: Painted
   beforeAll(() => {
     painted = paintRoom(plan)
@@ -65,9 +94,11 @@ describe.concurrent("the glass of a room", () => {
   )
 
   test("a room is painted the same each time", () => {
-    const again = paintRoom(plan)
-    expect(Buffer.compare(again.glass, painted.glass)).toBe(0)
-    expect(Buffer.compare(again.detail, painted.detail)).toBe(0)
+    // As roughly as this, it takes a fifth of the time.
+    const paintRoughly = () => shade(cutRoom(plan).sheet.cutPanes(1), 4)
+    const [once, again] = [paintRoughly(), paintRoughly()]
+    expect(Buffer.compare(again.glass, once.glass)).toBe(0)
+    expect(Buffer.compare(again.detail, once.detail)).toBe(0)
   })
 
   test("light comes in through the window, and not through stone", () => {

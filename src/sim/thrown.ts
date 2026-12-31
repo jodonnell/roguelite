@@ -1,7 +1,8 @@
 import { type Body, boxOf, createBody, holdStill } from "./body"
-import { CELL, cellAt } from "./grid"
+import { isStoneAt } from "./grid"
 import type { Run } from "./state"
 import { cutShots } from "./stepShots"
+import { callBack } from "./callBack"
 import { hitIn } from "./hits"
 
 /** A weapon that has left the hand, and comes back to it. */
@@ -39,15 +40,6 @@ export const throwWeapon = ({ hero, stats }: Run) => {
   }
 }
 
-/** Makes it turn round, wherever it is. It can hit all again on its way. */
-export const callBack = (thrown: Thrown) => {
-  if (thrown.isReturning) return
-  thrown.isReturning = true
-  thrown.struck = []
-  thrown.vx = 0
-  thrown.vy = 0
-}
-
 const flyOut = (run: Run, thrown: Thrown) => {
   const left = OUT_STEPS - thrown.age
   if (left <= 0) {
@@ -62,10 +54,7 @@ const flyOut = (run: Run, thrown: Thrown) => {
   thrown.vy *= slower
   const { grid } = run.rooms[run.at]
   const front = thrown.x + (Math.sign(thrown.vx) * SIZE) / 2
-  const [column, row] = [front, thrown.y - SIZE / 2].map((at) =>
-    Math.floor(at / CELL),
-  )
-  if (cellAt(grid, column, row) === "solid") callBack(thrown)
+  if (isStoneAt(grid, front, thrown.y - SIZE / 2)) callBack(thrown)
 }
 
 /** Flies to the hero, through everything. Tells whether it is there. */
@@ -95,7 +84,7 @@ export const stepThrown = (run: Run) => {
   const damage = stats.damage * (thrown.isReturning ? HUNGER : 1)
   const way = thrown.vx < 0 ? -1 : 1
   hitIn(run, box, () => damage, {
-    kind: "swing",
+    kind: "throw",
     struck: thrown.struck,
     wayTo: () => way,
   })

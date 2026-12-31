@@ -1,5 +1,5 @@
 import { Graphics, type PointData } from "pixi.js"
-import { cellAt, CELL, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { INK } from "../look"
 
 type Throw = Readonly<{
@@ -138,12 +138,8 @@ export const createShards = (): Shards => {
         shard.vx *= 0.97
         shard.vy = shard.vy * 0.985 + shard.gravity
         shard.angle += shard.spin
-        const below = cellAt(
-          grid,
-          Math.floor(shard.x / CELL),
-          Math.floor((shard.y + shard.vy) / CELL),
-        )
-        if (below === "solid" && shard.vy > 0) {
+        const isDown = isStoneAt(grid, shard.x, shard.y + shard.vy)
+        if (isDown && shard.vy > 0) {
           shard.vy *= -0.42
           shard.vx *= 0.6
           shard.spin *= -0.6

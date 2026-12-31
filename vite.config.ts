@@ -1,5 +1,12 @@
 import { defineConfig } from "vitest/config"
+import { availableParallelism } from "node:os"
 import { fileURLToPath, URL } from "node:url"
+
+/**
+ * Leaves half of the cores free. One less than half, as what hands out the files and
+ * cleans up after them needs some of a core too.
+ */
+const HALF_OR_LESS = Math.max(2, Math.floor(availableParallelism() / 2) - 1)
 
 export default defineConfig({
   base: "./",
@@ -9,8 +16,29 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["test/**/*.test.ts"],
-    environment: "node",
     globals: true,
+    environment: "node",
+    // At GitHub nobody else needs the computer. Elsewhere somebody works at it.
+    maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "sim",
+          include: ["test/sim/**/*.test.ts"],
+          // The rules keep nothing between calls, so their files can share a
+          // process. To start one for each takes longer than most of them run.
+          isolate: false,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "rest",
+          include: ["test/**/*.test.ts"],
+          exclude: ["test/sim/**"],
+        },
+      },
+    ],
   },
 })

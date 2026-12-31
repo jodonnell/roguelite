@@ -1,6 +1,12 @@
-import { Graphics, type PointData } from "pixi.js"
+import {
+  CanvasSource,
+  Container,
+  Mesh,
+  MeshGeometry,
+  type PointData,
+  Texture,
+} from "pixi.js"
 import { mix } from "../between"
-import { INK } from "../look"
 
 /** One line across a streak: at a blade, from its tip to its hilt. */
 type Edge = Readonly<{ outer: PointData; inner: PointData }>
@@ -14,13 +20,12 @@ export type StreakLook = Readonly<{
 }>
 
 type Streaks = Readonly<{
-  view: Graphics
+  view: Container
   /** The next edges go into a new streak. */
   begin: (look: StreakLook) => void
   /** The streak goes on to here. */
   add: (edge: Edge) => void
-  /** One step. Calls back for each pane that comes loose. */
-  step: (onLoose: (place: PointData, color: string) => void) => void
+  step: () => void
   /** What came in the last step is seen as far as it has got by now. */
   draw: (alpha: number) => void
   clear: () => void
@@ -33,116 +38,176 @@ type Streak = {
   fresh: number
   /** Steps since the last edge came. */
   age: number
-  /** How many edges have gone from its start. */
-  gone: number
+  mesh: Ribbon
 }
 
-/** A pane goes from one edge to the next but one, and has lead around it. */
+/** A pane goes from one edge to the next but one. */
 const EDGES_PER_PANE = 2
-/** It hangs whole for a moment, and then comes apart from its start. */
+/** It hangs whole for a moment, and then runs after the blade and thins out. */
 const HOLD_STEPS = 2
-const LEAVING_STEPS = 6
+const LEAVING_STEPS = 7
+const LONGEST = HOLD_STEPS + LEAVING_STEPS
+/** More than any swing leaves. */
+const MOST_EDGES = 64
+
+/** The strip that all streaks are cut from: so many panes, side by side. */
+const PANES = 4
+const PANE = 64
+/** The glow around the glass, as a part of how high the strip is. */
+const MARGIN = 0.2
+const LEAD = "#0d0817"
 
 const between = (a: PointData, b: PointData, part: number) => ({
   x: mix(a.x, b.x, part),
   y: mix(a.y, b.y, part),
 })
 
-/** The first glow is wide, and the next lies in it. */
-const GLOWS = [26, 13]
+let strip: Texture | null = null
 
-/** Round the part of these edges between two shares of the way inside. */
-const outlineOf = (edges: readonly Edge[], from: number, to: number) => [
-  ...edges.map(({ outer, inner }) => between(outer, inner, from)),
-  ...edges.map(({ outer, inner }) => between(outer, inner, to)).reverse(),
-]
+/** Paints the glass of all streaks, once. Without it they are plain. */
+export const paintStreaks = () => {
+  if (strip) return
+  const canvas = document.createElement("canvas")
+  canvas.width = PANES * PANE
+  canvas.height = 128
+  const context = canvas.getContext("2d")
+  if (!context) return
+  const high = canvas.height
+  const top = high * MARGIN
+  const deep = high - top * 2
+  const glow = context.createLinearGradient(0, 0, 0, high)
+  glow.addColorStop(0, "rgba(255, 255, 255, 0)")
+  glow.addColorStop(MARGIN, "rgba(255, 255, 255, 0.36)")
+  glow.addColorStop(1 - MARGIN, "rgba(255, 255, 255, 0.2)")
+  glow.addColorStop(1, "rgba(255, 255, 255, 0)")
+  context.fillStyle = glow
+  context.fillRect(0, 0, canvas.width, high)
+  for (let pane = 0; pane < PANES; pane += 1) {
+    const left = pane * PANE
+    const seen = [0.96, 0.84, 1, 0.9][pane]
+    // Clearer towards the hilt: whoever stands behind it has to be seen.
+    const glass = context.createLinearGradient(0, top, 0, top + deep)
+    glass.addColorStop(0, `rgba(255, 255, 255, ${seen})`)
+    glass.addColorStop(0.45, `rgba(255, 255, 255, ${seen * 0.8})`)
+    glass.addColorStop(1, `rgba(236, 234, 248, ${seen * 0.3})`)
+    context.clearRect(left, top, PANE, deep)
+    context.fillStyle = glass
+    context.fillRect(left, top, PANE, deep)
+    // One edge of each pane catches the light.
+    context.fillStyle = "rgba(255, 255, 255, 0.7)"
+    context.fillRect(left + 9, top + 14, 5, deep - 34)
+  }
+  context.fillStyle = LEAD
+  for (let pane = 0; pane <= PANES; pane += 1) {
+    context.fillRect(pane * PANE - 3.5, top, 7, deep)
+  }
+  context.fillRect(0, top - 2, canvas.width, 8)
+  context.fillRect(0, top + deep - 6, canvas.width, 8)
+  strip = new Texture({
+    source: new CanvasSource({
+      resource: canvas,
+      addressModeU: "repeat",
+      autoGenerateMipmaps: true,
+    }),
+  })
+}
 
-/** Panes of light that whatever is fast leaves behind. */
+const createRibbon = () => {
+  const positions = new Float32Array(MOST_EDGES * 4)
+  const uvs = new Float32Array(MOST_EDGES * 4)
+  const indices = new Uint32Array((MOST_EDGES - 1) * 6)
+  for (let i = 0; i < MOST_EDGES; i += 1) {
+    const along = i / EDGES_PER_PANE / PANES
+    uvs.set([along, 0, along, 1], i * 4)
+    if (i === MOST_EDGES - 1) break
+    const at = i * 2
+    indices.set([at, at + 1, at + 2, at + 1, at + 3, at + 2], i * 6)
+  }
+  const geometry = new MeshGeometry({ positions, uvs, indices })
+  const view = new Mesh({ geometry, texture: strip ?? Texture.WHITE })
+  view.visible = false
+  return { view, geometry, positions }
+}
+type Ribbon = ReturnType<typeof createRibbon>
+
+/** Panes of light that a blade leaves behind. */
 export const createStreaks = (): Streaks => {
-  const view = new Graphics()
+  const spare = [createRibbon(), createRibbon(), createRibbon()]
+  const view = new Container({ children: spare.map((ribbon) => ribbon.view) })
   let streaks: Streak[] = []
 
-  const shapeOf = ({ look, edges, age }: Streak) => {
-    const thin = 1 - 0.5 * Math.min(1, age / (HOLD_STEPS + LEAVING_STEPS))
-    return edges.map(({ outer, inner }, i) => {
-      const part = i / Math.max(1, edges.length - 1)
-      const wide = look.width * part ** 0.7 * thin
-      return {
-        outer: between(outer, inner, look.taper * (1 - wide)),
-        inner: between(outer, inner, look.taper * (1 - wide) + wide),
-      }
-    })
+  const rest = (ribbon: Ribbon) => {
+    ribbon.view.visible = false
+    spare.push(ribbon)
   }
 
-  const drawStreak = (streak: Streak, alpha: number) => {
-    const { colors } = streak.look
-    const coming = Math.floor(streak.fresh * (1 - alpha))
-    const seen = shapeOf(streak).slice(0, streak.edges.length - coming)
-    const left = seen.slice(streak.gone)
-    if (left.length < 2) return
-    for (const width of GLOWS) {
-      view
-        .poly(outlineOf(left, 0, 1))
-        .stroke({ color: colors[0], width, alpha: 0.14, join: "round" })
+  const drawStreak = (
+    { look, edges, fresh, age, mesh }: Streak,
+    alpha: number,
+  ) => {
+    const { positions, geometry } = mesh
+    const now = age === 0 ? 0 : age - 1 + alpha
+    const leaving = Math.max(0, Math.min(1, (now - HOLD_STEPS) / LEAVING_STEPS))
+    const last = edges.length - 1 - Math.floor(fresh * (1 - alpha))
+    // Its start runs after its end, and all of it thins out.
+    const gone = leaving ** 1.4 * last
+    mesh.view.visible = last - gone > 0.5
+    if (!mesh.view.visible) return
+    for (let i = 0; i < MOST_EDGES; i += 1) {
+      const at = Math.max(gone, Math.min(last, i))
+      const { outer, inner } = edges[Math.round(at)]
+      const part = (at - gone) / Math.max(1, last - gone)
+      const wide = look.width * part ** 0.7 * (1 - 0.65 * leaving)
+      const from = look.taper * (1 - wide)
+      const more = (wide * MARGIN) / (1 - 2 * MARGIN)
+      const a = between(outer, inner, from - more)
+      const b = between(outer, inner, from + wide + more)
+      const to = i * 4
+      positions[to] = a.x
+      positions[to + 1] = a.y
+      positions[to + 2] = b.x
+      positions[to + 3] = b.y
     }
-    const panes: Edge[][] = []
-    for (let i = 0; i < left.length - 1; i += EDGES_PER_PANE) {
-      panes.push(left.slice(i, i + EDGES_PER_PANE + 1))
-    }
-    panes.forEach((pane, i) => {
-      const color = colors[(i + streak.gone / EDGES_PER_PANE) % colors.length]
-      view.poly(outlineOf(pane, 0, 1)).fill(color)
-      // Light gathers in the middle of a pane.
-      view
-        .poly(outlineOf(pane, 0.28, 0.6))
-        .fill({ color: "#ffffff", alpha: 0.4 })
-    })
-    // The lead goes last, over the light of the panes on both sides.
-    for (const pane of panes) {
-      view
-        .poly(outlineOf(pane, 0, 1))
-        .stroke({ color: INK, width: 3.5, join: "round" })
-    }
+    geometry.attributes.aPosition.buffer.update()
   }
 
   return {
     view,
     begin(look) {
-      streaks.push({ look, edges: [], fresh: 0, age: 0, gone: 0 })
+      let mesh = spare.pop()
+      if (!mesh) {
+        const oldest = streaks.shift()
+        mesh = oldest?.mesh ?? createRibbon()
+      }
+      mesh.view.tint = look.colors[0]
+      streaks.push({ look, edges: [], fresh: 0, age: 0, mesh })
     },
     add(edge) {
       const streak = streaks.at(-1)
-      if (!streak) return
+      if (!streak || streak.edges.length === MOST_EDGES) return
       streak.edges.push(edge)
       streak.fresh += 1
       streak.age = 0
     },
-    step(onLoose) {
+    step() {
       for (const streak of streaks) {
-        const { edges, look, age } = streak
         streak.age += 1
         streak.fresh = 0
-        if (age < HOLD_STEPS) continue
-        const panes = Math.ceil(edges.length / EDGES_PER_PANE / LEAVING_STEPS)
-        for (let i = 0; i < panes && streak.gone < edges.length; i += 1) {
-          const { outer, inner } = edges[streak.gone]
-          const color =
-            look.colors[(streak.gone / EDGES_PER_PANE) % look.colors.length]
-          onLoose(between(outer, inner, look.taper || 0.15), color)
-          streak.gone += EDGES_PER_PANE
-        }
       }
-      streaks = streaks.filter(
-        ({ edges, gone, age }) => age <= HOLD_STEPS || gone < edges.length - 1,
-      )
+      streaks = streaks.filter(({ age, mesh }) => {
+        if (age <= LONGEST) return true
+        rest(mesh)
+        return false
+      })
     },
     draw(alpha) {
-      view.clear()
-      for (const streak of streaks) drawStreak(streak, alpha)
+      for (const streak of streaks) {
+        if (streak.edges.length > 1) drawStreak(streak, alpha)
+      }
     },
     clear() {
+      for (const { mesh } of streaks) rest(mesh)
       streaks = []
-      view.clear()
     },
   }
 }

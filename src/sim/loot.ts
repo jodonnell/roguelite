@@ -28,6 +28,7 @@ const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
 
+/** Has something fly out, with its middle at this place. */
 const spill = (
   run: Run,
   { look, value }: Pick<Loot, "look" | "value">,
@@ -36,7 +37,7 @@ const spill = (
 ) => {
   const size = look === "coin" ? COIN_SIZE : CAKE_SIZE
   run.rooms[run.at].loot.push({
-    ...createBody(x, y, size, size),
+    ...createBody(x, y + size / 2, size, size),
     vx: draw(run, 13) - 6,
     vy: -8 - draw(run, 8),
     look,
@@ -58,18 +59,19 @@ export const scatterGold = (run: Run, total: number, x: number, y: number) => {
 
 /**
  * Spills what a foe or a jar has in it, or as much of it as this hero finds. There
- * is more of it the further the room is from the start.
+ * is more of it the further the room is from the start. Tells how much it was.
  */
-export const spillGold = (run: Run, gold: number, x: number, y: number) =>
-  scatterGold(
-    run,
-    Math.max(
-      1,
-      Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches),
-    ),
-    x,
-    y,
-  )
+export const spillGold = (
+  run: Run,
+  gold: number,
+  x: number,
+  y: number,
+): number => {
+  const { riches } = run.rooms[run.at]
+  const total = Math.max(1, Math.round(gold * run.stats.goldShare * riches))
+  scatterGold(run, total, x, y)
+  return total
+}
 
 /** Spills a part of the gold that the hero has on it. */
 export const dropGold = (run: Run, part: number) => {
@@ -79,9 +81,8 @@ export const dropGold = (run: Run, part: number) => {
   scatterGold(run, dropped, hero.x, hero.y - hero.height / 2)
 }
 
-/** The middle of it is there at first, so that it is in no shelf over a jar. */
 export const spillCake = (run: Run, x: number, y: number) =>
-  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y + CAKE_SIZE / 2)
+  spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
   const { hero, stats } = run
@@ -90,9 +91,16 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   run.events.push({ type: look, x, y, value })
 }
 
-/** Keeps loot from rolling out of an open door. */
+/** Keeps loot from rolling or falling out of an open door. */
 const keepInside = (loot: Loot, grid: Grid) => {
+  loot.y = Math.min(loot.y, grid.length * CELL)
   const half = loot.width / 2
+  const lowest = grid.length * CELL
+  if (loot.y > lowest) {
+    loot.y = lowest
+    loot.vy = 0
+    loot.isGrounded = true
+  }
   const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
   if (x === loot.x) return
   loot.x = x
@@ -128,7 +136,13 @@ export const stepLoot = (run: Run) => {
     }
     // When the run is won, all of it comes by itself.
     const isNear = distance < TAKEN_WITHIN || run.ending === "won"
-    if (loot.age > TAKEN_FROM_AGE && isNear && run.ending !== "fallen") {
+    // It hangs in a door in the floor, where nobody could get it.
+    const isLost = loot.y === room.grid.length * CELL
+    if (
+      loot.age > TAKEN_FROM_AGE &&
+      (isNear || isLost) &&
+      run.ending !== "fallen"
+    ) {
       loot.isTaken = true
     }
   }

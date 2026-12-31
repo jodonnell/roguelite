@@ -10,8 +10,6 @@ import type { Run } from "@/src/sim/state"
 import { placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { createStreaks, type StreakLook } from "../../glass/streaks"
 import { INK } from "../../look"
 import { createSpring } from "../../spring"
@@ -96,10 +94,8 @@ const drawWave = (
 
 export const warhorse: KnackLook = {
   pictures: [SHOE, NO_SHOE],
-  create() {
+  create(sparks) {
     const trails = TRAILS.map((place) => ({ place, streaks: createStreaks() }))
-    const shards = createShards()
-    const rings = createRings()
     const wave = new Graphics()
     const gauge = new Container()
     const shoes = Array.from({ length: MOST_SHOES }, (_, i) => {
@@ -130,9 +126,7 @@ export const warhorse: KnackLook = {
       const { hero } = run
       for (const event of run.events) {
         if (event.type === "room") {
-          shards.clear()
           for (const { streaks } of trails) streaks.clear()
-          rings.clear()
           trail = null
         }
         if (event.type !== "knack") continue
@@ -140,22 +134,26 @@ export const warhorse: KnackLook = {
         const back = -hero.facing
         switch (event.what) {
           case "gallop":
-            shards.burst(feet, {
+            sparks.burst(feet, {
               count: 14,
               colors: DUST,
               vx: back * 9,
               vy: -6,
               speed: 6,
             })
-            rings.ring({ x: hero.x, y: hero.y - 60 }, 95, [CREAM, PALE, COBALT])
+            sparks.ring({ x: hero.x, y: hero.y - 60 }, 95, [
+              CREAM,
+              PALE,
+              COBALT,
+            ])
             break
           case "fullTilt":
-            rings.ring({ x: hero.x, y: hero.y - 60 }, 170, [GOLD, "#ffffff"])
-            rings.glow({ x: hero.x, y: hero.y - 60 }, 190, GOLD)
+            sparks.ring({ x: hero.x, y: hero.y - 60 }, 170, [GOLD, "#ffffff"])
+            sparks.glow({ x: hero.x, y: hero.y - 60 }, 190, GOLD)
             break
           case "rear":
           case "wheel":
-            shards.burst(feet, {
+            sparks.burst(feet, {
               count: 12,
               colors: [...DUST, GOLD],
               vx: event.what === "wheel" ? back * -11 : 0,
@@ -164,14 +162,14 @@ export const warhorse: KnackLook = {
             })
             break
           case "stumble":
-            shards.star(
+            sparks.crack(
               {
                 x: hero.x + hero.facing * run.stats.reach * 0.6,
                 y: hero.y - 60,
               },
-              80,
+              { reach: 80, colors: [CREAM, "#ffffff"] },
             )
-            shards.burst(feet, { count: 16, colors: DUST, vy: -7, speed: 9 })
+            sparks.burst(feet, { count: 16, colors: DUST, vy: -7, speed: 9 })
             break
           case "noShoe":
             shaking = 12
@@ -208,7 +206,7 @@ export const warhorse: KnackLook = {
       const ready = isFast ? 1 : state.runUp / RUN_UP_STEPS
       if (hero.isGrounded && ready > 0.25 && covered > HOOF_EVERY) {
         covered = 0
-        shards.burst(
+        sparks.burst(
           { x: hero.x - hero.facing * 20, y: hero.y - 4 },
           {
             count: Math.ceil(ready * 4),
@@ -221,24 +219,15 @@ export const warhorse: KnackLook = {
         )
       }
       for (const { streaks } of trails) {
-        streaks.step((place, color) =>
-          shards.burst(place, {
-            count: 1,
-            colors: [color],
-            speed: 3,
-            size: 11,
-          }),
-        )
+        streaks.step()
       }
-      shards.step(run.rooms[run.at].grid)
-      rings.step()
     }
 
     return {
       behind: new Container({
-        children: [...trails.map(({ streaks }) => streaks.view), rings.view],
+        children: trails.map(({ streaks }) => streaks.view),
       }),
-      before: new Container({ children: [wave, shards.view] }),
+      before: new Container({ children: [wave] }),
       gauge,
       step(run) {
         const state = run.hero.knack
@@ -269,8 +258,6 @@ export const warhorse: KnackLook = {
           drawWave(wave, stats.reach, colors, now, time)
         }
         for (const { streaks } of trails) streaks.draw(isStill ? 1 : alpha)
-        shards.draw(run.freeze > 0 ? 0 : alpha)
-        rings.draw(isStill ? 1 : alpha)
         gauge.x = Math.sin(shaking * 1.7) * shaking * 0.4
         shoes.forEach(({ view, shoe, spring }, i) => {
           shoe.visible = i < left

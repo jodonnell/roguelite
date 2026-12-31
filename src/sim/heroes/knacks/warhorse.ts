@@ -1,5 +1,6 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Box, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { ownStats } from "@/src/sim/heirs"
 import { type Hero, startMove } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
@@ -69,7 +70,7 @@ const RIDE_UP = 13
 /** So high above the ground is the lance, from its top to its bottom. */
 const LANCE_TOP = 118
 const LANCE_BOTTOM = 14
-/** A foe that was ridden down harms nobody for so long. */
+/** For so long after a gallop, those that it rode down still do it no harm. */
 const RIDDEN_STEPS = 24
 
 export const isGalloping = ({ phase }: WarhorseKnack) => phase === "gallop"
@@ -164,12 +165,14 @@ const lanceOf = ({ x, y, facing }: Hero, reach: number): Box => ({
 
 /** Rides down one foe. Tells whether it was stopped by it. */
 const ride = (state: WarhorseKnack, run: Run, foe: Foe): boolean => {
-  const { hero, stats } = run
+  const { hero } = run
   const { health, isWarded } = foe
   state.ridden.push(foe.id)
-  hurtFoe(run, foe, stats.damage * RIDE_DAMAGE, hero.facing, "knack")
+  hurtFoe(run, foe, ownStats(run).damage * RIDE_DAMAGE, hero.facing, {
+    kind: "knack",
+  })
   const isHit = foe.health < health || foe.isWarded !== isWarded
-  if (isHit) foe.safeSteps = RIDDEN_STEPS
+  if (!isHit) state.ridden.pop()
   return !isHit
 }
 
@@ -192,16 +195,6 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
       stumble(state, run)
       return
     }
-  }
-}
-
-/** Those that it is just riding through do it no harm. */
-const passThrough = ({ ridden }: WarhorseKnack, run: Run) => {
-  const box = boxOf(run.hero)
-  for (const foe of run.rooms[run.at].foes) {
-    if (!ridden.includes(foe.id)) continue
-    if (!boxesOf(foe).some((other) => overlaps(box, other))) continue
-    foe.safeSteps = Math.max(foe.safeSteps, 3)
   }
 }
 
@@ -254,10 +247,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       calmDown(state, run)
       return
     }
-    if (hero.move === "knack") {
-      if (state.phase !== "stumble") passThrough(state, run)
-      return
-    }
+    if (hero.move === "knack") return
     if (!isRunning(run, state)) {
       const hasHitWall = isGalloping(state) && hero.vx === 0
       if (hasHitWall && hero.move === "free") stumble(state, run)
@@ -266,7 +256,6 @@ export const warhorse: Knack<WarhorseKnack> = {
     }
     if (isGalloping(state)) {
       rideDown(state, run)
-      passThrough(state, run)
       return
     }
     if (hero.isGrounded || hero.move === "dash") {
@@ -292,6 +281,12 @@ export const warhorse: Knack<WarhorseKnack> = {
     setPace(state, run, GALLOP_PACE + ROW_PACE * Math.min(FULL_TILT, state.row))
     tell(run, state.row === FULL_TILT ? "fullTilt" : "ride", 0.3)
   },
+  /** It rides right through whom it has on the lance. */
+  takes: ({ phase, steps, ridden }, _, { by }) =>
+    typeof by === "object" &&
+    "foe" in by &&
+    ridden.includes(by.foe.id) &&
+    (phase !== "calm" || steps < RIDDEN_STEPS),
   hurt(state, run) {
     calmDown(state, run)
   },

@@ -1,6 +1,6 @@
 import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
@@ -55,6 +55,8 @@ type FoePart = Readonly<{
    */
   bends?: readonly number[]
   blinks?: boolean
+  /** Nothing of it is left when the foe falls. */
+  isLost?: boolean
   /**
    * It is nothing but light of this color, as flames and sounds are. Only that may
    * be far outside of where the foe can be hit.
@@ -87,6 +89,8 @@ type FoePose = Readonly<{
  */
 export type FoeGlass = Readonly<{
   parts: Readonly<Record<string, FoePart>>
+  /** The parts that a thief takes, and that it is without for a while. */
+  trick?: readonly string[]
   /** How far it is squashed by blows and falls. Most foes do that by 1. */
   gives?: number
   /** Its parts are drawn larger than they are in a room. */
@@ -106,6 +110,7 @@ export type FoeGlass = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+const IMPATIENT_EVERY = 22
 const SMALL_FLASH_STEPS = 2
 const BLINK_EVERY = 170
 const BLINK_STEPS = 7
@@ -370,13 +375,15 @@ export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
   /** One of many small hits lights it up for a shorter time. */
-  hit: (direction: number, isSmall?: boolean) => void
+  hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
+  /** Whether it is without its trick now. */
+  strip: (isBare: boolean) => void
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
   /** It has fallen: from now on its parts fly about, each by itself. */
-  shatter: (direction: number) => void
+  shatter: (direction: number, isFlashing?: boolean) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
   scatter: (grid: Grid) => boolean
   destroy: () => void
@@ -396,6 +403,8 @@ const WRECK_GRAVITY = 0.7
 /** What is left of a foe glares for a moment. */
 const GLARE_STEPS = 4
 const SHRINKING_STEPS = 14
+/** How much of a slope it lies along. More would take it out of where it is hit. */
+const SLANTING = 0.16
 
 /** `seed` is any number, and makes it move at other times than others do. */
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
@@ -410,6 +419,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let time = time0
   let walked = 0
   let facing = 0
+  let wasSlant = 0
+  let slant = 0
   let sinceTurn = 1000
   let flashSteps = 0
   let ahead = 0
@@ -469,7 +480,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     const wasDown = down
     ahead = (foe.x - foe.wasX) * foe.facing
-    down = foe.y - foe.wasY
+    // Walking down a slope is no fall.
+    down = foe.tilt ? 0 : foe.y - foe.wasY
+    wasSlant = slant
+    slant = mix(slant, foe.isGrounded ? foe.tilt : 0, 0.3)
     if (foe.isGrounded) walked += ahead
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
@@ -484,6 +498,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       mood = look
     }
+    // It can hardly wait for its turn.
+    if (foe.waited > 0 && time % IMPATIENT_EVERY === 0) squash.hit(-0.09)
     if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.165, wasDown * 0.012))
     squash.step()
     tilt.step(0)
@@ -536,14 +552,17 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction, isSmall = false) {
-      flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
+    hit(direction, isSmall = false, isFlashing = true) {
+      if (isFlashing) flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
       squash.hit(isSmall ? -0.08 : -0.22)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09)
       for (const joint of joints) joint.kick(-away * 0.12)
     },
     step,
+    strip(isBare) {
+      for (const name of glass.trick ?? []) known[name].view.visible = !isBare
+    },
     draw(foe, given) {
       if (!facing) step(foe, false)
       const alpha = isStill ? 1 : given
@@ -556,7 +575,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.x, now.x, alpha) * scale * foe.facing,
         mix(was.y, now.y, alpha) * scale,
       )
-      root.rotation = mix(was.turn, now.turn, alpha) * foe.facing
+      root.rotation =
+        mix(was.turn, now.turn, alpha) * foe.facing -
+        mix(wasSlant, slant, alpha) * SLANTING
       root.scale.set(
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
@@ -576,7 +597,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const shade = Math.round(255 * light)
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
-      const pulse = 0.82 + 0.18 * Math.sin(time * 0.55)
+      const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
       for (const { halos } of joints) {
         for (const place of halos) {
           const [halo] = place.children
@@ -587,7 +608,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
     },
     edges,
-    shatter(direction) {
+    shatter(direction, isFlashing = true) {
       glow.detachAll()
       // It can do no more harm, so nothing of it is red.
       for (const { halos } of joints) {
@@ -596,12 +617,15 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       // What hangs on something comes off before that does.
       wrecks = joints
         .toReversed()
-        .filter(({ part }) => part.glass ?? part.looks)
+        .filter(({ part, view: own }) => {
+          return own.visible && (part.glass ?? part.looks)
+        })
+        .filter(({ part }) => !part.isLost)
         .map((joint) => {
           const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })
           const from = view.toLocal({ x, y })
           view.reparentChild(joint.view)
-          joint.flash(true)
+          joint.flash(isFlashing)
           return {
             view: joint.view,
             vx: direction * chance(2, 9) + from.x * 0.09 + chance(-2, 2),
@@ -614,6 +638,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         })
         .toReversed()
       for (const wreck of wrecks) view.addChild(wreck.view)
+      for (const { part, view: lost } of joints) {
+        if (part.isLost) lost.removeFromParent()
+      }
       sinceFall = 0
     },
     scatter(grid) {
@@ -625,12 +652,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         wreck.life -= 1
         wreck.vx *= 0.98
         wreck.vy += WRECK_GRAVITY
-        const below = cellAt(
+        const isDown = isStoneAt(
           grid,
-          Math.floor((view.x + position.x) / CELL),
-          Math.floor((view.y + position.y + wreck.vy) / CELL),
+          view.x + position.x,
+          view.y + position.y + wreck.vy,
         )
-        if (wreck.vy > 0 && below === "solid") {
+        if (wreck.vy > 0 && isDown) {
           wreck.vy *= -0.4
           wreck.vx *= 0.6
           wreck.spin *= -0.6

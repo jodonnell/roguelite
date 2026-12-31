@@ -1,5 +1,11 @@
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
-import { buy, endRun, type Legacy, startColorOf } from "@/src/sim/legacy"
+import {
+  buy,
+  endRun,
+  isOpen,
+  type Legacy,
+  startColorOf,
+} from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -25,9 +31,11 @@ export type Screen =
       run: Run
       /** The light has reached the heir's pane in the family's window. */
       hasLight: boolean
+      /** The upgrades that were closed before this run, and aren't any more. */
+      opened: readonly UpgradeName[]
     }
 type ScreenName = Screen["name"]
-/** An heir by its number, an upgrade, or the way into the castle. */
+/** An heir or a card by its number, an upgrade, or the way into the castle. */
 type Choice = number | UpgradeName | "go"
 
 export type Game = Readonly<{
@@ -61,10 +69,12 @@ const WON_STEPS = 260
 /** These change how loud it is, and nothing on the title. */
 const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
+const names = Object.keys(upgrades) as UpgradeName[]
+
 /** Where everything is that can be chosen on the page of upgrades. */
 const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
   ["go", GO_PLACE],
-  ...(Object.keys(upgrades) as UpgradeName[]).map(
+  ...names.map(
     (name) => [name, placeOfFeather(upgrades[name].feather)] as const,
   ),
 ])
@@ -146,13 +156,21 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const { run } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
         if (screen.isPaused) break
-        stepRun(run, buttons)
+        // On cards, the key for a yes is good as well.
+        stepRun(
+          run,
+          run.finds.offer && buttons.confirm
+            ? { ...buttons, jump: true }
+            : buttons,
+        )
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
+        const closed = names.filter((name) => !isOpen(legacy, name))
         endRun(legacy, run)
         save()
-        show({ name: "summary", run, hasLight: false })
+        const opened = closed.filter((name) => isOpen(legacy, name))
+        show({ name: "summary", run, hasLight: false, opened })
         break
       }
       case "summary":
@@ -188,6 +206,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (screen.name === "heirs" && what in screen.heirs) {
           screen.chosen = what
         }
+        const offer = screen.name === "run" ? screen.run.finds.offer : null
+        // The one after the last card is what there is instead of them.
+        if (offer && what <= offer.cards.length) offer.chosen = what
       } else if (screen.name === "upgrades") screen.chosen = what
     },
   }

@@ -11,7 +11,7 @@ import { throwWeapon } from "./thrown"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
-/** And in the air, what is a little under the feet. */
+/** And in the air or on a slope, what is a little under the feet. */
 const SWING_UNDER = 30
 /** What goes up hits what is this near to the line it goes along. */
 const HIGH_ASIDE = 46
@@ -45,7 +45,7 @@ export const swingBox = (hero: Hero, stats: Stats): Box | null => {
     left: Math.min(front, back),
     right: Math.max(front, back),
     top: hero.y - hero.height - stats.over,
-    bottom: hero.y + (hero.isGrounded ? 0 : SWING_UNDER),
+    bottom: hero.y + (hero.isGrounded && !hero.tilt ? 0 : SWING_UNDER),
   }
 }
 
@@ -79,7 +79,7 @@ const plunge = (run: Run) => {
 }
 
 /** To both sides, whichever way the hero looks. */
-const awayFrom =
+export const awayFrom =
   ({ x }: Hero) =>
   (foe: Foe): Direction =>
     foe.x < x ? -1 : 1
@@ -108,17 +108,16 @@ const isAtTip = ({ hero, stats }: Run, foe: Foe): boolean => {
   return gap >= stats.reach * stats.tipFrom
 }
 
-/** What a swing takes from a foe, by where it meets it. */
-const swingDamage = (run: Run, foe: Foe): number => {
+/** What a swing takes at its best, by all that went before it. */
+export const powerOf = (run: Run): number => {
   const { hero, stats } = run
   const held = hero.charge / Math.max(1, stats.chargeSteps)
-  return (
-    stats.damage *
-    (isAtTip(run, foe) ? 1 : stats.nearDamage) *
-    angerOf(run) *
-    (1 + (stats.chargeDamage - 1) * held)
-  )
+  return stats.damage * angerOf(run) * (1 + (stats.chargeDamage - 1) * held)
 }
+
+/** What it takes from a foe, by where it meets it. */
+const swingDamage = (run: Run, foe: Foe): number =>
+  powerOf(run) * (isAtTip(run, foe) ? 1 : run.stats.nearDamage)
 
 /** Hits whatever the hero's weapon is on. */
 export const strike = (run: Run) => {

@@ -10,7 +10,7 @@ export const warhorse: HeroKind = {
     health: 120,
     speed: 8.8,
     weight: 1.5,
-    damage: 8,
+    damage: 9,
     push: 1.2,
     bounce: 17,
     reach: 195,

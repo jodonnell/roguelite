@@ -1,8 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { OPPOSITE } from "@/src/sim/castle"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
-import type { Side } from "@/src/sim/rooms/template"
+import { statsOf } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -79,13 +78,13 @@ describe("a leaf", () => {
   it("stays gone while the hero is in another room, and comes back after", () => {
     const run = onLeaf()
     const { at } = run
-    const [side, next] = Object.entries(run.castle.rooms[at].exits)[0]
+    const [{ door, to, by }] = run.castle.rooms[at].exits
     playUntil(run, isOnFloor)
     // No foe is to throw the hero back out of there.
-    run.rooms[next].foes = []
-    enterRoom(run, next, OPPOSITE[side as Side])
+    run.rooms[to].foes = []
+    enterRoom(run, to, by)
     play(run, {}, 300)
-    enterRoom(run, at, side as Side)
+    enterRoom(run, at, door)
     expect(cellsOf(run)[0]).toBe("empty")
     playUntil(run, () => cellsOf(run)[0] === "leaf")
   })
@@ -106,6 +105,18 @@ describe("a leaf", () => {
       attack: true,
     })
     const events = playUntil(run, ({ hero }) => hero.hasSlammed)
+    expect(run.hero.y).toBe(LEAF_TOP)
+    expect(typesOf(events)).toContain("tear")
+  })
+
+  it("tears under what springs up again from it, too", () => {
+    const run = onLeaf()
+    // The steeple bounces on for as long as the key is held.
+    run.stats = statsOf(run.heir, {}, "steeple")
+    Object.assign(run.hero, { y: LEAF_TOP - CELL, isGrounded: false })
+    const events = playUntil(run, ({ hero }) => hero.hasSlammed, {
+      attack: true,
+    })
     expect(run.hero.y).toBe(LEAF_TOP)
     expect(typesOf(events)).toContain("tear")
   })

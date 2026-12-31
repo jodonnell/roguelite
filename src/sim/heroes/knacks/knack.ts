@@ -4,8 +4,14 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 
-/** What a blow was struck with. A shot is one of the hero's own. */
-export type BlowKind = "swing" | "plunge" | "slam" | "shot" | "knack" | "other"
+/**
+ * What a blow was struck with. A "throw" is a weapon on its way without the hero,
+ * and a shot is one of the hero's own. "knack" is all that a knack does by itself.
+ * A knack hears nothing of what a find, an upgrade, furniture or a found spell
+ * strikes by itself, which is a "find", or the two could go on for ever.
+ */
+export type BlowKind =
+  "swing" | "plunge" | "slam" | "throw" | "shot" | "knack" | "find"
 
 /** A blow that is about to land on a foe. A knack can change what it does. */
 export type Blow = {

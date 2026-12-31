@@ -1,6 +1,9 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
+import type { Reign } from "@/src/sim/champions/champion"
+import type { Bond } from "@/src/sim/pairs/pair"
 import { isLedgeAhead } from "@/src/sim/body"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
 
@@ -35,14 +38,30 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** Steps for which it is held quite still, and does no harm. */
+  heldSteps: number
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */
   purse: number
+  /** Its pocket has been emptied from behind. */
+  isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** In flour, a step takes it two: this far it has yet to go in the second. */
+  lag?: Readonly<{ x: number; y: number }> | null
+  /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
+  waited: number
+  /** It is a champion: see `champions/`. */
+  reign: Reign | null
+  /** It was made by Page One, and is worth nothing. */
+  isCopy: boolean
+  /** For so many steps it only sees stars, and its touch does no harm. */
+  dazedSteps: number
+  /** It does something together with another: see `pairs/`. */
+  bond: Bond | null
   /** How many attacks it has begun, if it takes turns with another. */
   turns: number
   /** The last one that it did by itself. */
@@ -84,14 +103,14 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** Its strike harms nobody, but helps the others: it needs no turn for it. */
+  helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
   goesWith?: readonly FoeName[]
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
-  /** How many times over a blow counts now. Once, if nothing is said. */
-  softness?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
@@ -144,17 +163,21 @@ export const patrol = (foe: Foe, grid: Grid, speed: number) => {
   foe.vx = foe.facing * speed
 }
 
-/** Whether the hero is before it, about as high as it is, with no wall between. */
+/**
+ * Whether the hero is before it, about as high as it is, with no wall between. It
+ * sees up and down a slope too.
+ */
 export const seesHeroAhead = (foe: Foe, run: Run, reach: number): boolean => {
   const { hero } = run
   const { grid } = run.rooms[run.at]
   const ahead = (hero.x - foe.x) * foe.facing
   if (ahead < 0 || ahead > reach) return false
-  if (hero.y < foe.y - foe.height || hero.y - hero.height > foe.y) return false
-  const row = Math.floor((foe.y - foe.height / 2) / CELL)
+  const floor = walkTo(grid, foe, hero.x) ?? foe.y
+  if (hero.y < floor - foe.height || hero.y - hero.height > floor) return false
+  if (floor !== foe.y) return true
   const [from, to] = [foe.x, hero.x].sort((a, b) => a - b)
   for (let x = from; x < to; x += CELL / 2) {
-    if (cellAt(grid, Math.floor(x / CELL), row) === "solid") return false
+    if (isStoneAt(grid, x, foe.y - foe.height / 2)) return false
   }
   return true
 }

@@ -1,6 +1,6 @@
 import { CanvasTextMetrics, Container, Graphics, type Text } from "pixi.js"
 import { INK } from "@/src/draw/look"
-import { words } from "@/src/draw/words"
+import { sizeOfWords, whenSized, words } from "@/src/draw/words"
 
 export const CREAM = "#fff4d6"
 export const GOLD = "#ffd45e"
@@ -31,8 +31,10 @@ export const say = (
       join: "round",
     }
   }
-  made.style.lineHeight = size * 1.16
-  if (wrap) balance(made, wrap)
+  whenSized(made, () => {
+    made.style.lineHeight = sizeOfWords(size) * 1.16
+    if (wrap) balance(made, wrap)
+  })
   return made
 }
 
@@ -50,8 +52,10 @@ const balance = (text: Text, wrap: number) => {
 
 /** Makes words smaller if they are longer than this. */
 export const fitTo = (text: Text, width: number): Text => {
-  text.scale.set(1)
-  if (text.width > width) text.scale.set(width / text.width)
+  whenSized(text, () => {
+    text.scale.set(1)
+    if (text.width > width) text.scale.set(width / text.width)
+  })
   return text
 }
 

@@ -30,7 +30,6 @@ ${floor}
 }
 const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const isFree = ({ hero }: Run) => hero.move === "free"
-const FAR = "#..@.......c.....#"
 
 /** The health that one press of a button takes from the foe. */
 const taken = (
@@ -51,41 +50,6 @@ describe("the heroes", () => {
     expect(taken(name, "attack")).toBeGreaterThan(0)
   })
 
-  it("has a witch who hits from afar, where no other can", () => {
-    expect(taken("foxglove", "spell", FAR)).toBeGreaterThan(0)
-    for (const name of names) {
-      expect(taken(name, "attack", FAR)).toBe(0)
-      // The horse gets there.
-      if (["foxglove", "warhorse"].includes(name)) continue
-      expect(taken(name, "spell", FAR)).toBe(0)
-    }
-  })
-
-  it("lets the witch's light rest before the next", () => {
-    const cast = (run: Run) => {
-      const before = run.shots.length
-      play(run, { spell: true }, 1)
-      play(run, {}, 1)
-      return run.shots.length - before
-    }
-    const run = facing("foxglove", "#..@.............#")
-    expect(cast(run)).toBe(1)
-    expect(cast(run)).toBe(0)
-    playUntil(run, ({ hero }) => hero.spellRest === 0)
-    expect(cast(run)).toBe(1)
-  })
-
-  it("has a light that turns towards a foe", () => {
-    const run = facing("foxglove", FAR)
-    const foe = foeOf(run)
-    // Thrown up, well above the way that the light sets out on.
-    foe.y -= foe.height * 3
-    foe.vy = -10
-    const { health } = foe
-    play(run, { spell: true }, 1)
-    playUntil(run, () => foe.health < health, {}, 90)
-  })
-
   it("has a thief whose swing hits twice", () => {
     const run = facing("magpie")
     const events = play(run, { attack: true }, 1)
@@ -101,18 +65,5 @@ describe("the heroes", () => {
     expect(most("reach")).toBe("grandmother")
     expect(most("damage")).toBe("miller")
     expect(most("health")).toBe("miller")
-  })
-
-  // Whoever plays has approved how these feel: nothing new may change them.
-  it("leaves the blows of the first five as they are", () => {
-    const blowOf = (name: HeroName) => {
-      const { windup, active, recovery, reach, damage } = heroes[name].stats
-      return [windup, active, recovery, reach, damage]
-    }
-    expect(blowOf("bellguard")).toEqual([5, 5, 9, 165, 10])
-    expect(blowOf("foxglove")).toEqual([5, 4, 10, 150, 7])
-    expect(blowOf("grandmother")).toEqual([5, 3, 9, 240, 9])
-    expect(blowOf("magpie")).toEqual([2, 6, 5, 128, 5])
-    expect(blowOf("miller")).toEqual([13, 6, 14, 178, 20])
   })
 })

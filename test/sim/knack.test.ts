@@ -1,20 +1,22 @@
-import { afterEach, describe, expect, it, vi } from "vitest"
+import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
+import { hit } from "@/src/sim/finds/harm"
 import { startMove } from "@/src/sim/hero"
+import { allKnacks } from "@/src/sim/heroes/knacks"
 import type { Blow, Knack } from "@/src/sim/heroes/knacks/knack"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "./play"
 
 type Probe = { of: "bellguard"; told: string[] }
 
 /** A knack that notes all that it is told, and does what a test gives it to do. */
-const { probe } = vi.hoisted(() => ({
-  probe: {} as { -readonly [Hook in keyof Knack<Probe>]: Knack<Probe>[Hook] },
-}))
-vi.mock("@/src/sim/heroes/knacks", () => {
+const probe: { -readonly [Hook in keyof Knack<Probe>]?: Knack<Probe>[Hook] } =
+  {}
+const noting = (): Record<string, unknown> => {
   const names = ["step", "move", "after", "strike", "hit", "felled"] as const
   const others = ["takes", "hurt", "landed", "enteredRoom"] as const
-  const noting = [...names, ...others].map((name) => [
+  const hooks = [...names, ...others].map((name) => [
     name,
     (state: Probe, ...args: unknown[]) => {
       state.told.push(name)
@@ -22,11 +24,20 @@ vi.mock("@/src/sim/heroes/knacks", () => {
       return act?.(state, ...args)
     },
   ])
-  const bellguard = {
+  return {
     create: (): Probe => ({ of: "bellguard", told: [] }),
-    ...Object.fromEntries(noting),
+    ...Object.fromEntries(hooks),
   }
-  return { allKnacks: () => ({ bellguard }) }
+}
+
+// It stands in for his own, which is put back for the files that share this process.
+const table = allKnacks() as { bellguard: unknown }
+const { bellguard: own } = table
+beforeAll(() => {
+  table.bellguard = noting()
+})
+afterAll(() => {
+  table.bellguard = own
 })
 
 const HALL = `
@@ -100,6 +111,16 @@ describe("a knack", () => {
     expect(toldOf(run)).toContain("felled")
   })
 
+  it("has no part in what a find strikes, but hears who fell by it", () => {
+    const run = start()
+    const foe = foeOf(run)
+    hit(run, foe, 1, 0)
+    expect(foe.health).toBeLessThan(kindOf(foe.kind).health)
+    expect(toldOf(run)).toEqual([])
+    hit(run, foe, foe.health, 0)
+    expect(toldOf(run)).toEqual(["felled"])
+  })
+
   it("can strike through a ward", () => {
     const run = start()
     const foe = foeOf(run)
@@ -108,7 +129,7 @@ describe("a knack", () => {
     probe.strike = (_, __, blow) => {
       blow.isMighty = true
     }
-    hurtFoe(run, foe, 1, 1)
+    hurtFoe(run, foe, 1, 1, { kind: "swing" })
     expect(foe).toMatchObject({ isWarded: false, health: health - 1 })
   })
 
