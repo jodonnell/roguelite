@@ -1,9 +1,11 @@
 import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest"
+import { hit } from "@/src/sim/finds/harm"
 import { startMove } from "@/src/sim/hero"
 import { allKnacks } from "@/src/sim/heroes/knacks"
 import type { Blow, Knack } from "@/src/sim/heroes/knacks/knack"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "./play"
 
 type Probe = { of: "bellguard"; told: string[] }
@@ -107,6 +109,16 @@ describe("a knack", () => {
     expect(kinds).toEqual(["swing"])
     expect(toldOf(run)).toContain("hit")
     expect(toldOf(run)).toContain("felled")
+  })
+
+  it("has no part in what a find strikes, but hears who fell by it", () => {
+    const run = start()
+    const foe = foeOf(run)
+    hit(run, foe, 1, 0)
+    expect(foe.health).toBeLessThan(kindOf(foe.kind).health)
+    expect(toldOf(run)).toEqual([])
+    hit(run, foe, foe.health, 0)
+    expect(toldOf(run)).toEqual(["felled"])
   })
 
   it("can strike through a ward", () => {

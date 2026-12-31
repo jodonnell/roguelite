@@ -60,7 +60,7 @@ export const heroMiddle = ({ hero }: Run): Place => ({
 /** As strong as a blow: it throws the foe away from where it came from. */
 export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
   const way: Direction = foe.x < fromX ? -1 : 1
-  hurtFoe(run, foe, damage, way)
+  hurtFoe(run, foe, damage, way, { kind: "find" })
 }
 
 /**
@@ -72,7 +72,7 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   const way: Direction = foe.x < fromX ? -1 : 1
   if (kindOf(foe.kind).guards?.(foe, run, way)) return
   if (foe.isWarded || foe.health <= damage) {
-    hurtFoe(run, foe, damage, way)
+    hurtFoe(run, foe, damage, way, { kind: "find" })
     return
   }
   foe.health -= damage

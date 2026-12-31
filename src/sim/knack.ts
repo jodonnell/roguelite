@@ -32,11 +32,13 @@ export const tellKnack = (run: Run, what: Told) => {
 }
 
 export const changeBlow = (run: Run, blow: Blow) => {
+  if (blow.kind === "find") return
   const now = active(run)
   now?.knack.strike?.(now.state, run, blow)
 }
 
 export const tellHit = (run: Run, blow: Blow) => {
+  if (blow.kind === "find") return
   const now = active(run)
   now?.knack.hit?.(now.state, run, blow)
 }
