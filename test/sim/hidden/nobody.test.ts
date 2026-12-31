@@ -4,9 +4,10 @@ import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { createLore, type Lore } from "@/src/sim/hidden/lore"
 import { BED_PART, partOf, WORN } from "@/src/sim/hidden/nobody"
 import { lampOf } from "@/src/sim/hidden/leadLamp"
+import { createLegacy, gainedIn } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import type { Piece } from "@/src/sim/furniture/piece"
-import { hurtFoe } from "@/src/sim/hurt"
+import { fellFoe } from "../deeds/fell"
 import { newRun, play, playUntil } from "../play"
 import { goTo, standAt } from "../secrets/hide"
 
@@ -64,6 +65,18 @@ describe("things that are only lead", () => {
     expect(words(swing(run, piece))).toContain("cold")
     play(run, {}, 60)
     expect(piece.turn).toBe(0)
+  })
+
+  it("have one that burns for all who come after a win", () => {
+    const run = newRun({ lore: createLore() })
+    const legacy = createLegacy(1)
+    expect(gainedIn(legacy, run).lore.hasWon).toBe(false)
+    run.ending = "won"
+    const won = gainedIn(legacy, run)
+    expect(won.lore.hasWon).toBe(true)
+    const next = newRun({ lore: won.lore })
+    next.ending = "fallen"
+    expect(gainedIn(won, next).lore.hasWon).toBe(true)
   })
 
   it("are glass for a while, once the lamp is struck over to them", () => {
@@ -126,9 +139,9 @@ describe("the bed of lead", () => {
     const host = run.castle.rooms[run.at].exits[0].to
     const [door] = run.rooms[run.at].doors
     const toDoor = { [door.side]: true }
-    play(run, { [door.side]: true }, 1)
-    him.safeSteps = 0
-    hurtFoe(run, him, 1e6, 1)
+    play(run, toDoor, 1)
+    fellFoe(run, him)
+    expect(run.deeds.done).toContain("nobodyDidIt")
     playUntil(run, () => run.freeze === 0)
     standAt(run, (door.box.left + door.box.right) / 2, door.box.bottom)
     play(run, toDoor, 60, ({ at }) => at === host)
