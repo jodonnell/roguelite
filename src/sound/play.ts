@@ -4,6 +4,7 @@ import { trill } from "./foes/dingle"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { pitchOf, rising } from "./scale"
+import { soundOfTrap } from "./traps"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
 
 type Of<Type extends Cue["type"]> = Extract<Cue, { type: Type }>
@@ -116,6 +117,7 @@ const SOUNDS: {
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
