@@ -1,0 +1,90 @@
+import type { Glass } from "../glass/paintPart"
+import type { HeroGlass } from "../heroes/figure"
+import { type Change, hold, layDown, MOVES, type Moves } from "../heroes/moves"
+
+/** A weapon of glass that any hero can hold. */
+export type WeaponLook = Readonly<{
+  /** Held at 0, 0 and pointing right, and how far away its tip is. */
+  glass: Glass
+  length: number
+  /** The panes that it leaves behind. */
+  bladeLight: readonly string[]
+  /** It is thrust and not swung, so its light goes straight ahead. */
+  isThrust?: boolean
+  /** It is held before the body, as it would be hidden behind it. */
+  isInFront?: boolean
+  /** What can be in it, and where the middle of that is. */
+  load?: Readonly<{ glass: Glass; x: number; y: number }>
+  /** How it is swung. */
+  swings: Moves["swings"]
+  /** How it is carried, where that is not as the hero's own weapon is. */
+  carried?: Readonly<{ standing?: Change; moving?: Change }>
+}>
+
+/** How far below the feet its tip is in a plunge, and how deep it sinks in. */
+const PLUNGE_UNDER = 57
+const SUNK = 12
+/** The hands are never lower than this. */
+const HANDS_AT = -58
+
+/** Straight down with its tip at `foot`, and both hands on it in front. */
+const pointDown = (x: number, foot: number, length: number): Change => {
+  const y = Math.min(HANDS_AT, foot - length)
+  const hands = Math.max(-108, y)
+  return {
+    ...hold(x, y, Math.PI / 2),
+    nearHandX: x,
+    nearHandY: hands,
+    farHandX: x - 4,
+    farHandY: hands + 14,
+  }
+}
+
+/** Puts another weapon into the hands of a hero, whose arms are this long. */
+export const armWith = (
+  hero: HeroGlass,
+  {
+    glass,
+    length,
+    bladeLight,
+    isThrust,
+    isInFront,
+    load,
+    swings,
+    carried,
+  }: WeaponLook,
+  arm: number,
+): HeroGlass => {
+  const own: Moves = { ...MOVES, ...hero.moves }
+  const long = length * arm
+  const thick = Math.max(
+    ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 1)),
+  )
+  const moves: Moves = {
+    ...own,
+    idle: (time) => ({ ...own.idle(time), ...carried?.standing }),
+    running: (stride) => ({ ...own.running(stride), ...carried?.moving }),
+    rising: { ...own.rising, ...carried?.moving },
+    dashing: { ...own.dashing, ...carried?.moving },
+    swings,
+    plungeWindup: {
+      ...own.plungeWindup,
+      ...pointDown(8, PLUNGE_UNDER - 53, long),
+    },
+    plunging: { ...own.plunging, ...pointDown(6, PLUNGE_UNDER, long) },
+    slammed: { ...own.slammed, ...pointDown(58, SUNK, long) },
+    fallen: layDown(own.fallen, 40, thick * arm),
+  }
+  return {
+    ...hero,
+    moves,
+    weapon: glass,
+    weaponLength: length,
+    weaponScale: arm,
+    weaponLoad: load,
+    isThrust,
+    isWeaponInFront: isInFront,
+    farWeapon: undefined,
+    bladeLight,
+  }
+}

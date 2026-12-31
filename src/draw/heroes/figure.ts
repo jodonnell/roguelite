@@ -1,7 +1,7 @@
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { type Hero, isPlunging } from "@/src/sim/hero"
+import { type Hero, isCharged, isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
@@ -97,6 +97,13 @@ export type HeroGlass = Readonly<{
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   weapon: Glass
   weaponLength: number
+  /** How much larger than its glass it is, for longer arms. */
+  weaponScale?: number
+  /** What can be in it, such as soup, and where the middle of that is. */
+  weaponLoad?: Readonly<{ glass: Glass; x: number; y: number }>
+  /** It is thrust and not swung. */
+  isThrust?: boolean
+  isWeaponInFront?: boolean
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
   /** The panes that the weapon leaves behind, and those of the hero itself. */
@@ -115,6 +122,9 @@ export const anatomyOf = ({ anatomy }: HeroGlass): Anatomy => ({
   ...ANATOMY,
   ...anatomy,
 })
+/** How far the tip of its weapon is from its hand. */
+export const tipOf = ({ weaponLength, weaponScale = 1 }: HeroGlass) =>
+  weaponLength * weaponScale
 const movesOf = ({ moves }: HeroGlass): Moves => ({ ...MOVES, ...moves })
 const restOf = (glass: HeroGlass): Frame => ({
   ...standingAs(movesOf(glass)),
@@ -139,6 +149,24 @@ const createNothing = () => ({
 const partOf = (glass: Glass | undefined): Part =>
   glass ? createPart(glass) : createNothing()
 
+type WeaponState = Readonly<{
+  isGone: boolean
+  heat: number
+  isGlaring: boolean
+  full: number
+}>
+
+const weaponStateOf = ({ hero, stats }: Run): WeaponState => {
+  const { chargeSteps, streakMost, ladleful } = stats
+  const isHeld = hero.move === "swing" && isCharged(hero, stats)
+  return {
+    isGone: hero.thrown !== null,
+    heat: streakMost > 0 ? hero.streak / streakMost : 0,
+    isGlaring: chargeSteps > 0 && isHeld && hero.moveSteps < stats.windup,
+    full: ladleful > 0 ? hero.soup / ladleful : 0,
+  }
+}
+
 /** The parts, joined together, and put into any pose. */
 const joinParts = (glass: HeroGlass) => {
   const anatomy = anatomyOf(glass)
@@ -153,6 +181,10 @@ const joinParts = (glass: HeroGlass) => {
   const hat = partOf(glass.hat)
   const weapon = partOf(glass.weapon)
   const farWeapon = partOf(glass.farWeapon)
+  const load = partOf(glass.weaponLoad?.glass)
+  load.view.position.copyFrom(glass.weaponLoad ?? { x: 0, y: 0 })
+  load.view.visible = false
+  weapon.view.addChild(load.view)
   const eyes = {
     calm: partOf(glass.eyes?.calm),
     tired: partOf(glass.eyes?.tired),
@@ -227,10 +259,11 @@ const joinParts = (glass: HeroGlass) => {
     side: 1 | -1,
   ) => {
     const { tall, bodyTurn, weaponX, weaponY } = frame
-    const long = isStopped ? weaponLengthOf(frame, glass.weaponLength, hip) : 1
+    const long = isStopped ? weaponLengthOf(frame, tipOf(glass), hip) : 1
+    const { weaponScale = 1 } = glass
     held.setFromMatrix(
       new Matrix()
-        .scale(long, side)
+        .scale(long * weaponScale, side * weaponScale)
         .rotate(stiffTurnOf(frame))
         .scale(tall, 1 / tall)
         .rotate(-bodyTurn)
@@ -290,6 +323,18 @@ const joinParts = (glass: HeroGlass) => {
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
+    /**
+     * What a weapon shows of what the rules say: that it is thrown and gone, how
+     * hot it has got, from 0 to 1, whether it glares, and how full it is.
+     */
+    show({ isGone, heat, isGlaring, full }: WeaponState) {
+      weapon.view.visible = !isGone
+      const cold = Math.round(255 * (1 - heat * 0.5))
+      weapon.view.tint = (255 << 16) | (cold << 8) | cold
+      if (isGlaring) weapon.flash(true)
+      load.view.visible = full > 0
+      load.view.scale.set(0.45 + 0.55 * full)
+    },
     /** What is seen of the weapons, or all of them. */
     clip(by: Container | null) {
       weapon.view.mask = by
@@ -343,7 +388,7 @@ const joinParts = (glass: HeroGlass) => {
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
   const { cape, body, collar, helm, hat, eyes, gleam } = glass
-  const { weapon, farWeapon } = glass
+  const { weapon, farWeapon, weaponLoad } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
@@ -354,6 +399,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     gleam,
     weapon,
     farWeapon,
+    weaponLoad?.glass,
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
@@ -440,11 +486,15 @@ const TURNED_WIDTH = 0.85
 const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
+/** Half as wide as the light of a thrust is, and how many edges it has. */
+const THRUST_WIDTH = 13
+const THRUST_EDGES = 5
 const FLASH_STEPS = 5
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
-export const createFigure = (glass: HeroGlass): HeroFigure => {
+/** If its weapon is new to it, it is proud of that for a moment. */
+export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
   const parts = joinParts(glass)
   const streaks = createStreaks()
   const shards = createShards()
@@ -458,6 +508,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const { scale, hanging } = parts.anatomy
   const tall = BODY_HEIGHT * scale
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
+  const thrustLook: StreakLook = { colors: bladeLight, taper: 0.5, width: 1 }
   const bodyLook: StreakLook = { colors: ownColors, taper: 0.5, width: 0.9 }
 
   const atRest = restOf(glass)
@@ -473,7 +524,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let stride = 0
   let sinceSlam = 1000
   let sinceLand = 1000
-  let sinceWon = 1000
+  let sinceWon = isNew ? 0 : 1000
   let still = 0
   /** For how long it has seen gold. */
   let sinceGold = 0
@@ -521,7 +572,19 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       )
       return { x: left, y: top }
     }
-    return { outer: place(1), inner: place(LIGHT_FROM) }
+    const outer = place(1)
+    if (!glass.isThrust) return { outer, inner: place(LIGHT_FROM) }
+    // Across the tip, as light along the blade would have no width.
+    const { x: farX, y: farY } = place(1.01)
+    const away = Math.max(0.01, Math.hypot(farX - outer.x, farY - outer.y))
+    const across = {
+      x: ((outer.y - farY) / away) * THRUST_WIDTH,
+      y: ((farX - outer.x) / away) * THRUST_WIDTH,
+    }
+    return {
+      outer: { x: outer.x + across.x, y: outer.y + across.y },
+      inner: { x: outer.x - across.x, y: outer.y - across.y },
+    }
   }
 
   const leaveLight = (run: Run) => {
@@ -531,12 +594,15 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     if (cutting) {
       const name = `cut ${hero.swings} ${cutting.cut}`
       const isNew = streakOf !== name
-      if (isNew) streaks.begin(bladeLook)
+      if (hero.thrown) return
+      if (isNew) streaks.begin(glass.isThrust ? thrustLook : bladeLook)
       streakOf = name
       const isFar = cutting.cut % 2 === 1 && glass.farWeapon !== undefined
       const turning = isFar ? "farWeaponTurn" : "weaponTurn"
       const turn = Math.abs(now[turning] - was[turning])
-      const count = Math.max(1, Math.ceil(turn / EDGE_TURN))
+      const count = glass.isThrust
+        ? THRUST_EDGES
+        : Math.max(1, Math.ceil(turn / EDGE_TURN))
       for (let i = isNew ? 0 : 1; i <= count; i += 1) {
         streaks.add(bladeAt(run, i / count, isFar))
       }
@@ -736,13 +802,16 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
-      else parts.layer(doing === "slam" ? "foremost" : "behind")
+      else if (doing === "slam" || glass.isWeaponInFront) {
+        parts.layer("foremost")
+      } else parts.layer("behind")
       parts.look(gaze)
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
       )
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
+      parts.show(weaponStateOf(run))
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
       streaks.draw(isStill ? 1 : alpha)
