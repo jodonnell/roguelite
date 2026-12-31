@@ -84,6 +84,14 @@ describe("what is handed down", () => {
     expect(legacy.panes).toEqual({ inTurn: 1 })
   })
 
+  it("is every line of the soup that was found", () => {
+    const legacy = createLegacy(1)
+    const run = ended("fallen")
+    run.recipe = ["hatTree"]
+    endRun(legacy, run)
+    expect(legacy.recipe).toEqual(["hatTree"])
+  })
+
   it("is a family that remembers each heir, in the order they went", () => {
     const legacy = createLegacy(1)
     const first = ended("fallen", 300)
@@ -143,18 +151,35 @@ describe("what is handed down", () => {
     const legacy = createLegacy(1)
     expect(leftOf(legacy)).toBeUndefined()
     endRun(legacy, { ...ended("fallen"), weapon: "ladle" })
-    expect(leftOf(legacy)).toEqual({ weapon: "ladle", hasWon: false })
+    expect(leftOf(legacy)).toMatchObject({ weapon: "ladle", hasWon: false })
     endRun(legacy, ended("won"))
-    expect(leftOf(legacy)).toEqual({ weapon: null, hasWon: true })
+    expect(leftOf(legacy)).toMatchObject({ weapon: null, hasWon: true })
   })
 
   it("is enough for a first upgrade, however little the first heir found", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen", 3))
     expect(affordable(legacy)).not.toEqual([])
-    const { gold } = legacy
+  })
+
+  it("is enough for one more upgrade, as long as the family is young", () => {
+    const legacy = createLegacy(1)
+    for (let gone = 1; gone < 12; gone += 1) {
+      legacy.gold = 0
+      endRun(legacy, ended("fallen", 3))
+      expect(affordable(legacy), `after ${gone}`).not.toEqual([])
+      // Whoever has bought the cheap ones finds that the next cost more.
+      for (const name of affordable(legacy)) buy(legacy, name)
+    }
+  })
+
+  it("is only what was found, once upgrades have become dear", () => {
+    const legacy = createLegacy(1)
+    endRun(legacy, ended("fallen"))
+    for (const name of names) legacy.levels[name] = 3
+    legacy.gold = 0
     endRun(legacy, ended("fallen", 3))
-    expect(legacy.gold).toBe(gold + 3)
+    expect(legacy.gold).toBe(3)
   })
 
   it("has no color at first, nor from an heir that only fell", () => {

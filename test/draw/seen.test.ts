@@ -25,7 +25,7 @@ test("the head stays the hero's own, whatever is on it", () => {
 })
 
 test("what was bought counts by how much of it there is", () => {
-  const worn = wearing({ body: 1, feet: 1 })
+  const worn = wearing({ body: 2, feet: 2 })
   const all = { deepPurse: upgrades.deepPurse.levels }
   expect(seenOf(worn, all).has("deepPurse")).toBe(true)
   expect(seenOf(worn, { deepPurse: 1 }).has("deepPurse")).toBe(false)

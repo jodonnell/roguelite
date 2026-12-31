@@ -33,12 +33,9 @@ const crack = (points: readonly number[], wide: number): Shape => ({
 /** The longest of them is there from the start. Each blow adds some. */
 const CRACKS: readonly Glass[] = [
   [
-    crack(
-      [6, -168, 17, -141, 9, -122, 24, -96, 13, -71, 26, -44, 12, -18],
-      2.6,
-    ),
-    crack([24, -96, 41, -104, 52, -97], 1.8),
-    crack([26, -44, 40, -34, 45, -20], 1.7),
+    crack([6, -168, 17, -141, 9, -122, 24, -96, 13, -71, 26, -44, 12, -18], 4),
+    crack([24, -96, 41, -104, 54, -95], 2.8),
+    crack([26, -44, 40, -34, 46, -18], 2.6),
   ],
   [
     crack([9, -122, 30, -134, 44, -156, 60, -160], 2.8),
@@ -283,7 +280,10 @@ const wallLook = ({ stone, signs, hasDraft, light }: Behind) =>
           const breath = 0.5 + 0.5 * Math.sin(time / 26)
           halo.tint = light > 0.5 ? 0xffc878 : opalTint(time)
           halo.alpha =
-            0.16 + light * 0.16 + (0.16 + light * 0.3) * breath + shaking / 40
+            (stone ? 0.16 : 0.3) +
+            light * 0.16 +
+            ((stone ? 0.16 : 0.34) + light * 0.3) * breath +
+            shaking / 40
           draft.visible = !!hasDraft && !isOpen
           if (draft.visible) drawDraft(draft, time, 1)
         },
@@ -299,7 +299,7 @@ const wallLook = ({ stone, signs, hasDraft, light }: Behind) =>
               y: piece.y - 40,
               reach: 260 + light * 160,
               color: light > 0.5 ? [1, 0.76, 0.42] : [0.8, 1, 0.94],
-              strength: 0.18 + light * 0.5,
+              strength: (stone ? 0.18 : 0.34) + light * 0.5,
             },
           ]
         },

@@ -50,4 +50,12 @@ describe("the castle of the day", () => {
     endDaily(legacy, "today", Object.assign(newRun(), { panes }))
     expect(legacy.panes).toEqual({ thinWall: 2, inTurn: 1, strayKey: 1 })
   })
+
+  it("brings home the lines of the soup, and loses none that were there", () => {
+    const legacy = createLegacy(1)
+    legacy.recipe = ["shyPot"]
+    const run = Object.assign(newRun(), { recipe: ["hatTree"] })
+    endDaily(legacy, "today", run)
+    expect([...legacy.recipe].sort()).toEqual(["hatTree", "shyPot"])
+  })
 })

@@ -2,7 +2,6 @@ import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
 import { createMouse } from "@/src/session/mouse"
-import { type Atlas, createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createChroniclePage } from "./pages/chronicle"
 import { createDailyPage } from "./pages/daily"
@@ -25,8 +24,6 @@ import { createWardrobePage } from "./pages/wardrobe"
 
 type Screens = Readonly<{
   view: Container
-  /** The pictures of the upgrades. */
-  atlas: Atlas
   /** Whether nothing is seen of what is behind the pages. */
   isCovering: () => boolean
   /** Whether the title is painted, or no longer shown. */
@@ -103,15 +100,14 @@ const pageOf = (screen: Screen): PageName | null => {
 
 /** All that is shown besides a run. */
 export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
-  const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
     opening: createOpeningPage(hands),
     heirs: createHeirsPage(hands),
-    upgrades: createUpgradesPage(hands, atlas),
+    upgrades: createUpgradesPage(hands),
     wardrobe: createWardrobePage(hands),
     keep: createKeepPage(hands),
-    summary: createSummaryPage(hands, atlas),
+    summary: createSummaryPage(hands),
     gate: createGatePage(hands),
     passage: createPassagePage(),
     ending: createEndingPage(hands),
@@ -156,8 +152,7 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
     view.addChild(page.view)
   }
   paintPlates(plateNames(hasFamily), (name, painted) => {
-    if (name === "emblems") atlas.set(painted)
-    else pages[name].setPlate(painted)
+    pages[name].setPlate(painted)
     if (name !== "title") return
     isTitlePainted = true
     performance.mark("title painted")
@@ -165,7 +160,6 @@ export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
 
   return {
     view,
-    atlas,
     isCovering: () => isCovering,
     isPainted: ({ name }) => name !== "title" || isTitlePainted,
     draw(game, seconds, stays) {

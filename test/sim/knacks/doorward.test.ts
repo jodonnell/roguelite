@@ -8,6 +8,7 @@ import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { putMightIn } from "@/src/sim/strength"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
 
@@ -457,7 +458,8 @@ describe("a door that is carried along", () => {
   it("slams harder with a whetstone", () => {
     const { stats } = facing()
     const { doorDamage } = stats
-    upgrades.whetstone.change(stats, 1)
+    upgrades.whetstone.change?.(stats, 1)
+    putMightIn(stats)
     expect(stats.doorDamage).toBeGreaterThan(doorDamage)
   })
 })

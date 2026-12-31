@@ -9,6 +9,7 @@ import {
   outfitFor,
   playBoss,
   playCandles,
+  playHen,
   playLegacy,
   playRoom,
   playRun,
@@ -34,7 +35,7 @@ type Job =
       isPlain?: boolean
       boss?: RoomName
     }
-  | { kind: "candles"; seed: number; level: LevelName; most: number }
+  | { kind: "candles" | "hen"; seed: number; level: LevelName; most: number }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -56,6 +57,8 @@ const play = (job: Job) => {
       return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
     case "candles":
       return playCandles(job.seed, job.level, job.most)
+    case "hen":
+      return playHen(job.seed, job.level, job.most)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

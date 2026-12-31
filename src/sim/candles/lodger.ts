@@ -10,7 +10,7 @@ const HEALTH_PART = 0.6
 export const lodger: Candle = {
   name: "The Lodger’s Candle",
   rule: "One more storey wakes. A second lord lodges on the way there, and sits on a hoard.",
-  riches: 0.1,
+  riches: 0.05,
   flame: "#7ad0ff",
 }
 

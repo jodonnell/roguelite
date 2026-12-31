@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Levels } from "@/src/sim/upgrades"
 import { type WeaponName, weapons } from "@/src/sim/weapons"

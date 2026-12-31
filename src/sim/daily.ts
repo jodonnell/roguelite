@@ -3,10 +3,10 @@ import { drawHeirs, type Heir } from "./heirs"
 import type { Legacy } from "./legacy"
 import { parts } from "./parts"
 import { draw, pick, seedRandom } from "./random"
-import { SECRET_NAMES } from "./secrets/names"
+import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
-import type { Upgrade } from "./upgrades/upgrade"
+import { heroOf } from "./upgrades/tree"
 
 /*
  * The castle of the day. All of it comes from the date, so that it is the same for
@@ -55,10 +55,11 @@ export const dailyOf = (day: string): Daily => {
   const part = draw(keeper, parts.length)
   const [heir] = drawHeirs(keeper)
   const levels: Levels = {}
-  const names = (Object.keys(upgrades) as UpgradeName[]).filter((name) => {
-    const { onlyFor }: Upgrade = upgrades[name]
-    return (onlyFor ?? heir.hero) === heir.hero
-  })
+  const names = (Object.keys(upgrades) as UpgradeName[]).filter(
+    (name) =>
+      upgrades[name].levels < Infinity &&
+      (heroOf(name) ?? heir.hero) === heir.hero,
+  )
   for (let i = 0; i < LEVELS + part * LEVELS_EACH; i += 1) {
     const name = pick(
       keeper,
@@ -99,6 +100,9 @@ export const endDaily = (legacy: Legacy, day: string, run: Run) => {
     const most = Math.max(legacy.panes[name] ?? 0, run.panes[name] ?? 0)
     if (most > 0) legacy.panes = { ...legacy.panes, [name]: most }
   }
+  legacy.recipe = ODDMENT_NAMES.filter(
+    (name) => legacy.recipe.includes(name) || run.recipe.includes(name),
+  )
   const before = legacy.days.find((one) => one.day === day)
   if (!before) {
     legacy.gold += run.gold

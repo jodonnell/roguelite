@@ -34,4 +34,27 @@ export const secrets = {
         break
     }
   },
+  oddment(event, { burst, ring, glow, glint, say }) {
+    switch (event.what) {
+      case "opens":
+        ring(event, 110, OPAL)
+        glow(event, 200, OPAL[3])
+        burst(event, { count: 10, colors: OPAL, vy: -5, speed: 7, size: 16 })
+        // Nothing else shows what is in the cup.
+        if (event.secret === "fullCup")
+          say(
+            "you hit harder!",
+            { x: event.x, y: event.y - 90 },
+            { color: OPAL[3] },
+          )
+        break
+      case "whole":
+        for (const reach of [200, 380]) ring(event, reach, OPAL)
+        glow(event, 460, OPAL[3])
+        break
+      case "spoon":
+        glint(event, 1.8, OPAL[3])
+        break
+    }
+  },
 } satisfies Partial<Shows>

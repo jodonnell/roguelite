@@ -9,6 +9,7 @@ import {
   type Hero,
   isPlunging,
   stepHero,
+  canDash,
 } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -99,7 +100,9 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   }
   const odd = structuredClone(run.odd)
   const secrets = structuredClone(run.secrets)
-  return { ...run, hero, events: [], odd, secrets, rooms, shots: [] }
+  // Who only thinks of a bed isn't swallowed by it.
+  const hidden = structuredClone(run.hidden)
+  return { ...run, hero, events: [], odd, secrets, hidden, rooms, shots: [] }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -846,10 +849,10 @@ export const createBot = (
     const plans = isUp
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
-    const canDash = hero.dashes > 0 && hero.dashRest === 0 && !hasOwnDash
+    const isRested = canDash(hero, run.stats) && !hasOwnDash
     const more = [
-      ...(canDash ? dashes : []),
-      ...(canDash && dashesFar ? (isUp ? lateDashes : farJumps) : []),
+      ...(isRested ? dashes : []),
+      ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(casterIn(run) && !isCalm ? casts : []),

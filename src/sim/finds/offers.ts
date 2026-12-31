@@ -107,7 +107,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   run.finds.offer = {
     ...offer,
     chosen: 0,
-    picks: 1,
+    picks: offer.bundle?.picks ?? 1,
     gold: Math.round(GOLD_INSTEAD * run.stats.goldShare),
     refusals: 0,
     steps: 0,
@@ -120,7 +120,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
 export const openCards = (run: Run, cards: FindName[]) =>
   open(run, { cards, bundle: null, isShop: false })
 
-const putBundle = (run: Run, x: number, y: number) => {
+export const putBundle = (run: Run, x: number, y: number) => {
   const floor = floorUnder(run.rooms[run.at].grid, x, y)
   if (floor === null) return
   run.finds.bundles.push({ room: run.at, x, y: floor, age: 0 })

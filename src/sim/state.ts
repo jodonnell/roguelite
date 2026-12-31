@@ -4,6 +4,7 @@ import type { RunDeeds } from "./deeds/stepDeeds"
 import type { GameEvent } from "./events"
 import type { Feller } from "./feller"
 import type { Finds } from "./finds/find"
+import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import type { Company } from "./folk/folk"
 import type { Piece } from "./furniture/piece"
@@ -19,6 +20,7 @@ import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
+import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
@@ -28,7 +30,7 @@ import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
 import type { Trap } from "./traps/trap"
-import type { Levels } from "./upgrades"
+import type { Levels, UpgradeName } from "./upgrades"
 import type { Way } from "./way"
 import type { WeaponName } from "./weapons"
 
@@ -76,6 +78,8 @@ export type Room = {
  * part is another one: see `descent.ts`.
  */
 export type Run = {
+  /** The kinds of foes that have felled one of the family, the last of all first. */
+  grudges: readonly FoeName[]
   /** The random numbers' state. */
   random: number
   /** For how many steps it has gone on. */
@@ -97,6 +101,8 @@ export type Run = {
   /** For how many steps the hero has been on its way there. */
   passing: number | null
   stats: Stats
+  /** What the tricks of upgrades keep: see `tricks/bought/`. */
+  tricks: Partial<Record<UpgradeName, object>>
   help: Help
   castle: Castle
   /** What the candles at its gate do. */
@@ -135,6 +141,8 @@ export type Run = {
   /** What is hidden in this castle, and the panes of the great window by now. */
   secrets: Secrets
   panes: Panes
+  /** The lines of the soup that the family has by now. */
+  recipe: Recipe
   /** The rooms in it that nobody knows of, and what the family knows by now. */
   hidden: Hidden
   /** Whom one can talk to in it, and what they know of the family. */

@@ -227,7 +227,7 @@ export const LAST_PART = parts.length - 1
 const SCREENS_BEFORE = 6
 
 /** How far in a room is that is so many screens from the start of its part. */
-export const depthOf = (part: number, away: number) =>
+export const roomsIn = (part: number, away: number) =>
   away + SCREENS_BEFORE * part
 
 /** Where the castle is come into from outside, and where from another part of it. */

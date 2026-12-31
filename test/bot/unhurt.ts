@@ -100,6 +100,9 @@ const copyOf = (run: Run, random: number): Run => {
     // With all that its knack keeps.
     hero: structuredClone(run.hero),
     shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
+    // What is only tried must neither answer a secret nor find a hidden room.
+    hidden: structuredClone(run.hidden),
+    secrets: structuredClone(run.secrets),
   }
 }
 

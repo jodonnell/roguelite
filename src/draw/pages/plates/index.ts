@@ -2,7 +2,6 @@ import { bindingsPlate } from "./bindings"
 import { cardsPlate } from "./cards"
 import { chroniclePlate } from "./chronicle"
 import { dailyPlate } from "./daily"
-import { emblems } from "./emblems"
 import { endingPlate } from "./ending"
 import { family } from "./family"
 import { gatePlate } from "./gate"
@@ -23,7 +22,6 @@ export const plates = {
   opening,
   heirs: heirsPlate,
   upgrades: upgradesPlate,
-  emblems,
   wardrobe: wardrobePlate,
   keep: keepPlate,
   summary: family,

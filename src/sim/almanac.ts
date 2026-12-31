@@ -1,6 +1,5 @@
 import { type FoeName, foes } from "./foes"
 import type { FoeKind } from "./foes/foe"
-import type { HeroName } from "./heroes"
 import type { QuirkName } from "./quirks"
 import { hasFoe, hasRoom } from "./parts"
 import type { RoomName } from "./rooms"
@@ -12,7 +11,8 @@ import type { WeaponName } from "./weapons"
  * nobody of the family has met before. To change the order, move a name to
  * another heir: all else follows. What is new to an heir is sure to be in its
  * castle. What has no place here comes by itself: see `sinceOf`. The rooms and foes of
- * the parts further in, see `parts.ts`, are met by whoever gets there first.
+ * the parts further in, see `parts.ts`, are met by whoever gets there first. Heroes hatch
+ * in the tail of the hen: see `upgrades/tree.ts`.
  */
 
 /** What there is besides names: each of them is a word that the rules ask for. */
@@ -35,7 +35,6 @@ type Custom =
   | "champions"
 
 type Names = Readonly<{
-  hero: HeroName
   quirk: QuirkName
   foe: FoeName
   weapon: WeaponName
@@ -49,30 +48,26 @@ type Page = { readonly [One in Sort]?: readonly Names[One][] }
 /** One page for each heir, the first of the family first. */
 const PAGES: readonly Page[] = [
   {
-    hero: ["bellguard"],
     quirk: ["storyteller"],
     foe: ["candleback", "biter", "sloshpot"],
     weapon: ["pretzel"],
   },
   {
-    hero: ["foxglove", "miller"],
     quirk: ["springHeels", "featherlight"],
     foe: ["puddlewick"],
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
-    upgrade: ["cloudBoots", "whetstone", "porridge"],
+    upgrade: ["cloudBoots", "whetstone", "porridge", "quiltedVest"],
     custom: ["gear"],
   },
   {
-    hero: ["magpie"],
     quirk: ["mothFriend", "goose"],
     foe: ["crumbailiff"],
     room: ["flueClimb"],
-    upgrade: ["deepPurse", "heavyHeels"],
+    upgrade: ["deepPurse"],
     custom: ["finds", "siege"],
   },
   {
-    hero: ["grandmother"],
     quirk: ["exaggerates", "hatLover"],
     foe: ["pewter"],
     room: ["toadstools"],
@@ -80,38 +75,30 @@ const PAGES: readonly Page[] = [
     custom: ["spells", "pairs"],
   },
   {
-    hero: ["beekeeper"],
     quirk: ["goodNapper", "lateShadow"],
     foe: ["buttress"],
     weapon: ["ladle"],
-    upgrade: ["honeyThimble", "dogEar"],
+    upgrade: ["dogEar"],
     custom: ["seller", "traps", "champions"],
   },
   {
-    hero: ["doorward"],
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
-    upgrade: ["nimbleWrists"],
   },
   {
-    hero: ["warhorse"],
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
     room: ["weighHouse"],
-    upgrade: ["atticKey"],
   },
   {
-    hero: ["angler"],
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["fortywink"],
     room: ["sunkenKitchen"],
-    upgrade: ["goodChina"],
   },
   {
     quirk: ["holeInPocket", "ownCloud", "clockwork"],
     room: ["crookedClimb"],
-    upgrade: ["duet"],
   },
   {
     quirk: ["mightySneeze", "wellMannered"],

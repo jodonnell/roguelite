@@ -1,7 +1,7 @@
 import { floorUnder } from "@/src/sim/finds/harm"
 import { statsOf } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
-import { depthOf } from "@/src/sim/parts"
+import { roomsIn } from "@/src/sim/parts"
 import { draw } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
@@ -51,7 +51,7 @@ const placesIn = (run: Run, at: number): Place[] => {
 
 const lay = (run: Run, room: number, better: number, { x, y }: Place) => {
   const { gear, castle, part } = run
-  const away = depthOf(part, castle.rooms[room].away)
+  const away = roomsIn(part, castle.rooms[room].away)
   const item = drawItem(gear, { away, better })
   if (!item) return
   gear.lying.push({ room, x, y, item, age: 0 })
@@ -80,6 +80,15 @@ const placeNear = (run: Run, x: number, y: number): Place | undefined => {
     .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))
   const floor = floorUnder(room.grid, x, y)
   return place ?? (floor === null ? undefined : { x, y: floor })
+}
+
+/** Puts something to wear near here, if there is anything left. Tells whether. */
+export const layPiece = (run: Run, room: number, at: Place): boolean => {
+  if (run.gear.isBare) return false
+  const { length } = run.gear.lying
+  const place = placeNear(run, at.x, at.y)
+  if (place) lay(run, room, 0, place)
+  return run.gear.lying.length > length
 }
 
 /** Leaves a piece where the last foe of a room fell, if there is one. */
@@ -122,7 +131,7 @@ const gather = (run: Run) => {
     run.events.push({ type: "scrap", material, count, x, y })
     const isLast = run.ending === "won" || run.way?.age === 0
     if (!isBoss || !isLast) continue
-    const away = depthOf(run.part, run.castle.rooms[run.at].away)
+    const away = roomsIn(run.part, run.castle.rooms[run.at].away)
     const item = drawItem(gear, { away, better: BETTER.lord })
     if (item) gear.spoils.push(item)
   }

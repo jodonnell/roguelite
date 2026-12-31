@@ -238,10 +238,8 @@ describe("the next part", () => {
 
   it("takes nothing from a hero that is well", () => {
     const run = runAt(0)
-    run.hero.honey = 7
     const { hero, stats } = goDeeper(run)
     expect(hero.health).toBe(stats.health)
-    expect(hero.honey).toBe(7)
   })
 
   it("has weapons to be found, but not the one that the hero has", () => {

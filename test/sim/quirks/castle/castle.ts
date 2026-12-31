@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { createBot, type Level } from "@/test/bot/bot"
-import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type Heir } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { parts } from "@/src/sim/parts"

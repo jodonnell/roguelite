@@ -5,8 +5,8 @@ import { outfitFor, playBoss } from "@/test/bot/measure"
 
 const NAMES = Object.keys(heroes) as HeroName[]
 const TRIES = 12
-/** He is the last of all: a family has bought much before it gets to him. */
-const SPENT = 8000
+/** He is the last of all: a family has bought nearly everything before it gets to him. */
+const SPENT = 80_000
 
 const fight = (
   hero: HeroName,

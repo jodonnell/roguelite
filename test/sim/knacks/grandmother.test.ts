@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
-import { statsOf } from "@/src/sim/heirs"
+import { statsOf as weakStatsOf } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -382,7 +383,7 @@ describe("with a weapon that she has found", () => {
   it("pulls as hard as ever, however light the weapon is", () => {
     const lost = (weapon: WeaponName | null) => {
       const run = start("#..@..c.....c....#")
-      if (weapon) Object.assign(run, armed(weapon, "#..@..c.....c....#"))
+      Object.assign(run, { weapon, stats: weakStatsOf(run.heir, {}, weapon) })
       sewAll(run)
       const [foe] = foesOf(run)
       const { health } = foe

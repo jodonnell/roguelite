@@ -16,7 +16,6 @@ const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
     before.health +
     Math.ceil(HEALS * Math.max(0, stats.health - before.health)),
   eggs: before.eggs,
-  honey: before.honey,
   knack: before.knack,
   held: before.held,
   swings: before.swings,
@@ -74,7 +73,7 @@ const hiddenOf = ({ hidden: before }: Run, { hidden }: Run): Run["hidden"] => {
 /** Hands over to a run in the next part, before that is filled. */
 export const carryOver = (before: Run, run: Run) => {
   const { stats, levels, weapon, spell, pocket } = before
-  const { gold, help, panes, step } = before
+  const { gold, help, panes, recipe, grudges, step } = before
   const { deeds, candles } = before
   Object.assign(run, {
     hero: heroOf(before, run),
@@ -90,7 +89,7 @@ export const carryOver = (before: Run, run: Run) => {
     ),
   })
   Object.assign(run, { stats, levels, weapon, spell, pocket })
-  Object.assign(run, { gold, help, panes, step })
+  Object.assign(run, { gold, help, panes, recipe, grudges, step })
   run.began = step
   run.seenBefore =
     before.seenBefore + before.rooms.filter(({ isVisited }) => isVisited).length
