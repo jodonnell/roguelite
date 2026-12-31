@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { dodges } from "../dodger"
 import type { Foe } from "@/src/sim/foes/foe"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { sendHome } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { foesOf, isAt, meet, untilTrick } from "./arena"
 
@@ -161,6 +163,21 @@ describe("Page One", () => {
     expect(foesOf(run).filter(({ reign }) => reign)).toEqual([foe])
     const ids = foesOf(run).map(({ id }) => id)
     expect(new Set(ids).size).toBe(3)
+  })
+
+  it("is worth gold, but none of its copies is, also when one comes back", () => {
+    const { run, foe } = meet("leaflet")
+    const room = run.rooms[run.at]
+    untilTrick(run, foe)
+    playUntil(run, isAt(foe, "rest"))
+    room.foes = sendHome(room.foes)
+    for (const page of room.foes.filter(({ reign }) => !reign)) {
+      hurtFoe(run, page, 1, 1)
+    }
+    expect(room.foes).toHaveLength(1)
+    expect(room.loot).toEqual([])
+    hurtFoe(run, room.foes[0], 999, 1)
+    expect(room.loot).not.toEqual([])
   })
 
   it("doesn't fill the room with them", () => {

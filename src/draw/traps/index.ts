@@ -1,0 +1,26 @@
+import type { TrapName } from "@/src/sim/traps"
+import { choir } from "./choir"
+import type { TrapLook } from "./figure"
+import { lens } from "./lens"
+import { overboil } from "./overboil"
+import { proofreader } from "./proofreader"
+import { quarterhand } from "./quarterhand"
+import { rug } from "./rug"
+import { snapfolio } from "./snapfolio"
+import { toaster } from "./toaster"
+import { tolledfloor } from "./tolledfloor"
+import { tomes } from "./tomes"
+
+/** How each trap looks. */
+export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
+  choir,
+  lens,
+  overboil,
+  proofreader,
+  quarterhand,
+  rug,
+  snapfolio,
+  toaster,
+  tolledfloor,
+  tomes,
+}

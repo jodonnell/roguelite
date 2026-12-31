@@ -183,8 +183,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   const part = (isGuarding && kind !== "find" && muffles?.(foe)) || 1
   const isMuffled = part < 1
-  const damage = blow.damage * part
-  foe.health -= damage
+  const dealt = blow.damage * part * run.odd.blow
+  foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
@@ -196,7 +196,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     x,
     y,
     foe: foe.id,
-    damage,
+    damage: dealt,
     direction,
     ...(isMuffled && { isMuffled }),
   })
@@ -230,7 +230,8 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     }
   }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
-  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
+  const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
+  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
   if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
