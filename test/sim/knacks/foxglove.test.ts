@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
@@ -296,5 +297,116 @@ describe("a flower that is open", () => {
     const { id } = flower()
     plant(run, { down: true })
     expect(flowersOf(run)).toMatchObject([{ id, isOpen: true }])
+  })
+})
+
+/** Holds the key until she has changed places, or for this long. */
+const swap = (run: Run, keys: Partial<Input> = {}) => {
+  const events = play(run, { ...keys, spell: true }, 30, () =>
+    run.events.some((event) => event.type === "knack" && event.what === "swap"),
+  )
+  expect(tells(events, "swap")).toBe(true)
+  return events
+}
+
+describe("a key that is held", () => {
+  it("changes her place with that of a flower", () => {
+    const run = witchIn(HALL)
+    const { x } = run.hero
+    plant(run)
+    const [{ x: there }] = flowersOf(run)
+    swap(run)
+    expect(run.hero).toMatchObject({ x: there, y: FLOOR })
+    playUntil(run, isRooted)
+    expect(flowersOf(run)).toMatchObject([{ x, y: FLOOR }])
+  })
+
+  it("picks the flower that lies the way she looks, or that is held", () => {
+    const swappedBy = (keys: Partial<Input>) => {
+      const run = witchIn(HALL)
+      plant(run)
+      plant(run, { up: true })
+      const { x } = run.hero
+      const [ahead, above] = flowersOf(run)
+      swap(run, keys)
+      expect(run.hero.x === ahead.x || run.hero.x === x).toBe(true)
+      return run.hero.y < FLOOR ? above.id : ahead.id
+    }
+    expect(swappedBy({})).toBe(1)
+    expect(swappedBy({ up: true })).toBe(2)
+  })
+
+  it("leaves an open flower open where she was, to catch who is after her", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    const { x } = run.hero
+    flowersOf(run)[0].isOpen = true
+    swap(run)
+    playUntil(run, isRooted)
+    expect(flowersOf(run)).toMatchObject([{ x, isOpen: true }])
+  })
+
+  it("draws the fireflies after her, through what is between", () => {
+    const run = withFoes("#..............@....c..........#")
+    plant(run)
+    const flower = flowersOf(run)[0]
+    flower.x = foesOf(run)[0].x + 3 * CELL
+    const events = [...swap(run), ...playUntil(run, isHome)]
+    expect(stungIn(events, foesOf(run)[0].id)).toBe(1)
+  })
+
+  it("puts her clear of walls and floors, wherever the flower grows", () => {
+    for (const root of [
+      { x: 31 * CELL, y: 11.8 * CELL, upX: -1, upY: 0 },
+      { x: CELL, y: 1.2 * CELL, upX: 1, upY: 0 },
+      { x: 1.1 * CELL, y: CELL, upX: 0, upY: 1 },
+      { x: 30.9 * CELL, y: FLOOR, upX: 0, upY: -1 },
+    ]) {
+      const run = witchIn(HALL)
+      plant(run)
+      Object.assign(flowersOf(run)[0], root)
+      swap(run)
+      const { left, right, top, bottom } = boxOf(run.hero)
+      expect(left).toBeGreaterThanOrEqual(CELL)
+      expect(right).toBeLessThanOrEqual(31 * CELL)
+      expect(top).toBeGreaterThanOrEqual(CELL)
+      expect(bottom).toBeLessThanOrEqual(FLOOR)
+      expect(Math.hypot(run.hero.x - root.x, run.hero.y - root.y)).toBeLessThan(
+        4 * CELL,
+      )
+    }
+  })
+
+  it("does nothing if there is no flower, and throws no seed late", () => {
+    const run = witchIn(HALL)
+    const { x } = run.hero
+    play(run, { spell: true }, 30)
+    expect(run.hero.x).toBe(x)
+    // It was thrown at once: there was nothing to wait for.
+    expect(flowersOf(run).length + gardenOf(run).seeds.length).toBe(1)
+    play(run, {}, 30)
+    expect(flowersOf(run)).toHaveLength(1)
+  })
+})
+
+describe("her other moves", () => {
+  it("bounces off a flower, higher than off a foe, and sends the fireflies", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    const [flower] = flowersOf(run)
+    Object.assign(run.hero, { x: flower.x, y: FLOOR - 4 * CELL })
+    run.hero.isGrounded = false
+    playUntil(run, () => run.hero.vy < -run.stats.bounce, {
+      down: true,
+      attack: true,
+    })
+    expect(run.hero.move).toBe("free")
+    expect(isHome(run)).toBe(false)
+  })
+
+  it("opens a flower that she dashes through", () => {
+    const run = witchIn(HALL, { dashes: 1 })
+    plant(run)
+    playUntil(run, () => flowersOf(run)[0].isOpen, { dash: true }, 60)
   })
 })

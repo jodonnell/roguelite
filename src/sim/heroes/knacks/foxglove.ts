@@ -8,7 +8,7 @@ import {
   ROOM_ROWS,
 } from "@/src/sim/grid"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
-import { swingPhase } from "@/src/sim/hero"
+import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
@@ -22,7 +22,8 @@ import type { Knack } from "./knack"
  * land. A swing sends her fireflies out: from flower to flower, in the order she
  * planted them, and back to her, through all that is on their way. Flowers open
  * when they come from a sting, and when a foe falls. One that is open catches the
- * first foe or shot that comes by, and shuts.
+ * first foe or shot that comes by, and shuts. If the key is held, she changes places
+ * with a flower, and leaves it where she stood.
  */
 
 type Place = Readonly<{ x: number; y: number }>
@@ -81,8 +82,11 @@ export type FoxgloveKnack = {
   nextId: number
   /** For how many steps the key has been held, or 0 if she aims at nothing. */
   aimSteps: number
-  /** Steps until she can throw again. */
+  /** The number of the flower that she is about to change places with. */
+  aim: number | null
+  /** Steps until she can throw again, or change places. */
   rest: number
+  swapRest: number
   /** It is missing while they are in her lantern. */
   swarm: Swarm | null
   /** Steps until they can go out again. */
@@ -100,6 +104,16 @@ const THROW_CARRY = 0.7
 const THROW_UP = { ahead: 7, up: 27 }
 const THROW_DOWN = 18
 const MOST_FALL = 26
+/** Whoever holds the key for so long changes places. */
+const SWAP_STEPS = 11
+/** It is seen from here on which flower that will be. */
+const AIM_STEPS = 4
+const SWAP_REST = 26
+/** After it nothing hurts her for a moment, and she hangs in the air. */
+const SWAP_SAFE_STEPS = 16
+const SWAP_LIFT = 7
+/** A flower throws her up so much higher than a foe does. */
+const FLOWER_BOUNCE = 1.28
 /** A platform is so thick, and what hangs under it hangs from there. */
 const PLATFORM_DEPTH = 34
 /** A seed this near to a flower opens it instead of taking root. */
@@ -424,22 +438,134 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   }
 }
 
+/** Whether she would stand clear of all that is solid, and not in spikes. */
+const isClear = ({ hero }: Run, grid: Grid, x: number, y: number) => {
+  const { left, right, top, bottom } = boxOf({ ...hero, x, y })
+  for (let row = Math.floor(top / CELL); row * CELL < bottom; row += 1) {
+    for (let at = Math.floor(left / CELL); at * CELL < right; at += 1) {
+      const cell = cellAt(grid, at, row)
+      if (cell === "solid" || cell === "spikes") return false
+    }
+  }
+  return !isOutside({ x: left, y: top }) && !isOutside({ x: right, y: bottom })
+}
+
+/** So far from the flower she may be put, where there is no room beside it. */
+const NUDGES = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((n) => (n * CELL) / 2)
+
+/** Where she comes out at a flower, or null if there is no room for her. */
+const placeAt = (run: Run, { x, y, upX, upY }: Flower): Place | null => {
+  const { width, height } = run.hero
+  const { grid } = run.rooms[run.at]
+  const outX = x + upX * (width / 2 + 1)
+  const outY = upY < 0 ? y : upY > 0 ? y + height + 1 : y + height / 2
+  // Along what it grows on first, and then away from it.
+  for (const away of [0, 1, 2]) {
+    for (const along of NUDGES) {
+      const place = {
+        x: outX + (upX ? upX * away * CELL : along),
+        y: outY + (upX ? along : upY * away * CELL),
+      }
+      if (isClear(run, grid, place.x, place.y)) return place
+    }
+  }
+  return null
+}
+
+/** The flower that lies most the way that is held, or that she looks. */
+const aimedAt = ({ flowers }: FoxgloveKnack, run: Run): Flower | null => {
+  const { held, facing } = run.hero
+  const across = Number(held.right) - Number(held.left)
+  const along = Number(held.down) - Number(held.up)
+  const way = across || along ? { x: across, y: along } : { x: facing, y: 0 }
+  const heart = heartOf(run)
+  const [best] = flowers
+    .map((flower) => {
+      const mouth = mouthOf(flower)
+      const [x, y] = [mouth.x - heart.x, mouth.y - heart.y]
+      const far = Math.hypot(x, y) || 1
+      const isHere = far < CELL
+      // One that she stands in is the last that she wants.
+      const fits = (x * way.x + y * way.y) / far - (isHere ? 4 : 0)
+      return { flower, fits }
+    })
+    .sort((a, b) => b.fits - a.fits)
+  return best?.flower ?? null
+}
+
+const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
+  const { hero } = run
+  const place = placeAt(run, flower)
+  if (!place) return
+  const heart = heartOf(run)
+  const { id, isOpen } = flower
+  state.flowers = state.flowers.filter((other) => other !== flower)
+  dropSeed(state, { id, isOpen, x: hero.x, y: hero.y - 8, vx: 0, vy: 9 })
+  tell(run, "leave", heart)
+  hero.x = place.x
+  hero.y = place.y
+  hero.wasX = hero.x
+  hero.wasY = hero.y
+  hero.isGrounded = flower.upY < 0
+  hero.vx = 0
+  hero.vy = hero.isGrounded ? 0 : -SWAP_LIFT
+  hero.isJumping = false
+  hero.safeSteps = Math.max(hero.safeSteps, SWAP_SAFE_STEPS)
+  state.swapRest = SWAP_REST
+  // They were with her, and come after her.
+  if (!state.swarm) {
+    const { x, y } = heart
+    const way = { stops: [], ahead: null, stung: [], hasStung: false }
+    state.swarm = { x, y, wasX: x, wasY: y, ...way }
+  }
+  tell(run, "swap", heartOf(run), 0.2)
+}
+
+/** What she does to a flower by going through it, or by coming down on it. */
+const meetFlowers = (state: FoxgloveKnack, run: Run) => {
+  const { hero, stats, events } = run
+  const body = boxOf(hero)
+  for (const flower of state.flowers) {
+    if (!overlaps(body, boxOfFlower(flower))) continue
+    if (hero.move === "dash") open(run, flower)
+    if (!isPlunging(hero)) continue
+    bounce(hero, stats, events)
+    hero.vy *= FLOWER_BOUNCE
+    if (!state.swarm) sendSwarm(state, run)
+    tell(run, "spring", mouthOf(flower))
+  }
+}
+
 const isBusy = ({ hero }: Run) => hero.move === "hurt" || hero.move === "plunge"
 
-/** A press begins to aim, and letting go throws. */
+/** Letting go of the key throws a seed, and holding it changes places. */
 const readKey = (state: FoxgloveKnack, run: Run) => {
   const { hero } = run
+  state.aim = null
   if (isBusy(run)) {
     state.aimSteps = 0
     return
   }
-  if (hero.spellWait > 0 && state.aimSteps === 0 && state.rest === 0) {
+  if (state.aimSteps > 0) state.aimSteps += 1
+  else if (hero.spellWait > 0 && state.rest === 0) {
     hero.spellWait = 0
     state.aimSteps = 1
-  } else if (state.aimSteps > 0) state.aimSteps += 1
-  if (state.aimSteps === 0 || hero.held.spell) return
+  }
+  if (state.aimSteps === 0) return
+  // There is nothing else to wait for if she has no flower yet.
+  if (!hero.held.spell || state.flowers.length === 0) {
+    state.aimSteps = 0
+    throwSeed(state, run)
+    return
+  }
+  if (state.swapRest > 0) return
+  const flower = aimedAt(state, run)
+  if (!flower || state.aimSteps < AIM_STEPS) return
+  state.aim = flower.id
+  if (state.aimSteps < SWAP_STEPS) return
   state.aimSteps = 0
-  throwSeed(state, run)
+  state.aim = null
+  swap(state, run, flower)
 }
 
 export const foxglove: Knack<FoxgloveKnack> = {
@@ -449,19 +575,23 @@ export const foxglove: Knack<FoxgloveKnack> = {
     seeds: [],
     nextId: 1,
     aimSteps: 0,
+    aim: null,
     rest: 0,
+    swapRest: 0,
     swarm: null,
     swarmRest: 0,
   }),
 
   step(state, run) {
     state.rest = Math.max(0, state.rest - 1)
+    state.swapRest = Math.max(0, state.swapRest - 1)
     readKey(state, run)
   },
 
   after(state, run) {
     stepFlowers(state, run)
     stepSeeds(state, run)
+    meetFlowers(state, run)
     stepSwarm(state, run)
     stepCatching(state, run)
   },
@@ -479,5 +609,6 @@ export const foxglove: Knack<FoxgloveKnack> = {
     state.swarm = null
     state.swarmRest = 0
     state.aimSteps = 0
+    state.aim = null
   },
 }
