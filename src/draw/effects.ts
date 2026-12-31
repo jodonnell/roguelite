@@ -246,6 +246,8 @@ export const createEffects = (
       beams(at, 760, GOLD, 60)
       burst(at, {
         count: 54,
+        // The other one of a pair may still be fighting.
+        inFront: 8,
         colors,
         vx: direction * 7,
         vy: -8,
@@ -639,7 +641,7 @@ export const createEffects = (
         break
       case "quarrel":
         ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
-        burst(event, { count: 10, colors: QUARREL, vy: -5, speed: 9, size: 26 })
+        burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
         shakeBy(9)
         break
       case "pump":
@@ -776,7 +778,7 @@ export const createEffects = (
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 12, colors, vy: -7, speed: 15, size: 42 })
+    burst(from, { count: 12, inFront: 2, colors, vy: -7, speed: 15, size: 42 })
     shakeBy(16)
   }
 
