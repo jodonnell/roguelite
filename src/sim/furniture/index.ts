@@ -1,5 +1,6 @@
 import { bellows } from "./bellows"
 import { bubble } from "./bubble"
+import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
@@ -7,6 +8,7 @@ import { jelly } from "./jelly"
 import { letterGoose } from "./letterGoose"
 import type { FurnitureKind } from "./piece"
 import { readingPile } from "./readingPile"
+import { rose } from "./rose"
 import { sand } from "./sand"
 import { suds } from "./suds"
 import { turnpole } from "./turnpole"
@@ -17,12 +19,14 @@ import { whaleTail } from "./whaleTail"
 export const furniture = {
   bellows,
   bubble,
+  bud,
   chandelier,
   doorstop,
   drawer,
   jelly,
   letterGoose,
   readingPile,
+  rose,
   sand,
   stuckDrawer,
   suds,
