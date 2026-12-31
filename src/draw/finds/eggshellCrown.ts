@@ -11,8 +11,8 @@ export const eggshellCrown: FindLook = {
         -66, 34, -70, -8, -52, -50, -38, -14, -20, -70, 0, -22, 22, -76, 38,
         -16, 54, -52, 70, -6, 66, 34,
       ],
-      ["#fff6e4", "#ffecd0", "#fffaf0"],
-      { isSharp: true, light: 1.2, cut: shards(38, 5) },
+      ["#a8ecdc", "#8fdcd8", "#c4f4e0", "#fff0c4"],
+      { isSharp: true, light: 1.3, cut: shards(38, 5) },
     ),
     pane(
       [
@@ -22,7 +22,7 @@ export const eggshellCrown: FindLook = {
       ["#ffc23e", "#ffd45a", "#f0ac34"],
       { cut: strips(0, 28) },
     ),
-    pane(ellipse(0, 58, 12, 11), "#3fc8b8", { light: 1.4, outer: 6 }),
+    pane(ellipse(0, 58, 12, 11), "#7a5ae0", { light: 1.4, outer: 6 }),
     pane(ellipse(-42, 52, 8, 8), "#a47cf0", { light: 1.3, outer: 5 }),
     pane(ellipse(42, 52, 8, 8), "#a47cf0", { light: 1.3, outer: 5 }),
     ...[

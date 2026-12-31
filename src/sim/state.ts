@@ -2,6 +2,7 @@ import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
+import type { Piece } from "./furniture/piece"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Help } from "./help"
@@ -42,6 +43,8 @@ export type Room = {
   riches: number
   foes: Foe[]
   props: Prop[]
+  /** What there is to play with. */
+  pieces: Piece[]
   loot: Loot[]
   lecterns: Lectern[]
   stands: Stand[]

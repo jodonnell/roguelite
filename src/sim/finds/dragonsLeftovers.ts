@@ -34,6 +34,9 @@ export const dragonsLeftovers: Find = {
     swing(run) {
       const breaths = tallyOf(run, "dragonsLeftovers")
       if (breaths === 0 || run.rooms[run.at].foes.length === 0) return
+      // One breath at a time, however quick the swings are.
+      const { things } = run.finds
+      if (things.some(({ find }) => find === "dragonsLeftovers")) return
       setTally(run, "dragonsLeftovers", breaths - 1)
       putThing(run, {
         find: "dragonsLeftovers",
@@ -43,8 +46,12 @@ export const dragonsLeftovers: Find = {
     },
   },
   move(run, flame) {
-    // It comes with the blow, and until then only smolders.
     if (flame.age > run.stats.windup) return
+    // It comes with the blow, and until then only smolders. That can be held back.
+    const { move, moveSteps } = run.hero
+    if (move === "swing" && moveSteps < run.stats.windup) {
+      flame.age = Math.min(flame.age, run.stats.windup - 1)
+    }
     const { x, y } = heroMiddle(run)
     flame.x = x
     flame.y = y

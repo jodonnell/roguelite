@@ -10,10 +10,10 @@ const REACH_GROWS = 16
 export const duchessCushion: Find = {
   name: "The Duchess's Cushion",
   line: "She never sat on it twice. It wouldn't let her.",
-  does: "Each bounce of a plunge bursts around you, and harder every time, up to five. Landing ends it.",
+  does: "Each bounce of a plunge bursts around you, harder every time. After the fifth, or if you land, it begins anew.",
   on: {
     bounce(run, bounce) {
-      const bounces = Math.min(MOST_BOUNCES, tallyOf(run, "duchessCushion") + 1)
+      const bounces = (tallyOf(run, "duchessCushion") % MOST_BOUNCES) + 1
       setTally(run, "duchessCushion", bounces)
       const reach = REACH + REACH_GROWS * bounces
       tell(run, "duchessCushion", bounce, reach)

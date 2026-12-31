@@ -22,9 +22,10 @@ const MOST_WORKERS = 2
 const MOST_TRIES = 2
 
 /** The same for plans that look the same. */
-export const keyOf = ({ grid, screen, seed, window }: RoomPlan): string =>
+export const keyOf = ({ grid, screen, seed, window, name }: RoomPlan): string =>
   [
     window,
+    name,
     seed,
     `${screen.column},${screen.row}`,
     ...grid.map((cells) => cells.join(" ")),

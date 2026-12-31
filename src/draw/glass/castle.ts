@@ -1,5 +1,6 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { boardCells } from "@/src/sim/furniture/boards"
 import {
   type Cell,
   type Grid,
@@ -16,7 +17,7 @@ import {
   screenAt,
 } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { isSlant } from "./slants"
@@ -49,8 +50,19 @@ const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
-const lasting = (grid: Grid): Grid =>
-  grid.map((cells) => cells.map((cell) => (isPainted(cell) ? cell : "empty")))
+const lasting = (grid: Grid, { pieces }: Room): Grid => {
+  const floors = pieces
+    .filter(({ kind }) => kind === "boards")
+    .map((piece) => boardCells(piece))
+  return grid.map((cells, row) =>
+    cells.map((cell, column) => {
+      const isBoard = floors.some(
+        (one) => one.row === row && column >= one.from && column < one.to,
+      )
+      return isPainted(cell) && !isBoard ? cell : "empty"
+    }),
+  )
+}
 
 /** Pictures are read once, as this is asked in every step. */
 const plans = new Map<Picture, Plan>()
@@ -94,7 +106,10 @@ export const planOf = (
     screen.row * SCREEN_HEIGHT,
   ]
   return {
-    grid: lasting(willShut ? gridWith(planned(rooms[template]), []) : grid),
+    grid: lasting(
+      willShut ? gridWith(planned(rooms[template]), []) : grid,
+      run.rooms[room],
+    ),
     screen,
     doors: (isShut ? [] : doors)
       .filter((door) => isSameScreen(door.screen, screen))
@@ -105,6 +120,7 @@ export const planOf = (
         bottom: bottom - down,
       })),
     seed: seed + room * 17,
+    name: template,
     window: BOSS_WINDOWS[template] ?? names[at % names.length],
     looks: { ledges, greats, slopes },
   }

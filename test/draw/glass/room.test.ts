@@ -3,10 +3,31 @@ import { cutRoom, HEIGHT, type RoomPlan, WIDTH } from "@/src/draw/glass/room"
 import { MOST_PANES } from "@/src/draw/glass/sheet"
 import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { CELL, type Cell } from "@/src/sim/grid"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { gridWith, type Picture, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
+/** It has a bit of everything, and nothing of its own. */
+const PLAIN_ROOM = `
+####TTTT########################
+#..............................#
+#..............................#
+#..............................#
+#..------......................#
+#..............................#
+#..................d...........#
+#.......------.................#
+#..............................#
+#..................s...........#
+#.............--------.........#
+#..............................#
+#..............................#
+L.......---...........---......R
+L..............................R
+L....oc........l..........o....R
+########^^^^^######^^^^^########
+################################
+`
 /** What each screen of a room is painted from. */
 const plansFor = (room: Picture, i = 0): RoomPlan[] => {
   const plan = readPicture(room)
@@ -23,16 +44,17 @@ const plansFor = (room: Picture, i = 0): RoomPlan[] => {
 describe("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
-    (_, room, i) => {
+    (name, room, i) => {
       for (const plan of plansFor(room as Picture, i as number)) {
-        const { ids, list } = cutRoom(plan).sheet.cutPanes(1)
+        const { sheet } = cutRoom({ ...plan, name: name as RoomName })
+        const { ids, list } = sheet.cutPanes(1)
         expect(ids.every((id) => id > 0)).toBe(true)
         expect(list.length).toBeLessThan(MOST_PANES)
       }
     },
   )
 
-  const [plan] = plansFor(rooms.spikeWell)
+  const [plan] = plansFor({ picture: PLAIN_ROOM })
   let painted: Painted
   beforeAll(() => {
     painted = paintRoom(plan)

@@ -12,6 +12,8 @@ export type FindLook = Readonly<{
    * else tells whose doing it was.
    */
   pops?: number
+  /** It strikes along with a blow, which is seen already: it only glints. */
+  isBlow?: boolean
 }>
 
 /** A pane of an emblem, with lead that is still seen when it is small. */
