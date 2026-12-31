@@ -26,7 +26,7 @@ is the best hidden of all, as one gets up there only over the dog.
 
 - `src/sim/waysOn.ts` says what a clear castle is, and `castle.ts` lays out another until one is. The first hall is always at
   a side door, and treasures go to halls that would end with nothing. All rooms come about as often as before. A castle takes
-  about 5 ms to lay out, where it was 1.5.
+  about 2.6 ms to lay out, where it was 1.6.
 - **What it costs:** the first room has a single side door now, where it had two in 64 % of all castles. With two, one of them
   nearly always leads to an end. If you miss them: allow one that leads to a short end, in `hasClearStart`.
 - **The map helps.** Each way that wasn't taken yet has an arrow at any time. After 20 seconds of peace without a new room,

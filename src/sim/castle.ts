@@ -84,7 +84,14 @@ const behind = (at: Screen, { side, screen }: Door): Screen => {
   return add(add(at, screen), { column, row })
 }
 
-const keyOf = ({ column, row }: Screen) => `${column},${row}`
+/** One number for each place on the map, as no castle is that wide. */
+const MAP_WIDE = 1000
+const keyOf = ({ column, row }: Screen) =>
+  (row + MAP_WIDE / 2) * MAP_WIDE + column + MAP_WIDE / 2
+const screenOf = (key: number): Screen => ({
+  column: (key % MAP_WIDE) - MAP_WIDE / 2,
+  row: Math.floor(key / MAP_WIDE) - MAP_WIDE / 2,
+})
 
 /** Which room each place on the map belongs to. */
 const mapOf = (places: readonly Place[]) =>
@@ -122,26 +129,27 @@ const fitsIn = (
   mostScreens = Infinity,
 ): Fit[] => {
   const map = mapOf(places)
+  const ofKind = templates.filter(
+    (one) => one.kind === kind && countOf(one) <= mostScreens,
+  )
   return gaps.flatMap((gap) => {
     const { template: here } = places[gap.from]
     const door = here.plan.doors[gap.door]
     const to = behind(places[gap.from], door)
     if (map.has(keyOf(to))) return []
-    return templates
-      .filter((one) => one.kind === kind && countOf(one) <= mostScreens)
-      .flatMap((template) =>
-        template.plan.doors.flatMap(({ side, screen }, by) => {
-          if (side !== OPPOSITE[door.side]) return []
-          const at = {
-            column: to.column - screen.column,
-            row: to.row - screen.row,
-          }
-          const isFree = template.plan.screens.every(
-            (one) => !map.has(keyOf(add(at, one))),
-          )
-          return isFree ? [{ gap, template, at, by }] : []
-        }),
-      )
+    return ofKind.flatMap((template) =>
+      template.plan.doors.flatMap(({ side, screen }, by) => {
+        if (side !== OPPOSITE[door.side]) return []
+        const at = {
+          column: to.column - screen.column,
+          row: to.row - screen.row,
+        }
+        const isFree = template.plan.screens.every(
+          (one) => !map.has(keyOf(add(at, one))),
+        )
+        return isFree ? [{ gap, template, at, by }] : []
+      }),
+    )
   })
 }
 
@@ -199,14 +207,14 @@ const addShortcuts = (keeper: Keeper, places: Place[]) => {
 }
 
 /** How far each place on the map is from the start, by the ways there are. */
-const distancesIn = (places: readonly Place[]): Map<string, number> => {
+const distancesIn = (places: readonly Place[]): Map<number, number> => {
   const map = mapOf(places)
   const [start] = places
   const here = start.template.plan.marks.find(({ mark }) => mark === "@")
   const first = here ? screenAt(here.x, here.y - 1) : { column: 0, row: 0 }
   const found = new Map([[keyOf(add(start, first)), 0]])
   for (const [key, far] of found) {
-    const [column, row] = key.split(",").map(Number)
+    const { column, row } = screenOf(key)
     const room = map.get(key)
     if (room === undefined) continue
     const { template, exits } = places[room]

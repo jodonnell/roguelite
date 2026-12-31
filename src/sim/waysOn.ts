@@ -15,6 +15,14 @@ const LONGEST_END = 3
 const templateOf = (castle: Castle, room: number): RoomTemplate =>
   rooms[castle.rooms[room].template]
 
+/** The sides that the doors of each room are at. A castle is made too often to read them anew. */
+const sidesOf = new Map(
+  Object.entries(rooms).map(([name, room]) => [
+    name,
+    readPicture(room).doors.map(({ side }) => side),
+  ]),
+)
+
 const isEnd = ({ rooms: all }: Castle, room: number) =>
   all[room].exits.length === 1
 
@@ -37,10 +45,10 @@ const isWorthTheWay = (castle: Castle, room: number) => {
 
 const hasClearStart = (castle: Castle) => {
   const { start, boss } = castle
-  const { doors } = readPicture(templateOf(castle, start))
-  const { exits } = castle.rooms[start]
+  const { template, exits } = castle.rooms[start]
+  const sides = sidesOf.get(template) ?? []
   const atSides = exits.filter(({ door }) =>
-    ["left", "right"].includes(doors[door].side),
+    ["left", "right"].includes(sides[door]),
   )
   return (
     atSides.length > 0 &&
