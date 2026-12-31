@@ -360,7 +360,7 @@ export const pail = secretLook({
         const flies = leaps > 0 && !isBack
         prince.y = -TALL + 40 * (1 - sits) - up + (isBack ? -up - 14 + 26 : 0)
         prince.scale.set(
-          1 + croaks * 0.08 - (flies ? 0.06 : 0),
+          (isBack ? 0.78 : 1) + croaks * 0.08 - (flies ? 0.06 : 0),
           1 - croaks * 0.06 + (flies ? 0.12 : 0),
         )
       },

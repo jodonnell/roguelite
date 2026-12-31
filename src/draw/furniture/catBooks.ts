@@ -183,18 +183,20 @@ const shelf: Glass = [
 const furry = (
   points: readonly number[],
   strokes: readonly Stroke[],
+  hasCuts = false,
 ): Shape => ({
   points,
   colors: ["#ffc050", "#ffb040"],
   light: 1.28,
   outer: 4.6,
   inner: 2,
-  cut: (x, y) => (y + x * 0.1 < -52 ? 0 : 1),
+  // Across, as its stripes go. No lead crosses its face.
+  cut: hasCuts ? (x, y) => Math.floor((x - y * 0.12 + 200) / 52) : () => 0,
   painted: { ...FUR, strokes },
 })
 /** The same cat, once it is a cat. */
 const awake: Glass = [
-  furry(trunk, stripes),
+  furry(trunk, stripes, true),
   furry(head, face.slice(2)),
   ...[-97, -67].flatMap((x, i) =>
     lampEye(

@@ -188,6 +188,7 @@ const clasp: Glass = [
 
 /** What falls out of it on its way. They hang in the air, and tell where it went. */
 const LETTERS = "once upon a door"
+const LIT_EVERY = 3
 const wayOf = (run: Run, door: number) => {
   const { side, box } = run.rooms[run.at].doors[door]
   const isUpright = side === "left" || side === "right"
@@ -219,7 +220,7 @@ export const strayPage = secretLook({
           const x = mix(from.x, to.x, part)
           const y = mix(from.y, to.y, part) + Math.sin(i * 1.7) * 16
           const one = words(letter, x, y, {
-            size: 34,
+            size: 46,
             color: OPAL[i % OPAL.length],
             hasEdge: true,
             isFixed: true,
@@ -267,16 +268,23 @@ export const strayPage = secretLook({
           : 0
         for (const { one, y: at, part, i } of letters) {
           const isOut = state === "gone" || (flies && far > part)
-          one.alpha += ((isOut ? 0.8 : 0) - one.alpha) * 0.12
+          one.alpha += ((isOut ? 1 : 0) - one.alpha) * 0.12
           one.visible = one.alpha > 0.01
           one.y = at + Math.sin(time / 30 + i) * 7
           one.rotation = Math.sin(time / 40 + i * 2) * 0.3
         }
       },
-      lights: () =>
-        page.visible
+      // In the dark nobody would see the letters, and they are the way it went.
+      lights: () => [
+        ...(page.visible
           ? [opalLight(piece.x, piece.y - 50, 0.56, piece.steps, 320)]
-          : [],
+          : []),
+        ...letters
+          .filter(({ one, i }) => i % LIT_EVERY === 0 && one.alpha > 0.3)
+          .map(({ one, i }) =>
+            opalLight(one.x, one.y, 0.5, piece.steps + i * 20, 260),
+          ),
+      ],
     }
   },
 })
