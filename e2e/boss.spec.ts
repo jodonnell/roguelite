@@ -1,0 +1,32 @@
+import { expect, test } from "@playwright/test"
+import type { Game } from "../src/session/game"
+import { errorsOf } from "./errors"
+import { paintPages } from "./paintPages"
+import { beginRun, goToBoss, seeRoom, winRoom } from "./playRun"
+import { pressUntil } from "./press"
+
+declare const game: Game
+
+test("whoever wins against the boss sees the end, and the next heir", async ({
+  page,
+}) => {
+  // A busy computer draws it several times as slowly.
+  test.setTimeout(90_000)
+  const errors = errorsOf(page)
+  // Only what comes after the run is looked at here.
+  await paintPages(page, ["emblems", "ending", "summary", "chronicle", "heirs"])
+  await beginRun(page)
+  // The rooms on the way are looked at in `castle.spec.ts`.
+  const name = await goToBoss(page, async () => {})
+  // Once the boss has fallen, the end lies over the room.
+  await seeRoom(page, name)
+  await winRoom(page)
+  expect(errors, name).toEqual([])
+  await expect
+    .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })
+    .toBe("ending")
+  // The first win tells the first part of the end of the story.
+  await pressUntil(page, "summary")
+  await pressUntil(page, "heirs")
+  expect(errors).toEqual([])
+})
