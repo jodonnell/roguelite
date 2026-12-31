@@ -3,11 +3,17 @@ import { dachshund, type DachshundCraft } from "./dachshund"
 import { fiddle, type FiddleCraft } from "./fiddle"
 import { ladle, type LadleCraft } from "./ladle"
 import { pancake, type PancakeCraft } from "./pancake"
+import { suitcase, type SuitcaseCraft } from "./suitcase"
 import type { Way } from "./way"
 
 /** What a weapon keeps. `of` tells which it is, and so what there is. */
 export type Craft =
-  ChandelierCraft | DachshundCraft | FiddleCraft | LadleCraft | PancakeCraft
+  | ChandelierCraft
+  | DachshundCraft
+  | FiddleCraft
+  | LadleCraft
+  | PancakeCraft
+  | SuitcaseCraft
 
 /** The weapons that have a way of their own. */
 export type CraftName = Craft["of"]
@@ -21,4 +27,4 @@ let ways: Ways | null = null
  * needed, as the knacks are: the rules call the ways, and the ways the rules.
  */
 export const allWays = (): Ways =>
-  (ways ??= { chandelier, dachshund, fiddle, ladle, pancake })
+  (ways ??= { chandelier, dachshund, fiddle, ladle, pancake, suitcase })

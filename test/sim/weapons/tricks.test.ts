@@ -142,6 +142,14 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     playUntil(run, ({ hero: { vy } }) => vy >= 0)
     return y - run.hero.y > 2 * CELL
   },
+  suitcase(hero) {
+    const run = alone(hero, "suitcase")
+    const events = play(run, { jump: true }, 2)
+    events.push(
+      ...playUntil(run, ({ hero }) => hero.isGrounded, { jump: true }, 400),
+    )
+    return events.some((e) => e.type === "craft" && e.what === "lands")
+  },
   weathercock(hero) {
     const run = alone(hero, "weathercock")
     play(run, { up: true, attack: true }, 3)

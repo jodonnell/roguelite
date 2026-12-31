@@ -6,6 +6,7 @@ import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
+import { suitcase } from "./suitcase"
 import type { WeaponVoice } from "./weapon"
 import { weathercock } from "./weathercock"
 import { woodpecker } from "./woodpecker"
@@ -20,6 +21,7 @@ export const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
   pancake,
   pretzel,
   steeple,
+  suitcase,
   weathercock,
   woodpecker,
 }

@@ -15,6 +15,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
+import type { WeaponName } from "@/src/sim/weapons"
 import { createFoe } from "@/src/sim/stepFoes"
 import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
@@ -120,6 +121,11 @@ const alone = (run: Run) => {
   run.rooms[run.at].foes = []
   run.rooms[run.at].props = []
   run.rooms[run.at].pieces = []
+}
+/** The hero has found this weapon already. */
+const arm = (run: Run, weapon: WeaponName) => {
+  run.weapon = weapon
+  run.stats = statsOf(run.heir, {}, { weapon })
 }
 const strikeAt =
   (when: number): Press =>
@@ -482,6 +488,37 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         ]
       },
       press: (at) => ({ up: at > 12 && at < 16 }),
+      steps: 90,
+    }),
+  suitcase: () =>
+    inRoom({
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 3.4, health: 60 })
+        put(run, "candleback", { away: 6, health: 60 })
+      },
+      press: (at) => ({
+        jump: (at > 8 && at < 34) || (at > 130 && at < 170),
+        right: at > 14 && at < 62,
+        down: at > 150 && at < 155,
+        attack: (at > 100 && at < 103) || (at > 150 && at < 155),
+      }),
+      steps: 220,
+    }),
+  "suitcase-high": () =>
+    inRoom({
+      column: 34,
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 2.6, health: 90 })
+        put(run, "candleback", { away: -2.8, health: 90 })
+      },
+      before(run) {
+        run.hero.y -= 8 * CELL
+        run.hero.isGrounded = false
+      },
       steps: 90,
     }),
   spell: () =>
