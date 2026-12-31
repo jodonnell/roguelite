@@ -4,6 +4,7 @@ import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
+import { clamp01 } from "./between"
 import { createCalm } from "./calm"
 import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
@@ -33,6 +34,9 @@ const WORDS_FROM_EDGE = 300
 /** Its words are over the head of whoever stands in front of it, hat and all. */
 const TALLEST_HERO = 195
 const GLOW = "#ffe9a8"
+/** What was just left there is read only when the other one is in the hand. */
+const TAKEN_STEPS = 74
+const READ_STEPS = 16
 
 /** Broken panes and earth, where something was driven in. Its foot is at 0, 0. */
 const heap: Glass = [
@@ -112,6 +116,8 @@ export const createStandsView = (): StandsView => {
   const view = new Container()
   const calmOf = createCalm()
   let shown: Shown[] = []
+  /** The step in which one was taken here. */
+  let takenAt = -Infinity
   let seen: Readonly<{ run: Run; at: number }> | null = null
 
   const isShown = (run: Run) => {
@@ -124,6 +130,9 @@ export const createStandsView = (): StandsView => {
     )
   }
   const show = (run: Run) => {
+    const isHere = seen?.run === run && seen.at === run.at
+    const isSwap = isHere && run.rooms[run.at].stands.length === shown.length
+    takenAt = isSwap ? run.step : -Infinity
     for (const one of shown) one.view.destroy({ children: true })
     shown = run.rooms[run.at].stands.map((stand) => createStand(stand, run))
     for (const one of shown) view.addChild(one.view)
@@ -136,7 +145,8 @@ export const createStandsView = (): StandsView => {
       if (!isShown(run)) show(run)
       const { hero, step, at } = run
       const near = standNear(run)
-      const calm = calmOf(run, alpha)
+      const since = step + alpha - takenAt - TAKEN_STEPS
+      const calm = calmOf(run, alpha) * clamp01(since / READ_STEPS)
       const aways = shown.map(({ x }, i) =>
         Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y),
       )

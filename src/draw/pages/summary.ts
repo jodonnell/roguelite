@@ -8,6 +8,8 @@ import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
+import { createRays } from "@/src/draw/moments/rays"
+import { isRecord } from "@/src/session/record"
 import { whenSized } from "@/src/draw/words"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
@@ -128,6 +130,11 @@ const createTale = (run: Run, legacy: Legacy) => {
   const went = `${seen} of ${rooms.length} rooms seen, ${lit} full of light`
   const purse = createPurse(0, 256, 42)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
+  // This one is the last of the family by now.
+  const isMost = isRecord(gold, legacy.family.slice(0, -1))
+  const rays = createRays("#ffd45e")
+  rays.view.position.set(0, 256)
+  let age = 0
   const view = new Container({
     children: [
       fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
@@ -138,16 +145,28 @@ const createTale = (run: Run, legacy: Legacy) => {
         size: feat ? 27 : 24,
         color: feat ? SEA : PALE,
       }),
+      ...(isMost ? [rays.view] : []),
       ...(gold > 0 ? [purse.view] : []),
       say(
-        gold > 0 ? "for those who come after" : "Not a coin came back",
+        isMost
+          ? "The most that anybody ever brought home"
+          : gold > 0
+            ? "for those who come after"
+            : "Not a coin came back",
         0,
         gold > 0 ? 298 : 262,
-        { ...bare, size: 24, color: PALE },
+        { ...bare, size: isMost ? 27 : 24, color: isMost ? GOLD : PALE },
       ),
     ],
   })
-  return { view, draw: (seconds: number) => purse.draw(gold, seconds) }
+  return {
+    view,
+    draw(seconds: number) {
+      age += seconds
+      purse.draw(gold, seconds)
+      rays.draw(age, 84, Math.min(1, age * 2) * 0.8)
+    },
+  }
 }
 
 /** The end of a run: whoever it was becomes a pane in the family's window. */

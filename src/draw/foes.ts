@@ -1,7 +1,9 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
@@ -19,6 +21,7 @@ import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
 import { createGroundsView } from "./grounds"
+import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
@@ -37,6 +40,8 @@ const WARNING_FROM = 78
 const WARNING_UNDER = 70
 /** So far over all that is drawn of the foe. */
 const WARNING_GAP = 13
+/** How often a boss trembles from side to side before it falls apart. */
+const STANDS_SHAKES = 20
 
 const createFoeView = (foe: Foe) => {
   const { id, kind, reign, width, height } = foe
@@ -105,7 +110,18 @@ const createFoeView = (foe: Foe) => {
     shatter(direction: number, isFlashing: boolean) {
       warning.visible = false
       ward.visible = false
-      figure.shatter(direction, isFlashing)
+      // Those who still stand are seen before what is left of it.
+      view.x = 0
+      view.zIndex = -1
+      figure.shatter({ direction, isFlashing, kind, height })
+    },
+    /** It has fallen, but still stands: `part` of that is over. */
+    falter(part: number) {
+      figure.cool()
+      warning.visible = false
+      ward.visible = false
+      const far = 2 + part * 6
+      view.x = Math.round(part * STANDS_SHAKES) % 2 ? far : -far
     },
     scatter: figure.scatter,
     destroy() {
@@ -125,6 +141,13 @@ const looksIn = ({ foes, siege }: Room) => [
 ]
 
 type FoeView = ReturnType<typeof createFoeView>
+
+type Fallen = {
+  foeView: FoeView
+  direction: number
+  /** In so many steps it falls apart. */
+  stands: number
+}
 
 export const createFoesView = (flashes: Flashes): FoesView => {
   preloadGlass([warningGlass, wardGlass])
@@ -151,7 +174,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   )
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
-  let fallen: FoeView[] = []
+  let fallen: Fallen[] = []
   /** A foe turns white when it is hit, unless that would flicker. */
   const isFlashing = () => flashes.ask() > 0.5
   let shown: Readonly<{ run: Run; at: number }> | null = null
@@ -189,8 +212,14 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
         if (isHere && fall?.type === "foeFell") {
-          foeView.shatter(fall.direction, isFlashing())
-          fallen.push(foeView)
+          const { direction } = fall
+          const isEnd =
+            kindOf(foe.kind).isBoss &&
+            isWon(run.rooms[run.at]) &&
+            !isUnbroken(foe.kind)
+          fallen.push({ foeView, direction, stands: isEnd ? BOSS_STANDS : 0 })
+          if (isEnd) foeView.falter(0)
+          else foeView.shatter(direction, isFlashing())
         } else foeView.destroy()
       }
       if (!isHere) {
@@ -205,7 +234,14 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         }
       }
       if (!isHere || run.freeze === 0) {
-        fallen = fallen.filter((foeView) => {
+        fallen = fallen.filter((one) => {
+          const { foeView, direction } = one
+          if (isHere && one.stands > 0) {
+            one.stands -= 1
+            foeView.falter(1 - one.stands / BOSS_STANDS)
+            if (one.stands === 0) foeView.shatter(direction, isFlashing())
+            return true
+          }
           if (isHere && foeView.scatter(grid)) return true
           foeView.destroy()
           return false

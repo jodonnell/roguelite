@@ -33,6 +33,8 @@ import { createLecternsView } from "./lecterns"
 import { createFriendView } from "./friend"
 import { createIris } from "./iris"
 import { INK } from "./look"
+import { createBossName } from "./moments/bossName"
+import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
@@ -92,6 +94,7 @@ export const createView = (
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
+  const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const finds = createFindsView()
@@ -106,7 +109,7 @@ export const createView = (
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
-  const effects = createEffects(hands.comfort, flashes)
+  const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
@@ -135,6 +138,11 @@ export const createView = (
       view: roomName.view,
       step: roomName.step,
       draw: () => roomName.draw(world),
+    },
+    {
+      view: bossName.view,
+      step: bossName.step,
+      draw: () => bossName.draw(world),
     },
     { view: traps.view, draw: traps.draw },
     leaves,
@@ -178,6 +186,7 @@ export const createView = (
     candles.front,
     { view: aura.front },
     sweep,
+    createPrizeView(),
     gifts,
     {
       view: finds.front,
