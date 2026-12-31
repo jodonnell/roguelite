@@ -627,6 +627,9 @@ export const tollcrab: FoeGlass = {
   poses: {
     idle: {
       pose: {
+        // It looks past its claw.
+        farStalk: { turn: -0.42 },
+        nearStalk: { turn: -0.3 },
         frontArm: { turn: -0.4, wide: -0.25 },
         frontClaw: { turn: -0.75 },
         backArm: { turn: 0.4, wide: -0.25 },
