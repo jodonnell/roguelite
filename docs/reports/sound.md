@@ -1,7 +1,7 @@
 # Sound
 
 Everything is made in code from tones, filtered noise and bells (`src/sound/synth.ts`). There are no recordings, and the
-tunes were written for this game. All that rings is in tune with the music: a mode on D with no sharps or flats.
+tunes were written for this game. All that rings is in tune with the music: a mode on D with at most a B flat.
 
 **I couldn't listen to any of it.** I measured the loudness, length and pitch of each sound, recorded a played run from
 the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
@@ -16,7 +16,8 @@ the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
 - Sounds come from the side of the room they happen on, and all echo in a stone hall.
 - `weapons/` has a voice for each weapon to find, `pages/` the sounds of the book, and `moments.ts` the great moments of a
   run. `homeward.ts` works out how light runs through the castle after a win.
-- `music/` has seven pieces. Each part says in which mood of the game it is heard, and how loudly.
+- `music/` has seven pieces. Each part says in which mood of the game it is heard, and how loudly. `strings/` has the players of
+  violins, violas and celli. `slow-music.md` tells of both.
 
 - `furniture/` has a voice for each piece that rooms are played with, `finds/` one for each find, `upgrades.ts` what upgrades
   do, and `shots.ts` all that flies, by its look: as it hangs, sets out, flies on and bursts.
@@ -46,7 +47,7 @@ between visits, apart from the save. A bell in the corner shows it on the pages,
 | Bounce         | A wobbly spring                                                                                |
 | Fireflies      | Three glassy notes upwards, and a tiny one as each goes out                                    |
 | Hiccup, moth   | A squeaky hic; a flutter of dry wings                                                          |
-| The hero falls | The drums fall apart, and night falls: see "The great moments"                                 |
+| The hero falls | A piano says a few last notes, and night falls: see "The great moments"                        |
 
 **Being hurt** is always a dull thump, for which the music makes way, and then the hero's own cry:
 
@@ -177,9 +178,9 @@ wet finger on the rim of a glass under the notes. None of their tones is above 3
 - **The hero falls:** nine panes are blown out like candles, down the scale and nearer each time. Then one deep bell, for the
   hero's own glass.
 - **The boss comes:** a door, and a whistle that falls. Then it lands, its bell is struck by the floor, and the window rattles.
-- **The castle fills with light** after a win. The boss's music stops, the window bursts, and a drum rolls while the picture
+- **The castle fills with light** after a win. The boss's music stops, the window bursts, and many bows get louder while the picture
   draws back. Then light runs from door to door, and each door is a step of a tune. The players join in as in a room that
-  gets its color back: music box, lute, bass, drum, reeds, horn. Each room that was dark adds a glass of its own, from its
+  grows in a fight: piano, bass, low bows, high bows. Each room that was dark adds a glass of its own, from its
   side. The tune is counted from its end, so it comes home with the last room however large the castle is. Only there the
   family's sad chord turns into a glad one: that note is in no other tune of the game.
 
@@ -192,7 +193,7 @@ nobody only manages five notes.
 It stays behind the music and is never quite the same twice: pitch, length and loudness vary a little, swings go to and fro,
 and two feet never land quite together. Coins keep their tune, and only their weight and timing vary.
 
-Measured with the first music, at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
+Measured with the first music, which is long gone, at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
 music in full color:
 
 | What              | Before          | Now             |
@@ -210,51 +211,12 @@ crack: the low thump is nearly as it was. The warnings of foes are 4 to 13 dB ab
 
 ## The music
 
-Drum and bass, at 172 to 176 beats a minute. Every beat and every tune is written for this game: no break, sample or tune that
-exists. Three clips are in `docs/sounds/dnb/`: `calm-to-drop.mp3`, `boss.mp3` and `won.mp3`.
-
-**How it lives with the game**
-
-- **A lost room is calm:** half time, behind a veil that lifts with its color. Soft hats, the sub, and two bars out of four of the
-  hook on a music box.
-- **Foes come into sight:** two beats of build-up with a breath at the end, then the drop, right on the beat. With each foe, a
-  champion or a later wave there is more: a second drummer with ghost notes, the ride, organ stabs, a second tune.
-- **The room is won:** within a beat it opens up into a bright part. Its break is lighter, the hook is on glasses, and the drums
-  leave the others alone for four bars out of 24.
-- **The boss** waits with a drone and a bell until it has landed. Its riff is on church bells and organ. When the fight turns, at
-  a crack or when one is left alone, all stops for two bars of build-up. Then comes another drop with a busier break, another
-  bass, and the hook of the castle over it.
-- **The hero falls:** the drums fall apart, slower and lower, for some three seconds. Then nothing is left but the night.
-- **The pages** have the castle's hook at half its speed, with dust and crackle. **The title** begins with a music box, and
-  the drums roll in after some 17 seconds. **Treasure rooms** are calm, and have coins that run down a chord.
-
-**The castle's three pieces.** The shape of a castle says which one is played all through a run.
-
-| Piece        | Mode       | The hook is on    | Its drums and bass                                     |
-| ------------ | ---------- | ----------------- | ------------------------------------------------------ |
-| `panes`      | D dorian   | a glass harmonica | a rolling break, a bass that drifts and growls between |
-| `escapement` | A minor    | a harpsichord     | a dry two-step with a clock in it, and short bites     |
-| `undercroft` | E phrygian | church bells      | a stalking break that swings most, and long growls     |
-
-**So that it doesn't loop:** two breaks and two basses take turns every eight bars. Every fourth bar ends in a small fill, every
-eighth in a great one, and every sixteenth stops for three steps. The hook is silent for eight bars out of 24, and the bass has
-those. Each drop begins eight bars further on than the last, so the next room has another break.
-
-**So that all is heard:** the kick pushes the bass and the hooks aside. For a warning, a strike or a blow the music leaves out
-some 8 dB around 1300 Hz, where these are. The snare is at about 210 Hz with bright wires, and the thump of the hero's blows at
-about 105 Hz. Measured in a hard fight, every foe's warning is 8 to 28 dB louder than the music where it is loudest itself. The
-`candleback` is the faintest of them.
-
-**For small speakers** the sub has tones at two, three and four times its pitch, and the growl begins at 125 Hz, where the sub
-ends.
-
-**How to change it:** a piece is one file in `src/sound/music/`, with its lines, breaks and basses written as text. `band.ts` says
-who plays when, `kit.ts` how each drum and instrument is made, and `stage.ts` how loud they are.
+It is slow and sad now, and has a report of its own: `slow-music.md`. The drum and bass that was here is gone.
 
 ## What works
 
 - Unit tests cover which cue is heard when, what is broken off, that the music
-  drops on the beat and never misses one, and the volume. A browser test checks
+  turns on the beat and never misses one, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
 - I played this in a browser: the title, a purchase, the boss through all its phases, a win, the light after it, and the six
   weapons. There were no errors. The clapper's full charge I only checked step by step, without the browser.
@@ -263,9 +225,7 @@ who plays when, `kit.ts` how each drum and instrument is made, and `stage.ts` ho
 - A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
   is tested without another line.
 - Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
-- The kit of the music is made once, beside the game, in 1 to 2 s after the page has loaded. It takes 6 MB. In a hard fight the music
-  takes some 10 to 13% of one core, 3% of which is the hall, and 2.6 ms of each second of the game's own thread.
-- I haven't heard any of this: I went by its loudness, its spectrum and its notes. **Whether it grooves, only you can tell.**
+- I haven't heard any of this: I went by its loudness, its spectrum and its notes.
 
 ## How fast it is, measured
 
@@ -328,7 +288,7 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
-- Nobody has listened to it yet: the balance, the flute, the horn and the fiddle are the likeliest to need another go.
+- Nobody has listened to it yet: the balance and the strings are the likeliest to need another go.
 - That a weapon is known with closed eyes is what they were made for, and their pictures differ. Only ears can tell. The
   hits of the ladle, the pretzel and the woodpecker are the nearest to each other.
 - The bell and the knell that the boss sends out are heard when they leave it, and not as they come nearer.
