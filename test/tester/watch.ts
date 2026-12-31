@@ -267,6 +267,7 @@ export const watch = (run: Run) => {
       (hasQuirk(run.heir, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +
+      (run.finds.has.includes("bottledSunset") ? paid(run, room, felled) : 0) +
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
