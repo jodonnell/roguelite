@@ -165,7 +165,9 @@ const createSearch = (
   avoidsSpikes = true,
 ) => {
   const trips = new Map<string, Trip[]>()
-  const keyOf = ({ x, y }: Spot) => `${Math.round(x / 30)},${Math.round(y)}`
+  // On a slope each place has a height of its own.
+  const keyOf = ({ x, y }: Spot) =>
+    `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
   const tripsFrom = (spot: Spot) => {
     const key = keyOf(spot)
     const known = trips.get(key)

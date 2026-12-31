@@ -1,6 +1,6 @@
 import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
@@ -623,12 +623,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         wreck.life -= 1
         wreck.vx *= 0.98
         wreck.vy += WRECK_GRAVITY
-        const below = cellAt(
+        const isDown = isStoneAt(
           grid,
-          Math.floor((view.x + position.x) / CELL),
-          Math.floor((view.y + position.y + wreck.vy) / CELL),
+          view.x + position.x,
+          view.y + position.y + wreck.vy,
         )
-        if (wreck.vy > 0 && below === "solid") {
+        if (wreck.vy > 0 && isDown) {
           wreck.vy *= -0.4
           wreck.vx *= 0.6
           wreck.spin *= -0.6

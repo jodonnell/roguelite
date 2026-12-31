@@ -3,6 +3,7 @@ import type { Character } from "./character"
 import { atticBeams } from "./atticBeams"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
+import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
@@ -23,6 +24,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   atticBeams,
   bellRopes,
   bookStairs,
+  crookedClimb,
   danceFloor,
   eggTimer,
   fineDesk,

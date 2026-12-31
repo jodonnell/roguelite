@@ -10,9 +10,12 @@ const STAYS = 130
 const GOES = 44
 const Y = 236
 /** While there is something to fight, it gives way to that. */
-const FIGHT_ALPHA = 0.75
+const FIGHT_ALPHA = 0.85
 
-/** Writes the name of a room across the picture, the first time one is in it. */
+/**
+ * Writes the name of a room across the picture, the first time one is in it. It hangs
+ * in the world, behind all that moves, but stays where it is on the screen.
+ */
 export const createRoomName = () => {
   const name = words("", STAGE_WIDTH / 2, 0, {
     size: 92,
@@ -25,7 +28,8 @@ export const createRoomName = () => {
     color: "#e6dcff",
     hasEdge: true,
   })
-  const view = new Container({ children: [name, tale], y: Y, visible: false })
+  const lines = new Container({ children: [name, tale], y: Y })
+  const view = new Container({ children: [lines], visible: false })
   let seen = new Set<RoomName>()
   let shown: Run | null = null
   let steps = Infinity
@@ -57,7 +61,12 @@ export const createRoomName = () => {
       // The letters draw together, and the tale follows a little later.
       name.scale.x = 1 + 0.12 * (1 - come) ** 2
       tale.alpha = Math.max(0, Math.min(1, (steps - COMES * 0.7) / COMES))
-      view.y = Y - 14 * (1 - go)
+      lines.y = Y - 14 * (1 - go)
+    },
+    /** Holds it in its place, from wherever the world is seen. */
+    draw(world: Container) {
+      view.position.set(-world.x / world.scale.x, -world.y / world.scale.y)
+      view.scale.set(1 / world.scale.x)
     },
   }
 }

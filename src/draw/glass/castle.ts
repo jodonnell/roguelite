@@ -1,10 +1,17 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { boardCells } from "@/src/sim/furniture/boards"
-import { type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
+import {
+  type Cell,
+  type Grid,
+  SCREEN_HEIGHT,
+  SCREEN_WIDTH,
+} from "@/src/sim/grid"
 import {
   gridWith,
   isSameScreen,
+  type Picture,
+  type Plan,
   readPicture,
   type Screen,
   screenAt,
@@ -13,6 +20,7 @@ import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
+import { isSlant } from "./slants"
 import { type WindowName, windows } from "./windows"
 
 const BOSS_WINDOW: WindowName = "crackedBell"
@@ -34,6 +42,7 @@ const isBossRoom = (run: Run, room: number) => {
 }
 
 const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
+const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
 const lasting = (grid: Grid, { pieces }: Room): Grid => {
@@ -45,9 +54,17 @@ const lasting = (grid: Grid, { pieces }: Room): Grid => {
       const isBoard = floors.some(
         (one) => one.row === row && column >= one.from && column < one.to,
       )
-      return PAINTED.includes(cell) && !isBoard ? cell : "empty"
+      return isPainted(cell) && !isBoard ? cell : "empty"
     }),
   )
+}
+
+/** Pictures are read once, as this is asked in every step. */
+const plans = new Map<Picture, Plan>()
+const planned = (room: Picture): Plan => {
+  const plan = plans.get(room) ?? readPicture(room)
+  plans.set(room, plan)
+  return plan
 }
 
 /** The map has places below 0, and this many aren't enough to get there. */
@@ -76,7 +93,8 @@ export const planOf = (
     FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
-  const { picture } = rooms[run.castle.rooms[room].template]
+  const template = rooms[run.castle.rooms[room].template]
+  const { ledges, greats, slopes } = planned(template)
   const willShut = room !== run.at && isShut
   const [across, down] = [
     screen.column * SCREEN_WIDTH,
@@ -84,7 +102,7 @@ export const planOf = (
   ]
   return {
     grid: lasting(
-      willShut ? gridWith(readPicture(picture), []) : grid,
+      willShut ? gridWith(planned(template), []) : grid,
       run.rooms[room],
     ),
     screen,
@@ -99,6 +117,7 @@ export const planOf = (
     seed: seed + room * 17,
     name: run.castle.rooms[room].template,
     window: room === run.castle.boss ? BOSS_WINDOW : names[at % names.length],
+    looks: { ledges, greats, slopes },
   }
 }
 
@@ -129,8 +148,8 @@ export const piecesAround = (run: Run, far: number): Piece[] => {
     const behind = run.castle.rooms[piece.room].exits.flatMap(
       ({ to, by }, i) => {
         if (!isSameScreen(doors[i].screen, piece.screen)) return []
-        const { picture } = rooms[run.castle.rooms[to].template]
-        return [{ room: to, screen: readPicture(picture).doors[by].screen }]
+        const { doors: theirs } = planned(rooms[run.castle.rooms[to].template])
+        return [{ room: to, screen: theirs[by].screen }]
       },
     )
     for (const next of [...beside, ...behind]) {
