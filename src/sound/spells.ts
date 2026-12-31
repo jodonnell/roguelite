@@ -15,6 +15,7 @@ const NOTES: Readonly<Record<SpellName, string>> = {
   somebodysBathtub: "D3",
   springCabbage: "G4",
   stillLife: "C4",
+  stitchInTime: "E5",
   takeItBack: "F4",
 }
 

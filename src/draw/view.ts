@@ -92,6 +92,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
+  const conjured = createConjuredView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
@@ -143,8 +144,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     candles.back,
     { view: secrets.back },
     { view: quirks.behind },
+    { view: conjured.behind },
     foes,
-    createConjuredView(),
+    conjured,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     candles.over,
     shots,

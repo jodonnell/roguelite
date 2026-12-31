@@ -5,6 +5,7 @@ import { somebodysBathtub } from "./somebodysBathtub"
 import type { Spell } from "./spell"
 import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
+import { stitchInTime } from "./stitchInTime"
 import { takeItBack } from "./takeItBack"
 
 /** Every spell that can be found. */
@@ -15,6 +16,7 @@ export const spells = {
   somebodysBathtub,
   springCabbage,
   stillLife,
+  stitchInTime,
   takeItBack,
 } satisfies Record<string, Spell>
 

@@ -6,6 +6,7 @@ import { paperDart } from "./paperDart"
 import { somebodysBathtub } from "./somebodysBathtub"
 import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
+import { stitchInTime } from "./stitchInTime"
 import { takeItBack } from "./takeItBack"
 
 /** How each spell looks that can be found. */
@@ -16,5 +17,6 @@ export const spellLooks: Readonly<Record<SpellName, SpellLook>> = {
   somebodysBathtub,
   springCabbage,
   stillLife,
+  stitchInTime,
   takeItBack,
 }
