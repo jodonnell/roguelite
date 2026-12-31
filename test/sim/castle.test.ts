@@ -81,6 +81,13 @@ describe("a castle", () => {
     }
   })
 
+  it("has one of the bosses, by its seed", () => {
+    const waiting = castles.map(({ rooms, boss }) => rooms[boss].template)
+    const all = Object.entries(rooms).filter(([, { kind }]) => kind === "boss")
+    expect(all.length).toBeGreaterThan(1)
+    expect(new Set(waiting)).toEqual(new Set(all.map(([name]) => name)))
+  })
+
   it("has doors that lead back the way they came", () => {
     for (const castle of castles) {
       castle.rooms.forEach(({ exits }, room) => {

@@ -23,7 +23,11 @@ import type { RoomPlan } from "./room"
 import { isSlant } from "./slants"
 import { type WindowName, windows } from "./windows"
 
-const BOSS_WINDOW: WindowName = "crackedBell"
+/** The window behind each boss, by its room. No other room has it. */
+const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
+  bellChamber: "crackedBell",
+  organLoft: "windOrgan",
+}
 
 /** A number of its own for each castle, from how it is laid out. */
 export const castleSeed = ({ castle }: Run): number =>
@@ -80,7 +84,7 @@ export const planOf = (
   { room, screen }: Piece,
 ): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
-    .filter((name) => name !== BOSS_WINDOW)
+    .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
     .sort(
       (a, b) =>
         scatter(seed, a.charCodeAt(0) + a.length) -
@@ -93,7 +97,8 @@ export const planOf = (
     FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
-  const template = rooms[run.castle.rooms[room].template]
+  const name = place.template
+  const template = rooms[name]
   const { ledges, greats, slopes } = planned(template)
   const willShut = room !== run.at && isShut
   const [across, down] = [
@@ -115,8 +120,8 @@ export const planOf = (
         bottom: bottom - down,
       })),
     seed: seed + room * 17,
-    name: run.castle.rooms[room].template,
-    window: room === run.castle.boss ? BOSS_WINDOW : names[at % names.length],
+    name,
+    window: BOSS_WINDOWS[name] ?? names[at % names.length],
     looks: { ledges, greats, slopes },
   }
 }

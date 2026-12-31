@@ -40,8 +40,9 @@ describe("the rooms further from the start", () => {
   })
 
   it("leave the boss alone, and rooms without foes empty", () => {
-    for (const { castle, rooms: built } of runs) {
-      expect(built[castle.boss].foes).toHaveLength(1)
+    for (const run of runs) {
+      const { castle, rooms: built } = run
+      expect(more({ run, at: castle.boss })).toBe(0)
       castle.rooms.forEach(({ template }, at) => {
         if (drawnIn(template) === 0) expect(built[at].foes).toEqual([])
       })

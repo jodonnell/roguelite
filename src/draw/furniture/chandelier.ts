@@ -78,7 +78,7 @@ export const chandelier: FurnitureLook = {
       const y = -SLING
       made.position.set((from + to) / 2, y / 2)
       made.scale.set(0.8, length / 30)
-      made.rotation = Math.atan2(from - to, -y)
+      made.rotation = Math.atan2(to - from, -y)
       return made
     }
     for (const side of [-1, 1]) {
