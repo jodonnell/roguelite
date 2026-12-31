@@ -18,6 +18,7 @@ import { FIGHTS, TELLS, warnOf } from "./fights"
 import { furnitureSounds } from "./furniture"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
+import { playFriend, playHidden } from "./hidden"
 import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
 import { playReady } from "./heroes/ready"
@@ -143,7 +144,8 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth, { piece, what }) {
+  furniture(synth, { piece, what, id }) {
+    if (playHidden(synth, piece, what, id)) return
     if (what === "warns" && warnOf(synth, piece)) return
     const told = `${piece} ${what}`
     TELLS[told]?.(evened(synth, told))
@@ -155,6 +157,7 @@ const SOUNDS: {
     noise(synth, { filter: "lowpass", from: 700, length: 0.16, loud: 0.42 })
     boing(synth, { from: 110, to: 82, after: 0.08, loud: 0.2, rate: 9 })
   },
+  friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),

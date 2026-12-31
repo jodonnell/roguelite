@@ -13,6 +13,7 @@ import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
+import { hundredwight } from "./hundredwight"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
@@ -42,6 +43,7 @@ export const foes = {
   fortywink,
   gavelkind,
   huffkin,
+  hundredwight,
   leaflet,
   lonesole,
   moonbob,

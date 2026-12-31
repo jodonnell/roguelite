@@ -28,6 +28,7 @@ export type ShotLook =
   | "letter"
   | "masonry"
   | "note"
+  | "ounce"
   | "penny"
   | "pillow"
   | "pip"

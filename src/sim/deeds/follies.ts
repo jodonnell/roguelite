@@ -12,6 +12,7 @@ const TOO_DEAR = 3
 const CAKES = 3
 const FINES = 3
 const KNOCKS = 15
+const FLUNG = 8
 
 /** Nobody sets out to do these, and nobody is told how. */
 export const follies = {
@@ -99,5 +100,11 @@ export const follies = {
     how: `Hit something ${KNOCKS} times that didn’t mind at all.`,
     reward: { type: "last", name: "Doorknocker" },
     inRun: (_, { clangs }) => clangs >= KNOCKS,
+  },
+  lightLunch: {
+    name: "A Light Lunch",
+    how: `Be thrown up by the great scales ${FLUNG} times.`,
+    reward: { type: "last", name: "Shuttlecock" },
+    inRun: (_, { flung }) => flung >= FLUNG,
   },
 } satisfies Record<string, Deed>

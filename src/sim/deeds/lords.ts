@@ -32,6 +32,13 @@ export const lords = {
     inRun: (_, feats) =>
       feats.lords.some(({ kind }) => kind === "treble" || kind === "huffkin"),
   },
+  weightOff: {
+    name: "A Weight Off",
+    how: "Beat the Hundredwight.",
+    reward: { type: "last", name: "Featherweight" },
+    inRun: (_, feats) =>
+      feats.lords.some(({ kind }) => kind === "hundredwight"),
+  },
   byAThread: {
     name: "By a Thread",
     how: `Win with ${THREAD} health or less.`,

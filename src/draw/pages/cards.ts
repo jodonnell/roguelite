@@ -145,14 +145,27 @@ const createCard = (
   }
 }
 
-const titleOf = (offer: Offer, taken: number, isGreedy: boolean): string => {
+/** Whether they come from a box that trusts people: it keeps the oldest find for this. */
+const isFromBox = ({ isShop, bundle }: Offer) => !isShop && !bundle
+
+const titleOf = (
+  offer: Offer,
+  taken: number,
+  has: readonly FindName[],
+): string => {
+  if (isFromBox(offer)) {
+    const [oldest] = has
+    return oldest
+      ? `Take one, and leave ${findOf(oldest).name}`
+      : "Take one. You have none to leave, so think kindly of the box"
+  }
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
     return taken > 0
       ? "“One more, dear? They get lonely.”"
       : "“It's all a little damp, dear.”"
   }
-  return isGreedy
+  return has.includes("greedyWishbone")
     ? "One of these is yours, and one is the wishbone's"
     : "One of these is yours"
 }
@@ -303,17 +316,19 @@ export const createCardsPage = (hands: Hands): Page => {
       const said = titleOf(
         { ...offer, refusals: offer.refusals - refusals },
         taken,
-        run.finds.has.includes("greedyWishbone"),
+        run.finds.has,
       )
       if (!isGone && title.text !== said) title.text = said
       const isBelow = chosen === "instead"
       const words = offer.isShop
         ? "Nothing today, thank you"
-        : `${offer.gold} gold instead`
+        : isFromBox(offer)
+          ? "Leave the box alone"
+          : `${offer.gold} gold instead`
       if (instead.text !== words) instead.text = words
       instead.style.fill = isBelow ? GOLD : PALE
-      coin.visible = !offer.isShop
-      instead.x = INSTEAD.x + (offer.isShop ? 0 : 20)
+      coin.visible = offer.bundle !== null
+      instead.x = INSTEAD.x + (coin.visible ? 20 : 0)
       coin.x = instead.x - instead.width / 2 - 28
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
         for (const card of cards) card.step()

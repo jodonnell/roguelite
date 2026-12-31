@@ -57,6 +57,7 @@ export const SHOT_COLORS = {
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   soup: SOUP,
   wave: GOLD,
+  ounce: GOLD,
 }
 
 export const chance = (from: number, to: number) =>

@@ -11,6 +11,8 @@ import {
   isThin,
   SLOPES,
 } from "./grid"
+import { isOver, panY, scalesIn, sideOf } from "./foes/hundredwightHeft"
+import { tell } from "./furniture/piece"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -120,11 +122,25 @@ const turnAtWall = (run: Run, shot: Shot) => {
   run.events.push({ type: "bounced", x: front, y })
 }
 
+/** Little weights lie down in a pan of the great scales, where they count, for so long. */
+const LIES_STEPS = 420
+const lieInPan = (run: Run, shot: Shot) => {
+  const scales = scalesIn(run)
+  if (!scales || shot.isDown || shot.isFriendly || shot.vy <= 0) return
+  const side = sideOf(shot.x)
+  const top = panY(scales, side)
+  if (!isOver(shot.x, side) || shot.wasY > top + 1 || shot.y < top) return
+  Object.assign(shot, { isDown: true, gravity: 0, vx: 0, vy: 0, y: top })
+  shot.lasts = shot.age + LIES_STEPS
+  tell(run, scales, "clinks", { x: shot.x, y: top })
+}
+
 /** What a shot does besides flying. Tells whether it is still there. */
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
   if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look === "pip") return !takeRoot(run, shot)
+  if (shot.look === "ounce") lieInPan(run, shot)
   if (shot.look !== "gust") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
@@ -135,6 +151,7 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
 const BATTED: Partial<Record<ShotLook, number>> = {
+  ounce: 0.8,
   pillow: 1,
   quill: 0.35,
   quaver: 1,
@@ -157,6 +174,8 @@ const bat = (run: Run, shot: Shot, part: number) => {
     age: 0,
     gravity: 0,
     waits: 0,
+    lasts: undefined,
+    isDown: false,
     vx: (right / far) * BATTED_SPEED,
     vy: (down / far) * BATTED_SPEED,
     damage: run.stats.damage * part,
