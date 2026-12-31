@@ -1,7 +1,76 @@
 # Characters of rooms, the 10th to the 18th
 
-Nine rooms, from `goldenNook` to `longShelves`. This is the plan, written before anything was built. What came of it goes here at
-the end.
+Nine rooms, from `goldenNook` to `longShelves`, each with one great thing that can be played with. All are in
+[one picture](../shots/characters-c/nine.jpg). [The clip](../shots/characters-c/playthings.mp4) shows the trap, the book, the
+trolley, the moth and the storm, with [stills of them](../shots/characters-c/playthings.jpg), and here is
+[the knight](../shots/characters-c/guarded-hoard.jpg).
+
+## What a person should judge
+
+- **The trolley** (`longShelves`): is it fun to stand on it, strike its handle and run a foe over? It does 28 to a foe.
+- **The trap** (`hungryLoft`): its bar does 60 to foes and 18 to you, 66 steps after its bait is struck. Is that time enough?
+- **The book** (`greatSpine`): whoever stands on a scene that folds is thrown up. Funny, or a nuisance in a fight?
+- **The moth** (`hangingLamps`): it goes on to the next lamp by itself once you stay on its back. Does one find that out?
+- **How dark it is.** `hungryLoft` and `longShelves` are the darkest before they are won.
+
+## What is weak
+
+- `hangingLamps` is mostly a stair. The moth carries it, and whoever never strikes a lamp walks up three screens.
+- `inkDrip` is climbed over ten barbs of one feather, which are much alike.
+- The knight's left side is a plain ladder of shelves next to his hand.
+- The plugs of wax in `honeyCellar` are only met by a blow in a jump, and nothing says so.
+- The great pieces turn into glass after the room does, so for a moment they are flat. Here, without a graphics card, that took
+  up to a minute. I couldn't measure it on a real one.
+- Weapons that are offered may stand in front of a piece that is played with: `canStand` in `stands.ts` doesn't know them.
+
+## What each should sound like
+
+They all push `furniture` events, and have the plain knock for now.
+
+| Piece | Says | Should sound like |
+| --- | --- | --- |
+| `pennyJam` | crash | a jammed coin that gives way, then a slide of pennies inside china |
+| `popUp` | folds, standsUp | a stiff page turned, then a clap of cardboard |
+| `knightHand` | creaks, stops | an iron elbow without oil, then a clunk |
+| `visor` | clanks | a pan lid thrown open |
+| `nightLamp`, `moth` | lights, takesOff | a wick that catches, then a carpet beaten slowly |
+| `honeyPlug` | cracks, runs | wax that snaps, then a thick, slow gulp |
+| `waxLid` | cracks, breaks | a thin crust of ice, but warm |
+| `mouseTrap` | creaks, crash, winds | a spring drawn tight (the warning), a slam, a ratchet |
+| `inkNib` | taps, drips, splashes | a pen on glass, a fat drop, a splash |
+| `stormJar` | chimes, thunder, clears | a glass rim, thunder in a bucket, one bird |
+| `trolley` | rolls, bumps | four wheels, one of which squeaks, then buffers |
+
+## What I changed outside of my job
+
+- `body.ts`: a body that is stuck in a wall is no longer put through it when it goes the other way.
+- `stepFurniture.ts`: a ledge that goes up catches who is coming down on it. The moth flew through its rider.
+- `stands.ts`: no weapon stands in the doorway beyond a door, where a part of the room isn't there.
+- `room.ts` and `character.ts` in `src/draw/glass/`: a character may say how its stone is cut (`stoneCut`).
+- `test/bot/ways.ts`: the bot that knows the ways through a room knows what furniture holds.
+
+## Found, and not mine
+
+- The `rose` of characters-b spills its gold without an event in that step, so the tester calls it "gold out of nothing"
+  (`SOAK=1 FROM=337`, wandering). It needs a `tell` where it opens.
+
+## What was tried
+
+- All unit tests and all 13 browser tests pass. The browser tests ran with the Chromium that is installed here, as the one that
+  the project asks for isn't.
+- The tester played 59 more runs after the last merge, and found only the rose.
+- A slope in a floor may not end at a wall or under a low ceiling: the hero sticks there.
+
+## The plan
+
+This was written before anything was built. What came out differently:
+
+- `goldenNook`: the horse he saved up for is on the penny that is jammed in the slot. Struck, it falls with what was behind it.
+- `greatSpine`: a dolls' house and a table stand over the open page. The slow way goes up through them, not over bookmarks.
+- `hangingLamps`: one stair winds round the wall, and its last steps are of iron.
+- `hungryLoft`: the mouse left a parlor in the wall, and a cat sits in the window before the moon.
+- `inkDrip`: a second pen hangs in the neck, and the drops fall from that one.
+- `longShelves`: the rails don't cross a gap, but a landing with a scaffold and the stacks under it.
 
 **`goldenNook`, the piggy bank.** Small, a treasure room.
 
