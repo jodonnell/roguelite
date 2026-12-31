@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
+import { ceilingAbove } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { trapsOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
@@ -8,7 +8,7 @@ import { mix } from "./between"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
 import { trapLooks } from "./traps/index"
-import type { Ceiling, TrapFigure } from "./traps/figure"
+import type { TrapFigure } from "./traps/figure"
 
 type TrapsView = Readonly<{
   /** Behind the hero, and before it. */
@@ -28,16 +28,6 @@ const add = (to: Container, trap: Trap) => {
   return to.addChild(holder)
 }
 
-const ceilingOf =
-  (run: Run): Ceiling =>
-  (x, y) => {
-    const { grid } = run.rooms[run.at]
-    let row = Math.floor(y / CELL)
-    while (row > 0 && grid[row - 1]?.[Math.floor(x / CELL)] !== "solid")
-      row -= 1
-    return row * CELL
-  }
-
 export const createTrapsView = (): TrapsView => {
   const view = new Container()
   const front = new Container()
@@ -48,8 +38,10 @@ export const createTrapsView = (): TrapsView => {
     for (const { holders } of figures) {
       for (const holder of holders) holder.destroy({ children: true })
     }
+    const { grid } = run.rooms[run.at]
+    const ceiling = (x: number, y: number) => ceilingAbove(grid, x, y)
     figures = run.rooms[run.at].traps.map((trap) => {
-      const figure = trapLooks[trap.kind].create(trap, ceilingOf(run))
+      const figure = trapLooks[trap.kind].create(trap, ceiling)
       const behind = add(view, trap)
       behind.addChild(figure.view)
       const before = add(front, trap)

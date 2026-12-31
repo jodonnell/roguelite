@@ -46,9 +46,7 @@ export const startRun = ({
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
-  const plans = castle.rooms.map(({ template }) =>
-    readPicture(rooms[template].picture),
-  )
+  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")

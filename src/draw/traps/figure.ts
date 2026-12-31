@@ -19,7 +19,7 @@ export type TrapFigure = Readonly<{
 }>
 
 /** How high up the ceiling is over a place, as what hangs has to hang from it. */
-export type Ceiling = (x: number, y: number) => number
+type Ceiling = (x: number, y: number) => number
 
 /** How a kind of trap looks. */
 export type TrapLook = Readonly<{
