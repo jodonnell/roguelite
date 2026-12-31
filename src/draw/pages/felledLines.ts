@@ -105,6 +105,10 @@ const templateOf = (by: Feller | null): string => {
   }
 }
 
+/** And about one that has quieted the bell. */
+export const wonLine = (name: string): string =>
+  `${name.split(" ")[0]} got all the way up, and told the bell to hush.`
+
 /** One line about how an heir with this name met its end. */
 export const lineOf = (by: Feller | null, name: string): string =>
   templateOf(by).replaceAll("#", name.split(" ")[0])

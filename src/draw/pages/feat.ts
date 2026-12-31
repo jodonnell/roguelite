@@ -1,0 +1,33 @@
+import type { Legacy } from "@/src/sim/legacy"
+import { foes } from "@/src/sim/foes"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+
+/** With less than this left of a lord, it was close. */
+const CLOSE = 0.5
+/** So many have to have gone before, for the farthest to be worth a word. */
+const FEW = 3
+
+/**
+ * What was near, or better than ever, in a run that is over: a reason to go again.
+ * The family has this heir already, as the last. If there is nothing, it is null.
+ */
+export const featOf = (
+  { rooms, at, ending, castle }: Run,
+  family: Legacy["family"],
+): string | null => {
+  if (ending === "won") return null
+  const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)
+  if (at === castle.boss && lords.length > 0) {
+    const left = lords.reduce((sum, { health }) => sum + health, 0)
+    const all = lords.reduce((sum, { kind }) => sum + foes[kind].health, 0)
+    const part = Math.max(1, Math.round((left / all) * 100))
+    if (part <= CLOSE * 100) return `So close: the lord had ${part}% left`
+  }
+  const before = family.slice(0, -1)
+  const seen = rooms.filter(({ isVisited }) => isVisited).length
+  const isFarthest = before.every((one) => one.rooms < seen)
+  return before.length >= FEW && isFarthest
+    ? `${seen} rooms seen, more than anybody before`
+    : null
+}
