@@ -17,6 +17,8 @@ export type Powers = {
   /** Lamplighter: where the lamp stands, and for how many more steps. */
   lamp: { room: number; x: number; y: number; steps: number } | null
   lampRest: number
+  /** The spell key, as it was a step ago. */
+  key: { isDown: boolean; wait: number }
   /** Last Fair: the coins that are ready to be thrown. */
   coins: number
   /** Small Hours: the rooms in which the last breath was spent. */

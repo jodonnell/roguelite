@@ -65,6 +65,7 @@ export const createGear = (
     heldSteps: 0,
     lamp: null,
     lampRest: 0,
+    key: { isDown: false, wait: 0 },
     coins: 0,
     warmRest: 0,
     breaths: [],

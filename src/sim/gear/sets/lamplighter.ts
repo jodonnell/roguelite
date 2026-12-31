@@ -1,16 +1,11 @@
 import type { GearSet } from "@/src/sim/gear/piece"
 
-const LEAST_REST = 12
-
-/** What somebody without fireflies gets by two pieces. */
-const BORROWED = { fireflyDamage: 9, fireflyRest: 60 }
-
-/** For who has a spell, and wants it back sooner. */
+/** For who likes the spell keys, and a fight around a light of its own. */
 export const lamplighter = {
   name: "Lamplighter",
   aim: "spells",
-  two: "Each hit brings your spell back sooner. A firefly joins those who have none.",
-  four: "Your spell leaves a lamp. While you stand in its light, your swings send out fireflies.",
+  two: "A firefly flies out with your swings now and then. A found spell is ready twice as soon.",
+  four: "Your knack, or a found spell, leaves a lamp. While you stand in its light, your swings send out fireflies.",
   pieces: {
     lanternHat: {
       name: "Lantern Hat",
@@ -29,6 +24,8 @@ export const lamplighter = {
       made: ["thread", "wax"],
       change(stats, might) {
         stats.health += Math.round(9 * might)
+        stats.casts += 1
+        // Only the witch has any of her own.
         stats.fireflyDamage *= 1 + 0.12 * might
       },
     },
@@ -50,16 +47,12 @@ export const lamplighter = {
       change(stats, might) {
         stats.health += Math.round(3 * might)
         stats.helpings += Math.ceil(might / 2)
-        const { fireflyRest } = stats
-        if (fireflyRest <= LEAST_REST) return
-        const rest = Math.round(fireflyRest * (1 - 0.09 * might))
-        stats.fireflyRest = Math.max(LEAST_REST, rest)
+        stats.fireflyRest *= 1 - 0.09 * might
+        stats.fireflyRest = Math.round(stats.fireflyRest)
       },
     },
   },
   change(stats) {
-    if (stats.fireflies > 0) return
-    stats.fireflies = 1
-    Object.assign(stats, BORROWED)
+    stats.strays += 1
   },
 } satisfies GearSet

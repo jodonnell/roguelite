@@ -6,6 +6,7 @@ import { DOOR_REST, DOOR_SHUTS } from "@/src/sim/gear/powers/nightPorter"
 import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import { LAMP_REACH, LAMP_STEPS } from "@/src/sim/gear/powers/lamplighter"
 import { freshSpell } from "@/src/sim/conjure"
+import { createKnack } from "@/src/sim/knack"
 import { hurtHero } from "@/src/sim/hurt"
 import { spillGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
@@ -180,24 +181,30 @@ describe("the Sunday Bell", () => {
 })
 
 describe("the Lamplighter", () => {
-  it("has its spell back sooner with each hit", () => {
+  it("has a found spell back sooner", () => {
     const run = inField("lamplighter", SOME)
     const other = inField("lamplighter", 1)
     for (const one of [run, other]) {
+      one.spell = { ...freshSpell("springCabbage"), effort: 0 }
       putFoe(one, 90)
-      one.hero.spellRest = 200
       swing(one)
     }
-    expect(run.hero.spellRest).toBeLessThan(other.hero.spellRest)
+    expect(other.spell?.effort).toBeGreaterThan(0)
+    expect(run.spell?.effort).toBeGreaterThan(other.spell?.effort ?? 0)
   })
 
+  /** What each hero can do by itself lights the lamp. */
+  const withKnack = (count: number) => {
+    const run = inField("lamplighter", count)
+    run.hero.knack = createKnack(run.heir.hero, run.stats)
+    return run
+  }
+
   it("leaves a lamp, whose light helps with each swing until it is out", () => {
-    const run = inField("lamplighter", WHOLE)
-    run.stats.fireflies = 1
+    const run = withKnack(WHOLE)
     putFoe(run, 420)
     play(run, { spell: true }, 2)
     expect(run.gear.powers.lamp).not.toBeNull()
-    playUntil(run, ({ shots }) => shots.length === 0)
     const count = (events: ReturnType<typeof swing>) =>
       events.filter((one) => one.type === "power" && one.what === "spark")
     expect(count(swing(run))).toHaveLength(1)
@@ -207,6 +214,24 @@ describe("the Lamplighter", () => {
     run.hero.x = x
     play(run, {}, LAMP_STEPS)
     expect(count(swing(run))).toHaveLength(0)
+  })
+
+  it("lets the lamp stand while the hero is in its light", () => {
+    const run = withKnack(WHOLE)
+    play(run, { spell: true }, 2)
+    const first = run.gear.powers.lamp
+    playUntil(run, isFree)
+    play(run, {}, 90)
+    run.hero.x += LAMP_REACH / 2
+    play(run, { spell: true }, 2)
+    expect(run.gear.powers.lamp).toBe(first)
+  })
+
+  it("lights none if the knack was not to be had", () => {
+    const run = inField("lamplighter", WHOLE)
+    play(run, { spell: true }, 2)
+    play(run, {}, 90)
+    expect(run.gear.powers.lamp).toBeNull()
   })
 
   it("leaves one for a found spell too", () => {

@@ -1,3 +1,4 @@
+import { chargeSpell } from "@/src/sim/conjure"
 import { floorUnder, mightOf } from "@/src/sim/finds/harm"
 import { WHOLE } from "@/src/sim/gear"
 import { sendFireflies } from "@/src/sim/spell"
@@ -5,8 +6,6 @@ import type { Run } from "@/src/sim/state"
 import type { Power } from "./power"
 import { isCutting, tellPower } from "./tell"
 
-/** By how many steps a hit brings the spell nearer. */
-const SOONER = 12
 export const LAMP_STEPS = 420
 /** How far its light gets. */
 export const LAMP_REACH = 270
@@ -22,6 +21,16 @@ const isInLight = ({ gear, hero, at }: Run) => {
     lamp?.room === at &&
     Math.hypot(hero.x - lamp.x, hero.y - lamp.y) < LAMP_REACH
   )
+}
+
+/** Whether a press of the spell key was taken, and so the knack has begun. */
+const hasBegun = ({ hero, gear: { powers } }: Run) => {
+  const before = powers.key
+  const isDown = hero.held.spell
+  powers.key = { isDown, wait: hero.spellWait }
+  // By itself a press is forgotten one step at a time.
+  const isPressed = isDown && !before.isDown
+  return hero.spellWait === 0 && (isPressed || before.wait > 1)
 }
 
 export const lamplighter: Power = {
@@ -45,16 +54,14 @@ export const lamplighter: Power = {
   },
   hear(run, count) {
     const { hero, events, gear } = run
-    if (events.some(({ type }) => type === "foeHit")) {
-      hero.spellRest = Math.max(0, hero.spellRest - SOONER)
-    }
-    // Found spells light one just as well as the hero's own.
+    // Each blow counts once more towards a found spell.
+    chargeSpell(run, events)
     const hasCast = events.some(
-      (event) =>
-        event.type === "cast" ||
-        (event.type === "spell" && event.deed === "cast"),
+      (event) => event.type === "spell" && event.deed === "cast",
     )
-    if (count < WHOLE || !hasCast) return
+    const isLit = hasBegun(run) || hasCast
+    // One that burns stays, so that a fight can be held around it.
+    if (count < WHOLE || !isLit || isInLight(run)) return
     const { x } = hero
     const y = floorUnder(run.rooms[run.at].grid, x, hero.y - hero.height / 2)
     if (y === null) return
