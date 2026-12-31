@@ -1,6 +1,6 @@
 import type { Box } from "./body"
 
-export type PropName = "jar" | "chest" | "trove"
+export type PropName = "jar" | "chest" | "trove" | "hoard"
 
 /** Something in a room that breaks when it is struck, and has gold in it. */
 export type Prop = {
@@ -36,6 +36,8 @@ export const PROPS: Readonly<Record<PropName, PropKind>> = {
     gold: 150,
     cakeOdds: 1,
   },
+  // It is only there when all waves of a room have fallen: see `siege.ts`.
+  hoard: { mark: "%", width: 120, height: 84, hits: 4, gold: 80, cakeOdds: 1 },
 }
 
 const names = Object.keys(PROPS) as PropName[]

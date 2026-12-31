@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
@@ -14,11 +15,14 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
+import { stepPairs } from "./pairs/stepPairs"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
+import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
+import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -66,11 +70,15 @@ export const startRun = ({
       trapsOf(rooms[castle.rooms[room].template]),
     ),
   )
+  // Champions have numbers of their own, so that the rest of a run is as before.
+  const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
     const { template, away } = castle.rooms[i]
     const isCrowded = rooms[template].kind === "trap"
     addCompany(keeper, room, plans[i], { away, isCrowded })
+    crownSome(court, room, plans[i], away)
   })
+  besiegeOne(court, castle, built, plans)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -86,6 +94,7 @@ export const startRun = ({
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
+    pairRest: 0,
     finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
@@ -135,6 +144,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepThrown(run)
   stepLeaves(run)
   stepTraps(run)
+  stepPairs(run)
   stepFoes(run)
   stepShots(run)
   rewardRoom(run)
@@ -143,4 +153,5 @@ export const stepRun = (run: Run, input: Input) => {
   touchSpikes(run)
   stepFinds(run)
   goThroughDoors(run)
+  stepSiege(run)
 }

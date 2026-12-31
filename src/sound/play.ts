@@ -1,6 +1,19 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
+import {
+  CHAMPION_SHOTS,
+  playArrived,
+  playBounce,
+  playChime,
+  playCrash,
+  playCrownFell,
+  playGatesOpened,
+  playGatesShut,
+  playSentBack,
+  playSplash,
+  playWaveComes,
+} from "./champions"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -66,6 +79,7 @@ const turnPage = (synth: Synth) => {
 }
 
 const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
+  ...CHAMPION_SHOTS,
   blot(synth) {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
@@ -318,6 +332,16 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
+  crownFell: playCrownFell,
+  bounced: playBounce,
+  splash: playSplash,
+  crash: playCrash,
+  chime: playChime,
+  gatesShut: playGatesShut,
+  gatesOpened: playGatesOpened,
+  waveComes: playWaveComes,
+  arrived: playArrived,
+  sentBack: playSentBack,
   burst: (synth, { shot }) => SHOTS[shot]?.(synth),
   quarrel(synth) {
     // One grumbles, and the other squeaks, both at once.

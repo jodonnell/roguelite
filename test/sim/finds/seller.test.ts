@@ -24,7 +24,8 @@ const beside = (gold: number): { run: Run; seller: Seller } => {
   return { run, seller }
 }
 const clear = (run: Run) => {
-  run.rooms[run.at].foes = []
+  // Nor do any come after them.
+  Object.assign(run.rooms[run.at], { foes: [], siege: null })
   play(run, {}, 60)
 }
 

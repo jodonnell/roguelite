@@ -17,6 +17,8 @@ import { resetTraps } from "./stepTraps"
 const STEP_IN = 6
 /** For how long nothing hurts it there. */
 const SAFE_STEPS = 40
+/** For how long no two foes there do something together. */
+const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
   readPicture(rooms[run.castle.rooms[room].template])
@@ -66,6 +68,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   }
   run.shots = []
   resetTraps(run.rooms[room])
+  run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.

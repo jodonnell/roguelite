@@ -46,7 +46,10 @@ describe("the rooms further from the start", () => {
     for (const run of runs) {
       run.castle.rooms.forEach(({ template, away }, at) => {
         if (rooms[template].kind !== "trap") return
-        expect(more({ run, at })).toBe(0)
+        // A champion has less company, and sends some of it away.
+        const isLed = run.rooms[at].foes.some(({ reign }) => reign)
+        if (isLed) expect(more({ run, at })).toBeLessThanOrEqual(0)
+        else expect(more({ run, at })).toBe(0)
         if (away > 1) expect(run.rooms[at].riches).toBeGreaterThan(1)
       })
     }
@@ -88,10 +91,11 @@ describe("the rooms further from the start", () => {
 
   it("give all in a room a number of their own", () => {
     for (const { run, at } of far) {
-      const { foes, props, lostFoes } = run.rooms[at]
+      const { foes, props, lostFoes, siege } = run.rooms[at]
       const ids = [...foes, ...props].map(({ id }) => id)
       expect(new Set(ids).size).toBe(ids.length)
-      expect(lostFoes).toBe(foes.length)
+      const later = siege?.waves.flat().length ?? 0
+      expect(lostFoes).toBe(foes.length + later)
     }
   })
 
