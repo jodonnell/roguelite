@@ -172,7 +172,9 @@ export const walkEverywhere = (run: Run) => {
     tries += 1
     if (by !== null) walked.add(`${at},${by}`)
     if (by === door || (by !== null && tries < MOST_TRIES)) return true
-    const { side, screen } = waysThrough(template, run.heir.hero).plan.doors[door]
+    const { side, screen } = waysThrough(template, run.heir.hero).plan.doors[
+      door
+    ]
     lost.push(`${template}, ${side} of ${screen.column}, ${screen.row}`)
     return false
   }
