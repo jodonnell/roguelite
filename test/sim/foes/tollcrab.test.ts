@@ -320,8 +320,10 @@ describe("the tollcrab", () => {
       expect(seeThrough(run)).toBe(false)
     })
 
-    it("can be jumped over, claws and all, by each hero", () => {
-      for (const { stats } of Object.values(heroes)) {
+    // One test for each, as together they take a processor too long.
+    it.each(Object.entries(heroes))(
+      "can be jumped over, claws and all, by the %s",
+      (_, { stats }) => {
         const isCleared = (wait: number) => {
           const run = atLandedBoss()
           Object.assign(run, { stats })
@@ -335,8 +337,8 @@ describe("the tollcrab", () => {
         const waits = Array.from({ length: 50 }, (_, wait) => wait)
         // There is more than one right moment.
         expect(waits.filter(isCleared).length).toBeGreaterThan(3)
-      }
-    })
+      },
+    )
 
     it("trips over a shard of its own bell, which costs it health", () => {
       const run = atLandedBoss()
