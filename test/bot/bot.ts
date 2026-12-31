@@ -3,6 +3,8 @@ import { doorPassed } from "@/src/sim/doors"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import { allFurniture } from "@/src/sim/furniture"
+import type { FurnitureKind, Ledge } from "@/src/sim/furniture/piece"
 import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -11,6 +13,8 @@ import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
+import { holdOn, ledgesNow } from "./ledges"
+import { type Aim, createStraying } from "./straying"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -173,7 +177,19 @@ const PATIENCE = 40 * 60
 /** And so long for gold that it can't get at. */
 const LOOT_PATIENCE = 4 * 60
 
-type Goal = Readonly<{ steps: Float64Array; side: number | null }>
+type Goal = Readonly<{
+  steps: Float64Array
+  side: number | null
+  /** Furniture that it wants to strike, as there may be a way then. */
+  boxes?: readonly Box[]
+}>
+
+/** What can be struck of the furniture. */
+const strikable = (run: Run): Box[] =>
+  run.rooms[run.at].pieces.flatMap((piece) => {
+    const kind: FurnitureKind = allFurniture()[piece.kind]
+    return kind.struck ? [...(kind.boxes?.(piece, run) ?? [])] : []
+  })
 
 export type Bot = Readonly<{
   /** The buttons for the next step. */
@@ -199,6 +215,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   let looted = { left: 0, step: 0 }
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
+  const straying = createStraying(run, keeper)
+
   const roomNow = () => run.rooms[run.at]
   const isBossRoom = () => run.at === run.castle.boss
 
@@ -207,6 +225,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     sights = []
     path.clear()
     attacks = new Map()
+    straying.comeIn()
     ways = waysThrough(run.castle.rooms[at].template)
     progress = { foes: -1, health: 0, props: 0, step: run.step }
   }
@@ -263,10 +282,41 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     })
   }
 
+  /** Some other door, once the right one can't be got at. */
+  const otherSide = (): number | null => {
+    const { exits } = run.castle.rooms[run.at]
+    const others = exits.filter(({ door }) => door !== onwards)
+    if (others.length === 0) return onwards
+    return others[draw(keeper, others.length)].door
+  }
+
+  /** Goes there, or strays if that gets it nowhere. */
+  const goTo = (aim: Aim, steps: Float64Array, side: number | null): Goal => {
+    const { x, y, isGrounded } = run.hero
+    if (!isGrounded) return { steps, side }
+    const before = straying.timesFor(aim)
+    const stray = straying.look(aim, ways.from(steps, x, y), ways)
+    if (!stray) return { steps, side }
+    const count = straying.timesFor(aim)
+    if (count > before) {
+      ways = waysThrough(run.castle.rooms[at].template, ledgesNow(run))
+    }
+    const boxes = count % 2 === 0 ? strikable(run) : []
+    if (boxes.length > 0) {
+      const goals = new Map<number, number>()
+      for (const box of boxes) spotsAt(goals, box)
+      return { steps: ways.stepsTo(goals), side: null, boxes }
+    }
+    // The spots may be others by now.
+    const isSame = stray.length === ways.spots.length
+    return { steps: isSame ? stray : steps, side: null }
+  }
+
   const goalNow = (sight: Sight): Goal => {
     const { foes, props, loot } = roomNow()
     const goals = new Map<number, number>()
     const isLeft = givenUp.has(at)
+    let aim: Aim = "foes"
     if (!isLeft || isBossRoom()) {
       for (const { id } of foes) {
         const seen = sight.foes.find((foe) => foe.id === id)
@@ -274,17 +324,22 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       }
     }
     if (goals.size === 0) {
+      aim = "loot"
       if (loot.length !== looted.left) {
         looted = { left: loot.length, step: run.step }
       }
-      const isWorthIt = run.step - looted.step < LOOT_PATIENCE
+      const isWorthIt =
+        run.step - looted.step < LOOT_PATIENCE && !straying.hasLeft("loot")
       for (const { x, y } of isWorthIt ? loot : []) {
         ways.spots.forEach((spot, i) => {
           const far = Math.hypot(spot.x - x, spot.y - 63 - y)
           if (far < 160) goals.set(i, far / 20)
         })
       }
-      if (!isLeft) for (const prop of props) spotsAt(goals, boxOfProp(prop))
+      if (goals.size === 0 && !isLeft && !straying.hasLeft("props")) {
+        aim = "props"
+        for (const prop of props) spotsAt(goals, boxOfProp(prop))
+      }
     }
     if (goals.size > 0) {
       const steps = ways.stepsTo(goals)
@@ -292,15 +347,25 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         ways.from(steps, run.hero.x, run.hero.y) < 5000 ||
         !run.hero.isGrounded
       )
-        return { steps, side: null }
+        return goTo(aim, steps, null)
     }
     onwards ??= sideOnwards()
+    if (straying.hasLeft("door")) {
+      onwards = otherSide()
+      straying.comeIn()
+    }
     if (onwards === null) return { steps: ways.stepsTo(new Map()), side: null }
-    return { steps: ways.stepsTo(ways.exits[onwards]), side: onwards }
+    return goTo("door", ways.stepsTo(ways.exits[onwards]), onwards)
   }
 
   /** What following a plan would bring, in health. */
-  const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
+  const worthOf = (
+    p: Plan,
+    seen: Forecast,
+    goal: Goal,
+    grid: Grid,
+    ledges: readonly Ledge[],
+  ): number => {
     const { stats } = run
     const { struck, thrown } = run.hero
     // To call back what it has thrown in its thoughts must not do so in truth.
@@ -366,6 +431,11 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         hasHit = true
         worth += 2 * (1 - t / 130)
       }
+      for (const [i, one] of (goal.boxes ?? []).entries()) {
+        if (hero.struck.includes(-1 - i) || !overlaps(box, one)) continue
+        hero.struck.push(-1 - i)
+        worth += 6 * (1 - t / 130)
+      }
       if (hasHit) bell?.spend()
       return hasHit
     }
@@ -373,7 +443,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     for (; t < LONGEST; t += 1) {
       if (t === p.castAt) bell?.duck(hero, t)
       bell?.step(hero, t)
+      const wasGrounded = hero.isGrounded
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
+      if (ledges.length > 0) holdOn(ledges, hero, stats, wasGrounded)
       events.length = 0
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
@@ -510,8 +582,9 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       return
     }
     let best = -Infinity
+    const ledges = ledgesNow(run)
     for (const p of all) {
-      const worth = worthOf(p, ahead, goal, grid)
+      const worth = worthOf(p, ahead, goal, grid, ledges)
       if (worth <= best) continue
       best = worth
       now = p

@@ -2,6 +2,7 @@ import { doorPassed } from "@/src/sim/doors"
 import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
 import { createHero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
+import type { Ledge } from "@/src/sim/furniture/piece"
 import { NO_INPUT } from "@/src/sim/input"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
@@ -12,10 +13,9 @@ import {
   type RoomTemplate,
 } from "@/src/sim/rooms/template"
 import { createRoom } from "@/src/sim/room"
-import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
 import { newRun } from "../sim/play"
+import { holdOn, keyOf, ledgesNow } from "./ledges"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -64,19 +64,16 @@ const TRIES = ([1, -1, 0] as const).flatMap((way) =>
   ),
 )
 
-const NO_RIDE = { x: 0, y: 0 }
-
 const attempt = (
   plan: Plan,
-  /** The room, for its furniture at rest: it may hold the hero. */
-  run: Run,
+  /** What the furniture has to stand on. */
+  ledges: readonly Ledge[],
   x: number,
   y: number,
   { way, after, turnAt, jump, down }: (typeof TRIES)[number],
 ) => {
   const hero = createHero(x, y, SLOW)
   hero.isGrounded = true
-  run.hero = hero
   let extra = 0
   for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
@@ -89,7 +86,7 @@ const attempt = (
     }
     const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
-    holdOnLedges(run, wasGrounded, NO_RIDE)
+    holdOn(ledges, hero, SLOW, wasGrounded)
     const door = doorPassed(plan.doors, hero)
     if (door >= 0) return { door, hero, steps: step + extra }
     const half = hero.width / 2
@@ -128,9 +125,7 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
 const levelOf = (y: number) =>
   y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
 
-const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
-  const run = newRun()
-  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
+const findWays = (plan: Plan, ledges: readonly Ledge[]): Ways => {
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
@@ -154,7 +149,7 @@ const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
     for (const what of TRIES) {
-      const found = attempt(plan, run, x, y, what)
+      const found = attempt(plan, ledges, x, y, what)
       if (!found) continue
       const { door, hero, steps } = found
       if (door >= 0) {
@@ -205,13 +200,26 @@ const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
   }
 }
 
-const known = new Map<RoomName, Ways>()
+const ledgesAtRest = (
+  plan: Plan,
+  furniture: RoomTemplate["furniture"],
+): Ledge[] => {
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
+  return ledgesNow(run)
+}
 
-export const waysThrough = (room: RoomName): Ways => {
+const known = new Map<string, Ways>()
+
+/** With the furniture as it is now, or else as it is when nobody has touched it. */
+export const waysThrough = (room: RoomName, now?: readonly Ledge[]): Ways => {
   const { furniture }: RoomTemplate = rooms[room]
+  const key = now ? `${room} ${keyOf(now)}` : room
+  const found = known.get(key)
+  if (found) return found
   const plan = readPicture(rooms[room])
   const open = { ...plan, grid: gridWith(plan, plan.doors) }
-  const ways = known.get(room) ?? findWays(open, furniture)
-  known.set(room, ways)
+  const ways = findWays(open, now ?? ledgesAtRest(open, furniture))
+  known.set(key, ways)
   return ways
 }
