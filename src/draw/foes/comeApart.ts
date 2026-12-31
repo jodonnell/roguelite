@@ -26,6 +26,8 @@ type Manner = Readonly<{
   sways?: number
   /** On the floor it gets so much wider, and so much flatter. */
   melts?: Readonly<{ wide: number; tall: number }>
+  /** It doesn't fall over, however tall it is. */
+  stays?: boolean
   /** It is round, and rolls on until it falls over. */
   rolls?: boolean
   /** It lies on its round side, and rocks for a while. */
@@ -64,7 +66,7 @@ const manners = {
     up: 8,
     carried: 5,
     spin: 0.05,
-    gravity: 0.17,
+    gravity: 0.2,
     drag: 0.94,
     bounce: 0,
     sways: 2.6,
@@ -123,6 +125,7 @@ const manners = {
     drag: 0.92,
     bounce: 0,
     melts: { wide: 0.5, tall: 0.86 },
+    stays: true,
     lasts: 74,
   },
   drips: {
@@ -342,6 +345,8 @@ type Wreck = {
   readonly corners: readonly PointData[]
   /** How it has to be turned to lie flat, and any half turn more. */
   readonly flat: number
+  /** It lies on its long side, or else on its end. */
+  readonly isWide: boolean
   readonly scaleX: number
   readonly scaleY: number
   readonly phase: number
@@ -393,6 +398,8 @@ const LIGHT_SPEED = 7
 const LIGHT_REACH = 74
 const LIGHT_COMES_FROM = 150
 const MOST_GLINTS = 6
+/** No two stars are closer than this. */
+const GLINTS_APART = 34
 const GLINT_STEPS = 15
 const GLINT = new GraphicsContext()
   .poly([
@@ -455,7 +462,8 @@ export const comeApart = (
     const { x, y, width, height: high } = part.getLocalBounds()
     const { a, b } = part.localTransform
     const { x: scaleX, y: scaleY } = part.scale
-    const isWide = width * Math.abs(scaleX) >= high * Math.abs(scaleY)
+    const isWide =
+      manner.stays || width * Math.abs(scaleX) >= high * Math.abs(scaleY)
     // As it may be mirrored, its own turn isn't all that turns it.
     const turned = Math.atan2(b, a) - part.rotation
     const waits =
@@ -469,6 +477,7 @@ export const comeApart = (
         [y, y + high].map((cornerY) => ({ x: cornerX, y: cornerY })),
       ),
       flat: (isWide ? 0 : Math.PI / 2) - turned,
+      isWide,
       scaleX,
       scaleY,
       phase: chance(0, 6),
@@ -561,10 +570,13 @@ export const comeApart = (
       scaleY,
       tint,
       dimmed,
+      isWide,
     } = wreck
     const { melts, flips, pools } = manner
     const left = Math.max(0, Math.min(1, (life - age) / SHRINKING_STEPS))
-    part.visible = left > 0 && (!pools || wreck.lain > 0)
+    // What is over is left there without a size: to hide each by itself has all of the
+    // picture built anew.
+    part.visible = true
     if (pools) {
       const spread = 1 - (1 - Math.min(1, wreck.lain / POOLING_STEPS)) ** 3
       part.scale.set(scaleX * spread * left ** 0.5, scaleY * spread * left)
@@ -576,7 +588,9 @@ export const comeApart = (
       const isTurning = flips && wreck.lain === 0
       const flip = isTurning ? Math.cos(wreck.phase + age * 0.17) : 1
       const across = Math.sign(flip) * Math.max(0.16, Math.abs(flip))
-      part.scale.set(scaleX * left * wide, scaleY * left * tall * across)
+      // What lies on its side gets flatter across.
+      const [x, y] = isWide ? [wide, tall] : [tall, wide]
+      part.scale.set(scaleX * left * x, scaleY * left * y * across)
     }
     if (manner.gravity < 0) {
       // Nobody takes that for a foe: it is thin air soon.
@@ -594,6 +608,11 @@ export const comeApart = (
   /** Where the light is that goes over them. */
   let crest = 0
   const glints: { view: Graphics; age: number }[] = []
+  const stars = wrecks.slice(0, MOST_GLINTS).map(() => {
+    const star = view.addChild(new Graphics(GLINT))
+    star.scale.set(0)
+    return star
+  })
   const lit = new Set<Wreck>()
 
   /** What lies there catches it, a few of them with a star. */
@@ -602,12 +621,15 @@ export const comeApart = (
     const way = direction || 1
     crest = way * ((time - LIGHT_FROM) * LIGHT_SPEED - LIGHT_COMES_FROM)
     for (const wreck of wrecks) {
-      if (time < LIGHT_FROM || lit.size >= MOST_GLINTS) break
+      if (time < LIGHT_FROM || stars.length === 0) break
       const { view: part, lain, age, life } = wreck
       if (lain === 0 || life - age < GLINT_STEPS || lit.has(wreck)) continue
       if (Math.abs(part.x - crest) > LIGHT_SPEED) continue
+      if (glints.some(({ view: { x } }) => Math.abs(x - part.x) < GLINTS_APART))
+        continue
+      const star = stars.pop()
+      if (!star) break
       lit.add(wreck)
-      const star = view.addChild(new Graphics(GLINT))
       star.position.set(part.x, part.y - 6)
       glints.push({ view: star, age: 0 })
     }
@@ -616,7 +638,6 @@ export const comeApart = (
       const part = Math.min(1, glint.age / GLINT_STEPS)
       glint.view.scale.set(Math.sin(part * Math.PI))
       glint.view.rotation = part * 0.5
-      glint.view.visible = part < 1
     }
   }
 
@@ -635,7 +656,9 @@ export const comeApart = (
         move(wreck, grid)
         show(wreck)
       }
-      return wrecks.some(({ age, life }) => age <= life)
+      const isLeft = wrecks.some(({ age, life }) => age <= life)
+      if (!isLeft) for (const { view: part } of wrecks) part.visible = false
+      return isLeft
     },
   }
 }
