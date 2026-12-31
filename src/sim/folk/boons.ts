@@ -1,0 +1,35 @@
+import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
+import type { Boon } from "./folk"
+
+const change = (stats: Stats, { stat, times = 1, plus = 0 }: Boon) => {
+  const now = stats[stat] * times + plus
+  stats[stat] = stat === "health" ? Math.max(1, Math.round(now)) : now
+}
+
+/** If the run was given other stats, what the folk gave changes those as well. */
+export const keepBoons = (run: Run) => {
+  const { folk, stats, hero } = run
+  if (folk.changed === stats) return
+  folk.changed = stats
+  for (const boon of folk.boons) change(stats, boon)
+  hero.health = Math.min(hero.health, stats.health)
+}
+
+/** Gives the hero something that lasts until it falls. Tells what that heals. */
+export const giveBoon = (run: Run, boon: Boon): number => {
+  const { folk, stats, hero } = run
+  keepBoons(run)
+  const { health } = stats
+  folk.boons.push(boon)
+  change(stats, boon)
+  const more = Math.max(0, stats.health - health)
+  hero.health = Math.min(stats.health, hero.health + more)
+  return more
+}
+
+/** Has so many blows taken for the hero, by moths that fly with it. */
+export const giveWards = ({ folk, hero }: Run, count: number) => {
+  folk.wards += count
+  hero.moths += count
+}

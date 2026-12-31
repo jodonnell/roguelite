@@ -7,6 +7,17 @@ import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
+import { keepBoons } from "./folk/boons"
+import type { Known } from "./folk/folk"
+import {
+  chooseGuest,
+  createCompany,
+  makeRoomFor,
+  seatGuest,
+} from "./folk/guests"
+import { useKeepsakes } from "./folk/keepsakes"
+import { stepFolk } from "./folk/stepFolk"
+import { stepTalk } from "./folk/talk"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
@@ -40,6 +51,8 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** What the folk know of the family. Without it, none of them is there. */
+  known?: Known
 }>
 
 export const startRun = ({
@@ -48,15 +61,20 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  known,
 }: RunOptions): Run => {
   const keeper = { random }
-  const castle = buildCastle(keeper)
+  const built = buildCastle(keeper)
+  // From numbers of its own, so that the rest is as it would be without anybody.
+  const host = { random: keeper.random }
+  const guest = known ? chooseGuest(host, known) : null
+  const castle = makeRoomFor(host, built, guest)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
-  const built = plans.map((plan, room) =>
+  const inside = plans.map((plan, room) =>
     createRoom(
       plan,
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
@@ -64,7 +82,7 @@ export const startRun = ({
       furnitureIn(room),
     ),
   )
-  built.forEach((room, i) =>
+  inside.forEach((room, i) =>
     addCompany(keeper, room, plans[i], castle.rooms[i].away),
   )
   const run: Run = {
@@ -75,7 +93,7 @@ export const startRun = ({
     stats,
     help: NO_HELP,
     castle,
-    rooms: built,
+    rooms: inside,
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
@@ -83,6 +101,7 @@ export const startRun = ({
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
     finds: createFinds(castle.start),
+    folk: createCompany(castle.start, known),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -91,6 +110,8 @@ export const startRun = ({
   }
   placeWeapons(run)
   placeSeller(run)
+  seatGuest(run, guest)
+  useKeepsakes(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -104,8 +125,10 @@ export const stepRun = (run: Run, input: Input) => {
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
   const { offer } = run.finds
-  if (offer || run.freeze > 0) {
+  const { talk } = run.folk
+  if (offer || talk || run.freeze > 0) {
     if (offer) chooseCard(run, offer, held)
+    else if (talk) stepTalk(run, held)
     else {
       run.freeze -= 1
       readInput(hero, held)
@@ -124,6 +147,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
+  keepBoons(run)
   castSpell(run)
   stepTricks(run)
   strike(run)
@@ -137,4 +161,5 @@ export const stepRun = (run: Run, input: Input) => {
   touchSpikes(run)
   stepFinds(run)
   goThroughDoors(run)
+  stepFolk(run)
 }
