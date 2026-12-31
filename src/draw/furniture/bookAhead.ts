@@ -114,11 +114,10 @@ const page: Glass = [
 const ahead: Glass = [
   {
     points: PAGE.map((value, i) => (i % 2 ? value : -value)),
-    colors: ["#2c3484", "#343c94", "#283078"],
+    // One pane: a lead would run through what is written on it.
+    colors: ["#2c3484"],
     light: 0.9,
     outer: 4.4,
-    inner: 1.8,
-    cut: (x, y) => Math.floor((y + x * 0.25 + 200) / 74),
     painted: {
       deep: "#101450",
       high: "#8ca0f0",
@@ -145,15 +144,15 @@ const quill: Glass = [
 ]
 const bead = (color: string, light: number): Glass => [
   {
-    points: ellipse(0, 0, 6.5, 6.5, 12),
+    points: ellipse(0, 0, 10, 10, 16),
     colors: [color],
     light,
-    outer: 3,
-    painted: MILK,
+    outer: 2.2,
+    painted: { ...MILK, round: 5 },
   },
 ]
-const unlit = bead("#5c68b8", 0.8)
-const lit = bead(OPAL[3], 1.45)
+const unlit = bead("#4a56a8", 0.6)
+const lit = bead("#ffd970", 1.5)
 const shelf: Glass = [
   {
     points: box(-120, TALL + 30, 240, 13),
@@ -194,7 +193,7 @@ export const bookAhead = secretLook({
     const beads = Array.from({ length: times }, (_, i) => {
       const on = createPart(lit).view
       const one = new Container({ children: [createPart(unlit).view, on] })
-      one.position.set(98 + (i - (times - 1) / 2) * 22, 58)
+      one.position.set(98 + (i - (times - 1) / 2) * 27, 56)
       return { one, on }
     })
     const halo = createHalo(ahead, 36)
