@@ -20,7 +20,7 @@ import {
 } from "./plates/pause"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
-import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { CREAM, fitTo, GOLD, HOW_TO_CLOSE, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
@@ -173,10 +173,17 @@ export const createPausePage = (hands: Hands): Page => {
     color: PALE,
   })
   const hints = createHints(MIDDLE, 930, 26, (deed) => {
-    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+    if (
+      deed === "pause" ||
+      deed === "mute" ||
+      deed === "confirm" ||
+      deed === "clear"
+    ) {
       hands.press(deed)
     }
   })
+  /** Below the panel. */
+  const leaving = say("", MIDDLE, 1034, { size: 28 })
   const content = new Container({
     children: [
       wall,
@@ -188,6 +195,7 @@ export const createPausePage = (hands: Hands): Page => {
       marker,
       muted,
       hints.view,
+      leaving,
     ],
   })
   const found = new Container({ x: -PAUSE_ASIDE, eventMode: "static" })
@@ -258,11 +266,18 @@ export const createPausePage = (hands: Hands): Page => {
           }
         }
       }
+      const { quitting } = hands.menu
+      const isAsked = quitting === "asked"
+      leaving.visible = quitting !== null
+      leaving.text = isAsked
+        ? "Quit the game? This run ends, but its gold is kept."
+        : HOW_TO_CLOSE
       hints.draw(
         [
           ["pause", "Go on"],
           ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
+          ["clear", isAsked ? "Yes, quit" : "Quit"],
         ],
         device,
       )
