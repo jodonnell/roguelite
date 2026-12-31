@@ -10,7 +10,7 @@ export const miller: HeroKind = {
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
-    health: 185,
+    health: 180,
     speed: 6.8,
     weight: 2.4,
     poise: 12,
