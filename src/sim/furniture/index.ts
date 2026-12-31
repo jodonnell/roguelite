@@ -25,6 +25,7 @@ import { rose } from "./rose"
 import { sand } from "./sand"
 import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
+import { saw } from "./saw"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
@@ -60,6 +61,7 @@ export const furniture = {
   readingPile,
   rose,
   sand,
+  saw,
   spool,
   stormJar,
   stuckDrawer,

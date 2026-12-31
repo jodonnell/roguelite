@@ -1,6 +1,7 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { boardCells } from "@/src/sim/furniture/boards"
+import { furniture } from "@/src/sim/furniture"
+import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import {
   type Cell,
   type Grid,
@@ -51,15 +52,16 @@ const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
 const lasting = (grid: Grid, { pieces }: Room): Grid => {
-  const floors = pieces
-    .filter(({ kind }) => kind === "boards")
-    .map((piece) => boardCells(piece))
+  const stones = pieces.flatMap((piece) => {
+    const kind: FurnitureKind = furniture[piece.kind]
+    return kind.stones?.(piece) ?? []
+  })
   return grid.map((cells, row) =>
     cells.map((cell, column) => {
-      const isBoard = floors.some(
+      const isTaken = stones.some(
         (one) => one.row === row && column >= one.from && column < one.to,
       )
-      return isPainted(cell) && !isBoard ? cell : "empty"
+      return isPainted(cell) && !isTaken ? cell : "empty"
     }),
   )
 }

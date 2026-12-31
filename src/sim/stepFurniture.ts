@@ -1,6 +1,6 @@
 import type { Box } from "./body"
 import { overlaps } from "./body"
-import { CELL } from "./grid"
+import { CELL, isStoneAt } from "./grid"
 import { furniture, type FurnitureName } from "./furniture"
 import {
   type FurnitureKind,
@@ -57,7 +57,14 @@ export const stepFurniture = (run: Run): { x: number; y: number } => {
   const now = ledgesOf(run)[on]
   // It has given way.
   if (Math.abs(now.y - hero.y) > CELL) return { x: 0, y: 0 }
-  const ride = { x: now.left - before[on].left, y: now.y - hero.y }
+  const aside = now.left - before[on].left
+  // It goes into a wall, but the hero stays out of that.
+  const front = hero.x + aside + (Math.sign(aside) * hero.width) / 2
+  const { grid } = run.rooms[run.at]
+  const isBlocked = [hero.y - 1, hero.y - hero.height / 2].some((y) =>
+    isStoneAt(grid, front, y),
+  )
+  const ride = { x: isBlocked ? 0 : aside, y: now.y - hero.y }
   hero.x += ride.x
   hero.y += ride.y
   return ride
