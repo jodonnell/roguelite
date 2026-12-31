@@ -102,6 +102,7 @@ const holding = (
     isThrust,
     isWeaponInFront: isInFront,
     farWeapon: undefined,
+    cover: undefined,
     bladeLight,
   }
 }

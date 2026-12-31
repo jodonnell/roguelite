@@ -200,7 +200,9 @@ const hitOnTheWay = ({ bees }: BeekeeperKnack, run: Run) => {
     if (met.length === 0) continue
     for (const bee of met) bee.struck.push(foe.id)
     const damage = met.length * stats.beeDamage * CALLED_STINGS
-    hurtFoe(run, foe, damage, hero.x < foe.x ? -1 : 1, "knack")
+    hurtFoe(run, foe, damage, hero.x < foe.x ? -1 : 1, {
+      kind: "knack",
+    })
   }
 }
 

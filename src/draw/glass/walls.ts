@@ -9,7 +9,7 @@ import type { Cutter } from "./sheet"
  * as bright as what moves in front of it.
  */
 
-type Hues = Readonly<{
+export type Hues = Readonly<{
   wall: readonly string[]
   column: readonly string[]
   niche: readonly string[]

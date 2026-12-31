@@ -1,17 +1,18 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { doorPassed } from "@/src/sim/doors"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
 import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
-import { type Side, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { wantsKnack } from "./knacks"
+import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
-import { doorAt, type Ways, waysThrough } from "./ways"
+import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
 export type Level = Readonly<{
@@ -173,7 +174,7 @@ const PATIENCE = 40 * 60
 /** And so long for gold that it can't get at. */
 const LOOT_PATIENCE = 4 * 60
 
-type Goal = Readonly<{ steps: Float64Array; side: Side | null }>
+type Goal = Readonly<{ steps: Float64Array; side: number | null }>
 
 export type Bot = Readonly<{
   /** The buttons for the next step. */
@@ -232,23 +233,21 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
-  const sideOnwards = (): Side | null => {
-    const from = new Map<number, Side | null>([[run.at, null]])
+  const sideOnwards = (): number | null => {
+    const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
-      const exits = run.castle.rooms[room].exits
-      const sides = SIDES.filter((side) => exits[side] !== undefined)
-      if (draw(keeper, 2) === 0) sides.reverse()
-      for (const side of sides) {
-        const next = exits[side] ?? 0
+      const exits = [...run.castle.rooms[room].exits]
+      if (draw(keeper, 2) === 0) exits.reverse()
+      for (const { door, to: next } of exits) {
         if (from.has(next)) continue
-        const way = first ?? side
+        const way = first ?? door
         if (!run.rooms[next].isVisited) return way
         from.set(next, way)
       }
     }
     return null
   }
-  let onwards: Side | null = null
+  let onwards: number | null = null
 
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box) => {
@@ -297,19 +296,26 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         return { steps, side: null }
     }
     onwards ??= sideOnwards()
-    if (!onwards) return { steps: ways.stepsTo(new Map()), side: null }
+    if (onwards === null) return { steps: ways.stepsTo(new Map()), side: null }
     return { steps: ways.stepsTo(ways.exits[onwards]), side: onwards }
   }
 
   /** What following a plan would bring, in health. */
   const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
     const { stats } = run
-    const hero: Hero = { ...run.hero, struck: [...run.hero.struck] }
+    const { struck, thrown } = run.hero
+    // To call back what it has thrown in its thoughts must not do so in truth.
+    const hero: Hero = {
+      ...run.hero,
+      struck: [...struck],
+      thrown: thrown && { ...thrown, struck: [...thrown.struck] },
+    }
     const bell: Bell | null = bellIn(run)
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0
     let isSafeFrom = 0
+    let plucked: Forecast[number]["shots"][number] | null = null
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
     const hurt = (damage: number, t: number, isBlow = true) => {
@@ -370,8 +376,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       bell?.step(hero, t)
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
       events.length = 0
-      const door = doorAt(hero)
-      if (door) {
+      const door = doorPassed(ways.plan.doors, hero)
+      if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
         return worth - 60
       }
@@ -396,6 +402,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         if (foe)
           worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
       }
+      if (t === p.castAt && canCast(run) && seen.length > 0) {
+        const cast = castAs(run, hero, seen[Math.min(t, seen.length - 1)])
+        worth += cast.worth * (1 - t / 130)
+        plucked = cast.shot ?? plucked
+        for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
+      }
       const isDashSafe = stats.dashIsSafe && hero.move === "dash"
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
@@ -409,7 +421,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
           break
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
-          if (!overlaps(box, boxOf(shot))) continue
+          if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
           hurt(shot.damage, t)
           break
         }
@@ -489,6 +501,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
+      ...(canCast(run) && !isCalm ? casts : []),
     ]
     const all = [...plans, ...more]
     since = 0

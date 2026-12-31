@@ -202,7 +202,7 @@ describe("a door that is carried along", () => {
     const run = facing()
     const { damage } = run.stats
     press(run)
-    enterRoom(run, run.castle.boss, "left")
+    enterRoom(run, run.castle.boss, 0)
     expect(doorOf(run)).toBe(null)
     expect(run.stats.damage).toBe(damage)
   })

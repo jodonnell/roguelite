@@ -5,8 +5,6 @@ import { mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { oval } from "../faces"
 import type { KnackLook } from "./look"
 
@@ -121,9 +119,7 @@ const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
 export const beekeeper: KnackLook = {
   pictures: [body, wing],
-  create() {
-    const shards = createShards()
-    const rings = createRings()
+  create(sparks) {
     const flying = new Container()
     const gauge = createGauge()
     const views: ReturnType<typeof createBeeView>[] = []
@@ -132,8 +128,8 @@ export const beekeeper: KnackLook = {
     let isStill = false
 
     return {
-      behind: rings.view,
-      before: new Container({ children: [shards.view, flying] }),
+      behind: new Container(),
+      before: flying,
       gauge: gauge.view,
       step(run) {
         const bees = beesOf(run)
@@ -143,38 +139,32 @@ export const beekeeper: KnackLook = {
           flying.addChild(one.view)
         }
         for (const event of run.events) {
-          if (event.type === "room") {
-            shards.clear()
-            rings.clear()
-          }
           if (event.type !== "knack") continue
           if (event.what === "sting") {
-            shards.burst(event, {
+            sparks.burst(event, {
               count: 4,
               colors: HONEY,
               speed: 6,
-              size: 8,
+              size: 16,
               life: 18,
             })
           }
           if (event.what === "whistle") {
-            rings.ring(event, 70, HONEY)
-            rings.ring(event, 120, HONEY)
+            sparks.ring(event, 70, HONEY)
+            sparks.ring(event, 120, HONEY)
           }
         }
         isStill = run.freeze > 0
         if (isStill) return
-        rings.step()
-        shards.step(run.rooms[run.at].grid)
         for (const bee of bees) {
           if (bee.task !== "called") continue
-          shards.burst(
+          sparks.burst(
             { x: bee.x, y: bee.y - bee.height / 2 },
             {
               count: 2,
               colors: HONEY,
               speed: 1.5,
-              size: 13,
+              size: 26,
               gravity: 0.08,
               life: 18,
             },
@@ -198,8 +188,6 @@ export const beekeeper: KnackLook = {
         const bees = after ?? beesOf(run)
         bees.forEach((bee, i) => views[i]?.draw(bee, time + i * 7, part))
         gauge.draw(bees)
-        rings.draw(isStill ? 0 : alpha)
-        shards.draw(isStill ? 0 : alpha)
       },
     }
   },

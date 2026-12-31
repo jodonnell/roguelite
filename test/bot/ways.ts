@@ -1,22 +1,21 @@
-import type { Box } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  hasSpikes,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
-import { createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { doorPassed } from "@/src/sim/doors"
+import { CELL, cellAt, hasSpikes } from "@/src/sim/grid"
+import { createHero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
+  type Door,
+  gridWith,
   type Plan,
   readPicture,
-  type Side,
-  SIDES,
+  type RoomTemplate,
 } from "@/src/sim/rooms/template"
+import { createRoom } from "@/src/sim/room"
+import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { newRun } from "../sim/play"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -31,19 +30,10 @@ const SLOW: Stats = {
 }
 /** Spots this near to each other are one. */
 const APART = 30
-const LONGEST_TRY = 90
+const LONGEST_TRY = 300
 /** A way over spikes counts as so many steps more. */
 const SPIKES_STEPS = 240
 const FAR_AWAY = 1e6
-
-export const doorAt = (hero: Hero): Side | null => {
-  const middle = hero.y - hero.height / 2
-  if (hero.x < 0) return "left"
-  if (hero.x > ROOM_COLUMNS * CELL) return "right"
-  if (middle < 0) return "top"
-  if (middle > ROOM_ROWS * CELL) return "bottom"
-  return null
-}
 
 type Link = { to: number; steps: number }
 type Spot = { x: number; y: number; rise: number; back: Link[] }
@@ -55,7 +45,7 @@ export type Ways = Readonly<{
   /** How many steps it is from each spot to the nearest of these. */
   stepsTo: (goals: ReadonlyMap<number, number>) => Float64Array
   /** Spots from which a door is one try away, and how long that takes. */
-  exits: Readonly<Record<Side, ReadonlyMap<number, number>>>
+  exits: readonly ReadonlyMap<number, number>[]
   /** The steps from a place on the floor, by those from the spots around it. */
   from: (steps: Float64Array, x: number, y: number) => number
 }>
@@ -74,14 +64,19 @@ const TRIES = ([1, -1, 0] as const).flatMap((way) =>
   ),
 )
 
+const NO_RIDE = { x: 0, y: 0 }
+
 const attempt = (
   plan: Plan,
+  /** The room, for its furniture at rest: it may hold the hero. */
+  run: Run,
   x: number,
   y: number,
   { way, after, turnAt, jump, down }: (typeof TRIES)[number],
 ) => {
   const hero = createHero(x, y, SLOW)
   hero.isGrounded = true
+  run.hero = hero
   let extra = 0
   for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
@@ -92,21 +87,23 @@ const attempt = (
       jump,
       down: down && step < turnAt,
     }
+    const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
-    const door = doorAt(hero)
-    if (door) return { door, hero, steps: step + extra }
+    holdOnLedges(run, wasGrounded, NO_RIDE)
+    const door = doorPassed(plan.doors, hero)
+    if (door >= 0) return { door, hero, steps: step + extra }
     const half = hero.width / 2
     if (hasSpikes(plan.grid, hero.x - half, hero.x + half, hero.y - 1)) {
       extra = SPIKES_STEPS
     }
     if (step > turnAt && hero.isGrounded) {
-      return { door: null, hero, steps: step + extra }
+      return { door: -1, hero, steps: step + extra }
     }
   }
   return null
 }
 
-const placeAt = (plan: Plan, box: Box, side: Side) => {
+const placeAt = (plan: Plan, { box, side }: Door) => {
   const middle = (box.left + box.right) / 2
   if (side === "left") return { x: box.right + CELL, y: box.bottom }
   if (side === "right") return { x: box.left - CELL, y: box.bottom }
@@ -127,30 +124,29 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
   return Math.max(0, Math.min(JUMP_RISE, y - height - (row + 1) * CELL))
 }
 
-const findWays = (plan: Plan): Ways => {
+/** On a slope each place has a height of its own, so it is counted in cells. */
+const levelOf = (y: number) =>
+  y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
+
+const findWays = (plan: Plan, furniture: RoomTemplate["furniture"]): Ways => {
+  const run = newRun()
+  run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
-  const exits: Record<Side, Map<number, number>> = {
-    left: new Map(),
-    right: new Map(),
-    top: new Map(),
-    bottom: new Map(),
-  }
+  const exits = plan.doors.map(() => new Map<number, number>())
   const numberOf = (x: number, y: number) => {
-    const key = `${Math.round(x / APART)},${Math.round(y)}`
+    const key = `${Math.round(x / APART)},${levelOf(y)}`
     const known = numbers.get(key)
     if (known !== undefined) return known
     numbers.set(key, spots.length)
-    const level = levels.get(Math.round(y))
+    const level = levels.get(levelOf(y))
     if (level) level.push(spots.length)
-    else levels.set(Math.round(y), [spots.length])
+    else levels.set(levelOf(y), [spots.length])
     return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
   }
-  for (const side of SIDES) {
-    const box = plan.doors[side]
-    if (!box) continue
-    const { x, y } = placeAt(plan, box, side)
+  for (const door of plan.doors) {
+    const { x, y } = placeAt(plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
@@ -158,10 +154,10 @@ const findWays = (plan: Plan): Ways => {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
     for (const what of TRIES) {
-      const found = attempt(plan, x, y, what)
+      const found = attempt(plan, run, x, y, what)
       if (!found) continue
       const { door, hero, steps } = found
-      if (door) {
+      if (door >= 0) {
         const known = exits[door].get(from) ?? Infinity
         exits[door].set(from, Math.min(known, steps))
         continue
@@ -198,7 +194,8 @@ const findWays = (plan: Plan): Ways => {
     },
     from(steps, x, y) {
       let best = FAR_AWAY
-      for (const spot of levels.get(Math.round(y)) ?? []) {
+      const near = new Set([levelOf(y), Math.round(y / CELL)])
+      for (const spot of [...near].flatMap((at) => levels.get(at) ?? [])) {
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
         best = Math.min(best, steps[spot] + aside / SLOW.speed)
@@ -211,7 +208,10 @@ const findWays = (plan: Plan): Ways => {
 const known = new Map<RoomName, Ways>()
 
 export const waysThrough = (room: RoomName): Ways => {
-  const ways = known.get(room) ?? findWays(readPicture(rooms[room].picture))
+  const { furniture }: RoomTemplate = rooms[room]
+  const plan = readPicture(rooms[room])
+  const open = { ...plan, grid: gridWith(plan, plan.doors) }
+  const ways = known.get(room) ?? findWays(open, furniture)
   known.set(room, ways)
   return ways
 }

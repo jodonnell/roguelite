@@ -3,17 +3,29 @@ import type { Run } from "./state"
 
 /** What a shot is drawn as. */
 export type ShotLook =
+  | "ball"
   | "bell"
   | "blot"
+  | "charm"
   | "chip"
+  | "down"
+  | "drop"
+  | "ember"
   | "firefly"
+  | "flame"
   | "groan"
+  | "gust"
+  | "honk"
   | "knell"
+  | "note"
+  | "pillow"
   | "puddle"
   | "puff"
   | "quaver"
+  | "quill"
   | "soup"
   | "squeal"
+  | "star"
   | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
@@ -23,12 +35,19 @@ export type Shot = Body & {
   gravity: number
   /** It is the hero's, and hits foes. */
   isFriendly: boolean
+  /** It turns to the nearest foe that isn't behind it. */
+  seeks?: boolean
   /** How far around it, it splashes the others when it hits a foe. */
   splash?: number
   /** For how many steps it has flown. */
   age: number
+  /** How many more foes it flies on to, and those that it has hit, by number. */
+  helpings: number
+  struck: number[]
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
+  /** So often it still bounces off the floor. */
+  bounces?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number
   /** What its speed aside changes by in each step. */
@@ -41,7 +60,10 @@ type Launch = Readonly<
   Pick<Shot, "look" | "damage" | "gravity" | "x" | "y" | "vx" | "vy"> & {
     size: number
     isFriendly?: boolean
+    helpings?: number
+    seeks?: boolean
     lasts?: number
+    bounces?: number
     waits?: number
     splash?: number
     drift?: number
@@ -51,11 +73,13 @@ type Launch = Readonly<
 
 export const launch = (
   run: Run,
-  { size, x, y, isFriendly = false, ...rest }: Launch,
+  { size, x, y, isFriendly = false, helpings = 0, ...rest }: Launch,
 ) => {
   run.shots.push({
     ...createBody(x, y, size, size),
     isFriendly,
+    helpings,
+    struck: [],
     age: 0,
     ...rest,
   })

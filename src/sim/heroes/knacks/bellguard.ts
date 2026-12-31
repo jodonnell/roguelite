@@ -1,11 +1,15 @@
+import { daze, stunOf } from "@/src/sim/champions/bearing"
+import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
 import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+import { sendBack } from "@/src/sim/shotWays"
 import { burst, ON_FLOOR } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
+import { ringBack } from "@/src/sim/tricks"
 import type { Blow, BlowKind, Harm, Knack } from "./knack"
 
 /*
@@ -53,6 +57,8 @@ const KNOCK_BACK = 9
 const KNOCK_UP = 13
 
 const RING_REACH = 260
+/** A helm that answers does so to what it has caught, too, but it hurts less. */
+const RINGS_BACK = 0.5
 const RING_FREEZE = 8
 const RING_SAFE_STEPS = 26
 const STUN_STEPS = 64
@@ -143,16 +149,24 @@ const rise = (state: BellguardKnack, run: Run) => {
   tell(run, "rise", 0)
 }
 
+/** How fast something that is this fast makes a foe. A crown weighs a lot. */
+const speedOf = ({ reign }: Foe, speed: number) =>
+  reign ? speed / CHAMPION_WEIGHT : speed
+
 const stun = (foe: Foe, from: Place, steps: number) => {
-  if (kindOf(foe.kind).weight >= STEADY_WEIGHT) {
-    foe.stunSteps = Math.max(foe.stunSteps, Math.min(steps, STEADY_STUN_STEPS))
+  if (isAtTrick(foe)) return
+  const { weight, isBoss } = kindOf(foe.kind)
+  if (weight >= STEADY_WEIGHT) {
+    const most = stunOf(foe, Math.min(steps, STEADY_STUN_STEPS))
+    foe.stunSteps = Math.max(foe.stunSteps, most)
     foe.vx = 0
     if (foe.mood === "strike") setMood(foe, "rest")
+    // It gives up its turn. Those that need none only hold their breath.
+    if (foe.mood === "windup" && !isBoss) setMood(foe, "idle")
     return
   }
-  foe.stunSteps = Math.max(foe.stunSteps, steps)
-  foe.vx = foe.x < from.x ? -STUN_PUSH : STUN_PUSH
-  setMood(foe, "idle")
+  foe.vx = speedOf(foe, foe.x < from.x ? -STUN_PUSH : STUN_PUSH)
+  daze(foe, steps, "idle")
 }
 
 /** Sends a shot at the nearest foe, or back to where it came from. */
@@ -161,10 +175,12 @@ const turnBack = (run: Run, shot: Shot) => {
   const [target] = run.rooms[run.at].foes
     .map(middleOf)
     .sort((a, b) => farFrom(a, from) - farFrom(b, from))
-  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
   const way = target
     ? { x: target.x - from.x, y: target.y - from.y }
     : { x: -shot.vx || run.hero.facing, y: -shot.vy }
+  // What a sword can send back as well goes back as hard, and no harder.
+  if (!sendBack(run, shot, way.x < 0 ? -1 : 1)) shot.damage *= TURNED_DAMAGE
+  const speed = Math.max(TURNED_SPEED, Math.hypot(shot.vx, shot.vy))
   if (ON_FLOOR.includes(shot.look)) way.y = 0
   const far = Math.hypot(way.x, way.y) || 1
   shot.vx = (way.x / far) * speed
@@ -172,7 +188,7 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.gravity = 0
   shot.age = 0
   shot.isFriendly = true
-  shot.damage *= TURNED_DAMAGE
+  shot.seeks = !ON_FLOOR.includes(shot.look)
   delete shot.lasts
   delete shot.drift
   delete shot.waits
@@ -214,6 +230,7 @@ const ring = (
   if (isBlow) {
     state.tolls = Math.min(MOST_TOLLS, state.tolls + 1)
     state.tollSteps = TOLL_STEPS
+    ringBack(run, RINGS_BACK)
   }
   ringOut(run, middleOf(hero), RING_REACH)
   moveBell(state, "worn")
@@ -251,13 +268,14 @@ const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
 const canBowl = ({ hero, stats }: Run, foe: Foe) =>
   Math.abs(hero.vx) > stats.speed * BOWLS_FROM &&
   foe.mood !== "strike" &&
+  !isAtTrick(foe) &&
   kindOf(foe.kind).weight < STEADY_WEIGHT
 
 const bowl = (run: Run, foe: Foe) => {
   const { hero } = run
   stun(foe, hero, BOWLED_STEPS)
-  foe.vx = hero.vx + Math.sign(hero.vx) * BOWL_PUSH
-  foe.vy = -BOWL_UP
+  foe.vx = speedOf(foe, hero.vx + Math.sign(hero.vx) * BOWL_PUSH)
+  foe.vy = speedOf(foe, -BOWL_UP)
   run.freeze = Math.max(run.freeze, BOWL_FREEZE)
   tell(run, "bowled", 0.2, middleOf(foe))
 }

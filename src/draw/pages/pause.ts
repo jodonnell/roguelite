@@ -3,13 +3,21 @@ import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
 import { quirks } from "@/src/sim/quirks"
+import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
+import { createFindsList } from "./finds"
 import { createHints, type Deed, keysOf } from "./keys"
 import type { Hands, Page } from "./page"
-import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
+import { FOUND_OUTLINE } from "./plates/found"
+import {
+  PAUSE_ASIDE,
+  PAUSE_OUTLINE,
+  PAUSE_ROUND,
+  placeOfLevel,
+} from "./plates/pause"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
@@ -18,6 +26,7 @@ const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
   all: "All sound",
   music: "Music",
+  sounds: "Sounds",
 }
 const LEFT = 760
 const KEYS_TOP = 446
@@ -30,15 +39,18 @@ const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
 }
 
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats, heir }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   ["attack", "Attack"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
-  ["take", "Take a weapon"],
+  ["take", "Take or open"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
   ...spellOf(heroes[heir.hero].knack, stats.fireflies),
+  ...(spell
+    ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
+    : []),
 ]
 
 /** The castle as far as it is known, below the heir. */
@@ -94,11 +106,21 @@ const createHead = ({ heir }: Run) => {
 export const createPausePage = (hands: Hands): Page => {
   const { volume } = hands
   const surface = createSurface("pause")
-  // Only the panel hides the run.
-  const shape = new Graphics().poly([...PAUSE_OUTLINE]).fill("#ffffff")
+  surface.view.x = -PAUSE_ASIDE
+  // Only the panels hide the run: the one for finds only if there are any.
+  const shape = new Graphics()
   surface.view.mask = shape
-  const edge = new Graphics().poly([...PAUSE_OUTLINE])
-  edge.stroke({ color: "#120e24", width: 10, join: "round" })
+  const edge = new Graphics()
+  const outline = (hasFinds: boolean) => {
+    const found = FOUND_OUTLINE.map((at, i) => (i % 2 ? at : at - PAUSE_ASIDE))
+    shape.clear()
+    edge.clear()
+    for (const points of [PAUSE_OUTLINE, ...(hasFinds ? [found] : [])]) {
+      shape.poly([...points]).fill("#ffffff")
+      edge.poly([...points])
+      edge.stroke({ color: "#120e24", width: 10, join: "round" })
+    }
+  }
   const shade = new Graphics()
     .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
     .fill({ color: INK, alpha: 0.72 })
@@ -150,10 +172,11 @@ export const createPausePage = (hands: Hands): Page => {
     isBare: true,
     color: PALE,
   })
-  const hints = createHints(MIDDLE, 930, 26)
-  hints.view.eventMode = "static"
-  hints.view.cursor = "pointer"
-  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
+  const hints = createHints(MIDDLE, 930, 26, (deed) => {
+    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+      hands.press(deed)
+    }
+  })
   const content = new Container({
     children: [
       wall,
@@ -167,20 +190,15 @@ export const createPausePage = (hands: Hands): Page => {
       hints.view,
     ],
   })
+  const found = new Container({ x: -PAUSE_ASIDE, eventMode: "static" })
+  found.hitArea = new Rectangle(1335, 110, 570, 880)
   const panel = new Container({
-    children: [surface.view, shape, edge, content],
+    children: [surface.view, shape, edge, content, found],
   })
-  const view = new Container({
-    children: [shade, panel],
-  })
-  hints.view.on("pointertap", (event) => {
-    // The first half goes on, and the other is for the sound.
-    const { x } = event.getLocalPosition(hints.view)
-    if (x < 0 || hands.device() === "pad") hands.press("pause")
-    else hands.press("mute")
-  })
+  const view = new Container({ children: [shade, panel] })
   let fit = () => {}
-  let shownFor = ""
+  let shownFor: Device | null = null
+  let foundLights: readonly number[] = []
 
   return {
     view,
@@ -194,7 +212,16 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
-      shownFor = ""
+      for (const child of found.removeChildren()) {
+        child.destroy({ children: true })
+      }
+      const list = createFindsList(screen.run)
+      if (list) found.addChild(list.view)
+      foundLights = list?.lights ?? []
+      found.visible = list !== null
+      outline(list !== null)
+      panel.x = list ? PAUSE_ASIDE : 0
+      shownFor = null
     },
     draw({ screen }, { seconds, shown }) {
       const device = hands.device()
@@ -219,6 +246,8 @@ export const createPausePage = (hands: Hands): Page => {
         glow.turn("panel", 0.9)
         glow.turn("frame", 0.8)
         glow.turn("round", 0.75)
+        if (foundLights.length > 0) glow.turn("found", 0.85)
+        foundLights.forEach((light, row) => glow.turn(`found ${row}`, light))
         for (const row of VOLUME_ROWS) {
           for (let level = 0; level < MOST_VOLUME; level += 1) {
             const lit = isMuted ? 0.3 : 1
@@ -232,6 +261,7 @@ export const createPausePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["pause", "Go on"],
+          ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
         ],
         device,
@@ -239,7 +269,7 @@ export const createPausePage = (hands: Hands): Page => {
       view.alpha = shown
       // It is put in from above, as a bookmark is.
       panel.y = -46 * (1 - shown) ** 2
-      surface.draw(seconds, 1, [])
+      surface.draw(seconds, shown, [])
     },
   }
 }

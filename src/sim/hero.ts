@@ -6,11 +6,12 @@ import {
   moveBody,
 } from "./body"
 import type { GameEvent } from "./events"
-import type { Grid } from "./grid"
+import { CELL, cellAt, type Grid } from "./grid"
 import type { KnackState } from "./heroes/knacks"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
-import { callBack, type Thrown } from "./thrown"
+import { callBack } from "./callBack"
+import type { Thrown } from "./thrown"
 
 /*
  * How the hero moves. Speeds are in pixels per step, and times in steps.
@@ -43,6 +44,7 @@ export const JUMP_WAIT_STEPS = 8
 const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
+const CONJURE_WAIT_STEPS = 10
 const TAKE_WAIT_STEPS = 6
 
 /** What is left of the running speed while the sword is out, on the ground. */
@@ -50,7 +52,7 @@ const SWING_SPEED = 0.35
 const RECOVERY_SPEED = 0.65
 
 const PLUNGE_WINDUP = 5
-const PLUNGE_SPEED = 27
+export const PLUNGE_SPEED = 27
 /** What is left of the running speed in a plunge, to aim it with. */
 const PLUNGE_STEERING = 0.6
 /** After a bounce, nothing hurts the hero for this long. */
@@ -64,6 +66,13 @@ export const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
+/** How fast it slides down a wall that it clings to. */
+const SLIDE_SPEED = 2.4
+const HOP_UP_SPEED = 19
+const HOP_ASIDE_SPEED = 11
+/** After a hop from a wall it can't turn back to it for so long. */
+const HOP_STEPS = 9
+
 /** In "knack" its knack moves it, and it does nothing else. */
 type Move = "free" | "swing" | "plunge" | "dash" | "hurt" | "knack"
 
@@ -74,6 +83,16 @@ export type Hero = Body & {
   safeSteps: number
   /** Moths that still fly with it in this room. */
   moths: number
+  /** How often it can still get up again. */
+  eggs: number
+  /** A hit has got through to it that it has yet to answer. */
+  isStung: boolean
+  /** For how many steps it has stood still, if that does anything for it. */
+  calmSteps: number
+  /** Steps for which its hits are harder, as it was calm before them. */
+  meantSteps: number
+  /** For how many steps no more fireflies get out by themselves. */
+  strayRest: number
   /** What it is doing, and for how many steps. */
   move: Move
   moveSteps: number
@@ -84,15 +103,22 @@ export type Hero = Body & {
   attackWait: number
   dashWait: number
   spellWait: number
+  conjureWait: number
   takeWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
+  /** The side of the wall that it clings to, or 0. */
+  cling: Direction | 0
+  /** Steps in which it flies off from a wall, wherever it wants to go. */
+  hopSteps: number
   /** It rises by a jump that letting go of the key cuts short. */
   isJumping: boolean
   airJumps: number
   dashes: number
   dashRest: number
   spellRest: number
+  /** For how many steps it is still seen to cast a spell that it has found. */
+  conjuring: number
   /** How many times it has swung. */
   swings: number
   /** This swing goes up, and not ahead. */
@@ -127,6 +153,11 @@ export const createHero = (
   health: stats.health,
   safeSteps: 0,
   moths: stats.moths,
+  eggs: stats.eggs,
+  isStung: false,
+  calmSteps: 0,
+  meantSteps: 0,
+  strayRest: 0,
   move: "free",
   moveSteps: 0,
   held: NO_INPUT,
@@ -134,13 +165,17 @@ export const createHero = (
   attackWait: 0,
   dashWait: 0,
   spellWait: 0,
+  conjureWait: 0,
   takeWait: 0,
   coyote: 0,
+  cling: 0,
+  hopSteps: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
   spellRest: 0,
+  conjuring: 0,
   swings: 0,
   isHigh: false,
   isQuick: false,
@@ -162,6 +197,7 @@ export const readInput = (hero: Hero, input: Input) => {
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
   if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
+  if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
   if (isPressed("up")) hero.takeWait = TAKE_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
@@ -173,7 +209,7 @@ export const startMove = (hero: Hero, move: Move) => {
 }
 
 /** What it gets back by standing, or by bouncing. */
-const refresh = (hero: Hero, stats: Stats) => {
+export const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
 }
@@ -196,11 +232,16 @@ const approach = (value: number, target: number, change: number) =>
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 
 const faceWay = (hero: Hero) => {
+  if (hero.cling !== 0) {
+    hero.facing = hero.cling > 0 ? -1 : 1
+    return
+  }
   const way = wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
 }
 
 const run = (hero: Hero, speed: number) => {
+  if (hero.hopSteps > 0) return
   const way = wayOf(hero)
   const isSpeedingUp = way !== 0
   const change = hero.isGrounded
@@ -230,6 +271,12 @@ const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
   if (hero.isGrounded || hero.coyote > 0) {
     hero.vy = -JUMP_SPEED
     events.push({ type: "jump", x, y })
+  } else if (hero.cling !== 0) {
+    hero.vx = -hero.cling * HOP_ASIDE_SPEED
+    hero.vy = -HOP_UP_SPEED
+    hero.hopSteps = HOP_STEPS
+    hero.cling = 0
+    events.push({ type: "jump", x, y })
   } else if (hero.airJumps > 0) {
     hero.airJumps -= 1
     hero.vy = -AIR_JUMP_SPEED
@@ -258,7 +305,8 @@ const applyGravity = (hero: Hero, { floatSpeed }: Stats) => {
     : hero.vy < 0
       ? RISE_GRAVITY
       : FALL_GRAVITY
-  const most = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const falls = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const most = hero.cling === 0 ? falls : SLIDE_SPEED
   hero.vy = Math.min(most, hero.vy + gravity)
 }
 
@@ -412,15 +460,38 @@ const land = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   }
 }
 
+/** The side of a wall beside it that it holds on to, or 0. */
+const wallHeld = (hero: Hero, grid: Grid): Direction | 0 => {
+  const way = wayOf(hero)
+  const isBusy = hero.move !== "free" && hero.move !== "swing"
+  if (way === 0 || hero.isGrounded || hero.vy < 0 || isBusy) return 0
+  const column = Math.floor((hero.x + way * (hero.width / 2 + 1)) / CELL)
+  const isWallAt = (up: number) =>
+    cellAt(grid, column, Math.floor((hero.y - up) / CELL)) === "solid"
+  // Hands and feet both need a hold.
+  if (!isWallAt(1) || !isWallAt(hero.height * 0.7)) return 0
+  return way > 0 ? 1 : -1
+}
+
+/** What comes of standing on something, and of having just come down on it. */
+export const stand = (
+  hero: Hero,
+  stats: Stats,
+  wasGrounded: boolean,
+  events: GameEvent[],
+) => {
+  hero.coyote = COYOTE_STEPS
+  refresh(hero, stats)
+  if (!wasGrounded) land(hero, stats, events)
+}
+
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
-  if (hero.isGrounded) {
-    hero.coyote = COYOTE_STEPS
-    refresh(hero, stats)
-    if (!wasGrounded) land(hero, stats, events)
-  } else hero.coyote = countDown(hero.coyote)
+  hero.cling = stats.clings ? wallHeld(hero, grid) : 0
+  if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
+  else hero.coyote = countDown(hero.coyote)
 }
 
 export const stepHero = (
@@ -435,13 +506,16 @@ export const stepHero = (
   hero.attackWait = countDown(hero.attackWait)
   hero.dashWait = countDown(hero.dashWait)
   hero.spellWait = countDown(hero.spellWait)
+  hero.conjureWait = countDown(hero.conjureWait)
   hero.takeWait = countDown(hero.takeWait)
   readInput(hero, input)
   hero.moveSteps += 1
   hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
+  hero.hopSteps = hero.move === "hurt" ? 0 : countDown(hero.hopSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
+  hero.conjuring = countDown(hero.conjuring)
   // What springs forgets nothing for as long as it stays in the air.
   if (stats.vault === 0 || hero.isGrounded) {
     hero.streakLeft = countDown(hero.streakLeft)

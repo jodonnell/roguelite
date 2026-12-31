@@ -185,7 +185,7 @@ export const doorward: Knack<DoorwardKnack> = {
 
   // Each blow of the key that lands winds up the door, wherever it is.
   hit({ door }, run, { kind }) {
-    if (!door || kind === "other" || kind === "knack") return
+    if (!door || kind === "find" || kind === "knack") return
     if (door.turnRest > 0 || door.turns === MOST_TURNS) return
     door.turns += 1
     door.turnRest = TURN_REST

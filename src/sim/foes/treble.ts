@@ -1,4 +1,4 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import {
@@ -8,15 +8,17 @@ import {
   inRoom,
   isFree,
   isHarmless,
+  isShut,
   otherOf,
   paceOf,
   playDuet,
   settle,
-  softness,
+  shake,
   sound,
   thud,
   type Turn,
 } from "./duet"
+import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
 const WIDTH = 70
@@ -31,7 +33,7 @@ const TIMBER_FROM = 170
 const TIMBER_SPEED = 7.5
 /** She doesn't run after a hero for longer than this. */
 const TIMBER_PATIENCE = 110
-const TIMBER_REST = 104
+const TIMBER_REST = 68
 const FALL_STEPS = 10
 const RISE_STEPS = 16
 
@@ -41,6 +43,8 @@ const NOTE_SIZE = 44
 /** The first note hangs for so long, and each other for so much longer. */
 const NOTE_WAITS = 32
 const NOTE_AFTER = 9
+/** It is sung again after so long, between where the notes were. */
+const BACK_AGAIN = 74
 
 const JUMP_STEPS = 16
 const FLIGHT_SPEED = 46
@@ -92,6 +96,24 @@ const topple = (foe: Foe) => {
   foe.aimX = moved
 }
 
+type Scale = Readonly<{ from: number; count: number; isUp: boolean }>
+const hangNotes = (run: Run, { from, count, isUp }: Scale) => {
+  for (let i = 0; i < count; i += 1) {
+    const order = isUp ? i : count - 1 - i
+    launch(run, {
+      look: "quaver",
+      size: NOTE_SIZE,
+      damage: 18,
+      gravity: 0.9,
+      x: from + i * NOTES_APART,
+      y: CELL * 1.2 + NOTE_SIZE,
+      vx: 0,
+      vy: 0,
+      waits: NOTE_WAITS + order * NOTE_AFTER,
+    })
+  }
+}
+
 const TURNS: Readonly<Record<string, Turn>> = {
   /** Falls flat on her face, on whoever is there. Get behind her, or away. */
   timber: {
@@ -115,37 +137,35 @@ const TURNS: Readonly<Record<string, Turn>> = {
       settle(foe)
       foe.vx = 0
       if (foe.moodSteps === FALL_STEPS) {
-        thud(foe, run, foe.x + foe.facing * (HEIGHT / 2))
+        const head = foe.x + foe.facing * (HEIGHT / 2)
+        // What she sang last rolls on.
+        shake(foe, run, head, [foe.facing])
       }
       return foe.moodSteps > FALL_STEPS + 3
     },
   },
-  /** Has a scale hang from the ceiling, and drops it. Stand between two notes. */
+  /**
+   * Has a scale hang from the ceiling, and drops it, and then once more. Stand
+   * between two notes, and then step to where one was.
+   */
   scale: {
     windupSteps: 46,
-    restSteps: 122,
+    restSteps: 80,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
-      if (foe.moodSteps > 1) return foe.moodSteps > 8
-      const shift = draw(run, CELL)
-      const isFromLeft = draw(run, 2) === 0
-      const first = (ROOM_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
-      for (let i = 0; i < NOTES; i += 1) {
-        const order = isFromLeft ? i : NOTES - 1 - i
-        launch(run, {
-          look: "quaver",
-          size: NOTE_SIZE,
-          damage: 12,
-          gravity: 0.9,
-          x: first - CELL / 2 + shift + i * NOTES_APART,
-          y: CELL * 1.2 + NOTE_SIZE,
-          vx: 0,
-          vy: 0,
-          waits: NOTE_WAITS + order * NOTE_AFTER,
-        })
+      if (foe.moodSteps === 1) {
+        // `aimY` is where the first note hangs, and below 0 if the last falls first.
+        const middle = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
+        const from = middle - CELL / 2 + draw(run, CELL)
+        foe.aimY = draw(run, 2) === 0 ? from : -from
+        hangNotes(run, { from, count: NOTES, isUp: foe.aimY > 0 })
       }
-      return false
+      if (foe.moodSteps < BACK_AGAIN) return false
+      const from = Math.abs(foe.aimY) + NOTES_APART / 2
+      hangNotes(run, { from, count: NOTES - 1, isUp: foe.aimY > 0 })
+      foe.aimY = 0
+      return true
     },
   },
   /** Has him pump her. He says when it is over, or is kept from it. */
@@ -194,7 +214,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Comes loose, and down. Be elsewhere, and jump the waves that she makes. */
   dive: {
     windupSteps: 46,
-    restSteps: 100,
+    restSteps: 74,
     windup(foe, run) {
       foe.vy = 0
       const isLooking = foe.moodSteps < TRACK_STEPS
@@ -214,7 +234,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Has only her own breath, and her voice breaks: jump it, or stay down. */
   yodel: {
     windupSteps: 46,
-    restSteps: 104,
+    restSteps: 74,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -244,13 +264,13 @@ export const treble: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 16,
+  touch: 21,
   gold: 110,
   isBoss: true,
   flies: true,
   pace: paceOf,
   isHarmless,
-  softness,
+  guards: isShut,
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,

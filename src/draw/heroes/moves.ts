@@ -671,6 +671,9 @@ export const aimOf = (
       : legsOf(ways)
   const swing = swingAim(run, moves, legs, isSteady, time)
   if (swing) return swing
+  if (hero.conjuring > 0) {
+    return aim("conjuring", 4, overshoot, moves.casting, legs)
+  }
   if (isCasting(run)) {
     return aim("casting", 4, overshoot, moves.casting, legs)
   }

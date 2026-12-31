@@ -61,8 +61,8 @@ export const createLeavesView = (): LeavesView => {
   const view = new Container()
   let shown: readonly Leaf[] = []
   let pages: ReturnType<typeof createPage>[] = []
-  const lengths = Object.values(rooms).flatMap(({ picture }) =>
-    findLeaves(readPicture(picture).grid).map(({ length }) => length),
+  const lengths = Object.values(rooms).flatMap((room) =>
+    findLeaves(readPicture(room).grid).map(({ length }) => length),
   )
   preloadGlass([...new Set(lengths)].map(pageGlass))
 

@@ -13,8 +13,7 @@ const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
 
 /** How many foes the picture of a room has in it. */
 const drawnIn = (name: RoomName) =>
-  readPicture(rooms[name].picture).marks.filter(({ mark }) => foeByMark(mark))
-    .length
+  readPicture(rooms[name]).marks.filter(({ mark }) => foeByMark(mark)).length
 
 type Place = Readonly<{ run: Run; at: number }>
 const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
@@ -54,7 +53,7 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      const doors = Object.values(readPicture(rooms[template].picture).doors)
+      const doors = readPicture(rooms[template]).doors.map(({ box }) => box)
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
         const about = {
@@ -76,10 +75,11 @@ describe("the rooms further from the start", () => {
 
   it("give all in a room a number of their own", () => {
     for (const { run, at } of far) {
-      const { foes, props, lostFoes } = run.rooms[at]
+      const { foes, props, lostFoes, siege } = run.rooms[at]
       const ids = [...foes, ...props].map(({ id }) => id)
       expect(new Set(ids).size).toBe(ids.length)
-      expect(lostFoes).toBe(foes.length)
+      const later = siege?.waves.flat().length ?? 0
+      expect(lostFoes).toBe(foes.length + later)
     }
   })
 

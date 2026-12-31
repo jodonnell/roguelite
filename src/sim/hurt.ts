@@ -1,8 +1,16 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import {
+  CHAMPION_STUN,
+  CHAMPION_WEIGHT,
+  isAtTrick,
+  keepsItsMood,
+} from "./champions/champion"
+import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
+import { harmOf } from "./help"
 import { startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -14,6 +22,8 @@ import { createFoe, harmsOf, kindOf } from "./stepFoes"
 const SAFE_STEPS = 66
 const HURT_FREEZE = 9
 const LAST_FREEZE = 26
+/** Time to get away from what felled it. */
+const HATCHED_SAFE_STEPS = 150
 const THROW_BACK = 11
 const THROW_UP = 10
 
@@ -30,6 +40,23 @@ const SPLIT_UP = 12
 const STUN_STEPS = 16
 /** From this weight on, blows don't stop a foe. */
 const STEADY_WEIGHT = 5
+
+/** Lets the hero get up again where it fell, if it has an egg left. */
+const hatch = (run: Run): boolean => {
+  const { hero, stats } = run
+  if (hero.eggs === 0) return false
+  hero.eggs -= 1
+  hero.health = Math.ceil(stats.health * stats.eggHealth)
+  hero.safeSteps = HATCHED_SAFE_STEPS
+  run.freeze = LAST_FREEZE
+  run.events.push({
+    type: "hatch",
+    x: hero.x,
+    y: hero.y,
+    value: hero.health,
+  })
+  return true
+}
 
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
 export const hurtHero = (
@@ -50,17 +77,24 @@ export const hurtHero = (
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  hero.health = Math.max(0, hero.health - damage)
+  // The stone that a knack turns is swung as well.
+  const isSwinging = hero.move === "swing" || hero.move === "knack"
+  const isSteady = stats.steadiness > 0 && isSwinging
+  const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
-  hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
-  hero.vy = -THROW_UP / stats.weight
-  hero.isJumping = false
-  hero.streak = 0
-  startMove(hero, "hurt")
+  if (!isSteady) {
+    hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
+    hero.vy = -THROW_UP / stats.weight
+    hero.isJumping = false
+    hero.streak = 0
+    startMove(hero, "hurt")
+  }
+  hero.isStung = true
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
+  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
-  if (hero.health === 0) {
+  if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
   }
@@ -104,12 +138,16 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
-  heal(run, run.stats.healthPerFoe)
+  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
-    // The swing that felled this one doesn't fell another as well.
-    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    // The blow that felled this one doesn't fell another as well, not even if they
+    // have shared it.
+    for (const lord of lords) {
+      lord.safeSteps = STUN_STEPS
+      lord.health = Math.max(lord.health, 1)
+    }
     if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)
@@ -118,9 +156,17 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   tellFelled(run, foe)
-  spillGold(run, gold, x, y)
+  if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
+  if (foe.reign) leaveReward(run, foe)
 }
+
+type HurtOptions = Readonly<{
+  /** If it isn't said, it is nothing that a knack should hear of. */
+  kind?: BlowKind
+  /** How hard it throws the foe back, if not as the weapon does. */
+  push?: number
+}>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
@@ -128,8 +174,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  kind: BlowKind = "other",
-  push = run.stats.push,
+  { kind = "find", push = run.stats.push }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -145,12 +190,14 @@ export const hurtFoe = (
   land(run, blow, push)
 }
 
-const land = (run: Run, blow: Blow, push: number) => {
+const land = (run: Run, blow: Blow, usualPush: number) => {
   const { foe, direction, isMighty } = blow
+  const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, softness } = kindOf(foe.kind)
-  if (!isMighty && guards?.(foe, run, direction)) {
+  const { weight, guards } = kindOf(foe.kind)
+  const isGuarding = !isMighty && foe.heldSteps === 0
+  if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -162,16 +209,20 @@ const land = (run: Run, blow: Blow, push: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const damage = blow.damage * (softness?.(foe) ?? 1)
+  const { damage } = blow
   foe.health -= damage
-  foe.vx = (direction * FOE_THROW_BACK * push * blow.push) / weight
-  foe.vy = -FOE_THROW_UP / weight
+  if (!isAtTrick(foe)) {
+    const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
+    foe.vx = (direction * FOE_THROW_BACK * push) / heft
+    foe.vy = -FOE_THROW_UP / heft
+  }
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
-  if (weight < STEADY_WEIGHT) {
+  if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
     // One that is stunned for longer already stays so.
-    foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
-    setMood(foe, "idle")
+    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
+    foe.stunSteps = Math.max(foe.stunSteps, steps)
+    if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
   if (foe.health <= 0) fell(run, foe, direction)
@@ -183,7 +234,7 @@ const land = (run: Run, blow: Blow, push: number) => {
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  foe.health -= damage * (kindOf(foe.kind).softness?.(foe) ?? 1)
+  foe.health -= damage
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
   return true
 }
@@ -206,7 +257,7 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
-    if (isHarmless?.(foe)) continue
+    if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

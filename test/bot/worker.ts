@@ -1,23 +1,53 @@
 import { parentPort } from "node:worker_threads"
+import type { RoomName } from "@/src/sim/rooms"
 import type { LevelName } from "./bot"
-import { outfitFor, playLegacy, playRun, type Setting } from "./measure"
+import type { FoeName } from "@/src/sim/foes"
+import type { HeroName } from "@/src/sim/heroes"
+import { fightUnhurt } from "./unhurt"
+import {
+  outfitFor,
+  playBoss,
+  playLegacy,
+  playRun,
+  type Setting,
+} from "./measure"
 
 /** What a worker is asked to play. */
 type Job =
   | { kind: "run"; setting: Setting; spent: number }
-  | { kind: "legacy"; seed: number; level: LevelName; most: number }
+  | {
+      kind: "boss"
+      setting: Setting
+      spent: number
+      hands: LevelName | "mashing"
+    }
+  | {
+      kind: "legacy"
+      seed: number
+      level: LevelName
+      most: number
+      boss?: RoomName
+    }
+  | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
-/** Plays with what so much gold buys, on top of the levels that are given. */
-const playAs = (setting: Setting, spent: number) => {
+/** With what so much gold buys, on top of the levels that are given. */
+const outfit = (setting: Setting, spent: number): Setting => {
   const bought = outfitFor(spent, setting.random)
   const levels = { ...bought, ...setting.levels }
-  return playRun({ ...setting, levels }).result
+  return { ...setting, levels }
 }
 
-parentPort?.on("message", (job: Job) => {
-  const results =
-    job.kind === "run"
-      ? [playAs(job.setting, job.spent)]
-      : playLegacy(job.seed, job.level, job.most)
-  parentPort?.postMessage(results)
-})
+const play = (job: Job) => {
+  switch (job.kind) {
+    case "run":
+      return [playRun(outfit(job.setting, job.spent)).result]
+    case "boss":
+      return [playBoss(outfit(job.setting, job.spent), job.hands)]
+    case "legacy":
+      return playLegacy(job.seed, job.level, job.most, job.boss)
+    case "unhurt":
+      return fightUnhurt(job.boss, job.hero, job.seed)
+  }
+}
+
+parentPort?.on("message", (job: Job) => parentPort?.postMessage(play(job)))

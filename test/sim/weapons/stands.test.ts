@@ -94,8 +94,8 @@ describe("the weapons in a castle", () => {
       const all = castle.rooms.map((_, room) => room)
       const treasures = all.filter((room) => kindOf(run, room) === "treasure")
       expect(treasures.some(has)).toBe(true)
-      const [before] = Object.values(castle.rooms[castle.boss].exits)
-      expect(has(before)).toBe(true)
+      const [before] = castle.rooms[castle.boss].exits
+      expect(has(before.to)).toBe(true)
       expect(has(castle.boss)).toBe(false)
     }
   })
@@ -161,14 +161,9 @@ describe("the weapons in a castle", () => {
     const run = beside()
     play(run, { up: true }, 1)
     const { at } = run
-    const [[side, next]] = Object.entries(run.castle.rooms[at].exits)
-    expect(side).toBeTruthy()
+    const [{ to, by }] = run.castle.rooms[at].exits
     const stands = [...run.rooms[at].stands]
-    enterRoom(
-      run,
-      next,
-      "left" in run.castle.rooms[next].exits ? "left" : "right",
-    )
+    enterRoom(run, to, by)
     expect(run.rooms[at].stands).toEqual(stands)
     expect(run.weapon).toBe("weathercock")
   })

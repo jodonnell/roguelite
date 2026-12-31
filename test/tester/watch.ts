@@ -1,14 +1,16 @@
+import type { FindName } from "@/src/sim/finds"
+import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
+import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
+import { champions } from "@/src/sim/champions"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
+import { FINE } from "@/src/sim/trinkets/stamp"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+
+/** The most that a piece of furniture gives away at once, before the hero's share. */
+const MOST_GIVEN = 40
 
 /** Something that must never be so, and since when it is. */
 export type Trouble = Readonly<{ what: string; step: number }>
@@ -17,16 +19,35 @@ export type Trouble = Readonly<{ what: string; step: number }>
 const LONGEST_FREEZE = 60
 /** No shot is of any use for longer than this. */
 const LONGEST_SHOT = 10 * 60
+/** What was thrown is home by then, wherever the hero ran. */
+const LONGEST_THROW = 5 * 60
+/** A swing lasts no longer than this, if it isn't held back. */
+const LONGEST_SWING = 60
 const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
 
-const isInWall = (body: Body, grid: Grid) => {
+/** Whether there is a slope in or right next to a body. */
+const isAtSlope = (body: Body, grid: Grid) => {
   const { left, right, top, bottom } = boxOf(body)
+  const [first, last] = [left, right].map((x) => Math.floor(x / CELL))
+  const [highest, lowest] = [top, bottom].map((y) => Math.floor(y / CELL))
+  for (let row = highest; row <= lowest; row += 1) {
+    for (let column = first; column <= last; column += 1) {
+      if (isSlope(cellAt(grid, column, row))) return true
+    }
+  }
+  return false
+}
+
+export const isInWall = (body: Body, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(body)
+  // The middle of the feet stands on a slope, so the sides reach into what rises.
+  const slope = isAtSlope(body, grid) ? 1 : 0
   for (let y = top + DEEP; ; y = Math.min(y + CELL, bottom - DEEP)) {
     for (let x = left + DEEP; ; x = Math.min(x + CELL, right - DEEP)) {
-      const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
-      if (cellAt(grid, column, row) === "solid") return true
+      const isRise = bottom - y <= Math.abs(x - body.x) * slope + slope * 2
+      if (!isRise && isStoneAt(grid, x, y)) return true
       if (x >= right - DEEP) break
     }
     if (y >= bottom - DEEP) return false
@@ -35,7 +56,11 @@ const isInWall = (body: Body, grid: Grid) => {
 
 /** The first number anywhere in a value that isn't one. */
 const findBadNumber = (value: unknown, path = ""): string | null => {
-  if (typeof value === "number") return Number.isFinite(value) ? null : path
+  if (typeof value === "number") {
+    // Some things never go out by themselves.
+    const isForGood = value === Infinity && path.endsWith(".lasts")
+    return Number.isFinite(value) || isForGood ? null : path
+  }
   if (typeof value !== "object" || value === null) return null
   for (const [key, inner] of Object.entries(value)) {
     const found = findBadNumber(inner, `${path}.${key}`)
@@ -43,6 +68,17 @@ const findBadNumber = (value: unknown, path = ""): string | null => {
   }
   return null
 }
+
+/** Each weapon there is, wherever it is. The own one of the hero is null. */
+const weaponsOf = ({ weapon, unfound, rooms }: Run) =>
+  [
+    weapon,
+    ...unfound,
+    ...rooms.flatMap(({ stands }) => stands.map((s) => s.weapon)),
+  ]
+    .map(String)
+    .sort()
+    .join()
 
 const goldIn = ({ loot, foes }: Room) =>
   loot.reduce(
@@ -52,9 +88,15 @@ const goldIn = ({ loot, foes }: Room) =>
 const goldOf = (run: Run) =>
   run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
 
+/** Finds that eat gold whenever they do something. */
+const COST: Partial<Record<FindName, number>> = {
+  purseWithTeeth: BITE_COST,
+  tableForOne: TABLE_COST,
+}
+
 /** What a jar or a foe pays here, by the hero's share. */
-const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
+const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
+  Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is
@@ -68,28 +110,82 @@ export const watch = (run: Run) => {
   let gold = goldOf(run)
   let { health } = run.hero
   let looks = 0
+  const allWeapons = weaponsOf(run)
+  let swungFor = 0
+  /** Where the hero was before this step: it may leave just as a foe falls. */
+  let room = run.at
+
+  const watchWeapons = () => {
+    const { hero, stats, at } = run
+    if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
+    if (hero.soup > stats.ladleful) tell("soup without a ladle")
+    if (hero.streak > stats.streakMost) tell("too much of a streak")
+    if (hero.move === "swing" && hero.charge > stats.chargeSteps) {
+      tell("held back for too long")
+    }
+    const isSwinging = hero.move === "swing" && !hero.held.attack
+    swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
+    if (swungFor > LONGEST_SWING) tell(`never done swinging ${run.weapon}`)
+    const { thrown } = hero
+    if (thrown && !stats.isThrown) tell("thrown, but never held")
+    if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")
+    if (thrown && room !== at) tell("thrown into another room")
+    room = at
+  }
+
+  /** Whether cards were looked at before this step: then finds are bought. */
+  let hadCards = false
 
   const watchGold = () => {
     for (const event of run.events) {
-      if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "find") gold -= COST[event.find] ?? 0
+      if (event.type === "foeFell")
+        gold += paid(run, room, kindOf(event.kind).gold)
+      if (event.type === "crownFell") {
+        gold += paid(run, room, champions[event.kind]?.gold ?? 0)
+      }
+      if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
-        gold += paid(run, PROPS[event.prop].gold)
+        gold += paid(run, room, PROPS[event.prop].gold)
+      }
+      if (event.type === "knack" && event.what === "fine") {
+        gold += paid(run, room, FINE)
       }
     }
     const now = goldOf(run)
-    if (now !== gold) tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
+    // Some furniture has gold in it, and says so when it comes out.
+    const gives = run.events.some(({ type }) => type === "furniture")
+    if (gives && now > gold && now <= gold + paid(run, room, MOST_GIVEN))
+      gold = now
+    if (now !== gold && !hadCards)
+      tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
+    hadCards = run.finds.offer !== null
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }
 
   const watchHealth = () => {
     const { hero, stats, events } = run
     let most = health
-    let least = health
+    // Late wounds come one by one.
+    // And some finds are paid for with a part of all the health there is.
+    let least =
+      Math.min(health, stats.health) -
+      (run.finds.has.includes("lateClock") ? 1 : 0)
     for (const event of events) {
       if (event.type === "heroHurt") least -= event.damage
-      if (event.type === "cake") most += event.value
+      // The crown leaves only half of all health.
+      if (event.type === "gained") least = Math.min(least, stats.health)
+      if (event.type === "cake" || event.type === "hatch") most += event.value
       if (event.type === "foeFell") most += stats.healthPerFoe
+      const isMended =
+        event.type === "spell" &&
+        event.spell === "takeItBack" &&
+        event.deed === "worked"
+      if (isMended) most += event.reach
+      if (event.type === "find" && event.find === "spareTomorrow") {
+        most = stats.health
+      }
     }
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")
@@ -105,8 +201,8 @@ export const watch = (run: Run) => {
     const isOutside = ({ x, y }: Body, by: number) =>
       x < -by ||
       y < -by ||
-      x > ROOM_COLUMNS * CELL + by ||
-      y > ROOM_ROWS * CELL + by
+      x > grid[0].length * CELL + by ||
+      y > grid.length * CELL + by
     if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {
@@ -134,6 +230,7 @@ export const watch = (run: Run) => {
       watchGold()
       watchHealth()
       watchPlaces()
+      watchWeapons()
       if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
       looks += 1
       if (looks % 30 > 0) return

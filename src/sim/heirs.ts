@@ -2,8 +2,10 @@ import { type HeroName, heroes } from "./heroes"
 import { type QuirkName, quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { type Keeper, pick } from "./random"
+import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import type { Upgrade } from "./upgrades/upgrade"
 import { type WeaponName, weapons } from "./weapons"
 import { wield } from "./weapons/wield"
 
@@ -76,10 +78,20 @@ export const statsOf = (
 ): Stats => {
   const kind = heroes[hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
-  for (const [name, level] of Object.entries(levels)) {
-    if (level > 0) upgrades[name as UpgradeName].change(stats, level)
+  // Always in the same order, whichever was bought first.
+  for (const name of Object.keys(upgrades) as UpgradeName[]) {
+    const { onlyFor, change }: Upgrade = upgrades[name]
+    const level = levels[name] ?? 0
+    if (level > 0 && (onlyFor ?? hero) === hero) change(stats, level)
   }
   const { change }: Quirk = quirks[quirk]
   change?.(stats)
   return stats
 }
+
+/**
+ * What the hero of a run is by itself, whatever it has found. A knack is as strong
+ * as this, so that a weapon makes it neither stronger nor weaker.
+ */
+export const ownStats = ({ weapon, stats, heir, levels }: Run): Stats =>
+  weapon ? statsOf(heir, levels) : stats

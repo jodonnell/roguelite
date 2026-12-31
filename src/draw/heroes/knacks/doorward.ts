@@ -11,8 +11,6 @@ import { mix } from "../../between"
 import { createHalo } from "../../glass/halo"
 import type { Glass } from "../../glass/paintPart"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { door as doorGlass, DOOR_UNDER } from "../doorward"
 import { oval } from "../faces"
 import type { KnackLook } from "./look"
@@ -135,9 +133,7 @@ const createGauge = () => {
 
 export const doorward: KnackLook = {
   pictures: [lamp, doorway],
-  create() {
-    const rings = createRings()
-    const shards = createShards()
+  create(sparks) {
     const door = createDoor()
     const gauge = createGauge()
     const way = createPart(doorway).view
@@ -154,63 +150,59 @@ export const doorward: KnackLook = {
       const turns = Number(much)
       switch (name) {
         case "set":
-          shards.burst({ x, y }, { count: 8, size: 6, ...dust })
-          rings.ring(middle, 80, COLORS)
+          sparks.burst({ x, y }, { count: 8, size: 14, ...dust })
+          sparks.ring(middle, 80, COLORS)
           return
         case "leave":
           // The dark behind a door, for a moment, where he was.
           gone = { x, y, age: 0 }
-          shards.burst(middle, { count: 10, size: 8, ...dust })
+          sparks.burst(middle, { count: 10, size: 18, ...dust })
           return
         case "knock":
-          shards.burst(middle, { count: 8, size: 9, colors: COLORS, speed: 7 })
+          sparks.burst(middle, { count: 8, size: 20, colors: COLORS, speed: 7 })
           flare = 1
           return
         case "turn":
           flare = 1
-          if (turns === MOST_TURNS) rings.ring(middle, 120, LIGHT)
+          if (turns === MOST_TURNS) sparks.ring(middle, 120, LIGHT)
           return
         case "unwind":
-          shards.burst(
+          sparks.burst(
             { x, y: y - 130 },
-            { count: turns * 3, colors: LIGHT, vy: -5, speed: 6, size: 8 },
+            { count: turns * 3, colors: LIGHT, vy: -5, speed: 6, size: 18 },
           )
           return
       }
       const reach = reachOf(turns)
-      rings.ring(middle, reach, COLORS)
-      rings.glow(middle, reach * 0.8, "#8affdc")
+      sparks.ring(middle, reach, COLORS)
+      sparks.glow(middle, reach * 0.8, "#8affdc")
       for (const vx of [-14, 14]) {
-        shards.burst(middle, {
+        sparks.burst(middle, {
           count: 8 + turns * 2,
           colors: COLORS,
           vx,
           vy: -4,
           speed: 9,
-          size: 15,
+          size: 32,
           headStart: 5,
         })
       }
     }
 
     return {
-      behind: new Container({ children: [way, door.view, rings.view] }),
-      before: shards.view,
+      behind: new Container({ children: [way, door.view] }),
+      before: new Container(),
       gauge: gauge.view,
       step(run) {
         for (const event of run.events) {
           if (event.type === "knack") show(event)
           if (event.type !== "room") continue
           gone = null
-          rings.clear()
-          shards.clear()
         }
         isStill = run.freeze > 0
         if (isStill) return
         flare *= 0.86
         if (gone) gone.age += 1
-        rings.step()
-        shards.step(run.rooms[run.at].grid)
       },
       draw(run, alpha) {
         const part = isStill ? 0 : alpha
@@ -221,8 +213,6 @@ export const doorward: KnackLook = {
         // It closes from both sides.
         way.scale.set(Math.max(0, left) ** 0.7, 1)
         gauge.draw(doorOf(run))
-        rings.draw(part)
-        shards.draw(part)
       },
     }
   },

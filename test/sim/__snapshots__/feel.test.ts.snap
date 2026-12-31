@@ -1,0 +1,174 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`what has been approved stays as it is > for a blow that a foe feels 1`] = `
+{
+  "freeze": 5,
+  "mood": "idle",
+  "stunSteps": 16,
+  "vx": 13,
+  "vy": -5,
+}
+`;
+
+exports[`what has been approved stays as it is > for a blow that the hero feels 1`] = `
+{
+  "freeze": 9,
+  "safeSteps": 66,
+  "vx": -11,
+  "vy": -10,
+}
+`;
+
+exports[`what has been approved stays as it is > for the beekeeper 1`] = `
+{
+  "dashes": [
+    280,
+    0,
+  ],
+  "jumps": [
+    262,
+    212,
+  ],
+  "runs": [
+    270,
+    0,
+  ],
+  "strikes": {
+    "damage": 6,
+    "freeze": 5,
+    "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the bellguard 1`] = `
+{
+  "dashes": [
+    279,
+    0,
+  ],
+  "jumps": [
+    256,
+    212,
+  ],
+  "runs": [
+    263,
+    0,
+  ],
+  "strikes": {
+    "damage": 10,
+    "freeze": 5,
+    "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the doorward 1`] = `
+{
+  "dashes": [
+    273,
+    0,
+  ],
+  "jumps": [
+    230,
+    212,
+  ],
+  "runs": [
+    235,
+    0,
+  ],
+  "strikes": {
+    "damage": 15,
+    "freeze": 5,
+    "landed": 10,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the foxglove 1`] = `
+{
+  "dashes": [
+    279,
+    0,
+  ],
+  "jumps": [
+    256,
+    212,
+  ],
+  "runs": [
+    263,
+    0,
+  ],
+  "strikes": {
+    "damage": 7,
+    "freeze": 5,
+    "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the grandmother 1`] = `
+{
+  "dashes": [
+    276,
+    0,
+  ],
+  "jumps": [
+    244,
+    212,
+  ],
+  "runs": [
+    251,
+    0,
+  ],
+  "strikes": {
+    "damage": 9,
+    "freeze": 5,
+    "landed": 6,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the magpie 1`] = `
+{
+  "dashes": [
+    289,
+    0,
+  ],
+  "jumps": [
+    300,
+    212,
+  ],
+  "runs": [
+    312,
+    0,
+  ],
+  "strikes": {
+    "damage": 5,
+    "freeze": 5,
+    "landed": 3,
+  },
+}
+`;
+
+exports[`what has been approved stays as it is > for the miller 1`] = `
+{
+  "dashes": [
+    271,
+    0,
+  ],
+  "jumps": [
+    215,
+    212,
+  ],
+  "runs": [
+    220,
+    0,
+  ],
+  "strikes": {
+    "damage": 20,
+    "freeze": 5,
+    "landed": 14,
+  },
+}
+`;

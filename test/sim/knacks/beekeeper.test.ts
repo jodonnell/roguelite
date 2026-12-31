@@ -203,7 +203,7 @@ describe("bees", () => {
   it("come along into the next room", () => {
     const run = facing()
     withBeeOn(run)
-    enterRoom(run, run.castle.boss, "left")
+    enterRoom(run, run.castle.boss, 0)
     expect(outOf(run)).toHaveLength(0)
     for (const bee of beesOf(run)) {
       expect(Math.abs(bee.x - run.hero.x)).toBeLessThan(run.hero.height)
