@@ -20,7 +20,7 @@ const LOOKS_AHEAD = 46
 const HOLDS = 4
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-const MOST_STEPS = 60 * 150
+const MOST_STEPS = 60 * 260
 
 type Plan = Readonly<{
   way: number
@@ -95,11 +95,12 @@ const placeWorth = (run: Run): number => {
       const away = Math.abs(x - hero.x)
       // It keeps its distance from one that may begin something.
       if (mood === "rest") return Math.max(0, away - stats.reach * 0.6)
-      return Math.abs(away - stats.reach * 1.1) * 0.5
+      // It can't be hurt now, but soon.
+      return 200 + Math.abs(away - stats.reach * 1.1) * 0.5
     }),
   )
   const middle = Math.abs(hero.x - 960)
-  return -far * 0.02 - Math.max(0, middle - 600) * 0.02
+  return -far * 0.05 - Math.max(0, middle - 600) * 0.02
 }
 
 /** `from` is for how many steps it has done this already. */
