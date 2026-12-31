@@ -34,6 +34,7 @@ import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
 import { chase } from "./chase"
 import { millerScenes } from "./miller"
+import { thornScenes } from "./thorns"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
@@ -48,6 +49,8 @@ export type Scene = Readonly<{
   skips?: number
   /** It shows the first steps of an heir, that begin in the dark. */
   isFirst?: boolean
+  /** Danger is told by its shape too. */
+  hasThorns?: boolean
   /** Called as it begins. */
   before?: () => void
 }>
@@ -1058,6 +1061,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...thornScenes,
   ...moveFilms,
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
