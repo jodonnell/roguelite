@@ -96,7 +96,7 @@ Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
 - **The summary** says large what the family can light next, with a bar for how near that is. It says so if little was left of the
   lord, or if nobody had come as far. A win has a line of its own, where there was a hole.
   The window of the family has three rows instead of four, to make room for that.
-- **The title** has its menu on dark glass, larger, with the chosen line in gold. It lay on the bright path before.
+- **The title** has its menu on dark glass, larger, with the chosen one in gold. It lay on the bright path before.
 - **Pause:** all keys are told in one size. **Chronicle:** its keys are in the middle, below the window.
 - **All that can fell an heir** by now has its words and its picture: foes, champions, furniture, traps, candles and spikes.
 - **Names of rooms** were looked at in a fight (small), in a room that was won (large) and while somebody talks (none).
@@ -105,6 +105,35 @@ Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
 
 Still weak: the wardrobe and the gate don't tell of the key that leads straight in. The great name of a room lies behind its
 ledges, and can be hard to read there. The second line of a pair on the summary gets smaller when both are long.
+
+## What the art director found weak
+
+- **Gate:** candles that can be lit are brighter, and so is the glass behind them. Only those that the family can't light yet are
+  shadows. After a first win that is all but three.
+- **Chronicle:** what isn't done is a drawing in one color, bright enough to be read. What is done has its colors.
+- **Title:** the ways on stand in a row on the sill of the window, so that the castle and its gate are whole. Left and right lead
+  along it, and up and down still do.
+- **Pause:** how to play this heir. The key, the name and the way of its attack, dash, knack and found spell, in full, and what
+  its hero is about. `src/draw/pages/howTo.ts` takes all of it from the files of the heroes, weapons, spells and sets, so it says
+  whatever `claude/play-9` makes of them. What all heroes can do is one line below.
+
+What there is to wear, find, cast and light, and where it is explained:
+
+| Thing        | Told as it is met              | Told again at the pause | What was mended                                                |
+| ------------ | ------------------------------ | ----------------------- | -------------------------------------------------------------- |
+| Weapon       | Where it stands                | Yes                     | The pause only said "Attack"                                   |
+| Spell        | On its book                    | Yes                     | Nothing                                                        |
+| Find         | On its card                    | Yes                     | Nothing                                                        |
+| Set          | On the card that wakes it      | Yes                     | The pause gave its name, but not what it does                  |
+| Knack        | At the top, until it is used   | Yes                     | The pause broke off at the first comma                         |
+| Dash         | At the top, until it is used   | Yes                     | Told once for all heroes, though each has another. Now to each |
+| Candle       | At the gate, and on a day      | No                      | "No candles lit" stood beside "All as it was"                  |
+| Auntie's lot | She says it, and then her page | No                      | Her page said the same two lines as she does                   |
+
+Stands and books said "Up: take it", whichever key was set. They show the key now.
+
+Still weak: the pieces of a set have a line of their own (`blurb` in `src/sim/gear/sets/`) that is shown nowhere. The pause doesn't
+say which candles burn. With more than five finds and sets, the oldest finds are told by name alone.
 
 ## For whoever merges
 
