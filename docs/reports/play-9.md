@@ -48,15 +48,15 @@ What a fight looks like, second by second:
 
 ## After you played the organ pair
 
-- **The beekeeper was easy from the left end of the hall.** Now her bees hear her only from about six cells away. Farther off they look about, and come home
+- **The beekeeper was easy from the left end of the hall.** Now her bees hear her only from up to six cells to the side. Farther off they look about, and come home
   without a sting. A sting is less than half as strong as before, but twice that where her dipper has left honey, which runs down the foe for four seconds. A test
   has her stand at the far wall and only send bees: she wins against no boss.
 - **The horse dodged all the time, and never came to hit.** Now its dodging is its attack. Whoever it leaps over gets its hooves, and is thrown
   behind it, so being caught between the two is where it does most. A blow that just misses it puts a horseshoe on, and those pay for the next gallop. The bot
-  ends that fight in 44 seconds, and the bellguard in 69.
+  ends that fight in 42 seconds, and the bellguard in 77.
 - **The other seven:** I had each stand at the far end, unable to be hurt, and strike for 90 seconds. Nobody but the angler and the beekeeper won so, and those only
   because the bosses come to them. Without that help they fall.
-- **The foxglove** couldn't beat the bell chamber. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
+- **The foxglove** never beat the bell chamber. She does now and then. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
   about a fifth stronger, and she comes out of a blink with time to get clear.
 - **The doorward** won nearly every fight with nothing bought. He has 108 health instead of 128, and his door hits a little less hard.
 
@@ -112,26 +112,43 @@ Second round:
 
 Won by the bot of a decent player from the door of the boss on, and in how many seconds, 12 fights each (`npm run balance matches`):
 
-| Hero        | Bell chamber | Organ loft | Drying loft | Bell, 1800 gold | Organ, 1800 | Drying, 1800 |
-| ----------- | ------------ | ---------- | ----------- | --------------- | ----------- | ------------ |
-| Angler      | 25%, 36 s    | 100%, 30 s | 50%, 29 s   | 92%, 32 s       | 100%, 25 s  | 92%, 23 s    |
-| Beekeeper   | 42%, 30 s    | 83%, 31 s  | 67%, 42 s   | 58%, 27 s       | 100%, 27 s  | 67%, 37 s    |
-| Bellguard   | 50%, 57 s    | 17%, 69 s  | 25%, 53 s   | 100%, 42 s      | 58%, 51 s   | 75%, 38 s    |
-| Doorward    | 75%, 37 s    | 100%, 46 s | 8%, 56 s    | 92%, 32 s       | 75%, 37 s   | 75%, 42 s    |
-| Foxglove    | 8%, 36 s     | 33%, 35 s  | 92%, 18 s   | 33%, 30 s       | 50%, 33 s   | 100%, 17 s   |
-| Grandmother | 8%, 35 s     | 100%, 31 s | 42%, 29 s   | 75%, 35 s       | 100%, 24 s  | 83%, 25 s    |
-| Magpie      | 33%, 34 s    | 50%, 41 s  | 58%, 29 s   | 83%, 33 s       | 92%, 37 s   | 92%, 26 s    |
-| Miller      | 8%, 45 s     | 67%, 58 s  | 8%, 48 s    | 67%, 39 s       | 92%, 37 s   | 83%, 36 s    |
-| Warhorse    | 75%, 36 s    | 92%, 44 s  | 100%, 24 s  | 92%, 29 s       | 100%, 33 s  | 100%, 19 s   |
+With nothing bought:
+
+| Hero        | Bell chamber | Organ loft | Drying loft | Weigh house |
+| ----------- | ------------ | ---------- | ----------- | ----------- |
+| Angler      | 33%, 38 s    | 100%, 30 s | 67%, 27 s   | 17%, 62 s   |
+| Beekeeper   | 33%, 30 s    | 75%, 28 s  | 42%, 34 s   | 75%, 18 s   |
+| Bellguard   | 33%, 56 s    | 25%, 77 s  | 50%, 54 s   | 75%, 39 s   |
+| Doorward    | 83%, 38 s    | 83%, 47 s  | 42%, 56 s   | 58%, 40 s   |
+| Foxglove    | 0%, never    | 50%, 34 s  | 83%, 17 s   | 17%, 62 s   |
+| Grandmother | 33%, 37 s    | 100%, 31 s | 50%, 30 s   | 83%, 23 s   |
+| Magpie      | 50%, 36 s    | 75%, 42 s  | 42%, 30 s   | 42%, 40 s   |
+| Miller      | 8%, 45 s     | 58%, 60 s  | 17%, 57 s   | 58%, 39 s   |
+| Warhorse    | 83%, 36 s    | 100%, 42 s | 100%, 23 s  | 83%, 35 s   |
+
+With 1800 gold spent:
+
+| Hero        | Bell chamber | Organ loft | Drying loft | Weigh house |
+| ----------- | ------------ | ---------- | ----------- | ----------- |
+| Angler      | 75%, 33 s    | 100%, 24 s | 92%, 25 s   | 67%, 54 s   |
+| Beekeeper   | 67%, 27 s    | 83%, 26 s  | 83%, 32 s   | 100%, 16 s  |
+| Bellguard   | 92%, 43 s    | 58%, 48 s  | 92%, 40 s   | 83%, 37 s   |
+| Doorward    | 100%, 31 s   | 92%, 33 s  | 83%, 40 s   | 67%, 39 s   |
+| Foxglove    | 17%, 25 s    | 75%, 32 s  | 100%, 18 s  | 50%, 46 s   |
+| Grandmother | 50%, 33 s    | 100%, 25 s | 92%, 26 s   | 92%, 17 s   |
+| Magpie      | 100%, 32 s   | 83%, 38 s  | 83%, 26 s   | 75%, 36 s   |
+| Miller      | 67%, 37 s    | 92%, 39 s  | 83%, 38 s   | 100%, 29 s  |
+| Warhorse    | 100%, 30 s   | 100%, 30 s | 100%, 18 s  | 75%, 30 s   |
 
 Twelve fights are few: a row may be off by 15 points or more. A bot also plays the horse better than a person does at first.
 
 For `claude/balance`:
 
-- **The war horse is the strongest now,** at least in the hands of a bot. `LEAP_DAMAGE` in `knacks/warhorse.ts` is the number to turn down. I left it, as you found it too weak.
-- **The foxglove is still the weakest in the bell chamber,** but wins there now: 8% with nothing bought, 33% with 1800 gold.
-- **The miller and the grandmother** win there only once in twelve with nothing bought too.
-- **The bellguard is the slowest** against every boss. His sword is approved, so I left it.
+- **The war horse is the strongest now,** at least in the hands of a bot, and too strong with nothing bought. Its leap isn't the number to turn down: with a
+  quarter less there, the bot won as often. Try its health or its gallop. I left it, as you found it too weak, and as you asked for some 160 health.
+- **The foxglove is still the weakest in the bell chamber:** never in twelve with nothing bought, twice in twelve with 1800 gold. It can be won, but only just.
+- **The miller** wins there only once in twelve with nothing bought.
+- **The bellguard is the slowest** against most bosses. His sword is approved, so I left it.
 - **The angler and the grandmother** win every fight with the organ pair.
 
 ## What was approved, and what of it changed
