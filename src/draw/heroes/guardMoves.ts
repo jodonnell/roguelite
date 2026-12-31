@@ -51,7 +51,8 @@ const heavySwing: Swing = {
 const SWINGS = [downSwing, upSwing, heavySwing]
 
 const swingOf = ({ hero, stats }: Run): Swing | null =>
-  stats.ownAttack ? (SWINGS[hero.chain - 1] ?? null) : null
+  // What goes up is seen to go up, as his weapon shows it.
+  stats.ownAttack && !hero.isHigh ? (SWINGS[hero.chain - 1] ?? null) : null
 
 /** The bell goes first, and he is behind it with all his weight. */
 const charging: Change = {
