@@ -5,6 +5,7 @@ import { dailyOf } from "@/src/sim/daily"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import { quirks } from "@/src/sim/quirks"
 import { smallCandles } from "@/src/draw/candles/flame"
 import { createPart } from "@/src/draw/glass/part"
@@ -69,7 +70,7 @@ export const createDailyPage = (hands: Hands): Page => {
   }
 
   const tell = (now: Extract<Screen, { name: "daily" }>, legacy: Legacy) => {
-    const { heir, candles } = dailyOf(now.day)
+    const { heir, candles, part } = dailyOf(now.day)
     const { x, top, width } = DAILY_PANEL
     const bare = { isBare: true }
     empty(stand)
@@ -94,7 +95,7 @@ export const createDailyPage = (hands: Hands): Page => {
         : "Not today. Or not yet.")
     words.addChild(
       say(
-        ending ?? "Today it is the same for everybody, wherever they are.",
+        ending ?? `${parts[part].name} today, the same for everybody`,
         x,
         top + 58,
         { ...bare, size: ending ? 44 : 32, color: ending ? GOLD : CREAM },

@@ -1,5 +1,7 @@
 import { Container, Graphics } from "pixi.js"
+import { ordinalOf } from "@/src/draw/parts"
 import { heroes } from "@/src/sim/heroes"
+import { parts } from "@/src/sim/parts"
 import type { Legacy } from "@/src/sim/legacy"
 import { LIGHT_STEPS } from "@/src/session/game"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -51,6 +53,8 @@ const BADGE = 29
 const FELLER = 92
 const FELLED_WIDE = 330
 const GAP = 18
+/** Lines on the glass below the hero are at most so wide. */
+const WIDE = 470
 
 type Ancestor = Legacy["family"][number]
 
@@ -59,7 +63,7 @@ const countGone = (count: number) =>
   Math.max(0, Math.ceil((count - FAMILY_PANES) / FAMILY_ROW)) * FAMILY_ROW
 
 const createPane = (
-  { hero, name, hasWon, felledBy }: Ancestor,
+  { hero, name, hasWon, felledBy, lords = 0 }: Ancestor,
   pane: number,
 ) => {
   const { x, y } = placeOfPane(pane)
@@ -85,6 +89,12 @@ const createPane = (
     const star = new Graphics().poly(points).fill("#ffe27a")
     star.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
     view.addChild(star)
+  }
+  // A drop of gold for each lord that it has beaten on its way
+  for (let i = 0; i < lords && !hasWon; i += 1) {
+    const drop = new Graphics().circle(-46 + i * 19, -146, 8).fill("#ffcf4a")
+    drop.stroke({ color: INK, width: 4 })
+    view.addChild(drop)
   }
   if (felledBy) {
     // And what got the others, on a dark pane of its own
@@ -120,31 +130,33 @@ const createEnd = (by: Feller | null, says: string) => {
 
 /** How it went, on the glass below the hero. */
 const createTale = (run: Run, legacy: Legacy) => {
-  const { heir, gold, rooms, ending, felledBy } = run
+  const { heir, gold, rooms, ending, felledBy, part, seenBefore } = run
   const hasWon = ending === "won"
   const says = hasWon ? wonLine(heir.name) : lineOf(felledBy, heir.name)
   const feat = featOf(run, legacy.family)
   const bare = { isBare: true }
-  const seen = rooms.filter(({ isVisited }) => isVisited).length
-  const lit = rooms.filter(({ color }) => color >= 1).length
-  const went = `${seen} of ${rooms.length} rooms seen, ${lit} full of light`
-  const purse = createPurse(0, 256, 42)
+  const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
+  const went = hasWon
+    ? `Through all of the castle, by ${seen} rooms`
+    : `Fell ${parts[part].where}, the ${ordinalOf(part)} part`
+  const more = feat ?? `${seen} rooms seen`
+  const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   // This one is the last of the family by now.
   const isMost = isRecord(gold, legacy.family.slice(0, -1))
   const rays = createRays("#ffd45e")
-  rays.view.position.set(0, 256)
+  rays.view.position.set(0, 274)
   let age = 0
   const view = new Container({
     children: [
       fitTo(say(heir.name, 0, 48, { ...bare, size: 48, color: GOLD }), 450),
       fitTo(say(of, 0, 90, { ...bare, size: 27, color: SEA }), 450),
       createEnd(hasWon ? null : felledBy, says),
-      say(feat ?? went, 0, 215, {
-        ...bare,
-        size: feat ? 27 : 24,
-        color: feat ? SEA : PALE,
-      }),
+      fitTo(say(went, 0, 206, { ...bare, size: 26, color: CREAM }), WIDE),
+      fitTo(
+        say(more, 0, 238, { ...bare, size: 23, color: feat ? SEA : PALE }),
+        WIDE,
+      ),
       ...(isMost ? [rays.view] : []),
       ...(gold > 0 ? [purse.view] : []),
       say(
@@ -154,7 +166,7 @@ const createTale = (run: Run, legacy: Legacy) => {
             ? "for those who come after"
             : "Not a coin came back",
         0,
-        gold > 0 ? 298 : 262,
+        gold > 0 ? 312 : 274,
         { ...bare, size: isMost ? 27 : 24, color: isMost ? GOLD : PALE },
       ),
     ],
@@ -256,7 +268,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
       const hasWon = run.ending === "won"
       const { heir } = run
       title.text = hasWon
-        ? "The bell is quiet at last"
+        ? "The castle is quiet at last"
         : `Here ends the tale of ${heir.name}`
       for (const child of stand.removeChildren())
         child.destroy({ children: true })

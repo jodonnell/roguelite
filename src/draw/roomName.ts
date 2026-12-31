@@ -2,6 +2,7 @@ import { Container } from "pixi.js"
 import { isWon } from "@/src/sim/room"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
+import { parts } from "@/src/sim/parts"
 import type { Run } from "@/src/sim/state"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
@@ -103,6 +104,13 @@ export const createRoomName = () => {
         steps = Infinity
         smallSteps = Infinity
         peace = Infinity
+      }
+      // Where the hero sets out. On the way from part to part, the page tells it.
+      if (isNew && run.began === 0 && run.gone > 0) {
+        const part = parts[run.part]
+        name.text = part.name
+        tale.text = part.tale
+        steps = 0
       }
       at = run.at
       // It doesn’t come while somebody talks.

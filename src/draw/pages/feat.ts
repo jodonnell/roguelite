@@ -1,4 +1,5 @@
 import type { Legacy } from "@/src/sim/legacy"
+import { parts } from "@/src/sim/parts"
 import { foes } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -13,7 +14,7 @@ const FEW = 3
  * The family has this heir already, as the last. If there is nothing, it is null.
  */
 export const featOf = (
-  { rooms, at, ending, castle }: Run,
+  { rooms, at, ending, castle, part, seenBefore }: Run,
   family: Legacy["family"],
 ): string | null => {
   if (ending === "won") return null
@@ -25,7 +26,10 @@ export const featOf = (
     if (part <= CLOSE * 100) return `So close: the lord had ${part}% left`
   }
   const before = family.slice(0, -1)
-  const seen = rooms.filter(({ isVisited }) => isVisited).length
+  if (part > 0 && before.every((one) => (one.part ?? 0) < part)) {
+    return `Nobody before ever came as far as ${parts[part].name}`
+  }
+  const seen = seenBefore + rooms.filter(({ isVisited }) => isVisited).length
   const isFarthest = before.every((one) => one.rooms < seen)
   return before.length >= FEW && isFarthest
     ? `${seen} rooms seen, more than anybody before`
