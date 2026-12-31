@@ -8,17 +8,18 @@ import type { Run } from "./state"
  */
 
 /** Whoever sleeps snores once in so many steps. */
-const BREATH_STEPS = 150
+const BREATH_STEPS = 110
 
 const tell = ({ events }: Run, foe: Foe, what: "wakes" | "snores") => {
   const { kind, x, y, height } = foe
   events.push({ type: "antic", foe: kind, what, x, y: y - height })
 }
 
+/** Whoever is woken is dazed for as long as after a blow of its own. */
 export const wake = (run: Run, foe: Foe) => {
   if (!foe.isAsleep) return
   foe.isAsleep = false
-  setMood(foe, "idle")
+  setMood(foe, "rest")
   tell(run, foe, "wakes")
 }
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { GameEvent } from "@/src/sim/events"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
 import { type Heir, statsOf } from "@/src/sim/heirs"
-import { SCREEN_WIDTH } from "@/src/sim/grid"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
@@ -51,6 +51,18 @@ describe("a hero whom the family has never sent", () => {
     if (what === "foeHit") run.events = [{ type: what, x, y } as GameEvent]
     stepTrial(run)
   }
+
+  it("has a moment before the foe that it woke does anything", () => {
+    const { run, foes } = enter("miller")
+    tellOwnWay(run)
+    expect(foes[0].isAsleep).toBe(false)
+    const { health } = run.hero
+    run.hero.x = foes[0].x - 4 * CELL
+    play(run, {}, 30)
+    expect(foes[0].mood).toBe("rest")
+    expect(run.hero.health).toBe(health)
+    playUntil(run, () => foes[0].mood === "windup")
+  })
 
   it("finds one easy foe there, in sight and asleep", () => {
     for (const hero of names) {
