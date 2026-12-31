@@ -147,7 +147,7 @@ export const lonesole: FoeGlass = {
         windup: eyes(EYES, "angry"),
         strike: eyes(EYES, "angry"),
         rest: eyes(EYES, "tired"),
-        "idle dropped": eyes(EYES, "wide"),
+        "idle dropped": eyes({ ...EYES, isHarmless: true }, "wide"),
         "rest dropped": eyes(EYES, "dazed"),
       },
     },

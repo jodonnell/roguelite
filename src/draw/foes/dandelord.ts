@@ -153,8 +153,8 @@ export const dandelord: FoeGlass = {
         windup: [...eyes(EYES, "angry"), ...monocle],
         strike: [...eyes(EYES, "shut"), ...monocle],
         rest: [...eyes(EYES, "tired"), ...monocle],
-        "idle blown": eyes(EYES, "wide"),
-        "rest blown": eyes(EYES, "wide"),
+        "idle blown": eyes({ ...EYES, isHarmless: true }, "wide"),
+        "rest blown": eyes({ ...EYES, isHarmless: true }, "wide"),
       },
     },
     beard: {

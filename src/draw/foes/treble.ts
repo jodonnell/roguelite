@@ -204,7 +204,7 @@ export const treble: FoeGlass = {
       looks: {
         idle: eyes(EYES, "calm"),
         "idle encore": eyes(EYES, "shut"),
-        "idle grief": eyes({ ...EYES, rage: NIGHT }, "wide"),
+        "idle grief": eyes({ ...EYES, isHarmless: true }, "wide"),
         windup: eyes(EYES, "angry"),
         strike: eyes(EYES, "angry"),
         "strike chord": eyes(EYES, "shut"),
@@ -212,7 +212,7 @@ export const treble: FoeGlass = {
         rest: eyes(EYES, "tired"),
         "rest timber": eyes(EYES, "dazed"),
         "rest dive": eyes(EYES, "dazed"),
-        "rest quarrel": eyes({ ...EYES, rage: NIGHT }, "angry"),
+        "rest quarrel": eyes({ ...EYES, isHarmless: true }, "angry"),
       },
     },
     lip: { on: "chest", at: [8, -46], glass: lip },

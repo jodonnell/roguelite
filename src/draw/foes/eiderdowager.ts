@@ -425,7 +425,7 @@ export const eiderdowager: FoeGlass = {
       looks: {
         idle: eyes(FACE, "calm"),
         "idle wake": eyes(FACE, "shut"),
-        "idle seam": eyes(FACE, "wide"),
+        "idle seam": eyes({ ...FACE, isHarmless: true }, "wide"),
         windup: eyes(FACE, "angry"),
         "windup leak": eyes(FACE, "wide"),
         strike: eyes(FACE, "angry"),

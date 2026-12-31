@@ -303,10 +303,9 @@ export function* cutGlass(glass: Glass): Pieces<Cuts> {
     }
   }
   const cuts = { places, panes, width, height, left, top }
-  const isPlain = !glass.some(({ painted }) => painted)
   const shapes = glass.map(({ painted }, i) => ({
     curve: curves[i],
-    painted: painted ?? (isPlain ? plainlyPainted(curves[i]) : {}),
+    painted: painted ?? plainlyPainted(curves[i]),
   }))
   return { ...cuts, shapes }
 }
