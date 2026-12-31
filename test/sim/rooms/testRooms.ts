@@ -30,7 +30,11 @@ import {
 } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
+import {
+  holdOnLedges,
+  stepFurniture,
+  strikeFurniture,
+} from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 
 /** A room with all of its doors open. */
@@ -96,6 +100,25 @@ const touchesSpikes = (hero: Hero, plan: Plan) =>
 const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run => {
   const run = newRun()
   run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
+  return run
+}
+/** So long after a blow, all furniture is at rest again. */
+const SETTLED = 20 * 60
+/** The same after all there is to be struck was struck. */
+const struckIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run => {
+  const run = restingIn(plan, furniture)
+  run.hero.x = -SCREEN_WIDTH
+  strikeFurniture(
+    run,
+    {
+      left: 0,
+      right: plan.grid[0].length * CELL,
+      top: 0,
+      bottom: plan.grid.length * CELL,
+    },
+    [],
+  )
+  for (let step = 0; step < SETTLED; step += 1) stepFurniture(run)
   return run
 }
 const NO_RIDE = { x: 0, y: 0 }
@@ -297,6 +320,13 @@ export const testRooms = (file: number) => {
     it("has every jar and chest in reach", () => {
       expectPropsInReach(search(standAt(plan, 0)).spots)
     })
+    it.runIf(furniture)("has them in reach after all in it was struck", () => {
+      const run = struckIn(plan, furniture)
+      const now = { ...plan, grid: run.rooms[run.at].grid }
+      const after = createSearch(now, run)
+      expectPropsInReach(after.search(standAt(now, 0)).spots)
+    })
+
     it("has a way out of every place that a hero can fall into", () => {
       const places = findTraps(standAt(bare, 0))
       expect(places.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
