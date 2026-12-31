@@ -162,6 +162,8 @@ export type GameEvent = Readonly<
         /** Which of the two panes of its chapter it is, from 0. */
         pane: number
       }
+    /** What the one who came along from the quilt hills does. */
+    | { type: "friend"; what: "inhales" | "yawns" }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
     /** A gong sounds, for all in sight. What helps in a fight does so again. */

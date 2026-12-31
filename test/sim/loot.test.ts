@@ -267,6 +267,7 @@ describe("what falls on spikes", () => {
 `)
     spillCake(run, 22.5 * CELL, 3 * CELL)
     const [cake] = roomOf(run).loot
+    cake.vx = 0
     playUntil(run, () => cake.over !== null)
     settle(run)
     expect(isOnSpikes(run, cake)).toBe(false)

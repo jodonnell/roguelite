@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createAimsView } from "./aims"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
@@ -25,10 +26,15 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createMoonriseView } from "./moonrise"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createFriendView } from "./friend"
+import { createIris } from "./iris"
 import { INK } from "./look"
+import { createBossName } from "./moments/bossName"
+import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
@@ -88,26 +94,30 @@ export const createView = (
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
+  const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const friend = createFriendView()
+  const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
-  const effects = createEffects(hands.comfort, flashes)
+  const effects = createEffects(hands.comfort, flashes, room.window)
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
-  const candles = createCandlesView(() => seen)
+  const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
+  const iris = createIris()
   const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
@@ -122,11 +132,17 @@ export const createView = (
     lessons,
     createExitsView(),
     laundry,
+    { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
     {
       view: roomName.view,
       step: roomName.step,
       draw: () => roomName.draw(world),
+    },
+    {
+      view: bossName.view,
+      step: bossName.step,
+      draw: () => bossName.draw(world),
     },
     { view: traps.view, draw: traps.draw },
     leaves,
@@ -136,21 +152,25 @@ export const createView = (
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
     },
+    candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     candles.back,
     { view: secrets.back },
     { view: quirks.behind },
+    createAimsView(),
     foes,
     createConjuredView(),
+    friend,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
     shots,
     {
@@ -167,6 +187,7 @@ export const createView = (
     candles.front,
     { view: aura.front },
     sweep,
+    createPrizeView(),
     gifts,
     {
       view: finds.front,
@@ -203,7 +224,9 @@ export const createView = (
   const scene = new Container({
     children: [room.castle, room.back, world, room.fall, room.front],
   })
-  const run = new Container({ children: [scene, room.note, veil, edge] })
+  const run = new Container({
+    children: [scene, room.note, iris.view, veil, edge],
+  })
   root.addChild(run, screens.view)
 
   /** Since when a run waits for its first room, in milliseconds. */
@@ -255,6 +278,7 @@ export const createView = (
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
+      iris.step(now)
       plate.step(now)
       hud.step(now, seen)
       story.step(now, seen)
@@ -306,6 +330,7 @@ export const createView = (
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
         for (const { draw } of layers) draw?.(screen.run, alpha)
+        iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
         plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)

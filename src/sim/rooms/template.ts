@@ -53,7 +53,11 @@ export type Kind =
   | "nook"
   /** Only for the first heir of the family: see `firstCastle.ts`. */
   | "first"
-  /** Only found by whoever breaks down a wall: see `src/sim/secrets/`. */
+  /**
+   * Only found by whoever breaks down a wall, or finds another way in: see
+   * `src/sim/secrets/` and `src/sim/hidden/`. Its @ is where that leads, and may hang
+   * in the air.
+   */
   | "hidden"
 
 /** The mark of whoever lives in a nook. */
@@ -79,6 +83,8 @@ export type RoomTemplate = Picture &
     furniture?: Readonly<Record<number, FurnitureName>>
     /** Whether a weapon is always there to be taken. */
     hasWeapon?: boolean
+    /** Whether it is out of doors, with nothing but sky over it. */
+    isOutside?: boolean
     /** What the castle itself does in it: see `src/sim/traps/`. */
     traps?: readonly TrapPlan[]
   }>

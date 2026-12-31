@@ -192,8 +192,8 @@ const colorsOf = async (page: Page) => {
 test("a run goes from room to room, past the boss and on to the next heir", async ({
   page,
 }) => {
-  // It is long, and a busy computer draws it several times as slowly.
-  test.setTimeout(90_000)
+  // It takes a minute at GitHub, and on a slow day there once more than 90 seconds.
+  test.setTimeout(150_000)
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
   page.on("console", (message) => {

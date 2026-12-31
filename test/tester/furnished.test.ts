@@ -6,6 +6,9 @@ import { allFurniture } from "@/src/sim/furniture"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { arrive } from "@/src/sim/hidden/goIn"
+import { createLore } from "@/src/sim/hidden/lore"
+import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
 import { NO_INPUT } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
@@ -42,12 +45,18 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 const castleWith = (name: RoomName, seed: number, heir: Heir) => {
   // Those that teach are only in the castle of the first heir.
   const isFirst = rooms[name].kind === "first"
+  const lore = {
+    ...createLore(),
+    // What a family hasn't seen yet is hidden first.
+    seen: HIDDEN_NAMES.filter((one) => one !== name),
+  }
   for (let i = 0; i < MOST_CASTLES; i += 1) {
     const run = newRun({
       seed: seed * MOST_CASTLES + i,
       heir,
       stats: statsOf(heir, {}),
       gone: isFirst ? 0 : undefined,
+      lore: rooms[name].kind === "hidden" ? lore : undefined,
     })
     const at = run.castle.rooms.findIndex(({ template }) => template === name)
     if (at >= 0) return { run, at }
@@ -119,12 +128,15 @@ const playIn = (name: RoomName, seed: number) => {
   // A room behind a room has no door before its wall gives way.
   const hiding = run.secrets.laid.find(({ way }) => way?.to === at)
   if (hiding && run.castle.rooms[at].exits.length === 0) openWay(run, hiding)
+  // So has one that is hidden, until somebody finds the way in.
+  const hidden = run.hidden.ways.find(({ to }) => to === at)
+  if (hidden) arrive(run, hidden)
   // It comes from the side of the start, as whoever plays does.
   const all = run.castle.rooms
   const { door } = all[at].exits.reduce((one, other) =>
     all[other.to].away < all[one.to].away ? other : one,
   )
-  enterRoom(run, at, door)
+  if (!hidden) enterRoom(run, at, door)
   // Some pieces take their place in the first step.
   stepRun(run, NO_INPUT)
   const watcher = watch(run)
@@ -139,12 +151,16 @@ const playIn = (name: RoomName, seed: number) => {
     if (step % STAYS === 0 && run.at === at) bringTo(run, keeper)
     const input = hands(run)
     const isPlaying = step % STAYS < STAYS / 2 && isAtPiece(run)
+    // There are some before which one has to kneel.
+    const isKneeling = hidden !== undefined && step % (4 * STAYS) < STAYS
     const { health } = run.hero
     stepRun(
       run,
       isPlaying
         ? { ...input, left: false, right: false, attack: step % 12 < 2 }
-        : input,
+        : isKneeling
+          ? { ...NO_INPUT, down: true }
+          : input,
     )
     // With a weapon that it takes, its stats are made anew.
     if (run.stats.health !== STURDY) {

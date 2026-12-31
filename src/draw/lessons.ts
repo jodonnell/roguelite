@@ -10,9 +10,12 @@ type Shown = Readonly<{
   window: ReturnType<typeof createWindow>
 }>
 
+/** So much of the way to being there goes a window that comes later, in a step. */
+const COMING = 0.05
+
 /**
  * The windows in the first rooms of the first castle, in which one sees how
- * everything is done. They hang on the far wall, behind all that moves.
+ * everything is done, and the few that come where nobody would think of it. They hang on the far wall, behind all that moves.
  */
 export const createLessonsView = (device: () => Device) => {
   const view = new Container()
@@ -26,12 +29,15 @@ export const createLessonsView = (device: () => Device) => {
     for (const { window } of shown) window.view.destroy({ children: true })
     const { template } = run.castle.rooms[run.at]
     shown = lessons.flatMap((lesson, which) =>
-      run.gone === 0 && lesson.room === template
+      (run.gone === 0 || lesson.comes) && lesson.room === template
         ? [{ which, window: createWindow(lesson, done.has(which)) }]
         : [],
     )
     if (shown.length > 0) preloadGlass(windowGlass)
-    for (const { window } of shown) view.addChild(window.view)
+    for (const { which, window } of shown) {
+      window.view.alpha = lessons[which].comes?.(run) === false ? 0 : 1
+      view.addChild(window.view)
+    }
   }
 
   return {
@@ -40,6 +46,10 @@ export const createLessonsView = (device: () => Device) => {
       if (seen?.run !== run || seen.at !== run.at) enter(run)
       if (run.freeze > 0) return
       for (const { which, window } of shown) {
+        const { comes } = lessons[which]
+        if (comes && !comes(run)) continue
+        const { view: glass } = window
+        glass.alpha = Math.min(1, glass.alpha + COMING)
         window.step(lessons[which].isDone(run))
         if (window.isDone) done.add(which)
       }

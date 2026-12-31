@@ -16,15 +16,17 @@ const led = (seed = 1) => {
   answer(run, "come")
   return { run, guest }
 }
+type Led = ReturnType<typeof led>
 /** The hero in the room of the wall, which is won, away from the wall itself. */
-const atItsWall = () => {
-  const { run, guest } = led()
+const atItsWall = (seed = 1): Led & { home: ReturnType<typeof homeOf> } => {
+  const { run, guest } = led(seed)
   const home = homeOf(guest)
   comeInto(run, home.room)
   Object.assign(run.rooms[home.room], { foes: [], siege: null })
   run.hero.safeSteps = Infinity
   play(run, {}, 2)
-  return { run, guest, home }
+  // In some castles a door is right beside it.
+  return guest.state === "home" ? atItsWall(seed + 1) : { run, guest, home }
 }
 const goTo = (run: Run, { x, y }: { x: number; y: number }) => {
   Object.assign(run.hero, { x, y, vx: 0, vy: 0, isGrounded: true })

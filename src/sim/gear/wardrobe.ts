@@ -233,11 +233,19 @@ export const keepsOf = ({ ending }: Pick<Run, "ending">): number =>
 /** How many scraps are left of a piece when it is melted. */
 export const meltOf = ({ tier }: Item): number => 2 * (2 + tier)
 
+/** How much finer something is than what the family has of it. 1 and more is a gain. */
+export const gainOf = ({ has }: Wardrobe, { piece, tier }: Item): number =>
+  tier - (has[piece] ?? -1)
+
+/** Those of what was brought that are worth keeping, by their numbers. */
+export const worthKeeping = (wardrobe: Wardrobe): number[] =>
+  wardrobe.brought.flatMap((item, i) => (gainOf(wardrobe, item) > 0 ? [i] : []))
+
 /** Keeps those with these numbers of what was brought, and melts the others. */
 export const keep = (wardrobe: Wardrobe, kept: readonly number[]) => {
-  const { brought, has } = wardrobe
+  const { brought } = wardrobe
   brought.forEach((item, i) => {
-    if (kept.includes(i) && item.tier > (has[item.piece] ?? -1)) {
+    if (kept.includes(i) && gainOf(wardrobe, item) > 0) {
       add(wardrobe, item.piece, item.tier)
       return
     }
