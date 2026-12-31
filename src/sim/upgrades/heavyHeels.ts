@@ -3,7 +3,7 @@ import type { Upgrade } from "./upgrade"
 export const heavyHeels: Upgrade = {
   name: "Heavy Heels",
   blurb: "Plunges hit harder, and shake what stands near.",
-  page: { x: 62, y: 72 },
+  feather: 12,
   levels: 3,
   cost: 160,
   growth: 2.5,

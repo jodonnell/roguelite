@@ -9,7 +9,7 @@ import {
   turnToHero,
   wayToHero,
 } from "./foe"
-import { ATTACKS } from "./tollcrabAttacks"
+import { ATTACKS, thud } from "./tollcrabAttacks"
 import { clawsOf } from "./tollcrabClaws"
 
 /** How it is after each crack. */
@@ -25,6 +25,8 @@ type Phase = Readonly<{
 
 const HEALTH = 1500
 const IDLE_STEPS = 34
+/** After it has come down it stays still for so long. */
+const ENTRANCE_STEPS = 64
 /** It bears so many bounces in a row, then it rings the hero off. */
 const BEARS_BOUNCES = 3
 /** For so long it does nothing after a crack. */
@@ -84,6 +86,16 @@ const crack = (foe: Foe, run: Run) => {
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
 }
 
+/** Comes down from the ceiling, and lets itself be looked at. */
+const enter = (foe: Foe, run: Run) => {
+  foe.vx = 0
+  if (!foe.isGrounded) {
+    foe.moodSteps = 0
+    // Nothing can hurt it or hold it up until it has landed.
+    foe.safeSteps = 1
+  } else if (foe.moodSteps === 1) thud(foe, run)
+}
+
 const begin = (foe: Foe, attack: string) => {
   foe.attack = attack
   setMood(foe, "windup")
@@ -103,6 +115,7 @@ export const tollcrab: FoeKind = {
   touch: 22,
   gold: 220,
   isBoss: true,
+  fallsIn: 11 * CELL,
   pace: paceOf,
   parts: clawsOf,
   guards({ mood, attack, y, height }, { hero }) {
@@ -123,7 +136,11 @@ export const tollcrab: FoeKind = {
     const attack = ATTACKS[foe.attack]
     switch (foe.mood) {
       case "idle":
-        phase.move(foe, run)
+        // It has not attacked yet.
+        if (!foe.attack) {
+          enter(foe, run)
+          if (foe.moodSteps < ENTRANCE_STEPS) break
+        } else phase.move(foe, run)
         if (foe.moodSteps < IDLE_STEPS * phase.pace || !foe.isGrounded) break
         begin(
           foe,

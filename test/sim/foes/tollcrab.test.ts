@@ -22,6 +22,13 @@ const atBoss = (seed = 1) => {
   enterRoom(run, boss, side as Side)
   return run
 }
+/** The same, once the boss has come down and can be hurt. */
+const atLandedBoss = () => {
+  const run = atBoss()
+  playUntil(run, () => bossOf(run).isGrounded)
+  play(run, {}, 1)
+  return run
+}
 /** Lets the boss get on with it, against a hero that nothing hurts. */
 const watch = (run: Run, steps: number, each: () => void) => {
   for (let i = 0; i < steps; i += 1) {
@@ -39,6 +46,43 @@ describe("the tollcrab", () => {
       play(run, way, 400)
       expect(run.at).toBe(run.castle.boss)
     }
+  })
+
+  it("comes down from the ceiling with a thud, before it does anything", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const thuds = (steps: number) =>
+      play(run, {}, steps, () => boss.mood !== "idle").filter(
+        ({ type }) => type === "thud",
+      )
+    const top = boss.y
+    expect(thuds(10)).toEqual([])
+    expect(boss.y).toBeGreaterThan(top)
+    expect(boss.isGrounded).toBe(false)
+    const x = boss.x
+    expect(thuds(1000)).toHaveLength(1)
+    expect(boss.isGrounded).toBe(true)
+    expect(boss.x).toBe(x)
+    expect(boss.mood).toBe("windup")
+  })
+
+  it("can't be hurt or held up while it comes down", () => {
+    const run = atBoss()
+    const boss = bossOf(run)
+    const undisturbed = atBoss()
+    while (!boss.isGrounded) {
+      hurtFoe(run, boss, boss.health, 1)
+      play(run, {}, 1)
+      play(undisturbed, {}, 1)
+      expect(boss.y).toBe(bossOf(undisturbed).y)
+    }
+    expect(run.ending).toBeNull()
+    expect(boss.health).toBe(tollcrab.health)
+    play(run, {}, 1)
+    // Its bell is open only while it stands.
+    boss.mood = "rest"
+    hurtFoe(run, boss, 1, 1)
+    expect(boss.health).toBe(tollcrab.health - 1)
   })
 
   /** Takes so much of its health that it has cracked this often. */
@@ -64,13 +108,13 @@ describe("the tollcrab", () => {
   }
 
   it("has several attacks, and never the same twice in a row", () => {
-    const attacks = attacksOf(atBoss(), 4000)
+    const attacks = attacksOf(atLandedBoss(), 4000)
     expect(new Set(attacks)).toEqual(new Set(["toll", "scuttle", "peal"]))
     attacks.forEach((attack, i) => expect(attack).not.toBe(attacks[i - 1]))
   })
 
   it("cracks twice as it loses its health, and is dazed each time", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.mood = "windup"
     boss.attack = "toll"
@@ -92,7 +136,7 @@ describe("the tollcrab", () => {
 
   it("tells how much shorter its wind-ups are with each crack", () => {
     const windupSteps = (cracks: number) => {
-      const run = atBoss()
+      const run = atLandedBoss()
       const boss = crackTo(run, cracks)
       Object.assign(boss, { mood: "windup", moodSteps: 0, attack: "scuttle" })
       let steps = 0
@@ -109,11 +153,13 @@ describe("the tollcrab", () => {
   it("creeps nearer at first, then keeps its distance, then hops nearer", () => {
     /** How much nearer it gets, and whether it leaves the floor for it. */
     const gait = (cracks: number, distance: number) => {
-      const run = atBoss()
+      const run = atLandedBoss()
       const boss = crackTo(run, cracks)
       boss.x = (ROOM_COLUMNS * CELL) / 2
       Object.assign(run.hero, { x: boss.x - distance, vx: 0 })
       Object.assign(boss, { mood: "idle", moodSteps: 0, vx: 0 })
+      // As if it had attacked before
+      boss.attack ||= "toll"
       let isUp = false
       watch(run, 20, () => (isUp ||= !boss.isGrounded))
       return { nearer: distance - (boss.x - run.hero.x), isUp }
@@ -127,7 +173,7 @@ describe("the tollcrab", () => {
   })
 
   it("tolls waves along the floor, which a jump clears", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.x = (ROOM_COLUMNS * CELL) / 2
     boss.mood = "windup"
@@ -161,7 +207,7 @@ describe("the tollcrab", () => {
   const isShrugging = (run: Run) => bossOf(run).attack === "shrug"
 
   it("lets the hero bounce on it a few times, then warns, and throws it off", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     letRest(bossOf(run))
     const bounces = bounceUntil(run, isShrugging)
     expect(bounces).toBeGreaterThan(1)
@@ -173,7 +219,7 @@ describe("the tollcrab", () => {
   })
 
   it("throws off nobody who has got down in time", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     letRest(boss)
     bounceUntil(run, isShrugging)
@@ -183,7 +229,7 @@ describe("the tollcrab", () => {
   })
 
   it("forgets the bounces of a hero that comes down in between", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     letRest(boss)
     for (let i = 0; i < 5; i += 1) {
@@ -203,7 +249,7 @@ describe("the tollcrab", () => {
   }
 
   it("keeps its bell shut while it moves, and is hurt where it stands", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     const isHurtIn = (what: Partial<Foe>) => {
       Object.assign(boss, { health: tollcrab.health, ...what })
@@ -218,7 +264,7 @@ describe("the tollcrab", () => {
   })
 
   it("is not hurt from above once it hums, but from the side", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     const losesTo = (feet: number) => {
       const { health } = boss
@@ -235,7 +281,7 @@ describe("the tollcrab", () => {
   })
 
   it("can't be hurt while it cracks", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.health = tollcrab.health / 2
     watch(run, 1, () => {})
@@ -246,7 +292,7 @@ describe("the tollcrab", () => {
 
   it("knows more attacks after each crack", () => {
     const known = [0, 1, 2].map((cracks) => {
-      const run = atBoss()
+      const run = atLandedBoss()
       crackTo(run, cracks)
       return new Set(attacksOf(run, 6000))
     })
@@ -258,7 +304,7 @@ describe("the tollcrab", () => {
   })
 
   it("has the walls send its toll back, from both sides", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     beginIn(run, "echo")
     run.hero.x = 8 * CELL
     playUntil(run, ({ shots }) => shots.length > 0)
@@ -272,7 +318,7 @@ describe("the tollcrab", () => {
   })
 
   it("sends no echo out of a wall that the hero stands at", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     beginIn(run, "echo")
     run.hero.x = 2 * CELL
     playUntil(run, ({ shots }) => shots.length > 0)
@@ -281,7 +327,7 @@ describe("the tollcrab", () => {
   })
 
   it("hangs over the hero, warns again, and drops where it hung", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = beginIn(run, "hang")
     run.hero.x = 6 * CELL
     const floor = boss.y
@@ -298,7 +344,7 @@ describe("the tollcrab", () => {
   })
 
   it("falls down if it cracks up there", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = beginIn(run, "hang")
     const floor = boss.y
     playUntil(run, () => boss.y < floor - boss.height)
@@ -309,7 +355,7 @@ describe("the tollcrab", () => {
   })
 
   it("flings its bell out along the floor, and gets it back", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = beginIn(run, "fling")
     boss.facing = -1
     run.hero.x = 6 * CELL
@@ -331,7 +377,7 @@ describe("the tollcrab", () => {
   })
 
   it("isn't thrown about or stopped by blows", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.mood = "windup"
     boss.attack = "peal"
@@ -367,7 +413,7 @@ describe("the tollcrab", () => {
   }
 
   it("has claws that reach out beside its body, one on each side", () => {
-    const boss = poseIn(atBoss(), "idle", "")
+    const boss = poseIn(atLandedBoss(), "idle", "")
     const body = boxOf(boss)
     expect(clawsOf(boss)).toHaveLength(2)
     expect(clawOf(boss, 1).left).toBeLessThan(body.left)
@@ -376,7 +422,7 @@ describe("the tollcrab", () => {
 
   it("hurts with a claw in a strike, and with none that only hangs there", () => {
     const touch = (mood: Foe["mood"], attack: string) => {
-      const run = atBoss()
+      const run = atLandedBoss()
       const boss = poseIn(run, mood, attack, 10)
       putAt(run, clawOf(boss, 1))
       touchFoes(run)
@@ -389,7 +435,7 @@ describe("the tollcrab", () => {
   })
 
   it("is hurt by a blow at a claw that is stretched out", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = poseIn(run, "rest", "scuttle", 1)
     const claw = clawOf(boss, 1)
     const { hero, stats } = run
@@ -401,7 +447,7 @@ describe("the tollcrab", () => {
   })
 
   it("takes a blow that meets its body and a claw only once", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = poseIn(run, "rest", "scuttle", 1)
     const { hero, stats } = run
     Object.assign(hero, { x: boxOf(boss).left - 30, y: boss.y, facing: 1 })
@@ -412,7 +458,7 @@ describe("the tollcrab", () => {
   })
 
   it("gets a claw stuck in the wall that it runs into", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = beginIn(run, "scuttle")
     run.hero.x = 3 * CELL
     boss.facing = -1
@@ -428,7 +474,7 @@ describe("the tollcrab", () => {
   it("can be jumped over as it scuttles, claws and all, by each hero", () => {
     for (const { stats } of Object.values(heroes)) {
       const isCleared = (wait: number) => {
-        const run = atBoss()
+        const run = atLandedBoss()
         Object.assign(run, { stats })
         const boss = beginIn(run, "scuttle")
         boss.facing = -1
@@ -445,7 +491,7 @@ describe("the tollcrab", () => {
   })
 
   it("pulls its claws in when it hums", () => {
-    const boss = poseIn(atBoss(), "strike", "shrug")
+    const boss = poseIn(atLandedBoss(), "strike", "shrug")
     const body = boxOf(boss)
     for (const { box, hurts } of clawsOf(boss)) {
       expect(hurts).toBe(false)
@@ -455,7 +501,7 @@ describe("the tollcrab", () => {
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {
-    const run = atBoss()
+    const run = atLandedBoss()
     const boss = bossOf(run)
     boss.mood = "rest"
     hurtFoe(run, boss, boss.health, 1)
