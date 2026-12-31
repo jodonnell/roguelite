@@ -1,12 +1,10 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
-import { OPPOSITE } from "@/src/sim/castle"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { NO_HELP } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type PairName, pairs } from "@/src/sim/pairs"
-import { SIDES } from "@/src/sim/rooms/template"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -142,9 +140,8 @@ describe.each(names)("two foes at %s", (name) => {
 describe("a hero that has just come in", () => {
   it("has a moment to look about before two do something together", () => {
     const { run } = meet("torch")
-    const { exits } = run.castle.rooms[run.at]
-    const [side] = SIDES.filter((one) => exits[one] !== undefined)
-    enterRoom(run, exits[side] ?? 0, OPPOSITE[side])
+    const [{ to, by }] = run.castle.rooms[run.at].exits
+    enterRoom(run, to, by)
     expect(run.pairRest).toBeGreaterThan(STEPS_PER_SECOND)
   })
 })

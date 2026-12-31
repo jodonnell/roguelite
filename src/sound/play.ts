@@ -83,14 +83,29 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
     tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
   },
+  charm(synth) {
+    tinkle(synth, 3, 0.05)
+  },
   chip(synth) {
     const pitch = vary(1175, 0.04)
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
+  },
+  down(synth) {
+    noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
+  },
+  pillow(synth) {
+    noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
+  },
+  quill(synth) {
+    noise(synth, { from: 3400, to: 1800, length: 0.05, loud: 0.12 })
   },
   firefly(synth) {
     const from = vary(1568, 0.04)
     tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
     noise(synth, { from: 6000, length: 0.07, loud: 0.1 })
+  },
+  flame(synth) {
+    noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.11 })
   },
   puddle(synth) {
     // It has burned down.
@@ -207,11 +222,39 @@ const SOUNDS: {
       tone(synth, { from, to: from * 1.15, ...shape })
     })
   },
+  stray(synth) {
+    // A lid clicks, and one small light is off.
+    noise(synth, { from: 2600, length: 0.02, loud: 0.12 })
+    tone(synth, { from: 1568, to: 2093, after: 0.03, length: 0.16, loud: 0.07 })
+  },
   heroHurt(synth, { hero }) {
     thump(synth, 70, 0.62, 0.22)
     cryOf(hero)(synth)
   },
   heroFell: (synth) => nightfall(synth),
+  hatch(synth) {
+    // A shell cracks twice, and something in it is wide awake.
+    for (const after of [0, 0.13]) {
+      noise(synth, { from: 3400, q: 0.7, after, length: 0.05, loud: 0.4 })
+      tinkle(later(synth, after), 3, 0.06)
+    }
+    chimes(later(synth, 0.3), ["D5", "F5", "A5", "D6"], 0.08, 0.22, 0.9)
+  },
+  helm(synth) {
+    bell(synth, { pitch: pitchOf("D4"), length: 1.3, loud: 0.42, bent: 0.012 })
+    bell(synth, { pitch: pitchOf("A4"), length: 0.7, loud: 0.2 })
+    thump(synth, 74, 0.34, 0.16)
+  },
+  calm(synth) {
+    chimes(synth, ["A5", "E6"], 0.06, 0.12, 0.5)
+  },
+  pocket(synth) {
+    // A button gives way, and coins knock against each other.
+    tone(synth, { from: 520, to: 1300, length: 0.06, loud: 0.2 })
+    ;[0, 2, 1].forEach((step, i) =>
+      chime(later(synth, 0.05 + i * 0.04), rising(step + 4), 0.1, 0.16),
+    )
+  },
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })
@@ -317,6 +360,21 @@ const SOUNDS: {
   },
 
   bossLanded: (synth) => bossLands(synth),
+
+  honk(synth) {
+    for (const [after, pitch] of [
+      [0, 392],
+      [0.1, 294],
+    ]) {
+      const from = vary(pitch, 0.04)
+      const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
+      tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
+    }
+  },
+  seam(synth) {
+    noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })
+    thump(synth, 60, 0.6, 0.3)
+  },
 
   // Things.
   propHit(synth, { prop, isBroken }) {

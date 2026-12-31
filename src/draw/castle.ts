@@ -8,6 +8,7 @@ import {
 } from "pixi.js"
 import type { TextureSource } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import type { Piece } from "./glass/castle"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 /*
@@ -74,21 +75,32 @@ type Tile = Readonly<{
 const doorsTo = ({ castle }: Run) => {
   const doors = new Map([[castle.boss, 0]])
   for (const [room, far] of doors) {
-    for (const next of Object.values(castle.rooms[room].exits)) {
+    for (const { to: next } of castle.rooms[room].exits) {
       if (!doors.has(next)) doors.set(next, far + 1)
     }
   }
   return doors
 }
 
+type Place = Readonly<{ x: number; y: number }>
 type Camera = Readonly<{ scale: number; x: number; y: number }>
-const HERE: Camera = { scale: 1, x: 0, y: 0 }
+
+/** Where a screen of a room is, seen from the last room, in screens. */
+const placeOf = ({ castle }: Run, { room, screen }: Piece) => {
+  const { column, row } = castle.rooms[castle.boss]
+  return {
+    column: castle.rooms[room].column + screen.column - column,
+    row: castle.rooms[room].row + screen.row - row,
+  }
+}
 
 /** Where the whole castle fits on the stage, seen from its last room. */
-const farOf = ({ castle }: Run): Camera => {
-  const { column, row } = castle.rooms[castle.boss]
-  const columns = castle.rooms.map((room) => room.column - column)
-  const rows = castle.rooms.map((room) => room.row - row)
+const farOf = (run: Run): Camera => {
+  const places = run.rooms.flatMap(({ screens }, room) =>
+    screens.map((screen) => placeOf(run, { room, screen })),
+  )
+  const columns = places.map(({ column }) => column)
+  const rows = places.map(({ row }) => row)
   const left = Math.min(...columns)
   const top = Math.min(...rows)
   const wide = Math.max(...columns) + 1 - left
@@ -117,7 +129,7 @@ export const createCastleView = () => {
   const view = new Container({ children: [glows, pictures] })
   view.visible = false
   const glowShape = createGlowShape()
-  const tiles = new Map<number, Tile>()
+  const tiles = new Map<Piece, Tile>()
   let preview: { tile: Tile; steps: number } | null = null
 
   const clear = () => {
@@ -145,8 +157,10 @@ export const createCastleView = () => {
     glow.scale.set(scale)
   }
 
-  const build = (run: Run, room: number, source: TextureSource) => {
-    const { rooms, boss } = run.castle
+  const build = (run: Run, piece: Piece, source: TextureSource) => {
+    const { room } = piece
+    const { boss } = run.castle
+    const { column, row } = placeOf(run, piece)
     const doors = doorsTo(run)
     const roomSteps = Math.min(
       ROOM_STEPS,
@@ -161,8 +175,8 @@ export const createCastleView = () => {
       picture,
       bright,
       glow: new Graphics(glowShape),
-      x: (rooms[room].column - rooms[boss].column) * STAGE_WIDTH,
-      y: (rooms[room].row - rooms[boss].row) * STAGE_HEIGHT,
+      x: column * STAGE_WIDTH,
+      y: row * STAGE_HEIGHT,
       start:
         wasLit || room === boss
           ? -Infinity
@@ -170,7 +184,7 @@ export const createCastleView = () => {
     }
     pictures.addChild(picture, bright)
     glows.addChild(tile.glow)
-    tiles.set(room, tile)
+    tiles.set(piece, tile)
     return tile
   }
 
@@ -185,7 +199,7 @@ export const createCastleView = () => {
    * once behind the room, or the graphics card would get all of them in the one
    * frame in which the picture begins to draw back.
    */
-  const prepare = (run: Run, pictures: ReadonlyMap<number, TextureSource>) => {
+  const prepare = (run: Run, pictures: ReadonlyMap<Piece, TextureSource>) => {
     if (preview) {
       preview.steps += 1
       if (preview.steps < PREVIEW_STEPS) return
@@ -193,9 +207,9 @@ export const createCastleView = () => {
       preview = null
       view.visible = false
     }
-    for (const [room, source] of pictures) {
-      if (tiles.has(room)) continue
-      const tile = build(run, room, source)
+    for (const [piece, source] of pictures) {
+      if (tiles.has(piece)) continue
+      const tile = build(run, piece, source)
       place(tile, PREVIEW)
       preview = { tile, steps: 0 }
       view.visible = true
@@ -207,13 +221,13 @@ export const createCastleView = () => {
     view,
     clear,
     /** `pictures` are the small pictures of the rooms that are painted. */
-    step(run: Run, pictures: ReadonlyMap<number, TextureSource>) {
+    step(run: Run, pictures: ReadonlyMap<Piece, TextureSource>) {
       if (run.ending !== "won" || run.endingSteps < BACK_FROM) {
         prepare(run, pictures)
         return
       }
       // One that is painted only now still comes in time to be seen.
-      const late = [...pictures].find(([room]) => !tiles.has(room))
+      const late = [...pictures].find(([piece]) => !tiles.has(piece))
       if (late) build(run, ...late)
       preview = null
       view.visible = true
@@ -229,15 +243,18 @@ export const createCastleView = () => {
         glow.alpha = lit * 0.42 + flash * 0.5
       }
     },
-    /** From where the last room and all around it are seen. */
-    camera(run: Run, alpha: number): Camera {
-      if (run.ending !== "won") return HERE
+    /** From where the room and all around it are seen: usually from `corner`. */
+    camera(run: Run, alpha: number, corner: Place): Camera {
+      const here = { scale: 1, x: -corner.x, y: -corner.y }
+      if (run.ending !== "won") return here
       const part = smooth(0, BACK_STEPS, run.endingSteps + alpha - BACK_FROM)
-      if (part === 0) return HERE
+      if (part === 0) return here
       const far = farOf(run)
       const scale = far.scale ** part
       const gone = (1 - scale) / (1 - far.scale)
-      return { scale, x: far.x * gone, y: far.y * gone }
+      const from = (wide: number, near: number) =>
+        wide * gone - near * scale * (1 - gone)
+      return { scale, x: from(far.x, corner.x), y: from(far.y, corner.y) }
     },
     /** How much is seen of the last room as it is from near. */
     nearness: (scale: number) => smooth(FAR, NEAR, scale),

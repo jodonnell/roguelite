@@ -1,5 +1,5 @@
 import { setMood } from "@/src/sim/foes/foe"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { daze, flyThere, type Pair } from "./pair"
 
@@ -58,7 +58,8 @@ export const torch: Pair = {
         setMood(book, "windup")
         return "next"
       case 2: {
-        const last = (ROOM_COLUMNS - 2) * CELL
+        const { grid } = run.rooms[run.at]
+        const last = (grid[0].length - 2) * CELL
         const from = hero.x - book.facing * ASIDE
         const x = Math.max(2 * CELL, Math.min(last, from))
         const isThere = flyThere(book, x, hero.y - ABOVE, THERE_SPEED)

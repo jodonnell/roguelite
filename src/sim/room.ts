@@ -1,6 +1,6 @@
 import { findLeaves } from "./leaves"
 import { PROPS, propByMark } from "./props"
-import { gridWith, type Plan, type Side } from "./rooms/template"
+import { type Door, gridWith, type Plan } from "./rooms/template"
 import type { Room } from "./state"
 import { createFoe, foeByMark } from "./stepFoes"
 
@@ -14,7 +14,7 @@ export const isWon = ({ foes, siege }: Room): boolean =>
 
 export const createRoom = (
   plan: Plan,
-  open: readonly Side[],
+  open: readonly Door[],
   startColor: number,
 ): Room => {
   const foes = plan.marks.flatMap(({ mark, x, y }, id) => {
@@ -24,6 +24,8 @@ export const createRoom = (
   const grid = gridWith(plan, open)
   return {
     grid,
+    screens: plan.screens,
+    doors: open,
     leaves: findLeaves(grid),
     isVisited: false,
     color: startColor,

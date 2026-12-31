@@ -1,9 +1,9 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Buttons } from "../src/session/buttons"
 import type { Game } from "../src/session/game"
-import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "../src/sim/grid"
+import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "../src/sim/grid"
 import { rooms } from "../src/sim/rooms"
-import { readPicture, SIDES } from "../src/sim/rooms/template"
+import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
 
@@ -22,15 +22,12 @@ declare const playOn: (
 const LEAST_COLORS = 20
 /** Far more than there are on any way to the boss. */
 const MOST_DOORS = 25
-const BIG = { width: ROOM_COLUMNS * CELL, height: ROOM_ROWS * CELL }
+const BIG = { width: SCREEN_WIDTH, height: SCREEN_HEIGHT }
 /** Small, as drawing is slow without a graphics card. */
 const VIEW = { width: BIG.width / 6, height: BIG.height / 6 }
 
 const doors = Object.fromEntries(
-  Object.entries(rooms).map(([name, { picture }]) => [
-    name,
-    readPicture(picture).doors,
-  ]),
+  Object.entries(rooms).map(([name, room]) => [name, readPicture(room).doors]),
 )
 
 /** Takes the place of the keys in a run, step by step: it goes the same each time. */
@@ -117,35 +114,31 @@ const winRoom = (page: Page) =>
 
 /** Goes out by the door on the shortest way to the boss. */
 const goOn = (page: Page) =>
-  page.evaluate(
-    ({ doors, sides }) => {
-      let from = -1
-      let held: Partial<Buttons> = {}
-      return playOn("get out by the door", (run) => {
-        const { castle, hero, at } = run
-        if (from >= 0) return at === from ? held : "done"
-        from = at
-        const away = new Map([[castle.boss, 0]])
-        for (const [room, doorsAway] of away) {
-          for (const next of Object.values(castle.rooms[room].exits)) {
-            if (!away.has(next)) away.set(next, doorsAway + 1)
-          }
+  page.evaluate((doors) => {
+    let from = -1
+    let held: Partial<Buttons> = {}
+    return playOn("get out by the door", (run) => {
+      const { castle, hero, at } = run
+      if (from >= 0) return at === from ? held : "done"
+      from = at
+      const away = new Map([[castle.boss, 0]])
+      for (const [room, doorsAway] of away) {
+        for (const { to } of castle.rooms[room].exits) {
+          if (!away.has(to)) away.set(to, doorsAway + 1)
         }
-        const { exits, template } = castle.rooms[at]
-        const awayBy = (side: (typeof sides)[number]) =>
-          away.get(exits[side] ?? -1) ?? Infinity
-        const [side] = sides.toSorted((a, b) => awayBy(a) - awayBy(b))
-        const door = doors[template][side]
-        if (!door) throw new Error(`${template} has no door at the ${side}`)
-        hero.x = (door.left + door.right) / 2
-        hero.y = side === "bottom" ? door.top + hero.height : door.bottom
-        hero.vy = side === "top" ? -20 : 0
-        held = { [side === "top" ? "jump" : side]: true }
-        return held
-      })
-    },
-    { doors, sides: SIDES },
-  )
+      }
+      const { exits, template } = castle.rooms[at]
+      const awayBy = ({ to }: (typeof exits)[number]) =>
+        away.get(to) ?? Infinity
+      const [exit] = exits.toSorted((a, b) => awayBy(a) - awayBy(b))
+      const { side, box: door } = doors[template][exit.door]
+      hero.x = (door.left + door.right) / 2
+      hero.y = side === "bottom" ? door.top + hero.height : door.bottom
+      hero.vy = side === "top" ? -20 : 0
+      held = { [side === "top" ? "jump" : side]: true }
+      return held
+    })
+  }, doors)
 
 const roomNow = (page: Page) =>
   page.evaluate(() => {

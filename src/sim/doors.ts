@@ -1,9 +1,14 @@
-import { OPPOSITE } from "./castle"
+import type { Body } from "./body"
 import { colorRoom } from "./color"
-import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
-import type { Hero } from "./hero"
+import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { rooms } from "./rooms"
-import { gridWith, readPicture, type Side } from "./rooms/template"
+import {
+  type Door,
+  gridWith,
+  isSameScreen,
+  readPicture,
+  screenAt,
+} from "./rooms/template"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
 
@@ -15,16 +20,18 @@ const SAFE_STEPS = 40
 const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
-  readPicture(rooms[run.castle.rooms[room].template].picture)
+  readPicture(rooms[run.castle.rooms[room].template])
 
 const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))
 
 /** Puts the hero just inside a door, going on as it came. */
-const placeAt = (run: Run, side: Side) => {
+const placeAt = (run: Run, { side, screen, box: door }: Door) => {
   const { hero } = run
-  const door = planAt(run, run.at).doors[side]
-  if (!door) throw new Error(`Room ${run.at} has no door at the ${side}`)
+  // It comes from a door that may be in another screen of its room.
+  const from = screenAt(hero.x, hero.y - hero.height / 2)
+  hero.x += (screen.column - from.column) * SCREEN_WIDTH
+  hero.y += (screen.row - from.row) * SCREEN_HEIGHT
   const reach = hero.width / 2 + STEP_IN
   if (side === "left") hero.x = door.right + reach
   if (side === "right") hero.x = door.left - reach
@@ -34,7 +41,7 @@ const placeAt = (run: Run, side: Side) => {
   } else {
     hero.x = clamp(hero.x, door.left + reach, door.right - reach)
   }
-  if (side === "top") hero.y = hero.height
+  if (side === "top") hero.y = door.top + hero.height
   if (side === "bottom") {
     // It stands on the platforms over the door.
     hero.y = door.top - CELL
@@ -46,11 +53,14 @@ const placeAt = (run: Run, side: Side) => {
   hero.wasY = hero.y
 }
 
-export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
+/** Takes the hero into a room, by the door with this number in its plan. */
+export const enterRoom = (run: Run, room: number, by: number) => {
+  const door = planAt(run, room).doors[by]
+  if (!door) throw new Error(`Room ${room} has no door ${by}`)
   const left = run.rooms[run.at]
   left.foes = sendHome(left.foes)
   run.at = room
-  run.enteredBy = enteredBy
+  run.enteredBy = by
   const { foes } = run.rooms[room]
   if (foes.some(({ kind }) => kindOf(kind).isBoss)) {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
@@ -61,25 +71,35 @@ export const enterRoom = (run: Run, room: number, enteredBy: Side) => {
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])
-  placeAt(run, enteredBy)
+  placeAt(run, door)
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }
 
-const sideOutside = ({ x, y, height }: Hero): Side | null => {
+/** The number of the door that something has just gone out by, or -1. */
+export const doorPassed = (
+  doors: readonly Door[],
+  { x, y, height }: Pick<Body, "x" | "y" | "height">,
+): number => {
   const middle = y - height / 2
-  if (x < 0) return "left"
-  if (x > ROOM_COLUMNS * CELL) return "right"
-  if (middle < 0) return "top"
-  if (middle > ROOM_ROWS * CELL) return "bottom"
-  return null
+  const at = screenAt(x, middle)
+  return doors.findIndex(({ side, screen, box }) => {
+    const { column, row } = screen
+    if (side === "left")
+      return x < box.left && isSameScreen(at, { column: column - 1, row })
+    if (side === "right")
+      return x > box.right && isSameScreen(at, { column: column + 1, row })
+    if (side === "top")
+      return middle < box.top && isSameScreen(at, { column, row: row - 1 })
+    return middle > box.bottom && isSameScreen(at, { column, row: row + 1 })
+  })
 }
 
 /** Takes the hero to the next room when it has gone out of this one. */
 export const goThroughDoors = (run: Run) => {
-  const side = sideOutside(run.hero)
-  if (!side) return
-  const next = run.castle.rooms[run.at].exits[side]
-  if (next !== undefined) enterRoom(run, next, OPPOSITE[side])
+  // The doors of a room are its exits, in the same order.
+  const passed = doorPassed(run.rooms[run.at].doors, run.hero)
+  const exit = run.castle.rooms[run.at].exits[passed]
+  if (exit) enterRoom(run, exit.to, exit.by)
 }

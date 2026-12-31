@@ -68,7 +68,7 @@ describe("champions in a castle", () => {
           expect(cellAt(room.grid, ...cell)).not.toBe("solid")
         }
       }
-      for (const door of Object.values(plan.doors)) {
+      for (const { box: door } of plan.doors) {
         const near = { ...box, left: box.left - CELL, right: box.right + CELL }
         expect(overlaps(near, door)).toBe(false)
       }

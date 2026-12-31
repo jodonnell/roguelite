@@ -81,8 +81,8 @@ export const placeWeapons = (run: Run) => {
   for (const room of treasures) {
     if (room === first || draw(run, SECOND_ODDS) === 0) offerWeapon(run, room)
   }
-  for (const room of Object.values(castle.rooms[castle.boss].exits)) {
-    offerWeapon(run, room)
+  for (const { to } of castle.rooms[castle.boss].exits) {
+    offerWeapon(run, to)
   }
 }
 

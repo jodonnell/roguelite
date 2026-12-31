@@ -1,4 +1,4 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -78,7 +78,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       const size = 62
       for (const way of [1, -1]) {
         const edge = CELL + size / 2 + 1
-        const x = way > 0 ? edge : ROOM_COLUMNS * CELL - edge
+        const x = way > 0 ? edge : gridOf(run)[0].length * CELL - edge
         // Nobody could jump one that begins at their feet.
         if (Math.abs(run.hero.x - x) < ECHO_CLEAR) continue
         launch(run, {
@@ -136,7 +136,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       if (foe.moodSteps > 1) return foe.moodSteps > 2 * BELL_STEPS
       turnToHero(foe, run)
       const { x, facing } = foe
-      const wall = facing > 0 ? (ROOM_COLUMNS - 1) * CELL : CELL
+      const wall = facing > 0 ? (gridOf(run)[0].length - 1) * CELL : CELL
       const far = Math.min(
         Math.abs(run.hero.x - x) + BELL_PAST,
         Math.abs(wall - x) - BELL_SIZE / 2 - 1,

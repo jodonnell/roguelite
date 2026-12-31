@@ -1,5 +1,5 @@
 import { Container, type PointData, Rectangle, Sprite, Texture } from "pixi.js"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Glass } from "../glass/paintPart"
 import { onPainted } from "../glass/part"
 import { propGlass, propPanes } from "../things/props"
@@ -102,10 +102,8 @@ export const createWrecks = (): Wrecks => {
         pane.age += 1
         pane.vy += GRAVITY
         pane.vx *= 0.985
-        const column = Math.floor(pane.x / CELL)
-        const row = Math.floor((pane.y + pane.vy + 6) / CELL)
-        const below = cellAt(grid, column, row)
-        if (pane.vy > 0 && below === "solid") {
+        const isDown = isStoneAt(grid, pane.x, pane.y + pane.vy + 6)
+        if (pane.vy > 0 && isDown) {
           pane.vy *= -0.36
           pane.vx *= 0.6
           pane.spin *= -0.45

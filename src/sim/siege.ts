@@ -8,7 +8,7 @@ import { PROPS } from "./props"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { rooms } from "./rooms"
-import { type Plan, SIDES } from "./rooms/template"
+import { type Plan } from "./rooms/template"
 import type { Room, Run } from "./state"
 import { createFoe, kindOf } from "./stepFoes"
 
@@ -70,7 +70,7 @@ const WAYS = [
   [0, 1],
 ] as const
 
-const doorsOf = ({ doors }: Plan) => Object.values(doors)
+const doorsOf = ({ doors }: Plan) => doors.map(({ box }) => box)
 
 /** Who may come in the waves: all that go with those that are there. */
 const guestsOf = ({ foes }: Room): FoeName[] => {
@@ -101,9 +101,7 @@ const besiege = (
   )
   room.siege = {
     state: "open",
-    gates: SIDES.flatMap((side) =>
-      exits[side] === undefined ? [] : (plan.doors[side] ?? []),
-    ),
+    gates: exits.map(({ door }) => plan.doors[door].box),
     doors: doorsOf(plan),
     count: waves.length + 1,
     waves,

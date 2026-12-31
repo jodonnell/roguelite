@@ -1,4 +1,4 @@
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood } from "./foe"
 
 const WIDTH = 112
@@ -19,10 +19,7 @@ type Place = Readonly<{ x: number; y: number }>
 
 /** The point in the ceiling over its home that it hangs from. */
 export const pivotOf = ({ homeX, homeY, height }: Foe, grid: Grid): Place => {
-  const column = Math.floor(homeX / CELL)
-  let row = Math.floor((homeY - height) / CELL)
-  while (row > 0 && cellAt(grid, column, row) !== "solid") row -= 1
-  return { x: homeX, y: (row + 1) * CELL }
+  return { x: homeX, y: ceilingAbove(grid, homeX, homeY - height) }
 }
 
 /** From its pivot to its middle. */

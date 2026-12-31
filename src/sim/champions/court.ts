@@ -55,9 +55,8 @@ export const crownSome = (
 ) => {
   const odds = ODDS[Math.min(away, ODDS.length - 1)]
   if (draw(keeper, 100) >= odds) return
-  const lords = room.foes.flatMap(
-    (foe) => crowned(foe, room, Object.values(doors)) ?? [],
-  )
+  const boxes = doors.map(({ box }) => box)
+  const lords = room.foes.flatMap((foe) => crowned(foe, room, boxes) ?? [])
   if (lords.length === 0) return
   const lord = pick(
     keeper,

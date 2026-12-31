@@ -1,13 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { OPPOSITE } from "@/src/sim/castle"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp, PROPS } from "@/src/sim/props"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
-import { SIDES } from "@/src/sim/rooms/template"
 import type { Siege } from "@/src/sim/siege"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
@@ -22,12 +20,11 @@ const HELD = RUNS.flatMap((run, seed) =>
 /** A run whose hero has just come into a room with waves. */
 const enter = (of: (typeof HELD)[number]) => {
   const run = newRun({ seed: of.seed })
-  const { exits } = run.castle.rooms[of.room]
-  const side = SIDES.find((side) => exits[side] !== undefined) ?? "left"
-  enterRoom(run, of.room, side)
+  const [exit] = run.castle.rooms[of.room].exits
+  enterRoom(run, of.room, exit.door)
   const room = run.rooms[run.at]
   const siege = room.siege as Siege
-  return { run, room, siege, side }
+  return { run, room, siege, exit }
 }
 /** Now the hero stands where the first foe on a floor does. */
 const goIn = (run: Run) => {
@@ -109,10 +106,9 @@ describe("the gates", () => {
   })
 
   it("let it go out again before that, and then all is as it was", () => {
-    const { run, room, siege, side } = enter(HELD[0])
-    const next = run.castle.rooms[run.at].exits[side] ?? 0
+    const { run, room, siege, exit } = enter(HELD[0])
     const count = room.foes.length
-    enterRoom(run, next, OPPOSITE[side])
+    enterRoom(run, exit.to, exit.by)
     expect(siege.state).toBe("open")
     expect(room.foes).toHaveLength(count)
   })

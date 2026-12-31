@@ -20,6 +20,7 @@ export type GameEvent = Readonly<
           | "crack"
           | "thud"
           | "hiccup"
+          | "honk"
           | "moth"
           | "ring"
           | "wardBroke"
@@ -42,6 +43,11 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** The helm rings back at whoever hit it. */
+          | "helm"
+          /** The hero has stood still long enough for a harder blow. */
+          | "calm"
+          | "seam"
           /** A bundle of finds comes out of a chest. */
           | "bundle"
           /** Its cards are shown, or those of the seller. */
@@ -63,6 +69,8 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** Fireflies get out by themselves. */
+    | { type: "stray" }
     | { type: "swing"; direction: Direction }
     /** Soup flies out of the ladle. */
     | { type: "serve"; direction: Direction }
@@ -77,6 +85,10 @@ export type GameEvent = Readonly<
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** The hero gets up again where it would have fallen, with this much health. */
+    | { type: "hatch"; value: number }
+    /** A foe was hit from behind, and this much gold falls out of its pocket. */
+    | { type: "pocket"; value: number }
     | { type: "burst"; shot: ShotLook }
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }

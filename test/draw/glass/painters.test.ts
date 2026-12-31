@@ -4,6 +4,8 @@ import type { RoomPlan } from "@/src/draw/glass/room"
 
 const planOf = (seed: number): RoomPlan => ({
   grid: [["empty"]],
+  screen: { column: 0, row: 0 },
+  doors: [],
   seed,
   window: "bellTree",
 })

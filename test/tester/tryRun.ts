@@ -4,7 +4,6 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
-import { SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import { offerWeapon, takeWeapon } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
@@ -91,14 +90,17 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     const run = startRun({ random, heir, levels, stats, color: 0 })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
-    const [side] = SIDES.filter((one) => rooms[boss].exits[one] !== undefined)
-    if (isAtBoss) enterRoom(run, boss, side)
+    const [{ door }] = rooms[boss].exits
+    if (isAtBoss) enterRoom(run, boss, door)
     if (weapon) arm(run, weapon)
     toughen(run)
     return run
   }
   const step = (run: Run, input: Input) => {
+    const { health } = run.hero
     stepRun(run, input)
+    // A foe that falls just as it takes a weapon heals it to what is real.
+    if (isSturdy && run.stats !== known) run.hero.health = health
     toughen(run)
   }
   return { heir, levels, keeper, start, step }

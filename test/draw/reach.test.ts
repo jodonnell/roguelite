@@ -60,6 +60,9 @@ const watch = (
   { purse = 0, health = 1 } = {},
 ) => {
   const run = runIn(HALL)
+  // What it does goes by random numbers, which aren't to change with the castle.
+  // With others, the boss gets 29 pixels out as it winds up for a peal.
+  run.random = 3591614130
   const room = run.rooms[run.at]
   const y = kind === "moonbob" || kindOf(kind).flies ? 700 : FLOOR
   const plain = createFoe(kind, 1, 900, y)

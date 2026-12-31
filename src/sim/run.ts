@@ -21,7 +21,7 @@ import type { Quirk } from "./quirks/quirk"
 import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, SIDES } from "./rooms/template"
+import { readPicture } from "./rooms/template"
 import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
@@ -31,6 +31,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -52,15 +53,13 @@ export const startRun = ({
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
-  const plans = castle.rooms.map(({ template }) =>
-    readPicture(rooms[template].picture),
-  )
+  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>
     createRoom(
       plan,
-      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
     ),
   )
@@ -127,6 +126,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)
