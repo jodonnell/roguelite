@@ -31,6 +31,23 @@ export const partings: Readonly<
       after(12 + i * 13, () => ring(from, 34 + i * 16, SMOKE, 26))
     }
   },
+  // It has the last word, and it is a quiet one.
+  hushpuppet(at, { say, after }) {
+    after(16, () =>
+      say("…shh", { x: at.x, y: at.y - 90 }, { color: "#d8d0ff", size: 0.7 }),
+    )
+  },
+  // For once it is quite straight.
+  lumbago(at, { say, burst, after }) {
+    burst(at, { count: 9, colors: GOLD, vy: -8, speed: 6, size: 18, life: 40 })
+    after(24, () =>
+      say(
+        "ah, better",
+        { x: at.x, y: at.y - 110 },
+        { color: "#ffe08a", size: 0.7 },
+      ),
+    )
+  },
   // It is out, and that is all there is to it.
   puddlewick(at, { burst, after }) {
     for (let i = 0; i < 5; i += 1) {

@@ -62,6 +62,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% closed the door on it, and the matter.",
     "It bit off more than it could stew.",
   ],
+  hushpuppet: [
+    "The Hushpuppet got the silence it had asked for.",
+    "Nobody was in it. % looked twice.",
+    "Shh, it said, and for once it was speaking to itself.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",
@@ -71,6 +76,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Lonesole has joined the other one.",
     "That was the last step. It was a small one.",
     "% showed it the boot.",
+  ],
+  lumbago: [
+    "The Lumbago lay down flat, on doctor's orders.",
+    "% put its back out, and then its light.",
+    "It had always meant to stand up for itself.",
   ],
   moonbob: [
     "The Moonbob set, a little early.",

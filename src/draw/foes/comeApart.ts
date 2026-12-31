@@ -277,6 +277,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { clatters: ["door", "cap"], springs: ["elbow"] },
     apart: 2,
   },
+  // The hand is out of it: it was only ever a glove.
+  hushpuppet: {
+    most: "sails",
+    but: { springs: ["button", "fingertip"], sinks: ["cuff"] },
+    apart: 3,
+  },
   leaflet: {
     most: "sails",
     but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },
@@ -284,6 +290,17 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   lonesole: {
     most: "springs",
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
+  },
+  // Its back gives way bone by bone, and its hat comes down last.
+  lumbago: {
+    most: "topples",
+    but: {
+      sails: ["shade", "fringe", "shawl"],
+      springs: ["bulb", "cord"],
+      clatters: ["cane"],
+    },
+    apart: 3,
+    isFromBelow: true,
   },
   moonbob: {
     most: "clatters",

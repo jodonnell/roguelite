@@ -194,6 +194,29 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(white, 25),
     disc(32, -10, 6.5, 6.5, white, { outer: 3, light: 1.2 }),
   ],
+  /** The end of a glove's finger, inky from all the pages. */
+  hushpuppet: ([linen, , cuff, ink]) => [
+    {
+      points: [-15, 0, -16, -22, -9, -36, 9, -36, 16, -22, 15, 0],
+      colors: [linen, ink],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => (y < -21 ? 1 : 0),
+    },
+    brim(cuff, 25),
+  ],
+  /** A lampshade, as it is worn late at a party. */
+  lumbago: ([silk, light, brass]) => [
+    {
+      points: [-27, 0, -14, -27, 14, -27, 27, 0],
+      colors: [silk, light, silk],
+      isSharp: true,
+      outer: 4,
+      light: 1.1,
+      cut: (x, y) => Math.floor((x / (1 - y * -0.018) + 27) / 18),
+    },
+    brim(brass, 29),
+  ],
   /** A wig, with a curl at each side. */
   gavelkind: ([, , wig]) => [
     {

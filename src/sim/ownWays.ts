@@ -3,6 +3,7 @@ import type { ShotLook, Shot } from "./shots"
 import type { Run } from "./state"
 import { stepChick } from "./chick"
 import { stepHoot } from "./hoot"
+import { stepTome } from "./tome"
 import { grow } from "./weeds"
 
 /** It is in the way for a while, and does nothing by itself. */
@@ -25,4 +26,5 @@ export const ownWays: Partial<
   hoot: (run, shot) => stepHoot(run, shot),
   rubble: lieStill,
   sprout: (run, shot) => grow(run, shot),
+  tome: (run, shot) => stepTome(run, shot),
 }

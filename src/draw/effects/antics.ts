@@ -16,6 +16,7 @@ const SAYS = { color: "#dfe9ff", size: 0.85 }
 const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
+const SHUSH = ["#fff0cc", "#a9b4ff"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 type At = Readonly<{ x: number; y: number }>
@@ -145,6 +146,12 @@ const antics: Readonly<
       say("hrk!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
     },
   },
+  hushpuppet: {
+    shh(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 50 }, 90, SHUSH, 12)
+      say("SHH!", { x: at.x, y: at.y - 34 }, { color: "#fff0cc", size: 0.95 })
+    },
+  },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
       ring(at, 70, FIRE, 12)
@@ -237,6 +244,18 @@ const antics: Readonly<
     stands(at, { dust, say }) {
       dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
       say("noted", { x: at.x, y: at.y - 350 }, { ...SAYS, size: 0.7 })
+    },
+  },
+  lumbago: {
+    dark(at, { ring, burst, say, shakeBy }) {
+      ring(at, 170, SHUSH, 16)
+      burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
+      say(
+        "my back!",
+        { x: at.x, y: at.y - 96 },
+        { color: "#ffe08a", size: 0.8 },
+      )
+      shakeBy(11)
     },
   },
   sloshpot: {
