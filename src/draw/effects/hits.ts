@@ -1,0 +1,150 @@
+import { kindOf } from "@/src/sim/stepFoes"
+import { foeGlasses } from "../foes/index"
+import { heroLooks } from "../heroes"
+import { mustBeSeen } from "../sparks/place"
+import { GOLD, HURT, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
+import type { Shows } from "./show"
+
+/** Blows that land. */
+export const hits = {
+  foeHit(
+    { x, y, foe: id, damage, direction },
+    { burst, crack, glow, glint, numbers, shakeBy, before },
+    run,
+  ) {
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? before.foes.find((other) => other.id === id)
+    if (!foe) return
+    const { width, height, health } = kindOf(foe.kind)
+    numbers.hit({
+      key: `foe ${id}`,
+      damage,
+      health,
+      hasFelled: !left,
+      from: { x: x - (direction * width) / 4, y },
+      direction,
+      to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+    // Many small hits, one after the other, must not hide what is hit.
+    if (run.stats.repeats) {
+      const peck = { x: x - (direction * width) / 3, y }
+      burst(peck, {
+        count: 3,
+        colors: foeGlasses[foe.kind].splinters,
+        vx: direction * 9,
+        vy: -4,
+        speed: 5,
+        size: 18,
+        inFront: 1,
+      })
+      glint(peck, 0.6)
+      shakeBy(2)
+      return
+    }
+    shakeBy(8)
+    // One blow that hits many is one blow: each of them gets a part of it.
+    const many = run.events.filter(({ type }) => type === "foeHit").length
+    const share = Math.min(1, damage / health)
+    const much = (0.95 + share * 0.75) / Math.sqrt(many)
+    const { hero } = run
+    // It lands on the side where the hero is, as a slam also hits behind him.
+    const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
+    const bladeLight = bladeLightOf(run)
+    const { splinters } = foeGlasses[foe.kind]
+    glow({ x, y }, 170 * much, bladeLight[1], 12)
+    glow(at, 100 * much, WHITE, 5)
+    crack(at, {
+      way: wayTo(direction),
+      reach: 92 * much,
+      colors: [bladeLight[1], WHITE],
+      count: many > 2 ? 7 : 9,
+    })
+    burst(at, {
+      count: Math.round(3 + 7 * much),
+      colors: splinters,
+      vx: direction * 11,
+      vy: -5,
+      speed: 7,
+      size: 20 + 12 * share,
+      inFront: 3,
+      headStart: 2,
+    })
+    glint(at, 1.1 + share)
+  },
+  /** The small harm that finds do. It adds up beside the number of the blows. */
+  nip(event, { burst, numbers, before }, run) {
+    const { x, y, foe: id, damage } = event
+    burst(event, { count: 2, colors: PAPER, speed: 5, size: 16, life: 16 })
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? before.foes.find((other) => other.id === id)
+    if (!foe) return
+    const side = id % 2 ? 1 : -1
+    numbers.hit({
+      key: `nip ${id}`,
+      damage: Math.max(1, damage),
+      health: kindOf(foe.kind).health,
+      hasFelled: false,
+      from: { x, y },
+      direction: side,
+      to: { x: x + side * 60, y: y - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+  },
+  clang(event, { burst, crack, glint, say, shakeBy }, run) {
+    const { x, y } = event
+    crack(event, {
+      way: -Math.PI / 2 - event.direction * 0.5,
+      reach: 56,
+      colors: GOLD,
+      count: 6,
+      life: 9,
+      isBehind: true,
+    })
+    burst(event, {
+      count: 6,
+      colors: GOLD,
+      vx: -event.direction * 13,
+      vy: -4,
+      speed: 5,
+      size: 18,
+      headStart: 2,
+      inFront: 1,
+    })
+    glint(event, 1.3)
+    say("clang!", { x, y: y - 70 }, { color: "#ffe08a", busy: mustBeSeen(run) })
+    shakeBy(5)
+  },
+  heroHurt(event, { burst, crack, ring, glow, numbers, shakeBy }, run) {
+    const { x, y } = event
+    const { hero } = run
+    const { ownColors } = heroLooks[run.heir.hero]
+    const chest = middleOf(hero)
+    const side = Math.sign(hero.vx)
+    ring(chest, 130, HURT, 18)
+    glow(chest, 230, "#ff3a1e", 20)
+    // Off him, where the blow came from. He himself has to be seen.
+    const from = { x: chest.x - side * 34, y: chest.y }
+    crack(from, { way: wayTo(-side), reach: 84, colors: HURT, count: 7 })
+    burst(from, {
+      count: 12,
+      colors: [...ownColors, HURT[0]],
+      vx: hero.vx * 0.8,
+      vy: -6,
+      speed: 10,
+      size: 28,
+      headStart: 2,
+    })
+    numbers.lose(
+      event.damage,
+      // It flies the way that the hero does, and off the foe.
+      { x: x + side * 90, y: y - 190 },
+      mustBeSeen(run),
+    )
+    shakeBy(20)
+  },
+} satisfies Partial<Shows>

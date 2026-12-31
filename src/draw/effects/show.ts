@@ -1,7 +1,18 @@
+import type { PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import type { createNumbers } from "../sparks/numbers"
 import type { Sparks } from "../sparks/sparks"
+
+/** Where the boss fell, and for how many steps it goes on. */
+export type Finale = Readonly<{
+  at: PointData
+  colors: readonly string[]
+  steps: number
+}>
+
+type Numbers = ReturnType<typeof createNumbers>
 
 /** All that an event can be shown with. */
 export type Tools = Omit<
@@ -9,11 +20,15 @@ export type Tools = Omit<
   "behind" | "front" | "step" | "draw" | "clear"
 > &
   Readonly<{
-    say: ReturnType<typeof createNumbers>["say"]
+    numbers: Numbers
+    say: Numbers["say"]
     /** Shakes the screen, but never more than so much. */
     shakeBy: (much: number) => void
     /** Shows something only after some steps. */
     after: (steps: number, show: () => void) => void
+    /** What there was in the last step: whoever fell is missing in this one. */
+    before: { foes: readonly Foe[] }
+    celebrate: (finale: Finale) => void
   }>
 
 type EventName = GameEvent["type"]

@@ -1,14 +1,13 @@
-import type { Container, PointData } from "pixi.js"
+import type { Container } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
 import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
-import type { Foe } from "@/src/sim/foes/foe"
 import { isPlunging } from "@/src/sim/hero"
 import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import {
+  MOST_SHAKE,
   WHITE,
   GOLD,
   PAPER,
@@ -16,7 +15,6 @@ import {
   MINT,
   PRESENT,
   RAIN,
-  HURT,
   SOUP,
   CAKE,
   STONE,
@@ -28,15 +26,14 @@ import {
   bladeLightOf,
   wayTo,
 } from "./effects/look"
+import { goOn } from "./effects/falls"
 import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"
-import type { Tools } from "./effects/show"
+import type { Finale, Tools } from "./effects/show"
 import { findLooks } from "./finds/index"
-import { foeGlasses } from "./foes/index"
 import { heroLooks } from "./heroes"
-import { openDoors, shutDoor } from "./sparks/doors"
+import { shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
-import { mustBeSeen } from "./sparks/place"
 import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -63,30 +60,19 @@ type Effects = Readonly<{
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
 
-type Finale = Readonly<{
-  at: PointData
-  colors: readonly string[]
-  steps: number
-}>
-
 const SHAKE_FADE = 0.86
-const MOST_SHAKE = 34
 
-/** The finale goes on bursting for so long after the last blow. */
-const FINALE_STEPS = 54
 /** Coins fly to where the gold is counted. */
 const PURSE = { x: 50, y: 102 }
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22
-/** A room that is won shows its doors after the last blow was seen. */
-const DOORS_AFTER = 40
 const GLINT_EVERY = 50
 
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
 ): Effects => {
   const sparks = createSparks(FONT, () => comfort.flashes)
-  const { burst, crack, ring, glow, beams, dust, glint } = sparks
+  const { burst, crack, ring, glow, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
@@ -96,7 +82,6 @@ export const createEffects = (
   sparks.front.addChild(pops.view, numbers.view)
   let shaking = 0
   let isStill = false
-  /** Where the boss fell, and for how many steps it goes on. */
   let finale: Finale | null = null
   /** What is to be seen only after some steps. */
   let later: { steps: number; show: () => void }[] = []
@@ -105,180 +90,8 @@ export const createEffects = (
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
   }
   const after = (steps: number, show: () => void) => later.push({ steps, show })
-  /** What there was in the last step: whoever fell is missing in this one. */
-  let foesBefore: readonly Foe[] = []
+  const before: Tools["before"] = { foes: [] }
   let propsBefore: readonly Prop[] = []
-
-  const showHit = (
-    {
-      x,
-      y,
-      foe: id,
-      damage,
-      direction,
-    }: Extract<GameEvent, { type: "foeHit" }>,
-    run: Run,
-  ) => {
-    const { foes } = run.rooms[run.at]
-    const left = foes.find((foe) => foe.id === id)
-    const foe = left ?? foesBefore.find((other) => other.id === id)
-    if (!foe) return
-    const { width, height, health } = kindOf(foe.kind)
-    numbers.hit({
-      key: `foe ${id}`,
-      damage,
-      health,
-      hasFelled: !left,
-      from: { x: x - (direction * width) / 4, y },
-      direction,
-      to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
-      colors: foeGlasses[foe.kind].splinters,
-      busy: mustBeSeen(run),
-    })
-    // Many small hits, one after the other, must not hide what is hit.
-    if (run.stats.repeats) {
-      const peck = { x: x - (direction * width) / 3, y }
-      burst(peck, {
-        count: 3,
-        colors: foeGlasses[foe.kind].splinters,
-        vx: direction * 9,
-        vy: -4,
-        speed: 5,
-        size: 18,
-        inFront: 1,
-      })
-      glint(peck, 0.6)
-      shakeBy(2)
-      return
-    }
-    shakeBy(8)
-    // One blow that hits many is one blow: each of them gets a part of it.
-    const many = run.events.filter(({ type }) => type === "foeHit").length
-    const share = Math.min(1, damage / health)
-    const much = (0.95 + share * 0.75) / Math.sqrt(many)
-    const { hero } = run
-    // It lands on the side where the hero is, as a slam also hits behind him.
-    const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
-    const bladeLight = bladeLightOf(run)
-    const { splinters } = foeGlasses[foe.kind]
-    glow({ x, y }, 170 * much, bladeLight[1], 12)
-    glow(at, 100 * much, WHITE, 5)
-    crack(at, {
-      way: wayTo(direction),
-      reach: 92 * much,
-      colors: [bladeLight[1], WHITE],
-      count: many > 2 ? 7 : 9,
-    })
-    burst(at, {
-      count: Math.round(3 + 7 * much),
-      colors: splinters,
-      vx: direction * 11,
-      vy: -5,
-      speed: 7,
-      size: 20 + 12 * share,
-      inFront: 3,
-      headStart: 2,
-    })
-    glint(at, 1.1 + share)
-  }
-
-  /** The small harm that finds do. It adds up beside the number of the blows. */
-  const showNip = (
-    { x, y, foe: id, damage }: Extract<GameEvent, { type: "nip" }>,
-    run: Run,
-  ) => {
-    const { foes } = run.rooms[run.at]
-    const left = foes.find((foe) => foe.id === id)
-    const foe = left ?? foesBefore.find((other) => other.id === id)
-    if (!foe) return
-    const side = id % 2 ? 1 : -1
-    numbers.hit({
-      key: `nip ${id}`,
-      damage: Math.max(1, damage),
-      health: kindOf(foe.kind).health,
-      hasFelled: false,
-      from: { x, y },
-      direction: side,
-      to: { x: x + side * 60, y: y - 30 },
-      colors: foeGlasses[foe.kind].splinters,
-      busy: mustBeSeen(run),
-    })
-  }
-
-  const showFall = (
-    { x, y, kind, direction }: Extract<GameEvent, { type: "foeFell" }>,
-    run: Run,
-  ) => {
-    const colors = foeGlasses[kind].splinters
-    const at = { x, y }
-    if (kindOf(kind).isBoss) {
-      ring(at, 420, [...colors, WHITE], 30)
-      glow(at, 620, colors[0], 34)
-      beams(at, 760, GOLD, 60)
-      burst(at, {
-        count: 54,
-        // The other one of a pair may still be fighting.
-        inFront: 8,
-        colors,
-        vx: direction * 7,
-        vy: -8,
-        speed: 24,
-        size: 52,
-        spread: 110,
-        life: 60,
-        headStart: 2,
-      })
-      finale = { at, colors, steps: FINALE_STEPS }
-      shakeBy(MOST_SHAKE)
-      return
-    }
-    const isLast = run.rooms[run.at].foes.length === 0
-    const { width, height } = kindOf(kind)
-    const large = Math.min(1.5, 0.6 + (width + height) / 300)
-    crack(at, {
-      way: wayTo(direction),
-      reach: 150 * large,
-      colors: [WHITE, ...colors],
-      count: 11,
-      life: 15,
-      // Those who still fight are seen before it.
-      isBehind: !isLast,
-    })
-    glow(at, 210 * large, colors[0], 18)
-    burst(at, {
-      count: 14,
-      inFront: isLast ? 14 : 4,
-      colors,
-      vx: direction * 9,
-      vy: -8,
-      speed: 11,
-      size: 34 * large,
-      spread: height / 4,
-      life: 38,
-      headStart: 2,
-    })
-    shakeBy(15)
-    if (!isLast) {
-      ring(at, 130 * large, colors)
-      return
-    }
-    // The last blow of a room: all of it is about to light up from here.
-    ring(at, 170, [...colors, WHITE], 20)
-    ring(at, 330, GOLD, 30)
-    beams(at, 430, GOLD, 38)
-    burst(at, { count: 10, colors: GOLD, vy: -9, speed: 12, headStart: 2 })
-    after(DOORS_AFTER, () => {
-      for (const { left, right, top, bottom } of openDoors(run)) {
-        const door = { x: (left + right) / 2, y: (top + bottom) / 2 }
-        glow(door, 190, GOLD[0], 40)
-        for (let i = 0; i < 4; i += 1) {
-          after(i * 5, () =>
-            glint({ x: chance(left, right), y: chance(top, bottom) }, 1.2),
-          )
-        }
-      }
-    })
-  }
 
   /** The jar or chest that stood there in the last step breaks into its panes. */
   const wreck = (kind: PropName, x: number, run: Run) => {
@@ -320,43 +133,24 @@ export const createEffects = (
     glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
   }
 
-  const tools: Tools = { ...sparks, say, shakeBy, after }
+  const tools: Tools = {
+    ...sparks,
+    numbers,
+    say,
+    shakeBy,
+    after,
+    before,
+    celebrate(boss) {
+      finale = boss
+    },
+  }
 
   const show = (event: GameEvent, run: Run) => {
     showEvent(event, tools, run)
     const { x, y } = event
     const { hero } = run
     const bladeLight = bladeLightOf(run)
-    const { ownColors } = heroLooks[run.heir.hero]
     switch (event.type) {
-      case "clang": {
-        crack(event, {
-          way: -Math.PI / 2 - event.direction * 0.5,
-          reach: 56,
-          colors: GOLD,
-          count: 6,
-          life: 9,
-          isBehind: true,
-        })
-        burst(event, {
-          count: 6,
-          colors: GOLD,
-          vx: -event.direction * 13,
-          vy: -4,
-          speed: 5,
-          size: 18,
-          headStart: 2,
-          inFront: 1,
-        })
-        glint(event, 1.3)
-        say(
-          "clang!",
-          { x, y: y - 70 },
-          { color: "#ffe08a", busy: mustBeSeen(run) },
-        )
-        shakeBy(5)
-        break
-      }
       case "ring":
         for (const [i, reach] of [120, 260, 420].entries()) {
           ring(event, reach, GOLD, 18 + i * 7)
@@ -377,38 +171,6 @@ export const createEffects = (
         })
         shakeBy(7)
         break
-      case "foeHit":
-        showHit(event, run)
-        break
-      case "foeFell":
-        showFall(event, run)
-        break
-      case "heroHurt": {
-        const chest = middleOf(hero)
-        const side = Math.sign(hero.vx)
-        ring(chest, 130, HURT, 18)
-        glow(chest, 230, "#ff3a1e", 20)
-        // Off him, where the blow came from. He himself has to be seen.
-        const from = { x: chest.x - side * 34, y: chest.y }
-        crack(from, { way: wayTo(-side), reach: 84, colors: HURT, count: 7 })
-        burst(from, {
-          count: 12,
-          colors: [...ownColors, HURT[0]],
-          vx: hero.vx * 0.8,
-          vy: -6,
-          speed: 10,
-          size: 28,
-          headStart: 2,
-        })
-        numbers.lose(
-          event.damage,
-          // It flies the way that the hero does, and off the foe.
-          { x: x + side * 90, y: y - 190 },
-          mustBeSeen(run),
-        )
-        shakeBy(20)
-        break
-      }
       case "propHit": {
         const { prop, isBroken } = event
         const colors = PROP_COLORS[prop]
@@ -602,10 +364,6 @@ export const createEffects = (
         pops.add(event, event.find)
         break
       }
-      case "nip":
-        burst(event, { count: 2, colors: PAPER, speed: 5, size: 16, life: 16 })
-        showNip(event, run)
-        break
       case "bundle":
         glow(event, 150, PRESENT[0])
         burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
@@ -675,23 +433,13 @@ export const createEffects = (
     }
   }
 
-  /** What is left of the boss bursts again and again, here and there. */
-  const goOn = ({ at, colors, steps }: Finale) => {
-    if (steps % 9 !== 0) return
-    const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
-    ring(from, chance(90, 210), GOLD)
-    glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 12, inFront: 2, colors, vy: -7, speed: 15, size: 42 })
-    shakeBy(16)
-  }
-
   return {
     behind: sparks.behind,
     front: sparks.front,
     step(run) {
       for (const event of run.events) show(event, run)
       const { foes, props, grid } = run.rooms[run.at]
-      foesBefore = foes
+      before.foes = foes
       propsBefore = props
       // They are read while all else stands still.
       numbers.step()
@@ -708,7 +456,7 @@ export const createEffects = (
       for (const one of later) one.steps -= 1
       for (const one of due) one.show()
       if (finale) {
-        goOn(finale)
+        goOn(finale, tools)
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }

@@ -50,3 +50,6 @@ export const bladeLightOf = ({ heir, weapon }: Run) =>
 /** Which way something is thrown that goes to a side, and a little up. */
 export const wayTo = (direction: number) =>
   direction > 0 ? -0.22 : Math.PI + 0.22
+
+/** The screen is never shaken more than this. */
+export const MOST_SHAKE = 34

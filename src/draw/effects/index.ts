@@ -1,9 +1,13 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { falls } from "./falls"
+import { hits } from "./hits"
 import { moves } from "./moves"
 import type { Shows, Tools } from "./show"
 
 const shows: Partial<Shows> = {
+  ...falls,
+  ...hits,
   ...moves,
 }
 
