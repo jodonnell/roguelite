@@ -18,8 +18,8 @@ His blurb is now: "Fills the air with flour and sets it off. His stone is hard t
   follow. It gets behind a shield, breaks barrels and shots, and does him no harm: it carries him, and gives him back his jumps
   and dashes.
 - **The stone:** hold the attack. The blow comes as always, and then a ring closes around him pane by pane for a third of a second
-  (`holding.png`). Only when it is closed does the stone turn. Letting go before that costs nothing. The stone hits all around, faster and harder with time, but he can hardly steer. Once it is
-  heavy no hit stops it, and landings hit the ground. Let go, and it flies out, hits hardest and drags him along. That is
+  (`holding.png`). Only when it is closed does the stone turn. Letting go before that costs nothing. The stone hits
+  all around, faster and harder with time, but he can hardly steer. Once it is heavy no hit stops it, and landings hit the ground. Let go, and it flies out, hits hardest and drags him along. That is
   the risk: only a boom gets him out of it.
 - **Feeding on fights:** blows, turning and fallen foes grind new flour, and each new room fills the sack.
 
@@ -48,6 +48,13 @@ This branch joins the knacks of the bellguard, the foxglove and the grandmother 
   - A blow shared on the grandmother's thread could fell both at once. Now the one that is left always gets its last part of the fight.
   - The bot of `duetBot.ts` tried things out with the real knack, and not with a copy.
 - When the bell turns the shots of the duo back, they glow like friends.
+- **The finds:** no knack hears what a find strikes. Before, an echo in the turning stone ground flour as if the stone had hit.
+  `test/sim/knacks/finds.test.ts` plays each hero with the echo, the purse and the metronome, alone and all three: they answer no more
+  than once to each hit of flour, yarn, fireflies and the bell, and it comes to an end. With yarn they pay best: all three gave the grandmother nearly
+  three times the harm in a rough trial, as each foe on the thread counts. The purse then eats its 2 gold for every one of them, too.
+- **The sparks:** all knacks draw with `src/draw/sparks/`. `glass/rings.ts` is gone. Their harm shows in the same numbers.
+- A coin that fell through a door in the floor was lost. Now it comes to the hero (`loot.ts`). It has nothing to do with knacks, but
+  a test found it here.
 - The coach at the top tells the key of each knack once: `knack` in the hero's file.
 
 ## Balance
@@ -74,7 +81,8 @@ back and took from the booms and the stone instead.
 - Nobody has played it with their hands yet, only scripts and the bot. How the haul feels is a guess.
 - In a big chain of booms it is hard to see foes for a third of a second.
 - The marks of what comes suppose that he stays where he is, so they move along with him. What a foe does by chance is a guess too.
-- That V turns some weapons and the attack key turns others has to be learned, and nothing in the game says so yet.
+- That V turns some weapons and the attack key turns others has to be learned. The game
+  only tells him how to use flour.
 
 ## For you to judge
 
