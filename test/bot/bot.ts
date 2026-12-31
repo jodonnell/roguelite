@@ -27,6 +27,8 @@ export type Level = Readonly<{
   misjudges: number
   /** How much it minds a hit, against dealing one as hard. */
   care: number
+  /** It goes straight to the boss, and not to every room first. */
+  isHurried?: boolean
 }>
 
 export const LEVELS = {
@@ -240,6 +242,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
+  const isWanted = (room: number) =>
+    level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
   const sideOnwards = (): number | null => {
     const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
@@ -248,7 +252,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       for (const { door, to: next } of exits) {
         if (from.has(next)) continue
         const way = first ?? door
-        if (!run.rooms[next].isVisited) return way
+        if (isWanted(next)) return way
         from.set(next, way)
       }
     }
@@ -360,7 +364,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         const isGuarded = might === 1 && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = might === 1 ? (kind.yields?.(foe) ?? 1) : 1
+        const through = kind.softness?.(foe) ?? 1
         const dealt = Math.min(health, damage * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
@@ -544,7 +548,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     ]
     const all = [...plans, ...more]
     since = 0
-    thinkIn = isCalm ? 14 : level.thinksEvery
+    thinkIn = Math.max(level.thinksEvery, isCalm ? 14 : 0)
     if (chance(level.slips)) {
       now = all[draw(keeper, all.length)]
       return

@@ -1,4 +1,5 @@
 import type { Direction } from "./body"
+import { hitBack } from "./chick"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
@@ -121,6 +122,7 @@ export const sendBack = (
   way: Direction = run.hero.facing,
 ): boolean => {
   if (shot.look === "clapper") return sendHome(run, shot)
+  if (shot.look === "chick") return hitBack(run, shot)
   if (shot.look !== "ball") return false
   Object.assign(shot, {
     isFriendly: true,

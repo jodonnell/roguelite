@@ -6,6 +6,7 @@ import { allFurniture } from "@/src/sim/furniture"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { NO_INPUT } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -29,6 +30,7 @@ const STEPS = 60 * 60 * (process.env.SOAK ? 3 : 1)
 const STAYS = 150
 const STURDY = 1e5
 const MOST_CASTLES = 4000
+const MOST_MORE = 6
 
 const furnished = Object.entries(rooms).flatMap(([name, room]) => {
   const { furniture: pieces }: RoomTemplate = room
@@ -37,11 +39,14 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 
 /** A run in a castle that has this room, and which of its rooms that is. */
 const castleWith = (name: RoomName, seed: number, heir: Heir) => {
+  // Those that teach are only in the castle of the first heir.
+  const isFirst = rooms[name].kind === "first"
   for (let i = 0; i < MOST_CASTLES; i += 1) {
     const run = newRun({
       seed: seed * MOST_CASTLES + i,
       heir,
       stats: statsOf(heir, {}),
+      gone: isFirst ? 0 : undefined,
     })
     const at = run.castle.rooms.findIndex(({ template }) => template === name)
     if (at >= 0) return { run, at }
@@ -110,13 +115,20 @@ const playIn = (name: RoomName, seed: number) => {
   }
   const { run, at } = castleWith(name, seed, heir)
   run.stats.health = run.hero.health = STURDY
-  enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+  // It comes from the side of the start, as whoever plays does.
+  const all = run.castle.rooms
+  const { door } = all[at].exits.reduce((one, other) =>
+    all[other.to].away < all[one.to].away ? other : one,
+  )
+  enterRoom(run, at, door)
+  // Some pieces take their place in the first step.
+  stepRun(run, NO_INPUT)
   const watcher = watch(run)
   const hands = HANDS[seed % 3 === 0 ? "mashing" : "wandering"](keeper)
   const told = new Set<string>()
   for (let step = 0; step < STEPS && !run.ending; step += 1) {
     if (run.at !== at) {
-      enterRoom(run, at, run.castle.rooms[at].exits[0].door)
+      enterRoom(run, at, door)
       run.events = []
       watcher.look()
     }
@@ -147,9 +159,12 @@ describe.each(furnished)("the furniture of %s", (name) => {
   it("does nothing that is wrong", { timeout: 600_000 }, () => {
     const found: string[] = []
     const all = new Set<string>()
-    for (let seed = FROM; seed < FROM + RUNS; seed += 1) {
+    let more = 0
+    for (let seed = FROM; seed < FROM + RUNS + more; seed += 1) {
       const { troubles, told } = playIn(name, seed)
       for (const what of told) all.add(what)
+      // Some pieces are only for a plunge, which takes a few tries.
+      if (all.size === 0 && more < MOST_MORE) more += 1
       for (const { what, step } of troubles) {
         found.push(`${what}: seed ${seed}, step ${step}`)
       }

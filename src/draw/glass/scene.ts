@@ -1,0 +1,552 @@
+import {
+  Container,
+  Geometry,
+  GlProgram,
+  Graphics,
+  Mesh,
+  Shader,
+  type TextureSource,
+  UniformGroup,
+} from "pixi.js"
+import type { Camera } from "@/src/draw/camera"
+import { FAR } from "@/src/draw/moods/mood"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
+import type { Alight } from "./alight"
+import {
+  type Light,
+  LIGHT_HEIGHT,
+  LIGHTS,
+  PANES_WIDE,
+  sourceOf,
+  VERSION,
+} from "./filter"
+import { LAYER_NAMES, type LayerName, LAYERS } from "./layers"
+import { type FarPart, FAR_SIZE } from "./paint"
+import type { Quality } from "./quality"
+import type { Maps } from "./shade"
+import { type Area, MOST_PANES } from "./sheet"
+
+/*
+ * Shows a room: the world outside, and then its sheets of glass one over the
+ * other, each in pieces. All of them are lit in the same light.
+ */
+
+/** How wide the edge of the light is that comes in with the hero. */
+const EDGE = 300
+/** The front makes way for so many bodies at most. */
+const MOST_BODIES = 14
+
+/** How far the world outside goes with the camera, at most. */
+const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
+
+const vertex = `${VERSION}
+in vec2 aPosition;
+out vec2 vPart;
+out vec2 vAt;
+out vec2 vAir;
+uniform mat3 uProjectionMatrix;
+uniform mat3 uWorldTransformMatrix;
+uniform mat3 uTransformMatrix;
+uniform vec4 uTile;
+uniform vec4 uPlace;
+uniform vec4 uSpan;
+
+void main() {
+  vec2 p = uTile.xy + aPosition * uTile.zw;
+  mat3 matrix = uProjectionMatrix * uWorldTransformMatrix * uTransformMatrix;
+  gl_Position = vec4((matrix * vec3(p, 1.)).xy, 0., 1.);
+  vPart = aPosition;
+  // Where in the room it is seen now
+  vAt = p * uPlace.xy + uPlace.zw;
+  vAir = uSpan.x < 1. ? p : vAt;
+}`
+
+const HEAD = `${VERSION}
+in vec2 vPart;
+in vec2 vAt;
+in vec2 vAir;
+out vec4 finalColor;
+uniform vec4 uColor;
+uniform vec4 uSpan;
+uniform vec4 uMood;
+uniform vec4 uDoor;
+uniform vec4 uSun;
+uniform sampler2D uAir;
+
+// Light in the air is known for where a place is seen from right before it.
+vec3 beamAt(vec2 p, out float onStone) {
+  vec2 middle = vec2(${STAGE_WIDTH / 2}., ${STAGE_HEIGHT / 2}.);
+  vec2 best = clamp((p - middle) / uSpan.x, vec2(0.), uSpan.yz);
+  vec2 at = p + best * (1. - uSpan.x);
+  vec4 air = texture(uAir, at / uSun.zw);
+  onStone = air.a;
+  // Colors mix to gray on their way: this brings them out again.
+  return max(mix(vec3(dot(air.rgb, vec3(.333))), air.rgb, 2.4), 0.) * uMood.y * uMood.w;
+}
+float shaftAt(vec2 at) {
+  float angle = (at.x - uSun.x) / (at.y - uSun.y);
+  return .66 + .34 * sin(angle * 46. + uMood.x * .35) * sin(angle * 19. - uMood.x * .22);
+}
+vec3 dustIn(vec3 beam, vec2 at) {
+  vec2 drift = at / 62. + vec2(uMood.x * .09, sin(uMood.x * .11) * .5 - uMood.x * .05);
+  vec2 cell = floor(drift);
+  vec2 any = fract(sin(vec2(dot(cell, vec2(127.1, 311.7)), dot(cell, vec2(269.5, 183.3)))) * 43758.5453);
+  vec2 off = (drift - cell - .25 - .5 * any - .14 * sin(uMood.x * (.3 + any) + any.yx * 6.3)) * 62.;
+  float mote = smoothstep(2.6 + 2. * any.x, .6, length(off)) * (.55 + .45 * sin(uMood.x * (.6 + any.x) + any.y * 40.));
+  return (beam + .25 * dot(beam, vec3(1.))) * mote * uDoor.w;
+}
+// Bright glass keeps its color: it gets no brighter than it can be shown.
+vec3 shown(vec3 color) {
+  float most = max(color.r, max(color.g, color.b));
+  return most > .7 ? color * (1. - .3 * exp((.7 - most) / .3)) / most : color;
+}
+`
+
+const sheetOf = (quality: Quality, isFront: boolean) => `${HEAD}
+uniform sampler2D uGlass;
+uniform highp sampler2D uDetail;
+uniform sampler2D uPanes;
+uniform vec4 uLight[${LIGHTS.full}];
+uniform vec4 uGlow[${LIGHTS.full}];
+${isFront ? `uniform vec4 uBody[${MOST_BODIES}];` : ""}
+
+void main() {
+  vec4 glass = texture(uGlass, vPart);
+  // Up to the middle it is the edge of the lead, and then it is glass.
+  float there = min(1., glass.a * 2.02);
+  if (there < .01) discard;
+  glass.a = max(0., glass.a * 2.008 - 1.008);
+  vec4 detail = texelFetch(uDetail, min(ivec2(vPart * vec2(textureSize(uDetail, 0))), textureSize(uDetail, 0) - 1), 0);
+  int id = int(detail.b * 255. + .5) + int(detail.a * 255. + .5) * 256;
+  vec4 pane = texelFetch(uPanes, ivec2(id & 127, id >> 7), 0);
+
+  // What is lit breathes a little, each pane in its own time.
+  float breath = .96 + .05 * sin(uMood.x * 1.1 + pane.a * 40.);
+  float lit = max(pane.r * uMood.y, pane.g) * breath;
+  float bright = mix(pane.b, 1.08, lit) + pane.g * .35;
+  vec3 color = glass.rgb * mix(1., bright, glass.a);
+  vec3 tint = glass.rgb / max(max(glass.r, max(glass.g, glass.b)), .16);
+
+  ${
+    isFront
+      ? ""
+      : `float onStone;
+  vec3 beam = beamAt(vAir, onStone);
+  float shaft = shaftAt(vAt);
+  onStone *= uSpan.w;
+  color += beam * mix(.8 * shaft + .12 * tint * glass.a, shaft * (2.2 * tint + 1.4) * glass.a, onStone);
+  ${quality === "full" ? "color += dustIn(beam, vAt) * (1. - onStone);" : ""}`
+  }
+
+  vec2 slope = texture(uDetail, vPart).rg - .5;
+  vec3 normal = normalize(vec3(slope * 2.4, 1.));
+  for (int i = 0; i < ${isFront ? 1 : LIGHTS[quality]}; i++) {
+    vec2 to = uLight[i].xy - vAt;
+    float fade = 1. - dot(to, to) * uLight[i].z;
+    if (fade <= 0.) continue;
+    fade *= fade;
+    vec3 way = normalize(vec3(to, ${LIGHT_HEIGHT}.));
+    float through = max(0., dot(normal, way)) * glass.a * .62;
+    vec3 thrown = tint * tint * through;
+    ${
+      quality === "full"
+        ? `float glint = max(0., dot(normal, normalize(way + vec3(0., 0., 1.))));
+    glint *= glint; glint *= glint; glint *= glint; glint *= glint; glint *= glint;
+    thrown += glint * mix(.8, .5, glass.a);`
+        : ""
+    }
+    // What is farther back gets less of it.
+    color += uGlow[i].rgb * fade * thrown * mix(.55, 1., uSpan.w);
+  }
+  // Coming in, the light runs through the room from the door. What can be stood
+  // on and what hurts is there ahead of it.
+  float far = distance(vAt, uDoor.xy) - uDoor.z;
+  if (far > -${EDGE}.) {
+    float needed = smoothstep(.76, .84, pane.b);
+    color *= mix(mix(.28, .85, needed), 1., smoothstep(0., -${EDGE}., far));
+    color += glass.rgb * smoothstep(${EDGE / 2}., 0., abs(far + ${EDGE / 2}.)) * .45;
+  }
+  ${
+    isFront
+      ? `for (int i = 0; i < ${MOST_BODIES}; i++) {
+    vec2 to = uBody[i].xy - vAt;
+    there *= smoothstep(.35, 1., dot(to, to) * uBody[i].z);
+  }`
+      : ""
+  }
+  finalColor = vec4(shown(color), 1.) * there * uMood.z * uColor;
+}`
+
+const outside = `${HEAD}
+uniform sampler2D uGlass;
+uniform vec4 uFar;
+
+void main() {
+  vec4 glass = texture(uGlass, vPart);
+  float there = min(1., glass.a * 2.02);
+  if (there < .01) discard;
+  vec3 color = glass.rgb * uFar.x;
+  float onStone;
+  color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
+  float far = distance(vAt, uDoor.xy) - uDoor.z;
+  if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
+  finalColor = vec4(shown(color), 1.) * there * uMood.z * uColor;
+}`
+
+const programOf = (fragment: string, name: string) =>
+  GlProgram.from({
+    vertex,
+    fragment,
+    name,
+    preferredFragmentPrecision: "highp",
+  })
+
+const vec4 = (values = [0, 0, 0, 0]) => ({
+  value: new Float32Array(values),
+  type: "vec4<f32>" as const,
+})
+const vec4s = (size: number) => ({
+  value: new Float32Array(size * 4),
+  type: "vec4<f32>" as const,
+  size,
+})
+
+export type TileSources = Readonly<{
+  glass: TextureSource
+  detail: TextureSource
+}>
+export const createTileSources = (
+  { glass, detail }: Maps,
+  width: number,
+  height: number,
+): TileSources => ({
+  glass: sourceOf(glass, width, height),
+  detail: sourceOf(detail, width, height),
+})
+export const createFarSource = (pixels: Uint8Array<ArrayBuffer>) =>
+  sourceOf(pixels, FAR_SIZE.width, FAR_SIZE.height)
+
+type Size = Readonly<{ width: number; height: number }>
+
+const createQuad = () =>
+  new Geometry({
+    attributes: { aPosition: [0, 0, 1, 0, 1, 1, 0, 1] },
+    indexBuffer: [0, 1, 2, 0, 2, 3],
+  })
+
+type Body = Readonly<{ x: number; y: number; width: number; height: number }>
+/** In so many steps a piece appears that comes late. */
+const APPEAR_STEPS = 24
+
+type Tile = {
+  mesh: Mesh<Geometry, Shader>
+  shaders: Record<Quality, Shader>
+  layer: LayerName
+  area: Area
+}
+
+export const createScene = () => {
+  const lights = new UniformGroup({
+    uMood: vec4(),
+    // The door that the hero came in by, how far its light has run, and
+    // how bright the dust is
+    uDoor: vec4([0, 0, 1e5, 0]),
+    // Where the sun is, and the size of the room
+    uSun: vec4([0, 0, 1, 1]),
+    uFar: vec4(),
+    uLight: vec4s(LIGHTS.full),
+    uGlow: vec4s(LIGHTS.full),
+    uBody: vec4s(MOST_BODIES),
+  })
+  const panes = sourceOf(
+    new Uint8Array(MOST_PANES * 4),
+    PANES_WIDE,
+    PANES_WIDE,
+    "nearest",
+  )
+  /** The light in the air has the size of the room. */
+  let air = sourceOf(new Uint8Array(4), 1, 1)
+  const quad = createQuad()
+  const programs = {
+    full: programOf(sheetOf("full", false), "sheet-full"),
+    simple: programOf(sheetOf("simple", false), "sheet-simple"),
+  }
+  const front = programOf(sheetOf("simple", true), "sheet-front")
+  const far = programOf(outside, "outside")
+
+  const createLayer = () => ({
+    view: new Container(),
+    place: new UniformGroup({
+      // How large it is seen against the ground, and where its corner is there
+      uPlace: vec4([1, 1, 0, 0]),
+      // Its pace, how far the camera can go, and whether it is the ground
+      uSpan: vec4([1, 0, 0, 0]),
+    }),
+  })
+  const layers = {
+    wall: createLayer(),
+    hall: createLayer(),
+    ground: createLayer(),
+    front: createLayer(),
+  }
+  const outsides = { sky: createLayer(), land: createLayer() }
+  const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
+  const tiles = new Map<string, Tile>()
+  /** Dark glass stands in for the pieces of the far wall that are to come. */
+  const curtains = new Map<string, Graphics>()
+  /** What drifts by outside goes here. */
+  const weather = new Container()
+  const back = new Container({
+    children: [
+      outsides.sky.view,
+      outsides.land.view,
+      weather,
+      layers.wall.view,
+      layers.hall.view,
+      layers.ground.view,
+    ],
+  })
+  let quality: Quality = "full"
+  let room: Size = { width: STAGE_WIDTH, height: STAGE_HEIGHT }
+  let farFlip = 1
+
+  const createShader = (
+    glProgram: GlProgram,
+    layer: ReturnType<typeof createLayer>,
+    area: Area,
+    maps: { uGlass: TextureSource; uDetail?: TextureSource },
+  ) =>
+    new Shader({
+      glProgram,
+      resources: {
+        lights,
+        place: layer.place,
+        tile: { uTile: vec4([area.x, area.y, area.width, area.height]) },
+        uAir: air,
+        ...(maps.uDetail ? { uPanes: panes } : {}),
+        ...maps,
+      },
+    })
+
+  const drop = (name: string) => {
+    const tile = tiles.get(name)
+    if (!tile) return
+    tile.mesh.destroy()
+    for (const shader of new Set(Object.values(tile.shaders))) shader.destroy()
+    tiles.delete(name)
+  }
+
+  /** Puts a layer so that this place of it is in the middle of the picture. */
+  const setPlace = (
+    { view, place }: ReturnType<typeof createLayer>,
+    pace: number,
+    camera: Camera,
+    middle: Readonly<{ x: number; y: number }>,
+    flip = 1,
+  ) => {
+    // The eye leans aside: what is on the ground doesn't move.
+    const x = middle.x - camera.leanX * (1 - pace) * flip
+    const y = middle.y - camera.leanY * (1 - pace)
+    const scale = 1 + (camera.scale - 1) * pace
+    view.scale.set(scale * flip, scale)
+    view.position.set(
+      STAGE_WIDTH / 2 - x * scale * flip,
+      STAGE_HEIGHT / 2 - y * scale,
+    )
+    const large = scale / camera.scale
+    place.uniforms.uPlace.set([
+      large * flip,
+      large,
+      camera.x - x * large * flip,
+      camera.y - y * large,
+    ])
+    place.update()
+  }
+
+  return {
+    back,
+    front: layers.front.view,
+    ground: layers.ground.view,
+    weather,
+    /** Begins with an empty room. */
+    showRoom(size: Size, isFlipped: boolean) {
+      for (const name of tiles.keys()) drop(name)
+      for (const curtain of curtains.values()) curtain.destroy()
+      curtains.clear()
+      room = size
+      farFlip = isFlipped ? -1 : 1
+    },
+    showFar(part: FarPart, source: TextureSource) {
+      farMeshes[part]?.destroy()
+      const layer = outsides[part]
+      const area = { x: 0, y: 0, width: FAR.width, height: FAR.height }
+      const mesh = new Mesh<Geometry, Shader>({
+        geometry: quad,
+        shader: createShader(far, layer, area, { uGlass: source }),
+      })
+      farMeshes[part] = mesh
+      layer.view.addChild(mesh)
+    },
+    /** Hides the world outside where a piece of the far wall is still missing. */
+    addCurtain(name: string, { x, y, width, height }: Area, color: string) {
+      if (curtains.has(name)) return
+      const curtain = new Graphics().rect(x, y, width, height).fill(color)
+      curtain.tint = 0x6c6c6c
+      curtains.set(name, curtain)
+      layers.wall.view.addChildAt(curtain, 0)
+    },
+    /** Pieces that came late appear, before what stood in for them goes. */
+    step() {
+      for (const [name, curtain] of curtains) {
+        const mesh = tiles.get(name)?.mesh
+        if (!mesh) continue
+        mesh.alpha = Math.min(1, mesh.alpha + 1 / APPEAR_STEPS)
+        if (mesh.alpha < 1) continue
+        curtain.destroy()
+        curtains.delete(name)
+      }
+    },
+    hasTile: (name: string) => tiles.has(name),
+    addTile(
+      name: string,
+      layer: LayerName,
+      area: Area,
+      { glass, detail }: TileSources,
+    ) {
+      drop(name)
+      const maps = { uGlass: glass, uDetail: detail }
+      const of = (program: GlProgram) =>
+        createShader(program, layers[layer], area, maps)
+      const only = layer === "front" ? of(front) : null
+      const shaders = {
+        full: only ?? of(programs.full),
+        simple: only ?? of(programs.simple),
+      }
+      const mesh = new Mesh<Geometry, Shader>({
+        geometry: quad,
+        shader: shaders[quality],
+      })
+      if (curtains.has(name)) mesh.alpha = 0
+      layers[layer].view.addChild(mesh)
+      tiles.set(name, { mesh, shaders, layer, area })
+    },
+    dropTile: drop,
+    setQuality(to: Quality) {
+      if (to === quality) return
+      quality = to
+      for (const { mesh, shaders } of tiles.values()) mesh.shader = shaders[to]
+    },
+    showAlight(alight: Pick<Alight, "panes" | "air">, airColumns: number) {
+      const rows = alight.air.length / 4 / airColumns
+      if (air.pixelWidth !== airColumns || air.pixelHeight !== rows) {
+        const last = air
+        air = sourceOf(alight.air, airColumns, rows)
+        const shaders = [
+          ...[...tiles.values()].flatMap((tile) => Object.values(tile.shaders)),
+          ...Object.values(farMeshes).map(({ shader }) => shader as Shader),
+        ]
+        for (const { resources } of shaders) resources.uAir = air
+        // Shaders of rooms that are gone still know it, so it isn't destroyed.
+        last.unload()
+      }
+      panes.resource = alight.panes
+      air.resource = alight.air
+      panes.update()
+      air.update()
+    },
+    setSun(x: number, y: number) {
+      lights.uniforms.uSun.set([x, y, room.width, room.height])
+    },
+    /** `outside` is how bright the world behind the windows is. */
+    setMood(
+      seconds: number,
+      level: number,
+      shown: number,
+      gain: number,
+      outsideLight: number,
+    ) {
+      lights.uniforms.uMood.set([seconds, level, shown, gain])
+      lights.uniforms.uFar[0] = outsideLight
+    },
+    setDoor(x: number, y: number, reach: number, dust: number) {
+      lights.uniforms.uDoor.set([x, y, reach, dust])
+    },
+    setLights(all: readonly Light[]) {
+      const { uLight, uGlow } = lights.uniforms
+      uLight.fill(0)
+      uGlow.fill(0)
+      all.slice(0, LIGHTS.full).forEach((light, i) => {
+        const { x, y, reach, color, strength } = light
+        uLight.set([x, y, 1 / reach ** 2], i * 4)
+        uGlow.set(
+          color.map((value) => value * strength),
+          i * 4,
+        )
+      })
+    },
+    /** Nothing in front ever hides one of these. */
+    setBodies(bodies: readonly Body[]) {
+      const { uBody } = lights.uniforms
+      for (let i = 0; i < MOST_BODIES; i += 1) {
+        const body = bodies[i]
+        if (!body) uBody.set([1e5, 1e5, 1, 0], i * 4)
+        else {
+          const { x, y, width, height } = body
+          const reach = Math.hypot(width, height) / 2 + 150
+          uBody.set([x, y - height / 2, 1 / reach ** 2, 0], i * 4)
+        }
+      }
+      lights.update()
+    },
+    /**
+     * Puts all layers where they are seen from here. Pieces farther out of the
+     * picture than `around` are left out.
+     */
+    look(camera: Camera, around: number) {
+      const wayX = Math.max(0, room.width - STAGE_WIDTH)
+      const wayY = Math.max(0, room.height - STAGE_HEIGHT)
+      for (const name of LAYER_NAMES) {
+        const { pace } = LAYERS[name]
+        const layer = layers[name]
+        layer.place.uniforms.uSpan.set([
+          pace,
+          wayX,
+          wayY,
+          name === "ground" ? 1 : 0,
+        ])
+        setPlace(layer, pace, camera, {
+          x: STAGE_WIDTH / 2 + (camera.x - STAGE_WIDTH / 2) * pace,
+          y: STAGE_HEIGHT / 2 + (camera.y - STAGE_HEIGHT / 2) * pace,
+        })
+      }
+      for (const { mesh, layer, area } of tiles.values()) {
+        const { position, scale } = layers[layer].view
+        const left = area.x * scale.x + position.x
+        const top = area.y * scale.y + position.y
+        mesh.visible =
+          left < STAGE_WIDTH + around &&
+          top < STAGE_HEIGHT + around &&
+          left + area.width * scale.x > -around &&
+          top + area.height * scale.y > -around
+      }
+      for (const part of ["sky", "land"] as const) {
+        // In a very wide room it goes slower, or it would end.
+        const pace = Math.min(
+          FAR_PACE[part],
+          (FAR.width - STAGE_WIDTH - 280) / (wayX || 1),
+          (FAR.height - STAGE_HEIGHT - 120) / (wayY || 1),
+        )
+        setPlace(
+          outsides[part],
+          FAR_PACE[part],
+          camera,
+          {
+            x: FAR.width / 2 + (camera.x - room.width / 2) * pace * farFlip,
+            y: FAR.height / 2 + (camera.y - room.height / 2) * pace,
+          },
+          farFlip,
+        )
+      }
+    },
+  }
+}

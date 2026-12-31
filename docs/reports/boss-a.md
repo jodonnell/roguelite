@@ -98,7 +98,7 @@ it warns first, and each of the five heroes plays that rally in a test.
 
 ## Outside the job
 
-- `hurt.ts`, `foe.ts`: a foe may take a part of a blow (`yields`). Other foes are as they were.
+- The bots reckon with the `softness` of every foe now, as they look ahead.
 - `shots.ts`, `shotWays.ts`: the looks "clapper" and "shard". A wave can turn at a wall, a chip can lie down as a shard.
 - `events.ts`: "bonk", with `what`. It is seen in `effects/foes.ts` and heard in `play.ts`.
 - `furniture/ownHouse.ts`, in the rules and in the drawing: its bell on the rope.
