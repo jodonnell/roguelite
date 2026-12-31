@@ -109,6 +109,8 @@ export type HeroGlass = Readonly<{
   /** It is thrust and not swung. */
   isThrust?: boolean
   isWeaponInFront?: boolean
+  /** Its arms are under something just now, and so is whatever they hold. */
+  isCovered?: (run: Run) => boolean
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
   /** The panes that the weapon leaves behind, and those of the hero itself. */
@@ -822,8 +824,9 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
+      const isInFront = glass.isWeaponInFront && !glass.isCovered?.(run)
       if (hero.move === "plunge") parts.layer("before")
-      else if (doing === "slam" || glass.isWeaponInFront) {
+      else if (doing === "slam" || isInFront) {
         parts.layer("foremost")
       } else parts.layer("behind")
       parts.look(gaze)

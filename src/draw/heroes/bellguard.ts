@@ -156,6 +156,7 @@ export const bellguard: HeroGlass = {
   moves: { knack },
   weaponGlow: { color: "#ffc62e", much: (run) => GLOWS[tollsOf(run)] },
   isBlind: isDazed,
+  isCovered: (run) => (bellOf(run)?.bell ?? "worn") !== "worn",
   helm,
   eyes: {
     calm: [
