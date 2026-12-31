@@ -128,8 +128,9 @@ export const createWornView = (): WornView => {
     const full = honey / Math.max(1, run.stats.honeyKept)
     for (const [i, long] of [13, 24, 16, 20].entries()) {
       const along = 0.08 + i * 0.13
-      const x = hand.x + (tip.x - hand.x) * along
-      const y = hand.y + (tip.y - hand.y) * along
+      // Side by side, also when it points straight up
+      const x = hand.x + (tip.x - hand.x) * along + (i - 1.5) * 5
+      const y = hand.y + (tip.y - hand.y) * along * 0.6
       const down = long * (0.35 + 0.65 * full) + Math.sin(now * 0.06 + i) * 2
       over
         .moveTo(x, y)
