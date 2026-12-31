@@ -25,13 +25,14 @@ type View = Readonly<{
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
+  // The first to be made is the first to have its glass painted.
+  const hud = createHud(hands)
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
-  const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
   const showCursor = createCursor(app)

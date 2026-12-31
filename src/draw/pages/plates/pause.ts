@@ -2,12 +2,13 @@ import { fan, strips, whole } from "@/src/draw/glass/cuts"
 import { box, ellipse, type Points } from "@/src/draw/glass/shapes"
 import { MOST_VOLUME, VOLUME_ROWS } from "@/src/session/volume"
 import type { Plate } from "./plate"
-import { cutPanel, within } from "./wall"
+import { cutPanel, growBy, within } from "./wall"
 
-/** The panel that lies on the run. Around it there is nothing. */
-export const PAUSE_PANEL: Points = [
+const PANEL: Points = [
   350, 972, 350, 176, 560, 132, 960, 114, 1360, 132, 1570, 176, 1570, 972,
 ]
+/** The panel lies on the run, with its frame. Around it there is nothing. */
+export const PAUSE_OUTLINE = growBy(PANEL, 25)
 /** The round window that the hero stands in. */
 export const PAUSE_ROUND = { x: 560, y: 336, radius: 134 }
 
@@ -27,7 +28,7 @@ export const placeOfLevel = (row: number, level: number) => ({
 export const pause: Plate = {
   sun: { x: 960, y: -700 },
   draw(on) {
-    cutPanel(on, "panel", PAUSE_PANEL)
+    cutPanel(on, "panel", PANEL)
     const { x, y, radius } = PAUSE_ROUND
     on("frame")(ellipse(x, y, radius + 16, radius + 16, 48), {
       colors: ["#c89a3c", "#e0b04a", "#b08434"],

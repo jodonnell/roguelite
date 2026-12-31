@@ -69,9 +69,9 @@ const cutBud = (on: On, feather: number) => {
   })
 }
 
-const cutFeather = (on: On, name: UpgradeName) => {
-  const { feather, levels } = upgrades[name]
-  const { feather: colors, draw } = emblemOf(name)
+const cutVane = (on: On, name: UpgradeName) => {
+  const { feather } = upgrades[name]
+  const { feather: colors } = emblemOf(name)
   const { x, y, angle } = placeOfFeather(feather)
   const { points, cut } = turnAt(x, y, angle)
   on(`${name} vane`)(points(VANE), {
@@ -83,6 +83,13 @@ const cutFeather = (on: On, name: UpgradeName) => {
     inner: 2.4,
     lead: 6,
   })
+}
+
+/** Its picture, in a ring that has a piece for each level. */
+const cutEye = (on: On, name: UpgradeName) => {
+  const { feather, levels } = upgrades[name]
+  const { draw } = emblemOf(name)
+  const { x, y } = placeOfFeather(feather)
   for (let level = 0; level < levels; level += 1) {
     on(`${name} ${level}`)(arcOf(x, y, level / levels, (level + 1) / levels), {
       colors: ["#ffd24a"],
@@ -231,9 +238,12 @@ export const upgradesPlate: Plate = {
     )
     // The inner feathers lie over the outer ones.
     for (let feather = FEATHERS - 1; feather >= 0; feather -= 1) {
-      if (!taken.has(feather)) cutBud(inside, feather)
+      const name = taken.get(feather)
+      if (name) cutVane(inside, name)
+      else cutBud(inside, feather)
     }
-    for (const name of taken.values()) cutFeather(inside, name)
+    // No quill may cross a picture, however many feathers there are.
+    for (const name of taken.values()) cutEye(inside, name)
     cutHen(inside)
 
     cutPanel(on, "panel", arch(1640, 806, 440, 664))

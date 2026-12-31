@@ -8,7 +8,7 @@ import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createHints, type Deed, keysOf } from "./keys"
 import type { Hands, Page } from "./page"
-import { PAUSE_PANEL, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
+import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
 import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
@@ -40,18 +40,23 @@ const fromLeft = (text: ReturnType<typeof say>) => {
   return text
 }
 
-const createKeys = (run: Run, device: Device) =>
-  new Container({
-    children: deedsOf(run).flatMap(([deed, text], i) => {
-      const y = KEYS_TOP + (i % 4) * KEYS_HEIGHT
+const createKeys = (run: Run, device: Device) => {
+  const deeds = deedsOf(run)
+  const rows = Math.ceil(deeds.length / 2)
+  // Fewer of them stand in the middle of the same place.
+  const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
+  return new Container({
+    children: deeds.flatMap(([deed, text], i) => {
+      const y = top + (i % rows) * KEYS_HEIGHT
       // The keys end where their words begin.
-      const middle = i < 4 ? 948 : 1300
+      const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
       keys.position.set(middle - 14 - keys.long, y)
       const label = say(text, middle, y - 1, { size: 25, isBare: true })
       return [keys, fromLeft(label)]
     }),
   })
+}
 
 /** The heir, at the top of the page. */
 const createHead = ({ heir }: Run) => {
@@ -81,11 +86,10 @@ export const createPausePage = (hands: Hands): Page => {
   const { volume } = hands
   const surface = createSurface()
   // Only the panel hides the run.
-  const shape = new Graphics().poly([...PAUSE_PANEL]).fill("#ffffff")
-  shape.stroke({ color: "#ffffff", width: 48, join: "round" })
+  const shape = new Graphics().poly([...PAUSE_OUTLINE]).fill("#ffffff")
   surface.view.mask = shape
-  const edge = new Graphics().poly([...PAUSE_PANEL])
-  edge.stroke({ color: "#120e24", width: 8, join: "round", alignment: -3 })
+  const edge = new Graphics().poly([...PAUSE_OUTLINE])
+  edge.stroke({ color: "#120e24", width: 10, join: "round" })
   const shade = new Graphics()
     .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
     .fill({ color: INK, alpha: 0.72 })

@@ -54,18 +54,28 @@ export const PANEL_GLASS: Glass = {
   even: 1,
 }
 
+/** The same outline, this much farther out on all sides. It runs clockwise. */
+export const growBy = (points: Points, by: number): Points => {
+  const count = points.length / 2
+  const at = (i: number) => {
+    const from = ((i + count) % count) * 2
+    return { x: points[from], y: points[from + 1] }
+  }
+  return Array.from({ length: count }, (_, i) => {
+    const [before, here, after] = [at(i - 1), at(i), at(i + 1)]
+    const one = Math.atan2(here.y - before.y, here.x - before.x)
+    const two = Math.atan2(after.y - here.y, after.x - here.x)
+    // Half way between the two edges, and farther out where they turn sharply
+    const turn = Math.atan2(Math.sin(two - one), Math.cos(two - one)) / 2
+    const far = by / Math.max(0.4, Math.cos(turn))
+    const way = one + turn - Math.PI / 2
+    return [here.x + Math.cos(way) * far, here.y + Math.sin(way) * far]
+  }).flat()
+}
+
 /** A panel of it, in a frame. */
 export const cutPanel = (on: On, group: string, points: Points) => {
-  const { top, bottom } = spansOf(points)
-  const across = points.filter((_, i) => i % 2 === 0)
-  const x = (Math.min(...across) + Math.max(...across)) / 2
-  const half = Math.max(...across) - x
-  const y = (top + bottom) / 2
-  const grown = points.map((value, i) =>
-    i % 2
-      ? y + (value - y) * (1 + 44 / (bottom - top))
-      : x + (value - x) * (1 + 22 / half),
-  )
+  const grown = growBy(points, 21)
   cutFrame(on, group, grown, 84)
   on(group)(points, PANEL_GLASS)
 }

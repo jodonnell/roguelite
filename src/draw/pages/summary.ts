@@ -21,7 +21,7 @@ import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
 import { createTurner } from "./turner"
-import { createPurse, fitTo, GOLD, say, SEA } from "./text"
+import { createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
@@ -72,14 +72,19 @@ const createTale = ({ heir, gold, rooms }: Run) => {
   const bare = { isBare: true }
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   const lit = rooms.filter(({ color }) => color >= 1).length
-  const purse = createPurse(0, 204, 44)
+  const purse = createPurse(0, 212, 50)
   const of = `${heroes[heir.hero].name}, ${quirks[heir.quirk].name}`
   const view = new Container({
     children: [
       fitTo(say(heir.name, 0, 58, { ...bare, size: 48, color: GOLD }), 450),
       fitTo(say(of, 0, 104, { ...bare, size: 28, color: SEA }), 450),
-      purse.view,
-      say("for those who come after", 0, 244, { ...bare, size: 25 }),
+      ...(gold > 0 ? [purse.view] : []),
+      say(
+        gold > 0 ? "for those who come after" : "Not a coin came back",
+        0,
+        gold > 0 ? 262 : 214,
+        { ...bare, size: 26 },
+      ),
       say(
         `${seen} of ${rooms.length} rooms seen, ${lit} full of light`,
         0,
@@ -104,7 +109,7 @@ export const createSummaryPage = (hands: Hands): Page => {
   const spark = new Graphics()
   const shards = createShards()
   const hints = createHints(MIDDLE, 1050)
-  const gone = say("", 0, 0, { size: 24, isBare: true, color: "#b9b6e0" })
+  const gone = say("", 0, 0, { size: 27, isBare: true, color: PALE })
   const content = new Container({
     children: [title, stand, panes, gone, spark, shards.view, hints.view],
   })
@@ -186,7 +191,7 @@ export const createSummaryPage = (hands: Hands): Page => {
       panes.addChild(...all.map((pane) => pane.view))
       const place = placeOfPane(FAMILY_ROW / 2)
       gone.position.set(place.x - 70, 142)
-      gone.text = out > 0 ? `and ${out} before them` : ""
+      gone.text = out > 0 ? `The family, and ${out} before them` : "The family"
     },
     draw(_, { seconds, shown: part }) {
       if (!run) return
