@@ -101,7 +101,7 @@ the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, 
   `test/sim/feel.test.ts` holds the five heroes and their hits to what was recorded on `main`. `hero.ts` is untouched.
 - `src/sim/`: `run.ts`, `doors.ts`, `stepFoes.ts`, `shots.ts`, `stepShots.ts`, `room.ts`, `state.ts`, `events.ts`, `props.ts` got lines
   for the new things. `moonbob.ts` takes its height from the foe, and `dingle.ts` says that it needs no turn to help.
-- `src/draw/`: `foes.ts`, `foes/figure.ts`, `shots.ts` (its shared part is now `shots/shotView.ts`), `effects.ts`, `view.ts`, `props.ts`,
+- `src/draw/`: `foes.ts`, `foes/figure.ts`, `shots.ts` (its shared part is now `shots/shotView.ts`), `effects/`, `view.ts`, `props.ts`,
   and `hud.ts`, which hides the keys while a champion's name is there. `src/sound/play.ts` calls the new sounds.
 - Finds: "Applause for a Jester" spares a champion in the middle of its trick, "Pickled Bees" knows the hoard, and `harm.ts`,
   `offers.ts` and `stands.ts` ask `isWon`.

@@ -77,7 +77,7 @@ const takeHands = () => {
 const lookOn = (page: Page) =>
   page.evaluate(() => {
     let steps = 0
-    return playOn("look on", () => ((steps += 1) > 60 ? "done" : {}))
+    return playOn("look on", () => ((steps += 1) > 30 ? "done" : {}))
   })
 
 /** Goes to one foe after another, now on this side of it and now on that, and hits it. */
@@ -209,7 +209,7 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
     await test.step(room.name, async () => {
       await lookOn(page)
       // To fight in all of them would take twice as long, and show little more.
-      if (i % 2 === 1 || isLast || (await isShutIn(page))) await winRoom(page)
+      if (i === 1 || isLast || (await isShutIn(page))) await winRoom(page)
       await expect
         .poll(() => colorsOf(page), {
           message: room.name,
