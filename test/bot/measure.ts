@@ -94,6 +94,16 @@ type Leg = Readonly<{
   bossSteps: number
   hasBeaten: boolean
   healthLeft: number
+  /** What the hunter did, if there was one. */
+  hunter: Readonly<{
+    /** With how much gold the hero was, each time that it came. */
+    came: readonly number[]
+    shaken: number
+    /** How often it was in the room of the hero in its own shape. */
+    met: number
+    lost: number
+    isBeaten: boolean
+  }> | null
 }>
 
 /** What came of one run. */
@@ -284,6 +294,12 @@ export const playRun = (setting: Setting) => {
     let sinceBlow = Infinity
     let healthAtBoss = 0
     let next = run
+    const { hunter } = run
+    const wasHunted = !!hunter && !hunter.isBeaten
+    const came: number[] = []
+    const shakenBefore = hunter?.shaken ?? 0
+    let faced = 0
+    let lostToHunter = 0
     while (!run.ending && next === run && run.step - began < LONGEST) {
       const { at } = run
       const isLords = at === run.castle.boss
@@ -324,12 +340,17 @@ export const playRun = (setting: Setting) => {
         fought.add(at)
       }
       let left = health
+      if (run.events.some((e) => e.type === "hunter" && e.what === "calls"))
+        came.push(run.gold)
+      if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
+        faced += 1
       for (const event of run.events) {
         if (event.type !== "heroHurt") continue
         const damage = Math.min(event.damage, health)
         left -= damage
         visit.lost += damage
         const by = culpritOf(run, event)
+        if (by === "vespergilt") lostToHunter += damage
         hurts.push({ by, room: visit.room, damage })
       }
       // The last blow often takes more than there was.
@@ -359,6 +380,15 @@ export const playRun = (setting: Setting) => {
       bossSteps,
       hasBeaten,
       healthLeft: hasBeaten ? partOfHealth(run) : 0,
+      hunter: wasHunted
+        ? {
+            came,
+            shaken: hunter.shaken - shakenBefore,
+            met: faced,
+            lost: lostToHunter,
+            isBeaten: hunter.isBeaten,
+          }
+        : null,
     })
     if (next === run) return false
     run = next

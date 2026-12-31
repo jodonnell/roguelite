@@ -57,6 +57,8 @@ import {
 } from "./mind"
 import { recordFor, strikeAt } from "./record"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
+import { createFleeing, isShunned } from "./fleeing"
+import { holdersOf } from "@/src/sim/hunter/hunter"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -326,9 +328,12 @@ export const createBot = (
   const straying = createStraying(run, keeper)
   const gifts = createGifts(run, keeper)
   const drumming = createDrumming(run)
+  const fleeing = createFleeing(run)
 
   const roomNow = () => run.rooms[run.at]
-  const isQuiet = () => roomNow().foes.length === 0
+  /** The foes that it wants to beat. Most let the hunter be. */
+  const rivals = () => (isShunned(run) ? holdersOf(roomNow()) : roomNow().foes)
+  const isQuiet = () => rivals().length === 0
   const isBossRoom = () =>
     run.at === run.castle.boss || run.at === run.castle.lodger
   const isShutIn = () => roomNow().siege?.state === "shut"
@@ -372,7 +377,8 @@ export const createBot = (
 
   /** Whether something still changes in this room. */
   const watchProgress = () => {
-    const { foes, props } = roomNow()
+    const { props } = roomNow()
+    const foes = holdersOf(roomNow())
     const health = foes.reduce((sum, foe) => sum + foe.health, 0)
     if (
       foes.length !== progress.foes ||
@@ -503,8 +509,13 @@ export const createBot = (
   }
 
   const goalNow = (sight: Sight): Goal => {
-    const { foes, props, loot } = roomNow()
+    const { props, loot } = roomNow()
+    const foes = rivals()
     const goals = new Map<number, number>()
+    const wayOut = fleeing.door(ways, onwards)
+    if (wayOut !== null) {
+      return { steps: ways.stepsTo(ways.exits[wayOut]), side: wayOut }
+    }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
     const lure = lureNow(sight)
