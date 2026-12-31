@@ -31,6 +31,7 @@ import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
 import { porch } from "./porch"
+import { recordHall } from "./recordHall"
 import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
@@ -131,6 +132,7 @@ export const rooms = {
   nurseryLine,
   mendingRoom,
   redPen,
+  recordHall,
   ribbonShelves,
   scullery,
   soupWell,

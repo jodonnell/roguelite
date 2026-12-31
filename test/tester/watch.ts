@@ -51,6 +51,8 @@ const PAID_BY_TRAPS: Partial<Record<TrapAct, number>> = {
   prize: 22,
   solved: 120,
 }
+/** What the train loses at each blow, which is less than what lies under a rug. */
+const PAID_BY_TRAIN = 18
 
 /** Whether there is a slope in or right next to a body. */
 const isAtSlope = (body: Body, grid: Grid) => {
@@ -278,7 +280,10 @@ export const watch = (run: Run) => {
       if (event.type === "furniture" && event.what === "all") {
         shaken += PAID_BY_STARS
       }
-      if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
+      if (event.type === "trap") {
+        const isTrain = event.trap === "express" && event.act === "prize"
+        gold += isTrain ? PAID_BY_TRAIN : (PAID_BY_TRAPS[event.act] ?? 0)
+      }
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)
       }

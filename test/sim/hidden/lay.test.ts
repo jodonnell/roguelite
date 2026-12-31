@@ -3,9 +3,10 @@ import type { Hidden } from "@/src/sim/hidden/hidden"
 import { HIDDEN_NAMES, NEXT_DOOR } from "@/src/sim/hidden/names"
 import { createLore } from "@/src/sim/hidden/lore"
 import { hiddenRooms } from "@/src/sim/hidden/ways"
+import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
 import { mapOf } from "@/src/sim/secrets/ways"
-import { partsOf } from "@/src/sim/secrets/secret"
+import { isOddment, partsOf } from "@/src/sim/secrets/secret"
 import { askedOf } from "@/src/sim/stepFurniture"
 import { newRun } from "../play"
 import { wayPiece } from "./find"
@@ -52,7 +53,7 @@ describe("hidden rooms", () => {
     }
   })
 
-  it("are entered from rooms where nobody lives, fights for the castle or keeps a secret", () => {
+  it("are entered from rooms where nobody lives, fights for the castle or keeps a great secret", () => {
     for (const run of castles) {
       const { castle, folk, secrets, hidden } = run
       for (const { room } of ownWays(hidden)) {
@@ -60,7 +61,8 @@ describe("hidden rooms", () => {
         expect(room).not.toBe(castle.start)
         expect(run.rooms[room].siege).toBeNull()
         expect(folk.guests.map((guest) => guest.room)).not.toContain(room)
-        const taken = secrets.laid.flatMap((laid) => [
+        const great = secrets.laid.filter(({ kind }) => !isOddment(kind))
+        const taken = great.flatMap((laid) => [
           laid.room,
           laid.sign?.room,
           laid.way?.to,
@@ -72,6 +74,21 @@ describe("hidden rooms", () => {
       }
       const hosts = hidden.ways.map(({ room }) => room)
       expect(new Set(hosts).size).toBe(hosts.length)
+    }
+  })
+
+  it("leave space for the small secret that is in the same room", () => {
+    for (const run of castles) {
+      for (const way of ownWays(run.hidden)) {
+        const { room } = way
+        const { x, y } = wayPiece(run, way)
+        const small = run.secrets.laid.filter(
+          (laid) => laid.room === room && isOddment(laid.kind),
+        )
+        for (const other of small.flatMap((laid) => partsOf(run, laid))) {
+          expect(Math.hypot(other.x - x, other.y - y)).toBeGreaterThan(CELL)
+        }
+      }
     }
   })
 

@@ -5,6 +5,7 @@ import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
+import { takeDown } from "./record"
 import type { Run } from "./state"
 import { isPlunging } from "./hero"
 import { boxesOf } from "./stepFoes"
@@ -63,6 +64,7 @@ export const hitIn = (
     sparesFoes = false,
   }: HitOptions,
 ): boolean => {
+  if (kind !== "find") takeDown(run, box)
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
   const isNew = (id: number) => !struck.includes(id)

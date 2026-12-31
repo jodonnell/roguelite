@@ -125,6 +125,7 @@ const bosses: readonly [FoeName, RoomName][] = [
   ["eiderdowager", "dryingLoft"],
   ["huffkin", "organLoft"],
   ["hundredwight", "weighHouse"],
+  ["stenotaph", "recordHall"],
 ]
 
 const fallOf = (kind: FoeName, isLast: boolean) =>

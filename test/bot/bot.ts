@@ -39,6 +39,7 @@ import {
   swarmIn,
   thinkOn,
 } from "./mind"
+import { recordFor, strikeAt } from "./record"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
@@ -108,7 +109,9 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   }
   const odd = structuredClone(run.odd)
   const secrets = structuredClone(run.secrets)
-  return { ...run, hero, events: [], odd, secrets, rooms, shots: [] }
+  // Who only thinks of a bed isn't swallowed by it.
+  const hidden = structuredClone(run.hidden)
+  return { ...run, hero, events: [], odd, secrets, hidden, rooms, shots: [] }
 }
 
 const WAYS = [1, -1, 0] as const
@@ -458,7 +461,9 @@ export const createBot = (
       }
       const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
-        return seen ? boxesOf(seen) : []
+        if (!seen) return []
+        const instead = strikeAt(run, seen)
+        return instead ? [instead] : boxesOf(seen)
       })
       // From some places it just gets there, or the foe comes nearer.
       for (const slack of [0, 40, 160]) {
@@ -523,6 +528,7 @@ export const createBot = (
       thrown: away && { ...away, struck: [...away.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
+    const record = recordFor(run, hero)
     const lights = lightsIn(run, hero)
     const door = doorIn(run, hero)
     const mind = mindOf(run, hero)
@@ -600,6 +606,8 @@ export const createBot = (
       const might = bell?.might() ?? 1
       const damage = plain * might
       const sight = seen[Math.min(t, seen.length - 1)]
+      const word = record?.strike(box, t, seen.at(-1)?.foes ?? []) ?? 0
+      worth += word * (1 - t / 130)
       for (const foe of sight?.foes ?? []) {
         if (known.includes(foe.id)) continue
         if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
@@ -787,8 +795,12 @@ export const createBot = (
         if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
           hurt(15, t)
         }
+        const echo = record?.damageIn(t) ?? 0
+        if (echo > 0) hurt(echo, t)
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of acrobat?.isPassing() ? [] : (sight?.foes ?? [])) {
+        for (const foe of isSafeFrom || acrobat?.isPassing()
+          ? []
+          : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
           const isOff =

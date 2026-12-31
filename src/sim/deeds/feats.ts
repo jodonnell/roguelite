@@ -12,7 +12,7 @@ export type Feats = {
   /** Rooms won one after the other without being hurt in them. */
   unhurtRooms: number
   /** The lords that have fallen, and how each went. */
-  lords: { isUnhurt: boolean }[]
+  lords: { kind: FoeName; isUnhurt: boolean }[]
   /** Foes that the swing that goes on has hit, by number, and the most of all. */
   struck: number[]
   mostStruck: number
@@ -121,7 +121,7 @@ export const countFeats = (run: Run, feats: Feats) => {
   for (const event of events) {
     if (event.type !== "foeFell" || !kindOf(event.kind).isBoss) continue
     if (foes.some(isLord)) continue
-    feats.lords.push({ isUnhurt: !feats.room.isHurt })
+    feats.lords.push({ kind: event.kind, isUnhurt: !feats.room.isHurt })
   }
   if (!feats.room.wasWon && isWon(rooms[at])) {
     feats.room.wasWon = true
