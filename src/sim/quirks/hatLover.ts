@@ -8,10 +8,13 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { burstSoon } from "./burstSoon"
 import type { Quirk } from "./quirk"
 
+/** The hat of a foe of this kind, or the crown of a champion. */
+export type Hat = FoeName | "crown"
+
 /** Hats of foes that it has felled, one on top of the other. */
 export type Hats = {
   /** Whose they were, the lowest first. */
-  worn: FoeName[]
+  worn: Hat[]
   /** Steps until the next can be knocked off. */
   rest: number
 }
@@ -19,12 +22,14 @@ export type Hats = {
 const MOST_HATS = 8
 /** Each makes a foe worth so much more. */
 const GOLD_EACH = 0.09
+/** A crown is worth as much as so many hats. */
+const CROWN_WORTH = 3
 const HAT_WIDTH = 46
 export const HAT_HEIGHT = 21
 /** Where the head ends, over what can be hurt. */
 const HEAD_OVER = 32
 const REST_STEPS = 30
-const HEAVY: readonly ShotLook[] = ["wave", "puddle"]
+const HEAVY: readonly ShotLook[] = ["ball", "gust", "wave", "puddle"]
 
 /** Where the tower can be hit. It hurts nobody, but a hat is a hat. */
 const boxOfHats = ({ x, y, height }: Hero, count: number): Box => {
@@ -63,6 +68,9 @@ const isKnocked = (run: Run, hats: Hats): boolean => {
   )
 }
 
+const worthOf = ({ worn }: Hats) =>
+  worn.reduce((sum, hat) => sum + (hat === "crown" ? CROWN_WORTH : 1), 0)
+
 export const hatLover: Quirk = {
   name: "Fond of Hats",
   blurb: "Wears the hat of every foe it fells. The taller, the more gold.",
@@ -85,12 +93,17 @@ export const hatLover: Quirk = {
       if (event.type === "heroHurt") {
         lose(run, hats, Math.ceil(hats.worn.length / 2))
       }
-      if (event.type !== "foeFell") continue
+      if (event.type !== "foeFell" || event.rank === "copy") continue
       const { gold } = kindOf(event.kind)
-      const more = gold * stats.goldShare * GOLD_EACH * hats.worn.length
+      const more = gold * stats.goldShare * GOLD_EACH * worthOf(hats)
       scatterGold(run, Math.round(more), x, y)
-      if (hats.worn.length >= MOST_HATS) continue
-      hats.worn.push(event.kind)
+      const isCrown = event.rank === "champion"
+      if (hats.worn.length >= MOST_HATS) {
+        if (!isCrown) continue
+        // There is always room for a crown.
+        hats.worn.pop()
+      }
+      hats.worn.push(isCrown ? "crown" : event.kind)
       events.push({ type: "hatOn", x, y, hats: hats.worn.length })
     }
   },

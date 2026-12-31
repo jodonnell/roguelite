@@ -5,10 +5,26 @@ import { LINES } from "@/src/draw/story/lines"
 import { ODD_LINES } from "@/src/draw/story/oddities"
 import { createTeller } from "@/src/draw/story/teller"
 import type { GameEvent } from "@/src/sim/events"
+import type { FoeName } from "@/src/sim/foes"
+import type { Siege } from "@/src/sim/siege"
 import { calmFoe, runWith } from "../sim/quirks/odd"
 
 /** So many letters fit on the screen, below the room. */
 const MOST_LETTERS = 72
+
+/** A room that is locked. */
+const SIEGE: Siege = {
+  state: "shut",
+  gates: [],
+  doors: [],
+  count: 2,
+  waves: [],
+  hasLord: false,
+  homes: [],
+  coming: [],
+  steps: 0,
+  bars: [],
+}
 
 /** How many others came before the same one came again, at the least. */
 const leastBetween = (told: readonly string[]) =>
@@ -60,6 +76,22 @@ describe("the storyteller", () => {
     const told = tellMany(event, 60)
     expect(told).toHaveLength(60)
     expect(leastBetween(told)).toBeGreaterThanOrEqual(3)
+  })
+
+  it("only tells of a won room once the last wave has fallen", () => {
+    const tellWith = (waves: FoeName[][]) => {
+      const run = runWith("storyteller")
+      const room = run.rooms[run.at]
+      room.foes = []
+      room.siege = { ...SIEGE, waves }
+      const tell = createTeller()
+      tell(run)
+      run.events = [{ ...at, type: "foeFell", kind: "biter", direction: 1 }]
+      const text = tell(run)?.text ?? ""
+      return LINES.roomWon.some((line) => line.replaceAll("%", "Wren") === text)
+    }
+    expect(tellWith([["biter"]])).toBe(false)
+    expect(tellWith([])).toBe(true)
   })
 
   it("names the foe and the hero", () => {

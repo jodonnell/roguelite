@@ -13,7 +13,7 @@ import {
 } from "./harm"
 
 const MOST_BEES = 9
-const BEES = { jar: 2, chest: 4 }
+const BEES = { jar: 2, chest: 4, hoard: 4 }
 const SEES = 480
 /** One sets off after the other. */
 const EVERY_STEPS = 9

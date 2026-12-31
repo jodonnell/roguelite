@@ -23,9 +23,10 @@ export const onStage: Quirk = {
       odd.applause = Math.min(MOST_APPLAUSE, (odd.applause ?? 0) + by)
       return odd.applause
     }
-    for (const { type, x, y } of events) {
+    for (const event of events) {
+      const { type, x, y } = event
       if (type === "foeHit") gain(FOR_HIT)
-      if (type === "foeFell") {
+      if (event.type === "foeFell" && event.rank !== "copy") {
         const loud = gain(FOR_FALL)
         events.push({ type: "clap", x, y, loud: loud / MOST_APPLAUSE })
         scatterGold(run, Math.floor(loud / FOR_GOLD), x, y)

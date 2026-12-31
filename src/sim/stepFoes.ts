@@ -6,23 +6,22 @@ import {
   moveBody,
   overlaps,
 } from "./body"
+import { champions } from "./champions"
+import { actAs } from "./champions/champion"
+import { crown } from "./champions/crown"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
-import {
-  CELL,
-  type Grid,
-  SCREEN_COLUMNS,
-  SCREEN_HEIGHT,
-  SCREEN_ROWS,
-  SCREEN_WIDTH,
-} from "./grid"
+import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
+import { isInSight } from "./sight"
 import type { Run } from "./state"
+import { actInTurn } from "./turns"
 
 const MAX_FALL_SPEED = 20
 /** What a stunned foe keeps of its speed in each step. */
 const STUN_BRAKING = 0.86
+const DAZED_BRAKING = 0.9
 
 const names = Object.keys(foes) as FoeName[]
 export const kindOf = (name: FoeName): FoeKind => foes[name]
@@ -73,6 +72,11 @@ export const createFoe = (
     purse: 0,
     isPicked: false,
     hitWall: false,
+    waited: 0,
+    reign: null,
+    isCopy: false,
+    dazedSteps: 0,
+    bond: null,
     turns: 0,
     solo: "",
     isAlone: false,
@@ -84,11 +88,14 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked }) => ({
-    ...createFoe(kind, id, homeX, homeY),
-    purse,
-    isPicked,
-  }))
+  foesHere.map(
+    ({ kind, id, homeX, homeY, purse, isPicked, reign, isCopy, health }) => {
+      const foe = createFoe(kind, id, homeX, homeY)
+      Object.assign(foe, { purse, isPicked, isCopy })
+      if (isCopy) foe.health = health
+      return reign ? crown(foe) : foe
+    },
+  )
 
 /**
  * Keeps a foe off the edge of its room. Doors are for heroes, also those that lead
@@ -125,17 +132,21 @@ const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
 const isFarAway = ({ x, y }: Foe, { hero }: Run) =>
   Math.abs(x - hero.x) > SCREEN_WIDTH || Math.abs(y - hero.y) > SCREEN_HEIGHT
 
-/** In a large room, nothing that is out of sight begins an attack. */
-const ASIDE_IN_SIGHT = 780
-const ABOVE_IN_SIGHT = 470
-const isOutOfSight = ({ x, y }: Foe, { hero, rooms, at }: Run) => {
-  const { grid } = rooms[at]
-  return (
-    (grid[0].length > SCREEN_COLUMNS &&
-      Math.abs(x - hero.x) > ASIDE_IN_SIGHT) ||
-    (grid.length > SCREEN_ROWS && Math.abs(y - hero.y) > ABOVE_IN_SIGHT)
-  )
+const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
+  const { act } = kindOf(kind)
+  const champion = reign && champions[kind]
+  return champion ? actAs(champion, act) : act
 }
+
+/** Nothing that is out of sight begins an attack. */
+const ifSeen =
+  (act: FoeKind["act"]): FoeKind["act"] =>
+  (foe, run) => {
+    const { mood } = foe
+    act(foe, run)
+    const isBeginning = mood === "idle" && foe.mood === "windup"
+    if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
+  }
 
 export const stepFoes = (run: Run) => {
   const { foes: here, grid, doors } = run.rooms[run.at]
@@ -156,12 +167,16 @@ export const stepFoes = (run: Run) => {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
       if (kind.flies) foe.vy *= STUN_BRAKING
+    } else if (isTurn && foe.dazedSteps > 0) {
+      foe.dazedSteps -= 1
+      foe.mood = "rest"
+      foe.moodSteps += 1
+      foe.vx *= DAZED_BRAKING
+      if (kind.flies) foe.vy *= DAZED_BRAKING
     } else if (isTurn) {
       foe.moodSteps += 1
-      const { mood } = foe
-      kind.act(foe, run)
-      const isBeginning = mood === "idle" && foe.mood === "windup"
-      if (isBeginning && isOutOfSight(foe, run)) setMood(foe, "idle")
+      // Two that do something together are led by `stepPairs`.
+      if (!foe.bond) actInTurn(foe, run, ifSeen(actOf(foe)))
     }
     if (!kind.flies) {
       foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)

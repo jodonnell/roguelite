@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import type { GameEvent } from "@/src/sim/events"
+import { isWon } from "@/src/sim/room"
 import { createBag } from "../bag"
 import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
@@ -254,7 +255,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
         isFirst = false
         say("first")
       } else if (has("heroHurt")) say("hurt")
-      else if (has("foeFell")) say(rooms[at].foes.length === 0 ? "won" : "fell")
+      else if (has("foeFell")) say(isWon(rooms[at]) ? "won" : "fell")
       else if (has("room")) say("room")
       else if (has("coin") && quiet < -200) say("coin")
       else if (still > 150) say("idle")

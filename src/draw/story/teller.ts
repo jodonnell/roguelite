@@ -1,4 +1,5 @@
 import { type FoeName, foes } from "@/src/sim/foes"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createBag } from "../bag"
 import { FOE_LINES } from "./foes"
@@ -71,7 +72,7 @@ export const createTeller = (random: () => number = Math.random) => {
     }
     const fell = events.find((event) => event.type === "foeFell")
     if (fell) {
-      if (rooms[at].foes.length === 0) return about("roomWon", true)
+      if (isWon(rooms[at])) return about("roomWon", true)
       return { text: ofFoe(fell.kind), isUrgent: false }
     }
     if (types.has("heroHurt")) {

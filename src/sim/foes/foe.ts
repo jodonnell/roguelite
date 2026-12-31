@@ -1,4 +1,6 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
+import type { Reign } from "@/src/sim/champions/champion"
+import type { Bond } from "@/src/sim/pairs/pair"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import { walkTo } from "@/src/sim/slopes"
@@ -46,6 +48,16 @@ export type Foe = Body & {
   isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
+  waited: number
+  /** It is a champion: see `champions/`. */
+  reign: Reign | null
+  /** It is only a copy of another, and worth nothing. */
+  isCopy: boolean
+  /** For so many steps it only sees stars, and its touch does no harm. */
+  dazedSteps: number
+  /** It does something together with another: see `pairs/`. */
+  bond: Bond | null
   /** How many attacks it has begun, if it takes turns with another. */
   turns: number
   /** The last one that it did by itself. */
@@ -87,6 +99,8 @@ export type FoeKind = Readonly<{
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** Its strike harms nobody, but helps the others: it needs no turn for it. */
+  helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
   goesWith?: readonly FoeName[]
   /** What it falls apart into. The room isn't clear until these fall too. */

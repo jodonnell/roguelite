@@ -1,6 +1,6 @@
 import type { Direction } from "@/src/sim/body"
-import type { FoeName } from "@/src/sim/foes"
-import type { PropName } from "@/src/sim/props"
+import type { Hat } from "./hatLover"
+import type { Listener } from "./jarTalker"
 
 /** What quirks do that is to be seen or heard. See `events.ts`. */
 export type QuirkEvent = Readonly<
@@ -28,7 +28,7 @@ export type QuirkEvent = Readonly<
   | { type: "helpedUp" }
   /** One more hat on the head, or some fewer. */
   | { type: "hatOn"; hats: number }
-  | { type: "hatsOff"; lost: readonly FoeName[] }
+  | { type: "hatsOff"; lost: readonly Hat[] }
   /** One, two or three of a waltz, from 0 on. */
   | { type: "beat"; beat: number }
   /** A spring has run down. */
@@ -36,5 +36,5 @@ export type QuirkEvent = Readonly<
   /** Knock, knock. */
   | { type: "knock" }
   /** Someone begins to talk with a jar, and is given what is in it. */
-  | { type: "chat" | "given"; prop: PropName }
+  | { type: "chat" | "given"; prop: Listener }
 >

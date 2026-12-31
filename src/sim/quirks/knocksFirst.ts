@@ -1,3 +1,4 @@
+import { isAtTrick } from "@/src/sim/champions/champion"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Quirk } from "./quirk"
 
@@ -15,8 +16,9 @@ export const knocksFirst: Quirk = {
     const { foes } = rooms[at]
     events.push({ type: "knock", x: hero.x, y: hero.y })
     for (const foe of foes) {
-      // A boss knows very well who it is.
-      if (!kindOf(foe.kind).isBoss) foe.stunSteps = WONDER_STEPS
+      // A boss knows very well who it is, and a champion finishes its trick.
+      if (!kindOf(foe.kind).isBoss && !isAtTrick(foe))
+        foe.stunSteps = WONDER_STEPS
     }
   },
 }

@@ -1,5 +1,9 @@
+import { champions } from "@/src/sim/champions"
+import { isWon } from "@/src/sim/room"
 import { kindOf } from "@/src/sim/stepFoes"
 import { foeGlasses } from "../foes/index"
+import { championGlasses } from "../champions"
+import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
 import { GOLD, MOST_SHAKE, WHITE, chance, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
@@ -39,7 +43,7 @@ export const falls = {
       shakeBy(MOST_SHAKE)
       return
     }
-    const isLast = run.rooms[run.at].foes.length === 0
+    const isLast = isWon(run.rooms[run.at])
     const { width, height } = kindOf(kind)
     const large = Math.min(1.5, 0.6 + (width + height) / 300)
     crack(at, {
@@ -85,6 +89,32 @@ export const falls = {
         }
       }
     })
+  },
+  crownFell(event, { burst, ring, glow, beams, say, shakeBy }, run) {
+    const { x, y } = event
+    const { name } = champions[event.kind] ?? {}
+    const colors = championGlasses[event.kind]?.splinters ?? GOLD
+    ring(event, 460, GOLD, 34)
+    glow(event, 460, GOLD[0], 28)
+    beams(event, 430, GOLD, 44)
+    burst(event, {
+      count: 28,
+      colors: [...colors, ...GOLD],
+      vy: -9,
+      speed: 17,
+      size: 38,
+      life: 54,
+      headStart: 2,
+      inFront: 6,
+    })
+    if (name) {
+      say(
+        `${name} is no more`,
+        { x, y: y - 210 },
+        { color: "#ffe08a", busy: mustBeSeen(run) },
+      )
+    }
+    shakeBy(28)
   },
 } satisfies Partial<Shows>
 

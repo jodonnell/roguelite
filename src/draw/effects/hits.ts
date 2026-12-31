@@ -1,6 +1,8 @@
+import { healthOfChampion } from "@/src/sim/champions/crown"
+import type { Foe } from "@/src/sim/foes/foe"
 import { hasQuirk } from "@/src/sim/quirks"
 import { kindOf } from "@/src/sim/stepFoes"
-import { foeGlasses } from "../foes/index"
+import { glassOf } from "../champions/glassOf"
 import { heroLooks } from "../heroes"
 import { boastOf } from "../quirks/boasts"
 import { mustBeSeen } from "../sparks/place"
@@ -11,6 +13,8 @@ const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 /** How many blows were boasted of, as no two are told alike. */
 let told = 0
+const healthOf = ({ kind, reign }: Foe) =>
+  reign ? healthOfChampion(kind) : kindOf(kind).health
 
 /** Blows that land. */
 export const hits = {
@@ -23,7 +27,9 @@ export const hits = {
     const left = foes.find((foe) => foe.id === id)
     const foe = left ?? before.foes.find((other) => other.id === id)
     if (!foe) return
-    const { width, height, health } = kindOf(foe.kind)
+    const { width, height } = foe
+    const health = healthOf(foe)
+    const { splinters } = glassOf(foe)
     const blow = {
       key: `foe ${id}`,
       damage,
@@ -32,7 +38,7 @@ export const hits = {
       from: { x: x - (direction * width) / 4, y },
       direction,
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
-      colors: foeGlasses[foe.kind].splinters,
+      colors: splinters,
       busy: mustBeSeen(run),
     }
     if (hasQuirk(run.heir, "exaggerates")) {
@@ -45,7 +51,7 @@ export const hits = {
       const peck = { x: x - (direction * width) / 3, y }
       burst(peck, {
         count: 3,
-        colors: foeGlasses[foe.kind].splinters,
+        colors: splinters,
         vx: direction * 9,
         vy: -4,
         speed: 5,
@@ -65,7 +71,6 @@ export const hits = {
     // It lands on the side where the hero is, as a slam also hits behind him.
     const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
     const bladeLight = bladeLightOf(run)
-    const { splinters } = foeGlasses[foe.kind]
     glow({ x, y }, 170 * much, bladeLight[1], 12)
     glow(at, 100 * much, WHITE, 5)
     crack(at, {
@@ -95,7 +100,8 @@ export const hits = {
     const foe = left ?? before.foes.find((other) => other.id === id)
     if (!foe) return
     const side = id % 2 ? 1 : -1
-    const { width, height, health } = kindOf(foe.kind)
+    const { width, height } = foe
+    const health = healthOf(foe)
     numbers.hit({
       key: `foe ${id}`,
       isQuiet: true,
@@ -105,7 +111,7 @@ export const hits = {
       from: { x, y },
       direction: side,
       to: { x: x + side * (width / 2 + 14), y: y - height / 2 - 24 },
-      colors: foeGlasses[foe.kind].splinters,
+      colors: glassOf(foe).splinters,
       busy: mustBeSeen(run),
     })
   },

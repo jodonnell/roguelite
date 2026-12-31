@@ -38,8 +38,9 @@ export const greenFingers: Quirk = {
     events.push({ type: "picked", x: picked.x, y: picked.y, value })
   },
   react({ odd, events, rooms, at }) {
-    for (const { type, x, y } of events) {
-      if (type !== "foeFell") continue
+    for (const event of events) {
+      if (event.type !== "foeFell" || event.rank === "copy") continue
+      const { x, y } = event
       const floor = floorUnder(rooms[at].grid, x, y)
       if (floor === null) continue
       odd.flowers?.push({ x, y: floor, room: at, age: 0 })

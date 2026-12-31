@@ -1,7 +1,8 @@
 import { Container } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL, cellAt } from "@/src/sim/grid"
-import { HAT_HEIGHT } from "@/src/sim/quirks/hatLover"
+import { type Hat, HAT_HEIGHT } from "@/src/sim/quirks/hatLover"
+import { coronet, DARK_GOLD, GOLD } from "../champions/dress"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
@@ -254,18 +255,24 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(c ?? a, 25),
   ],
 }
-const hatGlass = Object.fromEntries(
+/** What a champion had on, and larger than all hats. */
+const crown = coronet(58, 42, 5, "#c86aff")
+const foeHats = Object.fromEntries(
   (Object.keys(SHAPES) as FoeName[]).map((name) => [
     name,
     SHAPES[name](foeGlasses[name].splinters),
   ]),
 ) as Record<FoeName, Glass>
+const hatGlass: Readonly<Record<Hat, Glass>> = { ...foeHats, crown }
+
+const splintersOf = (hat: Hat) =>
+  hat === "crown" ? [GOLD, DARK_GOLD] : foeGlasses[hat].splinters
 
 const LEAST_APART = 6
 const LANDS_STEPS = 16
 const FLIES_STEPS = 80
 
-type Worn = { name: FoeName; view: Container; age: number }
+type Worn = { name: Hat; view: Container; age: number }
 type Lost = {
   view: Container
   vx: number
@@ -289,7 +296,11 @@ export const hatLover: QuirkLook = ({ burst }) => {
     step({ odd, hero, events, freeze }) {
       const names = odd.hats?.worn ?? []
       // What it wears is told by the rules: the rest falls off here.
-      while (worn.length > names.length) {
+      const isChanged = () => {
+        const last = worn.at(-1)
+        return !!last && last.name !== names[worn.length - 1]
+      }
+      while (worn.length > names.length || isChanged()) {
         const top = worn.pop()
         if (!top) break
         const { x, y } = before.toLocal({ x: 0, y: 0 }, top.view)
@@ -322,7 +333,7 @@ export const hatLover: QuirkLook = ({ burst }) => {
           const at = before.toLocal({ x: 0, y: 0 }, one.view)
           burst(at, {
             count: 6,
-            colors: foeGlasses[one.name].splinters,
+            colors: splintersOf(one.name),
             speed: 4,
             size: 16,
           })

@@ -9,8 +9,8 @@ const TURNS_AFTER = 30
 const PULL = 0.3
 const PULLS_WITHIN = 700
 /**
- * Only what small foes throw is light enough. What a boss drops has its place, and
- * the way between must stay open.
+ * Only what small foes throw is light enough. What a boss or a champion throws has
+ * its way, which is how it is dodged: also the great ball of ink stays on it.
  */
 const LIGHT: readonly ShotLook[] = ["blot", "chip"]
 

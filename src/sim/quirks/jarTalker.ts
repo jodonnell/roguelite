@@ -1,10 +1,12 @@
 import { spillCake, spillGold } from "@/src/sim/loot"
-import { type Prop, PROPS } from "@/src/sim/props"
+import { type Prop, type PropName, PROPS } from "@/src/sim/props"
 import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import type { Quirk } from "./quirk"
 
 /** Which jar it talks with, and for how many steps. */
+/** A hoard was fought for, and has nothing to add. */
+export type Listener = Exclude<PropName, "hoard">
 export type Chat = { id: number | null; steps: number }
 
 const NEAR = 105
@@ -13,16 +15,21 @@ const LEVEL = 30
 const PERSUADED_AFTER = { jar: 60, chest: 130 } as const
 const TIMES = 2
 
-const listener = ({ hero, rooms, at }: Run): Prop | undefined => {
+type Heard = Prop & { kind: Listener }
+
+const canHear = (prop: Prop): prop is Heard => prop.kind !== "hoard"
+
+const listener = ({ hero, rooms, at }: Run): Heard | undefined => {
   if (!hero.isGrounded || hero.move !== "free") return undefined
   const awayOf = ({ x }: Prop) => Math.abs(x - hero.x)
   return rooms[at].props
+    .filter(canHear)
     .filter((prop) => Math.abs(prop.y - hero.y) < LEVEL && awayOf(prop) < NEAR)
     .sort((a, b) => awayOf(a) - awayOf(b))[0]
 }
 
 /** It gives all it has, and twice that, as it was asked so nicely. */
-const give = (run: Run, prop: Prop) => {
+const give = (run: Run, prop: Heard) => {
   const room = run.rooms[run.at]
   const { kind, x } = prop
   const { height, gold, cakeOdds } = PROPS[kind]

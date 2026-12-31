@@ -1,5 +1,6 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import { INK } from "../look"
+import { downFromSigns } from "../signs"
 import { STAGE_WIDTH } from "../stage"
 import { words } from "../words"
 
@@ -22,6 +23,7 @@ const PAPER = "#fff4dc"
 const LEAST_STEPS = 110
 const STEPS_PER_LETTER = 2.2
 const EDGE = 14
+const MAKES_WAY_BY = 0.15
 /** Health and gold are in one upper corner, and the map in the other. */
 const CORNER = { width: 340, height: 100 }
 
@@ -51,7 +53,12 @@ export const createSayings = () => {
   const view = new Container()
   let shouts: Shout[] = []
   let bubble:
-    | (ReturnType<typeof createBubble> & { at: () => PointData; age: number })
+    | (ReturnType<typeof createBubble> & {
+        at: () => PointData
+        age: number
+        /** How far it has gone down to make way for what is over the room. */
+        down: number
+      })
     | null = null
 
   const hush = () => {
@@ -66,7 +73,7 @@ export const createSayings = () => {
     },
     speak(text, at) {
       hush()
-      bubble = { ...createBubble(text), at, age: 0 }
+      bubble = { ...createBubble(text), at, age: 0, down: 0 }
       view.addChild(bubble.view)
     },
   }
@@ -98,7 +105,15 @@ export const createSayings = () => {
       const isInCorner =
         Math.min(inside, STAGE_WIDTH - inside) - wide < CORNER.width
       const top = isInCorner ? CORNER.height : EDGE
-      shown.position.set(seen.x + inside, Math.max(seen.y + high + top, y))
+      const foot = Math.max(high + top, y - seen.y)
+      const under = downFromSigns({
+        left: inside - wide,
+        right: inside + wide,
+        top: foot - high,
+        bottom: foot,
+      })
+      bubble.down += (under - bubble.down) * (age < 2 ? 1 : MAKES_WAY_BY)
+      shown.position.set(seen.x + inside, seen.y + foot + bubble.down)
       shown.scale.set(Math.min(1, 0.7 + age * 0.06))
       shown.alpha = Math.min(1, (steps - age) / 14)
     },

@@ -3,6 +3,7 @@ import { startMove } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { draw } from "@/src/sim/random"
 import type { ShotLook } from "@/src/sim/shots"
+import { sendBack } from "@/src/sim/shotWays"
 import type { Run } from "@/src/sim/state"
 import { burstSoon } from "./burstSoon"
 import type { Quirk } from "./quirk"
@@ -17,7 +18,7 @@ const DAMAGE = 1.4
 const THROWN_BACK = 15
 const THROWN_UP = 7
 /** Too heavy to be blown away. */
-const STAYS: readonly ShotLook[] = ["wave", "puddle"]
+const STAYS: readonly ShotLook[] = ["gust", "wave", "puddle"]
 
 const sneeze = (run: Run) => {
   const { hero, stats } = run
@@ -38,7 +39,9 @@ const sneeze = (run: Run) => {
   }
   for (const shot of run.shots) {
     if (shot.isFriendly || STAYS.includes(shot.look)) continue
-    if (overlaps(box, boxOf(shot))) burstSoon(shot)
+    if (!overlaps(box, boxOf(shot))) continue
+    // A great ball of ink goes back to where it came from.
+    if (!sendBack(run, shot)) burstSoon(shot)
   }
   startMove(hero, "free")
   hero.vx = -facing * THROWN_BACK
