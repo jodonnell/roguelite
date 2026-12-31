@@ -1,7 +1,7 @@
 import { Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { foresee, type Omen } from "@/src/sim/foresee"
-import { isInFlour } from "@/src/sim/flour"
+import { isFoeInFlour } from "@/src/sim/flour"
 import type { Run } from "@/src/sim/state"
 import { INK } from "../look"
 
@@ -14,9 +14,13 @@ const MARK = 19
 type Way = readonly Omen[]
 
 const waysOf = (omens: readonly Omen[]): Way[] => {
-  const ways: Omen[][] = []
-  for (const omen of omens) (ways[omen.of] ??= []).push(omen)
-  return ways.filter((way) => way)
+  const ways = new Map<number, Omen[]>()
+  for (const omen of omens) {
+    const way = ways.get(omen.of)
+    if (way) way.push(omen)
+    else ways.set(omen.of, [omen])
+  }
+  return [...ways.values()]
 }
 
 /**
@@ -67,7 +71,8 @@ export const createOmens = () => {
     view,
     step(run: Run) {
       if (run.freeze === 0) time += 1
-      const isShown = (foe: Foe) => foe.mood === "windup" && isInFlour(run, foe)
+      const isShown = (foe: Foe) =>
+        foe.mood === "windup" && isFoeInFlour(run, foe)
       const foes = run.rooms[run.at].foes.filter(isShown)
       if (foes.length === 0) ways = []
       else if (time % EVERY === 0 || ways.length === 0) {

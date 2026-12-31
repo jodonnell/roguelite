@@ -10,6 +10,7 @@ import type { Stats } from "@/src/sim/stats"
 import { heftOf } from "@/src/sim/stone"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
 const hall = (floor: string) => `
@@ -455,4 +456,44 @@ it("leaves its flour behind when he goes to another room", () => {
   expect(cloudsOf(run)).toEqual([])
   expect(knackOf(run).handfuls).toBe(HANDFULS)
   expect(boxOf(hero).left).toBeGreaterThan(0)
+})
+
+describe("the claws of the boss", () => {
+  const WIDE = `
+################################
+${"#..............................#\n".repeat(10)}#.....@..............X.........#
+################################
+`
+  const inHall = () => {
+    const run = runIn(WIDE, {
+      heir: { name: "Oda", hero: "miller", quirk: "storyteller" },
+      stats: heroes.miller.stats,
+    })
+    const [boss] = foesOf(run)
+    // It has come down already.
+    boss.y = run.hero.y
+    boss.safeSteps = 0
+    calm(boss)
+    const cloud = sow(run)
+    cloud.vx = 0
+    // The flour gets to a claw, but not to the bell.
+    const left = Math.min(...boxesOf(boss).map((box) => box.left))
+    boss.x += cloud.x + cloud.reach - left - 20
+    return { run, boss }
+  }
+
+  it("are slowed by flour, and the boss with them", () => {
+    const { run, boss } = inHall()
+    const { moodSteps } = boss
+    play(run, {}, 20)
+    expect(boss.moodSteps - moodSteps).toBeLessThan(12)
+  })
+
+  it("are met by a boom", () => {
+    const { run, boss } = inHall()
+    const { health } = boss
+    light(run)
+    playUntil(run, isBoom)
+    expect(boss.health).toBeLessThan(health)
+  })
 })

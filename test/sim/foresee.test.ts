@@ -1,6 +1,8 @@
 import { expect, it } from "vitest"
+import { setMood } from "@/src/sim/foes/foe"
 import { foresee } from "@/src/sim/foresee"
 import type { Run } from "@/src/sim/state"
+import { harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
 const hall = (floor: string) =>
@@ -51,4 +53,21 @@ it("changes nothing", () => {
 it("foresees nothing of a foe that only waits", () => {
   const run = hall("#.....@......c.........#")
   expect(foresee(run, foeOf(run))).toEqual([])
+})
+
+it("foresees where the claws of the boss strike", () => {
+  const run = hall("#.....@......X.........#")
+  const boss = foeOf(run)
+  // It has come down already.
+  boss.y = run.hero.y
+  boss.safeSteps = 0
+  boss.attack = "scuttle"
+  setMood(boss, "windup")
+  const path = foresee(run, boss)
+  playUntil(run, () => boss.mood === "strike")
+  play(run, {}, 5)
+  const [, claw] = harmsOf(boss)
+  const x = (claw.left + claw.right) / 2
+  const near = path.some((omen) => omen.of < 0 && Math.abs(omen.x - x) < 1)
+  expect(near).toBe(true)
 })

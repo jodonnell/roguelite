@@ -1,6 +1,7 @@
+import type { Box } from "./body"
 import type { Foe } from "./foes/foe"
 import type { Run } from "./state"
-import { stepFoes } from "./stepFoes"
+import { harmsOf, stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
 
 /** Something will be here. Each belongs to a foe, or to one of its shots. */
@@ -9,12 +10,19 @@ export type Omen = Readonly<{
   y: number
   width: number
   height: number
-  /** 0 is the foe itself, and its shots count from 1. */
+  /** 0 is the foe itself, its shots count from 1, and its claws down from -1. */
   of: number
 }>
 
 /** So far ahead it looks. A wind-up takes most of that. */
 const FORESEEN_STEPS = 110
+
+const placeOf = ({ left, right, top, bottom }: Box) => ({
+  x: (left + right) / 2,
+  y: bottom,
+  width: right - left,
+  height: bottom - top,
+})
 
 /**
  * Where a foe that winds up is going to strike, if the hero stays where it is.
@@ -41,7 +49,11 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
     stepFoes(dream)
     stepShots(dream)
     const { mood, x, y, width, height } = ghost
-    if (mood === "strike") omens.push({ x, y, width, height, of: 0 })
+    if (mood === "strike") {
+      omens.push({ x, y, width, height, of: 0 })
+      const [, ...claws] = harmsOf(ghost)
+      omens.push(...claws.map((box, i) => ({ ...placeOf(box), of: -1 - i })))
+    }
     if (mood !== "windup" && mood !== "strike" && thrown.length === 0) break
     for (const shot of dream.shots) {
       if (!thrown.includes(shot)) thrown.push(shot)

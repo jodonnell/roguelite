@@ -11,7 +11,9 @@ import { CELL, cellAt, type Grid } from "./grid"
 import { refresh, startMove } from "./hero"
 import { hurtFoe } from "./hurt"
 import { boxOfProp } from "./props"
+import type { Shot } from "./shots"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 import { hitProp } from "./strike"
 import { cutShots } from "./stepShots"
 
@@ -99,18 +101,23 @@ const tell = (run: Run, { x, y }: Place, what: string, force: number) =>
 const flourIn = ({ hero }: Run): readonly Cloud[] =>
   hero.knack?.of === "miller" ? hero.knack.clouds : []
 
-/** Whether something is slowed by flour here. */
-export const isInFlour = (run: Run, body: Body): boolean =>
+/** Whether something is slowed by flour, if any of these is part of it. */
+const areInFlour = (run: Run, boxes: readonly Box[]): boolean =>
   flourIn(run).some(
-    (cloud) => isThick(cloud) && farFrom(cloud, boxOf(body)) < cloud.reach,
+    (cloud) =>
+      isThick(cloud) && boxes.some((box) => farFrom(cloud, box) < cloud.reach),
   )
+export const isShotInFlour = (run: Run, shot: Shot) =>
+  areInFlour(run, [boxOf(shot)])
+export const isFoeInFlour = (run: Run, foe: Foe) =>
+  areInFlour(run, boxesOf(foe))
 
 /** Shots are this fast in it, and foes take two steps for each of theirs. */
 export const FLOUR_PACE = 0.5
 
 /** Stops a foe that is in flour halfway through its step. */
 export const slowInFlour = (run: Run, foe: Foe) => {
-  if (!isInFlour(run, foe)) return
+  if (!isFoeInFlour(run, foe)) return
   foe.lag = { x: (foe.x - foe.wasX) / 2, y: (foe.y - foe.wasY) / 2 }
   foe.x -= foe.lag.x
   foe.y -= foe.lag.y
@@ -194,7 +201,7 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
     farFrom(cloud, box) < reach && isOpen(grid, cloud, middleOf(box))
   run.freeze = Math.max(run.freeze, BOOM_FREEZE)
   tell(run, cloud, "boom", (reach / BOOM_REACH) * BOOM_FORCE)
-  for (const foe of foes.filter((one) => isMet(boxOf(one)))) {
+  for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
     const way: Direction = foe.x < x ? -1 : 1
     hurtFoe(run, foe, run.stats.damage * BOOM_DAMAGE, way)
   }
