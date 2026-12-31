@@ -1,6 +1,7 @@
 import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { type Grid, isStoneAt } from "@/src/sim/grid"
+import type { FoeName } from "@/src/sim/foes"
+import type { Grid } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
@@ -9,6 +10,7 @@ import { createSpill, type Glow } from "../glass/spill"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
+import { comeApart } from "./comeApart"
 import {
   createEdges,
   type Edges,
@@ -136,8 +138,6 @@ const SHINING = 0.6
 
 const clamp = (value: number, least: number, most: number) =>
   Math.max(least, Math.min(most, value))
-
-const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
 const places = ["x", "y", "turn", "wide", "tall"] as const
 /** The name by which a pose moves all of a foe. */
@@ -376,6 +376,14 @@ const joinParts = (glass: FoeGlass) => {
   return { root, glow, joints, known }
 }
 
+/** How it falls: which way the blow goes, and what it is, for how it comes apart. */
+type Fall = Readonly<{
+  direction: number
+  isFlashing?: boolean
+  kind?: FoeName
+  height?: number
+}>
+
 export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
@@ -388,26 +396,14 @@ export type FoeFigure = Readonly<{
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
   /** It has fallen: from now on its parts fly about, each by itself. */
-  shatter: (direction: number, isFlashing?: boolean) => void
+  shatter: (fall: Fall) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
   scatter: (grid: Grid) => boolean
   destroy: () => void
 }>
 
-/** A part of a foe that has come off. */
-type Wreck = {
-  view: Container
-  vx: number
-  vy: number
-  spin: number
-  life: number
-  scaleX: number
-  scaleY: number
-}
-const WRECK_GRAVITY = 0.7
 /** What is left of a foe glares for a moment. */
-const GLARE_STEPS = 4
-const SHRINKING_STEPS = 14
+const GLARE_STEPS = 2
 /** How much of a slope it lies along. More would take it out of where it is hit. */
 const SLANTING = 0.16
 
@@ -435,7 +431,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let heat = 0
   let light = 1
   let isStill = false
-  let wrecks: Wreck[] = []
+  let remains: ReturnType<typeof comeApart> | null = null
   let sinceFall = 0
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
@@ -620,7 +616,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
     },
     edges,
-    shatter(direction, isFlashing = true) {
+    shatter({ direction, isFlashing = true, kind, height = 0 }) {
       glow.detachAll()
       spill?.view.destroy({ children: true })
       spill = null
@@ -629,29 +625,20 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         for (const place of halos) place.visible = false
       }
       // What hangs on something comes off before that does.
-      wrecks = joints
+      const parts = joints
         .toReversed()
         .filter(({ part, view: own }) => {
           return own.visible && (part.glass ?? part.looks)
         })
         .filter(({ part }) => !part.isLost)
         .map((joint) => {
-          const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })
-          const from = view.toLocal({ x, y })
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
-          return {
-            view: joint.view,
-            vx: direction * chance(2, 9) + from.x * 0.09 + chance(-2, 2),
-            vy: chance(-13, -4) + Math.min(0, from.y) * 0.03,
-            spin: chance(-0.22, 0.22),
-            life: chance(26, 44) * (glass.scatters ?? 1),
-            scaleX: joint.view.scale.x,
-            scaleY: joint.view.scale.y,
-          }
+          return { name: joint.name, view: joint.view }
         })
         .toReversed()
-      for (const wreck of wrecks) view.addChild(wreck.view)
+      const { scatters } = glass
+      remains = comeApart(view, parts, { kind, direction, scatters, height })
       for (const { part, view: lost } of joints) {
         if (part.isLost) lost.removeFromParent()
       }
@@ -661,28 +648,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       sinceFall += 1
       if (sinceFall === GLARE_STEPS)
         for (const joint of joints) joint.flash(false)
-      for (const wreck of wrecks) {
-        const { position, scale: size } = wreck.view
-        wreck.life -= 1
-        wreck.vx *= 0.98
-        wreck.vy += WRECK_GRAVITY
-        const isDown = isStoneAt(
-          grid,
-          view.x + position.x,
-          view.y + position.y + wreck.vy,
-        )
-        if (wreck.vy > 0 && isDown) {
-          wreck.vy *= -0.4
-          wreck.vx *= 0.6
-          wreck.spin *= -0.6
-        }
-        position.set(position.x + wreck.vx, position.y + wreck.vy)
-        wreck.view.rotation += wreck.spin
-        const part = clamp(wreck.life / SHRINKING_STEPS, 0, 1)
-        size.set(wreck.scaleX * part, wreck.scaleY * part)
-        wreck.view.visible = part > 0
-      }
-      return wrecks.some(({ life }) => life > 0)
+      return !!remains?.step(grid)
     },
     destroy() {
       glow.detachAll()

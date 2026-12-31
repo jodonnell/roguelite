@@ -96,7 +96,9 @@ const createFoeView = (foe: Foe) => {
     shatter(direction: number, isFlashing: boolean) {
       warning.visible = false
       ward.visible = false
-      figure.shatter(direction, isFlashing)
+      // Those who still stand are seen before what is left of it.
+      view.zIndex = -1
+      figure.shatter({ direction, isFlashing, kind, height })
     },
     scatter: figure.scatter,
     destroy() {
