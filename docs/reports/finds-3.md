@@ -100,6 +100,19 @@ Left as they are:
 9. Four finds of thorns do nothing until one is hurt, or half dead. That is their point, but a careful player seldom sees them.
 10. With five finds of helpers and gear a small room gets loud, also with the quiet screen of claude/calm.
 
+## What the bots say
+
+`npm run balance finds`: 12 runs with one find from the start, by a middling player with 700 gold of upgrades. That is few runs, so
+a win more or less is chance.
+
+- Without a find: 3.7 rooms cleared, 17% reach the boss. With one: 3.9 to 5.9 rooms, 17 to 75%. Each brings something, and none
+  wins by itself.
+- Most: The Late Guests' Book (75% at the boss), The Clock That Runs Late and Pickled Bees (50%).
+- Least: The Quarrelsome Kettle (3.9 rooms). Perhaps the bots, who mostly dash to get away, make little of its steam.
+- **Not measured:** the four finds of spells. The bots cast no spell in whole runs, so these four have the same numbers. I only saw
+  them in the browser and in tests. A bot that casts would be worth having.
+- **Not measured either:** the sets of gear. `npm run balance gear` was not done after 30 minutes on this VM, and was stopped.
+
 ## Choices
 
 - Fire is green. Red means danger and nothing else, and the dragon's fire was green before.
