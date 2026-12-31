@@ -10,6 +10,7 @@ import { DEED_PANE, placeOfDeed } from "@/src/session/places"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
 import type { Reward } from "@/src/sim/deeds/deed"
 import { heroes } from "@/src/sim/heroes"
+import type { Legacy } from "@/src/sim/legacy"
 import { pictureOf } from "@/src/draw/deeds"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
@@ -72,11 +73,24 @@ const rewardOf = (reward: Reward): string => {
     : `Some of the family are called ${reward.name} now`
 }
 
+/** Of all heirs, those who came out of the castle again. */
+const homeLine = ({ family }: Legacy): string => {
+  const back = family.filter((one) => one.cameHome || one.hasWon).length
+  if (family.length === 0) return ""
+  if (back === 0) return "Nobody has come home yet"
+  return back === 1 ? "One has come home" : `${back} have come home`
+}
+
 /** A window of all that the family has done. */
 export const createChroniclePage = (hands: Hands): Page => {
   const surface = createSurface("chronicle")
   const title = say("The chronicle", TITLE_X, 62, { size: 56 })
   const total = say("", DEED_PANEL.x, 76, { size: 40, color: GOLD })
+  /** How many went into the castle, and came out again. */
+  const home = say("", DEED_PANEL.x, DEED_PANEL.top + 786, {
+    size: 27,
+    color: PALE,
+  })
   const panes = new Container()
   /** Those that aren't done: all go through one filter at once. */
   const drawings = new Container({ filters: [drawingIn(DRAWING)] })
@@ -101,6 +115,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       ring,
       shards.view,
       panel,
+      home,
       hints.view,
     ],
   })
@@ -240,6 +255,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       title.text =
         screen.fresh.length > 0 ? "New in the chronicle" : "The chronicle"
       total.text = `${legacy.deeds.length} of ${deedNames.length}`
+      home.text = homeLine(legacy)
     },
     draw(game, { seconds, shown }) {
       if (game.screen.name === "chronicle") screen = game.screen
