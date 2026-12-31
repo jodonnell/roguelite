@@ -34,7 +34,7 @@ const play = (steps: number, held: Partial<Buttons> = {}): Cue[] => {
   const cues: Cue[] = []
   for (let i = 0; i < steps; i += 1) {
     game.step(buttons)
-    cues.push(...listen(game, buttons))
+    cues.push(...listen(game))
   }
   return cues
 }
@@ -60,7 +60,7 @@ const addFoes = (run: Run, count: number, kind: FoeName = "sloshpot") => {
   )
   room.lostFoes = count
   room.color = 0
-  listen(game, NO_BUTTONS)
+  listen(game)
 }
 
 describe("what is heard of a run", () => {
@@ -78,7 +78,7 @@ describe("what is heard of a run", () => {
     game.step({ ...NO_BUTTONS, jump: true })
     expect(run.events).not.toEqual([])
     game.step({ ...NO_BUTTONS, pause: true })
-    expect(typesOf(listen(game, NO_BUTTONS))).toEqual(["paused"])
+    expect(typesOf(listen(game))).toEqual(["paused"])
     expect(play(30)).toEqual([])
   })
 
@@ -94,20 +94,20 @@ describe("what is heard of a run", () => {
   it("knows how much the boss hurries in its wind-up", () => {
     const run = toRun()
     enterRoom(run, run.castle.boss, "left")
-    listen(game, NO_BUTTONS)
+    listen(game)
     const [boss] = hereOf(run).foes
     boss.cracks = 1
     boss.mood = "windup"
-    const cues = listen(game, NO_BUTTONS)
+    const cues = listen(game)
     const warning = cues.find((cue) => cue.type === "foeWindup")
     expect(warning?.pace).toBeLessThan(1)
   })
 
   it("hears each new puddle of wax once", () => {
     const run = toRun()
-    listen(game, NO_BUTTONS)
+    listen(game)
     const waxHeard = () =>
-      typesOf(listen(game, NO_BUTTONS)).filter((type) => type === "wax")
+      typesOf(listen(game)).filter((type) => type === "wax")
     const spill = (x: number) => {
       const still = { gravity: 0, vx: 0, vy: 0 }
       launch(run, { look: "puddle", size: 1, damage: 0, x, y: 0, ...still })
@@ -123,9 +123,9 @@ describe("what is heard of a run", () => {
     addFoes(run, 2)
     const buttress = createFoe("buttress", 950, run.hero.x, run.hero.y)
     hereOf(run).foes.push(buttress)
-    listen(game, NO_BUTTONS)
+    listen(game)
     hurtFoe(run, buttress, 10, buttress.facing < 0 ? 1 : -1)
-    expect(listen(game, NO_BUTTONS)).toContainEqual(
+    expect(listen(game)).toContainEqual(
       expect.objectContaining({ type: "clang", foe: "buttress" }),
     )
   })
@@ -136,9 +136,9 @@ describe("what is heard of a run", () => {
       addFoes(run, 1, "buttress")
       const [foe] = hereOf(run).foes
       Object.assign(foe, { mood: "strike", hitWall })
-      listen(game, NO_BUTTONS)
+      listen(game)
       Object.assign(foe, { mood: "rest", hitWall: false })
-      const cues = listen(game, NO_BUTTONS)
+      const cues = listen(game)
       const rest = { type: "foeRest", foe: "buttress", hasRammed: hitWall }
       expect(cues).toContainEqual(expect.objectContaining(rest))
       run.ending = "fallen"
@@ -155,10 +155,10 @@ describe("what is heard of a run", () => {
     const waitFor = (steps: number) => {
       for (let i = 0; i < steps; i += 1) {
         foe.moodSteps += 1
-        const cues = listen(game, NO_BUTTONS)
+        const cues = listen(game)
         const idle = cues.filter(({ type }) => type === "foeIdle")
         // Nothing moves in the freeze after a blow.
-        const again = typesOf(listen(game, NO_BUTTONS))
+        const again = typesOf(listen(game))
         expect(again).not.toContain("foeIdle")
         heard += idle.length
       }
@@ -172,7 +172,7 @@ describe("what is heard of a run", () => {
     const run = toRun()
     const heard = (...types: ("rustle" | "tear")[]) => {
       run.events = types.map((type) => ({ type, x: CELL, y: CELL, length: 3 }))
-      return listen(game, NO_BUTTONS)
+      return listen(game)
     }
     // A slam goes through it at once.
     const slammed = typesOf(heard("rustle", "tear"))
@@ -191,7 +191,7 @@ describe("what is heard of a run", () => {
     const ringAmong = (count: number) => {
       addFoes(run, count, "dingle")
       run.events = [{ type: "ring", x: 0, y: 0 }]
-      return listen(game, NO_BUTTONS).find(({ type }) => type === "ring")
+      return listen(game).find(({ type }) => type === "ring")
     }
     expect(ringAmong(2)).toMatchObject({ hasWarded: true })
     expect(ringAmong(1)).toMatchObject({ hasWarded: false })
@@ -202,9 +202,9 @@ describe("what is heard of a run", () => {
     addFoes(run, 1, "overdue")
     const [thief] = hereOf(run).foes
     Object.assign(thief, { purse: 20, moodSteps: 10 })
-    listen(game, NO_BUTTONS)
+    listen(game)
     hurtFoe(run, thief, 1, 1)
-    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("foeIdle")
+    expect(typesOf(listen(game))).not.toContain("foeIdle")
   })
 
   it("hears gold won back only from a foe that had taken some", () => {
@@ -212,39 +212,37 @@ describe("what is heard of a run", () => {
     addFoes(run, 2, "overdue")
     const [thief, honest] = hereOf(run).foes
     thief.purse = 20
-    listen(game, NO_BUTTONS)
+    listen(game)
     const fell = (foe: typeof thief) => {
       hurtFoe(run, foe, 1000, 1)
-      const cues = listen(game, NO_BUTTONS)
+      const cues = listen(game)
       run.events = []
       return typesOf(cues)
     }
     expect(fell(honest)).not.toContain("goldBack")
     expect(fell(thief)).toContain("goldBack")
-    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
+    expect(typesOf(listen(game))).not.toContain("goldBack")
   })
 
   it("does not take a foe that is left behind for one that fell", () => {
     const run = toRun()
     addFoes(run, 1, "overdue")
     hereOf(run).foes[0].purse = 20
-    listen(game, NO_BUTTONS)
+    listen(game)
     enterRoom(run, run.castle.boss, "left")
-    expect(typesOf(listen(game, NO_BUTTONS))).not.toContain("goldBack")
+    expect(typesOf(listen(game))).not.toContain("goldBack")
   })
 
   describe("a foe that is broken off", () => {
     /** Whose voices are hushed in this step. */
     const hushed = () =>
-      listen(game, NO_BUTTONS).flatMap((cue) =>
-        cue.type === "hush" ? [cue.voices] : [],
-      )
+      listen(game).flatMap((cue) => (cue.type === "hush" ? [cue.voices] : []))
     const withMood = (kind: FoeName, mood: Foe["mood"]) => {
       const run = toRun()
       addFoes(run, 2, kind)
       const [foe] = hereOf(run).foes
       foe.mood = mood
-      listen(game, NO_BUTTONS)
+      listen(game)
       return { run, foe }
     }
 
@@ -271,14 +269,14 @@ describe("what is heard of a run", () => {
     it("is hushed when another attack comes in between", () => {
       const { run, foe } = withMood("tollcrab", "windup")
       foe.attack = "shrug"
-      const cues = typesOf(listen(game, NO_BUTTONS))
+      const cues = typesOf(listen(game))
       expect(cues).toContain("foeWindup")
       expect(cues.indexOf("hush")).toBe(0)
       // It cracks, and is dazed by that.
       Object.assign(foe, { attack: "crack", mood: "rest", cracks: 2 })
       const crack = { type: "crack", x: 0, y: 0 } as unknown as GameEvent
       run.events = [crack]
-      const then = listen(game, NO_BUTTONS)
+      const then = listen(game)
       expect(typesOf(then)).toContain("hush")
       expect(then).toContainEqual(
         expect.objectContaining({ type: "crack", cracks: 2 }),
@@ -288,7 +286,7 @@ describe("what is heard of a run", () => {
     it("stops snoring before its warning is heard", () => {
       const { foe } = withMood("moonbob", "idle")
       foe.mood = "windup"
-      const cues = listen(game, NO_BUTTONS)
+      const cues = listen(game)
       const types = typesOf(cues)
       expect(types).toContain("hush")
       expect(types.indexOf("hush")).toBeLessThan(types.indexOf("foeWindup"))
@@ -319,7 +317,7 @@ describe("what is heard of a run", () => {
       run.events = events.map(
         (event) => ({ x: 0, y: 0, ...event }) as GameEvent,
       )
-      return listen(game, NO_BUTTONS)
+      return listen(game)
     }
     const hit = { type: "foeHit", foe: 900, damage: 3 }
 
@@ -368,7 +366,7 @@ describe("what is heard of a run", () => {
     const run = toRun()
     addFoes(run, 2)
     hurtFoe(run, hereOf(run).foes[0], 1000, 1)
-    const cues = listen(game, NO_BUTTONS)
+    const cues = listen(game)
     expect(cues.find(({ type }) => type === "foeHit")).toMatchObject({
       foe: "sloshpot",
     })
@@ -378,23 +376,23 @@ describe("what is heard of a run", () => {
     const run = toRun()
     addFoes(run, 2)
     hurtFoe(run, hereOf(run).foes[0], 1000, 1)
-    const first = typesOf(listen(game, NO_BUTTONS))
+    const first = typesOf(listen(game))
     expect(first).toContain("colorGrew")
     expect(first).not.toContain("roomCleared")
     hurtFoe(run, hereOf(run).foes[0], 1000, 1)
-    expect(typesOf(listen(game, NO_BUTTONS))).toContain("roomCleared")
+    expect(typesOf(listen(game))).toContain("roomCleared")
   })
 
   it("hears the boss when the hero comes in, and the bell when it wins", () => {
     const run = toRun()
     enterRoom(run, run.castle.boss, "left")
-    expect(typesOf(listen(game, NO_BUTTONS))).toContain("bossWoke")
+    expect(typesOf(listen(game))).toContain("bossWoke")
     const [boss] = hereOf(run).foes
     // As if it had landed
     boss.safeSteps = 0
     boss.mood = "rest"
     hurtFoe(run, boss, 10_000, 1)
-    expect(typesOf(listen(game, NO_BUTTONS))).toContain("won")
+    expect(typesOf(listen(game))).toContain("won")
     expect(typesOf(play(30))).not.toContain("won")
   })
 
@@ -403,7 +401,7 @@ describe("what is heard of a run", () => {
     run.heir = { ...run.heir, hero: "bellguard" }
     run.hero.safeSteps = 0
     hurtHero(run, 10_000, 0)
-    const cues = listen(game, NO_BUTTONS)
+    const cues = listen(game)
     expect(cues).toContainEqual(
       expect.objectContaining({ type: "heroHurt", hero: "bellguard" }),
     )
@@ -415,7 +413,7 @@ describe("what is heard of a run", () => {
     play(60)
     const rowOfCoin = () => {
       run.events = [{ type: "coin", x: 0, y: 0, value: 1 }]
-      return listen(game, NO_BUTTONS)[0]
+      return listen(game)[0]
     }
     expect(rowOfCoin()).toMatchObject({ row: 0 })
     expect(rowOfCoin()).toMatchObject({ row: 1 })
@@ -427,7 +425,7 @@ describe("what is heard of a run", () => {
     const run = toRun()
     const sideAt = (x: number) => {
       run.events = [{ type: "land", x, y: 0 }]
-      return listen(game, NO_BUTTONS)[0].side
+      return listen(game)[0].side
     }
     expect(sideAt(0)).toBe(-1)
     expect(sideAt(ROOM_COLUMNS * CELL)).toBe(1)
@@ -439,7 +437,7 @@ describe("the light that runs through the castle after a win", () => {
     const run = toRun()
     const { rooms, boss } = run.castle
     enterRoom(run, boss, "left")
-    listen(game, NO_BUTTONS)
+    listen(game)
     const [lord] = run.rooms[boss].foes
     Object.assign(lord, { mood: "rest", safeSteps: 0 })
     hurtFoe(run, lord, 10_000, 1)
@@ -539,14 +537,14 @@ describe("what is heard of the pages", () => {
 
     it("is heard to leave, and to come", () => {
       const screen = summary(false)
-      expect(typesOf(listen({ ...game, screen }, NO_BUTTONS))).toEqual([
+      expect(typesOf(listen({ ...game, screen }))).toEqual([
         "hush",
         "turnedPage",
         "lightLeft",
       ])
-      expect(listen({ ...game, screen }, NO_BUTTONS)).toEqual([])
+      expect(listen({ ...game, screen })).toEqual([])
       const there = { ...screen, hasLight: true }
-      const cues = listen({ ...game, screen: there }, NO_BUTTONS)
+      const cues = listen({ ...game, screen: there })
       expect(typesOf(cues)).toEqual(["hush", "lightCame"])
     })
   })

@@ -1,4 +1,3 @@
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -9,18 +8,7 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import {
-  canHoldBack,
-  cracksIn,
-  fallsIn,
-  isFallingIn,
-  hasLightIn,
-  isSent,
-  isTitle,
-  refusalsIn,
-  streakOf,
-  weaponOf,
-} from "./coming"
+import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
@@ -210,6 +198,10 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   return nearest?.kind ?? "buttress"
 }
 
+/** Whether a boss comes down from the ceiling just now. */
+const isFallingIn = ({ kind, attack, mood }: Foe) =>
+  "fallsIn" in foes[kind] && attack === "" && mood === "idle"
+
 /** Listens to runs. It is asked after each step, and only then. */
 const createRunListener = () => {
   let seen: Seen | null = null
@@ -241,7 +233,6 @@ const createRunListener = () => {
     const side = sideOf(event.x)
     const { heir } = run
     const name: string = event.type
-    if (name === "crack") return { type: "crack", side, cracks: cracksIn(run) }
     if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
       case "swing":
@@ -261,6 +252,11 @@ const createRunListener = () => {
           weapon,
           streak,
         }
+      }
+      case "crack": {
+        const { foes: here } = run.rooms[run.at]
+        const cracks = Math.max(0, ...here.map((foe) => foe.cracks))
+        return { type: "crack", side, cracks }
       }
       case "thud": {
         const hasLanded = run.rooms[run.at].foes.some(isFallingIn)
@@ -364,7 +360,11 @@ const createRunListener = () => {
     const isLord = ({ kind }: Foe) => !!(foes[kind] as FoeKind).isBoss
     const lord = here.find(isLord)
     if (at !== before.at && lord) {
-      cues.push({ type: "bossWoke", side: 0, falls: fallsIn(lord) })
+      cues.push({
+        type: "bossWoke",
+        side: 0,
+        falls: "fallsIn" in foes[lord.kind],
+      })
     }
     return cues
   }
@@ -403,17 +403,15 @@ const createRunListener = () => {
   }
 }
 
-/** What a page takes for a yes. */
-const CONFIRMING = ["confirm", "jump", "attack"] as const
-
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
 /** What the pages are like now, to see later what has changed. */
 const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
   name: screen.name,
-  hasLight: hasLightIn(screen),
-  refusals: refusalsIn(screen),
+  /** Whether the light has come to the window, or null without a light. */
+  hasLight: screen.name === "summary" ? screen.hasLight : null,
+  refusals: screen.name === "upgrades" ? screen.refusals : 0,
   hasWon: screen.name === "summary" && screen.run.ending === "won",
   levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
@@ -424,19 +422,18 @@ const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
 /** Who makes the sound of the light that flies. */
 const LIGHT: readonly Maker[] = ["light"]
 
-/** Listens to a game. It is asked after each step, with what was held in it. */
+/** Listens to a game. It is asked after each step, and only then. */
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
   let before = lookAt(first.screen, first.legacy)
-  let held = NO_BUTTONS
 
-  const ofPages = (now: typeof before, isConfirmed: boolean): Cue[] => {
+  const ofPages = (now: typeof before): Cue[] => {
     const side = 0
     if (now.name !== before.name) {
       if (now.name === "run") return [{ type: "setOut", side }]
       const hush: Cue = { type: "hush", side, voices: "all" }
       const turned: Cue = { type: "turnedPage", side }
-      if (isTitle(before.name)) return [{ type: "begun", side }]
+      if (before.name === "title") return [{ type: "begun", side }]
       if (before.name !== "run") return [turned]
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
@@ -464,20 +461,12 @@ export const createListener = (first: Game) => {
       )
       return [{ type: "bought", level: now.bought, side, isFull }]
     }
-    // It was confirmed, and yet nothing has changed.
-    const isRefused =
-      now.refusals === null ? isConfirmed : now.refusals !== before.refusals
-    if (now.name === "upgrades" && isRefused) {
-      return [{ type: "tooDear", side }]
-    }
-    return []
+    return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }
 
-  return ({ screen, legacy, isSettled }: Game, buttons: Buttons): Cue[] => {
+  return ({ screen, legacy }: Game): Cue[] => {
     const now = lookAt(screen, legacy)
-    const isPressed = CONFIRMING.some((key) => buttons[key] && !held[key])
-    const cues = ofPages(now, isSettled && isPressed)
-    held = buttons
+    const cues = ofPages(now)
     before = now
     // While it is paused, the events of its last step are still there.
     if (screen.name !== "run" || screen.isPaused) return cues

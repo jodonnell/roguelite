@@ -3,16 +3,16 @@ import { bell } from "../synth"
 import { bass, drum, horn, lute, shaker, tap } from "./instruments"
 import { BEATS, between, noteAt, type Piece } from "./piece"
 
-/** The boss cracks with this much of its health gone, and then once more. */
-const SECOND = 0.32
-const THIRD = 0.66
+/** What it feels once its bell has cracked further, and once more. See `score.ts`. */
+const SECOND = 1 / 3
+const THIRD = 2 / 3
 /** From here on, a part is heard as soon as the boss has cracked. */
-const since = (crack: number) => between(crack - 0.01, crack)
+const since = (crack: number) => (gone: number) => (gone < crack ? 0 : 1)
 /** A bar here goes three and four, against the drums' four and three. */
 const TOLLS = [0, 3]
 
 /**
- * The fight in the bell chamber. It goes by how much of the boss's health is gone,
+ * The fight in the bell chamber. It goes by how the boss is doing,
  * not by color, which there is none of until the very end. With each crack others
  * join in, and it gets faster.
  */

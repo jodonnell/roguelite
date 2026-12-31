@@ -20,12 +20,6 @@ const windupOf = (kind: FoeName, attack: string): number => {
   return run.step / STEPS_PER_SECOND
 }
 
-/**
- * How many steps the boss winds up for what it learns on claude/rooms. When that is
- * merged, these belong in `attacksOf`, where the real ones are measured.
- */
-const COMING = { echo: 52, hang: 44, drop: 34, fling: 50, shrug: 34 }
-
 const names = Object.keys(ownVoices) as FoeName[]
 const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
   const { ends, synth } = listenIn()
@@ -44,11 +38,5 @@ const attacksOf = (kind: FoeName) =>
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {
     expectToLast(kind, attack, windupOf(kind, attack))
-  })
-})
-
-describe("the warning of the boss, once it cracks", () => {
-  it.each(Object.entries(COMING))("fits its attack %s", (attack, steps) => {
-    expectToLast("tollcrab", attack, steps / STEPS_PER_SECOND)
   })
 })

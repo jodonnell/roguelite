@@ -67,11 +67,10 @@ describe("what is played", () => {
   it("is one piece for the pages, and another for the title", () => {
     const game = newGame()
     const { heir } = toRun(game)
-    const page = { name: "upgrades", heir, chosen: "go" } as unknown as Screen
-    expect(scoreOf(page)?.piece).toBe("pages")
-    // It is on claude/pages.
-    const title = { name: "title" } as unknown as Screen
+    const title = { name: "title" } as const
     expect(scoreOf(title)?.piece).toBe("daybreak")
+    const page: Screen = { name: "upgrades", heir, chosen: "go", refusals: 0 }
+    expect(scoreOf(page)?.piece).toBe("pages")
   })
 
   it("goes by the color of the room", () => {
@@ -116,10 +115,29 @@ describe("what is played", () => {
     // As if it had landed
     lord.safeSteps = 0
     lord.mood = "rest"
-    hurtFoe(run, lord, lord.health / 2, 1)
-    expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0.5 })
+    hurtFoe(run, lord, lord.health / 5, 1)
+    expect(scoreOf(game.screen)?.feeling).toBeGreaterThan(0)
     hurtFoe(run, lord, lord.health, 1)
     expect(scoreOf(game.screen)).toBeNull()
+  })
+
+  it("turns to the boss's next part when its bell cracks, and not before", () => {
+    const game = newGame()
+    const run = toRun(game)
+    enterRoom(run, run.castle.boss, "left")
+    const [lord] = run.rooms[run.at].foes
+    const playing = () => {
+      const { feeling } = scoreOf(game.screen) ?? { feeling: 0 }
+      return countHeard(pieces.boss, feeling)
+    }
+    const first = playing()
+    lord.health = lord.health / 10
+    expect(playing()).toBe(first)
+    lord.cracks = 1
+    const second = playing()
+    expect(second).toBeGreaterThan(first)
+    lord.cracks = 2
+    expect(playing()).toBeGreaterThan(second)
   })
 
   it("falls silent with the hero", () => {
