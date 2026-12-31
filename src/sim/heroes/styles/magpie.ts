@@ -1,4 +1,10 @@
-import { type Hero, startBlow, startMove, startPlunge } from "@/src/sim/hero"
+import {
+  goesDown,
+  type Hero,
+  startBlow,
+  startMove,
+  startPlunge,
+} from "@/src/sim/hero"
 import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { Style } from "./style"
 
@@ -30,7 +36,7 @@ export const magpie: Style = {
       const { hero, stats } = now
       const isPressed = hero.attackWait > 0
       if ((!isPressed && !hero.held.attack) || hero.move !== "free") return
-      if (isPressed && hero.held.down && !hero.isGrounded) {
+      if (goesDown(now) && (isPressed || stats.vault > 0)) {
         startPlunge(now)
         return
       }

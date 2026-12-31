@@ -1,3 +1,4 @@
+import { dipperBox } from "@/src/sim/heroes/knacks/bees/order"
 import { boxOf, type Direction, moveBody, overlaps } from "@/src/sim/body"
 import { CELL, slantsIn } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
@@ -91,7 +92,9 @@ const isGone = ({ rooms, at }: Run, tub: Conjured) => {
 const shove = (run: Run, tub: Conjured) => {
   const { hero, stats } = run
   const { thrown } = hero
-  const weapon = thrown ? boxOf(thrown) : swingBox(hero, stats)
+  const weapon = thrown
+    ? boxOf(thrown)
+    : (swingBox(hero, stats) ?? dipperBox(run))
   if (!weapon || tub.swing === hero.swings) return
   if (!overlaps(weapon, boxOf(tub))) return
   tub.swing = hero.swings

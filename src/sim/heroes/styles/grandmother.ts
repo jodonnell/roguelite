@@ -1,11 +1,15 @@
 import { isLedgeAhead } from "@/src/sim/body"
 import {
   blowStats,
+  goesDown,
   type Hero,
+  isAsked,
+  isHeldBack,
   startBlow,
   startMove,
   startPlunge,
   swingPhase,
+  tryAttack,
 } from "@/src/sim/hero"
 import type { Stats } from "@/src/sim/stats"
 import type { Moving, Style } from "./style"
@@ -56,13 +60,20 @@ export const isElusive = (hero: Hero, stats: Stats): boolean => {
   return isRiposte(hero) && (phase === "windup" || phase === "active")
 }
 
-const lungeOf = ({ damage, recovery, push }: Stats): Partial<Stats> => ({
+const lungeOf = ({
+  damage,
+  recovery,
+  push,
+  tipRecovery,
+  isThrown,
+}: Stats): Partial<Stats> => ({
   damage: damage * TIP_DAMAGE,
   nearDamage: 1 / TIP_DAMAGE,
   tipFrom: TIP_FROM,
   push,
-  tipRecovery: recovery,
-  recovery: recovery * MISS_REST,
+  tipRecovery: tipRecovery ?? recovery,
+  // What she throws doesn't miss before it is home again.
+  recovery: recovery * (isThrown ? 1 : MISS_REST),
   recoil: TIP_RECOIL,
   // She is carried by `carry`.
   lunge: 0,
@@ -70,8 +81,8 @@ const lungeOf = ({ damage, recovery, push }: Stats): Partial<Stats> => ({
 
 const press = (now: Moving) => {
   const { hero, stats } = now
-  if (hero.attackWait === 0 || hero.move !== "free") return
-  if (hero.held.down && !hero.isGrounded) {
+  if (!isAsked(now) || hero.move !== "free") return
+  if (goesDown(now)) {
     startPlunge(now)
     return
   }
@@ -98,13 +109,15 @@ const carry = ({ hero, stats, grid }: Moving) => {
   if (hero.move !== "swing" || hero.struck.length > 0) return
   const isAnswer = isRiposte(hero)
   if (!hero.isGrounded && !isAnswer) return
+  if (isHeldBack(hero, stats)) return
   const { windup, active } = blowStats(hero, stats)
   if (hero.moveSteps === windup + active) {
     hero.vx = hero.facing * PLANTED_SPEED
   } else if (swingPhase(hero, stats) === "active") {
     const speed = isAnswer ? RIPOSTE_SPEED : LUNGE_SPEED
     hero.vx = hero.facing * speed
-    if (!hero.isGrounded) hero.vy = 0
+    // A weapon that springs takes her up instead.
+    if (!hero.isGrounded && stats.vault === 0) hero.vy = 0
   } else return
   if (hero.isGrounded && isLedgeAhead(hero, grid, hero.facing)) hero.vx = 0
 }
@@ -129,8 +142,7 @@ const step = (now: Moving) => {
   hero.vx = Math.sign(hero.vx) * Math.min(stats.speed, Math.abs(hero.vx))
   hero.chain = MAY_ANSWER
   hero.chainLeft = RIPOSTE_STEPS
-  // With a weapon that she has found it is only a step.
-  if (isAnswering && stats.ownAttack === "grandmother") press(now)
+  if (isAnswering) tryAttack(now)
 }
 
 export const grandmother: Style = {

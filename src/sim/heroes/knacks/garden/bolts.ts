@@ -1,6 +1,7 @@
 import { type Box, type Direction, overlaps } from "@/src/sim/body"
 import { chargeSpell } from "@/src/sim/conjure"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
+import { ownStats } from "@/src/sim/heirs"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { cutShots } from "@/src/sim/stepShots"
@@ -37,6 +38,9 @@ export type Bolt = {
   fed: number[]
 }
 
+/** Whether a light that hits just now gets through all that guards. */
+export type Blaze = { isBlazing: boolean }
+
 const LOOKS = {
   small: { size: 34, speed: 21, far: 5.8 },
   full: { size: 74, speed: 18, far: 7.5 },
@@ -52,7 +56,7 @@ const APART = 0.27
 const SPLIT_PART = 0.7
 /** What it gains by each flower that doesn't split it. */
 const GROWS = 1.25
-const DAMAGE_GROWS = 1.35
+const DAMAGE_GROWS = 1.8
 /** From so near it finds another foe, if it wants more. */
 const MORE_WITHIN = 560
 
@@ -170,12 +174,14 @@ const goOn = (run: Run, bolt: Bolt, reach: number): boolean => {
 }
 
 /** Hits what is in its way. Tells whether it still flies after that. */
-const strike = (run: Run, bolt: Bolt, reach: number): boolean => {
+const strike = (run: Run, bolt: Bolt, reach: number, blaze: Blaze): boolean => {
   const box = boxOfBolt(bolt)
   if (bolt.isFull) cutShots(run, box)
   const { length: before } = run.events
   const { freeze } = run
   const direction: Direction = (bolt.vx || run.hero.facing) < 0 ? -1 : 1
+  // A flower has made it burn.
+  blaze.isBlazing = bolt.isFull && bolt.fed.length > 0
   const hasHit = hitIn(run, box, () => bolt.damage, {
     kind: "shot",
     struck: bolt.struck,
@@ -183,6 +189,7 @@ const strike = (run: Run, bolt: Bolt, reach: number): boolean => {
     pushTo: () => PUSH,
     isLight: !bolt.isFull,
   })
+  blaze.isBlazing = false
   if (!hasHit) return true
   const events = run.events.slice(before)
   const has = (type: string) => events.some((event) => event.type === type)
@@ -212,9 +219,11 @@ export const stepBolts = (
   bolts: readonly Bolt[],
   flowers: readonly Flower[],
   tell: Told,
+  blaze: Blaze,
 ): Bolt[] => {
   const { grid } = run.rooms[run.at]
-  const { reach } = run.stats
+  if (bolts.length === 0) return []
+  const { reach } = ownStats(run)
   return bolts.flatMap((bolt) => {
     if (!flyBolt(bolt, grid)) {
       tell("fade", bolt)
@@ -222,6 +231,8 @@ export const stepBolts = (
     }
     const fed = feed(bolt, flowers, reach)
     if (fed) tell(fed.isSplit ? "split" : "grow", bolt, fed.flower)
-    return (fed?.bolts ?? [bolt]).filter((one) => strike(run, one, reach))
+    return (fed?.bolts ?? [bolt]).filter((one) =>
+      strike(run, one, reach, blaze),
+    )
   })
 }

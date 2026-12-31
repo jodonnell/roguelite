@@ -371,17 +371,21 @@ const addLord = (
   return addRoom(keeper, places, fitsIn(all, places, gaps))
 }
 
-type Wishes = Readonly<{ hasLodger?: boolean }>
+type Wishes = Readonly<{
+  hasLodger?: boolean
+  /** The hero is a new one, and begins where it can try itself out. */
+  isTrial?: boolean
+}>
 type LaidOut = Readonly<{ places: Place[]; lodger: number | null }>
 
 /** Lays the rooms out on the map, or gives up if the boss has no far place. */
 const layOut = (
   keeper: Keeper,
   templates: readonly Template[],
-  { hasLodger }: Wishes,
+  { hasLodger, isTrial }: Wishes,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
-  const template = pick(keeper, of("start"))
+  const template = pick(keeper, of(isTrial ? "trial" : "start"))
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
   if (!addHalls(keeper, of("hall"), places, 0, HALL_SCREENS)) return null
   const placed = () => places.map((_, room) => room)

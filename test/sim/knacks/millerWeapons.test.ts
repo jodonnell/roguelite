@@ -9,15 +9,6 @@ import { play, playUntil } from "@/test/sim/play"
 import { apart, EMPTY, HALL, lostBy, wield } from "@/test/sim/weapons/wield"
 
 const names = Object.keys(weapons) as WeaponName[]
-/** With these, to hold the attack means something else already. */
-const HELD: readonly WeaponName[] = [
-  "chandelier",
-  "clapper",
-  "pretzel",
-  "steeple",
-  "woodpecker",
-]
-
 const armed = (weapon: WeaponName, picture = EMPTY) =>
   wield(weapon, picture, { hero: "miller" })
 const knackOf = ({ hero }: Run): MillerKnack => {
@@ -26,14 +17,13 @@ const knackOf = ({ hero }: Run): MillerKnack => {
 }
 const isTurning = (run: Run) =>
   run.hero.move === "knack" && knackOf(run).turning !== null
-const keyFor = (weapon: WeaponName): Partial<Input> =>
-  HELD.includes(weapon) ? { spell: true } : { attack: true }
+const HOLD: Partial<Input> = { spell: true }
 
 describe.each(names)("the miller with the %s", (weapon) => {
   it("turns it for as long as the key is held", () => {
     const run = armed(weapon)
-    playUntil(run, isTurning, keyFor(weapon), 80)
-    play(run, keyFor(weapon), 100)
+    playUntil(run, isTurning, HOLD, 80)
+    play(run, HOLD, 100)
     expect(isTurning(run)).toBe(true)
     playUntil(run, ({ hero }) => hero.move === "free")
   })
@@ -41,11 +31,11 @@ describe.each(names)("the miller with the %s", (weapon) => {
   it("hits as hard with it once it is heavy as he does himself", () => {
     const run = armed(weapon, HALL)
     apart(run, 900)
-    playUntil(run, isTurning, keyFor(weapon), 80)
-    playUntil(run, () => heftOf(knackOf(run).turning) === 1, keyFor(weapon))
+    playUntil(run, isTurning, HOLD, 80)
+    playUntil(run, () => heftOf(knackOf(run).turning) === 1, HOLD)
     // Within reach of all of them.
     apart(run, 45)
-    play(run, keyFor(weapon), 40)
+    play(run, HOLD, 40)
     expect(lostBy(run)).toBeGreaterThan(5)
   })
 

@@ -70,7 +70,9 @@ describe("a copy", () => {
       plantAt(run, { x: run.hero.x + 600, y: run.hero.y })
       const [flower] = knackIn(run, "foxglove").flowers
       flower.isOpen = false
-      play(run, { attack: true }, 60)
+      // Her light goes the other way.
+      play(run, { attack: true, left: true }, 1)
+      play(run, {}, 90)
       expect(foesOf(run)).toHaveLength(0)
       return flower.isOpen
     }

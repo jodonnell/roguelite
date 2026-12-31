@@ -12,9 +12,9 @@ import {
 } from "@/src/sim/hero"
 import { castsIn } from "@/src/sim/conjure"
 import { allFurniture } from "@/src/sim/furniture"
-import type { HeroName } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
+import { tellKnack } from "@/src/sim/knack"
 import { isWon } from "@/src/sim/room"
 import { draw, type Keeper, pick } from "@/src/sim/random"
 import type { Room, Run } from "@/src/sim/state"
@@ -25,6 +25,7 @@ import { canSew, fencerIn, sewAs } from "./grandmother"
 import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
+import { doorIn, spotsBehindDoor, standingDoor } from "./doorward"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
@@ -45,6 +46,15 @@ import {
   TRICKS,
 } from "./plan"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import {
+  boatIn,
+  horseIn,
+  mindOf,
+  SENDS_FROM,
+  statsIn,
+  swarmIn,
+  thinkOn,
+} from "./mind"
 import { recordFor, strikeAt } from "./record"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
@@ -281,9 +291,6 @@ const atRest = (piece: Piece): Piece => ({
   steps: 0,
 })
 
-/** Their knacks turn the dash key into something else, which it can't foresee. */
-const OWN_DASHES: readonly HeroName[] = ["angler", "warhorse"]
-
 export const createBot = (
   run: Run,
   level: Level,
@@ -295,7 +302,6 @@ export const createBot = (
 ): Bot => {
   const chance = (part: number) => draw(keeper, 1000) < part * 1000
   const giveOrTake = (far: number) => ((draw(keeper, 2001) - 1000) / 1000) * far
-  const hasOwnDash = OWN_DASHES.includes(run.heir.hero)
   const givenUp = new Set<number>()
   const path = new Map<number, { x: number; y: number }>()
   let sights: Sight[] = []
@@ -408,8 +414,21 @@ export const createBot = (
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box, slack = 0) => {
     const { reach } = run.stats
-    if (run.stats.ownAttack === "foxglove") {
-      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
+    if (standingDoor(run)) {
+      spotsBehindDoor(run, ways.spots, box).forEach((steps, spot) =>
+        goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
+      )
+      return
+    }
+    const { ownAttack } = run.stats
+    if (ownAttack === "foxglove" || ownAttack === "beekeeper") {
+      const isNear = ownAttack === "beekeeper"
+      spotsToCastFrom(
+        run,
+        ways.spots,
+        box,
+        isNear ? SENDS_FROM : undefined,
+      ).forEach((steps, spot) =>
         goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
       )
       return
@@ -581,18 +600,23 @@ export const createBot = (
   /** What following a plan would bring, in health. */
   const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
     const room = roomNow()
-    const { stats } = run
-    const { struck, thrown } = run.hero
+    const { struck, thrown: away } = run.hero
     // To call back what it has thrown in its thoughts must not do so in truth.
     const hero: Hero = {
       ...run.hero,
       craft: structuredClone(run.hero.craft),
       struck: [...struck],
-      thrown: thrown && { ...thrown, struck: [...thrown.struck] },
+      thrown: away && { ...away, struck: [...away.struck] },
     }
     const bell: Bell | null = bellIn(run, hero)
     const record = recordFor(run, hero)
     const lights = lightsIn(run, hero)
+    const door = doorIn(run, hero)
+    const mind = mindOf(run, hero)
+    const stats = statsIn(run, mind)
+    const horse = horseIn(run, mind)
+    const boat = boatIn(run, mind)
+    const swarm = swarmIn(run, mind)
     const landing = landingOn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
@@ -605,7 +629,8 @@ export const createBot = (
     const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (damage: number, t: number, isLight = true) => {
+    const hurt = (plain: number, t: number, isLight = true) => {
+      const damage = plain * (horse?.feels() ?? 1)
       const caught = bell?.take(t, isLight)
       if (caught) {
         isInVain = false
@@ -614,6 +639,13 @@ export const createBot = (
         for (const foe of caught.isRung ? (sight?.foes ?? []) : []) {
           calm.set(foe.id, t + (bell?.calms(foe) ?? 0))
         }
+        return
+      }
+      const shield = (boat ?? swarm)?.shields() ?? null
+      if (shield !== null) {
+        worth -= shield
+        hero.safeSteps = 45
+        isSafeFrom = 0
         return
       }
       const isLast = damage >= hero.health
@@ -633,11 +665,16 @@ export const createBot = (
       how: "swing" | "plunge" | "knack",
       {
         isMighty,
+        isPiercing = false,
         stopAt,
         struck: known = hero.struck,
         stops = true,
       }: Partial<ReturnType<typeof weightOf>> &
-        Readonly<{ struck?: number[]; stops?: boolean }> = {},
+        Readonly<{
+          struck?: number[]
+          stops?: boolean
+          isPiercing?: boolean
+        }> = {},
     ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
@@ -657,7 +694,8 @@ export const createBot = (
         const isStrong = isMighty || might > 1 || !!fencer?.isMighty()
         const isAnswer = !!kind.counter?.isMet(foe, how, isStrong)
         const isCovered = !isStrong && !isAnswer
-        const isGuarded = isCovered && kind.guards?.(foe, asIf, way)
+        const isGuarded =
+          isCovered && !isPiercing && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
         const through = (isCovered && kind.yields?.(foe, how)) || 1
@@ -728,7 +766,11 @@ export const createBot = (
       if (t === p.castAt) bell?.duck(t)
       bell?.step(t)
       fencer?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
-      stepHero(hero, stats, inputOf(p, t, hero, stats), grid, events)
+      const input = inputOf(p, t, hero, stats)
+      stepHero(hero, stats, input, grid, events, (what) => {
+        if (mind) tellKnack(mind, what)
+      })
+      // Furniture holds it too, as far as it stays where it is.
       if (imagined && hero.vy >= 0) {
         holdOnLedges(imagined, wasGrounded, NO_RIDE)
         imagined.events.length = 0
@@ -749,9 +791,9 @@ export const createBot = (
         calm.set(foe.id, health <= dealt ? 1e9 : t + steps)
       }
       worth += acrobat?.step(inSight?.foes ?? []) ?? 0
-      const door = doorPassed(ways.plan.doors, hero)
-      if (door >= 0) {
-        if (door === goal.side) return worth - t * STEP_COST
+      const passed = doorPassed(ways.plan.doors, hero)
+      if (passed >= 0) {
+        if (passed === goal.side) return worth - t * STEP_COST
         // The way that it had before is still before it then.
         return worth - 60 + placeWorth(goal, run.hero, 0)
       }
@@ -766,11 +808,35 @@ export const createBot = (
       const swing = swingBox(hero, stats)
       if (swing) {
         const { damage } = blowStats(hero, stats)
-        if (hitIn(swing, damage, t, "swing", weight)) {
+        const edge = horse?.edge() ?? 1
+        if (hitIn(swing, damage * edge, t, "swing", weight)) {
+          horse?.hasKicked()
+          worth += (boat?.flips() ?? 0) * (1 - t / 130)
           acrobat?.hit()
           fencer?.hit()
         }
       }
+      const ride = horse?.ride()
+      if (ride && hitIn(ride.box, ride.damage, t, "knack", ride)) {
+        horse?.hasRidden()
+      }
+      const leap = horse?.leap(seen[Math.min(t, seen.length - 1)]?.foes ?? [])
+      if (leap) {
+        const { struck } = leap
+        const { length } = struck
+        if (hitIn(leap.box, leap.damage, t, "knack", { struck })) {
+          horse?.hasLeapt(struck.slice(length))
+        }
+      }
+      thinkOn(mind)
+      const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
+      worth += (swarm?.step(others) ?? 0) * (1 - t / 130)
+      const thrown = boat?.step(others)
+      if (thrown) {
+        hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
+      }
+      const slam = door?.()
+      if (slam) hitIn(slam.box, slam.damage, t, "knack", slam)
       if (weight.blow) {
         hitIn(weight.blow.box, weight.blow.damage, t, "swing", weight)
       }
@@ -800,7 +866,9 @@ export const createBot = (
         for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
       }
       const isDashSafe =
-        (stats.dashIsSafe && hero.move === "dash") || fencer?.isPassing()
+        (stats.dashIsSafe && hero.move === "dash") ||
+        fencer?.isPassing() ||
+        (boat ?? swarm)?.isUnder()
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
         if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
@@ -814,7 +882,10 @@ export const createBot = (
           : (sight?.foes ?? [])) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
-          const isOff = weight.isRolledOver(foe) || bell?.wardsOff(foe)
+          const isOff =
+            weight.isRolledOver(foe) ||
+            bell?.wardsOff(foe) ||
+            horse?.isOver(foe)
           if (isHarmless?.(foe) || isOff) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
           hurt(touch, t)
@@ -850,7 +921,8 @@ export const createBot = (
       }
       // It thinks a blow that is held back, or a light that gathers, through to its end.
       const isHeld = (p.gathers || p.attackFor > 1) && hero.move === "swing"
-      if (t >= LOOKAHEAD && hero.isGrounded && !isHeld) break
+      const looksFar = horse ? LONGEST : LOOKAHEAD
+      if (t >= looksFar && hero.isGrounded && !isHeld) break
     }
     // What it has thrown flies on.
     for (let on = t; lights?.isFlying() && on < t + LONGEST; on += 1) {
@@ -974,7 +1046,7 @@ export const createBot = (
     const plans = isUp
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
-    const isRested = canDash(hero, run.stats) && !hasOwnDash
+    const isRested = canDash(hero, run.stats)
     const more = [
       ...(isRested ? dashes : []),
       ...(isRested && dashesFar ? (isUp ? lateDashes : farJumps) : []),
@@ -983,7 +1055,7 @@ export const createBot = (
       ...(casterIn(run) && !isCalm ? casts : []),
       ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
-    const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]
+    const own = OWN_PLANS[run.heir.hero]
     // There is nothing to hit on the way to a door.
     const isIdle = isCalm && !goal.boxes && roomNow().props.length === 0
     const all = [

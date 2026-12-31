@@ -9,7 +9,7 @@ import type { GameEvent } from "./events"
 import { CELL, cellAt, type Grid } from "./grid"
 import type { KnackState } from "./heroes/knacks"
 import { allStyles } from "./heroes/styles"
-import type { Moving } from "./heroes/styles/style"
+import type { Attack, Moving } from "./heroes/styles/style"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
@@ -412,11 +412,18 @@ export const isCharged = (hero: Hero, stats: Stats) => {
   return chargeSteps > 0 && hero.charge >= chargeSteps
 }
 
+/** Whether a swing waits before its first cut, as the key is held and that makes it stronger. */
+export const isHeldBack = (hero: Hero, stats: Stats) => {
+  const { windup, chargeSteps } = blowStats(hero, stats)
+  return chargeSteps > 0 && hero.held.attack && hero.moveSteps === windup
+}
+
 /** Keeps a swing from its first cut while the key is held. */
 const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
-  const isReady = hero.moveSteps === stats.windup
-  if (!isReady || !hero.held.attack || stats.chargeSteps === 0) return
+  if (!isHeldBack(hero, stats)) return
   hero.moveSteps -= 1
+  // It isn't late with the next blow for that.
+  if (hero.chainLeft > 0) hero.chainLeft += 1
   if (isCharged(hero, stats)) return
   hero.charge += 1
   if (!isCharged(hero, stats)) return
@@ -451,28 +458,37 @@ export const startBlow = (now: Moving, blow: Hero["blow"] = null) => {
   events.push({ type: "swing", x, y, direction: hero.facing })
 }
 
-/** Swings, or plunges if it is in the air and down is held. */
-const tryAttack = (now: Moving) => {
+/** Whether a blow is asked for: by a press, or by holding on to what pecks. */
+export const isAsked = ({ hero, stats }: Pick<Moving, "hero" | "stats">) =>
+  hero.attackWait > 0 || (stats.repeats && hero.held.attack)
+
+/** Whether a blow would go down. What springs can do nothing else in the air. */
+export const goesDown = ({ hero, stats }: Pick<Moving, "hero" | "stats">) =>
+  !hero.isGrounded && (hero.held.down || stats.vault > 0)
+
+const PLAIN: Attack = {
+  press(now) {
+    if (!isAsked(now) || now.hero.move !== "free") return
+    if (goesDown(now)) startPlunge(now)
+    else startBlow(now)
+  },
+}
+
+/** Whatever this hero does with the attack key, as long as there is something in its hand. */
+export const tryAttack = (now: Moving) => {
   const { hero, stats } = now
-  const own = attackOf(stats)
-  if (own) {
-    own.press(now)
-    return
+  const { press, needsNoWeapon } = attackOf(stats) ?? PLAIN
+  if (hero.thrown && hero.move === "free" && !goesDown(now)) {
+    if (hero.attackWait > 0) callBack(hero.thrown)
+    if (!needsNoWeapon) {
+      if (hero.attackWait === 0) return
+      faceWay(hero)
+      hero.attackWait = 0
+      hero.struck = []
+      return
+    }
   }
-  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
-  if (!isWanted || hero.move !== "free") return
-  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
-    startPlunge(now)
-    return
-  }
-  if (hero.thrown) {
-    faceWay(hero)
-    hero.attackWait = 0
-    hero.struck = []
-    callBack(hero.thrown)
-    return
-  }
-  startBlow(now)
+  press(now)
 }
 
 /** Whether the swing begins to cut again just now. */
@@ -644,12 +660,13 @@ export const stepHero = (
   if (hero.dashRest === 0) hero.dashesInRow = 0
   hero.spellRest = countDown(hero.spellRest)
   hero.conjuring = countDown(hero.conjuring)
-  // What springs forgets nothing for as long as it stays in the air.
+  // What springs forgets nothing for as long as it stays in the air. And nobody goes on
+  // with a row of blows before the weapon is back.
   if (stats.vault === 0 || hero.isGrounded) {
     hero.streakLeft = countDown(hero.streakLeft)
+    if (!hero.thrown) hero.chainLeft = countDown(hero.chainLeft)
   }
   if (hero.streakLeft === 0) hero.streak = 0
-  hero.chainLeft = countDown(hero.chainLeft)
   if (hero.chainLeft === 0) hero.chain = 0
   tell("step")
   if (hero.move === "knack") tell("move")

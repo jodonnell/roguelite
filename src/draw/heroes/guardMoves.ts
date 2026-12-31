@@ -50,7 +50,6 @@ const heavySwing: Swing = {
 
 const SWINGS = [downSwing, upSwing, heavySwing]
 
-/** With a weapon that he found there is no such row of blows. */
 const swingOf = ({ hero, stats }: Run): Swing | null =>
   stats.ownAttack ? (SWINGS[hero.chain - 1] ?? null) : null
 

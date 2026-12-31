@@ -3,8 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const magpie: HeroKind = {
   name: "Magpie Thief",
-  blurb:
-    "Dashes through foes and stabs their backs. Never stands still. Frail.",
+  blurb: "Dashes through, and stabs from behind.",
   knack: "Rob who is near, or throw what you took",
   attack: "Hold to stab, best from behind",
   dash: "Dash through, and mark",
