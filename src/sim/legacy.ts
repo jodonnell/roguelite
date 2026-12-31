@@ -226,8 +226,8 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
 /** A castle never has more color than this at the start: some is always lost. */
 const MOST_START_COLOR = 0.35
 /** How many upgrades it takes to get half of that, and what a boss counts for. */
-const HALFWAY = 20
-const BOSS_COUNTS_FOR = 5
+const HALFWAY = 40
+const BOSS_COUNTS_FOR = 8
 
 /** The color that a new castle has, from bosses beaten and upgrades bought. */
 export const startColorOf = ({ levels, bosses }: Legacy): number => {
