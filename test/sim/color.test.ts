@@ -3,7 +3,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { newRun } from "./play"
+import { newRun, playUntil } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
 
@@ -77,6 +77,8 @@ describe("the color of a room", () => {
     const run = newRun()
     goTo(run, run.castle.boss)
     expect(run.rooms.some(({ color }) => color < 1)).toBe(true)
+    // It can't be hurt until it has landed.
+    playUntil(run, () => roomOf(run).foes[0].safeSteps === 0)
     // Its bell is open only while it stands.
     roomOf(run).foes[0].mood = "rest"
     fell(run)

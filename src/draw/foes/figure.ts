@@ -482,7 +482,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
       mood = look
     }
-    if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.18, wasDown * 0.012))
+    if (down === 0 && wasDown > 5) squash.hit(-Math.min(0.165, wasDown * 0.012))
     squash.step()
     tilt.step(0)
     const pose = poseOf(foe)
