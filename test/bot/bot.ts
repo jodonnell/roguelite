@@ -421,7 +421,7 @@ export const createBot = (
         const isGuarded = might === 1 && kind.guards?.(foe, asIf, way)
         if (foe.safeSteps > 0 || isGuarded) continue
         const health = left.get(foe.id) ?? foe.health
-        const through = might === 1 ? (kind.yields?.(foe) ?? 1) : 1
+        const through = kind.softness?.(foe) ?? 1
         const dealt = Math.min(health, damage * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130

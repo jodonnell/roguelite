@@ -183,9 +183,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, yields, softness, onHit } = kindOf(
-    foe.kind,
-  )
+  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
   const isGuarding = !isMighty && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
@@ -199,9 +197,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const isCovered = isGuarding && !!yields
-  const part = (softness?.(foe) ?? 1) * (isCovered ? yields(foe) : 1)
-  const dealt = blow.damage * run.odd.blow * part
+  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1)
   foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight

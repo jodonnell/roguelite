@@ -1,9 +1,10 @@
-import { MANY_GONE } from "@/src/sim/almanac"
+import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
+  type Ancestor,
   buy,
   costOf,
   createLegacy,
@@ -381,9 +382,26 @@ const shop = (legacy: Legacy) => {
   }
 }
 
-/** The upgrades that somebody has who has spent this much gold. */
+/** So many have to go before one for whom all upgrades are open. */
+const GONE_FOR_ALL = Math.max(
+  ...(Object.keys(upgrades) as UpgradeName[]).map((name) =>
+    sinceOf("upgrade", name),
+  ),
+)
+const ANCESTOR: Ancestor = {
+  name: "Bot",
+  hero: "bellguard",
+  quirk: "storyteller",
+  gold: 0,
+  rooms: 1,
+  hasWon: false,
+}
+
+/** The upgrades that somebody has whose family has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
+  // Nobody buys anything before the first heir has fallen.
+  legacy.family = Array.from({ length: GONE_FOR_ALL }, () => ANCESTOR)
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
