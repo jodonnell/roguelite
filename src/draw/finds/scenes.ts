@@ -35,6 +35,19 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
   },
+  catsHelp: {
+    // One that only stands there would be drawn back out of her reach.
+    foes: [
+      { away: 6, isAwake: true },
+      { away: 7.6, kind: "puddlewick" },
+      { away: 9 },
+    ],
+    beats: [[16], [2, "spell"], [32], [2, "spell"], [44], ...swings(1), [80]],
+  },
+  cheeseWire: {
+    foes: [{ away: 3.4 }, { away: 5.4, kind: "puddlewick" }, { away: 7.4 }],
+    beats: [[16], [2, "spell"], [150]],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
@@ -86,6 +99,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(1), [2, "conjure"], [44], ...swings(3), [30]],
     hasSpell: true,
+  },
+  knightsThimble: {
+    foes: [{ away: 2.8 }, { away: 4.8, kind: "puddlewick" }],
+    beats: [[16], ...swings(1), [2, "spell"], [36], [2, "spell"], [40]],
   },
   lastCandleEnd: {
     foes: [{ away: 1.6 }],

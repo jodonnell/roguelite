@@ -9,6 +9,7 @@ import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
 import { isForNext, stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
+import { stepStitch } from "./yarn/stitch"
 import { hangOn, stepSwing } from "./yarn/swing"
 import { daze, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
@@ -113,6 +114,8 @@ export const grandmother: Knack<GrandmotherKnack> = {
     stepNeedle(run, yarn)
     hangOn(run, yarn)
     stepSwing(run, yarn)
+    yarn.laid = []
+    stepStitch(run, yarn)
     stepPull(run, yarn)
     stepLoose(run, yarn)
   },

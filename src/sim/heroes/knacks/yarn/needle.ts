@@ -91,6 +91,7 @@ export const throwNeedle = (run: Run, yarn: Yarn) => {
     vy: way.y * SPEED,
     steps: 0,
     isBack: false,
+    through: [],
   }
   yarn.isHeld = true
   tell(run, "throw", { x, y })
@@ -127,6 +128,16 @@ const reelIn = (run: Run, yarn: Yarn, needle: Needle) => {
   needle.y += ((hand.y - needle.y) / far) * Math.min(far, BACK_SPEED)
 }
 
+/** Wire goes through everybody, and holds on to the last if there is no wall. */
+const isWire = ({ finds }: Run) => finds.has.includes("cheeseWire")
+
+const holdOnToLast = (run: Run, yarn: Yarn, { through }: Needle) => {
+  const last = foeWith(run, through.at(-1) ?? null)
+  if (!last || last.isCopy || yarn.balls === 0) return
+  yarn.needle = null
+  sew(run, yarn, middleOf(last), last.id)
+}
+
 export const stepNeedle = (run: Run, yarn: Yarn) => {
   const { needle } = yarn
   if (!needle) return
@@ -139,22 +150,31 @@ export const stepNeedle = (run: Run, yarn: Yarn) => {
   }
   // Whatever it meets needs a ball, and a lunge may have taken the last one.
   needle.isBack = needle.steps >= FAR_STEPS || yarn.balls === 0
-  for (let i = 0; i < LOOKS && !needle.isBack; i += 1) {
+  if (needle.isBack) {
+    holdOnToLast(run, yarn, needle)
+    return
+  }
+  for (let i = 0; i < LOOKS; i += 1) {
     const { x, y } = needle
     needle.x += needle.vx / LOOKS
     needle.y += needle.vy / LOOKS
     const foe = run.rooms[run.at].foes.find(
-      (one) => isOn(one, needle) && !isSewn(yarn, one),
+      (one) =>
+        isOn(one, needle) &&
+        !isSewn(yarn, one) &&
+        !needle.through.includes(one.id),
     )
     if (foe) {
       // It goes right through the copy of a page, which nothing holds in.
-      if (!foe.isCopy) {
+      const isStopped = !foe.isCopy && !isWire(run)
+      if (isWire(run)) needle.through.push(foe.id)
+      if (isStopped) {
         yarn.needle = null
         sew(run, yarn, middleOf(foe), foe.id)
       }
       const way = needle.vx === 0 ? run.hero.facing : needle.vx < 0 ? -1 : 1
       hurtFoe(run, foe, ownStats(run).damage * PRICK, way, { kind: "knack" })
-      if (!foe.isCopy) return
+      if (isStopped) return
     }
     if (isStuck(run, needle, y)) {
       yarn.needle = null

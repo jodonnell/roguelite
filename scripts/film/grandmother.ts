@@ -91,6 +91,51 @@ export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
       ],
       beats: [tap(10, X), tap(50, V), tap(95, V)],
     }),
+  "granny-wire": () =>
+    played({
+      finds: ["cheeseWire"],
+      foes: [
+        ["puddlewick", 5, 60],
+        ["sloshpot", 7.5, 60],
+        ["biter", 10, 60],
+      ],
+      isCalm: false,
+      beats: [tap(6, V), tap(70, X), tap(150, V)],
+      steps: 190,
+    }),
+  "granny-thimble": () =>
+    played({
+      finds: ["knightsThimble"],
+      foes: [
+        ["candleback", 3],
+        ["sloshpot", 7],
+        ["biter", 9.5],
+      ],
+      beats: [tap(10, X), tap(50, V), tap(95, V)],
+      steps: 160,
+    }),
+  "granny-ball": () =>
+    played({
+      finds: ["catsHelp"],
+      foes: [
+        ["candleback", 6],
+        ["sloshpot", 8.5],
+        ["biter", 10.5],
+      ],
+      beats: [tap(10, V), tap(45, V), tap(95, X)],
+      steps: 190,
+    }),
+  "granny-both": () =>
+    played({
+      finds: ["catsHelp", "knightsThimble"],
+      foes: [
+        ["candleback", 3],
+        ["sloshpot", 7],
+        ["biter", 10],
+      ],
+      beats: [tap(10, X), tap(50, V), tap(95, V)],
+      steps: 180,
+    }),
   "granny-fight": () =>
     played({
       foes: [
