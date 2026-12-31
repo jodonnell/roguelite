@@ -17,7 +17,7 @@ const lecternsIn = (run: Run) => run.rooms.flatMap(({ lecterns }) => lecterns)
 const namesIn = (run: Run) => lecternsIn(run).map(({ held }) => held?.name)
 
 describe("in a castle", () => {
-  it("there are some in treasure rooms, though not in all, and nowhere else", () => {
+  it("there is one in each treasure room, if there are any, and nowhere else", () => {
     const treasures = castles.flatMap(({ rooms: all, castle }) =>
       all.filter((room, i) => {
         const isTreasure = rooms[castle.rooms[i].template].kind === "treasure"
@@ -26,8 +26,9 @@ describe("in a castle", () => {
       }),
     )
     const has = treasures.filter(({ lecterns }) => lecterns.length > 0)
-    expect(has.length).toBeGreaterThan(treasures.length / 3)
-    expect(has.length).toBeLessThan(treasures.length)
+    expect(has.length).toBeGreaterThan(treasures.length / 2)
+    const without = newRun({ holds: ["siege"] })
+    expect(lecternsIn(without)).toEqual([])
   })
 
   it("each has another spell on it, that can be tried at once", () => {

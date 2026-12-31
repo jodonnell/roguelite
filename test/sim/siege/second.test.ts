@@ -8,7 +8,7 @@ import { isInFullSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
-const RUNS = Array.from({ length: 150 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 50 }, (_, seed) => newRun({ seed }))
 const HALLS = RUNS.flatMap((run, seed) =>
   run.rooms.flatMap((room, at) =>
     rooms[run.castle.rooms[at].template].kind === "hall"

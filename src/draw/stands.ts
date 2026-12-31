@@ -14,8 +14,8 @@ import { weaponLooks } from "./weapons"
 import { words } from "./words"
 
 /*
- * The weapons that stand in a room. A found one stands with its tip up, and what
- * the hero left there has its tip in the ground.
+ * The weapons that stand in a room. A found one stands with its tip up. What somebody
+ * has left there has its tip in the ground, and says whose it was if that one fell.
  */
 
 type StandsView = Readonly<{
@@ -45,8 +45,8 @@ const heap: Glass = [
   },
 ]
 
-const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
-  if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
+const lookOf = ({ weapon, of }: Stand, { heir: { hero } }: Run) => {
+  if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: !of }
   const own = heroLooks[hero]
   const { weapon: glass, weaponLength: length } = own.armed ?? own
   return { ...heroes[hero].weapon, glass, length, isUp: false }
@@ -69,12 +69,17 @@ const createStand = (stand: Stand, run: Run) => {
       .fill({ color: GLOW, alpha: 0.1 })
   }
   const title = words(name, 0, 0, { size: 34, color: "#fff3cf", hasEdge: true })
-  const line = words(blurb, 0, 42, {
-    size: 25,
-    color: "#ffffff",
-    wrap: 560,
-    hasEdge: true,
-  })
+  const line = words(
+    stand.of ? `${stand.of} fell here. ${blurb}` : blurb,
+    0,
+    42,
+    {
+      size: 25,
+      color: "#ffffff",
+      wrap: 560,
+      hasEdge: true,
+    },
+  )
   line.anchor.set(0.5, 0)
   line.y = 22
   const key = words("Up: take it", 0, 0, {

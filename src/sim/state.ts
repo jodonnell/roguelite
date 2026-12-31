@@ -1,3 +1,4 @@
+import type { Attraction } from "./attractions"
 import type { Candles } from "./candles/candles"
 import type { Castle } from "./castle"
 import type { RunDeeds } from "./deeds/stepDeeds"
@@ -83,6 +84,8 @@ export type Run = {
   stats: Stats
   help: Help
   castle: Castle
+  /** What there is to it besides its rooms and foes: see `attractions.ts`. */
+  holds: readonly Attraction[]
   /** What the candles at its gate do. */
   candles: Candles
   /** What is done in it, and what was done before it. */

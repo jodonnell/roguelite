@@ -7,7 +7,6 @@ import { startRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { Left } from "@/src/sim/leftBehind"
-import { weapons } from "@/src/sim/weapons"
 
 const setOut = (seed: number, gone: number, left?: Left): Run =>
   startRun({
@@ -56,17 +55,6 @@ describe("what the last heir left there", () => {
     expect(startOf(setOut(1, 0)).stands).toEqual([])
   })
 
-  it("is the weapon that it had found, which isn't found a second time", () => {
-    for (const seed of seeds) {
-      const run = setOut(seed, 12, { weapon: "ladle", hasWon: false })
-      const all = run.rooms.flatMap(({ stands }) => stands)
-      expect(startOf(run).stands.map(({ weapon }) => weapon)).toEqual(["ladle"])
-      expect(all.filter(({ weapon }) => weapon === "ladle")).toHaveLength(1)
-      expect(run.unfound).not.toContain("ladle")
-      expect(Object.keys(weapons)).toContain("ladle")
-    }
-  })
-
   it("is a chest, if it had beaten the boss", () => {
     const { props } = startOf(setOut(1, 4, { weapon: null, hasWon: true }))
     expect(props.some(({ kind }) => kind === "chest")).toBe(true)
@@ -84,10 +72,57 @@ describe("what the last heir left there", () => {
 
   it("lies near to where one sets out", () => {
     for (const seed of seeds) {
-      const run = setOut(seed, 12, { weapon: "ladle", hasWon: false })
-      const [{ x, y }] = startOf(run).stands
-      const away = Math.hypot(x - run.hero.x, y - run.hero.y)
-      expect(away, `seed ${seed}`).toBeLessThan(SCREEN_WIDTH / 2)
+      const run = setOut(seed, 12, { weapon: null, hasWon: true })
+      const chests = startOf(run).props.filter(({ kind }) => kind === "chest")
+      const aways = chests.map(({ x, y }) =>
+        Math.hypot(x - run.hero.x, y - run.hero.y),
+      )
+      expect(Math.min(...aways), `seed ${seed}`).toBeLessThan(SCREEN_WIDTH / 2)
     }
+  })
+})
+
+describe("the weapon that the last heir fell with", () => {
+  const fallen = (far: number): Left => ({
+    name: "Wren Oddbody",
+    weapon: "ladle",
+    hasWon: false,
+    castle: { halls: [], attractions: ["weapons", "siege", "folk"], far },
+  })
+  const ladlesIn = (run: Run) =>
+    run.rooms.flatMap(({ stands }, room) =>
+      stands
+        .filter(({ weapon }) => weapon === "ladle")
+        .map((stand) => ({ stand, room })),
+    )
+  const runs = (far: number) =>
+    seeds
+      .map((seed) => setOut(seed, 20, fallen(far)))
+      .filter(({ holds }) => holds.includes("weapons"))
+
+  it("is there again in some castles, and isn't found a second time", () => {
+    const there = runs(0.5)
+    expect(there.length).toBeGreaterThan(seeds.length / 5)
+    expect(there.length).toBeLessThan(seeds.length)
+    for (const run of there) {
+      expect(ladlesIn(run)).toHaveLength(1)
+      expect(ladlesIn(run)[0].stand.of).toBe("Wren Oddbody")
+      expect(run.unfound).not.toContain("ladle")
+    }
+  })
+
+  it("is never where one sets out, but in a hall about as far as it got", () => {
+    const awayAt = (far: number) => {
+      const parts = runs(far).map((run) => {
+        const { rooms: all, boss, start } = run.castle
+        const [{ room }] = ladlesIn(run)
+        expect(room).not.toBe(start)
+        expect(rooms[all[room].template].kind).toBe("hall")
+        return all[room].away / all[boss].away
+      })
+      return parts.reduce((sum, part) => sum + part, 0) / parts.length
+    }
+    expect(awayAt(0.1)).toBeLessThan(awayAt(0.5))
+    expect(awayAt(0.5)).toBeLessThan(awayAt(1))
   })
 })

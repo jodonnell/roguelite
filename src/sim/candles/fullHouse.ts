@@ -1,7 +1,7 @@
 import type { Candle } from "./candle"
 
-/** Champions are met as if a room were so many screens farther from the start. */
-export const CROWNED_SOONER = 2
+/** So many champions are at home in a castle, whatever else it holds. */
+export const CHAMPIONS = 3
 
 /**
  * One more foe comes along in each room: see `company.ts`. One more has a turn at the
@@ -9,7 +9,7 @@ export const CROWNED_SOONER = 2
  */
 export const fullHouse: Candle = {
   name: "The Full House",
-  rule: "Everybody is home. Foes attack together, and their champions come sooner.",
+  rule: "Everybody is home. Foes attack together, and three champions are at home.",
   riches: 0.1,
   flame: "#ffd45a",
 }

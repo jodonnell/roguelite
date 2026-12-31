@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { buildCastle, type Castle } from "@/src/sim/castle"
 import { seedRandom } from "@/src/sim/random"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { readPicture, wayOf } from "@/src/sim/rooms/template"
 
 const castleOf = (seed: number) => buildCastle({ random: seedRandom(seed) })
@@ -223,5 +223,70 @@ describe("a castle", () => {
         castle.rooms.flatMap((_, room) => screensOf(castle, room)).length,
     )
     expect(Math.max(...sizes)).toBeLessThan(2 * Math.min(...sizes))
+  })
+})
+
+describe("the halls of many castles", () => {
+  const isHall = (name: RoomName) => rooms[name].kind === "hall"
+  const all = (Object.keys(rooms) as RoomName[]).filter(isHall)
+  const hallsOf = (castle: Castle) => [
+    ...new Set(castle.rooms.map(({ template }) => template).filter(isHall)),
+  ]
+  const countIn = (some: readonly Castle[], name: RoomName) =>
+    some.filter((castle) => hallsOf(castle).includes(name)).length
+
+  /** Castles of one family, each of which knows the halls of the last. */
+  const family: Castle[] = []
+  for (const [seed] of castles.entries()) {
+    const last = family.at(-1)
+    const keeper = { random: seedRandom(seed * 31) }
+    const lately = last ? hallsOf(last) : []
+    family.push(buildCastle(keeper, undefined, { halls: { lately } }))
+  }
+
+  it("are none of them in more than about a third", () => {
+    for (const some of [castles, family]) {
+      for (const name of all) {
+        expect(countIn(some, name), name).toBeLessThan(some.length * 0.36)
+      }
+    }
+  })
+
+  it("are none of them rare, however large or odd they are", () => {
+    for (const some of [castles, family]) {
+      const usual =
+        all.reduce((sum, name) => sum + countIn(some, name), 0) / all.length
+      for (const name of all) {
+        expect(countIn(some, name), name).toBeGreaterThan(usual / 3)
+      }
+    }
+  })
+
+  it("aren't those of the castle before", () => {
+    family.forEach((castle, i) => {
+      if (i === 0) return
+      const before = hallsOf(family[i - 1])
+      const again = hallsOf(castle).filter((name) => before.includes(name))
+      expect(again, `castle ${i}`).toEqual([])
+    })
+  })
+
+  it("don't come twice on a way of many parts, while others are left", () => {
+    for (let seed = 0; seed < 20; seed += 1) {
+      const keeper = { random: seedRandom(seed) }
+      const seen: RoomName[] = []
+      for (let part = 0; part < 3; part += 1) {
+        const castle = buildCastle(keeper, undefined, { halls: { seen } })
+        seen.push(...hallsOf(castle))
+      }
+      expect(new Set(seen).size, `seed ${seed}`).toBe(seen.length)
+    }
+  })
+
+  it("are there once each in a castle, as long as there are others", () => {
+    for (const castle of family) {
+      const halls = castle.rooms.map(({ template }) => template).filter(isHall)
+      expect(new Set(halls).size).toBe(halls.length)
+    }
   })
 })

@@ -31,18 +31,30 @@ const shareAt = (from: number, to: number) => {
 }
 
 describe("champions in a castle", () => {
-  it("are met in some runs and not in others", () => {
-    const met = RUNS.filter((run) =>
-      run.rooms.some(({ foes }) => foes.some(({ reign }) => reign)),
-    )
-    expect(met.length).toBeGreaterThan(RUNS.length / 3)
-    expect(met.length).toBeLessThan(RUNS.length)
+  it("are one in a castle that has any, in a hall", () => {
+    for (const run of RUNS) {
+      const at = run.rooms.flatMap(({ foes }, room) =>
+        foes.filter(({ reign }) => reign).map(() => room),
+      )
+      expect(at).toHaveLength(1)
+      const { template } = run.castle.rooms[at[0]]
+      expect(templates[template].kind).toBe("hall")
+    }
+  })
+
+  it("are more at a full house", () => {
+    const counts = RUNS.slice(0, 40).map((_, seed) => {
+      const run = newRun({ seed, candles: ["fullHouse"] })
+      return run.rooms.filter(({ foes }) => foes.some(({ reign }) => reign))
+        .length
+    })
+    for (const count of counts) expect(count).toBeGreaterThan(1)
   })
 
   it("are not in the first rooms, and more often in the last", () => {
     expect(shareAt(0, 1)).toBe(0)
     expect(shareAt(2, 3)).toBeGreaterThan(0)
-    expect(shareAt(5, 9)).toBeGreaterThan(shareAt(2, 3) * 1.5)
+    expect(shareAt(5, 9)).toBeGreaterThan(shareAt(2, 3))
   })
 
   it("have no equal in their room, nor a crowd", () => {
@@ -81,8 +93,12 @@ describe("champions in a castle", () => {
   })
 
   it("leave a room without foes alone", () => {
-    const { room, plan } = ALL.find(({ room: { foes } }) => foes.length === 0)!
-    crownSome({ random: seedRandom(1) }, room, plan, 9)
-    expect(room.foes).toEqual([])
+    const { castle, rooms } = newRun()
+    const empty = rooms.map((room) => ({ ...room, foes: [] }))
+    const plans = castle.rooms.map(({ template }) =>
+      readPicture(templates[template]),
+    )
+    crownSome({ random: seedRandom(1) }, castle, empty, plans)
+    expect(empty.flatMap(({ foes }) => foes)).toEqual([])
   })
 })

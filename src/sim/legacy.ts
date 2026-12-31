@@ -15,6 +15,7 @@ import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
 import type { WeaponName } from "./weapons"
 import type { Left } from "./leftBehind"
+import { castleOf, type LastCastle } from "./attractions"
 
 /** One who went before: the heir that it was, and how it did. */
 export type Ancestor = Heir &
@@ -27,6 +28,8 @@ export type Ancestor = Heir &
     felledBy?: Feller | null
     /** What it had found and held at the end. */
     weapon?: WeaponName | null
+    /** What its castle was like. */
+    castle?: LastCastle
   }>
 
 /** What is handed down from one heir to the next. */
@@ -154,13 +157,17 @@ export const endRun = (legacy: Legacy, run: Run) => {
     hasWon,
     felledBy: hasWon ? null : felledBy,
     weapon,
+    castle: castleOf(run),
   })
 }
 
-/** What the one who sets out next finds at the start, of the last that went. */
+/** What the one who sets out next finds of the last that went. */
 export const leftOf = ({ family }: Legacy): Left | undefined => {
   const last = family.at(-1)
-  return last && { weapon: last.weapon ?? null, hasWon: last.hasWon }
+  if (!last) return undefined
+  const { name, weapon = null, hasWon, castle } = last
+  // Whoever comes home brings it along.
+  return { name, weapon: hasWon ? null : weapon, hasWon, castle }
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

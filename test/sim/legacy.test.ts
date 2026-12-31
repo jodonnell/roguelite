@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { castleOf } from "@/src/sim/attractions"
 import {
   leftOf,
   affordable,
@@ -95,6 +96,7 @@ describe("what is handed down", () => {
         hasWon: false,
         weapon: null,
         felledBy: null,
+        castle: castleOf(first),
       },
       {
         ...second.heir,
@@ -103,6 +105,7 @@ describe("what is handed down", () => {
         hasWon: true,
         weapon: null,
         felledBy: null,
+        castle: castleOf(second),
       },
     ])
   })
@@ -110,10 +113,17 @@ describe("what is handed down", () => {
   it("is the weapon that the last heir had found", () => {
     const legacy = createLegacy(1)
     expect(leftOf(legacy)).toBeUndefined()
-    endRun(legacy, { ...ended("fallen"), weapon: "ladle" })
-    expect(leftOf(legacy)).toEqual({ weapon: "ladle", hasWon: false })
+    const run = { ...ended("fallen"), weapon: "ladle" as const }
+    endRun(legacy, run)
+    const { name } = run.heir
+    expect(leftOf(legacy)).toEqual({
+      name,
+      weapon: "ladle",
+      hasWon: false,
+      castle: castleOf(run),
+    })
     endRun(legacy, ended("won"))
-    expect(leftOf(legacy)).toEqual({ weapon: null, hasWon: true })
+    expect(leftOf(legacy)).toMatchObject({ weapon: null, hasWon: true })
   })
 
   it("is enough for a first upgrade, however little the first heir found", () => {

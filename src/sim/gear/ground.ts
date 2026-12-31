@@ -19,7 +19,8 @@ import { leftBy } from "./materials"
 /*
  * Where pieces come from. One waits in each treasure room. The last foe of a room
  * leaves one now and then, and surely if there was a champion among them, so that
- * nothing to look at ever comes into a fight.
+ * nothing to look at ever comes into a fight. In a castle without gear, only champions
+ * and the lord have some.
  */
 
 /** One in so many rooms that are won leaves a piece. Each dry one makes it likelier. */
@@ -83,12 +84,13 @@ const placeNear = (run: Run, x: number, y: number): Place | undefined => {
 /** Leaves a piece where the last foe of a room fell, if there is one. */
 const leave = (run: Run) => {
   const { gear, events, at } = run
-  if (gear.isBare) return
+  if (gear.isUnknown) return
   const room = run.rooms[at]
   const last = events.findLast(({ type }) => type === "foeFell")
   if (events.some(({ type }) => type === "crownFell")) gear.owed = at
   if (!last || !isWon(room) || run.ending) return
   const isOwed = gear.owed === at
+  if (gear.isBare && !isOwed) return
   // A weapon has just come out here: one thing at a time.
   const isDry =
     events.some(({ type }) => type === "found") ||
@@ -108,6 +110,7 @@ const leave = (run: Run) => {
 /** Picks up what foes leave of themselves. The lord has a piece for the family. */
 const gather = (run: Run) => {
   const { gear, events } = run
+  if (gear.isUnknown) return
   for (const event of events) {
     if (event.type !== "foeFell") continue
     const { x, y, kind } = event

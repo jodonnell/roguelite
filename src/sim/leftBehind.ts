@@ -7,17 +7,21 @@ import { type Door, isSameScreen, screenAt } from "./rooms/template"
 import { placesIn } from "./stands"
 import type { Room } from "./state"
 import type { WeaponName } from "./weapons"
+import type { LastCastle } from "./attractions"
 
 /*
- * How a run begins from the second heir on: next to the way out, and with what the
- * last heir has left there, so that no two begin alike.
+ * How a run begins from the second heir on: next to the way out, and with something of
+ * the last heir there. Its weapon isn't: that lies where it fell, see `stands.ts`.
  */
 
-/** What the last heir went down with. */
+/** What there is of the last heir. */
 export type Left = Readonly<{
-  /** A weapon that it had found. */
+  name?: string
+  /** A weapon that it had found, and fell with. */
   weapon: WeaponName | null
   hasWon: boolean
+  /** What its castle was like. This one is to be another. */
+  castle?: LastCastle
 }>
 
 type Place = Readonly<{ x: number; y: number }>
@@ -64,7 +68,7 @@ export const leaveBehind = (
   keeper: Keeper,
   room: Room,
   door: Door,
-  { weapon, hasWon }: Left,
+  { hasWon }: Left,
 ) => {
   const [hero, ...places] = placesBy(room, door)
   if (!hero) return
@@ -83,10 +87,7 @@ export const leaveBehind = (
     const { hits } = PROPS[kind]
     room.props.push({ kind, id: nextIdIn(room), ...place, hits })
   }
-  if (weapon) {
-    const place = next()
-    if (place) room.stands.push({ weapon, ...place })
-  } else if (hasWon) putDown("chest")
+  if (hasWon) putDown("chest")
   else {
     const jars = 1 + draw(keeper, MOST_JARS)
     for (let i = 0; i < jars; i += 1) putDown("jar")
