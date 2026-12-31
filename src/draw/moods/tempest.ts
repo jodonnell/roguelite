@@ -8,17 +8,17 @@ const HOUSE = ["#4c2a58", "#583064", "#42264e"]
 
 /**
  * Where the great bell cracked, the sky did too. A storm turns around the last
- * tower and never gets any farther. Plum, with light as cold as mint.
+ * tower and never gets any farther. Violet plum, with light as cold as mint.
  */
 export const tempest: Mood = {
-  wall: ["#43204e", "#50265c", "#3a1f4c", "#5a2a5c", "#3e1f44"],
-  column: ["#7a4488", "#884c8c", "#6a3f80", "#8a5a90"],
-  niche: ["#5e3272", "#6e3a7c", "#523072", "#7a4280"],
-  deep: ["#2c1636", "#341a3e"],
-  stone: ["#321d3c", "#3a2246", "#2b1a38", "#43274a"],
-  rim: ["#a878b4", "#986ca8", "#b488b8"],
+  wall: ["#372454", "#422b63", "#302352", "#4a3063", "#332349"],
+  column: ["#644e93", "#705797", "#57488a", "#71679c"],
+  niche: ["#4d397b", "#5a4286", "#43377b", "#644b8a"],
+  deep: ["#24193a", "#2b1e43"],
+  stone: ["#292141", "#30274c", "#231e3c", "#372c50"],
+  rim: ["#8a89c2", "#7d7bb5", "#949bc7"],
   deck: ["#4c8a84", "#5a9a90", "#417a78"],
-  prop: ["#5c3468", "#683c74", "#502e5e"],
+  prop: ["#4b3b70", "#55447d", "#423466"],
   trinket: ["#8a60a0", "#5aa090", "#a070a4", "#70a8a0"],
   way: ["#8cc8b8", "#7cbcb0", "#9cd4c0"],
   light: 0.27,
