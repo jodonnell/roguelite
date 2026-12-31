@@ -96,6 +96,10 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       }
       expect(run.finds.seller !== null && !has("custom", "seller")).toBe(false)
       const { rooms: built } = run
+      if (!has("custom", "spells")) {
+        expect(run.unread).toEqual([])
+        expect(built.flatMap(({ lecterns }) => lecterns)).toEqual([])
+      }
       const hasSiege = built.some(({ siege }) => siege)
       expect(hasSiege && !has("custom", "siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))
@@ -121,6 +125,9 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       if (newWeapons.length > 0) expect(found).not.toEqual([])
       const { rooms: built, finds } = run
       if (isNew("custom", "seller")) expect(finds.seller).not.toBe(null)
+      if (isNew("custom", "spells")) {
+        expect(built.some(({ lecterns }) => lecterns.length > 0)).toBe(true)
+      }
       if (isNew("custom", "siege")) {
         expect(built.some(({ siege }) => siege)).toBe(true)
       }

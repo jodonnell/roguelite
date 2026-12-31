@@ -109,4 +109,35 @@ export const lessons: readonly Lesson[] = [
     beats: [[30], [18, "jump"], [8, "down", "attack"], [100]],
     isDone: (run) => told(run, "drum", "booms"),
   },
+  {
+    room: "spareRoom",
+    x: 25.8,
+    y: 10.4,
+    keys: ["up"],
+    picture: hall(".@......."),
+    stand: { weapon: "pretzel", column: 3 },
+    beats: [[30], [14, "right"], [16], [8, "up"], [36], [6, "attack"], [50]],
+    isDone: ({ weapon }) => weapon !== null,
+  },
+  {
+    room: "spareRoom",
+    x: 5.8,
+    y: 10.4,
+    keys: ["dash"],
+    picture: hall("@........"),
+    beats: [[30], [10, "right"], [6, "right", "dash"], [16, "right"], [30]],
+    isDone: (run) => has(run, "dash"),
+  },
+  {
+    room: "guardRoom",
+    x: 5,
+    y: 10.4,
+    keys: ["spell"],
+    picture: hall(".@....c.."),
+    beats: [[46], [14, "spell"], [16], [6, "attack"], [70]],
+    isDone: (run) =>
+      run.events.some(({ type, ...event }) =>
+        type === "knack" && "what" in event ? event.what === "ring" : false,
+      ),
+  },
 ]

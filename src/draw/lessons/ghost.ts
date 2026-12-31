@@ -8,6 +8,8 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { createRoom } from "@/src/sim/room"
 import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { createKnack } from "@/src/sim/knack"
+import type { Stand } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { createFoeFigure } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
@@ -18,14 +20,16 @@ import { furnitureLooks } from "../furniture/index"
 import { lip } from "../furniture/lip"
 import { createPart } from "../glass/part"
 import type { Glass } from "../glass/paintPart"
-import { heroLooks } from "../heroes"
 import { createFigure } from "../heroes/figure"
 import type { HeroFigure } from "../look"
 import { createThingsView } from "../things"
+import { glassOf } from "../hero"
+import { weaponLooks } from "../weapons"
 import type { Lesson } from "./lesson"
 
 /** So long it takes to come and to go at the ends of its round. */
 const FADE_STEPS = 9
+const STAND_SCALE = 0.72
 
 /** The gold on top of all that can be stood on. */
 const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
@@ -47,10 +51,15 @@ const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
 }
 
 /** The room of a lesson, as it is before anything has been done in it. */
-const roomOf = ({ picture, furniture }: Lesson) => {
+const roomOf = ({ picture, furniture, stand }: Lesson) => {
   const plan = readPicture(picture)
   const start = plan.marks.find(({ mark }) => mark === "@")
   const room = createRoom(plan, [], 1, furniture)
+  if (stand) {
+    const { weapon, column } = stand
+    const row = room.grid.findIndex((cells) => cells[column] === "solid")
+    room.stands.push({ weapon, x: (column + 0.5) * CELL, y: row * CELL })
+  }
   return { room, start }
 }
 
@@ -73,6 +82,20 @@ const topOf = (run: Run) => {
   const { ledges }: FurnitureKind = allFurniture()[piece.kind]
   const [top] = ledges?.(piece, run) ?? []
   return { x: piece.x, y: top?.y ?? piece.y }
+}
+
+/** A weapon that stands there with its tip up, until it is taken. */
+const createStand = ({ weapon, x, y }: Stand) => {
+  if (!weapon) return null
+  const { glass } = weaponLooks[weapon]
+  const view = createPart(glass).view
+  view.scale.set(STAND_SCALE)
+  view.rotation = -Math.PI / 2
+  const tail = Math.min(
+    ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 0)),
+  )
+  view.position.set(x, y + tail * STAND_SCALE)
+  return view
 }
 
 /** Somebody who shows a lesson, by the same rules as those of the game. */
@@ -99,8 +122,17 @@ export const createGhost = (lesson: Lesson) => {
   })
   let at = 0
   let hero: HeroFigure | null = null
+  let stand: Container | null = null
+  let { weapon } = run
   let pieces: FurnitureFigure[] = []
   let foes: { foe: Foe; figure: ReturnType<typeof createFoeFigure> }[] = []
+
+  const dress = () => {
+    hero?.view.destroy({ children: true })
+    hero = createFigure(glassOf(run))
+    ;({ weapon } = run)
+    actors.addChild(hero.view)
+  }
 
   const begin = () => {
     at = 0
@@ -110,10 +142,20 @@ export const createGhost = (lesson: Lesson) => {
     const { room, start } = roomOf(lesson)
     run.rooms[run.at] = room
     const { x, y } = start ?? topOf(run)
-    run.hero = createHero(x, y, run.stats)
+    run.weapon = null
+    run.stats = run.hero.knack ? statsOf(FIRST_HEIR, {}) : run.stats
+    run.random = 1
+    run.hero = createHero(
+      x,
+      y,
+      run.stats,
+      createKnack(FIRST_HEIR.hero, run.stats),
+    )
     run.hero.isGrounded = true
     run.events = []
-    hero = createFigure(heroLooks[FIRST_HEIR.hero])
+    dress()
+    stand = room.stands[0] ? createStand(room.stands[0]) : null
+    if (stand) behind.addChild(stand)
     pieces = room.pieces.map((one) => furnitureLooks[one.kind].create(one, run))
     foes = room.foes.map((foe) => {
       foe.facing = -1
@@ -121,7 +163,6 @@ export const createGhost = (lesson: Lesson) => {
     })
     for (const one of pieces) behind.addChild(one.view)
     for (const { figure } of foes) actors.addChild(figure.view)
-    actors.addChild(hero.view)
   }
   begin()
 
@@ -133,6 +174,11 @@ export const createGhost = (lesson: Lesson) => {
       at += 1
       if (at >= beats.length) begin()
       stepRun(run, beats[at])
+      if (run.weapon !== weapon) {
+        dress()
+        stand?.destroy({ children: true })
+        stand = null
+      }
       hero?.step(run)
       for (const { foe, figure } of foes) figure.step(foe, run.freeze > 0)
       for (const one of pieces) one.step?.(run)

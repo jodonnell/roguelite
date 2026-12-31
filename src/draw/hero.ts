@@ -42,7 +42,7 @@ type Shown = Readonly<{
 const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
-const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
+export const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
   const own = heroLooks[hero]
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }

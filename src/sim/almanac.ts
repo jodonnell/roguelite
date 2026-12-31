@@ -16,6 +16,8 @@ import type { WeaponName } from "./weapons"
 type Custom =
   /** Bundles with three cards in them. */
   | "finds"
+  /** Lecterns with a spell on them. */
+  | "spells"
   /** Auntie Drizzle, who sells more of them. */
   | "seller"
   /** A hall that shuts its gates. */
@@ -67,6 +69,7 @@ const PAGES: readonly Page[] = [
     foe: ["moonbob"],
     room: ["organLoft"],
     upgrade: ["swallowRibbon"],
+    custom: ["spells"],
   },
   {
     foe: ["buttress"],

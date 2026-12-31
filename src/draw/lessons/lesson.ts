@@ -1,6 +1,7 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import type { Input } from "@/src/sim/input"
 import type { RoomName } from "@/src/sim/rooms"
+import type { WeaponName } from "@/src/sim/weapons"
 import type { Run } from "@/src/sim/state"
 
 type Key = keyof Input
@@ -24,6 +25,8 @@ export type Lesson = Readonly<{
    */
   picture: string
   furniture?: Readonly<Record<number, FurnitureName>>
+  /** Stands in this column, to be taken. */
+  stand?: Readonly<{ weapon: WeaponName; column: number }>
   /** What is pressed in it, over and over. */
   beats: readonly Beat[]
   /** Whether it was done in this step. */

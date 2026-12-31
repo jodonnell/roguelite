@@ -124,7 +124,9 @@ export const startRun = ({
     ),
     shots: [],
     spell: null,
-    unread: Object.keys(spells) as SpellName[],
+    unread: almanac.has("custom", "spells")
+      ? (Object.keys(spells) as SpellName[])
+      : [],
     conjured: [],
     pairRest: 0,
     finds: createFinds(castle.start),
@@ -140,7 +142,7 @@ export const startRun = ({
   placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
-  placeSpells(run)
+  placeSpells(run, almanac.isNew("custom", "spells"))
   return run
 }
 
