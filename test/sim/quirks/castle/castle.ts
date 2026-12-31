@@ -38,8 +38,10 @@ const LONGEST_IN_ROOM = 2 * 60 * STEPS_PER_SECOND
 const CASTLES = 3
 /** Whose bot gets lost in the first ones, which takes long, begins with a later one. */
 const BEGINS_AT: Partial<Record<QuirkName, number>> = {
-  holeInPocket: 3,
+  exaggerates: 1,
+  holeInPocket: 5,
   hearsWaltz: 3,
+  knocksFirst: 1,
   lateShadow: 3,
 }
 
