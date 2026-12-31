@@ -32,14 +32,14 @@ being built on other branches. So I didn't chase the first win of a family. What
 
 ### What I changed
 
-| What                              | Before                                                | Now                                                                                                                  |
-| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| The pair, hit by might alone      | falls flat every time                                 | only if it is in the middle of an attack, and not twice in a row. Real answers always work                           |
-| Bosses, each time that they break | hurt the same                                         | hurt more: Tollcrab 1.05, 1.3, 1.6 times, Eiderdowager 1.2, 1.5, 1.9, the pair 1.3, and 1.9 for the one that is left |
-| Foes deeper in the castle         | bolder                                                | bolder, and in the last rooms before the boss they hurt 1.6 times as much                                            |
-| Cakes                             | heal 25                                               | heal 16. In 1 of 30 jars (14 before), 1 of 10 chests (4), and with 1 of 4 champions (2)                              |
-| Each candle                       | foes hit harder                                       | foes also stand 12% more, and hit less hard for it: 1.8 times with all ten, not 2.9                                  |
-| The grandmother's found spells    | filled 1.5 times too fast, and hit a third too weakly | both as for others                                                                                                   |
+| What                              | Before                                                | Now                                                                                                                                                                                                            |
+| --------------------------------- | ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The pair, hit by might alone      | falls flat every time                                 | only if it is in the middle of an attack, and not twice in a row. Real answers always work                                                                                                                     |
+| Bosses, each time that they break | hurt the same                                         | hurt more: Tollcrab 1.05, 1.3, 1.6 times, Eiderdowager 1.2, 1.5, 1.9, the pair 1.3, and 1.9 for the one that is left, Hundredwight 1.2, 1.4, 1.7. But rage never takes more than 60% of all health in one blow |
+| Foes deeper in the castle         | bolder                                                | bolder, and in the last rooms before the boss they hurt 1.6 times as much                                                                                                                                      |
+| Cakes                             | heal 25                                               | heal 16. In 1 of 30 jars (14 before), 1 of 10 chests (4), and with 1 of 4 champions (2)                                                                                                                        |
+| Each candle                       | foes hit harder                                       | foes also stand 12% more, and hit less hard for it: 1.8 times with all ten, not 2.9                                                                                                                            |
+| The grandmother's found spells    | filled 1.5 times too fast, and hit a third too weakly | both as for others                                                                                                                                                                                             |
 
 **No foe has more health without a candle.** With candles they do, in effect: a blow takes less from them. The user wanted no fight to be made hard by health, so
 judge whether that is fine there. It is one number, `STURDIER` in `src/sim/candles/candles.ts`.
@@ -49,7 +49,7 @@ What hurts more goes by how far a room is from the start, not by how many heirs 
 
 ### Before and after
 
-A decent player, all open, 40 runs a row. A share of runs won may be off by 15 in a hundred.
+A decent player, all open, 40 runs a row. A share of runs won may be off by 15 in a hundred. This was measured before the last merge, so without the fourth boss, hidden rooms and new weapons.
 
 | gold spent | health at the boss | fell before the boss | won        | boss fight, won |
 | ---------- | ------------------ | -------------------- | ---------- | --------------- |
@@ -76,17 +76,19 @@ Candles, for families that have bought a great deal, 15 runs a row:
 Won by a decent player, from the door on and unhurt, 12 fights each, with 0 and with 1800 gold spent. In brackets the health that was left after the fights that were won
 with 1800 gold, and how long those took.
 
-| hero        | Tollcrab            | the pair, before | the pair, now         | Eiderdowager        |
-| ----------- | ------------------- | ---------------- | --------------------- | ------------------- |
-| bellguard   | 8, 42% (28%, 50 s)  | 8, 33%           | 17, 33% (21%, 59 s)   | 42, 67% (49%, 44 s) |
-| miller      | 8, 33% (20%, 39 s)  | 8, 67%           | 25, 58% (27%, 53 s)   | 42, 92% (51%, 37 s) |
-| magpie      | 0, 17% (35%, 30 s)  | 50, 75%          | 50, 83% (79%, 34 s)   | 42, 67% (60%, 23 s) |
-| grandmother | 0, 17% (74%, 30 s)  | 100, 100%        | 100, 100% (75%, 33 s) | 42, 42% (56%, 24 s) |
-| foxglove    | 0, 0%               | 8, 8%            | 8, 8% (57%, 31 s)     | 33, 50% (74%, 26 s) |
-| beekeeper   | 0, 8% (28%, 42 s)   | 100, 100%        | 8, 42% (55%, 44 s)    | 8, 25% (24%, 42 s)  |
-| warhorse    | 58, 92% (28%, 25 s) | 75, 92%          | 75, 83% (66%, 29 s)   | 67, 83% (74%, 20 s) |
-| doorward    | 92, 92% (59%, 29 s) | 67, 83%          | 67, 83% (57%, 36 s)   | 42, 58% (53%, 31 s) |
-| angler      | 0, 0%               | 0, 8%            | 0, 0%                 | 0, 25% (29%, 45 s)  |
+| hero        | Tollcrab            | the pair, before | the pair, now         | Eiderdowager        | Hundredwight        |
+| ----------- | ------------------- | ---------------- | --------------------- | ------------------- | ------------------- |
+| bellguard   | 8, 42% (28%, 50 s)  | 8, 33%           | 17, 33% (21%, 59 s)   | 17, 75% (39%, 41 s) | 17, 33% (46%, 78 s) |
+| miller      | 8, 33% (20%, 39 s)  | 8, 67%           | 25, 58% (27%, 53 s)   | 42, 67% (40%, 36 s) | 42, 92% (68%, 40 s) |
+| magpie      | 0, 17% (35%, 30 s)  | 50, 75%          | 50, 83% (79%, 34 s)   | 33, 58% (55%, 24 s) | 75, 83% (90%, 30 s) |
+| grandmother | 0, 17% (74%, 30 s)  | 100, 100%        | 100, 100% (75%, 33 s) | 42, 75% (40%, 25 s) | 83, 92% (79%, 22 s) |
+| foxglove    | 0, 0%               | 8, 8%            | 8, 8% (57%, 31 s)     | 17, 50% (66%, 26 s) | 8, 8% (42%, 79 s)   |
+| beekeeper   | 0, 8% (28%, 42 s)   | 100, 100%        | 8, 42% (55%, 44 s)    | 8, 50% (66%, 43 s)  | 33, 83% (70%, 40 s) |
+| warhorse    | 58, 92% (28%, 25 s) | 75, 92%          | 75, 83% (66%, 29 s)   | 67, 83% (66%, 21 s) | 17, 50% (56%, 26 s) |
+| doorward    | 92, 92% (59%, 29 s) | 67, 83%          | 67, 83% (57%, 36 s)   | 25, 50% (55%, 34 s) | 33, 58% (62%, 61 s) |
+| angler      | 0, 0%               | 0, 8%            | 0, 0%                 | 8, 0%               | 0, 17% (76%, 44 s)  |
+
+The Hundredwight and the Eiderdowager were measured last, after the newest merge and the limit on one blow. The Tollcrab and the pair were measured shortly before.
 
 "Before" is with the harm of bosses as it is now.
 
@@ -97,7 +99,7 @@ with 1800 gold, and how long those took.
 - **The grandmother still beats the pair every time**, though no longer unhurt. The rest of it is her style, which I left alone.
 - **The angler loses nearly everything, and the doorward and the horse win too much** with the bot. `claude/play-9` has them, so I only report it.
   The bot doesn't feel that the horse is hard on the pair: it never tires, and turns in time. Trust the user there, not the table.
-- **The Tollcrab is still the hardest boss** for most, and fights won by the quicker heroes take 20 to 35 s, less than the aim of 35 to 55.
+- **The Tollcrab is still the hardest boss** for most: with some upgrades a third of its fights are won, and about half of the others'. And fights won by the quicker heroes take 20 to 35 s, less than the aim of 35 to 55.
 - **Late families without candles come to the boss unhurt.** That hangs on what upgrades do, so it waits for the next round.
 - I didn't touch how long the foes warn, though I may: warnings are the heart of the fights.
 
@@ -106,9 +108,10 @@ with 1800 gold, and how long those took.
 ### What a person should judge
 
 1. The pair, with the beekeeper: is it a fight now? And do her bees still feel strong?
-2. Are cakes still a joy, now that they are rare and small?
-3. The last phase of each boss: a threat, or unfair?
-4. Ten candles: exciting, or a slog?
+2. The Hundredwight was made at the same time as this round, and I made him hit harder: is he fair?
+3. Are cakes still a joy, now that they are rare and small?
+4. The last phase of each boss: a threat, or unfair?
+5. Ten candles: exciting, or a slog?
 
 ### Outside of my job
 
