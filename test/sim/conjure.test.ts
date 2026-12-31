@@ -79,6 +79,21 @@ describe("a spell that was found", () => {
     expect(Math.abs(slow - quick)).toBeLessThan(Math.max(slow, quick) / 2)
   })
 
+  it("counts the time for which a blow was held back", () => {
+    const broughtBy = (heldFor: number) => {
+      const clapper = { chargeSteps: 50, chargeDamage: 3 }
+      const run = holding("springCabbage", HALL, clapper)
+      cast(run)
+      run.conjured = []
+      foeOf(run).x = run.hero.x + run.stats.reach / 2
+      foeOf(run).stunSteps = 1000
+      play(run, { attack: true }, heldFor)
+      playUntil(run, () => castsOf(run) > 0)
+      return castsOf(run)
+    }
+    expect(broughtBy(50)).toBeGreaterThan(2 * broughtBy(1))
+  })
+
   it("can be kept ready twice by the witch, and once by the others", () => {
     for (const name of Object.keys(heroes) as HeroName[]) {
       const run = holding("springCabbage", HALL, heroes[name].stats)

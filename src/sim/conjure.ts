@@ -54,12 +54,14 @@ export const castFound = (run: Run) => {
 
 /** Counts the blows among what has just happened towards the next cast. */
 export const chargeSpell = (run: Run, events: readonly GameEvent[]) => {
-  const { spell, stats } = run
+  const { hero, spell, stats } = run
   if (!spell) return
+  // A blow that was held back has taken longer.
+  const effort = effortOf(stats) + hero.charge / stats.cuts
   const hits = events.filter(({ type }) => type === "foeHit").length
   const before = Math.floor(castsOf(run))
   const most = spellOf(spell.name).cost * stats.casts
-  spell.effort = Math.min(most, spell.effort + hits * effortOf(stats))
+  spell.effort = Math.min(most, spell.effort + hits * effort)
   if (Math.floor(castsOf(run)) > before) say(run, spell.name, "ready")
 }
 
