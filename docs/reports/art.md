@@ -24,7 +24,7 @@ The whole game was to look as if one master of stained glass had made it. This i
 | Under the giant's table there was nothing to see | Somebody lives in the wainscot, with a light on                                                              |
 | Emblems and fine frames had lead too thick       | Lead as on figures, and none on the finest tips                                                              |
 | Keys on the fire of the page of what is kept     | A dark plate behind them                                                                                     |
-| Two new heroes were missing on the title         | All seven stand before the castle                                                                            |
+| Four new heroes were missing on the title        | All nine stand before the castle, in two rows                                                                |
 | "Quit" lay on the frame of the title             | All three choices lie on the meadow                                                                          |
 
 The clip is [won.mp4](../shots/art/won.mp4): The Soup Well is won, and lights up pane by pane.
@@ -44,7 +44,7 @@ These want drawing anew, or belong to somebody else. The weakest first.
 5. **`flueClimb`, `lostProperty`, `tooManyDoors` and `giantTable` are the darkest won rooms** (38 to 42, others have 45 to 75). Each wants one
    more thing that `shines`: embers that wake up the whole flue, a lit ticket window, light under some of the doors.
 6. **The jelly on the giant's table** is as bright a green as a foe while one fights. It should be a bottle green until it is won.
-7. **The title has places for seven heroes** (`PLACES` in `title.ts`), and it is full. An eighth isn't shown until they stand in two rows.
+7. **The title has places for eleven heroes** (`PLACES` in `title.ts`), in two rows. Nine are there. A twelfth wouldn't be shown.
 8. **The gray gallery and the ribbons** are brighter than all others in a fight (40 to 45), so foes stand out least there.
 
 ## What a person should judge
@@ -65,6 +65,8 @@ These want drawing anew, or belong to somebody else. The weakest first.
 - `src/draw/room.ts`: how much a won room lights up, from `src/draw/glass/reward.ts`.
 - `characters/honeyCellar.ts` and `characters/giantTable.ts`: colors, and the two lit houses. Nothing that holds was moved.
 - `src/draw/pages/title.ts` and `keep.ts`: places and a plate, as above.
+- `test/sim/foes/tollcrab.test.ts`: jumping over its claws is one test for each hero now, as all nine in one took longer than a
+  test may at GitHub. It checks the same.
 - `package.json`, `knip.json` and `tsconfig.json`: a line each for the sheets.
 
 No box, time or number of the rules was changed. New sounds: none are needed.
