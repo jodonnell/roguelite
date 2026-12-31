@@ -88,6 +88,7 @@ export const armWith = (
     isThrust,
     isWeaponInFront: isInFront,
     farWeapon: undefined,
+    cover: undefined,
     bladeLight,
   }
 }

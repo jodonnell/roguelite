@@ -14,18 +14,23 @@ export const at = (cells: number) => cells * CELL
 /** Points in cells, as x and y by turns. */
 export const cells = (points: readonly number[]): Points => points.map(at)
 
-type Timber = Readonly<{ colors: readonly string[]; light?: number }>
+type Timber = Readonly<{
+  colors: readonly string[]
+  light?: number
+  /** How much of its light it has while the room is lost. */
+  unlit?: number
+}>
 
 /** A piece of wood, with its grain along it. */
 export const board = (
   cut: Cutter,
   [x, y, w, h]: readonly [number, number, number, number],
-  { colors, light = 0.42 }: Timber,
+  { colors, light = 0.42, unlit = 0.72 }: Timber,
 ) =>
   cut(box(at(x), at(y), at(w), at(h)), {
     colors,
     light,
-    unlit: 0.72,
+    unlit,
     cut: w > h ? strips(0, 124) : strips(Math.PI / 2, 110),
     lead: 5.5,
   })
@@ -35,12 +40,12 @@ export const beam = (
   cut: Cutter,
   [x1, y1, x2, y2]: readonly [number, number, number, number],
   thick: number,
-  { colors, light = 0.38 }: Timber,
+  { colors, light = 0.38, unlit = 0.72 }: Timber,
 ) =>
   cut(limb(cells([x1, y1, x2, y2]), [at(thick) / 2]), {
     colors,
     light,
-    unlit: 0.72,
+    unlit,
     lead: 5,
   })
 

@@ -1,6 +1,7 @@
+import { daze } from "./champions/bearing"
 import { isAtTrick } from "./champions/champion"
 import { type Box, boxOf, type Direction, overlaps } from "./body"
-import { type Foe, setMood } from "./foes/foe"
+import type { Foe } from "./foes/foe"
 import type { Cell } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Room, Run } from "./state"
@@ -95,9 +96,8 @@ const isAwake = (trap: Trap, run: Run): boolean => {
 const toss = (foe: Foe, speed: number) => {
   if (isAtTrick(foe) || kindOf(foe.kind).weight >= STEADY_WEIGHT) return
   foe.vy = -speed
-  foe.stunSteps = Math.max(foe.stunSteps, TOSSED_STEPS)
   foe.waited = 0
-  if (foe.mood !== "idle") setMood(foe, "idle")
+  daze(foe, TOSSED_STEPS, "idle")
 }
 
 const harm = (trap: Trap, run: Run) => {

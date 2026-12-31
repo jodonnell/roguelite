@@ -1,7 +1,11 @@
+import type { BellguardKnack } from "@/src/sim/heroes/knacks/bellguard"
+import type { Run } from "@/src/sim/state"
 import type { Glass, Shape } from "../glass/paintPart"
+import { easeOut, overshoot } from "../pose"
 import { NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
+import { aim, type Change, type Moves } from "./moves"
 
 const BRONZE = "#e39a35"
 const DARK_BRONZE = "#b8702c"
@@ -57,7 +61,102 @@ const helm: Glass = [
   },
 ]
 
+const bellOf = ({ hero }: Run): BellguardKnack | null =>
+  hero.knack?.of === "bellguard" ? hero.knack : null
+
+/** How many tolls ring in his sword, also while the blow that they went into cuts. */
+export const tollsOf = (run: Run): number => {
+  const knack = bellOf(run)
+  if (!knack) return 0
+  const isCutting =
+    run.hero.move === "swing" &&
+    knack.mighty?.key === `swing ${run.hero.swings}`
+  return Math.max(knack.tolls, isCutting ? (knack.mighty?.tolls ?? 0) : 0)
+}
+
+/** All of him is under the bell, but for the tips of his boots. */
+const underBell: Change = {
+  tall: 1.1,
+  bodyY: 24,
+  helmX: -8,
+  helmY: 49,
+  weaponX: -34,
+  weaponY: -66,
+  weaponTurn: -3.3,
+  farHandX: -20,
+  farHandY: -50,
+  nearHandX: 14,
+  nearHandY: -50,
+  nearLegX: 32,
+  farLegX: -24,
+}
+/** The bell leans back against the way that it slides. */
+const sliding: Change = {
+  ...underBell,
+  y: -6,
+  lean: 0.1,
+  nearLegX: 44,
+  nearLegY: -6,
+}
+/** It drops with him, and his boots hang out below. */
+const dropping: Change = {
+  ...underBell,
+  helmY: 42,
+  nearLegX: 20,
+  nearLegTurn: 0.2,
+  farLegTurn: -0.2,
+  weaponTurn: -2.3,
+  weaponY: -72,
+}
+/** It is down over his eyes, and he feels his way with a hand out. */
+const blinded = (time: number): Change => {
+  const sway = Math.sin(time * 0.2)
+  return {
+    lean: sway * 0.1,
+    bodyY: 8,
+    bodyTurn: sway * 0.08,
+    helmX: -2 + sway * 6,
+    helmY: 43,
+    helmTurn: 0.12 + Math.sin(time * 0.2 + 1) * 0.2,
+    weaponX: -44,
+    weaponY: -40,
+    weaponTurn: -3.24,
+    farHandX: -44,
+    farHandY: -40,
+    nearHandX: 88,
+    nearHandY: -44 + Math.sin(time * 0.31) * 16,
+    nearLegX: 22 + Math.sin(time * 0.42) * 7,
+    nearLegY: -Math.max(0, Math.cos(time * 0.42)) * 10,
+    farLegX: -20 + Math.sin(time * 0.42) * 7,
+    farLegY: -Math.max(0, -Math.cos(time * 0.42)) * 10,
+  }
+}
+
+const isDazed = (run: Run) => bellOf(run)?.bell === "over"
+
+const knack: Moves["knack"] = (run, { time }) => {
+  const { hero, freeze } = run
+  const bell = bellOf(run)
+  // As it rings he is free already, but all stands still for a moment.
+  const isRinging = freeze > 0 && bell?.bell === "worn" && bell.bellSteps === 0
+  if (hero.move !== "knack" && !isRinging) return null
+  if (isDazed(run)) {
+    return aim("blinded", 6, overshoot, blinded(time))
+  }
+  if (!hero.isGrounded) return aim("dropping", 3, easeOut, dropping)
+  return Math.abs(hero.vx) > 6
+    ? aim("sliding", 3, easeOut, sliding)
+    : aim("under the bell", 3, overshoot, underBell)
+}
+
+/** How brightly the sword glows, by the tolls that ring in it. */
+const GLOWS = [0, 0.55, 0.8, 1]
+
 export const bellguard: HeroGlass = {
+  moves: { knack },
+  weaponGlow: { color: "#ffc62e", much: (run) => GLOWS[tollsOf(run)] },
+  isBlind: isDazed,
+  isCovered: (run) => (bellOf(run)?.bell ?? "worn") !== "worn",
   helm,
   eyes: {
     calm: [

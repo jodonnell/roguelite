@@ -6,14 +6,7 @@ import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
-import {
-  DANGER,
-  FRIENDLY,
-  SCALE,
-  type ShotView,
-  turnAhead,
-  withHalo,
-} from "./shotView"
+import { SCALE, type ShotView, turnAhead, withHalo } from "./shotView"
 
 /*
  * What champions throw. Those that fly point to the right.
@@ -169,10 +162,10 @@ export const championShotGlass = [
 type ChampionLook = "ember" | "note" | "star" | "gust" | "drop" | "ball"
 
 export const championShots: Readonly<
-  Record<Extract<ShotLook, ChampionLook>, () => ShotView>
+  Record<Extract<ShotLook, ChampionLook>, (glow: string) => ShotView>
 > = {
-  ember() {
-    const view = withHalo(ember, DANGER)
+  ember(glow) {
+    const view = withHalo(ember, glow)
     return {
       view,
       draw(shot, age) {
@@ -182,8 +175,8 @@ export const championShots: Readonly<
       },
     }
   },
-  note() {
-    const view = withHalo(note, DANGER)
+  note(glow) {
+    const view = withHalo(note, glow)
     return {
       view,
       draw(shot, age) {
@@ -195,8 +188,8 @@ export const championShots: Readonly<
       },
     }
   },
-  star() {
-    const inner = withHalo(star, DANGER)
+  star(glow) {
+    const inner = withHalo(star, glow)
     const tail = createPart(starTail).view
     const view = new Container({ children: [tail, inner] })
     return {
@@ -210,8 +203,8 @@ export const championShots: Readonly<
       },
     }
   },
-  gust() {
-    const inner = withHalo(gust, DANGER)
+  gust(glow) {
+    const inner = withHalo(gust, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -228,8 +221,8 @@ export const championShots: Readonly<
       },
     }
   },
-  drop() {
-    const view = withHalo(drop, DANGER)
+  drop(glow) {
+    const view = withHalo(drop, glow)
     return {
       view,
       draw(shot, age) {
@@ -239,15 +232,15 @@ export const championShots: Readonly<
       },
     }
   },
-  ball() {
+  ball(glow) {
     const halo = createHalo(ball)
+    halo.tint = glow
     const body = createPart(ball)
     const face = createPart(ballFace).view
     const view = new Container({ children: [halo, body.view, face] })
     return {
       view,
       draw(shot, age) {
-        halo.tint = shot.isFriendly ? FRIENDLY : DANGER
         body.flash(shot.isFriendly && age < 6)
         const way = Math.sign(shot.vx || 1)
         // It rolls, and is pressed flat where it bounces.

@@ -105,10 +105,9 @@ Each trap sends `{ type: "trap", trap, act }`, with the acts `windup`, `strike`,
 - **Rules:** `castle.ts` and `company.ts` (where trap rooms go, and how many foes they have), `color.ts` (a riddle brings back
   color), `finds/offers.ts` and `pickledBees.ts` (a trove has a bundle, and bees), `props.ts`, `hits.ts`, `room.ts`, `run.ts`,
   `events.ts`, `state.ts`, `doors.ts` and `rooms/template.ts`.
-- **`hero.ts`, the stats of the heroes and `own.test.ts` are those of main.**
+- **`hero.ts`, `hurt.ts`, the stats of the heroes and `own.test.ts` are those of main.**
 - **Drawing:** `view.ts`, `effects/traps.ts`, `effects/loot.ts`, `hud/map.ts` (the jaws), `things/props.ts` and
   `sparks/wrecks.ts` (the trove), and ten files in `glass/characters/`, with `library.ts` for what the rooms with books share.
-- **`hurt.ts` has one line more than main,** so that copies pay nothing. `stepFoes.ts` and `foe.ts` know what a copy is.
 - **`lecterns.ts`:** a room that is won leaves a spell only where no trap reaches.
 - **`roomName.ts`** tells whether it is shown.
 - **Sound:** `traps.ts` and its line in `play.ts`. A trove breaks as a chest does.
