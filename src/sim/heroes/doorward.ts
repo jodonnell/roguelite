@@ -12,7 +12,6 @@ export const doorward: HeroKind = {
     ...PLAIN_STATS,
     health: 128,
     speed: 7,
-    fallSpeed: 26,
     dashRest: 40,
     weight: 1.7,
     damage: 17,

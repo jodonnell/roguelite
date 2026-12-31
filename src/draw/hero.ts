@@ -2,8 +2,10 @@ import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
+import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
+import { type Dress, dressOf } from "./gear/dressed"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
@@ -22,8 +24,8 @@ import { createFlying } from "./weapons/flying"
 import { armWith } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
-export const drawHero = (name: HeroName): Container =>
-  drawFigure(heroLooks[name])
+export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
+  drawFigure({ ...heroLooks[name], gear: dressOf(worn) })
 
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
@@ -38,6 +40,7 @@ type Shown = Readonly<{
   run: Run
   weapon: WeaponName | null
   glass: HeroGlass
+  worn: Worn
   figure: HeroFigure
   /** What is seen of it at other times. */
   other?: HeroFigure
@@ -54,9 +57,20 @@ const figureOf = ({ glass, figure, other }: Shown, run: Run): HeroFigure => {
 
 const GAUGE_PLACE = { x: 196, y: 104 }
 
+/** What it has on, it has on at all times, and whatever it holds. */
+const wearing = (glass: HeroGlass, gear: Dress): HeroGlass => {
+  const { other, armed } = glass
+  return {
+    ...glass,
+    gear,
+    ...(armed && { armed: wearing(armed, gear) }),
+    ...(other && { other: { ...other, glass: wearing(other.glass, gear) } }),
+  }
+}
+
 /** The hero of a run, with what it holds now. */
-export const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
-  const own = heroLooks[hero]
+export const glassOf = ({ heir: { hero }, weapon, gear }: Run): HeroGlass => {
+  const own = wearing(heroLooks[hero], dressOf(gear.worn))
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
 
@@ -101,10 +115,14 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     return knack
   }
 
-  /** The figure is a new one for each weapon as well. */
+  /** The figure is a new one for each weapon and each piece of gear as well. */
   const show = (run: Run): Shown => {
-    const { weapon } = run
-    if (shown?.run === run && shown.weapon === weapon) return shown
+    const {
+      weapon,
+      gear: { worn },
+    } = run
+    const isSame = shown?.weapon === weapon && shown.worn === worn
+    if (shown?.run === run && isSame) return shown
     const isSameRun = shown?.run === run
     shown?.figure.view.destroy({ children: true })
     shown?.other?.view.destroy({ children: true })
@@ -116,7 +134,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
     for (const one of other ? [figure, other] : [figure]) {
       view.addChildAt(one.view, view.getChildIndex(knack.before))
     }
-    shown = { run, weapon, glass, figure, other, knack }
+    shown = { run, weapon, worn, glass, figure, other, knack }
     return shown
   }
 

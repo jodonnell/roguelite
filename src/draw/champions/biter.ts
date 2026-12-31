@@ -1,7 +1,7 @@
 import { limb } from "../glass/shapes"
-import { coronet, DARK_GOLD, dress, GOLD } from "./dress"
+import { coronet, dress, gilded, GOLD } from "./dress"
 
-const BLUE = "#3f6ff0"
+const BLUE = "#2f58d8"
 const DEEP = "#2a3f9a"
 
 /** Half of a mustache, that hangs from 0, 0 and curls up. */
@@ -10,14 +10,19 @@ const whisker = (way: 1 | -1) => ({
     [0, 0, way * 14, 9, way * 26, 6, way * 32, -7, way * 26, -13],
     [8, 9, 7, 4.5, 3],
   ),
-  colors: [way > 0 ? GOLD : DARK_GOLD],
-  light: 1.2,
+  colors: [GOLD],
+  light: 1.15,
   outer: 4,
+  painted: gilded(),
 })
 
 /** A knight among books: gilt corners, a crown, and a mustache of gold wire. */
 export const biter = dress("biter", {
-  colors: { "#e0486a": BLUE, "#a02a52": DEEP },
+  colors: {
+    "#741a46": BLUE,
+    "#d8584c": "#7ac8ff",
+    "#2c0c48": "#1a1468",
+  },
   parts: {
     crown: {
       on: "upper",
@@ -35,9 +40,12 @@ export const biter = dress("biter", {
   },
   poses: {
     windup: { pose: { mustache: { turn: -0.35 } } },
-    strike: { pose: { mustache: { turn: 0.3 } } },
-    rest: { pose: { crown: { turn: 0.35, x: 6 }, mustache: { turn: 0.5 } } },
+    strike: { pose: { mustache: { turn: 0.2, y: 4 } } },
+    rest: {
+      pose: { crown: { turn: 0.35, x: 6 }, mustache: { turn: 0.25, y: 6 } },
+    },
   },
   fits: 0.88,
-  splinters: [BLUE, "#fff0c4", DEEP, GOLD, "#ffffff"],
+  glow: { color: "#3a5ad8", floor: "#8ab8ff" },
+  splinters: [BLUE, "#fff0c4", DEEP, GOLD, "#fffbe6"],
 })

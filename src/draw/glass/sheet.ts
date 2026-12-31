@@ -1,4 +1,4 @@
-import { type Cut, whole } from "./cuts"
+import { type Cut, whole as uncut } from "./cuts"
 import { scatter } from "./noise"
 import { type Points, soften, type Spans, spansOf } from "./shapes"
 
@@ -21,6 +21,8 @@ export type Glass = Readonly<{
   even?: number
   /** Whether it throws colored light into the room. */
   shines?: boolean
+  /** It isn't there: what is behind the sheet is seen through it. */
+  isHole?: boolean
 }>
 
 type Pane = {
@@ -33,6 +35,7 @@ type Pane = {
   inner: number
   even: number
   shines: boolean
+  isHole: boolean
   /** The middle of it. */
   x: number
   y: number
@@ -62,6 +65,7 @@ const NOTHING: Pane = {
   inner: 0,
   even: 1,
   shines: false,
+  isHole: true,
   x: 0,
   y: 0,
   size: 1,
@@ -70,8 +74,16 @@ const NOTHING: Pane = {
 const readColor = (color: string) =>
   [1, 3, 5].map((from) => parseInt(color.slice(from, from + 2), 16) / 255)
 
-/** How many panes there may be: their numbers are 12 bits long. */
-export const MOST_PANES = 4096
+/** How many panes there may be: their numbers are 14 bits long. */
+export const MOST_PANES = 16384
+
+/** A part of a sheet. */
+export type Area = Readonly<{
+  x: number
+  y: number
+  width: number
+  height: number
+}>
 
 export type Panes = Readonly<{
   /** The number of the pane at each point. */
@@ -80,6 +92,8 @@ export type Panes = Readonly<{
   width: number
   height: number
   list: readonly Pane[]
+  /** The number of each pane, by its shape and by its key in there. */
+  known: ReadonlyMap<number, ReadonlyMap<number, number>>
 }>
 
 const intersect = (a: readonly number[], b: readonly number[]): number[] => {
@@ -114,12 +128,22 @@ export const createSheet = (width: number, height: number) => {
     /** Lays any shape that is known only row by row. */
     lay: (spans: Spans, glass: Glass) =>
       shapes.push({ spans, glass, place: STAGE }),
-    /** Cuts it all into panes, with `fine` points to a pixel each way. */
-    cutPanes(fine: number): Panes {
-      const across = width * fine
-      const down = height * fine
+    /**
+     * Cuts it all into panes, with `fine` points to a pixel each way. A part of
+     * it gets the same panes as the whole if that was cut before, roughly: what
+     * is `whole` tells their numbers. What was too small to be found then has no
+     * pane of its own.
+     */
+    cutPanes(
+      fine: number,
+      area: Area = { x: 0, y: 0, width, height },
+      whole: Panes | null = null,
+    ): Panes {
+      const across = area.width * fine
+      const down = area.height * fine
       const ids = new Uint16Array(across * down)
-      const list: Pane[] = [{ ...NOTHING }]
+      const list: Pane[] = whole ? [...whole.list] : [{ ...NOTHING }]
+      const known = new Map<number, Map<number, number>>()
 
       const addPane = (shape: Shape, number: number, key: number) => {
         const { colors, lead = 5, inner = 2.6, even = 0 } = shape.glass
@@ -140,6 +164,7 @@ export const createSheet = (width: number, height: number) => {
             inner: inner * Math.max(0.8, scale),
             even,
             shines: shape.glass.shines ?? false,
+            isHole: shape.glass.isHole ?? false,
             size: 0,
           }) - 1
         )
@@ -149,32 +174,41 @@ export const createSheet = (width: number, height: number) => {
       for (let number = shapes.length; number > 0; number -= 1) {
         const shape = shapes[number - 1]
         const { spans, glass, place } = shape
-        const { cut = whole } = glass
+        const { cut = uncut } = glass
+        const top = Math.max(0, Math.floor((spans.top - area.y) * fine))
+        const bottom = Math.min(down, Math.ceil((spans.bottom - area.y) * fine))
+        if (top >= bottom) continue
         const panes = new Map<number, number>()
-        const top = Math.max(0, Math.floor(spans.top * fine))
-        const bottom = Math.min(down, Math.ceil(spans.bottom * fine))
+        const wanted = whole?.known.get(number)
         for (let row = top; row < bottom; row += 1) {
-          const y = (row + 0.5) / fine
+          const y = (row + 0.5) / fine + area.y
           const parts = place.clip
             ? intersect(spans.at(y), place.clip.at(y))
             : spans.at(y)
           const localY = (y - place.y) / place.scale
           for (let part = 0; part < parts.length; part += 2) {
-            const from = Math.max(0, Math.round(parts[part] * fine))
-            const to = Math.min(across, Math.round(parts[part + 1] * fine))
+            const from = Math.max(0, Math.round((parts[part] - area.x) * fine))
+            const to = Math.min(
+              across,
+              Math.round((parts[part + 1] - area.x) * fine),
+            )
             let key = NaN
             let id = 0
             for (let column = from; column < to; column += 1) {
               const i = row * across + column
               if (ids[i] !== 0) continue
-              const x = (column + 0.5) / fine
+              const x = (column + 0.5) / fine + area.x
               const now = cut((x - place.x) / place.scale, localY)
               if (now !== key) {
                 key = now
-                id = panes.get(key) ?? addPane(shape, number, key)
-                panes.set(key, id)
+                if (whole) id = wanted?.get(key) ?? 0
+                else {
+                  id = panes.get(key) ?? addPane(shape, number, key)
+                  panes.set(key, id)
+                }
               }
               ids[i] = id
+              if (whole) continue
               const pane = list[id]
               pane.x += x
               pane.y += y
@@ -182,6 +216,8 @@ export const createSheet = (width: number, height: number) => {
             }
           }
         }
+        if (whole) continue
+        known.set(number, panes)
         const { light = 0.5 } = glass
         for (const id of panes.values()) {
           const pane = list[id]
@@ -196,7 +232,13 @@ export const createSheet = (width: number, height: number) => {
                 )
         }
       }
-      return { ids, width: across, height: down, list }
+      return {
+        ids,
+        width: across,
+        height: down,
+        list,
+        known: whole?.known ?? known,
+      }
     },
   }
 }
