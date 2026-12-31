@@ -45,6 +45,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { createTricksView } from "./upgrades/tricks"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -92,6 +93,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
+  const tricks = createTricksView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
@@ -152,12 +154,17 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       ...secrets,
       step: (now) => secrets.step(now, seen),
     },
+    { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
     {
       view: worn.before,
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
+    },
+    {
+      view: tricks.before,
+      draw: (now, alpha) => tricks.draw(now, alpha, hero.spots()),
     },
     candles.front,
     { view: aura.front },

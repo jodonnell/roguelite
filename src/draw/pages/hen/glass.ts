@@ -68,7 +68,7 @@ export const vanes = Object.fromEntries(
 ) as Record<Branch, Glass>
 
 /** How large the eye of a feather is: the dark glass that its picture lies on. */
-export const EYE = 50
+const EYE = 50
 export const eyeGlass: Glass = [
   {
     points: ellipse(0, 0, EYE, EYE, 30),

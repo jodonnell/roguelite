@@ -53,6 +53,7 @@ export const SHOT_COLORS = {
   spark: ["#fff2b8", "#ffd45a", WHITE],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   soup: SOUP,
+  surf: ["#5ad8d0", "#c8fff4", "#3a8ac8"],
   wave: GOLD,
 }
 

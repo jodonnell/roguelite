@@ -8,7 +8,7 @@ import { holdFast } from "@/src/sim/tricks/honey"
 import { at, memoryOf, type Trick } from "./trick"
 
 /** From how high it has to be, in cells. */
-export const PIANO_FROM = [5, 4, 3]
+const PIANO_FROM = [5, 4, 3]
 /** Nobody has a second piano ready. */
 const REST_STEPS = 200
 export const PIANO_ASIDE = 190

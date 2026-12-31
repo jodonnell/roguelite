@@ -17,7 +17,7 @@ export const secondWave: Trick = {
       show(run, "secondWave", "rolls", { x, y }, SPEED * LASTS)
       for (const way of [-1, 1]) {
         launch(run, {
-          look: "wave",
+          look: "surf",
           isFriendly: true,
           size: SIZE,
           damage: mightOf(run) * at(level, PARTS),

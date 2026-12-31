@@ -12,7 +12,7 @@ const MOST_OF_ONE = 1.5
 const LEAST_OF_ONE = 0.35
 const DAMAGE = [4.5, 6, 6]
 const SPEED = 30
-export const HAND_WIDE = 230
+const HAND_WIDE = 230
 export const HAND_HIGH = 250
 /** It comes in from so far behind the hero, and goes as far ahead. */
 const FAR = SCREEN_WIDTH * 0.62

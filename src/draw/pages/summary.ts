@@ -13,6 +13,8 @@ import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { createHints } from "./keys"
 import { oddnessOf } from "./oddness"
+import { feathersOf } from "@/src/session/feathers"
+import { preloadPictures } from "@/src/draw/upgrades/picture"
 import { createOutlook } from "./outlook"
 import { createFeller } from "./feller"
 import { featOf } from "./feat"
@@ -245,6 +247,8 @@ export const createSummaryPage = (hands: Hands): Page => {
 
       for (const child of outlook.removeChildren())
         child.destroy({ children: true })
+      // The hen comes next, and her feathers may be painted until then.
+      preloadPictures([...feathersOf(legacy).keys()])
       outlook.addChild(createOutlook(legacy, opened))
       outlook.alpha = 0
 

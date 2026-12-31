@@ -1,3 +1,4 @@
+import { Container } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
 import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
@@ -55,8 +56,34 @@ const horseshoe: Glass = [
   },
 ]
 
+/** A wave that rolls along the floor, with foam at its crest. */
+const surf: Glass = [
+  {
+    points: [
+      -96, 0, -66, -14, -40, -40, -24, -74, 6, -92, 38, -84, 52, -62, 40, -54,
+      24, -60, 12, -48, 18, -22, 44, 0,
+    ],
+    colors: ["#2f8fc8", "#46b8cc", "#7ae0dc"],
+    light: 1.25,
+    outer: 5.5,
+    inner: 3,
+    cut: (x, y) =>
+      Math.max(0, Math.min(2, Math.floor((x - y * 0.8 + 60) / 46))),
+  },
+  {
+    points: [
+      -26, -72, -14, -90, 8, -102, 38, -94, 58, -72, 58, -54, 46, -50, 38, -64,
+      18, -74, 0, -70, -14, -60,
+    ],
+    colors: ["#f4fffc", "#d4f8f4"],
+    light: 1.5,
+    outer: 4.5,
+    cut: (x) => (x < 12 ? 0 : 1),
+  },
+]
+
 /** Painted ahead of time, as each may come with any swing. */
-export const gearShotGlass = [horseshoe, letter, penny]
+export const gearShotGlass = [horseshoe, letter, penny, surf]
 
 export const gearShots = {
   horseshoe() {
@@ -88,6 +115,26 @@ export const gearShots = {
       draw(_, age) {
         // It spins on its edge.
         view.scale.set(Math.max(0.25, Math.abs(Math.cos(age * 0.35))), 1)
+      },
+    }
+  },
+  surf() {
+    const view = new Container()
+    const inner = withHalo(surf, FRIENDLY)
+    view.addChild(inner)
+    return {
+      view,
+      draw(shot, age) {
+        const grown = Math.min(1, 0.4 + age / 10)
+        const left = shot.lasts ? (shot.lasts - age) / 12 : 1
+        const roll = Math.sin(age * 0.4) * 0.07
+        const low = Math.max(0.05, Math.min(1, left))
+        inner.y = shot.height / 2
+        inner.skew.x = -roll
+        inner.scale.set(
+          Math.sign(shot.vx) * 0.95,
+          0.95 * grown * low * (1 + roll),
+        )
       },
     }
   },
