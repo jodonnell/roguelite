@@ -15,6 +15,8 @@ import { MOST_FEATHERS } from "@/src/sim/gear/powers/latePost"
 import { isLow } from "@/src/sim/gear/powers/smallHours"
 import { HELD_STEPS } from "@/src/sim/gear/powers/sundayBell"
 import type { Run } from "@/src/sim/state"
+import { ballGlass, createBallView } from "./auras/ball"
+import { createKiteView, kiteGlass } from "./auras/kite"
 import { SET_COLORS } from "./colors"
 import { badges, badgeOf } from "./index"
 
@@ -48,7 +50,7 @@ const SPREAD = 1.5
 const FILLS_FROM = 40
 
 export const createAuraView = (): AuraView => {
-  preloadGlass([door, lampPost, ...badges])
+  preloadGlass([door, lampPost, ...badges, ...ballGlass, ...kiteGlass])
   const feathers = Array.from({ length: MOST_FEATHERS }, () => {
     const view = createPart(badgeOf("latePost")).view
     view.pivot.set(-40, 80)
@@ -72,9 +74,11 @@ export const createAuraView = (): AuraView => {
   const lamp = new Container({
     children: [pool, createPart(lampPost).view, head],
   })
-  const back = new Container({ children: [lamp, near] })
+  const ball = createBallView()
+  const kite = createKiteView()
+  const back = new Container({ children: [lamp, kite.view, near, ball.back] })
   const doorView = createPart(door).view
-  const front = new Container({ children: [doorView] })
+  const front = new Container({ children: [doorView, ball.front] })
 
   // The light on the ground, in rings of panes
   for (const [part, light] of [
@@ -99,6 +103,8 @@ export const createAuraView = (): AuraView => {
     back,
     front,
     step(run) {
+      ball.step(run)
+      kite.step(run)
       const { powers } = run.gear
       const { hero } = run
       if (shownFor !== run) {
@@ -113,6 +119,8 @@ export const createAuraView = (): AuraView => {
       doorX += (hero.facing * 68 - doorX) * 0.3
     },
     draw(run, alpha) {
+      ball.draw(run, alpha)
+      kite.draw(run, alpha)
       const { hero, gear, at, ending } = run
       const { powers, worn } = gear
       const now = run.step + alpha
