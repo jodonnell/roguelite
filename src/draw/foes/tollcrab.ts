@@ -9,7 +9,6 @@ import {
   turnedOver,
   wash,
 } from "../glass/brush"
-import { fan } from "../glass/cuts"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
@@ -503,10 +502,33 @@ export const tollcrab: FoeGlass = {
             94, 10,
           ],
           colors: [PINK],
-          cut: fan(14, -52, 7, [30]),
-          light: 1.05,
+          // It is rolled up from right to left, ring by ring.
+          cut: alongLines(
+            [-58, -130, -70, -70, -56, 20],
+            [-8, -134, -22, -66, -6, 20],
+            [44, -130, 34, -58, 46, 20],
+          ),
+          inner: 3.4,
           ...LEAD,
-          painted: { deep: "#7a2470", high: "#ffe0d0", round: 40 },
+          painted: {
+            deep: "#6a1c70",
+            high: "#ffd8c8",
+            round: 44,
+            hatch: 0.12,
+            strokes: [
+              // It is soft: each ring folds over the next.
+              ...[-64, -15, 39].map((x) =>
+                wash([x - 8, -110, x - 14, -56, x - 6, 8], 15, 0.3),
+              ),
+              ...[-86, -40, 12, 66].flatMap((x) => [
+                line([x, -80, x - 4, -62, x + 3, -46], 2.4, { strength: 0.45 }),
+                spot(ring(x + 8, -34, 5, 4).slice(0, 24), "#ffe6d6", {
+                  strength: 0.6,
+                }),
+              ]),
+              wash([-60, -92, -10, -108, 36, -100, 66, -74], 14, 0.4, "light"),
+            ],
+          },
         },
       ],
     },
