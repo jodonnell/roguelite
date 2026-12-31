@@ -22,6 +22,12 @@ export const hunter: Pick<Shows, "hunter"> = {
       case "leaves":
         burst(at, { count: 9, colors: PLUM, speed: 5, size: 13 })
         return
+      case "feeds":
+        // What it has taken closes up in it.
+        ring(at, 150, GOLD, 22)
+        glow(at, 170, "#ffd45a", 34)
+        burst(at, { count: 9, colors: GOLD, speed: 4, size: 12 })
+        return
       case "flees":
         burst(at, {
           count: 22,

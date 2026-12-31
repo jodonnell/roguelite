@@ -195,6 +195,28 @@ describe("the wounds of the hunter", () => {
     expect(huntOf(next).foe.health).toBe(left)
   })
 
+  it("mend a little with each hit that it lands, but never beyond whole", () => {
+    const { run, hunter } = met()
+    const { foe } = hunter
+    const minute = 60 * STEPS_PER_SECOND
+    const isHit = ({ events }: Run) =>
+      events.some(({ type }) => type === "heroHurt")
+    // No blow throws it out by the door that it stands at.
+    run.stats.weight = 1e6
+    const beHit = () => {
+      Object.assign(run.hero, { safeSteps: 0, health: run.stats.health })
+      const events = playUntil(run, isHit, {}, minute)
+      return [...events, ...play(run, {}, 30)]
+    }
+    expect(whats(beHit())).not.toContain("feeds")
+    expect(foe.health).toBe(vespergilt.health)
+    foe.health *= 0.8
+    const { health } = foe
+    expect(whats(beHit())).toContain("feeds")
+    expect(foe.health).toBeGreaterThan(health)
+    expect(foe.health).toBeLessThan(vespergilt.health)
+  })
+
   it("make it break off before long, lighter by some gold", () => {
     const { run, hunter } = met()
     const { foe } = hunter
@@ -212,6 +234,19 @@ describe("the wounds of the hunter", () => {
     expect(run.rooms[run.at].loot.length).toBeGreaterThan(0)
     playUntil(run, () => !isHere(run), {}, minute)
     expect(hunter.isBeaten).toBe(false)
+  })
+
+  it("don't drive it off as long as the hero is worse off", () => {
+    const { run, hunter } = met()
+    const { foe } = hunter
+    playUntil(run, () => foe.attack === "stands", {}, 60 * STEPS_PER_SECOND)
+    run.hero.health = run.stats.health / 4
+    hurtFoe(run, foe, vespergilt.health / 2, 1)
+    play(run, {}, STEPS_PER_SECOND / 2)
+    expect(hunter.mood).toBe("hunts")
+    run.hero.health = run.stats.health
+    play(run, {}, STEPS_PER_SECOND / 2)
+    expect(hunter.mood).toBe("prowls")
   })
 
   it("end in a hoard, and it is gone for the rest of the run", () => {
