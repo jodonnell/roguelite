@@ -3,7 +3,7 @@ import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type TrinketName, trinkets } from "./index"
-import type { Things, Thrown } from "./trinket"
+import type { Lying, Things, Thrown, Trinket } from "./trinket"
 
 /** It sets out this far from the middle of the hero, on its way. */
 const HAND = 44
@@ -16,13 +16,13 @@ export const throwTrinket = (
   aim: Readonly<{ x: number; y: number }>,
 ) => {
   const { hero } = run
-  const { speed, size } = trinkets[trinket]
+  const { speed, size, up = 0 }: Trinket = trinkets[trinket]
   const x = hero.x + aim.x * HAND
   const y = hero.y - hero.height / 2 + size / 2 + aim.y * HAND
   things.thrown.push({
     ...createBody(x, y, size, size),
     vx: aim.x * speed,
-    vy: aim.y * speed,
+    vy: aim.y === 0 ? -up : aim.y * speed,
     trinket,
     throws,
     age: 0,
@@ -63,6 +63,15 @@ const fly = (run: Run, things: Things, one: Thrown): boolean => {
   return one.age < lasts || meets(run, things, one, "nothing")
 }
 
-export const stepThrown = (run: Run, things: Things) => {
+const lie = (run: Run, things: Things, one: Lying): boolean => {
+  const { lies }: Trinket = trinkets[one.trinket]
+  one.age += 1
+  return !!lies && one.age < lies.steps && lies.step(run, things, one)
+}
+
+/** One step of all that the magpie has thrown. */
+export const stepThings = (run: Run, things: Things) => {
   things.thrown = things.thrown.filter((one) => fly(run, things, one))
+  const over = things.lying.filter((one) => !lie(run, things, one))
+  things.lying = things.lying.filter((one) => !over.includes(one))
 }

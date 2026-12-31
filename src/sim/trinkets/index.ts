@@ -1,13 +1,14 @@
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { brass } from "./brass"
+import { flame } from "./flame"
 import type { Trinket } from "./trinket"
 
 /** All that can be stolen. */
 export const trinkets = {
   bell: brass,
   brass,
-  flame: brass,
+  flame,
   ink: brass,
   moon: brass,
   ribbon: brass,

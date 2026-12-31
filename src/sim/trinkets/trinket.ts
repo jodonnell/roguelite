@@ -16,9 +16,19 @@ export type Thrown = Body & {
   struck: number | null
 }
 
+/** A trinket that has come to where it does what it does. */
+export type Lying = {
+  trinket: TrinketName
+  /** The floor under it, or its middle if it hangs in the air. */
+  x: number
+  y: number
+  age: number
+}
+
 /** What the magpie has thrown in this room. */
 export type Things = {
   thrown: Thrown[]
+  lying: Lying[]
 }
 
 /** Where a flight comes to its end, if the trinket doesn't go on from there. */
@@ -30,6 +40,8 @@ export type Trinket = Readonly<{
   /** How fast it sets out, in pixels per step, and how it falls. */
   speed: number
   gravity: number
+  /** What is thrown straight ahead goes up a little first, this fast. */
+  up?: number
   size: number
   /** What it takes from a foe that it hits. */
   damage: number
@@ -37,7 +49,20 @@ export type Trinket = Readonly<{
   lasts: number
   /** Tells whether it goes on. */
   meets: (run: Run, things: Things, one: Thrown, what: Meeting) => boolean
+  /** What it does where it lies, and for how many steps at most. */
+  lies?: Readonly<{
+    steps: number
+    /** Tells whether it goes on. */
+    step: (run: Run, things: Things, one: Lying) => boolean
+  }>
 }>
+
+export const lay = (
+  { lying }: Things,
+  trinket: TrinketName,
+  x: number,
+  y: number,
+) => lying.push({ trinket, x, y, age: 0 })
 
 export const tellOf = (
   run: Run,

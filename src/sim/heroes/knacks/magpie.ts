@@ -6,7 +6,7 @@ import { scatterGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
-import { stepThrown, throwTrinket } from "@/src/sim/trinkets/fly"
+import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
 import type { Knack } from "./knack"
 
@@ -271,6 +271,7 @@ export const magpie: Knack<MagpieKnack> = {
     act: null,
     robbed: {},
     thrown: [],
+    lying: [],
     lastThrow: { steps: 1000, x: 1, y: 0 },
   }),
   step(state, run) {
@@ -320,7 +321,7 @@ export const magpie: Knack<MagpieKnack> = {
       if (!isWithoutTrick(state, foe)) continue
       if (foe.mood === "windup") setMood(foe, "idle")
     }
-    stepThrown(run, state)
+    stepThings(run, state)
     if (run.hero.move !== "hurt") catchThrown(state, run)
   },
   strike(state, _, blow) {
@@ -336,5 +337,6 @@ export const magpie: Knack<MagpieKnack> = {
   enteredRoom(state) {
     state.robbed = {}
     state.thrown = []
+    state.lying = []
   },
 }
