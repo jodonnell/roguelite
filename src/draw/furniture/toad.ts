@@ -213,6 +213,34 @@ const head: Glass = [
   })),
   lip(HEAD.from, HEAD.to, -HEAD.high + 1),
 ]
+/** His jaw, open. It hangs from the line of his mouth, at 0. */
+const maw: Glass = [
+  {
+    points: [
+      -200, -14, -100, 4, 30, 10, 130, -2, 116, 54, 30, 104, -90, 110, -186, 70,
+    ],
+    colors: PALE,
+    light: 0.6,
+    outer: 7,
+    cut: strips(0, 54),
+  },
+  {
+    points: [
+      -192, -14, -100, 4, 30, 10, 122, -2, 100, 36, 20, 74, -86, 80, -172, 48,
+    ],
+    colors: ["#3a2448", "#442a54"],
+    light: 0.34,
+    outer: 4,
+    cut: strips(0.2, 60),
+  },
+  {
+    points: [-190, 10, -90, 26, 10, 44, -20, 66, -90, 70, -166, 46],
+    colors: ["#a85ca8", "#b86ab4"],
+    light: 0.62,
+    outer: 4,
+    cut: strips(0, 74),
+  },
+]
 const EYES = [
   { x: -118, y: -446, size: 48 },
   { x: 40, y: -446, size: 54 },
@@ -360,6 +388,7 @@ export const toad: FurnitureLook = {
     trunk,
     head,
     throat,
+    maw,
     ...balls,
     ...lidsOf,
     pupil,
@@ -375,6 +404,8 @@ export const toad: FurnitureLook = {
     const face = new Container()
     const chin = createPart(throat).view
     chin.position.set(-60, -308)
+    const jaw = createPart(maw).view
+    jaw.position.set(-60, -350)
     const eyes = EYES.map(({ x, y, size }, i) => {
       const seen = createPart(pupil).view
       const cover = createPart(lidsOf[i]).view
@@ -383,12 +414,17 @@ export const toad: FurnitureLook = {
       })
       eye.position.set(x, y)
       cover.y = -size
-      return { eye, seen, cover, size }
+      return { eye, seen, cover, size, y }
     })
     const hat = createPart(crown).view
     hat.position.set(140, -HEAD.high + 4)
     hat.rotation = 0.2
-    face.addChild(hat, createPart(head).view, ...eyes.map(({ eye }) => eye))
+    face.addChild(
+      hat,
+      createPart(head).view,
+      jaw,
+      ...eyes.map(({ eye }) => eye),
+    )
     const hand = new Container({
       children: [createPart(ticket).view, createPart(arm).view],
     })
@@ -398,14 +434,22 @@ export const toad: FurnitureLook = {
     const end = createPart(tip).view
     const out = new Container({ children: [walk, lick, end] })
     out.position.set(MOUTH.aside, -MOUTH.high)
-    const view = new Container({ children: [body, chin, out, face, hand] })
+    const view = new Container({ children: [body, chin, face, out, hand] })
     view.position.set(piece.x, piece.y)
     let open = 0
     let gulp = 0
+    let gape = 0
+    let hope = 0
     let ate = false
     return {
       view,
-      step() {
+      step(run) {
+        // The bell for service: that may be his number.
+        const bell = run.rooms[run.at].pieces.find(
+          ({ kind }) => kind === "deskBell",
+        )
+        if (bell && Math.abs(bell.turn) > 0.3) hope = 1
+        hope *= 0.988
         const isUp = piece.state !== ""
         if (piece.state === "licks") ate = true
         else if (ate) {
@@ -413,7 +457,9 @@ export const toad: FurnitureLook = {
           gulp = 1
         }
         open += ((isUp ? 1 : 0) - open) * (isUp ? 0.2 : 0.04)
-        gulp *= 0.95
+        const isOut = isUp && piece.state !== "wakes"
+        gape += ((isOut ? 1 : 0) - gape) * (isOut ? 0.5 : 0.16)
+        gulp = Math.max(0, gulp - 0.016)
       },
       draw(run, alpha) {
         const time = run.step + alpha
@@ -422,19 +468,27 @@ export const toad: FurnitureLook = {
         const swells =
           piece.state === "wakes" ? Math.min(1, piece.steps / WAKE_STEPS) : 0
         chin.scale.set(
-          1 + swells * 0.16 + gulp * 0.12,
-          1 + breath * 0.04 + swells * 0.5 + Math.sin(gulp * 9) * gulp * 0.3,
+          1 + swells * 0.24 + gulp * 0.12,
+          1 + breath * 0.04 + swells * 1.1 + Math.sin(gulp * 12) * gulp * 0.4,
         )
         face.y = breath * 1.5
         body.scale.y = 1 + breath * 0.004
-        hand.rotation = Math.sin(time / 61) * 0.03 - open * 0.16
-        eyes.forEach(({ seen, cover, size }) => {
+        hand.rotation = Math.sin(time / 61) * 0.03 - Math.max(open, hope) * 0.16
+        jaw.visible = gape > 0.03
+        jaw.scale.y = gape
+        // It is with their eyes that toads swallow.
+        const press = Math.sin(Math.min(1, gulp * 1.4) * Math.PI)
+        eyes.forEach(({ eye, seen, cover, size, y }) => {
+          eye.y = y + press * 16
           const dx = hero.x - piece.x
           const dy = hero.y - 60 - (piece.y - 446)
           const far = Math.hypot(dx, dy) || 1
           seen.position.set((dx / far) * size * 0.4, (dy / far) * size * 0.36)
           const isBlinking = time % 260 < 9
-          cover.scale.y = isBlinking ? 1.86 : 0.84 - open * 0.7
+          const isShut = isBlinking || press > 0.45
+          cover.scale.y = isShut
+            ? 1.86
+            : 0.84 - Math.max(open, Math.min(1, hope * 2)) * 0.7
         })
         const turn = mix(piece.wasTurn, piece.turn, alpha)
         out.visible = turn > 0.01
