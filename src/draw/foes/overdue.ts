@@ -1,42 +1,84 @@
-import type { Glass, Shape } from "../glass/paintPart"
-import { ellipse } from "../glass/shapes"
-import { easeOut, creep } from "../pose"
+import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
+import type { Glass } from "../glass/paintPart"
+import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const LAVENDER = "#a890f0"
-const DEEP = "#6a52c0"
-const FACE = "#dccfff"
-const GOLD = "#ffcf4a"
-const PAPER = "#fff0c4"
-const RED = "#e8384a"
+const GOWN = "#8f78f0"
+const GOWN_DEEP = "#3a2a9c"
+const GOWN_HIGH = "#e8ccff"
+const HAIR = "#8c2c8c"
+const HAIR_DEEP = "#3c1268"
+const HAIR_HIGH = "#ff9ad0"
+const FACE = "#e2d6ff"
+const FACE_DEEP = "#9a7ae0"
+const FACE_HIGH = "#fff4e8"
+const GOLD = "#f4b83a"
+const GOLD_DEEP = "#a0442c"
+const GOLD_HIGH = "#fff4a8"
+const PAPER = "#ffe6ac"
+const PAPER_DEEP = "#b8706a"
+const PAPER_HIGH = "#fffce0"
+const NIGHT = "#180a3c"
 
-const EYES = {
-  at: [
-    [-2, -30],
-    [28, -30],
-  ],
-  size: 12,
-} as const
+const gown = { deep: GOWN_DEEP, high: GOWN_HIGH }
+const hair = { deep: HAIR_DEEP, high: HAIR_HIGH }
+const face = { deep: FACE_DEEP, high: FACE_HIGH }
+const gold = { deep: GOLD_DEEP, high: GOLD_HIGH }
+const paper = { deep: PAPER_DEEP, high: PAPER_HIGH }
+
+/** A round thing: a bun, a hand, a coin. */
+const round = (x: number, y: number, a: number, b = a) =>
+  ring(x, y, a, b).slice(0, 24)
+
+const eyesIn = (look: Look, pupil?: string): Glass =>
+  ([-3, 28] as const).flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: -30,
+        size: 11,
+        color: "#ffd04a",
+        high: "#fffbd0",
+        inward: i ? -1 : 1,
+        dark: NIGHT,
+        pupil,
+      },
+      look,
+    ),
+  )
 
 const mouth = (a: number, b: number): Glass => [
-  disc(16, -6, a, b, NIGHT, { light: 0.4, outer: 2.4 }),
+  {
+    points: round(15, -3, a, b),
+    colors: [NIGHT],
+    light: 0.5,
+    outer: 2.2,
+    painted: { strokes: [wash([5, b * 0.6, 25, b * 0.6], a, 0.7, "#ff9a4a")] },
+  },
 ]
 
-const line = (x: number): Shape => ({
-  points: [x, -11, x + 5, -11, x + 5, 9, x, 9],
-  colors: [RED],
-  isSharp: true,
-  outer: 1.4,
-})
-
 /** Half-moon glasses, over which it looks. */
-const glasses: Glass = [-2, 28].map((x) => ({
-  points: [x - 15, 0, x + 15, 0, x + 11, 12, x, 17, x - 11, 12],
-  colors: ["#a8f0ff"],
-  light: 1.35,
-  outer: 3.6,
-}))
+const glasses: Glass = [
+  {
+    points: [6, 2, 12, -1, 19, 2, 19, 6, 12, 3, 6, 6],
+    colors: [GOLD],
+    light: 1.3,
+    outer: 2.4,
+    painted: gold,
+  },
+  ...[-3, 28].map((x) => ({
+    points: [x - 14, 1, x, 3, x + 14, 1, x + 11, 12, x, 17, x - 11, 12],
+    colors: ["#8ae8f4"],
+    light: 1.45,
+    outer: 3.6,
+    painted: {
+      deep: "#4a7ad8",
+      high: "#f4fff0",
+      strokes: [line([x - 5, 13, x + 5, 4], 3, { paint: "light" })],
+    },
+  })),
+]
 
 /** The ghost of a librarian. It has a long bill for whoever kept a book. */
 export const overdue: FoeGlass = {
@@ -53,13 +95,36 @@ export const overdue: FoeGlass = {
             points: [
               6, -10, -10, 8, -46, 26, -62, 62, -40, 92, 0, 92, 22, 60, 12, 20,
             ],
-            colors: ["#c9743a", "#b8602c"],
-            cut: (x, y) => (y < 48 ? 0 : 3) + (x < -20 ? 0 : 1),
+            colors: ["#b8683c"],
+            light: 1.1,
+            outer: 6,
+            painted: {
+              deep: "#4c1a50",
+              high: "#ffc484",
+              round: 26,
+              strokes: between(
+                [-4, 4, -40, 30, -52, 66],
+                [4, 4, 8, 34, 10, 70],
+                4,
+                (points) => line(points, 3, { strength: 0.5 }),
+              ),
+            },
           },
-          disc(-22, 54, 18, 18, GOLD, {
+          {
+            points: round(-24, 56, 18),
+            colors: [GOLD],
             light: 1.5,
-            cut: (x) => (x < -22 ? 0 : 1),
-          }),
+            outer: 4.5,
+            painted: {
+              ...gold,
+              strokes: [
+                line(ring(-24, 56, 12, 12), 2.4, {
+                  width: [2.4],
+                  strength: 0.6,
+                }),
+              ],
+            },
+          },
         ],
       },
     },
@@ -71,11 +136,26 @@ export const overdue: FoeGlass = {
       glass: [
         {
           points: [
-            -40, -12, 34, -12, 38, 12, 32, 28, 22, 20, 10, 36, -6, 22, -22, 40,
-            -34, 24, -52, 32, -50, 12,
+            -42, -12, 36, -12, 42, 10, 40, 26, 24, 18, 12, 38, -4, 20, -24, 40,
+            -34, 22, -56, 32, -52, 10,
           ],
-          colors: [LAVENDER, "#8f78e0", DEEP],
-          cut: (x, y) => Math.floor((x - y * 0.1 + 60) / 24),
+          colors: [GOWN],
+          light: 1.08,
+          outer: 6,
+          painted: {
+            ...gown,
+            round: 24,
+            strokes: [
+              // The cape throws its shadow on it.
+              wash([-46, -6, 0, -2, 40, -6], 16, 0.6),
+              ...between(
+                [-30, 0, -38, 12, -46, 26],
+                [24, 0, 28, 10, 34, 20],
+                4,
+                (points) => line(points, 3.2, { paint: GOWN_DEEP }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -84,44 +164,104 @@ export const overdue: FoeGlass = {
       late: 0.08,
       glass: [
         {
-          points: [-26, -46, 26, -46, 38, -14, 40, 6, -46, 6, -40, -16],
-          colors: [LAVENDER, "#9a80e8"],
-          cut: (x) => (x < -12 ? 0 : x < 12 ? 1 : 2),
+          points: [
+            -24, -48, 26, -48, 38, -20, 45, 5, 22, 11, 0, 12, -26, 11, -51, 5,
+            -42, -20,
+          ],
+          colors: [GOWN],
+          light: 1.22,
+          outer: 6,
+          inner: 3,
+          cut: alongLines([-14, -60, -24, -20, -28, 20]),
+          painted: {
+            ...gown,
+            round: 26,
+            hatch: 0.12,
+            strokes: [
+              wash([-26, -40, 4, -26, 32, -40], 18, 0.5),
+              // A hem that somebody took great care over.
+              line([-50, -1, -26, 5, 0, 6, 22, 5, 44, -1], 3, {
+                width: [3],
+                paint: GOLD,
+                strength: 0.9,
+              }),
+            ],
+          },
         },
       ],
     },
     head: { on: "gown", at: [0, -44], late: 0.2 },
     bun: {
       on: "head",
-      at: [-26, -48],
+      at: [-27, -50],
       late: 0.35,
       hops: 0.3,
       glass: [
         {
           points: [-30, -26, -24, -32, 24, 4, 32, 14, 18, 10],
-          colors: ["#ffb03a"],
+          colors: [GOLD],
           isSharp: true,
-          outer: 4,
-          cut: (x) => (x < 14 ? 0 : 1),
+          light: 1.25,
+          outer: 4.5,
+          painted: gold,
         },
-        disc(-4, -8, 19, 18, DEEP, { cut: (x, y) => (x + y < -12 ? 0 : 1) }),
+        {
+          points: round(-4, -7, 21, 20),
+          colors: [HAIR],
+          light: 1.2,
+          outer: 6,
+          painted: {
+            ...hair,
+            strokes: [
+              line([-18, -2, -10, -18, 4, -18, 10, -6, 2, 4, -6, -4], 3.4, {
+                strength: 0.8,
+                paint: HAIR_DEEP,
+              }),
+            ],
+          },
+        },
       ],
     },
     skull: {
       on: "head",
       glass: [
         {
-          points: ellipse(8, -28, 38, 40, 16),
-          colors: [FACE, "#c8b8ff"],
-          light: 1.05,
-          cut: (x, y) => (y < -6 ? 0 : 1) + (x < 6 ? 0 : 2),
+          points: [
+            8, -69, 30, -62, 45, -42, 46, -20, 34, 2, 14, 13, -8, 8, -26, -8,
+            -31, -30, -24, -54, -8, -66,
+          ],
+          colors: [FACE],
+          light: 1.4,
+          outer: 6,
+          painted: {
+            ...face,
+            round: 24,
+            strokes: [
+              // The hair throws its shadow on it, and it still blushes.
+              wash([-28, -40, 8, -52, 42, -40], 14, 0.4),
+              wash([-14, -4, -12, -4], 13, 0.35, "#f07ac0"),
+              wash([36, -6, 38, -6], 11, 0.35, "#f07ac0"),
+            ],
+          },
         },
         {
           points: [
-            -32, -28, -24, -62, 4, -76, 38, -62, 44, -46, 12, -58, -12, -46,
+            -35, -26, -36, -46, -24, -66, 4, -77, 32, -69, 48, -44, 30, -54, 12,
+            -59, -8, -52, -22, -38,
           ],
-          colors: [DEEP, "#5a42a8"],
-          cut: (x) => (x < 4 ? 0 : 1),
+          colors: [HAIR],
+          light: 1.2,
+          outer: 5.5,
+          painted: {
+            ...hair,
+            round: 14,
+            strokes: between(
+              [-34, -32, -22, -56, 6, -72],
+              [-22, -38, -6, -54, 14, -60],
+              3,
+              (points) => line(points, 2.8, { paint: HAIR_DEEP }),
+            ),
+          },
         },
       ],
     },
@@ -129,16 +269,16 @@ export const overdue: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "tired"),
-        "idle laden": eyes(EYES, "calm"),
+        idle: eyesIn("sly"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("angry", "#e81c10"),
+        rest: eyesIn("tired"),
+        "idle laden": eyesIn("calm"),
       },
     },
     glasses: {
       on: "head",
-      at: [2, -26],
+      at: [1, -24],
       hops: 0.35,
       late: 0.1,
       glass: glasses,
@@ -146,14 +286,15 @@ export const overdue: FoeGlass = {
     mouth: {
       on: "head",
       looks: {
-        idle: mouth(6, 3),
-        windup: mouth(9, 6),
-        strike: mouth(12, 10),
+        idle: mouth(6, 2.6),
+        windup: mouth(8, 5),
+        strike: mouth(12, 9),
         rest: mouth(5, 4),
         "idle laden": [
           {
-            points: [2, -8, 16, -2, 30, -10, 26, 2, 14, 7, 4, 1],
-            colors: ["#ffffff"],
+            points: [1, -8, 15, -3, 30, -9, 26, 3, 14, 8, 4, 2],
+            colors: [PAPER_HIGH],
+            light: 1.3,
             outer: 3,
           },
         ],
@@ -164,10 +305,20 @@ export const overdue: FoeGlass = {
       at: [0, -42],
       glass: [
         {
-          points: [-30, -8, 4, 6, 36, -8, 26, 14, 4, 18, -22, 14],
+          points: [
+            -30, -8, 4, 4, 36, -8, 34, 10, 20, 18, 4, 11, -10, 19, -28, 11,
+          ],
           colors: [PAPER],
-          isSharp: true,
-          cut: (x) => (x < 4 ? 0 : 1),
+          light: 1.25,
+          outer: 5,
+          painted: { ...paper, round: 8 },
+        },
+        {
+          points: round(4, 10, 7),
+          colors: [GOLD],
+          light: 1.4,
+          outer: 3.4,
+          painted: gold,
         },
       ],
     },
@@ -176,11 +327,29 @@ export const overdue: FoeGlass = {
       at: [10, -26],
       glass: [
         {
-          points: [-8, -10, 18, -13, 44, -16, 46, 12, 18, 10, -8, 9],
-          colors: ["#b8a0ff"],
-          cut: (x) => (x < 20 ? 0 : 1),
+          points: round(52, -2, 12, 11),
+          colors: [FACE],
+          light: 1.2,
+          outer: 5,
+          painted: face,
         },
-        disc(52, -2, 11, 10, FACE, { light: 1.05 }),
+        {
+          points: [-10, -9, 16, -12, 42, -18, 48, -3, 45, 14, 18, 10, -9, 9],
+          colors: [GOWN],
+          light: 1.3,
+          outer: 5.5,
+          painted: {
+            ...gown,
+            round: 12,
+            strokes: [
+              line([39, -17, 43, -2, 40, 13], 3, {
+                width: [3],
+                paint: GOLD,
+                strength: 0.9,
+              }),
+            ],
+          },
+        },
       ],
     },
     bill: {
@@ -191,13 +360,29 @@ export const overdue: FoeGlass = {
       bends: [1.2, 1.5, 1.8, 1.6, 1.3],
       glass: [
         {
-          points: [0, -18, 58, -18, 53, -9, 61, 0, 53, 9, 58, 18, 0, 18],
-          colors: [PAPER, "#ffe2a0"],
+          points: [
+            0, -18, 30, -18, 58, -18, 53, -9, 61, 0, 53, 9, 58, 18, 30, 18, 0,
+            18,
+          ],
+          colors: [PAPER],
           isSharp: true,
-          light: 1.1,
-          cut: (x) => Math.floor(x / 26),
+          light: 1.4,
+          outer: 5,
+          painted: {
+            ...paper,
+            round: 8,
+            strokes: [
+              ...[12, 21, 30].map((x, i) =>
+                line([x, -11, x, 9 - i * 4], 3.2, {
+                  width: [3.2],
+                  paint: "#5a2a90",
+                }),
+              ),
+              // And its seal, so that nobody can say that it isn't real.
+              spot(round(44, 5, 6), "#c0509a"),
+            ],
+          },
         },
-        ...[12, 26, 40].map(line),
       ],
     },
   },
@@ -261,5 +446,6 @@ export const overdue: FoeGlass = {
       head: { turn: Math.sin(time * 0.05) * 0.04 - swat * 0.05 },
     }
   },
-  splinters: [LAVENDER, FACE, DEEP, PAPER, GOLD],
+  glow: { color: "#6a5ac8", floor: "#b8a0ff" },
+  splinters: [GOWN, FACE, HAIR, PAPER, GOLD],
 }

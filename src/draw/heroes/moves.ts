@@ -630,7 +630,9 @@ export const aimOf = (
   const { idle, running, rising, falling } = moves
   if (ending === "fallen") {
     if (endingSteps < FLUNG_STEPS) return aim("flung", 5, overshoot, hurt)
-    if (endingSteps < LYING_STEPS) return aim("lying", 24, thump, moves.fallen)
+    // One that is swept up afterwards goes on glowing, as it is quite well.
+    if (endingSteps < LYING_STEPS || run.gone === 0)
+      return aim("lying", 24, thump, moves.fallen)
     return aim("dark", DARK_STEPS, (part) => part, moves.fallen, {
       light: 0.32,
     })
