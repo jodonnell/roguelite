@@ -1,3 +1,4 @@
+import type { Foe } from "@/src/sim/foes/foe"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { TABLE_COST } from "@/src/sim/finds/tableForOne"
@@ -136,10 +137,21 @@ export const watch = (run: Run) => {
   /** Whether cards were looked at before this step: then finds are bought. */
   let hadCards = false
 
+  /** The copies that there were before this step: they have no gold on them. */
+  let copies: readonly Foe[] = []
+
   const watchGold = () => {
+    const isThere = ({ id }: Foe) =>
+      run.rooms[room].foes.some((foe) => foe.id === id)
+    const gone = copies.filter((copy) => !isThere(copy))
+    copies = run.rooms[run.at].foes.filter(({ isCopy }) => isCopy)
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
-      if (event.type === "foeFell")
+      const copy = gone.findIndex(
+        ({ kind }) => event.type === "foeFell" && kind === event.kind,
+      )
+      if (copy >= 0) gone.splice(copy, 1)
+      else if (event.type === "foeFell")
         gold += paid(run, room, kindOf(event.kind).gold)
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
