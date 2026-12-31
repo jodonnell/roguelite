@@ -70,6 +70,8 @@ Big pieces of work can go to a cloud VM of their own. Do small jobs, merging and
   for 75 minutes at most without a push. One can freeze: start another from what it had pushed, and tell the old one to stop.
 - **It never writes back.** A cloud session sends nothing to a session on this computer, also not in answer to a message, and
   asks the user nothing: that needs an approval each time. It pushes, and says the rest in its report and closing message.
+- **It runs nothing that waits for an approval,** as then it stands still until I come by. So it changes nothing inside `.git/`,
+  and leaves its temporary files where they are, each round in a new folder, instead of deleting them with `rm` and a wildcard.
 - **Whoever started it** checks its branch, merges the latest `main` into it, sees the tests at GitHub pass, and merges it.
   A cloud session never pushes to `main` or `deploy`.
 - `scripts/cloud-start.sh` gets Node and the packages ready there, and does nothing on this computer.
