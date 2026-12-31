@@ -24,7 +24,7 @@ const claw = cutGlass((cut) => {
       12, -12, 8, -34, 20, -48, 24, -34, 30, -32, 40, -44, 44, -26, 32, -8, 20,
       -4,
     ],
-    { colors: ["#ff7a54", "#f05a3c"], light: 1.15, isSoft: true, lead: 5 },
+    { colors: ["#ffb050", "#f08a34"], light: 1.15, isSoft: true, lead: 5 },
   )
 })
 const body = cutGlass((cut) => {
