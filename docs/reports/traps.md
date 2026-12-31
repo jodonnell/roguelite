@@ -54,11 +54,21 @@ other unhurt, and to the reward. Every door is in reach in each state that a tra
 - Traps are dimmer while they do nothing and there are foes, so that the foes are the brightest.
 - Trap rooms and treasures only go where the boss is still the farthest. A castle is laid out in about 2 ms that way, as before.
 
+## With champions, waves and pairs
+
+- Champions are met in trap rooms too, with at most four others. A trap hurts one at its trick, but neither throws it nor breaks that off.
+- The copies of Page One are worth nothing, whoever tears them. They came back as real pages when one left the room; now they stay copies.
+- A trap that hits one of a pair parts the two. A foe that is thrown up gives up its turn.
+- A room of waves is never a trap room.
+- The Proofreader doesn't take aim while a champion is at its trick or two foes are at something together. Over 24 fights each in its Study,
+  the expert bot lost 23 health as drawn and 19 with a champion, the decent one 20 and 26, and both won all of them. No pair came
+  together there in any.
+
 ## What is weak
 
 1. **All traps share one plain voice.** Wind-ups differ in pitch and in how they knock, but no strike sounds like its trap.
 2. In a dark room, the ledges in Mind the Pages are all much alike, and the way up isn't seen at once.
-3. The name of a room covers the panel of the choir for the first two seconds.
+3. The panel of the choir waits until the name of the room is gone, so the riddle is not there for the first three seconds.
 4. The Proofreader is easy to forget in a large fight, as it is at the edge of what is seen.
 5. The seam between two screens is seen in the great windows and the clock. claude/depth is to mend it.
 6. A trap's drawing was held against its box by eye, not by a test as with foes.
@@ -95,9 +105,12 @@ Each trap sends `{ type: "trap", trap, act }`, with the acts `windup`, `strike`,
 - **Rules:** `castle.ts` and `company.ts` (where trap rooms go, and how many foes they have), `color.ts` (a riddle brings back
   color), `finds/offers.ts` and `pickledBees.ts` (a trove has a bundle, and bees), `props.ts`, `hits.ts`, `room.ts`, `run.ts`,
   `events.ts`, `state.ts`, `doors.ts` and `rooms/template.ts`.
-- **`hero.ts`, `hurt.ts`, the stats of the heroes and `own.test.ts` are those of main.**
+- **`hero.ts`, the stats of the heroes and `own.test.ts` are those of main.**
 - **Drawing:** `view.ts`, `effects/traps.ts`, `effects/loot.ts`, `hud/map.ts` (the jaws), `things/props.ts` and
   `sparks/wrecks.ts` (the trove), and ten files in `glass/characters/`, with `library.ts` for what the rooms with books share.
+- **`hurt.ts` has one line more than main,** so that copies pay nothing. `stepFoes.ts` and `foe.ts` know what a copy is.
+- **`paperBridge.ts`:** its right hatch is two cells further left. It reached under the foot of a slope, where a hero could fall into stone.
+- **`roomName.ts`** tells whether it is shown.
 - **Sound:** `traps.ts` and its line in `play.ts`. A trove breaks as a chest does.
 - **The tester and the bot** know what traps pay and which panes they lay.
 - `AGENTS.md` says how to add a trap and a trap room.
