@@ -93,7 +93,12 @@ export type Scenery = Readonly<{
   step: () => void
   draw: (alpha: number) => void
 }>
-type Hung = Pick<Lesson, "x" | "y" | "keys"> & Readonly<{ wide: Wide }>
+type Hung = Pick<Lesson, "x" | "y" | "keys"> &
+  Readonly<{
+    wide: Wide
+    /** All of it may be smaller, where there is less room. */
+    scale?: number
+  }>
 
 type Shown = Lesson["keys"][number] | "plunge"
 
@@ -166,6 +171,7 @@ export const createWindow = (
   const view = new Container({
     x: hung.x * CELL,
     y: hung.y * CELL,
+    scale: hung.scale ?? 1,
     children: [dark, gold, scene, createPart(frame).view, sign, under],
   })
   let keys: ReturnType<typeof createKeys> | null = null

@@ -177,7 +177,8 @@ export const startRun = ({
     : buildCastle(keeper, almanac, {
         hasLodger,
         part,
-        isTrial: isNew,
+        // Further in, the entrance of the part is the place for that.
+        isTrial: isNew && part === 0,
         hasTraps: holds.includes("traps"),
         halls: { seen: seen?.halls, lately: lately?.halls },
       })
