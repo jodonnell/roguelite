@@ -5,7 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { eggTimer } from "@/src/sim/rooms/eggTimer"
 import { createFoe } from "@/src/sim/stepFoes"
 import { isInWall } from "@/test/tester/watch"
-import { play, runIn } from "../play"
+import { play, playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const timer = () => roomWith("sand", { 8: "1", 15: "o" }, 18)
@@ -69,5 +69,26 @@ describe("the sand", () => {
     })
     expect(isStuck).toBe(false)
     expect(lord.y).toBeCloseTo(ledgeOf(run, 1).y)
+  })
+
+  it.each([6, 26])("lifts no hero at its edge into the stone", (column) => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    const { grid } = run.rooms[run.at]
+    run.rooms[run.at].foes = []
+    strikeAt(run)
+    const floor = { x: column * CELL, y: ledgeOf(run, 1).y }
+    Object.assign(run.hero, floor, { vx: 0, vy: 0, isGrounded: true })
+    let isStuck = false
+    let { x } = run.hero
+    playUntil(run, () => {
+      // Nor does it jump aside.
+      expect(Math.abs(run.hero.x - x)).toBeLessThan(CELL / 6)
+      ;({ x } = run.hero)
+      isStuck ||= isInWall(run.hero, grid)
+      return isStuck || pieceOf(run).state === "done"
+    })
+    expect(isStuck).toBe(false)
+    expect(run.hero.y).toBeCloseTo(ledgeOf(run, 1).y)
   })
 })

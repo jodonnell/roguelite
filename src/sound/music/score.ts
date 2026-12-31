@@ -1,4 +1,5 @@
 import type { Screen } from "@/src/session/game"
+import { OPENING } from "@/src/session/opening"
 import type { Castle } from "@/src/sim/castle"
 import { foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
@@ -39,6 +40,11 @@ const despairOf = (lords: readonly Foe[]) => {
 /** The music for what is shown, or null for silence. */
 export const scoreOf = (screen: Screen): Score | null => {
   if (screen.name === "title") return { piece: "daybreak", feeling: 1 }
+  if (screen.name === "opening") {
+    // The first toll puts an end to it.
+    const isGood = screen.steps < OPENING.tolls[0]
+    return isGood ? { piece: "daybreak", feeling: 1 } : null
+  }
   if (screen.name !== "run") return { piece: "pages", feeling: 0 }
   const { at, castle, rooms, ending } = screen.run
   // The end of a run has a music of its own, in `moments.ts`.
@@ -46,6 +52,7 @@ export const scoreOf = (screen: Screen): Score | null => {
   const { foes: here, color } = rooms[at]
   const lords = here.filter((foe) => kindOf(foe).isBoss)
   if (lords.length > 0) return { piece: "boss", feeling: despairOf(lords) }
-  const isTreasure = templates[castle.rooms[at].template].kind === "treasure"
-  return { piece: isTreasure ? "treasure" : pieceOf(castle), feeling: color }
+  const { kind } = templates[castle.rooms[at].template]
+  const isCalm = kind === "treasure" || kind === "nook"
+  return { piece: isCalm ? "treasure" : pieceOf(castle), feeling: color }
 }

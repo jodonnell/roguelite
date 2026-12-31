@@ -1,5 +1,5 @@
 import { ellipse } from "../glass/shapes"
-import { coronet, DARK_GOLD, dress, GOLD } from "./dress"
+import { coronet, dress, gilded, GOLD } from "./dress"
 
 const GREEN = "#3fae80"
 const COLLAR = "#8a3ab8"
@@ -7,11 +7,11 @@ const COLLAR = "#8a3ab8"
 /** A count of old glass, with a high collar, and a crown for a stopper. */
 export const sloshpot = dress("sloshpot", {
   colors: {
-    "#4a9fd8": GREEN,
-    "#58b0e0": "#58c898",
-    "#2f5fa8": DARK_GOLD,
-    "#3a72c0": GOLD,
-    "#38408a": "#2a4a4a",
+    "#2f8ec4": GREEN,
+    "#b8f4f0": "#e8ffb0",
+    "#1c2a7a": "#0c3a5a",
+    "#2868b8": GOLD,
+    "#2a5aa0": "#2a6a6a",
   },
   parts: {
     collar: {
@@ -24,10 +24,10 @@ export const sloshpot = dress("sloshpot", {
             -30, -24, -58, -50, -66, -96, -46, -84, -30, -70, 30, -70, 46, -84,
             66, -96, 58, -50, 30, -24,
           ],
-          colors: [COLLAR, "#6a2a98"],
+          colors: [COLLAR],
           isSharp: true,
           outer: 6,
-          cut: (x) => Math.floor((x + 66) / 22),
+          painted: { deep: "#2c0c5a", high: "#f0a0ff", round: 14 },
         },
       ],
     },
@@ -41,7 +41,7 @@ export const sloshpot = dress("sloshpot", {
     },
     monocle: {
       on: "pot",
-      at: [32, -66],
+      at: [33, -61],
       glass: [
         {
           points: [
@@ -54,8 +54,9 @@ export const sloshpot = dress("sloshpot", {
           ],
           colors: [GOLD],
           isSharp: true,
-          light: 1.4,
+          light: 1.3,
           outer: 2.6,
+          painted: gilded(),
         },
       ],
     },
@@ -74,5 +75,6 @@ export const sloshpot = dress("sloshpot", {
     },
   },
   fits: 0.84,
+  glow: { color: "#2a9a7a", floor: "#ffe08a" },
   splinters: [GREEN, "#8a4ff0", GOLD, COLLAR, "#fff0d0"],
 })

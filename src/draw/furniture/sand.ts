@@ -23,7 +23,7 @@ const heap = (wide: number, high: number, seed: number): Glass => [
     points: box(-wide / 2, -high, wide, high),
     colors: SAND,
     isSharp: true,
-    light: 0.6,
+    light: 0.36,
     outer: 5,
     inner: 2.6,
     cut: shards(74, seed),
