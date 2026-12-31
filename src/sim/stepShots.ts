@@ -3,6 +3,7 @@ import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
+import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 
@@ -11,6 +12,9 @@ const SEEK_WITHIN = 620
 const SEEK_TURN = 0.14
 /** After this many steps a firefly goes out. */
 const FRIENDLY_STEPS = 70
+
+/** What a splash takes, as a part of what the shot does. */
+const SPLASH_PART = 0.5
 
 const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
 
@@ -21,11 +25,20 @@ export const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
+/** A ladle has room for whatever can be cut, and even for burning wax. */
+const canScoop = (run: Run, { look }: Shot) =>
+  run.stats.ladleful > 0 &&
+  !isLadleFull(run) &&
+  (look === "puddle" || !UNCUT.includes(look))
+
 /** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
-    const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
-    if (!isSafe && overlaps(box, boxOf(shot))) burst(run, shot)
+    if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
+    if (canScoop(run, shot)) {
+      run.shots = run.shots.filter((other) => other !== shot)
+      fillLadle(run, run.stats.ladleful)
+    } else if (!UNCUT.includes(shot.look)) burst(run, shot)
   }
 }
 
@@ -33,6 +46,13 @@ const isInWall = (run: Run, { x, y, height }: Shot) => {
   const { grid } = run.rooms[run.at]
   const row = Math.floor((y - height / 2) / CELL)
   return cellAt(grid, Math.floor(x / CELL), row) === "solid"
+}
+
+/** Whether it has left by a door, and won't fall back in as from the ceiling. */
+const isGone = (run: Run, shot: Shot) => {
+  const { grid } = run.rooms[run.at]
+  const { left, right, top } = boxOf(shot)
+  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
 }
 
 /** Turns a shot a little towards the nearest foe that isn't behind it. */
@@ -52,14 +72,29 @@ const seekFoe = (run: Run, shot: Shot) => {
   shot.vy += ((way.y / way.distance) * speed - shot.vy) * SEEK_TURN
 }
 
+/** Hits those who stand around the foe that a shot has hit. */
+const splash = (run: Run, shot: Shot, hit: Foe) => {
+  const around = shot.splash
+  if (!around) return
+  const { x, y } = hit
+  for (const foe of run.rooms[run.at].foes) {
+    const away = Math.hypot(foe.x - x, foe.y - y)
+    if (foe === hit || away > around) continue
+    const direction = foe.x < x ? -1 : 1
+    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction, "shot")
+  }
+}
+
 /** Tells whether it hit something. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
   const foe = foes.find((one) =>
     boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
   )
-  if (foe) hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, "shot")
-  return !!foe
+  if (!foe) return false
+  hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, "shot")
+  splash(run, shot, foe)
+  return true
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
   overlaps(boxOf(run.hero), boxOf(shot)) &&
@@ -79,7 +114,9 @@ export const stepShots = (run: Run) => {
     // A knack may have turned it back, or put it out already.
     if (shot.isFriendly !== wasFriendly || !run.shots.includes(shot)) continue
     if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
+    else if (!shot.isFriendly && isGone(run, shot)) {
+      run.shots = run.shots.filter((other) => other !== shot)
+    } else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }

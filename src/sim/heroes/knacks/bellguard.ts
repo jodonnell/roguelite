@@ -5,7 +5,7 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
-import { hitProp } from "@/src/sim/strike"
+import { hitProp } from "@/src/sim/hits"
 import type { Blow, Harm, Knack } from "./knack"
 
 /*

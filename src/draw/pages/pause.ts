@@ -36,6 +36,7 @@ const deedsOf = ({ stats, heir }: Run): [Deed, string][] => [
   ["attack", "Attack"],
   ["plunge", "Plunge, in the air"],
   ["drop", "Drop through a floor"],
+  ["take", "Take a weapon"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
   ...spellOf(heroes[heir.hero].knack, stats.fireflies),
 ]

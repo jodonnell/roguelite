@@ -16,4 +16,9 @@ export const bellguard: HeroKind = {
     recovery: 9,
     speed: 9.5,
   },
+  weapon: {
+    name: "Old Sword",
+    blurb: "It has served three bellguards. Long, quick and honest.",
+  },
+  hand: { strength: 1, tempo: 1, arm: 1 },
 }
