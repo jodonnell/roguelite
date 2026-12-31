@@ -46,6 +46,9 @@ function* paintElsewhere(glass: Glass): Pieces<Painting> {
   return painting
 }
 
+/** So many pixels are large. */
+const LARGE = 200_000
+
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
@@ -65,7 +68,9 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
       alphaMode: "premultiplied-alpha",
       autoGenerateMipmaps: true,
     })
-    renderer?.texture.initSource(source)
+    const isFlash = resource === pixels.flash
+    // Large things hardly ever glare, and then they are sent soon enough.
+    if (!isFlash || width * height < LARGE) renderer?.texture.initSource(source)
     textures.push(new Texture({ source, orig }))
     yield
   }

@@ -195,6 +195,7 @@ export const createPausePage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen }) {
       if (screen.name !== "run") return
       surface.glow()?.darken()

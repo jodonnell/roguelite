@@ -454,6 +454,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ legacy }) {
       isLit = false
       levels = { ...legacy.levels }

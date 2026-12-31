@@ -143,6 +143,7 @@ export const createBindingsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter: () => surface.glow()?.darken(),
     draw(_, { seconds, shown }) {
       const { binding, isListening, note } = menu

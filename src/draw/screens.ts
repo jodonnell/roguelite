@@ -34,6 +34,12 @@ type PageName =
 /** What is behind these is still seen. */
 const PANELS: readonly PageName[] = ["pause", "cards", "options", "bindings"]
 
+/** These come up in the middle of a run, and at once. */
+const AT_HAND: readonly PageName[] = ["pause", "cards"]
+/** Whether nothing but those can be next. */
+const isInRun = (screen: Screen) =>
+  screen.name === "run" && !screen.isPaused && !screen.run.ending
+
 const pageOf = (screen: Screen): PageName | null => {
   if (screen.name !== "run") return screen.name
   if (screen.isPaused) return "pause"
@@ -128,6 +134,11 @@ export const createScreens = (hands: Hands): Screens => {
         else shown.set(page, now)
         if (now >= 1 && !panels.has(page)) isCovering = true
         if (now > 0) page.draw(game, { seconds, shown: now })
+      }
+      const rests = isInRun(game.screen)
+      for (const [name, page] of Object.entries(pages)) {
+        const isAtHand = AT_HAND.includes(name as PageName)
+        page.rest(rests && !isAtHand && !shown.has(page))
       }
     },
   }
