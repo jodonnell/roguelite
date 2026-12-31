@@ -26,7 +26,7 @@ shows all of it.
 - **His own stone turns by holding V now,** as holding the attack is for the blows. With a found weapon it is as it was.
 - **He jumps nearly as high as the others.** Lower, and he can't get up 3 cells at his speed, or over the tollcrab. What is low is all
   the rest: he falls faster and steers less in the air.
-- **One room is changed:** a ledge of `cellarBend.ts` is a cell wider, as nobody at 6.8 could get up there.
+- **Two rooms are changed:** a ledge of `cellarBend.ts` and one of `porch.ts` are a cell wider, as nobody at 6.8 could get up there.
 - **180 health and not 200,** as with 200 he won far too often.
 - His plunge does 20 and not 28, for the same reason.
 - After a heave he rests twice as long as he did.
@@ -45,6 +45,8 @@ Castles won by the bots of a decent player, on this branch:
 | Magpie        | 1 of 16      | 2 of 10       |
 | Foxglove      | 0 of 16      | 0 of 10       |
 
+This was before the gear and the new foes came into `main`. With them, for 600 gold, he won 3 of 18, and the Bellguard 1 of 19.
+
 So he is no longer far ahead for little gold. For much gold he may still be, but ten castles are few. The others are as in `main`,
 without their new styles, so all five should be played against each other once those are merged. The Eiderdowager is his easiest boss.
 
@@ -56,6 +58,7 @@ The bots hold the stone back and roll. They don't use flour yet, so a person get
 - `poise` in `stats.ts`, for every hero: up to how much a hit doesn't stop it.
 - A found spell is earned by the time that a blow really takes, and not by that of the weapon. Else taps would fill it at once.
 - The coach counted any "knack" event as the use of the knack. Now it has to be on its key.
+- `test/sim/rooms/tries.ts`, new in `main`, takes the stats of whoever tries, and no longer one slow hero for all.
 - `npm run balance heroes miller` plays one hero alone.
 - `feel.test.ts` and `own.test.ts` changed for the Miller alone.
 
@@ -65,7 +68,8 @@ The bots hold the stone back and roll. They don't use flour yet, so a person get
   `ownDash` name it. `style.ts` says when each part is called. A blow with other numbers than the weapon's is begun with
   `startBlow(now, {...})`. Whoever asks for the numbers of a blow reads `blowStats(hero, stats)`, and not `stats`.
 - **At "A hero":** what its buttons do is told in `attack` and `dash`, for the pause page and the coach.
-- **At "A room":** every hero has to get through, also one that runs at 6.8 and jumps at 20.7. `movers.ts` in `test/sim/` has them all.
+- **At "A room":** every hero has to get through, also one that runs at 6.8 and jumps at 20.7. `test/sim/movers.ts` finds out who has the hardest
+  time, and the tests of the rooms try each of those.
 - **At "A foe":** what is to be jumped over has to be cleared by the Miller, too.
 - **At "Tests":** a bot plays a style by its plans in `test/bot/plan.ts`. A tap is `attackFor: 1`.
 
