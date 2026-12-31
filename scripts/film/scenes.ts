@@ -442,8 +442,8 @@ const belowStairs: Readonly<Record<string, () => Scene>> = {
       // It lets itself be drawn, and strikes just before it is there.
       press: (_, run) => {
         const [stove] = run.rooms[run.at].foes
-        const isThere = !!stove && stove.x - run.hero.x < 2.4 * CELL
-        return { attack: isThere && run.step % 24 < 3 }
+        const isThere = !!stove && stove.x - run.hero.x < 2.5 * CELL
+        return { attack: isThere && run.step % 6 < 3 }
       },
       steps: 220,
       skips: 40,
@@ -455,11 +455,11 @@ const belowStairs: Readonly<Record<string, () => Scene>> = {
         alone(run)
         awake(run)
         put(run, "sloshpot", { away: -5, health: 20 })
-        put(run, "biter", { away: 3, health: 40 }).dazedSteps = 200
-        put(run, "inglecrook", { away: 8, health: 44 })
+        put(run, "inglecrook", { away: 6, health: 44 })
+        run.hero.safeSteps = 600
       },
-      press: (at) => ({ left: at > 60 && at < 85, jump: at > 82 && at < 92 }),
-      steps: 250,
+      press: (at) => ({ left: at > 60 && at < 75, jump: at > 82 && at < 92 }),
+      steps: 330,
       skips: 70,
     }),
   "egg-led": () =>
