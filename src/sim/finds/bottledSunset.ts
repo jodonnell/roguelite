@@ -29,7 +29,7 @@ export const bottledSunset: Find = {
   name: "A Bottled Sunset",
   line: "Best drunk by evening. It says so, faintly, in orange.",
   does: "Bottles the light of a room you win. In the next it bursts on every foe, and until the sun is down, all who fall pay double.",
-  about: "wins",
+  theme: "fire",
   on: {
     foeFell(run, { x, y, kind, rank }) {
       if (isGolden(run) && rank !== "copy") {

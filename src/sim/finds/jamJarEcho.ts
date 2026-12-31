@@ -28,7 +28,7 @@ export const jamJarEcho: Find = {
   name: "Echo in a Jam Jar",
   line: "It repeats everything, everything, all at once.",
   does: "Half of every blow is kept in the jar. Use your knack, and all of it comes out again at once, on everybody around you.",
-  about: "knack",
+  theme: "spells",
   on: {
     foeHit(run, { damage }, isOwn) {
       if (!isOwn) return

@@ -21,7 +21,7 @@ export const lastCandleEnd: Find = {
   name: "The Last Candle-End",
   line: "It lights the next one, which lights the next one.",
   does: `Each foe that falls lights a cold flame around you, up to ${MOST_FLAMES}. They burn all who come near. A wound blows them out.`,
-  about: "unhurt",
+  theme: "thorns",
   on: {
     foeFell(run, { x, y, rank }) {
       const flames = tallyOf(run, "lastCandleEnd")

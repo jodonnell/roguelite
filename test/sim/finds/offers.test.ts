@@ -156,18 +156,32 @@ describe("three cards", () => {
     expect(run.finds.bundles).toHaveLength(0)
   })
 
-  it("are about three different things, so that there is a choice", () => {
+  it("go in three directions, so that there is a choice", () => {
     for (let seed = 1; seed <= 40; seed += 1) {
       const run = atChest(seed)
-      const about = openBundle(run).cards.map((name) => findOf(name).about)
-      expect(new Set(about).size).toBe(3)
+      const themes = openBundle(run).cards.map((name) => findOf(name).theme)
+      expect(new Set(themes).size).toBe(3)
     }
+  })
+
+  it("have one among them that goes along with what the hero has", () => {
+    const places = new Set<number>()
+    for (let seed = 1; seed <= 40; seed += 1) {
+      const run = atChest(seed)
+      run.finds.has = ["pickledBees"]
+      const { cards } = openBundle(run)
+      const theme = findOf("pickledBees").theme
+      const at = cards.findIndex((name) => findOf(name).theme === theme)
+      expect(at).toBeGreaterThanOrEqual(0)
+      places.add(at)
+    }
+    expect(places.size).toBe(3)
   })
 
   it("are still three if only finds are left that are alike", () => {
     const run = atChest()
-    const jars = findNames.filter((name) => findOf(name).about === "jars")
-    const others = jars.slice(0, 3)
+    const alike = findNames.filter((name) => findOf(name).theme === "fire")
+    const others = alike.slice(0, 3)
     run.finds.has = findNames.filter((name) => !others.includes(name))
     expect(openBundle(run).cards.toSorted()).toEqual(others.toSorted())
   })

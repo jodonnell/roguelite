@@ -37,7 +37,7 @@ export const leftBehindShadow: Find = {
   name: "The Left-Behind Shadow",
   line: "It was always a step slow. Now it makes the best of that.",
   does: "A dash leaves your shadow behind. Foes go for it instead of you, until it strikes all around.",
-  about: "dashes",
+  theme: "helpers",
   on: {
     dash(run) {
       putThing(run, {

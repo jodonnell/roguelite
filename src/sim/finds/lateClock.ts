@@ -22,7 +22,7 @@ export const lateClock: Find = {
   name: "The Clock That Runs Late",
   line: "It is very sorry, and your wound will be with you shortly.",
   does: "A wound comes six seconds late. Fell a foe before that, and it never comes. It can put off one at a time, but never your last.",
-  about: "wounds",
+  theme: "thorns",
   on: {
     heroHurt(run, { damage }) {
       if (run.ending || hasRisen(run) || tallyOf(run, "lateClock") > 0) return

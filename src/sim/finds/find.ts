@@ -2,26 +2,7 @@ import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import type { FindName } from "./index"
-
-/**
- * What one does to get something out of a find. Of the cards that are offered, no
- * two are about the same.
- */
-type About =
-  | "blows"
-  | "cakes"
-  | "dashes"
-  | "falls"
-  | "gold"
-  | "jars"
-  | "knack"
-  | "luck"
-  | "plunges"
-  | "shots"
-  | "spells"
-  | "unhurt"
-  | "wins"
-  | "wounds"
+import type { Theme } from "./themes"
 
 type Heard<Type extends GameEvent["type"]> = GameEvent & { type: Type }
 
@@ -35,7 +16,8 @@ export type Find = Readonly<{
   line: string
   /** What it does, in plain words. If it has a price, that is in here too. */
   does: string
-  about: About
+  /** The direction that it takes a run into, together with others. */
+  theme: Theme
   /** Does something once, when it is found. */
   found?: (run: Run) => void
   /** Does something when this happens. `isOwn` says that no find did it. */

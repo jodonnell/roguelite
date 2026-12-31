@@ -19,7 +19,7 @@ export const jestersApplause: Find = {
   name: "Applause for a Jester",
   line: "Kept in a tin since his last joke, which was not his best.",
   does: "When a foe falls, the others stop, clap and throw coins at you. The very heavy ones don't.",
-  about: "falls",
+  theme: "spells",
   on: {
     foeFell(run, { x, y, rank }) {
       for (const foe of foesNear(run, { x, y }, SEES)) {

@@ -25,7 +25,7 @@ export const pottersApology: Find = {
   name: "The Potter's Apology",
   line: "“Sorry about the last one”, it says, and there it is again.",
   does: "Every foe that falls leaves a jar. Hit any jar, and it flies off and smashes on the next foe.",
-  about: "jars",
+  theme: "fire",
   on: {
     foeFell(run, { x, y, rank }) {
       const room = run.rooms[run.at]

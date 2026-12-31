@@ -48,7 +48,7 @@ export const cometOnALeash: Find = {
   name: "A Comet on a Leash",
   line: "It has seen a lamp-post, and would like to see it again.",
   does: "A small comet runs round you and singes foes. Dash, and it tears loose, through everybody ahead, and comes back.",
-  about: "dashes",
+  theme: "fire",
   on: {
     dash(run, { direction }) {
       const comet = run.finds.things.find(

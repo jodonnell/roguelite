@@ -41,7 +41,7 @@ export const dragonsLeftovers: Find = {
   name: "The Dragon's Leftovers",
   line: "Wrapped in a napkin that says “not for the cat”.",
   does: `Eat a honey cake, and your next ${BREATHS} swings breathe fire far ahead. Every third jar has a cake in it now.`,
-  about: "cakes",
+  theme: "fire",
   on: {
     cake(run) {
       const breaths = tallyOf(run, "dragonsLeftovers") + BREATHS

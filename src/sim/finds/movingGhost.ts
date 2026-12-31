@@ -48,7 +48,7 @@ export const movingGhost: Find = {
   name: "A Ghost in the Removal Trade",
   line: "Nobody told him that the family has moved. Nor that he has.",
   does: "Strike any furniture, or break a jar or a chest, and a ghost throws three chairs at your foes.",
-  about: "jars",
+  theme: "helpers",
   on: {
     knock(run, { isHit }) {
       if (isHit) haunt(run)

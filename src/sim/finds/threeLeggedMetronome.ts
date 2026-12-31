@@ -34,7 +34,7 @@ export const threeLeggedMetronome: Find = {
   name: "The Three-Legged Metronome",
   line: "Tick, tock, and then something it won't discuss.",
   does: "It ticks while there are foes. A blow that lands on the tick hits much more than twice as hard.",
-  about: "blows",
+  theme: "crits",
   step(run) {
     if (run.rooms[run.at].foes.length === 0) return
     // It counts to there and back.

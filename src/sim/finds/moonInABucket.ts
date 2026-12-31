@@ -45,7 +45,7 @@ export const moonInABucket: Find = {
   name: "A Moon in a Bucket",
   line: "It was in the well. The well is much too heavy now.",
   does: "Whoever you hit floats up, and can do nothing there. Then it comes down hard, also on those beneath. Not the heavy ones.",
-  about: "blows",
+  theme: "crits",
   on: {
     foeHit(run, { foe: id }, isOwn) {
       const foe = foeOf(run, id)

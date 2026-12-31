@@ -39,7 +39,7 @@ export const quarrelsomeKettle: Find = {
   name: "The Quarrelsome Kettle",
   line: "It boils over at the least thing. You need only run past it.",
   does: "A dash leaves a cloud of steam. It scalds foes, and throws you much higher if you jump in it.",
-  about: "dashes",
+  theme: "fire",
   on: {
     dash(run) {
       tell(run, "quarrelsomeKettle", heroMiddle(run), 0)

@@ -3,7 +3,7 @@ import { isWon } from "@/src/sim/room"
 import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
 import { scatterGold } from "@/src/sim/loot"
-import { pick } from "@/src/sim/random"
+import { draw, pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
@@ -40,24 +40,39 @@ export const priceOf = ({ finds: { seller } }: Run): number =>
 export const hasSoldOut = ({ sold }: Seller) => sold >= PRICES.length
 
 /**
- * Finds that the hero neither has nor could buy already. As long as there are others,
- * no two are about the same, so that there is something to choose.
+ * Finds that the hero neither has nor could buy already. One of them goes along with
+ * what the hero has, if there is such a one. As long as there are others, no two go
+ * in the same direction, so that there is something to choose.
  */
 const drawCards = (run: Run): FindName[] => {
   const { has, seller } = run.finds
+  const themesOf = (names: readonly FindName[]) =>
+    names.map((name) => findOf(name).theme)
   const cards: FindName[] = []
   const left = () =>
     findNames.filter(
-      (name) =>
-        !has.includes(name) &&
-        !seller?.stock.includes(name) &&
-        !cards.includes(name),
+      (name) => ![...has, ...(seller?.stock ?? []), ...cards].includes(name),
     )
-  const isNew = (name: FindName) =>
-    cards.every((other) => findOf(other).about !== findOf(name).about)
+  const among = (fits: (name: FindName) => boolean) => {
+    const fitting = left().filter(fits)
+    return fitting.length > 0 ? fitting : left()
+  }
+  const mine = themesOf(has)
+  cards.push(
+    pick(
+      run,
+      among((name) => mine.includes(findOf(name).theme)),
+    ),
+  )
   while (cards.length < CARDS && left().length > 0) {
-    const others = left().filter(isNew)
-    cards.push(pick(run, others.length > 0 ? others : left()))
+    const taken = themesOf(cards)
+    const card = pick(
+      run,
+      among((name) => !taken.includes(findOf(name).theme)),
+    )
+    // The one that goes along with the others isn't always the first.
+    if (draw(run, 2) === 0) cards.push(card)
+    else cards.unshift(card)
   }
   return cards
 }

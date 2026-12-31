@@ -20,7 +20,7 @@ export const librariansShush: Find = {
   name: "The Librarian's Shush",
   line: "Taken from the reading room, where it had been since before the books.",
   does: "Cast a found spell, and all foes keep quite still for two seconds, and their shots drop. It brings a spell if you have none.",
-  about: "spells",
+  theme: "spells",
   found(run) {
     if (run.spell || run.unread.length === 0) return
     const name = pick(run, run.unread)

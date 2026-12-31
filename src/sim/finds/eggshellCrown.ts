@@ -36,7 +36,7 @@ export const eggshellCrown: Find = {
   name: "The Eggshell Crown",
   line: "Everybody bows. Whatever you do, don't bow back.",
   does: "While it is whole, you hit twice as hard. A wound breaks it, hurts twice as much, and shells fly. Win a room to mend it.",
-  about: "unhurt",
+  theme: "crits",
   step(run) {
     if (isWhole(run)) run.finds.force *= FORCE
   },

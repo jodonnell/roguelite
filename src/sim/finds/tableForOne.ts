@@ -43,7 +43,7 @@ export const tableForOne: Find = {
   name: "A Table for One",
   line: "It lays itself, and adds itself to the bill.",
   does: `Every room you win serves a cake for ${TABLE_COST} gold. Eat one with all your health, and you grow large: twice as strong, and the floor shakes.`,
-  about: "cakes",
+  theme: "thorns",
   on: {
     foeFell(run, { x, y }) {
       if (!hasJustWon(run) || run.gold < TABLE_COST) return
