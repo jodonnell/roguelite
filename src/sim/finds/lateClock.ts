@@ -30,6 +30,8 @@ export const lateClock: Find = {
   on: {
     heroHurt(run, { damage }) {
       if (run.ending || hasRisen(run) || tallyOf(run, "lateClock") > 0) return
+      // Honey may have taken all of it.
+      if (damage === 0) return
       const { hero, stats } = run
       hero.health = Math.min(stats.health, hero.health + damage)
       setTally(run, "lateClock", damage)

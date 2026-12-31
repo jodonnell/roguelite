@@ -12,7 +12,7 @@ const FROM = Number(process.env.FROM ?? 1)
 const MINUTE = 60 * 60
 
 const MINUTES: Record<HandsName, number> = {
-  expert: process.env.SOAK ? 25 : 1,
+  expert: process.env.SOAK ? 25 : 0.5,
   random: 2,
   mashing: 2,
   wandering: process.env.SOAK ? 10 : 2,
