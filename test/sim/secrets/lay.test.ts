@@ -1,0 +1,156 @@
+import { describe, expect, it } from "vitest"
+import { secrets } from "@/src/sim/secrets"
+import { SECRETS } from "@/src/sim/secrets/lay"
+import { SECRET_NAMES } from "@/src/sim/secrets/names"
+import {
+  countPanes,
+  isWhole,
+  PANES_EACH,
+  type Panes,
+} from "@/src/sim/secrets/window"
+import { FAMILY_STEPS } from "@/src/sim/secrets/family"
+import { createFoe } from "@/src/sim/stepFoes"
+import { hurtHero } from "@/src/sim/hurt"
+import { newRun, play, playUntil } from "../play"
+import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
+import { solve } from "@/src/sim/secrets/secret"
+
+const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
+
+describe("the secrets of a castle", () => {
+  it("are of other kinds, and in rooms of their own", () => {
+    for (const seed of SEEDS) {
+      const { castle, secrets: hidden } = newRun({ seed })
+      const { laid } = hidden
+      expect(laid.length).toBeGreaterThanOrEqual(SECRETS - 2)
+      expect(new Set(laid.map(({ kind }) => kind)).size).toBe(laid.length)
+      const rooms = laid.flatMap(({ room, sign, way }) => [
+        room,
+        ...(sign ? [sign.room] : []),
+        ...(way ? [way.to] : []),
+      ])
+      expect(new Set(rooms).size).toBe(rooms.length)
+      expect(rooms).not.toContain(castle.boss)
+    }
+  })
+
+  it("are all there now and then", () => {
+    const kinds = new Set(
+      Array.from({ length: 150 }, (_, seed) => newRun({ seed })).flatMap(
+        (run) => run.secrets.laid.map(({ kind }) => kind),
+      ),
+    )
+    expect([...kinds].sort()).toEqual([...SECRET_NAMES].sort())
+  })
+
+  it("are the same for the same seed, and leave the rest as it is", () => {
+    const [one, other] = [1, 2].map(() => newRun({ seed: 3 }))
+    expect(one.secrets).toEqual(other.secrets)
+    const without = newRun({ seed: 3, panes: allBut("inTurn") })
+    expect(without.random).toBe(one.random)
+    expect(without.rooms.map(({ stands }) => stands).slice(0, 5)).toEqual(
+      one.rooms.map(({ stands }) => stands).slice(0, 5),
+    )
+  })
+
+  it("are first those whose panes are still missing", () => {
+    for (const seed of SEEDS) {
+      const { laid } = newRun({ seed, panes: allBut("inTurn") }).secrets
+      if (laid.some(({ kind }) => kind === "inTurn"))
+        expect(laid[0].kind).toBe("inTurn")
+    }
+  })
+
+  it("are never needed: no way on is walled up for them", () => {
+    for (const seed of SEEDS) {
+      const { castle } = newRun({ seed })
+      const seen = new Set([castle.start])
+      for (const room of seen) {
+        for (const { to } of castle.rooms[room].exits) seen.add(to)
+      }
+      expect(seen.has(castle.boss)).toBe(true)
+    }
+  })
+
+  it.each(SECRET_NAMES)("say how one could know of %s", (name) => {
+    expect(secrets[name].sign.length).toBeGreaterThan(20)
+    expect(secrets[name].answer.length).toBeGreaterThan(20)
+  })
+})
+
+describe("a pane of the great window", () => {
+  const take = (panes: Panes) => {
+    const { run, laid } = castleWith("mothShelf")
+    run.panes = panes
+    goTo(run, laid.room)
+    solve(run, laid)
+    const keepsake = keepsakeOf(run, laid)
+    const events = playUntil(run, () => {
+      const { hero } = run
+      standAt(run, keepsake.x, keepsake.y + hero.height / 2)
+      return keepsake.state === "taken"
+    })
+    return { run, events, part: partOf(run, laid) }
+  }
+  const whatsIn = (events: ReturnType<typeof take>["events"]) =>
+    events.flatMap((event) => (event.type === "secret" ? [event.what] : []))
+
+  it("is there from then on", () => {
+    const { run, events } = take({})
+    expect(run.panes).toEqual({ mothShelf: 1 })
+    expect(whatsIn(events)).toContain("pane")
+  })
+
+  it("is gold when the family has it already", () => {
+    const { run, events } = take({ mothShelf: PANES_EACH })
+    expect(countPanes(run.panes)).toBe(PANES_EACH)
+    expect(whatsIn(events)).toContain("again")
+    const isGold = () => run.gold > 0 || run.rooms[run.at].loot.length > 0
+    expect(isGold()).toBe(true)
+  })
+
+  it("may be the last one", () => {
+    const { run, events } = take({ ...allBut("mothShelf"), mothShelf: 1 })
+    expect(isWhole(run.panes)).toBe(true)
+    expect(whatsIn(events)).toContain("whole")
+  })
+})
+
+describe("the family", () => {
+  const fall = (panes: Panes) => {
+    const run = newRun({ panes })
+    const { hero } = run
+    const foe = createFoe("omnibus", 500, hero.x + 300, hero.y)
+    foe.health = 1000
+    run.rooms[run.at].foes = [foe]
+    hero.safeSteps = 0
+    hero.health = 1
+    hurtHero(run, 50, hero.x + 10)
+    return { run, foe }
+  }
+
+  it("doesn't come before the window is whole", () => {
+    const { run } = fall(allBut("inTurn"))
+    play(run, {}, 60)
+    expect(run.ending).toBe("fallen")
+  })
+
+  it("comes when an heir falls, and strikes the foes", () => {
+    const { run, foe } = fall(allBut(null))
+    play(run, {}, 60)
+    expect(run.ending).toBeNull()
+    expect(run.hero.health).toBeGreaterThan(1)
+    play(run, {}, FAMILY_STEPS)
+    expect(foe.health).toBeLessThan(1000)
+  })
+
+  it("comes only once", () => {
+    const { run } = fall(allBut(null))
+    play(run, {}, FAMILY_STEPS + 60)
+    run.hero.safeSteps = 0
+    run.hero.health = 1
+    hurtHero(run, 50, run.hero.x + 10)
+    play(run, {}, 60)
+    expect(run.ending).toBe("fallen")
+  })
+})

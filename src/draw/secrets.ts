@@ -1,0 +1,298 @@
+import { Container } from "pixi.js"
+import { RELATIVES, strikesAt } from "@/src/sim/secrets/family"
+import type { GameEvent } from "@/src/sim/events"
+import { heroes, type HeroName } from "@/src/sim/heroes"
+import { wayOfKey } from "@/src/sim/secrets/key"
+import {
+  ALL_PANES,
+  CHAPTERS,
+  countPanes,
+  isWhole,
+} from "@/src/sim/secrets/window"
+import type { Run } from "@/src/sim/state"
+import { mix, placeOf } from "./between"
+import { createHalo } from "./glass/halo"
+import { createPart, preloadGlass } from "./glass/part"
+import { drawHero } from "./hero"
+import { easeOut } from "./pose"
+import { pictures } from "./secrets/chapters"
+import { keyGlasses } from "./secrets/keys"
+import { opalTint } from "./secrets/opal"
+import { createRose, placeInRose, roseGlasses } from "./secrets/rose"
+import type { Corner } from "./hud/clear"
+import { STAGE_WIDTH } from "./stage"
+import { words } from "./words"
+
+/** The key that comes along: behind the hero, and drawn to where its door is. */
+const createKey = () => {
+  const view = new Container({ visible: false })
+  let shown: number | null = null
+  let turn = 0
+  const at = { x: 0, y: 0, wasX: 0, wasY: 0 }
+
+  const show = (run: Run, key: number) => {
+    shown = key
+    for (const old of view.removeChildren()) old.destroy({ children: true })
+    const { answer } = run.secrets.laid[key]
+    const glass = keyGlasses[answer % keyGlasses.length]
+    const halo = createHalo(glass, 40)
+    halo.blendMode = "add"
+    halo.alpha = 0.3
+    view.addChild(halo, createPart(glass).view)
+    at.x = at.wasX = run.hero.x
+    at.y = at.wasY = run.hero.y - run.hero.height
+  }
+
+  return {
+    view,
+    step(run: Run) {
+      const { key } = run.secrets
+      if (key === null) {
+        shown = null
+        return
+      }
+      if (shown !== key) show(run, key)
+      const { hero, step, events } = run
+      const way = wayOfKey(run) ?? { x: 0, y: 0 }
+      at.wasX = at.x
+      at.wasY = at.y
+      const goalX = hero.x - hero.facing * 62 + way.x * 46
+      const goalY =
+        hero.y - hero.height - 74 + way.y * 40 + Math.sin(step / 21) * 7
+      const isElsewhere = events.some(({ type }) => type === "room")
+      const by = isElsewhere ? 1 : 0.11
+      at.x += (goalX - at.x) * by
+      at.y += (goalY - at.y) * by
+      if (isElsewhere) Object.assign(at, { wasX: at.x, wasY: at.y })
+      // Its bit points to where it wants to go, by the shorter way round.
+      const wanted = Math.atan2(way.y, way.x) - Math.PI / 2
+      const off = Math.atan2(Math.sin(wanted - turn), Math.cos(wanted - turn))
+      turn += off * 0.09
+    },
+    draw(run: Run, alpha: number) {
+      view.visible = shown !== null
+      if (!view.visible) return
+      const { x, y } = placeOf(at, alpha)
+      const time = run.step + alpha
+      // Every now and then it tugs.
+      const tug = Math.max(0, Math.sin(time / 19)) ** 6 * 12
+      view.position.set(x - Math.sin(turn) * tug, y + Math.cos(turn) * tug)
+      view.rotation = turn + Math.sin(time / 27) * 0.05
+      view.scale.set(0.82)
+      view.children[0].tint = opalTint(time)
+    },
+  }
+}
+
+/** They come out of the window so many steps before they strike, and then run on. */
+const LEAPS = 26
+const RUNS = 46
+const RUN_SPEED = 25
+const WINDOW_HIGH = 330
+const WINDOW_SIZE = 0.72
+
+/** All who went before, on their way through the room. */
+const createFamily = () => {
+  const view = new Container({ visible: false })
+  let from: Readonly<{ x: number; y: number }> | null = null
+  let relatives: Container[] = []
+  let rose: ReturnType<typeof createRose> | null = null
+
+  const come = ({ hero }: Run) => {
+    from = { x: hero.x, y: hero.y }
+    for (const old of view.removeChildren()) old.destroy({ children: true })
+    const names = Object.keys(heroes) as HeroName[]
+    rose = createRose()
+    rose.view.position.set(hero.x, hero.y - WINDOW_HIGH)
+    relatives = Array.from({ length: RELATIVES }, (_, i) =>
+      drawHero(names[i % names.length]),
+    )
+    view.addChild(rose.view, ...relatives)
+  }
+
+  return {
+    view,
+    step(run: Run) {
+      const { family } = run.secrets
+      if (family === null) from = null
+      else if (!from && family <= 1) come(run)
+      if (run.events.some(({ type }) => type === "room")) from = null
+    },
+    draw(run: Run, alpha: number) {
+      const { family } = run.secrets
+      const last = strikesAt(RELATIVES - 1) + RUNS
+      view.visible = !!from && family !== null && family < last
+      if (!view.visible || !from || family === null || !rose) return
+      const time = family + (run.freeze > 0 ? 0 : alpha)
+      const rises = easeOut(Math.min(1, time / 24))
+      const goes = Math.min(1, Math.max(0, (last - 12 - time) / 26))
+      rose.show(run.panes, time)
+      rose.view.alpha = rises * goes * 0.94
+      rose.view.scale.set(WINDOW_SIZE * (0.55 + 0.45 * rises))
+      rose.view.rotation = (1 - rises) * -0.5
+      for (const [i, one] of relatives.entries()) {
+        const after = time - strikesAt(i)
+        one.visible = after > -LEAPS && after < RUNS
+        if (!one.visible) continue
+        const leap = Math.min(1, 1 + after / LEAPS)
+        const run2 = Math.max(0, after)
+        // Out of the middle of the window, down to the floor, and off to the right
+        one.position.set(
+          from.x - 60 + leap * 60 + run2 * RUN_SPEED,
+          mix(from.y - WINDOW_HIGH + 60, from.y, leap ** 2) -
+            Math.abs(Math.sin(run2 * 0.26)) * 34,
+        )
+        one.scale.set(0.25 + 0.75 * leap)
+        one.rotation = after < 0 ? -0.18 : 0.13 + Math.sin(run2 * 0.52) * 0.07
+        one.tint = opalTint(time * 3 + i * 70)
+        one.alpha = Math.min(1, (RUNS - after) / 14)
+      }
+    },
+  }
+}
+
+type Gained = Extract<GameEvent, { type: "secret" }>
+/** It flies to its place, and then there is time to read. */
+const FLIES = 46
+const STAYS = 235
+const GOES = 34
+/** The name of a room is in the same place, and first. */
+const NAME_STEPS = 200
+const PAGE = { y: 226, size: 0.4, words: 412 }
+
+/** What a new pane tells: where it belongs, and a line of the story. */
+const createPage = () => {
+  let rose: ReturnType<typeof createRose> | null = null
+  const title = words("", STAGE_WIDTH / 2, PAGE.words, {
+    size: 52,
+    color: "#ffe6a0",
+    hasEdge: true,
+  })
+  const line = words("", STAGE_WIDTH / 2, PAGE.words + 56, {
+    size: 36,
+    color: "#ffffff",
+    hasEdge: true,
+    wrap: 1100,
+  })
+  const count = words("", STAGE_WIDTH / 2, PAGE.words + 106, {
+    size: 26,
+    color: "#e6dcff",
+    hasEdge: true,
+  })
+  const flying = new Container()
+  const page = new Container<Container>({ children: [title, line, count] })
+  const view = new Container({ children: [page, flying], visible: false })
+  const waiting: Gained[] = []
+  let told: Gained | null = null
+  let steps = 0
+  let sinceRoom = Infinity
+  let from = { x: 0, y: 0 }
+
+  const tell = (event: Gained, run: Run, corner: Corner) => {
+    told = event
+    steps = 0
+    if (!rose) {
+      rose = createRose()
+      rose.view.position.set(STAGE_WIDTH / 2, PAGE.y)
+      page.addChildAt(rose.view, 0)
+    }
+    for (const old of flying.removeChildren()) old.destroy({ children: true })
+    if (event.what === "whole" || !event.secret) {
+      title.text = "The window is whole"
+      line.text = "Should an heir ever fall, the family will come in by it."
+      count.text = ""
+      return
+    }
+    const { ground, figure } = pictures[event.secret]
+    flying.addChild(createPart(event.pane === 0 ? ground : figure).view)
+    from = { x: event.x - corner.x, y: event.y - corner.y }
+    const { title: name, lines } = CHAPTERS[event.secret]
+    title.text = name
+    line.text = lines[event.pane]
+    count.text = `${countPanes(run.panes)} of ${ALL_PANES} panes of the great window`
+  }
+
+  return {
+    view,
+    step(run: Run, corner: Corner) {
+      sinceRoom += 1
+      for (const event of run.events) {
+        if (event.type === "room") sinceRoom = 0
+        if (event.type !== "secret") continue
+        if (event.what === "pane" || event.what === "whole") waiting.push(event)
+      }
+      steps += 1
+      if (told && steps > FLIES + STAYS + GOES) told = null
+      if (!told && waiting.length > 0 && sinceRoom > NAME_STEPS) {
+        const next = waiting.shift()
+        if (next) tell(next, run, corner)
+      }
+      if (run.ending) told = null
+    },
+    draw(run: Run, alpha: number) {
+      view.visible = !!told
+      if (!told || !rose) return
+      const time = steps + alpha
+      const isLast = told.what === "whole"
+      const lands = Math.min(1, time / FLIES)
+      const goes = Math.min(1, (FLIES + STAYS + GOES - time) / GOES)
+      const comes = Math.min(1, time / 18)
+      page.alpha = Math.min(comes, goes)
+      page.y = -(1 - comes) * 20 - (1 - goes) * 14
+      for (const [i, text] of [title, line, count].entries()) {
+        const from = isLast ? 20 : FLIES - 8
+        text.alpha = Math.max(0, Math.min(1, (time - from - i * 14) / 22))
+      }
+      // The new one isn't in its place before it has got there.
+      const { secret, pane } = told
+      const panes =
+        lands < 1 && secret && !isLast
+          ? { ...run.panes, [secret]: pane }
+          : run.panes
+      rose.show(panes, run.step + alpha)
+      const swell = isLast ? Math.sin(Math.min(1, time / 40) * Math.PI) : 0
+      const bump = lands < 1 ? 0 : Math.max(0, 1 - (time - FLIES) / 14) * 0.02
+      rose.view.scale.set(PAGE.size * (1 + swell * 0.12 + bump))
+      flying.visible = lands < 1 && !isLast
+      if (!flying.visible || !secret) return
+      const goal = placeInRose(secret)
+      const part = lands * lands * (3 - 2 * lands)
+      flying.position.set(
+        mix(from.x, STAGE_WIDTH / 2 + goal.x * PAGE.size, part),
+        mix(from.y, PAGE.y + goal.y * PAGE.size, part) -
+          Math.sin(part * Math.PI) * 60,
+      )
+      flying.scale.set(
+        mix(0.46, PAGE.size, part) * (1 + Math.sin(part * Math.PI)),
+      )
+      flying.rotation = (1 - part) * 1.2
+    },
+  }
+}
+
+/** All of secrets that is no piece of furniture. */
+export const createSecretsView = () => {
+  const key = createKey()
+  const family = createFamily()
+  const page = createPage()
+  /** The great window is large, so it is only painted where it may be needed. */
+  const isNeeded = ({ secrets: { laid }, at, panes }: Run) =>
+    isWhole(panes) ||
+    laid.some(({ room, keptIn }) => room === at || keptIn === at)
+  return {
+    view: new Container({ children: [family.view, key.view] }),
+    /** What is written over the room. It stays where it is on the screen. */
+    page: page.view,
+    step(run: Run, corner: Corner) {
+      if (isNeeded(run)) preloadGlass(roseGlasses)
+      key.step(run)
+      family.step(run)
+      page.step(run, corner)
+    },
+    draw(run: Run, alpha: number) {
+      key.draw(run, alpha)
+      family.draw(run, alpha)
+      page.draw(run, alpha)
+    },
+  }
+}

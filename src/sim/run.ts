@@ -19,6 +19,10 @@ import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
+import { placeSecrets } from "./secrets/lay"
+import { NO_SECRETS } from "./secrets/secret"
+import { stepSecrets } from "./secrets/stepSecrets"
+import type { Panes } from "./secrets/window"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -40,6 +44,8 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** What the family has of its great window. */
+  panes?: Panes
 }>
 
 export const startRun = ({
@@ -48,6 +54,7 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  panes = {},
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
@@ -83,6 +90,8 @@ export const startRun = ({
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
     finds: createFinds(castle.start),
+    secrets: { ...NO_SECRETS, laid: [] },
+    panes,
     gold: 0,
     freeze: 0,
     ending: null,
@@ -91,6 +100,7 @@ export const startRun = ({
   }
   placeWeapons(run)
   placeSeller(run)
+  placeSecrets(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -136,5 +146,6 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   stepFinds(run)
+  stepSecrets(run)
   goThroughDoors(run)
 }

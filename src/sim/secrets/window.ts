@@ -1,0 +1,71 @@
+import { SECRET_NAMES, type SecretName } from "./names"
+
+/*
+ * The great window. When the family had to leave, it left by a window, and each of
+ * them took a pane along and hid it. Every secret keeps the two panes of one chapter
+ * of that story. They are handed down, and fill the window over many runs.
+ */
+
+/** How many panes of each chapter were found. */
+export type Panes = Readonly<Partial<Record<SecretName, number>>>
+
+type Chapter = Readonly<{
+  title: string
+  /** What each of its two panes says. */
+  lines: readonly [string, string]
+}>
+
+/** The story, from its beginning. */
+export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
+  inTurn: {
+    title: "The Quarrel",
+    lines: [
+      "Each room wanted to be the one next to the kitchen.",
+      "So they took turns, at night, when they thought nobody was awake.",
+    ],
+  },
+  strayKey: {
+    title: "The Keys",
+    lines: [
+      "Grandfather had a key for every door, and a hole in his pocket.",
+      "That is why the doors are open. Some are still cross about it.",
+    ],
+  },
+  sleepyDrum: {
+    title: "The Last Evening",
+    lines: [
+      "On the last evening they danced, so as not to hear it over their feet.",
+      "They heard it over their feet.",
+    ],
+  },
+  pinwheels: {
+    title: "The Wind",
+    lines: [
+      "The doors took the side of the bell, so they left by the window.",
+      "The smallest went first. The soup went last.",
+    ],
+  },
+  politeKnight: {
+    title: "The Promise",
+    lines: [
+      "Each took one pane along, to hide where they had been happy.",
+      "It took all night. There had been a lot of that.",
+    ],
+  },
+  mothShelf: {
+    title: "The Way Back",
+    lines: [
+      "Once somebody puts it together, they can all come in again.",
+      "They are bringing the soup.",
+    ],
+  },
+}
+
+export const PANES_EACH = 2
+export const ALL_PANES = SECRET_NAMES.length * PANES_EACH
+
+export const countPanes = (panes: Panes): number =>
+  SECRET_NAMES.reduce((sum, name) => sum + (panes[name] ?? 0), 0)
+
+export const isWhole = (panes: Panes): boolean =>
+  countPanes(panes) === ALL_PANES

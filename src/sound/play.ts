@@ -159,6 +159,12 @@ const SOUNDS: {
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  secret(synth) {
+    // Three notes that rise, until secrets have voices of their own.
+    for (const [i, from] of [660, 880, 1320].entries()) {
+      tone(synth, { from, after: i * 0.09, length: 0.4, loud: 0.13 })
+    }
+  },
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })

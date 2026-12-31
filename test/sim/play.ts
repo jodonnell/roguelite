@@ -10,12 +10,15 @@ import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import type { GameEvent } from "@/src/sim/events"
+import type { Panes } from "@/src/sim/secrets/window"
 
 type Options = Readonly<{
   heir?: Heir
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  /** What there is of the great window. */
+  panes?: Panes
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
 }>
@@ -27,11 +30,13 @@ export const newRun = ({
   stats,
   seed = 1,
   color = 0,
+  panes,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
+    panes,
     stats: { ...bellguard.stats, ...stats },
   })
 

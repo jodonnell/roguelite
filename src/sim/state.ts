@@ -11,6 +11,8 @@ import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Door, Screen } from "./rooms/template"
+import type { Secrets } from "./secrets/secret"
+import type { Panes } from "./secrets/window"
 import type { Shot } from "./shots"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
@@ -72,6 +74,9 @@ export type Run = {
   shots: Shot[]
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
+  /** What is hidden in this castle, and the panes of the great window by now. */
+  secrets: Secrets
+  panes: Panes
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

@@ -95,6 +95,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     saveLegacy(storage, {
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
+      panes: run?.panes ?? legacy.panes,
     })
   const showHeirs = () =>
     show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
@@ -109,6 +110,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       levels: { ...legacy.levels },
       stats,
       color: startColorOf(legacy),
+      panes: legacy.panes,
     })
     show({ name: "run", run, isPaused: false })
   }
@@ -163,7 +165,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
             ? { ...buttons, jump: true }
             : buttons,
         )
-        if (run.events.some(({ type }) => type === "room")) save(run)
+        if (run.events.some(({ type }) => type === "room" || type === "secret"))
+          save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
         const closed = names.filter((name) => !isOpen(legacy, name))

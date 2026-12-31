@@ -34,6 +34,14 @@ import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { chime } from "./chime"
+import { keepsake } from "./keepsake"
+import { keyhole } from "./keyhole"
+import { mothShelf } from "./mothShelf"
+import { pinwheel } from "./pinwheel"
+import { politeKnight } from "./politeKnight"
+import { sleepyDrum } from "./sleepyDrum"
+import { strayKey } from "./strayKey"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -44,25 +52,33 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   bud,
   chandelier,
   cheese,
+  chime,
   diary,
   doorstop,
   drawer,
   honeyPlug,
   inkNib,
   jelly,
+  keepsake,
+  keyhole,
   knightHand,
   letterGoose,
   lighthouse,
   moth,
+  mothShelf,
   mouseTrap,
   nightLamp,
   pennyJam,
+  pinwheel,
+  politeKnight,
   popUp,
   readingPile,
   rose,
   sand,
+  sleepyDrum,
   spool,
   stormJar,
+  strayKey,
   stuckDrawer,
   suds,
   towerClock,

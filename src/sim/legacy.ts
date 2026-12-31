@@ -1,5 +1,6 @@
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
+import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
@@ -20,6 +21,8 @@ export type Legacy = {
   levels: Levels
   /** How many times the boss was beaten. */
   bosses: number
+  /** The panes of the great window that were found, by the kind of their secret. */
+  panes: Panes
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
 }
@@ -29,6 +32,7 @@ export const createLegacy = (seed: number): Legacy => ({
   gold: 0,
   levels: {},
   bosses: 0,
+  panes: {},
   family: [],
 })
 
@@ -89,9 +93,13 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
 }
 
 /** Hands down what an heir has gained, at the end of its run. */
-export const endRun = (legacy: Legacy, { heir, gold, ending, rooms }: Run) => {
+export const endRun = (
+  legacy: Legacy,
+  { heir, gold, ending, rooms, panes }: Run,
+) => {
   const hasWon = ending === "won"
   legacy.gold += gold
+  legacy.panes = panes
   if (hasWon) legacy.bosses += 1
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.family.push({ ...heir, gold, rooms: seen, hasWon })

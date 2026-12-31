@@ -7,6 +7,7 @@ import { hits } from "./hits"
 import { loot } from "./loot"
 import { moves } from "./moves"
 import { rooms } from "./rooms"
+import { secrets } from "./secrets"
 import type { Shows, Tools } from "./show"
 import { upgrades } from "./upgrades"
 import { weapons } from "./weapons"
@@ -21,6 +22,7 @@ const shows: Shows = {
   ...loot,
   ...moves,
   ...rooms,
+  ...secrets,
   ...upgrades,
   ...weapons,
   // They are heard, or seen in the hero and on the cards.

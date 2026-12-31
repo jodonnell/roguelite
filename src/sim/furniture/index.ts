@@ -33,6 +33,14 @@ import { twinBells } from "./twinBells"
 import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { chime } from "./chime"
+import { keepsake } from "./keepsake"
+import { keyhole } from "./keyhole"
+import { mothShelf } from "./mothShelf"
+import { pinwheel } from "./pinwheel"
+import { politeKnight } from "./politeKnight"
+import { sleepyDrum } from "./sleepyDrum"
+import { strayKey } from "./strayKey"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -71,6 +79,15 @@ export const furniture = {
   visor,
   waxLid,
   whaleTail,
+  // These are the parts of secrets: see `src/sim/secrets/`.
+  chime,
+  keepsake,
+  keyhole,
+  mothShelf,
+  pinwheel,
+  politeKnight,
+  sleepyDrum,
+  strayKey,
 } satisfies Record<string, FurnitureKind>
 
 export type FurnitureName = keyof typeof furniture

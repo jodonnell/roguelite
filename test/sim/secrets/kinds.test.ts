@@ -1,0 +1,225 @@
+import { describe, expect, it } from "vitest"
+import type { Input } from "@/src/sim/input"
+import { CELL } from "@/src/sim/grid"
+import { CHIME_HIGH, sparkAt } from "@/src/sim/furniture/chime"
+import { DRUM, DRUM_BEATS } from "@/src/sim/furniture/sleepyDrum"
+import { wayOfKey } from "@/src/sim/secrets/key"
+import { partsOf, pieceIn, type Laid } from "@/src/sim/secrets/secret"
+import type { Run } from "@/src/sim/state"
+import { play, playUntil } from "../play"
+import { castleWith, goTo, keepsakeOf, partOf, standAt, told } from "./hide"
+
+const isSolved = (laid: Laid) => () => laid.isSolved
+/** Beside something, looking at it, with the weapon in reach. */
+const standBefore = (run: Run, { x, y }: { x: number; y: number }, by = 60) => {
+  standAt(run, x - by, y)
+  run.hero.facing = 1
+}
+const strike = (run: Run) => {
+  const events = play(run, { attack: true }, 2)
+  events.push(...play(run, {}, 60))
+  return events
+}
+const strikeAt = (run: Run, piece: { x: number; y: number }) => {
+  standBefore(run, piece)
+  return strike(run)
+}
+const press = (run: Run, keys: Partial<Input>) => {
+  play(run, {}, 2)
+  return play(run, keys, 2)
+}
+
+describe("panes that want to be struck in turn", () => {
+  const before = () => {
+    const { run, laid } = castleWith("inTurn")
+    goTo(run, laid.room)
+    return { run, laid, all: partsOf(run, laid) }
+  }
+
+  it("light up in their order, and then give a pane", () => {
+    const { run, laid, all } = before()
+    for (const piece of all) {
+      expect(laid.isSolved).toBe(false)
+      expect(told(strikeAt(run, piece), "chime", "rings")).toBe(true)
+    }
+    expect(laid.isSolved).toBe(true)
+  })
+
+  it("go dark at a wrong one", () => {
+    const { run, all } = before()
+    strikeAt(run, all[0])
+    expect(told(strikeAt(run, all[2]), "chime", "sours")).toBe(true)
+    expect(all.map(({ state }) => state).join("")).toBe("")
+  })
+
+  it("are visited in that order by a spark, which rests in between", () => {
+    const { laid } = before()
+    const visits: (number | undefined)[] = []
+    for (let step = 0; step < 1000; step += 1) {
+      const at = sparkAt(laid, step)?.at
+      if (visits.at(-1) !== at || step === 0) visits.push(at)
+    }
+    expect(visits.slice(0, 6)).toEqual([0, 1, 2, 3, undefined, 0])
+    expect(CHIME_HIGH).toBeGreaterThan(CELL)
+  })
+})
+
+describe("a stray key", () => {
+  it("comes along, pulls to its keyhole, and opens it", () => {
+    const { run, laid } = castleWith("strayKey")
+    const { sign } = laid
+    if (!sign) throw new Error("There is no key")
+    // Without it, the little door only rattles.
+    goTo(run, laid.room)
+    const keyhole = partOf(run, laid)
+    expect(told(strikeAt(run, keyhole), "keyhole", "rattles")).toBe(true)
+    expect(wayOfKey(run)).toBeNull()
+
+    goTo(run, sign.room)
+    const key = pieceIn(run, sign.room, sign.piece)
+    standAt(run, key?.x ?? 0, (key?.y ?? 0) + run.hero.height / 2)
+    play(run, {}, 1)
+    expect(run.secrets.key).not.toBeNull()
+
+    // Going where it pulls, one gets there.
+    for (let doors = 0; run.at !== laid.room && doors < 20; doors += 1) {
+      const way = wayOfKey(run)
+      if (!way) throw new Error("It doesn't pull")
+      const { exits } = run.castle.rooms[run.at]
+      const nearest = run.rooms[run.at].doors
+        .map(({ box }, i) => {
+          const x = (box.left + box.right) / 2 - run.hero.x
+          const y =
+            (box.top + box.bottom) / 2 - run.hero.y + run.hero.height / 2
+          const far = Math.hypot(x, y)
+          return { i, along: (x * way.x + y * way.y) / far }
+        })
+        .sort((a, b) => b.along - a.along)[0]
+      const { to, by } = exits[nearest.i]
+      run.rooms[to].foes = []
+      goTo(run, to)
+      const { box } =
+        run.rooms[to].doors[
+          run.castle.rooms[to].exits.findIndex(({ door }) => door === by)
+        ]
+      standAt(run, (box.left + box.right) / 2, box.bottom)
+    }
+    expect(run.at).toBe(laid.room)
+    const way = wayOfKey(run)
+    expect(Math.sign(way?.x ?? 0)).toBe(Math.sign(keyhole.x - run.hero.x))
+    standAt(run, keyhole.x - CELL, keyhole.y)
+    play(run, {}, 1)
+    expect(laid.isSolved).toBe(true)
+    expect(run.secrets.key).toBeNull()
+  })
+})
+
+describe("a drum that is asleep", () => {
+  const before = () => {
+    const { run, laid } = castleWith("sleepyDrum")
+    goTo(run, laid.room)
+    const drum = partOf(run, laid)
+    return { run, laid, drum }
+  }
+  /** Lets the hero come down on it in a plunge. */
+  const dropOn = (run: Run, drum: { x: number; y: number }) => {
+    const { hero } = run
+    standAt(run, drum.x, drum.y - DRUM.height - 2 * CELL)
+    hero.isGrounded = false
+  }
+
+  it("wakes after some bounces in a row", () => {
+    const { run, laid, drum } = before()
+    dropOn(run, drum)
+    for (let i = 0; i < DRUM_BEATS; i += 1) {
+      expect(laid.isSolved).toBe(false)
+      const { length } = drum
+      press(run, { down: true, attack: true })
+      playUntil(run, () => drum.length > length, {}, 60)
+      // Up again, by the bounce alone.
+      playUntil(run, () => run.hero.vy >= 0, {}, 60)
+    }
+    expect(laid.isSolved).toBe(true)
+  })
+
+  it("forgets them when the hero lands, and doesn't care for a swing", () => {
+    const { run, laid, drum } = before()
+    dropOn(run, drum)
+    press(run, { down: true, attack: true })
+    playUntil(run, () => drum.length === 1, {}, 60)
+    playUntil(run, () => run.hero.isGrounded)
+    play(run, {}, 2)
+    expect(drum.length).toBe(0)
+    for (let i = 0; i < 5; i += 1) strikeAt(run, drum)
+    expect(laid.isSolved).toBe(false)
+  })
+})
+
+describe("pinwheels", () => {
+  const before = () => {
+    const { run, laid } = castleWith("pinwheels")
+    goTo(run, laid.room)
+    return { run, laid, all: partsOf(run, laid) }
+  }
+
+  it("have to turn all at once", () => {
+    const { run, laid, all } = before()
+    strikeAt(run, all[0])
+    expect(all[0].spin).toBeGreaterThan(0)
+    playUntil(run, () => all[0].spin === 0)
+    strikeAt(run, all[1])
+    strikeAt(run, all[2])
+    expect(laid.isSolved).toBe(false)
+    strikeAt(run, all[0])
+    expect(laid.isSolved).toBe(true)
+  })
+
+  it("turn in the wind of a dash", () => {
+    const { run, all } = before()
+    standAt(run, all[0].x - CELL, all[0].y)
+    run.stats.dashes = 1
+    run.hero.dashes = 1
+    play(run, { dash: true, right: true }, 8)
+    expect(all[0].spin).toBeGreaterThan(0)
+  })
+})
+
+describe("a polite knight", () => {
+  const before = () => {
+    const { run, laid } = castleWith("politeKnight")
+    goTo(run, laid.room)
+    const knight = partOf(run, laid)
+    standBefore(run, knight, 2 * CELL)
+    return { run, laid, knight }
+  }
+
+  it("bows, waits, and gives a pane to who bows back", () => {
+    const { run, laid, knight } = before()
+    play(run, {}, 300)
+    expect(knight.turn).toBeGreaterThan(0)
+    expect(laid.isSolved).toBe(false)
+    playUntil(run, isSolved(laid), { down: true })
+  })
+
+  it("is offended by a blow, and gets over it", () => {
+    const { run, laid, knight } = before()
+    expect(told(strikeAt(run, knight), "politeKnight", "huffs")).toBe(true)
+    standBefore(run, knight, 2 * CELL)
+    play(run, { down: true }, 60)
+    expect(laid.isSolved).toBe(false)
+    playUntil(run, isSolved(laid), { down: true })
+  })
+})
+
+describe("three moths in the empty air", () => {
+  it("sit on a shelf that is reached with a basic jump", () => {
+    const { run, laid } = castleWith("mothShelf")
+    goTo(run, laid.room)
+    const shelf = partOf(run, laid)
+    standAt(run, shelf.x, shelf.y + 3 * CELL)
+    playUntil(run, isSolved(laid), { jump: true }, 90)
+    expect(run.hero.y).toBe(shelf.y)
+    expect(keepsakeOf(run, laid).state).not.toBe("")
+    playUntil(run, () => run.panes.mothShelf === 1)
+  })
+})

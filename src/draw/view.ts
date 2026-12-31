@@ -21,6 +21,7 @@ import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
+import { createSecretsView } from "./secrets"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
@@ -61,6 +62,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const hero = createHeroView()
   const stands = createStandsView()
+  const secrets = createSecretsView()
   const effects = createEffects(hands.comfort, flashes)
   const hud = createHud(hands)
   const story = createStory()
@@ -85,6 +87,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     foes,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    {
+      ...secrets,
+      step: (now) => secrets.step(now, camera.at(1)),
+    },
     hero,
     { view: finds.front },
     { view: furniture.front },
@@ -95,7 +101,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
-  const edge = new Container({ children: [hud.view, story.view] })
+  const edge = new Container({ children: [hud.view, secrets.page, story.view] })
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
