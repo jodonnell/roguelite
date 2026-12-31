@@ -45,6 +45,8 @@ const EDGE_ON = 0.2
 const LEANS = 0.1
 /** Who waits there is larger than whoever stands before it. */
 const SHADE_SIZE = 1.42
+/** The eyes in the dark open so many steps after the door has begun to. */
+const PEERS_AFTER = 32
 const LIGHT_REACH = 760
 /** So far before it, it begins to get darker. */
 const DUSK = 15 * CELL
@@ -61,7 +63,7 @@ const CANDLES = [
 const MOTES = 7
 const MOTE_STEPS = 420
 /** Its key is shown so far from the sill, beside the glass, and so high. */
-const HINT = { aside: 400, high: 210 }
+const HINT = { aside: 400, high: 118 }
 const HINT_WAITS = 14
 const HINT_WAITS_IF_KNOWN = 100
 
@@ -251,6 +253,12 @@ const createDoor = (run: Run, door: LordDoor, gate: Gate, hands: Hands) => {
   const halo = createHalo(frame, 60)
   Object.assign(halo, { blendMode: "add", tint: color })
   const inside = createPart(beyond).view
+  // Whoever waits there has been awake for a while.
+  const peers = gate.peers.map(([x, y]) => {
+    const eye = new Graphics().ellipse(0, 0, 6.5, 8).fill(gate.gaze[1])
+    eye.position.set(x * SHADE_SIZE, y * SHADE_SIZE)
+    return eye
+  })
   const glare = lightOf(color)
   Object.assign(glare, { blendMode: "add", y: -LEAVES.height * 0.42 })
 
@@ -284,6 +292,7 @@ const createDoor = (run: Run, door: LordDoor, gate: Gate, hands: Hands) => {
       ...(behind ? [createPart(behind).view] : []),
       inside,
       glare,
+      ...peers,
       ...halves.map(({ all }) => all),
       createPart(frame).view,
     ],
@@ -363,6 +372,14 @@ const createDoor = (run: Run, door: LordDoor, gate: Gate, hands: Hands) => {
       }
       const breath = 0.5 + 0.5 * Math.sin(time / 34)
       inside.visible = part > 0
+      const since = door.state === "shut" ? 0 : door.steps
+      peers.forEach((eye, i) => {
+        const isAwake = since > PEERS_AFTER + Math.floor(i / 2) * 5
+        eye.visible = part > 0 && isAwake
+        // They blink once, as the light is new to them too.
+        const isBlinking = Math.abs(since - PEERS_AFTER - 16) < 3
+        eye.scale.y = isBlinking ? 0.12 : 1
+      })
       glare.alpha =
         part > 0 ? 0.05 + 0.5 * Math.sin(Math.min(1, part * 1.3) * Math.PI) : 0
       glare.scale.set(1 + part)

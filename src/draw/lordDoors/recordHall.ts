@@ -43,6 +43,12 @@ const pages = [-94, 12].flatMap((from, side) =>
 )
 
 const flower = [
+  {
+    points: limb([-52, -428, -76, -440, -90, -464], [6, 5, 4]),
+    colors: ["#8ab83c"],
+    light: 0.9,
+    outer: 3.6,
+  },
   ...Array.from({ length: 5 }, (_, i) => {
     const turn = (i / 5) * Math.PI * 2 - 0.4
     return {
@@ -189,6 +195,10 @@ export const recordHall: Gate = {
   shade: [
     -58, 0, -58, -120, -46, -156, 0, -174, 46, -156, 58, -120, 58, -96, 78,
     -140, 104, -178, 90, -126, 72, -78, 58, -60, 58, 0,
+  ],
+  peers: [
+    [-17, -132],
+    [17, -132],
   ],
   slab: ["#607896", "#6c84a0"],
 }

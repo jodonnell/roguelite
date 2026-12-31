@@ -165,7 +165,7 @@ export const rooms = {
   },
   // The door itself is in `src/draw/lordDoors/`. This is what falls off it.
   lordDoor(event, { dust, glow, shakeBy }) {
-    glow(event, 420, GOLD[0], 50)
+    glow(event, 210, GOLD[0], 40)
     dust(event, { count: 8, speed: 5, size: 30 })
     shakeBy(5)
   },

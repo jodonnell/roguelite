@@ -71,7 +71,8 @@ const muffs: Glass = [
 const slipper: Glass = [
   {
     points: [
-      -42, 0, -46, -16, -30, -26, -14, -18, 6, -32, 30, -28, 46, -12, 44, 0,
+      -46, 0, -48, -9, -16, -11, -8, -30, 12, -38, 32, -26, 52, -36, 50, -12,
+      40, 0,
     ],
     colors: ["#5a88b8", "#4a74a8"],
     light: 0.72,
@@ -82,11 +83,11 @@ const slipper: Glass = [
       high: "#dcf0ff",
       round: 11,
       hatch: 0.12,
-      strokes: [line([-28, -24, -14, -14, 4, -28], 3.4, { paint: "#1c1c48" })],
+      strokes: [line([-6, -28, 4, -18, 8, -4], 3.4, { paint: "#1c1c48" })],
     },
   },
   {
-    points: ellipse(26, -32, 12),
+    points: ellipse(10, -38, 11),
     colors: ["#f0e6f0"],
     light: 0.85,
     outer: 4,

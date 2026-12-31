@@ -30,6 +30,8 @@ export type Gate = Readonly<{
   /** What lies behind them: light, and before it who waits there. */
   light: readonly string[]
   shade: Points
+  /** Where the eyes in that are, which open last of all. */
+  peers: readonly (readonly [x: number, y: number])[]
   /** The slab in the doorway beside it. */
   slab: readonly string[]
 }>
