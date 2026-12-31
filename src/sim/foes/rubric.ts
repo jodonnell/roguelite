@@ -20,13 +20,13 @@ const IDLE_STEPS = 56
 const LANDED_STEPS = 30
 const WINDUP_STEPS = 46
 /** From here on in the wind-up it is clear which way it will rub. */
-export const AIMED_STEPS = 18
+const AIMED_STEPS = 18
 const RUB_SPEED = 8.4
 /** It goes on past the hero for so long, if the ledge does. */
 const FARTHEST = 11 * CELL
 const REST_STEPS = 62
 /** For so long it hangs there, before it looks down. */
-export const AGHAST_STEPS = 34
+const AGHAST_STEPS = 34
 const FLAT_STEPS = 120
 const FLAT_SOFTNESS = 1.7
 /** How high it hops at most, how far over that, and how fast across. */

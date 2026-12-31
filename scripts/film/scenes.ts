@@ -499,8 +499,8 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   /** The foes that only the last part has: one goes in to it, and one stays where it is. */
   "circumspect-in": () =>
     circle((at) => ({
-      right: at > 78 && at < 118,
-      attack: at > 170 && at % 24 < 3,
+      right: at > 78 && at < 98,
+      attack: at > 176 && at % 24 < 3,
     })),
   "circumspect-friend": () => circle(() => ({}), true),
   /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
@@ -508,7 +508,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "rubric-over": () =>
     ledge((_, run) => ({
       jump: run.rooms[run.at].foes.some(
-        (foe) => foe.mood === "strike" && Math.abs(foe.x - run.hero.x) < 170,
+        (foe) => foe.mood === "strike" && Math.abs(foe.x - run.hero.x) < 250,
       ),
       right: run.hero.y > 10 * CELL,
     })),
