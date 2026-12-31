@@ -6,6 +6,7 @@ import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
+import { WEED } from "./weeds"
 
 /*
  * What some shots do that others don't: some spill, some bounce, some keep to the
@@ -62,6 +63,7 @@ const lieDown = (
     size: number
     damage: number
     lasts: number
+    waits?: number
   }>,
 ) => {
   const floor = groundAt(gridOf(run), x, y - height / 2)
@@ -75,6 +77,7 @@ export const meetWall = (run: Run, shot: Shot) => {
   const { look } = shot
   if (look === "drop") lieDown(run, shot, PUDDLE)
   if (look === "masonry") lieDown(run, shot, RUBBLE)
+  if (look === "pip") lieDown(run, shot, WEED)
   if (look === "chip") lieDown(run, shot, SHARD)
 }
 

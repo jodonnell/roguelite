@@ -36,6 +36,16 @@ export const CHAMPION_SHOTS: Readonly<Record<string, (synth: Synth) => void>> =
       noise(synth, { from: 1500, to: 380, length: 0.26, loud: 0.3, q: 0.6 })
       tone(synth, { from: 210, to: 70, length: 0.12, loud: 0.26 })
     },
+    pip(synth) {
+      const from = vary(420, 0.12)
+      tone(synth, { from, to: from * 1.7, length: 0.09, loud: 0.16 })
+      noise(synth, { from: 900, to: 400, length: 0.08, loud: 0.12, q: 0.8 })
+    },
+    sprout(synth) {
+      noise(synth, { from: 3000, to: 900, length: 0.14, loud: 0.22, q: 1 })
+      const from = vary(620, 0.08)
+      tone(synth, { from, to: from * 1.5, length: 0.1, loud: 0.18 })
+    },
     gust(synth) {
       noise(synth, { from: 1200, to: 380, length: 0.2, loud: 0.12, q: 0.7 })
     },

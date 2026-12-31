@@ -207,8 +207,9 @@ const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
-  const kind = natureOf(foe)
-  const isHeld = kind.flies || foe.isGrounded
+  // One with a crown lies on the floor as long as it sees stars.
+  const flies = natureOf(foe).flies && !(foe.reign && foe.dazedSteps > 0)
+  const isHeld = flies || foe.isGrounded
   if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
     holdStill(foe)
     return
@@ -227,13 +228,13 @@ const stepFoe = (run: Run, foe: Foe) => {
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
     foe.vx *= STUN_BRAKING
-    if (kind.flies) foe.vy *= STUN_BRAKING
+    if (flies) foe.vy *= STUN_BRAKING
   } else if (isTurn && foe.dazedSteps > 0) {
     foe.dazedSteps -= 1
     foe.mood = "rest"
     foe.moodSteps += 1
     foe.vx *= DAZED_BRAKING
-    if (kind.flies) foe.vy *= DAZED_BRAKING
+    if (flies) foe.vy *= DAZED_BRAKING
   } else if (isTurn) {
     foe.moodSteps += 1
     stepOil(foe, run)
@@ -242,10 +243,10 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
-  if (!kind.flies) {
+  if (!flies) {
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
   }
-  const move = () => moveBody(foe, grid, kind.flies)
+  const move = () => moveBody(foe, grid, flies)
   foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
   keepInside(foe, grid, doors)
   slowInFlour(run, foe)

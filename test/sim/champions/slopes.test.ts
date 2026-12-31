@@ -36,6 +36,7 @@ const HARMFUL = [
   "buttress",
   "candleback",
   "crumbailiff",
+  "dandelord",
   "omnibus",
   "puddlewick",
   "slipsmith",

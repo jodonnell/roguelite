@@ -5,6 +5,7 @@ import type { Shows, Tools } from "./show"
 /** Dough, flour and bills. */
 const PAPER = ["#fff0c8", "#ffe6b0", "#ffffff"]
 const TAPE = ["#f6cc4a", "#fffbc8", "#f08ab8"]
+const FLUFF = ["#ffffff", "#fff4d8", "#e8b8ff"]
 /** What heals. */
 const LIFE = ["#8af06a", "#e8ffb0"]
 
@@ -73,6 +74,32 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
         life: 34,
       })
       shakeBy(12)
+    },
+  },
+  dandelord: {
+    sheds(at, { burst, ring }) {
+      ring(at, 90, FLUFF, 10)
+      burst(at, {
+        count: 14,
+        colors: FLUFF,
+        vy: -4,
+        speed: 8,
+        size: 20,
+        life: 46,
+      })
+    },
+    bald(at, { say, burst, ring }) {
+      ring(at, 130, FLUFF, 14)
+      burst(at, {
+        count: 26,
+        colors: FLUFF,
+        vy: -5,
+        speed: 12,
+        size: 24,
+        life: 56,
+      })
+      const over = { x: at.x, y: at.y - 90 }
+      say("my hair!", over, { color: FLUFF[1], size: 0.9 })
     },
   },
   slipsmith: {

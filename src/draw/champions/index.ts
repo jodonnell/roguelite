@@ -4,6 +4,7 @@ import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { crumbailiff } from "./crumbailiff"
+import { dandelord } from "./dandelord"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
@@ -20,6 +21,7 @@ export const championGlasses: Readonly<Partial<Record<FoeName, FoeGlass>>> = {
   buttress,
   candleback,
   crumbailiff,
+  dandelord,
   dingle,
   leaflet,
   lonesole,
