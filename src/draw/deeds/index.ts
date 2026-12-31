@@ -132,6 +132,7 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     foe("treble", { x: -14 }),
     foe("huffkin", { x: 30, size: 48 }),
   ],
+  offTheRecord: () => [foe("stenotaph")],
   byAThread: () => [piece(threadHeart, { size: 104 })],
   shortAudience: () => [
     piece(findLooks.lateClock.emblem, { y: 10, size: 74 }),

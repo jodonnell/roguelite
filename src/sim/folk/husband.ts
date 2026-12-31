@@ -32,6 +32,12 @@ const GOSSIP: Partial<Record<FoeName, Gossip>> = {
       "Huffkin and the Dame are paid by the hour. It has been a very long hour.",
     aim: "Huffkin and the Dame take turns. Hit the one that is resting. It feels it.",
   },
+  stenotaph: {
+    fear: "The Stenotaph? His own notes. Strike, step aside, and let him read it back.",
+    worth:
+      "The Stenotaph was paid by the word. He has never spent any of it on himself.",
+    aim: "The Stenotaph jumps at where you are. By then it should be where you were.",
+  },
 }
 /** And of one that he hasn't heard of yet. */
 const RUMOR: Gossip = {
