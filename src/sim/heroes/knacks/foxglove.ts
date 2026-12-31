@@ -18,6 +18,15 @@ import type { ShotLook } from "@/src/sim/shots"
 import { boxesOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
+import {
+  boxOfFlower,
+  type Flower,
+  heartOf,
+  isOutside,
+  mouthOf,
+  type Place,
+  placeAt,
+} from "./garden/flower"
 import type { Knack } from "./knack"
 
 /*
@@ -28,26 +37,6 @@ import type { Knack } from "./knack"
  * first foe or shot that comes by, and shuts. If the key is held, she changes places
  * with a flower, and leaves it where she stood.
  */
-
-type Place = Readonly<{ x: number; y: number }>
-
-export type Flower = {
-  /** Its number. Those planted later have higher ones. */
-  id: number
-  /** Where its root is, and which way it grows: 0, -1 is up from a floor. */
-  x: number
-  y: number
-  upX: number
-  upY: number
-  /** For how many steps it has stood there. */
-  steps: number
-  isOpen: boolean
-  /** The foe that it holds, by number, and where, and for how many more steps. */
-  foe: number | null
-  holdSteps: number
-  holdX: number
-  holdY: number
-}
 
 /** A flower that is on its way. */
 type Seed = {
@@ -129,9 +118,6 @@ const PLATFORM_DEPTH = 34
 /** A seed this near to a flower opens it instead of taking root. */
 const CROWDED = 46
 
-/** As far as an open flower gets, from its root up and to each side. */
-const CATCH_UP = 96
-const CATCH_ASIDE = 42
 export const HOLD_STEPS = 80
 /** Too heavy, too loud and too wet for a glove. */
 const UNCAUGHT: readonly ShotLook[] = ["bell", "knell", "puddle"]
@@ -140,9 +126,6 @@ const STEADY_WEIGHT = 5
 
 /** So little of a flower is out of the ground at first. */
 const SPROUT = 4
-/** How high over its root a flower is where the fireflies fly to it. */
-const MOUTH = 62
-
 /** Where her lantern is as she swings it. */
 export const LANTERN = { x: 60, y: 66 }
 const SWARM_SPEED = 21
@@ -161,9 +144,6 @@ const tell = (run: Run, what: string, { x, y }: Place, force = 0) =>
 
 const cellOf = (grid: Grid, x: number, y: number) =>
   cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL))
-
-const isOutside = (grid: Grid, { x, y }: Place) =>
-  x < 0 || y < 0 || x > grid[0].length * CELL || y > grid.length * CELL
 
 type Root = Pick<Flower, "x" | "y" | "upX" | "upY">
 
@@ -214,11 +194,6 @@ const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
 /** A gate has come down on it. */
 const isBuried = (grid: Grid, { x, y, upX, upY }: Flower) =>
   isStoneAt(grid, x + upX * SPROUT, y + upY * SPROUT)
-
-export const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
-  x: x + upX * MOUTH,
-  y: y + upY * MOUTH,
-})
 
 const open = (run: Run, flower: Flower) => {
   if (flower.isOpen) return
@@ -279,19 +254,6 @@ const stepFlowers = (state: FoxgloveKnack, run: Run) => {
     }
     const { id, x, y, isOpen } = flower
     dropSeed(state, { id, isOpen, x, y: y + 1, vx: 0, vy: 0 })
-  }
-}
-
-const boxOfFlower = ({ x, y, upX, upY }: Flower): Box => {
-  const [endX, endY] = [x + upX * CATCH_UP, y + upY * CATCH_UP]
-  const [wide, high] = [Math.abs(upY), Math.abs(upX)].map(
-    (part) => part * CATCH_ASIDE,
-  )
-  return {
-    left: Math.min(x, endX) - wide,
-    right: Math.max(x, endX) + wide,
-    top: Math.min(y, endY) - high,
-    bottom: Math.max(y, endY) + high,
   }
 }
 
@@ -391,11 +353,6 @@ const throwSeed = (state: FoxgloveKnack, run: Run) => {
   tell(run, "throw", { x: hero.x + facing * HAND.x, y })
 }
 
-const heartOf = ({ hero }: Run): Place => ({
-  x: hero.x,
-  y: hero.y - hero.height / 2,
-})
-
 const sendSwarm = (state: FoxgloveKnack, run: Run) => {
   const { hero } = run
   const x = hero.x + hero.facing * LANTERN.x
@@ -475,7 +432,7 @@ const targetOf = (
   if (flower) return mouthOf(flower)
   const { foes } = run.rooms[run.at]
   const foe = isFeeding && foes.find(({ id }) => id === fed.at(-1))
-  return foe ? middleOf(foe) : heartOf(run)
+  return foe ? middleOf(foe) : heartOf(run.hero)
 }
 
 const isCutting = ({ hero, stats }: Run) => swingPhase(hero, stats) === "active"
@@ -525,56 +482,13 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   }
 }
 
-/** Whether she would stand clear of all that is solid, and not in spikes. */
-const isClear = ({ hero }: Run, grid: Grid, x: number, y: number) => {
-  const { left, right, top, bottom } = boxOf({ ...hero, x, y })
-  for (let row = Math.floor(top / CELL); row * CELL < bottom; row += 1) {
-    for (let at = Math.floor(left / CELL); at * CELL < right; at += 1) {
-      const cell = cellAt(grid, at, row)
-      if (cell === "solid" || cell === "spikes") return false
-    }
-  }
-  // On a slope she stands on the middle of her feet.
-  const isInSlant =
-    isStoneAt(grid, x, bottom - 1) ||
-    isStoneAt(grid, left + 1, top + 1) ||
-    isStoneAt(grid, right - 1, top + 1)
-  return (
-    !isInSlant &&
-    !isOutside(grid, { x: left, y: top }) &&
-    !isOutside(grid, { x: right, y: bottom })
-  )
-}
-
-/** So far from the flower she may be put, where there is no room beside it. */
-const NUDGES = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((n) => (n * CELL) / 2)
-
-/** Where she comes out at a flower, or null if there is no room for her. */
-const placeAt = (run: Run, { x, y, upX, upY }: Flower): Place | null => {
-  const { width, height } = run.hero
-  const { grid } = run.rooms[run.at]
-  const outX = x + upX * (width / 2 + 1)
-  const outY = upY < 0 ? y : upY > 0 ? y + height + 1 : y + height / 2
-  // Along what it grows on first, and then away from it.
-  for (const away of [0, 1, 2]) {
-    for (const along of NUDGES) {
-      const place = {
-        x: outX + (upX ? upX * away * CELL : along),
-        y: outY + (upX ? along : upY * away * CELL),
-      }
-      if (isClear(run, grid, place.x, place.y)) return place
-    }
-  }
-  return null
-}
-
 /** The flower that lies most the way that is held, or that she looks. */
 const aimedAt = ({ flowers }: FoxgloveKnack, run: Run): Flower | null => {
   const { held, facing } = run.hero
   const across = Number(held.right) - Number(held.left)
   const along = Number(held.down) - Number(held.up)
   const way = across || along ? { x: across, y: along } : { x: facing, y: 0 }
-  const heart = heartOf(run)
+  const heart = heartOf(run.hero)
   const [best] = flowers
     .map((flower) => {
       const mouth = mouthOf(flower)
@@ -591,9 +505,9 @@ const aimedAt = ({ flowers }: FoxgloveKnack, run: Run): Flower | null => {
 
 const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   const { hero } = run
-  const place = placeAt(run, flower)
+  const place = placeAt(hero, run.rooms[run.at].grid, flower)
   if (!place) return
-  const heart = heartOf(run)
+  const heart = heartOf(run.hero)
   const { id, isOpen } = flower
   state.flowers = state.flowers.filter((other) => other !== flower)
   dropSeed(state, { id, isOpen, x: hero.x, y: hero.y - 8, vx: 0, vy: 9 })
@@ -621,7 +535,7 @@ const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
     }
     state.swarm = { x, y, wasX: x, wasY: y, ...way }
   }
-  tell(run, "swap", heartOf(run), 0.2)
+  tell(run, "swap", heartOf(run.hero), 0.2)
 }
 
 /** What she does to a flower by going through it, or by coming down on it. */

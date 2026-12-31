@@ -1,13 +1,12 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import {
-  type Flower,
   type FoxgloveKnack,
   HOLD_STEPS,
   LANTERN,
   MOST_FLOWERS,
-  mouthOf,
   SWAP_STEPS,
 } from "@/src/sim/heroes/knacks/foxglove"
+import { type Flower, mouthOf } from "@/src/sim/heroes/knacks/garden/flower"
 import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
