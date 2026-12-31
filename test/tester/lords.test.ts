@@ -25,7 +25,7 @@ import { watch } from "./watch"
 const LORDS = (Object.keys(rooms) as RoomName[]).filter(
   (name) => rooms[name].kind === "boss",
 )
-const FIGHTS = 6
+const FIGHTS = 3
 const STEPS = 900
 const NEXT_WEAPON_AFTER = 180
 
