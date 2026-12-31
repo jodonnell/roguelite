@@ -67,6 +67,16 @@ export const bee: Glass = [
   pane(ellipse(10, -2, 2.6, 3), DARK, { light: 0.4, outer: 0 }),
 ]
 
+/** A tongue of the dragon's fire that stands on 0, 0: whoever burns has some. */
+export const foeFire: Glass = [
+  pane(
+    [0, 4, -15, -6, -17, -24, -7, -38, -9, -58, 8, -40, 17, -22, 14, -5],
+    ["#7ad83e", "#9be84e", "#5cc83a"],
+    { cut: fan(0, -6, 5), light: 1.25, outer: 4, inner: 1.8 },
+  ),
+  pane([0, -2, -7, -14, -2, -34, 8, -14], "#f6ffb0", { light: 1.6, outer: 2 }),
+]
+
 /** As long as it can get, from the mouth at 0, 0 to the right. */
 export const FLAME_LENGTH = 430
 export const flame: Glass = [

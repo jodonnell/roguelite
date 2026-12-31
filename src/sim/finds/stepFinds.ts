@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { stepBurning } from "./burn"
 import { CRIT } from "./crits"
 import { findOf } from "./index"
 import { isKnackDash } from "./knackUse"
@@ -60,6 +61,7 @@ export const stepFinds = (run: Run) => {
   if (run.finds.at !== run.at) {
     run.finds.at = run.at
     run.finds.things = []
+    run.finds.burning = []
     for (const name of run.finds.has) findOf(name).enter?.(run)
   }
   const { freeze } = run
@@ -67,6 +69,7 @@ export const stepFinds = (run: Run) => {
   if (!run.ending) {
     for (const name of run.finds.has) findOf(name).step?.(run)
     moveThings(run)
+    stepBurning(run)
   }
   for (let i = 0; i < Math.min(run.events.length, MOST_HEARD); i += 1) {
     const event = run.events[i]

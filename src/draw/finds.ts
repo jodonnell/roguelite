@@ -13,6 +13,7 @@ import {
   comet,
   FLAME_LENGTH,
   flame,
+  foeFire,
   headCrown,
   moon,
   PUFF_SIZE,
@@ -55,6 +56,8 @@ const FLAME_HIGH = 72
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
+/** So many flames whoever burns has on it. */
+const FIRES = 5
 /** For so long the dragon's fire is there once it has come. */
 const FIRE_STEPS = 18
 /** Bees that wait fly around the hero this far off. */
@@ -77,7 +80,16 @@ export const createFindsView = (): FindsView => {
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
-  const small = createCrowd([echo, clock, hush, comet, bee, jar, chair])
+  const small = createCrowd([
+    echo,
+    clock,
+    hush,
+    foeFire,
+    comet,
+    bee,
+    jar,
+    chair,
+  ])
   const worn = createCrowd([headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
@@ -257,7 +269,7 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  /** The sun of a bottle goes down, and with it the good price for a foe. */
+  /** The sun of a bottle goes down, and lights whoever still comes. */
   const sinks: Show = ({ age, lasts }, at, { alpha }) => {
     const old = age + alpha
     const part = clamp(old / lasts)
@@ -284,13 +296,45 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  const flings: Show = ({ age, facing }, at, { alpha }) => {
-    const angle = facing * (age + alpha) * 0.42
+  /** One sees it swell, and how far it will reach. */
+  const swells: Show = ({ age, lasts, reach }, at, { alpha }) => {
+    const part = clamp((age + alpha) / lasts)
+    const size = 0.8 + 0.7 * part ** 2
+    under
+      .circle(at.x, at.y, reach * (0.4 + 0.6 * part))
+      .stroke({ color: "#d8f85e", width: 5, alpha: 0.35 + 0.4 * part })
     small.put(jar, {
-      x: at.x - Math.sin(angle) * JAR_MIDDLE,
-      y: at.y + Math.cos(angle) * JAR_MIDDLE,
-      angle,
+      x: at.x,
+      y: at.y + JAR_MIDDLE * size,
+      angle: Math.sin(age * 1.9) * 0.16 * part,
+      wide: size,
+      high: size,
     })
+  }
+
+  /** Flames all around the feet of whoever burns, and one on its head. */
+  const drawBurning = ({ run, alpha, now }: Moment) => {
+    for (const { foe: id, steps } of run.finds.burning) {
+      const foe = run.rooms[run.at].foes.find((one) => one.id === id)
+      if (!foe) continue
+      const { x, y } = placeOf(foe, alpha)
+      const { width, height } = foe
+      const fade = clamp(steps / 30)
+      const size = Math.min(1.5, 0.6 + Math.max(width, height) / 220) * fade
+      for (let i = 0; i < FIRES; i += 1) {
+        const side = i / (FIRES - 1) - 0.5
+        const isTop = i === Math.floor(FIRES / 2)
+        const lick = 1 + 0.22 * Math.sin(now * 0.31 + i * 2.1 + id)
+        small.put(foeFire, {
+          x: x + side * width * 1.1,
+          y: isTop ? y - height * 0.9 : y - height * 0.12 * (i % 2),
+          angle: side * 0.5 + 0.1 * Math.sin(now * 0.2 + i + id),
+          wide: size * (2 - lick),
+          high: size * lick,
+          alpha: 0.95,
+        })
+      }
+    }
   }
 
   const hurls: Show = ({ age, facing }, at, { alpha }) => {
@@ -320,7 +364,7 @@ export const createFindsView = (): FindsView => {
     pickledBees: flies,
     dragonsLeftovers: breathes,
     bottledSunset: sinks,
-    pottersApology: flings,
+    pottersApology: swells,
     movingGhost: hurls,
     moonInABucket: floats,
   }
@@ -398,6 +442,7 @@ export const createFindsView = (): FindsView => {
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
       if (!run.ending) {
+        drawBurning(moment)
         drawSwarm(moment)
         drawAlong(moment)
       }

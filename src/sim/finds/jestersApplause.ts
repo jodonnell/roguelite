@@ -2,7 +2,6 @@ import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
 import { scatterGold } from "@/src/sim/loot"
 import { kindOf } from "@/src/sim/stepFoes"
-import { isGolden } from "./bottledSunset"
 import type { Find } from "./find"
 import { foesNear, tell } from "./harm"
 
@@ -11,9 +10,8 @@ const CLAP_STEPS = 70
 const MERRY_WEIGHT = 5
 /** Only who is as near as this has seen it. */
 const SEES = 1200
-/** What each throws, and what it throws in the light of a sunset. */
+/** What each throws. */
 const COINS = 2
-const GOLDEN_COINS = 6
 
 export const jestersApplause: Find = {
   name: "Applause for a Jester",
@@ -32,8 +30,7 @@ export const jestersApplause: Find = {
         tell(run, "jestersApplause", over, 40)
         // There is no money in what was only drawn.
         if (rank === "copy" || foe.isCopy) continue
-        const coins = isGolden(run) ? GOLDEN_COINS : COINS
-        scatterGold(run, coins, foe.x, foe.y - foe.height / 2)
+        scatterGold(run, COINS, foe.x, foe.y - foe.height / 2)
       }
     },
   },

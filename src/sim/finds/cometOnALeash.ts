@@ -1,4 +1,5 @@
 import type { Run } from "@/src/sim/state"
+import { ignite } from "./burn"
 import type { Find, Thing } from "./find"
 import { foesNear, heroMiddle, hit, mightOf, nip, putThing, tell } from "./harm"
 
@@ -6,7 +7,7 @@ const LEASH = 140
 /** So many steps for once round the hero. */
 const ROUND_STEPS = 80
 const SIZE = 26
-const BURN = 0.45
+const BURN = 0.3
 /** Off the leash it runs so fast, for so long, and hits as hard as this. */
 const RUNS = 30
 const RUN_STEPS = 24
@@ -40,6 +41,7 @@ const runOff = (run: Run, comet: Thing, since: number) => {
   for (const foe of foesNear(run, comet, SIZE * 1.6)) {
     if (comet.struck.includes(foe.id)) continue
     comet.struck.push(foe.id)
+    ignite(run, foe)
     hit(run, foe, mightOf(run) * RUN_BLOW, comet.wasX)
   }
 }
@@ -47,7 +49,8 @@ const runOff = (run: Run, comet: Thing, since: number) => {
 export const cometOnALeash: Find = {
   name: "A Comet on a Leash",
   line: "It has seen a lamp-post, and would like to see it again.",
-  does: "A small comet runs round you and singes foes. Dash, and it tears loose, through everybody ahead, and comes back.",
+  does: "A comet circles you and burns enemies.",
+  more: "Dash, and it shoots ahead.",
   theme: "fire",
   on: {
     dash(run, { direction }) {
@@ -89,6 +92,7 @@ export const cometOnALeash: Find = {
     for (const foe of foesNear(run, comet, SIZE)) {
       if (comet.struck.includes(foe.id)) continue
       comet.struck.push(foe.id)
+      ignite(run, foe)
       nip(run, foe, mightOf(run) * BURN, x)
     }
   },

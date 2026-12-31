@@ -1,4 +1,5 @@
 import type { Run } from "@/src/sim/state"
+import { ignite } from "./burn"
 import type { Find } from "./find"
 import {
   foesNear,
@@ -15,7 +16,7 @@ export const STEAM_REACH = 115
 const STEAM_LASTS = 110
 /** It scalds once in so many steps, and takes this part of a blow. */
 const SCALD_STEPS = 24
-const SCALD = 0.3
+const SCALD = 0.2
 /** How much faster a jump goes up out of steam. */
 const LIFT = 1.25
 /** With thunder in it, it strikes when it is so old. */
@@ -38,7 +39,8 @@ const lift = (run: Run) => {
 export const quarrelsomeKettle: Find = {
   name: "The Quarrelsome Kettle",
   line: "It boils over at the least thing. You need only run past it.",
-  does: "A dash leaves a cloud of steam. It scalds foes, and throws you much higher if you jump in it.",
+  does: "Your dash leaves steam that burns enemies.",
+  more: "Jump in it to fly higher.",
   theme: "fire",
   on: {
     dash(run) {
@@ -67,6 +69,7 @@ export const quarrelsomeKettle: Find = {
     }
     if (cloud.age % SCALD_STEPS !== SCALD_STEPS / 2) return
     for (const foe of foesNear(run, cloud, cloud.reach)) {
+      ignite(run, foe)
       nip(run, foe, mightOf(run) * SCALD, cloud.x)
     }
   },

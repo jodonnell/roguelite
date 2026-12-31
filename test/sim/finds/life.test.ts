@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { CELL } from "@/src/sim/grid"
-import { spillCake } from "@/src/sim/loot"
 import { type FindName, findOf } from "@/src/sim/finds"
 import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import type { Run } from "@/src/sim/state"
@@ -88,52 +86,5 @@ describe("a table for one", () => {
     const run = fieldWith(["tableForOne"])
     fell(run, putFoe(run, 200))
     expect(cakesIn(run)).toHaveLength(0)
-  })
-})
-
-describe("a bottled sunset", () => {
-  it("lets the light of a won room out on all foes of the next", () => {
-    const run = fieldWith(["bottledSunset"])
-    fell(run, putFoe(run, 200))
-    expect(countOf(run, "bottledSunset")).toBe(1)
-    const foes = [putFoe(run, -700), putFoe(run, 600)]
-    playUntil(run, () => foes.every((foe) => lossOf(foe) > 0))
-    expect(countOf(run, "bottledSunset")).toBe(0)
-    const { health } = foes[0]
-    play(run, {}, 300)
-    expect(foes[0].health).toBe(health)
-  })
-})
-
-describe("the dragon's leftovers", () => {
-  it("lets the next few swings breathe fire after a cake", () => {
-    const run = fieldWith(["dragonsLeftovers"])
-    const foe = putFoe(run, run.stats.reach + 120)
-    const swing = () => {
-      play(run, { attack: true }, 1)
-      play(run, {}, 40)
-    }
-    run.hero.x += 1
-    run.hero.facing = 1
-    swing()
-    expect(lossOf(foe)).toBe(0)
-    spillCake(run, run.hero.x, run.hero.y - 40)
-    playUntil(run, () => countOf(run, "dragonsLeftovers") > 0)
-    const breaths = countOf(run, "dragonsLeftovers")
-    swing()
-    expect(lossOf(foe)).toBeGreaterThan(0)
-    expect(countOf(run, "dragonsLeftovers")).toBe(breaths - 1)
-  })
-
-  it("doesn't burn through a wall", () => {
-    const run = fieldWith(["dragonsLeftovers"])
-    const foe = putFoe(run, run.stats.reach + 120)
-    const column = Math.floor((run.hero.x + run.stats.reach + 40) / CELL)
-    for (const cells of run.rooms[run.at].grid) cells[column] = "solid"
-    spillCake(run, run.hero.x, run.hero.y - 40)
-    playUntil(run, () => countOf(run, "dragonsLeftovers") > 0)
-    play(run, { attack: true }, 1)
-    play(run, {}, 40)
-    expect(lossOf(foe)).toBe(0)
   })
 })

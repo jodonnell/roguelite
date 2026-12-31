@@ -135,10 +135,10 @@ const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
   Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
 /**
- * Finds that find gold of their own: coins for a clap, and twice as much in the light
- * of a sunset. A cake of theirs costs or pays nothing.
+ * Finds that find gold of their own: coins for a clap. A cake of theirs costs or pays
+ * nothing.
  */
-const PAYING_FINDS: readonly FindName[] = ["bottledSunset", "jestersApplause"]
+const PAYING_FINDS: readonly FindName[] = ["jestersApplause"]
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
   "hatLover",
@@ -271,7 +271,6 @@ export const watch = (run: Run) => {
       (hasQuirk(run.heir, "hatLover")
         ? paid(run, room, felled * MOST_BY_HATS)
         : 0) +
-      (run.finds.has.includes("bottledSunset") ? paid(run, room, felled) : 0) +
       (gives ? paid(run, room, MOST_GIVEN) : 0) +
       (pays ? paid(run, room, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")

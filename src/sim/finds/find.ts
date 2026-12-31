@@ -134,6 +134,8 @@ export type Finds = {
   saved: Partial<Record<FindName, number>>
   /** The step of the run from which on those that rest can act again. */
   restsUntil: Partial<Record<FindName, number>>
+  /** The foes that burn, by number, and for how long they still do. */
+  burning: { foe: number; steps: number }[]
   /** What is in the room of this number. */
   things: Thing[]
   at: number

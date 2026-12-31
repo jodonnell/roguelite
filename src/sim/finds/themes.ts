@@ -9,6 +9,8 @@ export type Theme = "fire" | "crits" | "thorns" | "spells" | "helpers"
 
 /** What all finds of a direction gain by each further one. */
 const GAINS = {
+  /** Of what a burn takes. */
+  fire: 0.5,
   /** Of what a blow does, on top of what a crit has. */
   crits: 0.5,
 } as const

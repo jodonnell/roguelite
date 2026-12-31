@@ -75,10 +75,17 @@ export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
  * Takes health and nothing else, for what goes on and on: a foe that was thrown
  * or stopped by it could never strike again.
  */
-export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
+export const nip = (
+  run: Run,
+  foe: Foe,
+  damage: number,
+  fromX: number,
+  /** No guard stops it. */
+  { isSure = false } = {},
+) => {
   if (foe.safeSteps > 0) return
   const way: Direction = foe.x < fromX ? -1 : 1
-  if (kindOf(foe.kind).guards?.(foe, run, way)) return
+  if (!isSure && kindOf(foe.kind).guards?.(foe, run, way)) return
   if (foe.isWarded || foe.health <= damage) {
     hurtFoe(run, foe, damage, way, { kind: "find" })
     return

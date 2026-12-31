@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
-import { play, playUntil } from "../play"
+import { play } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 
 /*
@@ -56,10 +56,12 @@ describe("finds with a weapon that pecks", () => {
   it("has the dragon breathe once at a time", () => {
     const run = holding("woodpecker", ["dragonsLeftovers"])
     putFoe(run, 80)
-    run.finds.tallies.dragonsLeftovers = 3
-    play(run, { attack: true }, 1)
-    playUntil(run, ({ finds }) => finds.things.length === 0, { attack: true })
-    expect(run.finds.tallies.dragonsLeftovers).toBe(2)
+    let most = 0
+    for (let i = 0; i < 200; i += 1) {
+      play(run, { attack: true }, 1)
+      most = Math.max(most, run.finds.things.length)
+    }
+    expect(most).toBe(1)
   })
 })
 
@@ -67,7 +69,6 @@ describe("finds with a weapon that is held back", () => {
   it("has the dragon's fire wait for the blow", () => {
     const run = holding("clapper", ["dragonsLeftovers"])
     const foe = putFoe(run, run.stats.reach + 200)
-    run.finds.tallies.dragonsLeftovers = 1
     play(run, { attack: true }, 40)
     expect(run.hero.charge).toBeGreaterThan(0)
     expect(lossOf(foe)).toBe(0)

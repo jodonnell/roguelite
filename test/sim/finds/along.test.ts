@@ -79,28 +79,6 @@ describe("the quarrelsome kettle", () => {
   })
 })
 
-describe("the potter's apology", () => {
-  it("leaves a jar where a foe fell, and not for a copy", () => {
-    const run = fieldWith(["pottersApology"])
-    putFoe(run, 100, { health: 1 }).isCopy = true
-    swing(run)
-    expect(run.rooms[run.at].props).toHaveLength(0)
-    putFoe(run, 100, { health: 1 })
-    swing(run)
-    expect(run.rooms[run.at].props.map(({ kind }) => kind)).toEqual(["jar"])
-  })
-
-  it("has a jar that is hit fly at the next foe", () => {
-    const run = fieldWith(["pottersApology"])
-    const foe = putFoe(run, 500)
-    putJar(run, 100)
-    swing(run)
-    playUntil(run, () => lossOf(foe) > 0, {}, 90)
-    play(run, {}, 5)
-    expect(run.finds.things).toHaveLength(0)
-  })
-})
-
 describe("the echo in a jam jar", () => {
   const ring = (run: Run) => {
     playUntil(run, isReady)

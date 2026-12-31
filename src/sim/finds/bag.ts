@@ -18,6 +18,7 @@ export const createFinds = (at: number, random: number): Finds => ({
   tallies: {},
   saved: {},
   restsUntil: {},
+  burning: [],
   things: [],
   at,
   opened: [],

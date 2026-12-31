@@ -46,17 +46,6 @@ describe("pairs that do something wonderful", () => {
     expect(pairOf("lateClock", [])).toBeUndefined()
   })
 
-  it("turn foes into jars, and jars into bees", () => {
-    const run = fieldWith(["pottersApology", "pickledBees"])
-    fellOne(run)
-    playUntil(run, isReady)
-    const [jar] = run.rooms[run.at].props
-    run.hero.x = jar.x - 100
-    expect(findOf("pickledBees").count?.(run)).toBe(0)
-    swing(run)
-    expect(findOf("pickledBees").count?.(run)).toBeGreaterThan(0)
-  })
-
   it("have steam strike like a thundercloud", () => {
     const strikes = (finds: readonly FindName[]) => {
       const run = fieldWith(finds)
@@ -100,20 +89,6 @@ describe("pairs that do something wonderful", () => {
     expect(bounces(["leftBehindShadow", "duchessCushion"])).toBe(1)
   })
 
-  it("breathe fire with every swing while the hero is large", () => {
-    const run = fieldWith(["tableForOne", "dragonsLeftovers"])
-    run.finds.tallies.tableForOne = 500
-    const foe = putFoe(run, run.stats.reach + 200)
-    const { x } = foe
-    for (let i = 0; i < 3; i += 1) {
-      foe.x = x
-      const before = foe.health
-      swing(run)
-      play(run, {}, 30)
-      expect(foe.health).toBeLessThan(before)
-    }
-  })
-
   it("mend the crown with a wound that never comes", () => {
     const run = fieldWith(["eggshellCrown", "lateClock"])
     touch(run)
@@ -123,21 +98,17 @@ describe("pairs that do something wonderful", () => {
     expect(findOf("eggshellCrown").isOut?.(run)).toBe(false)
   })
 
-  it("pay more for applause in the last light of a sunset", () => {
-    const coins = (hasSun: boolean) => {
-      const run = fieldWith(["bottledSunset", "jestersApplause"])
-      if (hasSun) {
-        run.finds.tallies.bottledSunset = 1
-        putFoe(run, 500)
-        playUntil(run, ({ finds }) => finds.things.length > 0)
-        run.rooms[run.at].foes = []
-      }
-      putFoe(run, 400, { isStill: false })
-      fellOne(run)
-      const { loot } = run.rooms[run.at]
-      return loot.reduce((sum, { value }) => sum + value, run.gold)
+  it("have fire reach farther while the hero is large", () => {
+    const reached = (isLarge: boolean) => {
+      const run = fieldWith(["tableForOne", "dragonsLeftovers"])
+      run.finds.tallies.tableForOne = isLarge ? 500 : 0
+      const foe = putFoe(run, 440)
+      swing(run)
+      play(run, {}, 30)
+      return lossOf(foe) > 0
     }
-    expect(coins(true)).toBeGreaterThan(2 * coins(false))
+    expect(reached(false)).toBe(false)
+    expect(reached(true)).toBe(true)
   })
 
   it("have chairs make foes float", () => {

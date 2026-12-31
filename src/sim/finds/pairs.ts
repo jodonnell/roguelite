@@ -22,32 +22,24 @@ export const pairs: readonly Pair[] = [
     line: "You can plunge onto your own shadow, and bounce.",
   },
   {
-    both: ["pottersApology", "pickledBees"],
-    line: "Foes leave jars, and the jars have bees in them.",
-  },
-  {
     both: ["threeLeggedMetronome", "sockThunder"],
     line: "Every crit calls down lightning.",
-  },
-  {
-    both: ["tableForOne", "dragonsLeftovers"],
-    line: "While you are large, every swing breathes fire.",
   },
   {
     both: ["eggshellCrown", "lateClock"],
     line: "A wound that never comes mends the crown.",
   },
   {
-    both: ["bottledSunset", "jestersApplause"],
-    line: "Until the sun is down, they throw three times as many coins.",
-  },
-  {
-    both: ["movingGhost", "pottersApology"],
-    line: "Every foe leaves a jar, and every jar calls the ghost.",
-  },
-  {
     both: ["eggshellCrown", "sockThunder"],
     line: "Every crit calls down lightning.",
+  },
+  {
+    both: ["tableForOne", "dragonsLeftovers"],
+    line: "While you are large, your fire reaches farther.",
+  },
+  {
+    both: ["bottledSunset", "pottersApology"],
+    line: "One that burns down explodes, and lights the next.",
   },
   {
     both: ["movingGhost", "moonInABucket"],
