@@ -21,7 +21,7 @@ const CREAM = ["#e0c8a8", "#d4b898", "#ead6b8"]
 const SPONGE = ["#a87a4c", "#b48654", "#9c6e46"]
 const SILVER = ["#8a9ab8", "#98a8c4", "#7c8cac"]
 const CANDLES = { x: 24, y: 8 }
-const byCandle = glow(CANDLES.x, CANDLES.y, 16, 0.24, 0.5)
+const byCandle = glow(CANDLES.x, CANDLES.y, 18, 0.3, 0.6)
 
 /** A chair for a giant: its back, its seat, and its rungs. */
 const farChair = (cut: Cutter) => {
@@ -95,8 +95,8 @@ const candlestick = (cut: Cutter) => {
       { colors: CREAM, light: 0.66, isSoft: true, lead: 4 },
     )
     for (const [part, colors, light] of [
-      [1, ["#f0a03c", "#ffb84a"], 0.78],
-      [0.5, ["#ffe09a"], 1],
+      [1, ["#f0a03c", "#ffb84a"], 1],
+      [0.5, ["#ffe09a"], 1.2],
     ] as const) {
       cut(
         cells(
@@ -199,8 +199,8 @@ const mouseHouse = (cut: Cutter, x: number, floor: number) => {
   })
   cut(lancet(at(x), at(floor), at(2.2), at(3.2)), {
     colors: ["#f0a848", "#ffc468", "#e89a40"],
-    light: 0.7,
-    unlit: 0.5,
+    light: 1,
+    unlit: 0.36,
     shines: true,
     cut: fan(at(x), at(floor), 6, [at(1.5)]),
     lead: 5,
@@ -281,7 +281,7 @@ export const giantTable: Character = {
     slab(cut, [1, 1, 63, 26], {
       colors: ["#3e2856", "#48305e", "#36264f"],
       light: byCandle,
-      unlit: 0.62,
+      unlit: 0.52,
       cut: upright(120),
       inner: 2.2,
     })
@@ -319,16 +319,16 @@ export const giantTable: Character = {
     })
     cut(lancet(at(58), at(15.8), at(5.6), at(8.6)), {
       colors: ["#3f5f94", "#4a6c9e", "#385688"],
-      light: 0.56,
-      unlit: 0.56,
+      light: 0.9,
+      unlit: 0.36,
       shines: true,
       cut: shards(84, 11),
       lead: 5,
     })
     cut(ellipse(at(58.6), at(11), 56), {
       colors: ["#dcd8b8", "#e6e2c6"],
-      light: 0.62,
-      unlit: 0.5,
+      light: 1.1,
+      unlit: 0.34,
       shines: true,
       cut: shards(50, 2),
       lead: 5,
