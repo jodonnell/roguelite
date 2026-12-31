@@ -2,7 +2,8 @@ import { foesNear, heroMiddle, mightOf } from "@/src/sim/finds/harm"
 import { WHOLE } from "@/src/sim/gear"
 import { launch } from "@/src/sim/shots"
 import type { Power } from "./power"
-import { isCutting, tellPower } from "./tell"
+import { isCutting } from "@/src/sim/tricks"
+import { tellPower } from "./tell"
 
 /** So many coins are kept ready, and no more. */
 export const MOST_READY = 12

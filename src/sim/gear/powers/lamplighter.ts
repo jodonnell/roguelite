@@ -4,7 +4,8 @@ import { WHOLE } from "@/src/sim/gear"
 import { sendFireflies } from "@/src/sim/spell"
 import type { Run } from "@/src/sim/state"
 import type { Power } from "./power"
-import { isCutting, tellPower } from "./tell"
+import { isCutting } from "@/src/sim/tricks"
+import { tellPower } from "./tell"
 
 export const LAMP_STEPS = 420
 /** How far its light gets. */

@@ -149,6 +149,25 @@ describe("bees", () => {
     expect(run.hero.health).toBe(run.stats.health)
   })
 
+  it("leave jars, chests and levers to her dipper, which spares foes", () => {
+    const run = facing("#..@c............#")
+    const [foe] = foesOf(run)
+    const { x, y } = run.hero
+    const jar = { kind: "jar", id: 999, x: x + CELL, y, hits: 9 } as const
+    run.rooms[run.at].props = [{ ...jar }]
+    swing(run)
+    expect(run.rooms[run.at].props[0].hits).toBe(8)
+    expect(knackOf(run).rest).toBe(0)
+    expect(run.hero.struck).not.toContain(foe.id)
+  })
+
+  it("don't keep her from plunging, as all can", () => {
+    const run = facing("#..@.............#")
+    Object.assign(run.hero, { y: run.hero.y - 3 * CELL, isGrounded: false })
+    play(run, { down: true, attack: true }, 1)
+    expect(run.hero.move).toBe("plunge")
+  })
+
   it("leave one after the other for as long as she holds the key", () => {
     const run = facing("#..@.......c.....#")
     foesOf(run)[0].health = 1e6

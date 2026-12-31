@@ -1,3 +1,4 @@
+import { dipperBox } from "@/src/sim/heroes/knacks/bees/order"
 import { type Box, boxOf } from "@/src/sim/body"
 import { blowStats, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -46,6 +47,8 @@ const isCarriedOff = ({ hero, events }: Run) =>
 /** Where the blow of this step hits, and what an echo of it looks like. */
 const blowOf = (run: Run): readonly [string, Box] | null => {
   const { hero } = run
+  const dipper = dipperBox(run)
+  if (dipper) return ["echo", dipper]
   const stats = blowStats(hero, run.stats)
   if (swingPhase(hero, stats) !== "active" && !isCarriedOff(run)) return null
   const swing = swingBox(hero, stats)

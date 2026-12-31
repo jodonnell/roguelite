@@ -250,7 +250,12 @@ describe("the jar with a loose lid", () => {
       run.shots = []
       play(run, { attack: true }, 1)
       playUntil(run, isFree)
-      return flies(run).length
+      const { length } = flies(run)
+      // Who only points is free again at once, but can't point at once.
+      playUntil(run, ({ hero: { knack }, freeze }) => {
+        return freeze === 0 && (knack?.of !== "beekeeper" || knack.rest === 0)
+      })
+      return length
     })
   const FAR = "#.@..........c.#"
 

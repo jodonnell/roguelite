@@ -11,6 +11,7 @@ import {
   isPlunging,
   swingPhase,
 } from "./hero"
+import { hasPointed } from "./heroes/knacks/bees/order"
 import { hitIn } from "./hits"
 import { fillLadle, serveSoup } from "./soup"
 import type { Run } from "./state"
@@ -161,6 +162,7 @@ export const strike = (run: Run) => {
       run.events.push({ type: "toll", x, y: hero.y })
     }
   }
+  if (hasPointed(run)) serveSoup(run)
   const { stretch } = run.finds
   const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
   if (box) cutShots(run, box)

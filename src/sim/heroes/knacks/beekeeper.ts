@@ -21,7 +21,7 @@ import {
   tryFly,
   tryLift,
 } from "./bees/lift"
-import { readStroke, send, tryPoint } from "./bees/order"
+import { readStroke, send, stepDipper } from "./bees/order"
 import type { Knack } from "./knack"
 
 /*
@@ -142,7 +142,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     tryLift(state, run)
     tryFly(state, run)
     stepLift(state, run)
-    tryPoint(state, run)
+    stepDipper(state, run)
   },
 
   move: flyKeeper,

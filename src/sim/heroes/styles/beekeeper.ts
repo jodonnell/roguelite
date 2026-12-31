@@ -1,4 +1,4 @@
-import { startMove } from "@/src/sim/hero"
+import { startMove, startPlunge } from "@/src/sim/hero"
 import type { Style } from "./style"
 
 /*
@@ -12,7 +12,13 @@ const STUMBLE_STEPS = 6
 const STUMBLE_SPEED = 1.3
 
 export const beekeeper: Style = {
-  attack: { press() {} },
+  attack: {
+    press(now) {
+      const { hero } = now
+      if (hero.attackWait === 0 || hero.move !== "free") return
+      if (hero.held.down && !hero.isGrounded) startPlunge(now)
+    },
+  },
   dash: {
     step({ hero, stats }) {
       hero.vy = 0

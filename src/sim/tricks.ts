@@ -4,6 +4,7 @@ import { mightOf } from "./finds/harm"
 import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
 import { blowStats } from "./hero"
+import { hasPointed } from "./heroes/knacks/bees/order"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
@@ -125,8 +126,11 @@ const kindle = (run: Run) => {
 }
 
 /** Whether a swing begins to hit in this step. */
-export const isCutting = ({ hero, stats }: Run) =>
-  hero.move === "swing" && hero.moveSteps === blowStats(hero, stats).windup
+export const isCutting = (run: Run) => {
+  const { hero, stats } = run
+  const { windup } = blowStats(hero, stats)
+  return (hero.move === "swing" && hero.moveSteps === windup) || hasPointed(run)
+}
 
 /** Lets every third swing fly on by itself. */
 const flyOn = (run: Run) => {

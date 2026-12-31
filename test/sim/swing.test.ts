@@ -12,7 +12,11 @@ const phase = ({ hero, stats }: Run) => swingPhase(hero, stats)
 const isFree = ({ hero }: Run) => hero.move === "free"
 
 /** A foe that does nothing, one cell away from the hero. */
-const facing = (picture = "#......@cc.....#", stats = {}) => {
+const facing = (
+  picture = "#......@cc.....#",
+  stats = {},
+  hero: HeroName = "bellguard",
+) => {
   const run = runIn(
     `
 ################
@@ -23,7 +27,7 @@ const facing = (picture = "#......@cc.....#", stats = {}) => {
 ${picture}
 ################
 `,
-    { stats },
+    { stats, heir: { name: "Wren", hero, quirk: "storyteller" } },
   )
   run.hero.safeSteps = 10_000
   // They keep still, so that only the sword moves them.
@@ -65,7 +69,7 @@ describe("a swing", () => {
       "hits a %s that the hero stands in, also at its very edge",
       (kind) => {
         for (const side of [1, -1]) {
-          const run = facing("#......@.......#", stats)
+          const run = facing("#......@.......#", stats, hero)
           const { left, right } = boxOf(run.hero)
           const touching = (right - left + PROPS[kind].width) / 2 - 1
           const x = run.hero.x + side * touching

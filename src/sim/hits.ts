@@ -39,6 +39,8 @@ type HitOptions = Readonly<{
   propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
+  /** It only hits things. */
+  sparesFoes?: boolean
   /** It neither moves a foe nor stops what it is doing. */
   isLight?: boolean
 }>
@@ -58,6 +60,7 @@ export const hitIn = (
     propsIn = box,
     kind,
     isLight,
+    sparesFoes = false,
   }: HitOptions,
 ): boolean => {
   const { hero, stats } = run
@@ -65,7 +68,9 @@ export const hitIn = (
   const isNew = (id: number) => !struck.includes(id)
   const isMet = (id: number, boxes: readonly Box[]) =>
     isNew(id) && boxes.some((other) => overlaps(box, other))
-  const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const inWay = sparesFoes
+    ? []
+    : foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
   // A blow goes through what nothing can hurt now, and is over for it: a plunge
   // doesn't bounce there, and a throw doesn't hurt it a little later.
   const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)

@@ -1,10 +1,12 @@
+import type { Box } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
 import { cutShots } from "@/src/sim/stepShots"
 import { type BeekeeperKnack, foeWith, middleOf, setTask, tell } from "./bee"
 
 /*
- * Her dipper is a baton, and no weapon. Each stroke of it sends one more bee to whom it points at,
+ * Her dipper is a baton, and no weapon: it only opens chests and the like. Each stroke of it sends one more bee to whom it points at,
  * and all that are out along with it.
  */
 
@@ -55,34 +57,59 @@ export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
   if (next) tell(run, "send", middleOf(next))
 }
 
-/** For so long after she pointed her dipper bats away what flies at her. */
+/** Whether she points in this step, which is all the swing that she has. */
+export const hasPointed = ({ hero: { knack } }: Pick<Run, "hero">) =>
+  knack?.of === "beekeeper" && knack.rest === POINT_STEPS
+
+/**
+ * For so long after she pointed her dipper bats away what flies at her, and knocks at
+ * whatever isn't alive.
+ */
 const BATS_STEPS = 8
 
-const bat = (run: Run) => {
-  const { hero, stats } = run
+/** Where the dipper is while it does that. */
+export const dipperBox = ({ hero, stats }: Run): Box | null => {
+  const { knack } = hero
+  if (knack?.of !== "beekeeper" || knack.rest <= POINT_STEPS - BATS_STEPS) {
+    return null
+  }
   const { x, y, facing, height, width } = hero
   const tip = x + facing * stats.reach
   const heel = x - (facing * width) / 2
-  cutShots(run, {
+  return {
     left: Math.min(tip, heel),
     right: Math.max(tip, heel),
     top: y - height * 1.3,
     bottom: y,
-  })
+  }
+}
+
+const bat = (run: Run) => {
+  const box = dipperBox(run)
+  if (!box) return
+  cutShots(run, box)
+  hitIn(run, box, () => 0, { kind: "swing", sparesFoes: true })
 }
 
 /** She points, whatever else she is at. No arm of hers gets in anybody's way. */
-export const tryPoint = (state: BeekeeperKnack, run: Run) => {
+const point = (state: BeekeeperKnack, run: Run) => {
   const { hero, stats } = run
-  state.rest = Math.max(0, state.rest - 1)
-  if (state.rest > POINT_STEPS - BATS_STEPS) bat(run)
   if (stats.ownAttack !== "beekeeper" || state.rest > 0) return
+  // That is a plunge, as it is of all.
+  if (hero.move === "free" && hero.held.down && !hero.isGrounded) return
   const isAble = hero.move === "free" || hero.move === "knack"
   if (!isAble || (hero.attackWait === 0 && !hero.held.attack)) return
   hero.attackWait = 0
+  hero.struck = []
   hero.swings += 1
   state.rest = POINT_STEPS
   tell(run, "point", middleOf(hero))
+}
+
+export const stepDipper = (state: BeekeeperKnack, run: Run) => {
+  state.rest = Math.max(0, state.rest - 1)
+  point(state, run)
+  bat(run)
 }
 
 /** Whom the others are on. */
