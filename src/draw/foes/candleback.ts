@@ -1,36 +1,60 @@
-import { fan } from "../glass/cuts"
-import type { Glass } from "../glass/paintPart"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NO_LEAD } from "./pieces"
+import { NO_LEAD } from "./pieces"
 
-const CRIMSON = "#c22a48"
-const PLUM = "#6a3f9a"
-const WAX = "#fff0c4"
+const SHELL = "#a02c68"
+const SHELL_LIGHT = "#ff9a5a"
+const SHELL_DEEP = "#3c0c48"
+const PLUM = "#4c2a86"
+const WAX = "#f4dcae"
+const WAX_DEEP = "#9a5a7a"
 const FLAME = "#ffa92e"
-const GOLD = "#ffbe3a"
+const GOLD = "#eaa632"
+const NIGHT = "#1a0a2c"
 const LEAD = { outer: 7 }
 
 const leg: Glass = [
   {
-    points: [-9, -8, 10, -8, 14, 20, 20, 40, -7, 40, -5, 20],
-    colors: ["#8a3a72"],
+    points: [-9, -8, 10, -8, 14, 18, 9, 26, 22, 40, -8, 40, -3, 26, -7, 18],
+    colors: ["#5c2a86"],
     ...LEAD,
+    painted: {
+      high: "#d08aff",
+      strokes: [
+        line([-8, 17, 3, 21, 14, 17], 3, { strength: 0.8 }),
+        line([-6, 4, 2, 7, 12, 3], 2.4, { strength: 0.6 }),
+      ],
+    },
   },
 ]
 
 const flame: Glass = [
   {
-    points: [-10, 0, -9, -15, -1, -42, 9, -16, 9, 0, 0, 5],
-    colors: [FLAME],
+    points: [-9, 0, -10, -13, -2, -43, 9, -15, 9, -1, 0, 5],
+    colors: ["#ff9a1e"],
     light: 1.7,
     outer: NO_LEAD,
-  },
-  {
-    points: [-4, 0, -3, -9, 0, -20, 4, -9, 4, 0],
-    colors: ["#fff6c0"],
-    light: 1.8,
-    outer: NO_LEAD,
+    painted: {
+      deep: "#ff5a0a",
+      high: "#ffd84a",
+      relief: 0.6,
+      strokes: [
+        wash([0, 0, 0, -10, -1, -22], 9, 0.95, "#fff3b0"),
+        wash([0, 2, 0, -1], 8, 0.4, "#7a6aff"),
+      ],
+    },
   },
 ]
 
@@ -65,14 +89,88 @@ const LEGS = [-78, -40, 14, 48]
 const allLegs = (of: (i: number) => { turn?: number; x?: number }) =>
   Object.fromEntries(LEGS.map((_, i) => [`leg${i}`, of(i)]))
 
-const EYES = {
-  at: [
-    [36, -10],
-    [62, -12],
-  ],
-  size: 11,
-  white: "#ffd23a",
-} as const
+/** Its eyes are two more lights, and only danger makes them red. */
+const eyesIn = (look: Look, pupil?: string): Glass => [
+  ...lampEye(
+    {
+      x: 33,
+      y: -11,
+      size: 10,
+      color: "#ffc23a",
+      high: "#fff8c0",
+      inward: 1,
+      dark: NIGHT,
+      pupil,
+    },
+    look,
+  ),
+  ...lampEye(
+    {
+      x: 60,
+      y: -12,
+      size: 9,
+      color: "#ffc23a",
+      high: "#fff8c0",
+      inward: -1,
+      dark: NIGHT,
+      pupil,
+    },
+    look,
+  ),
+]
+
+/** A round window in its shell, with the light of a candle behind it. */
+const roseWindow = (x: number, y: number, r: number): Shape[] => [
+  {
+    points: ring(x, y, r, r * 1.08).slice(0, 24),
+    colors: [GOLD],
+    outer: 5,
+    painted: {
+      high: "#fff0a0",
+      strokes: along(ring(x, y, r * 0.86, r * 0.93), 12, (px, py) =>
+        spot(ring(px, py, r * 0.075).slice(0, 24), "ink"),
+      ),
+    },
+  },
+  {
+    points: ring(x, y, r * 0.68, r * 0.74).slice(0, 24),
+    colors: ["#ff9a2e"],
+    light: 1.5,
+    outer: 3.4,
+    painted: {
+      deep: "#d04a1a",
+      high: "#fff2a0",
+      relief: 0.4,
+      strokes: [
+        wash([x, y, x + 1, y], r * 0.9, 0.45, "light"),
+        // Six petals of stone.
+        ...Array.from({ length: 6 }, (_, i) => (i * Math.PI) / 3 + 0.5).map(
+          (turn) =>
+            line(
+              [
+                x,
+                y,
+                x + Math.cos(turn) * r * 0.72,
+                y + Math.sin(turn) * r * 0.76,
+              ],
+              r * 0.13,
+              { width: [r * 0.13], strength: 0.95 },
+            ),
+        ),
+        spot(ring(x, y, r * 0.2).slice(0, 24), "ink"),
+      ],
+    },
+  },
+]
+
+/** A drop of wax, that has a light side. */
+const drip = (x: number, from: number, to: number): Stroke[] => [
+  wash([x - 4, from, x - 4, to], 5, 0.3),
+  line([x + 3, from + 4, x + 3.5, to - 3], 3, {
+    paint: "light",
+    strength: 0.6,
+  }),
+]
 
 /** A beetle that carries lit candles on its back, and runs people over. */
 export const candleback: FoeGlass = {
@@ -86,35 +184,102 @@ export const candleback: FoeGlass = {
       hops: 0.4,
       glass: [
         {
+          // Two wing cases, closed over a light: one large, one behind it.
           points: [
             -96, -30, -96, -74, -68, -114, -18, -136, 34, -126, 70, -92, 82,
             -54, 74, -24, 0, -16, -80, -18,
           ],
-          colors: [CRIMSON],
-          cut: fan(-8, -68, 6, [24, 58]),
-          inner: 3.6,
+          colors: [SHELL],
+          light: 1.08,
+          cut: alongLines([104, -112, 66, -84, 60, -52, 66, -8]),
+          inner: 4.4,
           ...LEAD,
+          painted: {
+            deep: SHELL_DEEP,
+            high: SHELL_LIGHT,
+            round: 58,
+            hatch: 0.14,
+            strokes: [
+              // The candles shine down into it.
+              wash(
+                [-60, -84, -20, -100, 30, -96, 56, -76],
+                34,
+                0.32,
+                "#ff8a3a",
+              ),
+              ...between(
+                [-86, -84, -90, -56, -84, -24],
+                [50, -106, 52, -64, 48, -20],
+                8,
+                (points) =>
+                  line(points, 2.4, { paint: "#4a0a4c", strength: 0.55 }),
+              ),
+              // A border of small arches, like those of a chapel.
+              line([-100, -36, -40, -31, 20, -30, 84, -38], 3, { width: [3] }),
+              ...along([-92, -28, -40, -23, 20, -22, 78, -29], 13, (x, y) =>
+                line(
+                  [
+                    x - 5,
+                    y + 6,
+                    x - 4,
+                    y - 1,
+                    x,
+                    y - 5,
+                    x + 4,
+                    y - 1,
+                    x + 5,
+                    y + 6,
+                  ],
+                  2.2,
+                  {
+                    width: [2.2],
+                    paint: "#ffcf6a",
+                  },
+                ),
+              ),
+            ],
+          },
         },
-        ...(
-          [
-            [-54, -54, 15],
-            [42, -58, 15],
-            [-8, -68, 21],
-          ] as const
-        ).flatMap(([x, y, r]) => [
-          disc(x, y, r, r * 1.12, GOLD, { light: 1.15, outer: 4.4 }),
-          disc(x, y, r * 0.45, r * 0.5, "#4a1038", { light: 0.6, outer: 2 }),
-        ]),
+        ...roseWindow(-56, -56, 17),
+        ...roseWindow(36, -58, 15),
+        ...roseWindow(-10, -66, 25),
         {
           // Wax has run down it for years.
           points: [
-            -86, -86, -70, -116, -20, -146, 34, -136, 68, -98, 56, -86, 48,
-            -104, 36, -108, 32, -86, 20, -84, 16, -112, -4, -116, -10, -96, -24,
-            -94, -26, -112, -44, -106, -50, -80, -62, -78, -66, -96,
+            -86, -86, -70, -116, -20, -146, 34, -136, 68, -98, 58, -84, 50, -98,
+            40, -104, 34, -86, 24, -84, 18, -104, 4, -112, -8, -104, -14, -94,
+            -24, -96, -30, -110, -42, -102, -48, -80, -60, -76, -66, -92, -76,
+            -92,
           ],
-          colors: ["#ffedb8"],
-          light: 1,
+          colors: [WAX],
+          light: 1.1,
           outer: 6,
+          painted: {
+            deep: WAX_DEEP,
+            high: "#fffbe4",
+            round: 18,
+            strokes: [
+              ...drip(-55, -108, -80),
+              ...drip(-19, -118, -98),
+              ...drip(29, -114, -88),
+              ...drip(58, -106, -88),
+              wash([-60, -112, -20, -136, 30, -128], 8, 0.35, "light"),
+              ...[-66, -38, 0, 38, 62].map((x, i) =>
+                line(
+                  [
+                    x - 13,
+                    [-96, -122, -136, -124, -96][i],
+                    x,
+                    [-92, -117, -131, -119, -92][i],
+                    x + 13,
+                    [-98, -122, -136, -122, -94][i],
+                  ],
+                  2.4,
+                  { paint: "#a0647c", strength: 0.7 },
+                ),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -135,6 +300,18 @@ export const candleback: FoeGlass = {
         colors: [WAX],
         isSharp: true,
         ...LEAD,
+        painted: {
+          deep: WAX_DEEP,
+          high: "#fffbe4",
+          strokes: [
+            wash(
+              [x - 8, y - height + 2, x + 8, y - height + 2],
+              9,
+              0.5,
+              "#ffb84a",
+            ),
+          ],
+        },
       })),
     },
     ...flames,
@@ -143,22 +320,52 @@ export const candleback: FoeGlass = {
       late: 0.12,
       glass: [
         {
+          // Its jaws are of wax too.
           points: [2, 10, 12, 24, 42, 34, 62, 22, 58, 6, 36, 14, 20, 0],
           colors: [WAX],
           outer: 6,
+          painted: {
+            deep: WAX_DEEP,
+            high: "#fffbe4",
+            strokes: [line([12, 12, 26, 20, 44, 19, 58, 10], 3)],
+          },
         },
         {
           points: [-12, -22, 26, -40, 62, -24, 70, 4, 44, 22, 2, 20, -14, 0],
           colors: [PLUM],
-          cut: (_, y) => (y < -8 ? 1 : 2),
           ...LEAD,
+          painted: {
+            deep: "#140a38",
+            high: "#c08aff",
+            round: 20,
+            strokes: [
+              line([-8, 6, 14, 14, 42, 14, 66, 0], 2.6, { strength: 0.8 }),
+              ...between(
+                [4, -26, -4, -8, 0, 10],
+                [16, -32, 8, -8, 12, 12],
+                3,
+                (points) => line(points, 2.4, { strength: 0.6 }),
+              ),
+              wash([20, 8, 48, 10, 62, 2], 6, 0.35, "light"),
+            ],
+          },
         },
         {
+          // A horn like the snuffer that it fears.
           points: [36, -32, 40, -62, 78, -88, 72, -58, 80, -38, 62, -20],
-          colors: ["#ffc23a"],
-          light: 1.1,
+          colors: [GOLD],
+          light: 1.12,
           outer: 6,
-          cut: (x) => (x < 58 ? 0 : 1),
+          painted: {
+            deep: "#7a2a3c",
+            high: "#fff0a0",
+            strokes: between(
+              [36, -38, 50, -32, 72, -30],
+              [58, -80, 66, -74, 76, -72],
+              7,
+              (points) => line(points, 2.6, { strength: 0.75 }),
+            ),
+          },
         },
       ],
     },
@@ -166,10 +373,10 @@ export const candleback: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "dazed"),
+        idle: eyesIn("calm"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("angry", "#e81c10"),
+        rest: eyesIn("dazed"),
       },
     },
   },
@@ -230,5 +437,6 @@ export const candleback: FoeGlass = {
       })),
     }
   },
-  splinters: [CRIMSON, WAX, GOLD, PLUM, FLAME],
+  glow: { color: "#c86a1e", floor: "#ff9a3a" },
+  splinters: [SHELL, WAX, GOLD, PLUM, FLAME],
 }
