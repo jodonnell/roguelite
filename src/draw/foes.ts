@@ -102,6 +102,9 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
+/** Whoever has just hurt the hero stays before all else for so long. */
+const TOLD_STEPS = 50
+
 /** A light that only waits to get up hurts nobody. */
 const isDangerous = ({ rises, mood }: Foe) =>
   !rises && (mood === "windup" || mood === "strike")
@@ -142,6 +145,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   /** A foe turns white when it is hit, unless that would flicker. */
   const isFlashing = () => flashes.ask() > 0.5
   let shown: Readonly<{ run: Run; at: number }> | null = null
+  let guilty: { foe: number; steps: number } | null = null
 
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
@@ -188,7 +192,13 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           return false
         })
       }
+      if (guilty)
+        guilty =
+          guilty.steps > 0 ? { ...guilty, steps: guilty.steps - 1 } : null
       for (const event of run.events) {
+        if (event.type === "heroHurt" && event.foe !== undefined) {
+          guilty = { foe: event.foe, steps: TOLD_STEPS }
+        }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
@@ -213,7 +223,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.strip(isRobbed(run, foe))
         foeView.draw(foe, alpha)
         foeView.light(1)
-        const layer = isDangerous(foe) ? over : all
+        const isOver = isDangerous(foe) || guilty?.foe === foe.id
+        const layer = isOver ? over : all
         if (foeView.view.parent !== layer) layer.addChild(foeView.view)
       }
       for (const foe of comingTo(run)) {
