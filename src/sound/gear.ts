@@ -1,10 +1,31 @@
 import type { GameEvent } from "@/src/sim/events"
+import { glow, tinkle } from "./glass"
+import {
+  beats,
+  breath,
+  chimes,
+  click,
+  creak,
+  flap,
+  flick,
+  knock,
+  thump,
+} from "./materials"
 import { pitchOf, rising } from "./scale"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  softer,
+  type Synth,
+  tone,
+  vary,
+} from "./synth"
 
 /*
- * Plain sounds for gear, until it gets voices of its own. The better a piece is,
- * the more notes it has and the longer they last.
+ * What is worn. The better a piece is, the more glasses sing as it comes down, and
+ * the longer they do.
  */
 
 type Of<Type extends GameEvent["type"]> = Extract<GameEvent, { type: Type }>
@@ -16,76 +37,202 @@ const TIER_NOTES = [
   ["D4", "A4", "D5", "F5", "A5"],
   ["D4", "A4", "D5", "F5", "A5", "D6"],
 ]
+/** From this tier on, there is a choir far off. */
+const STARLIGHT = 4
 
-export const letterLands = (synth: Synth) =>
-  noise(synth, { from: 2600, to: 1100, length: 0.09, loud: 0.12 })
+export const letterLands = (synth: Synth) => {
+  flick(synth, { pitch: 1300, loud: 0.2 })
+  noise(synth, { from: 1500, to: 700, length: 0.09, loud: 0.12 })
+}
 
 export const pennyLands = (synth: Synth) =>
-  bell(synth, {
-    pitch: vary(1568, 0.05),
-    length: 0.2,
-    loud: 0.12,
-    bent: 0.02,
-  })
+  bar(synth, { pitch: vary(988, 0.05), length: 0.16, loud: 0.13 })
 
-export const gearSounds = {
-  pieceLeft(synth: Synth, { tier }: Of<"pieceLeft">) {
-    TIER_NOTES[tier].forEach((note, i) => {
-      const pitch = pitchOf(note)
-      const length = 0.7 + tier * 0.25
-      bell(later(synth, i * 0.07), { pitch, length, loud: 0.14, bent: 0.01 })
-    })
+/** What each set says as it wakes. The third piece makes it say it louder. */
+const SETS: Readonly<Record<string, (synth: Synth) => void>> = {
+  /** A heavy latch. */
+  nightPorter(synth) {
+    click(synth, { pitch: 220, loud: 0.62, length: 0.09 })
+    knock(synth, { pitch: 131, loud: 0.62, after: 0.12, length: 0.16 })
   },
-  pieceWorn(synth: Synth, { tier }: Of<"pieceWorn">) {
-    // A buckle, and then the light goes on in it.
-    noise(synth, { from: 1800, length: 0.04, loud: 0.2 })
-    tone(synth, { from: 180, to: 110, length: 0.08, loud: 0.3 })
-    const pitch = rising(tier + 1)
-    bell(later(synth, 0.08), { pitch, length: 0.6, loud: 0.16, bent: 0.01 })
-  },
-  setWoke(synth: Synth, { count }: Of<"setWoke">) {
-    const notes = ["D4", "F4", "A4", "D5", "A5"].slice(0, count + 1)
-    notes.forEach((note, i) => {
-      const from = pitchOf(note)
-      const swell = { attack: 0.05, hold: 0.2, length: 1, loud: 0.1 }
-      tone(later(synth, i * 0.09), { type: "triangle", from, ...swell })
-      bell(later(synth, i * 0.09), { pitch: from * 2, length: 1, loud: 0.1 })
-    })
-  },
-  power(synth: Synth, { what }: Of<"power">) {
-    switch (what) {
-      case "flung":
-      case "struck":
-        tone(synth, { from: 190, to: 60, length: 0.22, loud: 0.5 })
-        noise(synth, { from: 900, to: 300, length: 0.14, loud: 0.34 })
-        break
-      case "rings":
-        bell(synth, { pitch: pitchOf("D3"), length: 2, loud: 0.42 })
-        break
-      case "breath":
-        tone(synth, { from: 300, to: 620, attack: 0.1, length: 0.6, loud: 0.2 })
-        noise(synth, { from: 700, to: 2400, length: 0.5, loud: 0.16 })
-        break
-      case "lost":
-        noise(synth, { from: 3000, to: 700, length: 0.3, loud: 0.2 })
-        break
-      case "warm":
-        tone(synth, { from: 520, to: 660, length: 0.12, loud: 0.07 })
-        break
-      case "throw":
-      case "spark":
-        break
-      default:
-        // It is ready, or there is one more of something.
-        for (const [i, note] of ["A4", "E5"].entries()) {
-          const from = pitchOf(note)
-          tone(later(synth, i * 0.05), { from, length: 0.25, loud: 0.13 })
-        }
+  /** The bell of a bicycle. */
+  latePost(synth) {
+    for (const after of beats(8, 0.36)) {
+      bar(synth, { pitch: 1175, after, length: 0.12, loud: 0.17 })
     }
   },
-  scrap(synth: Synth) {
-    // Two splinters in a pouch.
-    bell(synth, { pitch: 1320, length: 0.18, loud: 0.12 })
-    bell(later(synth, 0.05), { pitch: 1760, length: 0.14, loud: 0.09 })
+  /** The first stroke of a Sunday. */
+  sundayBell: (synth) =>
+    bell(synth, { pitch: pitchOf("D3"), length: 2.2, loud: 0.42 }),
+  /** Gas that catches. */
+  lamplighter(synth) {
+    click(synth, { pitch: 700, loud: 0.3 })
+    noise(synth, {
+      from: 420,
+      to: 1100,
+      after: 0.07,
+      attack: 0.05,
+      length: 0.24,
+      loud: 0.46,
+    })
+    glow(later(synth, 0.12), pitchOf("A4"), 0.2, 0.6)
   },
+  /** A barrel organ that starts, and is in no hurry. */
+  lastFair(synth) {
+    for (const [i, note] of ["D4", "A4", "F4", "A4", "D5"].entries()) {
+      const pipe = { after: i * 0.11, attack: 0.03, length: 0.12, loud: 0.17 }
+      const from = pitchOf(note)
+      tone(synth, { type: "square", from, cutoff: 1100, ...pipe })
+    }
+  },
+  /** A match, in the dark. */
+  smallHours(synth) {
+    noise(synth, {
+      from: 1300,
+      to: 2100,
+      attack: 0.05,
+      length: 0.04,
+      loud: 0.42,
+    })
+    noise(synth, {
+      from: 1100,
+      to: 420,
+      after: 0.11,
+      attack: 0.03,
+      length: 0.3,
+      loud: 0.34,
+    })
+  },
+}
+
+const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
+  "nightPorter shut"(synth) {
+    knock(synth, { pitch: 118, loud: 0.62, length: 0.16 })
+    creak(synth, { from: 147, to: 131, attack: 0.02, length: 0.06, loud: 0.26 })
+  },
+  "nightPorter struck"(synth) {
+    for (const after of [0, 0.08]) {
+      knock(synth, { pitch: 147, loud: 0.62, after, length: 0.12 })
+    }
+  },
+  /** It takes the room with it. */
+  "nightPorter flung"(synth) {
+    thump(synth, 50, 0.72, 0.3, 0.5)
+    creak(synth, { from: 131, to: 262, attack: 0.02, length: 0.1, loud: 0.42 })
+    noise(synth, {
+      from: 420,
+      to: 1300,
+      attack: 0.04,
+      length: 0.24,
+      loud: 0.42,
+    })
+  },
+  "latePost feather"(synth) {
+    flick(synth, { pitch: 1100, loud: 0.42 })
+    tone(synth, {
+      from: vary(587, 0.06),
+      attack: 0.003,
+      length: 0.1,
+      loud: 0.13,
+    })
+  },
+  "latePost full"(synth) {
+    beats(5, 0.15).forEach((after, i) =>
+      flick(synth, { pitch: 900 + i * 160, loud: 0.34, after }),
+    )
+    bar(synth, { pitch: 1175, after: 0.17, length: 0.36, loud: 0.2 })
+  },
+  /** A whole bundle of letters is dropped. */
+  "latePost lost"(synth) {
+    thump(synth, 131, 0.3, 0.09, 0.1)
+    for (const after of beats(8, 0.4, 0.8)) {
+      flap(synth, { pitch: vary(900, 0.2), loud: 0.26, after, length: 0.05 })
+    }
+  },
+  "sundayBell ready"(synth) {
+    const hum = { attack: 0.3, length: 0.3, loud: 0.26 }
+    tone(synth, { from: 147, ...hum })
+    tone(synth, { from: 174, ...hum, loud: 0.13 })
+    bar(synth, { pitch: 587, after: 0.28, length: 0.2, loud: 0.13 })
+  },
+  "sundayBell rings"(synth) {
+    thump(synth, 52, 0.5, 0.3, 0.2)
+    bell(synth, { pitch: pitchOf("D3"), length: 2.6, loud: 0.62 })
+  },
+  "lamplighter lamp": (synth) => SETS.lamplighter(synth),
+  "lamplighter spark"(synth) {
+    flick(synth, { pitch: 1500, loud: 0.3 })
+    tone(synth, { from: 660, to: 990, length: 0.1, loud: 0.12 })
+  },
+  /** A flick of the thumb. */
+  "lastFair throw"(synth) {
+    bar(synth, { pitch: vary(1175, 0.05), length: 0.09, loud: 0.17 })
+    flick(synth, { pitch: 900, loud: 0.26 })
+  },
+  "smallHours warm"(synth) {
+    noise(synth, { from: 520, to: 420, attack: 0.05, length: 0.12, loud: 0.17 })
+    tone(synth, { from: 262, to: 330, attack: 0.04, length: 0.16, loud: 0.13 })
+  },
+  /** One breath in, and a heart that decides to go on. */
+  "smallHours breath"(synth) {
+    breath(synth, {
+      from: 420,
+      to: 1500,
+      attack: 0.42,
+      length: 0.07,
+      loud: 0.46,
+    })
+    for (const after of [0.56, 0.74])
+      thump(later(synth, after), 48, 0.46, 0.16, 0.05)
+    tone(synth, {
+      from: 220,
+      to: 294,
+      after: 0.6,
+      attack: 0.1,
+      length: 0.7,
+      loud: 0.2,
+    })
+  },
+}
+
+export const gearSounds = {
+  pieceLeft(whole: Synth, { tier }: Of<"pieceLeft">) {
+    // More of them are to be richer, and not only louder.
+    const synth = softer(whole, 0.8 - tier * 0.07)
+    flap(synth, { pitch: 520, loud: 0.2 })
+    TIER_NOTES[tier].forEach((note, i) => {
+      const at = later(synth, i * 0.1)
+      const pitch = pitchOf(note)
+      const length = 0.7 + tier * 0.17
+      glow(at, pitch, 0.26, length)
+      bar(at, { pitch, length: length * 0.6, loud: 0.12 })
+    })
+    if (tier < STARLIGHT) return
+    for (const note of ["D4", "F4", "A4"]) {
+      const choir = { after: 0.6, attack: 0.6, hold: 0.3, length: 1.2 }
+      const from = pitchOf(note)
+      const wobble = { rate: 5, depth: from / 90 }
+      const voice = { type: "triangle", from, wobble, loud: 0.09 } as const
+      tone(synth, { ...voice, ...choir })
+    }
+  },
+  pieceWorn(synth: Synth, { tier }: Of<"pieceWorn">) {
+    // A buckle, cloth, and then the light goes on in it.
+    click(synth, { pitch: 420, loud: 0.42, length: 0.05 })
+    flap(synth, { pitch: 700, loud: 0.42, after: 0.07 })
+    const pitch = rising(tier + 1) / 2
+    glow(later(synth, 0.12), pitch, 0.24, 0.7)
+    bar(synth, { pitch, after: 0.2, length: 0.5, loud: 0.2 })
+  },
+  setWoke(synth: Synth, { set, count }: Of<"setWoke">) {
+    SETS[set]?.(synth)
+    const notes = ["D4", "F4", "A4", "D5", "A5"].slice(0, count + 1)
+    chimes(later(synth, 0.26), notes, 0.09, 0.2, 1)
+    if (count > 2) tinkle(later(synth, 0.6), 6, 0.05)
+  },
+  power(synth: Synth, { set, what }: Of<"power">) {
+    POWERS[`${set} ${what}`]?.(synth)
+  },
+  /** Two splinters in a pouch. */
+  scrap: (synth: Synth) => tinkle(synth, 2, 0.13),
 }

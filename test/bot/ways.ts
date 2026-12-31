@@ -15,7 +15,7 @@ import {
 import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { holdOnLedges, ledgesOf } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
@@ -149,13 +149,15 @@ const findWays = (
   const room = createRoom(plan, plan.doors, 0, furniture)
   if (pieces) room.pieces = pieces.map((piece) => ({ ...piece }))
   run.rooms[run.at] = room
+  // Nothing moves them here.
+  const ledges = ledgesOf(run)
   const ground = {
     stats,
     plan,
     /** Its furniture at rest may hold the hero. */
     hold(hero: Hero, wasGrounded: boolean) {
       run.hero = hero
-      holdOnLedges(run, wasGrounded, NO_RIDE)
+      holdOnLedges(run, wasGrounded, NO_RIDE, ledges)
     },
     touchesSpikes({ x, y, width }: Hero) {
       return hasSpikes(plan.grid, x - width / 2, x + width / 2, y - 1)

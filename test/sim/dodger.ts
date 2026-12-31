@@ -17,11 +17,9 @@ const JUMP_STEPS = 16
 const LOOKS_AHEAD = 50
 
 /** For how many steps it stays unhurt if it does this, and then nothing. */
-const lastsFor = (run: Run, way: Partial<Input>): number => {
+const lastsFor = (run: Run, way: Partial<Input>, ahead: number): number => {
   const next = structuredClone(run)
   const { health } = next.hero
-  // What slower foes do takes longer to come.
-  const ahead = LOOKS_AHEAD / run.help.pace
   for (let i = 0; i < ahead; i += 1) {
     const held = i < JUMP_STEPS ? way : { ...way, jump: false }
     stepRun(next, { ...NO_INPUT, ...held })
@@ -40,13 +38,17 @@ export const dodges = (
   steps = 900,
 ): boolean => {
   const { health } = run.hero
+  // What slower foes do takes longer to come.
+  const ahead = LOOKS_AHEAD / run.help.pace
   let way: Partial<Input> = {}
   for (let i = 0; i < steps && !isOver(run); i += 1) {
     if (i % KEEPS_STEPS === 0) {
       let best = -1
       for (const one of WAYS) {
-        const lasts = lastsFor(run, one)
+        const lasts = lastsFor(run, one, ahead)
         if (lasts > best) [best, way] = [lasts, one]
+        // Nothing is better than that.
+        if (best >= ahead) break
       }
     }
     stepRun(run, { ...NO_INPUT, ...way })

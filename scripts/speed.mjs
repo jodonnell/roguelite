@@ -1,14 +1,17 @@
 /*
  * Measures how fast the game is, in a browser that a bot plays it in.
  *
- *   npm run speed            all of it but the hour, in about three minutes
+ *   npm run speed            all of it but the hour, in about five minutes
  *   npm run speed load       size, and the time until it is seen and can be played
  *   npm run speed frames     the slowest frames of each kind, and what they do
+ *   npm run speed heirs      ten heirs that fall one after the other: how long each
+ *                            waits for its run, and the memory
  *   npm run speed hour       memory while bots play for an hour, sped up
  *
  * `--slow=4` makes the processor four times slower, `--size=1920x1080` sets the
  * window, and `--seen` shows it, with the real graphics card. Without one, only
- * the script of each frame says something, not the time between frames.
+ * the script of each frame says something, not the time between frames. With
+ * `--candles`, all ten candles burn.
  */
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { fileURLToPath } from "node:url"
@@ -20,13 +23,14 @@ const root = fileURLToPath(new URL("..", import.meta.url))
 const words = process.argv.slice(2)
 const option = (name, usual) =>
   words.find((word) => word.startsWith(`--${name}=`))?.split("=")[1] ?? usual
-const parts = ["load", "frames", "hour"]
+const parts = ["load", "frames", "heirs", "hour"]
 const wanted = parts.filter((part) => words.includes(part))
 const isWanted = (part) =>
   wanted.length > 0 ? wanted.includes(part) : part !== "hour"
 const slow = Number(option("slow", 1))
 const [width, height] = option("size", "640x360").split("x").map(Number)
 const isSeen = words.includes("--seen")
+const hasCandles = words.includes("--candles")
 
 const cache = `${root}node_modules/.cache/speed`
 rmSync(cache, { recursive: true, force: true })
@@ -57,11 +61,19 @@ const server = await preview({
 const url = server.resolvedUrls.local[0]
 
 /** A new family begins in a castle that teaches, where little happens. */
-const { module: families } = await runnerImport(`${root}test/sim/family.ts`, {
-  root,
-  resolve: { alias: { "@": root } },
+const load = async (path) => {
+  const { module } = await runnerImport(`${root}${path}`, {
+    root,
+    resolve: { alias: { "@": root } },
+  })
+  return module
+}
+const { createOldFamily } = await load("test/sim/family.ts")
+const { candleNames } = await load("src/sim/candles/index.ts")
+const oldFamily = JSON.stringify({
+  ...createOldFamily(5),
+  ...(hasCandles ? { lit: candleNames, bosses: candleNames.length } : {}),
 })
-const oldFamily = JSON.stringify(families.createOldFamily(5))
 
 /** In the cloud, one is installed that isn't the one Playwright looks for. */
 const installed = "/opt/pw-browsers/chromium"
@@ -135,6 +147,7 @@ const hurry = async (page) => {
         dispatchEvent(new KeyboardEvent(type, { code: "Enter" }))
       if (screen.name === "run") {
         press("keyup")
+        performance.mark("run chosen")
         return true
       }
       // Held for some frames, as a finger does
@@ -288,6 +301,49 @@ if (isWanted("frames")) {
     }),
   )
   console.log(`\nMost on the graphics card: ${mega(most)} MB`)
+  await context.close()
+}
+
+if (isWanted("heirs")) {
+  const context = await newContext()
+  const { page, client } = await start(context)
+  const rows = []
+  const HEIRS = 10
+  const LIVES_MS = 5000
+  for (let heir = 1; heir <= HEIRS; heir += 1) {
+    await page.evaluate(() => performance.clearMarks("run chosen"))
+    await hurry(page)
+    // It waits for its room until its first step.
+    await page.waitForFunction(() => game.screen.run?.step > 0, null, {
+      polling: "raf",
+    })
+    const waited = await page.evaluate(
+      () =>
+        performance.now() -
+        performance.getEntriesByName("run chosen")[0].startTime,
+    )
+    await page.waitForTimeout(LIVES_MS)
+    await page.evaluate(() => globalThis.gc())
+    const heap = await client.send("Runtime.getHeapUsage")
+    const found = await page.evaluate(() => ({
+      textures: probe.textureBytes,
+      most: probe.mostTextureBytes,
+    }))
+    rows.push({
+      heir,
+      "waits for its run, ms": Math.round(waited),
+      "script, MB": mega(heap.usedSize),
+      "pictures in memory, MB": mega(heap.backingStorageSize ?? 0),
+      "graphics card, MB": mega(found.textures),
+      "most until then": mega(found.most),
+    })
+    await page.evaluate(() => {
+      game.screen.run.hero.health = 0
+      game.screen.run.ending = "fallen"
+    })
+    await page.waitForFunction(() => game.screen.name !== "run")
+  }
+  print("Ten heirs, one after the other", rows)
   await context.close()
 }
 

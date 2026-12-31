@@ -56,6 +56,10 @@ const fellAll = (run: Run) => {
   }
   return events
 }
+/** What comes at the end, comes sooner without the waves between. */
+const skipTo = (siege: Siege, left: number) => {
+  siege.waves = left > 0 ? siege.waves.slice(-left) : []
+}
 const besieged = (of: (typeof HELD)[number]) => {
   const entered = enter(of)
   goIn(entered.run)
@@ -197,10 +201,9 @@ describe("the waves", () => {
     const far = HELD.filter(({ siege }) => siege.count === 3).slice(0, 40)
     const lords = far.filter((held) => {
       const { run, room, siege } = besieged(held)
-      while (siege.waves.length > 0) {
-        fellAll(run)
-        untilNext(run, siege)
-      }
+      skipTo(siege, 1)
+      fellAll(run)
+      untilNext(run, siege)
       return room.foes.some(({ reign }) => reign)
     })
     expect(lords.length).toBeGreaterThan(far.length / 2)
@@ -211,10 +214,9 @@ describe("the hoard", () => {
   it("is there at the end, on a floor, with more than a chest has and a cake", () => {
     for (const held of SOME) {
       const { run, room, siege } = besieged(held)
-      while (siege.state === "shut") {
-        fellAll(run)
-        untilNext(run, siege)
-      }
+      skipTo(siege, 0)
+      fellAll(run)
+      untilNext(run, siege)
       const hoard = room.props.find(({ kind }) => kind === "hoard")
       if (!hoard) throw new Error("There is no hoard")
       const { bottom } = boxOfProp(hoard)
@@ -254,7 +256,7 @@ describe("the hoard", () => {
   it("puts the hoard where it is not in front of the seller", () => {
     for (const of of SOME.slice(0, 12)) {
       const { run, room, siege } = besieged(of)
-      siege.waves = []
+      skipTo(siege, 0)
       const { x, y } = run.hero
       const seller = { room: run.at, x: x + 3 * CELL, y }
       run.finds.seller = { ...seller, stock: [], sold: 0, openSteps: 0 }
