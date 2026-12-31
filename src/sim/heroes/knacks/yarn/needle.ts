@@ -1,0 +1,145 @@
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, isThin } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
+import {
+  farBetween,
+  handOf,
+  isSewn,
+  middleOf,
+  type Needle,
+  sew,
+  strengthOf,
+  tell,
+  type Yarn,
+} from "./yarn"
+
+/** She throws a knitting needle, with the thread behind it. */
+const SPEED = 36
+const FAR_STEPS = 17
+/** It is looked at so many times in a step, so that it goes through nothing. */
+const LOOKS = 4
+const BACK_SPEED = 52
+const BACK_WITHIN = 60
+/** It finds a foe that is this near to where she aims, as an angle. */
+const FORGIVES = 0.34
+const FOE_MARGIN = 10
+/** What its point takes, as a part of a swing. */
+const PRICK = 0.4
+const DIAGONAL = Math.SQRT1_2
+
+/** Which way she throws, by the keys that are held. */
+const aimOf = ({ hero }: Run) => {
+  const { up, down, left, right } = hero.held
+  const isAside = left !== right
+  if (up) {
+    return isAside
+      ? { x: hero.facing * DIAGONAL, y: -DIAGONAL }
+      : { x: 0, y: -1 }
+  }
+  if (down && !hero.isGrounded)
+    return { x: hero.facing * DIAGONAL, y: DIAGONAL }
+  return { x: hero.facing, y: 0 }
+}
+
+/** Helps a little: turns to the foe that is nearest to the way she aims. */
+const helpAim = (run: Run, yarn: Yarn) => {
+  const aim = aimOf(run)
+  const hand = handOf(run)
+  let best = FORGIVES
+  let found = aim
+  for (const foe of run.rooms[run.at].foes) {
+    if (isSewn(yarn, foe)) continue
+    const at = middleOf(foe)
+    const far = farBetween(at, hand)
+    if (far < 1 || far > SPEED * FAR_STEPS) continue
+    const way = { x: (at.x - hand.x) / far, y: (at.y - hand.y) / far }
+    const off = Math.acos(Math.min(1, way.x * aim.x + way.y * aim.y))
+    if (off >= best) continue
+    best = off
+    found = way
+  }
+  return found
+}
+
+export const throwNeedle = (run: Run, yarn: Yarn) => {
+  const way = helpAim(run, yarn)
+  const { x, y } = handOf(run)
+  yarn.needle = {
+    x,
+    y,
+    wasX: x,
+    wasY: y,
+    vx: way.x * SPEED,
+    vy: way.y * SPEED,
+    steps: 0,
+    isBack: false,
+  }
+  tell(run, "throw", { x, y })
+}
+
+const isOn = (foe: Foe, { x, y }: Needle) =>
+  boxesOf(foe).some(
+    ({ left, right, top, bottom }) =>
+      x > left - FOE_MARGIN &&
+      x < right + FOE_MARGIN &&
+      y > top - FOE_MARGIN &&
+      y < bottom + FOE_MARGIN,
+  )
+
+/** Whether it is stuck in a wall, or in a platform that it has come up to. */
+const isStuck = (run: Run, needle: Needle, fromY: number) => {
+  const { grid } = run.rooms[run.at]
+  const column = Math.floor(needle.x / CELL)
+  const row = Math.floor(needle.y / CELL)
+  if (cellAt(grid, column, row) === "solid") return true
+  const edge = Math.max(row, Math.floor(fromY / CELL))
+  const hasCrossed = Math.floor(fromY / CELL) !== row
+  return hasCrossed && isThin(cellAt(grid, column, edge))
+}
+
+const reelIn = (run: Run, yarn: Yarn, needle: Needle) => {
+  const hand = handOf(run)
+  const far = farBetween(hand, needle)
+  if (far < BACK_WITHIN) {
+    yarn.needle = null
+    return
+  }
+  needle.x += ((hand.x - needle.x) / far) * Math.min(far, BACK_SPEED)
+  needle.y += ((hand.y - needle.y) / far) * Math.min(far, BACK_SPEED)
+}
+
+export const stepNeedle = (run: Run, yarn: Yarn) => {
+  const { needle } = yarn
+  if (!needle) return
+  needle.wasX = needle.x
+  needle.wasY = needle.y
+  needle.steps += 1
+  if (needle.isBack) {
+    reelIn(run, yarn, needle)
+    return
+  }
+  // Whatever it meets needs a ball, and a lunge may have taken the last one.
+  needle.isBack = needle.steps >= FAR_STEPS || yarn.balls === 0
+  for (let i = 0; i < LOOKS && !needle.isBack; i += 1) {
+    const { x, y } = needle
+    needle.x += needle.vx / LOOKS
+    needle.y += needle.vy / LOOKS
+    const foe = run.rooms[run.at].foes.find(
+      (one) => isOn(one, needle) && !isSewn(yarn, one),
+    )
+    if (foe) {
+      yarn.needle = null
+      sew(run, yarn, middleOf(foe), foe.id)
+      const way = needle.vx === 0 ? run.hero.facing : needle.vx < 0 ? -1 : 1
+      hurtFoe(run, foe, strengthOf(run) * PRICK, way, { kind: "knack" })
+      return
+    }
+    if (isStuck(run, needle, y)) {
+      yarn.needle = null
+      sew(run, yarn, { x, y }, null)
+      return
+    }
+  }
+}

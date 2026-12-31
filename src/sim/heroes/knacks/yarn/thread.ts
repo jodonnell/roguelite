@@ -1,0 +1,134 @@
+import { type Box, boxOf, type Direction } from "@/src/sim/body"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import {
+  farBetween,
+  foeWith,
+  handOf,
+  HEAVY,
+  isSewn,
+  type Knot,
+  middleOf,
+  strengthOf,
+  tear,
+  tell,
+  type Yarn,
+} from "./yarn"
+
+/** A foe that strikes gets no further than its thread, and trips. */
+const TRIP_DAMAGE = 0.8
+const TRIPPED_STEPS = 40
+/** What does not strike stretches a thread so far before it tears. */
+const STRETCHES = 1.7
+/** And so far from her hand. */
+const FARTHEST = 1100
+/** What each other foe on the thread takes of a blow. */
+const SHARE = 0.4
+
+/** Stops a foe as a wall would. One that isn't heavy goes head over heels. */
+const trip = (run: Run, foe: Foe, way: Direction) => {
+  hurtFoe(run, foe, strengthOf(run) * TRIP_DAMAGE, way, { kind: "knack" })
+  foe.hitWall = true
+  if (kindOf(foe.kind).weight >= HEAVY) return
+  setMood(foe, "rest")
+  foe.stunSteps = TRIPPED_STEPS
+  foe.vx = way * 3
+}
+
+/** Whether a line goes through a box. */
+const crosses = (
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  { left, right, top, bottom }: Box,
+): boolean => {
+  let [first, last] = [0, 1]
+  for (const [start, end, least, most] of [
+    [from.x, to.x, left, right],
+    [from.y, to.y, top, bottom],
+  ]) {
+    const long = end - start
+    if (Math.abs(long) < 0.001) {
+      if (start < least || start > most) return false
+      continue
+    }
+    const [a, b] = [(least - start) / long, (most - start) / long]
+    first = Math.max(first, Math.min(a, b))
+    last = Math.min(last, Math.max(a, b))
+  }
+  return first <= last
+}
+
+const snap = (run: Run, yarn: Yarn, at: { x: number; y: number }) => {
+  tell(run, "trip", at)
+  tear(run, yarn)
+}
+
+/** A stretch of the thread between two knots. Tells whether it tore. */
+const watch = (run: Run, yarn: Yarn, from: Knot, to: Knot): boolean => {
+  const far = farBetween(from, to)
+  if (far > to.length) {
+    const ends = [foeWith(run, from.foe), foeWith(run, to.foe)]
+    if (ends.some((foe) => foe?.mood === "strike")) {
+      ends.forEach((foe, i) => {
+        if (!foe) return
+        const other = i === 0 ? to : from
+        trip(run, foe, other.x < foe.x ? -1 : 1)
+      })
+      snap(run, yarn, { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 })
+      return true
+    }
+    if (far > to.length * STRETCHES) {
+      tear(run, yarn)
+      return true
+    }
+  }
+  const caught = run.rooms[run.at].foes.find(
+    (foe) =>
+      foe.mood === "strike" &&
+      !isSewn(yarn, foe) &&
+      crosses(from, to, boxOf(foe)),
+  )
+  if (!caught) return false
+  trip(run, caught, caught.vx > 0 ? -1 : 1)
+  snap(run, yarn, middleOf(caught))
+  return true
+}
+
+/** Follows the foes on the thread, and does what it does by itself. */
+export const stepThread = (run: Run, yarn: Yarn) => {
+  // What has fallen gives its yarn back at once.
+  const isThere = ({ foe }: Knot) => foe === null || !!foeWith(run, foe)
+  yarn.balls += yarn.knots.filter((knot) => !isThere(knot)).length
+  yarn.knots = yarn.knots.filter(isThere)
+  for (const knot of yarn.knots) {
+    const foe = foeWith(run, knot.foe)
+    knot.wasX = knot.x
+    knot.wasY = knot.y
+    if (foe) Object.assign(knot, middleOf(foe))
+  }
+  // While she pulls, it holds.
+  if (yarn.pull) return
+  const last = yarn.knots.at(-1)
+  if (!last) return
+  if (farBetween(last, handOf(run)) > FARTHEST) {
+    tear(run, yarn)
+    return
+  }
+  for (let i = 1; i < yarn.knots.length; i += 1) {
+    if (watch(run, yarn, yarn.knots[i - 1], yarn.knots[i])) return
+  }
+}
+
+/** A blow runs along the thread to all others that are on it. */
+export const shareBlow = (run: Run, yarn: Yarn, foe: Foe, damage: number) => {
+  if (!isSewn(yarn, foe)) return
+  const others = yarn.knots.flatMap(({ foe: id }) =>
+    id === foe.id ? [] : (foeWith(run, id) ?? []),
+  )
+  for (const other of others) {
+    const way = other.x < foe.x ? -1 : 1
+    hurtFoe(run, other, damage * SHARE, way, { kind: "knack" })
+  }
+}

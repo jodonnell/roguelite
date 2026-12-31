@@ -4,7 +4,10 @@ import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 
-/** What a blow was struck with. A shot is one of the hero's own. */
+/**
+ * What a blow was struck with. A "throw" is a weapon on its way without the hero,
+ * and a shot is one of the hero's own.
+ */
 export type BlowKind =
   "swing" | "plunge" | "slam" | "throw" | "shot" | "knack" | "other"
 

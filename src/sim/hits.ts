@@ -1,10 +1,10 @@
 import { type Box, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
+import type { BlowKind } from "./heroes/knacks/knack"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
-import type { BlowKind } from "./heroes/knacks/knack"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 
@@ -26,6 +26,7 @@ export const hitProp = (run: Run, prop: Prop) => {
 }
 
 type HitOptions = Readonly<{
+  /** What the blow is struck with, if not with a swing. */
   kind?: BlowKind
   wayTo?: (foe: Foe) => Direction
   pushTo?: (foe: Foe) => number
@@ -42,10 +43,10 @@ export const hitIn = (
   box: Box,
   damageTo: (foe: Foe) => number,
   {
-    kind = "swing",
     wayTo = () => run.hero.facing,
     struck = run.hero.struck,
     pushTo,
+    kind = "swing",
   }: HitOptions = {},
 ): boolean => {
   const { hero, stats } = run

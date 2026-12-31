@@ -65,7 +65,8 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
 
 const copy = (run: Run): Run => ({
   ...run,
-  hero: { ...run.hero, struck: [...run.hero.struck] },
+  // With all that its knack keeps.
+  hero: structuredClone(run.hero),
   shots: run.shots.map((shot) => ({ ...shot })),
   rooms: run.rooms.map((room, i) =>
     i === run.at

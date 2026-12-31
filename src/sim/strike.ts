@@ -69,12 +69,8 @@ const plunge = (run: Run) => {
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (
-    hitIn(run, under, () => stats.damage * stats.plunge * angerOf(run), {
-      kind: "plunge",
-    }) ||
-    isOnSpikes
-  ) {
+  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
