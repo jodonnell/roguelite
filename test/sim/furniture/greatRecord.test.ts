@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { createKnack } from "@/src/sim/knack"
 import { bookIn, ECHO_STEPS, foldOf, heardIn, turnPage } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { play } from "../play"
@@ -113,6 +114,7 @@ describe("the great record", () => {
     const run = inHall()
     run.heir = { ...run.heir, hero }
     Object.assign(run.stats, heroes[hero].stats)
+    run.hero.knack = createKnack(hero, run.stats)
     let hasStruck = false
     play(run, { attack: true }, 30, () => {
       hasStruck ||= !!bookIn(run)?.lines.some(({ blows }) => blows.length > 0)

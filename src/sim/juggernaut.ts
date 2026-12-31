@@ -75,7 +75,7 @@ export const quakeBox = ({ x, y }: Run["hero"]) => ({
 export const quake = (run: Run) => {
   const { hero, events } = run
   const { x, y } = hero
-  const { damage } = ownStats(run)
+  const { damage } = run.stats
   const struck: number[] = []
   hitIn(run, quakeBox(hero), () => damage * QUAKE_PART, {
     kind: "knack",

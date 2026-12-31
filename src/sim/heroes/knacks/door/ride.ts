@@ -43,13 +43,16 @@ const bowl = (state: DoorwardKnack, run: Run): boolean => {
     bottom: hero.y + 4,
   }
   const before = now.struck.length
-  let isStopped = false
-  const damageTo = (foe: Parameters<typeof isHeavy>[0]) => {
-    if (isHeavy(foe)) isStopped = true
-    return stats.doorDamage
-  }
+  const heavy = run.rooms[run.at].foes
+    .filter((foe) => isHeavy(foe) && foe.safeSteps === 0)
+    .map(({ id }) => id)
   const { way, struck } = now
-  hitIn(run, box, damageTo, { kind: "knack", struck, wayTo: () => way })
+  hitIn(run, box, () => stats.doorDamage, {
+    kind: "knack",
+    struck,
+    wayTo: () => way,
+  })
+  const isStopped = struck.slice(before).some((id) => heavy.includes(id))
   if (struck.length > before) {
     hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
     tell(run, "bowl", 0.15, { x: front, y: hero.y })

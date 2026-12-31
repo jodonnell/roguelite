@@ -506,7 +506,7 @@ const create = (sparks: Sparks): KnackView => {
       // The way home is another one only if there are two flowers or more.
       const home = mouths.length > 1 ? [lantern] : []
       // With her own staff they stay in, so there is no way to show.
-      const isShown = mouths.length > 0 && run.stats.ownAttack === null
+      const isShown = mouths.length > 0 && run.stats.isFound
       const stops = isShown ? [lantern, ...mouths, ...home] : []
       drawThread(
         thread,

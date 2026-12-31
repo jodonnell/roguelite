@@ -86,6 +86,8 @@ export type Run = {
   levels: Levels
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
+  /** The family has never sent this hero before. */
+  isNew: boolean
   stats: Stats
   /** What the tricks of upgrades keep: see `tricks/bought/`. */
   tricks: Partial<Record<UpgradeName, object>>

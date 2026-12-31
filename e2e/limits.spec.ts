@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test"
 import { plates } from "../src/draw/pages/plates"
+import type { Game } from "../src/session/game"
 import { errorsOf } from "./errors"
 import { bringOldFamily } from "./oldFamily"
 import { pressUntil } from "./press"
 
+declare const game: Game
 declare const paintedPages: string[]
 declare const probe: {
   mostTextureBytes: number
@@ -69,6 +71,14 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   expect(loaded).toBeGreaterThan(0)
   expect(loaded).toBeLessThan(MOST_LOADED)
 
+  await pressUntil(page, "heirs")
+  // And so do those that show a new hero what it can do.
+  await page.evaluate(() => {
+    if (game.screen.name !== "heirs") return
+    for (const heir of game.screen.heirs) {
+      Object.assign(heir, { hero: "bellguard" })
+    }
+  })
   await pressUntil(page, "run")
   // The other tests have only those painted that they look at.
   await expect

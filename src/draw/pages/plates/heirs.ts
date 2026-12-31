@@ -7,6 +7,7 @@ import { cutFrame, cutWall, PANEL_GLASS, within } from "./wall"
 export const HEIR_WINDOWS = [380, 960, 1540].map((x) => ({ x, y: 992 }))
 const WIDTH = 500
 const HEIGHT = 838
+export const HEIR_WINDOW = { width: WIDTH, height: HEIGHT }
 /** How far the hero stands above the sill. */
 export const HEIR_STANDS = 348
 

@@ -25,6 +25,10 @@ const atWall = (hero: HeroName, lore: Partial<Lore> = {}) => {
 }
 const isIn = (run: Run) => run.castle.rooms[run.at].template === "otherSide"
 
+/** Whether it can strike anew. The beekeeper is free all the time, but has to wait. */
+const isReady = ({ hero: { move, knack } }: Run) =>
+  move === "free" && (knack?.of !== "beekeeper" || knack.rest === 0)
+
 /** Strikes as often as each of these says, with a pause between them. */
 const strikeAs = (run: Run, groups: readonly number[], pause: number) => {
   groups.forEach((count, i) => {
@@ -32,7 +36,7 @@ const strikeAs = (run: Run, groups: readonly number[], pause: number) => {
     for (let blow = 0; blow < count; blow += 1) {
       const { x, y } = thing(run, "knockingWall")
       play(run, { attack: true }, 3)
-      playUntil(run, ({ hero }) => hero.move === "free" || isIn(run), {}, 90)
+      playUntil(run, (now) => isReady(now) || isIn(now), {}, 90)
       if (isIn(run) || run.hidden.going) return
       Object.assign(run.hero, { x, y, vx: 0 })
     }

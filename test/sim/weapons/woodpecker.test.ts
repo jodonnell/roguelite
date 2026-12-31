@@ -45,7 +45,9 @@ describe("the woodpecker", () => {
   })
 
   it("gets angrier with every peck that hits, up to a point", () => {
-    const hits = peck(wield("woodpecker", HALL), 400)
+    // All of his blows are alike.
+    const run = wield("woodpecker", HALL, { hero: "doorward" })
+    const hits = peck(run, 400)
     const most = Math.max(...hits)
     expect(hits[1]).toBeGreaterThan(hits[0])
     expect(most).toBeGreaterThan(2 * hits[0])

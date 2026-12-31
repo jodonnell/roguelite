@@ -5,7 +5,7 @@ import { aimOf, LONG_AGO, MOVES, placeOnWeapon } from "@/src/draw/heroes/moves"
 import { weaponLooks } from "@/src/draw/weapons"
 import { armWith } from "@/src/draw/weapons/weapon"
 import { heroes } from "@/src/sim/heroes"
-import { isFreeToHold, stoneAt } from "@/src/sim/stone"
+import { stoneAt } from "@/src/sim/stone"
 import type { Run } from "@/src/sim/state"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play, runIn } from "@/test/sim/play"
@@ -62,11 +62,10 @@ it.each(names)("shows the turning %s where it hits", (weapon) => {
   const glass = armWith(heroLooks.miller, weaponLooks[weapon], arm)
   const { scale, hip } = anatomyOf(glass)
   const run = wield(weapon, EMPTY, { hero: "miller" })
-  const key = isFreeToHold(run.stats) ? "attack" : "spell"
   let farthest = 0
   let checked = 0
   for (let i = 0; i < 200; i += 1) {
-    play(run, { [key]: true }, 1)
+    play(run, { spell: true }, 1)
     const turning = turningOf(run)
     if (!turning || Math.sin(turning.angle) > 0) continue
     const { pose } = aimOf(run, LONG_AGO, { ...MOVES, ...glass.moves })

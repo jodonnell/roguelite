@@ -112,6 +112,8 @@ type RunOptions = Readonly<{
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
+  /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
+  isNew?: boolean
   /** What the heir before this one has left, and what its castle was like. */
   left?: Left
   /** What there is to this castle, if it isn't to be drawn: see `attractions.ts`. */
@@ -137,6 +139,7 @@ export const startRun = ({
   isBySmallDoor,
   gear,
   gone = MANY_GONE,
+  isNew = false,
   left,
   holds: wanted,
 }: RunOptions): Run => {
@@ -154,6 +157,7 @@ export const startRun = ({
     gone > 0
       ? buildCastle(keeper, almanac, {
           hasLodger,
+          isTrial: isNew,
           hasTraps: holds.includes("traps"),
           halls: { lately: left?.castle?.halls },
         })
@@ -207,7 +211,8 @@ export const startRun = ({
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = gone > 0 ? first.doors : []
-  const from = (door && placeByDoor(first, door)) ?? start
+  // A new hero begins before the first mirror.
+  const from = (!isNew && door && placeByDoor(first, door)) || start
   if (door && left) leaveBehind(court, first, door, left)
   const run: Run = {
     random: keeper.random,
@@ -215,6 +220,7 @@ export const startRun = ({
     heir,
     levels,
     gone,
+    isNew,
     stats: own,
     tricks: {},
     grudges: left?.grudges ?? [],

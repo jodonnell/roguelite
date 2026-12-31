@@ -3,7 +3,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import { startMove } from "@/src/sim/hero"
-import { letGo } from "./lift"
+import { letGo, isWhirled } from "./lift"
 import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
 
 /*
@@ -22,6 +22,7 @@ const GRAVITY = 1
 
 export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
   const { hero } = run
+  if (isWhirled(state) && harm.by !== "spikes") return true
   // Those that carry her are at home too, and let go of her for it.
   const isFlown = state.lift?.foe === null
   const home = state.bees.filter(

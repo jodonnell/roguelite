@@ -410,6 +410,8 @@ type Wishes = Readonly<{
   hasTraps?: boolean
   /** The halls that aren't wanted again at once. */
   halls?: Before<RoomName>
+  /** The hero is a new one, and begins where it can try itself out. */
+  isTrial?: boolean
 }>
 type LaidOut = Readonly<{ places: Place[]; lodger: number | null }>
 
@@ -418,10 +420,10 @@ const layOut = (
   keeper: Keeper,
   templates: readonly Template[],
   queued: readonly Template[],
-  { hasLodger }: Wishes,
+  { hasLodger, isTrial }: Wishes,
 ): LaidOut | null => {
   const of = (kind: Kind) => templates.filter((one) => one.kind === kind)
-  const template = pick(keeper, of("start"))
+  const template = pick(keeper, of(isTrial ? "trial" : "start"))
   const places: Place[] = [{ template, column: 0, row: 0, exits: [] }]
   const queue = [...queued]
   if (!addHalls(keeper, queue, places, 0, HALL_SCREENS)) return null

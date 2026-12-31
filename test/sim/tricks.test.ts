@@ -249,7 +249,12 @@ describe("the jar with a loose lid", () => {
       run.shots = []
       play(run, { attack: true }, 1)
       playUntil(run, isFree)
-      return flies(run).length
+      const { length } = flies(run)
+      // Who only points is free again at once, but can't point at once.
+      playUntil(run, ({ hero: { knack }, freeze }) => {
+        return freeze === 0 && (knack?.of !== "beekeeper" || knack.rest === 0)
+      })
+      return length
     })
   const FAR = "#.@..........c.#"
 
@@ -434,7 +439,8 @@ describe("the upgrades in a hand that holds something it has found", () => {
         hero: "grandmother",
         levels: { longLook: level },
       })
-      apart(run, CELL)
+      // Where the tip is.
+      apart(run, run.stats.reach * 0.85)
       play(run, {}, CALM_STEPS + 1)
       play(run, { attack: true }, 3 * CALM_STEPS)
       playUntil(run, isFree)
