@@ -1,6 +1,6 @@
 import { type Upgrade, upTo } from "./upgrade"
 
-const STEPS = [0.5, 0.2, 0.2] as const
+const STEPS = [0.35, 0.3, 0.25] as const
 
 export const warmPie: Upgrade = {
   name: "A Warm Pie",
