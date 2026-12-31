@@ -71,6 +71,15 @@ export const beekeeper: KnackSounds = {
     swarm(synth, 190, 330, 0.5)
     tone(synth, { from: 520, to: 1040, after: 0.05, length: 0.2, loud: 0.12 })
   },
+  // They wax it to the roof, and let go.
+  hung(synth) {
+    swarm(synth, 320, 480, 0.2)
+  },
+  // The string breaks, and it is on its way.
+  snapped(synth) {
+    noise(synth, { from: 3000, to: 1200, length: 0.03, loud: 0.3 })
+    tone(synth, { from: 1500, to: 420, after: 0.02, length: 0.26, loud: 0.14 })
+  },
   fling(synth) {
     noise(synth, { from: 900, to: 2600, length: 0.16, loud: 0.24 })
     swarm(synth, 330, 170, 0.18)

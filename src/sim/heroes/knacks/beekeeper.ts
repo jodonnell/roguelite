@@ -15,6 +15,7 @@ import {
   tell,
 } from "./bees/bee"
 import { guard, lie } from "./bees/guard"
+import { dropHung, holdHung } from "./bees/hang"
 import {
   afterLift,
   flyKeeper,
@@ -50,7 +51,21 @@ const CIRCLE_ACROSS = 46
 const CIRCLE_DOWN = 26
 const CIRCLE_STEPS = 15
 
-const placeAtHome = ({ hero, step, stats }: Run, i: number) => {
+/** In a storm they fly in two rings around all of her, as wide as they sting. */
+const STORM = { across: 150, down: 70, steps: 6.5 }
+
+export const placeInStorm = ({ hero, stats }: Run, i: number, step: number) => {
+  const turn = step / STORM.steps + (i / stats.bees) * Math.PI * 2
+  const part = i % 2 ? 0.72 : 1
+  return {
+    x: hero.x + Math.cos(turn) * STORM.across * part,
+    y: hero.y - hero.height * 0.62 + Math.sin(turn) * STORM.down * part,
+  }
+}
+
+const placeAtHome = (run: Run, i: number) => {
+  if (run.finds.tallies.teacupStorm) return placeInStorm(run, i, run.step)
+  const { hero, step, stats } = run
   const turn = step / CIRCLE_STEPS + (i / stats.bees) * Math.PI * 2
   return {
     x: hero.x - hero.facing * CIRCLE_BEHIND + Math.cos(turn) * CIRCLE_ACROSS,
@@ -68,6 +83,12 @@ const placeOver = (run: Run, i: number, foe: Foe | undefined) => {
 }
 
 /** Has them all with their keeper at once. */
+const flyHome = (run: Run, bee: Bee, i: number) => {
+  const isStorm = !!run.finds.tallies.teacupStorm
+  const speed = isStorm ? CARRY_SPEED : HOME_SPEED
+  flyTo(bee, placeAtHome(run, i), speed, isStorm ? 0.6 : undefined)
+}
+
 const gather = ({ bees }: BeekeeperKnack, run: Run) => {
   bees.forEach((bee, i) => {
     setTask(bee, "home")
@@ -156,6 +177,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     bees: [],
     lift: null,
     flung: null,
+    hung: null,
     honey: {},
     stroke: 0,
     rest: 0,
@@ -166,9 +188,11 @@ export const beekeeper: Knack<BeekeeperKnack> = {
       state.bees = createBees(run)
       gather(state, run)
     }
+    dropHung(state, run)
     tryLift(state, run)
     tryFly(state, run)
     stepLift(state, run)
+    holdHung(state, run)
     stepDipper(state, run)
   },
 
@@ -198,7 +222,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
       holdStill(bee)
       bee.taskSteps += 1
       if (bee.task === "down") lie(run, bee)
-      else if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
+      else if (bee.task === "home") flyHome(run, bee, i)
       else if (bee.task === "carry") {
         flyTo(bee, placeOver(run, i, foeWith(run, bee.foe)), CARRY_SPEED, 0.6)
       } else attack(state, run, bee, i)
@@ -211,6 +235,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
   enteredRoom(state, run) {
     state.lift = null
     state.flung = null
+    state.hung = null
     state.honey = {}
     gather(state, run)
   },

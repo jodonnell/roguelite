@@ -1,4 +1,5 @@
 import type { FindName } from "@/src/sim/finds"
+import { barelyUsedChandelier } from "./barelyUsedChandelier"
 import { bottledSunset } from "./bottledSunset"
 import { cometOnALeash } from "./cometOnALeash"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -18,12 +19,15 @@ import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
+import { spilledBreakfast } from "./spilledBreakfast"
 import { tableForOne } from "./tableForOne"
+import { teacupStorm } from "./teacupStorm"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
 export const findLooks: Readonly<Record<FindName, FindLook>> = {
+  barelyUsedChandelier,
   bottledSunset,
   cometOnALeash,
   dragonsLeftovers,
@@ -43,6 +47,8 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   pottersApology,
   quarrelsomeKettle,
   sockThunder,
+  spilledBreakfast,
   tableForOne,
+  teacupStorm,
   threeLeggedMetronome,
 }

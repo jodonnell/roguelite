@@ -1,3 +1,4 @@
+import { barelyUsedChandelier } from "./barelyUsedChandelier"
 import { bottledSunset } from "./bottledSunset"
 import { cometOnALeash } from "./cometOnALeash"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -18,11 +19,14 @@ import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
+import { spilledBreakfast } from "./spilledBreakfast"
 import { tableForOne } from "./tableForOne"
+import { teacupStorm } from "./teacupStorm"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 
 /** Every find that can turn up in a run. */
 const finds = {
+  barelyUsedChandelier,
   bottledSunset,
   cometOnALeash,
   dragonsLeftovers,
@@ -42,7 +46,9 @@ const finds = {
   pottersApology,
   quarrelsomeKettle,
   sockThunder,
+  spilledBreakfast,
   tableForOne,
+  teacupStorm,
   threeLeggedMetronome,
 } satisfies Record<string, Find>
 

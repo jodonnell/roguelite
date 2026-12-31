@@ -29,6 +29,9 @@ export type Flung = {
   struck: number[]
 }
 
+/** A foe that hangs where the bees have let go of it. */
+type Hung = { foe: number; steps: number; x: number; y: number }
+
 export type BeekeeperKnack = {
   of: "beekeeper"
   /** None until the first step, as they need their keeper to fly around. */
@@ -36,6 +39,8 @@ export type BeekeeperKnack = {
   /** Whom they carry, if they do. */
   lift: Lift | null
   flung: Flung | null
+  /** Who hangs there like a chandelier, if she has found one. */
+  hung: Hung | null
   /** Until which step there is honey of hers on a foe, by its number. */
   honey: Record<number, number>
   /** Steps until she can point again. */

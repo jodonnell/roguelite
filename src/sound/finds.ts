@@ -53,6 +53,17 @@ const clap = (synth: Synth) => {
 }
 
 const VOICES: Readonly<Record<FindName, Voice>> = {
+  barelyUsedChandelier(synth) {
+    // Glass drops clink, high up.
+    for (const [i, note] of ["E6", "A6", "F6", "D6"].entries()) {
+      bar(synth, {
+        pitch: pitchOf(note),
+        length: 0.3,
+        loud: 0.1,
+        after: i * 0.05,
+      })
+    }
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -229,6 +240,15 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
   },
+  spilledBreakfast(synth) {
+    // A slap, and then it runs.
+    tone(synth, { from: 340, to: 110, length: 0.13, loud: 0.34 })
+    noise(synth, { from: 900, to: 380, length: 0.12, loud: 0.2, q: 0.7 })
+    for (const [i, from] of [210, 260, 180].entries()) {
+      const blob = { after: 0.12 + i * 0.09, length: 0.09, loud: 0.13 }
+      tone(synth, { from: vary(from, 0.1), to: from * 1.7, ...blob })
+    }
+  },
   tableForOne(synth, reach) {
     if (reach > 200) {
       boom(synth, 46, 0.36, 0.24)
@@ -237,6 +257,24 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     // Somebody grows.
     tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
     tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
+  },
+  teacupStorm(synth) {
+    // A spoon goes round, faster and faster, and the wind gets up.
+    for (let i = 0; i < 7; i += 1) {
+      const after = 0.5 * (1 - (1 - i / 7) ** 1.7)
+      bar(synth, { pitch: vary(1500, 0.06), length: 0.1, loud: 0.08, after })
+    }
+    noise(synth, { from: 420, to: 1500, attack: 0.3, length: 1.1, loud: 0.17 })
+    tone(synth, {
+      type: "sawtooth",
+      from: 170,
+      to: 340,
+      cutoff: 1300,
+      attack: 0.2,
+      length: 1.1,
+      loud: 0.12,
+      wobble: { rate: 9, depth: 40 },
+    })
   },
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)

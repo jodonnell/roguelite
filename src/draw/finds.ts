@@ -31,6 +31,7 @@ import {
   sun,
   SUN_SIZE,
 } from "./bag/pictures"
+import { honeyPool, POOL_WIDE } from "./bag/honeyPool"
 import { placeOf } from "./between"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
@@ -98,7 +99,16 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
+  const clouds = createCrowd([
+    mover,
+    sun,
+    moon,
+    puff,
+    coldFlame,
+    flame,
+    slash,
+    honeyPool,
+  ])
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
@@ -437,6 +447,19 @@ export const createFindsView = (): FindsView => {
     clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
   }
 
+  /** It runs out as wide as it holds foes, and is licked up from its rim. */
+  const runsOut: Show = ({ age, lasts, reach }, { x, y }, { alpha }) => {
+    const old = age + alpha
+    const out = 1 - (1 - clamp01(old / 14)) ** 3
+    const left = clamp01((lasts - old) / 40)
+    clouds.put(honeyPool, {
+      x,
+      y: y + 3,
+      wide: (reach / POOL_WIDE) * out * (0.35 + 0.65 * left),
+      high: (1 + 0.5 * Math.sin(out * Math.PI)) * left,
+    })
+  }
+
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
     quarrelsomeKettle: steam,
@@ -451,6 +474,7 @@ export const createFindsView = (): FindsView => {
     movingGhost: hurls,
     guestBook: haunts,
     moonInABucket: floats,
+    spilledBreakfast: runsOut,
   }
 
   /** A picture at the hero's head that says for how long something still lasts. */

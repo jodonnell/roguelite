@@ -2,6 +2,7 @@ import { freshSpell } from "@/src/sim/conjure"
 import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { heroMiddle } from "./harm"
+import { isOpenTo } from "./own"
 import { type FindName, findOf } from "./index"
 
 /*
@@ -9,8 +10,11 @@ import { type FindName, findOf } from "./index"
  * one along, and there is none of them where no spell is left to be brought.
  */
 
-export const canTurnUp = ({ spell, unread }: Run, name: FindName): boolean =>
-  findOf(name).theme !== "spells" || spell !== null || unread.length > 0
+export const canTurnUp = (run: Run, name: FindName): boolean =>
+  isOpenTo(run, name) &&
+  (findOf(name).theme !== "spells" ||
+    run.spell !== null ||
+    run.unread.length > 0)
 
 export const bringSpell = (run: Run) => {
   if (run.spell || run.unread.length === 0) return

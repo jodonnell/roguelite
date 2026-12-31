@@ -11,6 +11,9 @@ import { createPart } from "../../glass/part"
 import { oval } from "../faces"
 import { INK } from "../../look"
 import { GRIP_STEPS } from "@/src/sim/heroes/knacks/bees/lift"
+import { drawAim } from "./bees/aim"
+import { chandelierGlass, createChandelier } from "./bees/chandelier"
+import { drawStorm } from "./bees/storm"
 import type { KnackLook } from "./look"
 
 const NIGHT = "#2a1a30"
@@ -102,7 +105,7 @@ const createBeeView = () => {
           : Math.PI + Math.sin(time * 0.3) * 0.12
         view.position.set(x, y - 9)
         // One has to find it, whatever else goes on there.
-        if (!isFast) halo.alpha = 0.55 + Math.sin(time * 0.16) * 0.35
+        if (!isFast) halo.alpha = 0.8 + Math.sin(time * 0.16) * 0.2
       }
       wings.forEach((one, i) => {
         one.position.set(-2 + i * 5, -10)
@@ -228,11 +231,14 @@ const drawHoney = (honey: Graphics, run: Run, time: number, part: number) => {
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
 export const beekeeper: KnackLook = {
-  pictures: [body, wing],
+  pictures: [body, wing, ...chandelierGlass],
   create(sparks) {
     const flying = new Container()
     const threads = new Graphics()
     const honey = new Graphics()
+    const aim = new Graphics()
+    const storm = new Graphics()
+    const chandelier = createChandelier()
     const gauge = createGauge()
     const views: ReturnType<typeof createBeeView>[] = []
     /** Where they are once the rules have nothing more to say of them. */
@@ -278,6 +284,12 @@ export const beekeeper: KnackLook = {
           sparks.ring(at, 60, HONEY)
           sparks.burst(at, { count: 5, size: 14, vy: -3, ...honey })
           return
+        // The wax is hard at once, and gives way at once.
+        case "hung":
+        case "snapped":
+          sparks.ring(at, 120, HONEY)
+          sparks.burst(at, { count: 9, size: 18, vy: 2, ...honey })
+          return
         case "lift":
         case "carry":
           sparks.ring(at, 110, HONEY)
@@ -309,8 +321,12 @@ export const beekeeper: KnackLook = {
     }
 
     return {
-      behind: new Container({ children: [threads] }),
-      before: new Container({ children: [honey, flying] }),
+      behind: new Container({
+        children: [storm, chandelier.behind, threads],
+      }),
+      before: new Container({
+        children: [chandelier.before, honey, aim, flying],
+      }),
       gauge: gauge.view,
       step(run) {
         const bees = beesOf(run)
@@ -344,6 +360,9 @@ export const beekeeper: KnackLook = {
         bees.forEach((bee, i) => views[i]?.draw(bee, time + i * 7, part))
         drawThreads(threads, run, part)
         drawHoney(honey, run, time, part)
+        drawAim(aim, run, time)
+        drawStorm(storm, run, time)
+        chandelier.draw(run, time, part)
         gauge.draw(bees)
       },
     }
