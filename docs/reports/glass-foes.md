@@ -63,10 +63,10 @@ I checked them in still pictures of each step. I made a clip at full speed too, 
 
 Script time of the frames that did any work, with six foes in one room, in runs of 9 s each in the cloud:
 
-|        | Median              | 9 of 10 are below | Longest        |
-| ------ | ------------------- | ----------------- | -------------- |
-| `main` | 2.8 and 3.0 ms      | 3.9 and 4.5 ms    | 7.4 and 8.6 ms |
-| Now    | 2.5, 2.6 and 3.0 ms | 3.5 to 4.4 ms     | 6.2 to 7.2 ms  |
+|        | Median         | 9 of 10 are below | Longest        |
+| ------ | -------------- | ----------------- | -------------- |
+| `main` | 2.7 and 3.2 ms | 3.7 and 4.6 ms    | 6.1 and 8.7 ms |
+| Now    | 2.8 and 2.9 ms | 4.2 ms            | 9.2 and 9.5 ms |
 
 A review on a Mac found frames of 37 to 73 ms when foes are first seen, and one of 180 ms when six fall at once.
 
