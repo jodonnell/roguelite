@@ -31,6 +31,13 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
   Helpings change nothing in a found spell, and their hits don't bring the next cast nearer.
 - On slopes the cabbage is planted along the ground and the tub leans, with its shadow where it will land.
 - The key can be set in the options, as Found spell.
+- **Champions:** Still Life holds one only for a moment, like a boss. That puts off its trick, which then goes on where it was. A
+  cabbage flings one about a third as high, and not at all in the middle of its trick. A bathtub pushes it as little as a blow does.
+- **Pairs and turns:** a frame or a fling parts a pair, as a blow does. A held foe is passed by when foes take turns.
+- **Locked rooms:** a lectern comes only after the last wave, so nobody arrives on it. It is never on a gate, and the hoard keeps
+  clear of it.
+- **Shots that are hit back:** a ball of ink hurts the hero and is gone, or it goes back. So it is never returned twice, and one
+  that is sent back brings the next cast no nearer. Nothing had to be changed for that; a test holds it fast.
 
 ## What is weak
 
@@ -71,6 +78,8 @@ The hero's moves, how hits feel and the five heroes' numbers are as they were.
 - `src/sim/`: `input.ts` (the key), `hero.ts` (it waits for the key), `hurt.ts` and `stepFoes.ts` (a held foe does nothing,
   harms nobody and can't guard), `stats.ts` (`casts`), `heroes/foxglove.ts` (two casts), `run.ts`, `room.ts`, `doors.ts`,
   `state.ts`, `events.ts`, `foes/foe.ts`.
+- For champions: `turns.ts` and `pairs/stepPairs.ts` (held foes), `siege.ts` (the hoard keeps clear of lecterns) and `stands.ts`
+  (exports `isInRoom`).
 - `src/draw/`: `view.ts` (two layers), `effects/index.ts` (a line, for `effects/spells.ts`), `glass/lights.ts` (conjured things light the walls), `foes.ts` (held foes stand still),
   `hero.ts` (hidden as a dart), `heroes/moves.ts` (a pose), `hud.ts`, `hud/coach.ts`, `pages/keys.ts`, `pages/pause.ts`.
 - `src/session/bindings.ts` and `src/draw/pages/bindings.ts` (a line each, for the key), and `src/sound/play.ts`.
@@ -78,7 +87,8 @@ The hero's moves, how hits feel and the five heroes' numbers are as they were.
 
 ## For the other branches
 
-- `AGENTS.md` has no line on spells yet, and I left it alone. It could say: "**A found spell:** `src/sim/spells/` and
+- `AGENTS.md` has no line on spells yet. I was asked by another session to add one, but as it holds the user's own instructions,
+  that is for the user to do. It could say: "**A found spell:** `src/sim/spells/` and
   `src/draw/spells/`, a note in `src/sound/spells.ts`, and a test in `test/sim/spells/`. `spell.ts` has what they share."
 - `claude/knack-foxglove`: keep `casts: 2` in `foxglove.ts`.
 - New foes and bosses: `heldSteps` is counted down for them in `stepFoes.ts`, and their `act` doesn't run meanwhile. From weight 5
