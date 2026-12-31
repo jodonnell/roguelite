@@ -29,6 +29,7 @@ import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
+import { createPrizeView } from "./moments/prize"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
@@ -162,6 +163,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     candles.front,
     { view: aura.front },
     sweep,
+    createPrizeView(),
     gifts,
     {
       view: finds.front,
