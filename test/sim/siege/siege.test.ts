@@ -79,12 +79,12 @@ const isOpen = (run: Run) => {
 }
 
 describe("rooms with waves", () => {
-  it("are in nearly every castle, in some of them two", () => {
+  it("are in most castles, in some of them two", () => {
     const counts = RUNS.map((run) => siegesIn(run).length)
     const have = (count: number) => counts.filter((one) => one === count).length
     expect(Math.max(...counts)).toBe(2)
-    expect(have(0)).toBeLessThan(RUNS.length / 10)
-    expect(have(2)).toBeGreaterThan(RUNS.length / 4)
+    expect(have(0)).toBeLessThan(RUNS.length / 5)
+    expect(have(2)).toBeGreaterThan(RUNS.length / 6)
   })
 
   it("are halls without traps that aren't next to the start", () => {

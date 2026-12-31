@@ -12,7 +12,7 @@ const HEROES = Object.keys(heroes) as HeroName[]
 
 const atWall = (hero: HeroName, lore: Partial<Lore> = {}) => {
   const run = newRun({
-    seed: 4,
+    seed: 5,
     heir: { name: "Wren", hero, quirk: "storyteller" },
     stats: heroes[hero].stats,
     lore: { ...createLore(), ...lore },

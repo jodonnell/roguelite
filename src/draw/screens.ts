@@ -91,7 +91,7 @@ const mayFollow = (
 }
 
 /** Whether the hero is on its way from one part of the castle to the next. */
-export const isBetween = ({ passing, step, began }: Run) =>
+const isBetween = ({ passing, step, began }: Run) =>
   passing !== null || (step > 0 && step === began)
 
 const pageOf = (screen: Screen): PageName | null => {
