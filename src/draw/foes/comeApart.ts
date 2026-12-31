@@ -137,6 +137,7 @@ const manners = {
     drag: 0.98,
     bounce: 0,
     melts: { wide: 0.9, tall: 0.65 },
+    stays: true,
     lasts: 84,
   },
   pools: {
