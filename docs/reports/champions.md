@@ -6,8 +6,8 @@ A clip of the four pairs and a locked room, 18 seconds: [together.mp4](../shots/
 
 ## Champions
 
-Any of the ten foes can come as one: larger, crowned, with a name and a bar at the top. None is met before the second door from the
-start; there it is 7 rooms in 100, and 38 from the seventh on. A champion has at most four others with it, and leaves 40 to 55 gold
+Any of the ten foes can come as one: larger, crowned, with a name and a bar at the top. None is met less than two screens from the
+start; there it is 7 rooms in 100, and 38 from the seventh screen on. A champion has at most four others with it, and leaves 40 to 55 gold
 and always a cake. No blow breaks off its trick: it has to be answered.
 
 | foe        | champion           | trick                                                | answer                                           |
@@ -45,7 +45,7 @@ A blow to one of the two breaks it off. If it goes wrong for them they see stars
 ![The second wave is on its way](../shots/champions/gates.jpg)
 
 Three of four castles with a room fit for it have one, never next to the start. The gates come down once the hero is well inside.
-There are two waves, or three from the fourth door on, the last led by a champion. The locks on the gates count them. Rings show for
+There are two waves, or three from the fourth screen on, the last led by a champion. The locks on the gates count them. Rings show for
 a second where foes will arrive, never near the hero if there is another place. Then there is a hoard: 80 gold and a cake.
 
 ## With finds
@@ -53,6 +53,15 @@ a second where foes will arrive, never near the hero if there is another place. 
 No find breaks off a champion's trick: bees and thunder hurt it, and it goes on. A blow by a find parts a pair like any other. A room
 counts as won only once its last wave has fallen (`isWon` in `room.ts`), so Auntie Drizzle keeps her umbrella shut until then, and
 the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, so none is in a locked room.
+
+## In large rooms, on slopes and with slower foes
+
+- Only foes that are seen take turns, pair up and begin anything, and waves arrive where they are seen (`src/sim/sight.ts`). They
+  arrive only where a basic jump leads, as some pillars in the new rooms can't be climbed.
+- Gusts, burning wax, bouncing ink and charging pairs follow the ground up and down hill.
+- All tricks and pairs were tested with foes at their slowest: they come to an end, and can be dodged.
+- Large flashes ask `flashes.ask()`, through the glows of the sparks.
+- The banner of the waves goes under the name of a room while that is there.
 
 ## Measured, with the bot
 
@@ -62,6 +71,9 @@ the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, 
 - **The same rooms on `main`, without turns and pairs**: with up to six foes there is no difference. With seven and more, turns had
   made them easier, so pairs find each other sooner there. Over 260 such rooms the decent bot now loses 34 health instead of 36, and
   the expert 20 as before. Chance alone makes 1 to 2 of difference.
+  Counted again with large rooms and furniture, in only some 45 rooms: 36 instead of 35, and 27 instead of 20, give or take 4.
+- **Locked rooms with the new layouts**: the expert bot won 110 of 116, in 33 seconds on average. In five of the other six it gets
+  lost in the same room without waves too, mostly in `pendulumLoft`. The sixth, also there, it won once the waves were left out.
 
 ## What is weak
 
@@ -70,6 +82,8 @@ the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, 
   counted before pairs came sooner in full rooms.
 - A locked room can't be left, also with little health.
 - The window gets bright with each foe that falls, so the last wave stands before more light than the first.
+- In a large locked room the first foes may be far apart, and one has to look for the last of them.
+- An Overdue uphill of a hero who stands still hovers against the hill and never sweeps, crowned or not. It is so on `main` too.
 - Page One is small, and its crown is most of what sets it apart from its copies.
 
 ## For a person to judge
@@ -90,7 +104,8 @@ the hoard keeps clear of her. Bundles come only from treasure rooms and bosses, 
   and `hud.ts`, which hides the keys while a champion's name is there. `src/sound/play.ts` calls the new sounds.
 - Finds: "Applause for a Jester" spares a champion in the middle of its trick, "Pickled Bees" knows the hoard, and `harm.ts`,
   `offers.ts` and `stands.ts` ask `isWon`.
-- Tests: `company.test.ts` counts later waves, `testRooms.ts` checks that waves arrive within reach. The bot's `forecast.ts` shared
+- `turns.ts` shares what counts as seen with `stepFoes.ts`, which had it to itself.
+- Tests: `seller.test.ts` clears her room of waves too. `company.test.ts` counts later waves, `testRooms.ts` checks that waves arrive within reach. The bot's `forecast.ts` shared
   parts of foes with the real run, and now copies them. `watch.ts` of the tester counts the gold of champions.
 
 ## Sounds wanted
