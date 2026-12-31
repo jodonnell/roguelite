@@ -2,6 +2,7 @@ import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import type { BlowKind, Knack } from "./knack"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
@@ -106,6 +107,8 @@ export const grandmother: Knack<GrandmotherKnack> = {
     if (kind !== "swing" || foe.mood !== "strike" || yarn.pull) return
     // What hangs in a frame only looks as if it struck.
     if (foe.heldSteps > 0) return
+    // Nor does one strike at her that only stands there and throws or sings.
+    if (kindOf(foe.kind).isHarmless?.(foe)) return
     blow.isMighty = true
     blow.damage *= RIPOSTE_DAMAGE
     blow.push = 0
