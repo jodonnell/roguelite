@@ -1,5 +1,6 @@
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import type { ShotLook } from "@/src/sim/shots"
 import { brass } from "./brass"
 import { flame } from "./flame"
 import { bell } from "./bell"
@@ -36,6 +37,17 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   sloshpot: "ink",
   tollcrab: "bell",
 }
+
+/** What a foe's shot is, once the magpie has it. */
+const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
+  blot: "ink",
+  chip: "bell",
+  puddle: "flame",
+  wave: "bell",
+}
+
+export const trinketOfShot = (look: ShotLook): TrinketName =>
+  SHOTS[look] ?? "brass"
 
 export const trinketOf = (name: FoeName): TrinketName => {
   const { isBoss }: FoeKind = foes[name]

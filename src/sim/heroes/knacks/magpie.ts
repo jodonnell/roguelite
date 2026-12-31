@@ -1,11 +1,12 @@
-import { boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { type Body, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { type Hero, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
+import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
+import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
 import { FINE } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
@@ -32,6 +33,8 @@ export type MagpieKnack = Things & {
   robbed: Record<number, Robbed>
   /** Its last throw: how many steps ago, and which way it went. */
   lastThrow: { steps: number; x: number; y: number }
+  /** The last shot that it took out of the air, and from where, seen from it. */
+  lastPluck: { steps: number; x: number; y: number }
 }
 
 const COLLAR_SIZE = 3
@@ -46,6 +49,9 @@ const FLIT_SPEED = 52
 const FLIT_REACH = 170
 /** What is less than this above or below it, it gets to straight along the floor. */
 const LEVEL = 70
+/** From so near it takes a shot, measured from middle to middle. */
+const PLUCK_REACH = 165
+const PLUCK_FREEZE = 4
 const SAFE_AFTER = 12
 const THEFT_FREEZE = 6
 const HOP_OFF_SPEED = 15
@@ -72,7 +78,7 @@ const STEADY_WEIGHT = 5
 /** What pulls it down in each step, which is no part of a flit. */
 const gravityFor = (vy: number) => (vy < 0 ? 1 : 1.35)
 
-const middleOf = ({ x, y, height }: Foe | Hero) => ({ x, y: y - height / 2 })
+const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** Which way it wants to go, one long. */
 const aimOfHero = ({ held, facing, cling, isGrounded }: Hero) => {
@@ -126,6 +132,35 @@ const findPrey = (state: MagpieKnack, run: Run): Foe | null => {
     )
     .sort((a, b) => a.away - b.away)
   return near[0]?.foe ?? null
+}
+
+/** The nearest thing that flies at it, or that only lies there. */
+const findShot = ({ hero, shots }: Run, isLying: boolean): Shot | null => {
+  const from = middleOf(hero)
+  const near = shots
+    .filter(
+      ({ isFriendly, vx, vy }) =>
+        !isFriendly && (vx === 0 && vy === 0) === isLying,
+    )
+    .map((shot) => {
+      const { x, y } = middleOf(shot)
+      return { shot, away: Math.hypot(x - from.x, y - from.y) }
+    })
+    .filter(({ away }) => away < PLUCK_REACH)
+    .sort((a, b) => a.away - b.away)
+  return near[0]?.shot ?? null
+}
+
+/** Takes a shot out of the air, and doesn't stop for that. */
+const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
+  const { hero } = run
+  run.shots = run.shots.filter((other) => other !== shot)
+  state.collar.push({ trinket: trinketOfShot(shot.look), thrown: 0 })
+  hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)
+  run.freeze = Math.max(run.freeze, PLUCK_FREEZE)
+  const { x, y } = middleOf(shot)
+  state.lastPluck = { steps: 0, x: x - hero.x, y: y - middleOf(hero).y }
+  tellOf(run, "plucked", 0.15, { x, y })
 }
 
 /** Leaves a foe without its trick, and stops what it was about to do with it. */
@@ -323,17 +358,25 @@ export const magpie: Knack<MagpieKnack> = {
     returned: [],
     pull: null,
     lastThrow: { steps: 1000, x: 1, y: 0 },
+    lastPluck: { steps: 1000, x: 1, y: 0 },
   }),
   step(state, run) {
     const { hero } = run
     if (hero.move !== "knack") state.act = null
     forgive(state)
     state.lastThrow.steps += 1
+    state.lastPluck.steps += 1
     if (hero.spellWait === 0 || hero.move === "hurt") return
     if (hero.move === "knack") return
     hero.spellWait = 0
     const isFull = state.collar.length >= COLLAR_SIZE
+    const flying = isFull ? null : findShot(run, false)
+    if (flying) {
+      pluck(state, run, flying)
+      return
+    }
     const prey = isFull ? null : findPrey(state, run)
+    const lying = isFull ? null : findShot(run, true)
     if (prey) {
       const { id } = prey
       const way: Direction = hero.facing
@@ -344,7 +387,8 @@ export const magpie: Knack<MagpieKnack> = {
         wayX: way,
         wayY: 0,
       })
-    } else if (state.collar.length > 0) toss(state, run)
+    } else if (lying) pluck(state, run, lying)
+    else if (state.collar.length > 0) toss(state, run)
     else begin(state, hero, { what: "grab", steps: 0 })
   },
   move(state, run) {
