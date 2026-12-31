@@ -4,6 +4,7 @@ import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { dingle } from "./dingle"
 import { eiderdowager } from "./eiderdowager"
+import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
@@ -12,6 +13,7 @@ import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
+import { treble } from "./treble"
 import type { FoeVoice } from "./voice"
 
 /** The foes with a voice of their own. The others have a plain one. */
@@ -21,6 +23,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   candleback,
   dingle,
   eiderdowager,
+  huffkin,
   leaflet,
   moonbob,
   omnibus,
@@ -28,6 +31,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   puddlewick,
   sloshpot,
   tollcrab,
+  treble,
 }
 
 export const voiceOf = (foe: FoeName): FoeVoice => ({

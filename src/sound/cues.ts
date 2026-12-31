@@ -47,6 +47,7 @@ type Retold =
   | "thud"
   | "find"
   | "take"
+  | "pump"
   | "land"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
@@ -108,7 +109,11 @@ export type Cue = Readonly<
     /** So many of her seams have burst by now. */
     | { type: "seam"; seams: number }
     /** Something heavy comes down: this foe, or null for anything else. */
-    | { type: "thud"; foe: FoeName | null }
+    | { type: "thud"; foe: FoeName | null; attack: string }
+    /** The bellows pumps the pipe, and has done so this often in a row. */
+    | { type: "pump"; nth: number }
+    /** Neither the bellows nor the pipe is left. */
+    | { type: "inTune" }
     /** What a find does. See `finds/voice.ts`. */
     | {
         type: "find"
@@ -298,6 +303,13 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
 const ladyOf = (run: Run) =>
   run.rooms[run.at].foes.find(({ kind }) => kind === "eiderdowager")
 
+const DUET: readonly FoeName[] = ["huffkin", "treble"]
+/** Whether the last of the two that quarrel has just fallen. */
+const isDuetOver = (run: Run): boolean =>
+  run.events.some(
+    (event) => event.type === "foeFell" && DUET.includes(event.kind),
+  ) && !run.rooms[run.at].foes.some(({ kind }) => DUET.includes(kind))
+
 /** Whether a boss comes down from the ceiling just now. */
 const isFallingIn = ({ kind, attack, mood }: Foe) =>
   "fallsIn" in foes[kind] && attack === "" && mood === "idle"
@@ -316,6 +328,8 @@ const createRunListener = () => {
     heard.set(key, before + more)
     return before
   }
+  /** How often the bellows has pumped since the two last quarreled. */
+  let pumped = 0
   /** How far the hero has walked since it last came to stand. */
   let walked = 0
   /** A swing has begun that can be held back, and has not been let go. */
@@ -389,10 +403,14 @@ const createRunListener = () => {
       case "thud": {
         const hasLanded = run.rooms[run.at].foes.some(isFallingIn)
         if (hasLanded) return { type: "bossLanded", side }
-        const by = run.rooms[run.at].foes.find(
-          ({ x }) => Math.abs(x - event.x) < CELL,
-        )
-        return { type: "thud", side, foe: by?.kind ?? null }
+        const isNear = ({ x, width }: Foe) =>
+          Math.abs(x - event.x) < width / 2 + CELL
+        const near = run.rooms[run.at].foes.filter(isNear)
+        // Of two that stand there, it is the one that does something.
+        const by =
+          near.find((foe) => before.foes.get(foe)?.mood === "strike") ?? near[0]
+        const attack = by?.attack ?? ""
+        return { type: "thud", side, foe: by?.kind ?? null, attack }
       }
       case "land":
         return { type: "land", side, on: groundOf(run) }
@@ -401,6 +419,9 @@ const createRunListener = () => {
         const count = run.finds.tallies[find] ?? 0
         return { type: "find", side, find, does: "acts", count }
       }
+      case "pump":
+        pumped += 1
+        return { type: "pump", side, nth: pumped - 1 }
       case "honk": {
         const { attack, aimY } = ladyOf(run) ?? { attack: "wake", aimY: 0 }
         const how = attack === "wake" ? "grand" : aimY > 0 ? "high" : "low"
@@ -604,8 +625,10 @@ const createRunListener = () => {
         isHeldBack = true
         continue
       }
+      if (event.type === "quarrel") pumped = 0
       cues.push(ofEvent(event, run, before))
     }
+    if (isDuetOver(run)) cues.push({ type: "inTune", side: 0 })
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })

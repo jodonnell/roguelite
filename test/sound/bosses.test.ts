@@ -67,3 +67,76 @@ describe("the Eiderdowager", () => {
     expect(only(cues, "seam").map(({ seams }) => seams)).toEqual([1, 2])
   })
 })
+
+describe("Huffkin and Dame Treble", () => {
+  const atThem = () => {
+    const run = atBoss("organLoft")
+    run.hero.safeSteps = 1e6
+    const { foes } = run.rooms[run.at]
+    const of = (kind: string) => {
+      const foe = foes.find((one) => one.kind === kind)
+      if (!foe) throw new Error(kind)
+      return foe
+    }
+    const [him, her] = [of("huffkin"), of("treble")]
+    return { run, him, her, ...earOn(run) }
+  }
+  const strike = (foe: Foe, name: string) =>
+    Object.assign(foe, { attack: name, mood: "strike", moodSteps: 0 })
+
+  it("are less in tune each time that he pumps, and begin anew", () => {
+    const { him, her, hear, cues } = atThem()
+    for (let i = 0; i < 2; i += 1) {
+      strike(him, "chord")
+      strike(her, "chord")
+      hear(400, () => him.attack === "quarrel")
+    }
+    const pumps = only(cues, "pump").map(({ nth }) => nth)
+    expect(pumps).toEqual([0, 1, 2, 0, 1, 2])
+  })
+
+  it("are both heard to quarrel, until they are done", () => {
+    const { him, her, hear, cues } = atThem()
+    strike(him, "chord")
+    strike(her, "chord")
+    hear(400, () => him.attack === "quarrel")
+    const grumbling = only(cues, "foeRest").map(({ foe }) => foe)
+    expect(new Set(grumbling)).toEqual(new Set(["huffkin", "treble"]))
+  })
+
+  it("yodel low for what is to be jumped, and high for what is not", () => {
+    const { run, her, hear, cues } = atThem()
+    strike(her, "yodel")
+    hear(400, () => her.mood === "rest")
+    const yodels = only(cues, "shot").filter(({ does }) => does === "hangs")
+    expect(yodels.length).toBe(4)
+    expect(new Set(yodels.map(({ look }) => look))).toEqual(
+      new Set(["groan", "squeal"]),
+    )
+    expect(run.ending).toBe(null)
+  })
+
+  it("clang where she falls, and not where he stands", () => {
+    const { run, her, hear, cues } = atThem()
+    her.isGrounded = true
+    run.hero.x = her.x + 200
+    strike(her, "timber")
+    hear(60, () => her.mood === "rest")
+    expect(only(cues, "thud")).toMatchObject([
+      { foe: "treble", attack: "timber" },
+    ])
+  })
+
+  it("are in tune only when both are gone", () => {
+    const { run, him, her, hear, listen, cues } = atThem()
+    hear(200)
+    hurtFoe(run, him, 1e5, 1)
+    listen()
+    hear(200)
+    expect(only(cues, "foeFell").length).toBe(1)
+    expect(only(cues, "inTune")).toEqual([])
+    hurtFoe(run, her, 1e5, 1)
+    listen()
+    expect(only(cues, "inTune").length).toBe(1)
+  })
+})
