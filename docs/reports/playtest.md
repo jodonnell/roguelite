@@ -106,7 +106,7 @@ and the great things in the rooms are lovely to look at and hardly matter to a f
 
 ### On its way, so not reported
 
-Knacks of the heroes, new heroes, champions, spells, quirks (the storyteller has few lines and says one of them all the time), traps, depth.
+Champions came into `main` just after this round was played, and are for the next one. Knacks of the heroes, new heroes, spells, quirks (the storyteller has few lines and says one of them all the time), traps, depth.
 "Is every hero played in another way?" is worth asking only once the knacks are in.
 
 ### For the user to judge
