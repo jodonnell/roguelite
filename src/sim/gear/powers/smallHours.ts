@@ -4,26 +4,19 @@ import type { Power } from "./power"
 import { tellPower } from "./tell"
 
 const HALF = 0.5
-const HARDER = 1.25
+const HARDER = 1.5
 /** What a hit gives back, as a part of all its health, and how often it can. */
-const WARMTH = 0.012
+const WARMTH = 0.025
 const WARM_REST = 18
 
-const isLow = ({ hero, stats }: Run) => hero.health < stats.health * HALF
+/** Whether the hero has so little left that this helps. */
+export const isLow = ({ hero, stats }: Run) => hero.health < stats.health * HALF
 
 export const smallHours: Power = {
   step({ gear: { powers } }) {
     powers.warmRest = Math.max(0, powers.warmRest - 1)
   },
   blow: (run) => (isLow(run) ? HARDER : 1),
-  spare(run, lost, count) {
-    const { powers } = run.gear
-    if (count < WHOLE || lost < run.hero.health) return lost
-    if (powers.breaths.includes(run.at) || run.hero.health <= 1) return lost
-    powers.breaths.push(run.at)
-    tellPower(run, "smallHours", "breath")
-    return run.hero.health - 1
-  },
   hear(run, count) {
     const { hero, stats, gear, events, ending } = run
     if (count < WHOLE || ending || !isLow(run) || gear.powers.warmRest > 0) {

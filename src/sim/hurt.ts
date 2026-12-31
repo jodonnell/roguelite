@@ -9,8 +9,10 @@ import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
 import { fellerBy, foeBehind } from "./feller"
+import { isCrit } from "./finds/crits"
+import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
-import { sparedOf, takesHit } from "./gear/powers"
+import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf, lossOf } from "./help"
@@ -111,7 +113,7 @@ export const hurtHero = (
   // No foe or trap fells a hero who is unhurt, however weak the family begins.
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(steady * stats.harm, most))
-  const lost = sparedOf(run, harmOf(run, softened))
+  const lost = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -291,7 +293,9 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isTwice = isLucky(run, blow)
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
-  const dealt = blow.damage * run.odd.blow * force * soft * (isTwice ? 2 : 1)
+  const isBig = isCrit(run, blow) || isTwice
+  const crit = isBig ? run.finds.crit.harm : 1
+  const dealt = blow.damage * run.odd.blow * force * soft * crit
   foe.health -= lossOf(run, dealt)
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
@@ -309,6 +313,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     direction,
     ...(isMuffled && { isMuffled }),
     ...(isLight && { isLight }),
+    ...(isBig && { isCrit: true }),
   })
   if (isTwice) show(run, "luckyPenny", "lucky", middleOf(foe))
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)

@@ -63,7 +63,7 @@ describe("an heir with good manners", () => {
       cards: ["cometOnALeash", "lateClock"],
       chosen: 0,
       picks: 1,
-      gold: 5,
+      health: 5,
       refusals: 0,
       isShop: false,
       bundle: null,

@@ -9,7 +9,7 @@ export type Bow = { isDue: boolean; steps: number }
 
 export const wellMannered: Quirk = {
   name: "Well-Mannered",
-  blurb: "Bows to every foe that falls. Nobody would hit a bowing guest.",
+  blurb: "Bows after each kill, and can't be hurt. 25% more gold.",
   change(stats) {
     stats.goldShare *= 1.25
   },

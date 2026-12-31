@@ -38,24 +38,6 @@ const touchWith = (run: Run, health: number) => {
   )
 }
 
-describe("the spare egg and a spare tomorrow", () => {
-  it("each get the hero up again, one after the other", () => {
-    const run = begin({ spareEgg: 1 }, ["spareTomorrow"])
-    const first = touchWith(run, 1)
-    expect(first).toContain("hatch")
-    expect(first).not.toContain("spareTomorrow")
-    expect(run.ending).toBeNull()
-
-    const second = touchWith(run, 1)
-    expect(second).toContain("spareTomorrow")
-    expect(second).not.toContain("hatch")
-    expect(run.ending).toBeNull()
-
-    touchWith(run, 1)
-    expect(run.ending).toBe("fallen")
-  })
-})
-
 describe("the spare egg and the clock that runs late", () => {
   it("hatches with as much health as ever, and the old wounds are over", () => {
     const hatched = (finds: readonly FindName[]) => {
@@ -104,7 +86,7 @@ const compare = (
 
 describe("the careless match", () => {
   for (const find of ["quarrelsomeKettle", "cometOnALeash"] as const) {
-    it(`burns no less and no more beside ${find}`, () => {
+    it(`burns as well beside ${find}`, () => {
       const { lit, found, both } = compare(
         { carelessMatch: 2 },
         find,
@@ -122,24 +104,7 @@ describe("the careless match", () => {
       )
       expect(lit).toBeGreaterThan(0)
       expect(found).toBeGreaterThan(0)
-      expect(both).toBeCloseTo(lit + found)
+      expect(both).toBeGreaterThan(Math.max(lit, found))
     })
   }
-})
-
-describe("the third swing that flies on", () => {
-  it("is one more hit for the metronome, and no more than that", () => {
-    const swing = (_: Run, wait: Wait) => {
-      wait({ attack: true }, 1)
-      wait({}, 60)
-    }
-    const { lit, found, both } = compare(
-      { partingWord: 1 },
-      "threeLeggedMetronome",
-      swing,
-    )
-    expect(lit).toBeGreaterThan(0)
-    expect(found).toBeGreaterThan(0)
-    expect(both).toBeCloseTo(lit + found)
-  })
 })

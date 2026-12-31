@@ -32,6 +32,8 @@ export type Line = Readonly<{
   hero: Hero
   /** Where the hero has struck in it. */
   blows: readonly Box[]
+  /** How great the greatest of them was: 1 is a plain one. */
+  weight: number
   his: OwnWords | null
 }>
 
@@ -40,6 +42,7 @@ export type Book = Readonly<{
   lines: readonly Line[]
   /** The blows of this step, until that is over. */
   struck: readonly Box[]
+  weight: number
   /** What is read out now, already on the side where it is heard. */
   read: Line | null
   /** It comes from the other side of the fold. */
@@ -60,6 +63,7 @@ const mightOf = ({ stats, heir }: Run) => {
 export const openBook = (run: Run): Book => ({
   lines: [],
   struck: [],
+  weight: 1,
   read: null,
   isMirrored: false,
   hasHis: false,
@@ -75,11 +79,34 @@ export const recordIn = ({ rooms, at }: Run): Piece | undefined =>
 
 export const bookIn = (run: Run): Book | undefined => recordIn(run)?.book
 
-/** A blow of the hero's was here. Every one of them is told, whatever it is struck with. */
-export const takeDown = (run: Run, box: Box) => {
+/** From so many times a usual blow on it is a great one, and nothing counts for more than that. */
+const GREAT_FROM = 1.5
+const MOST_WEIGHT = 1.5
+
+const weightOf = ({ stats }: Run, damage: number) => {
+  const great = damage / usualDamage(stats) / GREAT_FROM
+  return Math.max(1, Math.min(MOST_WEIGHT, great))
+}
+
+/**
+ * A blow of the hero's was here. Every one of them is told, whatever it is struck with.
+ * Whoever waits for a great one is heard as clearly as those who strike often.
+ */
+export const takeDown = (
+  run: Run,
+  box: Box,
+  damageTo: (foe: Foe) => number,
+) => {
   const record = recordIn(run)
   if (!record?.book) return
-  record.book = { ...record.book, struck: [...record.book.struck, box] }
+  const { book } = record
+  const him = run.rooms[run.at].foes.find(({ kind }) => kind === "stenotaph")
+  const weight = him ? weightOf(run, damageTo(him)) : 1
+  record.book = {
+    ...book,
+    struck: [...book.struck, box],
+    weight: Math.max(book.weight, weight),
+  }
 }
 
 /** The fold in the middle of the hall. */
@@ -144,6 +171,7 @@ export const turnPage = (
     hasHis,
     lines: [],
     struck: [],
+    weight: 1,
     read: null,
   }
 }

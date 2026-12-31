@@ -4,8 +4,8 @@ import type { GearSet } from "@/src/sim/gear/piece"
 export const lamplighter = {
   name: "Lamplighter",
   aim: "spells",
-  two: "A firefly flies out with your swings now and then. A found spell is ready twice as soon.",
-  four: "Your knack, or a found spell, leaves a lamp. While you stand in its light, your swings send out fireflies.",
+  two: "Swings send fireflies. Spells charge twice as fast.",
+  four: "Spells leave a lamp that shoots fireflies.",
   pieces: {
     lanternHat: {
       name: "Lantern Hat",

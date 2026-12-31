@@ -120,7 +120,7 @@ const stepLifted = (run: Run, thing: Conjured): boolean => {
 
 export const wrongWayUp: Spell = {
   name: "The Wrong Way Up",
-  blurb: "Turn the room over. Who stands falls up, who flies falls down.",
+  blurb: "Turn the room over. Enemies fall up, and then down.",
   cost: 170,
   aims: (run) =>
     worthOf(

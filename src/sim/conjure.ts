@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import type { GameEvent } from "./events"
+import { gainOf } from "./finds/themes"
 import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
 import {
@@ -126,21 +127,30 @@ export const effortOfBlow = ({ hero, stats }: Run) => {
   return effortOf({ ...blow, recovery: rest }) + hero.charge / stats.cuts
 }
 
+/** Brings the next cast of a spell nearer. Returns how much of it there was room for. */
+const charge = (run: Run, held: HeldSpell, effort: number): number => {
+  const before = Math.floor(castsIn(held))
+  const most = spellOf(held.name).cost * run.stats.casts
+  const taken = Math.min(effort, Math.max(0, most - held.effort))
+  held.effort += taken
+  if (Math.floor(castsIn(held)) > before) say(run, held.name, "ready")
+  return taken
+}
+
 /** Counts the blows among what has just happened towards the next cast. */
 export const chargeSpell = (
   run: Run,
   events: readonly GameEvent[],
   effort = effortOfBlow(run),
 ) => {
-  let left = events.filter(({ type }) => type === "foeHit").length * effort
-  for (const held of bothOf(run)) {
-    const before = Math.floor(castsIn(held))
-    const most = spellOf(held.name).cost * run.stats.casts
-    const taken = Math.min(left, Math.max(0, most - held.effort))
-    held.effort += taken
-    left -= taken
-    if (Math.floor(castsIn(held)) > before) say(run, held.name, "ready")
-  }
+  const hits = events.filter(({ type }) => type === "foeHit").length
+  let left = hits * effort * (1 + gainOf(run, "spells"))
+  for (const held of bothOf(run)) left -= charge(run, held, left)
+}
+
+/** Has the next cast ready at once, of each spell. */
+export const readySpell = (run: Run) => {
+  for (const held of bothOf(run)) charge(run, held, spellOf(held.name).cost)
 }
 
 /** What was conjured goes on, whatever the hero holds by now. */

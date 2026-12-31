@@ -35,7 +35,7 @@ describe("the candles", () => {
       hurtHero(run, 20, run.hero.x + 1)
       return run.stats.health - run.hero.health
     }
-    expect(lostWith(0)).toBe(20)
+    expect(lostWith(0)).toBe(Math.ceil(20 * start([]).stats.harm))
     expect(lostWith(5)).toBeGreaterThan(lostWith(1))
     expect(lostWith(10)).toBeGreaterThan(lostWith(5))
   })

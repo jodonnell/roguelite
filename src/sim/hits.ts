@@ -46,7 +46,8 @@ type HitOptions = Readonly<{
 
 /**
  * Hits what is in a box, each thing only once. Tells whether there was any. Foes
- * are thrown the way that the hero looks, if nothing else is said.
+ * are thrown the way that the hero looks, if nothing else is said. What tells the damage
+ * must change nothing, as it may be asked of the same foe more than once.
  */
 export const hitIn = (
   run: Run,
@@ -62,7 +63,7 @@ export const hitIn = (
     sparesFoes = false,
   }: HitOptions,
 ): boolean => {
-  if (kind !== "find") takeDown(run, box)
+  if (kind !== "find") takeDown(run, box, damageTo)
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
   const isNew = (id: number) => !struck.includes(id)

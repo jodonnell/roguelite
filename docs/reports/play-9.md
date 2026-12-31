@@ -52,13 +52,13 @@ What a fight looks like, second by second:
   without a sting. A sting is less than half as strong as before, but twice that where her dipper has left honey, which runs down the foe for four seconds. A test
   has her stand at the far wall and only send bees: she wins against no boss.
 - **The horse dodged all the time, and never came to hit.** Now its dodging is its attack. Whoever it leaps over gets its hooves, and is thrown
-  behind it, so being caught between the two is where it does most. A blow that just misses it puts a horseshoe on, and those pay for the next gallop. The bot
-  ends that fight in 42 seconds, and the bellguard in 77.
+  behind it, so being caught between the two is where it does most. A blow that just misses it puts a horseshoe on, and those pay for the next gallop. With 8000
+  gold the bot ends that fight in 50 seconds, and the bellguard in 76.
 - **The other seven:** I had each stand at the far end, unable to be hurt, and strike for 90 seconds. Only the angler, in one hall, and the beekeeper, in two, won so,
   because those bosses come to them. That is with no harm done to them. The beekeeper falls without that. I didn't try the angler without it.
-- **The foxglove** never beat the bell chamber. She does now and then. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
+- **The foxglove** never beat the bell chamber. An expert does with her now. A flower now makes her large light burn, and then no guard stops it. She has 70 health instead of 65, her light is
   about a fifth stronger, and she comes out of a blink with time to get clear.
-- **The doorward** won nearly every fight with nothing bought. He has 108 health instead of 128, and his door hits a little less hard.
+- **The doorward** won nearly every fight with nothing bought, before families began weak. He has 108 health instead of 128, and his door hits a little less hard.
 
 ## A found weapon adds, and takes nothing away
 
@@ -109,48 +109,67 @@ Second round:
 9. **The beekeeper could open no chest and break no jar,** couldn't plunge, and got nothing from upgrades and spells that wait for a swing. The tests found it. Mended.
 10. In a mirror, the bees are small. Left: larger ones would lie about what hits.
 
+## The Stenotaph
+
+He came with `claude/tree-in`, and only a blow that his echo reads out hurts him. The numbers are of an expert bot with 32,000 gold spent:
+
+- **Great blows were worth no more than small ones.** A word took the same from him whether it was a quick cut or the whole wind-up of the miller. Now a great blow is read
+  out up to half as hard again. That was the fault of the war horse, the miller and the grandmother: 3, 2 and 2 of 8 before, and 15, 13 and 8 of 16 after it.
+- **More than half of what the bees took from him they did with nobody telling them to.** Bees go home after four stings now, not eight, if she doesn't send them again.
+  She still wins, as she has to stay close for it.
+- **The angler** was mended by the merge itself: 6 of 8 before I changed anything, 16 of 16 now.
+- **The grandmother is still the weakest there,** and wins about half. She has few hits to spare.
+
+## The great upgrades
+
+I looked at those of all nine in the rules, and at six of them in the window of the hen. All still do something in how their hero fights now, so none was changed. Two things in the windows were wrong:
+
+- The miller was hit after his swing, so Sourdough Spine showed nothing. Now he holds the stone back meanwhile.
+- The eggs showed how heroes fought before. They play the attack from the page of the heirs now.
+
 ## How strong they are
 
-Won by the bot of a decent player from the door of the boss on, and in how many seconds, 12 fights each (`npm run balance matches`):
+From the door of the boss on, 8 fights each, won and in how many seconds. A family begins weak now, so with nothing bought hardly anybody wins.
 
-With nothing bought:
+A decent player with 8000 gold spent:
 
-| Hero        | Bell chamber | Organ loft | Drying loft | Weigh house |
-| ----------- | ------------ | ---------- | ----------- | ----------- |
-| Angler      | 33%, 38 s    | 100%, 30 s | 67%, 27 s   | 17%, 62 s   |
-| Beekeeper   | 33%, 30 s    | 75%, 28 s  | 42%, 34 s   | 75%, 18 s   |
-| Bellguard   | 33%, 56 s    | 25%, 77 s  | 50%, 54 s   | 75%, 39 s   |
-| Doorward    | 83%, 38 s    | 83%, 47 s  | 42%, 56 s   | 58%, 40 s   |
-| Foxglove    | 0%, never    | 50%, 34 s  | 83%, 17 s   | 17%, 62 s   |
-| Grandmother | 33%, 37 s    | 100%, 31 s | 50%, 30 s   | 83%, 23 s   |
-| Magpie      | 50%, 36 s    | 75%, 42 s  | 42%, 30 s   | 42%, 40 s   |
-| Miller      | 8%, 45 s     | 58%, 60 s  | 17%, 57 s   | 58%, 39 s   |
-| Warhorse    | 83%, 36 s    | 100%, 42 s | 100%, 23 s  | 83%, 35 s   |
+| Hero        | Bell chamber  | Organ loft   | Drying loft  | Weigh house  | Stenotaph     |
+| ----------- | ------------- | ------------ | ------------ | ------------ | ------------- |
+| Angler      | 0 of 8, never | 8 of 8, 32 s | 3 of 8, 35 s | 2 of 8, 63 s | 3 of 8, 62 s  |
+| Beekeeper   | 3 of 8, 32 s  | 7 of 8, 32 s | 4 of 8, 37 s | 8 of 8, 20 s | 1 of 8, 45 s  |
+| Bellguard   | 0 of 8, never | 1 of 8, 76 s | 1 of 8, 49 s | 5 of 8, 40 s | 0 of 8, never |
+| Doorward    | 4 of 8, 40 s  | 2 of 8, 44 s | 1 of 8, 39 s | 4 of 8, 41 s | 1 of 8, 82 s  |
+| Foxglove    | 0 of 8, never | 1 of 8, 46 s | 6 of 8, 22 s | 2 of 8, 37 s | 0 of 8, never |
+| Grandmother | 0 of 8, never | 8 of 8, 35 s | 2 of 8, 38 s | 3 of 8, 21 s | 0 of 8, never |
+| Magpie      | 3 of 8, 42 s  | 3 of 8, 49 s | 3 of 8, 31 s | 5 of 8, 28 s | 1 of 8, 80 s  |
+| Miller      | 0 of 8, never | 1 of 8, 61 s | 1 of 8, 63 s | 5 of 8, 28 s | 0 of 8, never |
+| War horse   | 1 of 8, 40 s  | 2 of 8, 50 s | 6 of 8, 26 s | 5 of 8, 26 s | 4 of 8, 61 s  |
 
-With 1800 gold spent:
+An expert with 32,000 gold spent:
 
-| Hero        | Bell chamber | Organ loft | Drying loft | Weigh house |
-| ----------- | ------------ | ---------- | ----------- | ----------- |
-| Angler      | 75%, 33 s    | 100%, 24 s | 92%, 25 s   | 67%, 54 s   |
-| Beekeeper   | 67%, 27 s    | 83%, 26 s  | 83%, 32 s   | 100%, 16 s  |
-| Bellguard   | 92%, 43 s    | 58%, 48 s  | 92%, 40 s   | 83%, 37 s   |
-| Doorward    | 100%, 31 s   | 92%, 33 s  | 83%, 40 s   | 67%, 39 s   |
-| Foxglove    | 17%, 25 s    | 75%, 32 s  | 100%, 18 s  | 50%, 46 s   |
-| Grandmother | 50%, 33 s    | 100%, 25 s | 92%, 26 s   | 92%, 17 s   |
-| Magpie      | 100%, 32 s   | 83%, 38 s  | 83%, 26 s   | 75%, 36 s   |
-| Miller      | 67%, 37 s    | 92%, 39 s  | 83%, 38 s   | 100%, 29 s  |
-| Warhorse    | 100%, 30 s   | 100%, 30 s | 100%, 18 s  | 75%, 30 s   |
+| Hero        | Bell chamber | Organ loft   | Drying loft  | Weigh house  | Stenotaph    |
+| ----------- | ------------ | ------------ | ------------ | ------------ | ------------ |
+| Angler      | 7 of 8, 27 s | 8 of 8, 21 s | 8 of 8, 21 s | 8 of 8, 42 s | 8 of 8, 54 s |
+| Beekeeper   | 8 of 8, 24 s | 8 of 8, 21 s | 8 of 8, 27 s | 8 of 8, 15 s | 7 of 8, 37 s |
+| Bellguard   | 8 of 8, 38 s | 8 of 8, 42 s | 7 of 8, 34 s | 8 of 8, 27 s | 7 of 8, 92 s |
+| Doorward    | 8 of 8, 27 s | 8 of 8, 33 s | 6 of 8, 35 s | 8 of 8, 23 s | 8 of 8, 71 s |
+| Foxglove    | 6 of 8, 38 s | 7 of 8, 44 s | 8 of 8, 20 s | 4 of 8, 45 s | 7 of 8, 62 s |
+| Grandmother | 6 of 8, 31 s | 8 of 8, 23 s | 5 of 8, 20 s | 7 of 8, 15 s | 5 of 8, 53 s |
+| Magpie      | 8 of 8, 31 s | 8 of 8, 35 s | 7 of 8, 21 s | 8 of 8, 26 s | 6 of 8, 67 s |
+| Miller      | 8 of 8, 33 s | 8 of 8, 34 s | 7 of 8, 33 s | 8 of 8, 20 s | 5 of 8, 60 s |
+| War horse   | 7 of 8, 31 s | 8 of 8, 35 s | 8 of 8, 22 s | 7 of 8, 29 s | 8 of 8, 53 s |
 
-Twelve fights are few: a row may be off by 15 points or more. A bot also plays the horse better than a person does at first.
+Eight fights are few: a number may be off by two or three. A bot also plays the horse better than a person does at first.
 
 For `claude/balance`:
 
-- **The war horse is the strongest now,** at least in the hands of a bot, and too strong with nothing bought. Its leap isn't the number to turn down: with a
-  quarter less there, the bot won as often. Try its health or its gallop. I left it, as you found it too weak, and as you asked for some 160 health.
-- **The foxglove is still the weakest in the bell chamber:** never in twelve with nothing bought, twice in twelve with 1800 gold. It can be won, but only just.
-- **The miller** wins there only once in twelve with nothing bought.
-- **The bellguard is the slowest** against most bosses. His sword is approved, so I left it.
-- **The angler and the grandmother** win every fight with the organ pair.
+- **Nobody is hopeless:** each beats all five bosses with enough bought. With 8000 gold the most fights are won by the beekeeper (23 of 40) and the war horse (18), the fewest by
+  the bellguard and the miller (7 each) and the foxglove (9).
+- **The beekeeper is still the fastest** in the weigh house and against the Stenotaph. Her stings (`beeDamage`) are the number to turn down first.
+- **The foxglove** wins only half in the weigh house even as an expert.
+- **The bellguard is slow** everywhere. His sword is approved, so I left it.
+- **The angler and the grandmother** win every fight with the organ pair, with 8000 gold already.
+- In a run of its own, turning down the horse's leap by a quarter changed nothing. If it is too strong, try its health or its gallop.
 
 ## What was approved, and what of it changed
 
@@ -160,6 +179,7 @@ changed what it says of the strike, and for the beekeeper of the dash, as those 
 
 ## What should be changed in AGENTS.md
 
+- **`hitIn`** may ask for the damage to a foe more than once, so what tells it must change nothing.
 - **A weapon:** it keeps the hero's own attack and adds a trick. It needs a line in `TRICKS` in `test/sim/weapons/tricks.test.ts`.
 - **A hero** also needs: three scenes in `src/draw/shows/index.ts` (a test plays them and sees whether they do what they say), its strength in
   `src/draw/pages/gauges.ts`, and a blurb that fits on one line.

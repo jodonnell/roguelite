@@ -53,7 +53,7 @@ const isMetBy = (boxes: readonly Box[], body: Box) =>
   boxes.some((box) => overlaps(box, body))
 
 /** Lets this be done once more, to whoever is there now. */
-const readOut = (run: Run, book: Book, { hero, blows, his }: Line) => {
+const readOut = (run: Run, book: Book, { hero, blows, weight, his }: Line) => {
   if (run.ending) return
   const harms = his?.harms ?? []
   const by = { piece: "greatRecord" } as const
@@ -66,7 +66,7 @@ const readOut = (run: Run, book: Book, { hero, blows, his }: Line) => {
   if (his && isMetBy(harms, boxOf(clerk))) {
     hear(clerk, run, { word: word * OWN_WORD, fromX: his.foe.x, isOwn: true })
   } else if (isMetBy(blows, boxOf(clerk))) {
-    hear(clerk, run, { word, fromX: hero.x, isOwn: false })
+    hear(clerk, run, { word: word * weight, fromX: hero.x, isOwn: false })
   }
 }
 
@@ -82,10 +82,11 @@ export const greatRecord: FurnitureKind = {
     const line: Line = {
       hero: portraitOf(run.hero),
       blows: book.struck,
+      weight: book.weight,
       his: book.hasHis && clerk ? wordsOf(clerk) : null,
     }
     const lines = [...book.lines, line].slice(-ECHO_STEPS)
-    piece.book = { ...book, lines, struck: [], read }
+    piece.book = { ...book, lines, struck: [], weight: 1, read }
     if (beginsIn(piece.book, WARNS_STEPS)) tell(run, piece, "warns")
     if (read) readOut(run, piece.book, read)
   },

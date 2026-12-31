@@ -115,7 +115,7 @@ const goAlong = (run: Run, thread: Conjured) => {
 
 export const stitchInTime: Spell = {
   name: "A Stitch in Time",
-  blurb: "Sew foes together. What happens to one happens to all.",
+  blurb: "Sew enemies together: hit one, hit all.",
   cost: 160,
   aims(run) {
     const all: Foe[] = []
