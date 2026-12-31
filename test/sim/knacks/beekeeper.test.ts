@@ -505,6 +505,18 @@ describe("bees", () => {
       expect(outOf(run).every(({ task }) => task !== "carry")).toBe(true)
     })
 
+    it("whirl about her as they take her up, so nothing gets at her", () => {
+      const run = facing("#..@.............#")
+      const { health } = run.hero
+      play(run, { dash: true }, 3)
+      expect(hit(run)).not.toContain("guard")
+      expect(run.hero.health).toBe(health)
+      expect(areDown(run)).toBe(0)
+      play(run, { dash: true }, 15)
+      hit(run)
+      expect(areDown(run)).toBeGreaterThan(0)
+    })
+
     it("have her off the ground at once", () => {
       const run = facing("#..@.............#")
       const { y } = run.hero

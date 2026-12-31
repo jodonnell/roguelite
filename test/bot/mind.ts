@@ -1,6 +1,7 @@
 import { type Box, boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Bee } from "@/src/sim/heroes/knacks/bees/bee"
+import { isWhirled } from "@/src/sim/heroes/knacks/bees/lift"
 import type { Hero } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -158,6 +159,7 @@ const TO_GUARD = 3
 export type Swarm = Readonly<{
   /** After each step: what it is worth to have sent one at one of these. */
   step: (foes: readonly Foe[]) => number
+  isUnder: () => boolean
   shields: () => number | null
 }>
 
@@ -185,6 +187,7 @@ export const swarmIn = (run: Run, mind: Run | null): Swarm | null => {
       away(next)
       return run.stats.beeDamage * STINGS * SENT_PART
     },
+    isUnder: () => isWhirled(knack),
     shields() {
       const there = bees.filter(isThere)
       if (there.length < TO_GUARD) return null

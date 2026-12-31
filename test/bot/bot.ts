@@ -632,7 +632,7 @@ export const createBot = (
       const isDashSafe =
         (stats.dashIsSafe && hero.move === "dash") ||
         fencer?.isPassing() ||
-        boat?.isUnder()
+        (boat ?? swarm)?.isUnder()
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
         if (danger && t >= danger.after - 2 && overlaps(box, danger.box)) {
