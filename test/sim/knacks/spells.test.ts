@@ -61,16 +61,17 @@ describe("Encore", () => {
     expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)
   })
 
-  it("strikes once more where the grandmother has gone through a foe", () => {
+  it("strikes once more after the riposte of the grandmother", () => {
     const run = holding("grandmother", "encore")
     const foe = put(run, "sloshpot", 2)
     cast(run)
     playUntil(run, isCalm)
-    Object.assign(foe, { mood: "strike", moodSteps: -1000 })
+    still(foe)
+    play(run, { dash: true }, 1)
     const events = play(run, { attack: true }, 1)
-    events.push(...play(run, {}, 12))
+    events.push(...play(run, {}, 20))
     expect(whatOf(events)).toContain("riposte")
-    expect(thingsOf(run, "thrust")).toHaveLength(1)
+    expect(thingsOf(run, "echo")).toHaveLength(1)
   })
 
   it("doesn't take it for a blow when the bell comes down in one", () => {
