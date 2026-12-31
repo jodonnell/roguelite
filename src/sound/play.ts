@@ -1,4 +1,6 @@
 import type { Cue } from "./cues"
+import { findVoices } from "./finds"
+import { browse, bundle, cards, gained, umbrella } from "./finds/cards"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
 import { honk, ripSeam } from "./foes/eiderdowager"
@@ -82,7 +84,6 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   foeFell: 0.6,
   colorGrew: 0.6,
   propHit: 0.55,
-  find: 0.7,
   nip: 0.4,
 }
 const LOUD_VARIES = 0.18
@@ -443,56 +444,29 @@ const SOUNDS: {
   won: (synth) => windowBursts(synth),
   castleLit: (synth, cue) => lightRuns(synth, cue),
 
-  // Finds. These are plain, until each find has a voice of its own.
-  find(synth, { reach }) {
-    // The farther it reaches, the lower and the longer it is.
-    const pitch = vary(rising(reach > 300 ? 0 : reach > 100 ? 2 : 4), 0.01)
-    const length = 0.18 + Math.min(0.5, reach / 900)
-    chime(synth, pitch, 0.14, length)
-    chime(later(synth, 0.05), pitch * 1.5, 0.1, length)
-    const puff = { attack: 0.02, length: length * 0.7, loud: 0.1 }
-    noise(synth, { from: 1800, to: 900, ...puff })
+  // Finds.
+  find(synth, { find, does, count }) {
+    const own = findVoices[find]
+    if (does !== "acts" || own?.acts) {
+      own?.[does]?.(synth, { count })
+      return
+    }
+    // A plain chime, until it has a voice of its own.
+    const pitch = vary(rising(2), 0.01)
+    chime(synth, pitch, 0.1, 0.3)
+    chime(later(synth, 0.05), pitch * 1.5, 0.07, 0.3)
   },
+  findCounts: (synth, { find, ...state }) =>
+    findVoices[find]?.counts?.(synth, state),
   nip(synth) {
     const fizz = { length: 0.05, loud: vary(0.14, 0.3), q: 1.4 }
     noise(synth, { from: vary(3000, 0.2), to: 1600, ...fizz })
   },
-  bundle(synth) {
-    noise(synth, { from: 500, to: 1500, length: 0.14, loud: 0.2 })
-    chimes(later(synth, 0.06), ["D5", "F5", "A5"], 0.06, 0.13)
-    // It lands softly.
-    thump(later(synth, 0.5), 120, 0.2, 0.08, 0.2)
-  },
-  cards(synth) {
-    // Three panes are put down, one after the other.
-    for (const [i, note] of ["D5", "F5", "A5"].entries()) {
-      const at = later(synth, i * 0.07)
-      noise(at, { from: 2200, to: 3400, length: 0.07, loud: 0.12 })
-      chime(at, pitchOf(note), 0.1, 0.4)
-    }
-  },
-  browse(synth) {
-    tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.17 })
-    noise(synth, { from: 2600, length: 0.03, loud: 0.1 })
-  },
-  gained(synth) {
-    chimes(synth, ["D5", "A5", "D6", "F6"], 0.08, 0.18, 0.9)
-    for (const note of ["D4", "A4"]) {
-      const swell = { attack: 0.12, hold: 0.15, length: 0.7, loud: 0.1 }
-      tone(synth, { type: "triangle", from: pitchOf(note), ...swell })
-    }
-  },
-  umbrella(synth) {
-    const open = { attack: 0.05, length: 0.16, loud: 0.28, q: 0.8 }
-    noise(synth, { from: 400, to: 1900, ...open })
-    thump(later(synth, 0.13), 140, 0.24, 0.08)
-    // And then it drips.
-    for (const after of [0.4, 0.56, 0.86]) {
-      const drop = { after, length: 0.06, loud: 0.12 }
-      const from = vary(1250, 0.15)
-      tone(synth, { from, to: from * 1.5, ...drop })
-    }
-  },
+  bundle: (synth) => bundle(synth),
+  cards: (synth) => cards(synth),
+  browse: (synth) => browse(synth),
+  gained: (synth, { find }) => gained(synth, find),
+  umbrella: (synth) => umbrella(synth),
 
   // Pages.
   begun(synth) {
