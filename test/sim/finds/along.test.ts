@@ -210,6 +210,17 @@ describe("the librarian's shush", () => {
     expect(run.shots.filter(({ isFriendly }) => !isFriendly)).toHaveLength(0)
     playUntil(run, () => foe.heldSteps === 0)
   })
+
+  it("lets a chick be, as somebody still plays with it", () => {
+    const run = fieldWith(["librariansShush"])
+    run.spell = { name: "springCabbage", effort: 1000 }
+    const { id: by } = putFoe(run, 400, { kind: "battledore" })
+    const { x, y } = run.hero
+    const chick = { size: 30, damage: 10, gravity: 0, vx: 0, vy: 0, by }
+    launch(run, { look: "chick", x: x + 300, y: y - 300, ...chick })
+    play(run, { conjure: true }, 2)
+    expect(run.shots.some(({ look }) => look === "chick")).toBe(true)
+  })
 })
 
 describe("a ghost in the removal trade", () => {

@@ -275,6 +275,7 @@ export const createCardsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen }) {
       surface.glow()?.darken()
       if (screen.name !== "run" || !screen.run.finds.offer) return

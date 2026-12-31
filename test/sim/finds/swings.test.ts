@@ -168,4 +168,8 @@ describe("a racket that cheats", () => {
   it("does nothing about what can't be struck", () => {
     expect(meet(["cheatingRacket"], "wave")).toBe(0)
   })
+
+  it("lets a button go, as its thread is there to be cut", () => {
+    expect(meet(["cheatingRacket"], "button")).toBe(0)
+  })
 })

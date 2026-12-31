@@ -8,6 +8,7 @@ import {
   outfitFor,
   playBoss,
   playLegacy,
+  playRoom,
   playRun,
   type Setting,
 } from "./measure"
@@ -15,6 +16,7 @@ import {
 /** What a worker is asked to play. */
 type Job =
   | { kind: "run"; setting: Setting; spent: number }
+  | { kind: "room"; setting: Setting; spent: number; room: RoomName }
   | {
       kind: "boss"
       setting: Setting
@@ -26,6 +28,7 @@ type Job =
       seed: number
       level: LevelName
       most: number
+      isPlain?: boolean
       boss?: RoomName
     }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
@@ -41,10 +44,12 @@ const play = (job: Job) => {
   switch (job.kind) {
     case "run":
       return [playRun(outfit(job.setting, job.spent)).result]
+    case "room":
+      return playRoom(outfit(job.setting, job.spent), job.room)
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands)]
     case "legacy":
-      return playLegacy(job.seed, job.level, job.most, job.boss)
+      return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

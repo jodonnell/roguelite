@@ -81,7 +81,10 @@ const check = (names: readonly FindName[], longer = 5) => {
   // It all comes to rest, but for what only goes along with the hero.
   run.rooms[run.at].foes = []
   run.hero.health = run.stats.health
-  play(run, {}, 400)
+  const longest = run.finds.things
+    .map(({ lasts }) => lasts)
+    .filter((lasts) => lasts !== Infinity)
+  play(run, {}, Math.max(400, ...longest))
   const { things } = run.finds
   expect(things.filter(({ lasts }) => lasts !== Infinity)).toHaveLength(0)
   expect(things.length).toBeLessThanOrEqual(3)

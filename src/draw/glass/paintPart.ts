@@ -33,7 +33,10 @@ export type Glass = readonly Shape[]
 export type Painting = Readonly<{
   /** Four bytes to a pixel, with the alpha already in the colors. */
   normal: Uint8Array<ArrayBuffer>
-  /** The same, with a glare behind it for when it is hit. */
+  /**
+   * The same, with a glare behind it for when it is hit. `paintCuts` makes it half as
+   * wide and as high.
+   */
   flash: Uint8Array<ArrayBuffer>
   /** In pixels. */
   width: number
@@ -45,9 +48,10 @@ export type Painting = Readonly<{
 
 /**
  * Work that can be left after each of its steps. A step that gives a promise waits
- * for that, and other work can go on meanwhile.
+ * for that, and other work can go on meanwhile. One that says "sent" has sent a
+ * picture to the graphics card, of which few should go in one frame.
  */
-export type Pieces<Result> = Generator<Promise<unknown> | void, Result>
+export type Pieces<Result> = Generator<Promise<unknown> | "sent" | void, Result>
 
 /** Pixels for each unit: it is still sharp on the heirs' cards. */
 export const GLASS_RESOLUTION = 2
@@ -378,7 +382,12 @@ const tones = Float32Array.from(
 )
 const toneOf = (light: number) =>
   tones[Math.min(TONE_STEPS, (light * TONE_STEPS) / MOST_LIGHT) | 0]
-const byteOf = (value: number) => 255 * clamp(value) ** 0.95
+const bytes = Float32Array.from(
+  { length: TONE_STEPS + 1 },
+  (_, i) => 255 * (i / TONE_STEPS) ** 0.95,
+)
+const byteOf = (value: number) =>
+  bytes[Math.max(0, Math.min(TONE_STEPS, value * TONE_STEPS + 0.5)) | 0]
 
 /** Turns light into a color of the screen, a little richer than it is. */
 export const develop = (

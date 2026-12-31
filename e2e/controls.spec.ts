@@ -3,7 +3,9 @@ import type { Bindings } from "../src/session/bindings"
 import type { Comfort } from "../src/session/comfort"
 import type { Game } from "../src/session/game"
 import type { Menu } from "../src/session/menu"
+import { passFrames } from "./frames"
 import { paintNothing } from "./paintNothing"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
 declare const menu: Menu
@@ -62,9 +64,9 @@ const hold = (page: Page, button: number, isDown: boolean) =>
   )
 const tap = async (page: Page, button: number) => {
   await hold(page, button, true)
-  await page.waitForTimeout(80)
+  await passFrames(page)
   await hold(page, button, false)
-  await page.waitForTimeout(80)
+  await passFrames(page)
 }
 const lean = (page: Page, x: number) =>
   page.evaluate((to) => {
@@ -72,9 +74,9 @@ const lean = (page: Page, x: number) =>
   }, x)
 const press = async (page: Page, key: string) => {
   await page.keyboard.down(key)
-  await page.waitForTimeout(80)
+  await passFrames(page)
   await page.keyboard.up(key)
-  await page.waitForTimeout(80)
+  await passFrames(page)
 }
 const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 const isPaused = (page: Page) =>
@@ -87,6 +89,7 @@ const heroX = (page: Page) =>
 const start = async (page: Page) => {
   await paintNothing(page)
   await page.addInitScript(makePads)
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }
@@ -134,6 +137,16 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
     await tap(page, JUMP)
     expect(await screenOf(page)).toBe("run")
   }).toPass()
+  // Until its first room is painted, a run waits and hears nothing.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => game.screen.name === "run" && game.screen.run.step > 0,
+        ),
+      { timeout: 20_000 },
+    )
+    .toBe(true)
   expect(await isPaused(page)).toBe(false)
   await page.evaluate(() => {
     pads[0] = null

@@ -28,7 +28,9 @@ const hang = (pot: Foe, book: Foe) => {
   pot.vx = book.x + book.vx - pot.x
   pot.vy = book.y + book.vy + pot.height - pot.y - FOE_GRAVITY
 }
+/** Pulled any further aside, it would get through the wall that holds it back. */
 const isTorn = (pot: Foe, book: Foe) =>
+  Math.abs(pot.x - book.x) > pot.width / 2 ||
   Math.hypot(pot.x - book.x, pot.y - pot.height - book.y) > CELL
 
 const splash = (run: Run, pot: Foe) => {
@@ -84,8 +86,8 @@ export const airMail: Pair = {
         const y = Math.max(least, hero.y - hero.height - OVER - pot.height)
         flyThere(book, hero.x, y, CARRY_SPEED)
         if (Math.abs(book.vx) > 1) book.facing = book.vx < 0 ? -1 : 1
-        hang(pot, book)
         if (book.moodSteps > CARRY_STEPS || isTorn(pot, book)) return "done"
+        hang(pot, book)
         const isOver = Math.abs(hero.x - book.x) < NEAR
         const isHigh = hero.y - hero.height - pot.y > CELL
         if (!isOver || !isHigh) return "on"

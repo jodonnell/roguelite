@@ -2,6 +2,7 @@ import { isAtTrick } from "@/src/sim/champions/champion"
 import { freshSpell } from "@/src/sim/conjure"
 import { setMood } from "@/src/sim/foes/foe"
 import { pick } from "@/src/sim/random"
+import type { ShotLook } from "@/src/sim/shots"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { serveBack } from "./cheatingRacket"
@@ -13,6 +14,8 @@ const STILL_STEPS = 130
 /** The heavy ones and champions only wait to hear who that was. */
 const HEAVY = 5
 const STILL_HEAVY = 45
+/** These belong to somebody who isn't done with them. */
+const BELONGS: readonly ShotLook[] = ["button", "chick"]
 
 export const librariansShush: Find = {
   name: "The Librarian's Shush",
@@ -50,7 +53,8 @@ export const librariansShush: Find = {
         setMood(foe, "idle")
       }
       for (const shot of run.shots) {
-        if (!shot.isFriendly && !serveBack(run, shot)) burst(run, shot)
+        if (shot.isFriendly || BELONGS.includes(shot.look)) continue
+        if (!serveBack(run, shot)) burst(run, shot)
       }
     },
   },

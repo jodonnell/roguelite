@@ -1,3 +1,4 @@
+import { isWon } from "@/src/sim/room"
 import { Container } from "pixi.js"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
@@ -46,18 +47,20 @@ export const createRoomName = () => {
       if (!seen.has(template)) {
         seen.add(template)
         const said: RoomTemplate = rooms[template]
-        if (said.name) {
+        // Where one learns by looking, nothing is in front of what is to be seen.
+        if (said.name && said.kind !== "first") {
           name.text = said.name
           tale.text = said.tale ?? ""
           steps = 0
         }
       }
       steps += 1
-      view.visible = steps < COMES + STAYS + GOES && !run.ending
+      view.visible =
+        steps < COMES + STAYS + GOES && !run.ending && !run.folk.talk
       if (!view.visible) return
       const come = Math.min(1, steps / COMES)
       const go = Math.min(1, (COMES + STAYS + GOES - steps) / GOES)
-      const isFight = run.rooms[run.at].foes.length > 0
+      const isFight = !isWon(run.rooms[run.at])
       view.alpha = come * go * (isFight ? FIGHT_ALPHA : 1)
       // The letters draw together, and the tale follows a little later.
       name.scale.x = 1 + 0.12 * (1 - come) ** 2
