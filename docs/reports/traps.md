@@ -109,7 +109,7 @@ Each trap sends `{ type: "trap", trap, act }`, with the acts `windup`, `strike`,
 - **Drawing:** `view.ts`, `effects/traps.ts`, `effects/loot.ts`, `hud/map.ts` (the jaws), `things/props.ts` and
   `sparks/wrecks.ts` (the trove), and ten files in `glass/characters/`, with `library.ts` for what the rooms with books share.
 - **`hurt.ts` has one line more than main,** so that copies pay nothing. `stepFoes.ts` and `foe.ts` know what a copy is.
-- **`paperBridge.ts`:** its right hatch is two cells further left. It reached under the foot of a slope, where a hero could fall into stone.
+- **`lecterns.ts`:** a room that is won leaves a spell only where no trap reaches.
 - **`roomName.ts`** tells whether it is shown.
 - **Sound:** `traps.ts` and its line in `play.ts`. A trove breaks as a chest does.
 - **The tester and the bot** know what traps pay and which panes they lay.
