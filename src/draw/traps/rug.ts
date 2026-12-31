@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
+import { THICK, THIN } from "@/src/sim/traps/rug"
 import { farOf } from "@/src/sim/traps/trap"
 import { disc, eyes } from "../foes/pieces"
 import { box as rect, ellipse } from "../glass/shapes"
@@ -14,9 +15,6 @@ import {
   warningOf,
 } from "./figure"
 
-/** As in the rules: how thick the roll is at first, and at last. */
-const THIN = 26
-const THICK = 56
 /** How long a piece of the pattern is, and how thick the rug lies. */
 const TILE = 120
 const LIES = 15

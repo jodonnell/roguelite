@@ -10,7 +10,7 @@ const HASTE_STEPS = 46
 const GONE_STEPS = 84
 const REST_STEPS = 30
 /** How many cells long a pane is, and how many kinds there are. */
-const PANE = 3
+export const PANE = 3
 const KINDS = 2
 const BELL = { half: 48, high: 54 }
 

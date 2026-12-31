@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** A low way with teeth in the floor, and more than one foe in it. */
 export const toothyPassage: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "flatIron" },
   picture: `
 ################################
 ################################
@@ -19,7 +20,7 @@ export const toothyPassage: RoomTemplate = {
 #..............................#
 L.....~~~....~~~~....~~~.......R
 L..............................R
-L.........g.........s......o...R
+L.........g.......1.s......o...R
 ######^^^#####^^^####^^^##----##
 ##########################BBBB##
 `,

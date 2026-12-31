@@ -20,8 +20,8 @@ const HASTE_STEPS = 40
 const REST_STEPS = 110
 const SPEED = 9
 /** How thick the roll is at first, and with all of the rug on it. */
-const THIN = 26
-const THICK = 56
+export const THIN = 26
+export const THICK = 56
 /** Whatever was swept under it, and in how many heaps. */
 const SWEPT = 110
 const HEAPS = 5

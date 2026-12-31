@@ -1,20 +1,12 @@
 import { Container, Graphics } from "pixi.js"
-import { middleOf, type Trap } from "@/src/sim/traps/trap"
+import { FROM, HALF, reachOf, TICK } from "@/src/sim/traps/quarterhand"
+import { middleOf } from "@/src/sim/traps/trap"
 import { disc, eyes, NIGHT } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
 import { INK } from "../look"
 import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
-
-const TICK = Math.PI / 4
-/** The hand ends this far inside of its place, and hurts from this part of it on. */
-const EDGE = 20
-const FROM = 0.24
-const HALF = 17
-
-const reachOf = ({ box }: Pick<Trap, "box">) =>
-  Math.min(box.right - box.left, box.bottom - box.top) / 2 - EDGE
 
 const made = new Map<number, Glass>()
 /** A hand that is this long, and points to the right: a spoon handle with a spade. */

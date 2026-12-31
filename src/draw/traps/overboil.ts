@@ -1,19 +1,13 @@
 import { Container, Graphics } from "pixi.js"
 import { farOf } from "@/src/sim/traps/trap"
+import { clamp01 } from "../between"
 import { disc } from "../foes/pieces"
 import { box as rect, ellipse } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { scatter } from "../glass/noise"
 import { INK } from "../look"
-import {
-  clamp01,
-  drawDanger,
-  panesIn,
-  RED,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawDanger, panesIn, RED, type TrapLook, warningOf } from "./figure"
 
 /** What swims in the soup. */
 const carrot: Glass = [
