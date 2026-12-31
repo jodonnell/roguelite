@@ -6,6 +6,7 @@ import type { FoeGlass } from "./figure"
 import { crumbailiff } from "./crumbailiff"
 import { dingle } from "./dingle"
 import { eiderdowager } from "./eiderdowager"
+import { gavelkind } from "./gavelkind"
 import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
@@ -24,6 +25,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   crumbailiff,
   dingle,
   eiderdowager,
+  gavelkind,
   huffkin,
   leaflet,
   moonbob,

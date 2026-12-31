@@ -61,6 +61,8 @@ export type GameEvent = Readonly<
           | "charged"
           /** And now it comes down, and rings. */
           | "toll"
+          /** The floor flies up here, as a gavel said so. */
+          | "verdict"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */

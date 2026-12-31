@@ -358,6 +358,11 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
+  // These are plain, until they get better ones.
+  verdict(synth) {
+    thump(synth, 96, 0.5, 0.16)
+    noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
+  },
   thud(synth) {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const

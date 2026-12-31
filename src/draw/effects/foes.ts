@@ -13,6 +13,7 @@ import {
 import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
+const PLANKS = ["#e09a50", "#c8803e", "#ffd9a0"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 
 /** What foes do, and what becomes of what they throw. */
@@ -37,6 +38,17 @@ export const foes = {
       headStart: 2,
     })
     shakeBy(7)
+  },
+  verdict(event, { burst, dust, say, shakeBy }, run) {
+    const { x, y } = event
+    dust(event, { count: 12, speed: 9, size: 32 })
+    burst(event, { count: 9, colors: PLANKS, vy: -12, speed: 8, size: 26 })
+    say(
+      "guilty!",
+      { x, y: y - 150 },
+      { color: "#ffe08a", busy: mustBeSeen(run) },
+    )
+    shakeBy(12)
   },
   moth(event, { burst, say, shakeBy }) {
     const { x, y } = event

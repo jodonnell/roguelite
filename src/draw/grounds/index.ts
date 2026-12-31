@@ -2,12 +2,14 @@ import { Container, Graphics } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { crumbailiff } from "./crumbailiff"
+import { gavelkind } from "./gavelkind"
 import type { Ground } from "./ground"
 import { pewter } from "./pewter"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
+  gavelkind,
   pewter,
 }
 
