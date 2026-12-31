@@ -44,6 +44,8 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - **On this VM,** which has four cores and no graphics card, all is painted about 9 s after the page is loaded. Whoever mashes
   Enter from the first moment waits 3 to 4 s more. **On a real computer I haven't measured it.** It should be far less, as
   most of the time here goes into frames that a card would draw. More threads made no difference here.
+- **The graphics card holds about 100 MB less:** 369 MB instead of 478 as a run begins, where `e2e/speed.spec.ts` allows 450.
+  Each picture has a bright copy for when it is hit, and that has a quarter of the pixels now.
 - **A frame:** about 0.1 ms more script with five candlebacks, a tollcrab and a hero. That is from the first round, and from
   the same VM.
 
@@ -52,8 +54,6 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - Until the other sessions are merged, the rest of the cast is flat, and looks plain next to these.
 - After those six seconds a run begins even if something isn't painted, and it is then seen in plain colors.
 - The title and the tail of the hen are still seen in plain colors for a moment, when they come first.
-- A test of the rules, "is what Page One makes of itself" in `copies.test.ts`, failed once at GitHub and never here, also not
-  in 25 runs by itself. The test files share their modules, so one may leave something behind for the next. I left it alone.
 - The candleback is small: at game size its arches and the hatching are only a texture.
 - The mouse in the miller's beard and the bell on the bellguard's buckle are only seen from near.
 - The magpie has a beak now, and is a bird more than a thief in a hood.
@@ -80,3 +80,5 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - `heroes/faces.ts`: no hero has white eyes any more, but `claude/folk` still uses them, so they stay.
 - `claude/sparks`, `claude/foes` and the others build on this. Nothing that I changed since "Done: look one" changes how a
   shape is `painted`.
+- `test/sim/quirks/champions.test.ts` imports all champions first. If it was the first file in a process, Page One was missing
+  from the list for all files after it, and `main` failed at GitHub now and then.
