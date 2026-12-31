@@ -35,6 +35,7 @@ import {
 import { createMovesView } from "./bag/moves"
 import { placeOf } from "./between"
 import { FACE_UNDER, face, lining } from "./finds/borrowedFace"
+import { createCrowdFinds } from "./finds/crowds"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
 import { createPaling } from "./heap"
@@ -130,6 +131,7 @@ export const createFindsView = (): FindsView => {
       chair,
     ]),
   )
+  const crowds = createCrowdFinds()
   const worn = createCrowd([face, headCrown])
   const moves = createMovesView()
   const over = new Graphics()
@@ -570,8 +572,12 @@ export const createFindsView = (): FindsView => {
   }
 
   return {
-    back: new Container({ children: [under, clouds.view, shadows, bolts] }),
-    along: new Container({ children: [moves.view, small.view, over] }),
+    back: new Container({
+      children: [under, crowds.back, clouds.view, shadows, bolts],
+    }),
+    along: new Container({
+      children: [moves.view, crowds.front, small.view, over],
+    }),
     front: worn.view,
     draw(run, alpha) {
       const { things } = run.finds
@@ -584,6 +590,7 @@ export const createFindsView = (): FindsView => {
         shows[thing.find]?.(thing, placeOf(thing, alpha), moment)
       }
       seenPart = 1
+      crowds.draw(moment)
       if (!run.ending) {
         drawBurning(moment)
         drawAlong(moment)

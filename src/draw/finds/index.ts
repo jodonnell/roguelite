@@ -5,6 +5,7 @@ import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
 import { cometOnALeash } from "./cometOnALeash"
+import { darningNeedle } from "./darningNeedle"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -20,8 +21,10 @@ import { librariansShush } from "./librariansShush"
 import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
 import { otherEnd } from "./otherEnd"
+import { oneSkittle } from "./oneSkittle"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
+import { prizePumpkin } from "./prizePumpkin"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { revolvingDoor } from "./revolvingDoor"
 import { runawaySails } from "./runawaySails"
@@ -33,6 +36,7 @@ import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
 import { welcomeMat } from "./welcomeMat"
+import { tuningFork } from "./tuningFork"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -43,6 +47,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   cellarHatch,
   clingingDough,
   cometOnALeash,
+  darningNeedle,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,
@@ -58,8 +63,10 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   moonInABucket,
   movingGhost,
   otherEnd,
+  oneSkittle,
   pickledBees,
   pottersApology,
+  prizePumpkin,
   quarrelsomeKettle,
   revolvingDoor,
   runawaySails,
@@ -71,4 +78,5 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   upturnedPocket,
   wrongMill,
   welcomeMat,
+  tuningFork,
 }

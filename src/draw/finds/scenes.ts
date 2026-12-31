@@ -65,6 +65,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
   },
+  darningNeedle: {
+    foes: [{ away: 1.6 }, { away: 6.4 }],
+    beats: [[20], ...swings(1), [40, "right"], ...swings(3), [50]],
+  },
   dragonsLeftovers: {
     foes: [{ away: 3.4 }, { away: 5.6, kind: "puddlewick" }],
     beats: [[20], ...swings(3), [40]],
@@ -161,6 +165,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 6.5 }],
     beats: [[40], [2, "spell"], [40], [40, "attack"], [40]],
   },
+  oneSkittle: {
+    foes: [{ away: 1.6 }, { away: 4, kind: "puddlewick" }, { away: 6.6 }],
+    beats: [[20], ...swings(1), [90], ...swings(1), [70]],
+  },
   pickledBees: {
     foes: [{ away: 1.6 }, { away: 5, kind: "puddlewick" }, { away: 7 }],
     beats: [[20], ...swings(4), [70]],
@@ -173,6 +181,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       { away: 7.6, kind: "puddlewick" },
     ],
     beats: [[24], ...swings(1), [110]],
+  },
+  prizePumpkin: {
+    foes: [{ away: 1.6 }, { away: 3.4, kind: "puddlewick" }, { away: 7 }],
+    beats: [[16], ...swings(1), [100], ...swings(1), [90]],
   },
   quarrelsomeKettle: {
     foes: [{ away: 0.9 }, { away: -1.6, kind: "puddlewick" }],
@@ -237,5 +249,9 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 2.4 }, { away: 5.6, kind: "puddlewick" }],
     beats: [[20], [20, "right", "jump"], [120, "jump"]],
     hasSpell: true,
+  },
+  tuningFork: {
+    foes: [{ away: 1.6 }, { away: 4.4, kind: "puddlewick" }, { away: 7 }],
+    beats: [[20], ...swings(3, 60), [40]],
   },
 }
