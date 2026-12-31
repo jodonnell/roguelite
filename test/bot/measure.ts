@@ -27,6 +27,12 @@ type Visit = {
   steps: number
   lost: number
   isCleared: boolean
+  /** Which of the rooms with foes it was: 1 is the first. The boss has none. */
+  fight: number
+  /** How many foes held it, with those that came later. */
+  foes: number
+  /** For how many steps it was fought in. */
+  fought: number
 }
 /** So long after a blow or an attack it still counts as a fight. */
 const FIGHT_LASTS = 90
@@ -62,6 +68,8 @@ type Result = Readonly<{
   /** What it had when it came to the boss. */
   healthAtBoss: number
   killer: string
+  /** The most health that it can have. */
+  health: number
   visits: readonly Visit[]
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
@@ -149,11 +157,22 @@ export const playRun = (setting: Setting) => {
   let sinceBlow = Infinity
   const fights = new Set<number>()
   let healthAtBoss = 0
+  let fightsFound = 0
   while (!run.ending && run.step < LONGEST) {
     const { at } = run
     let visit = visits.get(at)
     if (!visit) {
-      visit = { room: templateAt(), steps: 0, lost: 0, isCleared: false }
+      const isFight = at !== run.castle.boss && run.rooms[at].lostFoes > 0
+      if (isFight) fightsFound += 1
+      visit = {
+        room: templateAt(),
+        steps: 0,
+        lost: 0,
+        isCleared: false,
+        fight: isFight ? fightsFound : 0,
+        foes: run.rooms[at].lostFoes,
+        fought: 0,
+      }
       visits.set(at, visit)
       for (const { kind } of run.rooms[at].foes)
         met[kind] = (met[kind] ?? 0) + 1
@@ -168,6 +187,7 @@ export const playRun = (setting: Setting) => {
     sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
     if (at !== run.castle.boss && sinceBlow < FIGHT_LASTS) {
       foughtSteps += 1
+      visit.fought += 1
       fights.add(at)
     }
     for (const event of run.events) {
@@ -200,6 +220,7 @@ export const playRun = (setting: Setting) => {
     bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
     killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    health: run.stats.health,
     visits: [...visits.values()],
     hurts,
     met,

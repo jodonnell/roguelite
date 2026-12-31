@@ -1,6 +1,7 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
+import { boldnessAt } from "./climb"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
@@ -77,6 +78,7 @@ export const startRun = ({
   const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
     const { away } = castle.rooms[i]
+    room.boldness = i === castle.boss ? 0 : boldnessAt(away, castle)
     addCompany(keeper, room, plans[i], away)
     crownSome(court, room, plans[i], away)
   })

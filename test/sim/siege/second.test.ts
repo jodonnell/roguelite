@@ -50,8 +50,14 @@ const untilTheyCome = (run: Run) =>
 
 describe("a second group", () => {
   it("comes in most halls of two screens or more, and in no small one", () => {
-    const large = HALLS.filter(({ room }) => room.screens.length > 1)
-    expect(HELD.length).toBeGreaterThan(large.length * 0.6)
+    const large = HALLS.filter(
+      ({ room: { screens, foes, siege, boldness } }) =>
+        boldness > 0 &&
+        screens.length > 1 &&
+        !siege?.gates.length &&
+        !foes.some(({ reign }) => reign),
+    )
+    expect(HELD.length).toBeGreaterThan(large.length * 0.8)
     for (const { room } of HELD) {
       expect(room.screens.length).toBeGreaterThan(1)
     }

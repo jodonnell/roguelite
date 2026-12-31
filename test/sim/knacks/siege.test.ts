@@ -19,7 +19,9 @@ import { plantAt } from "./deeds"
 const names = Object.keys(heroes) as HeroName[]
 /** Castles that have such a room. */
 const SEEDS = Array.from({ length: 30 }, (_, seed) => seed)
-  .filter((seed) => newRun({ seed }).rooms.some(({ siege }) => siege?.gates.length))
+  .filter((seed) =>
+    newRun({ seed }).rooms.some(({ siege }) => siege?.gates.length),
+  )
   .slice(0, 10)
 
 const siegeIn = (run: Run): Siege => {
@@ -126,6 +128,8 @@ describe("the witch in a locked room", () => {
         { x: gate.left - CELL / 2, y: gate.bottom },
         { x: gate.right + CELL / 2, y: gate.bottom },
       ]) {
+        // Nothing takes root under a hatch in the floor.
+        if (root.y >= run.rooms[at].grid.length * CELL) continue
         const garden = knackIn(run, "foxglove")
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
         Object.assign(garden, { flowers: [], seeds: [], swapRest: 0, rest: 0 })
@@ -150,7 +154,10 @@ describe("the grandmother in a locked room", () => {
   it("gets her yarn back from a gate that has opened", () => {
     const run = besieged("grandmother", SEEDS[0])
     const siege = siegeIn(run)
-    const [gate] = siege.gates
+    const gate = siege.gates.find(
+      ({ left, right, top, bottom }) => bottom - top > right - left,
+    )
+    if (!gate) throw new Error("All its gates are hatches")
     const yarn = knackIn(run, "grandmother")
     // It sticks in the side that looks into the room.
     const isLeft = gate.left === 0
@@ -179,7 +186,9 @@ describe("the miller in a locked room", () => {
       for (const way of [-1, 1]) {
         // Right at the gate, with the flour on the side of the room.
         const x = way < 0 ? left - 40 : right + 40
-        const y = bottom - top > CELL ? bottom : top + 2 * CELL + 60
+        const isInFloor = bottom === grid.length * CELL
+        const under = isInFloor ? top : top + 2 * CELL + 60
+        const y = bottom - top > CELL ? bottom : under
         if (x < CELL || isStoneAt(grid, x, y - 40)) continue
         Object.assign(hero, { x, y, vx: 0, vy: 0 })
         if (isInWall(hero, grid)) continue

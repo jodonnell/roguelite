@@ -1,6 +1,7 @@
 import { type Box, boxOf, createBody, overlaps } from "./body"
 import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
+import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
@@ -16,8 +17,8 @@ import { createFoe, kindOf } from "./stepFoes"
 
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
-const ROOMS_PER_FOE = 1
-const MOST_COMPANY = 5
+/** So many come along in the first room after those, and in the last one. */
+const COMPANY = { least: 2, most: 6 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.7
 /** How much more gold there is with each room. */
@@ -110,10 +111,9 @@ export const addCompany = (
   )
   if (drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
-  const count = Math.min(
-    MOST_COMPANY,
-    Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),
-  )
+  const { least, most } = COMPANY
+  const count =
+    away > AS_DRAWN ? Math.round(byBoldness(room.boldness, least, most)) : 0
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const names = kindOf(friend.kind).goesWith ?? []

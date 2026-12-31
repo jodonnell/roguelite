@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest"
+import type { FoeName } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
+import { createFoe } from "@/src/sim/stepFoes"
+import { landsApart, turnsIn } from "@/src/sim/turns"
+import { newRun, play, runIn } from "./play"
+
+const RUNS = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
+const HALL = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
+const CROWD: readonly FoeName[] = [
+  "candleback",
+  "sloshpot",
+  "candleback",
+  "sloshpot",
+  "candleback",
+  "sloshpot",
+]
+
+/** When each strike and each wind-up of a crowd begins, and how long they warn. */
+const watch = (boldness: number) => {
+  const run = runIn(HALL)
+  const room = run.rooms[run.at]
+  room.boldness = boldness
+  room.foes = CROWD.map((kind, i) => {
+    const x = run.hero.x + (i % 2 ? 1 : -1) * (4 + i) * CELL
+    return createFoe(kind, i, x, run.hero.y)
+  })
+  const strikes: number[] = []
+  const warnings: number[] = []
+  let most = 0
+  for (let step = 0; step < 3000; step += 1) {
+    run.hero.safeSteps = 99
+    const before = room.foes.map(({ mood, moodSteps }) => ({ mood, moodSteps }))
+    play(run, {}, 1)
+    room.foes.forEach(({ mood, bond }, i) => {
+      const was = before[i]
+      if (mood !== "strike" || was.mood !== "windup" || bond) return
+      strikes.push(step)
+      warnings.push(was.moodSteps)
+    })
+    const winding = room.foes.filter((foe) => foe.mood === "windup")
+    most = Math.max(most, winding.length)
+  }
+  return { strikes, shortest: Math.min(...warnings), most }
+}
+
+describe("the way to the boss", () => {
+  it("begins with rooms that are kind, and ends with the boldest", () => {
+    for (const { castle, rooms } of RUNS) {
+      const last = castle.rooms[castle.boss].away - 1
+      castle.rooms.forEach(({ away }, i) => {
+        if (i === castle.boss) return
+        if (away <= 1) expect(rooms[i].boldness).toBe(0)
+        if (away >= last) expect(rooms[i].boldness).toBe(1)
+        expect(rooms[i].boldness).toBeGreaterThanOrEqual(0)
+      })
+    }
+  })
+
+  it("has more foes in its last rooms than in its first", () => {
+    const meanOf = (isIt: (boldness: number) => boolean) => {
+      const all = RUNS.flatMap(({ rooms, castle }) =>
+        rooms.filter(
+          (room, i) =>
+            i !== castle.boss && room.lostFoes > 0 && isIt(room.boldness),
+        ),
+      )
+      return all.reduce((sum, room) => sum + room.lostFoes, 0) / all.length
+    }
+    expect(meanOf((b) => b > 0.6)).toBeGreaterThan(1.5 * meanOf((b) => b === 0))
+  })
+})
+
+describe("bold foes", () => {
+  const kind = watch(0)
+  const bold = watch(1)
+
+  it("strike more often, and more of them at once", () => {
+    expect(bold.strikes.length).toBeGreaterThan(1.25 * kind.strikes.length)
+    expect(bold.most).toBeGreaterThan(kind.most)
+    expect(turnsIn(6, 1)).toBeGreaterThan(turnsIn(6))
+  })
+
+  it("warn for as long as any others", () => {
+    expect(bold.shortest).toBeGreaterThanOrEqual(kind.shortest)
+  })
+
+  it("still never strike at the same moment", () => {
+    expect(landsApart(1)).toBeGreaterThan(8)
+    bold.strikes.slice(1).forEach((step, i) => {
+      expect(step - bold.strikes[i]).toBeGreaterThanOrEqual(landsApart(1))
+    })
+  })
+})

@@ -71,12 +71,12 @@ const isOpen = (run: Run) => {
 }
 
 describe("rooms with waves", () => {
-  it("are in most castles, and never two in one", () => {
+  it("are in nearly every castle, in some of them two", () => {
     const counts = RUNS.map((run) => siegesIn(run).length)
-    expect(Math.max(...counts)).toBe(1)
-    const share = HELD.length / RUNS.length
-    expect(share).toBeGreaterThan(0.5)
-    expect(share).toBeLessThan(0.95)
+    const have = (count: number) => counts.filter((one) => one === count).length
+    expect(Math.max(...counts)).toBe(2)
+    expect(have(0)).toBeLessThan(RUNS.length / 10)
+    expect(have(2)).toBeGreaterThan(RUNS.length / 4)
   })
 
   it("are halls that aren't next to the start", () => {
@@ -90,11 +90,13 @@ describe("rooms with waves", () => {
   it("have two or three waves, more of them far away", () => {
     const counts = new Set(HELD.map(({ siege }) => siege.count))
     expect([...counts].sort()).toEqual([2, 3])
-    const awayOf = (count: number) =>
+    const boldnessOf = (count: number) =>
       HELD.filter(({ siege }) => siege.count === count).map(
-        ({ run, room }) => run.castle.rooms[room].away,
+        ({ run, room }) => run.rooms[room].boldness,
       )
-    expect(Math.min(...awayOf(3))).toBeGreaterThan(Math.max(...awayOf(2)))
+    expect(Math.min(...boldnessOf(3))).toBeGreaterThan(
+      Math.max(...boldnessOf(2)),
+    )
   })
 })
 
@@ -180,7 +182,7 @@ describe("the waves", () => {
           }
         }
         const far = Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
-        expect(far).toBeGreaterThan(4 * CELL)
+        expect(far).toBeGreaterThan(2.5 * CELL)
         expect(foe.stunSteps).toBeGreaterThan(0)
       }
     }

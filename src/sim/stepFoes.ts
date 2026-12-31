@@ -157,6 +157,13 @@ const ifSeen =
     if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
+/** In every so many steps out of ten one counts twice, where foes are boldest. */
+const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
+
+/** Whether a foe is ready again sooner, as foes are bold here. It warns no shorter. */
+const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
+  !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
+
 export const stepFoes = (run: Run) => {
   const { foes: here, grid, doors } = run.rooms[run.at]
   for (const foe of here) {
@@ -190,6 +197,7 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= DAZED_BRAKING
     } else if (isTurn) {
       foe.moodSteps += 1
+      if (isRestless(foe, run)) foe.moodSteps += 1
       // Two that do something together are led by `stepPairs`.
       if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     }

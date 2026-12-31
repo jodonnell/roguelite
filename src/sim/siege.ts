@@ -1,5 +1,6 @@
 import { type Box, boxOf, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
+import { byBoldness } from "./climb"
 import { colorRoom } from "./color"
 import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
@@ -46,15 +47,17 @@ export type Siege = {
   bars: Bar[]
 }
 
-/** So many castles in a hundred have such a room. */
-const ODDS = 75
+/** So many castles in a hundred have a second room with gates. One is in each. */
+const TWO_ODDS = 60
 const LEAST_AWAY = 2
 const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
-/** One more comes far from the start, and one more to a hall that is larger. */
-const SECOND_LEAST = 2
+/** So many come, as in a wave, and one more to a hall that is larger. */
+const SECOND = [2, 4] as const
 /** From here on there are three waves, and a champion comes with the last. */
-const FAR = 4
+const FAR = 0.5
+/** So many come in a wave, where they are kind and where they are bold. */
+const WAVE = [2, 4] as const
 /** The hero is this far away from all doors when the gates come down. */
 const CLEAR = CELL
 const PEACE_STEPS = 40
@@ -99,7 +102,7 @@ const guestsOf = ({ foes }: Room): FoeName[] => {
 }
 
 type Place = Readonly<{ x: number; y: number }>
-type InCastle = Pick<Run["castle"]["rooms"][number], "away" | "exits">
+type InCastle = Pick<Run["castle"]["rooms"][number], "exits">
 
 const prepare = (
   room: Room,
@@ -129,11 +132,13 @@ const besiege = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  { away, exits }: InCastle,
+  { exits }: InCastle,
 ) => {
-  const isFar = away >= FAR
+  const isFar = room.boldness >= FAR
+  const many = Math.round(byBoldness(room.boldness, ...WAVE))
   const waves = Array.from({ length: isFar ? 2 : 1 }, (_, i) =>
-    drawGuests(keeper, room, isFar && i === 0 ? 3 : 2),
+    // The last of three has a champion instead.
+    drawGuests(keeper, room, isFar && i > 0 ? many - 1 : many),
   )
   const gates = exits.map(({ door }) => plan.doors[door].box)
   prepare(room, plan, { gates, waves, hasLord: isFar })
@@ -147,8 +152,8 @@ const isFit = ({ foes }: Room) =>
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
 /**
- * Gives one hall of a castle waves and gates, more often than not, and the other
- * large ones a second group.
+ * Gives one hall or two of a castle waves and gates, and the other large ones a second
+ * group.
  */
 export const sendMore = (
   keeper: Keeper,
@@ -163,16 +168,21 @@ export const sendMore = (
       : [],
   )
   const far = halls.filter((i) => places[i].away >= LEAST_AWAY)
-  if (draw(keeper, 100) < ODDS && far.length > 0) {
-    const chosen = pick(keeper, far)
+  const besieged = draw(keeper, 100) < TWO_ODDS ? 2 : 1
+  for (let n = 0; n < besieged; n += 1) {
+    const free = far.filter((i) => !built[i].siege)
+    if (free.length === 0) break
+    const chosen = pick(keeper, free)
     besiege(keeper, built[chosen], plans[chosen], places[chosen])
   }
   for (const i of halls) {
     const room = built[i]
-    if (room.siege || room.screens.length < SECOND_LEAST_SCREENS) continue
+    // In the first rooms one learns, and nobody comes along later.
+    const isKind = room.boldness === 0
+    const isSmall = room.screens.length < SECOND_LEAST_SCREENS
+    if (room.siege || isKind || isSmall) continue
     const count =
-      SECOND_LEAST +
-      (places[i].away >= FAR ? 1 : 0) +
+      Math.round(byBoldness(room.boldness, ...SECOND)) +
       (room.screens.length > SECOND_LEAST_SCREENS ? 1 : 0)
     const second = drawGuests(keeper, room, count)
     prepare(room, plans[i], { gates: [], waves: [second], hasLord: false })
@@ -324,6 +334,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
   const isSecond = siege.gates.length === 0
   const floors = floorsOf(room, siege)
   siege.steps = 0
+  const isClear = (foe: Foe) => between(foe, hero) > SECOND_NOT_NEAR
   wave.forEach((kind, i) => {
     const high = kindOf(kind).flies ? FLIES_AT : 0
     const made = floors
@@ -341,10 +352,11 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const seen = isSecond
       ? nearOf(inSight, hero)
       : inSight.filter((foe) => far.includes(foe))
-    if (guests.length === 0) room.lostFoes -= 1
-    // If none of the places is good, the nearest of the far ones, or the farthest.
-    else if (seen.length === 0) siege.coming.push(far.at(-1) ?? guests[0])
-    else siege.coming.push(pick(run, seen))
+    const others = far.length > 0 ? far.slice(-1) : guests.slice(0, 1)
+    const good = seen.length > 0 ? seen : others.filter(isClear)
+    // Where there is no room for one more, it stays away.
+    if (good.length === 0) room.lostFoes -= 1
+    else siege.coming.push(pick(run, good))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
 }
