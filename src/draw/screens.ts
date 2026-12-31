@@ -33,7 +33,12 @@ type Screens = Readonly<{
   draw: (game: Game, seconds: number, stays: boolean) => void
 }>
 
-const plateNames = Object.keys(plates) as PlateName[]
+/** In which order pages are painted. Only the first of a family sees the opening. */
+const plateNames = (hasFamily: boolean): readonly PlateName[] => {
+  const names = Object.keys(plates) as PlateName[]
+  if (!hasFamily) return names
+  return [...names.filter((name) => name !== "opening"), "opening"]
+}
 
 /** How long it takes to turn a page, in seconds. A press needn't wait for it. */
 const TURN_SECONDS = 0.3
@@ -82,7 +87,7 @@ const pageOf = (screen: Screen): PageName | null => {
 }
 
 /** All that is shown besides a run. */
-export const createScreens = (hands: Hands): Screens => {
+export const createScreens = (hands: Hands, hasFamily: boolean): Screens => {
   const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
@@ -134,7 +139,7 @@ export const createScreens = (hands: Hands): Screens => {
     page.view.visible = false
     view.addChild(page.view)
   }
-  paintPlates(plateNames, (name, painted) => {
+  paintPlates(plateNames(hasFamily), (name, painted) => {
     if (name === "emblems") atlas.set(painted)
     else pages[name].setPlate(painted)
     if (name !== "title") return

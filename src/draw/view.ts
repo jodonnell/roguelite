@@ -70,7 +70,12 @@ const VEIL_FADE = 0.86
 /** If the first room takes longer than this, a run begins without its glass. */
 const LONGEST_WAIT_MS = 6000
 
-export const createView = ({ app, root }: Stage, hands: Hands): View => {
+/** `hasFamily` is whether others were sent before, who heard the opening. */
+export const createView = (
+  { app, root }: Stage,
+  hands: Hands,
+  hasFamily: boolean,
+): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
   const room = createRoomView()
@@ -102,7 +107,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const candles = createCandlesView(() => seen)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
-  const screens = createScreens(hands)
+  const screens = createScreens(hands, hasFamily)
   const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
