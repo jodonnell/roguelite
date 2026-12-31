@@ -33,6 +33,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
+import { createTrapsView } from "./traps"
 
 /** A run begins after so many seconds, even if its first room can't be painted. */
 const MOST_WAIT = 6
@@ -62,7 +63,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const laundry = createLaundryView()
   const leaves = createLeavesView()
-  const furniture = createFurnitureView()
+  const traps = createTrapsView()
+  const furniture = createFurnitureView(hands.comfort)
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
@@ -91,6 +93,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: room.view },
     laundry,
     { view: furniture.view, draw: furniture.draw },
+    { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
     siege,
@@ -114,6 +117,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       draw: (now, alpha) => quirks.draw(now, alpha, hero.spots(), seen),
     },
     { view: furniture.front },
+    { view: traps.front },
     {
       view: effects.front,
       step: (now) => effects.step(now, camera.at(1)),
@@ -151,6 +155,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [
         furniture,
         { view: furniture.front },
+        traps,
+        { view: traps.front },
         leaves,
         siege,
         things,
@@ -162,8 +168,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       // The room is lit by what stands in it.
       furniture.step(now)
+      traps.step(now, roomName.isShown())
       flashes.step()
-      room.step(now, furniture.lights())
+      room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, camera.at(1))
