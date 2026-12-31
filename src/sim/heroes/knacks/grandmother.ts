@@ -104,6 +104,8 @@ export const grandmother: Knack<GrandmotherKnack> = {
   strike(yarn, run, blow) {
     const { foe, kind } = blow
     if (kind !== "swing" || foe.mood !== "strike" || yarn.pull) return
+    // What hangs in a frame only looks as if it struck.
+    if (foe.heldSteps > 0) return
     blow.isMighty = true
     blow.damage *= RIPOSTE_DAMAGE
     blow.push = 0

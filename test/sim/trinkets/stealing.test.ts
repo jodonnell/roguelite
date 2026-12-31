@@ -71,7 +71,7 @@ describe("the magpie's theft", () => {
       play(run, {}, 5)
       expect(run.hero.health).toBe(health)
       const lost = foe.health
-      hurtFoe(run, foe, 1, 1)
+      hurtFoe(run, foe, 1, 1, { kind: "swing" })
       expect(foe.health).toBeLessThan(lost)
       playUntil(run, () => foe.stunSteps === 0)
     },
@@ -97,13 +97,13 @@ describe("the magpie's theft", () => {
     foe.mood = "idle"
     foe.facing = -1
     const { health } = foe
-    hurtFoe(run, foe, 1, 1)
+    hurtFoe(run, foe, 1, 1, { kind: "swing" })
     expect(foe.health).toBe(health)
     playUntil(run, () => run.freeze === 0)
     steal(run)
     const way = foe.facing < 0 ? 1 : -1
     foe.stunSteps = 0
-    hurtFoe(run, foe, 1, way)
+    hurtFoe(run, foe, 1, way, { kind: "swing" })
     expect(foe.health).toBe(health - 1)
   })
 

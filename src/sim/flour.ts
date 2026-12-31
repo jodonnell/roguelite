@@ -205,7 +205,7 @@ const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
   const { damage, push } = ownStats(run)
   for (const foe of foes.filter((one) => boxesOf(one).some(isMet))) {
     const way: Direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, damage * BOOM_DAMAGE, way, { push })
+    hurtFoe(run, foe, damage * BOOM_DAMAGE, way, { kind: "knack", push })
   }
   for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
     hitProp(run, prop)

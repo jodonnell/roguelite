@@ -84,7 +84,7 @@ const fly = (run: Run, things: Things, one: Thrown): boolean => {
   )
   if (foe) {
     one.struck = foe.id
-    hurtFoe(run, foe, damage, one.vx < 0 ? -1 : 1)
+    hurtFoe(run, foe, damage, one.vx < 0 ? -1 : 1, { kind: "knack" })
     return meets(run, things, one, { foe })
   }
   if (isInWall(run, one)) return meets(run, things, one, "wall")

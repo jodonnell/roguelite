@@ -20,7 +20,13 @@ const pull = (run: Run, foe: Foe, x: number, y: number) => {
   const across = x - foe.x
   const down = y - (foe.y - foe.height / 2)
   const away = Math.hypot(across, down)
-  if (weight >= STEADY_WEIGHT || away > MOON_REACH || isAtTrick(foe)) return
+  if (
+    weight >= STEADY_WEIGHT ||
+    away > MOON_REACH ||
+    isAtTrick(foe) ||
+    foe.heldSteps > 0
+  )
+    return
   const speed = PULL_SPEED / Math.max(1, weight)
   // The foe goes on by itself. This only draws it along.
   const drawn = { ...foe, vx: 0, vy: 0 }

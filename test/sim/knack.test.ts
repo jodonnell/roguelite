@@ -129,7 +129,7 @@ describe("a knack", () => {
     probe.strike = (_, __, blow) => {
       blow.isMighty = true
     }
-    hurtFoe(run, foe, 1, 1)
+    hurtFoe(run, foe, 1, 1, { kind: "swing" })
     expect(foe).toMatchObject({ isWarded: false, health: health - 1 })
   })
 

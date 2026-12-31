@@ -130,6 +130,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 }
 
 type HurtOptions = Readonly<{
+  /** If it isn't said, it is nothing that a knack should hear of. */
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
@@ -141,7 +142,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "knack", push = run.stats.push }: HurtOptions = {},
+  { kind = "find", push = run.stats.push }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return

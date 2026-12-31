@@ -16,7 +16,7 @@ export const whatOf = (events: Run["events"]) =>
   events.flatMap((event) => (event.type === "knack" ? [event.what] : []))
 
 /** Something flies at the hero, and gets there in the next step. */
-const shoot = (run: Run) => {
+export const shoot = (run: Run) => {
   const { x, y } = run.hero
   const at = { x: x + 10, y: y - 40, vx: -10, vy: 0 }
   launch(run, { look: "blot", size: 30, damage: 9, gravity: 0, ...at })

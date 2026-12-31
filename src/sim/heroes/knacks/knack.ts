@@ -7,8 +7,8 @@ import type { Stats } from "@/src/sim/stats"
 /**
  * What a blow was struck with. A "throw" is a weapon on its way without the hero,
  * and a shot is one of the hero's own. "knack" is all that a knack does by itself.
- * A knack hears nothing of what a find or an upgrade strikes by itself, which is a
- * "find", or the two could go on for ever.
+ * A knack hears nothing of what a find, an upgrade, furniture or a found spell
+ * strikes by itself, which is a "find", or the two could go on for ever.
  */
 export type BlowKind =
   "swing" | "plunge" | "slam" | "throw" | "shot" | "knack" | "find"

@@ -311,6 +311,7 @@ const hold = (flower: Flower, foe: Foe) => {
 const canHold = ({ wary, flowers }: FoxgloveKnack, foe: Foe) =>
   foe.safeSteps === 0 &&
   !foe.isCopy &&
+  foe.heldSteps === 0 &&
   heftOf(foe) < STEADY_WEIGHT &&
   !isAtTrick(foe) &&
   (!foe.reign || wary[foe.id] !== foe.reign.attacks) &&
