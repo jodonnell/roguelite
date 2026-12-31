@@ -1,5 +1,6 @@
 import "./style.css"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
+import { startPainting } from "./src/draw/pages/painter"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
@@ -12,6 +13,7 @@ import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
+  startPainting()
   const stage = await createStage()
   const volumeView = createVolumeView()
   const storage = openStorage()
