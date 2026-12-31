@@ -44,11 +44,11 @@ const flame: Glass = [
 
 /** Where the candles stand, and how tall they are. */
 const CANDLES = [
-  [-66, -84, 16],
-  [-38, -112, 14],
-  [0, -128, 16],
-  [38, -116, 12],
-  [64, -88, 14],
+  [-66, -84, 25],
+  [-38, -112, 21],
+  [0, -128, 20],
+  [38, -116, 20],
+  [64, -88, 25],
 ] as const
 
 const flames = Object.fromEntries(

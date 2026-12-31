@@ -271,6 +271,14 @@ const arm: Glass = [
       way: [1, 0],
     },
   ),
+  melt(
+    limb([BONE * 0.56, -23, BONE * 0.6, 0, BONE * 0.56, 19], [6, 8, 6]),
+    [
+      [BONE * 0.6, -20, "#fff0a0", 1.35],
+      [BONE * 0.56, 16, "#e8963a", 1.05],
+    ],
+    { outer: 4 },
+  ),
 ]
 
 /** Its teeth, along the inside of a claw. */
@@ -1057,5 +1065,5 @@ export const tollcrab: FoeGlass = {
     }
   },
   splinters: [SEA, GOLD, APRICOT, FOAM, BRONZE, PINK],
-  pool: { colors: ["#1f8a72", "#b87a28", "#1f8a72"], width: 330 },
+  pool: { colors: ["#1f8a72", "#b87a28", "#1f8a72"], width: 210 },
 }
