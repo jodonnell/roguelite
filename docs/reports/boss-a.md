@@ -49,19 +49,21 @@ open. He could also bounce on it through every wind-up, which was most of the fi
 
 ## What was measured
 
-`npm run balance bosses`, a decent bot that goes to each boss unhurt, 40 fights in each row. 15% more or less can be chance.
+`npm run balance bosses 2`, a decent bot that goes to each boss unhurt, 80 fights in each row. "Before" is of 40 fights.
 
 | gold spent | Tollcrab before: won | now: won | organ pair now: won | Eiderdowager now: won | seconds of a won fight now |
 | ---------- | -------------------- | -------- | ------------------- | --------------------- | -------------------------- |
-| 0          | 3%                   | 23%      | 3%                  | 28%                   | 43                         |
-| 700        | 3%                   | 57%      | 28%                 | 35%                   | 43                         |
-| 2500       | 23%                  | 88%      | 33%                 | 48%                   | 38                         |
-| 8000       | 53%                  | 98%      | 65%                 | 95%                   | 32                         |
+| 0          | 3%                   | 15%      | 3%                  | 25%                   | 45                         |
+| 700        | 3%                   | 43%      | 13%                 | 46%                   | 44                         |
+| 2500       | 23%                  | 75%      | 30%                 | 56%                   | 37                         |
+| 8000       | 53%                  | 98%      | 66%                 | 88%                   | 33                         |
 
-Another 60 fights in each row gave 17%, 45% and 78% for the first three, so the truth is likely in between. Mere mashing wins nothing up to
-2500 gold, and 8% with 8000.
+Mere mashing wins nothing up to 2500 gold, and 5% with 8000.
 
-**The longest wait.** Another count, of 60 fights each, with 0, 700 and 2500 gold:
+**The first heir** of a family is always the bellguard, has no upgrades, and always meets this boss. A decent bot won 11 of 60 such fights, and
+fell mostly in the last phase: so it does get to see all of it.
+
+**The longest wait.** Another count, of 60 fights each, with 0, 700 and 2500 gold, taken shortly before the last changes to its last phase:
 
 | mean over all fights of the longest time in each | before          | now             |
 | ------------------------------------------------ | --------------- | --------------- |
@@ -85,8 +87,8 @@ it warns first, and each of the five heroes plays that rally in a test.
 - **The foxglove** wins far less than the others with a decent bot: 1 of 12 with 700 gold. It is the same with the other two bosses, 0 of 12
   with each, so it is she, or how the bot plays her. The bot that looks ahead wins with her, unhurt.
 - **The miller** is the fastest by far.
-- **With upgrades it is easier than the other two bosses** for the bot. Letting it lose less in one opening, and take less when bare, was
-  tried: without upgrades that cost 17% → 10% of the fights, with 2500 gold 78% → 73%. So it stayed as it is.
+- **With 2500 gold it is easier than the other two bosses** for the bot. Letting it lose less in one opening, and take less when bare, was
+  tried: that took as many wins from who has no upgrades as from who has many. So it stayed as it is.
 - **The bot knows every attack from the start.** It says nothing about whether they are understood.
 - `docs/reports/balance.md` still tells of the old fight. It has a line about that now.
 
@@ -98,6 +100,8 @@ it warns first, and each of the five heroes plays that rally in a test.
 
 ## Outside the job
 
+- `test/bot/measure.ts`: `npm run balance bosses` and `heroes` had stopped buying anything for the gold, as upgrades wait for a larger family
+  now. All rows were the same. They buy again, and a test holds that.
 - The bots reckon with the `softness` of every foe now, as they look ahead.
 - `shots.ts`, `shotWays.ts`: the looks "clapper" and "shard". A wave can turn at a wall, a chip can lie down as a shard.
 - `events.ts`: "bonk", with `what`. It is seen in `effects/foes.ts` and heard in `play.ts`.
