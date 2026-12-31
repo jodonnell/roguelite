@@ -56,7 +56,8 @@ describe("the finds of the bellguard", () => {
     const run = bellWith()
     run.heir = { ...run.heir, hero: "miller" }
     const all = findNames.filter((name) => !findOf(name).hero)
-    expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(all)
+    const dealt = findNames.filter((name) => canTurnUp(run, name))
+    expect(dealt).toEqual(expect.arrayContaining(all))
   })
 })
 

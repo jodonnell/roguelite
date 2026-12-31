@@ -73,22 +73,23 @@ describe("finds of one hero", () => {
     expect(canFor("bellguard")).toBe(false)
   })
 
-  it("are often among her cards, but never all of them", () => {
+  it("are often among her cards, but only one at a time", () => {
     const own = Array.from({ length: 30 }, (_, seed) => {
       const run = newRun({ heir: heirOf("beekeeper"), seed: seed + 1 })
       return dealCards(run).filter((name) => findOf(name).hero).length
     })
     expect(own.filter((one) => one > 0).length).toBeGreaterThan(10)
     expect(own.filter((one) => one === 0).length).toBeGreaterThan(3)
-    expect(Math.max(...own)).toBeLessThan(3)
+    expect(Math.max(...own)).toBe(1)
   })
 
-  it("leave the cards of all others as they were", () => {
+  it("are never among the cards of others", () => {
     for (let seed = 1; seed <= 20; seed += 1) {
       const run = newRun({ seed })
       const cards = dealCards(run)
       expect(cards.every((name) => findNames.includes(name))).toBe(true)
-      expect(cards.some((name) => findOf(name).hero)).toBe(false)
+      const owners = cards.map((name) => findOf(name).hero ?? "bellguard")
+      expect(new Set(owners)).toEqual(new Set(["bellguard"]))
     }
   })
 })
