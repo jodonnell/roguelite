@@ -124,7 +124,6 @@ const hurry = async (page) => {
       const press = (type) =>
         dispatchEvent(new KeyboardEvent(type, { code: "Enter" }))
       if (screen.name === "run") {
-        performance.mark("run begun")
         press("keyup")
         return true
       }
@@ -180,11 +179,10 @@ if (isWanted("load")) {
         null,
         { timeout: 60_000 },
       )
-      const { "run begun": begun, "room painted": painted } =
-        await marksOf(hurried)
+      const { "room painted": played } = await marksOf(hurried)
       await hurried.close()
       const all = visit === "first" ? new Set(loaded) : null
-      loads.push({ visit, ...marks, wait: painted - begun, all })
+      loads.push({ visit, ...marks, played, all })
     }
     await context.close()
   }
@@ -214,7 +212,7 @@ if (isWanted("load")) {
       visit,
       "a page is seen": ms(visit, "first frame"),
       "title in glass": ms(visit, "title painted"),
-      "first room is plain, if hurried": ms(visit, "wait"),
+      "first room, if hurried": ms(visit, "played"),
     })),
   )
 }

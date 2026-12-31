@@ -24,6 +24,7 @@ import { castleLight, NIGHTFALL } from "./glass/nightfall"
 import { scatter } from "./glass/noise"
 import type { RoomFrame } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
+import { areSent, hasJustSent, sendSoon } from "./glass/uploads"
 import { createQuality } from "./glass/quality"
 import type { RoomPlan } from "./glass/room"
 import { createFarSource, createScene } from "./glass/scene"
@@ -54,6 +55,15 @@ type RoomView = Readonly<{
   castle: Container
   /** What is said about the light, on top of all. */
   note: Container
+  /** Has the room painted that a run begins in, and then those around it. */
+  prepare: (next: Run) => void
+  /** Whether that room can be shown now, as far as it is seen at first. */
+  isReady: (run: Run) => boolean
+  /**
+   * Makes what is painted ready to be shown. Called once in each frame. While all
+   * waits for it, frames may take longer.
+   */
+  load: (renderer: Renderer, isAwaited: boolean) => void
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
   /**
@@ -81,6 +91,8 @@ const APPEAR_STEPS = 24
 const LOOK_AHEAD = 2
 /** What is so near to the picture is on the graphics card before it is seen. */
 const NEAR_VIEW = 420
+/** So many are sent to the graphics card in a frame that nobody plays in. */
+const AWAITED_MAPS = 8
 /** After so many steps it is looked again at what should be painted next. */
 const LOOK_STEPS = 12
 /**
@@ -151,6 +163,8 @@ type Shown = Known & {
   alight: Alight | null
   /** Its light has changed since the last frame. */
   hasNewLight: boolean
+  /** All that was seen of it has been painted once. */
+  isPainted: boolean
   /** Its pieces that aren't shown yet. */
   toShow: TileJob[]
   /** How many of the fallen have been seen to fall. */
@@ -264,7 +278,10 @@ export const createRoomView = (): RoomView => {
   const small = new Map<number, TextureSource>()
   /** What is wanted besides pieces of rooms. */
   let others: Job[] = []
-  let toUpload: TextureSource[] = []
+  /** The run that comes next, while the pages before it are shown. */
+  let foreseen: { run: Run; view: Camera } | null = null
+  /** Whether this frame has sent something to the graphics card. */
+  let isSending = false
 
   const knownOf = (run: Run, room: number): Known => {
     const found = known.get(room)
@@ -278,22 +295,34 @@ export const createRoomView = (): RoomView => {
   const forgetCastle = () => {
     castle.clear()
     for (const source of small.values()) source.destroy()
-    toUpload = toUpload.filter((source) => !source.destroyed)
     small.clear()
     known.clear()
     frames.clear()
     painters.forget()
   }
+  /** Nothing of another castle is kept. This one may have been foreseen. */
+  const beginCastle = (run: Run) => {
+    const next = castleSeed(run)
+    if (next !== seed) forgetCastle()
+    seed = next
+  }
 
-  /** Has painted what is near, and lets go of what is far from here. */
-  const lookAhead = (run: Run, now: Shown) => {
+  /**
+   * Has painted what is near, and lets go of what is far from here. Tells which
+   * pieces of this room aren't shown yet.
+   */
+  const lookAhead = (
+    run: Run,
+    now: Known,
+    from: Middle,
+    toShow: readonly TileJob[] = [],
+  ): TileJob[] => {
     const wanted: Job[] = []
     const frameOf = ({ plan, key }: Known) => {
       if (!frames.has(key)) wanted.push({ kind: "frame", plan, key })
     }
-    const outsideOf = ({ plan: { mood } }: Known) => {
-      for (const part of ["sky", "land"] as const) {
-        const job = { kind: "far", mood, part } as const
+    const outsideOf = (one: Known) => {
+      for (const job of outsidesOf(one)) {
         if (!outsides.has(nameOf(job))) wanted.push(job)
       }
     }
@@ -309,8 +338,8 @@ export const createRoomView = (): RoomView => {
         tiles: tilesAround(one, firstViewOf(run, room, one.size), 0),
       }
     })
-    const here = tilesAround(now, seen)
-    const inView = tilesAround(now, seen, NEAR_VIEW).length
+    const here = tilesAround(now, from)
+    const inView = tilesAround(now, from, NEAR_VIEW).length
     const order = [
       ...here.slice(0, inView),
       ...behind.flatMap(({ tiles }) => tiles),
@@ -338,13 +367,36 @@ export const createRoomView = (): RoomView => {
     others = wanted.filter(({ kind }) => kind !== "tile")
     painters.want(wanted)
     // Pieces that were let go of have to be shown again when they are back.
-    const waiting = new Set(now.toShow.map(nameOf))
-    for (const job of here) {
+    const waiting = new Set(toShow.map(nameOf))
+    const back = here.filter((job) => {
       const name = nameOf(job)
-      if (!scene.hasTile(name) && !waiting.has(name) && !empty.has(name)) {
-        now.toShow.push(job)
-      }
-    }
+      return !scene.hasTile(name) && !waiting.has(name) && !empty.has(name)
+    })
+    return [...toShow, ...back]
+  }
+
+  const outsidesOf = ({ plan: { mood } }: Known) =>
+    (["sky", "land"] as const).map((part) => ({
+      kind: "far" as const,
+      mood,
+      part,
+    }))
+
+  /** Whether all that is seen of a room from here can be shown. */
+  const isPainted = (one: Known, from: Middle): boolean => {
+    const { plan, key } = one
+    const frame = { kind: "frame", plan, key } as const
+    return (
+      (frames.has(key) || painters.isHopeless(frame)) &&
+      outsidesOf(one).every((job) => {
+        const source = outsides.get(nameOf(job))
+        return source ? areSent([source]) : painters.isHopeless(job)
+      }) &&
+      tilesAround(one, from, 0).every(
+        (job) =>
+          store.get(nameOf(job)) !== undefined || painters.isHopeless(job),
+      )
+    )
   }
   /** Pieces with nothing in them. */
   const empty = new Set<string>()
@@ -362,7 +414,7 @@ export const createRoomView = (): RoomView => {
         if (!pixels) return false
         const source = createFarSource(pixels)
         outsides.set(nameOf(job), source)
-        toUpload.push(source)
+        sendSoon([source])
       } else if (job.kind === "small") {
         const picture = painters.take(job)
         const room = run.castle.rooms.findIndex(
@@ -373,18 +425,18 @@ export const createRoomView = (): RoomView => {
         const source = sourceOf(pixels, width, height)
         source.autoGenerateMipmaps = true
         small.set(room, source)
-        toUpload.unshift(source)
+        sendSoon([source])
       }
       return false
     })
   }
 
   /** Shows the world outside of this room, once it is painted. */
-  const showOutside = ({ plan: { mood } }: Known) => {
+  const showOutside = (one: Known) => {
+    const { mood } = one.plan
     if (outside === mood) return
-    const sources = (["sky", "land"] as const).map(
-      (part) =>
-        [part, outsides.get(nameOf({ kind: "far", mood, part }))] as const,
+    const sources = outsidesOf(one).map(
+      (job) => [job.part, outsides.get(nameOf(job))] as const,
     )
     if (sources.some(([, source]) => !source)) return
     for (const [part, source] of sources)
@@ -407,10 +459,10 @@ export const createRoomView = (): RoomView => {
   }
 
   const enter = (run: Run) => {
+    foreseen = null
     if (shown?.run !== run) {
-      forgetCastle()
+      beginCastle(run)
       litRooms.clear()
-      seed = castleSeed(run)
     } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     const { grid, fallen, color } = run.rooms[run.at]
     const isClear = litRooms.has(run.at) || (color >= 1 && fallen.length > 0)
@@ -423,6 +475,7 @@ export const createRoomView = (): RoomView => {
       frame: null,
       alight: null,
       hasNewLight: false,
+      isPainted: false,
       toShow: [],
       fallen: fallen.length,
       isClear,
@@ -440,7 +493,7 @@ export const createRoomView = (): RoomView => {
     hangings.view.visible = false
     weather.show(mood.weather)
     outside = null
-    lookAhead(run, shown)
+    shown.toShow = lookAhead(run, here, seen)
     show(run, shown)
     // It was ready when the hero came: then there is nothing to fade in.
     if (shown.frame) shown.part = 1
@@ -548,12 +601,7 @@ export const createRoomView = (): RoomView => {
   back.onRender = (renderer: Renderer) => {
     if (!back.visible) return
     fitScreen(renderer)
-    // One map in a frame is little enough not to be felt.
-    const next = toUpload.shift()
-    if (next) renderer.texture.initSource(next)
-    else if (!store.upload(renderer, (shown?.toShow ?? []).map(nameOf))) {
-      quality.frame(performance.now())
-    }
+    if (!isSending) quality.frame(performance.now())
   }
 
   addEventListener("keydown", ({ code, repeat }) => {
@@ -569,6 +617,30 @@ export const createRoomView = (): RoomView => {
     front,
     castle: new Container({ children: [castle.view, edge] }),
     note,
+    prepare(next) {
+      beginCastle(next)
+      const first = createCamera()
+      first.step(next)
+      foreseen = { run: next, view: first.at(1) }
+      lookAhead(next, knownOf(next, next.at), foreseen.view)
+    },
+    isReady(run) {
+      // It may be another run than the one that was foreseen.
+      if (castleSeed(run) !== seed || !foreseen) return false
+      return isPainted(knownOf(run, run.at), foreseen.view)
+    },
+    load(renderer, isAwaited) {
+      if (foreseen) collect(foreseen.run)
+      const urgent = foreseen
+        ? tilesAround(knownOf(foreseen.run, foreseen.run.at), foreseen.view, 0)
+        : (shown?.toShow ?? [])
+      const names = urgent.map(nameOf)
+      // One map in a frame is little enough not to be felt.
+      isSending = hasJustSent() || store.upload(renderer, names)
+      for (let i = 1; i < AWAITED_MAPS && isAwaited; i += 1) {
+        if (!store.upload(renderer, names)) break
+      }
+    },
     ending(run, alpha) {
       const { x, y, scale } = seen
       const near = {
@@ -635,7 +707,7 @@ export const createRoomView = (): RoomView => {
       lookSteps += 1
       if (lookSteps >= LOOK_STEPS) {
         lookSteps = 0
-        lookAhead(run, shown)
+        shown.toShow = lookAhead(run, shown, seen, shown.toShow)
         standIn(shown)
       }
       show(run, shown)
@@ -644,9 +716,11 @@ export const createRoomView = (): RoomView => {
       lights.step(run)
       arrival.step(run)
       if (run.freeze === 0) weather.step()
-      const isBare = shown.toShow.some(({ layer }) => layer === "ground")
-      if (ground.visible && !isBare) performance.mark("room painted")
-      ground.visible = isBare
+      ground.visible = shown.toShow.some(({ layer }) => layer === "ground")
+      if (!shown.isPainted && isPainted(shown, seen)) {
+        shown.isPainted = true
+        performance.mark("room painted")
+      }
       const { alight, frame } = shown
       if (!alight || !frame) return
       spread(run, shown, alight, frame.window)

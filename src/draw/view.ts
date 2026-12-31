@@ -1,11 +1,13 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import type { Run } from "@/src/sim/state"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
+import { sendNext } from "./glass/uploads"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
@@ -23,6 +25,8 @@ import { createStory } from "./story"
 import { createThingsView } from "./things"
 
 type View = Readonly<{
+  /** Whether a run has to wait until its first room can be shown. */
+  isWaiting: (screen: Screen) => boolean
   /** Called after each step of the game, to show what happened in it. */
   step: (screen: Screen) => void
   /** Called for each frame, somewhere between two steps. */
@@ -77,7 +81,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   root.addChild(run, screens.view)
   let seen: Corner = { x: 0, y: 0, scale: 1 }
 
+  const isWaiting = (screen: Screen) =>
+    screen.name === "run" && screen.run.step === 0 && !room.isReady(screen.run)
+  /** What the room was made ready for last: a run, or the one after a page. */
+  let preparedFor: Run | Screen["name"] | null = null
+
   return {
+    isWaiting,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
@@ -102,7 +112,18 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
-      run.visible = screen.name === "run" || isEnding
+      const place = screen.name === "run" ? screen.run : screen.name
+      // The title's own window is what everybody waits for first, and the last
+      // room stays until the page that comes over it hides it.
+      if (place !== preparedFor && !isEnding && screens.isPainted(screen)) {
+        preparedFor = place
+        const next = screen.name === "run" ? screen.run : game.foresee()
+        if (next) room.prepare(next)
+      }
+      sendNext(app.renderer)
+      room.load(app.renderer, isWaiting(screen))
+      const stays = isWaiting(screen)
+      run.visible = (screen.name === "run" && !stays) || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const pixels = root.scale.x * app.renderer.resolution
@@ -136,7 +157,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       showCursor(
         screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
       )
-      screens.draw(game, seconds)
+      // The last page stays until there is something to see behind it.
+      screens.draw(game, seconds, stays)
     },
   }
 }

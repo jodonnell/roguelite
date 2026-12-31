@@ -39,8 +39,10 @@ const startGame = async () => {
       const buttons = buttonReader.read()
       const { screen } = game
       volume.step(buttons, screen.name === "run" && screen.isPaused)
-      game.step(buttons)
-      view.step(game.screen)
+      if (!view.isWaiting(screen)) {
+        game.step(buttons)
+        view.step(game.screen)
+      }
       sound.step(game, buttons)
     },
   })

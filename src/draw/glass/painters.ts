@@ -9,6 +9,8 @@ type Painters = Readonly<{
   has: (job: Job) => boolean
   /** Takes what is painted. It is gone then: whoever takes it keeps it. */
   take: <One extends Job>(job: One) => Result<One["kind"]> | undefined
+  /** Whether it has failed so often that it isn't tried again. */
+  isHopeless: (job: Job) => boolean
   /** Forgets all rooms, as those of the next castle are others. */
   forget: () => void
 }>
@@ -64,6 +66,9 @@ export const createPainters = (
   /** What is still being painted for a castle that is over isn't kept. */
   let castle = 0
 
+  const isHopeless = (job: Job) =>
+    (failures.get(nameOf(job)) ?? 0) >= MOST_TRIES
+
   const start = () => {
     while (waiting.length > 0) {
       const worker =
@@ -103,12 +108,12 @@ export const createPainters = (
       }
       waiting = jobs.filter((job) => {
         const name = nameOf(job)
-        const isHopeless = (failures.get(name) ?? 0) >= MOST_TRIES
-        return !painted.has(name) && !doing.has(name) && !isHopeless
+        return !painted.has(name) && !doing.has(name) && !isHopeless(job)
       })
       start()
     },
     has: (job) => painted.has(nameOf(job)),
+    isHopeless,
     take<One extends Job>(job: One) {
       const name = nameOf(job)
       const result = painted.get(name)
