@@ -337,6 +337,36 @@ const basket = (take: Partial<Take>): Scene =>
     ...take,
   })
 
+/** The first heir of all, who finds some gold and then a way home. */
+const firstWayHome = (): Scene => {
+  const game = createGame({
+    seed: 5,
+    storage: { getItem: () => null, setItem: () => {} },
+  })
+  goTo(game, "run")
+  if (game.screen.name !== "run") throw new Error("It never began")
+  const { run } = game.screen
+  const [{ room, piece }] = run.homeward.ways
+  const basket = run.rooms[room].pieces.find(({ id }) => id === piece)
+  const x = basket?.x ?? 0
+  return {
+    game,
+    steps: 560,
+    step(buttons, at) {
+      if (at === 30) run.gold = 7
+      if (at === 170) {
+        enterRoom(run, room, 0)
+        Object.assign(run.rooms[room], { foes: [], siege: null })
+        Object.assign(run.hero, { x: x - 300, wasX: x - 300 })
+      }
+      const goes = at > 200 && run.hero.x < x - 30
+      game.step(
+        pressed(buttons, { right: goes, up: at === 330, left: at === 480 }),
+      )
+    },
+  }
+}
+
 /** The page after a run that ends so. */
 const endOf = (ending: "home" | "fallen"): Scene => {
   const game = realGame(230)
@@ -355,6 +385,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   last: () => fallOf("candleback", true),
   deeper,
   homeward: () => basket({ steps: 400 }),
+  "homeward-first": firstWayHome,
   "homeward-hit": () =>
     basket({
       steps: 220,
