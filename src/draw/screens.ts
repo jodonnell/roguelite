@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import { createMouse } from "@/src/session/mouse"
+import { createAtlas } from "./pages/atlas"
 import { createHeirsPage } from "./pages/heirs"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -31,12 +32,12 @@ const pageOf = (screen: Screen): PageName | null => {
 
 /** All that is shown besides a run. */
 export const createScreens = (hands: Hands): Screens => {
-  const upgrades = createUpgradesPage(hands)
+  const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
     heirs: createHeirsPage(hands),
-    upgrades,
-    summary: createSummaryPage(hands),
+    upgrades: createUpgradesPage(hands, atlas),
+    summary: createSummaryPage(hands, atlas),
     pause: createPausePage(hands),
   }
   /** How much of each page is seen, from 0 to 1. */
@@ -71,7 +72,7 @@ export const createScreens = (hands: Hands): Screens => {
     view.addChild(page.view)
   }
   paintPlates(plateNames, (name, painted) => {
-    if (name === "emblems") upgrades.setEmblems(painted)
+    if (name === "emblems") atlas.set(painted)
     else pages[name].setPlate(painted)
   })
 

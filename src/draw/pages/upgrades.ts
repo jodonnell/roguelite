@@ -1,11 +1,4 @@
-import {
-  BufferImageSource,
-  Container,
-  Graphics,
-  Rectangle,
-  Sprite,
-  Texture,
-} from "pixi.js"
+import { Container, Graphics, Rectangle } from "pixi.js"
 import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
@@ -16,14 +9,12 @@ import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
-import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { emblemOf } from "@/src/draw/upgrades"
+import { type Atlas, SHADE } from "./atlas"
 import { createHints } from "./keys"
 import { hintOf } from "./needs"
 import type { Hands, Page } from "./page"
-import type { PaintedPlate } from "./paintPlate"
-import { emblemCell } from "./plates/emblems"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
@@ -135,9 +126,7 @@ const createVeil = (name: UpgradeName) => {
 }
 
 /** The hen's tail, where the gold of those who fell goes. */
-export const createUpgradesPage = (
-  hands: Hands,
-): Page & { setEmblems: (painted: PaintedPlate) => void } => {
+export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   const surface = createSurface("upgrades")
   const purse = createPurse(PANEL.x, 76, 58)
   const tags = new Map(names.map((name) => [name, createTag(name)]))
@@ -178,7 +167,6 @@ export const createUpgradesPage = (
   })
   const view = new Container({ children: [surface.view, content] })
 
-  let atlas: BufferImageSource | null = null
   let screen: Extract<Screen, { name: "upgrades" }> | null = null
   let shown: {
     key: string
@@ -316,7 +304,7 @@ export const createUpgradesPage = (
       cost,
       canPay,
       legacy.gold,
-      !!atlas,
+      atlas.isReady(),
       veils.get(choice as UpgradeName)?.view.visible,
     ])
     if (shown?.key === key) return
@@ -353,16 +341,8 @@ export const createUpgradesPage = (
     const { name, blurb, levels: most, onlyFor }: Upgrade = upgrades[choice]
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
-    if (atlas) {
-      const { x: left, y: top, size } = emblemCell(choice)
-      const texture = new Texture({
-        source: atlas,
-        frame: new Rectangle(left, top, size, size),
-      })
-      const picture = new Sprite({ texture, anchor: 0.5, x, y: 324 })
-      if (isClosed) picture.tint = "#1c1840"
-      panel.addChild(picture)
-    }
+    const picture = atlas.put(panel, choice, x, 324)
+    if (picture && isClosed) picture.tint = SHADE
     if (isClosed) {
       const hint = hintOf(legacy, choice)
       panel.addChild(
@@ -474,17 +454,6 @@ export const createUpgradesPage = (
   return {
     view,
     setPlate: surface.setPlate,
-    setEmblems({ pieces }) {
-      if (!pieces) return
-      atlas = new BufferImageSource({
-        resource: pieces,
-        width: STAGE_WIDTH,
-        height: STAGE_HEIGHT,
-        format: "rgba8unorm",
-        alphaMode: "premultiplied-alpha",
-        autoGenerateMipmaps: true,
-      })
-    },
     enter({ legacy }) {
       isLit = false
       levels = { ...legacy.levels }

@@ -5,26 +5,37 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 
 const TIMES = ["", "once", "twice", "three times"]
-const timesOf = (count: number) => TIMES[count] ?? `${count} times`
+const timesOf = (count: number, had: number) =>
+  `${TIMES[count] ?? `${count} times`}${had > 0 ? " more" : ""}`
 
-/** What the family has to do before an upgrade shows itself. */
-export const hintOf = (legacy: Legacy, name: UpgradeName): string => {
+/** What the family has to do before an upgrade opens, in a few words. */
+export const taskOf = (legacy: Legacy, name: UpgradeName): string => {
   const { needs }: Upgrade = upgrades[name]
   switch (needs?.type) {
     case "lit": {
       const upgrade = needs.upgrade as UpgradeName
-      const has = legacy.levels[upgrade] ?? 0
-      const left = needs.level - has
-      return `Light ${upgrades[upgrade].name} ${timesOf(left)}${has > 0 ? " more" : ""}, and see what it was in the way of.`
+      const had = legacy.levels[upgrade] ?? 0
+      return `Light ${upgrades[upgrade].name} ${timesOf(needs.level - had, had)}`
     }
     case "bosses": {
-      const left = needs.count - legacy.bosses
-      const more = legacy.bosses > 0 ? " more" : ""
-      return `Quiet the ${foes.tollcrab.name} ${timesOf(left)}${more}. This one can't sleep for the noise.`
+      const had = legacy.bosses
+      return `Quiet the ${foes.tollcrab.name} ${timesOf(needs.count - had, had)}`
     }
     case "gone":
-      return `Send a ${heroes[needs.hero].name} into the castle. Whatever happens there, something stays with the family.`
+      return `Send a ${heroes[needs.hero].name} into the castle`
     case undefined:
       return ""
   }
+}
+
+const REASONS = {
+  lit: "It stands in the light of this one.",
+  bosses: "This one can't sleep for the noise.",
+  gone: "Whatever happens there, something stays with the family.",
+}
+
+/** The same, and what it has to do with it. */
+export const hintOf = (legacy: Legacy, name: UpgradeName): string => {
+  const { needs }: Upgrade = upgrades[name]
+  return needs ? `${taskOf(legacy, name)}. ${REASONS[needs.type]}` : ""
 }
