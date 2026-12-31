@@ -368,6 +368,18 @@ describe("a weapon that is taken at a gallop", () => {
   })
 })
 
+describe("a feather that is won at a gallop", () => {
+  it("makes the horse no faster than it makes anybody", () => {
+    const run = runWith(EMPTY)
+    const { speed } = run.stats
+    playUntil(run, gallops, RIGHT)
+    // As the Late Post does with each foe that falls.
+    run.stats.speed *= 1.1
+    play(run, {}, 60)
+    expect(run.stats.speed).toBeCloseTo(speed * 1.1)
+  })
+})
+
 describe("what the horse makes of getting out of the way", () => {
   it("strikes with its hooves whoever it leaps over, once in each leap", () => {
     const run = runWith(NEAR)

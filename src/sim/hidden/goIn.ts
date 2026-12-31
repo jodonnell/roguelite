@@ -5,7 +5,7 @@ import { NO_WAY_BACK, type Place } from "@/src/sim/doors"
 import { planOf } from "@/src/sim/secrets/open"
 import { isPeaceful } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import type { HiddenWay } from "./hidden"
+import { type HiddenWay, wayTo } from "./hidden"
 
 /** For so long the hero is on its way in, and nothing else happens to it. */
 export const GOING_STEPS = 36
@@ -48,11 +48,14 @@ const arrivalIn = ({ kind }: HiddenWay): Place => {
 }
 
 /** From now on it has a door, and is on the map. */
-const openUp = (run: Run, { kind, to, door, room }: HiddenWay) => {
+const openUp = (run: Run, { kind, to, door }: HiddenWay) => {
   const inside = run.rooms[to]
   if (inside.doors.length > 0) return
+  // Two ways may lead into it, but it is next to the room of the first one alone.
+  const first = wayTo(run, to)
+  if (!first) return
   inside.doors = [planOf(kind).doors[door]]
-  run.castle.rooms[to].exits.push({ door, to: room, by: NO_WAY_BACK })
+  run.castle.rooms[to].exits.push({ door, to: first.room, by: NO_WAY_BACK })
 }
 
 export const arrive = (run: Run, way: HiddenWay) => {

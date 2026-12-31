@@ -4,6 +4,7 @@ import { ownStats } from "@/src/sim/heirs"
 import { canDash, type Hero, spendDash, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Knack } from "./knack"
@@ -36,7 +37,8 @@ export type WarhorseKnack = {
   bolting: number
   /** How many times its usual speed it has now. */
   pace: number
-  /** What that has made of its speed. */
+  /** The stats that it has made so fast, and what that has made of their speed. */
+  stats: Stats | null
   speed: number
   /** Those that this gallop has already ridden down, by number. */
   ridden: number[]
@@ -138,10 +140,13 @@ const setPhase = (state: WarhorseKnack, phase: WarhorseKnack["phase"]) => {
 
 /** Its speed is a stat, which finds may change too: so only its part is set. */
 const setPace = (state: WarhorseKnack, { stats }: Run, pace: number) => {
-  // With another weapon come new stats, which know of no gallop.
-  const was = stats.speed === state.speed ? state.pace : 1
+  // With another weapon come new stats, which know of no gallop. In a copy of a run
+  // they are others too, but as fast as they were.
+  const isSame = stats === state.stats || stats.speed === state.speed
+  const was = isSame ? state.pace : 1
   stats.speed *= pace / was
   state.pace = pace
+  state.stats = stats
   state.speed = stats.speed
 }
 
@@ -405,6 +410,7 @@ export const warhorse: Knack<WarhorseKnack> = {
     row: 0,
     bolting: 0,
     pace: 1,
+    stats: null,
     speed: 0,
     ridden: [],
     heavySwing: 0,

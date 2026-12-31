@@ -1,7 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { byBoldness } from "@/src/sim/climb"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { type Keeper, pick } from "@/src/sim/random"
 import type { Plan } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
@@ -23,6 +23,9 @@ const MOST_FOES = { kind: 5, bold: 7 }
 const LEAST_AWAY = 2
 const CLEAR_OF_DOORS = 2 * CELL
 
+/** What ends at the edge of a cell isn't in the next one. */
+const TINY = 0.001
+
 /** Whether no wall is in the way of all of it. */
 export const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
   for (let row = Math.floor(top / CELL); row * CELL < bottom; row += 1) {
@@ -30,7 +33,8 @@ export const isFree = ({ grid }: Room, { left, right, top, bottom }: Box) => {
       if (cellAt(grid, at, row) === "solid") return false
     }
   }
-  return true
+  // A ceiling that slants comes down lowest over one of its sides.
+  return [left, right - TINY].every((side) => !isStoneAt(grid, side, top))
 }
 
 /** The champion that a foe would be, if there is room for it where it stands. */

@@ -58,6 +58,9 @@ export const heartOf = ({ x, y, height }: Body): Place => ({
 export const isOutside = (grid: Grid, { x, y }: Place) =>
   x < 0 || y < 0 || x > grid[0].length * CELL || y > grid.length * CELL
 
+/** What stands on a slope isn't in it. */
+const TINY = 0.01
+
 /** Whether she would stand clear of all that is solid, and not in spikes. */
 export const isClear = (hero: Body, grid: Grid, { x, y }: Place) => {
   const { left, right, top, bottom } = boxOf({ ...hero, x, y })
@@ -67,9 +70,9 @@ export const isClear = (hero: Body, grid: Grid, { x, y }: Place) => {
       if (cell === "solid" || cell === "spikes") return false
     }
   }
-  // On a slope she stands on the middle of her feet.
+  // On a slope she stands on the middle of her feet. If they were in it, she would sink.
   const isInSlant =
-    isStoneAt(grid, x, bottom - 1) ||
+    isStoneAt(grid, x, bottom - TINY) ||
     isStoneAt(grid, left, top) ||
     isStoneAt(grid, right, top)
   return (
