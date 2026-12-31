@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createWaiting, waysLeft, wayToOne } from "@/src/draw/hud/waysLeft"
+import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../sim/play"
 
@@ -26,8 +27,12 @@ describe("the ways that weren't taken yet", () => {
         expect(run.rooms[to].isVisited).toBe(false)
       }
     })
-    expect(looks).toBe(run.rooms.length)
-    expect(run.rooms.every(({ isVisited }) => isVisited)).toBe(true)
+    // Nobody knows of a room behind a wall.
+    const known = run.rooms.filter(
+      (_, room) => rooms[run.castle.rooms[room].template].kind !== "hidden",
+    )
+    expect(looks).toBe(known.length)
+    expect(known.every(({ isVisited }) => isVisited)).toBe(true)
   })
 
   it("can be got to from anywhere by the exit that is told", () => {

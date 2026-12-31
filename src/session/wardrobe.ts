@@ -42,13 +42,14 @@ export const placeOfPeg = (peg: number): Place => ({
 /** The way back to the hen. */
 export const HEN_PLACE: Place = { x: 84, y: 966 }
 
-/** Everything on it that can be chosen, for a wardrobe with so many pegs. */
+/** Everything on it that can be chosen, with so many pegs, and maybe one to be made. */
 export const wardrobePlaces = (
   pegs: number,
+  hasPegs: boolean,
 ): ReadonlyMap<WardrobeChoice, Place> =>
   new Map<WardrobeChoice, Place>([
     ["go", GO_PLACE],
     ["hen", HEN_PLACE],
-    ["peg", placeOfPeg(pegs)],
+    ...(hasPegs ? [["peg", placeOfPeg(pegs)] as const] : []),
     ...pieceNames.map((name) => [name, placeOfPiece(name)] as const),
   ])

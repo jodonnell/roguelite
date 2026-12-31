@@ -1,128 +1,196 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { type PieceName, pieces } from "@/src/sound/music"
+import { beforeEach, describe, expect, it, vi } from "vitest"
+import { type Piece, type PieceName, pieces } from "@/src/sound/music"
 import { createConductor } from "@/src/sound/music/conductor"
-import { BEATS, type Piece } from "@/src/sound/music/piece"
 import type { Score } from "@/src/sound/music/score"
+import type { Strings } from "@/src/sound/strings"
+import type { Note } from "@/src/sound/strings/player"
 
-type Beat = { name: PieceName; part: number; at: number; beat: number }
+type Played = { line: string; group: string } & Note
 
-const names = Object.keys(pieces) as PieceName[]
-const castle: Score = { piece: "castle", feeling: 0 }
-const TURN_SECONDS = 0.05
+const heard = vi.hoisted(() => ({
+  notes: [] as unknown[],
+  lifts: [] as { at: number; notes: number }[],
+}))
+const notes = heard.notes as Played[]
 
-let beats: Beat[]
-/** What is wanted of a gain, and when, in the order in which it was asked. */
-let turns: { to: number; at: number }[]
+vi.mock("@/src/sound/music/stage", () => ({
+  createStage: () => ({
+    play: (group: string, line: string, note: Note) =>
+      heard.notes.push({ group, line, ...note }),
+    lift: (at: number) => heard.lifts.push({ at, notes: heard.notes.length }),
+    hum() {},
+    turn() {},
+    paint() {},
+    carve() {},
+  }),
+}))
 
 beforeEach(() => {
-  beats = []
-  turns = []
-  for (const name of names) {
-    const { parts }: Piece = pieces[name]
-    parts.forEach((part, i) => {
-      vi.spyOn(part, "play").mockImplementation(({ at }, { beat }) => {
-        beats.push({ name, part: i, at, beat })
-      })
-    })
-  }
+  heard.notes.length = 0
+  heard.lifts.length = 0
 })
-afterEach(() => vi.restoreAllMocks())
+
+const castle: Score = { piece: "castle", part: 0, weight: 0, color: 0 }
+const boss: Score = { ...castle, piece: "boss" }
+const TURN_SECONDS = 0.05
 
 const newBand = () => {
-  const context = {
-    currentTime: 0,
-    createGain: () => ({
-      gain: {
-        value: 0,
-        cancelScheduledValues() {},
-        setTargetAtTime: (to: number, at: number) => turns.push({ to, at }),
-      },
-      connect() {},
-    }),
-  }
+  const context = { currentTime: 0 }
   const conductor = createConductor(
     context as unknown as BaseAudioContext,
+    {} as Strings,
     {} as AudioNode,
   )
-  const playUntil = (isDone: () => boolean, score: Score | null) => {
-    for (let i = 0; i < 1000 && !isDone(); i += 1) {
+  const playFor = (seconds: number, score: Score | null) => {
+    const from = notes.length
+    for (let gone = 0; gone < seconds; gone += TURN_SECONDS) {
       context.currentTime += TURN_SECONDS
       conductor.play(score)
     }
-    expect(isDone()).toBe(true)
+    return notes.slice(from)
   }
-  return { context, playUntil }
+  return { context, playFor }
 }
-const midBar = () => beats.at(-1)?.beat === 3
+/** The seconds that a leg of a piece takes, about. */
+const secondsOf = (name: PieceName, leg: number) => {
+  const { ways, music }: Piece = pieces[name]
+  const one = ways[0].legs[leg]
+  return (("rest" in one ? one.rest : one.to - one.from) * 60) / music.pace
+}
+const isWeight = ({ line }: Played) => line === "weight"
+const loudest = (played: readonly Played[]) =>
+  Math.max(0, ...played.flatMap(({ loud }) => loud))
+const linesIn = (played: readonly Played[]) =>
+  new Set(played.map(({ line }) => line))
 
 describe("the conductor", () => {
-  it("plays a bar to its end before another piece begins", () => {
-    const { playUntil } = newBand()
-    playUntil(midBar, castle)
-    playUntil(() => beats.some(({ name }) => name === "boss"), {
-      piece: "boss",
-      feeling: 0,
-    })
-    const first = beats.findIndex(({ name }) => name === "boss")
-    expect(beats[first].beat).toBe(0)
-    expect(beats[first - 1].beat).toBe(BEATS - 1)
-    // There is no gap between the two.
-    const { at } = beats[first - 1]
-    expect(beats[first].at).toBeCloseTo(at + pieces.castle.pace)
-  })
+  it("goes on where it was when a fight begins and ends", () => {
+    const seconds = secondsOf("castle", 0) + secondsOf("castle", 1)
+    newBand().playFor(seconds, castle)
+    const undisturbed = notes.map(({ pitch }) => pitch)
+    notes.length = 0
 
-  it("lets others play along from the next bar on", () => {
-    const { playUntil } = newBand()
-    playUntil(midBar, castle)
-    const before = beats.length
-    const alone = new Set(beats.map(({ part }) => part))
-    const joined = () => beats.slice(before).find((one) => !alone.has(one.part))
-    playUntil(() => !!joined(), { ...castle, feeling: 1 })
-    expect(joined()?.beat).toBe(0)
-  })
-
-  it("goes faster each time the boss cracks", () => {
-    const { playUntil } = newBand()
-    /** How long the beats of a bar last with so much of its health gone. */
-    const paceAt = (feeling: number) => {
-      const { length } = beats
-      const barsLater = () => beats.length > length && lastBar().length > 6
-      const lastBar = () => {
-        const drums = beats.slice(length).filter(({ part }) => part === 0)
-        return drums.slice(drums.findLastIndex(({ beat }) => beat === 0))
-      }
-      playUntil(barsLater, { piece: "boss", feeling })
-      const [first, second] = lastBar()
-      return second.at - first.at
+    const { playFor } = newBand()
+    for (const weight of [0, 0.6, 0]) {
+      playFor(seconds / 3, { ...castle, weight })
     }
-    const paces = [0.1, 0.5, 0.9].map(paceAt)
-    expect(paces[1]).toBeLessThan(paces[0])
-    expect(paces[2]).toBeLessThan(paces[1])
+    const tune = notes.filter((one) => !isWeight(one))
+    expect(tune.map(({ pitch }) => pitch)).toEqual(undisturbed)
+    expect(heard.lifts).toHaveLength(0)
   })
 
-  it("lets those of the title wake up one after the other", () => {
-    const { playUntil } = newBand()
-    const awake = (bar: number) => {
-      const starts = beats.filter(({ part, beat }) => part === 1 && beat === 0)
-      const at = starts[bar]?.at
-      return beats.filter((one) => one.at === at).length
+  it("puts low voices under a fight at once, and takes them away after it", () => {
+    const { playFor } = newBand()
+    expect(playFor(12, castle).some(isWeight)).toBe(false)
+    const fight = { ...castle, weight: 0.6 }
+    const low = playFor(2, fight).filter(isWeight)
+    expect(low.length).toBeGreaterThan(0)
+    const full = loudest(playFor(8, fight).filter(isWeight))
+    playFor(4, castle)
+    const less = loudest(playFor(4, castle).filter(isWeight))
+    expect(less).toBeLessThan(full)
+    playFor(20, castle)
+    expect(playFor(10, castle).some(isWeight)).toBe(false)
+  })
+
+  it("weighs on a fight also where the piece is silent", () => {
+    const { playFor } = newBand()
+    const rest = pieces.castle.ways[0].legs.findIndex((leg) => "rest" in leg)
+    for (let leg = 0; leg < rest; leg += 1) {
+      playFor(secondsOf("castle", leg), castle)
     }
-    playUntil(() => awake(5) > 0 && midBar(), { piece: "daybreak", feeling: 1 })
-    expect(awake(0)).toBeLessThan(awake(2))
-    expect(awake(2)).toBeLessThan(awake(4))
-    expect(awake(4)).toBe(pieces.daybreak.parts.length)
+    playFor(4, castle)
+    expect(playFor(10, castle)).toHaveLength(0)
+    expect(playFor(5, { ...castle, weight: 0.6 }).some(isWeight)).toBe(true)
+  })
+
+  it("hands over to the deeper piece only between two legs", () => {
+    const { playFor } = newBand()
+    playFor(secondsOf("castle", 0) / 2, castle)
+    const deeper = { ...castle, piece: "deeper" } as const
+    const own = Object.keys(pieces.castle.music.lines)
+    const rest = playFor(secondsOf("castle", 0) / 2 - 4, deeper)
+    for (const line of linesIn(rest)) expect(own).toContain(line)
+    expect(heard.lifts).toHaveLength(0)
+    playFor(8, deeper)
+    expect(linesIn(notes)).toContain("violas")
+  })
+
+  it("breaks off for the boss at once", () => {
+    const { playFor, context } = newBand()
+    playFor(10, castle)
+    const before = context.currentTime
+    playFor(1, boss)
+    expect(heard.lifts).toHaveLength(1)
+    expect(heard.lifts[0].at).toBeLessThan(before + 1.5)
+  })
+
+  it("keeps the crest for the last part of the boss, and has it only once", () => {
+    const { playFor } = newBand()
+    const parts = [0, 1, 2].map((part) =>
+      loudest(playFor(90, { ...boss, part })),
+    )
+    expect(parts[1]).toBeGreaterThan(parts[0])
+    expect(parts[2]).toBeGreaterThan(parts[1])
+    // The high violins are heard nowhere else.
+    const high = notes.filter(({ line }) => line === "highViolins")
+    const once = pieces.boss.music.lines.highViolins.notes.length
+    expect(high).toHaveLength(once)
+    playFor(120, { ...boss, part: 2 })
+    expect(notes.filter(({ line }) => line === "highViolins")).toHaveLength(
+      once,
+    )
+  })
+
+  it.each(["pages", "home", "castle", "deeper"] as const)(
+    "never gets as loud in the %s, however long that lasts",
+    (piece) => {
+      const crest = loudest(newBand().playFor(60, { ...boss, part: 2 }))
+      notes.length = 0
+      const all = newBand().playFor(900, { ...castle, piece })
+      expect(all.length).toBeGreaterThan(50)
+      expect(loudest(all)).toBeLessThan(crest * 0.75)
+    },
+  )
+
+  it("goes on in the castle of the next heir after what was heard before", () => {
+    const { playFor } = newBand()
+    const first = playFor(secondsOf("castle", 0) / 2, castle)
+    playFor(3, null)
+    const second = playFor(secondsOf("castle", 1), castle)
+    expect(second[0].at).toBeGreaterThan(first.at(-1)!.at)
+    expect(linesIn(second)).toContain("viola")
+    const inFirst = first.map(({ pitch }) => pitch)
+    expect(second.map(({ pitch }) => pitch)).not.toEqual(inFirst)
+  })
+
+  it("has others play it the second time around", () => {
+    const { playFor } = newBand()
+    const once = pieces.castle.ways[0].legs.reduce(
+      (sum, _, leg) => sum + secondsOf("castle", leg),
+      0,
+    )
+    const groups = [0, 1].map(
+      () => new Set(playFor(once, castle).map(({ group }) => group)),
+    )
+    expect(groups[0]).toContain("violin")
+    expect(groups[1]).not.toContain("violin")
   })
 
   it("falls silent at once", () => {
-    const { context, playUntil } = newBand()
-    playUntil(midBar, castle)
-    const { length } = beats
-    turns = []
-    playUntil(() => turns.length > 0, null)
-    for (const { to, at } of turns) {
-      expect(to).toBe(0)
-      expect(at).toBe(context.currentTime)
-    }
-    expect(beats).toHaveLength(length)
+    const { playFor, context } = newBand()
+    playFor(10, castle)
+    const now = context.currentTime
+    expect(playFor(5, null)).toHaveLength(0)
+    expect(heard.lifts).toHaveLength(1)
+    expect(heard.lifts[0].at).toBeCloseTo(now + TURN_SECONDS)
+  })
+
+  it("asks nobody for a note in the past, also after the page was slow", () => {
+    const { playFor, context } = newBand()
+    playFor(20, castle)
+    context.currentTime += 5
+    const now = context.currentTime
+    for (const { at } of playFor(20, castle)) expect(at).toBeGreaterThan(now)
   })
 })

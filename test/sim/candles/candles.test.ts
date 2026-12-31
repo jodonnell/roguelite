@@ -6,6 +6,7 @@ import {
   richesOf,
 } from "@/src/sim/candles"
 import { hurtFoe, hurtHero, stingFoe } from "@/src/sim/hurt"
+import { rooms } from "@/src/sim/rooms"
 import { statsOf } from "@/test/sim/grown"
 import { startRun } from "@/src/sim/run"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -64,6 +65,8 @@ describe("the candles", () => {
     })
     const [plain, lit] = [start([]), start(["timidTaper", "lastWord"])]
     lit.rooms.forEach(({ riches }, room) => {
+      // What is behind a wall belongs to its secret.
+      if (rooms[lit.castle.rooms[room].template].kind === "hidden") return
       const richer = richesOf(["timidTaper", "lastWord"])
       expect(riches).toBeCloseTo(plain.rooms[room].riches * richer)
     })

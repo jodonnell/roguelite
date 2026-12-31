@@ -1,7 +1,8 @@
 import { almanacFor, MANY_GONE } from "./almanac"
+import { type Attraction, chooseAttractions } from "./attractions"
 import { holdStill } from "./body"
 import { type CandleName, richesOf } from "./candles"
-import { CROWNED_SOONER } from "./candles/fullHouse"
+import { CHAMPIONS } from "./candles/fullHouse"
 import { moveIn } from "./candles/lodger"
 import { createCandles } from "./candles/candles"
 import { stepCandles } from "./candles/stepCandles"
@@ -54,7 +55,7 @@ import { stepPairs } from "./pairs/stepPairs"
 import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
 import { seedRandom } from "./random"
-import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
+import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
@@ -113,9 +114,14 @@ type RunOptions = Readonly<{
   gone?: number
   /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
   isNew?: boolean
-  /** What the heir before this one has left at the start. */
+  /** What the heir before this one has left, and what its castle was like. */
   left?: Left
+  /** What there is to this castle, if it isn't to be drawn: see `attractions.ts`. */
+  holds?: readonly Attraction[]
 }>
+
+/** From numbers of its own, so that nothing else depends on what is drawn. */
+const OWN_NUMBERS = 31
 
 export const startRun = ({
   random,
@@ -135,19 +141,31 @@ export const startRun = ({
   gone = MANY_GONE,
   isNew = false,
   left,
+  holds: wanted,
 }: RunOptions): Run => {
   const keeper = { random }
   // Some of them change while it is on its way.
   const own = { ...stats }
   const almanac = almanacFor(gone)
+  const holds =
+    wanted ??
+    chooseAttractions({ random: seedRandom(random + OWN_NUMBERS) }, gone, {
+      lately: left?.castle?.attractions,
+    })
   const hasLodger = candles.includes("lodger")
   const built =
     gone > 0
-      ? buildCastle(keeper, almanac, { hasLodger, isTrial: isNew })
+      ? buildCastle(keeper, almanac, {
+          hasLodger,
+          isTrial: isNew,
+          hasTraps: holds.includes("traps"),
+          halls: { lately: left?.castle?.halls },
+        })
       : arrange(FIRST_CASTLE)
   // From numbers of its own, so that the rest is as it would be without anybody.
   const host = { random: keeper.random }
-  const party = known ? chooseParty(host, known) : null
+  const party =
+    known && holds.includes("folk") ? chooseParty(host, known) : null
   const castle = makeRoomFor(host, built, party)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
@@ -177,15 +195,19 @@ export const startRun = ({
     room.boldness = isKind ? 0 : boldnessAt(away, castle, gone)
     addCompany(keeper, room, plans[i], { away, gone, isCrowded, more })
     room.riches *= richesOf(candles)
-    if (almanac.has("custom", "champions")) {
-      crownSome(court, room, plans[i], isFull ? away + CROWNED_SOONER : away)
-    }
   })
   if (castle.lodger !== null) moveIn(inside[castle.lodger])
+  if (isFull && almanac.has("custom", "champions")) {
+    crownSome(court, castle, inside, plans, {
+      count: CHAMPIONS,
+      isCrowded: true,
+    })
+  } else if (holds.includes("champions")) {
+    crownSome(court, castle, inside, plans)
+  }
   // After the crowning, as some of the others stay away from a champion.
   introduce(keeper, inside, almanac)
-  sendMore(court, castle, inside, plans, almanac)
-  if (almanac.isNew("custom", "champions")) crownOne(court, inside, plans)
+  sendMore(court, castle, inside, plans, almanac, holds)
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = gone > 0 ? first.doors : []
@@ -204,6 +226,7 @@ export const startRun = ({
     grudges: left?.grudges ?? [],
     help: NO_HELP,
     castle,
+    holds,
     candles: createCandles(candles, castle),
     deeds: createDeeds(deeds, boons, castle.start),
     rooms: inside,
@@ -214,7 +237,7 @@ export const startRun = ({
     weapon: null,
     hasMap: gone > 0,
     unfound: (Object.keys(weapons) as WeaponName[]).filter(
-      (name) => almanac.has("weapon", name) && name !== left?.weapon,
+      (name) => almanac.has("weapon", name) && name !== left?.lost?.weapon,
     ),
     shots: [],
     spell: null,
@@ -233,7 +256,8 @@ export const startRun = ({
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
-      isBare: !almanac.has("custom", "gear"),
+      isBare: !holds.includes("gear"),
+      isUnknown: !almanac.has("custom", "gear"),
     }),
     gold: 0,
     freeze: 0,
@@ -244,13 +268,13 @@ export const startRun = ({
   }
   if (door)
     run.hero.facing = from.x < (door.box.left + door.box.right) / 2 ? 1 : -1
-  placeWeapons(run)
+  placeWeapons(run, left)
   placeSeller(run)
   seatGuests(run, party)
   useKeepsakes(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
-  placeSpells(run, almanac.isNew("custom", "spells"))
+  placeSpells(run)
   placePieces(run)
   placeSecrets(run)
   // Last, so that the castle is the same without it.

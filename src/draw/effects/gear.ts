@@ -1,5 +1,5 @@
 import { sets, WHOLE } from "@/src/sim/gear"
-import { MATERIAL_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
+import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "../gear/colors"
 import { POUCH } from "../hud/sets"
 import { mustBeSeen } from "../sparks/place"
 import { middleOf } from "./look"
@@ -92,11 +92,11 @@ export const gear = {
         glint(event, 0.8, colors[1])
     }
   },
-  scrap({ x, y, material, count }, { send, glint, corner, after }) {
+  scrap({ x, y, count }, { send, glint, corner, after }) {
     const { x: left, y: top } = corner()
-    const [color] = MATERIAL_COLORS[material]
-    glint({ x, y }, 1, color)
+    glint({ x, y }, 1, SCRAP_COLORS[0])
     for (let i = 0; i < count; i += 1) {
+      const color = SCRAP_COLORS[i % SCRAP_COLORS.length]
       after(i * 5, () =>
         send({ x, y }, { x: left + POUCH.x, y: top + POUCH.y }, color),
       )

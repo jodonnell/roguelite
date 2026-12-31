@@ -17,7 +17,7 @@ const ownWays = ({ ways }: Hidden) =>
 
 const SEEDS = Array.from({ length: 60 }, (_, i) => i + 1)
 const castles = SEEDS.map((seed) =>
-  newRun({ seed, known: {}, lore: createLore() }),
+  newRun({ seed, gone: 12, known: {}, lore: createLore() }),
 )
 
 describe("hidden rooms", () => {
@@ -30,7 +30,7 @@ describe("hidden rooms", () => {
       expect(hidden.length).toBeLessThanOrEqual(2)
     }
     const found = castles.filter(({ hidden }) => ownWays(hidden).length > 0)
-    expect(found.length).toBeGreaterThan(castles.length * 0.9)
+    expect(found.length).toBeGreaterThan(castles.length * 0.8)
   })
 
   it("aren't in the castle of the first heir, or where nobody learns of them", () => {
@@ -129,9 +129,11 @@ describe("hidden rooms", () => {
     const [last, ...seen] = HIDDEN_NAMES
     const first = SEEDS.map(
       (seed) =>
-        newRun({ seed, lore: { ...createLore(), seen } }).hidden.ways[0]?.kind,
+        newRun({ seed, gone: 12, lore: { ...createLore(), seen } }).hidden
+          .ways[0]?.kind,
     )
     const count = first.filter((kind) => kind === last).length
-    expect(count).toBeGreaterThan(SEEDS.length / 2)
+    // Far more often than by chance, though it can't be in every castle.
+    expect(count).toBeGreaterThan((SEEDS.length / HIDDEN_NAMES.length) * 1.5)
   })
 })

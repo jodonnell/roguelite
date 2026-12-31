@@ -8,6 +8,7 @@ import { PROPS } from "@/src/sim/props"
 import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
 import { FINE } from "@/src/sim/trinkets/stamp"
+import { blowStats } from "@/src/sim/hero"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
@@ -29,11 +30,8 @@ const LONGEST_FREEZE = 60
 const LONGEST_SHOT = 10 * 60
 /** What was thrown is home by then, wherever the hero ran. */
 const LONGEST_THROW = 5 * 60
-/**
- * A swing lasts no longer than this, if it isn't held back. The third blow of the
- * bellguard with a bell clapper lasts longest.
- */
-const LONGEST_SWING = 70
+/** So much longer than its blow a swing lasts at most, if it isn't held back. */
+const SWING_MORE = 15
 /** All the china that two bedsheets smash in a row is over 70 by itself. */
 const MOST_SHOTS = 120
 /** As many things of spells or finds at once are far more than any of them makes. */
@@ -190,7 +188,9 @@ export const watch = (run: Run) => {
     }
     const isSwinging = hero.move === "swing" && !hero.held.attack
     swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
-    if (swungFor > LONGEST_SWING) tell(`never done swinging ${run.weapon}`)
+    const { windup, active, recovery } = blowStats(hero, stats)
+    if (swungFor > windup + active + recovery + SWING_MORE)
+      tell(`never done swinging ${run.weapon}`)
     const { thrown } = hero
     if (thrown && !stats.isThrown) tell("thrown, but never held")
     if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")

@@ -2,14 +2,11 @@ import type { GameEvent } from "@/src/sim/events"
 import { glow, tinkle } from "./glass"
 import {
   beats,
-  boing,
   chimes,
   click,
   creak,
   flap,
   flick,
-  gulp,
-  jingle,
   knock,
   thump,
 } from "./materials"
@@ -215,24 +212,6 @@ export const gearSounds = {
   power(synth: Synth, { set, what }: Of<"power">) {
     POWERS[`${set} ${what}`]?.(synth)
   },
-  scrap(synth: Synth, { material }: Of<"scrap">) {
-    switch (material) {
-      case "glass":
-        tinkle(synth, 2, 0.13)
-        break
-      case "lead":
-        thump(synth, 105, 0.72, 0.1, 0.1)
-        break
-      case "wax":
-        gulp(synth, { from: 220, to: 420, loud: 0.76 })
-        break
-      case "brass":
-        bar(synth, { pitch: vary(740, 0.03), length: 0.3, loud: 0.26 })
-        break
-      case "thread":
-        boing(synth, { from: 294, to: 392, length: 0.12, loud: 0.62, rate: 40 })
-        break
-    }
-    if (material !== "glass") jingle(synth, 1, 0.04)
-  },
+  /** Two splinters in a pouch. */
+  scrap: (synth: Synth) => tinkle(synth, 2, 0.13),
 }

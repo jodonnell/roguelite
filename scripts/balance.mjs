@@ -21,6 +21,8 @@
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
+ *   npm run balance pacing          what the castles of a family hold, one after the
+ *                                   other, and how long they take
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
@@ -54,6 +56,7 @@ const parts = [
   "gear",
   "unhurt",
   "lures",
+  "pacing",
 ]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
@@ -901,6 +904,108 @@ if (isWanted("unhurt")) {
         seconds: list.map(({ seconds }) => Math.round(seconds)).join(", "),
       }
     }),
+  )
+}
+
+if (isWanted("pacing")) {
+  const HEIRS = 25
+  const families = await playAll(
+    Array.from({ length: 40 * times }, (_, i) => ({
+      kind: "castles",
+      seed: 500 + i * 104729,
+      heirs: HEIRS,
+    })),
+  )
+  const castles = families.flatMap((family) =>
+    family.map((castle, gone) => ({ ...castle, gone, last: family[gone - 1] })),
+  )
+  const spans = [
+    ...[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((heir) => [heir, heir]),
+    [11, HEIRS],
+  ]
+  const nameOf = ([from, to]) => (from === to ? from : `from ${from}`)
+  const inSpan = (list, [from, to]) =>
+    list.filter(({ gone }) => gone + 1 >= from && gone + 1 <= to)
+  const SYSTEMS = [
+    "weapon",
+    "siege",
+    "gear",
+    "champion",
+    "folk",
+    "lectern",
+    "traps",
+    "seller",
+  ]
+  const sharedOf = ({ systems, last }) =>
+    systems.filter((name) => last?.systems.includes(name)).length
+  print(
+    `In how many castles there is what, ${families.length} families`,
+    spans.map((span) => {
+      const list = inSpan(castles, span)
+      const has = (name) =>
+        percent(part(list, ({ systems }) => systems.includes(name)))
+      return {
+        heir: nameOf(span),
+        ...Object.fromEntries(SYSTEMS.map((name) => [name, has(name)])),
+        "in one castle": round(mean(list.map((one) => one.systems.length)), 1),
+        "as in the last": round(mean(list.map(sharedOf)), 1),
+        rooms: round(mean(list.map(({ count }) => count)), 1),
+      }
+    }),
+  )
+  const late = inSpan(castles, spans.at(-1))
+  const halls = countBy(
+    late.flatMap((one) => [...new Set(one.halls)]),
+    (name) => name,
+  )
+  print(
+    `In how many of ${late.length} later castles each hall is`,
+    halls.map(([hall, { length }]) => ({
+      hall,
+      castles: percent(length / late.length),
+    })),
+  )
+  console.log(
+    `\nHalls that the last castle had too: ${round(
+      mean(
+        late.map(
+          ({ halls: here, last }) =>
+            here.filter((name) => last.halls.includes(name)).length,
+        ),
+      ),
+      1,
+    )} of ${round(mean(late.map(({ halls: here }) => here.length)), 1)}.`,
+  )
+  const MOST = 14
+  const played = await playAll(
+    Array.from({ length: 12 * times }, (_, i) => ({
+      kind: "family",
+      seed: 900 + i * 7919,
+      level: "decent",
+      heirs: MOST,
+    })),
+  )
+  const runsOfAll = played.flatMap((family) =>
+    family.map((run, gone) => ({ ...run, gone })),
+  )
+  const parts = [...[1, 2, 3, 4, 5, 6].map((heir) => [heir, heir]), [7, 9]]
+  print(
+    `decent: ${played.length} families of ${MOST} heirs`,
+    [...parts, [10, MOST]].map((span) => {
+      const list = inSpan(runsOfAll, span)
+      return {
+        heir: span[0] === span[1] ? span[0] : span.join(" to "),
+        upgrades: round(mean(list.map((run) => run.upgrades)), 1),
+        ...summary(list),
+      }
+    }),
+  )
+  const firsts = played.map((family) => family.findIndex(didWin) + 1)
+  console.log(
+    `\nFirst win with heir: ${firsts
+      .map((win) => win || `over ${MOST}`)
+      .sort((a, b) => (Number(a) || 99) - (Number(b) || 99))
+      .join(", ")}.`,
   )
 }
 
