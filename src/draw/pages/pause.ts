@@ -1,0 +1,224 @@
+import { Container, Graphics, Rectangle } from "pixi.js"
+import type { Device } from "@/src/session/buttons"
+import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
+import { heroes } from "@/src/sim/heroes"
+import { quirks } from "@/src/sim/quirks"
+import type { Run } from "@/src/sim/state"
+import { INK } from "@/src/draw/look"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
+import { createHints, type Deed, keysOf } from "./keys"
+import type { Hands, Page } from "./page"
+import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
+import { createPortrait } from "./portrait"
+import { createSurface } from "./surface"
+import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
+
+const MIDDLE = STAGE_WIDTH / 2
+const NAMES: Readonly<Record<VolumeRow, string>> = {
+  all: "All sound",
+  music: "Music",
+}
+const LEFT = 760
+const KEYS_TOP = 446
+const KEYS_HEIGHT = 60
+
+/** What this hero can do, with its keys. */
+const deedsOf = ({ stats }: Run): [Deed, string][] => [
+  ["move", "Move"],
+  ["jump", "Jump"],
+  ["attack", "Attack"],
+  ["plunge", "Plunge, in the air"],
+  ["drop", "Drop through a floor"],
+  ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
+  ...(stats.fireflies > 0
+    ? ([["spell", "Send out fireflies"]] as [Deed, string][])
+    : []),
+]
+
+const fromLeft = (text: ReturnType<typeof say>) => {
+  text.anchor.set(0, 0.5)
+  return text
+}
+
+const createKeys = (run: Run, device: Device) => {
+  const deeds = deedsOf(run)
+  const rows = Math.ceil(deeds.length / 2)
+  // Fewer of them stand in the middle of the same place.
+  const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
+  return new Container({
+    children: deeds.flatMap(([deed, text], i) => {
+      const y = top + (i % rows) * KEYS_HEIGHT
+      // The keys end where their words begin.
+      const middle = i < rows ? 920 : 1290
+      const keys = keysOf(deed, device)
+      keys.position.set(middle - 14 - keys.long, y)
+      const label = say(text, middle, y - 1, { size: 25, isBare: true })
+      return [keys, fromLeft(label)]
+    }),
+  })
+}
+
+/** The heir, at the top of the page. */
+const createHead = ({ heir }: Run) => {
+  const bare = { isBare: true }
+  const hero = createPortrait(heir.hero, {
+    width: 236,
+    height: 210,
+    scale: 1.25,
+  })
+  hero.view.position.set(PAUSE_ROUND.x, PAUSE_ROUND.y + 100)
+  const name = say(heir.name, LEFT, 268, { ...bare, size: 48, color: GOLD })
+  const quirk = quirks[heir.quirk]
+  const kind = `${heroes[heir.hero].name}, ${quirk.name}`
+  const view = new Container({
+    children: [
+      hero.view,
+      fromLeft(fitTo(name, 740)),
+      fromLeft(say(kind, LEFT, 318, { ...bare, size: 28, color: SEA })),
+      fromLeft(fitTo(say(quirk.blurb, LEFT, 360, { ...bare, size: 25 }), 740)),
+    ],
+  })
+  return { view, fit: hero.fit }
+}
+
+/** The run stands still behind it, and nothing happens there. */
+export const createPausePage = (hands: Hands): Page => {
+  const { volume } = hands
+  const surface = createSurface("pause")
+  // Only the panel hides the run.
+  const shape = new Graphics().poly([...PAUSE_OUTLINE]).fill("#ffffff")
+  surface.view.mask = shape
+  const edge = new Graphics().poly([...PAUSE_OUTLINE])
+  edge.stroke({ color: "#120e24", width: 10, join: "round" })
+  const shade = new Graphics()
+    .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
+    .fill({ color: INK, alpha: 0.72 })
+  shade.eventMode = "static"
+  shade.on("pointertap", () => hands.press("pause"))
+  const wall = new Container({ eventMode: "static" })
+  wall.hitArea = new Rectangle(330, 110, 1260, 880)
+
+  const head = new Container()
+  const keys = new Container()
+  const marker = new Graphics().poly([-10, -12, 10, 0, -10, 12]).fill(GOLD)
+  marker.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
+  const rows = VOLUME_ROWS.map((row, i) => {
+    const { x, y } = placeOfLevel(i, 0)
+    const name = say(NAMES[row], x - 34, y - 20, { size: 32, isBare: true })
+    name.anchor.set(1, 0.5)
+    const target = new Container({ eventMode: "static", cursor: "pointer" })
+    const { x: last, width } = placeOfLevel(i, MOST_VOLUME - 1)
+    target.hitArea = new Rectangle(x - 30, y - 66, last + width - x + 60, 78)
+    const turnTo = (at: number) => {
+      const part = (at - x) / (last + width - x)
+      const level = Math.max(0, Math.min(10, Math.ceil(part * MOST_VOLUME)))
+      if (volume.levels[row] !== level) volume.set(row, level)
+    }
+    let isHeld = false
+    target.on("pointerdown", (event) => {
+      isHeld = true
+      turnTo(event.getLocalPosition(target).x)
+    })
+    target.on("globalpointermove", (event) => {
+      if (isHeld) turnTo(event.getLocalPosition(target).x)
+    })
+    for (const end of ["pointerup", "pointerupoutside"] as const) {
+      target.on(end, () => {
+        isHeld = false
+      })
+    }
+    return { row, name, target, y: y - 20 }
+  })
+  const muted = say("Muted", 630, 0, { size: 25, isBare: true, color: PALE })
+  const hints = createHints(MIDDLE, 930, 26)
+  hints.view.eventMode = "static"
+  hints.view.cursor = "pointer"
+  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
+  const content = new Container({
+    children: [
+      wall,
+      say("A bookmark", MIDDLE, 172, { size: 52, isBare: true }),
+      head,
+      keys,
+      ...rows.flatMap(({ name, target }) => [target, name]),
+      marker,
+      muted,
+      hints.view,
+    ],
+  })
+  const panel = new Container({
+    children: [surface.view, shape, edge, content],
+  })
+  const view = new Container({
+    children: [shade, panel],
+  })
+  hints.view.on("pointertap", (event) => {
+    // The first half goes on, and the other is for the sound.
+    const { x } = event.getLocalPosition(hints.view)
+    if (x < 0 || hands.device() === "pad") hands.press("pause")
+    else hands.press("mute")
+  })
+  let fit = () => {}
+  let shownFor = ""
+
+  return {
+    view,
+    setPlate: surface.setPlate,
+    enter({ screen }) {
+      if (screen.name !== "run") return
+      surface.glow()?.darken()
+      for (const child of head.removeChildren()) {
+        child.destroy({ children: true })
+      }
+      const made = createHead(screen.run)
+      fit = made.fit
+      head.addChild(made.view)
+      shownFor = ""
+    },
+    draw({ screen }, { seconds, shown }) {
+      const device = hands.device()
+      if (screen.name === "run" && shownFor !== device) {
+        shownFor = device
+        for (const child of keys.removeChildren()) {
+          child.destroy({ children: true })
+        }
+        keys.addChild(createKeys(screen.run, device))
+      }
+      fit()
+      const { levels, chosen, isMuted } = volume
+      for (const { row, name, y } of rows) {
+        const isChosen = row === chosen
+        name.style.fill = isChosen ? GOLD : CREAM
+        if (isChosen) marker.position.set(name.x - name.width - 26, y + 1)
+      }
+      muted.visible = isMuted
+      muted.y = 893
+      const glow = surface.glow()
+      if (glow) {
+        glow.turn("panel", 0.9)
+        glow.turn("frame", 0.8)
+        glow.turn("round", 0.75)
+        for (const row of VOLUME_ROWS) {
+          for (let level = 0; level < MOST_VOLUME; level += 1) {
+            const lit = isMuted ? 0.3 : 1
+            const isOn = level < levels[row]
+            glow.turn(`${row} ${level}`, isOn ? lit : 0, {
+              flash: isOn && !isMuted ? 0.5 : 0,
+            })
+          }
+        }
+      }
+      hints.draw(
+        [
+          ["pause", "Go on"],
+          ["mute", isMuted ? "Sound on" : "Mute"],
+        ],
+        device,
+      )
+      view.alpha = shown
+      // It is put in from above, as a bookmark is.
+      panel.y = -46 * (1 - shown) ** 2
+      surface.draw(seconds, 1, [])
+    },
+  }
+}

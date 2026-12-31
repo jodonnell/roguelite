@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
 import type { Heir } from "./heirs"
@@ -12,10 +13,12 @@ import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, SIDES } from "./rooms/template"
+import { readPicture, type RoomTemplate, SIDES } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
+import { holdPiece } from "./furniture/piece"
+import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
@@ -34,21 +37,28 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
   const plans = castle.rooms.map(({ template }) =>
     readPicture(rooms[template].picture),
   )
+  const furnitureIn = (room: number): RoomTemplate["furniture"] =>
+    rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
+  const built = plans.map((plan, room) =>
+    createRoom(
+      plan,
+      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      color,
+      furnitureIn(room),
+    ),
+  )
+  built.forEach((room, i) =>
+    addCompany(keeper, room, plans[i], castle.rooms[i].away),
+  )
   const run: Run = {
     random: keeper.random,
     step: 0,
     heir,
     stats,
     castle,
-    rooms: plans.map((plan, room) =>
-      createRoom(
-        plan,
-        SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
-        color,
-      ),
-    ),
+    rooms: built,
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
@@ -68,16 +78,20 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { hero } = run
-  const { grid, foes, loot } = run.rooms[run.at]
+  const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
   if (run.freeze > 0) {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    for (const piece of pieces) holdPiece(piece)
     return
   }
+  const ride = stepFurniture(run)
+  const wasGrounded = hero.isGrounded
   stepHero(hero, run.stats, held, grid, run.events)
+  holdOnLedges(run, wasGrounded, ride)
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)

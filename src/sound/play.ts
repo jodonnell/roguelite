@@ -111,6 +111,11 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
+  furniture(synth) {
+    // A plain knock, until each has a voice of its own.
+    tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
+    noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
+  },
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
@@ -239,6 +244,12 @@ const SOUNDS: {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const
     noise(synth, { from: 420, to: 90, ...rumble })
+  },
+
+  crack(synth) {
+    thump(synth, 44, 0.8, 0.4)
+    bell(synth, { pitch: 110, length: 2.2, loud: 0.6, bent: 0.05 })
+    noise(synth, { from: 3200, to: 500, length: 0.3, loud: 0.5 })
   },
 
   // Things.

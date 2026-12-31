@@ -1,5 +1,5 @@
 import type { Cut } from "./cuts"
-import { bricks, shards } from "./cuts"
+import { bricks, fan, shards } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet } from "./shapes"
 import type { Cutter } from "./sheet"
@@ -9,7 +9,7 @@ import type { Cutter } from "./sheet"
  * as bright as what moves in front of it.
  */
 
-type Hues = Readonly<{
+export type Hues = Readonly<{
   wall: readonly string[]
   column: readonly string[]
   niche: readonly string[]
@@ -47,23 +47,26 @@ export const HUES: readonly Hues[] = [
   },
 ]
 
-type Bay = Readonly<{ x: number; width: number }>
+/** A part of the wall, between two columns, from its floor to its ceiling. */
+export type Bay = Readonly<{
+  x: number
+  width: number
+  floor: number
+  ceiling: number
+}>
 type NaveOptions = Readonly<{
   cut: Cutter
   hues: Hues
   seed: number
   bays: readonly Bay[]
-  /** Where the nave stands, and how high it goes. */
-  floor: number
-  ceiling: number
   light: (x: number, y: number) => number
 }>
 
 /** Blind arches, one in another. */
 const arcade = (outline: typeof lancet) => (options: NaveOptions) => {
-  const { cut, hues, bays, floor, ceiling, light } = options
-  const high = floor - ceiling
-  for (const { x, width } of bays) {
+  const { cut, hues, bays, light } = options
+  for (const { x, width, floor, ceiling } of bays) {
+    const high = floor - ceiling
     const wide = Math.min(190, width - 60)
     cut(outline(x, floor - 8, wide, high * 0.8), {
       colors: hues.niche,
@@ -83,9 +86,9 @@ const arcade = (outline: typeof lancet) => (options: NaveOptions) => {
 
 /** Rows of round panes over a dark dado, like the bottoms of bottles. */
 const roundels = (options: NaveOptions) => {
-  const { cut, hues, bays, floor, ceiling, light } = options
-  const high = floor - ceiling
-  for (const { x, width } of bays) {
+  const { cut, hues, bays, light } = options
+  for (const { x, width, floor, ceiling } of bays) {
+    const high = floor - ceiling
     const size = Math.min(52, (width - 40) / 4)
     const top = ceiling + high * 0.2
     const rows = Math.floor((high * 0.55) / (size * 2.3))
@@ -107,12 +110,13 @@ const roundels = (options: NaveOptions) => {
 
 /** Tall spines on boards, each as wide and as high as it likes. */
 const shelves = (options: NaveOptions) => {
-  const { cut, hues, seed, bays, floor, ceiling, light } = options
-  const shelf = 236
-  for (const { x, width } of bays) {
+  const { cut, hues, seed, bays, light } = options
+  for (const { x, width, floor, ceiling } of bays) {
+    const room = floor - ceiling - 48
+    const shelf = room / Math.max(1, Math.round(room / 236))
     const left = x - width / 2 + 34
     const right = x + width / 2 - 34
-    for (let y = floor - 8; y - shelf > ceiling + 40; y -= shelf) {
+    for (let y = floor - 8; y - shelf > ceiling + 38; y -= shelf) {
       cut(box(left - 6, y - shelf + 12, right - left + 12, shelf - 12), {
         colors: hues.deep,
         light: (px, py) => light(px, py) * 0.8,
@@ -147,14 +151,19 @@ const NAVES = [arcade(lancet), roundels, shelves, arcade(arch)]
 
 /** What stands along the far wall in the room with this seed. */
 export const cutNave = (options: NaveOptions) => {
-  const { cut, hues, seed, bays, floor, ceiling, light } = options
+  const { cut, hues, seed, bays, light } = options
   NAVES[seed % NAVES.length](options)
-  const edges = new Set(
-    bays.flatMap(({ x, width }) => [x - width / 2, x + width / 2]),
+  // Bays next to each other share a column.
+  const edges = new Map(
+    bays.flatMap(({ x, width, floor, ceiling }) =>
+      [x - width / 2, x + width / 2].map(
+        (edge) => [`${edge} ${floor}`, { x: edge, floor, ceiling }] as const,
+      ),
+    ),
   )
   const stones: Cut = bricks(400, 86)
-  for (const x of edges) {
-    cut(box(x - 22, ceiling + 60, 44, floor - ceiling), {
+  for (const { x, floor, ceiling } of edges.values()) {
+    cut(box(x - 22, ceiling + 60, 44, floor - ceiling - 60), {
       colors: hues.column,
       light: (px, py) => light(px, py) * 1.25,
       cut: stones,
@@ -162,10 +171,58 @@ export const cutNave = (options: NaveOptions) => {
     })
     const top = ceiling + 60
     cut([x - 40, top, x + 40, top, x + 27, top + 42, x - 27, top + 42], {
-      colors: ["#a87430", "#96682c"],
-      light: 0.42,
-      unlit: 0.5,
+      // Not gold: that is for what can be stood on.
+      colors: hues.column,
+      light: (px, py) => light(px, py) * 1.6,
       lead: 4,
     })
   }
+}
+
+type RoseOptions = Readonly<{
+  cut: Cutter
+  hues: Hues
+  seed: number
+  x: number
+  y: number
+  reach: number
+}>
+
+/** A blind window, let into thick stone. It has no light of its own. */
+export const cutBlindRose = (options: RoseOptions) => {
+  const { cut, hues, seed, x, y, reach } = options
+  const petals = [6, 8, 10][seed % 3]
+  const dim = { unlit: 0.7, inner: 2.2, lead: 4.5 }
+  const ring = (part: number) => ellipse(x, y, reach * part)
+  cut(ring(1), {
+    ...dim,
+    colors: ["#4a4290", "#54479a", "#43488c"],
+    light: 0.4,
+    cut: fan(x, y, petals * 2, [reach * 0.5]),
+    lead: 6,
+  })
+  cut(ring(0.82), {
+    ...dim,
+    colors: hues.deep,
+    light: 0.42,
+    cut: fan(x, y, petals, [reach * 0.5]),
+  })
+  for (let i = 0; i < petals; i += 1) {
+    const angle = ((i + 0.5) / petals) * Math.PI * 2
+    const far = reach * 0.56
+    cut(
+      ellipse(
+        x + Math.cos(angle) * far,
+        y + Math.sin(angle) * far,
+        reach * (1.45 / petals),
+      ),
+      { ...dim, colors: hues.niche, light: 0.36 },
+    )
+  }
+  cut(ring(0.27), {
+    ...dim,
+    colors: hues.column,
+    light: 0.36,
+    cut: fan(x, y, petals / 2, [reach * 0.1]),
+  })
 }

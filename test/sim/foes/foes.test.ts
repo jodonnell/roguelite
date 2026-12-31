@@ -1,15 +1,20 @@
 import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { heroes } from "@/src/sim/heroes"
 import { PROPS } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
-import { readPicture } from "@/src/sim/rooms/template"
+import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { createFoe, stepFoes } from "@/src/sim/stepFoes"
 import { play, runIn } from "../play"
 
 const names = Object.keys(foes) as FoeName[]
+const frailest = Math.min(
+  ...Object.values(heroes).map(({ stats }) => stats.health),
+)
 
 const ROOM = `
 ####################
@@ -40,6 +45,21 @@ describe.each(names)("the foe %s", (name) => {
       if (foe.mood === "rest") warned = 0
     }
     expect(strikes).toBeGreaterThan(1)
+  })
+
+  it("leaves even the frailest hero time for three mistakes", () => {
+    const { touch, isBoss }: FoeKind = foes[name]
+    if (isBoss) return
+    const run = runIn(ROOM, { stats: { health: frailest } })
+    const foe = createFoe(name, 0, run.hero.x + 400, run.hero.y)
+    run.rooms[run.at].foes = [foe]
+    const harms = [touch]
+    for (let i = 0; i < 2000; i += 1) {
+      Object.assign(run.hero, { safeSteps: 100, health: frailest })
+      play(run, {}, 1)
+      harms.push(...run.shots.map(({ damage }) => damage))
+    }
+    expect(Math.max(...harms) / frailest).toBeLessThan(0.26)
   })
 })
 
@@ -90,9 +110,10 @@ describe("the marks in the rooms", () => {
     expect(new Set(known).size).toBe(known.length)
   })
 
-  it.each(Object.entries(rooms))("are all known in %s", (_, { picture }) => {
+  it.each(Object.entries(rooms))("are all known in %s", (_, room) => {
+    const { picture, furniture = {} }: RoomTemplate = room
     for (const { mark } of readPicture(picture).marks) {
-      expect(known).toContain(mark)
+      expect([...known, ...Object.keys(furniture)]).toContain(mark)
     }
   })
 })

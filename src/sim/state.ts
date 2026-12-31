@@ -1,6 +1,7 @@
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
 import type { Foe } from "./foes/foe"
+import type { Piece } from "./furniture/piece"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
 import type { Hero } from "./hero"
@@ -26,8 +27,12 @@ export type Room = {
   /** How many foes held it at first, and where those that fell did. */
   lostFoes: number
   fallen: { x: number; y: number }[]
+  /** How much gold there is in all that falls or breaks here: 1 is the least. */
+  riches: number
   foes: Foe[]
   props: Prop[]
+  /** What there is to play with. */
+  pieces: Piece[]
   loot: Loot[]
 }
 

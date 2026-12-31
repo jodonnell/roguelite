@@ -1,0 +1,478 @@
+import {
+  BufferImageSource,
+  Container,
+  Graphics,
+  Rectangle,
+  Sprite,
+  Texture,
+} from "pixi.js"
+import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
+import type { Game, Screen } from "@/src/session/game"
+import { heroes } from "@/src/sim/heroes"
+import { costOf, type Legacy } from "@/src/sim/legacy"
+import { quirks } from "@/src/sim/quirks"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { Light } from "@/src/draw/glass/filter"
+import { createShards } from "@/src/draw/glass/shards"
+import { INK } from "@/src/draw/look"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
+import { createSpring } from "@/src/draw/spring"
+import { emblemOf } from "@/src/draw/upgrades"
+import { createHints } from "./keys"
+import type { Hands, Page } from "./page"
+import type { PaintedPlate } from "./paintPlate"
+import { emblemCell } from "./plates/emblems"
+import { createPortrait } from "./portrait"
+import { createSteps } from "./steps"
+import { createSurface } from "./surface"
+import {
+  CREAM,
+  createPurse,
+  drawCoin,
+  fitTo,
+  GOLD,
+  PALE,
+  ROSE,
+  say,
+  SEA,
+} from "./text"
+
+type Choice = Extract<Screen, { name: "upgrades" }>["chosen"]
+
+const names = Object.keys(upgrades) as UpgradeName[]
+const PANEL = { x: 1640, width: 380 }
+const EYE_REACH = 68
+/** How long the light of a purchase takes to go. */
+const FLARE_SECONDS = 0.9
+/** Splinters fall through the page without landing. */
+const OPEN = [["empty"]] as const
+
+const placeOf = (name: UpgradeName) => placeOfFeather(upgrades[name].feather)
+
+/** What the next level costs, below the eye of its feather. */
+const createTag = (name: UpgradeName) => {
+  const { x, y } = placeOf(name)
+  const plate = new Graphics()
+  const price = say("", 0, 0, { size: 25, isBare: true })
+  const view = new Container({ x, y: y + 84, children: [plate, price] })
+  const spring = createSpring(1, { stiffness: 0.2, damping: 0.74 })
+  let drawn = ""
+  return {
+    view,
+    kick: () => spring.kick(0.16),
+    step: () => view.scale.set(spring.step(1)),
+    draw(legacy: Legacy) {
+      const cost = costOf(legacy, name)
+      const canPay = cost !== null && cost <= legacy.gold
+      const now = `${cost} ${canPay}`
+      if (now === drawn) return
+      drawn = now
+      plate.clear()
+      price.text = cost === null ? "" : String(cost)
+      if (cost === null) {
+        const star = Array.from({ length: 10 }, (_, i) => {
+          const far = i % 2 ? 6.5 : 15
+          const turn = (i / 10) * Math.PI * 2 - Math.PI / 2
+          return [Math.cos(turn) * far, Math.sin(turn) * far]
+        }).flat()
+        plate
+          .poly(star)
+          .fill("#ffe27a")
+          .stroke({ color: INK, width: 4, join: "round", alignment: 0 })
+        return
+      }
+      const half = Math.max(29, price.width / 2 + 13)
+      plate.roundRect(-half, -17, half * 2, 34, 10).fill(INK)
+      plate
+        .roundRect(-half + 3, -14, half * 2 - 6, 28, 7)
+        .fill(canPay ? "#ffc93c" : "#34346e")
+      if (canPay)
+        plate.roundRect(-half + 6, -12, half * 2 - 12, 9, 4).fill("#ffe48c")
+      price.style.fill = canPay ? INK : "#a3a3d2"
+    },
+  }
+}
+
+/** The hen's tail, where the gold of those who fell goes. */
+export const createUpgradesPage = (
+  hands: Hands,
+): Page & { setEmblems: (painted: PaintedPlate) => void } => {
+  const surface = createSurface("upgrades")
+  const purse = createPurse(PANEL.x, 76, 58)
+  const tags = new Map(names.map((name) => [name, createTag(name)]))
+  const ring = new Graphics()
+  ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
+  ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
+  const shards = createShards()
+  /** The light that comes in through a feather as it is paid for. */
+  const rays = new Graphics()
+  rays.blendMode = "add"
+  const panel = new Container()
+  const doorName = say("Up to the belfry", GO_PLACE.x, GO_PLACE.y - 22, {
+    size: 42,
+  })
+  const setsOut = say("", GO_PLACE.x, GO_PLACE.y + 34, { size: 27 })
+  const goHint = createHints(GO_PLACE.x, GO_PLACE.y + 36, 27)
+  const buyHint = createHints(PANEL.x, 756)
+  const hints = createHints(700, 1006, 25)
+  const content = new Container({
+    children: [
+      rays,
+      ring,
+      ...[...tags.values()].map(({ view }) => view),
+      panel,
+      doorName,
+      setsOut,
+      goHint.view,
+      buyHint.view,
+      hints.view,
+      purse.view,
+      shards.view,
+    ],
+  })
+  const view = new Container({ children: [surface.view, content] })
+
+  let atlas: BufferImageSource | null = null
+  let screen: Extract<Screen, { name: "upgrades" }> | null = null
+  let shown: {
+    key: string
+    portrait: ReturnType<typeof createPortrait> | null
+  } | null = null
+  /** From 0 to 1, as what the panel says comes in. */
+  let fresh = 0
+  let isLit = false
+  let levels: Legacy["levels"] = {}
+  let refusals = 0
+  let time = 0
+  let flare: { x: number; y: number; age: number; big: number } | null = null
+  const stepsIn = createSteps()
+  const springs = [GO_PLACE.x, GO_PLACE.y].map((start) =>
+    createSpring(start, { stiffness: 0.3, damping: 0.62 }),
+  )
+
+  for (const choice of [...names, "go"] as const) {
+    const { x, y } = choice === "go" ? GO_PLACE : placeOf(choice)
+    const target = new Container({
+      x,
+      y,
+      eventMode: "static",
+      cursor: "pointer",
+    })
+    target.hitArea =
+      choice === "go"
+        ? new Rectangle(-220, -98, 440, 190)
+        : new Rectangle(
+            -EYE_REACH,
+            -EYE_REACH,
+            EYE_REACH * 2,
+            EYE_REACH * 2 + 34,
+          )
+    target.on("pointerover", () => hands.choose(choice))
+    target.on("pointertap", () => {
+      hands.choose(choice)
+      hands.press("confirm")
+    })
+    content.addChildAt(target, 0)
+  }
+
+  const levelOf = (name: UpgradeName) => levels[name] ?? 0
+  const shareOf = () => {
+    const most = names.reduce((sum, name) => sum + upgrades[name].levels, 0)
+    return names.reduce((sum, name) => sum + levelOf(name), 0) / most
+  }
+
+  /** Lights what has been bought. The light comes from the hen. */
+  const light = (from: { x: number; y: number }, flash = 0) => {
+    const glow = surface.glow()
+    if (!glow) return
+    const share = shareOf()
+    const way = { from, speed: 1500, flash }
+    glow.turn("wall", 0.3)
+    glow.turn("frame", 0.55 + 0.45 * share, way)
+    glow.turn("panel", 0.8)
+    glow.turn("sky", 0.45 + 0.55 * share, way)
+    glow.turn("land", 0.45 + 0.55 * share, way)
+    glow.turn("hen", 0.8 + 0.2 * share, way)
+    glow.turn("buds", 0.3 + 0.6 * share, way)
+    for (const name of names) {
+      const level = levelOf(name)
+      const part = level / upgrades[name].levels
+      glow.turn(`${name} vane`, level ? 0.45 + 0.55 * part : 0, way)
+      glow.turn(`${name} eye`, level ? 0.5 + 0.5 * part : 0, way)
+      glow.turn(`${name} emblem`, level ? 0.8 + 0.2 * part : 0, way)
+      for (let i = 0; i < level; i += 1) glow.turn(`${name} ${i}`, 1, way)
+    }
+  }
+
+  const celebrate = (name: UpgradeName) => {
+    const at = placeOf(name)
+    const isDone = levelOf(name) === upgrades[name].levels
+    light(at, 0.4)
+    const glow = surface.glow()
+    const near = { from: at, speed: 900 }
+    for (const part of ["vane", "eye", "emblem"]) {
+      glow?.flash(`${name} ${part}`, { ...near, flash: 1 })
+    }
+    glow?.flash(`${name} ${levelOf(name) - 1}`, { flash: 1 })
+    for (const group of ["sky", "buds", "hen"]) {
+      glow?.flash(group, { from: at, speed: 1300, flash: isDone ? 0.8 : 0.4 })
+    }
+    flare = { ...at, age: 0, big: isDone ? 1.5 : 1 }
+    const colors = ["#ffffff", "#ffe27a", ...emblemOf(name).feather]
+    shards.star(at, isDone ? 190 : 140)
+    shards.burst(at, {
+      count: isDone ? 70 : 40,
+      colors,
+      vy: -7,
+      speed: isDone ? 17 : 13,
+      size: 21,
+    })
+    tags.get(name)?.kick()
+    fresh = Math.min(fresh, 0.5)
+  }
+
+  const tell = (game: Game, choice: Choice) => {
+    const { legacy } = game
+    if (!screen) return
+    const { heir } = screen
+    const cost = choice === "go" ? null : costOf(legacy, choice)
+    const canPay = cost !== null && cost <= legacy.gold
+    const key = JSON.stringify([
+      heir,
+      choice,
+      cost,
+      canPay,
+      legacy.gold,
+      !!atlas,
+    ])
+    if (shown?.key === key) return
+    const isOther = !shown?.key.startsWith(
+      JSON.stringify([heir, choice]).slice(0, -1),
+    )
+    if (isOther) fresh = 0
+    for (const child of panel.removeChildren())
+      child.destroy({ children: true })
+    shown = { key, portrait: null }
+    const { x, width } = PANEL
+    const bare = { isBare: true }
+    if (choice === "go") {
+      const portrait = createPortrait(heir.hero, {
+        width: 330,
+        height: 230,
+        scale: 1.35,
+      })
+      portrait.view.position.set(x, 430)
+      shown.portrait = portrait
+      const quirk = quirks[heir.quirk]
+      panel.addChild(
+        portrait.view,
+        fitTo(
+          say(heir.name, x, 486, { ...bare, size: 42, color: GOLD }),
+          width,
+        ),
+        say(heroes[heir.hero].name, x, 530, { ...bare, size: 28 }),
+        say(quirk.name, x, 596, { ...bare, size: 30, color: SEA }),
+        say(quirk.blurb, x, 648, { ...bare, size: 26, wrap: width - 20 }),
+      )
+      return
+    }
+    const { name, blurb, levels: most } = upgrades[choice]
+    const level = legacy.levels[choice] ?? 0
+    if (atlas) {
+      const { x: left, y: top, size } = emblemCell(choice)
+      const texture = new Texture({
+        source: atlas,
+        frame: new Rectangle(left, top, size, size),
+      })
+      const picture = new Sprite({ texture, anchor: 0.5, x, y: 324 })
+      panel.addChild(picture)
+    }
+    panel.addChild(
+      fitTo(say(name, x, 462, { ...bare, size: 44, color: GOLD }), width),
+    )
+    const pips = new Graphics()
+    for (let i = 0; i < most; i += 1) {
+      const at = x + (i - (most - 1) / 2) * 38
+      pips.poly([at, 498, at + 13, 511, at, 524, at - 13, 511])
+      pips
+        .fill(i < level ? "#ffd24a" : "#3a3a78")
+        .stroke({ color: INK, width: 4, join: "round" })
+    }
+    panel.addChild(
+      pips,
+      say(blurb, x, 590, { ...bare, size: 29, wrap: width - 20 }),
+    )
+    if (cost === null) {
+      panel.addChild(
+        say("Complete, for good", x, 704, { ...bare, size: 32, color: SEA }),
+      )
+      return
+    }
+    const price = say(String(cost), 0, 0, {
+      ...bare,
+      size: 46,
+      color: canPay ? "#ffe9a8" : ROSE,
+    })
+    price.anchor.set(0, 0.5)
+    const coin = new Graphics()
+    drawCoin(coin, 0, 2, 22)
+    const long = 56 + price.width
+    coin.position.set(x - long / 2 + 22, 696)
+    price.position.set(x - long / 2 + 56, 696)
+    panel.addChild(coin, price)
+    if (!canPay) {
+      const text = `${cost - legacy.gold} more gold needed`
+      panel.addChild(say(text, x, 754, { ...bare, size: 26, color: PALE }))
+    }
+  }
+
+  const drawRays = () => {
+    rays.clear()
+    if (!flare) return
+    const { x, y, age, big } = flare
+    const part = age / FLARE_SECONDS
+    const far = (160 + 520 * (1 - (1 - part) ** 3)) * big
+    for (let i = 0; i < 14; i += 1) {
+      const turn = (i / 14) * Math.PI * 2 + part * 0.35 + (i % 3) * 0.12
+      const long = far * (i % 2 ? 0.6 : 1)
+      const wide = (i % 2 ? 7 : 13) * (1 - part)
+      const right = Math.cos(turn)
+      const down = Math.sin(turn)
+      const [fromX, fromY] = [x + right * 46, y + down * 46]
+      // Spikes, one in another, so that they are brightest along their middle
+      for (const size of [1, 0.55]) {
+        rays.poly([
+          fromX - down * wide * size,
+          fromY + right * wide * size,
+          x + right * long * (0.5 + size / 2),
+          y + down * long * (0.5 + size / 2),
+          fromX + down * wide * size,
+          fromY - right * wide * size,
+        ])
+        rays.fill({ color: "#ffb648", alpha: 0.6 * (1 - part) })
+      }
+    }
+    rays.circle(x, y, 60 + 90 * part * big)
+    rays.fill({ color: "#fff0c0", alpha: 0.5 * (1 - part) ** 3 })
+  }
+
+  const lightsNow = (): Light[] => {
+    const lights: Light[] = []
+    if (flare) {
+      const left = 1 - flare.age / FLARE_SECONDS
+      lights.push({
+        x: flare.x,
+        y: flare.y,
+        reach: (300 + 700 * (1 - left)) * flare.big,
+        color: [1, 0.86, 0.56],
+        strength: 3 * left ** 2,
+      })
+    }
+    const [x, y] = springs.map((spring) => spring.now())
+    lights.push(
+      { x, y, reach: 270, color: [1, 0.82, 0.5], strength: 0.85 },
+      // Something goes by outside, and the lead glints.
+      {
+        x: TAIL.x + Math.cos(time * 0.31) * 480,
+        y: 430 + Math.sin(time * 0.47) * 280,
+        reach: 520,
+        color: [0.75, 0.85, 1],
+        strength: 0.34,
+      },
+    )
+    return lights
+  }
+
+  return {
+    view,
+    setPlate: surface.setPlate,
+    setEmblems({ pieces }) {
+      if (!pieces) return
+      atlas = new BufferImageSource({
+        resource: pieces,
+        width: STAGE_WIDTH,
+        height: STAGE_HEIGHT,
+        format: "rgba8unorm",
+        alphaMode: "premultiplied-alpha",
+        autoGenerateMipmaps: true,
+      })
+    },
+    enter({ legacy }) {
+      isLit = false
+      levels = { ...legacy.levels }
+      refusals = 0
+      shown = null
+      shards.clear()
+      flare = null
+      surface.glow()?.darken()
+    },
+    draw(game, { seconds, shown: part }) {
+      time += seconds
+      if (game.screen.name === "upgrades") screen = game.screen
+      if (!screen) return
+      const { chosen, heir } = screen
+      const { legacy } = game
+      if (!isLit && surface.glow()) {
+        isLit = true
+        light(TAIL)
+      }
+      for (const name of names) {
+        if ((legacy.levels[name] ?? 0) === levelOf(name)) continue
+        levels = { ...legacy.levels }
+        celebrate(name)
+      }
+      if (screen.refusals > refusals) {
+        refusals = screen.refusals
+        purse.shake()
+        if (chosen !== "go") tags.get(chosen)?.kick()
+      }
+      const isGoing = chosen === "go"
+      surface.glow()?.turn("door", isGoing ? 1 : 0.35, {
+        from: { x: GO_PLACE.x, y: GO_PLACE.y + 90 },
+        speed: 1500,
+        flash: isGoing ? 0.3 : 0,
+      })
+
+      const target = isGoing ? GO_PLACE : placeOf(chosen)
+      for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
+        springs[0].step(target.x)
+        springs[1].step(target.y)
+        shards.step(OPEN)
+        for (const tag of tags.values()) tag.step()
+      }
+      const [x, y] = springs.map((spring) => spring.now())
+      ring.position.set(x, y)
+      const far = Math.hypot(x - GO_PLACE.x, y - GO_PLACE.y)
+      ring.alpha = isGoing ? Math.min(1, far / 400) * 0.6 : 1
+      ring.scale.set(1 + 0.03 * Math.sin(time * 5))
+      shards.draw(0)
+      if (flare) {
+        flare.age += seconds
+        if (flare.age > FLARE_SECONDS) flare = null
+      }
+      drawRays()
+
+      for (const tag of tags.values()) tag.draw(legacy)
+      purse.draw(legacy.gold, seconds)
+      tell(game, chosen)
+      fresh = Math.min(1, fresh + seconds * 7)
+      panel.alpha = fresh
+      panel.y = (1 - fresh) * 14
+      shown?.portrait?.fit()
+      const [first] = heir.name.split(" ")
+      setsOut.text = isGoing ? "" : `${first} is waiting`
+      goHint.draw(
+        isGoing ? [["confirm", `${first} sets out`]] : [],
+        hands.device(),
+      )
+      doorName.style.fill = isGoing ? "#fffbe8" : CREAM
+
+      const cost = isGoing ? null : costOf(legacy, chosen)
+      const canPay = cost !== null && cost <= legacy.gold
+      buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
+      hints.draw([["look", "Look around"]], hands.device())
+      content.alpha = part
+      surface.draw(seconds, part, lightsNow())
+    },
+  }
+}

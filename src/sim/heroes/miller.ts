@@ -6,7 +6,7 @@ export const miller: HeroKind = {
   blurb: "Swings a millstone on a stick. Slow, heavy and hard to fell.",
   stats: {
     ...PLAIN_STATS,
-    health: 150,
+    health: 130,
     speed: 7.8,
     weight: 1.8,
     damage: 20,
