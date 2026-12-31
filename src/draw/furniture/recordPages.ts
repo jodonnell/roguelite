@@ -12,6 +12,19 @@ const BOTTOM = 838
 const TURNS = CRACK_STEPS * 0.72
 const LINES = 11
 
+/** Both pages, blank. */
+export const drawPages = (g: Graphics, fold: number, alpha: number) => {
+  for (const side of [-1, 1]) {
+    const outer = fold + side * WIDE
+    g.moveTo(fold, TOP + 26)
+      .quadraticCurveTo(fold + side * 90, TOP - 12, outer, TOP + 8)
+      .lineTo(outer, BOTTOM + 4)
+      .quadraticCurveTo(fold + side * 90, BOTTOM - 14, fold, BOTTOM + 22)
+      .fill({ color: side < 0 ? "#e3c78e" : "#ecd29c", alpha: alpha * 0.96 })
+      .stroke({ color: "#170d30", width: 7, join: "round", alpha })
+  }
+}
+
 /** The page that he turns, which goes right over the hall from one side to the other. */
 export const createPages = (
   run: Run,

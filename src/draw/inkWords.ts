@@ -25,6 +25,9 @@ const FLIES = 14
 /** A step of its own later, it is over. */
 const RINGS = 9
 
+/** Farther from there than this, a blow is written anew. */
+const NEAR = 60
+
 /** One blow, which hurts in more than one step. */
 type Word = {
   /** Steps until it begins, and until it ends. */
@@ -42,6 +45,11 @@ const join = (a: Box, b: Box): Box => ({
   bottom: Math.max(a.bottom, b.bottom),
 })
 
+const between = (a: Box): { x: number; y: number } => ({
+  x: (a.left + a.right) / 2,
+  y: (a.top + a.bottom) / 2,
+})
+
 /** All blows that are still to be heard, each as one. */
 const wordsIn = (book: Book, fold: number): Word[] => {
   const words: Word[] = []
@@ -49,7 +57,9 @@ const wordsIn = (book: Book, fold: number): Word[] => {
     if (boxes.length === 0) return
     const box = boxes.reduce(join)
     const last = words.at(-1)
-    if (last && last.to === at - 1) {
+    // What is thrown is written once for each piece of its way.
+    const isNear = last && Math.abs(between(last.box).x - between(box).x) < NEAR
+    if (last && last.to === at - 1 && isNear) {
       last.to = at
       last.box = join(last.box, box)
     } else words.push({ from: at, to: at, box, way, isHis: false })
@@ -60,11 +70,6 @@ const wordsIn = (book: Book, fold: number): Word[] => {
   }
   return words
 }
-
-const between = (a: Box): { x: number; y: number } => ({
-  x: (a.left + a.right) / 2,
-  y: (a.top + a.bottom) / 2,
-})
 
 /** A stroke of a broad pen, bent into the box that it hurts in. */
 const stroke = (
@@ -227,7 +232,7 @@ const paintLanding = (
   part: number,
   time: number,
 ) => {
-  const alpha = (0.35 + 0.5 * part) * (0.85 + 0.15 * Math.sin(time * 0.5))
+  const alpha = (0.5 + 0.45 * part) * (0.85 + 0.15 * Math.sin(time * 0.5))
   g.rect(x - SHOCK_REACH, y - 7, SHOCK_REACH * 2, 9).fill({
     color: DANGER,
     alpha,
@@ -239,7 +244,7 @@ const paintLanding = (
     .lineTo(x - half, y - tall + half - down)
     .arc(x, y - tall + half - down, half, Math.PI, 0)
     .lineTo(x + half, y - 10 - down)
-    .stroke({ color: DANGER, width: 4, alpha: alpha * 0.75 })
+    .stroke({ color: DANGER, width: 6, alpha })
 }
 
 /** What his attack is about to do, or does. */
@@ -310,8 +315,8 @@ export const createWords = (): Words => {
       if (!foe || foe.attack === "wake") return
       if (book.isMirrored) {
         for (let y = 70; y < 950; y += 34) {
-          const strength = 0.2 + 0.1 * Math.sin(y * 0.02 - run.step * 0.06)
-          g.rect(fold - 2, y, 4, 18).fill({ color: PALE, alpha: strength })
+          const strength = 0.42 + 0.16 * Math.sin(y * 0.02 - run.step * 0.06)
+          g.rect(fold - 3, y, 6, 18).fill({ color: PALE, alpha: strength })
         }
       }
       paintGhost(g, book, run, fold, alpha)

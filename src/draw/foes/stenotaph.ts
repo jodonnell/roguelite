@@ -150,7 +150,7 @@ const moss: Glass = [
   },
 ]
 /** And one flower came by itself. He hasn't noticed. */
-const daisy: Glass = [
+export const daisy: Glass = [
   {
     points: limb([0, 0, 2, -8, 0, -15], [2.6, 2.4, 2]),
     colors: ["#8cc05a"],
@@ -351,6 +351,8 @@ const mouths = {
     line([-7, -5, -7, 5], 3),
     line([7, -5, 7, 5], 3),
   ],
+  /** He has had to look up how it is done. */
+  glad: [line([-16, -4, -7, 4, 7, 4, 16, -4], 5.5)],
   round: [spot(ring(0, 1, 8, 10).slice(0, 24), "ink")],
 }
 const mouth = (strokes: readonly Stroke[]): Glass => [
@@ -432,6 +434,7 @@ export const stenotaph: FoeGlass = {
       looks: {
         idle: mouth(mouths.flat),
         "idle crack": mouth(mouths.grit),
+        "idle home": mouth(mouths.glad),
         windup: mouth(mouths.grit),
         strike: mouth(mouths.grit),
         rest: mouth(mouths.flat),
@@ -489,7 +492,7 @@ export const stenotaph: FoeGlass = {
       glass: quill,
     },
   },
-  // Nothing of him flies about: `lastPage.ts` shows what becomes of him.
+  // Nothing of him flies about: `furniture/lastPage.ts` shows what becomes of him.
   poses: {
     idle: { pose: READY, steps: 14 },
     // He leans over his work, and doesn't look up from it.
@@ -505,6 +508,11 @@ export const stenotaph: FoeGlass = {
         specs: { y: -3 },
       },
       steps: 9,
+    },
+    // He lets go of his pen, for the first time.
+    "idle home": {
+      pose: { ...arms([0.05, 0.15], [0.05, 0.1], UP), quill: { wide: -1 } },
+      steps: 14,
     },
     "windup stamp": {
       pose: {
