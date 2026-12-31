@@ -47,6 +47,40 @@ const sounds: Sounds = {
       tone(synth, { from: 110, to: 165, attack: 0.3, length: 0.8, loud: 0.1 })
     },
   },
+  deepBasin: {
+    takes: goesIn,
+    splashes(synth) {
+      noise(synth, { from: 900, to: 260, q: 0.7, length: 0.3, loud: 0.2 })
+      tone(synth, { from: 240, to: 520, after: 0.08, length: 0.16, loud: 0.12 })
+    },
+  },
+  oldCarp: {
+    // Each coin goes down with a bubble.
+    keeps(synth) {
+      tone(synth, { from: vary(330, 0.12), to: 700, length: 0.09, loud: 0.1 })
+      bell(synth, { pitch: vary(1500, 0.03), length: 0.25, loud: 0.05 })
+    },
+    full(synth) {
+      bell(synth, { pitch: pitchOf("D5"), length: 0.9, loud: 0.12 })
+      tone(synth, { from: 160, to: 90, length: 0.25, loud: 0.2 })
+    },
+    counts(synth) {
+      for (const i of [0, 1, 2, 3, 4]) {
+        const after = i * 0.13
+        noise(synth, { from: 2400, q: 2, after, length: 0.03, loud: 0.12 })
+      }
+    },
+    pays(synth) {
+      for (const [i, note] of (["D5", "A5", "D6"] as const).entries()) {
+        bell(synth, {
+          pitch: pitchOf(note),
+          after: i * 0.07,
+          length: 1,
+          loud: 0.13,
+        })
+      }
+    },
+  },
   sleepingStar: {
     wakes(synth, id) {
       const from = pitchOf(STARS[id % STARS.length])

@@ -80,9 +80,13 @@ import { fuse } from "./fuse"
 import { coldHearth } from "./coldHearth"
 import { sleepingStar } from "./sleepingStar"
 import { smokingChimney } from "./smokingChimney"
+import { deepBasin } from "./deepBasin"
+import { oldCarp } from "./oldCarp"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  oldCarp,
+  deepBasin,
   coldHearth,
   sleepingStar,
   smokingChimney,

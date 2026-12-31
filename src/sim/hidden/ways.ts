@@ -22,4 +22,11 @@ export const hiddenRooms: Readonly<Record<HiddenName, HiddenRoom>> = {
     aside: 2,
     over: 5,
   },
+  carpBank: {
+    sign: "A basin that is lit from below, and whose bubbles sink instead of rising.",
+    answer: "Dive into it: jump, and plunge down with a blow.",
+    way: "deepBasin",
+    aside: 2,
+    over: 4,
+  },
 }

@@ -4,9 +4,11 @@ import type { HiddenName } from "./names"
 export type Lore = {
   /** Those that one of them has been in. */
   seen: HiddenName[]
+  /** The gold that lies with the carp. */
+  deposit: number
 }
 
-export const createLore = (): Lore => ({ seen: [] })
+export const createLore = (): Lore => ({ seen: [], deposit: 0 })
 
 /** One that a run can add to, while the family keeps its own until that is over. */
 export const copyLore = (lore: Lore): Lore => ({

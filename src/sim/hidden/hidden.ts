@@ -18,6 +18,8 @@ export type Hidden = {
   ways: HiddenWay[]
   /** What the family knows. Without it, there are none. */
   lore: Lore | null
+  /** What the carp has kept from an heir before this one. */
+  owed: number
   /** The way that the hero goes in now, from where, and for how many steps. */
   going: { way: number; steps: number; x: number; y: number } | null
 }
@@ -25,6 +27,7 @@ export type Hidden = {
 export const createHidden = (lore: Lore | undefined): Hidden => ({
   ways: [],
   lore: lore ? copyLore(lore) : null,
+  owed: lore?.deposit ?? 0,
   going: null,
 })
 
