@@ -85,7 +85,11 @@ const listen = (piece: Piece, run: Run, crab: Foe) => {
  */
 export const echoBell: FurnitureKind = {
   boxes: (piece) => (piece.state === "leaves" ? [] : [boxOfEcho(piece)]),
-  asks: (piece) => (isAsking(piece) ? [boxOfEcho(piece)] : []),
+  // Without a crab it is a bell as any other, that likes to be rung.
+  asks: (piece, run) =>
+    piece.state !== "leaves" && (isAsking(piece) || !crabIn(run))
+      ? [boxOfEcho(piece)]
+      : [],
   struck(piece, run, direction) {
     piece.spin = -direction * BLOW_SPIN
     const crab = crabIn(run)
@@ -105,7 +109,9 @@ export const echoBell: FurnitureKind = {
       if (piece.y > GONE_AT) return
       const room = run.rooms[run.at]
       room.pieces = room.pieces.filter((one) => one !== piece)
-    } else if (!crab || crab.cracks > 1) {
+    } else if (!crab) {
+      if (piece.state !== "hangs") setState(piece, "hangs")
+    } else if (crab.cracks > 1) {
       setState(piece, "leaves")
       tell(run, piece, "leaves")
     } else listen(piece, run, crab)
