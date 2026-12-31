@@ -1,3 +1,4 @@
+import { candleEnd } from "./candleEnd"
 import { paperDart } from "./paperDart"
 import type { Spell } from "./spell"
 import { springCabbage } from "./springCabbage"
@@ -6,6 +7,7 @@ import { takeItBack } from "./takeItBack"
 
 /** Every spell that can be found. */
 export const spells = {
+  candleEnd,
   paperDart,
   springCabbage,
   stillLife,
