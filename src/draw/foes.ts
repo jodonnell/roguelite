@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -11,6 +12,8 @@ import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
+import { scrapPictures } from "./foes/breaks/breakUp"
+import { lastBlow } from "./foes/breaks/lastBlow"
 import { foeGlasses } from "./foes/index"
 import {
   ward as wardGlass,
@@ -110,13 +113,18 @@ const createFoeView = (foe: Foe) => {
       view.tint = part > 0 ? "#ffffff" : "#8c86dc"
       view.alpha = part > 0 ? 1 : 0.8
     },
-    shatter(direction: number, isFlashing: boolean) {
+    shatter(
+      direction: number,
+      isFlashing: boolean,
+      force: number,
+      crowd: number,
+    ) {
       warning.visible = false
       ward.visible = false
       // Those who still stand are seen before what is left of it.
       view.x = 0
       view.zIndex = -1
-      figure.shatter({ direction, isFlashing, kind, height })
+      figure.shatter({ direction, isFlashing, kind, height, force, crowd })
     },
     /** It has fallen, but still stands: `part` of that is over. */
     falter(part: number) {
@@ -155,12 +163,13 @@ type FoeView = ReturnType<typeof createFoeView>
 type Fallen = {
   foeView: FoeView
   direction: number
+  force: number
   /** In so many steps it falls apart. */
   stands: number
 }
 
 export const createFoesView = (flashes: Flashes): FoesView => {
-  preloadGlass([warningGlass, wardGlass])
+  preloadGlass([warningGlass, wardGlass, ...scrapPictures])
   for (const look of Object.values(foeGlasses)) {
     preloadGlass(picturesOf(look))
     preloadHalos(glowingOf(look))
@@ -223,19 +232,23 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       for (const [foe, foeView] of views) {
         if (foes.includes(foe) || comingTo(run).includes(foe)) continue
         views.delete(foe)
-        const fall = run.events.find(
+        const falls = run.events.filter(
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
+        const fall = falls.find(({ x }) => x === foe.x) ?? falls[0]
         if (isHere && fall?.type === "foeFell") {
           all.addChild(foeView.view)
           const { direction } = fall
+          const force = lastBlow(run.events, fall)
+          const crowd = fallen.length
           const isEnd =
             kindOf(foe.kind).isBoss &&
             isWon(run.rooms[run.at]) &&
             !isUnbroken(foe.kind)
-          fallen.push({ foeView, direction, stands: isEnd ? BOSS_STANDS : 0 })
+          const stands = isEnd ? BOSS_STANDS : 0
+          fallen.push({ foeView, direction, force, stands })
           if (isEnd) foeView.falter(0)
-          else foeView.shatter(direction, isFlashing())
+          else foeView.shatter(direction, isFlashing(), force, crowd)
         } else foeView.destroy()
       }
       if (!isHere) {
@@ -251,11 +264,12 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       }
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((one) => {
-          const { foeView, direction } = one
+          const { foeView, direction, force } = one
           if (isHere && one.stands > 0) {
             one.stands -= 1
             foeView.falter(1 - one.stands / BOSS_STANDS)
-            if (one.stands === 0) foeView.shatter(direction, isFlashing())
+            if (one.stands === 0)
+              foeView.shatter(direction, isFlashing(), force, 0)
             return true
           }
           if (isHere && foeView.scatter(grid)) return true
@@ -295,6 +309,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.draw(foe, alpha)
         foeView.turnOver(foe, alpha, uprightOf(run, foe))
         foeView.light(1)
+        foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id
         const layer = isOver ? over : all
         if (foeView.view.parent !== layer) layer.addChild(foeView.view)

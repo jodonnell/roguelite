@@ -7,4 +7,5 @@ export const THEME_COLORS: Readonly<Record<Theme, string>> = {
   thorns: "#ff9ad0",
   spells: "#c8a4ff",
   helpers: "#8ff0d8",
+  crowds: "#9ad4ff",
 }

@@ -1,4 +1,11 @@
-import { BITE_STEPS } from "@/src/sim/heroes/knacks/angler"
+import {
+  type AnglerKnack,
+  BITE_STEPS,
+  CARRY_STEPS,
+  isRocking,
+  KICK_STEPS,
+  rockAt,
+} from "@/src/sim/heroes/knacks/angler"
 import {
   along,
   alongLines,
@@ -84,6 +91,20 @@ const scooping: Change = {
   farLegX: -30,
   farLegTurn: 0.6,
 }
+/** The line is out, and the whole boat after it. */
+const cast: Change = {
+  ...stowed,
+  lean: 0.3,
+  bodyX: 14,
+  helmX: 6,
+  helmTurn: 0.12,
+  nearHandX: 62,
+  nearHandY: -92,
+  nearLegX: 38,
+  nearLegTurn: -0.35,
+  farLegX: -30,
+  farLegTurn: 0.7,
+}
 /** Down on the heels, with the line in the hand and no hurry at all. */
 const fishing = (time: number, near: number): Change => ({
   ...stowed,
@@ -97,6 +118,21 @@ const fishing = (time: number, near: number): Change => ({
   nearLegX: 28,
   nearLegTurn: -0.4,
   farLegX: -22,
+})
+/** On its heels, behind somebody who had not planned to pull a boat. */
+const skiing = (time: number): Change => ({
+  ...stowed,
+  lean: -0.3,
+  tall: 0.92,
+  bodyY: 8,
+  helmTurn: -0.16 + Math.sin(time * 0.7) * 0.04,
+  nearHandX: 62,
+  nearHandY: -92,
+  nearLegX: 40,
+  nearLegY: -3,
+  nearLegTurn: -0.7,
+  farLegX: 8,
+  farLegTurn: -0.5,
 })
 /** Down it goes, boat first. */
 const plunging: Change = {
@@ -128,15 +164,33 @@ const surfacing: Change = {
 }
 const SURFACED_STEPS = 9
 /** What somebody looks like who has a foe on the boat, and it kicks. */
-const loaded = (time: number): Change => ({
+const loaded = (time: number, unrest = 0): Change => ({
   ...stowed,
-  tall: 0.94,
+  tall: 0.94 - unrest * 0.05,
   bodyY: 5,
-  helmY: 7 + Math.sin(time * 0.55) * 1.5,
-  helmTurn: Math.sin(time * 0.38) * 0.07,
+  helmY: 7 + Math.sin(time * 0.55) * 1.5 + unrest * 4,
+  helmTurn: Math.sin(time * 0.38) * 0.07 + Math.sin(time * 0.9) * unrest * 0.24,
   nearHandX: 40,
   nearHandY: -128 + Math.sin(time * 0.55) * 2,
 })
+/** With nobody to hurry it, it rocks whoever is up there, from one foot to the other. */
+const rocking = (way: number): Change => ({
+  ...loaded(0),
+  lean: way * 0.05,
+  bodyX: way * 5,
+  helmX: way * 5,
+  helmTurn: way * 0.15,
+  nearLegY: -Math.max(0, -way) * 7,
+  farLegY: -Math.max(0, way) * 7,
+})
+/** How near one of them is to hopping off, from 0 to 1. */
+const unrestOn = ({ boat }: AnglerKnack) =>
+  Math.max(
+    0,
+    ...boat
+      .filter(({ look }) => look === "foe")
+      .map(({ steps }) => 1 - (CARRY_STEPS - steps) / KICK_STEPS),
+  )
 const thrown: Change = {
   ...stowed,
   lean: 0.34,
@@ -327,6 +381,8 @@ const moves: Partial<Moves> = {
         const near = Math.max(0, 1 - bite / BITE_STEPS)
         return aim("fish", 6, easeOut, fishing(time, near))
       }
+      if (phase === "hook") return aim("hook", 3, overshoot, cast)
+      if (phase === "reel") return aim("ski", 5, overshoot, skiing(time))
       return steps < 5
         ? aim("scoop", 3, easeOut, scooping)
         : aim("up with it", 5, overshoot, loaded(time))
@@ -338,9 +394,13 @@ const moves: Partial<Moves> = {
     }
     if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
     if (boat.length === 0) return null
+    const unrest = unrestOn(knack)
+    if (isRocking(knack, hero)) {
+      return aim("rock", 16, swingOver, rocking(rockAt(knack)))
+    }
     return isRunning
-      ? aim("lug", 7, swingOver, running(stride), loaded(time))
-      : aim("load", 7, swingOver, loaded(time))
+      ? aim("lug", 7, swingOver, running(stride), loaded(time, unrest))
+      : aim("load", 7, swingOver, loaded(time, unrest))
   },
 }
 

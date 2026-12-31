@@ -36,6 +36,13 @@ export const beekeeper: KnackSounds = {
   lost(synth) {
     swarm(synth, 340, 180, 0.2)
   },
+  // A flat hand, and it goes down in a spin.
+  swatted(synth) {
+    noise(synth, { from: 2200, to: 800, length: 0.05, loud: 0.3, q: 0.8 })
+    const from = vary(560, 0.08)
+    const spin = { after: 0.03, length: 0.26, loud: 0.13, cutoff: 1500 }
+    tone(synth, { type: "sawtooth", from, to: from * 0.35, ...spin })
+  },
   guard(synth) {
     swarm(synth, 420, 200, 0.22)
     tone(synth, { from: 210, to: 90, length: 0.16, loud: 0.35 })
@@ -63,6 +70,15 @@ export const beekeeper: KnackSounds = {
   carry(synth) {
     swarm(synth, 190, 330, 0.5)
     tone(synth, { from: 520, to: 1040, after: 0.05, length: 0.2, loud: 0.12 })
+  },
+  // They wax it to the roof, and let go.
+  hung(synth) {
+    swarm(synth, 320, 480, 0.2)
+  },
+  // The string breaks, and it is on its way.
+  snapped(synth) {
+    noise(synth, { from: 3000, to: 1200, length: 0.03, loud: 0.3 })
+    tone(synth, { from: 1500, to: 420, after: 0.02, length: 0.26, loud: 0.14 })
   },
   fling(synth) {
     noise(synth, { from: 900, to: 2600, length: 0.16, loud: 0.24 })

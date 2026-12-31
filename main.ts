@@ -1,10 +1,11 @@
 import "./style.css"
 import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { startPainting } from "./src/draw/pages/painter"
+import { createLostPad } from "./src/draw/lostPad"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
-import { growWords } from "./src/draw/words"
+import { growWords, sharpenWords } from "./src/draw/words"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
@@ -68,7 +69,8 @@ const startGame = async () => {
     },
     game.legacy.family.length > 0,
   )
-  stage.root.addChild(volumeView.view)
+  const lostPad = createLostPad(buttonReader.device)
+  stage.root.addChild(volumeView.view, lostPad.view)
   const sound = createSound(game, volume, menu, bindings)
 
   const goUnderTheBed = () => {
@@ -88,6 +90,8 @@ const startGame = async () => {
         screen.run.finds.offer !== null ||
         screen.run.folk.talk !== null
       const pressed = buttonReader.read(isOnPage)
+      // Not every browser says so when a gamepad goes.
+      if (buttonReader.isPadLost()) game.goAway()
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
@@ -117,8 +121,12 @@ const startGame = async () => {
       loop.advance()
       view.draw(game, loop.alpha())
       growWords(comfort.words)
+      const { resolution } = app.renderer
+      sharpenWords(resolution * Math.max(1, stage.root.scale.x))
       volumeView.draw(volume, game.screen)
       volumeView.view.visible &&= !menu.page
+      const seconds = Math.min(0.1, app.ticker.elapsedMS / 1000)
+      lostPad.draw(buttonReader.isPadLost(), game.screen, seconds)
     } catch (error) {
       reportError(error)
     }

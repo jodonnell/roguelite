@@ -19,6 +19,7 @@ import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { oval } from "./faces"
 import type { HeroGlass } from "./figure"
+import { sneezeNow } from "./sneeze"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
 import { easeOut, followThrough, overshoot } from "../pose"
@@ -382,6 +383,51 @@ const sunk: Change = {
   ...holdBoth(52, -112, 0.72),
 }
 
+/** When it begins to tickle, how often he draws his breath, and when it comes. */
+const TICKLES = 74
+const GASPS = 3
+const GASP_STEPS = 17
+const SNEEZES = TICKLES + GASPS * GASP_STEPS
+
+/** He leans on the stone and one foot taps, until he has to sneeze. */
+const leaningOn = (time: number): Change => {
+  const leaning: Change = {
+    lean: 0.07,
+    bodyY: 3 + Math.sin(time * 0.1) * 2.5,
+    helmTurn: Math.sin(time * 0.05) * 0.08,
+    ...hold(64, -104, 0.52),
+    nearLegX: 28,
+    nearLegTurn:
+      -0.18 - (time < TICKLES ? Math.max(0, Math.sin(time * 0.3)) * 0.28 : 0),
+    farLegX: -26,
+  }
+  if (time < TICKLES) return leaning
+  if (time < SNEEZES) {
+    // Each breath gets his head further back, and he swells.
+    const part = (time - TICKLES) / GASP_STEPS
+    const much = (Math.floor(part) + easeOut(part % 1)) / GASPS
+    return {
+      ...leaning,
+      lean: 0.07 - much * 0.17,
+      tall: 1 + much * 0.09,
+      bodyY: 0,
+      helmTurn: -much * 0.4,
+      helmY: -much * 5,
+    }
+  }
+  if (time === SNEEZES) sneezeNow()
+  const since = time - SNEEZES
+  const left = Math.max(0, 1 - since / 26)
+  return {
+    ...leaning,
+    lean: 0.07 + left * 0.22,
+    tall: 1 - left * 0.15,
+    bodyY: 3 + left * 9,
+    // Then he shakes the rest of it out of his beard.
+    helmTurn: left * 0.42 + Math.sin(since * 0.75) * (since < 40 ? 0.05 : 0),
+  }
+}
+
 const moves: Partial<Moves> = {
   knack: byKnack,
   idle,
@@ -505,16 +551,7 @@ const moves: Partial<Moves> = {
       ...holdBoth(38, -120 - up * 14, -1.5),
     }
   },
-  // He puts the stone down and leans on it, and one foot taps.
-  bored: (time) => ({
-    lean: 0.07,
-    bodyY: 3 + Math.sin(time * 0.1) * 2.5,
-    helmTurn: Math.sin(time * 0.05) * 0.08,
-    ...hold(64, -104, 0.52),
-    nearLegX: 28,
-    nearLegTurn: -0.18 - Math.max(0, Math.sin(time * 0.3)) * 0.28,
-    farLegX: -26,
-  }),
+  bored: leaningOn,
   boredSteps: 170,
 }
 

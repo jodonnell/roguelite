@@ -477,7 +477,59 @@ describe("throwing", () => {
   })
 })
 
+describe("a full boat", () => {
+  const full = () => {
+    const run = start()
+    fish(run, MOST_ON_BOAT)
+    return run
+  }
+
+  it("is turned with the button: what was on top goes to the bottom", () => {
+    const run = full()
+    const [bottom, middle, top] = boatOf(run)
+    const events = play(run, { spell: true }, 1)
+    expect(whatOf(events)).toContain("turn")
+    expect(boatOf(run)).toEqual([top, bottom, middle])
+    expect(run.hero.move).toBe("free")
+  })
+
+  it("so has whatever one wants on top, and throws that", () => {
+    for (const wanted of MOAT) {
+      const run = full()
+      for (let i = 0; boatOf(run).at(-1) !== wanted && i < 9; i += 1) {
+        play(run, { spell: true }, 1)
+        play(run, {}, 1)
+      }
+      play(run, { attack: true }, 1)
+      const [thrown] = knackOf(run).tosses
+      expect(thrown.look).toBe(wanted)
+    }
+  })
+})
+
 describe("the load", () => {
+  it("kicks before it wriggles off, and there is time to throw it", () => {
+    const run = start()
+    const foe = still(run, "candleback", 2)
+    scoop(run)
+    play(run, {}, 30)
+    const swayOf = (steps: number) => {
+      const places = Array.from({ length: steps }, () => {
+        play(run, {}, 1)
+        return foe.x - run.hero.x
+      })
+      return Math.max(...places) - Math.min(...places)
+    }
+    const calm = swayOf(60)
+    const events = playUntil(run, ({ events: now }) =>
+      whatOf(now).includes("kick"),
+    )
+    expect(whatOf(events)).not.toContain("slip")
+    expect(swayOf(20)).toBeGreaterThan(calm + 4)
+    expect(boatOf(run)).toEqual(["foe"])
+    expect(whatOf(toss(run))).toContain("throw")
+  })
+
   it("wriggles off after a while, if it is alive", () => {
     const run = start()
     still(run, "candleback", 2)

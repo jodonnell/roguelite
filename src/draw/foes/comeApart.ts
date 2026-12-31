@@ -1,4 +1,4 @@
-import type { Container, PointData } from "pixi.js"
+import { Container, Graphics, GraphicsContext, type PointData } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 
@@ -24,8 +24,18 @@ type Manner = Readonly<{
   bounce: number
   /** It swings from side to side by this much, as a leaf does. */
   sways?: number
-  /** It spreads on the floor, and is flat in the end. */
-  melts?: boolean
+  /** On the floor it gets so much wider, and so much flatter. */
+  melts?: Readonly<{ wide: number; tall: number }>
+  /** It doesn't fall over, however tall it is. */
+  stays?: boolean
+  /** It is round, and rolls on until it falls over. */
+  rolls?: boolean
+  /** It lies on its round side, and rocks for a while. */
+  rocks?: boolean
+  /** It turns over and over in the air, as a page does. */
+  flips?: boolean
+  /** It is nothing until it is on the floor, and spreads there. */
+  pools?: boolean
   lasts: number
 }>
 
@@ -56,7 +66,7 @@ const manners = {
     up: 8,
     carried: 5,
     spin: 0.05,
-    gravity: 0.17,
+    gravity: 0.2,
     drag: 0.94,
     bounce: 0,
     sways: 2.6,
@@ -70,7 +80,7 @@ const manners = {
     gravity: 0.42,
     drag: 0.93,
     bounce: 0,
-    melts: true,
+    melts: { wide: 0.45, tall: 0.72 },
     lasts: 66,
   },
   rises: {
@@ -105,8 +115,91 @@ const manners = {
     bounce: 0.74,
     lasts: 70,
   },
+  /** Wax: it hardly moves away, and is much wider than high in the end. */
+  runs: {
+    out: 0.01,
+    up: 0,
+    carried: 1.8,
+    spin: 0.004,
+    gravity: 0.5,
+    drag: 0.92,
+    bounce: 0,
+    melts: { wide: 0.5, tall: 0.86 },
+    stays: true,
+    lasts: 74,
+  },
+  drips: {
+    out: 0.06,
+    up: 7,
+    carried: 6,
+    spin: 0.03,
+    gravity: 0.7,
+    drag: 0.98,
+    bounce: 0,
+    melts: { wide: 0.9, tall: 0.65 },
+    stays: true,
+    lasts: 84,
+  },
+  pools: {
+    out: 0,
+    up: 0,
+    carried: 0,
+    spin: 0,
+    gravity: 1.6,
+    drag: 1,
+    bounce: 0,
+    pools: true,
+    lasts: 112,
+  },
+  rolls: {
+    out: 0.05,
+    up: 7,
+    carried: 7.5,
+    spin: 0.1,
+    gravity: 0.9,
+    drag: 0.99,
+    bounce: 0.5,
+    rolls: true,
+    lasts: 112,
+  },
+  /** Halves of something round. */
+  rocks: {
+    out: 0.14,
+    up: 3.5,
+    carried: 2.6,
+    spin: 0.05,
+    gravity: 0.95,
+    drag: 0.98,
+    bounce: 0.24,
+    rocks: true,
+    lasts: 104,
+  },
+  flutters: {
+    out: 0.13,
+    up: 7.5,
+    carried: 7,
+    spin: 0.04,
+    gravity: 0.23,
+    drag: 0.945,
+    bounce: 0,
+    sways: 2.8,
+    flips: true,
+    lasts: 116,
+  },
+  /** Nothing is in it any more that would hold it up. */
+  crumples: {
+    out: 0.02,
+    up: 3.5,
+    carried: 4.5,
+    spin: 0.02,
+    gravity: 0.6,
+    drag: 0.95,
+    bounce: 0,
+    melts: { wide: 0.22, tall: 0.55 },
+    lasts: 84,
+  },
 } satisfies Record<string, Manner>
-type MannerName = keyof typeof manners
+export type MannerName = keyof typeof manners
 
 type Parting = Readonly<{
   /** What most of its parts do. */
@@ -235,7 +328,18 @@ const mannerOf = ({ most, but = {} }: Parting, name: string): Manner => {
 }
 
 /** A part as it was when the foe fell. Its place is from the middle of the feet. */
-type Loose = Readonly<{ name: string; view: Container }>
+export type Loose = Readonly<{
+  name: string
+  view: Container
+  /** What it does, if not what `partings` says. */
+  manner?: MannerName
+  /** Its color, if it isn't painted in one. */
+  tint?: number
+  /** For so many steps it stays where it is. */
+  stands?: number
+  /** Nobody would take it for a foe, so it stays brighter. */
+  isBright?: boolean
+}>
 
 type Wreck = {
   readonly view: Container
@@ -244,6 +348,8 @@ type Wreck = {
   readonly corners: readonly PointData[]
   /** How it has to be turned to lie flat, and any half turn more. */
   readonly flat: number
+  /** It lies on its long side, or else on its end. */
+  readonly isWide: boolean
   readonly scaleX: number
   readonly scaleY: number
   readonly phase: number
@@ -254,7 +360,10 @@ type Wreck = {
   waits: number
   age: number
   life: number
-  /** Since when it lies on the floor, for what melts. */
+  readonly tint: number
+  /** How bright it is in the end. */
+  readonly dimmed: number
+  /** For how many steps it has been on the floor. */
   lain: number
 }
 
@@ -267,6 +376,7 @@ const SHRINKING_STEPS = 14
 /** Soon after it came off it is darker, so that it isn't taken for a foe. */
 const DIMMING_STEPS = 24
 const DIMMED = 0.62
+const BRIGHT = 0.86
 const MELTING_STEPS = 34
 /** For what is far down it doesn't wait forever. */
 const LONGEST_WAIT = 22
@@ -274,6 +384,37 @@ const LONGEST_WAIT = 22
 const SETTLING = 0.24
 /** What is slower than this lies still. */
 const STILL = 1.6
+/** What rolls keeps so much of its speed. */
+const ROLLING = 0.978
+/** Slower than this it falls over. */
+const TIPPING = 0.7
+const ROCKS_STEPS = 34
+const ROCKS_BY = 0.34
+const POOLING_STEPS = 26
+/** The hero's blow is worth this much to the pieces, at least and more. */
+const SOFT = 0.72
+const HARD = 1.15
+
+/** When most of it lies there, a light goes over it once, the way of the blow. */
+const LIGHT_FROM = 36
+const LIGHT_SPEED = 7
+const LIGHT_REACH = 74
+const LIGHT_COMES_FROM = 150
+const MOST_GLINTS = 6
+/** No two stars are closer than this. */
+const GLINTS_APART = 34
+const GLINT_STEPS = 15
+const GLINT = new GraphicsContext()
+  .poly([
+    0, -22, 2.6, -2.6, 22, 0, 2.6, 2.6, 0, 22, -2.6, 2.6, -22, 0, -2.6, -2.6,
+  ])
+  .fill("#fffbe8")
+
+const shaded = (tint: number, dim: number) =>
+  [16, 8, 0].reduce(
+    (sum, by) => sum | (Math.round(((tint >> by) & 255) * dim) << by),
+    0,
+  )
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const around = (value: number) => value * chance(0.6, 1.4)
@@ -298,12 +439,15 @@ export const comeApart = (
     direction,
     scatters = 1,
     height,
+    force = 0.25,
   }: Readonly<{
     kind?: FoeName
     direction: number
     /** They lie about for so many times as long. */
     scatters?: number
     height: number
+    /** How hard the last blow was, from 0 to 1. */
+    force?: number
   }>,
 ): Remains => {
   const parting = kind ? partings[kind] : PLAIN
@@ -312,15 +456,22 @@ export const comeApart = (
     .map(({ view: { y } }, i) => ({ i, y }))
     .toSorted((a, b) => (isFromBelow ? b.y - a.y : a.y - b.y))
     .map(({ i }) => i)
-  const wrecks = parts.map(({ name, view: part }, i): Wreck => {
-    const manner = mannerOf(parting, name)
+  const thrown = SOFT + force * HARD
+  const wrecks = parts.map((loose, i): Wreck => {
+    const { name, view: part, tint = 0xffffff, stands = 0 } = loose
+    const manner = loose.manner
+      ? (manners[loose.manner] as Manner)
+      : mannerOf(parting, name)
     const { x, y, width, height: high } = part.getLocalBounds()
     const { a, b } = part.localTransform
     const { x: scaleX, y: scaleY } = part.scale
-    const isWide = width * Math.abs(scaleX) >= high * Math.abs(scaleY)
+    const isWide =
+      manner.stays || width * Math.abs(scaleX) >= high * Math.abs(scaleY)
     // As it may be mirrored, its own turn isn't all that turns it.
     const turned = Math.atan2(b, a) - part.rotation
-    const waits = Math.min(LONGEST_WAIT, order.indexOf(i) * apart)
+    const waits =
+      stands +
+      (loose.manner ? 0 : Math.min(LONGEST_WAIT, order.indexOf(i) * apart))
     const above = part.y + height / 2
     return {
       view: part,
@@ -329,19 +480,27 @@ export const comeApart = (
         [y, y + high].map((cornerY) => ({ x: cornerX, y: cornerY })),
       ),
       flat: (isWide ? 0 : Math.PI / 2) - turned,
+      isWide,
       scaleX,
       scaleY,
       phase: chance(0, 6),
-      vx: part.x * manner.out + direction * around(manner.carried),
-      vy: above * manner.out - around(manner.up),
+      vx:
+        part.x * manner.out * thrown +
+        direction * around(manner.carried) * thrown,
+      vy: above * manner.out - around(manner.up) * (0.85 + force * 0.45),
       spin: chance(-1, 1) * manner.spin + direction * manner.spin * 0.4,
       waits,
       age: 0,
       life: Math.round(manner.lasts * chance(0.8, 1.15) * scatters),
+      tint,
+      dimmed: loose.isBright ? BRIGHT : DIMMED,
       lain: 0,
     }
   })
-  for (const { view: part } of wrecks) view.addChild(part)
+  for (const { view: part, manner } of wrecks) {
+    view.addChild(part)
+    if (manner.pools) part.visible = false
+  }
 
   /** How far under its 0, 0 it reaches, as it is turned now. */
   const lowOf = ({ view: part, corners }: Wreck) => {
@@ -353,7 +512,7 @@ export const comeApart = (
   const move = (wreck: Wreck, grid: Grid) => {
     const { view: part, manner } = wreck
     const { position } = part
-    const { sways = 0, melts, drag, bounce, gravity } = manner
+    const { sways = 0, melts, rolls, rocks, drag, bounce, gravity } = manner
     wreck.vx *= drag
     wreck.vy = wreck.vy * drag + gravity
     let turn = wreck.spin
@@ -371,9 +530,19 @@ export const comeApart = (
         view.x + position.x,
         view.y + position.y + lowOf(wreck) + wreck.vy,
       )
+    // A wall throws it back.
+    const low = lowOf(wreck)
+    const ahead = view.x + position.x + wreck.vx + Math.sign(wreck.vx) * 8
+    if (
+      gravity > 0 &&
+      isStoneAt(grid, ahead, view.y + position.y + Math.min(low, 0) - 14)
+    ) {
+      wreck.vx *= -0.45
+      aside = 0
+    }
     if (isDown) {
       wreck.vy *= -bounce
-      wreck.vx *= 0.62
+      wreck.vx *= rolls ? ROLLING : 0.62
       wreck.spin *= -0.5
       const isStill = Math.abs(wreck.vy) < STILL
       if (isStill) {
@@ -381,34 +550,103 @@ export const comeApart = (
         aside = 0
         wreck.lain += 1
         turn = toFlat(part.rotation, wreck.flat) * SETTLING
+        if (rolls && Math.abs(wreck.vx) > TIPPING) turn = wreck.vx / low
+        else if (rolls) wreck.vx = 0
+        if (rocks) {
+          const left = Math.max(0, 1 - wreck.lain / ROCKS_STEPS)
+          turn += Math.cos(wreck.lain * 0.42) * ROCKS_BY * 0.42 * left ** 1.5
+        }
       } else turn = wreck.spin
-      if (melts) wreck.vx = 0
+      if (melts) wreck.vx *= 0.5
     }
     position.set(position.x + wreck.vx + aside, position.y + wreck.vy)
     part.rotation += turn
   }
 
   const show = (wreck: Wreck) => {
-    const { view: part, manner, age, life, scaleX, scaleY } = wreck
-    const lain = manner.melts ? wreck.lain : 0
+    const {
+      view: part,
+      manner,
+      age,
+      life,
+      scaleX,
+      scaleY,
+      tint,
+      dimmed,
+      isWide,
+    } = wreck
+    const { melts, flips, pools } = manner
     const left = Math.max(0, Math.min(1, (life - age) / SHRINKING_STEPS))
-    const melted = Math.min(1, lain / MELTING_STEPS)
-    const isMelting = lain > 0 && left > 0
-    const wide = isMelting ? 1 + melted * 0.45 : 1
-    const tall = isMelting ? 1 - melted * 0.72 : 1
-    part.scale.set(scaleX * left * wide, scaleY * left * tall)
-    part.visible = left > 0
+    // What is over is left there without a size: to hide each by itself has all of the
+    // picture built anew.
+    part.visible = true
+    if (pools) {
+      const spread = 1 - (1 - Math.min(1, wreck.lain / POOLING_STEPS)) ** 3
+      part.scale.set(scaleX * spread * left ** 0.5, scaleY * spread * left)
+    } else {
+      const melted = left > 0 ? Math.min(1, wreck.lain / MELTING_STEPS) : 0
+      const wide = melts ? 1 + melted * melts.wide : 1
+      const tall = melts ? 1 - melted * melts.tall : 1
+      // It is thin, and seen from its edge now and then.
+      const isTurning = flips && wreck.lain === 0
+      const flip = isTurning ? Math.cos(wreck.phase + age * 0.17) : 1
+      const across = Math.sign(flip) * Math.max(0.16, Math.abs(flip))
+      // What lies on its side gets flatter across.
+      const [x, y] = isWide ? [wide, tall] : [tall, wide]
+      part.scale.set(scaleX * left * x, scaleY * left * y * across)
+    }
     if (manner.gravity < 0) {
       // Nobody takes that for a foe: it is thin air soon.
       part.alpha = left ** 0.5
+      part.tint = tint
       return
     }
-    const dim = 1 - (1 - DIMMED) * Math.min(1, age / DIMMING_STEPS)
-    part.tint = Math.round(255 * dim) * 0x10101
+    const dim = 1 - (1 - dimmed) * Math.min(1, age / DIMMING_STEPS)
+    const off = Math.abs(part.x - crest) / LIGHT_REACH
+    const lit = time > LIGHT_FROM ? Math.max(0, 1 - off) : 0
+    part.tint = shaded(tint, dim + (1 - dim) * lit)
+  }
+
+  let time = 0
+  /** Where the light is that goes over them. */
+  let crest = 0
+  const glints: { view: Graphics; age: number }[] = []
+  const stars = wrecks.slice(0, MOST_GLINTS).map(() => {
+    const star = view.addChild(new Graphics(GLINT))
+    star.scale.set(0)
+    return star
+  })
+  const lit = new Set<Wreck>()
+
+  /** What lies there catches it, a few of them with a star. */
+  const shine = () => {
+    time += 1
+    const way = direction || 1
+    crest = way * ((time - LIGHT_FROM) * LIGHT_SPEED - LIGHT_COMES_FROM)
+    for (const wreck of wrecks) {
+      if (time < LIGHT_FROM || stars.length === 0) break
+      const { view: part, lain, age, life } = wreck
+      if (lain === 0 || life - age < GLINT_STEPS || lit.has(wreck)) continue
+      if (Math.abs(part.x - crest) > LIGHT_SPEED) continue
+      if (glints.some(({ view: { x } }) => Math.abs(x - part.x) < GLINTS_APART))
+        continue
+      const star = stars.pop()
+      if (!star) break
+      lit.add(wreck)
+      star.position.set(part.x, part.y - 6)
+      glints.push({ view: star, age: 0 })
+    }
+    for (const glint of glints) {
+      glint.age += 1
+      const part = Math.min(1, glint.age / GLINT_STEPS)
+      glint.view.scale.set(Math.sin(part * Math.PI))
+      glint.view.rotation = part * 0.5
+    }
   }
 
   return {
     step(grid) {
+      shine()
       for (const wreck of wrecks) {
         if (wreck.waits > 0) {
           wreck.waits -= 1
@@ -421,7 +659,9 @@ export const comeApart = (
         move(wreck, grid)
         show(wreck)
       }
-      return wrecks.some(({ age, life }) => age <= life)
+      const isLeft = wrecks.some(({ age, life }) => age <= life)
+      if (!isLeft) for (const { view: part } of wrecks) part.visible = false
+      return isLeft
     },
   }
 }

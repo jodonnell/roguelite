@@ -39,7 +39,7 @@ export const foxglove: HeroKind = {
   },
   weapon: {
     name: "Lantern Staff",
-    blurb: "It throws light as far as she can plant. Up close it is a stick.",
+    blurb: "Its light fades as it flies. A flower lights it anew.",
   },
   hand: { strength: 0.7, tempo: 0.9, arm: 1 },
 }

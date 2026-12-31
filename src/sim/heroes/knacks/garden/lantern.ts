@@ -46,6 +46,16 @@ const isCrowded = (run: Run): boolean => {
   )
 }
 
+/** What a light takes as it is lit, before it grows or fades. */
+export const strengthOfLight = (run: Run, isFull: boolean, part: number) => {
+  const { small, most, full } = POWER
+  const power = isFull ? full : small + (most - small) * part
+  // Not of the push, which is the blow that she is at. And who waits for a large
+  // light has waited for that alone.
+  const hero = { ...run.hero, blow: null, charge: 0 }
+  return powerOf({ ...run, hero }) * power
+}
+
 /** Lets a light out of the lantern, unless somebody stands right before it. */
 export const castLight = (run: Run, { way, isFull, part }: Light) => {
   const { hero, stats, events } = run
@@ -62,8 +72,6 @@ export const castLight = (run: Run, { way, isFull, part }: Light) => {
     tell("push", isFull ? 0.2 : 0)
     return
   }
-  const { small, most, full } = POWER
-  const power = isFull ? full : small + (most - small) * part
   const { grid } = run.rooms[run.at]
   const from = isStoneAt(grid, lantern.x, lantern.y) ? heart : lantern
   state.bolts.push(
@@ -73,10 +81,7 @@ export const castLight = (run: Run, { way, isFull, part }: Light) => {
       way,
       // Her light is her own, whatever she holds.
       reach: ownStats(run).reach,
-      // Not of the push, which is the blow that she is at. And who waits for a large
-      // light has waited for that alone.
-      damage:
-        powerOf({ ...run, hero: { ...hero, blow: null, charge: 0 } }) * power,
+      damage: strengthOfLight(run, isFull, part),
       isFull,
       effort: effortOfBlow(run),
       helpings: stats.helpings,
