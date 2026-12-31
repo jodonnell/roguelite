@@ -132,4 +132,14 @@ describe("the great record", () => {
     expect(blows.length).toBeGreaterThan(0)
     for (const box of blows) expect(overlaps(box, boxOf(run.hero))).toBe(true)
   })
+
+  it("is heard shortly before each blow that it reads out", () => {
+    const run = inHall()
+    play(run, { attack: true }, 1)
+    const warns = play(run, {}, ECHO_STEPS - 10).filter(
+      (event) => event.type === "furniture" && event.what === "warns",
+    )
+    expect(warns).toHaveLength(1)
+    expect(bookIn(run)?.read?.blows ?? []).toEqual([])
+  })
 })

@@ -15,13 +15,24 @@ import {
 } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
-import type { FurnitureKind } from "./piece"
+import { type FurnitureKind, tell } from "./piece"
 
 /** What a blow of its own echo takes from the hero, and what his does. */
-const ECHO_DAMAGE = 13
-const HIS_DAMAGE = 22
+const ECHO_DAMAGE = 11
+const HIS_DAMAGE = 18
 /** His own word takes so much more from him. */
 const OWN_WORD = 1.7
+
+/** A blow is heard to come this long before it does. */
+const WARNS_STEPS = 20
+
+/** Whether a blow begins so many steps from now. */
+const beginsIn = ({ lines }: Book, steps: number) => {
+  const [before, now] = [steps - 1, steps].map(
+    (at) => lines[lines.length - ECHO_STEPS + at - 1]?.blows.length ?? 0,
+  )
+  return now > 0 && before === 0
+}
 
 const clerkIn = ({ rooms, at }: Run) =>
   rooms[at].foes.find(({ kind }) => kind === "stenotaph")
@@ -76,6 +87,7 @@ export const greatRecord: FurnitureKind = {
     }
     const lines = [...book.lines, line].slice(-ECHO_STEPS)
     piece.book = { ...book, lines, struck: [], read }
+    if (beginsIn(piece.book, WARNS_STEPS)) tell(run, piece, "warns")
     if (read) readOut(run, piece.book, read)
   },
 }
