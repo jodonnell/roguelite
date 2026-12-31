@@ -464,6 +464,7 @@ export const playDuet = (foe: Foe, run: Run, player: Player) => {
     foe.isAlone = true
     if (foe.attack) mourn(foe, run)
   }
+  foe.brings = other ? ideaOf(run) : null
   if (!foe.attack) foe.attack = "entrance"
   if (foe.mood === "idle") {
     moveOn(foe, run, player, other)

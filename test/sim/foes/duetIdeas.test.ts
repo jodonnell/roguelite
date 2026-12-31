@@ -186,6 +186,15 @@ describe("the umbrella", () => {
     }
   })
 
+  it("isn't shared with her: she stands well away from it", () => {
+    const { run, bellows, pipe } = beginIdea("umbrella", { her: MIDDLE + 60 })
+    placeHero(run, 8 * CELL)
+    playUntil(run, () => stateOf(bellows) === "strike umbrella")
+    watch(run, 60)
+    const apart = Math.abs(bellows.x - pipe.x)
+    expect(apart).toBeGreaterThan(UMBRELLA.half + pipe.width)
+  })
+
   it("leaves no dry place anywhere else", () => {
     for (let x = 3 * CELL; x < 30 * CELL; x += 2.7 * CELL) {
       const { run, bellows } = beginIdea("umbrella")

@@ -204,6 +204,7 @@ export const createView = (
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    { view: foes.before },
     {
       view: worn.before,
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),

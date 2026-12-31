@@ -17,7 +17,9 @@ export const UMBRELLA = { half: 190, rim: 196, tip: 292 }
 const WINDUP_STEPS = 50
 /** He is never farther from the hero than this as he opens it: everybody gets there. */
 const NEAR = 540
-const HURRIES = 9
+/** And she is so far away from him. */
+const ASIDE = 390
+const HURRIES = 11
 const PATIENCE = 130
 /** He strolls off under it, and turns before the walls. */
 const STROLL = 3.2
@@ -59,13 +61,19 @@ const meet = (foe: Foe, run: Run): boolean => {
   settle(foe)
   foe.vx = 0
   const him = foe.kind === "huffkin" ? foe : other
-  const isNear =
-    other.mood === "windup" ||
-    Math.abs(him.x - run.hero.x) < NEAR ||
-    him.moodSteps > PATIENCE
+  const her = foe === him ? other : foe
+  const isNear = Math.abs(him.x - run.hero.x) < NEAR
+  const isAside = Math.abs(him.x - her.x) > ASIDE
   if (foe === him && !isNear) goTo(foe, run.hero.x, HURRIES)
-  if (isNear) foe.vx = 0
-  return isNear && foe.isGrounded
+  // She goes to where there is more room, and leaves him to it.
+  if (foe === her && !isAside) {
+    const way = him.x < (SCREEN_COLUMNS * CELL) / 2 ? 1 : -1
+    goTo(foe, him.x + way * (ASIDE + CELL), HURRIES)
+  }
+  const isReady =
+    other.mood === "windup" || (isNear && isAside) || foe.moodSteps > PATIENCE
+  if (isReady) foe.vx = 0
+  return isReady && foe.isGrounded
 }
 
 const shower = (run: Run, waits: number) => {
@@ -118,8 +126,9 @@ const HIS_UMBRELLA: Turn = {
   approach: meet,
   windup(foe, run) {
     settle(foe)
-    // He would rather be alone under it.
-    if (foe.moodSteps === 1) foe.facing = run.hero.x > foe.x ? -1 : 1
+    // He would rather be alone under it, and most of all without her.
+    const other = otherOf(foe, run)
+    if (foe.moodSteps === 1 && other) foe.facing = other.x > foe.x ? -1 : 1
   },
   strike(foe, run) {
     settle(foe)

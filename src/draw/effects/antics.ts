@@ -119,6 +119,26 @@ const antics: Readonly<
       say("oh", { x: at.x, y: at.y - 220 }, { color: "#e8ecff", size: 0.8 })
     },
   },
+  huffkin: {
+    // The rope, along the whole floor under the hero.
+    slaps(at, { dust, shakeBy }) {
+      for (const aside of [-420, -140, 140, 420]) {
+        dust(
+          { x: at.x + aside, y: at.y },
+          { count: 3, speed: 5, size: 22, vy: -2 },
+        )
+      }
+      shakeBy(3)
+    },
+    tangled(at, { ring, say }) {
+      ring(at, 120, GOLD, 14)
+      say("Oh dear.", { x: at.x, y: at.y - 130 }, { color: "#e8b0f0" })
+    },
+    pings(at, { ring, burst }) {
+      ring(at, 26, SHOT_COLORS.quaver, 8)
+      burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
+    },
+  },
   leaflet: {
     kindled(at, { ring, burst, glow, say }) {
       ring(at, 70, FIRE, 12)

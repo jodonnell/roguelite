@@ -295,6 +295,51 @@ const bossesFilms = Object.fromEntries(
   ]),
 )
 
+/** What Huffkin and Dame Treble have thought of, and somebody who knows the answer. */
+const ideaFilms = Object.fromEntries(
+  (["rope", "umbrella"] as const).map((idea) => [
+    `idea-${idea}`,
+    () =>
+      inRoom({
+        room: "organLoft",
+        ...OF_BOSS,
+        column: 9,
+        skips: 20,
+        steps: 560,
+        stage(run) {
+          run.idea = idea
+          run.heir = { ...run.heir, quirk: "storyteller" }
+          Object.assign(run.castle, { boss: run.at })
+        },
+        after(_, run) {
+          for (const foe of run.rooms[run.at].foes) {
+            // They come to it at once.
+            foe.turns = Math.max(foe.turns, 1)
+          }
+        },
+        press(_, run) {
+          const { foes: both } = run.rooms[run.at]
+          const him = both.find(({ kind }) => kind === "huffkin")
+          if (!him) return {}
+          const away = him.x - run.hero.x
+          const left = him.aimY - (him.moodSteps % (him.aimY || 1))
+          if (him.attack === "rope" && him.mood === "strike") {
+            return { jump: left < 14 && left > 4 }
+          }
+          const isOpen = him.mood === "rest"
+          const isWanted = him.attack === "umbrella" || isOpen
+          const near = isOpen ? 150 : 50
+          const isFar = isWanted && Math.abs(away) > near
+          return {
+            left: isFar && away < 0,
+            right: isFar && away > 0,
+            attack: isOpen && !isFar && run.step % 24 < 3,
+          }
+        },
+      }),
+  ]),
+)
+
 /** Somebody comes to the great door of a lord, waits a little, and goes in. */
 const atLordDoor = (
   hall: RoomName,
@@ -404,6 +449,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       steps: 170,
     }),
   ...bossesFilms,
+  ...ideaFilms,
   hurt: () =>
     inRoom({
       stage(run) {
