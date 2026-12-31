@@ -2,6 +2,19 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 4, at b91dbe79
+
+**First version: the films of the bosses and of three heroes are still being looked at.** Nearly everything is new since round 3.
+
+**How it is now.** The rooms have become places: the pop-up book, the sleeping dog, the dry dock. The first castle teaches without a word.
+But each good thing was added on top of all the others, and nothing was taken away. From the fifth heir on, each castle holds everything there is.
+The game now needs less more than it needs more.
+
+![Where is the miller?](../shots/critic/where-is-the-miller.jpg)
+A miller late in a family, with six finds that I gave him. He is in the heap on the right.
+
+![What comes between two runs, after a win](../shots/critic/eight-pages.jpg)
+
 ## Round 3, at 39ac8ccf
 
 A short round, for the knacks of the heroes and the painted characters. The quirks came in while I wrote, and wait for the next one.
