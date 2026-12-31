@@ -57,6 +57,7 @@ import {
   thinkOn,
 } from "./mind"
 import { recordFor, strikeAt } from "./record"
+import { nobodyIn } from "@/src/sim/foes/nobodyMind"
 import { lampToStrike, STRIKES_LAMP } from "./lamp"
 import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
@@ -332,7 +333,9 @@ export const createBot = (
   const roomNow = () => run.rooms[run.at]
   const isQuiet = () => roomNow().foes.length === 0
   const isBossRoom = () =>
-    run.at === run.castle.boss || run.at === run.castle.lodger
+    run.at === run.castle.boss ||
+    run.at === run.castle.lodger ||
+    !!nobodyIn(run)
   const isShutIn = () => roomNow().siege?.state === "shut"
 
   const comeIn = () => {

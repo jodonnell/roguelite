@@ -35,7 +35,7 @@ type Phase = Readonly<{
   slaps: number
 }>
 
-const HEALTH = 2300
+const HEALTH = 1600
 /** So long nothing is to be seen but his eyes, if nobody comes near. */
 export const WAKE_STEPS = 190
 const SKIPS_AFTER = 260
@@ -358,7 +358,7 @@ export const nobody: FoeKind = {
   height: 330,
   health: HEALTH,
   weight: 100,
-  touch: 27,
+  touch: 19,
   gold: 300,
   isBoss: true,
   isSecret: true,
