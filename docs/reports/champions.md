@@ -50,7 +50,8 @@ a second where foes will arrive, never near the hero if there is another place. 
 
 ## Measured, with the bot
 
-- **Waves against the same room without them** (90 rooms, the expert bot): 21 seconds instead of 11, and 25 health lost instead of 18.
+- **Waves against the same room without them** (90 rooms, the expert bot, before pairs were made to come more often): 21 seconds
+  instead of 11, and 25 health lost instead of 18.
 - **Pairs** (the decent bot): one in about three rooms with two foes or more. Most are broken up by a blow before they strike.
 
 ## What is weak
