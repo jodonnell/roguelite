@@ -7,12 +7,13 @@ import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { type Idea, ideas } from "@/src/sim/foes/hundredwightAgain"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { himIn, setHeft } from "@/src/sim/foes/hundredwightHeft"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
-import type { RoomName } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
@@ -400,11 +401,13 @@ const againFilm = (idea: Idea): Scene =>
       const him = himIn(run)
       if (at > 0 || !him) return
       setHeft(him, { idea })
+      // Whoever walks in on him is walled in with him.
+      run.rooms[run.at].grid = gridWith(readPicture(rooms.weighHouse), [])
       // One that naps would sleep through it.
       run.heir = { ...run.heir, quirk: "storyteller" }
     },
-    press(at, { hero, rooms, at: room, shots }) {
-      const [him] = rooms[room].foes
+    press(at, { hero, rooms: all, at: room, shots }) {
+      const [him] = all[room].foes
       if (!him || at < 150) return {}
       const rolling = shots.find(
         ({ look, x, vx, isFriendly }) =>
