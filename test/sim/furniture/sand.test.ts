@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { RISE, RUN_STEPS, UPPER_HIGH } from "@/src/sim/furniture/sand"
-import { play } from "../play"
+import { CELL } from "@/src/sim/grid"
+import { createRoom } from "@/src/sim/room"
+import { eggTimer } from "@/src/sim/rooms/eggTimer"
+import { readPicture } from "@/src/sim/rooms/template"
+import { play, playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const timer = () => roomWith("sand", { 8: "1", 15: "o" }, 18)
@@ -47,5 +51,18 @@ describe("the sand", () => {
     play(run, {}, RUN_STEPS + 10)
     expect(jar.y).toBeCloseTo(ledgeOf(run, 1).y)
     expect(pieceOf(run).state).toBe("done")
+  })
+
+  it("leaves a hero room to walk, all over the Egg Timer", () => {
+    const run = runIn(eggTimer.picture)
+    const room = createRoom(readPicture(eggTimer), [], 0, eggTimer.furniture)
+    run.rooms[run.at] = { ...room, foes: [] }
+    pieceOf(run).state = "done"
+    const { left, right, y } = ledgeOf(run, 1)
+    const { hero } = run
+    Object.assign(hero, { x: left + hero.width / 2, y })
+    playUntil(run, () => hero.x > right - CELL, { right: true })
+    playUntil(run, () => hero.x < left + CELL, { left: true })
+    expect(hero.y).toBe(y)
   })
 })
