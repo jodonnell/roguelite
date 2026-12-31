@@ -26,7 +26,7 @@ const isGlass = (value: unknown): value is Glass =>
 const DEEPEST = 6
 
 /** Every piece of glass that is told of, once, by where it is found first. */
-const allGlass = (): Named[] => {
+export const allGlass = (): Named[] => {
   const seen = new Set<unknown>()
   const found: Named[] = []
   const look = (value: unknown, name: string, deep: number) => {

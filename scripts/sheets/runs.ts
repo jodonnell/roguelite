@@ -56,8 +56,11 @@ export const runInRoom = (
   )
   room.isVisited = true
   const { castle, rooms: built } = run
-  const place = { column: seed, row: 0, exits: [], away: 0, template: name }
-  const last = { ...castle.rooms[castle.boss], exits: [] }
+  // Each of them leads to the other room there is.
+  const exits = plan.doors.map((door) => ({ door, to: 1, by: door }))
+  const place = { column: seed, row: 0, exits, away: 0, template: name }
+  const { exits: ways, ...boss } = castle.rooms[castle.boss]
+  const last = { ...boss, exits: ways.map((way) => ({ ...way, to: 0 })) }
   Object.assign(run, {
     at: 0,
     rooms: [room, built[castle.boss]],

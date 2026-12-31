@@ -3,6 +3,7 @@ import { createCamera } from "@/src/draw/camera"
 import type { Stage } from "@/src/draw/stage"
 import { createView } from "@/src/draw/view"
 import { allFurniture } from "@/src/sim/furniture"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { cellAt, CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -11,19 +12,19 @@ import { NO_INPUT } from "@/src/sim/input"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { traps } from "@/src/sim/traps"
-import { nextFrame, type Wanted } from "./glass"
+import { allGlass, nextFrame, paintAll, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
 import { createPaper, cutOut, type Paper } from "./paper"
 import { runInRoom } from "./runs"
 
 const SMALL = 0.2
+/** Glass that is painted before a room is shown, as that takes long. */
+const STANDS_THERE = /^(furniture|traps|things|laundry|hangings)\b/
 /** What is played with is shown as large as figures are. */
 const CLOSE = 0.6
 const MARGIN = 70
 /** For so many steps the camera is on its way, or light runs through a room. */
 const WAY_STEPS = 130
-/** As in `camera.ts`. */
-const LOOK_AHEAD = 170
 const FLOOR_AT = 0.66
 const APPEAR_STEPS = 30
 const STILL_MS = 1200
@@ -54,13 +55,26 @@ const placeIn = ({ rooms: [{ grid }] }: Run, { column, row }: Screen) => {
   return best
 }
 
-/** From here the camera shows one screen and nothing of the others. */
-const middleOf = ({ column, row }: Screen) => ({
-  x: (column + 0.5) * SCREEN_WIDTH - LOOK_AHEAD,
-  y: (row + FLOOR_AT) * SCREEN_HEIGHT,
-})
+/**
+ * Where the hero goes, and which way it looks, for the camera to show all of a
+ * screen: to its middle, from where most is seen, and then to its corners.
+ */
+const PLACES = [
+  { across: 0.5, down: 0.6, facing: 1 },
+  { across: 0.01, down: 0.01, facing: -1 },
+  { across: 0.99, down: 0.01, facing: 1 },
+  { across: 0.01, down: 0.99, facing: -1 },
+  { across: 0.99, down: 0.99, facing: 1 },
+]
+const placesIn = ({ column, row }: Screen) =>
+  PLACES.map(({ across, down, facing }) => ({
+    x: (column + across) * SCREEN_WIDTH,
+    y: (row + down) * SCREEN_HEIGHT,
+    facing,
+  }))
 
-const putHero = ({ hero }: Run, { x, y }: { x: number; y: number }) =>
+type Place = Readonly<{ x: number; y: number; facing?: number }>
+const putHero = ({ hero }: Run, { x, y, facing = 1 }: Place) =>
   Object.assign(hero, {
     x,
     y,
@@ -68,7 +82,7 @@ const putHero = ({ hero }: Run, { x, y }: { x: number; y: number }) =>
     wasY: y,
     vx: 0,
     vy: 0,
-    facing: 1,
+    facing,
     isGrounded: true,
   })
 
@@ -91,9 +105,8 @@ export const layRooms = async (
   const { app, root } = stage
   const view = createView(stage, createHands())
   // What is shown at the edge of the screen has nothing to do with the room.
-  const [, world, pages] = root.children
-  world.children[3].renderable = false
-  pages.renderable = false
+  const [, ofRun, pages] = root.children
+  for (const one of [...ofRun.children.slice(1), pages]) one.renderable = false
   const isLeft = new Set([
     ...Object.keys(allFurniture()),
     ...Object.keys(traps),
@@ -109,6 +122,14 @@ export const layRooms = async (
       isWanted,
     )
   })
+  if (names.length > 0) {
+    await paintAll(
+      stage,
+      allGlass()
+        .filter(({ name }) => STANDS_THERE.test(name))
+        .map(({ glass }) => glass),
+    )
+  }
   for (const [number, name] of names.entries()) {
     if (!isMine(number)) continue
     const all = Object.keys(heroes) as HeroName[]
@@ -136,21 +157,33 @@ export const layRooms = async (
         view.step(game.screen)
       }
     }
+    performance.clearMarks("room painted")
     const isPainted = () => {
       view.draw(game, 1)
       app.render()
-      // Until its glass is there, plain ground is seen under it.
-      return !root.children[1].children[0].children[0].children[1].children
-        .slice(1, 5)
-        .every(({ visible }) => !visible)
+      return performance.getEntriesByName("room painted").length > 0
     }
     for (const { canvas, context, isLit } of pictures) {
       if (isLit) {
         winRoom(run)
         step(LIGHT_STEPS)
       }
-      for (const screen of room.screens) {
-        putHero(run, middleOf(screen))
+      const views = PLACES.flatMap((_, i) =>
+        room.screens.map((screen) => ({ screen, from: placesIn(screen)[i] })),
+      )
+      const shown: {
+        left: number
+        right: number
+        top: number
+        bottom: number
+      }[] = []
+      for (const [i, { screen, from }] of views.entries()) {
+        const isKnown = shown.some(
+          ({ left, right, top, bottom }) =>
+            from.x > left && from.x < right && from.y > top && from.y < bottom,
+        )
+        if (i >= room.screens.length && isKnown) continue
+        putHero(run, from)
         step(WAY_STEPS)
         const until = performance.now() + PAINT_MS
         while (!isPainted() && performance.now() < until) {
@@ -158,7 +191,8 @@ export const layRooms = async (
           await nextFrame()
         }
         // What is painted late, such as furniture and foes, needs frames.
-        const still = performance.now() + (isLit ? 0 : STILL_MS)
+        const isFirst = i < room.screens.length && !isLit
+        const still = performance.now() + (isFirst ? STILL_MS : 0)
         do {
           step(1)
           view.draw(game, 1)
@@ -169,8 +203,13 @@ export const layRooms = async (
         putHero(run, placeIn(run, screen))
         view.draw(game, 1)
         app.render()
-        const at = camera.at(1)
-        context.drawImage(app.canvas, at.x, at.y)
+        const { x, y, scale } = camera.at(1)
+        const [across, down] = [STAGE_WIDTH / scale, STAGE_HEIGHT / scale]
+        const [left, top] = [x - across / 2, y - down / 2]
+        // The middles lie on top, as the hero is whole there.
+        context.globalCompositeOperation = "destination-over"
+        context.drawImage(app.canvas, left, top, across, down)
+        shown.push({ left, right: left + across, top, bottom: top + down })
       }
       const whole = new Rectangle(0, 0, wide, high)
       papers.rooms?.add(

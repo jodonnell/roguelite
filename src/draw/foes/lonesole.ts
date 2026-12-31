@@ -1,39 +1,58 @@
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const MOSS = "#84d64e"
-const FERN = "#a8ee6a"
-const PLUM = "#a04ab0"
-const TAN = "#e8b060"
-const CREAM = "#fff0c4"
-const PINK = "#ff8fa8"
+const LEATHER = "#3f9a4e"
+const LEATHER_LIGHT = "#c4ec62"
+const LEATHER_DEEP = "#0e3a4c"
+const TAN = "#d98a34"
+const TAN_LIGHT = "#ffdf86"
+const TAN_DEEP = "#6a2440"
+const LACE = "#f2dcae"
+const LACE_DEEP = "#8a5468"
+const TONGUE = "#c0608e"
+const NIGHT = "#150a28"
+const STITCH = "#ffd98a"
 
-const EYES = {
-  at: [
-    [22, -104],
-    [54, -98],
-  ],
-  size: 14,
-} as const
+/** Two holes that it has worn into itself, with somebody in them. */
+const eyesIn = (look: Look, pupil?: string): Glass => {
+  const eye = { color: "#ffc02e", high: "#fff6b8", dark: NIGHT, pupil }
+  return [
+    ...lampEye({ ...eye, x: -2, y: -86, size: 12, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 32, y: -80, size: 11, inward: -1 }, look),
+  ]
+}
+
+/** The thread that holds it together, for now. */
+const stitches = (points: readonly number[], count: number): Stroke[] =>
+  along(points, count, (x, y, way) => {
+    const [a, b] = [Math.cos(way) * 3.4, Math.sin(way) * 3.4]
+    return line([x - a, y - b, x + a, y + b], 2.6, {
+      width: [2.6],
+      paint: STITCH,
+    })
+  })
 
 /** The nails that come out of its sole. They look like teeth, and it knows. */
 const nails: Shape[] = [62, 82, 102, 122].map((x) => ({
   points: [x - 8, -6, x + 8, -6, x, -27],
-  colors: ["#ffffff"],
+  colors: ["#cfd6ee"],
   isSharp: true,
-  light: 1.1,
-  outer: 3,
+  light: 1.25,
+  outer: 3.6,
+  painted: { deep: "#5a5a9a", high: "#fff8dc", round: 5 },
 }))
-
-const crossLace = (y: number): Shape => ({
-  points: [0, y - 5, 34, y + 3, 33, y + 10, -1, y + 2],
-  colors: [CREAM],
-  isSharp: true,
-  light: 1.1,
-  outer: 3,
-})
 
 const sole: Glass = [
   ...nails,
@@ -41,11 +60,44 @@ const sole: Glass = [
     points: [
       -8, -10, 134, -10, 142, 0, 138, 9, 60, 9, 40, 8, 38, 16, -10, 16, -12, 2,
     ],
-    colors: [TAN, "#d09848"],
+    colors: [TAN],
     isSharp: true,
-    cut: (x) => Math.floor((x + 12) / 30),
+    outer: 5.5,
+    painted: {
+      deep: TAN_DEEP,
+      high: TAN_LIGHT,
+      round: 8,
+      grain: 0,
+      strokes: [
+        line([-6, 1, 40, 2, 90, 0, 136, 1], 2.4, { strength: 0.6 }),
+        line([2, 9, 20, 10, 34, 9], 2, { strength: 0.5 }),
+      ],
+    },
   },
 ]
+
+const lace = (y: number): Shape => ({
+  points: [-6, y - 5, 14, y - 1, 34, y + 3, 33, y + 11, 13, y + 7, -7, y + 3],
+  colors: [LACE],
+  light: 1.45,
+  outer: 3.4,
+  painted: { deep: LACE_DEEP, high: "#fffbe0", round: 5, relief: 0.6 },
+})
+
+const loop = (way: 1 | -1): Shape => ({
+  points: [0, 2, way * 14, -16, way * 34, -14, way * 30, 2, way * 12, 6],
+  colors: [LACE],
+  light: 1.4,
+  outer: 4.4,
+  painted: {
+    deep: LACE_DEEP,
+    high: "#fffbe0",
+    round: 7,
+    strokes: [
+      spot(ring(way * 21, -6, 7, 4).slice(0, 24), "ink", { strength: 0.75 }),
+    ],
+  },
+})
 
 /** An old boot that has lost the other one, and hangs about until it is found. */
 export const lonesole: FoeGlass = {
@@ -61,9 +113,14 @@ export const lonesole: FoeGlass = {
       glass: [
         {
           points: [0, -14, 18, -17, 32, -15, 38, 0, 32, 15, 18, 17, 0, 14],
-          colors: [PINK, "#ff7a98"],
-          cut: (_, y) => (y < 0 ? 0 : 1),
-          inner: 2.6,
+          colors: [TONGUE],
+          outer: 5,
+          painted: {
+            deep: "#5a1c5e",
+            high: "#ffb4b0",
+            round: 11,
+            strokes: [line([3, 0, 16, 1, 32, 0], 3, { strength: 0.7 })],
+          },
         },
       ],
     },
@@ -74,7 +131,8 @@ export const lonesole: FoeGlass = {
         {
           points: [0, -10, 110, -14, 112, 4, 100, 16, 0, 12],
           colors: [NIGHT],
-          light: 0.4,
+          light: 0.5,
+          painted: {},
         },
       ],
     },
@@ -84,28 +142,51 @@ export const lonesole: FoeGlass = {
       glass: [
         {
           points: [
-            -42, -132, -10, -136, 26, -132, 28, -98, 46, -80, 72, -66, 82, -44,
-            80, -26, 20, -24, -60, -24, -62, -44, -48, -76,
+            -42, -132, -10, -136, 26, -132, 34, -108, 48, -84, 70, -68, 82, -46,
+            80, -26, 20, -24, -60, -24, -63, -46, -50, -78,
           ],
-          colors: [MOSS, FERN, "#6cc244"],
-          cut: (x, y) =>
-            (y < -98 ? 0 : y < -60 ? 3 : 6) + Math.floor((x + 62) / 44),
+          colors: [LEATHER],
+          light: 1.16,
+          outer: 6,
+          inner: 3,
+          cut: alongLines([-70, -62, -34, -66, -14, -48, -10, -16]),
+          painted: {
+            deep: LEATHER_DEEP,
+            high: LEATHER_LIGHT,
+            round: 34,
+            hatch: 0.12,
+            strokes: [
+              // Where it has been bent, ten thousand times.
+              ...between(
+                [-50, -98, -34, -92, -22, -96],
+                [-52, -78, -36, -74, -24, -78],
+                3,
+                (points) => line(points, 3, { strength: 0.7 }),
+              ),
+              line([18, -58, 34, -52, 44, -40], 3, { strength: 0.7 }),
+              line([8, -48, 24, -44, 34, -34], 2.6, { strength: 0.6 }),
+              ...stitches([-66, -70, -36, -74, -7, -52, -3, -26], 9),
+              // The cuff throws its shadow on it.
+              wash([-44, -128, 0, -128, 30, -126], 12, 0.5),
+            ],
+          },
         },
         // A toe cap that was polished once.
         {
-          points: [52, -76, 72, -68, 84, -44, 81, -25, 50, -24, 44, -46],
-          colors: [TAN, "#f4c878"],
-          light: 1.05,
-          cut: (_, y) => (y < -48 ? 0 : 1),
+          points: [70, -69, 84, -48, 83, -25, 58, -24, 60, -48],
+          colors: [TAN],
+          light: 1.1,
+          outer: 4.6,
+          painted: {
+            deep: TAN_DEEP,
+            high: TAN_LIGHT,
+            round: 16,
+            hatch: 0.1,
+            strokes: stitches([70, -62, 65, -46, 64, -28], 4),
+          },
         },
-        {
-          points: [-46, -70, -16, -74, -12, -42, -44, -38],
-          colors: [PLUM, "#b860c4"],
-          isSharp: true,
-          cut: (x, y) => (x + y < -86 ? 0 : 1),
-        },
-        crossLace(-118),
-        crossLace(-98),
+        lace(-122),
+        lace(-108),
       ],
     },
     cuff: {
@@ -113,10 +194,19 @@ export const lonesole: FoeGlass = {
       at: [-8, -132],
       glass: [
         {
-          points: [-40, -11, 38, -11, 40, 8, -40, 8],
-          colors: [CREAM, "#f0d898"],
-          isSharp: true,
-          cut: (x) => Math.floor((x + 40) / 20),
+          points: [
+            -42, -11, 0, -13, 40, -11, 43, 0, 40, 9, 0, 11, -42, 9, -45, 0,
+          ],
+          colors: [TAN],
+          outer: 5,
+          painted: {
+            deep: TAN_DEEP,
+            high: TAN_LIGHT,
+            round: 9,
+            strokes: between([-34, -9, -36, 8], [36, -9, 38, 8], 7, (points) =>
+              line(points, 2.4, { width: [2.4], strength: 0.55 }),
+            ),
+          },
         },
       ],
     },
@@ -126,29 +216,27 @@ export const lonesole: FoeGlass = {
       at: [0, -140],
       late: 0.4,
       glass: [
+        loop(-1),
+        loop(1),
         {
-          points: [0, 2, -14, -16, -34, -14, -30, 2, -12, 6],
-          colors: [CREAM],
-          outer: 4,
+          points: ring(0, 0, 7).slice(0, 24),
+          colors: [LACE],
+          light: 1.4,
+          outer: 3.6,
+          painted: { deep: LACE_DEEP, high: "#fffbe0" },
         },
-        {
-          points: [0, 2, 14, -16, 34, -14, 30, 2, 12, 6],
-          colors: [CREAM],
-          outer: 4,
-        },
-        disc(0, 0, 7, 7, "#ffd45a", { outer: 3, light: 1.3 }),
       ],
     },
     eyes: {
       on: "boot",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "tired"),
-        "idle dropped": eyes({ ...EYES, isHarmless: true }, "wide"),
-        "rest dropped": eyes(EYES, "dazed"),
+        idle: eyesIn("calm"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("angry", "#e81c10"),
+        rest: eyesIn("tired"),
+        "idle dropped": eyesIn("wide"),
+        "rest dropped": eyesIn("dazed"),
       },
     },
   },
@@ -220,5 +308,6 @@ export const lonesole: FoeGlass = {
       tongue: { wide: pant * 0.08 },
     }
   },
-  splinters: [MOSS, FERN, TAN, PLUM, CREAM],
+  glow: { color: "#4a8a3a", floor: "#c8b04a" },
+  splinters: [LEATHER, LEATHER_LIGHT, TAN, TONGUE, LACE],
 }

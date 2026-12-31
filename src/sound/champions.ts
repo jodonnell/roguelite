@@ -124,3 +124,13 @@ export const playArrived = (synth: Synth) => {
   bell(synth, { pitch: pitchOf("A4"), length: 0.5, loud: 0.18, bent: 0.03 })
   noise(synth, { from: 500, to: 1800, length: 0.16, loud: 0.16, q: 1 })
 }
+
+/** Many small blades slide home, one after the other. */
+export const playSpikesFold = (synth: Synth) => {
+  for (let i = 0; i < 6; i += 1) {
+    const after = 0.1 + i * 0.05
+    const from = 3400 - i * 260
+    noise(synth, { from, to: from / 2, length: 0.09, loud: 0.14, q: 4, after })
+  }
+  bell(synth, { pitch: pitchOf("D5"), after: 0.42, length: 0.6, loud: 0.12 })
+}

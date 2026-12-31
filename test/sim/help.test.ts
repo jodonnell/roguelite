@@ -5,6 +5,7 @@ import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
+import { awayFor, provoke } from "./foes/provoked"
 import { newRun, play, playUntil, runIn } from "./play"
 
 const ROOM = `
@@ -24,6 +25,9 @@ const ROOM = `
 #..@.................c.......#
 ##############################
 `
+
+/** By then a foe has done all that it does. */
+const LONG = 2000
 
 /** How many steps go by until something is so. */
 const stepsUntil = (run: Run, until: (run: Run) => boolean) => {
@@ -132,13 +136,16 @@ describe("help", () => {
 
   it.each(Object.keys(foes) as FoeName[])("lets a slower %s strike", (name) => {
     const { run } = beetleIn(0.6)
-    const foe = createFoe(name, 9, run.hero.x + 400, run.hero.y)
+    const foe = createFoe(name, 9, run.hero.x + awayFor(name), run.hero.y)
     run.rooms[run.at].foes = [foe]
     for (const mood of ["windup", "strike", "rest", "windup"] as const) {
-      playUntil(run, ({ hero }) => {
-        hero.safeSteps = 100
-        return foe.mood === mood
-      })
+      for (let i = 0; foe.mood !== mood; i += 1) {
+        run.hero.safeSteps = 100
+        expect(i).toBeLessThan(LONG)
+        play(run, provoke(foe, i), 1)
+      }
+      // Its strike may have taken it far away.
+      if (mood === "rest") foe.x = foe.homeX
     }
   })
 })

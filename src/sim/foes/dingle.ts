@@ -45,7 +45,7 @@ export const dingle: FoeKind = {
   helps: true,
   gold: 14,
   // It needs somebody to ring for.
-  goesWith: ["omnibus", "buttress", "candleback"],
+  goesWith: ["omnibus", "buttress", "candleback", "pewter"],
   act(foe, run) {
     const others = run.rooms[run.at].foes.filter((other) => other !== foe)
     const way = wayToHero(foe, run)

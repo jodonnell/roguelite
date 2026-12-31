@@ -5,7 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { LANDS_APART, turnsIn } from "@/src/sim/turns"
+import { landsApart, turnsIn } from "@/src/sim/turns"
 import { play, runIn } from "./play"
 
 const HALL = `
@@ -85,7 +85,7 @@ describe.each(CROWDS.map((names) => [names.join(", "), names] as const))(
       const { strikes } = watch(fight(names), 1500)
       expect(strikes.length).toBeGreaterThan(3)
       strikes.slice(1).forEach(({ step }, i) => {
-        expect(step - strikes[i].step).toBeGreaterThanOrEqual(LANDS_APART)
+        expect(step - strikes[i].step).toBeGreaterThanOrEqual(landsApart())
       })
     })
 
