@@ -182,7 +182,7 @@ export type Swing = Readonly<{
 }>
 
 /** Nearly there at once. */
-export const snap: Ease = (part) => 1 - (1 - part) ** 4.4
+const snap: Ease = (part) => 1 - (1 - part) ** 4.4
 
 /** From over the head down to the ground. */
 export const downSwing: Swing = {

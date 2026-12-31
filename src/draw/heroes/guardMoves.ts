@@ -3,7 +3,6 @@ import {
   type Change,
   downSwing,
   type Moves,
-  snap,
   type Swing,
   upSwing,
 } from "./moves"
@@ -22,7 +21,7 @@ const heavySwing: Swing = {
     helmTurn: -0.2,
     weaponX: -16,
     weaponY: -128,
-    weaponTurn: -3.35,
+    weaponTurn: -3.05,
     farHandX: -16,
     farHandY: -128,
     nearHandX: -6,
@@ -45,7 +44,8 @@ const heavySwing: Swing = {
       nearHandY: -46,
     },
   ],
-  ease: snap,
+  // It has farther to go than the others, and is as soon in front.
+  ease: (part) => 1 - (1 - part) ** 6,
 }
 
 const SWINGS = [downSwing, upSwing, heavySwing]
