@@ -52,6 +52,7 @@ other unhurt, and to the reward. Every door is in reach in each state that a tra
 - A dare is over after a while: the traps get tired, so nobody has to run from them for good.
 - The books hurry while one is far ahead of them, and are then at one's heels at a bit less than a slow hero's speed.
 - Traps are dimmer while they do nothing and there are foes, so that the foes are the brightest.
+- Trap rooms and treasures only go where the boss is still the farthest. A castle is laid out in about 2 ms that way, as before.
 
 ## What is weak
 
@@ -92,14 +93,11 @@ Each trap sends `{ type: "trap", trap, act }`, with the acts `windup`, `strike`,
 ## Changed outside of my job
 
 - **Rules:** `castle.ts` and `company.ts` (where trap rooms go, and how many foes they have), `color.ts` (a riddle brings back
-  color), `finds/offers.ts` (a trove has a bundle), `pickledBees.ts`, `props.ts`, `hits.ts`, `room.ts`, `run.ts`, `events.ts`,
-  `state.ts`, `doors.ts`, `rooms/template.ts` and `thrown.ts`.
-- **`hurt.ts` and the stats of the heroes are those of main,** and so is `own.test.ts`. `hero.ts` only gives a name to what happens
-  on landing, as furniture needs it too.
-- **Drawing:** `view.ts`, `effects.ts`, `hud/map.ts` (the jaws), `things/props.ts` and `sparks/wrecks.ts` (the trove), and ten
-  files in `glass/characters/`, with `library.ts` for what the rooms with books share.
+  color), `finds/offers.ts` and `pickledBees.ts` (a trove has a bundle, and bees), `props.ts`, `hits.ts`, `room.ts`, `run.ts`,
+  `events.ts`, `state.ts`, `doors.ts` and `rooms/template.ts`.
+- **`hero.ts`, `hurt.ts`, the stats of the heroes and `own.test.ts` are those of main.**
+- **Drawing:** `view.ts`, `effects/traps.ts`, `effects/loot.ts`, `hud/map.ts` (the jaws), `things/props.ts` and
+  `sparks/wrecks.ts` (the trove), and ten files in `glass/characters/`, with `library.ts` for what the rooms with books share.
 - **Sound:** `traps.ts` and its line in `play.ts`. A trove breaks as a chest does.
-- **The tester and the bot** know what traps pay and which panes they lay. `stands.test.ts` asks only from the ground, as it had
-  become too slow in large rooms.
+- **The tester and the bot** know what traps pay and which panes they lay.
 - `AGENTS.md` says how to add a trap and a trap room.
-- claude/characters-a is merged into this branch, as its furniture and characters were needed here.
