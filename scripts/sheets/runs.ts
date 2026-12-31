@@ -33,6 +33,8 @@ export const emptyHall = (hero: HeroName): Run => {
   const run = plainRun(hero, 1)
   const plan = readPicture(HALL)
   run.rooms[run.at] = createRoom(plan, [], 0)
+  // The map asks for each door that the castle knows of.
+  Object.assign(run.castle.rooms[run.at], { exits: [] })
   const start = plan.marks.find(({ mark }) => mark === "@")
   Object.assign(run.hero, { x: start?.x, y: start?.y, isGrounded: true })
   return run
