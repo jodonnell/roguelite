@@ -45,7 +45,7 @@ export const omnibus: Champion = {
   greeting: "In eleven volumes. Sit down.",
   size: 1.4,
   crown: 30,
-  health: 3,
+  health: 5.4,
   chances: 3,
   gold: 50,
   traits: { softness: softWhenDazed },

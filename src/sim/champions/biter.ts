@@ -26,7 +26,7 @@ export const biter: Champion = {
   greeting: "I have read the rules. Tasty.",
   size: 1.45,
   crown: 10,
-  health: 4.4,
+  health: 8.5,
   gold: 45,
   trick: {
     windupSteps: 40,
