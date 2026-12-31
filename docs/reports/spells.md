@@ -25,12 +25,16 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
 - What a spell takes is measured in plain blows of the hero, so upgrades and found weapons make spells stronger too.
 - Bosses are held only for a moment, and never flung.
 - A lectern keeps away from a weapon's stand, and a won room gives one of the two, not both.
+- Candle and flare were called Candle End at first. As there is a find called The Last Candle-End, it is Down to the Wick now.
+- Up opens a bundle or the shop first, and takes a spell once that is done. A won room with either gives no lectern.
 - The witch's fireflies aren't in the registry: they are for `claude/knack-foxglove`.
 
 ## What is weak
 
 - Nobody has played it with their hands. Times and costs come from a bot and from looking at pictures.
-- The flare of a Down to the Wick at its largest covers the hero and the foes for a few frames.
+- Two finds come close to a spell: Echo in a Jam Jar repeats things as Encore does, and The Last Candle-End also shines when
+  its owner is nearly dead. They work at the same time. Whether that is a nice pair or one too many has to be played.
+- In `lecterns.jpg` the words overlap, as all seven stand side by side there. In a castle there is never more than one in a room.
 - The echo of an Encore can be missed in a crowd, though its number is seen.
 - The hero's pose while casting is small, and the same for all spells.
 - The cabbage can fall off the edge of a platform, onto what is below. I left it, as it can be aimed so.
@@ -66,10 +70,13 @@ The hero's moves, how hits feel and the five heroes' numbers are as they were.
 - `src/draw/`: `view.ts`, `effects.ts`, `glass/lights.ts` (conjured things light the walls), `foes.ts` (held foes stand still),
   `hero.ts` (hidden as a dart), `heroes/moves.ts` (a pose), `hud.ts`, `hud/coach.ts`, `pages/keys.ts`, `pages/pause.ts`.
 - `src/session/buttons.ts` and `src/sound/play.ts`.
-- `test/tester/`: its hands cast found spells as well, and it counts what Take It Back mends.
+- `test/tester/`: its hands cast found spells as well, it counts what Take It Back mends, and heroes that it
+  made sturdy stay so when they are healed in the step in which they take a weapon.
 
 ## For the other branches
 
+- `AGENTS.md` has no line on spells yet, and I left it alone. It could say: "**A found spell:** `src/sim/spells/` and
+  `src/draw/spells/`, a note in `src/sound/spells.ts`, and a test in `test/sim/spells/`. `spell.ts` has what they share."
 - `claude/knack-foxglove`: keep `casts: 2` in `foxglove.ts`.
 - New foes and bosses: `heldSteps` is counted down for them in `stepFoes.ts`, and their `act` doesn't run meanwhile. From weight 5
   on they count as heavy.
