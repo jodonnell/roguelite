@@ -15,9 +15,9 @@ const REST_STEPS = 70
  * the slowest as behind the quickest. It takes its time with who is near, and hurries
  * after who is far ahead, so that one always hears it.
  */
-const PACE = { near: 0.5, far: 0.96 }
+const PACE = { near: 0.52, far: 1 }
 const NEAR = 3 * CELL
-const FAR = 12 * CELL
+const FAR = 9 * CELL
 /** Once nobody is before it any more, it goes to the end of the page. */
 const RUSH = 30
 /** Where it has caught somebody it draws back, so far from them, and holds its breath. */
@@ -42,10 +42,14 @@ export const edgeOf = ({ box, way }: Trap, at: number) =>
 export const poolOf = ({ plan }: Pick<Trap, "plan">) =>
   plan.far ? plan.far[1] * CELL : null
 
-/** It rises from the floor as it comes out, and is over all of the page soon. */
-const RISES = 3 * CELL
+/** It rises as it comes out, from so high on, and is over all of the page soon. */
+const SWELL = 5 * CELL
+export const RISES = 4 * CELL
 export const crestOf = ({ box }: Trap, at: number) =>
-  box.bottom - (box.bottom - box.top) * Math.min(1, at / RISES)
+  Math.max(
+    box.top,
+    box.bottom - SWELL - (box.bottom - box.top) * Math.min(1, at / RISES),
+  )
 
 const placeOf = (trap: Trap, run: Run) => ({
   x: edgeOf(trap, trap.at),
@@ -77,7 +81,7 @@ const dryUp = (trap: Trap, run: Run) => {
     colorRoom(room)
   }
   spillGold(run, PRIZE, x, y - height)
-  tell(trap, run, "solved", placeOf(trap, run))
+  tell(trap, run, "solved", { x, y: y - height / 2 })
 }
 
 const goOn = (trap: Trap, run: Run) => {

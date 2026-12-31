@@ -5,7 +5,7 @@ import type { Cutter } from "../sheet"
 import type { Character } from "./character"
 import { at, beam, cells, glow, range, slab } from "./tools"
 
-const PAPER = ["#7c6c50", "#87765a", "#716248", "#8f7d5e"]
+const PAPER = ["#a87c5c", "#b48866", "#9c7054", "#bc9270"]
 const WORDS = ["#2c3a7c", "#34428a"]
 const GOLD = ["#c89a44", "#d6aa52", "#b88a3c"]
 /** The full stop that the line never got to. */
@@ -88,7 +88,7 @@ export const runOn: Character = {
     niche: ["#36464a", "#3e4e50"],
     deep: ["#182024", "#1e272b"],
   },
-  stone: ["#30414a", "#384a52", "#293942", "#42525a"],
+  stone: ["#2c3658", "#343e62", "#262f4e", "#3e476a"],
   window: null,
   shine: { x: at(STOP.x), y: at(STOP.y) },
   sun: { x: at(STOP.x), y: -300 },

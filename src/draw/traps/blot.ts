@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
-import { crestOf, edgeOf, poolOf } from "@/src/sim/traps/blot"
+import { crestOf, edgeOf, poolOf, RISES } from "@/src/sim/traps/blot"
 import type { Trap } from "@/src/sim/traps/trap"
 import { clamp01, mix, smooth } from "../between"
 import { line, spot, wash } from "../glass/brush"
@@ -90,7 +90,7 @@ const gazes = {
 }
 
 /** It comes in lobes, each of about this height, which slide down its front. */
-const LOBE = 128
+const LOBE = 146
 const SLIDES = 0.55
 /** A lobe is so far behind the place that the rules say at its ends, and before it in its middle. */
 const HOLLOW = 15
@@ -196,7 +196,7 @@ export const blot: TrapLook = {
       if (at <= 0) return
       const { way } = now
       const from = edgeOf(now, 0)
-      const top = crestOf(now, at) - (at >= 3 * CELL ? 2 * CELL : 0)
+      const top = crestOf(now, at) - (at >= RISES ? 2 * CELL : 0)
       const crest = mix(top, bottom, sunk)
       const put = (far: number, y: number) => [
         edgeOf(now, Math.max(0, at - far)),
@@ -206,11 +206,11 @@ export const blot: TrapLook = {
       const first = Math.floor(-slid / LOBE) - 3
       const last = Math.ceil((bottom - slid) / LOBE)
       const startOf = (lobe: number) =>
-        lobe * LOBE + slid + 34 * shardsOf(lobe * 3)
+        lobe * LOBE + slid + 88 * shardsOf(lobe * 3)
       /** The front of one lobe, from its top to its foot. */
       const frontOf = (lobe: number) => {
         const [a, b] = [startOf(lobe), startOf(lobe + 1)]
-        const full = 20 + 8 * scatter(lobe, 4) + 3 * Math.sin(time / 13 + lobe)
+        const full = 14 + 15 * scatter(lobe, 4) + 3 * Math.sin(time / 13 + lobe)
         return Array.from({ length: SAMPLES + 1 }, (_, i) => {
           const part = i / SAMPLES
           const far = HOLLOW - full * Math.sin(Math.PI * part)

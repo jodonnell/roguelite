@@ -10,7 +10,9 @@ import type { Run } from "@/src/sim/state"
 export const chase = ({ way = 1, isBold = false, waits = 0 }) => {
   let held = 0
   return (at: number, { hero, rooms, at: here }: Run): Partial<Input> => {
-    const { grid, props } = rooms[here]
+    const { grid, props, traps } = rooms[here]
+    // It has outrun the ink, and looks back.
+    if (traps.some(({ isSpent }) => isSpent)) return {}
     const column = Math.floor((hero.x + way * 46) / CELL)
     const row = Math.floor((hero.y + 1) / CELL)
     if (at < waits) return {}

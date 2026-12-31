@@ -155,7 +155,7 @@ const chased =
       column: from,
       floor: 13,
       press: chase(how),
-      steps: 900,
+      steps: 800,
     })
 
 /** One hall in several parts of the castle, won, to lay the pictures side by side. */
