@@ -23,7 +23,7 @@ const WIDEST = 430
 const RADIUS = 25
 const SIZE = 0.225
 /** A new one is held up over the hero, and then flies to its place. */
-const HELD = { over: 175, size: 0.72, steps: 46, flies: 26 }
+const HELD = { over: 212, size: 0.72, steps: 46, flies: 26 }
 
 type Item = {
   name: FindName

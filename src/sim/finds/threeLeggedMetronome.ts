@@ -3,14 +3,14 @@ import { foeOf, foesNear, hit, setTally, tallyOf, tell } from "./harm"
 
 const BEATS = 3
 /** How much of the third hit comes on top of it. */
-const EXTRA = 1.5
+const EXTRA = 1
 /** If its foe has fallen, the blow is for another one as near as this. */
 const REACH = 340
 
 export const threeLeggedMetronome: Find = {
   name: "The Three-Legged Metronome",
   line: "Tick, tock, and then something it won't discuss.",
-  does: "Every third hit strikes once more, and more than twice as hard in all.",
+  does: "Every third hit strikes once more, just as hard.",
   on: {
     foeHit(run, { x, y, foe, damage }) {
       const beat = tallyOf(run, "threeLeggedMetronome") + 1

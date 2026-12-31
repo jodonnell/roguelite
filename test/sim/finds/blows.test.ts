@@ -100,7 +100,7 @@ describe("the three-legged metronome", () => {
     const { loss } = lossTo(["threeLeggedMetronome"], (run) => swing(run, 2))
     expect(loss).toBeCloseTo((plain * 2) / 3)
     const third = lossTo(["threeLeggedMetronome"], (run) => swing(run, 3))
-    expect(third.loss).toBeGreaterThan(plain * 1.4)
+    expect(third.loss).toBeGreaterThan(plain * 1.25)
   })
 
   it("strikes somebody else if the third hit has felled its foe", () => {

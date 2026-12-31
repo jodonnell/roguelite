@@ -37,6 +37,8 @@ type TradeView = Readonly<{
 const AUNTIE_X = -30
 const GOODS_X = [-96, 46, 98]
 const GOOD_SIZE = 0.25
+/** No words are higher than this. */
+const HIGHEST = 64
 const DROPS = 26
 /** From this near, she says something. */
 const TALKS_WITHIN = 330
@@ -61,7 +63,8 @@ const createHint = (hands: Hands, text: string) => {
     view: hints.view,
     show(isShown: boolean, x: number, y: number) {
       hints.draw([["open", text]], hands.device())
-      hints.view.position.set(x, y)
+      // Near the ceiling, it is still in the picture.
+      hints.view.position.set(x, Math.max(HIGHEST, y))
       const { alpha } = hints.view
       hints.view.alpha = Math.max(
         0,
@@ -131,7 +134,7 @@ const createDrizzle = () => {
       )
       const line = lineOf(seller)
       if (words.text !== line) words.text = line
-      words.position.set(seller.x, seller.y - 268)
+      words.position.set(seller.x, Math.max(HIGHEST + 40, seller.y - 268))
     },
     draw(run: Run, seller: Seller, alpha: number) {
       const { x, y, openSteps } = seller
@@ -199,7 +202,7 @@ export const createTradeView = (hands: Hands): TradeView => {
       const here = bundles.find(({ room }) => room === run.at)
       if (here) Object.assign(lastBundle, { x: here.x, y: here.y })
       const isOpening = !offer && !!bundleNear(run)
-      toOpen.show(isOpening, lastBundle.x, lastBundle.y - 122)
+      toOpen.show(isOpening, lastBundle.x, lastBundle.y - 196)
       const isHere = seller?.room === run.at
       drizzle.words.visible = isHere
       if (!seller || !isHere) toBuy.show(false, -900, 0)
