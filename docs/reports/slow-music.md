@@ -26,7 +26,7 @@ I stopped working on "ashes".
 - Each warning is 5 to 29 dB above the fullest fight, in the pitch where it stands out most. The faintest: the toaster (5 to 7), the
   tollcrab's toll (6), the quarterhand (6 to 13) and the eiderdowager's honk (7).
 - The strings take about 5% of a core in an empty room, and 16% if every player plays at once, which no piece asks for. That is
-  beside the game's own work. The piano is ready 0.8 s after the start, and was 2 s with the strings of before.
+  beside the game's own work. The piano is ready within a second of the start.
 - They play in the built game over https or on this computer, from a file as in the packaged game, and in a page over plain http. A
   browser has no place beside the game for the last, so there they take their time from the game itself. `npm run dev:mac` is such a
   page: if the music stutters there, that is why.

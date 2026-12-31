@@ -150,22 +150,21 @@ const makeKey = async (
 }
 
 /**
- * Makes them all, one after the other: a context that has to wait for hundreds of tones
- * takes far longer than many small ones.
+ * Makes them all at once, each in a small context of its own: one that has to wait for
+ * hundreds of tones takes far longer. One after the other, each would wait for a frame
+ * of the game, and on a busy computer the music would come seconds late.
  */
 export const makeKit = async (): Promise<Kit> => {
-  const kit = new Map<string, readonly Key[]>()
-  for (const [name, recipe] of Object.entries<Recipe>(RECIPES)) {
-    const keys: Key[] = []
-    const { roots } = recipe
-    const [first, last] = recipe.seconds
-    for (const [i, root] of roots.entries()) {
+  const made = Object.entries<Recipe>(RECIPES).map(async ([name, recipe]) => {
+    const { roots, seconds } = recipe
+    const [first, last] = seconds
+    const keys = roots.map((root, i) => {
       const part = i / Math.max(1, roots.length - 1)
-      keys.push(await makeKey(root, first + (last - first) * part, recipe))
-    }
-    kit.set(name, keys)
-  }
-  return Object.fromEntries(kit) as Kit
+      return makeKey(root, first + (last - first) * part, recipe)
+    })
+    return [name, await Promise.all(keys)] as const
+  })
+  return Object.fromEntries<readonly Key[]>(await Promise.all(made)) as Kit
 }
 
 /** The note that has to be bent least to get to this pitch. */
