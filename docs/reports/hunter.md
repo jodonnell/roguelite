@@ -72,7 +72,7 @@ inside, shut with a gilt cord. It has nothing against blood. It simply doesn't k
 
 - Later parts were played by one heir with it still alive, which is too few to tell anything.
 - **It felled 1 of the 47,** far fewer than the one in six that was the limit. It got at 29 of them in its own shape.
-- **It was beaten by 10,** six of those from families that had spent 16,000. That may be too often for a feat. More `health` in
+- **It was beaten by 10,** seven of those from families that had spent 16,000. That may be too often for a feat. More `health` in
   `vespergilt.ts`, or a smaller `ENOUGH` in `stepHunter.ts`, makes it rarer.
 - **A young heir** falls by the third hit with most heroes, and nobody by the first. This breaks the rule in `foes.test.ts` that
   no foe but a lord takes half the health of the frailest hero: with that, most stood four hits. I made it an exception there.
