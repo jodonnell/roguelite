@@ -222,17 +222,16 @@ describe("foes on one thread", () => {
     expect(foe.stunSteps).toBeGreaterThan(0)
   })
 
-  it("come down with a plunge", () => {
+  it("come all the way down with a plunge", () => {
     const run = start("#.....@..........#", "#..........b.....#")
     const [flier] = foesOf(run)
     sewAll(run)
-    const { y } = flier
     run.hero.y -= 2 * CELL
     run.hero.isGrounded = false
     play(run, { down: true, attack: true }, 1)
     playUntil(run, ({ hero }) => hero.hasSlammed)
-    play(run, {}, 10)
-    expect(flier.y).toBeGreaterThan(y + CELL)
+    playUntil(run, () => flier.isGrounded || flier.y === FLOOR)
+    expect(flier.y).toBe(FLOOR)
   })
 })
 

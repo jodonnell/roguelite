@@ -60,6 +60,8 @@ export type Yarn = {
   loose: Loose[]
   needle: Needle | null
   pull: Pull | null
+  /** For so long all that flies on the thread is pulled down. */
+  hemSteps: number
 }
 
 export const MOST_BALLS = 4
@@ -108,6 +110,7 @@ export const createYarn = (): Yarn => ({
   loose: [],
   needle: null,
   pull: null,
+  hemSteps: 0,
 })
 
 export const handOf = ({ hero }: Run): Place => ({

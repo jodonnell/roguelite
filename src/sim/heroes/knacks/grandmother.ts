@@ -25,6 +25,7 @@ const RIPOSTE_FREEZE = 9
 /** How fast a plunge pulls down what flies on her thread. */
 const HEM_SPEED = 20
 const HEM_STEPS = 26
+const HEM_STUN = 22
 
 /** What the button does: she throws, tugs, or calls her yarn home. */
 const useYarn = (run: Run, yarn: Yarn) => {
@@ -55,12 +56,14 @@ const sewToWall = (run: Run, yarn: Yarn) => {
   }
 }
 
-/** Pulls down all that flies on the thread. */
-const hem = (run: Run, yarn: Yarn) => {
+/** Pulls down all that flies on the thread, until it lies on the floor. */
+const stepHem = (run: Run, yarn: Yarn) => {
+  if (yarn.hemSteps === 0) return
+  yarn.hemSteps -= 1
   for (const foe of sewnFoes(run, yarn)) {
     const { weight } = kindOf(foe.kind)
     if (weight >= HEAVY || foe.isGrounded) continue
-    foe.stunSteps = Math.max(foe.stunSteps, HEM_STEPS)
+    foe.stunSteps = Math.max(foe.stunSteps, HEM_STUN)
     foe.vy = HEM_SPEED
   }
 }
@@ -75,6 +78,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
   step(yarn, run) {
     if (run.hero.move === "hurt" && yarn.pull) yarn.pull = null
     stepThread(run, yarn)
+    stepHem(run, yarn)
     useYarn(run, yarn)
     stepNeedle(run, yarn)
     stepPull(run, yarn)
@@ -98,7 +102,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
       if (kindOf(foe.kind).weight < HEAVY) daze(foe)
     }
     shareBlow(run, yarn, foe, damage)
-    if (kind === "plunge") hem(run, yarn)
+    if (kind === "plunge") yarn.hemSteps = HEM_STEPS
     if (kind !== "swing" || foe.health <= 0) return
     if (isSewn(yarn, foe)) sewToWall(run, yarn)
     else if (yarn.balls > 0) {
@@ -106,7 +110,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
     }
   },
   landed(yarn, run) {
-    if (run.hero.hasSlammed) hem(run, yarn)
+    if (run.hero.hasSlammed) yarn.hemSteps = HEM_STEPS
   },
   takes: ({ pull }, { hero }) => !!pull && hero.move === "knack",
   hurt: (yarn, run) => tear(run, yarn),
