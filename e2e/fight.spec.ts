@@ -13,17 +13,18 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
     expect(await page.evaluate(() => game.screen.name)).toBe("run")
   }).toPass()
 
-  /** Lands so many blows on a foe that never falls, and counts new canvases. */
-  const canvasesIn = (blows: number) =>
+  /** Lands so many blows on a foe that never falls, and counts new fonts. */
+  const fontsIn = (blows: number) =>
     page.evaluate(async (most) => {
       if (game.screen.name !== "run") throw new Error("Not in a run")
       const { run } = game.screen
       const { hero } = run
       const create = document.createElement.bind(document)
-      let made = 0
+      const made: HTMLCanvasElement[] = []
       document.createElement = ((name: string) => {
-        if (name === "canvas") made += 1
-        return create(name)
+        const element = create(name)
+        if (element instanceof HTMLCanvasElement) made.push(element)
+        return element
       }) as typeof create
       const foe = run.rooms.flatMap(({ foes }) => foes)[0]
       run.rooms[run.at].foes = [foe]
@@ -37,9 +38,11 @@ test("a long fight doesn't fill the memory with pictures of numbers", async ({
         foe.health = 1e6
       }
       document.createElement = create
-      return made
+      // Pixi puts the letters of a font on one of this size. The glows of foes,
+      // which are made in the meantime, have others.
+      return made.filter(({ width }) => width === 512).length
     }, blows)
 
-  // At first there are others: the glows of all foes are made one by one.
-  await expect.poll(() => canvasesIn(6), { timeout: 20_000 }).toBe(0)
+  await fontsIn(2)
+  expect(await fontsIn(8)).toBe(0)
 })
