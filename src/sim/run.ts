@@ -37,6 +37,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepSweep } from "./sweep"
 import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
@@ -140,6 +141,7 @@ export const stepRun = (run: Run, input: Input) => {
   const { hero } = run
   const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
+  stepSweep(run)
   const held = run.ending === "fallen" ? NO_INPUT : input
   const { offer } = run.finds
   if (offer || run.freeze > 0) {

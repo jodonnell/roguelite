@@ -19,6 +19,7 @@ import {
 } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { isSwept } from "@/src/sim/sweep"
 import { createCastleView } from "./castle"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
@@ -422,7 +423,8 @@ export const createRoomView = (): RoomView => {
       spreadFrom(now, { x, y }, SPREAD_REACH)
     }
     now.fallen = fallen.length
-    if (run.ending === "fallen" && !now.isLost) {
+    // The first is swept out, for which there has to be some light.
+    if (run.ending === "fallen" && !now.isLost && !isSwept(run)) {
       now.isLost = true
       const { x, y } = run.hero
       const most = Math.hypot(SCREEN_WIDTH, SCREEN_HEIGHT)

@@ -4,6 +4,7 @@ import type { FoeName } from "./foes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
+import type { Sweep } from "./sweep"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds read
@@ -96,6 +97,8 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /** The first who fell is swept out. */
+    | { type: "sweep"; what: Sweep }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

@@ -173,6 +173,13 @@ const SOUNDS: {
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })
   },
+  sweep(synth, { what }) {
+    // Plain bristles, and a whistle for who flies away, until it has a voice.
+    const brush = { length: 0.12, loud: 0.16, q: 0.9 }
+    noise(synth, { from: vary(2600, 0.2), to: 1400, ...brush })
+    if (what !== "flings") return
+    tone(synth, { from: 500, to: 1900, length: 0.8, loud: 0.12 })
+  },
   dash(synth) {
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })

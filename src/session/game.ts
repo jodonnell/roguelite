@@ -11,6 +11,7 @@ import {
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
@@ -176,6 +177,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
+        // Nobody has to wait until the first has been swept out.
+        if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
         const closed = names.filter((name) => !isOpen(legacy, name))
         endRun(legacy, run)
         save()

@@ -29,6 +29,7 @@ import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
+import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 
 type View = Readonly<{
@@ -65,6 +66,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
   const hero = createHeroView()
+  const sweep = createSweepView(hero.view)
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
   const plate = createPlate()
@@ -94,6 +96,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
+    sweep,
     { view: finds.front },
     { view: furniture.front },
     {
