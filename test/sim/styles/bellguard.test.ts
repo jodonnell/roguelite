@@ -142,7 +142,7 @@ describe("the three blows of the bellguard", () => {
     playUntil(run, () => run.freeze === 0 && run.shots.length === 0)
     const plain = inHall()
     const [, , third] = [blow(plain), blow(plain), blow(plain)]
-    expect(blow(run).taken).toBeGreaterThan(third.taken)
+    expect(blow(run).taken).toBe(third.taken)
   })
 })
 

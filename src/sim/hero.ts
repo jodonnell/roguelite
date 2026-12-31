@@ -31,7 +31,7 @@ const AIR_ACCELERATION = 1.2
 const AIR_BRAKING = 0.7
 
 /** A jump in the air, as a part of one from the ground. */
-const AIR_JUMP = 18.5 / 21
+export const AIR_JUMP = 18.5 / 21
 const RISE_GRAVITY = 1
 const FALL_GRAVITY = 1.35
 /** At the top of a held jump, gravity is weaker: there is time to aim. */

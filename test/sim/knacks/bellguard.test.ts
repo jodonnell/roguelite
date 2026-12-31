@@ -25,6 +25,8 @@ const HALL = `
 ##############################
 `
 const EMPTY = HALL.replace("c", ".")
+/** Somebody is there, but far away. */
+const FIGHT = HALL.replace("@.c...........", "@............c")
 
 const bellOf = (run: Run) => run.hero.knack as BellguardKnack
 const foeOf = (run: Run): Foe => run.rooms[run.at].foes[0]
@@ -437,8 +439,8 @@ describe("the charged sword", () => {
   })
 
   it("loses its charge when he is hurt, when the bell is knocked, and in time", () => {
-    const lit = () => {
-      const run = inHall(EMPTY)
+    const lit = (picture = EMPTY) => {
+      const run = inHall(picture)
       ring(run)
       playUntil(run, ({ hero }) => hero.safeSteps === 0)
       expect(bellOf(run).tolls).toBe(1)
@@ -454,7 +456,7 @@ describe("the charged sword", () => {
     play(knocked, { spell: true }, 1)
     expect(bellOf(knocked).tolls).toBe(0)
 
-    playUntil(lit(), (run) => bellOf(run).tolls === 0)
+    playUntil(lit(FIGHT), (run) => bellOf(run).tolls === 0)
   })
 })
 

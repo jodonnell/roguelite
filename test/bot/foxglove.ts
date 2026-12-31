@@ -7,6 +7,7 @@ import {
   boxOfBolt,
   feed,
   flyBolt,
+  powerOfBolt,
 } from "@/src/sim/heroes/knacks/garden/bolts"
 import { boxOfFlower } from "@/src/sim/heroes/knacks/garden/flower"
 import { allStyles } from "@/src/sim/heroes/styles"
@@ -51,11 +52,11 @@ export const lightsIn = (run: Run, hero: Hero): Caster | null => {
       if (!flyBolt(bolt, room.grid)) return []
       const bolts = feed(bolt, garden.flowers, stats.reach)?.bolts ?? [bolt]
       return bolts.filter((one) => {
-        const { damage, struck, isFull } = one
+        const { struck, isFull } = one
         const isPiercing = isFull && one.fed.length > 0
         const what = {
           box: boxOfBolt(one),
-          damage,
+          damage: powerOfBolt(one),
           struck,
           stops: isFull,
           isPiercing,

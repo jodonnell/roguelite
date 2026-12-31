@@ -5,7 +5,6 @@
 ![A great book that writes along](../shots/secrets-low/book.jpg)
 
 A clip that gives one answer away: [secrets-low.mp4](../shots/secrets-low/secrets-low.mp4).
-
 **What there is.** Three secrets for Below Stairs and three for The Quiet Floor. Two of the three are in each of these parts, from
 the second castle on, besides all that was there. One goes over two rooms and one over three. Each asks for something else, and
 none asks for blows at a wall. None gives only coins, but for the page where no spells are out yet: there it is gold and a cake.

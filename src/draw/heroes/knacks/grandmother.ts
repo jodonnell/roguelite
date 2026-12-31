@@ -10,7 +10,8 @@ import {
   MOST_BALLS,
   type Yarn,
 } from "@/src/sim/heroes/knacks/yarn/yarn"
-import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
+import { isFirstNearer, TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
+import { willThrow } from "@/src/sim/heroes/knacks/grandmother"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
@@ -19,6 +20,8 @@ import { leanOnThread } from "../grandmother"
 import type { KnackLook, KnackView } from "./look"
 import type { Sparks } from "../../sparks/sparks"
 import { ball, needleGlass, YARN, YARN_LIGHT } from "./yarn/glass"
+import { createOdd, drawWire, oddPictures } from "./yarn/odd"
+import { createLastBall } from "./yarn/lastBall"
 import { createLunges } from "./yarn/lunges"
 import {
   createHang,
@@ -46,6 +49,7 @@ const ARMS_UP = 142
 const BAG = { x: -40, y: 34 }
 const BALL_SCALE = 0.74
 const NEEDLE_SCALE = 0.8
+const READY_SCALE = 1.05
 /** From the tip of a needle to the thread at its end. */
 const NEEDLE_LENGTH = 90 * NEEDLE_SCALE
 /** How deep it goes into a wall. */
@@ -90,6 +94,8 @@ const layDown = (run: Run, points: PointData[]) => {
   })
 }
 
+const hasWire = ({ finds }: Run) => finds.has.includes("cheeseWire")
+
 const holdOf = ({ hero }: Run, { pull }: Yarn): keyof typeof HANDS => {
   if (!pull) return "resting"
   if (hero.move === "knack") return "flying"
@@ -130,11 +136,24 @@ const createView = (sparks: Sparks): KnackView => {
   const loose = new Container()
   const pins = new Container()
   const bag = createPart(ball).view
+  /** It sticks in her bag while the next press throws it. */
+  const ready = createPart(needleGlass).view
   const flying = createPart(needleGlass).view
   const lunges = createLunges()
+  const odd = createOdd()
+  const lastBall = createLastBall()
   const gauge = createGauge()
-  behind.addChild(bag, loose, pins, threads, flying)
-  before.addChild(light)
+  behind.addChild(
+    ready,
+    bag,
+    odd.small,
+    loose,
+    pins,
+    threads,
+    odd.balls,
+    flying,
+  )
+  before.addChild(odd.large, light)
 
   const balls = new Map<Loose, Container>()
   const pinned = new Map<Knot, { view: Container; eye: PointData }>()
@@ -149,6 +168,8 @@ const createView = (sparks: Sparks): KnackView => {
   let bagSize = 1
   let bagTurn = 0
   let bagSway = 0
+  /** How far it sticks out, from 0 to 1. */
+  let shown = 1
   let lit = 0
   let swings = 0
   /** Where her hand is now, before her feet. */
@@ -228,6 +249,19 @@ const createView = (sparks: Sparks): KnackView => {
           colors: YARN_LIGHT,
           speed: 7,
           size: 22,
+        })
+        break
+      case "pierce":
+        sparks.crack(event, { reach: 90, colors: GOLD })
+        sparks.ring(event, 120, GOLD)
+        sparks.burst(event, {
+          count: 14,
+          inFront: 5,
+          colors: [...GOLD, ...YARN_LIGHT],
+          vx: hero.vx * 0.5,
+          speed: 9,
+          size: 26,
+          headStart: 1,
         })
         break
       case "trip":
@@ -328,13 +362,18 @@ const createView = (sparks: Sparks): KnackView => {
     time += 1
     const { hero } = run
     const isTight = !!yarn.pull
-    if (yarn.pull?.kind !== "fly") flownFrom = null
+    odd.step(yarn)
+    lastBall.step(run, bag)
+    const goesAlong = ["fly", "stitch"].includes(yarn.pull?.kind ?? "")
+    if (!goesAlong) flownFrom = null
     else flownFrom ??= { x: hero.x, y: hero.y - hero.height / 2 }
     lit = mix(lit, isTight ? 1 : 0, 0.3)
     const to = hangingHand(run, yarn) ?? HANDS[holdOf(run, yarn)]
     hand = { x: mix(hand.x, to.x, 0.4), y: mix(hand.y, to.y, 0.4) }
     const left = yarn.balls / MOST_BALLS
     bagSize = mix(bagSize, 0.5 + left * 0.5, 0.2)
+    const isReady = !yarn.needle && !yarn.pull && willThrow(run, yarn)
+    shown = mix(shown, isReady ? 1 : 0, 0.3)
     bagSway = mix(bagSway, -hero.vx * hero.facing * 0.9, 0.15)
     const isPaying = yarn.needle || isTight
     bagTurn += isPaying ? 0.5 : hero.vx * 0.02
@@ -349,7 +388,9 @@ const createView = (sparks: Sparks): KnackView => {
     if (places.length > 0) {
       const first = farBetween(places[0], from)
       const last = farBetween(places[places.length - 1], from)
-      if (yarn.pull?.kind === "fly") isFirstNear = false
+      if (goesAlong) isFirstNear = false
+      // Where it cuts, it has to be seen just where it is.
+      else if (hasWire(run)) isFirstNear = isFirstNearer(run, yarn)
       else if (Math.abs(first - last) > SWAPS_AT) isFirstNear = first < last
       settle(inHand, isFirstNear ? first : last)
     }
@@ -421,6 +462,10 @@ const createView = (sparks: Sparks): KnackView => {
     const now = time + alpha
     const draw = (a: PointData, b: PointData, hang: Hang | undefined) => {
       if (!hang) return
+      if (hasWire(run)) {
+        drawWire(threads, a, b, now)
+        return
+      }
       const points = threadBetween(a, b, hang, now)
       drawThread(threads, layDown(run, points), lit)
     }
@@ -441,6 +486,10 @@ const createView = (sparks: Sparks): KnackView => {
     // It has not left her hand yet as far as it is long.
     const far = Math.hypot(tip.x - from.x, tip.y - from.y)
     if (far < NEEDLE_LENGTH) return
+    if (hasWire(run)) {
+      drawWire(threads, eye, from, now)
+      return
+    }
     const hang = { sag: 0, speed: 0, shake: needle.isBack ? 1 : 0.4 }
     drawThread(threads, threadBetween(eye, from, hang, now), 0.5)
   }
@@ -464,14 +513,20 @@ const createView = (sparks: Sparks): KnackView => {
       const { hero } = run
       const { x, y } = placeOf(hero, alpha)
       const part = isStill ? 0 : alpha
-      bag.visible = run.ending !== "fallen"
       bag.position.set(
         x + hero.facing * (BAG.x + bagSway),
         y - BAG.y - Math.max(-8, Math.min(12, -hero.vy)),
       )
       bag.scale.set(BALL_SCALE * bagSize)
       bag.rotation = bagTurn
+      ready.visible = run.ending !== "fallen" && shown > 0.05
+      ready.scale.set(NEEDLE_SCALE * READY_SCALE * shown)
+      // Its knob is up behind her, and its tip in the wool.
+      ready.position.set(bag.x + hero.facing * 14, bag.y + 12)
+      ready.rotation = hero.facing > 0 ? 0.95 : Math.PI - 0.95
       drawThreads(run, yarn, part)
+      lastBall.draw(run, bag, threads, part)
+      odd.draw(run, bag, part)
       drawLoose(yarn, part)
       light.clear()
       for (const foe of run.rooms[run.at].foes) {
@@ -487,6 +542,6 @@ const createView = (sparks: Sparks): KnackView => {
 }
 
 export const grandmother: KnackLook = {
-  pictures: [ball, needleGlass],
+  pictures: [ball, needleGlass, ...oddPictures],
   create: createView,
 }

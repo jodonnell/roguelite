@@ -2,8 +2,10 @@ import { Container, Graphics } from "pixi.js"
 import {
   isAtFullTilt,
   isGalloping,
+  lanceReach,
   MOST_SHOES,
   RUN_UP_STEPS,
+  STAMP_REACH,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
 import { isKicking, KICK_REACH } from "@/src/sim/heroes/styles/warhorse"
@@ -16,6 +18,7 @@ import { createStreaks, type StreakLook } from "../../glass/streaks"
 import { INK } from "../../look"
 import { createSpring } from "../../spring"
 import type { KnackLook } from "./look"
+import { createTack, tackPictures } from "./tack"
 
 const GOLD = "#ffcf4a"
 const COBALT = "#2f62e0"
@@ -96,11 +99,28 @@ const drawWave = (
   }
 }
 
+/** Two reins of light over and under the lance close in, and where they meet it gallops. */
+const REINS_FROM = 0.3
+const drawRunUp = (drawing: Graphics, reach: number, ready: number) => {
+  const part = (ready - REINS_FROM) / (1 - REINS_FROM)
+  if (part <= 0) return
+  const apart = 62 * (1 - part) + 9
+  const from = reach * (0.95 - 0.5 * part)
+  for (const side of [-1, 1]) {
+    const y = -WAVE.middle + side * apart
+    drawing
+      .poly([from, y - 7, reach * 1.04, y, from, y + 7, from - 22, y])
+      .fill({ color: part > 0.75 ? CREAM : PALE, alpha: 0.35 + 0.6 * part })
+      .stroke({ color: INK, width: 3, join: "round", alpha: 0.4 + 0.6 * part })
+  }
+}
+
 export const warhorse: KnackLook = {
-  pictures: [SHOE, NO_SHOE],
+  pictures: [SHOE, NO_SHOE, ...tackPictures],
   create(sparks) {
     const trails = TRAILS.map((place) => ({ place, streaks: createStreaks() }))
     const wave = new Graphics()
+    const tack = createTack()
     const gauge = new Container()
     const shoes = Array.from({ length: MOST_SHOES }, (_, i) => {
       const worn = createPart(NO_SHOE)
@@ -170,6 +190,33 @@ export const warhorse: KnackLook = {
             )
             sparks.burst(feet, { count: 10, colors: DUST, vy: 5, speed: 7 })
             break
+          case "digIn":
+            sparks.burst(feet, {
+              count: 10,
+              colors: DUST,
+              vx: hero.facing * 9,
+              vy: -4,
+              speed: 5,
+            })
+            break
+          case "stamp":
+            for (const side of [-1, 1]) {
+              sparks.crack(
+                { x: hero.x + side * 30, y: hero.y - 14 },
+                {
+                  way: side > 0 ? -0.5 : Math.PI + 0.5,
+                  reach: STAMP_REACH - 30,
+                  colors: [GOLD, CREAM, "#ffffff"],
+                  count: 4,
+                },
+              )
+              sparks.dust(
+                { x: hero.x + side * 90, y: hero.y - 6 },
+                { count: 7, size: 24, speed: 6, vx: side * 5, vy: -3 },
+              )
+            }
+            sparks.glow({ x: hero.x, y: hero.y - 20 }, 210, GOLD)
+            break
           // It was close, and that goes into its iron.
           case "nearMiss":
             sparks.ring({ x: hero.x, y: hero.y - 60 }, 120, [GOLD, CREAM])
@@ -230,7 +277,9 @@ export const warhorse: KnackLook = {
       shaking = Math.max(0, shaking - 1)
       const isFast = isGalloping(state) && hero.move !== "swing"
       const isTilting = isFast && isAtFullTilt(state)
-      const aim = isTilting ? 1 : isFast ? 0.62 : 0
+      // Whoever is on a fork is seen, and is what it pushes ahead.
+      const isLaden = state.fork.length > 0
+      const aim = isLaden ? 0 : isTilting ? 1 : isFast ? 0.62 : 0
       wasOpen = open
       open += (aim - open) * (aim > open ? 0.3 : 0.5)
       if (open < 0.03) open = 0
@@ -275,15 +324,19 @@ export const warhorse: KnackLook = {
 
     return {
       behind: new Container({
-        children: trails.map(({ streaks }) => streaks.view),
+        children: [tack.behind, ...trails.map(({ streaks }) => streaks.view)],
       }),
-      before: new Container({ children: [wave, print] }),
+      before: new Container({ children: [wave, tack.before, print] }),
       gauge,
       step(run) {
         const state = run.hero.knack
         if (state?.of !== "warhorse") return
         feel(run)
-        if (run.step !== lastStep) move(run, state)
+        tack.hear(run)
+        if (run.step !== lastStep) {
+          move(run, state)
+          tack.move(run, state)
+        }
         isStill = run.step === lastStep || run.freeze > 0
         lastStep = run.step
         shoes.forEach(({ spring }, i) => {
@@ -305,6 +358,10 @@ export const warhorse: KnackLook = {
       draw(run, alpha) {
         const { hero, stats } = run
         const { x, y } = placeOf(hero, alpha)
+        const state = hero.knack
+        if (state?.of === "warhorse") {
+          tack.draw(run, state, lanceReach(run), isStill ? 1 : alpha)
+        }
         const now = isStill ? open : wasOpen + (open - wasOpen) * alpha
         wave.clear()
         wave.position.set(x, y)
@@ -313,6 +370,9 @@ export const warhorse: KnackLook = {
           const colors =
             trail === TILTING ? [GOLD, "#ffffff", COBALT] : [PALE, CREAM]
           drawWave(wave, stats.reach, colors, now, time)
+        }
+        if (state?.of === "warhorse" && state.phase === "calm") {
+          drawRunUp(wave, lanceReach(run), state.runUp / RUN_UP_STEPS)
         }
         const age = (sinceKick + (isStill ? 0 : alpha)) / PRINT_STEPS
         print.visible = age < 1
