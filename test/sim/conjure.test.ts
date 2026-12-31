@@ -3,6 +3,7 @@ import { castsOf } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type SpellName, spells } from "@/src/sim/spells"
+import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 import { cast, deedsOf, EMPTY, foeOf, HALL, holding } from "./spells/cast"
@@ -131,12 +132,13 @@ describe("a spell that was found", () => {
 
 describe("each spell", () => {
   it.each(names)("%s says what it does, and costs a few good blows", (name) => {
-    const { blurb, cost } = spells[name]
+    const { blurb, cost, isReflex }: Spell = spells[name]
     expect(blurb.length).toBeLessThan(90)
     const { windup, active, recovery } = heroes.bellguard.stats
     const blows = cost / (windup + active + recovery)
     expect(blows).toBeGreaterThan(2)
-    expect(blows).toBeLessThan(12)
+    // One that turns back a hurt whenever it is ready wins fights by itself.
+    expect(blows).toBeLessThan(isReflex ? 20 : 12)
   })
 
   it.each(names)("%s never lasts for ever, nor hurts its own hero", (name) => {
