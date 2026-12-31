@@ -40,6 +40,8 @@ type Press = (at: number, run: Run) => Partial<Input>
 
 type Take = Readonly<{
   room?: RoomName
+  /** The part of the castle that it is seen in, if not the first that has it. */
+  part?: number
   hero?: HeroName
   /** The hero stands in this column, on this row. */
   column?: number
@@ -61,6 +63,7 @@ const OF_BOSS = { floor: 15 } as const
 
 const inRoom = ({
   room = HALL.room,
+  part,
   hero = "bellguard",
   column = HALL.column,
   floor = HALL.floor,
@@ -72,7 +75,7 @@ const inRoom = ({
   after,
   isEntry = false,
 }: Take): Scene => {
-  const run = runInRoom(room, hero, 3)
+  const run = runInRoom(room, hero, 3, part)
   run.heir = { ...run.heir, quirk: "goodNapper" }
   const x = (column + 0.5) * CELL
   const y = floor * CELL
@@ -140,6 +143,21 @@ const entrance = (part: number, hero: HeroName) => (): Scene => {
 const hall =
   (room: RoomName, column: number, floor: number, press: Press) => () =>
     inRoom({ room, column, floor, press, steps: 180, hero: "foxglove" })
+
+/** One hall in several parts of the castle, won, to lay the pictures side by side. */
+const same =
+  (room: RoomName, part: number, column: number, floor: number) => () =>
+    inRoom({
+      room,
+      part,
+      column,
+      floor,
+      stage(run) {
+        alone(run)
+        run.rooms[run.at].color = 1
+      },
+      steps: 60,
+    })
 
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
@@ -485,6 +503,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
   "hall-chimneys": hall("chimneyRow", 11, 12, strikeAt(20)),
   "hall-vane": hall("vaneRoof", 13, 14, strikeAt(20)),
+  "same-dance-quiet": same("danceFloor", 1, 24, 24),
+  "same-dance-attic": same("danceFloor", 2, 24, 24),
+  "same-well-attic": same("spikeWell", 2, 5, 16),
+  "same-well-roofs": same("spikeWell", 3, 5, 16),
   "entrance-quiet": entrance(1, "foxglove"),
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
