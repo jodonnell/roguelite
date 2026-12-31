@@ -9,7 +9,7 @@ const APART = 31
 const FEWEST = 6
 /** How round the corners are, as a part of the shorter side, and at most. */
 const ROUND = 0.5
-const MOST_ROUND = 34
+const MOST_ROUND = 70
 
 /**
  * Around the edge of a box with round corners, evenly, and pointing away from it. They
