@@ -67,7 +67,7 @@ const PAGES: readonly Page[] = [
     foe: ["leaflet"],
     room: ["paperBridge"],
     upgrade: ["deepPurse", "heavyHeels"],
-    custom: ["finds"],
+    custom: ["finds", "siege"],
   },
   {
     hero: ["grandmother"],
@@ -75,7 +75,7 @@ const PAGES: readonly Page[] = [
     foe: ["moonbob"],
     room: ["organLoft"],
     upgrade: ["swallowRibbon"],
-    custom: ["spells"],
+    custom: ["spells", "pairs"],
   },
   {
     quirk: ["goodNapper", "lateShadow"],
@@ -83,26 +83,23 @@ const PAGES: readonly Page[] = [
     weapon: ["ladle"],
     room: ["dryDock"],
     upgrade: ["honeyThimble"],
-    custom: ["seller", "traps"],
+    custom: ["seller", "traps", "champions"],
   },
   {
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
     room: ["dryingLoft"],
     upgrade: ["nimbleWrists"],
-    custom: ["pairs"],
   },
   {
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
-    custom: ["siege"],
   },
   {
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["overdue"],
     room: ["sunkenKitchen"],
-    custom: ["champions"],
   },
   { quirk: ["holeInPocket", "ownCloud", "clockwork"], room: ["pendulumLoft"] },
   {
