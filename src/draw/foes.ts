@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
+import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
@@ -74,12 +75,12 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
       const over = y - high - WARNING_GAP
       // Under a foe that hangs right below the edge of the screen.
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
-      warning.scale.set(0.95 + Math.sin(time * 0.5) * 0.15)
+      warning.scale.set(0.95 + Math.sin(time * 0.26) * 0.15)
     },
-    shatter(direction: number) {
+    shatter(direction: number, isFlashing: boolean) {
       warning.visible = false
       ward.visible = false
-      figure.shatter(direction)
+      figure.shatter(direction, isFlashing)
     },
     scatter: figure.scatter,
     destroy() {
@@ -90,7 +91,7 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
 }
 type FoeView = ReturnType<typeof createFoeView>
 
-export const createFoesView = (): FoesView => {
+export const createFoesView = (flashes: Flashes): FoesView => {
   preloadGlass([warningGlass, wardGlass])
   for (const look of Object.values(foeGlasses)) {
     preloadGlass(picturesOf(look))
@@ -103,6 +104,8 @@ export const createFoesView = (): FoesView => {
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []
+  /** A foe turns white when it is hit, unless that would flicker. */
+  const isFlashing = () => flashes.ask() > 0.5
   let shown: Readonly<{ run: Run; at: number }> | null = null
 
   const viewOf = (foe: Foe): FoeView => {
@@ -127,7 +130,7 @@ export const createFoesView = (): FoesView => {
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
         if (isHere && fall?.type === "foeFell") {
-          foeView.shatter(fall.direction)
+          foeView.shatter(fall.direction, isFlashing())
           fallen.push(foeView)
         } else foeView.destroy()
       }
@@ -141,7 +144,9 @@ export const createFoesView = (): FoesView => {
       for (const event of run.events) {
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
-        if (foe) viewOf(foe).hit(event.direction, run.stats.repeats)
+        if (foe) {
+          viewOf(foe).hit(event.direction, run.stats.repeats, isFlashing())
+        }
       }
       for (const foe of foes) {
         viewOf(foe).step(foe, run.freeze > 0 || foe.heldSteps > 0)

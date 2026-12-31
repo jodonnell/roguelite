@@ -37,7 +37,7 @@ export const createSpellSign = (): SpellSign => {
     visible: false,
   })
   let shown = ""
-  let shownCaps = ""
+  let shownCaps: Device | null = null
   let time = 0
   /** It jumps when it is ready, and when it is cast. */
   let jump = 0
