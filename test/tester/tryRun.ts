@@ -97,6 +97,11 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     const [{ door }] = rooms[boss].exits
     if (isAtBoss) enterRoom(run, boss, door)
     if (weapon) arm(run, weapon)
+    // If it is on a lectern already, that stands empty.
+    run.unread = run.unread.filter((other) => other !== spell)
+    for (const { lecterns } of run.rooms) {
+      for (const one of lecterns) if (one.held?.name === spell) one.held = null
+    }
     run.spell = freshSpell(spell)
     toughen(run)
     return run
