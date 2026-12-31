@@ -2,6 +2,7 @@ import {
   Container,
   Geometry,
   GlProgram,
+  Graphics,
   Mesh,
   Shader,
   type TextureSource,
@@ -234,6 +235,9 @@ const createQuad = () =>
   })
 
 type Body = Readonly<{ x: number; y: number; width: number; height: number }>
+/** In so many steps a piece appears that comes late. */
+const APPEAR_STEPS = 24
+
 type Tile = { mesh: Mesh<Geometry, Shader>; shaders: Record<Quality, Shader> }
 
 export const createScene = () => {
@@ -283,6 +287,8 @@ export const createScene = () => {
   const outsides = { sky: createLayer(), land: createLayer() }
   const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
   const tiles = new Map<string, Tile>()
+  /** Dark glass stands in for the pieces of the far wall that are to come. */
+  const curtains = new Map<string, Graphics>()
   /** What drifts by outside goes here. */
   const weather = new Container()
   const back = new Container({
@@ -360,6 +366,8 @@ export const createScene = () => {
     /** Begins with an empty room. */
     showRoom(size: Size, isFlipped: boolean) {
       for (const name of tiles.keys()) drop(name)
+      for (const curtain of curtains.values()) curtain.destroy()
+      curtains.clear()
       room = size
       farFlip = isFlipped ? -1 : 1
     },
@@ -373,6 +381,25 @@ export const createScene = () => {
       })
       farMeshes[part] = mesh
       layer.view.addChild(mesh)
+    },
+    /** Hides the world outside where a piece of the far wall is still missing. */
+    addCurtain(name: string, { x, y, width, height }: Area, color: string) {
+      if (curtains.has(name)) return
+      const curtain = new Graphics().rect(x, y, width, height).fill(color)
+      curtain.tint = 0x6c6c6c
+      curtains.set(name, curtain)
+      layers.wall.view.addChildAt(curtain, 0)
+    },
+    /** Pieces that came late appear, before what stood in for them goes. */
+    step() {
+      for (const [name, curtain] of curtains) {
+        const mesh = tiles.get(name)?.mesh
+        if (!mesh) continue
+        mesh.alpha = Math.min(1, mesh.alpha + 1 / APPEAR_STEPS)
+        if (mesh.alpha < 1) continue
+        curtain.destroy()
+        curtains.delete(name)
+      }
     },
     hasTile: (name: string) => tiles.has(name),
     addTile(
@@ -394,6 +421,7 @@ export const createScene = () => {
         geometry: quad,
         shader: shaders[quality],
       })
+      if (curtains.has(name)) mesh.alpha = 0
       layers[layer].view.addChild(mesh)
       tiles.set(name, { mesh, shaders })
     },

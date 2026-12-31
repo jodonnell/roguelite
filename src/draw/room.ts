@@ -116,12 +116,15 @@ const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
         const { left, right, isRoof } = line
         const end = isRoof ? y : y + CELL
         g.poly([x, y + left, x + CELL, y + right, x + CELL, end, x, end])
-        g.fill(mood.stone[0])
+        g.fill({ color: mood.stone[0], alpha: 0.5 })
         if (isRoof) return
         g.moveTo(x, y + left + 9).lineTo(x + CELL, y + right + 9)
         g.stroke({ color: "#c99a35", width: 15 })
       } else if (cell === "solid") {
-        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill(mood.stone[0])
+        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill({
+          color: mood.stone[0],
+          alpha: 0.5,
+        })
         const above = grid[row - 1]?.[column]
         const isTop = above && above !== "solid" && !isSlant(above)
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
@@ -438,6 +441,16 @@ export const createRoomView = (): RoomView => {
     show(run, shown)
     // It was ready when the hero came: then there is nothing to fade in.
     if (shown.frame) shown.part = 1
+    standIn(shown)
+  }
+
+  /** Hides the holes that pieces of the far wall leave until they come. */
+  const standIn = ({ toShow, size, plan }: Shown) => {
+    for (const job of toShow) {
+      if (job.layer !== "wall") continue
+      const area = tilesOf(job.layer, size)[job.tile]
+      scene.addCurtain(nameOf(job), area, moods[plan.mood].deep[0])
+    }
   }
 
   /** Shows the glass as soon as it is painted. */
@@ -616,8 +629,10 @@ export const createRoomView = (): RoomView => {
       if (lookSteps >= LOOK_STEPS) {
         lookSteps = 0
         lookAhead(run, shown)
+        standIn(shown)
       }
       show(run, shown)
+      scene.step()
       hush.step(run)
       lights.step(run)
       arrival.step(run)
