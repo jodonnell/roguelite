@@ -38,11 +38,18 @@ const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
+const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
 const SHOT_COLORS = {
-  blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
+  ball: INK_COLORS,
+  blot: INK_COLORS,
   chip: ["#ffcf4a", "#e39a35"],
+  drop: ["#ff9ab0", "#f0708f", "#ffc85a"],
+  ember: ["#ffa92e", "#fff2b0", "#ff8a2e"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  gust: ["#fff8e4", "#d8f0ff", "#ffe2a0"],
+  note: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   wave: GOLD,
 }
 
@@ -89,7 +96,7 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhibk", WHITE)
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -140,6 +147,29 @@ export const createEffects = (): Effects => {
         })
         tag(x, y - 70, "clang!", "#ffe08a", 30)
         shakeBy(5)
+        break
+      case "sentBack":
+        ring(event, 100, PAPER)
+        glow(event, 150, "#d9ff7a")
+        burst(event, {
+          count: 14,
+          colors: INK_COLORS,
+          vx: event.direction * 9,
+          speed: 9,
+          size: 12,
+          headStart: 2,
+        })
+        tag(x, y - 80, "back!", "#d9ff7a", 34)
+        shakeBy(10)
+        break
+      case "bounced":
+        burst(event, {
+          count: 6,
+          colors: INK_COLORS,
+          vy: -4,
+          speed: 5,
+          size: 9,
+        })
         break
       case "ring":
         for (const reach of [120, 260, 420]) ring(event, reach, GOLD)

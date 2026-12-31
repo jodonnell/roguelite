@@ -1,14 +1,26 @@
 import type { FoeName } from "@/src/sim/foes"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
+import { candleback } from "./candleback"
 import type { Champion } from "./champion"
+import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
+import { moonbob } from "./moonbob"
+import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
+import { puddlewick } from "./puddlewick"
+import { sloshpot } from "./sloshpot"
 
 /** Who may come as a champion, once in a while: see `crown.ts`. */
 export const champions: Partial<Record<FoeName, Champion>> = {
   biter,
   buttress,
+  candleback,
+  dingle,
   leaflet,
+  moonbob,
+  omnibus,
   overdue,
+  puddlewick,
+  sloshpot,
 }

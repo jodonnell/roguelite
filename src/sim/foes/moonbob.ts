@@ -2,7 +2,6 @@ import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood } from "./foe"
 
 const WIDTH = 112
-const HEIGHT = 112
 /** How far it swings to each side, as an angle from hanging straight down. */
 export const SWING = 0.85
 /** It wakes when a hero is as near to its pivot as its rod is long, and this. */
@@ -12,23 +11,23 @@ const WINDUP_STEPS = 60
 /** At the end of the wind-up it holds still for so long. */
 const HOLD_STEPS = 16
 /** From one side to the other, and from there back to the middle. */
-const ACROSS_STEPS = 78
+export const ACROSS_STEPS = 78
 const BACK_STEPS = 56
 const DIZZY_STEPS = 130
 
 type Place = Readonly<{ x: number; y: number }>
 
 /** The point in the ceiling over its home that it hangs from. */
-export const pivotOf = ({ homeX, homeY }: Foe, grid: Grid): Place => {
+export const pivotOf = ({ homeX, homeY, height }: Foe, grid: Grid): Place => {
   const column = Math.floor(homeX / CELL)
-  let row = Math.floor((homeY - HEIGHT) / CELL)
+  let row = Math.floor((homeY - height) / CELL)
   while (row > 0 && cellAt(grid, column, row) !== "solid") row -= 1
   return { x: homeX, y: (row + 1) * CELL }
 }
 
 /** From its pivot to its middle. */
-export const rodOf = ({ homeY }: Foe, pivot: Place) =>
-  homeY - HEIGHT / 2 - pivot.y
+export const rodOf = ({ homeY, height }: Foe, pivot: Place) =>
+  homeY - height / 2 - pivot.y
 
 /** From 0 to 1, slow at both ends. */
 const ease = (part: number) => (1 - Math.cos(Math.PI * part)) / 2
@@ -42,7 +41,7 @@ export const moonbob: FoeKind = {
   name: "Moonbob",
   mark: "k",
   width: WIDTH,
-  height: HEIGHT,
+  height: 112,
   health: 40,
   weight: 8,
   touch: 18,
@@ -54,8 +53,8 @@ export const moonbob: FoeKind = {
     const { hero } = run
     const pivot = pivotOf(foe, run.rooms[run.at].grid)
     const rod = rodOf(foe, pivot)
-    const angle = Math.atan2(foe.x - pivot.x, foe.y - HEIGHT / 2 - pivot.y)
-    const { moodSteps } = foe
+    const { moodSteps, height } = foe
+    const angle = Math.atan2(foe.x - pivot.x, foe.y - height / 2 - pivot.y)
 
     /** Which way its rod is to point now. */
     const next = (): number => {
@@ -94,6 +93,6 @@ export const moonbob: FoeKind = {
 
     const to = next()
     foe.vx = pivot.x + Math.sin(to) * rod - foe.x
-    foe.vy = pivot.y + Math.cos(to) * rod + HEIGHT / 2 - foe.y
+    foe.vy = pivot.y + Math.cos(to) * rod + height / 2 - foe.y
   },
 }

@@ -19,11 +19,15 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
+          /** A ball of ink hits the floor, and goes on. */
+          | "bounced"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
+    /** The hero has hit a shot back to where it came from. */
+    | { type: "sentBack"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
     /** A champion has fallen. A "foeFell" comes with it. */

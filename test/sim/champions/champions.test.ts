@@ -4,6 +4,7 @@ import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
 import { crown } from "@/src/sim/champions/crown"
 import type { FoeName } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { createFoe, kindOf, sendHome } from "@/src/sim/stepFoes"
@@ -23,6 +24,9 @@ describe.each(names)("the champion of the kind %s", (name) => {
 
   it("does its trick, and what its kind does as well", () => {
     const { run, foe } = meet(name)
+    // A bell rings for others only if there are any.
+    const other = createFoe("buttress", 51, 4 * CELL, foe.y)
+    run.rooms[run.at].foes.push(other)
     run.hero.safeSteps = 1e6
     const seen = new Set<string>()
     for (let i = 0; i < 3000; i += 1) {

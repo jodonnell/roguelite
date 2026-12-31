@@ -2,7 +2,18 @@ import { type Body, createBody } from "./body"
 import type { Run } from "./state"
 
 /** What a shot is drawn as. */
-export type ShotLook = "blot" | "chip" | "firefly" | "puddle" | "wave"
+export type ShotLook =
+  | "ball"
+  | "blot"
+  | "chip"
+  | "drop"
+  | "ember"
+  | "firefly"
+  | "gust"
+  | "note"
+  | "puddle"
+  | "star"
+  | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
 export type Shot = Body & {
@@ -15,6 +26,8 @@ export type Shot = Body & {
   age: number
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
+  /** So often it still bounces off the floor. */
+  bounces?: number
 }
 
 type Launch = Readonly<
@@ -22,6 +35,7 @@ type Launch = Readonly<
     size: number
     isFriendly?: boolean
     lasts?: number
+    bounces?: number
   }
 >
 
