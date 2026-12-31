@@ -21,6 +21,7 @@ import type { KnackLook, KnackView } from "./look"
 import type { Sparks } from "../../sparks/sparks"
 import { ball, needleGlass, YARN, YARN_LIGHT } from "./yarn/glass"
 import { createOdd, drawWire, oddPictures } from "./yarn/odd"
+import { createLastBall } from "./yarn/lastBall"
 import { createLunges } from "./yarn/lunges"
 import {
   createHang,
@@ -140,6 +141,7 @@ const createView = (sparks: Sparks): KnackView => {
   const flying = createPart(needleGlass).view
   const lunges = createLunges()
   const odd = createOdd()
+  const lastBall = createLastBall()
   const gauge = createGauge()
   behind.addChild(
     ready,
@@ -361,6 +363,7 @@ const createView = (sparks: Sparks): KnackView => {
     const { hero } = run
     const isTight = !!yarn.pull
     odd.step(yarn)
+    lastBall.step(run, bag)
     const goesAlong = ["fly", "stitch"].includes(yarn.pull?.kind ?? "")
     if (!goesAlong) flownFrom = null
     else flownFrom ??= { x: hero.x, y: hero.y - hero.height / 2 }
@@ -510,19 +513,19 @@ const createView = (sparks: Sparks): KnackView => {
       const { hero } = run
       const { x, y } = placeOf(hero, alpha)
       const part = isStill ? 0 : alpha
-      bag.visible = run.ending !== "fallen"
       bag.position.set(
         x + hero.facing * (BAG.x + bagSway),
         y - BAG.y - Math.max(-8, Math.min(12, -hero.vy)),
       )
       bag.scale.set(BALL_SCALE * bagSize)
       bag.rotation = bagTurn
-      ready.visible = bag.visible && shown > 0.05
+      ready.visible = run.ending !== "fallen" && shown > 0.05
       ready.scale.set(NEEDLE_SCALE * READY_SCALE * shown)
       // Its knob is up behind her, and its tip in the wool.
       ready.position.set(bag.x + hero.facing * 14, bag.y + 12)
       ready.rotation = hero.facing > 0 ? 0.95 : Math.PI - 0.95
       drawThreads(run, yarn, part)
+      lastBall.draw(run, bag, threads, part)
       odd.draw(run, bag, part)
       drawLoose(yarn, part)
       light.clear()

@@ -29,6 +29,8 @@ type Take = Readonly<{
   foes?: readonly (readonly [kind: FoeName, away: number, health?: number])[]
   /** They stand still, to be looked at. */
   isCalm?: boolean
+  /** How much she has left, if not all. */
+  health?: number
   beats?: readonly Beat[]
   steps?: number
 }>
@@ -47,6 +49,7 @@ const played = ({
   finds = [],
   foes = [],
   isCalm = true,
+  health,
   beats = [],
   steps = 150,
 }: Take): Scene => {
@@ -54,6 +57,7 @@ const played = ({
   const { hero } = run
   const [x, y] = [30.5 * CELL, 34 * CELL]
   Object.assign(hero, { x, wasX: x, y, wasY: y, facing: 1, isGrounded: true })
+  if (health) hero.health = health
   const room = run.rooms[run.at]
   Object.assign(room, { props: [], pieces: [] })
   room.foes = foes.map(([kind, away, health = 60], i) => {
@@ -83,6 +87,13 @@ const X = { attack: true }
 const C = { dash: true }
 
 export const grandmotherFilms: Readonly<Record<string, () => Scene>> = {
+  "granny-falls": () =>
+    played({
+      foes: [["biter", 4]],
+      isCalm: false,
+      health: 1,
+      steps: 260,
+    }),
   "granny-two": () =>
     played({
       foes: [
