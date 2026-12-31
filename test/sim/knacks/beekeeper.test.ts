@@ -219,6 +219,41 @@ describe("bees", () => {
       expect(other.health).toBeLessThan(before[1])
     })
 
+    it("never bring it higher than their keeper gets herself", () => {
+      const run = runIn(
+        `
+##################
+#................#
+#................#
+#................#
+#................#
+#................#
+#................#
+#................#
+#................#
+#..@.c...........#
+##################
+`,
+        {
+          heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
+          stats: { bees: 3, beeDamage: 1 },
+        },
+      )
+      const [foe] = foesOf(run)
+      foe.health = 1000
+      play(run, {}, 1)
+      Object.assign(beesOf(run)[0], { task: "sting", foe: foe.id, stings: 9 })
+      let highest = run.hero.y
+      const watch = () => {
+        highest = Math.min(highest, foe.y)
+        return false
+      }
+      play(run, { spell: true, up: true }, 60, watch)
+      play(run, { up: true }, 60, watch)
+      expect(run.hero.y - highest).toBeGreaterThan(2 * CELL)
+      expect(run.hero.y - highest).toBeLessThan(5 * CELL)
+    })
+
     it("hit those who stand next to where it comes down", () => {
       const run = facing("#...@.c...c......#")
       const [, other] = foesOf(run)

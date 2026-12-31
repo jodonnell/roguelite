@@ -20,6 +20,8 @@ export type Flung = {
   steps: number
   vx: number
   vy: number
+  /** Where it goes up no more. */
+  highest: number
   damage: number
   /** Whom it has hit on its way already, by number. */
   struck: number[]

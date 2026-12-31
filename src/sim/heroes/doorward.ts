@@ -6,9 +6,11 @@ export const doorward: HeroKind = {
   blurb:
     "With his door he is slow, and safe from behind. Set down, it leaves him quick and bare.",
   knack: "Set down the door, wind it up with the key, and burst out",
+  attack: "Let them in, and out behind you",
+  dash: "Ride your door for as long as you hold it",
   stats: {
     ...PLAIN_STATS,
-    health: 165,
+    health: 128,
     speed: 7,
     weight: 1.7,
     damage: 17,

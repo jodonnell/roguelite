@@ -1,4 +1,4 @@
-import { type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
+import { blowStats, type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   type Aim,
@@ -549,8 +549,9 @@ const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 /** Which cut of its swing the hero is in, and for how many steps. */
 export const cutOf = ({
   hero,
-  stats,
+  stats: usual,
 }: Run): Readonly<{ cut: number; at: number; steps: number }> | null => {
+  const stats = blowStats(hero, usual)
   if (swingPhase(hero, stats) !== "active") return null
   const steps = Math.ceil(stats.active / stats.cuts)
   const passed = hero.moveSteps - stats.windup
@@ -590,7 +591,8 @@ const swingAim = (
   isSteady: boolean,
   time: number,
 ): Aim<HeroNumber> | null => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   const phase = swingPhase(hero, stats)
   if (!phase) return null
   const number = hero.swings
@@ -646,7 +648,8 @@ export const aimOf = (
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
-  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
+  if (hero.move === "dash")
+    return aim("dash", run.stats.dashSteps, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)

@@ -289,10 +289,10 @@ describe("the jar with a loose lid", () => {
 
   it("lets fireflies out by itself, now and then as the hero swings", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
-      const [first, ...others] = swingFor(
-        wearing("fireflyJar", { hero, floor: FAR }),
-        12,
-      )
+      const run = wearing("fireflyJar", { hero, floor: FAR })
+      // Some heroes hit from afar as well.
+      for (const foe of run.rooms[run.at].foes) foe.health = 10_000
+      const [first, ...others] = swingFor(run, 12)
       expect(first, hero).toBe(1)
       expect(others, hero).toContain(0)
       expect(others, hero).toContain(1)

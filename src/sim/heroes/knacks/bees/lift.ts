@@ -41,7 +41,7 @@ const LIFT_SPEED = 23
 /** Where a foe hangs, from its keeper's feet to its middle. */
 const HELD_AHEAD = 120
 const HELD_UP = 190
-const HELD_HIGH = 290
+const HELD_HIGH = 240
 const HELD_LOW = 60
 
 const FLING_SPEED = 30
@@ -163,6 +163,7 @@ const fling = (state: BeekeeperKnack, run: Run, foe: Foe) => {
     steps: 0,
     vx: (x / long) * FLING_SPEED,
     vy: (y / long) * FLING_SPEED,
+    highest: run.hero.y - HELD_HIGH,
     damage: run.stats.beeDamage * stings,
     struck: [foe.id],
   }
@@ -196,6 +197,8 @@ export const stepLift = (state: BeekeeperKnack, run: Run) => {
   const { lift, flung } = state
   if (flung) {
     const foe = foeWith(run, flung.foe)
+    // Nobody is to be thrown up to where she can't follow.
+    if (foe && foe.y < flung.highest) flung.vy = Math.max(0, flung.vy)
     if (foe) shove(foe, flung.vx, flung.vy)
     else state.flung = null
   }

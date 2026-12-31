@@ -1,3 +1,5 @@
+import type { HeroName } from "./heroes"
+
 /**
  * All that a hero is good and bad at. A hero starts with some, and upgrades and
  * quirks change them. Speeds are in pixels per step.
@@ -64,7 +66,20 @@ export type Stats = {
   soupDamage: number
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
+  /** Whose way to attack and to dash it has, if not that of all. See `styles/`. */
+  ownAttack: HeroName | null
+  ownDash: HeroName | null
   speed: number
+  /** How fast it leaves the ground: a hero has to get up 3 cells. */
+  jumpSpeed: number
+  /** How well it steers in the air, how strongly it is pulled down, and its fastest fall. */
+  airControl: number
+  gravity: number
+  fallSpeed: number
+  /** How fast and for how many steps it dashes, and from one dash to the next. */
+  dashSpeed: number
+  dashSteps: number
+  dashRest: number
   /**
    * Fireflies sent out by one spell, what each sting takes, and for how many steps
    * they rest when they are back. The witch's are her knack, and go by a swing.
@@ -150,6 +165,8 @@ export const PLAIN_WEAPON = {
   ladleful: 0,
   soupDamage: 1,
   isThrown: false,
+  // It goes with the weapon that the hero sets out with.
+  ownAttack: null as HeroName | null,
 } satisfies Partial<Stats>
 
 /**
@@ -159,6 +176,14 @@ export const PLAIN_WEAPON = {
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
   weight: 1,
+  jumpSpeed: 21,
+  airControl: 1,
+  gravity: 1,
+  fallSpeed: 23,
+  dashSpeed: 23,
+  dashSteps: 12,
+  dashRest: 32,
+  ownDash: null,
   plunge: 1.2,
   goldShare: 1,
   fireflies: 0,

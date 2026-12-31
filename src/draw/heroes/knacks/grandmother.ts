@@ -1,7 +1,7 @@
 import { Container, Graphics, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, isThin, slantAt } from "@/src/sim/grid"
-import { swingPhase } from "@/src/sim/hero"
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import {
   farBetween,
   foeWith,
@@ -273,7 +273,8 @@ const createView = (sparks: Sparks): KnackView => {
 
   /** The light of a lunge, in the first step in which it hits. */
   const watchLunge = (run: Run) => {
-    const { hero, stats } = run
+    const { hero } = run
+    const stats = blowStats(hero, run.stats)
     if (swingPhase(hero, stats) !== "active" || hero.swings === swings) return
     swings = hero.swings
     // Only her own rapier is thrust like this. What she finds has its own light.

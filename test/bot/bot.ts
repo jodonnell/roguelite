@@ -1,7 +1,13 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
 import { doorPassed } from "@/src/sim/doors"
 import { type Grid, hasSpikes } from "@/src/sim/grid"
-import { bounce, type Hero, isPlunging, stepHero } from "@/src/sim/hero"
+import {
+  blowStats,
+  bounce,
+  type Hero,
+  isPlunging,
+  stepHero,
+} from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { boxOfProp } from "@/src/sim/props"
 import { draw, type Keeper } from "@/src/sim/random"
@@ -12,6 +18,7 @@ import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { wantsKnack } from "./knacks"
 import { canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS } from "./ducking"
+import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -58,34 +65,6 @@ export const LEVELS = {
 } satisfies Record<string, Level>
 export type LevelName = keyof typeof LEVELS
 
-/** What it may hold from now on. */
-type Plan = Readonly<{
-  way: number
-  after: number
-  turnAt: number
-  /** For how many steps jump is held, from which step on. */
-  jumpAt: number
-  jumpFor: number
-  /** It lets itself fall through a platform, or plunges. */
-  down: boolean
-  attackAt: number
-  dashAt: number
-  castAt: number
-}>
-
-const NEVER = 1000
-const plan = (what: Partial<Plan>): Plan => ({
-  way: 0,
-  after: what.way ?? 0,
-  turnAt: NEVER,
-  jumpAt: NEVER,
-  jumpFor: NEVER,
-  down: false,
-  attackAt: NEVER,
-  dashAt: NEVER,
-  castAt: NEVER,
-  ...what,
-})
 const WAYS = [1, -1, 0] as const
 
 const onGround = (): Plan[] => {
@@ -153,7 +132,11 @@ const inputOf = (p: Plan, step: number, hero: Hero): Input => {
     right: now > 0,
     jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
     down: p.down && (isPlunge ? step >= p.attackAt : step < 4),
-    attack: step === p.attackAt && !hero.held.attack,
+    attack:
+      step >= p.attackAt &&
+      step < p.attackAt + p.attackFor &&
+      // What is held already can only be held on.
+      (p.attackFor > 1 || !hero.held.attack),
     dash: step === p.dashAt,
     spell: step === p.castAt,
   }
@@ -208,7 +191,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     sights = []
     path.clear()
     attacks = new Map()
-    ways = waysThrough(run.castle.rooms[at].template)
+    ways = waysThrough(run.castle.rooms[at].template, run.heir.hero)
     progress = { foes: -1, health: 0, props: 0, step: run.step }
   }
 
@@ -382,13 +365,14 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         return worth - 60
       }
       if (isPlunging(hero)) {
-        if (hitIn(plungeBox(hero), stats.damage * stats.plunge, t)) {
+        const { damage, plunge } = blowStats(hero, stats)
+        if (hitIn(plungeBox(hero), damage * plunge, t)) {
           bounce(hero, stats, events)
           events.length = 0
         }
       }
       const swing = swingBox(hero, stats)
-      if (swing) hitIn(swing, stats.damage, t)
+      if (swing) hitIn(swing, blowStats(hero, stats).damage, t)
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,
@@ -503,7 +487,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(canCast(run) && !isCalm ? casts : []),
     ]
-    const all = [...plans, ...more]
+    const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]
+    const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]
     since = 0
     thinkIn = isCalm ? 14 : level.thinksEvery
     if (chance(level.slips)) {

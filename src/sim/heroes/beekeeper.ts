@@ -6,6 +6,8 @@ export const beekeeper: HeroKind = {
   blurb:
     "Her dipper only points: her bees sting, guard and carry. Those that are out can't guard.",
   knack: "Lift the foe that is stung, and fling it. Or call the bees home",
+  attack: "Send a bee at whom you point at. Hold it for more",
+  dash: "Hold it, and the bees at home carry you",
   stats: {
     ...PLAIN_STATS,
     health: 80,
@@ -14,9 +16,10 @@ export const beekeeper: HeroKind = {
     damage: 2,
     push: 0.3,
     reach: 152,
-    windup: 5,
+    windup: 4,
     active: 5,
-    recovery: 8,
+    recovery: 6,
+    repeats: true,
     bees: 5,
     beeDamage: 2.5,
   },

@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
@@ -24,6 +25,7 @@ import { armWith } from "./weapons/weapon"
 export const drawHero = (name: HeroName): Container =>
   drawFigure(heroLooks[name])
 
+const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
   Readonly<{
     /** What of its knack is seen behind the foes. */
@@ -44,17 +46,16 @@ type Shown = Readonly<{
 
 const figureOf = ({ glass, figure, other }: Shown, run: Run): HeroFigure => {
   // As a paper dart, it is all there is of it.
-  const isDart = run.conjured.some(({ look }) => look === "dart")
   const isOther = !!other && !!glass.other?.isNow(run)
-  figure.view.visible = !isDart && !isOther
-  if (other) other.view.visible = !isDart && isOther
+  figure.view.visible = !isDart(run) && !isOther
+  if (other) other.view.visible = !isDart(run) && isOther
   return isOther ? other : figure
 }
 
 const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
-const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
+export const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
   const own = heroLooks[hero]
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
@@ -121,6 +122,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   return {
     view,
+    spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     far,
     gauge,
     step(run) {

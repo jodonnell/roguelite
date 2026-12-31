@@ -119,6 +119,7 @@ export const DEEDS: Readonly<
         steps: 0,
         vx: way * 30,
         vy: 0,
+        highest: 0,
         damage: 10,
         struck: [flung.id],
       }

@@ -36,7 +36,7 @@ exports[`what has been approved stays as it is > for the beekeeper 1`] = `
   "strikes": {
     "damage": 2,
     "freeze": 5,
-    "landed": 6,
+    "landed": 5,
   },
 }
 `;
