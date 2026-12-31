@@ -21,6 +21,7 @@ import { INK } from "@/src/draw/look"
 import { createShards } from "@/src/draw/glass/shards"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
+import { createPointer } from "./pointer"
 import { GATE_WORDS } from "./plates/gate"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
@@ -73,6 +74,9 @@ export const createGatePage = (hands: Hands): Page => {
     .stroke({ color: INK, width: 13, join: "round" })
     .poly([...arch(0, 14, 134, 230)])
     .stroke({ color: "#fffbe8", width: 6, join: "round" })
+  const pointer = createPointer()
+  /** Where it is just now. */
+  const tip = { x: DOOR.x, y: DOOR.y }
   const goHint = createHints(DOOR.x, 980, 30)
   const hints = createHints(GATE_WORDS.x, 1050, 26)
   const content = new Container({
@@ -90,6 +94,7 @@ export const createGatePage = (hands: Hands): Page => {
       ...labels.map(({ label }) => label),
       goHint.view,
       shards.view,
+      pointer.view,
       hints.view,
     ],
   })
@@ -326,6 +331,13 @@ export const createGatePage = (hands: Hands): Page => {
       const at = isGoing
         ? { x: stand.x, y: stand.y - 150 }
         : { x: placeOfCandle(chosen).x, y: placeOfCandle(chosen).y - 110 }
+      const over = isGoing
+        ? { x: stands.x, y: stands.y - (behind > 0 ? 200 : 470) }
+        : { x: at.x, y: at.y - 92 }
+      const pace = Math.min(1, seconds * 14)
+      tip.x += (over.x - tip.x) * pace
+      tip.y += (over.y - tip.y) * pace
+      pointer.draw(tip.x, tip.y, seconds)
       const lights: Light[] = [
         { ...at, reach: 260, color: [1, 0.86, 0.6], strength: 0.75 },
         // Each flame lights the glass around it.
