@@ -9,6 +9,7 @@ import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
+import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -32,6 +33,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
   const room = createRoomView()
+  const laundry = createLaundryView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
@@ -49,6 +51,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const world = new Container({
     children: [
       room.view,
+      laundry.view,
       leaves.view,
       things.view,
       foes.view,
@@ -74,6 +77,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         view.tint = light * 0x10101
       }
       room.step(now)
+      laundry.step(now)
       foes.step(now)
       geese.step(now)
       hero.step(now)
@@ -93,6 +97,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const camera = room.camera(screen.run, alpha)
         world.position.set(camera.x + x, camera.y + y)
         world.scale.set(camera.scale)
+        laundry.draw()
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
