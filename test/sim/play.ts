@@ -7,6 +7,7 @@ import { enterRoom } from "@/src/sim/doors"
 import { type RoomName, rooms as templates } from "@/src/sim/rooms"
 import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import type { Left } from "@/src/sim/leftBehind"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import type { Heir } from "@/src/sim/heirs"
@@ -36,6 +37,10 @@ type Options = Readonly<{
   met?: readonly RoomName[]
   /** How many heirs have gone before. */
   gone?: number
+  /** Whether nobody has sent this hero before. */
+  isNew?: boolean
+  /** What the heir before has left. */
+  left?: Left
   /** The part of the castle. Its lord ends the run, unless another is the last. */
   part?: number
   last?: number
@@ -60,6 +65,8 @@ export const newRun = ({
   lore,
   isBySmallDoor,
   gone,
+  isNew,
+  left,
   met,
   part = 0,
   last = part,
@@ -77,6 +84,8 @@ export const newRun = ({
     lore,
     isBySmallDoor,
     gone,
+    isNew,
+    left,
     met,
     part,
     last,

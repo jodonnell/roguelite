@@ -8,7 +8,7 @@ import type { RoomName } from "./rooms"
 import { spotsIn } from "./secrets/places"
 import { pieceIn, put } from "./secrets/secret"
 import type { Run } from "./state"
-import { sideHalls } from "./waysOn"
+import { hallsForWayHome, sideHalls } from "./waysOn"
 
 /*
  * The ways home. At home, somebody still takes in the washing: a basket hangs in one or
@@ -63,12 +63,17 @@ export const NO_WAY_HOME: Homeward = { ways: [], ride: null }
 
 const isFirstOfAll = ({ gone, part }: Run) => gone === 0 && part === 0
 /** The halls where one can be, the best first. */
-const hallsFor = (run: Run): readonly number[] =>
-  isFirstOfAll(run)
-    ? run.castle.rooms.flatMap(({ template }, room) =>
-        template === FIRST_ROOM ? [room] : [],
-      )
-    : sideHalls(run.castle)
+const hallsFor = (run: Run): readonly number[] => {
+  const { castle } = run
+  if (isFirstOfAll(run)) {
+    return castle.rooms.flatMap(({ template }, room) =>
+      template === FIRST_ROOM ? [room] : [],
+    )
+  }
+  const aside = sideHalls(castle)
+  // Rather on the way than nowhere.
+  return aside.length > 0 ? aside : hallsForWayHome(castle)
+}
 
 /** Hangs one or two into the halls that are off the straight way. */
 export const placeHomeward = (run: Run) => {

@@ -1,3 +1,4 @@
+import type { LastCastle } from "@/src/sim/attractions"
 import { describe, expect, it } from "vitest"
 import { almanacFor } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
@@ -69,6 +70,29 @@ describe("the ways home of a castle", () => {
       }
     }
     expect(almanacFor(1)).toBeDefined()
+  })
+
+  it("are found wherever a young family has been before, with its few halls", () => {
+    const castle: LastCastle = {
+      halls: ["splitPantry", "toothyPassage", "cellarBend", "wickWalk"],
+      attractions: [],
+      far: 1,
+    }
+    for (const isNew of [true, false]) {
+      for (const seed of SEEDS.slice(0, 6)) {
+        const run = newRun({
+          gone: 2,
+          seed,
+          isNew,
+          left: { hasWon: false, castle },
+          holds: [],
+        })
+        const [way] = waysHomeOf(run)
+        expect(way).toBeDefined()
+        expect(run.rooms[way.room].threshold).toBeNull()
+        expect(way.room).not.toBe(run.castle.start)
+      }
+    }
   })
 
   it("are where nothing else is that is taken with the same key", () => {

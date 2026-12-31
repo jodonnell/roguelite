@@ -87,12 +87,28 @@ const doorsFrom = ({ rooms: all }: Castle, from: number) => {
   return found
 }
 
+/** Whether a way home can be in this hall, and it isn't right before a lord. */
+const isForWayHome = (castle: Castle, room: number): boolean => {
+  const { kind, hasNoWayHome } = templateOf(castle, room)
+  const { boss, lodger, rooms: all } = castle
+  return (
+    kind === "hall" &&
+    !hasNoWayHome &&
+    room !== lodger &&
+    all[room].exits.every(({ to }) => to !== boss && to !== lodger)
+  )
+}
+
+/** All of those, for a castle that has none off the straight way. */
+export const hallsForWayHome = (castle: Castle): number[] =>
+  castle.rooms.flatMap((_, room) => (isForWayHome(castle, room) ? [room] : []))
+
 /**
  * The halls that nobody comes through who goes straight to the lord, and that aren't
  * right before his. Those that aren't beside the start come first.
  */
 export const sideHalls = (castle: Castle): number[] => {
-  const { start, boss, lodger, rooms: all } = castle
+  const { start, boss, rooms: all } = castle
   const [fromStart, toBoss] = [
     doorsFrom(castle, start),
     doorsFrom(castle, boss),
@@ -101,16 +117,9 @@ export const sideHalls = (castle: Castle): number[] => {
   const straight = awayOf(boss)
   return all
     .flatMap((_, room) => {
-      const { kind, hasNoWayHome } = templateOf(castle, room)
       const left = toBoss.get(room) ?? Infinity
       const isAside = awayOf(room) + left > straight
-      const isGood =
-        kind === "hall" &&
-        !hasNoWayHome &&
-        room !== lodger &&
-        left > 1 &&
-        isAside
-      return isGood ? [room] : []
+      return isAside && isForWayHome(castle, room) ? [room] : []
     })
     .sort((a, b) => Number(awayOf(b) > 1) - Number(awayOf(a) > 1))
 }

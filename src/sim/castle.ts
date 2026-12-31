@@ -15,7 +15,7 @@ import {
   wayOf,
 } from "./rooms/template"
 import { rowsFor } from "./threshold"
-import { showsWayOn, sideHalls } from "./waysOn"
+import { hallsForWayHome, showsWayOn, sideHalls } from "./waysOn"
 
 /**
  * The halls of a part take up about this many screens, however large each is. It is as
@@ -368,7 +368,8 @@ const nearGapsOf = (
  * would have them: those that are new to the family first. It is asked once for each.
  * `relaxed` is how often it was asked in vain: at first it leaves out all that was there
  * before, then only what this run has had, with what the last had at the end, and at
- * last nothing, with what this run has had at the end.
+ * last nothing, with what this run has had at the end. By then the others come in any
+ * order, or the same few would be in front each time.
  */
 const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   keeper: Keeper,
@@ -383,8 +384,10 @@ const drawHalls = <Hall extends Pick<Template, "name" | "isNew">>(
   return halls.sort(
     (a, b) =>
       Number(wasSeen(a)) - Number(wasSeen(b)) ||
-      Number(b.isNew) - Number(a.isNew) ||
-      Number(isOld(a)) - Number(isOld(b)),
+      (relaxed > 1
+        ? 0
+        : Number(b.isNew) - Number(a.isNew) ||
+          Number(isOld(a)) - Number(isOld(b))),
   )
 }
 
@@ -571,10 +574,16 @@ export const arrange = (spots: readonly Spot[]): Castle => {
   return finish(places)
 }
 
-/** Whether there is a hall aside of the way to the lord, for the way home. */
-const hasSideHall = (keeper: Keeper, castle: Castle) => {
+/**
+ * Whether there is a hall aside of the way to the lord, for the way home. Young families
+ * have few halls, and some of those never leave one: so after a while any will do, then
+ * one on the way, and at last none, as there has to be a castle.
+ */
+const hasSideHall = (keeper: Keeper, castle: Castle, relaxed: number) => {
+  if (relaxed > 2) return relaxed > 4 || hallsForWayHome(castle).length > 0
   const [first] = sideHalls(castle)
   if (first === undefined) return false
+  if (relaxed > 1) return true
   const { away } = castle.rooms[castle.boss]
   if (away < SHORT) return false
   if (away === SHORT && draw(keeper, SHORT_ODDS) > 0) return false
@@ -589,10 +598,11 @@ const tryCastle = (
   open: readonly Template[],
   queue: readonly Template[],
   wishes: Wishes,
+  relaxed: number,
 ): Castle | null => {
   const laidOut = layOut(keeper, open, queue, wishes)
   const castle = laidOut && finish(laidOut.places, undefined, laidOut.lodger)
-  return castle && showsWayOn(castle) && hasSideHall(keeper, castle)
+  return castle && showsWayOn(castle) && hasSideHall(keeper, castle, relaxed)
     ? castle
     : null
 }
@@ -614,7 +624,7 @@ export const buildCastle = (
     const queue = relaxed > 2 ? [...drawn, ...drawn] : drawn
     // If they were drawn anew for each try, those that fit best would win again.
     for (let i = 0; i < TRIES; i += 1) {
-      const castle = tryCastle(keeper, open, queue, wishes)
+      const castle = tryCastle(keeper, open, queue, wishes, relaxed)
       if (castle) return castle
     }
   }
