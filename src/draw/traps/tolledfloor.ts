@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
+import { PANE as CELLS } from "@/src/sim/traps/tolledfloor"
 import { farOf } from "@/src/sim/traps/trap"
 import { disc, eyes, NIGHT } from "../foes/pieces"
 import { createHalo } from "../glass/halo"
@@ -17,7 +18,7 @@ import {
 } from "./figure"
 
 /** How long a pane is, and how thick. */
-const PANE = 3 * CELL
+const PANE = CELLS * CELL
 const THICK = 24
 
 /** Told apart by their shapes too: one is all rings, and the other all points. */
