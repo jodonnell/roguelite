@@ -301,38 +301,42 @@ const fillInside = (
   return inside
 }
 
+/** After so many pixels, painting can stop for this frame. */
+const PIECE = 16384
+
 /** Numbers the panes: what is left whole by the seams. 0 is none. */
-const findPanes = (
+function* findPanes(
   inside: Uint8Array,
   seamFar: Float32Array | null,
   { width, height }: Box,
-): Uint8Array => {
+): Pieces<Uint8Array> {
   const panes = new Uint8Array(width * height)
   if (!seamFar) return inside
   const isOpen = (i: number) => inside[i] && seamFar[i] > 0.1
   const stack: number[] = []
   let count = 0
+  let looked = 0
+  const goTo = (i: number) => {
+    if (i < 0 || i >= panes.length || panes[i] || !isOpen(i)) return
+    panes[i] = count
+    stack.push(i)
+  }
   for (let start = 0; start < panes.length; start += 1) {
     if (panes[start] || !isOpen(start)) continue
     count = Math.min(255, count + 1)
-    panes[start] = count
-    stack.push(start)
+    goTo(start)
     while (stack.length > 0) {
       const i = stack.pop()!
       const column = i % width
-      for (const next of [
-        column > 0 ? i - 1 : -1,
-        column < width - 1 ? i + 1 : -1,
-        i - width,
-        i + width,
-      ]) {
-        if (next < 0 || next >= panes.length) continue
-        if (panes[next] || !isOpen(next)) continue
-        panes[next] = count
-        stack.push(next)
-      }
+      if (column > 0) goTo(i - 1)
+      if (column < width - 1) goTo(i + 1)
+      goTo(i - width)
+      goTo(i + width)
+      looked += 1
+      if (looked % PIECE === 0) yield
     }
   }
+  yield
   // Under the lead, each pane goes on to the next one.
   for (const way of [1, -1]) {
     for (let n = 0; n < panes.length; n += 1) {
@@ -407,6 +411,7 @@ function* drawStreaks(
     }
     fieldX = softX
     fieldY = softY
+    yield
   }
   for (let i = 0; i < fieldX.length; i += 1) {
     const angle = Math.atan2(fieldY[i], fieldX[i]) / 2
@@ -552,7 +557,7 @@ function* paintShape(
           lines: seamLines,
         }
       : null
-  const panes = findPanes(inside, seam?.far ?? null, box)
+  const panes = yield* findPanes(inside, seam?.far ?? null, box)
   yield
   const drawn = yield* drawStreaks(
     inside,

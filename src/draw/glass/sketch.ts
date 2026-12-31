@@ -9,7 +9,9 @@ const sketches = new Map<Glass, GraphicsContext>()
 
 const drawSketch = (glass: Glass): GraphicsContext => {
   const context = new GraphicsContext()
-  for (const { points, isSharp, colors, outer = LEAD } of glass) {
+  for (const { points, isSharp, colors, outer = LEAD, flow } of glass) {
+    // A glow has no edge, and would look solid.
+    if (flow?.soft) continue
     context
       .poly(isSharp ? [...points] : curveThrough(points))
       .fill(colors[0])

@@ -8,6 +8,17 @@ import { ellipse, limb, type Points } from "./shapes"
 
 type More = Omit<Shape, "points" | "colors" | "flow"> & Omit<Flow, "drops">
 
+const middleOf = (points: Points, drops: readonly Drop[]): string => {
+  const mean = (axis: number) =>
+    points.reduce((sum, value, i) => sum + (i % 2 === axis ? value : 0), 0) /
+    (points.length / 2)
+  const [middleX, middleY] = [mean(0), mean(1)]
+  const farOf = ([x, y]: Drop) => Math.hypot(x - middleX, y - middleY)
+  return drops.reduce((best, drop) =>
+    farOf(drop) < farOf(best) ? drop : best,
+  )[2]
+}
+
 /** One piece in which these colors run into each other. */
 export const melt = (
   points: Points,
@@ -15,7 +26,8 @@ export const melt = (
   { seams, milk, streaks, way, fades, soft, ...shape }: More = {},
 ): Shape => ({
   points,
-  colors: [drops[0][2]],
+  // It is seen in one color until it is painted: that of its middle.
+  colors: [middleOf(points, drops)],
   flow: { drops, seams, milk, streaks, way, fades, soft },
   ...shape,
 })
