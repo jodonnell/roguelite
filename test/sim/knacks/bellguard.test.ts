@@ -176,6 +176,26 @@ describe("the ring", () => {
     expect(run.shots).toHaveLength(0)
   })
 
+  it("silences the sound of another bell", () => {
+    const run = inHall(EMPTY)
+    shoot(run, "knell", 0).goesOn = true
+    play(run, { spell: true }, 1)
+    expect(run.shots).toHaveLength(0)
+  })
+
+  it("sends a flung bell back, which then goes no farther than its owner", () => {
+    const run = inHall()
+    const foe = foeOf(run)
+    foe.x = run.hero.x + 4 * CELL
+    foe.health = 1000
+    const shot = shoot(run, "bell")
+    Object.assign(shot, { drift: 1, goesOn: true, lasts: 100 })
+    play(run, { spell: true }, 1)
+    expect(shot.vx).toBeGreaterThan(0)
+    playUntil(run, () => run.shots.length === 0, {}, 60)
+    expect(foe.health).toBe(1000 - shot.damage)
+  })
+
   it("shatters jars and wards, but no chest", () => {
     const run = inHall(HALL.replace("@.c", "@oc$"))
     foeOf(run).isWarded = true

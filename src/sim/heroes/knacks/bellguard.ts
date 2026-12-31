@@ -66,7 +66,7 @@ const TURNED_SPEED = 17
 export const MOST_TOLLS = 3
 export const TOLL_STEPS = 360
 /** By how many tolls are in it. */
-const MIGHT = [1, 1.7, 2.3, 3]
+export const MIGHT = [1, 1.7, 2.3, 3]
 const MIGHTY_PUSH = 1.6
 const MIGHTY_FREEZE = 10
 /** The third is heard in all of the room. */
@@ -82,8 +82,8 @@ const SLIDE = 0.955
 const STOP = 0.8
 const AIR = 0.985
 /** The bell is heavy: it ends a jump, and pulls him down. */
-const DUCK_RISE = 5
-const DUCK_WEIGHT = 0.8
+export const DUCK_RISE = 5
+export const DUCK_WEIGHT = 0.8
 
 const tell = (run: Run, what: string, force: number, at?: Place) => {
   const { x, y, height } = run.hero
@@ -160,11 +160,13 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.age = 0
   shot.isFriendly = true
   delete shot.lasts
+  delete shot.drift
+  delete shot.goesOn
 }
 
-/** Burning wax can only be put out. */
+/** Burning wax can only be put out, and a sound be silenced. */
 const sendOff = (run: Run, shot: Shot) => {
-  if (shot.look === "puddle") burst(run, shot)
+  if (shot.look === "puddle" || shot.look === "knell") burst(run, shot)
   else turnBack(run, shot)
 }
 
