@@ -34,6 +34,7 @@ import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
+import { foesBell } from "./foesBell"
 import { keepsake } from "./keepsake"
 import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
@@ -84,6 +85,7 @@ export const furniture = {
   whaleTail,
   // These are the parts of secrets: see `src/sim/secrets/`.
   chime,
+  foesBell,
   keepsake,
   keyhole,
   mothShelf,

@@ -3,6 +3,7 @@ export const SECRET_NAMES = [
   "inTurn",
   "tellingWindow",
   "strayKey",
+  "foesBell",
   "shyShutters",
   "sleepyDrum",
   "pinwheels",

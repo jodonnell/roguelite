@@ -134,6 +134,54 @@ describe("a stray key", () => {
   })
 })
 
+describe("a bell with a foe's likeness", () => {
+  const before = () => {
+    const { run, laid } = castleWith("foesBell")
+    goTo(run, laid.room)
+    const bell = partOf(run, laid)
+    if (!laid.foe) throw new Error("It is for nobody")
+    return { run, laid, bell, foe: laid.foe }
+  }
+
+  it("only clonks when a hero strikes it", () => {
+    const { run, laid, bell } = before()
+    expect(told(strikeAt(run, bell), "foesBell", "clonks")).toBe(true)
+    expect(laid.isSolved).toBe(false)
+  })
+
+  it("rings when its foe is struck before it", () => {
+    const { run, laid, bell, foe } = before()
+    const near = createFoe(foe, 500, bell.x, bell.y)
+    near.health = 1000
+    run.rooms[run.at].foes = [near]
+    play(run, {}, 1)
+    expect(laid.isSolved).toBe(false)
+    near.x = bell.x
+    standBefore(run, bell, 90)
+    playUntil(run, isSolved(laid), { attack: true }, 30)
+  })
+
+  it("rings too if that foe falls there", () => {
+    const { run, laid, bell, foe } = before()
+    const near = createFoe(foe, 500, bell.x, bell.y)
+    near.health = 1
+    run.rooms[run.at].foes = [near]
+    standBefore(run, bell, 90)
+    playUntil(run, isSolved(laid), { attack: true }, 60)
+  })
+
+  it("doesn't ring for anybody else", () => {
+    const { run, laid, bell, foe } = before()
+    const other = foe === "candleback" ? "sloshpot" : "candleback"
+    const near = createFoe(other, 500, bell.x, bell.y)
+    near.health = 1000
+    run.rooms[run.at].foes = [near]
+    standBefore(run, bell, 90)
+    play(run, { attack: true }, 30)
+    expect(laid.isSolved).toBe(false)
+  })
+})
+
 describe("a shy window", () => {
   const before = () => {
     const { run, laid } = castleWith("shyShutters")

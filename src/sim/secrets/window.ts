@@ -38,6 +38,13 @@ export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
       "That is why the doors are open. Some are still cross about it.",
     ],
   },
+  foesBell: {
+    title: "The Bell",
+    lines: [
+      "They hung up a bell, to tell the rooms when to stand still.",
+      "It liked being listened to. That was the trouble.",
+    ],
+  },
   shyShutters: {
     title: "The Guests",
     lines: [

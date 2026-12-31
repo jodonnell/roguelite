@@ -81,6 +81,17 @@ const figures: Readonly<Record<SecretName, Glass>> = {
       GOLD,
     ),
   ],
+  foesBell: [
+    pane(
+      [-34, 28, -24, 14, -20, -20, -8, -38, 8, -38, 20, -20, 24, 14, 34, 28],
+      GOLD,
+      {
+        cut: strips(0, 19),
+      },
+    ),
+    pane(ellipse(0, 36, 9, 9, 12), ["#fff0b0"], { light: 1.2 }),
+    pane(limb([-14, -42, 0, -52, 14, -42], [3, 5, 3]), CREAM),
+  ],
   // Eyes in the dark, all of them curious
   shyShutters: [
     [-28, -20, 13],
@@ -172,6 +183,7 @@ const GROUNDS: Readonly<Record<SecretName, readonly string[]>> = {
   inTurn: ["#8a4a8c", "#9c589c", "#7a407c"],
   tellingWindow: ["#6a4aa0", "#7a58b0", "#5c3e90"],
   strayKey: ["#2f7a94", "#3c8ca6", "#286a84"],
+  foesBell: ["#4a56a8", "#5866ba", "#3e4a98"],
   shyShutters: ["#3a2a6a", "#46347c", "#30225c"],
   sleepyDrum: ["#5c3c8c", "#6c489c", "#4e327c"],
   pinwheels: ["#3a6ab0", "#487cc4", "#305c9c"],

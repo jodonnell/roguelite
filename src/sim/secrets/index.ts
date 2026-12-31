@@ -1,3 +1,4 @@
+import { foesBell } from "./foesBell"
 import { inTurn } from "./inTurn"
 import { mothShelf } from "./mothShelf"
 import type { SecretName } from "./names"
@@ -17,6 +18,7 @@ export const secrets: Readonly<Record<SecretName, SecretKind>> = {
   inTurn,
   tellingWindow,
   strayKey,
+  foesBell,
   shyShutters,
   sleepyDrum,
   pinwheels,

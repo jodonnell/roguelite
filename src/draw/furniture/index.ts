@@ -35,6 +35,7 @@ import { visor } from "./visor"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 import { chime } from "./chime"
+import { foesBell } from "./foesBell"
 import { keepsake } from "./keepsake"
 import { keyhole } from "./keyhole"
 import { mothShelf } from "./mothShelf"
@@ -59,6 +60,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   diary,
   doorstop,
   drawer,
+  foesBell,
   honeyPlug,
   inkNib,
   jelly,
