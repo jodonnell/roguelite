@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
 import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
@@ -85,10 +86,17 @@ describe("a leaflet and fire", () => {
     expect(leaflet.alight).toBeGreaterThan(0)
   })
 
-  it("leaves fire where it comes down, and then burns up", () => {
+  it("leaves fire where it leapt off, so that it is still seen, and burns up", () => {
     const { run, leaflet } = burning()
     playUntil(run, ({ shots }) => shots.length === 0)
-    playUntil(run, ({ shots }) => shots.some(({ look }) => look === "puddle"))
+    let from = leaflet.x
+    playUntil(run, ({ shots }) => {
+      if (leaflet.mood === "windup") from = leaflet.x
+      return shots.some(({ look }) => look === "puddle")
+    })
+    expect(run.shots[0].x).toBeCloseTo(from)
+    playUntil(run, () => leaflet.mood === "rest")
+    expect(overlaps(boxOf(leaflet), boxOf(run.shots[0]))).toBe(false)
     playUntil(run, () => !run.rooms[run.at].foes.includes(leaflet), {}, 600)
     expect(run.rooms[run.at].color).toBe(1)
   })

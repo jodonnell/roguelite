@@ -8,7 +8,7 @@ import { leapAtHero } from "./leap"
 
 /** It burns for so long, and hardly waits any more. */
 const BURNS_FOR = 300
-/** Where it comes down it sets the floor on fire. */
+/** Where it leaps off, the floor burns on. Behind it, so that it is seen itself. */
 const SCORCH = { look: "puddle", size: 40, damage: 9, lasts: 80 } as const
 /** The flames on the back of a beetle are so high. */
 const FLAMES = 24
@@ -76,7 +76,7 @@ const leap = leapAtHero({
 /**
  * A few loose pages that skip about. What an omnibus leaves behind. Fire sets
  * them alight: then they hop wildly from one to the next and leave flames where they
- * come down, until they are ashes.
+ * were, until they are ashes.
  */
 export const leaflet: FoeKind = {
   name: "Leaflet",
@@ -94,7 +94,7 @@ export const leaflet: FoeKind = {
     if (burn(foe, run)) return
     const { mood } = foe
     leap(foe, run)
-    if (foe.alight === 0 || mood !== "strike" || foe.mood !== "rest") return
+    if (foe.alight === 0 || mood !== "windup" || foe.mood !== "strike") return
     launch(run, { ...SCORCH, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
   },
 }
