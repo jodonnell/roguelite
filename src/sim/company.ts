@@ -4,7 +4,6 @@ import { foes, type FoeName } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { byBoldness } from "./climb"
 import { CELL, cellAt } from "./grid"
-import { roomsIn } from "./parts"
 import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
@@ -25,8 +24,9 @@ const FOR_EACH_GONE = 2
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.55
-/** How much more gold there is with each room. */
-const RICHER = 0.04
+/** How much more gold there is with each room, and in each part further in. */
+const RICHER = 0.03
+const RICHER_PART = 0.03
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
@@ -126,7 +126,8 @@ export const addCompany = (
   }>,
 ) => {
   const { has } = almanacFor(gone, part)
-  room.riches = RICHES + RICHER * Math.max(0, roomsIn(part, away) - AS_DRAWN)
+  room.riches =
+    RICHES + RICHER * Math.max(0, away - AS_DRAWN) + RICHER_PART * part
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )

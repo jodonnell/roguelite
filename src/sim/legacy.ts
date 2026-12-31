@@ -99,7 +99,7 @@ export const createLegacy = (seed: number): Legacy => ({
 const names = Object.keys(upgrades) as UpgradeName[]
 
 /** How much dearer all others get by each upgrade that the family owns. */
-const DEARER = 0.03
+const DEARER = 0.05
 
 const levelIn = ({ levels }: Pick<Legacy, "levels">, name: UpgradeName) =>
   levels[name] ?? 0
@@ -230,7 +230,7 @@ export const gainedIn = (legacy: Legacy, run: Run): Legacy => ({
 })
 
 /** Up to this price, an heir always brings home what the cheapest upgrade costs. */
-const SMALL_PRICE = 140
+const SMALL_PRICE = 170
 
 /** What an heir is found to have had in its boots, if it hasn't got much. */
 const bootMoney = (legacy: Legacy): number => {
