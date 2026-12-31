@@ -147,6 +147,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     candles.over,
+    // The hero, and whoever is about to strike, are before all that a blow throws up.
+    { view: quirks.sparks },
+    { view: finds.along },
+    {
+      view: effects.front,
+      step: (now) => effects.step(now, seen),
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+    { view: foes.over },
     shots,
     {
       ...secrets,
@@ -174,11 +183,6 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
     { view: furniture.front },
     { view: traps.front },
-    {
-      view: effects.front,
-      step: (now) => effects.step(now, seen),
-      draw: (_run, alpha) => effects.draw(alpha),
-    },
     { view: folk.words },
     { view: lying.cards },
   ]
@@ -239,6 +243,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         siege,
         things,
         foes,
+        { view: foes.over },
         { view: quirks.behind },
         { view: quirks.before },
       ]) {

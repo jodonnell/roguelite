@@ -24,6 +24,8 @@ import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
   view: Container
+  /** Those that are about to strike, or do. Nothing that a blow throws up hides them. */
+  over: Container
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
@@ -67,11 +69,6 @@ const createFoeView = (foe: Foe) => {
       figure.draw(foe, alpha)
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
-      // One that is about to strike is seen before those that aren't.
-      // A light that only waits to get up hurts nobody, so it isn't red.
-      const isDangerous =
-        !foe.rises && (foe.mood === "windup" || foe.mood === "strike")
-      view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
@@ -105,6 +102,10 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
+/** A light that only waits to get up hurts nobody. */
+const isDangerous = ({ rises, mood }: Foe) =>
+  !rises && (mood === "windup" || mood === "strike")
+
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
   rooms[at].siege?.coming ?? []
@@ -124,7 +125,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const duet = createDuetView()
   const threads = createThreadsView()
   const ropes = createRopesView()
-  const all = new Container({ sortableChildren: true })
+  const all = new Container()
+  const over = new Container()
   view.addChild(
     grounds.view,
     pendulums.view,
@@ -152,6 +154,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
 
   return {
     view,
+    over,
     step(run) {
       const { foes, grid } = run.rooms[run.at]
       const isHere = shown?.run === run && shown.at === run.at
@@ -163,6 +166,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
         if (isHere && fall?.type === "foeFell") {
+          all.addChild(foeView.view)
           foeView.shatter(fall.direction, isFlashing())
           fallen.push(foeView)
         } else foeView.destroy()
@@ -209,6 +213,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.strip(isRobbed(run, foe))
         foeView.draw(foe, alpha)
         foeView.light(1)
+        const layer = isDangerous(foe) ? over : all
+        if (foeView.view.parent !== layer) layer.addChild(foeView.view)
       }
       for (const foe of comingTo(run)) {
         const foeView = viewOf(foe)

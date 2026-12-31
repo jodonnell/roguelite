@@ -42,6 +42,8 @@ import { propGlass } from "./things/props"
 type FindsView = Readonly<{
   /** Lies behind foes, so that they are always seen in it. */
   back: Container
+  /** Flies along with the hero, and is behind it. */
+  along: Container
   front: Container
   draw: (run: Run, alpha: number) => void
   /** Shows what the hero wears of them, once it is known where its head is. */
@@ -491,7 +493,8 @@ export const createFindsView = (): FindsView => {
 
   return {
     back: new Container({ children: [under, clouds.view, shadows, bolts] }),
-    front: new Container({ children: [worn.view, small.view, over] }),
+    along: new Container({ children: [small.view, over] }),
+    front: worn.view,
     draw(run, alpha) {
       const { things } = run.finds
       const moment = { run, alpha, now: run.step + alpha }

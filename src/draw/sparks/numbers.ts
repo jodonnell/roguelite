@@ -4,6 +4,7 @@ import { mix } from "../between"
 import type { Corner } from "../hud/clear"
 import { createPieces } from "./pieces"
 import { signsOver } from "../signs"
+import { amongFew } from "./few"
 import { boxAround, findPlace } from "./place"
 import { LETTER_HEIGHT, type LetterPart, type Piece, sparkSheet } from "./sheet"
 
@@ -41,7 +42,7 @@ type Numbers = Readonly<{
   view: ReturnType<typeof createPieces>["view"]
   /** What a blow takes from a foe. */
   hit: (hit: Hit) => void
-  /** What the hero loses: it is written on a heart that breaks. */
+  /** What the hero loses: it is written on a heart that breaks, and adds up as well. */
   lose: (damage: number, at: PointData, busy: readonly Box[]) => void
   /** Rises quietly, as nobody is hurt. */
   heal: (health: number, at: PointData) => void
@@ -90,10 +91,10 @@ type Tag = {
   share: number
   /** How many blows it adds up. */
   blows: number
+  /** A word, or the star behind a number, that had to make way for something newer. */
+  isOver?: boolean
 }
 
-/** For so long after a blow the next one still adds to its number. */
-const CHAIN_STEPS = 40
 const FALL_STEPS = 17
 /** By then a word has come to rest. */
 const SETTLED_AGE = 6
@@ -220,7 +221,7 @@ export const createNumbers = (
       width: Math.max(width * size + 8, reach * 2),
       height: Math.max(LETTER_HEIGHT * size + 8, reach * 1.5),
     }
-    tags.push({
+    const made: Tag = {
       key: "",
       value: 0,
       share: 0,
@@ -240,7 +241,28 @@ export const createNumbers = (
       ),
       width,
       parts,
+    }
+    tags.push(made)
+    return made
+  }
+
+  /** It is among the loud things for as long as it lasts, or until it has to go. */
+  const isLoud = (tag: Tag, lasts: number) =>
+    amongFew({
+      isOver: () => tag.age >= lasts || !tags.includes(tag),
+      end() {
+        tag.isOver = true
+      },
     })
+
+  /** Nobody has two numbers: the next blow takes the one that is still there. */
+  const takeBack = (key: string) => {
+    const known = tags.find((tag) => tag.key === key)
+    if (known) {
+      tags = tags.filter((tag) => tag !== known)
+      remove(known.parts)
+    }
+    return known
   }
 
   const placeOf = ({ from, to, age }: Tag, alpha: number) => {
@@ -260,11 +282,7 @@ export const createNumbers = (
     colors,
     busy,
   }: Hit) => {
-    const known = tags.find((tag) => tag.key === key && tag.age < CHAIN_STEPS)
-    if (known) {
-      tags = tags.filter((tag) => tag !== known)
-      remove(known.parts)
-    }
+    const known = takeBack(key)
     const value = damage + (known?.value ?? 0)
     // It looks like the greatest of the blows that it adds up.
     const share = Math.max(damage / health, known?.share ?? 0)
@@ -300,7 +318,7 @@ export const createNumbers = (
       color,
       hasFelled || isMighty,
     )
-    show(
+    const made = show(
       { parts: [...rays, ...letters.parts], width: letters.width },
       {
         key,
@@ -318,6 +336,7 @@ export const createNumbers = (
       },
       isCounting ? [] : busy,
     )
+    if (rays.length > 0) isLoud(made, RAY_STEPS)
   }
 
   const drawTag = (tag: Tag, alpha: number) => {
@@ -343,7 +362,7 @@ export const createNumbers = (
         particle.rotation = part.turn
         particle.scaleX = part.big * 1.35 * (0.5 + 0.5 * Math.min(1, age / 3))
         particle.scaleY = part.big * 1.3 * (1 - gone) ** 0.7
-        particle.alpha = gone < 1 ? 1 : 0
+        particle.alpha = gone < 1 && !tag.isOver ? 1 : 0
         continue
       }
       const isFlying = way !== "rise"
@@ -363,12 +382,13 @@ export const createNumbers = (
     view: pieces.view,
     hit,
     lose(damage, at, busy) {
+      const value = damage + (takeBack("hero")?.value ?? 0)
       // The heart first, as it lies under the number.
       const halves = [
         partOf(sheet.heart.left, LOST, { big: 1.25, x: -1 }),
         partOf(sheet.heart.right, LOST, { big: 1.25, x: 1 }),
       ]
-      const { parts } = spell(String(Math.round(damage)), WHITE)
+      const { parts } = spell(String(Math.round(value)), WHITE)
       const front = parts.map((part) => ({
         ...part,
         x: part.x * 0.8,
@@ -377,7 +397,16 @@ export const createNumbers = (
       }))
       show(
         { parts: [...halves, ...front], width: 110 },
-        { way: "break", from: at, to: at, size: 0.8, snap: 0.6, holds: 34 },
+        {
+          key: "hero",
+          value,
+          way: "break",
+          from: at,
+          to: at,
+          size: 0.8,
+          snap: 0.6,
+          holds: 34,
+        },
         busy,
       )
     },
@@ -404,16 +433,18 @@ export const createNumbers = (
         same.age = Math.min(same.age, SETTLED_AGE)
         return
       }
-      show(
+      const made = show(
         spell(words.toLowerCase(), color),
         { key: words, from: at, to: at, size, snap: 0.3 },
         busy,
       )
+      isLoud(made, made.holds + FALL_STEPS)
     },
     step(corner) {
       seen = corner
       for (const tag of tags) tag.age += 1
-      const isOver = ({ age, holds }: Tag) => age >= holds + FALL_STEPS
+      const isOver = ({ age, holds, isOver, value }: Tag) =>
+        age >= holds + FALL_STEPS || (!!isOver && value === 0)
       const over = tags.filter(isOver)
       if (over.length === 0) return
       remove(over.flatMap(({ parts }) => parts))
