@@ -26,6 +26,7 @@ import { createLyingView } from "./gear/lying"
 import { createGiftsView } from "./gifts"
 import { createGiveView } from "./give"
 import { createHeroView } from "./hero"
+import { createHomewardWords } from "./homeward"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
@@ -106,6 +107,7 @@ export const createView = (
   const bossName = createBossName()
   const trade = createTradeView(hands)
   const folk = createFolkView(hands)
+  const homeward = createHomewardWords(hands)
   const finds = createFindsView()
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
@@ -228,6 +230,7 @@ export const createView = (
     { view: traps.front },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     { view: folk.words },
+    homeward,
     { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
@@ -333,6 +336,7 @@ export const createView = (
     },
     draw(game, alpha) {
       const { screen } = game
+      homeward.know(game.legacy)
       const isInRun = screen.name === "run" && !isWaiting(screen)
       paintAhead(app.renderer, isInRun ? "run" : "page")
       // After a long wait, it goes on from where it was.
