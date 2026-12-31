@@ -12,8 +12,11 @@ declare const probe: {
  * None of these depends on how fast a computer is. If one is passed, find out why
  * with `npm run speed` before it is raised.
  */
-/** All that is loaded at the start, not packed. It was 0.93 MB. */
-const MOST_LOADED = 2e6
+/**
+ * All that is loaded at the start, not packed. It was 0.93 MB. With gear, folk and
+ * painted foes it is 2.1 MB, or 0.75 packed: all of it is glass and rules.
+ */
+const MOST_LOADED = 4e6
 /** What a frame draws in a room where nothing happens. It was 18. */
 const MOST_DRAWS = 60
 /** What such a frame sends to the graphics card. It was 0.1 MB. */
