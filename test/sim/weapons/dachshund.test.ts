@@ -103,4 +103,20 @@ describe("the draught dachshund", () => {
     play(run, {}, 1500)
     expect(dogOf(run).size).toBeLessThan(LONGEST)
   })
+
+  it("is well worth feeding: long, it does far more in the same time", () => {
+    const lostWith = (size: number) => {
+      const run = wield("dachshund", HALL)
+      const state = craftIn(run.hero, "dachshund")
+      let lost = 0
+      for (let i = 0; i < 200; i += 1) {
+        state.size = size
+        apart(run, 40)
+        play(run, { attack: i % 2 === 0 }, 1)
+        lost += lostBy(run)
+      }
+      return lost
+    }
+    expect(lostWith(LONGEST)).toBeGreaterThan(1.6 * lostWith(0))
+  })
 })

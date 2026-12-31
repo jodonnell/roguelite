@@ -30,7 +30,7 @@ const HUNGRY_STEPS = 420
 /** What each piece adds. Times are in steps, all else is a part of what it has. */
 const PIECE = {
   reach: 0.29,
-  damage: 0.32,
+  damage: 0.52,
   push: 0.15,
   windup: 1,
   recovery: 1.5,
