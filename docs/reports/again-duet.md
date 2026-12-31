@@ -34,6 +34,12 @@ Each comes after two other attacks at the latest, and then in place of the chord
 
 ## For AGENTS.md, and for joining
 
-- "**An idea of a lord**, for a family that has beaten it twice: a word in `src/sim/ideas.ts`, its turns in a file next to the
-  lord, what it says in `src/draw/`. `run.idea` is null in the first two fights, and a test holds that."
+- "**An idea of a lord**, for a family that has beaten it twice: a word in the list in `src/sim/ideas.ts`, which the lord asks for
+  with `thoughtIn(run, hall)`. What it says is in `src/draw/moments/lordSays.ts`. A test or a film sets it by `withIdea(run, idea)`."
 - `claude/homeward` renames `gainedIn` to `learnedIn` in `legacy.ts`: keep its name, and my `beaten` next to `met`.
+
+## All five lords, joined
+
+- All five count, draw and pay in `ideas.ts` alone now: two ideas each, none before the second win, the same one until it is beaten.
+- The Tollcrab still shouts its line and the Stenotaph writes his; the others' words are all in `lordSays.ts`. Looks are as they were.
+- New films: `again-stop` and `again-stays`. The numbers of the bots in the five reports are from before this, and weren't measured again.
