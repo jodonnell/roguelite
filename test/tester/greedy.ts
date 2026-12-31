@@ -1,4 +1,4 @@
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { canBuy, canOpen, priceOf } from "@/src/sim/finds/offers"
 import { type Input, NO_INPUT } from "@/src/sim/input"
@@ -12,6 +12,9 @@ import type { Want } from "../bot/bot"
 const PRESS_EVERY = 12
 /** How near a foe is when it casts what it has found. */
 const NEAR = 500
+/** What bots weigh for themselves. The other knacks are tapped or held like this. */
+const OWN_MIND = new Set(["bellguard", "magpie"])
+
 /** For so long it wants the same thing, and then no more. */
 const WANTS_FOR = 12 * 60
 
@@ -54,7 +57,7 @@ export const createGreed = (run: Run, keeper: Keeper) => {
   const isAtPiece = () => {
     const { hero, stats } = run
     return run.rooms[run.at].pieces.some((piece) => {
-      const kind: FurnitureKind = furniture[piece.kind]
+      const kind: FurnitureKind = allFurniture()[piece.kind]
       return (kind.boxes?.(piece, run) ?? []).some(
         ({ left, right, top, bottom }) =>
           hero.x > left - stats.reach &&
@@ -75,6 +78,14 @@ export const createGreed = (run: Run, keeper: Keeper) => {
         : bundles.find(({ room, y }) => room === run.at && y === hero.y)
     }
     return lecternNear(run) ?? standNear(run)
+  }
+
+  let knackFor = 0
+  const playsKnack = (isNear: boolean) => {
+    if (OWN_MIND.has(run.heir.hero)) return false
+    if (knackFor > 0) knackFor -= 1
+    else if (isNear && draw(keeper, 40) === 0) knackFor = 3 + draw(keeper, 40)
+    return knackFor > 0
   }
 
   /** Adds to the buttons of somebody who only fights. */
@@ -99,6 +110,7 @@ export const createGreed = (run: Run, keeper: Keeper) => {
       ...input,
       up: input.up || Boolean(takes && isPressed),
       attack: input.attack || plays,
+      spell: input.spell || playsKnack(isNear),
       conjure: isNear && step % 30 === 0,
     }
   }

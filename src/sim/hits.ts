@@ -1,5 +1,6 @@
 import { type Box, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
+import type { BlowKind } from "./heroes/knacks/knack"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
@@ -11,7 +12,7 @@ import { blowOn } from "./tricks"
 
 const PROP_FREEZE = 3
 
-const hitProp = (run: Run, prop: Prop) => {
+export const hitProp = (run: Run, prop: Prop) => {
   const room = run.rooms[run.at]
   const { gold, cakeOdds, height } = PROPS[prop.kind]
   const { x, kind } = prop
@@ -27,8 +28,11 @@ const hitProp = (run: Run, prop: Prop) => {
 }
 
 type HitOptions = Readonly<{
+  kind: BlowKind
   wayTo?: (foe: Foe) => Direction
   pushTo?: (foe: Foe) => number
+  /** Here it hits jars and chests as well, but no foes. */
+  propsIn?: Box
   /** What it has hit already, which is added to. */
   struck?: number[]
 }>
@@ -45,22 +49,31 @@ export const hitIn = (
     wayTo = () => run.hero.facing,
     struck = run.hero.struck,
     pushTo,
-  }: HitOptions = {},
+    propsIn = box,
+    kind,
+  }: HitOptions,
 ): boolean => {
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
+  const isNew = (id: number) => !struck.includes(id)
   const isMet = (id: number, boxes: readonly Box[]) =>
-    !struck.includes(id) && boxes.some((other) => overlaps(box, other))
+    isNew(id) && boxes.some((other) => overlaps(box, other))
   const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
   // A blow goes through what nothing can hurt now, and is over for it: a plunge
   // doesn't bounce there, and a throw doesn't hurt it a little later.
   const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)
   for (const { id, safeSteps } of inWay) if (safeSteps > 0) struck.push(id)
-  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
+  const propsMet = props.filter((prop) => {
+    const place = boxOfProp(prop)
+    return (
+      isMet(prop.id, [place]) || (isNew(prop.id) && overlaps(propsIn, place))
+    )
+  })
   for (const foe of foesMet) {
     struck.push(foe.id)
     const way = wayTo(foe)
-    hurtFoe(run, foe, blowOn(run, foe, damageTo(foe), way), way, pushTo?.(foe))
+    const damage = blowOn(run, foe, damageTo(foe), way)
+    hurtFoe(run, foe, damage, way, { kind, push: pushTo?.(foe) })
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

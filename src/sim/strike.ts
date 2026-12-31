@@ -13,6 +13,8 @@ import { throwWeapon } from "./thrown"
 const SWING_BEHIND = 20
 /** And in the air or on a slope, what is a little under the feet. */
 const SWING_UNDER = 30
+/** Jars and chests as near as this are hit too, as a swing carries the hero ahead. */
+const SWING_AROUND = 24
 /** What goes up hits what is this near to the line it goes along. */
 const HIGH_ASIDE = 46
 /** A plunge hits what is this near to the feet. */
@@ -69,10 +71,8 @@ const plunge = (run: Run) => {
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (
-    hitIn(run, under, () => stats.damage * stats.plunge * angerOf(run)) ||
-    isOnSpikes
-  ) {
+  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
@@ -81,7 +81,7 @@ const plunge = (run: Run) => {
 }
 
 /** To both sides, whichever way the hero looks. */
-const awayFrom =
+export const awayFrom =
   ({ x }: Hero) =>
   (foe: Foe): Direction =>
     foe.x < x ? -1 : 1
@@ -97,6 +97,7 @@ const slam = (run: Run) => {
     bottom: y,
   }
   hitIn(run, around, () => damage * part * SLAM_PART, {
+    kind: "slam",
     wayTo: awayFrom(run.hero),
   })
 }
@@ -144,7 +145,15 @@ export const strike = (run: Run) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
   }
-  if (!hitIn(run, box, damageTo, { wayTo, pushTo })) return
+  // Whoever stands in a chest means to hit it, whichever part of it is behind.
+  const body = boxOf(hero)
+  const propsIn = {
+    ...body,
+    left: body.left - SWING_AROUND,
+    right: body.right + SWING_AROUND,
+  }
+  const how = { kind: "swing", wayTo, pushTo, propsIn } as const
+  if (!hitIn(run, box, damageTo, how)) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

@@ -3,10 +3,12 @@ import type { HeroKind } from "./hero"
 
 export const foxglove: HeroKind = {
   name: "Foxglove Witch",
-  blurb: "Keeps fireflies in her staff, and sends them out. Frail.",
+  blurb:
+    "Plants foxgloves, and sends her fireflies from one to the next. Frail.",
+  knack: "Plant, or hold to change places",
   stats: {
     ...PLAIN_STATS,
-    health: 85,
+    health: 95,
     speed: 9.5,
     weight: 0.9,
     damage: 7,
@@ -15,9 +17,10 @@ export const foxglove: HeroKind = {
     windup: 5,
     active: 4,
     recovery: 10,
-    fireflies: 1,
-    fireflyDamage: 11,
-    fireflyRest: 30,
+    // Her staff holds her up like a parasol, as long as jump is held.
+    floatSpeed: 10,
+    fireflyDamage: 9,
+    fireflyRest: 10,
     casts: 2,
   },
   weapon: {

@@ -17,6 +17,7 @@ import {
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playKnack } from "./knacks"
 import {
   bossFalls,
   bossLands,
@@ -27,6 +28,7 @@ import {
 } from "./moments"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
+import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
 import { soundOfSpell } from "./spells"
 import { voiceOfWeapon } from "./weapons"
@@ -145,6 +147,7 @@ const LOUD_VARIES = 0.18
 const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
+  ...QUIRK_SOUNDS,
   // The hero.
   jump(synth) {
     const from = vary(230, 0.09)
@@ -275,6 +278,8 @@ const SOUNDS: {
       noise(synth, { from, q: 1.2, ...shape })
     }
   },
+
+  knack: playKnack,
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),

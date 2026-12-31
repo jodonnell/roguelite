@@ -1,8 +1,10 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
+import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
@@ -84,7 +86,13 @@ export type GameEvent = Readonly<
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
-    | { type: "foeFell"; kind: FoeName; direction: Direction }
+    | {
+        type: "foeFell"
+        kind: FoeName
+        direction: Direction
+        /** What it was, if it wasn't just one of its kind. */
+        rank?: "champion" | "copy"
+      }
     /** A champion has fallen. A "foeFell" comes with it. */
     | { type: "crownFell"; kind: FoeName }
     | { type: "heroHurt"; damage: number }
@@ -98,6 +106,8 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
+    | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */
@@ -106,5 +116,6 @@ export type GameEvent = Readonly<
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    | QuirkEvent
   )
 >
