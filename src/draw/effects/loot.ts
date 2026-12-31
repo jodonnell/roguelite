@@ -2,6 +2,7 @@ import type { PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { propGlass } from "../things/props"
 import { GOLD, chance, middleOf, wayTo } from "./look"
+import { showChest } from "../moments/chest"
 import type { Shows, Tools } from "./show"
 
 const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
@@ -51,6 +52,7 @@ export const loot = {
     })
     if (isBroken) wreck(prop, x, tools, run)
     shakeBy(isBroken ? 7 : 4)
+    if (prop !== "jar") showChest(event, prop, isBroken, tools)
   },
   coin(event, { glint, send, corner }) {
     glint(event, 0.8, GOLD[1])
