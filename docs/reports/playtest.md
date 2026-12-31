@@ -2,6 +2,110 @@
 
 A critic plays the newest `main` and says what would make it better. The newest round is on top.
 
+## Round 2, at e69e01c
+
+**How it is now.** The fights have got the peaks that they lacked: a locked room with its waves is the best minute of a run, and champions are
+met with joy. Between those peaks the halls are still no danger, and nearly every heir falls at the boss. The words on the screen have not kept
+up with all that is new.
+
+**Must not be lost**
+- The locked room: gates with a light for each wave, rings that show who comes and where, and the window that lights up more with each wave.
+- Champions, their names, and "is no more" when one falls.
+- The dash. It is used about 100 times a run, and is worth as much as an upgrade.
+
+**What was asked most**
+
+| Question | Answer |
+| --- | --- |
+| Do foes that take turns feel alive, or as if they queued? | Alive. With three or more in sight, three attack at once in 2% of the time instead of 11%, and nobody attacks in 39% instead of 38%. So nothing is lost but the pile-ups. A foe waits 0.2 seconds in the middle, and hurts are as many as before. |
+| Is a locked room a thrill or a trap? | A thrill. 5 of 54 fell in one. Of those who came in with less than 70% of their health, 2 of 9 did, too few to be sure. One comes out with about 70% in the middle, after half a minute. |
+| Does one find spells, understand and use them? | Found: in about half of the runs. Understood: not all (2). Used: yes, but one of the seven is far better than the others (1). |
+| Do the bosses ask about as much now? | Nearly. The pair is no gift any more. The Eiderdowager is the easiest now. See below. |
+| What does the dash change in a first run? | Little in the halls, much at the boss: with 700 gold spent, 31 of 162 fights won with it and 16 of 162 without, and most of that at the Eiderdowager (23 instead of 12 of 53). No first heir won in either case. |
+
+Bosses won by a decent player who comes in unhurt (`npm run balance bosses`, 40 fights each):
+
+| Gold spent | Tollcrab | Organ pair | Eiderdowager |
+| --- | --- | --- | --- |
+| 0 | 3% | 0% | 18% |
+| 700 | 3% | 8% | 30% |
+| 2500 | 28% | 25% | 57% |
+| 8000 | 75% | 55% | 95% |
+
+Mashing wins nothing. A family wins for the first time after about five heirs or more: the one I watched did with its fifth.
+
+### Findings, the most worth it first
+
+**1. "Take It Back, and I can't lose."** (small)
+- **See it:** seed 41, heir 5, a miller, won so. Four times the boss hit, four times all of it came back, and the boss was hurt for it.
+  ![Take It Back](../shots/critic/take-it-back.jpg)
+- **Why:** with 2500 gold spent, 54 of 71 boss fights were won with it, 27 of 71 with no spell, and 28 to 38 with each of the others. It is ready
+  about every ten seconds, and pays for being hit. Whoever has it need not learn the boss, and whoever hasn't got it had bad luck.
+  A bot casts it in time each time, a person won't: so it is less for a person, but it asks for one key and no aim.
+- **What I'd do:** mend half of the hurt at once, and let the splinter that hits the foe bring the other half. Or let it take twice as long to be ready.
+- **Touches:** `src/sim/spells/takeItBack.ts`.
+
+**2. "I pressed F and nothing happened."** (small)
+- **See it:** take Take It Back or Encore from a lectern. What it does stands there, and nowhere else. Afterwards there is a key and a name, at
+  the top and on the pause page. In seed 41, heir 2, the sentence was covered by the last foe bursting on the lectern.
+- **Why:** Take It Back does nothing unless one was just hurt, and Encore nothing until one strikes. Whoever forgot the sentence thinks it is broken.
+- **What I'd do:** write the sentence on the pause page, under the name. Let the hint at the top say when to press it, for these two: "F, right after a hurt".
+- **Touches:** `src/draw/pages/pause.ts`, `src/draw/hud/coach.ts`. Neither `claude/pages` nor `claude/gear` does this yet.
+
+**3. "Nothing before the boss can hurt me."** (middling)
+- **See it:** of 55 runs of a decent player with 700 gold spent, 5 ended before the boss, and 3 of those in a locked room.
+- **Why:** the way there is a walk for gold, and all the fear is in one room. Then a won hall is no moment to be proud of. The locked rooms show
+  that halls can do better.
+- **What I'd do:** let halls get harder the nearer they are to the boss: the last one before it always has a champion or a pair, and one foe more.
+  Not more health for foes. First look at it with the five halls of `claude/champions` and the rooms of `claude/traps`, which may do much of it.
+- **Touches:** `src/sim/castle.ts`, `src/sim/champions/`.
+
+**4. "Get that sentence out of my fight."** (small)
+- **See it:** seed 44, heir 1, the locked room. A weapon stands in the middle, its name hangs there through all waves, and whenever the hero runs
+  past, two more lines open over the foes: "Throw it, and it comes home, hungrier..."
+  ![Words over the second wave](../shots/critic/words-in-a-locked-room.jpg)
+- **Why:** `claude/pages` takes the names of rooms out of the fight. This is the same thing once more, and it lasts for the whole fight.
+- **What I'd do:** while there are foes, show only the weapon. Name and lines come when the room is won, or if one stands still there for a second.
+  The last word of that sentence also falls into a line of its own.
+- **Touches:** `src/draw/stands.ts`, `src/draw/lecterns.ts`.
+
+**5. "The cake fell on the spikes."** (small)
+- **See it:** seed 41, heir 2, the Toadstools, now a locked room: 44 of 115 health, and the cake lies at the left end of the spikes, with coins all along them.
+  ![The cake is on the spikes at the left](../shots/critic/second-wave.jpg)
+- **Why:** it is finding 3 of round 1, and worse in a locked room, where the cake is what one needs and there is no way out.
+- **What I'd do:** nothing that falls stays on spikes: it bounces off to the nearest floor.
+- **Touches:** `src/sim/loot.ts`. I found it on no branch yet.
+
+**6. "Had I known, I'd have eaten first."** (small)
+- **See it:** any locked room. The gates come down one step inside, while the room's name and "The gates are shut!" are both still up.
+- **Why:** it is a thrill if one chose it. With a third of one's health it is a trap, as nothing on the map told of it.
+- **What I'd do:** show a small gate on the map as soon as a door to that room has been seen. The shut gate itself is right as it is.
+- **Touches:** `src/draw/hud/map.ts`.
+
+### The findings of round 1
+
+| Finding | Now |
+| --- | --- |
+| 1. Too little fighting | Better: 25 to 92 seconds before the boss in ten runs in the browser, about 55 in the middle, and 38 before. Over a third of castles still have three halls or fewer. `claude/champions` builds five. |
+| 2. Bosses unequal | Mended for the pair. The Eiderdowager could ask for a little more. |
+| 3. Spikes in a won room | Still there, see 5. |
+| 4. Furniture hardly matters | Not measured again, as it is being made. |
+| 5. The room's name over the fight | Still there (seed 41, heir 5, The Two Who Don't Speak). Mended on `claude/pages`. |
+| 6. The hive is all gold | Still there, but its great window is clearly a window now. More is coming on `claude/quirks`. |
+| 7. The same first room | Still there. |
+| 8. Won rooms stay dark | Better in the Long Shelves. Still dark: the great fireplace (`flueClimb`), and the paper stage (`greatSpine`), which stays at night once it is won. Look again after `claude/depth`. |
+| 9. Nothing new after a win | Not in `main` yet. |
+| 10. Who felled the heir | Still not told. Mended on `claude/pages`. |
+
+**For the user to judge:** whether F is in reach in a fight, whether the dash feels right in the hand, and whether Take It Back is as easy to
+time as I think. Sound was left out, as asked.
+
+**For `claude/tester`:** seed 71, heir 2, a grandmother: my bot stood in the won paper stage (`greatSpine`) for minutes and never got out. It may only be the bot.
+
+**How I played.** 10 runs of three families in the browser, through keys only, with a delay of 200 to 350 ms, looked at in pictures. A clip of a locked
+room: [locked-room.mp4](../shots/critic/locked-room.mp4). For the numbers, a bot played about 120 runs and 890 boss fights in the rules alone, with 250 ms.
+It isn't a person: it gets stuck at times, and its aim is steadier. So compare its numbers with each other, and don't take them as a player's.
+
 ## Round 1, at 643f60f
 
 **How it is now.** It looks like nothing else, and single blows and most warnings can be read at a glance. But a run has far too little

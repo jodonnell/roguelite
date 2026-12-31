@@ -8,25 +8,19 @@ import {
   channelsOf,
   clamp,
   cloudAt,
+  colorGlass,
   crossingsAt,
   type Cuts,
-  cutPanes,
   develop,
-  type Glass,
   GLASS_RESOLUTION,
   GLARE,
   type Grain,
   grainOf,
   LEAD_TINT,
-  type Outlines,
-  outlinesOf,
   type Painting,
+  type PaintedShape,
   type Pane,
-  type Pieces,
 } from "./paintPart"
-
-export const isPainted = (glass: Glass) =>
-  glass.some(({ painted }) => painted !== undefined)
 
 /** Where the light falls from: the upper right, and a little from before it. */
 const SUN = [0.5, -0.62, 0.6] as const
@@ -97,10 +91,10 @@ const blur = (
 const EDGE = 4
 
 /** Blows a flat shape up like a cushion, and lights it. */
-function* formOf(
+const formOf = (
   curve: readonly number[],
   { round, relief = 1 }: Painted,
-): Pieces<Form> {
+): Form => {
   const across = curve.filter((_, i) => i % 2 === 0)
   const down = curve.filter((_, i) => i % 2 === 1)
   const left = Math.floor(Math.min(...across)) - EDGE
@@ -116,9 +110,7 @@ function* formOf(
         inside[row * width + x] = 1000
       }
     }
-    if (row % ROWS_AT_ONCE === 0) yield
   }
-  yield
   const DIAGONAL = Math.SQRT2
   let most = 1
   for (const way of [1, -1]) {
@@ -135,21 +127,16 @@ function* formOf(
       )
       if (way < 0) most = Math.max(most, inside[i])
     }
-    yield
   }
-  yield
   const curves = Math.min(round ?? most, most)
   const bulge = new Float32Array(inside.length)
   for (let i = 0; i < inside.length; i += 1) {
     const part = 1 - Math.min(1, inside[i] / curves)
     bulge[i] = curves * Math.sqrt(1 - part * part)
   }
-  yield
   const by = Math.max(1, Math.round(curves * 0.16))
   blur(bulge, width, height, by)
-  yield
   blur(bulge, width, height, by)
-  yield
   const sun = new Float32Array(inside.length)
   const sky = new Float32Array(inside.length)
   for (let y = 1; y < height - 1; y += 1) {
@@ -191,9 +178,6 @@ const widthAt = (widths: readonly number[], part: number) => {
   return widths[i] + (widths[i + 1] - widths[i]) * (at - i)
 }
 
-/** So many rows are painted before the game may go on. */
-const ROWS_AT_ONCE = 8
-
 /** All that the brush has left on the glass. */
 type Enamel = Readonly<{
   /** How much lighter or darker the glass is. */
@@ -202,17 +186,16 @@ type Enamel = Readonly<{
   color: Float32Array
 }>
 
-function* brushOn(
-  glass: Glass,
-  { places, panes }: Cuts,
-  { left, top, width, height }: Outlines,
+const brushOn = (
+  shapes: readonly PaintedShape[],
+  { places, panes, left, top, width, height }: Cuts,
   { fine }: Grain,
-): Pieces<Enamel> {
+): Enamel => {
   const tone = new Float32Array(places.length)
   const color = new Float32Array(places.length * 4)
   const wet = new Float32Array(places.length)
 
-  const lay = function* (stroke: Stroke, shape: number): Pieces<void> {
+  const lay = (stroke: Stroke, shape: number) => {
     const { width: widths, soft, isFilled = false, paint, strength } = stroke
     const way = smooth(stroke.points, isFilled)
     const isTone = paint === "shade" || paint === "light"
@@ -264,7 +247,6 @@ function* brushOn(
             wet[at] = Math.max(wet[at], clamp(edge / soft + 0.5))
           })
         }
-        if (row % ROWS_AT_ONCE === 0) yield
       }
       if (across.length === 0) return
     } else {
@@ -289,7 +271,6 @@ function* brushOn(
             if (much > wet[i]) wet[i] = much
           },
         )
-        yield
       }
     }
     for (let row = first; row <= last; row += 1) {
@@ -309,13 +290,12 @@ function* brushOn(
         color[i * 4 + 2] += (blue - color[i * 4 + 2]) * much
         color[i * 4 + 3] += (1 - color[i * 4 + 3]) * much
       }
-      if (row % ROWS_AT_ONCE === 0) yield
     }
   }
 
-  for (const [number, { painted }] of glass.entries()) {
-    for (const stroke of painted?.strokes ?? []) {
-      yield* lay(stroke, number + 1)
+  for (const [number, { painted }] of shapes.entries()) {
+    for (const stroke of painted.strokes ?? []) {
+      lay(stroke, number + 1)
     }
   }
   return { tone, color }
@@ -333,10 +313,7 @@ type Lead = Readonly<{
 /** So much thicker is the lead where three pieces meet, as it was soldered there. */
 const SOLDER = 1.5
 
-function* layLead(
-  { places, panes }: Cuts,
-  { width, height }: Outlines,
-): Pieces<Lead> {
+const layLead = ({ places, panes, width, height }: Cuts): Lead => {
   const count = places.length
   const seamX = new Int16Array(count)
   const seamY = new Int16Array(count)
@@ -371,7 +348,6 @@ function* layLead(
       if (i + 1 < (y + 1) * width) meet(i, i + 1)
       if (i + width < count) meet(i, i + width)
     }
-    yield
   }
   const hear = (i: number, x: number, y: number, from: number) => {
     if (far[from] === Infinity) return
@@ -400,7 +376,6 @@ function* layLead(
         if (column > 0) hear(i, x, y, before - way)
         if (column < width - 1) hear(i, x, y, before + way)
       }
-      yield
     }
   }
   return { seamX, seamY, thickness, over }
@@ -426,18 +401,16 @@ const tonesOf = ({ red, green, blue }: Pane, painted: Painted): Tones => {
 type Lines = Readonly<{ far: Float32Array; shine: Float32Array }>
 
 /** Draws the lead as a pen would, with a line that swells and thins. */
-function* drawLines(
-  { places, panes }: Cuts,
+const drawLines = (
+  { places, panes, width }: Cuts,
   { seamX, seamY, thickness, over }: Lead,
   broad: Float32Array,
-  width: number,
-): Pieces<Lines> {
+): Lines => {
   const rough = new Float32Array(places.length)
   const shine = new Float32Array(places.length)
   for (let i = 0; i < places.length; i += 1) {
     const column = i % width
     const row = (i - column) / width
-    if (column === 0) yield
     const toX = (column - seamX[i]) / GLASS_RESOLUTION
     const toY = (row - seamY[i]) / GLASS_RESOLUTION
     const long = Math.sqrt(toX * toX + toY * toY)
@@ -464,7 +437,6 @@ function* drawLines(
   for (const step of [1, width, 1, width]) {
     const made = new Float32Array(places.length)
     for (let i = 0; i < places.length; i += 1) {
-      if (i % width === 0) yield
       const at = (by: number) => far[i + by * step] ?? far[i]
       made[i] = (at(-2) + at(2) + (at(-1) + at(1)) * 4 + far[i] * 6) / 16
     }
@@ -474,28 +446,20 @@ function* drawLines(
 }
 
 const HATCH_EVERY = 4.4
-const NO_PAINT: Painted = {}
 
-/** Paints one picture, row by row. */
-export function* paintWindow(glass: Glass): Pieces<Painting> {
-  const grain = yield* grainOf()
+/** Goes over glass that is cut already, with a brush and with lead. */
+const paintWindow = (cuts: Cuts, shapes: readonly PaintedShape[]): Painting => {
+  const grain = grainOf()
   const { broad, streaks, fine } = grain
-  const outlines = outlinesOf(glass)
-  const { width, height, left, top, curves } = outlines
-  const cuts = yield* cutPanes(glass, outlines)
-  const { places, panes } = cuts
-  const lead = yield* layLead(cuts, outlines)
+  const { places, panes, width, height, left, top } = cuts
+  const lead = layLead(cuts)
   const { thickness, over } = lead
-  const forms: Form[] = []
-  for (const [i, { painted = NO_PAINT }] of glass.entries()) {
-    forms.push(yield* formOf(curves[i], painted))
-  }
-  const enamel = yield* brushOn(glass, cuts, outlines, grain)
+  const forms = shapes.map(({ curve, painted }) => formOf(curve, painted))
+  const enamel = brushOn(shapes, cuts, grain)
   const tones = panes.map(
-    (pane) => pane && tonesOf(pane, glass[pane.shape - 1].painted ?? NO_PAINT),
+    (pane) => pane && tonesOf(pane, shapes[pane.shape - 1].painted),
   )
-
-  const { far, shine } = yield* drawLines(cuts, lead, broad, width)
+  const { far, shine } = drawLines(cuts, lead, broad)
 
   const normal = new Uint8Array(places.length * 4)
   const flash = new Uint8Array(places.length * 4)
@@ -504,7 +468,6 @@ export function* paintWindow(glass: Glass): Pieces<Painting> {
   for (let i = 0; i < places.length; i += 1) {
     const column = i % width
     const row = (i - column) / width
-    if (column === 0) yield
     const pane = panes[places[i]]
     const tone = tones[places[i]]
     const x = column / GLASS_RESOLUTION
@@ -519,7 +482,7 @@ export function* paintWindow(glass: Glass): Pieces<Painting> {
     light.fill(0)
     glare.fill(0)
     if (pane && tone && clear > 0) {
-      const { painted = NO_PAINT } = glass[pane.shape - 1]
+      const { painted } = shapes[pane.shape - 1]
       const form = forms[pane.shape - 1]
       const placeX = (column + 0.5) / GLASS_RESOLUTION + left
       const placeY = (row + 0.5) / GLASS_RESOLUTION + top
@@ -591,3 +554,7 @@ export function* paintWindow(glass: Glass): Pieces<Painting> {
   }
   return { normal, flash, width, height, left, top }
 }
+
+/** Paints what is cut. It takes long, so it is done on another thread. */
+export const paintCuts = (cuts: Cuts): Painting =>
+  cuts.shapes ? paintWindow(cuts, cuts.shapes) : colorGlass(cuts)
