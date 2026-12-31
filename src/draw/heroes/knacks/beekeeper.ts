@@ -3,6 +3,7 @@ import type { Bee } from "@/src/sim/heroes/knacks/beekeeper"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
+import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
 import { createRings } from "../../glass/rings"
 import { createShards } from "../../glass/shards"
@@ -48,8 +49,11 @@ const beesOf = ({ hero }: Run): readonly Bee[] =>
 
 const createBeeView = () => {
   const wings = [createPart(wing).view, createPart(wing).view]
+  const halo = createHalo(body, 12)
+  halo.tint = "#ffc42e"
+  halo.blendMode = "add"
   const view = new Container({
-    children: [wings[0], createPart(body).view, wings[1]],
+    children: [halo, wings[0], createPart(body).view, wings[1]],
   })
   let ahead = 1
   let turn = 0
@@ -64,7 +68,8 @@ const createBeeView = () => {
       turn += (to - turn) * 0.4
       view.position.set(x, y - bee.height / 2 + Math.sin(time * 0.5) * 2)
       // Drawn out long as it darts.
-      const long = task === "called" ? 1.3 : 1
+      const long = task === "called" ? 1.45 : 1
+      halo.alpha = task === "called" ? 0.95 : 0
       view.scale.set(ahead * SCALE * long, SCALE / long)
       view.rotation = ahead * turn
       wings.forEach((one, i) => {
@@ -75,8 +80,8 @@ const createBeeView = () => {
   }
 }
 
-const GAUGE_APART = 21
-const GAUGE_SCALE = 0.42
+const GAUGE_APART = 32
+const GAUGE_SCALE = 0.62
 
 /** One bee for each that she has. Those that are out are only shadows. */
 const createGauge = () => {
@@ -90,7 +95,17 @@ const createGauge = () => {
           children: [createPart(wing).view, createPart(body).view],
         })
         icon.scale.set(GAUGE_SCALE)
-        icon.x = (icons.length - (bees.length - 1) / 2) * GAUGE_APART
+        // Three over two, as in a comb.
+        const i = icons.length
+        const isOver = i < Math.ceil(bees.length / 2)
+        const inRow = isOver ? i : i - Math.ceil(bees.length / 2)
+        const row = isOver
+          ? Math.ceil(bees.length / 2)
+          : Math.floor(bees.length / 2)
+        icon.position.set(
+          (inRow - (row - 1) / 2) * GAUGE_APART,
+          isOver ? -8 : 18,
+        )
         icons.push(view.addChild(icon))
       }
       const home = bees.filter(({ task }) => task === "home").length
@@ -156,12 +171,12 @@ export const beekeeper: KnackLook = {
           shards.burst(
             { x: bee.x, y: bee.y - bee.height / 2 },
             {
-              count: 1,
+              count: 2,
               colors: HONEY,
-              speed: 2,
-              size: 9,
-              gravity: 0.1,
-              life: 16,
+              speed: 1.5,
+              size: 13,
+              gravity: 0.08,
+              life: 18,
             },
           )
         }

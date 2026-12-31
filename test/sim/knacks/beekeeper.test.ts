@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/beekeeper"
 import { hurtHero } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { upgrades } from "@/src/sim/upgrades"
@@ -148,6 +149,18 @@ describe("bees", () => {
       const { health } = near
       call(run)
       expect(near.health).toBeLessThan(health)
+    })
+
+    it("put out what flies at their keeper, if they come through it", () => {
+      const run = facing()
+      withBeeOn(run)
+      foesOf(run)[0].x += 300
+      playUntil(run, () => beesOf(run).some(({ x }) => x > run.hero.x + 300))
+      const { x, y } = run.hero
+      const at = { x: x + 180, y: y - 50, vx: 0, vy: 0 }
+      launch(run, { look: "blot", size: 40, damage: 9, gravity: 0, ...at })
+      call(run)
+      expect(run.shots).toHaveLength(0)
     })
 
     it("have nothing to hit while they are home", () => {

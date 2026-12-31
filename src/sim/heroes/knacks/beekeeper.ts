@@ -7,6 +7,7 @@ import {
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { hurtFoe, stingFoe } from "@/src/sim/hurt"
+import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Knack } from "./knack"
 
@@ -49,6 +50,7 @@ const CALLED_SPEED = 30
 const HOME_SPEED = 26
 /** How sharply a bee turns to where it wants to be. */
 const TURN = 0.22
+const SCATTER_SPEED = 26
 const THERE_WITHIN = 34
 /** From where its foe fell, it goes on to another that is as near as this. */
 const NEXT_WITHIN = 460
@@ -186,10 +188,11 @@ const attack = (run: Run, bee: Bee, i: number) => {
   if (bee.stings === 0) setTask(bee, "home")
 }
 
-/** Those that hit the same foe at once are one blow. */
+/** They put out what flies. Those that hit the same foe at once are one blow. */
 const hitOnTheWay = ({ bees }: BeekeeperKnack, run: Run) => {
   const { stats, rooms, at, hero } = run
   const called = bees.filter(({ task }) => task === "called")
+  for (const bee of called) cutShots(run, boxOf(bee))
   for (const foe of rooms[at].foes) {
     const met = called.filter(
       (bee) => !bee.struck.includes(foe.id) && overlaps(boxOf(bee), boxOf(foe)),
@@ -235,9 +238,14 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     })
   },
 
-  // A blow to their keeper scatters them.
+  // A blow to their keeper scatters them, wherever they are.
   hurt({ bees }) {
-    for (const bee of bees) if (bee.task !== "home") setTask(bee, "home")
+    bees.forEach((bee, i) => {
+      const way = (i / bees.length) * Math.PI * 2
+      bee.vx += Math.cos(way) * SCATTER_SPEED
+      bee.vy += Math.sin(way) * SCATTER_SPEED
+      setTask(bee, "home")
+    })
   },
 
   enteredRoom: gather,
