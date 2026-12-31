@@ -1,5 +1,6 @@
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
+import { isDeedIn } from "@/src/sim/trial"
 
 type Key = keyof Input
 
@@ -21,10 +22,8 @@ export type Scene = Readonly<{
 }>
 
 /** Whether a hero has just done what the scene is about. */
-export const isDone = ({ deeds }: Scene, { events }: Run): boolean =>
-  events.some((event) =>
-    deeds.includes(event.type === "knack" ? event.what : event.type),
-  )
+export const isDone = ({ deeds }: Scene, run: Run): boolean =>
+  isDeedIn(run, deeds)
 
 /** In this order they are shown: how it strikes, how it dashes, and its knack. */
 export type Scenes = Readonly<Record<"attack" | "dash" | "knack", Scene>>

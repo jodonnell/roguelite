@@ -22,6 +22,13 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       noise(synth, { from: vary(1100, 0.1), to: 1900, ...rush })
     },
   },
+  honeyThimble: {
+    /** One drop, into a small pot. */
+    feeds(synth) {
+      const drop = { type: "sine", attack: 0.01, length: 0.13 } as const
+      tone(synth, { from: 330, to: 620, after: 0.12, loud: 0.12, ...drop })
+    },
+  },
   luckyPenny: {
     /** A coin that is flicked, and comes down on its better side. */
     lucky(synth) {

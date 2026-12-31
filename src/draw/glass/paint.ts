@@ -332,7 +332,7 @@ export const paintSmall = (plan: RoomPlan): SmallRoom => {
   const pixels = new Uint8Array(width * height * 4)
   const area = { x: 0, y: 0, ...size }
   // What is outside of its windows is only light from here.
-  const sky = parseInt(moods[plan.mood].way[0].slice(1), 16)
+  const sky = parseInt(moods[plan.outside ?? plan.mood].way[0].slice(1), 16)
   for (let i = 0; i < pixels.length; i += 4) {
     pixels[i] = (sky >> 16) * 0.8
     pixels[i + 1] = ((sky >> 8) & 255) * 0.8
