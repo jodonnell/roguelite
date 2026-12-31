@@ -298,6 +298,7 @@ export const playRun = (setting: Setting) => {
     const wasHunted = !!hunter && !hunter.isBeaten
     const came: number[] = []
     const shakenBefore = hunter?.shaken ?? 0
+    const huntsBefore = hunter?.hunts ?? 0
     let faced = 0
     let lostToHunter = 0
     while (!run.ending && next === run && run.step - began < LONGEST) {
@@ -340,7 +341,7 @@ export const playRun = (setting: Setting) => {
         fought.add(at)
       }
       let left = health
-      if (run.events.some((e) => e.type === "hunter" && e.what === "calls"))
+      if (hunter && hunter.hunts > huntsBefore + came.length)
         came.push(run.gold)
       if (hunter?.foe.attack === "dons" && hunter.foe.moodSteps === 1)
         faced += 1
