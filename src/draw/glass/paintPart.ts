@@ -1,8 +1,8 @@
 /*
  * Paints stained glass. Shapes are cut into panes, dark lead runs wherever two
  * panes meet, and light comes through from behind. The recipe is that of
- * `docs/art/`. It is slow, so it stops after each row of pixels, and whoever has
- * it painted goes on when there is time. It needs no page to run in.
+ * `docs/art/`. Cutting asks functions, which can't be sent to another thread. All
+ * that comes after it takes nine times as long, and can.
  */
 
 import type { Painted } from "./brush"
@@ -43,8 +43,11 @@ export type Painting = Readonly<{
   top: number
 }>
 
-/** Work that can be left after each of its steps. */
-export type Pieces<Result> = Generator<void, Result>
+/**
+ * Work that can be left after each of its steps. A step that gives a promise waits
+ * for that, and other work can go on meanwhile.
+ */
+export type Pieces<Result> = Generator<Promise<unknown> | void, Result>
 
 /** Pixels for each unit: it is still sharp on the heirs' cards. */
 export const GLASS_RESOLUTION = 2
@@ -72,11 +75,11 @@ const scatter = (a: number, b = 0): number => {
 const NOISE_SIZE = 256
 
 /** Clouds that repeat, with this many of the largest ones side by side. */
-function* paintClouds(
+const paintClouds = (
   count: number,
   octaves: number,
   seed: number,
-): Pieces<Float32Array> {
+): Float32Array => {
   const clouds = new Float32Array(NOISE_SIZE ** 2)
   let sum = 0
   for (let octave = 0; octave < octaves; octave += 1) sum += 0.55 ** octave
@@ -102,7 +105,6 @@ function* paintClouds(
         const under = knots[below + i] * (1 - u) + knots[below + next] * u
         clouds[y * NOISE_SIZE + x] += strength * (over * (1 - v) + under * v)
       }
-      yield
     }
   }
   return clouds
@@ -119,11 +121,11 @@ export type Grain = Readonly<{
 /** The unevenness of all glass. It is painted once, with the first picture. */
 let grain: Grain | null = null
 
-export function* grainOf(): Pieces<Grain> {
+export const grainOf = (): Grain => {
   grain ??= {
-    broad: yield* paintClouds(2, 6, 1),
-    streaks: yield* paintClouds(8, 4, 20),
-    fine: yield* paintClouds(64, 2, 40),
+    broad: paintClouds(2, 6, 1),
+    streaks: paintClouds(8, 4, 20),
+    fine: paintClouds(64, 2, 40),
   }
   return grain
 }
@@ -164,7 +166,7 @@ export type Outlines = Readonly<{
   top: number
 }>
 
-export const outlinesOf = (glass: Glass): Outlines => {
+const outlinesOf = (glass: Glass): Outlines => {
   const curves = glass.map(({ points, isSharp }) =>
     isSharp ? points : curveThrough(points),
   )
@@ -238,14 +240,29 @@ export const crossingsAt = (curve: readonly number[], y: number): number[] => {
   return found.sort((a, b) => a - b)
 }
 
+/** A picture that is cut, but has no lead and no light yet. */
 export type Cuts = Readonly<{
   /** Which pane each pixel is in, where 0 is none. */
-  places: Uint16Array
+  places: Uint16Array<ArrayBuffer>
   panes: readonly (Pane | null)[]
+  /** As they are in the painting. */
+  width: number
+  height: number
+  left: number
+  top: number
+  /** What `window.ts` needs to know of its shapes, if a brush goes over them. */
+  shapes?: readonly PaintedShape[]
 }>
 
-export function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
-  const { curves, width, height, left, top } = outlines
+/** The outline of a shape in small steps, and what is burnt into it. */
+export type PaintedShape = Readonly<{
+  curve: readonly number[]
+  painted: Painted
+}>
+
+/** Cuts one picture into its panes, row by row. */
+export function* cutGlass(glass: Glass): Pieces<Cuts> {
+  const { curves, width, height, left, top } = outlinesOf(glass)
   const places = new Uint16Array(width * height)
   const panes: (Pane | null)[] = [null]
   for (const [number, shape] of glass.entries()) {
@@ -271,7 +288,13 @@ export function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
       yield
     }
   }
-  return { places, panes }
+  const cuts = { places, panes, width, height, left, top }
+  if (!glass.some(({ painted }) => painted)) return cuts
+  const shapes = glass.map(({ painted = {} }, i) => ({
+    curve: curves[i],
+    painted,
+  }))
+  return { ...cuts, shapes }
 }
 
 type Lead = Readonly<{
@@ -286,10 +309,7 @@ const leadBetween = (a: Pane | null, b: Pane | null): number => {
   return (a?.shape ?? 0) > (b?.shape ?? 0) ? (a?.outer ?? 0) : (b?.outer ?? 0)
 }
 
-function* layLead(
-  { places, panes }: Cuts,
-  { width, height }: Outlines,
-): Pieces<Lead> {
+const layLead = ({ places, panes, width, height }: Cuts): Lead => {
   const count = places.length
   const seamX = new Int16Array(count)
   const seamY = new Int16Array(count)
@@ -311,7 +331,6 @@ function* layLead(
       if (i + 1 < (y + 1) * width) meet(i, i + 1)
       if (i + width < count) meet(i, i + width)
     }
-    yield
   }
 
   // Each pixel hears of the nearest seam from those next to it, there and back.
@@ -343,7 +362,6 @@ function* layLead(
         if (isInside) hear(i, x, y, before - way)
         if (column < width - 1) hear(i, x, y, before + way)
       }
-      yield
     }
   }
   return { seamX, seamY, thickness }
@@ -379,12 +397,11 @@ export const develop = (
   to[at + 3] = 255 * alpha
 }
 
-function* shade(
-  { places, panes }: Cuts,
+const shade = (
+  { places, panes, width }: Cuts,
   { seamX, seamY, thickness }: Lead,
   { broad, streaks, fine }: Grain,
-  width: number,
-): Pieces<Pick<Painting, "normal" | "flash">> {
+): Pick<Painting, "normal" | "flash"> => {
   const normal = new Uint8Array(places.length * 4)
   const flash = new Uint8Array(places.length * 4)
   const light = new Float32Array(3)
@@ -393,7 +410,6 @@ function* shade(
     const pane = panes[places[i]]
     const column = i % width
     const row = (i - column) / width
-    if (column === 0) yield
     const x = column / GLASS_RESOLUTION
     const y = row / GLASS_RESOLUTION
     const toX = x - seamX[i] / GLASS_RESOLUTION
@@ -448,13 +464,9 @@ function* shade(
   return { normal, flash }
 }
 
-/** Paints one picture, row by row. */
-export function* paintGlass(glass: Glass): Pieces<Painting> {
-  const grains = yield* grainOf()
-  const outlines = outlinesOf(glass)
-  const { width, height, left, top } = outlines
-  const cuts = yield* cutPanes(glass, outlines)
-  const lead = yield* layLead(cuts, outlines)
-  const colors = yield* shade(cuts, lead, grains, width)
+/** Lays the lead between the panes, and lets light through them. */
+export const colorGlass = (cuts: Cuts): Painting => {
+  const { width, height, left, top } = cuts
+  const colors = shade(cuts, layLead(cuts), grainOf())
   return { ...colors, width, height, left, top }
 }
