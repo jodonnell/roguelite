@@ -40,6 +40,7 @@ const CASTLES = 3
 const BEGINS_AT: Partial<Record<QuirkName, number>> = {
   exaggerates: 2,
   holeInPocket: 1,
+  hiccups: 3,
   hearsWaltz: 3,
 }
 
