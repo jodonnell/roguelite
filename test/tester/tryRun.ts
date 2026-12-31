@@ -1,3 +1,5 @@
+import { setNames } from "@/src/sim/gear"
+import { TIERS } from "@/src/sim/gear/tiers"
 import { freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
@@ -15,6 +17,7 @@ import { type SpellName, spells } from "@/src/sim/spells"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { someOf } from "@/test/sim/gear/dress"
 import { HANDS, type HandsName } from "./hands"
 import { type Trouble, watch } from "./watch"
 
@@ -95,6 +98,10 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // Most have a weapon from the start, each with every hero in turn.
   const names = [null, ...(Object.keys(weapons) as WeaponName[])]
   const weapon = names[seed % names.length]
+  // And a set, with the fourth of it still to be found by some.
+  const sets = [null, ...setNames]
+  const set = sets[seed % sets.length]
+  const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
   // Each has a spell from the start as well, and may find others.
   const spell = pick(keeper, Object.keys(spells) as SpellName[])
   // The boss is far away, so some go straight to it.
@@ -112,13 +119,14 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   }
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels)
+    const stats = statsOf(heir, levels, null, worn)
     const run = startRun({
       random,
       heir,
       levels,
       stats,
       color: 0,
+      gear: { worn, renown: seed % 4 },
       known: knownBy(seed),
     })
     if (hands !== "expert") furnish(run)

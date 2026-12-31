@@ -8,6 +8,7 @@ import {
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
+import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
@@ -77,10 +78,15 @@ export const hurtHero = (
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
+  if (takesHit(run)) {
+    run.freeze = Math.max(run.freeze, WARD_FREEZE)
+    return true
+  }
   // The stone that a knack turns is swung as well.
   const isSwinging = hero.move === "swing" || hero.move === "knack"
   const isSteady = stats.steadiness > 0 && isSwinging
-  const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  const taken = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  const lost = sparedOf(run, taken)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   if (!isSteady) {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { type FolkName, folk } from "@/src/sim/folk"
+import { lie } from "../gear/dress"
 import { play } from "../play"
 import { answer, listen, meet, press, walkOn } from "./meet"
 
@@ -17,6 +18,16 @@ describe("talking", () => {
     run.hero.x = 3 * 60
     press(run, "up")
     expect(run.folk.talk).toBeNull()
+  })
+
+  it("waits until a piece that lies there is put on", () => {
+    const { run } = meet("bristow")
+    lie(run, "lanternHat")
+    press(run, "up")
+    expect(run.folk.talk).toBeNull()
+    expect(run.gear.worn).toMatchObject({ head: { piece: "lanternHat" } })
+    press(run, "up")
+    expect(run.folk.talk).not.toBeNull()
   })
 
   it("holds all else still", () => {

@@ -35,7 +35,7 @@ const WIDTH = 1.5 * CELL
 const HEIGHT = 2 * CELL
 
 /** All in a room that can be struck or stood on, and so has to be seen. */
-const thingsIn = (run: Run, at: number): Box[] =>
+export const thingsIn = (run: Run, at: number): Box[] =>
   run.rooms[at].pieces.flatMap((piece) => {
     const kind: FurnitureKind = allFurniture()[piece.kind]
     // As if the hero were there: it may look around in the room that this is.
@@ -82,7 +82,7 @@ export const isInRoom = ({ screens }: Room, column: number, row: number) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
-const placesIn = (room: Room, things: readonly Box[]): Place[] =>
+export const placesIn = (room: Room, things: readonly Box[]): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
@@ -157,7 +157,7 @@ export const takeWeapon = (run: Run) => {
   const { x, y, weapon } = stand
   stand.weapon = run.weapon
   run.weapon = weapon
-  run.stats = statsOf(run.heir, run.levels, weapon)
+  run.stats = statsOf(run.heir, run.levels, weapon, run.gear.worn)
   hero.takeWait = 0
   hero.charge = 0
   hero.streak = 0
