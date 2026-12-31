@@ -273,7 +273,12 @@ const cloud: Glass = [
 const his = brolly(["#8a80dc", "#988eea", "#7a70cc"], ["#e0b45c"])
 const hersOver = brolly(["#e8c878", "#58a0a0"], ["#8a78c8"])
 
-const DROPS = 34
+/** From 0 to 1, without any order that one would see. */
+const scatter = (i: number) => {
+  const value = Math.sin(i * 12.9898 + 4) * 43_758.5453
+  return value - Math.floor(value)
+}
+const DROPS = 60
 const RAYS = 8
 
 export const weatherPair: FurnitureLook = {
@@ -338,8 +343,8 @@ export const weatherPair: FurnitureLook = {
       const side = i % 2 ? 1 : -1
       return {
         part,
-        x: homeX + side * (3.4 + ((i * 47) % 90) / 10) * CELL,
-        from: (i * 61) % 97,
+        x: homeX + side * (3.4 + scatter(i) * 9) * CELL,
+        from: scatter(i + 0.5) * 100,
       }
     })
     const view = new Container({
@@ -375,12 +380,36 @@ export const weatherPair: FurnitureLook = {
         grey.scale.set(1 - turn)
         grey.x = Math.sin(time / 50) * 5
         for (const { part, x, from } of drops) {
-          const fallen = ((time * 1.4 + from * 9) % 100) / 100
+          const fallen = ((time * 1.4 + from) % 100) / 100
           part.visible = turn < 0.9
-          part.alpha = (1 - turn) * 0.5 * Math.sin(fallen * Math.PI)
+          part.alpha = (1 - turn) * 0.85 * Math.sin(fallen * Math.PI)
           part.position.set(x - fallen * 90, y - 10 * CELL + fallen * 18 * CELL)
         }
       },
+      // Cold on his side, and warm on hers
+      lights: () => [
+        {
+          x: homeX - 9 * CELL,
+          y: y - 3 * CELL,
+          reach: 760,
+          color: [0.42, 0.6, 1],
+          strength: 0.55 * (1 - piece.turn),
+        },
+        {
+          x: homeX + 8 * CELL,
+          y: y - 4 * CELL,
+          reach: 1300,
+          color: [1, 0.78, 0.4],
+          strength: piece.turn,
+        },
+        {
+          x: homeX,
+          y: sky.y,
+          reach: 900,
+          color: [1, 0.8, 0.42],
+          strength: piece.turn,
+        },
+      ],
     }
   },
 }

@@ -194,7 +194,7 @@ export const saw: FurnitureLook = {
         lower.visible = !isDown
         lower.position.set(homeX + shake, homeY + drop)
         lower.rotation = state === "falls" ? drop * 0.0003 : shake * 0.003
-        cut.scale.x = Math.min(1, 0.1 + (0.9 * piece.spin) / STROKES)
+        cut.scale.x = Math.min(1, 0.4 + (0.6 * piece.spin) / STROKES)
         // It is cut from the side that was struck first.
         heap.visible = isDown
         heap.y = homeY + piece.turn + SAWN.down * CELL
