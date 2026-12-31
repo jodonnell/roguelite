@@ -19,7 +19,9 @@ const PLACES = [
   { x: 742, y: 942 },
   { x: 1352, y: 934 },
   { x: 584, y: 930 },
-  { x: 1500, y: 922 },
+  { x: 1494, y: 922 },
+  { x: 424, y: 922 },
+  { x: 1662, y: 914 },
 ]
 
 /** How long the sun takes to rise over all of the window, in seconds. */
