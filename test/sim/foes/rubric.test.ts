@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { foes } from "@/src/sim/foes"
+import { foresee } from "@/src/sim/foresee"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { RUBBED_STEPS } from "@/src/sim/rubbed"
@@ -51,6 +52,14 @@ describe("the rubric", () => {
     expect(leftOf(run)).toBe(WHOLE)
     playUntil(run, () => leftOf(run) < WHOLE / 2)
     playUntil(run, () => run.hero.y === FLOOR, {}, 90)
+  })
+
+  it("rubs out nothing while one only looks where it will go", () => {
+    const run = quietly()
+    playUntil(run, () => rubricOf(run).mood === "windup")
+    play(run, {}, 30)
+    expect(foresee(run, rubricOf(run))).not.toEqual([])
+    expect(leftOf(run)).toBe(WHOLE)
   })
 
   it("hurts who stands in its way, and nobody who jumps over it", () => {
