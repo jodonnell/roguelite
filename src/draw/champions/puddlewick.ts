@@ -1,33 +1,38 @@
 import { NO_LEAD } from "../foes/pieces"
-import { DARK_GOLD, dress, gem, GOLD, PEARL } from "./dress"
+import { along, ring, spot, wash } from "../glass/brush"
+import type { Glass } from "../glass/paintPart"
+import { dress, gem, gilded, GOLD, PEARL } from "./dress"
 
-const PLUM = "#d060c0"
-const DEEP = "#8a3aa0"
+const LILAC = "#8a58e8"
+const PALE = "#e8ccff"
+const DEEP = "#5a3ab8"
 const FLAME = "#ffa92e"
 
-const taper = {
-  points: [-6, 0, -7, -13, 0, -34, 7, -13, 6, 0, 0, 3],
-  colors: [FLAME],
-  light: 1.7,
-  outer: NO_LEAD,
-}
-const pinched = [
-  taper,
+const taper: Glass = [
   {
-    ...taper,
-    points: [-3, -1, -3, -9, 0, -20, 3, -9, 3, -1],
-    colors: ["#fff6c0"],
+    points: [-7, 0, -8, -13, 0, -36, 8, -13, 7, 0, 0, 3],
+    colors: ["#ff9a1e"],
+    light: 1.7,
+    outer: NO_LEAD,
+    painted: {
+      deep: "#ff5a0a",
+      high: "#ffd84a",
+      relief: 0.6,
+      strokes: [wash([0, -2, 0, -9, 0, -16], 6, 0.9, "#fff0a0")],
+    },
   },
 ]
 
 /** Somebody's aunt, in pearls, with a branched candlestick for a crown. */
 export const puddlewick = dress("puddlewick", {
   colors: {
-    "#f0708f": PLUM,
-    "#e85f86": "#b84cb0",
-    "#f5809c": "#e480d0",
-    "#c84478": DEEP,
-    "#ffc0d0": "#ffd0f4",
+    "#ee5c78": LILAC,
+    "#ffb48c": "#eab8ff",
+    "#8a2468": "#2c1c80",
+    "#8a1e58": "#2c1a72",
+    "#b02e70": DEEP,
+    "#ffd2c4": PALE,
+    "#c06a86": "#7a58b8",
   },
   parts: {
     pearls: {
@@ -51,11 +56,15 @@ export const puddlewick = dress("puddlewick", {
             -38, -18, -32, -18, -31, -6, -18, 0, 0, 2, 18, 0, 31, -6, 32, -18,
             38, -18, 42, 2, 24, 12, 0, 14, -24, 12, -42, 2,
           ],
-          colors: [GOLD, DARK_GOLD, "#ffe07a"],
+          colors: [GOLD],
           isSharp: true,
-          light: 1.3,
+          light: 1.15,
           outer: 4.6,
-          cut: (x) => Math.floor((x + 38) / 18),
+          painted: gilded(
+            along([-34, 1, -18, 6, 0, 8, 18, 6, 34, 1], 9, (x, y) =>
+              spot(ring(x, y, 1.9).slice(0, 24), "#8a3a3c"),
+            ),
+          ),
         },
         gem(0, 7, 6, "#5ad8d0"),
       ],
@@ -65,14 +74,14 @@ export const puddlewick = dress("puddlewick", {
       at: [-33, -20],
       late: 0.6,
       light: FLAME,
-      glass: pinched,
+      glass: taper,
     },
     rightTaper: {
       on: "crown",
       at: [33, -20],
       late: 0.6,
       light: FLAME,
-      glass: pinched,
+      glass: taper,
     },
   },
   poses: {
@@ -118,5 +127,6 @@ export const puddlewick = dress("puddlewick", {
     },
   },
   fits: 0.94,
-  splinters: [PLUM, "#ffd0f4", FLAME, DEEP, PEARL],
+  glow: { color: "#6a4ad8", floor: "#ff9a4a" },
+  splinters: [LILAC, PALE, FLAME, DEEP, PEARL],
 })
