@@ -1,14 +1,29 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
-import { crownSome } from "@/src/sim/champions/court"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { crown } from "@/src/sim/champions/crown"
+import { crowned, crownSome } from "@/src/sim/champions/court"
+import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { rooms as templates } from "@/src/sim/rooms"
 import { readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { newRun } from "../play"
+import { meet } from "./arena"
+
+/** The ceiling comes down to the right. */
+const ROOF = String.raw`
+################
+#....\\########
+#......\\######
+#........\\####
+#..............#
+#..............#
+#...@..........#
+################
+`
 
 const RUNS = Array.from({ length: 300 }, (_, seed) =>
   newRun({ seed, part: seed % parts.length }),
@@ -99,6 +114,24 @@ describe("champions in a castle", () => {
         expect(overlaps(near, door)).toBe(false)
       }
     }
+  })
+
+  it("are nobody who would have the head in a slanting ceiling", () => {
+    const { run, foe } = meet("biter", { picture: ROOF, above: 2 })
+    const { grid } = run.rooms[run.at]
+    const room = run.rooms[run.at]
+    const crownedAt = (x: number) =>
+      crowned(createFoe("biter", 1, x, foe.y), room, [])
+    let heads = 0
+    for (let x = 2 * CELL; x < (grid[0].length - 2) * CELL; x += 10) {
+      const { left, right, top } = boxOf(crown(createFoe("biter", 1, x, foe.y)))
+      const isIn = [left, right - 1].some((side) => isStoneAt(grid, side, top))
+      if (isIn) heads += 1
+      if ((crownedAt(x) === null) !== isIn)
+        console.log("D", x, left, right, top, isIn)
+      expect(crownedAt(x) === null).toBe(isIn)
+    }
+    expect(heads).toBeGreaterThan(0)
   })
 
   it("are the same for the same seed", () => {

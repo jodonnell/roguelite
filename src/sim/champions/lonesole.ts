@@ -39,8 +39,13 @@ const isAloft = ({ mood, attack }: Foe) =>
   mood === "windup" || mood === "strike" || attack === "lifted"
 const stands = (foe: Foe) => foe.mood === "idle" && foe.attack === ""
 
-const floorAt = (run: Run, x: number, from: number) =>
-  floorUnder(run.rooms[run.at].grid, x, from)
+/** The floor under a place. A ledge that it hangs in the middle of is no floor for it. */
+const floorAt = (run: Run, x: number, from: number) => {
+  const { grid } = run.rooms[run.at]
+  const floor = floorUnder(grid, x, from)
+  const isOver = floor !== null && floor < from
+  return isOver ? floorUnder(grid, x, floor + CELL) : floor
+}
 
 /** The nearest walls on both sides of a place, as far as a boot has to be from them. */
 const wallsAround = (grid: Grid, x: number, y: number, half: number) => {

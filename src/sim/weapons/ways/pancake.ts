@@ -179,8 +179,13 @@ export const pancake: Way<PancakeCraft> = {
   cuts(state, run) {
     if (state.cake) return
     const { x, y, facing } = run.hero
+    const { grid } = run.rooms[run.at]
+    // Close to a wall the pan is in it, but the pancake would never get out.
+    const from = isStoneAt(grid, x + facing * 50, y - PAN_AT)
+      ? x
+      : x + facing * 50
     const cake = {
-      ...createBody(x + facing * 50, y - PAN_AT + SIZE / 2, SIZE, SIZE),
+      ...createBody(from, y - PAN_AT + SIZE / 2, SIZE, SIZE),
       age: 0,
       struck: [],
       isDown: false,
@@ -198,11 +203,16 @@ export const pancake: Way<PancakeCraft> = {
       lie(state, run, cake)
       return
     }
+    const { grid } = rooms[at]
+    if (isStoneAt(grid, cake.x, cake.y - SIZE / 2)) {
+      // A gate has shut on it.
+      Object.assign(cake, { x: hero.x, y: hero.y - PAN_AT + SIZE / 2 })
+      comeBack(run, cake)
+    }
     cake.age += 1
     const { x: fromX } = cake
     const floor = floorBelow(run, cake)
     fly(cake)
-    const { grid } = rooms[at]
     if (isStoneAt(grid, cake.x, cake.y - SIZE / 2)) {
       cake.x = fromX
       if (cake.vy < 0 && isStoneAt(grid, cake.x, cake.y - SIZE / 2)) {

@@ -1,4 +1,5 @@
-import { CELL, ceilingAbove, type Grid, isStoneAt } from "@/src/sim/grid"
+import { createBody, isClear } from "@/src/sim/body"
+import { CELL, ceilingAbove, type Grid } from "@/src/sim/grid"
 import { type Foe, type FoeKind, setMood } from "./foe"
 
 const WIDTH = 112
@@ -18,45 +19,36 @@ const DIZZY_STEPS = 130
 const SETTLING = 0.12
 
 type Place = Readonly<{ x: number; y: number }>
+type Home = Pick<Foe, "homeX" | "homeY" | "height">
 
 /** The point in the ceiling over its home that it hangs from. */
-export const pivotOf = ({ homeX, homeY, height }: Foe, grid: Grid): Place => {
+export const pivotOf = ({ homeX, homeY, height }: Home, grid: Grid): Place => {
   return { x: homeX, y: ceilingAbove(grid, homeX, homeY - height) }
 }
 
 /** From its pivot to its middle. */
-export const rodOf = ({ homeY, height }: Foe, pivot: Place) =>
+export const rodOf = ({ homeY, height }: Home, pivot: Place) =>
   homeY - height / 2 - pivot.y
+
+/** In so many places its swing is looked at, to each side. */
+const LOOKS = 8
+
+/** Whether nothing is in the way of its whole swing. */
+const fits = (grid: Grid, x: number, y: number) => {
+  const home = { homeX: x, homeY: y, height: HEIGHT }
+  const pivot = pivotOf(home, grid)
+  const rod = rodOf(home, pivot)
+  for (let i = -LOOKS; i <= LOOKS; i += 1) {
+    const angle = (SWING * i) / LOOKS
+    const at = pivot.x + Math.sin(angle) * rod
+    const low = pivot.y + Math.cos(angle) * rod + HEIGHT / 2
+    if (!isClear(createBody(at, low, WIDTH, HEIGHT), grid)) return false
+  }
+  return true
+}
 
 /** From 0 to 1, slow at both ends. */
 const ease = (part: number) => (1 - Math.cos(Math.PI * part)) / 2
-
-/** Looks for walls at so many places of its way, from one side to the other. */
-const LOOKS = 24
-
-/** Whether nothing is in the way of its swing, if it hangs here. */
-const fits = (grid: Grid, x: number, y: number): boolean => {
-  const top = ceilingAbove(grid, x, y - HEIGHT)
-  const rod = y - HEIGHT / 2 - top
-  return Array.from({ length: LOOKS + 1 }, (_, i) => i).every((i) => {
-    const angle = SWING * ((2 * i) / LOOKS - 1)
-    const middle = {
-      x: x + Math.sin(angle) * rod,
-      y: top + Math.cos(angle) * rod,
-    }
-    return [-1, 0, 1].every((a) =>
-      [-1, 0, 1].every(
-        (b) =>
-          !isStoneAt(
-            grid,
-            middle.x + (a * WIDTH) / 2,
-            // At rest it may touch the floor.
-            middle.y + b * (HEIGHT / 2 - 1),
-          ),
-      ),
-    )
-  })
-}
 
 /**
  * The bob of a great clock's pendulum, with a moon's face, asleep on its rod. It
@@ -72,10 +64,10 @@ export const moonbob: FoeKind = {
   weight: 8,
   touch: 18,
   flies: true,
-  fits,
   gold: 14,
   // Something to mind while the moon swings.
   goesWith: ["sloshpot", "dingle"],
+  fits,
   guards: ({ mood }) => mood !== "rest",
   isHarmless: ({ mood }) => mood !== "strike",
   act(foe, run) {
