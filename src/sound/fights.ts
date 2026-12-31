@@ -1,6 +1,8 @@
 import type { FurnitureName } from "@/src/sim/furniture"
+import { evened } from "./levels"
 import { tinkle } from "./glass"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import { beats, boing, click, creak, flick, knock } from "./materials"
+import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
 import { pitchOf } from "./scale"
 
 /*
@@ -44,9 +46,45 @@ const WARNINGS: Partial<Record<FurnitureName, (synth: Synth) => void>> = {
   },
 }
 
+/** What else is about to happen, if one does nothing about it. */
+export const TELLS: Readonly<Record<string, (synth: Synth) => void>> = {
+  "mouseTrap creaks"(synth) {
+    // A great spring, and wood that has never liked it.
+    for (const [i, after] of [0, 0.36, 0.68, 0.92].entries()) {
+      const from = 175 + i * 40
+      creak(synth, { from, to: from * 1.5, after, loud: 0.5, length: 0.09 })
+    }
+    boing(synth, { from: 98, to: 220, attack: 0.9, length: 0.14, loud: 0.3 })
+  },
+  "chandelier cut"(synth) {
+    click(synth, { pitch: 740, loud: 0.42, length: 0.06 })
+    // The chain runs, link by link, and its glass begins to shake.
+    beats(9, 0.5, 1.5).forEach((after, i) => {
+      const pitch = i % 2 ? 660 : 784
+      bar(synth, { pitch, after: 0.04 + after, length: 0.05, loud: 0.26 })
+    })
+    tinkle(later(synth, 0.2), 6, 0.05)
+  },
+  "saw cracks"(synth) {
+    for (const [i, after] of [0, 0.22, 0.4, 0.54, 0.64].entries()) {
+      const pitch = 340 - i * 24
+      knock(synth, { pitch, after, loud: 0.36, length: 0.05 })
+      noise(synth, { from: 1200, after, length: 0.03, loud: 0.3 })
+    }
+  },
+  "cannon burns"(synth) {
+    // The fuse fizzes, and the higher the shorter.
+    const fuse = { attack: 0.6, length: 0.14, loud: 0.42, q: 2 }
+    noise(synth, { from: 1100, to: 2100, ...fuse })
+    for (const after of beats(8, 0.7, 1.3)) {
+      flick(synth, { pitch: 1700, after, loud: 0.2 })
+    }
+  },
+}
+
 /** Plays its warning, if it has one. */
 export const warnOf = (synth: Synth, piece: FurnitureName): boolean => {
-  WARNINGS[piece]?.(synth)
+  WARNINGS[piece]?.(evened(synth, piece))
   return piece in WARNINGS
 }
 

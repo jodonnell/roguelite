@@ -1,83 +1,306 @@
 import type { TrapName } from "@/src/sim/traps"
 import type { TrapAct } from "@/src/sim/traps/trap"
+import { evened } from "./levels"
 import { glow, tinkle } from "./glass"
+import {
+  beats,
+  breath,
+  chimes,
+  click,
+  creak,
+  flap,
+  flick,
+  gulp,
+  jingle,
+  knock,
+  squeak,
+  thump,
+} from "./materials"
 import { pitchOf } from "./scale"
-import { bell, later, noise, type Synth, tone, vary } from "./synth"
+import { bar, bell, later, noise, type Synth, tone, vary } from "./synth"
 
 /*
- * The traps in plain voices, until each has one of its own. The wind-up of each can
- * already be told from the others, as it is what one has to know them by.
+ * The traps. The wind-up of each lasts as long as it takes, and is its own: it is all
+ * that one has to know them by. A blow on one is answered by what it is made of.
  */
 
-/** What a wind-up is made of: so many knocks, that rise from one pitch to another. */
-type Warning = Readonly<{
-  from: number
-  to: number
-  knocks: number
-  seconds: number
-  isBell?: boolean
+type TrapVoice = Readonly<{
+  windup: (synth: Synth) => void
+  strike: (synth: Synth) => void
+  blow: (synth: Synth) => void
 }>
 
-const WARNINGS: Readonly<Record<TrapName, Warning>> = {
-  choir: { from: 520, to: 780, knocks: 7, seconds: 0.8, isBell: true },
-  lens: { from: 900, to: 2100, knocks: 9, seconds: 0.8 },
-  overboil: { from: 130, to: 260, knocks: 9, seconds: 1.4 },
-  proofreader: { from: 1500, to: 1900, knocks: 6, seconds: 0.8 },
-  quarterhand: { from: 640, to: 640, knocks: 4, seconds: 0.8 },
-  rug: { from: 170, to: 330, knocks: 6, seconds: 0.8 },
-  snapfolio: { from: 240, to: 520, knocks: 5, seconds: 0.65 },
-  toaster: { from: 1150, to: 1150, knocks: 8, seconds: 1 },
-  tolledfloor: { from: 400, to: 400, knocks: 4, seconds: 0.95, isBell: true },
-  tomes: { from: 210, to: 150, knocks: 4, seconds: 0.65 },
+const CHOIR = ["D4", "F4", "A4", "C5"]
+
+const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
+  choir: {
+    // It was struck too early. It draws breath through its nose, and won't be kind.
+    windup(synth) {
+      const hum = { attack: 0.68, length: 0.14, loud: 0.17 }
+      const wobble = { rate: 12, depth: 17 }
+      tone(synth, { from: 330, to: 466, wobble, ...hum })
+      tone(synth, { from: 349, to: 494, wobble, ...hum })
+      bell(synth, { pitch: 330, length: 0.5, loud: 0.17, bent: 0.05 })
+    },
+    strike(synth) {
+      for (const from of [880, 932, 1245]) {
+        const wobble = { rate: 23, depth: 38 }
+        const shape = { attack: 0.01, hold: 0.1, length: 0.3, loud: 0.13 }
+        tone(synth, { type: "triangle", from, wobble, ...shape })
+      }
+      noise(synth, { from: 1500, q: 2, length: 0.3, loud: 0.26 })
+    },
+    blow(synth) {
+      const pitch = pitchOf(CHOIR[Math.floor(Math.random() * CHOIR.length)])
+      bell(synth, { pitch, length: 0.9, loud: 0.3 })
+    },
+  },
+  lens: {
+    // A finger on the rim of a very large glass.
+    windup(synth) {
+      const swell = { attack: 0.66, length: 0.13, loud: 0.17 }
+      tone(synth, { from: 587, to: 1175, ...swell })
+      tone(synth, { from: 591, to: 1190, ...swell })
+      noise(synth, { from: 1175, to: 2350, q: 9, ...swell })
+    },
+    strike(synth) {
+      const sizzle = { attack: 0.02, hold: 0.24, length: 0.24 }
+      noise(synth, { from: 2100, to: 1300, q: 0.7, loud: 0.3, ...sizzle })
+      tone(synth, { from: 294, to: 262, loud: 0.2, ...sizzle })
+    },
+    blow(synth) {
+      bell(synth, { pitch: vary(988, 0.03), length: 0.5, loud: 0.22 })
+      creak(synth, { from: 260, to: 390, after: 0.05, loud: 0.26 })
+    },
+  },
+  overboil: {
+    // The lid rattles, slowly and then hardly to be told apart.
+    windup(synth) {
+      for (const [i, after] of beats(21, 1.45, 1.8).entries()) {
+        const pitch = i % 2 ? 740 : 622
+        bar(synth, {
+          pitch: vary(pitch, 0.02),
+          after,
+          length: 0.05,
+          loud: 0.17 + i * 0.006,
+        })
+      }
+      for (const [i, after] of beats(6, 1.3, 1.4).entries()) {
+        gulp(synth, { from: 150 + i * 22, to: 300 + i * 40, after, loud: 0.3 })
+      }
+    },
+    strike(synth) {
+      for (const after of beats(7, 0.9, 0.8)) {
+        const from = vary(140, 0.2)
+        gulp(synth, { from, to: from * 1.9, after, length: 0.11, loud: 0.34 })
+      }
+      const pour = { attack: 0.2, hold: 0.3, length: 0.6, loud: 0.3 }
+      noise(synth, { filter: "lowpass", from: 500, to: 900, ...pour })
+    },
+    blow(synth) {
+      // The tap, and it runs off.
+      squeak(synth, { from: 640, to: 880, length: 0.12, loud: 0.26 })
+      for (const [i, after] of beats(6, 0.6, 0.7).entries()) {
+        const at = 0.2 + after
+        gulp(synth, { from: 390 - i * 40, to: 210, after: at, loud: 0.2 })
+      }
+    },
+  },
+  proofreader: {
+    // It clicks its tongue once, and sharpens what it will say.
+    windup(synth) {
+      noise(synth, {
+        from: 1500,
+        attack: 0.002,
+        length: 0.045,
+        loud: 0.62,
+        q: 2,
+      })
+      for (const [i, after] of [0.2, 0.36, 0.5, 0.62, 0.72].entries()) {
+        const [from, to] = i % 2 ? [1900, 1100] : [1100, 1900]
+        const scratch = { after, attack: 0.04, length: 0.06, q: 5 }
+        noise(synth, { from, to, loud: 0.56, ...scratch })
+      }
+    },
+    strike(synth) {
+      const stroke = { attack: 0.02, length: 0.24 }
+      noise(synth, { from: 2300, to: 800, q: 1.6, loud: 0.42, ...stroke })
+      knock(synth, { pitch: 520, loud: 0.34, after: 0.2 })
+    },
+    blow(synth) {
+      flap(synth, { pitch: 1200, loud: 0.34 })
+      click(synth, { pitch: 700, loud: 0.24, length: 0.06 })
+    },
+  },
+  quarterhand: {
+    // Two slow ticks, and a cog that is wound up tooth by tooth.
+    windup(synth) {
+      knock(synth, { pitch: 660, loud: 0.34 })
+      knock(synth, { pitch: 494, loud: 0.34, after: 0.21 })
+      for (const [i, after] of beats(9, 0.4, 0.9).entries()) {
+        const pitch = 350 + i * 34
+        click(synth, { pitch, loud: 0.24, after: 0.4 + after })
+      }
+    },
+    strike(synth) {
+      const sweep = { attack: 0.09, length: 0.16, loud: 0.46, q: 1 }
+      noise(synth, { from: 300, to: 760, ...sweep })
+      thump(later(synth, 0.2), 66, 0.62, 0.2, 0.4)
+      bar(synth, { pitch: 208, after: 0.2, length: 0.4, loud: 0.26 })
+    },
+    blow(synth) {
+      bar(synth, { pitch: vary(311, 0.03), length: 0.42, loud: 0.42 })
+      for (const after of beats(5, 0.24)) {
+        click(synth, { pitch: 480, loud: 0.17, after: 0.06 + after })
+      }
+    },
+  },
+  rug: {
+    // It sniffs, has had enough, and its fringe goes up.
+    windup(synth) {
+      for (const [i, after] of [0, 0.17, 0.34].entries()) {
+        const sniff = { after, attack: 0.05, length: 0.045, loud: 0.62, q: 3 }
+        noise(synth, { from: 800 + i * 190, to: 1300 + i * 260, ...sniff })
+      }
+      const lift = { after: 0.5, attack: 0.24, length: 0.1, loud: 0.5 }
+      noise(synth, { from: 280, to: 900, q: 0.9, ...lift })
+      creak(synth, { from: 130, to: 210, ...lift, loud: 0.34 })
+    },
+    strike(synth) {
+      for (const [i, after] of beats(6, 0.7).entries()) {
+        flap(synth, {
+          pitch: 430 + (i % 2) * 120,
+          loud: 0.42,
+          after,
+          length: 0.12,
+        })
+      }
+      thump(synth, 70, 0.34, 0.14, 0.2)
+    },
+    blow(synth) {
+      flap(synth, { pitch: 620, loud: 0.5, length: 0.14 })
+      knock(synth, { pitch: 230, loud: 0.26 })
+    },
+  },
+  snapfolio: {
+    // Pages as large as a bed, and it holds its breath.
+    windup(synth) {
+      for (const after of [0, 0.15]) {
+        const page = { after, attack: 0.08, length: 0.08, loud: 0.46, q: 0.9 }
+        noise(synth, { from: 620 + after * 900, to: 1500, ...page })
+      }
+      const held = { after: 0.3, attack: 0.3, length: 0.08 }
+      breath(synth, { from: 260, to: 900, loud: 0.46, ...held })
+      tone(synth, { from: 110, to: 233, loud: 0.3, ...held })
+    },
+    strike(synth) {
+      thump(synth, 52, 0.76, 0.26, 0.5)
+      noise(synth, { from: 900, to: 260, q: 0.5, length: 0.14, loud: 0.5 })
+    },
+    blow(synth) {
+      thump(synth, 118, 0.34, 0.1, 0.3)
+      flick(synth, { pitch: 1300, loud: 0.34, after: 0.04 })
+    },
+  },
+  toaster: {
+    // It ticks, and can hardly wait.
+    windup(synth) {
+      for (const [i, after] of beats(12, 1.05, 1.9).entries()) {
+        bar(synth, { pitch: 988, after, length: 0.035, loud: 0.26 + i * 0.008 })
+        click(synth, { pitch: 1300, loud: 0.12, after })
+      }
+      const glows = { attack: 0.85, length: 0.18, loud: 0.13, cutoff: 500 }
+      tone(synth, { type: "sawtooth", from: 98, to: 147, ...glows })
+    },
+    strike(synth) {
+      const wobble = { rate: 26, depth: 60 }
+      const spring = { attack: 0.003, length: 0.3, loud: 0.34, wobble }
+      tone(synth, { type: "triangle", from: 440, to: 880, ...spring })
+      bell(synth, { pitch: pitchOf("D6"), length: 0.7, loud: 0.2 })
+      noise(synth, { from: 900, length: 0.08, loud: 0.3 })
+    },
+    blow: (synth) => {
+      click(synth, { pitch: 420, loud: 0.42, length: 0.06 })
+      bar(synth, { pitch: 740, length: 0.16, loud: 0.2 })
+    },
+  },
+  tolledfloor: {
+    // One toll, low and large. Then the hinges, all along the floor.
+    windup(synth) {
+      bell(synth, { pitch: pitchOf("D4"), length: 0.9, loud: 0.42 })
+      for (const [i, after] of [0.42, 0.58, 0.74, 0.88].entries()) {
+        const from = 330 + i * 60
+        const hinge = { after, attack: 0.05, length: 0.06, loud: 0.42 }
+        creak(synth, { from, to: from * 1.3, ...hinge })
+      }
+    },
+    strike(synth) {
+      for (const after of [0, 0.05, 0.11]) {
+        flap(synth, { pitch: 700, loud: 0.34, after })
+      }
+      tinkle(synth, 4, 0.05)
+      tone(synth, { from: 262, to: 98, length: 0.34, loud: 0.26 })
+    },
+    blow: (synth) =>
+      bell(synth, { pitch: pitchOf("F4"), length: 1.1, loud: 0.42 }),
+  },
+  tomes: {
+    // A shelf that gives way: one long creak, that ends in nothing under it.
+    windup(synth) {
+      creak(synth, {
+        from: 330,
+        to: 118,
+        attack: 0.34,
+        length: 0.18,
+        loud: 0.72,
+      })
+      for (const [i, after] of [0.4, 0.52, 0.62].entries()) {
+        knock(synth, { pitch: 270 - i * 30, loud: 0.34, after, length: 0.06 })
+      }
+    },
+    strike(synth) {
+      thump(synth, 62, 0.56, 0.18, 0.3)
+      noise(synth, { from: 800, to: 300, q: 0.6, length: 0.12, loud: 0.36 })
+    },
+    blow(synth) {
+      thump(synth, 105, 0.34, 0.12, 0.3)
+      creak(synth, { from: 220, to: 300, after: 0.04, loud: 0.3 })
+    },
+  },
 }
 
-const warn = (synth: Synth, trap: TrapName) => {
-  const { from, to, knocks, seconds, isBell } = WARNINGS[trap]
-  for (let i = 0; i < knocks; i += 1) {
-    const part = i / knocks
-    const pitch = vary(from * (to / from) ** part, 0.02)
-    const after = part * seconds
-    const loud = 0.12 + 0.1 * part
-    if (isBell) bell(synth, { pitch, after, length: 0.35, loud })
-    else {
-      const knock = { after, length: 0.07, loud }
-      tone(synth, { type: "triangle", from: pitch, to: pitch * 0.8, ...knock })
-    }
-  }
-}
-
-export const soundOfTrap = (synth: Synth, trap: TrapName, act: TrapAct) => {
-  switch (act) {
-    case "windup":
-      warn(synth, trap)
-      break
-    case "strike":
-      tone(synth, { from: vary(190, 0.08), to: 60, length: 0.2, loud: 0.42 })
-      noise(synth, { from: 1900, to: 400, q: 0.7, length: 0.2, loud: 0.3 })
-      break
-    case "blow":
-      bell(synth, { pitch: vary(420, 0.06), length: 0.4, loud: 0.26 })
-      break
-    case "right":
+const ofAny: Partial<Record<TrapAct, (synth: Synth, trap: TrapName) => void>> =
+  {
+    right(synth) {
       bell(synth, { pitch: pitchOf("A5"), length: 1.1, loud: 0.24 })
       glow(synth, pitchOf("E5"), 0.12)
-      break
-    case "prize":
-      tinkle(synth, 5, 0.07)
-      break
-    case "solved":
+    },
+    prize(synth, trap) {
+      // Gold under the rug, and silver on the shelves.
+      jingle(synth, trap === "rug" ? 7 : 4, 0.13)
+      tinkle(later(synth, 0.05), 3, 0.05)
+    },
+    solved(synth) {
       ;["D5", "F5", "A5", "D6"].forEach((note, i) => {
         const pitch = pitchOf(note)
         bell(later(synth, i * 0.11), { pitch, length: 1.4, loud: 0.2 })
       })
-      break
-    case "woke":
-      for (const after of [0, 0.35, 0.7]) {
-        bell(synth, { pitch: 196, after, length: 0.9, loud: 0.4, bent: 0.04 })
+      // The four of them stay for a while.
+      chimes(later(synth, 0.5), ["D4", "A4"], 0, 0.12, 1.8)
+    },
+    woke(synth) {
+      // Breakfast! For everybody, whether they are up or not.
+      for (const [i, note] of ["D4", "A4", "D4", "A4", "D5"].entries()) {
+        const pitch = pitchOf(note)
+        const after = i * 0.17
+        bell(synth, { pitch, after, length: 0.7, loud: 0.36, bent: 0.02 })
       }
-      break
-    case "idle":
-    case "rest":
-      break
+    },
   }
+
+export const soundOfTrap = (synth: Synth, trap: TrapName, act: TrapAct) => {
+  if (act === "windup") VOICES[trap].windup(evened(synth, `trap ${trap}`))
+  else if (act === "strike" || act === "blow") {
+    VOICES[trap][act](synth)
+  } else ofAny[act]?.(synth, trap)
 }

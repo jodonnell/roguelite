@@ -1,15 +1,58 @@
 import { describe, expect, it } from "vitest"
+import { champions } from "@/src/sim/champions"
+import { TRICK } from "@/src/sim/champions/champion"
 import { type FoeName, foes } from "@/src/sim/foes"
-import { ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
-import type { FoeKind } from "@/src/sim/foes/foe"
+import { ATTACKS as TOLLCRAB } from "@/src/sim/foes/tollcrabAttacks"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { createFoe } from "@/src/sim/stepFoes"
-import { ownVoices } from "@/src/sound/foes"
+import { type TrapName, traps } from "@/src/sim/traps"
+import { ownVoices, windUp } from "@/src/sound/foes"
+import { trickVoices } from "@/src/sound/foes/tricks"
+import { soundOfTrap } from "@/src/sound/traps"
 import { newRun, play } from "../sim/play"
 import { listenIn } from "./listenIn"
 
+/** What each foe winds up for, if that isn't only one thing. */
+const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
+  battledore: ["", "return"],
+  crumbailiff: ["roll"],
+  eiderdowager: [
+    "swoop",
+    "quills",
+    "tuck",
+    "pillows",
+    "hem",
+    "honk",
+    "moult",
+    "leak",
+  ],
+  huffkin: ["barge", "puffs", "chord", "skylark", "pogo"],
+  slipsmith: ["oil", "squirt"],
+  tapewyrm: ["", "reel"],
+  tollcrab: Object.keys(TOLLCRAB),
+  treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+}
+/** These need something that isn't here, such as a partner: so it is written down. */
+const STEPS: Readonly<Record<string, number>> = {
+  "battledore return": 14,
+  "tapewyrm reel": 30,
+  "huffkin barge": 44,
+  "huffkin puffs": 42,
+  "huffkin chord": 48,
+  "huffkin skylark": 54,
+  "huffkin pogo": 46,
+  "treble timber": 44,
+  "treble scale": 46,
+  "treble chord": 48,
+  "treble skylark": 54,
+  "treble dive": 46,
+  "treble yodel": 46,
+}
+
 /** How many seconds a foe really winds up for. */
 const windupOf = (kind: FoeName, attack: string): number => {
+  const known = STEPS[`${kind} ${attack}`]
+  if (known) return known / STEPS_PER_SECOND
   const run = newRun()
   const { hero } = run
   hero.safeSteps = 10_000
@@ -21,22 +64,49 @@ const windupOf = (kind: FoeName, attack: string): number => {
   return run.step / STEPS_PER_SECOND
 }
 
-const names = Object.keys(ownVoices) as FoeName[]
-const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
-  const { ends, synth } = listenIn()
-  ownVoices[kind]?.windup?.(synth, attack)
+/** The last of it may ring on a little into the strike. */
+const expectToLast = (ends: readonly number[], seconds: number) => {
   const heard = Math.max(...ends)
   expect(heard).toBeGreaterThan(seconds * 0.85)
-  // The last of it may ring on a little into the strike.
   expect(heard).toBeLessThan(seconds * 1.25)
 }
 
-const ATTACKS_OF_BOSS = Object.keys(ATTACKS)
-const attacksOf = (kind: FoeName) =>
-  (foes[kind] as FoeKind).isBoss ? ATTACKS_OF_BOSS : [""]
+const names = Object.keys(foes) as FoeName[]
 
 describe.each(names)("the warning of the %s", (kind) => {
-  it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {
-    expectToLast(kind, attack, windupOf(kind, attack))
+  it("is its own", () => expect(ownVoices[kind]?.windup).toBeDefined())
+
+  it.each(ATTACKS[kind] ?? [""])(
+    "lasts as long as its wind-up %s",
+    (attack) => {
+      const { ends, synth } = listenIn()
+      windUp(synth, { foe: kind, attack, turn: 0 })
+      expectToLast(ends, windupOf(kind, attack))
+    },
+  )
+})
+
+describe.each(Object.keys(trickVoices) as (keyof typeof champions)[])(
+  "the trick of the great %s",
+  (kind) => {
+    it("is heard for as long as it takes", () => {
+      const { ends, synth } = listenIn()
+      windUp(synth, { foe: kind, attack: TRICK, turn: 0 })
+      const trick = champions[kind]?.trick
+      // One that only does more than usual takes as long as usual.
+      const seconds =
+        trick && "windupSteps" in trick
+          ? trick.windupSteps / STEPS_PER_SECOND
+          : windupOf(kind, "")
+      expectToLast(ends, seconds)
+    })
+  },
+)
+
+describe.each(Object.keys(traps) as TrapName[])("the trap %s", (trap) => {
+  it("is heard for as long as it winds up", () => {
+    const { ends, synth } = listenIn()
+    soundOfTrap(synth, trap, "windup")
+    expectToLast(ends, traps[trap].windup / STEPS_PER_SECOND)
   })
 })

@@ -1,7 +1,9 @@
 import type { Game, Screen } from "@/src/session/game"
 import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
+import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import { type FoeName, foes } from "@/src/sim/foes"
+import { paceOf } from "./foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
@@ -60,10 +62,14 @@ export type Cue = Readonly<
         foe: FoeName
         beat: number
         isLaden: boolean
+        attack: string
       })
-    /** `pace` is how long it takes now, as a part of what it usually does. */
-    | ({ type: "foeWindup"; pace: number } & OfFoe)
-    | ({ type: "foeStrike" } & OfFoe)
+    /**
+     * `pace` is how long it takes now, as a part of what it usually does. `turn`
+     * counts, from 0, what a champion or a pair of foes gets ready for in a row.
+     */
+    | ({ type: "foeWindup"; pace: number; turn: number } & OfFoe)
+    | ({ type: "foeStrike"; turn: number } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
     | ({ type: "foeRest"; hasRammed: boolean } & OfFoe)
     /** What these had begun to say has no more reason. */
@@ -309,19 +315,24 @@ const createRunListener = () => {
         if (!isNew || moodSteps % BEAT_STEPS !== 0) return []
         const beat = moodSteps / BEAT_STEPS
         const isLaden = foe.purse > 0
-        return [{ type: "foeIdle", side, foe: kind, beat, isLaden, voices }]
+        return [
+          { type: "foeIdle", side, foe: kind, beat, isLaden, attack, voices },
+        ]
       }
-      if (mood === was?.mood && attack === was.attack) return []
+      // Two that do something together may get ready for one thing after the other.
+      const isAgain = mood === "windup" && moodSteps < (was?.moodSteps ?? 0) - 1
+      if (mood === was?.mood && attack === was.attack && !isAgain) return []
+      const turn = foe.reign?.beat ?? foe.bond?.beat ?? 0
+      const told = { side, foe: kind, attack, voices }
       if (mood === "windup") {
-        const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
-        return [{ type: "foeWindup", side, foe: kind, attack, pace, voices }]
+        return [{ type: "foeWindup", pace: paceOf(foe), turn, ...told }]
       }
       if (mood === "strike") {
-        return [{ type: "foeStrike", side, foe: kind, attack, voices }]
+        return [{ type: "foeStrike", turn, ...told }]
       }
       if (mood === "rest") {
         const hasRammed = !!was?.hitWall
-        return [{ type: "foeRest", side, foe: kind, attack, hasRammed, voices }]
+        return [{ type: "foeRest", hasRammed, ...told }]
       }
       return []
     })
@@ -356,6 +367,15 @@ const createRunListener = () => {
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
       .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
+
+  /** A blow of the hero's own is about to come back: see `backtalker.ts`. */
+  const ofEchoes = (run: Run): Cue[] =>
+    run.candles.echoes
+      .filter(({ age }) => age === COMES_BACK - WARNS_FOR)
+      .map(({ x, y }) => {
+        const told = { candle: "backtalker", what: "warns", reach: 90 } as const
+        return { type: "candle", ...told, x, y, side: sideIn(run, x) }
+      })
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
@@ -414,6 +434,7 @@ const createRunListener = () => {
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
+      ...ofEchoes(run),
       ...ofRoom(run, before),
     )
     seen = see(run)

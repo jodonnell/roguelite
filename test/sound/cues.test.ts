@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { CELL } from "@/src/sim/grid"
+import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
 import { upgrades } from "@/src/sim/upgrades"
@@ -102,6 +103,36 @@ describe("what is heard of a run", () => {
     const cues = typesOf(play(110))
     expect(cues.filter((type) => type === "foeWindup")).toHaveLength(1)
     expect(cues.indexOf("foeStrike")).toBeGreaterThan(cues.indexOf("foeWindup"))
+  })
+
+  it("hears two foes get ready for one thing after the other", () => {
+    const run = toRun()
+    addFoes(run, 1, "biter")
+    const [book] = hereOf(run).foes
+    book.bond = { pair: "torch", mate: -1, isLead: true, beat: 1 }
+    const wind = (beat: number) => {
+      if (book.bond) book.bond.beat = beat
+      Object.assign(book, { attack: "torch", mood: "windup", moodSteps: 0 })
+      return listen(game).filter((cue) => cue.type === "foeWindup")
+    }
+    expect(wind(1)).toMatchObject([{ attack: "torch", turn: 1 }])
+    book.moodSteps = 30
+    expect(typesOf(listen(game))).not.toContain("foeWindup")
+    expect(wind(2)).toMatchObject([{ attack: "torch", turn: 2 }])
+  })
+
+  it("hears a blow that is about to come back once, before it does", () => {
+    const run = toRun()
+    const box = { left: 0, right: 1, top: 0, bottom: 1 }
+    const age = COMES_BACK - WARNS_FOR - 5
+    run.candles.echoes.push({ x: 0, y: 0, facing: 1, damage: 1, age, box })
+    const heard = Array.from({ length: WARNS_FOR }, () => {
+      run.candles.echoes[0].age += 1
+      return listen(game)
+    })
+    expect(heard.flat().filter((cue) => cue.type === "candle")).toMatchObject([
+      { candle: "backtalker", what: "warns" },
+    ])
   })
 
   it("knows how much the boss hurries in its wind-up", () => {
@@ -495,7 +526,7 @@ describe("equal cues of one step", () => {
   it("are made by all who are in them", () => {
     const warning = { type: "foeWindup", foe: "biter", attack: "" } as const
     const cues = [3, 7].map((id): Cue => {
-      return { ...warning, pace: 1, side: 0, voices: [id] }
+      return { ...warning, pace: 1, turn: 0, side: 0, voices: [id] }
     })
     expect(mergeCues(cues)).toEqual([{ ...cues[0], voices: [3, 7] }])
   })

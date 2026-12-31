@@ -6,7 +6,7 @@ export const biter: Partial<FoeVoice> = {
   windup(synth) {
     let after = 0
     for (let i = 0; i < 9; i += 1) {
-      const from = 1700 + i * 260
+      const from = 1300 + i * 170
       noise(synth, { from, after, length: 0.05, loud: 0.2 + i * 0.03, q: 2 })
       after += 0.09 - i * 0.006
     }

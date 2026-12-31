@@ -1,5 +1,8 @@
 import type { Cue } from "./cues"
-import { voiceOf } from "./foes"
+import { strikeOut, voiceOf, windUp } from "./foes"
+import { verdictFalls } from "./foes/gavelkind"
+import { goose } from "./foes/eiderdowager"
+import { oiled, slips } from "./foes/slipsmith"
 import { gearSounds, letterLands, pennyLands } from "./gear"
 import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
@@ -17,12 +20,14 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
-import { FIGHTS, warnOf } from "./fights"
+import { evened } from "./levels"
+import { FIGHTS, TELLS, warnOf } from "./fights"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
+import { beats, boing, chime, chimes, flap, gulp, thump } from "./materials"
 import {
   bossFalls,
   bossLands,
@@ -48,35 +53,6 @@ type Of<Type extends Cue["type"]> = Extract<Cue, { type: Type }>
 const HIGHEST_COIN = 9
 /** The damage of a middling blow. */
 const MIDDLING_BLOW = 10
-
-/** Small, round tones, as of a music box. */
-const chime = (synth: Synth, pitch: number, loud: number, length = 0.5) => {
-  tone(synth, { from: pitch, length, loud })
-  tone(synth, { from: pitch * 3, length: length * 0.3, loud: loud * 0.22 })
-}
-const chimes = (
-  synth: Synth,
-  notes: readonly string[],
-  apart: number,
-  loud: number,
-  length?: number,
-) =>
-  notes.forEach((note, i) =>
-    chime(later(synth, i * apart), pitchOf(note), loud, length),
-  )
-
-/** The body of a blow: a thump that drops, and a crack on top of it. */
-const thump = (
-  synth: Synth,
-  pitch: number,
-  loud: number,
-  length = 0.16,
-  cracks = 0.6,
-) => {
-  tone(synth, { from: pitch * 2.4, to: pitch, length, loud, attack: 0.002 })
-  const crack = { attack: 0.001, length: 0.035, loud: loud * cracks }
-  noise(synth, { from: vary(2400, 0.15), q: 0.5, ...crack })
-}
 
 /** A large sheet goes over, and lands. */
 const turnPage = (synth: Synth) => {
@@ -198,11 +174,7 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  antic(synth) {
-    // A plain hop, until each has a voice of its own.
-    tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
-    noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
-  },
+  antic: (synth, { foe, what }) => voiceOf(foe).antics?.[what]?.(synth),
   ...FIGHTS,
   knock(synth, { isHit }) {
     if (!isHit) {
@@ -221,6 +193,11 @@ const SOUNDS: {
   },
   furniture(synth, { piece, what }) {
     if (what === "warns" && warnOf(synth, piece)) return
+    const tell = TELLS[`${piece} ${what}`]
+    if (tell) {
+      tell(evened(synth, `${piece} ${what}`))
+      return
+    }
     if (piece === "bedsheet") {
       // Wet linen flaps.
       noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
@@ -352,9 +329,8 @@ const SOUNDS: {
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),
-  foeWindup: (synth, { foe, attack, pace }) =>
-    voiceOf(foe).windup({ ...synth, pace }, attack),
-  foeStrike: (synth, { foe, attack }) => voiceOf(foe).strike(synth, attack),
+  foeWindup: (synth, { pace, ...told }) => windUp({ ...synth, pace }, told),
+  foeStrike: (synth, told) => strikeOut(synth, told),
   foeRest: (synth, { foe, ...state }) => voiceOf(foe).rest?.(synth, state),
   crack: (synth, { cracks }) => crackOpen(synth, cracks),
   grief: (synth, { what }) => comeToGrief(synth, what),
@@ -458,21 +434,14 @@ const SOUNDS: {
       tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
     }
   },
-  // These are plain, until they get better ones.
-  verdict(synth) {
-    thump(synth, 96, 0.5, 0.16)
-    noise(synth, { from: 700, to: 260, length: 0.16, loud: 0.34 })
-  },
+  verdict: (synth) => verdictFalls(synth),
   bonk(synth) {
-    thump(synth, 62, 0.55, 0.24)
+    // A sack of potatoes, dropped behind a wall.
+    thump(synth, 58, 0.6, 0.26, 0.2)
+    noise(synth, { filter: "lowpass", from: 420, length: 0.16, loud: 0.42 })
   },
-  oiled(synth) {
-    tone(synth, { from: 300, to: 900, length: 0.16, loud: 0.2 })
-  },
-  slip(synth) {
-    tone(synth, { from: 1300, to: 260, length: 0.3, loud: 0.2 })
-    thump(later(synth, 0.28), 90, 0.4, 0.16)
-  },
+  oiled: (synth) => oiled(synth),
+  slip: (synth) => slips(synth),
   peep(synth, { value }) {
     // Each eye is a step higher, and so it is heard how many there are.
     chime(synth, rising(value * 2), 0.16, 0.2)
@@ -486,29 +455,31 @@ const SOUNDS: {
   bossLanded: (synth) => bossLands(synth),
 
   honk(synth) {
-    for (const [after, pitch] of [
-      [0, 392],
-      [0.1, 294],
-    ]) {
-      const from = vary(pitch, 0.04)
-      const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
-      tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
-    }
+    goose(synth, vary(262, 0.03), 0.34)
+    goose(synth, vary(220, 0.03), 0.3, 0.17)
   },
   floored(synth, { how }) {
     // What it was is heard first, and then all of her at once.
     if (how === "snapped") {
-      tone(synth, { from: 1400, to: 240, length: 0.12, loud: 0.3 })
+      boing(synth, { from: 988, to: 262, length: 0.24, loud: 0.42, rate: 26 })
     } else if (how === "stuffed") {
-      tone(synth, { from: 160, to: 520, length: 0.14, loud: 0.34 })
-    } else {
-      noise(synth, { from: 1700, to: 420, length: 0.2, loud: 0.4, q: 0.7 })
-    }
-    thump(later(synth, 0.05), 64, 0.55, 0.26)
+      gulp(synth, { from: 160, to: 440, length: 0.15, loud: 0.5 })
+    } else flap(synth, { pitch: 1100, loud: 0.5, length: 0.16 })
+    // A very large, soft "flump".
+    const at = later(synth, 0.16)
+    thump(at, 46, 0.72, 0.4, 0.05)
+    const air = { attack: 0.04, length: 0.42, loud: 0.5 } as const
+    noise(at, { filter: "lowpass", from: 900, to: 180, ...air })
   },
   seam(synth) {
-    noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })
-    thump(synth, 60, 0.6, 0.3)
+    // A long rip, stitch by stitch, and then a "poof".
+    beats(9, 0.34).forEach((after, i) => {
+      const from = 700 + i * 130
+      noise(synth, { from, after, length: 0.05, loud: 0.5, q: 1.8 })
+    })
+    const poof = { after: 0.36, attack: 0.03, length: 0.4, loud: 0.5 } as const
+    noise(synth, { filter: "lowpass", from: 1100, to: 260, ...poof })
+    tone(synth, { from: 130, to: 52, ...poof })
   },
 
   // Things.

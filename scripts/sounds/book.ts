@@ -5,7 +5,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
 import { heroes } from "@/src/sim/heroes"
-import { pairs } from "@/src/sim/pairs"
+import { type PairName, pairs } from "@/src/sim/pairs"
 import { spells } from "@/src/sim/spells"
 import { traps } from "@/src/sim/traps"
 import { weapons } from "@/src/sim/weapons"
@@ -23,8 +23,9 @@ import {
 export type Entry = Readonly<{ name: string; cue: Cue }>
 export type Book = Readonly<Record<string, readonly Entry[]>>
 
-const keysOf = <Name extends string>(of: Readonly<Partial<Record<Name, unknown>>>) =>
-  Object.keys(of) as Name[]
+const keysOf = <Name extends string>(
+  of: Readonly<Partial<Record<Name, unknown>>>,
+) => Object.keys(of) as Name[]
 /** Only names from the lists of the game get in here, so each is a cue. */
 const cueOf = (cue: Readonly<Record<string, unknown>>): Cue =>
   ({ side: 0, x: 0, y: 0, voices: [], ...cue }) as unknown as Cue
@@ -71,21 +72,24 @@ const windups = (): Entry[] =>
         foe,
         attack,
         pace: 1,
+        turn: 0,
       }),
     ),
   )
+/** Some pairs get ready for more than one thing, one after the other. */
+const pairOf = (type: string, told: string): Entry => {
+  const [pair, turn] = split(told)
+  const [foe] = pairs[pair as PairName].leads
+  return entry(told, { type, foe, attack: pair, pace: 1, turn: Number(turn) })
+}
 const tricks = (type: string): Entry[] => [
   ...keysOf(champions).map((foe) =>
-    entry(`${foe} trick`, { type, foe, attack: "trick", pace: 1 }),
+    entry(`${foe} trick`, { type, foe, attack: "trick", pace: 1, turn: 0 }),
   ),
-  ...keysOf(pairs).map((pair) =>
-    entry(`${pair}`, {
-      type,
-      foe: pairs[pair].leads[0],
-      attack: pair,
-      pace: 1,
-    }),
+  ...["airMail 1", "airMail 2", "bellwether 1", "pincers 1"].map((told) =>
+    pairOf(type, told),
   ),
+  ...["torch 1", "torch 2", "torch 3"].map((told) => pairOf(type, told)),
 ]
 
 const foeSounds = (names: readonly FoeName[]): Entry[] =>
@@ -97,11 +101,18 @@ const foeSounds = (names: readonly FoeName[]): Entry[] =>
           foe,
           attack,
           pace: 1,
+          turn: 0,
           hasRammed: false,
         }),
       )
     return [
-      entry(`${foe} idle`, { type: "foeIdle", foe, beat: 1, isLaden: false }),
+      entry(`${foe} idle`, {
+        type: "foeIdle",
+        foe,
+        beat: 1,
+        isLaden: false,
+        attack: "",
+      }),
       ...(ATTACKS[foe] ?? [""]).flatMap(of),
       entry(`${foe} hit`, hitOf(foe)),
       entry(`${foe} fell`, { type: "foeFell", kind: foe, direction: 1 }),
@@ -172,11 +183,15 @@ export const readBook = (): Book => ({
     ...["dinnerGong", "flatIron", "toyRam"].map((piece) =>
       entry(piece, { type: "furniture", piece, what: "warns", id: 0 }),
     ),
-    entry("mouseTrap", {
-      type: "furniture",
-      piece: "mouseTrap",
-      what: "creaks",
-      id: 0,
+    ...["mouseTrap creaks", "chandelier cut", "saw cracks", "cannon burns"].map(
+      (told) => {
+        const [piece, what] = split(told)
+        return entry(told, { type: "furniture", piece, what, id: 0 })
+      },
+    ),
+    ...["backtalker warns", "hungryRoom opens"].map((told) => {
+      const [candle, what] = split(told)
+      return entry(told, { type: "candle", candle, what, reach: 90 })
     }),
   ],
   foes: foeSounds(foeNames.filter((foe) => !isLord(foe))),
