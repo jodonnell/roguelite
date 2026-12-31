@@ -3,8 +3,7 @@ import type { HeroKind } from "./hero"
 
 export const beekeeper: HeroKind = {
   name: "Beekeeper",
-  blurb:
-    "Her dipper only points: her bees sting, guard and carry. Those that are out can't guard.",
+  blurb: "Points, and her bees sting, guard and carry. Alone she has little.",
   knack: "Lift the foe that is stung, and fling it. Or call the bees home",
   attack: "Send a bee at whom you point at. Hold it for more",
   dash: "Hold it, and the bees at home carry you",
