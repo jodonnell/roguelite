@@ -17,4 +17,6 @@ export type QuirkEvent = Readonly<
   /** A nose tickles, and later more. Then it is too late. */
   | { type: "tickle"; level: number }
   | { type: "sneeze"; direction: Direction }
+  /** Someone falls asleep on its feet, and wakes up. */
+  | { type: "doze" | "wake" }
 >

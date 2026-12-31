@@ -1,3 +1,4 @@
+import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { ShadowBlow } from "./lateShadow"
 import type { Cloud } from "./ownCloud"
@@ -22,6 +23,7 @@ export type Odd = {
   shadowBlows?: ShadowBlow[]
   cloud?: Cloud
   sneezeIn?: number
+  nap?: Nap
 }
 
 export const createOdd = (): Odd => ({
