@@ -60,7 +60,8 @@ what came with the last merge beyond its own tests, and music.
 ### Changed outside of my job
 
 `src/sim/`: `foes/hundredwight.ts`, `foes/stenotaph.ts`, `foes/moonbob.ts`, `hidden/goIn.ts`, `weapons/ways/pancake.ts`, `heroes/knacks/warhorse.ts`, `heroes/knacks/angler.ts`,
-`heroes/knacks/garden/flower.ts`, `champions/lonesole.ts` and `champions/court.ts`, a few lines each, and `test/bot/`. One commit ("Give no crown
+`heroes/knacks/garden/flower.ts`, `champions/lonesole.ts` and `champions/court.ts`, a few lines each, `test/bot/`, and `test/sim/quirks/castle/castle.ts`, which
+plays other castles now: the beekeeper's took too long at GitHub, on main as well. One commit ("Give no crown
 to who would have the head in a slanting ceiling") fails its own test by a pixel; the next one puts that right. Nothing new is to be seen or heard, so there are no new pictures.
 
 ## Third round: champions, spells, finds, gates, furniture, knacks, quirks, traps, and what came while I was at it
