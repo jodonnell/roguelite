@@ -95,7 +95,7 @@ export const rewardRoom = (run: Run) => {
 }
 
 /** The weapon that the hero is near enough to take. */
-const standNear = ({ hero, rooms: all, at }: Run): Stand | undefined =>
+export const standNear = ({ hero, rooms: all, at }: Run): Stand | undefined =>
   hero.isGrounded
     ? all[at].stands.find(
         ({ x, y }) => y === hero.y && Math.abs(x - hero.x) < TAKEN_WITHIN,
