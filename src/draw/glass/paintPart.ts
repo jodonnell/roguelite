@@ -5,6 +5,8 @@
  * it painted goes on when there is time. It needs no page to run in.
  */
 
+import type { Painted } from "./brush"
+
 /** Tells which pane a place in a shape belongs to: any number for each. */
 type Cut = (x: number, y: number) => number
 
@@ -21,6 +23,8 @@ export type Shape = Readonly<{
   outer?: number
   inner?: number
   cut?: Cut
+  /** What is burnt into it with a brush. See `window.ts`, which paints it. */
+  painted?: Painted
 }>
 
 /** Later shapes lie on top of earlier ones. */
@@ -51,8 +55,8 @@ const INNER = 3
 /** How strongly the light behind shows, as a picture has no glow around it. */
 const EXPOSURE = 1.66
 const SATURATION = 1.5
-const GLARE = [1.5, 1.42, 1.22] as const
-const LEAD_TINT = [0.95, 0.86, 1.25] as const
+export const GLARE = [1.5, 1.42, 1.22] as const
+export const LEAD_TINT = [0.95, 0.86, 1.25] as const
 
 /** The same number every time for the same two, from 0 to 1. */
 const scatter = (a: number, b = 0): number => {
@@ -104,10 +108,10 @@ function* paintClouds(
   return clouds
 }
 
-const cloudAt = (clouds: Float32Array, x: number, y: number) =>
+export const cloudAt = (clouds: Float32Array, x: number, y: number) =>
   clouds[(y & (NOISE_SIZE - 1)) * NOISE_SIZE + (x & (NOISE_SIZE - 1))]
 
-type Grain = Readonly<{
+export type Grain = Readonly<{
   broad: Float32Array
   streaks: Float32Array
   fine: Float32Array
@@ -115,7 +119,16 @@ type Grain = Readonly<{
 /** The unevenness of all glass. It is painted once, with the first picture. */
 let grain: Grain | null = null
 
-const channelsOf = (color: string) =>
+export function* grainOf(): Pieces<Grain> {
+  grain ??= {
+    broad: yield* paintClouds(2, 6, 1),
+    streaks: yield* paintClouds(8, 4, 20),
+    fine: yield* paintClouds(64, 2, 40),
+  }
+  return grain
+}
+
+export const channelsOf = (color: string) =>
   [1, 3, 5].map((at) => parseInt(color.slice(at, at + 2), 16) / 255)
 
 /** Points along a closed curve through these ones. */
@@ -143,7 +156,7 @@ export const curveThrough = (points: readonly number[]): number[] => {
   return curve
 }
 
-type Outlines = Readonly<{
+export type Outlines = Readonly<{
   curves: readonly (readonly number[])[]
   width: number
   height: number
@@ -151,7 +164,7 @@ type Outlines = Readonly<{
   top: number
 }>
 
-const outlinesOf = (glass: Glass): Outlines => {
+export const outlinesOf = (glass: Glass): Outlines => {
   const curves = glass.map(({ points, isSharp }) =>
     isSharp ? points : curveThrough(points),
   )
@@ -175,7 +188,7 @@ export const sizeOf = (glass: Glass) => {
   return { width: width / GLASS_RESOLUTION, height: height / GLASS_RESOLUTION }
 }
 
-type Pane = Readonly<{
+export type Pane = Readonly<{
   red: number
   green: number
   blue: number
@@ -212,7 +225,7 @@ const createPane = (shape: Shape, number: number, key: number): Pane => {
 }
 
 /** Where a closed line of points crosses this height, from left to right. */
-const crossingsAt = (curve: readonly number[], y: number): number[] => {
+export const crossingsAt = (curve: readonly number[], y: number): number[] => {
   const found: number[] = []
   for (let i = 0; i < curve.length; i += 2) {
     const next = (i + 2) % curve.length
@@ -225,13 +238,13 @@ const crossingsAt = (curve: readonly number[], y: number): number[] => {
   return found.sort((a, b) => a - b)
 }
 
-type Cuts = Readonly<{
+export type Cuts = Readonly<{
   /** Which pane each pixel is in, where 0 is none. */
   places: Uint16Array
   panes: readonly (Pane | null)[]
 }>
 
-function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
+export function* cutPanes(glass: Glass, outlines: Outlines): Pieces<Cuts> {
   const { curves, width, height, left, top } = outlines
   const places = new Uint16Array(width * height)
   const panes: (Pane | null)[] = [null]
@@ -336,7 +349,7 @@ function* layLead(
   return { seamX, seamY, thickness }
 }
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
+export const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** How film takes light: it never burns out. Worked out once, as it is slow. */
 const TONE_STEPS = 2048
@@ -350,7 +363,7 @@ const toneOf = (light: number) =>
 const byteOf = (value: number) => 255 * clamp(value) ** 0.95
 
 /** Turns light into a color of the screen, a little richer than it is. */
-const develop = (
+export const develop = (
   light: Float32Array,
   alpha: number,
   to: Uint8Array,
@@ -437,15 +450,11 @@ function* shade(
 
 /** Paints one picture, row by row. */
 export function* paintGlass(glass: Glass): Pieces<Painting> {
-  grain ??= {
-    broad: yield* paintClouds(2, 6, 1),
-    streaks: yield* paintClouds(8, 4, 20),
-    fine: yield* paintClouds(64, 2, 40),
-  }
+  const grains = yield* grainOf()
   const outlines = outlinesOf(glass)
   const { width, height, left, top } = outlines
   const cuts = yield* cutPanes(glass, outlines)
   const lead = yield* layLead(cuts, outlines)
-  const colors = yield* shade(cuts, lead, grain, width)
+  const colors = yield* shade(cuts, lead, grains, width)
   return { ...colors, width, height, left, top }
 }
