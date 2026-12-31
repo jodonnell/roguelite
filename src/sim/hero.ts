@@ -6,7 +6,7 @@ import {
   moveBody,
 } from "./body"
 import type { GameEvent } from "./events"
-import type { Grid } from "./grid"
+import { CELL, cellAt, type Grid } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 
@@ -62,6 +62,13 @@ const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
+/** How fast it slides down a wall that it clings to. */
+const SLIDE_SPEED = 2.4
+const HOP_UP_SPEED = 19
+const HOP_ASIDE_SPEED = 11
+/** After a hop from a wall it can't turn back to it for so long. */
+const HOP_STEPS = 9
+
 type Move = "free" | "swing" | "plunge" | "dash" | "hurt"
 
 export type Hero = Body & {
@@ -83,6 +90,10 @@ export type Hero = Body & {
   spellWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
+  /** The side of the wall that it clings to, or 0. */
+  cling: Direction | 0
+  /** Steps in which it flies off from a wall, wherever it wants to go. */
+  hopSteps: number
   /** It rises by a jump that letting go of the key cuts short. */
   isJumping: boolean
   airJumps: number
@@ -111,6 +122,8 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   dashWait: 0,
   spellWait: 0,
   coyote: 0,
+  cling: 0,
+  hopSteps: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
@@ -162,11 +175,16 @@ const approach = (value: number, target: number, change: number) =>
 const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
 
 const faceWay = (hero: Hero) => {
+  if (hero.cling !== 0) {
+    hero.facing = hero.cling > 0 ? -1 : 1
+    return
+  }
   const way = wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
 }
 
 const run = (hero: Hero, speed: number) => {
+  if (hero.hopSteps > 0) return
   const way = wayOf(hero)
   const isSpeedingUp = way !== 0
   const change = hero.isGrounded
@@ -196,6 +214,12 @@ const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
   if (hero.isGrounded || hero.coyote > 0) {
     hero.vy = -JUMP_SPEED
     events.push({ type: "jump", x, y })
+  } else if (hero.cling !== 0) {
+    hero.vx = -hero.cling * HOP_ASIDE_SPEED
+    hero.vy = -HOP_UP_SPEED
+    hero.hopSteps = HOP_STEPS
+    hero.cling = 0
+    events.push({ type: "jump", x, y })
   } else if (hero.airJumps > 0) {
     hero.airJumps -= 1
     hero.vy = -AIR_JUMP_SPEED
@@ -224,7 +248,8 @@ const applyGravity = (hero: Hero, { floatSpeed }: Stats) => {
     : hero.vy < 0
       ? RISE_GRAVITY
       : FALL_GRAVITY
-  const most = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const falls = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const most = hero.cling === 0 ? falls : SLIDE_SPEED
   hero.vy = Math.min(most, hero.vy + gravity)
 }
 
@@ -337,10 +362,24 @@ const land = (hero: Hero, events: GameEvent[]) => {
   }
 }
 
+/** The side of a wall beside it that it holds on to, or 0. */
+const wallHeld = (hero: Hero, grid: Grid): Direction | 0 => {
+  const way = wayOf(hero)
+  const isBusy = hero.move !== "free" && hero.move !== "swing"
+  if (way === 0 || hero.isGrounded || hero.vy < 0 || isBusy) return 0
+  const column = Math.floor((hero.x + way * (hero.width / 2 + 1)) / CELL)
+  const isWallAt = (up: number) =>
+    cellAt(grid, column, Math.floor((hero.y - up) / CELL)) === "solid"
+  // Hands and feet both need a hold.
+  if (!isWallAt(1) || !isWallAt(hero.height * 0.7)) return 0
+  return way > 0 ? 1 : -1
+}
+
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
+  hero.cling = stats.clings ? wallHeld(hero, grid) : 0
   if (hero.isGrounded) {
     hero.coyote = COYOTE_STEPS
     refresh(hero, stats)
@@ -363,6 +402,7 @@ export const stepHero = (
   hero.moveSteps += 1
   hero.hasSlammed = false
   hero.safeSteps = countDown(hero.safeSteps)
+  hero.hopSteps = hero.move === "hurt" ? 0 : countDown(hero.hopSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
   MOVES[hero.move](hero, stats, grid, events)

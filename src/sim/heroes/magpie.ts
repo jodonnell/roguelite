@@ -15,6 +15,7 @@ export const magpie: HeroKind = {
     plunge: 1.8,
     bounce: 19,
     goldShare: 1.35,
+    clings: true,
     reach: 128,
     windup: 2,
     active: 6,
