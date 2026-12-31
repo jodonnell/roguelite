@@ -1,5 +1,6 @@
 import type { Box } from "./body"
 import { overlaps } from "./body"
+import { CELL } from "./grid"
 import { furniture, type FurnitureName } from "./furniture"
 import {
   type FurnitureKind,
@@ -7,7 +8,7 @@ import {
   type Ledge,
   type Piece,
 } from "./furniture/piece"
-import { stand } from "./hero"
+import { PLUNGE_SPEED, stand } from "./hero"
 import type { Run } from "./state"
 
 const furnitureOf = (kind: FurnitureName): FurnitureKind => furniture[kind]
@@ -15,14 +16,17 @@ const furnitureOf = (kind: FurnitureName): FurnitureKind => furniture[kind]
 /** A foot is on a ledge if it is no further from it than this. */
 const TINY = 0.5
 
-type Held = Ledge & Readonly<{ piece: Piece }>
+type Held = Ledge & Readonly<{ piece: Piece; which: number }>
 
 const ledgesOf = (run: Run): Held[] =>
   run.rooms[run.at].pieces.flatMap((piece) =>
-    (furnitureOf(piece.kind).ledges?.(piece, run) ?? []).map((ledge) => ({
-      ...ledge,
-      piece,
-    })),
+    (furnitureOf(piece.kind).ledges?.(piece, run) ?? []).map(
+      (ledge, which) => ({
+        ...ledge,
+        piece,
+        which,
+      }),
+    ),
   )
 
 const isOver = ({ hero }: Run, { left, right }: Ledge) =>
@@ -48,6 +52,8 @@ export const stepFurniture = (run: Run): { x: number; y: number } => {
   }
   if (on < 0 || !hero.isGrounded) return { x: 0, y: 0 }
   const now = ledgesOf(run)[on]
+  // It has given way.
+  if (Math.abs(now.y - hero.y) > CELL) return { x: 0, y: 0 }
   const ride = { x: now.left - before[on].left, y: now.y - hero.y }
   hero.x += ride.x
   hero.y += ride.y
@@ -71,11 +77,15 @@ export const holdOnLedges = (
     )
     .sort((a, b) => a.y - b.y)[0]
   if (under) {
+    const speed = hero.move === "plunge" ? PLUNGE_SPEED : hero.vy
     hero.y = under.y
     hero.vy = 0
     hero.isGrounded = true
-    if (!wasGrounded) furnitureOf(under.piece.kind).landed?.(under.piece, run)
     stand(hero, stats, wasGrounded, events)
+    if (!wasGrounded) {
+      const { piece, which } = under
+      furnitureOf(piece.kind).landed?.(piece, run, speed, which)
+    }
   }
   // It is seen to go along all the way.
   hero.wasX -= ride.x
@@ -85,18 +95,17 @@ export const holdOnLedges = (
 /** Strikes the pieces that a blow meets, each only once. Tells whether any was. */
 export const strikeFurniture = (run: Run, box: Box): boolean => {
   const { hero } = run
-  const met = run.rooms[run.at].pieces.filter((piece) => {
+  let hasStruck = false
+  for (const piece of run.rooms[run.at].pieces) {
     const { struck, boxes } = furnitureOf(piece.kind)
-    return (
-      struck &&
-      !hero.struck.includes(piece.id) &&
-      boxes?.(piece, run).some((other) => overlaps(box, other))
-    )
-  })
-  for (const piece of met) {
+    if (!struck || hero.struck.includes(piece.id)) continue
+    const which =
+      boxes?.(piece, run).findIndex((other) => overlaps(box, other)) ?? -1
+    if (which < 0) continue
     hero.struck.push(piece.id)
     piece.hits += 1
-    furnitureOf(piece.kind).struck?.(piece, run, hero.facing)
+    struck(piece, run, hero.facing, which)
+    hasStruck = true
   }
-  return met.length > 0
+  return hasStruck
 }
