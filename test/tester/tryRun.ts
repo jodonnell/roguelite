@@ -1,8 +1,10 @@
+import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
+import { SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -51,7 +53,15 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     stats.damage *= 3
   }
   const random = draw(keeper, 2 ** 32)
-  const start = () => startRun({ random, heir, stats, color: 0 })
+  // The boss is far away, so some go straight to it.
+  const isAtBoss = hands !== "expert" && seed % 4 === 0
+  const start = () => {
+    const run = startRun({ random, heir, stats, color: 0 })
+    const { rooms, boss } = run.castle
+    const [side] = SIDES.filter((one) => rooms[boss].exits[one] !== undefined)
+    if (isAtBoss) enterRoom(run, boss, side)
+    return run
+  }
   return { heir, levels, keeper, start }
 }
 
@@ -59,7 +69,7 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
 export const tryRun = ({ seed, hands: name, steps }: Trial): Tried => {
   const { heir, levels, keeper, start } = begin({ seed, hands: name })
   const run = start()
-  const hands = HANDS[name](keeper)
+  const hands = HANDS[name](keeper, run)
   const watcher = watch(run)
   const inputs: Input[] = []
   while (inputs.length < steps && run.endingSteps < AFTER_END) {

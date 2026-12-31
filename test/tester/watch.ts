@@ -52,9 +52,9 @@ const goldIn = ({ loot, foes }: Room) =>
 const goldOf = (run: Run) =>
   run.rooms.reduce((sum, room) => sum + goldIn(room), run.gold)
 
-/** What a room or a foe pays now, by the hero's share. */
+/** What a jar or a foe pays here, by the hero's share. */
 const paid = (run: Run, gold: number) =>
-  Math.max(1, Math.round(gold * run.stats.goldShare))
+  Math.max(1, Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches))
 
 /**
  * Looks at a run after each of its steps, and tells once of each thing that is

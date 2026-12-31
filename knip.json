@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/knip/schema.json",
-  "entry": ["electron/main.cjs"],
+  "entry": ["electron/main.cjs", "test/bot/worker.ts"],
   "ignore": ["docs/art/**"],
   "ignoreBinaries": ["tailscale"]
 }

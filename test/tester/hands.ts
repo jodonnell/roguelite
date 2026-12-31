@@ -4,6 +4,7 @@ import { draw, type Keeper } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
 import { readPicture, type Side, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { createBot, LEVELS } from "../bot/bot"
 
 /** Somebody who plays: says which buttons are held in the next step. */
 export type Hands = (run: Run) => Input
@@ -121,10 +122,17 @@ const wanderingHands = (keeper: Keeper): Hands => {
   }
 }
 
+/** Sees what comes, and plays to win. */
+const expertHands = (keeper: Keeper, run: Run): Hands => {
+  const bot = createBot(run, LEVELS.expert, keeper)
+  return () => bot.input()
+}
+
 export const HANDS = {
+  expert: expertHands,
   random: randomHands,
   mashing: mashingHands,
   wandering: wanderingHands,
-} satisfies Record<string, (keeper: Keeper) => Hands>
+} satisfies Record<string, (keeper: Keeper, run: Run) => Hands>
 
 export type HandsName = keyof typeof HANDS
