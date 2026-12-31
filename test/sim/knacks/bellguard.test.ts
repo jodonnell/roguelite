@@ -141,6 +141,9 @@ describe("the ring", () => {
     const run = inHall(HALL.replace("c", "X"))
     const boss = foeOf(run)
     boss.x = run.hero.x + (boss.width + run.hero.width) / 2 - 5
+    // It has come down already.
+    boss.y = run.hero.y
+    boss.safeSteps = 0
     boss.attack = "scuttle"
     setMood(boss, "strike")
     expect(whatOf(play(run, { spell: true }, 1))).toContain("ring")

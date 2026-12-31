@@ -1,0 +1,79 @@
+# Pages
+
+Every page around the castle is now stained glass, painted by the same painter as its rooms. Pictures are in
+`docs/shots/pages/`. The heroes in them are those of this branch: `claude/bellguard` brings the others in glass.
+
+## What is there
+
+| Page             | What it is                                                                                                                                                  |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Title**        | A great window of a castle in pieces, that dawns from its middle. "Game Name" stands where the name will be. Any key, button or click begins.               |
+| **Heirs**        | Three lancets. The chosen one lights up from the hero outwards. A hero with a long weapon is made to fit.                                                   |
+| **Upgrades**     | The tail of a great hen: each upgrade is a feather with its picture, in a ring with a piece for each level. It lights up more with each one, and stays lit. |
+| **End of a run** | Whoever it was stands in a lancet with how it went. A light flies to the next empty pane of the family's window and lights it. Those who won have a star.   |
+| **Bookmark**     | The pause: the heir, the keys that this heir has, and two rows of panes for the volume.                                                                     |
+| **In a run**     | Panes of health, gold, fireflies, a map and the lord's bar. More health means more panes. Red edges and a beating bar warn below 30%.                       |
+
+- Prices are gold when they can be paid, and dim when not. An upgrade that is complete has a star.
+- There is room for 30 upgrades. An upgrade is still one file and one line, and `feather` in it says where in the tail it
+  sits. Until it gets a picture in `src/draw/upgrades/`, a plain stone stands in for it.
+- The family's window shows up to 32 heirs. When it is full, its oldest row moves out, and a line says how many there were.
+- Keys are drawn as keys, or as a gamepad's buttons if that was used last. In a run they are shown only in the family's
+  first, and each only until it was used. Dash and fireflies are shown when an heir has them, once each time the game is
+  opened.
+- Letters are Grenze SemiBold, under the SIL Open Font License. The license is next to it in `assets/fonts/`, and ships.
+- Pages fade into each other in 0.3 seconds. A press counts again 0.2 seconds after a page has come, and on the last page
+  after 0.7. Until its glass is painted, a page is seen
+  in flat, dark colors.
+
+## How it was tried
+
+- All of `npm run check` and all seven browser tests pass. One of these is new: a mouse alone leads into the castle.
+- With scripts, I went from the title into a run and its pause with a mouse alone and with a made-up gamepad alone, and with
+  the mouse also to the end of a run and back. Nobody has held a real gamepad.
+- I tried 30 upgrades with 22 made-up ones, families of 1, 12, 20, 40 and 44, and a window of 1024 by 768.
+- I merged this with `claude/foes`, `claude/sound` and `claude/bellguard` in a copy that I threw away. The heroes in glass
+  fit on the title, in the lancets and in the family's window.
+
+## The five weakest things, twice
+
+1. First: quills crossed the pictures of inner feathers once there were many upgrades; the title and the family's window
+   heard no clicks; no gold was drawn as a 0 on top of its coin; the family's window had no heading; the keys on the
+   bookmark stood in uneven columns, and the corners of its frame didn't meet.
+2. Then: pages were empty until their glass was painted, the title too; the light at a new pane lit empty ones next to it;
+   the bookmark popped up; the bars around the picture had a color of their own; the health bar had no frame until painted.
+
+All of these are fixed.
+
+## What is weak
+
+- I only saw it drawn by software, at a few frames a second. How it moves, and how fast it is, has to be judged on a real
+  screen.
+- On this branch the bellguard is missing, or there in parts, until its glass is painted. That took the better part of a
+  minute here, and should be a few seconds at 60 frames. `claude/bellguard` shows plain shapes until then.
+- Of the 30 feathers, 22 are still closed. The tail will only be at its best with more upgrades.
+- The map lies over the room without anything behind it, and is busiest where a lamp hangs there.
+- The pages have no sounds of their own beyond those that were there.
+
+## What I changed outside my job
+
+- **Rules:** `src/sim/legacy.ts` keeps the family: each heir with gold, rooms and whether it won. In `src/sim/upgrades/`,
+  `page` became `feather`.
+- **Session:** `game.ts` begins with a title and can be told what a mouse chose. `buttons.ts` can be pressed from a click, and
+  knows whether keys or a gamepad were used last. `volume.ts` can be set at once. `feathers.ts` is new.
+- **The glass:** the light in the air moved from `alight.ts` to `air.ts`, and `paint.ts` and `filter.ts` were opened a little,
+  so that pages can use them. Rooms should look as before.
+- **Shared drawing:** `view.ts`, `stage.ts` (the font, the size and the color of the bars), `style.css`, `index.html` (an icon
+  and the font's license), `main.ts`.
+- **Removed:** Open Sans, which nothing uses any more.
+- **`AGENTS.md`:** the line on adding an upgrade.
+- **Tests:** those that began on the page of heirs now go past the title first.
+
+## For whoever merges
+
+- `claude/bellguard` and this one both change the start of `draw` in `view.ts`. Keep its `paintAhead(…, "run" or "page")`, and
+  the `seconds` and `isEnding` lines from here.
+- `claude/backgrounds` has taken over the commit from here that made `air.ts`, and has built on it. Where the glass conflicts,
+  keep its side. `view.ts` and `main.ts` need both. I haven't tried that merge.
+- `claude/foes` and `claude/bellguard` don't fit each other yet, without this branch having a part in it: a foe uses `easeIn`
+  from `pose.ts`, which `claude/bellguard` removed.

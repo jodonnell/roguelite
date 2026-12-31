@@ -16,8 +16,10 @@ export const candleback: FoeKind = {
   height: 64,
   health: 28,
   weight: 1,
-  touch: 16,
+  touch: 20,
   gold: 9,
+  // What comes along makes a jump over its charge harder.
+  goesWith: ["biter", "puddlewick", "sloshpot"],
   act(foe, run) {
     const { grid } = run.rooms[run.at]
     switch (foe.mood) {
