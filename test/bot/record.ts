@@ -1,5 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { stepsToStop } from "@/src/sim/foes/stenotaph"
+import { saidIn } from "@/src/sim/foes/stenotaphIdeas"
 import type { Hero } from "@/src/sim/hero"
 import {
   bookIn,
@@ -43,11 +45,27 @@ export const recordFor = (run: Run, hero: Hero) => {
   /** When a word is already going to be heard where he is now. */
   const planted: number[] = []
   const him = run.rooms[run.at].foes.find(isHim)
+  /** From this step on, all that is written is said at once, if he comes so far. */
+  const stops = him ? stepsToStop(him) : null
+  /** When a word is heard that would come in so many steps. */
+  const heardAt = (at: number) =>
+    stops === null || at <= stops ? at : stops + saidIn(at - stops)
+  const blowsIn = (step: number) => {
+    if (stops === null || step <= stops) {
+      return heardIn(book, step, fold)?.blows ?? []
+    }
+    const said = []
+    for (let at = stops + 1; at <= ECHO_STEPS; at += 1) {
+      if (heardAt(at) === step)
+        said.push(...(heardIn(book, at, fold)?.blows ?? []))
+    }
+    return said
+  }
   if (him) {
     for (let at = 1; at <= ECHO_STEPS; at += 1) {
       const line = heardIn(book, at, fold)
       if (line?.blows.some((box) => overlaps(box, boxOf(him)))) {
-        planted.push(at)
+        planted.push(heardAt(at))
       }
     }
   }
@@ -58,7 +76,7 @@ export const recordFor = (run: Run, hero: Hero) => {
       const line = heardIn(book, t + 1, fold)
       if (!line) return 0
       const box = boxOf(hero)
-      if (line.blows.some((one) => overlaps(one, box))) return ECHO_DAMAGE
+      if (blowsIn(t + 1).some((one) => overlaps(one, box))) return ECHO_DAMAGE
       const harms = line.his?.harms ?? []
       return harms.some((one) => overlaps(one, box)) ? HIS_DAMAGE : 0
     },
@@ -69,7 +87,8 @@ export const recordFor = (run: Run, hero: Hero) => {
       if (!foe || foe.attack === "wake" || foe.attack === "crack") return 0
       const heard = book.isMirrored ? mirrorBox(fold, box) : box
       if (!overlaps(heard, boxOf(foe))) return 0
-      const at = t + ECHO_STEPS
+      const at =
+        stops !== null && t < stops ? heardAt(t + ECHO_STEPS) : t + ECHO_STEPS
       if (planted.some((one) => Math.abs(one - at) < DEAF)) return 0
       counted = t
       return (wordOf(book) + CAUGHT_WORTH) * HOPE
