@@ -36,6 +36,15 @@ const EDGE = 300
 /** The front makes way for so many bodies at most. */
 const MOST_BODIES = 14
 
+/**
+ * How soon the light from the windows is seen on heroes, foes and things, and by how
+ * much of what they are it can make them brighter. No blending can add more than 1.
+ */
+const FALL = 6
+const MOST_FALL = 0.95
+/** How much of that it takes away again, from all colors alike. */
+const TAKEN = 0.6
+
 /** How far the world outside goes with the camera, at most. */
 const FAR_PACE: Record<FarPart, number> = { sky: 0.07, land: 0.2 }
 
@@ -100,7 +109,27 @@ vec3 shown(vec3 color) {
   float most = max(color.r, max(color.g, color.b));
   return most > .7 ? color * (1. - .3 * exp((.7 - most) / .3)) / most : color;
 }
+// What the light that falls through a place adds to whoever stands there, and with alpha
+// what it takes from all colors alike: so white glass takes the color of the window.
+vec4 fallAt(vec2 at) {
+  vec3 light = max(texture(uAir, at / uSun.zw).rgb, 0.);
+  light = max(mix(vec3(dot(light, vec3(.333))), light, 1.9), 0.) * uMood.y * uMood.w;
+  float most = max(light.r, max(light.g, light.b)) + .001;
+  float strength = ${MOST_FALL} * (1. - exp(-most * shaftAt(at) * ${FALL}.));
+  return vec4(light / most, ${TAKEN}) * strength * uMood.z;
+}
+// The far wall has that light already, so it is drawn darker by as much.
+vec3 beforeFall(vec3 color) {
+  vec4 light = fallAt(vAt);
+  return color / (1. + light.rgb - light.a);
+}
 `
+
+/** It changes what is there already by its own color: lead stays black. */
+const fall = `${HEAD}
+void main() {
+  finalColor = fallAt(vAt) * uColor.a;
+}`
 
 const sheetOf = (quality: Quality, isFront: boolean) => `${HEAD}
 uniform sampler2D uGlass;
@@ -174,7 +203,7 @@ void main() {
   }`
       : ""
   }
-  finalColor = vec4(shown(color), 1.) * there * uMood.z * uColor;
+  finalColor = vec4(${isFront ? "shown(color)" : "beforeFall(shown(color))"}, 1.) * there * uMood.z * uColor;
 }`
 
 const outside = `${HEAD}
@@ -190,7 +219,7 @@ void main() {
   color += beamAt(vAir, onStone) * .5 * shaftAt(vAt);
   float far = distance(vAt, uDoor.xy) - uDoor.z;
   if (far > -${EDGE}.) color *= mix(.28, 1., smoothstep(0., -${EDGE}., far));
-  finalColor = vec4(shown(color), 1.) * there * uMood.z * uColor;
+  finalColor = vec4(beforeFall(shown(color)), 1.) * there * uMood.z * uColor;
 }`
 
 const programOf = (fragment: string, name: string) =>
@@ -273,6 +302,7 @@ export const createScene = () => {
   }
   const front = programOf(sheetOf("simple", true), "sheet-front")
   const far = programOf(outside, "outside")
+  const falling = programOf(fall, "fall")
 
   const createLayer = () => ({
     view: new Container(),
@@ -290,6 +320,9 @@ export const createScene = () => {
     front: createLayer(),
   }
   const outsides = { sky: createLayer(), land: createLayer() }
+  /** The light that falls on all that stands in the room. */
+  const inLight = createLayer()
+  let fallMesh: Mesh<Geometry, Shader> | null = null
   const farMeshes: Partial<Record<FarPart, Mesh<Geometry, Shader>>> = {}
   const tiles = new Map<string, Tile>()
   /** Dark glass stands in for the pieces of the far wall that are to come. */
@@ -314,7 +347,7 @@ export const createScene = () => {
     glProgram: GlProgram,
     layer: ReturnType<typeof createLayer>,
     area: Area,
-    maps: { uGlass: TextureSource; uDetail?: TextureSource },
+    maps: { uGlass?: TextureSource; uDetail?: TextureSource },
   ) =>
     new Shader({
       glProgram,
@@ -366,6 +399,8 @@ export const createScene = () => {
   return {
     back,
     front: layers.front.view,
+    /** Lies over all that stands in the room, and lights it. */
+    fall: inLight.view,
     ground: layers.ground.view,
     weather,
     /** Begins with an empty room. */
@@ -375,6 +410,15 @@ export const createScene = () => {
       curtains.clear()
       room = size
       farFlip = isFlipped ? -1 : 1
+      fallMesh?.destroy()
+      const area = { x: 0, y: 0, ...size }
+      fallMesh = new Mesh<Geometry, Shader>({
+        geometry: quad,
+        shader: createShader(falling, inLight, area, {}),
+      })
+      // With no alpha of its own, it adds what is there times its color.
+      fallMesh.blendMode = "multiply"
+      inLight.view.addChild(fallMesh)
     },
     showFar(part: FarPart, source: TextureSource) {
       farMeshes[part]?.destroy()
@@ -444,6 +488,7 @@ export const createScene = () => {
         const shaders = [
           ...[...tiles.values()].flatMap((tile) => Object.values(tile.shaders)),
           ...Object.values(farMeshes).map(({ shader }) => shader as Shader),
+          ...(fallMesh?.shader ? [fallMesh.shader] : []),
         ]
         for (const { resources } of shaders) resources.uAir = air
         // Shaders of rooms that are gone still know it, so it isn't destroyed.
@@ -519,6 +564,7 @@ export const createScene = () => {
           y: STAGE_HEIGHT / 2 + (camera.y - STAGE_HEIGHT / 2) * pace,
         })
       }
+      setPlace(inLight, 1, camera, camera)
       for (const { mesh, layer, area } of tiles.values()) {
         const { position, scale } = layers[layer].view
         const left = area.x * scale.x + position.x
