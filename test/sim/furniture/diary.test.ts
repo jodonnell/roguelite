@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { spineOf } from "@/src/sim/furniture/diary"
 import { play, playUntil } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
@@ -7,7 +8,7 @@ const well = (rows = {}) => roomWith("diary", { 12: "1", ...rows }, 16)
 describe("the page of the diary", () => {
   it("lies on one side of the book, and on the other when it is hit", () => {
     const run = well()
-    const { x } = pieceOf(run)
+    const x = spineOf(pieceOf(run))
     const before = ledgeOf(run)
     expect(before.right).toBeLessThanOrEqual(x)
     strikeAt(run)
@@ -20,7 +21,7 @@ describe("the page of the diary", () => {
 
   it("throws over whoever stands on it", () => {
     const run = well()
-    const { x } = pieceOf(run)
+    const x = spineOf(pieceOf(run))
     setOn(run)
     // As near as who hits it has to be.
     run.hero.x = x - 90

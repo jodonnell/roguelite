@@ -13,11 +13,14 @@ import {
 } from "./piece"
 
 /** From the spine of the book to the wall of the well. */
-export const PAGE_LONG = 14 * CELL
+export const PAGE_LONG = 15 * CELL
 const TURN_STEPS = 48
 const FOE_DAMAGE = 25
 const THROW_UP = 19
 const THROW_ASIDE = 13
+
+/** The spine is between two cells, in the middle of the well. */
+export const spineOf = ({ x }: Piece) => x + CELL / 2
 
 /** On which side it lies, or lay before it began to turn. */
 export const sideOf = ({ vx }: Piece): Direction => (vx > 0 ? 1 : -1)
@@ -29,10 +32,11 @@ export const turnedOf = ({ state, steps }: Piece) => {
 }
 
 const pageOf = (piece: Piece): Ledge => {
-  const end = piece.x + sideOf(piece) * PAGE_LONG
+  const spine = spineOf(piece)
+  const end = spine + sideOf(piece) * PAGE_LONG
   return {
-    left: Math.min(piece.x, end),
-    right: Math.max(piece.x, end),
+    left: Math.min(spine, end),
+    right: Math.max(spine, end),
     y: piece.y,
   }
 }
@@ -53,9 +57,11 @@ const sweep = (piece: Piece, run: Run) => {
 export const diary: FurnitureKind = {
   ledges: (piece) => [piece.state === "" ? pageOf(piece) : NOWHERE],
   /** Where it curls up from the spine. */
-  boxes: ({ x, y }) => [
-    { left: x - 48, right: x + 48, top: y - 3 * CELL, bottom: y },
-  ],
+  boxes: (piece) => {
+    const x = spineOf(piece)
+    const { y } = piece
+    return [{ left: x - 48, right: x + 48, top: y - 3 * CELL, bottom: y }]
+  },
   struck(piece, run) {
     if (piece.state !== "") return
     const { hero } = run

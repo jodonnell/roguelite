@@ -1,5 +1,5 @@
 import { Container, Point } from "pixi.js"
-import { PAGE_LONG, sideOf, turnedOf } from "@/src/sim/furniture/diary"
+import { PAGE_LONG, sideOf, spineOf, turnedOf } from "@/src/sim/furniture/diary"
 import { strips } from "../glass/cuts"
 import { createPart, createRibbon } from "../glass/part"
 import { box, limb } from "../glass/shapes"
@@ -29,7 +29,7 @@ const curl = cutGlass((cut) => {
   cut(
     limb(
       [-30, 0, -26, -90, 4, -150, 44, -168, 64, -142, 48, -122],
-      [17, 14, 12, 11, 9, 6],
+      [26, 23, 20, 17, 13, 7],
     ),
     { colors: PAPER, light: 0.95, cut: strips(1.2, 40), lead: 6 },
   )
@@ -47,7 +47,7 @@ export const diary: FurnitureLook = {
     const points = Array.from({ length: JOINTS }, () => new Point())
     const page = createRibbon(leaf, points).view
     const stub = createPart(curl).view
-    stub.position.set(piece.x, piece.y)
+    stub.position.set(spineOf(piece), piece.y)
     let time = 0
     return {
       view: new Container({ children: [page, stub] }),
@@ -59,7 +59,7 @@ export const diary: FurnitureLook = {
         const turned = turnedOf(piece)
         // Its free end is behind its root on the way over, as paper bends.
         const bent = Math.sin(turned * Math.PI) * 1.15
-        let x = piece.x
+        let x = spineOf(piece)
         let y = piece.y + THICK / 2
         const step = PAGE_LONG / (JOINTS - 1)
         points.forEach((point, i) => {
