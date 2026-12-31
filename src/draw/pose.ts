@@ -20,9 +20,19 @@ export type Ease = (part: number) => number
 export const easeIn: Ease = (part) => part ** 2.4
 /** Fast at first. */
 export const easeOut: Ease = (part) => 1 - (1 - part) ** 3
+/** Fast at first, and then it goes on slowly, so that it never freezes. */
+export const creep: Ease = (part) => 0.86 * easeOut(part) + 0.14 * part
+/** A little further on the way it was going, and only then where it should. */
+export const followThrough: Ease = (part) => part * part * (2.1 * part - 1.1)
+/** Down, up again a little, and then it lies. It never goes too far. */
+export const thump: Ease = (part) =>
+  part < 0.5 ? (part / 0.5) ** 2 : 1 - 0.09 * (1 - ((part - 0.75) / 0.25) ** 2)
 /** Fast, a little too far, and back again. */
 export const overshoot: Ease = (part) =>
   1 + 2.9 * (part - 1) ** 3 + 1.9 * (part - 1) ** 2
+
+/** The same, but it has to get going first, so that the way there is seen. */
+export const swingOver: Ease = (part) => overshoot(part) * Math.min(1, part * 3)
 
 /** What a body is up to now. A new `key` begins a new change. */
 export type Aim<Name extends string> = Readonly<{
