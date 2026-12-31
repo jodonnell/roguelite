@@ -1,9 +1,9 @@
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { Container, Graphics } from "pixi.js"
-import { canOpen } from "@/src/sim/finds/offers"
+import { atHand } from "@/src/sim/atHand"
 import { heroes } from "@/src/sim/heroes"
-import { type Stand, standNear } from "@/src/sim/stands"
+import type { Stand } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
 import { clamp01 } from "./between"
@@ -150,7 +150,7 @@ export const createStandsView = (hands: Hands): StandsView => {
     draw(run, alpha) {
       if (!isShown(run)) show(run)
       const { hero, step, at } = run
-      const near = standNear(run)
+      const { opens, stand: near } = atHand(run)
       const since = step + alpha - takenAt - TAKEN_STEPS
       const calm = calmOf(run, alpha) * clamp01(since / READ_STEPS)
       const aways = shown.map(({ x }, i) =>
@@ -165,7 +165,7 @@ export const createStandsView = (hands: Hands): StandsView => {
           i === first && mayRead && turns.ask("stand", "find", textIn(text))
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         // Up is for something else where that is nearer.
-        key.visible = !canOpen(run)
+        key.visible = !opens
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
         text.alpha += ((isRead ? calm : 0) - text.alpha) * COMES_BY
       })

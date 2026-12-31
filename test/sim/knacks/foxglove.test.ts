@@ -261,7 +261,7 @@ describe("the fireflies", () => {
     (weapon) => {
       const run = withFoes(NEAR, SWINGS)
       run.weapon = weapon
-      run.stats = statsOf(run.heir, {}, weapon)
+      run.stats = statsOf(run.heir, {}, { weapon })
       plant(run)
       const events = sendOut(run)
       expect(tells(events, "send")).toBe(true)

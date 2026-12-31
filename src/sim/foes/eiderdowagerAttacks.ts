@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -19,9 +20,6 @@ type Attack = Readonly<{
   strike: (foe: Foe, run: Run, air: Air) => boolean
   rest: Move
 }>
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 const middleOf = ({ hero }: Run) => ({
   x: hero.x,

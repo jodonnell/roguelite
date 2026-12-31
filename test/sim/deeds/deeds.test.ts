@@ -172,7 +172,7 @@ describe("the chronicle", () => {
     expect(names(["shortReign"]).some(isOops)).toBe(true)
     const [heir] = drawHeirs({ random: 1 })
     const plain = statsOf(heir, {})
-    const better = statsOf(heir, {}, null, {}, ["byAThread", "returnToSender"])
+    const better = statsOf(heir, {}, { deeds: ["byAThread", "returnToSender"] })
     expect(better.health).toBeGreaterThan(plain.health)
     expect({ ...better, health: plain.health }).toEqual(plain)
   })
@@ -181,7 +181,7 @@ describe("the chronicle", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
       const heir = { name: "Wren", hero, quirk: "storyteller" } as const
       const plain = statsOf(heir, {})
-      const all = statsOf(heir, {}, null, {}, deedNames)
+      const all = statsOf(heir, {}, { deeds: deedNames })
       for (const stat of ["damage", "speed", "goldShare"] as const) {
         expect(all[stat] / plain[stat]).toBeLessThan(1.35)
       }

@@ -1,3 +1,4 @@
+import { clamp01 } from "@/src/draw/between"
 import { Container, Graphics } from "pixi.js"
 import {
   flip,
@@ -100,7 +101,6 @@ const isRising = (event: Run["events"][number]) =>
   event.what === "rises"
 
 const easeInOut = (part: number) => part * part * (3 - 2 * part)
-const clamp = (part: number) => Math.max(0, Math.min(1, part))
 
 /**
  * The end of the Hundredwight: the last blow throws him up to the hook that he fell
@@ -163,10 +163,10 @@ export const createMoonriseView = (): MoonriseView => {
   /** Where his feet are after so many steps. */
   const placeAt = (at: number, from: { x: number; y: number }) => {
     if (at < UP_STEPS) {
-      const part = clamp(at / UP_STEPS)
+      const part = clamp01(at / UP_STEPS)
       return { x: from.x, y: mix(from.y, HIGH, 1 - (1 - part) ** 2) }
     }
-    const part = easeInOut(clamp((at - UP_STEPS) / DOWN_STEPS))
+    const part = easeInOut(clamp01((at - UP_STEPS) / DOWN_STEPS))
     // His hook rolls to where he isn't before the moon.
     return { x: mix(from.x, HOME, part), y: mix(HIGH, LOW, part) }
   }
@@ -195,9 +195,9 @@ export const createMoonriseView = (): MoonriseView => {
       const now = age + alpha
       figure.draw(foe, alpha)
       const { x, y } = placeAt(now, from)
-      const part = easeInOut(clamp((now - UP_STEPS) / DOWN_STEPS))
+      const part = easeInOut(clamp01((now - UP_STEPS) / DOWN_STEPS))
       disc.position.set(MOON.x, MOON.y - part * RISES_BY)
-      heaven.alpha = clamp((now - UP_STEPS) / 12)
+      heaven.alpha = clamp01((now - UP_STEPS) / 12)
       line.clear()
       // The hook comes to meet him, and takes him.
       const held = now < UP_STEPS ? HIGH - TALL : y - TALL
@@ -212,7 +212,7 @@ export const createMoonriseView = (): MoonriseView => {
         one.visible = !!scales
         if (!scales) return
         // From wherever they were, they hop over into his place.
-        const own = clamp((now - 18 - i * 8) / 22)
+        const own = clamp01((now - 18 - i * 8) / 22)
         const there = STAGE_WIDTH / 2 + SIDE * PAN_ASIDE + CROWD[i]
         const start = STAGE_WIDTH / 2 + flip(SIDE) * PAN_ASIDE + CROWD[i]
         const joy = own === 1 ? Math.abs(Math.sin(now / 7 + i)) * 16 : 0
@@ -222,7 +222,7 @@ export const createMoonriseView = (): MoonriseView => {
           mix(start, there, own),
           mix(fromY, toY, own) - 19 - Math.sin(own * Math.PI) * 190 - joy,
         )
-        one.alpha = clamp(now / 14)
+        one.alpha = clamp01(now / 14)
         one.rotation = own * Math.PI * 2 * SIDE
       })
     },

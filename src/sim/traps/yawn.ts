@@ -1,9 +1,9 @@
+import { clamp } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import {
   around,
-  clamp,
   farOf,
   isInside,
   type Trap,

@@ -1,6 +1,6 @@
+import { atHand } from "./atHand"
 import { holds } from "./attractions"
 import { freshSpell } from "./conjure"
-import { canOpen } from "./finds/offers"
 import { CELL, cellAt } from "./grid"
 import { draw, pick } from "./random"
 import { isWon } from "./room"
@@ -21,7 +21,7 @@ const WON_ODDS = 6
 const CELLS_OVER = 3
 const FROM_WALL = 3
 /** How near to it one has to be to read it. */
-const READ_WITHIN = 60
+export const READ_WITHIN = 60
 /** So far apart from weapons, nobody reads what both of them do at once. */
 const FROM_STANDS = 9 * CELL
 const OVER_STANDS = 5 * CELL
@@ -113,7 +113,7 @@ const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
   run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
 
 /**
- * What a castle has to offer from the start, if it has spells: one in each treasure
+ * What a part of a castle has to offer from the start, if it has spells: one in each treasure
  * room, at one side, down on the floor.
  */
 export const placeSpells = (run: Run) => {
@@ -143,22 +143,11 @@ export const rewardWithSpell = (run: Run) => {
   if (draw(run, WON_ODDS) === 0) offerSpell(run, run.at, last)
 }
 
-/** The lectern that the hero stands before, if there is something on it. */
-export const lecternNear = (run: Run): Lectern | undefined => {
-  const { hero, rooms: all, at } = run
-  // Up opens a bundle first, which is gone after that.
-  if (!hero.isGrounded || canOpen(run)) return undefined
-  return all[at].lecterns.find(
-    ({ held, x, y }) =>
-      held && y === hero.y && Math.abs(x - hero.x) < READ_WITHIN,
-  )
-}
-
 /** Takes the spell there. If it has two, it leaves the one in its hand. */
 export const readLectern = (run: Run) => {
   const { hero } = run
   if (hero.takeWait === 0 || hero.move !== "free" || run.ending) return
-  const lectern = lecternNear(run)
+  const { lectern } = atHand(run)
   if (!lectern?.held) return
   const { held } = lectern
   if (run.pocket) lectern.held = run.spell

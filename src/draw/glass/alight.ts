@@ -1,3 +1,4 @@
+import { smoothFrom } from "@/src/draw/between"
 import { createAir } from "./air"
 import type { LitGlass } from "./paint"
 import { MOST_PANES } from "./sheet"
@@ -25,11 +26,6 @@ const FLARE_SPREAD = 0.4
 const FLARE_PEAK = 0.25
 /** What lasted from the castle before is only a glimmer. */
 const LASTING = 0.4
-
-const smooth = (from: number, to: number, value: number) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
-  return part * part * (3 - 2 * part)
-}
 
 export type Alight = Readonly<{
   /** Four bytes for each pane: how lit, its flash, its light when unlit, chance. */
@@ -162,7 +158,7 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
         return hasTurned
       }
       for (let pane = 0; pane < count; pane += 1) {
-        const gone = smooth(0, QUENCH_STEPS, now - ends[pane])
+        const gone = smoothFrom(0, QUENCH_STEPS, now - ends[pane])
         if (gone > 0) {
           panes[pane * 4] = Math.min(panes[pane * 4], (1 - gone) * 255)
           panes[pane * 4 + 1] = 0
@@ -177,16 +173,19 @@ export const createAlight = (room: LitGlass, lasting: number): Alight => {
         if (!isCatching && !isFlaring) continue
         const goal = goals[pane]
         if (isCatching) {
-          base[pane] = Math.max(base[pane], smooth(0, CATCH_STEPS, age) * goal)
+          base[pane] = Math.max(
+            base[pane],
+            smoothFrom(0, CATCH_STEPS, age) * goal,
+          )
         }
         const flash = isCatching
           ? goal *
-            smooth(0, CATCH_STEPS / 2, age) *
-            (1 - smooth(CATCH_STEPS / 2, FLASH_STEPS, age))
+            smoothFrom(0, CATCH_STEPS / 2, age) *
+            (1 - smoothFrom(CATCH_STEPS / 2, FLASH_STEPS, age))
           : 0
         const flare = isFlaring
-          ? smooth(0, FLARE_PEAK, flareAge) *
-            (1 - smooth(FLARE_PEAK, 1, flareAge))
+          ? smoothFrom(0, FLARE_PEAK, flareAge) *
+            (1 - smoothFrom(FLARE_PEAK, 1, flareAge))
           : 0
         panes[pane * 4] = Math.max(base[pane], flare) * 255
         panes[pane * 4 + 1] = Math.max(flash, flare) * 255

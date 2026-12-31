@@ -1,4 +1,4 @@
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
@@ -6,7 +6,6 @@ import {
   become,
   conjure,
   type Conjured,
-  foeById,
   foesInSight,
   isSteady,
   type Spell,
@@ -22,7 +21,7 @@ const FROM_THERE = 560
 const MOST = 5
 const SPEED = 30
 const SIZE = 30
-const LASTS = 420
+export const LASTS = 420
 /** What the needle takes, in plain blows. */
 const PRICK = 0.5
 /** The part of a hurt that all others feel, or the shadow, if there is only one. */
@@ -42,7 +41,7 @@ const nextFor = (run: Run, needle: Conjured): Foe | undefined =>
     : undefined
 
 const sew = (run: Run, needle: Conjured): boolean => {
-  const foe = foeById(run, needle.foe)
+  const foe = foeWith(run, needle.foe)
   if (!foe) {
     const next = nextFor(run, needle)
     if (next) {
@@ -51,7 +50,7 @@ const sew = (run: Run, needle: Conjured): boolean => {
     }
     if (needle.struck.length === 0) return false
     become(needle, "sewn")
-    needle.healths = needle.struck.map((id) => foeById(run, id)?.health ?? 0)
+    needle.healths = needle.struck.map((id) => foeWith(run, id)?.health ?? 0)
     tell(run, needle, "came")
     return true
   }
@@ -72,18 +71,18 @@ const sew = (run: Run, needle: Conjured): boolean => {
 }
 
 const onThread = (run: Run, { struck }: Conjured) =>
-  struck.flatMap((id) => foeById(run, id) ?? [])
+  struck.flatMap((id) => foeWith(run, id) ?? [])
 
 /** Passes on what each of them has lost since the last step. */
 const passOn = (run: Run, thread: Conjured) => {
   const { struck, healths = [] } = thread
   const lost = struck.map(
-    (id, i) => healths[i] - Math.max(0, foeById(run, id)?.health ?? 0),
+    (id, i) => healths[i] - Math.max(0, foeWith(run, id)?.health ?? 0),
   )
   const all = lost.reduce((sum, one) => sum + Math.max(0, one), 0)
   const isAlone = struck.length === 1
   struck.forEach((id, i) => {
-    const foe = foeById(run, id)
+    const foe = foeWith(run, id)
     const felt = isAlone
       ? all * FELT_ALONE
       : (all - Math.max(0, lost[i])) * FELT
@@ -93,7 +92,7 @@ const passOn = (run: Run, thread: Conjured) => {
     run.freeze = freeze
   })
   thread.healths = struck.map((id) =>
-    Math.max(0, foeById(run, id)?.health ?? 0),
+    Math.max(0, foeWith(run, id)?.health ?? 0),
   )
 }
 

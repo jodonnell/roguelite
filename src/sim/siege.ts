@@ -162,7 +162,7 @@ const isFit = ({ foes }: Room) =>
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
 /**
- * Gives one hall of a castle waves and gates, if it holds that, and the other large ones
+ * Gives one hall of each part waves and gates, if it holds that, and the other large ones
  * a second group. A room of the kind "trap" never has any: behind shut gates, its traps might
  * leave no answer.
  */

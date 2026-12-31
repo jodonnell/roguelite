@@ -4,8 +4,7 @@ import { canOpenDoor } from "@/src/sim/lordDoors"
 import { draw, type Keeper } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import { type Plan, readPicture } from "@/src/sim/rooms/template"
-import { pieceNear } from "@/src/sim/gear/ground"
-import { standNear } from "@/src/sim/stands"
+import { atHand } from "@/src/sim/atHand"
 import type { Run } from "@/src/sim/state"
 import { createBot, LEVELS } from "../bot/bot"
 import { createGreed } from "./greedy"
@@ -128,8 +127,8 @@ const wanderingHands = (keeper: Keeper): Hands => {
     )
     // What is held back, or pecks on, needs a key that stays down.
     if (isNear && draw(keeper, 40) === 0) holdFor = 10 + draw(keeper, 80)
-    const isAtStand =
-      canOpenDoor(run) || (standNear(run) ?? pieceNear(run)) !== undefined
+    const { stand, piece } = atHand(run)
+    const isAtStand = canOpenDoor(run) || !!(stand ?? piece)
     return {
       ...NO_INPUT,
       up: (isAtStand || isNear) && draw(keeper, isAtStand ? 12 : 4) === 0,

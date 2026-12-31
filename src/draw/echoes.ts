@@ -1,5 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Book } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import { clamp01 } from "./between"
@@ -100,7 +100,7 @@ export const createEchoes = (): Echoes => {
       glow.alpha = heroes.alpha
       const foe = hisOwn(book)
       if (foe && ghost) ghost.draw(foe, alpha)
-      const him = run.rooms[run.at].foes.find(({ id }) => id === foe?.id)
+      const him = foeWith(run, foe?.id)
       const isApart = !foe || !him || Math.abs(him.x - foe.x) > him.width / 2
       his.alpha = ghostly * (isApart ? 0.7 : 0.35)
     },

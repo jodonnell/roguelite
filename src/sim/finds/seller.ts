@@ -52,7 +52,7 @@ export const placesIn = (room: Room): Place[] =>
     }),
   )
 
-/** Has her sit down in one of the halls, if she comes to this castle. */
+/** Has her sit down in one of the halls, if she comes to this part of the castle. */
 export const placeSeller = (run: Run) => {
   // From numbers of her own, so that a run is as it would be without her.
   const keeper = { random: run.random }

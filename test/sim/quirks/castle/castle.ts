@@ -39,7 +39,6 @@ const CASTLES = 3
 /** Whose bot gets lost in the first ones, which takes long, begins with a later one. */
 const BEGINS_AT: Partial<Record<QuirkName, number>> = {
   exaggerates: 2,
-  holeInPocket: 1,
   hearsWaltz: 3,
 }
 

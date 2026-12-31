@@ -10,7 +10,7 @@ import { champions } from "./index"
 import { crown } from "./crown"
 
 /*
- * Where champions are met: one in a castle that has them, seldom near the start. One of
+ * Where champions are met: one in a part that has them, seldom near the start. One of
  * the foes that are there anyway wears the crown. Only a full house has more.
  */
 
@@ -86,7 +86,7 @@ const crownIn = (
 }
 
 /**
- * Has so many halls of a castle have a champion each. The bolder the foes in one are,
+ * Has so many halls of a part have a champion each. The bolder the foes in one are,
  * the likelier it is chosen.
  */
 export const crownSome = (
