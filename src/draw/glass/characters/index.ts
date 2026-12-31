@@ -23,6 +23,7 @@ import { lostSong } from "./lostSong"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
 import { cuckooStair } from "./cuckooStair"
+import { moveAlong } from "./moveAlong"
 import { goldenNook } from "./goldenNook"
 import { greatSpine } from "./greatSpine"
 import { guardedHoard } from "./guardedHoard"
@@ -85,6 +86,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   quarterPast,
   highNoon,
   cuckooStair,
+  moveAlong,
   goldenNook,
   greatSpine,
   guardedHoard,

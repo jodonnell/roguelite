@@ -30,6 +30,7 @@ const WARNINGS: Readonly<Record<TrapName, Warning>> = {
   tolledfloor: { from: 400, to: 400, knocks: 4, seconds: 0.95, isBell: true },
   tomes: { from: 210, to: 150, knocks: 4, seconds: 0.65 },
   cuckoo: { from: 660, to: 528, knocks: 2, seconds: 0.6, isBell: true },
+  usher: { from: 300, to: 300, knocks: 4, seconds: 0.5 },
 }
 
 const warn = (synth: Synth, trap: TrapName) => {

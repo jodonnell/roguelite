@@ -64,6 +64,7 @@ import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
 import { cuckooStair } from "./cuckooStair"
+import { moveAlong } from "./moveAlong"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -109,6 +110,7 @@ export const rooms = {
   porch,
   quarterPast,
   cuckooStair,
+  moveAlong,
   redPen,
   ribbonShelves,
   scullery,

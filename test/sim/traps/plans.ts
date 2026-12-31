@@ -53,6 +53,14 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 4,
     far: [16, 7],
   },
+  usher: {
+    kind: "usher",
+    column: 13,
+    row: FLOOR - 9,
+    columns: 4,
+    rows: 9,
+    far: [10, 14],
+  },
   cuckoo: {
     kind: "cuckoo",
     column: 4,
