@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
 import { TRICK } from "@/src/sim/champions/champion"
-import { crown } from "@/src/sim/champions/crown"
+import { crown, prizeOf } from "@/src/sim/champions/crown"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -83,6 +83,7 @@ describe.each(names)("the champion of the kind %s", (name) => {
       .filter(({ look }) => look === "coin")
       .reduce((sum, { value }) => sum + value, 0)
     expect(gold).toBeGreaterThan(kindOf(name).gold * 3)
+    expect(gold).toBeGreaterThanOrEqual(prizeOf(run, foe).gold)
     expect(run.events.map(({ type }) => type)).toContain("crownFell")
   })
 })
@@ -90,15 +91,19 @@ describe.each(names)("the champion of the kind %s", (name) => {
 describe("the cake of a champion", () => {
   /** How many of forty leave one, in a room with gates or without. */
   const cakes = (hasGates: boolean) =>
-    Array.from({ length: 40 }, (_, seed) => {
+    Array.from({ length: 40 }, (_, id) => {
       const { run, foe } = meet("candleback")
+      crown(Object.assign(foe, { id }))
       const room = run.rooms[run.at]
       const gates = [{ left: 0, right: CELL, top: 0, bottom: CELL }]
       if (hasGates) room.siege = { ...besieged(room), gates }
-      run.random = seed * 7919
+      const { hasCake } = prizeOf(run, foe)
       foe.mood = "rest"
       hurtFoe(run, foe, 1000, 1)
-      return room.loot.some(({ look }) => look === "cake")
+      const isThere = room.loot.some(({ look }) => look === "cake")
+      // It was told beforehand.
+      expect(isThere).toBe(hasCake)
+      return isThere
     }).filter(Boolean).length
 
   it("is there now and then, or one would never run out of health", () => {

@@ -23,7 +23,7 @@ import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
-import { createFoe, harmsOf, kindOf } from "./stepFoes"
+import { createFoe, harmsOf, kindOf, natureOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
 import { isInTurn, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
@@ -243,7 +243,7 @@ export const hurtFoe = (
   changeBlow(run, blow)
   land(run, blow, push)
   if (foe.health > 0) {
-    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
+    natureOf(foe).feels?.(foe, run, { kind, direction, look })
   }
 }
 
@@ -252,7 +252,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const { weight, guards, yields, softness, onHit, counter } = kindOf(foe.kind)
+  const { weight, guards, yields, softness, onHit, counter } = natureOf(foe)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
@@ -339,7 +339,7 @@ export const touchFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
-    const { touch, steals, isHarmless } = kindOf(foe.kind)
+    const { touch, steals, isHarmless } = natureOf(foe)
     if (isHarmless?.(foe) || foe.dazedSteps > 0 || foe.heldSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })

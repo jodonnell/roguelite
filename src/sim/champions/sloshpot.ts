@@ -8,6 +8,7 @@ const STRIKE_STEPS = 20
 /** It spits out a great ball of ink that bounces along. Hit it, and it goes back. */
 export const sloshpot: Champion = {
   name: "Count Bottomless",
+  greeting: "I never drink. I pour.",
   size: 1.5,
   crown: 38,
   health: 3.4,

@@ -30,16 +30,26 @@ const DAZED_BRAKING = 0.9
 
 export const kindOf = (name: FoeName): FoeKind => foes[name]
 
+const crowned = new Map<FoeName, FoeKind>()
+/** What a foe is like: as its kind, but a champion may be of its own. */
+export const natureOf = ({ kind, reign }: Foe): FoeKind => {
+  const traits = reign && champions[kind]?.traits
+  if (!traits) return kindOf(kind)
+  const known = crowned.get(kind) ?? { ...kindOf(kind), ...traits }
+  crowned.set(kind, known)
+  return known
+}
+
 /** All of it that a blow can meet: its body, and what it has beside it. */
 export const boxesOf = (foe: Foe): Box[] => {
-  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const parts = natureOf(foe).parts?.(foe) ?? []
   const soft = parts.filter(({ isHard }) => !isHard)
   return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
 /** All of it that hurts now who touches it, if its touch does harm at all. */
 export const harmsOf = (foe: Foe): Box[] => {
-  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const parts = natureOf(foe).parts?.(foe) ?? []
   const harmful = parts.filter(({ hurts }) => hurts)
   return [boxOf(foe), ...harmful.map(({ box }) => box)]
 }
@@ -114,7 +124,11 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
     Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
     if (hasRisen) return weaken(foe)
     if (isCopy) foe.health = left.health
-    return reign ? crown(foe) : foe
+    if (!reign) return foe
+    const lord = crown(foe)
+    // It has seen this hero before, and has nothing more to say.
+    if (lord.reign) lord.reign.greeted = reign.greeted
+    return lord
   })
 
 /**
@@ -189,7 +203,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
-  const kind = kindOf(foe.kind)
+  const kind = natureOf(foe)
   const isHeld = kind.flies || foe.isGrounded
   if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
     holdStill(foe)

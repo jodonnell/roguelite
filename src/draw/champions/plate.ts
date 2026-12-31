@@ -9,6 +9,7 @@ import { hangSign } from "../signs"
 import { STAGE_WIDTH } from "../stage"
 import { words } from "../words"
 import { coronet, DARK_GOLD, GOLD } from "./dress"
+import { createPrize } from "./prize"
 
 type Plate = Readonly<{
   view: Container
@@ -40,7 +41,10 @@ export const createPlate = (): Plate => {
   const name = words("", 14, -4, { size: 30, color: "#fff2c0", hasEdge: true })
   const crown = createPart(emblem).view
   crown.scale.set(0.8)
-  const view = new Container({ children: [bar, lead, crown, name] })
+  /** What it leaves, beside the bar, for as long as it is there to be won. */
+  const prize = new Container()
+  prize.position.set(WIDTH / 2 + 24, 30)
+  const view = new Container({ children: [bar, lead, crown, name, prize] })
   view.position.set(STAGE_WIDTH / 2, HIDDEN_Y)
   view.visible = false
   /** The panes of the bar, held in lead. */
@@ -75,7 +79,13 @@ export const createPlate = (): Plate => {
         name.text = champions[lord.kind]?.name ?? ""
         crown.position.set(-name.width / 2 - 14, 12)
         before = lord.health / healthOfChampion(lord.kind)
+        for (const old of prize.removeChildren()) old.destroy()
+        const row = createPrize(run, lord)
+        row.scale.set(0.85)
+        row.x = row.width / 2
+        prize.addChild(row)
       }
+      prize.visible = !!lord
       shown = lord ?? shown
       if (!shown) return
       sinceFall = lord ? 0 : sinceFall + 1

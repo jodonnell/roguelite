@@ -1,10 +1,11 @@
 import type { FoeName } from "@/src/sim/foes"
 import { champions } from "@/src/sim/champions"
-import type { FoeGlass } from "../foes/figure"
+import { ALL, type FoeGlass } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import { disc } from "../foes/pieces"
 import type { Painted, Stroke } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
+import { overshoot } from "../pose"
 
 /*
  * A champion is the glass of its kind, cut larger and from other colors, with a
@@ -20,6 +21,8 @@ type Dress = Readonly<{
   parts: FoeGlass["parts"]
   /** These go on top of the poses of its kind, part by part. */
   poses?: Poses
+  /** The part that it lifts to greet the hero. */
+  crown: string
   /** How large it is drawn, if not as much larger as it is. */
   fits?: number
   /** The light that it throws, if not that of its kind. */
@@ -51,6 +54,18 @@ const recolor = (
     ...(painted && { painted: repaint(painted, colors) }),
   }))
 
+/** It bows, and holds its crown high over its head. */
+const hailing = (crown: string): Poses => ({
+  "idle hail": {
+    pose: {
+      [ALL]: { turn: 0.09, tall: -0.05, wide: 0.03 },
+      [crown]: { y: -25, turn: 0.3 },
+    },
+    steps: 14,
+    ease: overshoot,
+  },
+})
+
 /** The poses of its kind, with more in them. */
 const mergePoses = (plain: Poses, more: Poses): Poses =>
   Object.fromEntries(
@@ -68,7 +83,7 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
 
 export const dress = (
   kind: FoeName,
-  { colors, parts, poses = {}, fits = 1, glow, splinters }: Dress,
+  { colors, parts, poses = {}, crown, fits = 1, glow, splinters }: Dress,
 ): FoeGlass => {
   const plain = foeGlasses[kind]
   const recolored = Object.fromEntries(
@@ -94,7 +109,7 @@ export const dress = (
     gives: 0.6 * (plain.gives ?? 1),
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
-    poses: mergePoses(plain.poses, poses),
+    poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
     glow: glow ?? plain.glow,
     splinters,
   }

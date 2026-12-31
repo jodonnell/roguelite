@@ -10,6 +10,7 @@ const AIMED_STEPS = 11
 /** It snaps three times, and takes aim anew each time. Step aside three times. */
 export const biter: Champion = {
   name: "Sir Hardback",
+  greeting: "I have read the rules. Tasty.",
   size: 1.45,
   crown: 10,
   health: 3.5,

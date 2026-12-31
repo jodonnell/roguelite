@@ -32,6 +32,7 @@ const sprig = (way: 1 | -1) =>
 
 /** All that its writer ever wrote, bound in the best cloth, with laurels. */
 export const omnibus = dress("omnibus", {
+  crown: "laurels",
   colors: {
     "#44b04c": NAVY,
     "#1c6a74": "#3a2494",

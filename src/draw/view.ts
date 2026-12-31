@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createGreetingView } from "./champions/greeting"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
 import { edgeLight } from "./castle"
@@ -99,6 +100,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
+  const greeting = createGreetingView()
   const candles = createCandlesView(() => seen)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
@@ -179,6 +181,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       step: (now) => effects.step(now, seen),
       draw: (_run, alpha) => effects.draw(alpha),
     },
+    { view: greeting.view, step: (now) => greeting.step(now, seen) },
     { view: folk.words },
     { view: lying.cards },
   ]

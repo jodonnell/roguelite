@@ -1,5 +1,6 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { setMood } from "@/src/sim/foes/foe"
+import { setMood, turnToHero } from "@/src/sim/foes/foe"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 
 /** What only a champion has: null for all other foes. */
@@ -8,6 +9,11 @@ export type Reign = {
   attacks: number
   /** Which part of its trick it is at, if that goes on after another wind-up. */
   beat: number
+  /** How often it has greeted the hero, and for how long it still does. */
+  greeted: number
+  hails: number
+  /** It leaves a cake too. That is settled, and seen, before the fight. */
+  hasCake: boolean
 }
 
 /**
@@ -26,10 +32,14 @@ type OwnTrick = Readonly<{
 }>
 /** Or it does what it always does, and something more on top of it. */
 type Extra = Readonly<{ extra: (foe: Foe, run: Run) => void }>
+/** Or it does nothing at all as its kind does. All its attacks are called TRICK. */
+type Whole = Readonly<{ acts: FoeKind["act"] }>
 
 /** A foe of one kind with a name of its own. */
 export type Champion = Readonly<{
   name: string
+  /** What it says as it lifts its crown to the hero. */
+  greeting: string
   /** How much larger it is than others of its kind. */
   size: number
   /** How many pixels its crown stands over that: it can be hit there too. */
@@ -48,11 +58,20 @@ export type Champion = Readonly<{
    * one, and always the one after it was broken off.
    */
   wants?: (foe: Foe, run: Run) => boolean | null
-  trick: OwnTrick | Extra
+  trick: OwnTrick | Extra | Whole
+  /** What it minds in every step, whatever it is doing. */
+  minds?: (foe: Foe, run: Run) => void
+  /** What else is different about it than about its kind. */
+  traits?: Partial<Omit<FoeKind, "name" | "mark" | "width" | "height">>
 }>
 
 /** The name of the trick, as an attack of the foe. */
 export const TRICK = "trick"
+
+/** What it does while it greets the hero, as an attack of the foe. */
+export const HAIL = "hail"
+/** It lifts its crown for so long, and begins nothing meanwhile. */
+export const HAIL_STEPS = 48
 
 /** A champion is thrown less far than others, and stopped for less long. */
 export const CHAMPION_WEIGHT = 1.8
@@ -93,12 +112,37 @@ const stepTrick = (trick: OwnTrick, foe: Foe, reign: Reign, run: Run) => {
   }
 }
 
+/** Greets whoever comes in, unless it is hit first. Tells whether it still does. */
+const greet = (foe: Foe, reign: Reign, run: Run): boolean => {
+  if (reign.hails === 0) {
+    const isNew = reign.greeted === 0 && foe.mood === "idle" && !foe.isNicked
+    if (!isNew || !isInSight(foe, run)) return false
+    reign.greeted = 1
+    reign.hails = HAIL_STEPS
+    foe.attack = HAIL
+    const { kind, x, y, height } = foe
+    run.events.push({ type: "hails", kind, x, y: y - height })
+  }
+  reign.hails = foe.isNicked ? 0 : reign.hails - 1
+  foe.vx *= 0.8
+  foe.vy *= 0.8
+  turnToHero(foe, run)
+  if (reign.hails === 0) foe.attack = ""
+  return true
+}
+
 /** What a champion does in a step: as its kind does, but for its trick. */
 export const actAs =
-  ({ trick, wants }: Champion, act: FoeKind["act"]): FoeKind["act"] =>
+  ({ trick, wants, minds }: Champion, act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
     const { reign, mood } = foe
-    if (!reign) return
+    if (!reign || greet(foe, reign, run)) return
+    minds?.(foe, run)
+    if (foe.dazedSteps > 0) return
+    if ("acts" in trick) {
+      trick.acts(foe, run)
+      return
+    }
     // It counts once it has its turn, and not when it only asked for it.
     const isFirstStep = mood === "windup" && foe.moodSteps === 1
     if (isFirstStep && reign.beat === 0) reign.attacks += 1

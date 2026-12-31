@@ -10,6 +10,7 @@ const GUST = { damage: 13, lasts: 52 }
 /** It leaps high and slams itself shut: a gust goes both ways along the floor. */
 export const omnibus: Champion = {
   name: "The Complete Works",
+  greeting: "In eleven volumes. Sit down.",
   size: 1.4,
   crown: 30,
   health: 2.4,

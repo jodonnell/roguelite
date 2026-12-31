@@ -6,6 +6,7 @@ const VIOLET = "#7a4ad0"
 
 /** The first page of all, with a painted letter, and a hat folded from another. */
 export const leaflet = dress("leaflet", {
+  crown: "hat",
   colors: {
     "#f6d890": "#f4e6cc",
     "#b0603e": "#8a5a9a",

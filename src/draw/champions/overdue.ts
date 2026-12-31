@@ -10,6 +10,7 @@ const TINES = 3
 
 /** She has the keys to all the shelves, and a comb as high as a door. */
 export const overdue = dress("overdue", {
+  crown: "comb",
   colors: {
     "#8f78f0": SEA,
     "#3a2a9c": "#1c4a90",

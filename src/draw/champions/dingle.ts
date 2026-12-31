@@ -51,6 +51,7 @@ const chime = (r: number): Glass => [
 
 /** A whole bell tower in one bell. Small ones ring along in its crown. */
 export const dingle = dress("dingle", {
+  crown: "cap",
   colors: {
     "#28a8ae": VIOLET,
     "#1c3a96": DEEP,

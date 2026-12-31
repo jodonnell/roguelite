@@ -22,6 +22,8 @@ import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
+import { playFeat } from "./feats"
+import { playHail } from "./hail"
 import { playKnack } from "./knacks"
 import {
   bossFalls,
@@ -410,6 +412,8 @@ const SOUNDS: {
     voiceOf(kind).fell?.(synth)
   },
   crownFell: playCrownFell,
+  hails: playHail,
+  feat: (synth, { kind, what }) => playFeat(synth, kind, what),
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),
