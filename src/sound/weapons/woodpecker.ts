@@ -24,7 +24,7 @@ export const woodpecker: WeaponVoice = {
     let after = 0
     for (let i = 0; i < 9; i += 1) {
       const from = vary(560 + i * 22, 0.03)
-      const loud = 0.27 - i * 0.012
+      const loud = 0.36 - i * 0.014
       tone(synth, { type: "triangle", from, after, length: 0.035, loud })
       after += 0.075 - i * 0.004
     }

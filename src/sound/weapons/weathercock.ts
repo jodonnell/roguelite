@@ -29,7 +29,7 @@ export const weathercock: WeaponVoice = {
     for (const note of crow) {
       const wobble = { rate: 34, depth: 26 }
       const throat = { type: "sawtooth", cutoff: 2300, attack: 0.02 } as const
-      tone(synth, { ...throat, ...note, wobble, loud: 0.1 })
+      tone(synth, { ...throat, ...note, wobble, loud: 0.17 })
     }
   },
 }
