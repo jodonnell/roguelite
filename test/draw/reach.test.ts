@@ -1,9 +1,8 @@
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
 import { foes } from "@/src/sim/foes"
-import type { Foe, Mood } from "@/src/sim/foes/foe"
+import type { Foe } from "@/src/sim/foes/foe"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
-import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
 
 const HALL = `
@@ -44,7 +43,7 @@ const kinds = Object.keys(foes) as (keyof typeof foes)[]
 const watch = (
   kind: Foe["kind"],
   heroAt: Readonly<{ x: number; y: number }>,
-  look: (foe: Foe, reach: Reach, bottom: number, run: Run) => void,
+  look: (foe: Foe, reach: Reach, bottom: number) => void,
   purse = 0,
 ) => {
   const run = runIn(HALL)
@@ -73,7 +72,6 @@ const watch = (
         below: bottom - foe.y,
       },
       bottom,
-      run,
     )
   }
 }
@@ -101,8 +99,7 @@ describe.each(kinds)("what is drawn of a %s", (kind) => {
             farthest[key] = Math.max(farthest[key] ?? 0, Math.round(far))
           }
           deepest = Math.max(deepest, bottom - FLOOR)
-          const isStriking: Mood = "strike"
-          if (mood !== isStriking) return
+          if (mood !== "strike") return
           strikes[attack] = Math.min(strikes[attack] ?? 999, -reach.ahead)
         },
         purse,
