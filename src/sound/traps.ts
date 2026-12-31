@@ -380,6 +380,63 @@ const VOICES: Readonly<Record<TrapName, TrapVoice>> = {
       bell(later(synth, 0.08), { pitch: 784, length: 0.6, loud: 0.24 })
     },
   },
+  hotoven: {
+    // Its latch lifts, its hinge complains, and behind it the fire draws air.
+    windup(synth) {
+      click(synth, { pitch: 294, loud: 0.42, length: 0.07 })
+      const slowly = { after: 0.1, attack: 0.6, length: 0.34 }
+      creak(synth, { from: 98, to: 247, loud: 0.42, ...slowly })
+      noise(synth, { from: 220, to: 700, q: 0.8, loud: 0.42, ...slowly })
+      for (const [i, after] of beats(6, 0.5, 1.4).entries()) {
+        flick(synth, { pitch: 900 + i * 90, loud: 0.26, after: 0.5 + after })
+      }
+    },
+    strike(synth) {
+      // A roar, and all that spits in it.
+      const roar = { attack: 0.05, hold: 0.45, length: 0.4 }
+      noise(synth, {
+        filter: "lowpass",
+        from: 900,
+        to: 340,
+        loud: 0.5,
+        ...roar,
+      })
+      tone(synth, { type: "triangle", from: 73, to: 58, loud: 0.34, ...roar })
+      for (const after of beats(8, 0.75)) {
+        flick(synth, { pitch: vary(1500, 0.3), loud: 0.2, after })
+      }
+    },
+    blow(synth) {
+      // Shut, with a clang that goes through all of the kitchen.
+      thump(synth, 82, 0.6, 0.18, 0.4)
+      bell(synth, { pitch: 233, length: 0.9, loud: 0.42, bent: 0.04 })
+      click(synth, { pitch: 520, loud: 0.3, after: 0.1, length: 0.05 })
+    },
+  },
+  lastword: {
+    // The screws turn, tooth by tooth, and a very large mouth draws breath.
+    windup(synth) {
+      for (const [i, after] of beats(11, 1.3, 1.5).entries()) {
+        knock(synth, { pitch: 165 + i * 11, loud: 0.3, after, length: 0.07 })
+      }
+      const inwards = { after: 0.5, attack: 1, length: 0.3 }
+      breath(synth, { from: 240, to: 1500, loud: 0.42, ...inwards })
+      tone(synth, { from: 73, to: 147, loud: 0.34, ...inwards })
+    },
+    strike(synth) {
+      // All of the word at once, and then what it says.
+      thump(synth, 44, 0.8, 0.3, 0.5)
+      thump(later(synth, 0.03), 87, 0.5, 0.16, 0.8)
+      const hush = { after: 0.06, attack: 0.05, hold: 0.16, length: 0.4 }
+      noise(synth, { from: 2300, to: 1500, q: 0.8, loud: 0.34, ...hush })
+    },
+    blow(synth) {
+      bar(synth, { pitch: vary(196, 0.03), length: 0.3, loud: 0.42 })
+      for (const after of beats(4, 0.2)) {
+        click(synth, { pitch: 420, loud: 0.24, after: 0.05 + after })
+      }
+    },
+  },
   yawn: {
     // A yawn of stone, so wide that one has to yawn along.
     windup(synth) {

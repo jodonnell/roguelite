@@ -88,6 +88,8 @@ import { highNoon } from "./highNoon"
 import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
+import { ovenDoor } from "./ovenDoor"
+import { quietPlease } from "./quietPlease"
 import { moveAlong } from "./moveAlong"
 import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
@@ -188,6 +190,8 @@ export const rooms = {
   spareRoom,
   guardRoom,
   weighHouse,
+  quietPlease,
+  ovenDoor,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

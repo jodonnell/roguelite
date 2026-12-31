@@ -97,6 +97,8 @@ const LEVELS: Readonly<Record<string, number>> = {
   "trap toaster": 0.73,
   "trap tolledfloor": 0.72,
   "trap tomes": 1.33,
+  "trap hotoven": 0.8,
+  "trap lastword": 0.78,
   "trap usher": 1.86,
   "trap yawn": 0.87,
   "treble chord": 1.23,

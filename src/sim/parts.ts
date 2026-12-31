@@ -45,6 +45,7 @@ export const parts: readonly Part[] = [
       "twoMinds",
       "goldenNook",
       "honeyCellar",
+      "ovenDoor",
       "jarPantry",
     ],
     foes: [
@@ -82,6 +83,7 @@ export const parts: readonly Part[] = [
       "lostSong",
       "paperVault",
       "guardedHoard",
+      "quietPlease",
     ],
     foes: [
       "overdue",
