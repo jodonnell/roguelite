@@ -31,7 +31,11 @@ She has four balls of yarn, shown behind her and at the health bar. Each foe or 
 - **Winding up:** she walks over the balls, or dashes past them. With none left, V calls them. After four and a half seconds they
   come by themselves.
 
-Her swing looks different now: three thrusts, level, high and low, and no cuts. What it hits is as before. Her running, jumping and
+- **With a weapon that she has found:** whatever it hits is sewn on, also from above (the steeple) and by one that was thrown (the
+  pretzel). The needle and the tug hit as hard as with her own rapier, so a light weapon doesn't weaken them. A thrown
+  weapon makes no riposte, as she isn't there.
+
+Her swing looks different now: three thrusts, level, high and low, and no cuts. What it hits is as before. A weapon that she finds keeps its own swings. Her running, jumping and
 dashing are untouched.
 
 ## What I chose
@@ -43,7 +47,7 @@ dashing are untouched.
 
 ## Balance
 
-The bot of `npm run balance` can't use her yarn. 20 runs each, with 600 gold spent:
+The bot of `npm run balance` can't use her yarn. This was measured before there were weapons to find. 20 runs each, with 600 gold spent:
 
 | hero                            | at the boss | rooms cleared | boss left |
 | ------------------------------- | ----------- | ------------- | --------- |
@@ -95,5 +99,9 @@ All have a plain sound now, by their force. For `claude/sound`, each `what` of h
 
 - `test/sim/heroes.test.ts`: the test of what hits from afar allows for the prick of her needle.
 - `test/draw/heroes.test.ts`: a wind-up may also draw the tip back toward the hero, as a thrust does.
-- The frame of all knacks comes from `claude/knack-bellguard`, merged and not changed.
+- The frame of all knacks comes from `claude/knack-bellguard`. I merged main with its weapons into it, and changed three things that the
+  other knacks will meet:
+  - `hitIn` tells what a blow is struck with, and there is a new kind, "throw", for a weapon on its way without the hero.
+  - A hero that takes another weapon gets a new figure, but keeps its knack and what is drawn of it (`src/draw/hero.ts`).
+  - The gauge stands under the health bar, which has become smaller (`GAUGE_PLACE`).
 - There is an empty branch `claude/grandmother-hero-mechanics-5k50k9`, which I didn't use.
