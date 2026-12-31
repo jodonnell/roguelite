@@ -114,10 +114,9 @@ const TOWER = [
   `#${".".repeat(26)}---.#`,
   `#${".".repeat(30)}#`,
   `#${".".repeat(26)}---.#`,
-  `#${".".repeat(30)}#`,
   `#...@.....c${".".repeat(20)}#`,
   "#".repeat(32),
-  ...Array<string>(10).fill("#".repeat(32)),
+  ...Array<string>(11).fill("#".repeat(32)),
 ].join("\n")
 
 describe("in a room that is higher than the screen", () => {
