@@ -1,7 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { ARM_HALF, GLOVE_HIGH, tipsOf } from "@/src/sim/traps/usher"
 import { farOf, middleOf } from "@/src/sim/traps/trap"
-import { along, line, ring, spot, wash } from "../glass/brush"
+import { along, line, ring, spot, type Stroke } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box as rect } from "../glass/shapes"
@@ -20,83 +20,76 @@ const COAT = "#3c3a78"
 const COAT_LIGHT = "#8a8ae0"
 const GOLD = "#e8a834"
 
-const FINGERS = [-52, -6, 40, 82]
-const FOLDS = [-29, 17, 62]
-/** One finger, from the knuckle down to its tip. */
-const finger = (x: number, i: number) => {
-  const half = i === 3 ? 18 : 21
-  const tip = [-6, 0, -1, -14][i]
-  return [
-    x - half + 1,
-    -38,
-    x - half,
-    tip - 16,
-    x - half * 0.5,
-    tip,
-    x + half * 0.5,
-    tip,
-    x + half,
-    tip - 16,
-    x + half - 1,
-    -38,
+/** Each finger: where it comes out of the palm, its tip, and half its width. */
+const FINGERS = [
+  [-40, -58, -64, -4, 14],
+  [-13, -54, -20, 0, 15],
+  [17, -54, 28, 0, 15],
+  [44, -58, 76, -6, 14],
+] as const
+const THUMB = [-40, -72, -96, -34, 14] as const
+const FOLDS = [-26, 2, 30]
+const paintedLinen = (round: number, strokes: readonly Stroke[]) => ({
+  deep: LINEN_DEEP,
+  high: "#fffbe8",
+  round,
+  depth: 0.7,
+  strokes: [...strokes],
+})
+/** One finger of a glove, which gets a little wider up to its round tip. */
+const finger = ([x, y, tipX, tipY, half]: readonly number[]) => {
+  const long = Math.hypot(tipX - x, tipY - y)
+  const [alongX, alongY] = [(tipX - x) / long, (tipY - y) / long]
+  /** So far along it, and so far to its side. */
+  const at = (far: number, aside: number) => [
+    x + alongX * far - alongY * aside,
+    y + alongY * far + alongX * aside,
   ]
+  const crease = (far: number, strength: number) =>
+    line(
+      [at(far, -half * 0.6), at(far + 3, 0), at(far, half * 0.6)].flat(),
+      3,
+      { strength },
+    )
+  return {
+    points: [
+      at(-8, half - 3),
+      at(long - 15, half),
+      at(long - 5, half * 0.8),
+      at(long, half * 0.3),
+      at(long, -half * 0.3),
+      at(long - 5, -half * 0.8),
+      at(long - 15, -half),
+      at(-8, 3 - half),
+    ].flat(),
+    colors: [LINEN],
+    light: 1,
+    outer: 6,
+    painted: paintedLinen(12, [
+      crease(long * 0.42, 0.55),
+      crease(long * 0.7, 0.4),
+    ]),
+  }
 }
-/** The back of a hand whose fingers hang down. Three seams are sewn on it. */
+/** The back of a hand with its fingers spread, as if to stop somebody. */
 const glove: Glass = [
-  {
-    // The thumb, which stands off
-    points: [
-      -50, -62, -78, -50, -98, -30, -106, -12, -96, -4, -80, -10, -62, -26, -46,
-      -34,
-    ],
-    colors: [LINEN],
-    light: 0.95,
-    outer: 6,
-    painted: {
-      deep: LINEN_DEEP,
-      high: "#fffbe8",
-      round: 14,
-      strokes: [line([-98, -18, -88, -14, -78, -20], 3, { strength: 0.5 })],
-    },
-  },
-  ...FINGERS.map((x, i) => ({
-    points: finger(x, i),
-    colors: [LINEN],
-    light: 1,
-    outer: 6,
-    painted: {
-      deep: LINEN_DEEP,
-      high: "#fffbe8",
-      round: 13,
-      depth: 0.7,
-      strokes: [
-        line([x - 12, -24, x, -21, x + 12, -24], 3, { strength: 0.5 }),
-        line([x - 9, -12, x, -10, x + 9, -12], 2.4, { strength: 0.35 }),
-      ],
-    },
-  })),
+  finger(THUMB),
+  ...FINGERS.map(finger),
   {
     points: [
-      -78, -46, -70, -70, -42, -88, 0, -92, 48, -89, 84, -76, 101, -52, 100,
-      -34, 84, -31, 62, -36, 40, -31, 17, -36, -6, -31, -29, -36, -52, -31, -72,
-      -34,
+      -54, -56, -56, -70, -46, -86, -26, -92, 34, -92, 52, -86, 60, -70, 56,
+      -56, 44, -49, 30, -47, 16, -43, 2, -47, -13, -43, -27, -47, -40, -50,
     ],
     colors: [LINEN],
     light: 1,
     outer: 6,
-    painted: {
-      deep: LINEN_DEEP,
-      high: "#fffbe8",
-      round: 20,
-      depth: 0.7,
-      hatch: 0.1,
-      strokes: [
-        ...FOLDS.map((x) =>
-          line([x * 0.9, -80, x * 0.96, -62, x, -44], 6, { strength: 0.75 }),
-        ),
-        wash([-60, -46, 0, -42, 84, -46], 6, 0.3),
-      ],
-    },
+    painted: paintedLinen(20, [
+      ...FOLDS.map((x) =>
+        line([x * 0.8, -80, x * 0.95, -68, x * 1.1, -56], 5, {
+          strength: 0.75,
+        }),
+      ),
+    ]),
   },
 ]
 
