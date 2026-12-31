@@ -14,6 +14,7 @@ import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
+import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { dinnerGong } from "./dinnerGong"
 import { flatIron } from "./flatIron"
@@ -150,6 +151,7 @@ const everything = () =>
     ham: dangler,
     drum,
     flatIron,
+    greatScales,
     hatStack,
     honeyPlug,
     inkNib,

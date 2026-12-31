@@ -1,0 +1,279 @@
+import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
+import { hundredwight, WAKE_STEPS } from "@/src/sim/foes/hundredwight"
+import { ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
+import {
+  flip,
+  heftOf,
+  himIn,
+  ouncesIn,
+  panX,
+  panY,
+  scalesIn,
+  sideOf,
+  TRAVEL,
+} from "@/src/sim/foes/hundredwightHeft"
+import { CELL } from "@/src/sim/grid"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import { hurtFoe } from "@/src/sim/hurt"
+import { rooms } from "@/src/sim/rooms"
+import type { Run } from "@/src/sim/state"
+import { play, playUntil } from "../play"
+import {
+  atHim,
+  begin,
+  facingHim,
+  freeSide,
+  him,
+  holdOver,
+  plungeInto,
+  scalesOf,
+  told,
+  wait,
+} from "./weighing"
+
+const NAMES = Object.keys(heroes) as HeroName[]
+const isUp = (run: Run) => heftOf(him(run)).isUp
+const isOver = (run: Run) => him(run).attack === "over"
+const isDown = (run: Run) => !isUp(run)
+/** About as far as a jump from the perch gets above the pan that hangs high. */
+const HIGH = 4 * CELL
+
+/** The highest that he gets from now on. */
+const highest = (run: Run) => {
+  let top = him(run).y
+  play(run, {}, 200, () => {
+    top = Math.min(top, him(run).y)
+    return isDown(run)
+  })
+  return top
+}
+
+describe("the Hundredwight", () => {
+  it("sits in the scales of a hall of his own, far from the door", () => {
+    const run = atHim()
+    play(run, {}, 2)
+    expect(rooms.weighHouse.kind).toBe("boss")
+    expect(sideOf(him(run).x)).not.toBe(sideOf(run.hero.x))
+    expect(him(run).y).toBe(scalesIn(run)?.homeY)
+  })
+
+  it("only looks on at first, and nothing harms the hero or him", () => {
+    const run = atHim()
+    for (let i = 0; i < WAKE_STEPS - 5; i += 1) {
+      play(run, {}, 1)
+      hurtFoe(run, him(run), 50, 1)
+      expect(him(run).mood).toBe("idle")
+    }
+    expect(him(run).health).toBe(hundredwight.health)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("gets up at once for somebody who doesn't wait", () => {
+    const run = atHim()
+    const way = run.hero.x > him(run).x ? "left" : "right"
+    playUntil(run, () => him(run).attack === "ready", { [way]: true }, 60)
+  })
+
+  it("is iron while he is on his feet", () => {
+    const run = facingHim()
+    const { health } = him(run)
+    hurtFoe(run, him(run), 100, 1, { kind: "swing" })
+    expect(health - him(run).health).toBeLessThan(25)
+  })
+
+  it.each(NAMES)("is thrown on his back by the plunge of a %s", (hero) => {
+    const run = facingHim(0, hero)
+    plungeInto(run, freeSide(run), HIGH)
+    expect(isUp(run)).toBe(true)
+    playUntil(run, isOver)
+    const { health } = him(run)
+    hurtFoe(run, him(run), 20, 1, { kind: "swing" })
+    expect(health - him(run).health).toBeGreaterThanOrEqual(20)
+  })
+
+  it("flies the higher the farther the hero has fallen", () => {
+    const [low, high] = [2 * CELL, 5 * CELL].map((height) => {
+      const run = facingHim(1)
+      plungeInto(run, freeSide(run), height)
+      return highest(run)
+    })
+    expect(high).toBeLessThan(low)
+  })
+
+  it("is hurt by his own weight, as nobody else is there", () => {
+    const run = facingHim()
+    const { health } = him(run)
+    plungeInto(run, freeSide(run), HIGH)
+    playUntil(run, isOver)
+    expect(him(run).health).toBeLessThan(health)
+  })
+
+  it.each(Object.keys(ATTACKS))("can be kept from his %s", (attack) => {
+    const run = facingHim(2)
+    begin(run, attack)
+    const events = plungeInto(run, freeSide(run), HIGH)
+    expect(him(run).attack).toBe("thrown")
+    expect(told(events)).toContain("thrown")
+  })
+
+  it("holds on to the chains while he isn't up to anything", () => {
+    const run = facingHim()
+    him(run).attack = "ready"
+    him(run).mood = "idle"
+    him(run).moodSteps = -10_000
+    const events = plungeInto(run, freeSide(run), HIGH)
+    expect(told(events)).toContain("holds on")
+    playUntil(run, isDown)
+    expect(isOver(run)).toBe(false)
+  })
+
+  it("flies as he flies, whatever hits him", () => {
+    const [plain, hit] = [false, true].map((isHit) => {
+      const run = facingHim()
+      plungeInto(run, freeSide(run), HIGH)
+      play(run, {}, 5)
+      if (isHit) hurtFoe(run, him(run), 1, 1)
+      return highest(run)
+    })
+    expect(hit).toBe(plain)
+  })
+
+  it("throws up who stands in the other pan as he comes down, unharmed", () => {
+    const run = facingHim()
+    const side = freeSide(run)
+    begin(run, "heave")
+    holdOver(run, side, 10)
+    const { homeY } = scalesOf(run)
+    let top = homeY
+    run.shots = []
+    play(run, {}, 160, () => {
+      top = Math.min(top, run.hero.y)
+      return false
+    })
+    // Higher than a jump from where the pan hangs.
+    const jump = run.stats.jumpSpeed ** 2 / 2
+    expect(top).toBeLessThan(homeY - 2 * TRAVEL - jump)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("is met by his own pan if the other is struck right before he lands", () => {
+    const run = facingHim(1)
+    const side = freeSide(run)
+    begin(run, "heave")
+    playUntil(run, () => isUp(run) && him(run).vy > 0)
+    // So that they come down one right after the other.
+    const events = [
+      ...plungeInto(run, side, 2 * CELL),
+      ...play(run, {}, 12, isOver),
+    ]
+    expect(told(events)).toContain("met")
+    expect(isUp(run)).toBe(true)
+  })
+
+  it("sends a wave each way, which can be jumped", () => {
+    const run = facingHim()
+    const side = freeSide(run)
+    begin(run, "heave")
+    playUntil(run, () => run.shots.length > 0)
+    const scales = scalesOf(run)
+    expect(panY(scales, flip(side))).toBeGreaterThan(scales.homeY - CELL / 4)
+    expect(run.shots.map(({ vx }) => Math.sign(vx)).sort()).toEqual([-1, 1])
+    wait(run)
+    const { hero } = run
+    Object.assign(hero, { x: panX(undefined, side), y: 17 * CELL })
+    const wave = run.shots.find(({ vx }) => vx * side > 0)
+    const isNear = () => !!wave && Math.abs(wave.x - hero.x) < 2.5 * CELL
+    play(run, {}, 200, isNear)
+    play(run, { jump: true }, 60)
+    expect(hero.health).toBe(run.stats.health)
+  })
+
+  it("swings his ring at who is near, and not at who is on the perch", () => {
+    const [near, perched] = [16 * CELL, 13 * CELL].map((y) => {
+      const run = facingHim()
+      const foe = begin(run, "whirl")
+      Object.assign(run.hero, { x: (foe.x + 16 * CELL) / 2 + 60, y })
+      if (y < 16 * CELL) run.hero.x = 16 * CELL
+      play(run, {}, 80, () => foe.mood === "rest")
+      return run.hero.health < run.stats.health
+    })
+    expect([near, perched]).toEqual([true, false])
+  })
+
+  it("throws little ones, and those that lie in a pan make it heavier", () => {
+    const [without, withThem] = [false, true].map((hasThem) => {
+      const run = facingHim(1)
+      const side = freeSide(run)
+      if (hasThem) {
+        run.hero.safeSteps = 300
+        holdOver(run, side, 0)
+        begin(run, "ounces", 3)
+        playUntil(run, () => ouncesIn(run, side).length > 1)
+        wait(run)
+      }
+      plungeInto(run, side, 3 * CELL)
+      return highest(run)
+    })
+    expect(withThem).toBeLessThan(without)
+  })
+
+  it("leaps over into the other pan, and throws up the one that he leaves", () => {
+    const run = facingHim(1)
+    const side = freeSide(run)
+    const foe = begin(run, "leap")
+    playUntil(run, () => foe.mood === "rest")
+    play(run, {}, 12)
+    expect(heftOf(foe).side).toBe(side)
+    expect(panY(scalesOf(run), side)).toBeGreaterThan(
+      panY(scalesOf(run), freeSide(run)),
+    )
+  })
+
+  it("hangs on the hook of the moon, open, and then falls on who is below", () => {
+    const run = facingHim(2)
+    const foe = begin(run, "hang")
+    playUntil(run, () => told(run.events).includes("catches"))
+    const { health } = foe
+    hurtFoe(run, foe, 10, 1, { kind: "swing" })
+    expect(health - foe.health).toBe(10)
+    run.hero.safeSteps = 0
+    holdOver(run, heftOf(foe).side, 0)
+    const more = play(run, {}, 200, () => foe.mood === "rest")
+    expect(told(more)).toContain("slips")
+    expect(run.hero.health).toBeLessThan(run.stats.health)
+  })
+
+  it("harms only as he falls, or by his ring", () => {
+    const run = facingHim()
+    const foe = him(run)
+    Object.assign(run.hero, { x: foe.x, y: foe.y })
+    play(run, {}, 5)
+    expect(overlaps(boxOf(run.hero), boxOf(foe))).toBe(true)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("cracks twice, and all that he threw is gone", () => {
+    const run = facingHim()
+    const foe = him(run)
+    foe.attack = "ready"
+    foe.mood = "idle"
+    for (const cracks of [1, 2]) {
+      foe.health = hundredwight.health * (cracks === 1 ? 0.6 : 0.3)
+      const events = play(run, {}, 5, () => foe.cracks === cracks)
+      expect(foe.cracks).toBe(cracks)
+      expect(events.some(({ type }) => type === "crack")).toBe(true)
+      expect(run.shots).toEqual([])
+      expect(foe.safeSteps).toBeGreaterThan(0)
+    }
+  })
+
+  it("is beaten for good", () => {
+    const run = facingHim(2)
+    him(run).health = 1
+    plungeInto(run, freeSide(run), HIGH)
+    playUntil(run, () => run.ending !== null)
+    expect(run.ending).toBe("won")
+    expect(himIn(run)).toBeUndefined()
+  })
+})

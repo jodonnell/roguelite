@@ -54,6 +54,7 @@ import { tooManyDoors } from "./tooManyDoors"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
+import { weighHouse } from "./weighHouse"
 import { wickWalk } from "./wickWalk"
 import { cloakroom } from "./cloakroom"
 import { longWelcome } from "./longWelcome"
@@ -148,6 +149,7 @@ export const rooms = {
   bandRoom,
   spareRoom,
   guardRoom,
+  weighHouse,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms
