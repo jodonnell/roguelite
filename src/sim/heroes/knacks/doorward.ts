@@ -89,15 +89,11 @@ const lentOf = (stats: Stats): Lent => {
 }
 
 /** What he is without the door. How he strikes stays as it is. */
-const lend = ({
-  stats,
-  weapon,
-  gear: { worn },
-}: Run): Pick<Door, "before" | "since" | "weapon" | "worn"> => {
+const lend = ({ stats }: Run): Pick<Door, "before" | "since" | "stats"> => {
   const before = lentOf(stats)
   const since = withoutDoor(stats)
   Object.assign(stats, since)
-  return { before, since, weapon, worn }
+  return { before, since, stats }
 }
 
 const setDown = (state: DoorwardKnack, run: Run) => {
@@ -113,8 +109,7 @@ const setDown = (state: DoorwardKnack, run: Run) => {
 
 /** Gives him the door back, and whatever else he has gained since stays his. */
 /** With another weapon or another piece on, he has other stats already. */
-const isAsBefore = (door: Door, { weapon, gear }: Run) =>
-  door.weapon === weapon && door.worn === gear.worn
+const isAsBefore = (door: Door, { stats }: Run) => door.stats === stats
 
 const takeDoor = (state: DoorwardKnack, run: Run) => {
   const { door } = state
