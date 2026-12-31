@@ -1,5 +1,6 @@
 import type { Body } from "./body"
 import { colorRoom } from "./color"
+import { leaveSpells } from "./conjure"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { moveCraft } from "./craft"
 import { tellKnack } from "./knack"
@@ -72,7 +73,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   }
   run.shots = []
   resetTraps(run.rooms[room])
-  run.conjured = []
+  leaveSpells(run)
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true
