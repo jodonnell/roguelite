@@ -56,13 +56,15 @@ export const pieces = {
     ways: [
       {
         legs: [
-          leg(0.5, 73, 2.4),
+          // Many see the title only for a moment: the violin comes right away.
+          leg(24.5, 73, 2.6),
           leg(74, 131, 1.8),
           leg(134, 166, 1.1),
           HALF_MINUTE,
           leg(226, 264, 0.8),
           leg(264, 304, 2),
           HALF_MINUTE,
+          leg(0.5, 24.5, 2.6),
         ],
         again: 0,
       },
