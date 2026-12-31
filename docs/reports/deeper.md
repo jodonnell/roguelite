@@ -42,9 +42,10 @@ out from the date, so nothing goes online. Only the first try of a day pays, and
 ## The numbers
 
 `npm run balance candles` plays decent families that always light all they may, and wear and make what they find. In four of them,
-the first win came with heir 1 to 4, and all ten candles were beaten by heir 18 to 27, with nearly every upgrade bought. With the
-tenth, they lost 12 of 16 tries. With an even 10% for each candle they had won with all ten by heir 13 to 17: since the gear came,
-the rules alone aren't hard enough for who has everything. Four families are few, so take this as a rough curve.
+the first win came with heir 1 or 2, and all ten candles were beaten by heir 17 to 23, with nearly every upgrade bought. They lost
+15 of 19 tries with nine candles, and 5 of 9 with ten. With an even 10% for each candle they had won with all ten by heir 13 to 17
+(measured one merge earlier): since the gear came, the rules alone aren't hard enough for who has everything. Four families are few,
+so take this as a rough curve.
 
 ## What I chose
 
