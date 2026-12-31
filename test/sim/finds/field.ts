@@ -1,7 +1,7 @@
 import type { FoeName } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FindName } from "@/src/sim/finds"
-import { giveFind } from "@/src/sim/finds/stepFinds"
+import { giveFind } from "@/src/sim/finds/bag"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -29,6 +29,8 @@ export const fieldWith = (
   stats: Partial<Stats> = {},
 ): Run => {
   const run = runIn(FIELD, { stats })
+  // Nobody comes by who is not asked for.
+  run.finds.seller = null
   // Foes only stand there to be hit, unless a test says otherwise.
   run.hero.safeSteps = Infinity
   for (const find of finds) giveFind(run, find)

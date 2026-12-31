@@ -58,6 +58,46 @@ export type Thing = {
   struck: number[]
 }
 
+/** What a chest or a boss had in it: finds, to choose one from. */
+export type Bundle = {
+  room: number
+  /** The middle of its foot. */
+  x: number
+  y: number
+  /** For how many steps it has been seen. */
+  age: number
+}
+
+/** Somebody who sells finds. */
+export type Seller = {
+  room: number
+  x: number
+  y: number
+  /** What she has, once somebody has asked. */
+  stock: FindName[]
+  sold: number
+  /** For how many steps her umbrella has been open. */
+  openSteps: number
+}
+
+/** The cards that are looked at now. */
+export type Offer = {
+  cards: FindName[]
+  /** One of the cards, or as many as there are for what is below them. */
+  chosen: number
+  /** How many may still be taken. */
+  picks: number
+  /** The bundle that they come from, unless they are for sale. */
+  bundle: Bundle | null
+  isShop: boolean
+  /** What there is instead of a card. */
+  gold: number
+  /** How often one was too dear. */
+  refusals: number
+  /** For how many steps they have been seen like this. */
+  steps: number
+}
+
 /** All that a run's finds have to remember. */
 export type Finds = {
   /** The bag, in the order in which they were found. */
@@ -69,4 +109,11 @@ export type Finds = {
   /** What is in the room of this number. */
   things: Thing[]
   at: number
+  /** The rooms whose bundle has come out of its chest. */
+  opened: number[]
+  bundles: Bundle[]
+  seller: Seller | null
+  offer: Offer | null
+  /** Whether up was held in the last step. */
+  wasUp: boolean
 }

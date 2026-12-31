@@ -23,6 +23,14 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
+          /** A bundle of finds comes out of a chest. */
+          | "bundle"
+          /** Its cards are shown, or those of the seller. */
+          | "cards"
+          | "browse"
+          | "tooDear"
+          /** The seller opens her umbrella. */
+          | "umbrella"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
@@ -39,6 +47,8 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /** A card was taken. */
+    | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
   )

@@ -5,6 +5,7 @@ import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
 import type { Find } from "./find"
 import { gandersCough } from "./gandersCough"
+import { greedyWishbone } from "./greedyWishbone"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -27,6 +28,7 @@ const finds = {
   duchessCushion,
   eggshellCrown,
   gandersCough,
+  greedyWishbone,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -43,5 +45,7 @@ const finds = {
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds
+
+export const findNames = Object.keys(finds) as FindName[]
 
 export const findOf = (name: FindName): Find => finds[name]

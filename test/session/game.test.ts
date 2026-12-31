@@ -98,6 +98,23 @@ describe("the way through the game", () => {
     expect(seen.size).toBe(9)
   })
 
+  it("takes a card with the key for a yes", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.finds.offer = {
+      cards: ["lateClock"],
+      chosen: 0,
+      picks: 1,
+      bundle: null,
+      isShop: false,
+      gold: 1,
+      refusals: 0,
+      steps: 0,
+    }
+    press(game, "confirm")
+    expect(run.finds.has).toEqual(["lateClock"])
+  })
+
   it("stands still while it is paused", () => {
     const game = newGame()
     const run = toRun(game)

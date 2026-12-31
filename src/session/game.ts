@@ -119,7 +119,13 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const { run } = screen
         if (isPressed("pause")) screen.isPaused = !screen.isPaused
         if (screen.isPaused) break
-        stepRun(run, buttons)
+        // On cards, the key for a yes is good as well.
+        stepRun(
+          run,
+          run.finds.offer && buttons.confirm
+            ? { ...buttons, jump: true }
+            : buttons,
+        )
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break

@@ -1,7 +1,8 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
-import type { Finds } from "./find"
-import { type FindName, findOf } from "./index"
+import { keepChanged } from "./bag"
+import { findOf } from "./index"
+import { stepOffers } from "./offers"
 
 /**
  * What finds do is heard by other finds, which may do something in turn. Of a step
@@ -10,37 +11,6 @@ import { type FindName, findOf } from "./index"
 const MOST_HEARD = 120
 /** What a find hits doesn't hold everything still for longer than this. */
 const MOST_FREEZE = 4
-
-export const createFinds = (at: number): Finds => ({
-  has: [],
-  changed: null,
-  tallies: {},
-  things: [],
-  at,
-})
-
-/** Lets a find change the stats, and the hero have what they give at once. */
-const changeBy = ({ hero, stats }: Run, name: FindName) => {
-  const { change } = findOf(name)
-  change?.(stats)
-  hero.health = Math.min(hero.health, stats.health)
-  hero.dashes = Math.max(hero.dashes, stats.dashes)
-}
-
-/** Puts a find into the bag. Nobody has the same one twice. */
-export const giveFind = (run: Run, name: FindName) => {
-  if (run.finds.has.includes(name)) return
-  keepChanged(run)
-  run.finds.has.push(name)
-  changeBy(run, name)
-}
-
-/** If somebody has given the run other stats, the finds change those as well. */
-const keepChanged = (run: Run) => {
-  if (run.finds.changed === run.stats) return
-  run.finds.changed = run.stats
-  for (const name of run.finds.has) changeBy(run, name)
-}
 
 type Hear = (run: Run, event: GameEvent, isOwn: boolean) => void
 
@@ -88,5 +58,6 @@ export const stepFinds = (run: Run) => {
     hear(run, run.events[i], i < own)
   }
   if (run.ending) run.finds.things = []
+  stepOffers(run)
   run.freeze = Math.max(freeze, Math.min(run.freeze, MOST_FREEZE))
 }

@@ -1,5 +1,6 @@
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -96,6 +97,17 @@ export const putThing = (run: Run, thing: NewThing) => {
     age: 0,
     struck: [],
   })
+}
+
+/** The floor under a place, or null if there is none to put something on. */
+export const floorUnder = (grid: Grid, x: number, y: number): number | null => {
+  const column = Math.floor(x / CELL)
+  for (let row = Math.floor(y / CELL); row < grid.length; row += 1) {
+    const cell = cellAt(grid, column, row)
+    if (cell === "spikes") return null
+    if (cell !== "empty") return row * CELL
+  }
+  return null
 }
 
 /** Shows that a find does something here, as far as this. */

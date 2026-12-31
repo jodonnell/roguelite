@@ -2,7 +2,10 @@ import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
-import { createFinds, holdFinds, stepFinds } from "./finds/stepFinds"
+import { createFinds } from "./finds/bag"
+import { chooseCard } from "./finds/offers"
+import { placeSeller } from "./finds/seller"
+import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
@@ -61,6 +64,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     endingSteps: 0,
     events: [],
   }
+  placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -73,9 +77,13 @@ export const stepRun = (run: Run, input: Input) => {
   const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
-  if (run.freeze > 0) {
-    run.freeze -= 1
-    readInput(hero, held)
+  const { offer } = run.finds
+  if (offer || run.freeze > 0) {
+    if (offer) chooseCard(run, offer, held)
+    else {
+      run.freeze -= 1
+      readInput(hero, held)
+    }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
     holdFinds(run)
     return
