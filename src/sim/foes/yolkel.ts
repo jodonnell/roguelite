@@ -73,7 +73,7 @@ const fly = (foe: Foe, { hero }: Run) => {
  */
 export const yolkel: FoeKind = {
   name: "Yolkel",
-  mark: "n",
+  mark: "Y",
   width: 62,
   height: 96,
   health: 34,

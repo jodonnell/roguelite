@@ -147,7 +147,7 @@ const inhale = (foe: Foe, run: Run): boolean => {
  */
 export const inglecrook: FoeKind = {
   name: "Inglecrook",
-  mark: "a",
+  mark: "I",
   width: 84,
   height: 118,
   health: 44,
