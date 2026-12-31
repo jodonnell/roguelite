@@ -59,6 +59,18 @@ describe("the tapewyrm", () => {
     playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
   })
 
+  it("gets over a step that its tape goes over", () => {
+    const run = runIn(ROOM.replace("#.......@....", "#..@.....#..."))
+    run.hero.safeSteps = 1e6
+    const wyrm = wyrmOf(run)
+    // Its middle is just over the block.
+    const y = FLOOR - CELL + wyrm.height / 2 - 6
+    Object.assign(wyrm, { y, aimX: CELL, facing: -1, attack: "reel" })
+    Object.assign(wyrm, { mood: "strike", moodSteps: 0 })
+    playUntil(run, () => wyrm.mood === "rest", {}, 90)
+    expect(wyrm.x).toBeLessThan(3 * CELL)
+  })
+
   it("doesn't measure a block that is between it and the hero", () => {
     const run = runIn(ROOM.replace("#.......@....", "#.......@.#.."))
     play(run, {}, 200)

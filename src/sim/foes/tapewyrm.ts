@@ -19,15 +19,16 @@ const SAME_HEIGHT = 44
 const IDLE_STEPS = 40
 const WINDUP_STEPS = 44
 /** All of its tape. */
-export const LONGEST = 17 * CELL
-const TAPE_SPEED = 38
+export const LONGEST = 20 * CELL
+const TAPE_SPEED = 44
 const TAPE_HEIGHT = 28
 /** The tape stays out for so long once it is all out. */
 const OUT_STEPS = 6
 /** The tape hums, and then it comes along it. */
 const TAUT_STEPS = 30
 const REEL_SPEED = 17
-const REEL_STEPS = 60
+const REEL_STEPS = 76
+const STEP_UP = 14
 const REST_STEPS = 62
 const BACK_SPEED = 24
 const SNAPPED_STEPS = 125
@@ -192,12 +193,20 @@ export const tapewyrm: FoeKind = {
         break
       }
       case "strike": {
+        const wasOnStep = foe.vy < 0
         foe.vy = 0
         foe.vx = 0
         const left = Math.abs(foe.aimX - foe.x)
         if (foe.attack === "reel") {
           const isThere = left < foe.width / 2 + HOLDS_WITHIN
-          if (isThere || foe.hitWall || foe.moodSteps > REEL_STEPS) {
+          // Where its tape went it can go too, if it pulls in its feet.
+          const ahead = foe.x + foe.facing * (foe.width / 2 + REEL_SPEED)
+          const isStep =
+            isStoneAt(grid, ahead, foe.y - 1) &&
+            !isStoneAt(grid, ahead, middleOf(foe))
+          if (isStep && !isThere) foe.vy = -STEP_UP
+          const isStopped = foe.hitWall && !isStep && !wasOnStep
+          if (isThere || isStopped || foe.moodSteps > REEL_STEPS) {
             setMood(foe, "rest")
           } else foe.vx = foe.facing * REEL_SPEED
           break
