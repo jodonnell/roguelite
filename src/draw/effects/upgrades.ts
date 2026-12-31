@@ -1,11 +1,170 @@
 import { mustBeSeen } from "../sparks/place"
-import { AIR, GOLD, PAPER, SHOT_COLORS, middleOf } from "./look"
-import type { Shows } from "./show"
+import {
+  AIR,
+  GOLD,
+  PAPER,
+  SHOT_COLORS,
+  STONE,
+  bladeLightOf,
+  middleOf,
+  wayTo,
+} from "./look"
+import type { Shows, Tools } from "./show"
+import type { GameEvent } from "@/src/sim/events"
+import type { UpgradeName } from "@/src/sim/upgrades"
+import type { Run } from "@/src/sim/state"
 
 const SHELL = ["#fff6e0", "#ffe9c0", "#c8e0ff"]
 
+const HONEY = ["#ffb01e", "#ffe08a", "#f59a16"]
+const PORRIDGE = ["#fff0d0", "#ffd9a0", "#ffffff"]
+const THORNS = ["#6ad86a", "#c8f05a", "#ff9ab0"]
+const DOUGH = ["#ffe2b0", "#e8b46a", "#fff6e0"]
+
+type Trick = (
+  event: GameEvent & { type: "upgrade" },
+  tools: Tools,
+  run: Run,
+) => void
+
+/** How each of their tricks is shown, by the word that the rules have for it. */
+const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
+  porridge: {
+    skin(event, { burst, crack, say }, run) {
+      // The skin on it breaks, and what is under it isn't hurt as much.
+      crack(event, { reach: 90, colors: PORRIDGE, count: 8 })
+      burst(event, { count: 8, colors: PORRIDGE, speed: 7, size: 24 })
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 110 }
+      say("plop!", at, { color: PORRIDGE[1], busy })
+    },
+    scald(event, { burst, ring, glow }) {
+      ring(event, event.reach, PORRIDGE, 20)
+      glow(event, event.reach, PORRIDGE[1], 14)
+      burst(event, {
+        count: 20,
+        colors: PORRIDGE,
+        vy: -6,
+        speed: 13,
+        size: 28,
+        inFront: 5,
+      })
+    },
+    stand(event, { ring, glow, beams, say, shakeBy }, run) {
+      for (const reach of [110, 190]) ring(event, reach, PAPER, 26)
+      glow(event, 300, PORRIDGE[1], 26)
+      beams(event, 260, PAPER, 28)
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 130 }
+      say("not yet!", at, { color: PAPER[0], size: 0.8, busy })
+      shakeBy(12)
+    },
+  },
+  whetstone: {
+    keen(event, { crack, glint, glow }, run) {
+      const way = wayTo(run.hero.facing)
+      crack(event, { way, reach: 120, colors: PAPER, count: 6 })
+      glow(event, 120, GOLD[1], 9)
+      glint(event, 1.7, "#ffffff")
+    },
+  },
+  deepPurse: {
+    pays(event, { burst, ring, say }, run) {
+      ring(event, 130, GOLD, 22)
+      burst(event, { count: 12, colors: GOLD, vy: -9, speed: 8, size: 20 })
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 100 }
+      say("paid!", at, { color: GOLD[0], busy })
+    },
+  },
+  nimbleWrists: {
+    dashCut({ x, y }, { burst, glint }, run) {
+      const { facing, height } = run.hero
+      const at = { x: x + facing * 40, y: y - height * 0.6 }
+      glint(at, 1.3, "#ffb0cc")
+      const colors = ["#ff6a9a", "#ffd45a", "#8ff0d0"]
+      burst(at, { count: 6, colors, vx: facing * 9, speed: 4, size: 26 })
+    },
+    round(event, { ring }, run) {
+      ring(event, event.reach, bladeLightOf(run), 11)
+    },
+  },
+  honeyThimble: {
+    stick(event, { burst }) {
+      burst(event, { count: 6, colors: HONEY, speed: 4, size: 18 })
+    },
+    pot(event, { burst, ring, glow, say, shakeBy }, run) {
+      ring(event, event.reach, HONEY, 26)
+      glow(event, event.reach * 0.7, HONEY[0], 18)
+      burst(event, {
+        count: 26,
+        colors: HONEY,
+        vy: -5,
+        speed: 15,
+        size: 28,
+        inFront: 6,
+      })
+      const busy = mustBeSeen(run)
+      const at = { x: event.x, y: event.y - 110 }
+      say("splat!", at, { color: HONEY[1], busy })
+      shakeBy(8)
+    },
+  },
+  cloudBoots: {
+    kick({ x, y, reach }, { crack, dust, ring }) {
+      const colors = [...AIR, "#d8f0ff"]
+      crack({ x, y }, { way: Math.PI / 2, reach, colors, count: 7 })
+      ring({ x, y: y + reach / 2 }, 60, colors, 14)
+      dust({ x, y }, { count: 5, speed: 5, vy: 6 })
+    },
+  },
+  heavyHeels: {
+    heave({ x, y, reach }, { burst, ring, shakeBy }) {
+      ring({ x, y }, reach, STONE, 20)
+      for (const side of [-0.6, 0, 0.6]) {
+        const at = { x: x + side * reach, y: y - 8 }
+        burst(at, { count: 6, colors: STONE, vy: -15, speed: 4, size: 28 })
+      }
+      shakeBy(16)
+    },
+  },
+  brambleGarters: {
+    thorns(event, { burst, crack }) {
+      crack(event, { reach: event.reach, colors: THORNS, count: 9, life: 30 })
+      burst(event, { count: 6, colors: THORNS, speed: 4, size: 18 })
+    },
+  },
+  spareEgg: {
+    shell(event, { burst, ring, shakeBy }) {
+      ring(event, event.reach, SHELL, 22)
+      burst(event, {
+        count: 24,
+        colors: SHELL,
+        speed: 20,
+        size: 38,
+        gravity: 0.2,
+        headStart: 2,
+        inFront: 6,
+      })
+      shakeBy(14)
+    },
+  },
+  sourdoughSpine: {
+    rises(event, { burst, ring }) {
+      // It rises: rings that go up, one over the other.
+      for (const [i, reach] of [90, 66, 44].entries()) {
+        ring({ x: event.x, y: event.y - i * 26 }, reach, DOUGH, 18 + i * 5)
+      }
+      burst(event, { count: 8, colors: DOUGH, vy: -8, speed: 5, size: 22 })
+    },
+  },
+}
+
 /** What upgrades do. */
 export const upgrades = {
+  upgrade(event, tools, run) {
+    tricks[event.upgrade]?.[event.what]?.(event, tools, run)
+  },
   stray(event, { ring, glint }) {
     // The lid jumps.
     ring(event, 44, SHOT_COLORS.firefly, 11)

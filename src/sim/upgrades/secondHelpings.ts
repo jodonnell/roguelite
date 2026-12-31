@@ -6,7 +6,7 @@ export const secondHelpings: Upgrade = {
   brings: [
     "They fly on to a second foe.",
     "They fly on to a third.",
-    "They fly on to a fourth.",
+    "They fly on to a fourth, and sting harder each time.",
   ],
   feather: 0,
   levels: 3,
@@ -16,5 +16,6 @@ export const secondHelpings: Upgrade = {
   onlyFor: "foxglove",
   change(stats, level) {
     stats.helpings = level
+    if (level >= 3) stats.helpingGrows = 1.3
   },
 }

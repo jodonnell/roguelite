@@ -1,4 +1,5 @@
 import type { Direction } from "./body"
+import { mightOf } from "./finds/harm"
 import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
 import { launch, type Shot } from "./shots"
 import { walkTo } from "./slopes"
@@ -18,6 +19,11 @@ const LEAST_BOUNCE = 9.5
 /** A ball that is hit goes back so much faster, and hits so much harder. */
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
+/** Any other shot that is cut goes back like this, for those who can do that. */
+const RETURN_SPEED = 1.6
+const LEAST_RETURN = 12
+const RETURN_PART = 0.6
+const RETURN_STEPS = 60
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -100,4 +106,28 @@ export const sendBack = (
     direction: way,
   })
   return true
+}
+
+/** Has a shot that was cut fly back at whoever is there. */
+export const returnShot = (
+  run: Run,
+  shot: Shot,
+  way: Direction = run.hero.facing,
+) => {
+  Object.assign(shot, {
+    isFriendly: true,
+    isLight: true,
+    seeks: true,
+    age: 0,
+    gravity: 0,
+    drift: 0,
+    waits: 0,
+    bounces: 0,
+    lasts: RETURN_STEPS,
+    vx: way * Math.max(LEAST_RETURN, Math.abs(shot.vx) * RETURN_SPEED),
+    vy: 0,
+    damage: mightOf(run) * RETURN_PART,
+  })
+  const y = shot.y - shot.height / 2
+  run.events.push({ type: "sentBack", x: shot.x, y, direction: way })
 }

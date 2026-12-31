@@ -65,6 +65,8 @@ const DASH_STEPS = 12
 export const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
+/** For so long after a dash a swing can still come right out of it. */
+const DASH_CUT_STEPS = 10
 
 /** How fast it slides down a wall that it clings to. */
 const SLIDE_SPEED = 2.4
@@ -85,6 +87,14 @@ export type Hero = Body & {
   moths: number
   /** How often it can still get up again. */
   eggs: number
+  /** It has kept on its feet in this room already, where it would have fallen. */
+  hasStood: boolean
+  /** Health that it has on top of all of its own, and loses first. */
+  honey: number
+  /** A hit in this swing has made it harder. */
+  hasRisen: boolean
+  /** What a hit has set loose, and comes when all moves again. */
+  owed: ("scald" | "pot" | "shell")[]
   /** A hit has got through to it that it has yet to answer. */
   isStung: boolean
   /** For how many steps it has stood still, if that does anything for it. */
@@ -154,6 +164,10 @@ export const createHero = (
   safeSteps: 0,
   moths: stats.moths,
   eggs: stats.eggs,
+  hasStood: false,
+  honey: 0,
+  hasRisen: false,
+  owed: [],
   isStung: false,
   calmSteps: 0,
   meantSteps: 0,
@@ -348,6 +362,10 @@ const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   events.push({ type: "charged", x: hero.x, y: hero.y })
 }
 
+/** Whether a dash has only just ended. */
+const isOutOfDash = ({ dashRest }: Hero) =>
+  dashRest > DASH_REST_STEPS - DASH_STEPS - DASH_CUT_STEPS
+
 /** Swings, or plunges if it is in the air and down is held. */
 const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
@@ -368,7 +386,12 @@ const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   hero.isQuick = false
   hero.charge = 0
   startMove(hero, "swing")
-  events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
+  const { x, y } = hero
+  events.push({ type: "swing", x, y, direction: hero.facing })
+  if (!stats.dashCut || !isOutOfDash(hero)) return
+  hero.moveSteps = stats.windup - 1
+  const dashCut = { upgrade: "nimbleWrists", what: "dashCut" } as const
+  events.push({ type: "upgrade", ...dashCut, x, y, reach: stats.reach })
 }
 
 /** Whether the swing begins to cut again just now. */

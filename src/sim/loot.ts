@@ -2,6 +2,7 @@ import { type Body, createBody, moveBody } from "./body"
 import { CELL, type Grid } from "./grid"
 import { draw } from "./random"
 import type { Run } from "./state"
+import { feed } from "./tricks/honey"
 
 /** Something that heals or pays, and is picked up by going near it. */
 export type Loot = Body & {
@@ -11,6 +12,8 @@ export type Loot = Body & {
   age: number
   /** It flies to the hero now, and stops at nothing. */
   isTaken: boolean
+  /** It has met a foe on its way, and bitten it. */
+  hasBitten?: boolean
 }
 
 const COIN_SIZE = 26
@@ -85,9 +88,8 @@ export const spillCake = (run: Run, x: number, y: number) =>
   spill(run, { look: "cake", value: CAKE_HEALTH }, x, y)
 
 const take = (run: Run, { look, value, x, y }: Loot) => {
-  const { hero, stats } = run
   if (look === "coin") run.gold += value
-  else hero.health = Math.min(stats.health, hero.health + value)
+  else feed(run, value)
   run.events.push({ type: look, x, y, value })
 }
 
@@ -135,7 +137,9 @@ export const stepLoot = (run: Run) => {
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
     }
     // When the run is won, all of it comes by itself.
-    const isNear = distance < TAKEN_WITHIN || run.ending === "won"
+    const within =
+      TAKEN_WITHIN + (loot.look === "coin" ? run.stats.coinReach : 0)
+    const isNear = distance < within || run.ending === "won"
     // It hangs in a door in the floor, where nobody could get it.
     const isLost = loot.y === room.grid.length * CELL
     if (

@@ -24,6 +24,7 @@ export type ShotLook =
   | "quaver"
   | "quill"
   | "soup"
+  | "spark"
   | "squeal"
   | "star"
   | "wave"
@@ -54,6 +55,8 @@ export type Shot = Body & {
   drift?: number
   /** It goes on after it has hit. */
   goesOn?: boolean
+  /** Its hits don't hold everything still. */
+  isLight?: boolean
 }
 
 type Launch = Readonly<
@@ -68,6 +71,8 @@ type Launch = Readonly<
     splash?: number
     drift?: number
     goesOn?: boolean
+    isLight?: boolean
+    struck?: number[]
   }
 >
 

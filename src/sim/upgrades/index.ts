@@ -14,9 +14,9 @@ import { secondHelpings } from "./secondHelpings"
 import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
-import type { Upgrade } from "./upgrade"
 import { thirdCharm } from "./thirdCharm"
 import { whetstone } from "./whetstone"
+import type { Upgrade } from "./upgrade"
 
 /** Every upgrade there is to buy. */
 export const upgrades = {

@@ -17,6 +17,10 @@ import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
+import { middleOf, show } from "./tricks/around"
+import { drip, feed, spendHoney } from "./tricks/honey"
+import { soften, stand } from "./tricks/porridge"
+import { isKeen, strikeSparks } from "./tricks/whetstone"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -48,6 +52,7 @@ const hatch = (run: Run): boolean => {
   hero.eggs -= 1
   hero.health = Math.ceil(stats.health * stats.eggHealth)
   hero.safeSteps = HATCHED_SAFE_STEPS
+  if (stats.shellDamage > 0) hero.owed.push("shell")
   run.freeze = LAST_FREEZE
   run.events.push({
     type: "hatch",
@@ -80,8 +85,9 @@ export const hurtHero = (
   // The stone that a knack turns is swung as well.
   const isSwinging = hero.move === "swing" || hero.move === "knack"
   const isSteady = stats.steadiness > 0 && isSwinging
-  const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
-  hero.health = Math.max(0, hero.health - lost)
+  const steady = isSteady ? damage * (1 - stats.steadiness) : damage
+  const lost = harmOf(run, soften(run, steady))
+  hero.health = Math.max(0, hero.health - spendHoney(run, lost))
   dropGold(run, stats.goldDropped)
   if (!isSteady) {
     hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
@@ -90,19 +96,19 @@ export const hurtHero = (
     hero.streak = 0
     startMove(hero, "hurt")
   }
+  if (isSteady && stats.leaven > 0) {
+    hero.hasRisen = true
+    show(run, "sourdoughSpine", "rises", middleOf(hero))
+  }
   hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
-  if (hero.health === 0 && !hatch(run)) {
+  if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
   }
   return true
-}
-
-const heal = ({ hero, stats }: Run, health: number) => {
-  hero.health = Math.min(stats.health, hero.health + health)
 }
 
 /** Leaves the smaller foes that a foe falls apart into, if it does. */
@@ -136,6 +142,12 @@ type HurtOptions = Readonly<{
   push?: number
 }>
 
+/** Whether nothing guards against this blow, as the hero has taken its time. */
+const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
+  stats.isMeant &&
+  hero.meantSteps > 0 &&
+  (kind === "swing" || kind === "throw" || kind === "plunge")
+
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -152,7 +164,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: false,
+    isMighty: isMeant(run, kind),
   }
   changeBlow(run, blow)
   land(run, blow, push)
@@ -178,8 +190,11 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const dealt = blow.damage * run.odd.blow
+  const isFirst = isKeen(run, blow)
+  const keen = isFirst ? 1 + run.stats.keen : 1
+  const dealt = blow.damage * run.odd.blow * keen
   foe.health -= dealt
+  foe.isNicked = true
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
@@ -201,12 +216,20 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
-  if (foe.health > 0) return
+  const hasFelled = foe.health <= 0
+  if (!hasFelled) {
+    strikeSparks(run, foe, { isKeen: isFirst, hasFelled })
+    return
+  }
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
-  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
+  strikeSparks(run, foe, { isKeen: isFirst, hasFelled })
+  if (!foe.isCopy) {
+    feed(run, run.stats.healthPerFoe)
+    drip(run, foe)
+  }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
     // The blow that felled this one doesn't fell another as well, not even if they

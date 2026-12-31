@@ -2,11 +2,11 @@ import type { Upgrade } from "./upgrade"
 
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
-  blurb: "Swing faster, one after the other.",
+  blurb: "Swing faster, and from where nobody expects it.",
   brings: [
-    "Swings are a seventh quicker.",
-    "A seventh quicker again.",
-    "A seventh quicker again.",
+    "Swings are quicker. Right out of a dash, one cuts at once.",
+    "Quicker again. Shots that you cut fly back.",
+    "Quicker again. Swings go all the way round, behind you too.",
   ],
   feather: 11,
   levels: 3,
@@ -17,5 +17,8 @@ export const nimbleWrists: Upgrade = {
     stats.windup = Math.max(1, Math.round(stats.windup * part))
     stats.recovery = Math.round(stats.recovery * part)
     stats.fireflyRest = Math.round(stats.fireflyRest * part)
+    stats.dashCut = true
+    if (level >= 2) stats.returnsShots = true
+    if (level >= 3) stats.allRound = true
   },
 }

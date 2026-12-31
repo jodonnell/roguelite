@@ -2,11 +2,11 @@ import type { Upgrade } from "./upgrade"
 
 export const honeyThimble: Upgrade = {
   name: "Honey Thimble",
-  blurb: "Each foe that falls gives back a little health.",
+  blurb: "Foes that fall leave honey: good for you, and sticky for others.",
   brings: [
-    "1 health for each foe.",
-    "2 health for each foe.",
-    "3 health for each foe.",
+    "1 health for each foe. The next one sticks for a moment.",
+    "2 health. What is too much is kept, and is lost first.",
+    "3 health, twice as much kept. The last of it glues all near.",
   ],
   feather: 8,
   levels: 3,
@@ -14,5 +14,8 @@ export const honeyThimble: Upgrade = {
   growth: 2.6,
   change(stats, level) {
     stats.healthPerFoe = level
+    stats.stickSteps = 30 + 15 * level
+    stats.honeyKept = [0, 15, 30][level - 1]
+    if (level >= 3) stats.potBursts = true
   },
 }

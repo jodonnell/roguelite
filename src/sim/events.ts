@@ -10,6 +10,7 @@ import type { TrapName } from "./traps"
 import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
+import type { UpgradeName } from "./upgrades"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds read
@@ -115,6 +116,8 @@ export type GameEvent = Readonly<
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }
+    /** An upgrade does something here, as far as this, in a word of its own. */
+    | { type: "upgrade"; upgrade: UpgradeName; what: string; reach: number }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

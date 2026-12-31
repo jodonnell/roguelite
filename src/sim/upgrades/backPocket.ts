@@ -7,7 +7,7 @@ export const backPocket: Upgrade = {
   brings: [
     "Stabs from behind hit a third harder, and empty the pocket.",
     "They hit two thirds harder.",
-    "They hit twice as hard.",
+    "Twice as hard. An emptied pocket lets you dash again at once.",
   ],
   feather: 4,
   levels: 3,
@@ -17,5 +17,6 @@ export const backPocket: Upgrade = {
   onlyFor: "magpie",
   change(stats, level) {
     stats.backstab = 0.35 * level
+    if (level >= 3) stats.pocketDash = true
   },
 }

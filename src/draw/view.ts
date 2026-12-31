@@ -33,6 +33,7 @@ import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
   /** Called after each step of the game, to show what happened in it. */
@@ -69,6 +70,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
+  const worn = createWornView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
   const plate = createPlate()
@@ -103,7 +105,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    { view: worn.behind },
     hero,
+    {
+      view: worn.before,
+      draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
+    },
     { view: finds.front },
     {
       view: quirks.before,

@@ -36,6 +36,7 @@ const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
   firefly: FRIENDLY,
   flame: FRIENDLY,
   soup: SOUP_GLOW,
+  spark: SOUP_GLOW,
 }
 
 /** Ink that flies to the right, with a tail behind it. */
@@ -347,6 +348,23 @@ const soup: Glass = [
         spot(oval(-9, 9, 8, 6), "#fff0b0"),
         line([-46, 2, -26, -8, -8, -16], 3, { paint: "light" }),
       ],
+    },
+  },
+]
+
+/** What flies off a sharp edge: a long star. */
+const spark: Glass = [
+  {
+    points: [-44, 0, -8, -7, 2, -24, 9, -7, 34, 0, 9, 7, 2, 24, -8, 7],
+    isSharp: true,
+    colors: ["#ffe27a"],
+    light: 1.7,
+    outer: 4,
+    painted: {
+      deep: "#ff9a2e",
+      high: "#ffffff",
+      round: 8,
+      strokes: [line([-34, 0, 26, 0], 4, { paint: "#ffffff" })],
     },
   },
 ]
@@ -783,6 +801,16 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  spark(glow) {
+    const view = withHalo(spark, glow)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        view.scale.set(SCALE * 1.15, SCALE * (0.9 + 0.3 * Math.sin(age * 1.9)))
+      },
+    }
+  },
   firefly(glow) {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -824,6 +852,7 @@ export const createShotsView = (): ShotsView => {
     pillow,
     tuft,
     honk,
+    spark,
   ]
   preloadGlass([...glowing, pool, wing, ...championShotGlass])
   preloadHalos(glowing)

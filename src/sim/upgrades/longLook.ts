@@ -6,7 +6,7 @@ export const longLook: Upgrade = {
   brings: [
     "The thrust hits more than twice as hard.",
     "It hits three times as hard.",
-    "It hits four times as hard.",
+    "Four times as hard, and no shell, shield or ward stops it.",
   ],
   feather: 3,
   levels: 3,
@@ -16,5 +16,6 @@ export const longLook: Upgrade = {
   onlyFor: "grandmother",
   change(stats, level) {
     stats.patience = 0.6 + 0.8 * level
+    if (level >= 3) stats.isMeant = true
   },
 }

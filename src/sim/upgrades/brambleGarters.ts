@@ -6,7 +6,7 @@ export const brambleGarters: Upgrade = {
   brings: [
     "A dash hurts all that it goes through.",
     "The thorns are longer: they hurt half as much again.",
-    "The thorns are longer still.",
+    "Longer still, and whoever you dash through is caught in them.",
   ],
   feather: 15,
   levels: 3,
@@ -15,5 +15,6 @@ export const brambleGarters: Upgrade = {
   needs: { type: "lit", upgrade: "swallowRibbon", level: 1 },
   change(stats, level) {
     stats.dashDamage = 0.4 + 0.4 * level
+    if (level >= 3) stats.thornSteps = 50
   },
 }

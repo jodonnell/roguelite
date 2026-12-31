@@ -6,7 +6,7 @@ export const politeHelm: Upgrade = {
   brings: [
     "The ring hits as hard as a good blow.",
     "It hits half as hard again.",
-    "It hits twice as hard as at first.",
+    "It hits twice as hard as at first, and sends shots back.",
   ],
   feather: 2,
   levels: 3,
@@ -16,5 +16,6 @@ export const politeHelm: Upgrade = {
   onlyFor: "bellguard",
   change(stats, level) {
     stats.answer = 0.6 + 0.6 * level
+    if (level >= 3) stats.answersShots = true
   },
 }

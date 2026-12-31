@@ -37,6 +37,7 @@ export const SHOT_COLORS = {
   quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
   squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   quill: ["#ffeec4", "#7ac8ff"],
+  spark: ["#fff2b8", "#ffd45a", WHITE],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   soup: SOUP,
   wave: GOLD,

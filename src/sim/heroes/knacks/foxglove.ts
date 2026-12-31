@@ -421,7 +421,11 @@ const sting = (run: Run, swarm: Swarm) => {
   const { x, y, wasX, stung, pollen, stops } = swarm
   // From one flower to another they are at their best.
   const isBetween = pollen > 0 && stops.length > 0
-  const damage = run.stats.fireflyDamage * (isBetween ? BETWEEN_PART : 1)
+  const { fireflyDamage, helpingGrows } = run.stats
+  const damage =
+    fireflyDamage *
+    (isBetween ? BETWEEN_PART : 1) *
+    helpingGrows ** swarm.fed.length
   const half = SWARM_SIZE / 2
   const box: Box = {
     left: x - half,

@@ -6,7 +6,7 @@ export const heavyHeels: Upgrade = {
   brings: [
     "Landing a plunge hurts all who stand near.",
     "It hits harder, and reaches farther.",
-    "Harder and farther again.",
+    "Harder and farther again. All who are near fly up in the air.",
   ],
   feather: 12,
   levels: 3,
@@ -15,5 +15,6 @@ export const heavyHeels: Upgrade = {
   change(stats, level) {
     stats.plunge += 0.2 * level
     stats.slamReach = 110 + 60 * level
+    if (level >= 3) stats.heaves = true
   },
 }

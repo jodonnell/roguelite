@@ -1,55 +1,21 @@
 import { describe, expect, it } from "vitest"
 import type { Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { sendHome } from "@/src/sim/stepFoes"
 import { CALM_STEPS } from "@/src/sim/tricks"
-import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { upgrades } from "@/src/sim/upgrades"
 import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
-import { play, playUntil, runIn } from "./play"
+import { play, playUntil } from "./play"
+import { foesOf, isFree, typesOf, wearing } from "./tricks/wearing"
 import { apart, EMPTY, HALL, lostBy, wield } from "./weapons/wield"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
  */
-
-const foesOf = (run: Run) => run.rooms[run.at].foes
-const isFree = ({ hero }: Run) => hero.move === "free"
-const typesOf = (events: ReturnType<typeof play>) =>
-  events.map(({ type }) => type)
-
-type Outfit = Readonly<{ hero?: HeroName; level?: number; floor?: string }>
-
-/** A run with an upgrade, among foes that do nothing. */
-const wearing = (
-  name: UpgradeName,
-  { hero = "bellguard", level = 1, floor = "#......@.......#" }: Outfit = {},
-): Run => {
-  const heir: Heir = { name: "Wren", hero, quirk: "storyteller" }
-  const run = runIn(
-    `
-################
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-#..............#
-${floor}
-################
-`,
-    { heir, stats: statsOf(heir, { [name]: level }) },
-  )
-  for (const foe of foesOf(run)) {
-    foe.mood = "rest"
-    foe.moodSteps = -10_000
-  }
-  return run
-}
 
 describe("the spare egg", () => {
   const fall = (run: Run) => {
