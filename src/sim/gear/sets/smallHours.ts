@@ -11,7 +11,6 @@ export const smallHours = {
       name: "Snuffer Hat",
       blurb: "It fits over any bright idea.",
       slot: "head",
-      made: ["wax", "brass"],
       change(stats, might) {
         stats.health += Math.round(3 * might)
         stats.damage *= 1 + 0.055 * might
@@ -21,7 +20,6 @@ export const smallHours = {
       name: "Dripping Cloak",
       blurb: "Where you come down hard, it goes on burning.",
       slot: "body",
-      made: ["wax", "thread"],
       change(stats, might) {
         stats.health += Math.round(8 * might)
         stats.flames += Math.ceil(might / 2)
@@ -31,7 +29,6 @@ export const smallHours = {
       name: "Burnt Mitten",
       blurb: "It has been in the fire, and out again.",
       slot: "hand",
-      made: ["wax", "glass"],
       change(stats, might) {
         stats.damage *= 1 + 0.08 * might
       },
@@ -40,7 +37,6 @@ export const smallHours = {
       name: "Cold Slippers",
       blurb: "Each foe that falls warms them up a little.",
       slot: "feet",
-      made: ["thread", "wax"],
       change(stats, might) {
         stats.speed *= 1 + 0.025 * might
         stats.healthPerFoe += Math.round(might)

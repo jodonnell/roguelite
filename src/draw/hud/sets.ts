@@ -43,9 +43,8 @@ export const createPouch = () => {
     view,
     step(run: Run) {
       const { scraps } = run.gear
-      const all = Object.values(scraps).reduce((sum, one) => sum + one, 0)
-      view.visible = all > 0
-      const text = String(all)
+      view.visible = scraps > 0
+      const text = String(scraps)
       if (count.text !== text) hop.kick(4)
       count.text = text
       hop.step(0)

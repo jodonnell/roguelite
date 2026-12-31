@@ -1,5 +1,4 @@
 import type { Stats } from "@/src/sim/stats"
-import type { Material } from "./materials"
 
 /** The places on an heir where something can be worn. */
 export const SLOTS = ["head", "body", "hand", "feet", "keepsake"] as const
@@ -10,8 +9,6 @@ export type Piece = Readonly<{
   name: string
   blurb: string
   slot: Slot
-  /** What it is made of, and what is left of it once it is melted. */
-  made: readonly [Material, Material]
   /** Changes the stats of who wears it. `might` is 1 for one of lead. */
   change: (stats: Stats, might: number) => void
 }>

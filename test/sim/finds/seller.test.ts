@@ -30,10 +30,10 @@ const clear = (run: Run) => {
 }
 
 describe("Auntie Drizzle", () => {
-  it("is in many castles but not in all, in a hall, on firm ground", () => {
+  it("is in every castle that has her, in a hall, on firm ground", () => {
     const there = runs.filter(({ finds }) => finds.seller)
-    expect(there.length).toBeGreaterThan(runs.length / 3)
-    expect(there.length).toBeLessThan(runs.length)
+    expect(there.length).toBeGreaterThan(runs.length * 0.9)
+    expect(newRun({ holds: ["siege"] }).finds.seller).toBeNull()
     for (const { finds, castle, rooms: all } of there) {
       const { room, x, y } = finds.seller as Seller
       expect(rooms[castle.rooms[room].template].kind).toBe("hall")

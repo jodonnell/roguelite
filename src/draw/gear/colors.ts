@@ -1,5 +1,4 @@
 import type { SetName } from "@/src/sim/gear"
-import type { Material } from "@/src/sim/gear/materials"
 
 /** The light of each set. None of them is red, as that is for danger. */
 export const SET_COLORS: Readonly<Record<SetName, readonly string[]>> = {
@@ -20,10 +19,10 @@ export const TIER_COLORS: readonly (readonly string[])[] = [
   ["#bff0ff", "#ffeab0", "#ffc8f0"],
 ]
 
-export const MATERIAL_COLORS: Readonly<Record<Material, readonly string[]>> = {
-  glass: ["#6fe0e8", "#d0fbff"],
-  lead: ["#8f9db4", "#ccd6e6"],
-  wax: ["#ffe2a8", "#fff6dc"],
-  brass: ["#ffbe3c", "#ffe89a"],
-  thread: ["#c08aff", "#ecd8ff"],
-}
+/** What foes leave for the workshop: the splinters and the lead of `scrap.ts`. */
+export const SCRAP_COLORS = [
+  "#6fe0e8",
+  "#d0fbff",
+  "#ffcf6e",
+  "#ccd6e6",
+] as const
