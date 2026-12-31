@@ -51,8 +51,12 @@ const names = Object.keys(pairs) as PairName[]
 const foesOf = (run: Run) => run.rooms[run.at].foes
 
 /** A hero with two foes, that are about to do something together. */
-const meet = (name: PairName, others: readonly Placed[] = []) => {
-  const run = runIn(HALL)
+const meet = (
+  name: PairName,
+  others: readonly Placed[] = [],
+  change: Partial<Run> = {},
+) => {
+  const run = Object.assign(runIn(HALL), change)
   const { hero } = run
   foesOf(run).push(
     ...[...TEAMS[name], ...others].map(([kind, aside, above], i) => {
@@ -135,6 +139,13 @@ describe.each(names)("two foes at %s", (name) => {
       1200,
     )
     expect(steps).toBeGreaterThan(200)
+  })
+})
+
+describe("the first heirs of a family", () => {
+  it("never meet two that do something together", () => {
+    const { run } = meet("torch", [], { gone: 1 })
+    expect(foesOf(run).some(({ bond }) => bond)).toBe(false)
   })
 })
 

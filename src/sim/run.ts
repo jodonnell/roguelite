@@ -1,3 +1,4 @@
+import { almanacFor, MANY_GONE } from "./almanac"
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
@@ -19,6 +20,7 @@ import { stepPairs } from "./pairs/stepPairs"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { seedRandom } from "./random"
+import { crownOne, introduce, replaceClosed } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
@@ -44,6 +46,8 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
+  gone?: number
 }>
 
 export const startRun = ({
@@ -52,9 +56,11 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  gone = MANY_GONE,
 }: RunOptions): Run => {
   const keeper = { random }
-  const castle = buildCastle(keeper)
+  const almanac = almanacFor(gone)
+  const castle = buildCastle(keeper, almanac)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
@@ -68,19 +74,25 @@ export const startRun = ({
       furnitureIn(room),
     ),
   )
+  for (const room of built) replaceClosed(keeper, room, almanac)
+  introduce(keeper, built, almanac)
   // Champions have numbers of their own, so that the rest of a run is as before.
   const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
     const { away } = castle.rooms[i]
-    addCompany(keeper, room, plans[i], away)
-    crownSome(court, room, plans[i], away)
+    addCompany(keeper, room, plans[i], { away, gone })
+    if (almanac.has("custom", "champions")) {
+      crownSome(court, room, plans[i], away)
+    }
   })
-  besiegeOne(court, castle, built, plans)
+  besiegeOne(court, castle, built, plans, almanac)
+  if (almanac.isNew("custom", "champions")) crownOne(court, built, plans)
   const run: Run = {
     random: keeper.random,
     step: 0,
     heir,
     levels,
+    gone,
     stats,
     help: NO_HELP,
     castle,
@@ -89,7 +101,9 @@ export const startRun = ({
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     weapon: null,
-    unfound: Object.keys(weapons) as WeaponName[],
+    unfound: (Object.keys(weapons) as WeaponName[]).filter((name) =>
+      almanac.has("weapon", name),
+    ),
     shots: [],
     pairRest: 0,
     finds: createFinds(castle.start),

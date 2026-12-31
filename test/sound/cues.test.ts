@@ -12,6 +12,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
+import { createOldFamily } from "@/test/sim/family"
 import { enterBoss } from "@/test/sim/play"
 
 let game: Game
@@ -22,6 +23,8 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
+  // The first heir of a family sees less of the pages.
+  game.legacy.family.push(...createOldFamily().family)
   // Past the title
   game.step({ ...NO_BUTTONS, confirm: true })
   game.step(NO_BUTTONS)

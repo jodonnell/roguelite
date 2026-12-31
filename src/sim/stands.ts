@@ -1,4 +1,5 @@
 import { isWon } from "./room"
+import { almanacFor } from "./almanac"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
 import { draw, pick } from "./random"
@@ -73,7 +74,9 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
   const awayOf = (place: Place) => Math.hypot(place.x - x, place.y - y)
   const [place] = placesIn(room).sort((a, b) => awayOf(a) - awayOf(b))
   if (!place || run.unfound.length === 0) return
-  const weapon = pick(run, run.unfound)
+  const { isNew } = almanacFor(run.gone)
+  const fresh = run.unfound.filter((name) => isNew("weapon", name))
+  const weapon = pick(run, fresh.length > 0 ? fresh : run.unfound)
   run.unfound = run.unfound.filter((other) => other !== weapon)
   room.stands.push({ weapon, ...place })
   if (at === run.at) run.events.push({ type: "found", ...place })

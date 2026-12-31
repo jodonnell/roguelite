@@ -58,6 +58,8 @@ export type Run = {
   heir: Heir
   /** What was bought before it, which goes for every weapon. */
   levels: Levels
+  /** How many heirs went before, see `almanac.ts`. */
+  gone: number
   stats: Stats
   help: Help
   castle: Castle

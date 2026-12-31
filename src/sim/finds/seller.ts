@@ -1,3 +1,4 @@
+import { almanacFor } from "@/src/sim/almanac"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
 import { rooms } from "@/src/sim/rooms"
@@ -53,7 +54,10 @@ const placesIn = (room: Room): Place[] =>
 export const placeSeller = (run: Run) => {
   // From numbers of her own, so that a run is as it would be without her.
   const keeper = { random: run.random }
-  if (draw(keeper, ODDS) === 0) return
+  const { has, isNew } = almanacFor(run.gone)
+  if (!has("custom", "seller")) return
+  const isAway = draw(keeper, ODDS) === 0
+  if (isAway && !isNew("custom", "seller")) return
   const seats = run.castle.rooms.flatMap(({ template }, room) => {
     const places =
       rooms[template].kind === "hall" ? placesIn(run.rooms[room]) : []

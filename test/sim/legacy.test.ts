@@ -11,6 +11,7 @@ import {
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { createOldFamily } from "./family"
 import { newRun } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
@@ -19,7 +20,7 @@ const ended = (ending: Run["ending"], gold = 0): Run =>
   Object.assign(newRun(), { ending, gold })
 
 describe("what the family can long for", () => {
-  const poor = () => createLegacy(1)
+  const poor = () => createOldFamily()
   const least = () => {
     const legacy = poor()
     return Math.min(
@@ -92,7 +93,7 @@ describe("what is handed down", () => {
   })
 
   it("has more color with each upgrade, but always much left to restore", () => {
-    const legacy = createLegacy(1)
+    const legacy = createOldFamily()
     let last = 0
     for (const name of Object.keys(upgrades) as UpgradeName[]) {
       while (costOf(legacy, name) !== null) {

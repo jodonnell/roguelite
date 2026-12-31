@@ -1,3 +1,4 @@
+import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -34,8 +35,9 @@ export const createLegacy = (seed: number): Legacy => ({
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** Whether the family has done what this upgrade waits for, if it does. */
+/** Whether the family is ready for this upgrade, and has done what it waits for. */
 export const isOpen = (legacy: Legacy, name: UpgradeName): boolean => {
+  if (!almanacFor(legacy.family.length).has("upgrade", name)) return false
   const { needs }: Upgrade = upgrades[name]
   switch (needs?.type) {
     case "lit":

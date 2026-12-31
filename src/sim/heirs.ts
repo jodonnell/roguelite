@@ -1,3 +1,4 @@
+import { almanacFor, MANY_GONE } from "./almanac"
 import { type HeroName, heroes } from "./heroes"
 import { type QuirkName, quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
@@ -45,8 +46,12 @@ const LAST_NAMES = [
   "Vellum",
 ]
 
-/** Draws a few heirs that have nothing in common. */
-export const drawHeirs = (keeper: Keeper): Heir[] => {
+/**
+ * Draws a few heirs that have nothing in common, once so many have gone before.
+ * Whoever is new to the family is one of them.
+ */
+export const drawHeirs = (keeper: Keeper, gone = MANY_GONE): Heir[] => {
+  const { has, isNew } = almanacFor(gone)
   const heirs: Heir[] = []
   const pickNew = <Item>(items: readonly Item[], used: readonly unknown[]) =>
     pick(
@@ -54,9 +59,27 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
       items.filter((item) => !used.includes(item)),
     )
   const used: string[] = []
+  /** Whoever is new comes first, and then any that is open. */
+  const pickOpen = <Name extends string>(
+    names: readonly Name[],
+    isOpen: (name: Name) => boolean,
+    isFresh: (name: Name) => boolean,
+  ) => {
+    const open = names.filter((name) => isOpen(name) && !used.includes(name))
+    const fresh = open.filter(isFresh)
+    return pick(keeper, fresh.length > 0 ? fresh : open)
+  }
   for (let i = 0; i < HEIRS; i += 1) {
-    const hero = pickNew(Object.keys(heroes) as HeroName[], used)
-    const quirk = pickNew(Object.keys(quirks) as QuirkName[], used)
+    const hero = pickOpen(
+      Object.keys(heroes) as HeroName[],
+      (name) => has("hero", name),
+      (name) => isNew("hero", name),
+    )
+    const quirk = pickOpen(
+      Object.keys(quirks) as QuirkName[],
+      (name) => has("quirk", name),
+      (name) => isNew("quirk", name),
+    )
     const first = pickNew(FIRST_NAMES, used)
     const last = pickNew(LAST_NAMES, used)
     used.push(hero, quirk, first, last)

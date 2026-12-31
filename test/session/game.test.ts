@@ -159,8 +159,11 @@ describe("the way through the game", () => {
     die(game)
     const { opened } = summaryOf(game)
     expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
-    expect(opened).not.toEqual([])
-    for (const name of opened) {
+    // Some wait for a hero like this one, and others only for the first heir.
+    const waited = opened.filter((name) => (upgrades[name] as Upgrade).needs)
+    expect(waited).not.toEqual([])
+    expect(waited.length).toBeLessThan(opened.length)
+    for (const name of waited) {
       expect((upgrades[name] as Upgrade).needs).toEqual({ type: "gone", hero })
     }
   })
