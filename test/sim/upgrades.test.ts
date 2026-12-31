@@ -159,15 +159,20 @@ describe("the upgrades", () => {
     expect(land(upgrades.heavyHeels.levels)).toBeGreaterThan(0)
   })
 
-  it("let the hero dash, and later dash through harm", () => {
+  it("let the hero dash through harm, and later twice in the air", () => {
     const isHurtInDash = (level: number) => {
       const run = runWith("swallowRibbon", level)
       play(run, { dash: true }, 2)
       expect(run.hero.move).toBe("dash")
       return hurtHero(run, 1, 0)
     }
-    expect(isHurtInDash(1)).toBe(true)
-    expect(isHurtInDash(2)).toBe(false)
+    expect(isHurtInDash(0)).toBe(true)
+    expect(isHurtInDash(1)).toBe(false)
+
+    const dashesAt = (level: number) =>
+      runWith("swallowRibbon", level).stats.dashes
+    expect(dashesAt(1)).toBe(dashesAt(0))
+    expect(dashesAt(2)).toBe(dashesAt(0) + 1)
   })
 })
 

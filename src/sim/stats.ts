@@ -156,7 +156,7 @@ export const PLAIN_STATS = {
   fireflyRest: 0,
   casts: 1,
   airJumps: 0,
-  dashes: 0,
+  dashes: 1,
   dashIsSafe: false,
   slamReach: 0,
   healthPerFoe: 0,
