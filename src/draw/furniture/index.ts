@@ -59,6 +59,11 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { chimneyPot } from "./chimneyPot"
+import { countingBeads } from "./countingBeads"
+import { oldVane } from "./oldVane"
+import { seesaw } from "./seesaw"
+import { typeKey } from "./typeKey"
 import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
@@ -229,6 +234,11 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   toad,
   towerClock,
   toyRam,
+  chimneyPot,
+  countingBeads,
+  oldVane,
+  seesaw,
+  typeKey,
   trolley,
   turnpole,
   twinBells,

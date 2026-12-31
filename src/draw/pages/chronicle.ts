@@ -18,6 +18,7 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { createSpring } from "@/src/draw/spring"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
+import { createPointer } from "./pointer"
 import { DEED_PANEL } from "./plates/chronicle"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
@@ -94,6 +95,7 @@ export const createChroniclePage = (hands: Hands): Page => {
   const panes = new Container()
   /** Those that aren't done: all go through one filter at once. */
   const drawings = new Container({ filters: [drawingIn(DRAWING)] })
+  const pointer = createPointer()
   const ring = new Graphics()
   const { width: w, height: h } = DEED_PANE
   for (const [color, width] of [
@@ -113,6 +115,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       drawings,
       panes,
       ring,
+      pointer.view,
       shards.view,
       panel,
       home,
@@ -293,6 +296,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       shards.draw(0)
       ring.position.set(springs[0].now(), springs[1].now())
       ring.scale.set(1 + 0.02 * Math.sin((time * STEPS_PER_SECOND) / 12))
+      pointer.draw(ring.x, ring.y - h / 2 + 8, seconds)
       for (const { name, view: pane, picture, sign, hop } of made) {
         const has = isIn(name)
         const isSecret = isFolly(name) && !done.includes(name)

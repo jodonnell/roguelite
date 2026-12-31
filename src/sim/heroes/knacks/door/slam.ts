@@ -1,7 +1,11 @@
 import type { Box } from "@/src/sim/body"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
-import { type Door, tell } from "./door"
+import { type Door, type DoorwardKnack, tell } from "./door"
+import { flingHim, flingUp, hatchBox } from "./hatch"
+import { lockUp } from "./keep"
+import { kindOfDoor } from "./kind"
+import { pullIn, SPIN_STEPS, spinDamage, spinsOn } from "./revolving"
 
 /*
  * Without his door he has nothing to strike with. He turns his key in the air, and
@@ -19,6 +23,7 @@ const SETTLE_STEPS = 20
 /** What it takes, as a part of what the door does. */
 export const SLAM_DAMAGE = 0.8
 const SLAM_PUSH = 1.3
+const SPIN_PUSH = 0.3
 /** All that comes this soon after a turn belongs to the same blow. */
 const TURN_REST = 9
 export const MOST_TURNS = 5
@@ -39,23 +44,45 @@ export const wind = (run: Run, door: Door) => {
 }
 
 /** One step of a door that he has called. */
-export const stepSlam = (run: Run, door: Door) => {
+export const stepSlam = (state: DoorwardKnack, run: Run, door: Door) => {
   const { slam } = door
   if (!slam) return
+  const kind = kindOfDoor(run)
   slam.steps += 1
-  const steps = slam.steps - CREAK_STEPS
+  let steps = slam.steps - CREAK_STEPS
+  if (kind === "revolving" && steps >= 0) {
+    if (steps === SPIN_STEPS && spinsOn(run, door)) {
+      Object.assign(slam, { steps: CREAK_STEPS, struck: [] })
+      slam.spins += 1
+      steps = 0
+    }
+    if (slam.spins > 0 || steps < SPIN_STEPS) pullIn(run, door)
+  }
   if (steps >= BANG_STEPS + SETTLE_STEPS) door.slam = null
   if (steps < 0 || steps >= BANG_STEPS) return
-  if (steps === 0) tell(run, "slam", 0.2, door)
+  if (steps === 0) {
+    // Who is behind it already isn't hit once more.
+    slam.struck.push(...state.kept.map(({ foe }) => foe))
+    tell(run, kind === "revolving" ? "spin" : "slam", 0.2, door)
+    if (kind === "hatch") flingHim(run, door)
+  }
   const { foes } = run.rooms[run.at]
   const { struck } = slam
   const count = struck.length
-  hitIn(run, slamBox(door), () => run.stats.doorDamage * SLAM_DAMAGE, {
+  const isIn = kind === "revolving"
+  const box = kind === "hatch" ? hatchBox(door) : slamBox(door)
+  const part = isIn ? spinDamage(run) : SLAM_DAMAGE
+  const push = isIn ? SPIN_PUSH : SLAM_PUSH
+  hitIn(run, box, () => run.stats.doorDamage * part, {
     kind: "knack",
     struck,
-    wayTo: ({ x }) => (x < door.x ? -1 : 1),
-    pushTo: () => SLAM_PUSH * run.stats.push,
+    wayTo: ({ x }) => (x < door.x === isIn ? 1 : -1),
+    pushTo: () => push * run.stats.push,
   })
-  const hasHit = foes.some(({ id }) => struck.indexOf(id) >= count)
-  if (hasHit) wind(run, door)
+  const hit = struck.slice(count)
+  if (!foes.some(({ id }) => hit.includes(id))) return
+  // It goes round twice as often as a door is slammed.
+  if (slam.spins % 2 === 0) wind(run, door)
+  if (kind === "hatch") flingUp(state, run, hit)
+  if (kind === "keeping") lockUp(state, run, door, hit)
 }

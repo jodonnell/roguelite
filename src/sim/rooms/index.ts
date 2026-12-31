@@ -1,3 +1,10 @@
+import { ironingDay } from "./ironingDay"
+import { dollsHouse } from "./dollsHouse"
+import { chimneyRow } from "./chimneyRow"
+import { vaneRoof } from "./vaneRoof"
+import { countingRoom } from "./countingRoom"
+import { writingMachine } from "./writingMachine"
+import { tornDays } from "./tornDays"
 import { atticBeams } from "./atticBeams"
 import { bellChamber } from "./bellChamber"
 import { bellRopes } from "./bellRopes"
@@ -89,6 +96,13 @@ import type { RoomTemplate } from "./template"
 /** Every room that a castle can be made of. */
 export const rooms = {
   atticBeams,
+  tornDays,
+  writingMachine,
+  countingRoom,
+  vaneRoof,
+  chimneyRow,
+  dollsHouse,
+  ironingDay,
   bellChamber,
   bellRopes,
   bookStairs,

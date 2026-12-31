@@ -1,4 +1,6 @@
 import { CREAK_STEPS } from "@/src/sim/heroes/knacks/door/slam"
+import { kindOfDoor } from "@/src/sim/heroes/knacks/door/kind"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import {
   along,
@@ -389,15 +391,53 @@ const moves: Partial<Moves> = {
   boredSteps: 134,
 }
 
+/** As near as this he can lean on it, but not while he stands before it. */
+const LEANS = { from: 34, to: 92 }
+
+/** All is quiet, and his door stands beside him: he leans on it, one foot crossed. */
+const leaning = (run: Run, time: number): Change | null => {
+  const { hero, rooms, at } = run
+  const door = hero.knack?.of === "doorward" ? hero.knack.door : null
+  const isStill = hero.isGrounded && Math.abs(hero.vx) < 0.5
+  if (!door || !isStill || !isWon(rooms[at]) || door.y !== hero.y) return null
+  if (kindOfDoor(run) === "hatch") return null
+  const ahead = (door.x - hero.x) * hero.facing
+  const far = Math.abs(ahead)
+  if (far < LEANS.from || far > LEANS.to) return null
+  const side = Math.sign(ahead)
+  const breath = Math.sin(time * 0.05)
+  const elbow = { x: side * 52, y: -92 + breath }
+  // The hand that is nearer to it lies on it, and the key hangs from the other.
+  const hands =
+    side < 0
+      ? { ...hold(30, -44 + breath, 1.2), farHandX: elbow.x, farHandY: elbow.y }
+      : { ...hold(elbow.x, elbow.y, 1.35), farHandX: -28, farHandY: -46 }
+  return {
+    ...hands,
+    lean: side * 0.17,
+    bodyY: 3 + breath * 1.6,
+    helmTurn: -side * 0.1 + Math.sin(time * 0.021) * 0.06,
+    nearLegX: side * -16,
+    nearLegTurn: side * -0.1,
+    farLegX: side * -34,
+    farLegY: -3,
+    farLegTurn: side * -0.45,
+  }
+}
+
 /** He holds his key up high, turns it as in a lock, and runs on meanwhile. */
-const calling: Moves["knack"] = ({ hero }, { time, stride }) => {
+const calling: Moves["knack"] = (run, { time, stride }) => {
+  const { hero } = run
   const door = hero.knack?.of === "doorward" ? hero.knack.door : null
   const steps = door?.slam?.steps ?? CALLS_FOR
-  if (steps >= CALLS_FOR || hero.move !== "free") return null
+  if (hero.move !== "free") return null
+  const rests = steps < CALLS_FOR ? null : leaning(run, time)
+  if (rests) return aim("leaning", 16, overshoot, rests)
+  if (steps >= CALLS_FOR) return null
   const isTurned = steps >= CREAK_STEPS
-  const { idle, running: run, rising } = keyMoves
+  const { idle, running: runs, rising } = keyMoves
   const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
-  const legs = isRunning ? run(stride) : hero.isGrounded ? idle(time) : rising
+  const legs = isRunning ? runs(stride) : hero.isGrounded ? idle(time) : rising
   return aim(isTurned ? "called" : "calling", 5, overshoot, legs, {
     ...hold(34, -134, isTurned ? 0.5 : -1.9 + Math.sin(time * 1.6) * 0.05),
     helmTurn: -0.12,

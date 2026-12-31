@@ -214,6 +214,8 @@ export type Setting = Readonly<{
   /** How many heirs went before, and what the last has left. Without it, all is open. */
   gone?: number
   left?: Left
+  /** The family has never sent this hero before. */
+  isNew?: boolean
   color?: number
   /** Only the part of the castle that ends with this boss, if it is said. */
   boss?: RoomName
@@ -252,6 +254,7 @@ const startWith = ({
   renown = 0,
   gone,
   left,
+  isNew,
   color = 0,
   known,
 }: Setting): Run => {
@@ -265,7 +268,7 @@ const startWith = ({
     candles,
     gear: { worn, renown },
     // One that isn't open yet would never be found.
-    ...(boss ? {} : { gone, left, known }),
+    ...(boss ? {} : { gone, left, known, isNew }),
     part: only < 0 ? part : only,
     last: only < 0 ? last : only,
   })
@@ -673,6 +676,10 @@ export const playCandles = (seed: number, level: LevelName, most: number) => {
   return heirs
 }
 
+/** Whoever is the first of its kind begins in the Fitting Room, as in the game. */
+const isNewTo = ({ family }: Legacy, { hero }: Heir) =>
+  family.length > 0 && family.every((one) => one.hero !== hero)
+
 /**
  * Heir after heir, for as long as there is something to buy, or until this many are
  * gone. Tells what each brought home, how long that took, and what could be bought.
@@ -708,6 +715,7 @@ export const playHen = (seed: number, level: LevelName, most: number) => {
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
       gone,
+      isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
       lacks: lackOf(legacy),
       deepest: legacy.deepest,
@@ -756,6 +764,7 @@ export const playLegacy = (
       worn: outfitOf(legacy.gear),
       renown: renownOf(legacy),
       gone,
+      isNew: isNewTo(legacy, heir),
       left: leftOf(legacy),
       known: gone > 0 ? legacy.folk : undefined,
       boss,

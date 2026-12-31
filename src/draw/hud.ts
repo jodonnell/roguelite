@@ -18,6 +18,7 @@ import { createPurseSign } from "./hud/purse"
 import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
 import { say } from "./pages/text"
+import { OWN_SCALE } from "./size"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
@@ -50,7 +51,9 @@ const FIREFLY = {
 const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
-const MAP_SCALE = 0.95
+const MAP_SCALE = 1.25
+/** The arrows out of its rooms still lie on its ground. */
+const MAP_AROUND = 28
 const MAP_SWELLS_SECONDS = 1.6
 const LORD_BOX = {
   left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
@@ -66,9 +69,9 @@ const panesOf = (most: number) =>
 /** Where the hero's own health and gold are. */
 const ownBox = ({ stats, spell }: Run) => ({
   left: 0,
-  right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
+  right: OWN_SCALE * (LEFT + panesOf(stats.health) * HEALTH.width + 140),
   top: 0,
-  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 126,
+  bottom: OWN_SCALE * (spell ? SIGN_Y + SIGN_REACH : TOP + 126),
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -120,7 +123,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const danger = createDanger()
   const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
   bar.view.position.set(LEFT, TOP)
-  const own = new Container()
+  const own = new Container({ scale: OWN_SCALE })
   // How it stands with the hero is still to be read in a fight.
   const clearOwn = createClearing(own, 0.45)
   /** What is kept of the honey lies over the panes, and is lost first. */
@@ -145,13 +148,34 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const map = createMap({
     reach: { x: 2, y: 1 },
     lay: ({ width }) => ({
-      x: STAGE_WIDTH - LEFT - width * MAP_SCALE,
-      y: TOP + 2,
+      x: STAGE_WIDTH - 14 - MAP_AROUND - width * MAP_SCALE,
+      y: 14 + MAP_AROUND,
       scale: MAP_SCALE,
     }),
   })
-  const clearMap = createClearing(map.view, 0.2)
-  const mapShown = new Container({ children: [map.view] })
+  /** Dark glass behind it, as walls have colors of their own. */
+  const mapGround = new Graphics()
+  const mapAll = new Container({ children: [mapGround, map.view] })
+  const clearMap = createClearing(mapAll, 0.2)
+  const mapShown = new Container({ children: [mapAll] })
+  let grounded = ""
+  const drawMapGround = () => {
+    const { left, right, top, bottom } = map.box()
+    const now = [left, right, top, bottom].join()
+    if (now === grounded) return
+    grounded = now
+    mapGround
+      .clear()
+      .roundRect(
+        left - MAP_AROUND,
+        top - MAP_AROUND,
+        right - left + MAP_AROUND * 2,
+        bottom - top + MAP_AROUND * 2,
+        16,
+      )
+      .fill({ color: LEAD, alpha: 0.62 })
+      .stroke({ color: "#6a5a9c", width: 3, alpha: 0.7 })
+  }
   const coach = createCoach()
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
@@ -308,6 +332,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       candles.draw(run)
       deeds.draw()
       map.draw(run, seconds)
+      drawMapGround()
       drawFoundMap(run, seconds)
       found.draw(run, seconds, seen)
       pouch.draw()

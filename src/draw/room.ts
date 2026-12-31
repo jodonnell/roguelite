@@ -445,10 +445,10 @@ export const createRoomView = (): RoomView => {
     return [...toShow, ...back]
   }
 
-  const outsidesOf = ({ plan: { mood } }: Known) =>
+  const outsidesOf = ({ plan: { mood, outside = mood } }: Known) =>
     (["sky", "land"] as const).map((part) => ({
       kind: "far" as const,
-      mood,
+      mood: outside,
       part,
     }))
 
@@ -504,14 +504,15 @@ export const createRoomView = (): RoomView => {
   /** Shows the world outside of this room, once it is painted. */
   const showOutside = (one: Known) => {
     const { mood } = one.plan
-    if (outside === mood) return
+    const next = one.plan.outside ?? mood
+    if (outside === next) return
     const sources = outsidesOf(one).map(
       (job) => [job.part, outsides.get(nameOf(job))] as const,
     )
     if (sources.some(([, source]) => !source)) return
     for (const [part, source] of sources)
       if (source) scene.showFar(part, source)
-    outside = mood
+    outside = next
   }
 
   /** Shows the pieces that the graphics card has by now. */
@@ -575,7 +576,7 @@ export const createRoomView = (): RoomView => {
     drawGround(ground, here.plan.grid, mood)
     ground.visible = true
     hangings.view.visible = false
-    weather.show(mood.weather)
+    weather.show(moods[here.plan.outside ?? here.plan.mood].weather)
     outside = null
     shown.toShow = lookAhead(run, here, seen)
     show(run, shown)
