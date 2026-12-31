@@ -33,6 +33,8 @@ const ROPE_DAMAGE = 18
 
 const TANGLE_SPEED = 38
 const TANGLED_APART = 132
+/** So far before the eyes of the hero, who would hide them otherwise. */
+const TANGLED_AHEAD = 140
 /** Both are bound for so long, which is more than any quarrel of theirs lasts. */
 const KNOT_STEPS = 92
 /** They get there in any case, whatever is in their way. */
@@ -69,7 +71,7 @@ const toWall = (foe: Foe, run: Run): boolean => {
 /** Its hero has skipped to the end: the rope winds around both, and pulls. */
 const tangle = (run: Run, both: readonly Foe[]) => {
   const [him] = both
-  const at = inRoom(run.hero.x)
+  const at = inRoom(run.hero.x + run.hero.facing * TANGLED_AHEAD)
   for (const foe of both) {
     setMood(foe, "strike")
     foe.attack = "tangle"

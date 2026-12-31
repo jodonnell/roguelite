@@ -109,12 +109,14 @@ describe("the skipping rope", () => {
     }
   })
 
-  it("winds around the two in the end, and pulls them to the hero", () => {
+  it("winds around the two in the end, right before the eyes of the hero", () => {
     const { run, bellows } = beginIdea("rope")
     placeHero(run, 10 * CELL)
     skip(run, bellows, () => isKnot(run))
     for (const { x } of pairOf(run)) {
-      expect(Math.abs(x - run.hero.x)).toBeLessThan(3 * CELL)
+      const ahead = (x - run.hero.x) * run.hero.facing
+      expect(ahead).toBeGreaterThan(0)
+      expect(ahead).toBeLessThan(5 * CELL)
     }
   })
 
