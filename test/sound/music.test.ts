@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
-import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { pieces } from "@/src/sound/music"
 import { BARS, BEATS, noteAt, type Piece } from "@/src/sound/music/piece"
 import { scoreOf } from "@/src/sound/music/score"
+import { enterBoss } from "@/test/sim/play"
 
 const countHeard = (piece: Piece, feeling: number) =>
   piece.parts.filter(({ heard }) => heard(feeling) > 0).length
@@ -109,7 +109,7 @@ describe("what is played", () => {
   it("rises as the boss weakens, then makes way for the light", () => {
     const game = newGame()
     const run = toRun(game)
-    enterRoom(run, run.castle.boss, "left")
+    enterBoss(run, "bellChamber")
     expect(scoreOf(game.screen)).toEqual({ piece: "boss", feeling: 0 })
     const [lord] = run.rooms[run.at].foes
     // As if it had landed
@@ -124,7 +124,7 @@ describe("what is played", () => {
   it("turns to the boss's next part when its bell cracks, and not before", () => {
     const game = newGame()
     const run = toRun(game)
-    enterRoom(run, run.castle.boss, "left")
+    enterBoss(run, "bellChamber")
     const [lord] = run.rooms[run.at].foes
     const playing = () => {
       const { feeling } = scoreOf(game.screen) ?? { feeling: 0 }
