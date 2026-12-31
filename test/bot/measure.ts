@@ -204,7 +204,7 @@ export const playRoom = (setting: Setting, name: RoomName) => {
   const at = run.at === 0 ? 1 : 0
   const room = createRoom(plan, plan.doors, 0, template.furniture)
   const keeper = { random: seedRandom(setting.random + 7) }
-  addCompany(keeper, room, plan, AWAY)
+  addCompany(keeper, room, plan, { away: AWAY, isCrowded: false })
   crownSome(keeper, room, plan, AWAY)
   run.rooms[at] = room
   // All of its doors are walled up behind the hero.

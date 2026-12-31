@@ -31,6 +31,8 @@ export type Piece = {
   steps: number
   /** How often it was struck since it began that. */
   hits: number
+  /** For how many more steps it trembles from a blow at it, or right beside it. */
+  trembles: number
 }
 
 /** A top that holds the hero, and takes it along where it goes. */
@@ -42,6 +44,11 @@ export type FurnitureKind = Readonly<{
   step?: (piece: Piece, run: Run) => void
   /** Where a blow reaches it. Without this none does. */
   boxes?: (piece: Piece, run: Run) => readonly Box[]
+  /**
+   * The part that is to be struck or jumped on, for as long as that does something. It
+   * glints there. Without this, it is all of its boxes.
+   */
+  asks?: (piece: Piece, run: Run) => readonly Box[]
   /** What a blow does to it. A plunge bounces off whatever is struck. */
   struck?: (
     piece: Piece,
@@ -94,6 +101,7 @@ export const createPiece = (
   state: "",
   steps: 0,
   hits: 0,
+  trembles: 0,
 })
 
 export const setState = (piece: Piece, state: string) => {

@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
@@ -49,6 +50,12 @@ const tick = (piece: Piece, run: Run) => {
   }
 }
 
+const boxes = (piece: Piece): readonly Box[] => {
+  const x = middleOf(piece)
+  const { y } = piece
+  return [{ left: x - 80, right: x + 80, top: y - 150, bottom: y }]
+}
+
 /**
  * A clock whose spring broke. Every blow in the room moves its hand on, and at twelve
  * all foes stand still, and its weights change places.
@@ -68,11 +75,8 @@ export const towerClock: FurnitureKind = {
     }))
   },
   /** The wheel that winds it, on the floor. */
-  boxes: (piece) => {
-    const x = middleOf(piece)
-    const { y } = piece
-    return [{ left: x - 80, right: x + 80, top: y - 150, bottom: y }]
-  },
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck: tick,
   step(piece, run) {
     const health = healthIn(run)

@@ -44,7 +44,7 @@ export const createWrecks = (): Wrecks => {
   /** Those that have gone are used again. */
   const spare: Sprite[] = []
 
-  for (const kind of ["jar", "chest", "hoard"] as const) {
+  for (const kind of ["jar", "chest", "trove", "hoard"] as const) {
     for (const glass of propGlass[kind]) {
       onPainted(glass, ({ normal, left, top }) => {
         const { source, orig } = normal
