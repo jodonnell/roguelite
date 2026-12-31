@@ -6,7 +6,8 @@ import { type FindName, findOf } from "./index"
 
 /*
  * Finds that have to do with spells are of no use to whoever has none. So each brings
- * one along, and there is none of them where no spell is left to be brought.
+ * one along, and there is none of them where no spell is left to be brought. Nor is there
+ * one that changes the knack of another hero.
  */
 
 export const canTurnUp = (run: Run, name: FindName): boolean => {

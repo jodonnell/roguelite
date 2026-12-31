@@ -80,7 +80,9 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
   const { damage } = ownStats(run)
   const isOwn = run.stats.ownAttack === "bellguard"
   let rammed: number[] = []
-  const isSpending = () => !isOwn || (hero.move === "swing" && hero.chain === 3)
+  let answers = knack.answers
+  const isSpending = () =>
+    !isOwn || (hero.move === "swing" && hero.chain === 3 && !answers)
   const isAhead = (x: number) => (x - hero.x) * hero.facing >= 0
   const hasWall = (foe: Foe) => {
     const y = foe.y - foe.height / 2
@@ -160,6 +162,7 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.isJumping = false
     },
     step(t) {
+      if (hero.chain === 1) answers = false
       if (hero.move !== "knack" || since === Infinity) return
       if (t - since >= DUCK_STEPS) hero.move = "free"
       if (hero.isGrounded) hero.vx *= 0.8
@@ -174,6 +177,7 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       if (!isRung) return { worth: KNOCKED_WORTH, isRung }
       hero.chain = 2
       hero.chainLeft = 45
+      answers = true
       const isCharged = isLight && tolls < MOST_TOLLS
       if (isCharged) tolls += 1
       const worth = RING_WORTH + (isCharged ? TOLL_WORTH : 0)

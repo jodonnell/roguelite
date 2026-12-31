@@ -26,6 +26,7 @@ import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
+import { filmsOfBell } from "./bellguard"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
 import { anglerFilms } from "./angler"
@@ -690,6 +691,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...doorwardFilms,
   ...millerScenes,
   ...moveFilms,
+  ...filmsOfBell({ inRoom, alone, put }),
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

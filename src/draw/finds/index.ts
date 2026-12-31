@@ -14,6 +14,7 @@ import { flightyCarpet } from "./flightyCarpet"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
 import { homesickString } from "./homesickString"
+import { hotButter } from "./hotButter"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -24,6 +25,7 @@ import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
 import { otherEnd } from "./otherEnd"
 import { oneSkittle } from "./oneSkittle"
+import { olderSister } from "./olderSister"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { prizePumpkin } from "./prizePumpkin"
@@ -40,6 +42,7 @@ import { wrongMill } from "./wrongMill"
 import { welcomeMat } from "./welcomeMat"
 import { tuningFork } from "./tuningFork"
 import { wormWithAmbitions } from "./wormWithAmbitions"
+import { unhurriedClapper } from "./unhurriedClapper"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -59,6 +62,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   greedyWishbone,
   guestBook,
   homesickString,
+  hotButter,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -69,6 +73,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   movingGhost,
   otherEnd,
   oneSkittle,
+  olderSister,
   pickledBees,
   pottersApology,
   prizePumpkin,
@@ -85,4 +90,5 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   welcomeMat,
   tuningFork,
   wormWithAmbitions,
+  unhurriedClapper,
 }

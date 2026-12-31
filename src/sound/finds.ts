@@ -208,6 +208,9 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     const back = { attack: 0.02, length: 0.3, loud: 0.12 }
     tone(later(synth, 0.2), { from: from * 1.5, to: from * 0.75, ...back })
   },
+  // The bell itself is heard as it slides: see the sounds of his knack.
+  hotButter: (synth) =>
+    noise(synth, { from: 5200, to: 3000, length: 0.3, loud: 0.12 }),
   jamJarEcho(synth) {
     // Everything, everything, all at once.
     for (const [i, loud] of [0.34, 0.2, 0.12, 0.07].entries()) {
@@ -271,6 +274,17 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     tone(synth, { from: 260, to: 1040, attack: 0.01, length: 0.1, loud: 0.26 })
     noise(synth, { from: 900, to: 3600, length: 0.1, loud: 0.22 })
     bell(later(synth, 0.09), { pitch: pitchOf("D6"), length: 0.4, loud: 0.17 })
+  },
+  olderSister(synth, reach) {
+    // She is put down, or speaks up: an octave under him, and with more to say.
+    if (reach === 0) {
+      knock(synth, 190, 0.3)
+      return
+    }
+    const pitch = pitchOf("D4")
+    bell(synth, { pitch, length: 1.1, loud: 0.27, bent: 0.008 })
+    bell(synth, { pitch: pitch * 1.5, length: 0.7, loud: 0.1 })
+    tone(synth, { from: pitch / 2, to: pitch / 2.1, length: 0.2, loud: 0.24 })
   },
   pickledBees(synth) {
     tone(synth, {
@@ -340,6 +354,8 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
     tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
   },
+  unhurriedClapper: (synth) =>
+    bell(synth, { pitch: pitchOf("A3"), length: 0.5, loud: 0.2 }),
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)

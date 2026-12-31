@@ -23,6 +23,8 @@ export type Scene = Readonly<{
   hurtAt?: number
   /** The step in which all of them attack. */
   attacksAt?: number
+  /** The steps in which something flies at the hero, for its knack to catch. */
+  catches?: readonly number[]
   /** The part of its health that the hero has. Its health is only seen then. */
   health?: number
   hasSpell?: true
@@ -134,6 +136,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       [84],
     ],
   },
+  hotButter: {
+    foes: [{ away: 3 }, { away: 5.6, kind: "puddlewick" }, { away: 8 }],
+    beats: [[24], [66, "spell"], [70]],
+  },
   jamJarEcho: {
     foes: [{ away: -1.8 }, { away: 2.4 }, { away: 4.6, kind: "puddlewick" }],
     beats: [[34], [2, "conjure"], [90]],
@@ -184,6 +190,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   oneSkittle: {
     foes: [{ away: 1.6 }, { away: 4, kind: "puddlewick" }, { away: 6.6 }],
     beats: [[20], ...swings(1), [90], ...swings(1), [70]],
+  },
+  olderSister: {
+    foes: [{ away: -2.4 }, { away: 2.4 }, { away: 3.8, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [40], ...swings(4), [40]],
   },
   pickledBees: {
     foes: [{ away: 1.6 }, { away: 5, kind: "puddlewick" }, { away: 7 }],
@@ -273,5 +283,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   wormWithAmbitions: {
     foes: [{ away: 7.4 }, { away: 9.6, kind: "puddlewick" }],
     beats: [[24], [2, "spell"], [56], [2, "attack"], [70]],
+  },
+  unhurriedClapper: {
+    foes: [{ away: -2 }, { away: 2.2 }, { away: 4.6, kind: "puddlewick" }],
+    beats: [[24], [92, "spell"], [80]],
+    catches: [36, 66],
   },
 }
