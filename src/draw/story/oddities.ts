@@ -60,6 +60,10 @@ export const ODD_LINES: Readonly<
     "It was just what % had always wanted.",
     "Many happy returns, said the room.",
   ],
+  caseBurst: [
+    "A sock is also a kind of argument.",
+    "% had wondered where that was.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

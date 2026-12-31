@@ -83,7 +83,7 @@ const PAGES: readonly Page[] = [
     custom: ["gear"],
   },
   {
-    quirk: ["mothFriend", "goose"],
+    quirk: ["mothFriend", "goose", "neverUnpacked"],
     foe: ["crumbailiff"],
     room: ["flueClimb"],
     upgrade: ["deepPurse"],

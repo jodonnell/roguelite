@@ -24,8 +24,8 @@ const heroOf = ({ hero: before, stats }: Run, { hero }: Run): Run["hero"] => ({
 
 /** The quirks go on with what isn't about a room. */
 const oddOf = ({ odd }: Run): Run["odd"] => {
-  const { isTold, applause, hasHelped, hats, wound } = odd
-  return { ...createOdd(), isTold, applause, hasHelped, hats, wound }
+  const { isTold, applause, hasHelped, hats, wound, cases } = odd
+  return { ...createOdd(), isTold, applause, hasHelped, hats, wound, cases }
 }
 
 const gearOf = (

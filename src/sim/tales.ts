@@ -166,6 +166,11 @@ const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
     "squeaks when it runs",
     "has soap behind both ears",
   ],
+  neverUnpacked: [
+    "is only here for a week",
+    "brought eleven umbrellas",
+    "has lost the key to all of it",
+  ],
   onStage: [
     "bows to the furniture",
     "died well in rehearsal",

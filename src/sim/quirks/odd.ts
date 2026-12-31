@@ -8,6 +8,7 @@ import type { Hats } from "./hatLover"
 import type { Chat } from "./jarTalker"
 import type { ShadowBlow } from "./lateShadow"
 import type { Bubble } from "./neverRinsed"
+import type { Packed } from "./neverUnpacked"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
 
@@ -45,6 +46,9 @@ export type Odd = {
   presents?: Present[]
   /** How many there have been. */
   wrapped?: number
+  /** What is in its suitcases, and the rooms in which it could pack one again. */
+  cases?: Packed[]
+  wonIn?: number[]
   stones?: Stone[]
   /** The step from which on another comes loose, and until when nobody shakes a foe. */
   nextStone?: number

@@ -1,4 +1,5 @@
 import type { Direction } from "@/src/sim/body"
+import type { Packed } from "./neverUnpacked"
 import type { Present } from "./birthday"
 import type { Piece } from "./brassBand"
 import type { Hat } from "./hatLover"
@@ -50,4 +51,7 @@ export type QuirkEvent = Readonly<
   | { type: "stoneBroke" }
   /** Somebody touches a present, and a little later it is open. */
   | { type: "unwraps" | "opened"; holds: Present["holds"] }
+  /** A suitcase bursts, and these foes have a sock over their eyes now. */
+  | { type: "caseBurst"; holds: Packed; foes: readonly number[] }
+  | { type: "packed" }
 >

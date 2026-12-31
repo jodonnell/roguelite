@@ -19,6 +19,7 @@ import { magnetic } from "./magnetic"
 import { mightySneeze } from "./mightySneeze"
 import { mothFriend } from "./mothFriend"
 import { neverRinsed } from "./neverRinsed"
+import { neverUnpacked } from "./neverUnpacked"
 import { onStage } from "./onStage"
 import { ownCloud } from "./ownCloud"
 import type { Quirk } from "./quirk"
@@ -55,6 +56,7 @@ export const quirks = {
   neverRinsed,
   giantSteps,
   birthday,
+  neverUnpacked,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks

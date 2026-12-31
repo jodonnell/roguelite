@@ -278,4 +278,18 @@ export const QUIRK_SOUNDS: {
       }),
     )
   },
+  caseBurst(synth, { holds }) {
+    // Two locks spring open, and cloth flaps out.
+    for (const after of [0, 0.05])
+      tone(synth, { from: 2100, to: 1300, after, length: 0.05, loud: 0.17 })
+    noise(synth, { from: 500, to: 1900, after: 0.06, length: 0.3, loud: 0.3 })
+    if (holds === "laundry")
+      for (const after of [0.2, 0.3, 0.38, 0.5])
+        noise(synth, { from: 700, to: 300, after, length: 0.07, loud: 0.14 })
+  },
+  packed(synth) {
+    noise(synth, { from: 420, to: 240, length: 0.09, loud: 0.2 })
+    for (const after of [0.16, 0.25])
+      tone(synth, { from: 1300, to: 1900, after, length: 0.05, loud: 0.13 })
+  },
 }
