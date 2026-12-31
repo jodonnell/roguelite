@@ -723,6 +723,24 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }),
   ...bossesFilms,
   ...ideaFilms,
+  ...Object.fromEntries(
+    (["stop", "stays"] as const).map((idea) => [
+      `again-${idea}`,
+      () =>
+        inRoom({
+          room: "recordHall",
+          ...OF_BOSS,
+          column: 9,
+          steps: 600,
+          isEntry: true,
+          stage(run) {
+            withIdea(run, idea)
+            run.heir = { ...run.heir, quirk: "storyteller" }
+            run.hero.safeSteps = 1e5
+          },
+        }),
+    ]),
+  ),
   "again-elastic": againFilm("elastic", overElastic(false)),
   "again-elastic-cut": againFilm("elastic", overElastic(true)),
   "again-springs": againFilm("springs", (at, run) => {

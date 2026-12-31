@@ -8,9 +8,7 @@ import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { atBoss, newRun, withIdea } from "./play"
 
-const LORDS = parts
-  .map(({ boss }, part) => ({ boss, part }))
-  .filter(({ boss }) => ideasOf(boss).length > 0)
+const LORDS = parts.map(({ boss }, part) => ({ boss, part }))
 const SEEDS = Array.from({ length: 16 }, (_, i) => i + 1)
 
 /** One of the family sets out where this lord is, and wins against it or falls. */
