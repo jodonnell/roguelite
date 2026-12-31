@@ -22,7 +22,7 @@ export type Knot = Place & {
 }
 
 /** Yarn that lies about. She winds it up by walking over it. */
-type Loose = Body & {
+export type Loose = Body & {
   age: number
   /** It rolls to her by itself, and stops at nothing. */
   isComing: boolean

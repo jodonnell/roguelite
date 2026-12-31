@@ -19,7 +19,7 @@ import {
 } from "./yarn"
 
 /** First the thread goes tight: that is seen before anybody flies. */
-const TIGHT_STEPS = 6
+export const TIGHT_STEPS = 6
 const LONGEST_STEPS = 34
 const FOE_SPEED = 27
 const HERO_SPEED = 29

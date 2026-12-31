@@ -3,7 +3,19 @@ import type { Shape } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, fallenWith, hold, type Moves, once } from "./moves"
+import { YARN } from "./knacks/yarn/glass"
+import {
+  aim,
+  type Change,
+  fallenWith,
+  hold,
+  holdBoth,
+  type Moves,
+  once,
+} from "./moves"
+import { easeOut, overshoot } from "../pose"
+import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
+import type { Run } from "@/src/sim/state"
 
 const SKIN = "#ffbc92"
 const HAIR = ["#eef0fa", "#dcdff0"]
@@ -11,7 +23,6 @@ const COAT = ["#a88ae8", "#9a7ade"]
 const FRONT = "#fff0c0"
 const GOLD = "#ffcf4a"
 const PLUM = ["#6f3fb0", "#6236a0"]
-const RED = "#e8332c"
 
 /** One hand on her back, as she was taught. */
 const handOnBack: Change = { farHandX: -46, farHandY: -46 }
@@ -38,6 +49,129 @@ const running = (stride: number): Change => {
 /** It is over before it is seen. */
 const lunge = (part: number) => 1 - (1 - part) ** 5
 
+/** The hand goes far back, and the point stays on whoever is before her. */
+const enGarde = (turn: number): Change => ({
+  lean: -0.16,
+  tall: 0.95,
+  bodyX: -20,
+  bodyTurn: -0.06,
+  ...hold(-46, -92, turn),
+  farHandX: 44,
+  farHandY: -100,
+  nearLegX: 26,
+  nearLegY: -12,
+  nearLegTurn: -0.5,
+  farLegX: -20,
+  farLegTurn: 0.2,
+})
+/** A step into it, as long as she is. */
+const thrust = (turn: number, tall = 0.9): Change => ({
+  lean: 0.14,
+  tall,
+  bodyX: 36,
+  bodyY: 6,
+  ...hold(84, -78, turn),
+  farHandX: -76,
+  farHandY: -106,
+  nearLegX: 62,
+  nearLegTurn: -0.35,
+  farLegX: 4,
+  farLegY: -2,
+  farLegTurn: 0.95,
+})
+
+const wide: Change = {
+  nearLegX: 34,
+  nearLegTurn: -0.4,
+  farLegX: -30,
+  farLegTurn: 0.35,
+}
+/** The needle has just left her hand. */
+const thrown = (up: number): Change => ({
+  lean: 0.12 - up * 0.2,
+  bodyX: 14,
+  ...hold(-14, -96, -2.2),
+  farHandX: 82 - up * 40,
+  farHandY: -88 - up * 50,
+  ...wide,
+})
+/** She sits back into it before she pulls, with both hands on the thread. */
+const heaving: Change = {
+  lean: 0.16,
+  tall: 0.9,
+  bodyX: 16,
+  bodyY: 8,
+  ...hold(80, -70, -0.5),
+  farHandX: 70,
+  farHandY: -58,
+  ...wide,
+}
+const hauling: Change = {
+  lean: -0.34,
+  tall: 1.02,
+  bodyX: -16,
+  helmTurn: -0.12,
+  ...holdBoth(-22, -100, -2.5),
+  ...wide,
+  nearLegX: 44,
+  nearLegY: -6,
+}
+/** Stretched out behind her own rapier, with her shoes in the air. */
+const flying = (turn: number): Change => ({
+  lean: 1.05 + turn,
+  tall: 1.08,
+  ...hold(40, -140, -1.35),
+  farHandX: 22,
+  farHandY: -140,
+  helmTurn: -0.6,
+  nearLegX: 8,
+  nearLegY: 2,
+  nearLegTurn: 0.3,
+  farLegX: -14,
+  farLegY: -4,
+  farLegTurn: 0.6,
+})
+const through: Change = {
+  lean: 0.3,
+  tall: 0.82,
+  bodyX: 40,
+  bodyY: 10,
+  ...hold(92, -76, -0.3),
+  farHandX: -80,
+  farHandY: -96,
+  nearLegX: 60,
+  nearLegY: -6,
+  nearLegTurn: -0.7,
+  farLegX: -30,
+  farLegY: -8,
+  farLegTurn: 1.3,
+}
+
+const THROW_STEPS = 7
+
+/** What her yarn has her do now. */
+const knack = ({ hero }: Run) => {
+  if (hero.knack?.of !== "grandmother") return null
+  const { needle, pull } = hero.knack
+  if (hero.move === "knack") {
+    if (pull?.kind === "through") return aim("through", 3, easeOut, through)
+    // Steeply up she nearly stands, and level she lies in the air.
+    const steep = Math.atan2(-hero.vy, Math.abs(hero.vx))
+    return aim("flying", 5, easeOut, flying(-steep * 0.7))
+  }
+  if (hero.move !== "free") return null
+  if (pull) {
+    return pull.steps <= TIGHT_STEPS
+      ? aim("heaving", 5, easeOut, heaving)
+      : aim("hauling", 5, overshoot, hauling)
+  }
+  if (needle && !needle.isBack && needle.steps <= THROW_STEPS) {
+    const up = Math.max(0, -needle.vy / Math.hypot(needle.vx, needle.vy))
+    return aim("thrown", 3, overshoot, thrown(up))
+  }
+  return null
+}
+
 const moves: Partial<Moves> = {
   idle: (time) => {
     const breath = Math.sin(time * 0.05)
@@ -53,8 +187,7 @@ const moves: Partial<Moves> = {
   stride: 92,
   rising: {
     tall: 1.04,
-    // It trails behind her, under her hair.
-    ...hold(34, -56, -3.62),
+    ...hold(64, -76, -1.05),
     ...handOnBack,
     nearLegX: 12,
     nearLegY: -8,
@@ -90,63 +223,13 @@ const moves: Partial<Moves> = {
     farLegY: -4,
     farLegTurn: 0.75,
   },
+  // She never cuts: she draws her hand back and thrusts, level, high and low.
   swings: [
-    {
-      windup: {
-        lean: -0.1,
-        tall: 1.04,
-        bodyX: -8,
-        bodyTurn: -0.05,
-        ...hold(-4, -112, -2.6),
-        ...handOnBack,
-        nearLegX: 20,
-        nearLegY: -8,
-        nearLegTurn: -0.4,
-      },
-      // A step into it, as long as she is.
-      cuts: [
-        {
-          lean: 0.14,
-          tall: 0.9,
-          bodyX: 36,
-          bodyY: 6,
-          ...hold(84, -78, -0.16),
-          farHandX: -76,
-          farHandY: -106,
-          nearLegX: 62,
-          nearLegTurn: -0.35,
-          farLegX: 4,
-          farLegY: -2,
-          farLegTurn: 0.95,
-        },
-      ],
-      ease: lunge,
-    },
-    {
-      windup: {
-        lean: -0.06,
-        tall: 0.96,
-        bodyX: -8,
-        ...hold(-34, -70, -3.25),
-        ...handOnBack,
-      },
-      cuts: [
-        {
-          lean: 0.06,
-          tall: 1.05,
-          bodyX: 30,
-          ...hold(84, -94, -0.32 - Math.PI * 2),
-          ...handOnBack,
-          nearLegX: 48,
-          nearLegTurn: -0.3,
-          farLegX: 2,
-          farLegY: -3,
-          farLegTurn: 0.75,
-        },
-      ],
-      ease: lunge,
-    },
+    { windup: enGarde(-0.04), cuts: [thrust(-0.05)], ease: lunge },
+    { windup: enGarde(0.1), cuts: [thrust(-0.3, 1.02)], ease: lunge },
+    { windup: enGarde(-0.24), cuts: [thrust(0.14, 0.84)], ease: lunge },
   ],
+  knack,
   slammed: {
     lean: 0.06,
     bodyY: 6,
@@ -205,13 +288,13 @@ const needle = (
       isSharp: true,
       outer: 3.5,
     },
-    { points: oval(x, y, 9), colors: [RED], light: 1.2, outer: 4.5 },
+    { points: oval(x, y, 9), colors: [YARN], light: 1.2, outer: 4.5 },
   ]
 }
-/** A bit of the red yarn she knits with. */
+/** A bit of the yarn she knits with. */
 const yarn = (points: readonly number[]): Shape => ({
   points,
-  colors: [RED],
+  colors: [YARN],
   light: 1.15,
   outer: 3,
 })
@@ -290,8 +373,8 @@ export const grandmother: HeroGlass = {
   ],
   nearArm: armOf("#b89af4", SKIN, 0.85),
   farArm: armOf(PLUM[0], SKIN, 0.85),
-  nearLeg: legOf("#d8383a"),
-  farLeg: legOf("#a02a30"),
+  nearLeg: legOf("#e052b8"),
+  farLeg: legOf("#9c3484"),
   cape: [
     {
       points: [0, -13, 30, -20, 62, -24, 70, 0, 62, 22, 30, 17, 0, 11],
@@ -324,5 +407,5 @@ export const grandmother: HeroGlass = {
   ],
   weaponLength: 236,
   bladeLight: ["#ffe9f4", "#ffc4e0", "#ffffff"],
-  ownColors: [COAT[0], FRONT, RED, HAIR[0]],
+  ownColors: [COAT[0], FRONT, YARN, HAIR[0]],
 }
