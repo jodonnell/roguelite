@@ -22,7 +22,7 @@
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
  * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
- * that boss, and `bosses` is only about that one.
+ * that boss, and `bosses` and `matches` are only about that one.
  * With the name of a hero after it, `heroes`, `matches` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
  * A number after that plays so many times as much: `npm run balance foes 3`.
@@ -485,7 +485,11 @@ if (isWanted("bosses")) {
 if (isWanted("matches")) {
   const spents = [0, 1800]
   const cases = PLAYED.flatMap((hero) =>
-    spents.flatMap((spent) => BOSSES.map((room) => ({ hero, spent, room }))),
+    spents.flatMap((spent) =>
+      BOSSES.filter((one) => one === (boss ?? one)).map((room) => {
+        return { hero, spent, room }
+      }),
+    ),
   )
   const each = cases.map(({ hero, spent, room }) =>
     runs(12, { hero, spent }).map((job) => ({
