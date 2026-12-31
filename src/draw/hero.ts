@@ -35,7 +35,7 @@ type Shown = {
   knack: KnackView
 }
 
-const GAUGE_PLACE = { x: 290, y: 126 }
+const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
 const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
