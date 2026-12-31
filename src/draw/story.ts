@@ -2,6 +2,7 @@ import type { Text } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { foes } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
@@ -50,7 +51,7 @@ export const createStory = (): Story => {
         told += 1
         left = SHOWN_STEPS
       }
-      const isBossHere = rooms[at].foes.some(({ kind }) => kind === "tollcrab")
+      const isBossHere = rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
       view.visible = heir.quirk === "storyteller" && left > 0 && !isBossHere
       view.alpha = Math.min(1, left / 30)
     },

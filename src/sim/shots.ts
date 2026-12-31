@@ -3,7 +3,17 @@ import type { Run } from "./state"
 
 /** What a shot is drawn as. */
 export type ShotLook =
-  "bell" | "blot" | "chip" | "firefly" | "knell" | "puddle" | "wave"
+  | "bell"
+  | "blot"
+  | "chip"
+  | "down"
+  | "firefly"
+  | "honk"
+  | "knell"
+  | "pillow"
+  | "puddle"
+  | "quill"
+  | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
 export type Shot = Body & {

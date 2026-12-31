@@ -4,6 +4,7 @@ import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
 import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
+import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
@@ -44,6 +45,7 @@ export const rooms = {
   bookStairs,
   crookedClimb,
   danceFloor,
+  dryingLoft,
   eggTimer,
   fineDesk,
   flueClimb,

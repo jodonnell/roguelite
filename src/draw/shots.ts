@@ -7,6 +7,7 @@ import { strips } from "./glass/cuts"
 import { createHalo } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
+import { limb } from "./glass/shapes"
 
 type ShotsView = Readonly<{
   view: Container
@@ -128,6 +129,82 @@ const DYING_STEPS = 50
 /** So many steps the rings of a knell take to get as far as they hurt. */
 const KNELL_STEPS = 8
 
+/** One of her feathers, with a point to it. It flies to the right. */
+const quill: Glass = [
+  {
+    points: [
+      -46, -4, -38, -17, -8, -18, 20, -9, 48, 0, 20, 7, -10, 15, -36, 13,
+    ],
+    colors: ["#fff6dc", "#7ac8ff", "#ffeec4"],
+    light: 1.35,
+    cut: strips(0.35, 24),
+    outer: 5,
+  },
+  {
+    points: [-54, -2, 22, -1.6, 22, 1.6, -54, 2],
+    colors: ["#ffcf4a"],
+    light: 1.4,
+    outer: 1.4,
+  },
+]
+
+const pillow: Glass = [
+  ...[
+    [-50, -34],
+    [50, -34],
+    [-50, 34],
+    [50, 34],
+  ].map(([x, y]) => disc(x, y, 9, 9, "#ffcf4a", { light: 1.3, outer: 4 })),
+  {
+    points: [
+      -52, -36, -20, -42, 20, -42, 52, -36, 56, -12, 56, 12, 52, 36, 20, 42,
+      -20, 42, -52, 36, -56, 12, -56, -12,
+    ],
+    colors: ["#fff6dc", "#ff9ccc", "#fff0e6", "#b79aff"],
+    light: 1.2,
+    cut: (x) => Math.floor((x + 60) / 24),
+    outer: 6,
+  },
+]
+
+const tuft: Glass = [
+  disc(-15, 5, 15, 13, "#fff0e6", { light: 1.3, outer: 4 }),
+  disc(15, 6, 15, 12, "#ffeec4", { light: 1.3, outer: 4 }),
+  disc(-2, -7, 18, 17, "#fff6dc", { light: 1.45, outer: 4 }),
+  {
+    points: limb([0, 0, 6, 14, 4, 25], [3, 3, 2]),
+    colors: ["#ffcf4a"],
+    light: 1.3,
+    outer: 2.5,
+  },
+]
+
+/** One honk: it opens to the right, as a mouth does. */
+const honk: Glass = [
+  [-34, 22],
+  [-6, 38],
+  [24, 54],
+].map(([x, r], i) => ({
+  points: limb(
+    [
+      x - r * 0.35,
+      -r,
+      x + r * 0.42,
+      -r * 0.55,
+      x + r * 0.62,
+      0,
+      x + r * 0.42,
+      r * 0.55,
+      x - r * 0.35,
+      r,
+    ],
+    [3, 9, 11, 9, 3],
+  ),
+  colors: [["#fff2b8", "#ffd45a", "#ffb93a"][i]],
+  light: 1.5,
+  outer: 4.5,
+}))
+
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
   blot() {
     const view = withHalo(blot, DANGER)
@@ -220,6 +297,53 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  quill() {
+    const view = withHalo(quill, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        view.scale.set(SCALE, SCALE * (1 + Math.sin(age * 0.9) * 0.14))
+      },
+    }
+  },
+  pillow() {
+    const view = withHalo(pillow, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        // The faster it falls, the longer it gets.
+        const long = Math.min(0.16, shot.vy * 0.009)
+        const wobble = Math.sin(age * 0.45) * 0.05
+        view.rotation = Math.sin(shot.x + age * 0.12) * 0.16
+        view.scale.set(SCALE * (1 - long + wobble), SCALE * (1 + long - wobble))
+      },
+    }
+  },
+  down() {
+    const view = withHalo(tuft, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = Math.sin(shot.x + age * 0.11) * 0.5
+        view.scale.set(SCALE)
+      },
+    }
+  },
+  honk() {
+    const inner = withHalo(honk, DANGER)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const swell = Math.min(1, 0.5 + age / 12) + Math.sin(age * 0.7) * 0.07
+        inner.scale.set(
+          SCALE * Math.sign(shot.vx) * swell,
+          SCALE * (2 - swell) * Math.min(1, 0.4 + age / 8),
+        )
+      },
+    }
+  },
   firefly() {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -242,7 +366,19 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([blot, chip, wave, pool, flame, firefly, wing])
+  preloadGlass([
+    quill,
+    pillow,
+    tuft,
+    honk,
+    blot,
+    chip,
+    wave,
+    pool,
+    flame,
+    firefly,
+    wing,
+  ])
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

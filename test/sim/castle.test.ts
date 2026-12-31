@@ -64,6 +64,16 @@ describe("a castle", () => {
     }
   })
 
+  it("has any of the bosses, by its seed", () => {
+    const bosses = Object.keys(rooms).filter(
+      (name) => rooms[name as keyof typeof rooms].kind === "boss",
+    )
+    const met = new Set(
+      castles.map(({ rooms: all, boss }) => all[boss].template),
+    )
+    expect([...met].sort()).toEqual(bosses.sort())
+  })
+
   it("has doors that lead back the way they came", () => {
     for (const castle of castles) {
       castle.rooms.forEach((_, room) => {

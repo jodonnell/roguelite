@@ -16,10 +16,12 @@ export type GameEvent = Readonly<
           | "crack"
           | "thud"
           | "hiccup"
+          | "honk"
           | "moth"
           | "ring"
           | "wardBroke"
           | "room"
+          | "seam"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

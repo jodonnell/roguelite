@@ -1,7 +1,9 @@
 import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
+import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
@@ -38,13 +40,19 @@ const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
+const DOWN = ["#fff6dc", "#fff0e6", WHITE]
+
 const SHOT_COLORS = {
   bell: ["#d9923a", "#ffcf4a"],
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  down: DOWN,
+  honk: GOLD,
   knell: GOLD,
+  pillow: DOWN,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  quill: ["#ffeec4", "#7ac8ff"],
   wave: GOLD,
 }
 
@@ -59,7 +67,7 @@ export const createEffects = (): Effects => {
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
-  let finale: { at: PointData; steps: number } | null = null
+  let finale: { kind: FoeName; at: PointData; steps: number } | null = null
 
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
@@ -91,7 +99,7 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhikp", WHITE)
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -176,7 +184,7 @@ export const createEffects = (): Effects => {
       }
       case "foeFell": {
         const colors = foeGlasses[event.kind].splinters
-        const isBoss = event.kind === "tollcrab"
+        const isBoss = kindOf(event.kind).isBoss
         ring(event, isBoss ? 420 : 170, [...colors, WHITE])
         glow(event, isBoss ? 620 : 230, colors[0])
         burst(event, {
@@ -189,7 +197,8 @@ export const createEffects = (): Effects => {
           life: isBoss ? 60 : 36,
           headStart: 2,
         })
-        if (isBoss) finale = { at: { x, y }, steps: FINALE_STEPS }
+        if (isBoss)
+          finale = { kind: event.kind, at: { x, y }, steps: FINALE_STEPS }
         shakeBy(isBoss ? MOST_SHAKE : 15)
         break
       }
@@ -301,6 +310,27 @@ export const createEffects = (): Effects => {
         })
         shakeBy(MOST_SHAKE)
         break
+      case "honk":
+        ring(event, 90, GOLD)
+        glow(event, 130, "#ffd45a")
+        tag(x, y - 110, "honk!", "#ffe08a", 40)
+        shakeBy(6)
+        break
+      case "seam":
+        ring(event, 300, DOWN)
+        glow(event, 420, "#fff0d0")
+        burst(event, {
+          count: 34,
+          colors: DOWN,
+          vy: -3,
+          speed: 15,
+          size: 17,
+          gravity: 0.05,
+          life: 90,
+        })
+        tag(x, y - 120, "rrrip!", WHITE, 52)
+        shakeBy(24)
+        break
       case "room":
         shards.clear()
         rings.clear()
@@ -311,10 +341,10 @@ export const createEffects = (): Effects => {
     }
   }
 
-  /** The great bell bursts again and again, here and there. */
-  const goOn = ({ at, steps }: { at: PointData; steps: number }) => {
+  /** What is left of a boss bursts again and again, here and there. */
+  const goOn = ({ kind, at, steps }: NonNullable<typeof finale>) => {
     if (steps % 9 !== 0) return
-    const { splinters } = foeGlasses.tollcrab
+    const { splinters } = foeGlasses[kind]
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
