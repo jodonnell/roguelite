@@ -4,6 +4,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { isTooSoon, mayBegin } from "@/src/sim/turns"
 import { type PairName, pairs } from "./index"
 import type { Pair } from "./pair"
@@ -20,18 +21,28 @@ const STARTLED_STEPS = 18
 const names = Object.keys(pairs) as PairName[]
 const pairOf = (name: PairName): Pair => pairs[name]
 
-const isAtEase = ({ mood, moodSteps, stunSteps, reign, bond, purse }: Foe) =>
-  mood === "idle" &&
-  moodSteps > EASE_STEPS &&
-  stunSteps === 0 &&
-  purse === 0 &&
-  !reign &&
-  !bond
+/** A blow, a fling or a frame keeps it from doing its part. */
+const isStopped = ({ stunSteps, heldSteps }: Foe) =>
+  stunSteps > 0 || heldSteps > 0
+
+const isAtEase = (foe: Foe) => {
+  const { mood, moodSteps, reign, bond, purse } = foe
+  return (
+    mood === "idle" &&
+    moodSteps > EASE_STEPS &&
+    !isStopped(foe) &&
+    purse === 0 &&
+    !reign &&
+    !bond
+  )
+}
 
 /** Two of the foes here that can do something together now, by chance. */
 const form = (run: Run) => {
   const { foes } = run.rooms[run.at]
-  const ready = foes.filter((foe) => isAtEase(foe) && isInSight(foe, run))
+  const ready = foes.filter(
+    (foe) => isAtEase(foe) && !isRobbed(run, foe) && isInSight(foe, run),
+  )
   const teams = names.flatMap((pair) => {
     const { leads, mates, fits } = pairOf(pair)
     return ready
@@ -83,7 +94,7 @@ export const stepPairs = (run: Run) => {
   const name = (lead ?? mate)?.bond?.pair
   if (!name) return
   const pair = pairOf(name)
-  if (!lead?.bond || !mate || lead.stunSteps > 0 || mate.stunSteps > 0) {
+  if (!lead?.bond || !mate || isStopped(lead) || isStopped(mate)) {
     part(run, bound)
     // Both are startled by a blow that hits one.
     for (const foe of bound)

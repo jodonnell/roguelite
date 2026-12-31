@@ -1,3 +1,4 @@
+import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
@@ -302,14 +303,14 @@ describe("the first run of a family", () => {
     die(game)
     turnPage(game)
     press(game, "confirm")
-    expect(game.screen).toMatchObject({ chosen: "swallowRibbon" })
+    expect(game.screen).toMatchObject({ chosen: FIRST_UPGRADE })
     press(game, "confirm")
-    expect(game.legacy.levels).toEqual({ swallowRibbon: 1 })
+    expect(game.legacy.levels).toEqual({ [FIRST_UPGRADE]: 1 })
     expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
     press(game, "confirm")
     // It is seen at once what was bought, and only then.
-    expect(game.screen).toMatchObject({ bought: ["swallowRibbon"] })
-    expect(runOf(game).stats.dashes).toBeGreaterThan(0)
+    expect(game.screen).toMatchObject({ bought: [FIRST_UPGRADE] })
+    expect(runOf(game).stats.airJumps).toBeGreaterThan(0)
     die(game)
     turnPage(game)
     toRun(game)

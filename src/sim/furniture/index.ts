@@ -5,6 +5,7 @@ import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
@@ -38,47 +39,57 @@ import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 
-/** Everything in rooms that can be played with. */
-export const furniture = {
-  aunt,
-  bellows,
-  boards,
-  bubble,
-  bud,
-  chandelier,
-  cheese,
-  diary,
-  doorman,
-  doorstop,
-  drawer,
-  drum,
-  hatStack,
-  honeyPlug,
-  inkNib,
-  jelly,
-  knightHand,
-  letterGoose,
-  lighthouse,
-  moth,
-  mouseTrap,
-  nightLamp,
-  pennyJam,
-  popUp,
-  readingPile,
-  rose,
-  sand,
-  spool,
-  stormJar,
-  stuckDrawer,
-  suds,
-  towerClock,
-  trolley,
-  turnpole,
-  twinBells,
-  visor,
-  wallMap,
-  waxLid,
-  whaleTail,
-} satisfies Record<string, FurnitureKind>
+const everything = () =>
+  ({
+    aunt,
+    bellows,
+    boards,
+    bubble,
+    bud,
+    chandelier,
+    cheese,
+    cork,
+    diary,
+    doorman,
+    doorstop,
+    drawer,
+    drum,
+    hatStack,
+    honeyPlug,
+    inkNib,
+    jelly,
+    knightHand,
+    letterGoose,
+    lighthouse,
+    moth,
+    mouseTrap,
+    nightLamp,
+    pennyJam,
+    popUp,
+    readingPile,
+    rose,
+    sand,
+    spool,
+    stormJar,
+    stuckDrawer,
+    suds,
+    towerClock,
+    trolley,
+    turnpole,
+    twinBells,
+    visor,
+    wallMap,
+    waxLid,
+    whaleTail,
+  }) satisfies Record<string, FurnitureKind>
 
-export type FurnitureName = keyof typeof furniture
+type Furniture = ReturnType<typeof everything>
+export type FurnitureName = keyof Furniture
+let furniture: Furniture | null = null
+
+/**
+ * Everything in rooms that can be played with. It is put together only when it is
+ * needed: some of it hurts, and so calls the rules, which call the furniture.
+ * Whichever file is read first, the others are there by then.
+ */
+export const allFurniture = (): Furniture => (furniture ??= everything())

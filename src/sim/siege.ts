@@ -327,6 +327,7 @@ const open = (run: Run, room: Room, siege: Siege) => {
   const { seller } = run.finds
   const others = [
     ...room.stands,
+    ...room.lecterns,
     ...room.pieces,
     ...(seller?.room === run.at ? [seller] : []),
   ]

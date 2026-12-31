@@ -3,6 +3,7 @@ import { type HeroName, heroes } from "./heroes"
 import { type QuirkName, quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { type Keeper, pick } from "./random"
+import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
@@ -110,3 +111,10 @@ export const statsOf = (
   change?.(stats)
   return stats
 }
+
+/**
+ * What the hero of a run is by itself, whatever it has found. A knack is as strong
+ * as this, so that a weapon makes it neither stronger nor weaker.
+ */
+export const ownStats = ({ weapon, stats, heir, levels }: Run): Stats =>
+  weapon ? statsOf(heir, levels) : stats

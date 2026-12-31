@@ -10,10 +10,7 @@ const BLOW = 1.2
 export const leftBehindShadow: Find = {
   name: "The Left-Behind Shadow",
   line: "It was always a step slow. Now it makes the best of that.",
-  does: "A dash leaves your shadow behind. It strikes all around a moment later. You can dash.",
-  change(stats) {
-    stats.dashes = Math.max(1, stats.dashes)
-  },
+  does: "A dash leaves your shadow behind. It strikes all around a moment later.",
   on: {
     dash(run) {
       putThing(run, {

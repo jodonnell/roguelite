@@ -1,5 +1,6 @@
 import type { Spot } from "./castle"
 import type { Heir } from "./heirs"
+import type { UpgradeName } from "./upgrades"
 
 /*
  * The castle that the first heir of a family comes to is always the same. Its first
@@ -35,3 +36,9 @@ export const FIRST_HEIR: Heir = {
   hero: "bellguard",
   quirk: "storyteller",
 }
+
+/**
+ * What a family is led to buy first, and what the first heir always leaves enough
+ * gold for: a new move, which is felt with the first jump.
+ */
+export const FIRST_UPGRADE: UpgradeName = "cloudBoots"

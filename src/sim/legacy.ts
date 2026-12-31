@@ -1,3 +1,4 @@
+import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
@@ -97,16 +98,10 @@ export const buy = (legacy: Legacy, name: UpgradeName): boolean => {
   return true
 }
 
-/**
- * The first heir comes home with this much at least, whatever became of it: the
- * castle sweeps up after it. It is enough for a first upgrade.
- */
-const LEAST_FIRST_GOLD = 140
-
 /** Hands down what an heir has gained, at the end of its run. */
 export const endRun = (legacy: Legacy, run: Run) => {
   if (legacy.family.length === 0) {
-    run.gold = Math.max(LEAST_FIRST_GOLD, run.gold)
+    run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
   }
   const { heir, gold, ending, rooms, weapon } = run
   const hasWon = ending === "won"

@@ -4,6 +4,7 @@ import { arrange, buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
+import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -16,6 +17,8 @@ import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
+import { createKnack, tellKnack } from "./knack"
+import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
@@ -28,6 +31,7 @@ import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
 import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
+import { type SpellName, spells } from "./spells"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
 import { holdPiece } from "./furniture/piece"
@@ -111,13 +115,17 @@ export const startRun = ({
     rooms: built,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(from.x, from.y, stats),
+    hero: createHero(from.x, from.y, stats, createKnack(heir.hero, stats)),
+    lure: null,
     weapon: null,
     hasMap: gone > 0,
     unfound: (Object.keys(weapons) as WeaponName[]).filter(
       (name) => almanac.has("weapon", name) && name !== left?.weapon,
     ),
     shots: [],
+    spell: null,
+    unread: Object.keys(spells) as SpellName[],
+    conjured: [],
     pairRest: 0,
     finds: createFinds(castle.start),
     gold: 0,
@@ -132,6 +140,7 @@ export const startRun = ({
   placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
+  placeSpells(run)
   return run
 }
 
@@ -150,7 +159,8 @@ export const stepRun = (run: Run, input: Input) => {
       run.freeze -= 1
       readInput(hero, held)
     }
-    for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    const moving = [hero, ...foes, ...run.shots, ...run.conjured, ...loot]
+    for (const body of moving) holdStill(body)
     for (const piece of pieces) holdPiece(piece)
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
@@ -158,24 +168,34 @@ export const stepRun = (run: Run, input: Input) => {
   }
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
-  stepHero(hero, run.stats, held, grid, run.events)
-  holdOnLedges(run, wasGrounded, ride)
+  stepHero(hero, run.stats, held, grid, run.events, (what) =>
+    tellKnack(run, what),
+  )
+  if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  readLectern(run)
+  castFound(run)
   stepTricks(run)
+  const before = run.events.length
   strike(run)
   stepThrown(run)
+  chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
   stepPairs(run)
   stepFoes(run)
+  stepConjured(run)
   stepShots(run)
   rewardRoom(run)
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  tellKnack(run, "after")
+  watchSpell(run)
+  rewardWithSpell(run)
   stepFinds(run)
   goThroughDoors(run)
   stepSiege(run)

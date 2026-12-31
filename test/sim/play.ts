@@ -16,6 +16,8 @@ type Options = Readonly<{
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  /** How many heirs have gone before. */
+  gone?: number
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
 }>
@@ -27,11 +29,13 @@ export const newRun = ({
   stats,
   seed = 1,
   color = 0,
+  gone,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
+    gone,
     stats: { ...bellguard.stats, ...stats },
   })
 

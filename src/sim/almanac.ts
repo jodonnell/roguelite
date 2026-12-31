@@ -52,7 +52,7 @@ const PAGES: readonly Page[] = [
     foe: ["puddlewick"],
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],
-    upgrade: ["swallowRibbon", "whetstone", "porridge"],
+    upgrade: ["cloudBoots", "whetstone", "porridge"],
   },
   {
     hero: ["magpie"],
@@ -66,7 +66,7 @@ const PAGES: readonly Page[] = [
     hero: ["grandmother"],
     foe: ["moonbob"],
     room: ["organLoft"],
-    upgrade: ["cloudBoots"],
+    upgrade: ["swallowRibbon"],
   },
   {
     foe: ["buttress"],

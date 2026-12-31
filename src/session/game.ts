@@ -1,4 +1,4 @@
-import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
   affordable,
@@ -85,13 +85,12 @@ const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
-/** The first upgrade that a family is led to: a new move, which is felt at once. */
-const FIRST: UpgradeName = "swallowRibbon"
+/** The upgrade that a family is led to, until it has one. */
 const firstOf = (legacy: Legacy) =>
   legacy.bosses === 0 &&
   Object.keys(legacy.levels).length === 0 &&
-  affordable(legacy).includes(FIRST)
-    ? FIRST
+  affordable(legacy).includes(FIRST_UPGRADE)
+    ? FIRST_UPGRADE
     : null
 
 /** Where everything is that can be chosen on the page of upgrades. */

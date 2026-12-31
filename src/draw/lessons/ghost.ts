@@ -12,7 +12,7 @@ import type { Run } from "@/src/sim/state"
 import { createFoeFigure } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import type { FurnitureFigure } from "../furniture/figure"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { furnitureLooks } from "../furniture/index"
 import { lip } from "../furniture/lip"
@@ -70,7 +70,7 @@ const createStageOf = (lesson: Lesson): Run => {
 /** The middle of the furniture, for whoever stands on it. */
 const topOf = (run: Run) => {
   const [piece] = run.rooms[run.at].pieces
-  const { ledges }: FurnitureKind = furniture[piece.kind]
+  const { ledges }: FurnitureKind = allFurniture()[piece.kind]
   const [top] = ledges?.(piece, run) ?? []
   return { x: piece.x, y: top?.y ?? piece.y }
 }

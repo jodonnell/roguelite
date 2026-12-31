@@ -1,0 +1,176 @@
+import { describe, expect, it } from "vitest"
+import { boxOf, overlaps } from "@/src/sim/body"
+import { enterRoom } from "@/src/sim/doors"
+import type { FurnitureKind } from "@/src/sim/furniture/piece"
+import { allFurniture } from "@/src/sim/furniture"
+import { CELL, isStoneAt } from "@/src/sim/grid"
+import { type Heir, statsOf } from "@/src/sim/heirs"
+import { type HeroName, heroes } from "@/src/sim/heroes"
+import { NO_INPUT } from "@/src/sim/input"
+import { type QuirkName, quirks } from "@/src/sim/quirks"
+import { draw, pick, seedRandom } from "@/src/sim/random"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import type { RoomTemplate } from "@/src/sim/rooms/template"
+import { stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { newRun } from "../sim/play"
+import { HANDS } from "./hands"
+import { watch } from "./watch"
+
+/*
+ * Plays with the furniture of each room that has some, again and again, and looks
+ * for what must never be. For more of it:
+ *
+ *   SOAK=20 FROM=1000 npx vitest run test/tester/furnished
+ */
+const RUNS = Number(process.env.SOAK ?? 1)
+const FROM = Number(process.env.FROM ?? 1)
+const STEPS = 60 * 60 * (process.env.SOAK ? 3 : 1)
+/** For so long it stays with a piece before it goes to the next. */
+const STAYS = 150
+const STURDY = 1e5
+const MOST_CASTLES = 4000
+const MOST_MORE = 6
+
+const furnished = Object.entries(rooms).flatMap(([name, room]) => {
+  const { furniture: pieces }: RoomTemplate = room
+  return pieces ? [name as RoomName] : []
+})
+
+/** A run in a castle that has this room, and which of its rooms that is. */
+const castleWith = (name: RoomName, seed: number, heir: Heir) => {
+  // Those that teach are only in the castle of the first heir.
+  const isFirst = rooms[name].kind === "first"
+  for (let i = 0; i < MOST_CASTLES; i += 1) {
+    const run = newRun({
+      seed: seed * MOST_CASTLES + i,
+      heir,
+      stats: statsOf(heir, {}),
+      gone: isFirst ? 0 : undefined,
+    })
+    const at = run.castle.rooms.findIndex(({ template }) => template === name)
+    if (at >= 0) return { run, at }
+  }
+  throw new Error(`No castle has ${name}`)
+}
+
+/** Brings the hero to a piece, beside it or on it, as long as there is air. */
+const bringTo = (run: Run, keeper: { random: number }) => {
+  const { pieces, grid } = run.rooms[run.at]
+  const { hero } = run
+  if (hero.thrown || hero.move !== "free") return
+  const piece = pick(keeper, pieces)
+  const kind: FurnitureKind = allFurniture()[piece.kind]
+  const boxes = [...(kind.boxes?.(piece, run) ?? [])]
+  const ledges = [...(kind.ledges?.(piece, run) ?? [])]
+  const way = draw(keeper, 2) === 0 ? 1 : -1
+  const onto = ledges.length > 0 && draw(keeper, 3) === 0
+  const { left, right, bottom } = onto
+    ? pick(
+        keeper,
+        ledges.map((ledge) => ({ ...ledge, bottom: ledge.y - 4 })),
+      )
+    : boxes.length > 0
+      ? pick(keeper, boxes)
+      : { left: piece.x, right: piece.x, bottom: piece.y }
+  const x = onto
+    ? left + draw(keeper, Math.max(1, Math.round(right - left)))
+    : way > 0
+      ? left - CELL * 0.9
+      : right + CELL * 0.9
+  const to = { ...hero, x, y: bottom - (onto ? 0 : 1) }
+  const box = boxOf(to)
+  const isFree = [box.left, x, box.right].every((column) =>
+    [box.top, (box.top + box.bottom) / 2, box.bottom - 1].every(
+      (row) => row > 0 && !isStoneAt(grid, column, row),
+    ),
+  )
+  if (!isFree) return
+  Object.assign(hero, { x, y: to.y, wasX: x, wasY: to.y, vx: 0, vy: 0 })
+  hero.isGrounded = false
+  hero.facing = way
+}
+
+const isAtPiece = (run: Run) => {
+  const { left, right, top, bottom } = boxOf(run.hero)
+  const reach = {
+    left: left - run.stats.reach,
+    right: right + run.stats.reach,
+    top: top - CELL,
+    bottom,
+  }
+  return run.rooms[run.at].pieces.some((piece) => {
+    const kind: FurnitureKind = allFurniture()[piece.kind]
+    return (kind.boxes?.(piece, run) ?? []).some((box) => overlaps(reach, box))
+  })
+}
+
+const playIn = (name: RoomName, seed: number) => {
+  const keeper = { random: seedRandom(seed) }
+  const names = Object.keys(heroes) as HeroName[]
+  const heir: Heir = {
+    name: `Heir ${seed}`,
+    hero: names[seed % names.length],
+    quirk: pick(keeper, Object.keys(quirks) as QuirkName[]),
+  }
+  const { run, at } = castleWith(name, seed, heir)
+  run.stats.health = run.hero.health = STURDY
+  // It comes from the side of the start, as whoever plays does.
+  const all = run.castle.rooms
+  const { door } = all[at].exits.reduce((one, other) =>
+    all[other.to].away < all[one.to].away ? other : one,
+  )
+  enterRoom(run, at, door)
+  // Some pieces take their place in the first step.
+  stepRun(run, NO_INPUT)
+  const watcher = watch(run)
+  const hands = HANDS[seed % 3 === 0 ? "mashing" : "wandering"](keeper)
+  const told = new Set<string>()
+  for (let step = 0; step < STEPS && !run.ending; step += 1) {
+    if (run.at !== at) {
+      enterRoom(run, at, door)
+      run.events = []
+      watcher.look()
+    }
+    if (step % STAYS === 0 && run.at === at) bringTo(run, keeper)
+    const input = hands(run)
+    const isPlaying = step % STAYS < STAYS / 2 && isAtPiece(run)
+    const { health } = run.hero
+    stepRun(
+      run,
+      isPlaying
+        ? { ...input, left: false, right: false, attack: step % 12 < 2 }
+        : input,
+    )
+    // With a weapon that it takes, its stats are made anew.
+    if (run.stats.health !== STURDY) {
+      run.stats.health = STURDY
+      run.hero.health = health
+    }
+    for (const event of run.events) {
+      if (event.type === "furniture") told.add(`${event.piece} ${event.what}`)
+    }
+    watcher.look()
+  }
+  return { troubles: watcher.troubles(), told }
+}
+
+describe.each(furnished)("the furniture of %s", (name) => {
+  it("does nothing that is wrong", { timeout: 600_000 }, () => {
+    const found: string[] = []
+    const all = new Set<string>()
+    let more = 0
+    for (let seed = FROM; seed < FROM + RUNS + more; seed += 1) {
+      const { troubles, told } = playIn(name, seed)
+      for (const what of told) all.add(what)
+      // Some pieces are only for a plunge, which takes a few tries.
+      if (all.size === 0 && more < MOST_MORE) more += 1
+      for (const { what, step } of troubles) {
+        found.push(`${what}: seed ${seed}, step ${step}`)
+      }
+    }
+    if (process.env.SOAK) console.log(name, [...all].join(", "))
+    expect(found).toEqual([])
+    expect(all.size).toBeGreaterThan(0)
+  })
+})

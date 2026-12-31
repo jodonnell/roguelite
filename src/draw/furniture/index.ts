@@ -6,6 +6,7 @@ import { bubble } from "./bubble"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
+import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
@@ -48,6 +49,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   bud,
   chandelier,
   cheese,
+  cork,
   diary,
   doorman,
   doorstop,
