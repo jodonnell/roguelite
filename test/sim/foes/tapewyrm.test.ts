@@ -45,6 +45,26 @@ describe("the tapewyrm", () => {
     expect(wyrm.facing).toBe(-1)
   })
 
+  it("lets go of a wall that ends over a door, to get down to the hero", () => {
+    const rows = ROOM.trim().split("\n")
+    const run = runIn(
+      rows
+        .map((row, i) => (i > 4 && i < 8 ? `${row.slice(0, -1)}R` : row))
+        .map((row) => row.replace(mark, "."))
+        .with(3, `#.............${mark}#`)
+        .join("\n"),
+    )
+    playUntil(run, is("windup", ""))
+    expect(wyrmOf(run).y).toBeCloseTo(FLOOR)
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
+  })
+
+  it("doesn't measure a block that is between it and the hero", () => {
+    const run = runIn(ROOM.replace("#.......@....", "#.......@.#.."))
+    play(run, {}, 200)
+    expect(wyrmOf(run).mood).toBe("idle")
+  })
+
   it("measures whoever stands before it, from one wall to the other", () => {
     const run = runIn(ROOM)
     playUntil(run, is("windup", ""))

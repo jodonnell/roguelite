@@ -1,6 +1,7 @@
 import type { Direction } from "@/src/sim/body"
 import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { hasClearWay } from "./clearWay"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const WIDTH = 84
@@ -74,18 +75,25 @@ const climb = (foe: Foe, run: Run, wall: Direction) => {
   const speed = Math.min(CLIMB_SPEED, Math.abs(y) / 5)
   const beside = foe.x + wall * (foe.width / 2 + HOLDS_WITHIN)
   const ahead = middleOf(foe) + way * (speed + 4)
-  foe.vy = isStoneAt(run.rooms[run.at].grid, beside, ahead) ? way * speed : 0
+  const goesOn = isStoneAt(run.rooms[run.at].grid, beside, ahead)
   foe.vx = wall
   foe.facing = wall > 0 ? -1 : 1
+  // Where the wall ends over a door, it lets go to get down to the hero.
+  if (!goesOn && y > SAME_HEIGHT) fall(foe)
+  else foe.vy = goesOn ? way * speed : 0
 }
 
-/** Down to the floor, and there to the nearest wall. Tells whether there is none. */
+/**
+ * Down to the floor, and there to the nearest wall, unless the hero stands there too.
+ * Tells whether it stays where it is.
+ */
 const crawl = (foe: Foe, run: Run): boolean => {
   const { grid } = run.rooms[run.at]
   fall(foe)
   const right = stoneBeside(foe, grid, 1, LOOKS_FOR_WALLS) ?? Infinity
   const left = stoneBeside(foe, grid, -1, LOOKS_FOR_WALLS) ?? Infinity
-  if (right === left) {
+  const isAsHigh = Math.abs(wayToHero(foe, run).y) <= SAME_HEIGHT
+  if (right === left || (foe.isGrounded && isAsHigh)) {
     foe.vx *= 0.8
     turnToHero(foe, run)
     return true
@@ -107,6 +115,7 @@ const look = (foe: Foe, run: Run) => {
   const ahead = x * foe.facing
   if (!isSet || foe.moodSteps < IDLE_STEPS) return
   if (ahead < 0 || ahead > NOTICES || Math.abs(y) > SAME_HEIGHT) return
+  if (!hasClearWay(foe, run)) return
   foe.attack = ""
   setMood(foe, "windup")
 }
