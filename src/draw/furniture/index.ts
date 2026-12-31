@@ -4,6 +4,7 @@ import { chandelier } from "./chandelier"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { honeyPlug } from "./honeyPlug"
+import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
 import { knightHand } from "./knightHand"
 import { moth } from "./moth"
@@ -24,6 +25,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   chandelier,
   drawer,
   honeyPlug,
+  inkNib,
   jelly,
   knightHand,
   moth,
