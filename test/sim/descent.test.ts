@@ -297,7 +297,7 @@ describe("an heir that sets out further in", () => {
       )
     expect(first(runAt(1))).toBeGreaterThan(first(runAt(0)))
     expect(boldest(runAt(1))).toBeGreaterThan(boldest(runAt(0)))
-    expect(boldest(runAt(2))).toBeGreaterThan(boldest(runAt(1)))
+    expect(boldest(runAt(LAST_PART))).toBeGreaterThan(boldest(runAt(1)))
   })
 
   it("is hit harder by the same blow", () => {

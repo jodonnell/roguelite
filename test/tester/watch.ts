@@ -391,7 +391,9 @@ export const watch = (run: Run) => {
       if (isStuck) stuck.add(one)
     }
     for (const shot of shots) {
-      if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
+      // A chick that is down only waits there until it is fetched.
+      if (shot.age > LONGEST_SHOT && !shot.isDown)
+        tell(`${shot.look} never ends`)
       if (isOutside(shot, MOST_OUT)) tell(`${shot.look} far outside`)
     }
     if (shots.length > MOST_SHOTS) tell("too many shots")

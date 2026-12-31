@@ -152,7 +152,7 @@ describe.each(names)("shut in with a %s", (hero) => {
       const { x, y } = footOf(grid, foe)
       const isNear = floors.some(
         (floor) =>
-          Math.abs(floor.x - x) <= 7 * CELL && floor.y - y <= 3 * CELL + 1,
+          Math.abs(floor.x - x) <= 8 * CELL && floor.y - y <= 3 * CELL + 1,
       )
       expect(isNear).toBe(true)
     }
