@@ -26,6 +26,8 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
     | { type: "foeFell"; kind: FoeName; direction: Direction }
+    /** A champion has fallen. A "foeFell" comes with it. */
+    | { type: "crownFell"; kind: FoeName }
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }

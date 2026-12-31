@@ -1,4 +1,5 @@
 import type { Body, Direction } from "@/src/sim/body"
+import type { Reign } from "@/src/sim/champions/champion"
 import { isLedgeAhead } from "@/src/sim/body"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -41,6 +42,8 @@ export type Foe = Body & {
   hitWall: boolean
   /** For how many steps it has waited for its turn to attack: see `turns.ts`. */
   waited: number
+  /** It is a champion: see `champions/`. */
+  reign: Reign | null
 }
 
 /** One kind of foe. Speeds are in pixels per step. */

@@ -1,4 +1,7 @@
 import { boxOf, createBody, moveBody } from "./body"
+import { champions } from "./champions"
+import { actAs } from "./champions/champion"
+import { crown } from "./champions/crown"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
@@ -43,6 +46,7 @@ export const createFoe = (
     purse: 0,
     hitWall: false,
     waited: 0,
+    reign: null,
   }
 }
 
@@ -51,10 +55,11 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
-    ...createFoe(kind, id, homeX, homeY),
-    purse,
-  }))
+  foesHere.map(({ kind, id, homeX, homeY, purse, reign }) => {
+    const foe = createFoe(kind, id, homeX, homeY)
+    foe.purse = purse
+    return reign ? crown(foe) : foe
+  })
 
 /** Keeps a foe off the edge of its room. Doors are for heroes. */
 const keepInside = (foe: Foe, grid: Grid) => {
@@ -72,6 +77,13 @@ const keepInside = (foe: Foe, grid: Grid) => {
   }
 }
 
+/** What a foe goes by: its kind, or more than that if it is a champion. */
+const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
+  const { act } = kindOf(kind)
+  const champion = reign && champions[kind]
+  return champion ? actAs(champion, act) : act
+}
+
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
@@ -83,7 +95,7 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= STUN_BRAKING
     } else {
       foe.moodSteps += 1
-      actInTurn(foe, run, kind.act)
+      actInTurn(foe, run, actOf(foe))
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
