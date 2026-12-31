@@ -6,41 +6,34 @@ import { placeOf } from "./between"
 import { disc, NO_LEAD } from "./foes/pieces"
 import { flungBell } from "./foes/tollcrab"
 import { strips } from "./glass/cuts"
-import { createHalo, preloadHalos } from "./glass/halo"
+import { preloadHalos } from "./glass/halo"
+import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
-import { ellipse, limb } from "./glass/shapes"
+import { championShots, championShotGlass } from "./shots/champions"
+import {
+  DANGER,
+  FRIENDLY,
+  SCALE,
+  type ShotView,
+  turnAhead,
+  withHalo,
+} from "./shots/shotView"
 
 type ShotsView = Readonly<{
   view: Container
   draw: (run: Run, alpha: number) => void
 }>
 
-/** Shots are painted larger than they are, as foes are. */
-const SCALE = 0.7
-/** Whatever hurts the hero has the glow of a warning around it. */
-const DANGER = "#ff3a1e"
-/** And what the hero sends has one of its own. */
+const SOUP_GLOW = "#ffd45a"
+/** What the hero has turned back has a glow of its own. */
 const TURNED = "#ffe27a"
-const FRIENDLY: Readonly<Record<ShotLook, string>> = {
-  blot: TURNED,
-  chip: TURNED,
-  wave: TURNED,
-  puddle: TURNED,
-  bell: TURNED,
-  knell: TURNED,
-  groan: TURNED,
-  squeal: TURNED,
-  puff: TURNED,
-  quaver: TURNED,
-  down: TURNED,
-  honk: TURNED,
-  pillow: TURNED,
-  quill: TURNED,
-  charm: "#d9ff7a",
-  firefly: "#d9ff7a",
-  flame: "#d9ff7a",
-  soup: "#ffd45a",
+/** And so has what it sends itself. */
+const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
+  charm: FRIENDLY,
+  firefly: FRIENDLY,
+  flame: FRIENDLY,
+  soup: SOUP_GLOW,
 }
 
 /** Ink that flies to the right, with a tail behind it. */
@@ -275,23 +268,6 @@ const knell: Glass = Array.from({ length: 10 }, (_, i) => {
   }
 })
 
-type ShotView = Readonly<{
-  view: Container
-  /** What only this look does, drawn where the shot is. */
-  draw: (shot: Shot, age: number) => void
-}>
-
-const withHalo = (glass: Glass, color: string) => {
-  const halo = createHalo(glass)
-  halo.tint = color
-  return new Container({ children: [halo, createPart(glass).view] })
-}
-
-/** Points where it flies. */
-const turnAhead = (view: Container, { vx, vy }: Shot) => {
-  view.rotation = Math.atan2(vy, vx)
-}
-
 const FLAMES = [
   { x: -22, tall: 0.62 },
   { x: 24, tall: 0.58 },
@@ -409,6 +385,7 @@ const honk: Glass = [
 }))
 
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
+  ...championShots,
   bell(glow) {
     const inner = withHalo(flungBell, glow)
     const view = new Container({ children: [inner] })
@@ -710,7 +687,7 @@ export const createShotsView = (): ShotsView => {
     tuft,
     honk,
   ]
-  preloadGlass([...glowing, pool, wing])
+  preloadGlass([...glowing, pool, wing, ...championShotGlass])
   preloadHalos(glowing)
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
@@ -729,7 +706,7 @@ export const createShotsView = (): ShotsView => {
         let shown = views.get(shot)
         if (!shown) {
           const { isFriendly, look } = shot
-          const glow = isFriendly ? FRIENDLY[look] : DANGER
+          const glow = isFriendly ? (SENT[look] ?? TURNED) : DANGER
           shown = { ...createShotView[look](glow), isFriendly }
           views.set(shot, shown)
           view.addChild(shown.view)

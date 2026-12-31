@@ -1,3 +1,4 @@
+import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
@@ -14,9 +15,9 @@ export const jestersApplause: Find = {
   on: {
     foeFell(run, { x, y }) {
       for (const foe of foesNear(run, { x, y }, Infinity)) {
-        if (kindOf(foe.kind).weight >= MERRY_WEIGHT || foe.safeSteps > 0) {
-          continue
-        }
+        const isMerry = kindOf(foe.kind).weight < MERRY_WEIGHT
+        // Nothing breaks off the trick of a champion.
+        if (!isMerry || foe.safeSteps > 0 || isAtTrick(foe)) continue
         foe.stunSteps = Math.max(foe.stunSteps, CLAP_STEPS)
         setMood(foe, "idle")
         tell(run, "jestersApplause", { x: foe.x, y: foe.y - foe.height }, 40)

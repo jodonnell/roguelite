@@ -250,6 +250,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, COACH_BOX, seconds, seen)
+      // The name of a champion is there.
+      coaching.visible = !run.rooms[run.at].foes.some(({ reign }) => reign)
       clearLord(run, LORD_BOX, seconds, seen)
       coach.draw(game, hands.device(), seconds)
 

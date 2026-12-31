@@ -1,4 +1,11 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import {
+  CHAMPION_STUN,
+  CHAMPION_WEIGHT,
+  isAtTrick,
+  keepsItsMood,
+} from "./champions/champion"
+import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
@@ -171,14 +178,18 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   const damage = blow.damage * (softness?.(foe) ?? 1)
   foe.health -= damage
-  foe.vx = (direction * FOE_THROW_BACK * push) / weight
-  foe.vy = -FOE_THROW_UP / weight
+  if (!isAtTrick(foe)) {
+    const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
+    foe.vx = (direction * FOE_THROW_BACK * push) / heft
+    foe.vy = -FOE_THROW_UP / heft
+  }
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
-  if (weight < STEADY_WEIGHT) {
+  if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
     // One that is stunned for longer already stays so.
-    foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
-    setMood(foe, "idle")
+    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
+    foe.stunSteps = Math.max(foe.stunSteps, steps)
+    if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
   if (foe.health > 0) return
@@ -205,6 +216,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   tellFelled(run, foe)
   spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
+  if (foe.reign) leaveReward(run, foe)
 }
 
 /** Takes a part of the hero's gold, which the foe then has on it. */
@@ -225,7 +237,7 @@ export const touchFoes = (run: Run) => {
     if (foe.safeSteps > 0 || !harmsOf(foe).some((harm) => overlaps(box, harm)))
       continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
-    if (isHarmless?.(foe)) continue
+    if (isHarmless?.(foe) || foe.dazedSteps > 0) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x, { foe })
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

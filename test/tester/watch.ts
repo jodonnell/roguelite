@@ -2,6 +2,7 @@ import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
+import { champions } from "@/src/sim/champions"
 import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
 import { FINE } from "@/src/sim/trinkets/stamp"
@@ -55,10 +56,10 @@ const isInWall = (body: Body, grid: Grid) => {
 
 /** The first number anywhere in a value that isn't one. */
 const findBadNumber = (value: unknown, path = ""): string | null => {
-  // What burns until something puts it out lasts for ever.
-  const isEndless = value === Infinity && path.endsWith(".lasts")
   if (typeof value === "number") {
-    return Number.isFinite(value) || isEndless ? null : path
+    // Some things never go out by themselves.
+    const isForGood = value === Infinity && path.endsWith(".lasts")
+    return Number.isFinite(value) || isForGood ? null : path
   }
   if (typeof value !== "object" || value === null) return null
   for (const [key, inner] of Object.entries(value)) {
@@ -141,6 +142,9 @@ export const watch = (run: Run) => {
     for (const event of run.events) {
       if (event.type === "find") gold -= COST[event.find] ?? 0
       if (event.type === "foeFell") gold += paid(run, kindOf(event.kind).gold)
+      if (event.type === "crownFell") {
+        gold += paid(run, champions[event.kind]?.gold ?? 0)
+      }
       if (event.type === "pocket") gold += event.value
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, PROPS[event.prop].gold)

@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
@@ -15,11 +16,14 @@ import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
+import { stepPairs } from "./pairs/stepPairs"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
+import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, type RoomTemplate } from "./rooms/template"
+import { besiegeOne, stepSiege } from "./siege"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -65,9 +69,14 @@ export const startRun = ({
       furnitureIn(room),
     ),
   )
-  built.forEach((room, i) =>
-    addCompany(keeper, room, plans[i], castle.rooms[i].away),
-  )
+  // Champions have numbers of their own, so that the rest of a run is as before.
+  const court = { random: seedRandom(random + 1) }
+  built.forEach((room, i) => {
+    const { away } = castle.rooms[i]
+    addCompany(keeper, room, plans[i], away)
+    crownSome(court, room, plans[i], away)
+  })
+  besiegeOne(court, castle, built, plans)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -84,6 +93,7 @@ export const startRun = ({
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
+    pairRest: 0,
     finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
@@ -133,6 +143,7 @@ export const stepRun = (run: Run, input: Input) => {
   strike(run)
   stepThrown(run)
   stepLeaves(run)
+  stepPairs(run)
   stepFoes(run)
   stepShots(run)
   rewardRoom(run)
@@ -142,4 +153,5 @@ export const stepRun = (run: Run, input: Input) => {
   tellKnack(run, "after")
   stepFinds(run)
   goThroughDoors(run)
+  stepSiege(run)
 }
