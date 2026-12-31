@@ -4,7 +4,15 @@ import { spillCake } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
-import { heroMiddle, hit, mightOf, putThing, setTally, tallyOf } from "./harm"
+import {
+  heroMiddle,
+  hit,
+  mightOf,
+  putThing,
+  setTally,
+  tallyOf,
+  tell,
+} from "./harm"
 import { isLarge } from "./tableForOne"
 
 const BREATHS = 5
@@ -51,6 +59,8 @@ export const dragonsLeftovers: Find = {
       const { things } = run.finds
       if (things.some(({ find }) => find === "dragonsLeftovers")) return
       if (!isFree) setTally(run, "dragonsLeftovers", breaths - 1)
+      // Its fire is seen well enough: this is only to be heard.
+      tell(run, "dragonsLeftovers", heroMiddle(run), 0)
       putThing(run, {
         find: "dragonsLeftovers",
         ...heroMiddle(run),

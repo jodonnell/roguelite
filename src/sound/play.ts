@@ -15,6 +15,7 @@ import {
   playWaveComes,
 } from "./champions"
 import { crackOpen } from "./foes/tollcrab"
+import { playEaten, playFind } from "./finds"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -527,16 +528,9 @@ const SOUNDS: {
   won: (synth) => windowBursts(synth),
   castleLit: (synth, cue) => lightRuns(synth, cue),
 
-  // Finds. These are plain, until each find has a voice of its own.
-  find(synth, { reach }) {
-    // The farther it reaches, the lower and the longer it is.
-    const pitch = vary(rising(reach > 300 ? 0 : reach > 100 ? 2 : 4), 0.01)
-    const length = 0.18 + Math.min(0.5, reach / 900)
-    chime(synth, pitch, 0.14, length)
-    chime(later(synth, 0.05), pitch * 1.5, 0.1, length)
-    const puff = { attack: 0.02, length: length * 0.7, loud: 0.1 }
-    noise(synth, { from: 1800, to: 900, ...puff })
-  },
+  // Finds.
+  find: (synth, { find, reach }) => playFind(synth, find, reach),
+  eaten: (synth) => playEaten(synth),
   nip(synth) {
     const fizz = { length: 0.05, loud: vary(0.14, 0.3), q: 1.4 }
     noise(synth, { from: vary(3000, 0.2), to: 1600, ...fizz })

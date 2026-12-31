@@ -42,6 +42,7 @@ export const quarrelsomeKettle: Find = {
   about: "dashes",
   on: {
     dash(run) {
+      tell(run, "quarrelsomeKettle", heroMiddle(run), 0)
       putThing(run, {
         find: "quarrelsomeKettle",
         ...heroMiddle(run),

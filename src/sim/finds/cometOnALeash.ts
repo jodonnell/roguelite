@@ -1,6 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import type { Find, Thing } from "./find"
-import { foesNear, heroMiddle, hit, mightOf, nip, putThing } from "./harm"
+import { foesNear, heroMiddle, hit, mightOf, nip, putThing, tell } from "./harm"
 
 const LEASH = 140
 /** So many steps for once round the hero. */
@@ -58,6 +58,7 @@ export const cometOnALeash: Find = {
       const { x, y } = heroMiddle(run)
       Object.assign(comet, { x, y, facing: direction, since: comet.age })
       comet.struck = []
+      tell(run, "cometOnALeash", { x, y }, 0)
     },
   },
   step(run) {
