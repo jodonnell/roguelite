@@ -7,6 +7,7 @@ import type { Item } from "@/src/sim/gear"
 import { MATERIALS } from "@/src/sim/gear/materials"
 import type { Wardrobe } from "@/src/sim/gear/wardrobe"
 import { createLegacy, type Legacy } from "@/src/sim/legacy"
+import { createOldFamily } from "@/test/sim/family"
 
 let saved: string | null
 const storage = {
@@ -37,6 +38,7 @@ const open = (gear: Partial<Wardrobe>, more: Partial<Legacy> = {}) => {
   const fresh = createLegacy(5)
   saved = JSON.stringify({
     ...fresh,
+    family: createOldFamily().family,
     ...more,
     gear: { ...fresh.gear, ...gear },
   })
@@ -110,6 +112,16 @@ describe("the wardrobe", () => {
     expect(game.screen.name).toBe("run")
   })
 
+  it("lets the castle be seen that is entered then", () => {
+    const game = open({ has, known })
+    const next = game.foresee()?.castle
+    toWardrobe(game)
+    expect(game.foresee()?.castle).toEqual(next)
+    press(game, "confirm")
+    if (game.screen.name !== "run") throw new Error()
+    expect(game.screen.run.castle).toEqual(next)
+  })
+
   it("dresses who sets out", () => {
     const game = open({ has, known })
     toWardrobe(game)
@@ -125,7 +137,10 @@ describe("the wardrobe", () => {
   })
 
   it("makes what is missing with a yes, and finer what is there", () => {
-    const game = open({ has, known, materials: plenty }, { gold: 1000 })
+    const game = open(
+      { has, known, materials: plenty },
+      { gold: 1000, bosses: 1 },
+    )
     toWardrobe(game)
     choose(game, "wrongKeys")
     press(game, "confirm")

@@ -1,11 +1,13 @@
+import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
-import { isOpen } from "@/src/sim/legacy"
+import { affordable, isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
+import { createOldFamily } from "../sim/family"
 
 let saved: string | null
 const storage = {
@@ -15,6 +17,13 @@ const storage = {
   },
 }
 const openGame = () => createGame({ storage, seed: 5 })
+/** A game of a family that has sent others before. */
+const openOldGame = () => {
+  const game = openGame()
+  const { family } = game.legacy
+  if (family.length === 0) family.push(...createOldFamily().family)
+  return game
+}
 
 const wait = (game: Game, steps: number) => {
   for (let i = 0; i < steps; i += 1) game.step(NO_BUTTONS)
@@ -32,7 +41,7 @@ const choose = (game: Game, what: Parameters<Game["choose"]>[0]) => {
 }
 /** A game that is past its title. */
 const newGame = () => {
-  const game = openGame()
+  const game = openOldGame()
   press(game, "confirm")
   return game
 }
@@ -76,7 +85,7 @@ describe("what comes next", () => {
   }
 
   it("is the castle that is entered then, whatever is chosen", () => {
-    const game = openGame()
+    const game = openOldGame()
     const first = nextOf(game)
     press(game, "confirm")
     expect(nextOf(game)).toEqual(first)
@@ -98,6 +107,16 @@ describe("what comes next", () => {
     expect(toRun(game).castle).toEqual(second)
   })
 
+  it("is the first castle for a family that is told what happened to it", () => {
+    const game = openGame()
+    const first = nextOf(game)
+    press(game, "confirm")
+    expect(game.screen.name).toBe("opening")
+    expect(nextOf(game)).toEqual(first)
+    press(game, "confirm")
+    expect(runOf(game).castle).toEqual(first)
+  })
+
   it("changes nothing by being looked at", () => {
     const [looked, other] = [openGame(), openGame()]
     looked.foresee()
@@ -109,7 +128,7 @@ describe("what comes next", () => {
 describe("the way through the game", () => {
   it("begins with the title, and any button leads on", () => {
     for (const button of ["confirm", "jump", "right", "pause"] as const) {
-      const game = openGame()
+      const game = openOldGame()
       wait(game, 60)
       expect(game.screen.name).toBe("title")
       press(game, button)
@@ -192,13 +211,18 @@ describe("the way through the game", () => {
 
   it("tells at the end of a run what it has opened in the tail", () => {
     const game = newGame()
+    // Others open for the second heir, whoever that is.
+    game.legacy.family.length = 1
     const { hero } = toRun(game).heir
     const others = names.filter((name) => !isOpen(game.legacy, name))
     die(game)
     const { opened } = summaryOf(game)
     expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
-    expect(opened).not.toEqual([])
-    for (const name of opened) {
+    // Some wait for a hero like this one, and others only for more heirs.
+    const waited = opened.filter((name) => (upgrades[name] as Upgrade).needs)
+    expect(waited).not.toEqual([])
+    expect(waited.length).toBeLessThan(opened.length)
+    for (const name of waited) {
       expect((upgrades[name] as Upgrade).needs).toEqual({ type: "gone", hero })
     }
   })
@@ -285,6 +309,60 @@ describe("the way through the game", () => {
     expect(run.step).toBe(step)
     press(game, "pause")
     expect(run.step).toBeGreaterThan(step)
+  })
+})
+
+describe("the first run of a family", () => {
+  /** Past the title, and past what is told then. */
+  const newFamily = () => {
+    const game = openGame()
+    press(game, "confirm")
+    press(game, "confirm")
+    return game
+  }
+
+  it("is told what happened, and then goes right into the castle", () => {
+    const game = openGame()
+    press(game, "confirm")
+    expect(game.screen.name).toBe("opening")
+    for (let i = 0; i < 3000 && game.screen.name === "opening"; i += 1) {
+      wait(game, 1)
+    }
+    expect(runOf(game).gone).toBe(0)
+  })
+
+  it("can skip what is told, and isn't told it again", () => {
+    expect(runOf(newFamily()).gone).toBe(0)
+    const again = openGame()
+    press(again, "confirm")
+    expect(runOf(again).gone).toBe(0)
+  })
+
+  it("brings home enough for a first upgrade, however early it ends", () => {
+    const game = newFamily()
+    die(game)
+    expect(affordable(game.legacy)).not.toEqual([])
+    turnPage(game)
+    expect(game.screen.name).toBe("heirs")
+  })
+
+  it("points at a first upgrade that it can pay for, then at the way in", () => {
+    const game = newFamily()
+    die(game)
+    turnPage(game)
+    press(game, "confirm")
+    expect(game.screen).toMatchObject({ chosen: FIRST_UPGRADE })
+    press(game, "confirm")
+    expect(game.legacy.levels).toEqual({ [FIRST_UPGRADE]: 1 })
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
+    press(game, "confirm")
+    // It is seen at once what was bought, and only then.
+    expect(game.screen).toMatchObject({ bought: [FIRST_UPGRADE] })
+    expect(runOf(game).stats.airJumps).toBeGreaterThan(0)
+    die(game)
+    turnPage(game)
+    toRun(game)
+    expect(game.screen).toMatchObject({ bought: [] })
   })
 })
 

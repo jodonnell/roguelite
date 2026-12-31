@@ -28,6 +28,8 @@ export type Gear = Keeper & {
   scraps: Materials
   /** How far the family has come: see `renownOf` in `wardrobe.ts`. */
   renown: number
+  /** Nothing lies about in this castle. Only its lord has something. */
+  isBare: boolean
   /** How many rooms have been won since the last one that left a piece. */
   dry: number
   /** A champion has fallen in the room of this number, and a piece is due. */
@@ -37,14 +39,18 @@ export type Gear = Keeper & {
   hastened: Readonly<{ stats: Stats; by: number }> | null
 }
 
-export type GearOptions = Readonly<{ worn?: Worn; renown?: number }>
+export type GearOptions = Readonly<{
+  worn?: Worn
+  renown?: number
+  isBare?: boolean
+}>
 
 /** From numbers of its own, so that a run is as it would be without gear. */
 const OWN_NUMBERS = 77
 
 export const createGear = (
   random: number,
-  { worn = {}, renown = 0 }: GearOptions = {},
+  { worn = {}, renown = 0, isBare = false }: GearOptions = {},
 ): Gear => ({
   random: seedRandom(random + OWN_NUMBERS),
   worn,
@@ -53,6 +59,7 @@ export const createGear = (
   spoils: [],
   scraps: noMaterials(),
   renown,
+  isBare,
   dry: 1,
   owed: null,
   powers: {

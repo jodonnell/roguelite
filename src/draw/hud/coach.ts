@@ -16,48 +16,40 @@ type Coach = Readonly<{
 }>
 
 const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
-  jump: "jump",
-  swing: "attack",
-  slam: "plunge",
-  bounce: "plunge",
   dash: "dash",
   cast: "spell",
   knack: "spell",
 }
-const FIRST: readonly [Deed, string][] = [
-  ["move", "Move"],
-  ["jump", "Jump"],
-  ["attack", "Attack"],
-]
 /** Whether a found spell has just been cast. */
 const isConjuring = (event: GameEvent) =>
   event.type === "spell" && event.deed === "cast"
-/** How far the hero has to walk, to know how. */
-const WALKED = 60
 
-/** Shows a key only until it was used for the first time. */
+/**
+ * Shows a key only until it was used for the first time. How to walk, jump and fight
+ * is seen in windows of the first castle: see `lessons.ts`.
+ */
 export const createCoach = (): Coach => {
   const hints = createHints(STAGE_WIDTH / 2, 48)
   hints.view.alpha = 0
   const done = new Set<Deed>()
   /** The heroes whose knack was used already. */
   const known = new Set<string>()
-  let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = (run: Run, isFirst: boolean) => {
-    const { stats, heir, finds, folk, spell } = run
-    // The cards say themselves what to press, and so does a talk.
-    if (finds.offer || folk.talk) return []
+  const wantedFor = (run: Run) => {
+    const { stats, heir, finds, folk, spell, gone } = run
+    // The cards say themselves what to press, and so does a talk. The first castle
+    // has its windows.
+    if (finds.offer || folk.talk || gone === 0) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
-    const first = isFirst ? FIRST.filter(isNew) : []
-    if (first.length > 0) return first
     // Each hero has another, so it is shown for each.
     const { knack } = heroes[heir.hero]
-    if (knack && !known.has(heir.hero)) return [["spell", knack] as const]
     const more: [Deed, string][] = []
-    if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
+    // The dash first, as it helps the most, and is the easier one to understand.
+    if (knack && !known.has(heir.hero) && more.filter(isNew).length === 0) {
+      return [["spell", knack] as const]
+    }
     if (stats.fireflies > 0 && !knack)
       more.push(["spell", "Send out fireflies"])
     if (spell) more.push(["conjure", spells[spell.name].name])
@@ -67,8 +59,6 @@ export const createCoach = (): Coach => {
   return {
     view: hints.view,
     step(run) {
-      if (from?.run !== run) from = { run, x: run.hero.x }
-      if (Math.abs(run.hero.x - from.x) > WALKED) done.add("move")
       for (const { type } of run.events) {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
@@ -76,9 +66,9 @@ export const createCoach = (): Coach => {
       }
       if (run.events.some(isConjuring)) done.add("conjure")
     },
-    draw({ screen, legacy }, device, seconds) {
+    draw({ screen }, device, seconds) {
       if (screen.name !== "run") return
-      const wanted = wantedFor(screen.run, legacy.family.length === 0)
+      const wanted = wantedFor(screen.run)
       const now = JSON.stringify([wanted, device])
       const isSame = now === shown
       // The old ones go before the new ones come.

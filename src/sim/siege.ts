@@ -1,3 +1,4 @@
+import type { Almanac } from "./almanac"
 import { type Box, boxOf, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
 import { colorRoom } from "./color"
@@ -74,7 +75,7 @@ const WAYS = [
 const doorsOf = ({ doors }: Plan) => doors.map(({ box }) => box)
 
 /** Who may come in the waves: all that go with those that are there. */
-const guestsOf = ({ foes }: Room): FoeName[] => {
+const guestsOf = ({ foes }: Room, { has }: Almanac): FoeName[] => {
   const kinds = foes.map(({ kind }) => kind)
   const all = [
     ...kinds,
@@ -82,7 +83,7 @@ const guestsOf = ({ foes }: Room): FoeName[] => {
   ]
   // What hangs from a place of its own doesn't come anywhere else.
   return [...new Set(all)].filter(
-    (kind) => kindOf(kind).goesWith && kind !== "moonbob",
+    (kind) => kindOf(kind).goesWith && kind !== "moonbob" && has("foe", kind),
   )
 }
 
@@ -92,9 +93,10 @@ const besiege = (
   room: Room,
   plan: Plan,
   { away, exits }: Pick<Run["castle"]["rooms"][number], "away" | "exits">,
+  almanac: Almanac,
 ) => {
-  const guests = guestsOf(room)
-  const isFar = away >= FAR
+  const guests = guestsOf(room, almanac)
+  const isFar = away >= FAR && almanac.has("custom", "champions")
   const waves = Array.from({ length: isFar ? 2 : 1 }, (_, i) =>
     Array.from({ length: isFar && i === 0 ? 3 : 2 }, () =>
       pick(keeper, guests),
@@ -131,8 +133,11 @@ export const besiegeOne = (
   { rooms: places }: Run["castle"],
   built: readonly Room[],
   plans: readonly Plan[],
+  almanac: Almanac,
 ) => {
-  if (draw(keeper, 100) >= ODDS) return
+  if (!almanac.has("custom", "siege")) return
+  const isMissing = draw(keeper, 100) >= ODDS
+  if (isMissing && !almanac.isNew("custom", "siege")) return
   const halls = built.flatMap((room, i) =>
     rooms[places[i].template].kind === "hall" &&
     places[i].away >= LEAST_AWAY &&
@@ -143,7 +148,7 @@ export const besiegeOne = (
   )
   if (halls.length === 0) return
   const chosen = pick(keeper, halls)
-  besiege(keeper, built[chosen], plans[chosen], places[chosen])
+  besiege(keeper, built[chosen], plans[chosen], places[chosen], almanac)
 }
 
 const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {

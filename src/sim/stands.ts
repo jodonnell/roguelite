@@ -2,11 +2,12 @@ import { type Box, overlaps } from "./body"
 import { allFurniture } from "./furniture"
 import type { FurnitureKind } from "./furniture/piece"
 import { isWon } from "./room"
+import { almanacFor } from "./almanac"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
-import { isSameScreen, screenAt } from "./rooms/template"
+import { isSameScreen, type RoomTemplate, screenAt } from "./rooms/template"
 import type { Room, Run } from "./state"
 import type { WeaponName } from "./weapons"
 
@@ -82,7 +83,8 @@ export const isInRoom = ({ screens }: Room, column: number, row: number) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
-export const placesIn = (room: Room, things: readonly Box[]): Place[] =>
+/** All floors on which something can be put down, clear of all these things. */
+export const placesIn = (room: Room, things: readonly Box[] = []): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
@@ -108,7 +110,9 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
     (a, b) => awayOf(a) - awayOf(b),
   )
   if (!place || run.unfound.length === 0) return
-  const weapon = pick(run, run.unfound)
+  const { isNew } = almanacFor(run.gone)
+  const fresh = run.unfound.filter((name) => isNew("weapon", name))
+  const weapon = pick(run, fresh.length > 0 ? fresh : run.unfound)
   run.unfound = run.unfound.filter((other) => other !== weapon)
   room.stands.push({ weapon, ...place })
   if (at === run.at) run.events.push({ type: "found", ...place })
@@ -118,9 +122,12 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
 export const placeWeapons = (run: Run) => {
   const { castle } = run
   const all = castle.rooms.map((_, room) => room)
-  const treasures = all.filter(
-    (room) => rooms[castle.rooms[room].template].kind === "treasure",
-  )
+  const templateOf = (room: number): RoomTemplate =>
+    rooms[castle.rooms[room].template]
+  const sure = all.filter((room) => templateOf(room).hasWeapon)
+  for (const room of sure) offerWeapon(run, room)
+  const treasures = all.filter((room) => templateOf(room).kind === "treasure")
+  if (treasures.length === 0) return
   const first = pick(run, treasures)
   for (const room of treasures) {
     if (room === first || draw(run, SECOND_ODDS) === 0) offerWeapon(run, room)

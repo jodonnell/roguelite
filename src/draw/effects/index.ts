@@ -37,6 +37,9 @@ const shows: Shows = {
   ...weapons,
   // They are heard, or seen in the hero and on the cards.
   swing: nothing,
+  sweep({ what }, { shakeBy }) {
+    if (what === "flings") shakeBy(7)
+  },
   cards: nothing,
   browse: nothing,
   tooDear: nothing,

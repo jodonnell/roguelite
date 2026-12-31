@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
 import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
 
@@ -16,6 +17,7 @@ const startRun = async (page: Page) => {
   page.on("console", (message) => {
     if (message.type() === "error") errors.push(message.text())
   })
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await expect(async () => {
@@ -124,6 +126,7 @@ test("without WebGL, a page says how to turn it on", async ({ page }) => {
       },
     })
   })
+  await bringOldFamily(page, 5)
   await page.goto("/")
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
   await expect(page.locator("body")).toContainText("needs WebGL")

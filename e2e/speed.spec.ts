@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { bringOldFamily } from "./oldFamily"
 
 declare const game: Game
 declare const probe: {
@@ -28,6 +29,8 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 180 })
   test.setTimeout(100_000)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
+  // The windows that teach the first heir draw more, and are there only once.
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const loaded = await page.evaluate(() =>
