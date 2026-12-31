@@ -246,7 +246,7 @@ const createMissing = () => {
   picture.view.alpha = 0.55
   return {
     view: new Container({ children: [ring, picture.view] }),
-    draw(name: TrinketName, left: number) {
+    draw(name: TrinketName, left: number, baffled: number) {
       picture.show(name)
       const end = -Math.PI / 2 + left * Math.PI * 2
       ring
@@ -257,6 +257,16 @@ const createMissing = () => {
         .moveTo(0, -MARK_REACH)
         .arc(0, 0, MARK_REACH, -Math.PI / 2, end)
         .stroke({ color: "#9fdcff", width: 3.5 })
+      if (baffled === 0) return
+      // Its wits go round it for as long as it is safe to touch.
+      for (let i = 0; i < 3; i += 1) {
+        const turn = baffled * 0.16 + (i * Math.PI * 2) / 3
+        const at = { x: Math.cos(turn) * 40, y: Math.sin(turn) * 11 }
+        ring
+          .star(at.x, at.y, 4, 9, 4, turn)
+          .fill("#d5f1ff")
+          .stroke({ color: INK, width: 2.5, join: "round" })
+      }
     },
   }
 }
@@ -624,7 +634,7 @@ const create = (): KnackView => {
         missing.addChild(view.view)
       }
       view.view.position.set(x, top)
-      view.draw(trinketOf(foe.kind), robbed.steps / robbed.lasts)
+      view.draw(trinketOf(foe.kind), robbed.steps / robbed.lasts, foe.stunSteps)
     }
   }
 

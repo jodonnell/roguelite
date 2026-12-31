@@ -71,9 +71,9 @@ const FIRST_PULLS = 31
 const ROBBED_STEPS = 360
 /** A boss is soon itself again, and has nothing new for a while. */
 const BOSS_ROBBED_STEPS = 90
-const BOSS_BARE_STEPS = 420
-const ROBBED_STUN = 26
-const STEADY_WEIGHT = 5
+const BOSS_BARE_STEPS = 300
+/** So long it is baffled, and only stands there. */
+const BAFFLED_STEPS = 60
 
 /** What pulls it down in each step, which is no part of a flit. */
 const gravityFor = (vy: number) => (vy < 0 ? 1 : 1.35)
@@ -167,7 +167,7 @@ const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
 const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   const { hero, stats } = run
   const { x, y } = middleOf(foe)
-  const { isBoss, weight } = kindOf(foe.kind)
+  const { isBoss } = kindOf(foe.kind)
   const steps = isBoss ? BOSS_ROBBED_STEPS : ROBBED_STEPS
   state.robbed[foe.id] = {
     steps,
@@ -175,13 +175,9 @@ const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
     until: isBoss ? BOSS_BARE_STEPS : steps,
   }
   state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
-  if (isBoss) {
-    if (foe.mood === "windup") setMood(foe, "rest")
-  } else if (weight >= STEADY_WEIGHT) setMood(foe, "rest")
-  else {
-    foe.stunSteps = Math.max(foe.stunSteps, ROBBED_STUN)
-    setMood(foe, "idle")
-  }
+  foe.stunSteps = Math.max(foe.stunSteps, BAFFLED_STEPS)
+  if (!isBoss) setMood(foe, "idle")
+  else if (foe.mood === "windup") setMood(foe, "rest")
   scatterGold(run, foe.purse, x, y)
   foe.purse = 0
   hero.airJumps = stats.airJumps
@@ -449,6 +445,15 @@ export const magpie: Knack<MagpieKnack> = {
     const { x, y } = middleOf(foe)
     spillGold(run, FINE, x, y)
     tellOf(run, "fine", 0, { x, y })
+  },
+  takes(state, _, { by }) {
+    // Who was robbed and reels from it, or from a blow, does no harm.
+    return (
+      typeof by === "object" &&
+      "foe" in by &&
+      by.foe.stunSteps > 0 &&
+      isWithoutTrick(state, by.foe)
+    )
   },
   hurt(state, run) {
     state.act = null

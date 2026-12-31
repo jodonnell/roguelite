@@ -56,6 +56,27 @@ describe("the magpie's theft", () => {
     expect(run.step - from).toBeGreaterThan(200)
   })
 
+  it.each(Object.keys(foes) as FoeName[])(
+    "leaves a %s baffled, so that one can stay next to it",
+    (name) => {
+      const run = magpieIn(`#...@..${foes[name].mark}..........#`)
+      const foe = foeOf(run)
+      calm(foe)
+      steal(run)
+      const { health } = run.hero
+      // It is itself again after that, only without its trick.
+      run.hero.safeSteps = 0
+      play(run, {}, 25)
+      run.hero.x = foe.x
+      play(run, {}, 5)
+      expect(run.hero.health).toBe(health)
+      const lost = foe.health
+      hurtFoe(run, foe, 1, 1)
+      expect(foe.health).toBeLessThan(lost)
+      playUntil(run, () => foe.stunSteps === 0)
+    },
+  )
+
   it("can't rob the same foe again at once, but later", () => {
     const run = magpieIn(NEAR)
     calm(foeOf(run))

@@ -2,7 +2,6 @@ import { boxOf, type Direction } from "@/src/sim/body"
 import type { Hero } from "@/src/sim/hero"
 import { COLLAR_SIZE } from "@/src/sim/heroes/knacks/magpie"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import { trinkets } from "@/src/sim/trinkets"
 import type { Forecast } from "./forecast"
 
@@ -61,7 +60,8 @@ export const castAs = (
   })
   if (prey && !isFull) {
     const { foe } = prey
-    const steps = kindOf(foe.kind).isBoss ? 90 : 360
+    // Then it walks on, and its touch still hurts.
+    const steps = 60
     hero.x = foe.x + way * ((foe.width + hero.width) / 2 + 24)
     hero.facing = way > 0 ? -1 : 1
     hero.safeSteps = Math.max(hero.safeSteps, 22)

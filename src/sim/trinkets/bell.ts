@@ -30,7 +30,7 @@ export const bell: Trinket = {
   speed: 19,
   gravity: 0,
   size: 40,
-  damage: 3,
+  damage: 12,
   lasts: 26,
   meets(run, _, one) {
     const at = { x: one.x, y: one.y - one.height / 2 }
