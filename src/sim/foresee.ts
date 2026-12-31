@@ -49,7 +49,9 @@ export const foresee = (run: Run, foe: Foe): Omen[] => {
   }
   const omens: Omen[] = []
   const thrown: object[] = []
-  for (let i = 0; i < FORESEEN_STEPS; i += 1) {
+  // Slower foes take longer.
+  for (let i = 0; i < FORESEEN_STEPS / run.help.pace; i += 1) {
+    dream.step += 1
     stepFoes(dream)
     stepShots(dream)
     const { mood, x, y, width, height } = ghost

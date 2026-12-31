@@ -108,13 +108,14 @@ const gainOf = (level: number) => (level / MOST_VOLUME) ** 2
 const TURN_SECONDS = 0.03
 
 export const turnTo = (
-  { all, music }: Output,
+  { all, effects, music }: Output,
   { levels, isMuted }: Pick<Volume, "levels" | "isMuted">,
 ) => {
   const now = all.context.currentTime
   const loud = isMuted ? 0 : gainOf(levels.all)
   all.gain.setTargetAtTime(loud, now, TURN_SECONDS)
   music.gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
+  effects.gain.setTargetAtTime(gainOf(levels.sounds), now, TURN_SECONDS)
 }
 
 /**

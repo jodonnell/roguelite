@@ -515,6 +515,8 @@ const THRUST_EDGES = 5
 const FLASH_STEPS = 5
 /** What its knack does is seen for so long without flickering. */
 const PROUD_STEPS = 40
+/** It fades and comes back this fast while nothing can hurt it, and never flickers. */
+const SAFE_PACE = (Math.PI * 2) / 26
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -778,8 +780,8 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       // It isn't safe because it was hurt, so it is seen whole.
       const isProud = sinceKnack < PROUD_STEPS && sinceHurt > PROUD_STEPS
-      const isGone = isSafe && !isProud && time % 8 < 4
-      parts.view.alpha = isGone ? 0.45 : 1
+      const isFading = isSafe && !isProud
+      parts.view.alpha = isFading ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
       streaks.draw(isStill ? 1 : alpha)
     },
   }

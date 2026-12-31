@@ -114,10 +114,12 @@ const hitHero = (run: Run, shot: Shot): boolean =>
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
-    shot.age += 1
+    const usual = shot.isFriendly ? 1 : run.help.pace
+    shot.age += usual
     if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly && !ON_FLOOR.includes(shot.look)) seekFoe(run, shot)
-    const pace = !shot.isFriendly && isShotInFlour(run, shot) ? FLOUR_PACE : 1
+    const isSlowed = !shot.isFriendly && isShotInFlour(run, shot)
+    const pace = isSlowed ? usual * FLOUR_PACE : usual
     shot.vx += (shot.drift ?? 0) * pace
     shot.vy += shot.gravity * pace
     shot.x += shot.vx * pace

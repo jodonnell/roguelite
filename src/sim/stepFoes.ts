@@ -1,8 +1,9 @@
 import { type Box, boxOf, createBody, moveBody } from "./body"
-import { lagsInFlour, slowInFlour } from "./flour"
+import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
+import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Run } from "./state"
 
 const MAX_FALL_SPEED = 20
@@ -93,19 +94,26 @@ export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
     if (lagsInFlour(foe)) continue
+    const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
     const kind = kindOf(foe.kind)
+    // A blow throws it as far as ever.
+    const pace = foe.stunSteps > 0 ? 1 : run.help.pace
+    const hadWall = !isTurn && foe.hitWall
     if (run.hero.isGrounded) foe.bounces = 0
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
       if (kind.flies) foe.vy *= STUN_BRAKING
-    } else {
+    } else if (isTurn) {
       foe.moodSteps += 1
       kind.act(foe, run)
     }
-    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
-    foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
+    if (!kind.flies) {
+      foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
+    }
+    const move = () => moveBody(foe, grid, kind.flies)
+    foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
     keepInside(foe, grid)
     slowInFlour(run, foe)
   }

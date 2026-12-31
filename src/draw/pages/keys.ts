@@ -1,112 +1,53 @@
-import { Container, Graphics } from "pixi.js"
+import { Container, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
-import { INK } from "@/src/draw/look"
-import { words } from "@/src/draw/words"
+import { sizeOfWords, words } from "@/src/draw/words"
+import { capOf } from "./caps"
 
-/** Everything that can be done, and what to press for it. */
-const KEYS = {
-  choose: { keys: ["left", "right"], pad: ["cross"] },
-  look: { keys: ["left", "right", "up", "down"], pad: ["cross"] },
-  confirm: { keys: ["Enter"], pad: ["A"] },
-  move: { keys: ["left", "right"], pad: ["stick"] },
-  jump: { keys: ["Space"], pad: ["A"] },
-  attack: { keys: ["X"], pad: ["X"] },
-  plunge: { keys: ["down", "+", "X"], pad: ["down", "+", "X"] },
-  drop: { keys: ["down", "+", "Space"], pad: ["down", "+", "A"] },
-  dash: { keys: ["C"], pad: ["B"] },
-  spell: { keys: ["V"], pad: ["Y"] },
-  take: { keys: ["up"], pad: ["up"] },
-  pause: { keys: ["Esc"], pad: ["Start"] },
-  mute: { keys: ["M"], pad: [] },
-  light: { keys: ["G"], pad: [] },
-} satisfies Record<string, Record<Device, readonly string[]>>
+type Mark = keyof Device["marks"]
+type Part = Mark | "+"
 
-export type Deed = keyof typeof KEYS
+/** Everything that can be done in a run, by the keys that are set for it. */
+const DEEDS = {
+  move: ["left", "right"],
+  jump: ["jump"],
+  attack: ["attack"],
+  plunge: ["down", "+", "attack"],
+  drop: ["down", "+", "jump"],
+  dash: ["dash"],
+  spell: ["spell"],
+  take: ["up"],
+  confirm: ["confirm"],
+  back: ["back"],
+  clear: ["clear"],
+  pause: ["pause"],
+  mute: ["mute"],
+} satisfies Record<string, readonly Part[]>
 
-const FACE = "#efe3c2"
-const SHINE = "#fffaf0"
-const LIP = "#b59a6c"
-const PAD_COLORS: Readonly<Record<string, string>> = {
-  A: "#8fd46a",
-  B: "#f0705a",
-  X: "#6ab4f0",
-  Y: "#f5c84a",
-}
-/** Which way an arrow points, as a turn from pointing right. */
-const ARROWS: Readonly<Record<string, number>> = {
-  right: 0,
-  down: Math.PI / 2,
-  left: Math.PI,
-  up: -Math.PI / 2,
-}
-const HEIGHT = 40
+/** On pages, the arrows are always the arrows. */
+const ARROWS = {
+  choose: ["left", "right"],
+  look: ["left", "right", "up", "down"],
+} as const
 
-const drawArrow = (g: Graphics, x: number, turn: number, size: number) => {
-  const cos = Math.cos(turn)
-  const sin = Math.sin(turn)
-  const points = [-0.8, -0.85, 0.95, 0, -0.8, 0.85].map((at) => at * size)
-  const [a, b, c, d, e, f] = points
-  g.poly(
-    [
-      [a, b],
-      [c, d],
-      [e, f],
-    ].flatMap(([u, v]) => [x + u * cos - v * sin, u * sin + v * cos]),
-  ).fill(INK)
-}
+export type Deed = keyof typeof DEEDS | keyof typeof ARROWS
 
-/** One key, or a button of a gamepad. Its left edge is at 0. */
-const capOf = (key: string, device: Device): Container & { long: number } => {
-  const cap = Object.assign(new Container(), { long: HEIGHT })
-  const g = new Graphics()
-  cap.addChild(g)
-  if (key === "+") {
-    const plus = words("+", 9, -1, { size: 26, color: SHINE, hasEdge: true })
-    cap.addChild(plus)
-    cap.long = 18
-    return cap
+/** What is to be pressed for something now. */
+const marksOf = (deed: Deed, { kind, marks }: Device): readonly string[] => {
+  if (deed === "choose" || deed === "look") {
+    return kind === "pad" ? ["cross"] : ARROWS[deed]
   }
-  const middle = HEIGHT / 2
-  const turn = ARROWS[key]
-  if (key === "cross" || key === "stick") {
-    g.circle(middle, 0, middle).fill(INK)
-    g.circle(middle, 0, middle - 4).fill(FACE)
-    if (key === "stick") g.circle(middle, 0, 8).fill(INK)
-    else {
-      for (const way of Object.values(ARROWS)) {
-        const arm = [middle + Math.cos(way) * 9, Math.sin(way) * 9]
-        g.circle(arm[0], arm[1], 3.6).fill(INK)
-      }
-    }
-    return cap
-  }
-  const color = device === "pad" ? PAD_COLORS[key] : undefined
-  if (color) {
-    g.circle(middle, 0, middle).fill(INK)
-    g.circle(middle, 0, middle - 4).fill(color)
-    cap.addChild(words(key, middle, -1, { size: 25 }))
-    return cap
-  }
-  const label = turn === undefined ? words(key, 0, -2, { size: 24 }) : null
-  cap.long = label ? Math.max(HEIGHT, label.width + 26) : HEIGHT
-  const { long } = cap
-  // A dark edge, the front of the key, and its lit top
-  g.roundRect(0, -middle, long, HEIGHT + 3, 9).fill(INK)
-  g.roundRect(3, -middle + 3, long - 6, HEIGHT - 3, 7).fill(LIP)
-  g.roundRect(3, -middle + 3, long - 6, HEIGHT - 9, 7).fill(FACE)
-  g.roundRect(7, -middle + 5, long - 14, 3, 1.5).fill(SHINE)
-  if (label) {
-    label.x = long / 2
-    cap.addChild(label)
-  } else drawArrow(g, long / 2, turn, 10)
-  return cap
+  // The stick does it, whatever is set.
+  if (deed === "move" && kind === "pad") return ["stick"]
+  const parts: readonly Part[] = DEEDS[deed]
+  return parts.map((part) => (part === "+" ? part : marks[part]))
 }
 
 /** The keys for something, side by side, with their left edge at 0. */
 export const keysOf = (deed: Deed, device: Device) => {
   const row = Object.assign(new Container(), { long: 0 })
-  for (const key of KEYS[deed][device]) {
-    const cap = capOf(key, device)
+  for (const mark of marksOf(deed, device)) {
+    if (!mark) continue
+    const cap = capOf(mark, device)
     cap.x = row.long
     row.long += cap.long + 5
     row.addChild(cap)
@@ -124,14 +65,22 @@ type Hints = Readonly<{
 
 const GAP = 46
 
-/** A row of keys, each with what it does, around a middle point. */
-export const createHints = (x: number, y: number, size = 28): Hints => {
+/**
+ * A row of keys, each with what it does, around a middle point. With `onTap`, a
+ * mouse can do the same.
+ */
+export const createHints = (
+  x: number,
+  y: number,
+  size = 28,
+  onTap?: (deed: Deed) => void,
+): Hints => {
   const view = new Container({ x, y })
   let drawn = ""
   return {
     view,
     draw(hints, device) {
-      const now = JSON.stringify([hints, device])
+      const now = JSON.stringify([hints, device, sizeOfWords(size)])
       if (now === drawn) return
       drawn = now
       for (const child of view.removeChildren()) {
@@ -147,10 +96,19 @@ export const createHints = (x: number, y: number, size = 28): Hints => {
           hasEdge: true,
         })
         label.anchor.set(0, 0.5)
-        keys.x = long
-        label.x = long + keys.long + 12
-        long = label.x + label.width + GAP
-        view.addChild(keys, label)
+        const big = sizeOfWords(size) / size
+        keys.scale.set(big)
+        label.x = keys.long * big + 12
+        const hint = new Container({ x: long, children: [keys, label] })
+        const width = label.x + label.width
+        if (onTap) {
+          hint.eventMode = "static"
+          hint.cursor = "pointer"
+          hint.hitArea = new Rectangle(-GAP / 2, -32, width + GAP, 64)
+          hint.on("pointertap", () => onTap(deed))
+        }
+        long += width + GAP
+        view.addChild(hint)
       }
       for (const child of view.children) child.x -= (long - GAP) / 2
     },
