@@ -32,6 +32,7 @@ export const omnibus: Champion = {
   size: 1.4,
   crown: 30,
   health: 2.4,
+  chances: 3,
   gold: 50,
   trick: {
     windupSteps: 52,

@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import { buildCastle } from "./castle"
+import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
@@ -11,6 +12,7 @@ import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
+import { seedRandom } from "./random"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { readPicture, SIDES } from "./rooms/template"
@@ -44,9 +46,13 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
       color,
     ),
   )
-  built.forEach((room, i) =>
-    addCompany(keeper, room, plans[i], castle.rooms[i].away),
-  )
+  // Champions have numbers of their own, so that the rest of a run is as before.
+  const court = { random: seedRandom(random + 1) }
+  built.forEach((room, i) => {
+    const { away } = castle.rooms[i]
+    addCompany(keeper, room, plans[i], away)
+    crownSome(court, room, plans[i], away)
+  })
   const run: Run = {
     random: keeper.random,
     step: 0,

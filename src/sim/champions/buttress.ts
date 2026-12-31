@@ -16,6 +16,7 @@ export const buttress: Champion = {
   size: 1.4,
   crown: 24,
   health: 2.2,
+  chances: 2,
   gold: 50,
   trick: {
     windupSteps: 48,

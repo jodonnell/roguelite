@@ -56,6 +56,7 @@ export const overdue: Champion = {
   size: 1.35,
   crown: 18,
   health: 2.8,
+  chances: 2,
   gold: 50,
   trick: {
     windupSteps: WINDUP_STEPS,

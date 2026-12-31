@@ -16,6 +16,7 @@ export const puddlewick: Champion = {
   size: 1.45,
   crown: 16,
   health: 2.7,
+  chances: 2,
   gold: 50,
   trick: {
     windupSteps: 54,

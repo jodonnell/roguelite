@@ -37,6 +37,7 @@ export const leaflet: Champion = {
   size: 1.6,
   crown: 28,
   health: 5,
+  chances: 3,
   gold: 40,
   wants({ reign }, run) {
     const pages = run.rooms[run.at].foes.filter(

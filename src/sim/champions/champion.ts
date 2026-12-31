@@ -36,6 +36,11 @@ export type Champion = Readonly<{
   crown?: number
   /** How much more it takes. */
   health: number
+  /**
+   * How much likelier it is than others in its room to wear the crown, for kinds
+   * that are in few rooms.
+   */
+  chances?: number
   /** What it leaves behind besides. */
   gold: number
   /**

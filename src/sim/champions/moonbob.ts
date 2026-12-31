@@ -15,6 +15,7 @@ export const moonbob: Champion = {
   name: "Mother Gibbous",
   size: 1.25,
   health: 2.2,
+  chances: 12,
   gold: 55,
   trick: {
     extra(foe, run) {
