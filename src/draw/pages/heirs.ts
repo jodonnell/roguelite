@@ -74,7 +74,7 @@ const createHeir = ({ name, hero, quirk }: Heir, x: number, y: number) => {
 
 /** Three windows, with an heir in each. The one that is chosen is lit. */
 export const createHeirsPage = (hands: Hands): Page => {
-  const surface = createSurface()
+  const surface = createSurface("heirs")
   const stand = new Container()
   const purse = createPurse(1764, 58, 46)
   const hints = createHints(MIDDLE, 1050)

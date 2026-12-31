@@ -84,7 +84,7 @@ const createHead = ({ heir }: Run) => {
 /** The run stands still behind it, and nothing happens there. */
 export const createPausePage = (hands: Hands): Page => {
   const { volume } = hands
-  const surface = createSurface()
+  const surface = createSurface("pause")
   // Only the panel hides the run.
   const shape = new Graphics().poly([...PAUSE_OUTLINE]).fill("#ffffff")
   surface.view.mask = shape
@@ -146,8 +146,11 @@ export const createPausePage = (hands: Hands): Page => {
       hints.view,
     ],
   })
+  const panel = new Container({
+    children: [surface.view, shape, edge, content],
+  })
   const view = new Container({
-    children: [shade, surface.view, shape, edge, content],
+    children: [shade, panel],
   })
   hints.view.on("pointertap", (event) => {
     // The first half goes on, and the other is for the sound.
@@ -213,6 +216,8 @@ export const createPausePage = (hands: Hands): Page => {
         device,
       )
       view.alpha = shown
+      // It is put in from above, as a bookmark is.
+      panel.y = -46 * (1 - shown) ** 2
       surface.draw(seconds, 1, [])
     },
   }

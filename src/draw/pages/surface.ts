@@ -5,6 +5,8 @@ import {
   Rectangle,
   type Renderer,
   RendererType,
+  Sprite,
+  Texture,
 } from "pixi.js"
 import {
   createGlassFilter,
@@ -15,6 +17,8 @@ import { createQuality } from "@/src/draw/glass/quality"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createGlow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
+import type { PlateName } from "./plates"
+import { sketchPlate } from "./sketch"
 
 type Glow = ReturnType<typeof createGlow>
 
@@ -36,14 +40,16 @@ const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
 const quality = createQuality(localStorage)
 
 /** A page of glass, shown in the same light as the rooms of the castle. */
-export const createSurface = (): Surface => {
+export const createSurface = (name: PlateName): Surface => {
   const ground = new Graphics()
     .rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
     .fill(NIGHT)
   const glass = new Container()
   glass.filterArea = new Rectangle(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
   glass.visible = false
-  const view = new Container({ children: [ground, glass] })
+  /** Stands in for the glass, if the page is seen before that is painted. */
+  const sketch = new Sprite()
+  const view = new Container({ children: [ground, sketch, glass] })
   /** It shows the light larger if that was worked out for fewer pixels. */
   const enlarge = new AlphaFilter({ alpha: 1 })
   enlarge.clipToViewport = false
@@ -89,9 +95,24 @@ export const createSurface = (): Surface => {
     draw(seconds, shown, lights) {
       time += seconds
       ground.alpha = shown
-      if (!glow) return
+      if (!glow) {
+        if (sketch.texture === Texture.EMPTY) {
+          sketch.texture = sketchPlate(name)
+          sketch.setSize(STAGE_WIDTH, STAGE_HEIGHT)
+        }
+        sketch.alpha = shown
+        return
+      }
       appeared = Math.min(1, appeared + seconds / APPEAR_SECONDS)
       if (glow.step(seconds)) filter.showAlight(glow)
+      if (sketch.visible) {
+        sketch.alpha = shown
+        if (appeared >= 1) {
+          sketch.visible = false
+          if (sketch.texture !== Texture.EMPTY) sketch.texture.destroy(true)
+          sketch.texture = Texture.EMPTY
+        }
+      }
       filter.setMood(time, 1, shown * appeared)
       filter.setLights(lights)
     },

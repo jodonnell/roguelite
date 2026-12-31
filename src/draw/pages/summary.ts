@@ -101,7 +101,7 @@ const createTale = ({ heir, gold, rooms }: Run) => {
 
 /** The end of a run: whoever it was becomes a pane in the family's window. */
 export const createSummaryPage = (hands: Hands): Page => {
-  const surface = createSurface()
+  const surface = createSurface("summary")
   const title = say("", MIDDLE, 50, { size: 56 })
   const stand = new Container(LAST_WINDOW)
   stand.y -= LAST_STANDS
@@ -254,7 +254,7 @@ export const createSummaryPage = (hands: Hands): Page => {
         lights.push({
           x,
           y: y - 70,
-          reach: 520,
+          reach: 230,
           color: [1, 0.85, 0.5],
           strength,
         })

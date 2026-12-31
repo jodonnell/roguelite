@@ -35,7 +35,7 @@ const tintAt = (light: number) =>
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
-  const surface = createSurface()
+  const surface = createSurface("title")
   const family = new Container()
   const names = Object.keys(heroes) as HeroName[]
   names.slice(0, PLACES.length).forEach((name, i) => {

@@ -15,7 +15,7 @@ export type Stage = Readonly<{
 export const createStage = async (): Promise<Stage> => {
   const app = new Application()
   await app.init({
-    background: "#14121c",
+    background: "#120e24",
     resizeTo: window,
     antialias: true,
     resolution: window.devicePixelRatio,

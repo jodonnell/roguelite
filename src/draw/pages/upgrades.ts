@@ -97,7 +97,7 @@ const createTag = (name: UpgradeName) => {
 export const createUpgradesPage = (
   hands: Hands,
 ): Page & { setEmblems: (painted: PaintedPlate) => void } => {
-  const surface = createSurface()
+  const surface = createSurface("upgrades")
   const purse = createPurse(PANEL.x, 76, 58)
   const tags = new Map(names.map((name) => [name, createTag(name)]))
   const ring = new Graphics()
