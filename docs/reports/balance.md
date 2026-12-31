@@ -1,7 +1,30 @@
 # Balance
 
 A bot plays whole runs by the rules, without a browser, and the numbers follow what it meets. `npm run balance` plays all of it;
-the top of `scripts/balance.mjs` lists the parts, of which `climb` is new. The newest round is on top.
+the top of `scripts/balance.mjs` lists the parts. The newest round is on top.
+
+## Where it stands: main with the harder castle, gear, folk and ten more foes
+
+Measured after round 3, with nothing changed since. **This is where round 4 begins.**
+
+- **Too easy: a decent player first wins at heir 3** in the middle of 20 families (1 to 5), and the aim is 6 to 12. One in five first heirs wins.
+  These families play as the game opens to them, heir by heir, with the teaching castle first. Older numbers had everything open from
+  heir 1, so they can't be compared exactly.
+- **There is a climb now**, over the first four fights. After those only the runs that went well are left.
+- **Boss fights take as long as they should:** 42 to 46 seconds with all open, 51 in the families. The aim is 35 to 55.
+- **A skilled player** loses 4 to 11% in a fight, and still wins 93% with nothing bought.
+
+Health lost in each fight, 40 runs a row, all open:
+
+| player  | gold spent | 1st | 2nd | 3rd | 4th | 5th | 6th | health at the boss | won | boss fight, won |
+| ------- | ---------- | --- | --- | --- | --- | --- | --- | ------------------ | --- | --------------- |
+| decent  | 0          | 11% | 21% | 21% | 25% | 21% | 17% | 91%                | 50% | 46 s            |
+| decent  | 2000       | 5%  | 16% | 14% | 15% | 14% | 14% | 97%                | 68% | 42 s            |
+| skilled | 0          | 4%  | 8%  | 9%  | 9%  | 11% | 8%  | 96%                | 93% | 43 s            |
+
+What I would try first: less healing before the boss, since nearly everybody still comes to it with about 90% of their health, and a bit more harm in
+the last phases of the bosses. Not more health, which would make the fights longer. The bot takes nothing from the folk, so with their gifts it
+is easier still.
 
 ## The rounds
 
@@ -19,7 +42,7 @@ quirks came in between.
 ## Round 3
 
 **The aim isn't reached.** A decent player first wins at heir 4, and the change of this round is a small step. I took no
-bigger one because the climb of the castle and all three bosses are being changed on other branches (see below).
+bigger one because the climb of the castle and all three bosses are being changed on other branches (see below). Since then the harder castle has come in: see above.
 
 ### The climb
 
@@ -88,8 +111,7 @@ numbers too low.
 ### What is weak, and next
 
 - Not measured this round: single foes, rooms, upgrades and beginners.
-- `claude/champions` makes the castle harder with its depth, `claude/rooms`, `claude/boss-b` and `claude/boss-c` change the health of the bosses. Together
-  that may well reach heir 6 without me. I trim once they are in main.
+- I left the climb and the health of the bosses to the branches that were changing them. They are in main now, and it didn't get to heir 6 by itself.
 - Heroes are untouched, also the miller, until their own attacks, dashes and defences are in.
 
 ### For a person to judge
@@ -101,7 +123,8 @@ numbers too low.
 
 - `src/sim/props.ts`: two odds.
 - `src/sim/heroes/knacks/bellguard.ts`: three constants that only it uses are no longer exported.
-- `test/sim/quirks/castle/castle.ts`: its sleepy bot tries four tricks at once, or a boss took it over two and a half minutes.
+- `test/sim/quirks/castle/castle.ts`: its sleepy bot tries four tricks at once and hits ten times as hard instead of six, or the pair
+  took it over two and a half minutes. The limits that find a run that is stuck are the same.
 
 ## Round 2
 
