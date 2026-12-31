@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest"
 import { CELLO, tapOn, VIOLA, VIOLIN } from "@/src/sound/strings/body"
 import {
+  createOrchestra,
+  GROUP_NAMES,
+  type GroupName,
+  type Told,
+} from "@/src/sound/strings/orchestra"
+import {
+  createPlayer,
   type Note,
   type Person,
-  playNotes,
   THICK,
   THIN,
 } from "@/src/sound/strings/player"
@@ -33,12 +39,14 @@ const note = (pitch: number, loud: number): Note => ({
   pitch,
   loud: [loud, loud, loud],
 })
-const play = (notes: readonly Note[], person = PERSON) =>
-  playNotes(notes, person, {
-    sampleRate: RATE,
-    seconds: 3,
-    random: chance(),
-  })
+const SECONDS = 3
+const play = (notes: readonly Note[], person = PERSON) => {
+  const player = createPlayer(person, RATE, chance())
+  for (const one of notes) player.ask(one)
+  const heard = new Float32Array(SECONDS * RATE)
+  player.play(heard, 0)
+  return heard
+}
 const between = (samples: Float32Array, from: number, to: number) =>
   samples.subarray(from * RATE, to * RATE)
 const loudnessOf = (samples: Float32Array) =>
@@ -105,5 +113,59 @@ describe("a body of wood", () => {
       return partOf(tap, 98) / partOf(tap, 2500)
     })
     expect(lowness).toEqual(lowness.toSorted((a, b) => a - b))
+  })
+})
+
+describe("all who play a string", () => {
+  const BLOCK = 128
+  /** What a group plays, on both sides together. */
+  const listen = (tells: readonly Told[], group: GroupName) => {
+    const orchestra = createOrchestra(RATE, chance())
+    for (const told of tells) orchestra.tell(told)
+    const heard = new Float32Array(SECONDS * RATE)
+    for (let from = 0; from + BLOCK <= heard.length; from += BLOCK) {
+      const sides = GROUP_NAMES.map(() => [
+        new Float32Array(BLOCK),
+        new Float32Array(BLOCK),
+      ])
+      orchestra.play(sides, from / RATE)
+      const [left, right] = sides[GROUP_NAMES.indexOf(group)]
+      for (let i = 0; i < BLOCK; i += 1) heard[from + i] = left[i] + right[i]
+    }
+    return heard
+  }
+  const sung = (pitch: number, at = 0, seconds = 2.5) => ({
+    pitch,
+    at,
+    seconds,
+    loud: 0.6,
+  })
+
+  it("can hold a chord in one group, and only that is heard", () => {
+    const chord = [293.7, 392, 466.2]
+    const tells = chord.map((pitch) => ({
+      group: "violins" as const,
+      note: sung(pitch),
+    }))
+    const heard = between(listen(tells, "violins"), 1, 2)
+    for (const pitch of chord) {
+      expect(partOf(heard, pitch)).toBeGreaterThan(partOf(heard, 340) * 5)
+    }
+    expect(loudnessOf(listen(tells, "celli"))).toBe(0)
+  })
+
+  it("lifts all bows when it is told to, and plays what is asked for after that", () => {
+    const heard = listen(
+      [
+        { group: "violins", note: sung(293.7) },
+        { group: "violins", note: sung(392, 1.5) },
+        { at: 0.8, lifts: 0.2 },
+        { group: "violins", note: sung(587.3, 2) },
+      ],
+      "violins",
+    )
+    const held = loudnessOf(between(heard, 0.5, 0.8))
+    expect(loudnessOf(between(heard, 1.6, 1.9))).toBeLessThan(held / 30)
+    expect(loudnessOf(between(heard, 2.6, 3))).toBeGreaterThan(held / 3)
   })
 })

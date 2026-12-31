@@ -9,6 +9,8 @@ import {
   STEPS,
 } from "@/src/sound/music/piece"
 import type { Score } from "@/src/sound/music/score"
+import type { Strings } from "@/src/sound/strings"
+import { GROUP_NAMES } from "@/src/sound/strings/orchestra"
 
 type Played = Moment & { piece: PieceName; part: string; at: number }
 
@@ -63,9 +65,11 @@ const newBand = () => {
     createBuffer: () => ({ getChannelData: () => new Float32Array(200) }),
   }
   const door = {} as AudioNode
+  const groups = Object.fromEntries(GROUP_NAMES.map((name) => [name, node()]))
   const conductor = createConductor(
     context as unknown as BaseAudioContext,
     {} as Kit,
+    { tell() {}, groups } as unknown as Strings,
     { dry: door, hall: door },
   )
   const playFor = (seconds: number, score: Score | null) => {

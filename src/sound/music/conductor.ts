@@ -1,3 +1,4 @@
+import type { Strings } from "../strings"
 import type { Kit } from "./kit"
 import { type PieceName, pieces } from "./index"
 import { APART_STEPS, type Mood, type Phase, type Piece, STEPS } from "./piece"
@@ -34,9 +35,10 @@ const FIGHT_SWAY = 0.4
 export const createConductor = (
   context: BaseAudioContext,
   kit: Kit,
+  strings: Strings,
   doors: Doors,
 ) => {
-  const stage: Stage = createStage(context, kit, doors)
+  const stage: Stage = createStage(context, kit, strings, doors)
   let isPlaying = false
   let playing: PieceName | null = null
   let mood: Mood = { phase: "calm", force: 0, color: 0, turn: 0 }

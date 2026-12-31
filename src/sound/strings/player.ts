@@ -46,10 +46,12 @@ export const THIN: StringKind = { bridge: 0.985, finger: 0.98, soft: 0.3 }
 export const THICK: StringKind = { bridge: 0.987, finger: 0.98, soft: 0.42 }
 
 /** How often the hands are asked what they do, in samples. */
-const EVERY = 16
+const EVERY = 32
 /** So far a bow goes, in meters, until it has to turn. */
 const BOW = 0.58
 const REACH = 0.5
+/** A string that nobody bows is silent after so many seconds. */
+const RINGS_FOR = 1.5
 /** A bow that gets going faster than this gives a push, and not a long note. */
 const SHORT = 0.06
 
@@ -74,40 +76,29 @@ const createWander = (random: () => number, seconds: number, step: number) => {
   }
 }
 
-/** Plays all of these notes, one after the other. What comes out has yet to go through wood. */
-export const playNotes = (
-  written: readonly Note[],
+type Asked = Note & Readonly<{ off: number; waits: number; deep: number }>
+
+/** Somebody at a string. What comes out has yet to go through wood. */
+export const createPlayer = (
   person: Person,
-  {
-    sampleRate,
-    seconds,
-    random,
-  }: Readonly<{
-    sampleRate: number
-    seconds: number
-    random: () => number
-  }>,
-): Float32Array<ArrayBuffer> => {
-  const out = new Float32Array(Math.ceil(seconds * sampleRate))
+  sampleRate: number,
+  random: () => number,
+) => {
   const sound = createString(sampleRate, person.string, random)
   const step = EVERY / sampleRate
-  const notes = written.map((note) => ({
-    ...note,
-    at: Math.max(0, note.at + person.late + (random() * 2 - 1) * person.uneven),
-    off: (random() * 2 - 1) * 4,
-    waits: about(random, Math.min(0.55, note.seconds * 0.3), 0.4),
-    deep: about(random, 1, 0.25),
-  }))
+  /** How much of the way the arm and the hand go in one step. */
+  const [turns, speeds, presses] = [0.016, 0.02, 0.022].map(
+    (seconds) => 1 - Math.exp(-step / seconds),
+  )
+  /** What is to be played yet, and what is played now or was the last. */
+  let coming: Asked[] = []
+  let note: Asked | undefined
+  let lifted = Infinity
+  let liftsIn = 0
   const tune = createWander(random, 0.7, step)
   const arm = createWander(random, 0.28, step)
   const wrist = createWander(random, 0.5, step)
-  const touch: Touch = {
-    pitch: notes[0]?.pitch ?? 440,
-    speed: 0,
-    press: 0,
-    place: 0.12,
-  }
-  let next = 0
+  const touch: Touch = { pitch: 440, speed: 0, press: 0, place: 0.12 }
   let phase = random() * 6
   let way = random() < 0.5 ? 1 : -1
   let turned = way
@@ -120,22 +111,24 @@ export const playNotes = (
   let hiss = 0
   let soft = 0.2
   let pitchFrom = touch.pitch
+  let goes = 0.03
+  let silentFor = 1
 
-  for (let i = 0; i < out.length; i += EVERY) {
-    const now = i / sampleRate
-    const following = notes[next]
-    if (following && now >= following.at) {
-      const before = notes[next - 1]
-      const isBound =
-        following.isBound && before && now < before.at + before.seconds + 0.3
-      if (!isBound) {
-        way = -way
-        used = 0
-      }
-      pitchFrom = before ? touch.pitch : following.pitch
-      next += 1
+  const begin = (following: Asked, now: number) => {
+    const isBound =
+      following.isBound && note && now < note.at + note.seconds + 0.3
+    if (!isBound) {
+      way = -way
+      used = 0
     }
-    const note = notes[next - 1]
+    pitchFrom = note ? touch.pitch : following.pitch
+    goes = following.slides ?? about(random, 0.028, 0.5)
+    if (following.at > lifted) lifted = Infinity
+    note = isBound ? following : { ...following, isBound: false }
+  }
+
+  const fill = (out: Float32Array, from: number, to: number, now: number) => {
+    while (coming.length > 0 && now >= coming[0].at) begin(coming.shift()!, now)
     let level = 0
     if (note) {
       const { at, bites = 0.2, lifts = 0.12 } = note
@@ -149,8 +142,8 @@ export const playNotes = (
       if (!note.isBound) level *= smooth(0.12, 1, since / bites)
       const over = since - note.seconds
       if (over > 0) level *= Math.max(0, 1 - over / lifts)
+      if (now > lifted) level *= Math.max(0, 1 - (now - lifted) / liftsIn)
       // The finger goes to its place, and then it feels for it.
-      const goes = note.slides ?? about(random, 0.028, 0.02)
       const there = smooth(
         Math.log2(pitchFrom),
         Math.log2(note.pitch),
@@ -175,30 +168,64 @@ export const playNotes = (
       way = -way
       used = 0
     }
-    turned += (1 - Math.exp(-step / 0.016)) * (way - turned)
-    speed += (1 - Math.exp(-step / 0.02)) * (wanted * even - speed)
+    turned += turns * (way - turned)
+    speed += speeds * (wanted * even - speed)
     const isShort = (note?.bites ?? 1) < SHORT
     // A short stroke on a thick string is light, or it would only scratch.
     const pressed = level > 0.004 ? (isShort ? 0.24 : 0.32) + 0.2 * level : 0
-    press += (1 - Math.exp(-step / 0.022)) * (pressed - press)
+    press += presses * (pressed - press)
     touch.speed = speed * turned
     touch.press = press * (0.6 + 0.4 * Math.abs(turned)) * (1 + 0.08 * arm())
     touch.place =
       0.165 - 0.075 * level + 0.006 * wrist() + (isShort ? 0.015 : 0)
     // Softly played, it is darker: the hair lies flat, and rounds each wave.
-    soft += 0.1 * (0.1 + 0.66 * level ** 0.8 - soft)
+    soft += 0.18 * (0.1 + 0.66 * level ** 0.8 - soft)
 
-    const end = Math.min(out.length, i + EVERY)
     const hair = person.hair * Math.abs(touch.speed) * (0.5 + press)
-    for (let j = i; j < end; j += 1) {
+    for (let j = from; j < to; j += 1) {
       const raw = sound(touch)
       hiss += 0.55 * (random() * 2 - 1 - hiss)
       dark += soft * (raw + hiss * hair - dark)
       darker += soft * (dark - darker)
       // What stands still isn't heard.
       still += 0.004 * (darker - still)
-      out[j] = darker - still
+      out[j] += darker - still
     }
+    silentFor = level > 0 ? 0 : silentFor + (to - from) / sampleRate
   }
-  return out
+
+  return {
+    /** Asks for a note, which begins later than all that were asked for before. */
+    ask(wanted: Note) {
+      const planned =
+        wanted.at + person.late + (random() * 2 - 1) * person.uneven
+      // Nobody is so early as to be cut off with what was before.
+      const at = lifted < Infinity ? Math.max(planned, lifted + 0.001) : planned
+      coming.push({
+        ...wanted,
+        at,
+        off: (random() * 2 - 1) * 4,
+        waits: about(random, Math.min(0.55, wanted.seconds * 0.3), 0.4),
+        deep: about(random, 1, 0.25),
+      })
+    },
+    /** Lifts the bow at this time, and forgets what else was asked for. */
+    lift(at: number, seconds: number) {
+      coming = coming.filter((one) => one.at < at)
+      lifted = at
+      liftsIn = seconds
+    },
+    /** Adds what is heard from `now` on to these samples, if there is anything. */
+    play(out: Float32Array, now: number): boolean {
+      // The string has rung out long ago, and there is nothing to work out.
+      const end = now + out.length / sampleRate
+      if (silentFor > RINGS_FOR && !(coming[0]?.at < end)) {
+        return false
+      }
+      for (let i = 0; i < out.length; i += EVERY) {
+        fill(out, i, Math.min(out.length, i + EVERY), now + i / sampleRate)
+      }
+      return true
+    },
+  }
 }

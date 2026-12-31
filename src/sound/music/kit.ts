@@ -2,9 +2,9 @@ import { pitchOf } from "../scale"
 import { noise, type Synth, tone } from "../synth"
 
 /*
- * All that is struck, and strings that many play together. Each of these is made once, as the game starts, from
- * tones and noises like every other sound, and is then only played back: a note of the
- * piano has some twenty tones, and each of them dies away at a pace of its own.
+ * All that is struck. Each of these is made once, as the game starts, from tones and
+ * noises like every other sound, and is then only played back: a note of the piano has
+ * some twenty tones, and each of them dies away at a pace of its own.
  */
 
 type Recipe = Readonly<{
@@ -12,8 +12,6 @@ type Recipe = Readonly<{
   roots: readonly string[]
   /** How long the first of them rings, and the last. */
   seconds: readonly [number, number]
-  /** It can be held for ever, as its end leads back to its start. */
-  goesRound?: boolean
   make: (synth: Synth, pitch: number, seconds: number) => void
 }>
 
@@ -75,84 +73,6 @@ const piano = (synth: Synth, pitch: number, seconds: number) => {
   noise(synth, { from: 900, q: 0.6, attack: 0.006, length: 0.03, loud: 0.035 })
 }
 
-/** The overtones of a string that is bowed, from the lowest up. */
-export const BOWED = Array.from({ length: 40 }, (_, i) => 1 / (i + 1) ** 1.05)
-
-/** Something that drifts to and fro by chance, in so many turns a second. */
-export const drift = (
-  seconds: number,
-  turns: number,
-  middle: number,
-  far: number,
-) => {
-  const points = Math.max(2, Math.ceil(seconds * turns) + 1)
-  return Float32Array.from(
-    { length: points },
-    () => middle + (Math.random() * 2 - 1) * far,
-  )
-}
-
-const PLAYERS = 7
-/** So much of the end is laid over the start, for the sound to go round. */
-const SEAM_SECONDS = 1
-
-/**
- * Seven who bow the same note, each a little out of tune in a way of their own, with
- * their own vibrato, their own arm and their own rosin. This is only what lasts of it:
- * how a note begins, swells and ends is up to whoever plays it.
- */
-const section = (synth: Synth, pitch: number, seconds: number) => {
-  const { context, out, at } = synth
-  const count = Math.min(BOWED.length, Math.floor(9000 / pitch))
-  const wave = context.createPeriodicWave(
-    new Float32Array(count + 1),
-    Float32Array.from([0, ...BOWED.slice(0, count)]),
-    { disableNormalization: true },
-  )
-  const end = at + seconds
-  for (const n of upTo(PLAYERS)) {
-    const off = ((n - 1) / (PLAYERS - 1)) * 2 - 1
-    const source = context.createOscillator()
-    source.setPeriodicWave(wave)
-    source.frequency.value = pitch
-    source.detune.setValueCurveAtTime(
-      drift(seconds, 1.6, off * 8, 5),
-      at,
-      seconds,
-    )
-    const vibrato = context.createOscillator()
-    vibrato.frequency.setValueCurveAtTime(
-      drift(seconds, 1, 5.3 + off * 0.5, 0.5),
-      at,
-      seconds,
-    )
-    const depth = context.createGain()
-    depth.gain.setValueCurveAtTime(drift(seconds, 0.8, 8, 6), at, seconds)
-    vibrato.connect(depth).connect(source.detune)
-    // An arm is never quite even, and the string is brighter when it presses.
-    const bright = context.createBiquadFilter()
-    bright.type = "lowpass"
-    bright.Q.value = 0.2
-    const middle = 3000 + pitch * 2
-    bright.frequency.setValueCurveAtTime(
-      drift(seconds, 2.2, middle, middle * 0.4),
-      at,
-      seconds,
-    )
-    const arm = context.createGain()
-    arm.gain.setValueCurveAtTime(drift(seconds, 2.6, 0.1, 0.035), at, seconds)
-    source.connect(bright).connect(arm).connect(out)
-    for (const one of [source, vibrato]) {
-      // Each starts at another place, or all their first waves would be one.
-      one.start(at)
-      one.stop(end)
-    }
-  }
-  const hair = { attack: 0.01, hold: seconds, length: 0.05 }
-  noise(synth, { ...hair, from: 1900 + pitch, q: 0.5, loud: 0.016 })
-  noise(synth, { ...hair, from: 4800, q: 0.7, loud: 0.009 })
-}
-
 /** A large drum under a cloth, far away: it is felt more than heard. */
 const drum = (synth: Synth, pitch: number) => {
   tone(synth, {
@@ -187,12 +107,6 @@ const RECIPES = {
     seconds: [6, 2],
     make: piano,
   },
-  section: {
-    roots: ["C2", "G2", "D3", "A3", "E4", "B4", "F#5", "C#6"],
-    seconds: [6, 4.5],
-    goesRound: true,
-    make: section,
-  },
   drum: { roots: ["D2"], seconds: [1.3, 1.3], make: drum },
 } satisfies Record<string, Recipe>
 
@@ -217,26 +131,13 @@ const evenly = (samples: Float32Array) => {
   return buffer
 }
 
-/** Lays the end over the start, so that nobody hears where it goes round. */
-const goRound = (samples: Float32Array, seam: number) => {
-  const length = samples.length - seam
-  const round = samples.slice(0, length)
-  for (let i = 0; i < seam; i += 1) {
-    const turn = (i / seam) * (Math.PI / 2)
-    round[i] =
-      samples[i] * Math.sin(turn) + samples[length + i] * Math.cos(turn)
-  }
-  return round
-}
-
 /** Makes one note, away from where the game runs. */
 const makeKey = async (
   root: string,
   seconds: number,
-  { make, goesRound = false }: Recipe,
+  { make }: Recipe,
 ): Promise<Key> => {
-  const seam = goesRound ? SEAM_SECONDS * SAMPLE_RATE : 0
-  const length = Math.ceil(seconds * SAMPLE_RATE) + seam
+  const length = Math.ceil(seconds * SAMPLE_RATE)
   const context = new OfflineAudioContext(1, length, SAMPLE_RATE)
   const pitch = pitchOf(root)
   make(
@@ -245,8 +146,7 @@ const makeKey = async (
     length / SAMPLE_RATE,
   )
   const made = await context.startRendering()
-  const samples = made.getChannelData(0)
-  return { pitch, buffer: evenly(goesRound ? goRound(samples, seam) : samples) }
+  return { pitch, buffer: evenly(made.getChannelData(0)) }
 }
 
 /**

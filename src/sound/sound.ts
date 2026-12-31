@@ -6,6 +6,7 @@ import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Kit, makeKit } from "./music/kit"
+import { createStrings } from "./strings"
 import { type Score, scoreOf } from "./music/score"
 import { createMenuListener, playMenu } from "./pages/keys"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
@@ -57,9 +58,11 @@ const createBand = (
   let dippedUntil = 0
   let loud = 1
   let score: Score | null = null
-  void whenMade.then((kit) => {
-    conductor = createConductor(context, kit, { dry, hall })
-  })
+  void Promise.all([whenMade, createStrings(context)]).then(
+    ([kit, strings]) => {
+      conductor = createConductor(context, kit, strings, { dry, hall })
+    },
+  )
   setInterval(() => {
     if (context.state === "running") conductor?.play(score)
   }, MUSIC_TURN_MS)

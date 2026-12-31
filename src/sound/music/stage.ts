@@ -1,23 +1,18 @@
+import type { Strings } from "../strings"
+import { GROUP_NAMES, type GroupName, type Sung } from "../strings/orchestra"
 import { type Kit, type KitName, nearest } from "./kit"
-import { deep, section, solo, type Sung, voice } from "./players"
+import { deep, voice } from "./players"
 
 /*
  * Where the music is played: each player has a seat with its own way to the speakers,
  * and stands more or less far back in the hall.
  */
 
-const PLAYERS = {
-  violins: section,
-  violas: section,
-  celli: section,
-  violin: solo,
-  cello: solo,
-  voice,
-  deep,
-} as const
-export type PlayerName = keyof typeof PLAYERS
+/** These hold a note without a string. */
+const PLAYERS = { voice, deep } as const
+type PlayerName = keyof typeof PLAYERS | GroupName
 /** Some are struck, and the others can hold a note. */
-export type SeatName = Exclude<KitName, "section"> | PlayerName
+export type SeatName = KitName | PlayerName
 
 export type Struck = Readonly<{
   pitch: number
@@ -40,30 +35,6 @@ type Seating = Readonly<{
 }>
 type Body = readonly (readonly [BiquadFilterType, number, number, number?])[]
 
-/**
- * The wood of the instruments. A vibrato goes to and fro over these steep places, and
- * that is what makes a string sing.
- */
-const SMALL: Body = [
-  ["highpass", 170, 0],
-  ["peaking", 285, 4, 4],
-  ["peaking", 470, 4, 5],
-  ["peaking", 700, -4, 3],
-  ["peaking", 1050, 3, 5],
-  ["peaking", 1600, -4, 2],
-  ["peaking", 2500, 3, 1.5],
-  ["highshelf", 4200, -9],
-]
-const LARGE: Body = [
-  ["highpass", 48, 0],
-  ["peaking", 105, 3, 3],
-  ["peaking", 215, 4, 4],
-  ["peaking", 340, -3, 3],
-  ["peaking", 480, 3, 4],
-  ["peaking", 950, -4, 1.5],
-  ["peaking", 1900, 2, 2],
-  ["highshelf", 3000, -10],
-]
 /** A mouth that says "oo". */
 const MOUTH: Body = [
   ["highpass", 200, 0],
@@ -75,38 +46,32 @@ const MOUTH: Body = [
 const SEATS: Readonly<Record<SeatName, Seating>> = {
   piano: { level: 1.15, hall: 0.42, side: -0.06 },
   drum: { level: 1.5, hall: 0.6, side: 0 },
-  violins: { level: 0.8, hall: 0.8, side: -0.3, body: SMALL },
-  violas: { level: 0.75, hall: 0.75, side: 0.08, body: SMALL },
-  celli: { level: 0.85, hall: 0.65, side: 0.3, body: LARGE },
-  violin: { level: 0.32, hall: 1.1, side: -0.12, body: SMALL },
-  cello: { level: 0.36, hall: 0.95, side: 0.12, body: LARGE },
+  // The players know themselves where they sit, and have bodies of wood of their own.
+  violins: { level: 0.62, hall: 1.2, side: 0 },
+  violas: { level: 0.62, hall: 1.15, side: 0 },
+  celli: { level: 0.8, hall: 1, side: 0 },
+  violin: { level: 0.75, hall: 0.8, side: 0 },
+  cello: { level: 0.85, hall: 0.75, side: 0 },
   voice: { level: 0.07, hall: 1.8, side: 0.2, body: MOUTH },
   deep: { level: 0.75, hall: 0.1, side: 0 },
 }
 
 /** A key that is let go is damped, but by felt that is old. */
 const LET_GO_SECONDS = 0.14
+/** A bow is off the string after so many times as long as it takes to fade to a third. */
+const LIFTS = 2.5
 /** All above this makes way for a warning, by so much. The bass goes on as it was. */
 const CARVED_FROM = 260
 const CARVED_BY = -9
-const NOISE_SECONDS = 2
 
 export type Stage = ReturnType<typeof createStage>
-
-const noiseOf = (context: BaseAudioContext) => {
-  const length = NOISE_SECONDS * context.sampleRate
-  const buffer = context.createBuffer(1, length, context.sampleRate)
-  const samples = buffer.getChannelData(0)
-  for (let i = 0; i < length; i += 1) samples[i] = Math.random() * 2 - 1
-  return buffer
-}
 
 export const createStage = (
   context: BaseAudioContext,
   kit: Kit,
+  strings: Strings,
   { dry, hall }: Doors,
 ) => {
-  const noise = noiseOf(context)
   const gainTo = (value: number, ...to: readonly AudioNode[]) => {
     const node = context.createGain()
     node.gain.value = value
@@ -149,6 +114,7 @@ export const createStage = (
   const seats = Object.fromEntries(
     names.map((name) => [name, seatOf(SEATS[name])]),
   ) as Record<SeatName, AudioNode>
+  for (const name of GROUP_NAMES) strings.groups[name].connect(seats[name])
   /** Each seat has a way of its own for the notes that are held until all let go. */
   const newWays = () =>
     Object.fromEntries(
@@ -158,11 +124,7 @@ export const createStage = (
 
   return {
     /** Strikes one note. */
-    strike(
-      at: number,
-      name: Exclude<KitName, "section">,
-      { pitch, loud, seconds }: Struck,
-    ) {
+    strike(at: number, name: KitName, { pitch, loud, seconds }: Struck) {
       if (loud <= 0) return
       const key = nearest(kit[name], pitch)
       const source = context.createBufferSource()
@@ -183,7 +145,9 @@ export const createStage = (
     /** Has somebody hold one note. */
     sing(name: PlayerName, note: Sung) {
       if (note.loud <= 0) return
-      PLAYERS[name]({ context, out: ways[name], noise, kit }, note)
+      if (name === "voice" || name === "deep") {
+        PLAYERS[name]({ context, out: ways[name] }, note)
+      } else strings.tell({ group: name, note })
     },
     /** Makes way for a warning. */
     carve(at: number, seconds: number) {
@@ -202,6 +166,7 @@ export const createStage = (
         gain.setTargetAtTime(0, at, seconds)
       }
       ways = newWays()
+      strings.tell({ at, lifts: seconds * LIFTS })
     },
     /** Lets all of it be heard again, or fades it. */
     fade(at: number, loud: number, seconds: number) {

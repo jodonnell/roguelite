@@ -46,11 +46,11 @@ const createWay = () => {
       const b = samples[from & MASK]
       const c = samples[(from - 1) & MASK]
       const d = samples[(from - 2) & MASK]
+      const near = t * (t - 1)
+      const far = (t + 1) * (t - 2)
       return (
-        (-t * (t - 1) * (t - 2) * a) / 6 +
-        ((t + 1) * (t - 1) * (t - 2) * b) / 2 -
-        ((t + 1) * t * (t - 2) * c) / 2 +
-        ((t + 1) * t * (t - 1) * d) / 6
+        (near * ((t + 1) * d - (t - 2) * a)) / 6 +
+        (far * ((t - 1) * b - t * c)) / 2
       )
     },
   }

@@ -1,28 +1,15 @@
-import { BOWED, drift, type Kit, nearest } from "./kit"
+import type { Sung } from "../strings/orchestra"
 
 /*
- * All that is bowed or sung, and the deep bass. What makes these notes live is what
- * happens while they last: they come out of nothing, get brighter as they get louder,
- * begin to tremble only after a while, and are let go.
+ * A voice, and the deep bass. What makes these notes live is what happens while they
+ * last: they come out of nothing, get brighter as they get louder, begin to tremble only
+ * after a while, and are let go.
  */
-
-/** A note as somebody plays it. */
-export type Sung = Readonly<{
-  pitch: number
-  /** From when and for how long it is held, in seconds of the context's clock. */
-  at: number
-  seconds: number
-  loud: number
-  /** The pitch that it comes from, if it is bound to the note before. */
-  from?: number
-}>
 
 /** Where a player stands, and what it bows or breathes with. */
 type Seat = Readonly<{
   context: BaseAudioContext
   out: AudioNode
-  noise: AudioBuffer
-  kit: Kit
 }>
 
 type Player = (seat: Seat, note: Sung) => void
@@ -46,6 +33,15 @@ const waveOf = (context: BaseAudioContext, tones: readonly number[]) => {
     )
   known.set(tones, made)
   return made
+}
+
+/** Something that drifts to and fro by chance, in so many turns a second. */
+const drift = (seconds: number, turns: number, middle: number, far: number) => {
+  const points = Math.max(2, Math.ceil(seconds * turns) + 1)
+  return Float32Array.from(
+    { length: points },
+    () => middle + (Math.random() * 2 - 1) * far,
+  )
 }
 
 /** Nobody does the same thing twice. */
@@ -96,79 +92,8 @@ const bowing = (
   return { into: bright, end }
 }
 
-/** Hair on a string, or air: noise around one pitch, that comes and goes. */
-const breathOf = (
-  { context, noise }: Seat,
-  at: number,
-  {
-    from,
-    q,
-    loud,
-    seconds,
-  }: {
-    from: number
-    q: number
-    loud: number
-    seconds: number
-  },
-) => {
-  const source = context.createBufferSource()
-  source.buffer = noise
-  source.loop = true
-  const band = context.createBiquadFilter()
-  band.type = "bandpass"
-  band.frequency.value = from
-  band.Q.value = q
-  const gain = context.createGain()
-  gain.gain.setValueAtTime(0, at)
-  gain.gain.linearRampToValueAtTime(loud, at + seconds * 0.25)
-  gain.gain.setTargetAtTime(0, at + seconds * 0.3, seconds * 0.25)
-  source.connect(band).connect(gain)
-  source.start(at, Math.random() * 1.5)
-  source.stop(at + seconds * 2)
-  return gain
-}
-
 /** From so many seconds on, a note is one long bow, and else it is a pulse. */
 const LONG_SECONDS = 1.2
-
-/**
- * Two desks of a section, one to each side, who come in a little apart. They bow long
- * notes slowly, and in a pulse each note is a small push that is let go at once.
- */
-export const section: Player = (seat, note) => {
-  const { context, kit } = seat
-  const { at, pitch, seconds, loud } = note
-  const isLong = seconds >= LONG_SECONDS
-  const breath = isLong
-    ? {
-        attack: Math.min(1.5, seconds * 0.3),
-        release: 1.1,
-        first: 0.7,
-        last: 0.6,
-      }
-    : { attack: 0.055, release: 0.26, first: 1, last: 0.4 }
-  const key = nearest(kit.section, pitch)
-  for (const side of [-1, 1]) {
-    const late = at + Math.random() * (isLong ? 0.12 : 0.025)
-    const place = context.createStereoPanner()
-    place.pan.value = side * 0.45
-    place.connect(seat.out)
-    const here = { ...seat, out: place }
-    const its = { ...note, at: late, loud: about(loud, 0.12) }
-    const { into, end } = bowing(here, its, breath, 800 + 5200 * loud)
-    const source = context.createBufferSource()
-    source.buffer = key.buffer
-    source.loop = true
-    source.playbackRate.value = (pitch / key.pitch) * about(1, 0.0012)
-    source.connect(into)
-    source.start(late, Math.random() * key.buffer.duration)
-    source.stop(end)
-    // The bows are set on the strings.
-    const set = { from: 1500 + pitch, q: 0.6, seconds: isLong ? 0.35 : 0.08 }
-    breathOf(seat, late, { ...set, loud: isLong ? 0.03 : 0.06 }).connect(into)
-  }
-}
 
 type Tremble = Readonly<{
   /** So many times a second, by so many hundredths of a half tone. */
@@ -208,22 +133,6 @@ const alone = (
     one.stop(end)
   }
   return arm
-}
-
-/** One violin or cello, high above the others. It holds its notes for very long. */
-export const solo: Player = (seat, note) => {
-  const { at, seconds, loud, pitch, from } = note
-  const breath = {
-    attack: from ? 0.14 : Math.min(0.9, seconds * 0.3),
-    release: 0.5,
-    first: 0.6,
-    last: 0.5,
-  }
-  const { into, end } = bowing(seat, note, breath, 700 + 3000 * loud)
-  const after = Math.min(0.9, seconds * 0.35)
-  alone(seat, note, end, BOWED, { rate: 5.4, cents: 15, after }).connect(into)
-  const hair = { from: 1200 + pitch * 2, q: 0.5, loud: 0.035 }
-  breathOf(seat, at, { ...hair, seconds: seconds * 0.9 }).connect(into)
 }
 
 /** Somebody far off, without words. */
