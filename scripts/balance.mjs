@@ -498,18 +498,33 @@ if (isWanted("matches")) {
   const played = await playAll(each.flat())
   const listOf = (at) =>
     played.slice(at * each[0].length, (at + 1) * each[0].length).flat()
-  const rows = PLAYED.map((hero) => {
-    const row = { hero }
-    cases.forEach((one, at) => {
-      if (one.hero !== hero) return
-      const list = listOf(at)
-      const won = percent(part(list, ({ isWon }) => isWon))
-      const left = percent(mean(list.map((fight) => fight.left)))
-      row[`${one.room}, ${one.spent} gold`] = `${won} (${left} left)`
+  const rowsOf = (tell) =>
+    PLAYED.map((hero) => {
+      const row = { hero }
+      cases.forEach((one, at) => {
+        if (one.hero !== hero) return
+        row[`${one.room}, ${one.spent} gold`] = tell(listOf(at))
+      })
+      return row
     })
-    return row
-  })
-  print("Each hero against each boss, won, and what was left of it", rows)
+  const wonAndLeft = (list) => {
+    const won = percent(part(list, ({ isWon }) => isWon))
+    return `${won} (${percent(mean(list.map(({ left }) => left)))} left)`
+  }
+  print(
+    "Each hero against each boss, won, and what was left of it",
+    rowsOf(wonAndLeft),
+  )
+  const keptAndTime = (list) => {
+    const won = list.filter(({ isWon }) => isWon)
+    if (won.length === 0) return "-"
+    const kept = percent(mean(won.map((fight) => fight.kept)))
+    return `${kept}, ${Math.round(mean(won.map(({ steps }) => steps)) / 60)} s`
+  }
+  print(
+    "The health that was left once it was won, and how long it took",
+    rowsOf(keptAndTime),
+  )
 }
 
 if (isWanted("spells")) {

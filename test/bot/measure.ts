@@ -387,7 +387,9 @@ type Fight = Readonly<{
   isWon: boolean
   steps: number
   hits: number
+  /** What was left of the boss, and of the hero. */
   left: number
+  kept: number
 }>
 
 /** Nobody hammers on for longer than this. */
@@ -440,7 +442,8 @@ export const playBoss = (
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
-  return { isWon: run.ending === "won", steps: run.step, hits, left }
+  const kept = Math.max(0, run.hero.health / run.stats.health)
+  return { isWon: run.ending === "won", steps: run.step, hits, left, kept }
 }
 
 /** Buys as somebody does who takes what can be had, and likes some more. */
