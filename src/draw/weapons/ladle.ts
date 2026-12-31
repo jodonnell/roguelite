@@ -1,9 +1,12 @@
 import { hold } from "../heroes/moves"
 import type { Ease } from "../pose"
+import { between, line, spot } from "../glass/brush"
 import { box, oval } from "../things/shapes"
 import type { WeaponLook } from "./weapon"
 
-const ENAMEL = ["#38b8c8", "#55cfd8", "#2a9cb4"]
+const ENAMEL = "#2596aa"
+const COPPER = { deep: "#4a163c", high: "#f0a070" }
+const CREAM = { deep: "#8a6a98", high: "#fffbe4" }
 
 /** It cuts for long, and so it has to be there all the sooner. */
 const ladleOut: Ease = (part) => 1 - (1 - part) ** 9
@@ -13,33 +16,61 @@ export const ladle: WeaponLook = {
   glass: [
     {
       points: [-38, -8, -26, -14, -18, -4, -26, 2, -20, 7, -34, 8],
-      colors: ["#ff5a48"],
-      light: 1.2,
+      colors: ["#a8502f"],
+      painted: COPPER,
     },
     {
       points: box(-24, -6, 122, 12),
-      colors: ["#ff5a48", "#e8443c"],
+      colors: ["#a8502f"],
       isSharp: true,
-      light: 1.15,
-      cut: (x) => Math.floor((x + 24) / 41) % 2,
+      painted: { ...COPPER, round: 7, grain: 0 },
     },
-    { points: box(4, -9, 34, 18), colors: ["#fff0cc"], light: 1.2, outer: 4 },
+    {
+      // Somebody has wound a dishcloth around it.
+      points: [3, -9, 20, -11, 39, -9, 40, 9, 22, 10, 4, 9],
+      colors: ["#e8d6b0"],
+      outer: 4,
+      painted: {
+        ...CREAM,
+        round: 9,
+        strokes: between(
+          [9, -12, 15, 0, 12, 12],
+          [30, -12, 36, 0, 33, 12],
+          4,
+          (at) => line(at, 2.4, { paint: "#7a5a90", strength: 0.8 }),
+        ),
+      },
+    },
     {
       points: [84, -18, 92, 18, 116, 42, 140, 42, 162, 18, 168, -18, 126, -14],
-      colors: ENAMEL,
-      light: 1.15,
-      cut: (x) => (x < 110 ? 0 : x < 143 ? 1 : 2),
+      colors: [ENAMEL],
+      light: 1.1,
+      outer: 6,
+      painted: {
+        deep: "#142a6c",
+        high: "#a4f4ec",
+        round: 34,
+        hatch: 0.12,
+        strokes: [
+          // The enamel has come off where it was dropped.
+          spot([101, 20, 110, 16, 116, 24, 112, 33, 104, 30], "#241640"),
+          line([101, 20, 110, 16, 116, 24], 2, { paint: "light", width: [2] }),
+          line([90, 0, 126, 9, 162, 0], 3, { paint: "#e8f0d8", width: [3] }),
+        ],
+      },
     },
     {
       points: oval(126, -18, 45, 11, 12),
-      colors: ["#fff6e2"],
-      light: 1.3,
+      colors: ["#efe2c0"],
+      light: 1.12,
+      painted: { ...CREAM, round: 6 },
     },
     {
       points: oval(126, -17, 32, 5.5, 12),
-      colors: ["#1c5a78"],
+      colors: ["#12305a"],
       light: 0.7,
       outer: 3,
+      painted: {},
     },
   ],
   length: 168,
@@ -49,18 +80,18 @@ export const ladle: WeaponLook = {
         points: [
           -37, 2, -30, -12, -12, -20, 10, -21, 30, -12, 37, 2, 18, 8, -18, 8,
         ],
-        colors: ["#ff8a2a", "#ffa53c", "#ff7420"],
-        light: 1.4,
-        inner: 2,
-        cut: (x) => (x < -12 ? 0 : x < 12 ? 1 : 2),
+        colors: ["#f08a24"],
+        light: 1.35,
+        painted: {
+          deep: "#b0402a",
+          high: "#ffe07a",
+          round: 14,
+          strokes: [
+            spot(oval(-11, -10, 6, 4.6), "#4f8f1c"),
+            spot(oval(13, -8, 7, 4.6), "#b83c1c"),
+          ],
+        },
       },
-      {
-        points: oval(-10, -11, 6, 5),
-        colors: ["#9be04a"],
-        light: 1.5,
-        outer: 2,
-      },
-      { points: oval(13, -9, 7, 5), colors: ["#ffe27a"], light: 1.6, outer: 2 },
     ],
     x: 126,
     y: -18,
