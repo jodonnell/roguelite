@@ -3,6 +3,9 @@ import type { RoomTemplate } from "./template"
 /** A great open floor full of foes, with a balcony at each end. */
 export const danceFloor: RoomTemplate = {
   kind: "hall",
+  name: "The Last Dance",
+  tale: "The music stopped a hundred years ago. Nobody told the dancers.",
+  furniture: { 1: "chandelier" },
   picture: `
 ####TTTT########################
 #..............................#
@@ -12,7 +15,7 @@ export const danceFloor: RoomTemplate = {
 #............b.......d.........#
 #..............................#
 #.......------....------.......#
-#..............................#
+#...............1..............#
 #..o........................o..#
 #######..................#######
 #######..................#######

@@ -1,0 +1,34 @@
+import type { Cutter } from "../sheet"
+import type { Hues } from "../walls"
+import type { WindowName } from "../windows"
+
+type Place = Readonly<{ x: number; y: number }>
+
+/**
+ * What the painter of rooms does otherwise in one room. It runs on another thread, so
+ * it can only use what cuts glass. All of it can be left out.
+ */
+export type Character = Readonly<{
+  /** The colors of the far wall, in place of one of the four usual sets. */
+  hues?: Hues
+  /** The colors of its stone. */
+  stone?: readonly string[]
+  /** Which great window it has, or none. */
+  window?: WindowName | null
+  /** Where the light that pours in comes from, and what it seems to come through. */
+  sun?: Place
+  /** The middle of what shines: a window of its own, a stove, a hole in the roof. */
+  shine?: Place
+  /** Whether arches and columns stand along the far wall. They do, if it says nothing. */
+  hasNave?: boolean
+  /** Whether lamps hang in it. They do, if it says nothing. */
+  hasLamps?: boolean
+  /**
+   * Cuts what stands or hangs before the far wall, in pixels of the room. Glass that
+   * `shines` throws its color into the room once that is won. Keep the rest at a light
+   * of 0.6 or less, as foes have to be brighter.
+   */
+  back?: (cut: Cutter, seed: number) => void
+  /** Cuts what lies over the stone and the platforms, such as a trim of their own. */
+  front?: (cut: Cutter, seed: number) => void
+}>

@@ -6,12 +6,14 @@ import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
+import { createFurnitureView } from "./furniture"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
+import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
@@ -32,7 +34,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const shots = createShotsView()
   const room = createRoomView()
   const leaves = createLeavesView()
+  const furniture = createFurnitureView()
   const things = createThingsView()
+  const roomName = createRoomName()
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
@@ -47,15 +51,19 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const world = new Container({
     children: [
       room.view,
+      furniture.view,
       leaves.view,
       things.view,
       foes.view,
       shots.view,
       hero.view,
+      furniture.front,
       effects.view,
     ],
   })
-  const edge = new Container({ children: [hud.view, story.view] })
+  const edge = new Container({
+    children: [roomName.view, hud.view, story.view],
+  })
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
@@ -67,10 +75,18 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
-      for (const { view } of [leaves, things, foes]) {
+      for (const { view } of [
+        furniture,
+        { view: furniture.front },
+        leaves,
+        things,
+        foes,
+      ]) {
         view.tint = light * 0x10101
       }
-      room.step(now)
+      furniture.step(now)
+      room.step(now, furniture.lights())
+      roomName.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)
@@ -89,6 +105,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const camera = room.camera(screen.run, alpha)
         world.position.set(camera.x + x, camera.y + y)
         world.scale.set(camera.scale)
+        furniture.draw(screen.run, alpha)
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)

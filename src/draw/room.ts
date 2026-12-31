@@ -14,6 +14,7 @@ import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
 import {
+  type Light,
   createGlassFilter,
   createRoomSources,
   createSmallSource,
@@ -41,7 +42,7 @@ import { words } from "./words"
 type RoomView = Readonly<{
   view: Container
   /** Brings what is shown one step nearer to how the room is. */
-  step: (run: Run) => void
+  step: (run: Run, others?: readonly Light[]) => void
   /** From where the world is seen now. */
   camera: (
     run: Run,
@@ -372,7 +373,7 @@ export const createRoomView = (): RoomView => {
       near.visible = near.alpha > 0
       return camera
     },
-    step(run) {
+    step(run, others = []) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
       note.visible = noteSteps > 0
@@ -415,7 +416,7 @@ export const createRoomView = (): RoomView => {
       hangings.step(run, castleLight(run))
       const { x, y } = arrival.door()
       glass.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
-      glass.setLights(lights.all(run, hangings.lights(), time))
+      glass.setLights(lights.all(run, hangings.lights(), time, others))
     },
   }
 }

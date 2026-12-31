@@ -9,6 +9,7 @@ import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { boxesOf } from "./stepFoes"
+import { strikeFurniture } from "./stepFurniture"
 import { cutShots } from "./stepShots"
 
 /** A swing also gets what is just over the head, and close behind the hand. */
@@ -79,7 +80,8 @@ const hitIn = (
     hero.struck.push(prop.id)
     hitProp(run, prop)
   }
-  return foesMet.length + propsMet.length > 0
+  const hasStruck = strikeFurniture(run, box)
+  return foesMet.length + propsMet.length > 0 || hasStruck
 }
 
 /** Where a plunge hits. */
