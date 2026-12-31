@@ -56,8 +56,7 @@ export type Note =
   | { type: "screenRefused" }
 
 type Page = "options" | "bindings"
-const TITLE_CHOICES = ["begin", "options", "quit"] as const
-export type TitleChoice = (typeof TITLE_CHOICES)[number]
+export type TitleChoice = "begin" | "daily" | "chronicle" | "options" | "quit"
 /** In a run it is asked first. A browser may refuse to close the game. */
 type Quitting = "asked" | "refused"
 
@@ -86,6 +85,14 @@ export type Menu = Readonly<{
   pointAtBinding: (row: BindingRow, column: number) => void
 }>
 
+/** On these pages back leads to the one before. */
+const LEADING_BACK: readonly Screen["name"][] = [
+  "heirs",
+  "gate",
+  "chronicle",
+  "daily",
+]
+
 type MenuOptions = Readonly<{
   volume: Volume
   comfort: Comfort
@@ -95,6 +102,8 @@ type MenuOptions = Readonly<{
   setListener: (hear: ((code: string) => void) | null) => void
   /** Lets it be felt how strong the rumble is. */
   showRumble: () => void
+  /** Turns to a page of the game that the title leads to. */
+  open?: (page: "daily" | "chronicle") => void
 }>
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -129,6 +138,7 @@ export const createMenu = ({
   quit,
   setListener,
   showRumble,
+  open,
 }: MenuOptions): Menu => {
   let page: Page | null = null
   let title: TitleChoice = "begin"
@@ -292,8 +302,8 @@ export const createMenu = ({
       quitting = null
     }
     const down = Number(isPressed("down")) - Number(isPressed("up"))
-    if (isTitle && down) {
-      title = next(TITLE_CHOICES, title, down)
+    if (screen.name === "title" && down) {
+      title = next(screen.choices, title, down)
       touch()
     }
     const isConfirmed = isPressed("confirm", "jump", "attack")
@@ -312,8 +322,17 @@ export const createMenu = ({
       show("options")
       return NO_BUTTONS
     }
+    if (
+      isTitle &&
+      isConfirmed &&
+      (title === "daily" || title === "chronicle")
+    ) {
+      open?.(title)
+      return NO_BUTTONS
+    }
     // Back is a yes to going on with the run.
-    if (isPaused && isPressed("back")) return { ...before, pause: true }
+    const isLeaving = isPaused || LEADING_BACK.includes(screen.name)
+    if (isLeaving && isPressed("back")) return { ...before, pause: true }
     return null
   }
 

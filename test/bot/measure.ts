@@ -1,9 +1,12 @@
 import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
+import { type CandleName, candleNames } from "@/src/sim/candles"
 import { castsOf, freshSpell } from "@/src/sim/conjure"
+import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
+import { mostLit } from "@/src/sim/gate"
 import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
@@ -154,6 +157,7 @@ export type Setting = Readonly<{
   heir: Heir
   levels: Levels
   level: LevelName
+  candles?: readonly CandleName[]
   /** What it sets out in, and whether it takes what it finds. */
   worn?: Worn
   renown?: number
@@ -180,6 +184,7 @@ const startWith = ({
   heir,
   levels,
   boss,
+  candles,
   worn = {},
   renown = 0,
   gone,
@@ -192,6 +197,7 @@ const startWith = ({
       levels,
       stats: statsOf(heir, levels, null, worn),
       color: 0,
+      candles,
       gear: { worn, renown },
       gone,
       left,
@@ -451,6 +457,36 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
+}
+
+/**
+ * Heir after heir, with as many candles as the family may light, until it has won
+ * with all ten. Tells how many burnt for each heir, and how that went.
+ */
+export const playCandles = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const heirs: { lit: number; upgrades: number; result: Result }[] = []
+  while (heirs.length < most && legacy.brightest < candleNames.length) {
+    const [heir] = drawHeirs(legacy, undefined, legacy.deeds)
+    visitWorkshop(legacy)
+    shop(legacy)
+    const candles = candleNames.slice(0, mostLit(legacy))
+    const random = draw(legacy, 2 ** 32)
+    const { run, result } = playRun({
+      random,
+      heir,
+      levels: legacy.levels,
+      level,
+      candles,
+      worn: outfitOf(legacy.gear),
+      renown: renownOf(legacy),
+    })
+    endRun(legacy, run)
+    comeHome(legacy)
+    chronicle(legacy, run.deeds.done)
+    heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
+  }
+  return heirs
 }
 
 /** Heir after heir, until the boss is beaten or this many have fallen. */

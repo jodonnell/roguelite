@@ -169,7 +169,11 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
 
 test("the keys alone lead to all options, which last", async ({ page }) => {
   await start(page)
-  await press(page, "ArrowDown")
+  // A family that has sent others has more to choose from on the title.
+  for (let i = 0; i < 5; i += 1) {
+    if ((await page.evaluate(() => menu.title)) === "options") break
+    await press(page, "ArrowDown")
+  }
   await press(page, "Enter")
   expect(await pageOf(page)).toBe("options")
   const goTo = async (row: string) => {

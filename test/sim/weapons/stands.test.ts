@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { deedNames } from "@/src/sim/deeds"
+import { putOn } from "@/src/sim/gear/ground"
 import { statsOf } from "@/src/sim/heirs"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
@@ -50,6 +52,17 @@ describe("a weapon that stands in a room", () => {
     expect(run.stats).toEqual(
       statsOf(run.heir, { whetstone: 2 }, "weathercock"),
     )
+  })
+
+  it("keeps what the deeds of the family do, also when the hero dresses", () => {
+    const run = beside()
+    const { boons } = Object.assign(run.deeds, { boons: deedNames })
+    play(run, { up: true }, 1)
+    const { heir, weapon } = run
+    expect(run.stats).toEqual(statsOf(heir, {}, weapon, {}, boons))
+    expect(run.stats).not.toEqual(statsOf(heir, {}, weapon))
+    putOn(run, {})
+    expect(run.stats).toEqual(statsOf(heir, {}, weapon, {}, boons))
   })
 
   it("leaves nothing of the old one in the hand", () => {

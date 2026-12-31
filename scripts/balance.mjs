@@ -10,6 +10,8 @@
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance finds           what each find brings to whoever begins with it
+ *   npm run balance candles         families that go on after the first win, with
+ *                                   more and more candles at the gate
  *   npm run balance gear            what each set brings, and how a family fares that
  *                                   wears nothing
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
@@ -41,6 +43,7 @@ const parts = [
   "foes",
   "upgrades",
   "finds",
+  "candles",
   "gear",
   "unhurt",
   "lures",
@@ -516,6 +519,27 @@ if (isWanted("finds")) {
       ...summary(played.slice(i * each, (i + 1) * each).flat()),
     })),
   )
+}
+
+if (isWanted("candles")) {
+  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+    kind: "candles",
+    seed: 100 + i * 104729,
+    level: "decent",
+    most: 40,
+  }))
+  const families = await playAll(jobs)
+  const rows = Array.from({ length: 11 }, (_, lit) => {
+    const tried = families.map((heirs) => heirs.filter((h) => h.lit === lit))
+    const all = tried.flat()
+    return {
+      candles: lit,
+      "heirs, in the middle": middle(tried.map((heirs) => heirs.length)),
+      upgrades: round(mean(all.map(({ upgrades }) => upgrades))),
+      ...summary(all.map(({ result }) => result)),
+    }
+  })
+  print("Families that go on, with all the candles that they may light", rows)
 }
 
 if (isWanted("gear")) {

@@ -77,6 +77,11 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** It is the last of its room, and takes it badly: see `candles/soreLoser.ts`. */
+  isSore: boolean
+  /** Who gets up again from it, and whether it has: see `candles/stubbornStub.ts`. */
+  rises: FoeName | null
+  hasRisen: boolean
   /** What it has fallen for last, and is on its guard against now. */
   wary: string
   /** What a Tollcrab keeps in mind of what it does. */
@@ -124,12 +129,16 @@ export type FoeKind = Readonly<{
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
+  /** Only a candle at the gate brings it, whatever the family has met. */
+  byCandle?: boolean
   /** It comes down into the room from so far above its place. */
   fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */
   steals?: number
+  /** It steals again and again. Others flee with what they have. */
+  isGreedy?: boolean
   /** Its strike harms nobody, but helps the others: it needs no turn for it. */
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */

@@ -11,6 +11,7 @@ import { preloadHalos } from "./glass/halo"
 import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
+import { candleGlass, candleShot } from "./shots/candle"
 import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import { gearShots, gearShotGlass } from "./shots/gear"
@@ -637,6 +638,7 @@ const honk: Glass = [
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...atticShots,
   ...championShots,
+  candle: candleShot,
   ...gearShots,
   bell(glow) {
     const inner = withHalo(lostBell, glow)
@@ -985,6 +987,7 @@ export const createShotsView = (): ShotsView => {
     lostBell,
     knell,
     blot,
+    candleGlass,
     charm,
     chip,
     clapper,

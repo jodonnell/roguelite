@@ -1,5 +1,6 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
+import { candles } from "./candles"
 import { anticShows } from "./antics"
 import { falls } from "./falls"
 import { fights } from "./fights"
@@ -22,6 +23,7 @@ import { weapons } from "./weapons"
 const nothing = () => {}
 
 const shows: Shows = {
+  ...candles,
   ...anticShows,
   ...falls,
   ...fights,
@@ -47,6 +49,8 @@ const shows: Shows = {
   cards: nothing,
   browse: nothing,
   tooDear: nothing,
+  // A card in the corner says it.
+  deed: nothing,
   // A banner says it, and rings show where.
   waveComes: nothing,
   // The spikes show it themselves.

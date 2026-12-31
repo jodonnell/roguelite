@@ -594,7 +594,8 @@ export const createRoomView = (): RoomView => {
       const { x, y } = run.hero
       alight.quench(x, y, NIGHTFALL.steps)
     }
-    if (run.at === run.castle.boss) greetBoss(run, now, alight, window)
+    if (run.at === run.castle.boss || run.at === run.castle.lodger)
+      greetBoss(run, now, alight, window)
     if (now.isClear || color < 1) return
     now.isClear = true
     const { x, y } = fallen.at(-1) ?? run.hero

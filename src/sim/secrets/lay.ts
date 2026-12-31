@@ -34,7 +34,11 @@ export const placeSecrets = (run: Run) => {
   const { castle } = run
   // Whoever lives in the castle has enough to say without them.
   const all = castle.rooms.flatMap(({ template }, room) =>
-    room === castle.boss || rooms[template].kind === "nook" ? [] : [room],
+    room === castle.boss ||
+    room === castle.lodger ||
+    rooms[template].kind === "nook"
+      ? []
+      : [room],
   )
   for (const name of inOrder) {
     const { laid } = run.secrets

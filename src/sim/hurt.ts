@@ -1,4 +1,8 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import { moveOut } from "./candles/lodger"
+import { hasLastWord } from "./candles/lastWord"
+import { payOf } from "./candles/soreLoser"
+import { leaveGlimmer } from "./candles/stubbornStub"
 import {
   CHAMPION_STUN,
   CHAMPION_WEIGHT,
@@ -151,12 +155,14 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 
 /** A foe has no health left. */
 const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
+  if (hasLastWord(run, foe)) return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { gold, isBoss } = kindOf(foe.kind)
   room.fallen.push({ x, y })
   split(run, foe, direction)
+  if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)
   room.foes = room.foes.filter((other) => other !== foe)
   strikeSparks(run, foe, { isKeen, hasFelled: true })
@@ -172,7 +178,8 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
       lord.safeSteps = STUN_STEPS
       lord.health = Math.max(lord.health, 1)
     }
-    if (lords.length === 0) {
+    if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
+    else if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)
     }
@@ -181,7 +188,7 @@ const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
   tellFelled(run, foe)
-  if (!foe.isCopy) spillGold(run, gold, x, y)
+  if (!foe.isCopy) spillGold(run, payOf(foe, gold), x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
 }
@@ -316,8 +323,8 @@ export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
 const fine = (run: Run, foe: Foe, part: number) => {
   const { x, y, height } = run.hero
   const value = Math.ceil(run.gold * part)
-  // It takes only once, so that it can be chased.
-  if (value === 0 || foe.purse > 0) return
+  // Most take only once, so that they can be chased.
+  if (value === 0 || (foe.purse > 0 && !kindOf(foe.kind).isGreedy)) return
   run.gold -= value
   foe.purse += value
   setMood(foe, "idle")

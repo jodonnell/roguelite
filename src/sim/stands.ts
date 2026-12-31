@@ -164,7 +164,8 @@ export const takeWeapon = (run: Run) => {
   const { x, y, weapon } = stand
   stand.weapon = run.weapon
   run.weapon = weapon
-  run.stats = statsOf(run.heir, run.levels, weapon, run.gear.worn)
+  const { heir, levels, gear, deeds } = run
+  run.stats = statsOf(heir, levels, weapon, gear.worn, deeds.boons)
   hero.takeWait = 0
   hero.charge = 0
   hero.streak = 0
