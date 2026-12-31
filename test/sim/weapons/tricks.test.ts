@@ -12,6 +12,8 @@ const wayOf = (name: WeaponName) => {
   const { stats }: Weapon = weapons[name]
   return stats.way ?? null
 }
+/** How the rules tell of them. */
+const TRICKS = ["craft", "serve"]
 const pairs = names
   .filter((name) => wayOf(name) !== null)
   .flatMap((name) => everyone.map((hero) => [name, hero] as const))
@@ -21,7 +23,9 @@ describe.each(pairs)("the trick of the %s", (weapon, hero) => {
   const fight = (hasOwnAttack: boolean) => {
     const run = wield(weapon, HALL, { hero })
     if (hasOwnAttack) {
-      run.stats = { ...statsOf(run.heir, {}, null), way: wayOf(weapon) }
+      const { way, ladleful, soupDamage } = run.stats
+      const own = statsOf(run.heir, {}, null)
+      run.stats = { ...own, way, ladleful, soupDamage }
     }
     let lost = 0
     const events = [
@@ -40,7 +44,7 @@ describe.each(pairs)("the trick of the %s", (weapon, hero) => {
       lost += lostBy(run)
       return seen
     })
-    return { lost, tricks: events.filter(({ type }) => type === "craft") }
+    return { lost, tricks: events.filter(({ type }) => TRICKS.includes(type)) }
   }
 
   it("is done by every hero, and hurts", () => {
