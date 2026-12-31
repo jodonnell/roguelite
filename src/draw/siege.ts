@@ -32,6 +32,15 @@ const SHAKES_STEPS = 9
 const LOCK = 15
 const LOCKS_APART = 40
 
+const gateGlasses = new Map<string, Glass>()
+/** Gates of the same size are the same one, as each picture is kept. */
+const gateOf = (wide: number, long: number): Glass => {
+  const key = `${wide} ${long}`
+  const made = gateGlasses.get(key) ?? paintGate(wide, long)
+  gateGlasses.set(key, made)
+  return made
+}
+
 /** Bars that end in points, `long` along the way that they slide. */
 const paintGate = (wide: number, long: number): Glass => {
   const bars = Math.max(2, Math.round(wide / 28))
@@ -121,7 +130,7 @@ const createGate = ({ left, right, top, bottom }: Box, count: number): Gate => {
   const isTall = high > wide
   const [across, long] = isTall ? [wide, high] : [high, wide]
   const leaf = new Container()
-  const bars = createPart(paintGate(across, long)).view
+  const bars = createPart(gateOf(across, long)).view
   leaf.addChild(bars)
   const locks = Array.from({ length: count }, (_, i) => {
     const dark = createPart(darkLock).view

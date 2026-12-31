@@ -85,7 +85,12 @@ test("it stays small, and does little in a frame", async ({ page }) => {
     .poll(() => page.evaluate(() => paintedPages.toSorted()), {
       timeout: PAINTED_WITHIN,
     })
-    .toEqual(Object.keys(plates).toSorted())
+    .toEqual(
+      // Only the first of a family sees the opening.
+      Object.keys(plates)
+        .filter((name) => name !== "opening")
+        .toSorted(),
+    )
   // Until all is painted there is more to do. Then no frame does much.
   const mostOf = (what: "draws" | "sent") =>
     page.evaluate(

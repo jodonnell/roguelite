@@ -20,6 +20,7 @@ import {
 import PartWorker from "./partWorker?worker&inline"
 import { createThread } from "./thread"
 import { createNear } from "./near"
+import { canPack, pack, unpack } from "./pack"
 import { createPreloader, type Work } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { isShown } from "./shown"
@@ -27,6 +28,7 @@ import { createSketch } from "./sketch"
 import { paintCuts } from "./window"
 
 type Textures = Readonly<{
+  painting: Painting
   normal: Texture
   flash: Texture
   left: number
@@ -35,21 +37,40 @@ type Textures = Readonly<{
 
 let paint: ((cuts: Cuts) => Promise<Painting>) | null = null
 
-function* paintElsewhere(glass: Glass): Pieces<Painting> {
-  const cuts = yield* cutGlass(glass)
-  // Tests draw without other threads, and without glass.
-  paint ??= createThread(() => new PartWorker(), paintCuts)
+/** What was let go of, packed: it would take far longer to paint it again. */
+const packed = new Map<Glass, () => Promise<Painting>>()
+
+/** Packs it, and gives what brings it back. */
+const packPainting = ({ normal, flash, ...rest }: Painting) => {
+  const parcels = Promise.all([normal, flash].map(pack))
+  return async (): Promise<Painting> => {
+    const [bright, glaring] = await Promise.all((await parcels).map(unpack))
+    return { ...rest, normal: bright, flash: glaring }
+  }
+}
+
+function* waitFor(coming: Promise<Painting>): Pieces<Painting> {
   let painting: Painting | null = null
   while (!painting) {
-    yield paint(cuts).then((done) => {
+    yield coming.then((done) => {
       painting = done
     })
   }
   return painting
 }
 
+function* paintElsewhere(glass: Glass): Pieces<Painting> {
+  const open = packed.get(glass)
+  if (open) return yield* waitFor(open())
+  const cuts = yield* cutGlass(glass)
+  // Tests draw without other threads, and without glass.
+  paint ??= createThread(() => new PartWorker(), paintCuts)
+  return yield* waitFor(paint(cuts))
+}
+
 function* makeTextures(glass: Glass): Pieces<Textures> {
-  const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
+  const painting = yield* paintElsewhere(glass)
+  const { width, height, left, top, ...pixels } = painting
   const textures: Texture[] = []
   for (const [resource, scale] of [
     [pixels.normal, 1],
@@ -73,7 +94,7 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
     yield
   }
   const [normal, flash] = textures
-  return { normal, flash, left, top }
+  return { painting, normal, flash, left, top }
 }
 
 /** Every picture is painted once, however many times it is shown. */
@@ -81,15 +102,22 @@ const preloader = createPreloader(makeTextures)
 
 /** So many pixels are large. */
 const LARGE = 200_000
-/** What is near has so many bytes on the graphics card. Rooms have more. */
-const MOST_NEAR = 70e6
+/**
+ * What is near has so many bytes. Rooms have more on the graphics card. What stands in
+ * a room and behind all of its doors takes 20 MB, or 70 at most. Foes add some, and all
+ * of that mustn't be let go of.
+ */
+const MOST_NEAR = { card: 70e6, memory: 100e6 }
 /** With all of its smaller sizes, a picture takes so much more. */
 const SIZES = 4 / 3
+
+/** What may be needed at any moment, and so is never forgotten. */
+const lasting = new WeakSet<Glass>()
 
 const near = createNear<Glass>((glass) => {
   const known = preloader.get(glass)
   if (!known) return
-  const { normal, flash } = known
+  const { painting, normal, flash } = known
   // Large things hardly ever glare, and then it is sent soon enough.
   const isLarge = normal.source.pixelWidth * normal.source.pixelHeight >= LARGE
   const sources = [normal, ...(isLarge ? [] : [flash])].map(
@@ -107,12 +135,23 @@ const near = createNear<Glass>((glass) => {
     keep(isKept) {
       for (const source of sources) source.autoGarbageCollect = !isKept
     },
+    forget() {
+      if (lasting.has(glass)) return
+      if (canPack && !packed.has(glass))
+        packed.set(glass, packPainting(painting))
+      preloader.forget(glass)
+      // If it is still shown somewhere, it is sent again.
+      for (const source of sources) source.unload()
+    },
   }
 }, MOST_NEAR)
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
-/** Has pictures painted that will be needed later, or that may be seen next. */
+/**
+ * Has pictures painted that will be needed later, and are kept from then on, or that may
+ * be seen next. Those are kept for a while: they are to be asked for each time.
+ */
 export const preloadGlass = (
   pictures: readonly Glass[],
   when: "later" | "next" = "later",
@@ -120,6 +159,7 @@ export const preloadGlass = (
   for (const glass of pictures) {
     preloader.want(glass, when)
     if (when === "next") near.want(glass)
+    else lasting.add(glass)
   }
 }
 
