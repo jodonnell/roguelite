@@ -1,5 +1,5 @@
 import { type Cut, strips } from "../cuts"
-import { box } from "../shapes"
+import { box, type Points } from "../shapes"
 import type { Cutter } from "../sheet"
 import { at } from "./joinery"
 
@@ -13,6 +13,7 @@ type Look = Readonly<{
   colors: readonly string[]
   light?: number
   cut?: Cut
+  isSoft?: boolean
 }>
 
 const EDGE = 8
@@ -34,3 +35,26 @@ export const ledge = (
     lead: EDGE,
     inner: 3.4,
   })
+
+/** A body of any outline that nobody gets through, in pixels of the room. */
+export const body = (
+  cut: Cutter,
+  points: Points,
+  { colors, light = 0.66, cut: how, isSoft }: Look,
+) =>
+  cut(points, {
+    colors,
+    light,
+    unlit: 0.92,
+    ...(how && { cut: how }),
+    ...(isSoft && { isSoft }),
+    lead: EDGE,
+    inner: 3.2,
+  })
+
+/** A box that nobody gets through. */
+export const block = (
+  cut: Cutter,
+  [x, y, wide, high]: readonly [number, number, number, number],
+  look: Look,
+) => body(cut, box(at(x), at(y), at(wide), at(high)), look)
