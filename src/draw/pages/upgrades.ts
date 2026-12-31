@@ -9,9 +9,10 @@ import {
 import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
-import { costOf, type Legacy } from "@/src/sim/legacy"
+import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
 import { quirks } from "@/src/sim/quirks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
 import { INK } from "@/src/draw/look"
@@ -19,6 +20,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import { emblemOf } from "@/src/draw/upgrades"
 import { createHints } from "./keys"
+import { hintOf } from "./needs"
 import type { Hands, Page } from "./page"
 import type { PaintedPlate } from "./paintPlate"
 import { emblemCell } from "./plates/emblems"
@@ -47,6 +49,8 @@ const EYE_REACH = 68
  * panel says goes over other feathers.
  */
 const POINTING_SECONDS = 0.09
+/** After this time, one that has opened shows itself. */
+const OPENING_SECONDS = 0.7
 /** How long the light of a purchase takes to go. */
 const FLARE_SECONDS = 0.9
 /** Splinters fall through the page without landing. */
@@ -69,11 +73,13 @@ const createTag = (name: UpgradeName) => {
     draw(legacy: Legacy) {
       const cost = costOf(legacy, name)
       const canPay = cost !== null && cost <= legacy.gold
-      const now = `${cost} ${canPay}`
+      const isClosed = !isOpen(legacy, name)
+      const now = `${cost} ${canPay} ${isClosed}`
       if (now === drawn) return
       drawn = now
       plate.clear()
       price.text = cost === null ? "" : String(cost)
+      if (isClosed) return
       if (cost === null) {
         const star = Array.from({ length: 10 }, (_, i) => {
           const far = i % 2 ? 6.5 : 15
@@ -98,6 +104,36 @@ const createTag = (name: UpgradeName) => {
   }
 }
 
+/** Lies over the picture of an upgrade that is closed, so that it is only a shape. */
+const createVeil = (name: UpgradeName) => {
+  const { x, y } = placeOf(name)
+  const dark = new Graphics().circle(0, 0, EYE_REACH + 1)
+  dark.fill({ color: "#0e0b24", alpha: 0.6 })
+  // It stands where the price will be.
+  const sign = say("?", 0, 86, { size: 40, color: "#a3a3e2" })
+  const view = new Container({ x, y, children: [dark, sign], visible: false })
+  let isClosed: boolean | null = null
+  let waited = 0
+  return {
+    view,
+    kick: () => {
+      sign.scale.set(1.35)
+    },
+    /** Tells whether it breaks just now. */
+    draw(legacy: Legacy, seconds: number): boolean {
+      const isNow = !isOpen(legacy, name)
+      isClosed ??= isNow
+      sign.scale.set(1 + (sign.scale.x - 1) * Math.exp(-seconds * 9))
+      // What opened while the family was away breaks when they can see it.
+      waited = isClosed && !isNow ? waited + seconds : 0
+      const isBreaking = waited > OPENING_SECONDS
+      if (isBreaking || isNow) isClosed = isNow
+      view.visible = isClosed
+      return isBreaking
+    },
+  }
+}
+
 /** The hen's tail, where the gold of those who fell goes. */
 export const createUpgradesPage = (
   hands: Hands,
@@ -105,6 +141,7 @@ export const createUpgradesPage = (
   const surface = createSurface("upgrades")
   const purse = createPurse(PANEL.x, 76, 58)
   const tags = new Map(names.map((name) => [name, createTag(name)]))
+  const veils = new Map(names.map((name) => [name, createVeil(name)]))
   const ring = new Graphics()
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
@@ -125,6 +162,7 @@ export const createUpgradesPage = (
   const hints = createHints(700, 1006, 25)
   const content = new Container({
     children: [
+      ...[...veils.values()].map(({ view }) => view),
       rays,
       ring,
       ...[...tags.values()].map(({ view }) => view),
@@ -247,6 +285,25 @@ export const createUpgradesPage = (
     fresh = Math.min(fresh, 0.5)
   }
 
+  /** The veil comes off in splinters, and there is light for a moment. */
+  const unveil = (name: UpgradeName) => {
+    const at = placeOf(name)
+    const glow = surface.glow()
+    for (const part of ["vane", "eye", "emblem"]) {
+      glow?.flash(`${name} ${part}`, { from: at, speed: 900, flash: 0.9 })
+    }
+    shards.star(at, 130)
+    shards.burst(at, {
+      count: 34,
+      colors: ["#2a2560", "#4a4490", "#8f8fd0", "#ffffff"],
+      vy: -5,
+      speed: 12,
+      size: 22,
+    })
+    tags.get(name)?.kick()
+    fresh = 0
+  }
+
   const tell = (game: Game, choice: Choice) => {
     const { legacy } = game
     if (!screen) return
@@ -260,6 +317,7 @@ export const createUpgradesPage = (
       canPay,
       legacy.gold,
       !!atlas,
+      veils.get(choice as UpgradeName)?.view.visible,
     ])
     if (shown?.key === key) return
     const isOther = !shown?.key.startsWith(
@@ -292,7 +350,8 @@ export const createUpgradesPage = (
       )
       return
     }
-    const { name, blurb, levels: most } = upgrades[choice]
+    const { name, blurb, levels: most, onlyFor }: Upgrade = upgrades[choice]
+    const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     if (atlas) {
       const { x: left, y: top, size } = emblemCell(choice)
@@ -301,7 +360,16 @@ export const createUpgradesPage = (
         frame: new Rectangle(left, top, size, size),
       })
       const picture = new Sprite({ texture, anchor: 0.5, x, y: 324 })
+      if (isClosed) picture.tint = "#1c1840"
       panel.addChild(picture)
+    }
+    if (isClosed) {
+      const hint = hintOf(legacy, choice)
+      panel.addChild(
+        say("Still in the dark", x, 462, { ...bare, size: 40, color: PALE }),
+        say(hint, x, 590, { ...bare, size: 29, wrap: width - 20 }),
+      )
+      return
     }
     panel.addChild(
       fitTo(say(name, x, 462, { ...bare, size: 44, color: GOLD }), width),
@@ -316,8 +384,12 @@ export const createUpgradesPage = (
     }
     panel.addChild(
       pips,
-      say(blurb, x, 590, { ...bare, size: 29, wrap: width - 20 }),
+      say(blurb, x, 576, { ...bare, size: 29, wrap: width - 20 }),
     )
+    if (onlyFor) {
+      const text = `Only for the ${heroes[onlyFor].name}`
+      panel.addChild(say(text, x, 654, { ...bare, size: 25, color: SEA }))
+    }
     if (cost === null) {
       panel.addChild(
         say("Complete, for good", x, 704, { ...bare, size: 32, color: SEA }),
@@ -448,7 +520,9 @@ export const createUpgradesPage = (
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
-        purse.shake()
+        const veil = chosen === "go" ? undefined : veils.get(chosen)
+        if (veil?.view.visible) veil.kick()
+        else purse.shake()
         if (chosen !== "go") tags.get(chosen)?.kick()
       }
       const isGoing = chosen === "go"
@@ -478,6 +552,9 @@ export const createUpgradesPage = (
       drawRays()
 
       for (const tag of tags.values()) tag.draw(legacy)
+      for (const [name, veil] of veils) {
+        if (veil.draw(legacy, seconds)) unveil(name)
+      }
       purse.draw(legacy.gold, seconds)
       tell(game, chosen)
       fresh = Math.min(1, fresh + seconds * 7)
