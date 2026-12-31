@@ -190,7 +190,7 @@ const createTale = (run: Run, legacy: Legacy) => {
     : isSafe
       ? `Came home by the washing basket`
       : `Fell ${where}, the ${ordinalOf(part)} part`
-  const more = feat ?? `${seen} rooms seen`
+  const more = feat ?? (seen === 1 ? "One room seen" : `${seen} rooms seen`)
   const purse = createPurse(0, 274, 40)
   const of = `${heroes[heir.hero].name}, ${oddnessOf(heir).name}`
   const { gold, isLost, isMost, says: ofGold } = purseOf(run, legacy)
