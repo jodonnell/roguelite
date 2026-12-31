@@ -9,6 +9,7 @@ import { honeyCellar } from "./honeyCellar"
 import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
+import { longShelves } from "./longShelves"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -21,4 +22,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   hungryLoft,
   inkDrip,
   jarPantry,
+  longShelves,
 }
