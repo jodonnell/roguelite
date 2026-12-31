@@ -137,9 +137,23 @@ import { greatButton } from "./greatThings"
 import { greatCoin } from "./greatThings"
 import { greatCake } from "./greatThings"
 import { greatDoor } from "./greatThings"
+import { bookAhead } from "./bookAhead"
+import { catBooks } from "./catBooks"
+import { leak, pail } from "./leak"
+import { sootShape } from "./sootShape"
+import { strayPage, tornBook } from "./strayPage"
+import { supperHatch } from "./supperHatch"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  bookAhead,
+  catBooks,
+  leak,
+  pail,
+  sootShape,
+  strayPage,
+  supperHatch,
+  tornBook,
   dizzyAunt,
   frontRow,
   fullCup,

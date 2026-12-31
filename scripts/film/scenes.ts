@@ -36,6 +36,7 @@ import { farthestFrom } from "@/src/sim/hunter/flight"
 import { isOpenTo } from "@/src/sim/hunter/roads"
 import { chased as runFrom, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
+import { lowSecretScenes } from "./lowSecrets"
 import { filmsOfBell } from "./bellguard"
 import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
@@ -1792,6 +1793,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "same-well-attic": same("spikeWell", 2, 5, 16),
   "same-well-roofs": same("spikeWell", 3, 5, 16),
   "entrance-quiet": entrance(1, "foxglove"),
+  ...lowSecretScenes,
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
   "entrance-written": entrance(4, "warhorse"),

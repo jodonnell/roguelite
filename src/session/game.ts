@@ -552,6 +552,7 @@ export const createGame = ({
             type === "room" ||
             type === "secret" ||
             type === "oddment" ||
+            type === "lowSecret" ||
             type === "lordDoor" ||
             type === "wayOpened",
         )
