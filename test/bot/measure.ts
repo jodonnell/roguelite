@@ -250,7 +250,7 @@ const startWith = ({
     random,
     heir,
     levels,
-    stats: statsOf(heir, levels, null, worn),
+    stats: statsOf(heir, levels, { worn }),
     color,
     candles,
     gear: { worn, renown },

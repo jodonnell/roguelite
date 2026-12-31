@@ -33,14 +33,13 @@ export const beginCraft = (now: Moving, isPlunge: boolean) => {
 
 /**
  * What the weapon makes of the blow that the hero strikes just now, on top of all that
- * the hero makes of it. What comes of it has no `way` any more, so that it is only laid
- * over a blow once.
+ * the hero makes of it.
  */
 export const layCraft = ({ craft }: Hero, stats: Stats): Stats => {
   const { way: name } = stats
   if (!name || craft?.of !== name) return stats
   const changed = wayOf(name).change?.(craft, stats)
-  return changed ? { ...stats, ...changed, way: null } : stats
+  return changed ? { ...stats, ...changed, isLaid: true } : stats
 }
 
 /** Once in each swing, as it begins to hit. */

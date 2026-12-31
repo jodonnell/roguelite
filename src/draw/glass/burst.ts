@@ -1,3 +1,5 @@
+import { smoothFrom } from "@/src/draw/between"
+
 /*
  * When a room is won, light bursts in through its window, and the beams sweep
  * through the room and back to their place.
@@ -8,11 +10,6 @@ const SWELL_STEPS = 16
 /** How far aside the sun goes, and how much brighter its beams get. */
 const ASIDE = 1000
 const GAIN = 1.7
-
-const smooth = (from: number, to: number, value: number) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
-  return part * part * (3 - 2 * part)
-}
 
 export const createBurst = () => {
   let steps = 1
@@ -38,12 +35,12 @@ export const createBurst = () => {
       1 +
       GAIN *
         big *
-        smooth(0, SWELL_STEPS, age) *
-        (1 - smooth(SWELL_STEPS, steps, age)),
+        smoothFrom(0, SWELL_STEPS, age) *
+        (1 - smoothFrom(SWELL_STEPS, steps, age)),
     /** How far the sun is from its place. */
     aside: () =>
       Math.round(
-        side * big * ASIDE * Math.sin(Math.PI * smooth(0, steps, age)),
+        side * big * ASIDE * Math.sin(Math.PI * smoothFrom(0, steps, age)),
       ),
   }
 }

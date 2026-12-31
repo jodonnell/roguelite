@@ -50,12 +50,3 @@ export const show = (
     reach,
     ...(to && { to: { x: to.x, y: to.y } }),
   })
-
-export const middleOf = ({
-  x,
-  y,
-  height,
-}: Readonly<{ x: number; y: number; height: number }>) => ({
-  x,
-  y: y - height / 2,
-})

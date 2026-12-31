@@ -1,3 +1,4 @@
+import { clamp01 } from "@/src/draw/between"
 import type { Particle, PointData } from "pixi.js"
 import type { Box } from "@/src/sim/body"
 import { mix } from "../between"
@@ -137,11 +138,10 @@ const RAYS = 9
 const RAYS_REACH = 84
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
-const clamp = (part: number) => Math.max(0, Math.min(1, part))
 
 /** Large at once, then a little too small, and then as it stays. */
 const snapAt = (age: number, snap: number) => {
-  const part = clamp(age / SNAP_STEPS)
+  const part = clamp01(age / SNAP_STEPS)
   if (part < 0.22) return mix(0.7, 1 + snap, part / 0.22)
   if (part < 0.66) return mix(1 + snap, 0.92, ((part - 0.22) / 0.44) ** 0.8)
   return mix(0.92, 1, (part - 0.66) / 0.34)
@@ -149,7 +149,7 @@ const snapAt = (age: number, snap: number) => {
 
 /** A little too far, and back. */
 const flyAt = (age: number) => {
-  const left = clamp(age / FLY_STEPS) - 1
+  const left = clamp01(age / FLY_STEPS) - 1
   return 1 + 2.6 * left ** 3 + 1.6 * left ** 2
 }
 
@@ -307,7 +307,7 @@ export const createNumbers = (
     // Each blow that is added makes it larger too, but not without end.
     const blows = (known?.blows ?? 0) + (isQuiet ? 0 : 1)
     const grown = Math.min(MOST_GROWN, Math.max(0, blows - 1) * GROWN_BY)
-    const plain = 0.8 + 0.28 * clamp((share - PLAIN_FROM) / 0.6)
+    const plain = 0.8 + 0.28 * clamp01((share - PLAIN_FROM) / 0.6)
     const usual = hasFelled ? 1.25 : Math.min(1.18, plain + grown)
     const loud = isCrit ? CRIT_SIZE : usual
     const size = blows === 0 ? QUIET_SIZE : loud
@@ -355,18 +355,19 @@ export const createNumbers = (
     const age = tag.age + alpha
     const at = placeOf(tag, alpha)
     const falling = Math.max(0, age - holds)
-    const left = 1 - clamp(falling / FALL_STEPS)
+    const left = 1 - clamp01(falling / FALL_STEPS)
     const big = size * (way === "rise" ? 1 : snapAt(age, snap))
-    const turn = tilt * (1 + 2 * (1 - clamp(age / SNAP_STEPS)))
+    const turn = tilt * (1 + 2 * (1 - clamp01(age / SNAP_STEPS)))
     const cos = Math.cos(turn) * big
     const sin = Math.sin(turn) * big
-    const hop = tag.blows > 1 ? Math.sin(clamp(age / SNAP_STEPS) * Math.PI) : 0
+    const hop =
+      tag.blows > 1 ? Math.sin(clamp01(age / SNAP_STEPS) * Math.PI) : 0
     const rise = way === "rise" ? -age * 0.9 : -hop * HOP
-    const sink = way === "break" ? clamp(age / holds) * 10 : 0
+    const sink = way === "break" ? clamp01(age / holds) * 10 : 0
     for (const part of parts) {
       const { particle, x, y } = part
       if (part.isRay) {
-        const gone = clamp(age / RAY_STEPS)
+        const gone = clamp01(age / RAY_STEPS)
         const out = 12 + 26 * (1 - (1 - gone) ** 3)
         particle.x = at.x + Math.cos(part.turn) * out
         particle.y = at.y + Math.sin(part.turn) * out

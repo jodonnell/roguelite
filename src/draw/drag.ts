@@ -1,3 +1,4 @@
+import { clamp } from "@/src/sim/between"
 import { mix } from "./between"
 import { createSpring } from "./spring"
 
@@ -30,9 +31,6 @@ const LEAST_BEND = DOWN - 0.35
 const MOST_BEND = DOWN * 2.8
 /** From this speed on, the wind has all of a cape. */
 const WINDY_SPEED = 6
-
-const clamp = (value: number, least: number, most: number) =>
-  Math.max(least, Math.min(most, value))
 
 /**
  * A cape or a tail, and a helm or a lid, that come late and swing past where

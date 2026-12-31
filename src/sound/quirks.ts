@@ -41,19 +41,6 @@ export const QUIRK_SOUNDS: {
     hum(synth, 392, 330)
     hum(synth, 294, 294, 0.16)
   },
-  honk(synth) {
-    for (const after of [0, 0.1]) {
-      const reed = { after, attack: 0.01, length: 0.08, cutoff: 1700 }
-      const from = vary(330, 0.08)
-      tone(synth, {
-        type: "sawtooth",
-        from,
-        to: from * 0.82,
-        loud: 0.2,
-        ...reed,
-      })
-    }
-  },
   gobble(synth) {
     for (const after of [0, 0.08, 0.16]) {
       tone(synth, { from: 240, to: 420, after, length: 0.06, loud: 0.2 })

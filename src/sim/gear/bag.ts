@@ -20,13 +20,13 @@ export type Gear = Keeper & {
   lying: Lying[]
   /** Those that this castle has had already. */
   seen: PieceName[]
-  /** What the lord of the castle had, for the family. */
+  /** What the lords had, for the family. */
   spoils: Item[]
   /** What foes have left of themselves. */
   scraps: number
   /** How far the family has come: see `renownOf` in `wardrobe.ts`. */
   renown: number
-  /** Nothing lies about in this castle. Only its lord has something. */
+  /** Nothing lies about in this part. Only its lord has something. */
   isBare: boolean
   /** The family isn't ready for any of it. Not even its lord has something. */
   isUnknown: boolean

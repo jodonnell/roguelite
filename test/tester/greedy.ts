@@ -1,10 +1,9 @@
 import { allFurniture } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
-import { canBuy, canOpen, priceOf } from "@/src/sim/finds/offers"
+import { atHand } from "@/src/sim/atHand"
+import { priceOf } from "@/src/sim/finds/offers"
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import { lecternNear } from "@/src/sim/lecterns"
 import { draw, type Keeper, pick } from "@/src/sim/random"
-import { standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import type { Want } from "../bot/bot"
 
@@ -69,15 +68,8 @@ export const createGreed = (run: Run, keeper: Keeper) => {
   }
 
   const near = (): Want | undefined => {
-    const { hero } = run
-    if (canOpen(run)) {
-      const { seller, bundles } = run.finds
-      const isSold = canBuy(run)
-      return isSold
-        ? (seller ?? undefined)
-        : bundles.find(({ room, y }) => room === run.at && y === hero.y)
-    }
-    return lecternNear(run) ?? standNear(run)
+    const { bundle, seller, lectern, stand } = atHand(run)
+    return seller ?? bundle ?? lectern ?? stand
   }
 
   let knackFor = 0

@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
@@ -13,7 +14,6 @@ import { ringBack } from "@/src/sim/tricks"
 import { wardsOff } from "./bell/charge"
 import {
   gain,
-  middleOf,
   type Place,
   speedOf,
   STEADY_WEIGHT,

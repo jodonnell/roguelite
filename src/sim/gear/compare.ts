@@ -83,8 +83,8 @@ export const compare = (
   const { slot } = pieceOf(item.piece)
   const old = gear.worn[slot]
   const worn = { ...gear.worn, [slot]: item }
-  const before = statsOf(heir, levels, weapon, gear.worn)
-  const after = statsOf(heir, levels, weapon, worn)
+  const before = statsOf(heir, levels, { weapon, worn: gear.worn })
+  const after = statsOf(heir, levels, { weapon, worn })
   const changes = TOLD.flatMap(({ stat, words, way, isLess = false }) => {
     const change = byOf(way, Number(before[stat]), Number(after[stat]))
     const by = Math.round(isLess ? -change : change)

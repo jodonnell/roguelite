@@ -29,4 +29,13 @@ export const biter: Partial<FoeVoice> = {
   hit(synth) {
     noise(synth, { from: vary(2400, 0.15), length: 0.11, loud: 0.34, q: 0.6 })
   },
+  antics: {
+    // Three gulps.
+    dips(synth) {
+      for (const [i, from] of [210, 180, 240].entries()) {
+        const gulp = { after: i * 0.09, length: 0.07, loud: 0.26 }
+        tone(synth, { from: vary(from), to: from * 2.4, ...gulp })
+      }
+    },
+  },
 }

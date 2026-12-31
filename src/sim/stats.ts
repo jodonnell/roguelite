@@ -88,6 +88,8 @@ export type Stats = {
   isLoose: boolean
   /** The weapon whose own way it is fought with, see `weapons/ways/`. */
   way: CraftName | null
+  /** Both the hero's own blow and what its weapon makes of that are in here already. */
+  isLaid?: true
   /** Whose way to attack and to dash it has, if not that of all. See `styles/`. */
   ownAttack: HeroName | null
   ownDash: HeroName | null

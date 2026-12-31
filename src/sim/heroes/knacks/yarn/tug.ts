@@ -1,5 +1,5 @@
-import { boxOf, type Direction } from "@/src/sim/body"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { boxOf, type Direction, middleOf } from "@/src/sim/body"
+import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
 import { ownStats } from "@/src/sim/heirs"
@@ -10,9 +10,7 @@ import { isHeavy } from "./heavy"
 import {
   drop,
   farBetween,
-  foeWith,
   type Knot,
-  middleOf,
   type Pull,
   sewnFoes,
   tell,

@@ -41,7 +41,10 @@ describe("a late shadow", () => {
       quirk: "lateShadow",
     } as const
     const echoOf = (held: number) => {
-      const run = runIn(HALL, { heir, stats: statsOf(heir, {}, "clapper") })
+      const run = runIn(HALL, {
+        heir,
+        stats: statsOf(heir, {}, { weapon: "clapper" }),
+      })
       run.weapon = "clapper"
       const foe = calmFoe(run)
       foe.x = run.hero.x + 90
