@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tests:
+  checks:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -30,5 +30,22 @@ jobs:
           # Only the packaged game needs it, and it is large.
           ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
       - run: npm run check
-      - run: npx playwright install --with-deps --only-shell chromium
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+        env:
+          # Only the packaged game needs it, and it is large.
+          ELECTRON_SKIP_BINARY_DOWNLOAD: "1"
+      # What Chromium needs of the system is on this machine already. "--with-deps" would
+      # add only fonts for other scripts, and takes longer than Chromium itself.
+      - run: npx playwright install --only-shell chromium
       - run: npm run test:e2e
