@@ -6,6 +6,7 @@ import { fiddle } from "./fiddle"
 import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
+import { sloth } from "./sloth"
 import { steeple } from "./steeple"
 import { suitcase } from "./suitcase"
 import type { WeaponLook } from "./weapon"
@@ -20,6 +21,7 @@ export const weaponLooks: Readonly<Record<WeaponName, WeaponLook>> = {
   ladle,
   pancake,
   pretzel,
+  sloth,
   steeple,
   suitcase,
   weathercock,

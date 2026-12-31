@@ -490,6 +490,23 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ up: at > 12 && at < 16 }),
       steps: 90,
     }),
+  sloth: () =>
+    inRoom({
+      column: 32,
+      stage(run) {
+        alone(run)
+        arm(run, "sloth")
+        put(run, "candleback", { away: 5, health: 60, up: 1 })
+        put(run, "candleback", { away: 13, health: 60 })
+      },
+      press: (at) => ({
+        up: at < 20 || (at > 78 && at < 96),
+        attack: (at > 6 && at < 10) || (at > 80 && at < 84),
+        right: at > 10 && at < 190,
+        jump: at > 132 && at < 170,
+      }),
+      steps: 220,
+    }),
   suitcase: () =>
     inRoom({
       stage(run) {

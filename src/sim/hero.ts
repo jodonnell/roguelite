@@ -14,7 +14,7 @@ import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
 import type { Thrown } from "./thrown"
-import { beginCraft, layCraft } from "./craft"
+import { beginCraft, layCraft, towByCraft } from "./craft"
 import type { Craft } from "./weapons/ways"
 
 /*
@@ -636,6 +636,7 @@ const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   const isHeld = hero.move === "dash" && !dashOf(stats)?.falls
   if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
+  towByCraft({ hero, stats, grid, events })
   moveBody(hero, grid)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
   runUp(hero)

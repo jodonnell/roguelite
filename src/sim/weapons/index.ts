@@ -5,6 +5,7 @@ import { fiddle } from "./fiddle"
 import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
+import { sloth } from "./sloth"
 import { steeple } from "./steeple"
 import { suitcase } from "./suitcase"
 import type { Weapon } from "./weapon"
@@ -20,6 +21,7 @@ export const weapons = {
   ladle,
   pancake,
   pretzel,
+  sloth,
   steeple,
   suitcase,
   weathercock,

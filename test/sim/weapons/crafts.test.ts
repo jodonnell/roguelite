@@ -32,6 +32,7 @@ describe.each(pairs)("the trick of the %s, with the %s", (weapon, hero) => {
       {},
       {},
       { jump: true },
+      { up: true },
     ].flatMap((keys) => {
       apart(run, 60)
       // The horse turns its back on whoever it kicks.
