@@ -59,6 +59,16 @@ describe("the wind-up key", () => {
     expect(foe.x - x).toBeGreaterThan(3 * CELL)
   })
 
+  it("sends it that way too if a blow has just thrown the hero back", () => {
+    const run = wield("windupKey", HALL, { hero: "magpie" })
+    const foe = wind(run, 2)
+    const { x } = foe
+    run.hero.vx = -6
+    dash(run)
+    playUntil(run, isOver)
+    expect(foe.x).toBeGreaterThan(x)
+  })
+
   it("has it hit whom it meets, as well as itself", () => {
     const run = wield("windupKey", HALL)
     const foe = wind(run, 2)

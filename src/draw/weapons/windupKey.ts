@@ -115,7 +115,7 @@ export const windupKey: WeaponLook = {
       ring({ x, y }, 110, LIGHT, 16)
       glow({ x, y }, 150, "#7accf4")
       glint({ x, y: y - 30 }, 1.6)
-      say("wound up!", { x, y: y - 90 }, { color: "#c8f4ff" })
+      say("wound up!", { x, y: y - 125 }, { color: "#c8f4ff" })
     },
     lets({ x, y, force }, { ring, burst, dust, shakeBy }) {
       ring({ x, y }, 70 + force * 60, LIGHT, 13)

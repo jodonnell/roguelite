@@ -2,6 +2,7 @@ import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
 import { dachshund } from "./dachshund"
 import { fiddle } from "./fiddle"
+import { gong } from "./gong"
 import { ladle } from "./ladle"
 import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
@@ -17,6 +18,7 @@ export const weapons = {
   clapper,
   dachshund,
   fiddle,
+  gong,
   ladle,
   pancake,
   pretzel,

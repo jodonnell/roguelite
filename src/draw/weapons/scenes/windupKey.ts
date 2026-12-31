@@ -68,12 +68,14 @@ const create = (): Scene => {
   }
 
   const leaveLight = ({ streaks }: Key, foe: Foe, isFirst: boolean) => {
+    // Behind it, or it would seem to be on a spit.
+    const x = foe.x - Math.sign(foe.vx) * foe.width * 0.4
     if (isFirst) streaks.begin(TRAIL)
     const middle = foe.y - foe.height / 2
-    const half = Math.min(46, foe.height * 0.36)
+    const half = Math.min(20, foe.height * 0.2)
     streaks.add({
-      outer: { x: foe.x, y: middle - half },
-      inner: { x: foe.x, y: middle + half },
+      outer: { x, y: middle - half },
+      inner: { x, y: middle + half },
     })
   }
 

@@ -4,6 +4,7 @@ import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
+import { hurtHero } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
@@ -423,7 +424,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         foe.health = 1
       },
       press: strikeAt(4),
-      steps: 170,
+      steps: 150,
     }),
   ...bossesFilms,
   hurt: () =>
@@ -472,17 +473,36 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     fightWith("windupKey", {
       hero: "magpie",
       stage(run) {
-        put(run, "candleback", { away: 2, health: 60 })
+        put(run, "candleback", { away: 1.6, health: 60 }).stunSteps = 999
         put(run, "biter", { away: 7, health: 12 }).stunSteps = 999
         put(run, "candleback", { away: 9, health: 34 }).stunSteps = 999
       },
       press(at, run) {
         const [first] = run.rooms[run.at].foes
         const isFar = !!first && first.x - run.hero.x > 1.4 * CELL
-        if (at < 70) return { attack: at % 12 > 8, right: isFar }
-        return { right: at < 84, dash: at > 80 && at < 84 }
+        if (at < 70) return { attack: at % 6 < 3, right: isFar }
+        return { right: at < 78, dash: at > 74 && at < 78 }
       },
       steps: 170,
+    }),
+  gong: () =>
+    fightWith("gong", {
+      stage(run) {
+        put(run, "biter", { away: 4, health: 70 }).stunSteps = 0
+        put(run, "candleback", { away: -3, health: 14 }).stunSteps = 999
+        put(run, "candleback", { away: 6, health: 20 }).stunSteps = 999
+      },
+      // Three hits come, and it is there for each of them.
+      press: (at) => ({ attack: [18, 58, 98, 140].includes(at) }),
+      before: (run) => void (run.hero.safeSteps = 0),
+      after(at, run) {
+        const { hero } = run
+        if (at === 23 || at === 63 || at === 103) {
+          hurtHero(run, 8, hero.x + 60)
+        }
+        if (at === 130) run.rooms[run.at].foes[0].x = hero.x + 80
+      },
+      steps: 200,
     }),
   spell: () =>
     inRoom({

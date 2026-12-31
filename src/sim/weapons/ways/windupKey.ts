@@ -5,12 +5,12 @@ import {
   middleOf,
   overlaps,
 } from "@/src/sim/body"
-import { isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { natureOf } from "@/src/sim/stepFoes"
+import { isHeavy } from "./heavy"
 import { tellCraft, type Way } from "./way"
 
 /*
@@ -44,13 +44,15 @@ export type WindupKeyCraft = {
 }
 
 export const MOST_TURNS = 5
-/** From this weight on nobody whirs off. */
-const HEAVY = 5
 /** What gives many small hits doesn't turn it with each of them. */
 const TURN_REST = 5
-/** How fast one whirs off, and for how many steps, and what each turn adds. */
-const SPEED = { least: 13, turn: 1.8 }
-const LASTS = { least: 16, turn: 5 }
+/**
+ * How fast one whirs off, and what each turn adds. That is faster than a dash, so that it
+ * is seen to go, and like a toy it gets slower until it stands.
+ */
+const SPEED = { least: 21, turn: 2.2, last: 6 }
+/** For how many steps it goes. */
+const LASTS = { least: 14, turn: 5 }
 /** What the spring takes from the foe and from whom it meets, in blows. */
 const SPRING = { least: 0.5, turn: 0.5 }
 /** What a dash still reaches beside the hero. */
@@ -62,6 +64,8 @@ const DAZED_STEPS = 45
 const BRAKING = 0.86
 /** It turns round so often as it goes. */
 const TURN_ROUND = 4
+
+const lastsFor = (turns: number) => LASTS.least + LASTS.turn * turns
 
 const springOf = ({ stats }: Run, turns: number) =>
   stats.damage * (SPRING.least + SPRING.turn * turns)
@@ -77,9 +81,6 @@ const dashBox = ({ hero }: Run): Box => {
     bottom,
   }
 }
-
-const isHeavy = (foe: Foe) =>
-  !!foe.reign || natureOf(foe).weight >= HEAVY || isAtTrick(foe)
 
 /** The spring is run down, or has met a wall. */
 const stop = (run: Run, foe: Foe, { way, turns }: Whir) => {
@@ -97,8 +98,7 @@ const letGo = (state: WindupKeyCraft, run: Run, { foe: id, turns }: Wound) => {
   const foe = foeWith(run, id)
   if (!foe) return
   const { hero } = run
-  const way: Direction =
-    (hero.x - hero.wasX || hero.vx || hero.facing) < 0 ? -1 : 1
+  const way: Direction = hero.dashWay || hero.facing
   hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
   const force = turns / MOST_TURNS
   tellCraft(run, "windupKey", "lets", middleOf(foe), { force })
@@ -106,7 +106,7 @@ const letGo = (state: WindupKeyCraft, run: Run, { foe: id, turns }: Wound) => {
     foe: id,
     way,
     turns,
-    left: LASTS.least + LASTS.turn * turns,
+    left: lastsFor(turns),
     struck: [id],
   }
   if (!isHeavy(foe)) {
@@ -123,13 +123,15 @@ const whirOn = (run: Run, whir: Whir): boolean => {
   const foe = foeWith(run, whir.foe)
   if (!foe) return false
   // It has just been put on its way, and a wall that it stood at doesn't count.
-  const isNew = whir.left === LASTS.least + LASTS.turn * whir.turns
+  const isNew = whir.left === lastsFor(whir.turns)
   whir.left -= 1
   if (whir.left <= 0 || (foe.hitWall && !isNew)) {
     stop(run, foe, whir)
     return false
   }
-  const speed = SPEED.least + SPEED.turn * whir.turns
+  const first = SPEED.least + SPEED.turn * whir.turns
+  const speed =
+    SPEED.last + (first - SPEED.last) * (whir.left / lastsFor(whir.turns))
   foe.vx = (whir.way * speed) / BRAKING
   if (natureOf(foe).flies) foe.vy = 0
   // Stunned it does nothing, and dazed it hurts nobody.

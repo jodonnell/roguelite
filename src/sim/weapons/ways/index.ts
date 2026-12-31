@@ -1,6 +1,7 @@
 import { chandelier, type ChandelierCraft } from "./chandelier"
 import { dachshund, type DachshundCraft } from "./dachshund"
 import { fiddle, type FiddleCraft } from "./fiddle"
+import { gong, type GongCraft } from "./gong"
 import { ladle, type LadleCraft } from "./ladle"
 import { pancake, type PancakeCraft } from "./pancake"
 import type { Way } from "./way"
@@ -11,6 +12,7 @@ export type Craft =
   | ChandelierCraft
   | DachshundCraft
   | FiddleCraft
+  | GongCraft
   | LadleCraft
   | PancakeCraft
   | WindupKeyCraft
@@ -27,4 +29,4 @@ let ways: Ways | null = null
  * needed, as the knacks are: the rules call the ways, and the ways the rules.
  */
 export const allWays = (): Ways =>
-  (ways ??= { chandelier, dachshund, fiddle, ladle, pancake, windupKey })
+  (ways ??= { chandelier, dachshund, fiddle, gong, ladle, pancake, windupKey })
