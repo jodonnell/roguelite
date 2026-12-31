@@ -17,7 +17,7 @@ import {
 
 /** She throws a knitting needle, with the thread behind it. */
 const SPEED = 36
-const FAR_STEPS = 20
+const FAR_STEPS = 22
 /** It is looked at so many times in a step, so that it goes through nothing. */
 const LOOKS = 4
 const BACK_SPEED = 52

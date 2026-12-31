@@ -84,6 +84,7 @@ export type YarnDeed =
   | "arrive"
   | "trip"
   | "snap"
+  | "tip"
   | "hang"
   | "evade"
   | "riposte"
@@ -99,6 +100,7 @@ const FORCES: Readonly<Record<YarnDeed, number>> = {
   arrive: 0.2,
   trip: 0.45,
   snap: 0,
+  tip: 0.15,
   hang: 0.1,
   evade: 0.1,
   riposte: 0.4,

@@ -2,6 +2,7 @@ import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
+import { TIP_FROM } from "@/src/sim/heroes/styles/grandmother"
 import type { Stats } from "@/src/sim/stats"
 import { farBetween, middleOf } from "./yarn"
 
@@ -23,6 +24,10 @@ const gapTo = (hero: Hero, foe: Foe) => Math.abs(foe.x - hero.x) - foe.width / 2
 
 export const isTooClose = (hero: Hero, { reach }: Stats, foe: Foe) =>
   gapTo(hero, foe) < reach * CLOSE
+
+/** Whether it is the tip that gets there. */
+export const isAtTip = (hero: Hero, { reach }: Stats, foe: Foe) =>
+  gapTo(hero, foe) >= reach * TIP_FROM
 
 const isOpen = (grid: Grid, hero: Hero, foe: Foe) => {
   const [from, to] = [middleOf(hero), middleOf(foe)]

@@ -4,7 +4,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind, Knack } from "./knack"
-import { guardOf, isTooClose, SCRATCH } from "./yarn/fencing"
+import { guardOf, isAtTip, isTooClose, SCRATCH } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
@@ -124,7 +124,14 @@ export const grandmother: Knack<GrandmotherKnack> = {
   },
   hit(yarn, run, { foe, kind, damage, isLight }) {
     if (kind === "knack") return
-    if (kind === "swing" && isRiposte(run.hero) && !isHeavy(foe)) daze(foe)
+    const { hero, stats } = run
+    if (kind === "swing" && isRiposte(hero)) {
+      if (!isHeavy(foe)) daze(foe)
+    } else if (kind === "swing" && stats.ownAttack === "grandmother") {
+      const { x, y, height } = foe
+      const at = { x: x - hero.facing * foe.width * 0.34, y: y - height / 2 }
+      if (isAtTip(hero, stats, foe)) tell(run, "tip", at)
+    }
     shareBlow(run, yarn, foe, damage)
     if (kind === "plunge") yarn.hemSteps = HEM_STEPS
     if (!SEWS.has(kind) || isLight || foe.health <= 0) return

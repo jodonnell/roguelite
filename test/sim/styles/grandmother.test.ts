@@ -62,6 +62,17 @@ describe("the fencer's lunge", () => {
     }
   })
 
+  it("tells of each hit with the tip, and of no other", () => {
+    for (const [part, isTip] of [
+      [0.9, true],
+      [0.45, false],
+      [0, false],
+    ] as const) {
+      const { events } = strike(facing(reach * part).run)
+      expect(whatOf(events).includes("tip")).toBe(isTip)
+    }
+  })
+
   it("carries her to a foe that is out of reach, and gets it with the tip", () => {
     expect(lostAt(reach * 1.2)).toBeCloseTo(lostAt(reach * 0.9))
     expect(lostAt(reach * 2)).toBe(0)

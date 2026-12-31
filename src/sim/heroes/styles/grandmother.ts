@@ -18,7 +18,7 @@ import type { Moving, Style } from "./style"
 
 const TIP_DAMAGE = 3
 /** From this part of her reach on it is the tip that hits. */
-const TIP_FROM = 0.62
+export const TIP_FROM = 0.62
 /** How fast a lunge and a riposte carry her, and for how many times as long that hits. */
 const LUNGE_SPEED = 17
 const RIPOSTE_SPEED = 26
