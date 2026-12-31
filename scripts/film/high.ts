@@ -16,6 +16,7 @@ import { stepRun } from "@/src/sim/run"
 import { highKinds } from "@/src/sim/secrets/high/kinds"
 import { type HighLore, NO_HIGH_LORE } from "@/src/sim/secrets/high/lore"
 import type { HighName } from "@/src/sim/secrets/high/names"
+import { put } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
@@ -171,6 +172,27 @@ const highScene =
     throw new Error(`No castle has a ${name}`)
   }
 
+/** What a caught star does in the next room: it falls on the strongest foe. */
+const wishScene = (): Scene => {
+  const part = highKinds.fallingStar.part
+  const run = newRun({ seed: 3, part, last: 4, stats: heroes.magpie.stats })
+  const at = run.rooms.findIndex(
+    ({ foes }, room) => foes.length > 2 && room !== run.castle.boss,
+  )
+  const [exit] = run.castle.rooms[at].exits
+  enterRoom(run, at, exit.door)
+  const { foes } = run.rooms[at]
+  const [strongest] = foes.toSorted((a, b) => b.health - a.health)
+  const x = strongest.x - 5 * CELL
+  Object.assign(run.hero, { x, wasX: x, y: strongest.y, wasY: strongest.y })
+  put({ run }, at, "wishStar", { x: 2 * CELL, y: 2 * CELL })
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    steps: 150,
+    step: (buttons: Buttons) => stepRun(run, buttons),
+  }
+}
+
 /** The secrets high up, each as it is answered. */
 export const highFilms: Readonly<Record<string, () => Scene>> = {
   "high-thread": highScene("looseThread", 330),
@@ -184,6 +206,7 @@ export const highFilms: Readonly<Record<string, () => Scene>> = {
     from: 9,
   }),
   "high-star": highScene("fallingStar", 280, { hero: "magpie" }),
+  "high-wish": wishScene,
   "high-roof": highScene("farRoof", 330),
   "high-sign": highScene("signHere", 380, { hero: "foxglove" }),
   "high-stop": highScene("fullStop", 420),
