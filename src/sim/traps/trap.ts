@@ -96,7 +96,15 @@ type Blow = Readonly<{
 export const BELLS = 4
 
 /** What a trap does, for whoever shows it. */
-export type TrapAct = TrapMood | "blow" | "right" | "solved" | "woke" | "prize"
+export type TrapAct =
+  | TrapMood
+  | "blow"
+  | "right"
+  | "solved"
+  | "woke"
+  | "prize"
+  /** It has counted something, and shows how much is left. */
+  | "tick"
 
 export const boxOfPlan = ({ column, row, columns, rows }: TrapPlan): Box => ({
   left: column * CELL,

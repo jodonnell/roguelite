@@ -65,9 +65,12 @@ const copy = (run: Run): Run => {
   const { foes, props, loot, traps, pieces, grid, leaves, ...rest } =
     all[run.at]
   const moved = structuredClone({ hero, props, loot, traps, pieces })
+  // Whoever gallops changes how fast it is.
+  const stats = { ...run.stats }
   const room = { ...rest, foes, leaves, ...moved }
   return {
     ...run,
+    stats,
     random,
     step,
     freeze,
@@ -90,7 +93,7 @@ export const comeIn = (
   const template: RoomTemplate = rooms[name]
   const plan = readPicture(template)
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
-  const run = newRun({ heir, stats: heroes[hero].stats })
+  const run = newRun({ heir, stats: { ...heroes[hero].stats } })
   const at = run.castle.rooms.length - 1
   Object.assign(run.castle.rooms[at], {
     template: name,

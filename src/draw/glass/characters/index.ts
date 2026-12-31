@@ -22,6 +22,12 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
+import { contraryRoom } from "./contraryRoom"
+import { cuckooStair } from "./cuckooStair"
+import { dormitory } from "./dormitory"
+import { moveAlong } from "./moveAlong"
+import { nurseryLine } from "./nurseryLine"
+import { mendingRoom } from "./mendingRoom"
 import { goldenNook } from "./goldenNook"
 import { greatSpine } from "./greatSpine"
 import { guardedHoard } from "./guardedHoard"
@@ -91,6 +97,12 @@ export const characters: Partial<Record<RoomName, Character>> = {
   lostSong,
   quarterPast,
   highNoon,
+  contraryRoom,
+  cuckooStair,
+  dormitory,
+  moveAlong,
+  nurseryLine,
+  mendingRoom,
   goldenNook,
   greatSpine,
   guardedHoard,
