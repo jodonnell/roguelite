@@ -18,11 +18,11 @@ export const grandmother: HeroKind = {
     ownDash: "grandmother",
     dashSpeed: 21,
     dashSteps: 10,
-    dashRest: 32,
+    dashRest: 42,
     ownAttack: "grandmother",
     weight: 0.9,
     // What the blade takes. The tip takes three times that. See `styles/`.
-    damage: 7,
+    damage: 6,
     push: 0.9,
     plunge: 1.3,
     bounce: 20,

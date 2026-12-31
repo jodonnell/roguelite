@@ -29,12 +29,12 @@ const FELT = {
     bounce: -18,
   },
   grandmother: {
-    hits: [5, 21],
+    hits: [5, 18],
     steps: 23,
     frozen: 5,
     thrown: 10.062000000000001,
     reach: 361,
-    plunge: 9.100000000000364,
+    plunge: 7.799999999999272,
     bounce: -20,
   },
   magpie: {
