@@ -731,6 +731,10 @@ export const createBot = (
         hasRung = true
         worth += CLAPPER_WORTH * (1 - t / 130)
       }
+      if (sight?.echo && !hasRung && overlaps(box, sight.echo)) {
+        hasRung = true
+        worth += HOUSE_WORTH * (1 - t / 130)
+      }
       const [crab] = sight?.foes ?? []
       const { house } = sight ?? {}
       if (house && crab && !hasRung && overlaps(box, house)) {
