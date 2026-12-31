@@ -1,11 +1,15 @@
-import { BitmapText, Container, type PointData } from "pixi.js"
+import { Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
-import { FONT } from "./stage"
+import { createNumbers } from "./sparks/numbers"
+import { mustBeSeen } from "./sparks/place"
+import { LETTERS } from "./stage"
 
 /*
  * What is only there to be felt: splinters, rings of glass, light, numbers and the
@@ -20,10 +24,6 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
-type Tag = { text: BitmapText; vy: number; age: number }
-
-const TAG_LIFE = 42
-const FAR_OUTSIDE = -4000
 const SHAKE_FADE = 0.86
 const MOST_SHAKE = 34
 
@@ -51,9 +51,10 @@ const chance = (from: number, to: number) => from + Math.random() * (to - from)
 export const createEffects = (): Effects => {
   const shards = createShards()
   const rings = createRings()
-  const tags = new Container()
-  const view = new Container({ children: [rings.view, shards.view, tags] })
-  let shown: Tag[] = []
+  const numbers = createNumbers(LETTERS)
+  const view = new Container({
+    children: [rings.view, shards.view, numbers.view],
+  })
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
@@ -66,30 +67,37 @@ export const createEffects = (): Effects => {
   const { ring, glow } = rings
   const dust = (at: PointData, count: number, speed: number) =>
     burst(at, { count, colors: DUST, speed, size: 6, gravity: -0.03, life: 22 })
-  const tag = (
-    x: number,
-    y: number,
-    words: string,
-    color: string,
-    size = 38,
-  ) => {
-    const text = new BitmapText({
-      text: words,
-      style: {
-        fontFamily: FONT,
-        fontSize: size,
-        fill: color,
-        stroke: { color: "#2b2433", width: 7 },
-      },
-    })
-    text.anchor.set(0.5)
-    text.position.set(x + chance(-16, 16), y)
-    tags.addChild(text)
-    shown.push({ text, vy: -5, age: 0 })
-  }
+  const { say } = numbers
+  /** The foes of the last step: whoever fell is missing in this one. */
+  let foesBefore: readonly Foe[] = []
 
-  // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+  const showDamage = (
+    {
+      x,
+      y,
+      foe: id,
+      damage,
+      direction,
+    }: Extract<GameEvent, { type: "foeHit" }>,
+    run: Run,
+  ) => {
+    const { foes } = run.rooms[run.at]
+    const left = foes.find((foe) => foe.id === id)
+    const foe = left ?? foesBefore.find((other) => other.id === id)
+    if (!foe) return
+    const { width, height, health } = kindOf(foe.kind)
+    numbers.hit({
+      key: `foe ${id}`,
+      damage,
+      health,
+      hasFelled: !left,
+      from: { x: x - (direction * width) / 4, y },
+      direction,
+      to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
+      colors: foeGlasses[foe.kind].splinters,
+      busy: mustBeSeen(run),
+    })
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -138,13 +146,17 @@ export const createEffects = (): Effects => {
           size: 9,
           headStart: 2,
         })
-        tag(x, y - 70, "clang!", "#ffe08a", 30)
+        say(
+          "clang!",
+          { x, y: y - 70 },
+          { color: "#ffe08a", busy: mustBeSeen(run) },
+        )
         shakeBy(5)
         break
       case "ring":
         for (const reach of [120, 260, 420]) ring(event, reach, GOLD)
         glow(event, 240, "#ffd45a")
-        tag(x, y - 80, "ding!", "#ffe08a", 34)
+        say("ding!", { x, y: y - 80 }, { color: "#ffe08a" })
         shakeBy(4)
         break
       case "wardBroke":
@@ -168,7 +180,7 @@ export const createEffects = (): Effects => {
             headStart: 2,
           })
         }
-        tag(x, y - 60, String(Math.round(event.damage)), WHITE)
+        showDamage(event, run)
         shakeBy(8)
         break
       }
@@ -198,7 +210,12 @@ export const createEffects = (): Effects => {
           { x, y: y - 60 },
           { count: 9, colors: HURT, speed: 12, headStart: 2 },
         )
-        tag(x, y - 160, `-${event.damage}`, "#ff8a70")
+        numbers.lose(
+          event.damage,
+          // It flies the way that the hero does, and off the foe.
+          { x: x + Math.sign(run.hero.vx) * 90, y: y - 190 },
+          mustBeSeen(run),
+        )
         shakeBy(20)
         break
       case "propHit":
@@ -218,7 +235,7 @@ export const createEffects = (): Effects => {
       case "fine":
         glow(event, 120, "#ffd45a")
         burst(event, { count: 14, colors: GOLD, vy: -4, speed: 8, size: 10 })
-        tag(x, y - 74, `-${event.value} gold`, "#ffd24d", 34)
+        numbers.gold(event.value, { x, y: y - 74 })
         break
       case "cake":
         glow(event, 130, "#ff9ab0")
@@ -229,7 +246,7 @@ export const createEffects = (): Effects => {
           size: 9,
           gravity: -0.08,
         })
-        tag(x, y - 60, `+${event.value}`, "#a5f08a")
+        numbers.heal(event.value, { x, y: y - 100 })
         break
       case "burst": {
         const colors = SHOT_COLORS[event.shot]
@@ -271,11 +288,11 @@ export const createEffects = (): Effects => {
           size: 8,
           gravity: -0.03,
         })
-        tag(x, y - 100, "flutter!", "#f5ecd2", 30)
+        say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
         shakeBy(6)
         break
       case "hiccup":
-        tag(x, y - 160, "hic!", WHITE, 34)
+        say("hic!", { x, y: y - 160 }, { color: WHITE })
         break
       case "thud":
         ring(event, 190, GOLD)
@@ -292,6 +309,7 @@ export const createEffects = (): Effects => {
       case "room":
         shards.clear()
         rings.clear()
+        numbers.clear()
         finale = null
         break
       case "swing":
@@ -314,6 +332,9 @@ export const createEffects = (): Effects => {
     view,
     step(run) {
       for (const event of run.events) show(event, run)
+      foesBefore = run.rooms[run.at].foes
+      // They are read while all else stands still.
+      numbers.step()
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
@@ -325,18 +346,11 @@ export const createEffects = (): Effects => {
         finale =
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
-      for (const one of shown) {
-        one.age += 1
-        one.vy *= 0.88
-        one.text.y += one.vy
-        one.text.alpha = Math.min(1, (TAG_LIFE - one.age) / 12)
-        if (one.age >= TAG_LIFE) one.text.destroy()
-      }
-      shown = shown.filter(({ age }) => age < TAG_LIFE)
     },
     draw(alpha) {
       rings.draw(isStill ? 0 : alpha)
       shards.draw(isStill ? 0 : alpha)
+      numbers.draw(alpha)
     },
     shake: () => ({
       x: chance(-shaking, shaking) * 0.7,
