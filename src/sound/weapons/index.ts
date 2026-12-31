@@ -1,5 +1,6 @@
 import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
+import { dachshund } from "./dachshund"
 import { fiddle } from "./fiddle"
 import { ladle } from "./ladle"
 import { pancake } from "./pancake"
@@ -13,6 +14,7 @@ import { woodpecker } from "./woodpecker"
 export const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
   chandelier,
   clapper,
+  dachshund,
   fiddle,
   ladle,
   pancake,
