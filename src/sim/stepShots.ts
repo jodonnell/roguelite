@@ -1,5 +1,6 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
+import { FLOUR_PACE, isInFlour } from "./flour"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
@@ -67,9 +68,10 @@ export const stepShots = (run: Run) => {
     holdStill(shot)
     shot.age += 1
     if (shot.isFriendly) seekFoe(run, shot)
-    shot.vy += shot.gravity
-    shot.x += shot.vx
-    shot.y += shot.vy
+    const pace = !shot.isFriendly && isInFlour(run, shot) ? FLOUR_PACE : 1
+    shot.vy += shot.gravity * pace
+    shot.x += shot.vx * pace
+    shot.y += shot.vy * pace
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if (hasHit || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)

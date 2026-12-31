@@ -1,4 +1,5 @@
 import { boxOf, createBody, moveBody } from "./body"
+import { lagsInFlour, slowInFlour } from "./flour"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
@@ -73,6 +74,7 @@ const keepInside = (foe: Foe, grid: Grid) => {
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
+    if (lagsInFlour(foe)) continue
     const kind = kindOf(foe.kind)
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
@@ -86,5 +88,6 @@ export const stepFoes = (run: Run) => {
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
     keepInside(foe, grid)
+    slowInFlour(run, foe)
   }
 }

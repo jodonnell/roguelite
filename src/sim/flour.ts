@@ -1,0 +1,249 @@
+import {
+  type Body,
+  type Box,
+  boxOf,
+  createBody,
+  type Direction,
+  holdStill,
+} from "./body"
+import type { Foe } from "./foes/foe"
+import { CELL, cellAt, type Grid } from "./grid"
+import { refresh, startMove } from "./hero"
+import { hurtFoe } from "./hurt"
+import { boxOfProp } from "./props"
+import type { Run } from "./state"
+import { hitProp } from "./strike"
+import { cutShots } from "./stepShots"
+
+/*
+ * Flour that hangs in the air. It slows what is in it, and a spark sets it off.
+ */
+
+type Place = Readonly<{ x: number; y: number }>
+
+export type Cloud = Body & {
+  /** Its own number, so that each looks like itself. */
+  id: number
+  /** From its middle, which is its `x` and `y`, to its edge. */
+  reach: number
+  /** How far it is still to spread. */
+  fullReach: number
+  /** For how many steps it has hung there. */
+  age: number
+  /** Steps until it goes up, if it is lit. */
+  fuse: number | null
+}
+
+/** How many handfuls he can have on him. */
+export const HANDFULS = 3
+/** How far a handful spreads, and what it is as it leaves the hand. */
+const CLOUD_REACH = 100
+const FIRST_REACH = 30
+const SPREADING = 0.16
+/** What is left of its speed in each step: it soon hangs still. */
+const DRAG = 0.88
+/** After so many steps it has settled, and is gone. */
+export const CLOUD_STEPS = 420
+/** Before that it thins out, and then is only seen. */
+export const THIN_STEPS = 40
+
+/** From the spark to the boom: long enough to get out of it, or into it. */
+const FUSE_STEPS = 16
+/** A cloud that goes up lights those that touch it, and they burn faster. */
+const NEXT_FUSE_STEPS = 6
+/** How far a boom gets, as a part of the cloud, and what it does to foes. */
+const BOOM_REACH = 1.3
+const BOOM_DAMAGE = 0.6
+const BOOM_FREEZE = 3
+/** How fast it throws a hero that stands in its middle, or at its edge. */
+const THROWN = { middle: 29, edge: 17 }
+/** It throws a little upwards, or it would only push along the floor. */
+const LIFT = 45
+/** Two at once don't throw it much faster. */
+const FASTEST = 32
+/** Nothing hurts the hero until it has left the place. */
+const CARRIED_STEPS = 14
+
+export const createCloud = (
+  id: number,
+  { x, y, vx, vy }: Place & { vx: number; vy: number },
+  fullReach = CLOUD_REACH,
+): Cloud => ({
+  ...createBody(x, y, 0, 0),
+  vx,
+  vy,
+  id,
+  reach: FIRST_REACH,
+  fullReach,
+  age: 0,
+  fuse: null,
+})
+
+const farFrom = ({ x, y }: Place, box: Box) =>
+  Math.hypot(
+    Math.max(box.left - x, 0, x - box.right),
+    Math.max(box.top - y, 0, y - box.bottom),
+  )
+
+const isThick = ({ age }: Cloud) => age < CLOUD_STEPS - THIN_STEPS
+
+const tell = (run: Run, { x, y }: Place, what: string, force: number) =>
+  run.events.push({ type: "knack", hero: "miller", what, force, x, y })
+
+/** The flour that hangs in the hero's room, if it has thrown any. */
+const flourIn = ({ hero }: Run): readonly Cloud[] =>
+  hero.knack?.of === "miller" ? hero.knack.clouds : []
+
+/** Whether something is slowed by flour here. */
+export const isInFlour = (run: Run, body: Body): boolean =>
+  flourIn(run).some(
+    (cloud) => isThick(cloud) && farFrom(cloud, boxOf(body)) < cloud.reach,
+  )
+
+/** Shots are this fast in it, and foes take two steps for each of theirs. */
+export const FLOUR_PACE = 0.5
+
+/** Stops a foe that is in flour halfway through its step. */
+export const slowInFlour = (run: Run, foe: Foe) => {
+  if (!isInFlour(run, foe)) return
+  foe.lag = { x: (foe.x - foe.wasX) / 2, y: (foe.y - foe.wasY) / 2 }
+  foe.x -= foe.lag.x
+  foe.y -= foe.lag.y
+}
+
+/** Lets it do the other half, if it has one to do. Then that is all it does. */
+export const lagsInFlour = (foe: Foe): boolean => {
+  if (!foe.lag) return false
+  holdStill(foe)
+  foe.x += foe.lag.x
+  foe.y += foe.lag.y
+  foe.lag = null
+  return true
+}
+
+const light = (run: Run, cloud: Cloud, fuse: number) => {
+  if (!isThick(cloud)) return
+  if (cloud.fuse === null) {
+    tell(run, cloud, "kindle", 0)
+  }
+  cloud.fuse = Math.min(cloud.fuse ?? fuse, fuse)
+}
+
+/** Sets off the clouds that sparks fall into here. */
+export const kindle = (run: Run, clouds: readonly Cloud[], sparks: Box) => {
+  for (const cloud of clouds) {
+    if (farFrom(cloud, sparks) < cloud.reach) light(run, cloud, FUSE_STEPS)
+  }
+}
+
+const isSolidAt = (grid: Grid, { x, y }: Place) =>
+  cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL)) === "solid"
+
+/** Whether there is no wall between two places. */
+const isOpen = (grid: Grid, from: Place, to: Place) => {
+  const count = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 20)
+  for (let i = 1; i < count; i += 1) {
+    const part = i / count
+    const x = from.x + (to.x - from.x) * part
+    const y = from.y + (to.y - from.y) * part
+    if (isSolidAt(grid, { x, y })) return false
+  }
+  return true
+}
+
+const middleOf = ({ left, right, top, bottom }: Box): Place => ({
+  x: (left + right) / 2,
+  y: (top + bottom) / 2,
+})
+
+const boomReach = ({ reach }: Cloud) => reach * BOOM_REACH
+
+/** Throws the hero away from a boom. It does it no harm. */
+const carry = ({ hero, stats }: Run, from: Place, reach: number) => {
+  const to = middleOf(boxOf(hero))
+  const x = to.x - from.x
+  const y = to.y - from.y - LIFT
+  const far = Math.hypot(x, y) || 1
+  const part = Math.min(1, Math.hypot(x, y + LIFT) / reach)
+  const speed = THROWN.middle + (THROWN.edge - THROWN.middle) * part
+  hero.vx += (x / far) * speed
+  hero.vy = Math.min(hero.vy, 0) * 0.4 + (y / far) * speed
+  const fast = Math.max(1, Math.hypot(hero.vx, hero.vy) / FASTEST)
+  hero.vx /= fast
+  hero.vy /= fast
+  hero.isGrounded = false
+  hero.isJumping = false
+  hero.coyote = 0
+  hero.safeSteps = Math.max(hero.safeSteps, CARRIED_STEPS)
+  refresh(hero, stats)
+  // The turning stone just comes along.
+  if (hero.move !== "knack") startMove(hero, "free")
+}
+
+/** Tells whether it has carried the hero away. */
+const goUp = (run: Run, clouds: readonly Cloud[], cloud: Cloud): boolean => {
+  const { grid, foes, props } = run.rooms[run.at]
+  const { x, y } = cloud
+  const reach = boomReach(cloud)
+  const isMet = (box: Box) =>
+    farFrom(cloud, box) < reach && isOpen(grid, cloud, middleOf(box))
+  run.freeze = Math.max(run.freeze, BOOM_FREEZE)
+  tell(run, cloud, "boom", 0.35)
+  for (const foe of foes.filter((one) => isMet(boxOf(one)))) {
+    const way: Direction = foe.x < x ? -1 : 1
+    hurtFoe(run, foe, run.stats.damage * BOOM_DAMAGE, way)
+  }
+  for (const prop of props.filter((one) => isMet(boxOfProp(one)))) {
+    hitProp(run, prop)
+  }
+  cutShots(run, {
+    left: x - reach,
+    right: x + reach,
+    top: y - reach,
+    bottom: y + reach,
+  })
+  for (const other of clouds) {
+    const far = Math.hypot(other.x - x, other.y - y)
+    if (other !== cloud && far < cloud.reach + other.reach) {
+      light(run, other, NEXT_FUSE_STEPS)
+    }
+  }
+  const isCarried = isMet(boxOf(run.hero))
+  if (isCarried) carry(run, cloud, reach)
+  return isCarried
+}
+
+const drift = (cloud: Cloud, grid: Grid) => {
+  holdStill(cloud)
+  cloud.age += 1
+  cloud.reach += (cloud.fullReach - cloud.reach) * SPREADING
+  const { x, y } = cloud
+  if (isSolidAt(grid, { x: x + cloud.vx, y })) cloud.vx = 0
+  if (isSolidAt(grid, { x: x + cloud.vx, y: y + cloud.vy })) cloud.vy = 0
+  cloud.x += cloud.vx
+  cloud.y += cloud.vy
+  cloud.vx *= DRAG
+  cloud.vy *= DRAG
+}
+
+/** Moves them all on by a step, and tells what is left of them after it. */
+export const stepClouds = (
+  run: Run,
+  clouds: readonly Cloud[],
+): { left: Cloud[]; isCarried: boolean } => {
+  const { grid } = run.rooms[run.at]
+  for (const cloud of clouds) drift(cloud, grid)
+  for (const shot of run.shots) {
+    // Burning wax doesn't ask whose flour it is.
+    if (shot.look === "puddle") kindle(run, clouds, boxOf(shot))
+  }
+  const lit = clouds.filter(({ fuse }) => fuse !== null)
+  for (const cloud of lit) cloud.fuse = (cloud.fuse ?? 1) - 1
+  const isUp = ({ fuse }: Cloud) => fuse !== null && fuse <= 0
+  const left = clouds.filter((cloud) => !isUp(cloud))
+  let isCarried = false
+  for (const cloud of lit.filter(isUp)) {
+    isCarried = goUp(run, left, cloud) || isCarried
+  }
+  return { left: left.filter(({ age }) => age < CLOUD_STEPS), isCarried }
+}

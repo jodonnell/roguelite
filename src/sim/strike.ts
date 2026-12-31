@@ -28,7 +28,7 @@ const RECOIL = 4
 const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
-const swingBox = (hero: Hero, stats: Stats): Box | null => {
+export const swingBox = (hero: Hero, stats: Stats): Box | null => {
   if (swingPhase(hero, stats) !== "active") return null
   const front = hero.x + hero.facing * stats.reach
   const back = hero.x - hero.facing * SWING_BEHIND
@@ -40,7 +40,7 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
   }
 }
 
-const hitProp = (run: Run, prop: Prop) => {
+export const hitProp = (run: Run, prop: Prop) => {
   const room = run.rooms[run.at]
   const { gold, cakeOdds, height } = PROPS[prop.kind]
   const { x, kind } = prop
@@ -59,7 +59,7 @@ const hitProp = (run: Run, prop: Prop) => {
  * Hits what is in a box, each thing only once. Tells whether there was any. Foes
  * are thrown the way that the hero looks, if nothing else is said.
  */
-const hitIn = (
+export const hitIn = (
   run: Run,
   box: Box,
   damage: number,

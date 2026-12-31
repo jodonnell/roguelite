@@ -149,7 +149,7 @@ export const startMove = (hero: Hero, move: Move) => {
 }
 
 /** What it gets back by standing, or by bouncing. */
-const refresh = (hero: Hero, stats: Stats) => {
+export const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
 }

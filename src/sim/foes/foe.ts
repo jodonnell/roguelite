@@ -39,6 +39,8 @@ export type Foe = Body & {
   purse: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** In flour, a step takes it two: this far it has yet to go in the second. */
+  lag?: Readonly<{ x: number; y: number }> | null
 }
 
 /** One kind of foe. Speeds are in pixels per step. */
