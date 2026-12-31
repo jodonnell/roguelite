@@ -24,9 +24,9 @@ const FOR_EACH_GONE = 2
 const COMPANY = { least: 3, most: 7 }
 /** There are many fights in a castle, and so there is a little less in each. */
 const RICHES = 0.55
-/** How much more gold there is with each room, and in each part further in. */
+/** How much more gold there is with each room, and in each part further in: that tempts. */
 const RICHER = 0.03
-const RICHER_PART = 0.03
+const RICHER_PART = 0.11
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
