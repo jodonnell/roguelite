@@ -1,11 +1,11 @@
 import type { HeroName } from "@/src/sim/heroes"
+import { angler } from "./angler"
 import { bellguard } from "./bellguard"
 import { doorward } from "./doorward"
 import { foxglove } from "./foxglove"
 import { grandmother } from "./grandmother"
 import { magpie } from "./magpie"
 import { miller } from "./miller"
-import { steeredByKnack } from "./steeredByKnack"
 import type { Style } from "./style"
 import { warhorse } from "./warhorse"
 
@@ -18,7 +18,7 @@ let styles: Styles | null = null
  */
 export const allStyles = (): Styles =>
   (styles ??= {
-    angler: steeredByKnack,
+    angler,
     bellguard,
     doorward,
     foxglove,

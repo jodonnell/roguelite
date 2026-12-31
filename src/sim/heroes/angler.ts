@@ -3,10 +3,9 @@ import type { HeroKind } from "./hero"
 
 export const angler: HeroKind = {
   name: "Moat Angler",
-  blurb:
-    "Whom it hits lands on its boat. Then it throws them, or hides under them.",
+  blurb: "Whatever its oar meets lands on the boat, and flies off it again.",
   knack: "Scoop up who is near, or hold it to fish",
-  attack: "Flip a foe onto the boat, or throw it off",
+  attack: "Once to flip something onto the boat, once more to throw it",
   dash: "Dive, and come up under a foe",
   stats: {
     ...PLAIN_STATS,
@@ -21,6 +20,7 @@ export const angler: HeroKind = {
     fallSpeed: 15,
     dashRest: 30,
     reach: 180,
+    ownAttack: "angler",
     ownDash: "angler",
     windup: 6,
     active: 4,

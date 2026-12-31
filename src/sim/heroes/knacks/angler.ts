@@ -29,8 +29,9 @@ import { isHeavy } from "./yarn/heavy"
 
 /*
  * The moat angler wears a boat, and all that it fights with is on top of it. The oar
- * flips a foe up there, and so does the button, or it fishes something out of the
- * moat for as long as it is held. The next press of the attack throws the top one.
+ * flips a foe up there, or splashes something out of the moat if that is too heavy, and
+ * the next press of the attack throws the top one. The button takes more foes on, or
+ * fishes for as long as it is held.
  * What isn't thrown takes a hit each, in place of the angler. Instead of a dash it
  * dives into the moat, and comes up under a foe.
  */
@@ -58,9 +59,6 @@ export type AnglerKnack = {
 
 export const MOST_ON_BOAT = 3
 export const BITE_STEPS = 34
-/** Each blow that lands stirs up the water, and brings the bite nearer. */
-const STIRRED = 10
-const SOONEST_BITE = 6
 const FISH_BRAKING = 0.7
 
 const SCOOP_STEPS = 7
@@ -96,7 +94,7 @@ const DIVE_STEPS = 40
 const LEAST_DIVE = 9
 const DROP_SPEED = 25
 /** What it does to those that it comes up under. */
-const SPLASH = { aside: 95, high: 150, damage: 1, push: 0.5 }
+export const SPLASH = { aside: 95, high: 150, damage: 1, push: 0.5 }
 /** For so long nothing hurts it, after something on the boat was hit. */
 const SHIELDED_STEPS = 45
 const SHIELD_FREEZE = 6
@@ -105,7 +103,7 @@ const SHIELD_FREEZE = 6
 const TIP = { vx: 11, apart: 5, vy: 2 }
 const LOB = { vx: 5, vy: -25 }
 /** Otherwise it goes to the nearest foe that is ahead, and not too far. */
-const AIMS_WITHIN = 900
+export const AIMS_WITHIN = 900
 const SOONEST_THERE = 6
 const HARDEST = 24
 const TOSS_STEPS = 80
@@ -168,7 +166,7 @@ const isWallBetween = (run: Run, { x, y, height }: Foe) => {
   )
 }
 
-const isAway = (state: AnglerKnack, { id }: Foe) =>
+export const isAway = (state: AnglerKnack, { id }: Foe) =>
   [...state.boat, ...state.tosses].some(
     (load) => load.look === "foe" && load.foe === id,
   )
@@ -298,6 +296,15 @@ const dive = (state: AnglerKnack, run: Run) => {
   }
 }
 
+/** The next thing out of the moat comes up here, and lands on the boat. */
+const bringUp = (state: AnglerKnack, run: Run, x: number) => {
+  const { y } = run.hero
+  const look = MOAT[state.fished % MOAT.length]
+  state.boat.push(fishUp(look, x, y))
+  state.fished += 1
+  tell(run, "bite", 0.1, { x, y })
+}
+
 const fish = (state: AnglerKnack, run: Run) => {
   const { hero } = run
   hero.vx *= FISH_BRAKING
@@ -308,12 +315,8 @@ const fish = (state: AnglerKnack, run: Run) => {
   }
   state.bite -= 1
   if (state.bite > 0) return
-  const look = MOAT[state.fished % MOAT.length]
-  const load = fishUp(look, hero.x + hero.facing * CELL, hero.y)
-  state.boat.push(load)
-  state.fished += 1
   state.bite = BITE_STEPS
-  tell(run, "bite", 0.1, { x: hero.x + hero.facing * CELL, y: hero.y })
+  bringUp(state, run, hero.x + hero.facing * CELL)
   if (state.boat.length >= MOST_ON_BOAT) letGo(state, hero)
 }
 
@@ -555,12 +558,15 @@ export const angler: Knack<AnglerKnack> = {
   },
   hit(state, run, { kind, foe }) {
     const isBlow = kind === "swing" || kind === "plunge" || kind === "throw"
-    if (isBlow) state.bite = Math.max(SOONEST_BITE, state.bite - STIRRED)
     const hasRoom = isBlow
       ? state.boat.length === 0
       : state.isSurfacing && state.boat.length < MOST_ON_BOAT
-    if (!hasRoom || foe.health <= 0) return
-    if (isHeavy(foe) || isAway(state, foe)) return
+    if (!hasRoom || isAway(state, foe)) return
+    if (isBlow && isHeavy(foe)) {
+      bringUp(state, run, (run.hero.x + foe.x) / 2)
+      return
+    }
+    if (isHeavy(foe) || foe.health <= 0) return
     board(state, run, foe)
     if (state.isSurfacing) state.isSurfacing = false
   },
