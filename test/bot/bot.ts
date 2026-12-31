@@ -496,6 +496,7 @@ export const createBot = (
     // To call back what it has thrown in its thoughts must not do so in truth.
     const hero: Hero = {
       ...run.hero,
+      craft: structuredClone(run.hero.craft),
       struck: [...struck],
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }

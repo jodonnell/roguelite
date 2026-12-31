@@ -65,7 +65,8 @@ export const forecast = (
 ): Forecast => {
   // What it knows may change by what they do, like the flour that one breathes in.
   const knack = structuredClone(run.hero.knack)
-  const hero: Hero = { ...run.hero, knack, safeSteps: 1e9 }
+  const craft = structuredClone(run.hero.craft)
+  const hero: Hero = { ...run.hero, knack, craft, safeSteps: 1e9 }
   // Foes hit each other too. One that would fall leaves nothing in the real room.
   const { fallen, loot, ...here } = run.rooms[run.at]
   const room: Room = {
