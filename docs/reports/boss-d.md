@@ -39,14 +39,15 @@ castle also takes its lodger.
 
 ## What was measured
 
-`npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. All on the main of today.
+`npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. The Hundredwight was measured last. The
+three others were measured earlier on the same day, before 73 more commits of main were merged.
 
 | who plays | gold spent | tollcrab: won | the pair: won | Eiderdowager: won | **Hundredwight: won** | seconds of a fight won |
 | --------- | ---------- | ------------- | ------------- | ----------------- | --------------------- | ---------------------- |
-| decent    | 0          | 20%           | 55%           | 63%               | **50%**               | 40                     |
+| decent    | 0          | 20%           | 55%           | 63%               | **53%**               | 39                     |
 | decent    | 700        | 43%           | 68%           | 68%               | **70%**               | 30                     |
-| decent    | 2500       | 63%           | 80%           | 83%               | **78%**               | 29                     |
-| decent    | 8000       | 88%           | 98%           | 95%               | **83%**               | 24                     |
+| decent    | 2500       | 63%           | 80%           | 83%               | **88%**               | 31                     |
+| decent    | 8000       | 88%           | 98%           | 95%               | **85%**               | 25                     |
 | mashing   | 0          | 0%            | 0%            | 0%                | **0%**                | -                      |
 | mashing   | 700        | 0%            | 0%            | 0%                | **0%**                | -                      |
 | mashing   | 2500       | 5%            | 3%            | 8%                | **0%**                | -                      |
@@ -65,11 +66,13 @@ strength of the hero more than by the height of the fall.
 ## Weak
 
 - **No person has played it.** Bots know the idea from the start.
-- The heroes are far apart. The careful bot wins almost always with the beekeeper, the bellguard and the
-  doorward, in two or three of eight fights with the foxglove and warhorse, and in one of eight with the angler. That is few. The grandmother is through in 20 to 27 seconds,
-  which is too fast.
-- **With gold spent, a won fight takes 24 to 30 seconds,** less than the 35 to 55 that were asked for. It is alike with the three others.
-- The tollcrab is still harder for the bot, unless a lot of gold is spent.
+- The heroes are far apart. The careful bot wins almost always with the beekeeper, the bellguard and the doorward, in two or three
+  of eight fights with the foxglove and warhorse, and in 5 of 24 with the angler. That is few. The test plays those three from seeds
+  that are known to be won, or it would take minutes: it proves that they can win, not that they often do. The grandmother is through
+  in 20 to 27 seconds, which is too fast.
+- **With gold spent, a won fight takes 25 to 31 seconds,** less than the 35 to 55 that were asked for. It is alike with the three others.
+- He is only a little harder than the duck for the bot, if at all: 40 fights don't tell. The tollcrab is harder than both, unless a
+  lot of gold is spent. As the last of four he may need more, but no blow above 38: two of 39 are the end of the angler.
 - I looked at him with the bot at the keys, moment by moment, and heard none of the sounds: this machine has no ears.
 
 ## For a person to judge
@@ -102,10 +105,11 @@ cells with nothing in front of it. The pans and the middle are taken by the scal
 ## Changed outside of this job
 
 - `shotWays.ts`, `stepShots.ts`, `shots.ts`: a shot can lie in a pan, where it hurts nobody. `foe.ts`: he keeps his `heft`.
+- What the angler has on the boat weighs in a pan too (`greatScales.ts`), and the bot fishes while the Hundredwight is far off.
 - `test/bot/`: the bot knows the scales, and thinks ahead with the furniture in motion there.
-- `room.ts`: the window also flares for a boss that has said that he gets up. `effects/antics.ts`, `play.ts`: his words.
+- `room.ts`: the window also flares for a boss that has said that he gets up. `effects/antics.ts`: his words.
 - Two deeds: for him, and a folly for being thrown about. The husband has gossip of him.
-- `test/sound/warnings.test.ts`: each boss with a voice has its own attacks in it.
+- `test/sound/warnings.test.ts`, `scripts/sounds/book.ts`: his attacks are in them.
 - `test/setup/longFiles.ts`: `test/tester/gates.test.ts` is in it now. It takes 5 to 8 seconds and was held to 5, and main itself
   failed at that.
 
