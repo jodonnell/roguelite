@@ -81,6 +81,38 @@ describe("the conductor", () => {
     expect(joined()?.beat).toBe(0)
   })
 
+  it("goes faster each time the boss cracks", () => {
+    const { playUntil } = newBand()
+    /** How long the beats of a bar last with so much of its health gone. */
+    const paceAt = (feeling: number) => {
+      const { length } = beats
+      const barsLater = () => beats.length > length && lastBar().length > 6
+      const lastBar = () => {
+        const drums = beats.slice(length).filter(({ part }) => part === 0)
+        return drums.slice(drums.findLastIndex(({ beat }) => beat === 0))
+      }
+      playUntil(barsLater, { piece: "boss", feeling })
+      const [first, second] = lastBar()
+      return second.at - first.at
+    }
+    const paces = [0.1, 0.5, 0.9].map(paceAt)
+    expect(paces[1]).toBeLessThan(paces[0])
+    expect(paces[2]).toBeLessThan(paces[1])
+  })
+
+  it("lets those of the title wake up one after the other", () => {
+    const { playUntil } = newBand()
+    const awake = (bar: number) => {
+      const starts = beats.filter(({ part, beat }) => part === 1 && beat === 0)
+      const at = starts[bar]?.at
+      return beats.filter((one) => one.at === at).length
+    }
+    playUntil(() => awake(5) > 0 && midBar(), { piece: "daybreak", feeling: 1 })
+    expect(awake(0)).toBeLessThan(awake(2))
+    expect(awake(2)).toBeLessThan(awake(4))
+    expect(awake(4)).toBe(pieces.daybreak.parts.length)
+  })
+
   it("falls silent at once", () => {
     const { context, playUntil } = newBand()
     playUntil(midBar, castle)
