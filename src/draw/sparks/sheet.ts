@@ -289,30 +289,28 @@ const paintBeam: Paint = (context) => {
   }
 }
 
-/** The same five panes around a bright one as those of a coin on the floor. */
+/** The same as a coin on the floor. Light, as it is tinted. */
 const paintCoin: Paint = (context) => {
+  const shine = context.createLinearGradient(8, -11, -8, 11)
+  shine.addColorStop(0, "#ffffff")
+  shine.addColorStop(0.5, "#f2ecd8")
+  shine.addColorStop(1, "#c08a90")
   context.beginPath()
   context.arc(0, 0, 13, 0, Math.PI * 2)
-  context.fillStyle = "#f2ecd8"
+  context.fillStyle = shine
   context.fill()
   context.strokeStyle = LEAD
+  context.lineWidth = 4
+  context.stroke()
+  context.strokeStyle = "#8a4a40"
   context.lineWidth = 2
   context.beginPath()
-  for (let i = 0; i < 5; i += 1) {
-    const way = (i / 5) * Math.PI * 2 - Math.PI / 2
-    context.moveTo(0, 0)
-    context.lineTo(Math.cos(way) * 13, Math.sin(way) * 13)
-  }
+  context.arc(0, 0, 8, 0, Math.PI * 2)
   context.stroke()
-  context.lineWidth = 4
+  context.lineWidth = 3.2
   context.beginPath()
-  context.arc(0, 0, 13, 0, Math.PI * 2)
-  context.stroke()
-  context.lineWidth = 2.4
-  context.beginPath()
-  context.arc(0, 0, 5.5, 0, Math.PI * 2)
-  context.fillStyle = "#ffffff"
-  context.fill()
+  context.moveTo(0, -4)
+  context.lineTo(0, 4)
   context.stroke()
 }
 
