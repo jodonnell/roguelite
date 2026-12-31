@@ -132,7 +132,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   for (const room of known) {
     const { isVisited, color, screens } = rooms[room]
     const { column, row } = castle.rooms[room]
-    const isLords = room === castle.boss
+    const isLords = room === castle.boss || room === castle.lodger
     const colors = isLords
       ? ["#c8324a", "#e0566a"]
       : !isVisited

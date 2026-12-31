@@ -1,3 +1,4 @@
+import { isLit } from "./candles/candles"
 import type { Foe, FoeKind } from "./foes/foe"
 import { isInSight } from "./sight"
 import type { Run } from "./state"
@@ -47,7 +48,8 @@ export const mayBegin = (foe: Foe, run: Run): boolean => {
   const attacking = others.filter(
     (other) => isAttacking(other) && !isFollower(other),
   )
-  if (attacking.length >= turnsIn(others.length + 1)) return false
+  const more = isLit(run, "fullHouse") ? 1 : 0
+  if (attacking.length >= turnsIn(others.length + 1) + more) return false
   if (
     attacking.some(
       ({ mood, moodSteps }) => mood === "windup" && moodSteps < BEGINS_APART,

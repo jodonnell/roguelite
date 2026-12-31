@@ -2,10 +2,10 @@ import { backtalker } from "./backtalker"
 import type { Candle } from "./candle"
 import { cousinsCandle } from "./cousinsCandle"
 import { dimRelation } from "./dimRelation"
-import { draught } from "./draught"
-import { hotFoot } from "./hotFoot"
+import { fullHouse } from "./fullHouse"
 import { hungryRoom } from "./hungryRoom"
 import { lastWord } from "./lastWord"
+import { lodger } from "./lodger"
 import { soreLoser } from "./soreLoser"
 import { stubbornStub } from "./stubbornStub"
 import { timidTaper } from "./timidTaper"
@@ -17,10 +17,10 @@ export const candles = {
   soreLoser,
   stubbornStub,
   dimRelation,
+  fullHouse,
   backtalker,
-  hotFoot,
-  draught,
   hungryRoom,
+  lodger,
   lastWord,
 } satisfies Record<string, Candle>
 

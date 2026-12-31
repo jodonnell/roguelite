@@ -40,8 +40,11 @@ describe("the candles", () => {
     })
   })
 
-  it("don't change which castle it is", () => {
-    const [plain, lit] = [start([]), start(candleNames)]
+  it("don't change which castle it is, unless more of it wakes", () => {
+    const others = candleNames.filter(
+      (name) => name !== "lodger" && name !== "fullHouse",
+    )
+    const [plain, lit] = [start([]), start(others)]
     expect(lit.castle).toEqual(plain.castle)
     expect(lit.rooms.map(({ foes }) => foes)).toEqual(
       plain.rooms.map(({ foes }) => foes),

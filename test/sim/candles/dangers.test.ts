@@ -3,9 +3,11 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { kindOf } from "@/src/sim/stepFoes"
+import type { CandleName } from "@/src/sim/candles"
+import { CELL, cellAt } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
 import { atBoss, newRun, play, playUntil } from "../play"
 import { createCandles } from "@/src/sim/candles/candles"
-import { windAt } from "@/src/sim/candles/draught"
 import { addFoe, litRun } from "./lit"
 
 const isHurt = ({ type }: { type: string }) => type === "heroHurt"
@@ -49,53 +51,6 @@ describe("the backtalker", () => {
   })
 })
 
-describe("the hot foot", () => {
-  it("burns who stands still, with a warning", () => {
-    const run = litRun("hotFoot")
-    addWitness(run)
-    const events = playUntil(run, () => run.hero.health < run.stats.health)
-    const warned = events.findIndex(({ type }) => type === "candle")
-    expect(warned).toBeGreaterThanOrEqual(0)
-    expect(warned).toBeLessThan(events.findIndex(isHurt))
-  })
-
-  it("leaves alone who goes on, and who has nobody to fight", () => {
-    const run = litRun("hotFoot")
-    addWitness(run)
-    for (let i = 0; i < 12; i += 1) {
-      const isRight = i % 2 === 0
-      expect(
-        play(run, { right: isRight, left: !isRight }, 40).some(isHurt),
-      ).toBe(false)
-    }
-    run.rooms[run.at].foes = []
-    expect(play(run, {}, 600).some(isHurt)).toBe(false)
-  })
-})
-
-describe("the draught", () => {
-  it("is felt before it blows, and turns round", () => {
-    const parts = Array.from({ length: 2000 }, (_, step) => windAt(step))
-    const blows = parts.findIndex(({ force }) => force > 0)
-    expect(parts[blows - 1].isComing).toBe(true)
-    const ways = new Set(
-      parts.filter(({ force }) => force > 0).map(({ way }) => way),
-    )
-    expect(ways).toEqual(new Set([1, -1]))
-  })
-
-  it("carries a hero who jumps, and none who stands", () => {
-    const run = litRun("draught")
-    const { x } = run.hero
-    playUntil(run, () => windAt(run.step).force >= 1)
-    play(run, {}, 20)
-    expect(run.hero.x).toBe(x)
-    const { way } = windAt(run.step)
-    play(run, { jump: true }, 30)
-    expect((run.hero.x - x) * way).toBeGreaterThan(20)
-  })
-})
-
 describe("the hungry room", () => {
   const hunted = () => {
     const run = newRun()
@@ -125,6 +80,93 @@ describe("the hungry room", () => {
     run.hero.safeSteps = 1e6
     playUntil(run, () => run.candles.guest?.room !== run.at, {}, 5000)
     expect(run.candles.guest?.sleeps).toBeGreaterThan(0)
+  })
+})
+
+describe("the full house", () => {
+  const seeds = Array.from({ length: 30 }, (_, seed) => seed)
+  const count = (lit: readonly CandleName[], of: (run: Run) => number) =>
+    seeds.reduce((sum, seed) => sum + of(newRun({ seed, candles: lit })), 0)
+  const foesIn = ({ rooms }: Run) =>
+    rooms.reduce((sum, { foes }) => sum + foes.length, 0)
+  const lordsIn = ({ rooms }: Run) =>
+    rooms.reduce(
+      (sum, { foes }) => sum + foes.filter(({ reign }) => reign).length,
+      0,
+    )
+
+  it("has more foes in it, and more champions", () => {
+    expect(count(["fullHouse"], foesIn)).toBeGreaterThan(count([], foesIn))
+    expect(count(["fullHouse"], lordsIn)).toBeGreaterThan(count([], lordsIn))
+  })
+
+  it("lets two of a few foes attack at the same time", () => {
+    const attacking = (...lit: CandleName[]) => {
+      const run = litRun(...lit)
+      const foes = [-200, 200].map((aside) => addFoe(run, "sloshpot", aside))
+      let most = 0
+      for (let i = 0; i < 900; i += 1) {
+        run.hero.safeSteps = 100
+        play(run, {}, 1)
+        const busy = foes.filter(({ mood }) => mood === "windup").length
+        most = Math.max(most, busy)
+      }
+      return most
+    }
+    expect(attacking()).toBe(1)
+    expect(attacking("fullHouse")).toBe(2)
+  })
+})
+
+describe("the lodger", () => {
+  /** In the hall of the first of two lords, who is about to fall. */
+  const visit = () => {
+    const run = newRun({ candles: ["lodger", "lastWord"] })
+    const { lodger, rooms } = run.castle
+    if (lodger === null) throw new Error("Nobody lodges here")
+    const [{ door }] = rooms[lodger].exits
+    enterRoom(run, lodger, door)
+    run.hero.safeSteps = 1e6
+    return run
+  }
+  const fellLords = (run: Run) => {
+    for (const foe of run.rooms[run.at].foes) {
+      foe.safeSteps = 0
+      foe.isWarded = false
+      // Some have a shell, which is only open at times.
+      const isGone = () => {
+        if (run.step % 20 === 0) hurtFoe(run, foe, 1e5, 1)
+        return !run.rooms[run.at].foes.includes(foe)
+      }
+      playUntil(run, isGone, {}, 6000)
+    }
+  }
+
+  it("keeps its hall shut until it falls, and then lets one go on", () => {
+    const run = visit()
+    const isOpen = () =>
+      run.rooms[run.at].doors.every(
+        ({ box }) =>
+          cellAt(
+            run.rooms[run.at].grid,
+            Math.floor(box.left / CELL),
+            Math.floor(box.bottom / CELL) - 1,
+          ) === "empty",
+      )
+    expect(isOpen()).toBe(false)
+    fellLords(run)
+    expect(run.ending).toBe(null)
+    expect(isOpen()).toBe(true)
+    expect(run.rooms[run.at].props.some(({ kind }) => kind === "hoard")).toBe(
+      true,
+    )
+  })
+
+  it("isn’t as strong as the lord of the castle", () => {
+    const run = visit()
+    for (const { kind, health } of run.rooms[run.at].foes) {
+      expect(health).toBeLessThan(kindOf(kind).health)
+    }
   })
 })
 

@@ -1,9 +1,7 @@
 import { Container, type PointData } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import { createDark } from "./dark"
-import { createWind } from "./draught"
 import { createEchoes } from "./echoes"
-import { createHotFoot } from "./hotFoot"
 import { createJaws } from "./hungryRoom"
 import { createWake } from "./lastWord"
 import { createTempers } from "./sore"
@@ -35,5 +33,5 @@ const group = (...layers: readonly Layer[]): Layer => ({
 export const createCandlesView = (corner: () => PointData): CandlesView => ({
   back: group(createWake(), createTempers()),
   over: group(createDark(corner), createEchoes()),
-  front: group(createHotFoot(), createJaws(), createWind(corner)),
+  front: group(createJaws()),
 })

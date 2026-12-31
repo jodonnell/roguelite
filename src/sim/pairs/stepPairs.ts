@@ -1,3 +1,4 @@
+import { isLit } from "@/src/sim/candles/candles"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
@@ -12,6 +13,8 @@ const LEAST_REST = 200
 const REST_VARIES = 160
 /** Among more foes than this, two find each other sooner. */
 const CROWD = 3
+/** What is left of that rest in a castle that is full. */
+const HOUSE_IS_FULL = 0.5
 /** They have been at ease for so long before. */
 const EASE_STEPS = 8
 const STARTLED_STEPS = 18
@@ -63,7 +66,8 @@ const part = (run: Run, team: readonly Foe[]) => {
   }
   const { length } = run.rooms[run.at].foes
   const rest = LEAST_REST + draw(run, REST_VARIES)
-  run.pairRest = Math.round(rest * Math.min(1, CROWD / length))
+  const sooner = isLit(run, "fullHouse") ? HOUSE_IS_FULL : 1
+  run.pairRest = Math.round(rest * Math.min(1, CROWD / length) * sooner)
 }
 
 /** Goes on with what two foes do together, or has two of them begin. */

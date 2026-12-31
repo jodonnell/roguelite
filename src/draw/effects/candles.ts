@@ -8,9 +8,7 @@ import type { Shows, Tools } from "./show"
 const PINK = ["#ff9ccc", "#fff3dc", "#ffcf4a"]
 const MINT = ["#8ff0d0", "#e8fff4", "#3fc0a0"]
 const VIOLET = ["#c9a2ff", "#efe0ff", "#a47cf0"]
-const FIRE = ["#ff7a2e", "#ffcf4a", "#ff9a2e"]
 const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
-const AIR = ["#d8f4ff", "#a9e0ff", WHITE]
 
 type CandleEvent = Extract<GameEvent, { type: "candle" }>
 type Show = (event: CandleEvent, tools: Tools, run: Run) => void
@@ -70,32 +68,13 @@ const shows: Partial<Record<CandleName, Record<string, Show>>> = {
       crack(event, { way: Math.PI, reach: 130, colors: VIOLET, count: 7 })
     },
   },
-  hotFoot: {
-    burns(event, { burst, glow, shakeBy }) {
-      const { x, y, reach } = event
-      glow({ x, y: y - 40 }, 190, FIRE[0])
-      for (const aside of [-0.7, -0.35, 0, 0.35, 0.7]) {
-        burst(
-          { x: x + aside * reach, y: y - 10 },
-          { count: 4, colors: FIRE, vy: -10, speed: 4, size: 34, gravity: 0.1 },
-        )
-      }
-      shakeBy(6)
-    },
-  },
-  draught: {
-    right(event, { burst }) {
-      burst(event, { count: 8, colors: AIR, vx: 9, vy: -2, speed: 5, size: 24 })
-    },
-    left(event, { burst }) {
-      burst(event, {
-        count: 8,
-        colors: AIR,
-        vx: -9,
-        vy: -2,
-        speed: 5,
-        size: 24,
-      })
+  lodger: {
+    leaves({ x, y }, { ring, glow, burst, say }) {
+      const middle = { x, y: y - 50 }
+      ring(middle, 190, GOLD, 26)
+      glow(middle, 260, GOLD[0])
+      burst(middle, { count: 16, colors: GOLD, vy: -8, speed: 8, size: 24 })
+      say("The rent!", { x, y: y - 170 }, { color: GOLD[0], size: 0.7 })
     },
   },
   hungryRoom: {

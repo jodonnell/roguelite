@@ -39,17 +39,11 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 2600, to: 700, length: 0.16, loud: 0.24, q: 1.1 })
     tone(synth, { from: 420, to: 180, length: 0.14, loud: 0.14 })
   },
-  "hotFoot glows"(synth) {
-    noise(synth, { from: 900, to: 2400, length: 0.5, loud: 0.12, q: 0.7 })
-  },
-  "hotFoot burns"(synth) {
-    noise(synth, { from: 700, to: 260, length: 0.4, loud: 0.36, q: 0.8 })
-  },
-  "draught right"(synth) {
-    noise(synth, { from: 300, to: 1100, length: 1.4, loud: 0.2, q: 1.3 })
-  },
-  "draught left"(synth) {
-    noise(synth, { from: 1100, to: 300, length: 1.4, loud: 0.2, q: 1.3 })
+  "lodger leaves"(synth) {
+    ;["D4", "F4", "A4", "D5"].forEach((note, i) => {
+      const at = { after: i * 0.07, length: 0.9, loud: 0.2 }
+      bell(synth, { pitch: pitchOf(note), bent: 0.02, ...at })
+    })
   },
   "hungryRoom comes"(synth) {
     const wobble = { rate: 9, depth: 14 }

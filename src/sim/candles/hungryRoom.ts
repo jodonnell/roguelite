@@ -56,9 +56,9 @@ const farFrom = (castle: Castle, room: number) => {
 
 type Guest = NonNullable<Run["candles"]["guest"]>
 
-/** Neither where the way begins nor where the lord is. */
+/** Neither where the way begins nor where a lord is. */
 const isLeftAlone = ({ castle, at }: Run) =>
-  at === castle.start || at === castle.boss
+  at === castle.start || at === castle.boss || at === castle.lodger
 
 const snap = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) => {
   const box: Box = {

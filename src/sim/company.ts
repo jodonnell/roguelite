@@ -95,12 +95,16 @@ const placesNear = (
   return places
 }
 
-/** Lets others come along with the foes of a room that is this far away. */
+/**
+ * Lets others come along with the foes of a room that is this far away, and so many
+ * more in a castle that is full.
+ */
 export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
   away: number,
+  more = 0,
 ) => {
   room.riches = 1 + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
@@ -108,10 +112,11 @@ export const addCompany = (
   )
   if (drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
-  const count = Math.min(
+  const usual = Math.min(
     MOST_COMPANY,
     Math.max(0, Math.floor((away - AS_DRAWN) / ROOMS_PER_FOE)),
   )
+  const count = usual + more
   for (let i = 0; i < count; i += 1) {
     const friend = pick(keeper, drawn)
     const names = kindOf(friend.kind).goesWith ?? []

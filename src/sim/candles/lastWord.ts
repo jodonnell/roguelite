@@ -66,6 +66,8 @@ export const lastWord: Candle = {
 /** Lets the last lord get up again that has just lost all its health, if it may. */
 export const hasLastWord = (run: Run, lord: Foe): boolean => {
   const { candles, rooms, at } = run
+  // Who only lodges here has nothing more to say.
+  if (at === run.castle.lodger) return false
   if (!isLit(run, "lastWord") || candles.lastWord !== null) return false
   const { isBoss, health } = kindOf(lord.kind)
   const lords = rooms[at].foes.filter(({ kind }) => kindOf(kind).isBoss)

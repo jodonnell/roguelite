@@ -1,3 +1,4 @@
+import type { CandleName } from "@/src/sim/candles"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { seedRandom } from "@/src/sim/random"
 import { createRoom } from "@/src/sim/room"
@@ -16,6 +17,7 @@ type Options = Readonly<{
   stats?: Partial<Stats>
   seed?: number
   color?: number
+  candles?: readonly CandleName[]
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
 }>
@@ -27,11 +29,13 @@ export const newRun = ({
   stats,
   seed = 1,
   color = 0,
+  candles,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
+    candles,
     stats: { ...bellguard.stats, ...stats },
   })
 

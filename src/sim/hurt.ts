@@ -1,4 +1,5 @@
 import { boxOf, type Direction, overlaps } from "./body"
+import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
 import { leaveGlimmer } from "./candles/stubbornStub"
@@ -169,7 +170,8 @@ export const hurtFoe = (
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
     // The swing that felled this one doesn't fell another as well.
     for (const lord of lords) lord.safeSteps = STUN_STEPS
-    if (lords.length === 0) {
+    if (lords.length === 0 && run.at === run.castle.lodger) moveOut(run)
+    else if (lords.length === 0) {
       run.ending = "won"
       colorCastle(run)
     }

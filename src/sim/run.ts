@@ -1,5 +1,7 @@
 import { holdStill } from "./body"
 import { type CandleName, richesOf } from "./candles"
+import { CROWNED_SOONER } from "./candles/fullHouse"
+import { moveIn } from "./candles/lodger"
 import { createCandles } from "./candles/candles"
 import { stepCandles } from "./candles/stepCandles"
 import { buildCastle } from "./castle"
@@ -60,7 +62,8 @@ export const startRun = ({
   candles = [],
 }: RunOptions): Run => {
   const keeper = { random }
-  const castle = buildCastle(keeper)
+  const hasLodger = candles.includes("lodger")
+  const castle = buildCastle(keeper, { hasLodger })
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
@@ -75,13 +78,21 @@ export const startRun = ({
     ),
   )
   // Champions have numbers of their own, so that the rest of a run is as before.
+  const isFull = candles.includes("fullHouse")
   const court = { random: seedRandom(random + 1) }
   built.forEach((room, i) => {
     const { away } = castle.rooms[i]
-    addCompany(keeper, room, plans[i], away)
-    crownSome(court, room, plans[i], away)
+    addCompany(
+      keeper,
+      room,
+      plans[i],
+      away,
+      isFull && i !== castle.start ? 1 : 0,
+    )
+    crownSome(court, room, plans[i], isFull ? away + CROWNED_SOONER : away)
     room.riches *= richesOf(candles)
   })
+  if (castle.lodger !== null) moveIn(built[castle.lodger])
   besiegeOne(court, castle, built, plans)
   const run: Run = {
     random: keeper.random,

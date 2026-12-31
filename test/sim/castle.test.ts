@@ -28,6 +28,35 @@ const reachable = (castle: Castle) => {
 const kindOf = (castle: Castle, room: number) =>
   rooms[castle.rooms[room].template].kind
 
+describe("a castle with a lodger", () => {
+  const all = Array.from({ length: 60 }, (_, seed) =>
+    buildCastle({ random: seedRandom(seed) }, { hasLodger: true }),
+  )
+
+  it("has a second lord, whom one has to pass to get to the last", () => {
+    for (const castle of all) {
+      const { lodger } = castle
+      if (lodger === null) throw new Error("Nobody lodges here")
+      expect(kindOf(castle, lodger)).toBe("boss")
+      expect(kindOf(castle, castle.boss)).toBe("boss")
+      const found = new Set([castle.start])
+      for (const room of found) {
+        if (room === lodger) continue
+        for (const { to } of castle.rooms[room].exits) found.add(to)
+      }
+      expect(found.has(lodger)).toBe(true)
+      expect(found.has(castle.boss)).toBe(false)
+      expect(reachable(castle).size).toBe(castle.rooms.length)
+    }
+  })
+
+  it("is larger than one without", () => {
+    const size = (some: readonly Castle[]) =>
+      some.reduce((sum, castle) => sum + castle.rooms.length, 0) / some.length
+    expect(size(all)).toBeGreaterThan(size(castles) + 1)
+  })
+})
+
 describe("a castle", () => {
   it("is the same for the same seed, and another for another", () => {
     expect(castleOf(5)).toEqual(castleOf(5))

@@ -27,8 +27,6 @@ export type Candles = {
   cousin: { purse: number; seen: number[]; steps: number }
   echoes: Echo[]
   echoRest: number
-  /** How hot the floor is under the hero, in steps that it has stood still. */
-  heat: number
   /** The hungry room: where it is, and what it does there. */
   guest: {
     room: number
@@ -51,7 +49,6 @@ export const createCandles = (
   cousin: { purse: 0, seen: [], steps: 0 },
   echoes: [],
   echoRest: 0,
-  heat: 0,
   // It comes from where the lord sleeps.
   guest: lit.includes("hungryRoom")
     ? { room: boss, steps: 0, bites: 0, sleeps: 0, jaw: null }
