@@ -1,18 +1,14 @@
-import { describe, expect, it } from "vitest"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import { expect, it } from "vitest"
 import { playFight } from "./duetBot"
 
 /** It thinks a lot, and may have to share the computer. */
-const PATIENCE_MS = 40_000
+const PATIENCE_MS = 90_000
 
-/** Shows that the pair can be beaten without any upgrade and without a hit. */
-describe.each(Object.keys(heroes) as HeroName[])("%s", (hero) => {
-  it(
-    "beats the pair without being hit",
-    () => {
-      const fight = playFight(hero, 1)
-      expect(fight).toMatchObject({ isWon: true, hits: 0 })
-    },
-    PATIENCE_MS,
-  )
-})
+/** `duetHarder.test.ts` has the others. */
+it(
+  "a hero without any upgrade can beat the pair without being hit",
+  () => {
+    expect(playFight("bellguard", 1)).toMatchObject({ isWon: true, hits: 0 })
+  },
+  PATIENCE_MS,
+)
