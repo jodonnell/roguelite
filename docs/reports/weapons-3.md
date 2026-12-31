@@ -4,10 +4,10 @@ A clip of both: [weapons-3.mp4](../shots/weapons-3/weapons-3.mp4). In the hands 
 
 What was missing: a weapon that does something _to a foe_ which stays there, and one for which being attacked is good.
 
-| weapon            | its rule                                                                                                                              | its weakness                                                                        |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| **Wind-Up Key**   | Hits put a key in a foe's back and wind it, up to five turns. Dash through it: it whirs off that way, bowls over all it meets, and sees stars | The dash has to be free, and has a direction. A boss doesn't whir: the spring goes off inside it |
-| **Offended Gong** | It takes hits from the front while a blow begins and lands. Each makes it angrier, up to three. The next hit gives it all back, as a sound around | Slow to recover, so mashing doesn't guard. Nothing from behind, no spikes             |
+| weapon            | its rule                                                                                                                                          | its weakness                                                                                     |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| **Wind-Up Key**   | Hits put a key in a foe's back and wind it, up to five turns. Dash through it: it whirs off that way, bowls over all it meets, and sees stars     | The dash has to be free, and has a direction. A boss doesn't whir: the spring goes off inside it |
+| **Offended Gong** | It takes hits from the front while a blow begins and lands. Each makes it angrier, up to three. The next hit gives it all back, as a sound around | Slow to recover, so mashing doesn't guard. Nothing from behind, no spikes                        |
 
 ![The key: wound up, let go, and into two others](../shots/weapons-3/windup-key.jpg)
 ![The gong: asleep, offended, furious, and calm again](../shots/weapons-3/gong.jpg)
@@ -26,8 +26,8 @@ and press up. The other is `"windupKey"`. Or `npm run film gong windup-key`.
 
 ## What is weak still
 
-- I played these by script, and nobody has by hand. Is the time for the gong right? I tried it on 21 kinds of foes: against most
-  of those that lunge or throw, a blow begun within 14 steps of their strike met it. It doesn't suit the moonbob, the omnibus and the glimmer.
+- I played these by script, and nobody has by hand. Is the time for the gong right? I tried it on 22 kinds of foes: against 17 a blow
+  begun within 14 steps of their strike met it at least once. Never against the glimmer, moonbob, omnibus, overdue and fortywink.
 - Numbers are a first guess, and no bot knows either trick: they won't wait for a hit, or dash to let go.
 - "wound up!" is still partly behind the arc of the swing.
 - Some rooms have a gong of their own as furniture. They have nothing to do with each other.
