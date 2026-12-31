@@ -1,0 +1,206 @@
+import { describe, expect, it } from "vitest"
+import { CELL } from "@/src/sim/grid"
+import { heroes } from "@/src/sim/heroes"
+import type { FoxgloveKnack } from "@/src/sim/heroes/knacks/foxglove"
+import type { Input } from "@/src/sim/input"
+import type { Run } from "@/src/sim/state"
+import type { Stats } from "@/src/sim/stats"
+import { play, playUntil, runIn } from "@/test/sim/play"
+
+const witchIn = (picture: string, stats?: Partial<Stats>): Run =>
+  runIn(picture, {
+    heir: { name: "Wren", hero: "foxglove", quirk: "storyteller" },
+    stats: { ...heroes.foxglove.stats, ...stats },
+  })
+
+const gardenOf = ({ hero }: Run): FoxgloveKnack => {
+  if (hero.knack?.of !== "foxglove") throw new Error("This is no witch")
+  return hero.knack
+}
+const flowersOf = (run: Run) => gardenOf(run).flowers
+const isRooted = (run: Run) => gardenOf(run).seeds.length === 0
+
+/** A short press, with these held as well, until the seed has taken root. */
+const plant = (run: Run, keys: Partial<Input> = {}) => {
+  playUntil(run, () => gardenOf(run).rest === 0)
+  play(run, { ...keys, spell: true }, 2)
+  play(run, keys, 1)
+  playUntil(run, isRooted)
+}
+
+const HALL = `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..........--------............#
+#..............................#
+#..............................#
+#..............@...............#
+################################
+`
+const FLOOR = 12 * CELL
+
+describe("a foxglove", () => {
+  it("is thrown ahead, and takes root in the floor", () => {
+    const run = witchIn(HALL)
+    const { x } = run.hero
+    plant(run)
+    expect(flowersOf(run)).toMatchObject([{ y: FLOOR, upX: 0, upY: -1 }])
+    expect(flowersOf(run)[0].x).toBeGreaterThan(x + 2 * CELL)
+  })
+
+  it("flies farther if she runs", () => {
+    const thrown = (keys: Partial<Input>) => {
+      const run = witchIn(HALL)
+      play(run, keys, 12)
+      const { x } = run.hero
+      plant(run, keys)
+      return flowersOf(run)[0].x - x
+    }
+    expect(thrown({ right: true })).toBeGreaterThan(thrown({}) + CELL)
+  })
+
+  it("grows at her feet if down is held", () => {
+    const run = witchIn(HALL)
+    const { x } = run.hero
+    plant(run, { down: true })
+    expect(flowersOf(run)).toMatchObject([{ x, y: FLOOR, upY: -1 }])
+  })
+
+  it("hangs under a ledge if up is held", () => {
+    const run = witchIn(HALL)
+    plant(run, { up: true })
+    const [{ y, upY }] = flowersOf(run)
+    expect(upY).toBe(1)
+    expect(y).toBeGreaterThan(8 * CELL)
+    expect(y).toBeLessThan(9 * CELL)
+  })
+
+  it("grows out of a wall", () => {
+    const run = witchIn(HALL)
+    run.hero.x = 29 * CELL
+    plant(run)
+    expect(flowersOf(run)).toMatchObject([{ x: 31 * CELL, upX: -1, upY: 0 }])
+  })
+
+  it("is one of three, and the first goes for a fourth", () => {
+    const run = witchIn(HALL)
+    for (const way of [{}, { down: true }, { up: true }]) plant(run, way)
+    const ids = flowersOf(run).map(({ id }) => id)
+    expect(ids).toHaveLength(3)
+    play(run, { left: true }, 20)
+    plant(run)
+    const after = flowersOf(run).map(({ id }) => id)
+    expect(after).toHaveLength(3)
+    expect(after.slice(0, 2)).toEqual(ids.slice(1))
+  })
+
+  it("doesn't grow on spikes, and may be thrown again", () => {
+    const run = witchIn(HALL.replace("@......", "@.^^^^^"))
+    plant(run)
+    expect(flowersOf(run)).toEqual([])
+  })
+
+  it("falls when the leaf that it stands on tears", () => {
+    const run = witchIn(HALL.replace("--------", "~~~~~~~~"))
+    Object.assign(run.hero, { x: 14 * CELL, y: 8 * CELL })
+    plant(run, { down: true })
+    expect(flowersOf(run)[0].y).toBe(8 * CELL)
+    playUntil(run, () => flowersOf(run)[0]?.y === FLOOR)
+  })
+})
+
+/** A hall with a row of foes in it, who do nothing at all. */
+const withFoes = (floor: string, stats?: Partial<Stats>) => {
+  const run = witchIn(
+    HALL.replace("#..............@...............#", floor),
+    stats,
+  )
+  run.hero.safeSteps = 100_000
+  for (const foe of run.rooms[run.at].foes) {
+    Object.assign(foe, { health: 1000, mood: "rest", moodSteps: -100_000 })
+  }
+  return run
+}
+const foesOf = (run: Run) => run.rooms[run.at].foes
+const isHome = (run: Run) => gardenOf(run).swarm === null
+/** Swings, and waits until the fireflies are back. */
+const sendOut = (run: Run) => {
+  play(run, { attack: true }, 1)
+  const events = playUntil(run, (now) => !isHome(now))
+  return [...events, ...playUntil(run, isHome)]
+}
+const stungIn = (events: ReturnType<typeof play>, foe: number) =>
+  events.filter((event) => event.type === "foeHit" && event.foe === foe).length
+
+describe("the fireflies", () => {
+  const NEAR = "#..............@...c.....c.....#"
+
+  it("fly out a little way before her, and back, without a flower", () => {
+    const run = withFoes(NEAR)
+    const [near, far] = foesOf(run)
+    const events = sendOut(run)
+    expect(stungIn(events, near.id)).toBeGreaterThan(0)
+    expect(stungIn(events, far.id)).toBe(0)
+  })
+
+  it("fly to her flowers, however far, and through what is between", () => {
+    const run = withFoes(NEAR)
+    const [, far] = foesOf(run)
+    const root = { x: 29 * CELL, y: FLOOR, upX: 0, upY: -1 }
+    plant(run)
+    Object.assign(flowersOf(run)[0], root)
+    expect(stungIn(sendOut(run), far.id)).toBeGreaterThan(0)
+  })
+
+  it("go from flower to flower in the order she planted them", () => {
+    const run = witchIn(HALL)
+    plant(run)
+    plant(run, { up: true })
+    const [first, second] = flowersOf(run)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => !isHome(run))
+    const swarm = () => gardenOf(run).swarm!
+    expect(swarm().stops).toEqual([first.id, second.id])
+    playUntil(run, () => swarm().stops.length === 1)
+    expect(Math.abs(swarm().x - first.x)).toBeLessThan(CELL)
+  })
+
+  it("aren't there for the next swing until they are back", () => {
+    const run = withFoes(NEAR)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => !isHome(run))
+    const { swarm } = gardenOf(run)
+    playUntil(run, ({ hero }) => hero.move === "free")
+    play(run, { attack: true }, 6)
+    expect(gardenOf(run).swarm).toBe(swarm)
+  })
+
+  it("go out again without a rest if a swing meets them", () => {
+    const restAfter = (keys: Partial<Input>) => {
+      const run = witchIn(HALL)
+      play(run, { attack: true }, 1)
+      playUntil(run, () => !isHome(run))
+      const isNear = ({ hero }: Run) => {
+        const { ahead, x } = gardenOf(run).swarm!
+        return !ahead && Math.abs(x - hero.x) < CELL
+      }
+      playUntil(run, isNear)
+      play(run, keys, 1)
+      playUntil(run, isHome)
+      return gardenOf(run).swarmRest
+    }
+    expect(restAfter({})).toBeGreaterThan(0)
+    expect(restAfter({ attack: true })).toBe(0)
+  })
+
+  it("break the jars on their way", () => {
+    const run = witchIn(HALL.replace("@......", "@...o.."))
+    expect(sendOut(run).some(({ type }) => type === "propHit")).toBe(true)
+  })
+})
