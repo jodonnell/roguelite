@@ -22,6 +22,7 @@ const GLOWS: Readonly<Record<ShotLook, string>> = {
   wave: "#ffc46b",
   puddle: "#ff8a5c",
   firefly: "#d9ff7a",
+  soup: "#ffa04a",
 }
 /** The flames of a puddle: how far aside they are, and how high. */
 const FLAMES = [
@@ -104,6 +105,10 @@ export const createThingsView = (): ThingsView => {
         }
         break
       }
+      case "soup":
+        glow(58)
+        crowd.put(glass, { x, y, angle: Math.atan2(vy, vx) })
+        break
       case "firefly":
         glow(34)
         crowd.put(glass, { x, y, wide: vx < 0 ? -1 : 1 })

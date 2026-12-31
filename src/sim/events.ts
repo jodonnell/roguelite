@@ -23,9 +23,13 @@ export type GameEvent = Readonly<
           | "charged"
           /** What was thrown is in the hand again. */
           | "catch"
+          /** The ladle is full. */
+          | "scoop"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
+    /** Soup flies out of the ladle. */
+    | { type: "serve"; direction: Direction }
     /** A blow that did nothing. */
     | { type: "clang"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }

@@ -218,11 +218,39 @@ export const createEffects = (): Effects => {
           chip: "#e0ad4c",
           firefly: "#d9ff7a",
           puddle: "#ffb03c",
+          soup: "#ff8a2a",
           wave: "#ffcf6b",
         }[event.shot]
-        burst(event, 12, [color, "#ffffff"], { speed: 7 })
+        const isSoup = event.shot === "soup"
+        if (isSoup) ring(x, y, 130, color)
+        burst(event, isSoup ? 24 : 12, [color, "#ffffff"], {
+          speed: isSoup ? 12 : 7,
+        })
         break
       }
+      case "charged":
+        ring(x, y - 70, 150, "#ffe08a")
+        burst({ x, y: y - 70 }, 14, ["#ffe08a", "#ffffff"], {
+          speed: 9,
+          gravity: 0,
+        })
+        shakeBy(5)
+        break
+      case "catch":
+        burst(event, 6, ["#ffffff", "#e8b06a"], { speed: 5, size: 6 })
+        break
+      case "scoop":
+        ring(x, y, 80, "#ff9a3a")
+        tag(x, y - 110, "soup!", "#ffb45e", 30)
+        break
+      case "serve":
+        burst(event, 12, ["#ff8a2a", "#ffc27a"], {
+          vx: event.direction * 10,
+          vy: -2,
+          speed: 5,
+        })
+        shakeBy(5)
+        break
       case "rustle":
         burst(event, 3 * event.length, PAPER, { speed: 4, size: 7 })
         break

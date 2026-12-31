@@ -50,6 +50,12 @@ export type Stats = {
    * attack in the air is a plunge, which springs off the ground as well.
    */
   vault: number
+  /**
+   * It is a ladle, which so many hits or one shot fill. Then the next swing
+   * serves soup, which hits so much harder than the ladle does.
+   */
+  ladleful: number
+  soupDamage: number
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
   speed: number
@@ -93,6 +99,8 @@ export const PLAIN_WEAPON = {
   streakMost: 0,
   streakSteps: 0,
   vault: 0,
+  ladleful: 0,
+  soupDamage: 1,
   isThrown: false,
 } satisfies Partial<Stats>
 

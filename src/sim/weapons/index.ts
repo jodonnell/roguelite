@@ -1,4 +1,5 @@
 import { clapper } from "./clapper"
+import { ladle } from "./ladle"
 import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
 import type { Weapon } from "./weapon"
@@ -8,6 +9,7 @@ import { woodpecker } from "./woodpecker"
 /** Every weapon that can be found. */
 export const weapons = {
   clapper,
+  ladle,
   pretzel,
   steeple,
   weathercock,

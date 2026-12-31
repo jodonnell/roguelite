@@ -96,6 +96,8 @@ export type Hero = Body & {
   /** How many hits in a row it has had, and for how long they still count. */
   streak: number
   streakLeft: number
+  /** By how many hits its ladle is filled, if it has one. */
+  soup: number
   /** Its weapon, while that is on its way and not in its hand. */
   thrown: Thrown | null
   /** What it has hit in this swing already, by number. */
@@ -127,6 +129,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   charge: 0,
   streak: 0,
   streakLeft: 0,
+  soup: 0,
   thrown: null,
   struck: [],
   hasSlammed: false,

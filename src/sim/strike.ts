@@ -3,6 +3,7 @@ import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { bounce, type Hero, isCharged, isPlunging, swingPhase } from "./hero"
 import { hitIn } from "./hits"
+import { fillLadle, serveSoup } from "./soup"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
@@ -98,13 +99,17 @@ export const strike = (run: Run) => {
   if (isPlunging(hero)) plunge(run)
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
-  if (stats.isThrown && isFirstCut) throwWeapon(run)
+  if (isFirstCut) {
+    if (stats.isThrown) throwWeapon(run)
+    serveSoup(run)
+  }
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
   if (!hitIn(run, box, damageTo, { wayTo })) return
+  fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }

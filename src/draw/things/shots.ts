@@ -98,12 +98,38 @@ const firefly: Glass = [
   },
 ]
 
+/** A dollop, with a tail behind it and a pea and a carrot in it. */
+const soup: Glass = [
+  {
+    points: [
+      -62, 4, -34, -14, -14, -26, 12, -30, 32, -14, 34, 8, 18, 26, -8, 28, -30,
+      16,
+    ],
+    colors: ["#ffe9c2"],
+    ...RIM,
+  },
+  {
+    points: [
+      -44, 3, -24, -9, -10, -18, 10, -22, 24, -10, 26, 6, 13, 19, -6, 20, -22,
+      11,
+    ],
+    colors: ["#ff8a2a", "#ffa53c", "#ff7420"],
+    light: 1.3,
+    outer: 2.5,
+    inner: 2,
+    cut: (x, y) => Math.floor((x + y * 0.6 + 60) / 20),
+  },
+  { points: oval(9, -6, 6, 6), colors: ["#9be04a"], light: 1.4, outer: 2 },
+  { points: oval(-6, 7, 6, 5), colors: ["#ffe27a"], light: 1.5, outer: 2 },
+]
+
 export const shotGlass: Readonly<Record<ShotLook, Glass>> = {
   blot,
   chip,
   wave,
   puddle,
   firefly,
+  soup,
 }
 
 /** Burns on a puddle. Its foot is at 0, 0, and it is this high. */
