@@ -1,6 +1,7 @@
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { findOf } from "./index"
+import { isKnackDash } from "./knackUse"
 import { stepOffers } from "./offers"
 
 /**
@@ -60,7 +61,11 @@ export const stepFinds = (run: Run) => {
     moveThings(run)
   }
   for (let i = 0; i < Math.min(run.events.length, MOST_HEARD); i += 1) {
-    hear(run, run.events[i], i < own)
+    const event = run.events[i]
+    hear(run, event, i < own)
+    if (!isKnackDash(event)) continue
+    const { x, y } = event
+    hear(run, { type: "dash", x, y, direction: run.hero.facing }, i < own)
   }
   if (run.ending) run.finds.things = []
   stepOffers(run)

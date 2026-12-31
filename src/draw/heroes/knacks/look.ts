@@ -16,6 +16,8 @@ export type KnackView = Readonly<{
   step: (run: Run) => void
   /** Called for each frame, somewhere between two steps. */
   draw: (run: Run, alpha: number) => void
+  /** Whether nothing of the hero itself is to be seen just now. */
+  hides?: (run: Run) => boolean
 }>
 
 /**

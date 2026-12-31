@@ -88,6 +88,18 @@ describe.each(heroNames)("the %s", (hero) => {
     },
   )
 
+  it("wakes the finds that wait for a dash, however it does that", () => {
+    const names = ["quarrelsomeKettle", "leftBehindShadow"] as const
+    const run = amongFoes(hero, names)
+    const left = () => run.finds.things.map(({ find }) => find)
+    stepRun(run, { ...NO_INPUT, dash: true })
+    for (let i = 0; i < 40 && left().length === 0; i += 1) {
+      stepRun(run, { ...NO_INPUT, dash: true })
+    }
+    expect(left()).toEqual(expect.arrayContaining([...names]))
+    expect(left().filter((find) => find === "leftBehindShadow")).toHaveLength(1)
+  })
+
   it("lets the echoes out of the jar with its knack", () => {
     const run = amongFoes(hero, ["jamJarEcho"])
     expect(fight(run, 2000).echoes).toBeGreaterThan(0)

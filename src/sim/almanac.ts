@@ -93,12 +93,14 @@ const PAGES: readonly Page[] = [
     custom: ["pairs"],
   },
   {
+    hero: ["warhorse"],
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
     custom: ["siege"],
   },
   {
+    hero: ["angler"],
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["overdue"],
     room: ["sunkenKitchen"],
