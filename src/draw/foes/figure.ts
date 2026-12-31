@@ -60,6 +60,8 @@ type FoePart = Readonly<{
    * be far outside of where the foe can be hit.
    */
   light?: string
+  /** How bright the glow around that is. */
+  shines?: number
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -104,6 +106,9 @@ export type FoeGlass = Readonly<{
 
 const SCALE = 0.7
 const FLASH_STEPS = 6
+/** How far light runs through its glass in a step, and when it is dangerous. */
+const RUNNING_LIGHT = 0.075
+const RACING_LIGHT = 0.24
 const BLINK_EVERY = 170
 const BLINK_STEPS = 7
 const UP = -Math.PI / 2
@@ -196,7 +201,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       const place = new Container({ children: [halo] })
       if (part.light) {
         halo.tint = part.light
-        halo.alpha = SHINING
+        halo.alpha = part.shines ?? SHINING
       } else {
         halos.push(place)
         layer.attach(halo)
@@ -340,6 +345,9 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
+    run(turn: number) {
+      for (const picture of shown) picture.run(turn)
+    },
   }
 }
 
@@ -403,6 +411,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const time0 = (seed * 67) % BLINK_EVERY
   let time = time0
   let walked = 0
+  let glint = seed
   let facing = 0
   let sinceTurn = 1000
   let flashSteps = 0
@@ -452,6 +461,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       return
     }
     time += 1
+    glint += isDangerous ? RACING_LIGHT : RUNNING_LIGHT
     sinceTurn += 1
     flashSteps = Math.max(0, flashSteps - 1)
     if (facing !== foe.facing) {
@@ -552,6 +562,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
           isBlinking ? 0.12 : 1,
         )
         joint.flash(flashSteps > 0)
+        joint.run(glint)
       }
       // It stands on its feet, or on whatever else is lowest.
       root.y -= Math.max(0, edges(false).bottom - y)
