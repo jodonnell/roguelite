@@ -1,6 +1,7 @@
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { chandelier } from "./chandelier"
+import { cheese } from "./cheese"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
 import type { FurnitureKind } from "./piece"
@@ -14,6 +15,7 @@ export const furniture = {
   bellows,
   boards,
   chandelier,
+  cheese,
   drawer,
   jelly,
   readingPile,
