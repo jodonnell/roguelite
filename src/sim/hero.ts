@@ -90,6 +90,8 @@ export type Hero = Body & {
   spellRest: number
   /** How many times it has swung. */
   swings: number
+  /** For how many steps it has held this swing back. */
+  charge: number
   /** What it has hit in this swing already, by number. */
   struck: number[]
   /** A plunge has just landed. */
@@ -116,6 +118,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   dashRest: 0,
   spellRest: 0,
   swings: 0,
+  charge: 0,
   struck: [],
   hasSlammed: false,
 })
@@ -249,6 +252,21 @@ export const swingPhase = (
   return moveSteps < windup + active + recovery ? "recovery" : null
 }
 
+/** Whether the blow is as strong as it gets by waiting. */
+export const isCharged = ({ charge }: Hero, { chargeSteps }: Stats) =>
+  chargeSteps > 0 && charge >= chargeSteps
+
+/** Keeps a swing from its first cut while the key is held. */
+const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
+  const isReady = hero.moveSteps === stats.windup
+  if (!isReady || !hero.held.attack || stats.chargeSteps === 0) return
+  hero.moveSteps -= 1
+  if (isCharged(hero, stats)) return
+  hero.charge += 1
+  if (!isCharged(hero, stats)) return
+  events.push({ type: "charged", x: hero.x, y: hero.y })
+}
+
 /** Swings, or plunges if it is in the air and down is held. */
 const tryAttack = (hero: Hero, events: GameEvent[]) => {
   if (hero.attackWait === 0 || hero.move !== "free") return
@@ -260,6 +278,7 @@ const tryAttack = (hero: Hero, events: GameEvent[]) => {
     return
   }
   hero.swings += 1
+  hero.charge = 0
   startMove(hero, "swing")
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
 }
@@ -298,6 +317,7 @@ const MOVES: Record<
     if (hero.moveSteps >= HURT_STEPS) startMove(hero, "free")
   },
   swing(hero, stats, grid, events) {
+    holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)

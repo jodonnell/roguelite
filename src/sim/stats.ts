@@ -31,6 +31,9 @@ export type Stats = {
   tipFrom: number
   /** What is left of the damage where it hits nearer than that. */
   nearDamage: number
+  /** For how many steps a swing can be held back, and how much harder it gets. */
+  chargeSteps: number
+  chargeDamage: number
   speed: number
   /** Fireflies sent out by one spell, and the steps until the next. */
   fireflies: number
@@ -64,6 +67,8 @@ export const PLAIN_WEAPON = {
   recoil: 4,
   tipFrom: 0,
   nearDamage: 1,
+  chargeSteps: 0,
+  chargeDamage: 1,
 } satisfies Partial<Stats>
 
 /**

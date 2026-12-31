@@ -19,6 +19,8 @@ export type GameEvent = Readonly<
           | "ring"
           | "wardBroke"
           | "room"
+          /** A blow that is held back is as strong now as it gets. */
+          | "charged"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

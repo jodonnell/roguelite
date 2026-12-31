@@ -1,7 +1,7 @@
 import { type Box, boxOf, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
-import { bounce, type Hero, isPlunging, swingPhase } from "./hero"
+import { bounce, type Hero, isCharged, isPlunging, swingPhase } from "./hero"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
@@ -28,7 +28,8 @@ const AIR_LIFT = 3
 const swingBox = (hero: Hero, stats: Stats): Box | null => {
   if (swingPhase(hero, stats) !== "active") return null
   const front = hero.x + hero.facing * stats.reach
-  const back = hero.x - hero.facing * SWING_BEHIND
+  const behind = isCharged(hero, stats) ? stats.reach : SWING_BEHIND
+  const back = hero.x - hero.facing * behind
   return {
     left: Math.min(front, back),
     right: Math.max(front, back),
@@ -95,6 +96,12 @@ const plunge = (run: Run) => {
   }
 }
 
+/** To both sides, whichever way the hero looks. */
+const awayFrom =
+  ({ x }: Hero) =>
+  (foe: Foe): Direction =>
+    foe.x < x ? -1 : 1
+
 /** Hits what stands near where a plunge has landed. */
 const slam = (run: Run) => {
   const { x, y } = run.hero
@@ -105,20 +112,19 @@ const slam = (run: Run) => {
     top: y - SLAM_HEIGHT,
     bottom: y,
   }
-  // It goes out to both sides, whichever way the hero looks.
-  hitIn(
-    run,
-    around,
-    () => damage * part * SLAM_PART,
-    (foe) => (foe.x < x ? -1 : 1),
-  )
+  hitIn(run, around, () => damage * part * SLAM_PART, awayFrom(run.hero))
 }
 
 /** What a swing takes from a foe, by where it meets it. */
 const swingDamage = ({ hero, stats }: Run, foe: Foe): number => {
   const gap = Math.abs(foe.x - hero.x) - foe.width / 2
   const isAtTip = gap >= stats.reach * stats.tipFrom
-  return stats.damage * (isAtTip ? 1 : stats.nearDamage)
+  const held = hero.charge / Math.max(1, stats.chargeSteps)
+  return (
+    stats.damage *
+    (isAtTip ? 1 : stats.nearDamage) *
+    (1 + (stats.chargeDamage - 1) * held)
+  )
 }
 
 /** Hits whatever the hero's weapon is on. */
@@ -128,7 +134,10 @@ export const strike = (run: Run) => {
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
-  if (!box || !hitIn(run, box, (foe) => swingDamage(run, foe))) return
+  if (!box) return
+  const damageTo = (foe: Foe) => swingDamage(run, foe)
+  const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
+  if (!hitIn(run, box, damageTo, wayTo)) return
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }
