@@ -14,6 +14,7 @@ import { readingPile } from "./readingPile"
 import { rose } from "./rose"
 import { sand } from "./sand"
 import { suds } from "./suds"
+import { towerClock } from "./towerClock"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { whaleTail } from "./whaleTail"
@@ -35,6 +36,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   sand,
   stuckDrawer,
   suds,
+  towerClock,
   turnpole,
   twinBells,
   whaleTail,
