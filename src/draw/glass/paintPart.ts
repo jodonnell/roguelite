@@ -5,6 +5,8 @@
  * it painted goes on when there is time. It needs no page to run in.
  */
 
+import { type Flow, paintFlow } from "./flow"
+
 /** Tells which pane a place in a shape belongs to: any number for each. */
 type Cut = (x: number, y: number) => number
 
@@ -21,6 +23,8 @@ export type Shape = Readonly<{
   outer?: number
   inner?: number
   cut?: Cut
+  /** If any shape of a glass has this, all of it is painted as flowing glass. */
+  flow?: Flow
 }>
 
 /** Later shapes lie on top of earlier ones. */
@@ -31,6 +35,8 @@ export type Painting = Readonly<{
   normal: Uint8Array<ArrayBuffer>
   /** The same, with a glare behind it for when it is hit. */
   flash: Uint8Array<ArrayBuffer>
+  /** Only light, that runs through it, at half the size: one after the other. */
+  runs?: readonly Uint8Array<ArrayBuffer>[]
   /** In pixels. */
   width: number
   height: number
@@ -107,7 +113,7 @@ function* paintClouds(
 const cloudAt = (clouds: Float32Array, x: number, y: number) =>
   clouds[(y & (NOISE_SIZE - 1)) * NOISE_SIZE + (x & (NOISE_SIZE - 1))]
 
-type Grain = Readonly<{
+export type Grain = Readonly<{
   broad: Float32Array
   streaks: Float32Array
   fine: Float32Array
@@ -126,6 +132,8 @@ export const curveThrough = (points: readonly number[]): number[] => {
   const curve: number[] = []
   const pieces = 8
   for (let i = 0; i < count; i += 1) {
+    // The same point twice is a corner.
+    if (at(i, 0) === at(i + 1, 0) && at(i, 1) === at(i + 1, 1)) continue
     for (let piece = 0; piece < pieces; piece += 1) {
       const t = piece / pieces
       for (const axis of [0, 1]) {
@@ -143,7 +151,7 @@ export const curveThrough = (points: readonly number[]): number[] => {
   return curve
 }
 
-type Outlines = Readonly<{
+export type Outlines = Readonly<{
   curves: readonly (readonly number[])[]
   width: number
   height: number
@@ -443,6 +451,10 @@ export function* paintGlass(glass: Glass): Pieces<Painting> {
     fine: yield* paintClouds(64, 2, 40),
   }
   const outlines = outlinesOf(glass)
+  if (glass.some(({ flow }) => flow)) {
+    const film = { resolution: GLASS_RESOLUTION, toneOf }
+    return yield* paintFlow(glass, outlines, grain, film)
+  }
   const { width, height, left, top } = outlines
   const cuts = yield* cutPanes(glass, outlines)
   const lead = yield* layLead(cuts, outlines)

@@ -1,18 +1,21 @@
 import { mix } from "../between"
+import { dark, ember, type Glance, melt, wisp } from "../glass/melt"
 import type { Glass, Shape } from "../glass/paintPart"
-import { eyesOf, line, NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import { type Change, fallenWith, hold, type Moves } from "./moves"
 
-const HOOD = ["#3466a8", "#2b5a9a"]
-const WHITE = "#f4faff"
-const TUNIC = "#4fae5a"
-const SKIN = "#f0a878"
-const RED = ["#ff4a36", "#e83a2c"]
+/*
+ * Its colors are those of the bird: a blue so deep that green and violet swim in
+ * it, and moonlit white. Gold is only on what it has stolen.
+ */
+const INK = "#1b2f7a"
+const BLUE = "#2f6fd0"
+const SHEEN = "#1fa3b0"
+const VIOLET = "#6a4fd0"
+const SKY = "#8fd0ff"
+const MOON = "#f2f8ff"
 const GOLD = "#ffcf4a"
-const STEEL = ["#e4f6ff", "#cfeaf6"]
-const GLOVE = "#2a3552"
+const EYES = "#a8f4ff"
 
 /** The far hand and the knife in it. */
 const holdFar = (x: number, y: number, turn: number): Change => ({
@@ -257,112 +260,242 @@ const moves: Partial<Moves> = {
 
 /** A knife like the beak of a bird. */
 const knife: Glass = [
-  {
-    points: [-14, -6, 14, -6, 14, 6, -14, 6],
-    colors: ["#7a3f2a"],
-    isSharp: true,
-    outer: 4,
-  },
-  {
-    points: [
-      18, -9, 44, -7, 72, -13, 96, -26, 114, -30, 104, -8, 84, 8, 54, 15, 18,
-      10,
+  melt(
+    [-16, -4, -10, -7, 14, -5, 14, 5, -10, 7, -16, 4],
+    [
+      [-12, 0, VIOLET],
+      [14, 0, INK],
     ],
-    colors: STEEL,
-    light: 1.1,
-    cut: (x) => (x < 62 ? 0 : 1),
-  },
-  {
-    points: [10, -18, 21, -17, 21, 18, 10, 18],
-    colors: [GOLD],
-    isSharp: true,
-    outer: 4,
-  },
+    { outer: 4 },
+  ),
+  melt(
+    [
+      18, -9, 44, -8, 72, -13, 96, -25, 114, -32, 114, -32, 106, -8, 86, 8, 54,
+      15, 18, 10,
+    ],
+    [
+      [22, 8, "#9fb8e8", 0.95],
+      [52, -6, MOON, 1.5],
+      [84, 6, "#bfe4ff", 1.35],
+      [110, -26, "#ffffff", 1.7],
+    ],
+    {
+      seams: [
+        { points: [14, 6, 48, 6, 80, -3, 112, -30], widths: [2.6, 2.2, 0.8] },
+      ],
+      way: [1, 0],
+    },
+  ),
+  wisp(
+    [8, -22, 17, -15, 15, 0, 17, 15, 8, 22],
+    5,
+    [
+      [16, 0, "#fff0b0", 1.3],
+      [10, 20, GOLD],
+      [10, -20, GOLD],
+    ],
+    { outer: 4 },
+  ),
 ]
 
-/** One of seven in its collar, dark with a white tip. They hang like a fan. */
-const feather = (at: number): Shape[] => {
+/** One of seven in its collar, that turn white towards their tips. */
+const feather = (at: number): Shape => {
   const turn = at * 0.31
-  const place = (aside: number, along: number) => [
-    6 + Math.sin(turn) * along + Math.cos(turn) * aside,
-    -44 + Math.cos(turn) * along - Math.sin(turn) * aside,
-  ]
+  const place = (aside: number, along: number) =>
+    [
+      6 + Math.sin(turn) * along + Math.cos(turn) * aside,
+      -44 + Math.cos(turn) * along - Math.sin(turn) * aside,
+    ] as const
   const long = 96 - Math.abs(at) * 3
-  return [
+  const bow = at < 0 ? 3 : -3
+  return melt(
+    [
+      ...place(-8, 22),
+      ...place(8, 22),
+      ...place(14, long - 30),
+      ...place(10, long - 10),
+      ...place(bow, long + 3),
+      ...place(bow, long + 3),
+      ...place(-10, long - 10),
+      ...place(-14, long - 30),
+    ],
+    [
+      [...place(0, 30), INK, 0.9],
+      [...place(-6, long - 34), at % 2 ? SHEEN : BLUE, 1],
+      [...place(6, long - 30), at % 2 ? BLUE : VIOLET, 1],
+      [...place(0, long - 9), MOON, 1.7],
+      [...place(0, long + 4), "#ffffff", 1.8],
+    ],
     {
-      points: [
-        ...place(-9, 24),
-        ...place(9, 24),
-        ...place(14, long - 22),
-        ...place(9, long - 8),
-        ...place(-9, long - 8),
-        ...place(-14, long - 22),
+      seams: [
+        {
+          points: [
+            ...place(0, 24),
+            ...place(-bow, long - 30),
+            ...place(0, long - 10),
+          ],
+          widths: [1.4, 2, 0.4],
+        },
       ],
-      colors: [at % 2 ? "#2f7fb8" : "#264c94"],
-      isSharp: true,
       outer: 4,
+      milk: 0.1,
+      way: [0, -1],
     },
-    {
-      points: [
-        ...place(-11, long - 14),
-        ...place(0, long - 19),
-        ...place(11, long - 14),
-        ...place(0, long + 2),
-      ],
-      colors: [WHITE],
-      isSharp: true,
-      light: 1.4,
-      outer: 3.5,
-    },
-  ]
+  )
 }
 
-/** A thief in a hood, with a collar of feathers, a red scarf and two knives. */
+const face = (glance: Glance): Glass =>
+  [-13, 12].flatMap((x) =>
+    ember(
+      {
+        x,
+        y: x < 0 ? 0 : -1,
+        a: 10,
+        b: 9.5,
+        inward: x < 0 ? 1 : -1,
+        color: EYES,
+        heart: "#ffffff",
+      },
+      glance,
+    ),
+  )
+
+const arm = (from: string, to: string): Glass => [
+  melt(
+    [-10, -9, 12, -12, 34, -9, 44, -11, 41, 0, 44, 10, 34, 9, 12, 11, -10, 9],
+    [
+      [-6, 0, from],
+      [20, -8, to, 1.05],
+      [24, 8, INK],
+      [42, 0, MOON, 1.1],
+    ],
+    {
+      seams: [{ points: [-12, 6, 10, -2, 26, -12], widths: [1, 2.6, 1] }],
+      way: [1, 0],
+      outer: 5,
+    },
+  ),
+  melt(
+    [36, -8, 47, -11, 58, -5, 58, 5, 48, 10, 37, 8],
+    [
+      [44, -6, "#5a78c8"],
+      [52, 8, INK],
+    ],
+    { outer: 5 },
+  ),
+]
+
+const leg = (light: number): Glass => [
+  melt(
+    [-10, -8, 11, -8, 10, 18, -11, 18],
+    [
+      [0, -4, INK, light],
+      [0, 16, BLUE, light],
+    ],
+  ),
+  melt(
+    [-13, 14, 0, 9, 12, 13, 25, 22, 34, 27, 34, 27, 28, 40, -12, 40],
+    [
+      [-6, 18, SKY, light],
+      [10, 24, "#4f86d8", light],
+      [28, 36, INK, light],
+      [-8, 38, INK, light],
+    ],
+    { seams: [{ points: [-15, 30, 4, 30, 22, 18], widths: [1, 2.6, 0.6] }] },
+  ),
+]
+
+/** A thief in a hood, with a collar of feathers, a long tail and two knives. */
 export const magpie: HeroGlass = {
   moves,
   anatomy: {
     scale: 0.69,
     neck: { x: 8, y: -90, turn: 0 },
     hat: { x: 2, y: -92 },
-    eyes: { x: 24, y: -44 },
+    eyes: { x: 26, y: -42 },
     nearShoulder: { x: 20, y: -76 },
     farShoulder: { x: -20, y: -76 },
-    cape: { x: -22, y: -90 },
+    cape: { x: -14, y: -84 },
     hanging: [1.5, 1.15, 1.3, 1.6, 1.35].map((by) => Math.PI / 2 + by),
   },
-  collar: [-3, 3, -2, 2, -1, 1, 0].flatMap(feather),
+  collar: [-3, 3, -2, 2, -1, 1, 0].map(feather),
   helm: [
-    {
-      points: [
+    melt(
+      [
         -30, 2, -52, -22, -54, -58, -34, -90, 4, -102, 40, -90, 58, -58, 56,
         -22, 38, 2, 4, 8,
       ],
-      colors: HOOD,
-      cut: (x, y) => (y < -76 ? 0 : x < -14 ? 1 : 2),
-    },
-    {
-      points: [-8, -62, 24, -70, 50, -62, 53, -36, 44, -14, 8, -12, -10, -34],
-      colors: [NIGHT],
-      light: 0.5,
-    },
-    {
-      points: [-4, -28, 24, -25, 50, -30, 43, -12, 24, -6, 6, -10],
-      colors: [SKIN],
-      outer: 3.5,
-    },
-    line([16, -17, 28, -14, 41, -20, 29, -11]),
+      [
+        [10, -98, SKY, 1.15],
+        [-22, -78, BLUE, 1.05],
+        [-46, -48, SHEEN, 1],
+        [-30, -28, BLUE, 1],
+        [-26, -2, VIOLET, 0.95],
+        [10, 4, INK, 0.9],
+        [44, -84, VIOLET, 1.05],
+      ],
+      {
+        seams: [
+          {
+            points: [30, -104, -6, -84, -28, -48, -20, -14, -6, 12],
+            widths: [1, 3.4, 3.4, 1.4],
+          },
+        ],
+        milk: 0.12,
+      },
+    ),
+    // The white that magpies wear, around the dark.
+    melt(
+      [
+        -16, -38, -8, -62, 16, -78, 42, -74, 58, -56, 58, -30, 47, -4, 47, -4,
+        26, -8, 0, -14,
+      ],
+      [
+        [4, -72, "#ffffff", 1.8],
+        [-12, -36, "#cfe4ff", 1.5],
+        [40, -8, "#b8d4ff", 1.4],
+        [56, -50, MOON, 1.7],
+      ],
+      { outer: 4, milk: 0.4 },
+    ),
+    dark(
+      [
+        -9, -38, -2, -58, 18, -70, 40, -67, 53, -52, 53, -32, 46, -11, 46, -11,
+        24, -15, 2, -19,
+      ],
+      { outer: 3 },
+    ),
   ],
   // The tip of the hood.
   hat: [
-    {
-      points: [
-        26, 6, 16, -16, -8, -28, -44, -24, -60, -12, -40, -12, -26, -2, -28, 8,
+    melt(
+      [
+        26, 6, 16, -16, -8, -28, -44, -24, -62, -10, -62, -10, -40, -12, -26,
+        -2, -28, 8,
       ],
-      colors: HOOD,
-      cut: (x) => (x < -18 ? 0 : 1),
-    },
+      [
+        [16, 0, SKY, 1.1],
+        [-8, -18, BLUE, 1.1],
+        [-30, -18, SHEEN, 1.1],
+        [-58, -12, MOON, 1.3],
+      ],
+      {
+        seams: [
+          {
+            points: [22, 10, 2, -8, -22, -17, -52, -14],
+            widths: [3, 2.4, 0.5],
+          },
+        ],
+        way: [-1, 0],
+      },
+    ),
   ],
-  eyes: eyesOf({ apart: 13, across: 9.5, down: 9.5, shut: WHITE }),
+  eyes: {
+    calm: face("calm"),
+    tired: face("tired"),
+    fierce: face("fierce"),
+    hurt: face("hurt"),
+  },
   // Four thin points of light.
   gleam: [
     {
@@ -374,36 +507,75 @@ export const magpie: HeroGlass = {
     },
   ],
   body: [
-    {
-      points: [-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14],
-      colors: [TUNIC],
-      cut: (x) => (x < 0 ? 0 : 1),
-    },
-    {
-      points: [-31, -24, 31, -24, 31, -13, -31, -13],
-      colors: [GOLD],
-      isSharp: true,
-      outer: 4,
-    },
-  ],
-  nearArm: armOf("#5abc64", GLOVE, 0.85),
-  farArm: armOf("#2f7d44", GLOVE, 0.85),
-  nearLeg: legOf("#a06438", "#3a4f86"),
-  farLeg: legOf("#7a4a2a", "#2c3c68"),
-  cape: [
-    {
-      points: [
-        0, -11, 24, -16, 52, -13, 80, -22, 106, -20, 92, -4, 108, 14, 78, 14,
-        50, 15, 24, 12, 0, 11,
+    melt(
+      [-26, -60, 26, -60, 31, -14, 26, 6, 0, 10, -26, 6, -31, -14],
+      [
+        [-20, -50, INK],
+        [14, -46, BLUE],
+        [22, -4, SHEEN, 1.05],
+        [-18, 0, VIOLET],
       ],
-      colors: RED,
-      isSharp: true,
-      cut: (x, y) => Math.floor((x + y * 0.3) / 36),
-    },
+      {
+        seams: [{ points: [-10, -64, 6, -30, -8, 14], widths: [1, 3, 1] }],
+      },
+    ),
+    wisp(
+      [-33, -22, -14, -13, 10, -12, 33, -21],
+      7,
+      [
+        [-28, -18, "#d8952a"],
+        [4, -13, "#fff0b0", 1.35],
+        [28, -18, GOLD],
+      ],
+      { outer: 4, way: [1, 0] },
+    ),
+  ],
+  nearArm: arm(BLUE, SHEEN),
+  farArm: arm(INK, BLUE),
+  nearLeg: leg(1),
+  farLeg: leg(0.7),
+  // The long tail of the bird, that shines green and violet.
+  cape: [
+    melt(
+      [
+        0, -8, 30, -17, 70, -20, 104, -14, 124, -4, 124, -4, 100, 0, 70, -3, 30,
+        -2, 0, 0,
+      ],
+      [
+        [8, -6, INK],
+        [40, -12, SHEEN, 1.1],
+        [76, -12, VIOLET, 1.1],
+        [112, -8, SKY, 1.3],
+      ],
+      {
+        seams: [
+          { points: [0, -4, 40, -9, 80, -11, 118, -5], widths: [2, 2, 0.6] },
+        ],
+        way: [1, 0],
+        fades: [104, 0, 126, 0],
+      },
+    ),
+    melt(
+      [
+        0, 8, 30, 14, 60, 18, 92, 16, 112, 6, 112, 6, 92, 0, 60, -2, 30, -3, 0,
+        0,
+      ],
+      [
+        [8, 6, BLUE],
+        [36, 8, VIOLET, 1.05],
+        [66, 10, SHEEN, 1.1],
+        [100, 8, MOON, 1.35],
+      ],
+      {
+        seams: [{ points: [0, 4, 36, 6, 72, 9, 106, 7], widths: [2, 2, 0.6] }],
+        way: [1, 0],
+        fades: [92, 0, 114, 0],
+      },
+    ),
   ],
   weapon: knife,
   farWeapon: knife,
   weaponLength: 112,
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
-  ownColors: [HOOD[0], WHITE, RED[0], TUNIC],
+  ownColors: [BLUE, MOON, SHEEN, VIOLET],
 }

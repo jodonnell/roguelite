@@ -23,6 +23,8 @@ import { createSketch } from "./sketch"
 type Textures = Readonly<{
   normal: Texture
   flash: Texture
+  /** Light that runs through it, one part of a wave in each. */
+  runs: readonly Texture[]
   left: number
   top: number
 }>
@@ -31,7 +33,8 @@ type Textures = Readonly<{
 let renderer: Renderer | null = null
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
-  const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
+  const { width, height, left, top, normal, flash, runs } =
+    yield* paintGlass(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
   const orig = new Rectangle(
     0,
@@ -39,22 +42,26 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
     width / GLASS_RESOLUTION,
     height / GLASS_RESOLUTION,
   )
-  const textures: Texture[] = []
-  for (const resource of [pixels.normal, pixels.flash]) {
+  const makeTexture = (resource: Uint8Array<ArrayBuffer>, part = 1) => {
     const source = new BufferImageSource({
       resource,
-      width,
-      height,
+      width: width * part,
+      height: height * part,
       format: "rgba8unorm",
       alphaMode: "premultiplied-alpha",
       autoGenerateMipmaps: true,
     })
     renderer?.texture.initSource(source)
-    textures.push(new Texture({ source, orig }))
+    return new Texture({ source, orig })
+  }
+  const textures = { normal: makeTexture(normal), flash: makeTexture(flash) }
+  yield
+  const light: Texture[] = []
+  for (const run of runs ?? []) {
+    light.push(makeTexture(run, 0.5))
     yield
   }
-  const [normal, flash] = textures
-  return { normal, flash, left, top }
+  return { ...textures, runs: light, left, top }
 }
 
 /** Every picture is painted once, however many times it is shown. */
@@ -81,6 +88,8 @@ export type Part = Readonly<{
   view: Container
   /** Shows it in its own colors, or glaring. */
   flash: (isFlashing: boolean) => void
+  /** Lets light run through flowing glass: once along it for each turn. */
+  run: (turn: number) => void
 }>
 
 /** Its glass is shown by itself as soon as it is painted. */
@@ -89,6 +98,7 @@ const createGlassView = (
   show: (textures: Textures) => Sprite | MeshRope | null,
 ): Part => {
   const view = new Container()
+  let lights: Sprite[] = []
   let isGlaring = false
   let turnTo: Part["flash"] = () => {}
   preloader.want(glass, (textures) => {
@@ -100,6 +110,13 @@ const createGlassView = (
     }
     turnTo(isGlaring)
     view.addChildAt(picture, 0)
+    if (!(picture instanceof Sprite)) return
+    // They have no alpha of their own, so they only add to what is there.
+    lights = textures.runs.map(
+      (texture) => new Sprite({ texture, x: picture.x, y: picture.y }),
+    )
+    if (lights.length > 0)
+      view.addChildAt(new Container({ children: lights }), 1)
   })
   return {
     view,
@@ -107,6 +124,12 @@ const createGlassView = (
       if (isGlaring === isFlashing) return
       isGlaring = isFlashing
       turnTo(isFlashing)
+    },
+    run(turn) {
+      lights.forEach((light, i) => {
+        const at = turn - (i / lights.length) * Math.PI * 2
+        light.alpha = isGlaring ? 0 : 0.5 + 0.5 * Math.cos(at)
+      })
     },
   }
 }

@@ -134,6 +134,7 @@ const tintOf = (light: number) => {
 const createNothing = () => ({
   view: new Container(),
   flash: () => {},
+  run: () => {},
   length: 0,
 })
 const partOf = (glass: Glass | undefined): Part =>
@@ -290,6 +291,10 @@ const joinParts = (glass: HeroGlass) => {
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
+    /** Light goes through all of it, from the feet up. */
+    run(turn: number) {
+      parts.forEach((part, i) => part.run(turn - i * 0.5))
+    },
     /** What is seen of the weapons, or all of them. */
     clip(by: Container | null) {
       weapon.view.mask = by
@@ -441,6 +446,8 @@ const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
+/** How far light runs through its glass in a step: 6.3 is a whole wave. */
+const RUNNING_LIGHT = 0.075
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -735,6 +742,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       )
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
+      parts.run((time + alpha) * RUNNING_LIGHT)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
       streaks.draw(isStill ? 1 : alpha)
