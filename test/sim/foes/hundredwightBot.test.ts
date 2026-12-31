@@ -11,7 +11,7 @@ import { atHim } from "./weighing"
 const NAMES = Object.keys(heroes) as HeroName[]
 /** These win in their first fights, and the others somewhat later. */
 const BEGINS_AT: Partial<Record<HeroName, number>> = {
-  angler: 6,
+  angler: 12,
   foxglove: 3,
   warhorse: 3,
 }

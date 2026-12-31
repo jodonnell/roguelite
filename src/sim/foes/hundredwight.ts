@@ -195,7 +195,7 @@ export const hundredwight: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 100,
-  touch: 45,
+  touch: 38,
   gold: 240,
   isBoss: true,
   flies: true,
