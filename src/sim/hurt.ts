@@ -193,7 +193,11 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   colorRoom(room)
   room.foes = room.foes.filter((other) => other !== foe)
   if (!foe.isCopy) {
+    const { health } = run.hero
     feed(run, run.stats.healthPerFoe)
+    if (run.hero.health > health) {
+      show(run, "honeyThimble", "feeds", middleOf(run.hero))
+    }
   }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
