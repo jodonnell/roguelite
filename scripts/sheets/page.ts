@@ -30,9 +30,12 @@ const drawTiles = async (
   number: number,
   count: number,
 ): Promise<readonly Sent[]> => {
+  // "part3" has all rooms drawn as they are in that part of the castle.
+  const [part] = names.flatMap((name) => /^part(\d)$/.exec(name)?.[1] ?? [])
+  const words = names.filter((name) => !/^part\d$/.test(name))
   const wanted = {
     isWanted: (name: string) =>
-      names.length === 0 || names.some((part) => name.includes(part)),
+      words.length === 0 || words.some((word) => name.includes(word)),
     isMine: (order: number) => order % count === number,
   }
   if (what in layers) {
@@ -41,7 +44,7 @@ const drawTiles = async (
     return paper.sent
   }
   const papers = papersFor(what === "rooms")
-  await layRooms(stage, papers, wanted)
+  await layRooms(stage, papers, wanted, part ? Number(part) : undefined)
   return [...(papers.rooms?.sent ?? []), ...papers.play.sent]
 }
 Object.assign(globalThis, { drawTiles, laySheets })
