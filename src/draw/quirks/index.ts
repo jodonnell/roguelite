@@ -1,10 +1,14 @@
 import type { QuirkName } from "@/src/sim/quirks"
+import { clockwork } from "./clockwork"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
+import { hatLover } from "./hatLover"
+import { hearsWaltz } from "./hearsWaltz"
 import { jarTalker } from "./jarTalker"
 import { lateShadow } from "./lateShadow"
 import type { QuirkLook } from "./look"
+import { magnetic } from "./magnetic"
 import { mightySneeze } from "./mightySneeze"
 import { onStage } from "./onStage"
 import { ownCloud } from "./ownCloud"
@@ -19,6 +23,10 @@ export const quirkLooks: Partial<Record<QuirkName, QuirkLook>> = {
   mightySneeze,
   goodNapper,
   wellMannered,
+  magnetic,
   greatAunt,
+  hatLover,
+  hearsWaltz,
+  clockwork,
   jarTalker,
 }

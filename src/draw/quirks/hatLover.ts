@@ -1,0 +1,315 @@
+import { Container } from "pixi.js"
+import type { FoeName } from "@/src/sim/foes"
+import { CELL, cellAt } from "@/src/sim/grid"
+import { HAT_HEIGHT } from "@/src/sim/quirks/hatLover"
+import { foeGlasses } from "../foes/index"
+import { disc } from "../foes/pieces"
+import type { Glass, Shape } from "../glass/paintPart"
+import { createPart, preloadGlass } from "../glass/part"
+import { createSpring } from "../spring"
+import type { QuirkLook } from "./look"
+
+/*
+ * Each foe leaves a hat of its own. All sit with their brim at 0, 0, and are
+ * about as wide as the box in which the rules let them be hit.
+ */
+
+const brim = (color: string, wide = 27): Shape => ({
+  points: [-wide, 3, -wide + 3, -4, wide - 3, -4, wide, 3, 0, 6],
+  colors: [color],
+  light: 1.1,
+  outer: 4,
+})
+const half = (x: number) => (x < 0 ? 0 : 1)
+
+type Colors = readonly string[]
+const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
+  /** A nightcap that a book was put away in. */
+  biter: ([a, b, , gold]) => [
+    {
+      points: [
+        -20, 0, -17, -16, -4, -27, 14, -28, 30, -16, 27, -11, 17, -13, 20, 0,
+      ],
+      colors: [a, b],
+      outer: 4,
+      light: 1.1,
+      cut: (x) => Math.floor(x / 11) + 4,
+    },
+    brim(b, 24),
+    disc(30, -11, 5.5, 5.5, gold, { outer: 3, light: 1.3 }),
+  ],
+  /** The top of a tower. */
+  buttress: ([a, , , , b]) => [
+    {
+      points: [
+        -22, 2, -22, -26, -12, -26, -12, -18, -5, -18, -5, -26, 5, -26, 5, -18,
+        12, -18, 12, -26, 22, -26, 22, 2,
+      ],
+      colors: [a, b],
+      isSharp: true,
+      outer: 4,
+      light: 1.1,
+      cut: (x, y) => half(x) + (y < -10 ? 0 : 1),
+    },
+  ],
+  /** A candlestick, still warm. */
+  candleback: ([a, wax, gold, , flame]) => [
+    brim(gold, 24),
+    {
+      points: [-9, -3, -9, -22, 9, -24, 9, -3],
+      colors: [wax],
+      outer: 4,
+      light: 1.15,
+    },
+    {
+      points: [0, -42, 6, -31, 2, -24, -4, -25, -6, -32],
+      colors: [flame ?? a],
+      outer: 2,
+      light: 1.6,
+    },
+  ],
+  dingle: ([a, , b, gold]) => [
+    {
+      points: [
+        -20, 0, -26, -20, -34, -15, -26, -30, -10, -22, 0, -36, 10, -22, 26,
+        -30, 34, -15, 26, -20, 20, 0,
+      ],
+      colors: [a, b],
+      outer: 4,
+      light: 1.1,
+      cut: (x) => Math.floor((x + 36) / 18),
+    },
+    brim(b, 23),
+    disc(-34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
+    disc(34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
+  ],
+  /** A page, folded twice. */
+  leaflet: ([a, b, white]) => [
+    {
+      points: [-27, 3, 0, -33, 27, 3],
+      colors: [a, white],
+      isSharp: true,
+      outer: 4,
+      light: 1.15,
+      cut: half,
+    },
+    {
+      points: [-27, 4, -23, -7, 23, -7, 27, 4],
+      colors: [b],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+  ],
+  moonbob: ([a, sky, moon]) => [
+    {
+      points: [-19, 0, -14, -20, 2, -44, 13, -20, 19, 0],
+      colors: [sky, a],
+      outer: 4,
+      light: 1,
+      cut: (_, y) => Math.floor(-y / 15),
+    },
+    brim(a, 25),
+    disc(1, -17, 6.5, 6.5, moon, { outer: 3, light: 1.4 }),
+  ],
+  /** A mortarboard: it has read a lot. */
+  omnibus: ([a, b, c]) => [
+    {
+      points: [-16, 3, -16, -14, 16, -14, 16, 3],
+      colors: [a],
+      outer: 4,
+      light: 1,
+    },
+    {
+      points: [-31, -15, 0, -25, 31, -15, 0, -6],
+      colors: [b, a],
+      isSharp: true,
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    {
+      points: [22, -16, 26, -16, 28, 1, 21, 1],
+      colors: [c],
+      outer: 2.5,
+      light: 1.3,
+    },
+  ],
+  overdue: ([a, , b, paper]) => [
+    {
+      points: [-17, 0, -19, -33, 19, -33, 17, 0],
+      colors: [a, b],
+      outer: 4,
+      light: 1,
+      cut: half,
+    },
+    {
+      points: [-18, -4, -18, -12, 18, -12, 18, -4],
+      colors: [paper],
+      isSharp: true,
+      outer: 3,
+      light: 1.2,
+    },
+    brim(a, 28),
+  ],
+  puddlewick: ([a, b, flame]) => [
+    {
+      points: [-21, 0, -19, -15, -8, -25, 8, -25, 19, -15, 21, 0],
+      colors: [a, b],
+      outer: 4,
+      light: 1.1,
+      cut: (x) => Math.floor((x + 21) / 14),
+    },
+    {
+      points: [0, -37, 5, -29, 0, -23, -5, -29],
+      colors: [flame],
+      outer: 2.5,
+      light: 1.5,
+    },
+    brim(b, 26),
+  ],
+  /** An ink pot, turned over. */
+  sloshpot: ([a, b, c]) => [
+    {
+      points: [-18, 0, -18, -21, -9, -27, 9, -27, 18, -21, 18, 0],
+      colors: [b, a],
+      outer: 4,
+      light: 1.05,
+      cut: (_, y) => (y < -13 ? 0 : 1),
+    },
+    brim(a, 26),
+    {
+      points: [6, -20, 24, -47, 26, -28, 13, -17],
+      colors: [c],
+      outer: 3,
+      light: 1.2,
+    },
+  ],
+  /** What is left of a crown. */
+  tollcrab: ([a, gold]) => [
+    {
+      points: [-24, 3, -28, -26, -13, -14, 0, -34, 13, -14, 28, -26, 24, 3],
+      colors: [gold, a],
+      isSharp: true,
+      outer: 4,
+      light: 1.3,
+      cut: (x) => Math.floor((x + 28) / 14),
+    },
+    disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
+  ],
+}
+const hatGlass = Object.fromEntries(
+  (Object.keys(SHAPES) as FoeName[]).map((name) => [
+    name,
+    SHAPES[name](foeGlasses[name].splinters),
+  ]),
+) as Record<FoeName, Glass>
+
+const LEAST_APART = 6
+const LANDS_STEPS = 16
+const FLIES_STEPS = 80
+
+type Worn = { name: FoeName; view: Container; age: number }
+type Lost = {
+  view: Container
+  vx: number
+  vy: number
+  spin: number
+  age: number
+}
+
+export const hatLover: QuirkLook = ({ burst }) => {
+  preloadGlass(Object.values(hatGlass))
+  const tower = new Container()
+  const flying = new Container()
+  const before = new Container({ children: [tower, flying] })
+  let worn: Worn[] = []
+  let lost: Lost[] = []
+  let losses = 0
+  const sway = createSpring(0, { stiffness: 0.09, damping: 0.86 })
+
+  return {
+    before,
+    step({ odd, hero, events, freeze }) {
+      const names = odd.hats?.worn ?? []
+      // What it wears is told by the rules: the rest falls off here.
+      while (worn.length > names.length) {
+        const top = worn.pop()
+        if (!top) break
+        const { x, y } = before.toLocal({ x: 0, y: 0 }, top.view)
+        flying.addChild(top.view)
+        top.view.position.set(x, y)
+        losses += 1
+        lost.push({
+          view: top.view,
+          vx: ((losses * 5) % 11) - 5 - hero.facing * 2,
+          vy: -9 - (losses % 3) * 2,
+          spin: (losses % 2 ? 1 : -1) * 0.14,
+          age: 0,
+        })
+      }
+      for (const name of names.slice(worn.length)) {
+        const { view } = createPart(hatGlass[name])
+        tower.addChild(view)
+        worn.push({ name, view, age: 0 })
+      }
+      for (const { type } of events) {
+        if (type === "hatOn") sway.kick(0.06)
+        if (type === "land") sway.kick(0.08)
+        if (type === "hatsOff") sway.kick(-0.14)
+      }
+      if (freeze > 0) return
+      sway.step(hero.vx * -0.009)
+      for (const one of worn) {
+        one.age += 1
+        if (one.age === LANDS_STEPS - 4) {
+          const at = before.toLocal({ x: 0, y: 0 }, one.view)
+          burst(at, {
+            count: 6,
+            colors: foeGlasses[one.name].splinters,
+            speed: 4,
+            size: 7,
+          })
+        }
+      }
+      for (const one of lost) {
+        one.age += 1
+        one.vy = Math.min(5, one.vy + 0.5)
+        one.view.x += one.vx
+        one.view.y += one.vy
+        one.view.rotation += one.spin
+        one.view.alpha = Math.min(1, (FLIES_STEPS - one.age) / 20)
+        if (one.age >= FLIES_STEPS) one.view.destroy()
+      }
+      lost = lost.filter(({ age }) => age < FLIES_STEPS)
+    },
+    draw({ rooms, at, hero, ending }, alpha, { crown }) {
+      tower.visible = ending !== "fallen" || worn.length > 0
+      tower.position.set(crown.x, crown.y + 9)
+      tower.rotation = crown.turn
+      tower.scale.x = hero.facing
+      // Under a low ceiling they are pressed together.
+      const { grid } = rooms[at]
+      const column = Math.floor(crown.x / CELL)
+      let row = Math.floor(crown.y / CELL)
+      while (row >= 0 && cellAt(grid, column, row) === "empty") row -= 1
+      const room = crown.y - (row + 1) * CELL - 30
+      const apart = Math.max(
+        LEAST_APART,
+        Math.min(HAT_HEIGHT, room / Math.max(1, worn.length)),
+      )
+      const bend = Math.max(-0.05, Math.min(0.05, sway.now()))
+      let x = 0
+      let y = 0
+      worn.forEach(({ view, age }, i) => {
+        const falls = Math.max(0, 1 - (age + alpha) / LANDS_STEPS)
+        view.position.set(x, y - falls * falls * 150)
+        view.rotation =
+          bend * i * hero.facing + (i % 2 ? 0.07 : -0.07) + falls * 4
+        view.scale.set(1.05)
+        x += bend * i * hero.facing * apart * 0.6 + (i % 2 ? 1.5 : -1.5)
+        y -= apart
+      })
+    },
+  }
+}

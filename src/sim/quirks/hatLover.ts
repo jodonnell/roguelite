@@ -16,11 +16,11 @@ export type Hats = {
   rest: number
 }
 
-const MOST_HATS = 10
+const MOST_HATS = 8
 /** Each makes a foe worth so much more. */
-const GOLD_EACH = 0.07
+const GOLD_EACH = 0.09
 const HAT_WIDTH = 46
-const HAT_HEIGHT = 17
+export const HAT_HEIGHT = 21
 /** Where the head ends, over what can be hurt. */
 const HEAD_OVER = 32
 const REST_STEPS = 30
