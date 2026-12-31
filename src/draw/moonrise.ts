@@ -16,18 +16,24 @@ import { ounce } from "./ounces"
 import { STAGE_WIDTH } from "./stage"
 
 /** So long he flies up to his hook, and so long he takes to come down on it. */
-const UP_STEPS = 40
-const DOWN_STEPS = 150
+const UP_STEPS = 26
+const DOWN_STEPS = 66
 /** From his feet to where he is held. */
 const TALL = 196
 /** Where his feet are as he gets hold of it, and in the end. */
 const HIGH = 370
 const LOW = 700
-const FROM_SILL = { x: STAGE_WIDTH / 2, y: 822 }
-const RISES_BY = 250
+/** Where the window stands in the weighhouse, and how much larger it is there. */
+const GROWS = 1.032
+const FROM_SILL = { x: STAGE_WIDTH / 2, y: 916 }
+const MOON = {
+  x: FROM_SILL.x + SUNKEN.x * GROWS,
+  y: FROM_SILL.y + SUNKEN.y * GROWS,
+}
+const RISES_BY = 318
 const CROWD = [-84, -30, 28, 84]
 
-const SIZE = SUNKEN.size
+const SIZE = SUNKEN.size * GROWS
 /** It wakes up. */
 const moon: Glass = [
   {
@@ -55,6 +61,23 @@ const moon: Glass = [
   },
 ]
 
+/** What it has slept in, and leaves behind. From the middle of its foot. */
+const PUFFS = [
+  [-104, -30, 44],
+  [104, -32, 46],
+  [-46, -74, 58],
+  [48, -78, 60],
+  [0, -34, 74],
+] as const
+const cloud: Glass = PUFFS.map(([x, y, size], i) => ({
+  points: ring(x, y, size, size * 0.86).slice(0, 24),
+  colors: i % 2 ? ["#b9a6ee"] : ["#a99ae6"],
+  light: 0.85,
+  inner: 4,
+  outer: 6,
+  painted: { deep: "#6a56b8", high: "#efe6ff", round: 18 },
+}))
+
 type MoonriseView = Readonly<{
   /** Behind the scales. */
   back: Container
@@ -72,13 +95,14 @@ const clamp = (part: number) => Math.max(0, Math.min(1, part))
  * goes up. The little ones have his pan to themselves.
  */
 export const createMoonriseView = (): MoonriseView => {
-  preloadGlass([moon, ounce("wide")])
+  preloadGlass([moon, cloud, ounce("wide")])
   const back = new Container()
   const view = new Container()
   let scene: {
     figure: FoeFigure
     foe: Foe
     disc: Container
+    heaven: Container
     line: Graphics
     crowd: Container[]
     from: { x: number; y: number }
@@ -101,14 +125,26 @@ export const createMoonriseView = (): MoonriseView => {
     const figure = createFoeFigure(hundredwight, 1)
     const disc = createPart(moon).view
     const sky = new Graphics()
-      .rect(0, 0, STAGE_WIDTH, FROM_SILL.y + HORIZON + 4)
+      .rect(0, 0, STAGE_WIDTH, FROM_SILL.y + HORIZON * GROWS)
       .fill("#ffffff")
+    const bed = createPart(cloud).view
+    bed.scale.set(0.94)
+    bed.position.set(MOON.x, FROM_SILL.y + HORIZON * GROWS)
     disc.mask = sky
-    back.addChild(sky, disc)
+    const heaven = new Container({ children: [sky, disc, bed] })
+    back.addChild(heaven)
     const line = new Graphics()
     const crowd = CROWD.map(() => createPart(ounce("wide")).view)
     view.addChild(line, figure.view, ...crowd)
-    scene = { figure, foe, disc, line, crowd, from: { x, y } }
+    scene = {
+      figure,
+      foe,
+      disc,
+      heaven,
+      line,
+      crowd,
+      from: { x, y },
+    }
   }
 
   /** Where his feet are after so many steps. */
@@ -139,16 +175,13 @@ export const createMoonriseView = (): MoonriseView => {
     },
     draw(run, alpha) {
       if (!scene) return
-      const { figure, foe, disc, line, crowd, from } = scene
+      const { figure, foe, disc, heaven, line, crowd, from } = scene
       const now = age + alpha
       figure.draw(foe, alpha)
       const { x, y } = placeAt(now, from)
       const part = easeInOut(clamp((now - UP_STEPS) / DOWN_STEPS))
-      disc.position.set(
-        FROM_SILL.x + SUNKEN.x,
-        FROM_SILL.y + SUNKEN.y - part * RISES_BY,
-      )
-      disc.alpha = clamp((now - UP_STEPS) / 14)
+      disc.position.set(MOON.x, MOON.y - part * RISES_BY)
+      heaven.alpha = clamp((now - UP_STEPS) / 12)
       line.clear()
       // The hook comes to meet him, and takes him.
       const held = now < UP_STEPS ? HIGH - TALL : y - TALL
@@ -164,7 +197,7 @@ export const createMoonriseView = (): MoonriseView => {
         if (!scales) return
         const side = sideOf(from.x)
         // From wherever they were, they hop over into his place.
-        const own = clamp((now - 50 - i * 11) / 26)
+        const own = clamp((now - 18 - i * 8) / 22)
         const there = STAGE_WIDTH / 2 + side * 270 + CROWD[i]
         const start = STAGE_WIDTH / 2 + flip(side) * 270 + CROWD[i]
         const joy = own === 1 ? Math.abs(Math.sin(now / 7 + i)) * 16 : 0
