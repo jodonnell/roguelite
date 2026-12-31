@@ -104,6 +104,38 @@ describe("in a room that is larger than the screen", () => {
   })
 })
 
+/** Two screens high, with a floor far below the hero and one next to it. */
+const TOWER = [
+  "#".repeat(32),
+  ...Array<string>(16).fill(`#${".".repeat(30)}#`),
+  `#...${"-".repeat(24)}...#`,
+  `#${".".repeat(30)}#`,
+  `#${".".repeat(30)}#`,
+  `#${".".repeat(26)}---.#`,
+  `#${".".repeat(30)}#`,
+  `#${".".repeat(26)}---.#`,
+  `#${".".repeat(30)}#`,
+  `#...@.....c${".".repeat(20)}#`,
+  "#".repeat(32),
+  ...Array<string>(10).fill("#".repeat(32)),
+].join("\n")
+
+describe("in a room that is higher than the screen", () => {
+  it("no wave arrives below the edge of the picture", () => {
+    for (let seed = 1; seed < 9; seed += 1) {
+      const run = runIn(TOWER, { seed })
+      const { hero } = run
+      const room = run.rooms[run.at]
+      room.siege = shutWith(run, ["puddlewick", "candleback", "puddlewick"])
+      room.foes = []
+      Object.assign(hero, { x: 8 * CELL, y: 17 * CELL, safeSteps: 1e6 })
+      playUntil(run, () => room.foes.length > 0)
+      for (const { y } of room.foes)
+        expect(y - hero.y).toBeLessThan((SCREEN_ROWS / 3) * CELL)
+    }
+  })
+})
+
 const shutWith = (run: Run, wave: FoeName[]): Siege => ({
   state: "shut",
   gates: [],

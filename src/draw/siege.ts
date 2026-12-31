@@ -1,5 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { Box } from "@/src/sim/body"
+import { rooms } from "@/src/sim/rooms"
+import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
@@ -103,6 +105,9 @@ const sign: Glass = [
 
 const ORDER = ["first", "second", "third"]
 const BANNER_Y = 196
+/** The name of a room is up there for so long, and this is under it. */
+const NAMED_STEPS = 200
+const UNDER_NAME_Y = 405
 const BANNER_STEPS = 120
 const FADE_STEPS = 18
 
@@ -167,10 +172,14 @@ export const createSiegeView = (): SiegeView => {
   let down = 0
   let sinceShut = 1000
   let sinceLine = 1000
+  let sinceEnter = 0
   let time = 0
+
+  let hasName = false
 
   const say = (what: string) => {
     line.text = what
+    line.y = hasName && sinceEnter < NAMED_STEPS ? UNDER_NAME_Y : BANNER_Y
     sinceLine = 0
   }
   const enter = (run: Run) => {
@@ -181,6 +190,9 @@ export const createSiegeView = (): SiegeView => {
     if (gates.length > 0) doorways.addChild(...gates.map(({ view }) => view))
     down = siege?.state === "shut" ? 1 : 0
     sinceLine = 1000
+    sinceEnter = 0
+    const { name }: RoomTemplate = rooms[run.castle.rooms[run.at].template]
+    hasName = !!name
   }
 
   return {
@@ -190,6 +202,7 @@ export const createSiegeView = (): SiegeView => {
       if (shown?.run !== run || shown.at !== run.at) enter(run)
       time += 1
       sinceLine += 1
+      sinceEnter += 1
       sinceShut += 1
       const out = Math.min(
         1,
