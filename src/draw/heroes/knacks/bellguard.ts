@@ -62,6 +62,8 @@ const standing: Glass = [
 ]
 
 const SPARKS = 3
+/** A bell that slides this fast scrapes. */
+const SCRAPES_FROM = 6
 /** Each foe that is stunned has as many, up to so many foes. */
 const MOST_STUNNED = 8
 /** A blow stops a foe for so long as well. That is no daze. */
@@ -248,6 +250,19 @@ export const bellguard: KnackLook = {
         }
         const { x, y, vx } = run.hero
         const isDown = knack.bell === "down"
+        // Its rim strikes sparks from the floor.
+        if (isDown && run.hero.isGrounded && Math.abs(vx) > SCRAPES_FROM) {
+          const from = { x: x + Math.sign(vx) * 30, y: y - 5 }
+          shards.burst(from, {
+            count: time % 2 ? 2 : 1,
+            colors: GOLD,
+            vx: -vx * 0.35,
+            vy: -3.5,
+            speed: 3,
+            size: 7,
+            life: 15,
+          })
+        }
         const target = { x, y: y - TOLLS_ABOVE + (isDown ? 34 : 0) }
         hung = hang ?? target
         hang = {
