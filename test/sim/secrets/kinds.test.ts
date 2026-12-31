@@ -9,7 +9,7 @@ import { SHUTTERS } from "@/src/sim/furniture/shyShutters"
 import { wayOfKey } from "@/src/sim/secrets/key"
 import { partsOf, pieceIn, type Laid } from "@/src/sim/secrets/secret"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "../play"
+import { newRun, play, playUntil } from "../play"
 import { castleWith, goTo, keepsakeOf, partOf, standAt, told } from "./hide"
 
 const isSolved = (laid: Laid) => () => laid.isSolved
@@ -404,6 +404,26 @@ describe("a polite knight", () => {
     expect(knight.turn).toBeGreaterThan(0)
     expect(laid.isSolved).toBe(false)
     playUntil(run, isSolved(laid), { down: true })
+  })
+
+  it("doesn't bow while more foes are to come", () => {
+    const run = newRun()
+    for (let seed = 1; !run.rooms[run.at].siege; seed += 1) {
+      const { run: other, laid } = castleWith("politeKnight", seed)
+      const { siege } = other.rooms[laid.room]
+      goTo(other, laid.room)
+      if (!siege?.waves.length) continue
+      other.rooms[laid.room].siege = siege
+      Object.assign(run, other)
+    }
+    const knight = run.rooms[run.at].pieces.find(
+      ({ kind }) => kind === "politeKnight",
+    )
+    if (!knight) throw new Error("There is no knight")
+    standBefore(run, knight, 2 * CELL)
+    play(run, {}, 20)
+    expect(run.rooms[run.at].foes).toEqual([])
+    expect(knight.turn).toBe(0)
   })
 
   it("takes the bow of a well-mannered heir for its own", () => {

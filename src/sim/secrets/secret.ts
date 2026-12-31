@@ -3,7 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { createPiece, type Piece, setState } from "@/src/sim/furniture/piece"
 import type { Keeper } from "@/src/sim/random"
-import { nextIdIn } from "@/src/sim/room"
+import { isWon, nextIdIn } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import type { SecretName } from "./names"
 
@@ -140,7 +140,7 @@ export const solve = (run: Run, laid: Laid) => {
 }
 
 /** Whether nothing keeps the hero from thinking about something else. */
-export const isPeaceful = ({ rooms, at }: Run) => rooms[at].foes.length === 0
+export const isPeaceful = ({ rooms, at }: Run) => isWon(rooms[at])
 
 /** What of a piece is this far around the middle of its foot. */
 export const boxAround = (
