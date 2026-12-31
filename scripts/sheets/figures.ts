@@ -22,6 +22,7 @@ import { stepRun } from "@/src/sim/run"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { makeHalosAhead } from "@/src/draw/glass/halo"
+import { paintStreaks } from "@/src/draw/glass/streaks"
 import { paintAll, type Wanted } from "./glass"
 import { type Paper, shoot } from "./paper"
 import { emptyHall, HALL_FLOOR } from "./runs"
@@ -133,6 +134,7 @@ export const layHeroes = async (
         run.weapon = weapon
         run.stats = statsOf(run.heir, {}, weapon)
         const glass = glassOf(run)
+        paintStreaks()
         await paintAll(stage, picturesOfHero(glass))
         const figure = createFigure(glass)
         for (const [input, steps] of presses) {
