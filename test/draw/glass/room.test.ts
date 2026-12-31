@@ -4,30 +4,38 @@ import { MOST_PANES } from "@/src/draw/glass/sheet"
 import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { CELL, type Cell } from "@/src/sim/grid"
 import { type RoomName, rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture, SIDES } from "@/src/sim/rooms/template"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
-const planFor = (picture: string, i = 0): RoomPlan => ({
-  grid: gridWith(readPicture(picture), SIDES),
-  seed: i * 37 + 5,
-  window: names[i % names.length],
-})
+/** What each screen of a room is painted from. */
+const plansFor = (picture: string, i = 0): RoomPlan[] => {
+  const plan = readPicture(picture)
+  return plan.screens.map((screen) => ({
+    grid: gridWith(plan, plan.doors),
+    screen,
+    doors: [],
+    seed: i * 37 + 5,
+    window: names[i % names.length],
+  }))
+}
 
 describe.concurrent("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
     (name, room, i) => {
-      const { sheet } = cutRoom({
-        ...planFor((room as { picture: string }).picture, i as number),
-        name: name as RoomName,
-      })
-      const { ids, list } = sheet.cutPanes(1)
-      expect(ids.every((id) => id > 0)).toBe(true)
-      expect(list.length).toBeLessThan(MOST_PANES)
+      const { picture } = room as { picture: string }
+      for (const plan of plansFor(picture, i as number)) {
+        const { ids, list } = cutRoom({
+          ...plan,
+          name: name as RoomName,
+        }).sheet.cutPanes(1)
+        expect(ids.every((id) => id > 0)).toBe(true)
+        expect(list.length).toBeLessThan(MOST_PANES)
+      }
     },
   )
 
-  const plan = planFor(rooms.spikeWell.picture)
+  const [plan] = plansFor(rooms.spikeWell.picture)
   let painted: Painted
   beforeAll(() => {
     painted = paintRoom(plan)

@@ -1,5 +1,5 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
+import { doorPassed, enterRoom } from "@/src/sim/doors"
 import { createRoom } from "@/src/sim/room"
 import { newRun } from "../play"
 import { describe, expect, it } from "vitest"
@@ -9,8 +9,9 @@ import {
   type Cell,
   type Grid,
   hasSpikes,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
+  SCREEN_COLUMNS,
+  SCREEN_ROWS,
+  SCREEN_WIDTH,
 } from "@/src/sim/grid"
 import { createHero, type Hero, stepHero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
@@ -23,8 +24,8 @@ import {
   type Plan,
   readPicture,
   type RoomTemplate,
-  type Side,
-  SIDES,
+  isSameScreen,
+  screenAt,
 } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { foeByMark, kindOf } from "@/src/sim/stepFoes"
@@ -32,7 +33,17 @@ import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 import { posesOf, rideTo } from "./poses"
 
-const doorsOf = ({ doors }: Plan) => SIDES.filter((side) => doors[side])
+/** A room with all of its doors open. */
+const openPlan = (picture: string): Plan => {
+  const plan = readPicture(picture)
+  return { ...plan, grid: gridWith(plan, plan.doors) }
+}
+/** The numbers of its doors, and what a failure is to say of one. */
+const doorsOf = ({ doors }: Plan) => doors.map((_, door) => door)
+const nameOf = ({ doors }: Plan, door: number) => {
+  const { side, screen } = doors[door]
+  return `${side} of screen ${screen.column}, ${screen.row}`
+}
 
 /** The slowest hero has to get everywhere too. All jump equally high. */
 const SLOW: Stats = {
@@ -41,10 +52,10 @@ const SLOW: Stats = {
 }
 
 type Spot = Readonly<{ x: number; y: number }>
-type Trip = Readonly<{ doors: Side[]; stop: Spot | null }>
+type Trip = Readonly<{ doors: number[]; stop: Spot | null }>
 /** What a search went through: where it stood, and what led where. */
 type Found = Readonly<{
-  reached: ReadonlySet<Side>
+  reached: ReadonlySet<number>
   spots: readonly Spot[]
 }>
 
@@ -68,14 +79,8 @@ const TRIES = ([1, -1, 0] as const)
   )
 type Try = (typeof TRIES)[number]
 
-const doorAt = (hero: Hero): Side | null => {
-  const middle = hero.y - hero.height / 2
-  if (hero.x < 0) return "left"
-  if (hero.x > ROOM_COLUMNS * CELL) return "right"
-  if (middle < 0) return "top"
-  if (middle > ROOM_ROWS * CELL) return "bottom"
-  return null
-}
+/** A fall through a room of three screens takes about half of this. */
+const LONGEST_TRY = 300
 
 const touchesSpikes = (hero: Hero, plan: Plan) =>
   [-1, 0, 1].some(
@@ -94,7 +99,7 @@ const touchesSpikes = (hero: Hero, plan: Plan) =>
 const restingIn = (plan: Plan, furniture: RoomTemplate["furniture"]): Run[] =>
   posesOf(Object.values(furniture ?? {})).map((pose) => {
     const run = newRun()
-    run.rooms[run.at] = createRoom(plan, SIDES, 0, furniture)
+    run.rooms[run.at] = createRoom(plan, plan.doors, 0, furniture)
     run.rooms[run.at].pieces.forEach(pose)
     return run
   })
@@ -110,7 +115,7 @@ const attempt = (
   const hero = createHero(from.x, from.y, SLOW)
   hero.isGrounded = true
   run.hero = hero
-  for (let step = 0; step < 90; step += 1) {
+  for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
     const input: Input = {
       ...NO_INPUT,
@@ -122,8 +127,8 @@ const attempt = (
     const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
     holdOnLedges(run, wasGrounded, NO_RIDE)
-    const door = doorAt(hero)
-    if (door) return { doors: [door], stop: null }
+    const door = doorPassed(plan.doors, hero)
+    if (door >= 0) return { doors: [door], stop: null }
     if (avoidsSpikes && touchesSpikes(hero, plan))
       return { doors: [], stop: null }
     if (step > turnAt && hero.isGrounded) break
@@ -157,7 +162,7 @@ const createSearch = (
     return found
   }
   return (from: Spot): Found => {
-    const reached = new Set<Side>()
+    const reached = new Set<number>()
     const seen = new Set([keyOf(from)])
     const open = [from]
     const spots: Spot[] = []
@@ -183,9 +188,8 @@ const withoutLeaves = (plan: Plan): Plan => {
 }
 
 /** Where the hero comes to stand after coming in by a door. */
-const standAt = (plan: Plan, side: Side): Spot => {
-  const door = plan.doors[side]
-  if (!door) throw new Error(`No door at the ${side}`)
+const standAt = (plan: Plan, by: number): Spot => {
+  const { side, box: door } = plan.doors[by]
   const middle = (door.left + door.right) / 2
   if (side === "left") return { x: door.right + CELL, y: door.bottom }
   if (side === "right") return { x: door.left - CELL, y: door.bottom }
@@ -196,14 +200,14 @@ const standAt = (plan: Plan, side: Side): Spot => {
 }
 
 /** A hero that has just come in by a door, at the one end of it and the other. */
-const entrances = (name: string, plan: Plan, side: Side) =>
-  [0, ROOM_COLUMNS * CELL].map((x) => {
+const entrances = (name: string, plan: Plan, by: number) =>
+  [0, SCREEN_WIDTH - 1].map((x) => {
     const run = newRun()
     const room = run.castle.rooms.length - 1
     Object.assign(run.castle.rooms[room], { template: name })
-    run.rooms[room] = createRoom(plan, doorsOf(plan), 0)
+    run.rooms[room] = createRoom(plan, plan.doors, 0)
     run.hero.x = x
-    enterRoom(run, room, side)
+    enterRoom(run, room, by)
     return { hero: run.hero, foes: run.rooms[room].foes }
   })
 
@@ -214,7 +218,7 @@ const entrances = (name: string, plan: Plan, side: Side) =>
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
   describe.each(templates)("the room %s", (name, template) => {
-    const plan = readPicture(template.picture)
+    const plan = openPlan(template.picture)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
@@ -230,9 +234,33 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         ? createSearch(bare, runs)
         : bareSearch
 
-    it("fills the screen", () => {
-      expect(plan.grid).toHaveLength(ROOM_ROWS)
-      for (const row of plan.grid) expect(row).toHaveLength(ROOM_COLUMNS)
+    it("fills whole screens, three each way at most", () => {
+      const rows = template.picture.trim().split("\n")
+      const down = rows.length / SCREEN_ROWS
+      const across = rows[0].length / SCREEN_COLUMNS
+      expect([1, 2, 3]).toContain(down)
+      expect([1, 2, 3]).toContain(across)
+      for (const row of rows) expect(row).toHaveLength(rows[0].length)
+      // What isn't there is a whole screen too.
+      const isThere = (column: number, row: number) =>
+        plan.screens.some((one) =>
+          isSameScreen(one, screenAt(column * CELL, row * CELL)),
+        )
+      rows.forEach((marks, row) =>
+        [...marks].forEach((mark, column) =>
+          expect(mark !== "%", `${column}, ${row}`).toBe(isThere(column, row)),
+        ),
+      )
+    })
+
+    it("lets a hero into all of its screens", () => {
+      const { spots } = search(standAt(plan, 0))
+      for (const screen of plan.screens) {
+        const isIn = spots.some(({ x, y }) =>
+          isSameScreen(screenAt(x, y - CELL), screen),
+        )
+        expect(isIn, `${screen.column}, ${screen.row}`).toBe(true)
+      }
     })
 
     it.each([
@@ -243,19 +271,18 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         now: createSearch(bare, [run]),
       })),
     ])("has every door in reach of a basic jump $how", ({ now }) => {
-      const sides = doorsOf(plan)
-      for (const side of sides) {
-        const { reached } = now(standAt(plan, side))
-        const others = sides.filter((other) => other !== side)
-        expect([...reached], `from the ${side}`).toEqual(
+      const doors = doorsOf(plan)
+      for (const door of doors) {
+        const { reached } = now(standAt(plan, door))
+        const others = doors.filter((other) => other !== door)
+        expect([...reached], `from the ${nameOf(plan, door)}`).toEqual(
           expect.arrayContaining(others),
         )
       }
     })
 
     it("has every jar and chest in reach", () => {
-      const [side] = doorsOf(plan)
-      const { spots } = playing(standAt(plan, side))
+      const { spots } = playing(standAt(plan, 0))
       for (const { mark, x, y } of plan.marks) {
         if (!propByMark(mark)) continue
         const isNear = spots.some(
@@ -267,8 +294,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has a way out of every place that a hero can fall into", () => {
-      const [side] = doorsOf(bare)
-      for (const spot of inSpikes(standAt(bare, side)).spots) {
+      for (const spot of inSpikes(standAt(bare, 0)).spots) {
         const { reached } = inSpikes(spot)
         const { x, y } = spot
         expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
@@ -287,8 +313,8 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has no foe at a door that a hero comes in by", () => {
-      for (const side of doorsOf(plan)) {
-        for (const { hero, foes } of entrances(name, plan, side)) {
+      for (const door of doorsOf(plan)) {
+        for (const { hero, foes } of entrances(name, plan, door)) {
           const { left, right, top, bottom } = boxOf(hero)
           const near: Box = {
             left: left - CELL,
@@ -297,7 +323,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
             bottom,
           }
           for (const foe of foes) {
-            const where = `${foe.kind} at the ${side}, ${foe.x / CELL}`
+            const where = `${foe.kind} at the ${nameOf(plan, door)}, ${foe.x / CELL}`
             expect(overlaps(near, boxOf(foe)), where).toBe(false)
           }
         }
@@ -305,30 +331,44 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has no spikes where a hero comes in", () => {
-      for (const side of doorsOf(plan)) {
-        for (const { hero } of entrances(name, plan, side)) {
+      for (const door of doorsOf(plan)) {
+        for (const { hero } of entrances(name, plan, door)) {
           const { left, right } = boxOf(hero)
           const isPricked = hasSpikes(plan.grid, left, right, hero.y - 1)
-          expect(isPricked, side).toBe(false)
+          expect(isPricked, nameOf(plan, door)).toBe(false)
         }
       }
     })
 
-    it("has one opening at most on each side, three cells high", () => {
-      for (const side of ["left", "right"] as const) {
-        const door = plan.doors[side]
-        if (door) expect(door.bottom - door.top, side).toBe(3 * CELL)
-      }
+    it("has side doors that are three cells high", () => {
+      plan.doors.forEach(({ side, box }, door) => {
+        if (side === "top" || side === "bottom") return
+        expect(box.bottom - box.top, nameOf(plan, door)).toBe(3 * CELL)
+      })
     })
 
     it("is closed all round when its doors are walled up", () => {
-      const grid = gridWith(plan, [])
-      const edge = [
-        ...grid[0],
-        ...grid[ROOM_ROWS - 1],
-        ...grid.flatMap((row) => [row[0], row[ROOM_COLUMNS - 1]]),
-      ]
-      expect(new Set(edge)).toEqual(new Set(["solid"]))
+      const { grid } = createRoom(readPicture(template.picture), [], 0)
+      for (const { column, row } of plan.screens) {
+        const isPart = (right: number, down: number) =>
+          plan.screens.some((one) =>
+            isSameScreen(one, { column: column + right, row: row + down }),
+          )
+        const cells = grid
+          .slice(row * SCREEN_ROWS, (row + 1) * SCREEN_ROWS)
+          .map((line) =>
+            line.slice(column * SCREEN_COLUMNS, (column + 1) * SCREEN_COLUMNS),
+          )
+        const edge = [
+          ...(isPart(0, -1) ? [] : cells[0]),
+          ...(isPart(0, 1) ? [] : cells[SCREEN_ROWS - 1]),
+          ...(isPart(-1, 0) ? [] : cells.map((line) => line[0])),
+          ...(isPart(1, 0)
+            ? []
+            : cells.map((line) => line[SCREEN_COLUMNS - 1])),
+        ]
+        expect(edge.every((cell) => cell === "solid")).toBe(true)
+      }
     })
   })
 }
