@@ -75,6 +75,9 @@ These count over many castles, which are now laid out differently.
   this branch has 115.
 - `climb.test.ts`: from 0.85 to 0.8. On `main` 9 of 120 castles were at or below 0.85, here 12.
 
+- `quirks/castle/castle.ts`: the beekeeper with a hole in its pocket begins with its fourth castle, as its bot gets lost in the
+  first three. It wins 2 of 6 castles on `main` and 2 of 6 here, but not the same ones. Where it gets stuck is never at a door.
+
 Bots and browser tests press the key now: `test/bot/lordDoor.ts` and `goOn` in `e2e/playRun.ts`.
 
 ## What should be changed in AGENTS.md
