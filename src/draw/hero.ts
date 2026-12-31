@@ -143,7 +143,13 @@ export const createHeroView = (sparks: Sparks): HeroView => {
   return {
     view,
     prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
-    spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
+    spots: () =>
+      shown?.figure.spots() ?? {
+        crown: NOWHERE,
+        back: NOWHERE,
+        hand: NOWHERE,
+        tip: NOWHERE,
+      },
     far,
     gauge,
     step(run) {

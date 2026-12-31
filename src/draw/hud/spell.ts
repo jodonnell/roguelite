@@ -3,6 +3,7 @@ import type { Device } from "@/src/session/buttons"
 import { castsOf } from "@/src/sim/conjure"
 import type { SpellName } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
+import { isGiven } from "@/src/sim/tricks/pages"
 import { drawArc } from "../glass/arcs"
 import { createPart } from "../glass/part"
 import { INK } from "../look"
@@ -72,7 +73,7 @@ export const createSpellSign = (): SpellSign => {
       }
       jump = Math.max(0, jump - seconds * 4)
 
-      const isReady = ready > 0
+      const isReady = ready > 0 || isGiven(run)
       const { colors } = spellLooks[spell.name]
       const pulse = 0.5 + 0.5 * Math.sin(time * 3.4)
       back.clear()

@@ -99,10 +99,82 @@ export type Stats = {
   dashes: number
   /** Nothing hurts the hero while it dashes. */
   dashIsSafe: boolean
+  /** The part that a hit loses if the hero is as healthy as it gets. */
+  skin: number
+  /** What that takes from all who are near then, as a part of the damage. */
+  scald: number
+  /** Once in each room it keeps on its feet with the last of its health. */
+  lastStand: boolean
+  /** How much harder its weapon is on a foe that is still unhurt. */
+  keen: number
+  /** How many sparks fly off such a blow, and off any foe that falls. */
+  keenSparks: number
+  lastSparks: number
+  /** From how much farther away coins come, and what they take on their way. */
+  coinReach: number
+  coinBite: number
+  /** The gold that each room pays when it is won. */
+  roomPay: number
+  /** A swing right after a dash needs no wind-up. */
+  dashCut: boolean
+  /** Shots that it cuts fly back. */
+  returnsShots: boolean
+  /** Its swings hit behind it as well. */
+  allRound: boolean
   /** How far a plunge that lands hits what stands near. */
   slamReach: number
   /** The health it gets back for each foe that falls. */
   healthPerFoe: number
+  /** What a jump in the air takes from who is under it, as a part of the damage. */
+  airKick: number
+  /** A plunge that lands throws those who are near up into the air. */
+  heaves: boolean
+  /** For how many steps whoever it dashes through is held. */
+  thornSteps: number
+  /** Its flames burn on after they have burned somebody. */
+  flamesLast: boolean
+  /** To how many more foes those fly on that get out by themselves. */
+  strayHelpings: number
+  /** What flies on from every third swing goes through all. */
+  charmGoesOn: boolean
+  /** What the shell takes from all who are near as it hatches. */
+  shellDamage: number
+  /** The helm sends back shots as well. */
+  answersShots: boolean
+  /** How much harder a firefly stings each next foe. */
+  helpingGrows: number
+  /** Nothing guards a foe from a blow after it has stood still. */
+  isMeant: boolean
+  /** It can dash again as soon as it has been in a pocket. */
+  pocketDash: boolean
+  /** How much harder a swing gets by a hit that didn't stop it. */
+  leaven: number
+  /** Weapons that wait for it where a run begins, and whether a spell does. */
+  atticWeapons: number
+  atticSpell: boolean
+  /** How much harder a blow is that answers one of the other hand. */
+  duet: number
+  duetRings: boolean
+  /** As it casts a found spell, pages blow all away. */
+  loosePages: boolean
+  /** The first cast in each room costs nothing. */
+  givesCast: boolean
+  /** How many shards fly on from a jar, and from furniture that is struck. */
+  jarShards: number
+  splinters: number
+  /** They fly to both sides, and through all. */
+  shardsGoOn: boolean
+  /** How much harder each bounce makes the next plunge, and how many count. */
+  hopDamage: number
+  mostHops: number
+  /** After a few of them, its landing sends a gust both ways. */
+  hopGust: boolean
+  /** For how many steps the foe that is nearest to it then sticks where it is. */
+  stickSteps: number
+  /** How much health it can have on top of all of it, by what heals it. */
+  honeyKept: number
+  /** When the last of that is lost, all who are near stick. */
+  potBursts: boolean
   /** How fast it falls at most while jump is held, if that slows it at all. */
   floatSpeed: number | null
   /** It holds on to walls, slides down them slowly, and hops off them. */
@@ -203,8 +275,47 @@ export const PLAIN_STATS = {
   airJumps: 0,
   dashes: 1,
   dashIsSafe: false,
+  skin: 0,
+  scald: 0,
+  lastStand: false,
+  keen: 0,
+  keenSparks: 0,
+  lastSparks: 0,
+  coinReach: 0,
+  coinBite: 0,
+  roomPay: 0,
+  dashCut: false,
+  returnsShots: false,
+  allRound: false,
   slamReach: 0,
   healthPerFoe: 0,
+  stickSteps: 0,
+  airKick: 0,
+  heaves: false,
+  thornSteps: 0,
+  flamesLast: false,
+  strayHelpings: 0,
+  charmGoesOn: false,
+  shellDamage: 0,
+  answersShots: false,
+  helpingGrows: 1,
+  isMeant: false,
+  pocketDash: false,
+  leaven: 0,
+  atticWeapons: 0,
+  atticSpell: false,
+  duet: 0,
+  duetRings: false,
+  loosePages: false,
+  givesCast: false,
+  jarShards: 0,
+  splinters: 0,
+  shardsGoOn: false,
+  hopDamage: 0,
+  mostHops: 0,
+  hopGust: false,
+  honeyKept: 0,
+  potBursts: false,
   floatSpeed: null,
   clings: false,
   wallRun: 0,

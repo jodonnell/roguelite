@@ -19,6 +19,11 @@ import { nextIdIn } from "./room"
 import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
+import { middleOf, show } from "./tricks/around"
+import { isInTurn, ringDuet } from "./tricks/duet"
+import { drip, feed, spendHoney } from "./tricks/honey"
+import { soften, stand } from "./tricks/porridge"
+import { isKeen, strikeSparks } from "./tricks/whetstone"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
@@ -52,6 +57,7 @@ const hatch = (run: Run): boolean => {
   hero.eggs -= 1
   hero.health = Math.ceil(stats.health * stats.eggHealth)
   hero.safeSteps = HATCHED_SAFE_STEPS
+  if (stats.shellDamage > 0) hero.owed = [...hero.owed, "shell"]
   run.freeze = LAST_FREEZE
   run.events.push({
     type: "hatch",
@@ -89,9 +95,9 @@ export const hurtHero = (
   const isSwinging = hero.move === "swing" || hero.move === "knack"
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
-  const taken = harmOf(run, isSteady ? damage * (1 - steadiness) : damage)
-  const lost = sparedOf(run, taken)
-  hero.health = Math.max(0, hero.health - lost)
+  const steady = isSteady ? damage * (1 - steadiness) : damage
+  const lost = sparedOf(run, harmOf(run, soften(run, steady)))
+  hero.health = Math.max(0, hero.health - spendHoney(run, lost))
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {
@@ -104,19 +110,19 @@ export const hurtHero = (
     hero.streak = 0
     startMove(hero, "hurt")
   }
+  if (isSteady && stats.leaven > 0) {
+    hero.hasRisen = true
+    show(run, "sourdoughSpine", "rises", middleOf(hero))
+  }
   hero.isStung = true
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   tellHurt(run, harm)
-  if (hero.health === 0 && !hatch(run)) {
+  if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
   }
   return true
-}
-
-const heal = ({ hero, stats }: Run, health: number) => {
-  hero.health = Math.min(stats.health, hero.health + health)
 }
 
 /** Leaves the smaller foes that a foe falls apart into, if it does. */
@@ -144,7 +150,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 }
 
 /** A foe has no health left. */
-const fell = (run: Run, foe: Foe, direction: Direction) => {
+const fell = (run: Run, foe: Foe, direction: Direction, isKeen: boolean) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -152,8 +158,12 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
-  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
   room.foes = room.foes.filter((other) => other !== foe)
+  strikeSparks(run, foe, { isKeen, hasFelled: true })
+  if (!foe.isCopy) {
+    feed(run, run.stats.healthPerFoe)
+    drip(run, foe)
+  }
   if (isBoss) {
     const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
     // The blow that felled this one doesn't fell another as well, not even if they
@@ -189,6 +199,12 @@ type HurtOptions = Readonly<{
   look?: ShotLook
 }>
 
+/** Whether nothing guards against this blow, as the hero has taken its time. */
+const isMeant = ({ hero, stats }: Run, kind: BlowKind) =>
+  stats.isMeant &&
+  hero.meantSteps > 0 &&
+  (kind === "swing" || kind === "throw" || kind === "plunge")
+
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
 export const hurtFoe = (
   run: Run,
@@ -211,7 +227,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty,
+    isMighty: isMighty || isMeant(run, kind),
     isLight,
   }
   changeBlow(run, blow)
@@ -243,8 +259,14 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   }
   const through = (isGuarding && yields?.(foe, kind)) || 1
   const isMuffled = through < 1
-  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through
+  const isFirst = isKeen(run, blow)
+  const keen = isFirst ? 1 + run.stats.keen : 1
+  const isTurn = isInTurn(run, blow)
+  if (isTurn) blow.damage *= 1 + run.stats.duet
+  const dealt =
+    blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through * keen
   foe.health -= dealt
+  foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
@@ -269,8 +291,13 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
-  if (foe.health <= 0) fell(run, foe, direction)
-  else if (isAnswer) counter?.answer(foe, run)
+  if (isTurn) ringDuet(run, blow)
+  if (foe.health <= 0) {
+    fell(run, foe, direction, isFirst)
+    return
+  }
+  if (isAnswer) counter?.answer(foe, run)
+  strikeSparks(run, foe, { isKeen: isFirst, hasFelled: false })
 }
 
 /**
@@ -280,7 +307,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
   foe.health -= damage
-  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1, false)
   return true
 }
 

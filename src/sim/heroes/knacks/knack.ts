@@ -23,6 +23,8 @@ export type Blow = {
   push: number
   /** Neither a guard nor a ward stops it. */
   isMighty: boolean
+  /** A knack is in it, though the weapon strikes it. */
+  isOfKnack?: boolean
   /** It takes health, but neither moves the foe nor stops what it is doing. */
   isLight: boolean
 }

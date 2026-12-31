@@ -44,6 +44,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
   /** Called when there is a graphics card again, after it was taken away. */
@@ -89,6 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
+  const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
@@ -142,8 +144,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       ...secrets,
       step: (now) => secrets.step(now, seen),
     },
+    { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    {
+      view: worn.before,
+      draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
+    },
     { view: aura.front },
     sweep,
     gifts,

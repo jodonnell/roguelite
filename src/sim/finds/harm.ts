@@ -84,6 +84,7 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
     return
   }
   foe.health -= damage
+  foe.isNicked = true
   const { x, y } = middleOf(foe)
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
 }
