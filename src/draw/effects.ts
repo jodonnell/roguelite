@@ -1,10 +1,12 @@
 import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
+import { hasQuirk } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
+import { boastOf } from "./quirks/boasts"
 import { FONT } from "./stage"
 
 /*
@@ -57,6 +59,8 @@ export const createEffects = (): Effects => {
   const view = new Container({ children: [rings.view, shards.view, tags] })
   let shown: Tag[] = []
   let shaking = 0
+  /** How many blows there were, as no two are told alike. */
+  let told = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
   let finale: { at: PointData; steps: number } | null = null
@@ -170,7 +174,14 @@ export const createEffects = (): Effects => {
             headStart: 2,
           })
         }
-        tag(x, y - 60, String(Math.round(event.damage)), WHITE)
+        const isTold = hasQuirk(run.heir, "exaggerates")
+        told += 1
+        tag(
+          x,
+          y - 60,
+          isTold ? boastOf(told) : String(Math.round(event.damage)),
+          WHITE,
+        )
         shakeBy(8)
         break
       }

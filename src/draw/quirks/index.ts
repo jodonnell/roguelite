@@ -3,9 +3,11 @@ import { clockwork } from "./clockwork"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
+import { greenFingers } from "./greenFingers"
 import { hatLover } from "./hatLover"
 import { hearsWaltz } from "./hearsWaltz"
 import { jarTalker } from "./jarTalker"
+import { knocksFirst } from "./knocksFirst"
 import { lateShadow } from "./lateShadow"
 import type { QuirkLook } from "./look"
 import { magnetic } from "./magnetic"
@@ -24,9 +26,11 @@ export const quirkLooks: Partial<Record<QuirkName, QuirkLook>> = {
   goodNapper,
   wellMannered,
   magnetic,
+  greenFingers,
   greatAunt,
   hatLover,
   hearsWaltz,
   clockwork,
+  knocksFirst,
   jarTalker,
 }

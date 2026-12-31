@@ -6,7 +6,7 @@ import type { Quirk } from "./quirk"
 export type Flower = { x: number; y: number; room: number; age: number }
 
 /** From then on it does some good. */
-const RIPE_STEPS = 70
+export const RIPE_STEPS = 70
 const SIZE = 60
 /** The part of all health that one gives. */
 const HEALS = 0.05
