@@ -387,7 +387,8 @@ const eyesIn = (look: Look): Glass => [
   ...lampEye(
     {
       x: -11,
-      y: 0,
+      // It shuts them below the brim of its hat, which slips down.
+      y: look === "shut" ? 6 : 0,
       size: 7.6,
       color: GLOW,
       high: "#fbffd0",
@@ -399,7 +400,7 @@ const eyesIn = (look: Look): Glass => [
   ...lampEye(
     {
       x: 12,
-      y: 0,
+      y: look === "shut" ? 6 : 0,
       size: 7.6,
       color: GLOW,
       high: "#fbffd0",
