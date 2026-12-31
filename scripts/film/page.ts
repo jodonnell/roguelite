@@ -56,6 +56,8 @@ const film = async (name: string, isCalm: boolean) => {
     }
   }
   performance.clearMarks("room painted")
+  // Whatever is drawn has been stepped before, as in the game.
+  view.step(game.screen)
   await wait(() => !view.isWaiting(game.screen))
   let at = 0
   const goOn = () => {

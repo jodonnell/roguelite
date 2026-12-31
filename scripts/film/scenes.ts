@@ -63,7 +63,7 @@ const inRoom = ({
   isEntry = false,
 }: Take): Scene => {
   const run = runInRoom(room, hero, 3)
-  run.heir = { ...run.heir, quirk: "hatLover" }
+  run.heir = { ...run.heir, quirk: "goodNapper" }
   const x = (column + 0.5) * CELL
   const y = floor * CELL
   Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
@@ -97,7 +97,8 @@ const put = (
   const y = run.hero.y - up * CELL
   const x = run.hero.x + away * CELL
   const foe = createFoe(kind, 50 + room.foes.length, x, y)
-  Object.assign(foe, { health, stunSteps: 30, wasY: y })
+  // It looks away, as some have a shield.
+  Object.assign(foe, { health, stunSteps: 30, wasY: y, facing: 1 })
   room.foes.push(foe)
   return foe
 }
