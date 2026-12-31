@@ -89,6 +89,7 @@ const VOLLEY_STEPS = 34
 const PILLOWS = 4
 const PILLOW_STEPS = 26
 const PILLOWS_FROM = 390
+const PILLOW_ASIDE = 70
 const PILLOW_FOLLOWS = 6.5
 
 /** Near enough to be reached between two honks. */
@@ -355,7 +356,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
           size: 64,
           damage: 21,
           gravity: 0.5,
-          x: foe.x,
+          // She can't get over a corner, but it can be dropped into one.
+          x: foe.x + clamp(way, -PILLOW_ASIDE, PILLOW_ASIDE),
           y: foe.y,
           vx: 0,
           vy: 3,
@@ -491,7 +493,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   tangled: {
     ...fall,
-    restSteps: 120,
+    restSteps: 135,
     /** She gropes about under the linen. */
     rest(foe, run, air) {
       sink(foe, run, air)
@@ -499,11 +501,11 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
   },
   /** Its thread cut, a needle falls. */
-  snapped: { ...fall, restSteps: 95, rest: sink },
-  stuffed: { ...fall, restSteps: 95, rest: sink },
+  snapped: { ...fall, restSteps: 125, rest: sink },
+  stuffed: { ...fall, restSteps: 125, rest: sink },
   batted: {
     ...fall,
-    restSteps: 80,
+    restSteps: 105,
     rest(foe, run, air) {
       if (foe.moodSteps < BATTED_STEPS) foe.vy = 0
       else sink(foe, run, air)

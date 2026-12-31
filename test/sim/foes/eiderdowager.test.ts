@@ -273,6 +273,12 @@ describe("her pillows", () => {
     expect(isHurt).toBe(false)
   })
 
+  it("also fall on who stands in a corner", () => {
+    for (const x of [1.5 * CELL, SCREEN_WIDTH - 1.5 * CELL]) {
+      expect(answer(attack("pillows", { x }).run, stand)).toBe(true)
+    }
+  })
+
   it("leave so little in her that she drifts down", () => {
     const { run, boss } = attack("pillows")
     run.hero.safeSteps = 1000
