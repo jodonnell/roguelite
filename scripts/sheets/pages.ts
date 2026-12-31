@@ -1,0 +1,105 @@
+import { Rectangle } from "pixi.js"
+import { plates } from "@/src/draw/pages/plates"
+import { createScreens } from "@/src/draw/screens"
+import type { Stage } from "@/src/draw/stage"
+import type { Screen } from "@/src/session/game"
+import type { Menu } from "@/src/session/menu"
+import { drawHeirs } from "@/src/sim/heirs"
+import { createLegacy } from "@/src/sim/legacy"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { findNames } from "@/src/sim/finds"
+import { nextFrame, type Wanted } from "./glass"
+import { createHands, gameWith } from "./hands"
+import { cutOut, type Paper } from "./paper"
+import { emptyHall } from "./runs"
+
+const SCALE = 0.6
+const FRAME = 1 / 30
+const PAINT_MS = 25_000
+const SHOWN_FRAMES = 160
+const RENDER_EVERY = 40
+
+export const layPages = async (
+  stage: Stage,
+  paper: Paper,
+  { isWanted, isMine }: Wanted,
+) => {
+  const { app, root } = stage
+  let menuPage: Menu["page"] = null
+  const screens = createScreens(createHands(() => menuPage))
+  root.addChild(screens.view)
+
+  const legacy = createLegacy(7)
+  const names = Object.keys(upgrades) as UpgradeName[]
+  Object.assign(legacy, { gold: 640, bosses: 1 })
+  legacy.levels = Object.fromEntries(names.map((name, i) => [name, i % 3]))
+  for (let i = 0; i < 4; i += 1) {
+    for (const heir of drawHeirs(legacy)) {
+      legacy.family.push({
+        ...heir,
+        gold: 90 * i,
+        rooms: 3 + i,
+        hasWon: i === 2,
+      })
+    }
+  }
+  const heirs = drawHeirs(legacy)
+  const run = emptyHall(heirs[1].hero)
+  Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
+  const dealt = emptyHall(heirs[0].hero)
+  dealt.finds.offer = {
+    picks: 1,
+    bundle: null,
+    isShop: false,
+    gold: 40,
+    refusals: 0,
+    steps: 200,
+    cards: findNames.slice(0, 3),
+    chosen: 1,
+  }
+
+  type Shown = Readonly<{ screen: Screen; menu?: Menu["page"] }>
+  const title: Screen = { name: "title" }
+  const shown: Readonly<Record<string, Shown>> = {
+    title: { screen: title },
+    heirs: { screen: { name: "heirs", heirs, chosen: 1 } },
+    upgrades: {
+      screen: {
+        name: "upgrades",
+        heir: heirs[0],
+        chosen: names[3],
+        refusals: 0,
+      },
+    },
+    summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },
+    pause: { screen: { name: "run", run, isPaused: true } },
+    cards: { screen: { name: "run", run: dealt, isPaused: false } },
+    options: { screen: title, menu: "options" },
+    bindings: { screen: title, menu: "bindings" },
+  }
+  /** A page turns and lights up by the seconds that go by in each frame. */
+  const showFor = async ({ screen, menu = null }: Shown, frames: number) => {
+    menuPage = menu
+    for (let i = 0; i < frames; i += 1) {
+      screens.draw(gameWith(screen, legacy), FRAME)
+      if (i % RENDER_EVERY === 0) app.render()
+      await nextFrame()
+    }
+  }
+  // Workers paint all of the pages first.
+  const until = performance.now() + PAINT_MS
+  while (performance.now() < until) await showFor(shown.title, 1)
+  for (const [order, name] of Object.keys(plates).entries()) {
+    if (!isMine(order)) continue
+    if (name === "emblems" || !isWanted(name)) continue
+    if (!shown[name]) {
+      console.warn(`Say in scripts/sheets/pages.ts how one gets to "${name}"`)
+      continue
+    }
+    await showFor(shown[name], SHOWN_FRAMES)
+    // A picture is only there until the browser gets its turn.
+    app.render()
+    const whole = new Rectangle(0, 0, 1920, 1080)
+    paper.add(order, name, cutOut(app.canvas, whole, SCALE))
+  }
+}

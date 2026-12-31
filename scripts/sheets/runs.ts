@@ -1,0 +1,72 @@
+import { CELL } from "@/src/sim/grid"
+import type { HeroName } from "@/src/sim/heroes"
+import { statsOf } from "@/src/sim/heirs"
+import { seedRandom } from "@/src/sim/random"
+import { createRoom } from "@/src/sim/room"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import {
+  readPicture,
+  trapsOf,
+  type RoomTemplate,
+} from "@/src/sim/rooms/template"
+import { startRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+
+const FLOOR_ROW = 14
+export const HALL_FLOOR = FLOOR_ROW * CELL
+
+const HALL = Array.from({ length: 18 }, (_, row) => {
+  if (row >= FLOOR_ROW) return "#".repeat(32)
+  return row === FLOOR_ROW - 1
+    ? `${".".repeat(10)}@${".".repeat(21)}`
+    : ".".repeat(32)
+}).join("\n")
+
+const plainRun = (hero: HeroName, seed: number): Run => {
+  const heir = { name: "Wren", hero, quirk: "storyteller" } as const
+  const random = seedRandom(seed)
+  return startRun({ random, heir, color: 0, stats: statsOf(heir, {}) })
+}
+
+export const emptyHall = (hero: HeroName): Run => {
+  const run = plainRun(hero, 1)
+  const plan = readPicture(HALL)
+  run.rooms[run.at] = createRoom(plan, [], 0)
+  const start = plan.marks.find(({ mark }) => mark === "@")
+  Object.assign(run.hero, { x: start?.x, y: start?.y, isGrounded: true })
+  return run
+}
+
+/** A castle of nothing but this room, with all that is in it. */
+export const runInRoom = (
+  name: RoomName,
+  hero: HeroName,
+  seed: number,
+): Run => {
+  const run = plainRun(hero, seed)
+  const template: RoomTemplate = rooms[name]
+  const plan = readPicture(template)
+  // Doors open into the dark, as they do in the game.
+  const room = createRoom(
+    plan,
+    plan.doors,
+    0,
+    template.furniture,
+    trapsOf(template),
+  )
+  room.isVisited = true
+  const { castle, rooms: built } = run
+  const place = { column: seed, row: 0, exits: [], away: 0, template: name }
+  const last = { ...castle.rooms[castle.boss], exits: [] }
+  Object.assign(run, {
+    at: 0,
+    rooms: [room, built[castle.boss]],
+    castle: {
+      rooms: [place, last],
+      start: 0,
+      boss: template.kind === "boss" ? 0 : 1,
+    },
+  })
+  run.finds.seller = null
+  return run
+}
