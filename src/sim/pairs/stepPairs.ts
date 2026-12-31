@@ -1,3 +1,4 @@
+import { almanacFor } from "@/src/sim/almanac"
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
@@ -84,7 +85,8 @@ export const stepPairs = (run: Run) => {
   const bound = foes.filter(({ bond }) => bond)
   if (bound.length === 0) {
     run.pairRest = Math.max(0, run.pairRest - 1)
-    if (run.pairRest === 0 && !run.ending) form(run)
+    const isKnown = almanacFor(run.gone).has("custom", "pairs")
+    if (run.pairRest === 0 && !run.ending && isKnown) form(run)
     return
   }
   const lead = bound.find(({ bond }) => bond?.isLead)

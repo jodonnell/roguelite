@@ -1,24 +1,71 @@
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT, NO_LEAD } from "./pieces"
+import { NO_LEAD } from "./pieces"
 
-const TURQUOISE = "#3fc8b8"
-const PALE = "#b8fff0"
-const VIOLET = "#7a5ad0"
-const GOLD = "#ffcf4a"
-const CORAL = "#ff6a5a"
+const MOON = "#28a8ae"
+const MOON_DEEP = "#1c3a96"
+const MOON_HIGH = "#c4ffd8"
+const LIP = "#48cabe"
+const LIP_DEEP = "#2a5ab8"
+const LIP_HIGH = "#ccffe0"
+const NIGHTCAP = "#7a48d0"
+const NIGHTCAP_DEEP = "#321470"
+const NIGHTCAP_HIGH = "#e0a0ff"
+const GOLD = "#f0b030"
+const GOLD_DEEP = "#a04a34"
+const GOLD_HIGH = "#fff2a0"
+const HOLLOW = "#141048"
 
-const EYES = {
-  at: [
-    [-6, 48],
-    [24, 48],
-  ],
-  size: 11,
-} as const
+/** Two lamps in the dark of a bell, where a clapper should be. */
+export const dingleEyes = (
+  look: Look,
+  pupil?: string,
+  hasLash = false,
+): Glass =>
+  (
+    [
+      [-9, 1],
+      [23, -1],
+    ] as const
+  ).flatMap(([x, inward]) =>
+    lampEye(
+      {
+        x,
+        y: 46,
+        size: 10.5,
+        color: "#ffd84a",
+        high: "#fffbd0",
+        inward,
+        dark: HOLLOW,
+        pupil,
+        hasLash,
+      },
+      look,
+    ),
+  )
 
 const mouth = (a: number, b: number): Glass => [
-  disc(9, 72, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(9, 70, a, b).slice(0, 24),
+    colors: [HOLLOW],
+    light: 0.5,
+    outer: 2.2,
+    painted: {
+      // It is as warm inside as its eyes are.
+      strokes: [wash([9, 70 + b * 0.6, 10, 70 + b * 0.6], a, 0.8, "#ff9a4a")],
+    },
+  },
 ]
 
 /** Rings of sound, on this side of it. */
@@ -48,20 +95,24 @@ export const dingle: FoeGlass = {
     bell: { at: [0, -106], late: 0.1, points: Math.PI / 2 },
     clapper: {
       on: "bell",
-      at: [0, 42],
+      at: [0, 44],
       late: 0.55,
       hangs: true,
       glass: [
         {
-          points: [-4, 0, 4, 0, 5, 36, -5, 36],
+          points: [-4, 0, 4, 0, 5, 40, -5, 40],
           colors: [GOLD],
           isSharp: true,
           outer: 4,
+          painted: { deep: GOLD_DEEP, high: GOLD_HIGH },
         },
-        disc(0, 46, 14, 14, CORAL, {
+        {
+          points: ring(0, 48, 15, 15).slice(0, 24),
+          colors: [GOLD],
           light: 1.15,
-          cut: (x) => (x < 0 ? 0 : 1),
-        }),
+          outer: 6,
+          painted: { deep: GOLD_DEEP, high: GOLD_HIGH },
+        },
       ],
     },
     dome: {
@@ -69,19 +120,35 @@ export const dingle: FoeGlass = {
       glass: [
         {
           points: [
-            -22, 14, 0, 6, 22, 14, 34, 40, 40, 66, 54, 92, 0, 96, -54, 92, -40,
-            66, -34, 40,
+            -26, 12, 0, 3, 26, 12, 38, 32, 41, 54, 47, 74, 60, 92, 0, 98, -60,
+            92, -47, 74, -41, 54, -38, 32,
           ],
-          colors: [TURQUOISE, "#5ad8d0", "#2fb0b0"],
-          light: 1.05,
-          cut: (x, y) =>
-            (y < 34 ? 0 : 4) + (x < -y * 0.24 ? 0 : x < y * 0.24 ? 1 : 2),
-        },
-        {
-          points: [-32, 34, -24, 24, -28, 48, -38, 68, -40, 60],
-          colors: ["#ffffff"],
-          light: 1.5,
-          outer: 1.6,
+          colors: [MOON],
+          light: 1.12,
+          cut: alongLines([-18, 0, -27, 34, -30, 62, -44, 104]),
+          inner: 3,
+          outer: 6,
+          painted: {
+            deep: MOON_DEEP,
+            high: MOON_HIGH,
+            round: 44,
+            hatch: 0.16,
+            strokes: [
+              // The moon shines through it from behind.
+              wash([12, 30, 16, 58, 22, 80], 26, 0.16, "light"),
+              wash([-40, 90, 0, 90, 44, 90], 16, 0.4),
+              // The cap throws its shadow on it.
+              wash([-34, 22, 0, 17, 34, 22], 12, 0.5),
+              // It runs out into folds, as a sheet does.
+              ...between(
+                [-34, 66, -40, 80, -52, 96],
+                [38, 68, 44, 80, 54, 96],
+                6,
+                (points) =>
+                  line(points, 3, { paint: "#1a3a8a", strength: 0.6 }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -92,10 +159,21 @@ export const dingle: FoeGlass = {
       points: Math.PI / 2,
       glass: [
         {
-          points: [-60, -10, 60, -10, 62, 6, -62, 6],
-          colors: [PALE, "#8ff0e0"],
-          light: 1.15,
-          cut: (x) => Math.floor((x + 62) / 25),
+          points: [
+            -60, -11, -30, -6, 0, -5, 30, -6, 60, -11, 67, 0, 58, 8, 0, 13, -58,
+            8, -67, 0,
+          ],
+          colors: [LIP],
+          light: 1.2,
+          outer: 6,
+          painted: {
+            deep: LIP_DEEP,
+            high: LIP_HIGH,
+            round: 9,
+            strokes: along([-62, -3, 0, 4, 62, -3], 11, (x, y) =>
+              spot(ring(x, y, 2.6, 3.4).slice(0, 24), "#1a3a8a"),
+            ),
+          },
         },
       ],
     },
@@ -103,36 +181,70 @@ export const dingle: FoeGlass = {
       on: "bell",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "shut"),
-        strike: eyes(EYES, "wide"),
-        rest: eyes(EYES, "tired"),
+        idle: dingleEyes("sly"),
+        windup: dingleEyes("shut"),
+        strike: dingleEyes("wide", "#e81c10"),
+        rest: dingleEyes("tired"),
       },
     },
     mouth: {
       on: "bell",
       looks: {
-        idle: mouth(5, 3),
+        idle: mouth(5, 3.4),
         windup: mouth(6, 7),
         strike: mouth(15, 13),
         rest: mouth(6, 3),
       },
     },
+    // It nods off, and its nightcap goes with it.
     cap: {
       on: "bell",
-      at: [0, 14],
-      late: 0.2,
-      bends: [-1.8, -2.5, -3.3, -4, -4.4],
+      at: [0, 12],
+      late: 0.12,
+      hops: 0.25,
       glass: [
         {
           points: [
-            0, -26, 16, -24, 32, -15, 50, -8, 54, 0, 50, 7, 32, 14, 16, 24, 0,
-            26,
+            34, 4, 32, -16, 18, -34, -6, -42, -32, -36, -50, -20, -58, 0, -47,
+            4, -38, -10, -30, -12, -34, 4,
           ],
-          colors: [VIOLET, "#9a6af0"],
-          cut: (x) => Math.floor(x / 14),
+          colors: [NIGHTCAP],
+          light: 1.14,
+          outer: 6,
+          painted: {
+            deep: NIGHTCAP_DEEP,
+            high: NIGHTCAP_HIGH,
+            round: 22,
+            strokes: [
+              ...between(
+                [-20, 6, -27, -16, -48, -14],
+                [27, 6, 16, -30, -22, -38],
+                4,
+                (points) =>
+                  line(points, 3.4, { paint: "#3a1488", strength: 0.75 }),
+              ),
+            ],
+          },
         },
-        disc(57, 0, 10, 10, GOLD, { light: 1.3 }),
+      ],
+    },
+    bobble: {
+      on: "cap",
+      at: [-53, 0],
+      late: 0.6,
+      hangs: true,
+      glass: [
+        {
+          points: ring(0, 9, 11, 11).slice(0, 24),
+          colors: [GOLD],
+          light: 1.3,
+          outer: 5,
+          painted: {
+            deep: GOLD_DEEP,
+            high: GOLD_HIGH,
+            strokes: [line([-10, 9, 0, 13, 10, 9], 3, { strength: 0.7 })],
+          },
+        },
       ],
     },
     band: {
@@ -140,9 +252,21 @@ export const dingle: FoeGlass = {
       at: [0, 14],
       glass: [
         {
-          points: [-32, -9, 32, -9, 34, 7, -34, 7],
-          colors: ["#fff0c4"],
-          cut: (x) => Math.floor((x + 34) / 23),
+          points: [-34, -8, 0, -13, 34, -8, 39, 0, 34, 8, 0, 4, -34, 8, -39, 0],
+          colors: ["#a878f0"],
+          light: 1.15,
+          outer: 6,
+          painted: {
+            deep: NIGHTCAP_DEEP,
+            high: "#f4d8ff",
+            round: 8,
+            strokes: along([-34, 0, 0, -5, 34, 0], 9, (x, y) =>
+              line([x - 1, y - 6, x + 1, y + 6], 2, {
+                paint: "#4a1f9a",
+                strength: 0.6,
+              }),
+            ),
+          },
         },
       ],
     },
@@ -205,5 +329,6 @@ export const dingle: FoeGlass = {
       rightRing: { wide: hum, tall: hum * 0.5 },
     }
   },
-  splinters: [TURQUOISE, PALE, VIOLET, GOLD, CORAL],
+  glow: { color: "#2a8aa0", floor: "#5ae0d0" },
+  splinters: [MOON, MOON_HIGH, NIGHTCAP, GOLD, MOON_DEEP],
 }

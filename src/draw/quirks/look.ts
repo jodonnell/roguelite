@@ -1,5 +1,6 @@
-import type { Container, PointData } from "pixi.js"
+import type { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import type { Corner } from "../hud/clear"
 import type { Spots } from "../look"
 import type { Sparks } from "../sparks/sparks"
 import type { Sayings } from "./sayings"
@@ -20,7 +21,7 @@ export type QuirkView = Readonly<{
     alpha: number,
     spots: Spots,
     time: number,
-    seen: PointData,
+    seen: Corner,
   ) => void
 }>
 

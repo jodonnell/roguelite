@@ -6,6 +6,7 @@ import {
   type Renderer,
   Sprite,
   Texture,
+  type TextureSource,
 } from "pixi.js"
 import {
   createGlassFilter,
@@ -13,6 +14,7 @@ import {
   type Light,
 } from "@/src/draw/glass/filter"
 import { createQuality } from "@/src/draw/glass/quality"
+import { areSent, sendSoon } from "@/src/draw/glass/uploads"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createGlow } from "./glow"
 import type { PaintedPlate } from "./paintPlate"
@@ -27,6 +29,8 @@ export type Surface = Readonly<{
   /** Has the light of a page, once it is painted. */
   glow: () => Glow | null
   setPlate: (painted: PaintedPlate) => void
+  /** Whether it is far from being seen: then the graphics card needn't hold it. */
+  rest: (isResting: boolean) => void
   /** `shown` is how much of the page is seen. */
   draw: (seconds: number, shown: number, lights: readonly Light[]) => void
 }>
@@ -55,6 +59,8 @@ export const createSurface = (name: PlateName): Surface => {
   enlarge.clipToViewport = false
   const filter = createGlassFilter()
   let glow: Glow | null = null
+  let maps: TextureSource[] = []
+  let isAway = false
   let time = 0
   let appeared = 0
 
@@ -87,9 +93,19 @@ export const createSurface = (name: PlateName): Surface => {
     glow: () => glow,
     setPlate(painted) {
       glow = createGlow(painted)
-      filter.showRoom(createRoomSources(painted))
+      const sources = createRoomSources(painted)
+      maps = Object.values(sources)
+      sendSoon(maps)
+      isAway = false
+      filter.showRoom(sources)
       filter.setSun(painted.sun.x, painted.sun.y)
       glass.visible = true
+    },
+    rest(isResting) {
+      if (isResting === isAway || !areSent(maps)) return
+      isAway = isResting
+      if (isResting) for (const map of maps) map.unload()
+      else sendSoon(maps)
     },
     draw(seconds, shown, lights) {
       time += seconds
