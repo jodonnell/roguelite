@@ -1,7 +1,8 @@
-import { bricks, fan, shards, strips } from "../cuts"
+import { fan, shards, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { body } from "./holding"
 
 const MOSS = ["#4a8a7a", "#3e7a70", "#5a9a80"]
 const STONES = ["#4f7488", "#46687e", "#5a8092", "#4a6e88"]
@@ -12,29 +13,49 @@ const GOLD = ["#c89a4a", "#b88a3e"]
 const WOOD = ["#8a6a5a", "#7a5c50", "#9a7864"]
 const SPINE = 960
 
-/** A corbel under the end of a stone that sticks out of the wall. */
-const corbel = (cut: Cutter, x: number, y: number, way: 1 | -1, long: number) =>
+/** Stones that stick out of the wall: a row, how far they do, and from where. */
+const CORBELS = [
+  [16, 3, 1, 1],
+  [13, 5, 1, 1],
+  [10, 7, 1, 1],
+  [7, 5, 1, 1],
+  [4, 10, 1, 1],
+  [27, 4, 1, 1],
+  [30, 6, 1, 1],
+  [21, 4, 2, 1],
+  [24, 5, 2, 1],
+  [16, 3, 31, -1],
+  [13, 5, 31, -1],
+  [10, 5, 31, -1],
+  [7, 6, 31, -1],
+  [4, 10, 31, -1],
+  [27, 4, 31, -1],
+  [30, 6, 31, -1],
+  [21, 4, 30, -1],
+  [24, 5, 30, -1],
+] as const
+
+/** What props up the end of such a stone. */
+const prop = (
+  cut: Cutter,
+  [row, long, from, way]: (typeof CORBELS)[number],
+) => {
+  const x = (aside: number) => (from + way * aside) * 60
+  const y = row * 60
   cut(
     [
-      x,
-      y + 16,
-      x + way * long,
-      y + 16,
-      x + way * (long - 14),
-      y + 44,
-      x + way * long * 0.45,
-      y + 62,
-      x,
-      y + 104,
+      x(0),
+      y + 36,
+      x(long - 0.3),
+      y + 36,
+      x(long * 0.45),
+      y + 66,
+      x(0),
+      y + 108,
     ],
-    {
-      colors: STONES,
-      light: 0.62,
-      unlit: 0.7,
-      cut: (px, py) => (py < y + 44 ? Math.floor((px + 6000) / 62) : 1),
-      lead: 6,
-    },
+    { colors: STONES, light: 0.6, unlit: 0.7, cut: shards(70, 3), lead: 6 },
   )
+}
 
 /** A fish of a few panes, that swims this way. */
 const fish = (cut: Cutter, x: number, y: number, long: number, way: 1 | -1) => {
@@ -94,6 +115,7 @@ export const pageWell: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#7aa8c0", "#6c9ab4", "#88b4c8", "#7298b8"],
   shine: { x: SPINE, y: 90 },
   sun: { x: SPINE - 180, y: -560 },
   back(cut) {
@@ -269,8 +291,7 @@ export const pageWell: Character = {
       light: 0.6,
       cut: strips(-0.6, 32),
     })
-  },
-  front(cut) {
+    for (const one of CORBELS) prop(cut, one)
     // The rope of the bucket that never came up again
     cut(limb([SPINE, 60, SPINE, 226], [7, 7]), {
       colors: GOLD,
@@ -284,6 +305,56 @@ export const pageWell: Character = {
       cut: strips(0.4, 50),
       lead: 4,
     })
+    // Ledges for who climbs up from the water: a comb, and a pair of spectacles
+    cut(limb([570, 2040, 640, 1900], [16, 16]), {
+      colors: GOLD,
+      light: 0.6,
+      cut: strips(1, 40),
+    })
+    cut(limb([740, 2040, 680, 1900], [16, 16]), {
+      colors: GOLD,
+      light: 0.6,
+      cut: strips(1, 40),
+    })
+    cut(limb([1170, 2040, 1240, 1900], [16, 16]), {
+      colors: GOLD,
+      light: 0.6,
+      cut: strips(1, 40),
+    })
+    cut(limb([1340, 2040, 1280, 1900], [16, 16]), {
+      colors: GOLD,
+      light: 0.6,
+      cut: strips(1, 40),
+    })
+    for (const side of [-1, 1] as const) {
+      const at = (x: number) => SPINE + side * x
+      // Its pages are held fast by the roots of the well.
+      cut(
+        limb(
+          [
+            at(900),
+            1010,
+            at(700),
+            1130,
+            at(560),
+            1190,
+            at(380),
+            1230,
+            at(300),
+            1216,
+          ],
+          [18, 15, 13, 10, 5],
+        ),
+        {
+          colors: ["#6a5a6c", "#5c4e62"],
+          light: 0.6,
+          unlit: 0.7,
+          cut: strips(0.6, 70),
+        },
+      )
+    }
+  },
+  front(cut) {
     cut([780, 255, 1140, 255, 1102, 372, 818, 372], {
       colors: WOOD,
       light: 0.62,
@@ -311,52 +382,19 @@ export const pageWell: Character = {
         })
       }
     }
-    // What sticks out of the wall
-    for (const [row, long] of [
-      [16, 180],
-      [13, 300],
-      [10, 420],
-      [7, 300],
-      [4, 600],
-      [27, 240],
-      [30, 360],
-    ]) {
-      corbel(cut, 60, row * 60, 1, long)
-    }
-    for (const [row, long] of [
-      [16, 180],
-      [13, 300],
-      [10, 300],
-      [7, 360],
-      [4, 600],
-      [27, 240],
-      [30, 360],
-    ]) {
-      corbel(cut, 1860, row * 60, -1, long)
-    }
-    for (const [row, long] of [
-      [21, 240],
-      [24, 300],
-    ]) {
-      corbel(cut, 120, row * 60, 1, long)
-      corbel(cut, 1800, row * 60, -1, long)
-    }
     // The book: two halves of many pages, in a cover with gilded corners
     for (const side of [-1, 1] as const) {
       const at = (x: number) => SPINE + side * x
-      cut([at(0), 1096, at(540), 1096, at(540), 1172, at(0), 1172], {
+      body(cut, [at(0), 1096, at(540), 1096, at(540), 1172, at(0), 1172], {
         colors: PAPER,
-        light: 0.62,
-        unlit: 0.72,
+        light: 0.66,
         cut: (x, y) =>
           Math.floor((y - 1096) / 13) * 9 +
           Math.floor((x + Math.floor(y / 13) * 97) / 210),
-        inner: 1.6,
       })
-      cut([at(0), 1168, at(556), 1168, at(566), 1206, at(0), 1206], {
+      body(cut, [at(0), 1168, at(556), 1168, at(566), 1206, at(0), 1206], {
         colors: COVER,
-        light: 0.6,
-        unlit: 0.7,
+        light: 0.7,
         cut: strips(0, 118),
       })
       cut([at(500), 1160, at(572), 1160, at(572), 1212, at(470), 1212], {
@@ -365,30 +403,6 @@ export const pageWell: Character = {
         unlit: 0.7,
         cut: shards(40, 3),
       })
-      // Its pages are held fast by the roots of the well.
-      cut(
-        limb(
-          [
-            at(900),
-            1010,
-            at(700),
-            1130,
-            at(560),
-            1190,
-            at(380),
-            1230,
-            at(300),
-            1216,
-          ],
-          [18, 15, 13, 10, 5],
-        ),
-        {
-          colors: ["#6a5a6c", "#5c4e62"],
-          light: 0.6,
-          unlit: 0.7,
-          cut: strips(0.6, 70),
-        },
-      )
     }
     cut(
       [SPINE - 34, 1084, SPINE + 34, 1084, SPINE + 26, 1216, SPINE - 26, 1216],
@@ -398,33 +412,5 @@ export const pageWell: Character = {
         cut: strips(Math.PI / 2, 34),
       },
     )
-    // Ledges for who climbs up from the water: a comb, and a pair of spectacles
-    cut(limb([570, 2040, 640, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([740, 2040, 680, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([1170, 2040, 1240, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    cut(limb([1340, 2040, 1280, 1900], [16, 16]), {
-      colors: GOLD,
-      light: 0.6,
-      cut: strips(1, 40),
-    })
-    for (const x of [540, 1140]) {
-      cut(box(x, 1875, 240, 22), {
-        colors: WOOD,
-        light: 0.62,
-        cut: bricks(60, 22, 1),
-      })
-    }
   },
 }

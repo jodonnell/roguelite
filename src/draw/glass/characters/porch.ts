@@ -140,8 +140,6 @@ export const porch: Character = {
         })
       }
     }
-  },
-  front(cut) {
     // The beams are held: the low one by a post, the high one by struts.
     const beam = { colors: TIMBER, light: 0.62, unlit: 0.7 }
     cut(box(60, 440, 600, 22), { ...beam, cut: strips(0, 120) })
@@ -198,6 +196,8 @@ export const porch: Character = {
       }
       x += wide + 48
     }
+  },
+  front(cut) {
     // Ivy that found the way up the corner
     for (let i = 0; i < 15; i += 1) {
       const y = 900 - i * 34

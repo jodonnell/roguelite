@@ -2,9 +2,12 @@ import { fan, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { block, body } from "./holding"
 
 const LINEN = ["#8a86a0", "#7e7a98", "#9692aa", "#848094"]
 const OAK = ["#9a7060", "#8a6256", "#a87e6a"]
+/** Reels, sticks and the table are of paler wood on top. */
+const LID = ["#c08a6a", "#b07c60", "#cc9876"]
 const STEEL = ["#8aa8bc", "#7a98b0", "#9ab6c6"]
 const PLUM = ["#6a4a80", "#5e4274", "#76548c"]
 const MINT = ["#4f9a8c", "#438a80", "#5caa98"]
@@ -12,34 +15,30 @@ const OCHRE = ["#b88a48", "#a87c40", "#c89a58"]
 const BLUE = ["#4a6ca8", "#3f6098", "#587cb8"]
 const GOLD = ["#c89a4a", "#d8ac5c"]
 
-/** A reel of thread that stands on its end, with a lid that can be stood on. */
-const reel = (
-  cut: Cutter,
+type Reel = readonly [
   left: number,
   right: number,
   top: number,
   bottom: number,
   colors: readonly string[],
-) => {
+]
+
+/** What one climbs by: reels of thread, the tall ones on others. */
+const REELS: readonly Reel[] = [
+  [720, 900, 660, 840, BLUE],
+  [660, 900, 840, 1020, OCHRE],
+  [1080, 1320, 840, 1020, MINT],
+  [1140, 1320, 660, 840, PLUM],
+  [1620, 1860, 840, 1020, BLUE],
+]
+
+/** The thread of a reel, and its foot. One walks past them. */
+const reel = (cut: Cutter, [left, right, top, bottom, colors]: Reel) => {
   const middle = (left + right) / 2
   const half = (right - left) / 2
-  const wood = { colors: OAK, light: 0.6, unlit: 0.7, cut: strips(0, 44) }
-  cut(
-    [
-      left,
-      top + 16,
-      right,
-      top + 16,
-      right - 14,
-      top + 36,
-      left + 14,
-      top + 36,
-    ],
-    wood,
-  )
   cut(box(middle - half * 0.68, top + 36, half * 1.36, bottom - top - 60), {
     colors,
-    light: 0.58,
+    light: 0.5,
     unlit: 0.66,
     cut: strips(Math.PI / 2 + 0.09, 21),
     inner: 2.2,
@@ -55,9 +54,36 @@ const reel = (
       left,
       bottom,
     ],
-    wood,
+    { colors: OAK, light: 0.42, unlit: 0.66, cut: strips(0, 44) },
   )
 }
+
+/** Its lid, on which one stands. */
+const lid = (cut: Cutter, [left, right, top]: Reel) =>
+  body(
+    cut,
+    [
+      left,
+      top,
+      right,
+      top,
+      right,
+      top + 24,
+      right - 16,
+      top + 42,
+      left + 16,
+      top + 42,
+      left,
+      top + 24,
+    ],
+    { colors: LID, light: 0.8, cut: strips(0, 60) },
+  )
+
+/** Boards that hang on threads: a yardstick, and a hem that is still on the line. */
+const HUNG = [
+  [660, 1140, 240],
+  [1200, 1560, 300],
+] as const
 
 /** A sewing table, as large as a hall, and all that was left on it. */
 export const ribbonShelves: Character = {
@@ -73,6 +99,7 @@ export const ribbonShelves: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: OCHRE,
   shine: { x: 960, y: 520 },
   sun: { x: 700, y: -520 },
   back(cut) {
@@ -191,6 +218,28 @@ export const ribbonShelves: Character = {
         lead: 5,
       })
     }
+    for (const one of REELS) reel(cut, one)
+    for (const [left, right, y] of HUNG) {
+      for (const x of [left + 40, right - 40]) {
+        cut(limb([x, 60, x, y + 14], [3, 3]), {
+          colors: GOLD,
+          light: 0.62,
+          cut: strips(Math.PI / 2, 36),
+          lead: 2.5,
+        })
+      }
+    }
+    // Two pins hold up a ruler over the hatch
+    for (const x of [1400, 1600]) {
+      cut(limb([x, 660, x, 966], [3, 3]), {
+        colors: STEEL,
+        light: 0.5,
+        lead: 3,
+      })
+    }
+  },
+  holds(cut) {
+    for (const one of REELS) lid(cut, one)
   },
   front(cut) {
     // The left bank is cloth, folded and piled up.
@@ -209,7 +258,8 @@ export const ribbonShelves: Character = {
     pile.forEach(([left, right, y, high, colors], i) => {
       const round = Math.min(26, high / 2)
       const end = y === 496 ? 600 : right
-      cut(
+      body(
+        cut,
         [
           left,
           y,
@@ -228,72 +278,28 @@ export const ribbonShelves: Character = {
         ],
         {
           colors,
-          light: 0.56,
-          unlit: 0.66,
+          light: 0.7,
           cut: (x, py) =>
             Math.floor((x + i * 53) / 104) * 3 + (py > y + high * 0.55 ? 1 : 0),
-          inner: 2.4,
-          lead: 6,
         },
       )
     })
-    cut([366, 380, 366, 496, 600, 496], {
+    body(cut, [366, 380, 366, 496, 600, 496], {
       colors: OCHRE,
-      light: 0.56,
-      unlit: 0.66,
+      light: 0.7,
       cut: strips(Math.PI / 2, 66),
     })
     // The right bank is the top of the table, with a brass rule let into it.
-    cut(box(1320, 496, 540, 46), {
-      colors: OAK,
-      light: 0.6,
-      unlit: 0.7,
-      cut: strips(0, 132),
-    })
-    cut(box(1320, 542, 540, 28), {
-      colors: GOLD,
-      light: 0.6,
-      unlit: 0.7,
-      cut: strips(0, 30),
-      inner: 1.8,
-    })
-    cut(box(1320, 570, 540, 90), {
-      colors: OAK,
-      light: 0.54,
-      unlit: 0.66,
-      cut: strips(0, 180),
-    })
-    // What one climbs by: reels of thread, the tall ones on others
-    reel(cut, 720, 900, 660, 840, BLUE)
-    reel(cut, 660, 900, 840, 1020, OCHRE)
-    reel(cut, 1080, 1320, 840, 1020, MINT)
-    reel(cut, 1140, 1320, 660, 840, PLUM)
-    reel(cut, 1620, 1860, 840, 1020, BLUE)
-    // A yardstick on two threads, and a hem that is still on the line
-    for (const [left, right, y] of [
-      [660, 1140, 240],
-      [1200, 1560, 300],
-    ]) {
-      cut(box(left, y + 16, right - left, 20), {
-        colors: OCHRE,
-        light: 0.62,
-        unlit: 0.7,
-        cut: strips(0, 30),
-        inner: 1.8,
+    for (const [y, high, wide, colors] of [
+      [8.27, 0.76, 132, LID],
+      [9.03, 0.47, 30, GOLD],
+      [9.5, 1.5, 180, LID],
+    ] as const) {
+      block(cut, [22, y, 9, high], {
+        colors,
+        light: 0.66,
+        cut: strips(0, wide),
       })
-      for (const x of [left + 40, right - 40]) {
-        cut(limb([x, 60, x, y + 14], [3, 3]), {
-          colors: GOLD,
-          light: 0.62,
-          cut: strips(Math.PI / 2, 36),
-          lead: 2.5,
-        })
-        cut(ellipse(x, y + 26, 11, 11, 14), {
-          colors: STEEL,
-          light: 0.66,
-          lead: 4,
-        })
-      }
     }
   },
 }

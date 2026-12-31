@@ -228,6 +228,7 @@ export const inkDrip: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#b0a0d0", "#bcacd8", "#a494c6"],
   hasRoses: false,
   back(cut) {
     // Light falls in by the neck, and gets green on its way down.
