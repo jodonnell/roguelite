@@ -33,23 +33,27 @@ Running, jumping and the first blow are as they were. In `feel.test.ts` only the
 
 ## How often he wins
 
-Whole castles, played by the bots of a decent player:
+Whole castles, played by the bots of a decent player, all with the same code as here:
 
-| Hero                    | with no gold | with 1800 gold |
-| ----------------------- | ------------ | -------------- |
-| Bellguard now           | 10 of 40     | 20 of 40       |
-| Bellguard, as in main   | 2 of 14      | 19 of 40       |
-| Miller, as in main      | 4 of 14      | 24 of 40       |
-| Grandmother, as in main | 0 of 14      | 14 of 40       |
+| Hero        | With no gold | With 1800 gold |
+| ----------- | ------------ | -------------- |
+| Bellguard   | 10 of 20     | 14 of 16       |
+| Miller      | 9 of 20      | 14 of 16       |
+| Magpie      | 8 of 20      | 12 of 16       |
+| Grandmother | 3 of 20      | 12 of 16       |
+| Foxglove    | 0 of 20      | 3 of 16        |
 
-- These were played before I merged the newest `main`. The other heroes don't have their new styles here: **play all five against each
-  other once they are joined.**
-- With no gold he is ahead of most. The Eiderdowager is his easiest boss, and the Tollcrab his hardest.
-- One castle in eight or so ends with the bot stuck, mostly in "Once Upon a Page" (`greatSpine`). In `main` it is as often.
+- So he is level with the best. Only he and the Magpie have their new styles here: **play all five against each other once they are
+  joined.**
+- **Castles are easier for everybody than a day ago.** On an older `main` the Miller won 24 of 40 with 1800 gold, and he 20 of 40. Then I
+  merged a newer one, and he won 36 of 40 with the same numbers. I have not looked for the cause. It came with the merge of Huffkin and
+  Dame Treble, the ways out that are seen, or what else was in there.
+- The Eiderdowager is his easiest boss, and the Tollcrab his hardest.
+- One castle in ten or so ends with the bot stuck, often in "Once Upon a Page" (`greatSpine`). It was as often in `main`.
 
 ## What I chose
 
-- **125 health and not 140.** With 140 he won 30 of 40.
+- **125 health and not 140.** With 140, and a stronger charge, he won 30 of 40 where the Miller won 24.
 - **X in the bell without light** waits until the bell can come up. Else ducking was a way to strike faster.
 - **Spikes give no light,** as they are always there.
 - **With a found weapon** he has no row of three, and light goes into the next blow, as before. The charge and the toll stay.
