@@ -1,8 +1,17 @@
 import { BITE_STEPS } from "@/src/sim/heroes/knacks/angler"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
-import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import { easeOut, overshoot, swingOver } from "../pose"
 import {
   aim,
@@ -13,16 +22,20 @@ import {
   type Moves,
 } from "./moves"
 
-const SKIN = "#e8a06a"
-const HAIR = "#ffe08a"
-const HULL = ["#1fb4c4", "#189cb0"]
-const CREAM = "#fff0cc"
-const OILSKIN = ["#f6e04a", "#ecd03a"]
-const NAVY = "#2c4a8a"
-const BOOT = "#2f8a62"
-const WOOD = "#9a6234"
-const GOLD = "#ffcf4a"
-const FLOAT = "#ff7ab0"
+const HULL = "#1a8a9a"
+const HULL_DEEP = "#123a7a"
+const HULL_LIGHT = "#8af0d8"
+const OILSKIN = "#e8b024"
+const OIL_DEEP = "#7a2a3c"
+const OIL_LIGHT = "#fff07a"
+const WOOD = "#a8683a"
+const WOOD_LIGHT = "#ffd890"
+const WEED = "#3a9a5a"
+const WEED_LIGHT = "#d0f07a"
+const DARK = "#1a1648"
+const ROPE = "#e8cf9a"
+const FLOAT = "#ff8a6a"
+const LAMP = "#ff9e1a"
 
 /** Boots that are too large, and a boat that has to catch up. */
 const running = (stride: number): Change => {
@@ -296,159 +309,374 @@ const moves: Partial<Moves> = {
   },
 }
 
+const oval = (x: number, y: number, a: number, b = a) =>
+  ring(x, y, a, b).slice(0, 24)
+
+/** Fine lines along the wood. */
+const grain = (from: number, to: number, half: number): Stroke[] =>
+  between([from, -half, to, -half], [from, half, to, half], 2, (points) =>
+    line(points, 1.4, { strength: 0.55 }),
+  )
+
 /** The oar of the boat, which is all that was left with it. */
 const oar: Glass = [
   {
-    points: [-42, -5, 120, -5, 120, 5, -42, 5],
-    colors: [WOOD, "#b0743e"],
+    points: [-46, -5.5, 118, -5.5, 118, 5.5, -46, 5.5],
+    colors: [WOOD],
     isSharp: true,
     outer: 4.5,
-    cut: (x) => Math.floor((x + 42) / 56),
-  },
-  {
-    points: [-52, -9, -37, -10, -37, 10, -52, 9],
-    colors: [GOLD],
-    outer: 4,
+    painted: {
+      high: WOOD_LIGHT,
+      strokes: [
+        ...grain(-42, 112, 1.6),
+        // Bound with rope, where it is held.
+        ...[-20, -12, -4, 4, 12].map((x) =>
+          line([x, -5.5, x + 4, 5.5], 3.4, { paint: ROPE, strength: 0.95 }),
+        ),
+      ],
+    },
   },
   {
     points: [
-      100, -5, 118, -21, 150, -26, 178, -24, 187, -10, 187, 10, 178, 24, 150,
-      26, 118, 21, 100, 5,
+      104, -6, 122, -20, 150, -26, 176, -24, 187, -9, 187, 9, 176, 24, 150, 26,
+      122, 20, 104, 6,
     ],
-    colors: [CREAM, "#ffe6b4"],
+    colors: ["#f0d8a8", HULL],
     light: 1.15,
-    cut: (x, y) => (x > 158 ? 2 : y < 0 ? 0 : 1),
-  },
-  {
-    points: [156, -25, 179, -24, 187, -10, 187, 10, 179, 24, 156, 25],
-    colors: [HULL[0]],
-    light: 1.15,
-    outer: 3.5,
+    outer: 5,
+    inner: 2.6,
+    cut: alongLines([158, -30, 154, 0, 158, 30]),
+    painted: {
+      deep: "#5a3a78",
+      high: "#fffbd0",
+      round: 16,
+      grain: 0,
+      strokes: [
+        line([110, 0, 140, -1, 182, 0], 3, { strength: 0.7 }),
+        ...between(
+          [124, -14, 150, -18, 180, -14],
+          [124, 14, 150, 18, 180, 14],
+          4,
+          (points) => line(points, 1.3, { strength: 0.45 }),
+        ),
+      ],
+    },
   },
 ]
 
-/** Someone small from the moat, under an upturned boat. */
+/** Its keel is up, and its bow is a peak that keeps the rain off. */
+const boat: Glass = [
+  // What makes a fish curious: a lantern, on a rope from the bow.
+  {
+    points: [89, 6, 95, 6, 94, 30, 90, 30],
+    colors: [ROPE],
+    isSharp: true,
+    outer: 3,
+    painted: {},
+  },
+  {
+    points: [82, 30, 102, 30, 106, 40, 103, 54, 81, 54, 78, 40],
+    colors: [LAMP],
+    light: 1.8,
+    outer: 4.5,
+    painted: {
+      deep: "#ff9a2a",
+      high: "#ffd84a",
+      relief: 0.5,
+      strokes: [
+        wash([92, 39, 92, 47], 6, 0.9, "#fff6b0"),
+        line([87, 31, 86, 53], 2, { strength: 0.8 }),
+        line([97, 31, 98, 53], 2, { strength: 0.8 }),
+      ],
+    },
+  },
+  {
+    // Three great planks, one over the other.
+    points: [
+      -80, 9, -86, -16, -84, -46, -60, -58, -34, -68, 6, -73, 44, -65, 74, -44,
+      93, -16, 103, 8, 60, 6, 10, 12, -40, 11,
+    ],
+    colors: [HULL],
+    light: 1.12,
+    outer: 5.5,
+    inner: 2.8,
+    cut: alongLines(
+      [-92, -18, -40, -28, 6, -31, 50, -24, 106, 2],
+      [-92, -36, -46, -47, 6, -52, 48, -44, 100, -14],
+    ),
+    painted: {
+      deep: HULL_DEEP,
+      high: HULL_LIGHT,
+      round: 46,
+      hatch: 0.05,
+      grain: 0.05,
+      strokes: [
+        // Each throws a shadow on the next one.
+        wash([-82, -13, -38, -22, 8, -25, 50, -18, 92, 0], 6, 0.35),
+        wash([-82, -31, -42, -41, 6, -46, 48, -38, 88, -14], 6, 0.35),
+        ...[2, -21, -43].flatMap((y) =>
+          between(
+            [-70, y - 3, -34, y - 10, 10, y - 13, 60, y - 6],
+            [-72, y + 5, -34, y - 2, 10, y - 5, 66, y + 2],
+            2,
+            (points) => line(points, 1.4, { strength: 0.4 }),
+          ),
+        ),
+        wash([14, -64, 42, -54, 66, -34], 8, 0.42, "light"),
+        // The moat has left its mark on it, all around.
+        wash([-74, 4, -36, 5, 10, 7, 58, 1, 92, 3], 7, 0.5, WEED),
+      ],
+    },
+  },
+  {
+    // The keel.
+    points: [
+      -92, -44, -92, -58, -64, -68, -36, -78, 6, -84, 50, -76, 84, -52, 104,
+      -20, 112, 8, 101, 10, 93, -14, 74, -42, 44, -63, 6, -72, -34, -67, -62,
+      -57,
+    ],
+    colors: [WOOD],
+    outer: 4.5,
+    painted: {
+      deep: "#5a2050",
+      high: WOOD_LIGHT,
+      round: 7,
+      strokes: [
+        line([-84, -53, -36, -73, 6, -78, 48, -70, 80, -46, 102, -8], 1.8, {
+          strength: 0.6,
+        }),
+      ],
+    },
+  },
+  {
+    // Somebody sat here, and it still has the rail.
+    points: [
+      -84, 3, -40, 7, 10, 10, 60, 4, 108, 4, 112, 14, 60, 18, 10, 24, -42, 21,
+      -86, 16,
+    ],
+    colors: [WOOD],
+    light: 1.1,
+    outer: 4.5,
+    painted: {
+      deep: "#5a2050",
+      high: WOOD_LIGHT,
+      round: 8,
+      strokes: along(
+        [-78, 10, -40, 14, 10, 17, 60, 11, 96, 8],
+        8,
+        (x, y): Stroke => spot(oval(x, y, 2.6), "#5a2a48", { strength: 0.8 }),
+      ),
+    },
+  },
+  {
+    // It leaked here once. That is what the rest of the coat was for.
+    points: [-52, -36, -26, -42, -21, -20, -48, -14],
+    colors: [OILSKIN],
+    isSharp: true,
+    outer: 3,
+    painted: {
+      deep: OIL_DEEP,
+      high: OIL_LIGHT,
+      strokes: (
+        [
+          [-46, -37, -44, -31],
+          [-34, -40, -32, -34],
+          [-44, -20, -43, -14],
+          [-31, -23, -30, -17],
+        ] as const
+      ).map((points) => line([...points], 2, { strength: 0.9 })),
+    },
+  },
+]
+
+const eyesIn = (look: Look): Glass =>
+  ([-1, 1] as const).flatMap((side) =>
+    lampEye(
+      {
+        x: side * 13,
+        y: 0,
+        size: side < 0 ? 8.6 : 8,
+        color: LAMP,
+        high: "#fff8c0",
+        inward: side < 0 ? 1 : -1,
+      },
+      look,
+    ),
+  )
+
+const sleeve = (color: string): Glass => [
+  {
+    // Mittens, against the cold of the moat.
+    points: [36, -10, 46, -14, 58, -9, 61, 3, 54, 12, 38, 11],
+    colors: [HULL],
+    outer: 4,
+    painted: {
+      deep: HULL_DEEP,
+      high: HULL_LIGHT,
+      strokes: [line([46, -13, 50, -4, 58, -3], 1.8, { strength: 0.7 })],
+    },
+  },
+  {
+    points: [
+      -11, -12, 12, -14, 32, -13, 43, -15, 43, 15, 30, 13, 12, 14, -11, 12,
+    ],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      deep: OIL_DEEP,
+      high: OIL_LIGHT,
+      strokes: [
+        line([35, -13, 33, 0, 35, 13], 2.4, { strength: 0.7 }),
+        line([10, -12, 14, -3, 11, 5], 2, { strength: 0.55 }),
+      ],
+    },
+  },
+]
+
+/** Waders, with room for a second pair of feet. */
+const waderOf = (color: string): Glass => [
+  {
+    points: [
+      -15, -10, 14, -10, 15, 12, 22, 20, 36, 23, 42, 32, 39, 41, -16, 41, -18,
+      20,
+    ],
+    colors: [color],
+    outer: 5,
+    painted: {
+      deep: HULL_DEEP,
+      high: HULL_LIGHT,
+      round: 14,
+      strokes: [
+        line([-16, 34, 12, 35, 38, 33], 2.4, { strength: 0.75 }),
+        line([-13, 8, 0, 12, 13, 9], 2, { strength: 0.55 }),
+        wash([20, 25, 32, 27], 5, 0.5, "light"),
+      ],
+    },
+  },
+]
+
+/** Someone from the moat, of whom nobody has seen more than two eyes. */
 export const angler: HeroGlass = {
   moves,
   anatomy: {
-    neck: { x: 6, y: -80, turn: 0 },
-    hat: { x: 0, y: -50 },
-    eyes: { x: 18, y: -30 },
-    nearShoulder: { x: 20, y: -74 },
-    farShoulder: { x: -20, y: -74 },
-    cape: { x: -46, y: -128 },
+    neck: { x: 4, y: -80, turn: 0 },
+    hat: { x: 0, y: -49 },
+    eyes: { x: 17, y: -13 },
+    nearShoulder: { x: 22, y: -72 },
+    farShoulder: { x: -22, y: -72 },
+    cape: { x: -48, y: -122 },
     hanging: [0.32, 0.16, 0.08, 0.04, 0].map((by) => Math.PI / 2 + by),
   },
   helm: [
     {
-      points: [-38, -50, 8, -58, 48, -50, 44, -34, -8, -32, -20, 4, -42, -4],
-      colors: [HAIR],
-      cut: (x) => (x < -16 ? 0 : 1),
-    },
-    {
-      points: [-24, -44, 10, -54, 44, -44, 50, -22, 38, 2, 10, 10, -16, 2],
-      colors: [SKIN],
-      light: 1.05,
-    },
-    { points: oval(38, -18, 9, 8), colors: ["#ff9a6a"], outer: 3.5 },
-    ...[-12, -4, -8].map((x, i) => ({
-      points: oval(x, -14 + (i % 3) * 5, 2),
-      colors: ["#a85a34"],
-      outer: 0.5,
-    })),
-    line([4, -9, 18, -2, 34, -8, 30, 1, 17, 4, 7, 0]),
-    { points: [14, -4, 22, -3, 21, 1, 15, 1], colors: ["#fff8ea"], outer: 1 },
-  ],
-  hat: [
-    // The keel, which goes on over the bow.
-    {
+      // All that is seen under the boat.
       points: [
-        -64, -46, -58, -56, 28, -62, 66, -46, 92, -16, 104, -12, 96, -2, 78,
-        -14, 56, -38, 20, -48, -56, -42,
+        -46, -44, 4, -48, 50, -42, 50, -18, 38, 4, 6, 12, -28, 4, -46, -18,
       ],
-      colors: [WOOD],
-      isSharp: true,
-      outer: 4,
-      cut: (x) => Math.floor((x + 70) / 60),
+      colors: [DARK],
+      light: 0.62,
+      outer: 4.5,
+      painted: { high: "#4a4aa8", round: 20 },
     },
-    // Three planks from the stern to the bow, one over the other.
-    ...[0, 1, 2].map((i) => ({
+    {
+      // A beard, or something that grew there.
       points: [
-        -70 + i * 3,
-        -34 + i * 16,
-        20,
-        -50 + i * 16,
-        58 + i * 6,
-        -36 + i * 12,
-        88,
-        -8 + i * 3,
-        60,
-        -14 + i * 9,
-        20,
-        -28 + i * 15,
-        -72 + i * 2,
-        -14 + i * 12,
+        -46, -18, -30, -4, -10, 1, 12, 0, 34, -5, 50, -16, 50, 4, 43, 18, 36,
+        10, 31, 28, 21, 17, 13, 36, 2, 20, -8, 33, -16, 17, -29, 24, -33, 9,
+        -46, 10,
       ],
-      colors: [HULL[i % 2]],
+      colors: [WEED],
       light: 1.05,
-      outer: 4,
-      cut: (x: number) => Math.floor((x + 80 + i * 26) / 62),
-    })),
-    {
-      points: [-78, 12, -76, -4, 0, 0, 84, -7, 100, -10, 90, 8, 0, 14],
-      colors: [CREAM],
-      light: 1.15,
-      cut: (x) => Math.floor((x + 80) / 44),
-    },
-    // Where an oar goes.
-    { points: oval(4, -8, 8), colors: [GOLD], light: 1.2, outer: 4 },
-    // A patch, where it once leaked.
-    {
-      points: [-40, -34, -18, -40, -14, -20, -36, -15],
-      colors: [OILSKIN[0]],
-      isSharp: true,
-      outer: 3.5,
+      outer: 4.5,
+      painted: {
+        deep: "#1a2a68",
+        high: WEED_LIGHT,
+        round: 12,
+        strokes: [
+          ...between(
+            [-40, -8, -38, 4, -40, 8],
+            [44, -8, 46, 4, 43, 14],
+            9,
+            (points) => line(points, 2, { strength: 0.6 }),
+          ),
+          wash([-10, 4, 14, 4, 36, -1], 5, 0.45, "light"),
+        ],
+      },
     },
   ],
-  eyes: eyesOf({ apart: 12, across: 9, down: 9 }),
+  hat: boat,
+  eyes: {
+    calm: eyesIn("calm"),
+    tired: eyesIn("tired"),
+    fierce: eyesIn("angry"),
+    hurt: eyesIn("shut"),
+  },
   body: [
-    // A striped jersey under a fisher's apron.
     {
-      points: [-26, -62, 26, -62, 34, -18, 28, 8, -28, 8, -34, -18],
-      colors: [CREAM, NAVY],
-      isSharp: true,
-      cut: (_, y) => Math.floor((y + 62) / 11),
-    },
-    {
-      points: [-18, -46, 26, -46, 36, -16, 38, 12, -26, 12, -26, -16],
-      colors: OILSKIN,
+      // An oilskin that stands by itself.
+      points: [
+        -24, -62, 24, -62, 34, -28, 44, 6, 38, 14, 0, 18, -38, 14, -44, 6, -34,
+        -28,
+      ],
+      colors: [OILSKIN],
       light: 1.05,
-      cut: (_, y) => (y < -18 ? 0 : 1),
+      outer: 5,
+      inner: 2.6,
+      cut: alongLines([8, -66, 10, -20, 6, 20]),
+      painted: {
+        deep: OIL_DEEP,
+        high: OIL_LIGHT,
+        round: 26,
+        hatch: 0.12,
+        grain: 1.5,
+        strokes: [
+          // The shadow of the boat.
+          wash([-26, -54, 0, -50, 28, -54], 16, 0.45),
+          ...between([-20, -34, -30, 8], [-2, -34, -8, 12], 3, (points) =>
+            line(points, 2.2, { strength: 0.5 }),
+          ),
+          line([26, -30, 32, 8], 2.4, { strength: 0.5 }),
+          line([-40, 6, 0, 10, 40, 6], 2, { strength: 0.65 }),
+          ...[-32, -12].flatMap((y) => [
+            line([4, y, 20, y + 1], 5, { paint: WOOD, strength: 1 }),
+            line([4, y + 3, 20, y + 4], 1.4, { strength: 0.7 }),
+          ]),
+        ],
+      },
     },
-    { points: oval(20, -38, 4), colors: [NAVY], outer: 2 },
   ],
-  nearArm: armOf("#f4e6c4", SKIN, 0.95),
-  farArm: armOf(NAVY, SKIN, 0.95),
-  nearLeg: legOf(BOOT, OILSKIN[1]),
-  farLeg: legOf("#226648", "#c8ac2c"),
+  nearArm: sleeve(OILSKIN),
+  farArm: sleeve("#b8781e"),
+  nearLeg: waderOf("#1f7a8c"),
+  farLeg: waderOf("#1a5a78"),
   // The rope that the boat was tied up with, and its float.
   cape: [
     {
       points: [0, -4, 62, -4, 62, 4, 0, 4],
-      colors: ["#e8cf9a"],
+      colors: [ROPE],
       isSharp: true,
       outer: 3.5,
-      cut: (x) => Math.floor(x / 16),
+      painted: {
+        strokes: along([4, 0, 60, 0], 9, (x) =>
+          line([x - 3, 4, x + 3, -4], 1.8, { strength: 0.6 }),
+        ),
+      },
     },
     {
       points: oval(76, 0, 17, 14),
-      colors: [FLOAT, CREAM],
-      light: 1.15,
-      cut: (x) => (x < 77 ? 0 : 1),
+      colors: [FLOAT],
+      light: 1.1,
+      outer: 4.5,
+      painted: {
+        deep: "#8a2a5a",
+        high: "#ffd8a0",
+        strokes: [line([76, -14, 80, 0, 76, 14], 7, { paint: "#ffe8c0" })],
+      },
     },
   ],
   weapon: oar,
   weaponLength: 187,
+  glow: { color: "#1a7a90", floor: "#ffd070" },
   bladeLight: ["#c8fbff", "#7ae4ee", "#ffffff"],
-  ownColors: [HULL[0], OILSKIN[0], CREAM, FLOAT],
+  ownColors: [HULL, OILSKIN, WEED, FLOAT],
 }
