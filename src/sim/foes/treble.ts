@@ -1,4 +1,4 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw } from "@/src/sim/random"
 import { launch } from "@/src/sim/shots"
 import {
@@ -155,7 +155,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
       foe.vx = 0
       if (foe.moodSteps === 1) {
         // `aimY` is where the first note hangs, and below 0 if the last falls first.
-        const middle = (ROOM_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
+        const middle = (SCREEN_COLUMNS * CELL - (NOTES - 1) * NOTES_APART) / 2
         const from = middle - CELL / 2 + draw(run, CELL)
         foe.aimY = draw(run, 2) === 0 ? from : -from
         hangNotes(run, { from, count: NOTES, isUp: foe.aimY > 0 })

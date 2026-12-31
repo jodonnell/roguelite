@@ -7,9 +7,12 @@
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance unhurt          whether each boss can be beaten with no upgrade
+ *                                   and without a scratch, by each hero
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
- * With `bellChamber` or `organLoft` after it, families only meet that boss.
+ * With `bellChamber`, `organLoft` or `dryingLoft` after it, families only meet
+ * that boss.
  * A number after that plays so many times as much: `npm run balance foes 3`.
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
@@ -20,7 +23,7 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades"]
+const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -35,16 +38,26 @@ const QUIRKS = [
   "storyteller",
 ]
 const UPGRADES = [
+  "backPocket",
+  "brambleGarters",
+  "carelessMatch",
   "cloudBoots",
   "deepPurse",
+  "fireflyJar",
   "heavyHeels",
   "honeyThimble",
+  "longLook",
   "nimbleWrists",
+  "politeHelm",
   "porridge",
+  "secondHelpings",
+  "sourdoughSpine",
+  "spareEgg",
   "swallowRibbon",
+  "thirdCharm",
   "whetstone",
 ]
-const BOSSES = ["bellChamber", "organLoft"]
+const BOSSES = ["bellChamber", "organLoft", "dryingLoft"]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
 
@@ -312,6 +325,37 @@ if (isWanted("upgrades")) {
     await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
   }
   print("What an upgrade brings by itself", rows)
+}
+
+if (isWanted("unhurt")) {
+  const tries = 2 * times
+  const jobs = ["tollcrab", "eiderdowager"].flatMap((boss) =>
+    HEROES.flatMap((hero) =>
+      Array.from({ length: tries }, (_, i) => ({
+        kind: "unhurt",
+        boss,
+        hero,
+        seed: i + 1,
+      })),
+    ),
+  )
+  const fights = await playAll(jobs)
+  print(
+    "Whether a hero with no upgrade beats a boss without being hit",
+    Array.from({ length: jobs.length / tries }, (_, i) => {
+      const { boss, hero } = jobs[i * tries]
+      const list = fights.slice(i * tries, (i + 1) * tries)
+      return {
+        boss,
+        hero,
+        fights: list.length,
+        won: list.filter(({ hasWon }) => hasWon).length,
+        "won, never hit": list.filter((f) => f.hasWon && f.hits === 0).length,
+        "times hit": list.map(({ hits }) => hits).join(", "),
+        seconds: list.map(({ seconds }) => Math.round(seconds)).join(", "),
+      }
+    }),
+  )
 }
 
 for (const worker of workers) worker.terminate()

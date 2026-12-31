@@ -12,7 +12,6 @@ import {
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
 import type { RoomName } from "@/src/sim/rooms"
-import { SIDES } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -60,11 +59,15 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   blot: "sloshpot",
   chip: "tollcrab",
   groan: "the pair",
+  down: "eiderdowager",
+  honk: "eiderdowager",
   knell: "tollcrab",
+  pillow: "eiderdowager",
   puddle: "puddlewick",
   puff: "huffkin",
   quaver: "treble",
   squeal: "treble",
+  quill: "eiderdowager",
   wave: "tollcrab",
 }
 
@@ -107,7 +110,7 @@ const healthOfBosses = (run: Run) =>
 const startWith = ({ random, heir, levels, boss }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const stats = statsOf(heir, levels)
-    const run = startRun({ random: random + i, heir, stats, color: 0 })
+    const run = startRun({ random: random + i, heir, levels, stats, color: 0 })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
   }
@@ -195,9 +198,9 @@ export const playBoss = (
 ): Fight => {
   const run = startWith(setting)
   const { rooms, boss } = run.castle
-  const [side] = SIDES.filter((one) => rooms[boss].exits[one] !== undefined)
+  const [{ door }] = rooms[boss].exits
   const health = healthOfBosses(run)
-  enterRoom(run, boss, side)
+  enterRoom(run, boss, door)
   const keeper = { random: seedRandom(setting.random + 7) }
   const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
   const mash = HANDS.mashing(keeper)

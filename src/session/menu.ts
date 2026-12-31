@@ -1,0 +1,361 @@
+import {
+  type Action,
+  ACTIONS,
+  type Bindings,
+  type Kind,
+  SLOTS,
+} from "./bindings"
+import { type Buttons, NO_BUTTONS } from "./buttons"
+import {
+  choiceOf,
+  type Comfort,
+  COMFORT_CHOICES,
+  COMFORT_ROWS,
+  type ComfortRow,
+} from "./comfort"
+import type { FullScreen } from "./fullScreen"
+import type { Screen } from "./game"
+import type { Volume, VolumeRow } from "./volume"
+
+/*
+ * The options, and what the keys do. They lie over the title or the pause. The game
+ * behind them hears nothing of what is pressed for them.
+ */
+
+/** Every row of the options, from the top. */
+export const OPTION_ROWS = [
+  "all",
+  "music",
+  "sounds",
+  "shake",
+  "flashes",
+  "words",
+  "numbers",
+  "screen",
+  "rumble",
+  "bindings",
+  "harm",
+  "foes",
+] as const
+export type OptionRow = (typeof OPTION_ROWS)[number]
+
+/** A row of the keys: something to do, or the way back to how all was at first. */
+type BindingRow = Action | "reset"
+export const BINDING_ROWS: readonly BindingRow[] = [...ACTIONS, "reset"]
+/** The keys come first, and then the buttons of a gamepad. */
+export const COLUMNS = SLOTS * 2
+export const kindOfColumn = (column: number): Kind =>
+  column < SLOTS ? "keys" : "pad"
+
+/** Something to be told about what was just tried. */
+export type Note =
+  | Exclude<ReturnType<Bindings["set"]>, { type: "set" }>
+  | { type: "reset" }
+  /** The browser wants a key or a click before it fills the screen. */
+  | { type: "screenRefused" }
+
+type Page = "options" | "bindings"
+export type TitleChoice = "begin" | "options"
+
+export type Menu = Readonly<{
+  /** Which of its pages is shown, if one is. */
+  readonly page: Page | null
+  readonly title: TitleChoice
+  readonly option: OptionRow
+  readonly binding: Readonly<{ row: BindingRow; column: number }>
+  /** It waits for the key that is to be set. */
+  readonly isListening: boolean
+  readonly note: Note | null
+  /** How many steps ago something was moved or changed. */
+  readonly sinceChange: number
+  /** Takes what is meant for it, and gives back what is left for the game. */
+  step: (buttons: Buttons, screen: Screen) => Buttons
+  /** How many steps ago something else was chosen in the row it is at. */
+  readonly sinceChoice: number
+  /** For a mouse, which points at things. */
+  pointAtTitle: (choice: TitleChoice) => void
+  pointAtOption: (row: OptionRow) => void
+  /** Chooses in a row, by the number of the pane. Below the first, it is silent. */
+  choosePane: (row: OptionRow, pane: number) => void
+  pointAtBinding: (row: BindingRow, column: number) => void
+}>
+
+type MenuOptions = Readonly<{
+  volume: Volume
+  comfort: Comfort
+  bindings: Bindings
+  fullScreen: FullScreen
+  setListener: (hear: ((code: string) => void) | null) => void
+  /** Lets it be felt how strong the rumble is. */
+  showRumble: () => void
+}>
+
+const WAYS = ["left", "right", "up", "down"] as const
+/** A way that is held goes on by itself after a while, and then this often. */
+const REPEAT_AFTER = 24
+const REPEAT_EVERY = 6
+/** After this long without a key, it stops waiting for one. */
+const LISTENING_STEPS = 600
+
+/** Whatever these do in the game, they lead away from a key that is to be set. */
+const LEAVING = ["Escape", "Pad9"]
+
+const isVolume = (row: OptionRow): row is VolumeRow =>
+  row === "all" || row === "music" || row === "sounds"
+export const isComfort = (row: OptionRow): row is ComfortRow =>
+  (COMFORT_ROWS as readonly string[]).includes(row)
+
+const names = Object.keys(NO_BUTTONS) as (keyof Buttons)[]
+const isOfGame = (name: keyof Buttons) =>
+  name !== "mute" && name !== "louder" && name !== "quieter"
+/** Goes on in a list, and round at its ends. */
+const next = <Item>(all: readonly Item[], now: Item, by: number): Item =>
+  all[(all.indexOf(now) + by + all.length) % all.length]
+
+export const createMenu = ({
+  volume,
+  comfort,
+  bindings,
+  fullScreen,
+  setListener,
+  showRumble,
+}: MenuOptions): Menu => {
+  let page: Page | null = null
+  let title: TitleChoice = "begin"
+  let option: OptionRow = "all"
+  let binding: Menu["binding"] = { row: ACTIONS[0], column: 0 }
+  let listening: number | null = null
+  let note: Note | null = null
+  let sinceChange = Infinity
+  let sinceChoice = Infinity
+  let before: Buttons = NO_BUTTONS
+  const heldFor = { left: 0, right: 0, up: 0, down: 0 }
+  /** Pressed for the menu, and not to be heard by the game until it is let go. */
+  const kept = new Set<keyof Buttons>()
+
+  const touch = () => {
+    sinceChange = 0
+  }
+  const show = (to: Page | null) => {
+    page = to
+    note = null
+    touch()
+  }
+  const pointAtOption = (row: OptionRow) => {
+    if (option === row) return
+    option = row
+    note = null
+    sinceChoice = Infinity
+    touch()
+  }
+  const pointAtBinding: Menu["pointAtBinding"] = (row, column) => {
+    if (listening !== null) return
+    if (binding.row === row && binding.column === column) return
+    binding = { row, column }
+    note = null
+    touch()
+  }
+
+  const toggleScreen = () => {
+    note = null
+    fullScreen.toggle(() => {
+      note = { type: "screenRefused" }
+    })
+    touch()
+  }
+  const chooseIn = (row: ComfortRow, choice: number) => {
+    if (!(choice in COMFORT_CHOICES[row])) return
+    comfort.choose(row, choice)
+    if (row === "rumble") showRumble()
+    sinceChoice = 0
+    touch()
+  }
+  const setVolume = (row: VolumeRow, level: number) => {
+    volume.set(row, level)
+    touch()
+  }
+  const choosePane: Menu["choosePane"] = (row, pane) => {
+    if (row === "screen") {
+      if (fullScreen.isOn !== (pane === 1)) toggleScreen()
+    } else if (isVolume(row)) setVolume(row, pane + 1)
+    else if (isComfort(row)) chooseIn(row, pane)
+  }
+  /** Goes to a side in a row. */
+  const turn = (by: number) => {
+    if (option === "screen") toggleScreen()
+    else if (isVolume(option)) setVolume(option, volume.levels[option] + by)
+    else if (isComfort(option)) chooseIn(option, choiceOf(comfort, option) + by)
+  }
+  const confirmOption = () => {
+    if (option === "bindings") show("bindings")
+    else if (option === "screen") toggleScreen()
+    else if (isComfort(option)) {
+      const count = COMFORT_CHOICES[option].length
+      chooseIn(option, (choiceOf(comfort, option) + 1) % count)
+    }
+  }
+
+  const stopListening = () => {
+    listening = null
+    setListener(null)
+    touch()
+  }
+  const hear = (code: string) => {
+    const { row, column } = binding
+    const kind = kindOfColumn(column)
+    const isButton = code.startsWith("Pad")
+    // Whoever has only a gamepad has to get away from a place for a key.
+    const isLost = isButton && kind === "keys"
+    if (row === "reset" || LEAVING.includes(code) || isLost) {
+      stopListening()
+      return
+    }
+    if (!isButton && kind === "pad") return
+    const outcome = bindings.set(row, kind, column % SLOTS, code)
+    note = outcome.type === "set" ? null : outcome
+    // Another one may do.
+    if (outcome.type === "reserved") {
+      listening = 0
+      touch()
+      return
+    }
+    stopListening()
+    if (outcome.type === "last") return
+    const at = bindings.of(row, kind).indexOf(code)
+    binding = { row, column: at + (kind === "pad" ? SLOTS : 0) }
+  }
+  const confirmBinding = () => {
+    note = null
+    if (binding.row === "reset") {
+      bindings.reset()
+      note = { type: "reset" }
+    } else {
+      listening = 0
+      setListener(hear)
+    }
+    touch()
+  }
+  const clearBinding = () => {
+    const { row, column } = binding
+    if (row === "reset") return
+    const outcome = bindings.clear(row, kindOfColumn(column), column % SLOTS)
+    note = outcome.type === "set" ? null : outcome
+    touch()
+  }
+
+  type Pressed = (...any: readonly (keyof Buttons)[]) => boolean
+
+  const stepPage = (isPressed: Pressed, isGoing: Pressed) => {
+    const right = Number(isGoing("right")) - Number(isGoing("left"))
+    const down = Number(isGoing("down")) - Number(isGoing("up"))
+    const isConfirmed = isPressed("confirm", "jump", "attack")
+    if (isPressed("mute")) touch()
+    if (page === "options") {
+      if (isPressed("back", "pause")) show(null)
+      else if (isConfirmed) confirmOption()
+      else if (down) pointAtOption(next(OPTION_ROWS, option, down))
+      else if (right) turn(right)
+      return
+    }
+    if (isPressed("back", "pause")) show("options")
+    else if (isConfirmed) confirmBinding()
+    else if (isPressed("clear")) clearBinding()
+    else if (down || right) {
+      const column = (binding.column + right + COLUMNS) % COLUMNS
+      pointAtBinding(next(BINDING_ROWS, binding.row, down), column)
+    }
+  }
+
+  /** What is meant for the page of the game that is below, and leads to this. */
+  const stepBelow = (isPressed: Pressed, screen: Screen): Buttons | null => {
+    const isTitle = screen.name === "title"
+    const isPaused = screen.name === "run" && screen.isPaused
+    if (isTitle && isPressed("up", "down")) {
+      title = title === "begin" ? "options" : "begin"
+      touch()
+    }
+    const isConfirmed = isPressed("confirm", "jump", "attack")
+    const isOpening = isTitle ? title === "options" : isPaused
+    if (isConfirmed && isOpening) {
+      show("options")
+      return NO_BUTTONS
+    }
+    // Back is a yes to going on with the run.
+    if (isPaused && isPressed("back")) return { ...before, pause: true }
+    return null
+  }
+
+  return {
+    get page() {
+      return page
+    },
+    get title() {
+      return title
+    },
+    get option() {
+      return option
+    },
+    get binding() {
+      return binding
+    },
+    get isListening() {
+      return listening !== null
+    },
+    get note() {
+      return note
+    },
+    get sinceChange() {
+      return sinceChange
+    },
+    get sinceChoice() {
+      return sinceChoice
+    },
+    step(buttons, screen) {
+      const was = before
+      sinceChoice += 1
+      before = buttons
+      sinceChange += 1
+      for (const way of WAYS) {
+        heldFor[way] = buttons[way] ? heldFor[way] + 1 : 0
+      }
+      const isPressed: Pressed = (...any) =>
+        any.some((name) => buttons[name] && !was[name])
+      const isGoing: Pressed = (...any) =>
+        isPressed(...any) ||
+        WAYS.some((way) => {
+          const late = heldFor[way] - REPEAT_AFTER
+          return any.includes(way) && late >= 0 && late % REPEAT_EVERY === 0
+        })
+
+      let left: Buttons | null = null
+      const isOpen = page !== null
+      if (listening !== null) {
+        listening += 1
+        if (listening > LISTENING_STEPS) stopListening()
+      } else if (isOpen) stepPage(isPressed, isGoing)
+      else left = stepBelow(isPressed, screen)
+
+      if (isOpen || page) {
+        for (const name of names) if (buttons[name]) kept.add(name)
+        return NO_BUTTONS
+      }
+      for (const name of kept) if (!buttons[name]) kept.delete(name)
+      const forGame = { ...(left ?? buttons) }
+      for (const name of kept) forGame[name] = false
+      if (screen.name === "title") {
+        // They choose there, and nothing begins while the options are chosen.
+        const chosen: readonly (keyof Buttons)[] =
+          title === "begin" ? ["up", "down"] : names.filter(isOfGame)
+        for (const name of chosen) forGame[name] = false
+      }
+      return { ...forGame, back: false, clear: false }
+    },
+    pointAtTitle(choice) {
+      if (title !== choice) touch()
+      title = choice
+    },
+    pointAtOption,
+    choosePane,
+    pointAtBinding,
+  }
+}

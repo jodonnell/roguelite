@@ -1,6 +1,9 @@
 import { parentPort } from "node:worker_threads"
 import type { RoomName } from "@/src/sim/rooms"
 import type { LevelName } from "./bot"
+import type { FoeName } from "@/src/sim/foes"
+import type { HeroName } from "@/src/sim/heroes"
+import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
   playBoss,
@@ -25,6 +28,7 @@ type Job =
       most: number
       boss?: RoomName
     }
+  | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
 const outfit = (setting: Setting, spent: number): Setting => {
@@ -41,6 +45,8 @@ const play = (job: Job) => {
       return [playBoss(outfit(job.setting, job.spent), job.hands)]
     case "legacy":
       return playLegacy(job.seed, job.level, job.most, job.boss)
+    case "unhurt":
+      return fightUnhurt(job.boss, job.hero, job.seed)
   }
 }
 

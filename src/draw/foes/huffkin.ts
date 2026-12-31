@@ -254,7 +254,7 @@ export const huffkin: FoeGlass = {
     // He draws his head in, and scrapes the floor.
     "windup barge": {
       pose: {
-        all: { x: -8, turn: -0.05 },
+        all: { x: -6, turn: -0.05 },
         nozzle: { wide: -0.25 },
         backBrow: { turn: 0.35, y: 4 },
         frontBrow: { turn: -0.35, y: 4 },

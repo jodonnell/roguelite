@@ -1,6 +1,6 @@
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { draw, pick } from "@/src/sim/random"
-import { launch, type ShotLook } from "@/src/sim/shots"
+import { launch, type Shot, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type Foe, setMood, turnToHero } from "./foe"
 
@@ -54,14 +54,25 @@ const NEARLY_DONE = 0.76
 /** One that is left takes heart: it has at least this part of its health. */
 const HEART = 0.4
 
-/** Who is next: one of them, or the two as one. */
-const AT_FIRST = ["huffkin", "treble", "huffkin", "treble", "chord"] as const
+/**
+ * Who is next: one of them, or the two as one. One of them has an odd number of turns,
+ * so that its two attacks meet others of its partner the next time round.
+ */
+const AT_FIRST = [
+  "huffkin",
+  "treble",
+  "huffkin",
+  "treble",
+  "chord",
+  "treble",
+] as const
 const LATER = [
   "treble",
   "huffkin",
   "skylark",
   "huffkin",
   "treble",
+  "huffkin",
   "chord",
 ] as const
 
@@ -82,7 +93,7 @@ const clamp = (value: number, from: number, to: number) =>
   Math.max(from, Math.min(to, value))
 
 const LEFTMOST = 3 * CELL
-const RIGHTMOST = (ROOM_COLUMNS - 3) * CELL
+const RIGHTMOST = (SCREEN_COLUMNS - 3) * CELL
 export const inRoom = (x: number) => clamp(x, LEFTMOST, RIGHTMOST)
 
 /** Goes to a place, and stands there. */
@@ -194,6 +205,10 @@ const beginSolo = (foe: Foe, run: Run, names: readonly string[]) => {
   begin(foe, foe.solo)
 }
 
+/** Whether it rolls on, away from the hero. */
+const isPast = ({ x, vx, waits = 0, age }: Shot, { hero }: Run) =>
+  age > waits && (x - hero.x) * vx > 0
+
 /** Begins its next attack, if it is its turn. */
 const takeTurn = (
   foe: Foe,
@@ -221,13 +236,13 @@ const takeTurn = (
     return
   }
   if (next !== foe.kind) return
-  // Nothing of the other may still be on its way: that is for the hero's sake.
+  // Nothing may still be on its way to the hero, so that one is answered at a time.
   const covers = isHasty ? HASTY_OVERLAP_STEPS : OVERLAP_STEPS
   const isOtherDone =
     other.mood === "rest" &&
     other.attack !== "quarrel" &&
     other.moodSteps >= covers &&
-    run.shots.every(({ isFriendly }) => isFriendly)
+    run.shots.every((shot) => shot.isFriendly || isPast(shot, run))
   if (!isOtherFree && !isOtherDone) return
   beginSolo(foe, run, solos)
   foe.turns += 1

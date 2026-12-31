@@ -20,7 +20,7 @@ const LOOKS_AHEAD = 46
 const HOLDS = 4
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
-const MOST_STEPS = 60 * 200
+const MOST_STEPS = 60 * 260
 
 type Plan = Readonly<{
   way: number
@@ -66,7 +66,7 @@ const inputOf = (plan: Plan, step: number, canCast: boolean): Input => {
 const copy = (run: Run): Run => ({
   ...run,
   hero: { ...run.hero, struck: [...run.hero.struck] },
-  shots: run.shots.map((shot) => ({ ...shot })),
+  shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   rooms: run.rooms.map((room, i) =>
     i === run.at
       ? {

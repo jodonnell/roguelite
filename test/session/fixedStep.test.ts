@@ -120,4 +120,49 @@ describe("the fixed-step clock", () => {
     clock.advance(100)
     expect(steps).toBe(2)
   })
+
+  describe("on a screen that keeps time with it", () => {
+    /** Draws frames this far apart, a little unevenly, and tells how each was. */
+    const watch = (frameMs: number, alpha: number, count = 300) => {
+      const { clock, steps } = setup()
+      clock.reset(0, alpha)
+      return Array.from({ length: count }, (_, i) => {
+        const before = steps()
+        const now = (i + 1) * frameMs + (i % 3) * 0.1
+        clock.advance(now)
+        return { steps: steps() - before, alpha: clock.alpha(now) }
+      }).slice(count / 2)
+    }
+
+    it.each([0, 0.3, 0.6, 0.97])(
+      "shows each step in full in the frame it is run in, from %d on",
+      (alpha) => {
+        for (const frameMs of [50, 50.05, 49.95]) {
+          for (const frame of watch(frameMs, alpha)) {
+            expect(frame.steps).toBe(1)
+            expect(frame.alpha).toBeGreaterThan(0.9)
+          }
+        }
+      },
+    )
+
+    it("shows it in full in every second frame, if there are twice as many", () => {
+      const frames = watch(25, 0.1)
+      const alphas = frames.map(({ alpha }) => alpha)
+      expect(Math.max(...alphas)).toBeGreaterThan(0.9)
+      expect(frames.filter(({ steps }) => steps === 1).length).toBe(
+        frames.length / 2,
+      )
+    })
+
+    it("still goes by the real time on any other", () => {
+      const frameMs = 50 / 1.25
+      const steps = watch(frameMs, 0).reduce((sum, one) => sum + one.steps, 0)
+      expect(steps).toBeCloseTo((150 * frameMs) / 50, -1)
+      const alphas = new Set(
+        watch(frameMs, 0).map(({ alpha }) => alpha.toFixed(1)),
+      )
+      expect(alphas.size).toBeGreaterThan(3)
+    })
+  })
 })
