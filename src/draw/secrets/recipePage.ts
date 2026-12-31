@@ -224,6 +224,7 @@ const LANDS = 26
 const STAYS = 215
 const LONGER = 300
 const GOES = 26
+const READS = 120
 
 /** Says the line that was found. It waits while something else is told. */
 export const createRecipePage = () => {
@@ -279,6 +280,10 @@ export const createRecipePage = () => {
       }
       steps += 1
       if (told && steps > lasts() + GOES) told = null
+      if (told && isBusy) {
+        if (steps < READS) waiting.unshift(told)
+        told = null
+      }
       if (!told && !isBusy) {
         const next = waiting.shift()
         if (next) tell(next, run, heroY)

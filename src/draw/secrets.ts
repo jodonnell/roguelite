@@ -174,8 +174,6 @@ const GOES = 34
 const READS = 90
 const lastsFor = ({ what }: Gained) =>
   STAYS + (what === "whole" ? ALIGHT : FLIES)
-/** The name of a room is in the same place, and first. */
-const NAME_STEPS = 200
 const PAGE = { y: 226, size: 0.4, words: 412 }
 /** It is lower by this while the hero is in the upper half, so as not to hide it. */
 const LOWER = { by: 488, over: 620 }
@@ -257,7 +255,6 @@ const createPage = () => {
   const waiting: Gained[] = []
   let told: Gained | null = null
   let steps = 0
-  let sinceRoom = Infinity
   let shown: Run | null = null
   let from = { x: 0, y: 0 }
   let down = 0
@@ -312,28 +309,27 @@ const createPage = () => {
 
   return {
     view,
-    /** Whether it says something, or the name of a room is there. */
-    isBusy: () => !!told || waiting.length > 0 || sinceRoom <= NAME_STEPS,
-    step(run: Run, corner: Corner) {
-      sinceRoom += 1
+    /** Whether it says something, or is about to. */
+    isBusy: () => !!told || waiting.length > 0,
+    step(run: Run, corner: Corner, isNamed: boolean) {
       if (run !== shown) {
         shown = run
         told = null
         waiting.length = 0
       }
       for (const event of run.events) {
-        if (event.type === "room") {
-          sinceRoom = 0
-          // It gives way to the name of the room, and is told again if nobody could read it.
-          if (told && steps < FLIES + READS) waiting.unshift(told)
-          told = null
-        }
         if (event.type !== "secret") continue
         if (event.what === "pane" || event.what === "whole") waiting.push(event)
       }
       steps += 1
       if (told && steps > lastsFor(told) + GOES) told = null
-      if (!told && waiting.length > 0 && sinceRoom > NAME_STEPS) {
+      const isElsewhere = run.events.some(({ type }) => type === "room")
+      if (told && (isNamed || isElsewhere)) {
+        // It gives way to the name of the room, and is told again if nobody could read it.
+        if (steps < FLIES + READS) waiting.unshift(told)
+        told = null
+      }
+      if (!told && waiting.length > 0 && !isNamed) {
         const next = waiting.shift()
         if (next) tell(next, run, corner)
       }
@@ -407,13 +403,13 @@ export const createSecretsView = () => {
     back: family.back,
     /** What is written over the room. It stays where it is on the screen. */
     page: new Container({ children: [recipe.view, page.view] }),
-    step(run: Run, corner: Corner) {
+    step(run: Run, corner: Corner, isNamed: boolean) {
       if (isNeeded(run)) preloadGlass(roseGlasses)
       key.step(run)
       family.step(run)
-      page.step(run, corner)
+      page.step(run, corner, isNamed)
       if (isCooked(run)) preloadGlass(recipeGlasses)
-      recipe.step(run, onScreen(run.hero, corner).y, page.isBusy())
+      recipe.step(run, onScreen(run.hero, corner).y, page.isBusy() || isNamed)
     },
     draw(run: Run, alpha: number) {
       key.draw(run, alpha)
