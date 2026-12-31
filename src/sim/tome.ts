@@ -12,7 +12,7 @@ import { boxesOf } from "./stepFoes"
  */
 
 export const TOME_HANGS = 34
-export const TOME_SIZE = 76
+const TOME_SIZE = 76
 const FALLS_FROM = 4.6 * CELL
 const DAMAGE = 15
 const FOE_DAMAGE = 18
