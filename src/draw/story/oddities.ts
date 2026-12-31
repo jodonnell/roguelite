@@ -44,6 +44,26 @@ export const ODD_LINES: Readonly<
   hatsOff: ["Hats off, as they say, to %."],
   ranDown: ["The hero ran down. Please wind."],
   politeKnock: ["% knocked. It is that kind of story."],
+  band: [
+    "Music: three mice. Words: %.",
+    "The band would like it known that it was not asked.",
+  ],
+  caught: [
+    "It was a clean fight, on one side.",
+    "% had not been dried properly.",
+  ],
+  quake: [
+    "The hero came down. So did some of the castle.",
+    "Somewhere below, a plate fell off a wall.",
+  ],
+  opened: [
+    "It was just what % had always wanted.",
+    "Many happy returns, said the room.",
+  ],
+  caseBurst: [
+    "A sock is also a kind of argument.",
+    "% had wondered where that was.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

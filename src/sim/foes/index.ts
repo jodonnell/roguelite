@@ -2,6 +2,7 @@ import { battledore } from "./battledore"
 import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
+import { circumspect } from "./circumspect"
 import { cousin } from "./cousin"
 import { crumbailiff } from "./crumbailiff"
 import type { FoeKind } from "./foe"
@@ -12,22 +13,32 @@ import { eiderdowager } from "./eiderdowager"
 import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
+import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
+import { inglecrook } from "./inglecrook"
+import { hushpuppet } from "./hushpuppet"
 import { leaflet } from "./leaflet"
 import { lonesole } from "./lonesole"
+import { lumbago } from "./lumbago"
 import { moonbob } from "./moonbob"
 import { nobody } from "./nobody"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
+import { rubric } from "./rubric"
+import { skylurk } from "./skylurk"
+import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
+import { sockdolager } from "./sockdolager"
 import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
+import { yolkel } from "./yolkel"
+import { tureen } from "./tureen"
 
 /** Every kind of foe. */
 export const foes = {
@@ -35,6 +46,7 @@ export const foes = {
   biter,
   buttress,
   candleback,
+  circumspect,
   cousin,
   dandelord,
   crumbailiff,
@@ -44,22 +56,32 @@ export const foes = {
   glimmer,
   fortywink,
   gavelkind,
+  hatboa,
   huffkin,
   hundredwight,
+  inglecrook,
+  hushpuppet,
   leaflet,
   lonesole,
+  lumbago,
   moonbob,
   nobody,
   omnibus,
   overdue,
   pewter,
   puddlewick,
+  rubric,
+  skylurk,
+  rodomontade,
   slipsmith,
   sloshpot,
+  sockdolager,
   stenotaph,
   tapewyrm,
   tollcrab,
   treble,
+  yolkel,
+  tureen,
 } satisfies Record<string, FoeKind>
 
 export type FoeName = keyof typeof foes

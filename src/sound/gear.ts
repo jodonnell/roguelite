@@ -47,6 +47,9 @@ export const letterLands = (synth: Synth) => {
 export const pennyLands = (synth: Synth) =>
   bar(synth, { pitch: vary(988, 0.05), length: 0.16, loud: 0.13 })
 
+export const skittleLands = (synth: Synth) =>
+  knock(synth, { pitch: vary(330, 0.08), loud: 0.4, length: 0.09 })
+
 /** What each set says as it wakes. The third piece makes it say it louder. */
 const SETS: Readonly<Record<string, (synth: Synth) => void>> = {
   /** A heavy latch. */
@@ -101,6 +104,21 @@ const SETS: Readonly<Record<string, (synth: Synth) => void>> = {
       length: 0.3,
       loud: 0.34,
     })
+  },
+  /** One that rocks, and thinks about it, and falls. */
+  skittleAlley(synth) {
+    ;[0, 0.17, 0.29, 0.37].forEach((after, i) =>
+      knock(synth, { pitch: 247 + i * 30, after, loud: 0.3, length: 0.09 }),
+    )
+    knock(synth, { pitch: 165, after: 0.5, loud: 0.6, length: 0.16 })
+  },
+  /** Paper that catches the wind, and the string that hums. */
+  kiteWeather(synth) {
+    for (const after of beats(4, 0.24, 0.6)) {
+      flap(synth, { pitch: vary(780, 0.1), loud: 0.34, after })
+    }
+    const hum = { after: 0.2, attack: 0.12, length: 0.5, loud: 0.15 }
+    tone(synth, { from: 392, to: 587, ...hum })
   },
 }
 
@@ -167,6 +185,36 @@ const POWERS: Readonly<Record<string, (synth: Synth) => void>> = {
   "lastFair throw"(synth) {
     bar(synth, { pitch: vary(1175, 0.05), length: 0.09, loud: 0.17 })
     flick(synth, { pitch: 900, loud: 0.26 })
+  },
+  /** Wood on wood. */
+  "skittleAlley clack"(synth) {
+    knock(synth, { pitch: vary(294, 0.08), loud: 0.6, length: 0.1 })
+    knock(synth, { pitch: 392, loud: 0.26, after: 0.05, length: 0.08 })
+  },
+  /** All of them at once, and one that takes its time. */
+  "skittleAlley strike"(synth) {
+    thump(synth, 82, 0.5, 0.2, 0.2)
+    for (const after of beats(7, 0.3, 0.8)) {
+      knock(synth, { pitch: vary(330, 0.25), loud: 0.4, after, length: 0.09 })
+    }
+    bar(synth, { pitch: 1175, after: 0.34, length: 0.4, loud: 0.2 })
+  },
+  /** Something heavy and round has arrived. */
+  "skittleAlley ball"(synth) {
+    thump(synth, 65, 0.7, 0.2, 0.2)
+    knock(synth, { pitch: 196, loud: 0.62, length: 0.14 })
+  },
+  /** A gust, and up. */
+  "kiteWeather lift"(synth) {
+    noise(synth, {
+      from: 500,
+      to: 1500,
+      attack: 0.05,
+      length: 0.16,
+      loud: 0.3,
+    })
+    flap(synth, { pitch: 900, loud: 0.34 })
+    tone(synth, { from: 587, to: 880, attack: 0.02, length: 0.16, loud: 0.15 })
   },
   "smallHours warm"(synth) {
     noise(synth, { from: 520, to: 420, attack: 0.05, length: 0.12, loud: 0.17 })

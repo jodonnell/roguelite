@@ -111,6 +111,8 @@ export type FoeGlass = Readonly<{
   stirs?: (moment: Moment) => Pose
   /** The light that it throws around it, and on the floor. */
   glow?: Glow
+  /** What it does now beside its attacks, for the names of its poses and looks. */
+  acts?: (foe: Foe) => string
   /** Its parts lie about for longer than those of others. */
   scatters?: number
   /** It falls apart into these colors. */
@@ -425,7 +427,8 @@ const SLANTING = 0.16
 /** `seed` is any number, and makes it move at other times than others do. */
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   const { root, glow, joints, known } = joinParts(glass)
-  const { scale = SCALE, gives = 1, stirs, poses } = glass
+  const { scale = SCALE, gives = 1, stirs, poses, acts } = glass
+  const acting = (foe: Foe) => (acts ? { ...foe, attack: acts(foe) } : foe)
   let spill: ReturnType<typeof createSpill> | null = null
   const view = new Container({ children: [glow, root] })
   const targets = flatten(glass)
@@ -454,7 +457,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let now = atRest
 
   const poseOf = (foe: Foe): Record<string, Partial<Place>> => {
-    const look = lookOf(foe, poses)
+    const look = lookOf(acting(foe), poses)
     const { steps = 12, ease = easeOut } = poses[look]
     const flat = poser({ key: look, pose: targets[look], steps, ease })
     const pose: Record<string, Partial<Record<keyof Place, number>>> = {}
@@ -557,7 +560,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const { on } = joint.part
       const onWorld = on ? known[on].world : turn
       joint.step(pose[joint.name] ?? {}, speed, down - wasDown, onWorld)
-      joint.face(foe)
+      joint.face(acting(foe))
     }
     if (isDangerous) {
       const hot = isWarning ? 1 : 0.75

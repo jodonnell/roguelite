@@ -22,6 +22,7 @@ import { limb } from "../glass/shapes"
 import { INK } from "../look"
 import { ounce } from "../ounces"
 import type { FurnitureLook } from "./figure"
+import { createPlumbLine, RAIL } from "./plumbLine"
 
 const SIDES = [-1, 1] as const
 const MIDDLE = SCREEN_WIDTH / 2
@@ -29,8 +30,6 @@ const MIDDLE = SCREEN_WIDTH / 2
 const PIVOT = 236
 /** So far it is turned when one pan is all the way down. */
 const MOST_TURN = Math.asin(TRAVEL / PAN_ASIDE)
-/** Where the line of the moon runs along under the roof. */
-export const RAIL = 78
 const HOOK_AT = 168
 const BRASS = "#d8922c"
 const BRASS_DEEP = "#7a2a50"
@@ -401,6 +400,7 @@ export const greatScales: FurnitureLook = {
       .rect(MIDDLE - 466, RAIL - 3, 932, 6)
       .fill("#b87a2a")
     const hook = new Graphics()
+    const plumbLine = createPlumbLine()
     let hookX = MIDDLE
     let wasHookX = MIDDLE
     const crowd = TRYING.map(() => {
@@ -411,6 +411,7 @@ export const greatScales: FurnitureLook = {
     const view = new Container({
       children: [
         rail,
+        plumbLine.view,
         hook,
         under,
         post,
@@ -462,7 +463,9 @@ export const greatScales: FurnitureLook = {
         const tremble = Math.sin((time + alpha) * 1.7) * shake
         arm.rotation = angle + tremble * 0.012
         needle.rotation = -swing * 0.8
-        hook.visible = run.ending !== "won"
+        plumbLine.draw(run, alpha)
+        // Plumb has taken its place.
+        hook.visible = run.ending !== "won" && !plumbLine.isUsed(run)
         hook.clear()
         const x = mix(wasHookX, hookX, alpha)
         const sway = Math.sin((time + alpha) / 23) * 5

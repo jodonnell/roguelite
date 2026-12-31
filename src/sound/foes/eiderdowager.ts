@@ -46,6 +46,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
     }
   },
   swoop: (synth) => stitches(synth, [0, 0.25, 0.52], 520, 190),
+  recoil(synth) {
+    // Elastic that is pulled too far: it creaks higher and higher.
+    beats(7, 0.54, 0.7).forEach((after, i) => {
+      const from = 190 + i * 62
+      const creak = { after, attack: 0.03, length: 0.09, loud: 0.3 }
+      squeak(synth, { from, to: from * 1.22, ...creak })
+    })
+    goose(synth, 208, 0.16, 0.38)
+  },
   quills(synth) {
     // A deck of cards, over a cluck that gets cross.
     const cluck = { attack: 0.5, length: 0.1, loud: 0.42 }
@@ -113,6 +122,11 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
       q: 0.8,
     })
     flap(synth, { pitch: 1300, loud: 0.42, after: 0.22 })
+  },
+  recoil(synth) {
+    boing(synth, { from: 620, to: 130, length: 0.4, loud: 0.5, rate: 21 })
+    goose(synth, 294, 0.3, 0.08)
+    noise(synth, { from: 1100, to: 420, attack: 0.05, length: 0.3, loud: 0.4 })
   },
   quills(synth) {
     for (const after of beats(5, 0.22)) {

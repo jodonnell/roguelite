@@ -194,6 +194,57 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(white, 25),
     disc(32, -10, 6.5, 6.5, white, { outer: 3, light: 1.2 }),
   ],
+  /** The end of a glove's finger, inky from all the pages. */
+  hushpuppet: ([linen, , cuff, ink]) => [
+    {
+      points: [-15, 0, -16, -22, -9, -36, 9, -36, 16, -22, 15, 0],
+      colors: [linen, ink],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => (y < -21 ? 1 : 0),
+    },
+    brim(cuff, 25),
+  ],
+  /** A lampshade, as it is worn late at a party. */
+  lumbago: ([silk, light, brass]) => [
+    {
+      points: [-27, 0, -14, -27, 14, -27, 27, 0],
+      colors: [silk, light, silk],
+      isSharp: true,
+      outer: 4,
+      light: 1.1,
+      cut: (x, y) => Math.floor((x / (1 - y * -0.018) + 27) / 18),
+    },
+    brim(brass, 29),
+  ],
+  /** Its sleeve, which was too large for it in the end. */
+  rubric: ([rubber, , blue, card]) => [
+    {
+      points: [-17, 0, -11, -29, 21, -29, 15, 0],
+      colors: [blue, card],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => (y > -20 && y < -10 ? 1 : 0),
+    },
+    brim(rubber, 25),
+  ],
+  /** A hinge with the knob on it. */
+  circumspect: ([steel, plum, gold]) => [
+    {
+      points: [-6, -16, -8, -31, 0, -35, 8, -31, 6, -16],
+      colors: [steel],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    {
+      points: [-21, 1, -19, -12, -8, -20, 8, -20, 19, -12, 21, 1],
+      colors: [plum],
+      outer: 4,
+      light: 1.1,
+    },
+    brim(gold, 26),
+  ],
   /** A wig, with a curl at each side. */
   gavelkind: ([, , wig]) => [
     {
@@ -243,6 +294,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(b ?? a, 22),
   ],
+  /** The lid of a soup bowl, with its knob. */
+  tureen: ([china, , blue, gold]) => [
+    disc(0, -29, 6, 5, gold, { outer: 3, light: 1.3 }),
+    {
+      points: [-25, 0, -20, -15, -8, -23, 8, -23, 20, -15, 25, 0],
+      colors: [china],
+      outer: 4,
+      light: 1.15,
+    },
+    brim(blue, 27),
+  ],
   /** The top of a pair of bellows, with its folds. */
   huffkin: ([a, b, c, d]) => [
     {
@@ -259,6 +321,30 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
   ],
   /** A page, folded twice. */
+  /** The lid of its pipe, that never sat quite straight. */
+  inglecrook: ([enamel, light, brass, tin]) => [
+    {
+      points: [-9, -12, -8, -30, 9, -30, 10, -12],
+      colors: [tin],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [-22, -26, 0, -44, 24, -30],
+      colors: [brass],
+      outer: 4,
+      light: 1.2,
+    },
+    {
+      points: [-24, 0, -20, -13, 20, -13, 24, 0],
+      colors: [enamel, light],
+      outer: 4,
+      light: 1.1,
+      cut: half,
+    },
+    brim(brass, 28),
+  ],
   leaflet: ([a, b, white]) => [
     {
       points: [-27, 3, 0, -33, 27, 3],
@@ -313,6 +399,47 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       light: 1.25,
     },
     brim(b ?? a, 34),
+  ],
+  /** The lid of its box, with the bow. Nobody has seen the hat. */
+  hatboa: ([down, a, , ribbon]) => [
+    {
+      points: [-25, 0, -22, -17, -10, -21, 10, -21, 22, -17, 25, 0],
+      colors: [a],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-4, 0, -4, -21, 4, -21, 4, 0],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3,
+      light: 1.2,
+    },
+    {
+      points: [0, -23, -15, -33, -14, -20, 0, -23, 14, -20, 15, -33],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.25,
+    },
+    brim(down, 27),
+  ],
+  /** Half a window. It lets the rain in. */
+  skylurk: ([cream, copper, moon]) => [
+    {
+      points: [-24, 0, -22, -17, -12, -29, 0, -33, 12, -29, 22, -17, 24, 0],
+      colors: [copper],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-16, -2, -14, -14, -7, -23, 0, -25, 7, -23, 14, -14, 16, -2],
+      colors: [moon, cream],
+      outer: 3,
+      light: 1.3,
+      cut: half,
+    },
+    brim(copper, 27),
   ],
   /** A small stone with a round top, and a daisy that has come up on it. */
   stenotaph: ([a, b, gold, white]) => [
@@ -408,6 +535,29 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     brim(b, 26),
   ],
   /** A funnel. */
+  /** What is left of the toe. */
+  sockdolager: ([cloth, cream, toe]) => [
+    {
+      points: [-21, 0, -19, -18, -8, -30, 10, -32, 25, -24, 24, -12, 20, 0],
+      colors: [cloth, cream, toe],
+      outer: 4,
+      light: 1.2,
+      cut: (_, y) => (y > -10 ? 0 : y > -20 ? 1 : 2),
+    },
+    brim(cream, 25),
+  ],
+  /** A ball of glass, with what is left of the rod. */
+  rodomontade: ([copper, glass, light]) => [
+    {
+      points: [-4, -18, -3, -44, 0, -52, 3, -44, 4, -18],
+      colors: [copper],
+      outer: 4,
+      light: 1.2,
+    },
+    disc(0, -14, 15, 13, glass, { outer: 4, light: 1.2 }),
+    disc(5, -19, 4, 3, light, { outer: 0, light: 1.4 }),
+    brim(copper, 25),
+  ],
   slipsmith: ([copper, tin, , , gold]) => [
     {
       points: [-4, -20, -3, -45, 6, -45, 6, -20],
@@ -490,6 +640,22 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: half,
     },
     brim(c ?? a, 25),
+  ],
+  /** An egg cup, turned over. */
+  yolkel: ([, , china, cape]) => [
+    {
+      points: [-6, -20, -5, -30, -17, -36, 17, -36, 5, -30, 6, -20],
+      colors: [china],
+      outer: 3.5,
+      light: 1.15,
+    },
+    {
+      points: [-25, 0, -23, -13, -10, -23, 10, -23, 23, -13, 25, 0],
+      colors: [china],
+      outer: 4,
+      light: 1.15,
+    },
+    brim(cape, 27),
   ],
 }
 /** What a champion had on, and larger than all hats. */

@@ -23,6 +23,7 @@ export type ShotLook =
   | "groan"
   | "gust"
   | "honk"
+  | "hoop"
   | "hoot"
   | "horseshoe"
   | "knell"
@@ -33,6 +34,7 @@ export type ShotLook =
   | "penny"
   | "pillow"
   | "pip"
+  | "plumb"
   | "puddle"
   | "puff"
   | "quaver"
@@ -40,12 +42,15 @@ export type ShotLook =
   | "rubble"
   | "seed"
   | "shard"
+  | "skittle"
+  | "slate"
   | "soup"
   | "surf"
   | "spark"
   | "sprout"
   | "squeal"
   | "star"
+  | "tome"
   | "tread"
   | "wave"
 
@@ -71,6 +76,8 @@ export type Shot = Body & {
   bounces?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number
+  /** So high it will end, if something is held over the floor there. */
+  endsAt?: number
   /** What its speed aside changes by in each step. */
   drift?: number
   /** It goes on after it has hit. */
@@ -87,6 +94,8 @@ export type Shot = Body & {
   isDown?: boolean
   /** It has met a wall, and is on its way back. */
   isEcho?: boolean
+  /** The floor that it falls to, and no further. */
+  landsAt?: number
 }
 
 type Launch = Readonly<
@@ -106,6 +115,7 @@ type Launch = Readonly<
     /** Whom it doesn't hit, by number. */
     struck?: number[]
     by?: number
+    landsAt?: number
   }
 >
 

@@ -148,9 +148,11 @@ const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
 
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
+  "birthday",
   "hatLover",
   "jarTalker",
   "magnetic",
+  "neverUnpacked",
   "onStage",
 ]
 const MOST_PAID = 100

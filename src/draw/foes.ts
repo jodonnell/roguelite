@@ -11,6 +11,7 @@ import { glassOf } from "./champions/glassOf"
 import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
+import { createDuetIdeasView } from "./duetIdeas"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { scrapPictures } from "./foes/breaks/breakUp"
 import { lastBlow } from "./foes/breaks/lastBlow"
@@ -30,12 +31,15 @@ import { createHollowFigure } from "./hollow"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
+import { createRubbedView } from "./rubbed"
 import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
   view: Container
   /** Those that are about to strike, or do. Nothing that a blow throws up hides them. */
   over: Container
+  /** What is even before the hero. */
+  before: Container
   /** Has the foes painted that may be met next. */
   prepare: (run: Run) => void
   step: (run: Run) => void
@@ -175,24 +179,29 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     preloadHalos(glowingOf(look))
   }
   const view = new Container()
+  const rubbed = createRubbedView()
   const grounds = createGroundsView()
   const realms = createRealmsView()
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
   const duet = createDuetView()
+  const ideas = createDuetIdeasView()
   const threads = createThreadsView()
   const ropes = createRopesView()
   const all = new Container()
   const over = new Container()
   view.addChild(
+    rubbed.view,
     grounds.view,
     realms.view,
     pendulums.view,
     ropes.view,
+    ideas.behind,
     duet.view,
     threads.view,
     pairs.view,
     all,
+    ideas.near,
   )
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
@@ -224,6 +233,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   return {
     view,
     over,
+    before: ideas.before,
     prepare,
     step(run) {
       const { foes, grid } = run.rooms[run.at]
@@ -296,11 +306,13 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       }
     },
     draw(run, alpha) {
+      rubbed.draw(run)
       grounds.draw(run, alpha)
       realms.draw(run, alpha)
       pendulums.draw(run, alpha)
       ropes.draw(run, alpha)
       duet.draw(run, alpha)
+      ideas.draw(run, alpha)
       threads.draw(run)
       pairs.draw(run, alpha)
       for (const foe of run.rooms[run.at].foes) {

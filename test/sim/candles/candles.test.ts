@@ -22,8 +22,7 @@ const start = (lit: readonly CandleName[]) =>
   })
 
 describe("the candles", () => {
-  it("are ten, and each says what it does in one line", () => {
-    expect(candleNames).toHaveLength(10)
+  it("each say what it does in one line", () => {
     for (const name of candleNames) {
       expect(candles[name].rule.length).toBeGreaterThan(20)
       expect(candles[name].rule.length).toBeLessThan(110)

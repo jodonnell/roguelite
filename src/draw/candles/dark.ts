@@ -26,6 +26,8 @@ const GOLD_LIGHT = 70
 /** How much of the dark goes from a window that is lit, and from all of the room. */
 const WINDOW_CLEARS = 0.96
 const ROOM_CLEARS = 0.6
+/** With the short wick, how far one sees with all of the light, and with none. */
+const WICK_LIGHT = { full: 620, out: 165 }
 /** How fast the light goes on around the window. */
 const SHARE_SPEED = 0.012
 /** Shaken pictures show a little more than the screen. */
@@ -53,14 +55,17 @@ export const createDark = (
   let share = 0
   let room = -1
 
+  /** How far the hero sees by its own light. */
+  let own = HERO_LIGHT
+
   const lightsOf = (run: Run, alpha: number): Light[] => {
-    const { hero, rooms, at, shots, step, candles } = run
+    const { hero, rooms, shots, step, candles } = run
     const { lastWord } = candles
-    const { fallen, foes, loot, traps } = rooms[at]
-    const own = placeOf(hero, alpha)
+    const { fallen, foes, loot, traps } = rooms[run.at]
+    const at = placeOf(hero, alpha)
     const breath = Math.sin(step / 23) * 8
     return [
-      { x: own.x, y: own.y - hero.height / 2, reach: HERO_LIGHT + breath },
+      { x: at.x, y: at.y - hero.height / 2, reach: own + breath },
       ...fallen.map(({ x, y }) => ({ x, y, reach: FALLEN_LIGHT, much: 0.85 })),
       ...foes.map((foe) => {
         const { x, y } = placeOf(foe, alpha)
@@ -90,7 +95,14 @@ export const createDark = (
     view,
     step(run: Run) {
       const { color } = run.rooms[run.at]
-      const wanted = isLit(run, "dimRelation") && color < 1 ? 1 : 0
+      const isDim = isLit(run, "dimRelation")
+      const { left } = run.candles.wick
+      const { full, out } = WICK_LIGHT
+      const most = isDim ? HERO_LIGHT : full
+      own += (out + (most - out) * left - own) * 0.12
+      // Without the other candle of the dark there is none until the light goes down.
+      const night = isDim ? 1 : 0.9 * (1 - left) ** 1.4
+      const wanted = color < 1 ? night : 0
       const lit = windowLight()?.share ?? 0
       share = room === run.at ? Math.min(lit, share + SHARE_SPEED) : lit
       room = run.at

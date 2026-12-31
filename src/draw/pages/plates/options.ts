@@ -13,9 +13,9 @@ export const OPTIONS_OUTLINE = growBy(PANEL, 25)
 
 /** The rows that belong together have a bar of gold under them. */
 const LAST_OF_GROUP: readonly OptionRow[] = ["sounds", "screen", "bindings"]
-const ROW = { top: 194, height: 58, gap: 20 }
+const ROW = { top: 190, height: 54, gap: 19 }
 /** Where the panes of a row are. */
-export const OPTION_PANES = { x: 880, width: 620, gap: 9, height: 42 }
+export const OPTION_PANES = { x: 880, width: 620, gap: 9, height: 40 }
 
 /** The middle of a row. */
 export const heightOfOption = (row: OptionRow): number => {

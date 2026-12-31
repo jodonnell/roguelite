@@ -24,6 +24,8 @@ import {
   type Turn,
   yields,
 } from "./duet"
+import { ROPE_TURNS } from "./duetRope"
+import { umbrella } from "./duetUmbrella"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
 
@@ -73,7 +75,7 @@ const YODELS = [
 
 const HALF_CIRCLE = Math.PI / 2
 
-const SINGS = ["scale", "yodel"]
+const SINGS = ["scale", "yodel", "umbrella"]
 /** In the air any blow stops her. While she sings, one from above does. */
 const isAnswer = (
   { attack, mood, isGrounded }: Foe,
@@ -153,6 +155,8 @@ const hangNotes = (run: Run, { from, count, isUp }: Scale) => {
 }
 
 const TURNS: Readonly<Record<string, Turn>> = {
+  ...ROPE_TURNS,
+  umbrella: umbrella.treble,
   /** Falls flat on her face, on whoever is there. Get behind her, or away. */
   timber: {
     windupSteps: 44,

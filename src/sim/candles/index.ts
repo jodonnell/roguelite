@@ -6,18 +6,24 @@ import { fullHouse } from "./fullHouse"
 import { hungryRoom } from "./hungryRoom"
 import { lastWord } from "./lastWord"
 import { lodger } from "./lodger"
+import { secondHelping } from "./secondHelping"
+import { shortWick } from "./shortWick"
 import { soreLoser } from "./soreLoser"
 import { stubbornStub } from "./stubbornStub"
 import { timidTaper } from "./timidTaper"
+import { turnkey } from "./turnkey"
 
 /** Every candle, in the order in which they can be lit: the hardest come last. */
 export const candles = {
   timidTaper,
   cousinsCandle,
   soreLoser,
+  secondHelping,
   stubbornStub,
   dimRelation,
+  turnkey,
   fullHouse,
+  shortWick,
   backtalker,
   hungryRoom,
   lodger,

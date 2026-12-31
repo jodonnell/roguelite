@@ -18,6 +18,7 @@ import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL } from "@/src/sim/grid"
 import type { FoeGlass } from "./figure"
 import { disc, NIGHT, NO_LEAD } from "./pieces"
+import { FETCHING, guestWindow, THROWING, THROWN } from "./tollcrabGuest"
 
 const BRONZE = "#d8902e"
 const BRONZE_LIGHT = "#ffbf30"
@@ -404,6 +405,11 @@ const eye = (which: 0 | 1) => {
     "windup toll": look("wide", rage),
     "windup hang": look("wide", rage),
     "windup drop": look("wide", rage),
+    "windup guest": look("sly", rage),
+    "strike guest": look("wide"),
+    "windup fetch": look("wide"),
+    "strike fetch": look("wide"),
+    "rest guest": look("dazed"),
     "strike drop": look("wide", rage),
     "strike clapper": look("wide"),
     "strike clapperAgain": look("wide"),
@@ -454,7 +460,16 @@ const allLegs = (
   )
 
 const SCALE = 0.57
-const RUNS: readonly string[] = ["scuttle", "rebound", "nip", "nipAgain"]
+export const TOLLCRAB_SCALE = SCALE
+/** Where the window is in its bell, if it has made that ready for a guest. */
+export const WINDOW_AT = { x: -70, y: -14, size: 1.35 }
+const RUNS: readonly string[] = [
+  "scuttle",
+  "rebound",
+  "nip",
+  "nipAgain",
+  "fetch",
+]
 /** Its claws fill the boxes that the rules have for them. */
 const CLAW_SIZE = 1.3
 /** Where an arm begins on each side, from the middle of its feet. */
@@ -738,6 +753,12 @@ export const tollcrab: FoeGlass = {
     crack: { on: "bell", looks: cracks(GREAT_CRACK) },
     leftCrack: { on: "bell", looks: cracks(LEFT_CRACK) },
     rightCrack: { on: "bell", looks: cracks(RIGHT_CRACK) },
+    window: {
+      on: "bell",
+      at: [WINDOW_AT.x, WINDOW_AT.y],
+      glass: guestWindow,
+      light: "#ffd45a",
+    },
     backArm: { glass: mirrored(arm) },
     backHand: { on: "backArm", at: [-BONE, 0], glass: mirrored(arm) },
     backClaw: { late: 0.05, glass: mirrored(claw) },
@@ -1010,6 +1031,11 @@ export const tollcrab: FoeGlass = {
       },
       steps: 2,
     },
+    "windup guest": THROWING,
+    "strike guest": THROWN,
+    "windup fetch": THROWN,
+    "strike fetch": FETCHING,
+    "rest guest": DIZZY,
     "windup scuttle": COCKED,
     "windup rebound": COCKED,
     "strike scuttle": RUNNING,
@@ -1096,9 +1122,13 @@ export const tollcrab: FoeGlass = {
       },
       bell: {
         // Its last crack leaves it with nothing on.
-        ...(opened > 1 ? GONE : {}),
+        ...(opened > 1 || foe.mind?.isOut ? GONE : {}),
         turn: ringing + strain + dangle * 0.03 + Math.sin(pace) * 0.02,
       },
+      window:
+        foe.mind?.idea === "guest"
+          ? { wide: WINDOW_AT.size - 1, tall: WINDOW_AT.size - 1 }
+          : GONE,
       curl: { tall: breath * 0.02 },
       leftCrack: { wide: crackedBy(1), tall: crackedBy(1) },
       rightCrack: { wide: crackedBy(1), tall: crackedBy(1) },

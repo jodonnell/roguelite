@@ -1,4 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
+import { thrownBell } from "../furniture/thrownBell"
+import { preloadGlass } from "../glass/part"
 import { GOLD, INK_COLORS, SHOT_COLORS, WHITE } from "./look"
 import { OIL } from "./partings"
 import type { Shows, Tools } from "./show"
@@ -12,14 +14,21 @@ const IRON = ["#7f96e8", "#e8ecff", "#ffc94a"]
 const INKED = ["#7f96ff", "#dfe6ff"]
 const STONY = ["#a9c6bd", "#e6fff0", "#7f96ff"]
 const SAYS = { color: "#dfe9ff", size: 0.85 }
+/** Whom one has beaten twice has something to say. */
+const REMEMBERS = { color: "#ffe08a", size: 0.9 }
 /** Over the numbers of a blow, which are over his head. */
 const LIFTED = 112
 const FIRE = ["#ffb03a", "#fff0a0", "#ff8a2e"]
 const ASH = ["#4a3440", "#8a6a70", "#ffb04a"]
+const SHUSH = ["#fff0cc", "#a9b4ff"]
+const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
 const LAMPLIGHT = ["#ffd98a", "#fff6d0", "#ffb44a"]
 const DUSK = ["#7f8cf0", "#c9d0ff"]
+const BOLT = ["#fff6c8", "#ffd45a", "#bff4ff"]
+const AIRY = ["#dff6ff", "#fff3d8", "#ffb27a"]
+const SOOT = ["#6a5a8a", "#a89ac0", "#4a3a6a"]
 
 type At = Readonly<{ x: number; y: number }>
 
@@ -124,6 +133,27 @@ const antics: Readonly<
       burst(at, { count: 12, colors: IRON, vy: -8, speed: 9, size: 24 })
       shakeBy(20)
     },
+    bowls(at, { dust, shakeBy }) {
+      dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
+      shakeBy(5)
+    },
+    trips(at, { ring, crack, burst, say, shakeBy }) {
+      ring(at, 150, MOON, 16)
+      crack(at, { way: 0, reach: 110, colors: GOLD, count: 8 })
+      burst(at, { count: 12, colors: GOLD, vy: -8, speed: 10, size: 22 })
+      say("oof!", { x: at.x, y: at.y - 286 }, { color: MOON[0], size: 1.1 })
+      shakeBy(13)
+    },
+    bonked(at, { ring, burst, say, shakeBy }) {
+      ring(at, 130, MOON, 16)
+      burst(at, { count: 10, colors: IRON, vy: -7, speed: 9, size: 22 })
+      say("Plumb!", { x: at.x, y: at.y - 140 }, { color: MOON[0], size: 1 })
+      shakeBy(15)
+    },
+    thuds(at, { dust, shakeBy }) {
+      dust(at, { count: 14, speed: 12, size: 34, vy: -1 })
+      shakeBy(14)
+    },
     catches(at, { crack, glow }) {
       glow(at, 80, MOON[0], 10)
       crack(at, { way: 0, reach: 50, colors: GOLD, count: 5 })
@@ -131,6 +161,47 @@ const antics: Readonly<
     slips(at, { burst, say }) {
       burst(at, { count: 5, colors: GOLD, speed: 6, size: 16 })
       say("oh", { x: at.x, y: at.y - 220 }, { color: "#e8ecff", size: 0.8 })
+    },
+  },
+  inglecrook: {
+    slammed(at, { ring, crack, burst, glow, say, shakeBy }) {
+      glow(at, 130, FIRE[0], 12)
+      ring(at, 90, GOLD, 12)
+      crack(at, { way: 0, reach: 70, colors: GOLD, count: 6 })
+      burst(at, { count: 9, colors: FIRE, vy: -5, speed: 8, size: 16 })
+      say("mmf!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
+      shakeBy(10)
+    },
+    choked(at, { ring, burst, say }) {
+      ring(at, 70, STONY, 12)
+      burst(at, { count: 8, colors: ASH, vy: -6, speed: 5, size: 20 })
+      say("hrk!", { x: at.x, y: at.y - 84 }, { color: "#a8f5b4", size: 0.85 })
+    },
+  },
+  hushpuppet: {
+    shh(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 50 }, 90, SHUSH, 12)
+      say("SHH!", { x: at.x, y: at.y - 34 }, { color: "#fff0cc", size: 0.95 })
+    },
+  },
+  huffkin: {
+    // The rope, along the whole floor under the hero.
+    slaps(at, { dust, shakeBy }) {
+      for (const aside of [-420, -140, 140, 420]) {
+        dust(
+          { x: at.x + aside, y: at.y },
+          { count: 3, speed: 5, size: 22, vy: -2 },
+        )
+      }
+      shakeBy(3)
+    },
+    // Over the head of whoever still skips there.
+    tangled(at, { say }) {
+      say("Oh dear.", { x: at.x, y: at.y - 330 }, { color: "#e8b0f0" })
+    },
+    pings(at, { ring, burst }) {
+      ring(at, 26, SHOT_COLORS.quaver, 8)
+      burst(at, { count: 2, colors: SHOT_COLORS.quaver, vy: -5, size: 12 })
     },
   },
   leaflet: {
@@ -147,12 +218,29 @@ const antics: Readonly<
       burst(at, { count: 18, vy: -3, speed: 3, size: 16, spread: 18, ...ash })
     },
   },
+  sockdolager: {
+    bursts(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 130, AIRY, 14)
+      glow(at, 150, AIRY[0], 12)
+      burst(at, { count: 12, colors: AIRY, speed: 10, size: 20, life: 34 })
+      say("pfffft!", { x: at.x, y: at.y - 60 }, { color: AIRY[0], size: 0.9 })
+      shakeBy(8)
+    },
+  },
   lonesole: {
     treads(at, { ring, dust, burst, shakeBy }) {
       ring(at, 120, GOLD, 16)
       dust(at, { count: 12, speed: 11, size: 32, vy: -1 })
       burst(at, { count: 7, colors: GOLD, vy: -7, speed: 7, size: 20 })
       shakeBy(13)
+    },
+  },
+  skylurk: {
+    blinks(at, { ring, burst, say }) {
+      const eye = { x: at.x, y: at.y - 62 }
+      ring(eye, 120, ["#bfe8ff", WHITE], 14)
+      burst(eye, { count: 8, colors: HAIR, vy: -3, speed: 7, size: 18 })
+      say("ow!", { x: at.x, y: at.y - 120 }, { color: "#bfe8ff", size: 0.8 })
     },
   },
   stenotaph: {
@@ -268,6 +356,31 @@ const antics: Readonly<
       shakeBy(14)
     },
   },
+  lumbago: {
+    dark(at, { ring, burst, say, shakeBy }) {
+      ring(at, 170, SHUSH, 16)
+      burst(at, { count: 8, colors: GOLD, vy: -7, speed: 6, size: 16 })
+      say(
+        "my back!",
+        { x: at.x, y: at.y - 96 },
+        { color: "#ffe08a", size: 0.8 },
+      )
+      shakeBy(11)
+    },
+  },
+  tollcrab: {
+    guest(at, { ring, glow, say }) {
+      // It is about to be thrown.
+      preloadGlass(thrownBell.glasses, "next")
+      glow({ x: at.x, y: at.y + 110 }, 260, "#ffd45a", 24)
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Tonight YOU go in the bell!", { x: at.x, y: at.y - 40 }, REMEMBERS)
+    },
+    echo(at, { ring, say }) {
+      ring({ x: at.x, y: at.y + 110 }, 190, GOLD, 22)
+      say("Meet my echo!", { x: at.x, y: at.y - 40 }, REMEMBERS)
+    },
+  },
   sloshpot: {
     snores(at, { say }) {
       say("z z", at, { color: "#cfe0ff", size: 0.75 })
@@ -275,6 +388,46 @@ const antics: Readonly<
     wakes(at, { ring, burst }) {
       ring(at, 70, INK_COLORS, 12)
       burst(at, { count: 6, colors: INK_COLORS, vy: -6, speed: 4, size: 14 })
+    },
+  },
+  rubric: {
+    rubs(at, { burst, dust }) {
+      const from = { x: at.x, y: at.y - 6 }
+      burst(from, { count: 3, colors: CRUMBS, vy: -5, speed: 4, size: 14 })
+      dust(from, { count: 2, speed: 3, size: 18 })
+    },
+    hops: (at, { dust }) => dust(at, { count: 4, speed: 5, size: 18 }),
+    aghast(at, { say }) {
+      say("oh.", { x: at.x, y: at.y - 104 }, { color: CRUMBS[1], size: 0.85 })
+    },
+    flops(at, { burst, dust, ring, shakeBy }) {
+      ring(at, 70, CRUMBS, 10)
+      burst(at, { count: 7, colors: CRUMBS, vy: -7, speed: 6, size: 17 })
+      dust(at, { count: 7, speed: 7, size: 24 })
+      shakeBy(5)
+    },
+  },
+  rodomontade: {
+    startled(at, { ring, say }) {
+      ring(at, 60, GOLD, 10)
+      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
+    },
+    strikes(at, { ring, burst, glow, crack, shakeBy }) {
+      glow(at, 300, "#fff0b0", 12)
+      ring(at, 120, BOLT, 12)
+      crack(at, { way: Math.PI / 2, reach: 110, colors: BOLT, count: 7 })
+      burst(at, { count: 9, colors: BOLT, speed: 11, size: 20, life: 26 })
+      shakeBy(14)
+    },
+    struck(at, { ring, burst, after }) {
+      ring(at, 90, BOLT, 16)
+      for (let i = 0; i < 4; i += 1) {
+        const from = { x: at.x, y: at.y + 60 }
+        const smoke = { colors: SOOT, inFront: 1, gravity: -0.05, life: 54 }
+        after(8 + i * 14, () =>
+          burst(from, { count: 3, vy: -2.4, speed: 1, size: 26, ...smoke }),
+        )
+      }
     },
   },
   slipsmith: {
@@ -294,6 +447,15 @@ const antics: Readonly<
       crack(at, { way: 0, reach: 90, colors: GOLD, count: 7 })
       burst(at, { count: 9, colors: TAPE, speed: 10, size: 22, life: 34 })
       say("snap!", { x: at.x, y: at.y - 70 }, { color: TAPE[0], size: 0.8 })
+    },
+  },
+  yolkel: {
+    lands(at, { ring, dust, burst, shakeBy }) {
+      ring(at, 70, GOLD, 10)
+      dust(at, { count: 7, speed: 7, size: 24, vy: -1 })
+      const bits = { colors: ["#f2d2a4", "#fffbe4"], life: 30 }
+      burst(at, { count: 6, vy: -7, speed: 5, size: 13, ...bits })
+      shakeBy(5)
     },
   },
 }

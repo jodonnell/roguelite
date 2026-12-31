@@ -1,4 +1,5 @@
 import type { FindName } from "@/src/sim/finds"
+import type { HighLore } from "@/src/sim/secrets/high/lore"
 import type { HiddenName } from "./names"
 
 /** What somebody has lost in this castle, and would like to have back. */
@@ -32,6 +33,8 @@ export type Lore = {
   worn: Worn[]
   /** Whether one of them has won. Some lamps burn only for such families. */
   hasWon: boolean
+  /** What it knows of the secrets high up: see `secrets/high/`. */
+  high?: HighLore
 }
 
 export const createLore = (): Lore => ({

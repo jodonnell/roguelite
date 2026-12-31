@@ -14,6 +14,9 @@ import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
+import { echoBell } from "./echoBell"
+import { thrownBell } from "./thrownBell"
+import { elastic } from "./elastic"
 import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { dinnerGong } from "./dinnerGong"
@@ -41,6 +44,7 @@ import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
 import { saw } from "./saw"
 import { spool } from "./spool"
+import { springs } from "./springs"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
 import { toyRam } from "./toyRam"
@@ -116,6 +120,13 @@ import { chimneyPot } from "./chimneyPot"
 import { oldVane } from "./oldVane"
 import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
+import { fallingStar } from "./fallingStar"
+import { farRoof } from "./farRoof"
+import { fullStop } from "./fullStop"
+import { looseThread } from "./looseThread"
+import { signHere } from "./signHere"
+import { thirstyPot } from "./thirstyPot"
+import { wishStar } from "./wishStar"
 
 const everything = () =>
   ({
@@ -178,6 +189,7 @@ const everything = () =>
     nobodysLamp,
     ham: dangler,
     drum,
+    elastic,
     flatIron,
     greatScales,
     hatStack,
@@ -192,6 +204,8 @@ const everything = () =>
     nightLamp,
     pan: dangler,
     ownHouse,
+    echoBell,
+    thrownBell,
     pennyJam,
     pocketWatch: dangler,
     popUp,
@@ -200,6 +214,7 @@ const everything = () =>
     sand,
     saw,
     spool,
+    springs,
     stormJar,
     stuckDrawer,
     suds,
@@ -249,6 +264,14 @@ const everything = () =>
     shadowJar,
     shyPot,
     tableForTwo,
+    // These are high up: see `src/sim/secrets/high/`.
+    fallingStar,
+    farRoof,
+    fullStop,
+    looseThread,
+    signHere,
+    thirstyPot,
+    wishStar,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

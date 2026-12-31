@@ -7,9 +7,12 @@ import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import type { Idea } from "./eiderdowagerIdeas"
 import type { Heft } from "./hundredwightHeft"
+import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
 import type { Hollow } from "./nobodyMind"
+import type { Bolt } from "./rodomontade"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
@@ -95,6 +98,14 @@ export type Foe = Body & {
   clerk?: Clerk
   /** What Nobody is up to. It is never changed in place. */
   hollow?: Hollow
+  /** What it has thought of, and brought along: see `ideas.ts`. */
+  brings?: IdeaName | null
+  /** It has done what it has thought of since it was last beaten: see `ideas.ts`. */
+  hasTried?: boolean
+  /** What the Eiderdowager has thought of, if she has: see `eiderdowagerIdeas.ts`. */
+  idea?: Idea
+  /** The lightning that a Rodomontade calls. It is never changed in place. */
+  bolt?: Bolt | null
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -135,7 +146,12 @@ export type FoeKind = Readonly<{
   /** Whether only its parts do harm now, and its body doesn't. */
   isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
-  tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
+  tramples?: (foe: Foe) => Readonly<{
+    box: Box
+    damage: number
+    /** If it is no box, but a line somewhere in it: the pieces of that. */
+    pieces?: readonly Box[]
+  }> | null
   /** What it leaves behind when it falls. */
   gold: number
   /** The doors are shut while one lives, and the run is won when the last falls. */

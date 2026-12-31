@@ -47,15 +47,40 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Not this time, said %, and wet two fingers.",
     "It had only wanted five more minutes.",
   ],
+  tureen: [
+    "The soup was off. So was the lid.",
+    "% sent it back to the kitchen, in pieces.",
+    "No seconds today, said %.",
+  ],
   fortywink: [
     "The Fortywink had one wink left. It took it.",
     "It had five eyes, and didn't see that coming.",
     "Let sleeping potatoes lie, somebody had told %.",
   ],
+  circumspect: [
+    "The Circumspect had come full circle.",
+    "It had always kept its distance. % hadn't.",
+    "There was no point left in it.",
+  ],
   gavelkind: [
     "The Gavelkind was overruled.",
     "% appealed, and was heard.",
     "Case closed. So was the lid.",
+  ],
+  inglecrook: [
+    "The Inglecrook has gone out. It didn't say where.",
+    "% closed the door on it, and the matter.",
+    "It bit off more than it could stew.",
+  ],
+  hushpuppet: [
+    "The Hushpuppet got the silence it had asked for.",
+    "Nobody was in it. % looked twice.",
+    "Shh, it said, and for once it was speaking to itself.",
+  ],
+  hatboa: [
+    "The Hatboa has been put back in its box.",
+    "It looked down on everybody, and then up at %.",
+    "There were feathers. There was no hat.",
   ],
   leaflet: [
     "The Leaflet had nothing on the back.",
@@ -66,6 +91,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Lonesole has joined the other one.",
     "That was the last step. It was a small one.",
     "% showed it the boot.",
+  ],
+  lumbago: [
+    "The Lumbago lay down flat, on doctor's orders.",
+    "% put its back out, and then its light.",
+    "It had always meant to stand up for itself.",
   ],
   moonbob: [
     "The Moonbob set, a little early.",
@@ -97,6 +127,26 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It melted away, as compliments do.",
     "Mind the wax, said %, to nobody.",
   ],
+  yolkel: [
+    "The Yolkel wanted to be just like %. It was, briefly.",
+    "It came out of its shell in the end.",
+    "Sunny side up. It would have liked that.",
+  ],
+  rubric: [
+    "The Rubric rubbed % up the wrong way.",
+    "It was a mistake, and it was rubbed out.",
+    "Nothing was left of it but crumbs.",
+  ],
+  skylurk: [
+    "The Skylurk was shown the door, and took it badly.",
+    "One of its eyes was the moon. It has gone home.",
+    "% shut that window for good. There was a draft.",
+  ],
+  rodomontade: [
+    "The Rodomontade was the tallest here. Now it is the longest.",
+    "Pride comes before a flash.",
+    "% cut the story short, and the teller with it.",
+  ],
   slipsmith: [
     "The Slipsmith slipped up.",
     "Whoops, it said, and meant it.",
@@ -111,6 +161,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Stenotaph had the last word. It was his own.",
     "For once somebody wrote something about him.",
     "He took it all down, and then % took him down.",
+  ],
+  sockdolager: [
+    "The Sockdolager is out of breath, for good.",
+    "The other one of the pair has been told.",
+    "% put a sock in it.",
   ],
   tapewyrm: [
     "The Tapewyrm didn't measure up.",

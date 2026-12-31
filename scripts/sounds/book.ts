@@ -62,7 +62,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "leak",
   ],
   hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
-  huffkin: ["barge", "puffs", "chord", "skylark", "pogo"],
+  huffkin: ["barge", "puffs", "chord", "skylark", "pogo", "rope", "umbrella"],
   omnibus: ["", "snap"],
   puddlewick: ["", "round"],
   slipsmith: ["oil", "squirt"],
@@ -71,7 +71,16 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   nobody: Object.keys(NOBODYS_ATTACKS),
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
-  treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  treble: [
+    "timber",
+    "scale",
+    "chord",
+    "skylark",
+    "dive",
+    "yodel",
+    "rope",
+    "umbrella",
+  ],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)
@@ -205,10 +214,12 @@ export const readBook = (): Book => ({
         return entry(told, { type: "furniture", piece, what, id: 0 })
       },
     ),
-    ...["backtalker warns", "hungryRoom opens"].map((told) => {
-      const [candle, what] = split(told)
-      return entry(told, { type: "candle", candle, what, reach: 90 })
-    }),
+    ...["backtalker warns", "hungryRoom opens", "shortWick opens"].map(
+      (told) => {
+        const [candle, what] = split(told)
+        return entry(told, { type: "candle", candle, what, reach: 90 })
+      },
+    ),
   ],
   foes: foeSounds(foeNames.filter((foe) => !isLord(foe))),
   lords: [
@@ -294,6 +305,7 @@ export const readBook = (): Book => ({
     "quill",
     "seed",
     "shard",
+    "slate",
     "soup",
     "spark",
     "star",
@@ -393,6 +405,8 @@ export const readBook = (): Book => ({
       "lamplighter",
       "lastFair",
       "smallHours",
+      "skittleAlley",
+      "kiteWeather",
     ].flatMap((set) =>
       [2, 3].map((count) =>
         entry(`${set} woke ${count}`, { type: "setWoke", set, count }),

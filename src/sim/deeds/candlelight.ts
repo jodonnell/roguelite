@@ -14,7 +14,7 @@ export const candlelight = {
   },
   goodNight: {
     name: "Good Night, Castle",
-    how: "Win with all ten candles at the gate.",
+    how: "Win with ten candles at the gate.",
     reward: { type: "last", name: "Everlight" },
     inRun: winsWith(10),
   },

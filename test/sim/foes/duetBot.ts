@@ -1,7 +1,9 @@
 import type { Foe } from "@/src/sim/foes/foe"
+import { TURN_STEPS } from "@/src/sim/foes/ropeShape"
 import type { HeroName } from "@/src/sim/heroes"
 import { heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
+import type { IdeaName } from "@/src/sim/ideas"
 import { draw, type Keeper } from "@/src/sim/random"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -102,6 +104,19 @@ const copy = (run: Run): Run => ({
   events: [],
 })
 
+/**
+ * The rope is skipped by its beat, as by anybody, and not by weighing up what could be.
+ * Tells whether to jump now.
+ */
+const SKIPS_BEFORE = 14
+const skips = (run: Run, late: number): boolean | null => {
+  const him = foesOf(run).find(({ kind }) => kind === "huffkin")
+  if (him?.attack !== "rope" || him.mood !== "strike") return null
+  const turn = him.aimY || TURN_STEPS
+  const left = turn - (him.moodSteps % turn) + late
+  return left <= SKIPS_BEFORE && left > SKIPS_BEFORE - 9
+}
+
 /** One that falls is worth more than its health, as the other takes heart. */
 const FELLED = 500
 const healthOf = (foes: readonly Foe[]) =>
@@ -125,6 +140,10 @@ const placeWorth = (run: Run): number => {
       return 200 + Math.abs(away - reach * 1.1) * 0.5
     }),
   )
+  // Anybody sees where it is dry, long before the rain gets there.
+  const him = foesOf(run).find(({ kind }) => kind === "huffkin")
+  const isRaining = him?.attack === "umbrella" && him.mood !== "rest"
+  if (him && isRaining) return -Math.max(0, Math.abs(him.x - hero.x) - 90)
   const middle = Math.abs(hero.x - 960)
   return -far * 0.05 - Math.max(0, middle - 600) * 0.02
 }
@@ -172,10 +191,12 @@ export const playFight = (
   slips = 0,
   left = 1,
   onStep: (run: Run, input: Input) => void = () => {},
+  idea: IdeaName | null = null,
 ): Fight => {
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
   const { stats } = heroes[hero]
   const run = atBoss("organLoft", { heir, stats, seed })
+  run.idea = idea
   if (slips > 0) run.hero.health = NEVER * 10
   for (const foe of foesOf(run)) foe.health *= left
   const keeper: Keeper = { random: seed }
@@ -186,6 +207,7 @@ export const playFight = (
   let steps = 0
   let plan = PLANS[0]
   let held = 0
+  let late = 0
   let sinceThought = HOLDS
   while (!run.ending && steps < MOST_STEPS) {
     if (sinceThought % LOOKS_EVERY === 0 && run.freeze === 0) {
@@ -205,7 +227,13 @@ export const playFight = (
     }
     const { health } = run.hero
     const isFrozen = run.freeze > 0
-    const input = inputOf(plan, held, canCast)
+    const jump = skips(run, late)
+    if (jump === null || (!jump && run.step % 40 === 0)) {
+      // One slip in the beat is enough to be tripped up.
+      late = draw(keeper, 1000) < slips * 1000 ? SKIPS_BEFORE : 0
+    }
+    const input =
+      jump === null ? inputOf(plan, held, canCast) : { ...NO_INPUT, jump }
     stepRun(run, input)
     if (!isFrozen) {
       held += 1

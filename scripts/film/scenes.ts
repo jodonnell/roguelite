@@ -12,14 +12,17 @@ import { hurtFoe } from "@/src/sim/hurt"
 import type { FindName } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { pieceNames, pieceOf, type SetName, setOf } from "@/src/sim/gear"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { CELL } from "@/src/sim/grid"
 import { lampOf } from "@/src/sim/hidden/leadLamp"
 import { createLore } from "@/src/sim/hidden/lore"
 import { BED_PART, WORN } from "@/src/sim/hidden/nobody"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
+import type { IdeaOf } from "@/src/sim/ideas"
 import type { PropName } from "@/src/sim/props"
-import type { RoomName } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
@@ -27,14 +30,20 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { parts } from "@/src/sim/parts"
 import { sillOf } from "@/src/sim/lordDoors"
 import { createOldFamily } from "../../test/sim/family"
-import { newRun } from "../../test/sim/play"
+import { newRun, withIdea } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { filmsOfBell } from "./bellguard"
+import { highFilms } from "./high"
 import { runInRoom } from "../sheets/runs"
+import { chase } from "./chase"
+import { candleFilms } from "./candles"
 import { millerScenes } from "./miller"
+import { thornScenes } from "./thorns"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
 import { witchScenes } from "./foxglove"
+import { tollcrabFilms } from "./tollcrabAgain"
+import { quirkScenes } from "./quirks"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -45,6 +54,8 @@ export type Scene = Readonly<{
   skips?: number
   /** It shows the first steps of an heir, that begin in the dark. */
   isFirst?: boolean
+  /** Danger is told by its shape too. */
+  hasThorns?: boolean
   /** Called as it begins. */
   before?: () => void
 }>
@@ -139,9 +150,82 @@ const stirring = (at: number): Partial<Input> => ({
   left: at % 60 === 40,
   right: at % 60 === 41,
 })
+/** The hero has found this weapon already. */
+const arm = (run: Run, weapon: WeaponName) => {
+  run.weapon = weapon
+  run.stats = statsOf(run.heir, {}, { weapon })
+}
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
+
+/** Somebody in all of a set, among foes that show what it does. */
+const dressedFor = (set: SetName, hero: HeroName, hasLord = false) =>
+  inRoom({
+    hero,
+    column: 28,
+    skips: 40,
+    steps: 190,
+    stage(run) {
+      alone(run)
+      const own = pieceNames.filter((name) => setOf(name) === set)
+      run.gear.worn = Object.fromEntries(
+        own.map((piece) => [pieceOf(piece).slot, { piece, tier: 3 }]),
+      )
+      if (hasLord) {
+        put(run, "eiderdowager", { away: 7, health: 900 })
+        return
+      }
+      const isHigh = set === "kiteWeather"
+      for (const [i, away] of [2, 5, 8, 11].entries()) {
+        const up = isHigh ? 2 + i * 2 : 0
+        const foe = put(run, "sloshpot", { away, health: 60, up })
+        foe.stunSteps = 400
+        // Up there each hangs still, until it is hit.
+        if (isHigh) foe.heldSteps = 400
+      }
+    },
+    press(at, run) {
+      const isNear = run.rooms[run.at].foes.some(
+        ({ x }) => Math.abs(x - run.hero.x) < 190,
+      )
+      if (set === "kiteWeather") {
+        const { hero, stats } = run
+        // It lets go of jump for a step, to press it again as soon as it can.
+        const canRise = hero.airJumps > stats.airJumps && hero.vy > -4
+        return {
+          right: at > 20,
+          jump: at > 24 && !(canRise && hero.held.jump),
+          attack: !hero.isGrounded && isNear && at % 6 < 2,
+        }
+      }
+      if (hasLord) return { dash: at % 60 >= 20 && at % 60 < 23, right: true }
+      return {
+        attack: at >= 20 && at < 23,
+        right: at > 70 && at < 150,
+        dash: (at >= 75 && at < 78) || (at >= 140 && at < 143),
+      }
+    },
+  })
+
+/** The foes of the last roofs but one, on an even floor there. */
+const roofs = (stage: (run: Run) => void, press?: Press) => () =>
+  inRoom({
+    room: "bellRopes",
+    part: 3,
+    column: 7,
+    floor: 35,
+    stage(run) {
+      alone(run)
+      stage(run)
+      // It is about to begin.
+      for (const foe of run.rooms[run.at].foes) {
+        Object.assign(foe, { stunSteps: 0, moodSteps: 74, facing: -1 })
+      }
+    },
+    press,
+    steps: 210,
+  })
 
 /** One that is new to the family begins in the entrance of a part further in. */
 const entrance = (part: number, hero: HeroName) => (): Scene => {
@@ -161,6 +245,19 @@ const entrance = (part: number, hero: HeroName) => (): Scene => {
 const hall =
   (room: RoomName, column: number, floor: number, press: Press) => () =>
     inRoom({ room, column, floor, press, steps: 180, hero: "foxglove" })
+
+/** The ink is after somebody who knows the way. */
+const chased =
+  (hero: HeroName, how: Parameters<typeof chase>[0], from = 2) =>
+  () =>
+    inRoom({
+      room: "runOn",
+      hero,
+      column: from,
+      floor: 13,
+      press: chase(how),
+      steps: 800,
+    })
 
 /** One hall in several parts of the castle, won, to lay the pictures side by side. */
 const same =
@@ -313,6 +410,44 @@ const break_ = (kind: PropName, hits: number) =>
       attack: at % 34 >= 4 && at % 34 < 7 && at < 34 * hits + 34,
     }),
     steps: 34 * hits + 84,
+  })
+
+/** A circle is drawn in the hall of the pages. */
+const circle = (press: Press, hasFriend = false) =>
+  inRoom({
+    room: "tornDays",
+    part: 4,
+    column: 8,
+    floor: 34,
+    stage(run) {
+      alone(run)
+      put(run, "circumspect", { away: 6, health: 34 })
+      if (!hasFriend) return
+      put(run, "candleback", { away: 13, health: 40 })
+      run.hero.x += 2 * CELL
+    },
+    press,
+    steps: 290,
+  })
+
+/** A ledge that isn't to be there for long. */
+const ledge = (press: Press) =>
+  inRoom({
+    room: "writingMachine",
+    part: 4,
+    column: 16,
+    floor: 10,
+    stage(run) {
+      alone(run)
+      const foe = put(run, "rubric", { away: 6, health: 38 })
+      foe.y = foe.wasY = 14 * CELL
+      foe.x = foe.wasX = 23 * CELL
+      run.hero.x = 20 * CELL
+      // It isn't to fall asleep there.
+      run.heir = { ...run.heir, quirk: "storyteller" }
+    },
+    press,
+    steps: 330,
   })
 
 /** The doorward at each of his doors, among foes that take a lot. */
@@ -601,6 +736,78 @@ const bossesFilms = Object.fromEntries(
   ]),
 )
 
+/** What Huffkin and Dame Treble have thought of, and somebody who knows the answer. */
+const ideaFilms = Object.fromEntries(
+  (["rope", "umbrella"] as const).map((idea) => [
+    `idea-${idea}`,
+    () =>
+      inRoom({
+        room: "organLoft",
+        ...OF_BOSS,
+        column: 9,
+        skips: 20,
+        steps: 560,
+        stage(run) {
+          withIdea(run, idea)
+          run.heir = { ...run.heir, quirk: "storyteller" }
+          Object.assign(run.castle, { boss: run.at })
+        },
+        after(_, run) {
+          for (const foe of run.rooms[run.at].foes) {
+            // They come to it at once.
+            foe.turns = Math.max(foe.turns, 1)
+          }
+        },
+        press(_, run) {
+          const { foes: both } = run.rooms[run.at]
+          const him = both.find(({ kind }) => kind === "huffkin")
+          if (!him) return {}
+          const away = him.x - run.hero.x
+          const left = him.aimY - (him.moodSteps % (him.aimY || 1))
+          if (him.attack === "rope" && him.mood === "strike") {
+            return { jump: left < 14 && left > 4 }
+          }
+          const isOpen = him.mood === "rest"
+          const isWanted = him.attack === "umbrella" || isOpen
+          const near = isOpen ? 150 : 50
+          const isFar = isWanted && Math.abs(away) > near
+          return {
+            left: isFar && away < 0,
+            right: isFar && away > 0,
+            attack: isOpen && !isFar && run.step % 24 < 3,
+          }
+        },
+      }),
+  ]),
+)
+/** What the eiderdowager has thought of, from when she wakes. */
+const againFilm = (idea: IdeaOf<"dryingLoft">, press?: Press) => () =>
+  inRoom({
+    room: "dryingLoft",
+    ...OF_BOSS,
+    column: 11,
+    steps: 700,
+    isEntry: true,
+    stage(run) {
+      withIdea(run, idea)
+      run.heir = { ...run.heir, quirk: "storyteller" }
+      run.hero.safeSteps = 1e5
+    },
+    press,
+  })
+/** Jumps over her each time that she comes, and cuts it before, or doesn't. */
+const overElastic =
+  (cuts: boolean): Press =>
+  (_, run) => {
+    const [her] = run.rooms[run.at].foes
+    const isNear = Math.abs(her.x - run.hero.x) < 7 * CELL
+    const isTight = her.attack === "recoil" && her.mood === "windup"
+    return {
+      jump: her.mood === "strike" && isNear,
+      attack: cuts && isTight && her.moodSteps > 18,
+    }
+  }
+
 /** Somebody comes to the great door of a lord, waits a little, and goes in. */
 const atLordDoor = (
   hall: RoomName,
@@ -755,6 +962,109 @@ const horseWith = (find: FindName, jumpAt = Infinity) =>
     }),
   })
 
+/** The two that live below stairs only, at work in the kitchen that sank. */
+const KITCHEN = { room: "sunkenKitchen", floor: 34, column: 14 } as const
+/** Nobody naps in these. */
+const awake = (run: Run) => {
+  run.heir = { ...run.heir, quirk: "storyteller" }
+}
+const belowStairs: Readonly<Record<string, () => Scene>> = {
+  "stove-slammed": () =>
+    inRoom({
+      ...KITCHEN,
+      stage(run) {
+        alone(run)
+        awake(run)
+        put(run, "inglecrook", { away: 7, health: 44 })
+      },
+      // It lets itself be drawn, and strikes just before it is there.
+      press: (_, run) => {
+        const [stove] = run.rooms[run.at].foes
+        const isThere = !!stove && stove.x - run.hero.x < 2.5 * CELL
+        return { attack: isThere && run.step % 6 < 3 }
+      },
+      steps: 220,
+      skips: 40,
+    }),
+  "stove-choked": () =>
+    inRoom({
+      ...KITCHEN,
+      stage(run) {
+        alone(run)
+        awake(run)
+        put(run, "sloshpot", { away: -5, health: 20 })
+        put(run, "inglecrook", { away: 6, health: 44 })
+        run.hero.safeSteps = 600
+      },
+      press: (at) => ({ left: at > 60 && at < 75, jump: at > 82 && at < 92 }),
+      steps: 330,
+      skips: 70,
+    }),
+  "egg-led": () =>
+    inRoom({
+      ...KITCHEN,
+      stage(run) {
+        alone(run)
+        awake(run)
+        put(run, "candleback", { away: 2.5, health: 90 }).dazedSteps = 400
+        put(run, "yolkel", { away: 7, health: 34 })
+        run.hero.safeSteps = 400
+      },
+      press: (at) => ({
+        jump: at > 50 && at < 62,
+        right: at > 50 && at < 66,
+        left: at > 92 && at < 118,
+      }),
+      steps: 170,
+      skips: 40,
+    }),
+}
+
+/** The Hundredwight once he has thought about it, and somebody who has the answer. */
+const weighFilm = (idea: IdeaOf<"weighHouse">): Scene =>
+  inRoom({
+    room: "weighHouse",
+    ...OF_BOSS,
+    column: 3,
+    steps: 620,
+    isEntry: true,
+    stage: (run) => withIdea(run, idea),
+    after(at, run) {
+      if (at > 0) return
+      // Whoever walks in on him is walled in with him.
+      run.rooms[run.at].grid = gridWith(readPicture(rooms.weighHouse), [])
+      // One that naps would sleep through it.
+      run.heir = { ...run.heir, quirk: "storyteller" }
+    },
+    press(at, { hero, rooms: all, at: room, shots }) {
+      const [him] = all[room].foes
+      if (!him || at < 150) return {}
+      const rolling = shots.find(
+        ({ look, x, vx, isFriendly }) =>
+          (look === "hoop" || look === "wave") &&
+          !isFriendly &&
+          (hero.x - x) * vx > 0 &&
+          Math.abs(hero.x - x) < Math.abs(vx) * 15,
+      )
+      // It lets the ring go by once, and strikes it as that comes back.
+      const isBack = rolling?.look === "hoop" && rolling.vx > 0
+      if (rolling) return isBack ? { attack: at % 8 < 3, left: true } : JUMPS
+      if (idea === "bowls") return hero.isGrounded ? {} : JUMPS
+      // It waits in the pan until Plumb hangs still, and steps out of it.
+      const isAimed = him.attack === "plumb" && him.mood !== "windup"
+      const to = isAimed ? 5 * CELL : 11 * CELL
+      if (Math.abs(hero.x - to) < 12) return {}
+      return { left: hero.x > to, right: hero.x < to, jump: !isAimed }
+    },
+  })
+const JUMPS = { jump: true } as const
+const againFilms = Object.fromEntries(
+  (["bowls", "plumb"] as const).map((idea) => [
+    `boss-again-${idea}`,
+    () => weighFilm(idea),
+  ]),
+)
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-waits": () =>
     inRoom({
@@ -792,6 +1102,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "horse-carousel": () => horseWith("carouselTicket"),
   "horse-fork": () => horseWith("toastingFork"),
   "horse-air": () => horseWith("weathervaneShoe", 34),
+  ...belowStairs,
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
@@ -802,12 +1113,18 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     ]),
   ),
   "breaks-ten": breakTen,
+  ...quirkScenes,
   ...lordDoorFilms,
+  ...highFilms,
   ...doorwardFilms,
   ...millerScenes,
+  ...thornScenes,
   ...moveFilms,
   ...filmsOfBell({ inRoom, alone, put }),
   ...grandmotherFilms,
+  ...tollcrabFilms,
+  ...againFilms,
+  ...candleFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>
@@ -888,6 +1205,80 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       280,
     ),
   ...anglerFilms,
+  /** Two of the Quiet Floor: a jump that a candleback pays for, and then silence. */
+  hushpuppet: () =>
+    inRoom({
+      room: "lowGallery",
+      floor: 17,
+      column: 57,
+      stage(run) {
+        alone(run)
+        put(run, "hushpuppet", { away: 6, health: 28 })
+        const near = put(run, "candleback", { away: 1.5, health: 40 })
+        Object.assign(near, { stunSteps: 175, facing: -1 })
+      },
+      press: (at) => ({
+        attack: at >= 150 && at < 153,
+        left: at >= 156 && at < 190,
+        right: at >= 290 && at < 326,
+      }),
+      steps: 400,
+    }),
+  /** One runs into its light in time, and an omnibus doesn't. */
+  lumbago: () =>
+    inRoom({
+      room: "lowGallery",
+      floor: 17,
+      column: 57,
+      stage(run) {
+        alone(run)
+        put(run, "lumbago", { away: 7, health: 40 }).facing = -1
+        const slow = put(run, "omnibus", { away: -3, health: 60 })
+        slow.stunSteps = 400
+      },
+      press: (at) => ({
+        right: at >= 165 && at < 214,
+        attack: at > 262 && at < 265,
+      }),
+      steps: 330,
+    }),
+  ...ideaFilms,
+  ...Object.fromEntries(
+    (["stop", "stays"] as const).map((idea) => [
+      `again-${idea}`,
+      () =>
+        inRoom({
+          room: "recordHall",
+          ...OF_BOSS,
+          column: 9,
+          steps: 600,
+          isEntry: true,
+          stage(run) {
+            withIdea(run, idea)
+            run.heir = { ...run.heir, quirk: "storyteller" }
+            run.hero.safeSteps = 1e5
+          },
+        }),
+    ]),
+  ),
+  "again-elastic": againFilm("elastic", overElastic(false)),
+  "again-elastic-cut": againFilm("elastic", overElastic(true)),
+  "again-springs": againFilm("springs", (at, run) => {
+    const [her] = run.rooms[run.at].foes
+    const flies = run.shots.some(
+      ({ look, isDown, x, y }) =>
+        look === "pillow" &&
+        !isDown &&
+        Math.abs(x - run.hero.x) < 2.4 * CELL &&
+        y > run.hero.y - 2 * CELL,
+    )
+    const isDropping = her.attack === "tuck" && her.mood !== "rest"
+    return {
+      right: her.attack === "pillows" && her.mood === "strike",
+      left: isDropping && her.moodSteps > 8 && her.mood === "windup",
+      attack: her.attack === "tuck" && flies && at % 12 < 3,
+    }
+  }),
   hurt: () =>
     inRoom({
       stage(run) {
@@ -905,6 +1296,27 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         run.hero.health = 1
       },
       steps: 112,
+    }),
+  /** The foes that only the last part has: one goes in to it, and one stays where it is. */
+  "circumspect-in": () =>
+    circle((at) => ({
+      right: at > 78 && at < 98,
+      attack: at > 176 && at % 24 < 3,
+    })),
+  "circumspect-friend": () => circle(() => ({}), true),
+  /** It comes up to the ledge, and rubs it out: the hero runs off it, or jumps over. */
+  "rubric-drop": () => ledge(() => ({})),
+  "rubric-over": () =>
+    ledge((at, { rooms, at: here, hero }) => {
+      const [foe] = rooms[here].foes
+      if (!foe) return {}
+      const far = hero.x - foe.x
+      const isDown = foe.attack === "flat"
+      return {
+        jump: foe.mood === "strike" && Math.abs(far) < 250,
+        left: isDown && (far > 90 || foe.moodSteps < 6),
+        attack: isDown && foe.moodSteps > 8 && at % 24 < 3,
+      }
     }),
   chest: () => break_("chest", 3),
   trove: () => break_("trove", 5),
@@ -928,6 +1340,56 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         ]
       },
       press: (at) => ({ up: at > 12 && at < 16 }),
+      steps: 90,
+    }),
+  sloth: () =>
+    inRoom({
+      hero: "magpie",
+      column: 32,
+      stage(run) {
+        alone(run)
+        arm(run, "sloth")
+        put(run, "candleback", { away: 5, health: 60, up: 1 })
+        put(run, "candleback", { away: 13, health: 60 })
+      },
+      press: (at) => ({
+        up: at < 20 || (at > 78 && at < 96),
+        attack: (at > 6 && at < 10) || (at > 80 && at < 84),
+        right: at > 10 && at < 190,
+        jump: at > 132 && at < 170,
+      }),
+      steps: 220,
+    }),
+  suitcase: () =>
+    inRoom({
+      hero: "grandmother",
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 3.4, health: 60 })
+        put(run, "candleback", { away: 6, health: 60 })
+      },
+      press: (at) => ({
+        jump: (at > 8 && at < 34) || (at > 130 && at < 170),
+        right: at > 14 && at < 62,
+        down: at > 150 && at < 155,
+        attack: (at > 100 && at < 103) || (at > 150 && at < 155),
+      }),
+      steps: 220,
+    }),
+  "suitcase-high": () =>
+    inRoom({
+      column: 34,
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 2.6, health: 90 })
+        put(run, "candleback", { away: -2.8, health: 90 })
+      },
+      before(run) {
+        run.hero.y -= 8 * CELL
+        run.hero.isGrounded = false
+      },
       steps: 90,
     }),
   "windup-key": () =>
@@ -1019,6 +1481,89 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       press: (at) => ({ conjure: at === 12, ...stirring(at) }),
       steps: 270,
     }),
+  "trap-snore": () =>
+    inRoom({
+      room: "snoringRoof",
+      hero: "foxglove",
+      column: 11,
+      floor: 8,
+      stage(run) {
+        run.hero.facing = -1
+      },
+      // It tickles him, and flies off with the sneeze.
+      press: (at) => ({
+        attack: at >= 20 && at < 23,
+        right: (at > 45 && at < 53) || at > 62,
+        jump: at > 62 && at < 190,
+      }),
+      steps: 230,
+    }),
+  "trap-upright": () =>
+    inRoom({
+      room: "doubleBed",
+      hero: "bellguard",
+      column: 21,
+      floor: 18,
+      press: (at) => ({
+        attack: at >= 20 && at < 23,
+        left: at > 40 && at < 45,
+      }),
+      steps: 230,
+    }),
+  /** The sky comes in, takes a beetle along, and is poked in the eye the next time. */
+  "roof-light": () =>
+    inRoom({
+      room: "ironingDay",
+      part: 2,
+      column: 9,
+      floor: 16,
+      hero: "bellguard",
+      stage(run) {
+        alone(run)
+        const lurk = put(run, "skylurk", { away: 1, health: 34, up: 5 })
+        const beetle = put(run, "candleback", { away: 1, health: 30 })
+        Object.assign(lurk, { stunSteps: 0 })
+        Object.assign(beetle, { stunSteps: 100 })
+        run.hero.safeSteps = 130
+      },
+      press: (at, { hero, rooms, at: here }) => {
+        const [lurk] = rooms[here].foes
+        const isSecond = at > 330
+        if (lurk?.kind !== "skylurk") return {}
+        if (!isSecond) {
+          return lurk.mood === "windup" && lurk.moodSteps > 20
+            ? { left: hero.x > lurk.x - 260 }
+            : {}
+        }
+        const isUp = hero.y < lurk.y + 40
+        return { attack: isUp && at % 14 < 3, right: hero.x < lurk.x - 60 }
+      },
+      steps: 620,
+    }),
+  /** A hop, and then a proper jump. */
+  "roof-box": () =>
+    inRoom({
+      room: "ironingDay",
+      part: 2,
+      column: 9,
+      floor: 16,
+      hero: "foxglove",
+      stage(run) {
+        alone(run)
+        const boa = put(run, "hatboa", { away: 4, health: 26 })
+        Object.assign(boa, { stunSteps: 0 })
+      },
+      press: (at, { hero, rooms, at: here }) => {
+        const [boa] = rooms[here].foes
+        if (at > 200 && at < 240) return { jump: true }
+        if (at < 60 || at > 200) return { jump: at === 60 }
+        if (at < 66) return { jump: true }
+        const isNear = boa && boa.x - hero.x < 190
+        if (boa?.mood !== "rest" && boa?.solo !== "lies") return {}
+        return { right: !isNear, attack: isNear && at % 24 < 3 }
+      },
+      steps: 330,
+    }),
   "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
@@ -1029,6 +1574,10 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "hall-dolls": hall("dollsHouse", 10, 33, strikeAt(20)),
   "hall-chimneys": hall("chimneyRow", 12, 12, strikeAt(20)),
   "hall-vane": hall("vaneRoof", 13, 14, strikeAt(20)),
+  "chase-low": chased("doorward", {}),
+  "chase-high": chased("foxglove", { isBold: true }),
+  "chase-back": chased("magpie", { way: -1 }, 93),
+  "chase-late": chased("bellguard", { waits: 130 }, 8),
   "same-dance-quiet": same("danceFloor", 1, 24, 24),
   "same-dance-attic": same("danceFloor", 2, 24, 24),
   "same-well-attic": same("spikeWell", 2, 5, 16),
@@ -1037,6 +1586,39 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   "entrance-attic": entrance(2, "beekeeper"),
   "entrance-roofs": entrance(3, "miller"),
   "entrance-written": entrance(4, "warhorse"),
+  "roofs-rod-hero": roofs(
+    (run) => {
+      put(run, "rodomontade", { away: 5, health: 40 })
+    },
+    (at) => ({ right: at > 70 && at < 84 }),
+  ),
+  "roofs-rod-struck": roofs(
+    (run) => {
+      put(run, "rodomontade", { away: 2, health: 40 })
+    },
+    (at) => ({ attack: at >= 58 && at < 60, left: at > 76 && at < 100 }),
+  ),
+  "roofs-rod-other": roofs((run) => {
+    put(run, "rodomontade", { away: 5, health: 40 })
+    put(run, "dandelord", { away: 9, up: 4, health: 12 })
+  }),
+  "roofs-sock-gale": roofs(
+    (run) => {
+      put(run, "sockdolager", { away: 6, up: 1, health: 32 })
+      put(run, "leaflet", { away: 3, up: 2, health: 12 })
+    },
+    (at) => ({ jump: at > 90 && at < 110, right: at > 90 && at < 130 }),
+  ),
+  "roofs-sock-burst": roofs(
+    (run) => {
+      put(run, "sockdolager", { away: 3, up: 1, health: 32 })
+    },
+    (at) => ({ right: at > 40 && at < 58, attack: at >= 56 && at < 58 }),
+  ),
+  "roofs-sock-rod": roofs((run) => {
+    put(run, "sockdolager", { away: 7, up: 1, health: 32 })
+    put(run, "rodomontade", { away: 3, health: 40 })
+  }),
   upgrade() {
     const game = realGame(5000)
     goTo(game, "upgrades")
@@ -1064,6 +1646,11 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }
     return { game, steps: 220, step: (buttons) => game.step(buttons) }
   },
+  /** A row of foes, a blow, and then a ball. */
+  skittles: () => dressedFor("skittleAlley", "bellguard"),
+  rebound: () => dressedFor("skittleAlley", "foxglove", true),
+  /** Up, a blow, and up again from that. */
+  kite: () => dressedFor("kiteWeather", "foxglove"),
   /** A coin makes it more than anybody before had. */
   record: () => {
     const game = realGame(0)

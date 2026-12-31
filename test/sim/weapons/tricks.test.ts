@@ -142,12 +142,28 @@ const TRICKS: Record<WeaponName, (hero: HeroName) => boolean> = {
     const run = alone(hero, "pretzel")
     return pressOnce(run).some(({ type }) => type === "catch")
   },
+  sloth(hero) {
+    const run = alone(hero, "sloth")
+    const { y } = run.hero
+    const events = play(run, { up: true, attack: true }, 1)
+    events.push(...play(run, { up: true }, 40))
+    const has = events.some((e) => e.type === "craft" && e.what === "grabs")
+    return has && run.hero.y < y && !run.hero.isGrounded
+  },
   steeple(hero) {
     const run = alone(hero, "steeple")
     const { y } = run.hero
     pressOnce(run)
     playUntil(run, ({ hero: { vy } }) => vy >= 0)
     return y - run.hero.y > 2 * CELL
+  },
+  suitcase(hero) {
+    const run = alone(hero, "suitcase")
+    const events = play(run, { jump: true }, 2)
+    events.push(
+      ...playUntil(run, ({ hero }) => hero.isGrounded, { jump: true }, 400),
+    )
+    return events.some((e) => e.type === "craft" && e.what === "lands")
   },
   weathercock(hero) {
     const run = alone(hero, "weathercock")

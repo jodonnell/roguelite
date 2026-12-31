@@ -31,7 +31,7 @@ const NEAR = 60
 const NEAR_PART = 0.7
 
 /** One blow, which hurts in more than one step. */
-type Word = {
+export type Word = {
   /** Steps until it begins, and until it ends. */
   from: number
   to: number
@@ -75,7 +75,7 @@ const wordsIn = (book: Book, fold: number): Word[] => {
 }
 
 /** A stroke of a broad pen, bent into the box that it hurts in. */
-const stroke = (
+export const stroke = (
   g: Graphics,
   { left, right, top, bottom }: Box,
   way: Direction,
@@ -313,6 +313,8 @@ const paintGhost = (
 
 type Words = Readonly<{
   view: Container
+  /** What is still to be heard, for whoever says it otherwise. */
+  waiting: () => readonly Word[]
   step: (run: Run, book: Book | undefined) => void
   draw: (run: Run, book: Book | undefined, alpha: number) => void
 }>
@@ -324,6 +326,7 @@ export const createWords = (): Words => {
   let rung: { box: Box; way: Direction; steps: number } | null = null
   return {
     view: g,
+    waiting: () => words,
     step(run, book) {
       words = book && !run.ending ? wordsIn(book, foldOf(run)) : []
       const read = book?.read

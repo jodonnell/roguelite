@@ -28,6 +28,7 @@ import { longFall } from "./longFall"
 import { pageClimb } from "./pageClimb"
 import { recordHall } from "./recordHall"
 import { redPen } from "./redPen"
+import { runOn } from "./runOn"
 import { soupWell } from "./soupWell"
 import { lateBreakfast } from "./lateBreakfast"
 import { goodRoom } from "./goodRoom"
@@ -38,6 +39,10 @@ import { highNoon } from "./highNoon"
 import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
+import { ovenDoor } from "./ovenDoor"
+import { quietPlease } from "./quietPlease"
+import { doubleBed } from "./doubleBed"
+import { snoringRoof } from "./snoringRoof"
 import { moveAlong } from "./moveAlong"
 import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
@@ -128,6 +133,10 @@ export const characters: Partial<Record<RoomName, Character>> = {
   cuckooStair,
   dormitory,
   moveAlong,
+  quietPlease,
+  ovenDoor,
+  doubleBed,
+  snoringRoof,
   nurseryLine,
   mendingRoom,
   goldenNook,
@@ -175,4 +184,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   theHem,
   theOdds,
   tooManyDoors,
+  runOn,
 }

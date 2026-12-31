@@ -23,6 +23,11 @@ export type Way<State> = Readonly<{
   change?: (state: State, stats: Stats) => Partial<Stats>
   /** Once in each swing, as it begins to hit. */
   cuts?: (state: State, run: Run) => void
+  /**
+   * In each step before the hero is moved, and after all that it does of its own: its
+   * speed can still be changed here, by something that it hangs from.
+   */
+  tows?: (state: State, now: Moving) => void
   /** In each step, after what the hero swings has hit. What it hits by itself is here. */
   step?: (state: State, run: Run) => void
   /** A blow of the hero's is about to land, and can still be changed. */
@@ -42,7 +47,7 @@ export type Way<State> = Readonly<{
 
 /** Shows that a weapon does something here, in a word of its own, as far as this. */
 export const tellCraft = (
-  run: Run,
+  run: Pick<Run, "events">,
   weapon: WeaponName,
   what: string,
   { x, y }: Readonly<{ x: number; y: number }>,

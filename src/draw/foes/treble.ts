@@ -285,6 +285,9 @@ export const treble: FoeGlass = {
         strike: eyes(EYES, "angry"),
         "strike chord": eyes(EYES, "shut"),
         "strike yodel": eyes(EYES, "shut"),
+        "strike umbrella": eyes(EYES, "shut"),
+        "strike tangle": eyes({ ...EYES, isHarmless: true }, "wide"),
+        "rest knot": eyes(EYES, "dazed"),
         rest: eyes(EYES, "tired"),
         "rest timber": eyes(EYES, "dazed"),
         "rest dive": eyes(EYES, "dazed"),
@@ -338,6 +341,48 @@ export const treble: FoeGlass = {
         lip: { y: -8 },
       },
       steps: 3,
+    },
+    // She holds the end of a rope as she would hold a train.
+    "windup rope": {
+      pose: {
+        chest: { turn: -0.04 },
+        backGlove: { turn: 0.5 },
+        frontGlove: { turn: -1.4 },
+        lip: { y: -4 },
+      },
+      steps: 16,
+      ease: overshoot,
+    },
+    "strike rope": {
+      pose: { backGlove: { turn: 0.5 }, frontGlove: { turn: -1.4 } },
+      steps: 4,
+    },
+    "strike tangle": {
+      pose: {
+        all: { turn: 0.12 },
+        backGlove: { turn: 2.6 },
+        frontGlove: { turn: -2.6 },
+      },
+      steps: 4,
+    },
+    // Both hands up: this time it comes from everywhere.
+    "windup umbrella": {
+      pose: {
+        chest: { turn: -0.07, tall: 0.02 },
+        backGlove: { turn: 2.9, x: -2 },
+        frontGlove: { turn: -2.9, x: 2 },
+        lip: { y: -5 },
+      },
+      steps: 26,
+      ease: overshoot,
+    },
+    "strike umbrella": {
+      pose: {
+        backGlove: { turn: 2.4, x: -2 },
+        frontGlove: { turn: -2.4, x: 2 },
+        lip: { y: -8 },
+      },
+      steps: 4,
     },
     "windup chord": {
       pose: {
@@ -444,6 +489,7 @@ export const treble: FoeGlass = {
     const isSinging =
       look === "strike chord" ||
       look === "strike yodel" ||
+      look === "strike umbrella" ||
       attack === "encore" ||
       (attack === "entrance" && moodSteps > ENTRANCE.sings)
     const isStuck = attack === "dive" && mood === "windup"
@@ -496,7 +542,13 @@ export const treble: FoeGlass = {
         y: isWalking ? hop + Math.min(0, -Math.sin(pace)) * 6 : 0,
         turn: -kick * 0.7 - tap * 0.4,
       },
-      frontGlove: { turn: isShouting ? shout * 0.6 : kick * 0.2 },
+      frontGlove: {
+        turn: isShouting
+          ? shout * 0.6
+          : look === "strike rope"
+            ? Math.sin(time * 0.108) * 0.4
+            : kick * 0.2,
+      },
       backGlove: { turn: isShouting ? -shout * 0.2 : kick * 0.2 },
     }
   },
