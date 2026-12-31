@@ -1,4 +1,5 @@
 import { type Box, boxOf, moveBody, overlaps } from "@/src/sim/body"
+import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { walkTo } from "@/src/sim/slopes"
@@ -60,10 +61,11 @@ const fling = (run: Run, cabbage: Conjured) => {
   tell(run, cabbage, "struck")
   hurtFoe(run, foe, cabbage.might * DAMAGE, awayFrom(run.hero.x, foe.x))
   const { weight } = kindOf(foe.kind)
-  if (weight < TOO_HEAVY) {
+  if (weight < TOO_HEAVY && !isAtTrick(foe)) {
+    const heft = foe.reign ? CHAMPION_WEIGHT : 1
     foe.vx = 0
-    foe.vy = -FLING_UP
-    foe.stunSteps = FLUNG_STEPS
+    foe.vy = -FLING_UP / heft
+    foe.stunSteps = Math.ceil(FLUNG_STEPS / heft)
   }
   return true
 }

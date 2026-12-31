@@ -22,7 +22,7 @@ const LASTS = 28
 /** It goes up or down only at a slant, however the arrows are held. */
 const STEEPEST = Math.PI / 5
 const HOLDS = 150
-/** Those from this weight on break out much sooner. */
+/** Those from this weight on break out much sooner, and so do champions. */
 const HEAVY = 5
 const HOLDS_HEAVY = 55
 
@@ -34,10 +34,13 @@ const slanted = (run: Run): number => {
 }
 
 const hold = (run: Run, frame: Conjured, foe: Foe) => {
-  const isHeavy = kindOf(foe.kind).weight >= HEAVY
+  const isHeavy = kindOf(foe.kind).weight >= HEAVY || foe.reign !== null
   foe.heldSteps = isHeavy ? HOLDS_HEAVY : HOLDS
-  foe.vx = 0
-  foe.vy = 0
+  // A champion goes on with its trick as if nothing had been.
+  if (!foe.reign) {
+    foe.vx = 0
+    foe.vy = 0
+  }
   if (!isHeavy) setMood(foe, "idle")
   frame.foe = foe.id
   // So that it can be shown when it is about to let go.
