@@ -11,7 +11,8 @@ import { alongLines } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
 import { heroLooks } from "./heroes"
 import { weaponLooks } from "./weapons"
-import { words } from "./words"
+import { createLinger, turns } from "./turns"
+import { textIn, words } from "./words"
 
 /*
  * The weapons that stand in a room. A found one stands with its tip up, and what
@@ -27,8 +28,9 @@ type StandsView = Readonly<{
 const SCALE = 0.72
 /** How deep it is in the ground, behind the heap around it. */
 const SUNK = 10
-/** From so near, it says what it does. */
-const READ_WITHIN = 330
+/** To whoever stays so near, it says what it is and does. */
+const READ_WITHIN = 200
+const COMES_BY = 0.2
 const WORDS_FROM_EDGE = 300
 /** Its words are over the head of whoever stands in front of it, hat and all. */
 const TALLEST_HERO = 195
@@ -94,11 +96,10 @@ const createStand = (stand: Stand, run: Run) => {
   })
   thing.position.set(stand.x, stand.y)
   const view = new Container({ children: [thing, text] })
+  text.alpha = 0
   return {
     view,
     glow,
-    title,
-    line,
     key,
     text,
     x: stand.x,
@@ -111,6 +112,7 @@ export const createStandsView = (): StandsView => {
   preloadGlass([heap])
   const view = new Container()
   const calmOf = createCalm()
+  const lingers = createLinger()
   let shown: Shown[] = []
   let seen: Readonly<{ run: Run; at: number }> | null = null
 
@@ -142,14 +144,15 @@ export const createStandsView = (): StandsView => {
       )
       // Where two are near, only one is read, or their words would run together.
       const first = aways.indexOf(Math.min(READ_WITHIN, ...aways))
-      shown.forEach(({ glow, line, key, text }, i) => {
-        const isRead = i === first
+      const mayRead = lingers(shown[first], step) && calm > 0
+      shown.forEach(({ glow, key, text }, i) => {
+        const isRead =
+          i === first && mayRead && turns.ask("stand", "find", textIn(text))
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
-        line.visible = isRead
         // Up is for something else where that is nearer.
-        key.visible = isRead && !canOpen(run)
+        key.visible = !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
-        text.alpha = calm * (isRead ? 1 : 0.8)
+        text.alpha += ((isRead ? calm : 0) - text.alpha) * COMES_BY
       })
     },
   }

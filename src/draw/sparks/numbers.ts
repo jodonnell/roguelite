@@ -4,6 +4,7 @@ import { mix } from "../between"
 import type { Corner } from "../hud/clear"
 import { createPieces } from "./pieces"
 import { signsOver } from "../signs"
+import { turns } from "../turns"
 import { amongFew } from "./few"
 import { boxAround, findPlace } from "./place"
 import { LETTER_HEIGHT, type LetterPart, type Piece, sparkSheet } from "./sheet"
@@ -433,6 +434,7 @@ export const createNumbers = (
         same.age = Math.min(same.age, SETTLED_AGE)
         return
       }
+      if (!turns.shout(words)) return
       const made = show(
         spell(words.toLowerCase(), color),
         { key: words, from: at, to: at, size, snap: 0.3 },

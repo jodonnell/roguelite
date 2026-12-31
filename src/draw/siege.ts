@@ -10,6 +10,7 @@ import { box } from "./things/shapes"
 import { hangSign } from "./signs"
 import { STAGE_WIDTH } from "./stage"
 import { boxAround } from "./sparks/place"
+import { turns } from "./turns"
 import { words } from "./words"
 
 type SiegeView = Readonly<{
@@ -103,7 +104,6 @@ const sign: Glass = [
   },
 ]
 
-const ORDER = ["first", "second", "third"]
 const BANNER_Y = 196
 const BANNER_STEPS = 120
 const FADE_STEPS = 18
@@ -199,7 +199,8 @@ export const createSiegeView = (): SiegeView => {
       )
       line.alpha = Math.min(1, sinceLine / 6) * out
       line.scale.set(1 + 0.35 * Math.max(0, 1 - sinceLine / 8))
-      const isSaid = sinceLine < BANNER_STEPS
+      const isSaid =
+        sinceLine < BANNER_STEPS && turns.ask("siege", "danger", line.text)
       hangSign("waves", isSaid ? boxAround(line, line) : null)
       const { siege } = run.rooms[run.at]
       signs.visible = !!siege?.coming.length
@@ -210,9 +211,9 @@ export const createSiegeView = (): SiegeView => {
         if (type === "waveComes") {
           const isLast = siege.waves.length === 0
           const isSecond = siege.gates.length === 0
-          const wave = ORDER[siege.count - siege.waves.length - 1]
+          // How many have fallen is seen in the panes over the gates.
           if (isSecond) say("Here come their friends!")
-          else say(isLast ? "The last wave" : `The ${wave} wave`)
+          else if (isLast) say("The last wave")
         }
       }
       const isDown = siege.state === "shut"

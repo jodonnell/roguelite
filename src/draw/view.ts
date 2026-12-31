@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createPlate } from "./champions/plate"
 import { createCandlesView } from "./candles"
@@ -45,6 +46,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { turns } from "./turns"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -192,7 +194,6 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       hud.view,
       plate.view,
       siege.banner,
-      roomName.small,
       secrets.page,
       folk.slate,
       story.view,
@@ -228,7 +229,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step <= 1) veil.alpha = 1
+      if (now.step <= 1) {
+        veil.alpha = 1
+        turns.begin()
+      }
+      turns.step(isWon(now.rooms[now.at]) || !!now.ending)
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
