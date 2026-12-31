@@ -1,5 +1,6 @@
 import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
+import type { Flower } from "./greenFingers"
 import type { ShadowBlow } from "./lateShadow"
 import type { Cloud } from "./ownCloud"
 import type { Bow } from "./wellMannered"
@@ -26,6 +27,7 @@ export type Odd = {
   nap?: Nap
   /** The rooms whose walls have no more loose change in them. */
   emptied?: number[]
+  flowers?: Flower[]
 }
 
 export const createOdd = (): Odd => ({

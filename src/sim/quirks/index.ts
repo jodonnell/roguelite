@@ -1,6 +1,7 @@
 import { featherlight } from "./featherlight"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
+import { greenFingers } from "./greenFingers"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
 import { lateShadow } from "./lateShadow"
@@ -19,6 +20,7 @@ export const quirks = {
   featherlight,
   goodNapper,
   goose,
+  greenFingers,
   hiccups,
   holeInPocket,
   lateShadow,

@@ -19,4 +19,7 @@ export type QuirkEvent = Readonly<
   | { type: "sneeze"; direction: Direction }
   /** Someone falls asleep on its feet, and wakes up. */
   | { type: "doze" | "wake" }
+  /** A flower comes up, or is picked and heals this much. */
+  | { type: "sprout" }
+  | { type: "picked"; value: number }
 >
