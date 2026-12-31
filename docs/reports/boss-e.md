@@ -86,6 +86,7 @@ each loses its four fights if it only mashes, without upgrades. I have no proof 
 - `foe.ts`, `hurt.ts`: `isStone`, for a foe whose stone also stands up to mighty blows and knacks, which go through any guard.
 - `foe.ts`, `stepFoes.ts`, `hits.ts`: small hooks for him, that do nothing for others.
 - `src/draw/glass/`: a room may say `isEven`, and then its window hangs right in the middle.
+- `src/draw/moments/`: he is named as he looks up, and stays whole at the end, as the Hundredwight does.
 - Two deeds, "Off the Record" and the folly "Your Words, Not Mine".
 - `scripts/balance.mjs` and `scripts/sounds/book.ts` know him. `levels.ts` has how loud his warnings are.
 - `test/bot/`: the bots see words of ink coming.
