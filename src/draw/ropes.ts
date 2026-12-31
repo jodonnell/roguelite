@@ -17,6 +17,9 @@ const LACE = ["#fff0c4", "#e8c878"]
 const BRASS = "#e39a35"
 /** Its bow is so far under the top of the boot. */
 const BOW = 4
+const CHALK = "#ff5a3c"
+const DASH = 44
+const CHALK_SPEED = 45
 /** This much of a lace that isn't pulled tight lies in loops. */
 const LOOSE = 46
 
@@ -60,6 +63,28 @@ const drawLonesole = (g: Graphics, foe: Foe, grid: Grid, alpha: number) => {
   )
 }
 
+/** Before the tape comes, a line of chalk says where, and runs on along it. */
+const drawChalk = (g: Graphics, foe: Foe, alpha: number) => {
+  if (foe.mood !== "windup" || foe.attack !== "") return
+  const { x, y } = placeOf(foe, alpha)
+  const middle = y - foe.height / 2
+  const to = foe.aimX
+  const long = Math.abs(to - x)
+  const steps = foe.moodSteps + alpha
+  const shown = Math.min(long, steps * CHALK_SPEED)
+  for (let at = (steps * 2) % DASH; at < shown; at += DASH) {
+    const end = Math.min(shown, at + DASH * 0.55)
+    g.moveTo(x + foe.facing * at, middle).lineTo(x + foe.facing * end, middle)
+  }
+  g.stroke({ color: CHALK, width: 6, cap: "round", alpha: 0.85 })
+  if (shown < long) return
+  // A cross where it will catch.
+  for (const way of [-1, 1]) {
+    g.moveTo(to - 12, middle - 12 * way).lineTo(to + 12, middle + 12 * way)
+  }
+  g.stroke({ color: CHALK, width: 6, cap: "round" })
+}
+
 /** What some foes hang by, behind all of them. */
 export const createRopesView = (): RopesView => {
   const view = new Graphics()
@@ -70,6 +95,7 @@ export const createRopesView = (): RopesView => {
       const { foes, grid } = run.rooms[run.at]
       for (const foe of foes) {
         if (foe.kind === "lonesole") drawLonesole(view, foe, grid, alpha)
+        if (foe.kind === "tapewyrm") drawChalk(view, foe, alpha)
       }
     },
   }

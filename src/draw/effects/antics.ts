@@ -4,6 +4,8 @@ import type { Shows, Tools } from "./show"
 
 const CHICK = SHOT_COLORS.chick
 
+const TAPE = ["#ffe04a", "#fff3b8"]
+
 type At = Readonly<{ x: number; y: number }>
 
 /** What foes do beside their moods, by the word that they have for it. */
@@ -29,6 +31,19 @@ const antics: Readonly<
       dust(at, { count: 12, speed: 11, size: 32, vy: -1 })
       burst(at, { count: 7, colors: GOLD, vy: -7, speed: 7, size: 20 })
       shakeBy(13)
+    },
+  },
+  tapewyrm: {
+    hooks(at, { ring, crack, dust, shakeBy }) {
+      ring(at, 60, GOLD, 10)
+      crack(at, { way: 0, reach: 50, colors: GOLD, count: 6 })
+      dust(at, { count: 5, speed: 5, size: 20, vy: -1 })
+      shakeBy(5)
+    },
+    snaps(at, { crack, burst, say }) {
+      crack(at, { way: 0, reach: 90, colors: GOLD, count: 7 })
+      burst(at, { count: 9, colors: TAPE, speed: 10, size: 22, life: 34 })
+      say("snap!", { x: at.x, y: at.y - 70 }, { color: TAPE[0], size: 0.8 })
     },
   },
 }

@@ -13,6 +13,7 @@ import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
+import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
 
@@ -32,6 +33,7 @@ export const foes = {
   overdue,
   puddlewick,
   sloshpot,
+  tapewyrm,
   tollcrab,
   treble,
 } satisfies Record<string, FoeKind>
