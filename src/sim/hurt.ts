@@ -20,6 +20,8 @@ import { createFoe, harmsOf, kindOf } from "./stepFoes"
 
 /** After a hit, nothing hurts the hero for this long. */
 const SAFE_STEPS = 66
+/** The same, for a hit that hasn't stopped it. */
+const SHRUG_SAFE_STEPS = 24
 const HURT_FREEZE = 9
 const LAST_FREEZE = 26
 /** Time to get away from what felled it. */
@@ -85,7 +87,10 @@ export const hurtHero = (
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
-  if (!isSteady && !(isBusy && damage <= stats.poise)) {
+  if (isBusy && damage <= stats.poise) {
+    // It isn't thrown clear, so it may soon be hit again.
+    hero.safeSteps = SHRUG_SAFE_STEPS
+  } else if (!isSteady) {
     hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
     hero.vy = -THROW_UP / stats.weight
     hero.isJumping = false

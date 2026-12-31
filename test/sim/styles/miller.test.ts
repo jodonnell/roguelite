@@ -166,6 +166,19 @@ describe("the miller's blow", () => {
     expect(after(stats.poise + 1)).toBe("hurt")
   })
 
+  it("leaves him safe for a shorter time if a hit hasn't stopped him", () => {
+    const safeAfter = (damage: number) => {
+      const run = miller()
+      windUp(run, "heave")
+      run.hero.safeSteps = 0
+      hurtHero(run, damage, run.hero.x + 10)
+      return run.hero.safeSteps
+    }
+    const small = safeAfter(stats.poise)
+    expect(small).toBeGreaterThan(0)
+    expect(small).toBeLessThan(safeAfter(stats.poise + 1))
+  })
+
   it("lets a small hit stop him while he does nothing", () => {
     const run = miller()
     run.hero.safeSteps = 0
