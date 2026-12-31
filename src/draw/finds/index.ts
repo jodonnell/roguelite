@@ -2,6 +2,7 @@ import type { FindName } from "@/src/sim/finds"
 import { borrowedFace } from "./borrowedFace"
 import { answeringMirror } from "./answeringMirror"
 import { bosunsWhistle } from "./bosunsWhistle"
+import { barelyUsedChandelier } from "./barelyUsedChandelier"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
@@ -38,7 +39,9 @@ import { runawaySails } from "./runawaySails"
 import { skyNail } from "./skyNail"
 import { sockThunder } from "./sockThunder"
 import { spareRoom } from "./spareRoom"
+import { spilledBreakfast } from "./spilledBreakfast"
 import { tableForOne } from "./tableForOne"
+import { teacupStorm } from "./teacupStorm"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
 import { upturnedPocket } from "./upturnedPocket"
 import { wrongMill } from "./wrongMill"
@@ -53,6 +56,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   borrowedFace,
   answeringMirror,
   bosunsWhistle,
+  barelyUsedChandelier,
   bottledSunset,
   cellarHatch,
   clingingDough,
@@ -89,7 +93,9 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   skyNail,
   sockThunder,
   spareRoom,
+  spilledBreakfast,
   tableForOne,
+  teacupStorm,
   threeLeggedMetronome,
   upturnedPocket,
   wrongMill,

@@ -2,6 +2,7 @@ import { freshSpell } from "@/src/sim/conjure"
 import { pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { heroMiddle } from "./harm"
+import { isOpenTo } from "./own"
 import { type FindName, findOf } from "./index"
 
 /*
@@ -11,9 +12,9 @@ import { type FindName, findOf } from "./index"
  */
 
 export const canTurnUp = (run: Run, name: FindName): boolean => {
-  const { hero, isSole, theme } = findOf(name)
-  const { heir, finds, spell, unread } = run
-  if (hero && hero !== heir.hero) return false
+  const { isSole, theme } = findOf(name)
+  const { finds, spell, unread } = run
+  if (!isOpenTo(run, name)) return false
   if (isSole && finds.has.some((other) => findOf(other).isSole)) return false
   return theme !== "spells" || spell !== null || unread.length > 0
 }

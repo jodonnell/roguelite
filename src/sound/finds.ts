@@ -112,6 +112,17 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 3800, to: 5600, q: 3, length: 0.06, loud: 0.12 })
     bell(synth, { pitch, length: 0.22, loud: 0.08 })
   },
+  barelyUsedChandelier(synth) {
+    // Glass drops clink, high up.
+    for (const [i, note] of ["E6", "A6", "F6", "D6"].entries()) {
+      bar(synth, {
+        pitch: pitchOf(note),
+        length: 0.3,
+        loud: 0.1,
+        after: i * 0.05,
+      })
+    }
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -367,6 +378,15 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     for (let i = 0; i < 3; i += 1) knock(later(synth, i * 0.12), 300, 0.2)
     bell(later(synth, 0.4), { pitch: pitchOf("A5"), length: 0.5, loud: 0.13 })
   },
+  spilledBreakfast(synth) {
+    // A slap, and then it runs.
+    tone(synth, { from: 340, to: 110, length: 0.13, loud: 0.34 })
+    noise(synth, { from: 900, to: 380, length: 0.12, loud: 0.2, q: 0.7 })
+    for (const [i, from] of [210, 260, 180].entries()) {
+      const blob = { after: 0.12 + i * 0.09, length: 0.09, loud: 0.13 }
+      tone(synth, { from: vary(from, 0.1), to: from * 1.7, ...blob })
+    }
+  },
   tableForOne(synth, reach) {
     if (reach > 200) {
       boom(synth, 46, 0.36, 0.24)
@@ -378,6 +398,24 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   },
   unhurriedClapper: (synth) =>
     bell(synth, { pitch: pitchOf("A3"), length: 0.5, loud: 0.2 }),
+  teacupStorm(synth) {
+    // A spoon goes round, faster and faster, and the wind gets up.
+    for (let i = 0; i < 7; i += 1) {
+      const after = 0.5 * (1 - (1 - i / 7) ** 1.7)
+      bar(synth, { pitch: vary(1500, 0.06), length: 0.1, loud: 0.08, after })
+    }
+    noise(synth, { from: 420, to: 1500, attack: 0.3, length: 1.1, loud: 0.17 })
+    tone(synth, {
+      type: "sawtooth",
+      from: 170,
+      to: 340,
+      cutoff: 1300,
+      attack: 0.2,
+      length: 1.1,
+      loud: 0.12,
+      wobble: { rate: 9, depth: 40 },
+    })
+  },
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)

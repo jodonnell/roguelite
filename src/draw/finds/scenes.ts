@@ -55,6 +55,19 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 1.6 }, { away: 5 }, { away: 6.6, kind: "puddlewick" }],
     beats: [[20], [2, "spell"], [40], [36, "right"], [150]],
   },
+  barelyUsedChandelier: {
+    foes: [{ away: 2 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [2, "attack"],
+      [26],
+      [40, "spell"],
+      [26, "right"],
+      [40],
+      [2, "spell"],
+      [60],
+    ],
+  },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
@@ -271,10 +284,18 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       [70],
     ],
   },
+  spilledBreakfast: {
+    foes: [{ away: 2 }, { away: 6.4, isAwake: true }],
+    beats: [[16], [2, "attack"], [26], [34, "spell"], [160]],
+  },
   tableForOne: {
     foes: [{ away: 1.9 }],
     beats: [[20], ...swings(1), [60], ...swings(3), [40]],
     hurtAt: 60,
+  },
+  teacupStorm: {
+    foes: [{ away: -2 }, { away: 2.4 }, { away: 6, kind: "puddlewick" }],
+    beats: [[24], [2, "spell"], [90], [24, "left"], [40, "right"], [20]],
   },
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],

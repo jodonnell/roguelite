@@ -11,6 +11,7 @@ import { giveFind } from "./bag"
 import type { Offer, Seller } from "./find"
 import { floorUnder } from "./harm"
 import { type FindName, findNames, findOf } from "./index"
+import { pickOwn } from "./own"
 import { canTurnUp } from "./spellbook"
 
 /*
@@ -55,12 +56,14 @@ export const dealCards = (run: Run): FindName[] => {
     return fitting.length > 0 ? fitting : left()
   }
   const mine = themesOf(has)
-  cards.push(
-    pick(
-      run,
-      among((name) => mine.includes(findOf(name).theme)),
-    ),
-  )
+  const own = pickOwn(run, left())
+  if (own) cards.push(own)
+  const isLike = (name: FindName) =>
+    mine.includes(findOf(name).theme) &&
+    !themesOf(cards).includes(findOf(name).theme)
+  if (!own || !mine.includes(findOf(own).theme)) {
+    cards.push(pick(run, among(isLike)))
+  }
   while (cards.length < CARDS && left().length > 0) {
     const taken = themesOf(cards)
     const card = pick(

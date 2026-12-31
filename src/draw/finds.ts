@@ -35,6 +35,7 @@ import {
 } from "./bag/pictures"
 import { createMovesView } from "./bag/moves"
 import { sister } from "./bag/sister"
+import { honeyPool, POOL_WIDE } from "./bag/honeyPool"
 import { placeOf } from "./between"
 import { FACE_UNDER, face, lining } from "./finds/borrowedFace"
 import { createCrowdFinds } from "./finds/crowds"
@@ -130,6 +131,7 @@ export const createFindsView = (): FindsView => {
       coldFlame,
       flame,
       slash,
+      honeyPool,
     ]),
   )
   const shadows = new Container()
@@ -505,6 +507,19 @@ export const createFindsView = (): FindsView => {
     })
   }
 
+  /** It runs out as wide as it holds foes, and is licked up from its rim. */
+  const runsOut: Show = ({ age, lasts, reach }, { x, y }, { alpha }) => {
+    const old = age + alpha
+    const out = 1 - (1 - clamp01(old / 14)) ** 3
+    const left = clamp01((lasts - old) / 40)
+    clouds.put(honeyPool, {
+      x,
+      y: y + 3,
+      wide: (reach / POOL_WIDE) * out * (0.35 + 0.65 * left),
+      high: (1 + 0.5 * Math.sin(out * Math.PI)) * left,
+    })
+  }
+
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
     borrowedFace: gapes,
@@ -521,6 +536,7 @@ export const createFindsView = (): FindsView => {
     guestBook: haunts,
     olderSister: stands,
     moonInABucket: floats,
+    spilledBreakfast: runsOut,
   }
 
   /** A picture at the hero's head that says for how long something still lasts. */
