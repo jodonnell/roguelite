@@ -54,6 +54,7 @@ export const gameWith = (
   screen,
   isSettled: true,
   step: () => NO_BUTTONS,
+  foresee: () => null,
   goAway: nothing,
   leave: nothing,
   choose: nothing,

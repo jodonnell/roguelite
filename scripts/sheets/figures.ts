@@ -90,7 +90,7 @@ export const layFoes = async (
         figure.step(foe, false)
       }
       figure.draw(foe, 1)
-      makeHalosAhead(stage.app.renderer, 1000)
+      makeHalosAhead(stage.app.renderer, 1000, Infinity)
       const what = new Container({ children: [figure.view] })
       const frame = frameAround(what, foe.x, foe.y, height * 0.6)
       paper.add(order, `${name}: ${pose}`, shoot(stage, what, frame))

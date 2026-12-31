@@ -1,0 +1,86 @@
+import type { FoeName } from "@/src/sim/foes"
+import { GOLD, SHOT_COLORS, WHITE } from "./look"
+import type { Shows, Tools } from "./show"
+
+const CHICK = SHOT_COLORS.chick
+
+const ECHO = SHOT_COLORS.hoot
+const HAIR = SHOT_COLORS.seed.slice(0, 2)
+const TAPE = ["#ffe04a", "#fff3b8"]
+
+type At = Readonly<{ x: number; y: number }>
+
+/** What foes do beside their moods, by the word that they have for it. */
+const antics: Readonly<
+  Partial<Record<FoeName, Record<string, (at: At, tools: Tools) => void>>>
+> = {
+  battledore: {
+    swats(at, { crack, glow }) {
+      glow(at, 90, "#ffb04a", 10)
+      crack(at, { way: 0, reach: 60, colors: GOLD, count: 5 })
+    },
+    returned(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 90, ["#d9ff7a", WHITE], 12)
+      glow(at, 130, "#d9ff7a", 12)
+      burst(at, { count: 6, colors: CHICK, speed: 8, size: 18, life: 26 })
+      say("peep!", { x: at.x, y: at.y - 56 }, { color: "#ffe04a", size: 0.7 })
+      shakeBy(8)
+    },
+  },
+  dandelord: {
+    puffs(at, { ring, burst, glow }) {
+      ring(at, 110, HAIR, 14)
+      glow(at, 120, "#ffffff", 10)
+      burst(at, { count: 8, colors: HAIR, speed: 7, size: 18, life: 34 })
+    },
+    blown(at, { ring, burst, glow, say }) {
+      ring(at, 100, HAIR, 12)
+      glow(at, 150, "#d9ff7a", 12)
+      burst(at, { count: 14, colors: HAIR, speed: 9, size: 20, life: 44 })
+      say(
+        "my hair!",
+        { x: at.x, y: at.y - 66 },
+        { color: "#cfeaff", size: 0.7 },
+      )
+    },
+  },
+  eavesdropper: {
+    echoes(at, { ring }) {
+      ring(at, 80, ECHO, 16)
+    },
+    startled(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 120, ECHO, 14)
+      glow(at, 130, ECHO[0], 12)
+      burst(at, { count: 8, colors: ECHO, speed: 9, size: 18, life: 28 })
+      say("WHAT?!", { x: at.x, y: at.y - 74 }, { color: ECHO[0], size: 0.9 })
+      shakeBy(7)
+    },
+  },
+  lonesole: {
+    treads(at, { ring, dust, burst, shakeBy }) {
+      ring(at, 120, GOLD, 16)
+      dust(at, { count: 12, speed: 11, size: 32, vy: -1 })
+      burst(at, { count: 7, colors: GOLD, vy: -7, speed: 7, size: 20 })
+      shakeBy(13)
+    },
+  },
+  tapewyrm: {
+    hooks(at, { ring, crack, dust, shakeBy }) {
+      ring(at, 60, GOLD, 10)
+      crack(at, { way: 0, reach: 50, colors: GOLD, count: 6 })
+      dust(at, { count: 5, speed: 5, size: 20, vy: -1 })
+      shakeBy(5)
+    },
+    snaps(at, { crack, burst, say }) {
+      crack(at, { way: 0, reach: 90, colors: GOLD, count: 7 })
+      burst(at, { count: 9, colors: TAPE, speed: 10, size: 22, life: 34 })
+      say("snap!", { x: at.x, y: at.y - 70 }, { color: TAPE[0], size: 0.8 })
+    },
+  },
+}
+
+export const anticShows = {
+  antic({ foe, what, x, y }, tools) {
+    antics[foe]?.[what]?.({ x, y }, tools)
+  },
+} satisfies Partial<Shows>

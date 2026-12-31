@@ -8,6 +8,8 @@ import { drawHeirs } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { findNames } from "@/src/sim/finds"
+import { pieceNames } from "@/src/sim/gear"
+import { OPENING } from "@/src/session/opening"
 import { nextFrame, type Wanted } from "./glass"
 import { createHands, gameWith } from "./hands"
 import { cutOut, type Paper } from "./paper"
@@ -43,6 +45,10 @@ export const layPages = async (
       })
     }
   }
+  // Every second piece was found, in all tiers.
+  legacy.gear.has = Object.fromEntries(
+    pieceNames.filter((_, i) => i % 2).map((name, i) => [name, i % 5]),
+  )
   const heirs = drawHeirs(legacy)
   const run = emptyHall(heirs[1].hero)
   Object.assign(run, { heir: heirs[1], gold: 212, ending: null })
@@ -71,9 +77,30 @@ export const layPages = async (
         refusals: 0,
       },
     },
+    opening: {
+      screen: { name: "opening", steps: OPENING.pushes, next: run },
+    },
+    wardrobe: {
+      screen: {
+        name: "wardrobe",
+        heir: heirs[0],
+        chosen: pieceNames[1],
+        refusals: 0,
+      },
+    },
+    keep: {
+      screen: {
+        name: "keep",
+        brought: pieceNames.slice(0, 5).map((piece, tier) => ({ piece, tier })),
+        picks: 2,
+        chosen: 1,
+        kept: [3],
+        doneSteps: 0,
+      },
+    },
     summary: { screen: { name: "summary", run, hasLight: true, opened: [] } },
-    pause: { screen: { name: "run", run, isPaused: true } },
-    cards: { screen: { name: "run", run: dealt, isPaused: false } },
+    pause: { screen: { name: "run", run, isPaused: true, bought: [] } },
+    cards: { screen: { name: "run", run: dealt, isPaused: false, bought: [] } },
     options: { screen: title, menu: "options" },
     bindings: { screen: title, menu: "bindings" },
   }
@@ -81,7 +108,7 @@ export const layPages = async (
   const showFor = async ({ screen, menu = null }: Shown, frames: number) => {
     menuPage = menu
     for (let i = 0; i < frames; i += 1) {
-      screens.draw(gameWith(screen, legacy), FRAME)
+      screens.draw(gameWith(screen, legacy), FRAME, false)
       if (i % RENDER_EVERY === 0) app.render()
       await nextFrame()
     }

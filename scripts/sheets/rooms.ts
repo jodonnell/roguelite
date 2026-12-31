@@ -113,7 +113,7 @@ export const layRooms = async (
     if (!isMine(number)) continue
     const all = Object.keys(heroes) as HeroName[]
     const run = runInRoom(name, all[number % all.length], number)
-    const game = gameWith({ name: "run", run, isPaused: false })
+    const game = gameWith({ name: "run", run, isPaused: false, bought: [] })
     const [room] = run.rooms
     const wide = room.grid[0].length * CELL
     const high = room.grid.length * CELL
