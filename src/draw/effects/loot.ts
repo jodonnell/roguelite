@@ -1,0 +1,72 @@
+import type { PropName } from "@/src/sim/props"
+import type { Run } from "@/src/sim/state"
+import { propGlass } from "../things/props"
+import { CAKE, GOLD, PROP_COLORS, chance, middleOf, wayTo } from "./look"
+import type { Shows, Tools } from "./show"
+
+/** Coins fly to where the gold is counted. */
+const PURSE = { x: 50, y: 102 }
+
+/** The jar or chest that stood there in the last step breaks into its panes. */
+const wreck = (
+  kind: PropName,
+  x: number,
+  { dust, wrecks, before }: Tools,
+  run: Run,
+) => {
+  const { props } = run.rooms[run.at]
+  const prop = before.props.find(
+    (one) => one.kind === kind && one.x === x && !props.includes(one),
+  )
+  if (!prop) return
+  const looks = propGlass[kind]
+  wrecks.shatter(looks[prop.id % looks.length], prop, run.hero.facing)
+  dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
+}
+
+/** Jars and chests, and what comes out of them. */
+export const loot = {
+  propHit(event, tools, run) {
+    const { burst, crack, shakeBy } = tools
+    const { x, prop, isBroken } = event
+    const { hero } = run
+    const colors = PROP_COLORS[prop]
+    const way = wayTo(hero.facing)
+    crack(event, { way, reach: isBroken ? 70 : 52, colors, count: 7 })
+    burst(event, {
+      count: isBroken ? 7 : 4,
+      colors,
+      vx: hero.facing * 5,
+      vy: -6,
+      speed: 8,
+      size: 20,
+    })
+    if (isBroken) wreck(prop, x, tools, run)
+    shakeBy(isBroken ? 7 : 4)
+  },
+  coin(event, { glint, send }) {
+    glint(event, 0.8, GOLD[1])
+    send(event, PURSE)
+  },
+  fine(event, { burst, glow, numbers }) {
+    const { x, y } = event
+    glow(event, 120, "#ffd45a")
+    burst(event, { count: 10, colors: GOLD, vy: -5, speed: 8, size: 20 })
+    numbers.gold(event.value, { x, y: y - 74 })
+  },
+  cake(event, { burst, glow, glint, numbers, after }, run) {
+    const { x, y } = event
+    const { hero } = run
+    glow(middleOf(hero), 170, "#a5f08a", 26)
+    burst(event, { count: 8, colors: CAKE, vy: -4, speed: 5, size: 18 })
+    // It does good: small lights rise from him.
+    for (let i = 0; i < 6; i += 1) {
+      const from = {
+        x: x + (i % 2 ? 1 : -1) * chance(34, 66),
+        y: hero.y - chance(10, hero.height),
+      }
+      after(i * 4, () => glint(from, chance(0.6, 1.1), "#c8ffb0"))
+    }
+    numbers.heal(event.value, { x, y: y - 100 })
+  },
+} satisfies Partial<Shows>

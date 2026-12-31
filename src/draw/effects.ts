@@ -4,27 +4,21 @@ import type { Box } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import { isPlunging } from "@/src/sim/hero"
-import type { Prop, PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import {
   MOST_SHAKE,
   WHITE,
   GOLD,
   PAPER,
-  AIR,
   MINT,
   PRESENT,
   RAIN,
   SOUP,
-  CAKE,
   STONE,
-  PROP_COLORS,
   SHOT_COLORS,
   QUARREL,
   chance,
-  middleOf,
   bladeLightOf,
-  wayTo,
 } from "./effects/look"
 import { goOn } from "./effects/falls"
 import { showEvent } from "./effects/index"
@@ -37,7 +31,6 @@ import { createNumbers } from "./sparks/numbers"
 import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
-import { propGlass } from "./things/props"
 
 /*
  * What is only there to be felt: splinters, light, numbers and the shaking of the
@@ -62,8 +55,6 @@ const WIDE_RING = 500
 
 const SHAKE_FADE = 0.86
 
-/** Coins fly to where the gold is counted. */
-const PURSE = { x: 50, y: 102 }
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22
 const GLINT_EVERY = 50
@@ -72,7 +63,7 @@ export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
 ): Effects => {
   const sparks = createSparks(FONT, () => comfort.flashes)
-  const { burst, crack, ring, glow, dust, glint } = sparks
+  const { burst, ring, glow, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
@@ -90,20 +81,7 @@ export const createEffects = (
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
   }
   const after = (steps: number, show: () => void) => later.push({ steps, show })
-  const before: Tools["before"] = { foes: [] }
-  let propsBefore: readonly Prop[] = []
-
-  /** The jar or chest that stood there in the last step breaks into its panes. */
-  const wreck = (kind: PropName, x: number, run: Run) => {
-    const { props } = run.rooms[run.at]
-    const prop = propsBefore.find(
-      (one) => one.kind === kind && one.x === x && !props.includes(one),
-    )
-    if (!prop) return
-    const looks = propGlass[kind]
-    wrecks.shatter(looks[prop.id % looks.length], prop, run.hero.facing)
-    dust(prop, { count: kind === "chest" ? 9 : 5, speed: 5 })
-  }
+  const before: Tools["before"] = { foes: [], props: [] }
 
   const shut = ({ left, right, top, bottom }: Box) => {
     const isTall = bottom - top > right - left
@@ -135,6 +113,7 @@ export const createEffects = (
 
   const tools: Tools = {
     ...sparks,
+    wrecks,
     numbers,
     say,
     shakeBy,
@@ -149,7 +128,6 @@ export const createEffects = (
     showEvent(event, tools, run)
     const { x, y } = event
     const { hero } = run
-    const bladeLight = bladeLightOf(run)
     switch (event.type) {
       case "ring":
         for (const [i, reach] of [120, 260, 420].entries()) {
@@ -171,45 +149,6 @@ export const createEffects = (
         })
         shakeBy(7)
         break
-      case "propHit": {
-        const { prop, isBroken } = event
-        const colors = PROP_COLORS[prop]
-        const way = wayTo(hero.facing)
-        crack(event, { way, reach: isBroken ? 70 : 52, colors, count: 7 })
-        burst(event, {
-          count: isBroken ? 7 : 4,
-          colors,
-          vx: hero.facing * 5,
-          vy: -6,
-          speed: 8,
-          size: 20,
-        })
-        if (isBroken) wreck(prop, x, run)
-        shakeBy(isBroken ? 7 : 4)
-        break
-      }
-      case "coin":
-        glint(event, 0.8, GOLD[1])
-        sparks.send(event, PURSE)
-        break
-      case "fine":
-        glow(event, 120, "#ffd45a")
-        burst(event, { count: 10, colors: GOLD, vy: -5, speed: 8, size: 20 })
-        numbers.gold(event.value, { x, y: y - 74 })
-        break
-      case "cake":
-        glow(middleOf(hero), 170, "#a5f08a", 26)
-        burst(event, { count: 8, colors: CAKE, vy: -4, speed: 5, size: 18 })
-        // It does good: small lights rise from him.
-        for (let i = 0; i < 6; i += 1) {
-          const from = {
-            x: x + (i % 2 ? 1 : -1) * chance(34, 66),
-            y: hero.y - chance(10, hero.height),
-          }
-          after(i * 4, () => glint(from, chance(0.6, 1.1), "#c8ffb0"))
-        }
-        numbers.heal(event.value, { x, y: y - 100 })
-        break
       case "burst": {
         const colors = SHOT_COLORS[event.shot]
         glow(event, 80, colors[0], 10)
@@ -220,50 +159,6 @@ export const createEffects = (
         }
         break
       }
-      case "found":
-        ring({ x, y: y - 70 }, 170, GOLD, 24)
-        glow({ x, y: y - 70 }, 230, GOLD[0], 24)
-        burst(
-          { x, y: y - 40 },
-          { count: 12, colors: [...GOLD, ...AIR], vy: -6, speed: 9, size: 24 },
-        )
-        break
-      case "take":
-        ring({ x, y: y - 70 }, 110, [...bladeLight, ...GOLD])
-        dust(event, { count: 6, speed: 5 })
-        glint({ x, y: y - 120 }, 1.4)
-        shakeBy(5)
-        break
-      case "charged":
-        // It glares by itself. This only says that now is the time.
-        ring({ x, y: y - 70 }, 120, GOLD, 13)
-        glow({ x, y: y - 70 }, 200, GOLD[0])
-        shakeBy(5)
-        break
-      case "toll":
-        ring({ x, y: y - 30 }, 270, GOLD, 22)
-        glow({ x, y: y - 30 }, 170, GOLD[2])
-        dust(event, { count: 14, speed: 13, size: 32 })
-        shakeBy(18)
-        break
-      case "catch":
-        glint(event, 1, GOLD[1])
-        break
-      case "scoop":
-        ring(event, 70, SOUP, 13)
-        say("soup!", { x, y: y - 110 }, { color: SOUP[1] })
-        break
-      case "serve":
-        burst(event, {
-          count: 6,
-          colors: SOUP,
-          vx: event.direction * 10,
-          vy: -3,
-          speed: 5,
-          size: 20,
-        })
-        shakeBy(5)
-        break
       case "rustle":
         burst(event, {
           count: 2 * event.length,
@@ -288,11 +183,6 @@ export const createEffects = (
           })
         }
         shakeBy(4)
-        break
-      case "cast":
-        ring(event, 60, SHOT_COLORS.firefly, 13)
-        glow(event, 120, "#d9ff7a")
-        glint(event, 1.1, "#f4ffd0")
         break
       case "moth":
         burst(event, {
@@ -440,7 +330,7 @@ export const createEffects = (
       for (const event of run.events) show(event, run)
       const { foes, props, grid } = run.rooms[run.at]
       before.foes = foes
-      propsBefore = props
+      before.props = props
       // They are read while all else stands still.
       numbers.step()
       shaking *= SHAKE_FADE
