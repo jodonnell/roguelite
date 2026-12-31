@@ -1,74 +1,109 @@
 import { pitchOf } from "../scale"
-import type { Synth } from "../synth"
+import type { Stage } from "./stage"
 
 /*
- * How music is written down here. All of it limps along in bars of seven beats,
- * two and two and three, as a family with odd legs would dance.
+ * How music is written down here. A bar has sixteen steps, and the snare is on the
+ * fifth and the thirteenth of them. A piece has eight bars of chords, over which all
+ * of its hooks and basses fit, and says what is played over them in each phase.
  */
 
-export const BEATS = 7
-export const BARS = 4
+export const STEPS = 16
+export const BARS = 8
+/** How long it takes to fall apart. */
+export const APART_STEPS = 26
 
 /**
- * Four bars. In a tune, "D5" begins a note, "-" holds it for another beat and "."
- * is silence.
+ * What the music is at. It is calm where nobody fights, holds its breath before a
+ * drop, and gets bright where a room is won. When the hero falls, it falls apart.
  */
-export type Phrase = Readonly<{
-  tune: readonly [string, string, string, string]
-  /** A second tune, if the piece has a part that plays it. */
-  over?: readonly [string, string, string, string]
-  /** Four notes for each bar, from the lowest up. */
-  chords: readonly [Chord, Chord, Chord, Chord]
-}>
-type Chord = readonly [string, string, string, string]
+export type Phase = "calm" | "break" | "drop" | "bright" | "apart"
 
-/** One beat of a phrase that is being played. */
+export type Mood = Readonly<{
+  phase: Phase
+  /** How hard the fight is, from 0 to 1. */
+  force: number
+  /** How much color the room has, from 0 to 1. */
+  color: number
+  /** How often the fight has turned: a boss has more than one drop. */
+  turn: number
+}>
+
+/** One step that is being played. */
 export type Moment = Readonly<{
-  phrase: Phrase
+  mood: Mood
+  /** Which bar of the piece it is, and which step of that. */
   bar: number
-  beat: number
-  /** The seconds that a beat lasts. */
+  step: number
+  /** How many steps this phase has gone on for. */
+  past: number
+  /** How many are left of a break, or until it has fallen apart, with this one. */
+  left: number
+  /** The seconds that a step lasts. */
   pace: number
 }>
 
 export type Part = Readonly<{
   name: string
-  /** How loud it is, from 0 to 1, by the feeling of the moment, also 0 to 1. */
-  heard: (feeling: number) => number
-  /** Plays what begins at this beat, if anything does. */
-  play: (synth: Synth, moment: Moment) => void
+  /** How loud it is, from 0 to 1, by the mood of the bar. */
+  heard: (mood: Mood) => number
+  /** Plays what begins at this step, if anything does. */
+  play: (stage: Stage, at: number, moment: Moment, loud: number) => void
 }>
 
 export type Piece = Readonly<{
+  /** The seconds that a step lasts. */
   pace: number
-  /** What a beat lasts as a part of that, if the feeling makes it hurry. */
-  hurries?: (feeling: number) => number
-  /**
-   * For how many bars it wakes up, whatever is on the screen: until then it feels
-   * only a part of what it would.
-   */
+  /** Every other step comes later by this part of one. */
+  swing: number
+  /** For how many bars it wakes up: until then the room has less color for it. */
   dawns?: number
-  /** The first comes every other time, and any of the rest between. */
-  phrases: readonly [Phrase, ...Phrase[]]
+  /** The tune that one hums afterwards, in eighths. */
+  hook: Line
+  /** Four notes for each bar, from the lowest up. */
+  chords: readonly (readonly [string, string, string, string])[]
   parts: readonly Part[]
 }>
 
-/** Silent up to one feeling, then louder and louder up to another. */
+/**
+ * Eight bars, in marks that all last equally long. "D5" begins a note, "-" holds it
+ * and "." is silence.
+ */
+export type Line = readonly string[]
+
+type Note = Readonly<{ pitch: number; steps: number }>
+
+const read = new WeakMap<Line, ReadonlyMap<number, Note>>()
+const notesOf = (line: Line): ReadonlyMap<number, Note> => {
+  const known = read.get(line)
+  if (known) return known
+  const notes = new Map<number, Note>()
+  const marks = line.flatMap((bar) => {
+    const inBar = bar.split(" ")
+    return inBar.map((mark) => ({ mark, steps: STEPS / inBar.length }))
+  })
+  let place = 0
+  let begun: { place: number; pitch: number } | null = null
+  for (const { mark, steps } of marks) {
+    if (mark !== "-") begun = null
+    if (mark !== "-" && mark !== ".") begun = { place, pitch: pitchOf(mark) }
+    place += steps
+    if (begun) {
+      const { pitch, place: from } = begun
+      notes.set(from, { pitch, steps: place - from })
+    }
+  }
+  read.set(line, notes)
+  return notes
+}
+
+/** The note of a line that begins at this step, and for how many it is held. */
+export const noteAt = (
+  line: Line,
+  { bar, step }: Pick<Moment, "bar" | "step">,
+): Note | null => notesOf(line).get((bar % line.length) * STEPS + step) ?? null
+
+/** Silent up to one value, then louder and louder up to another. */
 export const between =
   (from: number, to: number) =>
-  (feeling: number): number =>
-    Math.max(0, Math.min(1, (feeling - from) / (to - from)))
-
-/** The note that begins at this beat, and for how many beats it is held. */
-export const noteAt = (
-  tune: readonly string[],
-  { bar, beat }: Pick<Moment, "bar" | "beat">,
-): { pitch: number; beats: number } | null => {
-  const marks = tune.flatMap((line) => line.split(" "))
-  const place = bar * BEATS + beat
-  const mark = marks[place]
-  if (mark === "-" || mark === ".") return null
-  let beats = 1
-  while (marks[place + beats] === "-") beats += 1
-  return { pitch: pitchOf(mark), beats }
-}
+  (value: number): number =>
+    Math.max(0, Math.min(1, (value - from) / (to - from)))

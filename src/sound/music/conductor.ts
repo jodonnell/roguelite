@@ -1,56 +1,61 @@
+import type { Kit } from "./kit"
 import { type PieceName, pieces } from "./index"
-import { BARS, BEATS, type Part, type Phrase, type Piece } from "./piece"
+import { APART_STEPS, type Mood, type Phase, type Piece, STEPS } from "./piece"
 import type { Score } from "./score"
-
-type Conductor = Readonly<{
-  /** Called often. It has the notes played that are due soon. */
-  play: (score: Score | null) => void
-}>
+import { createStage, type Doors, type Stage } from "./stage"
 
 /** How far ahead notes are played, and how far at most if the page is slow. */
-const AHEAD_SECONDS = 0.22
+const AHEAD_SECONDS = 0.15
 const MOST_AHEAD_SECONDS = 2
 /** It plays this many times as far ahead as the last wait was long. */
 const AHEAD_OF_WAIT = 1.5
 /** What is left of that at each turn once the page is quicker again. */
 const AHEAD_FADE = 0.98
-/** A little breath before a piece begins. */
-const BREATH_SECONDS = 0.12
-/** How slowly the first of a piece get loud. */
-const BEGIN_SECONDS = 0.02
-/** How slowly those who play get louder and softer later on. */
-const SWELL_SECONDS = 0.7
-const HUSH_SECONDS = 0.35
+/** A little breath before the music begins. */
+const BREATH_SECONDS = 0.1
+const HUSH_SECONDS = 0.25
 
-/** Every other phrase is the first, and those between are never the last again. */
-const nextPhrase = (
-  { phrases: [home, ...rest] }: Piece,
-  now: Phrase | null,
-  lastRest: Phrase | null,
-): Phrase => {
-  if (now !== home) return home
-  const others = rest.filter((phrase) => phrase !== lastRest)
-  const from = others.length > 0 ? others : rest
-  return from[Math.floor(Math.random() * from.length)] ?? home
-}
+const BEAT = STEPS / 4
+/** For how many steps it holds its breath before a drop: longer if a fight turns. */
+const BREAK_STEPS = 2 * BEAT
+const TURN_STEPS = 2 * STEPS
+/** A drop is not over before this many bars, as foes come and go. */
+const LEAST_DROP_BARS = 4
+/** Every drop begins eight bars further on: it has another break, or no hook. */
+const DROP_BARS = 8
+const DROPS = 3
+/** Each step is so much slower than the last, while it falls apart. */
+const SLOWER = 1.055
+/** The echo of the hooks comes three steps later, which is never on the beat. */
+const ECHO_STEPS = 3
+
+/** How clearly the drums are heard. */
+const clearnessOf = ({ phase, color }: Mood): number =>
+  phase === "calm" ? 0.15 + 0.5 * color : phase === "apart" ? 0.5 : 1
 
 export const createConductor = (
   context: BaseAudioContext,
-  out: AudioNode,
-): Conductor => {
-  const seats = new Map<Part, { gain: GainNode; loud: number }>()
+  kit: Kit,
+  doors: Doors,
+) => {
+  const stage: Stage = createStage(context, kit, doors)
   let playing: PieceName | null = null
-  let phrase: Phrase | null = null
-  let lastRest: Phrase | null = null
-  /** The beats of this phrase that were played. */
-  let place = 0
-  let nextAt = 0
-  /** How many bars of the piece have begun. */
+  let mood: Mood = { phase: "calm", force: 0, color: 0, turn: 0 }
+  /** Which bar of the piece it is at, and at which step of that. */
+  let bar = 0
+  let step = 0
+  /** How many steps this phase has gone on for, and how many drops there were. */
+  let past = 0
+  let drops = 0
+  /** The steps that are left of a break, or until it has fallen apart. */
+  let left = 0
+  /** The bars that this piece has been played for. */
   let bars = 0
-  /** How long the beats of this bar last. */
-  let pace = 0
+  let nextAt = 0
   let ahead = AHEAD_SECONDS
   let lastTurn = context.currentTime
+  /** It has fallen apart, and is silent until something else is to be played. */
+  let isOver = false
 
   /** Looks as far ahead as it takes to get over a wait like the last ones. */
   const lookAhead = () => {
@@ -60,96 +65,113 @@ export const createConductor = (
     ahead = Math.max(AHEAD_SECONDS, Math.min(MOST_AHEAD_SECONDS, wanted))
   }
 
-  const seatOf = (part: Part) => {
-    let seat = seats.get(part)
-    if (!seat) {
-      const gain = context.createGain()
-      gain.gain.value = 0
-      gain.connect(out)
-      seat = { gain, loud: 0 }
-      seats.set(part, seat)
-    }
-    return seat
-  }
-  const setLoud = (part: Part, loud: number, at: number, seconds: number) => {
-    const seat = seatOf(part)
-    if (seat.loud === loud) return
-    seat.loud = loud
-    seat.gain.gain.setTargetAtTime(loud, at, seconds)
+  const go = (phase: Phase, steps = 0) => {
+    mood = { ...mood, phase }
+    bar = phase === "drop" ? DROP_BARS * (drops % DROPS) : 0
+    if (phase === "drop") drops += 1
+    step = 0
+    past = 0
+    left = steps
   }
 
-  const stop = () => {
-    if (!playing) return
-    const { currentTime } = context
-    for (const part of pieces[playing].parts) {
-      const seat = seatOf(part)
-      seat.loud = 0
-      // Some of them may have been about to join in.
-      seat.gain.gain.cancelScheduledValues(currentTime)
-      seat.gain.gain.setTargetAtTime(0, currentTime, HUSH_SECONDS)
+  /** The phase to go to on this beat, if it is another. */
+  const turnTo = ({ phase, turn, piece }: Score) => {
+    const { phase: now } = mood
+    if (phase === "apart") {
+      if (now !== "apart") go("apart", APART_STEPS)
+      return
     }
-    playing = null
-  }
-
-  /** Between two bars: only here another piece begins, or others play along. */
-  const beginBar = ({ piece: name, feeling: wanted }: Score) => {
-    const isNew = name !== playing
-    if (isNew) {
-      if (playing) {
-        for (const part of pieces[playing].parts) {
-          setLoud(part, 0, nextAt, HUSH_SECONDS)
-        }
+    if (now === "break") {
+      if (left > 0) return
+      go(phase === "drop" ? "drop" : phase)
+      return
+    }
+    const isOther = piece !== playing
+    if (phase === "drop") {
+      const isTurned = turn > mood.turn && !isOther
+      if (now !== "drop" || isTurned || isOther) {
+        go("break", isTurned ? TURN_STEPS : BREAK_STEPS)
       }
-      playing = name
-      phrase = null
-      lastRest = null
-      place = BARS * BEATS
-      bars = 0
+      return
     }
-    const { pace: usual, hurries, dawns }: Piece = pieces[name]
-    const feeling = dawns ? wanted * Math.min(1, bars / dawns) : wanted
-    bars += 1
-    pace = usual * (hurries?.(feeling) ?? 1)
-    // The first note of a piece is to be heard.
-    const seconds = isNew ? BEGIN_SECONDS : SWELL_SECONDS
-    for (const part of pieces[name].parts) {
-      setLoud(part, part.heard(feeling), nextAt, seconds)
-    }
+    if (now === phase) return
+    // Nothing but a won room, or another one, ends a drop as soon as it has begun.
+    const isShort = now === "drop" && phase === "calm" && !isOther
+    if (isShort && (past < LEAST_DROP_BARS * STEPS || step > 0)) return
+    go(phase)
   }
 
-  const playBeat = (score: Score) => {
-    if (place % BEATS === 0) beginBar(score)
+  const beginBeat = (score: Score) => {
+    turnTo(score)
+    if (score.piece !== playing) {
+      playing = score.piece
+      bars = 0
+      if (past > 0) go(mood.phase)
+    }
+    if (step > 0) return
+    const { pace, dawns }: Piece = pieces[score.piece]
+    const color = score.color * (dawns ? Math.min(1, bars / dawns) : 1)
+    const { force, turn } = score
+    mood = { ...mood, force, color, turn }
+    bars += 1
+    stage.echoAfter(nextAt, pace * ECHO_STEPS)
+    const seconds = mood.phase === "calm" ? 0.5 : 0.01
+    stage.unveil(nextAt, clearnessOf(mood), seconds)
+  }
+
+  const playStep = (score: Score) => {
+    if (step % BEAT === 0 && mood.phase !== "apart") {
+      beginBeat(score)
+    }
     if (!playing) return
-    const piece: Piece = pieces[playing]
-    if (!phrase || place >= BARS * BEATS) {
-      phrase = nextPhrase(piece, phrase, lastRest)
-      if (phrase !== piece.phrases[0]) lastRest = phrase
-      place = 0
+    const { pace: usual, swing, parts }: Piece = pieces[playing]
+    const slowed = mood.phase === "apart" ? SLOWER ** (APART_STEPS - left) : 1
+    const pace = usual * slowed
+    const moment = { mood, bar, step, past, left, pace }
+    const at = nextAt + (step % 2) * swing * pace
+    for (const part of parts) {
+      const loud = part.heard(mood)
+      if (loud > 0) part.play(stage, at, moment, loud)
     }
-    const bar = Math.floor(place / BEATS)
-    const moment = { phrase, bar, beat: place % BEATS, pace }
-    for (const part of piece.parts) {
-      const { gain, loud } = seatOf(part)
-      if (loud > 0) part.play({ context, out: gain, at: nextAt }, moment)
+    step += 1
+    past += 1
+    if (left > 0) left -= 1
+    if (step === STEPS) {
+      step = 0
+      bar += 1
     }
-    place += 1
     nextAt += pace
+    if (mood.phase === "apart" && left === 0) isOver = true
   }
 
   return {
-    play(score) {
+    /** Called often. It has the notes played that are due soon. */
+    play(score: Score | null) {
       lookAhead()
+      const { currentTime } = context
       if (!score) {
-        stop()
+        if (playing) stage.fade(currentTime, 0, HUSH_SECONDS)
+        playing = null
+        isOver = false
         return
       }
+      if (score.phase !== "apart") isOver = false
+      if (isOver) return
+      if (mood.phase === "apart" && score.phase !== "apart") playing = null
       if (!playing) {
-        place = 0
-        nextAt = context.currentTime + BREATH_SECONDS
+        // It has nothing to break off before the hero falls.
+        if (score.phase === "apart") return
+        stage.fade(currentTime, 1, 0.005)
+        mood = { phase: "calm", force: 0, color: 0, turn: score.turn }
+        go("calm")
+        drops = 0
+        nextAt = currentTime + BREATH_SECONDS
       }
       // After a stall it goes on from here, instead of catching up on it all.
-      nextAt = Math.max(nextAt, context.currentTime)
-      while (nextAt < context.currentTime + ahead) playBeat(score)
+      nextAt = Math.max(nextAt, currentTime)
+      while (!isOver && nextAt < currentTime + ahead) playStep(score)
     },
+    /** Makes way for a warning that lasts for so long. */
+    makeWay: (seconds: number) => stage.carve(context.currentTime, seconds),
   }
 }

@@ -1,13 +1,16 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
+import type { Bindings } from "@/src/session/bindings"
 import type { Game, Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
+import { type Kit, makeKit } from "./music/kit"
 import { type Score, scoreOf } from "./music/score"
+import { createMenuListener, playMenu } from "./pages/keys"
 import { createOutput, type Output, synthAt, turnTo } from "./output"
 import { playCue } from "./play"
-import { createVoices } from "./voices"
+import { createVoices, type Maker } from "./voices"
 
 type Sound = Readonly<{
   /** Called after each step of the game, with the buttons held in it. */
@@ -22,25 +25,49 @@ const DIP_SECONDS = 0.35
 /** These are loud, and many can come at once. Warnings are never turned down. */
 const BLOWS: ReadonlySet<Cue["type"]> = new Set(["foeHit", "foeFell", "clang"])
 
+/** Who makes the sounds of the options: none goes on when another begins. */
+const MENU: readonly Maker[] = ["menu"]
+
 /** How often the music goes on. Not by frames: those may be slow or late. */
 const MUSIC_TURN_MS = 50
 /** What was missed for no longer than this is still heard, a little late. */
 const WAKING_STEPS = 20
 
-/** The music, which makes way for a blow to the hero. */
-const createBand = (context: AudioContext, { music }: Output) => {
-  const seat = context.createGain()
-  seat.connect(music)
-  const conductor = createConductor(context, seat)
+/** So long the music makes way for a warning, a strike, and a blow that lands. */
+const WAYS: Partial<Record<Cue["type"], number>> = {
+  foeWindup: 0.4,
+  foeStrike: 0.2,
+  foeHit: 0.12,
+}
+
+/** The music, which makes way for what the hero has to hear. */
+const createBand = (
+  context: AudioContext,
+  output: Output,
+  whenMade: Promise<Kit>,
+) => {
+  const seatIn = (to: AudioNode) => {
+    const seat = context.createGain()
+    seat.connect(to)
+    return seat
+  }
+  const dry = seatIn(output.music)
+  const hall = seatIn(output.musicHall)
+  let conductor: ReturnType<typeof createConductor> | null = null
   let dippedUntil = 0
   let loud = 1
   let score: Score | null = null
+  void whenMade.then((kit) => {
+    conductor = createConductor(context, kit, { dry, hall })
+  })
   setInterval(() => {
-    if (context.state === "running") conductor.play(score)
+    if (context.state === "running") conductor?.play(score)
   }, MUSIC_TURN_MS)
   return {
-    dip() {
-      dippedUntil = context.currentTime + DIP_SECONDS
+    hear({ type }: Cue) {
+      if (type === "heroHurt") dippedUntil = context.currentTime + DIP_SECONDS
+      const seconds = WAYS[type]
+      if (seconds) conductor?.makeWay(seconds)
     },
     step(screen: Screen) {
       const isPaused = screen.name === "run" && screen.isPaused
@@ -48,7 +75,9 @@ const createBand = (context: AudioContext, { music }: Output) => {
       const now = isDipped ? DIPPED_MUSIC : isPaused ? PAUSED_MUSIC : 1
       if (now !== loud) {
         const seconds = isDipped ? 0.02 : 0.25
-        seat.gain.setTargetAtTime(now, context.currentTime, seconds)
+        for (const { gain } of [dry, hall]) {
+          gain.setTargetAtTime(now, context.currentTime, seconds)
+        }
       }
       loud = now
       score = scoreOf(screen)
@@ -60,10 +89,14 @@ const createBand = (context: AudioContext, { music }: Output) => {
 export const createSound = (
   game: Game,
   volume: Volume,
-  menu: Pick<Menu, "sinceChange">,
+  menu: Menu,
+  bindings: Bindings,
 ): Sound => {
   const listen = createListener(game)
+  const listenToMenu = createMenuListener(menu, bindings)
   const voices = createVoices()
+  // These need no key, and are ready by the time of the first one.
+  const whenMade = makeKit()
   let context: AudioContext | null = null
   let output: Output | null = null
   let band: ReturnType<typeof createBand> | null = null
@@ -86,7 +119,7 @@ export const createSound = (
     if (!context) {
       context = new AudioContext({ latencyHint: "interactive" })
       output = createOutput(context)
-      band = createBand(context, output)
+      band = createBand(context, output, whenMade)
       turn()
     }
     // It may be refused if this was no key, but a gamepad: the next may do.
@@ -106,6 +139,7 @@ export const createSound = (
       if (names.some((name) => buttons[name] && !held[name])) wake()
       held = buttons
       const heard = listen(now)
+      const ofMenu = listenToMenu()
       turn()
       sinceMissed += 1
       // While it sleeps its clock stands still, and all would sound at once later.
@@ -119,12 +153,12 @@ export const createSound = (
       // The press that wakes it is over before it is awake, but is heard as well.
       const cues = sinceMissed < WAKING_STEPS ? [...missed, ...heard] : heard
       missed = []
-      if (volume.sinceChange === 0 || menu.sinceChange === 0) {
-        playCue(synthAt(context, output, 0), {
-          type: "chose",
-          side: 0,
-          heir: null,
-        })
+      const chosen = volume.sinceChange === 0 ? "chose" : null
+      const what = ofMenu ?? chosen
+      if (what) {
+        // A key that is refused is no reason to stop waiting for one.
+        if (!menu.isListening) voices.hush(MENU, context.currentTime)
+        playMenu(voices.of(MENU, synthAt(context, output, 0)), what)
       }
       const merged = mergeCues(cues)
       for (const cue of merged) {
@@ -136,7 +170,7 @@ export const createSound = (
         }
         const synth = synthAt(context, output, cue.side, crowd)
         playCue("voices" in cue ? voices.of(cue.voices, synth) : synth, cue)
-        if (cue.type === "heroHurt") band?.dip()
+        band?.hear(cue)
       }
       band?.step(now.screen)
     },

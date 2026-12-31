@@ -6,32 +6,31 @@ import { bell, later, noise, type Synth, tone, vary } from "./synth"
  */
 
 /** What is heard when something that they throw bursts. */
-export const CHAMPION_SHOTS: Readonly<Record<string, (synth: Synth) => void>> =
-  {
-    ball(synth) {
-      noise(synth, { from: 700, to: 160, length: 0.3, loud: 0.42, q: 1.2 })
-      tone(synth, { from: 260, to: 70, length: 0.2, loud: 0.3 })
-    },
-    drop(synth) {
-      noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
-      tone(synth, { from: 210, to: 90, length: 0.1, loud: 0.2 })
-    },
-    ember(synth) {
-      const from = vary(2600, 0.15)
-      noise(synth, { from, to: 900, length: 0.12, loud: 0.14, q: 0.8 })
-    },
-    note(synth) {
-      const from = pitchOf("A5") * vary(1, 0.01)
-      tone(synth, { from, length: 0.16, loud: 0.05 })
-    },
-    star(synth) {
-      const pitch = vary(pitchOf("E6"), 0.03)
-      bell(synth, { pitch, length: 0.35, loud: 0.12, bent: 0.03 })
-    },
-    gust(synth) {
-      noise(synth, { from: 1200, to: 380, length: 0.2, loud: 0.12, q: 0.7 })
-    },
-  }
+export const CHAMPION_SHOTS = {
+  ball(synth: Synth) {
+    noise(synth, { from: 700, to: 160, length: 0.3, loud: 0.42, q: 1.2 })
+    tone(synth, { from: 260, to: 70, length: 0.2, loud: 0.3 })
+  },
+  drop(synth: Synth) {
+    noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
+    tone(synth, { from: 210, to: 90, length: 0.1, loud: 0.2 })
+  },
+  ember(synth: Synth) {
+    const from = vary(2600, 0.15)
+    noise(synth, { from, to: 900, length: 0.12, loud: 0.14, q: 0.8 })
+  },
+  note(synth: Synth) {
+    const from = pitchOf("A5") * vary(1, 0.01)
+    tone(synth, { from, length: 0.16, loud: 0.05 })
+  },
+  star(synth: Synth) {
+    const pitch = vary(pitchOf("E6"), 0.03)
+    bell(synth, { pitch, length: 0.35, loud: 0.12, bent: 0.03 })
+  },
+  gust(synth: Synth) {
+    noise(synth, { from: 1200, to: 380, length: 0.2, loud: 0.12, q: 0.7 })
+  },
+}
 
 /** An elastic thing of ink comes down, and is off again. */
 export const playBounce = (synth: Synth) => {

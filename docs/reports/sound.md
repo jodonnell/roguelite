@@ -16,15 +16,14 @@ the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
 - Sounds come from the side of the room they happen on, and all echo in a stone hall.
 - `weapons/` has a voice for each weapon to find, `pages/` the sounds of the book, and `moments.ts` the great moments of a
   run. `homeward.ts` works out how light runs through the castle after a win.
-- `music/` has six pieces. Each part says from which color on it plays along.
+- `music/` has seven pieces. Each part says in which mood of the game it is heard, and how loudly.
 
-**What still waits:** only the weapons (`weapons/`), until claude/bellguard is merged. `coming.ts` looks for what the rules
-get there by its name and finds nothing until then. After the merge:
+- `furniture/` has a voice for each piece that rooms are played with, `finds/` one for each find, `upgrades.ts` what upgrades
+  do, and `shots.ts` all that flies, by its look: as it hangs, sets out, flies on and bursts.
 
-- The plain sounds in `play.ts` for `charged`, `toll`, `catch`, `scoop`, `serve`, `found` and `take` can go:
-  `weapons/moments.ts` goes before them already. The one for soup that bursts can stay.
-- `coming.ts` can go once `run.weapon`, `hero.streak` and `stats.chargeSteps` have types, and `weapons/index.ts` can take
-  `WeaponName` instead of any text.
+**What still waits:** champions have the plain sounds of `champions.ts`. Their ten tricks and the four pairs warn with the
+common voice of the foe, and should each have a wind-up of their own, as `champions.md` wishes. The coin that reaches the
+purse, the boss's door and the doors that light up (`sparks.md`) are silent.
 
 ## The volume
 
@@ -39,14 +38,15 @@ between visits, apart from the save. A bell in the corner shows it on the pages,
 | What           | Sound                                                                                          |
 | -------------- | ---------------------------------------------------------------------------------------------- |
 | Jump, air jump | A short round chirp upwards. In the air it is higher, with a puff                              |
-| Landing        | A soft, low pat                                                                                |
+| Landing        | A soft, low pat. On stairs two heels, one after the other, and on a slope a skid               |
+| Steps          | Hardly heard. A hard heel on stairs, brighter up than down, and grit on a slope                |
 | Dash           | A quick rush that rises                                                                        |
 | Swing          | A rush of air, loudest just when it can hit. Knives: two thin flicks. Millstone: a low hum too |
 | Plunge, slam   | A whistle that falls, then a deep thump with rubble                                            |
 | Bounce         | A wobbly spring                                                                                |
 | Fireflies      | Three glassy notes upwards, and a tiny one as each goes out                                    |
 | Hiccup, moth   | A squeaky hic; a flutter of dry wings                                                          |
-| The hero falls | The music stops, and night falls: see "The great moments"                                      |
+| The hero falls | The drums fall apart, and night falls: see "The great moments"                                 |
 
 **Being hurt** is always a dull thump, for which the music makes way, and then the hero's own cry:
 
@@ -116,6 +116,34 @@ The clapper hums when it can't get any stronger, is heard to swing only once it 
 ladle gulps up to its brim, and slops when it serves. The pretzel is caught with a pat and a glad little chirp. Where a
 weapon stands there are three glassy notes. What the hero set out with is taken back with two plain notes.
 
+**The Eiderdowager.** Linen, down and four hundred geese. She warns with a needle: two long stitches for a swoop, five up and
+down for a hem, and stitches with a squeak where she will leak. Quills are riffled like cards, she breathes in deeply before she
+drops, pats her pillows three times, and rattles in her throat before a honk. A low honk is to be jumped, and one a fifth
+higher is not. Her seams rip, the second longer and lower. When she falls, one honk turns into many that fly away.
+
+**Huffkin and Dame Treble.** He is leather, boards and wind, and she one tin pipe. `docs/shots/sound/duet.png` has their eleven
+wind-ups.
+
+- He snorts before he runs, breathes in before he coughs, is squeezed ever higher before she goes off like a cork, and climbs
+  on ringing tin.
+- She slides down before she topples, tries three notes before her scale, rattles in the ceiling ever faster, and tries both of
+  her voices before she yodels. The low, warm one is to be jumped, and the thin, cracked one is not.
+- Each time that he pumps, their chord is further out of tune. When they quarrel, he grumbles and she nags by turns. If one
+  falls, whatever the two were saying stops short. When both are gone the same chord is in tune at last.
+
+**Finds.** Each has a voice of its own. What comes with every hit or dash is soft: the echo in its jar, the teeth of the purse,
+the kettle, the shadow, and the metronome's tick, tock and thump. The late clock ticks for each bit of a wound that comes
+late, the cushion goes up a note with each bounce, the dragon's burp catches fire only when the blow comes, and a cock crows for the spare
+tomorrow. The bundle is cloth with a clink in it, the cards are three panes, and it rains on the seller's umbrella.
+
+**Upgrades.** Every third swing counts to three, a match is struck and flares, a firefly that flies on goes up a note, thorns
+scratch, the helm answers as a bell, and an egg hatches with two peeps.
+
+**Furniture.** The great thing of a room is loud, and what goes on for long is soft and stops when the thing does: the cheese and
+the spool rumble as fast as they roll, the sand runs out, the trolley has one wheel that squeaks. Books slam lower and
+lower, buds go up a scale. The mouse trap's spring is a warning, and lasts until it slams.
+`docs/shots/sound/furniture.png` has twelve of them, each 2 s long.
+
 **Leaves** crackle until they tear, or are torn at once by a slam, and then the halves flap down. The longer the leaf, the lower.
 
 **Glass.** The shards are soft, short, in tune, and never the same twice. When panes catch light, there is a sound like a
@@ -132,6 +160,8 @@ wet finger on the rim of a glass under the notes. None of their tones is above 3
 
 - The title is left with a chord that opens upwards, and a large page that turns.
 - The heirs: two notes of light, and each of the three has its own. Anything else that is chosen is only a tick.
+- **The keys:** a tone of glass is held for as long as a key is waited for. Then there are two notes and a click, or a dull tap for
+  one that can't be set. All as it was: four panes fall back into place.
 - **A purchase:** a seal, a run of glass that gets faster, and then it opens into one long note over a warm chord. That is
   the next note of the castle's tune. The next purchase has the one after it, so whoever wants to know how it goes on has to
   buy another. With the last level of an upgrade the chord comes down once more from the top, to a star.
@@ -162,7 +192,7 @@ nobody only manages five notes.
 It stays behind the music and is never quite the same twice: pitch, length and loudness vary a little, swings go to and fro,
 and two feet never land quite together. Coins keep their tune, and only their weight and timing vary.
 
-Measured at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
+Measured with the first music, at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
 music in full color:
 
 | What              | Before          | Now             |
@@ -180,37 +210,62 @@ crack: the low thump is nearly as it was. The warnings of foes are 4 to 13 dB ab
 
 ## The music
 
-All of it is in bars of seven beats, two and two and three, so that it limps along a little, like the family does. The castle
-has four phrases of four bars that fit in any order, and they are shuffled as its rooms are.
+Drum and bass, at 172 to 176 beats a minute. Every beat and every tune is written for this game: no break, sample or tune that
+exists. Three clips are in `docs/sounds/dnb/`: `calm-to-drop.mp3`, `boss.mp3` and `won.mp3`.
 
-- **The castle** has two pieces. A run keeps one of them all through, and the shape of its castle says which.
-- **The first:** in charcoal there is only wind, a low drone and now and then the first note of a forgotten tune on a music
-  box. With color come a lute, a bass, a drum with a shaker, reeds, and at last a flute that plays the whole tune.
-- **The second:** quicker and lighter, and its bars lean the other way, on three, two and two. Glass and a whistling draught in
-  charcoal, then plucked strings, a bass, drums, bellows between the steps, and a fiddle with the tune.
-- **Treasure rooms:** slow and without a drum. Glass that sings and a music box, then a lute, a bass and a flute with a tune of
-  its own.
-- **The title:** a low hum and one music box in the dark. The others wake up as the sun rises, over four bars.
-- **The boss:** faster and darker, with drums, a crawling bass and a cracked bell. It goes by the boss instead of color. At
-  its first crack a horn joins and then quick strings, at the second a great drum and a choir of bells. Each time it also
-  gets 6% faster, from the next bar on.
-- Another piece begins, and instruments join in or stop, only between two bars: 1.3 s at most in the castle. When the hero
-  falls it stops at once.
-- **The pages:** the castle's tune, slowly, on the music box with a few strings of the lute.
+**How it lives with the game**
 
-`docs/shots/sound/color-returns.png` is the spectrum of a played room: time goes to the right, and pitch goes up.
+- **A lost room is calm:** half time, behind a veil that lifts with its color. Soft hats, the sub, and two bars out of four of the
+  hook on a music box.
+- **Foes come into sight:** two beats of build-up with a breath at the end, then the drop, right on the beat. With each foe, a
+  champion or a later wave there is more: a second drummer with ghost notes, the ride, organ stabs, a second tune.
+- **The room is won:** within a beat it opens up into a bright part. Its break is lighter, the hook is on glasses, and the drums
+  leave the others alone for four bars out of 24.
+- **The boss** waits with a drone and a bell until it has landed. Its riff is on church bells and organ. When the fight turns, at
+  a crack or when one is left alone, all stops for two bars of build-up. Then comes another drop with a busier break, another
+  bass, and the hook of the castle over it.
+- **The hero falls:** the drums fall apart, slower and lower, for some three seconds. Then nothing is left but the night.
+- **The pages** have the castle's hook at half its speed, with dust and crackle. **The title** begins with a music box, and
+  the drums roll in after some 17 seconds. **Treasure rooms** are calm, and have coins that run down a chord.
+
+**The castle's three pieces.** The shape of a castle says which one is played all through a run.
+
+| Piece        | Mode       | The hook is on    | Its drums and bass                                     |
+| ------------ | ---------- | ----------------- | ------------------------------------------------------ |
+| `panes`      | D dorian   | a glass harmonica | a rolling break, a bass that drifts and growls between |
+| `escapement` | A minor    | a harpsichord     | a dry two-step with a clock in it, and short bites     |
+| `undercroft` | E phrygian | church bells      | a stalking break that swings most, and long growls     |
+
+**So that it doesn't loop:** two breaks and two basses take turns every eight bars. Every fourth bar ends in a small fill, every
+eighth in a great one, and every sixteenth stops for three steps. The hook is silent for eight bars out of 24, and the bass has
+those. Each drop begins eight bars further on than the last, so the next room has another break.
+
+**So that all is heard:** the kick pushes the bass and the hooks aside. For a warning, a strike or a blow the music leaves out
+some 8 dB around 1300 Hz, where these are. The snare is at about 210 Hz with bright wires, and the thump of the hero's blows at
+about 105 Hz. Measured in a hard fight, every foe's warning is 8 to 28 dB louder than the music where it is loudest itself. The
+`candleback` is the faintest of them.
+
+**For small speakers** the sub has tones at two, three and four times its pitch, and the growl begins at 125 Hz, where the sub
+ends.
+
+**How to change it:** a piece is one file in `src/sound/music/`, with its lines, breaks and basses written as text. `band.ts` says
+who plays when, `kit.ts` how each drum and instrument is made, and `stage.ts` how loud they are.
 
 ## What works
 
-- Unit tests cover which cue is heard when, what is broken off, that the music changes between bars, that instruments join as color returns, and the volume. A browser test checks
+- Unit tests cover which cue is heard when, what is broken off, that the music
+  drops on the beat and never misses one, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
 - I played this in a browser: the title, a purchase, the boss through all its phases, a win, the light after it, and the six
-  weapons with claude/bellguard merged. There were no errors. The clapper's full charge I only checked step by step, without
-  the browser.
+  weapons. There were no errors. The clapper's full charge I only checked step by step, without the browser.
+- In the second round I played the keys being set, a run with nineteen finds at once, and Huffkin and Treble until both fell. There
+  were no errors either. That was before `main` was merged once more. The furniture was played in the tests, in its real rooms, and its loudness measured in a browser.
 - A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
   is tested without another line.
 - Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
-- The music takes about 7% of one core of this VM when the game's drawing is left out.
+- The kit of the music is made once, beside the game, in 1 to 2 s after the page has loaded. It takes 6 MB. In a hard fight the music
+  takes some 10 to 13% of one core, 3% of which is the hall, and 2.6 ms of each second of the game's own thread.
+- I haven't heard any of this: I went by its loudness, its spectrum and its notes. **Whether it grooves, only you can tell.**
 
 ## How fast it is, measured
 
@@ -263,6 +318,9 @@ can play). "At first" is before the ceiling was put in:
 | Six kinds are hit and fall in one step, room clear                                                | not measured | 0.92 |
 | All six warn, strike, are hit and fall in one step, with the ring, a slam, a thud and a hurt hero | not measured | 0.96 |
 
+The second round, at full volume as well: a pump with a blow and a hurt hero 0.70, Treble falling flat 0.82, a seam with a hurt
+hero 0.85, ten finds in one step 0.85, and the egg that hatches as the hero is hurt 0.91.
+
 Blows on several kinds of foe in one step now share their loudness: six were five times as loud as one, and are now twice as
 loud. Warnings are never turned down.
 
@@ -279,7 +337,9 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 - `homeward.ts` has the times of the light after a win once more, as `src/draw/castle.ts` keeps them to itself. If they change
   there, they have to change here.
 - The sounds of a room go on while the game is paused, for two seconds at most.
-- There are no footsteps, and no warning when health is low.
+- There is no warning when health is low.
+- The loudest furniture (the pennies, the thunder jar, the visor) and the bosses' chord reach about as high as a warning, for
+  less than half a second. A warning lasts longer, but one that begins in that very moment is partly covered.
 - In a browser, a gamepad alone may not start the sound until a key or the mouse is pressed. That is the browser's rule. The
   packaged game is told to allow it, but I haven't tried that there.
 
@@ -288,6 +348,9 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 - A foe that waits off to the side is heard as loud as one next to the hero, so the snore may be too much, or too little.
 
 ## Outside my job
+
+In the second round only `main.ts`, which hands the keys that are set to the sound. In `champions.ts`, which
+came from `main`, only the type of what its shots do has changed.
 
 For the new foes, voices, moments and music nothing was changed outside `src/sound/`, its tests and this report. Before that:
 
