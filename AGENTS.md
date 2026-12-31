@@ -27,7 +27,8 @@
 ## Adding to the game
 
 Each item is one file and one line in the `index.ts` next to it. Copy the file of one that is like it. Whatever is drawn has
-a second file and line, under the same name, in `src/draw/`.
+a second file and line, under the same name, in `src/draw/`. Run `npm run typecheck` then: it tells what else needs a line for
+it, such as a tale. A drawing takes its sizes and times from the rules, and doesn't repeat them.
 
 - **A foe:** `src/sim/foes/`, `src/draw/foes/` and a test in `test/sim/foes/`. Give it a `mark` that no other has, and put
   that mark in the pictures of rooms. Its `act` sets the mood and the speed. Every attack goes "windup", "strike", "rest": the
@@ -58,6 +59,18 @@ a second file and line, under the same name, in `src/draw/`.
     `readPicture(room)`, not `readPicture(room.picture)`, or its own marks are lost.
   - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
   - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
+- **A piece of furniture**, which is played with: `src/sim/furniture/`, `src/draw/furniture/` and a test in `test/sim/furniture/`.
+  `piece.ts` says what it may do. A room names it in `furniture`, for a number in its picture. If it can come to rest
+  elsewhere, tell `test/sim/rooms/poses.ts`, or the test of the doors doesn't know.
+- **A trap**, which the castle sets: `src/sim/traps/`, `src/draw/traps/`, a warning in `src/sound/traps.ts`, a plan in
+  `test/sim/traps/plans.ts` and a test beside it. It warns as foes do. A room says in `traps` which cells it has for itself.
+- **A found spell:** `src/sim/spells/`, `src/draw/spells/`, a note in `src/sound/spells.ts` and a test in `test/sim/spells/`.
+- **A find**, which is a treasure for the rest of a run: `src/sim/finds/` and `src/draw/finds/`, and a test in `test/sim/finds/`.
+  It is told what happens by the events. `harm.ts` has how finds hurt foes, count, rest and put things down.
+- **A champion** of a kind of foe: `src/sim/champions/` and `src/draw/champions/`, under the name of that foe. It has one trick
+  of its own, with a wind-up.
+- **What two foes do together:** `src/sim/pairs/`, and who does it in `test/sim/pairs/pairs.test.ts`.
+- **A trinket**, which the magpie steals: `src/sim/trinkets/` and `src/draw/trinkets/`. `POCKETS` says which foe has it.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
   kind in `src/draw/effects/`, and give it a sound in `src/sound/play.ts`.
