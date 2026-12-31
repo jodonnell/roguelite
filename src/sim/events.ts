@@ -7,6 +7,8 @@ import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
+import type { TrapName } from "./traps"
+import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 
@@ -113,6 +115,9 @@ export type GameEvent = Readonly<
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    | { type: "trap"; trap: TrapName; act: TrapAct }
+    /** A blow at a piece of furniture, or one that just missed what it asks for. */
+    | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

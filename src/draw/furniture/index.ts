@@ -4,6 +4,7 @@ import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
+import { bookLift } from "./bookLift"
 import { bud } from "./bud"
 import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
@@ -43,6 +44,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   bedsheet,
   bellows,
   boards,
+  bookLift,
   bubble,
   bud,
   chandelier,

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest"
 import { RISE, RUN_STEPS, UPPER_HIGH } from "@/src/sim/furniture/sand"
-import { play } from "../play"
+import { crown } from "@/src/sim/champions/crown"
+import { CELL } from "@/src/sim/grid"
+import { eggTimer } from "@/src/sim/rooms/eggTimer"
+import { createFoe } from "@/src/sim/stepFoes"
+import { isInWall } from "@/test/tester/watch"
+import { play, runIn } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const timer = () => roomWith("sand", { 8: "1", 15: "o" }, 18)
@@ -47,5 +52,22 @@ describe("the sand", () => {
     play(run, {}, RUN_STEPS + 10)
     expect(jar.y).toBeCloseTo(ledgeOf(run, 1).y)
     expect(pieceOf(run).state).toBe("done")
+  })
+
+  it.each([6, 26])("lifts no champion at its edge into the stone", (column) => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    const room = run.rooms[run.at]
+    const lord = crown(createFoe("sloshpot", 100, column * CELL, 16 * CELL))
+    lord.stunSteps = Infinity
+    room.foes = [lord]
+    strikeAt(run)
+    let isStuck = false
+    play(run, {}, RUN_STEPS + 10, () => {
+      isStuck ||= isInWall(lord, room.grid)
+      return isStuck
+    })
+    expect(isStuck).toBe(false)
+    expect(lord.y).toBeCloseTo(ledgeOf(run, 1).y)
   })
 })
