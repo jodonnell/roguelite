@@ -187,7 +187,9 @@ const findRoomShine = ({ panes, size, first }: Layout, airColumns: number) => {
       }
     }
     for (let i = 0; i < own.length; i += 1) {
-      shine[i] += own[i] / (samples[Math.floor(i / 3)] || 1)
+      // What stands before the wall throws its own light in place of what it hides.
+      const light = own[i] / (samples[Math.floor(i / 3)] || 1)
+      shine[i] = Math.max(shine[i], light)
     }
   }
   return { shine, shinePane }

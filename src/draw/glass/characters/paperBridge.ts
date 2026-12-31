@@ -148,6 +148,7 @@ export const paperBridge: Character = {
       light: 0.52,
       unlit: 0.5,
       cut: fan(sun.x, sun.y, 26, [430]),
+      shines: true,
       lead: 5,
     })
     cut(ellipse(sun.x, sun.y, 330, 310, 60), {
@@ -155,6 +156,7 @@ export const paperBridge: Character = {
       light: 0.8,
       unlit: 0.44,
       cut: fan(sun.x, sun.y, 18, [150, 240]),
+      shines: true,
       lead: 6,
     })
     // Stars, cut out with a punch

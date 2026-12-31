@@ -16,7 +16,7 @@ import { cutHall } from "./hall"
 import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
-import { createSheet, type Sheet } from "./sheet"
+import { createSheet, type Cutter, type Sheet } from "./sheet"
 import { cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
 import { type WindowName, windows } from "./windows"
@@ -338,6 +338,42 @@ const cutThreads = (
   }
 }
 
+/** What takes up so much of a room is its far wall, or the sky. */
+const FAR_PART = 0.25
+
+/**
+ * The great fields that a room cuts for itself go on the sheet of the far wall, so that
+ * they are farther away than what stands before them. All is cut in pixels of the room.
+ */
+const farBehind =
+  (near: Cutter, far: Cutter, cells: Cells): Cutter =>
+  (points, glass) => {
+    const reach = (at: 0 | 1) => {
+      const along = points.filter((_, i) => i % 2 === at)
+      return Math.max(...along) - Math.min(...along)
+    }
+    const part = (reach(0) * reach(1)) / (cells.width * cells.height)
+    if (part < FAR_PART) return near(points, glass)
+    const { cut, light } = glass
+    const moved: number[] = []
+    for (let i = 0; i < points.length; i += 2) {
+      const { x, y } = toLayer("wall", cells, points[i], points[i + 1])
+      moved.push(x, y)
+    }
+    /** Asks for a place of the room what is asked for a place on the sheet. */
+    const fromWall =
+      <Value>(ask: (x: number, y: number) => Value) =>
+      (px: number, py: number) => {
+        const { x, y } = toRoom("wall", cells, px, py)
+        return ask(x, y)
+      }
+    far(moved, {
+      ...glass,
+      ...(cut && { cut: fromWall(cut) }),
+      ...(typeof light === "function" && { light: fromWall(light) }),
+    })
+  }
+
 /** Lays out all the glass of a room. */
 export const cutRoom = ({
   grid,
@@ -460,7 +496,7 @@ export const cutRoom = ({
       height: at.bottom - at.top,
     })
   }
-  character.back?.(ground.cut, seed)
+  character.back?.(farBehind(ground.cut, wall.cut, cells), seed)
   cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
