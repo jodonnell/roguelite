@@ -578,6 +578,28 @@ const SOUNDS: {
     }
   },
 
+  // Folk. These are plain, until each of them has a voice of its own.
+  folk(synth, { folk, what, health }) {
+    // Somebody's name says how high it speaks.
+    const pitch = rising((folk.charCodeAt(0) + folk.length) % 6)
+    if (what === "speaks" || what === "poked") {
+      const loud = what === "poked" ? 0.16 : 0.09
+      for (const after of [0, 0.07, 0.13]) {
+        const from = vary(pitch / 2, 0.12)
+        const murmur = { after, length: 0.06, loud, cutoff: 1400 }
+        tone(synth, { type: "triangle", from, to: from * 0.9, ...murmur })
+      }
+    } else if (what === "chooses") {
+      tone(synth, { type: "triangle", from: 440, length: 0.05, loud: 0.15 })
+    } else if (what === "refuses" || what === "shuts" || what === "lost") {
+      thump(synth, 110, 0.22, 0.1, 0.3)
+    } else if (what === "keepsake") {
+      chimes(synth, ["D4", "A4", "D5", "F5", "A5", "D6"], 0.11, 0.17, 1.4)
+    } else if (what === "warms") {
+      chime(synth, pitchOf("A5"), 0.05, 0.4)
+    } else chimes(synth, ["D5", "A5"], 0.08, health > 0 ? 0.16 : 0.13, 0.5)
+  },
+
   // Pages.
   begun(synth) {
     // The first sound of the game: the sun is up, and a heavy book is opened.

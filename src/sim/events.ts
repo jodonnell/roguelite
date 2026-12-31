@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
+import type { FolkName } from "./folk"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
@@ -117,6 +118,17 @@ export type GameEvent = Readonly<
     | { type: "knock"; id: number; isHit: boolean }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
+    /**
+     * What one of the folk did, in a word of its own, and the gold and the health that
+     * came of it.
+     */
+    | {
+        type: "folk"
+        folk: FolkName
+        what: string
+        gold: number
+        health: number
+      }
     /** A card was taken. */
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */
