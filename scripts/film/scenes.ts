@@ -2,13 +2,15 @@ import { fallOut } from "@/src/sim/foes/duet"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
 import { crown } from "@/src/sim/champions/crown"
+import { statsOf } from "@/src/sim/heirs"
+import type { WeaponName } from "@/src/sim/weapons"
+import { hurtHero } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
-import { statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
@@ -160,6 +162,26 @@ const same =
       steps: 60,
     })
 
+/** With a weapon that was found, among some who stand there. */
+const fightWith = (
+  weapon: WeaponName,
+  {
+    hero = "bellguard" as HeroName,
+    stage,
+    ...take
+  }: Omit<Take, "room" | "floor" | "column">,
+) =>
+  inRoom({
+    ...take,
+    hero,
+    column: HALL.column - 6,
+    stage(run) {
+      alone(run)
+      run.weapon = weapon
+      run.stats = statsOf(run.heir, {}, { weapon })
+      stage?.(run)
+    },
+  })
 /** A lord falls, and the hero walks on into the next part. */
 const deeper = (): Scene => {
   const taken = inRoom({ room: "bellChamber", ...OF_BOSS, column: 13 })
@@ -489,7 +511,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         foe.health = 1
       },
       press: strikeAt(4),
-      steps: 170,
+      steps: 150,
     }),
   ...bossesFilms,
   hurt: () =>
@@ -533,6 +555,41 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       press: (at) => ({ up: at > 12 && at < 16 }),
       steps: 90,
+    }),
+  "windup-key": () =>
+    fightWith("windupKey", {
+      hero: "magpie",
+      stage(run) {
+        put(run, "candleback", { away: 1.6, health: 60 }).stunSteps = 999
+        put(run, "biter", { away: 7, health: 12 }).stunSteps = 999
+        put(run, "candleback", { away: 9, health: 34 }).stunSteps = 999
+      },
+      press(at, run) {
+        const [first] = run.rooms[run.at].foes
+        const isFar = !!first && first.x - run.hero.x > 1.4 * CELL
+        if (at < 70) return { attack: at % 6 < 3, right: isFar }
+        return { right: at < 78, dash: at > 74 && at < 78 }
+      },
+      steps: 170,
+    }),
+  gong: () =>
+    fightWith("gong", {
+      stage(run) {
+        put(run, "biter", { away: 4, health: 70 }).stunSteps = 0
+        put(run, "candleback", { away: -3, health: 14 }).stunSteps = 999
+        put(run, "candleback", { away: 6, health: 20 }).stunSteps = 999
+        Object.assign(run.hero, { safeSteps: 0 })
+      },
+      // It waits for the lunge, and is there. It was hit twice before.
+      press(at, run) {
+        const [foe] = run.rooms[run.at].foes
+        const isComing = foe?.mood === "strike" && foe.moodSteps === 13
+        return { attack: [18, 58].includes(at) || isComing }
+      },
+      after(at, run) {
+        if (at === 22 || at === 62) hurtHero(run, 8, run.hero.x + 60)
+      },
+      steps: 200,
     }),
   spell: () =>
     inRoom({
