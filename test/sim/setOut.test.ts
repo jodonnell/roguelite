@@ -109,18 +109,23 @@ describe("a weapon that an heir fell with", () => {
     }
   })
 
+  /** How far in it lies, on the whole. */
+  const awayAt = (far: number) => {
+    const parts = runs(far).map((run) => {
+      const { rooms: all, boss, start } = run.castle
+      const [{ room }] = ladlesIn(run)
+      expect(room).not.toBe(start)
+      expect(rooms[all[room].template].kind).toBe("hall")
+      return all[room].away / all[boss].away
+    })
+    return parts.reduce((sum, part) => sum + part, 0) / parts.length
+  }
+
   it("is never where one sets out, but in a hall about as far as it got", () => {
-    const awayAt = (far: number) => {
-      const parts = runs(far).map((run) => {
-        const { rooms: all, boss, start } = run.castle
-        const [{ room }] = ladlesIn(run)
-        expect(room).not.toBe(start)
-        expect(rooms[all[room].template].kind).toBe("hall")
-        return all[room].away / all[boss].away
-      })
-      return parts.reduce((sum, part) => sum + part, 0) / parts.length
-    }
     expect(awayAt(0.1)).toBeLessThan(awayAt(0.5))
-    expect(awayAt(0.5)).toBeLessThan(awayAt(1))
+  })
+
+  it("is well before the boss, even if that felled its heir", () => {
+    expect(awayAt(1)).toBeLessThan(0.7)
   })
 })

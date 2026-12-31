@@ -122,13 +122,16 @@ export const offerWeapon = (run: Run, at: number, near?: Place) => {
   if (at === run.at) run.events.push({ type: "found", ...place })
 }
 
+const HALFWAY = 0.5
+
 /**
- * Puts the weapon that an heir fell with about as far from the start as that one came, in a
- * hall where there is a place for it.
+ * Puts the weapon that an heir fell with about as far from the start as that one came, but
+ * no further than halfway to the boss, in a hall where there is a place for it. Most first
+ * heirs fall at the boss, and who comes next is to have something of it.
  */
 const leaveWeapon = (run: Run, { weapon, of, far }: Lost) => {
   const { rooms: all, boss } = run.castle
-  const wanted = far * all[boss].away
+  const wanted = Math.min(HALFWAY, far) * all[boss].away
   const [found] = all
     .map(({ template, away }, at) => ({
       template,
