@@ -31,6 +31,8 @@ export type Foe = Body & {
   aimY: number
   /** Steps for which a blow keeps it from doing anything. */
   stunSteps: number
+  /** Steps for which it is held quite still, and does no harm. */
+  heldSteps: number
   /** Steps for which nothing can hurt it, and its touch does no harm. */
   safeSteps: number
   /** The next blow does nothing but break the ward. */

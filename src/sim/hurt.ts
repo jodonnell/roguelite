@@ -96,7 +96,7 @@ export const hurtFoe = (
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { weight, gold, isBoss, guards } = kindOf(foe.kind)
-  if (guards?.(foe, run, direction)) {
+  if (foe.heldSteps === 0 && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })
@@ -150,7 +150,7 @@ export const touchFoes = (run: Run) => {
   for (const foe of run.rooms[run.at].foes) {
     if (foe.safeSteps > 0 || !overlaps(box, boxOf(foe))) continue
     const { touch, steals, isHarmless } = kindOf(foe.kind)
-    if (isHarmless?.(foe)) continue
+    if (foe.heldSteps > 0 || isHarmless?.(foe)) continue
     const { health } = run.hero
     hurtHero(run, touch, foe.x)
     // A hit that a moth took for the hero costs it no gold. Nor does its last:

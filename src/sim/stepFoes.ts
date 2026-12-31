@@ -1,4 +1,4 @@
-import { boxOf, createBody, moveBody } from "./body"
+import { boxOf, createBody, holdStill, moveBody } from "./body"
 import { type FoeName, foes } from "./foes"
 import type { Foe, FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
@@ -37,6 +37,7 @@ export const createFoe = (
     aimX: 0,
     aimY: 0,
     stunSteps: 0,
+    heldSteps: 0,
     safeSteps: 0,
     isWarded: false,
     purse: 0,
@@ -75,6 +76,11 @@ export const stepFoes = (run: Run) => {
   for (const foe of here) {
     const kind = kindOf(foe.kind)
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
+    if (foe.heldSteps > 0) {
+      foe.heldSteps -= 1
+      holdStill(foe)
+      continue
+    }
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
