@@ -74,8 +74,58 @@ All of these are pushed as `furniture` events, and share one plain sound for now
 - **`test/tester/watch.ts`** wrongly told of foes that fall just as the hero leaves, of finds that last for good, and of finds that
   cost health.
 
-Left as it is, since it isn't my room: in `eggTimer` the sand rises until who stands at its edge, near column 26, has 6 pixels of
-the head in stone. One cell less of wall on either side of row 10, that of the platform in the middle, is enough.
+In `eggTimer` the sand pushed a head 6 pixels into stone. Its row 10 is one cell wider on both sides now, and that is mended.
+
+## Things that fight
+
+Passed on by "o-start" too, from finding 4 of the critic: the great things in rooms did next to nothing in a fight. Each of the
+28 halls now has exactly one thing worth luring foes to, and a test holds that. There are three new ones, beside the mouse trap
+and the clock. One learns each once and knows it everywhere:
+
+| Thing           | A blow at it, or a foe's own strike through it                            | Where                                                                                                                                                                        |
+| --------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Dinner gong** | All foes in sight see stars for 2.5 seconds. It never hurts the hero      | `cellarBend`, `danceFloor`, `eggTimer`, `flueClimb`, `longShelves`, `ribbonShelves`, `sunkenKitchen`, `toadstools`                                                           |
+| **Flat iron**   | It falls from its rope, fells whoever is under it, and shakes the floor   | `bookStairs`, `giantTable`, `greatSpine`, `pageWell`, `splitPantry`, `toothyPassage`, `twinTowers`                                                                           |
+| **Toy ram**     | It runs the way it was struck, over all in front of it, and trundles home | `atticBeams`, `bellRopes`, `crookedClimb`, `dryDock`, `fineDesk`, `hangingLamps`, `inkDrip`, `lowGallery`, `paperBridge`, `spikeWell`, `threeLofts`, `twoStairs`, `wickWalk` |
+
+- **Ready or not:** in full color with a little gold light when ready, dull when spent, and ready again after 9 seconds, with a ring
+  and a chime. The gong's face fills up with gold, the iron is reeled up, the ram's key turns.
+- **Warning:** half a second of swelling, creaking or scraping. Red lies where it will hurt the hero, so there is none for the gong.
+- **Champions** are hurt like others, but a trick is never broken off. The clock did that until now. Shields don't help.
+- See `ram.jpg`, `gong.jpg`, `iron.jpg` and `ram-gong-iron.mp4`. The foes there were put in place for the picture.
+
+**Measured** with `npm run balance lures`: single fights in each hall, 5 for each player and hall, with 700 gold spent.
+
+| Player             | Harm by the thing | Harm to foes it stunned | Health lost in a fight | Seconds |
+| ------------------ | ----------------- | ----------------------- | ---------------------- | ------- |
+| Never lures        | 8%                | 2%                      | 21.0                   | 18      |
+| Lures now and then | 11%               | 4%                      | 16.1                   | 19      |
+
+- That is the lower end of the aim of a tenth to a fifth. Foes set off much by themselves, so who never lures gets a part of it too.
+- This is of fights in halls alone. Over whole runs, with an earlier and clumsier bot, it was about 2% of all harm: such a run
+  has rooms without one, and a boss. That wasn't measured again.
+- 5 fights are few: a single hall says little. The best are small halls (`toothyPassage`, 36%), the weakest are long
+  or high ones, where foes seldom come by: `dryDock`, `longShelves`, `twinTowers`, `paperBridge`, `bookStairs`, all at 3% or less.
+
+**What is weak:** one thing is little for a hall of six screens. The bot goes to it late, or not at all. A ram that is ready is
+rather dark in a dark room, as foes are to be the brightest.
+
+**What to judge:** whether felling a common foe at once is a joy or too cheap; whether the iron's 0.5 seconds of warning are fair;
+whether 9 seconds are too short in small halls; whether 13 rams are too many.
+
+**Sounds,** which are there but plain (`src/sound/fights.ts`):
+
+- **Gong:** the swell of a mallet on bronze, then a deep, long stroke with a wobble in it.
+- **Iron:** a rope that creaks higher and higher; a slam of iron on stone that is felt more than heard.
+- **Ram:** hooves of wood that scrape twice; a clatter of wheels; horns against a wall. Then a key that winds up.
+- **Ready again:** a small, soft chime, the same for all three.
+
+**Outside my job for this:** `hurtFoe` in `sim/hurt.ts` can be told that a blow goes through shields; `events.ts`, `piece.ts`,
+`sound/play.ts` and `draw/effects/index.ts` got their lines; `towerClock.ts` spares tricks; each hall got a mark; `test/bot/` and
+`scripts/balance.mjs` can lure. How the hero moves and hits is as it was.
+
+**Found, and not explained:** in a long soak a biter got into a wall of `flueClimb` (`SOAK=1 FROM=9004`), before anything of mine
+stood there. Since that room was changed the same seed finds nothing, but it also plays differently, so that proves little.
 
 ## For others
 
