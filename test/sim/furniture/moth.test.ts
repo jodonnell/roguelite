@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL } from "@/src/sim/grid"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
@@ -37,14 +37,14 @@ const shaft = (floor = "......................") => {
   const { pieces } = run.rooms[run.at]
   const [high, low, moth] = pieces
   const light = (lamp: Piece) => {
-    const [box] = furniture.nightLamp.boxes?.(lamp, run) ?? []
+    const [box] = allFurniture().nightLamp.boxes?.(lamp, run) ?? []
     strikeFurniture(run, box, [])
     play(run, {}, 1)
   }
   return { run, high, low, moth, light }
 }
 const backOf = (moth: Piece, run: Run) => {
-  const [ledge] = furniture.moth.ledges?.(moth, run) ?? []
+  const [ledge] = allFurniture().moth.ledges?.(moth, run) ?? []
   return ledge
 }
 const far = (a: Piece, b: Piece) => Math.hypot(a.x - b.x, a.y - b.y)

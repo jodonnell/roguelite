@@ -1,7 +1,7 @@
 import type { Box } from "./body"
 import { overlaps } from "./body"
 import { CELL } from "./grid"
-import { furniture, type FurnitureName } from "./furniture"
+import { allFurniture, type FurnitureName } from "./furniture"
 import {
   type FurnitureKind,
   holdPiece,
@@ -11,7 +11,7 @@ import {
 import { PLUNGE_SPEED, stand } from "./hero"
 import type { Run } from "./state"
 
-const furnitureOf = (kind: FurnitureName): FurnitureKind => furniture[kind]
+const furnitureOf = (kind: FurnitureName): FurnitureKind => allFurniture()[kind]
 
 /** A foot is on a ledge if it is no further from it than this. */
 const TINY = 0.5

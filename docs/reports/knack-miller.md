@@ -148,6 +148,8 @@ All have the plain sound now, as "knack" events of "miller":
 - `test/bot/`: a copy of a run to think ahead in has its own `struck` list for each shot of the hero.
 - `test/tester/watch.ts`: it took some things for wrong that aren't: a foe that fell just as the hero left the room, half of all health gone
   with the crown, and the comet and the candle, which last for ever.
+- `src/sim/furniture/index.ts`: the furniture is put together only when it is first needed (`allFurniture()`), as the knacks are. Blows,
+  knacks and furniture call each other now, and which file was read first decided whether a piece was there.
 - `src/draw/effects/moves.ts`: a knack may shake the screen.
 - One commit has a wrong name: `bcbd749`, "Let loot fly out of the middle of a jar", is also a merge of `main`. An abort of that merge
   had failed. All checks passed on it.
