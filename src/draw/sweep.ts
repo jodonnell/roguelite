@@ -1,3 +1,4 @@
+import { EYE_LIGHT } from "@/src/draw/glass/gaze"
 import { Container } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -59,8 +60,8 @@ const trunk = cutGlass((cut) => {
     [34, 11],
   ]) {
     cut(ellipse(x, -88, wide, 14, 16), {
-      colors: ["#fff8e4"],
-      light: 1.35,
+      colors: [EYE_LIGHT],
+      light: 1.45,
       lead: 4,
     })
     cut(ellipse(x + 4, -86, 4.5, 6, 10), {
@@ -120,7 +121,13 @@ const star = cutGlass((cut) => {
     const turn = (i / 8) * Math.PI * 2
     return [Math.sin(turn) * far, -Math.cos(turn) * far]
   }).flat()
-  cut(points, { colors: ["#fff6d0", "#ffe89a"], light: 1.5, cut: fan(0, 0, 8) })
+  cut(points, {
+    colors: ["#fff6d0", "#ffe89a"],
+    light: 1.6,
+    lead: 2,
+    inner: 1,
+    cut: fan(0, 0, 8),
+  })
 })
 const glasses = [foot, trunk, brows, pan, puff, star]
 
