@@ -17,8 +17,10 @@ export type Clerk = Readonly<{
   deaf: number
   /** Steps for which a word hurts him, but doesn't make him rock again. */
   wary: number
-  /** How long he has rocked the last time, by how he was caught. */
-  rocks: number
+  /** He was caught in the middle of something the last time, and leaned right over. */
+  leans: boolean
+  /** How many words he has heard since he was caught. */
+  words: number
   /** He is struck by a word just now: that is what his stone lets through. */
   isTold: boolean
   /** One of the old lords, whom he reads out. */
@@ -38,7 +40,8 @@ const NOTHING: Clerk = {
   toY: 0,
   deaf: 0,
   wary: 0,
-  rocks: 0,
+  leans: false,
+  words: 0,
   isTold: false,
   old: null,
   came: 0,
@@ -74,9 +77,13 @@ export const floorUnder = (grid: Grid, x: number, from: number): number => {
 
 /** One word rings in him for so long before the next one can. */
 const DEAF_STEPS = 9
-/** How long he rocks, and how much longer if he was caught in the middle of something. */
+/** How long he rocks, and how long he leans if he was caught in the middle of something. */
 const ROCK_STEPS = 48
-const LONGER = 18
+const LEAN_STEPS = 100
+/** Whoever strikes more than once says a whole sentence: so many words of it count. */
+export const SENTENCE = 3
+/** Then he has lost the page, and nothing more of it is heard. */
+export const SENTENCE_STEPS = 40
 /** How much more it takes from him then. */
 const MID_WORD = 1.5
 
@@ -86,6 +93,12 @@ const SAID_AGAIN = 0.03
 const WARIEST = 45
 /** What is said to him while he stands fast makes him do it for this much longer. */
 const PATIENCE = 30
+
+/** He can't stand up straight then, and hasn't got his pen. */
+export const isCaught = ({ attack }: Foe) => attack === "caught"
+export const isLeaning = (foe: Foe) => isCaught(foe) && clerkOf(foe).leans
+export const caughtFor = (foe: Foe) =>
+  clerkOf(foe).leans ? LEAN_STEPS : ROCK_STEPS
 
 /** He can't be caught then: he only looks up, or turns the page. */
 const isBusy = ({ attack }: Foe) =>
@@ -97,14 +110,16 @@ type Heard = Readonly<{ word: number; fromX: number; isOwn: boolean }>
 export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   const { deaf, wary } = clerkOf(foe)
   if (isBusy(foe) || foe.safeSteps > 0 || deaf > 0) return
-  const isRocking = foe.attack === "caught"
+  const isRocking = isCaught(foe)
   const isMidWord =
     !isRocking && (foe.mood === "windup" || foe.mood === "strike")
+  const { words } = clerkOf(foe)
+  const isGoingOn =
+    isRocking && words < SENTENCE && foe.moodSteps < SENTENCE_STEPS
   const way: Direction = foe.x < fromX ? -1 : 1
-  const isLong = isMidWord || isOwn
   // Somebody who can wait finds him in the middle of something, and off his guard.
   const isOffGuard = isOwn || (isMidWord && wary < WARIEST)
-  const isAgain = isRocking || (wary > 0 && !isOffGuard)
+  const isAgain = isRocking ? !isGoingOn : wary > 0 && !isOffGuard
   const damage = word * (isAgain ? SAID_AGAIN : isMidWord ? MID_WORD : 1)
   setClerk(foe, { isTold: true })
   hurtFoe(run, foe, damage, way, { isMighty: true, push: 0 })
@@ -115,9 +130,15 @@ export const hear = (foe: Foe, run: Run, { word, fromX, isOwn }: Heard) => {
   }
   // He stands fast after he has rocked, but not in the middle of something.
   if (foe.health <= 0 || isAgain) return
-  setClerk(foe, { rocks: ROCK_STEPS + (isLong ? LONGER : 0) })
+  const top = { x: foe.x, y: foe.y - foe.height }
+  if (isGoingOn) {
+    if (!clerkOf(foe).leans) antic(foe, run, "leans", top)
+    setClerk(foe, { leans: true, words: words + 1 })
+    return
+  }
+  setClerk(foe, { leans: isMidWord || isOwn, words: 1 })
   foe.attack = "caught"
   setMood(foe, "rest")
   const what = isOwn ? "own word" : isMidWord ? "mid word" : "caught"
-  antic(foe, run, what, { x: foe.x, y: foe.y - foe.height })
+  antic(foe, run, what, top)
 }
