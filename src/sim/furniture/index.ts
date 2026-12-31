@@ -44,6 +44,20 @@ import { visor } from "./visor"
 import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
+import { chime } from "./chime"
+import { foesBell } from "./foesBell"
+import { greatWindow } from "./greatWindow"
+import { keepsake } from "./keepsake"
+import { keyhole } from "./keyhole"
+import { mothShelf } from "./mothShelf"
+import { pinwheel } from "./pinwheel"
+import { politeKnight } from "./politeKnight"
+import { shyShutters } from "./shyShutters"
+import { sleepyDrum } from "./sleepyDrum"
+import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
+import { urn } from "./urn"
+import { farDoor, litDoor, sealedDoor, thinWall } from "./thinWall"
 
 const everything = () =>
   ({
@@ -93,6 +107,24 @@ const everything = () =>
     wallMap,
     waxLid,
     whaleTail,
+    // These are the parts of secrets: see `src/sim/secrets/`.
+    chime,
+    farDoor,
+    foesBell,
+    greatWindow,
+    keepsake,
+    keyhole,
+    litDoor,
+    mothShelf,
+    pinwheel,
+    politeKnight,
+    sealedDoor,
+    shyShutters,
+    sleepyDrum,
+    strayKey,
+    tellingWindow,
+    thinWall,
+    urn,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

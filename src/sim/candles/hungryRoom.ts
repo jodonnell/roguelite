@@ -48,9 +48,9 @@ const nextTo = (castle: Castle, from: number, to: number): number => {
   return next ?? from
 }
 
-/** The room that is farthest from this one. */
+/** The room that is farthest from this one, of those that there is a way to. */
 const farFrom = (castle: Castle, room: number) => {
-  const far = waysTo(castle, room)
+  const far = waysTo(castle, room).map((ways) => (ways < Infinity ? ways : -1))
   return far.indexOf(Math.max(...far))
 }
 

@@ -51,6 +51,10 @@ import { seedRandom } from "./random"
 import { crownOne, introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
+import { placeSecrets } from "./secrets/lay"
+import { NO_SECRETS } from "./secrets/secret"
+import { stepSecrets } from "./secrets/stepSecrets"
+import type { Panes } from "./secrets/window"
 import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
 import { sendMore, stepSiege } from "./siege"
 import { foldSpikes } from "./spikes"
@@ -85,6 +89,8 @@ type RunOptions = Readonly<{
   deeds?: readonly DeedName[]
   /** Those of them that help this heir: all, but for the castle of a day. */
   boons?: readonly DeedName[]
+  /** What the family has of its great window. */
+  panes?: Panes
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What it sets out in. Its `stats` must be with that on. */
@@ -104,6 +110,7 @@ export const startRun = ({
   candles = [],
   deeds = [],
   boons = deeds,
+  panes = {},
   known,
   gear,
   gone = MANY_GONE,
@@ -192,6 +199,8 @@ export const startRun = ({
     pairRest: 0,
     odd: createOdd(),
     finds: createFinds(castle.start),
+    secrets: { ...NO_SECRETS, laid: [] },
+    panes,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -213,6 +222,7 @@ export const startRun = ({
   colorRoom(run.rooms[run.at])
   placeSpells(run, almanac.isNew("custom", "spells"))
   placePieces(run)
+  placeSecrets(run)
   return run
 }
 
@@ -291,6 +301,7 @@ export const stepRun = (run: Run, input: Input) => {
   watchSpell(run)
   rewardWithSpell(run)
   stepFinds(run)
+  stepSecrets(run)
   stepGear(run)
   goThroughDoors(run)
   stepSiege(run)

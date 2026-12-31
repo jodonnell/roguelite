@@ -35,4 +35,12 @@ describe("the castle of the day", () => {
     expect(legacy.family).toEqual([])
     expect(legacy.bosses).toBe(0)
   })
+
+  it("brings home the panes that the family didn't have yet", () => {
+    const legacy = createLegacy(1)
+    legacy.panes = { thinWall: 2, inTurn: 1 }
+    const panes = { thinWall: 1, inTurn: 1, strayKey: 1 }
+    endDaily(legacy, "today", Object.assign(newRun(), { panes }))
+    expect(legacy.panes).toEqual({ thinWall: 2, inTurn: 1, strayKey: 1 })
+  })
 })

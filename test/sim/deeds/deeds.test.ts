@@ -182,9 +182,12 @@ describe("the chronicle", () => {
       const heir = { name: "Wren", hero, quirk: "storyteller" } as const
       const plain = statsOf(heir, {})
       const all = statsOf(heir, {}, null, {}, deedNames)
-      for (const stat of ["health", "damage", "speed", "goldShare"] as const) {
+      for (const stat of ["damage", "speed", "goldShare"] as const) {
         expect(all[stat] / plain[stat]).toBeLessThan(1.35)
       }
+      // As much is added for the frail as for the sturdy, as by an upgrade.
+      const fed = statsOf(heir, { porridge: 2 })
+      expect(all.health).toBeLessThan(fed.health)
     }
   })
 })

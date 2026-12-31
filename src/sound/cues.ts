@@ -4,6 +4,7 @@ import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import { blowStats } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { isRefused } from "@/src/sim/refusal"
@@ -213,6 +214,8 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
 const isFallingIn = ({ kind, attack, mood }: Foe) =>
   "fallsIn" in foes[kind] && attack === "" && mood === "idle"
 
+const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
+
 /** Listens to runs. It is asked after each step, and only then. */
 const createRunListener = () => {
   let seen: Seen | null = null
@@ -222,7 +225,7 @@ const createRunListener = () => {
   let isHeldBack = false
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
-    const { windup, active, recovery, cuts } = run.stats
+    const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
     const steps = windup + active + recovery - QUICK_SWING
     const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
     const windupSeconds = windupSteps / STEPS_PER_SECOND
@@ -235,7 +238,7 @@ const createRunListener = () => {
   const ofLetGo = (run: Run): Cue[] => {
     const { move, moveSteps } = run.hero
     if (move !== "swing") isHeldBack = false
-    if (!isHeldBack || moveSteps < run.stats.windup) return []
+    if (!isHeldBack || moveSteps < windupOf(run)) return []
     isHeldBack = false
     return [swingOf(run, 0)]
   }
@@ -247,7 +250,7 @@ const createRunListener = () => {
     if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
       case "swing":
-        return swingOf(run, run.stats.windup)
+        return swingOf(run, windupOf(run))
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
         const byItself = run.events.some(

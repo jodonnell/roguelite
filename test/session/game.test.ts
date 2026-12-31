@@ -3,6 +3,9 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
+import { createPiece } from "@/src/sim/furniture/piece"
+import { gainPane } from "@/src/sim/secrets/gain"
+import { laidWith } from "@/src/sim/secrets/secret"
 import { affordable, isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -97,6 +100,23 @@ const goHome = (game: Game) => {
 
 beforeEach(() => {
   saved = null
+})
+
+describe("the great window", () => {
+  it("keeps a pane from the moment it is found, though the page is closed", () => {
+    const game = newGame()
+    const run = toRun(game)
+    gainPane(run, "strayKey", run.hero)
+    // The step in which it is found tells of it.
+    run.secrets.laid = [
+      laidWith({ kind: "strayKey", room: run.at, parts: [], keepsake: 9000 }),
+    ]
+    const kept = createPiece("keepsake", 9000, run.hero.x, run.hero.y - 60)
+    kept.state = "there"
+    run.rooms[run.at].pieces.push(kept)
+    wait(game, 1)
+    expect(toRun(newGame()).panes).toEqual({ strayKey: 2 })
+  })
 })
 
 describe("what comes next", () => {

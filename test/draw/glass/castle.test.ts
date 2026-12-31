@@ -5,6 +5,8 @@ import { createLegacy } from "@/src/sim/legacy"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { startRun } from "@/src/sim/run"
+import { openWay } from "@/src/sim/secrets/open"
+import { castleWith } from "../../sim/secrets/hide"
 
 vi.mock("@/src/draw/glass/worker?worker&inline", () => ({ default: class {} }))
 
@@ -13,11 +15,17 @@ const createRun = (random: number) => {
   return startRun({ random, heir, stats: statsOf(heir, {}), color: 0 })
 }
 
-test("a room is painted ahead just as it is when the hero is in it", () => {
-  const run = createRun(5)
+test.each([
+  ["a plain castle", null],
+  ["one with a door that forgot where it leads", "sealedDoor"],
+  ["one with a room behind a room", "roomBehind"],
+] as const)("a room is painted ahead just as it is later, in %s", (_, kind) => {
+  const { run } = kind ? castleWith(kind) : { run: createRun(5) }
   const seed = castleSeed(run)
   const keyAt = (room: number) => keyOf(planOf(run, seed, room))
   const ahead = run.rooms.map((_, room) => keyAt(room))
+  // A room behind a wall has no door before the wall gives way.
+  for (const laid of run.secrets.laid) openWay(run, laid)
   run.castle.rooms.forEach(({ exits }, room) => {
     enterRoom(run, room, exits[0].door)
     expect(keyAt(room)).toEqual(ahead[room])

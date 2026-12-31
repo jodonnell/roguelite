@@ -19,7 +19,7 @@ const healthOf = ({ kind, reign }: Foe) =>
 /** Blows that land. */
 export const hits = {
   foeHit(
-    { x, y, foe: id, damage, direction, isMuffled = false },
+    { x, y, foe: id, damage, direction, isMuffled = false, isLight = false },
     { burst, crack, glow, glint, numbers, say, shakeBy, before, comfort },
     run,
   ) {
@@ -55,7 +55,7 @@ export const hits = {
       return
     }
     // Many small hits, one after the other, must not hide what is hit.
-    if (run.stats.repeats) {
+    if (run.stats.repeats || isLight) {
       const peck = { x: x - (direction * width) / 3, y }
       burst(peck, {
         count: 3,

@@ -81,6 +81,18 @@ describe("the hungry room", () => {
     playUntil(run, () => run.candles.guest?.room !== run.at, {}, 5000)
     expect(run.candles.guest?.sleeps).toBeGreaterThan(0)
   })
+
+  it("never sleeps in a room without a way out, or it would stay there", () => {
+    const run = hunted()
+    const [{ template }] = run.castle.rooms
+    const walled = { template, column: 99, row: 99, exits: [], away: 99 }
+    run.castle = { ...run.castle, rooms: [...run.castle.rooms, walled] }
+    playUntil(run, () => run.candles.guest?.room === run.at, {}, 5000)
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => run.candles.guest?.room !== run.at, {}, 5000)
+    const { room } = run.candles.guest ?? {}
+    expect(run.castle.rooms[room ?? -1].exits).not.toEqual([])
+  })
 })
 
 describe("the full house", () => {
