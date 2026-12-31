@@ -1,5 +1,6 @@
 import { type Box, boxOf, moveBody, overlaps } from "@/src/sim/body"
 import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
+import { CELL } from "@/src/sim/grid"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { walkTo } from "@/src/sim/slopes"
@@ -118,7 +119,10 @@ export const springCabbage: Spell = {
   },
   step(run, thing) {
     thing.vy += GRAVITY
-    moveBody(thing, run.rooms[run.at].grid)
+    const { grid } = run.rooms[run.at]
+    moveBody(thing, grid)
+    // There are holes without a floor.
+    if (thing.y - HEIGHT > grid.length * CELL) return false
     if (thing.look === "sprout") {
       const grows = thing.reach < FLINGS ? REGROWING_STEPS : GROWING_STEPS
       if (thing.age < grows || !thing.isGrounded) return true

@@ -126,3 +126,13 @@ it("lets a foe that it has flung come down and go before it is grown again", () 
     return foe.isGrounded && foe.stunSteps === 0
   })
 })
+
+it("is gone when it falls out of the room", () => {
+  // Nothing is under the right half.
+  const pit = EMPTY.replace(/#{32}\n$/, `${"#".repeat(12)}${".".repeat(20)}\n`)
+  const run = holding("springCabbage", pit)
+  run.hero.x = 11.5 * CELL
+  cast(run)
+  thingsOf(run, "sprout")[0].x = 16 * CELL
+  playUntil(run, () => run.conjured.length === 0)
+})
