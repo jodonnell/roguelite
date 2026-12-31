@@ -174,7 +174,7 @@ export const moth: FurnitureLook = withEyes({
         view.scale.x = Math.abs(turned) < 0.15 ? 0.15 * facing : turned
         // Slowly opened and shut while it rests, and wide strokes as it flies.
         const open = Math.sin(beat)
-        for (const halo of halos) halo.alpha = shine * (0.8 + 0.2 * open)
+        for (const halo of halos) halo.alpha = shine * (0.5 + 0.12 * open)
         nearWing.scale.y = 0.78 + open * (0.12 + effort * 0.5)
         nearWing.rotation = -0.1 + open * (0.05 + effort * 0.2)
         farWing.scale.y = 0.8 + open * (0.1 + effort * 0.46)
