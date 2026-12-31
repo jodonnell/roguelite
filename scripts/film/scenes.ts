@@ -10,14 +10,15 @@ import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { CELL } from "@/src/sim/grid"
 import type { FindName } from "@/src/sim/finds"
 import { giveFind } from "@/src/sim/finds/bag"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
-import type { Idea } from "@/src/sim/foes/eiderdowagerIdeas"
+import type { IdeaOf } from "@/src/sim/ideas"
 import type { PropName } from "@/src/sim/props"
-import type { RoomName } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { startRun, stepRun } from "@/src/sim/run"
 import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
@@ -529,7 +530,7 @@ const ideaFilms = Object.fromEntries(
   ]),
 )
 /** What the eiderdowager has thought of, from when she wakes. */
-const againFilm = (idea: Idea, press?: Press) => () =>
+const againFilm = (idea: IdeaOf<"dryingLoft">, press?: Press) => () =>
   inRoom({
     room: "dryingLoft",
     ...OF_BOSS,
@@ -647,6 +648,51 @@ const enterRealRoom = (): Scene => {
   }
 }
 
+/** The Hundredwight once he has thought about it, and somebody who has the answer. */
+const weighFilm = (idea: IdeaOf<"weighHouse">): Scene =>
+  inRoom({
+    room: "weighHouse",
+    ...OF_BOSS,
+    column: 3,
+    steps: 620,
+    isEntry: true,
+    stage: (run) => withIdea(run, idea),
+    after(at, run) {
+      if (at > 0) return
+      // Whoever walks in on him is walled in with him.
+      run.rooms[run.at].grid = gridWith(readPicture(rooms.weighHouse), [])
+      // One that naps would sleep through it.
+      run.heir = { ...run.heir, quirk: "storyteller" }
+    },
+    press(at, { hero, rooms: all, at: room, shots }) {
+      const [him] = all[room].foes
+      if (!him || at < 150) return {}
+      const rolling = shots.find(
+        ({ look, x, vx, isFriendly }) =>
+          (look === "hoop" || look === "wave") &&
+          !isFriendly &&
+          (hero.x - x) * vx > 0 &&
+          Math.abs(hero.x - x) < Math.abs(vx) * 15,
+      )
+      // It lets the ring go by once, and strikes it as that comes back.
+      const isBack = rolling?.look === "hoop" && rolling.vx > 0
+      if (rolling) return isBack ? { attack: at % 8 < 3, left: true } : JUMPS
+      if (idea === "bowls") return hero.isGrounded ? {} : JUMPS
+      // It waits in the pan until Plumb hangs still, and steps out of it.
+      const isAimed = him.attack === "plumb" && him.mood !== "windup"
+      const to = isAimed ? 5 * CELL : 11 * CELL
+      if (Math.abs(hero.x - to) < 12) return {}
+      return { left: hero.x > to, right: hero.x < to, jump: !isAimed }
+    },
+  })
+const JUMPS = { jump: true } as const
+const againFilms = Object.fromEntries(
+  (["bowls", "plumb"] as const).map((idea) => [
+    `boss-again-${idea}`,
+    () => weighFilm(idea),
+  ]),
+)
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
@@ -662,6 +708,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...doorwardFilms,
   ...millerScenes,
   ...tollcrabFilms,
+  ...againFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

@@ -2,6 +2,7 @@ import { boxOf } from "@/src/sim/body"
 import { draw, pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
+import { isLacking, keepIdea, remember, turnsOf } from "./hundredwightAgain"
 import {
   ATTACKS,
   isFalling,
@@ -97,6 +98,7 @@ const takePlace = (foe: Foe, run: Run) => {
   setHeft(foe, { side, came: hero.x, top: hero.y })
   const scales = scalesIn(run)
   if (scales) Object.assign(scales, { turn: side, wasTurn: side })
+  remember(foe, run)
   foe.attack = "wake"
   Object.assign(foe, { x: panX(scales, side, foe), y: footOf(foe, run) })
 }
@@ -120,16 +122,21 @@ const crack = (foe: Foe, run: Run) => {
   foe.turns = 0
   foe.attack = "crack"
   setMood(foe, "idle")
-  run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
+  // Plumb stays, as nobody else could lift it.
+  run.shots = run.shots.filter(
+    ({ isFriendly, look }) => isFriendly || look === "plumb",
+  )
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
 }
 
-const chooseAttack = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
+const chooseAttack = (foe: Foe, run: Run, phase: Phase) => {
+  const { fresh, attacks } = turnsOf(foe) ?? phase
   const next = fresh[foe.turns] ?? pick(run, attacks)
   foe.turns += 1
   const isTooNear =
     foe.cracks < 2 && foe.turns > 1 && isInRing(foe, run) && !heftOf(foe).isUp
-  return isTooNear && draw(run, 100) < KEEPS_AWAY ? "whirl" : next
+  const attack = isTooNear && draw(run, 100) < KEEPS_AWAY ? "whirl" : next
+  return isLacking(attack, run) ? "heave" : attack
 }
 
 const begin = (foe: Foe, run: Run, attack: string) => {
@@ -229,6 +236,7 @@ export const hundredwight: FoeKind = {
     const { isUp: wasUp, vx, vy } = heftOf(foe)
     if (wasUp) Object.assign(foe, { vx, vy })
     act(foe, run)
+    keepIdea(foe, run)
     shake(foe, run)
     if (heftOf(foe).isUp) setHeft(foe, { vx: foe.vx, vy: foe.vy })
   },
