@@ -8,6 +8,14 @@ import {
   SLAM_REACH,
 } from "@/src/sim/heroes/knacks/door/slam"
 import type { GameEvent } from "@/src/sim/events"
+import { HATCH_HALF } from "@/src/sim/heroes/knacks/door/hatch"
+import {
+  isKept,
+  RATTLE_STEPS,
+  staysFor,
+} from "@/src/sim/heroes/knacks/door/keep"
+import { kindOfDoor } from "@/src/sim/heroes/knacks/door/kind"
+import { PULL_REACH } from "@/src/sim/heroes/knacks/door/revolving"
 import type { Door } from "@/src/sim/heroes/knacks/door/door"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
@@ -17,6 +25,10 @@ import type { Glass } from "../../glass/paintPart"
 import { createPart } from "../../glass/part"
 import { door as doorGlass, DOOR_UNDER } from "../doorward"
 import { oval } from "../faces"
+import { createHatch, hatchPictures } from "./doors/hatch"
+import { createKeeping, keepingPictures } from "./doors/keeping"
+import { createRevolving, revolvingPictures } from "./doors/revolving"
+import { sill, SILL_HALF } from "./doors/sill"
 import type { KnackLook } from "./look"
 
 const COLORS = ["#4fdcb2", "#b8ffe8", "#ffcf4a", "#9a6ad8"]
@@ -134,6 +146,7 @@ const doorOf = ({ hero }: Run): Door | null =>
 
 const isBefore = (run: Run, { x, y }: Door): boolean =>
   run.rooms[run.at].foes.some((foe) => {
+    if (isKept(run, foe)) return false
     const { left, right, top, bottom } = boxOf(foe)
     return left < x + 38 && right > x - 38 && top < y && bottom > y - 132
   })
@@ -149,6 +162,14 @@ const createLamp = () => {
 const isRiding = ({ hero }: Run) =>
   hero.knack?.of === "doorward" && !!hero.knack.ride
 
+/** Where a turn of the key is seen: over the door, or before the hatch. */
+const lampAt = (i: number, kind: ReturnType<typeof kindOfDoor>) => {
+  if (kind === "hatch") return [(i - (MOST_TURNS - 1) / 2) * 52, 0] as const
+  const turn = Math.PI * (1 - (i + 0.5) / MOST_TURNS)
+  const { across, up, y } = LAMPS_AT
+  return [Math.cos(turn) * across, y - Math.sin(turn) * up] as const
+}
+
 const createDoor = () => {
   const halo = createHalo(doorGlass)
   halo.tint = "#8affdc"
@@ -157,18 +178,27 @@ const createDoor = () => {
   })
   upright.rotation = -Math.PI / 2
   upright.y = -DOOR_UNDER
-  const lamps = Array.from({ length: MOST_TURNS }, (_, i) => {
-    const one = createLamp()
-    const turn = Math.PI * (1 - (i + 0.5) / MOST_TURNS)
-    one.position.set(
-      Math.cos(turn) * LAMPS_AT.across,
-      LAMPS_AT.y - Math.sin(turn) * LAMPS_AT.up,
-    )
-    return one
-  })
+  const lamps = Array.from({ length: MOST_TURNS }, createLamp)
   const leaves = createLeaves()
-  const view = new Container({ children: [upright, leaves.view, ...lamps] })
+  const hatch = createHatch()
+  const revolving = createRevolving()
+  const keeping = createKeeping()
+  const others = [hatch, revolving, keeping].map((one) => one.view)
+  for (const one of others) one.scale.set(1 / SCALE)
+  const reach = createPart(sill).view
+  const view = new Container({
+    children: [reach, upright, leaves.view, ...others, ...lamps],
+  })
   view.visible = false
+
+  const drawKeeping = ({ hero }: Run, time: number, wound: number) => {
+    if (hero.knack?.of !== "doorward" || !hero.knack.door) return
+    const { kept, door } = hero.knack
+    const isCross = kept.length > 0 && staysFor(hero.knack) < RATTLE_STEPS
+    const rage = isCross ? 1.2 - staysFor(hero.knack) / RATTLE_STEPS : 0
+    const towards = Math.sign(hero.x - door.x)
+    keeping.draw(kept.length, { time, towards, rage }, wound)
+  }
 
   return {
     view,
@@ -177,12 +207,28 @@ const createDoor = () => {
       view.visible = door !== null
       if (!door) return
       const { x, y, turns, slam } = door
-      upright.visible = !slam
-      leaves.view.visible = slam !== null
+      const kind = kindOfDoor(run)
+      const hasLeaves = kind === "plain" || kind === "keeping"
+      upright.visible = !slam && kind === "plain"
+      leaves.view.visible = slam !== null && hasLeaves
+      hatch.view.visible = kind === "hatch"
+      revolving.view.visible = kind === "revolving"
+      keeping.view.visible = kind === "keeping" && !slam
       leaves.view.scale.set(1 / SCALE)
       if (slam) leaves.draw(slam.steps + alpha)
       const time = run.step + alpha
       const wound = turns / MOST_TURNS
+      const steps = slam ? slam.steps + alpha : -1
+      if (kind === "hatch") hatch.draw(steps, wound)
+      if (kind === "revolving") revolving.draw(steps, slam?.spins ?? 0, wound)
+      if (kind === "keeping") drawKeeping(run, time, wound)
+      // As long as it creaks, one sees whom it will get.
+      const creaks = slam ? Math.min(1, steps / CREAK_STEPS) : 0
+      const isWarning = creaks > 0 && steps < CREAK_STEPS + 2
+      reach.visible = isWarning
+      reach.alpha = 0.35 + creaks * 0.6
+      const far = kind === "hatch" ? HATCH_HALF : SLAM_REACH
+      reach.scale.set(((far / SILL_HALF) * creaks ** 0.5) / SCALE, 1 / SCALE)
       view.position.set(x, y)
       // Whatever is behind it wants out, more and more.
       view.rotation = Math.sin(time * 0.9) * 0.022 * wound ** 1.5
@@ -193,6 +239,8 @@ const createDoor = () => {
         0.3 + wound * 0.45 + Math.sin(time * 0.11) * 0.1 + flare * 0.5
       lamps.forEach((one, i) => {
         one.visible = i < turns
+        const [x, y] = lampAt(i, kind)
+        one.position.set(x, y)
         const isNew = i === turns - 1
         one.scale.set(1 + flare * (isNew || turns === MOST_TURNS ? 0.9 : 0))
       })
@@ -245,7 +293,17 @@ const sledge: Glass = [
 ]
 
 export const doorward: KnackLook = {
-  pictures: [lamp, doorway, sledge, leaf, beyond],
+  pictures: [
+    lamp,
+    doorway,
+    sledge,
+    leaf,
+    beyond,
+    sill,
+    ...hatchPictures,
+    ...revolvingPictures,
+    ...keepingPictures,
+  ],
   create(sparks) {
     const door = createDoor()
     const gauge = createGauge()
@@ -295,6 +353,45 @@ export const doorward: KnackLook = {
         case "creak":
           flare = 1
           sparks.dust({ x, y }, { count: 5, size: 14, speed: 4 })
+          return
+        case "spin":
+          flare = 1
+          sparks.dust({ x, y }, { count: 5, size: 16, speed: 7 })
+          for (const side of [-1, 1]) {
+            const from = { x: x + side * PULL_REACH * 0.9, y: y - 60 }
+            // The draught, with all that lay about there.
+            const wind = { vx: -side * 13, vy: -1, speed: 3, gravity: 0 }
+            sparks.burst(from, { count: 6, size: 20, colors: COLORS, ...wind })
+          }
+          return
+        case "shove":
+          flare = 1
+          sparks.dust({ x, y }, { count: 9, size: 18, speed: 6 })
+          return
+        case "fling":
+          sparks.dust({ x, y }, { count: 9, size: 20, speed: 8 })
+          return
+        case "thud":
+          sparks.crack({ x, y }, { reach: 70, colors: LIGHT })
+          sparks.dust({ x, y }, { count: 12, size: 22, speed: 8 })
+          return
+        case "lock":
+          gone = { x, y, age: 0 }
+          sparks.burst(middle, { count: 9, size: 18, colors: COLORS, speed: 6 })
+          return
+        case "rattle":
+          flare = 1
+          sparks.dust({ x, y }, { count: 4, size: 12, speed: 4 })
+          return
+        case "break":
+          flare = 1
+          sparks.ring(middle, 130, COLORS)
+          sparks.burst(middle, {
+            count: 14,
+            size: 26,
+            colors: COLORS,
+            speed: 9,
+          })
           return
         // The dark of a doorway, where they go in and where they come out.
         case "let":

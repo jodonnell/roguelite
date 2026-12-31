@@ -7,6 +7,8 @@ import { enterRoom } from "@/src/sim/doors"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
+import type { FindName } from "@/src/sim/finds"
+import { giveFind } from "@/src/sim/finds/bag"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import type { PropName } from "@/src/sim/props"
@@ -195,6 +197,80 @@ const break_ = (kind: PropName, hits: number) =>
     }),
     steps: 34 * hits + 84,
   })
+
+/** The doorward at each of his doors, among foes that take a lot. */
+const atDoor = (
+  find: FindName | null,
+  aways: readonly number[],
+  press: Press,
+  steps = 230,
+) =>
+  inRoom({
+    hero: "doorward",
+    stage(run) {
+      alone(run)
+      if (find) giveFind(run, find)
+      aways.forEach((away, i) => {
+        const kind = i % 2 ? "puddlewick" : "candleback"
+        put(run, kind, { away, health: 400 }).stunSteps = 9999
+      })
+      run.hero.safeSteps = 9999
+    },
+    press,
+    steps,
+  })
+const isIn = (at: number, from: number, long = 3) =>
+  at >= from && at < from + long
+const doorwardFilms = {
+  "doorward-plain": () =>
+    atDoor(null, [2, -2, 9], (at) => ({
+      spell: isIn(at, 8) || isIn(at, 120),
+      right: isIn(at, 14, 34),
+      attack: isIn(at, 54),
+    })),
+  "doorward-shove": () =>
+    atDoor(null, [9], (at) => ({
+      spell: isIn(at, 8),
+      left: isIn(at, 14, 26),
+      right: isIn(at, 44, 44),
+      dash: isIn(at, 60),
+      attack: isIn(at, 104),
+    })),
+  "doorward-hatch": () =>
+    atDoor("cellarHatch", [1.6, -1.2, 9], (at) => ({
+      spell: isIn(at, 8) || isIn(at, 66),
+      right: isIn(at, 14, 34),
+      attack: isIn(at, 48) || isIn(at, 84),
+    })),
+  "doorward-hatch-ride": () =>
+    atDoor("cellarHatch", [1.6, 9], (at) => ({
+      spell: isIn(at, 8),
+      attack: isIn(at, 20),
+    })),
+  "doorward-revolving": () =>
+    atDoor("revolvingDoor", [5, -5, 7, 13], (at) => ({
+      spell: isIn(at, 8) || isIn(at, 180),
+      right: isIn(at, 14, 40),
+      attack: isIn(at, 50, 120),
+    })),
+  "doorward-spare-room": () =>
+    atDoor("spareRoom", [2, -2, 9], (at) => ({
+      spell: isIn(at, 8) || isIn(at, 160),
+      right: isIn(at, 14, 34),
+      attack: isIn(at, 54),
+    })),
+  "doorward-break-out": () =>
+    atDoor(
+      "spareRoom",
+      [2, -2],
+      (at) => ({
+        spell: isIn(at, 8),
+        right: isIn(at, 14, 34),
+        attack: isIn(at, 54),
+      }),
+      440,
+    ),
+}
 
 /** The real game, with a family that has this much gold. */
 const realGame = (gold: number) => {
@@ -391,6 +467,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
   ),
   ...lordDoorFilms,
+  ...doorwardFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

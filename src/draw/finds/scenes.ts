@@ -35,6 +35,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
   },
+  cellarHatch: {
+    foes: [{ away: 0.9 }, { away: -1.4, kind: "puddlewick" }],
+    beats: [[16], [2, "spell"], [30, "right"], [6], [2, "attack"], [110]],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
@@ -137,9 +141,26 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 0.9 }, { away: -1.6, kind: "puddlewick" }],
     beats: [[30], [2, "right", "dash"], [130]],
   },
+  revolvingDoor: {
+    foes: [{ away: -3 }, { away: 3 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[16], [2, "spell"], [26, "right"], [6], [120, "attack"], [40]],
+  },
   sockThunder: {
     foes: [{ away: -1.8 }, { away: 1.8 }, { away: 3.8, kind: "puddlewick" }],
     beats: [[20], [16, "jump"], [4], [50, "down", "attack"], [60]],
+  },
+  spareRoom: {
+    foes: [{ away: 1.6 }, { away: -1.8 }, { away: 6.6, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [2, "spell"],
+      [34, "right"],
+      [6],
+      [2, "attack"],
+      [90],
+      [2, "spell"],
+      [70],
+    ],
   },
   tableForOne: {
     foes: [{ away: 1.9 }],

@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isKept } from "@/src/sim/heroes/knacks/door/keep"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -290,6 +291,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.draw(foe, alpha)
         foeView.turnOver(foe, alpha, uprightOf(run, foe))
         foeView.light(1)
+        foeView.view.visible = !isKept(run, foe)
         const isOver = isDangerous(foe) || guilty?.foe === foe.id
         const layer = isOver ? over : all
         if (foeView.view.parent !== layer) layer.addChild(foeView.view)
