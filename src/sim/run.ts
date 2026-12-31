@@ -82,6 +82,7 @@ import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
 import { stepSweep } from "./sweep"
 import { trampleFoes } from "./trample"
+import { layToSleep, stepTrial } from "./trial"
 import { stepTricks } from "./tricks"
 import { beginTricks, hearBought, stepBought } from "./tricks/bought"
 import type { Levels } from "./upgrades"
@@ -314,6 +315,7 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  layToSleep(run)
   beginTricks(run)
   return run
 }
@@ -414,4 +416,5 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   for (const { react } of quirks) react?.(run)
   stepCandles(run)
   stepDeeds(run)
+  stepTrial(run)
 }

@@ -43,6 +43,17 @@ const antics: Readonly<
       burst(at, { count: 8, colors: INK_COLORS, vy: -6, speed: 4, size: 16 })
     },
   },
+  candleback: {
+    snores(at, { say }) {
+      say("z z", at, { color: "#cfe0ff", size: 0.75 })
+    },
+    wakes(at, { ring, burst, glow }) {
+      glow(at, 130, FIRE[0], 14)
+      ring(at, 80, FIRE, 12)
+      const sparks = { colors: FIRE, gravity: -0.05, life: 34 }
+      burst(at, { count: 9, vy: -6, speed: 4, size: 14, ...sparks })
+    },
+  },
   dandelord: {
     puffs(at, { ring, burst, glow }) {
       ring(at, 110, HAIR, 14)

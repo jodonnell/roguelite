@@ -2,7 +2,8 @@ import type { RoomTemplate } from "./template"
 
 /**
  * Where whoever is new to the family finds out what it can do, in three mirrors: see
- * `src/draw/shows/trial.ts`. It is flat and long, as some of them need a run-up.
+ * `src/draw/shows/trial.ts`. It is flat and long, as some of them need a run-up. The foe
+ * sleeps under them until the first is done: see `src/sim/trial.ts`.
  */
 export const fittingRoom: RoomTemplate = {
   kind: "trial",
@@ -24,7 +25,7 @@ export const fittingRoom: RoomTemplate = {
 #..............................................................#
 L.............................................-----............R
 L..............................................................R
-L..@................................c...........c........o..o..R
+L..@................c....................................o..o..R
 ###########################################################----#
 ###########################################################BBBB#
 `,
