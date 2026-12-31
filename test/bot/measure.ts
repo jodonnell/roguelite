@@ -2,6 +2,8 @@ import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { castsOf, freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
+import type { FindName } from "@/src/sim/finds"
+import { giveFind } from "@/src/sim/finds/bag"
 import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
@@ -161,6 +163,8 @@ export type Setting = Readonly<{
   left?: Left
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
+  /** What it has found before it goes in. */
+  finds?: readonly FindName[]
   /** Whether it lures foes to what stands in rooms. */
   hasLures?: boolean
 }>
@@ -200,6 +204,7 @@ const startWith = ({
 export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
+  for (const find of setting.finds ?? []) giveFind(run, find)
   const bossHealth = healthOfBosses(run)
   const keeper = { random: seedRandom(random + 7) }
   const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)

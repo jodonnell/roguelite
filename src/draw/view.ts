@@ -154,7 +154,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: aura.front },
     sweep,
     gifts,
-    { view: finds.front },
+    {
+      view: finds.front,
+      draw: (now) => finds.wear(now, hero.spots()),
+    },
     {
       view: quirks.before,
       step: quirks.step,

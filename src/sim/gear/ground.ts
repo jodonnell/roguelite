@@ -1,4 +1,3 @@
-import { keepChanged } from "@/src/sim/finds/bag"
 import { floorUnder } from "@/src/sim/finds/harm"
 import { statsOf } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
@@ -168,7 +167,6 @@ export const putOn = (run: Run, worn: Worn) => {
   const { health: before } = run.stats
   gear.worn = worn
   run.stats = statsOf(heir, levels, weapon, worn)
-  keepChanged(run)
   const most = run.stats.health
   hero.health = Math.max(1, Math.min(most, health + most - before))
 }

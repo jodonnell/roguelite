@@ -33,7 +33,8 @@ foes ticked off, that it had only imagined.
 - 250 castles' worth of gates and second groups, by every door: each opened again, and nobody came where no hero gets. A small part is in
   the tests (`gates.test.ts`).
 - Every spot of every piece of furniture there was before the last merges that holds a hero, 926 of them, while it does what it does.
-- In the browser, with random buttons at six times the speed: no error, and the script's memory stays between 35 and 50 MB. TEXTURES
+- In the browser, with random buttons at six times the speed: 234 rooms and 12 runs without an
+  error. The memory of the script stays at 48 to 60 MB.
 
 ### Left, worst first
 
@@ -41,6 +42,9 @@ foes ticked off, that it had only imagined.
   high. With the pretzel, the steeple or the weathercock it can't be hit from the floor there. It can be done, but nothing tells how. To see it:
   the expert took 285 seconds in the first (seed 8060051 in `tryRun.ts`) and 377 in the second (6040051), mostly from its own clumsiness.
 - **The unit tests take 150 to 290 seconds on four cores.** The castles of the quirks (`test/sim/quirks/castle/`) were over a third of it when I looked.
+- **Pictures on the graphics card grew from 2,900 to 4,400 over 234 rooms**, and what they take from 590 to 790 MB. It was ever slower, and went along with
+  how many kinds of rooms had been seen, so I take them for things that are kept to be drawn again. I haven't proved that it ends. To see it:
+  count `createTexture` and `deleteTexture` with `/?debug&seed=7`.
 - **In the Last Dance, only a dash leads from the right to the left once the boards are broken.** Every hero has one, but nothing tells so.
 - **`npm run balance` leaves spells, finds and weapons alone.** Only the expert of the tester takes them (`greedy.ts`).
 - The bot can't use the dash keys of the angler and the war horse, and the angler was slow to get out of the Egg Timer (219 seconds).

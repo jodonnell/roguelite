@@ -59,7 +59,7 @@ const bounceOn = (finds: readonly FindName[], times: number) => {
 }
 
 describe("finds with a weapon that pecks", () => {
-  it.each(["jamJarEcho", "threeLeggedMetronome", "purseWithTeeth"] as const)(
+  it.each(["threeLeggedMetronome", "purseWithTeeth"] as const)(
     "%s makes it no weaker, and doesn't act at every peck",
     (find) => {
       const { loss, did } = peckWith([find])
@@ -135,7 +135,7 @@ describe("what finds do by themselves", () => {
       }
       return frozen
     }
-    expect(frozenWith(["jamJarEcho", "threeLeggedMetronome"])).toBe(
+    expect(frozenWith(["threeLeggedMetronome", "purseWithTeeth"])).toBe(
       frozenWith([]),
     )
   })
@@ -154,13 +154,11 @@ describe("finds with a boss that is worn out", () => {
     }
     return lossOf(boss)
   }
-  it.each([
-    "jamJarEcho",
-    "threeLeggedMetronome",
-    "purseWithTeeth",
-    "cometOnALeash",
-  ] as const)("%s harms it then, and also while it has breath", (find) => {
-    expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))
-    expect(lossIn("idle", [find])).toBeGreaterThan(lossIn("idle", []))
-  })
+  it.each(["threeLeggedMetronome", "purseWithTeeth", "cometOnALeash"] as const)(
+    "%s harms it then, and also while it has breath",
+    (find) => {
+      expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))
+      expect(lossIn("idle", [find])).toBeGreaterThan(lossIn("idle", []))
+    },
+  )
 })

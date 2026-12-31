@@ -9,6 +9,7 @@
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance gear            what each set brings, and how a family fares that
  *                                   wears nothing
  *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
@@ -24,6 +25,7 @@
  * The bots are in test/bot/. The same rules give the same numbers every time.
  */
 import { availableParallelism } from "node:os"
+import { readdirSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { Worker } from "node:worker_threads"
 import { build } from "vite"
@@ -38,6 +40,7 @@ const parts = [
   "spells",
   "foes",
   "upgrades",
+  "finds",
   "gear",
   "unhurt",
   "lures",
@@ -88,6 +91,10 @@ const UPGRADES = [
   "thirdCharm",
   "whetstone",
 ]
+/** Each has a picture under its own name. */
+const FINDS = readdirSync(`${root}src/draw/finds`)
+  .map((file) => file.replace(".ts", ""))
+  .filter((name) => name !== "index" && name !== "look")
 const SPELLS = [
   "downToTheWick",
   "encore",
@@ -492,6 +499,23 @@ if (isWanted("upgrades")) {
     await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
   }
   print("What an upgrade brings by itself", rows)
+}
+
+if (isWanted("finds")) {
+  const names = ["none", ...FINDS]
+  const jobs = names.map((find) =>
+    runs(12, { spent: 700, finds: find === "none" ? [] : [find] }),
+  )
+  // All at once, so that no worker waits for the last run of a row.
+  const played = await playAll(jobs.flat())
+  const each = jobs[0].length
+  print(
+    "What a find brings by itself, with 700 gold spent",
+    names.map((find, i) => ({
+      find,
+      ...summary(played.slice(i * each, (i + 1) * each).flat()),
+    })),
+  )
 }
 
 if (isWanted("gear")) {

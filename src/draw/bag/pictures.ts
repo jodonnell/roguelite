@@ -1,4 +1,6 @@
+import { line, ring, wash } from "../glass/brush"
 import { fan, strips } from "../glass/cuts"
+import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { DARK, pane, starOf } from "../finds/look"
@@ -156,4 +158,179 @@ export const bundle: Glass = [
     outer: 2,
   }),
   pane(ellipse(0, -51, 12, 8), "#ffd45a", { light: 1.35, outer: 4 }),
+]
+
+/** Hangs in a room that is worth more until it is down. */
+export const SUN_SIZE = 74
+export const sun: Glass = [
+  pane(starOf(0, 0, 104, 84, 16), ["#ff9a4a", "#ffb45e", "#f4883e"], {
+    isSharp: true,
+    cut: fan(0, 0, 16),
+    light: 1.2,
+    outer: 5,
+    inner: 2.4,
+    painted: { deep: "#b8487c", high: "#ffe89a", round: 18, relief: 0.6 },
+  }),
+  pane(ellipse(0, 0, SUN_SIZE, SUN_SIZE), ["#ffc65a", "#ffd878", "#ffb84c"], {
+    cut: (_, y) => Math.floor((y + SUN_SIZE) / 38),
+    light: 1.5,
+    outer: 5,
+    inner: 3,
+    painted: {
+      deep: "#f07c58",
+      high: "#fffbd0",
+      round: 44,
+      relief: 0.6,
+      // It is a good deal sleepier than at noon.
+      strokes: [
+        line([-36, -8, -24, 0, -12, -8], 4.5, { paint: "#8a3c5c" }),
+        line([12, -8, 24, 0, 36, -8], 4.5, { paint: "#8a3c5c" }),
+        line([-14, 24, 0, 32, 14, 24], 4.5, { paint: "#8a3c5c" }),
+      ],
+    },
+  }),
+]
+
+/** What carries a foe up, behind its back. */
+const MOON_SIZE = 58
+export const moon: Glass = [
+  pane(ellipse(0, 0, MOON_SIZE, MOON_SIZE), ["#dfe4ff", "#f0eed8"], {
+    cut: (x, y) => (x * 0.4 + y > 14 ? 1 : 0),
+    light: 1.3,
+    outer: 4,
+    inner: 2.4,
+    painted: {
+      deep: "#6c78d8",
+      high: "#fffff0",
+      round: 36,
+      strokes: [
+        wash(ring(-26, -24, 9, 7), 5, 0.35),
+        wash(ring(24, 26, 11, 8), 5, 0.35),
+        wash(ring(26, -28, 5, 4), 4, 0.3),
+      ],
+    },
+  }),
+]
+
+const OAK = { deep: "#6c2c48", high: "#ffdf98" }
+/** It turns around its middle as it flies. */
+export const chair: Glass = [
+  ...[
+    [-15, 4, -19, 32],
+    [15, 4, 19, 32],
+  ].map((points) =>
+    pane(limb(points, [4, 3]), "#c87c34", {
+      outer: 3.5,
+      painted: { ...OAK, round: 4 },
+    }),
+  ),
+  pane(
+    limb([-15, 2, -20, -20, -12, -36, 0, -40, 12, -36, 20, -20, 15, 2], [4]),
+    "#d88c3c",
+    { outer: 3.5, painted: { ...OAK, round: 4 } },
+  ),
+  pane(limb([0, 0, 0, -36], [3, 3]), "#e8a04c", {
+    outer: 3,
+    painted: { ...OAK, round: 3 },
+  }),
+  pane([-22, -4, 22, -4, 21, 8, -21, 8], "#b84c80", {
+    outer: 4,
+    painted: { deep: "#54206c", high: "#ffb4cc", round: 6 },
+  }),
+]
+
+const LEATHER = { deep: "#14485c", high: "#c4f8b8" }
+/** Hops to the right, with its mouth so far open. */
+const purseWith = (open: number): Glass => [
+  pane(
+    [-25, 0, 25, 0, 31, 14, 20, 27, -20, 27, -31, 14],
+    ["#349a78", "#46b48c"],
+    {
+      cut: strips(0, 22),
+      outer: 4,
+      inner: 2,
+      painted: {
+        ...LEATHER,
+        round: 14,
+        strokes: [line([-18, 14, 0, 19, 20, 13], 2)],
+      },
+    },
+  ),
+  pane([-23, -2 - open, 25, -2 - open, 25, 4, -23, 4], "#34143c", {
+    light: 0.5,
+    isSharp: true,
+    outer: 2,
+  }),
+  pane(
+    [
+      -22, 3, -16, -5, -10, 3, -4, -5, 2, 3, 8, -5, 14, 3, 20, -5, 26, 3, 26, 6,
+      -22, 6,
+    ],
+    "#fff8dc",
+    { isSharp: true, light: 1.4, outer: 2 },
+  ),
+  pane(
+    [
+      [-26, -2],
+      [-29, -14],
+      [-17, -26],
+      [4, -29],
+      [23, -23],
+      [31, -11],
+      [28, -2],
+    ].flatMap(([x, y]) => [x, y - open]),
+    ["#3fae84", "#349a78"],
+    {
+      cut: strips(0, 26),
+      outer: 4,
+      inner: 2,
+      painted: { ...LEATHER, round: 13 },
+    },
+  ),
+  pane(ellipse(2, -31 - open, 5, 4), "#ffcf4a", { outer: 3 }),
+  ...lampEye(
+    {
+      x: 13,
+      y: -14 - open,
+      size: 7,
+      color: "#ffd84e",
+      high: "#fffbd0",
+      inward: 1,
+      dark: "#143440",
+    },
+    open > 4 ? "wide" : "calm",
+  ),
+]
+export const purse = purseWith(0)
+export const bitingPurse = purseWith(15)
+
+/** Worn on a head, whose top is at 0, 0. */
+export const headCrown: Glass = [
+  pane(
+    [
+      -31, 2, -34, -20, -24, -13, -17, -32, -8, -14, 1, -37, 9, -14, 19, -31,
+      25, -12, 34, -20, 31, 2,
+    ],
+    ["#f4ecd4", "#e4f4ec", "#fff4dc"],
+    {
+      isSharp: true,
+      light: 1.3,
+      cut: strips(0.3, 17),
+      outer: 4,
+      inner: 2,
+      painted: {
+        deep: "#8a84c8",
+        high: "#fffff0",
+        round: 10,
+        // One can hear it crack already.
+        strokes: [line([-9, -12, -4, -7, -8, -2, -3, 3], 2)],
+      },
+    },
+  ),
+  pane([-33, -3, 0, 2, 33, -3, 32, 8, 0, 13, -32, 8], ["#f0b03c", "#ffcc54"], {
+    cut: strips(0, 17),
+    outer: 4,
+    inner: 2,
+    painted: { deep: "#8a3c5c", high: "#fff4a8", round: 6 },
+  }),
 ]
