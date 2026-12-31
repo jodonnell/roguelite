@@ -57,4 +57,14 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The great bell cracked, and % took the credit.",
     "It had asked for change, and got it.",
   ],
+  huffkin: [
+    "Huffkin was out of breath, for good this time.",
+    "The bellows sighed. It was the last sigh in them.",
+    "He had huffed. It had not been enough.",
+  ],
+  treble: [
+    "Dame Treble ended on a high note.",
+    "The fat pipes were spared. The tall one was not.",
+    "Nobody asked for an encore.",
+  ],
 }

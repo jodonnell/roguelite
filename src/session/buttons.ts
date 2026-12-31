@@ -117,7 +117,11 @@ export const createButtons = ({
     tapped.add(button)
     device = "keys"
   })
-  window.addEventListener("keyup", ({ code }) => keysDown.delete(code))
+  window.addEventListener("keyup", ({ code }) => {
+    // A Mac tells of no other key that goes up while Cmd is down.
+    if (code.startsWith("Meta")) keysDown.clear()
+    else keysDown.delete(code)
+  })
   window.addEventListener("blur", () => {
     keysDown.clear()
     tapped.clear()

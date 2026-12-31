@@ -348,6 +348,11 @@ export const fallenWith = (
     farLegTurn: 0.35,
   }
 }
+/** The same fall with another weapon, whose lower side is this far down. */
+export const layDown = (fallen: Change, x: number, thick: number): Change => {
+  const { x: weaponX, y: weaponY, turn } = onGround(x, -thick, 0)
+  return { ...fallen, weaponX, weaponY, weaponTurn: turn }
+}
 const FLUNG_STEPS = 14
 const LYING_STEPS = 44
 const DARK_STEPS = 46
@@ -420,6 +425,8 @@ export type Moves = Readonly<{
   dashing: Change
   /** One after the other. */
   swings: readonly Swing[]
+  /** What a weapon that can also go up does then. */
+  highSwing?: Swing
   plungeWindup: Change
   plunging: Change
   slammed: Change
@@ -552,17 +559,32 @@ export const aim = (
   pose: Object.assign({}, STAND, ...changes),
 })
 
+/** Further and further back, and it trembles, the longer a blow is held back. */
+const heldBack = (windup: Change, charge: number, time: number): Change => {
+  if (charge === 0) return windup
+  const tremble = Math.sin(time * 2.1) * charge
+  return {
+    ...windup,
+    lean: (windup.lean ?? 0) - charge * 0.07,
+    tall: (windup.tall ?? 1) - charge * 0.09,
+    bodyX: (windup.bodyX ?? 0) + tremble * 1.6,
+    weaponTurn: (windup.weaponTurn ?? 0) - charge * 0.35 + tremble * 0.035,
+  }
+}
+
 const swingAim = (
   run: Run,
-  { swings, idle }: Moves,
+  { swings, highSwing, idle }: Moves,
   legs: Change,
   isSteady: boolean,
+  time: number,
 ): Aim<HeroNumber> | null => {
   const { hero, stats } = run
   const phase = swingPhase(hero, stats)
   if (!phase) return null
   const number = hero.swings
-  const swingAt = (at: number) => swings[(number - 1 + at) % swings.length]
+  const swingAt = (at: number) =>
+    (hero.isHigh && highSwing) || swings[(number - 1 + at) % swings.length]
   const { windup, cuts, ease } = swingAt(0)
   const cutting = cutOf(run)
   if (cutting) {
@@ -578,7 +600,13 @@ const swingAim = (
     }
   }
   return phase === "windup"
-    ? aim(`windup ${number}`, stats.windup, creep, windup, legs)
+    ? aim(
+        `windup ${number}`,
+        stats.windup,
+        creep,
+        heldBack(windup, hero.charge / Math.max(1, stats.chargeSteps), time),
+        legs,
+      )
     : aim(`recovery ${number}`, stats.recovery, followThrough, idle(0), legs)
 }
 
@@ -628,7 +656,7 @@ export const aimOf = (
     : isSteady
       ? wideLegs
       : legsOf(ways)
-  const swing = swingAim(run, moves, legs, isSteady)
+  const swing = swingAim(run, moves, legs, isSteady, time)
   if (swing) return swing
   const { fireflies, fireflyRest } = run.stats
   if (fireflies > 0 && hero.spellRest > fireflyRest - CASTING_STEPS) {

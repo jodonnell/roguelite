@@ -83,6 +83,21 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     disc(-34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
     disc(34, -12, 5, 5, gold, { outer: 3, light: 1.3 }),
   ],
+  /** The top of a pair of bellows, with its folds. */
+  huffkin: ([a, b, c, d]) => [
+    {
+      points: [
+        -21, 0, -25, -7, -18, -13, -22, -20, -12, -29, 12, -29, 22, -20, 18,
+        -13, 25, -7, 21, 0,
+      ],
+      colors: [a, b ?? a],
+      outer: 4,
+      light: 1.1,
+      cut: (_, y) => Math.floor(-y / 9),
+    },
+    brim(c ?? a, 27),
+    disc(0, -33, 7, 6, d ?? c ?? a, { outer: 3, light: 1.3 }),
+  ],
   /** A page, folded twice. */
   leaflet: ([a, b, white]) => [
     {
@@ -196,6 +211,32 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
       cut: (x) => Math.floor((x + 28) / 14),
     },
     disc(0, -7, 5, 5, "#6fd3ff", { outer: 3, light: 1.4 }),
+  ],
+  /** Three pipes of an organ, on a band. */
+  treble: ([a, b, c]) => [
+    {
+      points: [-22, -2, -22, -24, -8, -24, -8, -2],
+      colors: [b ?? a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [8, -2, 8, -30, 22, -30, 22, -2],
+      colors: [b ?? a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.1,
+    },
+    {
+      points: [-8, -2, -8, -44, 8, -44, 8, -2],
+      colors: [a],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.25,
+      cut: half,
+    },
+    brim(c ?? a, 25),
   ],
 }
 const hatGlass = Object.fromEntries(

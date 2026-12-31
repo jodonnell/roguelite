@@ -1,4 +1,6 @@
 import type { Text } from "pixi.js"
+import { foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import { hasQuirk } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "./stage"
@@ -13,6 +15,8 @@ const FINISHED = 0.7
 const FADE_STEPS = 24
 
 type Story = Readonly<{ view: Text; step: (run: Run) => void }>
+
+const isBoss = (kind: FoeKind) => !!kind.isBoss
 
 /** Tells the tale of an heir who is a storyteller. */
 export const createStory = (): Story => {
@@ -42,7 +46,7 @@ export const createStory = (): Story => {
         steps = LEAST_STEPS + told.text.length * STEPS_PER_LETTER
         left = steps
       }
-      const isBossHere = rooms[at].foes.some(({ kind }) => kind === "tollcrab")
+      const isBossHere = rooms[at].foes.some(({ kind }) => isBoss(foes[kind]))
       view.visible = left > 0 && !isBossHere
       view.alpha = Math.min(1, left / FADE_STEPS)
     },
