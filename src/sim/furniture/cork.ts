@@ -7,12 +7,12 @@ import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
 export const CORK_WIDTH = 2.6 * CELL
 export const CORK_HEIGHT = 1.1 * CELL
 /** For so long it is under, before it comes up again. */
-const DUNK_STEPS = 13
+const DUNK_STEPS = 10
 /** How far a plunge pushes it down, and how far who stands on it does. */
 const DEEP = 0.95 * CELL
 const GIVES = 0.16 * CELL
 /** It takes along who is no higher over it than this. */
-const TAKES = 4 * CELL
+const TAKES = 6 * CELL
 const LAUNCH = 42
 const POPS = 13
 const BOB = 5

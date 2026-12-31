@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { PLUNGE_SPEED } from "@/src/sim/hero"
+import { heroes, type HeroName } from "@/src/sim/heroes"
 import { play, playUntil } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
 const HEIGHT = 24
+const names = Object.keys(heroes) as HeroName[]
 const bottle = (rows = {}) => roomWith("cork", { 20: "1", ...rows }, HEIGHT)
 const plungeOn = (run: ReturnType<typeof bottle>) => {
   const { left, right, y } = ledgeOf(run)
@@ -43,13 +45,13 @@ describe("the cork in the ink", () => {
     expect(off).toBeLessThan(CELL / 2)
   })
 
-  it("does so for one that bounced off it as well", () => {
+  it.each(names)("does so for %s, whose plunge bounces off it", (name) => {
     const run = bottle()
+    run.stats = { ...heroes[name].stats }
     setOn(run)
-    run.hero.move = "plunge"
-    strikeAt(run)
-    Object.assign(run.hero, { move: "free", vy: -10, isGrounded: false })
-    expect(highest(run)).toBeGreaterThan(11 * CELL)
+    Object.assign(run.hero, { y: run.hero.y - 3 * CELL, isGrounded: false })
+    play(run, { down: true, attack: true }, 1)
+    expect(highest(run, 150)).toBeGreaterThan(11 * CELL)
   })
 
   it("leaves alone who isn't over it when it comes up", () => {
