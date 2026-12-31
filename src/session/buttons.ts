@@ -106,6 +106,8 @@ type ButtonReader = Readonly<{
 
 /** A blow that is asked for a little too soon still goes to where the mouse was. */
 const AIM_STEPS = 12
+/** For so long after it was moved, or struck with, the mouse still points at something. */
+const POINTING_STEPS = 30
 
 /** More than this at once is no mashing, but a page that hung. */
 const MOST_WAITING = 12
@@ -178,6 +180,8 @@ export const createButtons = ({
   let mouseAt = { x: 0, y: 0 }
   /** For so many more steps, what is struck goes to the side of the mouse. */
   let aiming = 0
+  /** For so many more steps, that is so for somebody who walks as well. */
+  let pointing = 0
   /** From a click that was heard as a key to be set, until it is let go of. */
   let isClickSpent = false
 
@@ -264,6 +268,7 @@ export const createButtons = ({
   })
   window.addEventListener("mousemove", ({ clientX, clientY }) => {
     mouseAt = { x: clientX, y: clientY }
+    pointing = POINTING_STEPS
   })
   window.addEventListener("contextmenu", (event) => event.preventDefault())
   window.addEventListener("keyup", ({ code }) => {
@@ -330,11 +335,20 @@ export const createButtons = ({
       const held = new Set<Button>([...clicked, ...pad.ways])
       clicked.clear()
       aiming = isOnPage ? 0 : Math.max(0, aiming - 1)
+      pointing = Math.max(0, pointing - 1)
+      let isClicked = false
       for (const code of [...keysDown, ...pad.pressed]) {
         const button = buttonOf(code, isOnPage)
         if (!button || stale.has(code)) continue
         held.add(button)
-        if (code.startsWith("Mouse")) aiming = AIM_STEPS
+        if (code.startsWith("Mouse")) isClicked = true
+      }
+      // Whoever walks past a mouse that only lies there strikes where they walk.
+      const isWalking = held.has("left") || held.has("right")
+      if (isClicked && isWalking && pointing === 0) aiming = 0
+      else if (isClicked) {
+        aiming = AIM_STEPS
+        pointing = POINTING_STEPS
       }
       for (const button of held) {
         if (button !== "plunge") buttons[button] = true
