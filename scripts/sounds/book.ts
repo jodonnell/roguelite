@@ -285,6 +285,15 @@ export const readBook = (): Book => ({
         const [piece, what] = split(told)
         return entry(told, { type: "furniture", piece, what, id: 0 })
       }),
+    // What the way home tells is in the rules of going home.
+    ...["takes", "rings", "lets", "drops", "hoists"].map((what) =>
+      entry(`washBasket ${what}`, {
+        type: "furniture",
+        piece: "washBasket",
+        what,
+        id: 0,
+      }),
+    ),
     ...["dinnerGong", "flatIron", "toyRam"].map((piece) =>
       entry(`${piece} warns`, {
         type: "furniture",

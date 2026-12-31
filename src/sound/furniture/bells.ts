@@ -103,7 +103,7 @@ export const bells: Sounds = {
     ring("D6", 0.5, 0.004)(softer(later(synth, 0.09), 0.5))
   },
   "washBasket lets"(synth) {
-    creak(synth, { from: 240, to: 170, length: 0.22, loud: 0.26 })
+    creak(synth, { from: 240, to: 170, length: 0.22, loud: 0.5 })
   },
   /** The rope runs out, and it bumps on the floor. */
   "washBasket drops"(synth) {
