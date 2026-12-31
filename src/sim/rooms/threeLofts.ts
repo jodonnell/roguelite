@@ -3,6 +3,7 @@ import type { RoomTemplate } from "./template"
 /** Long lofts, one over the other, to run along and to drop from. */
 export const threeLofts: RoomTemplate = {
   kind: "hall",
+  furniture: { 1: "toyRam" },
   picture: `
 ######################TTTT######
 #..............................#
@@ -13,7 +14,7 @@ export const threeLofts: RoomTemplate = {
 #.....o.......c................#
 #...-------------------........#
 #..............................#
-#................w.......s.....#
+#................w...1...s.....#
 #........-------------------...#
 #..............................#
 #......s.......................#

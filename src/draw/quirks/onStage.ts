@@ -3,7 +3,7 @@ import { CELL, cellAt, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import { MOST_APPLAUSE } from "@/src/sim/quirks/onStage"
 import { disc } from "../foes/pieces"
 import type { Glass, Shape } from "../glass/paintPart"
-import { createPart, type Part } from "../glass/part"
+import { createPart, type Part, preloadGlass } from "../glass/part"
 import { STAGE_WIDTH } from "../stage"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { QuirkLook } from "./look"
@@ -204,6 +204,7 @@ const seat = (glass: Glass, i: number): Person => {
 }
 
 export const onStage: QuirkLook = ({ shout }) => {
+  preloadGlass(TULIPS)
   const people = PEOPLE.map(seat)
   const curtain = new Container({
     children: Array.from({ length: STAGE_WIDTH / LOOP }, (_, i) => {

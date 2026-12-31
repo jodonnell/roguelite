@@ -1,9 +1,4 @@
-import {
-  castleSeed,
-  moodOf,
-  planOf,
-  roomsAround,
-} from "@/src/draw/glass/castle"
+import { castleSeed, moodOf, planOf } from "@/src/draw/glass/castle"
 import { keyOf } from "@/src/draw/glass/painters"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
@@ -30,11 +25,13 @@ test("a room is painted ahead just as it is when the hero is in it", () => {
 })
 
 test("what is behind the doors of a room has another window", () => {
-  const run = createRun(8)
-  const windowOf = (room: number) => planOf(run, castleSeed(run), room).window
-  const [here, ...behind] = roomsAround(run, 1)
-  expect(behind.length).toBeGreaterThan(0)
-  for (const room of behind) expect(windowOf(room)).not.toBe(windowOf(here))
+  for (let seed = 1; seed <= 20; seed += 1) {
+    const run = createRun(seed)
+    const windowOf = (room: number) => planOf(run, castleSeed(run), room).window
+    run.castle.rooms.forEach(({ exits }, room) => {
+      for (const { to } of exits) expect(windowOf(to)).not.toBe(windowOf(room))
+    })
+  }
 })
 
 test("a cell that comes and goes doesn't change what is painted", () => {

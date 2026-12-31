@@ -12,7 +12,7 @@ export const leaflet: FoeKind = {
   touch: 7,
   gold: 3,
   // Loose pages come in heaps.
-  goesWith: ["leaflet", "biter"],
+  goesWith: ["leaflet", "biter", "fortywink"],
   act: leapAtHero({
     noticesWithin: 900,
     idleSteps: 24,

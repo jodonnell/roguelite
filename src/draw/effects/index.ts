@@ -2,6 +2,7 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { anticShows } from "./antics"
 import { falls } from "./falls"
+import { fights } from "./fights"
 import { finds } from "./finds"
 import { foes } from "./foes"
 import { folk } from "./folk"
@@ -22,6 +23,7 @@ const nothing = () => {}
 const shows: Shows = {
   ...anticShows,
   ...falls,
+  ...fights,
   ...finds,
   ...foes,
   ...folk,
@@ -45,6 +47,8 @@ const shows: Shows = {
   tooDear: nothing,
   // A banner says it, and rings show where.
   waveComes: nothing,
+  // The spikes show it themselves.
+  spikesFold: nothing,
 }
 
 export const showEvent = (event: GameEvent, tools: Tools, run: Run) => {

@@ -1,3 +1,4 @@
+import type { Bonk } from "@/src/sim/foes/tollcrabMind"
 import { mustBeSeen } from "../sparks/place"
 import {
   DOWN,
@@ -13,7 +14,19 @@ import {
 import type { Shows } from "./show"
 
 const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
+const OIL = ["#5ae0ff", "#c08aff", "#8affc0", "#ffb0f0"]
+const PLANKS = ["#e09a50", "#c8803e", "#ffd9a0"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
+
+/** What is said when the Tollcrab comes to grief by its own doing. */
+const SAYS: Readonly<Record<Bonk, string>> = {
+  bell: "clonk!",
+  clapper: "BONG!",
+  house: "home again!",
+  robbed: "hey!",
+  shard: "whoops!",
+  wall: "stuck!",
+}
 
 /** What foes do, and what becomes of what they throw. */
 export const foes = {
@@ -37,6 +50,44 @@ export const foes = {
       headStart: 2,
     })
     shakeBy(7)
+  },
+  verdict(event, { burst, dust, say, shakeBy }, run) {
+    const { x, y } = event
+    dust(event, { count: 12, speed: 9, size: 32 })
+    burst(event, { count: 9, colors: PLANKS, vy: -12, speed: 8, size: 26 })
+    say(
+      "guilty!",
+      { x, y: y - 150 },
+      { color: "#ffe08a", busy: mustBeSeen(run) },
+    )
+    shakeBy(12)
+  },
+  bonk(event, { burst, ring, dust, shakeBy }) {
+    ring(event, 110, STONE)
+    dust(event, { count: 8, speed: 8, size: 28 })
+    burst(event, { count: 7, colors: STONE, vy: -4, speed: 9, size: 24 })
+    shakeBy(12)
+  },
+  oiled(event, { burst, ring, glow }) {
+    ring(event, 120, OIL)
+    glow(event, 150, "#c08aff")
+    burst(event, { count: 12, colors: OIL, vy: -4, speed: 8, size: 20 })
+  },
+  slip(event, { burst, dust, say, shakeBy }, run) {
+    const { x, y } = event
+    burst(event, { count: 10, colors: OIL, vy: -7, speed: 9, size: 20 })
+    dust(event, { count: 6, speed: 6 })
+    say(
+      "whoops!",
+      { x, y: y - 130 },
+      { color: "#aef8ea", busy: mustBeSeen(run) },
+    )
+    shakeBy(6)
+  },
+  peep(event, { ring, glow }) {
+    // The wider awake it is, the more there is to see of it.
+    ring(event, 40 + event.value * 14, [WHITE, "#bfe8ff"])
+    glow(event, 60 + event.value * 22, "#bfe8ff")
   },
   moth(event, { burst, say, shakeBy }) {
     const { x, y } = event
@@ -90,6 +141,27 @@ export const foes = {
       { color: WHITE, size: 0.8, busy: mustBeSeen(run) },
     )
     shakeBy(24)
+  },
+  floored(event, { burst, ring, glow, say, shakeBy }, run) {
+    const { x, y, how } = event
+    ring(event, 220, DOWN, 20)
+    glow(event, 260, "#fff0d0", 14)
+    burst(event, {
+      count: 18,
+      colors: DOWN,
+      vy: -4,
+      speed: 13,
+      size: 32,
+      gravity: 0.08,
+      life: 60,
+    })
+    const word = { tangled: "flump!", stuffed: "gulp!" }
+    const said = how === "snapped" || how === "batted" ? "" : word[how]
+    if (said) {
+      const busy = mustBeSeen(run)
+      say(said, { x, y: y - 170 }, { color: WHITE, busy })
+    }
+    shakeBy(16)
   },
   hiccup(event, { say }) {
     const { x, y } = event
@@ -197,6 +269,23 @@ export const foes = {
     })
     say("bonk!", { x, y: y - 90 }, { color: "#ffe08a", size: 0.9 })
     shakeBy(24)
+  },
+  grief(event, { burst, ring, glow, say, shakeBy }, run) {
+    const { x, y, what } = event
+    ring(event, 240, GOLD)
+    glow(event, 240, GOLD[0])
+    burst(event, {
+      count: 18,
+      colors: [...GOLD, WHITE],
+      vy: -8,
+      speed: 14,
+      size: 34,
+      inFront: 6,
+    })
+    const words = SAYS[what]
+    const at = { x, y: y - 130 }
+    say(words, at, { color: "#ffe08a", size: 1, busy: mustBeSeen(run) })
+    shakeBy(what === "robbed" ? 6 : 24)
   },
   chime(event, { ring }) {
     ring(event, 90, GOLD)
