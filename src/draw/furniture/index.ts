@@ -4,11 +4,13 @@ import { chandelier } from "./chandelier"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { jelly } from "./jelly"
+import { knightHand } from "./knightHand"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
 import { twinBells } from "./twinBells"
+import { visor } from "./visor"
 import { whaleTail } from "./whaleTail"
 
 /** How each piece of furniture looks. */
@@ -17,11 +19,13 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   chandelier,
   drawer,
   jelly,
+  knightHand,
   pennyJam,
   popUp,
   readingPile,
   sand,
   stuckDrawer,
   twinBells,
+  visor,
   whaleTail,
 }
