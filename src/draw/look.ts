@@ -21,6 +21,8 @@ export type HeroFigure = Readonly<{
   view: Container
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
+  /** Puts a light edge around it, from 0 to 1, so that it is found in a heap. */
+  rim: (much: number) => void
   /** Where these are in the picture that was drawn last. */
   spots: () => Spots
 }>
