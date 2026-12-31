@@ -79,7 +79,7 @@ export const createFindsRow = (): FindsRow => {
       }
       for (const event of run.events) {
         if (event.type !== "find") continue
-        items.find(({ name }) => name === event.find)?.hop.kick(4)
+        items.find(({ name }) => name === event.find)?.hop.kick(6)
       }
       // They are held up only once the cards are gone.
       for (const item of items) {

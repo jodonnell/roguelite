@@ -5,7 +5,7 @@ import { DARK, type FindLook, pane } from "./look"
 /** Do not pat it. */
 export const purseWithTeeth: FindLook = {
   colors: ["#ffd24a", "#fff6c8", "#5ac88a"],
-  pops: 22,
+  isBlow: true,
   emblem: [
     pane(
       [-58, 6, 58, 6, 74, 44, 48, 82, -48, 82, -74, 44],
