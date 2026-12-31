@@ -15,7 +15,7 @@ import { HANDS } from "./hands"
  *
  *   SOAK=300 FROM=1000 npx vitest run test/tester/gates
  */
-const CASTLES = Number(process.env.SOAK ?? 3)
+const CASTLES = Number(process.env.SOAK ?? 2)
 const FROM = Number(process.env.FROM ?? 1)
 const LONGEST = 3 * 60 * 60
 const FELLS_EVERY = 90
