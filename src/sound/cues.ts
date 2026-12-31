@@ -7,6 +7,7 @@ import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { isRefused } from "@/src/sim/refusal"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -44,6 +45,8 @@ export type Cue = Readonly<
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
     | { type: "plunge" }
+    /** The hero wants to go down through a floor that is solid, and jumps. */
+    | { type: "noWayDown" }
     /** `streak` is how many hits went before it, if the weapon counts them. */
     | (Armed & {
         type: "foeHit"
@@ -393,6 +396,7 @@ const createRunListener = () => {
         continue
       }
       cues.push(ofEvent(event, run, before))
+      if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
