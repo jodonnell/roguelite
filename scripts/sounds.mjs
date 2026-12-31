@@ -7,6 +7,8 @@
  *   npm run sounds pages knacks      a page and a sound file for each of these groups
  *   npm run sounds warnings          also tells which warnings are the most alike
  *   npm run sounds crowd             twenty at once, over the music
+ *   npm run sounds tales             a minute each of the music with the hunter, and coming home
+ *   npm run sounds tales hunted      only this one of them
  *
  * They land in node_modules/.cache/sounds, or in the folder that OUT names.
  */
@@ -54,6 +56,20 @@ const encode = (data, file) =>
     `-v error -y -f s16le -ar 44100 -ac 1 -i - -b:a 56k ${file}`.split(" "),
     { input: Buffer.concat(data.map((one) => Buffer.from(one, "base64"))) },
   )
+
+/** Writes what the left and the right ear hear, as an mp3 file in stereo. */
+const encodeBoth = ([left, right], file) => {
+  const sides = [left, right].map((one) => Buffer.from(one, "base64"))
+  const both = Buffer.alloc(sides[0].length * 2)
+  for (let i = 0; i < sides[0].length; i += 2) {
+    sides.forEach((side, nth) => side.copy(both, (i + nth) * 2, i, i + 2))
+  }
+  execFileSync(
+    "ffmpeg",
+    `-v error -y -f s16le -ar 44100 -ac 2 -i - -b:a 128k ${file}`.split(" "),
+    { input: both },
+  )
+}
 
 const makePage = async (page, group) => {
   const { data, starts, seconds } = await page.evaluate(
@@ -135,6 +151,25 @@ try {
     tell(heard)
     await writeFile(`${out}/${group}.json`, JSON.stringify(heard))
     if (group === "warnings") tellAlike(heard)
+  }
+  if (words.includes("tales")) {
+    // With ONLY=hunter or ONLY=others, only their strings are heard.
+    const only = process.env.ONLY
+    const all = await page.evaluate(() => globalThis.sounds.tales())
+    const named = all.filter((name) => words.includes(name))
+    const names = named.length > 0 ? named : all
+    const makeAll = async (one) => {
+      for (let name = names.shift(); name; name = names.shift()) {
+        const both = await one.evaluate(
+          (tale) => globalThis.sounds.renderTale(...tale),
+          [name, only],
+        )
+        const file = `${out}/${name}${only ? `-${only}` : ""}.mp3`
+        encodeBoth(both, file)
+        console.log(file)
+      }
+    }
+    await Promise.all(pages.map(makeAll))
   }
   if (words.includes("crowd") || words.length === 0) {
     console.log("\n== many at once")
