@@ -1,29 +1,39 @@
 import type { TrinketLook } from "./look"
-import { disc } from "../foes/pieces"
+import { oval } from "../things/shapes"
+
+const WOOD = { deep: "#48183c", high: "#ffc88a", round: 7 }
 
 /** A stamp for books that are overdue, with green ink on it. */
 export const stamp: TrinketLook = {
   glass: [
     {
       points: [-7, -10, 7, -10, 9, 8, -9, 8],
-      colors: ["#a8642e"],
+      colors: ["#a86234"],
       isSharp: true,
       outer: 4,
+      painted: WOOD,
     },
-    disc(0, -19, 13, 11, "#d88a44", { light: 1.2, outer: 4.5 }),
     {
-      points: [-26, 6, 26, 6, 28, 15, -28, 15],
-      colors: ["#c87a3a"],
+      points: oval(0, -19, 13, 11),
+      colors: ["#c87c40"],
+      light: 1.15,
+      outer: 4.5,
+      painted: { ...WOOD, round: 11 },
+    },
+    {
+      points: [-26, 5, 26, 5, 28, 15, -28, 15],
+      colors: ["#b86e38"],
       isSharp: true,
       outer: 4.5,
+      painted: WOOD,
     },
     {
       points: [-25, 15, 25, 15, 23, 26, -23, 26],
-      colors: ["#6af07a", "#a4ffa0"],
+      colors: ["#5ae070"],
       isSharp: true,
-      light: 1.7,
+      light: 1.5,
       outer: 4,
-      cut: (x) => (x < 0 ? 0 : 1),
+      painted: { deep: "#1c8a7a", high: "#f0ffb0", round: 6 },
     },
   ],
   colors: ["#6af07a", "#c8ffb8", "#3ac05a"],
