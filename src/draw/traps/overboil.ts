@@ -240,8 +240,9 @@ export const overboil: TrapLook = {
           box.bottom - deep,
           110,
         )
-        const part = isComing ? 0.35 : warned * 0.7
-        drawDanger(back, panes, clamp01(part), [
+        const part = isComing ? 0.5 : warned * 0.7
+        // The soup itself warns once it rises, and all that is left is the line.
+        drawDanger(back, isComing ? [] : panes, clamp01(part), [
           box.left,
           box.top,
           box.right,
