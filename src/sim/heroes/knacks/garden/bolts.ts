@@ -53,8 +53,8 @@ type Kind = (typeof LOOKS)["small"]
  * What a light takes just as it is lit, and as it goes out, as a part of its damage.
  * So it pays to go near, or to have a flower there that lights it anew.
  */
-const BRIGHT = 1.35
-const FAINT = 0.35
+const BRIGHT = 1.6
+const FAINT = 0.25
 
 const PUSH = 1.5
 /** A small one is felt less than a blow, as there are many. */
