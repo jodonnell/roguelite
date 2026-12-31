@@ -1,3 +1,5 @@
+import type { Direction } from "@/src/sim/body"
+
 /** What quirks do that is to be seen or heard. See `events.ts`. */
 export type QuirkEvent = Readonly<
   /** From 0 to 1, for a foe that fell. And a boo for a hit. */
@@ -12,4 +14,7 @@ export type QuirkEvent = Readonly<
   | { type: "douse" }
   /** A cloud strikes a foe, from where it is. */
   | { type: "bolt"; fromX: number; fromY: number }
+  /** A nose tickles, and later more. Then it is too late. */
+  | { type: "tickle"; level: number }
+  | { type: "sneeze"; direction: Direction }
 >

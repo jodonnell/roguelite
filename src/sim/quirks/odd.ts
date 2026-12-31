@@ -21,6 +21,7 @@ export type Odd = {
   goose?: Goose
   shadowBlows?: ShadowBlow[]
   cloud?: Cloud
+  sneezeIn?: number
 }
 
 export const createOdd = (): Odd => ({

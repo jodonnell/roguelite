@@ -3,6 +3,7 @@ import { goose } from "./goose"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
 import { lateShadow } from "./lateShadow"
+import { mightySneeze } from "./mightySneeze"
 import { mothFriend } from "./mothFriend"
 import { onStage } from "./onStage"
 import { ownCloud } from "./ownCloud"
@@ -18,6 +19,7 @@ export const quirks = {
   hiccups,
   holeInPocket,
   lateShadow,
+  mightySneeze,
   mothFriend,
   onStage,
   ownCloud,
