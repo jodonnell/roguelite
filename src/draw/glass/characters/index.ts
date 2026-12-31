@@ -4,6 +4,7 @@ import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { goldenNook } from "./goldenNook"
 import { guardedHoard } from "./guardedHoard"
+import { jarPantry } from "./jarPantry"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -11,4 +12,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   fineDesk,
   goldenNook,
   guardedHoard,
+  jarPantry,
 }

@@ -42,3 +42,25 @@ export const beam = (
     unlit: 0.72,
     lead: 5,
   })
+
+/** A shelf that one stands on, held up by brackets on the wall. */
+export const shelf = (
+  cut: Cutter,
+  from: number,
+  to: number,
+  y: number,
+  wood: Timber,
+) => {
+  for (const [x, way] of [
+    [from + 0.5, 1],
+    [to - 0.5, -1],
+  ]) {
+    cut(cells([x, y + 0.3, x + way * 0.85, y + 0.3, x, y + 1.15]), {
+      colors: wood.colors,
+      light: 0.34,
+      unlit: 0.72,
+      lead: 5,
+    })
+  }
+  board(cut, [from, y, to - from, 0.36], { light: 0.5, ...wood })
+}
