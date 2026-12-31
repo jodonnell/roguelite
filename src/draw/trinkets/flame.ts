@@ -1,5 +1,5 @@
 import { Container } from "pixi.js"
-import { FIRE_REACH, FIRE_STEPS } from "@/src/sim/trinkets/flame"
+import { FIRE_REACH, FIRE_STEPS, groundOfFire } from "@/src/sim/trinkets/flame"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -78,12 +78,13 @@ export const flame: TrinketLook = {
       })
       return {
         view: new Container({ children: tongues }),
-        draw(_, age) {
+        draw(fire, age, grid) {
           const big = comeAndGo(age, FIRE_STEPS, 9, 40)
           tongues.forEach((one, i) => {
             const flicker =
               Math.sin(age * 0.33 + i * 2.4) * 0.14 +
               Math.sin(age * 0.19 + i) * 0.08
+            one.y = groundOfFire(grid, fire, fire.x + one.x) - fire.y
             // It spreads from its middle.
             const late = Math.min(1, Math.max(0, age / 5 - (5 - i) * 0.4))
             one.scale.set(

@@ -1,6 +1,8 @@
-import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import { type Body, type Box, boxOf, overlaps } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { bounce, isPlunging } from "@/src/sim/hero"
+import type { Grid } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -13,6 +15,13 @@ const FIRE_HEIGHT = 74
 export const FIRE_STEPS = 210
 const BURNS_EVERY = 21
 const BURN = 3
+
+/** How high the floor is under a part of the fire: it follows slopes. */
+export const groundOfFire = (
+  grid: Grid,
+  fire: Readonly<{ x: number; y: number }>,
+  x: number,
+): number => walkTo(grid, fire, x) ?? fire.y
 
 /** Burns a foe that goes on with what it does: fire doesn't stop anybody. */
 const burn = (run: Run, foe: Foe) => {
@@ -51,19 +60,23 @@ export const flame: Trinket = {
     steps: FIRE_STEPS,
     step(run, _, { x, y, age }) {
       const { hero, stats, events } = run
-      const fire: Box = {
-        left: x - FIRE_REACH,
-        right: x + FIRE_REACH,
-        top: y - FIRE_HEIGHT,
-        bottom: y + 4,
+      const { grid, foes } = run.rooms[run.at]
+      const isIn = (body: Body) => {
+        const far = Math.max(-FIRE_REACH, Math.min(FIRE_REACH, body.x - x))
+        const ground = groundOfFire(grid, { x, y }, x + far)
+        const fire: Box = {
+          left: x - FIRE_REACH,
+          right: x + FIRE_REACH,
+          top: ground - FIRE_HEIGHT,
+          bottom: ground + 4,
+        }
+        return overlaps(fire, boxOf(body))
       }
-      if (isPlunging(hero) && overlaps(fire, boxOf(hero))) {
+      if (isPlunging(hero) && isIn(hero)) {
         bounce(hero, stats, events)
       }
       if (age % BURNS_EVERY !== 0) return true
-      for (const foe of run.rooms[run.at].foes) {
-        if (overlaps(fire, boxOf(foe))) burn(run, foe)
-      }
+      for (const foe of foes) if (isIn(foe)) burn(run, foe)
       return true
     },
   },

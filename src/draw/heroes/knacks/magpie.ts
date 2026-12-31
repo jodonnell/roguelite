@@ -576,7 +576,7 @@ const create = (sparks: Sparks): KnackView => {
     }
   }
 
-  const drawLying = (state: MagpieKnack, alpha: number) => {
+  const drawLying = (run: Run, state: MagpieKnack, alpha: number) => {
     for (const [one, { view }] of lyingViews) {
       if (state.lying.includes(one)) continue
       view.destroy({ children: true })
@@ -591,7 +591,7 @@ const create = (sparks: Sparks): KnackView => {
         lying.addChild(view.view)
       }
       view.view.position.set(one.x, one.y)
-      view.draw(one, one.age + alpha)
+      view.draw(one, one.age + alpha, run.rooms[run.at].grid)
     }
   }
 
@@ -651,7 +651,7 @@ const create = (sparks: Sparks): KnackView => {
       tail.view.visible = run.ending !== "fallen"
       gauge.draw(state)
       drawThrown(state, alpha)
-      drawLying(state, alpha)
+      drawLying(run, state, alpha)
       drawFoes(run, state, given)
       takenView.show(taken?.name)
       if (taken) {

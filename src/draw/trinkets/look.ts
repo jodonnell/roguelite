@@ -1,11 +1,12 @@
 import type { Container } from "pixi.js"
+import type { Grid } from "@/src/sim/grid"
 import type { Lying } from "@/src/sim/trinkets/trinket"
 import type { Glass } from "../glass/paintPart"
 
 /** One that lies somewhere, for as long as it is there. Its 0, 0 is where it lies. */
 export type LyingView = Readonly<{
   view: Container
-  draw: (one: Lying, age: number) => void
+  draw: (one: Lying, age: number, grid: Grid) => void
 }>
 
 /** How a trinket looks in the hand, in the air and where it comes down. */

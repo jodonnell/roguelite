@@ -6,6 +6,8 @@ import type { MagpieKnack } from "@/src/sim/heroes/knacks/magpie"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import type { Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { FIRE_REACH } from "@/src/sim/trinkets/flame"
 import type { TrinketName } from "@/src/sim/trinkets"
 import { play, playUntil, runIn } from "../play"
 
@@ -101,11 +103,37 @@ describe("on a slope", () => {
   })
 })
 
+/** A foe that does nothing. */
+const standing = (x: number, y: number) =>
+  Object.assign(createFoe("candleback", 1, x, y), {
+    isGrounded: true,
+    mood: "rest",
+    moodSteps: -10_000,
+  })
+
 const holding = (run: Run, trinket: TrinketName): MagpieKnack => {
   const knack = run.hero.knack as MagpieKnack
   knack.collar.push({ trinket, thrown: 0 })
   return knack
 }
+
+it("fire burns along the slope, as far up as down", () => {
+  const run = onHill("magpie")
+  run.hero.safeSteps = 10_000
+  const knack = holding(run, "flame")
+  press(run)
+  playUntil(run, () => knack.lying.length > 0, {}, 200)
+  const [fire] = knack.lying
+  const aside = FIRE_REACH - 20
+  for (const way of [-1, 1]) {
+    const foe = standing(fire.x + way * aside, fire.y - way * aside)
+    run.rooms[run.at].foes = [foe]
+    const { health } = foe
+    play(run, {}, 40)
+    expect(isOnGround(run, foe)).toBe(true)
+    expect(foe.health).toBeLessThan(health)
+  }
+})
 
 it("the magpie throws as far in a large room as in a small one", () => {
   const run = onHill("magpie")
@@ -118,10 +146,7 @@ it("the magpie throws as far in a large room as in a small one", () => {
 
 it("the magpie's moon draws a foe up a slope", () => {
   const run = onHill("magpie")
-  const from = runIn("#.@...c......#\n##############\n##############")
-  const foe = { ...from.rooms[from.at].foes[0] }
-  Object.assign(foe, { x: 49.2 * CELL, y: 16.8 * CELL, isGrounded: true })
-  Object.assign(foe, { mood: "rest", moodSteps: -10_000 })
+  const foe = standing(49.2 * CELL, 16.8 * CELL)
   run.rooms[run.at].foes = [foe]
   run.hero.safeSteps = 10_000
   const knack = run.hero.knack as MagpieKnack
