@@ -4,7 +4,7 @@ import { homeNear, wayHomeIn } from "@/src/sim/homeward"
 import type { Run } from "@/src/sim/state"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
-import { PALE, say } from "./pages/text"
+import { say } from "./pages/text"
 import { turns } from "./turns"
 
 /*
@@ -13,7 +13,7 @@ import { turns } from "./turns"
  */
 
 /** From the foot of the basket up to the words, which are over its knot. */
-const OVER = 318
+const OVER = 326
 const HIGHEST = 74
 const TEACHES = "What comes home is kept. Who falls loses it all."
 const STAYS = "Stay in it until the fourth ring. A hit would end it."
@@ -23,8 +23,8 @@ const offerOf = ({ gold }: Run) =>
   gold > 0 ? `Go home with ${gold} gold` : "Go home"
 
 export const createHomewardWords = (hands: Hands) => {
-  const hint = createHints(0, 0, 27)
-  const more = say("", 0, 44, { size: 24, color: PALE })
+  const hint = createHints(0, 0, 32)
+  const more = say("", 0, 48, { size: 29 })
   const view = new Container({ children: [hint.view, more], alpha: 0 })
   /** Whether nobody of the family has ever come home so. */
   let isNew = true

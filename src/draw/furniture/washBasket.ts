@@ -25,11 +25,9 @@ const HALF = BASKET.width / 2 - 7
 const RIM = 58
 const KNOT = 232
 
-/** Woven: each row of it is laid half a cane further than the last. */
-const weave = (x: number, y: number) => {
-  const row = Math.floor((y + 300) / 15)
-  return row * 11 + Math.floor((x + 300 + (row % 2) * 13) / 26)
-}
+/** Woven of canes that cross each other. */
+const weave = (x: number, y: number) =>
+  Math.floor((x + y + 600) / 24) * 53 + Math.floor((x - y + 600) / 24)
 const front: Glass = [
   {
     points: [-HALF, -RIM, HALF, -RIM, HALF - 14, -4, -HALF + 14, -4],
@@ -184,17 +182,43 @@ const sockOf = (light: number, colors: readonly string[]): Glass => [
 ]
 const cold = sockOf(0.62, ["#8c9cc8", "#7488b8"])
 const warm = sockOf(1.25, ["#fff4c4", "#ffdc84"])
-/** The hole in the roof through which it comes, with the light of home in it. */
-const hatch: Glass = [
+/** The chute under the roof, out of which it comes. Its upper edge is at 0. */
+const chute: Glass = [
   {
-    points: [-HALF - 34, 0, -HALF - 14, 20, HALF + 14, 20, HALF + 34, 0],
-    colors: ["#fff0c4", "#ffe4a0", "#fff8dc"],
+    points: [-70, -4, 70, -4, 104, 66, -104, 66],
+    colors: ["#8a5a4c", "#9c6a54", "#7c4e48"],
     isSharp: true,
-    light: 1.2,
+    light: 0.8,
+    outer: 6,
+    inner: 2.4,
+    cut: (x, y) => Math.floor((x / (1 + y / 140) + 200) / 27),
+    painted: {
+      ...PLINTH,
+      high: "#ffd8a0",
+      round: 10,
+      strokes: [wash([-70, 8, 70, 8], 16, 0.5)],
+    },
+  },
+  {
+    points: limb([-110, 66, 0, 70, 110, 66], [7]),
+    colors: ["#d89c58", "#c88a4c"],
+    light: 1,
     outer: 5,
     inner: 2,
-    cut: fan(0, -70, 16),
-    painted: { deep: "#c88a5c", high: "#fffdf0", round: 8 },
+    cut: (x) => Math.floor((x + 200) / 34),
+    painted: { ...GILT, deep: "#7a4040" },
+  },
+]
+/** The light of home that comes down through it. */
+const within: Glass = [
+  {
+    points: ellipse(0, 70, 96, 13, 26),
+    colors: ["#fff0c4", "#ffe4a0", "#fff8dc"],
+    light: 1.25,
+    outer: 0,
+    inner: 1.6,
+    cut: fan(0, 70, 14),
+    painted: { deep: "#d89a64", high: "#fffdf0", round: 8 },
   },
 ]
 
@@ -211,13 +235,20 @@ const wayOf = ({ homeward: { ride }, ending }: Run) =>
   ending === "home" ? 1 : ride ? ride.steps / RIDE_STEPS : 0
 
 export const washBasket: FurnitureLook = {
-  glasses: [front, back, ropes, bell, cold, warm, hatch],
+  glasses: [front, back, ropes, bell, cold, warm, chute, within],
   create(piece, run) {
     const top = ceilingAbove(run.rooms[run.at].grid, piece.x, piece.y - 90)
     const rope = new Graphics()
-    const hole = createPart(hatch).view
-    const glow = createHalo(hatch, 60)
-    glow.blendMode = "add"
+    const light = createPart(within).view
+    const halo = createHalo(within, 90)
+    halo.blendMode = "add"
+    // A halo has a place of its own around its glass.
+    const glow = new Container({ children: [halo] })
+    const shaft = new Graphics()
+    shaft.blendMode = "add"
+    // From across the room it is the washing that shines.
+    const shine = createHalo(washing, 70)
+    shine.blendMode = "add"
     const ringer = createPart(bell).view
     const socks = PEGS.map(({ way, part }) => {
       const both = [cold, warm].map((one) => createPart(one).view)
@@ -227,6 +258,7 @@ export const washBasket: FurnitureLook = {
     })
     const hung = new Container({
       children: [
+        shine,
         createPart(back).view,
         createPart(ropes).view,
         ringer,
@@ -235,16 +267,16 @@ export const washBasket: FurnitureLook = {
     })
     const near = new Container({ children: [createPart(front).view] })
     ringer.position.set(0, -KNOT + 8)
-    hole.position.set(piece.x, top)
-    glow.position.set(piece.x, top)
+    const mouth = createPart(chute).view
+    for (const one of [light, glow, mouth]) one.position.set(piece.x, top)
     const dip = createSpring(0, { stiffness: 0.09, damping: 0.86 })
     const sway = createSpring(0, { stiffness: 0.012, damping: 0.97 })
     let rings = 0
     let swing = 0
     let isIn = false
     return {
-      view: new Container({ children: [glow, hole, rope, hung] }),
-      front: near,
+      view: new Container({ children: [shaft, glow, light, rope, hung] }),
+      front: new Container({ children: [near, mouth] }),
       told({ what }) {
         if (what === "takes") {
           rings = 0
@@ -289,7 +321,20 @@ export const washBasket: FurnitureLook = {
           lit.alpha = i < rings ? 1 : 0
           sock.rotation = Math.sin(time / 41 + i * 1.7) * 0.07 - turn
         })
-        glow.alpha = 0.35 + wayOf(now) * 0.65
+        const along = wayOf(now)
+        glow.alpha = 0.35 + along * 0.65
+        shine.alpha = 0.3 + 0.08 * Math.sin(time / 38) + along * 0.3
+        // The light comes down further with each ring.
+        shaft.clear()
+        const foot = piece.y - 4
+        for (const wide of [1, 0.62]) {
+          shaft
+            .poly([
+              ...[piece.x - 92 * wide, top + 68, piece.x + 92 * wide, top + 68],
+              ...[piece.x + 128 * wide, foot, piece.x - 128 * wide, foot],
+            ])
+            .fill({ color: "#ffdf9c", alpha: 0.035 + along * 0.075 })
+        }
         rope.clear()
         for (const [color, width] of [
           ["#1a1236", 10],
