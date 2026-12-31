@@ -1,75 +1,149 @@
-import { fan } from "../glass/cuts"
+import { ember, dark, type Glance, melt } from "../glass/melt"
 import type { Glass, Shape } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const BRONZE = ["#d9923a", "#c47a30", "#e8a848"]
+/*
+ * Its bell has stood in the rain for so long that the bronze has turned green, and
+ * the green has run down it. What lives in there is as warm as its bell is cold.
+ */
+const BRONZE = "#d9923a"
 const GOLD = "#ffcf4a"
-const VERDIGRIS = "#2fb0a0"
-const RED = "#f05a3c"
-const DEEP_RED = "#c8344a"
-const PINK = "#ff9ab0"
-const CREAM = "#fff0c4"
-const LEAD = { outer: 6.5 }
+const SEA = "#2fb59a"
+const FOAM = "#a4f2d0"
+const DEEP = "#1c6f86"
+const APRICOT = "#f58228"
+const PEACH = "#ffb052"
+const ROSE = "#c23f6e"
+const WINE = "#5e1c64"
+const PINK = "#ff8fb4"
+const CREAM = "#fff0d0"
+const EMBER = "#ffb63a"
 
 /** The same from the other side. */
 const mirrored = (glass: Glass): Glass =>
-  glass.map(({ points, cut, ...rest }) => ({
+  glass.map(({ points, flow, ...rest }) => ({
     ...rest,
     points: points.map((value, i) => (i % 2 ? value : -value)),
-    ...(cut && { cut: (x: number, y: number) => cut(-x, y) }),
+    ...(flow && {
+      flow: {
+        ...flow,
+        drops: flow.drops.map(
+          ([x, y, color, light]) => [-x, y, color, light] as const,
+        ),
+        seams: flow.seams?.map(({ points: along, widths }) => ({
+          points: along.map((value, i) => (i % 2 ? value : -value)),
+          widths,
+        })),
+      },
+    }),
   }))
 
-/** Which stave of the bell a place is in. It is narrower at the top. */
-const stave = (x: number, y: number) => {
-  const half = 78 + (y + 184) * 0.42
-  return Math.floor(((x / half + 1) / 2) * 6)
-}
-const course = (y: number) => (y < -132 ? 0 : y < -70 ? 1 : 2)
+const gem = (x: number, y: number, r: number): Shape =>
+  melt(
+    ellipse(x, y, r, r * 1.05, 12),
+    [
+      [x + r * 0.4, y - r, "#fff0a0", 1.5],
+      [x - r, y + r, GOLD, 1.2],
+    ],
+    { outer: 2.8, milk: 0 },
+  )
 
 const bell: Glass = [
-  {
-    points: [
+  melt(
+    [
       -156, 4, -134, -28, -116, -92, -96, -144, -44, -177, 0, -184, 44, -177,
       96, -144, 116, -92, 134, -28, 156, 4, 0, 10,
     ],
-    colors: BRONZE,
-    cut: (x, y) => course(y) * 10 + stave(x, y),
-    inner: 3.6,
-    outer: 8,
-  },
-  {
-    // Rain has turned one band of it green.
-    points: [-121, -78, 0, -72, 121, -78, 126, -52, 0, -45, -126, -52],
-    colors: [VERDIGRIS, "#3fc8b0", "#23909a"],
-    cut: (x) => Math.floor((x + 130) / 37),
-    outer: 5,
-  },
-  ...[-93, -31, 31, 93].map((x) =>
-    disc(x, -61 + Math.abs(x) * -0.03, 8, 8, GOLD, { light: 1.3, outer: 2.6 }),
+    [
+      [30, -170, FOAM, 1.25],
+      [-40, -160, SEA, 1.1],
+      [84, -128, FOAM, 1.15],
+      [10, -112, SEA, 1.1],
+      [-84, -112, SEA, 1],
+      [-108, -66, DEEP, 0.95],
+      [98, -70, SEA, 1.05],
+      [-40, -60, "#58c890", 1.05],
+      [46, -64, "#a8b850", 1.1],
+      [-126, -14, BRONZE, 0.95],
+      [-60, -12, "#e8a848", 1.1],
+      [20, -14, BRONZE, 1.05],
+      [120, -14, "#e8a848", 1.1],
+    ],
+    {
+      seams: [
+        {
+          points: [-22, -190, -68, -140, -96, -84, -98, -36, -120, 14],
+          widths: [0.8, 3.4, 4, 3.6, 2],
+        },
+        {
+          points: [2, -190, -18, -140, -36, -88, -30, -36, -52, 14],
+          widths: [0.8, 3.4, 4, 3.6, 2],
+        },
+        {
+          points: [30, -190, 74, -142, 84, -90, 96, -40, 88, 14],
+          widths: [0.8, 3.4, 4, 3.6, 2],
+        },
+      ],
+      way: [0, 1],
+      outer: 8,
+      milk: 0.22,
+    },
   ),
-  {
-    points: [-92, -122, -76, -146, -54, -158, -66, -140, -80, -112, -88, -94],
-    colors: ["#fff3c8"],
-    light: 1.45,
-    outer: 2,
-  },
-  {
-    points: [-166, -14, 0, -7, 166, -14, 170, 9, 0, 17, -170, 9],
-    colors: [GOLD, "#ffb93a", "#ffe08a"],
-    light: 1.05,
-    cut: (x) => Math.floor((x + 170) / 38),
-    ...LEAD,
-  },
+  // A garland of bronze runs around it, in waves.
+  melt(
+    [
+      -127, -58, -96, -48, -62, -62, -30, -48, 0, -58, 32, -46, 64, -60, 96,
+      -48, 127, -58, 130, -42, 98, -30, 64, -42, 32, -28, 0, -40, -30, -30, -62,
+      -44, -96, -30, -130, -42,
+    ],
+    [
+      [-110, -46, "#c8802a", 1],
+      [-46, -46, GOLD, 1.15],
+      [20, -42, "#ffe59a", 1.25],
+      [80, -46, GOLD, 1.15],
+      [120, -46, "#e0982f", 1.05],
+    ],
+    {
+      seams: [
+        {
+          points: [
+            -128, -50, -96, -39, -62, -53, -30, -39, 0, -49, 32, -37, 64, -51,
+            96, -39, 128, -50,
+          ],
+          widths: [1, 1.8, 1],
+        },
+      ],
+      way: [1, 0],
+      outer: 5,
+    },
+  ),
+  gem(-62, -76, 7),
+  gem(0, -72, 8),
+  gem(64, -74, 7),
+  melt(
+    [-166, -14, 0, -7, 166, -14, 172, -2, 170, 9, 0, 17, -170, 9, -172, -2],
+    [
+      [-150, 0, BRONZE, 1],
+      [-80, 4, GOLD, 1.1],
+      [10, 4, "#ffe59a", 1.3],
+      [90, 4, GOLD, 1.15],
+      [156, 0, BRONZE, 1.05],
+    ],
+    {
+      seams: [
+        { points: [-172, 3, -80, 6, 0, 4, 80, 8, 172, 0], widths: [1, 2.6, 1] },
+      ],
+      way: [1, 0],
+      outer: 6.5,
+    },
+  ),
 ]
 
-const crack = (
-  points: Shape["points"],
-  color: string,
-  light: number,
-): Glass => [{ points, colors: [color], light, isSharp: true, outer: 3 }]
+const crack = (points: Shape["points"], drops: Parameters<typeof melt>[1]) => [
+  melt(points, drops, { isSharp: true, outer: 3, milk: 0 }),
+]
 const GREAT_CRACK = [
   26, -180, 38, -150, 20, -128, 48, -100, 26, -72, 46, -42, 38, -8, 30, -38, 10,
   -70, 32, -100, 6, -126, 24, -150,
@@ -83,100 +157,169 @@ const RIGHT_CRACK = [
 ]
 
 /** Light comes out of the cracks when it is about to do something. */
-const cracks = (points: Shape["points"]) => ({
-  idle: crack(points, NIGHT, 0.4),
-  windup: crack(points, "#ff9a3a", 1.8),
-  strike: crack(points, "#fff0a0", 1.8),
-})
+const cracks = (points: Shape["points"]) => {
+  const top = Math.min(...points.filter((_, i) => i % 2 === 1))
+  const x = points[0]
+  return {
+    idle: crack(points, [
+      [x, top, "#120a26", 0.4],
+      [x, -20, "#5a2a5a", 0.6],
+    ]),
+    windup: crack(points, [
+      [x, top, "#ff9a3a", 1.6],
+      [x, -20, "#ffd05a", 1.9],
+    ]),
+    strike: crack(points, [
+      [x, top, "#fff0a0", 1.9],
+      [x, -20, "#ffd05a", 1.7],
+    ]),
+  }
+}
 
 const leg: Glass = [
-  {
-    points: [
-      -4, -10, 22, -30, 42, -24, 50, 14, 58, 50, 44, 50, 34, 18, 26, -4, 6, 12,
+  melt(
+    [
+      -4, -10, 20, -31, 42, -26, 51, 10, 58, 50, 58, 50, 44, 50, 36, 16, 27, -6,
+      6, 12,
     ],
-    colors: [DEEP_RED, "#a82a48"],
-    cut: (_, y) => (y < 0 ? 0 : 1),
-    ...LEAD,
-  },
+    [
+      [4, -4, WINE, 0.95],
+      [30, -26, APRICOT, 1.05],
+      [44, 10, ROSE, 1],
+      [52, 46, PEACH, 1.2],
+    ],
+    {
+      seams: [
+        { points: [-6, 4, 22, -20, 36, -10, 48, 40], widths: [1, 2.6, 2, 0.4] },
+      ],
+      outer: 6,
+      way: [0, -1],
+    },
+  ),
 ]
 
 const arm: Glass = [
-  {
-    points: limb([-6, 0, 24, -4, 54, 0], [14, 17, 14]),
-    colors: [DEEP_RED],
-    cut: (x) => (x < 22 ? 0 : 1),
-    ...LEAD,
-  },
+  melt(
+    limb([-6, 0, 24, -4, 54, 0], [14, 17, 14]),
+    [
+      [-6, 6, WINE],
+      [24, -14, APRICOT, 1.1],
+      [50, 4, ROSE],
+    ],
+    {
+      seams: [{ points: [-10, 6, 20, 0, 44, -18], widths: [1, 3, 1] }],
+      outer: 6,
+      way: [1, 0],
+    },
+  ),
 ]
+
+/** Its teeth, along the inside of a claw. */
+const tooth = (points: Shape["points"], x: number, y: number): Shape =>
+  melt(
+    points,
+    [
+      [x, y, "#ffffff", 1.4],
+      [x, y + 14, CREAM, 1.1],
+    ],
+    { isSharp: true, outer: 3 },
+  )
 
 /** The palm, and the jaw that doesn't move. */
 const claw: Glass = [
-  ...[60, 78].map((x, i) => ({
-    points: [x, 10 + i * 4, x + 8, -6 + i * 4, x + 15, 13 + i * 4],
-    colors: [CREAM],
-    isSharp: true,
-    outer: 3,
-  })),
-  {
-    points: [
-      -12, 0, 6, -28, 34, -38, 56, -20, 58, 4, 88, 14, 112, 8, 96, 32, 56, 42,
-      14, 34,
+  ...[60, 78].map((x, i) =>
+    tooth(
+      [x, 10 + i * 4, x + 8, -6 + i * 4, x + 15, 13 + i * 4],
+      x + 8,
+      -6 + i * 4,
+    ),
+  ),
+  melt(
+    [
+      -12, 0, 6, -28, 34, -38, 56, -20, 58, 4, 88, 14, 114, 6, 114, 6, 98, 32,
+      56, 42, 14, 34,
     ],
-    colors: [RED, "#ff7048", "#e04a3c"],
-    cut: (x, y) => (x < 26 ? 0 : x < 64 ? 1 : 2) + (y < 2 ? 0 : 3),
-    ...LEAD,
-  },
-  disc(20, -4, 9, 9, GOLD, { light: 1.2, outer: 3 }),
+    [
+      [2, 14, WINE, 0.95],
+      [18, -20, APRICOT, 1.1],
+      [44, -22, PEACH, 1.2],
+      [44, 26, ROSE, 1],
+      [76, 28, APRICOT, 1.05],
+      [106, 12, CREAM, 1.35],
+    ],
+    {
+      seams: [
+        {
+          points: [-14, 12, 16, 14, 44, 14, 74, 26, 110, 10],
+          widths: [1, 3.4, 3, 2, 0.4],
+        },
+      ],
+      outer: 6.5,
+      way: [1, 0],
+    },
+  ),
+  gem(20, -6, 8),
 ]
 const pincer: Glass = [
-  ...[26, 44].map((x) => ({
-    points: [x, 2, x + 7, 16, x + 15, 1],
-    colors: [CREAM],
-    isSharp: true,
-    outer: 3,
-  })),
-  {
-    points: [-8, 8, -8, -18, 16, -38, 52, -36, 78, -8, 70, 6, 44, -4, 16, 8],
-    colors: ["#ff7048", RED],
-    cut: (x) => Math.floor((x + 8) / 30),
-    ...LEAD,
-  },
+  ...[26, 44].map((x) => tooth([x, 2, x + 7, 16, x + 15, 1], x + 7, 14)),
+  melt(
+    [-8, 8, -8, -18, 16, -38, 52, -36, 80, -8, 80, -8, 66, 4, 44, -4, 16, 8],
+    [
+      [-4, 0, ROSE, 1],
+      [22, -28, PEACH, 1.2],
+      [50, -24, APRICOT, 1.1],
+      [76, -6, CREAM, 1.35],
+    ],
+    {
+      seams: [
+        { points: [-12, -2, 18, -16, 48, -20, 78, -8], widths: [1, 3, 2, 0.4] },
+      ],
+      outer: 6.5,
+      way: [1, 0],
+    },
+  ),
 ]
 
-/** One of its two eyes: the first is behind the other. */
+/** One of its two eyes: a dark pearl with an ember in it. */
 const eye = (which: 0 | 1) => {
-  const size = 19
-  const look = (stare: Parameters<typeof eyes>[1]): Glass => {
-    const both = eyes(
+  const look = (glance: Glance, color = EMBER): Glass => [
+    dark(ellipse(0, 0, 21, 21, 14), { outer: 5 }),
+    ...ember(
       {
-        at: [
-          [0, 0],
-          [0, 0],
-        ],
-        size,
+        x: which === 0 ? 3 : 2,
+        y: 0,
+        a: 12.5,
+        b: 12,
+        inward: which === 0 ? 1 : -1,
+        color,
+        heart: "#ffd866",
       },
-      stare,
-    )
-    const half = both.length / 2
-    return both.slice(which * half, (which + 1) * half)
-  }
+      glance,
+    ),
+  ]
   return {
     idle: look("calm"),
-    windup: look("angry"),
-    "windup toll": look("wide"),
-    strike: look("angry"),
+    windup: look("fierce", "#ff7a3a"),
+    "windup toll": look("wide", "#ff7a3a"),
+    strike: look("fierce", "#ff7a3a"),
     rest: look("tired"),
     "rest scuttle": look("dazed"),
   }
 }
 
 const stalk: Glass = [
-  {
-    points: limb([0, 8, 2, -18, 0, -46], [10, 8, 9]),
-    colors: [RED],
-    cut: (_, y) => Math.floor(y / 20),
-    outer: 5,
-  },
+  melt(
+    limb([0, 8, 2, -18, 0, -46], [11, 7, 9]),
+    [
+      [0, 4, ROSE],
+      [4, -20, APRICOT, 1.1],
+      [0, -42, WINE, 0.95],
+    ],
+    {
+      seams: [{ points: [-14, -2, 0, -16, 14, -34], widths: [1, 2.6, 1] }],
+      outer: 5,
+    },
+  ),
 ]
 
 const FRONT_LEGS = [28, 62, 98]
@@ -208,16 +351,31 @@ export const tollcrab: FoeGlass = {
       on: "body",
       at: [0, -14],
       glass: [
-        {
-          points: [
+        melt(
+          [
             -96, 10, -100, -40, -78, -96, -20, -122, 42, -114, 88, -72, 98, -20,
             94, 10,
           ],
-          colors: [PINK, "#f07a9a", "#ffb8c0"],
-          cut: fan(14, -52, 9, [26, 62]),
-          light: 1.05,
-          ...LEAD,
-        },
+          [
+            [10, -60, "#ffe0d8", 1.25],
+            [-50, -90, PINK, 1.05],
+            [60, -84, PINK, 1.1],
+            [-80, -20, ROSE, 1],
+            [80, -20, ROSE, 1],
+          ],
+          {
+            seams: [
+              {
+                points: [
+                  104, -30, 40, -96, -44, -92, -66, -34, -14, -10, 30, -34, 8,
+                  -64,
+                ],
+                widths: [1, 4, 4, 3.4, 2, 0.4],
+              },
+            ],
+            outer: 6.5,
+          },
+        ),
       ],
     },
     bell: { on: "body", at: [0, -34], hops: 0.2 },
@@ -228,36 +386,35 @@ export const tollcrab: FoeGlass = {
       late: 0.7,
       hangs: true,
       glass: [
-        {
-          points: [-5, 0, 5, 0, 6, 34, -6, 34],
-          colors: [GOLD],
-          isSharp: true,
-        },
-        disc(0, 42, 19, 18, "#ff6a5a", {
-          cut: (x) => (x < 0 ? 0 : 1),
-          light: 1.1,
-        }),
+        melt(
+          [-5, 0, 5, 0, 7, 34, -7, 34],
+          [
+            [0, 0, BRONZE],
+            [0, 34, GOLD, 1.1],
+          ],
+          { isSharp: true },
+        ),
+        melt(
+          ellipse(0, 42, 19, 18, 14),
+          [
+            [6, 34, "#ffe59a", 1.4],
+            [-10, 50, BRONZE, 1],
+          ],
+          { seams: [{ points: [-20, 40, 0, 46, 20, 38], widths: [1, 3, 1] }] },
+        ),
       ],
     },
     inside: {
       on: "bell",
       isBehind: true,
       looks: {
-        idle: [
-          {
-            points: ellipse(0, 0, 156, 20),
-            colors: ["#3a1c60"],
-            light: 0.5,
-            cut: (x) => Math.floor((x + 160) / 64),
-          },
-        ],
+        idle: [dark(ellipse(0, 0, 156, 20))],
         "windup toll": [
-          {
-            points: ellipse(0, 0, 156, 24),
-            colors: ["#ff8a2e", "#ff6a24"],
-            light: 1.5,
-            cut: (x) => Math.floor((x + 160) / 64),
-          },
+          melt(ellipse(0, 0, 156, 24), [
+            [0, 6, "#ffe07a", 1.8],
+            [-110, 0, "#ff7a2a", 1.4],
+            [110, 0, "#ff7a2a", 1.4],
+          ]),
         ],
       },
     },
@@ -267,15 +424,19 @@ export const tollcrab: FoeGlass = {
       hops: 0.5,
       late: 0.1,
       glass: [
-        {
-          points: [
+        melt(
+          [
             -26, 8, -32, -18, -18, -42, 0, -49, 18, -42, 32, -18, 26, 8, 12, 8,
             16, -16, 9, -28, 0, -31, -9, -28, -16, -16, -12, 8,
           ],
-          colors: [GOLD, "#ffb93a"],
-          cut: (x) => (x < 0 ? 0 : 1),
-          ...LEAD,
-        },
+          [
+            [-24, 0, SEA, 1],
+            [-14, -36, "#c8a848", 1.05],
+            [12, -42, "#ffe59a", 1.3],
+            [26, -8, GOLD, 1.1],
+          ],
+          { outer: 6 },
+        ),
       ],
     },
     // The rope that it was once rung by.
@@ -285,17 +446,27 @@ export const tollcrab: FoeGlass = {
       late: 0.35,
       bends: [3.1, 2.4, 1.9, 1.7, 1.6, 1.6],
       glass: [
-        {
-          points: [
-            0, -7, 40, -8, 90, -8, 140, -8, 150, -14, 182, -16, 172, -6, 190, 0,
-            172, 6, 182, 16, 150, 14, 140, 8, 90, 8, 40, 8, 0, 7,
+        melt(
+          [
+            0, -6, 40, -8, 90, -7, 138, -7, 150, -13, 180, -16, 170, -6, 192, 0,
+            192, 0, 170, 6, 180, 16, 150, 13, 138, 7, 90, 7, 40, 8, 0, 6,
           ],
-          colors: ["#e0385a", CREAM],
-          isSharp: true,
-          cut: (x, y) => (x > 146 ? 90 : Math.floor((x + y * 0.8 + 20) / 17)),
-          outer: 5,
-          inner: 2.6,
-        },
+          [
+            [8, 0, WINE, 1],
+            [60, 0, ROSE, 1.05],
+            [110, 0, PINK, 1.15],
+            [160, 0, CREAM, 1.3],
+          ],
+          {
+            seams: Array.from({ length: 8 }, (_, i) => ({
+              points: [i * 17, 11, i * 17 + 10, 2, i * 17 + 14, -11],
+              widths: [0.6, 2.4, 0.6],
+            })),
+            outer: 5,
+            way: [1, 0],
+            fades: [172, 0, 196, 0],
+          },
+        ),
       ],
     },
     dome: { on: "bell", glass: bell },
@@ -318,25 +489,39 @@ export const tollcrab: FoeGlass = {
     shell: {
       on: "body",
       glass: [
-        {
-          points: [
+        melt(
+          [
             -148, -4, -122, -30, -56, -40, 0, -43, 56, -40, 122, -30, 148, -4,
             116, 28, 50, 40, -50, 40, -116, 28,
           ],
-          colors: [RED, "#ff7048", DEEP_RED],
-          cut: fan(30, -10, 11, [44]),
-          inner: 3.6,
-          outer: 7.5,
-        },
-        ...(
           [
-            [-92, -8, 9],
-            [-62, 10, 7],
-            [-108, 10, 6],
-          ] as const
-        ).map(([x, y, r]) =>
-          disc(x, y, r, r, "#ffc23a", { light: 1.2, outer: 2.6 }),
+            [-126, -4, WINE, 0.95],
+            [-70, -26, APRICOT, 1.05],
+            [-60, 28, ROSE, 1],
+            [0, -30, PEACH, 1.15],
+            [10, 24, ROSE, 1],
+            [70, -20, PEACH, 1.2],
+            [90, 22, APRICOT, 1.05],
+            [136, -4, APRICOT, 1.1],
+          ],
+          {
+            seams: [
+              {
+                points: [-152, 4, -90, -14, -20, 6, 40, 20, 110, 34],
+                widths: [1, 4, 4, 3, 1],
+              },
+              {
+                points: [-60, -48, -10, -24, 40, -12, 104, -20, 152, -6],
+                widths: [1, 3, 3.6, 3, 1],
+              },
+            ],
+            outer: 7,
+            way: [1, 0],
+          },
         ),
+        gem(-104, 6, 8),
+        gem(-78, 14, 6.5),
+        gem(-56, 20, 5),
       ],
     },
     mouth: {
@@ -344,30 +529,44 @@ export const tollcrab: FoeGlass = {
       at: [76, 16],
       looks: {
         idle: [
-          {
-            points: [-34, -6, 0, 2, 36, -8, 30, 6, 0, 13, -28, 6],
-            colors: ["#5a1450"],
-            light: 0.5,
-            outer: 4,
-          },
+          dark(
+            [-36, -9, -36, -9, 0, 1, 38, -11, 38, -11, 28, 6, 0, 12, -26, 5],
+            {
+              outer: 3.6,
+            },
+          ),
         ],
         windup: [
-          {
-            points: [-36, -10, 0, -4, 38, -12, 32, 10, 0, 17, -30, 10],
-            colors: ["#ffffff"],
-            light: 1.1,
-            outer: 4,
-            cut: (x, y) => Math.floor((x + 40) / 13) + (y < 3 ? 0 : 20),
-          },
+          melt(
+            [-36, -10, 0, -4, 38, -12, 32, 10, 0, 17, -30, 10],
+            [
+              [0, 0, "#ffffff", 1.25],
+              [0, 16, CREAM, 1],
+            ],
+            {
+              seams: [
+                { points: [-40, -1, 0, 6, 40, -3], widths: [2, 3, 2] },
+                ...[-24, -12, 0, 12, 24].map((x) => ({
+                  points: [x, -14, x + 1, 3, x - 1, 18],
+                  widths: [2, 2, 2],
+                })),
+              ],
+              outer: 4,
+            },
+          ),
         ],
         strike: [
-          {
-            points: [-36, -14, 0, -10, 38, -16, 34, 12, 0, 24, -30, 14],
-            colors: ["#5a1450"],
-            light: 0.5,
+          dark([-36, -14, 0, -10, 38, -16, 34, 12, 0, 24, -30, 14], {
             outer: 4,
-          },
-          disc(4, 12, 18, 7, "#ff6a7a", { outer: 2 }),
+          }),
+          melt(
+            ellipse(4, 14, 18, 7, 12),
+            [
+              [4, 10, PINK, 1.1],
+              [4, 20, ROSE, 1],
+            ],
+            { outer: 2 },
+          ),
         ],
       },
     },
@@ -592,5 +791,5 @@ export const tollcrab: FoeGlass = {
       }),
     }
   },
-  splinters: [BRONZE[0], GOLD, RED, VERDIGRIS, BRONZE[2], PINK],
+  splinters: [SEA, GOLD, APRICOT, FOAM, BRONZE, PINK],
 }
