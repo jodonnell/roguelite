@@ -78,6 +78,7 @@ export const sand: FurnitureLook = {
     return {
       view,
       front,
+      trembling: [plug, neck],
       step() {
         if (piece.state === "") return
         flight.x += flight.vx

@@ -122,7 +122,10 @@ const isFit = ({ foes }: Room) =>
   foes.length >= LEAST_FOES &&
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
-/** Gives one hall of a castle waves, more often than not. */
+/**
+ * Gives one hall of a castle waves, more often than not. A room of the kind "trap" never
+ * has any: behind shut gates, its traps might leave no answer.
+ */
 export const besiegeOne = (
   keeper: Keeper,
   { rooms: places }: Run["castle"],

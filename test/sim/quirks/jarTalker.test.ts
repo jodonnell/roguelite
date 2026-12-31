@@ -27,6 +27,13 @@ describe("someone who talks with jars", () => {
     },
   )
 
+  it.each(["hoard", "trove"] as const)("finds no ear in a %s", (kind) => {
+    const run = beside(kind)
+    const events = play(run, {}, 300)
+    expect(isGone(run)).toBe(false)
+    expect(events?.map?.(({ type }) => type) ?? []).not.toContain("chat")
+  })
+
   it("has to stay until it is persuaded", () => {
     const run = beside("jar")
     play(run, {}, 20)

@@ -43,20 +43,25 @@ const stun = (run: Run, at: Readonly<{ x: number; y: number }>) => {
   }
 }
 
+const canRing = ({ state, steps }: Piece) =>
+  state !== "rang" || steps >= REST_STEPS
+const boxes = (piece: Piece): readonly Box[] =>
+  ledgesOf(piece).map(({ left, right, y }): Box => {
+    return { left, right, top: y, bottom: y + BELL_HEIGHT }
+  })
+
 /**
  * Two bells on one rope over a wheel. The one that is stood on sinks, and the other
  * rises. A blow makes one ring, which dazes all that is near.
  */
 export const twinBells: FurnitureKind = {
   ledges: ledgesOf,
-  boxes: (piece) =>
-    ledgesOf(piece).map(({ left, right, y }): Box => {
-      return { left, right, top: y, bottom: y + BELL_HEIGHT }
-    }),
+  boxes,
+  asks: (piece) => (canRing(piece) ? boxes(piece) : []),
   struck(piece, run, direction, which) {
     // It swings, but it doesn't always ring.
     piece.spin += direction * 0.05
-    if (piece.state === "rang" && piece.steps < REST_STEPS) return
+    if (!canRing(piece)) return
     piece.state = "rang"
     piece.steps = 0
     const { left, right, y } = ledgesOf(piece)[which]

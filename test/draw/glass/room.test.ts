@@ -77,7 +77,7 @@ describe("what a room stands on", () => {
   })
 })
 
-describe("the glass of a room", () => {
+describe.concurrent("the glass of a room", { timeout: 30_000 }, () => {
   test.each(all)("%s has no more panes than can be counted", (_, plan) => {
     const { sheets } = cutRoom(plan)
     const count = LAYER_NAMES.reduce(

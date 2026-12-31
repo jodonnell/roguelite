@@ -37,6 +37,7 @@ export const createRoomName = () => {
 
   return {
     view,
+    isShown: () => view.visible,
     step(run: Run) {
       if (run !== shown) seen = new Set()
       shown = run
