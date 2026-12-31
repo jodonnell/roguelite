@@ -121,6 +121,7 @@ const wins = Object.fromEntries(
 const pictures: Readonly<Record<DeedName, Picture>> = {
   ...wins,
   notAScratch: () => [piece(shield)],
+  offTheRecord: () => [foe("stenotaph")],
   byAThread: () => [piece(threadHeart, { size: 104 })],
   asICame: () => [piece(bundle)],
   everyPane: () => [piece(rose)],

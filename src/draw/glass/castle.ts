@@ -25,6 +25,7 @@ const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   dryingLoft: "gooseFields",
   organLoft: "windOrgan",
   weighHouse: "moonLine",
+  recordHall: "openRecord",
 }
 
 /** A number of its own for each castle, from how it is laid out. */

@@ -2,6 +2,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { WAKE_STEPS } from "@/src/sim/foes/eiderdowager"
 import type { Foe } from "@/src/sim/foes/foe"
 import { WAKE_STEPS as HEAVY_WAKE_STEPS } from "@/src/sim/foes/hundredwightHeft"
+import { WAKE_STEPS as STONE_WAKE_STEPS } from "@/src/sim/foes/stenotaph"
 import type { Run } from "@/src/sim/state"
 
 /** The pair is ready so many steps after it began to stir: he is full of air by then. */
@@ -11,10 +12,12 @@ const NAMED_BEFORE = 74
 const WAKES: Partial<Record<FoeName, number>> = {
   eiderdowager: WAKE_STEPS,
   hundredwight: HEAVY_WAKE_STEPS,
+  stenotaph: STONE_WAKE_STEPS,
 }
 /** It gets up, and says so. */
 const isShout = (event: Run["events"][number]) =>
-  event.type === "honk" || (event.type === "antic" && event.what === "rises")
+  event.type === "honk" ||
+  (event.type === "antic" && ["rises", "looks up"].includes(event.what))
 
 /** Whether this boss makes an entrance from where it is, and doesn't fight yet. */
 export const isEntering = ({ attack }: Foe): boolean =>
