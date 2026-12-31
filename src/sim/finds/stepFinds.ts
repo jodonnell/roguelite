@@ -9,8 +9,11 @@ import { stepOffers } from "./offers"
  * they hear no more than this, so that it always comes to an end.
  */
 const MOST_HEARD = 120
-/** What a find hits doesn't hold everything still for longer than this. */
-const MOST_FREEZE = 4
+/**
+ * What a find hits doesn't hold everything still, as only the hero's own blows do.
+ * If it fells somebody, that is seen for so long.
+ */
+const FELL_FREEZE = 4
 
 type Hear = (run: Run, event: GameEvent, isOwn: boolean) => void
 
@@ -59,5 +62,6 @@ export const stepFinds = (run: Run) => {
   }
   if (run.ending) run.finds.things = []
   stepOffers(run)
-  run.freeze = Math.max(freeze, Math.min(run.freeze, MOST_FREEZE))
+  const hasFelled = run.events.slice(own).some(({ type }) => type === "foeFell")
+  run.freeze = Math.max(freeze, hasFelled ? FELL_FREEZE : 0)
 }

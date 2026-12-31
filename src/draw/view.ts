@@ -113,9 +113,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       ]) {
         view.tint = light * 0x10101
       }
-      flashes.step()
       furniture.step(now)
       traps.step(now)
+      flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       roomName.step(now)
       laundry.step(now)
