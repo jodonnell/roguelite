@@ -82,6 +82,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     // It has burned down.
     noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.05 })
   },
+  soup(synth) {
+    noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
+    thump(synth, 90, 0.4)
+  },
   wave(synth) {
     noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 })
   },
@@ -343,6 +347,22 @@ const SOUNDS: {
       noise(synth, { from: 700, after, length: 0.05, loud: 0.09 })
     }
   },
+
+  // What weapons do. These are plain, until they get their own.
+  charged: (synth) => chimes(synth, ["C5", "G5"], 0.05, 0.16),
+  toll(synth) {
+    bell(synth, { pitch: 196, length: 1.4, loud: 0.3 })
+    thump(synth, 46, 0.7, 0.3)
+  },
+  found: (synth) => chimes(synth, ["C5", "E5", "A5"], 0.09, 0.15),
+  take(synth) {
+    chimes(synth, ["A4", "E5"], 0.05, 0.16)
+    thump(synth, 150, 0.3, 0.08)
+  },
+  catch: (synth) => thump(synth, 210, 0.16, 0.07),
+  scoop: (synth) => chimes(synth, ["F5", "A5"], 0.06, 0.12),
+  serve: (synth) =>
+    noise(synth, { from: 500, to: 1500, length: 0.16, loud: 0.24, q: 1.4 }),
 
   // Rooms.
   room(synth) {

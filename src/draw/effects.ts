@@ -20,7 +20,7 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
-type Tag = { text: BitmapText; vy: number; age: number }
+type Tag = { text: BitmapText; vy: number; age: number; isPeck?: boolean }
 
 const TAG_LIFE = 42
 const FAR_OUTSIDE = -4000
@@ -37,6 +37,9 @@ const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
+const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
+
+const PECK_SIZE = 48
 
 const SHOT_COLORS = {
   bell: GOLD,
@@ -45,6 +48,7 @@ const SHOT_COLORS = {
   firefly: ["#d9ff7a", "#f4ffd0"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  soup: SOUP,
   wave: GOLD,
 }
 
@@ -103,6 +107,24 @@ export const createEffects = (): Effects => {
   // Letters are drawn when they are first seen, which takes long: do it far outside.
   tag(FAR_OUTSIDE, 0, "0123456789", WHITE)
   tag(FAR_OUTSIDE, 0, "-0123456789", "#ff8a70")
+
+  /** Many small hits, one after the other, that must not hide what is hit. */
+  const showPeck = ({
+    x,
+    y,
+    damage,
+  }: Extract<GameEvent, { type: "foeHit" }>) => {
+    // One number stands for all of them, and grows.
+    for (const one of shown) {
+      if (one.isPeck) one.age = Math.max(one.age, TAG_LIFE - 3)
+    }
+    tag(x, y - 60, String(Math.round(damage)), GOLD[0], PECK_SIZE)
+    const peck = shown[shown.length - 1]
+    // Each size of its own would need a font of its own.
+    peck.text.scale.set((24 + damage * 2.5) / PECK_SIZE)
+    peck.isPeck = true
+    shakeBy(2)
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -167,6 +189,10 @@ export const createEffects = (): Effects => {
         shakeBy(7)
         break
       case "foeHit": {
+        if (run.stats.repeats) {
+          showPeck(event)
+          break
+        }
         const foe = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
         ring(event, 74, PAPER)
         glow(event, 120, "#fff0c4")
@@ -248,8 +274,56 @@ export const createEffects = (): Effects => {
         const colors = SHOT_COLORS[event.shot]
         glow(event, 90, colors[0])
         burst(event, { count: 10, colors, speed: 7, size: 11 })
+        if (event.shot === "soup") {
+          ring(event, 130, SOUP)
+          burst(event, { count: 14, colors, vy: -5, speed: 12 })
+        }
         break
       }
+      case "found":
+        ring({ x, y: y - 70 }, 170, GOLD)
+        glow({ x, y: y - 70 }, 230, GOLD[0])
+        burst(
+          { x, y: y - 40 },
+          { count: 14, colors: [...GOLD, ...AIR], vy: -5, speed: 9 },
+        )
+        break
+      case "take":
+        ring({ x, y: y - 70 }, 110, GOLD)
+        burst(
+          { x, y: y - 20 },
+          { count: 10, colors: GOLD, vy: -8, speed: 6, size: 9 },
+        )
+        shakeBy(5)
+        break
+      case "charged":
+        ring({ x, y: y - 70 }, 120, GOLD)
+        glow({ x, y: y - 70 }, 200, GOLD[0])
+        shakeBy(5)
+        break
+      case "toll":
+        ring({ x, y: y - 30 }, 270, GOLD)
+        glow({ x, y: y - 30 }, 170, GOLD[2])
+        dust(event, 14, 13)
+        shakeBy(18)
+        break
+      case "catch":
+        burst(event, { count: 4, colors: GOLD, speed: 5, size: 7 })
+        break
+      case "scoop":
+        ring(event, 70, SOUP)
+        tag(x, y - 110, "soup!", SOUP[1], 30)
+        break
+      case "serve":
+        burst(event, {
+          count: 7,
+          colors: SOUP,
+          vx: event.direction * 10,
+          vy: -2,
+          speed: 5,
+        })
+        shakeBy(5)
+        break
       case "rustle":
         burst(event, {
           count: 3 * event.length,
