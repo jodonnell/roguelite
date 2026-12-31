@@ -150,8 +150,8 @@ export const lonesole: Champion = {
   greeting: "Left. Right. Left. Was that somebody?",
   size: 1.45,
   crown: 46,
-  health: 4.2,
-  chances: 3,
+  health: 5,
+  chances: 8,
   gold: 60,
   isTwo: true,
   traits: {

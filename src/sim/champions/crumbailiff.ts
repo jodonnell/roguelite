@@ -35,7 +35,7 @@ const PLAIN = { size: 54, more: 3.4, most: 96 } as const
 const INTEREST = { size: 70, more: 6, most: 142 } as const
 /** After so many blows it has its mind on something else than the pin. */
 const FUMBLES_AFTER = 2
-const FLAT_STEPS = 140
+const FLAT_STEPS = 115
 const OUT = "out"
 const HOME = "home"
 
@@ -151,7 +151,7 @@ export const crumbailiff: Champion = {
   size: 1.5,
   crown: 14,
   health: 7.5,
-  chances: 2,
+  chances: 14,
   gold: 60,
   offers: true,
   traits: {

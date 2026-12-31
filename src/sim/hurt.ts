@@ -3,13 +3,9 @@ import { moveOut } from "./candles/lodger"
 import { hasLastWord } from "./candles/lastWord"
 import { payOf } from "./candles/soreLoser"
 import { leaveGlimmer } from "./candles/stubbornStub"
-import {
-  CHAMPION_STUN,
-  CHAMPION_WEIGHT,
-  isAtTrick,
-  keepsItsMood,
-} from "./champions/champion"
+import { CHAMPION_WEIGHT, isAtTrick } from "./champions/champion"
 import { leaveReward } from "./champions/crown"
+import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { fellerBy } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
@@ -297,9 +293,11 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
-    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
-    foe.stunSteps = Math.max(foe.stunSteps, steps)
-    if (!keepsItsMood(foe)) setMood(foe, "idle")
+    if (foe.reign) flinch(foe, run)
+    else {
+      foe.stunSteps = Math.max(foe.stunSteps, STUN_STEPS)
+      setMood(foe, "idle")
+    }
   }
   tellHit(run, blow)
   if (isTurn) ringDuet(run, blow)

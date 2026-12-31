@@ -54,6 +54,8 @@ describe.each(CASES)("the trick of the $kind at $pace", (one) => {
     let isDone = false
     const isOver = () => {
       isDone ||= foe.mood === "rest"
+      // It would begin anew before the last of that is gone.
+      if (isDone) foe.heldSteps = 1e6
       return isDone && run.shots.length === 0
     }
     return { run, isOver }

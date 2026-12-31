@@ -2,7 +2,15 @@ import type { Direction } from "./body"
 import { hitBack } from "./chick"
 import { mightOf } from "./finds/harm"
 import type { Foe } from "./foes/foe"
-import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
+import {
+  CELL,
+  cellAt,
+  type Grid,
+  isSlope,
+  isStoneAt,
+  isThin,
+  SLOPES,
+} from "./grid"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -71,6 +79,16 @@ const lieDown = (
   launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0, thrower })
 }
 
+/** Has a pip take root on a ledge, if it falls onto one. Tells whether it does. */
+const takeRoot = (run: Run, shot: Shot): boolean => {
+  const { x, y, wasY, vy, thrower } = shot
+  const row = Math.floor(y / CELL)
+  if (vy <= 0 || wasY > row * CELL) return false
+  if (!isThin(cellAt(gridOf(run), Math.floor(x / CELL), row))) return false
+  launch(run, { ...WEED, gravity: 0, x, y: row * CELL, vx: 0, vy: 0, thrower })
+  return true
+}
+
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
   if (shot.vy <= 0 || shot.isFriendly) return
@@ -106,6 +124,7 @@ const turnAtWall = (run: Run, shot: Shot) => {
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
   if (shot.look === "wave") turnAtWall(run, shot)
+  if (shot.look === "pip") return !takeRoot(run, shot)
   if (shot.look !== "gust") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)

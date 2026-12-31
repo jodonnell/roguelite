@@ -64,7 +64,7 @@ export const buttress: Champion = {
   greeting: "I carry this castle. Alone. Every day.",
   size: 1.4,
   crown: 24,
-  health: 2,
+  health: 2.5,
   chances: 2,
   gold: 50,
   traits: { softness: softWhenDazed },

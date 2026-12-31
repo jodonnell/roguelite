@@ -6,6 +6,12 @@ type Feats = Readonly<Record<string, (synth: Synth) => void>>
 
 /** What sounds the same with every champion. */
 const COMMON: Feats = {
+  braces(synth) {
+    // A foot is put down.
+    tone(synth, { from: vary(150, 0.05), to: 70, length: 0.14, loud: 0.42 })
+    const crown = { pitch: pitchOf("A6"), after: 0.03 }
+    bell(synth, { ...crown, length: 0.3, loud: 0.1, bent: 0.02 })
+  },
   dazed(synth) {
     // A knock on wood, and then the birds in its head.
     tone(synth, { from: vary(240, 0.05), to: 90, length: 0.16, loud: 0.42 })

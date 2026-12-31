@@ -1,6 +1,6 @@
 import { floorUnder } from "@/src/sim/finds/harm"
 import { type Foe, setMood, turnToHero, wayToHero } from "@/src/sim/foes/foe"
-import { CELL, isStoneAt } from "@/src/sim/grid"
+import { CELL, ceilingAbove, isStoneAt } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type Champion, TRICK } from "./champion"
@@ -56,8 +56,11 @@ const sow = (foe: Foe, run: Run, to: number) => {
   const from = { x: foe.x, y: foe.y - foe.height * 0.7 }
   const floor = floorUnder(grid, to, run.hero.y - CELL) ?? run.hero.y
   const down = Math.max(CELL, floor - from.y)
+  // Not into the ceiling, if that is low.
+  const room = from.y - PIP_SIZE - ceilingAbove(grid, from.x, from.y)
+  const leap = Math.min(PIP_LEAP, Math.sqrt(2 * PIP_WEIGHT * Math.max(0, room)))
   const steps =
-    (PIP_LEAP + Math.sqrt(PIP_LEAP ** 2 + 2 * PIP_WEIGHT * down)) / PIP_WEIGHT
+    (leap + Math.sqrt(leap ** 2 + 2 * PIP_WEIGHT * down)) / PIP_WEIGHT
   launch(run, {
     look: "pip",
     size: PIP_SIZE,
@@ -65,7 +68,7 @@ const sow = (foe: Foe, run: Run, to: number) => {
     gravity: PIP_WEIGHT,
     ...from,
     vx: (to - from.x) / steps,
-    vy: -PIP_LEAP,
+    vy: -leap,
   })
 }
 
@@ -91,7 +94,7 @@ export const dandelord: Champion = {
   size: 1.4,
   crown: 14,
   health: 11,
-  chances: 2,
+  chances: 12,
   gold: 60,
   traits: {
     isHarmless: ({ mood }) => mood !== "windup",
@@ -100,6 +103,8 @@ export const dandelord: Champion = {
     feels(foe, run) {
       const { reign } = foe
       if (!reign || foe.dazedSteps > 0 || reign.beat >= HAIR) return
+      // Until it has sown, its hair sits tight.
+      if (reign.attacks === 0) return
       reign.beat += 1
       tell(foe, run, reign.beat < HAIR ? "sheds" : "bald")
     },
@@ -117,6 +122,7 @@ export const dandelord: Champion = {
         if (foe.mood !== "rest") setMood(foe, "rest")
         if (!foe.isGrounded && foe.moodSteps < 150) return
         dazeLord(run, foe, BALD_STEPS)
+        reign.attacks = 0
         return
       }
       switch (foe.mood) {
@@ -129,6 +135,7 @@ export const dandelord: Champion = {
           turnToHero(foe, run)
           if (foe.moodSteps < WINDUP_STEPS) break
           foe.aimX = run.hero.x
+          reign.attacks += 1
           setMood(foe, "strike")
           break
         case "strike": {

@@ -26,6 +26,8 @@ export type Reign = {
   /** What it has hung up in the room, and how many of these have been cut. */
   tapes: Tape[]
   cuts: number
+  /** How many blows have stopped it since it struck last: see `scorn.ts`. */
+  scorn: number
 }
 
 /**
@@ -192,6 +194,7 @@ export const actAs =
       foe.attack = ""
       setMood(foe, "idle")
     }
+    if (mood === "strike") reign.scorn = 0
     if ("acts" in trick) {
       trick.acts(foe, run)
       return

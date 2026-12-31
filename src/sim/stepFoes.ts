@@ -203,6 +203,13 @@ const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
 const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
   !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
 
+/** A champion comes to itself just as soon if it is hit meanwhile. */
+const wakeOn = (foe: Foe) => {
+  if (foe.mood !== "rest") return
+  foe.moodSteps += 1
+  foe.dazedSteps = Math.max(0, foe.dazedSteps - 1)
+}
+
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   if (lagsInFlour(foe)) return
@@ -227,6 +234,7 @@ const stepFoe = (run: Run, foe: Foe) => {
   }
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
+    if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
     if (flies) foe.vy *= STUN_BRAKING
   } else if (isTurn && foe.dazedSteps > 0) {

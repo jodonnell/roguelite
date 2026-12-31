@@ -45,6 +45,33 @@ describe("The Earl of Weeds", () => {
       expect(x - at[i] - width).toBeGreaterThan(hero.width)
   })
 
+  it("sows on ledges too, if that is where its pips fall", () => {
+    const { run, hero, foe } = meet("dandelord", {
+      aside: 2,
+      above: 3,
+      picture: `
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............@...............#
+#........--------------........#
+#..............................#
+#..............................#
+#..............................#
+################################
+`,
+    })
+    const ledge = hero.y
+    hero.safeSteps = 1e6
+    playUntil(run, () => foe.mood === "rest", {}, 600)
+    playUntil(run, () => !run.shots.some(({ look }) => look === "pip"))
+    const weeds = sproutsIn(run)
+    expect(weeds.length).toBeGreaterThan(2)
+    expect(weeds.every(({ y }) => y === ledge)).toBe(true)
+  })
+
   it("has weeds that hurt nobody until they are ripe", () => {
     const { run, hero } = untilSown()
     const [weed] = sproutsIn(run)
@@ -66,10 +93,21 @@ describe("The Earl of Weeds", () => {
     playUntil(run, () => foe.health < health, {}, 90)
   })
 
+  it("only sheds a little when it is hit before it has sown", () => {
+    const { run, foe } = meet("dandelord", { aside: 1 })
+    for (let i = 0; i < 3; i += 1) {
+      blow(run, foe)
+      play(run, {}, 20)
+      expect(foe.attack).not.toBe("bald")
+    }
+    playUntil(run, () => foe.mood === "strike", {}, 300)
+  })
+
   it("has nothing to fly with once its hair is gone", () => {
     const { run, hero, foe } = meet("dandelord", { aside: 4, above: 3 })
     hero.safeSteps = 1e6
-    play(run, {}, 90)
+    playUntil(run, () => foe.mood === "strike", {}, 300)
+    playUntil(run, () => foe.mood === "rest")
     for (let i = 0; i < 3; i += 1) blow(run, foe)
     playUntil(run, () => foe.dazedSteps > 0)
     expect(foe.y).toBe(hero.y)

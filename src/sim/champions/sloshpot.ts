@@ -11,7 +11,7 @@ export const sloshpot: Champion = {
   greeting: "I never drink. I pour.",
   size: 1.5,
   crown: 38,
-  health: 8,
+  health: 9,
   gold: 45,
   trick: {
     windupSteps: 56,

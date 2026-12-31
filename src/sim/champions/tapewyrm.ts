@@ -135,7 +135,7 @@ export const tapewyrm: Champion = {
   size: 1.55,
   crown: 12,
   health: 10,
-  chances: 3,
+  chances: 6,
   gold: 60,
   traits: {
     flies: true,
