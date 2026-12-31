@@ -8,4 +8,6 @@ export type WeaponVoice = Readonly<{
   hit: (synth: Synth, state: Readonly<{ streak: number }>) => void
   /** Drawn from the ground: the first that is heard of it, so it says who it is. */
   taken: (synth: Synth) => void
+  /** What only it does, by the word of the "craft" event, from 0 to 1 strongly. */
+  crafts?: Readonly<Record<string, (synth: Synth, force: number) => void>>
 }>

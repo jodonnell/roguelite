@@ -11,6 +11,7 @@ import { apart, EMPTY, HALL, lostBy, wield } from "@/test/sim/weapons/wield"
 const names = Object.keys(weapons) as WeaponName[]
 /** With these, to hold the attack means something else already. */
 const HELD: readonly WeaponName[] = [
+  "chandelier",
   "clapper",
   "pretzel",
   "steeple",

@@ -2,6 +2,7 @@ import type { Body } from "./body"
 import { colorRoom } from "./color"
 import { leaveSpells } from "./conjure"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { moveCraft } from "./craft"
 import { wayTo } from "./hidden/hidden"
 import { tellKnack } from "./knack"
 import { rooms } from "./rooms"
@@ -106,6 +107,7 @@ export const enterRoom = (run: Run, room: number, by: number | Place) => {
   run.hero.moths = run.stats.moths
   run.hero.safeSteps = Math.max(run.hero.safeSteps, SAFE_STEPS)
   tellKnack(run, "enteredRoom")
+  moveCraft(run)
   run.events.push({ type: "room", x: run.hero.x, y: run.hero.y })
 }
 

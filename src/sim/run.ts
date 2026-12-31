@@ -13,6 +13,7 @@ import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
+import { stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -308,6 +309,7 @@ export const stepRun = (run: Run, input: Input) => {
   const before = run.events.length
   strike(run)
   stepThrown(run)
+  stepCraft(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
   stepTraps(run)
