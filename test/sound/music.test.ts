@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { createGame, type Game } from "@/src/session/game"
+import { createGame, type Game, type Screen } from "@/src/session/game"
 import { NO_BUTTONS } from "@/src/session/buttons"
 import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -64,9 +64,18 @@ describe("what is played", () => {
     return game.screen.run
   }
 
+  it("is one piece for the pages, and another for the title", () => {
+    const game = newGame()
+    const { heir } = toRun(game)
+    const page = { name: "upgrades", heir, chosen: "go" } as unknown as Screen
+    expect(scoreOf(page)?.piece).toBe("pages")
+    // It is on claude/pages.
+    const title = { name: "title" } as unknown as Screen
+    expect(scoreOf(title)?.piece).toBe("daybreak")
+  })
+
   it("goes by the color of the room", () => {
     const game = newGame()
-    expect(scoreOf(game.screen)?.piece).toBe("pages")
     const run = toRun(game)
     run.rooms[run.at].color = 0.25
     expect(scoreOf(game.screen)?.feeling).toBe(0.25)
