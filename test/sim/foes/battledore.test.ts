@@ -141,4 +141,15 @@ describe("the battledore", () => {
     playUntil(run, () => !chickOf(run), {}, 300)
     expect(run.hero.health).toBe(health)
   })
+
+  it("serves another chick if one falls out of the room", () => {
+    const run = served()
+    const chick = chickOf(run)
+    const { length } = run.rooms[run.at].grid
+    // As through a door in the floor.
+    const under = { y: (length + 2) * CELL, isDown: true, isFriendly: false }
+    Object.assign(chick ?? {}, { ...under, vx: 0, vy: 0, age: 0 })
+    play(run, {}, 60)
+    expect(run.shots).not.toContain(chick)
+  })
 })
