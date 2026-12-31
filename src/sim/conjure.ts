@@ -61,9 +61,16 @@ export const castFound = (run: Run) => {
   say(run, spell.name, "cast")
 }
 
-/** What one hit of the blow that the hero is at brings. One that is held back takes longer. */
-export const effortOfBlow = ({ hero, stats }: Run) =>
-  effortOf(blowStats(hero, stats)) + hero.charge / stats.cuts
+/**
+ * What one hit of the blow that the hero is at brings. One that is held back takes
+ * longer, and one that hit with the tip is over sooner.
+ */
+export const effortOfBlow = ({ hero, stats }: Run) => {
+  const blow = blowStats(hero, stats)
+  const { recovery, tipRecovery } = blow
+  const rest = hero.isQuick ? (tipRecovery ?? recovery) : recovery
+  return effortOf({ ...blow, recovery: rest }) + hero.charge / stats.cuts
+}
 
 /** Counts the blows among what has just happened towards the next cast. */
 export const chargeSpell = (

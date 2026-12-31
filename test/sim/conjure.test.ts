@@ -82,6 +82,35 @@ describe("a spell that was found", () => {
     expect(Math.abs(slow - quick)).toBeLessThan(Math.max(slow, quick) / 2)
   })
 
+  it("asks no less of the grandmother, whose lunge is over soon if it hits", () => {
+    const { windup, active, recovery } = heroes.grandmother.stats
+    const run = holding("springCabbage", HALL, heroes.grandmother.stats)
+    run.hero.safeSteps = 1e6
+    cast(run)
+    run.conjured = []
+    // Right at her tip.
+    foeOf(run).x = run.hero.x + run.stats.reach + foeOf(run).width / 2
+    foeOf(run).stunSteps = 1000
+    play(run, { attack: true }, 1)
+    playUntil(run, isFree)
+    const { cost } = spells.springCabbage
+    expect(castsOf(run)).toBeGreaterThan(0)
+    expect(castsOf(run) * cost).toBeLessThanOrEqual(windup + active + recovery)
+  })
+
+  it("is about as strong with each who fights with a blade, a tip or a staff", () => {
+    const mightWith = (name: HeroName) => {
+      const run = holding("springCabbage", HALL, heroes[name].stats)
+      cast(run)
+      return run.conjured[0].might
+    }
+    const plain = mightWith("bellguard")
+    for (const name of ["grandmother", "foxglove"] as const) {
+      expect(mightWith(name)).toBeGreaterThan(plain * 0.85)
+      expect(mightWith(name)).toBeLessThan(plain * 1.2)
+    }
+  })
+
   it("counts the time for which a blow was held back", () => {
     const broughtBy = (heldFor: number) => {
       const clapper = { chargeSteps: 50, chargeDamage: 3 }

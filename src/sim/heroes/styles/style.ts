@@ -17,6 +17,8 @@ export type Moving = Readonly<{
  * ground and in the air. One that it finds is swung as that weapon says.
  */
 type Attack = Readonly<{
+  /** What a blow usually takes, as a part of the damage in the stats, if not that. */
+  usual?: number
   /**
    * In each step in which it could begin a blow: while it is free, and all through a
    * swing. `hero.attackWait` is above 0 while a press waits, and `hero.held.attack`

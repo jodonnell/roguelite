@@ -17,6 +17,8 @@ import type { Moving, Style } from "./style"
  */
 
 const TIP_DAMAGE = 3
+/** What a lunge takes in the middle, with those that miss or come too close. */
+const USUAL_DAMAGE = 1.5
 /** From this part of her reach on it is the tip that hits. */
 export const TIP_FROM = 0.62
 /** How fast a lunge and a riposte carry her, and for how many times as long that hits. */
@@ -132,6 +134,6 @@ const step = (now: Moving) => {
 }
 
 export const grandmother: Style = {
-  attack: { press, during: carry },
+  attack: { press, during: carry, usual: USUAL_DAMAGE },
   dash: { step },
 }
