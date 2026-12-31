@@ -1,6 +1,7 @@
 import type { Container } from "pixi.js"
 import type { Buttons, Device } from "@/src/session/buttons"
 import type { Game } from "@/src/session/game"
+import type { Volume } from "@/src/session/volume"
 import type { PaintedPlate } from "./paintPlate"
 
 /** What the pages know about the player's hands, and what a mouse does. */
@@ -8,6 +9,8 @@ export type Hands = Readonly<{
   device: () => Device
   press: (button: keyof Buttons) => void
   choose: Game["choose"]
+  /** Which is shown where the game is paused, and changed there. */
+  volume: Volume
 }>
 
 type Frame = Readonly<{

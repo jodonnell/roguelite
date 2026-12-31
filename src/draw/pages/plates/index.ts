@@ -1,6 +1,7 @@
 import { emblems } from "./emblems"
 import { family } from "./family"
 import { heirsPlate } from "./heirs"
+import { pause } from "./pause"
 import type { Plate } from "./plate"
 import { title } from "./title"
 import { upgradesPlate } from "./upgrades"
@@ -12,6 +13,7 @@ export const plates = {
   upgrades: upgradesPlate,
   emblems,
   summary: family,
+  pause,
 } satisfies Record<string, Plate>
 
 export type PlateName = keyof typeof plates

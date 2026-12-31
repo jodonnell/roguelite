@@ -21,6 +21,7 @@ const view = createView(stage, {
   device: buttonReader.device,
   press: buttonReader.press,
   choose: game.choose,
+  volume,
 })
 stage.root.addChild(volumeView.view)
 const sound = createSound(game, volume)

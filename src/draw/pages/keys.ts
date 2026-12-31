@@ -20,7 +20,7 @@ const KEYS = {
   light: { keys: ["G"], pad: [] },
 } satisfies Record<string, Record<Device, readonly string[]>>
 
-type Deed = keyof typeof KEYS
+export type Deed = keyof typeof KEYS
 
 const FACE = "#efe3c2"
 const SHINE = "#fffaf0"
@@ -102,7 +102,7 @@ const capOf = (key: string, device: Device): Container & { long: number } => {
 }
 
 /** The keys for something, side by side, with their left edge at 0. */
-const keysOf = (deed: Deed, device: Device) => {
+export const keysOf = (deed: Deed, device: Device) => {
   const row = Object.assign(new Container(), { long: 0 })
   for (const key of KEYS[deed][device]) {
     const cap = capOf(key, device)
