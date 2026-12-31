@@ -6,6 +6,7 @@ import { pageWell } from "./pageWell"
 import { paperVault } from "./paperVault"
 import { porch } from "./porch"
 import { scullery } from "./scullery"
+import { spikeWell } from "./spikeWell"
 
 /** The rooms that are painted in a way of their own. */
 export const characters: Partial<Record<RoomName, Character>> = {
@@ -15,4 +16,5 @@ export const characters: Partial<Record<RoomName, Character>> = {
   paperVault,
   porch,
   scullery,
+  spikeWell,
 }
