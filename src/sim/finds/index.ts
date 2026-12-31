@@ -8,8 +8,11 @@ import { bosunsWhistle } from "./bosunsWhistle"
 import { catsHelp } from "./catsHelp"
 import { cheeseWire } from "./cheeseWire"
 import { carouselTicket } from "./carouselTicket"
+import { bouquetBoots } from "./bouquetBoots"
+import { clingingSeed } from "./clingingSeed"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
+import { conductorsBaton } from "./conductorsBaton"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -65,8 +68,11 @@ const finds = {
   catsHelp,
   cheeseWire,
   carouselTicket,
+  bouquetBoots,
+  clingingSeed,
   cometOnALeash,
   darningNeedle,
+  conductorsBaton,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,

@@ -31,6 +31,7 @@ import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
 import { anglerFilms } from "./angler"
 import { grandmotherFilms } from "./grandmother"
+import { witchScenes } from "./foxglove"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -1024,6 +1025,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }
   },
   door: enterRealRoom,
+  ...witchScenes,
   "first-step"() {
     const game = realGame(0)
     goTo(game, "run")

@@ -9,8 +9,11 @@ import { clingingDough } from "./clingingDough"
 import { catsHelp } from "./catsHelp"
 import { cheeseWire } from "./cheeseWire"
 import { carouselTicket } from "./carouselTicket"
+import { bouquetBoots } from "./bouquetBoots"
+import { clingingSeed } from "./clingingSeed"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
+import { conductorsBaton } from "./conductorsBaton"
 import { dragonsLeftovers } from "./dragonsLeftovers"
 import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
@@ -66,8 +69,11 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   catsHelp,
   cheeseWire,
   carouselTicket,
+  bouquetBoots,
+  clingingSeed,
   cometOnALeash,
   darningNeedle,
+  conductorsBaton,
   dragonsLeftovers,
   duchessCushion,
   eggshellCrown,

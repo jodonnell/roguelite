@@ -160,6 +160,13 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       })
     }
   },
+  // These three only change what her flowers do, and are heard with those.
+  bouquetBoots: (synth) => knock(synth, 240, 0.12),
+  clingingSeed: (synth) => knock(synth, 520, 0.1),
+  conductorsBaton(synth) {
+    knock(synth, 900, 0.12)
+    knock(later(synth, 0.09), 900, 0.12)
+  },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
     const from = pitchOf("D5")
