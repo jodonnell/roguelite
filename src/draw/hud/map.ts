@@ -4,6 +4,7 @@ import type { Glass } from "../glass/paintPart"
 import { follow } from "./follow"
 import { createArrows } from "./waysLeft"
 import type { Castle } from "@/src/sim/castle"
+import { NO_WAY_BACK } from "@/src/sim/doors"
 import { rooms as templates } from "@/src/sim/rooms"
 import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
@@ -203,7 +204,9 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
     for (const room of known) {
       castle.rooms[room].exits.forEach(({ to: next }, i) => {
         const { side, screen } = rooms[room].doors[i]
-        if (side !== "right" && side !== "bottom") return
+        // All ways but those out of a hidden room are drawn from their other end.
+        const isFirst = side === "right" || side === "bottom"
+        if (!isFirst && castle.rooms[room].exits[i].by !== NO_WAY_BACK) return
         if (!rooms[room].isVisited && !rooms[next].isVisited) return
         if (!known.includes(next)) return
         const [right, down] = wayOf(side)

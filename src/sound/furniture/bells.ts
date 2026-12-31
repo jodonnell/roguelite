@@ -1,6 +1,15 @@
 import { beats, boing, click, flap, knock, mumble, thump } from "../materials"
 import { pitchOf } from "../scale"
-import { bar, bell, later, noise, softer, type Synth, tone } from "../synth"
+import {
+  bar,
+  bell,
+  later,
+  noise,
+  softer,
+  type Synth,
+  tone,
+  vary,
+} from "../synth"
 import type { Sounds } from "./sounds"
 
 const ring =
@@ -185,4 +194,21 @@ export const bells: Sounds = {
   },
   "fuse ready": (synth) =>
     knock(synth, { pitch: 520, loud: 0.34, length: 0.05 }),
+  "greatScales slams"(synth) {
+    bar(synth, { pitch: vary(110, 0.02), length: 0.5, loud: 0.42 })
+    for (const [i, after] of [0.05, 0.12, 0.2].entries()) {
+      noise(later(synth, after), {
+        from: 1700 - i * 200,
+        length: 0.04,
+        loud: 0.18,
+        q: 7,
+      })
+    }
+  },
+  "greatScales dips"(synth) {
+    bar(synth, { pitch: vary(196, 0.02), length: 0.22, loud: 0.2 })
+  },
+  "greatScales clinks"(synth) {
+    bar(synth, { pitch: vary(988, 0.06), length: 0.1, loud: 0.16 })
+  },
 }

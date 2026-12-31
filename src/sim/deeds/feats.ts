@@ -28,6 +28,8 @@ export type Feats = {
   jars: number
   tooDear: number
   fines: number
+  /** How often it was thrown up by the great scales. */
+  flung: number
   /** Cakes eaten by somebody who wasn't hungry, and cakes that had to be caught. */
   nibbles: number
   caught: number
@@ -61,6 +63,7 @@ export const createFeats = (at: number): Feats => ({
   jars: 0,
   tooDear: 0,
   fines: 0,
+  flung: 0,
   nibbles: 0,
   caught: 0,
   stillSteps: 0,
@@ -119,6 +122,9 @@ const countEvents = (run: Run, feats: Feats, health: number) => {
         break
       case "fine":
         feats.fines += 1
+        break
+      case "antic":
+        if (event.what === "flings") feats.flung += 1
         break
       case "crownFell":
         feats.champions += 1

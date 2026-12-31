@@ -10,6 +10,9 @@ const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 /** What flies off furniture: pale, as its glint is. */
 const KNOCKED = ["#fff6dc", "#d8ecf6", "#e8d8b0"]
 
+/** What comes with a yawn. */
+const DROWSY = "#b8c8ff"
+
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22
 
@@ -104,6 +107,9 @@ export const rooms = {
       dust(event, { count: 14, speed: 12 })
       shakeBy(18)
     }
+  },
+  friend({ what, ...at }, { glow }) {
+    if (what === "yawns") glow(at, 200, DROWSY, 20)
   },
   umbrella(event, { burst, ring }) {
     const { x, y } = event

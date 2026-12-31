@@ -31,7 +31,7 @@ import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
-import type { TitleChoice } from "./menu"
+import type { TitleChoice, TitlePage } from "./menu"
 import { deedPlaces, gatePlaces } from "./places"
 import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
@@ -130,7 +130,7 @@ export type Game = Readonly<{
   /** Pauses a run, as nobody is there to play it. */
   goAway: () => void
   /** Turns to a page that the title leads to. */
-  open: (page: "daily" | "chronicle") => void
+  open: (page: TitlePage) => void
   /** Keeps the gold of a run that is left for good. */
   leave: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
@@ -210,11 +210,16 @@ export const createGame = ({
   const legacy = loadLegacy(storage, seed)
   const titleNow = (): Screen => ({
     name: "title",
-    choices:
-      legacy.family.length > 0
-        ? ["begin", "daily", "chronicle", "options", "quit"]
-        : ["begin", "options", "quit"],
+    choices: [
+      "begin",
+      ...(legacy.lore.hasSmallDoor ? (["smallDoor"] as const) : []),
+      ...(legacy.family.length > 0 ? (["daily", "chronicle"] as const) : []),
+      "options",
+      "quit",
+    ],
   })
+  /** Whether the next run begins in the small house. */
+  let isBySmallDoor = false
   let screen: Screen = titleNow()
   /** What was done since the chronicle was last shown. */
   let fresh: DeedName[] = []
@@ -233,6 +238,7 @@ export const createGame = ({
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
       panes: run?.panes ?? legacy.panes,
+      lore: run?.hidden.lore ?? legacy.lore,
     })
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
@@ -265,6 +271,8 @@ export const createGame = ({
       panes: from.panes,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
+      lore: from.lore,
+      isBySmallDoor,
     })
   }
   const nextRun = (heir: Heir) => {
@@ -273,6 +281,8 @@ export const createGame = ({
     return run
   }
   const setOut = (run: Run) => {
+    // Whoever comes after goes in at the gate again.
+    isBySmallDoor = false
     // The key that led here does nothing in there until it is pressed again.
     run.hero.held = held
     show({ name: "run", run, isPaused: false, bought })
@@ -351,6 +361,7 @@ export const createGame = ({
       case "title": {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
+          isBySmallDoor = false
           // The first of the family is chosen by where it stood.
           if (legacy.family.length > 0) showHeirs()
           else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
@@ -545,7 +556,10 @@ export const createGame = ({
     open(page) {
       if (screen.name !== "title") return
       if (page === "chronicle") showChronicle()
-      else show({ name: "daily", day: today(), run: null })
+      else if (page === "smallDoor") {
+        isBySmallDoor = true
+        showHeirs()
+      } else show({ name: "daily", day: today(), run: null })
     },
     foresee() {
       if (screen.name === "run") return null

@@ -9,6 +9,7 @@ import {
   type Plan,
   readPicture,
 } from "@/src/sim/rooms/template"
+import { wayTo } from "@/src/sim/hidden/hidden"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
 import { findLeaves } from "@/src/sim/leaves"
@@ -23,6 +24,7 @@ const BOSS_WINDOWS: Readonly<Record<string, WindowName>> = {
   bellChamber: "crackedBell",
   dryingLoft: "gooseFields",
   organLoft: "windOrgan",
+  weighHouse: "moonLine",
 }
 
 /** A number of its own for each castle, from how it is laid out. */
@@ -84,9 +86,11 @@ export const doorsFrom = ({ castle }: Run, from: number) => {
 }
 
 /** The room that a room behind a room is behind, if it is one. */
-const roomBefore = ({ castle, secrets }: Run, room: number) => {
+const roomBefore = (run: Run, room: number) => {
+  const { castle, secrets } = run
   if (rooms[castle.rooms[room].template].kind !== "hidden") return null
-  return secrets.laid.find(({ way }) => way?.to === room)?.room ?? null
+  const behind = secrets.laid.find(({ way }) => way?.to === room)
+  return behind?.room ?? wayTo(run, room)?.room ?? null
 }
 
 const BOSS_MOOD: MoodName = "tempest"
@@ -209,11 +213,13 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   }
 }
 
-/** What is behind a wall of this room that may give way at any moment. */
-const hiddenFrom = ({ secrets, at }: Run): number[] =>
-  secrets.laid.flatMap(({ room, way, isSolved }) =>
+/** What is behind a wall of this room that may give way at any moment, or up its flue. */
+const hiddenFrom = ({ secrets, hidden, at }: Run): number[] => [
+  ...secrets.laid.flatMap(({ room, way, isSolved }) =>
     room === at && way && !isSolved ? [way.to] : [],
-  )
+  ),
+  ...hidden.ways.flatMap(({ room, to }) => (room === at ? [to] : [])),
+]
 
 /** The room itself, then those behind its doors, and so on, up to `far` doors. */
 export const roomsAround = (run: Run, far: number): number[] => {
