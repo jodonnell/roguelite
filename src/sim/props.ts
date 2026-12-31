@@ -25,8 +25,8 @@ type PropKind = Readonly<{
 }>
 
 export const PROPS: Readonly<Record<PropName, PropKind>> = {
-  jar: { mark: "o", width: 48, height: 60, hits: 1, gold: 3, cakeOdds: 14 },
-  chest: { mark: "$", width: 90, height: 64, hits: 3, gold: 45, cakeOdds: 4 },
+  jar: { mark: "o", width: 48, height: 60, hits: 1, gold: 3, cakeOdds: 30 },
+  chest: { mark: "$", width: 90, height: 64, hits: 3, gold: 45, cakeOdds: 10 },
   /** Worth a dare: whoever takes it wakes the traps that guard it. */
   trove: {
     mark: "*",

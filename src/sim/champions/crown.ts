@@ -6,7 +6,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { champions } from "./index"
 
 /** One in so many leaves a cake. */
-const CAKE_ODDS = 2
+const CAKE_ODDS = 4
 
 /** The health that a champion of this kind has at first. */
 export const healthOfChampion = (kind: Foe["kind"]) =>

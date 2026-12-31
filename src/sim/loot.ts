@@ -22,7 +22,7 @@ export type Loot = Body & {
 
 const COIN_SIZE = 26
 const CAKE_SIZE = 40
-const CAKE_HEALTH = 25
+const CAKE_HEALTH = 16
 const GRAVITY = 0.9
 /** What is left of its speed after it hits the floor. */
 const BOUNCINESS = 0.5
