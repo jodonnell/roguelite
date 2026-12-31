@@ -14,6 +14,7 @@ import {
   playRun,
   type Setting,
 } from "./measure"
+import { lookAtFamily, playFamily } from "./pacing"
 
 /** What a worker is asked to play. */
 type Job =
@@ -35,6 +36,8 @@ type Job =
       boss?: RoomName
     }
   | { kind: "candles"; seed: number; level: LevelName; most: number }
+  | { kind: "castles"; seed: number; heirs: number }
+  | { kind: "family"; seed: number; level: LevelName; heirs: number }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -56,6 +59,10 @@ const play = (job: Job) => {
       return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
     case "candles":
       return playCandles(job.seed, job.level, job.most)
+    case "castles":
+      return lookAtFamily(job.seed, job.heirs)
+    case "family":
+      return playFamily(job.seed, job.level, job.heirs)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }
