@@ -82,10 +82,10 @@ test("it is heard from the first key on, until it is muted", async ({
 test("the music leaves no gaps when frames are slow", async ({ page }) => {
   await page.addInitScript(() => {
     const all: number[] = []
-    const { start } = OscillatorNode.prototype
-    OscillatorNode.prototype.start = function (at = 0) {
+    const { start } = AudioBufferSourceNode.prototype
+    AudioBufferSourceNode.prototype.start = function (at = 0, ...rest) {
       all.push(at)
-      start.call(this, at)
+      start.call(this, at, ...rest)
     }
     window.requestAnimationFrame = (callback) =>
       window.setTimeout(() => callback(performance.now()), 1500)
@@ -102,7 +102,7 @@ test("the music leaves no gaps when frames are slow", async ({ page }) => {
   const heard = await page.evaluate(() => starts.slice(sinceKey))
   heard.sort((a, b) => a - b)
   const gaps = heard.slice(1).map((at, i) => at - heard[i])
-  // The tune on the pages has a note or a string at least every other beat.
+  // The title has a note or a drum in every beat.
   expect(heard.at(-1)! - heard[0]).toBeGreaterThan(3)
   expect(Math.max(...gaps)).toBeLessThan(1)
 })

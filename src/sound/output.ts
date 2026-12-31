@@ -6,11 +6,13 @@ export type Output = Readonly<{
   /** How loud all of it is, and how loud the music is within it. */
   all: GainNode
   effects: GainNode
+  /** The music is played dry, as its drums and its bass want no hall. */
   music: GainNode
+  /** Those of its players who stand in the hall. */
+  musicHall: GainNode
 }>
 
 const EFFECTS_ECHO = 0.16
-const MUSIC_ECHO = 0.42
 /** The music stays behind the blows, which have to be heard first. */
 const MUSIC_LEVEL = 0.5
 const ECHO_SECONDS = 2.2
@@ -86,20 +88,20 @@ export const createOutput = (context: BaseAudioContext): Output => {
   hall.buffer = hallOf(context)
   hall.connect(all)
 
-  const busWith = (level: number, echo: number) => {
+  const busTo = (...ways: readonly (readonly [AudioNode, number])[]) => {
     const bus = context.createGain()
-    const dry = context.createGain()
-    const wet = context.createGain()
-    dry.gain.value = level
-    wet.gain.value = level * echo
-    bus.connect(dry).connect(all)
-    bus.connect(wet).connect(hall)
+    for (const [to, level] of ways) {
+      const way = context.createGain()
+      way.gain.value = level
+      bus.connect(way).connect(to)
+    }
     return bus
   }
   return {
     all,
-    effects: busWith(1, EFFECTS_ECHO),
-    music: busWith(MUSIC_LEVEL, MUSIC_ECHO),
+    effects: busTo([all, 1], [hall, EFFECTS_ECHO]),
+    music: busTo([all, MUSIC_LEVEL]),
+    musicHall: busTo([hall, MUSIC_LEVEL]),
   }
 }
 
@@ -108,13 +110,15 @@ const gainOf = (level: number) => (level / MOST_VOLUME) ** 2
 const TURN_SECONDS = 0.03
 
 export const turnTo = (
-  { all, effects, music }: Output,
+  { all, effects, music, musicHall }: Output,
   { levels, isMuted }: Pick<Volume, "levels" | "isMuted">,
 ) => {
   const now = all.context.currentTime
   const loud = isMuted ? 0 : gainOf(levels.all)
   all.gain.setTargetAtTime(loud, now, TURN_SECONDS)
-  music.gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
+  for (const { gain } of [music, musicHall]) {
+    gain.setTargetAtTime(gainOf(levels.music), now, TURN_SECONDS)
+  }
   effects.gain.setTargetAtTime(gainOf(levels.sounds), now, TURN_SECONDS)
 }
 

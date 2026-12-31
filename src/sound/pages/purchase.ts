@@ -1,18 +1,19 @@
 import { glow, tinkle } from "../glass"
-import { castle } from "../music/castle"
-import { BARS, BEATS, noteAt } from "../music/piece"
+import { panes } from "../music/panes"
+import { BARS, noteAt, STEPS } from "../music/piece"
 import { pitchOf } from "../scale"
 import { later, noise, type Synth, tone } from "../synth"
 
 type Step = Readonly<{ pitch: number; chord: readonly number[] }>
 
-/** The castle's tune, note by note, each with the chord that belongs to it. */
-const TUNE: readonly Step[] = castle.phrases.flatMap(({ tune, chords }) =>
-  Array.from({ length: BARS * BEATS }).flatMap((_, place) => {
-    const bar = Math.floor(place / BEATS)
-    const note = noteAt(tune, { bar, beat: place % BEATS })
-    return note ? [{ pitch: note.pitch, chord: chords[bar].map(pitchOf) }] : []
-  }),
+/** The castle's hook, note by note, each with the chord that belongs to it. */
+const TUNE: readonly Step[] = Array.from({ length: BARS * STEPS }).flatMap(
+  (_, place) => {
+    const bar = Math.floor(place / STEPS)
+    const note = noteAt(panes.hook, { bar, step: place % STEPS })
+    const chord = panes.chords[bar].map(pitchOf)
+    return note ? [{ pitch: note.pitch, chord }] : []
+  },
 )
 
 const glass = (synth: Synth, pitch: number, loud: number, length: number) => {
