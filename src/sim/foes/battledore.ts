@@ -16,10 +16,10 @@ const HOVER_ASIDE = 330
 const HOVER_ABOVE = 60
 const NOTICES = 900
 const SERVES_FROM = 620
-const IDLE_STEPS = 48
+const IDLE_STEPS = 38
 const WINDUP_STEPS = 44
 const STRIKE_STEPS = 16
-const SERVE_SPEED = 9.5
+const SERVE_SPEED = 10.8
 /** With each return it hits harder. */
 const FASTER = 2.6
 const DAMAGE = 15
@@ -35,7 +35,7 @@ const FETCH_WAITS = 26
 /** A chick that it can't get at is replaced by another. */
 const GIVES_UP = 420
 const SINK_SPEED = 7
-const MISSED_STEPS = 125
+const MISSED_STEPS = 105
 const NEW_CHICK_STEPS = 60
 
 const chickOf = (foe: Foe, { shots }: Run): Shot | undefined =>
