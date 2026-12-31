@@ -1,8 +1,8 @@
+import { line } from "../glass/brush"
 import { dress, GOLD } from "./dress"
 
-const PINE = "#2a8a68"
-const WINE = "#b8468a"
-const NAVY = "#3f5fd0"
+const NAVY = "#4a72ec"
+const IVORY = "#e8d4b8"
 
 const LEAVES = 6
 
@@ -18,20 +18,27 @@ const sprig = (way: 1 | -1) =>
     ]
     return {
       points: [...at(-8, 0), ...at(4, 7.5), ...at(21, 0), ...at(4, -7.5)],
-      colors: [i % 2 ? GOLD : "#ffe890"],
-      light: 1.35,
-      outer: 3.6,
+      colors: [i % 2 ? GOLD : "#ffd84a"],
+      light: 1.6,
+      outer: 3.2,
+      painted: {
+        relief: 0.5,
+        deep: "#d0802c",
+        high: "#fffcc0",
+        strokes: [line([...at(-6, 0), ...at(18, 0)], 2, { strength: 0.7 })],
+      },
     }
   }).toReversed()
 
 /** All that its writer ever wrote, bound in the best cloth, with laurels. */
 export const omnibus = dress("omnibus", {
   colors: {
-    "#8a4fc0": PINE,
-    "#23a59a": WINE,
-    "#e8783a": NAVY,
-    "#e0385a": GOLD,
-    "#8a4a30": "#4a2a5a",
+    "#44b04c": NAVY,
+    "#1c6a74": "#3a2494",
+    "#d8f884": "#a8e4ff",
+    "#a8449c": IVORY,
+    "#6a2490": "#8a5a90",
+    "#ffb0d0": "#fffbe8",
   },
   parts: {
     laurels: {
@@ -57,5 +64,6 @@ export const omnibus = dress("omnibus", {
     rest: { pose: { laurels: { turn: 0.22, y: 8 } } },
   },
   fits: 0.91,
-  splinters: [PINE, WINE, NAVY, "#fff0c4", GOLD],
+  glow: { color: "#4a6ad0", floor: "#ffd06a" },
+  splinters: [NAVY, IVORY, "#a8e4ff", "#fff0c4", GOLD],
 })

@@ -59,15 +59,23 @@ const copyOf = (run: Run): Run => {
     // Nothing arrives, and no gate opens, in a thought.
     siege: null,
   }
+  const { stats, finds, gear, folk, hero, spell, shots, conjured, odd } = run
   return {
     ...run,
     rooms,
-    finds: { ...structuredClone(run.finds), changed: run.finds.changed },
-    hero: structuredClone(run.hero),
-    spell: run.spell && { ...run.spell },
-    shots: structuredClone(run.shots),
-    conjured: structuredClone(run.conjured),
-    odd: structuredClone(run.odd),
+    // Several remember which stats they have changed. Copied at once, those are still
+    // the same ones.
+    ...structuredClone({
+      stats,
+      finds,
+      gear,
+      folk,
+      hero,
+      spell,
+      shots,
+      conjured,
+      odd,
+    }),
     events: [],
   }
 }

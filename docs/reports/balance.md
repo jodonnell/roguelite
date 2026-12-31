@@ -101,7 +101,7 @@ numbers too low.
 
 - `src/sim/props.ts`: two odds.
 - `src/sim/heroes/knacks/bellguard.ts`: three constants that only it uses are no longer exported.
-- `test/sim/quirks/castle/castle.ts`: its sleepy bot tries two tricks, or a boss took it over two minutes.
+- `test/sim/quirks/castle/castle.ts`: its sleepy bot tries four tricks at once, or a boss took it over two and a half minutes.
 
 ## Round 2
 

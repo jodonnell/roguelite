@@ -1,5 +1,5 @@
 import { createAir } from "./air"
-import type { Painted } from "./paint"
+import type { LitGlass } from "./paint"
 import { MOST_PANES } from "./sheet"
 
 /*
@@ -45,22 +45,16 @@ export type Alight = Readonly<{
   flare: (x: number, y: number, reach: number, steps: number) => void
   /** The same, but it was long ago. */
   settle: (x: number, y: number, reach: number) => void
-  /**
-   * All goes out in so many steps, the panes nearest to this place last. Those
-   * that are `most` away are the first.
-   */
-  quench: (x: number, y: number, steps: number, most: number) => void
+  /** All goes out in so many steps, the panes nearest to this place last. */
+  quench: (x: number, y: number, steps: number) => void
   /** Turns the beams: the sun is so far aside of its place. */
   turn: (aside: number) => void
-  /**
-   * Goes on by a step. Tells whether anything has changed. What isn't seen is
-   * worked out only when it is seen again.
-   */
-  step: (isSeen: boolean) => boolean
+  /** Goes on by a step. Tells whether anything has changed. */
+  step: () => boolean
 }>
 
 /** `lasting` is the part of all panes that glimmer from the start. */
-export const createAlight = (room: Painted, lasting: number): Alight => {
+export const createAlight = (room: LitGlass, lasting: number): Alight => {
   const { count, paneX, paneY, unlit, chance } = room
   const panes = new Uint8Array(MOST_PANES * 4)
   /** When each pane catches light. */
@@ -79,8 +73,6 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
   let hasTurned = false
   /** Until when something changes. */
   let changesUntil = 0
-  /** Something has changed while nobody saw it. */
-  let isBehind = false
 
   for (let pane = 0; pane < count; pane += 1) {
     base[pane] = chance[pane] < lasting ? LASTING : 0
@@ -102,12 +94,19 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
   }
 
   const air = createAir(room)
-  const lightAir = () => air.light(panes, aside)
-  lightAir()
+  /** Several steps may go by between two frames: it is worked out for the last. */
+  let isStale = true
+  const lightAir = () => {
+    isStale = true
+  }
 
   return {
     panes,
-    air: air.map,
+    get air() {
+      if (isStale) air.light(panes, aside)
+      isStale = false
+      return air.map
+    },
     spread(x, y, reach, most = 1) {
       forEachNear(x, y, reach, (pane, far) => {
         const start = now + (far + chance[pane] * MOST_DELAY) / SPEED
@@ -134,7 +133,11 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
       })
       changesUntil = Math.max(changesUntil, now + steps + 1)
     },
-    quench(x, y, steps, most) {
+    quench(x, y, steps) {
+      let most = 1
+      forEachNear(x, y, Infinity, (_, far) => {
+        most = Math.max(most, far)
+      })
       forEachNear(x, y, Infinity, (pane, far) => {
         const early = (1 - far / most) * (1 - UNEVEN) + chance[pane] * UNEVEN
         ends[pane] = now + early * (steps - QUENCH_STEPS)
@@ -145,13 +148,9 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
       hasTurned = to !== aside
       aside = to
     },
-    step(isSeen) {
+    step() {
       now += 1
-      if (!isSeen) {
-        isBehind ||= hasTurned || now <= changesUntil
-        return false
-      }
-      if (now > changesUntil && !isBehind) {
+      if (now > changesUntil) {
         if (hasTurned) lightAir()
         return hasTurned
       }
@@ -166,9 +165,9 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
         }
         const age = now - starts[pane]
         const flareAge = (now - flares[pane]) / flareSteps
-        const isCatching = age > 0 && (isBehind || age <= FLASH_STEPS + 1)
+        const isCatching = age > 0 && age <= FLASH_STEPS + 1
         const isFlaring = flareAge > 0 && flareAge < 1 + 2 / flareSteps
-        if (!isBehind && !isCatching && !isFlaring) continue
+        if (!isCatching && !isFlaring) continue
         const goal = goals[pane]
         if (isCatching) {
           base[pane] = Math.max(base[pane], smooth(0, CATCH_STEPS, age) * goal)
@@ -185,7 +184,6 @@ export const createAlight = (room: Painted, lasting: number): Alight => {
         panes[pane * 4] = Math.max(base[pane], flare) * 255
         panes[pane * 4 + 1] = Math.max(flash, flare) * 255
       }
-      isBehind = false
       lightAir()
       return true
     },

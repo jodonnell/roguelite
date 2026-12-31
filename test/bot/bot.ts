@@ -34,6 +34,8 @@ export type Level = Readonly<{
   care: number
   /** How many tricks with its knack, its weapon or a spell come to its mind at once. */
   tricks: number
+  /** It goes straight to the boss, and not to every room first. */
+  isHurried?: boolean
 }>
 
 export const LEVELS = {
@@ -303,6 +305,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   }
 
   /** The door on the way to the nearest room that it hasn't been in. */
+  const isWanted = (room: number) =>
+    level.isHurried ? room === run.castle.boss : !run.rooms[room].isVisited
   const sideOnwards = (): number | null => {
     const from = new Map<number, number | null>([[run.at, null]])
     for (const [room, first] of from) {
@@ -311,7 +315,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       for (const { door, to: next } of exits) {
         if (from.has(next)) continue
         const way = first ?? door
-        if (!run.rooms[next].isVisited) return way
+        if (isWanted(next)) return way
         from.set(next, way)
       }
     }
@@ -638,7 +642,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     const all = [...plans, ...more].filter(
       ({ attackAt }) => !isIdle || attackAt === NEVER,
     )
-    thinkIn = isCalm ? 20 : level.thinksEvery
+    thinkIn = Math.max(level.thinksEvery, isCalm ? 20 : 0)
     if (chance(level.slips)) {
       since = 0
       now = all[draw(keeper, all.length)]
