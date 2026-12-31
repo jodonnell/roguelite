@@ -76,8 +76,7 @@ export const layerArea = (name: LayerName, room: Size): Area => {
 /** The size of a piece is a multiple of this: so its pixels are whole. */
 const WHOLE = 20
 
-/** The pieces in which a layer is painted. They share edges, and fill it. */
-export const tilesOf = (name: LayerName, room: Size): Area[] => {
+const cutTiles = (name: LayerName, room: Size): Area[] => {
   const { x, y, width, height } = layerArea(name, room)
   const columns = Math.max(1, Math.round(width / TILE.width))
   const rows = Math.max(1, Math.round(height / TILE.height))
@@ -89,4 +88,14 @@ export const tilesOf = (name: LayerName, room: Size): Area[] => {
     width: wide,
     height: high,
   }))
+}
+
+const known = new Map<string, readonly Area[]>()
+
+/** The pieces in which a layer is painted. They share edges, and fill it. */
+export const tilesOf = (name: LayerName, room: Size): readonly Area[] => {
+  const key = `${name} ${room.width} ${room.height}`
+  const tiles = known.get(key) ?? cutTiles(name, room)
+  known.set(key, tiles)
+  return tiles
 }

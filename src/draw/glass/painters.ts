@@ -29,8 +29,18 @@ const MOST_WORKERS = Math.max(
 /** How often something is tried if its worker fails. */
 const MOST_TRIES = 2
 
+/** What there is to say of each plan is long, so each gets a short name. */
+const names = new Map<string, string>()
+
 /** The same for plans that look the same. */
-export const keyOf = ({
+export const keyOf = (plan: RoomPlan): string => {
+  const all = describe(plan)
+  const name = names.get(all) ?? `room ${names.size}`
+  names.set(all, name)
+  return name
+}
+
+const describe = ({
   grid,
   leaves,
   ways,
