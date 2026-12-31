@@ -97,7 +97,7 @@ const DAWN = 3
 
 /** Where the candles stand, on the edge of the bed. */
 const candleX = (i: number, count: number) =>
-  960 + (i - (count - 1) / 2) * (count > 5 ? 118 : 170)
+  960 + (i - (count - 1) / 2) * (count > 5 ? 104 : 170)
 /** And the family, on the hills on both sides. */
 const PLACES = [
   { x: 300, y: 648 },
@@ -184,7 +184,7 @@ export const createEndingPage = (hands: Hands): Page => {
           y: ENDING_WORDS.top - 8,
           children: [person.view],
         })
-        stand.scale.set(count > 5 ? 0.66 : 0.8)
+        stand.scale.set(count > 5 ? 0.6 : 0.8)
         candles.addChild(stand)
         return person
       })

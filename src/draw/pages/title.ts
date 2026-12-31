@@ -43,7 +43,7 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   options: "Options",
   quit: "Quit",
 }
-const CHOICE = { bottom: 1000, height: 54, most: 216 }
+const CHOICE = { bottom: 984, height: 52, most: 216 }
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {

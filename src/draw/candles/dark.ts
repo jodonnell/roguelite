@@ -1,7 +1,9 @@
 import { Container, type PointData, Sprite, Texture } from "pixi.js"
 import { isLit } from "@/src/sim/candles/candles"
+import { RISING_STEPS } from "@/src/sim/candles/lastWord"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "../between"
 import { createCrowd } from "../things/crowd"
 import type { Glass } from "../glass/paintPart"
@@ -11,11 +13,15 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 const COARSE = 12
 const NIGHT = "rgb(8, 5, 28)"
 /** How dark it is where there is no light at all, and how soon it goes. */
-const DARKEST = 0.93
+const DARKEST = 0.82
 const LIFTS_BY = 0.02
 const HERO_LIGHT = 350
 const FALLEN_LIGHT = 260
 const DANGER_LIGHT = 190
+/** Who does nothing yet is only guessed at, but a lord is always seen. */
+const FOE_GLOW = 0.5
+const LORD_LIGHT = 240
+const WAKE_LIGHT = 480
 const SHOT_LIGHT = 130
 const GOLD_LIGHT = 70
 /** Shaken pictures show a little more than the screen. */
@@ -47,20 +53,26 @@ export const createDark = (corner: () => PointData) => {
   let much = 0
 
   const lightsOf = (run: Run, alpha: number): Light[] => {
-    const { hero, rooms, at, shots, step } = run
+    const { hero, rooms, at, shots, step, candles } = run
+    const { lastWord } = candles
     const { fallen, foes, loot } = rooms[at]
     const own = placeOf(hero, alpha)
     const breath = Math.sin(step / 23) * 8
     return [
       { x: own.x, y: own.y - hero.height / 2, reach: HERO_LIGHT + breath },
       ...fallen.map(({ x, y }) => ({ x, y, reach: FALLEN_LIGHT, much: 0.85 })),
-      ...foes
-        .filter(({ mood }) => mood === "windup" || mood === "strike")
-        .map((foe) => {
-          const { x, y } = placeOf(foe, alpha)
-          const reach = DANGER_LIGHT + foe.width / 2
-          return { x, y: y - foe.height / 2, reach }
-        }),
+      ...foes.map((foe) => {
+        const { x, y } = placeOf(foe, alpha)
+        const { isBoss } = kindOf(foe.kind)
+        const isDanger = foe.mood === "windup" || foe.mood === "strike"
+        const light = isBoss ? LORD_LIGHT : DANGER_LIGHT
+        // The candles of its wake light all of it.
+        const isWaking = isBoss && (lastWord ?? RISING_STEPS) < RISING_STEPS
+        if (isWaking) return { x, y: y - foe.height / 2, reach: WAKE_LIGHT }
+        const reach = light * (isDanger ? 1 : 0.6) + foe.width / 2
+        const part = isBoss ? 0.9 : FOE_GLOW
+        return { x, y: y - foe.height / 2, reach, much: isDanger ? 1 : part }
+      }),
       ...shots.map((shot) => ({ ...placeOf(shot, alpha), reach: SHOT_LIGHT })),
       ...loot.map((one) => ({ ...placeOf(one, alpha), reach: GOLD_LIGHT })),
     ]
@@ -104,9 +116,11 @@ export const createDark = (corner: () => PointData) => {
         const { x, y } = placeOf(foe, alpha)
         const middle = y - foe.height * 0.62
         const near = Math.max(
-          ...lights.map(
-            (one) => 1 - Math.hypot(one.x - x, one.y - middle) / one.reach,
-          ),
+          ...lights
+            .filter(({ much: part = 1 }) => part > FOE_GLOW)
+            .map(
+              (one) => 1 - Math.hypot(one.x - x, one.y - middle) / one.reach,
+            ),
         )
         // Only the eyes are seen of who is in the dark, and they blink.
         const isBlinking = (run.step + foe.id * 47) % 150 < 7

@@ -40,7 +40,7 @@ const createGhost = (name: HeroName) => {
       // It draws back a little more until it lets go.
       figure.rotation = -facing * 0.2 * part
       figure.scale.set(facing, 1)
-      figure.alpha = Math.min(1, age / 12) * (0.2 + 0.4 * part)
+      figure.alpha = Math.min(1, age / 12) * (0.42 + 0.33 * part)
       swing.visible = isWarning
       swing.alpha = 0.35 + 0.5 * part
       swing.position.set((box.left + box.right) / 2, (box.top + box.bottom) / 2)
