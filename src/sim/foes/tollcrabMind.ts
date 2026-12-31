@@ -10,7 +10,7 @@ export type Mind = {
   /** Its health a step ago, and when it lay down open. */
   health: number
   opened: number
-  /** The blows that it has taken since it began, or its clapper has. */
+  /** The blows that it has taken since it began. */
   blows: number
   /** Where it runs to. */
   goal: number

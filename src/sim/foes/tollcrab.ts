@@ -153,8 +153,9 @@ const isOver = ({ x, y, width, height }: Foe, hero: Run["hero"]) =>
 /**
  * The boss: an old crab that lives in a cracked bell. Nothing gets at it in there, so
  * it has to be made to come to grief by its own doing: each attack has an answer that
- * leaves it lying open, and it looks out a little in each wind-up. It cracks twice as it is beaten. After the first, what goes out
- * comes back. After the second it is out of its house, and that hangs in the room.
+ * leaves it lying open, and it looks out a little in each wind-up. It cracks twice as
+ * it is beaten. After the first, what goes out comes back. After the second it is out
+ * of its house, and that hangs in the room.
  */
 export const tollcrab: FoeKind = {
   name: "Tollcrab",

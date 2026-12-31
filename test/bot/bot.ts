@@ -171,7 +171,7 @@ const SPIKES_DAMAGE = 15
 /** What it is worth to turn something of the Tollcrab against it. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
-const HOUSE_DAMAGE = 20
+const HOUSE_DAMAGE = 22
 const LIFTS: readonly string[] = ["toll", "hang", "drop"]
 const LIFT_WORTH = 15
 const LURES_WITHIN = 7 * CELL

@@ -22,7 +22,7 @@ const SWAY_SPIN = 0.004
 const LEAST_SWING = 0.13
 /** Nobody holds it aside for longer. */
 const DRAWN_STEPS = 90
-const DAMAGE = 20
+const DAMAGE = 22
 /** It wears off a little each time that it has hit the hero. */
 const HURTS_FROM = 0.004
 

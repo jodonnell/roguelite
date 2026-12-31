@@ -36,6 +36,17 @@ const STRETCHED: Pose = [
   { ahead: -140, up: 45 },
 ]
 
+/** One swings the clapper, and waits to catch it. */
+const THROWING: Moves = {
+  windup: [
+    { ahead: -60, up: 200 },
+    { ahead: -150, up: 50 },
+  ],
+  strike: STRETCHED,
+  rest: SPREAD,
+  hurtsFor: 0,
+}
+
 const RUNNING: Moves = {
   windup: [
     { ahead: 165, up: 90 },
@@ -64,16 +75,8 @@ const MOVES: Readonly<Record<string, Moves>> = {
     rest: SPREAD,
     hurtsFor: 0,
   },
-  /** One swings the clapper, and waits to catch it. */
-  clapper: {
-    windup: [
-      { ahead: -60, up: 200 },
-      { ahead: -150, up: 50 },
-    ],
-    strike: STRETCHED,
-    rest: SPREAD,
-    hurtsFor: 0,
-  },
+  clapper: THROWING,
+  clapperAgain: THROWING,
   hang: { windup: ON_ROPE, strike: ON_ROPE, rest: SPREAD, hurtsFor: 0 },
   /** It lands with them flat on the floor. */
   drop: { from: ON_ROPE, windup: SPREAD, strike: SPREAD, rest: SPREAD },

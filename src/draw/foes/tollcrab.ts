@@ -196,6 +196,7 @@ const eye = (which: 0 | 1) => {
     "windup drop": look("wide"),
     "strike drop": look("wide"),
     "strike clapper": look("wide"),
+    "strike clapperAgain": look("wide"),
     strike: look("angry"),
     rest: look("tired"),
     "rest scuttle": look("dazed"),
@@ -205,6 +206,7 @@ const eye = (which: 0 | 1) => {
     "rest toll": look("dazed"),
     "rest hang": look("dazed"),
     "rest clapper": look("dazed"),
+    "rest clapperAgain": look("dazed"),
     "rest trip": look("dazed"),
     "rest stars": look("dazed"),
   }
@@ -298,6 +300,32 @@ const RUNNING = {
   },
   steps: 5,
 }
+/** It leans back with the clapper in its claw. */
+const LEANING_BACK = {
+  pose: {
+    body: { y: 6, turn: -0.06 },
+    bell: { y: -14, turn: -0.1, tall: -0.06 },
+    clapper: GONE,
+    farStalk: { turn: 0.4 },
+    nearStalk: { turn: 0.6 },
+    frontPincer: { turn: -0.3 },
+  },
+  steps: 40,
+  ease: creep,
+} as const
+/** It looks after it, with an open claw to catch it. */
+const LOOKING_AFTER = {
+  pose: {
+    body: { y: 6 },
+    bell: { y: -4, turn: 0.05 },
+    clapper: GONE,
+    farStalk: { turn: 0.1 },
+    nearStalk: { turn: 0.3 },
+    frontPincer: { turn: -0.2 },
+  },
+  steps: 5,
+} as const
+
 /** It has come to grief, and doesn't know which way is up. */
 const DIZZY = {
   pose: {
@@ -592,32 +620,13 @@ export const tollcrab: FoeGlass = {
       steps: 7,
       ease: easeOut,
     },
-    // It leans back with the clapper in its claw.
-    "windup clapper": {
-      pose: {
-        body: { y: 6, turn: -0.06 },
-        bell: { y: -14, turn: -0.1, tall: -0.06 },
-        clapper: GONE,
-        farStalk: { turn: 0.4 },
-        nearStalk: { turn: 0.6 },
-        frontPincer: { turn: -0.3 },
-      },
-      steps: 40,
-      ease: creep,
-    },
-    // It looks after it, with an open claw to catch it.
-    "strike clapper": {
-      pose: {
-        body: { y: 6 },
-        bell: { y: -4, turn: 0.05 },
-        clapper: GONE,
-        farStalk: { turn: 0.1 },
-        nearStalk: { turn: 0.3 },
-        frontPincer: { turn: -0.2 },
-      },
-      steps: 5,
-    },
+    "windup clapper": LEANING_BACK,
+    // It has caught it, and takes aim again.
+    "windup clapperAgain": { ...LEANING_BACK, steps: 22 },
+    "strike clapper": LOOKING_AFTER,
+    "strike clapperAgain": LOOKING_AFTER,
     "rest clapper": DIZZY,
+    "rest clapperAgain": DIZZY,
     "rest toll": DIZZY,
     "rest hang": DIZZY,
     "rest rebound": DIZZY,

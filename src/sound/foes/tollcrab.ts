@@ -73,6 +73,15 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
       tone(synth, { from: from / 2, to: from * 0.8, loud: 0.16, ...round })
     })
   },
+  /** It has caught it, and whirls it round twice. */
+  clapperAgain(synth) {
+    ;[0, 0.27].forEach((after, i) => {
+      const round = { after, attack: 0.07, length: 0.09 }
+      const from = 550 + i * 160
+      noise(synth, { from, to: from * 1.9, q: 2, loud: 0.32, ...round })
+      tone(synth, { from: from / 2, to: from * 0.8, loud: 0.18, ...round })
+    })
+  },
   /** It scrapes round on its heels, and taps twice. */
   rebound(synth) {
     const scrape = { attack: 0.08, length: 0.18, loud: 0.34, q: 2 }
@@ -117,6 +126,14 @@ const snap = (synth: Synth) => {
   tone(synth, { type: "square", from: 900, to: 360, ...jaw })
   noise(synth, { from: 700, to: 1900, attack: 0.03, length: 0.25, loud: 0.26 })
 }
+/** Something heavy on a chain goes out, and comes back. */
+const fling = (synth: Synth) => {
+  const out = { attack: 0.03, hold: 0.2, length: 0.4, loud: 0.34 }
+  noise(synth, { from: 900, to: 300, q: 1.4, ...out })
+  const back = { after: 0.75, attack: 0.45, hold: 0.1, length: 0.1 }
+  noise(synth, { from: 300, to: 900, q: 1.4, loud: 0.32, ...back })
+}
+
 const leap = (synth: Synth) => {
   const up = { attack: 0.04, length: 0.32, loud: 0.26 }
   tone(synth, { type: "triangle", from: 130, to: 420, ...up })
@@ -145,13 +162,8 @@ const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
     const fall = { after: 0.03, attack: 0.05, hold: 0.15, length: 0.2 }
     tone(synth, { from: 620, to: 130, loud: 0.22, ...fall })
   },
-  /** Something heavy on a chain goes out, and comes back. */
-  clapper(synth) {
-    const out = { attack: 0.03, hold: 0.2, length: 0.4, loud: 0.34 }
-    noise(synth, { from: 900, to: 300, q: 1.4, ...out })
-    const back = { after: 0.75, attack: 0.45, hold: 0.1, length: 0.1 }
-    noise(synth, { from: 300, to: 900, q: 1.4, loud: 0.32, ...back })
-  },
+  clapper: fling,
+  clapperAgain: fling,
   rebound: run,
   nip: snap,
   nipAgain: snap,

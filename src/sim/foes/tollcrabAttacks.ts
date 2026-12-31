@@ -107,7 +107,7 @@ const sendWaves = (
     launch(run, {
       look: "wave",
       size: WAVE_SIZE,
-      damage: 21,
+      damage: 22,
       gravity: 0,
       x: foe.x + (way * foe.width) / 2,
       y: foe.y,
@@ -142,8 +142,8 @@ const leapOn = (foe: Foe, run: Run): boolean => {
 
 const isClapper = ({ look }: Shot) => look === "clapper"
 
-/** Throws the clapper, or what is left of its flight, at the hero. It comes back. */
-const throwClapper = (foe: Foe, run: Run, steps: number) => {
+/** Throws the clapper at the hero. It comes back. */
+const throwClapper = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
   const { x, facing } = foe
   const wall = facing > 0 ? widthOf(run) - CELL : CELL
@@ -152,18 +152,18 @@ const throwClapper = (foe: Foe, run: Run, steps: number) => {
     Math.abs(wall - x) - CLAPPER_SIZE,
     CLAPPER_FARTHEST,
   )
-  const speed = (2 * far) / steps
+  const speed = (2 * far) / CLAPPER_STEPS
   launch(run, {
     look: "clapper",
     size: CLAPPER_SIZE,
-    damage: 21,
+    damage: 22,
     gravity: 0,
     x,
     y: foe.y - 22,
     vx: facing * speed,
     vy: 0,
-    drift: (-facing * speed) / steps,
-    lasts: 2 * steps + 20,
+    drift: (-facing * speed) / CLAPPER_STEPS,
+    lasts: 2 * CLAPPER_STEPS + 20,
     goesOn: true,
   })
 }
@@ -180,6 +180,24 @@ const isAtCrab = (foe: Foe, shot: Shot) => {
   return [boxOf(foe), ...clawsOf(foe).map(({ box }) => box)].some((box) =>
     overlaps(box, ahead),
   )
+}
+
+/** Throws its clapper, and says how that is back, once it is. */
+const catchClapper = (foe: Foe, run: Run): "caught" | "struck" | null => {
+  if (foe.moodSteps === 1) {
+    throwClapper(foe, run)
+    return null
+  }
+  const thrown = run.shots.find(isClapper)
+  if (!thrown) {
+    // Somebody has it, and that isn't the crab.
+    bonk(run, foe, "robbed")
+    return null
+  }
+  const isOnWayBack = thrown.vx * foe.facing < 0
+  if (!isOnWayBack || !isAtCrab(foe, thrown)) return null
+  run.shots = run.shots.filter((shot) => shot !== thrown)
+  return thrown.isFriendly ? "struck" : "caught"
 }
 
 export const houseIn = ({ rooms, at }: Run): Piece | undefined =>
@@ -281,8 +299,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   },
   /**
    * Throws its clapper along the floor, and it comes back. Jump it twice, or hit it
-   * back: that rings the bell with the crab in it. Once it has cracked, it hits it
-   * back at the hero first.
+   * back: that rings the bell with the crab in it.
    */
   clapper: {
     windupSteps: 40,
@@ -290,28 +307,27 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     isHarmless: true,
     windup: turnToHero,
     strike(foe, run) {
-      if (foe.moodSteps === 1) {
-        throwClapper(foe, run, CLAPPER_STEPS)
-        return false
-      }
-      const thrown = run.shots.find(isClapper)
-      if (!thrown) {
-        // Somebody has it, and that isn't the crab.
-        bonk(run, foe, "robbed")
-        return false
-      }
-      const mind = mindOf(foe)
-      const isHome = isAtCrab(foe, thrown)
-      const isOnWayBack = thrown.vx * foe.facing < 0
-      if (!isHome || !isOnWayBack) return false
-      run.shots = run.shots.filter((shot) => shot !== thrown)
-      if (!thrown.isFriendly) return true
-      if (mind.blows < foe.cracks) {
-        mind.blows += 1
-        thud(foe, run)
-        throwClapper(foe, run, CLAPPER_STEPS - 8)
-      } else bonk(run, foe, "clapper")
+      const flight = catchClapper(foe, run)
+      if (flight !== "struck") return flight === "caught"
+      // Once it has cracked, it knows that one, and catches it.
+      if (foe.cracks > 0) begin(foe, "clapperAgain")
+      else bonk(run, foe, "clapper")
       return false
+    },
+  },
+  /**
+   * Throws what was hit back at it once more. It takes aim again before that, or no
+   * hero could swing again in time.
+   */
+  clapperAgain: {
+    windupSteps: 30,
+    restSteps: 46,
+    isHarmless: true,
+    windup: turnToHero,
+    strike(foe, run) {
+      const flight = catchClapper(foe, run)
+      if (flight === "struck") bonk(run, foe, "clapper")
+      return flight === "caught"
     },
   },
   /**

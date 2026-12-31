@@ -495,14 +495,41 @@ describe("the tollcrab", () => {
       expect(isHurt(run)).toBe(false)
     })
 
-    it("is hit back by the crab once, after it has cracked", () => {
-      const { run, boss } = throwAt(1)
-      hitBack(run)
-      playUntil(run, ({ shots }) => shots.some((s) => !s.isFriendly))
-      expect(boss.health).toBe(tollcrab.health)
-      hitBack(run)
-      expect(seeThrough(run)).toBe(true)
-    })
+    describe.each(Object.keys(heroes) as HeroName[])(
+      "against the %s",
+      (hero) => {
+        it("is thrown again by the crab after it has cracked, and can be hit back again", () => {
+          const run = atBossOf("bellChamber", {
+            heir: { name: "Wren", hero, quirk: "storyteller" },
+            stats: heroes[hero].stats,
+          })
+          playUntil(run, () => bossOf(run).isGrounded)
+          play(run, {}, 1)
+          const boss = beginIn(run, "clapper", 1)
+          Object.assign(run.hero, { x: boss.x - 7 * CELL, facing: 1 })
+          const { windup } = run.stats
+          /** Swings so that the blow meets it, and lets go of the key in between. */
+          const swing = () => {
+            const reached = run.shots.some(
+              (s) =>
+                !s.isFriendly &&
+                Math.abs(s.x - run.hero.x) < 2 * CELL + windup * Math.abs(s.vx),
+            )
+            play(run, { attack: reached && !run.hero.held.attack }, 1)
+          }
+          const seen = new Set<string>()
+          for (let i = 0; i < 300 && boss.mood !== "rest"; i++) {
+            swing()
+            seen.add(`${boss.mood} ${boss.attack}`)
+          }
+          // It warns before it throws again.
+          expect([...seen]).toContain("windup clapperAgain")
+          expect(boss.attack).toBe("clapperAgain")
+          expect(boss.mood).toBe("rest")
+          expect(isHurt(run)).toBe(false)
+        })
+      },
+    )
   })
 
   describe("up on its rope", () => {
