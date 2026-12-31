@@ -35,12 +35,14 @@ const HOME_PART = 0.9
 /** Which way it goes, or went. */
 export const wayOf = ({ spin }: Piece): Direction => (spin < 0 ? -1 : 1)
 
-/** How far it would get: to a wall, to an edge, or to the end of its spring. */
+/** How far it would get: to a wall, an edge or a door, or to the end of its spring. */
 export const farthest = (piece: Piece, grid: Grid, way: Direction): number => {
   const home = { x: piece.homeX, y: piece.homeY }
   let far = 0
   while (far < FURTHEST) {
     const front = home.x + way * (far + STRIDE + RAM_HALF)
+    // Nor does it leave through an open door.
+    if (front < 0 || front > grid[0].length * CELL) break
     if (walkTo(grid, home, front) === null) break
     far += STRIDE
   }

@@ -5,10 +5,12 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import type { FurnitureName } from "@/src/sim/furniture"
 import { READY_AFTER } from "@/src/sim/furniture/fight"
 import { IRON_HALF } from "@/src/sim/furniture/flatIron"
+import { RAM_HALF } from "@/src/sim/furniture/toyRam"
 import { CELL } from "@/src/sim/grid"
+import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import { play, playUntil } from "../play"
+import { play, playUntil, runIn } from "../play"
 import { pieceOf, roomWith, strikeAt } from "./roomWith"
 
 const FLOOR = 17 * CELL
@@ -239,5 +241,27 @@ describe("the toy ram", () => {
     shelf.hero.facing = 1
     setOff(shelf)
     expect(pieceOf(shelf).y).toBe(10 * CELL)
+  })
+
+  it("stays in the room, however wide the door in front of it stands open", () => {
+    const floor = "#".repeat(32)
+    const above = Array.from({ length: 13 }, () => `#${".".repeat(30)}#`)
+    const beside = `#${".".repeat(30)}R`
+    const picture = [
+      floor,
+      ...above,
+      beside,
+      beside,
+      `#${".".repeat(24)}1.....R`,
+      floor,
+    ].join("\n")
+    const run = runIn(picture, { furniture: { 1: "toyRam" } })
+    const plan = readPicture({ picture })
+    run.rooms[run.at].grid = gridWith(plan, plan.doors)
+    run.hero.facing = 1
+    setOff(run)
+    const { x, homeX } = pieceOf(run)
+    expect(x).toBeGreaterThan(homeX)
+    expect(x + RAM_HALF).toBeLessThanOrEqual(32 * CELL)
   })
 })
