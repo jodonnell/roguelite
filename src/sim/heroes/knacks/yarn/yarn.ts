@@ -37,21 +37,28 @@ export type Needle = Place & {
   steps: number
   /** It has met nothing, and she reels it in. */
   isBack: boolean
+  /** Whom it has gone through, by number. It only does so with wire behind it. */
+  through: number[]
 }
 
 /** A tug: first the thread goes tight, and then somebody flies. */
 export type Pull = Place & {
   /**
    * "gather" brings all foes on the thread together, "fetch" brings the only one to
-   * her, and "fly" takes her to where it is fast. In a "swing" she hangs on it.
+   * her, and "fly" takes her to where it is fast. In a "swing" she hangs on it, and in a "stitch"
+   * she goes along it herself.
    */
-  kind: "gather" | "fetch" | "fly" | "swing"
+  kind: "gather" | "fetch" | "fly" | "swing" | "stitch"
   steps: number
   /** Whom she flies at, if it is a foe. */
   foe: number | null
   /** How long the thread is that she hangs on, and how short she makes it. */
   length?: number
   shortest?: number
+  /** For how many steps she has flown on behind the last of a stitch. */
+  past?: number
+  /** In which of its steps she last went through somebody. */
+  piercedAt?: number
 }
 
 export type Yarn = {
@@ -68,6 +75,8 @@ export type Yarn = {
   isHeld: boolean
   /** A blow has gone past her in this step back. */
   hasEvaded: boolean
+  /** The foes that a tug has laid down in this step, by number. */
+  laid: number[]
 }
 
 export const MOST_BALLS = 4
@@ -82,6 +91,7 @@ export type YarnDeed =
   | "tug"
   | "meet"
   | "arrive"
+  | "pierce"
   | "trip"
   | "snap"
   | "tip"
@@ -98,6 +108,7 @@ const FORCES: Readonly<Record<YarnDeed, number>> = {
   tug: 0.12,
   meet: 0.5,
   arrive: 0.2,
+  pierce: 0.35,
   trip: 0.45,
   snap: 0,
   tip: 0.15,
@@ -123,6 +134,7 @@ export const createYarn = (): Yarn => ({
   hemSteps: 0,
   isHeld: false,
   hasEvaded: false,
+  laid: [],
 })
 
 export const handOf = ({ hero }: Run): Place => ({

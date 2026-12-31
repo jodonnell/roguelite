@@ -131,6 +131,24 @@ const flinging: Change = {
   farHandY: -100,
 }
 
+/** She stirs all that weather with her dipper, over her head. */
+const stirring = (time: number): Change => {
+  const turn = time * 0.3
+  return {
+    tall: 1.05,
+    lean: Math.cos(turn) * 0.06,
+    bodyTurn: Math.cos(turn) * 0.06,
+    helmTurn: -0.1 - Math.cos(turn) * 0.05,
+    ...hold(
+      20 + Math.cos(turn) * 26,
+      -138,
+      -Math.PI / 2 + Math.cos(turn) * 0.7,
+    ),
+    farHandX: -54,
+    farHandY: -96 + Math.sin(turn) * 12,
+  }
+}
+
 const byKnack = (run: Run, clock: Clock) => {
   const { hero } = run
   if (hero.knack?.of !== "beekeeper") return null
@@ -145,6 +163,9 @@ const byKnack = (run: Run, clock: Clock) => {
   }
   if (hero.move !== "free") return null
   const legs = legsNow(hero, clock)
+  if (run.finds.tallies.teacupStorm) {
+    return aim("stirring", 5, overshoot, stirring(clock.time), legs)
+  }
   if (flung) return aim("flinging", 3, easeOut, flinging, legs)
   return lift
     ? aim("conducting", 5, overshoot, conducting(hero, clock.time), legs)

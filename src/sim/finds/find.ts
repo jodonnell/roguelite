@@ -2,6 +2,7 @@ import type { Direction } from "@/src/sim/body"
 import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
 import type { HeroName } from "@/src/sim/heroes"
+import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import type { FindName } from "./index"
 import type { Theme } from "./themes"
@@ -36,10 +37,14 @@ export type Find = Readonly<{
       isOwn: boolean,
     ) => void
   }>
+  /** Tells whether it takes this hit, so that the hero is not hurt. */
+  takes?: (run: Run, harm: Harm) => boolean
   /** Does something when the hero has come into another room. */
   enter?: (run: Run) => void
   /** What it has put into a room comes along into the next. */
   comesAlong?: true
+  /** Does something in every step, before the touch of a foe can hurt. */
+  meets?: (run: Run) => void
   /** Does something in every step. */
   step?: (run: Run) => void
   /** Moves one of the things it has put into the room by a step. */

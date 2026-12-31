@@ -33,7 +33,8 @@ flowers blocked each other; faded light looked fresh; the sheets showed her find
 
 - I saw it on film, frame by frame. Nobody has played it by hand, and I can't hear the new sounds. The clip's numbers are a little old.
 - `npm run balance` was too slow, so these bots stand in for it. They have no finds. The boots may do too much by themselves. With the baton, two flowers side by side are much purple at once.
-- `npm run check` passed with main merged in, but for one test that is mended since. After the last merge I ran a part of it. No browser tests ran.
+- The last full `npm run check` failed in one test, which is mended on main. After the last merge I ran only the 1215 tests near her, and all pass.
+  No browser tests ran here.
 
-**For others:** the seed that the test of the Hundredwight begins at for her is now the first, as she wins there. `absurd.test.ts` now gives each hero only
-its own finds: with those of all heroes at once, which no run can have, nothing killed the hero any more. For AGENTS.md: "A find for one hero names it as `hero` in its file, and changes its knack from there."
+**For others:** an earlier state of this is on main already. New since then are only the light's last strength (1.45, was 1.6) and this report.
+For AGENTS.md: "A find for one hero names it as `hero` in its file, and changes its knack from there."

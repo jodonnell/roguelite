@@ -43,6 +43,8 @@ const ROOM = Array.from({ length: ROWS }, (_, row) =>
 const FADE_STEPS = 10
 /** Of its health, by what comes flying. */
 const HARM = 0.2
+/** So far over the floor is who is held up. */
+const ALOFT = 2.2 * CELL
 /** How much of its way back a foe makes in a step. */
 const RETURNS = 0.07
 const BAR = { wide: 84, high: 12, over: 34 }
@@ -160,11 +162,19 @@ export const createFindStage = (
 
   const step = () => {
     if (!run || !name) return
-    const { hurtAt, health } = scenes[name]
+    const { hurtAt, health, attacksAt, catches = [] } = scenes[name]
+    const foesHere = () => run?.rooms[run.at].foes ?? []
     if (at >= inputs.length) begin()
-    if (at === hurtAt) hurt(run)
+    if (at === hurtAt || catches.includes(at)) hurt(run)
+    if (at === attacksAt) for (const foe of foesHere()) foe.mood = "windup"
+    scenes[name].foes.forEach(({ isAloft }, i) => {
+      const foe = foesHere().find(({ id }) => id === i + 1)
+      if (foe && isAloft) Object.assign(foe, { y: FLOOR - ALOFT, vy: 0 })
+    })
     // Nothing else hurts the hero, and it isn't seen to be safe from it.
-    const isOpen = hurtAt !== undefined && at >= hurtAt && at < hurtAt + 40
+    const isOpen = [hurtAt, ...catches].some(
+      (from) => from !== undefined && at >= from && at < from + 40,
+    )
     if (!isOpen) run.hero.safeSteps = Infinity
     stepRun(run, inputs[at])
     if (!isOpen) run.hero.safeSteps = 0

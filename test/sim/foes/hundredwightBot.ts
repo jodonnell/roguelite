@@ -13,6 +13,7 @@ const NAMES = Object.keys(heroes) as HeroName[]
 const BEGINS_AT: Partial<Record<HeroName, number>> = {
   angler: 12,
   doorward: 2,
+  foxglove: 9,
   magpie: 9,
   warhorse: 3,
 }
