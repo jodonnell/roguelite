@@ -1,16 +1,20 @@
 import { EYES, openEyes } from "@/src/sim/foes/fortywink"
 import type { Foe } from "@/src/sim/foes/foe"
+import { alongLines, between, line, ring, spot, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { lamps } from "./lamps"
+import { disc, NIGHT } from "./pieces"
 
-const SKIN = "#d8a85a"
-const DARK_SKIN = "#b0803e"
-const PALE_SKIN = "#f0c880"
-const SPROUT = "#a8e05a"
-const CAP = "#4a7ae0"
-const CAP_STRIPE = "#bfe0ff"
+const SKIN = "#c88a3a"
+const SKIN_LIGHT = "#ffe6a0"
+const SKIN_DEEP = "#6a2444"
+const SPROUT = "#7ac83a"
+const CAP = "#3a62d8"
+const CAP_LIGHT = "#a0dcff"
+const CAP_DEEP = "#20146a"
+const DOWN = "#fff0d0"
 /** Its middle over its feet. */
 const MIDDLE = -62
 /** How far it rolls while it turns by 1. */
@@ -30,10 +34,44 @@ const rollOf = (foe: Foe, walked: number) => {
 }
 
 const foot: Glass = [
-  { points: [-11, 0, -12, -11, 4, -13, 15, -7, 17, 1], colors: [DARK_SKIN] },
+  {
+    points: [-11, 0, -12, -11, 4, -13, 15, -7, 17, 1],
+    colors: ["#8a4a3a"],
+    painted: { high: "#e0a870", deep: "#3a1040" },
+  },
 ]
 
-const one = (size: number) => ({ at: [[0, 0]] as const, size })
+const one = (size: number) =>
+  ({
+    at: [[0, 0]],
+    size: size * 0.82,
+    color: "#b8f04a",
+    high: "#fbffd0",
+  }) as const
+
+/** A lid that is shut, and the crease under it. */
+const shut = (r: number): Glass => [
+  {
+    points: ring(0, 0, r * 1.05, r * 0.95).slice(0, 24),
+    colors: [SKIN],
+    light: 1.05,
+    outer: 2.2,
+    painted: {
+      high: SKIN_LIGHT,
+      deep: SKIN_DEEP,
+      round: r * 0.8,
+      strokes: [
+        line([-r, r * 0.12, 0, r * 0.62, r, r * 0.12], r * 0.36, {
+          width: [r * 0.12, r * 0.3, r * 0.3, r * 0.12],
+          strength: 1,
+        }),
+        line([-r * 0.5, -r * 0.3, 0, -r * 0.48, r * 0.5, -r * 0.3], r * 0.16, {
+          strength: 0.4,
+        }),
+      ],
+    },
+  },
+]
 
 /** They open one after the other, from the one that looks out for the others. */
 const PLACES = [
@@ -46,12 +84,10 @@ const PLACES = [
 
 const eyeParts = Object.fromEntries(
   PLACES.map(({ at, size }, i) => {
-    const open = eyes(one(size), "wide")
-    const shut = eyes(one(size), "shut")
     // One look for each number of eyes that are open.
     const looks = Array.from({ length: EYES + 1 }, (_, count) => [
       count > 0 ? `idle ${count}` : "idle",
-      count > i ? eyes(one(size), "calm") : shut,
+      count > i ? lamps(one(size), "wide") : shut(size),
     ])
     return [
       `eye${i}`,
@@ -60,9 +96,9 @@ const eyeParts = Object.fromEntries(
         at,
         looks: {
           ...Object.fromEntries(looks),
-          windup: eyes(one(size), "angry"),
-          strike: open,
-          rest: eyes(one(size), i % 2 ? "dazed" : "tired"),
+          windup: lamps(one(size), "angry", true),
+          strike: lamps(one(size), "wide", true),
+          rest: lamps(one(size), i % 2 ? "dazed" : "tired"),
         },
       },
     ]
@@ -70,7 +106,13 @@ const eyeParts = Object.fromEntries(
 )
 
 const mouth = (a: number, b: number): Glass => [
-  disc(14, 8, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(14, 8, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
 ]
 
 /** A potato with five eyes, all of which it wants to keep shut. */
@@ -86,12 +128,32 @@ export const fortywink: FoeGlass = {
             -62, 10, -60, -22, -38, -46, -8, -50, 20, -56, 50, -40, 64, -10, 58,
             22, 38, 46, 4, 52, -34, 48, -56, 34,
           ],
-          colors: [SKIN, "#cc9a4c", PALE_SKIN],
-          cut: (x, y) =>
-            Math.floor((x + y * 0.3 + 70) / 34) * 2 + (y > x * 0.2 ? 1 : 0),
+          colors: [SKIN],
+          light: 1.08,
+          painted: {
+            deep: SKIN_DEEP,
+            high: SKIN_LIGHT,
+            round: 44,
+            hatch: 0.12,
+            strokes: [
+              // Earth that nobody has washed off.
+              ...[
+                [-48, 16, 5, 3],
+                [22, 38, 6, 3.5],
+                [-24, 40, 4, 2.5],
+                [8, -40, 5, 2.5],
+                [52, 2, 3, 4],
+              ].map(([x, y, a, b]) =>
+                spot(ring(x, y, a, b).slice(0, 24), SKIN_DEEP, {
+                  strength: 0.6,
+                }),
+              ),
+              line([-54, -8, -48, -22, -36, -34], 2, { strength: 0.35 }),
+              line([-20, 34, 4, 38, 24, 28], 2, { strength: 0.3 }),
+              wash([-36, -36, 0, -40, 34, -36], 14, 0.4, SKIN_DEEP),
+            ],
+          },
         },
-        disc(-46, 18, 5, 4, DARK_SKIN, { outer: 1.6, light: 0.7 }),
-        disc(22, 38, 6, 4, DARK_SKIN, { outer: 1.6, light: 0.7 }),
       ],
     },
     ...eyeParts,
@@ -116,6 +178,11 @@ export const fortywink: FoeGlass = {
           colors: [SPROUT],
           light: 1.2,
           outer: 3.6,
+          painted: {
+            high: "#e8ff9a",
+            deep: "#1a5a4a",
+            strokes: [line([4, 2, -4, -8, -9, -17], 1.8, { strength: 0.6 })],
+          },
         },
       ],
     },
@@ -125,10 +192,28 @@ export const fortywink: FoeGlass = {
       late: 0.12,
       glass: [
         {
-          points: [-30, 8, -28, -8, -4, -17, 24, -14, 34, 4, 20, 9, -8, 11],
-          colors: [CAP_STRIPE, CAP],
-          cut: (x) => Math.floor((x + 32) / 14) % 2,
+          points: [
+            -33, 8, -33, -9, -16, -19, 12, -20, 31, -9, 36, 5, 20, 10, -8, 12,
+          ],
+          colors: [CAP],
           light: 1.1,
+          cut: alongLines([-36, 2, 0, 3, 38, -2]),
+          painted: {
+            deep: CAP_DEEP,
+            high: CAP_LIGHT,
+            round: 13,
+            strokes: between(
+              [-18, 0, -18, -10],
+              [24, -2, 18, -12],
+              4,
+              (points) =>
+                line(points, 5, {
+                  paint: CAP_LIGHT,
+                  width: [4.5],
+                  strength: 0.75,
+                }),
+            ),
+          },
         },
       ],
     },
@@ -139,11 +224,33 @@ export const fortywink: FoeGlass = {
       points: 2.6,
       glass: [
         {
-          points: [8, -8, -14, -6, -30, 6, -26, 14, -8, 10, 8, 8],
-          colors: [CAP, CAP_STRIPE],
-          cut: (x) => Math.floor(x / 13),
+          points: [12, -12, -8, -13, -28, 2, -28, 13, -12, 9, 10, 10],
+          colors: [CAP],
+          light: 1.1,
+          painted: {
+            deep: CAP_DEEP,
+            high: CAP_LIGHT,
+            strokes: [
+              line([-3, -7, 0, 0, -2, 9], 4.5, {
+                paint: CAP_LIGHT,
+                width: [4.5],
+                strength: 0.75,
+              }),
+              line([-15, -5, -12, 2, -14, 10], 4.5, {
+                paint: CAP_LIGHT,
+                width: [4.5],
+                strength: 0.75,
+              }),
+            ],
+          },
         },
-        disc(-30, 12, 8, 8, "#fff4dc", { light: 1.2, outer: 3.4 }),
+        {
+          points: ring(-30, 12, 8).slice(0, 24),
+          colors: [DOWN],
+          light: 1.2,
+          outer: 3.4,
+          painted: { deep: "#a07aa0", high: "#fffbe4" },
+        },
       ],
     },
     // It snores. Awake, `stirs` leaves nothing of it.
@@ -204,5 +311,6 @@ export const fortywink: FoeGlass = {
       bubble: { wide: blow, tall: blow },
     }
   },
-  splinters: [SKIN, PALE_SKIN, SPROUT, CAP, "#fff4dc"],
+  glow: { color: "#a8702a", floor: "#ffc86a" },
+  splinters: [SKIN, SKIN_LIGHT, SPROUT, CAP, DOWN],
 }

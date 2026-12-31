@@ -1,34 +1,57 @@
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { lamps } from "./lamps"
+import { NIGHT } from "./pieces"
 
-const COPPER = "#e07a4a"
-const DARK_COPPER = "#b4543a"
-const PALE_COPPER = "#ffb07a"
-const TIN = "#a8c4cc"
-const APRON = "#3a9ab0"
-const GOLD = "#ffd45a"
-const OIL = "#ff9ae0"
+const COPPER = "#d8683a"
+const COPPER_LIGHT = "#ffd08a"
+const COPPER_DEEP = "#6a1a54"
+const TIN = "#7ab8c8"
+const TIN_LIGHT = "#e8ffff"
+const TIN_DEEP = "#24488a"
+const APRON = "#1f8aa0"
+const GOLD = "#f0b83a"
+const OIL = "#ff8ae0"
+
+const tin = { deep: TIN_DEEP, high: TIN_LIGHT }
 
 const foot: Glass = [
   {
     points: [-12, 0, -13, -13, 5, -15, 19, -8, 21, 1],
-    colors: ["#4a4a7a"],
+    colors: ["#40408a"],
+    painted: { high: "#9ab0f0", deep: "#180a40" },
   },
 ]
 
 const EYES = {
   at: [
-    [2, -36],
+    [1, -36],
     [28, -36],
   ],
-  size: 13,
+  size: 10.5,
+  color: "#8af0e0",
+  high: "#f4fff4",
 } as const
 
 const mouth = (a: number, b: number): Glass => [
-  disc(16, -14, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(15, -14, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
 ]
 
 /** An oilcan with an apron, always in a hurry on behalf of others. */
@@ -47,6 +70,7 @@ export const slipsmith: FoeGlass = {
             [6, 6, 6, 6, 5],
           ),
           colors: [TIN],
+          painted: tin,
         },
       ],
     },
@@ -59,8 +83,31 @@ export const slipsmith: FoeGlass = {
             -48, 0, -50, -22, -38, -52, -14, -84, 14, -84, 38, -52, 50, -22, 48,
             0, 0, 5,
           ],
-          colors: [COPPER, PALE_COPPER, DARK_COPPER],
-          cut: (x, y) => (y < -54 ? 0 : 4) + (x < -18 ? 2 : x < 20 ? 0 : 1),
+          colors: [COPPER],
+          light: 1.06,
+          cut: alongLines([-60, -60, 0, -55, 60, -60]),
+          painted: {
+            deep: COPPER_DEEP,
+            high: COPPER_LIGHT,
+            round: 36,
+            hatch: 0.12,
+            strokes: [
+              // The seam, and the hammer that closed it.
+              ...along([-34, -61, 0, -57, 34, -61], 7, (x, y) =>
+                spot(ring(x, y - 2, 2.6).slice(0, 24), GOLD),
+              ),
+              ...between(
+                [-40, -48, -46, -24],
+                [-24, -46, -28, -24],
+                3,
+                (points) => line(points, 2, { strength: 0.4 }),
+              ),
+              line([-10, -78, 0, -75, 10, -78], 2.6, { width: [2.6] }),
+              wash([-36, -50, 0, -46, 36, -50], 8, 0.4),
+              // Green, where it has dripped for years.
+              wash([-30, -40, -31, -26], 7, 0.35, "#3ac8a0"),
+            ],
+          },
         },
       ],
     },
@@ -69,8 +116,27 @@ export const slipsmith: FoeGlass = {
       glass: [
         {
           points: [-44, -20, 46, -20, 46, -2, 30, 6, 4, 8, -30, 6, -46, -2],
-          colors: [APRON, "#2f7a98"],
-          cut: (x) => Math.floor((x + 46) / 31),
+          colors: [APRON],
+          painted: {
+            deep: "#142a6a",
+            high: "#7af0e0",
+            round: 14,
+            strokes: [
+              // A pocket, and what it wiped its hands on.
+              line([-34, -12, -33, 0, -18, 2, -16, -11, -34, -12], 2.2, {
+                width: [2.2],
+                strength: 0.7,
+              }),
+              wash([30, -8, 36, -4], 8, 0.5, COPPER_DEEP),
+              ...along([-40, -17, 42, -17], 13, (x, y) =>
+                line([x - 2, y, x + 2, y], 1.8, {
+                  width: [1.8],
+                  paint: "#c0fff0",
+                  strength: 0.7,
+                }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -86,10 +152,25 @@ export const slipsmith: FoeGlass = {
             [-10, 6, 4, -14, 26, -26, 48, -22, 62, -10],
             [13, 11, 8, 6, 5],
           ),
-          colors: [TIN, "#d4e6ea"],
-          cut: (x) => Math.floor(x / 17),
+          colors: [TIN],
+          light: 1.1,
+          painted: {
+            ...tin,
+            strokes: between(
+              [2, -26, 8, -16, 14, -10],
+              [44, -30, 44, -22, 42, -15],
+              4,
+              (points) => line(points, 2.4, { strength: 0.6 }),
+            ),
+          },
         },
-        disc(63, -8, 8, 8, GOLD, { light: 1.2, outer: 4 }),
+        {
+          points: ring(63, -8, 8).slice(0, 24),
+          colors: [GOLD],
+          light: 1.2,
+          outer: 4,
+          painted: { high: "#fff4b0", deep: "#8a3a2a" },
+        },
       ],
     },
     drop: {
@@ -103,6 +184,7 @@ export const slipsmith: FoeGlass = {
           colors: [OIL],
           light: 1.5,
           outer: 2.4,
+          painted: { high: "#fff0ff", deep: "#a03ad0" },
         },
       ],
     },
@@ -110,10 +192,10 @@ export const slipsmith: FoeGlass = {
       on: "can",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "wide"),
-        rest: eyes(EYES, "dazed"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "wide", true),
+        rest: lamps(EYES, "dazed"),
       },
     },
     mouth: {
@@ -179,5 +261,6 @@ export const slipsmith: FoeGlass = {
       drop: { tall: isCalm ? ((time % 90) / 90) * 0.7 - 0.4 : 0 },
     }
   },
+  glow: { color: "#c0502a", floor: "#ff9a6a" },
   splinters: [COPPER, TIN, APRON, OIL, GOLD],
 }

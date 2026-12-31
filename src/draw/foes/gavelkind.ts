@@ -1,41 +1,70 @@
+import { alongLines, between, line, ring, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { creep, easeOut, thump } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { lamps } from "./lamps"
+import { NIGHT } from "./pieces"
 
-const WOOD = "#c8703a"
-const DARK_WOOD = "#94482c"
-const BAND = "#ffd45a"
-const ROBE = "#4a58c8"
-const DARK_ROBE = "#3540a0"
-const WIG = "#fff4dc"
-const LACE = "#e8f0ff"
+const WOOD = "#cc6c34"
+const WOOD_LIGHT = "#ffc07a"
+const WOOD_DEEP = "#7a2430"
+const GOLD = "#f0b83a"
+const ROBE = "#3a4cc8"
+const ROBE_LIGHT = "#8ac0ff"
+const ROBE_DEEP = "#24106a"
+const WIG = "#f4e4c0"
+const WIG_LIGHT = "#fffbe4"
+const WIG_DEEP = "#9a6a9a"
+
+const wood = { deep: WOOD_DEEP, high: WOOD_LIGHT }
+const wool = { deep: WIG_DEEP, high: WIG_LIGHT }
 
 const foot: Glass = [
   {
     points: [-12, 0, -13, -12, 5, -14, 18, -8, 20, 1],
-    colors: ["#5a3040"],
+    colors: ["#5a2c50"],
+    painted: { high: "#c08ab0", deep: "#200a3a" },
   },
 ]
 
 /** A row of curls down one side of its head, as judges have them. */
-const curls: Glass = [0, 1, 2].map((i) =>
-  disc(0, 6 + i * 17, 11 - i, 10, i % 2 ? "#f4dcb8" : WIG, {
-    light: 1.1,
-    outer: 3.6,
-  }),
-)
+const curls: Glass = [0, 1, 2].map((i) => ({
+  points: ring(0, 6 + i * 17, 11 - i, 10).slice(0, 24),
+  colors: [WIG],
+  light: 1.1,
+  outer: 3.6,
+  painted: {
+    ...wool,
+    strokes: [
+      line(
+        [-6, 8 + i * 17, 0, 2 + i * 17, 5, 7 + i * 17, 0, 10 + i * 17],
+        2.2,
+        {
+          strength: 0.6,
+        },
+      ),
+    ],
+  },
+}))
 
 const EYES = {
   at: [
-    [2, -26],
-    [32, -26],
+    [3, -24],
+    [33, -24],
   ],
-  size: 13,
+  size: 10.5,
+  color: "#ffc23a",
+  high: "#fff8c0",
 } as const
 
 const mouth = (a: number, b: number): Glass => [
-  disc(20, -4, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(20, -2, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
 ]
 
 /** A gavel that got tired of being held by others. */
@@ -53,8 +82,24 @@ export const gavelkind: FoeGlass = {
             -18, -66, -34, -34, -46, 2, -28, 8, -12, 0, 4, 8, 22, 0, 40, 8, 48,
             0, 34, -34, 20, -66,
           ],
-          colors: [ROBE, DARK_ROBE],
-          cut: (x, y) => Math.floor((x + y * 0.12 + 50) / 22),
+          colors: [ROBE],
+          light: 1.04,
+          cut: alongLines([18, -70, 22, -36, 27, 14]),
+          painted: {
+            deep: ROBE_DEEP,
+            high: ROBE_LIGHT,
+            round: 26,
+            hatch: 0.14,
+            strokes: [
+              ...between(
+                [-14, -58, -26, -30, -36, 2],
+                [14, -58, 14, -30, 12, 2],
+                5,
+                (points) => line(points, 3, { strength: 0.6 }),
+              ),
+              wash([-16, -60, 0, -56, 18, -60], 10, 0.5),
+            ],
+          },
         },
       ],
     },
@@ -64,9 +109,14 @@ export const gavelkind: FoeGlass = {
       glass: [
         {
           points: [-10, 6, -9, -34, 10, -34, 11, 6],
-          colors: [DARK_WOOD, WOOD],
-          isSharp: true,
-          cut: (_, y) => (y < -14 ? 0 : 1),
+          colors: [WOOD],
+          painted: {
+            ...wood,
+            strokes: [
+              line([-9, -14, 0, -11, 10, -14], 2.6, { width: [2.6] }),
+              wash([-9, -28, 0, -26, 10, -28], 9, 0.5),
+            ],
+          },
         },
       ],
     },
@@ -78,10 +128,16 @@ export const gavelkind: FoeGlass = {
       glass: [
         {
           points: [-9, -8, 11, -8, 15, 10, 8, 20, 3, 14, -4, 22, -12, 10],
-          colors: [LACE],
-          light: 1.1,
+          colors: [WIG],
+          light: 1.12,
           outer: 3.4,
-          cut: (x) => (x < 1 ? 0 : 1),
+          painted: {
+            ...wool,
+            strokes: [
+              line([1, -6, 2, 4, 3, 13], 2.2, { strength: 0.7 }),
+              line([-8, 9, -2, 12, 2, 8, 7, 12, 12, 9], 1.8, { strength: 0.5 }),
+            ],
+          },
         },
       ],
     },
@@ -92,15 +148,51 @@ export const gavelkind: FoeGlass = {
         {
           // A barrel on its side.
           points: [-50, -46, 50, -46, 58, -20, 50, 10, -50, 10, -58, -20],
-          colors: [WOOD, "#dc8446", DARK_WOOD],
-          cut: (x, y) => (x < -26 ? 0 : x < 26 ? 1 : 2) + (y < -20 ? 0 : 3),
+          colors: [WOOD],
+          light: 1.04,
+          painted: {
+            ...wood,
+            round: 28,
+            grain: 0,
+            hatch: 0.1,
+            strokes: [
+              ...between(
+                [-52, -36, 0, -39, 52, -36],
+                [-50, 4, 0, 7, 50, 4],
+                7,
+                (points, i) =>
+                  line(points, i % 2 ? 1.6 : 2.4, {
+                    paint: WOOD_DEEP,
+                    strength: 0.5,
+                  }),
+              ),
+              // A knot, right where a cheek would be.
+              line([-22, -14, -16, -20, -9, -14, -15, -9, -22, -14], 2, {
+                strength: 0.55,
+              }),
+              wash([-50, -40, 0, -36, 50, -40], 9, 0.45),
+            ],
+          },
         },
-        ...[-36, 46].map((x) => ({
-          points: [x - 6, -49, x + 5, -49, x + 5, 13, x - 6, 13],
-          colors: [BAND],
-          isSharp: true,
+        ...[-37, 47].map((x) => ({
+          points: [
+            x - 6,
+            -49,
+            x + 5,
+            -49,
+            x + 7,
+            -18,
+            x + 5,
+            13,
+            x - 6,
+            13,
+            x - 4,
+            -18,
+          ],
+          colors: [GOLD],
           light: 1.15,
           outer: 4,
+          painted: { high: "#fff4b0", deep: "#8a3a2a", grain: Math.PI / 2 },
         })),
       ],
     },
@@ -108,10 +200,10 @@ export const gavelkind: FoeGlass = {
       on: "head",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "dazed"),
+        idle: lamps(EYES, "sly"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "dazed"),
       },
     },
     mouth: {
@@ -119,7 +211,7 @@ export const gavelkind: FoeGlass = {
       looks: {
         idle: mouth(7, 2.6),
         windup: mouth(6, 6),
-        strike: mouth(14, 11),
+        strike: mouth(14, 10),
         rest: mouth(8, 4),
       },
     },
@@ -130,10 +222,24 @@ export const gavelkind: FoeGlass = {
       hops: 0.5,
       glass: [
         {
-          points: [-46, 10, -44, -10, -24, -20, 4, -23, 30, -18, 44, -4, 42, 8],
-          colors: [WIG, "#f4dcb8"],
+          points: [
+            -47, 10, -46, -8, -26, -20, 4, -23, 30, -18, 45, -4, 43, 8, 34, 4,
+            22, 10, 8, 4, -8, 10, -22, 4, -34, 11,
+          ],
+          colors: [WIG],
           light: 1.1,
-          cut: (x) => Math.floor((x + 46) / 23),
+          painted: {
+            ...wool,
+            round: 14,
+            strokes: [
+              ...between(
+                [-40, 4, -40, -8, -28, -15],
+                [40, 4, 38, -6, 24, -13],
+                7,
+                (points) => line(points, 2.2, { strength: 0.5 }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -197,5 +303,6 @@ export const gavelkind: FoeGlass = {
       nearFoot: { turn: tug * 0.3 },
     }
   },
-  splinters: [WOOD, ROBE, WIG, BAND, DARK_WOOD],
+  glow: { color: "#7a4ac0", floor: "#ffa85a" },
+  splinters: [WOOD, ROBE, WIG, GOLD, WOOD_DEEP],
 }

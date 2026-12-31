@@ -1,40 +1,83 @@
 import { leanOf } from "@/src/sim/foes/pewter"
 import type { Foe } from "@/src/sim/foes/foe"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { lamps } from "./lamps"
+import { NIGHT } from "./pieces"
 
-const PEWTER = "#8fa6c0"
-const DARK = "#62789a"
-const PALE = "#c2d2e4"
-const VELVET = "#b04fd0"
-const DEEP_VELVET = "#8a38b0"
-const GOLD = "#ffd45a"
+const PEWTER = "#7a96cc"
+const PEWTER_LIGHT = "#e8f6ff"
+const PEWTER_DEEP = "#30307c"
+const VELVET = "#b03cc8"
+const VELVET_LIGHT = "#ff9af0"
+const VELVET_DEEP = "#4a0e78"
+const GOLD = "#f0b83a"
 const SCALE = 0.7
+
+const cast = { deep: PEWTER_DEEP, high: PEWTER_LIGHT }
 
 const paw: Glass = [
   {
     points: [-10, -4, 10, -4, 9, 10, 16, 20, 15, 27, -13, 27, -13, 18, -9, 10],
-    colors: [DARK],
+    colors: ["#5a70b0"],
+    painted: {
+      ...cast,
+      strokes: [
+        line([1, 18, 2, 26], 2, { strength: 0.8 }),
+        line([8, 19, 9, 26], 2, { strength: 0.8 }),
+      ],
+    },
   },
 ]
 
 /** A rolled end, as the arm of an old bench has. */
-const scroll = (x: number, y: number): Shape[] => [
-  disc(x, y, 15, 15, PALE, { outer: 4.5 }),
-  disc(x, y, 5, 5, DARK, { outer: 2.4, light: 0.7 }),
-]
+const scroll = (x: number, y: number): Shape => ({
+  points: ring(x, y, 15).slice(0, 24),
+  colors: [PEWTER],
+  light: 1.1,
+  outer: 4.5,
+  painted: {
+    ...cast,
+    strokes: [
+      line(
+        Array.from({ length: 14 }, (_, i) => i * 0.8).flatMap((turn) => [
+          x + Math.cos(turn) * (1.5 + turn * 0.95),
+          y + Math.sin(turn) * (1.5 + turn * 0.95),
+        ]),
+        3,
+        { width: [2.6], strength: 0.85 },
+      ),
+    ],
+  },
+})
 
 const EYES = {
   at: [
-    [-9, -8],
+    [-10, -8],
     [14, -8],
   ],
-  size: 11,
+  size: 9.5,
+  color: "#7ae8ff",
+  high: "#f0ffff",
 } as const
 
 const mouth = (a: number, b: number): Glass => [
-  disc(4, 16, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(4, 16, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
 ]
 
 /** Without a jolt, or it would seem to spin all the way round in one step. */
@@ -62,25 +105,28 @@ export const pewter: FoeGlass = {
       glass: [
         {
           points: [-84, -50, 80, -50, 78, -22, -82, -22],
-          colors: [PEWTER, "#7f96b4", PALE],
+          colors: [PEWTER],
           isSharp: true,
-          cut: (x) => Math.floor((x + 84) / 34),
+          cut: alongLines([-14, -54, -14, -18]),
+          painted: {
+            ...cast,
+            round: 12,
+            grain: 0,
+            strokes: [
+              wash([-60, -47, 0, -46, 40, -47], 7, 0.5),
+              line([-80, -27, 0, -26, 50, -27], 2.2, { width: [2.2] }),
+              // A row of small windows, as in the chapel that it is from.
+              ...along([-74, -29, 40, -29], 8, (x, y) =>
+                line(
+                  [x - 5, y, x - 5, y - 8, x, y - 14, x + 5, y - 8, x + 5, y],
+                  2.2,
+                  { width: [2.2], strength: 0.85 },
+                ),
+              ),
+            ],
+          },
         },
-        // Somebody has forgotten a hymn book in it.
-        {
-          points: [-44, -46, -18, -46, -18, -28, -44, -28],
-          colors: ["#2fa89a"],
-          isSharp: true,
-          outer: 3.4,
-        },
-        {
-          points: [-38, -42, -33, -42, -33, -32, -38, -32],
-          colors: [GOLD],
-          isSharp: true,
-          outer: 1.6,
-          light: 1.3,
-        },
-        ...scroll(-80, -62),
+        scroll(-80, -62),
       ],
     },
     cushion: {
@@ -92,11 +138,36 @@ export const pewter: FoeGlass = {
             -54, 2, -60, -12, -50, -26, -20, -31, 14, -31, 42, -26, 50, -12, 44,
             2, -4, 5,
           ],
-          colors: [VELVET, DEEP_VELVET],
-          light: 1.15,
-          cut: (x) => Math.floor((x + 60) / 28),
+          colors: [VELVET],
+          light: 1.12,
+          painted: {
+            deep: VELVET_DEEP,
+            high: VELVET_LIGHT,
+            round: 20,
+            hatch: 0.12,
+            strokes: [
+              // It is drawn in where the button is.
+              ...[
+                [-48, -20],
+                [-40, 0],
+                [-18, -29],
+                [12, -28],
+                [38, -20],
+                [34, 0],
+              ].map(([x, y]) =>
+                line(
+                  [-5, -15, -5 + (x + 5) * 0.4, -15 + (y + 15) * 0.55, x, y],
+                  2.6,
+                  {
+                    strength: 0.5,
+                  },
+                ),
+              ),
+              wash([-5, -15, -4, -15], 16, 0.5, VELVET_DEEP),
+              spot(ring(-5, -15, 5, 4).slice(0, 24), GOLD),
+            ],
+          },
         },
-        disc(-5, -16, 5, 4, GOLD, { light: 1.4, outer: 2.4 }),
       ],
     },
     tassel: {
@@ -110,6 +181,16 @@ export const pewter: FoeGlass = {
           colors: [GOLD],
           light: 1.2,
           outer: 3.4,
+          painted: {
+            high: "#fff0a0",
+            deep: "#8a3a2a",
+            strokes: [
+              line([-6, 3, 0, 5, 6, 3], 2.4),
+              ...between([-3, 6, -5, 18], [3, 6, 5, 18], 3, (points) =>
+                line(points, 1.8, { strength: 0.6 }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -121,8 +202,27 @@ export const pewter: FoeGlass = {
           points: [
             -26, 26, -29, -12, -22, -34, 0, -42, 20, -35, 28, -14, 26, 26,
           ],
-          colors: [PALE, PEWTER],
-          cut: (x, y) => (y < -24 ? 0 : y < 6 ? 1 : 2) + (x < 0 ? 0 : 3),
+          colors: [PEWTER],
+          light: 1.1,
+          painted: {
+            ...cast,
+            round: 20,
+            strokes: [
+              // The arch that it was cast in.
+              line(
+                [-19, 24, -21, -10, -15, -27, 1, -34, 15, -28, 21, -12, 19, 24],
+                2.4,
+                {
+                  width: [2.4],
+                  strength: 0.5,
+                },
+              ),
+              // Years of sermons.
+              line([-14, 6, -11, 12, -13, 19], 2, { strength: 0.7 }),
+              line([19, 6, 17, 12, 18, 19], 2, { strength: 0.7 }),
+              wash([-12, 4, 4, 7, 18, 4], 8, 0.35),
+            ],
+          },
         },
       ],
     },
@@ -132,9 +232,9 @@ export const pewter: FoeGlass = {
       glass: [
         {
           points: [-23, -5, 25, -5, 27, 5, 4, 2, -25, 5],
-          colors: [DARK],
-          isSharp: true,
+          colors: ["#5a70b0"],
           outer: 4,
+          painted: cast,
         },
       ],
     },
@@ -142,10 +242,10 @@ export const pewter: FoeGlass = {
       on: "face",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "tired"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "wide"),
-        rest: eyes(EYES, "dazed"),
+        idle: lamps(EYES, "tired"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "wide", true),
+        rest: lamps(EYES, "dazed"),
       },
     },
     mouth: {
@@ -191,5 +291,6 @@ export const pewter: FoeGlass = {
       ),
     }
   },
-  splinters: [PEWTER, PALE, VELVET, GOLD, DARK],
+  glow: { color: "#3a3a8a", floor: "#5a78c0" },
+  splinters: [PEWTER, PEWTER_LIGHT, VELVET, GOLD, PEWTER_DEEP],
 }

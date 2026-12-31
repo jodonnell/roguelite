@@ -1,54 +1,89 @@
-import type { Glass, Shape } from "../glass/paintPart"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
+import type { Glass } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
+import { lamps } from "./lamps"
+import { NIGHT } from "./pieces"
 
-const CRUST = "#e8a24a"
-const DARK_CRUST = "#c47a34"
-const PALE_CRUST = "#ffd08a"
-const BAIZE = "#2f8f7a"
-const DARK_BAIZE = "#1f6a68"
-const GOLD = "#ffd45a"
-const WOOD = "#d8a468"
+const CRUST = "#ea9c36"
+const CRUST_LIGHT = "#ffe08a"
+const CRUST_DEEP = "#8e3420"
+const BAIZE = "#1f9a86"
+const BAIZE_LIGHT = "#7af0c0"
+const BAIZE_DEEP = "#123a6a"
+const GOLD = "#f0b83a"
+const WOOD = "#b86a3a"
+const WHISKERS = "#6a2c30"
 
 const foot: Glass = [
   {
     points: [-13, 0, -13, -20, 8, -20, 11, -10, 22, -6, 22, 1],
-    colors: ["#7a4632"],
+    colors: ["#6a3048"],
+    painted: { high: "#d08a7a", deep: "#2a1040" },
   },
 ]
-
-/** The lid sticks out over the wall, and is pinched all the way round. */
-const crimps: Shape[] = [-52, -26, 0, 26, 52].map((x, i) =>
-  disc(x, -78, 17, 13, i % 2 ? CRUST : PALE_CRUST, { light: 1.05, outer: 4 }),
-)
 
 const pinAcross: Glass = [
   {
     points: [-60, -5, 60, -5, 60, 5, -60, 5],
-    colors: ["#8a4a30"],
-    isSharp: true,
+    colors: ["#7a3a3a"],
     outer: 4.5,
+    painted: { high: "#d08a5a" },
   },
   {
     points: [-42, -13, 42, -13, 45, 0, 42, 13, -42, 13, -45, 0],
-    colors: [WOOD, "#f0c48a"],
+    colors: [WOOD],
     light: 1.08,
-    cut: (x) => Math.floor((x + 45) / 23),
+    painted: {
+      high: "#ffd89a",
+      deep: "#5a2040",
+      grain: 0,
+      strokes: between(
+        [-38, -7, 0, -9, 38, -6],
+        [-38, 8, 0, 6, 38, 9],
+        4,
+        (points) => line(points, 1.8, { strength: 0.45 }),
+      ),
+    },
   },
 ]
 
 const EYES = {
   at: [
-    [2, -48],
-    [32, -48],
+    [3, -47],
+    [33, -47],
   ],
-  size: 13,
+  size: 10.5,
+  color: "#ffc23a",
+  high: "#fff8c0",
 } as const
 
 const mouth = (a: number, b: number): Glass => [
-  disc(20, -14, a, b, NIGHT, { light: 0.4, outer: 2.6 }),
+  {
+    points: ring(20, -13, a, b).slice(0, 24),
+    colors: [NIGHT],
+    light: 0.4,
+    outer: 2.6,
+    painted: {},
+  },
+]
+
+const sleeve = (points: readonly number[]): Glass => [
+  {
+    points: limb(points, [9, 8, 9]),
+    colors: [CRUST],
+    outer: 5,
+    painted: { high: CRUST_LIGHT, deep: CRUST_DEEP, round: 8 },
+  },
 ]
 
 /** A pork pie in the hat of an office that nobody gave it. */
@@ -57,36 +92,65 @@ export const crumbailiff: FoeGlass = {
   parts: {
     farFoot: { at: [-26, 0], glass: foot },
     nearFoot: { at: [14, 0], glass: foot },
-    farArm: {
-      at: [44, -56],
-      glass: [
-        {
-          points: limb([-8, 0, 10, 8, 24, 6], [8, 7, 7]),
-          colors: [DARK_CRUST],
-        },
-      ],
-    },
+    farArm: { at: [44, -56], glass: sleeve([-8, 0, 10, 8, 24, 6]) },
     pie: {
       at: [0, -12],
       hops: 0.3,
       glass: [
         {
           points: [-56, -72, -50, -8, -34, 4, 0, 7, 34, 4, 50, -8, 56, -72],
-          colors: [CRUST, DARK_CRUST, "#dc9440"],
-          cut: (x, y) => Math.floor((x + 60) / 30) + (y > -30 ? 5 : 0),
+          colors: [CRUST],
+          light: 1.04,
+          painted: {
+            deep: CRUST_DEEP,
+            high: CRUST_LIGHT,
+            round: 40,
+            hatch: 0.12,
+            strokes: [
+              // The lid throws its shadow on the wall.
+              wash([-52, -62, 0, -58, 52, -62], 16, 0.55, "#5a1a3a"),
+              // It was pressed by hand, and has browned most where it bulges.
+              ...between(
+                [-42, -58, -40, -28, -30, 0],
+                [48, -58, 45, -28, 34, 0],
+                7,
+                (points) => line(points, 2, { strength: 0.3 }),
+              ),
+              wash([-34, -4, 0, 2, 32, -4], 9, 0.4, "#a03a2a"),
+            ],
+          },
         },
-        ...crimps,
+        {
+          // The lid sticks out over the wall, and is pinched all the way round.
+          points: [
+            -68, -76, -58, -90, -30, -93, 0, -94, 30, -93, 58, -90, 68, -76, 58,
+            -65, 42, -69, 27, -63, 13, -68, 0, -63, -13, -68, -27, -63, -42,
+            -69, -58, -65,
+          ],
+          colors: [CRUST],
+          light: 1.14,
+          painted: {
+            deep: "#a04a2c",
+            high: "#fff0b0",
+            round: 13,
+            strokes: along([-58, -80, 0, -84, 58, -80], 9, (x, y) =>
+              line([x - 2, y - 7, x + 1, y + 2, x - 1, y + 12], 3, {
+                strength: 0.6,
+              }),
+            ),
+          },
+        },
       ],
     },
     eyes: {
       on: "pie",
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "angry"),
-        rest: eyes(EYES, "tired"),
-        "rest lost": eyes(EYES, "wide"),
+        idle: lamps(EYES, "calm"),
+        windup: lamps(EYES, "angry", true),
+        strike: lamps(EYES, "angry", true),
+        rest: lamps(EYES, "tired"),
+        "rest lost": lamps(EYES, "wide"),
       },
     },
     mouth: {
@@ -107,14 +171,31 @@ export const crumbailiff: FoeGlass = {
       points: 1.6,
       glass: [
         {
-          points: [0, -7, 16, -8, 34, 2, 40, -8, 38, 10, 20, 12, 0, 4],
-          colors: ["#8a4a30"],
-          outer: 3.4,
-        },
-        {
-          points: [0, -7, -14, -8, -28, 2, -34, -7, -32, 10, -16, 12, 0, 4],
-          colors: ["#7a3f2a"],
-          outer: 3.4,
+          points: [
+            0, -6, 14, -10, 28, -2, 40, -10, 38, 8, 22, 13, 5, 6, 0, 3, -5, 6,
+            -18, 13, -32, 8, -35, -9, -24, -2, -12, -10,
+          ],
+          colors: [WHISKERS],
+          outer: 3.6,
+          painted: {
+            high: "#e08a5a",
+            deep: "#2a0c34",
+            round: 7,
+            strokes: [
+              ...between(
+                [4, -2, 18, -5, 36, -4],
+                [4, 3, 20, 9, 36, 3],
+                3,
+                (points) => line(points, 1.8, { strength: 0.6 }),
+              ),
+              ...between(
+                [-4, -2, -14, -5, -31, -4],
+                [-4, 3, -16, 9, -31, 3],
+                3,
+                (points) => line(points, 1.8, { strength: 0.6 }),
+              ),
+            ],
+          },
         },
       ],
     },
@@ -129,10 +210,40 @@ export const crumbailiff: FoeGlass = {
             -48, 4, -66, -20, -34, -20, -20, -44, 18, -46, 32, -22, 64, -24, 48,
             4, 0, 9,
           ],
-          colors: [BAIZE, DARK_BAIZE],
-          cut: (x, y) => (y < -20 ? 0 : 3) + (x < -8 ? 0 : x < 22 ? 1 : 2),
+          colors: [BAIZE],
+          light: 1.06,
+          cut: alongLines([-66, -17, -30, -14, 32, -16, 66, -20]),
+          painted: {
+            deep: BAIZE_DEEP,
+            high: BAIZE_LIGHT,
+            round: 15,
+            strokes: [
+              wash([-30, -18, 0, -15, 30, -19], 8, 0.5),
+              ...between(
+                [-16, -40, -24, -24],
+                [16, -42, 24, -24],
+                4,
+                (points) => line(points, 1.8, { strength: 0.4 }),
+              ),
+            ],
+          },
         },
-        disc(4, -14, 12, 12, GOLD, { light: 1.3, outer: 3.6 }),
+        {
+          points: ring(4, -13, 13).slice(0, 24),
+          colors: [GOLD],
+          light: 1.35,
+          outer: 3.6,
+          painted: {
+            high: "#fff4b0",
+            deep: "#a0501a",
+            strokes: [
+              // The crumb itself is its coat of arms.
+              spot([-1, -15, 4, -19, 10, -14, 8, -8, 1, -7], "ink", {
+                strength: 0.75,
+              }),
+            ],
+          },
+        },
       ],
     },
     // Its pin lies across its shoulder, and is gone while it rolls.
@@ -142,23 +253,23 @@ export const crumbailiff: FoeGlass = {
       at: [-30, -40],
       late: 0.12,
       points: 0.6,
-      glass: [
-        {
-          points: limb([-4, -4, 10, 14, 30, 16], [9, 8, 9]),
-          colors: [CRUST],
-          outer: 5,
-        },
-      ],
+      glass: sleeve([-4, -4, 10, 14, 30, 16]),
     },
   },
   poses: {
-    idle: { pose: { pin: { turn: -0.62, x: -8, y: -4 } } },
+    idle: {
+      // Upright beside it, as a guard has a pike.
+      pose: {
+        pin: { turn: -1.42, x: -72, y: -20 },
+        nearArm: { turn: 0.5, x: -8 },
+      },
+    },
     // It bends down with the pin behind it, like somebody at a skittle alley.
     windup: {
       pose: {
         pie: { turn: -0.2, x: -8, tall: -0.08, wide: 0.06 },
         hat: { turn: 0.1, y: 3 },
-        pin: { x: -52, y: 22, turn: 0.24 },
+        pin: { x: -44, y: 22, turn: 0.24 },
         nearArm: { turn: 0.7 },
         farArm: { x: -30, y: 10 },
       },
@@ -217,5 +328,6 @@ export const crumbailiff: FoeGlass = {
       moustache: { turn: isCalm ? sway * 0.05 : 0 },
     }
   },
-  splinters: [CRUST, PALE_CRUST, BAIZE, GOLD, "#ff9a9a"],
+  glow: { color: "#c8801e", floor: "#ffb84a" },
+  splinters: [CRUST, CRUST_LIGHT, BAIZE, GOLD, WHISKERS],
 }
