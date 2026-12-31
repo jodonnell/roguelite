@@ -33,7 +33,8 @@ of looking, and the third step is nearly all of it: a figure that isn't good wit
 
 ## The tools
 
-They are in `src/draw/glass/`. A shape with `painted: {}` is painted by `window.ts`, and all else is as it was.
+They are in `src/draw/glass/`. All glass is painted by `window.ts`. A picture that
+says nothing of paint is rounded a little at its rim, so nothing is flat. What matters gets a `painted` of its own.
 
 | In `painted` | What it does                                                                                  |
 | ------------ | --------------------------------------------------------------------------------------------- |

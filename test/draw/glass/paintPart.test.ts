@@ -6,6 +6,7 @@ import {
   type Painting,
   sizeOf,
 } from "@/src/draw/glass/paintPart"
+import { paintCuts } from "@/src/draw/glass/window"
 
 /** Two panes side by side, that meet at x = 0. */
 const SIDE = 60
@@ -42,6 +43,24 @@ const pixelAt = (
   const [red, green, blue, alpha] = painting[which].subarray(at, at + 4)
   return { bright: red + green + blue, alpha }
 }
+
+describe("a picture that says nothing of paint", () => {
+  it("is still painted round, and lit from the upper right", () => {
+    const pieces = cutGlass([{ ...glass[0], cut: undefined }])
+    let last = pieces.next()
+    while (!last.done) last = pieces.next()
+    const { normal, width, height } = paintCuts(last.value)
+    const EDGE = 0.09
+    const brightAt = (across: number, down: number) => {
+      const row = Math.round(down * height)
+      const at = (row * width + Math.round(across * width)) * 4
+      return normal[at] + normal[at + 1] + normal[at + 2]
+    }
+    expect(brightAt(1 - EDGE, EDGE)).toBeGreaterThan(
+      brightAt(EDGE, 1 - EDGE) * 1.2,
+    )
+  })
+})
 
 describe("a painted picture", () => {
   it("has light in its panes, dark lead between them, and nothing outside", () => {

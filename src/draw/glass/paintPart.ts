@@ -261,6 +261,19 @@ export type PaintedShape = Readonly<{
   painted: Painted
 }>
 
+/**
+ * How something is painted that says nothing about it: rounded at its rim as far as
+ * its size allows, and calm in its middle.
+ */
+const plainlyPainted = (curve: readonly number[]): Painted => {
+  const [wide, high] = [0, 1].map((axis) => {
+    const along = curve.filter((_, i) => i % 2 === axis)
+    return Math.max(...along) - Math.min(...along)
+  })
+  const round = Math.max(5, Math.min(24, Math.min(wide, high) * 0.3))
+  return { round, relief: 0.8, depth: 0.8, hatch: 0.08 }
+}
+
 /** Cuts one picture into its panes, row by row. */
 export function* cutGlass(glass: Glass): Pieces<Cuts> {
   const { curves, width, height, left, top } = outlinesOf(glass)
@@ -290,10 +303,10 @@ export function* cutGlass(glass: Glass): Pieces<Cuts> {
     }
   }
   const cuts = { places, panes, width, height, left, top }
-  if (!glass.some(({ painted }) => painted)) return cuts
-  const shapes = glass.map(({ painted = {} }, i) => ({
+  const isPlain = !glass.some(({ painted }) => painted)
+  const shapes = glass.map(({ painted }, i) => ({
     curve: curves[i],
-    painted,
+    painted: painted ?? (isPlain ? plainlyPainted(curves[i]) : {}),
   }))
   return { ...cuts, shapes }
 }
