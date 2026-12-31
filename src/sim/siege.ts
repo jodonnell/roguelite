@@ -354,7 +354,9 @@ const announce = (run: Run, room: Room, siege: Siege) => {
     const seen = isSecond
       ? nearOf(inSight, hero)
       : inSight.filter((foe) => far.includes(foe))
-    const others = far.length > 0 ? far.slice(-1) : guests.slice(0, 1)
+    const unseen = far.length > 0 ? far.slice(-1) : guests.slice(0, 1)
+    // Those who come without gates are all seen, or fewer of them come.
+    const others = isSecond && siege.coming.length > 0 ? [] : unseen
     const good = seen.length > 0 ? seen : others.filter(isClear)
     // Where there is no room for one more, it stays away.
     if (good.length === 0) room.lostFoes -= 1

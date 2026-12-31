@@ -8,7 +8,7 @@ import { isInFullSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "../play"
 
-const RUNS = Array.from({ length: 50 }, (_, seed) => newRun({ seed }))
+const RUNS = Array.from({ length: 150 }, (_, seed) => newRun({ seed }))
 const HALLS = RUNS.flatMap((run, seed) =>
   run.rooms.flatMap((room, at) =>
     rooms[run.castle.rooms[at].template].kind === "hall"
@@ -87,17 +87,18 @@ describe("a second group", () => {
       fellAll(run)
       playUntil(run, () => siege.coming.length > 0, {}, 60)
       const signs = [...siege.coming]
+      // Later the hero may have gone on, or down from where it stood.
+      if (signs.every((foe) => isInFullSight(foe, run))) near += 1
       for (const foe of signs) {
         const far = Math.hypot(foe.x - hero.x, foe.y - hero.y)
         expect(far).toBeGreaterThan(2 * CELL)
       }
       play(run, {}, 45)
       expect(room.foes).toEqual([])
-      if (signs.every((foe) => isInFullSight(foe, run))) near += 1
       untilTheyCome(run)
       for (const foe of room.foes) expect(foe.stunSteps).toBeGreaterThan(0)
     }
-    expect(near).toBeGreaterThan(HELD.length * 0.95)
+    expect(near).toBeGreaterThan(HELD.length * 0.97)
   })
 
   it("locks nobody in", () => {
