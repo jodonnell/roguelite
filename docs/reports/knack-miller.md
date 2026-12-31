@@ -146,6 +146,8 @@ All have the plain sound now, as "knack" events of "miller":
   this one has to be merged. `test/sim/weapons/own.test.ts` is the same as in `main`.
 - `run.ts`, `stepFurniture.ts`: the knack is told when the hero comes down on furniture. `grid.ts`: `slantAt`. `tricks.ts`: `ringBack`.
 - `test/bot/`: a copy of a run to think ahead in has its own `struck` list for each shot of the hero.
-- `test/tester/watch.ts`: it took a foe that fell while the hero left the room for gold out of nothing.
+- `test/tester/watch.ts`: it took some things for wrong that aren't: a foe that fell just as the hero left the room, half of all health gone
+  with the crown, and the comet and the candle, which last for ever.
+- `src/draw/effects/moves.ts`: a knack may shake the screen.
 - One commit has a wrong name: `bcbd749`, "Let loot fly out of the middle of a jar", is also a merge of `main`. An abort of that merge
   had failed. All checks passed on it.

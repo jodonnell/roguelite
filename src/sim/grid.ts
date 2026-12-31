@@ -59,14 +59,16 @@ type Slants = Readonly<{ slopes: boolean; roofs: boolean }>
 const known = new WeakMap<Grid, Slants>()
 /** Whether a room has any of these. Other cells come and go, but they stay. */
 export const slantsIn = (grid: Grid): Slants => {
+  const found = known.get(grid)
+  if (found) return found
   const has = (isIt: (cell: Cell) => boolean) =>
     grid.some((cells) => cells.some(isIt))
-  const found = known.get(grid) ?? {
+  const slants = {
     slopes: has(isSlope),
     roofs: has((cell) => !!roofIn(cell)),
   }
-  known.set(grid, found)
-  return found
+  known.set(grid, slants)
+  return slants
 }
 
 /** How high the line of a slope or a roof is at a place, if that is in its cell. */
