@@ -87,7 +87,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["flightyCarpet", "quarrelsomeKettle"],
-    line: "Steam on the carpet: jump from it, and you fly up high.",
+    line: "Steam lies on the carpet. Jump in it to fly up high.",
   },
   {
     both: ["flightyCarpet", "leftBehindShadow"],
@@ -98,8 +98,8 @@ export const pairs: readonly Pair[] = [
     line: "Dash through every attack, and the crown stays whole.",
   },
   {
-    both: ["answeringMirror", "cometOnALeash"],
-    line: "Give an attack back, and the comet follows it.",
+    both: ["answeringMirror", "moonInABucket"],
+    line: "Whoever gets an attack back floats up, and takes crits.",
   },
   {
     both: ["skyNail", "moonInABucket"],

@@ -18,8 +18,10 @@ const HIGH_SPRING = 23
 const CHARGE = 0.4
 /** Feet that were no deeper in a foe than this have come from above. */
 const DEEP = 22
-/** For so long the mat lies on whoever was trodden on, who sees stars meanwhile. */
+/** For so long the mat lies on whoever was trodden on. */
 export const MAT_LIES = 46
+/** It sees stars for less than a high bounce takes, so it is awake for the next. */
+const DAZES = 30
 
 /** The foe that the feet have just come down on. */
 const trodden = (run: Run): Foe | undefined => {
@@ -59,7 +61,7 @@ const landOnFoes = (run: Run) => {
   })
   const { length: before } = events
   hit(run, foe, mightOf(run) * BLOW, x)
-  if (!isHeavy(foe)) foe.dazedSteps = Math.max(foe.dazedSteps, MAT_LIES)
+  if (!isHeavy(foe)) foe.dazedSteps = Math.max(foe.dazedSteps, DAZES)
   if (!run.spell) return
   // A guard that takes it brings nothing.
   const landed = events.slice(before).filter(({ type }) => type === "foeHit")

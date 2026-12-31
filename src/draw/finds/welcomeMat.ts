@@ -7,37 +7,37 @@ import { type FindLook, pane } from "./look"
 const HAIR = ["#c88a4c", "#d89a58", "#b87a40"] as const
 const COCONUT = { deep: "#58284c", high: "#ffe4a8" } as const
 
-/** Seen from its edge, as it lies on a head: its middle is at 0, 0. */
+/** As it lies on a head, seen a little from above: its middle is at 0, 0. */
 export const matEdge: Glass = [
-  pane(
-    [
-      -58, 8, -44, -4, 0, -9, 44, -4, 58, 8, 54, 17, 40, 8, 0, 4, -40, 8, -54,
-      17,
-    ],
-    HAIR,
-    {
-      outer: 4.5,
-      light: 1.2,
-      cut: strips(0, 29),
-      painted: { ...COCONUT, round: 6 },
+  pane([-60, 12, -46, -12, 46, -12, 60, 12, 56, 20, -56, 20], HAIR, {
+    isSharp: true,
+    outer: 5,
+    light: 1.25,
+    cut: strips(0, 40),
+    painted: {
+      ...COCONUT,
+      round: 7,
+      strokes: [
+        line([-44, 7, -36, -6, 0, -7, 36, -6, 44, 7], 4, { paint: "#8a5ad0" }),
+        ...between([-54, 12, -54, 19], [54, 12, 54, 19], 13, (points) =>
+          line(points, 2.6, { strength: 0.7 }),
+        ),
+      ],
     },
-  ),
-  pane(limb([-40, -5, 0, -10, 40, -5], [2.4, 2.8, 2.4]), "#8ff0d8", {
-    outer: 2.5,
-    light: 1.3,
   }),
 ]
 
 const coil = (x: number) =>
   pane(
     limb(
-      [x, 26, x + 15, 36, x - 13, 48, x + 15, 60, x - 11, 72, x + 6, 84],
-      [5, 5, 5, 5, 5, 5],
+      [x - 16, 38, x + 17, 48, x - 17, 60, x + 17, 72, x - 14, 84],
+      [7, 7, 7, 7, 7],
     ),
-    "#a4b4e4",
+    ["#a4b4e4", "#c0ccf4"],
     {
-      outer: 5,
-      painted: { deep: "#3c4488", high: "#ffffff", round: 5 },
+      outer: 3.5,
+      light: 1.3,
+      painted: { deep: "#4c5498", high: "#ffffff", round: 6 },
     },
   )
 
@@ -45,37 +45,37 @@ const coil = (x: number) =>
 export const welcomeMat: FindLook = {
   colors: ["#ffcf8a", "#fff0c8", "#c8a4ff"],
   emblem: [
-    coil(-40),
-    coil(36),
-    pane(
-      [-88, 26, -56, -40, 0, -48, 58, -40, 88, 26, 44, 36, 0, 39, -44, 36],
-      HAIR,
-      {
-        cut: strips(0, 59),
-        light: 1.15,
-        painted: {
-          ...COCONUT,
-          round: 14,
-          hatch: 0.1,
-          strokes: [
-            // Bristles all around, and a border.
-            ...between([-78, 26, -73, 16], [80, 26, 75, 16], 19, (points) =>
-              line(points, 2.4, { strength: 0.6 }),
-            ),
-            line([-70, 12, -47, -30, 0, -37, 48, -30, 70, 12], 4.5, {
+    coil(-44),
+    coil(44),
+    pane([-88, 30, -56, -44, 56, -44, 88, 30, 86, 42, -86, 42], HAIR, {
+      isSharp: true,
+      cut: strips(0, 59),
+      light: 1.15,
+      painted: {
+        ...COCONUT,
+        round: 12,
+        hatch: 0.1,
+        strokes: [
+          ...between([-80, 31, -81, 41], [80, 31, 81, 41], 21, (points) =>
+            line(points, 3.4, { strength: 0.8 }),
+          ),
+          line(
+            [-72, 23, -49, -34, 0, -35, 49, -34, 72, 23, 0, 24, -72, 23],
+            5,
+            {
               paint: "#8a5ad0",
-            }),
-            // What it says is a smile.
-            line([-36, -2, -14, 15, 14, 15, 36, -2], 7, { paint: "#3c1c48" }),
-            spot([-31, -16, -23, -24, -14, -17, -22, -10], "#3c1c48"),
-            spot([15, -17, 23, -24, 31, -16, 23, -10], "#3c1c48"),
-            wash([-46, 27, 0, 31, 46, 27], 7, 0.4),
-          ],
-        },
+            },
+          ),
+          // What it says is a smile.
+          line([-32, -2, -13, 13, 13, 13, 32, -2], 7, { paint: "#3c1c48" }),
+          spot([-29, -15, -21, -23, -12, -16, -20, -9], "#3c1c48"),
+          spot([13, -16, 21, -23, 29, -15, 21, -9], "#3c1c48"),
+          wash([-80, 28, 0, 29, 80, 28], 5, 0.4),
+        ],
       },
-    ),
+    }),
     // Whoever trod on it is on the way up.
-    pane([-15, -58, 0, -86, 15, -58, 5, -61, -5, -61], "#c8a4ff", {
+    pane([-19, -58, 0, -88, 19, -58, 7, -61, -7, -61], "#c8a4ff", {
       isSharp: true,
       light: 1.45,
       outer: 5,

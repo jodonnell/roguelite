@@ -9,7 +9,7 @@ const CLOTH = { deep: "#2c2070", high: "#e8d4ff" } as const
 
 /** Each piece of it is so long. The feet stand on 0, and it hangs down from there. */
 export const TILE = 38
-const THICK = 17
+const THICK = 24
 export const carpetPiece: Glass = [
   // What one can drop through has a slim edge of ice.
   pane([-20, 0, 20, 0, 20, THICK, -20, THICK], PLUM, {
@@ -20,13 +20,13 @@ export const carpetPiece: Glass = [
       ...CLOTH,
       round: 6,
       strokes: [
-        spot([0, 5, 6, 11, 0, 16, -6, 11], "#ffc85a"),
-        line([-19, 13, -8, 13], 2, { paint: "#8ff0d8" }),
-        line([8, 13, 19, 13], 2, { paint: "#8ff0d8" }),
+        spot([0, 6, 9, 14, 0, 22, -9, 14], "#ffc85a"),
+        line([-20, 20, -9, 20], 3, { paint: "#8ff0d8" }),
+        line([9, 20, 20, 20], 3, { paint: "#8ff0d8" }),
       ],
     },
   }),
-  pane([-20, -1, 20, -1, 20, 4, -20, 4], "#dff6ff", {
+  pane([-20, -1, 20, -1, 20, 5, -20, 5], "#dff6ff", {
     isSharp: true,
     outer: 2,
     light: 1.5,
@@ -34,7 +34,7 @@ export const carpetPiece: Glass = [
 ]
 
 /** Its end, with a fringe to the right. */
-export const fringe: Glass = [1, 8, 15].map((y) =>
+export const fringe: Glass = [2, 11, 20].map((y) =>
   pane(limb([-3, y, 9, y + 2, 17, y + 5], [3.4, 3, 1.5]), "#ffd890", {
     outer: 3,
     light: 1.3,

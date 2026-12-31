@@ -33,7 +33,7 @@ type Show = (thing: Thing, at: Place, moment: Moment) => void
 /** From then on one sees that it won't wait much longer. */
 const TREMBLES = 70
 /** How far over the middle of the hero the nail is. */
-const NAIL_OVER = 112
+const NAIL_OVER = 134
 /** How far before the hero the mirror is held. */
 const MIRROR_AHEAD = 54
 
@@ -117,7 +117,7 @@ export const createMovesView = () => {
     const old = age + alpha
     const spring = Math.exp(-old * 0.16) * Math.cos(old * 0.62)
     const gone = clamp01((old - MAT_LIES + 12) / 12)
-    const size = Math.max(0.8, Math.min(1.6, foe.width / 84))
+    const size = Math.max(1, Math.min(1.7, foe.width / 72))
     crowd.put(matEdge, {
       x: at.x + gone * 26,
       y: at.y - 4 + spring * 13 + gone * 18,
@@ -133,10 +133,10 @@ export const createMovesView = () => {
     const old = age + alpha
     const comes = clamp01(old / 5)
     const goes = clamp01((old - MIRROR_LASTS + 9) / 9)
-    const size = 0.86 * (comes + 0.28 * Math.sin(comes * Math.PI)) + goes * 0.2
+    const size = 1.05 * (comes + 0.28 * Math.sin(comes * Math.PI)) + goes * 0.2
     crowd.put(answeringMirror.emblem, {
       x: at.x + facing * MIRROR_AHEAD,
-      y: at.y - 20 - goes * 14,
+      y: at.y - 34 - goes * 14,
       angle: facing * (0.24 * (1 - comes) + 0.1),
       wide: size,
       high: size,

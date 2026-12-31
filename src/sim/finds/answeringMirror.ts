@@ -21,7 +21,7 @@ const SHOT_BLOW = 2
 /** A dash that a knack has made of it counts for so long. */
 const KNACK_DASH = 14
 /** Nobody gets the same attack back twice. */
-export const MIRROR_LASTS = 26
+export const MIRROR_LASTS = 36
 /** Behind the attack, one has a moment to look round. */
 const SAFE_STEPS = 18
 const STUNS = 40

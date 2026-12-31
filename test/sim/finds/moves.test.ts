@@ -104,6 +104,24 @@ describe("the flighty carpet", () => {
     },
   )
 
+  it("has steam on it, which throws a jump higher", () => {
+    const speed = (more: readonly FindName[]) => {
+      const run = onCarpet(more)
+      const [{ x, reach, facing }] = thingsOf(run, "flightyCarpet")
+      run.hero.x = x - reach * facing
+      play(run, { jump: true }, 1)
+      return -run.hero.vy
+    }
+    expect(speed(["quarrelsomeKettle"])).toBeGreaterThan(speed([]) * 1.2)
+  })
+
+  it("comes down on enemies that a shadow has called under it", () => {
+    const run = onCarpet(["leftBehindShadow"])
+    expect(run.lure).not.toBeNull()
+    const [{ x, reach }] = thingsOf(run, "flightyCarpet")
+    expect(Math.abs((run.lure?.x ?? 0) - x)).toBeLessThanOrEqual(reach)
+  })
+
   it("lies in no wall", () => {
     const run = runIn(`
 ############
@@ -157,6 +175,14 @@ describe("the welcome mat", () => {
     playUntil(run, ({ hero }) => hero.vy < 0)
     play(run, {}, 5)
     expect(run.hero.health).toBe(health)
+  })
+
+  it("dazes an enemy, which is awake again before the next bounce", () => {
+    const { run, foe } = fallOn(["welcomeMat"])
+    expect(foe.dazedSteps).toBeGreaterThan(0)
+    foe.stunSteps = 0
+    playUntil(run, () => foe.dazedSteps === 0, { jump: true })
+    expect(run.hero.y).toBeLessThan(foe.y - foe.height)
   })
 
   it("charges the spell", () => {
@@ -248,6 +274,11 @@ describe("the mirror that answers back", () => {
     expect(run.hero.health).toBe(health)
   })
 
+  it("has whoever gets an attack back float up, with the moon", () => {
+    const { run } = dashThrough(["answeringMirror", "moonInABucket"])
+    expect(thingsOf(run, "moonInABucket")).toHaveLength(1)
+  })
+
   it("keeps the crown whole", () => {
     const { run } = dashThrough(["answeringMirror", "eggshellCrown"])
     expect(run.finds.crit.isSure).toBe(true)
@@ -313,6 +344,13 @@ describe("the nail in the sky", () => {
     playUntil(run, ({ freeze }) => freeze === 0)
     play(run, {}, 2)
     expect(run.finds.crit.isSure).toBe(true)
+  })
+
+  it("calls down lightning with each further hit", () => {
+    const bolts = (finds: readonly FindName[]) =>
+      strikeUp(finds).run.finds.restsUntil.sockThunder ?? 0
+    expect(bolts(["sockThunder"])).toBe(0)
+    expect(bolts(["skyNail", "sockThunder"])).toBeGreaterThan(0)
   })
 
   it("lets one stay up with whom the moon holds", () => {
