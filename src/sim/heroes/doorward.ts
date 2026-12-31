@@ -9,7 +9,7 @@ export const doorward: HeroKind = {
   dash: "Ride your door for as long as you hold it",
   stats: {
     ...PLAIN_STATS,
-    health: 128,
+    health: 108,
     speed: 7,
     dashRest: 40,
     weight: 1.7,
@@ -23,7 +23,7 @@ export const doorward: HeroKind = {
     recovery: 13,
     // He has a door before him then.
     steadiness: 0.5,
-    doorDamage: 19,
+    doorDamage: 16,
     ownAttack: "doorward",
   },
   // The door itself he never leaves. It is on his back then.
