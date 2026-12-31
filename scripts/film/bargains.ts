@@ -22,6 +22,8 @@ type Fight = Readonly<{
   health?: number
   /** So many cells away, with so much health. */
   foes: readonly (readonly [kind: FoeName, away: number, health: number])[]
+  /** They only stand there. */
+  areStill?: true
   beats: readonly Beat[]
 }>
 
@@ -31,6 +33,7 @@ const fight = ({
   gold = 0,
   health = 1,
   foes,
+  areStill,
   beats,
 }: Fight): Scene => {
   const run = runInRoom("bookStairs", hero, 3)
@@ -40,11 +43,14 @@ const fight = ({
   run.hero.isGrounded = true
   run.hero.health = run.stats.health * health
   run.gold = gold
+  // Its rooms are others than those that the hunter knows.
+  run.hunter = null
   const room = run.rooms[run.at]
   Object.assign(room, { props: [], pieces: [] })
   room.foes = foes.map(([kind, away, most], i) => {
     const foe = createFoe(kind, 50 + i, x + away * CELL, y)
     foe.health = most
+    if (areStill) foe.stunSteps = 100_000
     return foe
   })
   room.lostFoes = foes.length
@@ -77,7 +83,7 @@ export const bargainScenes: Record<string, () => Scene> = {
         ["sloshpot", 2.2, 70],
         ["candleback", 5, 60],
       ],
-      beats: [[14], ...swings(3), [16, "right"], ...swings(3), [30]],
+      beats: [[14], ...swings(3), [30]],
     }),
   "bargain-savings": () =>
     fight({
@@ -102,29 +108,24 @@ export const bargainScenes: Record<string, () => Scene> = {
       find: "leakyBottle",
       hero: "grandmother",
       health: 0.7,
+      areStill: true,
       foes: [
         ["sloshpot", 2.2, 400],
         ["candleback", 13, 90],
       ],
-      beats: [
-        [14],
-        ...swings(3),
-        [26, "left"],
-        [120],
-        [20, "right"],
-        ...swings(2),
-      ],
+      beats: [[14], ...swings(3), [16, "left"], [2, "right"], [100]],
     }),
   "bargain-parcel": () =>
     fight({
       find: "tickingParcel",
       hero: "magpie",
+      areStill: true,
       foes: [
-        ["sloshpot", 4, 30],
-        ["sloshpot", 6, 30],
-        ["candleback", -5, 30],
-        ["candleback", 8, 30],
+        ["sloshpot", 2.2, 30],
+        ["puddlewick", 4, 30],
+        ["candleback", -3, 30],
+        ["sloshpot", 6.6, 30],
       ],
-      beats: [[30], [20, "right"], [120], [16, "jump"], [70]],
+      beats: [[166], [16, "jump"], [64]],
     }),
 }

@@ -30,10 +30,10 @@ type Moment = Readonly<{ run: Run; alpha: number; now: number }>
 /** So many coins fly to whoever is hit, one after the other. */
 const COINS = 3
 const STRING_COLOR = "#ffc84a"
-const BOTTLE_SIZE = 0.42
+const BOTTLE_SIZE = 0.46
 const PARCEL_SIZE = 0.46
 /** So many drops are on their way down, for so long each. */
-const DROPS = 3
+const DROPS = 4
 const DROP_STEPS = 30
 /** The panes of a wave stand so far apart. */
 const APART = 40
@@ -63,13 +63,13 @@ export const createBargains = () => {
       y: (at?.y ?? from.y) - (foe?.height ?? 0) / 2,
     }
     for (let i = 0; i < COINS; i += 1) {
-      const part = clamp01((age + alpha - i * 2) / (PAY_STEPS - 4))
+      const part = clamp01((age + alpha - i * 3) / (PAY_STEPS - 6))
       if (part === 0 || part === 1) continue
       small.put(lootGlass.coin, {
         x: mix(from.x, to.x, part),
-        y: mix(from.y, to.y, part) - Math.sin(part * Math.PI) * (26 + i * 22),
-        wide: 1.15 * Math.cos(part * 7 + i),
-        high: 1.15,
+        y: mix(from.y, to.y, part) - Math.sin(part * Math.PI) * (150 + i * 26),
+        wide: 1.5 * Math.cos(part * 9 + i),
+        high: 1.5,
       })
     }
   }
@@ -171,7 +171,7 @@ export const createBargains = () => {
     const { hero } = run
     const place = placeOf(hero, alpha)
     const at = {
-      x: place.x - hero.facing * 46,
+      x: place.x - hero.facing * 54,
       y: place.y - hero.height * 0.36,
     }
     const leaks = isLeaking(run)
@@ -179,10 +179,11 @@ export const createBargains = () => {
       for (let i = 0; i < DROPS; i += 1) {
         const part = (now / DROP_STEPS + i / DROPS) % 1
         small.put(warmDrop, {
-          x: at.x - hero.facing * (12 + part * 16),
-          y: mix(at.y + 8, place.y - 6, part ** 2),
-          wide: 0.95,
-          high: 0.95,
+          x: at.x - hero.facing * (14 + part * 44),
+          y: mix(at.y + 10, place.y - 8, part) - Math.sin(part * Math.PI) * 26,
+          angle: hero.facing * (1.9 - part * 1.6),
+          wide: 1.25,
+          high: 1.25,
           alpha: clamp01((1 - part) * 6),
         })
       }

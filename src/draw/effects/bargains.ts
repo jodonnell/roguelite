@@ -9,10 +9,9 @@ type Told = Parameters<Shows["find"]>[0]
 export const bargains: Partial<
   Record<FindName, (event: Told, tools: Tools) => void>
 > = {
-  shopkeepersThumb({ x, y, value = 0 }, { numbers, burst }) {
-    const { colors } = findLooks.shopkeepersThumb
-    numbers.gold(value, { x, y: y - 130 })
-    burst({ x, y }, { count: 5, colors, speed: 7, size: 20, inFront: 2 })
+  shopkeepersThumb({ x, y, value = 0 }, { numbers }) {
+    // Over the head: what the hit takes is written over who was hit.
+    numbers.gold(value, { x: x - 40, y: y - 120 })
   },
   unclesSavings({ x, y, reach }, { burst, glow, shakeBy }) {
     const { colors } = findLooks.unclesSavings
