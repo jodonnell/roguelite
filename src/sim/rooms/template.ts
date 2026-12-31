@@ -72,7 +72,7 @@ export type Ledge = Readonly<{
   length: number
 }>
 /** Something great behind all else. */
-export type Great = Readonly<{ word: string; box: Box }>
+type Great = Readonly<{ word: string; box: Box }>
 
 export type Plan = Readonly<{
   /** With all doors open. */
