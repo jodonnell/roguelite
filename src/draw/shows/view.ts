@@ -8,7 +8,7 @@ import { createPart } from "../glass/part"
 import { createHeroView } from "../hero"
 import { createShotsView } from "../shots"
 import { CELL } from "@/src/sim/grid"
-import { BESIDE, createPlay, HIGH, SEEN_WIDE } from "./play"
+import { BESIDE, createPlay, HIGH, SCENE_WIDE } from "./play"
 import type { Scene } from "./scene"
 
 /** So long it takes to come and to go at the ends of its round. */
@@ -16,9 +16,11 @@ const FADE_STEPS = 9
 /** It is a picture of a fight, so nothing shakes, and there are no numbers. */
 const QUIET = { shake: 0, flashes: 0.4, numbers: false, words: 1 }
 
-const WHOLE = SEEN_WIDE + BESIDE * 2
+const WHOLE = SCENE_WIDE + BESIDE * 2
+/** So many cells of it are seen at once. */
+export const SEEN_WIDE = 7.4
 /** It is looked after when it runs off, and never gets nearer to the edge than this. */
-const FROM_EDGE = 2.3 * CELL
+const FROM_EDGE = 1.5 * CELL
 const FOLLOWS = 0.28
 
 const floor = [goldLip(0, WHOLE * CELL, (HIGH - 1) * CELL)]
@@ -65,7 +67,7 @@ export const createShow = (name: HeroName, scene: Scene) => {
       const run = play.run()
       const { x } = run.hero
       const aim = Math.max(x - half, Math.min(x + half, middle))
-      at = isOver ? middle : at + (aim - at) * FOLLOWS
+      at = isOver ? aim : at + (aim - at) * FOLLOWS
       actors.flashes.step()
       actors.foes.step(run)
       actors.hero.step(run)

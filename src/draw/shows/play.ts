@@ -10,15 +10,15 @@ import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
 import type { Scene } from "./scene"
 
-/** So many cells of it are seen, and as many as this lie out of sight on each side. */
-export const SEEN_WIDE = 9
+/** A scene is so many cells wide, and so many more lie on each side of it. */
+export const SCENE_WIDE = 9
 export const BESIDE = 10
 export const HIGH = 9
 /** They are here to be hit, so they take a lot. */
 const FOE_HEALTH = 400
 
 const pictureOf = (row: string) => {
-  const wide = SEEN_WIDE + BESIDE * 2
+  const wide = SCENE_WIDE + BESIDE * 2
   const side = ".".repeat(BESIDE)
   const air = `${".".repeat(wide)}\n`.repeat(HIGH - 2)
   return `${air}${side}${row}${side}\n${"#".repeat(wide)}`

@@ -95,7 +95,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
   foxglove: {
     attack: {
       keys: ["attack"],
-      row: ".@.....c.",
+      row: ".@....c..",
       beats: [
         [16],
         [3, "attack"],
@@ -115,7 +115,7 @@ export const shows: Readonly<Record<HeroName, Scenes>> = {
     },
     knack: {
       keys: ["spell", "attack"],
-      row: "@......c.",
+      row: ".@....c..",
       beats: [
         [16],
         [3, "spell"],

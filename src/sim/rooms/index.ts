@@ -9,6 +9,7 @@ import { dryDock } from "./dryDock"
 import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
+import { fittingRoom } from "./fittingRoom"
 import { flueClimb } from "./flueClimb"
 import { galleryOfOne } from "./galleryOfOne"
 import { giantTable } from "./giantTable"
@@ -105,6 +106,7 @@ export const rooms = {
   paperBridge,
   paperVault,
   pendulumLoft,
+  fittingRoom,
   porch,
   quarterPast,
   redPen,

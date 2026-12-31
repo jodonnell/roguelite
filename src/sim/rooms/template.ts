@@ -45,6 +45,8 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  */
 export type Kind =
   | "start"
+  /** The start for a hero that the family has never sent before. */
+  | "trial"
   | "hall"
   | "treasure"
   | "trap"

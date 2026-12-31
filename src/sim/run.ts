@@ -98,6 +98,8 @@ type RunOptions = Readonly<{
   gear?: GearOptions
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
+  /** Whether the family has never sent this hero before: see `rooms/fittingRoom.ts`. */
+  isNew?: boolean
   /** What the heir before this one has left at the start. */
   left?: Left
 }>
@@ -115,6 +117,7 @@ export const startRun = ({
   known,
   gear,
   gone = MANY_GONE,
+  isNew = false,
   left,
 }: RunOptions): Run => {
   const keeper = { random }
@@ -124,7 +127,7 @@ export const startRun = ({
   const hasLodger = candles.includes("lodger")
   const built =
     gone > 0
-      ? buildCastle(keeper, almanac, { hasLodger })
+      ? buildCastle(keeper, almanac, { hasLodger, isTrial: isNew })
       : arrange(FIRST_CASTLE)
   // From numbers of its own, so that the rest is as it would be without anybody.
   const host = { random: keeper.random }
@@ -170,7 +173,8 @@ export const startRun = ({
   const first = inside[castle.start]
   // The first heir has all the time in the world. Those after it know the way.
   const [door] = gone > 0 ? first.doors : []
-  const from = (door && placeByDoor(first, door)) ?? start
+  // A new hero begins before the first mirror.
+  const from = (!isNew && door && placeByDoor(first, door)) || start
   if (door && left) leaveBehind(court, first, door, left)
   const run: Run = {
     random: keeper.random,
@@ -178,6 +182,7 @@ export const startRun = ({
     heir,
     levels,
     gone,
+    isNew,
     stats: own,
     help: NO_HELP,
     castle,

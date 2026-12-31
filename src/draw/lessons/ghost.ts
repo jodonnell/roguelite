@@ -26,10 +26,15 @@ import { createThingsView } from "../things"
 import { glassOf } from "../hero"
 import { weaponLooks } from "../weapons"
 import type { Lesson } from "./lesson"
+import { NARROW } from "./window"
 
 /** So long it takes to come and to go at the ends of its round. */
 const FADE_STEPS = 9
 const STAND_SCALE = 0.72
+/** How large the room in it is, next to the one that it hangs in. */
+const SMALL = 0.72
+/** So far over the sill is its floor. */
+export const OVER_SILL = 14
 
 /** The edges on all that can be stood on, which say as in the game what is solid. */
 const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
@@ -115,6 +120,9 @@ export const createGhost = (lesson: Lesson) => {
       actors,
     ],
   })
+  const high = lesson.picture.trim().split("\n").length * CELL
+  view.scale.set(SMALL)
+  view.position.set(-NARROW / 2, (CELL - high) * SMALL - OVER_SILL)
   const beats = lesson.beats.flatMap(([steps, ...keys]) => {
     const input: Input = { ...NO_INPUT }
     const held = Object.assign(

@@ -79,6 +79,8 @@ export type Run = {
   levels: Levels
   /** How many heirs went before, see `almanac.ts`. */
   gone: number
+  /** The family has never sent this hero before. */
+  isNew: boolean
   stats: Stats
   help: Help
   castle: Castle
