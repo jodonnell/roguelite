@@ -108,6 +108,7 @@ The first three columns are of the whole picture with its bars, so they are a li
 - **Three pairs of eyes were white or pale:** Osbert, the sound sleeper and the sleeping star. They glow now, as the standard asks.
 - **Left as they are:** the other five new traps, the six new rooms, the eight hidden ones, and the spells. I looked at them on the
   sheets, and none is clearly below the standard. I didn't look at them moving.
+  The five newest champions and the four newest weapons came in while I was at it: I saw them in pictures, and left them too.
 - **The hall of the last boss isn't done,** as claude/boss-e wasn't in main yet.
 
 ## What is weak, and what it should become
