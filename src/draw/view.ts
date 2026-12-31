@@ -90,7 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
@@ -131,7 +131,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {

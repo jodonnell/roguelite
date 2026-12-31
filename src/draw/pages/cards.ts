@@ -145,12 +145,10 @@ const createCard = (
   }
 }
 
-const titleOf = (offer: Offer, taken: number, isGreedy: boolean): string => {
+const titleOf = (offer: Offer, isGreedy: boolean): string => {
   if (offer.isShop) {
     if (offer.refusals > 0) return "“That one is dear, dear.”"
-    return taken > 0
-      ? "“One more, dear? They get lonely.”"
-      : "“It's all a little damp, dear.”"
+    return "What Auntie Drizzle has"
   }
   return isGreedy
     ? "One of these is yours, and one is the wishbone's"
@@ -194,7 +192,6 @@ export const createCardsPage = (hands: Hands): Page => {
   /** How often something was too dear before this card, and in all. */
   let refusals = 0
   let heard = 0
-  let taken = 0
   let time = 0
   const stepsIn = createSteps()
 
@@ -229,7 +226,6 @@ export const createCardsPage = (hands: Hands): Page => {
     chosen = ""
     refusals = now.refusals
     heard = now.refusals
-    taken = 0
     for (const child of stand.removeChildren()) {
       child.destroy({ children: true })
     }
@@ -247,7 +243,6 @@ export const createCardsPage = (hands: Hands): Page => {
   const takeAway = (now: Offer, of: Run) => {
     const left = cards.filter(({ name }) => now.cards.includes(name))
     if (left.length === cards.length) return
-    taken += 1
     const price = now.isShop ? priceOf(of) : null
     for (const { view: gone } of cards) gone.destroy({ children: true })
     cards = left.map(({ name, slot }) =>
@@ -302,7 +297,6 @@ export const createCardsPage = (hands: Hands): Page => {
       heard = offer.refusals
       const said = titleOf(
         { ...offer, refusals: offer.refusals - refusals },
-        taken,
         run.finds.has.includes("greedyWishbone"),
       )
       if (!isGone && title.text !== said) title.text = said
