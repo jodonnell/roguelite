@@ -51,7 +51,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "wave",
           size: 62,
-          damage: 24,
+          damage: 20,
           gravity: 0,
           x: foe.x + (way * foe.width) / 2,
           y: foe.y,
@@ -81,7 +81,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "wave",
           size,
-          damage: 20,
+          damage: 17,
           gravity: 0,
           x,
           y: foe.y,
@@ -143,7 +143,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       launch(run, {
         look: "bell",
         size: BELL_SIZE,
-        damage: 22,
+        damage: 19,
         gravity: 0,
         x,
         y: foe.y,
@@ -183,7 +183,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "chip",
           size: 36,
-          damage: 20,
+          damage: 17,
           gravity: CHIP_GRAVITY,
           x: foe.x,
           y,

@@ -22,7 +22,7 @@ type Phase = Readonly<{
   move: (foe: Foe, run: Run) => void
 }>
 
-const HEALTH = 1400
+const HEALTH = 1500
 const IDLE_STEPS = 34
 /** It bears so many bounces in a row, then it rings the hero off. */
 const BEARS_BOUNCES = 3
@@ -99,7 +99,7 @@ export const tollcrab: FoeKind = {
   height: 190,
   health: HEALTH,
   weight: 40,
-  touch: 24,
+  touch: 20,
   gold: 220,
   isBoss: true,
   pace: paceOf,
