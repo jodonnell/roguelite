@@ -9,6 +9,7 @@ import {
 import { champions } from "./champions"
 import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
+import { claimShots } from "./feller"
 import { isHurried } from "./candles/soreLoser"
 import { weaken } from "./candles/stubbornStub"
 import { isFoeInFlour, lagsInFlour, slowInFlour } from "./flour"
@@ -217,6 +218,7 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (isRestless(foe, run)) foe.moodSteps += 1
     // Two that do something together are led by `stepPairs`.
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
+    claimShots(run, [foe])
   }
   if (!kind.flies) {
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)

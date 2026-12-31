@@ -56,7 +56,8 @@ const strikeAgain = (run: Run, { box, damage, facing, x, y }: Echo) => {
     if (boxesOf(foe).some((one) => overlaps(box, one)))
       nip(run, foe, damage, x - facing)
   }
-  if (overlaps(box, boxOf(run.hero))) hurtHero(run, DAMAGE, x - facing)
+  if (overlaps(box, boxOf(run.hero)))
+    hurtHero(run, DAMAGE, x - facing, { candle: "backtalker" })
   tellOf(run, "backtalker", "struck", { x, y })
 }
 

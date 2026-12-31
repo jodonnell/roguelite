@@ -15,6 +15,8 @@ const DEEDS = {
   drop: ["down", "+", "jump"],
   dash: ["dash"],
   spell: ["spell"],
+  /** Leaves out what is still between an heir and the castle. */
+  straight: ["spell"],
   conjure: ["conjure"],
   take: ["up"],
   confirm: ["confirm"],
@@ -75,6 +77,7 @@ export const createHints = (
   y: number,
   size = 28,
   onTap?: (deed: Deed) => void,
+  color = "#fff4d6",
 ): Hints => {
   const view = new Container({ x, y })
   let drawn = ""
@@ -93,7 +96,7 @@ export const createHints = (
         if (keys.long === 0) continue
         const label = words(text, 0, -1, {
           size,
-          color: "#fff4d6",
+          color,
           hasEdge: true,
         })
         label.anchor.set(0, 0.5)

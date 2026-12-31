@@ -59,6 +59,7 @@ export const lastWord: Candle = {
       vy: 0,
       gravity: FALLS_BY,
       waits: HANGS,
+      thrower: { type: "candle", kind: "lastWord" },
     })
   },
 }

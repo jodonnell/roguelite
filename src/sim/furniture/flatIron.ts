@@ -108,7 +108,8 @@ export const flatIron: FurnitureKind = {
       if (!overlaps(under, boxOf(foe))) continue
       crush(piece, run, foe, FELLS, foe.x < piece.x ? -1 : 1)
     }
-    if (overlaps(under, boxOf(run.hero))) hurtHero(run, HERO_DAMAGE, piece.x)
+    if (overlaps(under, boxOf(run.hero)))
+      hurtHero(run, HERO_DAMAGE, piece.x, { piece: piece.kind })
     if (piece.y === homeY) land(piece, run)
   },
 }
