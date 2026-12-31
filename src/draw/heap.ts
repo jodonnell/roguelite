@@ -10,7 +10,7 @@ import type { Run } from "@/src/sim/state"
 type Round = Readonly<{ x: number; y: number; reach: number }>
 
 /** So much is left of what covers somebody. */
-export const PALE = 0.5
+const PALE = 0.5
 /** So much nearer to that it gets with each step. */
 const PALES_BY = 0.12
 

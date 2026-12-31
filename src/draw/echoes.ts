@@ -30,7 +30,11 @@ const createInk = () => {
     ...row(0.42, 0.03),
     ...row(0.62, 0.05),
     ...row(1.2, 0.24),
-    ...[0, 0, 0, 1, 0],
+    0,
+    0,
+    0,
+    1,
+    0,
   ] as unknown as ColorMatrix
   return ink
 }

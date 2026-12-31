@@ -39,7 +39,7 @@ const MOST = 0.25
 /** Whoever sleeps snores once in so many steps. */
 const BREATH_STEPS = 150
 
-export const isInTrial = ({ castle, at }: Run): boolean =>
+const isInTrial = ({ castle, at }: Run): boolean =>
   rooms[castle.rooms[at].template].kind === "trial"
 
 /** What is left in there of a hit that would take so much. */
