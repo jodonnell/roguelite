@@ -11,6 +11,8 @@ import type { FurnitureFigure } from "./furniture/figure"
 
 type FurnitureView = Readonly<{
   view: Container
+  /** Before foes, and still behind the hero. */
+  between: Container
   front: Container
   /** Has all painted that stands in the room of a run, and behind its doors. */
   prepare: (run: Run) => void
@@ -29,6 +31,7 @@ export const createFurnitureView = (
   const glints = createGlints(comfort)
   const pictures = new Container()
   const view = new Container({ children: [pictures, glints.view] })
+  const between = new Container()
   const front = new Container()
   let shown: readonly Piece[] | null = null
   let figures = new Map<number, FurnitureFigure>()
@@ -36,6 +39,7 @@ export const createFurnitureView = (
   const enter = (run: Run) => {
     for (const figure of figures.values()) {
       figure.view.destroy({ children: true })
+      figure.between?.destroy({ children: true })
       figure.front?.destroy({ children: true })
     }
     shown = run.rooms[run.at].pieces
@@ -47,6 +51,7 @@ export const createFurnitureView = (
     )
     for (const figure of figures.values()) {
       pictures.addChild(figure.view)
+      if (figure.between) between.addChild(figure.between)
       if (figure.front) front.addChild(figure.front)
     }
     glints.enter(shown)
@@ -64,6 +69,7 @@ export const createFurnitureView = (
 
   return {
     view,
+    between,
     front,
     prepare,
     step(run) {

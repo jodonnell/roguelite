@@ -84,3 +84,27 @@ export const stagger = (foe: Foe, stunSteps: number, dazedSteps = 0) => {
   foe.stunSteps = Math.max(foe.stunSteps, stunSteps)
   foe.dazedSteps = Math.max(foe.dazedSteps, dazedSteps)
 }
+
+/**
+ * Hits each foe that is in this box now, once each time that the piece was set off. It is
+ * a knock and no more: what `crush` does is for what one has to lure foes to.
+ */
+export const bowlOver = (
+  piece: Piece,
+  run: Run,
+  box: Box,
+  damage: number,
+  directionOf: (foe: Foe) => Direction,
+): Foe[] => {
+  const hit = run.rooms[run.at].foes.filter(
+    (foe) =>
+      !piece.met.includes(foe.id) &&
+      foe.safeSteps === 0 &&
+      boxesOf(foe).some((other) => overlaps(box, other)),
+  )
+  for (const foe of hit) {
+    piece.met.push(foe.id)
+    hurtFoe(run, foe, damage, directionOf(foe))
+  }
+  return hit
+}

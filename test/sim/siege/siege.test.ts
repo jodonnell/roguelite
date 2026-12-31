@@ -20,6 +20,11 @@ const HELD = RUNS.flatMap((run, seed) =>
   siegesIn(run).map(({ siege, room }) => ({ run, seed, siege, room })),
 )
 
+/** One that isn't before a lord, whose great door is shut from the start. */
+const PLAIN = HELD.filter(({ run, room }) =>
+  run.castle.rooms[room].exits.every(({ to }) => to !== run.castle.boss),
+)
+
 /** To play through all of them would take long. */
 const SOME = HELD.slice(0, 30)
 
@@ -111,7 +116,7 @@ describe("rooms with waves", () => {
 
 describe("the gates", () => {
   it("wait until the hero is clear of the door", () => {
-    const { run, siege } = enter(HELD[0])
+    const { run, siege } = enter(PLAIN[0])
     run.hero.safeSteps = 1e6
     play(run, {}, 10)
     expect(siege.state).toBe("open")

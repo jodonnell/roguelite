@@ -164,9 +164,9 @@ export const createStandsView = (hands: Hands): StandsView => {
         const isRead =
           i === first && mayRead && turns.ask("stand", "find", textIn(text))
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
-        // Up is for something else where that is nearer.
-        key.visible = !opens
-        key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
+        // It is there only where up takes it, and not something that is nearer.
+        const takes = !opens && near === run.rooms[at].stands[i]
+        key.alpha += (Number(takes) - key.alpha) * COMES_BY
         text.alpha += ((isRead ? calm : 0) - text.alpha) * COMES_BY
       })
     },

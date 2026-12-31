@@ -13,7 +13,7 @@ const HALF_WIDTH = 24
 const SCALE = 0.72
 
 /** A weapon that was thrown, for as long as it is on its way. */
-export const createFlying = (): Omit<HeroFigure, "spots"> => {
+export const createFlying = (): Omit<HeroFigure, "spots" | "rim"> => {
   const spinning = new Container({ scale: SCALE })
   const streaks = createStreaks()
   const view = new Container({ children: [streaks.view, spinning] })

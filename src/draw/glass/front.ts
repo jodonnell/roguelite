@@ -1,8 +1,9 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import type { Box } from "@/src/sim/body"
 import { fan, strips } from "./cuts"
+import { DARK, DOWN, type Shape, shapesOf, UP } from "./homeFronts"
 import { scatter } from "./noise"
-import { box, ellipse, limb } from "./shapes"
+import { ellipse, limb } from "./shapes"
 import type { Area, Cutter } from "./sheet"
 
 /*
@@ -10,25 +11,9 @@ import type { Area, Cutter } from "./sheet"
  * the stone of the room is, and the picture makes way around who fights there.
  */
 
-/** How far shapes come in from the edges, at most: floors stay in sight. */
-const DOWN = 250
-const UP = 104
 /** So far along the edges they get, and so near a way out is in their way. */
 const WIDE = 440
 const HIGH = 300
-
-type Corner = Readonly<{
-  cut: Cutter
-  mood: Mood
-  /** The corner itself, and which way the room is from there. */
-  x: number
-  y: number
-  way: 1 | -1
-  seed: number
-}>
-type Shape = (corner: Corner) => void
-
-const DARK = { light: 0.13, unlit: 0.85, lead: 6, inner: 3 }
 
 const curtain: Shape = ({ cut, mood, x, y, way }) => {
   for (let i = 3; i >= 0; i -= 1) {
@@ -63,28 +48,6 @@ const curtain: Shape = ({ cut, mood, x, y, way }) => {
     colors: mood.prop,
     light: 0.2,
   })
-}
-const ladles: Shape = ({ cut, mood, x, y, way, seed }) => {
-  cut(box(x - (way < 0 ? 330 : 0), y + 20, 330, 16), {
-    ...DARK,
-    colors: mood.prop,
-    light: 0.16,
-  })
-  for (let i = 0; i < 4; i += 1) {
-    const at = x + way * (36 + i * 78)
-    const long = DOWN - 60 - i * 34 - scatter(i, seed) * 26
-    const reach = 40 - i * 5
-    cut(limb([at, y + 30, at, y + long - reach], [6]), {
-      ...DARK,
-      colors: mood.prop,
-    })
-    cut(ellipse(at, y + long, reach, reach * (i % 2 ? 0.7 : 1), 20), {
-      ...DARK,
-      colors: mood.stone,
-      light: 0.17,
-      cut: fan(at, y + long, 5),
-    })
-  }
 }
 const vines: Shape = ({ cut, mood, x, y, way, seed }) => {
   for (let i = 0; i < 4; i += 1) {
@@ -203,41 +166,6 @@ const railing: Shape = ({ cut, mood, x, y, way }) => {
     cut: strips(0, 110),
   })
 }
-const jugs: Shape = ({ cut, mood, x, y, way }) => {
-  for (const [at, wide, high] of [
-    [250, 40, 58],
-    [156, 52, 78],
-    [46, 66, UP],
-  ]) {
-    const middle = x + way * at
-    cut(
-      [
-        middle - wide * 0.7,
-        y + 30,
-        middle - wide,
-        y - high * 0.4,
-        middle - wide * 0.45,
-        y - high * 0.8,
-        middle - wide * 0.55,
-        y - high,
-        middle + wide * 0.55,
-        y - high,
-        middle + wide * 0.45,
-        y - high * 0.8,
-        middle + wide,
-        y - high * 0.4,
-        middle + wide * 0.7,
-        y + 30,
-      ],
-      {
-        ...DARK,
-        colors: mood.stone,
-        light: 0.16,
-        cut: strips(Math.PI / 2, 40),
-      },
-    )
-  }
-}
 const ferns: Shape = ({ cut, mood, x, y, way }) => {
   for (let i = 0; i < 6; i += 1) {
     const lean = way * (i * 46 - 20)
@@ -300,6 +228,8 @@ const toadstools: Shape = ({ cut, mood, x, y, way }) => {
   }
 }
 
+const [ladles, jugs] = shapesOf(0)
+/** Where a room is in no part of its own, as the halls of the lords are. */
 const SHAPES: Record<Mood["edge"], readonly [above: Shape, below: Shape]> = {
   corbels: [curtain, railing],
   bricks: [ladles, jugs],
@@ -317,8 +247,8 @@ export const cutFront = (
   edge: number,
   /** Nothing stands in front of these. */
   ways: readonly Box[],
+  [above, below] = SHAPES[mood.edge],
 ) => {
-  const [above, below] = SHAPES[mood.edge]
   const options = { cut, mood, seed }
   const left = x + edge
   const right = x + width - edge

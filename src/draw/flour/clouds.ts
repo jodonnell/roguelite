@@ -21,7 +21,7 @@ const createCloudView = (id: number) => {
   return {
     body,
     veil,
-    draw(cloud: Cloud, alpha: number, time: number) {
+    draw(cloud: Cloud, alpha: number, time: number, part: number) {
       const { x, y } = placeOf(cloud, alpha)
       if (Number.isNaN(from)) from = x
       const age = cloud.age + alpha
@@ -42,8 +42,8 @@ const createCloudView = (id: number) => {
         one.scale.set(size * (1 + fast * 0.4), size * (1 - fast * 0.3))
       }
       const seen = Math.min(1, age / 4) * (1 - thin)
-      body.alpha = 0.88 * seen
-      veil.alpha = VEIL * seen
+      body.alpha = 0.88 * seen * part
+      veil.alpha = VEIL * seen * part
       glowing.visible = lit > 0
       const flicker = Math.sin(age * 2.1) * 0.12
       glowing.alpha = Math.min(1, 0.45 + lit * 0.7 + flicker)
@@ -60,7 +60,13 @@ export const createClouds = () => {
   return {
     far,
     near,
-    draw(clouds: readonly Cloud[], alpha: number, time: number) {
+    /** `partOf` tells how much of each is seen. */
+    draw(
+      clouds: readonly Cloud[],
+      alpha: number,
+      time: number,
+      partOf: (cloud: Cloud) => number,
+    ) {
       for (const [cloud, { body, veil }] of views) {
         if (clouds.includes(cloud)) continue
         body.destroy({ children: true })
@@ -75,7 +81,7 @@ export const createClouds = () => {
           far.addChild(view.body)
           near.addChild(view.veil)
         }
-        view.draw(cloud, alpha, time)
+        view.draw(cloud, alpha, time, partOf(cloud))
       }
     },
   }
