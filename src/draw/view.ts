@@ -30,7 +30,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const foes = createFoesView()
   const hero = createHeroView()
   const effects = createEffects()
-  const hud = createHud()
+  const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
   /** It covers a room for a moment when the hero comes in. */
@@ -62,11 +62,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       foes.step(now)
       hero.step(now)
       effects.step(now)
+      hud.step(now)
       story.step(now)
     },
     draw(game, alpha) {
       paintAhead(app.renderer)
       const { screen } = game
+      // After a long wait, it goes on from where it was.
+      const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
       const isEnding = screen.name === "summary" && !screens.isCovering()
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
@@ -77,10 +80,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         foes.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(screen.run)
+        hud.draw(game, seconds)
       }
-      // After a long wait, it goes on from where it was.
-      screens.draw(game, Math.min(0.25, app.ticker.elapsedMS / 1000))
+      screens.draw(game, seconds)
     },
   }
 }
