@@ -257,7 +257,10 @@ describe("the upgrades", () => {
       const run = runWith("warmPie", level)
       run.hero.health = 1
       spillCake(run, run.hero.x, run.hero.y)
-      playUntil(run, ({ hero }) => hero.health > 1)
+      const events = playUntil(run, ({ hero }) => hero.health > 1)
+      // What it says is what it does.
+      const cake = events.find(({ type }) => type === "cake")
+      expect(cake).toMatchObject({ value: run.hero.health - 1 })
       return run.hero.health
     }
     expect(healed(3)).toBeGreaterThan(healed(1))
