@@ -45,8 +45,8 @@ const WINDUPS: Sounds = {
   },
   /** A drop swells: it climbs and climbs, and wants to fall. */
   stop(synth) {
-    tone(synth, { from: 110, to: 440, attack: 0.88, length: 0.14, loud: 0.34 })
-    for (const [i, after] of [0, 0.3, 0.52, 0.68, 0.8, 0.89].entries()) {
+    tone(synth, { from: 110, to: 440, attack: 0.74, length: 0.14, loud: 0.34 })
+    for (const [i, after] of [0, 0.26, 0.44, 0.58, 0.68, 0.76].entries()) {
       const tick = { after, attack: 0.02, length: 0.07, loud: 0.3, q: 6 }
       noise(synth, { from: 900 + i * 180, ...tick })
     }
