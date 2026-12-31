@@ -28,6 +28,9 @@ export const stepHoot = (run: Run, shot: Shot) => {
   const owner = foesHere.find(({ id }) => id === shot.by)
   const middle = shot.y - shot.height / 2
   const at = { x: shot.x, y: middle }
+  // Whatever has turned it back did what a wall does, only at once.
+  if (shot.isFriendly && !shot.isEcho)
+    Object.assign(shot, { isEcho: true, age: TURN_STEPS, struck: [] })
   if (shot.isEcho) {
     if (!owner) {
       remove(run, shot)
@@ -44,7 +47,13 @@ export const stepHoot = (run: Run, shot: Shot) => {
   shot.x += shot.vx * run.help.pace
   shot.y += shot.vy * run.help.pace
   const box = boxOf(shot)
-  if (overlaps(boxOf(run.hero), box) && hurtHero(run, shot.damage, shot.wasX)) {
+  if (
+    !shot.isFriendly &&
+    overlaps(boxOf(run.hero), box) &&
+    hurtHero(run, shot.damage, shot.wasX, { shot })
+  ) {
+    // A knack may have turned it back.
+    if (shot.isFriendly) return
     run.events.push({ type: "burst", shot: shot.look, ...at })
     remove(run, shot)
     return

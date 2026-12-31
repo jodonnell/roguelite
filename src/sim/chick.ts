@@ -37,10 +37,10 @@ const comeDown = (shot: Shot) => {
   shot.vy = -BOUNCE_UP
 }
 
-/** Sends it to whom it belongs, from wherever it is. */
-export const hitBack = (run: Run, shot: Shot) => {
+/** Sends it to whom it belongs, from wherever it is. Tells whether there is anybody. */
+export const hitBack = (run: Run, shot: Shot): boolean => {
   const owner = ownerOf(run, shot)
-  if (!owner) return
+  if (!owner) return false
   const rally = shot.rally ?? 0
   const x = owner.x - shot.x
   const y = owner.y - owner.height / 2 - (shot.y - shot.height / 2)
@@ -62,6 +62,7 @@ export const hitBack = (run: Run, shot: Shot) => {
     x: shot.x,
     y: shot.y - shot.height / 2,
   })
+  return true
 }
 
 const fall = (run: Run, shot: Shot) => {
@@ -132,7 +133,8 @@ export const stepChick = (run: Run, shot: Shot) => {
     overlaps(boxOf(run.hero), boxOf(shot)) &&
     hurtHero(run, shot.damage, shot.wasX, { shot })
   ) {
-    comeDown(shot)
+    // A knack may have turned it back.
+    if (!shot.isFriendly) comeDown(shot)
     return
   }
   const middle = shot.y - shot.height / 2
