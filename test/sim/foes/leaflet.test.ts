@@ -1,5 +1,8 @@
-import { describe, it } from "vitest"
+import { describe, expect, it } from "vitest"
+import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
+import { launch } from "@/src/sim/shots"
+import { createFoe } from "@/src/sim/stepFoes"
 import { play, playUntil, runIn } from "../play"
 
 const TWO_PITS = `
@@ -43,5 +46,72 @@ describe("the leaflet", () => {
       play(run, {}, 1)
       playUntil(run, () => leaflet.y <= 4 * CELL && leaflet.isGrounded)
     }
+  })
+})
+
+describe("a leaflet and fire", () => {
+  const HALL = `
+####################
+#..................#
+#..................#
+#..................#
+#..................#
+#..................#
+#.@...........l....#
+####################
+`
+  const FLOOR = 7 * CELL
+  const burning = () => {
+    const run = runIn(HALL)
+    run.hero.safeSteps = 1e6
+    const [leaflet] = run.rooms[run.at].foes
+    launch(run, {
+      look: "puddle",
+      size: 44,
+      damage: 16,
+      gravity: 0,
+      x: leaflet.x,
+      y: FLOOR,
+      vx: 0,
+      vy: 0,
+      lasts: 30,
+    })
+    play(run, {}, 1)
+    return { run, leaflet }
+  }
+
+  it("catches fire in burning wax", () => {
+    const { leaflet } = burning()
+    expect(leaflet.alight).toBeGreaterThan(0)
+  })
+
+  it("leaves fire where it comes down, and then burns up", () => {
+    const { run, leaflet } = burning()
+    playUntil(run, ({ shots }) => shots.length === 0)
+    playUntil(run, ({ shots }) => shots.some(({ look }) => look === "puddle"))
+    playUntil(run, () => !run.rooms[run.at].foes.includes(leaflet), {}, 600)
+    expect(run.rooms[run.at].color).toBe(1)
+  })
+
+  it("sets others of its kind alight, but no page with a crown", () => {
+    for (const isCrowned of [false, true]) {
+      const { run, leaflet } = burning()
+      const other = createFoe("leaflet", 9, leaflet.x, leaflet.y)
+      if (isCrowned) crown(other)
+      run.rooms[run.at].foes.push(other)
+      play(run, {}, 2)
+      expect(other.alight > 0).toBe(!isCrowned)
+    }
+  })
+
+  it("catches fire on the back of a candleback that it leaps over", () => {
+    const run = runIn(HALL)
+    run.hero.safeSteps = 1e6
+    const [leaflet] = run.rooms[run.at].foes
+    const beetle = createFoe("candleback", 9, leaflet.x - CELL, FLOOR)
+    beetle.stunSteps = 1e6
+    run.rooms[run.at].foes.push(beetle)
+    playUntil(run, () => leaflet.alight > 0)
+    expect(leaflet.mood).toBe("strike")
   })
 })
