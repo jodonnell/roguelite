@@ -2,8 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
+import { isOpen } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
-import { upgrades } from "@/src/sim/upgrades"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 
 let saved: string | null
 const storage = {
@@ -38,6 +40,11 @@ const runOf = ({ screen }: Game): Run => {
   if (screen.name !== "run") throw new Error(`On the screen ${screen.name}`)
   return screen.run
 }
+const summaryOf = ({ screen }: Game) => {
+  if (screen.name !== "summary") throw new Error(`On the ${screen.name}`)
+  return screen
+}
+const names = Object.keys(upgrades) as UpgradeName[]
 const toRun = (game: Game) => {
   press(game, "confirm")
   expect(game.screen.name).toBe("upgrades")
@@ -145,6 +152,19 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ name: "summary", hasLight: true })
   })
 
+  it("tells at the end of a run what it has opened in the tail", () => {
+    const game = newGame()
+    const { hero } = toRun(game).heir
+    const others = names.filter((name) => !isOpen(game.legacy, name))
+    die(game)
+    const { opened } = summaryOf(game)
+    expect(opened).toEqual(others.filter((name) => isOpen(game.legacy, name)))
+    expect(opened).not.toEqual([])
+    for (const name of opened) {
+      expect((upgrades[name] as Upgrade).needs).toEqual({ type: "gone", hero })
+    }
+  })
+
   it("keeps the gold of an heir that fell, to spend on an upgrade", () => {
     const game = newGame()
     toRun(game).gold = 100
@@ -184,6 +204,24 @@ describe("the way through the game", () => {
     press(game, "confirm")
     press(game, "confirm")
     expect(game.screen).toMatchObject({ refusals: 2 })
+  })
+
+  it("takes a card that a mouse points at, with the key for a yes", () => {
+    const game = newGame()
+    const run = toRun(game)
+    run.finds.offer = {
+      cards: ["pickledBees", "lateClock"],
+      chosen: 0,
+      picks: 1,
+      bundle: null,
+      isShop: false,
+      gold: 1,
+      refusals: 0,
+      steps: 0,
+    }
+    choose(game, 1)
+    press(game, "confirm")
+    expect(run.finds.has).toEqual(["lateClock"])
   })
 
   it("is paused when its player goes away, and stays so", () => {

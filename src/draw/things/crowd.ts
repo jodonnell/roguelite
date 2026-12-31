@@ -9,6 +9,8 @@ type Pose = Readonly<{
   /** How much wider and higher it is than it was painted. */
   wide?: number
   high?: number
+  /** How much of it is seen: 1 is all of it. */
+  alpha?: number
 }>
 
 type Crowd = Readonly<{
@@ -33,7 +35,7 @@ export const createCrowd = (kinds: readonly Glass[]): Crowd => {
   })
   return {
     view,
-    put(glass, { x, y, angle = 0, wide = 1, high = 1 }) {
+    put(glass, { x, y, angle = 0, wide = 1, high = 1, alpha = 1 }) {
       const group = groups.get(glass)
       if (!group) throw new Error("This glass isn't one of the crowd's kinds")
       const { children } = group.view
@@ -46,6 +48,7 @@ export const createCrowd = (kinds: readonly Glass[]): Crowd => {
       picture.position.set(x, y)
       picture.scale.set(wide, high)
       picture.rotation = angle
+      picture.alpha = alpha
     },
     finish() {
       for (const group of groups.values()) {

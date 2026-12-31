@@ -1,11 +1,12 @@
 import { Container, Graphics, Sprite, Texture } from "pixi.js"
 import type { Game } from "@/src/session/game"
-import { foes } from "@/src/sim/foes"
+import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
-import { createClearing } from "./hud/clear"
+import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
+import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
@@ -13,8 +14,9 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
   view: Container
-  step: (run: Run) => void
-  draw: (game: Game, seconds: number) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
+  draw: (game: Game, seconds: number, seen: Corner) => void
 }>
 
 const LEFT = 36
@@ -24,6 +26,9 @@ const HEALTH_COLORS = ["#e42038", "#f03044", "#d41a34"]
 /** With less than this part of its health, a hero is in danger. */
 const LOW = 0.3
 const BOSS = { width: 54, height: 26, most: 16 }
+/** Two that fight together have a shorter one each, with a gap between them. */
+const PAIR = { width: 41, height: 26, most: 10 }
+const PAIR_GAP = 64
 const BOSS_Y = 1020
 const BOSS_COLORS = ["#f08a2e", "#ffa03e", "#e07a28"]
 const FIREFLY = {
@@ -54,7 +59,7 @@ const panesOf = (most: number) =>
 /** Where the hero's own health and gold are. */
 const ownBox = ({ stats }: Run) => ({
   left: 0,
-  right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
+  right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
   top: 0,
   bottom: TOP + 88,
 })
@@ -79,8 +84,26 @@ const createDanger = () => {
   return danger
 }
 
-const lordOf = (run: Run) =>
-  run.rooms[run.at].foes.find(({ kind }) => (foes[kind] as FoeKind).isBoss)
+const lordsOf = (run: Run) =>
+  run.rooms[run.at].foes.filter(({ kind }) => (foes[kind] as FoeKind).isBoss)
+
+/** The bar of a boss, with its name over it, around `x`. */
+const createLordBar = (look: typeof BOSS, x: number) => {
+  const bar = createBar({ ...look, colors: BOSS_COLORS })
+  bar.view.position.set(x - (look.width * look.most) / 2, BOSS_Y)
+  const title = say("", x, BOSS_Y - 34, { size: 32 })
+  const view = new Container({ children: [bar.view, title] })
+  return {
+    view,
+    draw(kind: FoeName, health: number, seconds: number) {
+      title.text = foes[kind].name
+      bar.draw(look.most, health / foes[kind].health, seconds)
+      // The name of one that has fallen fades.
+      const wanted = health > 0 ? 1 : 0.4
+      view.alpha += (wanted - view.alpha) * (1 - Math.exp(-seconds * 4))
+    },
+  }
+}
 
 /** What has to be known in a fight, around the edge of the picture. */
 export const createHud = (hands: Hands): Hud => {
@@ -97,6 +120,13 @@ export const createHud = (hands: Hands): Hud => {
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
+  const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
+  const shell = [
+    0, -22, 10, -14, 16, 2, 12, 15, 0, 20, -12, 15, -16, 2, -10, -14,
+  ]
+  egg.poly(shell).fill("#fff2d8")
+  egg.stroke({ color: LEAD, width: 7, join: "round", alignment: 0 })
+  egg.poly([-10, -2, -4, 4, 1, -3, 6, 4, 11, -1]).fill("#c8b08c")
   const map = createMap({
     reach: { x: 2, y: 1 },
     lay: ({ width }) => ({
@@ -110,16 +140,25 @@ export const createHud = (hands: Hands): Hud => {
   const coaching = new Container({ children: [coach.view] })
   const clearCoach = createClearing(coaching, 0.2)
 
-  const lordBar = createBar({ ...BOSS, colors: BOSS_COLORS })
-  lordBar.view.position.set((STAGE_WIDTH - BOSS.width * BOSS.most) / 2, BOSS_Y)
-  const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
-  const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
+  const found = createFindsRow()
 
-  own.addChild(bar.view, amount, coin, gold, firefly)
+  const aside = (PAIR.width * PAIR.most + PAIR_GAP) / 2
+  const single = [createLordBar(BOSS, STAGE_WIDTH / 2)]
+  const pair = [-aside, aside].map((by) =>
+    createLordBar(PAIR, STAGE_WIDTH / 2 + by),
+  )
+  const lord = new Container({
+    children: [...single, ...pair].map(({ view }) => view),
+    alpha: 0,
+  })
+
+  own.addChild(bar.view, amount, coin, gold, firefly, egg)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
   let drawnFor: Run | null = null
+  /** Every boss that was in this fight, also when it has fallen. */
+  let lords: FoeName[] = []
   let jump = 0
   let time = 0
 
@@ -127,6 +166,14 @@ export const createHud = (hands: Hands): Hud => {
     drawnFor = run
     gold.text = String(run.gold)
     lord.alpha = 0
+    lords = []
+  }
+
+  /** Whoever has an egg left sees it beside the health. */
+  const drawEgg = ({ hero, stats }: Run) => {
+    egg.visible = hero.eggs > 0
+    const after = stats.fireflies > 0 ? 116 : 62
+    egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
   }
 
   const drawFirefly = ({ hero, stats }: Run) => {
@@ -163,10 +210,13 @@ export const createHud = (hands: Hands): Hud => {
 
   return {
     view: new Container({
-      children: [danger, own, map.view, lordly, coaching],
+      children: [danger, own, map.view, found.view, lordly, coaching],
     }),
-    step: coach.step,
-    draw(game, seconds) {
+    step(run, seen) {
+      coach.step(run)
+      found.step(run, seen)
+    },
+    draw(game, seconds, seen) {
       const { screen } = game
       if (screen.name !== "run") return
       const { run } = screen
@@ -193,20 +243,28 @@ export const createHud = (hands: Hands): Hud => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
+      drawEgg(run)
       map.draw(run, seconds)
-      clearMap(run, map.box(), seconds)
-      clearOwn(run, ownBox(run), seconds)
-      clearCoach(run, COACH_BOX, seconds)
-      clearLord(run, LORD_BOX, seconds)
+      found.draw(run, seconds, seen)
+      clearMap(run, map.box(), seconds, seen)
+      clearOwn(run, ownBox(run), seconds, seen)
+      clearCoach(run, COACH_BOX, seconds, seen)
+      clearLord(run, LORD_BOX, seconds, seen)
       coach.draw(game, hands.device(), seconds)
 
-      const boss = lordOf(run)
-      const way = boss ? 2.5 : -2.5
+      const here = lordsOf(run)
+      const way = here.length > 0 ? 2.5 : -2.5
+      if (here.length > lords.length) lords = here.map(({ kind }) => kind)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
       lord.y = 24 * (1 - lord.alpha) ** 2
-      const left = boss ? boss.health / foes[boss.kind].health : 0
-      if (boss) lordName.text = foes[boss.kind].name
-      if (lord.alpha > 0) lordBar.draw(BOSS.most, left, seconds)
+      if (lord.alpha === 0) return
+      const shown = lords.length > 1 ? pair : single
+      for (const { view } of [...single, ...pair]) view.visible = false
+      lords.slice(0, shown.length).forEach((kind, i) => {
+        const health = here.find((foe) => foe.kind === kind)?.health ?? 0
+        shown[i].view.visible = true
+        shown[i].draw(kind, health, seconds)
+      })
     },
   }
 }

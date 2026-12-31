@@ -1,5 +1,9 @@
 import type { Container } from "pixi.js"
 import type { Buttons, Device } from "@/src/session/buttons"
+import type { Comfort } from "@/src/session/comfort"
+import type { Bindings } from "@/src/session/bindings"
+import type { FullScreen } from "@/src/session/fullScreen"
+import type { Menu } from "@/src/session/menu"
 import type { Game } from "@/src/session/game"
 import type { Volume } from "@/src/session/volume"
 import type { PaintedPlate } from "./paintPlate"
@@ -11,6 +15,13 @@ export type Hands = Readonly<{
   choose: Game["choose"]
   /** Which is shown where the game is paused, and changed there. */
   volume: Volume
+  /** The options, which lie over the title and the pause. */
+  menu: Menu
+  comfort: Comfort
+  bindings: Bindings
+  /** What is written on a key. */
+  nameOf: (code: string) => string
+  fullScreen: FullScreen
 }>
 
 type Frame = Readonly<{

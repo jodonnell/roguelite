@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest"
-import { OPPOSITE } from "@/src/sim/castle"
-import { rooms } from "@/src/sim/rooms"
-import { readPicture, type Side } from "@/src/sim/rooms/template"
+import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil } from "./play"
 
+const doorAt = (run: Run, side: Side) =>
+  run.rooms[run.at].doors.find((door) => door.side === side)
+
 /** Puts the hero in the doorway at this side of the room it is in. */
 const goToDoor = (run: Run, side: Side) => {
-  const door = readPicture(rooms[run.castle.rooms[run.at].template].picture)
-    .doors[side]
+  const door = doorAt(run, side)?.box
   if (!door) throw new Error("No such door")
   run.hero.x = (door.left + door.right) / 2
   run.hero.y = side === "bottom" ? door.top + run.hero.height : door.bottom
@@ -17,7 +17,7 @@ const goToDoor = (run: Run, side: Side) => {
 const runWithDoor = (side: Side): Run => {
   for (let seed = 0; seed < 100; seed += 1) {
     const run = newRun({ seed })
-    if (run.castle.rooms[run.at].exits[side] !== undefined) return run
+    if (doorAt(run, side)) return run
   }
   throw new Error("No such run")
 }
@@ -42,16 +42,18 @@ describe("a run", () => {
     (side) => {
       const run = runWithDoor(side)
       const from = run.at
+      const exit = run.rooms[from].doors.findIndex((door) => door.side === side)
+      const { to, by } = run.castle.rooms[from].exits[exit]
       goToDoor(run, side)
       if (side === "top") run.hero.vy = -20
       const events = playUntil(run, ({ at }) => at !== from, WAYS_OUT[side], 60)
-      expect(run.at).toBe(run.castle.rooms[from].exits[side])
-      expect(run.enteredBy).toBe(OPPOSITE[side])
+      expect(run.at).toBe(to)
+      expect(run.enteredBy).toBe(by)
       expect(run.rooms[run.at].isVisited).toBe(true)
       expect(events.at(-1)?.type).toBe("room")
       // It stays there when nothing is held, and doesn't fall back out.
       play(run, {}, 60)
-      expect(run.at).toBe(run.castle.rooms[from].exits[side])
+      expect(run.at).toBe(to)
     },
   )
 
@@ -60,7 +62,7 @@ describe("a run", () => {
     for (let seed = 0; seed < 20; seed += 1) {
       const run = newRun({ seed })
       for (const side of ["left", "right"] as const) {
-        if (run.castle.rooms[run.at].exits[side] !== undefined) continue
+        if (doorAt(run, side)) continue
         play(run, { [side]: true }, 200)
         expect(run.at).toBe(run.castle.start)
         tried += 1

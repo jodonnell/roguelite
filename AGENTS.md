@@ -3,7 +3,11 @@
 ## Working here
 
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
-  browser. While working, `npm run test:changed` runs only the tests that a change affects.
+  browser. While working, `npm run test:changed` runs only the tests that a change affects. `npm run test:slowest` lists
+  the slowest.
+- Files over 5 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
+- `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
+  still pass once joined. Neither changes anything here.
 - Commits are atomic: I review them one by one.
 - We don't use pull requests: finished work is merged straight into `main`. Don't open one or offer to.
 - Saves can be trashed: nobody plays this yet but me. Write no upgrades, warnings or tests for old saves.
@@ -29,11 +33,23 @@ a second file and line, under the same name, in `src/draw/`.
   It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
   What is heard when it is hurt is in `src/sound/heroes/`.
+- **A weapon:** `src/sim/weapons/` and `src/draw/weapons/`, and a test in `test/sim/weapons/`. It says how it is fought with,
+  where that isn't as with a sword (`PLAIN_WEAPON` in `stats.ts`). The hero keeps its body, and its `hand` says how strongly,
+  how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those
+  fast. Its glass points right from the hand, and a test checks that its tip is where the rules hit, for every hero.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
 - **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a feather of its own in the tail of the hen. Until it
   gets a picture in `src/draw/upgrades/`, a plain stone stands in for it.
-- **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
-  can be reached with a basic jump: a platform is at most 3 cells above the last.
+- **A room:** `src/sim/rooms/`, as a picture of marks, which `template.ts` explains. Copy `dryDock.ts` or `twoStairs.ts`.
+  - It is 1 to 3 screens of 32 by 18 marks each way, and whole screens of `%` aren't there, for an L or a ring. Each side of
+    each screen may have a door.
+  - `/` and `\` are slopes: alone they rise by 1 cell in 1, two side by side by 1 in 2. Right under `#` they are a ceiling.
+    Write a picture that has `\` with `String.raw`.
+  - `ledges`, `greats` and `slopes` give marks of your own a word, such as "beam" or "barge", for the drawing alone. How a word
+    looks is one file and one line in `src/draw/glass/ledges/` or `src/draw/glass/greats/`. Read a room with
+    `readPicture(room)`, not `readPicture(room.picture)`, or its own marks are lost.
+  - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
+  - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in
   `src/draw/effects.ts`, and give it a sound in `src/sound/play.ts`.
@@ -60,6 +76,10 @@ Big pieces of work can go to a cloud VM of their own. Do small jobs, merging and
 - **Read along** with `mcp__claude-code-remote__list_events`, and talk to it with `SendMessage`.
 - **Nobody is told when it is done.** Have it push an empty commit named `Done: ...` last, and wait for that in the background,
   for 75 minutes at most without a push. One can freeze: start another from what it had pushed, and tell the old one to stop.
+- **It never writes back.** A cloud session sends nothing to a session on this computer, also not in answer to a message, and
+  asks the user nothing: that needs an approval each time. It pushes, and says the rest in its report and closing message.
+- **It runs nothing that waits for an approval,** as then it stands still until I come by. So it changes nothing inside `.git/`,
+  and leaves its temporary files where they are, each round in a new folder, instead of deleting them with `rm` and a wildcard.
 - **Whoever started it** checks its branch, merges the latest `main` into it, sees the tests at GitHub pass, and merges it.
   A cloud session never pushes to `main` or `deploy`.
 - `scripts/cloud-start.sh` gets Node and the packages ready there, and does nothing on this computer.

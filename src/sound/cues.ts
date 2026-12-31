@@ -1,13 +1,15 @@
-import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
+import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
+import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
 /*
@@ -17,6 +19,8 @@ import type { Maker } from "./voices"
 
 /** It can be broken off by a "hush" of all who make it. */
 type Voiced = { voices: readonly Maker[] }
+/** With what the hero did it: something found, or null for its own weapon. */
+type Armed = { weapon: string | null }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
@@ -28,9 +32,23 @@ export type Cue = Readonly<
   { side: number } & (
     | Exclude<GameEvent, { type: Retold }>
     /** `heft` is 0 for knives and 1 for a millstone. */
-    | { type: "swing"; heft: number; windupSeconds: number; cuts: number }
+    | (Armed & {
+        type: "swing"
+        heft: number
+        windupSeconds: number
+        cuts: number
+      })
+    /** What found weapons do beside that. */
+    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
+    | (Armed & { type: "take" })
     | { type: "plunge" }
-    | { type: "foeHit"; foe: FoeName; damage: number }
+    /** `streak` is how many hits went before it, if the weapon counts them. */
+    | (Armed & {
+        type: "foeHit"
+        foe: FoeName
+        damage: number
+        streak: number
+      })
     /** It waits. This comes again and again, and `beat` counts it. */
     | (Voiced & {
         type: "foeIdle"
@@ -42,13 +60,15 @@ export type Cue = Readonly<
     | ({ type: "foeWindup"; pace: number } & OfFoe)
     | ({ type: "foeStrike" } & OfFoe)
     /** It has done what it could. It may be that a wall has stopped it. */
-    | (Voiced & { type: "foeRest"; foe: FoeName; hasRammed: boolean })
+    | ({ type: "foeRest"; hasRammed: boolean } & OfFoe)
     /** What these had begun to say has no more reason. */
     | { type: "hush"; voices: readonly Maker[] | "all" }
     /** A leaf, this many cells long, begins to give way. */
     | (Voiced & { type: "rustle"; length: number })
     /** A dingle rings, which does nothing if there is nobody to ward. */
     | { type: "ring"; hasWarded: boolean }
+    /** The boss's bell cracks further, for the first or the second time. */
+    | { type: "crack"; cracks: number }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -60,14 +80,26 @@ export type Cue = Readonly<
     /** `row` tells how many were picked up just before it. */
     | { type: "coin"; row: number }
     | { type: "colorGrew"; color: number }
-    | { type: "roomCleared" }
-    | { type: "bossWoke" }
+    /** It has all its color, and this many foes had held it. */
+    | { type: "roomCleared"; foes: number }
+    /** The hero comes to the boss, which may still have to come down. */
+    | { type: "bossWoke"; falls: boolean }
+    | { type: "bossLanded" }
     | { type: "won" }
+    /** Light runs from the last room through the castle. See `homeward.ts`. */
+    | { type: "castleLit"; left: number; part: number; lit: number }
     /** On the pages between runs. */
-    | { type: "chose" }
+    /** The title is left. */
+    | { type: "begun" }
+    /** An heir by its number, or null for anything else that can be chosen. */
+    | { type: "chose"; heir: number | null }
     | { type: "turnedPage" }
-    | { type: "bought"; level: number }
+    /** `level` counts all that was ever bought. This may be the last there is of it. */
+    | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A light flies to the family's window, and is there. */
+    | (Voiced & { type: "lightLeft" })
+    | { type: "lightCame"; hasWon: boolean }
     | { type: "setOut" }
     | { type: "paused"; isPaused: boolean }
   )
@@ -94,7 +126,6 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
   })
 }
 
-const ROOM_WIDTH = ROOM_COLUMNS * CELL
 /** The steps of the quickest swing, and of the slowest. */
 const QUICK_SWING = 13
 const SLOW_SWING = 33
@@ -104,7 +135,13 @@ const ROW_STEPS = STEPS_PER_SECOND * 0.7
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
 
-const sideOf = (x: number) => (x / ROOM_WIDTH) * 2 - 1
+/** On which side of the picture something is, which is around the hero. */
+const sideIn = ({ hero, rooms, at }: Run, x: number) => {
+  const half = SCREEN_WIDTH / 2
+  const width = rooms[at].grid[0].length * CELL
+  const middle = Math.max(half, Math.min(width - half, hero.x))
+  return Math.max(-1, Math.min(1, (x - middle) / half))
+}
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** What there was after the last step of a run. */
@@ -118,7 +155,9 @@ type Seen = {
   shots: ReadonlySet<Shot>
   foes: ReadonlyMap<
     Foe,
-    Readonly<Pick<Foe, "x" | "mood" | "moodSteps" | "hitWall" | "purse">>
+    Readonly<
+      Pick<Foe, "x" | "mood" | "attack" | "moodSteps" | "hitWall" | "purse">
+    >
   >
 }
 
@@ -134,8 +173,8 @@ const see = (run: Run): Seen => {
     shots: new Set(run.shots),
     foes: new Map(
       here.map((foe) => {
-        const { x, mood, moodSteps, hitWall, purse } = foe
-        return [foe, { x, mood, moodSteps, hitWall, purse }]
+        const { x, mood, attack, moodSteps, hitWall, purse } = foe
+        return [foe, { x, mood, attack, moodSteps, hitWall, purse }]
       }),
     ),
   }
@@ -147,6 +186,14 @@ const leafAt = ({ x, y }: { x: number; y: number }): Maker => `leaf ${x} ${y}`
 const ofTorn = ({ events }: Run): Maker[] =>
   events.filter(({ type }) => type === "tear").map(leafAt)
 
+/** What follows on a mood if nothing gets in between. */
+const NEXT: Readonly<Record<Foe["mood"], Foe["mood"] | null>> = {
+  idle: null,
+  windup: "strike",
+  strike: "rest",
+  rest: null,
+}
+
 /** The nearest foe to a place that can guard itself: the blow was on that one. */
 const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   const awayOf = (foe: Foe) => Math.hypot(foe.x - x, foe.y - foe.height / 2 - y)
@@ -156,26 +203,69 @@ const guardAt = ({ x, y }: { x: number; y: number }, run: Run): FoeName => {
   return nearest?.kind ?? "buttress"
 }
 
+/** Whether a boss comes down from the ceiling just now. */
+const isFallingIn = ({ kind, attack, mood }: Foe) =>
+  "fallsIn" in foes[kind] && attack === "" && mood === "idle"
+
 /** Listens to runs. It is asked after each step, and only then. */
 const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
+  /** A swing has begun that can be held back, and has not been let go. */
+  let isHeldBack = false
+
+  const swingOf = (run: Run, windupSteps: number): Cue => {
+    const { windup, active, recovery, cuts } = run.stats
+    const steps = windup + active + recovery - QUICK_SWING
+    const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
+    const windupSeconds = windupSteps / STEPS_PER_SECOND
+    const side = sideIn(run, run.hero.x)
+    const weapon = weaponOf(run)
+    return { type: "swing", side, heft, windupSeconds, cuts, weapon }
+  }
+
+  /** The swing that was held back, in the step in which it is let go. */
+  const ofLetGo = (run: Run): Cue[] => {
+    const { move, moveSteps } = run.hero
+    if (move !== "swing") isHeldBack = false
+    if (!isHeldBack || moveSteps < run.stats.windup) return []
+    isHeldBack = false
+    return [swingOf(run, 0)]
+  }
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
-    const side = sideOf(event.x)
-    const { stats, heir } = run
+    const side = sideIn(run, event.x)
+    const { heir } = run
+    const name: string = event.type
+    if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
-      case "swing": {
-        const { windup, active, recovery, cuts } = stats
-        const steps = windup + active + recovery - QUICK_SWING
-        const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
-        const windupSeconds = windup / STEPS_PER_SECOND
-        return { type: "swing", side, heft, windupSeconds, cuts }
-      }
+      case "swing":
+        return swingOf(run, run.stats.windup)
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
-        return { type: "foeHit", side, foe, damage: event.damage }
+        const byItself = run.events.some(
+          (other) => other.type === "burst" && isSent(other.shot),
+        )
+        const weapon = byItself ? null : weaponOf(run)
+        const streak = streakOf(run)
+        return {
+          type: "foeHit",
+          side,
+          foe,
+          damage: event.damage,
+          weapon,
+          streak,
+        }
+      }
+      case "crack": {
+        const { foes: here } = run.rooms[run.at]
+        const cracks = Math.max(0, ...here.map((foe) => foe.cracks))
+        return { type: "crack", side, cracks }
+      }
+      case "thud": {
+        const hasLanded = run.rooms[run.at].foes.some(isFallingIn)
+        return hasLanded ? { type: "bossLanded", side } : { ...event, side }
       }
       case "rustle": {
         const { length } = event
@@ -202,7 +292,7 @@ const createRunListener = () => {
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
       const { kind, attack, mood, moodSteps, x, id } = foe
       const was = were.get(foe)
-      const side = sideOf(x)
+      const side = sideIn(run, x)
       const voices = [id]
       if (mood === "idle") {
         // A blow or a freeze is no reason to begin again.
@@ -212,7 +302,7 @@ const createRunListener = () => {
         const isLaden = foe.purse > 0
         return [{ type: "foeIdle", side, foe: kind, beat, isLaden, voices }]
       }
-      if (mood === (was?.mood ?? "idle")) return []
+      if (mood === was?.mood && attack === was.attack) return []
       if (mood === "windup") {
         const pace = (foes[kind] as FoeKind).pace?.(foe) ?? 1
         return [{ type: "foeWindup", side, foe: kind, attack, pace, voices }]
@@ -222,7 +312,7 @@ const createRunListener = () => {
       }
       if (mood === "rest") {
         const hasRammed = !!was?.hitWall
-        return [{ type: "foeRest", side, foe: kind, hasRammed, voices }]
+        return [{ type: "foeRest", side, foe: kind, attack, hasRammed, voices }]
       }
       return []
     })
@@ -232,9 +322,12 @@ const createRunListener = () => {
     if (run.at !== at) return [{ type: "hush", side: 0, voices: "all" }]
     const here = new Set(run.rooms[at].foes)
     const voices = [...were]
-      .filter(([foe, { mood }]) => {
-        const isOver = mood === "idle" || foe.mood === "idle"
-        return !here.has(foe) || (foe.mood !== mood && isOver)
+      .filter(([foe, { mood, attack }]) => {
+        if (!here.has(foe)) return true
+        // An attack goes from its wind-up to its rest without a break.
+        const isSame = foe.attack === attack
+        if (isSame && NEXT[mood] === foe.mood) return false
+        return foe.mood !== mood || (mood !== "idle" && !isSame)
       })
       .map(([{ id }]) => id)
     return voices.length > 0 ? [{ type: "hush", side: 0, voices }] : []
@@ -246,29 +339,37 @@ const createRunListener = () => {
     return [...were]
       .filter(([foe, { purse }]) => purse > 0 && !here.has(foe))
       .map(([, { x, purse }]) => {
-        return { type: "goldBack", side: sideOf(x), value: purse }
+        return { type: "goldBack", side: sideIn(run, x), value: purse }
       })
   }
 
   const ofShots = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
-      .map(({ x }) => ({ type: "wax", side: sideOf(x) }))
+      .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
-      return before.ending ? [] : [{ type: "won", side: 0 }]
+      if (!before.ending) return [{ type: "won", side: 0 }]
+      const lit = litNow(run)
+      return lit ? [{ type: "castleLit", ...lit }] : []
     }
     const cues: Cue[] = []
     const { color, foes: here } = rooms[at]
     if (color > before.colors[at]) {
-      if (color >= 1) cues.push({ type: "roomCleared", side: 0 })
+      if (color >= 1)
+        cues.push({ type: "roomCleared", side: 0, foes: rooms[at].lostFoes })
       else cues.push({ type: "colorGrew", side: 0, color })
     }
     const isLord = ({ kind }: Foe) => !!(foes[kind] as FoeKind).isBoss
-    if (at !== before.at && here.some(isLord)) {
-      cues.push({ type: "bossWoke", side: 0 })
+    const lord = here.find(isLord)
+    if (at !== before.at && lord) {
+      cues.push({
+        type: "bossWoke",
+        side: 0,
+        falls: "fallsIn" in foes[lord.kind],
+      })
     }
     return cues
   }
@@ -276,15 +377,20 @@ const createRunListener = () => {
   return (run: Run): Cue[] => {
     const before = seen?.run === run ? seen : see(run)
     sinceCoin += 1
-    const side = sideOf(run.hero.x)
+    const side = sideIn(run, run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
     const cues = ofHushed(run, before)
     const torn = ofTorn(run)
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
+      if (event.type === "swing" && canHoldBack(run)) {
+        isHeldBack = true
+        continue
+      }
       cues.push(ofEvent(event, run, before))
     }
+    cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
     }
@@ -302,53 +408,70 @@ const createRunListener = () => {
   }
 }
 
-/** What a page takes for a yes. */
-const CONFIRMING = ["confirm", "jump", "attack"] as const
-
 const sumOf = (levels: Game["legacy"]["levels"]) =>
   Object.values(levels).reduce((sum, level) => sum + level, 0)
 
 /** What the pages are like now, to see later what has changed. */
 const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
   name: screen.name,
+  /** Whether the light has come to the window, or null without a light. */
+  hasLight: screen.name === "summary" ? screen.hasLight : null,
+  refusals: screen.name === "upgrades" ? screen.refusals : 0,
+  hasWon: screen.name === "summary" && screen.run.ending === "won",
+  levels: { ...levels },
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
   bought: sumOf(levels),
 })
 
-/** Listens to a game. It is asked after each step, with what was held in it. */
+/** Who makes the sound of the light that flies. */
+const LIGHT: readonly Maker[] = ["light"]
+
+/** Listens to a game. It is asked after each step, and only then. */
 export const createListener = (first: Game) => {
   const listenToRun = createRunListener()
   let before = lookAt(first.screen, first.legacy)
-  let held = NO_BUTTONS
 
-  const ofPages = (now: typeof before, isConfirmed: boolean): Cue[] => {
+  const ofPages = (now: typeof before): Cue[] => {
     const side = 0
     if (now.name !== before.name) {
       if (now.name === "run") return [{ type: "setOut", side }]
       const hush: Cue = { type: "hush", side, voices: "all" }
       const turned: Cue = { type: "turnedPage", side }
-      return before.name === "run" ? [hush, turned] : [turned]
+      if (before.name === "title") return [{ type: "begun", side }]
+      if (before.name !== "run") return [turned]
+      const light: Cue = { type: "lightLeft", side, voices: LIGHT }
+      return now.hasLight === false ? [hush, turned, light] : [hush, turned]
+    }
+    if (now.hasLight && !before.hasLight) {
+      // It may have been hurried on its way.
+      const { hasWon } = now
+      return [
+        { type: "hush", side, voices: LIGHT },
+        { type: "lightCame", side, hasWon },
+      ]
     }
     if (now.isPaused !== before.isPaused) {
       return [{ type: "paused", isPaused: now.isPaused, side }]
     }
-    if (now.chosen !== before.chosen) return [{ type: "chose", side }]
+    if (now.chosen !== before.chosen) {
+      const heir = typeof now.chosen === "number" ? now.chosen : null
+      return [{ type: "chose", side, heir }]
+    }
     if (now.bought > before.bought) {
-      return [{ type: "bought", level: now.bought, side }]
+      const isFull = (Object.keys(upgrades) as UpgradeName[]).some(
+        (name) =>
+          now.levels[name] !== before.levels[name] &&
+          now.levels[name] === upgrades[name].levels,
+      )
+      return [{ type: "bought", level: now.bought, side, isFull }]
     }
-    // It was confirmed, and yet nothing has changed.
-    if (now.name === "upgrades" && isConfirmed) {
-      return [{ type: "tooDear", side }]
-    }
-    return []
+    return now.refusals > before.refusals ? [{ type: "tooDear", side }] : []
   }
 
-  return ({ screen, legacy, isSettled }: Game, buttons: Buttons): Cue[] => {
+  return ({ screen, legacy }: Game): Cue[] => {
     const now = lookAt(screen, legacy)
-    const isPressed = CONFIRMING.some((key) => buttons[key] && !held[key])
-    const cues = ofPages(now, isSettled && isPressed)
-    held = buttons
+    const cues = ofPages(now)
     before = now
     // While it is paused, the events of its last step are still there.
     if (screen.name !== "run" || screen.isPaused) return cues

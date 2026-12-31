@@ -85,6 +85,16 @@ describe("a plunge", () => {
     expect(foe.health).toBeLessThan(health)
   })
 
+  it("goes through a foe that nothing can hurt now", () => {
+    const run = highOver("#......c.......#")
+    const [foe] = run.rooms[run.at].foes
+    foe.safeSteps = 1000
+    plunge(run)
+    const types = typesOf(playUntil(run, isOver))
+    expect(types).not.toContain("bounce")
+    expect(run.hero.isGrounded).toBe(true)
+  })
+
   it("bounces off spikes unhurt, again and again", () => {
     const run = highOver("#^^^^^^^^^^^^^^#")
     for (let i = 0; i < 3; i += 1) {

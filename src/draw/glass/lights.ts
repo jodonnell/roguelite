@@ -1,3 +1,4 @@
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "./filter"
 import { castleLight, heroLight } from "./nightfall"
@@ -32,6 +33,10 @@ export const createLights = () => {
       run: Run,
       lamps: readonly { x: number; y: number }[],
       time: number,
+      /** The corner of the screen that they are for. */
+      corner: { x: number; y: number },
+      /** What shines from the furniture. */
+      furniture: readonly Light[] = [],
     ): Light[] {
       const { hero, shots } = run
       const middle = hero.y - hero.height / 2
@@ -50,7 +55,7 @@ export const createLights = () => {
         (a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x),
       )
       const left = castleLight(run)
-      const others = [
+      const others: Light[] = [
         ...sparks.toReversed().map(({ x, y, steps, big }) => ({
           x,
           y,
@@ -66,6 +71,7 @@ export const createLights = () => {
           color: look === "firefly" ? SPELL : WARM,
           strength: look === "firefly" ? 1.2 : 0.7,
         })),
+        ...furniture,
         ...nearLamps.map(({ x, y }, i) => ({
           x,
           y,
@@ -74,7 +80,7 @@ export const createLights = () => {
           strength: 0.95 * flicker(i),
         })),
       ]
-      return [
+      const thrown: Light[] = [
         {
           x: hero.x + hero.facing * 20,
           y: middle - 20,
@@ -87,6 +93,20 @@ export const createLights = () => {
           strength: light.strength * left,
         })),
       ]
+      // There is room for a few only, so those that don't get here don't count.
+      return thrown
+        .map((light) => ({
+          ...light,
+          x: light.x - corner.x,
+          y: light.y - corner.y,
+        }))
+        .filter(
+          ({ x, y, reach }) =>
+            x > -reach &&
+            x < SCREEN_WIDTH + reach &&
+            y > -reach &&
+            y < SCREEN_HEIGHT + reach,
+        )
     },
   }
 }

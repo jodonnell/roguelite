@@ -28,7 +28,7 @@ export const buttress: Partial<FoeVoice> = {
     bar(synth, { pitch: vary(415, 0.03), length: 0.26, loud: 0.34 })
     noise(synth, { from: 1500, q: 0.8, length: 0.03, loud: 0.24 })
   },
-  rest(synth, hasRammed) {
+  rest(synth, { hasRammed }) {
     if (hasRammed) {
       tone(synth, { from: 130, to: 48, length: 0.25, loud: 0.5 })
       bar(synth, { pitch: 233, length: 0.4, loud: 0.3 })

@@ -1,0 +1,147 @@
+import { Container, Graphics, type Text } from "pixi.js"
+import { CELL } from "@/src/sim/grid"
+import { canOpen } from "@/src/sim/finds/offers"
+import { heroes } from "@/src/sim/heroes"
+import { type Stand, standNear } from "@/src/sim/stands"
+import type { Run } from "@/src/sim/state"
+import { weapons } from "@/src/sim/weapons"
+import { createPart, preloadGlass } from "./glass/part"
+import type { Glass } from "./glass/paintPart"
+import { heroLooks } from "./heroes"
+import { weaponLooks } from "./weapons"
+import { words } from "./words"
+
+/*
+ * The weapons that stand in a room. A found one stands with its tip up, and what
+ * the hero left there has its tip in the ground.
+ */
+
+type StandsView = Readonly<{
+  view: Container
+  draw: (run: Run, alpha: number) => void
+}>
+
+/** It is drawn as large as in a hero's hand. */
+const SCALE = 0.72
+/** How deep it is in the ground, behind the heap around it. */
+const SUNK = 10
+/** From so near, it says what it does. */
+const READ_WITHIN = 330
+const WORDS_FROM_EDGE = 300
+/** Its words are over the head of whoever stands in front of it, hat and all. */
+const TALLEST_HERO = 195
+const GLOW = "#ffe9a8"
+
+/** Broken panes and earth, where something was driven in. Its foot is at 0, 0. */
+const heap: Glass = [
+  {
+    points: [-44, 4, -30, -9, -20, -5, -9, -17, 6, -9, 18, -15, 30, -5, 44, 4],
+    colors: ["#ffb84d", "#7c5cc4", "#38b8c8", "#e0405e"],
+    isSharp: true,
+    light: 1.15,
+    cut: (x) => Math.floor((x + 44) / 22),
+  },
+]
+
+const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
+  if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
+  const { weapon: glass, weaponLength: length } = heroLooks[hero]
+  return { ...heroes[hero].weapon, glass, length, isUp: false }
+}
+
+const createStand = (stand: Stand, run: Run) => {
+  const { name, blurb, glass, length, isUp } = lookOf(stand, run)
+  const tail = Math.min(
+    ...glass.flatMap(({ points }) => points.filter((_, i) => i % 2 === 0)),
+  )
+  const picture = createPart(glass).view
+  picture.scale.set(SCALE)
+  picture.rotation = isUp ? -Math.PI / 2 : Math.PI / 2
+  const high = (length - tail) * SCALE
+  picture.y = isUp ? tail * SCALE + SUNK : SUNK - length * SCALE
+  const glow = new Graphics()
+  for (const part of [1, 0.75, 0.5]) {
+    glow
+      .ellipse(0, -high / 2, 74 * part, (high / 2 + 46) * part)
+      .fill({ color: GLOW, alpha: 0.1 })
+  }
+  const title = words(name, 0, 0, { size: 34, color: "#fff3cf", hasEdge: true })
+  const line = words(blurb, 0, 42, {
+    size: 25,
+    color: "#ffffff",
+    wrap: 560,
+    hasEdge: true,
+  })
+  line.anchor.set(0.5, 0)
+  line.y = 22
+  const key = words("Up: take it", 0, 0, {
+    size: 25,
+    color: "#ffd45a",
+    hasEdge: true,
+  })
+  key.y = line.y + line.height + 18
+  const wide = run.rooms[run.at].grid[0].length * CELL
+  const text = new Container<Text>({ children: [title, line, key] })
+  text.position.set(
+    Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, stand.x)),
+    Math.max(40, stand.y - Math.max(high, TALLEST_HERO) - key.y - 30),
+  )
+  const thing = new Container({
+    children: [glow, picture, createPart(heap).view],
+  })
+  thing.position.set(stand.x, stand.y)
+  const view = new Container({ children: [thing, text] })
+  return {
+    view,
+    glow,
+    title,
+    line,
+    key,
+    text,
+    x: stand.x,
+    weapon: stand.weapon,
+  }
+}
+type Shown = ReturnType<typeof createStand>
+
+export const createStandsView = (): StandsView => {
+  preloadGlass([heap])
+  const view = new Container()
+  let shown: Shown[] = []
+  let seen: Readonly<{ run: Run; at: number }> | null = null
+
+  const isShown = (run: Run) => {
+    const { stands } = run.rooms[run.at]
+    return (
+      seen?.run === run &&
+      seen.at === run.at &&
+      stands.length === shown.length &&
+      stands.every(({ weapon }, i) => weapon === shown[i].weapon)
+    )
+  }
+  const show = (run: Run) => {
+    for (const one of shown) one.view.destroy({ children: true })
+    shown = run.rooms[run.at].stands.map((stand) => createStand(stand, run))
+    for (const one of shown) view.addChild(one.view)
+    seen = { run, at: run.at }
+  }
+
+  return {
+    view,
+    draw(run, alpha) {
+      if (!isShown(run)) show(run)
+      const { hero, step, at } = run
+      const near = standNear(run)
+      shown.forEach(({ glow, line, key, text, x }, i) => {
+        const away = Math.hypot(hero.x - x, hero.y - run.rooms[at].stands[i].y)
+        const isRead = away < READ_WITHIN
+        glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
+        line.visible = isRead
+        // Up is for something else where that is nearer.
+        key.visible = isRead && !canOpen(run)
+        key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
+        text.alpha = isRead ? 1 : 0.8
+      })
+    },
+  }
+}

@@ -13,8 +13,7 @@ const runs = Array.from({ length: 60 }, (_, seed) => newRun({ seed }))
 
 /** How many foes the picture of a room has in it. */
 const drawnIn = (name: RoomName) =>
-  readPicture(rooms[name].picture).marks.filter(({ mark }) => foeByMark(mark))
-    .length
+  readPicture(rooms[name]).marks.filter(({ mark }) => foeByMark(mark)).length
 
 type Place = Readonly<{ run: Run; at: number }>
 const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
@@ -41,8 +40,9 @@ describe("the rooms further from the start", () => {
   })
 
   it("leave the boss alone, and rooms without foes empty", () => {
-    for (const { castle, rooms: built } of runs) {
-      expect(built[castle.boss].foes).toHaveLength(1)
+    for (const run of runs) {
+      const { castle, rooms: built } = run
+      expect(more({ run, at: castle.boss })).toBe(0)
       castle.rooms.forEach(({ template }, at) => {
         if (drawnIn(template) === 0) expect(built[at].foes).toEqual([])
       })
@@ -53,7 +53,7 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      const doors = Object.values(readPicture(rooms[template].picture).doors)
+      const doors = readPicture(rooms[template]).doors.map(({ box }) => box)
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
         const about = {

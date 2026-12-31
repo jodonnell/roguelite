@@ -1,27 +1,19 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
-import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { newRun, play, playUntil } from "../play"
+import { createFoe } from "@/src/sim/stepFoes"
+import { atBoss as atBossOf, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
 
 /** A run in which the hero has just walked in on the boss. */
-const atBoss = (seed = 1) => {
-  const run = newRun({ seed })
-  const { boss, rooms } = run.castle
-  const [side, before] = Object.entries(rooms[boss].exits)[0]
-  run.at = before
-  enterRoom(run, boss, side as Side)
-  return run
-}
+const atBoss = () => atBossOf("bellChamber")
 /** The same, once the boss has come down and can be hurt. */
 const atLandedBoss = () => {
   const run = atBoss()
@@ -155,7 +147,7 @@ describe("the tollcrab", () => {
     const gait = (cracks: number, distance: number) => {
       const run = atLandedBoss()
       const boss = crackTo(run, cracks)
-      boss.x = (ROOM_COLUMNS * CELL) / 2
+      boss.x = (SCREEN_COLUMNS * CELL) / 2
       Object.assign(run.hero, { x: boss.x - distance, vx: 0 })
       Object.assign(boss, { mood: "idle", moodSteps: 0, vx: 0 })
       // As if it had attacked before
@@ -175,7 +167,7 @@ describe("the tollcrab", () => {
   it("tolls waves along the floor, which a jump clears", () => {
     const run = atLandedBoss()
     const boss = bossOf(run)
-    boss.x = (ROOM_COLUMNS * CELL) / 2
+    boss.x = (SCREEN_COLUMNS * CELL) / 2
     boss.mood = "windup"
     boss.attack = "toll"
     playUntil(run, ({ shots }) => shots.length > 0)
@@ -243,7 +235,7 @@ describe("the tollcrab", () => {
   /** Has the boss begin an attack in the middle of the room. */
   const beginIn = (run: Run, attack: string) => {
     const boss = bossOf(run)
-    boss.x = (ROOM_COLUMNS * CELL) / 2
+    boss.x = (SCREEN_COLUMNS * CELL) / 2
     Object.assign(boss, { mood: "windup", moodSteps: 0, attack, vx: 0 })
     return boss
   }
@@ -311,7 +303,7 @@ describe("the tollcrab", () => {
     expect(run.shots.map(({ look }) => look)).toEqual(["wave", "wave"])
     for (const { x, vx } of run.shots) {
       // Each comes in from the wall that it is at.
-      const middle = (ROOM_COLUMNS * CELL) / 2
+      const middle = (SCREEN_COLUMNS * CELL) / 2
       expect(Math.sign(vx)).toBe(Math.sign(middle - x))
       expect(Math.abs(middle - x)).toBeGreaterThan(middle - 3 * CELL)
     }
@@ -398,7 +390,7 @@ describe("the tollcrab", () => {
   /** The boss as it is in this mood, in the middle of the room. */
   const poseIn = (run: Run, mood: Foe["mood"], attack: string, steps = 30) => {
     const boss = bossOf(run)
-    boss.x = (ROOM_COLUMNS * CELL) / 2
+    boss.x = (SCREEN_COLUMNS * CELL) / 2
     return Object.assign(boss, { mood, attack, moodSteps: steps, vx: 0 })
   }
   /** Puts the hero where a claw is, but clear of the body. */
@@ -498,6 +490,21 @@ describe("the tollcrab", () => {
       expect(box.left).toBeGreaterThanOrEqual(body.left)
       expect(box.right).toBeLessThanOrEqual(body.right)
     }
+  })
+
+  it("has not lost the castle while there is another", () => {
+    const run = atLandedBoss()
+    const boss = bossOf(run)
+    const other = createFoe("tollcrab", 99, boss.x, boss.y)
+    run.rooms[run.at].foes.push(other)
+    boss.mood = "rest"
+    hurtFoe(run, boss, 10_000, 1)
+    expect(run.ending).toBeNull()
+    letRest(other)
+    playUntil(run, () => other.safeSteps === 0 && other.isGrounded)
+    letRest(other)
+    hurtFoe(run, other, 10_000, 1)
+    expect(run.ending).toBe("won")
   })
 
   it("wins the run when it falls, and its gold comes to the hero", () => {
