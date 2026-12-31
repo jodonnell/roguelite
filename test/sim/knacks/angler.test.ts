@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { type FoeName, foes } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import {
   type AnglerKnack,
   BITE_STEPS,
@@ -380,6 +380,22 @@ describe("throwing", () => {
     const hit = others.filter(({ health }) => health < 10_000)
     expect(hit.length).toBeGreaterThan(0)
     for (const foe of hit) expect(foe.dazedSteps).toBeGreaterThan(0)
+  })
+
+  it("goes on just as it was with one that is held in the air for a while", () => {
+    const run = start()
+    const thrown = still(run, "biter", 2)
+    scoop(run)
+    play(run, { attack: true }, 1)
+    playUntil(run, () => knackOf(run).tosses.length > 0)
+    play(run, {}, 2)
+    const { vy } = knackOf(run).tosses[0]
+    thrown.heldSteps = 60
+    play(run, {}, 60)
+    expect(knackOf(run).tosses[0].vy).toBe(vy)
+    playUntil(run, () => knackOf(run).tosses.length === 0)
+    const { grid } = run.rooms[run.at]
+    expect(isStoneAt(grid, thrown.x, thrown.y - 1)).toBe(false)
   })
 
   it("takes them from the top", () => {

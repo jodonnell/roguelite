@@ -471,6 +471,9 @@ const fly = (state: AnglerKnack, run: Run, toss: Toss): boolean => {
   const body = bodyOf(run, toss)
   if (!body) return false
   const { pierces, around, damage } = FLIGHTS[toss.look]
+  if (toss.look === "foe" && (foeOf(run, toss.foe)?.heldSteps ?? 0) > 0) {
+    return true
+  }
   toss.steps += 1
   let hasHitWall = false
   if (toss.look === "foe") hasHitWall = foeOf(run, toss.foe)?.hitWall ?? false
@@ -537,8 +540,10 @@ export const angler: Knack<AnglerKnack> = {
     }
     if (hero.move === "free" && hero.spellWait > 0) useBoat(state, run)
     for (const toss of state.tosses) {
-      toss.vy += FLIGHTS[toss.look].gravity
       const foe = toss.look === "foe" ? foeOf(run, toss.foe) : undefined
+      // Held in the air, it gains no speed, or it would go through the floor after that.
+      if (foe && foe.heldSteps > 0) continue
+      toss.vy += FLIGHTS[toss.look].gravity
       if (foe) steer(foe, toss.vx, toss.vy)
     }
   },
