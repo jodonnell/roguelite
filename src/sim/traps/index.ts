@@ -11,6 +11,7 @@ import { lens } from "./lens"
 import { tolledfloor } from "./tolledfloor"
 import { cuckoo } from "./cuckoo"
 import { mirror } from "./mirror"
+import { needle } from "./needle"
 import { usher } from "./usher"
 import { yawn } from "./yawn"
 
@@ -28,6 +29,7 @@ export const traps = {
   tolledfloor,
   cuckoo,
   mirror,
+  needle,
   usher,
   yawn,
 } satisfies Record<string, TrapKind>

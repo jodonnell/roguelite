@@ -77,6 +77,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   tomes: "History came down on #, one volume after the other.",
   cuckoo: "# jumped once too often. Somebody had been counting.",
   mirror: "# lost an argument with a mirror.",
+  needle: "# came back the same way. So did the needle.",
   usher: "# stayed for the end, and it came down.",
   yawn: "# was bored to death, or rather yawned at.",
 }

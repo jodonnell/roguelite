@@ -67,6 +67,7 @@ import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
 import { moveAlong } from "./moveAlong"
+import { mendingRoom } from "./mendingRoom"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -115,6 +116,7 @@ export const rooms = {
   cuckooStair,
   dormitory,
   moveAlong,
+  mendingRoom,
   redPen,
   ribbonShelves,
   scullery,

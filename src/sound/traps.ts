@@ -31,6 +31,7 @@ const WARNINGS: Readonly<Record<TrapName, Warning>> = {
   tomes: { from: 210, to: 150, knocks: 4, seconds: 0.65 },
   cuckoo: { from: 660, to: 528, knocks: 2, seconds: 0.6, isBell: true },
   mirror: { from: 1300, to: 650, knocks: 5, seconds: 0.5, isBell: true },
+  needle: { from: 1700, to: 2600, knocks: 5, seconds: 0.35 },
   usher: { from: 300, to: 300, knocks: 4, seconds: 0.5 },
   yawn: { from: 95, to: 190, knocks: 12, seconds: 0.7 },
 }
