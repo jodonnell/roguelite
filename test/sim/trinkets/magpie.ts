@@ -14,7 +14,7 @@ export const magpieIn = (floor: string): Run => {
   return magpieInRoom(`\n${picture.join("\n")}\n`)
 }
 
-const magpieInRoom = (picture: string): Run =>
+export const magpieInRoom = (picture: string): Run =>
   runIn(picture, {
     heir: { name: "Wren", hero: "magpie", quirk: "storyteller" },
     stats: heroes.magpie.stats,

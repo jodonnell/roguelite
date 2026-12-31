@@ -17,6 +17,7 @@ type Held = { trinket: TrinketName; thrown: number }
 type Act =
   | { what: "flit"; foe: number; steps: number; wayX: number; wayY: number }
   | { what: "grab"; steps: number }
+  | { what: "pulled"; steps: number }
 
 /** A foe without its trick, and how long until there is another to take. */
 type Robbed = { steps: number; until: number }
@@ -53,6 +54,12 @@ const GRAB_STEPS = 13
 const LIFT_SPEED = 12
 const HOVER_SPEED = 2
 const MOST_THROWS = 4
+
+/** How fast the ribbon pulls it, and how it lets go: with a little hop. */
+const PULL_SPEED = 32
+const PULL_HOP = 9
+/** With fewer steps left than this it has set out. */
+const FIRST_PULLS = 31
 
 const ROBBED_STEPS = 360
 /** A boss is soon itself again, and has nothing new for a while. */
@@ -195,6 +202,40 @@ const flit = (
   hero.vy = vy - gravityFor(vy)
 }
 
+/** One step along the ribbon, to where it holds on. */
+const followPull = (state: MagpieKnack, run: Run) => {
+  const { hero } = run
+  const { pull } = state
+  if (!pull) {
+    end(state, hero)
+    return
+  }
+  const foe = run.rooms[run.at].foes.find(({ id }) => id === pull.foe)
+  if (foe) Object.assign(pull, middleOf(foe))
+  const from = middleOf(hero)
+  const [across, down] = [pull.x - from.x, pull.y - from.y]
+  const away = Math.hypot(across, down)
+  pull.steps -= 1
+  hero.safeSteps = Math.max(hero.safeSteps, 2)
+  const near = foe ? (foe.width + hero.width) / 2 + PULL_SPEED : PULL_SPEED
+  // Something is in the way: the last step got it nowhere.
+  const isStopped =
+    pull.steps < FIRST_PULLS &&
+    Math.hypot(hero.x - hero.wasX, hero.y - hero.wasY) < 3
+  if (away < near || isStopped || pull.steps <= 0) {
+    state.pull = null
+    end(state, hero)
+    hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)
+    hero.vx *= 0.3
+    hero.vy = -PULL_HOP
+    return
+  }
+  if (Math.abs(across) > 1) hero.facing = across > 0 ? 1 : -1
+  hero.vx = (across / away) * PULL_SPEED
+  const vy = (down / away) * PULL_SPEED
+  hero.vy = vy - gravityFor(vy)
+}
+
 /** Lets go of the foe, and looks back at it. */
 const leave = (state: MagpieKnack, hero: Hero, foe: Foe, wayX: number) => {
   end(state, hero)
@@ -245,6 +286,11 @@ const toss = (state: MagpieKnack, run: Run) => {
 
 /** Takes back what comes to it after a bounce, if it is still good. */
 const catchThrown = (state: MagpieKnack, run: Run) => {
+  for (const { trinket, throws } of state.returned) {
+    if (state.collar.length >= COLLAR_SIZE) continue
+    state.collar.push({ trinket, thrown: throws - 1 })
+  }
+  state.returned = []
   const box = boxOf(run.hero)
   for (const one of state.thrown) {
     if (one.bounces === 0 || !overlaps(box, boxOf(one))) continue
@@ -272,6 +318,8 @@ export const magpie: Knack<MagpieKnack> = {
     robbed: {},
     thrown: [],
     lying: [],
+    returned: [],
+    pull: null,
     lastThrow: { steps: 1000, x: 1, y: 0 },
   }),
   step(state, run) {
@@ -305,6 +353,10 @@ export const magpie: Knack<MagpieKnack> = {
       return
     }
     act.steps += 1
+    if (act.what === "pulled") {
+      followPull(state, run)
+      return
+    }
     if (act.what === "flit") {
       flit(state, run, act)
       return
@@ -324,7 +376,13 @@ export const magpie: Knack<MagpieKnack> = {
     stepThings(run, state)
     const decoy = state.lying.find(({ trinket }) => trinket === "ink")
     run.lure = decoy ? { x: decoy.x, y: decoy.y } : null
-    if (run.hero.move !== "hurt") catchThrown(state, run)
+    if (run.hero.move === "hurt") state.pull = null
+    else {
+      catchThrown(state, run)
+      if (state.pull && state.act === null) {
+        begin(state, run.hero, { what: "pulled", steps: 0 })
+      }
+    }
   },
   strike(state, _, blow) {
     if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
@@ -340,6 +398,7 @@ export const magpie: Knack<MagpieKnack> = {
     state.robbed = {}
     state.thrown = []
     state.lying = []
+    state.pull = null
     run.lure = null
   },
 }

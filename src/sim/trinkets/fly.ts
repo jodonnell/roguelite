@@ -1,5 +1,5 @@
 import { boxOf, createBody, holdStill, overlaps } from "@/src/sim/body"
-import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
+import { CELL, cellAt, isThin, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { type TrinketName, trinkets } from "./index"
@@ -37,13 +37,21 @@ const isInWall = (run: Run, { x, y, height }: Thrown) => {
   return cellAt(grid, Math.floor(x / CELL), row) === "solid"
 }
 
+/** Whether it is in the cell of a platform now, on its way up through it. */
+const isOverEdge = (run: Run, { x, y, height }: Thrown) => {
+  const { grid } = run.rooms[run.at]
+  const row = Math.floor((y - height / 2) / CELL)
+  return isThin(cellAt(grid, Math.floor(x / CELL), row))
+}
+
 /** Doors are open to it, and it doesn't come back through them. */
 const isGone = ({ x, y }: Thrown) =>
   x < 0 || x > ROOM_COLUMNS * CELL || y < 0 || y > (ROOM_ROWS + 1) * CELL
 
 /** Tells whether it is still on its way. */
 const fly = (run: Run, things: Things, one: Thrown): boolean => {
-  const { gravity, damage, lasts, meets } = trinkets[one.trinket]
+  const { gravity, damage, lasts, hooksEdges, meets }: Trinket =
+    trinkets[one.trinket]
   holdStill(one)
   one.age += 1
   one.vy += gravity
@@ -60,6 +68,9 @@ const fly = (run: Run, things: Things, one: Thrown): boolean => {
     return meets(run, things, one, { foe })
   }
   if (isInWall(run, one)) return meets(run, things, one, "wall")
+  if (hooksEdges && one.vy < 0 && isOverEdge(run, one)) {
+    return meets(run, things, one, "edge")
+  }
   return one.age < lasts || meets(run, things, one, "nothing")
 }
 

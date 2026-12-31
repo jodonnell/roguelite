@@ -29,10 +29,14 @@ export type Lying = {
 export type Things = {
   thrown: Thrown[]
   lying: Lying[]
+  /** Those that come back into the collar by themselves. */
+  returned: Thrown[]
+  /** Where something pulls the magpie to, for so many steps more. */
+  pull: { foe: number | null; x: number; y: number; steps: number } | null
 }
 
 /** Where a flight comes to its end, if the trinket doesn't go on from there. */
-type Meeting = Readonly<{ foe: Foe } | "wall" | "nothing">
+type Meeting = Readonly<{ foe: Foe }> | "wall" | "edge" | "nothing"
 
 /** Something shiny that a foe has on it, and that the magpie takes and throws. */
 export type Trinket = Readonly<{
@@ -47,6 +51,8 @@ export type Trinket = Readonly<{
   damage: number
   /** It meets nothing more after so many steps. */
   lasts: number
+  /** On its way up it meets the platforms, which others fly through. */
+  hooksEdges?: boolean
   /** Tells whether it goes on. */
   meets: (run: Run, things: Things, one: Thrown, what: Meeting) => boolean
   /** What it does where it lies, and for how many steps at most. */
