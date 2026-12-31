@@ -40,6 +40,8 @@ export const createSwarm = () => {
   /** Where they were in the last steps, the newest first. */
   let path: PointData[] = []
   let time = 0
+  /** They swell with the pollen of each flower that they have been to. */
+  let swell = 1
 
   const at = (steps: number): PointData => {
     const i = Math.max(0, Math.min(path.length - 1, steps))
@@ -57,6 +59,7 @@ export const createSwarm = () => {
         path = path.length > 1 ? path.slice(0, -2) : []
         return
       }
+      swell += (1 + swarm.pollen * 0.17 - swell) * 0.3
       if (path.length === 0) path.push({ x: swarm.wasX, y: swarm.wasY })
       path = [{ x: swarm.x, y: swarm.y }, ...path].slice(0, 14)
     },
@@ -73,7 +76,7 @@ export const createSwarm = () => {
           .lineTo(b.x, b.y)
           .stroke({
             color: GLOW,
-            width: 26 * left,
+            width: 26 * left * swell,
             alpha: 0.13 * left,
             cap: "round",
           })
@@ -81,7 +84,7 @@ export const createSwarm = () => {
           .lineTo(b.x, b.y)
           .stroke({
             color: "#f4ffd0",
-            width: 7 * left,
+            width: 7 * left * swell,
             alpha: 0.4 * left,
             cap: "round",
           })
@@ -96,7 +99,7 @@ export const createSwarm = () => {
           x: here.x + Math.cos(now * 0.31 + i * 2.4) * aside,
           y: here.y + Math.sin(now * 0.43 + i * 1.9) * aside,
         }
-        one.pose(place, turn, now + i * 3, 0.95 - i * 0.07)
+        one.pose(place, turn, now + i * 3, (0.95 - i * 0.07) * swell)
       })
     },
     clear() {

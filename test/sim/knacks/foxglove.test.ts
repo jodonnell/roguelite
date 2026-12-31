@@ -161,6 +161,25 @@ describe("the fireflies", () => {
     expect(stungIn(sendOut(run), far.id)).toBeGreaterThan(0)
   })
 
+  it("sting harder with the pollen of each flower that they have been to", () => {
+    const stingsAfter = (count: number) => {
+      const run = withFoes("#..............@.........c.....#")
+      const [foe] = foesOf(run)
+      const keys = [{}, { up: true }, { down: true }]
+      for (const held of keys.slice(0, count)) plant(run, held)
+      // All but the last are before the foe, and the last is behind it.
+      flowersOf(run).forEach((flower, i) => {
+        const isLast = i === count - 1
+        const x = isLast ? foe.x + 3 * CELL : foe.x - (3 + i) * CELL
+        Object.assign(flower, { x, y: FLOOR, upX: 0, upY: -1 })
+      })
+      const [first] = sendOut(run).filter(({ type }) => type === "foeHit")
+      return first.type === "foeHit" ? first.damage : 0
+    }
+    expect(stingsAfter(2)).toBeGreaterThan(stingsAfter(1))
+    expect(stingsAfter(3)).toBeGreaterThan(stingsAfter(2))
+  })
+
   it("go from flower to flower in the order she planted them", () => {
     const run = witchIn(HALL)
     plant(run)
