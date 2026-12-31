@@ -1,6 +1,7 @@
 import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { mightOf } from "./finds/harm"
+import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
@@ -198,7 +199,8 @@ export const blowOn = (
   const patience = hero.meantSteps > 0 ? stats.patience : 0
   const risen = hero.hasRisen ? stats.leaven : 0
   const behind = isBehind ? stats.backstab : 0
-  return damage * (1 + patience) * (1 + behind) * (1 + risen)
+  const all = damage * (1 + patience) * (1 + behind) * (1 + risen)
+  return strengthen(run, foe, all)
 }
 
 /** What rose in one swing is gone in the next. */

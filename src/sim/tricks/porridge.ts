@@ -10,7 +10,7 @@ export const soften = (run: Run, damage: number): number => {
   const { hero, stats } = run
   if (stats.skin === 0 || hero.health < stats.health) return damage
   show(run, "porridge", "skin", middleOf(hero))
-  if (stats.scald > 0) hero.owed.push("scald")
+  if (stats.scald > 0) hero.owed = [...hero.owed, "scald"]
   return damage * (1 - stats.skin)
 }
 

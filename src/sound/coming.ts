@@ -19,5 +19,5 @@ export const canHoldBack = ({ stats }: Run): boolean =>
   ((stats as Run["stats"] & { chargeSteps?: number }).chargeSteps ?? 0) > 0
 
 /** What the hero sends out that hits by itself, and not with its weapon. */
-const SENT: readonly string[] = ["firefly", "shard", "soup", "spark"]
+const SENT: readonly string[] = ["china", "firefly", "soup", "spark"]
 export const isSent = (look: string): boolean => SENT.includes(look)

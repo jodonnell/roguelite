@@ -40,22 +40,25 @@ describe("the attic key", () => {
     expect(startWith(2, 1).lecterns).toHaveLength(0)
   })
 
-  it("puts all of it on this side of any wall, and no more than two jumps up", () => {
+  it("has no wall between the hero and what is on its floor", () => {
+    let beside = 0
     for (const seed of seeds) {
       const stats = statsOf(heir, { atticKey: 3 })
       const run = newRun({ seed, heir, stats })
       const { grid, stands, lecterns } = run.rooms[run.at]
       const { x, y } = run.hero
-      for (const thing of stands) expect(thing.y).toBe(y)
       for (const thing of [...stands, ...lecterns]) {
-        expect(y - thing.y).toBeLessThanOrEqual(6 * CELL)
+        if (thing.y !== y) continue
         const [from, to] = [x, thing.x]
           .sort((a, b) => a - b)
           .map((one) => Math.floor(one / CELL))
         const way = grid[y / CELL - 1].slice(from, to + 1)
         expect(way).not.toContain("solid")
+        beside += 1
       }
     }
+    // That is where it is nearly always.
+    expect(beside).toBeGreaterThan(2 * seeds.length)
   })
 
   it("leaves the castle behind it as it is", () => {

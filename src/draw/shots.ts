@@ -4,14 +4,16 @@ import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { NO_LEAD } from "./foes/pieces"
-import { flungBell } from "./foes/tollcrab"
+import { lostBell } from "./foes/tollcrab"
 import { alongLines, line, spot, wash } from "./glass/brush"
 import { lampEye } from "./glass/gaze"
 import { preloadHalos } from "./glass/halo"
 import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
+import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
+import { gearShots, gearShotGlass } from "./shots/gear"
 import {
   DANGER,
   FRIENDLY,
@@ -33,9 +35,9 @@ const TURNED = "#ffe27a"
 /** And so has what it sends itself. */
 const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
   charm: FRIENDLY,
+  china: FRIENDLY,
   firefly: FRIENDLY,
   flame: FRIENDLY,
-  shard: FRIENDLY,
   soup: SOUP_GLOW,
   spark: SOUP_GLOW,
 }
@@ -78,6 +80,56 @@ const chip: Glass = [
         line([-24, 9, -11, -13, 4, -26], 5, { paint: "#fff6c0" }),
         line([4, -28, 1, -4, -5, 15], 3),
         line([1, -4, 28, 8], 3),
+      ],
+    },
+  },
+]
+
+/** One that has stuck in the floor, point up. Its foot is in the middle. */
+const shard: Glass = [
+  {
+    points: [-34, 4, -26, -26, -12, -14, 2, -58, 14, -22, 28, -36, 36, 4],
+    colors: ["#f0a030"],
+    isSharp: true,
+    light: 1.25,
+    painted: {
+      deep: "#8a2c34",
+      high: "#fff2a4",
+      round: 10,
+      // Where it broke, it is bright.
+      strokes: [
+        line([-29, 2, -23, -20], 4, { paint: "#fff6c0" }),
+        line([-7, -10, 2, -50], 5, { paint: "#fff6c0" }),
+        line([3, -44, 4, -20, -3, 1], 3),
+        line([26, -29, 20, -8, 23, 2], 3),
+      ],
+    },
+  },
+]
+
+/** The clapper of the Tollcrab's bell, with a bit of its chain. */
+const clapper: Glass = [
+  ...[0, 1, 2].map((i) => ({
+    points: ellipse(-46 - i * 15, 0, 10, 6),
+    colors: ["#d8902c"],
+    light: 1,
+    outer: 4,
+  })),
+  {
+    points: ellipse(0, 0, 38, 36),
+    colors: ["#f0603c"],
+    light: 1.3,
+    outer: 6,
+    painted: {
+      deep: "#8a1c3c",
+      high: "#ffd08a",
+      round: 26,
+      strokes: [
+        // A band round its middle, and the dents of all the hours it has struck.
+        line([-6, -34, 4, 0, -6, 34], 5),
+        line([14, -16, 21, -8, 19, 2], 3),
+        line([12, 12, 18, 17], 3),
+        spot([-24, -14, -16, -23, -9, -21, -17, -11], "#fff3c8"),
       ],
     },
   },
@@ -371,7 +423,7 @@ const spark: Glass = [
 ]
 
 /** A piece of the good china, with a part of the blue bird on it. */
-const shard: Glass = [
+const china: Glass = [
   {
     points: [-26, 14, -18, -20, 10, -24, 28, 4, 4, 22],
     isSharp: true,
@@ -503,6 +555,27 @@ const pillow: Glass = [
   },
 ]
 
+/** As large as a saucer, and with four holes. */
+const button: Glass = [
+  {
+    points: oval(0, 0, 25),
+    colors: ["#f0b83c"],
+    light: 1.3,
+    outer: 6,
+    painted: {
+      deep: "#8a3f2c",
+      high: "#fff0a0",
+      round: 14,
+      strokes: [
+        spot(oval(0, 0, 15), "#ffe08a"),
+        ...[-5.5, 5.5].flatMap((x) =>
+          [-5.5, 5.5].map((y) => spot(oval(x, y, 3.4), "#4a2438")),
+        ),
+      ],
+    },
+  },
+]
+
 /** A curled feather with a fluffy end. */
 const tuft: Glass = [
   {
@@ -562,9 +635,11 @@ const honk: Glass = [
 })
 
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
+  ...atticShots,
   ...championShots,
+  ...gearShots,
   bell(glow) {
-    const inner = withHalo(flungBell, glow)
+    const inner = withHalo(lostBell, glow)
     const view = new Container({ children: [inner] })
     return {
       view,
@@ -623,6 +698,34 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       view,
       draw(shot, age) {
         view.rotation = age * 0.16 * Math.sign(shot.vx || 1)
+        view.scale.set(SCALE)
+      },
+    }
+  },
+  shard(glow) {
+    const inner = withHalo(shard, glow)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        inner.y = shot.height / 2
+        const left = (shot.lasts ?? 1e3) - age
+        // It springs up as it lands, and rattles before it falls apart.
+        const up = Math.min(1, 0.3 + age / 6)
+        inner.scale.set(SCALE, SCALE * up)
+        inner.rotation = left < DYING_STEPS ? Math.sin(age * 1.2) * 0.08 : 0
+        view.alpha = Math.max(0.3, Math.min(1, left / DYING_STEPS))
+      },
+    }
+  },
+  clapper(glow) {
+    const view = withHalo(clapper, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // Its chain trails behind it.
+        turnAhead(view, shot)
+        view.y += Math.sin(age * 0.4) * 2
         view.scale.set(SCALE)
       },
     }
@@ -705,6 +808,20 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
         const wobble = Math.sin(age * 0.45) * 0.05
         view.rotation = Math.sin(shot.x + age * 0.12) * 0.16
         view.scale.set(SCALE * (1 - long + wobble), SCALE * (1 + long - wobble))
+      },
+    }
+  },
+  button(glow) {
+    const view = withHalo(button, glow)
+    return {
+      view,
+      draw(shot, age) {
+        // It trembles once the thread is pulled, and spins as it goes.
+        const isPulled = shot.vx !== 0 || shot.vy !== 0
+        const isGoing = age > (shot.waits ?? 0)
+        const shake = isPulled && !isGoing ? Math.sin(age * 2.2) * 0.12 : 0
+        view.rotation = isGoing ? age * 0.4 : Math.sin(age * 0.12) * 0.2
+        view.scale.set(SCALE * (Math.min(1, age / 5) + shake))
       },
     }
   },
@@ -832,8 +949,8 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
-  shard(glow) {
-    const view = withHalo(shard, glow)
+  china(glow) {
+    const view = withHalo(china, glow)
     return {
       view,
       draw(shot, age) {
@@ -865,11 +982,13 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
   const glowing = [
-    flungBell,
+    lostBell,
     knell,
     blot,
     charm,
     chip,
+    clapper,
+    shard,
     wave,
     flame,
     kindFlame,
@@ -882,12 +1001,20 @@ export const createShotsView = (): ShotsView => {
     quill,
     pillow,
     tuft,
+    button,
     honk,
     spark,
-    shard,
+    china,
   ]
-  preloadGlass([...glowing, pool, wing, ...championShotGlass])
-  preloadHalos(glowing)
+  preloadGlass([
+    ...glowing,
+    pool,
+    wing,
+    ...atticShotGlass,
+    ...championShotGlass,
+    ...gearShotGlass,
+  ])
+  preloadHalos([...glowing, ...atticShotGlass])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 

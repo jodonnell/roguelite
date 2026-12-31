@@ -1,44 +1,68 @@
-import { disc } from "../foes/pieces"
-import { DARK_GOLD, dress, gem, GOLD, PEARL } from "./dress"
+import { between, line, ring } from "../glass/brush"
+import { dingleEyes } from "../foes/dingle"
+import type { Glass } from "../glass/paintPart"
+import { dress, GOLD } from "./dress"
 
-const HONEY = "#ffb84a"
-const VIOLET = "#8a5ae8"
+const VIOLET = "#7c3cc8"
+const DEEP = "#2a1070"
+const HIGH = "#ffb4f0"
+const BRONZE = "#e8a42c"
+const BRONZE_DEEP = "#8a3040"
+const BRONZE_HIGH = "#fff0a0"
+
+const bronze = { deep: BRONZE_DEEP, high: BRONZE_HIGH }
 
 /** A small bell with its clapper, that hangs from 0, 0. */
-const chime = (r: number, color: string) => [
-  disc(0, r * 1.75, r * 0.32, r * 0.32, PEARL, { light: 1.4, outer: 2.4 }),
+const chime = (r: number): Glass => [
+  {
+    points: ring(0, r * 1.75, r * 0.34).slice(0, 24),
+    colors: [BRONZE],
+    light: 1.4,
+    outer: 3,
+    painted: bronze,
+  },
   {
     points: [
-      -r * 0.4,
+      -r * 0.42,
       0,
-      r * 0.4,
+      r * 0.42,
       0,
       r * 0.7,
       r * 0.9,
       r,
       r * 1.5,
+      0,
+      r * 1.62,
       -r,
       r * 1.5,
       -r * 0.7,
       r * 0.9,
     ],
-    colors: [color, VIOLET],
-    light: 1.15,
-    outer: 4,
-    cut: (x: number) => (x < 0 ? 0 : 1),
+    colors: ["#38c0b0"],
+    light: 1.25,
+    outer: 4.5,
+    painted: {
+      deep: "#1c3a96",
+      high: "#d0ffe0",
+      strokes: [line([-r, r * 1.2, 0, r * 1.32, r, r * 1.2], 3)],
+    },
   },
 ]
 
-/** A whole bell tower in one bell. Three small ones ring along in its crown. */
+/** A whole bell tower in one bell. Small ones ring along in its crown. */
 export const dingle = dress("dingle", {
   colors: {
-    "#3fc8b8": HONEY,
-    "#5ad8d0": "#ffd070",
-    "#2fb0b0": DARK_GOLD,
-    "#b8fff0": GOLD,
-    "#8ff0e0": "#ffe07a",
-    "#fff0c4": VIOLET,
-    "#ff6a5a": VIOLET,
+    "#28a8ae": VIOLET,
+    "#1c3a96": DEEP,
+    "#c4ffd8": HIGH,
+    "#1a3a8a": "#3a0c50",
+    "#48cabe": BRONZE,
+    "#2a5ab8": BRONZE_DEEP,
+    "#ccffe0": BRONZE_HIGH,
+    "#a878f0": BRONZE,
+    "#321470": BRONZE_DEEP,
+    "#f4d8ff": BRONZE_HIGH,
+    "#4a1f9a": "#6a2434",
   },
   parts: {
     cap: {
@@ -47,33 +71,59 @@ export const dingle = dress("dingle", {
       late: 0.08,
       glass: [
         {
-          // The yoke that they hang from.
+          // The yoke that they hang from, as wide as a pair of scales.
           points: [
-            -46, -32, -34, -44, -8, -46, 0, -60, 8, -46, 34, -44, 46, -32, 34,
-            -34, 8, -34, 8, 4, -8, 4, -8, -34, -34, -34,
+            -50, -30, -44, -42, -22, -40, -9, -48, 0, -64, 9, -48, 22, -40, 44,
+            -42, 50, -30, 36, -29, 16, -26, 12, 4, -12, 4, -16, -26, -36, -29,
           ],
-          colors: [GOLD, "#ffe07a"],
-          isSharp: true,
-          light: 1.3,
-          outer: 5,
-          cut: (x) => Math.floor((x + 46) / 23),
+          colors: [BRONZE],
+          light: 1.2,
+          outer: 6,
+          painted: {
+            ...bronze,
+            round: 9,
+            strokes: between(
+              [-10, -20, 0, -17, 10, -20],
+              [-11, -4, 0, -1, 11, -4],
+              3,
+              (points) => line(points, 2.6, { strength: 0.7 }),
+            ),
+          },
         },
-        gem(0, -44, 6, VIOLET),
+        {
+          points: ring(0, -43, 7.5).slice(0, 24),
+          colors: ["#38e0c0"],
+          light: 1.6,
+          outer: 3,
+          painted: { deep: "#1c6ab0", high: "#e0fff0" },
+        },
       ],
+    },
+    bobble: { on: "cap" },
+    // A lady does her lashes.
+    eyes: {
+      on: "bell",
+      blinks: true,
+      looks: {
+        idle: dingleEyes("calm", undefined, true),
+        windup: dingleEyes("shut"),
+        strike: dingleEyes("wide", "#e81c10"),
+        rest: dingleEyes("tired", undefined, true),
+      },
     },
     chimeLeft: {
       on: "cap",
-      at: [-31, -34],
+      at: [-35, -32],
       late: 0.5,
       hangs: true,
-      glass: chime(17, "#b088ff"),
+      glass: chime(18),
     },
     chimeRight: {
       on: "cap",
-      at: [31, -34],
+      at: [35, -32],
       late: 0.65,
       hangs: true,
-      glass: chime(17, "#b088ff"),
+      glass: chime(18),
     },
   },
   poses: {
@@ -93,5 +143,6 @@ export const dingle = dress("dingle", {
     },
   },
   fits: 0.84,
-  splinters: [HONEY, "#fff0c4", VIOLET, GOLD, DARK_GOLD],
+  glow: { color: "#8a4ac0", floor: "#ffb04a" },
+  splinters: [VIOLET, HIGH, BRONZE, GOLD, "#38c0b0"],
 })

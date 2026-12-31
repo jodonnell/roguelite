@@ -186,7 +186,7 @@ const tricks: Partial<Record<UpgradeName, Record<string, Trick>>> = {
   },
   goodChina: {
     smash(event, { burst, glint }) {
-      const colors = SHOT_COLORS.shard
+      const colors = SHOT_COLORS.china
       burst(event, { count: 8, colors, vy: -4, speed: 9, size: 18 })
       glint(event, 1, colors[0])
     },

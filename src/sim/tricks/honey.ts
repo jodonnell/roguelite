@@ -53,7 +53,7 @@ export const spendHoney = ({ hero, stats }: Run, damage: number): number => {
   if (hero.honey === 0) return damage
   const taken = Math.min(hero.honey, damage)
   hero.honey -= taken
-  if (hero.honey === 0 && stats.potBursts) hero.owed.push("pot")
+  if (hero.honey === 0 && stats.potBursts) hero.owed = [...hero.owed, "pot"]
   return damage - taken
 }
 

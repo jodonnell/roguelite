@@ -4,9 +4,7 @@ import { offerWeapon } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 
 /** How far from the hero things are put, from the nearest place to the last. */
-const AWAY = [4, 8, 12].map((cells) => cells * CELL)
-/** Where there is no more room on the floor, it is two jumps up. */
-const UP = { aside: 3 * CELL, over: 6 * CELL }
+const AWAY = [4, 8, 12, 16].map((cells) => cells * CELL)
 /** So many cells over it are free, so that it is seen. */
 const CELLS_OVER = 3
 
@@ -33,18 +31,19 @@ export const openAttic = (run: Run) => {
   const { stats, castle, hero } = run
   const { x, y } = hero
   const at = castle.start
+  // It is seen as one comes in, and nobody has to be told.
+  const events = [...run.events]
   const { grid } = run.rooms[at]
   // Whatever the room, there is more of it on the other side.
   const way = x < (grid[0].length * CELL) / 2 ? 1 : -1
   const places = AWAY.flatMap((far) => [x + way * far, x - way * far]).filter(
     (place) => canWalk(grid, y, x, place) && isOpen(grid, y, place),
   )
-  const placeOf = (i: number) =>
-    i < places.length
-      ? { x: places[i], y }
-      : { x: x - way * UP.aside, y: y - UP.over }
+  // Where there is no more floor, it is put as near as there is room.
+  const placeOf = (i: number) => ({ x: places[i] ?? x + way * AWAY[0], y })
   for (let i = 0; i < stats.atticWeapons; i += 1) {
     offerWeapon(run, at, placeOf(i))
   }
   if (stats.atticSpell) offerSpell(run, at, placeOf(stats.atticWeapons))
+  run.events = events
 }

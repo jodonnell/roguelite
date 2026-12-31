@@ -178,6 +178,7 @@ export const createSummaryPage = (hands: Hands, atlas: Atlas): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter({ screen, legacy }) {
       if (screen.name !== "summary") return
       const { run: now, opened } = screen

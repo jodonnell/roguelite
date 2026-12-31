@@ -1,26 +1,20 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { boardCells } from "@/src/sim/furniture/boards"
-import {
-  type Cell,
-  type Grid,
-  SCREEN_HEIGHT,
-  SCREEN_WIDTH,
-} from "@/src/sim/grid"
+import type { Cell, Grid } from "@/src/sim/grid"
 import {
   gridWith,
-  isSameScreen,
   type Picture,
   type Plan,
   readPicture,
-  type Screen,
-  screenAt,
 } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
+import { findLeaves } from "@/src/sim/leaves"
+import { type MoodName, moods } from "@/src/draw/moods"
+import { isSlant } from "./cells"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
-import { isSlant } from "./slants"
 import { type WindowName, windows } from "./windows"
 
 /** The window behind each boss, by its room. No other room has it. */
@@ -46,15 +40,15 @@ const isBossRoom = (run: Run, room: number) => {
   return run.rooms[room].foes.some(({ kind }) => isBoss(foes[kind]))
 }
 
-const PAINTED: readonly string[] = ["solid", "platform", "spikes"]
+const PAINTED: readonly string[] = ["solid", "platform"]
 const isPainted = (cell: Cell) => PAINTED.includes(cell) || isSlant(cell)
 
 /** Cells that come and go are drawn elsewhere, and are empty here. */
-const lasting = (grid: Grid, { pieces }: Room): Grid => {
+const lasting = (grid: Grid, { pieces, siege }: Room): Grid => {
   const floors = pieces
     .filter(({ kind }) => kind === "boards")
     .map((piece) => boardCells(piece))
-  return grid.map((cells, row) =>
+  const painted = grid.map((cells, row) =>
     cells.map((cell, column) => {
       const isBoard = floors.some(
         (one) => one.row === row && column >= one.from && column < one.to,
@@ -62,6 +56,10 @@ const lasting = (grid: Grid, { pieces }: Room): Grid => {
       return isPainted(cell) && !isBoard ? cell : "empty"
     }),
   )
+  for (const { column, row, was } of siege?.bars ?? []) {
+    painted[row][column] = isPainted(was) ? was : "empty"
+  }
+  return painted
 }
 
 /** Pictures are read once, as this is asked in every step. */
@@ -72,18 +70,66 @@ const planned = (room: Picture): Plan => {
   return plan
 }
 
+/** How many doors each room is away from one of them. */
+export const doorsFrom = ({ castle }: Run, from: number) => {
+  const doors = new Map([[from, 0]])
+  for (const [room, far] of doors) {
+    for (const next of castle.rooms[room].exits.map(({ to }) => to)) {
+      if (!doors.has(next)) doors.set(next, far + 1)
+    }
+  }
+  return doors
+}
+
+const BOSS_MOOD: MoodName = "tempest"
+/** A part of the castle has about so many rooms, and there are at least so many. */
+const PART_ROOMS = 3
+const LEAST_PARTS = 3
+
+/** Which part of the castle a room is in, counted on the way from the start. */
+const partOf = (run: Run, room: number) => {
+  const { start, boss } = run.castle
+  const way = [...doorsFrom(run, start).keys()].filter((one) => one !== boss)
+  const parts = Math.max(LEAST_PARTS, Math.round(way.length / PART_ROOMS))
+  return Math.floor((Math.max(0, way.indexOf(room)) * parts) / way.length)
+}
+
+/**
+ * Rooms that are as far into the castle share a mood, and behind them begins another.
+ * Which comes first differs from castle to castle.
+ */
+export const moodOf = (run: Run, seed: number, room: number): MoodName => {
+  if (room === run.castle.boss) return BOSS_MOOD
+  const names = (Object.keys(moods) as MoodName[])
+    .filter((name) => name !== BOSS_MOOD)
+    .sort(
+      (a, b) =>
+        scatter(seed, a.charCodeAt(0) * 7 + a.length) -
+        scatter(seed, b.charCodeAt(0) * 7 + b.length),
+    )
+  return names[partOf(run, room) % names.length]
+}
+
 /** The map has places below 0, and this many aren't enough to get there. */
 const FAR_OFF = 6000
 
-/** One screen of one of the castle's rooms. */
-export type Piece = Readonly<{ room: number; screen: Screen }>
+/**
+ * Which of so many windows a room has: by its place on the map, or the next one if a
+ * room behind its doors that comes before it has that already.
+ */
+const windowAt = ({ castle }: Run, room: number, count: number): number => {
+  const chosen: number[] = []
+  for (const { column, row, exits } of castle.rooms.slice(0, room + 1)) {
+    const taken = new Set(exits.map(({ to }) => chosen[to]))
+    let at = (FAR_OFF + column + 2 * row) % count
+    for (let i = 1; i < count && taken.has(at); i += 1) at = (at + 1) % count
+    chosen.push(at)
+  }
+  return chosen[room]
+}
 
-/** What a screen is painted from. Those near each other have other windows. */
-export const planOf = (
-  run: Run,
-  seed: number,
-  { room, screen }: Piece,
-): RoomPlan => {
+/** What a room is painted from. Rooms with a door between them have other windows. */
+export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
     .filter((name) => !Object.values(BOSS_WINDOWS).includes(name))
     .sort(
@@ -91,76 +137,44 @@ export const planOf = (
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const { grid, doors } = run.rooms[room]
-  const place = run.castle.rooms[room]
-  const { template } = place
-  // By its place on the map, no two that touch have the same.
-  const at =
-    FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
+  const { template } = run.castle.rooms[room]
   // The doors of the last room are shut as soon as the hero is in it.
   const isShut = isBossRoom(run, room)
-  const { ledges, greats, slopes } = planned(rooms[template])
   const willShut = room !== run.at && isShut
-  const [across, down] = [
-    screen.column * SCREEN_WIDTH,
-    screen.row * SCREEN_HEIGHT,
-  ]
+  const plan = planned(rooms[template])
+  const { ledges, greats, slopes } = plan
   return {
     grid: lasting(
-      willShut ? gridWith(planned(rooms[template]), []) : grid,
+      willShut ? gridWith(plan, []) : run.rooms[room].grid,
       run.rooms[room],
     ),
-    screen,
-    doors: (isShut ? [] : doors)
-      .filter((door) => isSameScreen(door.screen, screen))
-      .map(({ box: { left, right, top, bottom } }) => ({
-        left: left - across,
-        right: right - across,
-        top: top - down,
-        bottom: bottom - down,
-      })),
+    leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
+      column,
+      row,
+      length,
+    })),
+    ways: run.rooms[room].doors.map(({ side, box }, i) => ({
+      side,
+      box,
+      to: moodOf(run, seed, run.castle.rooms[room].exits[i].to),
+      isShut,
+    })),
+    looks: { ledges, greats, slopes },
+    mood: moodOf(run, seed, room),
     seed: seed + room * 17,
     name: template,
-    window: BOSS_WINDOWS[template] ?? names[at % names.length],
-    looks: { ledges, greats, slopes },
+    window: BOSS_WINDOWS[template] ?? names[windowAt(run, room, names.length)],
   }
 }
 
-/**
- * The screens that are up to `far` screens away from the one that the hero is in,
- * the nearest first: in the same room, or through its doors.
- */
-export const piecesAround = (run: Run, far: number): Piece[] => {
-  const { hero } = run
-  const keyFor = ({ room, screen }: Piece) =>
-    `${room} ${screen.column} ${screen.row}`
-  const { screens } = run.rooms[run.at]
-  const here = screenAt(hero.x, hero.y - hero.height / 2)
-  const first: Piece = {
-    room: run.at,
-    screen: screens.find((screen) => isSameScreen(screen, here)) ?? screens[0],
-  }
-  const found = new Map([[keyFor(first), { piece: first, away: 0 }]])
-  for (const { piece, away } of found.values()) {
-    if (away === far) continue
-    const { screens: own, doors } = run.rooms[piece.room]
-    const { column, row } = piece.screen
-    const beside = own
-      .filter(
-        (one) => Math.abs(one.column - column) + Math.abs(one.row - row) === 1,
-      )
-      .map((screen) => ({ room: piece.room, screen }))
-    const behind = run.castle.rooms[piece.room].exits.flatMap(
-      ({ to, by }, i) => {
-        if (!isSameScreen(doors[i].screen, piece.screen)) return []
-        const { doors: theirs } = planned(rooms[run.castle.rooms[to].template])
-        return [{ room: to, screen: theirs[by].screen }]
-      },
-    )
-    for (const next of [...beside, ...behind]) {
-      const key = keyFor(next)
-      if (!found.has(key)) found.set(key, { piece: next, away: away + 1 })
+/** The room itself, then those behind its doors, and so on, up to `far` doors. */
+export const roomsAround = (run: Run, far: number): number[] => {
+  const found = new Map([[run.at, 0]])
+  for (const [room, doors] of found) {
+    if (doors === far) continue
+    for (const next of run.castle.rooms[room].exits.map(({ to }) => to)) {
+      if (!found.has(next)) found.set(next, doors + 1)
     }
   }
-  return [...found.values()].map(({ piece }) => piece)
+  return [...found.keys()]
 }

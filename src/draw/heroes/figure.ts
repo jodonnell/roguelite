@@ -7,6 +7,7 @@ import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
+import { dress, type Dress } from "../gear/dressed"
 import type { Glass } from "../glass/paintPart"
 import { createHalo } from "../glass/halo"
 import { createPart, createRibbon, type Part } from "../glass/part"
@@ -122,6 +123,8 @@ export type HeroGlass = Readonly<{
   glow?: Glow
   /** The panes that the weapon leaves behind, and those of the hero itself. */
   bladeLight: readonly string[]
+  /** What it has found and put on. */
+  gear?: Dress
   ownColors: readonly string[]
 }>
 
@@ -241,7 +244,30 @@ const joinParts = (glass: HeroGlass) => {
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
   const limbs = [nearLeg, farLeg, nearArm, farArm]
-  const parts = [...limbs, body, collar, helm, hat, weapon, farWeapon, cape]
+  const worn = dress(glass.gear ?? {}, {
+    head: glass.hat ? hat.view : helm.view,
+    headGlass: glass.hat ?? glass.helm,
+    body: body.view,
+    bodyGlass: glass.body,
+    arm: glass.nearArm ? nearArm.view : null,
+    hand: anatomy.arm,
+    legs: [
+      ...(glass.nearLeg ? [nearLeg.view] : []),
+      ...(glass.farLeg ? [farLeg.view] : []),
+    ],
+    foot: leg,
+  })
+  const parts = [
+    ...limbs,
+    body,
+    collar,
+    helm,
+    hat,
+    weapon,
+    farWeapon,
+    cape,
+    ...worn.parts,
+  ]
 
   helm.view.addChild(
     eyes.calm.view,
@@ -428,6 +454,7 @@ const joinParts = (glass: HeroGlass) => {
       const loose = glass.hat ? hat.view : helm.view
       if (glass.hat) loose.position.copyFrom(anatomy.hat)
       loose.y += lift
+      worn.swing(turn * 1.6)
       loose.rotation = turn + (glass.hat ? 0 : loose.rotation)
       holdStiff(weapon.view, frame, isStopped, 1)
       // It is the other way up in the other hand.
@@ -463,6 +490,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
+    ...Object.values(glass.gear ?? {}),
   ].filter((part) => part !== undefined)
 }
 

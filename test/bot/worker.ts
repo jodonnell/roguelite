@@ -26,6 +26,7 @@ type Job =
       seed: number
       level: LevelName
       most: number
+      isPlain?: boolean
       boss?: RoomName
     }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
@@ -44,7 +45,7 @@ const play = (job: Job) => {
     case "boss":
       return [playBoss(outfit(job.setting, job.spent), job.hands)]
     case "legacy":
-      return playLegacy(job.seed, job.level, job.most, job.boss)
+      return playLegacy(job.seed, job.level, job.most, job.boss, job.isPlain)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

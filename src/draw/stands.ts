@@ -1,10 +1,10 @@
 import { Container, Graphics, type Text } from "pixi.js"
-import { CELL } from "@/src/sim/grid"
 import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { weapons } from "@/src/sim/weapons"
+import { sizeOfRoom } from "./camera"
 import { createPart, preloadGlass } from "./glass/part"
 import { alongLines } from "./glass/brush"
 import type { Glass } from "./glass/paintPart"
@@ -81,7 +81,7 @@ const createStand = (stand: Stand, run: Run) => {
     hasEdge: true,
   })
   key.y = line.y + line.height + 18
-  const wide = run.rooms[run.at].grid[0].length * CELL
+  const { width: wide } = sizeOfRoom(run.rooms[run.at].grid)
   const text = new Container<Text>({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, stand.x)),

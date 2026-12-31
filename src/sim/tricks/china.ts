@@ -28,7 +28,7 @@ export const smash = (
   for (const way of ways) {
     for (let i = 0; i < count; i += 1) {
       launch(run, {
-        look: "shard",
+        look: "china",
         isFriendly: true,
         isLight: true,
         size: SHARD_SIZE,
