@@ -107,8 +107,8 @@ somebody who chooses does better. They hurry, so take about twice their minutes 
 | 8    | 5.0             | 758  | 133    | 1.5             | 3.2               | 418  | 112    |
 | 9    | 7.6             | 1206 | 123    | 1.5             | 3.2               | 481  | 115    |
 
-- **First win over the first boss:** the decent ones at heir 5, 6 and 6, the fourth not within 9. Of the beginners one at
-  heir 5, the others not within 9.
+- **First win over the first boss:** four new decent families, after the merge, at heir 5, 6, 6 and 7. The four in the table
+  at heir 5, 6 and 6, and one not within 9. Of the beginners one at heir 5, the others not within 9.
 - **An ordinary enemy** falls to 3 to 5 blows of a new family, so no enemy was changed by me. The slightest heroes begin with
   45 health, so that two ordinary hits don't fell them.
 - **The first hero to hatch** is within reach after about three runs, if one saves.
