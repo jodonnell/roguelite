@@ -1,8 +1,14 @@
 import type { PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { propGlass } from "../things/props"
-import { CAKE, GOLD, PROP_COLORS, chance, middleOf, wayTo } from "./look"
+import { GOLD, chance, middleOf, wayTo } from "./look"
 import type { Shows, Tools } from "./show"
+
+const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
+  jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
+  chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
+}
+const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
 
 /** Coins fly to where the gold is counted. */
 const PURSE = { x: 50, y: 102 }

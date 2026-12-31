@@ -2,8 +2,10 @@ import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { shutDoor } from "../sparks/doors"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
-import { GOLD, PAPER, RAIN, STONE } from "./look"
+import { GOLD, PAPER, STONE } from "./look"
 import type { Shows, Tools } from "./show"
+
+const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 
 /** A door shuts when the hero can be seen again. */
 const SHUT_AFTER = 22

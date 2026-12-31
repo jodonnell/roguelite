@@ -1,14 +1,8 @@
-import {
-  GOLD,
-  MINT,
-  MOST_SHAKE,
-  QUARREL,
-  SHOT_COLORS,
-  SOUP,
-  STONE,
-  WHITE,
-} from "./look"
+import { GOLD, MOST_SHAKE, SHOT_COLORS, SOUP, STONE, WHITE } from "./look"
 import type { Shows } from "./show"
+
+const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
+const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 
 /** What foes do, and what becomes of what they throw. */
 export const foes = {

@@ -32,7 +32,6 @@ type Effects = Readonly<{
 }>
 
 const SHAKE_FADE = 0.86
-
 const GLINT_EVERY = 50
 
 export const createEffects = (

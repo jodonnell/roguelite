@@ -1,4 +1,3 @@
-import type { PropName } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { heroLooks } from "../heroes"
 import { weaponLooks } from "../weapons"
@@ -9,17 +8,8 @@ export const WHITE = "#ffffff"
 export const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
 export const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 export const AIR = [WHITE, "#a9d8ff"]
-export const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
-export const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
-export const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
-export const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 export const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
-export const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
 export const STONE = ["#8f86c4", "#6a62a0", "#c99a35"]
-export const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
-  jar: ["#ff9a2e", "#ffb84a", "#a55c3a"],
-  chest: ["#c9743a", "#ffd45a", "#8a4a2c"],
-}
 
 export const SHOT_COLORS = {
   bell: GOLD,
@@ -35,8 +25,6 @@ export const SHOT_COLORS = {
   soup: SOUP,
   wave: GOLD,
 }
-
-export const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 export const chance = (from: number, to: number) =>
   from + Math.random() * (to - from)

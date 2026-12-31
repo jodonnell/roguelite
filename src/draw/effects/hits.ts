@@ -2,8 +2,10 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { foeGlasses } from "../foes/index"
 import { heroLooks } from "../heroes"
 import { mustBeSeen } from "../sparks/place"
-import { GOLD, HURT, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
+import { GOLD, PAPER, WHITE, bladeLightOf, middleOf, wayTo } from "./look"
 import type { Shows } from "./show"
+
+const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 /** Blows that land. */
 export const hits = {

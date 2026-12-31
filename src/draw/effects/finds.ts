@@ -1,6 +1,7 @@
 import { findLooks } from "../finds/index"
-import { PRESENT } from "./look"
 import type { Shows } from "./show"
+
+const PRESENT = ["#c89aff", "#ffd95e", "#fff0b0"]
 
 /** Rings wider than this are followed by others. */
 const WIDE_RING = 500
