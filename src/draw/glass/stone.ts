@@ -265,7 +265,7 @@ const cutSide = (
 const cutEdges = (options: StoneOptions) => {
   const { sheet, cells, mood, seed } = options
   const { isSolid, isStone, rows, columns } = cells
-  const glass = { colors: mood.rim, light: 0.46, unlit: 0.74 }
+  const glass = { colors: mood.rim, light: 0.62, unlit: 0.78 }
   const edge: Edge = { cut: sheet.cut, mood, seed, glass }
   for (const side of [-1, 1] as const) {
     for (let column = 0; column < columns; column += 1) {
@@ -557,14 +557,14 @@ const cutLips = ({ sheet, cells, mood, hasStairs }: StoneOptions) => {
     })
     sheet.cut(box(from * CELL, y + LIP_HEIGHT + 1, (to - from) * CELL, 13), {
       colors: mood.rim,
-      light: 0.4,
+      light: 0.6,
       unlit: 0.72,
       cut: strips(0, 114),
       lead: 4,
       inner: 2.4,
     })
   }
-  const rim = { colors: mood.rim, light: 0.46, unlit: 0.74, lead: 4 }
+  const rim = { colors: mood.rim, light: 0.6, unlit: 0.78, lead: 4 }
   cutSlants(sheet, cells, {
     lip: LIP,
     rim: { ...rim, inner: 2.4 },

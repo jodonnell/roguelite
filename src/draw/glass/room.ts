@@ -8,6 +8,7 @@ import { characters } from "./characters"
 import type { Character } from "./characters/character"
 import { shards } from "./cuts"
 import { cutDeck, cutDeckEdge } from "./decks"
+import { behind } from "./behind"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
@@ -489,14 +490,14 @@ export const cutRoom = ({
   const lamps = hasLamps ? placeLamps(cells, seed, isLampInWay) : []
   for (const { word, box: at } of great) {
     greats[word]({
-      cut: ground.cutterAt({ x: at.left, y: at.top, scale: 1 }),
+      cut: behind(ground.cutterAt({ x: at.left, y: at.top, scale: 1 })),
       hues: mood,
       seed,
       width: at.right - at.left,
       height: at.bottom - at.top,
     })
   }
-  character.back?.(farBehind(ground.cut, wall.cut, cells), seed)
+  character.back?.(farBehind(behind(ground.cut), wall.cut, cells), seed)
   cutSpikes(ground, cells)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {

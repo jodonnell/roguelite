@@ -1,6 +1,7 @@
 import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
+import { behind } from "./behind"
 import { bricks, fan, strips } from "./cuts"
 import { cutSlimEdge } from "./edges"
 import { type Footing, HOLD_INSET } from "./footing"
@@ -411,8 +412,9 @@ export const cutDeck = (options: DeckOptions) => {
   const right = to * CELL
   const y = row * CELL
   const place = { left, right, y, chance: scatter(key, seed + 77) }
-  if (isOnGreat) cutSpan(options, place)
-  else if (hasSlabs) HOLDS[hold](options, place)
+  const held = { ...options, cut: behind(cut) }
+  if (isOnGreat) cutSpan(held, place)
+  else if (hasSlabs) HOLDS[hold](held, place)
   if (word) {
     ledges[word]?.({
       cut,
