@@ -40,6 +40,8 @@ const hold = (run: Run, frame: Conjured, foe: Foe) => {
   foe.vy = 0
   if (!isHeavy) setMood(foe, "idle")
   frame.foe = foe.id
+  // So that it can be shown when it is about to let go.
+  frame.reach = foe.heldSteps
   frame.width = foe.width
   frame.height = foe.height
   frame.x = foe.x

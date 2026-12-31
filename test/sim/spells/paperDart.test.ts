@@ -45,6 +45,25 @@ it("is hurt by nothing on the way, and cuts what it flies through", () => {
   expect(lostBy(run)).toBeGreaterThan(0)
 })
 
+it("cuts with its tip, and not with a hero that is folded up", () => {
+  const cutAt = (across: number, up: number) => {
+    const run = holding("paperDart")
+    const { hero } = run
+    const foe = foeOf(run)
+    foe.x = hero.x + (hero.width + foe.width) / 2 + across
+    foe.y = hero.y - up
+    // It is held there, so that it doesn't fall.
+    foe.heldSteps = 1000
+    cast(run)
+    // It has not flown further than that yet.
+    hero.x = foe.x - (hero.width + foe.width) / 2 - across
+    play(run, {}, 1)
+    return lostBy(run)
+  }
+  expect(cutAt(20, 0)).toBeGreaterThan(0)
+  expect(cutAt(-60, 110)).toBe(0)
+})
+
 it("lets the hero strike out of it, much harder than otherwise", () => {
   const struck = (isFlying: boolean) => {
     const run = holding("paperDart")

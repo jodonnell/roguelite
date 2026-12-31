@@ -23,6 +23,7 @@ const BOLT_SPEED = 24
 const BOLT_LASTS = 120
 /** They fly back into the hero, which is only to be seen. */
 const MENDING_STEPS = 14
+const MENDING_PULL = 0.3
 
 /** How much of the harm can still be taken back. */
 const partLeft = (age: number) =>
@@ -87,7 +88,12 @@ export const takeItBack: Spell = {
   },
   step(run, thing) {
     if (thing.look === "bolt") return fly(run, thing)
-    if (thing.look === "mending") return thing.age < MENDING_STEPS
+    if (thing.look === "mending") {
+      const { x, y, height } = run.hero
+      thing.x += (x - thing.x) * MENDING_PULL
+      thing.y += (y - (height - SIZE) / 2 - thing.y) * MENDING_PULL
+      return thing.age < MENDING_STEPS
+    }
     return !run.ending && thing.age < LASTS
   },
 }

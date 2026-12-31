@@ -1,4 +1,4 @@
-import { boxOf } from "@/src/sim/body"
+import type { Box } from "@/src/sim/body"
 import type { Hero } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -45,8 +45,25 @@ const steer = ({ hero }: Run, dart: Conjured, aim: number) => {
   hero.vy = fast - (fast < RISING ? RISING : FALLING)
 }
 
+/** It is long and thin, whichever way it flies. */
+const LONG = 58
+const THIN = 28
+
+const boxOfDart = ({ x, y, height, way }: Conjured): Box => {
+  const [across, along] = [Math.abs(Math.cos(way)), Math.abs(Math.sin(way))]
+  const wide = across * LONG + along * THIN
+  const high = along * LONG + across * THIN
+  const middle = y - height / 2
+  return {
+    left: x - wide,
+    right: x + wide,
+    top: middle - high,
+    bottom: middle + high,
+  }
+}
+
 const cut = (run: Run, dart: Conjured) => {
-  const box = boxOf(run.hero)
+  const box = boxOfDart(dart)
   for (const foe of foesHere(run)) {
     if (dart.struck.includes(foe.id) || !isMet(foe, box)) continue
     dart.struck.push(foe.id)
