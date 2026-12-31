@@ -91,6 +91,7 @@ export const forecast = (
     finds: structuredClone(run.finds),
     odd: structuredClone(run.odd),
     secrets: structuredClone(run.secrets),
+    hidden: structuredClone(run.hidden),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,

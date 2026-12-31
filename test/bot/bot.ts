@@ -98,7 +98,9 @@ const imagine = (run: Run, hero: Hero, grid: Grid): Run | null => {
   }
   const odd = structuredClone(run.odd)
   const secrets = structuredClone(run.secrets)
-  return { ...run, hero, events: [], odd, secrets, rooms, shots: [] }
+  // Who only thinks of a bed isn't swallowed by it.
+  const hidden = structuredClone(run.hidden)
+  return { ...run, hero, events: [], odd, secrets, hidden, rooms, shots: [] }
 }
 
 const WAYS = [1, -1, 0] as const
