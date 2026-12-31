@@ -42,7 +42,9 @@ const LEVELS: Readonly<Record<string, number>> = {
   "huffkin chord": 3.26,
   "huffkin pogo": 0.89,
   "huffkin puffs": 0.79,
+  "huffkin rope": 1.12,
   "huffkin skylark": 0.58,
+  "huffkin umbrella": 0.72,
   leaflet: 1.68,
   "leaflet trick": 0.87,
   lonesole: 1.57,
@@ -101,7 +103,9 @@ const LEVELS: Readonly<Record<string, number>> = {
   "trap yawn": 0.87,
   "treble chord": 1.23,
   "treble dive": 0.81,
+  "treble rope": 1.45,
   "treble timber": 0.54,
+  "treble umbrella": 0.56,
   "treble yodel": 0.87,
 }
 
