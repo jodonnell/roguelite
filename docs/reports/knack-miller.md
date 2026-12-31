@@ -17,8 +17,8 @@ His blurb is now: "Fills the air with flour and sets it off. His stone is hard t
 - **Booms:** a swing, a plunge, the turning stone or burning wax lights a cloud, and a moment later it goes up. Clouds that touch
   follow. It gets behind a shield, breaks barrels and shots, and does him no harm: it carries him, and gives him back his jumps
   and dashes.
-- **The stone:** hold the attack. The blow comes as always, and then a ring closes around him pane by pane for a third of a second
-  (`holding.png`). Only when it is closed does the stone turn. Letting go before that costs nothing. The stone hits
+- **The stone:** hold the attack. The blow comes as always, and then a ring closes around him pane by pane for a third of a second.
+  Only when it is closed does the stone turn. Letting go before that costs nothing. The stone hits
   all around, faster and harder with time, but he can hardly steer. Once it is heavy no hit stops it, and landings hit the ground. Let go, and it flies out, hits hardest and drags him along. That is
   the risk: only a boom gets him out of it.
 - **Feeding on fights:** blows, turning and fallen foes grind new flour, and each new room fills the sack.
@@ -43,7 +43,7 @@ is ground by how hard he hits, so the woodpecker doesn't fill the sack in a seco
 `joined.jpg` shows four of them against her.
 
 - **One way for blows:** `hitIn` and `hurtFoe` are told what struck: swing, plunge, slam, throw, shot or knack. Where `hurtFoe` is told nothing,
-  it is the knack's own doing, and no knack answers to that. `ownStats(run)` is how strong a hero is without what it has found.
+  it is no knack's doing, as with furniture or a found spell, and no knack answers to that. `ownStats(run)` is how strong a hero is without what it has found.
 - **The duo of the organ loft:** `test/sim/knacks/duo.test.ts` plays all knacks against the two. It found three things, now mended:
   - Foresight looked at one of them alone, who then took the other for fallen.
   - A blow shared on the grandmother's thread could fell both at once. Now the one that is left always gets its last part of the fight.
@@ -65,6 +65,42 @@ is ground by how hard he hits, so the woodpecker doesn't fill the sack in a seco
 - A coin that fell through a door in the floor was lost. Now it comes to the hero (`loot.ts`). It has nothing to do with knacks, but
   a test found it here.
 - The coach at the top tells the key of each knack once: `knack` in the hero's file.
+
+## Together with champions, pairs and locked rooms
+
+`champions.jpg` shows some of it. The tests are `champions`, `championShots`, `pairs`, `copies`, `siege` and `foresight` in
+`test/sim/knacks/`. `feel.test.ts` passes, and nothing in it had to be changed.
+
+- **The trick of a champion:** no knack breaks it off or moves the champion: not the bell's ring, a boom, a tug, a flower, the clapper or
+  the moon. In flour it only goes on more slowly.
+- **Otherwise** a champion is stunned for three eighths of the time of others, and thrown less far. Its wait for the next attack goes on and
+  isn't begun anew.
+- **A mighty blow** in a trick hits in full, and gets through guards. The trick goes on.
+- **Stealing** in the middle of a trick works: the magpie gets the trinket and is out behind the champion, which goes on. Stolen
+  before that, the champion can't begin its trick for one and a half seconds. It has nothing new on it for five, as with a boss.
+- **The grandmother** can't pull one: she flies to it, as to all that is heavy. If she answers the strike of a trick, she gets through and
+  hits hard.
+- **Never held for ever:** a flower holds a champion for half a second, and not again before it has attacked.
+- **Pairs and turns:** whatever stuns, sews, robs, holds or fells one of two parts them. Who was robbed finds no mate until it has its trick
+  back. Who is stopped keeps no other from its turn.
+- **The ball of Count Bottomless** leaves the bell as hard as it leaves a sword, once, and doesn't bounce on. Wax that was sent back leaves no fire.
+- **Copies of Page One** leave no gold or health. They grind no flour, open no flower, have nothing to steal, and the needle goes
+  through them. Nor does a flower shut for one.
+- **Locked rooms:** all five mashed at every gate of ten castles, and none got out, into stone, or had a foe end up out of reach. A flower
+  under a gate withers. A needle in a gate that opens gives its yarn back.
+- Foresight counted as an attack of the champion, and saw nothing of pairs. Both are mended.
+
+## Together with found spells
+
+`claude/spells` is in this branch, as of its "Done: spells" (391e033). F casts them, V stays the knack. The tests are in `spells.test.ts`.
+
+- **Encore** repeats a mighty blow, and one by which the grandmother goes through a foe, but without what the knack adds to it: no
+  toll, no share on the thread, no second fine.
+- **Take It Back** can be cast in the bell too, and while any other knack moves the hero. What the bell has caught cost nothing, so there
+  is nothing to take back.
+- **Still Life:** nothing drags what hangs in the frame. She flies to it, no flower is wasted on it, and stealing from it works.
+- **The witch** keeps her two casts. Only her staff earns them, not the fireflies.
+- A blow on the grandmother's thread earns a cast faster, as each foe on it counts as hit. I left that, as it is her way to fight.
 
 ## Upgrades that belong to one hero
 
@@ -103,6 +139,8 @@ back and took from the booms and the stone instead.
 
 ## What is weak
 
+- How long champions are stopped, held or without their trick was chosen by reasoning, and only tests have played it.
+
 - Balance wasn't measured again with all five knacks, the upgrades and the new boss together. The magpie's report has numbers for her.
 - Nobody has played it with their hands yet, only scripts and the bot. How the haul feels is a guess.
 - In a big chain of booms it is hard to see foes for a third of a second.
@@ -111,6 +149,8 @@ back and took from the booms and the stone instead.
   only tells him how to use flour.
 
 ## For you to judge
+
+- Does it feel right that a theft in the middle of a trick pays, but stops nothing? Or should it be the one thing that does?
 
 - Is the helm in the bell too good, or not worth noticing?
 - Should his own blow go down from 20? The bot says that he is ahead of the others with it.
@@ -135,6 +175,12 @@ All have the plain sound now, as "knack" events of "miller":
 | `thump`  | he lands with a heavy stone       | a millstone dropped on wood                             |
 
 ## Changed outside of my job
+
+- For champions and spells:
+  - `turns.ts` and `pairs/stepPairs.ts`: who is stopped or robbed. `shotWays.ts`: `sendBack` can be told the way, and friendly wax makes no puddle.
+  - `foes/foe.ts` and `champions/leaflet.ts`: `isCopy`. `hurt.ts`: a copy pays nothing, and a blow of no kind is a "find".
+  - `conjure.ts`: a reflex can be cast during a knack. `spells/encore.ts`: a blow that a knack cuts short.
+  - `draw/shots/champions.ts`: their shots glow like friends once sent back. New: `champions/bearing.ts`, how a champion bears what is no blow.
 
 - `stepFoes.ts`, `stepShots.ts`: flour slows what is in it. `foes/foe.ts`: a foe may have a `lag`.
 - `loot.ts`: a cake no longer starts inside a low ceiling. The soak test of `main` found that with a bellguard, once this was merged.
