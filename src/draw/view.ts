@@ -188,7 +188,7 @@ export const createView = (
     shots,
     {
       ...secrets,
-      step: (now) => secrets.step(now, seen),
+      step: (now) => secrets.step(now, seen, roomName.isShown()),
     },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },

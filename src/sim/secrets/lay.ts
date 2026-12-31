@@ -1,13 +1,48 @@
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import type { Keeper } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { secrets } from "./index"
-import { SECRET_NAMES } from "./names"
+import {
+  ODDMENT_NAMES,
+  type OddmentName,
+  SECRET_NAMES,
+  type SecretName,
+} from "./names"
+import { oddments } from "./oddments"
 import { shuffled } from "./places"
-import type { Laid } from "./secret"
+import { isWholeRecipe } from "./recipe"
+import { isOddment, type Laid, type SecretKind } from "./secret"
 import { isWhole, PANES_EACH } from "./window"
 
-/** So many are in each castle, all of another kind and in rooms of their own. */
-export const SECRETS = 3
+/** So many of each castle keep a pane, and so many are small, or more in a large one. */
+const PANED = 4
+const SMALL = 3
+const MANY_ROOMS = 12
+/** There are never fewer than this, even if two have to share a room. */
+export const FEWEST = 5
+export const MOST = PANED + SMALL + 1
+/** So many of those with panes take a while: they lead elsewhere, or have to be thought about. */
+export const LARGE: readonly SecretName[] = [
+  "roomBehind",
+  "sealedDoor",
+  "tellingWindow",
+  "strayKey",
+  "foesBell",
+]
+export const MOST_LARGE = 2
+
+/**
+ * What the first heir may come upon. Each of them is understood by looking at it, or
+ * happens to whoever plays about. They lie where that heir has learned all it needs.
+ */
+export const FIRST_ONES: readonly OddmentName[] = [
+  "dizzyAunt",
+  "frontRow",
+  "shadowJar",
+  "tableForTwo",
+]
+export const FIRST_COUNT = 2
+const FIRST_ROOMS: readonly RoomName[] = ["bandRoom", "guardRoom", "giantTable"]
 
 const roomsOf = ({ room, sign, way }: Laid) => [
   room,
@@ -15,40 +50,127 @@ const roomsOf = ({ room, sign, way }: Laid) => [
   ...(way ? [way.to] : []),
 ]
 
+/** Those that the family still misses something of come first, or it would look forever. */
+const inOrder = <Name>(
+  keeper: Keeper,
+  names: readonly Name[],
+  isMissed: (name: Name) => boolean,
+): Name[] => {
+  const all = shuffled(keeper, names)
+  return [...all.filter(isMissed), ...all.filter((name) => !isMissed(name))]
+}
+
+/** Hides one in one of these rooms. Tells whether there was a place for it. */
+const hide = (
+  run: Run,
+  keeper: Keeper,
+  among: readonly number[],
+  { lay }: SecretKind,
+): boolean => {
+  const rooms = shuffled(keeper, among)
+  const one = rooms.length > 0 && lay({ run, keeper, rooms })
+  if (one) run.secrets.laid.push(one)
+  return !!one
+}
+
+/** Hides the next of these that there is a place for, and takes it from the list. */
+const hideNext = <Name>(
+  names: Name[],
+  isAllowed: (name: Name) => boolean,
+  tryIt: (name: Name) => boolean,
+): boolean => {
+  let i = 0
+  while (i < names.length) {
+    if (isAllowed(names[i])) {
+      const [name] = names.splice(i, 1)
+      if (tryIt(name)) return true
+    } else i += 1
+  }
+  return false
+}
+
 /**
- * Hides secrets in the castle. Those that still keep a pane come first, so that nobody
- * looks for the last one forever.
+ * Hides secrets in the castle, large and small ones by turns, each in a room of its
+ * own, for as long as there are rooms.
  */
 export const placeSecrets = (run: Run) => {
-  // The first castle teaches, and one can't learn two things at a time.
-  if (run.gone === 0) return
   // From numbers of its own, so that a run is as it would be without them.
   const keeper = { random: (run.random ^ 0x5ec2e7) >>> 0 }
-  const names = shuffled(keeper, SECRET_NAMES)
-  const isKept = (name: (typeof names)[number]) =>
-    isWhole(run.panes) || (run.panes[name] ?? 0) < PANES_EACH
-  const inOrder = [
-    ...names.filter(isKept),
-    ...names.filter((name) => !isKept(name)),
-  ]
   const { castle } = run
-  // Whoever lives in the castle has enough to say without them.
-  const all = castle.rooms.flatMap(({ template }, room) =>
-    room === castle.boss ||
-    room === castle.lodger ||
-    rooms[template].kind === "nook"
-      ? []
-      : [room],
+  const isWholeSoup = isWholeRecipe(run.recipe)
+  const isFirst = run.gone === 0
+  const order = inOrder<OddmentName>(
+    keeper,
+    isFirst ? FIRST_ONES : ODDMENT_NAMES,
+    (name) => isWholeSoup || !run.recipe.includes(name),
   )
-  for (const name of inOrder) {
-    const { laid } = run.secrets
-    if (laid.length === SECRETS) return
-    const used = laid.flatMap(roomsOf)
-    const free = shuffled(
-      keeper,
-      all.filter((room) => !used.includes(room)),
+  const small = [...order]
+  const { laid } = run.secrets
+  /** Those of these rooms that have none yet, or none of the kind that is asked about. */
+  const free = (
+    among: readonly number[],
+    isLike: (one: Laid) => boolean = () => true,
+  ) => {
+    const used = new Set(laid.filter(isLike).flatMap(roomsOf))
+    return among.filter((room) => !used.has(room))
+  }
+  const roomsWhere = (isGood: (template: RoomName, room: number) => boolean) =>
+    castle.rooms.flatMap(({ template }, room) =>
+      isGood(template, room) ? [room] : [],
     )
-    const one = secrets[name].lay({ run, keeper, rooms: free })
-    if (one) laid.push(one)
+  if (isFirst) {
+    // The first castle teaches, and one can't learn two things at a time.
+    const later = roomsWhere((template) => FIRST_ROOMS.includes(template))
+    for (let i = 0; i < FIRST_COUNT; i += 1) {
+      hideNext(
+        small,
+        () => true,
+        (name) => hide(run, keeper, free(later), oddments[name]),
+      )
+    }
+    return
+  }
+  // Whoever lives in the castle has enough to say without them.
+  const all = roomsWhere(
+    (template, room) =>
+      room !== castle.boss &&
+      room !== castle.lodger &&
+      rooms[template].kind !== "nook",
+  )
+  const paned = inOrder(
+    keeper,
+    SECRET_NAMES,
+    (name) => isWhole(run.panes) || (run.panes[name] ?? 0) < PANES_EACH,
+  )
+  let large = 0
+  const hidePaned = () =>
+    hideNext(
+      paned,
+      (name) => large < MOST_LARGE || !LARGE.includes(name),
+      (name) => {
+        const isHidden = hide(run, keeper, free(all), secrets[name])
+        if (isHidden && LARGE.includes(name)) large += 1
+        return isHidden
+      },
+    )
+  const hideSmall = (among: readonly number[]) =>
+    hideNext(
+      small,
+      () => true,
+      (name) => hide(run, keeper, among, oddments[name]),
+    )
+  const smallOnes = SMALL + (castle.rooms.length >= MANY_ROOMS ? 1 : 0)
+  for (let i = 0; i < Math.max(PANED, smallOnes); i += 1) {
+    if (i < PANED) hidePaned()
+    if (i < smallOnes) hideSmall(free(all))
+  }
+  // Some that had no place in an empty room have one beside another.
+  small.splice(
+    0,
+    small.length,
+    ...order.filter((name) => laid.every(({ kind }) => kind !== name)),
+  )
+  while (laid.length < FEWEST && small.length > 0) {
+    hideSmall(free(all, ({ kind }) => isOddment(kind)))
   }
 }
