@@ -140,6 +140,11 @@ export type Stats = {
   loosePages: boolean
   /** The first cast in each room costs nothing. */
   givesCast: boolean
+  /** How many shards fly on from a jar, and from furniture that is struck. */
+  jarShards: number
+  splinters: number
+  /** They fly to both sides, and through all. */
+  shardsGoOn: boolean
   /** For how many steps the foe that is nearest to it then sticks where it is. */
   stickSteps: number
   /** How much health it can have on top of all of it, by what heals it. */
@@ -258,6 +263,9 @@ export const PLAIN_STATS = {
   duetRings: false,
   loosePages: false,
   givesCast: false,
+  jarShards: 0,
+  splinters: 0,
+  shardsGoOn: false,
   honeyKept: 0,
   potBursts: false,
   floatSpeed: null,

@@ -35,6 +35,7 @@ const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
   charm: FRIENDLY,
   firefly: FRIENDLY,
   flame: FRIENDLY,
+  shard: FRIENDLY,
   soup: SOUP_GLOW,
   spark: SOUP_GLOW,
 }
@@ -365,6 +366,26 @@ const spark: Glass = [
       high: "#ffffff",
       round: 8,
       strokes: [line([-34, 0, 26, 0], 4, { paint: "#ffffff" })],
+    },
+  },
+]
+
+/** A piece of the good china, with a part of the blue bird on it. */
+const shard: Glass = [
+  {
+    points: [-26, 14, -18, -20, 10, -24, 28, 4, 4, 22],
+    isSharp: true,
+    colors: ["#eef4ff"],
+    light: 1.4,
+    outer: 5,
+    painted: {
+      deep: "#8a9ad8",
+      high: "#ffffff",
+      round: 10,
+      strokes: [
+        line([-14, -14, 8, -18, 20, 2], 3.4, { paint: "#3f62d4" }),
+        spot([-10, 6, -2, -6, 10, -4, 4, 8], "#3f62d4"),
+      ],
     },
   },
 ]
@@ -811,6 +832,16 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  shard(glow) {
+    const view = withHalo(shard, glow)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = age * 0.3 * (Math.sign(shot.vx) || 1)
+        view.scale.set(SCALE)
+      },
+    }
+  },
   firefly(glow) {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -853,6 +884,7 @@ export const createShotsView = (): ShotsView => {
     tuft,
     honk,
     spark,
+    shard,
   ]
   preloadGlass([...glowing, pool, wing, ...championShotGlass])
   preloadHalos(glowing)

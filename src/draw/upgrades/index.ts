@@ -10,6 +10,7 @@ import { deepPurse } from "./deepPurse"
 import { dogEar } from "./dogEar"
 import { duet } from "./duet"
 import { fireflyJar } from "./fireflyJar"
+import { goodChina } from "./goodChina"
 import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
 import { longLook } from "./longLook"
@@ -33,6 +34,7 @@ const emblems: Partial<Record<UpgradeName, Emblem>> = {
   dogEar,
   duet,
   fireflyJar,
+  goodChina,
   heavyHeels,
   honeyThimble,
   longLook,

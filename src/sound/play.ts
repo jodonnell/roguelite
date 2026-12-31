@@ -120,6 +120,10 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
     noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
     thump(synth, 90, 0.4)
   },
+  shard(synth) {
+    const pitch = vary(2350, 0.15)
+    bell(synth, { pitch, length: 0.1, loud: 0.08, bent: 0.06 })
+  },
   spark(synth) {
     const from = vary(4200, 0.15)
     noise(synth, { from, to: 2600, q: 1.3, length: 0.05, loud: 0.13 })

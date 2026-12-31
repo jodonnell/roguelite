@@ -129,6 +129,14 @@ const SOUNDS: Partial<Record<UpgradeName, Readonly<Record<string, Sound>>>> = {
       }
     },
   },
+  goodChina: {
+    smash(synth) {
+      for (let i = 0; i < 4; i += 1) {
+        const piece = { after: i * 0.03, length: 0.13, loud: 0.09, bent: 0.03 }
+        bell(synth, { pitch: vary(2100, 0.2), ...piece })
+      }
+    },
+  },
 }
 
 export const soundOfUpgrade = (

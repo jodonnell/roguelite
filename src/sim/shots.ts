@@ -23,6 +23,7 @@ export type ShotLook =
   | "puff"
   | "quaver"
   | "quill"
+  | "shard"
   | "soup"
   | "spark"
   | "squeal"
