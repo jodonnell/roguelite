@@ -65,6 +65,16 @@ export type Stats = {
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
   speed: number
+  /** How fast it leaves the ground: a hero has to get up 3 cells. */
+  jumpSpeed: number
+  /** How well it steers in the air, how strongly it is pulled down, and its fastest fall. */
+  airControl: number
+  gravity: number
+  fallSpeed: number
+  /** How fast and for how many steps it dashes, and from one dash to the next. */
+  dashSpeed: number
+  dashSteps: number
+  dashRest: number
   /**
    * Fireflies sent out by one spell, what each sting takes, and for how many steps
    * they rest when they are back. The witch's are her knack, and go by a swing.
@@ -154,6 +164,13 @@ export const PLAIN_WEAPON = {
 export const PLAIN_STATS = {
   ...PLAIN_WEAPON,
   weight: 1,
+  jumpSpeed: 21,
+  airControl: 1,
+  gravity: 1,
+  fallSpeed: 23,
+  dashSpeed: 23,
+  dashSteps: 12,
+  dashRest: 32,
   plunge: 1.2,
   goldShare: 1,
   fireflies: 0,

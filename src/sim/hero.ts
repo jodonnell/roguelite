@@ -26,11 +26,10 @@ const GROUND_BRAKING = 2.2
 const AIR_ACCELERATION = 1.2
 const AIR_BRAKING = 0.7
 
-const JUMP_SPEED = 21
-const AIR_JUMP_SPEED = 18.5
+/** A jump in the air, as a part of one from the ground. */
+const AIR_JUMP = 18.5 / 21
 const RISE_GRAVITY = 1
 const FALL_GRAVITY = 1.35
-const MAX_FALL_SPEED = 23
 /** At the top of a held jump, gravity is weaker: there is time to aim. */
 const APEX_SPEED = 2.5
 const APEX_GRAVITY = 0.5
@@ -60,11 +59,6 @@ const BOUNCE_SAFE_STEPS = 12
 
 /** For how long a hit hero is thrown back, and does nothing else. */
 const HURT_STEPS = 16
-
-const DASH_STEPS = 12
-export const DASH_SPEED = 23
-/** From the start of a dash to the next one. */
-const DASH_REST_STEPS = 32
 
 /** How fast it slides down a wall that it clings to. */
 const SLIDE_SPEED = 2.4
@@ -240,7 +234,7 @@ const faceWay = (hero: Hero) => {
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
 }
 
-const run = (hero: Hero, speed: number) => {
+const run = (hero: Hero, { airControl }: Stats, speed: number) => {
   if (hero.hopSteps > 0) return
   const way = wayOf(hero)
   const isSpeedingUp = way !== 0
@@ -249,8 +243,8 @@ const run = (hero: Hero, speed: number) => {
       ? GROUND_ACCELERATION
       : GROUND_BRAKING
     : isSpeedingUp
-      ? AIR_ACCELERATION
-      : AIR_BRAKING
+      ? AIR_ACCELERATION * airControl
+      : AIR_BRAKING * airControl
   // Turning round brakes and speeds up at once, so that it isn't sluggish.
   const isTurning = isSpeedingUp && hero.vx * way < 0
   hero.vx = approach(
@@ -260,7 +254,12 @@ const run = (hero: Hero, speed: number) => {
   )
 }
 
-const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
+const jump = (
+  hero: Hero,
+  { jumpSpeed }: Stats,
+  grid: Grid,
+  events: GameEvent[],
+) => {
   if (hero.jumpWait === 0) return
   const { x, y } = hero
   if (hero.isGrounded && hero.held.down && dropThrough(hero, grid)) {
@@ -269,7 +268,7 @@ const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
     return
   }
   if (hero.isGrounded || hero.coyote > 0) {
-    hero.vy = -JUMP_SPEED
+    hero.vy = -jumpSpeed
     events.push({ type: "jump", x, y })
   } else if (hero.cling !== 0) {
     hero.vx = -hero.cling * HOP_ASIDE_SPEED
@@ -279,7 +278,7 @@ const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
     events.push({ type: "jump", x, y })
   } else if (hero.airJumps > 0) {
     hero.airJumps -= 1
-    hero.vy = -AIR_JUMP_SPEED
+    hero.vy = -jumpSpeed * AIR_JUMP
     events.push({ type: "airJump", x, y })
   } else return
   hero.jumpWait = 0
@@ -297,25 +296,28 @@ const cutJump = (hero: Hero) => {
   }
 }
 
-const applyGravity = (hero: Hero, { floatSpeed }: Stats) => {
+const applyGravity = (
+  hero: Hero,
+  { floatSpeed, fallSpeed, gravity }: Stats,
+) => {
   const isAtApex =
     !hero.isGrounded && hero.held.jump && Math.abs(hero.vy) < APEX_SPEED
-  const gravity = isAtApex
+  const pull = isAtApex
     ? APEX_GRAVITY
     : hero.vy < 0
       ? RISE_GRAVITY
       : FALL_GRAVITY
-  const falls = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const falls = hero.held.jump ? (floatSpeed ?? fallSpeed) : fallSpeed
   const most = hero.cling === 0 ? falls : SLIDE_SPEED
-  hero.vy = Math.min(most, hero.vy + gravity)
+  hero.vy = Math.min(most, hero.vy + pull * gravity)
 }
 
-const tryDash = (hero: Hero, events: GameEvent[]) => {
+const tryDash = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
   faceWay(hero)
   hero.dashWait = 0
   hero.dashes -= 1
-  hero.dashRest = DASH_REST_STEPS
+  hero.dashRest = stats.dashRest
   hero.isJumping = false
   startMove(hero, "dash")
   events.push({ type: "dash", x: hero.x, y: hero.y, direction: hero.facing })
@@ -397,9 +399,9 @@ export const isPlunging = ({ move, moveSteps }: Hero): boolean =>
   move === "plunge" && moveSteps > PLUNGE_WINDUP
 
 const dash = (hero: Hero, stats: Stats) => {
-  hero.vx = hero.facing * DASH_SPEED
+  hero.vx = hero.facing * stats.dashSpeed
   hero.vy = 0
-  if (hero.moveSteps < DASH_STEPS) return
+  if (hero.moveSteps < stats.dashSteps) return
   startMove(hero, "free")
   hero.vx = hero.facing * stats.speed
 }
@@ -416,13 +418,13 @@ const MOVES: Record<
     holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
-    run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
+    run(hero, stats, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) {
       lunge(hero, stats)
       if (stats.vault > 0 && hero.isGrounded) vault(hero, stats)
     }
     if (isNextCut(hero, stats)) hero.struck = []
-    jump(hero, grid, events)
+    jump(hero, stats, grid, events)
     cutJump(hero)
     if (!phase) {
       startMove(hero, "free")
@@ -430,21 +432,21 @@ const MOVES: Record<
       if (hero.thrown) hero.attackWait = 0
     }
     tryAttack(hero, stats, events)
-    tryDash(hero, events)
+    tryDash(hero, stats, events)
   },
   plunge(hero, stats, _, events) {
-    run(hero, stats.speed * PLUNGE_STEERING)
+    run(hero, stats, stats.speed * PLUNGE_STEERING)
     // A little up first, which shows what is coming.
     hero.vy = isPlunging(hero) ? PLUNGE_SPEED : -1
-    tryDash(hero, events)
+    tryDash(hero, stats, events)
   },
   free(hero, stats, grid, events) {
     faceWay(hero)
-    run(hero, stats.speed)
-    jump(hero, grid, events)
+    run(hero, stats, stats.speed)
+    jump(hero, stats, grid, events)
     cutJump(hero)
     tryAttack(hero, stats, events)
-    tryDash(hero, events)
+    tryDash(hero, stats, events)
   },
 }
 

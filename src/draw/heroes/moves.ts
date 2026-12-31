@@ -639,7 +639,8 @@ export const aimOf = (
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
-  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
+  if (hero.move === "dash")
+    return aim("dash", run.stats.dashSteps, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)
