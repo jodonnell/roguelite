@@ -34,15 +34,16 @@ export const createYoungest = (): TrickView => {
   flap.position.set(SHOULDER.x, SHOULDER.y)
   other.position.set(SHOULDER.x + 12, SHOULDER.y - 6)
   const whole = new Container({ children: [far, near, trunk] })
-  const before = new Container({ children: [whole] })
+  /** Behind the hero, who has to be seen however large it gets. */
+  const behind = new Container({ children: [whole] })
   /** It doesn't get larger all at once, but with a jolt. */
   const grown = createSpring(0, { stiffness: 0.16, damping: 0.72 })
   let last = -1
   let walked = 0
   return {
-    before,
+    behind,
     draw({ run, alpha, now }) {
-      before.visible = true
+      behind.visible = true
       const chick = youngestOf(run)
       const size = sizeOfChick(run)
       if (run.step !== last) {

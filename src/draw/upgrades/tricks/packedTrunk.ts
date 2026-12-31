@@ -19,9 +19,12 @@ const strap = (x: number, y: number, high: number): Shape => ({
   painted: BRASS,
 })
 
+/** Low enough to see what is in it. */
+const FRONT = 40
+
 const chest: Glass = [
   {
-    points: box(-68, -52, 136, 52),
+    points: box(-68, -FRONT, 136, FRONT),
     colors: LEATHER,
     isSharp: true,
     light: 1,
@@ -30,27 +33,27 @@ const chest: Glass = [
     cut: (x) => Math.floor((x + 200) / 45),
     painted: {
       ...HIDE,
-      strokes: [line([-60, -9, 60, -9], 2.6, { strength: 0.6 })],
+      strokes: [line([-60, -8, 60, -8], 2.6, { strength: 0.6 })],
     },
   },
-  strap(-50, -52, 52),
-  strap(35, -52, 52),
+  strap(-50, -FRONT, FRONT),
+  strap(35, -FRONT, FRONT),
   {
-    points: [-13, -56, 13, -56, 13, -34, 0, -26, -13, -34],
+    points: [-11, -43, 11, -43, 11, -25, 0, -18, -11, -25],
     colors: ["#ffd45a"],
     isSharp: true,
     light: 1.2,
     outer: 4,
     painted: {
       ...BRASS,
-      strokes: [line([0, -48, 0, -38], 5, { paint: "#43204e" })],
+      strokes: [line([0, -37, 0, -29], 4.5, { paint: "#43204e" })],
     },
   },
 ]
-/** It turns about its lower edge, which is at 0, 0. */
+/** Its hinge is at 0, 0, at the left end of the trunk. */
 const lid: Glass = [
   {
-    points: [-68, 0, -68, -20, -58, -36, 58, -36, 68, -20, 68, 0],
+    points: [0, 0, 0, -18, 10, -32, 126, -32, 136, -18, 136, 0],
     colors: LEATHER,
     isSharp: true,
     light: 1.05,
@@ -59,14 +62,16 @@ const lid: Glass = [
     cut: (x) => Math.floor((x + 200) / 45),
     painted: HIDE,
   },
-  strap(-50, -36, 36),
-  strap(35, -36, 36),
+  strap(18, -32, 32),
+  strap(103, -32, 32),
 ]
+
+const LEANS = 1.85
 
 /** The trunk stands by the hero until it has gone, and claps shut once it is empty. */
 export const createPackedTrunk = (): TrickView => {
   const top = createPart(lid).view
-  top.position.set(0, -52)
+  top.position.set(-68, -FRONT)
   const behind = new Container({ children: [top, createPart(chest).view] })
   const open = createSpring(1, { stiffness: 0.2, damping: 0.62 })
   let last = -1
@@ -83,11 +88,9 @@ export const createPackedTrunk = (): TrickView => {
         last = run.step
         open.step(isFull ? 1 : 0)
       }
-      const now = open.now()
       behind.position.set(place.x, place.y)
-      // Open, it stands up behind what is in it.
-      top.y = -52 - Math.max(0, now) * 4
-      top.scale.y = 1 + now * 0.35
+      // Open, it leans back over the end of the trunk.
+      top.rotation = -LEANS * open.now()
     },
   }
 }

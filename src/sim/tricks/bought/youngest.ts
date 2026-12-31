@@ -18,7 +18,7 @@ import { at, memoryOf, type Trick } from "./trick"
 /** So many have to fall until it is of the next size. */
 const GROWS_AT = [0, 8, 24, 55]
 /** How large it is in each, how hard it pecks, and how long it rests after that. */
-const SIZES = [1, 1.5, 2.2, 3.1]
+const SIZES = [1.25, 1.7, 2.2, 2.8]
 const DAMAGE = [0.9, 1.5, 2.4, 3.6]
 const RESTS = [80, 75, 70, 65]
 /** The largest one lands on more than one. */
@@ -30,7 +30,7 @@ const SEES = 460
 export const CROUCHES_STEPS = 24
 const LEAP_SPEED = 21
 const LEAPS_STEPS = 45
-const BEHIND = 78
+const BEHIND = 46
 /** It walks on a floor that is no farther under the feet of the hero. */
 const FLOOR_WITHIN = 40
 const LOST_FROM = 900
@@ -69,7 +69,7 @@ const turnTo = (chick: Chick, state: Chick["state"]) => {
 /** Trots after the hero, or flutters where there is no floor for it. */
 const follow = (run: Run, chick: Chick) => {
   const { hero, rooms, at: here } = run
-  const wide = BEHIND + 14 * SIZES[stageOf(chick)]
+  const wide = BEHIND + 30 * SIZES[stageOf(chick)]
   const x = hero.x - hero.facing * wide
   const floor = floorUnder(rooms[here].grid, x, hero.y - 30)
   const isFloor = floor !== null && floor - hero.y < FLOOR_WITHIN

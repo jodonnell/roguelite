@@ -20,11 +20,11 @@ export const createFirmHandshake = (): TrickView => {
       const comes = Math.min(1, old / 4)
       const goes = Math.min(1, (SHAKES - old) / 9)
       const shake = Math.sin(old * 0.62) * Math.exp(-old / 16)
-      before.position.set(x, y - 34 + shake * 20 - (1 - goes) * 24)
-      before.scale.set(
-        (1.9 - 0.65 * comes) * run.hero.facing,
-        1.9 - 0.65 * comes,
+      before.position.set(
+        x + run.hero.facing * 26,
+        y - 62 + shake * 20 - (1 - goes) * 24,
       )
+      before.scale.set((1.5 - 0.4 * comes) * run.hero.facing, 1.5 - 0.4 * comes)
       before.rotation = shake * 0.16
       before.alpha = goes
     },

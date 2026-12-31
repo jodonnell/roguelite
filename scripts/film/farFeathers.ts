@@ -93,13 +93,13 @@ const shown: Readonly<Record<string, Shown>> = {
   },
   handshake: {
     levels: { firmHandshake: 1 },
-    foes: [["candleback", 3.2, 300]],
+    foes: [["candleback", 4.5, 300]],
     // It swings whenever one is about to hit.
     press(_, run) {
       const [foe] = run.rooms[run.at].foes
       return {
         attack:
-          foe?.mood === "strike" && Math.abs(foe.x - run.hero.x) < 5 * CELL,
+          foe?.mood === "strike" && Math.abs(foe.x - run.hero.x) < 3.4 * CELL,
       }
     },
     steps: 260,
@@ -125,6 +125,8 @@ const sceneOf = (one: Shown) => (): Scene =>
       run.levels = { ...one.levels }
       Object.assign(run.stats, statsOf(run.heir, run.levels))
       const here = run.rooms[run.at]
+      // Nobody comes in on this.
+      run.hunter = null
       here.pieces = []
       here.foes = (one.foes ?? []).map(([kind, away, health], i) => {
         const x = run.hero.x + away * CELL

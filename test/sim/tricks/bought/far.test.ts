@@ -215,6 +215,24 @@ describe("the firm handshake", () => {
     expect(doneBy(run.events, "firmHandshake")).toEqual(["shakes"])
   })
 
+  it("is there as well where the swing gets to them first", () => {
+    const strike = (mood: "strike" | "rest") => {
+      const run = wearing("firmHandshake", { floor: FLOOR })
+      toughen(run)
+      const [foe] = foesOf(run)
+      foe.mood = mood
+      const events = play(run, { attack: true }, 1)
+      events.push(...playUntil(run, () => foe.health < 10_000))
+      return { events, foe, lost: 10_000 - foe.health }
+    }
+    const met = strike("strike")
+    expect(doneBy(met.events, "firmHandshake")).toEqual(["shakes"])
+    expect(met.foe.dazedSteps).toBeGreaterThan(0)
+    const calm = strike("rest")
+    expect(met.lost).toBeGreaterThan(calm.lost)
+    expect(doneBy(calm.events, "firmHandshake")).toEqual([])
+  })
+
   it("needs the right moment, and the right side", () => {
     expect(meet(1, true).isHurt).toBe(true)
     expect(meet(1, false, -1).isHurt).toBe(true)
