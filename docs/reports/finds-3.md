@@ -98,19 +98,27 @@ Left as they are:
 
 8. Foxglove and the angler fly over the foe when they are hurt on a card, which looks a little odd.
 9. Four finds of thorns do nothing until one is hurt, or half dead. That is their point, but a careful player seldom sees them.
-10. With five finds of helpers and gear a small room gets loud. claude/calm is at that.
-
-NUMBERS
+10. With five finds of helpers and gear a small room gets loud, also with the quiet screen of claude/calm.
 
 ## Choices
 
 - Fire is green. Red means danger and nothing else, and the dragon's fire was green before.
 - A quirk has a price more often than not, and says it as a number now: "15% less health".
-- The heroes, their knacks and their attacks still say "foe" and "blow", and so do the upgrades, which are claude/tree's.
+- The heroes, their knacks and their attacks still say "foe" and "blow".
+
+## With the new tail of the hen
+
+- **No find does what an upgrade does.** The nearest are two that add up: the Lamplighter's swings send fireflies as the Jar With a
+  Loose Lid does, and the Late Post's letters fly ahead as The Parting Word does.
+- **A lucky blow is a crit.** The Lucky Penny hit twice as hard in a way of its own. It is a crit now: it calls the lightning of the
+  sock, and is worth more with each find of crits.
+- **Finds are at full strength from the first run.** A family begins with two thirds of its damage, but what finds do by themselves
+  (fire, needles, bees, chairs, lightning) isn't weaker for it. They are the great thing in a weak hero's run.
+- **Honey is gone,** and no find gave any.
 
 ## For others
 
-- **claude/weapons-2, claude/tree and whoever adds something:** `test/sim/plainWords.test.ts` wants the first sentence of a weapon,
+- **Whoever adds something:** `test/sim/plainWords.test.ts` wants the first sentence of a weapon,
   spell, candle, quirk, find or set in at most 8 words, and no "foe", "blow" or "lord" in any of it.
 - **claude/pacing:** the pieces of gear only changed in their `change` and the sets in `two` and `four`. `made` is as it was.
 - **claude/calm:** `src/draw/finds.ts` has the ice, the flames and the guests; `src/draw/foes.ts` is as it was.
