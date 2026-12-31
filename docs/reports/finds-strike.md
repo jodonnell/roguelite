@@ -29,9 +29,8 @@ strong for all heroes now); a pumpkin burst unseen (its rind flies); the fork wa
 - How strong they are isn't measured: `npm run balance finds` took over ten minutes here, and I stopped it. Needle and pumpkin
   together did up to 48 to each of three foes in play, which may be too much.
 - Skittle, fork and needle do little or nothing against a boss who is alone. The pumpkin does. Fire hides the thread.
-- One test fails: `quirks/castle/first.test.ts`, "a warhorse with hearsWaltz and springHeels", at 63 seconds of 60. Other cards turn up
-  in castle 158, and its bot gets lost between bellRopes and the rooms beside it, also with the skittle switched off. The next castle
-  is won. On `main` the first one is, in 23. I left the test alone. All else of `npm run check` passes.
+- `npm run check` passes with `main` merged in. Before that, the bot of "a warhorse with hearsWaltz and springHeels" in
+  `quirks/castle/first.test.ts` got lost in castle 158 (63 seconds of 60), as other cards turn up there. It may do so again.
 - I heard none of the sounds: a cloud VM has no ears. Listen to the fork first.
 
 ## For AGENTS.md
