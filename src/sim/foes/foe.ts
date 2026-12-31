@@ -37,6 +37,8 @@ export type Foe = Body & {
   isWarded: boolean
   /** The hero's gold that it has on it. */
   purse: number
+  /** Its pocket has been emptied from behind. */
+  isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
 }

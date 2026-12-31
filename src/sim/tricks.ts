@@ -2,8 +2,10 @@ import { boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe } from "./hurt"
+import { spillGold } from "./loot"
 import { launch } from "./shots"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 import { hitIn } from "./strike"
 
 /*
@@ -12,6 +14,8 @@ import { hitIn } from "./strike"
  */
 
 const HELM_REACH = 250
+/** What falls out of a pocket, as a part of what the foe leaves in the end. */
+const POCKET_PART = 0.4
 /** For how long one has to stand still, and what still counts as that. */
 export const CALM_STEPS = 40
 const STILL_SPEED = 1
@@ -124,9 +128,28 @@ const calmDown = (run: Run) => {
   events.push({ type: "calm", x: hero.x, y: hero.y })
 }
 
+/** Lets the gold fall out of a foe's pocket, if nobody has been there before. */
+const pick = (run: Run, foe: Foe) => {
+  if (foe.isPicked) return
+  foe.isPicked = true
+  const y = foe.y - foe.height / 2
+  spillGold(run, kindOf(foe.kind).gold * POCKET_PART, foe.x, y)
+  run.events.push({ type: "pocket", x: foe.x, y })
+}
+
 /** What a blow of the hero's takes from this foe, with all that adds to it. */
-export const blowOn = ({ hero, stats }: Run, damage: number): number =>
-  hero.meantSteps > 0 ? damage * (1 + stats.patience) : damage
+export const blowOn = (
+  run: Run,
+  foe: Foe,
+  damage: number,
+  direction: Direction,
+): number => {
+  const { hero, stats } = run
+  const isBehind = stats.backstab > 0 && direction === foe.facing
+  if (isBehind) pick(run, foe)
+  const patience = hero.meantSteps > 0 ? stats.patience : 0
+  return damage * (1 + patience) * (1 + (isBehind ? stats.backstab : 0))
+}
 
 export const stepTricks = (run: Run) => {
   calmDown(run)

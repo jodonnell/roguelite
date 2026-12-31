@@ -73,7 +73,8 @@ export const hitIn = (
   const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
-    hurtFoe(run, foe, blowOn(run, damage), wayTo(foe))
+    const way = wayTo(foe)
+    hurtFoe(run, foe, blowOn(run, foe, damage, way), way)
   }
   for (const prop of propsMet) {
     hero.struck.push(prop.id)

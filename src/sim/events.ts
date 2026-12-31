@@ -25,6 +25,8 @@ export type GameEvent = Readonly<
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
           | "calm"
+          /** A foe was hit from behind, and its gold falls out. */
+          | "pocket"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

@@ -40,6 +40,7 @@ export const createFoe = (
     safeSteps: 0,
     isWarded: false,
     purse: 0,
+    isPicked: false,
     hitWall: false,
   }
 }
@@ -49,9 +50,10 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
+  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked }) => ({
     ...createFoe(kind, id, homeX, homeY),
     purse,
+    isPicked,
   }))
 
 /** Keeps a foe off the edge of its room. Doors are for heroes. */

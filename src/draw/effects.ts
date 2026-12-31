@@ -91,7 +91,7 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhik", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhiky", WHITE)
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -306,6 +306,11 @@ export const createEffects = (): Effects => {
         burst(from, { count: 8, colors: AIR, speed: 5, size: 9, gravity: 0 })
         break
       }
+      case "pocket":
+        glow(event, 120, "#ffd45a")
+        burst(event, { count: 9, colors: GOLD, vy: -7, speed: 7, size: 10 })
+        tag(x, y - 110, "yoink!", "#ffe08a", 32)
+        break
       case "hiccup":
         tag(x, y - 160, "hic!", WHITE, 34)
         break

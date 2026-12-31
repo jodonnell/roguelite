@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest"
+import type { Direction } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { sendHome } from "@/src/sim/stepFoes"
 import { CALM_STEPS } from "@/src/sim/tricks"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "./play"
@@ -360,5 +362,51 @@ describe("grandmother's long look", () => {
     play(walking, {}, CALM_STEPS - 1)
     play(walking, { left: true }, 5)
     expect(typesOf(play(walking, {}, 5))).not.toContain("calm")
+  })
+})
+
+describe("the magpie's hand in somebody else's pocket", () => {
+  /** Swings once at a foe that looks this way, and gives back what it cost. */
+  const stab = (facing: Direction, level = 1) => {
+    const run = wearing("backPocket", {
+      hero: "magpie",
+      level,
+      floor: "#......@.c.....#",
+    })
+    const [foe] = foesOf(run)
+    foe.facing = facing
+    const { health } = foe
+    play(run, { attack: true }, 1)
+    playUntil(run, isFree)
+    return { run, foe, lost: health - foe.health }
+  }
+  const coins = ({ rooms, at }: Run) => rooms[at].loot.length
+
+  it("hits a foe harder from behind, and spills its gold", () => {
+    const behind = stab(1)
+    const before = stab(-1)
+    expect(behind.lost).toBeGreaterThan(before.lost)
+    expect(coins(behind.run)).toBeGreaterThan(0)
+    expect(coins(before.run)).toBe(0)
+    expect(stab(1, 2).lost).toBeGreaterThan(behind.lost)
+  })
+
+  it("finds each pocket full only once, even by coming back later", () => {
+    const { run, foe } = stab(1)
+    const had = coins(run)
+    const [sent] = sendHome([foe])
+    for (const again of [foe, sent]) {
+      run.rooms[run.at].foes = [again]
+      again.x = run.hero.x + 2 * CELL
+      again.facing = 1
+      again.health = 1000
+      again.mood = "rest"
+      again.moodSteps = -10_000
+      const spilled = play(run, { attack: true }, 1)
+      spilled.push(...playUntil(run, isFree))
+      expect(typesOf(spilled)).toContain("foeHit")
+      expect(typesOf(spilled)).not.toContain("pocket")
+    }
+    expect(coins(run)).toBeLessThanOrEqual(had)
   })
 })

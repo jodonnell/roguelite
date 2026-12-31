@@ -1,3 +1,4 @@
+import { backPocket } from "./backPocket"
 import { brambleGarters } from "./brambleGarters"
 import { carelessMatch } from "./carelessMatch"
 import { cloudBoots } from "./cloudBoots"
@@ -19,6 +20,7 @@ import { whetstone } from "./whetstone"
 
 /** Every upgrade there is to buy. */
 export const upgrades = {
+  backPocket,
   brambleGarters,
   carelessMatch,
   cloudBoots,

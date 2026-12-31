@@ -192,6 +192,13 @@ const SOUNDS: {
   calm(synth) {
     chimes(synth, ["A5", "E6"], 0.06, 0.12, 0.5)
   },
+  pocket(synth) {
+    // A button gives way, and coins knock against each other.
+    tone(synth, { from: 520, to: 1300, length: 0.06, loud: 0.2 })
+    ;[0, 2, 1].forEach((step, i) =>
+      chime(later(synth, 0.05 + i * 0.04), rising(step + 4), 0.1, 0.16),
+    )
+  },
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })

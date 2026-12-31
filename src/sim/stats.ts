@@ -66,6 +66,8 @@ export type Stats = {
   helpings: number
   /** How much harder it hits after it has stood still for a moment. */
   patience: number
+  /** How much harder it hits a foe from behind, which then spills some gold. */
+  backstab: number
 }
 
 /**
@@ -100,4 +102,5 @@ export const PLAIN_STATS = {
   charmSteps: 0,
   helpings: 0,
   patience: 0,
+  backstab: 0,
 } satisfies Partial<Stats>
