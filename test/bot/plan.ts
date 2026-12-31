@@ -140,13 +140,44 @@ const ripostes = [1, -1, 0].flatMap((way) =>
   ]),
 )
 
+/** The horse runs up, wheels round, kicks itself off, or takes a shoe for it. */
+const rides = SIDES.flatMap((way) => [
+  plan({ way, dashAt: 1 }),
+  plan({ way, dashAt: 14, after: -way, turnAt: 15 }),
+  plan({ way, dashAt: 30, after: -way, turnAt: 31 }),
+  plan({ way, castAt: 1 }),
+  plan({ way, castAt: 1, jumpAt: 30 }),
+  plan({ way, castAt: 1, attackAt: 24 }),
+  plan({ way, castAt: 1, dashAt: 36, after: -way, turnAt: 37 }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way, dashAt: 44 }),
+  plan({ way, attackAt: 16 }),
+  plan({ way, attackAt: 26 }),
+])
+
+/** It throws, dives under them, and comes up again. */
+const dives = SIDES.flatMap((way) => [
+  plan({ way, dashAt: 1, after: 0, turnAt: 30 }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way }),
+])
+
+/** She points as she goes, and lets herself be carried out of the way. */
+const points = [1, -1, 0].flatMap((way) => [
+  plan({ way, attackAt: 1, attackFor: 40 }),
+  plan({ way, attackAt: 1, turnAt: 3, after: -way }),
+  plan({ way, jumpAt: 1, attackAt: 2, attackFor: 40 }),
+])
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
 > = {
+  angler: { ground: dives, air: dives },
+  beekeeper: { ground: points, air: points },
   bellguard: { ground: guardOnGround, air: guardInAir },
   foxglove: { ground: casting(), air: castingInAir() },
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
   magpie: { ground: magpieOnGround, air: magpieInAir },
   miller: { ground: held, air: held },
+  warhorse: { ground: rides, air: [] },
 }

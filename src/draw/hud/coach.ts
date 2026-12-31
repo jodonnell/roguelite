@@ -89,6 +89,8 @@ export const createCoach = (): Coach => {
     }
     // The first castle has its windows.
     if (gone === 0 || !isFoeNear(run)) return []
+    // And so has the first room of a hero that is new.
+    if (run.isNew && run.at === run.castle.start) return []
     // Each hero has another, so it is shown for each.
     const { knack, dash = "Dash" } = heroes[heir.hero]
     const useful: Hint[] = []

@@ -7,14 +7,13 @@ import { createPart } from "../glass/part"
 import { box, ellipse, lancet } from "../glass/shapes"
 import { cutGlass } from "../furniture/cutGlass"
 import { capOf } from "../pages/caps"
-import { createGhost } from "./ghost"
 import type { Lesson } from "./lesson"
 
-const WIDE = 256
+/** A window in which one thing is done, and one for a hero that runs about in it. */
+export const NARROW = 256
+export const BROAD = 316
 const HIGH = 340
 const FRAME = 16
-/** How large the room in it is, next to the one that it hangs in. */
-const SMALL = 0.72
 /** The window is over its keys. */
 const KEYS_UNDER = 40
 const KEY_SCALE = 1.15
@@ -23,9 +22,9 @@ const DONE_STEPS = 40
 const NIGHT = ["#27357e", "#2c3f8c", "#223074", "#314897"]
 const DAY = ["#ffd98a", "#ffe6ac", "#f8c468", "#ffefc4"]
 
-const paneOf = (colors: string[], light: number) =>
+const paneOf = (wide: number, colors: string[], light: number) =>
   cutGlass((cut) =>
-    cut(lancet(0, 0, WIDE, HIGH), {
+    cut(lancet(0, 0, wide, HIGH), {
       colors,
       light,
       cut: fan(0, -HIGH * 0.36, 11, [96, 176]),
@@ -33,8 +32,6 @@ const paneOf = (colors: string[], light: number) =>
       inner: 2.2,
     }),
   )
-const night = paneOf(NIGHT, 0.5)
-const day = paneOf(DAY, 0.74)
 
 /** The stone around it, as a line that goes all round and back inside. */
 const ringOf = (outer: readonly number[], inner: readonly number[]) => {
@@ -44,26 +41,27 @@ const ringOf = (outer: readonly number[], inner: readonly number[]) => {
   }
   return [...outer, ...back]
 }
-const frame = cutGlass((cut) => {
-  cut(
-    ringOf(
-      lancet(0, FRAME * 0.4, WIDE + FRAME * 2, HIGH + FRAME * 1.8),
-      lancet(0, 0, WIDE, HIGH),
-    ),
-    {
-      colors: ["#8a6a3a", "#7a5c34", "#987642"],
-      light: 0.56,
-      cut: fan(0, -HIGH * 0.36, 22),
+const frameOf = (wide: number) =>
+  cutGlass((cut) => {
+    cut(
+      ringOf(
+        lancet(0, FRAME * 0.4, wide + FRAME * 2, HIGH + FRAME * 1.8),
+        lancet(0, 0, wide, HIGH),
+      ),
+      {
+        colors: ["#8a6a3a", "#7a5c34", "#987642"],
+        light: 0.56,
+        cut: fan(0, -HIGH * 0.36, 22),
+        lead: 5,
+      },
+    )
+    cut(box(-wide / 2 - 30, -2, wide + 60, 20), {
+      colors: ["#987642", "#8a6a3a"],
+      light: 0.66,
+      cut: strips(0, 58),
       lead: 5,
-    },
-  )
-  cut(box(-WIDE / 2 - 30, -2, WIDE + 60, 20), {
-    colors: ["#987642", "#8a6a3a"],
-    light: 0.66,
-    cut: strips(0, 58),
-    lead: 5,
+    })
   })
-})
 /** What comes into its top when it is done. */
 const star = cutGlass((cut) => {
   const points = Array.from({ length: 10 }, (_, i) => {
@@ -74,10 +72,34 @@ const star = cutGlass((cut) => {
   cut(points, { colors: ["#fff6d4", "#ffe08a"], light: 1.2, cut: fan(0, 0, 5) })
   cut(ellipse(0, 0, 7, 7, 10), { colors: ["#ffffff"], light: 1.3, lead: 2 })
 })
-export const windowGlass = [night, day, frame, star]
+
+const cutWindow = (wide: number) => ({
+  night: paneOf(wide, NIGHT, 0.5),
+  day: paneOf(wide, DAY, 0.74),
+  frame: frameOf(wide),
+})
+const cuts = { [NARROW]: cutWindow(NARROW), [BROAD]: cutWindow(BROAD) }
+export const glassOfWindow = (wide: Wide) => [
+  ...Object.values(cuts[wide]),
+  star,
+]
+
+type Wide = typeof NARROW | typeof BROAD
+/** What goes on in a window: 0, 0 is the middle of its sill. */
+export type Scenery = Readonly<{
+  view: Container
+  /** What is pressed at the moment. */
+  held: () => Input
+  step: () => void
+  draw: (alpha: number) => void
+}>
+type Hung = Pick<Lesson, "x" | "y" | "keys"> & Readonly<{ wide: Wide }>
 
 /** The keys of a lesson, each of which is pressed when it is in the window. */
-const createKeys = ({ keys }: Lesson, { marks, ...device }: Device) => {
+const createKeys = (
+  { keys }: Pick<Lesson, "keys">,
+  { marks, ...device }: Device,
+) => {
   const isStick =
     device.kind === "pad" && keys.includes("left") && keys.includes("right")
   const caps = (isStick ? (["left"] as const) : keys).flatMap((key) => {
@@ -110,18 +132,18 @@ const createKeys = ({ keys }: Lesson, { marks, ...device }: Device) => {
   }
 }
 
-export const createWindow = (lesson: Lesson, isDoneBefore: boolean) => {
-  const ghost = createGhost(lesson)
+export const createWindow = (
+  hung: Hung,
+  ghost: Scenery,
+  isDoneBefore: boolean,
+) => {
+  const { night, day, frame } = cuts[hung.wide]
   const dark = createPart(night).view
   const gold = createPart(day).view
   const sign = createPart(star).view
   sign.y = -HIGH + 62
-  const high = lesson.picture.trim().split("\n").length * CELL
-  const { size = SMALL } = lesson
-  ghost.view.scale.set(size)
-  ghost.view.position.set(-WIDE / 2, (CELL - high) * size - 14)
   const hole = new Graphics()
-    .poly([...lancet(0, 0, WIDE, HIGH)])
+    .poly([...lancet(0, 0, hung.wide, HIGH)])
     .fill("#ffffff")
   const scene = new Container({ children: [ghost.view, hole] })
   scene.mask = hole
@@ -129,8 +151,8 @@ export const createWindow = (lesson: Lesson, isDoneBefore: boolean) => {
   scene.tint = 0xdadcf4
   const under = new Container({ y: KEYS_UNDER + 8 })
   const view = new Container({
-    x: lesson.x * CELL,
-    y: lesson.y * CELL,
+    x: hung.x * CELL,
+    y: hung.y * CELL,
     children: [dark, gold, scene, createPart(frame).view, sign, under],
   })
   let keys: ReturnType<typeof createKeys> | null = null
@@ -152,7 +174,7 @@ export const createWindow = (lesson: Lesson, isDoneBefore: boolean) => {
       if (now !== shownFor) {
         shownFor = now
         keys?.view.destroy({ children: true })
-        keys = createKeys(lesson, device)
+        keys = createKeys(hung, device)
         under.addChild(keys.view)
       }
       ghost.draw(alpha)

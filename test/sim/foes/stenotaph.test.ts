@@ -11,10 +11,12 @@ import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
 import { clerkOf, hear, setClerk } from "@/src/sim/foes/stenotaphMind"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { hitIn } from "@/src/sim/hits"
 import { hurtFoe } from "@/src/sim/hurt"
 import { bookIn, ECHO_STEPS, foldOf } from "@/src/sim/record"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { usualDamage } from "@/src/sim/stats"
 import { harmsOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import {
@@ -49,7 +51,26 @@ const turnTo = (run: Run, cracks: number) => {
   wait(run)
 }
 
+/** What he loses by a word that was once a blow so many times as hard as usual. */
+const lostByWord = (times: number) => {
+  const run = facingHim()
+  const damage = usualDamage(run.stats) * times
+  hitIn(run, boxOf(him(run)), () => damage, { kind: "knack", struck: [] })
+  standBy(run, 700)
+  play(run, {}, 1)
+  const { health } = him(run)
+  untilHeard(run)
+  return health - him(run).health
+}
+
 describe("the Stenotaph", () => {
+  it("is hurt more by a word that was once a great blow", () => {
+    expect(lostByWord(1)).toBeGreaterThan(0)
+    expect(lostByWord(3)).toBeGreaterThan(1.3 * lostByWord(1))
+    // But nobody gets through this in one blow.
+    expect(lostByWord(50)).toBeLessThan(2 * lostByWord(1))
+  })
+
   it("writes in the middle of a hall of his own", () => {
     const run = atHim()
     play(run, {}, 2)
@@ -218,7 +239,7 @@ describe("the Stenotaph", () => {
     if (!book) throw new Error("There is no book")
     const wide = { left: 0, right: 2000, top: 0, bottom: 1000 }
     run.hero.safeSteps = 99
-    const line = { hero: run.hero, blows: [wide], his: null }
+    const line = { hero: run.hero, blows: [wide], weight: 1, his: null }
     record.book = {
       ...book,
       lines: Array.from({ length: ECHO_STEPS }, () => line),

@@ -1,8 +1,14 @@
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
+import {
+  type Bee,
+  type BeekeeperKnack,
+  HEARS,
+} from "@/src/sim/heroes/knacks/bees/bee"
 import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
+import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -10,7 +16,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 import { putMightIn } from "@/src/sim/strength"
 import { upgrades } from "@/src/sim/upgrades"
-import { play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, runIn } from "../play"
 
 const BEES = 3
 const foesOf = (run: Run) => run.rooms[run.at].foes
@@ -33,7 +39,13 @@ ${floor}
 `,
     {
       heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
-      stats: { bees: BEES, beeDamage: 1, damage: 1, ...stats },
+      stats: {
+        ...heroes.beekeeper.stats,
+        bees: BEES,
+        beeDamage: 1,
+        damage: 1,
+        ...stats,
+      },
     },
   )
   run.hero.safeSteps = 10_000
@@ -44,9 +56,11 @@ ${floor}
   }
   return run
 }
+const knackOf = (run: Run) => run.hero.knack as BeekeeperKnack
+/** Points at somebody, and waits until she can do so again. */
 const swing = (run: Run) => [
   ...play(run, { attack: true }, 1),
-  ...playUntil(run, isFree),
+  ...playUntil(run, () => knackOf(run).rest === 0),
 ]
 /** What happened. What the bees did goes by its own name. */
 const typesOf = (events: ReturnType<typeof play>) =>
@@ -70,7 +84,7 @@ describe("bees", () => {
   })
 
   it("leave one by one, with each stroke, for the foe that it points at", () => {
-    const run = facing("#..@.......c.....#")
+    const run = facing("#..@.....c.......#")
     expect(outOf(run)).toHaveLength(0)
     for (const count of [1, 2]) {
       swing(run)
@@ -90,7 +104,7 @@ describe("bees", () => {
     const above = createFoe("moonbob", 70, run.hero.x + 30, run.hero.y - 240)
     foesOf(run).push(above)
     play(run, { up: true, attack: true }, 1)
-    playUntil(run, isFree)
+    playUntil(run, () => knackOf(run).rest === 0)
     expect(outOf(run)[0].foe).toBe(above.id)
     play(run, { right: true, attack: true }, 1)
     expect(beesOf(run)[1].foe).toBe(foesOf(run)[0].id)
@@ -111,6 +125,114 @@ describe("bees", () => {
       left.id,
       left.id,
     ])
+  })
+
+  it("leave while their keeper runs on, who strikes nobody herself", () => {
+    const run = facing("#......@.........#")
+    const foe = createFoe("candleback", 70, run.hero.x + 120, run.hero.y)
+    foe.health = 1000
+    foesOf(run).push(foe)
+    play(run, { right: true }, 10)
+    const { vx } = run.hero
+    play(run, { right: true, attack: true }, 1)
+    expect(outOf(run)).toHaveLength(1)
+    play(run, { right: true }, 1)
+    expect(foe.health).toBe(1000)
+    expect(run.hero.move).toBe("free")
+    expect(run.hero.vx).toBeGreaterThanOrEqual(vx)
+  })
+
+  it("aren't needed for what flies at her: her dipper bats it away", () => {
+    const run = facing("#..@.............#")
+    const { x, y } = run.hero
+    const at = { x: x + 260, y: y - 50, vx: -9, vy: 0 }
+    launch(run, { look: "blot", size: 30, damage: 9, gravity: 0, ...at })
+    play(run, {}, 14)
+    play(run, { attack: true }, 12)
+    expect(run.shots).toHaveLength(0)
+    expect(outOf(run)).toHaveLength(0)
+    expect(beesOf(run).every(({ task }) => task === "home")).toBe(true)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("leave jars, chests and levers to her dipper, which spares foes", () => {
+    const run = facing("#..@c............#")
+    const [foe] = foesOf(run)
+    const { x, y } = run.hero
+    const jar = { kind: "jar", id: 999, x: x + CELL, y, hits: 9 } as const
+    run.rooms[run.at].props = [{ ...jar }]
+    swing(run)
+    expect(run.rooms[run.at].props[0].hits).toBe(8)
+    expect(knackOf(run).rest).toBe(0)
+    expect(run.hero.struck).not.toContain(foe.id)
+  })
+
+  it("don't keep her from plunging, as all can", () => {
+    const run = facing("#..@.............#")
+    Object.assign(run.hero, { y: run.hero.y - 3 * CELL, isGrounded: false })
+    play(run, { down: true, attack: true }, 1)
+    expect(run.hero.move).toBe("plunge")
+  })
+
+  it("leave one after the other for as long as she holds the key", () => {
+    const run = facing("#..@....c........#")
+    foesOf(run)[0].health = 1e6
+    playUntil(run, () => outOf(run).length === BEES, { attack: true }, 120)
+  })
+
+  it("go after the same foe as the others, while she runs from it", () => {
+    const run = facing("#......@....c....#")
+    swing(run)
+    play(run, { left: true }, 5)
+    play(run, { left: true, attack: true }, 1)
+    expect(outOf(run)).toHaveLength(2)
+    expect(outOf(run)[1].foe).toBe(foesOf(run)[0].id)
+  })
+
+  it("are soon home again if nobody sends them once more", () => {
+    const run = facing()
+    withBeeOn(run)
+    const { step } = run
+    playUntil(run, () => outOf(run).length === 0)
+    expect(run.step - step).toBeLessThan(2 * STEPS_PER_SECOND)
+  })
+
+  it("only hear her from near, and come home from farther away", () => {
+    const run = facing("#..@.............#")
+    const far = createFoe("candleback", 70, run.hero.x + HEARS + 4 * CELL, 0)
+    far.y = run.hero.y
+    Object.assign(far, { health: 1000, mood: "rest", moodSteps: -10_000 })
+    foesOf(run).push(far)
+    const events = swing(run)
+    events.push(...play(run, {}, 120))
+    expect(typesOf(events)).toContain("lost")
+    expect(outOf(run)).toHaveLength(0)
+    expect(far.health).toBe(1000)
+  })
+
+  it("leave a foe as soon as she has gone too far from it", () => {
+    const run = facing("#...........@.c..#")
+    withBeeOn(run)
+    playUntil(run, ({ hero }) => hero.x < 3 * CELL, { left: true })
+    playUntil(run, () => outOf(run).length === 0, {}, 60)
+    const { health } = foesOf(run)[0]
+    play(run, {}, 100)
+    expect(foesOf(run)[0].health).toBe(health)
+  })
+
+  it("sting harder where her dipper has left honey", () => {
+    const stings = (away: number) => {
+      const run = facing()
+      const [foe] = foesOf(run)
+      foe.x = run.hero.x + away
+      swing(run)
+      playUntil(run, () => beesOf(run).some(({ task }) => task === "sting"))
+      const { health } = foe
+      play(run, {}, 90)
+      return health - foe.health
+    }
+    const near = stings(heroes.beekeeper.stats.reach - 10)
+    expect(near).toBeGreaterThan(1.5 * stings(HEARS * 0.7))
   })
 
   it("stop a foe as they come down on it", () => {
@@ -455,11 +577,36 @@ describe("bees", () => {
       expect(run.hero.x).toBe(x)
     })
 
-    it("let it strike out of the air", () => {
+    it("leave her in the air for a foe, until none is left to carry her", () => {
+      const run = facing("#..@.......c.....#")
+      foesOf(run)[0].health = 1e6
+      const fly = { dash: true, up: true, right: true }
+      play(run, fly, 8)
+      play(run, { ...fly, attack: true }, 1)
+      expect(outOf(run).filter(({ task }) => task === "out")).toHaveLength(1)
+      expect(run.hero.move).toBe("knack")
+      playUntil(run, isFree, { ...fly, attack: true }, 60)
+      expect(outOf(run).every(({ task }) => task !== "carry")).toBe(true)
+    })
+
+    it("whirl about her as they take her up, so nothing gets at her", () => {
       const run = facing("#..@.............#")
-      play(run, { dash: true, up: true }, 20)
-      play(run, { dash: true, up: true, attack: true }, 2)
-      expect(run.hero.move).toBe("swing")
+      const { health } = run.hero
+      play(run, { dash: true }, 3)
+      expect(hit(run)).not.toContain("guard")
+      expect(run.hero.health).toBe(health)
+      expect(areDown(run)).toBe(0)
+      play(run, { dash: true }, 15)
+      hit(run)
+      expect(areDown(run)).toBeGreaterThan(0)
+    })
+
+    it("have her off the ground at once", () => {
+      const run = facing("#..@.............#")
+      const { y } = run.hero
+      play(run, { dash: true }, 3)
+      expect(run.hero.y).toBeLessThan(y)
+      expect(run.hero.move).toBe("knack")
     })
 
     it("put out what flies at it as they carry it", () => {
@@ -535,4 +682,32 @@ describe("bees", () => {
     putMightIn(stats)
     expect(stats.beeDamage).toBeGreaterThan(beeDamage)
   })
+})
+
+describe("a keeper who stays at the far wall and only sends bees", () => {
+  it.each(["bellChamber", "organLoft", "dryingLoft"] as const)(
+    "wins nothing in the %s",
+    (room) => {
+      const heir = { name: "Wren", hero: "beekeeper", quirk: "storyteller" }
+      const run = atBoss(room, {
+        heir: heir as Run["heir"],
+        stats: heroes.beekeeper.stats,
+      })
+      const middle = (run.rooms[run.at].grid[0].length * CELL) / 2
+      for (let i = 0; i < 90 * STEPS_PER_SECOND && !run.ending; i += 1) {
+        const [foe] = run.rooms[run.at].foes
+        const wall = foe.x > middle ? 2 * CELL : 2 * middle - 2 * CELL
+        const way = wall - run.hero.x
+        const isThere = Math.abs(way) < CELL
+        const ahead = isThere ? foe.x - run.hero.x : way
+        const isTurned = isThere && ahead * run.hero.facing > 0
+        const keys = {
+          right: ahead > 0 && !isTurned,
+          left: ahead < 0 && !isTurned,
+        }
+        play(run, { ...keys, attack: true }, 1)
+      }
+      expect(run.ending).not.toBe("won")
+    },
+  )
 })

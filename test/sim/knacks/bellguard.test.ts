@@ -466,6 +466,8 @@ describe("the bell with a weapon that was found", () => {
     const foe = foeOf(run)
     foe.health = 10_000
     Object.assign(bellOf(run), { tolls, tollSteps: 1000 })
+    // It is the third blow that counts, whatever he strikes it with.
+    Object.assign(run.hero, { chain: 2, chainLeft: 1000 })
     const held = run.stats.chargeSteps + 5
     for (let i = 0; i < steps; i += 1) {
       foe.vx = 0

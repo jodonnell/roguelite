@@ -3,14 +3,13 @@ import type { HeroKind } from "./hero"
 
 export const miller: HeroKind = {
   name: "Miller",
-  blurb:
-    "Slow, and hard to stop. Holds his stone back for one great blow, and rolls on it.",
+  blurb: "Winds up a blow that shakes the floor.",
   knack: "Throw flour or hold to spin, then hit the cloud",
   attack: "Hold, and let go",
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
-    health: 180,
+    health: 200,
     speed: 6.8,
     weight: 2.4,
     poise: 12,

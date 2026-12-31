@@ -1,4 +1,12 @@
-import { type Hero, startBlow, startMove, startPlunge } from "@/src/sim/hero"
+import {
+  goesDown,
+  type Hero,
+  isAsked,
+  startBlow,
+  startMove,
+  startPlunge,
+  tryAttack,
+} from "@/src/sim/hero"
 import type { Stats } from "@/src/sim/stats"
 import { ram } from "@/src/sim/heroes/knacks/bell/charge"
 import type { Moving, Style } from "./style"
@@ -20,7 +28,7 @@ const BLOWS: readonly ((stats: Stats) => Partial<Stats> | null)[] = [
   ({ damage, push, windup, active, recovery, lunge, steadiness }) => ({
     damage: damage * 1.4,
     push: push * 2.6,
-    windup: windup + 7,
+    windup: Math.round(windup * 2.4),
     active: active + 1,
     recovery: Math.round(recovery * 2.7),
     lunge: lunge * 1.7,
@@ -41,8 +49,8 @@ const strikeNext = (now: Moving) => {
 
 const press = (now: Moving) => {
   const { hero } = now
-  if (hero.attackWait === 0 || hero.move !== "free") return
-  if (hero.held.down && !hero.isGrounded) startPlunge(now)
+  if (!isAsked(now) || hero.move !== "free") return
+  if (goesDown(now)) startPlunge(now)
   else strikeNext(now)
 }
 
@@ -59,7 +67,7 @@ const charge = (now: Moving) => {
     startMove(hero, "free")
     // The charge was the first blow.
     if (hero.chain !== 2) hero.chain = 1
-    if (stats.ownAttack === "bellguard") press(now)
+    tryAttack(now)
     return
   }
   if (isBlocked(hero) || hero.moveSteps >= stats.dashSteps) {

@@ -33,7 +33,7 @@ export const createPromise = () => {
       view.clear()
       if (fading === 0) return
       view.alpha = fading
-      const turning = startTurning(run, "attack")
+      const turning = startTurning(run)
       const at = { ...run.hero, x, y }
       const place = (part: number, out: number) => {
         const angle = turning.angle + turning.spin * part * Math.PI * 2

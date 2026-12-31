@@ -16,7 +16,6 @@ import {
   heftOf,
   isAhead,
   isDone,
-  isFreeToHold,
   sink,
   startTurning,
   stoneBoxes,
@@ -172,8 +171,8 @@ const canThrow = (run: Run) => {
 const tryThrow = (state: MillerKnack, run: Run) => {
   const { hero } = run
   state.sinceThrow += 1
-  // While one key keeps the stone turning, the other throws.
-  const key = state.turning?.key === "spell" ? "attackWait" : "spellWait"
+  // While the one key keeps the stone turning, the other throws.
+  const key = state.turning ? "attackWait" : "spellWait"
   if (hero[key] === 0 || state.sinceThrow < THROW_REST) return
   if (!canThrow(run)) return
   hero[key] = 0
@@ -212,9 +211,8 @@ export const windOf = ({ pressed }: MillerKnack): number =>
 /** Counts for how long he holds the key, and then lets the stone turn. */
 const holdKey = (state: MillerKnack, run: Run) => {
   const { hero, stats } = run
-  const key = isFreeToHold(stats) ? "attack" : "spell"
   const isStopped = hero.move === "hurt" || hero.move === "knack"
-  if (!hero.held[key] || isStopped || hero.thrown) {
+  if (!hero.held.spell || isStopped || hero.thrown) {
     state.pressed = 0
     return
   }
@@ -227,7 +225,7 @@ const holdKey = (state: MillerKnack, run: Run) => {
   hero.struck = []
   hero.attackWait = 0
   state.pressed = 0
-  state.turning = startTurning(run, key)
+  state.turning = startTurning(run)
 }
 
 /** The stone hits what it passes, and strikes sparks. */
@@ -253,7 +251,7 @@ const holdOn = (state: MillerKnack, run: Run, turning: Turning) => {
   steer(run, turning)
   jump(run, turning)
   gain(state, run, 1 / GRIND_STEPS)
-  if (!run.hero.held[turning.key]) turning.isLetGo = true
+  if (!run.hero.held.spell) turning.isLetGo = true
 }
 
 /** He lets go, and it takes him along as it flies out ahead of him. */
