@@ -16,7 +16,7 @@ export const endedOf = (known: Known): FolkName[] =>
 /** What it says of the last heir: what that did, or how it ended. */
 export const greetingOf = (folk: Folk, memory: Memory): Line => {
   const { met, did, fate } = memory
-  if (met % 2 === 0) return folk.remembers[did] ?? folk.remembers.left
+  if (met % 2 === 0 && folk.remembers[did]) return folk.remembers[did]
   return fate === "won" ? folk.won : folk.fell
 }
 

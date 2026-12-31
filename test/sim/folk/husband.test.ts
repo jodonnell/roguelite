@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { husband } from "@/src/sim/folk/husband"
+import { createMemory } from "@/src/sim/folk/memory"
 import { hurtHero } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
@@ -71,14 +73,10 @@ describe("Somebody's Husband", () => {
   })
 
   it("writes ahead to every lord, once his tale is over", () => {
-    const { run } = meet("husband")
-    const known = { husband: { ...run.folk.known.husband, chapter: 99 } }
-    const plain = healthOf(newRun({ known: {} }))
-    const memory = { met: 9, deeds: 9, names: [], last: "", did: "", away: 1 }
-    const fate = "fallen" as const
-    const told = newRun({
-      known: { husband: { ...memory, ...known.husband, fate } },
-    })
-    expect(healthOf(told)).toBeLessThan(plain)
+    const memory = createMemory()
+    const plain = newRun({ known: { husband: memory } })
+    const chapter = husband.tale.length
+    const told = newRun({ known: { husband: { ...memory, chapter } } })
+    expect(healthOf(told)).toBeLessThan(healthOf(plain))
   })
 })

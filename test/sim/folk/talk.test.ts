@@ -145,7 +145,7 @@ describe.each(names)("the tale of %s", (name) => {
 const TWO_LINES = 100
 
 it.each(names)("%s never says more than two lines at a time", (name) => {
-  const { tale, remembers, fell, won, small, poked } = folk[name]
+  const { tale, remembers, fell, won, small, poked, supper } = folk[name]
   const text = (line: string | { text: string }) =>
     (typeof line === "string" ? line : line.text)
       .replace("#last", "Barnaby")
@@ -158,6 +158,7 @@ it.each(names)("%s never says more than two lines at a time", (name) => {
     won,
     ...small,
     poked,
+    supper,
   ].map(text)
   // And whatever it says about its business, in some castles.
   for (let seed = 0; seed < 12; seed += 1) {

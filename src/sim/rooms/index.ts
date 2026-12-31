@@ -20,6 +20,7 @@ import { honeyCellar } from "./honeyCellar"
 import { hungryLoft } from "./hungryLoft"
 import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
+import { laidTable } from "./laidTable"
 import { longShelves } from "./longShelves"
 import { lostProperty } from "./lostProperty"
 import { lowGallery } from "./lowGallery"
@@ -71,6 +72,7 @@ export const rooms = {
   hungryLoft,
   inkDrip,
   jarPantry,
+  laidTable,
   longShelves,
   lostProperty,
   lowGallery,

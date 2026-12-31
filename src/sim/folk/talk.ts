@@ -6,6 +6,7 @@ import { useKeepsake } from "./keepsakes"
 import { memoryOf } from "./memory"
 import { fillIn, greetingOf, isEnded } from "./tales"
 import { say } from "./say"
+import { AT_SUPPER, sayAtSupper } from "./supper"
 
 /** A line doesn't take a press before it was seen for so long, nor does a choice. */
 const LINE_SETTLES = 6
@@ -31,6 +32,7 @@ const show = (run: Run, guest: Guest, { lines, choices = [] }: Saying) => {
 
 /** What it has to tell to this heir, before it comes to the point. */
 const tell = (run: Run, guest: Guest, folk: Folk): Line[] => {
+  if (guest.state === AT_SUPPER) return sayAtSupper(run, guest)
   const memory = memoryOf(run, guest.name)
   const greeting = memory.met > 0 ? [greetingOf(folk, memory)] : []
   const chapter = folk.tale[memory.chapter]

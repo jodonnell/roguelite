@@ -10,10 +10,10 @@ import { holdFinds, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
 import {
-  chooseGuest,
+  chooseParty,
   createCompany,
   makeRoomFor,
-  seatGuest,
+  seatGuests,
 } from "./folk/guests"
 import { useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
@@ -67,8 +67,8 @@ export const startRun = ({
   const built = buildCastle(keeper)
   // From numbers of its own, so that the rest is as it would be without anybody.
   const host = { random: keeper.random }
-  const guest = known ? chooseGuest(host, known) : null
-  const castle = makeRoomFor(host, built, guest)
+  const party = known ? chooseParty(host, known) : null
+  const castle = makeRoomFor(host, built, party)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
   const furnitureIn = (room: number): RoomTemplate["furniture"] =>
     rooms[castle.rooms[room].template].furniture
@@ -110,7 +110,7 @@ export const startRun = ({
   }
   placeWeapons(run)
   placeSeller(run)
-  seatGuest(run, guest)
+  seatGuests(run, party)
   useKeepsakes(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])

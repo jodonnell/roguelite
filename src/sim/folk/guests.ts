@@ -1,17 +1,20 @@
 import { addNook, type Castle } from "@/src/sim/castle"
 import { NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper, pick } from "@/src/sim/random"
-import { rooms } from "@/src/sim/rooms"
+import { type RoomName, rooms } from "@/src/sim/rooms"
 import { GUEST_MARK, readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import type { Company, Guest, Known, Spot } from "./folk"
 import { type FolkName, folk, folkOf } from "./index"
+import { AT_SUPPER } from "./supper"
 import { endedOf } from "./tales"
 
 /** One castle in so many has nobody in it to talk to. */
 const ALONE_ODDS = 5
 /** So many tales are told at a time: another one begins when one has ended. */
 const MOST_TALES = 3
+/** One in so many castles has a supper in it, after the first. */
+const SUPPER_ODDS = 7
 /** One in so many times it is somebody whose tale is over. */
 const OLD_ODDS = 5
 
@@ -79,21 +82,42 @@ export const chooseGuest = (keeper: Keeper, known: Known): FolkName | null => {
   return choice.length > 0 ? pick(keeper, choice) : null
 }
 
-/** The castle with a nook for this one, if it fits. */
+/** Those who come together in a castle, and where they do. */
+type Party = Readonly<{ names: readonly FolkName[]; home: RoomName }>
+
+/**
+ * Who is in the next castle. Once all tales are over, all of them sit down to a supper,
+ * and now and then once more.
+ */
+export const chooseParty = (keeper: Keeper, known: Known): Party | null => {
+  const names = Object.keys(folk) as FolkName[]
+  const areAllTold = endedOf(known).length === names.length
+  const isFirst = names.every((name) => !known[name]?.suppers)
+  if (areAllTold && (isFirst || draw(keeper, SUPPER_ODDS) === 0)) {
+    return { names, home: "laidTable" }
+  }
+  const name = chooseGuest(keeper, known)
+  return name ? { names: [name], home: folkOf(name).home } : null
+}
+
+/** The castle with a nook for them, if it fits. */
 export const makeRoomFor = (
   keeper: Keeper,
   castle: Castle,
-  name: FolkName | null,
-): Castle => (name ? addNook(keeper, castle, folkOf(name).home) : castle)
+  party: Party | null,
+): Castle => (party ? addNook(keeper, castle, party.home) : castle)
 
-/** Has somebody live in the last room, if that is a nook. */
-export const seatGuest = (run: Run, name: FolkName | null) => {
+/** Has them live in the last room, if that is a nook. */
+export const seatGuests = (run: Run, party: Party | null) => {
   const room = run.castle.rooms.length - 1
   const template = rooms[run.castle.rooms[room].template]
-  if (!name || template.kind !== "nook") return
-  const seat = readPicture(template).marks.find(
+  if (!party || template.kind !== "nook") return
+  const seats = readPicture(template).marks.filter(
     ({ mark }) => mark === GUEST_MARK,
   )
-  if (!seat) throw new Error(`Nobody can live in ${template.name}`)
-  run.folk.guests.push(createGuest(run, name, { room, x: seat.x, y: seat.y }))
+  party.names.forEach((name, i) => {
+    const guest = createGuest(run, name, { room, ...seats[i] })
+    if (party.names.length > 1) guest.state = AT_SUPPER
+    run.folk.guests.push(guest)
+  })
 }

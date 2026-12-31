@@ -11,6 +11,7 @@ export const createMemory = (): Memory => ({
   chapter: 0,
   deeds: 0,
   names: [],
+  suppers: 0,
   last: "",
   did: "",
   fate: "fallen",

@@ -104,6 +104,8 @@ export type Memory = {
   deeds: number
   /** The first names of those who did, the first of them first. */
   names: string[]
+  /** At how many suppers it was listened to. */
+  suppers: number
   /** The last heir that it talked to, what that did here, and how it ended. */
   last: string
   did: string
