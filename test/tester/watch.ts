@@ -169,6 +169,8 @@ export const watch = (run: Run) => {
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
+      // Some finds leave less health to have.
+      if (event.type === "gained") least = Math.min(least, stats.health)
     }
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")
