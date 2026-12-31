@@ -11,7 +11,7 @@ export const warhorse: HeroKind = {
     ...PLAIN_STATS,
     health: 160,
     // It is a large thing to hit.
-    tender: 1.1,
+    tender: 1.25,
     speed: 7.2,
     weight: 2.4,
     damage: 10,

@@ -11,7 +11,7 @@ export const foxglove: HeroKind = {
     ...PLAIN_STATS,
     health: 70,
     // She is hardly there when it hits.
-    tender: 0.8,
+    tender: 0.72,
     speed: 9,
     weight: 0.8,
     // She comes down slowly, and most of all under her staff, as under a parasol.
