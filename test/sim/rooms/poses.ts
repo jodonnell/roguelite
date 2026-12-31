@@ -1,4 +1,4 @@
-import { type FurnitureName, furniture } from "@/src/sim/furniture"
+import { type FurnitureName, allFurniture } from "@/src/sim/furniture"
 import {
   type FurnitureKind,
   type Ledge,
@@ -46,7 +46,7 @@ export const posesOf = (kinds: readonly FurnitureName[]): Pose[] => {
 
 export const ledgesOf = (run: Run) =>
   run.rooms[run.at].pieces.flatMap((piece) => {
-    const kind: FurnitureKind = furniture[piece.kind]
+    const kind: FurnitureKind = allFurniture()[piece.kind]
     return kind.ledges?.(piece, run) ?? []
   })
 

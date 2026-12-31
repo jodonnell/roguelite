@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -55,7 +55,7 @@ const bringTo = (run: Run, keeper: { random: number }) => {
   const { hero } = run
   if (hero.thrown || hero.move !== "free") return
   const piece = pick(keeper, pieces)
-  const kind: FurnitureKind = furniture[piece.kind]
+  const kind: FurnitureKind = allFurniture()[piece.kind]
   const boxes = [...(kind.boxes?.(piece, run) ?? [])]
   const ledges = [...(kind.ledges?.(piece, run) ?? [])]
   const way = draw(keeper, 2) === 0 ? 1 : -1
@@ -95,7 +95,7 @@ const isAtPiece = (run: Run) => {
     bottom,
   }
   return run.rooms[run.at].pieces.some((piece) => {
-    const kind: FurnitureKind = furniture[piece.kind]
+    const kind: FurnitureKind = allFurniture()[piece.kind]
     return (kind.boxes?.(piece, run) ?? []).some((box) => overlaps(reach, box))
   })
 }

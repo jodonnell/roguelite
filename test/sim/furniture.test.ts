@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Box } from "@/src/sim/body"
 import { overlaps } from "@/src/sim/body"
-import { type FurnitureName, furniture } from "@/src/sim/furniture"
+import { allFurniture, type FurnitureName } from "@/src/sim/furniture"
 import type { FurnitureKind } from "@/src/sim/furniture/piece"
 import { askedOf, strikeFurniture } from "@/src/sim/stepFurniture"
 import { CELL } from "@/src/sim/grid"
@@ -68,7 +68,7 @@ describe("furniture", () => {
   })
 })
 
-const kinds = Object.entries(furniture) as [FurnitureName, FurnitureKind][]
+const kinds = Object.entries(allFurniture()) as [FurnitureName, FurnitureKind][]
 const struckKinds = kinds.filter(([, { struck }]) => struck)
 const inRoom = (kind: FurnitureName) => roomWith(kind, { 1: "@", 14: "1" }, 17)
 const knocks = ({ events }: Run) =>
@@ -88,7 +88,7 @@ describe("a piece that can be struck", () => {
     const run = inRoom(kind)
     // A bubble has to come up first.
     playUntil(run, () => askedOf(pieceOf(run), run).length > 0)
-    const boxes = furniture[kind] as FurnitureKind
+    const boxes = allFurniture()[kind] as FurnitureKind
     for (const part of askedOf(pieceOf(run), run)) {
       const isMet = boxes
         .boxes?.(pieceOf(run), run)

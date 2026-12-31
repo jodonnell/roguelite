@@ -64,7 +64,7 @@ const ownBox = ({ stats, spell }: Run) => ({
   left: 0,
   right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
   top: 0,
-  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 88,
+  bottom: spell ? SIGN_Y + SIGN_REACH : TOP + 110,
 })
 
 /** Red at the edges of the picture, and nothing in its middle. */
@@ -109,7 +109,8 @@ const createLordBar = (look: typeof BOSS, x: number) => {
 }
 
 /** What has to be known in a fight, around the edge of the picture. */
-export const createHud = (hands: Hands): Hud => {
+/** `gauge` shows how it stands with the knack of the hero. */
+export const createHud = (hands: Hands, gauge: Container): Hud => {
   const danger = createDanger()
   const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
   bar.view.position.set(LEFT, TOP)
@@ -157,7 +158,7 @@ export const createHud = (hands: Hands): Hud => {
     alpha: 0,
   })
 
-  own.addChild(bar.view, amount, coin, gold, firefly, egg, sign.view)
+  own.addChild(bar.view, amount, coin, gold, firefly, egg, gauge, sign.view)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
