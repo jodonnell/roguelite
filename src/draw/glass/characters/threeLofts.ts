@@ -221,7 +221,7 @@ export const threeLofts: Character = {
     gable(cut)
     windowsBelow(cut)
     stand(cut)
-    loft(cut, 1, 7, 26)
+    loft(cut, 1, 8, 25)
     loft(cut, 25, 31, 28)
     chest(cut)
     for (const [x, high] of [
@@ -230,12 +230,12 @@ export const threeLofts: Character = {
     ]) {
       beam(cut, [x, 11, x, high], 0.5, { ...WOOD, light: 0.44 })
     }
-    straws(cut, 1.2, 6.8, 26)
+    straws(cut, 1.2, 7.8, 25)
     straws(cut, 21, 26, 11)
   }),
   front: waking((cut) => {
     // The heap at the wall is hay, as deep as one likes.
-    cut(cells([1, 29.27, 3.95, 29.27, 8.68, 34, 1, 34]), {
+    cut(cells([1, 28.27, 2.95, 28.27, 8.68, 34, 1, 34]), {
       colors: HAY,
       light: 0.46,
       unlit: 0.62,

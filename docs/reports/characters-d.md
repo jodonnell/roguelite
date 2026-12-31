@@ -58,13 +58,10 @@ puts its lights on when it hears the one for supper.
 
 ## What is weak
 
-- **The Top Bunk needs its wheel.** From below, the lofts are only reached over the beds. That is the idea of it, but the bot can't
-  do it, and leaves the two foes up there. `npm run balance` will count that room as given up.
+- **The bot still stops now and then in the Weather House:** in 2 of 10 tries, after the fight was won. I didn't find out why.
 - **The bot plays with nothing.** That the great things pay in a fight I know from their numbers and tests, not from play.
 - Three of the nine are blue: towers, wheel and weather house. The castle may put two of them next to each other.
 - The gloves are the only great thing without a use in a fight, as their room has none.
-- In large rooms a faint line can be seen where two screens meet. All large rooms have it. It comes from how they are painted, screen by
-  screen, and I left it alone.
 
 ## For the user to judge
 
@@ -97,15 +94,19 @@ All of them push an event, and have the plain knock until then. The words are th
 - Gold comes only the first time from anything that can be struck again.
 - The saw is no way over the wall, as the plan had it: one goes under it. The toad's chest is reached over his tongue. The left
   tower has no door at its foot.
+- With `main` came two foes that suit these rooms: an eavesdropper hangs in the left tower, and a dandelord waits at the toad's.
+- In the Top Bunk the left loft is a cell higher and wider, so that the first bed is an easy jump. Both foes of the air start
+  over the lower half, where the wheel can be used against them.
 - The computer that ran this was set up for a branch of another name. I pushed only to `claude/characters-d`, as I was told.
 
 ## What I changed outside of these rooms
 
 - `src/sim/stepFurniture.ts` and `body.ts`: what one rides on never takes the hero into stone.
-- `test/tester/watch.ts`: a find may leave the hero less health, and that is no fault.
+- `test/bot/bot.ts`: the bot didn't know, when it thought a jump through, that furniture holds it. So it didn't dare to go on the beds
+  of the Top Bunk, and stood still in the porch. Now it does. That changes what `npm run balance` finds in all rooms with furniture.
 - Two tests rested on which rooms the first castles have: `color.test.ts` now leaves out rooms with a trap, and the one of locked rooms
   (`knacks/siege.test.ts`) knows that one gets to a slope and to a door.
-- Three tests of furniture (`offers`, `popUp`, `doorstop`) relied on which castle seed 1 builds, and now set up their own.
+- Two tests of furniture (`offers`, `doorstop`) relied on which castle seed 1 builds, and now set up their own.
 - `src/draw/glass/castle.ts` shows new pieces as it did the others. `piece.ts` and `boards.ts` had small changes to share.
 - `dimmed` in `src/draw/furniture/dimmed.ts` darkens a great thing during a fight. Only mine use it, but others could.
 - `poses.ts` of the tests of rooms has a line for the fuse.
