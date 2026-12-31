@@ -160,6 +160,23 @@ describe("a third foe", () => {
 })
 
 describe("Air Mail", () => {
+  it("doesn't pull the pot into a wall at which it was left behind", () => {
+    const { run, hero, lead, mate } = meet("airMail")
+    hero.safeSteps = 1e6
+    playUntil(run, () => mate.bond?.beat === 0 && lead.bond?.beat === 1)
+    const column = 10
+    const row = 5
+    // Stone under the book, with its edge right beside the pot.
+    run.rooms[run.at].grid[row].fill("solid", 1, column)
+    const edge = column * CELL + mate.width / 2
+    Object.assign(mate, { x: edge, y: (row + 0.5) * CELL, vx: 0, vy: 0 })
+    const y = mate.y - mate.height
+    Object.assign(lead, { x: edge - 0.95 * CELL, y, vx: -6, vy: 0 })
+    hero.x = 3 * CELL
+    play(run, {}, 1)
+    expect(mate.x).toBe(edge)
+  })
+
   it("brings the pot down where the book hangs still", () => {
     const { run, hero, mate } = untilStrike("airMail")
     const { x } = mate
