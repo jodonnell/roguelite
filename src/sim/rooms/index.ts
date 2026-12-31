@@ -35,6 +35,14 @@ import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
+import { starRoof } from "./starRoof"
+import { carpBank } from "./carpBank"
+import { backOfPictures } from "./backOfPictures"
+import { quiltHills } from "./quiltHills"
+import { leaveOne } from "./leaveOne"
+import { thirteenth } from "./thirteenth"
+import { smallHouse } from "./smallHouse"
+import { otherSide } from "./otherSide"
 import { stillKitchen } from "./stillKitchen"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { theHem } from "./theHem"
@@ -47,6 +55,7 @@ import { tooManyDoors } from "./tooManyDoors"
 import { twinTowers } from "./twinTowers"
 import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
+import { weighHouse } from "./weighHouse"
 import { wickWalk } from "./wickWalk"
 import { cloakroom } from "./cloakroom"
 import { longWelcome } from "./longWelcome"
@@ -64,6 +73,12 @@ import { lateBreakfast } from "./lateBreakfast"
 import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
+import { contraryRoom } from "./contraryRoom"
+import { cuckooStair } from "./cuckooStair"
+import { dormitory } from "./dormitory"
+import { moveAlong } from "./moveAlong"
+import { nurseryLine } from "./nurseryLine"
+import { mendingRoom } from "./mendingRoom"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -109,12 +124,26 @@ export const rooms = {
   fittingRoom,
   porch,
   quarterPast,
+  contraryRoom,
+  cuckooStair,
+  dormitory,
+  moveAlong,
+  nurseryLine,
+  mendingRoom,
   redPen,
   ribbonShelves,
   scullery,
   soupWell,
   spikeWell,
   splitPantry,
+  starRoof,
+  carpBank,
+  backOfPictures,
+  quiltHills,
+  leaveOne,
+  thirteenth,
+  smallHouse,
+  otherSide,
   stillKitchen,
   sunkenKitchen,
   theHem,
@@ -134,6 +163,7 @@ export const rooms = {
   bandRoom,
   spareRoom,
   guardRoom,
+  weighHouse,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

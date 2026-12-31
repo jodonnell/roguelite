@@ -2,6 +2,7 @@ import type { Body } from "./body"
 import { colorRoom } from "./color"
 import { leaveSpells } from "./conjure"
 import { CELL, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
+import { wayTo } from "./hidden/hidden"
 import { tellKnack } from "./knack"
 import { rooms } from "./rooms"
 import {
@@ -57,15 +58,37 @@ const placeAt = (run: Run, { side, screen, box: door }: Door) => {
   hero.wasY = hero.y
 }
 
-/** Takes the hero into a room, by the door with this number in its plan. */
-export const enterRoom = (run: Run, room: number, by: number) => {
-  const door = planAt(run, room).doors[by]
-  if (!door) throw new Error(`Room ${room} has no door ${by}`)
+/** Somewhere in a room: the middle of the feet of whoever stands there. */
+export type Place = Readonly<{ x: number; y: number }>
+/** The number of the door by which one comes back out of a hidden room: there is none. */
+export const NO_WAY_BACK = -1
+
+/** Puts the hero down in the middle of a room. */
+const putAt = ({ hero }: Run, { x, y }: Place) =>
+  Object.assign(hero, {
+    x,
+    y,
+    wasX: x,
+    wasY: y,
+    vx: 0,
+    vy: 0,
+    isGrounded: false,
+    isJumping: false,
+  })
+
+/**
+ * Takes the hero into a room, by the door with this number in its plan, or from out of
+ * nowhere to a place in it.
+ */
+export const enterRoom = (run: Run, room: number, by: number | Place) => {
+  const isDoor = typeof by === "number"
+  const door = isDoor ? planAt(run, room).doors[by] : null
+  if (isDoor && !door) throw new Error(`Room ${room} has no door ${by}`)
   const left = run.rooms[run.at]
   left.foes = sendHome(left.foes)
   callBack(left)
   run.at = room
-  run.enteredBy = by
+  run.enteredBy = isDoor ? by : null
   const { foes } = run.rooms[room]
   if (foes.some(({ kind }) => kindOf(kind).isBoss)) {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
@@ -78,7 +101,8 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   run.rooms[room].isVisited = true
   // One without foes takes color as soon as somebody comes.
   colorRoom(run.rooms[room])
-  placeAt(run, door)
+  if (door) placeAt(run, door)
+  else if (!isDoor) putAt(run, by)
   run.hero.moths = run.stats.moths
   run.hero.hasStood = false
   run.hero.hasCast = false
@@ -111,5 +135,9 @@ export const goThroughDoors = (run: Run) => {
   // The doors of a room are its exits, in the same order.
   const passed = doorPassed(run.rooms[run.at].doors, run.hero)
   const exit = run.castle.rooms[run.at].exits[passed]
-  if (exit) enterRoom(run, exit.to, exit.by)
+  if (!exit) return
+  // Out of a hidden room, one comes back to where one went in.
+  const way = exit.by === NO_WAY_BACK ? wayTo(run, run.at) : null
+  const back = run.rooms[exit.to].pieces.find(({ id }) => id === way?.piece)
+  enterRoom(run, exit.to, back ? { x: back.x, y: back.y } : exit.by)
 }

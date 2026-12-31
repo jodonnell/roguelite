@@ -56,7 +56,13 @@ export type Note =
   | { type: "screenRefused" }
 
 type Page = "options" | "bindings"
-export type TitleChoice = "begin" | "daily" | "chronicle" | "options" | "quit"
+export type TitleChoice =
+  "begin" | "smallDoor" | "daily" | "chronicle" | "options" | "quit"
+/** The choices of the title that lead to a page of the game. */
+export type TitlePage = Extract<
+  TitleChoice,
+  "smallDoor" | "daily" | "chronicle"
+>
 /** In a run it is asked first. A browser may refuse to close the game. */
 type Quitting = "asked" | "refused"
 
@@ -103,7 +109,7 @@ type MenuOptions = Readonly<{
   /** Lets it be felt how strong the rumble is. */
   showRumble: () => void
   /** Turns to a page of the game that the title leads to. */
-  open?: (page: "daily" | "chronicle") => void
+  open?: (page: TitlePage) => void
 }>
 
 const WAYS = ["left", "right", "up", "down"] as const
@@ -302,8 +308,10 @@ export const createMenu = ({
       quitting = null
     }
     const down = Number(isPressed("down")) - Number(isPressed("up"))
-    if (screen.name === "title" && down) {
-      title = next(screen.choices, title, down)
+    const right = Number(isPressed("right")) - Number(isPressed("left"))
+    // They stand side by side, but up and down lead on too.
+    if (screen.name === "title" && (right || down)) {
+      title = next(screen.choices, title, right || down)
       touch()
     }
     const isConfirmed = isPressed("confirm", "jump", "attack")
@@ -325,7 +333,7 @@ export const createMenu = ({
     if (
       isTitle &&
       isConfirmed &&
-      (title === "daily" || title === "chronicle")
+      (title === "smallDoor" || title === "daily" || title === "chronicle")
     ) {
       open?.(title)
       return NO_BUTTONS
@@ -399,7 +407,7 @@ export const createMenu = ({
       if (screen.name === "title") {
         // They choose there, and nothing begins while the options are chosen.
         const chosen: readonly (keyof Buttons)[] =
-          title === "begin" ? ["up", "down"] : names.filter(isOfGame)
+          title === "begin" ? WAYS : names.filter(isOfGame)
         for (const name of chosen) forGame[name] = false
       }
       return { ...forGame, back: false, clear: false }

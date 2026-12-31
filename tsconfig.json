@@ -18,5 +18,5 @@
     },
     "types": ["vite/client", "vitest/globals", "node"]
   },
-  "include": ["src", "test", "e2e", "scripts/sheets", "scripts/sounds", "main.ts", "vite.config.ts", "playwright.config.ts"]
+  "include": ["src", "test", "e2e", "scripts/sheets", "scripts/film", "scripts/sounds", "main.ts", "vite.config.ts", "playwright.config.ts"]
 }

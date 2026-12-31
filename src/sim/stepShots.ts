@@ -162,6 +162,7 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
   return !flyOn(run, shot)
 }
 const hitHero = (run: Run, shot: Shot): boolean =>
+  !shot.isDown &&
   overlaps(boxOf(run.hero), boxOf(shot)) &&
   hurtHero(run, shot.damage, shot.wasX, { shot })
 

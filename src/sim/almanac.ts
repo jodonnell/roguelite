@@ -98,6 +98,7 @@ const PAGES: readonly Page[] = [
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
+    room: ["weighHouse"],
     upgrade: ["atticKey"],
   },
   {
@@ -125,6 +126,7 @@ const WITH_ROOM: Readonly<Partial<Record<FoeName, RoomName>>> = {
   huffkin: "organLoft",
   treble: "organLoft",
   eiderdowager: "dryingLoft",
+  hundredwight: "weighHouse",
 }
 
 /** What has no place of its own is spread over the pages from this one on. */

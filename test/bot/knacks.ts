@@ -1,3 +1,4 @@
+import { himIn } from "@/src/sim/foes/hundredwightHeft"
 import type { KnackState } from "@/src/sim/heroes/knacks"
 import { MOST_ON_BOAT } from "@/src/sim/heroes/knacks/angler"
 import { isHeavy } from "@/src/sim/heroes/knacks/yarn/heavy"
@@ -58,4 +59,21 @@ export const wantsKnack = (run: Run): boolean => {
   const want = wants[knack.of] as
     ((state: KnackState, now: Run) => boolean) | undefined
   return want?.(knack, run) ?? false
+}
+
+/** So far off he has to be, and all that he throws. */
+const FISHES_FROM = 420
+/** Two things on the boat are two blows that hurt nobody. */
+const ENOUGH = 2
+
+/** Whether the angler has time to fish, while the Hundredwight is busy elsewhere. */
+export const fishesNow = (run: Run): boolean => {
+  const { hero, shots } = run
+  const him = himIn(run)
+  if (!him || hero.knack?.of !== "angler") return false
+  if (!hero.isGrounded || hero.move === "hurt") return false
+  if (hero.knack.boat.length >= ENOUGH) return false
+  const isFar = ({ x }: { x: number }) => Math.abs(x - hero.x) > FISHES_FROM
+  const isBusy = him.mood === "idle" || him.mood === "rest"
+  return isBusy && isFar(him) && shots.every(isFar)
 }

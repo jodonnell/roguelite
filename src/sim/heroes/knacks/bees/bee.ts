@@ -47,7 +47,7 @@ export type BeekeeperKnack = {
 export type Place = Readonly<{ x: number; y: number }>
 
 const BEE_SIZE = 26
-/** From farther away than this they don't hear their keeper, and lose their way. */
+/** From farther to the side than this they don't hear their keeper, and lose their way. */
 export const HEARS = 360
 /** They look about for so long, and then come home. */
 const LOST_STEPS = 6
@@ -101,8 +101,7 @@ export const smear = ({ honey }: BeekeeperKnack, run: Run, foe: Foe) => {
 
 /** Whether it has lost its keeper by now, and turns back. */
 export const isLost = (bee: Bee, { hero }: Run): boolean => {
-  const from = middleOf(hero)
-  const isFar = Math.hypot(bee.x - from.x, bee.y - from.y) > HEARS
+  const isFar = Math.abs(bee.x - hero.x) > HEARS
   bee.astray = isFar ? bee.astray + 1 : 0
   return bee.astray > LOST_STEPS
 }

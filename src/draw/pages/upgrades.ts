@@ -1,10 +1,9 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import { GO_PLACE, placeOfFeather, TAIL } from "@/src/session/feathers"
+import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, isOpen, type Legacy } from "@/src/sim/legacy"
-import { hasGate } from "@/src/sim/gate"
-import { hasWardrobe } from "@/src/sim/gear/wardrobe"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Upgrade } from "@/src/sim/upgrades/upgrade"
 import type { Light } from "@/src/draw/glass/filter"
@@ -13,6 +12,7 @@ import { INK } from "@/src/draw/look"
 import { createSpring } from "@/src/draw/spring"
 import { emblemOf } from "@/src/draw/upgrades"
 import { type Atlas, SHADE } from "./atlas"
+import { createHenDoors, tellDoor } from "./henDoors"
 import { createHints } from "./keys"
 import { hintOf } from "./needs"
 import { oddnessOf } from "./oddness"
@@ -150,9 +150,16 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   buyHint.view.hitArea = new Rectangle(-130, -36, 260, 72)
   buyHint.view.cursor = "pointer"
   buyHint.view.on("pointertap", () => hands.press("confirm"))
-  const hints = createHints(700, 1006, 25, (deed) => {
-    if (deed === "straight") hands.press("spell")
-  })
+  const hints = createHints(700, 1006, 25)
+  const henDoors = createHenDoors(
+    (door) => {
+      pointed = door && { choice: door, seconds: 0 }
+    },
+    (door) => {
+      hands.choose(door)
+      hands.press("confirm")
+    },
+  )
   const content = new Container({
     children: [
       ...[...veils.values()].map(({ view }) => view),
@@ -166,6 +173,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       buyHint.view,
       hints.view,
       purse.view,
+      henDoors.view,
       shards.view,
     ],
   })
@@ -300,7 +308,8 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     const { legacy } = game
     if (!screen) return
     const { heir } = screen
-    const cost = choice === "go" ? null : costOf(legacy, choice)
+    const cost =
+      choice === "go" || isHenDoor(choice) ? null : costOf(legacy, choice)
     const canPay = cost !== null && cost <= legacy.gold
     const key = JSON.stringify([
       heir,
@@ -321,6 +330,10 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     shown = { key, portrait: null }
     const { x, width } = PANEL
     const bare = { isBare: true }
+    if (isHenDoor(choice)) {
+      tellDoor(panel, legacy, choice, PANEL)
+      return
+    }
     if (choice === "go") {
       const portrait = createPortrait(heir.hero, {
         width: 330,
@@ -457,7 +470,7 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
   }
 
   const lightsNow = (): Light[] => {
-    const lights: Light[] = []
+    const lights = henDoors.lights(time)
     if (flare) {
       const left = 1 - flare.age / FLARE_SECONDS
       lights.push({
@@ -522,10 +535,10 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       }
       if (screen.refusals > refusals) {
         refusals = screen.refusals
-        const veil = chosen === "go" ? undefined : veils.get(chosen)
+        const veil = veils.get(chosen as UpgradeName)
         if (veil?.view.visible) veil.kick()
         else purse.shake()
-        if (chosen !== "go") tags.get(chosen)?.kick()
+        tags.get(chosen as UpgradeName)?.kick()
       }
       const isGoing = chosen === "go"
       surface.glow()?.turn("door", isGoing ? 1 : 0.35, {
@@ -534,7 +547,14 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
         flash: isGoing ? 0.3 : 0,
       })
 
-      const target = isGoing ? GO_PLACE : placeOf(chosen)
+      // The way in and the doors have no eye that a ring could go around.
+      const isAtDoor = isGoing || isHenDoor(chosen)
+      const target = isGoing
+        ? GO_PLACE
+        : isAtDoor
+          ? DOOR_PLACES[chosen]
+          : placeOf(chosen)
+      henDoors.draw(legacy, chosen, time, surface.glow())
       for (let steps = stepsIn(seconds); steps > 0; steps -= 1) {
         springs[0].step(target.x)
         springs[1].step(target.y)
@@ -543,8 +563,8 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       }
       const [x, y] = springs.map((spring) => spring.now())
       ring.position.set(x, y)
-      const far = Math.hypot(x - GO_PLACE.x, y - GO_PLACE.y)
-      ring.alpha = isGoing ? Math.min(1, far / 400) * 0.6 : 1
+      const far = Math.hypot(x - target.x, y - target.y)
+      ring.alpha = isAtDoor ? Math.min(1, far / 400) * 0.6 : 1
       ring.scale.set(1 + 0.03 * Math.sin(time * 5))
       shards.draw(0)
       if (flare) {
@@ -565,28 +585,18 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       shown?.portrait?.fit()
       const [first] = heir.name.split(" ")
       setsOut.text = isGoing ? "" : `${first} is waiting`
-      // Once there is something to wear, that comes first.
-      const isDressing = hasWardrobe(legacy.gear)
-      doorName.text = isDressing ? "To the wardrobe" : "Up to the belfry"
-      const goes = isDressing ? "gets dressed" : "sets out"
       goHint.draw(
-        isGoing ? [["confirm", `${first} ${goes}`]] : [],
+        isGoing ? [["confirm", `${first} sets out`]] : [],
         hands.device(),
       )
       doorName.style.fill = isGoing ? "#fffbe8" : CREAM
 
-      const cost = isGoing ? null : costOf(legacy, chosen)
+      const cost = isAtDoor ? null : costOf(legacy, chosen)
       const canPay = cost !== null && cost <= legacy.gold
-      buyHint.view.eventMode = canPay ? "static" : "none"
-      buyHint.draw(canPay ? [["confirm", "Buy"]] : [], hands.device())
-      const isOnTheWay = isDressing || hasGate(legacy)
-      hints.draw(
-        [
-          ["look", "Look around"],
-          ...(isOnTheWay ? ([["straight", "Straight in"]] as const) : []),
-        ],
-        hands.device(),
-      )
+      const does = canPay ? "Buy" : isHenDoor(chosen) ? "Go in" : null
+      buyHint.view.eventMode = does ? "static" : "none"
+      buyHint.draw(does ? [["confirm", does]] : [], hands.device())
+      hints.draw([["look", "Look around"]], hands.device())
       content.alpha = part
       surface.draw(seconds, part, lightsNow())
     },

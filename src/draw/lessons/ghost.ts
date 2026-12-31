@@ -121,8 +121,9 @@ export const createGhost = (lesson: Lesson) => {
     ],
   })
   const high = lesson.picture.trim().split("\n").length * CELL
-  view.scale.set(SMALL)
-  view.position.set(-NARROW / 2, (CELL - high) * SMALL - OVER_SILL)
+  const { size = SMALL } = lesson
+  view.scale.set(size)
+  view.position.set(-NARROW / 2, (CELL - high) * size - OVER_SILL)
   const beats = lesson.beats.flatMap(([steps, ...keys]) => {
     const input: Input = { ...NO_INPUT }
     const held = Object.assign(

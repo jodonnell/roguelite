@@ -28,7 +28,7 @@ const floor = [goldLip(0, WHOLE * CELL, (HIGH - 1) * CELL)]
 /** All that is drawn of it, by the same means as in the game. */
 const createActors = () => {
   const flashes = createFlashes(QUIET)
-  const effects = createEffects(QUIET, flashes)
+  const effects = createEffects(QUIET, flashes, () => null)
   const hero = createHeroView(effects.sparks)
   const foes = createFoesView(flashes)
   const shots = createShotsView()
