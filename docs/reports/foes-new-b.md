@@ -68,6 +68,8 @@ one sees that he is bald. In filming them I found that the boot hurt whoever had
 - `events.ts`: `antic`, for what a foe does beside its moods. `trinkets/index.ts`: what the magpie finds on them.
 - `siege.test.ts` asks whether a kind flies instead of naming two. `test/bot/measure.ts` knows who threw what.
 - The first merge of `main` left out `src/draw/shots/attic.ts`, and the commit after it adds that. That merge doesn't pass alone.
+- `champions/page.ts`: `main` failed at GitHub now and then, in `copies.test.ts`, and my branch in `court.test.ts` too. A test that read
+  `champions/leaflet.ts` first left the leaflet out of the list of champions. `createPage` now has a file of its own.
 - Once, half-way through, `soak1.test.ts` found "gold out of sight" (seed 7, step 6554). It was gone after the next change, so a
   coin can probably still get lost somewhere. That is for the tester.
 
