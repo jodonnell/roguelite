@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { almanacFor } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { atHand } from "@/src/sim/atHand"
 import { CELL, cellAt, isStoneAt } from "@/src/sim/grid"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import {
-  homeNear,
   RIDE_STEPS,
   RINGS,
   ringsOf,
@@ -128,7 +128,7 @@ describe("the way home", () => {
   it("is taken with the key that takes things up, by whoever stays in it", () => {
     const run = beforeOne()
     run.gold = 77
-    expect(homeNear(run)).toBeDefined()
+    expect(atHand(run).basket).toBeDefined()
     getIn(run)
     expect(isRiding(run)).toBe(true)
     const events = play(run, {}, RIDE_STEPS - 5)
@@ -155,6 +155,22 @@ describe("the way home", () => {
       expect(ringsOf(run)).toBe(heard)
     }
     expect(heard).toBe(RINGS)
+  })
+
+  it("leaves the key to whatever is nearer, and has it back a step further on", () => {
+    const run = beforeOne()
+    const { x, y } = run.hero
+    run.rooms[run.at].stands = [{ weapon: "weathercock", x, y }]
+    getIn(run)
+    expect(isRiding(run)).toBe(false)
+    expect(run.weapon).toBe("weathercock")
+    const other = beforeOne()
+    const way = wayHomeIn(other)
+    other.hero.x = way?.x ?? 0
+    other.rooms[other.at].stands = [{ weapon: "weathercock", x: x + 20, y }]
+    expect(atHand(other).stand).toBeUndefined()
+    getIn(other)
+    expect(isRiding(other)).toBe(true)
   })
 
   it("isn't taken from afar, nor in the air, nor without the key", () => {
@@ -237,6 +253,6 @@ describe("the way home", () => {
     const run = beforeOne()
     const [{ room }] = waysHomeOf(run)
     comeInto(run, run.castle.rooms[room].exits[0].to)
-    expect(homeNear(run)).toBeUndefined()
+    expect(atHand(run).basket).toBeUndefined()
   })
 })

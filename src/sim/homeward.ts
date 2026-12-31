@@ -1,5 +1,6 @@
 import type { Piece } from "./furniture/piece"
 import { tell } from "./furniture/piece"
+import { atHand } from "./atHand"
 import { ceilingAbove } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import { pick } from "./random"
@@ -37,7 +38,7 @@ export const RINGS = 4
 const FIRST_RING = 24
 const RINGS_APART = 56
 /** How near to its middle one gets in. */
-const WITHIN = 84
+export const BASKET_WITHIN = 84
 /** How soon one is in the middle of it. */
 const SETTLES = 0.25
 /** How it goes up, once it does: slowly at first. */
@@ -108,16 +109,6 @@ export const wayHomeIn = (run: Run): Piece | undefined => {
   return way && pieceIn(run, way.room, way.piece)
 }
 
-/** The basket that the hero could get into now. */
-export const homeNear = (run: Run): Piece | undefined => {
-  const { hero } = run
-  if (!hero.isGrounded || run.ending || run.homeward.ride) return undefined
-  const basket = wayHomeIn(run)
-  const isNear =
-    basket && basket.y === hero.y && Math.abs(basket.x - hero.x) < WITHIN
-  return isNear ? basket : undefined
-}
-
 /** How many of the rings were heard, while somebody waits for the last. */
 export const ringsOf = ({ homeward: { ride } }: Run): number =>
   ride
@@ -154,8 +145,14 @@ export const heldInBasket = (run: Run, input: Input): Input => {
 
 const getIn = (run: Run, input: Input) => {
   const { hero } = run
-  if (hero.takeWait === 0 || hero.move !== "free" || hero.thrown) return
-  const basket = homeNear(run)
+  if (
+    hero.takeWait === 0 ||
+    run.finds.offer ||
+    hero.move !== "free" ||
+    hero.thrown
+  )
+    return
+  const { basket } = atHand(run)
   if (!basket) return
   hero.takeWait = 0
   run.homeward.ride = { piece: basket.id, steps: 0, held: input }

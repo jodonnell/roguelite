@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
+import { atHand } from "@/src/sim/atHand"
 import type { Legacy } from "@/src/sim/legacy"
-import { homeNear, RINGS, ringsOf, wayHomeIn } from "@/src/sim/homeward"
+import { RINGS, ringsOf, wayHomeIn } from "@/src/sim/homeward"
 import type { Run } from "@/src/sim/state"
 import { INK } from "./look"
 import { createHints } from "./pages/keys"
@@ -52,7 +53,7 @@ export const createHomewardWords = (hands: Hands) => {
       isNew = !family.some(({ cameHome }) => cameHome)
     },
     step(run: Run) {
-      const near = homeNear(run)
+      const near = atHand(run).basket
       const { ride } = run.homeward
       const on = ride && wayHomeIn(run)
       rings.visible = !!on
