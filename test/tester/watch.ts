@@ -144,6 +144,8 @@ export const watch = (run: Run) => {
   const allWeapons = weaponsOf(run)
   const allSpells = spellsOf(run)
   let peaceFor = 0
+  /** Loot that was in a wall a step ago. */
+  const stuck = new Set<object>()
   let swungFor = 0
   /** Where the hero was before this step: it may leave just as a foe falls. */
   let room = run.at
@@ -289,7 +291,10 @@ export const watch = (run: Run) => {
     for (const one of loot) {
       if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
         tell(`${one.look} outside`)
-      if (!one.isTaken && isInWall(one, grid)) tell(`${one.look} in a wall`)
+      // A gate that shuts on a coin pushes it out again.
+      const isStuck = !one.isTaken && isInWall(one, grid)
+      if (isStuck && stuck.has(one)) tell(`${one.look} in a wall`)
+      if (isStuck) stuck.add(one)
     }
     for (const shot of shots) {
       if (shot.age > LONGEST_SHOT) tell(`${shot.look} never ends`)
