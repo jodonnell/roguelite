@@ -45,4 +45,12 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     far: [25, 15],
   },
   lens: { kind: "lens", column: 6, row: FLOOR - 9, columns: 20, rows: 9 },
+  tolledfloor: {
+    kind: "tolledfloor",
+    column: 7,
+    row: FLOOR - 4,
+    columns: 18,
+    rows: 4,
+    far: [16, 7],
+  },
 }
