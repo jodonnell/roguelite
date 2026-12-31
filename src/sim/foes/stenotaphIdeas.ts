@@ -92,7 +92,7 @@ const sayAll = (book: Book): Book => {
 const RESTS = 16
 
 const stop: Attack = {
-  windupSteps: 62,
+  windupSteps: 52,
   restSteps: RESTS,
   aim(foe, { hero }, stepsLeft) {
     if (stepsLeft < PEN_RESTS) return
