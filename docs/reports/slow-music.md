@@ -59,6 +59,7 @@ The faintest on `main` is the trap with the tomes. `claude/sounds-2` has a bette
 
 ## What is weak
 
+- The title begins with the violin and not with the chords before it, as they are too soft for a short look at it. They come later.
 - Most runs are shorter than a piece. It is told on from heir to heir, but nobody hears "closer" from start to end in one go.
 - If the boss falls within ten seconds of its last crack, the crest is cut off.
 - The silence of a minute may come at a dull moment. `MINUTE` in `music/index.ts` says how long it is, and the lines around it when.
@@ -70,7 +71,15 @@ The faintest on `main` is the trap with the tomes. `claude/sounds-2` has a bette
 - **This branch once began on `claude/sound-2`,** and its history still has those commits, although nothing of them is left in the
   files. A plain merge would make Git think that `claude/sound-2` is merged as well. `git merge --squash` avoids that, and also
   keeps the older clips out of the history of `main`.
-- **`claude/sounds-2`** also changes `sound.ts` and `output.ts`, a few lines apart from mine.
+- **`claude/sounds-2`** clashes with this in one place, in `sound.ts`, where a cue has been played. Both are wanted:
+
+  ```ts
+  band?.hear(cue)
+  if (cue.type === "heroHurt") makeWay(output, context.currentTime)
+  ```
+
+- `test/tester/gates.test.ts`, which came with `main`, failed twice at GitHub on this branch, as it takes 5.1 seconds where 5 are
+  allowed. I left it as it is.
 
 ## What should change in AGENTS.md
 
