@@ -44,11 +44,18 @@ export const stalk: Glass = [
 export const bell: Glass = [
   {
     points: [
-      -5, -2, 5, -2, 10, 12, 16, 27, 7, 25, 0, 31, -7, 25, -16, 27, -10, 12,
+      -6, -2, 6, -2, 12, 8, 13, 22, 19, 31, 9, 30, 0, 34, -9, 30, -19, 31, -13,
+      22, -12, 8,
     ],
-    colors: [PETAL[1], PETAL[2]],
-    cut: (_, y) => (y < 14 ? 0 : 1),
+    colors: [PETAL[0], PETAL[2]],
+    light: 1.1,
+    cut: (_, y) => (y < 20 ? 0 : 1),
     outer: 4,
+  },
+  {
+    points: limb([-8, 0, 0, -5, 8, 0], [4, 5, 4]),
+    colors: [LEAF[0]],
+    outer: 3,
   },
 ]
 
@@ -134,21 +141,17 @@ export const seed: Glass = [
   disc(0, 0, 10, 10, "#ffe08a", { light: 1.5, outer: 4 }),
 ]
 
-/** One firefly, seen from the side: it flies to the right. */
+/** One firefly, seen from the side: it flies to the right, and is nearly all lamp. */
 export const fly: Glass = [
-  disc(-5, 0, 13, 10, GLOW, {
-    light: 1.9,
-    outer: 3.5,
-    cut: (x) => (x < -6 ? 0 : 1),
-  }),
-  disc(9, -1, 7, 7, "#5a8a2e", { outer: 3.5 }),
+  disc(-9, 2, 15, 11, GLOW, { light: 1.7, outer: 3 }),
+  disc(9, -1, 6.5, 6, "#8a4fc0", { light: 1.1, outer: 3 }),
 ]
 export const flyWing: Glass = [
   {
-    points: [0, 0, -12, -11, -18, -28, -6, -27, 5, -11],
+    points: [0, 0, -8, -8, -20, -17, -24, -10, -10, 0],
     colors: ["#e8fff0"],
-    light: 1.3,
-    outer: 2.5,
+    light: 1.4,
+    outer: 2,
   },
 ]
 

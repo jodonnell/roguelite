@@ -12,8 +12,6 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
-import { createHalo } from "../../glass/halo"
-import type { Glass } from "../../glass/paintPart"
 import { createPart } from "../../glass/part"
 import { createRings } from "../../glass/rings"
 import { createShards } from "../../glass/shards"
@@ -32,37 +30,25 @@ import {
   stalk as stalkGlass,
   STALK,
 } from "./foxgloveGlass"
+import { createBlooms } from "./foxgloveBloom"
+import { createSwarm } from "./foxgloveSwarm"
+import { createGlowing } from "./glowing"
 import type { KnackLook, KnackView } from "./look"
 
 /** Flowers are painted larger than they are, as heroes are. */
 const SCALE = 0.7
-const FLIES = 5
-/** So many steps lie between a firefly and the next one after it. */
-const APART = 1.6
-/** How far a firefly gets from the way that all of them go. */
-const STRAYS = 15
 const LIGHT = [GLOW, "#f4ffd0", "#b4f548"]
 const POLLEN = ["#ffe08a", "#fff0c8"]
 
 const gardenOf = ({ hero }: Run): FoxgloveKnack | null =>
   hero.knack?.of === "foxglove" ? hero.knack : null
 
-const withHalo = (glass: Glass, color: string, much = 1) => {
-  const halo = createHalo(glass)
-  halo.tint = color
-  halo.alpha = much
-  return {
-    view: new Container({ children: [halo, createPart(glass).view] }),
-    halo,
-  }
-}
-
 const createFlower = () => {
   const root = createPart(leaves).view
   const stem = createPart(stalkGlass).view
   const bells = [createPart(bell).view, createPart(bell).view]
   const shut = createPart(fist).view
-  const opened = withHalo(hand, "#e9a8ff", 0.7)
+  const opened = createGlowing(hand, "#e9a8ff", 0.7)
   const head = new Container({ children: [shut, opened.view] })
   const upper = new Container({ children: [...bells, stem, head] })
   const view = new Container({ children: [upper, root] })
@@ -79,13 +65,13 @@ const createFlower = () => {
     kick: (by: number) => bent.kick(by),
     /** It ducks, and springs up again. */
     press: () => grown.kick(-0.5),
-    step(flower: Flower, held: Foe | undefined) {
+    step(flower: Flower, held: Foe | undefined, isNext: boolean) {
       time += 1
       was = { grown: grown.now(), bent: bent.now(), spread: spread.now() }
       grown.step(1)
       // It holds on to its foe, which tugs at it.
       reach = held ? { x: held.x, y: held.y - held.height / 2 } : null
-      let target = Math.sin(time * 0.045) * 0.05
+      let target = Math.sin(time * 0.045) * 0.05 + (isNext ? 0.38 : 0)
       if (reach) {
         const across = reach.x - flower.x
         const along = reach.y - flower.y
@@ -93,7 +79,7 @@ const createFlower = () => {
         const up = across * flower.upX + along * flower.upY
         const left = flower.holdSteps / HOLD_STEPS
         const tug = Math.sin(time * 0.9) * (0.05 + 0.1 * (1 - left))
-        target = Math.atan2(aside, Math.max(30, up)) * 0.8 + tug
+        target = Math.atan2(aside, Math.max(60, up)) * 0.5 + tug
       }
       bent.step(target)
       spread.step(flower.isOpen && !reach ? 1 : 0)
@@ -128,100 +114,6 @@ const createFlower = () => {
 }
 type FlowerView = ReturnType<typeof createFlower>
 
-const createFly = () => {
-  const wings = [createPart(flyWing).view, createPart(flyWing).view]
-  const body = withHalo(fly, GLOW, 0.9)
-  const view = new Container({ children: [wings[0], body.view, wings[1]] })
-  return {
-    view,
-    pose({ x, y }: PointData, turn: number, time: number, size: number) {
-      const isBack = Math.cos(turn) < 0
-      view.position.set(x, y)
-      view.rotation = turn
-      view.scale.set(size, isBack ? -size : size)
-      wings.forEach((wing, i) => {
-        wing.position.set(-1, -6)
-        wing.rotation = Math.sin(time * 1.5 + i) * 0.6 - i * 0.4
-      })
-    },
-  }
-}
-
-/** The fireflies when they are out: one behind the other, and never quite in line. */
-const createSwarm = () => {
-  const flies = Array.from({ length: FLIES }, createFly)
-  const trail = new Graphics()
-  const view = new Container({
-    children: [trail, ...flies.map((one) => one.view).reverse()],
-  })
-  /** Where they were in the last steps, the newest first. */
-  let path: PointData[] = []
-  let time = 0
-
-  const at = (steps: number): PointData => {
-    const i = Math.max(0, Math.min(path.length - 1, steps))
-    const [a, b] = [path[Math.floor(i)], path[Math.ceil(i)]]
-    return { x: mix(a.x, b.x, i % 1), y: mix(a.y, b.y, i % 1) }
-  }
-
-  return {
-    view,
-    step(swarm: FoxgloveKnack["swarm"], isStill: boolean) {
-      if (isStill) return
-      time += 1
-      if (!swarm) {
-        // Those that come last go into the lantern a little later.
-        path = path.length > 1 ? path.slice(0, -2) : []
-        return
-      }
-      if (path.length === 0) path.push({ x: swarm.wasX, y: swarm.wasY })
-      path = [{ x: swarm.x, y: swarm.y }, ...path].slice(0, 14)
-    },
-    draw(alpha: number) {
-      view.visible = path.length > 1
-      trail.clear()
-      if (!view.visible) return
-      const now = time + alpha
-      for (let i = path.length - 2; i >= 0; i -= 1) {
-        const [a, b] = [at(i + 1 - alpha), at(i + 2 - alpha)]
-        const left = 1 - i / 13
-        trail
-          .moveTo(a.x, a.y)
-          .lineTo(b.x, b.y)
-          .stroke({
-            color: GLOW,
-            width: 26 * left,
-            alpha: 0.13 * left,
-            cap: "round",
-          })
-          .moveTo(a.x, a.y)
-          .lineTo(b.x, b.y)
-          .stroke({
-            color: LIGHT[1],
-            width: 7 * left,
-            alpha: 0.4 * left,
-            cap: "round",
-          })
-      }
-      flies.forEach((one, i) => {
-        const behind = i * APART + 1 - alpha
-        const here = at(behind)
-        const before = at(behind + 1)
-        const turn = Math.atan2(here.y - before.y, here.x - before.x)
-        const aside = i === 0 ? 4 : STRAYS
-        const place = {
-          x: here.x + Math.cos(now * 0.31 + i * 2.4) * aside,
-          y: here.y + Math.sin(now * 0.43 + i * 1.9) * aside,
-        }
-        one.pose(place, turn, now + i * 3, 0.95 - i * 0.07)
-      })
-    },
-    clear() {
-      path = []
-    },
-  }
-}
-
 const BEADS_APART = 42
 
 /** The way that the fireflies will take, as beads that run along it. */
@@ -242,7 +134,7 @@ const drawThread = (
       const edge = Math.min(1, along / 60, (far - along) / 60)
       const x = from.x + turn.x * along
       const y = from.y + turn.y * along
-      const [a, b] = [8, 3.4]
+      const [a, b] = [10, 4.5]
       g.poly([
         x + turn.x * a,
         y + turn.y * a,
@@ -253,8 +145,42 @@ const drawThread = (
         x + turn.y * b,
         y - turn.x * b,
       ])
-        .fill({ color: GLOW, alpha: 0.75 * much * edge })
+        .fill({ color: GLOW, alpha: 0.95 * much * edge })
         .stroke({ color: INK, width: 1.5, alpha: 0.6 * much * edge })
+    }
+  }
+}
+
+/** Tendrils that a flower lays around what it holds. They get thin as they tire. */
+const drawVines = (g: Graphics, flower: Flower, foe: Foe, time: number) => {
+  const left = flower.holdSteps / HOLD_STEPS
+  const wide = foe.width / 2 + 6
+  const tug = Math.sin(time * 0.9) * (1 + 3 * (1 - left))
+  for (const [i, high] of [0.22, 0.6].entries()) {
+    const to = i === 0 ? 1 : -1
+    // From one side to the other, thick in the middle, with its ends curled up.
+    const at = (part: number) => {
+      const across = part * 2 - 1
+      const sag = 16 * (1 - across * across) - 16 * Math.abs(across) ** 5
+      return {
+        x: foe.x + tug * to + across * wide * to,
+        y: foe.y - foe.height * high + sag - across * 9,
+        thick: (3 + 5 * left) * (1 - Math.abs(across) ** 3 * 0.75),
+      }
+    }
+    const parts = Array.from({ length: 13 }, (_, n) => at(n / 12))
+    g.poly([
+      ...parts.flatMap(({ x, y, thick }) => [x, y - thick]),
+      ...parts.toReversed().flatMap(({ x, y, thick }) => [x, y + thick]),
+    ])
+      .fill(i === 0 ? "#4cc07a" : "#3fae6a")
+      .stroke({ color: INK, width: 4, join: "round" })
+    for (const part of [0.2, 0.5, 0.8]) {
+      const { x, y } = at(part)
+      const up = part === 0.5 ? 1 : -1
+      g.poly([x - 7, y, x - 2, y + 13 * up, x + 12, y + 17 * up, x + 8, y])
+        .fill(part === 0.5 ? "#2c8a5a" : "#5fd08a")
+        .stroke({ color: INK, width: 3, join: "round" })
     }
   }
 }
@@ -293,11 +219,12 @@ const createGauge = () => {
       open: createPart(hand).view,
     }
     const view = new Container({ children: Object.values(looks) })
-    view.position.set(-8 + i * 26, 0)
-    looks.shut.scale.set(0.5)
-    looks.open.scale.set(0.46)
-    looks.seed.scale.set(0.42)
-    for (const one of [looks.shut, looks.open]) one.position.set(0, 14)
+    view.position.set(-12 + i * 28, 0)
+    looks.shut.scale.set(0.56)
+    looks.open.scale.set(0.42)
+    looks.seed.scale.set(0.38)
+    looks.seed.alpha = 0.75
+    for (const one of [looks.shut, looks.open]) one.position.set(0, 17)
     return { view, looks }
   })
   return {
@@ -308,13 +235,13 @@ const createGauge = () => {
       const isHome = !swarm && swarmRest === 0
       lantern
         .clear()
-        .roundRect(-44, -16, 20, 30, 6)
+        .roundRect(-47, -16, 18, 30, 6)
         .fill(isHome ? GLOW : "#32405a")
         .stroke({ color: INK, width: 4 })
-        .moveTo(-34, -14)
-        .lineTo(-34, 12)
+        .moveTo(-38, -14)
+        .lineTo(-38, 12)
         .stroke({ color: INK, width: 2.5 })
-        .poly([-46, -16, -22, -16, -28, -23, -40, -23])
+        .poly([-48, -16, -28, -16, -33, -23, -43, -23])
         .fill("#ffcf4a")
         .stroke({ color: INK, width: 3 })
       icons.forEach(({ looks }, i) => {
@@ -331,13 +258,15 @@ const create = (): KnackView => {
   const thread = new Graphics()
   const planted = new Container()
   const rings = createRings()
-  const behind = new Container({ children: [thread, planted] })
+  const blooms = createBlooms()
+  const behind = new Container({ children: [thread, planted, blooms.view] })
   const flying = new Container()
   const aiming = new Graphics()
+  const vines = new Graphics()
   const swarm = createSwarm()
   const shards = createShards()
   const before = new Container({
-    children: [aiming, flying, rings.view, swarm.view, shards.view],
+    children: [vines, aiming, flying, rings.view, swarm.view, shards.view],
   })
   const gauge = createGauge()
   const flowers = new Map<number, FlowerView>()
@@ -353,6 +282,7 @@ const create = (): KnackView => {
     swarm.clear()
     shards.clear()
     rings.clear()
+    blooms.clear()
   }
 
   const nearest = (garden: FoxgloveKnack, { x, y }: PointData) => {
@@ -391,7 +321,7 @@ const create = (): KnackView => {
         petals(9, 5, -1)
         break
       case "open":
-        rings.ring(event, 62, [PETAL[2], "#fff0c8"])
+        blooms.bloom(event, 70, [PETAL[2], "#fff0c8", PETAL[0]])
         rings.glow(event, 110, PETAL[2])
         shards.burst(event, {
           count: 8,
@@ -422,18 +352,19 @@ const create = (): KnackView => {
         })
         break
       case "met":
-        rings.ring(event, 70, LIGHT)
+        blooms.bloom(event, 90, LIGHT)
         rings.glow(event, 150, GLOW)
         break
       case "home":
-        rings.glow(event, 80, GLOW)
+        rings.glow(event, 100, GLOW)
+        blooms.bloom(event, 46, LIGHT)
         break
       case "leave":
         rings.glow(event, 150, PETAL[2])
         petals(14, 9, -4)
         break
       case "swap":
-        rings.ring(event, 118, [PETAL[0], PETAL[2], "#fff0c8"])
+        blooms.bloom(event, 130, [PETAL[0], PETAL[2], "#fff0c8"])
         rings.glow(event, 190, PETAL[2])
         petals(18, 13, -3)
         break
@@ -461,12 +392,23 @@ const create = (): KnackView => {
       one.step(
         flower,
         foes.find(({ id }) => id === flower.foe),
+        // The one that the next seed takes the place of hangs its head.
+        garden.flowers.length === MOST_FLOWERS && flower === garden.flowers[0],
       )
       // It bows as she runs by.
       const near = Math.abs(run.hero.x - flower.x) < 40
       if (near && Math.abs(run.hero.y - flower.y) < 60) {
         one.kick(run.hero.vx * 0.004)
       }
+    }
+  }
+
+  /** Pollen that a seed leaves behind it. */
+  const trailSeeds = (garden: FoxgloveKnack) => {
+    if (time % 2 === 1) return
+    for (const { x, y } of garden.seeds) {
+      const look = { colors: [PETAL[2], POLLEN[0]], size: 6, life: 20 }
+      shards.burst({ x, y }, { count: 1, speed: 1, gravity: 0.03, ...look })
     }
   }
 
@@ -479,7 +421,7 @@ const create = (): KnackView => {
     for (const one of garden.seeds) {
       let view = seeds.get(one.id)
       if (!view) {
-        view = withHalo(seedGlass, PETAL[2], 0.7).view
+        view = createGlowing(seedGlass, PETAL[2], 0.7).view
         view.scale.set(0.62)
         seeds.set(one.id, view)
         flying.addChild(view)
@@ -503,6 +445,8 @@ const create = (): KnackView => {
         time += 1
         stepFlowers(run, garden)
         rings.step()
+        blooms.step()
+        trailSeeds(garden)
         shards.step(run.rooms[run.at].grid)
       }
       for (const event of run.events) show(event, garden)
@@ -521,8 +465,10 @@ const create = (): KnackView => {
       swarm.draw(part)
       const lantern = { x: x + hero.facing * LANTERN.x, y: y - LANTERN.y }
       const mouths = garden.flowers.map(mouthOf)
-      const stops = mouths.length > 0 ? [lantern, ...mouths, lantern] : []
-      drawThread(thread, stops, time + part, garden.swarm ? 0.35 : 0.6)
+      // The way home is another one only if there are two flowers or more.
+      const home = mouths.length > 1 ? [lantern] : []
+      const stops = mouths.length > 0 ? [lantern, ...mouths, ...home] : []
+      drawThread(thread, stops, time + part, garden.swarm ? 0.4 : 0.8)
       aiming.clear()
       const aimed = garden.flowers.find(({ id }) => id === garden.aim)
       if (aimed) {
@@ -530,6 +476,13 @@ const create = (): KnackView => {
         drawAim(aiming, mouthOf(aimed), near, time + part)
       }
       rings.draw(part)
+      blooms.draw(part)
+      vines.clear()
+      for (const flower of garden.flowers) {
+        const { foes } = run.rooms[run.at]
+        const foe = foes.find(({ id }) => id === flower.foe)
+        if (foe) drawVines(vines, flower, foe, time + part)
+      }
       shards.draw(isStill ? 0 : alpha)
       gauge.draw(garden)
     },
