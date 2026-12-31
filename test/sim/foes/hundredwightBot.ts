@@ -25,20 +25,27 @@ const fight = (hero: HeroName, seed: number) => {
   return run.ending === "won"
 }
 
-it.each(NAMES)("a %s without any upgrade can beat the Hundredwight", (hero) => {
-  const seeds = Array.from(
-    { length: TRIES },
-    (_, i) => (BEGINS_AT[hero] ?? 1) + i,
+/** Each file plays the heroes of its half, so that no machine has to play them all. */
+export const testHeroes = (half: 0 | 1) => {
+  const names = NAMES.filter((_, i) => i % 2 === half)
+  it.each(names)(
+    "a %s without any upgrade can beat the Hundredwight",
+    (hero) => {
+      const seeds = Array.from(
+        { length: TRIES },
+        (_, i) => (BEGINS_AT[hero] ?? 1) + i,
+      )
+      expect(seeds.some((seed) => fight(hero, seed))).toBe(true)
+    },
   )
-  expect(seeds.some((seed) => fight(hero, seed))).toBe(true)
-})
 
-it.each(NAMES)("a %s that only mashes doesn't", (hero) => {
-  for (let seed = 1; seed <= 4; seed += 1) {
-    const run = atHim(hero, seed)
-    const mash = HANDS.mashing({ random: seedRandom(seed) })
-    while (!run.ending && run.step < LONGEST) stepRun(run, mash(run))
-    expect(run.ending).not.toBe("won")
-    expect(himIn(run)?.health ?? 0).toBeGreaterThan(0)
-  }
-})
+  it.each(names)("a %s that only mashes doesn't", (hero) => {
+    for (let seed = 1; seed <= 4; seed += 1) {
+      const run = atHim(hero, seed)
+      const mash = HANDS.mashing({ random: seedRandom(seed) })
+      while (!run.ending && run.step < LONGEST) stepRun(run, mash(run))
+      expect(run.ending).not.toBe("won")
+      expect(himIn(run)?.health ?? 0).toBeGreaterThan(0)
+    }
+  })
+}

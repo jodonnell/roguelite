@@ -176,7 +176,7 @@ export const createMoonriseView = (): MoonriseView => {
     view,
     step(run) {
       // From when he gets up there is time enough to paint what comes at his end.
-      if (run.events.some(isRising)) preloadGlass([moon, cloud], true)
+      if (run.events.some(isRising)) preloadGlass([moon, cloud], "next")
       for (const event of run.events) {
         if (event.type === "room") clear()
         const isHim = event.type === "foeFell" && event.kind === "hundredwight"

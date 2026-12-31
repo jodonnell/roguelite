@@ -40,7 +40,7 @@ castle also takes its lodger.
 ## What was measured
 
 `npm run balance bosses`, 40 fights in each row, so 15% more or less can be chance. The Hundredwight was measured last. The
-three others were measured earlier on the same day, before 73 more commits of main were merged.
+three others were measured earlier on the same day, before some 90 more commits of main were merged.
 
 | who plays | gold spent | tollcrab: won | the pair: won | Eiderdowager: won | **Hundredwight: won** | seconds of a fight won |
 | --------- | ---------- | ------------- | ------------- | ----------------- | --------------------- | ---------------------- |
@@ -54,7 +54,7 @@ three others were measured earlier on the same day, before 73 more commits of ma
 | mashing   | 8000       | 23%           | 15%           | 33%               | **0%**                | -                      |
 
 **All nine heroes win** without any upgrade, played by the careful bot. **Mashing never does,** with any of them. A test holds both
-(`hundredwightBot.test.ts`, about 45 seconds of a processor).
+(`hundredwightBot1.test.ts` and `2`, about 45 seconds of a processor together).
 
 ## Two rounds of looking
 
@@ -110,8 +110,6 @@ cells with nothing in front of it. The pans and the middle are taken by the scal
 - `room.ts`: the window also flares for a boss that has said that he gets up. `effects/antics.ts`: his words.
 - Two deeds: for him, and a folly for being thrown about. The husband has gossip of him.
 - `test/sound/warnings.test.ts`, `scripts/sounds/book.ts`: his attacks are in them.
-- `test/setup/longFiles.ts`: `test/tester/gates.test.ts` is in it now. It takes 5 to 8 seconds and was held to 5, and main itself
-  failed at that.
 
 ## For AGENTS.md
 
