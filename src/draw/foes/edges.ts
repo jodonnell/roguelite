@@ -15,7 +15,7 @@ type Corners = Readonly<{ points: readonly number[]; lead: number }>
 /** How thick the lead is where a shape says nothing else. */
 const LEAD = 5.5
 /** Every such angle, the farthest point that way is one of the corners. */
-const WAYS = Array.from({ length: 24 }, (_, i) => (i * Math.PI) / 12)
+const WAYS = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6)
 
 const known = new Map<Glass, readonly Corners[]>()
 

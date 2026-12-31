@@ -88,7 +88,7 @@ export const createShards = (): Shards => {
     view
       .poly(points)
       .fill("#ffffff")
-      .stroke({ color: INK, width: 4 * left + 1, join: "round" })
+      .stroke({ color: INK, width: 4 * left + 1, join: "bevel" })
   }
 
   return {
@@ -176,7 +176,7 @@ export const createShards = (): Shards => {
         view
           .poly(points)
           .fill(turned > 0.93 ? "#ffffff" : color)
-          .stroke({ color: INK, width: lead, join: "round" })
+          .stroke({ color: INK, width: lead, join: "bevel" })
       }
       for (const star of stars) drawStar(star, alpha)
     },

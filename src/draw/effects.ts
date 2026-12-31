@@ -23,6 +23,7 @@ type Effects = Readonly<{
 type Tag = { text: BitmapText; vy: number; age: number }
 
 const TAG_LIFE = 42
+const FAR_OUTSIDE = -4000
 const SHAKE_FADE = 0.86
 const MOST_SHAKE = 34
 
@@ -86,6 +87,9 @@ export const createEffects = (): Effects => {
     tags.addChild(text)
     shown.push({ text, vy: -5, age: 0 })
   }
+
+  // Letters are drawn when they are first seen, which takes long: do it far outside.
+  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event

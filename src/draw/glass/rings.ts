@@ -1,5 +1,8 @@
-import { Container, FillGradient, Graphics, type PointData } from "pixi.js"
+import { Container, Graphics, type PointData } from "pixi.js"
 import { INK } from "../look"
+import { createHalo } from "./halo"
+import type { Glass } from "./paintPart"
+import { ellipse } from "./shapes"
 
 type Rings = Readonly<{
   view: Container
@@ -18,34 +21,24 @@ type Ring = PointData & {
   turn: number
   age: number
 }
-type Glow = { sprite: Graphics; age: number }
+type Glow = { sprite: Container; age: number }
 
 const RING_LIFE = 15
 const GLOW_LIFE = 13
-const GLOW_SIZE = 100
+const GLOW_SIZE = 64
 /** How far apart the panes of a ring are, and the least of them. */
 const PANE_LENGTH = 62
 const LEAST_PANES = 9
 /** Each edge of a pane is bent at so many places. */
 const BENDS = [0, 0.5, 1]
 
-const createGlow = () => {
-  const center = { x: 0.5, y: 0.5 }
-  const gradient = new FillGradient({
-    type: "radial",
-    center,
-    innerRadius: 0,
-    outerCenter: center,
-    outerRadius: 0.5,
-    colorStops: [
-      { offset: 0, color: "#ffffffff" },
-      { offset: 0.3, color: "#ffffff8a" },
-      { offset: 1, color: "#ffffff00" },
-    ],
-  })
-  return new Graphics({ blendMode: "add" })
-    .circle(0, 0, GLOW_SIZE)
-    .fill(gradient)
+/** A spot of light, that fades as far as the glow goes. */
+const spot: Glass = [{ points: ellipse(0, 0, 14, 14), colors: ["#ffffff"] }]
+
+const createGlow = (): Container => {
+  const glow = createHalo(spot, GLOW_SIZE - 14)
+  glow.blendMode = "add"
+  return new Container({ children: [glow] })
 }
 
 /** Rings of glass and flashes of light, wherever something happens. */
@@ -56,7 +49,8 @@ export const createRings = (): Rings => {
   let rings: Ring[] = []
   let glows: Glow[] = []
   /** Those that have faded are used again. */
-  const spare: Graphics[] = []
+  const spare: Container[] = [glowing.addChild(createGlow())]
+  spare[0].visible = false
 
   const drawRing = (ring: Ring, alpha: number) => {
     const part = Math.min(1, (ring.age + alpha) / RING_LIFE)
@@ -88,7 +82,7 @@ export const createRings = (): Rings => {
       drawing
         .poly(points)
         .fill(ring.colors[i % ring.colors.length])
-        .stroke({ color: INK, width: Math.min(3, thick * 0.4), join: "round" })
+        .stroke({ color: INK, width: Math.min(3, thick * 0.4), join: "bevel" })
     }
   }
 
