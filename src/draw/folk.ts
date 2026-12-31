@@ -12,6 +12,7 @@ import { createWall } from "./folk/ajar"
 import { createBubble } from "./folk/bubble"
 import type { Pose } from "./folk/figure"
 import { folkLooks } from "./folk/index"
+import { createSlate } from "./folk/slate"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { say } from "./pages/text"
@@ -20,6 +21,8 @@ type FolkView = Readonly<{
   view: Container
   /** What is said lies over all that moves. */
   words: Container
+  /** The bet that is on. It stays where it is on the screen. */
+  slate: Container
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
@@ -131,6 +134,7 @@ export const createFolkView = (hands: Hands): FolkView => {
   const bark = createBark()
   const hint = createHints(0, 0, 27)
   hint.view.alpha = 0
+  const slate = createSlate()
   let company: Company | null = null
   let cast: ReturnType<typeof createFigure>[] = []
   /** It goes on while somebody talks, and all else stands still. */
@@ -181,6 +185,7 @@ export const createFolkView = (hands: Hands): FolkView => {
       children: [wall.view, figures, pointer],
     }),
     words: new Container({ children: [hint.view, bark.view, bubble.view] }),
+    slate: slate.view,
     step(run) {
       if (run.folk !== company) begin(run)
       clock += 1
@@ -189,6 +194,7 @@ export const createFolkView = (hands: Hands): FolkView => {
         cast[i].step(run, guest, isShy && guest.state !== AT_SUPPER)
       })
       bubble.step(run.folk, clock)
+      slate.step(run)
       stepHint(run)
       stepBark(run)
     },

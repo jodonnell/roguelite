@@ -99,7 +99,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: folk.words },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
-  const edge = new Container({ children: [hud.view, story.view] })
+  const edge = new Container({ children: [hud.view, folk.slate, story.view] })
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 

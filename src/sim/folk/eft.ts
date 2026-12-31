@@ -17,7 +17,7 @@ const QUICK_SECONDS = 8
 const SECONDS_PER_FOE = 5
 
 /** The bet that is on, as it stands. */
-type Standing = Readonly<{
+export type Standing = Readonly<{
   bet: Bet
   /** The room that it goes for, or null until the hero is in one with foes. */
   room: number | null
@@ -25,7 +25,7 @@ type Standing = Readonly<{
   left: number
   pays: number
 }>
-const betOf = ({ state, counts }: Guest): Standing | null =>
+export const standingOf = ({ state, counts }: Guest): Standing | null =>
   isBet(state)
     ? {
         bet: state,
@@ -37,7 +37,7 @@ const betOf = ({ state, counts }: Guest): Standing | null =>
 
 const settle = (run: Run, guest: Guest, hasWon: boolean) => {
   const { x, y } = run.hero
-  const gold = hasWon ? (betOf(guest)?.pays ?? 0) : 0
+  const gold = hasWon ? (standingOf(guest)?.pays ?? 0) : 0
   guest.state = "settled"
   guest.steps = 0
   guest.did = hasWon ? "won" : "lost"
