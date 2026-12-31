@@ -1,4 +1,5 @@
 import { MOST_VOLUME, type Volume } from "@/src/session/volume"
+import { naveOf } from "./strings/nave"
 import type { Synth } from "./synth"
 
 /** Where sounds go in. Some of each echoes in the castle's halls. */
@@ -21,12 +22,8 @@ type Hall = Readonly<{
   fade: number
   /** How much of the high tones its stones give back at first. */
   bright: number
-  /** The seconds that it takes until the first echo is all there. */
-  opens: number
 }>
-const STAIRS: Hall = { seconds: 2.2, fade: 3.2, bright: 0.6, opens: 0 }
-/** A nave at night. It echoes for long, and darkly. */
-const NAVE: Hall = { seconds: 4.6, fade: 3.4, bright: 0.34, opens: 0.035 }
+const STAIRS: Hall = { seconds: 2.2, fade: 3.2, bright: 0.6 }
 /** How far to a side a sound at the edge of the room is heard. */
 const PAN_REACH = 0.6
 
@@ -64,7 +61,7 @@ const addCeiling = (from: AudioNode, to: AudioNode) => {
 /** Noise that dies away, which is what a clap in a stone hall leaves behind. */
 const hallOf = (
   context: BaseAudioContext,
-  { seconds, fade, bright, opens }: Hall,
+  { seconds, fade, bright }: Hall,
 ): AudioBuffer => {
   const { sampleRate } = context
   const length = Math.floor(seconds * sampleRate)
@@ -76,8 +73,7 @@ const hallOf = (
       const left = 1 - i / length
       // The later, the duller, as stone takes the high tones first.
       soft += (Math.random() * 2 - 1 - soft) * (0.12 + bright * left ** 2)
-      const open = opens ? Math.min(1, i / (opens * sampleRate)) : 1
-      samples[i] = soft * left ** fade * open
+      samples[i] = soft * left ** fade
     }
   }
   return buffer
@@ -98,12 +94,14 @@ export const createOutput = (context: BaseAudioContext): Output => {
   all.gain.value = 0
   all.connect(room)
 
-  const [stairs, nave] = [STAIRS, NAVE].map((size) => {
-    const hall = context.createConvolver()
-    hall.buffer = hallOf(context, size)
-    hall.connect(all)
-    return hall
-  })
+  const [stairs, nave] = [hallOf(context, STAIRS), naveOf(context)].map(
+    (echo) => {
+      const hall = context.createConvolver()
+      hall.buffer = echo
+      hall.connect(all)
+      return hall
+    },
+  )
 
   const busTo = (...ways: readonly (readonly [AudioNode, number])[]) => {
     const bus = context.createGain()
