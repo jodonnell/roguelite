@@ -362,6 +362,16 @@ export const magpie: HeroGlass = {
     },
   ],
   eyes: eyesOf({ apart: 13, across: 9.5, down: 9.5, shut: WHITE }),
+  // Four thin points of light.
+  gleam: [
+    {
+      points: [0, -19, 4, -4, 19, 0, 4, 4, 0, 19, -4, 4, -19, 0, -4, -4],
+      colors: ["#fff6b0"],
+      isSharp: true,
+      light: 1.9,
+      outer: 2.5,
+    },
+  ],
   body: [
     {
       points: [-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14],

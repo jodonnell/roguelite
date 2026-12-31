@@ -92,6 +92,8 @@ export type HeroGlass = Readonly<{
   /** Sits loose on the head. Without one, the helm itself is loose. */
   hat?: Glass
   eyes?: Readonly<Record<Mood, Glass>>
+  /** A shine in its eye when gold is near, which it also looks at. */
+  gleam?: Glass
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   weapon: Glass
   weaponLength: number
@@ -155,6 +157,7 @@ const joinParts = (glass: HeroGlass) => {
     fierce: partOf(glass.eyes?.fierce),
     hurt: partOf(glass.eyes?.hurt),
   }
+  const gleam = partOf(glass.gleam)
   const capePoints = [0, ...hanging].map((_, i) => ({ x: i, y: 0 }))
   const cape = glass.cape
     ? createRibbon(glass.cape, capePoints)
@@ -167,6 +170,7 @@ const joinParts = (glass: HeroGlass) => {
     eyes.tired.view,
     eyes.fierce.view,
     eyes.hurt.view,
+    gleam.view,
     hat.view,
   )
   hat.view.position.copyFrom(anatomy.hat)
@@ -259,6 +263,14 @@ const joinParts = (glass: HeroGlass) => {
     }
     helm.view.rotation += y * 0.2
   }
+  /** It twinkles while there is gold, and goes out when there is none. */
+  const shine = (much: number) => {
+    gleam.view.visible = much > 0
+    gleam.view.scale.set(much)
+    gleam.view.rotation = much * 0.6
+  }
+  gleam.view.position.set(anatomy.eyes.x + 16, anatomy.eyes.y - 7)
+  shine(0)
   look({ x: 0, y: 0 })
   face("calm", false)
 
@@ -270,6 +282,7 @@ const joinParts = (glass: HeroGlass) => {
     layer,
     face,
     look,
+    shine,
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
@@ -325,7 +338,8 @@ const joinParts = (glass: HeroGlass) => {
 
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
-  const { cape, body, collar, helm, hat, eyes, weapon, farWeapon } = glass
+  const { cape, body, collar, helm, hat, eyes, gleam } = glass
+  const { weapon, farWeapon } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
@@ -333,6 +347,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     collar,
     helm,
     hat,
+    gleam,
     weapon,
     farWeapon,
     cape,
@@ -358,21 +373,42 @@ const STANDING = ["idle", "bored"]
 /** From this near, a foe that winds up is looked at. */
 const WATCHED_WITHIN = 640
 
-/** Which way the nearest foe is that is about to strike, or 0, 0. */
-const watched = ({ hero, rooms, at }: Run): PointData => {
-  let nearest = WATCHED_WITHIN
-  let way = { x: 0, y: 0 }
-  for (const foe of rooms[at].foes) {
-    if (foe.mood !== "windup") continue
-    const x = foe.x - hero.x
-    const y = foe.y - foe.height / 2 - (hero.y - hero.height * 0.7)
-    const far = Math.hypot(x, y)
+const GOLD_WITHIN = 420
+
+/** Which way the nearest of these is from the hero's eyes, one long. */
+const wayToNearest = (
+  hero: Hero,
+  things: readonly PointData[],
+  within: number,
+): PointData | null => {
+  let nearest = within
+  let way: PointData | null = null
+  for (const thing of things) {
+    const x = thing.x - hero.x
+    const y = thing.y - (hero.y - hero.height * 0.7)
+    const far = Math.max(1, Math.hypot(x, y))
     if (far >= nearest) continue
     nearest = far
-    way = { x: x / Math.max(1, far), y: y / Math.max(1, far) }
+    way = { x: x / far, y: y / far }
   }
   return way
 }
+
+/** Which way the nearest foe is that is about to strike. */
+const watched = ({ hero, rooms, at }: Run) =>
+  wayToNearest(
+    hero,
+    rooms[at].foes
+      .filter(({ mood }) => mood === "windup")
+      .map(({ x, y, height }) => ({ x, y: y - height / 2 })),
+    WATCHED_WITHIN,
+  )
+const goldNear = ({ hero, rooms, at }: Run) =>
+  wayToNearest(
+    hero,
+    rooms[at].loot.filter(({ look }) => look === "coin"),
+    GOLD_WITHIN,
+  )
 
 /** How far down a plunge is looked ahead. */
 const GROUND_WITHIN = 3 * CELL
@@ -435,6 +471,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   let sinceLand = 1000
   let sinceWon = 1000
   let still = 0
+  /** For how long it has seen gold. */
+  let sinceGold = 0
   /** Where it looks: at most 1 ahead, up or down. */
   let gaze = { x: 0, y: 0 }
   /** It leans back when it stops, and into it when it sets out. */
@@ -645,7 +683,10 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
     const pose: HeroPose = poser(aim)
     doing = aim.key
     still = STANDING.includes(doing) ? still + 1 : 0
-    const at = watched(run)
+    const foe = watched(run)
+    const gold = glass.gleam ? goldNear(run) : null
+    sinceGold = gold ? sinceGold + 1 : 0
+    const at = foe ?? gold ?? { x: 0, y: 0 }
     gaze = {
       x: mix(gaze.x, at.x * hero.facing, 0.3),
       y: mix(gaze.y, at.y, 0.3),
@@ -693,6 +734,9 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       if (hero.move === "plunge") parts.layer("before")
       else parts.layer(doing === "slam" ? "foremost" : "behind")
       parts.look(gaze)
+      parts.shine(
+        Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),
+      )
       parts.face(moodOf(run), time % BLINK_EVERY < BLINK_STEPS)
       parts.flash(sinceHurt < FLASH_STEPS)
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
