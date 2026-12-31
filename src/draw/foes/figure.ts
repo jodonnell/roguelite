@@ -116,6 +116,8 @@ const RESTING_LIGHT = 0.74
 export const WARNING = "#ff2f14"
 export const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
+/** How much a foe swells with every breath while it rests. */
+const PANTING = 0.035
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
 
@@ -467,6 +469,11 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     if (foe.isGrounded) walked += ahead
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
+      // It pulls itself together after a rest, and shakes its head.
+      if (mood.startsWith("rest") && foe.mood === "idle") {
+        squash.hit(0.12)
+        tilt.kick(-0.05)
+      }
       // Each mood begins with a jolt, so that the change is seen.
       if (mood && foe.mood !== "idle") {
         squash.hit(foe.mood === "strike" ? 0.1 : -0.1)
@@ -488,6 +495,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         ((1 + (all.wide ?? 0)) / squash.scale()) *
         (sinceTurn === 0 ? 0.5 : sinceTurn === 1 ? 0.85 : 1),
       tall: (1 + (all.tall ?? 0)) * squash.scale(),
+    }
+    if (foe.mood === "rest") {
+      // It is out of breath, and calms down.
+      const breath = Math.sin(foe.moodSteps * 0.2) * PANTING
+      now.tall *= 1 + breath
+      now.wide *= 1 - breath * 0.6
     }
     const speed = { ahead, down }
     for (const joint of joints) {
