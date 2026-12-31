@@ -1,3 +1,4 @@
+import { almanacFor } from "@/src/sim/almanac"
 import { isWon } from "@/src/sim/room"
 import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
@@ -116,6 +117,7 @@ const putBundle = (run: Run, x: number, y: number) => {
 /** Has bundles come out of what broke or fell in this step. */
 const findBundles = (run: Run) => {
   const { finds, castle, at } = run
+  if (!almanacFor(run.gone).has("custom", "finds")) return
   // One of a pair may fall while the other still fights.
   const isLordless = !run.rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
   const isTreasure = rooms[castle.rooms[at].template].kind === "treasure"

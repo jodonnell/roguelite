@@ -7,26 +7,36 @@ import {
   renownOf,
   wearOwn,
 } from "@/src/sim/gear/wardrobe"
+import { FIRST_HEIR, FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
+  affordable,
   buy,
   endRun,
   isOpen,
+  leftOf,
   type Legacy,
   startColorOf,
 } from "@/src/sim/legacy"
 import { draw } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
+import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 import { type WardrobeChoice, wardrobePlaces } from "./wardrobe"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
   | { name: "title" }
+  /**
+   * What happened to the castle, and for how many steps it was told. The run that
+   * comes next is there already, so that its first room can be painted meanwhile.
+   */
+  | { name: "opening"; steps: number; next: Run }
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | {
       name: "upgrades"
@@ -43,7 +53,13 @@ export type Screen =
       /** How often something could not be done. */
       refusals: number
     }
-  | { name: "run"; run: Run; isPaused: boolean }
+  | {
+      name: "run"
+      run: Run
+      isPaused: boolean
+      /** What was paid for since the last run. */
+      bought: readonly UpgradeName[]
+    }
   | {
       name: "summary"
       run: Run
@@ -90,6 +106,7 @@ type GameOptions = Readonly<{ storage: SaveStorage; seed: number }>
 /** Presses don't count until a screen has been seen for this many steps. */
 const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   title: 0,
+  opening: 12,
   heirs: 12,
   upgrades: 12,
   run: 0,
@@ -110,6 +127,14 @@ const OF_VOLUME: readonly string[] = ["mute", "louder", "quieter"]
 
 const names = Object.keys(upgrades) as UpgradeName[]
 
+/** The upgrade that a family is led to, until it has one. */
+const firstOf = (legacy: Legacy) =>
+  legacy.bosses === 0 &&
+  Object.keys(legacy.levels).length === 0 &&
+  affordable(legacy).includes(FIRST_UPGRADE)
+    ? FIRST_UPGRADE
+    : null
+
 /** Where everything is that can be chosen on the page of upgrades. */
 const PLACES = new Map<UpgradeName | "go", { x: number; y: number }>([
   ["go", GO_PLACE],
@@ -128,6 +153,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   let screen: Screen = { name: "title" }
   let shownSteps = 0
   let held: Buttons = NO_BUTTONS
+  let bought: UpgradeName[] = []
 
   const isSettled = () => shownSteps > SETTLE_STEPS[screen.name]
   const show = (next: Screen) => {
@@ -144,7 +170,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
   const showHeirs = () => {
     const { brought, picks, has } = legacy.gear
     if (brought.length === 0) {
-      show({ name: "heirs", heirs: drawHeirs(legacy), chosen: 0 })
+      const heirs = drawHeirs(legacy, legacy.family.length)
+      show({ name: "heirs", heirs, chosen: 0 })
       return
     }
     const gainOf = ({ piece, tier }: Item) => tier - (has[piece] ?? -1)
@@ -162,15 +189,21 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       levels: { ...from.levels },
       stats: statsOf(heir, from.levels, null, worn),
       color: startColorOf(from),
+      gone: from.family.length,
+      left: leftOf(from),
       gear: { worn, renown: renownOf(from) },
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
     })
   }
-  const setOut = (heir: Heir) => {
+  const nextRun = (heir: Heir) => {
     const run = beginRun(legacy, heir)
     save()
-    show({ name: "run", run, isPaused: false })
+    return run
+  }
+  const setOut = (run: Run) => {
+    show({ name: "run", run, isPaused: false, bought })
+    bought = []
   }
 
   /** Puts something on or takes it off, and makes it, or makes it finer. */
@@ -194,8 +227,24 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       case "title": {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
-          showHeirs()
+          // The first of the family is chosen by where it stood.
+          if (legacy.family.length > 0) showHeirs()
+          else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
+          else {
+            legacy.hasHeard = true
+            save()
+            show({ name: "opening", steps: 0, next: nextRun(FIRST_HEIR) })
+          }
         }
+        break
+      }
+      case "opening": {
+        const keys = Object.keys(buttons) as (keyof Buttons)[]
+        const isSkipped = keys.some(
+          (key) => isPressed(key) && !OF_VOLUME.includes(key),
+        )
+        screen.steps += 1
+        if (isSkipped || screen.steps >= OPENING.ends) setOut(screen.next)
         break
       }
       case "heirs": {
@@ -203,7 +252,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         screen.chosen = (screen.chosen + right + heirs.length) % heirs.length
         if (isConfirmed) {
           const heir = heirs[screen.chosen]
-          show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
+          const chosen = firstOf(legacy) ?? "go"
+          show({ name: "upgrades", heir, chosen, refusals: 0 })
         }
         break
       }
@@ -221,9 +271,15 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           const { heir } = screen
           if (hasWardrobe(legacy.gear)) {
             show({ name: "wardrobe", heir, chosen: "go", refusals: 0 })
-          } else setOut(heir)
-        } else if (buy(legacy, screen.chosen)) save()
-        else screen.refusals += 1
+          } else setOut(nextRun(heir))
+        } else {
+          const isFirst = screen.chosen === firstOf(legacy)
+          if (buy(legacy, screen.chosen)) {
+            bought = [...new Set([...bought, screen.chosen])]
+            if (isFirst) screen.chosen = "go"
+            save()
+          } else screen.refusals += 1
+        }
         break
       case "wardrobe": {
         const { chosen, heir } = screen
@@ -232,7 +288,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           screen.chosen = nextPlace(places, chosen, right, right ? 0 : down)
         }
         if (!isConfirmed) break
-        if (chosen === "go") setOut(heir)
+        if (chosen === "go") setOut(nextRun(heir))
         else if (chosen === "hen") {
           show({ name: "upgrades", heir, chosen: "go", refusals: 0 })
         } else if (useWardrobe(chosen, isPressed("attack"))) save()
@@ -275,6 +331,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (run.events.some(({ type }) => type === "room")) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS
         if (run.endingSteps < lastSteps) break
+        // Nobody has to wait until the first has been swept out.
+        if (isSwept(run) && run.endingSteps < SWEEP.ends && !isConfirmed) break
         const closed = names.filter((name) => !isOpen(legacy, name))
         endRun(legacy, run)
         save()
@@ -309,8 +367,12 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
     foresee() {
       if (screen.name === "run") return null
       const copy = { ...legacy }
-      if (screen.name === "upgrades") return beginRun(copy, screen.heir)
-      const heirs = screen.name === "heirs" ? screen.heirs : drawHeirs(copy)
+      if ("heir" in screen) return beginRun(copy, screen.heir)
+      if (screen.name === "opening") return screen.next
+      const gone = copy.family.length
+      if (gone === 0) return beginRun(copy, FIRST_HEIR)
+      const heirs =
+        screen.name === "heirs" ? screen.heirs : drawHeirs(copy, gone)
       return beginRun(copy, heirs[0])
     },
     goAway() {

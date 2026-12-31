@@ -47,7 +47,8 @@ export const createRoomName = () => {
       if (!seen.has(template)) {
         seen.add(template)
         const said: RoomTemplate = rooms[template]
-        if (said.name) {
+        // Where one learns by looking, nothing is in front of what is to be seen.
+        if (said.name && said.kind !== "first") {
           name.text = said.name
           tale.text = said.tale ?? ""
           steps = 0

@@ -6,6 +6,7 @@ import { rooms } from "../src/sim/rooms"
 import { readPicture } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
 import { hurry } from "./hurry"
+import { bringOldFamily } from "./oldFamily"
 
 /** Says what is held in the next step, or that all of it is done. */
 type Hands = (run: Run) => Partial<Buttons> | "done"
@@ -197,6 +198,7 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
   })
   await page.setViewportSize(VIEW)
   await hurry(page)
+  await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await page.evaluate(takeHands)

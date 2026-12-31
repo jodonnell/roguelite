@@ -20,6 +20,8 @@ type Options = Readonly<{
   color?: number
   /** What the folk know of the family. Without it, nobody is there. */
   known?: Known
+  /** How many heirs have gone before. */
+  gone?: number
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -33,12 +35,14 @@ export const newRun = ({
   seed = 1,
   color = 0,
   known,
+  gone,
 }: Options = {}): Run =>
   startRun({
     random: seedRandom(seed),
     heir,
     color,
     known,
+    gone,
     stats: { ...bellguard.stats, ...stats },
   })
 
@@ -51,6 +55,7 @@ export const runIn = (picture: string, options?: Options): Run => {
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true
+  run.hero.facing = 1
   return run
 }
 

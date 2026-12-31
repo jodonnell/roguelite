@@ -308,7 +308,10 @@ export const testRooms = (file: number) => {
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
-    const { furniture }: RoomTemplate = template
+    const { furniture, kind }: RoomTemplate = template
+    // Those of the first castle are only left by what they teach, which has a test
+    // of its own: see `firstCastle.test.ts`.
+    const isLesson = kind === "first"
     const poses = restingIn(plan, furniture)
     const [atRest, ...others] = poses
     const search = createSearch(plan, [atRest])
@@ -349,7 +352,7 @@ export const testRooms = (file: number) => {
       }
     })
 
-    it.each([
+    it.skipIf(isLesson).each([
       { how: "with its leaves", now: search },
       { how: "without its leaves", now: bareSearch },
       ...others.map((pose) => ({
@@ -391,35 +394,41 @@ export const testRooms = (file: number) => {
         expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
       }
     }
-    it("has every jar and chest in reach", () => {
+    it.skipIf(isLesson)("has every jar and chest in reach", () => {
       expectPropsInReach(playing(standAt(plan, 0)).spots)
     })
 
-    it.runIf(furniture)("has them in reach after all in it was struck", () => {
-      const { now, poses: left } = struckIn(plan, furniture)
-      const after = createSearch(now, left)
-      expectPropsInReach(after(standAt(now, 0)).spots)
-    })
+    it.runIf(furniture && !isLesson)(
+      "has them in reach after all in it was struck",
+      () => {
+        const { now, poses: left } = struckIn(plan, furniture)
+        const after = createSearch(now, left)
+        expectPropsInReach(after(standAt(now, 0)).spots)
+      },
+    )
 
-    it("has every floor in reach on which foes of a later wave may stand", () => {
-      const [side] = doorsOf(plan)
-      const { spots } = playing(standAt(plan, side))
-      const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
-      const floors = floorsIn(
-        plan.grid,
-        plan.doors.map(({ box }) => box),
-        homes,
-      )
-      const lost = floors.filter(
-        ({ x, y }) =>
-          !spots.some(
-            (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
-          ),
-      )
-      expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
-    })
+    it.skipIf(isLesson)(
+      "has every floor in reach on which foes of a later wave may stand",
+      () => {
+        const [side] = doorsOf(plan)
+        const { spots } = playing(standAt(plan, side))
+        const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
+        const floors = floorsIn(
+          plan.grid,
+          plan.doors.map(({ box }) => box),
+          homes,
+        )
+        const lost = floors.filter(
+          ({ x, y }) =>
+            !spots.some(
+              (spot) => spot.y === y && Math.abs(spot.x - x) < CELL * 2,
+            ),
+        )
+        expect(lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])
+      },
+    )
 
-    it("has every weapon that it offers in reach", () => {
+    it.skipIf(isLesson)("has every weapon that it offers in reach", () => {
       const { spots } = playing(standAt(plan, 0))
       const run = newRun()
       const room = createRoom(plan, plan.doors, 0)
@@ -441,11 +450,14 @@ export const testRooms = (file: number) => {
       )
     })
 
-    it("has a way out of every place that a hero can fall into", () => {
-      const { lost } = inSpikes(standAt(bare, 0))
-      const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
-      expect(places).toEqual([])
-    })
+    it.skipIf(isLesson)(
+      "has a way out of every place that a hero can fall into",
+      () => {
+        const { lost } = inSpikes(standAt(bare, 0))
+        const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
+        expect(places).toEqual([])
+      },
+    )
 
     it("has ground under all that stands in it, and not a leaf", () => {
       for (const { mark, x, y } of plan.marks) {

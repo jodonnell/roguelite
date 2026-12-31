@@ -17,11 +17,13 @@ import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
 import { createAuraView } from "./gear/aura"
 import { createLyingView } from "./gear/lying"
+import { createGiftsView } from "./gifts"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
@@ -35,6 +37,7 @@ import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
+import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
 
@@ -66,6 +69,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const shots = createShotsView()
   const room = createRoomView()
   const laundry = createLaundryView()
+  const lessons = createLessonsView(hands.device)
   const leaves = createLeavesView()
   const traps = createTrapsView()
   const furniture = createFurnitureView(hands.comfort)
@@ -84,10 +88,12 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
+  const sweep = createSweepView(hero.view)
   const plate = createPlate()
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
+  const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -98,6 +104,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.middle },
+    lessons,
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
@@ -124,6 +131,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
     { view: aura.front },
+    sweep,
+    gifts,
     { view: finds.front },
     {
       view: quirks.before,
@@ -173,11 +182,13 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
+      gifts.bring(now, screen.bought)
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
+        lessons,
         furniture,
         { view: furniture.front },
         traps,

@@ -43,8 +43,16 @@ import type { TrapPlan } from "@/src/sim/traps/trap"
  * leads nowhere is walled up. Over a door in the floor goes a row of platforms, to
  * stand on. Side doors are three cells high.
  */
-/** A nook is there only if somebody lives in it now: see `src/sim/folk/`. */
-export type Kind = "start" | "hall" | "treasure" | "trap" | "boss" | "nook"
+export type Kind =
+  | "start"
+  | "hall"
+  | "treasure"
+  | "trap"
+  | "boss"
+  /** It is there only if somebody lives in it now: see `src/sim/folk/`. */
+  | "nook"
+  /** Only for the first heir of the family: see `firstCastle.ts`. */
+  | "first"
 
 /** The mark of whoever lives in a nook. */
 export const GUEST_MARK = "&"
@@ -67,6 +75,8 @@ export type RoomTemplate = Picture &
     tale?: string
     /** Which piece of furniture each number in the picture is. */
     furniture?: Readonly<Record<number, FurnitureName>>
+    /** Whether a weapon is always there to be taken. */
+    hasWeapon?: boolean
     /** What the castle itself does in it: see `src/sim/traps/`. */
     traps?: readonly TrapPlan[]
   }>
