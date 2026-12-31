@@ -80,7 +80,7 @@ export type Screen = Readonly<{ column: number; row: number }>
 export type Door = Readonly<{ side: Side; screen: Screen; box: Box }>
 
 /** A platform that is drawn as what it says, in cells. */
-export type Ledge = Readonly<{
+type Ledge = Readonly<{
   word: string
   column: number
   row: number

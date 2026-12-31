@@ -75,13 +75,20 @@ const startGame = async () => {
       volume.step(pressed, isPaused && !menu.page)
       const buttons = menu.step(pressed, screen)
       if (screen.name === "run") screen.run.help = comfort.help
-      game.step(buttons)
-      view.step(game.screen)
-      rumble.step(game)
+      if (!view.isWaiting(screen)) {
+        game.step(buttons)
+        view.step(game.screen)
+        rumble.step(game)
+      }
       sound.step(game, buttons)
     },
   })
-  stage.app.ticker.add(() => {
+  const { app } = stage
+  const context = app.canvas.getContext("webgl2")
+  app.ticker.add(() => {
+    // A frame may come before it is told below that the card is gone.
+    app.stage.visible = !context?.isContextLost()
+    if (!app.stage.visible) return
     loop.advance()
     view.draw(game, loop.alpha())
     growWords(comfort.words)
@@ -93,6 +100,20 @@ const startGame = async () => {
   for (const type of ["blur", "gamepaddisconnected"]) {
     window.addEventListener(type, game.goAway)
   }
+
+  // The graphics card may be taken away for a while, as when a laptop wakes up.
+  // Nobody can see then, and what is made meanwhile would stay broken.
+  app.canvas.addEventListener("webglcontextlost", () => {
+    app.stop()
+    loop.stop()
+  })
+  app.canvas.addEventListener("webglcontextrestored", () => {
+    // Pixi believes that some pictures are still there, and shows them black.
+    app.renderer.resetState()
+    view.restore()
+    app.start()
+    loop.start()
+  })
 
   // With ?debug the game can be looked into and changed from the console.
   if (query.has("debug"))

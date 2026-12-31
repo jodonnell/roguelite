@@ -145,6 +145,7 @@ export const createHeirsPage = (hands: Hands): Page => {
   return {
     view,
     setPlate: surface.setPlate,
+    rest: surface.rest,
     enter() {
       isLit = false
       chosen = -1

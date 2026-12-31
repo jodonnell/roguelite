@@ -68,6 +68,44 @@ beforeEach(() => {
   saved = null
 })
 
+describe("what comes next", () => {
+  const nextOf = (game: Game) => {
+    const next = game.foresee()
+    if (!next) throw new Error("Nothing is foreseen")
+    return next.castle
+  }
+
+  it("is the castle that is entered then, whatever is chosen", () => {
+    const game = openGame()
+    const first = nextOf(game)
+    press(game, "confirm")
+    expect(nextOf(game)).toEqual(first)
+    press(game, "right")
+    press(game, "confirm")
+    game.legacy.gold = 10_000
+    choose(game, "heavyHeels")
+    press(game, "confirm")
+    expect(nextOf(game)).toEqual(first)
+    choose(game, "go")
+    press(game, "confirm")
+    expect(runOf(game).castle).toEqual(first)
+    expect(game.foresee()).toBeNull()
+
+    die(game)
+    const second = nextOf(game)
+    expect(second).not.toEqual(first)
+    turnPage(game)
+    expect(toRun(game).castle).toEqual(second)
+  })
+
+  it("changes nothing by being looked at", () => {
+    const [looked, other] = [openGame(), openGame()]
+    looked.foresee()
+    looked.foresee()
+    expect(looked.legacy).toEqual(other.legacy)
+  })
+})
+
 describe("the way through the game", () => {
   it("begins with the title, and any button leads on", () => {
     for (const button of ["confirm", "jump", "right", "pause"] as const) {

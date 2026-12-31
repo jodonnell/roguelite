@@ -33,7 +33,8 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     )
   const from = await heroX()
   await page.keyboard.down("ArrowRight")
-  await expect.poll(heroX).toBeGreaterThan(from + 100)
+  // Who hurries through the pages waits until the first room is painted.
+  await expect.poll(heroX, { timeout: 20_000 }).toBeGreaterThan(from + 100)
   await page.keyboard.up("ArrowRight")
 
   await page.evaluate(() => {

@@ -4,6 +4,7 @@ import type { GameEvent } from "@/src/sim/events"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Prop } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
+import type { Corner } from "../hud/clear"
 import type { createNumbers } from "../sparks/numbers"
 import type { Sparks } from "../sparks/sparks"
 import type { createWrecks } from "../sparks/wrecks"
@@ -34,7 +35,7 @@ export type Tools = Omit<
     /** What there was in the last step: whoever fell is missing in this one. */
     before: { foes: readonly Foe[]; props: readonly Prop[] }
     /** The corner of the part of the room that is seen. */
-    corner: () => PointData
+    corner: () => Corner
     comfort: Pick<Comfort, "numbers">
     pops: ReturnType<typeof createPops>
     celebrate: (finale: Finale) => void
