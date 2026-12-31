@@ -296,6 +296,23 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(cream, 24),
   ],
+  /** Half a window. It lets the rain in. */
+  skylurk: ([cream, copper, moon]) => [
+    {
+      points: [-24, 0, -22, -17, -12, -29, 0, -33, 12, -29, 22, -17, 24, 0],
+      colors: [copper],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-16, -2, -14, -14, -7, -23, 0, -25, 7, -23, 14, -14, 16, -2],
+      colors: [moon, cream],
+      outer: 3,
+      light: 1.3,
+      cut: half,
+    },
+    brim(copper, 27),
+  ],
   /** A small stone with a round top, and a daisy that has come up on it. */
   stenotaph: ([a, b, gold, white]) => [
     {

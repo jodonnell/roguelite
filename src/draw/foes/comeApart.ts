@@ -210,6 +210,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     apart: 3,
     isFromBelow: true,
   },
+  // Its eye goes back to where it came from.
+  skylurk: {
+    most: "clatters",
+    but: { rises: ["eye"], topples: ["frame"] },
+    apart: 2,
+  },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },

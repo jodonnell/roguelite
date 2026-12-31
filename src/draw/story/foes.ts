@@ -92,6 +92,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "It melted away, as compliments do.",
     "Mind the wax, said %, to nobody.",
   ],
+  skylurk: [
+    "The Skylurk was shown the door, and took it badly.",
+    "One of its eyes was the moon. It has gone home.",
+    "% shut that window for good. There was a draft.",
+  ],
   slipsmith: [
     "The Slipsmith slipped up.",
     "Whoops, it said, and meant it.",

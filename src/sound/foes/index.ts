@@ -26,6 +26,7 @@ import { overdue } from "./overdue"
 import { pewter } from "./pewter"
 import { plainVoice } from "./plain"
 import { puddlewick } from "./puddlewick"
+import { skylurk } from "./skylurk"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
 import { stenotaph } from "./stenotaph"
@@ -61,6 +62,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   overdue,
   pewter,
   puddlewick,
+  skylurk,
   slipsmith,
   sloshpot,
   stenotaph,

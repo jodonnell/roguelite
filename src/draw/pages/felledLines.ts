@@ -31,6 +31,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
   puddlewick: "A Puddlewick dripped on #, who was not waxproof.",
+  skylurk: "A Skylurk lifted #'s spirits, and then it shut.",
   slipsmith: "# slipped up. The Slipsmith had seen to that.",
   sloshpot: "A Sloshpot was spilled all over #. It won't wash out.",
   stenotaph: "The Stenotaph put a full stop after #.",

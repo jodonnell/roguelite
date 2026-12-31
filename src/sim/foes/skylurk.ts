@@ -1,0 +1,209 @@
+import { clamp } from "@/src/sim/between"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import {
+  CELL,
+  ceilingAbove,
+  cellAt,
+  type Grid,
+  isStoneAt,
+  isThin,
+} from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { type Foe, type FoeKind, setMood } from "./foe"
+import { isDown, lieOn, stayDown } from "./liesOn"
+
+const WIDTH = 136
+const HEIGHT = 124
+/** So high it hangs over the floor of the hero: no jump gets there without its light. */
+const HOVER = 5.4 * CELL
+/** Its cords are never shorter than this. */
+const LEAST_CORD = 14
+const NOTICES = 12 * CELL
+const LEASH = 10 * CELL
+/** Slower than a walk. */
+const CREEP_SPEED = 3
+const HAUL_SPEED = 4
+const ACCELERATION = 0.1
+/** It opens when it is so exactly over the hero. */
+const OVER = 34
+const IDLE_STEPS = 56
+
+/** Its shutters swing open, and there is only a little light yet. */
+const OPENING_STEPS = 34
+/** Then it draws up all that is in its light, for so long. */
+const LIFTING_STEPS = 80
+const SNAP_STEPS = 10
+const REST_STEPS = 96
+/** With a finger in its eye. */
+const POKED_STEPS = 140
+
+const BEAM_HALF = 74
+/** It lets go of who is out of its light by so much. */
+const LIFT = 2.4
+const LIFT_SPEED = 9
+/** What is all the way up has its middle so little over its lower rim, and is seen. */
+const DANGLES = 22
+/** From this weight on, the moon is no use. */
+const TOO_HEAVY = 4
+const BITE = 26
+
+/** Over a door in the floor there is a row of platforms, so many rows from the end. */
+const HATCH = 2
+
+/** The first stone under it, where its light ends. It gets past ledges, but no hatch. */
+export const floorUnderIt = (grid: Grid, { x, y }: Foe): number => {
+  const last = grid.length * CELL
+  for (let at = y; at < last; at += CELL / 4) {
+    const row = Math.floor(at / CELL)
+    const isHatch =
+      row >= grid.length - HATCH &&
+      isThin(cellAt(grid, Math.floor(x / CELL), row))
+    if (!isHatch && !isStoneAt(grid, x, at)) continue
+    return row * CELL > y ? row * CELL : at
+  }
+  return last
+}
+
+/** Its light: how far it is open, and how strongly it draws, both from 0 to 1. */
+export const beamOf = ({
+  mood,
+  moodSteps,
+}: Foe): Readonly<{ open: number; lift: number; half: number }> | null => {
+  if (mood !== "windup") return null
+  const open = Math.min(1, moodSteps / OPENING_STEPS)
+  const lift = clamp((moodSteps - OPENING_STEPS) / LIFTING_STEPS, 0, 1)
+  return { open, lift, half: BEAM_HALF * open }
+}
+
+const lightOf = (foe: Foe, grid: Grid): Box => ({
+  left: foe.x - BEAM_HALF,
+  right: foe.x + BEAM_HALF,
+  top: foe.y - foe.height,
+  bottom: floorUnderIt(grid, foe) + 2,
+})
+
+type Lifted = { y: number; vy: number; height: number }
+
+/** Takes the weight from something, until it is right before its mouth. */
+const lift = (foe: Foe, one: Lifted) => {
+  const left = one.y - one.height / 2 - (foe.y - DANGLES)
+  const speed = clamp(left / 7, -2, LIFT_SPEED)
+  one.vy = Math.max(-speed, one.vy - LIFT)
+}
+
+/** The sky comes in, and all that has little weight goes to meet it. */
+const drawUp = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const { grid, foes, loot } = run.rooms[run.at]
+  const light = lightOf(foe, grid)
+  const isIn = (one: Parameters<typeof boxOf>[0]) =>
+    Math.abs(one.x - foe.x) < BEAM_HALF && overlaps(light, boxOf(one))
+  if (isIn(hero) && hero.move !== "plunge" && hero.move !== "dash") {
+    lift(foe, hero)
+  }
+  for (const other of foes) {
+    const { flies, isBoss, weight } = kindOf(other.kind)
+    if (other === foe || flies || isBoss || other.reign) continue
+    if (weight >= TOO_HEAVY || !isIn(other)) continue
+    lift(foe, other)
+    // It only kicks its legs, and drifts to where it is bitten.
+    other.vx = (foe.x - other.x) / 14
+    other.dazedSteps = Math.max(other.dazedSteps, 3)
+  }
+  for (const one of loot) if (!one.isTaken && isIn(one)) lift(foe, one)
+}
+
+const creep = (foe: Foe, run: Run) => {
+  const { hero } = run
+  const { grid } = run.rooms[run.at]
+  const isNear =
+    Math.abs(hero.x - foe.homeX) < NOTICES && Math.abs(hero.y - foe.y) < NOTICES
+  if (!isNear) foe.aimY = 0
+  else if (hero.isGrounded || !foe.aimY) foe.aimY = hero.y
+  const x = isNear
+    ? clamp(hero.x, foe.homeX - LEASH, foe.homeX + LEASH)
+    : foe.homeX
+  const highest =
+    ceilingAbove(grid, foe.x, foe.y - foe.height) + LEAST_CORD + foe.height
+  const y = Math.max(highest, (foe.aimY || foe.homeY) - HOVER)
+  const speed = clamp((x - foe.x) / 10, -CREEP_SPEED, CREEP_SPEED)
+  foe.vx += (speed - foe.vx) * ACCELERATION
+  foe.vy = clamp((y - foe.y) / 8, -HAUL_SPEED, HAUL_SPEED)
+  if (Math.abs(hero.x - foe.x) > OVER) foe.facing = hero.x < foe.x ? -1 : 1
+  const isOver = Math.abs(hero.x - foe.x) < OVER && hero.y - hero.height > foe.y
+  const isSet = Math.abs(y - foe.y) < CELL / 2
+  const isLit = hero.y <= floorUnderIt(grid, foe) + 2
+  if (isNear && isOver && isSet && isLit && foe.moodSteps > IDLE_STEPS) {
+    setMood(foe, "windup")
+  }
+}
+
+/**
+ * A skylight that has left its roof, and lets the moon in wherever it likes. All that
+ * stands in that light goes up, friend and foe and gold, and then its shutters snap.
+ * Walk out of the light, or let it carry you, and poke it in the eye.
+ */
+export const skylurk: FoeKind = {
+  name: "Skylurk",
+  mark: "K",
+  width: WIDTH,
+  height: HEIGHT,
+  health: 34,
+  weight: 2.4,
+  touch: 18,
+  flies: true,
+  gold: 13,
+  // Whom it can lift, and so whom one can have it bite.
+  goesWith: ["candleback", "sloshpot"],
+  // Only its shutters bite.
+  isHarmless: ({ mood }) => mood !== "strike",
+  softness: (foe) =>
+    foe.attack === "poked"
+      ? 1.6
+      : isDown(foe) || foe.mood === "windup"
+        ? 1.3
+        : 1,
+  tramples: (foe) =>
+    foe.mood === "strike" ? { box: boxOf(foe), damage: BITE } : null,
+  onHit(foe, run) {
+    stayDown(foe)
+    if (foe.mood !== "windup") return
+    foe.attack = "poked"
+    const { x, y } = foe
+    run.events.push({ type: "antic", foe: "skylurk", what: "blinks", x, y })
+  },
+  act(foe, run) {
+    lieOn(foe)
+    if (foe.attack === "poked" && foe.mood !== "rest") setMood(foe, "rest")
+    switch (foe.mood) {
+      case "idle":
+        creep(foe, run)
+        break
+      case "windup":
+        foe.vx *= 0.7
+        foe.vy = 0
+        if (foe.moodSteps >= OPENING_STEPS) drawUp(foe, run)
+        if (foe.moodSteps >= OPENING_STEPS + LIFTING_STEPS) {
+          setMood(foe, "strike")
+        }
+        break
+      case "strike":
+        foe.vx = 0
+        foe.vy = 0
+        if (foe.moodSteps >= SNAP_STEPS) setMood(foe, "rest")
+        break
+      case "rest":
+        foe.vx *= 0.8
+        foe.vy = 0
+        if (
+          foe.moodSteps < (foe.attack === "poked" ? POKED_STEPS : REST_STEPS)
+        ) {
+          break
+        }
+        foe.attack = ""
+        setMood(foe, "idle")
+        break
+    }
+  },
+}

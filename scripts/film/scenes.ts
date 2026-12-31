@@ -493,6 +493,36 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
+  /** The sky comes in, takes a beetle along, and is poked in the eye the next time. */
+  "roof-light": () =>
+    inRoom({
+      room: "ironingDay",
+      part: 2,
+      column: 9,
+      floor: 16,
+      hero: "bellguard",
+      stage(run) {
+        alone(run)
+        const lurk = put(run, "skylurk", { away: 1, health: 34, up: 5 })
+        const beetle = put(run, "candleback", { away: 1, health: 30 })
+        Object.assign(lurk, { stunSteps: 0 })
+        Object.assign(beetle, { stunSteps: 100 })
+        run.hero.safeSteps = 130
+      },
+      press: (at, { hero, rooms, at: here }) => {
+        const [lurk] = rooms[here].foes
+        const isSecond = at > 330
+        if (lurk?.kind !== "skylurk") return {}
+        if (!isSecond) {
+          return lurk.mood === "windup" && lurk.moodSteps > 20
+            ? { left: hero.x > lurk.x - 260 }
+            : {}
+        }
+        const isUp = hero.y < lurk.y + 40
+        return { attack: isUp && at % 14 < 3, right: hero.x < lurk.x - 60 }
+      },
+      steps: 620,
+    }),
   "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
