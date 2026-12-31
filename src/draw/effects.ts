@@ -39,7 +39,7 @@ const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
-  bell: ["#d9923a", "#ffcf4a"],
+  bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
@@ -303,12 +303,15 @@ export const createEffects = (): Effects => {
         shakeBy(26)
         break
       case "crack":
-        ring(event, 240, GOLD)
+        // A piece of its house comes off.
+        glow(event, 300, "#ffd45a")
+        ring(event, 330, GOLD)
         burst(event, {
-          count: 24,
-          colors: SHOT_COLORS.bell,
-          speed: 15,
-          size: 14,
+          count: 34,
+          colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
+          vy: -5,
+          speed: 17,
+          size: 22,
         })
         shakeBy(MOST_SHAKE)
         break
