@@ -106,10 +106,10 @@ describe("every find", () => {
     expect(new Set(titles).size).toBe(findNames.length)
   })
 
-  it("does something by itself, but for the two whose rules are elsewhere", () => {
+  it("does something by itself, but for the one whose rules are elsewhere", () => {
     const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
-    // The wishbone's is that of the cards, and the racket's that of shots.
-    expect(plain.length).toBeLessThanOrEqual(2)
+    // The wishbone's is that of the cards.
+    expect(plain.length).toBeLessThanOrEqual(1)
   })
 })
 
@@ -121,8 +121,7 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    // A spare tomorrow eats all the others, one after the other, and then it is over.
-    check(findNames, 5 + findNames.length)
+    check(findNames)
   })
 
   it("go the same way again with the same seed", () => {

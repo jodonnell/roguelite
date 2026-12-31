@@ -3,16 +3,7 @@ import { PROPS } from "@/src/sim/props"
 import { nextIdIn } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import type { Find, Thing } from "./find"
-import {
-  floorUnder,
-  foesNear,
-  hasFind,
-  hit,
-  mightOf,
-  putThing,
-  tell,
-} from "./harm"
-import { crackEgg } from "./gandersCough"
+import { floorUnder, foesNear, hit, mightOf, putThing, tell } from "./harm"
 
 const SPEED = 23
 const FLIES_FOR = 44
@@ -24,10 +15,6 @@ const MOST_JARS = 12
 
 const smash = (run: Run, jar: Thing) => {
   jar.lasts = 0
-  if (hasFind(run, "gandersCough")) {
-    crackEgg(run, jar)
-    return
-  }
   tell(run, "pottersApology", jar, REACH)
   for (const foe of foesNear(run, jar, REACH)) {
     hit(run, foe, mightOf(run) * SMASH, jar.x - jar.facing * CELL)

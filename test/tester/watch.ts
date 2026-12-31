@@ -1,7 +1,6 @@
 import type { FoeName } from "@/src/sim/foes"
 import { hasQuirk, type QuirkName } from "@/src/sim/quirks"
 import type { FindName } from "@/src/sim/finds"
-import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { SERVES_REACH, TABLE_COST } from "@/src/sim/finds/tableForOne"
 import { type Body, boxOf } from "@/src/sim/body"
 import { champions } from "@/src/sim/champions"
@@ -124,7 +123,6 @@ const goldOf = (run: Run) =>
 
 /** Finds that eat gold whenever they do something. */
 const COST: Partial<Record<FindName, number>> = {
-  purseWithTeeth: BITE_COST,
   tableForOne: TABLE_COST,
 }
 
@@ -137,14 +135,10 @@ const paid = ({ stats, rooms }: Run, at: number, gold: number) =>
   Math.max(1, Math.round(gold * stats.goldShare * rooms[at].riches))
 
 /**
- * Finds that find gold of their own: coins for a clap, twice as much in the light of a
- * sunset, and what a purse spits out. An egg or a cake of theirs costs or pays nothing.
+ * Finds that find gold of their own: coins for a clap, and twice as much in the light
+ * of a sunset. A cake of theirs costs or pays nothing.
  */
-const PAYING_FINDS: readonly FindName[] = [
-  "bottledSunset",
-  "jestersApplause",
-  "purseWithTeeth",
-]
+const PAYING_FINDS: readonly FindName[] = ["bottledSunset", "jestersApplause"]
 /** Quirks that find gold of their own, and how much of it in one step at most. */
 const PAYING: readonly QuirkName[] = [
   "hatLover",
@@ -312,9 +306,6 @@ export const watch = (run: Run) => {
         event.deed === "worked"
       // Less than nothing only for a tester who has more health than there is.
       if (isMended) most += Math.max(0, event.reach)
-      if (event.type === "find" && event.find === "spareTomorrow") {
-        most = stats.health
-      }
       // The crown takes the wound once more, and the clock brings it when it is late.
       if (event.type === "find" && event.find === "eggshellCrown") {
         for (const other of events) {

@@ -16,7 +16,7 @@ import { pageSounds, turnPage } from "./pages/turns"
 import { evened } from "./levels"
 import { FIGHTS, TELLS, warnOf } from "./fights"
 import { furnitureSounds } from "./furniture"
-import { playEaten, playFind } from "./finds"
+import { playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { hurt } from "./heroes"
 import { dashes, hits, swings } from "./heroes/moves"
@@ -538,7 +538,6 @@ const SOUNDS: {
 
   // Finds.
   find: (synth, { find, reach }) => playFind(synth, find, reach),
-  eaten: (synth) => playEaten(synth),
   nip(synth) {
     const fizz = { length: 0.05, loud: vary(0.24, 0.3), q: 1.4 }
     noise(synth, { from: vary(1900, 0.2), to: 1200, ...fizz })

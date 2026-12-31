@@ -1,9 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { boxOf } from "@/src/sim/body"
 import type { FindName } from "@/src/sim/finds"
 import { BEAT_STEPS } from "@/src/sim/finds/threeLeggedMetronome"
-import { NO_HELP } from "@/src/sim/help"
-import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
@@ -136,41 +133,5 @@ describe("a moon in a bucket", () => {
     play(run, {}, 10)
     expect(heavy.y).toBeGreaterThan(y - 60)
     expect(run.finds.things).toHaveLength(0)
-  })
-})
-
-describe("a racket that cheats", () => {
-  const meet = (finds: readonly FindName[], look: ShotLook) => {
-    const run = fieldWith(finds)
-    run.help = NO_HELP
-    const foe = putFoe(run, 500)
-    const { left, top } = boxOf(run.hero)
-    run.hero.facing = 1
-    play(run, { attack: true }, 1)
-    launch(run, {
-      look,
-      size: 30,
-      damage: 10,
-      gravity: 0,
-      x: left + 130,
-      y: top + 60,
-      vx: -2,
-      vy: 0,
-    })
-    play(run, {}, 90)
-    return lossOf(foe)
-  }
-
-  it("sends back what is struck out of the air, and harder", () => {
-    expect(meet([], "blot")).toBe(0)
-    expect(meet(["cheatingRacket"], "blot")).toBeGreaterThan(10)
-  })
-
-  it("does nothing about what can't be struck", () => {
-    expect(meet(["cheatingRacket"], "wave")).toBe(0)
-  })
-
-  it("lets a button go, as its thread is there to be cut", () => {
-    expect(meet(["cheatingRacket"], "button")).toBe(0)
   })
 })

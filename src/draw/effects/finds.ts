@@ -39,15 +39,6 @@ export const finds = {
     glow(event, 150, PRESENT[0])
     burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
   },
-  /** Two bites, and nothing is left but crumbs. */
-  eaten(event, { burst, ring, glow }) {
-    const { x, y } = event
-    const { colors } = findLooks[event.find]
-    const over = { x, y: y - 130 }
-    glow(over, 200, colors[0])
-    ring(over, 120, colors)
-    burst(over, { count: 18, colors, speed: 7, size: 20, gravity: 0.4 })
-  },
   gained(event, { burst, ring, glow }) {
     const { x, y } = event
     const { colors } = findLooks[event.find]

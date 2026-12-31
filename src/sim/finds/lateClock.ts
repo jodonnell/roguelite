@@ -16,11 +16,7 @@ const forget = (run: Run) => {
 
 /** The hero has just got up again, and what was before is over. */
 const hasRisen = ({ events }: Run) =>
-  events.some(
-    (event) =>
-      event.type === "hatch" ||
-      (event.type === "find" && event.find === "spareTomorrow"),
-  )
+  events.some(({ type }) => type === "hatch")
 
 export const lateClock: Find = {
   name: "The Clock That Runs Late",

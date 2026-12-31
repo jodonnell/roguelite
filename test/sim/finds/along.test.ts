@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import { findOf, type FindName } from "@/src/sim/finds"
-import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { giveFind } from "@/src/sim/finds/bag"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { APART, BELL_HEIGHT } from "@/src/sim/furniture/twinBells"
@@ -56,43 +55,6 @@ describe("a comet on a leash", () => {
     play(run, {}, 120)
     const [comet] = run.finds.things
     expect(Math.abs(comet.x - run.hero.x)).toBeLessThan(200)
-  })
-})
-
-describe("the purse with teeth", () => {
-  it("goes after foes by itself and bites them, for gold", () => {
-    const run = fieldWith(["purseWithTeeth"])
-    const foe = putFoe(run, 300)
-    run.gold = 10 * BITE_COST
-    const events = playUntil(run, () => lossOf(foe) > 0)
-    expect(didIn(events, "purseWithTeeth")).toHaveLength(1)
-    expect(run.gold).toBe(9 * BITE_COST)
-  })
-
-  it("does nothing for nothing", () => {
-    const run = fieldWith(["purseWithTeeth"])
-    const foe = putFoe(run, 200)
-    run.gold = BITE_COST - 1
-    play(run, {}, 300)
-    expect(lossOf(foe)).toBe(0)
-    expect(run.gold).toBe(BITE_COST - 1)
-  })
-
-  it("pays for whoever it fells", () => {
-    const run = fieldWith(["purseWithTeeth"])
-    putFoe(run, 200, { health: 1 })
-    run.gold = BITE_COST
-    const goldThere = () =>
-      run.rooms[run.at].loot.reduce((sum, { value }) => sum + value, run.gold)
-    const plain = fieldWith([])
-    putFoe(plain, 100, { health: 1 })
-    swing(plain)
-    const usual = plain.rooms[plain.at].loot.reduce(
-      (sum, { value }) => sum + value,
-      plain.gold,
-    )
-    playUntil(run, () => run.rooms[run.at].foes.length === 0)
-    expect(goldThere()).toBeGreaterThan(usual)
   })
 })
 

@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { findNames, type FindName, findOf } from "@/src/sim/finds"
 import { pairOf, pairs } from "@/src/sim/finds/pairs"
 import { STEAM_REACH } from "@/src/sim/finds/quarrelsomeKettle"
-import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -101,24 +100,6 @@ describe("pairs that do something wonderful", () => {
     expect(bounces(["leftBehindShadow", "duchessCushion"])).toBe(1)
   })
 
-  it("have a jar that flies burst as wide as an egg", () => {
-    const reachOf = (finds: readonly FindName[]) => {
-      const run = fieldWith(finds)
-      const { x, y } = run.hero
-      const jar = { kind: "jar", id: 7000, x: x + 90, y, hits: 1 } as const
-      run.rooms[run.at].props.push(jar)
-      putFoe(run, 400)
-      run.finds.has = [...finds]
-      const events = [...swing(run), ...play(run, {}, 60)]
-      return Math.max(
-        ...events.map((one) => (one.type === "find" ? one.reach : 0)),
-      )
-    }
-    expect(reachOf(["pottersApology", "gandersCough"])).toBeGreaterThan(
-      reachOf(["pottersApology"]),
-    )
-  })
-
   it("bring lightning down on the beat", () => {
     const run = fieldWith(["threeLeggedMetronome", "sockThunder"])
     const beside = putFoe(run, 330)
@@ -179,30 +160,6 @@ describe("pairs that do something wonderful", () => {
       return loot.reduce((sum, { value }) => sum + value, run.gold)
     }
     expect(coins(true)).toBeGreaterThan(2 * coins(false))
-  })
-
-  it("have a purse lay an egg now and then", () => {
-    const run = fieldWith(["purseWithTeeth", "gandersCough"])
-    run.gold = 100
-    putFoe(run, 300)
-    playUntil(
-      run,
-      ({ finds }) => finds.things.some(({ find }) => find === "gandersCough"),
-      {},
-      400,
-    )
-  })
-
-  it("send hushed shots back", () => {
-    const run = fieldWith(["cheatingRacket", "librariansShush"])
-    run.spell = { name: "springCabbage", effort: 1000 }
-    const foe = putFoe(run, 500)
-    const { x, y } = run.hero
-    const flight = { size: 30, damage: 10, gravity: 0, vx: -1, vy: 0 }
-    launch(run, { look: "blot", x: x + 300, y: y - 60, ...flight })
-    play(run, { conjure: true }, 2)
-    expect(run.shots.every(({ isFriendly }) => isFriendly)).toBe(true)
-    playUntil(run, () => lossOf(foe) > 0)
   })
 
   it("have chairs make foes float", () => {

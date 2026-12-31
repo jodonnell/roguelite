@@ -68,43 +68,6 @@ describe("the pickled bees", () => {
   })
 })
 
-describe("the gander's cough", () => {
-  const coin = (run: Run, value: number) => {
-    run.rooms[run.at].loot.push({
-      ...run.hero,
-      look: "coin",
-      value,
-      age: 0,
-      isTaken: true,
-      over: null,
-    })
-    play(run, {}, 30)
-  }
-
-  it("makes eggs of gold, that a jump leaves behind, and they burst", () => {
-    const run = fieldWith(["gandersCough"])
-    const foe = putFoe(run, 130)
-    coin(run, 5)
-    expect(countOf(run, "gandersCough")).toBe(0)
-    coin(run, 60)
-    const eggs = countOf(run, "gandersCough")
-    expect(eggs).toBeGreaterThan(0)
-    play(run, { jump: true }, 2)
-    expect(countOf(run, "gandersCough")).toBe(eggs - 1)
-    expect(lossOf(foe)).toBe(0)
-    play(run, {}, 100)
-    expect(lossOf(foe)).toBeGreaterThan(0)
-  })
-
-  it("keeps them while there is nobody to throw them at", () => {
-    const run = fieldWith(["gandersCough"])
-    coin(run, 60)
-    const eggs = countOf(run, "gandersCough")
-    play(run, { jump: true }, 2)
-    expect(countOf(run, "gandersCough")).toBe(eggs)
-  })
-})
-
 describe("a table for one", () => {
   it("serves a cake when a room is won, and wants to be paid", () => {
     const run = fieldWith(["tableForOne"])

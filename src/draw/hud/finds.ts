@@ -78,12 +78,6 @@ export const createFindsRow = (): FindsRow => {
       const gained = run.events.flatMap((event) =>
         event.type === "gained" ? [event.find] : [],
       )
-      // One that was eaten is gone, and the others move together.
-      items = items.filter((item) => {
-        if (run.finds.has.includes(item.name)) return true
-        item.view.destroy({ children: true })
-        return false
-      })
       for (const name of run.finds.has.slice(items.length)) {
         add(name, run, seen, gained.includes(name))
       }

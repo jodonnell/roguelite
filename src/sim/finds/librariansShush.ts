@@ -5,7 +5,6 @@ import { pick } from "@/src/sim/random"
 import type { ShotLook } from "@/src/sim/shots"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
-import { serveBack } from "./cheatingRacket"
 import type { Find } from "./find"
 import { foesNear, heroMiddle, tell } from "./harm"
 
@@ -54,7 +53,7 @@ export const librariansShush: Find = {
       }
       for (const shot of run.shots) {
         if (shot.isFriendly || BELONGS.includes(shot.look)) continue
-        if (!serveBack(run, shot)) burst(run, shot)
+        burst(run, shot)
       }
     },
   },

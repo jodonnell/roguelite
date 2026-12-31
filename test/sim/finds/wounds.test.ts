@@ -1,6 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { findNames, type FindName } from "@/src/sim/finds"
-import { loseFind } from "@/src/sim/finds/bag"
 import { LATE_STEPS } from "@/src/sim/finds/lateClock"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -114,42 +112,5 @@ describe("the last candle-end", () => {
     play(run, {}, 100)
     expect(lossOf(foe)).toBe(0)
     expect(run.finds.things).toHaveLength(0)
-  })
-})
-
-describe("a spare tomorrow", () => {
-  const fall = (run: Run) => {
-    run.hero.health = 1
-    touch(run)
-  }
-
-  it("eats another find each time that the hero falls, and itself last", () => {
-    const run = fieldWith(["spareTomorrow", "pickledBees", "lateClock"])
-    for (const left of [2, 1, 0]) {
-      fall(run)
-      expect(run.ending).toBeNull()
-      expect(run.hero.health).toBeGreaterThan(1)
-      expect(run.hero.health).toBeLessThan(run.stats.health)
-      expect(run.finds.has).toHaveLength(left)
-      if (left > 0) expect(run.finds.has).toContain("spareTomorrow")
-    }
-    fall(run)
-    expect(run.ending).toBe("fallen")
-  })
-})
-
-describe("a find that is gone", () => {
-  it.each(findNames)("leaves nothing of %s behind", (name: FindName) => {
-    const run = fieldWith([name])
-    putFoe(run, 200)
-    play(run, { right: true, dash: true, attack: true }, 1)
-    play(run, {}, 10)
-    loseFind(run, name)
-    play(run, {}, 2)
-    const { things, tallies, saved, force, stretch } = run.finds
-    expect(things).toHaveLength(0)
-    expect(run.lure).toBeNull()
-    expect({ ...tallies, ...saved }).toEqual({})
-    expect([force, stretch]).toEqual([1, 1])
   })
 })

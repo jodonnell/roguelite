@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import type { FindName } from "@/src/sim/finds"
-import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
 import { play, playUntil } from "../play"
@@ -15,7 +14,6 @@ const holding = (weapon: WeaponName, finds: readonly FindName[]) => {
   const run = fieldWith(finds)
   run.weapon = weapon
   run.stats = statsOf(run.heir, {}, weapon)
-  run.gold = 1000
   return run
 }
 
@@ -59,7 +57,7 @@ const bounceOn = (finds: readonly FindName[], times: number) => {
 }
 
 describe("finds with a weapon that pecks", () => {
-  it.each(["threeLeggedMetronome", "purseWithTeeth"] as const)(
+  it.each(["threeLeggedMetronome"] as const)(
     "%s makes it no weaker, and doesn't act at every peck",
     (find) => {
       const { loss, did } = peckWith([find])
@@ -69,11 +67,6 @@ describe("finds with a weapon that pecks", () => {
       expect(did).toBeLessThan(300 / 20)
     },
   )
-
-  it("has the purse eat for a mouthful, and not for a peck", () => {
-    const { run, did } = peckWith(["purseWithTeeth"])
-    expect(1000 - run.gold).toBe(did * BITE_COST)
-  })
 
   it("has the dragon breathe once at a time", () => {
     const run = holding("woodpecker", ["dragonsLeftovers"])
@@ -135,7 +128,7 @@ describe("what finds do by themselves", () => {
       }
       return frozen
     }
-    expect(frozenWith(["threeLeggedMetronome", "purseWithTeeth"])).toBe(
+    expect(frozenWith(["threeLeggedMetronome", "cometOnALeash"])).toBe(
       frozenWith([]),
     )
   })
@@ -145,7 +138,6 @@ describe("finds with a boss that is worn out", () => {
   /** Strikes so many blows at one that rests, or that doesn't, and waits. */
   const lossIn = (mood: "idle" | "rest", finds: readonly FindName[]) => {
     const run = fieldWith(finds)
-    run.gold = 1000
     const boss = putFoe(run, 100, { kind: "huffkin" })
     const { x, y } = boss
     for (let i = 0; i < 180; i += 1) {
@@ -154,7 +146,7 @@ describe("finds with a boss that is worn out", () => {
     }
     return lossOf(boss)
   }
-  it.each(["threeLeggedMetronome", "purseWithTeeth", "cometOnALeash"] as const)(
+  it.each(["threeLeggedMetronome", "cometOnALeash"] as const)(
     "%s harms it then, and also while it has breath",
     (find) => {
       expect(lossIn("rest", [find])).toBeGreaterThan(lossIn("rest", []))

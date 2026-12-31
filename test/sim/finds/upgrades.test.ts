@@ -38,24 +38,6 @@ const touchWith = (run: Run, health: number) => {
   )
 }
 
-describe("the spare egg and a spare tomorrow", () => {
-  it("each get the hero up again, one after the other", () => {
-    const run = begin({ spareEgg: 1 }, ["spareTomorrow"])
-    const first = touchWith(run, 1)
-    expect(first).toContain("hatch")
-    expect(first).not.toContain("spareTomorrow")
-    expect(run.ending).toBeNull()
-
-    const second = touchWith(run, 1)
-    expect(second).toContain("spareTomorrow")
-    expect(second).not.toContain("hatch")
-    expect(run.ending).toBeNull()
-
-    touchWith(run, 1)
-    expect(run.ending).toBe("fallen")
-  })
-})
-
 describe("the spare egg and the clock that runs late", () => {
   it("hatches with as much health as ever, and the old wounds are over", () => {
     const hatched = (finds: readonly FindName[]) => {

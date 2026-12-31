@@ -17,18 +17,6 @@ const boom = (synth: Synth, from: number, loud: number, length = 0.22) => {
   noise(synth, { from: 1300, to: 300, q: 0.6, ...air })
 }
 
-/** A reed that quacks, coughs or honks. */
-const reed = (synth: Synth, from: number, to: number, length: number) =>
-  tone(synth, {
-    type: "sawtooth",
-    from,
-    to,
-    length,
-    loud: 0.16,
-    attack: 0.01,
-    cutoff: 1500,
-  })
-
 /** Wood on wood. */
 const knock = (synth: Synth, pitch: number, loud: number) => {
   tone(synth, {
@@ -72,13 +60,6 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     for (const [i, note] of ["D4", "A4", "F5"].entries()) {
       glow(later(synth, 0.06 + i * 0.1), pitchOf(note), 0.16, 1.6 - i * 0.2)
     }
-  },
-  cheatingRacket(synth) {
-    // Strings, and a ball that is off.
-    const from = pitchOf("A4")
-    tone(synth, { type: "triangle", from, length: 0.16, loud: 0.26 })
-    tone(synth, { from: from * 2.02, length: 0.1, loud: 0.12 })
-    noise(synth, { from: 1200, to: 3200, length: 0.12, loud: 0.14 })
   },
   cometOnALeash(synth) {
     // Off it goes, and the leash with it.
@@ -129,11 +110,6 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     for (let i = 0; i < 4; i += 1) {
       bar(synth, { pitch: rising(i), length: 0.3, loud: 0.11, after: i * 0.06 })
     }
-  },
-  gandersCough(synth) {
-    reed(synth, 330, 190, 0.1)
-    boom(later(synth, 0.04), 85, 0.3)
-    tinkle(later(synth, 0.05), 4, 0.07)
   },
   greedyWishbone(synth) {
     noise(synth, { from: 2400, length: 0.025, loud: 0.3 })
@@ -230,11 +206,6 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     if (reach > 100) smash(synth, 0.26)
     else bar(synth, { pitch: vary(620, 0.05), length: 0.2, loud: 0.16 })
   },
-  purseWithTeeth(synth) {
-    knock(synth, vary(900, 0.1), 0.2)
-    knock(later(synth, 0.06), vary(640, 0.1), 0.24)
-    bar(later(synth, 0.07), { pitch: 2100, length: 0.12, loud: 0.05 })
-  },
   quarrelsomeKettle(synth, reach) {
     if (reach === 0) {
       noise(synth, {
@@ -258,13 +229,6 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
   sockThunder(synth) {
     noise(synth, { from: 2200, to: 700, length: 0.08, loud: 0.3, q: 0.5 })
     boom(later(synth, 0.03), 50, 0.36, 0.5)
-  },
-  spareTomorrow(synth) {
-    // A page is torn off, and it is morning.
-    noise(synth, { from: 1500, to: 4200, length: 0.22, loud: 0.26 })
-    for (const [i, note] of ["D4", "F4", "A4", "D5"].entries()) {
-      glow(later(synth, 0.15 + i * 0.12), pitchOf(note), 0.17, 1.1)
-    }
   },
   tableForOne(synth, reach) {
     if (reach > 200) {
@@ -293,12 +257,3 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
 
 export const playFind = (synth: Synth, find: FindName, reach: number) =>
   VOICES[find](synth, reach)
-
-/** Two bites, and a swallow. */
-export const playEaten = (synth: Synth) => {
-  for (const after of [0.12, 0.3]) {
-    noise(synth, { from: 1700, to: 700, after, length: 0.07, loud: 0.3 })
-    tone(synth, { from: 180, to: 120, after, length: 0.07, loud: 0.2 })
-  }
-  tone(synth, { from: 160, to: 320, after: 0.5, length: 0.09, loud: 0.16 })
-}

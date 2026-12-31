@@ -1,6 +1,5 @@
 import { line, ring, wash } from "../glass/brush"
 import { fan, strips } from "../glass/cuts"
-import { lampEye } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
 import { ellipse, limb } from "../glass/shapes"
 import { DARK, pane, starOf } from "../finds/look"
@@ -66,17 +65,6 @@ export const bee: Glass = [
     inner: 1.6,
   }),
   pane(ellipse(10, -2, 2.6, 3), DARK, { light: 0.4, outer: 0 }),
-]
-
-/** About to burst. */
-export const egg: Glass = [
-  pane(ellipse(0, 0, 18, 23, 18), ["#ffcb3a", "#ffdf6a", "#ffbe2a"], {
-    cut: strips(0.5, 15),
-    light: 1.5,
-    outer: 4,
-    inner: 2,
-  }),
-  pane(ellipse(-6, -8, 4, 6), "#fffbe0", { light: 1.8, outer: 0 }),
 ]
 
 /** As long as it can get, from the mouth at 0, 0 to the right. */
@@ -238,71 +226,6 @@ export const chair: Glass = [
     painted: { deep: "#54206c", high: "#ffb4cc", round: 6 },
   }),
 ]
-
-const LEATHER = { deep: "#14485c", high: "#c4f8b8" }
-/** Hops to the right, with its mouth so far open. */
-const purseWith = (open: number): Glass => [
-  pane(
-    [-25, 0, 25, 0, 31, 14, 20, 27, -20, 27, -31, 14],
-    ["#349a78", "#46b48c"],
-    {
-      cut: strips(0, 22),
-      outer: 4,
-      inner: 2,
-      painted: {
-        ...LEATHER,
-        round: 14,
-        strokes: [line([-18, 14, 0, 19, 20, 13], 2)],
-      },
-    },
-  ),
-  pane([-23, -2 - open, 25, -2 - open, 25, 4, -23, 4], "#34143c", {
-    light: 0.5,
-    isSharp: true,
-    outer: 2,
-  }),
-  pane(
-    [
-      -22, 3, -16, -5, -10, 3, -4, -5, 2, 3, 8, -5, 14, 3, 20, -5, 26, 3, 26, 6,
-      -22, 6,
-    ],
-    "#fff8dc",
-    { isSharp: true, light: 1.4, outer: 2 },
-  ),
-  pane(
-    [
-      [-26, -2],
-      [-29, -14],
-      [-17, -26],
-      [4, -29],
-      [23, -23],
-      [31, -11],
-      [28, -2],
-    ].flatMap(([x, y]) => [x, y - open]),
-    ["#3fae84", "#349a78"],
-    {
-      cut: strips(0, 26),
-      outer: 4,
-      inner: 2,
-      painted: { ...LEATHER, round: 13 },
-    },
-  ),
-  pane(ellipse(2, -31 - open, 5, 4), "#ffcf4a", { outer: 3 }),
-  ...lampEye(
-    {
-      x: 13,
-      y: -14 - open,
-      size: 7,
-      color: "#ffd84e",
-      high: "#fffbd0",
-      inward: 1,
-      dark: "#143440",
-    },
-    open > 4 ? "wide" : "calm",
-  ),
-]
-export const purse = purseWith(0)
-export const bitingPurse = purseWith(15)
 
 /** Worn on a head, whose top is at 0, 0. */
 export const headCrown: Glass = [

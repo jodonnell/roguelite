@@ -26,10 +26,6 @@ export const pairs: readonly Pair[] = [
     line: "Foes leave jars, and the jars have bees in them.",
   },
   {
-    both: ["pottersApology", "gandersCough"],
-    line: "A jar that flies bursts like an egg.",
-  },
-  {
     both: ["threeLeggedMetronome", "sockThunder"],
     line: "A blow on the tick brings down lightning.",
   },
@@ -46,24 +42,12 @@ export const pairs: readonly Pair[] = [
     line: "A wound that never comes mends the crown.",
   },
   {
-    both: ["spareTomorrow", "greedyWishbone"],
-    line: "One grabs what the other eats.",
-  },
-  {
     both: ["bottledSunset", "jestersApplause"],
     line: "Until the sun is down, they throw three times as many coins.",
   },
   {
-    both: ["purseWithTeeth", "gandersCough"],
-    line: "The purse lays an egg with every third bite.",
-  },
-  {
     both: ["movingGhost", "pottersApology"],
     line: "Every foe leaves a jar, and every jar calls the ghost.",
-  },
-  {
-    both: ["cheatingRacket", "librariansShush"],
-    line: "Shots that are hushed fly back at them.",
   },
   {
     both: ["movingGhost", "moonInABucket"],

@@ -1,6 +1,5 @@
 import { Container, Graphics } from "pixi.js"
 import { type FindName, findOf } from "@/src/sim/finds"
-import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { isWhole } from "@/src/sim/finds/eggshellCrown"
 import type { Thing } from "@/src/sim/finds/find"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
@@ -10,18 +9,15 @@ import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   bee,
-  bitingPurse,
   chair,
   coldFlame,
   comet,
-  egg,
   FLAME_LENGTH,
   flame,
   headCrown,
   moon,
   PUFF_SIZE,
   puff,
-  purse,
   slash,
   SLASH_REACH,
   sun,
@@ -60,8 +56,6 @@ const FLAME_HIGH = 72
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
-/** For so long the purse has its mouth open. */
-const BITES = 11
 /** How far the hand of the metronome goes to each side, and how long it is. */
 const HAND = { turn: 0.72, long: 58, over: 176 }
 /** For so long the dragon's fire is there once it has come. */
@@ -87,18 +81,7 @@ export const createFindsView = (): FindsView => {
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
   const bolts = new Graphics()
-  const small = createCrowd([
-    echo,
-    clock,
-    hush,
-    egg,
-    comet,
-    bee,
-    jar,
-    chair,
-    purse,
-    bitingPurse,
-  ])
+  const small = createCrowd([echo, clock, hush, comet, bee, jar, chair])
   const worn = createCrowd([headCrown])
   const over = new Graphics()
   /** Each shadow that is there now has the shape of its hero. */
@@ -254,29 +237,6 @@ export const createFindsView = (): FindsView => {
     })
   }
 
-  const brews: Show = ({ age, lasts, reach }, at, { alpha }) => {
-    const part = clamp((age + alpha) / lasts)
-    const wobble = Math.sin(age * (0.4 + part * 0.7)) * (0.08 + part * 0.22)
-    const size = 1 + part * 0.3
-    small.put(egg, { ...at, angle: wobble, wide: size, high: size })
-    // Dots all around come in, and when they are there it bursts.
-    const count = 28
-    for (let i = 0; i < count; i += 1) {
-      const way = (i / count) * TURN
-      const isLit = i / count < part
-      under
-        .circle(
-          at.x + Math.cos(way - Math.PI / 2) * reach,
-          at.y + Math.sin(way - Math.PI / 2) * reach,
-          isLit ? 6 : 4,
-        )
-        .fill({
-          color: isLit ? "#ffe07a" : "#fff4d6",
-          alpha: isLit ? 0.9 : 0.35,
-        })
-    }
-  }
-
   const breathes: Show = (fire, at, { run, alpha }) => {
     const { windup } = blowStats(run.hero, run.stats)
     const old = fire.age + alpha - windup
@@ -354,24 +314,6 @@ export const createFindsView = (): FindsView => {
     clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
   }
 
-  const hops: Show = (thing, at, { run, alpha, now }) => {
-    const { since, age, facing, x, wasX } = thing
-    const isBiting = since !== null && age - since < BITES
-    const isRunning = Math.abs(x - wasX) > 1
-    const up = isRunning ? Math.abs(Math.sin(now * 0.24)) * 24 : 0
-    // Without gold it hangs its head.
-    const isSad = run.gold < BITE_COST
-    const squash = isSad ? 0.86 : 1 + Math.sin(now * 0.09) * 0.03
-    small.put(isBiting ? bitingPurse : purse, {
-      x: at.x,
-      y: at.y - up + (isSad ? 4 : 0),
-      wide: facing * (2 - squash),
-      high: squash * (isBiting ? 1.15 : 1),
-      angle: facing * (isSad ? 0.2 : up * -0.007),
-      alpha: clamp((age + alpha) / 10),
-    })
-  }
-
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
     quarrelsomeKettle: steam,
@@ -380,13 +322,11 @@ export const createFindsView = (): FindsView => {
     sockThunder: thunder,
     cometOnALeash: runsRound,
     pickledBees: flies,
-    gandersCough: brews,
     dragonsLeftovers: breathes,
     bottledSunset: sinks,
     pottersApology: flings,
     movingGhost: hurls,
     moonInABucket: floats,
-    purseWithTeeth: hops,
   }
 
   /** The bees that wait for a foe. */
