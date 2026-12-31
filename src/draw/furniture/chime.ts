@@ -87,7 +87,7 @@ const pane = (colors: readonly string[], light: number): Glass => [
     painted: { ...MILK, round: 14, relief: 1 },
   },
 ]
-const dark = pane(["#8f98c4", "#a49cc8", "#8aa4c4", "#9a94bc"], 0.62)
+const dark = pane(["#8cc4c8", "#c4a0d0", "#98a4dc", "#c8bca4"], 0.8)
 const lit = pane(OPAL, 1.3)
 const spark: Glass = [
   {
@@ -149,7 +149,7 @@ export const chime = secretLook({
         hung.rotation = -swing + shiver + Math.sin(time / 40 + piece.x) * 0.03
         on.alpha = Math.min(1, shown + touched * 0.45)
         halo.tint = opalTint(time + piece.x)
-        halo.alpha = shown * 0.45 + touched * 0.35
+        halo.alpha = 0.14 + shown * 0.4 + touched * 0.35
         const at = laid && sparkAt(laid, step)
         flying.visible = isFirst && !!at
         if (!at) return
@@ -176,7 +176,7 @@ export const chime = secretLook({
         opalLight(
           piece.x,
           piece.y - CHIME_HIGH,
-          Math.max(shown, touched * 0.6) * 0.8,
+          Math.max(shown, touched * 0.6, 0.2) * 0.8,
           piece.steps,
           330,
         ),

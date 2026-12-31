@@ -9,7 +9,7 @@ import { trill } from "./foes/dingle"
 import { playCandle, playCandleLit, playDeed } from "./candles"
 import { championSounds } from "./champions"
 import { playFolk } from "./folk"
-import { playSecret } from "./secrets"
+import { playOddment, playSecret } from "./secrets"
 import { SHOTS } from "./shots"
 import { playSweep } from "./sweep"
 import { pageSounds, turnPage } from "./pages/turns"
@@ -161,6 +161,7 @@ const SOUNDS: {
   },
   friend: (synth, { what }) => playFriend(synth, what),
   secret: (synth, { what, pane }) => playSecret(synth, what, pane),
+  oddment: (synth, { what }) => playOddment(synth, what),
   sweep: (synth, { what }) => playSweep(synth, what),
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
   dash(synth, { hero }) {
