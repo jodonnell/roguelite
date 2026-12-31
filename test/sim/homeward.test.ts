@@ -1,0 +1,214 @@
+import { describe, expect, it } from "vitest"
+import { almanacFor } from "@/src/sim/almanac"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { bellguard } from "@/src/sim/heroes/bellguard"
+import {
+  homeNear,
+  RIDE_STEPS,
+  RINGS,
+  wayHomeIn,
+  waysHomeOf,
+} from "@/src/sim/homeward"
+import { hurtHero } from "@/src/sim/hurt"
+import type { Input } from "@/src/sim/input"
+import { parts } from "@/src/sim/parts"
+import { rooms } from "@/src/sim/rooms"
+import type { Run } from "@/src/sim/state"
+import { comeInto, newRun, play } from "./play"
+
+const SEEDS = Array.from({ length: 12 }, (_, seed) => seed + 1)
+const everywhere = parts.flatMap((_, part) =>
+  SEEDS.map((seed) => ({ part, seed })),
+)
+
+/** All rooms that somebody comes through who goes straight to the lord. */
+const straightWay = ({ castle }: Run) => {
+  const before = new Map([[castle.start, castle.start]])
+  for (const [room] of before) {
+    for (const { to } of castle.rooms[room].exits) {
+      if (!before.has(to)) before.set(to, room)
+    }
+  }
+  const way = [castle.boss]
+  while (way[0] !== castle.start) way.unshift(before.get(way[0]) ?? 0)
+  return way
+}
+
+describe("the ways home of a castle", () => {
+  it("are one or two in each part, in halls away from the straight way", () => {
+    const counts = new Set<number>()
+    let beside = 0
+    for (const { part, seed } of everywhere) {
+      const run = newRun({ part, seed })
+      const { castle } = run
+      const ways = waysHomeOf(run)
+      counts.add(ways.length)
+      const straight = straightWay(run)
+      const before = castle.rooms[castle.boss].exits.map(({ to }) => to)
+      for (const { room } of ways) {
+        expect(rooms[castle.rooms[room].template].kind).toBe("hall")
+        expect(straight).not.toContain(room)
+        expect(before).not.toContain(room)
+        expect(room).not.toBe(castle.lodger)
+      }
+      const [{ room }] = ways
+      const { exits } = castle.rooms[castle.start]
+      if (exits.some(({ to }) => to === room)) beside += 1
+    }
+    expect([...counts].sort()).toEqual([1, 2])
+    expect(beside).toBeLessThan(everywhere.length / 3)
+  })
+
+  it("are there for a young family, too, whose castles have few rooms", () => {
+    for (const gone of [1, 2, 3, 5]) {
+      for (const seed of SEEDS) {
+        expect(waysHomeOf(newRun({ gone, seed }))).not.toEqual([])
+      }
+    }
+    expect(almanacFor(1)).toBeDefined()
+  })
+
+  it("are where nothing else is that is taken with the same key", () => {
+    for (const { part, seed } of everywhere) {
+      const run = newRun({ part, seed })
+      for (const { room, piece } of waysHomeOf(run)) {
+        const { pieces, stands, lecterns } = run.rooms[room]
+        const { seller } = run.finds
+        const folk = [...run.folk.guests, ...(seller ? [seller] : [])].filter(
+          (one) => one.room === room,
+        )
+        const way = pieces.find(({ id }) => id === piece)
+        expect(way?.kind).toBe("washBasket")
+        for (const other of [...stands, ...lecterns, ...folk]) {
+          const isThere =
+            other.y === way?.y && Math.abs(other.x - (way?.x ?? 0)) < 120
+          expect(isThere).toBe(false)
+        }
+      }
+    }
+  })
+
+  it("are met by the first heir of all on the only way there is", () => {
+    const run = newRun({ gone: 0, heir: FIRST_HEIR })
+    const [way] = waysHomeOf(run)
+    expect(straightWay(run)).toContain(way.room)
+    const { boss } = run.castle
+    expect(run.castle.rooms[boss].exits.map(({ to }) => to)).not.toContain(
+      way.room,
+    )
+  })
+})
+
+/** The hero stands before a way home, in a room without foes. */
+const beforeOne = (seed = 1): Run => {
+  const run = newRun({ seed, stats: { ...bellguard.stats } })
+  const [{ room }] = waysHomeOf(run)
+  comeInto(run, room)
+  Object.assign(run.rooms[room], { foes: [], siege: null, traps: [] })
+  const way = wayHomeIn(run)
+  if (!way) throw new Error("There is no way home here")
+  Object.assign(run.hero, { x: way.x + 30, y: way.y, vx: 0, vy: 0 })
+  run.hero.isGrounded = true
+  play(run, {}, 3)
+  return run
+}
+const isRiding = ({ homeward }: Run) => homeward.ride !== null
+const getIn = (run: Run) => play(run, { up: true }, 1)
+
+describe("the way home", () => {
+  it("is taken with the key that takes things up, by whoever stays in it", () => {
+    const run = beforeOne()
+    run.gold = 77
+    expect(homeNear(run)).toBeDefined()
+    getIn(run)
+    expect(isRiding(run)).toBe(true)
+    const events = play(run, {}, RIDE_STEPS - 5)
+    expect(run.ending).toBeNull()
+    play(run, {}, 10)
+    expect(run.ending).toBe("home")
+    expect(run.gold).toBe(77)
+    // It is heard how far it is.
+    const rings = events.filter(
+      (event) => event.type === "furniture" && event.what === "rings",
+    )
+    expect(rings).toHaveLength(RINGS)
+  })
+
+  it("isn't taken from afar, nor in the air, nor without the key", () => {
+    const run = beforeOne()
+    play(run, {}, 60)
+    expect(isRiding(run)).toBe(false)
+    run.hero.x += 200
+    getIn(run)
+    expect(isRiding(run)).toBe(false)
+    const other = beforeOne()
+    play(other, { jump: true }, 6)
+    play(other, { up: true, jump: true }, 1)
+    expect(isRiding(other)).toBe(false)
+  })
+
+  it("is broken off by any hit, also by one that a moth takes", () => {
+    for (const moths of [0, 1]) {
+      const run = beforeOne()
+      getIn(run)
+      play(run, {}, RIDE_STEPS - 20)
+      Object.assign(run.hero, { moths, safeSteps: 0 })
+      hurtHero(run, 1, run.hero.x + 50)
+      expect(isRiding(run)).toBe(false)
+      play(run, {}, RIDE_STEPS)
+      expect(run.ending).toBeNull()
+    }
+  })
+
+  it("begins anew after it was broken off", () => {
+    const run = beforeOne()
+    getIn(run)
+    play(run, {}, RIDE_STEPS - 20)
+    play(run, { left: true }, 1)
+    expect(isRiding(run)).toBe(false)
+    play(run, {}, 30)
+    getIn(run)
+    expect(isRiding(run)).toBe(true)
+    play(run, {}, 60)
+    expect(run.ending).toBeNull()
+  })
+
+  it.each(["left", "right", "jump", "attack", "dash"] as const)(
+    "is left again with %s",
+    (key: keyof Input) => {
+      const run = beforeOne()
+      getIn(run)
+      play(run, {}, 30)
+      play(run, { [key]: true }, 2)
+      expect(isRiding(run)).toBe(false)
+    },
+  )
+
+  it("isn't left by a key that was still held on getting in", () => {
+    const run = beforeOne()
+    play(run, { right: true }, 1)
+    play(run, { right: true, up: true }, 1)
+    expect(isRiding(run)).toBe(true)
+    play(run, { right: true }, 20)
+    expect(isRiding(run)).toBe(true)
+  })
+
+  it("lifts the hero out, and nothing hurts it any more", () => {
+    const run = beforeOne()
+    getIn(run)
+    play(run, {}, RIDE_STEPS + 5)
+    expect(run.ending).toBe("home")
+    const { y, health } = run.hero
+    expect(hurtHero(run, 50, 0)).toBe(false)
+    play(run, { left: true, jump: true }, 60)
+    expect(run.hero.y).toBeLessThan(y)
+    expect(run.hero.health).toBe(health)
+  })
+
+  it("is another one in the next room", () => {
+    const run = beforeOne()
+    const [{ room }] = waysHomeOf(run)
+    comeInto(run, run.castle.rooms[room].exits[0].to)
+    expect(homeNear(run)).toBeUndefined()
+  })
+})

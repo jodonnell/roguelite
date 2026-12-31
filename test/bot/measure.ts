@@ -100,7 +100,7 @@ type Leg = Readonly<{
 type Result = Readonly<{
   hero: HeroName
   quirk: QuirkName
-  ending: "won" | "fallen" | "lost"
+  ending: "won" | "home" | "fallen" | "lost"
   steps: number
   gold: number
   /** For how long it fought before the boss, and in how many halls. */

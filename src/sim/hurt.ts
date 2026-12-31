@@ -12,6 +12,7 @@ import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
 import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
+import { breakRide } from "./homeward"
 import { takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
@@ -94,6 +95,8 @@ export const hurtHero = (
     tellSlipped(run, harm)
     return false
   }
+  // Whatever becomes of the hit, nobody gets away in the middle of one.
+  breakRide(run)
   if (takesHarm(run, harm)) return true
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {

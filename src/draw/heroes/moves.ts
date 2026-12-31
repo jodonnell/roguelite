@@ -648,7 +648,8 @@ export const aimOf = (
       light: 0.32,
     })
   }
-  if (ending === "won" && hero.isGrounded && hero.move === "free") {
+  const isGlad = ending === "won" || ending === "home"
+  if (isGlad && hero.isGrounded && hero.move === "free") {
     return aim("cheering", 10, overshoot, moves.cheering(time))
   }
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)

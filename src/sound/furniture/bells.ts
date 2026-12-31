@@ -1,4 +1,13 @@
-import { beats, boing, click, flap, knock, mumble, thump } from "../materials"
+import {
+  beats,
+  boing,
+  click,
+  creak,
+  flap,
+  knock,
+  mumble,
+  thump,
+} from "../materials"
 import { pitchOf } from "../scale"
 import {
   bar,
@@ -84,6 +93,32 @@ export const bells: Sounds = {
   },
   "foesBell rings": (synth) =>
     bell(synth, { pitch: pitchOf("D3"), length: 2.6, loud: 0.62, bent: 0.012 }),
+  "washBasket takes"(synth) {
+    creak(synth, { from: 180, to: 240, length: 0.3, loud: 0.3 })
+    flap(synth, { pitch: 1300, loud: 0.3 })
+  },
+  /** Small, and from far up: somebody at home has seen that the rope is tight. */
+  "washBasket rings"(synth) {
+    ring("G5", 0.9, 0.004)(synth)
+    ring("D6", 0.5, 0.004)(softer(later(synth, 0.09), 0.5))
+  },
+  "washBasket lets"(synth) {
+    creak(synth, { from: 240, to: 170, length: 0.22, loud: 0.26 })
+  },
+  /** The rope runs out, and it bumps on the floor. */
+  "washBasket drops"(synth) {
+    bell(synth, { pitch: pitchOf("Ab4"), length: 0.25, loud: 0.3, bent: 0.06 })
+    knock(later(synth, 0.05), { pitch: 140, loud: 0.5 })
+    creak(synth, { from: 320, to: 130, length: 0.25, loud: 0.3 })
+  },
+  "washBasket hoists"(synth) {
+    for (const [i, note] of ["G4", "B4", "D5", "G5"].entries()) {
+      ring(note, 1.4, 0.004)(softer(later(synth, i * 0.13), 0.9))
+    }
+    for (const after of beats(9, 1.3)) {
+      creak(later(synth, after), { from: 190, to: 250, length: 0.1, loud: 0.2 })
+    }
+  },
   "drum booms"(synth) {
     tone(synth, { from: 130, to: 62, attack: 0.003, length: 0.42, loud: 0.76 })
     for (const after of beats(7, 0.2)) {

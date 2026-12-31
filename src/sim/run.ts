@@ -40,6 +40,12 @@ import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
 import { stepFriend } from "./hidden/friend"
 import { stepHidden } from "./hidden/goIn"
+import {
+  heldInBasket,
+  NO_WAY_HOME,
+  placeHomeward,
+  stepHomeward,
+} from "./homeward"
 import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
@@ -290,6 +296,7 @@ export const startRun = ({
       isUnknown: !almanac.has("custom", "gear"),
     }),
     gold: 0,
+    homeward: NO_WAY_HOME,
     freeze: 0,
     ending: null,
     endingSteps: 0,
@@ -299,6 +306,8 @@ export const startRun = ({
   if (door)
     run.hero.facing = place.x < (door.box.left + door.box.right) / 2 ? 1 : -1
   if (before) carryOver(before, run)
+  // Before all else that is put down, so that there is always a place for it.
+  placeHomeward(run)
   // It lies in the first part that has weapons, and only there.
   const hadWeapons = seen?.attractions.includes("weapons")
   placeWeapons(run, hadWeapons ? undefined : left)
@@ -331,19 +340,22 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   if (run.ending) run.endingSteps += 1
   stepSweep(run)
   const isBusy =
-    run.ending === "fallen" || odd.busySteps > 0 || run.hidden.going !== null
-  const held = isBusy ? NO_INPUT : input
+    run.ending === "fallen" ||
+    run.ending === "home" ||
+    odd.busySteps > 0 ||
+    run.hidden.going !== null
+  const wanted = isBusy ? NO_INPUT : input
   odd.isTold = Object.values(input).some(Boolean)
   const { offer } = run.finds
   const { talk } = run.folk
   if (offer || talk || run.freeze > 0) {
     // Whoever is busy can still choose and talk.
-    const chosen = run.ending ? held : input
+    const chosen = run.ending ? wanted : input
     if (offer) chooseCard(run, offer, chosen)
     else if (talk) stepTalk(run, chosen)
     else {
       run.freeze -= 1
-      readInput(hero, held)
+      readInput(hero, run.homeward.ride ? NO_INPUT : wanted)
     }
     for (const body of [
       hero,
@@ -362,6 +374,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
     if (odd.goose) holdStill(odd.goose)
     return
   }
+  const held = heldInBasket(run, wanted)
   const ride = stepFurniture(run)
   const wasGrounded = hero.isGrounded
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
@@ -377,6 +390,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   castSpell(run)
   readLectern(run)
   castFound(run)
+  stepHomeward(run, wanted)
   stepTricks(run)
   stepPowers(run)
   stepBought(run)

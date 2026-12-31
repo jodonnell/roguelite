@@ -15,11 +15,13 @@ const ASIDE = 1
 const OVER = 4
 const FROM_WALL = 5
 const FROM_PROPS = 2.5 * CELL
+/** Whoever wants to go home doesn't want to buy anything, and the other way round. */
+const FROM_BASKET = 5 * CELL
 
 type Place = Readonly<{ x: number; y: number }>
 
 const isFree = (
-  { grid, props, stands }: Room,
+  { grid, props, stands, pieces }: Room,
   column: number,
   row: number,
 ): boolean => {
@@ -31,6 +33,11 @@ const isFree = (
     }
   }
   const x = (column + 0.5) * CELL
+  const isApart = pieces.every(
+    ({ kind, x: at }) =>
+      kind !== "washBasket" || Math.abs(at - x) >= FROM_BASKET,
+  )
+  if (!isApart) return false
   return [...props, ...stands].every(
     (other) => other.y !== row * CELL || Math.abs(other.x - x) >= FROM_PROPS,
   )
