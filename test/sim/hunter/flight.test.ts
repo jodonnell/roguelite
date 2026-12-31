@@ -75,13 +75,12 @@ describe("the way of the bat", () => {
     }
   })
 
-  it("takes it there from door to door, in every room", () => {
-    for (const name of grounds) {
-      const { grid, doors } = doorsOf(name)
-      const [first, ...others] = doors
-      const last = others.at(-1)
-      if (!last) continue
-      expect(fly(grid, first, last, 20), name).toBeLessThan(Infinity)
+  it.each(grounds)("takes it from each door to each other in %s", (name) => {
+    const { grid, doors } = doorsOf(name)
+    for (const from of doors) {
+      for (const to of doors) {
+        expect(fly(grid, from, to, 20)).toBeLessThan(Infinity)
+      }
     }
   })
 
