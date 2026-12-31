@@ -26,7 +26,8 @@ import type { Blow, BlowKind, Harm, Knack } from "./knack"
  * The bellguard's bell. He ducks into it, and nothing gets through. What hits it in
  * the first moment makes it ring: that stuns what is near, turns shots back and gives
  * him light. What hits it later knocks it over his eyes. He spends the light on a toll
- * of the bell, on the third of his blows, or on a charge: see `bell/charge.ts`.
+ * of the bell, on the third of a row of blows, or on a charge: see `bell/charge.ts`. Or he
+ * saves it: until then, it is only lost by hits and in a fight that he stays out of.
  */
 
 export { MOST_TOLLS, TOLL_STEPS } from "./bell/light"
@@ -48,6 +49,8 @@ export type BellguardKnack = {
   /** How much light he has, one for each thing caught, and for how many steps. */
   tolls: number
   tollSteps: number
+  /** The next blow, or the one that he strikes now, answers a ring, and spends none. */
+  answers: boolean
   /** The blow that they went into. It may hit more than one foe. */
   mighty: { key: string; from: number; tolls: number; hasRung: boolean } | null
   /** Where that blow rings at the end of this step, and how far. */
@@ -199,6 +202,7 @@ const ring = (
   if (!isSpiky) gain(state, run)
   hero.chain = 2
   hero.chainLeft = ANSWER_STEPS
+  state.answers = true
 }
 
 /** He strikes the bell from within, with all the light that he has. */
@@ -244,7 +248,7 @@ const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
   hero.vx = ((hero.x < fromX ? -1 : 1) * KNOCK_BACK) / stats.weight
   if (by === "spikes") hero.vy = -KNOCK_UP
   hero.safeSteps = OVER_SAFE_STEPS
-  state.tolls = 0
+  state.tolls = Math.max(0, state.tolls - 1)
   moveBell(state, "over")
   run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
 }
@@ -279,12 +283,23 @@ const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
     ? `${kind} ${hero.swings}`
     : `${kind} ${step}`
 
-/** Only the third blow spends the light, or what flies or swings about by it. */
-const savesLight = ({ hero, stats }: Run, { kind }: Blow) =>
+/**
+ * Only the third blow of a row spends the light, or what flies or swings about by it.
+ * The answer to a ring is as heavy, but keeps it, so that it can pile up.
+ */
+const savesLight = (
+  { answers }: BellguardKnack,
+  { hero, stats }: Run,
+  { kind }: Blow,
+) =>
   stats.ownAttack === "bellguard" &&
   (kind === "swing"
-    ? hero.move === "swing" && hero.chain !== 3
+    ? hero.move === "swing" && (answers || hero.chain !== 3)
     : kind !== "throw" || (hero.thrown ?? hero).chain !== 3)
+
+/** That blow was struck, or he has let the moment go by. */
+const hasAnswered = ({ hero }: Run) =>
+  hero.move === "swing" ? hero.chain !== 3 : hero.chain !== 2
 
 /** Whether the last mighty blow still goes on. */
 const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
@@ -306,6 +321,7 @@ export const bellguard: Knack<BellguardKnack> = {
     caught: null,
     tolls: 0,
     tollSteps: 0,
+    answers: false,
     mighty: null,
     echo: null,
     rammed: [],
@@ -320,7 +336,9 @@ export const bellguard: Knack<BellguardKnack> = {
     state.rest = Math.max(0, state.rest - 1)
     state.safeSteps = Math.max(0, state.safeSteps - 1)
     state.fall = hero.vy
-    if (state.tolls > 0) {
+    if (state.answers && hasAnswered(run)) state.answers = false
+    // It waits for him on his way to the next fight.
+    if (state.tolls > 0 && run.rooms[run.at].foes.length > 0) {
       state.tollSteps -= 1
       if (state.tollSteps <= 0) {
         state.tolls = 0
@@ -395,7 +413,7 @@ export const bellguard: Knack<BellguardKnack> = {
       blow.isMighty ||= state.isTolling || state.breaking.includes(blow.foe.id)
       return
     }
-    if (!CHARGED.includes(blow.kind) || savesLight(run, blow)) return
+    if (!CHARGED.includes(blow.kind) || savesLight(state, run, blow)) return
     if (!goesOn(state, run, blow)) {
       state.mighty = null
       if (state.tolls === 0) return
