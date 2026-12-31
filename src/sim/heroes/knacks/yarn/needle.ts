@@ -17,7 +17,7 @@ import {
 
 /** She throws a knitting needle, with the thread behind it. */
 const SPEED = 36
-const FAR_STEPS = 17
+const FAR_STEPS = 20
 /** It is looked at so many times in a step, so that it goes through nothing. */
 const LOOKS = 4
 const BACK_SPEED = 52
@@ -26,7 +26,7 @@ const BACK_WITHIN = 60
 const FORGIVES = 0.34
 const FOE_MARGIN = 10
 /** What its point takes, as a part of a swing. */
-const PRICK = 0.4
+const PRICK = 0.5
 const DIAGONAL = Math.SQRT1_2
 
 /** Which way she throws, by the keys that are held. */
@@ -76,6 +76,7 @@ export const throwNeedle = (run: Run, yarn: Yarn) => {
     steps: 0,
     isBack: false,
   }
+  yarn.isHeld = true
   tell(run, "throw", { x, y })
 }
 

@@ -1,13 +1,16 @@
 import { boxOf } from "@/src/sim/body"
+import { isElusive, isRiposte } from "@/src/sim/heroes/styles/grandmother"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import type { BlowKind, Knack } from "./knack"
+import { guardOf, isTooClose, SCRATCH } from "./yarn/fencing"
 import { isHeavy } from "./yarn/heavy"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
-import { daze, goThrough, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
+import { hangOn, stepSwing } from "./yarn/swing"
+import { daze, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
   createYarn,
   handOf,
@@ -21,8 +24,6 @@ import {
 
 export type GrandmotherKnack = Yarn
 
-const RIPOSTE_DAMAGE = 1.6
-const RIPOSTE_FREEZE = 9
 /** How fast a plunge pulls down what flies on her thread. */
 const HEM_SPEED = 20
 const HEM_STEPS = 26
@@ -45,7 +46,7 @@ const useYarn = (run: Run, yarn: Yarn) => {
   else callHome(run, yarn)
 }
 
-/** A lunge right through a foe that is sewn already gets into the wall behind. */
+/** A second lunge at a foe that is sewn already gets into the wall behind. */
 const sewToWall = (run: Run, yarn: Yarn) => {
   const { hero, stats } = run
   if (yarn.balls === 0 || yarn.knots.some(({ foe }) => foe === null)) return
@@ -92,36 +93,41 @@ const stepHem = (run: Run, yarn: Yarn) => {
 export const grandmother: Knack<GrandmotherKnack> = {
   create: createYarn,
   step(yarn, run) {
-    if (run.hero.move === "hurt" && yarn.pull) yarn.pull = null
+    const { hero } = run
+    const { foes, grid } = run.rooms[run.at]
+    if (hero.move === "hurt" && yarn.pull) yarn.pull = null
+    if (hero.move !== "dash") yarn.hasEvaded = false
+    if (!hero.held.spell) yarn.isHeld = false
+    hero.guard = guardOf(hero, foes, grid)
     stepThread(run, yarn)
     stepHem(run, yarn)
     useYarn(run, yarn)
     stepNeedle(run, yarn)
+    hangOn(run, yarn)
+    stepSwing(run, yarn)
     stepPull(run, yarn)
     stepLoose(run, yarn)
   },
-  /** She answers a foe in the middle of its strike by going through it. */
+  /** Only the tip of her own rapier is worth much, and an answer gets through all. */
   strike(yarn, run, blow) {
-    const { foe, kind } = blow
-    if (kind !== "swing" || foe.mood !== "strike" || yarn.pull) return
-    // What hangs in a frame only looks as if it struck.
-    if (foe.heldSteps > 0) return
-    blow.isMighty = true
-    blow.damage *= RIPOSTE_DAMAGE
-    blow.push = 0
-    goThrough(run, yarn, foe)
-    for (const loose of yarn.loose) loose.isComing = true
-    run.freeze = Math.max(run.freeze, RIPOSTE_FREEZE)
-    tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
-  },
-  hit(yarn, run, { foe, kind, damage }) {
-    if (kind === "knack") return
-    if (yarn.pull?.kind === "through" && yarn.pull.foe === foe.id) {
-      if (!isHeavy(foe)) daze(foe)
+    const { hero, stats } = run
+    if (blow.kind !== "swing" || stats.ownAttack !== "grandmother") return
+    if (isRiposte(hero)) {
+      const { foe } = blow
+      blow.isMighty = true
+      for (const loose of yarn.loose) loose.isComing = true
+      tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
+    } else if (isTooClose(hero, stats, blow.foe)) {
+      blow.damage *= SCRATCH
+      blow.isLight = true
     }
+  },
+  hit(yarn, run, { foe, kind, damage, isLight }) {
+    if (kind === "knack") return
+    if (kind === "swing" && isRiposte(run.hero) && !isHeavy(foe)) daze(foe)
     shareBlow(run, yarn, foe, damage)
     if (kind === "plunge") yarn.hemSteps = HEM_STEPS
-    if (!SEWS.has(kind) || foe.health <= 0) return
+    if (!SEWS.has(kind) || isLight || foe.health <= 0) return
     if (isSewn(yarn, foe)) {
       if (kind === "swing") sewToWall(run, yarn)
     } else if (yarn.balls > 0) {
@@ -131,7 +137,16 @@ export const grandmother: Knack<GrandmotherKnack> = {
   landed(yarn, run) {
     if (run.hero.hasSlammed) yarn.hemSteps = HEM_STEPS
   },
-  takes: ({ pull }, { hero }) => !!pull && hero.move === "knack",
+  takes(yarn, run, { by }) {
+    const { hero, stats } = run
+    if (hero.move === "knack") return !!yarn.pull && yarn.pull.kind !== "swing"
+    if (by === "spikes" || !isElusive(hero, stats)) return false
+    if (hero.move === "dash" && !yarn.hasEvaded) {
+      yarn.hasEvaded = true
+      tell(run, "evade", { x: hero.x, y: hero.y - hero.height / 2 })
+    }
+    return true
+  },
   hurt: (yarn, run) => tear(run, yarn),
   enteredRoom(yarn) {
     Object.assign(yarn, createYarn())

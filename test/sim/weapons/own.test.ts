@@ -29,12 +29,12 @@ const FELT = {
     bounce: -18,
   },
   grandmother: {
-    hits: [6, 9],
+    hits: [5, 21],
     steps: 23,
     frozen: 5,
     thrown: 10.062000000000001,
-    reach: 305,
-    plunge: 11.700000000000728,
+    reach: 361,
+    plunge: 9.100000000000364,
     bounce: -20,
   },
   magpie: {
@@ -56,6 +56,9 @@ const FELT = {
     bounce: -16,
   },
 }
+
+/** The grandmother's rapier is only worth something at its tip. */
+const BEST_AT: Partial<Record<HeroName, number>> = { grandmother: 260 }
 
 const ROOM = `
 ##############################
@@ -85,7 +88,7 @@ const still = (run: Run, ahead: number) => {
 }
 
 /** Each step that hits and how hard, and when it is over. */
-const swing = (hero: HeroName, ahead = 90) => {
+const swing = (hero: HeroName, ahead = BEST_AT[hero] ?? 90) => {
   const run = setOut(hero)
   still(run, ahead)
   const hits: number[] = []

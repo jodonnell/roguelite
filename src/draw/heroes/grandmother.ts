@@ -133,22 +133,6 @@ const flying = (turn: number): Change => ({
   farLegY: -4,
   farLegTurn: 0.6,
 })
-const through: Change = {
-  lean: 0.3,
-  tall: 0.82,
-  bodyX: 40,
-  bodyY: 10,
-  ...hold(92, -76, -0.3),
-  farHandX: -80,
-  farHandY: -96,
-  nearLegX: 60,
-  nearLegY: -6,
-  nearLegTurn: -0.7,
-  farLegX: -30,
-  farLegY: -8,
-  farLegTurn: 1.3,
-}
-
 const THROW_STEPS = 7
 
 /** What her yarn has her do now. */
@@ -156,7 +140,6 @@ const knack = ({ hero }: Run) => {
   if (hero.knack?.of !== "grandmother") return null
   const { needle, pull } = hero.knack
   if (hero.move === "knack") {
-    if (pull?.kind === "through") return aim("through", 3, easeOut, through)
     // Steeply up she nearly stands, and level she lies in the air.
     const steep = Math.atan2(-hero.vy, Math.abs(hero.vx))
     return aim("flying", 5, easeOut, flying(-steep * 0.7))

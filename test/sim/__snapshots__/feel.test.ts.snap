@@ -66,21 +66,21 @@ exports[`what has been approved stays as it is > for the foxglove 1`] = `
 exports[`what has been approved stays as it is > for the grandmother 1`] = `
 {
   "dashes": [
-    276,
+    -206,
     0,
   ],
   "jumps": [
-    244,
-    212,
+    205,
+    205,
   ],
   "runs": [
-    251,
+    212,
     0,
   ],
   "strikes": {
-    "damage": 9,
+    "damage": 1.75,
     "freeze": 5,
-    "landed": 6,
+    "landed": 5,
   },
 }
 `;

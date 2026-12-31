@@ -1,0 +1,137 @@
+import { isLedgeAhead } from "@/src/sim/body"
+import {
+  blowStats,
+  type Hero,
+  startBlow,
+  startMove,
+  startPlunge,
+  swingPhase,
+} from "@/src/sim/hero"
+import type { Stats } from "@/src/sim/stats"
+import type { Moving, Style } from "./style"
+
+/*
+ * The fencer: she fights by how far away she is and when. One lunge at a time carries
+ * her forward, and only its tip is worth much. She steps back out of a blow, and a
+ * lunge right after that is a riposte.
+ */
+
+const TIP_DAMAGE = 3
+/** From this part of her reach on it is the tip that hits. */
+const TIP_FROM = 0.62
+/** How fast a lunge and a riposte carry her, and for how many times as long that hits. */
+const LUNGE_SPEED = 17
+const RIPOSTE_SPEED = 26
+const RIPOSTE_LONGER = 1.6
+const RIPOSTE_DAMAGE = 1.5
+/** What is left of her speed as she plants her foot. */
+const PLANTED_SPEED = 4
+/** A miss leaves her stretched out for so many times as long as a hit. */
+const MISS_REST = 2
+/** A hit with it takes her back out of reach. */
+const TIP_RECOIL = 9
+
+/** From this step of hers on she can lunge out of it, and for so long after it. */
+const RIPOSTE_FROM = 5
+const RIPOSTE_STEPS = 16
+/** In these steps of it blows go past her. */
+const EVADE_STEPS = 7
+
+/** In `hero.chain`: she may answer now, or does. */
+const MAY_ANSWER = 1
+const ANSWERS = 2
+const ANSWER_STEPS = 60
+
+/** Whether she is just now lunging right after a step back. */
+export const isRiposte = ({ move, chain }: Hero) =>
+  move === "swing" && chain === ANSWERS
+
+/** Whether blows go past her, as she steps back or answers. */
+export const isElusive = (hero: Hero, stats: Stats): boolean => {
+  if (stats.ownDash !== "grandmother") return false
+  if (hero.move === "dash") return hero.moveSteps <= EVADE_STEPS
+  const phase = swingPhase(hero, stats)
+  return isRiposte(hero) && (phase === "windup" || phase === "active")
+}
+
+const lungeOf = ({ damage, recovery, push }: Stats): Partial<Stats> => ({
+  damage: damage * TIP_DAMAGE,
+  nearDamage: 1 / TIP_DAMAGE,
+  tipFrom: TIP_FROM,
+  push,
+  tipRecovery: recovery,
+  recovery: recovery * MISS_REST,
+  recoil: TIP_RECOIL,
+  // She is carried by `carry`.
+  lunge: 0,
+})
+
+const press = (now: Moving) => {
+  const { hero, stats } = now
+  if (hero.attackWait === 0 || hero.move !== "free") return
+  if (hero.held.down && !hero.isGrounded) {
+    startPlunge(now)
+    return
+  }
+  const lunge = lungeOf(stats)
+  const isAnswer = hero.chain === MAY_ANSWER
+  startBlow(
+    now,
+    isAnswer
+      ? {
+          ...lunge,
+          damage: stats.damage * TIP_DAMAGE * RIPOSTE_DAMAGE,
+          windup: Math.max(1, Math.round(stats.windup / 2)),
+          active: Math.round(stats.active * RIPOSTE_LONGER),
+          hitFreeze: 9,
+        }
+      : lunge,
+  )
+  hero.chain = isAnswer ? ANSWERS : 0
+  hero.chainLeft = isAnswer ? ANSWER_STEPS : 0
+}
+
+/** The lunge takes her along until it meets somebody, but not over an edge. */
+const carry = ({ hero, stats, grid }: Moving) => {
+  if (hero.move !== "swing" || hero.struck.length > 0) return
+  const isAnswer = isRiposte(hero)
+  if (!hero.isGrounded && !isAnswer) return
+  const { windup, active } = blowStats(hero, stats)
+  if (hero.moveSteps === windup + active) {
+    hero.vx = hero.facing * PLANTED_SPEED
+  } else if (swingPhase(hero, stats) === "active") {
+    const speed = isAnswer ? RIPOSTE_SPEED : LUNGE_SPEED
+    hero.vx = hero.facing * speed
+    if (!hero.isGrounded) hero.vy = 0
+  } else return
+  if (hero.isGrounded && isLedgeAhead(hero, grid, hero.facing)) hero.vx = 0
+}
+
+const step = (now: Moving) => {
+  const { hero, stats, grid } = now
+  if (hero.moveSteps === 1) {
+    // Whoever is alone skips along instead of back.
+    const isAlone = hero.guard === 0 && hero.dashWay !== 0
+    hero.dashWay = isAlone ? hero.dashWay : hero.facing > 0 ? -1 : 1
+  }
+  const way = hero.dashWay || 1
+  hero.vx = way * stats.dashSpeed
+  hero.vy = 0
+  const isBack = way === -hero.facing
+  if (isBack && hero.isGrounded && isLedgeAhead(hero, grid, way)) {
+    hero.vx = 0
+  }
+  const isAnswering = hero.attackWait > 0 && hero.moveSteps >= RIPOSTE_FROM
+  if (hero.moveSteps < stats.dashSteps && !isAnswering) return
+  startMove(hero, "free")
+  hero.vx = Math.sign(hero.vx) * Math.min(stats.speed, Math.abs(hero.vx))
+  hero.chain = MAY_ANSWER
+  hero.chainLeft = RIPOSTE_STEPS
+  // With a weapon that she has found it is only a step.
+  if (isAnswering && stats.ownAttack === "grandmother") press(now)
+}
+
+export const grandmother: Style = {
+  attack: { press, during: carry },
+  dash: { step },
+}

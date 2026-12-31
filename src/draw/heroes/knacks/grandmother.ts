@@ -81,7 +81,7 @@ const layDown = (run: Run, points: PointData[]) => {
 }
 
 const holdOf = ({ hero }: Run, { pull }: Yarn): keyof typeof HANDS => {
-  if (!pull || pull.kind === "through") return "resting"
+  if (!pull) return "resting"
   if (hero.move === "knack") return "flying"
   if (hero.move !== "free") return "resting"
   return pull.steps <= TIGHT_STEPS ? "heaving" : "hauling"
@@ -292,7 +292,7 @@ const createView = (sparks: Sparks): KnackView => {
   const step = (run: Run, yarn: Yarn) => {
     time += 1
     const { hero } = run
-    const isTight = !!yarn.pull && yarn.pull.kind !== "through"
+    const isTight = !!yarn.pull
     if (yarn.pull?.kind !== "fly") flownFrom = null
     else flownFrom ??= { x: hero.x, y: hero.y - hero.height / 2 }
     lit = mix(lit, isTight ? 1 : 0, 0.3)
@@ -441,7 +441,7 @@ const createView = (sparks: Sparks): KnackView => {
       light.clear()
       for (const foe of run.rooms[run.at].foes) {
         if (foe.stunSteps < DAZED_FROM || foe.mood !== "rest") continue
-        if (yarn.pull && yarn.pull.kind !== "through") continue
+        if (yarn.pull) continue
         const at = placeOf(foe, part)
         const top = { x: at.x, y: at.y - foe.height - 16 }
         drawStitches(light, top, foe.width * 0.42, time + part)
