@@ -12,7 +12,7 @@ const isAsGood = (one: Stats, other: Stats) =>
   one.gravity <= other.gravity
 
 /** Without a jump in the air or a hold on walls, so that nobody needs those. */
-const plain = (name: HeroName): Mover => ({
+export const plain = (name: HeroName): Mover => ({
   name,
   stats: {
     ...heroes[name].stats,
@@ -35,11 +35,3 @@ export const movers: readonly Mover[] = (Object.keys(heroes) as HeroName[])
       return i === j || !isBetter || (isAsGood(other, one) && i < j)
     }),
   )
-
-/** Who of these gets to no more places than this hero does. */
-export const moverFor = (hero: HeroName): Mover => {
-  const { stats } = plain(hero)
-  const mover = movers.find(({ stats: other }) => isAsGood(stats, other))
-  if (!mover) throw new Error(`Nobody moves as the ${hero} does`)
-  return mover
-}

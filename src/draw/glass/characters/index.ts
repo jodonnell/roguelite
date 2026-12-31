@@ -46,6 +46,15 @@ import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { stillKitchen } from "./stillKitchen"
+import { splitPantry } from "./splitPantry"
+import { threeLofts } from "./threeLofts"
+import { toadstools } from "./toadstools"
+import { sunkenKitchen } from "./sunkenKitchen"
+import { thimbleWell } from "./thimbleWell"
+import { toothyPassage } from "./toothyPassage"
+import { twinTowers } from "./twinTowers"
+import { twoStairs } from "./twoStairs"
+import { wickWalk } from "./wickWalk"
 import { theHem } from "./theHem"
 import { theOdds } from "./theOdds"
 import { tooManyDoors } from "./tooManyDoors"
@@ -98,6 +107,15 @@ export const characters: Partial<Record<RoomName, Character>> = {
   scullery,
   spikeWell,
   stillKitchen,
+  splitPantry,
+  sunkenKitchen,
+  thimbleWell,
+  threeLofts,
+  toadstools,
+  toothyPassage,
+  twinTowers,
+  twoStairs,
+  wickWalk,
   theHem,
   theOdds,
   tooManyDoors,

@@ -5,11 +5,19 @@ import type { RoomTemplate } from "@/src/sim/rooms/template"
 
 /** What foes can be lured to, again and again. */
 const FIGHTERS: readonly FurnitureName[] = [
+  "bedWheel",
+  "cannon",
+  "cauldron",
   "dinnerGong",
   "flatIron",
+  "fuse",
   "mouseTrap",
+  "saw",
+  "toad",
   "towerClock",
   "toyRam",
+  "weatherPair",
+  "zip",
 ]
 
 const halls = (Object.keys(rooms) as RoomName[]).filter(

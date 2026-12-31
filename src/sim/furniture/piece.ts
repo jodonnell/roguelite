@@ -38,6 +38,13 @@ export type Piece = {
 /** A top that holds the hero, and takes it along where it goes. */
 export type Ledge = Readonly<{ left: number; right: number; y: number }>
 
+/** Cells of a room, up to `to`, without that one. */
+export type Stones = readonly Readonly<{
+  row: number
+  from: number
+  to: number
+}>[]
+
 /** One kind of furniture. All that it may do can be left out. */
 export type FurnitureKind = Readonly<{
   /** What it does in each step while the hero is in the room. */
@@ -64,6 +71,8 @@ export type FurnitureKind = Readonly<{
    * there now is `NOWHERE`.
    */
   ledges?: (piece: Piece, run: Run) => readonly Ledge[]
+  /** Stone of the room that it can take away. It draws that stone itself. */
+  stones?: (piece: Piece) => Stones
 }>
 
 /** A ledge that nobody can stand on. */

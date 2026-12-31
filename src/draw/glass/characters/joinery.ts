@@ -14,6 +14,28 @@ export const at = (cells: number) => cells * CELL
 /** Points in cells, as x and y by turns. */
 export const cells = (points: readonly number[]): Points => points.map(at)
 
+/** Nothing but a window gets brighter than this. */
+const BRIGHTEST = 0.88
+
+/**
+ * Paints a wall that wakes up: once its room is won, it is so many times as bright. As
+ * long as there are foes, it is just as dark as it would be without this.
+ */
+export const waking =
+  (paint: (cut: Cutter) => void, by = 1.55) =>
+  (cut: Cutter) =>
+    paint((points, glass) => {
+      const { light = 0.5, unlit = 0.5 } = glass
+      const wake = (value: number) =>
+        Math.max(value, Math.min(BRIGHTEST, value * by))
+      cut(points, {
+        ...glass,
+        light:
+          typeof light === "number" ? wake(light) : (x, y) => wake(light(x, y)),
+        unlit: unlit / by,
+      })
+    })
+
 type Timber = Readonly<{
   colors: readonly string[]
   light?: number
