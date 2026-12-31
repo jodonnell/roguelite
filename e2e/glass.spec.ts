@@ -4,6 +4,9 @@ import { CELL, SCREEN_COLUMNS } from "../src/sim/grid"
 
 declare const game: Game
 
+/** As in `src/draw/view.ts`: then a run begins without its glass. */
+const LONGEST_WAIT_MS = 6000
+
 /** So many colors make up a wall of glass. Without it, it has one or two. */
 const LEAST_COLORS = 20
 
@@ -59,10 +62,52 @@ const colorsOfWall = async (page: Page) => {
   return new Set(rough).size
 }
 
+test("a run waits until its first room is painted", async ({ page }) => {
+  await startRun(page)
+  const began = await page.waitForFunction(() => {
+    if (game.screen.name !== "run") return null
+    performance.mark("run shown")
+    if (game.screen.run.step === 0) return null
+    const isPainted = performance.getEntriesByName("room painted").length > 0
+    const [shown] = performance.getEntriesByName("run shown")
+    return { isPainted, waited: performance.now() - shown.startTime }
+  })
+  const { isPainted, waited } = (await began.jsonValue())!
+  // A computer that is busy with much else may take longer than anybody waits.
+  expect(isPainted || waited > LONGEST_WAIT_MS * 0.8).toBe(true)
+})
+
 test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {
   const errors = await startRun(page)
+  await expect
+    .poll(() => colorsOfWall(page), { timeout: 20_000 })
+    .toBeGreaterThan(LEAST_COLORS)
+  expect(errors).toEqual([])
+})
+
+test("it is all there again after the graphics card was taken away", async ({
+  page,
+}) => {
+  const errors = await startRun(page)
+  const stepNow = () =>
+    page.evaluate(() => (game.screen.name === "run" ? game.screen.run.step : 0))
+  await expect.poll(stepNow, { timeout: 20_000 }).toBeGreaterThan(0)
+  const giveBack = await page.evaluateHandle(() => {
+    const context = document.querySelector("canvas")?.getContext("webgl2")
+    const extension = context?.getExtension("WEBGL_lose_context")
+    extension?.loseContext()
+    return () => extension?.restoreContext()
+  })
+  // Longer than a frame, in which nothing may be made that stays broken.
+  await page.waitForTimeout(300)
+  const lostAt = await stepNow()
+  await page.waitForTimeout(300)
+  expect(await stepNow()).toBe(lostAt)
+
+  await giveBack.evaluate((restore) => restore())
+  await expect.poll(stepNow).toBeGreaterThan(lostAt)
   await expect
     .poll(() => colorsOfWall(page), { timeout: 20_000 })
     .toBeGreaterThan(LEAST_COLORS)

@@ -52,7 +52,7 @@ const FAR = 4
 /** The hero is this far away from all doors when the gates come down. */
 const CLEAR = CELL
 const PEACE_STEPS = 40
-const COMING_STEPS = 64
+export const COMING_STEPS = 64
 /** Those that have just arrived look about before they do anything. */
 const DAZED_STEPS = 26
 /** They arrive no nearer to the hero than this, if there is a place. */

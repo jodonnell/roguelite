@@ -54,8 +54,8 @@ export const loot = {
   },
   coin(event, { glint, send, corner }) {
     glint(event, 0.8, GOLD[1])
-    const { x, y } = corner()
-    send(event, { x: x + PURSE.x, y: y + PURSE.y })
+    const { x, y, scale } = corner()
+    send(event, { x: x + PURSE.x / scale, y: y + PURSE.y / scale })
   },
   fine(event, { burst, glow, numbers }) {
     const { x, y } = event
