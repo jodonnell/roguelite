@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { type Foe, foeWith } from "@/src/sim/foes/foe"
+import { LASTS } from "@/src/sim/spells/stitchInTime"
 import type { Run } from "@/src/sim/state"
 import { placeOf, smooth } from "../between"
 import { line, spot } from "../glass/brush"
@@ -139,7 +140,6 @@ const cross = (pen: Graphics, { x, y }: Place, size: number) => {
   }
 }
 
-const LASTS = 420
 const FRAYS = 60
 
 const placesOf = (run: Run, struck: readonly number[], alpha: number) =>

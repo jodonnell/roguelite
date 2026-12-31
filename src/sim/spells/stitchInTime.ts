@@ -21,7 +21,7 @@ const FROM_THERE = 560
 const MOST = 5
 const SPEED = 30
 const SIZE = 30
-const LASTS = 420
+export const LASTS = 420
 /** What the needle takes, in plain blows. */
 const PRICK = 0.5
 /** The part of a hurt that all others feel, or the shadow, if there is only one. */
