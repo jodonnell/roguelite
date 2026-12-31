@@ -115,7 +115,7 @@ const stop: Attack = {
 /** So far to each side of the echo the page stays clean. */
 export const CLEAN = 112
 /** So long that even a horse in full gallop can turn round and be back. */
-const STAYS_WINDUP = 82
+export const STAYS_WINDUP = 82
 const STAYS_STEPS = 14
 
 const stays: Attack = {

@@ -67,6 +67,8 @@ const LEVELS: Readonly<Record<string, number>> = {
   "stenotaph quilt": 1.62,
   "stenotaph rule": 0.63,
   "stenotaph stamp": 1.48,
+  "stenotaph stays": 0.89,
+  "stenotaph stop": 0.68,
   "tapewyrm reel": 0.75,
   "tollcrab clapper": 1.52,
   "tollcrab clapperAgain": 1.32,

@@ -5,10 +5,12 @@ import {
   CLEAN,
   ideas,
   saidIn,
+  STAYS_WINDUP,
   STOP_REACH,
   struckOut,
 } from "@/src/sim/foes/stenotaphIdeas"
 import { clerkOf } from "@/src/sim/foes/stenotaphMind"
+import { CELL, SCREEN_HEIGHT } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { clamp01, mix, smooth } from "./between"
 import { type createWords, stroke, type Word } from "./inkWords"
@@ -27,7 +29,7 @@ const PALE = "#eaf0ff"
 const PAPER = "#fff0c8"
 
 /** Where his line stands, from the top of the hall. */
-const LINE_AT = 384
+const LINE_AT = 398
 /** So many steps after he has begun, and so many letters in each. */
 const WRITES_FROM = 8
 const LETTERS = 0.8
@@ -40,20 +42,46 @@ const RINGS = 12
 
 type Said = { word: Word; from: number }
 
-/** The rows of a page that is struck out, from the top of the hall. */
-const ROWS = Array.from({ length: 9 }, (_, i) => 118 + i * 98)
+/** The page is as high as the hall. */
+const TOP = CELL
+const FLOOR = SCREEN_HEIGHT - 2 * CELL
+/** The rows of a page that is struck out: no hand does that evenly. */
+const ROWS = Array.from({ length: 10 }, (_, i) => ({
+  y: TOP + 44 + i * 87 + Math.sin(i * 2.3) * 9,
+  leans: (i % 2 ? 1 : -1) * (13 + 5 * Math.sin(i * 1.7)),
+  thick: 1 + 0.22 * Math.sin(i * 4.1),
+}))
+/** The full stop hangs so high over the place where it is going to be. */
+const HANGS = 250
+const DROPS_FOR = 9
 
-/** One long stroke of the pen that swells in its middle, never quite level. */
+/**
+ * One stroke of a broad pen from one side to the other: it is set down thick, swells,
+ * and runs dry where it is lifted.
+ */
 const strikeRow = (
   g: Graphics,
-  { from, to, y, high }: { from: number; to: number; y: number; high: number },
+  {
+    from,
+    to,
+    y,
+    leans,
+    high,
+  }: { from: number; to: number; y: number; leans: number; high: number },
   paint: { color: string; alpha: number },
 ) => {
-  const leans = Math.sin(y) * 16
-  g.moveTo(from, y - leans)
-    .quadraticCurveTo((from + to) / 2, y - high, to, y + leans)
-    .quadraticCurveTo((from + to) / 2, y + high, from, y - leans)
-    .fill(paint)
+  const upper: number[] = []
+  const lower: number[] = []
+  for (let i = 0; i <= 12; i += 1) {
+    const part = i / 12
+    const x = mix(from, to, part)
+    const middle = y + leans * (1 - 2 * part) + Math.sin(i * 0.9 + y) * 3
+    const half =
+      high * (0.72 + 0.28 * Math.sin(part * 5 + y)) * (1 - 0.85 * part ** 5)
+    upper.push(x, middle - half)
+    lower.unshift(x, middle + half)
+  }
+  g.poly([...upper, ...lower]).fill(paint)
 }
 
 const paintStop = (g: Graphics, foe: Foe, alpha: number) => {
@@ -63,17 +91,33 @@ const paintStop = (g: Graphics, foe: Foe, alpha: number) => {
     const left = Math.max(0, (stepsToStop(foe) ?? 0) - alpha)
     const part = clamp01(now / (now + left))
     const pulse = 0.85 + 0.15 * Math.sin(now * 0.5)
-    // The ink gathers, and is as large as the ring just as it falls.
     g.circle(x, y, STOP_REACH).fill({
       color: DANGER,
-      alpha: 0.12 + 0.12 * part,
+      alpha: 0.12 + 0.14 * part,
     })
-    g.circle(x, y, STOP_REACH * part * 0.94).fill({ color: DEEP, alpha: 0.34 })
     g.circle(x, y, STOP_REACH - 4).stroke({
       color: DANGER,
       width: 9,
       alpha: pulse,
     })
+    // It gathers overhead, as large as it is going to be, and then lets go.
+    const fell = clamp01(1 - left / DROPS_FOR) ** 2
+    const grown = STOP_REACH * 0.8 * smooth(clamp01((part - 0.1) / 0.6))
+    const at = y - HANGS * (1 - fell)
+    // A thread of ink, until it lets go.
+    const tail = grown * (1.5 + 0.6 * fell)
+    g.moveTo(x - grown * 0.62, at - grown * 0.7)
+      .quadraticCurveTo(x, at - grown, x, at - tail)
+      .quadraticCurveTo(x, at - grown, x + grown * 0.62, at - grown * 0.7)
+      .fill(DEEP)
+    g.circle(x, at, grown).fill(DEEP)
+    g.circle(x, at, grown).stroke({ color: INK, width: 6 * part })
+    g.ellipse(
+      x + grown * 0.32,
+      at - grown * 0.4,
+      grown * 0.3,
+      grown * 0.16,
+    ).fill({ color: PALE, alpha: 0.85 })
     return
   }
   const fades = 1 - clamp01((now - 9) / 6)
@@ -92,24 +136,34 @@ const paintStop = (g: Graphics, foe: Foe, alpha: number) => {
 }
 
 /** The part of the page that stays, as light on paper. Nothing else is so pale. */
-const paintClean = (g: Graphics, foe: Foe, part: number, light: number) => {
-  const [left, right] = [foe.aimX - CLEAN, foe.aimX + CLEAN]
-  const { y } = foe
-  const wide = (right - left) * smooth(part)
-  g.rect(foe.aimX - wide / 2, 60, wide, y - 60).fill({
-    color: PAPER,
-    alpha: 0.2 * light,
-  })
-  g.rect(foe.aimX - wide / 2, y - 12, wide, 12).fill({
-    color: PAPER,
-    alpha: 0.95 * light,
-  })
-  for (const side of [-1, 1]) {
-    g.rect(foe.aimX + (side * wide) / 2 - 4, 60, 8, y - 60).fill({
+const paintClean = (g: Graphics, { aimX }: Foe, part: number) => {
+  const half = CLEAN * smooth(part)
+  const [left, right] = [aimX - half, aimX + half]
+  // It is brightest at the floor, where one is to stand.
+  for (let i = 0; i < 9; i += 1) {
+    const [top, bottom] = [i, i + 1].map((at) => mix(TOP, FLOOR, at / 9))
+    g.rect(left, top, right - left, bottom - top).fill({
       color: PAPER,
-      alpha: 0.9 * light,
+      alpha: 0.2 + 0.3 * (i / 8) ** 2,
     })
   }
+  // What was written on it can still be read.
+  for (let i = 0; i < 13; i += 1) {
+    const y = TOP + 40 + i * 48
+    const long = half * (0.62 + 0.24 * Math.sin(i * 2.7))
+    g.moveTo(left + 18, y)
+      .lineTo(aimX + long, y)
+      .stroke({ color: DEEP, width: 6, alpha: 0.4 * part, cap: "round" })
+  }
+  for (const [width, color] of [
+    [16, DEEP],
+    [8, PAPER],
+  ] as const) {
+    for (const x of [left, right]) {
+      g.rect(x - width / 2, TOP, width, FLOOR - TOP).fill(color)
+    }
+  }
+  g.rect(left, FLOOR - 13, right - left, 13).fill(PAPER)
 }
 
 /** Pale arrows on the floor, from the hero to where it is safe. */
@@ -138,37 +192,32 @@ const paintStruckOut = (
 ) => {
   const now = foe.moodSteps + alpha
   const isNow = foe.mood === "strike"
-  const part = isNow ? 1 : clamp01(now / windup)
-  const fades = isNow ? 1 - clamp01((now - 9) / 6) : 1
+  const part = clamp01(now / windup)
+  const fades = isNow ? 1 - clamp01((now - 8) / 7) : 1
   for (const { left, right, top, bottom } of struckOut(foe)) {
-    // He begins at the edges of the page, and comes nearer.
-    const isLeft = left < foe.aimX
-    const [edge, near] = isLeft ? [left, right] : [right, left]
     g.rect(left, top, right - left, bottom - top).fill({
       color: DANGER,
-      alpha: (isNow ? 0.3 : 0.04 + 0.1 * part) * fades,
+      alpha: (isNow ? 0.34 : 0.04 + 0.12 * part) * fades,
     })
-    ROWS.forEach((y, i) => {
-      const drawn = clamp01(part * 1.9 - (i / ROWS.length) * 0.75)
+    ROWS.forEach(({ y, leans, thick }, i) => {
+      // To and fro, as one strikes out what one didn't mean.
+      const [from, to] = i % 2 ? [right, left] : [left, right]
+      const drawn = isNow ? 1 : clamp01(part * 1.9 - (i / ROWS.length) * 0.9)
       if (drawn === 0) return
-      const row = { from: edge, to: mix(edge, near, drawn), y }
+      const row = { from, to: mix(from, to, drawn), y, leans }
       if (!isNow) {
-        strikeRow(g, { ...row, high: 7 }, { color: DANGER, alpha: 0.75 })
+        const paint = { color: DANGER, alpha: 0.8 }
+        strikeRow(g, { ...row, high: 5 * thick }, paint)
         return
       }
+      const lands = mix(0.35, 1, fades) * thick
       for (const [high, color, much] of [
-        [84, DANGER, 0.6],
-        [58, HOT, 0.95],
-        [36, DEEP, 1],
+        [40, DANGER, 0.65],
+        [31, HOT, 0.9],
+        [22, DEEP, 1],
       ] as const) {
-        strikeRow(
-          g,
-          { ...row, high: high * mix(0.4, 1, fades) },
-          {
-            color,
-            alpha: much * fades,
-          },
-        )
+        const paint = { color, alpha: much * fades }
+        strikeRow(g, { ...row, high: high * lands }, paint)
       }
     })
   }
@@ -258,10 +307,10 @@ export const createIdeas = (
         paintStop(g, him, alpha)
       }
       if (him.attack !== "stays") return
-      const now = him.moodSteps + alpha
       const isNow = him.mood === "strike"
-      paintClean(behind, him, isNow ? 1 : clamp01(now / 12), 1)
-      paintStruckOut(isNow ? g : behind, him, 70, alpha)
+      const opens = clamp01((him.moodSteps + alpha) / 12)
+      paintStruckOut(behind, him, STAYS_WINDUP - 8, alpha)
+      paintClean(behind, him, isNow ? 1 : opens)
       if (!isNow) pointThere(g, him, run)
     },
   }
