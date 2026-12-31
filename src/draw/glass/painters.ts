@@ -22,8 +22,14 @@ const MOST_WORKERS = 2
 const MOST_TRIES = 2
 
 /** The same for plans that look the same. */
-export const keyOf = ({ grid, seed, window, name }: RoomPlan): string =>
-  [window, name, seed, ...grid.map((cells) => cells.join(" "))].join("\n")
+export const keyOf = ({ grid, screen, seed, window, name }: RoomPlan): string =>
+  [
+    window,
+    name,
+    seed,
+    `${screen.column},${screen.row}`,
+    ...grid.map((cells) => cells.join(" ")),
+  ].join("\n")
 
 /** Paints rooms on other threads, so that the game never waits for them. */
 export const createPainters = (

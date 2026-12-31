@@ -1,8 +1,14 @@
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import { boardCells } from "@/src/sim/furniture/boards"
-import type { Grid } from "@/src/sim/grid"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
+import { type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
+import {
+  gridWith,
+  isSameScreen,
+  readPicture,
+  type Screen,
+  screenAt,
+} from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
 import type { Room, Run } from "@/src/sim/state"
 import { scatter } from "./noise"
@@ -44,8 +50,18 @@ const lasting = (grid: Grid, { pieces }: Room): Grid => {
   )
 }
 
-/** What a room is painted from. Rooms near each other have other windows. */
-export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
+/** The map has places below 0, and this many aren't enough to get there. */
+const FAR_OFF = 6000
+
+/** One screen of one of the castle's rooms. */
+export type Piece = Readonly<{ room: number; screen: Screen }>
+
+/** What a screen is painted from. Those near each other have other windows. */
+export const planOf = (
+  run: Run,
+  seed: number,
+  { room, screen }: Piece,
+): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
     .filter((name) => name !== BOSS_WINDOW)
     .sort(
@@ -53,29 +69,74 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
         scatter(seed, a.charCodeAt(0) + a.length) -
         scatter(seed, b.charCodeAt(0) + b.length),
     )
-  const isLast = room === run.castle.boss
+  const { grid, doors } = run.rooms[room]
+  const place = run.castle.rooms[room]
+  // By its place on the map, no two that touch have the same.
+  const at =
+    FAR_OFF + place.column + screen.column + 2 * (place.row + screen.row)
   // The doors of the last room are shut as soon as the hero is in it.
+  const isShut = isBossRoom(run, room)
   const { picture } = rooms[run.castle.rooms[room].template]
-  const willShut = room !== run.at && isBossRoom(run, room)
+  const willShut = room !== run.at && isShut
+  const [across, down] = [
+    screen.column * SCREEN_WIDTH,
+    screen.row * SCREEN_HEIGHT,
+  ]
   return {
     grid: lasting(
-      willShut ? gridWith(readPicture(picture), []) : run.rooms[room].grid,
+      willShut ? gridWith(readPicture(picture), []) : grid,
       run.rooms[room],
     ),
+    name: place.template,
+    screen,
+    doors: (isShut ? [] : doors)
+      .filter((door) => isSameScreen(door.screen, screen))
+      .map(({ box: { left, right, top, bottom } }) => ({
+        left: left - across,
+        right: right - across,
+        top: top - down,
+        bottom: bottom - down,
+      })),
     seed: seed + room * 17,
-    name: run.castle.rooms[room].template,
-    window: isLast ? BOSS_WINDOW : names[room % names.length],
+    window: room === run.castle.boss ? BOSS_WINDOW : names[at % names.length],
   }
 }
 
-/** The room itself, then those behind its doors, and so on, up to `far` doors. */
-export const roomsAround = (run: Run, far: number): number[] => {
-  const found = new Map([[run.at, 0]])
-  for (const [room, doors] of found) {
-    if (doors === far) continue
-    for (const next of Object.values(run.castle.rooms[room].exits)) {
-      if (!found.has(next)) found.set(next, doors + 1)
+/**
+ * The screens that are up to `far` screens away from the one that the hero is in,
+ * the nearest first: in the same room, or through its doors.
+ */
+export const piecesAround = (run: Run, far: number): Piece[] => {
+  const { hero } = run
+  const keyFor = ({ room, screen }: Piece) =>
+    `${room} ${screen.column} ${screen.row}`
+  const { screens } = run.rooms[run.at]
+  const here = screenAt(hero.x, hero.y - hero.height / 2)
+  const first: Piece = {
+    room: run.at,
+    screen: screens.find((screen) => isSameScreen(screen, here)) ?? screens[0],
+  }
+  const found = new Map([[keyFor(first), { piece: first, away: 0 }]])
+  for (const { piece, away } of found.values()) {
+    if (away === far) continue
+    const { screens: own, doors } = run.rooms[piece.room]
+    const { column, row } = piece.screen
+    const beside = own
+      .filter(
+        (one) => Math.abs(one.column - column) + Math.abs(one.row - row) === 1,
+      )
+      .map((screen) => ({ room: piece.room, screen }))
+    const behind = run.castle.rooms[piece.room].exits.flatMap(
+      ({ to, by }, i) => {
+        if (!isSameScreen(doors[i].screen, piece.screen)) return []
+        const { picture } = rooms[run.castle.rooms[to].template]
+        return [{ room: to, screen: readPicture(picture).doors[by].screen }]
+      },
+    )
+    for (const next of [...beside, ...behind]) {
+      const key = keyFor(next)
+      if (!found.has(key)) found.set(key, { piece: next, away: away + 1 })
     }
   }
-  return [...found.keys()]
+  return [...found.values()].map(({ piece }) => piece)
 }

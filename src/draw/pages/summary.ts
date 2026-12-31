@@ -2,6 +2,8 @@ import { Container, Graphics } from "pixi.js"
 import { heroes } from "@/src/sim/heroes"
 import type { Legacy } from "@/src/sim/legacy"
 import { quirks } from "@/src/sim/quirks"
+import { LIGHT_STEPS } from "@/src/session/game"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
 import type { Light } from "@/src/draw/glass/filter"
 import { createShards } from "@/src/draw/glass/shards"
@@ -26,7 +28,7 @@ import { createPurse, fitTo, GOLD, PALE, say, SEA } from "./text"
 const MIDDLE = STAGE_WIDTH / 2
 /** When the light sets out for the new pane, and when it gets there. */
 const SETS_OUT = 0.9
-const ARRIVES = 1.45
+const ARRIVES = LIGHT_STEPS / STEPS_PER_SECOND
 const FLARE_SECONDS = 0.8
 /** After this, all glass is painted, and stands as it will. */
 const FITTED_SECONDS = 3
@@ -193,9 +195,13 @@ export const createSummaryPage = (hands: Hands): Page => {
       gone.position.set(place.x - 70, 142)
       gone.text = out > 0 ? `The family, and ${out} before them` : "The family"
     },
-    draw(_, { seconds, shown: part }) {
+    draw({ screen }, { seconds, shown: part }) {
       if (!run) return
       time += seconds
+      // A press brings the light there at once.
+      const hasLight = screen.name !== "summary" || screen.hasLight
+      if (hasLight) time = Math.max(time, ARRIVES)
+      else time = Math.min(time, ARRIVES - 0.01)
       const hasWon = run.ending === "won"
       const glow = surface.glow()
       if (glow && !isLit) {

@@ -5,9 +5,12 @@ Each foe calm, winding up and striking, in a dark room on the left and a lit one
 ![Biter, candleback, sloshpot, buttress and omnibus](../shots/glass-foes/foes-1.jpg)
 ![Leaflet, puddlewick, moonbob, dingle and overdue](../shots/glass-foes/foes-2.jpg)
 
-The tollcrab: calm, its toll (wind-up, strike, rest), then its rest after a scuttle, the scuttle, and the wind-up of its peal:
+The tollcrab: calm, the wind-up and the strike of its toll, then its rest after a scuttle, the wind-up of one, and its peal:
 
 ![The tollcrab](../shots/glass-foes/tollcrab.jpg)
+Its fight: it hangs, is about to drop, drops, flings its bell, rings the hero off, tosses chips, heaves its bell up, and cracks:
+
+![The fight with the tollcrab](../shots/glass-foes/tollcrab-fight.jpg)
 ![A dingle, the tollcrab and an overdue fall apart](../shots/glass-foes/falling.jpg)
 ![In play](../shots/glass-foes/play.jpg)
 
@@ -27,14 +30,43 @@ The poses were set up by hand in an empty room. The last picture is from a scrip
 - Effects are splinters, rings of panes and flashes of light. There are no square bits left.
 - Shots and burning wax are glass. What hurts the hero glows red as a wind-up does, and a friendly firefly glows green.
 
+## The fight with the tollcrab
+
+- `clawsOf` in the rules says where its claws are. The drawing puts each claw into its box, and an arm of two bones gets there.
+  So what is seen can't come apart from what hits, and a new attack only needs a place in the rules and a pose for the rest.
+- It has poses for the echo, the hang and the drop, the fling, the shrug, and a crack. It hauls itself up by a rope of light
+  that goes to the ceiling, and sits there bare while its bell is out.
+- One more crack opens in its bell with each phase, and splinters of bronze fly.
+- The flung bell is its own bell, and skids on its brim. The knell is rings of light, with the red glow of all that hurts.
+- In `foes/figure.ts`, `gives` says how much a foe is squashed. It is little for the tollcrab, or its claws would leave their boxes.
+
+## The ten weakest moves
+
+I laid out every move of every foe step by step, in the real rules. These were the weakest, and are fixed:
+
+1. Every wind-up was in its pose after 8 steps and then stood still. Now it gathers until it lets go.
+2. Foes at rest were statues. They pant.
+3. They popped out of a rest. Now they stretch, and shake themselves.
+4. The candleback and the buttress slid when they charged, with feet that went round in 5 steps and so only flickered. They
+   gallop, with slower feet.
+5. The tollcrab's claws lay over each other as one lump when it threw chips. They toss them up now.
+6. The tollcrab was lifted by its own claws when it came to rest.
+7. The biter's lunge looked like its flight. It stretches, and snaps wider.
+8. The omnibus and the leaflet were stiff in the air. Its books flap and its boots kick, and the leaflet points where it flies.
+9. The overdue held one pose for a whole sweep, and the sloshpot spat without being moved by it. One swats all the way, the
+   other is thrown back.
+10. The flame of a puddlewick whipped through every direction, and the moonbob's face didn't notice its own swing.
+
+I checked them in still pictures of each step. I made a clip at full speed too, but can only look at its frames.
+
 ## What it costs
 
 Script time of the frames that did any work, with six foes in one room, in runs of 9 s each in the cloud:
 
-|        | Median              | 9 of 10 are below | Longest        |
-| ------ | ------------------- | ----------------- | -------------- |
-| `main` | 2.8 and 3.0 ms      | 3.9 and 4.5 ms    | 7.4 and 8.6 ms |
-| Now    | 2.5, 2.6 and 3.0 ms | 3.5 to 4.4 ms     | 6.2 to 7.2 ms  |
+|        | Median         | 9 of 10 are below | Longest        |
+| ------ | -------------- | ----------------- | -------------- |
+| `main` | 2.7 and 3.2 ms | 3.7 and 4.6 ms    | 6.1 and 8.7 ms |
+| Now    | 2.8 and 2.9 ms | 4.2 ms            | 9.2 and 9.5 ms |
 
 A review on a Mac found frames of 37 to 73 ms when foes are first seen, and one of 180 ms when six fall at once.
 
@@ -50,7 +82,7 @@ Now any glass is seen in plain colors until then, so a wind-up can be read from 
 
 - On a slow machine the plain shapes are seen for the first seconds of a run, and then change into glass one by one.
 - Ribbons, such as tails and the cape, are still missing until they are painted.
-- Foes had to get smaller to fit, the tollcrab most of all: its claws are held close now.
+- Foes had to get smaller to fit.
 - Many hits at once put a lot of rings on top of each other, and may hide a small foe for a moment.
 - I looked at the boss fight in still pictures, and played it only by script. How it feels needs a person.
 

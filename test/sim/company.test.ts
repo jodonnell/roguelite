@@ -53,7 +53,9 @@ describe("the rooms further from the start", () => {
     for (const { run, at } of placesWith(() => true)) {
       const { foes, grid } = run.rooms[at]
       const { template } = run.castle.rooms[at]
-      const doors = Object.values(readPicture(rooms[template].picture).doors)
+      const doors = readPicture(rooms[template].picture).doors.map(
+        ({ box }) => box,
+      )
       for (const foe of foes.slice(drawnIn(template))) {
         const box = boxOf(foe)
         const about = {

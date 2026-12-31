@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
-import { createGame, type Game } from "@/src/session/game"
+import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { upgrades } from "@/src/sim/upgrades"
@@ -22,6 +22,11 @@ const press = (game: Game, button: keyof Buttons) => {
   wait(game, 60)
   game.step({ ...NO_BUTTONS, [button]: true })
   game.step(NO_BUTTONS)
+}
+/** Lets the screen settle, then points at something with the mouse. */
+const choose = (game: Game, what: Parameters<Game["choose"]>[0]) => {
+  wait(game, 60)
+  game.choose(what)
 }
 /** A game that is past its title. */
 const newGame = () => {
@@ -45,6 +50,11 @@ const die = (game: Game) => {
   hurtHero(run, 10_000, 0)
   for (let i = 0; i < 600 && game.screen.name === "run"; i += 1) wait(game, 1)
   expect(game.screen.name).toBe("summary")
+}
+/** Leaves the last page, once the light has reached the family's window. */
+const turnPage = (game: Game) => {
+  wait(game, LIGHT_STEPS)
+  press(game, "confirm")
 }
 
 beforeEach(() => {
@@ -75,7 +85,7 @@ describe("the way through the game", () => {
     expect(game.screen.name).toBe("heirs")
     toRun(game)
     die(game)
-    press(game, "confirm")
+    turnPage(game)
     expect(game.screen.name).toBe("heirs")
   })
 
@@ -89,14 +99,50 @@ describe("the way through the game", () => {
 
   it("lets a mouse choose what it points at", () => {
     const game = newGame()
-    game.choose(2)
+    choose(game, 2)
     expect(game.screen).toMatchObject({ name: "heirs", chosen: 2 })
     press(game, "confirm")
-    game.choose("whetstone")
+    choose(game, "whetstone")
     expect(game.screen).toMatchObject({ chosen: "whetstone" })
     // What belongs to another page is not chosen on this one.
-    game.choose(1)
+    choose(game, 1)
     expect(game.screen).toMatchObject({ chosen: "whetstone" })
+  })
+
+  it("lets a mouse choose nothing on a page that has just come", () => {
+    const game = newGame()
+    game.choose(2)
+    expect(game.screen).toMatchObject({ name: "heirs", chosen: 0 })
+    press(game, "confirm")
+    // The second click of a double click, where an upgrade lies now
+    game.choose("whetstone")
+    expect(game.screen).toMatchObject({ name: "upgrades", chosen: "go" })
+  })
+
+  it("brings the light to the family's window before the page turns", () => {
+    const game = newGame()
+    toRun(game)
+    die(game)
+    const hasLight = () =>
+      game.screen.name === "summary" && game.screen.hasLight
+    const pressAtOnce = () => {
+      game.step({ ...NO_BUTTONS, attack: true })
+      game.step(NO_BUTTONS)
+    }
+    expect(hasLight()).toBe(false)
+    while (!game.isSettled) wait(game, 1)
+    pressAtOnce()
+    expect(hasLight()).toBe(true)
+    pressAtOnce()
+    expect(game.screen.name).toBe("heirs")
+  })
+
+  it("lights the family's window by itself, if nothing is pressed", () => {
+    const game = newGame()
+    toRun(game)
+    die(game)
+    wait(game, LIGHT_STEPS)
+    expect(game.screen).toMatchObject({ name: "summary", hasLight: true })
   })
 
   it("keeps the gold of an heir that fell, to spend on an upgrade", () => {
@@ -104,10 +150,10 @@ describe("the way through the game", () => {
     toRun(game).gold = 100
     die(game)
     expect(game.legacy.gold).toBe(100)
-    press(game, "confirm")
+    turnPage(game)
     press(game, "confirm")
     if (game.screen.name !== "upgrades") throw new Error()
-    game.choose("porridge")
+    choose(game, "porridge")
     press(game, "confirm")
     expect(game.legacy.levels.porridge).toBe(1)
     expect(game.legacy.gold).toBeLessThan(100)
@@ -122,7 +168,7 @@ describe("the way through the game", () => {
     // Wherever it gets to, it looks from there in all four directions.
     for (const from of seen) {
       for (const way of ["up", "down", "left", "right"] as const) {
-        if (from) game.choose(from)
+        if (from) choose(game, from)
         press(game, way)
         seen.add(chosen())
       }
@@ -133,7 +179,7 @@ describe("the way through the game", () => {
   it("counts how often an upgrade was too dear, so that it can be shown", () => {
     const game = newGame()
     press(game, "confirm")
-    game.choose("whetstone")
+    choose(game, "whetstone")
     expect(game.screen).toMatchObject({ refusals: 0 })
     press(game, "confirm")
     press(game, "confirm")
@@ -157,9 +203,9 @@ describe("the save", () => {
     const game = newGame()
     toRun(game).gold = 1000
     die(game)
+    turnPage(game)
     press(game, "confirm")
-    press(game, "confirm")
-    game.choose("porridge")
+    choose(game, "porridge")
     press(game, "confirm")
     const again = newGame()
     expect(again.legacy.gold).toBe(game.legacy.gold)
