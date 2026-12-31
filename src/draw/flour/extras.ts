@@ -19,7 +19,7 @@ const LIGHT = ["#ffe27a", "#fff4dc"]
 const GREAT_LIGHT = ["#fff4dc", "#a9d8ff"]
 const CORNS = 11
 const CORN = { dark: "#3a2036", light: "#d88a4c" }
-const DOUGH = { deep: "#b98a72", light: "#ffe9c8" }
+const DOUGH = { deep: "#b98a72", light: "#ffdfae" }
 
 export const createExtras = () => {
   /** Lies on the clouds. */
@@ -88,8 +88,8 @@ export const createExtras = () => {
       long: 9 + 5 * (1 + Math.sin(time * 0.07 + i * 2 + id)),
     }))
     for (const [width, color] of [
-      [24, INK],
-      [15, DOUGH.light],
+      [21, INK],
+      [13, DOUGH.light],
     ] as const) {
       view
         .moveTo(x - wide * 0.9, top)

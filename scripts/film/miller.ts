@@ -21,7 +21,7 @@ const fight = (
   beats: readonly Beat[],
 ): Scene => {
   const run: Run = runInRoom("bookStairs", "miller", 3)
-  run.heir = { ...run.heir, quirk: "goodNapper" }
+  run.heir = { ...run.heir, quirk: "storyteller" }
   const [x, y] = [30.5 * CELL, 34 * CELL]
   Object.assign(run.hero, { x, wasX: x, y, wasY: y, facing: 1 })
   run.hero.isGrounded = true
@@ -50,11 +50,6 @@ const MOB = [
   ["candleback", 10],
 ] as const
 
-const TWO = [
-  ["candleback", 6],
-  ["sloshpot", 11],
-] as const
-
 export const millerScenes: Record<string, () => Scene> = {
   // He shoves the flour under a foe, lights it, rides the boom, and shakes the floor.
   "miller-flour": () =>
@@ -81,11 +76,16 @@ export const millerScenes: Record<string, () => Scene> = {
     ),
   "miller-pepper": () =>
     fight(MOB, ["wrongMill"], [[24], [2, "spell"], [16], [2, "spell"], [90]]),
+  // The first carries it back among the others, and only then does it go up.
+  // The first carries it on among the others, and only then does it go up.
   "miller-dough": () =>
     fight(
-      TWO,
+      [
+        ["candleback", 5.5],
+        ["candleback", 7],
+      ],
       ["clingingDough"],
-      [[24], [2, "spell"], [26], [2, "attack"], [30], [18, "attack"], [70]],
+      [[10], [2, "spell"], [30], [16, "attack"], [70]],
     ),
   "miller-sails": () =>
     fight(
@@ -104,6 +104,7 @@ export const millerScenes: Record<string, () => Scene> = {
         [70],
       ],
     ),
+  "miller-sneeze": () => ({ ...fight([], [], [[90]]), skips: 356 }),
   "miller-plain": () =>
     fight(
       MOB,
