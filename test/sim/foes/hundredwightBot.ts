@@ -12,7 +12,8 @@ const NAMES = Object.keys(heroes) as HeroName[]
 /** These win in their first fights, and the others somewhat later. */
 const BEGINS_AT: Partial<Record<HeroName, number>> = {
   angler: 12,
-  foxglove: 3,
+  foxglove: 11,
+  magpie: 9,
   warhorse: 3,
 }
 const TRIES = 4

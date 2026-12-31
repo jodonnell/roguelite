@@ -18,8 +18,9 @@ merge puts them into the history of `main` for good. Squash it, or leave that co
   take 60 for a test. They are begun first, and dealt out evenly. One long file can't be split over machines, so it needs
   several files, as the rooms, the soaks and the castles of the quirks have.
 - `npm run big-files`, a part of `check`: refuses files over 5 MB that a branch adds, in any of its commits.
-- `e2e/castle.spec.ts` plays seed 5 up to the boss, and on to the next heir. It fails on any error in the console, a room
-  that isn't seen, a door that doesn't lead out, a foe or boss that can't be beaten.
+- `e2e/castle.spec.ts` plays seed 5 up to the boss, and looks at each room. `e2e/boss.spec.ts` hurries there by the same doors,
+  beats the boss and goes on to the next heir. They fail on any error in the console, a painter that fails, a room that isn't
+  seen, a door that doesn't lead out, a foe or boss that can't be beaten, and a page after the run that leads nowhere.
 
 ![Rooms of the whole run, lost and won](../shots/ci/what-the-smoke-test-sees.jpg)
 
@@ -69,6 +70,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
+| 6 | 2d9a0665 | 8940 | 134 s; 211 s on a slow day | the run through the castle, what the browser tests paint, the search of rooms |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -99,6 +101,67 @@ tester's files in one process, the long runs and the rooms in twice as many file
 **Gentle outside of GitHub:** on four cores, all unit tests keep 2.2 of them busy, and take 70 s instead of 45. On more cores
 it is less than half. The browser tests run one at a time, at a low priority: one browser alone can fill four cores, as it
 draws without a graphics card, so half of them can't be promised there. I couldn't try it on the computer that froze.
+
+### Round 6
+
+(What `main` calls the fifth round is told under round 4.)
+
+**The run through the castle** took 36 to 90 s at GitHub, on average about a minute, and met its limit of 90 s in three of the last
+runs. Nothing was stuck: it was slow from end to end. On two cores, beside the other tests as at GitHub, it took 51 s here:
+
+- Four workers painted all the while: more than half of what the page did. A third of that were menu pages, which the game paints
+  ahead, and **most of these this test never opens** (options, wardrobe, keys, daily and so on). The others were mostly the rooms.
+- Everything else waited for frames, 243 of them, which took so long because the workers had the cores. Drawing itself was a tenth.
+
+What was done:
+
+- **Each browser test has only those pages painted that it looks at** (`e2e/paintPages.ts`). `limits.spec.ts` still has all of them.
+  It waits now until each is painted, and fails on errors: it did neither.
+- **Two tests in place of one,** which run side by side, each on its own two cores of the first machine. Both on different machines
+  was slower, as the second already has the limits. The pages after the run are waited for in fewer frames.
+- At GitHub they took 34 and 38 s. The halves took 42 and 67 s, then 54 and 59 s, and before 44 to 59 and 69 to 108 s.
+  On a day when all took half as long again, both took 48 s and their half 93 s. So their limit is 90 s again.
+- `main` has a page now on which a winner chooses what the family keeps. The test of the boss does that too.
+
+**When a run goes through several castles** (claude/descent), `castle.spec.ts` stops at the first boss, and need not grow.
+`boss.spec.ts` should go on to the last one. `goToBoss` in `e2e/playRun.ts` is the way from where the hero is to the next boss.
+
+**Broken on purpose,** each once in a copy:
+
+| Broken | `castle` | `boss` | Others |
+| --- | --- | --- | --- |
+| No room is drawn | fails | fails | |
+| Only the room of the boss isn't | | fails | |
+| An error in the console at the second door | fails | fails | |
+| A picture thrown away that is still held | fails | fails | |
+| No door leads out | fails | fails | |
+| No blow hurts | fails | fails | |
+| The boss falls, but the run isn't won | | fails | |
+| No ending is shown | | fails | |
+| The ending doesn't go on | | fails | |
+| The summary doesn't go on | | fails | |
+| There is no next heir | fails | fails | |
+| The ending can't be painted | | fails | `limits` fails |
+| The options can't be painted | | | `limits` fails |
+| No piece of any room can be painted | fails | fails | `glass` fails twice |
+
+The old test was tried with two of them, passed with both, and so would have missed:
+
+- **The room of the boss** was looked at only after the fight, when the end lies over it.
+- **A painter that fails:** the game stops the worker and shows something plain, with so many colors that all tests were content,
+  also "the room turns into glass". `paintPages` has each such worker told of as an error.
+
+**The unit tests** had grown by a quarter, to 8,553, and since then to 8,864:
+
+- **Trap rooms and hidden rooms** took 152 s of a processor, and take 80. The search worked out the ways of each room for each of nine
+  heroes, though they only tell it where to look first. Those of one hero do. If it finds nothing by them, it asks those of the hero
+  itself. What it finds is still played for real.
+- **The Hundredwight:** the foxglove and the magpie lost two fights before they won one. They begin with others: 28 s are 16.
+- `longFiles.ts` has true times again, also for the hidden rooms, which weren't in it.
+- The castles of the quirks take 11 to 46 s a file, but each is won at the first try, so there was nothing to be saved.
+
+**Failed by chance:** nothing did. The browser tests were run five times, beside all unit tests on the same four cores: 85 of 85.
+"The room turns into glass" noticed failing painters only now and then, and waits for them now.
 
 ### Round 4
 
@@ -200,8 +263,6 @@ the last 200. 31 tested files that had been tested before, 19 of them empty comm
 ## What is weak
 
 - The whole run plays one seed, and one hero. Six other seeds passed here too, at the end.
-- It takes 10 s here, 36 s at GitHub, and is most of its half. It adds more than the few seconds that
-  were asked for, but side by side.
 - A frame that takes too long isn't noticed: limits for speed are claude/swift's, whose branch wasn't there yet.
 - `clashes try` doesn't run the browser tests.
 - `test:changed` finds nothing for `src/draw/hud.ts` or `src/sound/play.ts`, as no unit test has them. Only the browser does.

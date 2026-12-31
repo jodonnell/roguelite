@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test"
+import { plates } from "../src/draw/pages/plates"
+import { errorsOf } from "./errors"
 import { bringOldFamily } from "./oldFamily"
 import { pressUntil } from "./press"
 
+declare const paintedPages: string[]
 declare const probe: {
   mostTextureBytes: number
   frames: { draws: number; sent: number }[]
@@ -26,10 +29,29 @@ const MOST_TEXTURES = 450e6
 /** Without a graphics card, painting the first rooms takes 20 seconds and more. */
 const PAINTED_WITHIN = 80_000
 
+/** Notes the name of each page that a worker has painted. */
+const countPages = () => {
+  const paintedPages: string[] = []
+  Object.assign(window, {
+    paintedPages,
+    Worker: class extends Worker {
+      override postMessage(job: unknown) {
+        if (typeof job === "string") {
+          const note = () => paintedPages.push(job)
+          this.addEventListener("message", note, { once: true })
+        }
+        super.postMessage(job)
+      }
+    },
+  })
+}
+
 test("it stays small, and does little in a frame", async ({ page }) => {
   // Small, as the frames of a computer without a graphics card are slow.
   await page.setViewportSize({ width: 320, height: 180 })
   test.setTimeout(3 * PAINTED_WITHIN)
+  const errors = errorsOf(page)
+  await page.addInitScript(countPages)
   await page.addInitScript({ path: "scripts/speed/probe.js" })
   // The windows that teach the first heir draw more, and are there only once.
   await bringOldFamily(page, 5)
@@ -48,6 +70,12 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   expect(loaded).toBeLessThan(MOST_LOADED)
 
   await pressUntil(page, "run")
+  // The other tests have only those painted that they look at.
+  await expect
+    .poll(() => page.evaluate(() => paintedPages.toSorted()), {
+      timeout: PAINTED_WITHIN,
+    })
+    .toEqual(Object.keys(plates).toSorted())
   // Until all is painted there is more to do. Then no frame does much.
   const mostOf = (what: "draws" | "sent") =>
     page.evaluate(
@@ -64,4 +92,5 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   const most = await page.evaluate(() => probe.mostTextureBytes)
   expect(most).toBeGreaterThan(0)
   expect(most).toBeLessThan(MOST_TEXTURES)
+  expect(errors).toEqual([])
 })
