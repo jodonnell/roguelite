@@ -18,6 +18,7 @@ const whisker = (way: 1 | -1) => ({
 
 /** A knight among books: gilt corners, a crown, and a mustache of gold wire. */
 export const biter = dress("biter", {
+  crown: "crown",
   colors: {
     "#741a46": BLUE,
     "#d8584c": "#7ac8ff",

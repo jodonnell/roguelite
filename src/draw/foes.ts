@@ -20,6 +20,7 @@ import {
 import { roomsAround } from "./glass/castle"
 import { createHalo, preloadHalos } from "./glass/halo"
 import { createPart, preloadGlass } from "./glass/part"
+import { createRealmsView } from "./champions/realms"
 import { createGroundsView } from "./grounds"
 import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
 import { createPairsView, isWarnedBy } from "./pairs"
@@ -157,6 +158,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   }
   const view = new Container()
   const grounds = createGroundsView()
+  const realms = createRealmsView()
   const pendulums = createPendulumsView()
   const pairs = createPairsView()
   const duet = createDuetView()
@@ -165,6 +167,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const all = new Container({ sortableChildren: true })
   view.addChild(
     grounds.view,
+    realms.view,
     pendulums.view,
     ropes.view,
     duet.view,
@@ -262,6 +265,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     },
     draw(run, alpha) {
       grounds.draw(run, alpha)
+      realms.draw(run, alpha)
       pendulums.draw(run, alpha)
       ropes.draw(run, alpha)
       duet.draw(run, alpha)
