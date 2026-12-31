@@ -10,8 +10,8 @@ The user: "it's not always visually distinctive what's in the foreground. I'm on
 - **What is only there steps back:** less color, darker, lead a little more than half as thick. Great walls keep more of their color, so
   that a room stays what it was, and windows keep nearly all of their light once it is won.
 - **The edges are from claude/depth:** gold on what is solid, slim ice on what one can drop through. My boards lie below its ice.
-- **Every room has it.** Those with a character of their own went over what they cut, one by one. The plain ones and the ten with traps
-  get it from the drawing that they share, and I looked at each.
+- **Every room has it.** Those with a character of their own went over what they cut, one by one. The plain ones, those with traps
+  and those of claude/folk get it from the drawing that they share, and I looked at each.
 - **A test** goes through all that a room cuts as something that holds, and fails if there is only air in the rules. It
   found nothing else after I had seen a scaffold in the wrong place in `hangingLamps`.
 
@@ -40,8 +40,8 @@ half lit when the first picture was taken. The bosses' rooms have no pair: they 
 ## Changed outside of my rooms
 
 `room.ts`, `decks.ts`, `stone.ts` (only the blind niches), `ledges/beam.ts`, `ledges/shelf.ts` and the chains in `hangings.ts`.
-`behind.ts` of claude/depth is gone, as `recede.ts` does the same with more grades. The rooms of claude/folk and
-claude/champions weren't in main yet: what they cut in `back` steps back by itself once they are, and their platforms get boards.
+`behind.ts` of claude/depth is gone, as `recede.ts` does the same with more grades. claude/champions brings no rooms that
+are in main yet: what they cut in `back` steps back by itself once they are, and their platforms get boards.
 
 ## What was unclear in each room, before
 
