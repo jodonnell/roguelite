@@ -33,7 +33,8 @@ only opens when somebody stands before it and presses **up**, the key that takes
   after standing there for a while.
 - **Where it is:** the door is put in a side wall when a castle is laid out. Three rooms (`dryDock`, `toadstools`, `twoStairs`)
   got more space at their side doors.
-- **Chased:** the key works while foes are about, and is remembered while a blow still throws the hero. It doesn't work behind
+- **Chased:** the key works while foes are about. Pressed while a blow throws the hero, it still opens the door from where the
+  hero comes to, unless that is off a ledge. It doesn't work behind
   the shut gates of a siege. Once the door has begun to open, gates no longer shut.
 - **Knacks and finds:** the door is stone to all of them. The doorward's door, the yarn, the boat, the bees and the gallop
   stop there, and so do shots and thrown weapons. A test has every hero try everything but the key. What was out there stays
@@ -53,11 +54,18 @@ A test holds that the known door takes no longer than walking through did.
 ## Castles
 
 Over 200 castles of each part, with and without a lodger, every hall has its door on even ground. The number of rooms is the
-same. The way to the last hall is a little shorter: by 0.1 to 0.4 rooms, and with a lodger by up to 0.6. Laying out a castle
-takes 2 to 14 ms instead of under 1.
+same. The way to the last hall is as long as it was, give or take 0.3 rooms, but for the third part with a lodger, where it is
+0.65 shorter. Laying out a castle takes 1 to 5 ms on the average instead of under 1, and 0.3 s for the slowest of 1,920.
 
-**One weak point:** in the third part with a lodger, the room before the last hall is always `dryDock` or `twoStairs`, as few
-rooms there have a side door with enough space. One more room would help.
+- **A freeze that I made and mended:** a run avoids the rooms that it has had. At first that could leave no room with space
+  for a great door, and the game looked for a castle forever. Now the last hall is chosen for its door. A test plays through
+  all parts for ten heirs in a row.
+- **The price:** in the last parts a run now and then meets a room for a second time: in 0 to 4 castles of 1,000. On `main` I
+  counted none.
+- `hangingLamps` lost the lowest step of its stair and `lowGallery` has a shelf two cells further left, so that they can have a
+  great door too.
+- **A weak point:** in the third part with a lodger, the room before the last hall is always one of three (`dryDock`,
+  `twoStairs`, `hangingLamps`). One more room with space there would help.
 
 ## Tests whose limits I changed
 
