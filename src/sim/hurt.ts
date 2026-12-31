@@ -150,6 +150,8 @@ type HurtOptions = Readonly<{
   push?: number
   /** What flew into it, if that was it. */
   look?: ShotLook
+  /** It goes through a shield and a ward. */
+  isMighty?: boolean
 }>
 
 /** Hits a foe, and throws it this way, unless something keeps it from harm. */
@@ -162,6 +164,7 @@ export const hurtFoe = (
     kind = "find",
     push = blowStats(run.hero, run.stats).push,
     look,
+    isMighty = false,
   }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
@@ -172,7 +175,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: false,
+    isMighty,
   }
   changeBlow(run, blow)
   land(run, blow, push)
@@ -187,9 +190,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, yields, softness, onHit } = kindOf(
-    foe.kind,
-  )
+  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
   const isGuarding = !isMighty && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
@@ -203,9 +204,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const isCovered = isGuarding && !!yields
-  const part = (softness?.(foe) ?? 1) * (isCovered ? yields(foe) : 1)
-  const dealt = blow.damage * run.odd.blow * part
+  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1)
   foe.health -= dealt
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight

@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { OPENING } from "@/src/session/opening"
-import { mix } from "../between"
+import { clamp01, mix } from "../between"
 import { cutGlass } from "../furniture/cutGlass"
 import { fan } from "../glass/cuts"
 import { createPart } from "../glass/part"
@@ -72,8 +72,6 @@ const WAY = [
 ] as const
 const HALF = 1
 
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-
 export const createCrab = () => {
   const legs = [-1, 1].flatMap((side) =>
     [0, 1, 2].map((i) => {
@@ -103,13 +101,13 @@ export const createCrab = () => {
       const { comes, climbs, arrives, hides } = OPENING
       view.visible = steps > comes && steps < hides + 16
       if (!view.visible) return
-      const first = clamp((steps - comes) / (climbs - comes))
-      const second = clamp((steps - climbs) / (arrives - climbs))
+      const first = clamp01((steps - comes) / (climbs - comes))
+      const second = clamp01((steps - climbs) / (arrives - climbs))
       const part = first < 1 ? first : HALF + second * (WAY.length - 1 - HALF)
       const from = Math.min(WAY.length - 2, Math.floor(part))
       const [a, b] = [WAY[from], WAY[from + 1]]
       const by = part - from
-      const leap = clamp((steps - hides) / 14)
+      const leap = clamp01((steps - hides) / 14)
       view.position.set(
         mix(mix(a[0], b[0], by), bell.x, leap),
         mix(mix(a[1], b[1], by), bell.y, leap) - Math.sin(leap * Math.PI) * 60,

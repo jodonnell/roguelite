@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import { smooth } from "@/src/sim/smooth"
 import { around, middleOf, type Trap, type TrapKind, turnTo } from "./trap"
 
 const IDLE_STEPS = 44
@@ -7,10 +8,10 @@ const HASTE_STEPS = 22
 const REST_STEPS = 8
 const SWEEP_STEPS = 13
 /** What it goes on by with each tick. */
-const TICK = Math.PI / 4
+export const TICK = Math.PI / 4
 /** The hand hurts from here on, as a part of its length: the hub doesn't. */
-const FROM = 0.24
-const HALF = 17
+export const FROM = 0.24
+export const HALF = 17
 const APART = 30
 /** The part of it that a weapon can knock back. */
 const HANDLE_FROM = 0.5
@@ -18,7 +19,7 @@ const HANDLE_HALF = 24
 /** The hand ends this far inside of its place. */
 const EDGE = 20
 
-const reachOf = ({ box }: Pick<Trap, "box">) =>
+export const reachOf = ({ box }: Pick<Trap, "box">) =>
   Math.min(box.right - box.left, box.bottom - box.top) / 2 - EDGE
 
 /** A point on the hand, as far out as this. `at` is its angle from the right. */
@@ -38,9 +39,6 @@ const handleOf = (trap: Trap): Box => {
     bottom: Math.max(a.y, b.y) + HANDLE_HALF,
   }
 }
-
-/** An even way from 0 to 1 that begins and ends softly. */
-const ease = (part: number) => part * part * (3 - 2 * part)
 
 /**
  * The hand of a clock as large as a wall. It goes on by an eighth with each tick, and
@@ -62,7 +60,7 @@ export const quarterhand: TrapKind = {
         if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
         break
       case "strike":
-        trap.at = trap.goal + trap.way * TICK * ease(moodSteps / SWEEP_STEPS)
+        trap.at = trap.goal + trap.way * TICK * smooth(moodSteps / SWEEP_STEPS)
         if (moodSteps < SWEEP_STEPS) break
         trap.goal = trap.at
         turnTo(trap, run, "rest")

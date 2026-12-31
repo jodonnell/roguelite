@@ -6,9 +6,19 @@ import {
   stageNow,
   waitsOf,
 } from "@/src/sim/heroes/styles/miller"
-import { eyesOf, line, oval } from "./faces"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  wash,
+} from "../glass/brush"
+import { type Look, lampEye } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
+import { oval } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import type { Run } from "@/src/sim/state"
 import { heftOf, stoneAt, type Turning } from "@/src/sim/stone"
 import { easeOut, followThrough, overshoot } from "../pose"
@@ -25,14 +35,25 @@ import {
   type Moves,
 } from "./moves"
 
-const SKIN = "#ffb384"
-const BEARD = ["#ff8a24", "#f27a18", "#ff9a34"]
-const SHIRT = "#d8482c"
-const APRON = ["#ffeab4", "#ffe2a0"]
-const CAP = ["#5fa03c", "#4f9034"]
-const STONE = ["#a9b6c4", "#bcc8d4", "#98a6b6"]
-const WOOD = "#8a5a34"
-const GOLD = "#ffcf4a"
+const SKIN = "#e89a6c"
+const SKIN_DEEP = "#8a4448"
+const BEARD = "#ee7c20"
+const BEARD_DEEP = "#8e3a34"
+const BEARD_HIGH = "#ffd070"
+const LINEN = "#e8cc9a"
+const LINEN_LIGHT = "#fff0cc"
+const LINEN_DEEP = "#9a6248"
+const CAP = "#6a9c3c"
+const CAP_DEEP = "#1c4a48"
+const CAP_HIGH = "#d0e878"
+const WHEAT = "#ffc83e"
+const WHEAT_DEEP = "#b0602a"
+const STONE = "#a4a6b8"
+const STONE_DEEP = "#4c4878"
+const MOUSE = "#c4bcd4"
+const IRON = "#4c4668"
+const WOOD = "#a8683a"
+const WOOD_DEEP = "#4e2440"
 
 /** Where the middle of the stone is, and how far it reaches from there. */
 const STONE_AT = 122
@@ -500,7 +521,496 @@ const moves: Partial<Moves> = {
 /** What he would strike with if he let go now. */
 const GLOWS: Record<Stage, number> = { shove: 0, heave: 0.35, quake: 1 }
 
-/** A big man with a beard like a fire, and a millstone on a stick. */
+/** The beard falls in locks, each of which ends in a curl. */
+const beard: Shape = {
+  points: [
+    -46, -46, -34, -38, -20, -24, 8, -20, 34, -26, 48, -42, 56, -22, 58, 4, 52,
+    26, 57, 40, 44, 38, 40, 50, 42, 62, 26, 57, 14, 70, 4, 58, -10, 64, -12, 50,
+    -30, 54, -28, 38, -46, 34, -40, 18, -52, 2, -53, -24,
+  ],
+  colors: [BEARD],
+  light: 1.02,
+  outer: 5.4,
+  inner: 3,
+  cut: alongLines(
+    [-24, -30, -26, 0, -20, 26, -11, 72],
+    [26, -30, 22, 0, 30, 28, 38, 72],
+  ),
+  painted: {
+    deep: BEARD_DEEP,
+    high: BEARD_HIGH,
+    round: 34,
+    depth: 0.85,
+    hatch: 0.12,
+    strokes: [
+      ...between(
+        [-46, -34, -46, -6, -36, 16, -40, 32],
+        [-24, -24, -30, 2, -22, 26, -18, 50],
+        4,
+        (points, i) => line(points, i % 2 ? 1.6 : 2.6, { strength: 0.66 }),
+      ),
+      ...between(
+        [-16, -18, -18, 6, -10, 32, -4, 56],
+        [18, -18, 14, 6, 22, 34, 30, 56],
+        6,
+        (points, i) => line(points, i % 2 ? 2.8 : 1.6, { strength: 0.66 }),
+      ),
+      ...between(
+        [32, -20, 30, 4, 36, 24, 40, 46],
+        [50, -28, 52, -4, 46, 18, 52, 38],
+        3,
+        (points) => line(points, 2, { strength: 0.6 }),
+      ),
+      // Flour has settled where he rubs his chin.
+      wash([-2, -4, 10, 0, 24, -4], 13, 0.42, "#fff2d8"),
+      wash([40, -20, 48, 0, 42, 20], 7, 0.45, "light"),
+    ],
+  },
+}
+
+/** Somebody has moved in, and he hasn't told anyone. */
+const mouse: Glass = [
+  ...[-7, 5].map((x): Shape => ({
+    points: oval(-8 + x, 19, 5.4),
+    colors: [MOUSE],
+    outer: 2.8,
+    painted: {
+      deep: STONE_DEEP,
+      strokes: [
+        spot(ring(-8 + x, 19.5, 2.8).slice(0, 24), "#f4a8b8", {
+          strength: 0.9,
+        }),
+      ],
+    },
+  })),
+  {
+    points: [-18, 25, -13, 20, -6, 20, 0, 25, 1, 32, -5, 37, -13, 37, -19, 32],
+    colors: [MOUSE],
+    outer: 3,
+    painted: {
+      deep: STONE_DEEP,
+      high: "#fff6ee",
+      strokes: [
+        ...[-12.5, -3.5].map((x) =>
+          spot(ring(x, 27.5, 1.7, 2).slice(0, 24), "#1c0a24"),
+        ),
+        spot(ring(-8, 32, 1.8, 1.4).slice(0, 24), "#f28ca0"),
+      ],
+    },
+  },
+]
+
+const helm: Glass = [
+  {
+    points: [
+      -36, -64, 4, -72, 42, -66, 49, -42, 44, -14, 6, -6, -34, -12, -42, -38,
+    ],
+    colors: [SKIN],
+    outer: 5,
+    painted: {
+      deep: SKIN_DEEP,
+      high: "#ffdcae",
+      strokes: [
+        // The shade under his cap, out of which he looks.
+        wash([-36, -56, 4, -53, 48, -55], 18, 0.5),
+        spot(ring(2, -24, 9, 6).slice(0, 24), "#ff8a5a", {
+          strength: 0.4,
+          soft: 7,
+        }),
+      ],
+    },
+  },
+  beard,
+  ...mouse,
+  // His moustache hides what he thinks of it all.
+  ...[
+    [
+      24, -28, 12, -30, -6, -22, -20, -10, -26, -14, -22, -2, -8, -1, 8, -6, 22,
+      -16,
+    ],
+    [
+      24, -28, 34, -31, 46, -24, 56, -12, 62, -15, 58, -3, 46, -4, 34, -8, 24,
+      -16,
+    ],
+  ].map((points, i): Shape => ({
+    points,
+    colors: [i ? "#ff9e3e" : "#f08a30"],
+    light: 1.05,
+    outer: 4,
+    painted: {
+      deep: BEARD_DEEP,
+      high: BEARD_HIGH,
+      strokes: i
+        ? between(
+            [28, -26, 40, -20, 56, -9],
+            [28, -16, 38, -11, 52, -5],
+            3,
+            (at) => line(at, 1.7, { strength: 0.6 }),
+          )
+        : between(
+            [20, -25, 4, -22, -18, -7],
+            [20, -17, 6, -10, -12, -3],
+            3,
+            (at) => line(at, 1.7, { strength: 0.6 }),
+          ),
+    },
+  })),
+  {
+    points: oval(31, -30, 11.5, 9.5),
+    colors: ["#f59a72"],
+    outer: 4,
+    painted: {
+      deep: SKIN_DEEP,
+      high: "#ffe2c0",
+      strokes: [
+        spot(ring(35, -34, 4.4, 3).slice(0, 24), "#fff6e2", {
+          strength: 0.75,
+          soft: 2,
+        }),
+        line([25, -25, 30, -22.5, 36, -24], 1.4, { strength: 0.5 }),
+      ],
+    },
+  },
+]
+
+/** An ear of wheat, that grew out of his cap or was forgotten there. */
+const ear: Glass = [
+  {
+    points: [-30, -20, -40, -44, -52, -62, -49, -65, -36, -47, -25, -24],
+    colors: [WHEAT],
+    outer: 3.2,
+    painted: { deep: WHEAT_DEEP },
+  },
+  ...[0, 1, 2, 3].flatMap((i): Shape[] => {
+    const [x, y] = [-45 - i * 5.4, -53 - i * 8]
+    return [-1, 1].map((side) => ({
+      points: [
+        x,
+        y + 4,
+        x + side * 7 - 2,
+        y - 1,
+        x + side * 7 - 6,
+        y - 12,
+        x - 3,
+        y - 6,
+      ],
+      colors: [WHEAT],
+      light: 1.1,
+      outer: 3,
+      painted: { deep: WHEAT_DEEP, high: "#fff2b0" },
+    }))
+  }),
+]
+
+const hat: Glass = [
+  ...ear,
+  {
+    // Too much cloth, that sinks to one side like dough.
+    points: [
+      -46, 4, -60, -8, -62, -26, -44, -40, -10, -46, 26, -42, 50, -26, 56, -6,
+      48, 4, 4, -4,
+    ],
+    colors: [CAP],
+    outer: 5.2,
+    inner: 2.8,
+    cut: alongLines([-26, -48, -12, -28, -14, 6]),
+    painted: {
+      deep: CAP_DEEP,
+      high: CAP_HIGH,
+      round: 24,
+      hatch: 0.12,
+      strokes: [
+        ...between(
+          [-52, -16, -44, -6, -32, -2],
+          [-26, -38, -22, -18, -18, -4],
+          3,
+          (points) => line(points, 2, { strength: 0.6 }),
+        ),
+        line([2, -38, 14, -24, 16, -8], 2.2, { strength: 0.6 }),
+        line([24, -36, 36, -22, 38, -8], 1.8, { strength: 0.5 }),
+        wash([-8, -42, 22, -39, 44, -24], 7, 0.45, "light"),
+      ],
+    },
+  },
+  {
+    points: [
+      -46, 4, -50, -5, -30, -11, 4, -14, 40, -12, 58, -9, 64, 0, 52, 5, 4, -2,
+    ],
+    colors: [LINEN],
+    outer: 4.4,
+    painted: {
+      deep: LINEN_DEEP,
+      high: "#fff8e2",
+      strokes: along([-46, -1, -28, -6, 4, -8, 38, -6, 60, -2], 9, (x, y) =>
+        line([x - 1, y - 3, x + 2, y + 3], 1.6, { strength: 0.55 }),
+      ),
+    },
+  },
+]
+
+const eyesIn = (look: Look): Glass => [
+  ...[-11, 13].flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: 0,
+        size: i ? 6 : 6.4,
+        color: "#ffa82a",
+        high: "#ffe890",
+        inward: i ? -1 : 1,
+        dark: "#3a1838",
+      },
+      look,
+    ),
+  ),
+  // Brows as white as his trade.
+  ...[-12, 14].map((x, i): Shape => {
+    const out = i ? 1 : -1
+    const [outer, inner] =
+      look === "angry" ? [-4, 5] : look === "tired" ? [5, -4] : [3, -2]
+    return {
+      points: [
+        x + out * 11,
+        -8 + outer,
+        x + out * 4,
+        -14 + (outer + inner) / 2,
+        x - out * 7,
+        -11 + inner,
+        x - out * 7,
+        -6 + inner,
+        x + out * 3,
+        -8 + (outer + inner) / 2,
+      ],
+      colors: ["#fff0d2"],
+      outer: 2.6,
+      painted: { deep: "#c89a80" },
+    }
+  }),
+]
+
+const body: Glass = [
+  {
+    // He is made like a sack of flour, and wears one.
+    points: [
+      -36, -72, 0, -76, 36, -72, 58, -52, 67, -18, 60, 8, 36, 17, 0, 14, -36,
+      17, -60, 8, -67, -18, -58, -52,
+    ],
+    colors: [LINEN],
+    outer: 5.6,
+    inner: 3,
+    cut: alongLines([-22, -80, -34, -40, -30, 22]),
+    painted: {
+      deep: LINEN_DEEP,
+      high: "#fff4d2",
+      round: 40,
+      depth: 0.85,
+      hatch: 0.14,
+      strokes: [
+        // It is tight over his belly.
+        line([-62, -20, -48, -12, -36, -14], 2.2, { strength: 0.55 }),
+        line([-58, -2, -46, 2, -34, -2], 2, { strength: 0.5 }),
+        line([64, -22, 52, -13, 40, -15], 2.2, { strength: 0.55 }),
+        ...between(
+          [-24, 14, -20, 4, -8, -2],
+          [48, 12, 42, 2, 30, -4],
+          5,
+          (points) => line(points, 1.8, { strength: 0.5 }),
+        ),
+        wash([44, -52, 56, -30, 56, -8], 8, 0.36, "light"),
+        wash([-30, -60, 4, -40, 44, -60], 24, 0.55),
+      ],
+    },
+  },
+  {
+    // A belt of rope.
+    points: [
+      -64, -4, -34, 4, 0, 6, 34, 4, 64, -5, 63, 4, 34, 13, 0, 15, -34, 13, -62,
+      5,
+    ],
+    colors: [CAP],
+    outer: 4,
+    painted: {
+      deep: CAP_DEEP,
+      high: CAP_HIGH,
+      strokes: along([-62, 0, -34, 8, 0, 10, 34, 8, 62, 0], 13, (x, y) =>
+        line([x - 3, y + 4, x + 3, y - 4], 1.7, { strength: 0.65 }),
+      ),
+    },
+  },
+]
+
+/** A shirt sleeve that is rolled up over an arm as thick as a sack. */
+const sleeve = (color: string): Glass => [
+  {
+    points: [20, -13, 36, -13, 49, -14, 61, -8, 64, 4, 54, 14, 38, 13, 20, 14],
+    colors: [SKIN],
+    outer: 4.6,
+    painted: {
+      deep: SKIN_DEEP,
+      high: "#ffdcae",
+      strokes: [
+        line([54, -6, 62, -4], 1.7, { strength: 0.6 }),
+        line([54, 1, 63, 2], 1.7, { strength: 0.6 }),
+        line([53, 8, 60, 8], 1.6, { strength: 0.6 }),
+        // Flour up to the wrists.
+        wash([48, -8, 56, -2, 52, 8], 9, 0.45, "#fff2d8"),
+      ],
+    },
+  },
+  {
+    points: [-12, -16, 8, -19, 26, -17, 29, 0, 26, 18, 8, 19, -12, 15],
+    colors: [color],
+    outer: 5,
+    painted: {
+      deep: CAP_DEEP,
+      high: CAP_HIGH,
+      strokes: [
+        line([-4, -8, 8, -4, 20, -8], 2, { strength: 0.6 }),
+        line([-2, 6, 10, 4, 20, 8], 2, { strength: 0.6 }),
+        wash([0, -14, 20, -13], 5, 0.4, "light"),
+      ],
+    },
+  },
+  {
+    points: [22, -18, 31, -17, 33, 0, 31, 18, 22, 19, 24, 0],
+    colors: [LINEN],
+    outer: 3.6,
+    painted: { deep: LINEN_DEEP, high: "#fff8e2" },
+  },
+]
+
+/** Clogs, cut from one piece of wood. */
+const clog = (color: string): Glass => [
+  {
+    points: [-13, -8, 13, -8, 14, 18, -15, 18],
+    colors: ["#5a4a68"],
+    outer: 4.4,
+    painted: {
+      strokes: [line([-6, -4, -7, 14], 2), line([4, -4, 5, 14], 1.6)],
+    },
+  },
+  {
+    points: [
+      -17, 14, 10, 12, 20, 20, 32, 20, 43, 12, 42, 30, 32, 40, -16, 40, -20, 28,
+    ],
+    colors: [color],
+    outer: 5,
+    painted: {
+      deep: WOOD_DEEP,
+      high: "#f0b878",
+      strokes: [
+        line([-14, 30, 8, 33, 32, 28], 1.7, { strength: 0.6 }),
+        line([-12, 22, 6, 24, 24, 25], 1.5, { strength: 0.5 }),
+      ],
+    },
+  },
+]
+
+/** Where a furrow of the stone runs: straight, and past the middle. */
+const furrow = (turn: number, aside: number, from: number): number[] => {
+  const [right, down] = [Math.cos(turn), Math.sin(turn)]
+  const to = Math.sqrt((STONE_SIZE - 6) ** 2 - aside ** 2)
+  return [from, (from + to) / 2, to].flatMap((far) => [
+    STONE_AT + right * far - down * aside,
+    down * far + right * aside,
+  ])
+}
+
+const millstone: Glass = [
+  {
+    points: [-28, -7, 112, -7, 112, 7, -28, 7],
+    colors: [WOOD],
+    isSharp: true,
+    outer: 4.6,
+    painted: {
+      deep: WOOD_DEEP,
+      high: "#e8a868",
+      strokes: [
+        line([-24, -2, 20, -3, 72, -1], 1.5, { strength: 0.6 }),
+        line([10, 3, 40, 2, 72, 4], 1.5, { strength: 0.5 }),
+        // Cord, where his hands go.
+        ...[-6, 0, 6, 12, 36, 42, 48].map((x) =>
+          line([x - 2, -7, x + 2, 7], 3.4, {
+            width: [3.4],
+            paint: LINEN_LIGHT,
+            strength: 0.85,
+          }),
+        ),
+      ],
+    },
+  },
+  {
+    points: ring(STONE_AT, 0, STONE_SIZE).slice(0, 24),
+    colors: [STONE],
+    outer: 6,
+    painted: {
+      deep: STONE_DEEP,
+      high: "#f2f0ea",
+      round: 15,
+      hatch: 0.1,
+      strokes: [
+        // Furrows as millstones have, with the flour of years in them.
+        ...Array.from({ length: 8 }, (_, i) => (i / 8) * Math.PI * 2).flatMap(
+          (turn) => [
+            line(furrow(turn, 3, 15), 4, {
+              width: [2.4, 3.4, 4],
+              strength: 0.8,
+              paint: "#4a4468",
+            }),
+            line(furrow(turn, 5, 16), 1.4, {
+              width: [1.4],
+              strength: 0.75,
+              paint: "#fff2d8",
+            }),
+            line(furrow(turn, 14, 14), 2.2, { strength: 0.6 }),
+            line(furrow(turn, 23, 14), 1.7, { strength: 0.5 }),
+          ],
+        ),
+        // A chip that he is sorry about.
+        spot(
+          [
+            STONE_AT + 30,
+            -40,
+            STONE_AT + 36,
+            -30,
+            STONE_AT + 28,
+            -31,
+            STONE_AT + 24,
+            -40,
+          ],
+          "#4a4468",
+        ),
+      ],
+    },
+  },
+  {
+    points: ring(STONE_AT, 0, 14).slice(0, 24),
+    colors: [IRON],
+    outer: 4,
+    painted: {
+      deep: "#1a1430",
+      high: "#9a94c0",
+      strokes: [0, 1, 2, 3].map((i) =>
+        spot(
+          ring(
+            STONE_AT + Math.cos(i * 1.57 + 0.78) * 9.5,
+            Math.sin(i * 1.57 + 0.78) * 9.5,
+            1.8,
+          ).slice(0, 24),
+          "#c8c2e8",
+        ),
+      ),
+    },
+  },
+  {
+    points: ring(STONE_AT, 0, 6).slice(0, 24),
+    colors: [WOOD],
+    outer: 2.6,
+    painted: { deep: WOOD_DEEP },
+  },
+]
+
+/** A big man with a beard like ripe wheat, and a millstone on a stick. */
 export const miller: HeroGlass = {
   moves,
   // It glows as he holds on to it, until it turns.
@@ -517,96 +1027,26 @@ export const miller: HeroGlass = {
     scale: SCALE,
     neck: { x: 6, y: -92, turn: 0 },
     hat: { x: 2, y: -60 },
-    eyes: { x: 20, y: -45 },
+    eyes: { x: 20, y: -42 },
     nearShoulder: { x: 46, y: -82 },
     farShoulder: { x: -44, y: -80 },
   },
-  helm: [
-    {
-      points: [-36, -64, 40, -66, 48, -40, 42, -14, -34, -12, -42, -38],
-      colors: [SKIN],
-      light: 1.15,
-    },
-    {
-      points: [
-        -48, -48, -34, -44, -18, -28, 12, -22, 34, -28, 48, -44, 52, -16, 45,
-        16, 38, 10, 32, 38, 20, 20, 8, 50, -6, 22, -20, 38, -28, 14, -40, 22,
-        -50, -12,
-      ],
-      colors: BEARD,
-      isSharp: true,
-      light: 1.05,
-      cut: (x, y) => Math.floor((x + y * 0.08 + 60) / 20),
-    },
-    { points: oval(32, -31, 10, 8), colors: ["#ff9a7a"], outer: 4 },
-    line([0, -60, 18, -54, 18, -58, 2, -65]),
-    line([26, -54, 44, -60, 44, -65, 26, -58]),
-  ],
-  hat: [
-    {
-      points: [-34, -14, -54, -46, -60, -82, -44, -62, -26, -26],
-      colors: [GOLD],
-      light: 1.1,
-      cut: (x, y) => (x + y * 0.4 < -61 ? 0 : 1),
-    },
-    {
-      points: [
-        -46, 6, -54, -14, -34, -34, 8, -42, 48, -32, 62, -8, 52, 8, 4, 0,
-      ],
-      colors: CAP,
-      cut: (x) => (x < -14 ? 0 : x < 24 ? 1 : 2),
-    },
-  ],
-  eyes: eyesOf({ apart: 11, across: 7.5, down: 7.5 }),
-  body: [
-    {
-      points: [
-        -34, -70, 34, -70, 58, -52, 66, -18, 54, 10, -52, 10, -66, -18, -58,
-        -52,
-      ],
-      colors: [SHIRT],
-      cut: (x) => (x < 0 ? 0 : 1),
-    },
-    {
-      points: [-34, -54, 44, -54, 56, -18, 48, 14, -36, 14, -46, -18],
-      colors: APRON,
-      light: 1.2,
-      cut: (x, y) => (y < -30 ? 0 : 1) + (x < 2 ? 0 : 2),
-    },
-    {
-      points: [-6, -28, 26, -28, 24, -8, 10, -3, -5, -8],
-      colors: ["#c9b27c"],
-      outer: 4,
-    },
-  ],
-  nearArm: armOf("#ff6a40", SKIN, 1.35),
-  farArm: armOf("#a83420", SKIN, 1.35),
-  nearLeg: legOf("#6b4630"),
-  farLeg: legOf("#523422"),
-  weapon: [
-    {
-      points: [-28, -7, 112, -7, 112, 7, -28, 7],
-      colors: [WOOD],
-      isSharp: true,
-      cut: (x) => Math.floor((x + 28) / 55),
-    },
-    {
-      points: oval(STONE_AT, 0, STONE_SIZE),
-      colors: STONE,
-      light: 0.95,
-      inner: 3.5,
-      // Furrows from the middle out, as millstones have.
-      cut: (x, y) =>
-        Math.floor(((Math.atan2(y, x - STONE_AT) / Math.PI + 1) / 2) * 8),
-    },
-    {
-      points: oval(STONE_AT, 0, 12),
-      colors: ["#5a4630"],
-      light: 0.6,
-      outer: 5,
-    },
-  ],
+  helm,
+  hat,
+  eyes: {
+    calm: eyesIn("calm"),
+    tired: eyesIn("tired"),
+    fierce: eyesIn("angry"),
+    hurt: eyesIn("shut"),
+  },
+  body,
+  nearArm: sleeve(CAP),
+  farArm: sleeve("#4a7434"),
+  nearLeg: clog("#b8743c"),
+  farLeg: clog("#8a5230"),
+  weapon: millstone,
   weaponLength: STONE_AT + STONE_SIZE,
+  glow: { color: "#c87a30", floor: "#ffc878" },
   bladeLight: ["#fff0d0", "#ffd9a0", "#f3e4c4"],
-  ownColors: [BEARD[0], SHIRT, CAP[0], APRON[0]],
+  ownColors: [BEARD, LINEN, CAP, WHEAT],
 }

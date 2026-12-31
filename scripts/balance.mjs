@@ -10,6 +10,7 @@
  *   npm run balance upgrades        what each upgrade brings by itself
  *   npm run balance gear            what each set brings, and how a family fares that
  *                                   wears nothing
+ *   npm run balance lures           what it brings to lure foes to a gong, an iron or a ram
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
@@ -36,6 +37,7 @@ const parts = [
   "upgrades",
   "gear",
   "unhurt",
+  "lures",
 ]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
@@ -488,6 +490,79 @@ if (isWanted("gear")) {
         })),
     )
   }
+}
+
+if (isWanted("lures")) {
+  const names = [
+    "cellarBend",
+    "eggTimer",
+    "longShelves",
+    "ribbonShelves",
+    "sunkenKitchen",
+    "toadstools",
+    "giantTable",
+    "greatSpine",
+    "pageWell",
+    "splitPantry",
+    "toothyPassage",
+    "twinTowers",
+    "atticBeams",
+    "dryDock",
+    "fineDesk",
+    "lowGallery",
+    "paperBridge",
+    "spikeWell",
+    "threeLofts",
+    "twoStairs",
+    "wickWalk",
+    "hangingLamps",
+    "inkDrip",
+    "bellRopes",
+    "bookStairs",
+    "crookedClimb",
+    "danceFloor",
+    "flueClimb",
+  ]
+  const jobs = [false, true].flatMap((hasLures) =>
+    names.flatMap((room) =>
+      runs(5, { spent: 700 }).map((job) => ({
+        ...job,
+        kind: "room",
+        room,
+        setting: { ...job.setting, hasLures },
+      })),
+    ),
+  )
+  const all = (await playAll(jobs)).map((fight, i) => ({
+    ...fight,
+    hasLures: jobs[i].setting.hasLures,
+  }))
+  const row = (list) => {
+    const harm = sum(list.map((one) => one.harm.all))
+    return {
+      "harm by it": percent(sum(list.map((one) => one.harm.byThings)) / harm),
+      "to dazed foes": percent(sum(list.map((o) => o.harm.toDazed)) / harm),
+      "set off": round(mean(list.map(({ setOff }) => setOff)), 1),
+      felled: round(mean(list.map(({ felled }) => felled)), 1),
+      "health lost": round(mean(list.map(({ lost }) => lost)), 1),
+      cleared: percent(part(list, ({ isCleared }) => isCleared)),
+      seconds: round(mean(list.map(({ steps }) => steps / 60))),
+    }
+  }
+  const [without, luring] = [false, true].map((is) =>
+    all.filter(({ hasLures }) => hasLures === is),
+  )
+  print("What luring foes brings, with 700 gold spent", [
+    { player: "never lures", ...row(without) },
+    { player: "lures now and then", ...row(luring) },
+  ])
+  print(
+    "Room by room, for who lures",
+    names.map((room) => ({
+      room,
+      ...row(luring.filter((one) => one.room === room)),
+    })),
+  )
 }
 
 if (isWanted("unhurt")) {
