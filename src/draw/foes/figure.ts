@@ -11,6 +11,7 @@ import { createSpill, type Glow } from "../glass/spill"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
+import { breakUp } from "./breaks/breakUp"
 import { comeApart } from "./comeApart"
 import {
   createEdges,
@@ -360,6 +361,9 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
+    /** The one glass that it is, if it can be broken. */
+    brittle: (): Glass | undefined =>
+      bends || part.light || part.looks ? undefined : glass,
   }
 }
 
@@ -387,6 +391,10 @@ type Fall = Readonly<{
   isFlashing?: boolean
   kind?: FoeName
   height?: number
+  /** How hard the blow was, from 0 to 1. */
+  force?: number
+  /** How many others are falling apart now. */
+  crowd?: number
 }>
 
 export type FoeFigure = Readonly<{
@@ -440,6 +448,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let isStill = false
   let remains: ReturnType<typeof comeApart> | null = null
   let sinceFall = 0
+  let coolDown = () => {}
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -639,7 +648,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     },
     edges,
     cool,
-    shatter({ direction, isFlashing = true, kind, height = 0 }) {
+    shatter({
+      direction,
+      isFlashing = true,
+      kind,
+      height = 0,
+      force = 0.25,
+      crowd = 0,
+    }) {
       glow.detachAll()
       spill?.view.destroy({ children: true })
       spill = null
@@ -654,11 +670,22 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         .map((joint) => {
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
-          return { name: joint.name, view: joint.view }
+          const { name, view: own } = joint
+          return { name, view: own, glass: joint.brittle() }
         })
         .toReversed()
-      const { scatters } = glass
-      remains = comeApart(view, parts, { kind, direction, scatters, height })
+      const { scatters, splinters: colors } = glass
+      const broken = breakUp(parts, {
+        kind,
+        height,
+        force,
+        crowd,
+        colors,
+        isFlashing,
+      })
+      coolDown = broken.coolDown
+      const how = { kind, direction, scatters, height, force }
+      remains = comeApart(view, broken.pieces, how)
       for (const { part, view: lost } of joints) {
         if (part.isLost) lost.removeFromParent()
       }
@@ -666,8 +693,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     },
     scatter(grid) {
       sinceFall += 1
-      if (sinceFall === GLARE_STEPS)
+      if (sinceFall === GLARE_STEPS) {
         for (const joint of joints) joint.flash(false)
+        coolDown()
+      }
       return !!remains?.step(grid)
     },
     destroy() {
