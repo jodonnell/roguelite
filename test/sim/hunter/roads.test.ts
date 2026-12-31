@@ -26,6 +26,8 @@ describe("the way of the hunter over the map", () => {
   it("isn't there for the first heir of a family", () => {
     expect(newRun({ gone: 0, isHunted: true }).hunter).toBeNull()
     expect(newRun({ gone: 1, isHunted: true }).hunter).not.toBeNull()
+    // Nor does it come later on, farther up the castle.
+    expect(newRun({ gone: 0, part: 1, isHunted: true }).hunter).toBeNull()
   })
 
   it("only ever leads through doors, and never where it may not go", () => {

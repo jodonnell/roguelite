@@ -316,7 +316,8 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
-  if (almanac.has("custom", "hunter")) releaseHunter(run, before?.hunter)
+  if (gone > 0 && almanac.has("custom", "hunter"))
+    releaseHunter(run, before?.hunter)
   beginTricks(run)
   return run
 }
