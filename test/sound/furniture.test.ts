@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import type { Game } from "@/src/session/game"
 import { type FurnitureName, furniture } from "@/src/sim/furniture"
 import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
 import { createRoom } from "@/src/sim/room"
@@ -9,19 +8,17 @@ import { stepRun } from "@/src/sim/run"
 import { strikeFurniture } from "@/src/sim/stepFurniture"
 import type { Run } from "@/src/sim/state"
 import { NO_INPUT } from "@/src/sim/input"
-import { createListener, type Cue } from "@/src/sound/cues"
+import type { Cue } from "@/src/sound/cues"
 import { furnitureVoices } from "@/src/sound/furniture"
 import { playCue } from "@/src/sound/play"
 import { newRun } from "../sim/play"
+import { earOn, only } from "./earOn"
 import { listenIn } from "./listenIn"
 
 const templates: Readonly<Record<string, RoomTemplate>> = rooms
 const furnished = (Object.keys(rooms) as RoomName[]).filter(
   (name) => templates[name].furniture,
 )
-type Told = Extract<Cue, { type: "furniture" }>
-type Going = Extract<Cue, { type: "furnitureGoes" }>
-
 /** A run in one of the real rooms, without foes, and an ear in it. */
 const listenTo = (name: string) => {
   const run = newRun()
@@ -30,22 +27,18 @@ const listenTo = (name: string) => {
   run.rooms[run.at] = createRoom(plan, plan.doors, 0, template.furniture)
   run.rooms[run.at].foes = []
   run.hero.safeSteps = 1e6
-  const screen = { name: "run", run, isPaused: false }
-  const game = { screen, legacy: { levels: {} } } as unknown as Game
-  const listen = createListener(game)
-  listen(game)
-  const cues: Cue[] = []
-  /** Plays on by so many steps, and tells what was heard by the end. */
-  const hear = (steps: number) => {
-    for (let i = 0; i < steps; i += 1) {
-      stepRun(run, NO_INPUT)
-      run.events.push(...given.splice(0))
-      cues.push(...listen(game))
-    }
-    return cues
-  }
+  const { hear: play, listen, screen } = earOn(run)
   /** What was told between two steps, which would be lost. */
   const given: Run["events"] = []
+  /** Plays on by so many steps, and tells what was heard by the end. */
+  const hear = (steps: number) => {
+    if (steps > 0) {
+      stepRun(run, NO_INPUT)
+      run.events.push(...given.splice(0))
+      listen()
+    }
+    return play(steps - 1)
+  }
   const strike = (piece: Piece) => {
     const { boxes }: FurnitureKind = furniture[piece.kind]
     const count = run.events.length
@@ -57,11 +50,8 @@ const listenTo = (name: string) => {
 }
 
 const toldOf = (cues: readonly Cue[], what: string) =>
-  cues.filter(
-    (cue): cue is Told => cue.type === "furniture" && cue.what === what,
-  )
-const goingOf = (cues: readonly Cue[]) =>
-  cues.filter((cue): cue is Going => cue.type === "furnitureGoes")
+  only(cues, "furniture").filter((cue) => cue.what === what)
+const goingOf = (cues: readonly Cue[]) => only(cues, "furnitureGoes")
 const roomOf = (piece: FurnitureName) =>
   furnished.find((name) =>
     Object.values(templates[name].furniture ?? {}).includes(piece),
@@ -82,7 +72,7 @@ describe("the furniture", () => {
       hear(120)
     }
     const cues = hear(500)
-    const told = cues.filter((cue) => cue.type === "furniture")
+    const told = only(cues, "furniture")
     expect(told).not.toEqual([])
     for (const { piece, what } of told) {
       expect(furnitureVoices[piece]?.told, piece).toHaveProperty(what)

@@ -14,6 +14,10 @@ export type FoeVoice = Readonly<{
   hit: (synth: Synth) => void
   /** What is heard when it falls, besides what is heard of all. */
   fell?: (synth: Synth) => void
+  /** A boss wakes as the hero comes in, besides what is heard of any boss. */
+  wakes?: (synth: Synth) => void
+  /** It comes down heavily, if not as stone does. */
+  thud?: (synth: Synth) => void
   /** A blow that did nothing, if it can guard itself. */
   clang?: (synth: Synth) => void
   /** It is worn out, and can be hit. It may have rammed a wall just now. */

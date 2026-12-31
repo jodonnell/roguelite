@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { type FoeName, foes } from "@/src/sim/foes"
-import type { FoeKind } from "@/src/sim/foes/foe"
+import type { FoeName } from "@/src/sim/foes"
+import { ATTACKS as ladysAttacks } from "@/src/sim/foes/eiderdowagerAttacks"
+import { ATTACKS as crabsAttacks } from "@/src/sim/foes/tollcrabAttacks"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { createFoe } from "@/src/sim/stepFoes"
 import { ownVoices } from "@/src/sound/foes"
@@ -30,10 +31,12 @@ const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
   expect(heard).toBeLessThan(seconds * 1.25)
 }
 
-const attacksOf = (kind: FoeName) =>
-  (foes[kind] as FoeKind).isBoss
-    ? ["toll", "scuttle", "peal", "echo", "hang", "drop", "fling", "shrug"]
-    : [""]
+/** All that a boss does. The others have only one attack, without a name. */
+const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
+  eiderdowager: Object.keys(ladysAttacks),
+  tollcrab: Object.keys(crabsAttacks),
+}
+const attacksOf = (kind: FoeName) => ATTACKS[kind] ?? [""]
 
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {
