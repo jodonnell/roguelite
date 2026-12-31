@@ -1,7 +1,292 @@
+import { boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { CELL, cellAt } from "@/src/sim/grid"
+import { type Hero, startMove } from "@/src/sim/hero"
+import { scatterGold } from "@/src/sim/loot"
+import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
+import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
 import type { Knack } from "./knack"
 
-export type MagpieKnack = { of: "magpie" }
+/** Something in its collar, and how often it was thrown and caught again. */
+type Held = { trinket: TrinketName; thrown: number }
 
+/** What it is about while its knack moves it. */
+type Act =
+  | { what: "flit"; foe: number; steps: number; wayX: number; wayY: number }
+  | { what: "grab"; steps: number }
+
+/** A foe without its trick, and how long until there is another to take. */
+type Robbed = { steps: number; until: number }
+
+export type MagpieKnack = {
+  of: "magpie"
+  /** The last one is thrown first. */
+  collar: Held[]
+  act: Act | null
+  /** Foes that it has robbed in this room, by number. */
+  robbed: Record<number, Robbed>
+}
+
+const COLLAR_SIZE = 3
+
+/** It ducks first, so that it is seen that it is about to go. */
+const FLIT_WINDUP = 3
+const FLIT_STEPS = 7
+/** So far behind the foe it comes out, and no faster than this. */
+const FLIT_BEYOND = 24
+const FLIT_SPEED = 52
+/** From so near it can get at a foe, measured from the edge of it. */
+const FLIT_REACH = 170
+/** What is less than this above or below it, it gets to straight along the floor. */
+const LEVEL = 70
+const SAFE_AFTER = 12
+const THEFT_FREEZE = 6
+const HOP_OFF_SPEED = 15
+const GRAB_STEPS = 13
+
+const ROBBED_STEPS = 360
+/** A boss is soon itself again, and has nothing new for a while. */
+const BOSS_ROBBED_STEPS = 90
+const BOSS_BARE_STEPS = 420
+const ROBBED_STUN = 26
+const STEADY_WEIGHT = 5
+
+/** What pulls it down in each step, which is no part of a flit. */
+const gravityFor = (vy: number) => (vy < 0 ? 1 : 1.35)
+
+const middleOf = ({ x, y, height }: Foe | Hero) => ({ x, y: y - height / 2 })
+
+/** Which way it wants to go, one long. */
+const aimOfHero = ({ held, facing, cling, isGrounded }: Hero) => {
+  const across = Number(held.right) - Number(held.left)
+  const down = Number(held.down && !isGrounded) - Number(held.up)
+  // What holds it to a wall doesn't point into that wall.
+  const x = cling === 0 ? across : 0
+  if (x === 0 && down === 0) return { x: facing as number, y: 0 }
+  const long = Math.hypot(x, down)
+  return { x: x / long, y: down / long }
+}
+
+const isFreeBetween = (
+  run: Run,
+  from: Readonly<{ x: number; y: number }>,
+  to: Readonly<{ x: number; y: number }>,
+) => {
+  const { grid } = run.rooms[run.at]
+  const count = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 20)
+  for (let i = 0; i <= count; i += 1) {
+    const x = from.x + ((to.x - from.x) * i) / Math.max(1, count)
+    const y = from.y + ((to.y - from.y) * i) / Math.max(1, count)
+    if (cellAt(grid, Math.floor(x / CELL), Math.floor(y / CELL)) === "solid") {
+      return false
+    }
+  }
+  return true
+}
+
+/** The nearest foe with something on it, where it looks. */
+const findPrey = (state: MagpieKnack, run: Run): Foe | null => {
+  const { hero } = run
+  const from = middleOf(hero)
+  const aim = aimOfHero(hero)
+  const near = run.rooms[run.at].foes
+    .filter(({ id, safeSteps }) => !(id in state.robbed) && safeSteps === 0)
+    .map((foe) => {
+      const to = middleOf(foe)
+      const [x, y] = [to.x - from.x, to.y - from.y]
+      const aside = Math.max(0, Math.abs(x) - foe.width / 2 - hero.width / 2)
+      const over = Math.max(0, Math.abs(y) - foe.height / 2 - hero.height / 2)
+      const isTouching = aside === 0 && over === 0
+      const isAhead = x * aim.x + y * aim.y > 0.4 * Math.hypot(x, y)
+      return { foe, to, away: Math.hypot(aside, over), isTouching, isAhead }
+    })
+    .filter(
+      ({ to, away, isAhead, isTouching }) =>
+        away < FLIT_REACH &&
+        (isAhead || isTouching) &&
+        isFreeBetween(run, from, to),
+    )
+    .sort((a, b) => a.away - b.away)
+  return near[0]?.foe ?? null
+}
+
+/** Leaves a foe without its trick, and stops what it was about to do with it. */
+const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
+  const { hero, stats } = run
+  const { x, y } = middleOf(foe)
+  const { isBoss, weight } = kindOf(foe.kind)
+  const steps = isBoss ? BOSS_ROBBED_STEPS : ROBBED_STEPS
+  state.robbed[foe.id] = { steps, until: isBoss ? BOSS_BARE_STEPS : steps }
+  state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
+  if (isBoss) {
+    if (foe.mood === "windup") setMood(foe, "rest")
+  } else if (weight >= STEADY_WEIGHT) setMood(foe, "rest")
+  else {
+    foe.stunSteps = Math.max(foe.stunSteps, ROBBED_STUN)
+    setMood(foe, "idle")
+  }
+  scatterGold(run, foe.purse, x, y)
+  foe.purse = 0
+  hero.airJumps = stats.airJumps
+  hero.dashes = stats.dashes
+  run.freeze = Math.max(run.freeze, THEFT_FREEZE)
+  tell(run, "stole", 0.25, x, y)
+}
+
+const tell = (run: Run, what: string, force: number, x: number, y: number) =>
+  run.events.push({ type: "knack", hero: "magpie", what, force, x, y })
+
+const isRobbing = ({ steps }: { steps: number }) => steps > FLIT_WINDUP
+
+/** One step through a foe. It is gone before the foe has turned round. */
+const flit = (
+  state: MagpieKnack,
+  run: Run,
+  act: Extract<Act, { what: "flit" }>,
+) => {
+  const { hero } = run
+  const foe = run.rooms[run.at].foes.find(({ id }) => id === act.foe)
+  hero.safeSteps = Math.max(hero.safeSteps, 2)
+  if (!foe) {
+    end(state, hero)
+    return
+  }
+  if (!isRobbing(act)) {
+    // It stands still in the air too, so that it is seen to aim.
+    hero.vx = 0
+    hero.vy = -gravityFor(-1)
+    const from = middleOf(hero)
+    const to = middleOf(foe)
+    const down = Math.abs(to.y - from.y) < LEVEL ? 0 : to.y - from.y
+    const across = to.x - from.x || hero.facing
+    const long = Math.hypot(across, down)
+    act.wayX = across / long
+    act.wayY = down / long
+    if (Math.abs(across) > 1) hero.facing = across > 0 ? 1 : -1
+    return
+  }
+  const isBare = foe.id in state.robbed
+  if (!isBare && overlaps(boxOf(hero), boxOf(foe))) rob(state, run, foe)
+  if (act.steps > FLIT_WINDUP + FLIT_STEPS) {
+    if (!(foe.id in state.robbed)) rob(state, run, foe)
+    leave(state, hero, foe, act.wayX)
+    return
+  }
+  // Out on the far side, wherever the foe has got to meanwhile.
+  const { wayX, wayY } = act
+  const half =
+    (Math.abs(wayX) * (foe.width + hero.width)) / 2 +
+    (Math.abs(wayY) * (foe.height + hero.height)) / 2
+  const past = half + FLIT_BEYOND
+  const from = middleOf(hero)
+  const to = middleOf(foe)
+  const left = FLIT_WINDUP + FLIT_STEPS + 1 - act.steps
+  const along = (to.x - from.x) * wayX + (to.y - from.y) * wayY + past
+  const speed = Math.min(FLIT_SPEED, Math.max(0, along) / left)
+  hero.vx = wayX * speed
+  const vy = wayY * speed
+  hero.vy = vy - gravityFor(vy)
+}
+
+/** Lets go of the foe, and looks back at it. */
+const leave = (state: MagpieKnack, hero: Hero, foe: Foe, wayX: number) => {
+  end(state, hero)
+  hero.safeSteps = Math.max(hero.safeSteps, SAFE_AFTER)
+  hero.vx = Math.sign(wayX) * 5
+  hero.vy = 0
+  // With a wall or the floor behind the foe there is no way but up.
+  const isStuck = overlaps(boxOf(hero), boxOf(foe))
+  if (isStuck || !hero.isGrounded) hero.vy = -HOP_OFF_SPEED
+  hero.facing = foe.x < hero.x ? -1 : 1
+}
+
+const end = (state: MagpieKnack, hero: Hero) => {
+  state.act = null
+  startMove(hero, "free")
+}
+
+const begin = (state: MagpieKnack, hero: Hero, act: Act) => {
+  state.act = act
+  hero.isJumping = false
+  startMove(hero, "knack")
+}
+
+/** Counts down for each foe until it is itself again. */
+const forgive = (state: MagpieKnack) => {
+  for (const [id, robbed] of Object.entries(state.robbed)) {
+    robbed.steps = Math.max(0, robbed.steps - 1)
+    robbed.until -= 1
+    if (robbed.until <= 0) delete state.robbed[Number(id)]
+  }
+}
+
+const isWithoutTrick = ({ robbed }: MagpieKnack, { id }: Foe) =>
+  (robbed[id]?.steps ?? 0) > 0
+
+/**
+ * It darts through a foe and takes what shines on it. Without that the foe can't
+ * do its trick for a while.
+ */
 export const magpie: Knack<MagpieKnack> = {
-  create: () => ({ of: "magpie" }),
+  create: () => ({ of: "magpie", collar: [], act: null, robbed: {} }),
+  step(state, run) {
+    const { hero } = run
+    if (hero.move !== "knack") state.act = null
+    forgive(state)
+    if (hero.spellWait === 0 || hero.move === "hurt") return
+    if (hero.move === "knack") return
+    hero.spellWait = 0
+    const isFull = state.collar.length >= COLLAR_SIZE
+    const prey = isFull ? null : findPrey(state, run)
+    if (prey) {
+      const { id } = prey
+      const way: Direction = hero.facing
+      begin(state, hero, {
+        what: "flit",
+        foe: id,
+        steps: 0,
+        wayX: way,
+        wayY: 0,
+      })
+    } else begin(state, hero, { what: "grab", steps: 0 })
+  },
+  move(state, run) {
+    const { hero } = run
+    const { act } = state
+    if (!act) {
+      startMove(hero, "free")
+      return
+    }
+    act.steps += 1
+    if (act.what === "flit") {
+      flit(state, run, act)
+      return
+    }
+    hero.vx *= 0.86
+    if (act.steps === 1) {
+      const y = hero.y - hero.height / 2
+      tell(run, "grab", 0, hero.x + hero.facing * 60, y)
+    }
+    if (act.steps >= GRAB_STEPS) end(state, hero)
+  },
+  after(state, run) {
+    for (const foe of run.rooms[run.at].foes) {
+      if (!isWithoutTrick(state, foe)) continue
+      if (foe.mood === "windup") setMood(foe, "idle")
+    }
+  },
+  strike(state, _, blow) {
+    if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
+  },
+  hurt(state, run) {
+    state.act = null
+    if (state.collar.length === 0) return
+    state.collar = []
+    const { x, y, height } = run.hero
+    tell(run, "lost", 0.3, x, y - height / 2)
+  },
+  enteredRoom(state) {
+    state.robbed = {}
+  },
 }

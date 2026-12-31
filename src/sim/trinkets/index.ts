@@ -1,0 +1,36 @@
+import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
+import type { Trinket } from "./trinket"
+
+/** All that can be stolen. */
+const trinkets = {
+  bell: { name: "Clapper" },
+  brass: { name: "Brass Brow" },
+  flame: { name: "Flame" },
+  ink: { name: "Ink" },
+  moon: { name: "Moon" },
+  ribbon: { name: "Ribbon" },
+  stamp: { name: "Stamp" },
+} satisfies Record<string, Trinket>
+
+export type TrinketName = keyof typeof trinkets
+
+/** What each foe has on it. One that isn't named has some brass, or a bell if it is a boss. */
+export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
+  biter: "ribbon",
+  buttress: "brass",
+  candleback: "flame",
+  dingle: "bell",
+  leaflet: "ribbon",
+  moonbob: "moon",
+  omnibus: "brass",
+  overdue: "stamp",
+  puddlewick: "flame",
+  sloshpot: "ink",
+  tollcrab: "bell",
+}
+
+export const trinketOf = (name: FoeName): TrinketName => {
+  const { isBoss }: FoeKind = foes[name]
+  return POCKETS[name] ?? (isBoss ? "bell" : "brass")
+}
