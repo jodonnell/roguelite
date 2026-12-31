@@ -79,6 +79,8 @@ describe("the color of a room", () => {
     expect(run.rooms.some(({ color }) => color < 1)).toBe(true)
     // It can't be hurt until it has landed.
     playUntil(run, () => roomOf(run).foes[0].safeSteps === 0)
+    // Its bell is open only while it stands.
+    roomOf(run).foes[0].mood = "rest"
     fell(run)
     expect(run.rooms.every(({ color }) => color === 1)).toBe(true)
   })

@@ -11,6 +11,8 @@ export const leaflet: FoeKind = {
   weight: 0.6,
   touch: 7,
   gold: 3,
+  // Loose pages come in heaps.
+  goesWith: ["leaflet", "biter"],
   act: leapAtHero({
     noticesWithin: 900,
     idleSteps: 24,
