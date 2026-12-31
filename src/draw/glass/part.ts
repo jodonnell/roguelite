@@ -5,7 +5,6 @@ import {
   type PointData,
   Rectangle,
   type Renderer,
-  RendererType,
   Sprite,
   Texture,
 } from "pixi.js"
@@ -82,7 +81,7 @@ export type Part = Readonly<{
 /** It is empty until its glass is painted, and then it is shown by itself. */
 const createGlassView = (
   glass: Glass,
-  show: (textures: Textures) => Sprite | MeshRope | null,
+  show: (textures: Textures) => Sprite | MeshRope,
 ): Part => {
   const view = new Container()
   let isGlaring = false
@@ -90,7 +89,6 @@ const createGlassView = (
   preloader.want(glass, (textures) => {
     if (view.destroyed) return
     const picture = show(textures)
-    if (!picture) return
     turnTo = (isFlashing) => {
       picture.texture = isFlashing ? textures.flash : textures.normal
     }
@@ -115,20 +113,19 @@ export const createPart = (glass: Glass): Part =>
 
 /**
  * Glass that bends along points, as a cape or a tail does. Its shapes lie along
- * the x axis, and the first point is at their left end. Without a graphics card
- * nothing can bend, and trying to draws nothing at all: then it is left out.
+ * the x axis, and the first point is at their left end.
  */
 export const createRibbon = (
   glass: Glass,
   points: PointData[],
 ): Part & Readonly<{ length: number }> => ({
   length: sizeOf(glass).width,
-  ...createGlassView(glass, ({ normal }) =>
-    renderer?.type === RendererType.CANVAS
-      ? null
-      : new MeshRope({
-          texture: normal,
-          points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
-        }),
+  ...createGlassView(
+    glass,
+    ({ normal }) =>
+      new MeshRope({
+        texture: normal,
+        points: points as ConstructorParameters<typeof MeshRope>[0]["points"],
+      }),
   ),
 })
