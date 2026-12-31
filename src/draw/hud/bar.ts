@@ -122,7 +122,7 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   let glares = 0
   return {
     view,
-    prepare: () => preloadGlass([litGlass, groundGlass, endGlass], true),
+    prepare: () => preloadGlass([litGlass, groundGlass, endGlass], "next"),
     draw(count, part, seconds) {
       const now = Math.max(0, Math.min(1, part))
       const across = count * width
