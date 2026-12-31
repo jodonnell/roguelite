@@ -13,6 +13,7 @@ const NOTES: Readonly<Record<SpellName, string>> = {
   encore: "A4",
   longCarpet: "G3",
   paperDart: "D5",
+  somebodyElsesHat: "A4",
   somebodysBathtub: "D3",
   springCabbage: "G4",
   stillLife: "C4",
