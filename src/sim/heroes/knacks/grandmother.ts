@@ -3,7 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import type { Knack } from "./knack"
+import type { BlowKind, Knack } from "./knack"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
 import { shareBlow, stepThread } from "./yarn/thread"
@@ -28,6 +28,9 @@ const RIPOSTE_FREEZE = 9
 const HEM_SPEED = 20
 const HEM_STEPS = 26
 const HEM_STUN = 22
+
+/** The weapon itself sews, whichever it is and however it gets there. */
+const SEWS: ReadonlySet<BlowKind> = new Set(["swing", "plunge", "throw"])
 
 /** What the button does: she throws, tugs, or calls her yarn home. */
 const useYarn = (run: Run, yarn: Yarn) => {
@@ -85,7 +88,7 @@ const stepHem = (run: Run, yarn: Yarn) => {
 }
 
 /**
- * Yarn. All that she lunges at is sewn onto one thread, and the button pulls at it:
+ * Yarn. All that her weapon hits is sewn onto one thread, and the button pulls at it:
  * foes fly together or to her, and she flies to walls and to what is heavy. With
  * nothing on the thread it throws a knitting needle.
  */
@@ -119,9 +122,10 @@ export const grandmother: Knack<GrandmotherKnack> = {
     }
     shareBlow(run, yarn, foe, damage)
     if (kind === "plunge") yarn.hemSteps = HEM_STEPS
-    if (kind !== "swing" || foe.health <= 0) return
-    if (isSewn(yarn, foe)) sewToWall(run, yarn)
-    else if (yarn.balls > 0) {
+    if (!SEWS.has(kind) || foe.health <= 0) return
+    if (isSewn(yarn, foe)) {
+      if (kind === "swing") sewToWall(run, yarn)
+    } else if (yarn.balls > 0) {
       sew(run, yarn, { x: foe.x, y: foe.y - foe.height / 2 }, foe.id)
     }
   },

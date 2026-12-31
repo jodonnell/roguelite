@@ -11,6 +11,7 @@ import {
   isSewn,
   type Knot,
   middleOf,
+  strengthOf,
   tear,
   tell,
   type Yarn,
@@ -28,7 +29,7 @@ const SHARE = 0.4
 
 /** Stops a foe as a wall would. One that isn't heavy goes head over heels. */
 const trip = (run: Run, foe: Foe, way: Direction) => {
-  hurtFoe(run, foe, run.stats.damage * TRIP_DAMAGE, way, "knack")
+  hurtFoe(run, foe, strengthOf(run) * TRIP_DAMAGE, way, "knack")
   foe.hitWall = true
   if (kindOf(foe.kind).weight >= HEAVY) return
   setMood(foe, "rest")

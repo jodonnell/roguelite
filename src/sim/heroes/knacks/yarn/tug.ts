@@ -14,6 +14,7 @@ import {
   middleOf,
   type Pull,
   sewnFoes,
+  strengthOf,
   tell,
   type Yarn,
 } from "./yarn"
@@ -121,7 +122,7 @@ const letGo = (yarn: Yarn) => {
 }
 
 const gather = (run: Run, yarn: Yarn, pull: Pull) => {
-  const { damage } = run.stats
+  const damage = strengthOf(run)
   const foes = sewnFoes(run, yarn)
   const light = foes.filter(isLight)
   for (const foe of light) drag(foe, pull, FOE_SPEED)
@@ -147,7 +148,7 @@ const gather = (run: Run, yarn: Yarn, pull: Pull) => {
 }
 
 const fetch = (run: Run, yarn: Yarn, pull: Pull) => {
-  const { hero, stats } = run
+  const { hero } = run
   const foe = foeWith(run, pull.foe)
   if (!foe) {
     yarn.pull = null
@@ -166,7 +167,7 @@ const fetch = (run: Run, yarn: Yarn, pull: Pull) => {
   yarn.knots = []
   yarn.pull = null
   tell(run, "arrive", middleOf(foe))
-  hurtFoe(run, foe, stats.damage * FETCH_DAMAGE, side < 0 ? 1 : -1, "knack")
+  hurtFoe(run, foe, strengthOf(run) * FETCH_DAMAGE, side < 0 ? 1 : -1, "knack")
   foe.vx = 0
   daze(foe)
 }
@@ -198,7 +199,7 @@ const nearestIn = (foe: Foe, { x, y }: { x: number; y: number }) => {
 
 /** The last knot takes her there. */
 const fly = (run: Run, yarn: Yarn, pull: Pull) => {
-  const { hero, stats } = run
+  const { hero } = run
   if (hero.move !== "knack") {
     if (hero.move === "hurt") return
     startMove(hero, "knack")
@@ -223,7 +224,7 @@ const fly = (run: Run, yarn: Yarn, pull: Pull) => {
     hero.vy = -HOP
     hero.vx = -way * 4
     hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
-    hurtFoe(run, foe, stats.damage * ARRIVE_DAMAGE, way, "knack")
+    hurtFoe(run, foe, strengthOf(run) * ARRIVE_DAMAGE, way, "knack")
     return
   }
   const moved = Math.hypot(hero.x - hero.wasX, hero.y - hero.wasY)

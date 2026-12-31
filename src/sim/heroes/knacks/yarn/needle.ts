@@ -10,6 +10,7 @@ import {
   middleOf,
   type Needle,
   sew,
+  strengthOf,
   tell,
   type Yarn,
 } from "./yarn"
@@ -132,7 +133,7 @@ export const stepNeedle = (run: Run, yarn: Yarn) => {
       yarn.needle = null
       sew(run, yarn, middleOf(foe), foe.id)
       const way = needle.vx === 0 ? run.hero.facing : needle.vx < 0 ? -1 : 1
-      hurtFoe(run, foe, run.stats.damage * PRICK, way, "knack")
+      hurtFoe(run, foe, strengthOf(run) * PRICK, way, "knack")
       return
     }
     if (isStuck(run, needle, y)) {

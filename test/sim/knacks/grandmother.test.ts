@@ -4,6 +4,8 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { heroes } from "@/src/sim/heroes"
 import { MOST_BALLS, type Yarn } from "@/src/sim/heroes/knacks/yarn/yarn"
+import { statsOf } from "@/src/sim/heirs"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
@@ -369,5 +371,63 @@ describe("yarn", () => {
     yarnOf(run).balls = 0
     enterRoom(run, (run.at + 1) % run.rooms.length, "left")
     expect(yarnOf(run).balls).toBe(MOST_BALLS)
+  })
+})
+
+describe("with a weapon that she has found", () => {
+  const armed = (weapon: WeaponName, floor: string) => {
+    const run = start(floor)
+    run.weapon = weapon
+    run.stats = statsOf(run.heir, run.levels, weapon)
+    return run
+  }
+
+  it.each(Object.keys(weapons) as WeaponName[])(
+    "sews on what the %s hits",
+    (weapon) => {
+      const run = armed(weapon, "#..@..c..........#")
+      const [foe] = foesOf(run)
+      foe.x = run.hero.x + 80
+      for (let i = 0; i < 6; i += 1) {
+        press(run, { attack: true })
+        playUntil(run, () => isFree(run) && !run.hero.thrown)
+      }
+      expect(yarnOf(run).knots.map((knot) => knot.foe)).toContain(foe.id)
+    },
+  )
+
+  it("sews on what she comes down on", () => {
+    const run = armed("steeple", "#..@c............#")
+    const [foe] = foesOf(run)
+    foe.x = run.hero.x
+    run.hero.y -= 3 * CELL
+    run.hero.isGrounded = false
+    play(run, { attack: true }, 1)
+    playUntil(run, () => foe.health < 1000)
+    expect(yarnOf(run).knots.map((knot) => knot.foe)).toEqual([foe.id])
+  })
+
+  it("pulls as hard as ever, however light the weapon is", () => {
+    const lost = (weapon: WeaponName | null) => {
+      const run = start("#..@..c.....c....#")
+      if (weapon) Object.assign(run, armed(weapon, "#..@..c.....c....#"))
+      sewAll(run)
+      const [foe] = foesOf(run)
+      const { health } = foe
+      useYarn(run)
+      return health - foe.health
+    }
+    expect(lost("woodpecker")).toBe(lost(null))
+  })
+
+  it("isn't taken along by a weapon that is on its way", () => {
+    const run = armed("pretzel", "#..@.....c.......#")
+    const [foe] = foesOf(run)
+    Object.assign(foe, { mood: "strike", moodSteps: 0, facing: 1 })
+    const { x } = run.hero
+    press(run, { attack: true })
+    const events = play(run, {}, 30)
+    expect(whatOf(events)).not.toContain("riposte")
+    expect(apart(run.hero, { x })).toBeLessThan(CELL)
   })
 })

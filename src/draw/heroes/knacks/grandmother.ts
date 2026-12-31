@@ -271,6 +271,8 @@ const createView = (): KnackView => {
     const { hero, stats } = run
     if (swingPhase(hero, stats) !== "active" || hero.swings === swings) return
     swings = hero.swings
+    // Only her own rapier is thrust like this. What she finds has its own light.
+    if (run.weapon) return
     const high = LUNGE_HEIGHTS[(swings - 1) % LUNGE_HEIGHTS.length]
     const { facing, x, y } = hero
     lunges.add({
