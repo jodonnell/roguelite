@@ -57,7 +57,7 @@ export const lightOf = (
   if (piece.state === "warns" && isRed) {
     return [{ x, y, reach: 420, color: [1, 0.2, 0.25], strength: 0.7 }]
   }
-  const strength = piece.state === "spent" ? 0 : 0.45
+  const strength = piece.state === "spent" ? 0 : 0.75
   if (strength === 0) return []
-  return [{ x, y, reach: 250, color: [1, 0.82, 0.45], strength }]
+  return [{ x, y, reach: 320, color: [1, 0.82, 0.45], strength }]
 }
