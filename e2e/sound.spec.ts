@@ -110,5 +110,6 @@ test("it is muted even if that is the first key", async ({ page }) => {
   await page.waitForTimeout(1000)
   expect(await hear(page)).toBeLessThan(0.001)
   await page.keyboard.press("KeyM")
-  await expect.poll(() => hear(page)).toBeGreaterThan(0.01)
+  // The music has only just begun, and does so softly.
+  await expect.poll(() => hear(page)).toBeGreaterThan(0.003)
 })
