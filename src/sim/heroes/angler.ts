@@ -4,7 +4,7 @@ import type { HeroKind } from "./hero"
 export const angler: HeroKind = {
   name: "Moat Angler",
   blurb:
-    "Wears a boat, and fishes for foes. A foe on the hook is the best thing to throw at another.",
+    "Wears a boat, and hooks foes. What is caught is thrown at the others.",
   stats: {
     ...PLAIN_STATS,
     health: 100,
