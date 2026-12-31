@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
+import { bendSpine, createSpine } from "../glass/bend"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
 import { createStreaks, type StreakLook } from "../glass/streaks"
@@ -161,7 +162,8 @@ const joinParts = (glass: HeroGlass) => {
     hurt: partOf(glass.eyes?.hurt),
   }
   const gleam = partOf(glass.gleam)
-  const capePoints = [0, ...hanging].map((_, i) => ({ x: i, y: 0 }))
+  const capePoints = createSpine(hanging.length)
+  Object.assign(capePoints[0], anatomy.cape)
   const cape = glass.cape
     ? createRibbon(glass.cape, capePoints)
     : createNothing()
@@ -239,18 +241,15 @@ const joinParts = (glass: HeroGlass) => {
     )
   }
 
-  const bendCape = (bends: readonly number[]) => {
-    let { x, y } = anatomy.cape
-    capePoints[0].x = x
-    capePoints[0].y = y
-    bends.forEach((angle, i) => {
-      const length = cape.length / bends.length
-      x += Math.cos(angle) * length
-      // It lies down on the ground rather than going through it.
-      y = Math.min(-6, y + Math.sin(angle) * length)
-      capePoints[i + 1].x = x
-      capePoints[i + 1].y = y
+  const bendCape = (given: readonly number[]) => {
+    // It never folds over, which would tear its glass.
+    let way = given[0]
+    const bends = given.map((bend) => {
+      way = clamp(bend, way - MOST_BEND, way + MOST_BEND)
+      return way
     })
+    // It lies down on the ground rather than going through it.
+    bendSpine(capePoints, bends, cape.length, -6)
   }
 
   const face = (mood: Mood, isBlinking: boolean) => {
@@ -443,6 +442,8 @@ const TURNING_WIDTH = 0.45
 const TURNED_WIDTH = 0.85
 /** The blade is cut into edges this far apart as it swings. */
 const EDGE_TURN = 0.15
+/** How far each piece of a cape can turn from the one before. */
+const MOST_BEND = 0.5
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5

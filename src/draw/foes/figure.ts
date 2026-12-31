@@ -1,7 +1,8 @@
-import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
+import { Container, type Matrix, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
+import { bendSpine, createSpine } from "../glass/bend"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
@@ -183,7 +184,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
   const under = new Container()
   const pictures = new Container()
   view.addChild(under, pictures)
-  const ribbon = [0, ...(bends ?? [])].map((_, i) => ({ x: i, y: 0 }))
+  const ribbon = createSpine(bends?.length ?? 0)
   let length = 0
   const width = bends && glass ? sizeOf(glass).height : 0
   const shown: Part[] = []
@@ -309,16 +310,10 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
         mix(was.tall, now.tall, alpha) * (part.blinks ? blink : 1),
       )
       if (!bends) return
-      let x = 0
-      let y = 0
-      now.bent.forEach((angle, i) => {
-        const way = mix(was.bent[i], angle, alpha) - onWorld
-        x += (Math.cos(way) * length) / bends.length
-        y += (Math.sin(way) * length) / bends.length
-        const point: PointData = ribbon[i + 1]
-        point.x = x
-        point.y = y
-      })
+      const ways = now.bent.map(
+        (angle, i) => mix(was.bent[i], angle, alpha) - onWorld,
+      )
+      bendSpine(ribbon, ways, length)
     },
     face(foe: Foe) {
       if (!part.looks) return
