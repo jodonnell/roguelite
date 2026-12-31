@@ -90,6 +90,26 @@ describe("the moth", () => {
     expect(from - run.hero.y).toBeGreaterThan(5 * 60)
   })
 
+  it("catches a hero that comes down while it goes up", () => {
+    for (const above of [2, 5, 8, 11, 14, 17]) {
+      const { run, high, low, moth, light } = shaft()
+      light(low)
+      playUntil(run, () => moth.state === "rests")
+      const from = moth.y
+      light(high)
+      playUntil(run, () => moth.vy < -6)
+      expect(moth.y).toBeLessThan(from)
+      Object.assign(run.hero, {
+        x: moth.x,
+        y: moth.y - above,
+        vy: 3,
+        isGrounded: false,
+      })
+      play(run, {}, 4)
+      expect(run.hero.y, `from ${above}`).toBeCloseTo(backOf(moth, run).y)
+    }
+  })
+
   it("tires of its lamp once somebody rides it, and goes on to the next one up", () => {
     const { run, high, low, moth, light } = shaft()
     const ride = () => {
