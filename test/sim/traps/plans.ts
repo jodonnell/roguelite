@@ -69,4 +69,12 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 12,
     far: [6, 6],
   },
+  yawn: {
+    kind: "yawn",
+    column: 6,
+    row: FLOOR - 2,
+    columns: 21,
+    rows: 2,
+    far: [29, 14],
+  },
 }

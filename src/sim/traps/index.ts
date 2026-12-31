@@ -11,6 +11,7 @@ import { lens } from "./lens"
 import { tolledfloor } from "./tolledfloor"
 import { cuckoo } from "./cuckoo"
 import { usher } from "./usher"
+import { yawn } from "./yawn"
 
 /** Every kind of trap. */
 export const traps = {
@@ -26,6 +27,7 @@ export const traps = {
   tolledfloor,
   cuckoo,
   usher,
+  yawn,
 } satisfies Record<string, TrapKind>
 
 export type TrapName = keyof typeof traps

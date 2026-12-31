@@ -64,6 +64,7 @@ import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
 import { highNoon } from "./highNoon"
 import { cuckooStair } from "./cuckooStair"
+import { dormitory } from "./dormitory"
 import { moveAlong } from "./moveAlong"
 import type { RoomTemplate } from "./template"
 
@@ -110,6 +111,7 @@ export const rooms = {
   porch,
   quarterPast,
   cuckooStair,
+  dormitory,
   moveAlong,
   redPen,
   ribbonShelves,
