@@ -251,6 +251,10 @@ describe("every kind of foe", () => {
     const foe = add(run, kind, 260, up)
     foe.stunSteps = 0
     run.hero.safeSteps = 10_000
+    // Some can't be touched until they have made their entrance.
+    play(run, {}, 1)
+    playUntil(run, () => foe.safeSteps === 0)
+    foe.x = run.hero.x + 260
     cast(run)
     const events = playUntil(run, (now) =>
       ["carry", "vault"].includes(knackOf(now).phase),
