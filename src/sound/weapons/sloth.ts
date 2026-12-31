@@ -24,7 +24,7 @@ const claws = (synth: Synth, after = 0, loud = 0.5) => {
 export const sloth: WeaponVoice = {
   swing(synth, { windupSeconds }) {
     const wool = { after: windupSeconds, attack: 0.02, length: 0.09 }
-    noise(synth, { from: 420, to: 900, loud: 0.42, ...wool })
+    noise(synth, { from: vary(420), to: 900, loud: 0.42, ...wool })
   },
   hit(synth) {
     tone(synth, { from: vary(190), to: 90, length: 0.09, loud: 0.5 })
