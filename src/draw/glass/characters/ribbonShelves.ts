@@ -1,4 +1,4 @@
-import { fan, shards, strips } from "../cuts"
+import { fan, strips } from "../cuts"
 import { box, ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
@@ -168,7 +168,7 @@ export const ribbonShelves: Character = {
     }
     cut(ellipse(1590, 262, 15, 15, 14), { colors: GOLD, light: 0.6, lead: 5 })
     // The dark drawer that stands open under the right bank
-    cut(box(1440, 660, 420, 360), {
+    cut(box(1320, 660, 540, 360), {
       colors: PLUM,
       light: 0.36,
       unlit: 0.6,
@@ -263,24 +263,10 @@ export const ribbonShelves: Character = {
       unlit: 0.66,
       cut: strips(0, 180),
     })
-    cut(box(1320, 660, 120, 180), {
-      colors: OAK,
-      light: 0.54,
-      unlit: 0.66,
-      cut: strips(Math.PI / 2, 60),
-    })
-    // The pincushion lies along the floor of the pit.
-    cut(
-      [
-        660, 1020, 666, 1000, 700, 1008, 780, 1012, 1140, 1012, 1230, 1008,
-        1254, 1000, 1262, 1020,
-      ],
-      { colors: PLUM, light: 0.6, cut: strips(0, 60) },
-    )
     // What one climbs by: reels of thread, the tall ones on others
-    reel(cut, 720, 960, 660, 840, BLUE)
-    reel(cut, 690, 930, 840, 1020, OCHRE)
-    reel(cut, 1020, 1260, 840, 1020, MINT)
+    reel(cut, 720, 900, 660, 840, BLUE)
+    reel(cut, 660, 900, 840, 1020, OCHRE)
+    reel(cut, 1080, 1320, 840, 1020, MINT)
     reel(cut, 1140, 1320, 660, 840, PLUM)
     reel(cut, 1620, 1860, 840, 1020, BLUE)
     // A yardstick on two threads, and a hem that is still on the line
@@ -309,11 +295,5 @@ export const ribbonShelves: Character = {
         })
       }
     }
-    cut(limb([1100, 1012, 1118, 980], [2, 2]), {
-      colors: STEEL,
-      light: 0.6,
-      cut: shards(30, 1),
-      lead: 2,
-    })
   },
 }
