@@ -64,7 +64,7 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "pantryDrop",
-    x: 27,
+    x: 20.2,
     y: 8.5,
     keys: ["down", "+", "jump"],
     picture: `
@@ -82,7 +82,7 @@ export const lessons: readonly Lesson[] = [
   },
   {
     room: "pantryDrop",
-    x: 20.2,
+    x: 27,
     y: 8.5,
     keys: ["jump", "down", "+", "attack"],
     picture: `

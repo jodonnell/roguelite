@@ -27,7 +27,7 @@ export const opening: Plate = {
       sky(ellipse(SUN.x, SUN.y, size, size * 0.9, 64), {
         colors,
         light,
-        unlit: 0.14,
+        unlit: 0.05,
         cut: fan(SUN.x, SUN.y, 24 - i * 3),
         shines: i > 1,
         lead: 6,
@@ -42,8 +42,8 @@ export const opening: Plate = {
     ]) {
       on("clouds")(ellipse(x, y, wide, high, 30), {
         colors: ["#fff4e0", "#f4e4f0", "#ffe8d0"],
-        light: 0.92,
-        unlit: 0.16,
+        light: 1.15,
+        unlit: 0.1,
         cut: shards(74, x),
         lead: 6,
       })

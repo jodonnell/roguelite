@@ -122,6 +122,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
 
   return {
     step(screen) {
+      if (screen.name === "opening") room.prepare(screen.next)
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)

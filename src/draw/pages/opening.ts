@@ -83,9 +83,9 @@ export const createOpeningPage = (hands: Hands): Page => {
   const castle = createCastle(OPENING.tolls)
   const crab = createCrab()
   const family = createFamily()
-  const ground = new Container({
-    children: [createPart(hill).view, createPart(path).view],
-  })
+  const meadow = createPart(hill).view
+  const way = createPart(path).view
+  const ground = new Container({ children: [meadow, way] })
   const scene = new Container({
     children: [ground, castle.view, crab.view, family.view],
   })
@@ -122,7 +122,6 @@ export const createOpeningPage = (hands: Hands): Page => {
         MIDDLE.x + Math.sin(steps * 2.3) * shake * 9,
         MIDDLE.y + Math.cos(steps * 1.9) * shake * 7,
       )
-      ground.tint = nightTint(light)
       // They blink once, before it all begins.
       const isBlinking = Math.abs(steps - hides - 48) < 4
       const eyes = isBlinking ? 0.1 : smooth((steps - hides - 24) / 10)
@@ -131,6 +130,9 @@ export const createOpeningPage = (hands: Hands): Page => {
         smooth((steps - goes - 10) / 26),
         1 - smooth((steps - shuts) / 14),
       )
+      meadow.tint = nightTint(light)
+      // The light from the gate falls on the way to it.
+      way.tint = nightTint(Math.max(light, gate * 0.9))
       castle.draw(steps, eyes, gate, knock)
       crab.draw(steps, castle.bell)
       family.draw(steps, light)

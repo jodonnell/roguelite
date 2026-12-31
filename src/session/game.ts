@@ -22,8 +22,11 @@ import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 /** What is shown now, and what is chosen on it. */
 export type Screen =
   | { name: "title" }
-  /** What happened to the castle, and for how many steps it was told. */
-  | { name: "opening"; steps: number }
+  /**
+   * What happened to the castle, and for how many steps it was told. The run that
+   * comes next is there already, so that its first room can be painted meanwhile.
+   */
+  | { name: "opening"; steps: number; next: Run }
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | {
       name: "upgrades"
@@ -126,11 +129,11 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       chosen: 0,
     })
 
-  const setOut = (heir: Heir) => {
+  const nextRun = (heir: Heir) => {
     const stats = statsOf(heir, legacy.levels)
     const random = draw(legacy, 2 ** 32)
     save()
-    const run = startRun({
+    return startRun({
       random,
       heir,
       levels: { ...legacy.levels },
@@ -139,6 +142,8 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       gone: legacy.family.length,
       left: leftOf(legacy),
     })
+  }
+  const setOut = (run: Run) => {
     show({ name: "run", run, isPaused: false, bought })
     bought = []
   }
@@ -157,11 +162,11 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
           // The first of the family is chosen by where it stood.
           if (legacy.family.length > 0) showHeirs()
-          else if (legacy.hasHeard) setOut(FIRST_HEIR)
+          else if (legacy.hasHeard) setOut(nextRun(FIRST_HEIR))
           else {
             legacy.hasHeard = true
             save()
-            show({ name: "opening", steps: 0 })
+            show({ name: "opening", steps: 0, next: nextRun(FIRST_HEIR) })
           }
         }
         break
@@ -172,7 +177,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           (key) => isPressed(key) && !OF_VOLUME.includes(key),
         )
         screen.steps += 1
-        if (isSkipped || screen.steps >= OPENING.ends) setOut(FIRST_HEIR)
+        if (isSkipped || screen.steps >= OPENING.ends) setOut(screen.next)
         break
       }
       case "heirs": {
@@ -195,7 +200,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
           )
         }
         if (!isConfirmed) break
-        if (screen.chosen === "go") setOut(screen.heir)
+        if (screen.chosen === "go") setOut(nextRun(screen.heir))
         else {
           const isFirst = screen.chosen === firstOf(legacy)
           if (buy(legacy, screen.chosen)) {

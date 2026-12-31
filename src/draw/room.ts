@@ -59,6 +59,8 @@ type RoomView = Readonly<{
   /** What is told of the light, over everything. */
   note: Container
   /** Brings what is shown one step nearer to how the room is. */
+  /** Has the first room of a run painted while something else is seen. */
+  prepare: (run: Run) => void
   step: (run: Run, others?: readonly Light[]) => void
   /**
    * Shows the room from this corner, or the whole castle from afar. Tells from
@@ -543,9 +545,22 @@ export const createRoomView = (): RoomView => {
     noteSteps = NOTE_STEPS
   })
 
+  /** Has what is close by ready for the filter before it is seen. */
+  const loadNear = () => {
+    for (const key of nextKeys) {
+      const painted = sources.has(key) ? undefined : painters.get(key)
+      if (painted) sourcesOf(key, painted)
+    }
+  }
+
   return {
     view,
     note,
+    prepare(run) {
+      if (shown?.run !== run) enter(run)
+      lookAhead(run)
+      loadNear()
+    },
     step(run, others = []) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
@@ -561,10 +576,7 @@ export const createRoomView = (): RoomView => {
       hush.step(run)
       lights.step(run)
       arrival.step(run)
-      for (const key of nextKeys) {
-        const painted = sources.has(key) ? undefined : painters.get(key)
-        if (painted) sourcesOf(key, painted)
-      }
+      loadNear()
       const now = shown
       const isNew = now.parts
         .map((part) => light(run, now, part))
