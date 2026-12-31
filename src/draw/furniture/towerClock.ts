@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import {
   hourOf,
   HOURS,
+  middleOf,
   towerClock as rules,
   WEIGHT_HALF,
 } from "@/src/sim/furniture/towerClock"
@@ -133,9 +134,9 @@ export const towerClock: FurnitureLook = {
         }),
     )
     const pulleys = [0, 1].map(() => createPart(pulley).view)
-    box.position.set(piece.x, piece.y)
-    small.position.set(piece.x, piece.y - 90)
-    great.position.set(piece.x, piece.y - DIAL_HIGH)
+    box.position.set(middleOf(piece), piece.y)
+    small.position.set(middleOf(piece), piece.y - 90)
+    great.position.set(middleOf(piece), piece.y - DIAL_HIGH)
     let turn = 0
     let speed = 0
     let shaken = 0

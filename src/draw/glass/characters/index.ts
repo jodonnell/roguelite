@@ -4,6 +4,7 @@ import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { pageWell } from "./pageWell"
 import { paperVault } from "./paperVault"
+import { pendulumLoft } from "./pendulumLoft"
 import { porch } from "./porch"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
@@ -14,6 +15,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   fineDesk,
   pageWell,
   paperVault,
+  pendulumLoft,
   porch,
   scullery,
   spikeWell,

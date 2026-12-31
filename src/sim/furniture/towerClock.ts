@@ -12,6 +12,9 @@ const HIGH = 11 * CELL
 const SWAP_STEPS = 150
 const STUN_STEPS = 170
 
+/** It stands between two cells, in the middle of the tower. */
+export const middleOf = ({ x }: Piece) => x + CELL / 2
+
 /*
  * `vy` is the hour, `vx` the health of all foes a step ago, and `spin` tells which of
  * the weights is up: 0 if it is the right one, else 1.
@@ -50,7 +53,8 @@ const tick = (piece: Piece, run: Run) => {
  */
 export const towerClock: FurnitureKind = {
   ledges(piece) {
-    const { x, y } = piece
+    const x = middleOf(piece)
+    const { y } = piece
     const lift = liftOf(piece)
     return [
       { side: -1, up: lift },
@@ -62,9 +66,11 @@ export const towerClock: FurnitureKind = {
     }))
   },
   /** The wheel that winds it, on the floor. */
-  boxes: ({ x, y }) => [
-    { left: x - 80, right: x + 80, top: y - 150, bottom: y },
-  ],
+  boxes: (piece) => {
+    const x = middleOf(piece)
+    const { y } = piece
+    return [{ left: x - 80, right: x + 80, top: y - 150, bottom: y }]
+  },
   struck: tick,
   step(piece, run) {
     const health = healthIn(run)
