@@ -45,7 +45,7 @@ export const ideas = {
     says: "This is Plumb. Even I look up to Plumb.",
     turns: [
       {
-        fresh: ["plumb", "heave", "plumb", "whirl"],
+        fresh: ["plumb", "heave", "ounces", "whirl"],
         attacks: ["plumb", "heave", "ounces"],
       },
       {

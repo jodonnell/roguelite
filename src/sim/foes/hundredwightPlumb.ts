@@ -43,7 +43,7 @@ const FROM_WALL = 5 * CELL
 /** So fast he pulls it along after the hero. */
 const FOLLOWS = 24
 /** Then it hangs still for so long, and it is seen where it will fall. */
-const STILL_STEPS = 13
+const STILL_STEPS = 11
 const PULL = 2.2
 /** It comes down in a pan as hard as somebody from high up. */
 const FORCE = 265
@@ -101,7 +101,14 @@ const lieDown = (shot: Shot, y: number, isInPan = false) =>
     damage: 0,
     isDown: true,
     isEcho: isInPan,
+    // The floor shakes as soon as that pan is down on it.
+    bounces: isInPan ? 1 : 0,
   })
+
+const thud = (run: Run, { x, width }: Shot, { kind: foe }: Foe, y: number) => {
+  run.events.push({ type: "antic", foe, what: "thuds", x, y })
+  sendWaves(run, x, y, width / 2)
+}
 
 const comeDown = (run: Run, shot: Shot, him: Foe) => {
   const scales = scalesIn(run)
@@ -132,9 +139,7 @@ const comeDown = (run: Run, shot: Shot, him: Foe) => {
     pressed(him, run, side, FORCE, THROWS)
     return
   }
-  const at = { x: shot.x, y: floor }
-  run.events.push({ type: "antic", foe: him.kind, what: "thuds", ...at })
-  sendWaves(run, shot.x, floor, shot.width / 2)
+  thud(run, shot, him, floor)
 }
 
 export const stepPlumb = (run: Run, shot: Shot) => {
@@ -159,7 +164,12 @@ export const stepPlumb = (run: Run, shot: Shot) => {
   else if (shot.y > HANGS_AT) {
     const scales = scalesIn(run)
     if (shot.age > LIES_STEPS) shot.y = Math.max(HANGS_AT, shot.y - HAUL)
-    else if (shot.isEcho && scales) shot.y = panY(scales, sideOf(shot.x))
+    else if (shot.isEcho && scales) {
+      shot.y = panY(scales, sideOf(shot.x))
+      if (!shot.bounces || shot.y < scales.homeY - 4) return
+      shot.bounces = 0
+      thud(run, shot, him, scales.homeY)
+    }
   } else if (him.attack === "plumb" && him.mood === "windup") {
     const wide = run.rooms[run.at].grid[0].length * CELL
     const to = Math.max(FROM_WALL, Math.min(wide - FROM_WALL, run.hero.x))

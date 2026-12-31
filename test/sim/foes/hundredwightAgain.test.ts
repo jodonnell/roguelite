@@ -233,6 +233,20 @@ describe("Plumb, who is heavier than he is", () => {
     expect(ways.sort()).toEqual([-1, 1])
   })
 
+  it("shakes the floor once the pan is down, so that nobody just looks on", () => {
+    const run = withPlumb()
+    const side = freeSide(run)
+    holdOver(run, side, 0)
+    dropped(run)
+    downAgain(run)
+    expect(run.shots.some(({ look }) => look === "wave")).toBe(false)
+    playUntil(run, () => run.shots.some(({ look }) => look === "wave"), {}, 12)
+    const scales = scalesOf(run)
+    expect(panY(scales, side)).toBeGreaterThan(scales.homeY - 5)
+    play(run, {}, 5)
+    expect(run.shots.filter(({ look }) => look === "wave").length).toBe(2)
+  })
+
   it("goes along with the pan, and is hauled up again", () => {
     const run = withPlumb()
     const side = freeSide(run)
