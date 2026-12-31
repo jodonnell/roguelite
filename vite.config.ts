@@ -26,6 +26,7 @@ export default defineConfig({
         test: {
           name: "sim",
           include: ["test/sim/**/*.test.ts"],
+          setupFiles: ["test/sim/wholeGame.ts"],
           // The rules keep nothing between calls, so their files can share a
           // process. To start one for each takes longer than most of them run.
           isolate: false,
