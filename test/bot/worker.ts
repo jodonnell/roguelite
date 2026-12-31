@@ -8,7 +8,13 @@ import { fightUnhurt } from "./unhurt"
 /** What a worker is asked to play. */
 type Job =
   | { kind: "run"; setting: Setting; spent: number }
-  | { kind: "legacy"; seed: number; level: LevelName; most: number }
+  | {
+      kind: "legacy"
+      seed: number
+      level: LevelName
+      most: number
+      isPlain?: boolean
+    }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** Plays with what so much gold buys, on top of the levels that are given. */
@@ -23,7 +29,7 @@ const play = (job: Job) => {
     case "run":
       return [playAs(job.setting, job.spent)]
     case "legacy":
-      return playLegacy(job.seed, job.level, job.most)
+      return playLegacy(job.seed, job.level, job.most, job.isPlain)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

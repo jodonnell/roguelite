@@ -8,6 +8,10 @@ import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
+import { createGear, type GearOptions } from "./gear/bag"
+import { pieceNear, placePieces, takePiece } from "./gear/ground"
+import { stepGear } from "./gear/stepGear"
+import { stepPowers } from "./gear/powers"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
@@ -44,6 +48,8 @@ type RunOptions = Readonly<{
   stats: Stats
   /** The color that every room has from the start, from 0 to 1. */
   color: number
+  /** What it sets out in. Its `stats` must be with that on. */
+  gear?: GearOptions
 }>
 
 export const startRun = ({
@@ -52,6 +58,7 @@ export const startRun = ({
   levels = {},
   stats,
   color,
+  gear,
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
@@ -93,6 +100,7 @@ export const startRun = ({
     shots: [],
     pairRest: 0,
     finds: createFinds(castle.start),
+    gear: createGear(random, gear),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -101,6 +109,7 @@ export const startRun = ({
   }
   placeWeapons(run)
   placeSeller(run)
+  placePieces(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -133,9 +142,10 @@ export const stepRun = (run: Run, input: Input) => {
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
-  if (!canOpen(run)) takeWeapon(run)
+  if (!canOpen(run)) (pieceNear(run) ? takePiece : takeWeapon)(run)
   castSpell(run)
   stepTricks(run)
+  stepPowers(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)
@@ -147,6 +157,7 @@ export const stepRun = (run: Run, input: Input) => {
   touchFoes(run)
   touchSpikes(run)
   stepFinds(run)
+  stepGear(run)
   goThroughDoors(run)
   stepSiege(run)
 }

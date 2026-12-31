@@ -1,4 +1,5 @@
 import { isWon } from "@/src/sim/room"
+import { pieceNear } from "@/src/sim/gear/ground"
 import type { Input } from "@/src/sim/input"
 import { scatterGold } from "@/src/sim/loot"
 import { draw } from "@/src/sim/random"
@@ -56,9 +57,9 @@ const isAt = (
   within: number,
 ) => hero.isGrounded && hero.y === y && Math.abs(hero.x - x) < within
 
-/** Up takes weapons as well: it is for whatever is nearer. */
-const isWeaponNearer = (run: Run, x: number): boolean => {
-  const stand = standNear(run)
+/** Up takes weapons and gear as well: it is for whatever is nearer. */
+const isOtherNearer = (run: Run, x: number): boolean => {
+  const stand = pieceNear(run) ?? standNear(run)
   const { hero } = run
   return (
     stand !== undefined && Math.abs(stand.x - hero.x) < Math.abs(x - hero.x)
@@ -72,7 +73,7 @@ export const bundleNear = (run: Run): Bundle | undefined =>
       bundle.room === run.at &&
       bundle.age >= BUNDLE_FALLS &&
       isAt(run, bundle, BUNDLE_WITHIN) &&
-      !isWeaponNearer(run, bundle.x),
+      !isOtherNearer(run, bundle.x),
   )
 
 /** Whether she is there, with her umbrella open and something to sell. */
@@ -83,7 +84,7 @@ export const canBuy = (run: Run): boolean => {
     seller.openSteps > 0 &&
     !hasSoldOut(seller) &&
     isAt(run, seller, SELLER_WITHIN) &&
-    !isWeaponNearer(run, seller.x)
+    !isOtherNearer(run, seller.x)
   )
 }
 

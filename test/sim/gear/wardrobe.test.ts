@@ -1,0 +1,229 @@
+import { describe, expect, it } from "vitest"
+import {
+  type Item,
+  type PieceName,
+  pieceNames,
+  pieceOf,
+  setOf,
+} from "@/src/sim/gear"
+import { MATERIALS } from "@/src/sim/gear/materials"
+import {
+  craft,
+  craftable,
+  FINEST_MADE,
+  finery,
+  goalOfGear,
+  keep,
+  keepsOf,
+  MOST_PEGS,
+  orderFor,
+  orderPeg,
+  outfitOf,
+  renownOf,
+  type Wardrobe,
+  wearOwn,
+} from "@/src/sim/gear/wardrobe"
+import { createLegacy, endRun, type Legacy } from "@/src/sim/legacy"
+import { newRun } from "@/test/sim/play"
+import { someOf } from "./dress"
+
+const rich = (): Legacy => {
+  const legacy = createLegacy(1)
+  legacy.gold = 100_000
+  for (const one of MATERIALS) legacy.gear.materials[one] = 1000
+  return legacy
+}
+const sumOf = ({ materials }: Wardrobe) =>
+  MATERIALS.reduce((sum, one) => sum + materials[one], 0)
+const item = (piece: PieceName, tier = 0): Item => ({ piece, tier })
+
+describe("the end of a run", () => {
+  it("leaves a choice of all that was found, but not of what is ours", () => {
+    const run = newRun()
+    run.gear.worn = {
+      head: item("knockerCap", 1),
+      hand: { ...item("clapperMitt"), isOwn: true },
+    }
+    run.gear.spoils = [item("jarOfDusk", 3)]
+    expect(finery(run).map(({ piece }) => piece)).toEqual([
+      "knockerCap",
+      "jarOfDusk",
+    ])
+  })
+
+  it("keeps one piece, or more of a run that was won", () => {
+    const run = newRun()
+    run.ending = "fallen"
+    const lost = keepsOf(run)
+    run.ending = "won"
+    expect(lost).toBe(1)
+    expect(keepsOf(run)).toBeGreaterThan(lost)
+  })
+
+  it("melts the rest into what it was made of", () => {
+    const { gear } = createLegacy(1)
+    keep(gear, [item("knockerCap", 1), item("jarOfDusk", 2)], [1])
+    expect(gear.has).toEqual({ jarOfDusk: 2 })
+    for (const one of pieceOf("knockerCap").made) {
+      expect(gear.materials[one]).toBeGreaterThan(0)
+    }
+    expect(gear.materials.wax).toBe(0)
+  })
+
+  it("gives more for a finer piece", () => {
+    const left = [0, 1, 4].map((tier) => {
+      const { gear } = createLegacy(1)
+      keep(gear, [item("knockerCap", tier)], [])
+      return sumOf(gear)
+    })
+    expect(left[1]).toBeGreaterThan(left[0])
+    expect(left[2]).toBeGreaterThan(left[1])
+  })
+
+  it("never makes a piece worse that the family has", () => {
+    const { gear } = createLegacy(1)
+    keep(gear, [item("knockerCap", 2)], [0])
+    keep(gear, [item("knockerCap", 1)], [0])
+    expect(gear.has.knockerCap).toBe(2)
+    expect(sumOf(gear)).toBeGreaterThan(0)
+  })
+
+  it("hands down what foes left, and tells of the sets that were seen", () => {
+    const legacy = createLegacy(1)
+    const run = newRun()
+    run.gear.scraps.wax = 3
+    run.gear.lying = [
+      { room: run.at, x: 0, y: 0, item: item("quoitCuff"), age: 9 },
+    ]
+    endRun(legacy, run)
+    expect(legacy.gear.materials.wax).toBe(3)
+    expect(legacy.gear.known).toEqual(["lastFair"])
+  })
+
+  it("tells nothing of a piece in a room that nobody has seen", () => {
+    const legacy = createLegacy(1)
+    const run = newRun()
+    const room = run.rooms.findIndex(({ isVisited }) => !isVisited)
+    run.gear.lying = [{ room, x: 0, y: 0, item: item("quoitCuff"), age: 0 }]
+    endRun(legacy, run)
+    expect(legacy.gear.known).toEqual([])
+  })
+})
+
+describe("what an heir sets out in", () => {
+  it("is put on by itself while there is a peg for it", () => {
+    const { gear } = createLegacy(1)
+    keep(gear, [item("knockerCap", 1)], [0])
+    expect(outfitOf(gear)).toEqual({
+      head: { piece: "knockerCap", tier: 1, isOwn: true },
+    })
+  })
+
+  it("is no more than there are pegs, and one of each kind", () => {
+    const { gear } = rich()
+    const all = Object.values(someOf("nightPorter", 4)).map(
+      ({ piece }) => piece,
+    )
+    for (const name of [...all, "bellBonnet" as const]) gear.has[name] = 0
+    const taken = all.map((name) => wearOwn(gear, name))
+    expect(taken.filter(Boolean)).toHaveLength(gear.pegs)
+    expect(Object.keys(outfitOf(gear))).toHaveLength(gear.pegs)
+    // Another hat takes the place of the first one.
+    expect(gear.outfit.head).toBe("knockerCap")
+    expect(wearOwn(gear, "bellBonnet")).toBe(true)
+    expect(gear.outfit.head).toBe("bellBonnet")
+  })
+
+  it("can be taken off, and nobody wears what isn't there", () => {
+    const { gear } = createLegacy(1)
+    keep(gear, [item("knockerCap")], [0])
+    expect(wearOwn(gear, "knockerCap")).toBe(true)
+    expect(outfitOf(gear)).toEqual({})
+    expect(wearOwn(gear, "bellBonnet")).toBe(false)
+  })
+
+  it("can be more with more pegs, up to one for each place", () => {
+    const legacy = rich()
+    const { pegs } = legacy.gear
+    while (orderPeg(legacy.gear)) expect(craft(legacy, "peg")).toBe(true)
+    expect(legacy.gear.pegs).toBeGreaterThan(pegs)
+    expect(legacy.gear.pegs).toBe(MOST_PEGS)
+  })
+})
+
+describe("the workshop", () => {
+  it("makes what is missing of a set, once one of it was seen", () => {
+    const legacy = rich()
+    expect(orderFor(legacy.gear, "wrongKeys")).toBeNull()
+    expect(craft(legacy, "wrongKeys")).toBe(false)
+    legacy.gear.known = ["nightPorter"]
+    const { gold } = legacy
+    expect(craft(legacy, "wrongKeys")).toBe(true)
+    expect(legacy.gear.has.wrongKeys).toBe(0)
+    expect(legacy.gold).toBeLessThan(gold)
+  })
+
+  it("makes a piece finer three times, and dearer each time", () => {
+    const legacy = rich()
+    legacy.gear.has.wrongKeys = 0
+    const prices: number[] = []
+    for (;;) {
+      const order = orderFor(legacy.gear, "wrongKeys")
+      if (!order) break
+      prices.push(order.gold)
+      expect(craft(legacy, "wrongKeys")).toBe(true)
+    }
+    expect(prices).toHaveLength(3)
+    expect([...prices].sort((a, b) => a - b)).toEqual(prices)
+    expect(legacy.gear.has.wrongKeys).toBe(FINEST_MADE)
+  })
+
+  it("asks for what a piece is made of, and takes nothing if some is missing", () => {
+    const legacy = rich()
+    legacy.gear.has.wrongKeys = 0
+    const [first] = pieceOf("wrongKeys").made
+    legacy.gear.materials[first] = 0
+    const before = structuredClone(legacy)
+    expect(craft(legacy, "wrongKeys")).toBe(false)
+    expect(legacy).toEqual(before)
+    const order = orderFor(legacy.gear, "wrongKeys")
+    expect(Object.keys(order?.materials ?? {}).sort()).toEqual(
+      [...pieceOf("wrongKeys").made].sort(),
+    )
+  })
+
+  it("knows all that can be made now, and what is nearest", () => {
+    const legacy = rich()
+    legacy.gear.known = ["nightPorter"]
+    const names = craftable(legacy)
+    expect(names.length).toBeGreaterThan(1)
+    for (const name of names) {
+      if (name !== "peg") expect(setOf(name)).toBe("nightPorter")
+    }
+    const poor = createLegacy(1)
+    expect(craftable(poor)).toEqual([])
+    poor.gear.known = ["nightPorter"]
+    poor.gear.has.wrongKeys = 0
+    const goal = goalOfGear(poor)
+    expect(goal && pieceNames.includes(goal.what as PieceName)).toBe(true)
+    expect(goal?.short.length).toBeGreaterThan(0)
+  })
+
+  it("has a goal for a family that has nothing yet but one set in mind", () => {
+    const legacy = createLegacy(1)
+    legacy.gear.known = ["candleEnd"]
+    expect(goalOfGear(legacy)).not.toBeNull()
+  })
+})
+
+describe("the renown of a family", () => {
+  it("grows with what it has bought and the lords it has beaten", () => {
+    const legacy = createLegacy(1)
+    expect(renownOf(legacy)).toBe(0)
+    legacy.levels = { porridge: 3 }
+    const once = renownOf(legacy)
+    legacy.bosses = 2
+    expect(once).toBeGreaterThan(0)
+    expect(renownOf(legacy)).toBeGreaterThan(once)
+  })
+})

@@ -49,7 +49,7 @@ const isInRoom = ({ screens }: Room, column: number, row: number) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
-const placesIn = (room: Room): Place[] =>
+export const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
@@ -122,7 +122,7 @@ export const takeWeapon = (run: Run) => {
   const { x, y, weapon } = stand
   stand.weapon = run.weapon
   run.weapon = weapon
-  run.stats = statsOf(run.heir, run.levels, weapon)
+  run.stats = statsOf(run.heir, run.levels, weapon, run.gear.worn)
   hero.takeWait = 0
   hero.charge = 0
   hero.streak = 0

@@ -8,6 +8,9 @@ import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
+/** What a hit gives back at most to who has little left. */
+const WARMTH = 100
+
 /** The most that a piece of furniture gives away at once, before the hero's share. */
 const MOST_GIVEN = 40
 
@@ -169,6 +172,12 @@ export const watch = (run: Run) => {
       if (event.type === "find" && event.find === "spareTomorrow") {
         most = stats.health
       }
+      // It has at once what it puts on, and loses what it takes off.
+      if (event.type === "pieceWorn") {
+        most = stats.health
+        least = Math.min(least, 1)
+      }
+      if (event.type === "power" && event.what === "warm") most += WARMTH
     }
     if (hero.health > most) tell("health out of nothing")
     if (hero.health < Math.max(0, least)) tell("health lost without a hit")

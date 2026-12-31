@@ -1,3 +1,5 @@
+import { setNames } from "@/src/sim/gear"
+import { TIERS } from "@/src/sim/gear/tiers"
 import { enterRoom } from "@/src/sim/doors"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
@@ -10,6 +12,7 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
+import { someOf } from "@/test/sim/gear/dress"
 import { HANDS, type HandsName } from "./hands"
 import { type Trouble, watch } from "./watch"
 
@@ -72,6 +75,10 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   // Most have a weapon from the start, each with every hero in turn.
   const names = [null, ...(Object.keys(weapons) as WeaponName[])]
   const weapon = names[seed % names.length]
+  // And a set, with the fourth of it still to be found by some.
+  const sets = [null, ...setNames]
+  const set = sets[seed % sets.length]
+  const worn = set ? someOf(set, 3 + (seed % 2), seed % TIERS.length) : {}
   // The boss is far away, so some go straight to it.
   const isAtBoss = hands !== "expert" && seed % 4 === 0
 
@@ -86,8 +93,9 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
   }
   const start = () => {
     known = null
-    const stats = statsOf(heir, levels)
-    const run = startRun({ random, heir, levels, stats, color: 0 })
+    const stats = statsOf(heir, levels, null, worn)
+    const gear = { worn, renown: seed % 4 }
+    const run = startRun({ random, heir, levels, stats, color: 0, gear })
     if (hands !== "expert") furnish(run)
     const { rooms, boss } = run.castle
     const [{ door }] = rooms[boss].exits

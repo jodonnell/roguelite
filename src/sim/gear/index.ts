@@ -11,7 +11,7 @@ export type PieceName = {
 }[SetName]
 
 /** One piece, as it was found or made. */
-type Item = Readonly<{
+export type Item = Readonly<{
   piece: PieceName
   tier: number
   /** It comes from the family's wardrobe, and goes back there. */
@@ -44,8 +44,9 @@ export const setOf = (name: PieceName): SetName => entryOf(name).set
 export const countOf = (worn: Worn, set: SetName): number =>
   Object.values(worn).filter(({ piece }) => setOf(piece) === set).length
 
-/** From so many pieces on, a set does something. */
-const SOME = 2
+/** From so many pieces on, a set does something, and then something more. */
+export const SOME = 2
+export const WHOLE = 4
 
 /** Changes the stats by all that is worn, always in the same order. */
 export const wear = (stats: Stats, worn: Worn) => {

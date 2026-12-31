@@ -61,8 +61,8 @@ export type Sparks = Readonly<{
   /** A sliver that hangs where something fast has been. */
   streak: (at: PointData, way: number, long: number, color: string) => void
   glint: (at: PointData, size?: number, color?: string) => void
-  /** A coin that flies away to somewhere, and glints as it gets there. */
-  send: (at: PointData, to: PointData) => void
+  /** A coin, or a bit of glass, that flies away, and glints as it gets there. */
+  send: (at: PointData, to: PointData, color?: string) => void
   step: (grid: Grid) => void
   draw: (alpha: number) => void
   clear: () => void
@@ -442,9 +442,9 @@ export const createSparks = (font: string, light: Light): Sparks => {
       })
     },
     glint,
-    send(at, { x, y }) {
+    send(at, { x, y }, color = COIN) {
       add(under, "send", sheet.coin, at, {
-        color: COIN,
+        color,
         life: Math.round(chance(26, 34)),
         vx: chance(-3, 3),
         toX: x,

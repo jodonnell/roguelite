@@ -8,6 +8,7 @@ import {
 import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
+import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import { harmOf } from "./help"
 import { startMove } from "./hero"
@@ -68,8 +69,13 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
+  if (takesHit(run)) {
+    run.freeze = Math.max(run.freeze, WARD_FREEZE)
+    return true
+  }
   const isSteady = stats.steadiness > 0 && hero.move === "swing"
-  const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  const harm = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  const lost = sparedOf(run, harm)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   if (!isSteady) {

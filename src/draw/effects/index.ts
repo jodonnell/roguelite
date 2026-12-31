@@ -3,6 +3,7 @@ import type { Run } from "@/src/sim/state"
 import { falls } from "./falls"
 import { finds } from "./finds"
 import { foes } from "./foes"
+import { gear } from "./gear"
 import { hits } from "./hits"
 import { loot } from "./loot"
 import { moves } from "./moves"
@@ -17,6 +18,7 @@ const shows: Shows = {
   ...falls,
   ...finds,
   ...foes,
+  ...gear,
   ...hits,
   ...loot,
   ...moves,
