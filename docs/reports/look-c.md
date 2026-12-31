@@ -54,9 +54,13 @@ With five candlebacks and the tollcrab, which is more than any room has, against
 - Without a graphics card, drawing takes a seventh longer. On a real one that is **not measured**.
 - Painting all of it ahead, with the room: 5.1 s before, 7.4 s now, in small pieces while the game runs.
 
+The witch and the magpie take 0.5 s each to paint, where a hero took 0.1 s, and the crab takes 1.2 s. If all characters get this
+glass, it should be painted by a worker, as the rooms are. Until it is painted, a character is seen in plain colors, as before.
+
 ## Outside my job
 
 - `glass/paintPart.ts` and `glass/part.ts`: a shape can have `flow`, and a part can `run` light. Other glass is painted as before.
+- `glass/sketch.ts`: glows are left out of the plain picture that is seen until the glass is painted.
 - `glass/streaks.ts`: a streak can be bent glass instead of panes.
 - `heroes/figure.ts` and `foes/figure.ts`: `lights`, `pool`, `sways` and `sweeps`, all of which can be left out. Smoother bending is for all.
 - `weapons/weapon.ts`: a weapon that is found has neither the lantern's light nor the sweep of the one it replaces.
