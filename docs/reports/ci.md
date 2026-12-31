@@ -70,7 +70,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
-| 6 | 2d9a0665 | 8940 | 134 s; 211 s on a slow day | the run through the castle, what the browser tests paint, the search of rooms |
+| 6 | 6c0914dc | 9005 | 134 to 159 s; 211 s on a slow day | the run through the castle, what the browser tests paint and draw, the search of rooms |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -111,7 +111,7 @@ runs. Nothing was stuck: it was slow from end to end. On two cores, beside the o
 
 - Four workers painted all the while: more than half of what the page did. A third of that were menu pages, which the game paints
   ahead, and **most of these this test never opens** (options, wardrobe, keys, daily and so on). The others were mostly the rooms.
-- Everything else waited for frames, 243 of them, which took so long because the workers had the cores. Drawing itself was a tenth.
+- Everything else waited for frames, 243 of them, which took so long because the workers had the cores. Drawing itself was a tenth here, but not at GitHub: see below.
 
 What was done:
 
@@ -120,7 +120,7 @@ What was done:
 - **Two tests in place of one,** which run side by side, each on its own two cores of the first machine. Both on different machines
   was slower, as the second already has the limits. The pages after the run are waited for in fewer frames.
 - At GitHub they took 34 and 38 s. The halves took 42 and 67 s, then 54 and 59 s, and before 44 to 59 and 69 to 108 s.
-  On a day when all took half as long again, both took 48 s and their half 93 s. So their limit is 90 s again.
+  On a day when all took half as long again, both took 48 s and their half 93 s. Their limit is 120 s now.
 - `main` has a page now on which a winner chooses what the family keeps. The test of the boss does that too.
 
 **When a run goes through several castles** (claude/descent), `castle.spec.ts` stops at the first boss, and need not grow.
@@ -162,6 +162,35 @@ The old test was tried with two of them, passed with both, and so would have mis
 
 **Failed by chance:** nothing did. The browser tests were run five times, beside all unit tests on the same four cores: 85 of 85.
 "The room turns into glass" noticed failing painters only now and then, and waits for them now.
+
+**"The keys lead into the castle"** ran out of its 30 s once, though it paints nothing. It took 14 to 19 s at GitHub, and 27.7 s in one run
+even after the time of the game was made to go by faster. What each part takes is printed now, and told why:
+
+- To start the game took 1.3 s, as here. Each page and the fall took 3 to 8 s there, and half a second here. The game itself did next
+  to nothing in that time: **a frame took a quarter of a second to be filled in**, as there is no graphics card.
+- `paintNothing` leaves the page empty too now (`e2e/drawing.ts`). All code of the game still runs. The tests that use it never looked at
+  the picture, nor at errors.
+- The castle and the boss begin to draw where they begin to look. The pages before a run are drawn, with an eye on errors, in the limits.
+
+| At GitHub, in seconds | Before | Now | Limit |
+| --- | --- | --- | --- |
+| The keys lead into the castle | 27.7 | 3.6 | 30 |
+| A mouse does too | 13.3 | 4.2 | 30 |
+| The three of `controls` | 10, 15, 13 | 3, 2, 2 | 30 |
+| A long fight | 13.6 | 2.5 | 30 |
+| The castle | 52.7 to 56.0 | 30.0 | 120 |
+| The boss | 54.0 to 58.8 | 25.5 | 120 |
+| The limits | 35.9 | 21.8 | 240 |
+| The music leaves no gaps, which waits on purpose | 13.0 | 13.2 | 30 |
+| All of the first machine | 89 to 113 | 55 | |
+| All of the second | 66 | 36 | |
+
+"Before" are two runs of the same day, and machines there differ by half. No test needs more than half of its time now. Each waits up to
+20 s for one thing, as to start the game took more than the usual 5 on a busy computer.
+
+Broken on purpose, once each: a family that isn't saved, keys that aren't heard, a fall without a summary and options that aren't saved
+are all noticed without a picture. Of the table above, the seven that could have been touched by this were broken again, and are noticed
+by the same tests, as is an ending that can't be painted.
 
 ### Round 4
 
