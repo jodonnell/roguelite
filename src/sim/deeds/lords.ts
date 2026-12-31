@@ -10,6 +10,12 @@ export const lords = {
     reward: strength(2),
     inRun: (_, feats) => feats.lords.some(({ isUnhurt }) => isUnhurt),
   },
+  offTheRecord: {
+    name: "Off the Record",
+    how: "Beat the Stenotaph.",
+    reward: { type: "last", name: "Inkerman" },
+    inRun: (_, feats) => feats.lords.some(({ kind }) => kind === "stenotaph"),
+  },
   byAThread: {
     name: "By a Thread",
     how: `Win with ${THREAD} health or less.`,

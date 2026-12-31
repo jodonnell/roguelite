@@ -1,4 +1,5 @@
 import type { Box, Direction } from "@/src/sim/body"
+import type { Book } from "@/src/sim/record"
 import type { Run } from "@/src/sim/state"
 import type { FurnitureName } from "./index"
 
@@ -31,6 +32,8 @@ export type Piece = {
   steps: number
   /** How often it was struck since it began that. */
   hits: number
+  /** What the great record keeps of a fight. It is never changed in place. */
+  book?: Book
   /** For how many more steps it trembles from a blow at it, or right beside it. */
   trembles: number
 }
