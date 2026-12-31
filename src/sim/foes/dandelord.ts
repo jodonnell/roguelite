@@ -17,6 +17,9 @@ const ASIDE = 120
 const NOTICES = 900
 const PUFFS_FROM = 420
 const IDLE_STEPS = 44
+/** While the hero looks at it, it preens for so long before it does anything. */
+const PREEN_STEPS = 130
+const PREEN = "preen"
 const WINDUP_STEPS = 50
 const STRIKE_STEPS = 14
 /** Its hair grows again within this. */
@@ -35,6 +38,9 @@ const FLUFF_WEIGHT = 0.14
 const FLUFF_STEPS = 46
 /** What each does, as a part of a blow. */
 const FLUFF_DAMAGE = 0.55
+
+/** It can't bear not to be looked at. */
+const isAdmired = ({ x }: Foe, { hero }: Run) => (x - hero.x) * hero.facing > 0
 
 const middleOf = ({ y, height }: Foe) => y - height * 0.66
 
@@ -70,7 +76,8 @@ const puff = (foe: Foe, run: Run) => {
 
 /**
  * A dandelion that is vain about its hair. It floats up to the hero to be looked at,
- * and blows its seeds all around. Hit it first, and they all fly the way of the blow,
+ * and preens as long as somebody does. Turn your back on it, and it is offended: then
+ * it blows its seeds all around. Hit it first, and they all fly the way of the blow,
  * into whoever is behind it.
  */
 export const dandelord: FoeKind = {
@@ -88,7 +95,7 @@ export const dandelord: FoeKind = {
   isHarmless: ({ mood }) => mood === "rest",
   softness: ({ attack }) => (attack === "blown" ? 2 : 1),
   onHit(foe, run, direction) {
-    if (foe.attack !== "") return
+    if (foe.attack !== "" && foe.attack !== PREEN) return
     foe.attack = "blown"
     for (let i = 0; i < FLUFF; i += 1) {
       const way = (i / (FLUFF - 1) - 0.5) * FLUFF_FAN
@@ -122,9 +129,11 @@ export const dandelord: FoeKind = {
         turnToHero(foe, run)
         const aside = way.x > 0 ? -ASIDE : ASIDE
         flyBy(foe, way.x + aside, way.y + bob, DRIFT_SPEED, ACCELERATION)
-        if (foe.moodSteps > IDLE_STEPS && way.distance < PUFFS_FROM) {
+        if (way.distance >= PUFFS_FROM) break
+        const isVain = isAdmired(foe, run)
+        if (foe.moodSteps > (isVain ? PREEN_STEPS : IDLE_STEPS))
           setMood(foe, "windup")
-        }
+        else if (isVain) foe.attack = PREEN
         break
       }
       case "windup":

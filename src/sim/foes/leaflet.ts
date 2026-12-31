@@ -1,7 +1,83 @@
-import type { FoeKind } from "./foe"
+import { boxOf, overlaps } from "@/src/sim/body"
+import { stingFoe } from "@/src/sim/hurt"
+import { launch } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import { isRobbed } from "@/src/sim/trinkets/robbed"
+import type { Foe, FoeKind } from "./foe"
 import { leapAtHero } from "./leap"
 
-/** A few loose pages that skip about. What an omnibus leaves behind. */
+/** It burns for so long, and hardly waits any more. */
+const BURNS_FOR = 300
+/** Where it leaps off, the floor burns on. Behind it, so that it is seen itself. */
+const SCORCH = { look: "puddle", size: 40, damage: 9, lasts: 80 } as const
+/** The flames on the back of a beetle are so high. */
+const FLAMES = 24
+
+/** Whether something sets it on fire now: burning wax, a candle, or another page. */
+const isKindled = (foe: Foe, run: Run) => {
+  const box = boxOf(foe)
+  return (
+    run.shots.some(
+      (shot) =>
+        shot.look === "puddle" &&
+        !shot.isFriendly &&
+        overlaps(box, boxOf(shot)),
+    ) ||
+    run.rooms[run.at].foes.some((other) => {
+      const isTorch =
+        other.kind === "candleback" &&
+        (foe.mood === "strike" || other.mood === "strike") &&
+        !isRobbed(run, other)
+      if (other === foe || !(isTorch || other.alight > 0)) return false
+      const { top, ...rest } = boxOf(other)
+      return overlaps(box, { ...rest, top: isTorch ? top - FLAMES : top })
+    })
+  )
+}
+
+const tell = (foe: Foe, run: Run, what: string) =>
+  run.events.push({
+    type: "antic",
+    foe: "leaflet",
+    what,
+    x: foe.x,
+    y: foe.y - foe.height / 2,
+  })
+
+/** Has a page burn that has caught fire. Tells whether it is all gone. */
+const burn = (foe: Foe, run: Run): boolean => {
+  // The first page of all is too proud for that.
+  if (foe.alight === 0) {
+    if (foe.reign || !isKindled(foe, run)) return false
+    foe.alight = BURNS_FOR
+    tell(foe, run, "kindled")
+    return false
+  }
+  if (foe.mood === "idle" || foe.mood === "rest") foe.moodSteps += 1
+  foe.alight -= 1
+  if (foe.alight > 0) return false
+  tell(foe, run, "burnt")
+  if (stingFoe(run, foe, foe.health)) return true
+  // Its ward still keeps it.
+  foe.alight = 1
+  return false
+}
+
+const leap = leapAtHero({
+  noticesWithin: 900,
+  idleSteps: 24,
+  windupSteps: 26,
+  restSteps: 26,
+  up: 14.5,
+  across: 9,
+  flightSteps: 24,
+})
+
+/**
+ * A few loose pages that skip about. What an omnibus leaves behind. Fire sets
+ * them alight: then they hop wildly from one to the next and leave flames where they
+ * were, until they are ashes.
+ */
 export const leaflet: FoeKind = {
   name: "Leaflet",
   mark: "l",
@@ -12,14 +88,13 @@ export const leaflet: FoeKind = {
   touch: 7,
   gold: 3,
   // Loose pages come in heaps.
-  goesWith: ["leaflet", "biter", "fortywink"],
-  act: leapAtHero({
-    noticesWithin: 900,
-    idleSteps: 24,
-    windupSteps: 26,
-    restSteps: 26,
-    up: 14.5,
-    across: 9,
-    flightSteps: 24,
-  }),
+  goesWith: ["leaflet", "biter", "fortywink", "puddlewick"],
+  bestWith: ["puddlewick"],
+  act(foe, run) {
+    if (burn(foe, run)) return
+    const { mood } = foe
+    leap(foe, run)
+    if (foe.alight === 0 || mood !== "windup" || foe.mood !== "strike") return
+    launch(run, { ...SCORCH, gravity: 0, x: foe.x, y: foe.y, vx: 0, vy: 0 })
+  },
 }

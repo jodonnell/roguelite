@@ -115,4 +115,15 @@ describe("the rooms further from the start", () => {
       places.flatMap((place) => paidFor(kind, place) ?? [])
     expect(Math.min(...paid(far))).toBeGreaterThan(Math.max(...paid(near)))
   })
+
+  it("bring those together that are at their best as two", () => {
+    const pairsIn = ({ run, at }: Place) => {
+      const kinds = new Set(run.rooms[at].foes.map(({ kind }) => kind))
+      return [...kinds].some((kind) =>
+        kindOf(kind).bestWith?.some((name) => kinds.has(name)),
+      )
+    }
+    const count = far.filter(pairsIn).length
+    expect(count / far.length).toBeGreaterThan(0.6)
+  })
 })

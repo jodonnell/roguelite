@@ -22,7 +22,16 @@ export const trill = (
 
 /** A little bell: it swings to and fro, tick and tock, before it rings. */
 export const dingle: Partial<FoeVoice> = {
-  windup(synth) {
+  windup(synth, attack) {
+    if (attack === "drop") {
+      // It pulls itself up, note by note, and holds on.
+      ;[523, 587, 659, 784, 880].forEach((from, i) => {
+        const pull = { after: i * 0.11, length: 0.11, loud: 0.15 + i * 0.02 }
+        tone(synth, { type: "triangle", from, ...pull })
+        noise(synth, { from: 900 + i * 260, q: 7, ...pull, loud: 0.2 })
+      })
+      return
+    }
     ;[0, 0.19, 0.36, 0.51, 0.64, 0.75, 0.85].forEach((after, i) => {
       const from = i % 2 ? 784 : 1047
       const loud = 0.19 + i * 0.02
@@ -31,7 +40,10 @@ export const dingle: Partial<FoeVoice> = {
     })
   },
   /** Its strike is the ring itself, which has a sound of its own. */
-  strike() {},
+  strike(synth, attack) {
+    if (attack !== "drop") return
+    tone(synth, { from: 1320, to: 330, length: 0.28, loud: 0.24 })
+  },
   hit(synth) {
     const from = vary(1175, 0.04)
     tone(synth, { type: "triangle", from, length: 0.09, loud: 0.18 })

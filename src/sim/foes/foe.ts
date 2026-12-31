@@ -53,6 +53,10 @@ export type Foe = Body & {
   safeSteps: number
   /** Steps for which it is oiled, and hardly rests: see `oil.ts`. */
   oilSteps: number
+  /** Steps for which it still burns, if it does. Then nothing is left of it. */
+  alight: number
+  /** It has ink in its jaws, and strews that in its next lunge. */
+  isInked: boolean
   /** The next blow does nothing but break the ward. */
   isWarded: boolean
   /** The hero's gold that it has on it. */
@@ -143,6 +147,11 @@ export type FoeKind = Readonly<{
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
   goesWith?: readonly FoeName[]
+  /**
+   * Who does the most together with it. If none of them is there, one of them is the
+   * first to come along.
+   */
+  bestWith?: readonly FoeName[]
   /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
   fits?: (grid: Grid, x: number, y: number) => boolean
   /** What it falls apart into. The room isn't clear until these fall too. */
