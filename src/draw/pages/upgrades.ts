@@ -35,7 +35,6 @@ import {
   fitTo,
   GOLD,
   PALE,
-  ROSE,
   say,
   SEA,
 } from "./text"
@@ -427,7 +426,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     const price = say(String(cost), 0, 0, {
       ...bare,
       size: 46,
-      color: canPay ? "#ffe9a8" : ROSE,
+      color: canPay ? "#ffe9a8" : PALE,
     })
     price.anchor.set(0, 0.5)
     const coin = new Graphics()
@@ -438,13 +437,17 @@ export const createUpgradesPage = (hands: Hands): Page => {
     panel.addChild(coin, price)
     const owned = ownedBeside(legacy, choice)
     if (owned > 0) {
-      const more = Math.round(dearerBy(legacy, choice) * 100)
-      const text = `${more}% dearer for ${owned} that you own`
+      const more = dearerBy(legacy, choice)
+      // Nobody can picture 111 percent.
+      const text =
+        more < 1
+          ? `${Math.round(more * 100)}% dearer for ${owned} that you own`
+          : `${(1 + more).toFixed(1)} times the price, as you own ${owned}`
       panel.addChild(say(text, x, 744, { ...bare, size: 22, color: PALE }))
     }
     if (!canPay) {
       const text = `${cost - legacy.gold} more gold needed`
-      panel.addChild(say(text, x, 786, { ...bare, size: 26, color: ROSE }))
+      panel.addChild(say(text, x, 786, { ...bare, size: 26, color: PALE }))
     }
   }
 
