@@ -4,8 +4,8 @@ import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
-const LEAF = "#4ec04a"
-const LIME = "#a4e85a"
+const LEAF = "#6ada52"
+const LIME = "#c4f56a"
 const SNOW = "#ffffff"
 const SKY = "#cfeaff"
 const GOLD = "#ffd23a"
@@ -64,6 +64,7 @@ const leaf = (way: 1 | -1): Glass => [
     ],
     colors: [LEAF, LIME],
     cut: (_, y) => (y < 0 ? 0 : 1),
+    light: 1.25,
   },
 ]
 
@@ -103,6 +104,7 @@ export const dandelord: FoeGlass = {
           points: limb([0, 0, 3, 34, -5, 58, 6, 74], [9, 8, 7, 4]),
           colors: [LEAF, LIME],
           cut: (_, y) => Math.floor(y / 19),
+          light: 1.25,
         },
       ],
     },
@@ -139,7 +141,7 @@ export const dandelord: FoeGlass = {
       glass: [
         disc(1, 3, 26, 25, LIME, {
           cut: (_, y) => (y < -8 ? 0 : 1),
-          light: 1.1,
+          light: 1.45,
         }),
       ],
     },

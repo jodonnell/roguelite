@@ -9,7 +9,7 @@ import { disc, eyes, NIGHT } from "./pieces"
 const ORANGE = "#f58a35"
 const HONEY = "#ffb04a"
 const GUT = "#fff0c4"
-const BERRY = "#7a4fd0"
+const BERRY = "#a070ff"
 const SKY = "#8fd8ff"
 
 const EYES = {
@@ -75,7 +75,7 @@ export const battledore: FoeGlass = {
       glass: [
         {
           points: [-9, -62, 9, -62, 11, 4, -11, 4],
-          colors: [BERRY, "#9a70ea"],
+          colors: [BERRY, "#c49cff"],
           isSharp: true,
           cut: strips(0.95, 13),
         },
@@ -108,6 +108,7 @@ export const battledore: FoeGlass = {
         {
           points: ellipse(0, 0, 53, 59, 28),
           colors: [ORANGE, HONEY],
+          light: 1.25,
           outer: 6,
           cut: (x, y) =>
             Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 6),
@@ -117,7 +118,7 @@ export const battledore: FoeGlass = {
           colors: [GUT, "#ffe2a0", "#fff8e0"],
           outer: 4,
           inner: 2.4,
-          light: 1.05,
+          light: 1.4,
           cut: (x, y) =>
             Math.floor((x + 60) / 16) * 9 + Math.floor((y + 60) / 16),
         },
