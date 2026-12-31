@@ -11,17 +11,19 @@ import {
   thump,
 } from "../materials"
 import { pitchOf } from "../scale"
+import { lordVoices } from "./lords"
 import { moonbob } from "./moonbob"
 import { bar, bell, later, noise, softer, type Synth, tone } from "../synth"
 
 /** What a champion's own attack sounds like, if not like its common one. */
-type TrickVoice = Readonly<{
+export type TrickVoice = Readonly<{
   windup: (synth: Synth) => void
   strike?: (synth: Synth) => void
 }>
 
 /** Each is the foe's own voice, but grander, and with another beat to it. */
 export const trickVoices: Partial<Record<FoeName, TrickVoice>> = {
+  ...lordVoices,
   biter: {
     windup(synth) {
       // It counts: its covers clap three times, as it will.

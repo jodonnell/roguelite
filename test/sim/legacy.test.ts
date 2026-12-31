@@ -82,6 +82,14 @@ describe("what is handed down", () => {
     expect(legacy.panes).toEqual({ inTurn: 1 })
   })
 
+  it("is every line of the soup that was found", () => {
+    const legacy = createLegacy(1)
+    const run = ended("fallen")
+    run.recipe = ["hatTree"]
+    endRun(legacy, run)
+    expect(legacy.recipe).toEqual(["hatTree"])
+  })
+
   it("is a family that remembers each heir, in the order they went", () => {
     const legacy = createLegacy(1)
     const first = ended("fallen", 300)

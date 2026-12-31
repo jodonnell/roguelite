@@ -19,7 +19,7 @@ const atWall = (hero: HeroName, lore: Partial<Lore> = {}) => {
   })
   run.rooms[run.at].foes = []
   const { x, y } = thing(run, "knockingWall")
-  standAt(run, x - 60, y)
+  standAt(run, x, y)
   run.hero.facing = 1
   return run
 }
@@ -34,7 +34,7 @@ const strikeAs = (run: Run, groups: readonly number[], pause: number) => {
       play(run, { attack: true }, 3)
       playUntil(run, ({ hero }) => hero.move === "free" || isIn(run), {}, 90)
       if (isIn(run) || run.hidden.going) return
-      Object.assign(run.hero, { x: x - 60, y, vx: 0 })
+      Object.assign(run.hero, { x, y, vx: 0 })
     }
   })
   play(run, {}, 60)

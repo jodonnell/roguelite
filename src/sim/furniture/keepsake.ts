@@ -1,5 +1,5 @@
 import { gainPane } from "@/src/sim/secrets/gain"
-import { secretOf } from "@/src/sim/secrets/secret"
+import { isOddment, secretOf } from "@/src/sim/secrets/secret"
 import { type FurnitureKind, setState } from "./piece"
 
 /** It is seen to come out before it can be taken. */
@@ -21,6 +21,6 @@ export const keepsake: FurnitureKind = {
     if (away > TAKEN_WITHIN) return
     setState(piece, "taken")
     const laid = secretOf(run, piece)
-    if (laid) gainPane(run, laid.kind, piece)
+    if (laid && !isOddment(laid.kind)) gainPane(run, laid.kind, piece)
   },
 }

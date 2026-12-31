@@ -5,7 +5,7 @@ import { rooms as templates } from "@/src/sim/rooms"
 import { type RoomTemplate, wayOf } from "@/src/sim/rooms/template"
 import { planOf } from "@/src/sim/secrets/open"
 import { shuffled, spotsIn } from "@/src/sim/secrets/places"
-import { put } from "@/src/sim/secrets/secret"
+import { isOddment, put } from "@/src/sim/secrets/secret"
 import { mapOf, placeKey } from "@/src/sim/secrets/ways"
 import type { Run } from "@/src/sim/state"
 import type { Lore } from "./lore"
@@ -20,7 +20,11 @@ const MOST = 2
 const kindIn = ({ castle }: Run, room: number): RoomTemplate["kind"] =>
   templates[castle.rooms[room].template].kind
 
-/** The rooms where nobody lives, waits or keeps something else. */
+/** Whether there is a small secret in a room, which leaves space for something else. */
+const hasOddment = ({ secrets }: Run, at: number) =>
+  secrets.laid.some(({ kind, room }) => isOddment(kind) && room === at)
+
+/** The rooms where nobody lives, waits or keeps something great. */
 const hostsIn = (run: Run): number[] => {
   const { castle, secrets, folk, finds } = run
   const taken = new Set([
@@ -29,12 +33,14 @@ const hostsIn = (run: Run): number[] => {
     castle.lodger,
     finds.seller?.room,
     ...folk.guests.map(({ room }) => room),
-    ...secrets.laid.flatMap(({ room, sign, way, keptIn }) => [
-      room,
-      sign?.room,
-      way?.to,
-      keptIn,
-    ]),
+    ...secrets.laid
+      .filter(({ kind }) => !isOddment(kind))
+      .flatMap(({ room, sign, way, keptIn }) => [
+        room,
+        sign?.room,
+        way?.to,
+        keptIn,
+      ]),
   ])
   return castle.rooms.flatMap((_, room) => {
     const kind = kindIn(run, room)
@@ -163,11 +169,17 @@ export const placeHidden = (run: Run, isBySmallDoor = false) => {
   const isThere = run.castle.rooms.filter(
     (_, room) => kindIn(run, room) === "hidden",
   ).length
-  const isLaid = (kind: HiddenName) =>
-    shuffled(
+  const isLaid = (kind: HiddenName) => {
+    const hosts = shuffled(
       keeper,
       hostsIn(run).filter((room) => ways.every((way) => way.room !== room)),
-    ).some((host) => layIn(run, keeper, kind, host))
+    )
+    // Rather where there is nothing else to be found.
+    return [
+      ...hosts.filter((room) => !hasOddment(run, room)),
+      ...hosts.filter((room) => hasOddment(run, room)),
+    ].some((host) => layIn(run, keeper, kind, host))
+  }
   // A door has to lead somewhere.
   const needsHouse = isBySmallDoor || lore.small === "door"
   if (needsHouse && !isLaid("smallHouse")) {

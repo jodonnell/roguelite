@@ -54,6 +54,8 @@ const othersThan = (foe: Foe, run: Run) =>
   run.rooms[run.at].foes.filter(
     (other) =>
       other !== foe &&
+      // Two that wear one crown take turns by themselves.
+      !(other.reign && foe.reign) &&
       other.heldSteps === 0 &&
       !isFree(other) &&
       isInSight(other, run),

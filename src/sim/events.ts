@@ -10,7 +10,7 @@ import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
 import type { PropName } from "./props"
-import type { SecretName } from "./secrets/names"
+import type { OddmentName, SecretName } from "./secrets/names"
 import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { Sweep } from "./sweep"
@@ -19,6 +19,7 @@ import type { TrapAct } from "./traps/trap"
 import type { SpellName } from "./spells"
 import type { Deed } from "./spells/spell"
 import type { UpgradeName } from "./upgrades"
+import type { WeaponName } from "./weapons"
 
 /**
  * What happened in a step, for whoever shows it. Of the rules, only the finds and
@@ -132,7 +133,16 @@ export type GameEvent = Readonly<
       }
     /** A champion has fallen. A "foeFell" comes with it. */
     | { type: "crownFell"; kind: FoeName }
-    | { type: "heroHurt"; damage: number }
+    /** A champion lifts its crown to the hero. */
+    | { type: "hails"; kind: FoeName }
+    /** A champion does something beside its moods, by the word that it has for it. */
+    | { type: "feat"; kind: FoeName; what: string }
+    | {
+        type: "heroHurt"
+        damage: number
+        /** The number of the foe that has hit it, or that has thrown what did. */
+        foe?: number
+      }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
     /** A sleeper has opened one more eye, and so many are open now. */
@@ -149,6 +159,17 @@ export type GameEvent = Readonly<
     | { type: "antic"; foe: FoeName; what: string }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
+    /**
+     * What a found weapon does by a way of its own, in a word of that way. Its `force`
+     * is from 0 to 1.
+     */
+    | {
+        type: "craft"
+        weapon: WeaponName
+        what: string
+        force: number
+        reach: number
+      }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /**
@@ -161,6 +182,15 @@ export type GameEvent = Readonly<
         secret: SecretName | null
         /** Which of the two panes of its chapter it is, from 0. */
         pane: number
+      }
+    /**
+     * A small secret is answered. It has a new line of the recipe, or that is whole, and
+     * from then on each comes with a spoonful of soup.
+     */
+    | {
+        type: "oddment"
+        what: "opens" | "line" | "whole" | "spoon"
+        secret: OddmentName
       }
     /** What the one who came along from the quilt hills does. */
     | { type: "friend"; what: "inhales" | "yawns" }

@@ -30,18 +30,32 @@ const DAZED_BRAKING = 0.9
 
 export const kindOf = (name: FoeName): FoeKind => foes[name]
 
+const crowned = new Map<FoeName, FoeKind>()
+/** What a foe is like: as its kind, but a champion may be of its own. */
+export const natureOf = ({ kind, reign }: Foe): FoeKind => {
+  const traits = reign && champions[kind]?.traits
+  if (!traits) return kindOf(kind)
+  const known = crowned.get(kind) ?? { ...kindOf(kind), ...traits }
+  crowned.set(kind, known)
+  return known
+}
+
 /** All of it that a blow can meet: its body, and what it has beside it. */
 export const boxesOf = (foe: Foe): Box[] => {
-  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const parts = natureOf(foe).parts?.(foe) ?? []
   const soft = parts.filter(({ isHard }) => !isHard)
   return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
+/** Where nobody is. The body comes first, also if it does no harm. */
+const NOWHERE: Box = { left: -1e6, right: -1e6, top: -1e6, bottom: -1e6 }
+
 /** All of it that hurts now who touches it, if its touch does harm at all. */
 export const harmsOf = (foe: Foe): Box[] => {
-  const parts = kindOf(foe.kind).parts?.(foe) ?? []
+  const parts = natureOf(foe).parts?.(foe) ?? []
   const harmful = parts.filter(({ hurts }) => hurts)
-  return [boxOf(foe), ...harmful.map(({ box }) => box)]
+  const isSoft = kindOf(foe.kind).isBodyHarmless?.(foe)
+  return [isSoft ? NOWHERE : boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
 // Some foes need this file themselves, so they may not be there yet when it is read.
@@ -116,7 +130,13 @@ export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
     Object.assign(foe, { purse, isPicked, isCopy, isSore, rises })
     if (hasRisen) return weaken(foe)
     if (isCopy) foe.health = left.health
-    return reign ? crown(foe) : foe
+    if (!reign) return foe
+    const lord = crown(foe)
+    // It has seen this hero before, and has nothing more to say.
+    const { greeted, stolen, pact, hasCake } = reign
+    if (lord.reign)
+      Object.assign(lord.reign, { greeted, stolen, pact, hasCake })
+    return lord
   })
 
 /**
@@ -187,12 +207,20 @@ const HURRY: Partial<Record<Foe["mood"], number>> = { idle: 10, rest: 4 }
 const isRestless = ({ mood, bond, reign }: Foe, { step, rooms, at }: Run) =>
   !bond && !reign && step % 10 < (HURRY[mood] ?? 0) * rooms[at].boldness
 
+/** A champion comes to itself just as soon if it is hit meanwhile. */
+const wakeOn = (foe: Foe) => {
+  if (foe.mood !== "rest") return
+  foe.moodSteps += 1
+  foe.dazedSteps = Math.max(0, foe.dazedSteps - 1)
+}
+
 const stepFoe = (run: Run, foe: Foe) => {
   const { grid, doors } = run.rooms[run.at]
   if (lagsInFlour(foe)) return
   const isTurn = isTurnOfFoes(run, isFoeInFlour(run, foe) ? 2 : 1)
-  const kind = kindOf(foe.kind)
-  const isHeld = kind.flies || foe.isGrounded
+  // One with a crown lies on the floor as long as it sees stars.
+  const flies = natureOf(foe).flies && !(foe.reign && foe.dazedSteps > 0)
+  const isHeld = flies || foe.isGrounded
   if (foe.mood === "idle" && isHeld && isFarAway(foe, run)) {
     holdStill(foe)
     return
@@ -210,14 +238,15 @@ const stepFoe = (run: Run, foe: Foe) => {
   }
   if (foe.stunSteps > 0) {
     foe.stunSteps -= 1
+    if (foe.reign) wakeOn(foe)
     foe.vx *= STUN_BRAKING
-    if (kind.flies) foe.vy *= STUN_BRAKING
+    if (flies) foe.vy *= STUN_BRAKING
   } else if (isTurn && foe.dazedSteps > 0) {
     foe.dazedSteps -= 1
     foe.mood = "rest"
     foe.moodSteps += 1
     foe.vx *= DAZED_BRAKING
-    if (kind.flies) foe.vy *= DAZED_BRAKING
+    if (flies) foe.vy *= DAZED_BRAKING
   } else if (isTurn) {
     foe.moodSteps += 1
     stepOil(foe, run)
@@ -226,10 +255,10 @@ const stepFoe = (run: Run, foe: Foe) => {
     if (!foe.bond) actInTurn(foe, run, ifSeen(ifFooled(actOf(foe))))
     claimShots(run, [foe])
   }
-  if (!kind.flies) {
+  if (!flies) {
     foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
   }
-  const move = () => moveBody(foe, grid, kind.flies)
+  const move = () => moveBody(foe, grid, flies)
   foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
   keepInside(foe, grid, doors)
   slowInFlour(run, foe)

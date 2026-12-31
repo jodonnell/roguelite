@@ -202,5 +202,6 @@ export const takeWeapon = (run: Run) => {
   hero.charge = 0
   hero.streak = 0
   hero.soup = 0
+  hero.craft = null
   run.events.push({ type: "take", x, y })
 }

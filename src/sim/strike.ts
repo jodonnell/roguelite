@@ -1,4 +1,6 @@
+import { cutTapes } from "./champions/tapes"
 import { type Box, boxOf, type Direction } from "./body"
+import { cutWithCraft } from "./craft"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import {
@@ -41,7 +43,8 @@ const AIR_LIFT = 3
 /** Where the weapon hits now, if it does. */
 export const swingBox = (hero: Hero, usual: Stats): Box | null => {
   const stats = blowStats(hero, usual)
-  if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
+  if (stats.isThrown || stats.isLoose) return null
+  if (swingPhase(hero, stats) !== "active") return null
   if (hero.isHigh) {
     const middle = hero.y - hero.height / 2
     return {
@@ -155,6 +158,7 @@ export const strike = (run: Run) => {
     }
     serveSoup(run)
     attackOf(stats)?.strike?.(run)
+    cutWithCraft(run)
     if (isCharged(hero, stats)) {
       // Where the ball comes down.
       const x = hero.x + hero.facing * stats.reach * TOLL_AT
@@ -163,8 +167,9 @@ export const strike = (run: Run) => {
   }
   const { stretch } = run.finds
   const box = swingBox(hero, { ...stats, reach: stats.reach * stretch })
-  if (box) cutShots(run, box)
   if (!box) return
+  cutShots(run, box)
+  cutTapes(run, box)
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const isAround = stats.allRound || isCharged(hero, stats)
   const wayTo = isAround ? awayFrom(hero) : undefined

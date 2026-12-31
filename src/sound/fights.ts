@@ -1,4 +1,5 @@
 import type { FurnitureName } from "@/src/sim/furniture"
+import { readsOut } from "./foes/stenotaph"
 import { evened } from "./levels"
 import { tinkle } from "./glass"
 import { beats, boing, click, creak, flick, knock } from "./materials"
@@ -36,6 +37,7 @@ const WARNINGS: Partial<Record<FurnitureName, (synth: Synth) => void>> = {
       noise(later(synth, at), { from: 1500, q: 3, length: 0.1, loud: 0.07 })
     }
   },
+  greatRecord: readsOut,
   toyRam(synth) {
     // Hooves of wood scrape the floor, and a spring is let go in its catch.
     for (const at of [0, 0.2, 0.38, 0.52]) {

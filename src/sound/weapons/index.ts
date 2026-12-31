@@ -1,15 +1,23 @@
+import { chandelier } from "./chandelier"
 import { clapper } from "./clapper"
+import { dachshund } from "./dachshund"
+import { fiddle } from "./fiddle"
 import { ladle } from "./ladle"
+import { pancake } from "./pancake"
 import { pretzel } from "./pretzel"
 import { steeple } from "./steeple"
-import { weathercock } from "./weathercock"
 import type { WeaponVoice } from "./weapon"
+import { weathercock } from "./weathercock"
 import { woodpecker } from "./woodpecker"
 
 /** The weapons with a voice of their own, under the names that the rules give them. */
-const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
+export const weaponVoices: Readonly<Record<string, WeaponVoice>> = {
+  chandelier,
   clapper,
+  dachshund,
+  fiddle,
   ladle,
+  pancake,
   pretzel,
   steeple,
   weathercock,

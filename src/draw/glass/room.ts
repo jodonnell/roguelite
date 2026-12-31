@@ -99,6 +99,7 @@ const findWindowPlace = (
   picture: Picture,
   seed: number,
   isHidden: (column: number, row: number) => boolean,
+  isEven = false,
 ) => {
   let best = { x: 0, y: 0, scale: 0, worth: -Infinity }
   const tryPlace = (
@@ -131,10 +132,9 @@ const findWindowPlace = (
     const y = (floor + 1) * CELL - 44
     best = { x: middle * CELL, y, scale, worth }
   }
-  const middles = Array.from(
-    { length: (cells.columns - 6) * 2 + 1 },
-    (_, i) => 3 + i / 2,
-  )
+  const middles = isEven
+    ? [cells.columns / 2]
+    : Array.from({ length: (cells.columns - 6) * 2 + 1 }, (_, i) => 3 + i / 2)
   for (const middle of middles) {
     for (const opening of openingsIn(cells, Math.floor(middle))) {
       for (const size of SIZES) tryPlace(middle, opening, size)
@@ -395,8 +395,12 @@ export const cutRoom = ({
       ({ box: { left, right, top, bottom } }) =>
         px > left && px < right && py > top && py < bottom,
     )
-  const place = findWindowPlace(cells, picture, seed, (column, row) =>
-    isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL),
+  const place = findWindowPlace(
+    cells,
+    picture,
+    seed,
+    (column, row) => isAtGreat((column + 0.5) * CELL, (row + 0.5) * CELL),
+    character.isEven,
   )
   const half = {
     x: (picture.width * place.scale) / 2,

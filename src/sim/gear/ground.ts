@@ -80,6 +80,15 @@ const placeNear = (run: Run, x: number, y: number): Place | undefined => {
   return place ?? (floor === null ? undefined : { x, y: floor })
 }
 
+/** Puts something to wear near here, if there is anything left. Tells whether. */
+export const layPiece = (run: Run, room: number, at: Place): boolean => {
+  if (run.gear.isBare) return false
+  const { length } = run.gear.lying
+  const place = placeNear(run, at.x, at.y)
+  if (place) lay(run, room, 0, place)
+  return run.gear.lying.length > length
+}
+
 /** Leaves a piece where the last foe of a room fell, if there is one. */
 const leave = (run: Run) => {
   const { gear, events, at } = run

@@ -21,7 +21,7 @@
  *                                   other, and how long they take
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
- * With `bellChamber`, `organLoft`, `dryingLoft` or `weighHouse` after it, families only meet
+ * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss.
  * With the name of a hero after it, `heroes` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
@@ -152,7 +152,13 @@ const SETS = {
 }
 const isNamed = HEROES.some((hero) => process.argv.includes(hero))
 const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
-const BOSSES = ["bellChamber", "organLoft", "dryingLoft", "weighHouse"]
+const BOSSES = [
+  "bellChamber",
+  "organLoft",
+  "dryingLoft",
+  "weighHouse",
+  "recordHall",
+]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
 

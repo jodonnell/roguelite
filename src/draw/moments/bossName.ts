@@ -7,6 +7,7 @@ import { smooth } from "../between"
 import { foeGlasses } from "../foes/index"
 import { INK } from "../look"
 import { STAGE_WIDTH } from "../stage"
+import { turns } from "../turns"
 import { words } from "../words"
 import { isToBeNamed } from "./entrance"
 
@@ -109,7 +110,11 @@ export const createBossName = () => {
         ({ mood }) => mood === "windup" || mood === "strike",
       )
       if (hasBegun || run.ending) steps = Math.max(steps, ALL - GOES)
-      view.visible = steps > WAITS && steps < ALL && bosses.length > 0
+      view.visible =
+        steps > WAITS &&
+        steps < ALL &&
+        bosses.length > 0 &&
+        turns.ask("boss", "danger", name.text)
       if (!view.visible) return
       const come = smooth(Math.min(1, (steps - WAITS) / COMES))
       const go = Math.min(1, (ALL - steps) / GOES)

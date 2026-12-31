@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest"
 import { secrets } from "@/src/sim/secrets"
+import { oddments } from "@/src/sim/secrets/oddments"
 import { CELL } from "@/src/sim/grid"
 import { rooms } from "@/src/sim/rooms"
-import { SECRETS } from "@/src/sim/secrets/lay"
-import { SECRET_NAMES } from "@/src/sim/secrets/names"
+import {
+  FEWEST,
+  FIRST_COUNT,
+  FIRST_ONES,
+  LARGE,
+  MOST,
+  MOST_LARGE,
+} from "@/src/sim/secrets/lay"
+import { ODDMENT_NAMES, SECRET_NAMES } from "@/src/sim/secrets/names"
 import {
   countPanes,
   isWhole,
@@ -16,7 +24,7 @@ import { homeOf } from "@/src/sim/folk/ajar"
 import { hurtHero } from "@/src/sim/hurt"
 import { newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
-import { partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
+import { isOddment, partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
 import { askedOf } from "@/src/sim/stepFurniture"
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
@@ -24,20 +32,37 @@ const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
 const RUNS = Array.from({ length: 150 }, (_, i) => newRun({ seed: i + 1 }))
 
 describe("the secrets of a castle", () => {
-  it("are of other kinds, and in rooms of their own", () => {
+  it("are many, both large and small, and all of other kinds", () => {
+    for (const gone of [1, 30]) {
+      for (const seed of SEEDS) {
+        const { laid } = newRun({ seed, gone }).secrets
+        expect(laid.length).toBeGreaterThanOrEqual(FEWEST)
+        expect(laid.length).toBeLessThanOrEqual(MOST)
+        const kinds = laid.map(({ kind }) => kind)
+        expect(new Set(kinds).size).toBe(kinds.length)
+        const large = kinds.filter((kind) => LARGE.some((one) => one === kind))
+        expect(large.length).toBeLessThanOrEqual(MOST_LARGE)
+        expect(laid.some(({ kind }) => isOddment(kind))).toBe(true)
+        expect(laid.some(({ kind }) => !isOddment(kind))).toBe(true)
+      }
+    }
+  })
+
+  it("have rooms of their own while there are any", () => {
+    let shared = 0
     for (const seed of SEEDS) {
       const { castle, secrets: hidden } = newRun({ seed })
       const { laid } = hidden
-      expect(laid.length).toBeGreaterThanOrEqual(SECRETS - 1)
-      expect(new Set(laid.map(({ kind }) => kind)).size).toBe(laid.length)
       const rooms = laid.flatMap(({ room, sign, way }) => [
         room,
         ...(sign ? [sign.room] : []),
         ...(way ? [way.to] : []),
       ])
-      expect(new Set(rooms).size).toBe(rooms.length)
+      if (laid.length > FEWEST) expect(new Set(rooms).size).toBe(rooms.length)
+      else if (new Set(rooms).size < rooms.length) shared += 1
       expect(rooms).not.toContain(castle.boss)
     }
+    expect(shared).toBeLessThan(SEEDS.length / 2)
   })
 
   it("leave a lodger alone", () => {
@@ -52,7 +77,9 @@ describe("the secrets of a castle", () => {
     const kinds = new Set(
       RUNS.flatMap(({ secrets: { laid } }) => laid.map(({ kind }) => kind)),
     )
-    expect([...kinds].sort()).toEqual([...SECRET_NAMES].sort())
+    expect([...kinds].sort()).toEqual(
+      [...SECRET_NAMES, ...ODDMENT_NAMES].sort(),
+    )
   })
 
   it("are the same for the same seed, and leave the rest as it is", () => {
@@ -145,26 +172,40 @@ describe("the secrets of a castle", () => {
   it("never glint, as what does is no secret", () => {
     for (const name of SECRET_NAMES) {
       const { run, laid } = castleWith(name)
-      const { room: own, parts, keptIn, keepsake, sign } = laid
-      // Each room counts its things for itself.
-      const places = [
-        { room: own, ids: parts },
-        { room: keptIn, ids: [keepsake] },
-        ...(sign ? [{ room: sign.room, ids: [sign.piece] }] : []),
+      const all = [
+        ...laid.parts.map((id) => ({ room: laid.room, id })),
+        { room: laid.keptIn, id: laid.keepsake },
+        ...(laid.sign ? [{ room: laid.sign.room, id: laid.sign.piece }] : []),
       ]
-      for (const { room, ids } of places) {
-        const hidden = new Set(ids)
+      for (const { room, id } of all) {
         run.at = room
-        for (const piece of run.rooms[room].pieces) {
-          if (hidden.has(piece.id)) expect(askedOf(piece, run)).toEqual([])
-        }
+        const piece = pieceIn(run, room, id)
+        if (piece) expect(askedOf(piece, run)).toEqual([])
       }
     }
   })
 
-  it("aren't in the castle of the first heir, which teaches", () => {
-    expect(newRun({ gone: 0 }).secrets.laid).toEqual([])
-    expect(newRun({ gone: 1 }).secrets.laid.length).toBeGreaterThan(0)
+  it("are first those whose line of the recipe is still missing", () => {
+    const recipe = ODDMENT_NAMES.filter((name) => name !== "frontRow")
+    const has = SEEDS.filter((seed) =>
+      newRun({ seed, recipe }).secrets.laid.some(
+        ({ kind }) => kind === "frontRow",
+      ),
+    )
+    expect(has.length).toBeGreaterThan(SEEDS.length * 0.8)
+  })
+
+  it("are a few easy ones for the first heir, where nothing new is taught", () => {
+    for (const seed of SEEDS) {
+      const run = newRun({ seed, gone: 0 })
+      const { laid } = run.secrets
+      expect(laid).toHaveLength(FIRST_COUNT)
+      for (const { kind, room } of laid) {
+        expect(FIRST_ONES).toContain(kind)
+        expect(room).not.toBe(run.castle.start)
+        expect(room).not.toBe(run.castle.boss)
+      }
+    }
   })
 
   it("leave those who live in the castle alone", () => {
@@ -230,10 +271,13 @@ describe("the secrets of a castle", () => {
     }
   })
 
-  it.each(SECRET_NAMES)("say how one could know of %s", (name) => {
-    expect(secrets[name].sign.length).toBeGreaterThan(20)
-    expect(secrets[name].answer.length).toBeGreaterThan(20)
-  })
+  it.each([...Object.entries(secrets), ...Object.entries(oddments)])(
+    "say how one could know of %s",
+    (_, { sign, answer }) => {
+      expect(sign.length).toBeGreaterThan(20)
+      expect(answer.length).toBeGreaterThan(20)
+    },
+  )
 })
 
 describe("a pane of the great window", () => {

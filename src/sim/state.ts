@@ -20,6 +20,7 @@ import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
+import type { Recipe } from "./secrets/recipe"
 import type { Secrets } from "./secrets/secret"
 import type { Panes } from "./secrets/window"
 import type { Siege } from "./siege"
@@ -123,6 +124,8 @@ export type Run = {
   /** What is hidden in this castle, and the panes of the great window by now. */
   secrets: Secrets
   panes: Panes
+  /** The lines of the soup that the family has by now. */
+  recipe: Recipe
   /** The rooms in it that nobody knows of, and what the family knows by now. */
   hidden: Hidden
   /** Whom one can talk to in it, and what they know of the family. */

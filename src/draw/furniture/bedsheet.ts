@@ -12,6 +12,7 @@ import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse } from "../glass/shapes"
 import { INK } from "../look"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 
 const H = SHEET_HEIGHT
@@ -107,7 +108,7 @@ const pull = (g: Graphics, y: number) => {
   bend().stroke({ color: "#c99a55", width: 4 })
 }
 
-export const bedsheet: FurnitureLook = {
+export const bedsheet: FurnitureLook = withEyes({
   glasses: [sheet, ...holes, pegGlass, ghost],
   create(piece, run) {
     const cloth = createPart(sheet).view
@@ -174,4 +175,4 @@ export const bedsheet: FurnitureLook = {
       },
     }
   },
-}
+})

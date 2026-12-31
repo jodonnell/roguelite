@@ -14,6 +14,7 @@ import { colorRoom } from "./color"
 import type { DeedName } from "./deeds"
 import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { castFound, chargeSpell, stepConjured, watchSpells } from "./conjure"
+import { stepCraft } from "./craft"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -58,6 +59,7 @@ import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
 import { placeSecrets } from "./secrets/lay"
+import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
 import { stepSecrets } from "./secrets/stepSecrets"
 import type { Panes } from "./secrets/window"
@@ -98,6 +100,8 @@ type RunOptions = Readonly<{
   boons?: readonly DeedName[]
   /** What the family has of its great window. */
   panes?: Panes
+  /** And of the recipe for its soup. */
+  recipe?: Recipe
   /** What the folk know of the family. Without it, none of them is there. */
   known?: Known
   /** What the family knows of hidden rooms. Without it, there are none. */
@@ -127,6 +131,7 @@ export const startRun = ({
   deeds = [],
   boons = deeds,
   panes = {},
+  recipe = [],
   known,
   lore,
   isBySmallDoor,
@@ -215,7 +220,7 @@ export const startRun = ({
     castle,
     holds,
     candles: createCandles(candles, castle),
-    deeds: createDeeds(deeds, boons, castle.start, stats.health),
+    deeds: createDeeds(deeds, boons, castle.start),
     rooms: inside,
     at: castle.start,
     enteredBy: null,
@@ -238,6 +243,7 @@ export const startRun = ({
     finds: createFinds(castle.start),
     secrets: { ...NO_SECRETS, laid: [] },
     panes,
+    recipe,
     hidden: createHidden(lore),
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
@@ -328,6 +334,7 @@ export const stepRun = (run: Run, input: Input) => {
   const before = run.events.length
   strike(run)
   stepThrown(run)
+  stepCraft(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
   stepTraps(run)
