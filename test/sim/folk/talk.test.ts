@@ -150,6 +150,7 @@ it.each(names)("%s never says more than two lines at a time", (name) => {
     (typeof line === "string" ? line : line.text)
       .replace("#last", "Barnaby")
       .replace("#heir", "Barnaby")
+      .replace("#names", "Barnaby, Barnaby, Barnaby and Barnaby")
   const all = [
     ...tale.flatMap(({ lines }) => lines),
     ...Object.values(remembers),

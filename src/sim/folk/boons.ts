@@ -1,4 +1,5 @@
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 import type { Boon } from "./folk"
 
@@ -32,4 +33,11 @@ export const giveBoon = (run: Run, boon: Boon): number => {
 export const giveWards = ({ folk, hero }: Run, count: number) => {
   folk.wards += count
   hero.moths += count
+}
+
+/** Leaves every lord of the castle only this part of its health. */
+export const weakenLords = ({ rooms }: Run, part: number) => {
+  for (const foe of rooms.flatMap(({ foes }) => foes)) {
+    if (kindOf(foe.kind).isBoss) foe.health = Math.ceil(foe.health * part)
+  }
 }

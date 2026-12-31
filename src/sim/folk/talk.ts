@@ -3,7 +3,8 @@ import type { Run } from "@/src/sim/state"
 import type { Choice, Folk, Guest, Line, Saying } from "./folk"
 import { folkOf } from "./index"
 import { useKeepsake } from "./keepsakes"
-import { fillIn, greetingOf, isEnded, memoryOf } from "./memory"
+import { memoryOf } from "./memory"
+import { fillIn, greetingOf, isEnded } from "./tales"
 import { say } from "./say"
 
 /** A line doesn't take a press before it was seen for so long, nor does a choice. */
@@ -16,10 +17,9 @@ const SAFE_STEPS = 45
 const LEAVE: Choice = { id: "leave", word: "Walk on", does: "" }
 
 const show = (run: Run, guest: Guest, { lines, choices = [] }: Saying) => {
-  const memory = memoryOf(run, guest.name)
   run.folk.talk = {
     guest: run.folk.guests.indexOf(guest),
-    lines: lines.map((line) => fillIn(line, memory, run.heir)),
+    lines: lines.map((line) => fillIn(run, guest.name, line)),
     at: 0,
     choices: choices.length > 0 ? [LEAVE, ...choices] : [],
     chosen: 0,

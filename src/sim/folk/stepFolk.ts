@@ -5,7 +5,7 @@ import { keepBoons } from "./boons"
 import type { Guest } from "./folk"
 import { folkOf } from "./index"
 import { warmthOf } from "./keepsakes"
-import { endedOf } from "./memory"
+import { endedOf } from "./tales"
 import { say } from "./say"
 import { beginTalk } from "./talk"
 
@@ -22,7 +22,7 @@ const guestNear = (run: Run): Guest | undefined => {
   const isNear = ({ room, x, y }: Guest) =>
     room === at && hero.y === y && Math.abs(hero.x - x) < TALKS_WITHIN
   return folk.guests
-    .filter(isNear)
+    .filter((guest) => isNear(guest) && !folkOf(guest.name).isBusy?.(guest))
     .sort((a, b) => Math.abs(a.x - hero.x) - Math.abs(b.x - hero.x))[0]
 }
 

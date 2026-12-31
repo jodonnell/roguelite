@@ -1,5 +1,5 @@
 import type { Known } from "./folk/folk"
-import { handDown } from "./folk/memory"
+import { handDown } from "./folk/tales"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"

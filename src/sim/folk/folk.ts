@@ -9,7 +9,7 @@ type Mood = "plain" | "pleased" | "cross" | "sly" | "sad" | "gift"
 
 /**
  * Something said, in two lines at most. `#last` is the first name of whoever was here
- * before, and `#heir` that of whoever listens.
+ * before, and `#heir` that of whoever listens. Somebody can have `names` of its own.
  */
 export type Line = string | Readonly<{ text: string; mood: Mood }>
 
@@ -86,6 +86,10 @@ export type Folk = Readonly<{
   offers: (run: Run, guest: Guest) => Saying | null
   /** What comes of an answer. */
   answers: (run: Run, guest: Guest, id: string) => Saying
+  /** Names for its lines, by the words that stand for them. */
+  names?: (run: Run) => Readonly<Record<string, string>>
+  /** Whether it can't talk now, and leaves the key alone. */
+  isBusy?: (guest: Guest) => boolean
   /** What it does in each step, wherever the hero is. */
   step?: (run: Run, guest: Guest) => void
 }>

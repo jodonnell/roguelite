@@ -6,7 +6,7 @@ import { GUEST_MARK, readPicture } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import type { Company, Guest, Known, Spot } from "./folk"
 import { type FolkName, folk, folkOf } from "./index"
-import { endedOf } from "./memory"
+import { endedOf } from "./tales"
 
 /** One castle in so many has nobody in it to talk to. */
 const ALONE_ODDS = 5

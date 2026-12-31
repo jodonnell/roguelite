@@ -1,15 +1,7 @@
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
-import { giveBoon, giveWards } from "./boons"
+import { giveBoon, giveWards, weakenLords } from "./boons"
 import { type FolkName, folkOf } from "./index"
-import { endedOf } from "./memory"
-
-/** Leaves every lord of the castle only this part of its health. */
-const weakenLords = ({ rooms }: Run, part: number) => {
-  for (const foe of rooms.flatMap(({ foes }) => foes)) {
-    if (kindOf(foe.kind).isBoss) foe.health = Math.ceil(foe.health * part)
-  }
-}
+import { endedOf } from "./tales"
 
 /** Has a keepsake do what it does in this castle. Tells what that heals. */
 export const useKeepsake = (run: Run, name: FolkName): number => {
