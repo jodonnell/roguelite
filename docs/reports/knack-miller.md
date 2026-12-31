@@ -1,0 +1,96 @@
+# The miller's knack
+
+Flour that hangs in the air, and a stone that is hard to stop. `docs/shots/knack-miller/play.mp4` shows all of it.
+
+## How to play him, for the page of heirs
+
+1. Throw flour (V, also up, down or in a dash): foes in it are slow, and you see where they will strike.
+2. Hit the cloud, and it goes up in a boom that throws foes, and you too: ride it over the room.
+3. Hold the attack to keep the stone turning. It gets heavier, until you let go and it takes you along.
+
+His blurb is now: "Fills the air with flour and sets it off. His stone is hard to stop."
+
+## What there is
+
+- **Flour:** three handfuls. A cloud keeps some of his speed, hangs for seven seconds, and halves the pace of foes and their shots.
+  A foe in it that winds up has the way of its attack marked. In a dash, one handful lays a row of small clouds.
+- **Booms:** a swing, a plunge, the turning stone or burning wax lights a cloud, and a moment later it goes up. Clouds that touch
+  follow. It gets behind a shield, breaks barrels and shots, and does him no harm: it carries him, and gives him back his jumps
+  and dashes.
+- **The stone:** hold the attack after a blow. The stone hits all around, faster and harder with time, but he can hardly steer. Once it is
+  heavy no hit stops it, and landings hit the ground. Let go, and it flies out, hits hardest and drags him along. That is
+  the risk: only a boom gets him out of it.
+- **Feeding on fights:** blows, turning and fallen foes grind new flour, and each new room fills the sack.
+
+## What I chose
+
+- The turning is on the attack key, not on V, so that he can throw flour into his own stone while it turns.
+- Flour is grey and lilac, not white: the first clouds outshone the foes. Only a lit one is bright.
+- Booms do half of a blow. They are for moving things, and himself, and not for damage.
+
+## With a weapon that he has found
+
+Flour works the same with all six, and the pretzel lights it as it flies. He can turn whatever he holds: the picture is
+`found-weapons.png`. With the weathercock and the ladle he holds the attack, as with his stone. With the woodpecker, clapper, steeple and
+pretzel that means something else already, so he holds V on after a throw, and the attack key throws flour into it meanwhile.
+Booms and turning are as strong as he is by himself, whatever the weapon does. Something longer than the stone hits a little less hard. Flour
+is ground by how hard he hits, so the woodpecker doesn't fill the sack in a second.
+
+## Balance
+
+The bot of `test/bot/` can't use a knack, so I taught it a little flour and stone in a copy that isn't here. It is a clumsy miller, over
+28 runs each:
+
+| gold spent | won, plain | won, with the knack | at the boss, plain | with the knack |
+| ---------- | ---------- | ------------------- | ------------------ | -------------- |
+| 0          | 4%         | 4%                  | 82%                | 89%            |
+| 600        | 0%         | 14%                 | 100%               | 96%            |
+| 1800       | 36%        | 43%                 | 100%               | 100%           |
+
+These are few runs, so small differences mean little. Holding the stone without looking made him much worse: he never won.
+
+**He is strong before he has a knack.** In an earlier count of 14 runs each with 1800 gold, the bot won half of them with him and none with any
+other hero, all of them without knacks. I tried a blow of 17, but `own.test.ts` holds it at 20, as it was approved, so I put it
+back and took from the booms and the stone instead.
+
+## What is weak
+
+- Nobody has played it with their hands yet, only scripts and the bot. How the haul feels is a guess.
+- In a big chain of booms it is hard to see foes for a third of a second.
+- The marks of what comes suppose that he stays where he is, so they move along with him. What a foe does by chance is a guess too.
+- The gauge hangs a little loose below the health bar. Its place is shared by all heroes.
+- That V turns some weapons and the attack key turns others has to be learned, and nothing in the game says so yet.
+
+## For you to judge
+
+- Should his own blow go down from 20? The bot says that he is ahead of the others with it.
+- Is the stone fun to hold, or does it start too often when a key is held too long?
+- Is the boom jump too good for getting around? It gets him about five cells up.
+- Red is kept for danger itself, so the marks of what comes are pale pink. Are they still clear enough as a warning?
+
+## Sounds wanted
+
+All have the plain sound now, as "knack" events of "miller":
+
+| what     | when                              | how it should sound                                     |
+| -------- | --------------------------------- | ------------------------------------------------------- |
+| `throw`  | a handful leaves his hand         | a soft dry puff, like a clapped cushion                 |
+| `empty`  | V without flour                   | a slap on an empty sack                                 |
+| `ground` | a new handful is ready            | a short grind that ends on a small bright note          |
+| `kindle` | a cloud is lit                    | a spark, and a breath drawn in, rising until the boom   |
+| `boom`   | it goes up; `force` is its size   | a great soft whoomp, deep and round, with a glassy tail |
+| `round`  | the stone has gone round him once | a rumbling whoosh, lower and louder with `force`        |
+| `haul`   | he let go, and it drags him along | a rope pulled tight, then stone scraping over the floor |
+| `thump`  | he lands with a heavy stone       | a millstone dropped on wood                             |
+
+## Changed outside of my job
+
+- `stepFoes.ts`, `stepShots.ts`: flour slows what is in it. `foes/foe.ts`: a foe may have a `lag`.
+- `loot.ts`: a cake no longer starts inside a low ceiling. The soak test of `main` found that with a bellguard, once this was merged.
+- `hero.ts`, `strike.ts`, `hits.ts`: `refresh`, `awayFrom` and `hitProp` are exported. `hitIn` and `hurtFoe` are told what kind of blow it is,
+  as the knacks and the found weapons each had a version of them. The other knacks have to merge the same places.
+- `src/draw/hero.ts`, `view.ts`, `heroes/knacks/look.ts`: a knack may show something behind the foes (`far`).
+- New files: `src/sim/flour.ts`, `stone.ts`, `foresee.ts` and `src/draw/flour/`. `foresee(run, foe)` is of use for others too.
+- The branch stands on `claude/knack-bellguard`, for the frame that all knacks share. Merge that one first.
+- One commit has a wrong name: `bcbd749`, "Let loot fly out of the middle of a jar", is also a merge of `main`. An abort of that merge
+  had failed. All checks passed on it.

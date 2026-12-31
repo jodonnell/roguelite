@@ -25,10 +25,10 @@ export const drawHero = (name: HeroName): Container =>
 
 type HeroView = HeroFigure &
   Readonly<{
+    /** What of its knack is seen behind the foes. */
+    far: Container
     /** The gauge of its knack, where it belongs at the health bar. */
     gauge: Container
-    /** What its knack has laid out in the room, behind the foes. */
-    under: Container
   }>
 
 type Shown = Readonly<{
@@ -38,7 +38,7 @@ type Shown = Readonly<{
   knack: KnackView
 }>
 
-const GAUGE_PLACE = { x: 290, y: 126 }
+const GAUGE_PLACE = { x: 196, y: 104 }
 
 /** The hero of a run, with what it holds now. */
 const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
@@ -60,36 +60,39 @@ export const createHeroView = (): HeroView => {
   )
   const flying = createFlying()
   const view = new Container()
+  const far = new Container()
   const gauge = new Container(GAUGE_PLACE)
-  const under = new Container()
   const moth = new Graphics().ellipse(-8, 0, 9, 13).ellipse(8, 0, 9, 13)
   moth.fill("#f5ecd2").stroke({ color: INK, width: 3 })
   view.addChild(flying.view, moth)
   let shown: Shown | null = null
 
-  const createKnack = (run: Run): KnackView => {
+  /** Each run has a new one, so that nothing is left of the last. */
+  const showKnack = (run: Run): KnackView => {
+    if (shown?.run === run) return shown.knack
+    if (shown) {
+      const { behind, before, gauge: old, far: farOld } = shown.knack
+      for (const one of [behind, before, old, farOld]) {
+        one?.destroy({ children: true })
+      }
+    }
     const knack = knackLooks[run.heir.hero].create()
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
+    if (knack.far) far.addChild(knack.far)
     gauge.addChild(knack.gauge)
-    if (knack.under) under.addChild(knack.under)
     return knack
   }
 
-  /** Each run and each weapon has a new one, so nothing is left of the last. */
+  /** The figure is a new one for each weapon as well. */
   const show = (run: Run): Shown => {
     const { weapon } = run
     if (shown?.run === run && shown.weapon === weapon) return shown
-    const isSameRun = shown?.run === run
-    if (shown) {
-      const { knack, figure } = shown
-      figure.view.destroy({ children: true })
-      const old = [knack.behind, knack.before, knack.gauge]
-      for (const one of isSameRun ? [] : old) one.destroy({ children: true })
-      if (!isSameRun) knack.under?.destroy({ children: true })
-    }
-    const knack = shown && isSameRun ? shown.knack : createKnack(run)
-    const figure = createFigure(glassOf(run), isSameRun)
+    const isNew = shown?.run === run
+    shown?.figure.view.destroy({ children: true })
+    const knack = showKnack(run)
+    const figure = createFigure(glassOf(run), isNew)
+    // Between what of the knack is behind the hero, and what is before it.
     view.addChildAt(figure.view, view.getChildIndex(knack.before))
     shown = { run, weapon, figure, knack }
     return shown
@@ -97,8 +100,8 @@ export const createHeroView = (): HeroView => {
 
   return {
     view,
+    far,
     gauge,
-    under,
     step(run) {
       const { figure, knack } = show(run)
       figure.step(run)

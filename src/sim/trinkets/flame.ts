@@ -20,7 +20,7 @@ const burn = (run: Run, foe: Foe) => {
   // Fire gets in from behind, where nobody has a guard.
   if (kindOf(foe.kind).guards?.(foe, run, foe.facing)) return
   const { freeze } = run
-  hurtFoe(run, foe, BURN, foe.facing, "other")
+  hurtFoe(run, foe, BURN, foe.facing)
   if (foe.health <= 0) return
   run.freeze = freeze
   Object.assign(foe, { vx, vy, mood, moodSteps, stunSteps })

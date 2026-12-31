@@ -170,8 +170,7 @@ const createTail = () => {
 /** Three sockets at the health bar. The next to be thrown is in the gold one. */
 const SOCKET_WIDTH = 39
 const createGauge = () => {
-  // It is level with the gold.
-  const view = new Container({ y: -20 })
+  const view = new Container()
   const sockets = Array.from({ length: COLLAR_SIZE }, (_, i) => {
     const x = (i - 1) * SOCKET_WIDTH
     const ring = new Graphics()
@@ -644,7 +643,7 @@ const create = (): KnackView => {
   }
 
   return {
-    under: lying,
+    far: lying,
     behind,
     before,
     gauge: gauge.view,

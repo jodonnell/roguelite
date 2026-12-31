@@ -43,6 +43,8 @@ export type Foe = Body & {
   purse: number
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** In flour, a step takes it two: this far it has yet to go in the second. */
+  lag?: Readonly<{ x: number; y: number }> | null
   /** How many attacks it has begun, if it takes turns with another. */
   turns: number
   /** The last one that it did by itself. */

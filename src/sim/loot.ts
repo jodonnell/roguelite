@@ -20,6 +20,8 @@ const GRAVITY = 0.9
 /** What is left of its speed after it hits the floor. */
 const BOUNCINESS = 0.5
 const SLOWEST_BOUNCE = 3
+/** It carries loot three cells up, and a door in the floor is less deep. */
+const HOP_UP = Math.sqrt(2 * GRAVITY * 3 * CELL)
 /** Not before this: first it is seen to fly out. */
 const TAKEN_FROM_AGE = 22
 const TAKEN_WITHIN = 170
@@ -28,6 +30,7 @@ const TAKEN_SPEED = 20
 /** Gold comes in at most this many coins, which are worth more then. */
 const MOST_COINS = 14
 
+/** Has something fly out, with its middle at this place. */
 const spill = (
   run: Run,
   { look, value }: Pick<Loot, "look" | "value">,
@@ -36,7 +39,7 @@ const spill = (
 ) => {
   const size = look === "coin" ? COIN_SIZE : CAKE_SIZE
   run.rooms[run.at].loot.push({
-    ...createBody(x, y, size, size),
+    ...createBody(x, y + size / 2, size, size),
     vx: draw(run, 13) - 6,
     vy: -8 - draw(run, 8),
     look,
@@ -89,8 +92,16 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   run.events.push({ type: look, x, y, value })
 }
 
-/** Keeps loot from rolling out of an open door. */
+/**
+ * Keeps loot from rolling out of an open door. Out of one in the floor it hops
+ * back up, and through the platform over it.
+ */
 const keepInside = (loot: Loot, grid: Grid) => {
+  const bottom = grid.length * CELL
+  if (loot.y > bottom) {
+    loot.y = bottom
+    loot.vy = -HOP_UP
+  }
   const half = loot.width / 2
   const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
   if (x === loot.x) return

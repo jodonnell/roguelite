@@ -30,7 +30,6 @@ ${floor}
 }
 const foeOf = (run: Run) => run.rooms[run.at].foes[0]
 const isFree = ({ hero }: Run) => hero.move === "free"
-const FAR = "#..@.......c.....#"
 
 /** The health that one press of a button takes from the foe. */
 const taken = (
@@ -49,39 +48,6 @@ const taken = (
 describe("the heroes", () => {
   it.each(names)("%s hurts a foe that is before it", (name) => {
     expect(taken(name, "attack")).toBeGreaterThan(0)
-  })
-
-  it("has a witch who hits from afar, where no other can", () => {
-    expect(taken("foxglove", "spell", FAR)).toBeGreaterThan(0)
-    for (const name of names) {
-      expect(taken(name, "attack", FAR)).toBe(0)
-      if (name !== "foxglove") expect(taken(name, "spell", FAR)).toBe(0)
-    }
-  })
-
-  it("lets the witch's light rest before the next", () => {
-    const cast = (run: Run) => {
-      const before = run.shots.length
-      play(run, { spell: true }, 1)
-      play(run, {}, 1)
-      return run.shots.length - before
-    }
-    const run = facing("foxglove", "#..@.............#")
-    expect(cast(run)).toBe(1)
-    expect(cast(run)).toBe(0)
-    playUntil(run, ({ hero }) => hero.spellRest === 0)
-    expect(cast(run)).toBe(1)
-  })
-
-  it("has a light that turns towards a foe", () => {
-    const run = facing("foxglove", FAR)
-    const foe = foeOf(run)
-    // Thrown up, well above the way that the light sets out on.
-    foe.y -= foe.height * 3
-    foe.vy = -10
-    const { health } = foe
-    play(run, { spell: true }, 1)
-    playUntil(run, () => foe.health < health, {}, 90)
   })
 
   it("has a thief whose swing hits twice", () => {

@@ -1,11 +1,11 @@
-import { Container } from "pixi.js"
+import type { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { Glass } from "../../glass/paintPart"
 
 /** What is seen of a knack, for one run. */
 export type KnackView = Readonly<{
-  /** Behind all foes, for what lies about and must not hide a warning. */
-  under?: Container
+  /** In the room, behind the foes too, if it needs that. */
+  far?: Container
   /** In the room, behind the hero and before it. */
   behind: Container
   before: Container
@@ -26,15 +26,3 @@ export type KnackLook = Readonly<{
   pictures: readonly Glass[]
   create: () => KnackView
 }>
-
-/** For a knack that shows nothing. */
-export const NOTHING: KnackLook = {
-  pictures: [],
-  create: () => ({
-    behind: new Container(),
-    before: new Container(),
-    gauge: new Container(),
-    step() {},
-    draw() {},
-  }),
-}

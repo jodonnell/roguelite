@@ -69,12 +69,8 @@ const plunge = (run: Run) => {
   const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
-  if (
-    hitIn(run, under, () => stats.damage * stats.plunge * angerOf(run), {
-      kind: "plunge",
-    }) ||
-    isOnSpikes
-  ) {
+  const damageTo = () => stats.damage * stats.plunge * angerOf(run)
+  if (hitIn(run, under, damageTo, { kind: "plunge" }) || isOnSpikes) {
     bounce(hero, stats, events)
     for (const foe of run.rooms[run.at].foes) {
       if (hero.struck.includes(foe.id)) foe.bounces += 1
@@ -83,7 +79,7 @@ const plunge = (run: Run) => {
 }
 
 /** To both sides, whichever way the hero looks. */
-const awayFrom =
+export const awayFrom =
   ({ x }: Hero) =>
   (foe: Foe): Direction =>
     foe.x < x ? -1 : 1
@@ -148,7 +144,7 @@ export const strike = (run: Run) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
   }
-  if (!hitIn(run, box, damageTo, { wayTo, pushTo })) return
+  if (!hitIn(run, box, damageTo, { kind: "swing", wayTo, pushTo })) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

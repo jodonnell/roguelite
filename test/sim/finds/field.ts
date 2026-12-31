@@ -28,7 +28,9 @@ export const fieldWith = (
   finds: readonly FindName[],
   stats: Partial<Stats> = {},
 ): Run => {
-  const run = runIn(FIELD, { stats })
+  // The bellguard can't be hurt by a stunned foe, and those here are.
+  const heir = { name: "Wren", hero: "foxglove", quirk: "storyteller" } as const
+  const run = runIn(FIELD, { stats, heir })
   // Nobody comes by who is not asked for.
   run.finds.seller = null
   // Foes only stand there to be hit, unless a test says otherwise.

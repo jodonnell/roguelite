@@ -60,7 +60,7 @@ const BOUNCE_SAFE_STEPS = 12
 const HURT_STEPS = 16
 
 const DASH_STEPS = 12
-const DASH_SPEED = 23
+export const DASH_SPEED = 23
 /** From the start of a dash to the next one. */
 const DASH_REST_STEPS = 32
 
@@ -186,7 +186,7 @@ export const startMove = (hero: Hero, move: Move) => {
 }
 
 /** What it gets back by standing, or by bouncing. */
-const refresh = (hero: Hero, stats: Stats) => {
+export const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
 }

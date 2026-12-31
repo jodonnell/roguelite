@@ -3,8 +3,9 @@ import { boxOf } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
-import { scatterGold } from "@/src/sim/loot"
+import { scatterGold, spillCake } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { newRun, play, playUntil, runIn } from "./play"
 
@@ -157,6 +158,24 @@ describe("a room that the hero comes back to", () => {
     expect(roomOf(run).foes[0]).toMatchObject({ x, y, health, mood: "idle" })
   })
 
+  it("hops back up when it falls out of a door in the floor", () => {
+    const run = runIn(`
+################
+#..............#
+#..............#
+#..............#
+#..@...........#
+########--######
+########..######
+`)
+    const { grid } = roomOf(run)
+    scatterGold(run, 9, 9 * CELL, 6.5 * CELL)
+    playUntil(run, () => roomOf(run).loot.every((one) => one.isGrounded))
+    for (const { y } of roomOf(run).loot) {
+      expect(y).toBeLessThanOrEqual((grid.length - 2) * CELL)
+    }
+  })
+
   it("doesn't roll out of an open door, where nobody would find it", () => {
     const run = runIn(`
 ################
@@ -174,4 +193,21 @@ L......@.......#
       expect(boxOf(coin).left).toBeGreaterThanOrEqual(0)
     }
   })
+})
+
+it("comes out of the middle of a jar, and not into a low ceiling", () => {
+  const run = runIn(`
+################
+#..............#
+#..............#
+#.@....#########
+#......#..o....#
+################
+`)
+  const room = roomOf(run)
+  const [jar] = room.props
+  spillCake(run, jar.x, jar.y - PROPS[jar.kind].height / 2)
+  const [cake] = room.loot
+  expect(boxOf(cake).top).toBeGreaterThan(jar.y - CELL)
+  expect(boxOf(cake).bottom).toBeLessThan(jar.y)
 })

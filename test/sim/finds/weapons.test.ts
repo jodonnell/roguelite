@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
@@ -36,7 +37,7 @@ describe("finds next to weapons", () => {
 
   it("has finds hit no harder or softer for the weapon in the hand", () => {
     const losses = (["clapper", "woodpecker", null] as const).map((weapon) => {
-      const run = fieldWith(["sockThunder"])
+      const run = fieldWith(["sockThunder"], heroes.foxglove.stats)
       const { x, y } = run.hero
       if (weapon) {
         run.rooms[run.at].stands.push({ weapon, x, y })

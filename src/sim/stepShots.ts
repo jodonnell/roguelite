@@ -1,5 +1,6 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
+import { FLOUR_PACE, isShotInFlour } from "./flour"
 import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
@@ -25,7 +26,7 @@ const UNCUT: readonly ShotLook[] = [
   "wave",
 ]
 
-const burst = (run: Run, shot: Shot) => {
+export const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
   const { x, look } = shot
   const y = shot.y - shot.height / 2
@@ -88,7 +89,7 @@ const splash = (run: Run, shot: Shot, hit: Foe) => {
     const away = Math.hypot(foe.x - x, foe.y - y)
     if (foe === hit || away > around) continue
     const direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction, "shot")
+    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction, { kind: "shot" })
   }
 }
 
@@ -99,7 +100,7 @@ const hitFoe = (run: Run, shot: Shot): boolean => {
     boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
   )
   if (!foe) return false
-  hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, "shot")
+  hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1, { kind: "shot" })
   splash(run, shot, foe)
   return true
 }
@@ -113,10 +114,11 @@ export const stepShots = (run: Run) => {
     shot.age += 1
     if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly && shot.look !== "wave") seekFoe(run, shot)
-    shot.vx += shot.drift ?? 0
-    shot.vy += shot.gravity
-    shot.x += shot.vx
-    shot.y += shot.vy
+    const pace = !shot.isFriendly && isShotInFlour(run, shot) ? FLOUR_PACE : 1
+    shot.vx += (shot.drift ?? 0) * pace
+    shot.vy += shot.gravity * pace
+    shot.x += shot.vx * pace
+    shot.y += shot.vy * pace
     const wasFriendly = shot.isFriendly
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     // A knack may have turned it back, or put it out already.
