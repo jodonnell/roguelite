@@ -70,6 +70,14 @@ const keepInside = (foe: Foe, grid: Grid) => {
   }
 }
 
+/** Lets a foe act. If something fools it, it goes for that, and not for the hero. */
+const act = (foe: Foe, run: Run) => {
+  const { hero, lure } = run
+  if (lure) run.hero = { ...hero, ...lure }
+  kindOf(foe.kind).act(foe, run)
+  run.hero = hero
+}
+
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
   for (const foe of here) {
@@ -81,7 +89,7 @@ export const stepFoes = (run: Run) => {
       if (kind.flies) foe.vy *= STUN_BRAKING
     } else {
       foe.moodSteps += 1
-      kind.act(foe, run)
+      act(foe, run)
     }
     if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + GRAVITY)
     foe.hitWall = moveBody(foe, grid, kind.flies).hitWall

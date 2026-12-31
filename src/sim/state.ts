@@ -46,6 +46,8 @@ export type Run = {
   at: number
   enteredBy: Side | null
   hero: Hero
+  /** Where foes take the hero to be, if something fools them. */
+  lure: Readonly<{ x: number; y: number }> | null
   shots: Shot[]
   /** The gold it has picked up. */
   gold: number

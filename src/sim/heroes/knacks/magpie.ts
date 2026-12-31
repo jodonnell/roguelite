@@ -322,6 +322,8 @@ export const magpie: Knack<MagpieKnack> = {
       if (foe.mood === "windup") setMood(foe, "idle")
     }
     stepThings(run, state)
+    const decoy = state.lying.find(({ trinket }) => trinket === "ink")
+    run.lure = decoy ? { x: decoy.x, y: decoy.y } : null
     if (run.hero.move !== "hurt") catchThrown(state, run)
   },
   strike(state, _, blow) {
@@ -334,9 +336,10 @@ export const magpie: Knack<MagpieKnack> = {
     const { x, y, height } = run.hero
     tellOf(run, "lost", 0.3, { x, y: y - height / 2 })
   },
-  enteredRoom(state) {
+  enteredRoom(state, run) {
     state.robbed = {}
     state.thrown = []
     state.lying = []
+    run.lure = null
   },
 }

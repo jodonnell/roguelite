@@ -3,6 +3,7 @@ import type { FoeKind } from "@/src/sim/foes/foe"
 import { brass } from "./brass"
 import { flame } from "./flame"
 import { bell } from "./bell"
+import { ink } from "./ink"
 import type { Trinket } from "./trinket"
 
 /** All that can be stolen. */
@@ -10,7 +11,7 @@ export const trinkets = {
   bell,
   brass,
   flame,
-  ink: brass,
+  ink,
   moon: brass,
   ribbon: brass,
   stamp: brass,

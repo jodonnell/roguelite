@@ -8,7 +8,7 @@ const RING_STUN = 75
 const STEADY_WEIGHT = 5
 
 /** Stops what a foe is about to do. What is heavy is only thrown out of it. */
-const startle = (foe: Foe, steps: number) => {
+export const startle = (foe: Foe, steps: number) => {
   if (kindOf(foe.kind).weight < STEADY_WEIGHT) {
     foe.stunSteps = Math.max(foe.stunSteps, steps)
     setMood(foe, "idle")
