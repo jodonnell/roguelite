@@ -4,6 +4,7 @@ import { heavyHeels } from "./heavyHeels"
 import { honeyThimble } from "./honeyThimble"
 import { nimbleWrists } from "./nimbleWrists"
 import { porridge } from "./porridge"
+import { sourdoughSpine } from "./sourdoughSpine"
 import { spareEgg } from "./spareEgg"
 import { swallowRibbon } from "./swallowRibbon"
 import type { Upgrade } from "./upgrade"
@@ -17,6 +18,7 @@ export const upgrades = {
   honeyThimble,
   nimbleWrists,
   porridge,
+  sourdoughSpine,
   spareEgg,
   swallowRibbon,
   whetstone,

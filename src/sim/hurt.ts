@@ -54,14 +54,18 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  hero.health = Math.max(0, hero.health - damage)
+  const isSteady = stats.steadiness > 0 && hero.move === "swing"
+  const lost = isSteady ? Math.ceil(damage * (1 - stats.steadiness)) : damage
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
-  hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
-  hero.vy = -THROW_UP / stats.weight
-  hero.isJumping = false
-  startMove(hero, "hurt")
+  if (!isSteady) {
+    hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
+    hero.vy = -THROW_UP / stats.weight
+    hero.isJumping = false
+    startMove(hero, "hurt")
+  }
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
+  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE

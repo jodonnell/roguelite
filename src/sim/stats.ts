@@ -47,6 +47,8 @@ export type Stats = {
   eggs: number
   /** The part of its health that it hatches with. */
   eggHealth: number
+  /** The part that hits lose while it swings, and then they don't stop it either. */
+  steadiness: number
 }
 
 /**
@@ -73,4 +75,5 @@ export const PLAIN_STATS = {
   moths: 0,
   eggs: 0,
   eggHealth: 0,
+  steadiness: 0,
 } satisfies Partial<Stats>

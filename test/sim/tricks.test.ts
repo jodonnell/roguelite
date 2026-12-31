@@ -4,7 +4,7 @@ import type { HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import type { UpgradeName } from "@/src/sim/upgrades"
-import { type play, runIn } from "./play"
+import { play, runIn } from "./play"
 
 /*
  * What the upgrades do that change how one fights, and not only numbers.
@@ -69,5 +69,29 @@ describe("the spare egg", () => {
       return run.hero.health
     }
     expect(healthAfter(2)).toBeGreaterThan(healthAfter(1))
+  })
+})
+
+describe("the miller's sourdough spine", () => {
+  const hitWhile = (level: number, keys: Parameters<typeof play>[1]) => {
+    const run = wearing("sourdoughSpine", { hero: "miller", level })
+    play(run, keys, 3)
+    const { health } = run.hero
+    expect(hurtHero(run, 40, 0)).toBe(true)
+    return { run, lost: health - run.hero.health }
+  }
+
+  it("lets no hit stop a swing, and makes it cost less", () => {
+    const { run, lost } = hitWhile(1, { attack: true })
+    expect(run.hero.move).toBe("swing")
+    expect(run.hero.vy).toBe(0)
+    expect(lost).toBeLessThan(40)
+    expect(hitWhile(2, { attack: true }).lost).toBeLessThan(lost)
+  })
+
+  it("does nothing while the stone is still", () => {
+    const { run, lost } = hitWhile(1, {})
+    expect(run.hero.move).toBe("hurt")
+    expect(lost).toBe(40)
   })
 })
