@@ -90,9 +90,21 @@ export type Foe = Body & {
   heft?: Heft
   /** What the Stenotaph is up to. It is never changed in place. */
   clerk?: Clerk
+  /** What the hunter is up to. It is never changed in place. */
+  hunt?: Hunt
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
+
+/** What the hunter is after, as `hunter/` has made up its mind. */
+export type Hunt = Readonly<{
+  /** It is after the hero, or on its way to this place, to be off. */
+  to: Readonly<{ x: number; y: number }> | null
+  /** Whether it may take its own shape now. */
+  mayTurn: boolean
+  /** How strongly the gold draws it, from 0 to 1. */
+  hunger: number
+}>
 
 /** Something beside its body that belongs to it, such as a claw. */
 export type Part = Readonly<{

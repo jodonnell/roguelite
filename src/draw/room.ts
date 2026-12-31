@@ -23,6 +23,7 @@ import { createHush } from "./glass/hush"
 import { type Job, nameOf } from "./glass/jobs"
 import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
 import { createLights } from "./glass/lights"
+import { createDread } from "./hunter/dread"
 import { createBossLight } from "./glass/bossLight"
 import { castleLight, NIGHTFALL } from "./glass/nightfall"
 import {
@@ -305,6 +306,9 @@ export const createRoomView = (): RoomView => {
   const store = createStore(painters)
   const quality = createQuality(openStorage())
   const lights = createLights()
+  const dreadOf = createDread()
+  /** How much light the hunter leaves to the room. */
+  let dread = 1
   const arrival = createArrival()
   const burst = createBurst()
   const bossLight = createBossLight()
@@ -851,6 +855,7 @@ export const createRoomView = (): RoomView => {
       show(run, shown)
       scene.step()
       hush.step(run)
+      dread = dreadOf(run)
       lights.step(run)
       arrival.step(run)
       if (run.freeze === 0) weather.step()
@@ -879,19 +884,21 @@ export const createRoomView = (): RoomView => {
       const won = Math.min(1, (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL))
       scene.setMood(
         time / 60,
-        shown.level * breath,
+        shown.level * breath * (0.45 + 0.55 * dread),
         shown.part,
-        burst.gain() * breath,
+        burst.gain() * breath * dread,
         (OUTSIDE.fight + (OUTSIDE.won - OUTSIDE.fight) * won) *
           castleLight(run),
       )
       scene.setSun(frame.sun.x + burst.aside(), frame.sun.y)
       hangings.view.alpha = Math.min(shown.part, arrival.part())
-      hangings.step(run, castleLight(run))
+      hangings.step(run, castleLight(run) * dread)
       const { x, y } = arrival.door()
       scene.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
       const lamps = hangings.lights()
-      scene.setLights(lights.all(run, lamps, frame.lanterns, time, furniture))
+      scene.setLights(
+        lights.all(run, lamps, frame.lanterns, time, furniture, dread),
+      )
       const shut = gates.map(({ left, right, top, bottom }) => ({
         x: (left + right) / 2,
         y: bottom,

@@ -70,6 +70,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
   tapewyrm: ["", "reel"],
   tollcrab: Object.keys(TOLLCRAB_ATTACKS),
   treble: ["timber", "scale", "chord", "skylark", "dive", "yodel"],
+  vespergilt: ["dons", "rush", "purse", "drop"],
 }
 /** The halls of the lords, each of which has a door that is heard. */
 const LORDS_HALLS = parts.map(({ boss }) => boss)

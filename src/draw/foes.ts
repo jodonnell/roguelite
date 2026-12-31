@@ -1,6 +1,8 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isHunter } from "@/src/sim/hunter/hunter"
+import { nearingOf } from "@/src/sim/hunter/nearing"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -197,6 +199,14 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     return added
   }
 
+  /** It may come in by any door, and is to be all there as it does. */
+  const prepareHunter = (run: Run) => {
+    if (!run.hunter || !nearingOf(run)) return
+    const look = glassOf(run.hunter.foe)
+    // What is asked for last is painted first: the wings, as it comes as a bat.
+    preloadGlass(picturesOf(look).toReversed(), "next")
+    preloadHalos(glowingOf(look), "next")
+  }
   const prepare = (run: Run) => {
     // The nearest come last, and so are painted first.
     for (const room of roomsAround(run, 1).toReversed()) {
@@ -205,6 +215,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         preloadHalos(glowingOf(look), "next")
       }
     }
+    prepareHunter(run)
   }
 
   return {
@@ -221,13 +232,16 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const fall = run.events.find(
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
-        if (isHere && fall?.type === "foeFell") {
+        const isBeaten = isHunter(foe) && !!run.hunter?.isBeaten
+        if (isHere && (fall || isBeaten)) {
           all.addChild(foeView.view)
-          const { direction } = fall
+          const direction =
+            fall?.type === "foeFell" ? fall.direction : run.hero.facing
           const isEnd =
-            kindOf(foe.kind).isBoss &&
-            isWon(run.rooms[run.at]) &&
-            !isUnbroken(foe.kind)
+            isBeaten ||
+            (!!kindOf(foe.kind).isBoss &&
+              isWon(run.rooms[run.at]) &&
+              !isUnbroken(foe.kind))
           fallen.push({ foeView, direction, stands: isEnd ? BOSS_STANDS : 0 })
           if (isEnd) foeView.falter(0)
           else foeView.shatter(direction, isFlashing())
@@ -244,6 +258,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           }
         }
       }
+      if (run.events.some(({ type }) => type === "hunter")) prepareHunter(run)
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((one) => {
           const { foeView, direction } = one

@@ -1,0 +1,168 @@
+import { beats, breath, creak, flap, jingle, thump } from "../materials"
+import { bar, bell, noise, type Synth, tone, vary } from "../synth"
+import type { FoeVoice } from "./voice"
+
+/** A coin on a table, or between its fingers. */
+export const coin = (synth: Synth, loud: number, after = 0, pitch = 1480) => {
+  const high = vary(pitch, 0.02)
+  bar(synth, { pitch: high, after, length: 0.34, loud })
+  bar(synth, { pitch: high * 1.34, after, length: 0.2, loud: loud * 0.5 })
+}
+
+/** Wings as large as a cloak: slow, and one feels them more than one hears them. */
+export const wingbeat = (synth: Synth, loud: number, after = 0) => {
+  flap(synth, { pitch: 340, loud, after, length: 0.16 })
+  tone(synth, {
+    from: 92,
+    to: 54,
+    after,
+    attack: 0.02,
+    length: 0.17,
+    loud: loud * 0.75,
+  })
+}
+
+/** Low and hollow, as of an organ that somebody leans on. */
+export const drone = (
+  synth: Synth,
+  shape: Readonly<{
+    pitch: number
+    to?: number
+    loud: number
+    after?: number
+    attack: number
+    length: number
+  }>,
+) => {
+  const { pitch, to = pitch, ...rest } = shape
+  for (const [high, part] of [
+    [1, 1],
+    [1.19, 0.6],
+    [1.5, 0.5],
+  ]) {
+    tone(synth, {
+      type: "sawtooth",
+      from: pitch * high,
+      to: to * high,
+      cutoff: 620,
+      wobble: { rate: 5, depth: pitch / 60 },
+      ...rest,
+      loud: rest.loud * part,
+    })
+  }
+}
+
+const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
+  /** Out of the bat something much larger unfolds. */
+  dons(synth) {
+    drone(synth, { pitch: 73, to: 110, loud: 0.3, attack: 0.72, length: 0.16 })
+    for (const after of [0, 0.2, 0.38]) wingbeat(synth, 0.5, after)
+    breath(synth, {
+      from: 300,
+      to: 1300,
+      after: 0.42,
+      attack: 0.36,
+      length: 0.1,
+      loud: 0.4,
+    })
+    coin(synth, 0.16, 0.6, 1175)
+  },
+  /** It draws back, and the cloak with it, like a bow. */
+  rush(synth) {
+    creak(synth, { from: 130, to: 340, attack: 0.56, length: 0.1, loud: 0.55 })
+    breath(synth, { from: 500, to: 1900, attack: 0.6, length: 0.08, loud: 0.5 })
+    coin(synth, 0.13, 0.42, 1568)
+  },
+  /** All its coins ring as the lining opens, more and more of them. */
+  purse(synth) {
+    for (const [i, after] of beats(13, 0.84, 1.5).entries()) {
+      bar(synth, {
+        pitch: vary(1100 + i * 70, 0.05),
+        after,
+        length: 0.12,
+        loud: 0.1 + i * 0.008,
+      })
+    }
+    breath(synth, {
+      from: 1500,
+      to: 380,
+      attack: 0.8,
+      length: 0.12,
+      loud: 0.42,
+    })
+  },
+  /** Three beats up, and then it is quiet up there. */
+  drop(synth) {
+    for (const after of [0, 0.17, 0.32]) wingbeat(synth, 0.55, after)
+    const whistle = { after: 0.46, attack: 0.4, length: 0.16, loud: 0.16 }
+    tone(synth, { from: 587, to: 988, ...whistle })
+    drone(synth, {
+      pitch: 98,
+      loud: 0.12,
+      after: 0.46,
+      attack: 0.4,
+      length: 0.14,
+    })
+  },
+}
+
+const STRIKES: Readonly<Record<string, (synth: Synth) => void>> = {
+  rush(synth) {
+    noise(synth, {
+      from: 1700,
+      to: 340,
+      attack: 0.02,
+      length: 0.34,
+      loud: 0.6,
+      q: 0.9,
+    })
+    tone(synth, { from: 190, to: 70, length: 0.26, loud: 0.34 })
+  },
+  purse(synth) {
+    thump(synth, 74, 0.6, 0.2, 1)
+    jingle(synth, 5, 0.14, 0.03)
+  },
+  drop(synth) {
+    noise(synth, { from: 900, to: 240, attack: 0.03, length: 0.3, loud: 0.6 })
+    tone(synth, { from: 880, to: 130, length: 0.3, loud: 0.2 })
+  },
+}
+
+/** Wings, and one coin that it turns over and over between its fingers. */
+export const vespergilt: Partial<FoeVoice> = {
+  idle(synth, { beat, attack }) {
+    if (attack === "stands") coin(synth, 0.08, 0, 1245)
+    else {
+      wingbeat(synth, 0.4)
+      if (beat % 3 === 0) coin(synth, 0.09, 0.2)
+    }
+  },
+  windup: (synth, attack) => (WINDUPS[attack] ?? WINDUPS.rush)(synth),
+  strike: (synth, attack) => (STRIKES[attack] ?? STRIKES.rush)(synth),
+  rest(synth, { attack }) {
+    if (attack === "stung") {
+      // Somebody has struck it where the money is.
+      tone(synth, {
+        type: "triangle",
+        from: 740,
+        to: 300,
+        length: 0.4,
+        loud: 0.32,
+        wobble: { rate: 9, depth: 26 },
+      })
+      jingle(synth, 9, 0.12, 0.05)
+    } else if (attack === "sheds") {
+      for (const after of [0, 0.15, 0.27]) wingbeat(synth, 0.34, after)
+    } else {
+      breath(synth, { from: 900, to: 320, length: 0.5, loud: 0.28 })
+    }
+  },
+  hit(synth) {
+    noise(synth, { from: 520, length: 0.09, loud: 0.3 })
+    coin(synth, 0.12)
+  },
+  fell(synth) {
+    bell(synth, { pitch: 147, length: 2.4, loud: 0.3 })
+    jingle(synth, 22, 0.13, 0.06)
+  },
+}

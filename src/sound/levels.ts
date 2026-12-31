@@ -103,6 +103,10 @@ const LEVELS: Readonly<Record<string, number>> = {
   "treble dive": 0.81,
   "treble timber": 0.54,
   "treble yodel": 0.87,
+  "vespergilt dons": 0.7,
+  "vespergilt rush": 0.47,
+  "vespergilt purse": 0.62,
+  "vespergilt drop": 0.82,
 }
 
 /** As loud as the others of its kind. */

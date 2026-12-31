@@ -32,6 +32,7 @@ import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
+import { vespergilt } from "./vespergilt"
 import { pairStrikes, pairVoices, trickVoices } from "./tricks"
 import type { FoeVoice } from "./voice"
 import { evened } from "../levels"
@@ -67,6 +68,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   tapewyrm,
   tollcrab,
   treble,
+  vespergilt,
 }
 
 export const voiceOf = (foe: FoeName): FoeVoice => ({

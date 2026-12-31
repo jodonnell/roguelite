@@ -5,6 +5,7 @@ import { openStorage } from "@/src/session/storage"
 import { castsOf } from "@/src/sim/conjure"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes } from "@/src/sim/heroes"
+import { isHuntedHere } from "@/src/sim/hunter/hunter"
 import { spells } from "@/src/sim/spells"
 import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
@@ -84,6 +85,8 @@ export const createCoach = (): Coach => {
     if (finds.offer || folk.talk || run.ending) return []
     // The name of a champion is there.
     if (run.rooms[run.at].foes.some(({ reign }) => reign)) return []
+    // And so is that of the hunter, and then there is only one thing to do.
+    if (isHuntedHere(run)) return []
     if (isDown && hero.isGrounded) {
       return [{ what: "drop", deed: "drop", words: "Go down" }]
     }

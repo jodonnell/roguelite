@@ -3,6 +3,8 @@ import type { Game } from "@/src/session/game"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { hunterOf, isHunter } from "@/src/sim/hunter/hunter"
+import { createArrival } from "./hunter/arrival"
 import { createBar } from "./hud/bar"
 import { createDeedsNote } from "./hud/deeds"
 import { createCandleRow } from "./hud/candles"
@@ -90,7 +92,9 @@ const createDanger = () => {
 }
 
 const lordsOf = (run: Run) =>
-  run.rooms[run.at].foes.filter(({ kind }) => (foes[kind] as FoeKind).isBoss)
+  run.rooms[run.at].foes.filter(
+    (foe) => (foes[foe.kind] as FoeKind).isBoss || isHunter(foe),
+  )
 
 /** The bar of a boss, with its name over it, around `x`. */
 const createLordBar = (look: typeof BOSS, x: number) => {
@@ -166,6 +170,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   const deeds = createDeedsNote()
   const candles = createCandleRow()
+  const arrival = createArrival()
   /** What nobody needs in a fight. It comes back when the room is won. */
   const rest = new Container({
     children: [candles.view, pouch.view, worn.view],
@@ -262,6 +267,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         lordly,
         coaching,
         deeds.view,
+        arrival.view,
       ],
     }),
     step(run, seen) {
@@ -270,6 +276,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       deeds.step(run)
       pouch.step(run)
       worn.step(run)
+      arrival.step(run)
     },
     draw(game, seconds, seen) {
       const { screen } = game
@@ -292,7 +299,9 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       if (purse.draw(run, game.legacy, seconds)) quiet.showGold()
       const { all, purse: ofPurse } = quiet.step(run, seconds)
       rest.alpha = found.view.alpha = all
-      purse.view.alpha = ofPurse
+      // One has to see what comes for it, also in a fight.
+      purse.view.alpha = hunterOf(run)?.mood === "hunts" ? 1 : ofPurse
+      arrival.draw(run, game.legacy)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
@@ -311,6 +320,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
       const here = lordsOf(run)
       const way = here.length > 0 ? 2.5 : -2.5
+      // The last ones have gone from the screen, and with them their names.
+      if (lord.alpha === 0) lords = []
       if (here.length > lords.length) lords = here.map(({ kind }) => kind)
       lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
       lord.y = 24 * (1 - lord.alpha) ** 2
@@ -318,7 +329,10 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       const shown = lords.length > 1 ? pair : single
       for (const { view } of [...single, ...pair]) view.visible = false
       lords.slice(0, shown.length).forEach((kind, i) => {
-        const health = here.find((foe) => foe.kind === kind)?.health ?? 0
+        // The hunter keeps its wounds, and may only have left.
+        const gone = kind === "vespergilt" ? hunterOf(run)?.foe : undefined
+        const foe = here.find((one) => one.kind === kind) ?? gone
+        const health = foe?.health ?? 0
         shown[i].view.visible = true
         shown[i].draw(kind, health, seconds)
       })

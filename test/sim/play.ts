@@ -46,6 +46,8 @@ type Options = Readonly<{
   last?: number
   /** What there is to the castle: all, unless it is said how many have gone before. */
   holds?: readonly Attraction[]
+  /** Whether the hunter is about, who would come into anything else. */
+  isHunted?: boolean
   /** What the numbers in the picture stand for. */
   furniture?: RoomTemplate["furniture"]
   traps?: readonly TrapPlan[]
@@ -72,8 +74,9 @@ export const newRun = ({
   last = part,
   // Or half of what is tested would be missing in most castles.
   holds = gone === undefined ? ATTRACTIONS : undefined,
-}: Options = {}): Run =>
-  startRun({
+  isHunted = false,
+}: Options = {}): Run => {
+  const run = startRun({
     random: seedRandom(seed),
     heir,
     color,
@@ -92,6 +95,9 @@ export const newRun = ({
     holds,
     stats: { ...bellguard.stats, ...stats },
   })
+  if (!isHunted) run.hunter = null
+  return run
+}
 
 /** A run in a room of its own, drawn as a picture. The hero stands at `@`. */
 export const runIn = (picture: string, options?: Options): Run => {

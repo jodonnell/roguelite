@@ -55,6 +55,7 @@ import {
 import { createHidden } from "./hidden/hidden"
 import { placeHidden } from "./hidden/lay"
 import type { Lore } from "./hidden/lore"
+import { releaseHunter, stepHunter } from "./hunter/stepHunter"
 import { NO_HELP } from "./help"
 import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, type Hero, readInput, stepHero } from "./hero"
@@ -302,6 +303,7 @@ export const startRun = ({
     panes,
     recipe,
     hidden: createHidden(lore),
+    hunter: null,
     folk: createCompany(castle.start, known),
     gear: createGear(random, {
       ...gear,
@@ -336,6 +338,8 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  if (gone > 0 && almanac.has("custom", "hunter"))
+    releaseHunter(run, before?.hunter)
   beginTricks(run)
   return run
 }
@@ -436,6 +440,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepFriend(run)
   goThroughDoors(run)
   stepLordDoors(run)
+  stepHunter(run)
   stepWay(run)
   stepSiege(run)
   stepFolk(run)

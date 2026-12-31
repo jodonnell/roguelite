@@ -3,12 +3,14 @@ import { wayHomeIn } from "@/src/sim/homeward"
 import type { Legacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
+import { createPurseEye } from "@/src/draw/hunter/purseEye"
 import { drawCoin, PALE, say } from "@/src/draw/pages/text"
 import { turns } from "@/src/draw/turns"
 
 /*
  * The purse in the corner: what the hero carries, and beside a small house, what is
- * safe at home. Whoever hasn't seen gold get lost yet is told so with the first coins.
+ * safe at home. The eye of the hunter opens on the coin, as only what is carried draws
+ * it. Whoever hasn't seen gold get lost yet is told so with the first coins.
  */
 
 const LEAD = "#120e24"
@@ -31,6 +33,7 @@ const drawHouse = (g: Graphics) => {
 export const createPurseSign = () => {
   const coin = new Graphics()
   drawCoin(coin, 0, 0, 17)
+  const eye = createPurseEye()
   const gold = say("0", AMOUNT_AT, -1, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const house = new Graphics()
@@ -43,7 +46,7 @@ export const createPurseSign = () => {
   tells.anchor.set(0, 0.5)
   const record = createGoldRecord()
   const view = new Container({
-    children: [record.view, coin, gold, home, tells],
+    children: [record.view, home, coin, eye.view, gold, tells],
   })
   let shownIn: Run | null = null
   let jump = 0
@@ -65,6 +68,7 @@ export const createPurseSign = () => {
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
+      eye.draw(run, seconds)
       kept.text = String(legacy.gold)
       tells.x = AMOUNT_AT + kept.width + 24
 
