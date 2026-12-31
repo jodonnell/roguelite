@@ -74,7 +74,7 @@ describe("beside a weapon", () => {
 })
 
 /** A hero before a lectern. */
-const before = (name: "encore" | "downToTheWick" = "encore") => {
+const before = (name: "springCabbage" | "downToTheWick" = "springCabbage") => {
   const run = runIn(EMPTY)
   const { x, y } = run.hero
   run.rooms[run.at].lecterns = [{ held: freshSpell(name), x: x + 20, y }]
@@ -86,7 +86,7 @@ describe("a hero before one", () => {
     const run = before()
     const events = play(run, { up: true }, 1)
     expect(deedsOf(events)).toEqual(["taken"])
-    expect(run.spell?.name).toBe("encore")
+    expect(run.spell?.name).toBe("springCabbage")
     expect(deedsOf(play(run, { conjure: true }, 1))).toContain("cast")
   })
 
@@ -94,7 +94,7 @@ describe("a hero before one", () => {
     const run = before()
     run.spell = { name: "paperDart", effort: 3 }
     play(run, { up: true }, 1)
-    expect(run.spell?.name).toBe("encore")
+    expect(run.spell?.name).toBe("springCabbage")
     expect(run.pocket).toEqual({ name: "paperDart", effort: 3 })
     expect(run.rooms[run.at].lecterns[0].held).toBeNull()
   })
@@ -117,7 +117,7 @@ describe("a hero before one", () => {
     play(run, { up: true }, 1)
     play(run, {}, 1)
     expect(play(run, { up: true }, 1)).toEqual([])
-    expect(run.spell?.name).toBe("encore")
+    expect(run.spell?.name).toBe("springCabbage")
   })
 
   it("takes nothing by chance: not from afar, in the air or while it strikes", () => {
@@ -241,7 +241,7 @@ describe("a room that is won", () => {
     const room = run.rooms[run.at]
     // Right where the hoard would be otherwise.
     const lecterns = [-3, 3].map((cells) => ({
-      held: freshSpell("encore"),
+      held: freshSpell("springCabbage"),
       x: x + cells * CELL,
       y,
     }))

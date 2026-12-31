@@ -1,5 +1,4 @@
 import { downToTheWick } from "./downToTheWick"
-import { encore } from "./encore"
 import { paperDart } from "./paperDart"
 import { somebodysBathtub } from "./somebodysBathtub"
 import type { Spell } from "./spell"
@@ -12,7 +11,6 @@ import { wrongWayUp } from "./wrongWayUp"
 /** Every spell that can be found. */
 export const spells = {
   downToTheWick,
-  encore,
   paperDart,
   somebodysBathtub,
   springCabbage,
