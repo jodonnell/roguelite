@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import type { Run } from "@/src/sim/state"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -28,6 +29,13 @@ type View = Readonly<{
   draw: (game: Game, alpha: number) => void
 }>
 
+/** A part of what is seen of the room. Some only stand there. */
+type Layer = Readonly<{
+  view: Container
+  step?: (run: Run) => void
+  draw?: (run: Run, alpha: number) => void
+}>
+
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
@@ -50,22 +58,26 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
 
-  const world = new Container({
-    children: [
-      room.view,
-      leaves.view,
-      stands.view,
-      things.view,
-      trade.view,
-      effects.behind,
-      finds.back,
-      foes.view,
-      shots.view,
-      hero.view,
-      finds.front,
-      effects.front,
-    ],
-  })
+  /** From the back to the front. In this order they step, and are drawn. */
+  const layers: readonly Layer[] = [
+    room,
+    leaves,
+    stands,
+    things,
+    trade,
+    { view: effects.behind },
+    { view: finds.back, draw: finds.draw },
+    foes,
+    shots,
+    hero,
+    { view: finds.front },
+    {
+      view: effects.front,
+      step: effects.step,
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+  ]
+  const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({ children: [hud.view, story.view] })
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
@@ -81,11 +93,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [leaves, things, foes]) {
         view.tint = light * 0x10101
       }
-      room.step(now)
-      trade.step(now)
-      foes.step(now)
-      hero.step(now)
-      effects.step(now)
+      for (const { step } of layers) step?.(now)
       hud.step(now)
       story.step(now)
     },
@@ -101,15 +109,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const camera = room.camera(screen.run, alpha)
         world.position.set(camera.x + x, camera.y + y)
         world.scale.set(camera.scale)
-        leaves.draw(screen.run, alpha)
-        stands.draw(screen.run, alpha)
-        things.draw(screen.run, alpha)
-        trade.draw(screen.run, alpha)
-        finds.draw(screen.run, alpha)
-        foes.draw(screen.run, alpha)
-        shots.draw(screen.run, alpha)
-        hero.draw(screen.run, alpha)
-        effects.draw(alpha)
+        for (const { draw } of layers) draw?.(screen.run, alpha)
         hud.draw(game, seconds)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
