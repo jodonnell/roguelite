@@ -49,7 +49,8 @@ it. When a run is over, the bees circle over her.
   through the foe. The magpie's knack in `main` calls back what it threw in the same way, so hers had to go.
 - **Three bees guard, or none.** While any one could, bots came to the boss unhurt. Now the third bee she sends is a decision.
 - **Nobody is flung higher than she can follow**, or a foe could lie where a shut room never opens again.
-- **With the door he jumps as all do**, and only falls harder. With a heavier jump he didn't get through six rooms.
+- **With the door he jumps as all do.** With a heavier jump, or a harder fall, he didn't get through some rooms. Without it he
+  jumps higher, turns better in the air and dashes again sooner.
 - **The door comes back only by going through it.** Picking it up would have been a second rule for the same key.
 - The second hero had to be no animal. All others are where they hit. He is where he was, and that is what the door is for.
 - Both use the frame for knacks for all this, not `heroes/styles/`: their attacks and dashes hang together with the bees and the
@@ -124,9 +125,15 @@ Hurt, she gives a short "oh!", and the hive hums angrily. He grumbles "hrmpf" th
 - **Rules:** `stats.ts` has `bees`, `beeDamage` and `doorDamage`, and the whetstone raises both. `hurt.ts` can sting past a guard
   (`stingFoe`), and what happens when a foe falls is now a function of its own. A run has a copy of its stats, as the door
   changes them. `tales.ts` has lines about both.
+- **When they come:** the beekeeper opens with the fifth heir and the doorward with the sixth (`almanac.ts`), after the five.
 - **Drawing:** a hero can have a second look for some of the time (`other`), and one for when it has found a weapon (`armed`).
   Both are in `figure.ts`, `hero.ts` and `weapons/weapon.ts`.
 - **Tests:** the bots use both knacks (`test/bot/knacks.ts`), and the balance lists both heroes. The one for the jar with a loose
   lid gives its foe more health, as bees felled it from afar.
+- **A bug of the bots:** one that thinks ahead told real shots whom they had struck (`forecast.ts`). So a run played again wasn't
+  the same, and an eavesdropper's hoot never ended. Only the tests had it, not the game.
+- **From `claude/style-magpie`** I took the tests of the rooms and the hints as they are there, where they had just been joined
+  with the newest `main`.
+- **Gear** is worn in every look that a hero has, so also by the doorward without his door (`hero.ts`).
 - **Seen once:** a long soak had a hero and a biter in a wall, before I merged the traps and the newest `main`. The same castles
   pass since. I haven't found out what mended it.
