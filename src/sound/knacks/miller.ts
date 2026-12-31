@@ -57,6 +57,18 @@ export const miller: KnackSounds = {
       loud: 0.17,
     })
   },
+  /** A shove of wind, that takes the flour along. */
+  waft(synth) {
+    noise(synth, {
+      from: 300,
+      to: 900,
+      attack: 0.05,
+      length: 0.26,
+      loud: 0.4,
+      q: 0.7,
+    })
+    tone(synth, { from: 130, to: 185, attack: 0.03, length: 0.14, loud: 0.2 })
+  },
   /** A spark, and all the air in the room is drawn in, until the boom. */
   kindle(synth) {
     flick(synth, { pitch: 1700, loud: 0.5 })

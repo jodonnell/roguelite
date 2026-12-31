@@ -109,8 +109,15 @@ const createHeir = (heir: Heir, x: number, y: number, isKnown: boolean) => {
       isTale ? about : fitTo(about, WIDTH),
       gauges,
       line,
-      fitTo(say(odd.name, 0, 250, { ...bare, size: 32, color: SEA }), WIDTH),
-      say(odd.blurb, 0, odd.isDouble ? 302 : 298, {
+      fitTo(
+        say(odd.name, 0, odd.isDouble ? 245 : 250, {
+          ...bare,
+          size: 32,
+          color: SEA,
+        }),
+        WIDTH,
+      ),
+      say(odd.blurb, 0, odd.isDouble ? 308 : 298, {
         ...bare,
         size: odd.isDouble ? 21 : 25,
         color: "#d9d2ee",
