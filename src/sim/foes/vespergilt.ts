@@ -31,7 +31,7 @@ const OWN = { width: 92, height: 174 }
 const LOW = { width: 140, height: 96 }
 /** Its cloak and its ears can be hit too, but only it itself hurts. */
 const CLOAK = { width: 154, height: 266 }
-const STOOPED = { width: 190, height: 172 }
+const STOOPED = { width: 190, height: 178 }
 const SPREAD = { width: 256, height: 250 }
 const EARS = 22
 /** As it turns head up again, it is as wide as it is tall. */
@@ -483,7 +483,7 @@ export const vespergilt: FoeKind = {
   ...BAT,
   health: 1200,
   weight: 9,
-  touch: 36,
+  touch: 44,
   flies: true,
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
@@ -496,7 +496,13 @@ export const vespergilt: FoeKind = {
       (mood === "windup" || (mood === "rest" && moodSteps < TURNS_STEPS))
     // A blow into the open cloak is one into its lining.
     const isSpreading = attack === "purse" && mood === "windup"
-    const isWide = isChanging || isSpreading || turns
+    // In a go it may still be turning as it draws back for the next strike.
+    const goesOn =
+      foe.cracks > 0 &&
+      attack === "rush" &&
+      mood === "windup" &&
+      height !== LOW.height
+    const isWide = isChanging || isSpreading || turns || goesOn
     const isLow = height === LOW.height && mood !== "rest"
     const shape = isWide ? SPREAD : isLow ? STOOPED : CLOAK
     const parts = [{ box: around(foe, shape, EARS), hurts: false }]
