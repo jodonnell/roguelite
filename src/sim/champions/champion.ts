@@ -1,5 +1,7 @@
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { setMood, turnToHero } from "@/src/sim/foes/foe"
+import { isStoneAt } from "@/src/sim/grid"
+import { nextIdIn } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 
@@ -51,6 +53,8 @@ export type Champion = Readonly<{
    * that are in few rooms.
    */
   chances?: number
+  /** There are two of them, and the crown is won with the second. */
+  isTwo?: boolean
   /** What it leaves behind besides. */
   gold: number
   /**
@@ -115,6 +119,25 @@ const stepTrick = (trick: OwnTrick, foe: Foe, reign: Reign, run: Run) => {
   }
 }
 
+/** How far from the first one the other one stands. */
+const BESIDE = 1.6
+
+/** Has the second of two come in with the first, which speaks for both. */
+const bringOther = (foe: Foe, reign: Reign, run: Run) => {
+  const room = run.rooms[run.at]
+  const { kind, x, y, width, height } = foe
+  if (room.foes.some((one) => one !== foe && one.reign && one.kind === kind))
+    return
+  const isFree = (way: number) =>
+    !isStoneAt(room.grid, x + way * width * (BESIDE + 0.5), y - height / 2)
+  const way = [1, -1].find(isFree) ?? 0
+  const at = x + way * width * BESIDE
+  const place = { x: at, wasX: at, homeX: at }
+  const its = { id: nextIdIn(room), reign: { ...reign, greeted: 1 } }
+  room.foes.push({ ...foe, ...place, ...its })
+  room.lostFoes += 1
+}
+
 /** Greets whoever comes in, unless it is hit first. Tells whether it still does. */
 const greet = (foe: Foe, reign: Reign, run: Run): boolean => {
   if (reign.hails === 0) {
@@ -136,10 +159,15 @@ const greet = (foe: Foe, reign: Reign, run: Run): boolean => {
 
 /** What a champion does in a step: as its kind does, but for its trick. */
 export const actAs =
-  ({ trick, wants, minds }: Champion, act: FoeKind["act"]): FoeKind["act"] =>
+  (
+    { trick, wants, minds, isTwo }: Champion,
+    act: FoeKind["act"],
+  ): FoeKind["act"] =>
   (foe, run) => {
     const { reign, mood } = foe
-    if (!reign || greet(foe, reign, run)) return
+    if (!reign) return
+    if (isTwo && reign.greeted === 0) bringOther(foe, reign, run)
+    if (greet(foe, reign, run)) return
     minds?.(foe, run)
     if (foe.dazedSteps > 0) return
     if (foe.attack === DAZED) {

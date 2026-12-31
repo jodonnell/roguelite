@@ -34,7 +34,9 @@ describe.each(names)("the champion of the kind %s", (name) => {
       play(run, {}, 1)
       if (foe.mood === "strike") seen.add(foe.attack)
     }
-    expect([...seen].sort()).toEqual(["", TRICK])
+    const { trick } = champions[name] ?? {}
+    const isItsOwn = !!trick && "acts" in trick
+    expect([...seen].sort()).toEqual(isItsOwn ? [TRICK] : ["", TRICK])
   })
 
   it("warns for long enough before each part of its trick", () => {

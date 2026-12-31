@@ -92,7 +92,7 @@ export const falls = {
   },
   crownFell(event, { burst, ring, glow, beams, say, shakeBy }, run) {
     const { x, y } = event
-    const { name } = champions[event.kind] ?? {}
+    const { name, isTwo } = champions[event.kind] ?? {}
     const colors = championGlasses[event.kind]?.splinters ?? GOLD
     ring(event, 460, GOLD, 34)
     glow(event, 460, GOLD[0], 28)
@@ -109,7 +109,7 @@ export const falls = {
     })
     if (name) {
       say(
-        `${name} is no more`,
+        `${name} ${isTwo ? "are" : "is"} no more`,
         { x, y: y - 210 },
         { color: "#ffe08a", busy: mustBeSeen(run) },
       )

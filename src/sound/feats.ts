@@ -19,7 +19,16 @@ const COMMON: Feats = {
 }
 
 /** What only one of them is heard to do. */
-const FEATS: Partial<Record<FoeName, Feats>> = {}
+const FEATS: Partial<Record<FoeName, Feats>> = {
+  lonesole: {
+    trips(synth) {
+      // A lace is pulled tight, and something large loses its footing.
+      tone(synth, { from: 300, to: 980, length: 0.16, loud: 0.2 })
+      const slide = { type: "triangle", after: 0.15, length: 0.42 } as const
+      tone(synth, { ...slide, from: 760, to: 150, loud: 0.26 })
+    },
+  },
+}
 
 /** Something that a champion does beside its moods, by its word for it. */
 export const playFeat = (synth: Synth, kind: FoeName, what: string) =>

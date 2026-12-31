@@ -2,11 +2,13 @@ import { Container, Graphics } from "pixi.js"
 import type { FoeName } from "@/src/sim/foes"
 import type { Run } from "@/src/sim/state"
 import { buttress } from "./buttress"
+import { lonesole } from "./lonesole"
 import type { Realm } from "./realm"
 
 /** Those that change the room around them. */
 const realms: Partial<Record<FoeName, () => Realm>> = {
   buttress,
+  lonesole,
 }
 
 type RealmsView = Readonly<{

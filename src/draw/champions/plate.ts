@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { champions } from "@/src/sim/champions"
-import { healthOfChampion } from "@/src/sim/champions/crown"
+import { partLeftOf } from "@/src/sim/champions/crown"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createPart } from "../glass/part"
@@ -75,10 +75,18 @@ export const createPlate = (): Plate => {
       }
       shownIn = run
       at = run.at
-      if (lord && lord !== shown) {
+      if (
+        lord &&
+        lord !== shown &&
+        lord.kind === shown?.kind &&
+        sinceFall === 0
+      ) {
+        // The second of two goes on under the same name.
+        shown = lord
+      } else if (lord && lord !== shown) {
         name.text = champions[lord.kind]?.name ?? ""
         crown.position.set(-name.width / 2 - 14, 12)
-        before = lord.health / healthOfChampion(lord.kind)
+        before = partLeftOf(run, lord)
         for (const old of prize.removeChildren()) old.destroy()
         const row = createPrize(run, lord)
         row.scale.set(0.85)
@@ -89,7 +97,7 @@ export const createPlate = (): Plate => {
       shown = lord ?? shown
       if (!shown) return
       sinceFall = lord ? 0 : sinceFall + 1
-      left = lord ? lord.health / healthOfChampion(lord.kind) : 0
+      left = lord ? partLeftOf(run, lord) : 0
       before = Math.max(left, before + (left - before) * FOLLOW)
       const to = sinceFall > STAYS_STEPS ? HIDDEN_Y : Y
       view.y += (to - view.y) * COMES_BY

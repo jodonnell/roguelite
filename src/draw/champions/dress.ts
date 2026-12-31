@@ -25,6 +25,8 @@ type Dress = Readonly<{
   crown: string
   /** How large it is drawn, if not as much larger as it is. */
   fits?: number
+  /** What moves all the time, if not as with its kind. */
+  stirs?: FoeGlass["stirs"]
   /** The light that it throws, if not that of its kind. */
   glow?: FoeGlass["glow"]
   splinters: readonly string[]
@@ -83,7 +85,7 @@ const mergePoses = (plain: Poses, more: Poses): Poses =>
 
 export const dress = (
   kind: FoeName,
-  { colors, parts, poses = {}, crown, fits = 1, glow, splinters }: Dress,
+  { colors, parts, poses = {}, crown, fits = 1, stirs, glow, splinters }: Dress,
 ): FoeGlass => {
   const plain = foeGlasses[kind]
   const recolored = Object.fromEntries(
@@ -110,6 +112,7 @@ export const dress = (
     scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
     parts: { ...recolored, ...parts },
     poses: mergePoses(plain.poses, { ...hailing(crown), ...poses }),
+    stirs: stirs ?? plain.stirs,
     glow: glow ?? plain.glow,
     splinters,
   }

@@ -9,6 +9,16 @@ import { champions } from "./index"
 export const healthOfChampion = (kind: Foe["kind"]) =>
   Math.round(kindOf(kind).health * (champions[kind]?.health ?? 1))
 
+/** What part of its health a champion has left. Two have it together. */
+export const partLeftOf = (run: Run, { kind }: Foe) => {
+  const { foes } = run.rooms[run.at]
+  const left = foes
+    .filter((foe) => foe.reign && foe.kind === kind)
+    .reduce((sum, { health }) => sum + health, 0)
+  const count = champions[kind]?.isTwo ? 2 : 1
+  return left / (healthOfChampion(kind) * count)
+}
+
 /** Every other one has a cake, by where it stands: so that it is known beforehand. */
 const isOdd = ({ homeX, homeY, id }: Foe) =>
   (Math.floor(homeX / CELL) + Math.floor(homeY / CELL) + id) % 2 === 1
@@ -43,6 +53,9 @@ export const prizeOf = (run: Run, { kind, reign }: Foe) => ({
 
 export const leaveReward = (run: Run, foe: Foe) => {
   const { kind, x, y, height } = foe
+  // Of two, it is the last one that leaves it.
+  const { foes } = run.rooms[run.at]
+  if (foes.some((one) => one !== foe && one.reign && one.kind === kind)) return
   const middle = y - height / 2
   spillGold(run, champions[kind]?.gold ?? 0, x, middle)
   if (prizeOf(run, foe).hasCake) spillCake(run, x, middle)

@@ -5,6 +5,7 @@ import { candleback } from "./candleback"
 import type { Champion } from "./champion"
 import { dingle } from "./dingle"
 import { leaflet } from "./leaflet"
+import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
@@ -18,6 +19,7 @@ export const champions: Partial<Record<FoeName, Champion>> = {
   candleback,
   dingle,
   leaflet,
+  lonesole,
   moonbob,
   omnibus,
   overdue,

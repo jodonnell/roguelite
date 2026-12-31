@@ -16,7 +16,17 @@ const COMMON: Feats = {
 }
 
 /** What only one of them does, by the word that it has for it. */
-const FEATS: Partial<Record<FoeName, Feats>> = {}
+const FEATS: Partial<Record<FoeName, Feats>> = {
+  lonesole: {
+    trips(at, { say, ring, glow, shakeBy }) {
+      ring(at, 130, GOLD, 14)
+      glow(at, 150, GOLD[0], 12)
+      const over = { x: at.x, y: at.y - 190 }
+      say("whoops!", over, { color: "#ecb4ff", size: 0.9 })
+      shakeBy(14)
+    },
+  },
+}
 
 /** What champions do beside their moods. */
 export const feats = {

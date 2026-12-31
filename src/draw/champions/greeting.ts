@@ -18,6 +18,8 @@ type GreetingView = Readonly<{
 const STAYS_STEPS = 150
 const COMES_STEPS = 8
 const FADES_STEPS = 16
+/** It has no more to say than that once it is hit. */
+const NICKED_STEPS = 50
 const PAD = { x: 24, y: 14 }
 const GLASS = "#2a1650"
 /** So far over the head, with its crown lifted. */
@@ -97,6 +99,7 @@ export const createGreetingView = (): GreetingView => {
       }
       if (run.freeze === 0) age += 1
       // Nothing covers its first warning.
+      if (foe.isNicked) age = Math.max(age, STAYS_STEPS - NICKED_STEPS)
       if (foe.mood === "windup") age = Math.max(age, STAYS_STEPS - FADES_STEPS)
       const { half, high } = shown
       const wide = STAGE_WIDTH / seen.scale
