@@ -58,6 +58,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
   chip: "tollcrab",
+  clapper: "tollcrab",
   groan: "the pair",
   down: "eiderdowager",
   honk: "eiderdowager",
@@ -68,6 +69,7 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quaver: "treble",
   squeal: "treble",
   quill: "eiderdowager",
+  shard: "tollcrab",
   wave: "tollcrab",
 }
 
