@@ -1,80 +1,140 @@
+import { along, between, line, ring, type Stroke, wash } from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import { limb } from "../glass/shapes"
 import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
-import { disc, eyes, NIGHT } from "./pieces"
 
-const PLUM = "#a87cff"
-const LILAC = "#d2b4ff"
-const BLUSH = "#ff9ac8"
-const CREAM = "#fff0c4"
-const BRASS = "#ffc23a"
-const SKY = "#7fd4ff"
+const FUR = "#7a52d0"
+const FUR_LIGHT = "#dcb0ff"
+const FUR_DEEP = "#2a1470"
+const ROSE = "#e07ab0"
+const ROSE_DEEP = "#742a7c"
+const LINEN = "#f0e0c4"
+const LINEN_DEEP = "#8a6a9a"
+const BRASS = "#eaa632"
+const BRASS_DEEP = "#7a3440"
+const NIGHT = "#150a2c"
 
-const EYES = {
-  at: [
-    [-8, -8],
-    [22, -8],
-  ],
-  size: 14,
-} as const
+/** It is as good as blind, and has never said so. */
+const eyesIn = (look: Look, pupil?: string): Glass => {
+  const eye = { color: "#ffc83a", high: "#fffac8", dark: NIGHT, pupil }
+  return [
+    ...lampEye({ ...eye, x: -9, y: -7, size: 12, inward: 1 }, look),
+    ...lampEye({ ...eye, x: 23, y: -7, size: 11, inward: -1 }, look),
+  ]
+}
 
 /** It hears a pin drop two towers away, and what the pin said. */
 const ear = (way: 1 | -1): Glass => {
-  const at = (points: number[]) =>
+  const at = (points: readonly number[]) =>
     points.map((value, i) => (i % 2 ? value : value * way))
   return [
     {
       points: at([-4, 14, 4, -22, 26, -50, 54, -58, 62, -34, 50, -4, 24, 16]),
-      colors: [PLUM, LILAC, "#9468f0"],
-      cut: (x, y) => Math.floor((x * way - y) / 30),
+      colors: [FUR],
+      light: 1.3,
+      outer: 5.5,
+      painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 14 },
     },
     {
       points: at([10, 4, 16, -18, 32, -38, 48, -44, 51, -30, 40, -8, 24, 6]),
-      colors: [BLUSH, "#ffb8d8"],
-      light: 1.15,
+      colors: [ROSE],
+      light: 1.2,
       outer: 3.6,
-      cut: (x, y) => (x * way + y < 4 ? 0 : 1),
+      painted: {
+        deep: ROSE_DEEP,
+        high: "#ffc8b8",
+        round: 14,
+        strokes: [
+          wash(at([14, 2, 26, 2]), 14, 0.5),
+          // The folds that catch every word.
+          ...between(
+            at([16, -2, 22, -22, 44, -40]),
+            at([28, 0, 38, -12, 49, -32]),
+            3,
+            (points) => line(points, 3, { strength: 0.6 }),
+          ),
+        ],
+      },
     },
   ]
 }
 
-const paw: Glass = [
+const claw = (points: readonly number[], wide: readonly number[]): Glass => [
   {
-    points: limb([0, 0, 10, 10, 24, 10], [8, 8, 9]),
-    colors: [LILAC],
-    outer: 4.4,
+    points: limb([...points], [...wide]),
+    colors: [FUR],
+    light: 1.3,
+    outer: 4.6,
+    painted: { deep: FUR_DEEP, high: FUR_LIGHT, round: 7 },
   },
 ]
-
-const foot: Glass = [
-  { points: limb([0, 0, 4, 12, 16, 15], [8, 8, 7]), colors: [LILAC], outer: 4 },
-]
+const paw = claw([0, 0, 10, 10, 24, 10], [8, 8, 9])
+const foot = claw([0, 0, 4, 12, 16, 15], [8, 8, 7])
 
 /** It points to the right, with its narrow end at 0, 0. */
 const trumpet: Glass = [
   {
     points: [0, -5, 24, -8, 42, -22, 52, -25, 52, 25, 42, 22, 24, 8, 0, 5],
-    colors: [BRASS, "#ffd870", "#f0a020"],
-    light: 1.1,
-    cut: (x) => Math.floor(x / 18),
+    colors: [BRASS],
+    light: 1.2,
+    outer: 5,
+    painted: {
+      deep: BRASS_DEEP,
+      high: "#fff2a4",
+      round: 14,
+      grain: 0,
+      strokes: [
+        line([17, -9, 19, 0, 17, 9], 3, { width: [3] }),
+        line([23, -9, 25, 0, 23, 9], 2.2, { width: [2.2] }),
+        ...between([28, -3, 46, -14], [28, 3, 46, 14], 4, (points) =>
+          line(points, 2.2, { strength: 0.6 }),
+        ),
+      ],
+    },
   },
   {
     points: [49, -24, 56, -12, 57, 0, 56, 12, 49, 24, 46, 0],
     colors: [NIGHT],
-    light: 0.4,
-    outer: 3,
+    light: 0.5,
+    outer: 3.6,
+    painted: {},
   },
 ]
 
-const mouth = (a: number, b: number): Shape =>
-  disc(9, 16, a, b, NIGHT, { light: 0.4, outer: 2.6 })
-const lips: Shape = {
-  points: [-4, 14, 9, 19, 24, 13, 23, 18, 9, 24, -3, 19],
+const mouth = (a: number, b: number): Shape => ({
+  points: ring(9, 16, a, b).slice(0, 24),
   colors: [NIGHT],
-  light: 0.4,
+  light: 0.5,
+  outer: 2.6,
+  painted: {},
+})
+/** Pressed together, as of one who has said nothing at all. */
+const lips: Shape = {
+  points: [-4, 14, 9, 18, 24, 13, 23, 17, 9, 23, -3, 18],
+  colors: [NIGHT],
+  light: 0.5,
   outer: 1,
+  painted: {},
 }
+
+/** Short hairs that go down along its belly. */
+const tufts = (points: readonly number[], count: number): Stroke[] =>
+  along(points, count, (x, y, way, i) =>
+    line(
+      [
+        x,
+        y,
+        x + Math.sin(way) * 3,
+        y + 6,
+        x + Math.sin(way) * 2 + (i % 2 ? 3 : -3),
+        y + 12,
+      ],
+      2.6,
+      { strength: 0.6 },
+    ),
+  )
 
 /** It says it is only here for the view. Its trumpet is for listening, and for telling. */
 export const eavesdropper: FoeGlass = {
@@ -99,14 +159,22 @@ export const eavesdropper: FoeGlass = {
             0, -54, 24, -48, 42, -26, 46, 4, 42, 34, 24, 52, -4, 55, -30, 48,
             -44, 26, -44, -4, -38, -30, -22, -48,
           ],
-          colors: [PLUM, LILAC, "#bc94ff"],
-          cut: (x, y) => (y < -20 ? 0 : 2) + (x < 0 ? 0 : 1),
-        },
-        {
-          points: [4, 24, 26, 26, 32, 38, 20, 48, -2, 50, -18, 44, -20, 32],
-          colors: [CREAM, "#ffe0a0"],
-          outer: 3.6,
-          cut: (x) => (x < 6 ? 0 : 1),
+          colors: [FUR],
+          light: 1.42,
+          outer: 6,
+          painted: {
+            deep: FUR_DEEP,
+            high: FUR_LIGHT,
+            round: 34,
+            hatch: 0.14,
+            strokes: [
+              ...tufts([-36, 0, -34, 22, -22, 36], 4),
+              // Its belly is softer than what it says.
+              wash([-8, 42, 8, 38, 24, 36], 17, 0.55, "#ffd0f0"),
+              ...tufts([-10, 34, 8, 40, 26, 32], 4),
+              wash([-24, -42, 4, -46, 28, -40], 12, 0.5),
+            ],
+          },
         },
       ],
     },
@@ -119,11 +187,23 @@ export const eavesdropper: FoeGlass = {
       glass: [
         {
           points: [
-            -26, 8, -20, -10, -2, -17, 20, -12, 30, 8, 18, 4, 2, 10, -12, 4,
+            -30, 9, -22, -10, -2, -18, 22, -12, 34, 9, 24, 5, 14, 10, 2, 6, -10,
+            10, -20, 5,
           ],
-          colors: [SKY, "#c8efff"],
-          light: 1.1,
-          cut: (x) => Math.floor((x + 30) / 14),
+          colors: [LINEN],
+          light: 1.45,
+          outer: 5,
+          painted: {
+            deep: LINEN_DEEP,
+            high: "#fffbe4",
+            round: 13,
+            strokes: between(
+              [0, -14, -12, -6, -22, 5],
+              [2, -14, 16, -6, 26, 5],
+              5,
+              (points) => line(points, 2.6, { strength: 0.55 }),
+            ),
+          },
         },
       ],
     },
@@ -132,11 +212,11 @@ export const eavesdropper: FoeGlass = {
       at: [0, -12],
       blinks: true,
       looks: {
-        idle: eyes(EYES, "calm"),
-        windup: eyes(EYES, "angry"),
-        strike: eyes(EYES, "shut"),
-        rest: eyes(EYES, "calm"),
-        "rest startled": eyes(EYES, "dazed"),
+        idle: eyesIn("sly"),
+        windup: eyesIn("angry", "#e81c10"),
+        strike: eyesIn("shut"),
+        rest: eyesIn("calm"),
+        "rest startled": eyesIn("dazed"),
       },
     },
     mouth: {
@@ -220,5 +300,6 @@ export const eavesdropper: FoeGlass = {
       },
     }
   },
-  splinters: [PLUM, LILAC, BLUSH, BRASS, SKY],
+  glow: { color: "#6a4ad0", floor: "#a88aff" },
+  splinters: [FUR, FUR_LIGHT, ROSE, BRASS, LINEN],
 }
