@@ -51,6 +51,7 @@ export const lowGallery: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#b88a62", "#c4966e", "#aa7e58"],
   shine: { x: 3240, y: 250 },
   sun: { x: 3000, y: -560 },
   back(cut) {
@@ -169,40 +170,7 @@ export const lowGallery: Character = {
       cut: fan((75.6 + HEAD) * 60, 9.4 * 60, 4),
       lead: 4,
     })
-  },
-  front(cut) {
     const part = { light: 0.6, unlit: 0.7, isSoft: false, lead: 7 }
-    // From her knees to her hip she wears a gown. The stone is all hers.
-    const gown: number[] = [
-      14, -4.74, 16, -4.74, 26, -9.74, 36, -9.74, 44, -5.74, 45, -5.74, 45, -4,
-      14, -4,
-    ]
-    cut(cells(gown), {
-      ...part,
-      colors: GOWN,
-      cut: (x, y) => {
-        const fold = x + (y - 720) * (x < 1860 ? 1.6 : -1.5)
-        return (
-          Math.floor(fold / 118) +
-          Math.floor((y - Math.abs(x - 1860) * 0.1) / 190) * 60
-        )
-      },
-    })
-    cut(cells([44.6, -5.74, 48, -5.74, 48.6, -4, 45, -4]), {
-      ...part,
-      colors: GOLD,
-      cut: strips(0.2, 54),
-    })
-    cut(cells([48, -5.74, 66, -5.74, 69, -8.74, 73, -8.74, 73, -4, 48.6, -4]), {
-      ...part,
-      colors: GOWN,
-      cut: (x, y) =>
-        x > 3930
-          ? 900 +
-            Math.floor(Math.atan2(y - 760, x - 4180) * 3.2) +
-            Math.floor(Math.hypot(y - 760, x - 4180) / 130) * 20
-          : Math.floor((x + (y - 720) * 0.7) / 148) * 2 + (y > 700 ? 1 : 0),
-    })
     // The hem of the cloak hangs down from her, over the way below.
     for (let i = 0; i < 30; i += 1) {
       const x = 14 + i * 1.966
@@ -306,5 +274,39 @@ export const lowGallery: Character = {
         [5, 90, 95],
       ],
     )
+  },
+  front(cut) {
+    const part = { light: 0.6, unlit: 0.7, isSoft: false, lead: 7 }
+    // From her knees to her hip she wears a gown. The stone is all hers.
+    const gown: number[] = [
+      14, -4.74, 16, -4.74, 26, -9.74, 36, -9.74, 44, -5.74, 45, -5.74, 45, -4,
+      14, -4,
+    ]
+    cut(cells(gown), {
+      ...part,
+      colors: GOWN,
+      cut: (x, y) => {
+        const fold = x + (y - 720) * (x < 1860 ? 1.6 : -1.5)
+        return (
+          Math.floor(fold / 118) +
+          Math.floor((y - Math.abs(x - 1860) * 0.1) / 190) * 60
+        )
+      },
+    })
+    cut(cells([44.6, -5.74, 48, -5.74, 48.6, -4, 45, -4]), {
+      ...part,
+      colors: GOLD,
+      cut: strips(0.2, 54),
+    })
+    cut(cells([48, -5.74, 66, -5.74, 69, -8.74, 73, -8.74, 73, -4, 48.6, -4]), {
+      ...part,
+      colors: GOWN,
+      cut: (x, y) =>
+        x > 3930
+          ? 900 +
+            Math.floor(Math.atan2(y - 760, x - 4180) * 3.2) +
+            Math.floor(Math.hypot(y - 760, x - 4180) / 130) * 20
+          : Math.floor((x + (y - 720) * 0.7) / 148) * 2 + (y > 700 ? 1 : 0),
+    })
   },
 }

@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import type { FindName } from "@/src/sim/finds"
 import type { Thing } from "@/src/sim/finds/find"
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   bee,
@@ -222,10 +223,11 @@ export const createFindsView = (): FindsView => {
   }
 
   const breathes: Show = (fire, at, { run, alpha }) => {
-    const old = fire.age + alpha - run.stats.windup
-    if (fire.age < run.stats.windup) {
+    const { windup } = blowStats(run.hero, run.stats)
+    const old = fire.age + alpha - windup
+    if (fire.age < windup) {
       const facing = run.hero.facing
-      const size = 0.1 + 0.06 * clamp(1 + old / run.stats.windup)
+      const size = 0.1 + 0.06 * clamp(1 + old / windup)
       clouds.put(flame, {
         x: at.x + facing * 16,
         y: at.y - 14,

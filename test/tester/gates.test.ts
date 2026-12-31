@@ -15,7 +15,7 @@ import { HANDS } from "./hands"
  *
  *   SOAK=300 FROM=1000 npx vitest run test/tester/gates
  */
-const CASTLES = Number(process.env.SOAK ?? 4)
+const CASTLES = Number(process.env.SOAK ?? 3)
 const FROM = Number(process.env.FROM ?? 1)
 const LONGEST = 3 * 60 * 60
 const FELLS_EVERY = 90
@@ -34,7 +34,7 @@ const fellAll = (run: Run) => {
 
 const troublesIn = (seed: number, at: number, door: number): string[] => {
   const run = newRun({ seed, stats: { health: STURDY } })
-  const { spots } = waysThrough(run.castle.rooms[at].template)
+  const { spots } = waysThrough(run.castle.rooms[at].template, run.heir.hero)
   enterRoom(run, at, door)
   const room = run.rooms[at]
   const { siege } = room

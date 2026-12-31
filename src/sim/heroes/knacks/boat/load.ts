@@ -1,0 +1,85 @@
+import { type Body, createBody } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
+import type { Run } from "@/src/sim/state"
+
+/** What comes up out of the moat, in turns. */
+export const MOAT = ["pike", "boot", "helmet"] as const
+export type MoatName = (typeof MOAT)[number]
+
+/** How something flies that is thrown off the boat, and what it does there. */
+type Flight = Readonly<{
+  vx: number
+  vy: number
+  gravity: number
+  /** What it takes from each that it meets, as a part of a blow. */
+  damage: number
+  /** So far around it, all are hit where it comes down. */
+  around: number
+  /** It flies on through foes. */
+  pierces?: boolean
+  /** Neither a guard nor a ward stops it. */
+  breaks?: boolean
+  /** So often it jumps on, off a foe or the floor. */
+  hops?: number
+}>
+
+/** How a foe flies that is thrown, or one of the things out of the moat. */
+export const FLIGHTS: Readonly<Record<"foe" | MoatName, Flight>> = {
+  foe: { vx: 25, vy: -6, gravity: 1.1, damage: 3.6, around: 60 },
+  // Straight ahead, and through all of them.
+  pike: {
+    vx: 30,
+    vy: -2,
+    gravity: 0.3,
+    damage: 3.1,
+    around: 20,
+    pierces: true,
+  },
+  // It kicks one, and then the next.
+  boot: { vx: 19, vy: -7, gravity: 1, damage: 2.4, around: 30, hops: 2 },
+  // It is full of mud, and no guard stops it.
+  helmet: {
+    vx: 17,
+    vy: -10,
+    gravity: 1.2,
+    damage: 3.9,
+    around: 95,
+    breaks: true,
+  },
+}
+
+const SIZES: Readonly<
+  Record<MoatName, Readonly<{ width: number; height: number }>>
+> = {
+  pike: { width: 70, height: 34 },
+  boot: { width: 46, height: 44 },
+  helmet: { width: 50, height: 46 },
+}
+
+/** Something on the boat: a foe, by its number, or a thing with a body of its own. */
+export type Load =
+  | { look: "foe"; foe: number; steps: number }
+  | { look: MoatName; body: Body; steps: number }
+
+/** The same, once it flies through the room. */
+export type Toss = Load & {
+  vx: number
+  vy: number
+  /** How often it still jumps on. */
+  hops: number
+  /** What it has hit on its way, by number. */
+  struck: number[]
+}
+
+export const foeOf = (run: Run, id: number): Foe | undefined =>
+  run.rooms[run.at].foes.find((foe) => foe.id === id)
+
+/** What there is of it in the room, or nothing if that foe has fallen. */
+export const bodyOf = (run: Run, load: Load): Body | undefined =>
+  load.look === "foe" ? foeOf(run, load.foe) : load.body
+
+/** Something out of the moat, that comes up through the floor here. */
+export const fishUp = (look: MoatName, x: number, y: number): Load => {
+  const { width, height } = SIZES[look]
+  return { look, steps: 0, body: createBody(x, y + height, width, height) }
+}

@@ -117,6 +117,15 @@ const hill = (cut: Cutter) => {
       penny(cut, at(Math.min(to, x)), at(y), i)
     }
   }
+  // The topmost pennies shine, and one walks on them.
+  cut(limb(cells([7, 16, 8, 15, 14, 9, 18, 9, 24, 15, 25, 16]), [8]), {
+    colors: ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"],
+    light: 1.02,
+    unlit: 0.86,
+    cut: strips(0, 44),
+    inner: 3.2,
+    lead: 5,
+  })
 }
 
 export const goldenNook: Character = {

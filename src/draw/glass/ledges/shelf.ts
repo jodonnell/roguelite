@@ -12,15 +12,15 @@ export const shelf: CutLedge = ({ cut, hues, x, y, width }) => {
     const at = x + 24 + ((width - 48) * i) / (count - 1)
     cut([at - 22, y + 24, at + 22, y + 24, at + 6, y + 50, at - 6, y + 50], {
       colors: hues.column,
-      light: 0.6,
-      unlit: 0.7,
+      light: 0.42,
+      unlit: 0.62,
       lead: 4,
     })
   }
   cut(box(x - 4, y + 12, width + 8, 17), {
-    colors: ["#8a4f34", "#9a5a38", "#7a4430"],
-    light: 0.62,
-    unlit: 0.7,
+    colors: ["#9a6442", "#a66e48", "#8c5a3c"],
+    light: 0.88,
+    unlit: 0.94,
     cut: strips(0, 118),
     inner: 3,
   })

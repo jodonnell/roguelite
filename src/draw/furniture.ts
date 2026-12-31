@@ -1,5 +1,4 @@
 import { Container } from "pixi.js"
-import { rooms } from "@/src/sim/rooms"
 import type { Comfort } from "@/src/session/comfort"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
@@ -56,10 +55,7 @@ export const createFurnitureView = (
 
   const prepare = (run: Run) => {
     for (const room of roomsAround(run, 1)) {
-      const { furniture = {} } = rooms[run.castle.rooms[room].template] as {
-        furniture?: Record<number, keyof typeof furnitureLooks>
-      }
-      for (const kind of Object.values(furniture)) {
+      for (const { kind } of run.rooms[room].pieces) {
         preloadGlass(furnitureLooks[kind].glasses, room === run.at)
       }
     }

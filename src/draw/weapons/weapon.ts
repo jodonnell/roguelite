@@ -44,6 +44,20 @@ const pointDown = (x: number, foot: number, length: number): Change => {
 /** Puts another weapon into the hands of a hero, whose arms are this long. */
 export const armWith = (
   hero: HeroGlass,
+  look: WeaponLook,
+  arm: number,
+): HeroGlass => {
+  const { armed, ...own } = hero
+  const base = armed ?? own
+  const { other } = base
+  return {
+    ...holding(base, look, arm),
+    other: other && { ...other, glass: holding(other.glass, look, arm) },
+  }
+}
+
+const holding = (
+  hero: HeroGlass,
   {
     glass,
     length,

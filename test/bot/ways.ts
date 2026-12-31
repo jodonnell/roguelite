@@ -3,6 +3,7 @@ import type { Piece } from "@/src/sim/furniture/piece"
 import { CELL, cellAt, hasSpikes, isStoneAt } from "@/src/sim/grid"
 import { createHero, type Hero, stepHero } from "@/src/sim/hero"
 import { NO_INPUT } from "@/src/sim/input"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type RoomName, rooms } from "@/src/sim/rooms"
 import {
   gridWith,
@@ -15,8 +16,10 @@ import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { holdOnLedges } from "@/src/sim/stepFurniture"
+import type { Stats } from "@/src/sim/stats"
+import { plain } from "../sim/movers"
 import { newRun } from "../sim/play"
-import { SLOW, standAt, type Trip, triesFrom } from "../sim/rooms/tries"
+import { standAt, type Trip, triesFrom } from "../sim/rooms/tries"
 
 /*
  * All the ways through a room, found by trying out real jumps, as the tests of the
@@ -48,10 +51,11 @@ export type Ways = Readonly<{
 }>
 
 /** The top of a hero's head, or just about. */
-const HEAD = createHero(0, 0, SLOW).height - 2
+const PLAIN = createHero(0, 0, heroes.bellguard.stats)
+const HEAD = PLAIN.height - 2
 
 /** From the middle of a hero to where its feet end. */
-const FOOT = createHero(0, 0, SLOW).width / 2
+const FOOT = PLAIN.width / 2
 
 const NO_RIDE = { x: 0, y: 0 }
 
@@ -59,12 +63,12 @@ type Ground = Parameters<typeof triesFrom>[0]
 
 /** As far as anybody gets, with a jump and a dash, for one who finds no other way. */
 const dashesFrom = (
-  { plan, hold, touchesSpikes }: Ground,
+  { stats, plan, hold, touchesSpikes }: Ground,
   { x, y }: Readonly<{ x: number; y: number }>,
 ): Trip[] =>
   [1, -1].flatMap((way) =>
     [10, 18, 26].map((dashAt) => {
-      const hero = createHero(x, y, SLOW)
+      const hero = createHero(x, y, stats)
       hero.isGrounded = true
       let isPricked = false
       let door = -1
@@ -78,7 +82,7 @@ const dashesFrom = (
           jump: true,
           dash: steps === dashAt,
         }
-        stepHero(hero, SLOW, input, plan.grid, [])
+        stepHero(hero, stats, input, plan.grid, [])
         hold(hero, wasGrounded)
         door = doorPassed(plan.doors, hero)
         if (door < 0) isPricked ||= touchesSpikes(hero)
@@ -97,8 +101,8 @@ const dashesFrom = (
 /** As high as a basic jump gets, for sure. */
 const JUMP_RISE = 190
 
-const riseAt = ({ grid }: Plan, x: number, y: number) => {
-  const { height } = createHero(x, y, SLOW)
+const riseAt = (stats: Stats, { grid }: Plan, x: number, y: number) => {
+  const { height } = createHero(x, y, stats)
   let row = Math.floor((y - height) / CELL)
   while (cellAt(grid, Math.floor(x / CELL), row) !== "solid" && row > 0)
     row -= 1
@@ -135,6 +139,7 @@ const hasHole = ({ grid }: Plan, from: number, to: number, y: number) => {
 }
 
 const findWays = (
+  stats: Stats,
   plan: Plan,
   { furniture }: RoomTemplate,
   pieces?: readonly Piece[],
@@ -145,6 +150,7 @@ const findWays = (
   if (pieces) room.pieces = pieces.map((piece) => ({ ...piece }))
   run.rooms[run.at] = room
   const ground = {
+    stats,
     plan,
     /** Its furniture at rest may hold the hero. */
     hold(hero: Hero, wasGrounded: boolean) {
@@ -167,10 +173,10 @@ const findWays = (
     const level = levels.get(levelOf(y))
     if (level) level.push(spots.length)
     else levels.set(levelOf(y), [spots.length])
-    return spots.push({ x, y, rise: riseAt(plan, x, y), back: [] }) - 1
+    return spots.push({ x, y, rise: riseAt(stats, plan, x, y), back: [] }) - 1
   }
   for (const door of plan.doors) {
-    const { x, y } = standAt(plan, door)
+    const { x, y } = standAt(stats, plan, door)
     numberOf(x, y)
   }
   // The list grows as it is gone through.
@@ -225,7 +231,7 @@ const findWays = (
         const aside = Math.abs(spots[spot].x - x)
         if (aside > 3 * CELL) continue
         const hole = hasHole(plan, x, spots[spot].x, y) ? HOLE_STEPS : 0
-        const all = steps[spot] + aside / SLOW.speed + hole
+        const all = steps[spot] + aside / stats.speed + hole
         if (all < best && isOpen(plan, x, spots[spot].x, y)) best = all
       }
       return best
@@ -233,7 +239,7 @@ const findWays = (
   }
 }
 
-const known = new Map<RoomName, Ways>()
+const known = new Map<string, Ways>()
 
 const planOf = (room: RoomName): Plan => {
   const plan = readPicture(rooms[room])
@@ -242,20 +248,26 @@ const planOf = (room: RoomName): Plan => {
   return { ...plan, grid }
 }
 
-/** With all of the furniture where it is at first. */
-export const waysThrough = (room: RoomName): Ways => {
-  const ways = known.get(room) ?? findWays(planOf(room), rooms[room])
-  known.set(room, ways)
+/**
+ * The ways of a hero by its own jumps: one that floats lands elsewhere than one that
+ * drops, and wouldn't find the places of another. All of the furniture is where it is
+ * at first.
+ */
+export const waysThrough = (room: RoomName, hero: HeroName): Ways => {
+  const key = `${room} ${hero}`
+  const { stats } = plain(hero)
+  const ways = known.get(key) ?? findWays(stats, planOf(room), rooms[room])
+  known.set(key, ways)
   return ways
 }
 
 /** With dashes, and with the furniture, the floor and the leaves as they are now. */
-export const waysNow = ({ castle, rooms: all, at }: Run): Ways => {
+export const waysNow = ({ castle, rooms: all, at, heir }: Run): Ways => {
   const { template } = castle.rooms[at]
   const { pieces, siege } = all[at]
   const grid = all[at].grid.map((cells) => [...cells])
   // Gates open again.
   for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
   const plan = { ...planOf(template), grid }
-  return findWays(plan, rooms[template], pieces, true)
+  return findWays(plain(heir.hero).stats, plan, rooms[template], pieces, true)
 }

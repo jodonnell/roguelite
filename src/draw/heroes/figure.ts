@@ -2,7 +2,7 @@ import { isWon } from "@/src/sim/room"
 import { Container, Graphics, Matrix, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
-import { type Hero, isCharged } from "@/src/sim/hero"
+import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../between"
@@ -88,6 +88,10 @@ export type HeroGlass = Readonly<{
   farArm?: Glass
   /** Whether the near arm is seen before the head, as it would be behind a beard. */
   isArmInFront?: boolean
+  /** Whether the far arm is seen before a weapon as broad as a door. */
+  isWeaponAtBack?: boolean
+  /** Whether it brings the weapon to its face when it is bored. */
+  isBoredInFront?: boolean
   /** Stands on the hips. */
   body: Glass
   /** Lies around the neck, over the shoulders, and ruffles in the air. */
@@ -119,6 +123,10 @@ export type HeroGlass = Readonly<{
   isCovered?: (run: Run) => boolean
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
+  /** What it is like with a weapon that it has found, if not as ever. */
+  armed?: HeroGlass
+  /** What it is like at other times, as when it has put its weapon down. */
+  other?: Readonly<{ glass: HeroGlass; isNow: (run: Run) => boolean }>
   /** The light that it throws around it, and on the floor. */
   glow?: Glow
   /** The panes that the weapon leaves behind, and those of the hero itself. */
@@ -192,7 +200,8 @@ type WeaponState = Readonly<{
   full: number
 }>
 
-const weaponStateOf = ({ hero, stats }: Run): WeaponState => {
+const weaponStateOf = ({ hero, stats: usual }: Run): WeaponState => {
+  const stats = blowStats(hero, usual)
   const { chargeSteps, streakMost, ladleful } = stats
   const isHeld = hero.move === "swing" && isCharged(hero, stats)
   return {
@@ -298,7 +307,9 @@ const joinParts = (glass: HeroGlass) => {
     ? [collar, helm, nearArm]
     : [nearArm, collar, helm]
   const orders = {
-    behind: [farWeapon, farArm, weapon, body, ...front],
+    behind: glass.isWeaponAtBack
+      ? [farWeapon, weapon, farArm, body, ...front]
+      : [farWeapon, farArm, weapon, body, ...front],
     before: [body, farWeapon, weapon, farArm, ...front],
     foremost: [farWeapon, farArm, body, collar, helm, weapon, nearArm],
   }
@@ -868,9 +879,13 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       showAbove(run)
       const isInFront = glass.isWeaponInFront && !glass.isCovered?.(run)
       if (hero.move === "plunge") parts.layer("before")
-      else if (doing === "slam" || isInFront) {
-        parts.layer("foremost")
-      } else parts.layer("behind")
+      else {
+        const isForemost =
+          doing === "slam" ||
+          isInFront ||
+          (doing === "bored" && glass.isBoredInFront)
+        parts.layer(isForemost ? "foremost" : "behind")
+      }
       parts.look(gaze)
       parts.shine(
         Math.min(1, sinceGold / 6) * (0.8 + Math.sin(time * 0.3) * 0.3),

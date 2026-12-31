@@ -12,7 +12,7 @@ import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
 import { harmOf } from "./help"
-import { startMove } from "./hero"
+import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
@@ -85,8 +85,9 @@ export const hurtHero = (
   }
   // The stone that a knack turns is swung as well.
   const isSwinging = hero.move === "swing" || hero.move === "knack"
-  const isSteady = stats.steadiness > 0 && isSwinging
-  const taken = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  const { steadiness } = blowStats(hero, stats)
+  const isSteady = steadiness > 0 && isSwinging
+  const taken = harmOf(run, isSteady ? damage * (1 - steadiness) : damage)
   const lost = sparedOf(run, taken)
   hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
@@ -136,92 +137,12 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   room.lostFoes += count
 }
 
-type HurtOptions = Readonly<{
-  /** If it isn't said, it is nothing that a knack should hear of. */
-  kind?: BlowKind
-  /** How hard it throws the foe back, if not as the weapon does. */
-  push?: number
-  /** What flew into it, if that was it. */
-  look?: ShotLook
-  /** It goes through a shield and a ward. */
-  isMighty?: boolean
-}>
-
-/** Hits a foe, and throws it this way, unless something keeps it from harm. */
-export const hurtFoe = (
-  run: Run,
-  foe: Foe,
-  damage: number,
-  direction: Direction,
-  {
-    kind = "find",
-    push = run.stats.push,
-    look,
-    isMighty = false,
-  }: HurtOptions = {},
-) => {
-  // Nor does a fallen hero win by what it still has in the air.
-  if (foe.safeSteps > 0 || run.ending === "fallen") return
-  const blow: Blow = {
-    foe,
-    kind,
-    damage,
-    direction,
-    push: 1,
-    isMighty,
-  }
-  changeBlow(run, blow)
-  land(run, blow, push)
-  if (foe.health > 0) {
-    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
-  }
-}
-
-const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, direction, isMighty } = blow
-  const push = usualPush * blow.push
+/** A foe has no health left. */
+const fell = (run: Run, foe: Foe, direction: Direction) => {
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
-  const isGuarding = !isMighty && foe.heldSteps === 0
-  if (isGuarding && guards?.(foe, run, direction)) {
-    run.freeze = Math.max(run.freeze, CLANG_FREEZE)
-    const edge = x - (direction * foe.width) / 2
-    run.events.push({ type: "clang", x: edge, y, direction })
-    return
-  }
-  if (foe.isWarded) {
-    foe.isWarded = false
-    run.freeze = Math.max(run.freeze, WARD_FREEZE)
-    run.events.push({ type: "wardBroke", x, y })
-    if (!isMighty) return
-  }
-  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1)
-  foe.health -= dealt
-  if (!isAtTrick(foe)) {
-    const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
-    foe.vx = (direction * FOE_THROW_BACK * push) / heft
-    foe.vy = -FOE_THROW_UP / heft
-  }
-  run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
-  run.events.push({
-    type: "foeHit",
-    x,
-    y,
-    foe: foe.id,
-    damage: dealt,
-    direction,
-  })
-  if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
-    // One that is stunned for longer already stays so.
-    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
-    foe.stunSteps = Math.max(foe.stunSteps, steps)
-    if (!keepsItsMood(foe)) setMood(foe, "idle")
-  }
-  tellHit(run, blow)
-  if (foe.health > 0) return
+  const { gold, isBoss } = kindOf(foe.kind)
   room.fallen.push({ x, y })
   split(run, foe, direction)
   colorRoom(room)
@@ -247,6 +168,111 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   if (!foe.isCopy) spillGold(run, gold, x, y)
   scatterGold(run, foe.purse, x, y)
   if (foe.reign) leaveReward(run, foe)
+}
+
+type HurtOptions = Readonly<{
+  /** If it isn't said, it is nothing that a knack should hear of. */
+  kind?: BlowKind
+  /** How hard it throws the foe back, if not as the weapon does. */
+  push?: number
+  /** Neither a guard nor a ward stops it. */
+  isMighty?: boolean
+  /** What flew into it, if that was it. */
+  look?: ShotLook
+}>
+
+/** Hits a foe, and throws it this way, unless something keeps it from harm. */
+export const hurtFoe = (
+  run: Run,
+  foe: Foe,
+  damage: number,
+  direction: Direction,
+  {
+    kind = "find",
+    push = blowStats(run.hero, run.stats).push,
+    isMighty = false,
+    look,
+  }: HurtOptions = {},
+) => {
+  // Nor does a fallen hero win by what it still has in the air.
+  if (foe.safeSteps > 0 || run.ending === "fallen") return
+  const blow: Blow = {
+    foe,
+    kind,
+    damage,
+    direction,
+    push: 1,
+    isMighty,
+    isLight: false,
+  }
+  changeBlow(run, blow)
+  land(run, blow, push)
+  if (foe.health > 0) {
+    kindOf(foe.kind).feels?.(foe, run, { kind, direction, look })
+  }
+}
+
+const land = (run: Run, blow: Blow, usualPush: number) => {
+  const { foe, kind, direction, isMighty, isLight } = blow
+  const push = usualPush * blow.push
+  const { x } = foe
+  const y = foe.y - foe.height / 2
+  const { weight, guards, yields, softness, onHit, counter } = kindOf(foe.kind)
+  const isAnswer = !!counter?.isMet(foe, kind, isMighty)
+  const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
+  if (isGuarding && guards?.(foe, run, direction)) {
+    run.freeze = Math.max(run.freeze, CLANG_FREEZE)
+    const edge = x - (direction * foe.width) / 2
+    run.events.push({ type: "clang", x: edge, y, direction })
+    return
+  }
+  if (foe.isWarded) {
+    foe.isWarded = false
+    run.freeze = Math.max(run.freeze, WARD_FREEZE)
+    run.events.push({ type: "wardBroke", x, y })
+    if (!isMighty) return
+  }
+  const through = (isGuarding && yields?.(foe, kind)) || 1
+  const isMuffled = through < 1
+  const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through
+  foe.health -= dealt
+  if (!isAtTrick(foe) && !isLight) {
+    const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
+    foe.vx = (direction * FOE_THROW_BACK * push) / heft
+    foe.vy = -FOE_THROW_UP / heft
+  }
+  run.freeze = Math.max(run.freeze, blowStats(run.hero, run.stats).hitFreeze)
+  run.events.push({
+    type: "foeHit",
+    x,
+    y,
+    foe: foe.id,
+    damage: dealt,
+    direction,
+    ...(isMuffled && { isMuffled }),
+    ...(isLight && { isLight }),
+  })
+  if (!isAtTrick(foe)) onHit?.(foe, run, direction)
+  if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
+    // One that is stunned for longer already stays so.
+    const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
+    foe.stunSteps = Math.max(foe.stunSteps, steps)
+    if (!keepsItsMood(foe)) setMood(foe, "idle")
+  }
+  tellHit(run, blow)
+  if (foe.health <= 0) fell(run, foe, direction)
+  else if (isAnswer) counter?.answer(foe, run)
+}
+
+/**
+ * Takes a little from a foe that hardly notices, whatever it guards itself with.
+ * Tells whether it could.
+ */
+export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
+  if (foe.safeSteps > 0 || foe.isWarded) return false
+  foe.health -= damage
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
+  return true
 }
 
 /** Takes a part of the hero's gold, which the foe then has on it. */

@@ -1,4 +1,4 @@
-import { type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
+import { blowStats, type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
   type Aim,
@@ -537,13 +537,21 @@ const tired = (still: Change, time: number): Change => {
 }
 const CASTING_STEPS = 9
 
+const isCasting = ({ hero, stats }: Run) => {
+  const { fireflies, fireflyRest, bees, doorDamage } = stats
+  if (fireflies > 0) return hero.spellRest > fireflyRest - CASTING_STEPS
+  // A whistle, or a door, needs no more than a moment.
+  return (bees > 0 || doorDamage > 0) && hero.spellRest > 0
+}
+
 const isRunning = ({ isGrounded, vx }: Hero) => isGrounded && Math.abs(vx) > 1
 
 /** Which cut of its swing the hero is in, and for how many steps. */
 export const cutOf = ({
   hero,
-  stats,
+  stats: usual,
 }: Run): Readonly<{ cut: number; at: number; steps: number }> | null => {
+  const stats = blowStats(hero, usual)
   if (swingPhase(hero, stats) !== "active") return null
   const steps = Math.ceil(stats.active / stats.cuts)
   const passed = hero.moveSteps - stats.windup
@@ -583,7 +591,8 @@ const swingAim = (
   isSteady: boolean,
   time: number,
 ): Aim<HeroNumber> | null => {
-  const { hero, stats } = run
+  const { hero } = run
+  const stats = blowStats(hero, run.stats)
   const phase = swingPhase(hero, stats)
   if (!phase) return null
   const number = hero.swings
@@ -641,7 +650,8 @@ export const aimOf = (
   if (hero.move === "hurt") return aim("hurt", 5, overshoot, hurt)
   const byKnack = moves.knack(run, clock)
   if (byKnack) return byKnack
-  if (hero.move === "dash") return aim("dash", 12, dart, moves.dashing)
+  if (hero.move === "dash")
+    return aim("dash", run.stats.dashSteps, dart, moves.dashing)
   if (hero.move === "plunge") {
     return isPlunging(hero)
       ? aim("plunge", 3, overshoot, moves.plunging)
@@ -669,8 +679,7 @@ export const aimOf = (
   if (hero.conjuring > 0) {
     return aim("conjuring", 4, overshoot, moves.casting, legs)
   }
-  const { fireflies, fireflyRest } = run.stats
-  if (fireflies > 0 && hero.spellRest > fireflyRest - CASTING_STEPS) {
+  if (isCasting(run)) {
     return aim("casting", 4, overshoot, moves.casting, legs)
   }
   if (!hero.isGrounded) return aim("air", 7, easeOut, air)

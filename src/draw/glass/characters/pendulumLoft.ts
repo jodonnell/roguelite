@@ -96,6 +96,7 @@ export const pendulumLoft: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#b8925a", "#c49e66", "#a88450"],
   shine: { x: MIDDLE, y: DIAL.y },
   sun: { x: 560, y: -420 },
   back(cut) {
@@ -172,9 +173,6 @@ export const pendulumLoft: Character = {
       light: 0.6,
       cut: fan(MIDDLE, DIAL.y, 12, [66]),
     })
-  },
-  front(cut) {
-    const timber = { colors: WOOD, light: 0.6, unlit: 0.7 }
     for (const [row, from, to, wide] of STEPS) {
       const [left, right, y] = [from * 60, to * 60, row * 60]
       const middle = (left + right) / 2

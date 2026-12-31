@@ -8,6 +8,8 @@ import {
 import type { GameEvent } from "./events"
 import { CELL, cellAt, type Grid } from "./grid"
 import type { KnackState } from "./heroes/knacks"
+import { allStyles } from "./heroes/styles"
+import type { Moving } from "./heroes/styles/style"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
 import { callBack } from "./callBack"
@@ -26,11 +28,10 @@ const GROUND_BRAKING = 2.2
 const AIR_ACCELERATION = 1.2
 const AIR_BRAKING = 0.7
 
-const JUMP_SPEED = 21
-const AIR_JUMP_SPEED = 18.5
+/** A jump in the air, as a part of one from the ground. */
+const AIR_JUMP = 18.5 / 21
 const RISE_GRAVITY = 1
 const FALL_GRAVITY = 1.35
-const MAX_FALL_SPEED = 23
 /** At the top of a held jump, gravity is weaker: there is time to aim. */
 const APEX_SPEED = 2.5
 const APEX_GRAVITY = 0.5
@@ -61,13 +62,10 @@ const BOUNCE_SAFE_STEPS = 12
 /** For how long a hit hero is thrown back, and does nothing else. */
 const HURT_STEPS = 16
 
-const DASH_STEPS = 12
-export const DASH_SPEED = 23
-/** From the start of a dash to the next one. */
-const DASH_REST_STEPS = 32
-
 /** How fast it slides down a wall that it clings to. */
 const SLIDE_SPEED = 2.4
+/** How fast it runs up one, if it can. */
+const WALL_RUN_SPEED = 10
 const HOP_UP_SPEED = 19
 const HOP_ASIDE_SPEED = 11
 /** After a hop from a wall it can't turn back to it for so long. */
@@ -78,6 +76,8 @@ type Move = "free" | "swing" | "plunge" | "dash" | "hurt" | "knack"
 
 export type Hero = Body & {
   facing: Direction
+  /** The side that it keeps facing whichever way it goes, or 0. */
+  guard: Direction | 0
   health: number
   /** Steps for which nothing can hurt it. */
   safeSteps: number
@@ -109,6 +109,8 @@ export type Hero = Body & {
   coyote: number
   /** The side of the wall that it clings to, or 0. */
   cling: Direction | 0
+  /** For how many steps it can still run up a wall, until it has a floor again. */
+  wallSteps: number
   /** Steps in which it flies off from a wall, wherever it wants to go. */
   hopSteps: number
   /** It rises by a jump that letting go of the key cuts short. */
@@ -116,11 +118,18 @@ export type Hero = Body & {
   airJumps: number
   dashes: number
   dashRest: number
+  /** The way that was held as it began to dash, or 0. */
+  dashWay: Direction | 0
   spellRest: number
   /** For how many steps it is still seen to cast a spell that it has found. */
   conjuring: number
   /** How many times it has swung. */
   swings: number
+  /** What this swing or plunge does otherwise than its stats say, if anything. */
+  blow: Readonly<Partial<Stats>> | null
+  /** How many blows in a row it has struck, if it counts them, and for how long. */
+  chain: number
+  chainLeft: number
   /** This swing goes up, and not ahead. */
   isHigh: boolean
   /** The tip has hit in this swing, so that it needs no long rest. */
@@ -150,6 +159,7 @@ export const createHero = (
 ): Hero => ({
   ...createBody(x, y, HERO_WIDTH, HERO_HEIGHT),
   facing: 1,
+  guard: 0,
   health: stats.health,
   safeSteps: 0,
   moths: stats.moths,
@@ -169,14 +179,19 @@ export const createHero = (
   takeWait: 0,
   coyote: 0,
   cling: 0,
+  wallSteps: stats.wallRun,
   hopSteps: 0,
   isJumping: false,
   airJumps: stats.airJumps,
   dashes: stats.dashes,
   dashRest: 0,
+  dashWay: 0,
   spellRest: 0,
   conjuring: 0,
   swings: 0,
+  blow: null,
+  chain: 0,
+  chainLeft: 0,
   isHigh: false,
   isQuick: false,
   charge: 0,
@@ -208,10 +223,26 @@ export const startMove = (hero: Hero, move: Move) => {
   hero.moveSteps = 0
 }
 
+/** How it attacks and dashes, if not as all do. */
+export const attackOf = ({ ownAttack }: Stats) =>
+  ownAttack ? allStyles()[ownAttack]?.attack : undefined
+export const dashOf = ({ ownDash }: Stats) =>
+  ownDash ? allStyles()[ownDash]?.dash : undefined
+
+/** Its stats as they are in the blow that it strikes just now. */
+export const blowStats = (
+  { move, blow, hasSlammed }: Hero,
+  stats: Stats,
+): Stats => {
+  const isStriking = move === "swing" || move === "plunge" || hasSlammed
+  return blow && isStriking ? { ...stats, ...blow } : stats
+}
+
 /** What it gets back by standing, or by bouncing. */
 export const refresh = (hero: Hero, stats: Stats) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
+  hero.wallSteps = stats.wallRun
 }
 
 /** Throws the hero up again from what its plunge has hit. */
@@ -229,18 +260,23 @@ const approach = (value: number, target: number, change: number) =>
     ? Math.min(target, value + change)
     : Math.max(target, value - change)
 
-const wayOf = ({ held }: Hero) => Number(held.right) - Number(held.left)
+const wayOf = ({ held }: Hero): Direction | 0 =>
+  held.left === held.right ? 0 : held.right ? 1 : -1
 
 const faceWay = (hero: Hero) => {
   if (hero.cling !== 0) {
     hero.facing = hero.cling > 0 ? -1 : 1
     return
   }
+  if (hero.guard !== 0) {
+    hero.facing = hero.guard
+    return
+  }
   const way = wayOf(hero)
   if (way !== 0) hero.facing = way > 0 ? 1 : -1
 }
 
-const run = (hero: Hero, speed: number) => {
+const run = (hero: Hero, { airControl }: Stats, speed: number) => {
   if (hero.hopSteps > 0) return
   const way = wayOf(hero)
   const isSpeedingUp = way !== 0
@@ -249,8 +285,8 @@ const run = (hero: Hero, speed: number) => {
       ? GROUND_ACCELERATION
       : GROUND_BRAKING
     : isSpeedingUp
-      ? AIR_ACCELERATION
-      : AIR_BRAKING
+      ? AIR_ACCELERATION * airControl
+      : AIR_BRAKING * airControl
   // Turning round brakes and speeds up at once, so that it isn't sluggish.
   const isTurning = isSpeedingUp && hero.vx * way < 0
   hero.vx = approach(
@@ -260,7 +296,12 @@ const run = (hero: Hero, speed: number) => {
   )
 }
 
-const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
+const jump = (
+  hero: Hero,
+  { jumpSpeed, wallRun }: Stats,
+  grid: Grid,
+  events: GameEvent[],
+) => {
   if (hero.jumpWait === 0) return
   const { x, y } = hero
   if (hero.isGrounded && hero.held.down && dropThrough(hero, grid)) {
@@ -269,17 +310,18 @@ const jump = (hero: Hero, grid: Grid, events: GameEvent[]) => {
     return
   }
   if (hero.isGrounded || hero.coyote > 0) {
-    hero.vy = -JUMP_SPEED
+    hero.vy = -jumpSpeed
     events.push({ type: "jump", x, y })
   } else if (hero.cling !== 0) {
     hero.vx = -hero.cling * HOP_ASIDE_SPEED
     hero.vy = -HOP_UP_SPEED
     hero.hopSteps = HOP_STEPS
     hero.cling = 0
+    hero.wallSteps = wallRun
     events.push({ type: "jump", x, y })
   } else if (hero.airJumps > 0) {
     hero.airJumps -= 1
-    hero.vy = -AIR_JUMP_SPEED
+    hero.vy = -jumpSpeed * AIR_JUMP
     events.push({ type: "airJump", x, y })
   } else return
   hero.jumpWait = 0
@@ -297,25 +339,29 @@ const cutJump = (hero: Hero) => {
   }
 }
 
-const applyGravity = (hero: Hero, { floatSpeed }: Stats) => {
+const applyGravity = (
+  hero: Hero,
+  { floatSpeed, fallSpeed, gravity }: Stats,
+) => {
   const isAtApex =
     !hero.isGrounded && hero.held.jump && Math.abs(hero.vy) < APEX_SPEED
-  const gravity = isAtApex
+  const pull = isAtApex
     ? APEX_GRAVITY
     : hero.vy < 0
       ? RISE_GRAVITY
       : FALL_GRAVITY
-  const falls = hero.held.jump ? (floatSpeed ?? MAX_FALL_SPEED) : MAX_FALL_SPEED
+  const falls = hero.held.jump ? (floatSpeed ?? fallSpeed) : fallSpeed
   const most = hero.cling === 0 ? falls : SLIDE_SPEED
-  hero.vy = Math.min(most, hero.vy + gravity)
+  hero.vy = Math.min(most, hero.vy + pull * gravity)
 }
 
-const tryDash = (hero: Hero, events: GameEvent[]) => {
+const tryDash = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   if (hero.dashWait === 0 || hero.dashes === 0 || hero.dashRest > 0) return
   faceWay(hero)
   hero.dashWait = 0
   hero.dashes -= 1
-  hero.dashRest = DASH_REST_STEPS
+  hero.dashRest = stats.dashRest
+  hero.dashWay = wayOf(hero)
   hero.isJumping = false
   startMove(hero, "dash")
   events.push({ type: "dash", x: hero.x, y: hero.y, direction: hero.facing })
@@ -323,10 +369,12 @@ const tryDash = (hero: Hero, events: GameEvent[]) => {
 
 /** Which part of a swing the hero is in, if it swings at all. */
 export const swingPhase = (
-  { move, moveSteps, isQuick }: Hero,
-  { windup, active, recovery, tipRecovery }: Stats,
+  hero: Hero,
+  stats: Stats,
 ): "windup" | "active" | "recovery" | null => {
+  const { move, moveSteps, isQuick } = hero
   if (move !== "swing") return null
+  const { windup, active, recovery, tipRecovery } = blowStats(hero, stats)
   if (moveSteps < windup) return "windup"
   if (moveSteps < windup + active) return "active"
   const rest = isQuick ? (tipRecovery ?? recovery) : recovery
@@ -334,8 +382,10 @@ export const swingPhase = (
 }
 
 /** Whether the blow is as strong as it gets by waiting. */
-export const isCharged = ({ charge }: Hero, { chargeSteps }: Stats) =>
-  chargeSteps > 0 && charge >= chargeSteps
+export const isCharged = (hero: Hero, stats: Stats) => {
+  const { chargeSteps } = blowStats(hero, stats)
+  return chargeSteps > 0 && hero.charge >= chargeSteps
+}
 
 /** Keeps a swing from its first cut while the key is held. */
 const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
@@ -348,27 +398,54 @@ const holdBack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   events.push({ type: "charged", x: hero.x, y: hero.y })
 }
 
-/** Swings, or plunges if it is in the air and down is held. */
-const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
-  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
-  if (!isWanted || hero.move !== "free") return
+/** Goes down with the weapon first. The blow says what is other than its stats. */
+export const startPlunge = ({ hero }: Moving, blow: Hero["blow"] = null) => {
   faceWay(hero)
   hero.attackWait = 0
   hero.struck = []
-  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
-    startMove(hero, "plunge")
-    return
-  }
-  if (hero.thrown) {
-    callBack(hero.thrown)
-    return
-  }
+  hero.blow = blow
+  startMove(hero, "plunge")
+}
+
+/** Swings. The blow says what is other than its stats this time. */
+export const startBlow = (
+  { hero, stats, events }: Moving,
+  blow: Hero["blow"] = null,
+) => {
+  faceWay(hero)
+  hero.attackWait = 0
+  hero.struck = []
+  hero.blow = blow
   hero.swings += 1
-  hero.isHigh = stats.goesHigh && hero.held.up
+  hero.isHigh = (blow?.goesHigh ?? stats.goesHigh) && hero.held.up
   hero.isQuick = false
   hero.charge = 0
   startMove(hero, "swing")
   events.push({ type: "swing", x: hero.x, y: hero.y, direction: hero.facing })
+}
+
+/** Swings, or plunges if it is in the air and down is held. */
+const tryAttack = (now: Moving) => {
+  const { hero, stats } = now
+  const own = attackOf(stats)
+  if (own) {
+    own.press(now)
+    return
+  }
+  const isWanted = hero.attackWait > 0 || (stats.repeats && hero.held.attack)
+  if (!isWanted || hero.move !== "free") return
+  if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
+    startPlunge(now)
+    return
+  }
+  if (hero.thrown) {
+    faceWay(hero)
+    hero.attackWait = 0
+    hero.struck = []
+    callBack(hero.thrown)
+    return
+  }
+  startBlow(now)
 }
 
 /** Whether the swing begins to cut again just now. */
@@ -396,55 +473,65 @@ const lunge = (hero: Hero, { lunge: speed }: Stats) => {
 export const isPlunging = ({ move, moveSteps }: Hero): boolean =>
   move === "plunge" && moveSteps > PLUNGE_WINDUP
 
-const dash = (hero: Hero, stats: Stats) => {
-  hero.vx = hero.facing * DASH_SPEED
+const dash = (now: Moving) => {
+  const { hero, stats } = now
+  const own = dashOf(stats)
+  if (own) {
+    own.step(now)
+    return
+  }
+  hero.vx = hero.facing * stats.dashSpeed
   hero.vy = 0
-  if (hero.moveSteps < DASH_STEPS) return
+  if (hero.moveSteps < stats.dashSteps) return
   startMove(hero, "free")
   hero.vx = hero.facing * stats.speed
 }
 
-const MOVES: Record<
-  Exclude<Move, "knack">,
-  (hero: Hero, stats: Stats, grid: Grid, events: GameEvent[]) => void
-> = {
+const MOVES: Record<Exclude<Move, "knack">, (now: Moving) => void> = {
   dash,
-  hurt(hero) {
+  hurt({ hero }) {
     if (hero.moveSteps >= HURT_STEPS) startMove(hero, "free")
   },
-  swing(hero, stats, grid, events) {
+  swing(now) {
+    const { hero, grid, events } = now
+    attackOf(now.stats)?.during?.(now)
+    const stats = blowStats(hero, now.stats)
     holdBack(hero, stats, events)
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
-    run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
+    run(hero, stats, hero.isGrounded ? stats.speed * slow : stats.speed)
     if (hero.moveSteps === stats.windup) {
       lunge(hero, stats)
       if (stats.vault > 0 && hero.isGrounded) vault(hero, stats)
     }
     if (isNextCut(hero, stats)) hero.struck = []
-    jump(hero, grid, events)
+    jump(hero, stats, grid, events)
     cutJump(hero)
     if (!phase) {
       startMove(hero, "free")
       // Only a new press calls back what has just been thrown.
       if (hero.thrown) hero.attackWait = 0
     }
-    tryAttack(hero, stats, events)
-    tryDash(hero, events)
+    tryAttack(now)
+    tryDash(hero, now.stats, events)
   },
-  plunge(hero, stats, _, events) {
-    run(hero, stats.speed * PLUNGE_STEERING)
+  plunge(now) {
+    const { hero, events } = now
+    attackOf(now.stats)?.during?.(now)
+    const stats = blowStats(hero, now.stats)
+    run(hero, stats, stats.speed * PLUNGE_STEERING)
     // A little up first, which shows what is coming.
     hero.vy = isPlunging(hero) ? PLUNGE_SPEED : -1
-    tryDash(hero, events)
+    tryDash(hero, now.stats, events)
   },
-  free(hero, stats, grid, events) {
+  free(now) {
+    const { hero, stats, grid, events } = now
     faceWay(hero)
-    run(hero, stats.speed)
-    jump(hero, grid, events)
+    run(hero, stats, stats.speed)
+    jump(hero, stats, grid, events)
     cutJump(hero)
-    tryAttack(hero, stats, events)
-    tryDash(hero, events)
+    tryAttack(now)
+    tryDash(hero, stats, events)
   },
 }
 
@@ -464,13 +551,22 @@ const land = (hero: Hero, stats: Stats, events: GameEvent[]) => {
 const wallHeld = (hero: Hero, grid: Grid): Direction | 0 => {
   const way = wayOf(hero)
   const isBusy = hero.move !== "free" && hero.move !== "swing"
-  if (way === 0 || hero.isGrounded || hero.vy < 0 || isBusy) return 0
+  if (way === 0 || hero.isGrounded || isBusy || hero.hopSteps > 0) return 0
+  const isRunningUp = hero.wallSteps > 0
+  if (hero.vy < 0 && !isRunningUp) return 0
   const column = Math.floor((hero.x + way * (hero.width / 2 + 1)) / CELL)
   const isWallAt = (up: number) =>
     cellAt(grid, column, Math.floor((hero.y - up) / CELL)) === "solid"
-  // Hands and feet both need a hold.
-  if (!isWallAt(1) || !isWallAt(hero.height * 0.7)) return 0
+  // Hands and feet both need a hold. Whoever runs gets over the edge on its feet.
+  if (!isWallAt(1) || (!isRunningUp && !isWallAt(hero.height * 0.7))) return 0
   return way > 0 ? 1 : -1
+}
+
+/** Up a wall that it holds on to, as long as it has breath for that. */
+const runUp = (hero: Hero) => {
+  if (hero.cling === 0 || hero.wallSteps === 0) return
+  hero.wallSteps -= 1
+  hero.vy = Math.min(hero.vy, -WALL_RUN_SPEED)
 }
 
 /** What comes of standing on something, and of having just come down on it. */
@@ -487,9 +583,11 @@ export const stand = (
 
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
-  if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
+  const isHeld = hero.move === "dash" && !dashOf(stats)?.falls
+  if (!isHeld && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
   hero.cling = stats.clings ? wallHeld(hero, grid) : 0
+  runUp(hero)
   if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
   else hero.coyote = countDown(hero.coyote)
 }
@@ -521,9 +619,11 @@ export const stepHero = (
     hero.streakLeft = countDown(hero.streakLeft)
   }
   if (hero.streakLeft === 0) hero.streak = 0
+  hero.chainLeft = countDown(hero.chainLeft)
+  if (hero.chainLeft === 0) hero.chain = 0
   tell("step")
   if (hero.move === "knack") tell("move")
-  else MOVES[hero.move](hero, stats, grid, events)
+  else MOVES[hero.move]({ hero, stats, grid, events })
   const wasGrounded = hero.isGrounded
   move(hero, grid, stats, events)
   if (hero.isGrounded && !wasGrounded) tell("landed")

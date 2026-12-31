@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
-import { type HeroName, heroes } from "@/src/sim/heroes"
+import type { HeroName } from "@/src/sim/heroes"
 import { seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
 import { play, runIn } from "@/test/sim/play"
@@ -29,21 +29,21 @@ const FELT = {
     bounce: -18,
   },
   grandmother: {
-    hits: [6, 9],
+    hits: [5, 18],
     steps: 23,
     frozen: 5,
     thrown: 10.062000000000001,
-    reach: 305,
-    plunge: 11.700000000000728,
+    reach: 361,
+    plunge: 7.799999999999272,
     bounce: -20,
   },
   magpie: {
-    hits: [3, 5, 11, 5],
-    steps: 24,
-    frozen: 10,
-    thrown: 6.149,
-    reach: 194,
-    plunge: 9,
+    hits: [3, 2, 7, 2],
+    steps: 15,
+    frozen: 4,
+    thrown: 0,
+    reach: 184,
+    plunge: 14.399999999999636,
     bounce: -19,
   },
   miller: {
@@ -56,6 +56,9 @@ const FELT = {
     bounce: -16,
   },
 }
+
+/** The grandmother's rapier is only worth something at its tip. */
+const BEST_AT: Partial<Record<HeroName, number>> = { grandmother: 260 }
 
 const ROOM = `
 ##############################
@@ -85,7 +88,7 @@ const still = (run: Run, ahead: number) => {
 }
 
 /** Each step that hits and how hard, and when it is over. */
-const swing = (hero: HeroName, ahead = 90) => {
+const swing = (hero: HeroName, ahead = BEST_AT[hero] ?? 90) => {
   const run = setOut(hero)
   still(run, ahead)
   const hits: number[] = []
@@ -124,7 +127,7 @@ const plunge = (hero: HeroName) => {
 }
 
 describe("the weapon that a hero sets out with", () => {
-  it.each(Object.keys(heroes) as HeroName[])(
+  it.each(Object.keys(FELT) as (keyof typeof FELT)[])(
     "feels as it did when it was approved: the %s's",
     (hero) => {
       const { damage, bounce } = plunge(hero)

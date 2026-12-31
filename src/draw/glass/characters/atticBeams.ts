@@ -2,6 +2,7 @@ import { bricks, fan, shards } from "../cuts"
 import { ellipse, limb } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { ledge } from "./holding"
 import {
   at,
   beam,
@@ -199,6 +200,7 @@ export const atticBeams: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#9c8468", "#a89074", "#907a60"],
   hasRoses: false,
   back(cut) {
     slab(cut, [1, 0, 95, 16], {
@@ -271,6 +273,20 @@ export const atticBeams: Character = {
         colors: TIMBER,
         light: 0.42,
         cut: level(150),
+      })
+    }
+  },
+  holds(cut) {
+    // The spine of the whale is the way through, and so is its tongue.
+    for (const run of [
+      [12, 31, 10],
+      [31, 53, 9],
+      [53, 68, 10],
+      [7, 15, 13],
+    ] as const) {
+      ledge(cut, run, {
+        colors: ["#d0c4a4", "#dcd0b0", "#c2b698"],
+        cut: upright(60),
       })
     }
   },

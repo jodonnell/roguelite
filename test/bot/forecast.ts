@@ -81,9 +81,11 @@ export const forecast = (
     ...run,
     finds: structuredClone(run.finds),
     odd: structuredClone(run.odd),
+    secrets: structuredClone(run.secrets),
     random: (sight.step * 7919) >>> 0,
     rooms,
     hero,
+    // It is only thought of, and so is whom it strikes.
     shots: sight.shots.map(copyShot),
     events: [],
   }

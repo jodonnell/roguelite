@@ -23,6 +23,8 @@ export type Blow = {
   push: number
   /** Neither a guard nor a ward stops it. */
   isMighty: boolean
+  /** It takes health, but neither moves the foe nor stops what it is doing. */
+  isLight: boolean
 }
 
 /** What is about to hurt the hero, and from which side it comes. */

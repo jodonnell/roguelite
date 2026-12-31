@@ -1,0 +1,91 @@
+import type { HeroName } from "@/src/sim/heroes"
+
+/** What it may hold from now on. */
+export type Plan = Readonly<{
+  way: number
+  after: number
+  turnAt: number
+  /** For how many steps jump is held, from which step on. */
+  jumpAt: number
+  jumpFor: number
+  /** It lets itself fall through a platform, or plunges. */
+  down: boolean
+  /** From which step on it holds the attack, and for how many. */
+  attackAt: number
+  attackFor: number
+  dashAt: number
+  castAt: number
+}>
+
+export const NEVER = 1000
+export const plan = (what: Partial<Plan>): Plan => ({
+  way: 0,
+  after: what.way ?? 0,
+  turnAt: NEVER,
+  jumpAt: NEVER,
+  jumpFor: NEVER,
+  down: false,
+  attackAt: NEVER,
+  attackFor: 1,
+  dashAt: NEVER,
+  castAt: NEVER,
+  ...what,
+})
+
+const SIDES = [1, -1]
+/** It holds the key for as long as it means to stab. */
+const stabbing = { attackFor: 40 }
+/** Through a foe and back at it, over it, or around it. */
+const magpieOnGround: readonly Plan[] = [
+  ...SIDES.flatMap((way) => [
+    plan({ way, dashAt: 1, attackAt: 11, turnAt: 10, after: 0, ...stabbing }),
+    plan({ way, dashAt: 9, attackAt: 19, turnAt: 18, after: 0, ...stabbing }),
+    plan({ way, jumpAt: 1, dashAt: 9, attackAt: 19, ...stabbing }),
+    plan({ way, attackAt: 1, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 3, after: 0, ...stabbing }),
+    plan({ way, jumpAt: 1, attackAt: 9, ...stabbing }),
+    plan({ way, jumpAt: 1, attackAt: 9, turnAt: 14, after: 0, ...stabbing }),
+    plan({
+      way,
+      jumpAt: 1,
+      attackAt: 16,
+      turnAt: 16,
+      after: -way,
+      ...stabbing,
+    }),
+  ]),
+  plan({ attackAt: 1, ...stabbing }),
+  plan({ jumpAt: 1, attackAt: 9, ...stabbing }),
+]
+const magpieInAir: readonly Plan[] = [
+  ...SIDES.flatMap((way) => [
+    plan({ way, dashAt: 1, attackAt: 11, turnAt: 10, after: 0, ...stabbing }),
+    plan({ way, attackAt: 1, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 4, after: 0, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 4, after: -way, ...stabbing }),
+  ]),
+  plan({ attackAt: 1, ...stabbing }),
+]
+/**
+ * The grandmother lunges when they come into reach, backs off until they do, and
+ * steps back to answer.
+ */
+const lunges = [1, -1, 0].flatMap((way) => [
+  ...[4, 14, 20].map((attackAt) => plan({ way, attackAt })),
+  // A step the other way first, to be the right distance away.
+  plan({ way, after: 0, turnAt: 8, attackAt: 9 }),
+])
+const ripostes = [1, -1, 0].flatMap((way) =>
+  [0, 5].flatMap((dashAt) => [
+    plan({ way, dashAt, attackAt: dashAt + 5 }),
+    plan({ way, dashAt, attackAt: dashAt + 14 }),
+  ]),
+)
+
+/** What a hero with a style of its own may try as well, on the ground and in the air. */
+export const OWN_PLANS: Partial<
+  Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
+> = {
+  grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
+  magpie: { ground: magpieOnGround, air: magpieInAir },
+}
