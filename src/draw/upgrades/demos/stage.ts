@@ -129,7 +129,7 @@ export const createDemoStage = (
   const tricks = createTricksView()
   const ground = new Container()
   /** A demo is shown over and over, and each picture is kept. */
-  const floors = new Map<Demo, Glass>()
+  const floors = new Map<UpgradeName, Glass>()
   const world = new Container({
     scale: SMALL,
     children: [
@@ -182,9 +182,9 @@ export const createDemoStage = (
     for (const child of ground.removeChildren()) {
       child.destroy({ children: true })
     }
-    const { demo, run } = now
-    const floor = floors.get(demo) ?? floorsOf(run.rooms[run.at])
-    floors.set(demo, floor)
+    const { name, run } = now
+    const floor = floors.get(name) ?? floorsOf(run.rooms[run.at])
+    floors.set(name, floor)
     ground.addChild(createPart(floor).view)
     hero.step(now.run)
     foes.step(now.run)
