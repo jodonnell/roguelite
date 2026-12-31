@@ -10,10 +10,13 @@ import type { Piece } from "@/src/sim/furniture/piece"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot, ShotLook } from "@/src/sim/shots"
+import { rooms as templates } from "@/src/sim/rooms"
+import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
+import type { WeaponName } from "@/src/sim/weapons"
 import { bitOf } from "./furniture/going"
+import type { Ground } from "./heroes/feet"
 import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
@@ -25,7 +28,7 @@ import type { Maker } from "./voices"
 /** It can be broken off by a "hush" of all who make it. */
 type Voiced = { voices: readonly Maker[] }
 /** With what the hero did it: something found, or null for its own weapon. */
-type Armed = { weapon: string | null }
+type Armed = { weapon: WeaponName | null }
 type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
@@ -43,6 +46,8 @@ type Retold =
   | "seam"
   | "thud"
   | "find"
+  | "take"
+  | "land"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -56,9 +61,11 @@ export type Cue = Readonly<
         cuts: number
       })
     /** What found weapons do beside that. */
-    | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
     | { type: "plunge" }
+    | { type: "land"; on: Ground }
+    /** The hero walks. `way` is 1 up a slope, and -1 down. */
+    | { type: "step"; on: Ground; way: -1 | 0 | 1; nth: number }
     /** `streak` is how many hits went before it, if the weapon counts them. */
     | (Armed & {
         type: "foeHit"
@@ -188,6 +195,9 @@ const SLOW_SWING = 33
 /** Coins that come within this time of each other are in a row. */
 const ROW_STEPS = STEPS_PER_SECOND * 0.7
 
+/** What the hero sends out that hits by itself, and not with its weapon. */
+const SENT: readonly ShotLook[] = ["firefly", "soup"]
+
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
 
@@ -226,6 +236,15 @@ type Seen = {
 }
 
 const isWaiting = ({ waits, age }: Shot) => !!waits && age <= waits
+
+/** How far the hero gets with a step, as it is drawn. */
+const STRIDE = CELL * 1.25
+
+const groundOf = ({ hero, castle, at }: Run): Ground => {
+  if (!hero.tilt) return "flat"
+  const { slopes }: RoomTemplate = templates[castle.rooms[at].template]
+  return slopes === "stairs" ? "stairs" : "ramp"
+}
 
 /** The bit of its state that a piece is at, in a word. */
 const wordOf = (piece: Piece) => `${piece.state} ${bitOf(piece)}`
@@ -297,6 +316,8 @@ const createRunListener = () => {
     heard.set(key, before + more)
     return before
   }
+  /** How far the hero has walked since it last came to stand. */
+  let walked = 0
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
 
@@ -306,7 +327,7 @@ const createRunListener = () => {
     const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
-    const weapon = weaponOf(run)
+    const { weapon } = run
     return { type: "swing", side, heft, windupSeconds, cuts, weapon }
   }
 
@@ -319,21 +340,36 @@ const createRunListener = () => {
     return [swingOf(run, 0)]
   }
 
+  const ofFeet = (run: Run): Cue[] => {
+    const { isGrounded, move, vx, tilt, x } = run.hero
+    if (!isGrounded || move !== "free" || vx === 0) {
+      walked = 0
+      return []
+    }
+    const before = Math.floor(walked / STRIDE)
+    walked += Math.abs(vx)
+    const nth = Math.floor(walked / STRIDE)
+    if (nth === before) return []
+    const way = Math.sign(tilt * vx) as -1 | 0 | 1
+    const on = groundOf(run)
+    return [{ type: "step", side: sideIn(run, x), on, way, nth }]
+  }
+
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
     const side = sideIn(run, event.x)
     const { heir } = run
-    const name: string = event.type
-    if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
     switch (event.type) {
+      case "take":
+        return { type: "take", side, weapon: run.weapon }
       case "swing":
         return swingOf(run, run.stats.windup)
       case "foeHit": {
         const foe = before.kinds.get(event.foe) ?? "biter"
         const byItself = run.events.some(
-          (other) => other.type === "burst" && isSent(other.shot),
+          (other) => other.type === "burst" && SENT.includes(other.shot),
         )
-        const weapon = byItself ? null : weaponOf(run)
-        const streak = streakOf(run)
+        const weapon = byItself ? null : run.weapon
+        const { streak } = run.hero
         return {
           type: "foeHit",
           side,
@@ -358,6 +394,8 @@ const createRunListener = () => {
         )
         return { type: "thud", side, foe: by?.kind ?? null }
       }
+      case "land":
+        return { type: "land", side, on: groundOf(run) }
       case "find": {
         const { find } = event
         const count = run.finds.tallies[find] ?? 0
@@ -562,7 +600,7 @@ const createRunListener = () => {
     if (torn.length > 0) cues.push({ type: "hush", side: 0, voices: torn })
     for (const event of run.events) {
       if (event.type === "rustle" && torn.includes(leafAt(event))) continue
-      if (event.type === "swing" && canHoldBack(run)) {
+      if (event.type === "swing" && run.stats.chargeSteps > 0) {
         isHeldBack = true
         continue
       }
@@ -576,6 +614,7 @@ const createRunListener = () => {
       cues.push({ type: "heroFell", side })
     }
     cues.push(
+      ...ofFeet(run),
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
