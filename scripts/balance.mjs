@@ -390,13 +390,13 @@ if (isWanted("legacies")) {
 }
 
 if (isWanted("parts")) {
-  for (const spent of [0, 700, 1800, 4000]) {
+  for (const spent of [0, 1800, 6000, 15_000]) {
     const list = (await playAll(runs(24, { spent }))).flat()
     printParts(`Part after part, with ${spent} gold spent`, list)
     console.log(`\nOf all: ${JSON.stringify(summary(list))}`)
   }
   // Whoever sets out deeper has a family that has been there.
-  for (const spent of [700, 1800]) {
+  for (const spent of [6000, 15_000]) {
     for (let first = 1; first < BOSSES.length; first += 1) {
       const setting = { spent, part: first }
       const list = (await playAll(runs(16, setting))).flat()
