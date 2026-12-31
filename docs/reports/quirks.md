@@ -83,7 +83,8 @@ tests here ask that one castle out of three is won.
   (`react`), and a factor for blows and for running, which is 1 without a quirk.
 - `heirs.ts`, `legacy.ts`: `second` and `tale` of an heir.
 - `figure.ts`, `look.ts`, `moves.ts`, `hero.ts`, `view.ts`: the poses of quirks, and where the top of the head and the back are.
-- `effects.ts`: words in place of numbers for Exaggerates. `flying.ts`, `sparks.ts`: a type.
+- `effects/hits.ts`: words in place of numbers for Exaggerates. `flying.ts`, `sparks.ts`: a type.
+- `effects/quirks.ts`: names the events of quirks, as each quirk shows its own. `view.ts`: two layers in the list.
 - `run.ts` again: a card can be chosen while the hero is busy bowing. Without that the run stood still for good.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
 - `src/sim/quirks/index.ts`: `own.test.ts` draws an heir from a seed, and with it a quirk. Clockwork changes how fast that

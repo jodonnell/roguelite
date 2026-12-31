@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import type { Run } from "@/src/sim/state"
 import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
@@ -35,6 +36,13 @@ type View = Readonly<{
   draw: (game: Game, alpha: number) => void
 }>
 
+/** A part of what is seen of the room. Some only stand there. */
+type Layer = Readonly<{
+  view: Container
+  step?: (run: Run) => void
+  draw?: (run: Run, alpha: number) => void
+}>
+
 const VEIL_FADE = 0.86
 
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
@@ -63,33 +71,41 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
+  /** The corner of what is seen of the room now. */
+  let seen = { x: 0, y: 0 }
 
-  const world = new Container({
-    children: [
-      room.view,
-      laundry.view,
-      furniture.view,
-      roomName.view,
-      leaves.view,
-      stands.view,
-      things.view,
-      trade.view,
-      effects.behind,
-      finds.back,
-      quirks.behind,
-      foes.view,
-      geese.view,
-      shots.view,
-      hero.view,
-      finds.front,
-      quirks.before,
-      furniture.front,
-      effects.front,
-    ],
-  })
-  const edge = new Container({
-    children: [hud.view, story.view],
-  })
+  /** From the back to the front. In this order they step, and are drawn. */
+  const layers: readonly Layer[] = [
+    { view: room.view },
+    laundry,
+    { view: furniture.view, draw: furniture.draw },
+    { ...roomName, draw: () => roomName.draw(world) },
+    leaves,
+    stands,
+    things,
+    trade,
+    { view: effects.behind },
+    { view: finds.back, draw: finds.draw },
+    { view: quirks.behind },
+    foes,
+    { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    shots,
+    hero,
+    { view: finds.front },
+    {
+      view: quirks.before,
+      step: quirks.step,
+      draw: (now, alpha) => quirks.draw(now, alpha, hero.spots(), seen),
+    },
+    { view: furniture.front },
+    {
+      view: effects.front,
+      step: (now) => effects.step(now, camera.at(1)),
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+  ]
+  const world = new Container({ children: layers.map(({ view }) => view) })
+  const edge = new Container({ children: [hud.view, story.view] })
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
@@ -108,21 +124,16 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves,
         things,
         foes,
+        { view: quirks.behind },
+        { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
-      quirks.behind.tint = quirks.before.tint = light * 0x10101
+      // The room is lit by what stands in it.
       furniture.step(now)
       flashes.step()
       room.step(now, furniture.lights())
-      roomName.step(now)
-      laundry.step(now)
-      trade.step(now)
-      foes.step(now)
-      geese.step(now)
-      hero.step(now)
-      quirks.step(now)
-      effects.step(now, camera.at(1))
+      for (const { step } of layers) step?.(now)
       hud.step(now, camera.at(1))
       story.step(now)
     },
@@ -139,24 +150,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const pixels = root.scale.x * app.renderer.resolution
         const whole = (value: number) => Math.round(value * pixels) / pixels
         const at = camera.at(alpha)
-        const seen = { x: whole(at.x), y: whole(at.y) }
+        seen = { x: whole(at.x), y: whole(at.y) }
         const from = room.draw(screen.run, alpha, seen)
         world.position.set(from.x + x, from.y + y)
         world.scale.set(from.scale)
-        roomName.draw(world)
-        furniture.draw(screen.run, alpha)
-        laundry.draw()
-        leaves.draw(screen.run, alpha)
-        stands.draw(screen.run, alpha)
-        things.draw(screen.run, alpha)
-        trade.draw(screen.run, alpha)
-        finds.draw(screen.run, alpha)
-        foes.draw(screen.run, alpha)
-        geese.draw(alpha)
-        shots.draw(screen.run, alpha)
-        hero.draw(screen.run, alpha)
-        quirks.draw(screen.run, alpha, hero.spots(), seen)
-        effects.draw(alpha)
+        for (const { draw } of layers) draw?.(screen.run, alpha)
         hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
