@@ -213,7 +213,7 @@ const isClearOfDoors = ({ hero }: Run, { gates }: Siege) => {
   return !gates.some((gate) => overlaps(about, gate))
 }
 
-const shut = (run: Run, { grid }: Room, siege: Siege) => {
+const shut = (run: Run, { grid, loot }: Room, siege: Siege) => {
   siege.state = "shut"
   siege.steps = 0
   // The great door of a lord is shut anyway.
@@ -227,6 +227,12 @@ const shut = (run: Run, { grid }: Room, siege: Siege) => {
         siege.bars.push({ column, row, was: grid[row][column] })
         grid[row][column] = "solid"
       }
+    }
+  }
+  // What lies in a doorway would be in the wall, so it comes to the hero.
+  for (const one of loot) {
+    if (siege.gates.some((gate) => overlaps(boxOf(one), gate))) {
+      one.isTaken = true
     }
   }
   run.events.push({ type: "gatesShut", x: run.hero.x, y: run.hero.y })
