@@ -393,7 +393,7 @@ export const createEffects = (): Effects => {
       case "furniture":
         // Dust, wherever something moves. What else there is to see is its own.
         dust(event, 8, 5)
-        if (event.what === "crash") {
+        if (event.what === "crash" || event.what === "breaks") {
           ring(event, 190, GOLD)
           dust(event, 14, 12)
           shakeBy(18)

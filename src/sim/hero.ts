@@ -49,7 +49,7 @@ const SWING_SPEED = 0.35
 const RECOVERY_SPEED = 0.65
 
 const PLUNGE_WINDUP = 5
-const PLUNGE_SPEED = 27
+export const PLUNGE_SPEED = 27
 /** What is left of the running speed in a plunge, to aim it with. */
 const PLUNGE_STEERING = 0.6
 /** After a bounce, nothing hurts the hero for this long. */

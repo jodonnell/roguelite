@@ -9,6 +9,8 @@ export type Piece = {
   /** Where its mark is in the picture: the middle of the foot of that cell. */
   homeX: number
   homeY: number
+  /** How many marks touch to make it. */
+  length: number
   x: number
   y: number
   /** How far it is turned, in radians. */
@@ -39,23 +41,44 @@ export type FurnitureKind = Readonly<{
   /** Where a blow reaches it. Without this none does. */
   boxes?: (piece: Piece, run: Run) => readonly Box[]
   /** What a blow does to it. A plunge bounces off whatever is struck. */
-  struck?: (piece: Piece, run: Run, direction: Direction) => void
-  /** What it does when the hero comes down on it. */
-  landed?: (piece: Piece, run: Run) => void
-  /** What the hero can stand on. There have to be as many at all times. */
+  struck?: (
+    piece: Piece,
+    run: Run,
+    direction: Direction,
+    /** Which of its boxes it was, from 0. */
+    which: number,
+  ) => void
+  /** What it does when the hero comes down on a ledge of it, and how fast. */
+  landed?: (piece: Piece, run: Run, speed: number, which: number) => void
+  /**
+   * What the hero can stand on. There have to be as many at all times. One that isn't
+   * there now is `NOWHERE`.
+   */
   ledges?: (piece: Piece, run: Run) => readonly Ledge[]
 }>
+
+/** A ledge that nobody can stand on. */
+export const NOWHERE: Ledge = { left: 0, right: 0, y: -1e6 }
+
+/** Whether the hero stands on a ledge now. */
+export const isOn = ({ hero }: Run, { left, right, y }: Ledge) =>
+  hero.isGrounded &&
+  Math.abs(hero.y - y) < 1 &&
+  hero.x + hero.width / 2 > left &&
+  hero.x - hero.width / 2 < right
 
 export const createPiece = (
   kind: FurnitureName,
   id: number,
   x: number,
   y: number,
+  length = 1,
 ): Piece => ({
   kind,
   id,
   homeX: x,
   homeY: y,
+  length,
   x,
   y,
   turn: 0,

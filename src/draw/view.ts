@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
@@ -34,6 +35,7 @@ const VEIL_FADE = 0.86
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
   const shots = createShotsView()
+  const camera = createCamera()
   const room = createRoomView()
   const leaves = createLeavesView()
   const furniture = createFurnitureView()
@@ -71,7 +73,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const edge = new Container({
     children: [roomName.view, hud.view, story.view],
   })
-  const run = new Container({ children: [world, veil, edge] })
+  const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
   return {
@@ -80,6 +82,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       const { run: now } = screen
       if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      camera.step(now)
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
@@ -112,9 +115,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        const camera = room.camera(screen.run, alpha)
-        world.position.set(camera.x + x, camera.y + y)
-        world.scale.set(camera.scale)
+        // On whole pixels of the screen, or the glass would shimmer as it goes by.
+        const pixels = root.scale.x * app.renderer.resolution
+        const whole = (value: number) => Math.round(value * pixels) / pixels
+        const at = camera.at(alpha)
+        const seen = { x: whole(at.x), y: whole(at.y) }
+        const from = room.draw(screen.run, alpha, seen)
+        world.position.set(from.x + x, from.y + y)
+        world.scale.set(from.scale)
         furniture.draw(screen.run, alpha)
         traps.draw(screen.run, alpha)
         leaves.draw(screen.run, alpha)
@@ -124,7 +132,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(game, seconds)
+        hud.draw(game, seconds, seen)
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }

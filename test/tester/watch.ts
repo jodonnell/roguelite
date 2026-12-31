@@ -1,11 +1,5 @@
 import { type Body, boxOf } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -105,8 +99,8 @@ export const watch = (run: Run) => {
     const isOutside = ({ x, y }: Body, by: number) =>
       x < -by ||
       y < -by ||
-      x > ROOM_COLUMNS * CELL + by ||
-      y > ROOM_ROWS * CELL + by
+      x > grid[0].length * CELL + by ||
+      y > grid.length * CELL + by
     if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {

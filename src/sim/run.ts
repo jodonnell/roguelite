@@ -13,12 +13,7 @@ import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import {
-  readPicture,
-  type RoomTemplate,
-  SIDES,
-  trapsOf,
-} from "./rooms/template"
+import { readPicture, type RoomTemplate, trapsOf } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
@@ -61,7 +56,7 @@ export const startRun = ({
   const built = plans.map((plan, room) =>
     createRoom(
       plan,
-      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
       furnitureIn(room),
       trapsOf(rooms[castle.rooms[room].template]),
