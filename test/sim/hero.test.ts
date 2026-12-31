@@ -10,7 +10,7 @@ import {
   stepHero,
 } from "@/src/sim/hero"
 import { type Input, NO_INPUT } from "@/src/sim/input"
-import type { Stats } from "@/src/sim/stats"
+import { PLAIN_STATS, type Stats } from "@/src/sim/stats"
 
 const CELLS: Record<string, Cell> = {
   ".": "empty",
@@ -164,7 +164,9 @@ describe("jumping in the air", () => {
 })
 
 describe("dashing", () => {
-  const { stats } = bellguard
+  // As whoever has no way to dash of its own.
+  const { dashSpeed, dashSteps, dashRest, ownDash } = PLAIN_STATS
+  const stats = { ...bellguard.stats, dashSpeed, dashSteps, dashRest, ownDash }
 
   it("needs no upgrade, whoever the hero is", () => {
     for (const { stats: own } of Object.values(heroes)) {

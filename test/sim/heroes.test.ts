@@ -57,13 +57,12 @@ describe("the heroes", () => {
     expect(events.filter(({ type }) => type === "foeHit")).toHaveLength(2)
   })
 
-  it("has a grandmother who reaches farthest, and a miller who hits hardest", () => {
-    const most = (stat: "reach" | "damage" | "health") =>
-      [...names].sort(
-        (a, b) => heroes[b].stats[stat] - heroes[a].stats[stat],
-      )[0]
+  it("has a grandmother who reaches farthest, a miller who hits hardest, and two who take a lot", () => {
+    const ranked = (stat: "reach" | "damage" | "health") =>
+      [...names].sort((a, b) => heroes[b].stats[stat] - heroes[a].stats[stat])
+    const most = (stat: "reach" | "damage") => ranked(stat)[0]
     expect(most("reach")).toBe("grandmother")
     expect(most("damage")).toBe("miller")
-    expect(most("health")).toBe("miller")
+    expect(ranked("health").slice(0, 2).sort()).toEqual(["bellguard", "miller"])
   })
 })

@@ -16,7 +16,8 @@ const SEEK_TURN = 0.14
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = [
+/** No blade and no bell stops these. */
+export const UNCUT: readonly ShotLook[] = [
   "bell",
   "groan",
   "gust",
