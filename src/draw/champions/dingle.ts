@@ -143,7 +143,7 @@ export const dingle = dress("dingle", {
       steps: 4,
     },
   },
-  fits: 0.84,
+  fits: 0.87,
   glow: { color: "#8a4ac0", floor: "#ffb04a" },
   splinters: [VIOLET, HIGH, BRONZE, GOLD, "#38c0b0"],
 })

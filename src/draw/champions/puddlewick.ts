@@ -92,6 +92,8 @@ export const puddlewick = dress("puddlewick", {
         skirt: { wide: 0.12, tall: -0.1 },
         trunk: { turn: -0.12, tall: -0.12, wide: 0.16 },
         head: { turn: -0.12, tall: 0.12, wide: 0.12, y: -2 },
+        nearSleeve: { turn: 0.3, x: 8 },
+        farSleeve: { turn: -0.3, x: -10 },
         flame: { tall: 0.9, wide: 0.5 },
         leftTaper: { tall: 0.7, wide: 0.3 },
         rightTaper: { tall: 0.7, wide: 0.3 },
@@ -103,17 +105,24 @@ export const puddlewick = dress("puddlewick", {
         skirt: { wide: -0.04, tall: 0.04 },
         trunk: { turn: -0.06, tall: 0.14, wide: -0.08 },
         head: { turn: -0.08, y: -6 },
+        nearSleeve: { turn: 0.35, x: 8 },
+        farSleeve: { turn: -0.35, x: -14 },
         flame: { tall: 0.3 },
       },
       steps: 6,
     },
     windup: {
-      pose: { trunk: { turn: -0.17, tall: 0.1 }, head: { turn: -0.2, y: -4 } },
+      pose: {
+        trunk: { turn: -0.17, tall: 0.1 },
+        head: { turn: -0.2, y: -4 },
+        nearSleeve: { turn: 0.6, x: 8 },
+      },
     },
     strike: {
       pose: {
         trunk: { turn: 0.1, tall: -0.05 },
         head: { turn: 0.12, y: 0 },
+        farSleeve: { turn: -0.35, x: -22 },
       },
     },
     rest: {

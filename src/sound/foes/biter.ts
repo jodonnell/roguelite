@@ -19,6 +19,13 @@ export const biter: Partial<FoeVoice> = {
     noise(synth, { from: 1300, loud: 0.5, q: 0.8, ...snap })
     tone(synth, { type: "triangle", from: 330, to: 140, loud: 0.3, ...snap })
   },
+  rest(synth, { attack }) {
+    if (attack !== "stuck") return
+    // Its teeth are in the wall, and hum.
+    const wobble = { rate: 23, depth: 22 }
+    const twang = { length: 0.5, loud: 0.26, cutoff: 1500, wobble }
+    tone(synth, { type: "triangle", from: 196, to: 165, ...twang })
+  },
   hit(synth) {
     noise(synth, { from: vary(2400, 0.15), length: 0.11, loud: 0.34, q: 0.6 })
   },

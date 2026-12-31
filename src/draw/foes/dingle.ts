@@ -9,7 +9,7 @@ import {
 } from "../glass/brush"
 import { lampEye, type Look } from "../glass/gaze"
 import type { Glass } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { creep, easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { NO_LEAD } from "./pieces"
 
@@ -86,13 +86,88 @@ const ringing = (way: 1 | -1, color: string): Glass =>
     outer: NO_LEAD,
   }))
 
+/** A corner of its sheet that it uses as a hand, from 0, 0 down. */
+const hand: Glass = [
+  {
+    points: [
+      -9, -5, 8, -6, 14, 10, 19, 25, 12, 24, 8, 33, 1, 26, -6, 31, -9, 22, -16,
+      22, -13, 8,
+    ],
+    colors: [MOON],
+    light: 1.2,
+    outer: 5,
+    painted: {
+      deep: MOON_DEEP,
+      high: MOON_HIGH,
+      round: 9,
+      strokes: [
+        line([-1, 2, -2, 12, 1, 22], 2.6, { paint: "#1a3a8a", strength: 0.6 }),
+      ],
+    },
+  },
+]
+
+/** What trails after it, as it is a ghost for all that. */
+const tail = (long: number): Glass => [
+  {
+    points: [
+      -4,
+      -13,
+      long * 0.35,
+      -13,
+      long * 0.7,
+      -8,
+      long,
+      -1,
+      long * 0.72,
+      7,
+      long * 0.35,
+      11,
+      -4,
+      13,
+    ],
+    colors: [MOON],
+    light: 1.02,
+    outer: 5,
+    painted: {
+      deep: MOON_DEEP,
+      high: MOON_HIGH,
+      round: 9,
+      grain: 0,
+      strokes: [
+        line([2, 0, long * 0.4, 1, long * 0.8, 0], 2.6, {
+          paint: "#1a3a8a",
+          strength: 0.6,
+        }),
+      ],
+    },
+  },
+]
+
+const HIDDEN = { wide: -1, tall: -1 }
+const SILENT = { leftRing: HIDDEN, rightRing: HIDDEN }
+
 /** The ghost of a small bell, that keeps others from harm. */
 export const dingle: FoeGlass = {
-  scale: 0.53,
+  scale: 0.5,
   trick: ["clapper"],
   parts: {
     // It hangs from up here, and swings to and fro.
-    bell: { at: [0, -106], late: 0.1, points: Math.PI / 2 },
+    bell: { at: [0, -110], late: 0.1, points: Math.PI / 2 },
+    leftTail: {
+      on: "bell",
+      at: [-32, 72],
+      late: 0.75,
+      bends: [1.75, 2.0, 2.3],
+      glass: tail(26),
+    },
+    rightTail: {
+      on: "bell",
+      at: [30, 72],
+      late: 0.75,
+      bends: [1.5, 1.8, 2.1],
+      glass: tail(26),
+    },
     clapper: {
       on: "bell",
       at: [0, 44],
@@ -177,6 +252,20 @@ export const dingle: FoeGlass = {
         },
       ],
     },
+    leftHand: {
+      on: "bell",
+      at: [-41, 52],
+      late: 0.5,
+      points: Math.PI / 2,
+      glass: hand,
+    },
+    rightHand: {
+      on: "bell",
+      at: [43, 52],
+      late: 0.5,
+      points: Math.PI / 2,
+      glass: hand,
+    },
     eyes: {
       on: "bell",
       blinks: true,
@@ -185,6 +274,8 @@ export const dingle: FoeGlass = {
         windup: dingleEyes("shut"),
         strike: dingleEyes("wide", "#e81c10"),
         rest: dingleEyes("tired"),
+        "windup drop": dingleEyes("angry", "#e81c10"),
+        "rest drop": dingleEyes("dazed"),
       },
     },
     mouth: {
@@ -194,6 +285,7 @@ export const dingle: FoeGlass = {
         windup: mouth(6, 7),
         strike: mouth(15, 13),
         rest: mouth(6, 3),
+        "rest drop": mouth(8, 6),
       },
     },
     // It nods off, and its nightcap goes with it.
@@ -288,16 +380,22 @@ export const dingle: FoeGlass = {
     },
   },
   poses: {
-    idle: { pose: { leftRing: { wide: -0.4 }, rightRing: { wide: -0.4 } } },
+    idle: { pose: { ...SILENT } },
     // It swings higher and higher, with its eyes shut.
     windup: {
-      pose: { bell: { tall: 0.05, wide: -0.07, y: 0 } },
+      pose: {
+        bell: { tall: 0.05, wide: -0.07, y: 0 },
+        leftHand: { turn: 2.1 },
+        rightHand: { turn: -2.1 },
+      },
       steps: 24,
       ease: overshoot,
     },
     strike: {
       pose: {
         bell: { tall: -0.1, wide: 0.1, y: 6 },
+        leftHand: { turn: 1.1 },
+        rightHand: { turn: -1.1 },
         leftRing: { wide: 0.35, tall: 0.2, y: -8 },
         rightRing: { wide: 0.35, tall: 0.2, y: -8 },
       },
@@ -305,28 +403,85 @@ export const dingle: FoeGlass = {
     },
     rest: {
       pose: {
+        ...SILENT,
         bell: { y: 6, tall: -0.05, wide: -0.03 },
         clapper: { y: 4 },
-        leftRing: { wide: -0.4 },
-        rightRing: { wide: -0.4 },
       },
       steps: 14,
       ease: easeOut,
     },
+    // It holds on to nothing with both hands, and makes itself heavy.
+    "windup drop": {
+      pose: {
+        ...SILENT,
+        bell: { tall: -0.12, wide: 0.12, y: 4 },
+        cap: { y: 5, tall: -0.1 },
+        clapper: { y: 14 },
+        leftHand: { turn: 2.6, y: -8 },
+        rightHand: { turn: -2.6, y: -8 },
+      },
+      steps: 30,
+      ease: creep,
+    },
+    // Straight down, mouth first, with its cap flying after it.
+    "strike drop": {
+      pose: {
+        ...SILENT,
+        bell: { tall: 0.04, wide: -0.1, y: 6 },
+        cap: { y: -3, tall: 0.04 },
+        band: { y: -1 },
+        clapper: { y: 16 },
+        leftHand: { turn: 2.7 },
+        rightHand: { turn: -2.7 },
+      },
+      steps: 5,
+    },
+    // It rings with it from top to bottom.
+    "rest drop": {
+      pose: {
+        ...SILENT,
+        bell: { tall: -0.14, wide: 0.1, y: 26 },
+        leftTail: { y: -24, wide: -0.6 },
+        rightTail: { y: -24, wide: -0.6 },
+        cap: { y: 9, turn: 0.14, tall: -0.04 },
+        band: { y: 10, turn: 0.12 },
+        clapper: { y: -14 },
+        leftHand: { turn: 0.75, y: 14 },
+        rightHand: { turn: -0.75, y: 14 },
+      },
+      steps: 6,
+      ease: overshoot,
+    },
   },
-  stirs({ foe: { mood, moodSteps }, time }) {
+  stirs({ foe: { mood, moodSteps, attack }, time }) {
+    if (attack === "drop" && mood !== "idle") {
+      const rung = mood === "rest" ? Math.exp(-moodSteps / 26) : 0
+      const strain = mood === "windup" ? moodSteps / 40 : 0
+      return {
+        bell: {
+          turn:
+            Math.sin(moodSteps * 0.8) * (rung * 0.14 + strain * 0.05) +
+            (mood === "rest" ? Math.sin(time * 0.1) * 0.03 : 0),
+        },
+      }
+    }
     const isWarning = mood === "windup"
     const wide = isWarning ? Math.min(0.13, 0.05 + moodSteps * 0.005) : 0.08
     const swing = isWarning
       ? Math.sin(moodSteps * 0.3) * wide
       : Math.sin(time * 0.07) * wide
+    const rings = isWarning || mood === "strike"
     const hum = Math.sin(time * 0.8) * 0.12
     return {
       bell: {
         turn: mood === "strike" ? Math.sin(moodSteps * 0.9) * 0.1 : swing,
       },
-      leftRing: { wide: hum, tall: hum * 0.5 },
-      rightRing: { wide: hum, tall: hum * 0.5 },
+      leftHand: { turn: Math.sin(time * 0.06) * 0.25 },
+      rightHand: { turn: -Math.sin(time * 0.06 + 0.8) * 0.25 },
+      ...(rings && {
+        leftRing: { wide: hum, tall: hum * 0.5 },
+        rightRing: { wide: hum, tall: hum * 0.5 },
+      }),
     }
   },
   glow: { color: "#2a8aa0", floor: "#5ae0d0" },

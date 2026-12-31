@@ -1,6 +1,8 @@
 import { launch } from "@/src/sim/shots"
 import { ASK, windupOf } from "./ask"
-import { type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
+import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 import { spitBall } from "./inkBall"
 
 const NOTICES = 1000
@@ -18,10 +20,40 @@ const BALL = { damage: 14, bounces: 3 }
 const LEVEL = 100
 const BALL_FROM = 780
 
+/** A hero that is faster than this runs. */
+const RUNS = 3
+/** It throws no further ahead of a hero than this. */
+const MOST_AHEAD = 8 * CELL
+/** The name of a throw to where the hero is running. */
+const LEAD = "lead"
+
+/**
+ * Whoever ran from its last throw is thrown at further ahead, and so is anybody that
+ * another blot is on its way to, or soon will be: then there is one behind and one
+ * before.
+ */
+const isLeading = (foe: Foe, { rooms, at, shots }: Run) => {
+  if (foe.wary === "run") return true
+  const pots = rooms[at].foes.filter(
+    (other) => other !== foe && other.kind === "sloshpot",
+  )
+  if (pots.length === 0) return false
+  return (
+    shots.some(({ look, isFriendly }) => look === "blot" && !isFriendly) ||
+    pots.some(
+      ({ mood, attack }) =>
+        attack === "" && (mood === "windup" || mood === "strike"),
+    )
+  )
+}
+
 const isOnLevel = ({ y, distance }: { y: number; distance: number }) =>
   Math.abs(y) < LEVEL && distance < BALL_FROM
 
-/** An inkpot on two feet that flings its own ink, high and far. */
+/**
+ * An inkpot on two feet that flings its own ink, high and far. Run from it once, and
+ * it throws to where you run: then stop, or turn round.
+ */
 export const sloshpot: FoeKind = {
   name: "Sloshpot",
   mark: "s",
@@ -32,7 +64,9 @@ export const sloshpot: FoeKind = {
   touch: 12,
   gold: 10,
   // Somebody to stand behind.
-  goesWith: ["buttress", "candleback", "crumbailiff"],
+  goesWith: ["buttress", "candleback", "crumbailiff", "biter"],
+  // It dips itself into the pot.
+  bestWith: ["biter"],
   act(foe, run) {
     const way = wayToHero(foe, run)
     if (foe.isGrounded) foe.vx = 0
@@ -43,16 +77,24 @@ export const sloshpot: FoeKind = {
           setMood(foe, "windup")
         }
         break
-      case "windup":
+      case "windup": {
         turnToHero(foe, run)
-        if (foe.moodSteps >= windupOf(foe, run, WINDUP_STEPS, isOnLevel(way)))
-          setMood(foe, "strike")
+        const steps = windupOf(foe, run, WINDUP_STEPS, isOnLevel(way))
+        const isPlain = !foe.reign && foe.attack === ""
+        if (foe.moodSteps === 1 && isPlain && isLeading(foe, run))
+          foe.attack = LEAD
+        if (foe.moodSteps >= steps) setMood(foe, "strike")
         break
+      }
       case "strike":
         if (foe.moodSteps === 1 && foe.attack === ASK) spitBall(foe, run, BALL)
         else if (foe.moodSteps === 1) {
           const y = foe.y - foe.height
           const steps = Math.max(LEAST_FLIGHT, way.distance / BLOT_SPEED)
+          const { vx } = run.hero
+          foe.wary = Math.abs(vx) > RUNS ? "run" : ""
+          const ahead = foe.attack === LEAD ? vx * steps : 0
+          const to = way.x + Math.max(-MOST_AHEAD, Math.min(MOST_AHEAD, ahead))
           const down = run.hero.y - run.hero.height / 2 - y
           launch(run, {
             look: "blot",
@@ -61,7 +103,7 @@ export const sloshpot: FoeKind = {
             gravity: BLOT_GRAVITY,
             x: foe.x,
             y,
-            vx: way.x / steps,
+            vx: to / steps,
             vy: down / steps - (BLOT_GRAVITY * steps) / 2,
           })
         }

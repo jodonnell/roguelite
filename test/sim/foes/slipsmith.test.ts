@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "../play"
 
@@ -108,5 +109,40 @@ describe("one that is oiled", () => {
     run.rooms[run.at].foes = [friendOf(run)]
     const events = play(run, {}, 2)
     expect(events.map(({ type }) => type)).toContain("slip")
+  })
+})
+
+describe("a slipsmith that is hit", () => {
+  const struck = (x: number) => {
+    const run = quietly(ROOM.replace("c", "."))
+    const smith = smithOf(run)
+    smith.x = x
+    hurtFoe(run, smith, 1, 1)
+    return { run, smith }
+  }
+
+  it("slides off on its own oil, much further than others", () => {
+    const { run, smith } = struck(8 * CELL)
+    playUntil(run, () => smith.mood === "rest", {}, 40)
+    expect(smith.attack).toBe("skid")
+    play(run, {}, 60)
+    expect(smith.x).toBeGreaterThan(13 * CELL)
+    playUntil(run, () => smith.mood === "idle")
+    expect(smith.attack).toBe("")
+  })
+
+  it("is dented by a wall, and then easy to hurt", () => {
+    const { run, smith } = struck(27 * CELL)
+    playUntil(run, () => smith.attack === "dented", {}, 90)
+    const { health } = smith
+    hurtFoe(run, smith, 2, 1)
+    expect(health - smith.health).toBeGreaterThan(2)
+  })
+
+  it("isn't lost if it is hit again as it slides", () => {
+    const { run, smith } = struck(8 * CELL)
+    playUntil(run, () => smith.mood === "rest", {}, 40)
+    hurtFoe(run, smith, 1, -1)
+    playUntil(run, () => smith.mood === "idle" && smith.attack === "")
   })
 })
