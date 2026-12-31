@@ -203,7 +203,6 @@ export const seeRoom = (page: Page, name: string) =>
     .poll(() => colorsOf(page), {
       message: name,
       intervals: [100],
-      timeout: 20_000,
     })
     .toBeGreaterThan(LEAST_COLORS)
 
