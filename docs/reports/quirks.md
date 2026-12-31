@@ -33,6 +33,16 @@ In rooms of many screens the audience sits at the foot of the room, and the curt
 goose walks, flowers grow, and the sneeze and the shadow hit along the ground. The great-aunt only helps once no spare egg
 is left.
 
+**With champions and locked rooms:**
+
+- No sneeze and no knock breaks off a champion's trick. It is thrown less far than others, also by Exaggerates.
+- Its crown is a hat too, larger than the others and worth three. With eight hats on, the crown takes the place of the top one.
+- Page One's copies are worth nothing: no hat, bow, flower, applause, gold or health.
+- Who bows is safe until a third of a second after it, also from foes that arrive meanwhile.
+- The great-aunt and the storyteller call a room won only when `isWon` says so.
+- What is said in a room, and the numbers and boasts, keep clear of a champion's name and of the banner of the waves
+  (`src/draw/signs.ts`). The picture is `champions.jpg`.
+
 ## What was measured
 
 - **No quirk makes a run impossible.** A bot that can't die and hits five times as hard went from the first room past the boss with
@@ -42,8 +52,19 @@ is left.
   half of them with a spare egg. The pairs were not all played again there, only the eleven in the tests.
 - **Balance:** the bot at "decent" played 416 runs with upgrades for 900 gold, about 19 for each quirk. Most brought 530 to 850
   gold. The great-aunt is the poorest and wins the most (17%), hats are the richest. With so few runs, small differences mean nothing.
-  Clockwork and Exaggerates were weak and got a little more after that: **this was not measured again.** Nor was any quirk
-  measured with found weapons or with finds.
+  Clockwork and Exaggerates were weak and got a little more after that.
+- **Those two again, with champions and locked rooms:** 100 castles each, the same for all three, for the same bot with upgrades
+  for 900 gold. In 12 to 15 of each hundred the bot got stuck, also without a quirk.
+
+  | Quirk                | Won | At the boss | Gold      | Minutes |
+  | -------------------- | --- | ----------- | --------- | ------- |
+  | Storyteller (plain)  | 12  | 84          | 702 ± 29  | 7.9     |
+  | Goes by Clockwork    | 12  | 83          | 685 ± 29  | 7.1     |
+  | Exaggerates          | 8   | 80          | 964 ± 42  | 7.2     |
+
+  Before the pair of bosses got harder, these were 39, 36 and 33 wins. By chance alone each may be off by 3 to 5. Neither is
+  clearly better or worse than plain, and Exaggerates brings a third more gold, so I left both. The other quirks weren't
+  measured again with champions, nor with finds and found weapons by themselves.
 - **The tester's runs**, which now know what quirks give, find nothing wrong with them, found weapons and finds included.
 - **How heroes feel is held fast:** no quirk changes speed, reach or the times of a swing in the stats, and with all but the
   clockwork the first steps, a jump and a blow are the same to the pixel. The numbers of the approved weapons are untouched.
@@ -54,6 +75,9 @@ is left.
 - What quirks do to foes (goose, shadow, cloud) is weak, and doesn't break off an attack. The fight stays the hero's.
 - The audience sits below the floor, and nobody sits before a way down.
 - A magnetic heir pulls only at what small foes throw. A boss leaves a way between its shots, and that stays open.
+- The great ball of ink isn't magnetic: where it bounces tells how to dodge it. A sneeze sends it back, as a blow does.
+  Gusts are too strong for a sneeze, and neither they nor the ball stop at a hat.
+- A hoard can't be talked with. It has to be hit, or the 80 gold would be 160.
 - The clockwork does change how fast a hero runs. It is the one exception, and it is only ever faster than plain.
 
 ## Weak
@@ -89,6 +113,9 @@ tests here ask that one castle out of three is won.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
 - `src/sim/quirks/index.ts`: `own.test.ts` draws an heir from a seed, and with it a quirk. Clockwork changes how fast that
   heir hits, so it changed places with the storyteller. Another quirk in the list may do that again: the test should name one.
+- For champions: `foes/foe.ts` (`isCopy`), `champions/leaflet.ts`, `stepFoes.ts`, and `rank` in the event of a foe that fell.
+  `draw/siege.ts` and `champions/plate.ts` say where their signs are, and `sparks/` heeds it. `sparks/place.ts` takes the
+  size of a foe from the foe, as champions are larger.
 - `tester/watch.ts`: knows which quirks bring gold and health of their own.
 - Huffkin, Dame Treble and the Eiderdowager got hats and lines. A new foe needs both: the types ask for it.
 
