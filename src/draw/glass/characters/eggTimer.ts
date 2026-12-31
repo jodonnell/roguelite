@@ -187,7 +187,7 @@ export const eggTimer: Character = {
     for (const x of [2.2, 29.8]) {
       cut(limb([at(x), at(6.2), at(x), at(17.4)], [22, 22]), {
         colors: BRASS,
-        light: 0.46,
+        light: 0.26,
         unlit: 0.7,
         cut: strips(Math.PI / 2, 58),
         lead: 6,
@@ -195,7 +195,7 @@ export const eggTimer: Character = {
       for (const y of [6.7, 9.4, 12.1, 14.8, 17.2]) {
         cut(ellipse(at(x), at(y), 38, 17, 20), {
           colors: ["#b08a42", "#a07c3a"],
-          light: 0.52,
+          light: 0.32,
           unlit: 0.72,
           cut: fan(at(x), at(y), 6),
           lead: 5,

@@ -43,13 +43,15 @@ export type Needle = Place & {
 export type Pull = Place & {
   /**
    * "gather" brings all foes on the thread together, "fetch" brings the only one to
-   * her, and "fly" takes her to where it is fast. "through" is no tug, but takes her
-   * past a foe that she has answered.
+   * her, and "fly" takes her to where it is fast. In a "swing" she hangs on it.
    */
-  kind: "gather" | "fetch" | "fly" | "through"
+  kind: "gather" | "fetch" | "fly" | "swing"
   steps: number
   /** Whom she flies at, if it is a foe. */
   foe: number | null
+  /** How long the thread is that she hangs on, and how short she makes it. */
+  length?: number
+  shortest?: number
 }
 
 export type Yarn = {
@@ -62,6 +64,10 @@ export type Yarn = {
   pull: Pull | null
   /** For so long all that flies on the thread is pulled down. */
   hemSteps: number
+  /** She has held the key ever since she threw. */
+  isHeld: boolean
+  /** A blow has gone past her in this step back. */
+  hasEvaded: boolean
 }
 
 export const MOST_BALLS = 4
@@ -78,6 +84,9 @@ export type YarnDeed =
   | "arrive"
   | "trip"
   | "snap"
+  | "tip"
+  | "hang"
+  | "evade"
   | "riposte"
   | "call"
   | "wind"
@@ -91,6 +100,9 @@ const FORCES: Readonly<Record<YarnDeed, number>> = {
   arrive: 0.2,
   trip: 0.45,
   snap: 0,
+  tip: 0.15,
+  hang: 0.1,
+  evade: 0.1,
   riposte: 0.4,
   call: 0,
   wind: 0,
@@ -109,6 +121,8 @@ export const createYarn = (): Yarn => ({
   needle: null,
   pull: null,
   hemSteps: 0,
+  isHeld: false,
+  hasEvaded: false,
 })
 
 export const handOf = ({ hero }: Run): Place => ({

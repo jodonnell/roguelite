@@ -2,6 +2,7 @@ import { bricks, fan, shards, strips } from "../cuts"
 import { box, ellipse, lancet } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { ledge } from "./holding"
 import {
   at,
   beam,
@@ -378,6 +379,21 @@ export const giantTable: Character = {
       cut: fan(at(46), at(3), 40),
       lead: 5,
     })
+  },
+  holds(cut) {
+    // Folds of the napkins, which are as good as steps
+    for (const [from, to, row] of [
+      [51, 54, 19],
+      [51, 55, 22],
+      [51, 54, 25],
+      [51, 55, 28],
+      [51, 54, 31],
+      [10, 13, 19],
+    ] as const) {
+      ledge(cut, [from, to, row], { colors: ["#a8a6d0", "#b6b4da", "#9a98c4"] })
+    }
+    // Ribs of the umbrella
+    ledge(cut, [43, 49, 4], { colors: ["#7ac0b8", "#a894cc", "#88ccc2"] })
   },
   front(cut) {
     // The table top, under its cloth
