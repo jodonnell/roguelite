@@ -53,6 +53,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
 import { createWornView } from "./upgrades/worn"
 
@@ -109,6 +110,7 @@ export const createView = (
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView(hands)
   const worn = createWornView()
+  const tricks = createTricksView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
   const aura = createAuraView()
@@ -122,7 +124,7 @@ export const createView = (
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
   const iris = createIris()
-  const gifts = createGiftsView(screens.atlas)
+  const gifts = createGiftsView()
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
@@ -190,12 +192,17 @@ export const createView = (
       ...secrets,
       step: (now) => secrets.step(now, seen, roomName.isShown()),
     },
+    { view: tricks.behind },
     { view: worn.behind },
     { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
     {
       view: worn.before,
       draw: (now, alpha) => worn.draw(now, alpha, hero.spots()),
+    },
+    {
+      view: tricks.before,
+      draw: (now, alpha) => tricks.draw(now, alpha, hero.spots()),
     },
     candles.front,
     { view: aura.front },

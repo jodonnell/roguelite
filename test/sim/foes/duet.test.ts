@@ -43,6 +43,16 @@ describe("the pair's entrance", () => {
     watch(run, 1500, () => pairOf(run).forEach(({ mood }) => moods.add(mood)))
     expect(moods).toContain("strike")
   })
+
+  it("goes on when something makes them lose their thread", () => {
+    const run = atBoss("organLoft")
+    for (const foe of pairOf(run)) {
+      foe.attack = "entrance"
+      foe.dazedSteps = 5
+    }
+    playUntil(run, isReady)
+    expect(isUnhurt(run)).toBe(true)
+  })
 })
 
 describe("the pair", () => {

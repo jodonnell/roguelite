@@ -290,8 +290,8 @@ export const bringHome = (wardrobe: Wardrobe, run: Run) => {
 
 /** How many tiers a family gains in the end, and what gets it half of the way. */
 const MOST_RENOWN = 3
-const HALFWAY = 40
-const LORD_COUNTS_FOR = 4
+const HALFWAY = 80
+const LORD_COUNTS_FOR = 8
 
 /** By how many tiers what is found is better, for all that the family has done. */
 export const renownOf = ({

@@ -5,7 +5,7 @@ import { draw, pick, seedRandom } from "./random"
 import { ODDMENT_NAMES, SECRET_NAMES } from "./secrets/names"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
-import type { Upgrade } from "./upgrades/upgrade"
+import { heroOf } from "./upgrades/tree"
 
 /*
  * The castle of the day. All of it comes from the date, so that it is the same for
@@ -49,10 +49,11 @@ export const dailyOf = (day: string): Daily => {
   const keeper = { random: seedRandom(numberFrom(`castle of ${day}`)) }
   const [heir] = drawHeirs(keeper)
   const levels: Levels = {}
-  const names = (Object.keys(upgrades) as UpgradeName[]).filter((name) => {
-    const { onlyFor }: Upgrade = upgrades[name]
-    return (onlyFor ?? heir.hero) === heir.hero
-  })
+  const names = (Object.keys(upgrades) as UpgradeName[]).filter(
+    (name) =>
+      upgrades[name].levels < Infinity &&
+      (heroOf(name) ?? heir.hero) === heir.hero,
+  )
   for (let i = 0; i < LEVELS; i += 1) {
     const name = pick(
       keeper,

@@ -1,3 +1,4 @@
+import { giveBoon } from "@/src/sim/folk/boons"
 import { CELL } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import { answerOddment } from "@/src/sim/secrets/recipe"
@@ -14,8 +15,8 @@ const PUT_WITHIN = 46
 const FILLS_AFTER = 50
 /** Whoever comes down faster than this spills. From two cells up, one does. */
 const HARD = 17
-/** What each third of it is worth. It is mostly honey. */
-const HONEY = 9
+/** So much harder the hero hits until it falls, for each third that is left of it. */
+const HARDER = 0.06
 
 const ROUGH: readonly Hero["move"][] = [
   "swing",
@@ -66,7 +67,7 @@ const carry = (piece: Piece, run: Run, isLeft: boolean) => {
   setState(saucer, "served")
   Object.assign(piece, { x: saucer.x, y: saucer.y })
   tell(run, piece, "served", { x: piece.x, y: piece.y - CUP_HIGH })
-  hero.honey += piece.spin * HONEY
+  giveBoon(run, { stat: "damage", times: 1 + piece.spin * HARDER })
   answerOddment(run, piece, { x: piece.x, y: piece.y - CUP_HIGH })
 }
 

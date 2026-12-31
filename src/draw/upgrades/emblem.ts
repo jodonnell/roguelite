@@ -1,9 +1,22 @@
-import type { Cutter } from "@/src/draw/glass/sheet"
+import type { Glass, Shape } from "@/src/draw/glass/paintPart"
 
-/** The picture of an upgrade, in the eye of its feather. */
-export type Emblem = Readonly<{
-  /** The colors of the feather around it. */
-  feather: readonly string[]
-  /** Cuts it from the back to the front, within 50 of 0, 0 each way. */
-  draw: (cut: Cutter) => void
-}>
+type Look = Omit<Shape, "points" | "isSharp" | "outer"> &
+  Readonly<{
+    /** Its outline goes softly through its points, instead of from one to the next. */
+    isSoft?: boolean
+    /** How wide the lead is around it. */
+    lead?: number
+  }>
+export type CutPiece = (points: readonly number[], look: Look) => void
+
+/**
+ * The picture of an upgrade, in the eye of its feather. It is cut from the back to
+ * the front, within 50 of 0, 0 each way.
+ */
+export const emblem = (draw: (cut: CutPiece) => void): Glass => {
+  const pieces: Shape[] = []
+  draw((points, { isSoft, lead = 4, inner = 2, ...look }) => {
+    pieces.push({ points, isSharp: !isSoft, outer: lead, inner, ...look })
+  })
+  return pieces
+}

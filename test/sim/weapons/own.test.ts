@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
-import { drawHeirs, statsOf } from "@/src/sim/heirs"
+import { drawHeirs } from "@/src/sim/heirs"
+import { statsOf } from "@/test/sim/grown"
 import type { HeroName } from "@/src/sim/heroes"
 import { seedRandom } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"

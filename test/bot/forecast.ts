@@ -105,6 +105,7 @@ export const forecast = (
     hero,
     shots: sight.shots.map(copyShot),
     events: [],
+    levels: {},
   }
   const still = room.foes.filter(({ id }) => overlooked.has(id))
   const others = room.foes.filter(({ id }) => !overlooked.has(id))
