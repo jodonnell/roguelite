@@ -30,6 +30,11 @@ const EDGE = 1.6
 /** What is left of its speed in the end. */
 const LEFT_OVER = 0.45
 
+/** For so long nothing hurts the hero after its blow has landed. */
+const LEAVING_STEPS = 16
+/** Nor before, unless the blow is held back for longer than this. */
+const STRIKING_STEPS = 24
+
 const isStriking = ({ move }: Hero) => move === "swing" || move === "plunge"
 
 const steer = ({ hero }: Run, dart: Conjured, aim: number) => {
@@ -73,6 +78,7 @@ const cut = (run: Run, dart: Conjured) => {
 
 /** The blow that ends the flight hits all that it meets once more. */
 const strikeOut = (run: Run, edge: Conjured): boolean => {
+  const { hero } = run
   const hit = run.events.flatMap((event) =>
     event.type === "foeHit" ? [event] : [],
   )
@@ -81,8 +87,11 @@ const strikeOut = (run: Run, edge: Conjured): boolean => {
     if (foe) hurtFoe(run, foe, edge.might * EDGE, direction)
   }
   if (hit.length > 0) tell(run, edge, "struck")
-  const { hero } = run
-  return hit.length === 0 && (isStriking(hero) || hero.thrown !== null)
+  const isOver = hit.length > 0
+  // It may well be in the middle of whom it strikes.
+  const safeFor = isOver ? LEAVING_STEPS : edge.age < STRIKING_STEPS ? 2 : 0
+  hero.safeSteps = Math.max(hero.safeSteps, safeFor)
+  return !isOver && (isStriking(hero) || hero.thrown !== null)
 }
 
 export const paperDart: Spell = {
@@ -109,6 +118,7 @@ export const paperDart: Spell = {
     if (thing.look === "edge") return strikeOut(run, thing)
     if (isStriking(hero)) {
       become(thing, "edge")
+      hero.safeSteps = Math.max(hero.safeSteps, 2)
       thing.reach = run.stats.reach
       return true
     }

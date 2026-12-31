@@ -1,7 +1,7 @@
 import { expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { play, playUntil } from "@/test/sim/play"
-import { cast, EMPTY, foeOf, holding, lostBy, thingsOf } from "./cast"
+import { cast, EMPTY, foeOf, HALL, holding, lostBy, thingsOf } from "./cast"
 
 const isOver = ({ conjured }: ReturnType<typeof holding>) =>
   conjured.length === 0
@@ -94,4 +94,25 @@ it("ends at a wall, with the hero in front of it", () => {
   cast(run)
   playUntil(run, isOver, {}, 12)
   expect(run.hero.x).toBeLessThan(31 * CELL)
+})
+
+it("keeps the hero safe until the blow out of it has landed", () => {
+  const run = holding("paperDart")
+  const foe = foeOf(run)
+  foe.x = run.hero.x + 5 * CELL
+  cast(run)
+  playUntil(run, ({ hero }) => hero.x > foe.x - foe.width)
+  const cutBy = lostBy(run)
+  play(run, { attack: true }, 1)
+  playUntil(run, () => lostBy(run) > cutBy)
+  play(run, {}, 10)
+  expect(run.hero.health).toBe(run.stats.health)
+})
+
+it("doesn't keep the hero safe for as long as a blow is held back", () => {
+  const run = holding("paperDart", HALL, { chargeSteps: 50, chargeDamage: 3 })
+  cast(run)
+  play(run, { attack: true }, 80)
+  expect(run.hero.move).toBe("swing")
+  expect(run.hero.safeSteps).toBe(0)
 })
