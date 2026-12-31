@@ -33,8 +33,8 @@ type Burst = Readonly<{
 }>
 
 type Crack = Readonly<{
-  /** The blow goes this way, and most panes point there. */
-  way: number
+  /** The blow goes this way, and most panes point there. It is up if not told. */
+  way?: number
   /** How far the longest one reaches. */
   reach: number
   colors: Colors
@@ -43,7 +43,7 @@ type Crack = Readonly<{
   isBehind?: boolean
 }>
 
-type Sparks = Readonly<{
+export type Sparks = Readonly<{
   /** What lies behind the hero and the foes, and what flies before them. */
   behind: Container
   front: Container
@@ -337,7 +337,10 @@ export const createSparks = (font: string, light: () => number): Sparks => {
         })
       }
     },
-    crack(at, { way, reach, colors, count = 9, life = 11, isBehind }) {
+    crack(
+      at,
+      { way = -Math.PI / 2, reach, colors, count = 9, life = 11, isBehind },
+    ) {
       // One that is there already makes way, or quick blows become a heap.
       remove(
         ({ act, x, y }) =>

@@ -8,6 +8,7 @@ import { preloadGlass } from "./glass/part"
 import { knackLooks } from "./heroes/knacks"
 import type { KnackView } from "./heroes/knacks/look"
 import { paintStreaks } from "./glass/streaks"
+import type { Sparks } from "./sparks/sparks"
 import {
   createFigure,
   drawFigure,
@@ -47,7 +48,7 @@ const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
 }
 
 /** The hero of whichever run is shown, and the moth that flies with it. */
-export const createHeroView = (): HeroView => {
+export const createHeroView = (sparks: Sparks): HeroView => {
   paintStreaks()
   for (const look of Object.values(heroLooks)) {
     preloadGlass(picturesOf(look))
@@ -76,7 +77,7 @@ export const createHeroView = (): HeroView => {
         one?.destroy({ children: true })
       }
     }
-    const knack = knackLooks[run.heir.hero].create()
+    const knack = knackLooks[run.heir.hero].create(sparks)
     view.addChildAt(knack.before, 0)
     view.addChildAt(knack.behind, 0)
     if (knack.far) far.addChild(knack.far)

@@ -18,8 +18,6 @@ import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
 import { createPromise } from "../../flour/promise"
 import { createWake } from "../../flour/wake"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import type { KnackLook } from "./look"
 
 const FLOUR = ["#fff6e2", "#f3dfc4", "#e4e6f2"]
@@ -38,17 +36,13 @@ export const miller: KnackLook = {
     ...cloudGlass.flatMap(({ milk, ember }) => [milk, ember]),
     ...gaugePictures,
   ],
-  create() {
+  create(sparks) {
     const clouds = createClouds()
     const omens = createOmens()
     const wake = createWake()
     const promise = createPromise()
     const blooms = createBlooms()
     const dust = createDust()
-    const rings = createRings()
-    const shards = createShards()
-    /** What flies up behind him. */
-    const grit = createShards()
     const gauge = createGauge()
     let time = 0
     let isStill = false
@@ -57,7 +51,7 @@ export const miller: KnackLook = {
       const { x, y, what, force } = event
       switch (what) {
         case "throw":
-          shards.burst(
+          sparks.burst(
             { x: x + run.hero.facing * 30, y: y - 74 },
             {
               count: 9,
@@ -65,33 +59,34 @@ export const miller: KnackLook = {
               vx: run.hero.facing * 6,
               vy: -2,
               speed: 5,
-              size: 8,
+              size: 18,
               gravity: 0.05,
               life: 24,
             },
           )
           break
         case "kindle":
-          shards.star(event, 62)
-          rings.glow(event, 130, "#a87f30")
-          shards.burst(event, {
+          sparks.crack(event, { reach: 62, colors: SPARKS })
+          sparks.glow(event, 130, "#a87f30")
+          sparks.burst(event, {
             count: 7,
             colors: SPARKS,
             speed: 9,
-            size: 7,
+            size: 15,
             gravity: 0.1,
             life: 18,
           })
           break
         case "boom":
           blooms.open(x, y, (BOOM_REACH * force) / BOOM_FORCE)
-          rings.glow(event, (330 * force) / BOOM_FORCE, "#a07848")
-          shards.burst(event, {
+          sparks.glow(event, (330 * force) / BOOM_FORCE, "#a07848")
+          sparks.burst(event, {
             count: 16,
+            inFront: 5,
             colors: [...FLOUR, "#ffd98a"],
             vy: -2,
             speed: 13,
-            size: 13,
+            size: 29,
             gravity: 0.06,
             life: 40,
             headStart: 4,
@@ -99,26 +94,26 @@ export const miller: KnackLook = {
           break
         case "haul": {
           const at = { x: x + run.hero.facing * 190, y: y - 74 }
-          shards.star(at, 60)
-          shards.burst(at, {
+          sparks.crack(at, { reach: 60, colors: SPARKS })
+          sparks.burst(at, {
             count: 14,
             colors: SPARKS,
             vx: run.hero.facing * 12,
             vy: -3,
             speed: 8,
-            size: 11,
+            size: 24,
             life: 22,
           })
           break
         }
         case "thump":
           dust.skirt(x, y, THUMP_REACH)
-          shards.burst(event, {
+          sparks.burst(event, {
             count: 12,
             colors: SPARKS,
             vy: -7,
             speed: 10,
-            size: 10,
+            size: 22,
           })
           break
       }
@@ -135,15 +130,16 @@ export const miller: KnackLook = {
         turning.hauled === null
           ? -hero.facing * turning.spin
           : -Math.sign(hero.vx)
-      grit.burst(
+      sparks.burst(
         { x, y: hero.y - 4 },
         {
           count: 1 + Math.round(heft * 3),
+          inFront: 0,
           colors: SPARKS,
           vx: way * (5 + heft * 7),
           vy: -3 - heft * 3,
           speed: 4,
-          size: 6 + heft * 6,
+          size: 13 + heft * 13,
           gravity: 0.35,
           life: 18,
         },
@@ -174,12 +170,12 @@ export const miller: KnackLook = {
           x: x + (Math.random() - 0.5) * reach * 1.4,
           y: y + reach * 0.5,
         }
-        shards.burst(at, {
+        sparks.burst(at, {
           count: 1,
           colors: FLOUR,
           vy: 1,
           speed: 1,
-          size: 6,
+          size: 13,
           gravity: 0.04,
           life: 40,
         })
@@ -196,12 +192,9 @@ export const miller: KnackLook = {
           promise.view,
           wake.view,
           dust.view,
-          grit.view,
         ],
       }),
-      before: new Container({
-        children: [rings.view, shards.view],
-      }),
+      before: new Container(),
       gauge: gauge.view,
       step(run) {
         const { knack } = run.hero
@@ -210,10 +203,7 @@ export const miller: KnackLook = {
           if (event.type === "knack") show(event, run)
           if (event.type === "room") {
             blooms.clear()
-            rings.clear()
             dust.clear()
-            shards.clear()
-            grit.clear()
           }
         }
         omens.step(run)
@@ -230,9 +220,6 @@ export const miller: KnackLook = {
         shed(knack)
         dust.step()
         blooms.step()
-        rings.step()
-        shards.step(run.rooms[run.at].grid)
-        grit.step(run.rooms[run.at].grid)
       },
       draw(run, alpha) {
         const { knack } = run.hero
@@ -245,10 +232,7 @@ export const miller: KnackLook = {
         promise.draw(run, x, y)
         wake.draw()
         blooms.draw(now)
-        rings.draw(now)
         dust.draw(now)
-        shards.draw(now)
-        grit.draw(now)
         gauge.draw(knack)
       },
     }

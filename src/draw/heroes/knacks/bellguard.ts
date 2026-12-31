@@ -12,8 +12,6 @@ import { mix, placeOf } from "../../between"
 import type { Glass } from "../../glass/paintPart"
 import { createHalo } from "../../glass/halo"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { INK } from "../../look"
 import { createBellWaves } from "./bellWaves"
 import type { KnackLook } from "./look"
@@ -110,19 +108,17 @@ const createGauge = () => {
 
 export const bellguard: KnackLook = {
   pictures: [smallBell, spark],
-  create() {
+  create(sparks) {
     const waves = createBellWaves()
-    const rings = createRings()
-    const shards = createShards()
     const glow = createHalo(standing, 34)
     const light = new Container({ children: [glow] })
     light.blendMode = "add"
-    const behind = new Container({ children: [light, rings.view, waves.view] })
+    const behind = new Container({ children: [light, waves.view] })
     const tolls = Array.from(
       { length: MOST_TOLLS },
       () => createPart(smallBell).view,
     )
-    const sparks = Array.from({ length: SPARKS }, () => createPart(spark).view)
+    const glints = Array.from({ length: SPARKS }, () => createPart(spark).view)
     const dazes = Array.from({ length: MOST_STUNNED * SPARKS }, () => {
       const { view } = createPart(spark)
       view.visible = false
@@ -131,7 +127,7 @@ export const bellguard: KnackLook = {
     /** The foes that were stunned by the bell, until they come to themselves. */
     const dazed = new Set<number>()
     const before = new Container({
-      children: [...dazes, ...tolls, ...sparks, shards.view],
+      children: [...dazes, ...tolls, ...glints],
     })
     const gauge = createGauge()
     /** How far each toll has come out, and where it hangs, a little late. */
@@ -153,36 +149,44 @@ export const bellguard: KnackLook = {
           for (const side of [-1, 1]) {
             const from = { x: x + side * 46, y: run.hero.y - 4 }
             const dust = { colors: DUST, speed: 2, gravity: -0.03 }
-            shards.burst(from, {
+            sparks.burst(from, {
               count: 3,
               vx: side * 5,
-              size: 6,
+              size: 13,
               life: 14,
               ...dust,
             })
           }
           break
         case "caught":
-          shards.star({ x, y }, 74)
+          sparks.crack({ x, y }, { reach: 74, colors: PALE })
           break
         case "ring":
           waves.peal({ x, y }, 270, 3, GOLD, floor)
-          rings.glow({ x, y }, 330, "#ffd45a")
-          shards.burst(
+          sparks.glow({ x, y }, 330, "#ffd45a")
+          sparks.burst(
             { x, y },
-            { count: 16, colors: PALE, vy: -3, speed: 15, size: 11, life: 26 },
+            {
+              count: 16,
+              colors: PALE,
+              vy: -3,
+              speed: 15,
+              size: 24,
+              life: 26,
+              inFront: 5,
+            },
           )
           break
         case "knocked":
-          shards.star({ x, y: y - 30 }, 58)
-          shards.burst(
+          sparks.crack({ x, y: y - 30 }, { reach: 58, colors: PALE })
+          sparks.burst(
             { x, y: y - 20 },
-            { count: 12, colors: BRONZE, vy: -6, speed: 8, size: 11 },
+            { count: 12, colors: BRONZE, vy: -6, speed: 8, size: 24 },
           )
           break
         case "bowled":
-          shards.star({ x, y }, 66)
-          shards.burst(
+          sparks.crack({ x, y }, { reach: 66, colors: PALE })
+          sparks.burst(
             { x, y },
             { count: 9, colors: PALE, vx: run.hero.vx * 0.5, vy: -5, speed: 7 },
           )
@@ -190,23 +194,27 @@ export const bellguard: KnackLook = {
         case "dong":
           for (const vx of [-15, 15]) {
             const dust = { colors: DUST, vy: -2, speed: 5, gravity: -0.03 }
-            shards.burst({ x, y }, { count: 8, vx, size: 9, life: 24, ...dust })
+            sparks.burst(
+              { x, y },
+              { count: 8, vx, size: 20, life: 24, ...dust },
+            )
           }
           waves.peal({ x, y: y - 40 }, 170, 1, BRONZE, floor)
           break
         case "mighty": {
           const tolls = Number(much)
-          shards.star({ x, y }, 80 + 40 * tolls)
-          rings.glow({ x, y }, 170 + 110 * tolls, "#ffc62e")
-          shards.burst(
+          sparks.crack({ x, y }, { reach: 80 + 40 * tolls, colors: PALE })
+          sparks.glow({ x, y }, 170 + 110 * tolls, "#ffc62e")
+          sparks.burst(
             { x, y },
             {
               count: 12 + 8 * tolls,
+              inFront: 6,
               colors: GOLD,
               vx: run.hero.facing * 10,
               vy: -5,
               speed: 9 + 4 * tolls,
-              size: 13 + 2 * tolls,
+              size: 29 + 4 * tolls,
             },
           )
           if (tolls === 2) waves.peal({ x, y }, 240, 2, GOLD, floor)
@@ -214,7 +222,7 @@ export const bellguard: KnackLook = {
           break
         }
         case "faded":
-          if (hang) shards.burst(hang, { count: 6, colors: GOLD, speed: 3 })
+          if (hang) sparks.burst(hang, { count: 6, colors: GOLD, speed: 3 })
           break
       }
     }
@@ -229,8 +237,6 @@ export const bellguard: KnackLook = {
           if (event.type === "knack") show(event, run)
           if (event.type === "room") {
             waves.clear()
-            rings.clear()
-            shards.clear()
             hang = null
             dazed.clear()
           }
@@ -239,8 +245,6 @@ export const bellguard: KnackLook = {
         if (isStill || !knack) return
         time += 1
         waves.step()
-        rings.step()
-        shards.step(run.rooms[run.at].grid)
         out.forEach((far, i) => {
           out[i] = mix(far, i < knack.tolls ? 1 : 0, 0.3)
         })
@@ -253,13 +257,13 @@ export const bellguard: KnackLook = {
         // Its rim strikes sparks from the floor.
         if (isDown && run.hero.isGrounded && Math.abs(vx) > SCRAPES_FROM) {
           const from = { x: x + Math.sign(vx) * 30, y: y - 5 }
-          shards.burst(from, {
+          sparks.burst(from, {
             count: time % 2 ? 2 : 1,
             colors: GOLD,
             vx: -vx * 0.35,
             vy: -3.5,
             speed: 3,
-            size: 7,
+            size: 15,
             life: 15,
           })
         }
@@ -278,8 +282,6 @@ export const bellguard: KnackLook = {
         const { bell, bellSteps, tollSteps } = knack
         const { x, y } = placeOf(run.hero, alpha)
         waves.draw(isStill ? 0 : alpha)
-        rings.draw(isStill ? 0 : alpha)
-        shards.draw(isStill ? 0 : alpha)
 
         // It shines for as long as it would ring, and goes out just then.
         const left = 1 - (bellSteps + part) / RING_WITHIN
@@ -304,7 +306,7 @@ export const bellguard: KnackLook = {
               Math.sin(time * 0.09 + i) * 3,
           )
         })
-        sparks.forEach((one, i) => {
+        glints.forEach((one, i) => {
           const turn = time * 0.13 + (i / SPARKS) * Math.PI * 2
           one.visible = bell === "over"
           const depth = Math.sin(turn)

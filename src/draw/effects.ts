@@ -16,7 +16,7 @@ import { heroLooks } from "./heroes"
 import { openDoors, shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
 import { mustBeSeen } from "./sparks/place"
-import { createSparks } from "./sparks/sparks"
+import { createSparks, type Sparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { propGlass } from "./things/props"
@@ -34,6 +34,8 @@ type Effects = Readonly<{
   /** What goes behind the foes and the hero, and what goes before them. */
   behind: Container
   front: Container
+  /** What knacks throw up is among it. */
+  sparks: Sparks
   step: (run: Run) => void
   draw: (alpha: number) => void
   /** How far the picture is shaken now. */
@@ -788,6 +790,7 @@ export const createEffects = (
   return {
     behind: sparks.behind,
     front: sparks.front,
+    sparks,
     step(run) {
       for (const event of run.events) show(event, run)
       const { foes, props, grid } = run.rooms[run.at]

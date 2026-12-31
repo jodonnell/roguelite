@@ -13,8 +13,6 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { INK } from "../../look"
 import { createSpring } from "../../spring"
 import {
@@ -34,6 +32,7 @@ import { createBlooms } from "./foxgloveBloom"
 import { createSwarm } from "./foxgloveSwarm"
 import { createGlowing } from "./glowing"
 import type { KnackLook, KnackView } from "./look"
+import type { Sparks } from "../../sparks/sparks"
 
 /** Flowers are painted larger than they are, as heroes are. */
 const SCALE = 0.7
@@ -258,19 +257,17 @@ const createGauge = () => {
   }
 }
 
-const create = (): KnackView => {
+const create = (sparks: Sparks): KnackView => {
   const thread = new Graphics()
   const planted = new Container()
-  const rings = createRings()
   const blooms = createBlooms()
   const behind = new Container({ children: [thread, planted, blooms.view] })
   const flying = new Container()
   const aiming = new Graphics()
   const vines = new Graphics()
   const swarm = createSwarm()
-  const shards = createShards()
   const before = new Container({
-    children: [vines, aiming, flying, rings.view, swarm.view, shards.view],
+    children: [vines, aiming, flying, swarm.view],
   })
   const gauge = createGauge()
   const flowers = new Map<number, FlowerView>()
@@ -284,8 +281,6 @@ const create = (): KnackView => {
     flowers.clear()
     seeds.clear()
     swarm.clear()
-    shards.clear()
-    rings.clear()
     blooms.clear()
   }
 
@@ -300,25 +295,25 @@ const create = (): KnackView => {
   const show = (event: GameEvent, garden: FoxgloveKnack) => {
     if (event.type !== "knack") return
     const petals = (count: number, speed = 8, vy = -2) =>
-      shards.burst(event, {
+      sparks.burst(event, {
         count,
         colors: PETAL,
         speed,
         vy,
-        size: 11,
+        size: 24,
         gravity: 0.16,
         life: 40,
       })
     switch (event.what) {
       case "throw":
-        shards.burst(event, { count: 4, colors: POLLEN, speed: 4, size: 6 })
+        sparks.burst(event, { count: 4, colors: POLLEN, speed: 4, size: 13 })
         break
       case "root":
-        shards.burst(event, {
+        sparks.burst(event, {
           count: 6,
           colors: ["#3fae6a", "#2c8a5a"],
           speed: 6,
-          size: 8,
+          size: 18,
         })
         break
       case "wither":
@@ -326,50 +321,50 @@ const create = (): KnackView => {
         break
       case "open":
         blooms.bloom(event, 70, [PETAL[2], "#fff0c8", PETAL[0]])
-        rings.glow(event, 110, PETAL[2])
-        shards.burst(event, {
+        sparks.glow(event, 110, PETAL[2])
+        sparks.burst(event, {
           count: 8,
           colors: POLLEN,
           speed: 6,
-          size: 6,
+          size: 13,
           gravity: -0.04,
         })
         break
       case "catch":
       case "snap":
         nearest(garden, event)?.press()
-        rings.ring(event, 54, [PETAL[0], PETAL[2]])
+        sparks.ring(event, 54, [PETAL[0], PETAL[2]])
         petals(10)
         break
       case "let go":
         petals(5, 6)
         break
       case "send":
-        rings.glow(event, 130, GLOW)
-        shards.burst(event, {
+        sparks.glow(event, 130, GLOW)
+        sparks.burst(event, {
           count: 7,
           colors: LIGHT,
           speed: 7,
-          size: 7,
+          size: 15,
           gravity: -0.03,
           life: 22,
         })
         break
       case "met":
         blooms.bloom(event, 90, LIGHT)
-        rings.glow(event, 150, GLOW)
+        sparks.glow(event, 150, GLOW)
         break
       case "home":
-        rings.glow(event, 100, GLOW)
+        sparks.glow(event, 100, GLOW)
         blooms.bloom(event, 46, LIGHT)
         break
       case "leave":
-        rings.glow(event, 150, PETAL[2])
+        sparks.glow(event, 150, PETAL[2])
         petals(14, 9, -4)
         break
       case "swap":
         blooms.bloom(event, 130, [PETAL[0], PETAL[2], "#fff0c8"])
-        rings.glow(event, 190, PETAL[2])
+        sparks.glow(event, 190, PETAL[2])
         petals(18, 13, -3)
         break
       case "spring":
@@ -411,8 +406,8 @@ const create = (): KnackView => {
   const trailSeeds = (garden: FoxgloveKnack) => {
     if (time % 2 === 1) return
     for (const { x, y } of garden.seeds) {
-      const look = { colors: [PETAL[2], POLLEN[0]], size: 6, life: 20 }
-      shards.burst({ x, y }, { count: 1, speed: 1, gravity: 0.03, ...look })
+      const look = { colors: [PETAL[2], POLLEN[0]], size: 13, life: 20 }
+      sparks.burst({ x, y }, { count: 1, speed: 1, gravity: 0.03, ...look })
     }
   }
 
@@ -448,10 +443,8 @@ const create = (): KnackView => {
       if (!isStill) {
         time += 1
         stepFlowers(run, garden)
-        rings.step()
         blooms.step()
         trailSeeds(garden)
-        shards.step(run.rooms[run.at].grid)
       }
       for (const event of run.events) show(event, garden)
       swarm.step(garden.swarm, isStill)
@@ -485,7 +478,6 @@ const create = (): KnackView => {
         const near = Math.min(1, (garden.aimSteps + part) / SWAP_STEPS)
         drawAim(aiming, mouthOf(aimed), near, time + part)
       }
-      rings.draw(part)
       blooms.draw(part)
       vines.clear()
       for (const flower of garden.flowers) {
@@ -493,7 +485,6 @@ const create = (): KnackView => {
         const foe = foes.find(({ id }) => id === flower.foe)
         if (foe) drawVines(vines, flower, foe, time + part)
       }
-      shards.draw(isStill ? 0 : alpha)
       gauge.draw(garden)
     },
   }

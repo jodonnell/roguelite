@@ -14,10 +14,9 @@ import { TIGHT_STEPS } from "@/src/sim/heroes/knacks/yarn/tug"
 import type { Run } from "@/src/sim/state"
 import { mix, placeOf } from "../../between"
 import { createPart } from "../../glass/part"
-import { createRings } from "../../glass/rings"
-import { createShards } from "../../glass/shards"
 import { INK } from "../../look"
 import type { KnackLook, KnackView } from "./look"
+import type { Sparks } from "../../sparks/sparks"
 import { ball, needleGlass, YARN, YARN_LIGHT } from "./yarn/glass"
 import { createLunges } from "./yarn/lunges"
 import {
@@ -110,7 +109,7 @@ const createGauge = () => {
   }
 }
 
-const createView = (): KnackView => {
+const createView = (sparks: Sparks): KnackView => {
   const behind = new Container()
   const before = new Container()
   const threads = new Graphics()
@@ -119,12 +118,10 @@ const createView = (): KnackView => {
   const pins = new Container()
   const bag = createPart(ball).view
   const flying = createPart(needleGlass).view
-  const rings = createRings()
-  const shards = createShards()
   const lunges = createLunges()
   const gauge = createGauge()
   behind.addChild(bag, loose, pins, threads, flying)
-  before.addChild(rings.view, light, shards.view)
+  before.addChild(light)
 
   const balls = new Map<Loose, Container>()
   const pinned = new Map<Knot, { view: Container; eye: PointData }>()
@@ -157,8 +154,6 @@ const createView = (): KnackView => {
 
   const feel = (run: Run, event: GameEvent) => {
     if (event.type === "room") {
-      shards.clear()
-      rings.clear()
       lunges.clear()
       return
     }
@@ -169,31 +164,37 @@ const createView = (): KnackView => {
     const { hero } = run
     switch (event.what) {
       case "throw":
-        shards.burst(event, {
+        sparks.burst(event, {
           count: 4,
           colors: YARN_LIGHT,
           vx: hero.facing * 8,
           speed: 4,
-          size: 8,
+          size: 18,
         })
         break
       case "sew":
-        rings.ring(event, 54, YARN_LIGHT)
-        shards.burst(event, { count: 6, colors: YARN_LIGHT, speed: 7, size: 9 })
+        sparks.ring(event, 54, YARN_LIGHT)
+        sparks.burst(event, {
+          count: 6,
+          colors: YARN_LIGHT,
+          speed: 7,
+          size: 20,
+        })
         break
       case "tug":
-        rings.glow(event, 110, YARN)
+        sparks.glow(event, 110, YARN)
         for (const hang of [inHand, ...hangs]) hang.shake = 0.6
         break
       case "meet":
-        rings.ring(event, 180, YARN_LIGHT)
-        rings.glow(event, 230, YARN)
-        shards.burst(event, {
+        sparks.ring(event, 180, YARN_LIGHT)
+        sparks.glow(event, 230, YARN)
+        sparks.burst(event, {
           count: 26,
+          inFront: 7,
           colors: YARN_LIGHT,
           vy: -5,
           speed: 15,
-          size: 15,
+          size: 33,
           headStart: 2,
         })
         break
@@ -208,34 +209,35 @@ const createView = (): KnackView => {
             colors: YARN_LIGHT,
           })
         }
-        rings.ring(event, 80, YARN_LIGHT)
-        shards.burst(event, {
+        sparks.ring(event, 80, YARN_LIGHT)
+        sparks.burst(event, {
           count: 8,
           colors: YARN_LIGHT,
           speed: 7,
-          size: 10,
+          size: 22,
         })
         break
       case "trip":
-        shards.star(event, 80)
-        rings.ring(event, 150, YARN_LIGHT)
+        sparks.crack(event, { reach: 80, colors: YARN_LIGHT })
+        sparks.ring(event, 150, YARN_LIGHT)
         break
       case "snap":
-        shards.burst(event, {
+        sparks.burst(event, {
           count: 10,
           colors: YARN_LIGHT,
           vy: -4,
           speed: 9,
-          size: 12,
+          size: 26,
         })
         break
       case "riposte": {
         const { x, y } = event
-        shards.star(event, 100)
-        rings.ring(event, 190, GOLD)
-        rings.glow(event, 260, "#ffe08a")
-        shards.burst(event, {
+        sparks.crack(event, { reach: 100, colors: GOLD })
+        sparks.ring(event, 190, GOLD)
+        sparks.glow(event, 260, "#ffe08a")
+        sparks.burst(event, {
           count: 18,
+          inFront: 6,
           colors: GOLD,
           vx: hero.facing * 16,
           vy: -3,
@@ -251,15 +253,15 @@ const createView = (): KnackView => {
         break
       }
       case "call":
-        rings.ring(event, 70, YARN_LIGHT)
+        sparks.ring(event, 70, YARN_LIGHT)
         break
       case "wind":
-        rings.glow(event, 70, YARN)
-        shards.burst(event, {
+        sparks.glow(event, 70, YARN)
+        sparks.burst(event, {
           count: 4,
           colors: YARN_LIGHT,
           speed: 4,
-          size: 7,
+          size: 15,
           life: 18,
         })
         break
@@ -314,8 +316,6 @@ const createView = (): KnackView => {
     }
     watchLunge(run)
     lunges.step()
-    shards.step(run.rooms[run.at].grid)
-    rings.step()
     for (const one of yarn.loose) {
       const view = balls.get(one)
       if (view) view.rotation += one.isComing ? 0.4 : one.vx * 0.06
@@ -443,8 +443,6 @@ const createView = (): KnackView => {
         drawStitches(light, top, foe.width * 0.42, time + part)
       }
       lunges.draw(light, part)
-      rings.draw(part)
-      shards.draw(part)
     },
   }
 }

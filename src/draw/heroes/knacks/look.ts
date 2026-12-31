@@ -1,6 +1,7 @@
 import { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { Glass } from "../../glass/paintPart"
+import type { Sparks } from "../../sparks/sparks"
 
 /** What is seen of a knack, for one run. */
 export type KnackView = Readonly<{
@@ -24,7 +25,8 @@ export type KnackView = Readonly<{
 export type KnackLook = Readonly<{
   /** All that has to be painted before it is seen. */
   pictures: readonly Glass[]
-  create: () => KnackView
+  /** Its splinters and light are among those of all that happens. */
+  create: (sparks: Sparks) => KnackView
 }>
 
 /** For a knack that shows nothing. */
