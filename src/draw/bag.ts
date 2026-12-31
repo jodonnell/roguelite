@@ -1,6 +1,6 @@
 /**
- * Takes one after the other out of a bag, and fills it again only when it is
- * nearly empty. So nothing comes again before most others have been seen.
+ * Takes one after the other out of a bag. What was taken goes back in at the far
+ * end, so that nothing comes again before most others have been seen.
  */
 export const createBag = <Thing>(
   things: readonly Thing[],
