@@ -1,4 +1,5 @@
 import type { GroupName } from "../strings/orchestra"
+import { cameHome } from "./cameHome"
 import { closer } from "./closer"
 import { line } from "./line"
 import { wider } from "./wider"
@@ -89,6 +90,11 @@ export const pieces = {
         again: 1,
       },
     ],
+  },
+  /** By a way home, before the last lord: a short phrase, and much later once more. */
+  cameHome: {
+    music: cameHome,
+    ways: [{ legs: [leg(0.5, 24, 1.9), MINUTE, leg(0.5, 24, 1.3)], again: 1 }],
   },
   castle: {
     music: closer,
