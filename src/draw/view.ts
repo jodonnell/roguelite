@@ -3,6 +3,7 @@ import type { Game, Screen } from "@/src/session/game"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -38,10 +39,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const things = createThingsView()
   const trade = createTradeView(hands)
   const finds = createFindsView()
-  const foes = createFoesView()
+  const flashes = createFlashes(hands.comfort)
+  const foes = createFoesView(flashes)
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects(hands.comfort)
+  const effects = createEffects(hands.comfort, flashes)
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -81,6 +83,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [leaves, things, foes]) {
         view.tint = light * 0x10101
       }
+      flashes.step()
       room.step(now)
       trade.step(now)
       foes.step(now)
