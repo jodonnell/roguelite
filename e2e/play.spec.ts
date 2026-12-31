@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "../src/draw/size"
 import { GO_PLACE } from "../src/session/feathers"
 import type { Game } from "../src/session/game"
+import { hurry } from "./hurry"
 import { bringOldFamily } from "./oldFamily"
 import { paintNothing } from "./paintNothing"
 import { doUntil, passStep, pressUntil } from "./press"
@@ -13,6 +14,7 @@ const screenOf = (page: Page) => page.evaluate(() => game.screen.name)
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
   await bringOldFamily(page, 5)
   await paintNothing(page)
+  await hurry(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await screenOf(page)).toBe("title")
@@ -26,7 +28,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     )
   const from = await heroX()
   await page.keyboard.down("ArrowRight")
-  await expect.poll(heroX, { timeout: 20_000 }).toBeGreaterThan(from + 100)
+  await expect.poll(heroX).toBeGreaterThan(from + 100)
   await page.keyboard.up("ArrowRight")
 
   await page.evaluate(() => {
@@ -34,7 +36,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     game.screen.run.gold = 77
     game.screen.run.ending = "fallen"
   })
-  await expect.poll(() => screenOf(page), { timeout: 60_000 }).toBe("summary")
+  await expect.poll(() => screenOf(page)).toBe("summary")
   await page.reload()
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await page.evaluate(() => game.legacy.gold)).toBe(77)
@@ -43,6 +45,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
 test("a mouse leads into the castle too", async ({ page }) => {
   await bringOldFamily(page, 5)
   await paintNothing(page)
+  await hurry(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   const size = page.viewportSize() ?? { width: 0, height: 0 }

@@ -31,6 +31,8 @@ export default defineConfig({
   // It says how long each test took, also at GitHub.
   reporter: "list",
   forbidOnly: isAtGitHub,
+  // To start the game takes more than the usual five seconds while others paint.
+  expect: { timeout: 20_000 },
   use: { baseURL: url, viewport: { width: 320, height: 180 } },
   webServer: {
     // The built game, as that is what players get. It fails if the port is taken.

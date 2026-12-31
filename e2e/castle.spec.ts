@@ -5,7 +5,7 @@ import { beginRun, goToBoss, seeRoom, winRoom } from "./playRun"
 
 test("a run goes from room to room as far as the boss", async ({ page }) => {
   // A busy computer draws it several times as slowly.
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   const errors = errorsOf(page)
   await paintPages(page, [])
   await beginRun(page)

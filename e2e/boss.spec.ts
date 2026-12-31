@@ -11,7 +11,7 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
   page,
 }) => {
   // A busy computer draws it several times as slowly.
-  test.setTimeout(90_000)
+  test.setTimeout(120_000)
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
   await paintPages(page, ["ending", "summary", "chronicle", "keep", "heirs"])
