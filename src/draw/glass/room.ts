@@ -11,9 +11,11 @@ import type { Ledge, Plan, Screen } from "@/src/sim/rooms/template"
 import { bricks, type Cut, shards, strips } from "./cuts"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, spansOf } from "./shapes"
+import { lifting, receding } from "./recede"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
+import { ledge } from "./characters/holding"
 import { greats } from "./greats"
 import { ledges } from "./ledges"
 import { type Bay, cutBlindRose, cutNave, HUES } from "./walls"
@@ -58,6 +60,8 @@ export type RoomPlan = Readonly<{
 const GOLD = ["#ffd564", "#ffc23e", "#ffe08a", "#f5ae32"]
 const STONE = ["#282355", "#312662", "#232c59", "#392a5e"]
 const RIM = ["#7a6cc0", "#6a72c4", "#8a6cb8"]
+/** The front of what one stands on, wherever a room says nothing else. */
+const PALE_WOOD = ["#a8765c", "#b48266", "#9c6c56", "#ba8a6a"]
 const SEA = ["#1f9a94", "#2fb5a0", "#1a7f92"]
 const ROSE = ["#e8405f", "#f0607a", "#c92c55"]
 
@@ -691,7 +695,17 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
       height,
     })
   }
-  character.back?.(cutOwn, seed)
+  character.back?.(receding(cutOwn), seed)
+  const { boards = PALE_WOOD } = character
+  if (!hasSlabs && boards) {
+    for (const { from, to, row } of cells.stretches(
+      (column, on) => cells.at(column, on) === "platform",
+    )) {
+      if (own.some((one) => one.row === row && one.column === from)) continue
+      ledge(sheet.cut, [from, to, row], { colors: boards })
+    }
+  }
+  character.holds?.(cutOwn, seed)
 
   cutDoors(sheet, doors)
   const chains = hangPlatforms(cells, isPlain)
@@ -742,7 +756,7 @@ export const cutRoom = (plan: RoomPlan): RoomGlass => {
     lipHeight: LIP_HEIGHT,
     hasStairs,
   })
-  character.front?.(cutOwn, seed)
+  character.front?.(lifting(cutOwn), seed)
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1
