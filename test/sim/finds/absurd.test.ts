@@ -57,7 +57,9 @@ const lastsFor = (run: Run, most: number) => {
   let steps = 0
   while (!run.ending && steps < most) {
     const { foes } = run.rooms[run.at]
-    if (foes.length === 0) putFoe(run, 0, { health: 10_000 })
+    if (foes.length < 2) putFoe(run, 0, { health: 10_000 })
+    // As long as one is left far away, the room isn't won again and again.
+    foes[foes.length - 1].health = 10_000
     foes[0].x = run.hero.x
     foes[0].y = run.hero.y
     play(run, { attack: steps % 2 === 0, dash: steps % 9 === 0 }, 1)
@@ -116,8 +118,8 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    // With so many it is as good as it gets, but it still ends.
-    check(findNames, 30)
+    // A spare tomorrow eats all the others, one after the other, and then it is over.
+    check(findNames, 5 + findNames.length)
   })
 
   it("go the same way again with the same seed", () => {
