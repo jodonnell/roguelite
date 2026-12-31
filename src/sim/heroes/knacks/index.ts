@@ -18,15 +18,23 @@ export type KnackState =
   | MillerKnack
   | WarhorseKnack
 
-/** The knack of each hero. */
-export const knacks: {
+type Knacks = {
   readonly [Name in HeroName]: Knack<Extract<KnackState, { of: Name }>>
-} = {
-  angler,
-  bellguard,
-  foxglove,
-  grandmother,
-  magpie,
-  miller,
-  warhorse,
 }
+let knacks: Knacks | null = null
+
+/**
+ * The knack of each hero. They are put together only when one is needed, as the
+ * rules call the knacks and the knacks call the rules: whichever file is read
+ * first, the others are there by then.
+ */
+export const allKnacks = (): Knacks =>
+  (knacks ??= {
+    angler,
+    bellguard,
+    foxglove,
+    grandmother,
+    magpie,
+    miller,
+    warhorse,
+  })
