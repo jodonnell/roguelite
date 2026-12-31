@@ -217,7 +217,14 @@ export const createFindsView = (): FindsView => {
     }
     figure.draw(foe, 1)
     const fades = clamp((guest.lasts - old) / GUEST_FADES)
-    figure.view.alpha = 0.62 * rise * (0.25 + 0.75 * fades)
+    const shown = rise * (0.25 + 0.75 * fades)
+    figure.view.alpha = 0.85 * shown
+    // Its own light sets it off from the wall, and from who is still alive.
+    for (const far of [1, 0.72]) {
+      under
+        .circle(foe.x, foe.y - foe.height / 2, (foe.height / 2 + 34) * far)
+        .fill({ color: "#c8fff0", alpha: 0.2 * shown })
+    }
   }
 
   const thunder: Show = ({ age, lasts, x }, at, { alpha }) => {
