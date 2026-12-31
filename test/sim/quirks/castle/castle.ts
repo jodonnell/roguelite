@@ -21,7 +21,7 @@ const SLEEPY: Level = {
   slips: 0.1,
   overlooks: 0.4,
   misjudges: 30,
-  tricks: 4,
+  tricks: 0,
   care: 1,
   isHurried: true,
 }
