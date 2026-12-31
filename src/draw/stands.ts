@@ -1,4 +1,5 @@
 import { Container, Graphics, type Text } from "pixi.js"
+import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
@@ -135,7 +136,8 @@ export const createStandsView = (): StandsView => {
         const isRead = away < READ_WITHIN
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         line.visible = isRead
-        key.visible = isRead
+        // Up is for something else where that is nearer.
+        key.visible = isRead && !canOpen(run)
         key.alpha = near === run.rooms[at].stands[i] ? 1 : 0.6
         text.alpha = isRead ? 1 : 0.8
       })

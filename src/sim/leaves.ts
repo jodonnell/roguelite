@@ -47,7 +47,8 @@ const setState = (room: Room, leaf: Leaf, state: Leaf["state"]) => {
 const isStoodOn = ({ hero }: Run, { column, row, length }: Leaf) => {
   const { left, right, bottom } = boxOf(hero)
   return (
-    hero.isGrounded &&
+    // What springs up from where it lands is in the air again already.
+    (hero.isGrounded || hero.hasSlammed) &&
     bottom === row * CELL &&
     right > column * CELL &&
     left < (column + length) * CELL

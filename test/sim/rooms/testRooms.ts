@@ -21,7 +21,6 @@ import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
-  type Kind,
   type Picture,
   type Plan,
   readPicture,
@@ -227,12 +226,12 @@ const entrances = (name: string, plan: Plan, by: number) =>
 /** A large room takes a few seconds to go through, and more on a busy computer. */
 const SLOW_TEST = { timeout: 30_000 }
 
-/**
- * Tests all rooms of these kinds. It takes a while, so the halls have a file of
- * their own, and the two run at once.
- */
-export const testRooms = (isKind: (kind: Kind) => boolean) => {
-  const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
+/** A room takes a while, so each of this many files tests its share of them. */
+const FILES = 4
+
+/** Tests the rooms that are for this file, from 0 on. The files run at once. */
+export const testRooms = (file: number) => {
+  const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
   describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
     const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.

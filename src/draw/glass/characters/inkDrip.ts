@@ -197,6 +197,19 @@ export const inkDrip: Character = {
       },
     )
     quill(cut)
+    // Wax that ran in from the seal, and set
+    cut(
+      cells([
+        10, 7, 13, 7, 12.7, 7.4, 11.8, 7.7, 11.5, 8.6, 11.1, 7.9, 10.6, 8.2, 10,
+        9.6,
+      ]),
+      {
+        colors: ["#7a4468", "#8a4e74", "#6c3c5e"],
+        light: 0.48,
+        cut: shards(46, 3),
+        lead: 6,
+      },
+    )
     shelfOfGlass(cut, 25, 30, 31)
     shelfOfGlass(cut, 26, 31, 28)
     // Where the other pen hangs from the neck, by its clip

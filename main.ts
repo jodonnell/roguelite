@@ -4,6 +4,7 @@ import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
 import { createButtons } from "./src/session/buttons"
+import { createComfort } from "./src/session/comfort"
 import { createGame } from "./src/session/game"
 import { createLoop } from "./src/session/loop"
 import { openStorage } from "./src/session/storage"
@@ -21,11 +22,14 @@ const startGame = async () => {
   })
   const buttonReader = createButtons()
   const volume = createVolume(storage)
+  const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches
+  const comfort = createComfort(storage, isCalm)
   const view = createView(stage, {
     device: buttonReader.device,
     press: buttonReader.press,
     choose: game.choose,
     volume,
+    comfort,
   })
   stage.root.addChild(volumeView.view)
   const sound = createSound(game, volume)
@@ -52,7 +56,7 @@ const startGame = async () => {
   }
 
   // With ?debug the game can be looked into and changed from the console.
-  if (query.has("debug")) Object.assign(window, { game })
+  if (query.has("debug")) Object.assign(window, { game, comfort })
   document.documentElement.dataset.started = "true"
 }
 
