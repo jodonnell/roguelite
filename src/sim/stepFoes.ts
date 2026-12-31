@@ -20,7 +20,6 @@ import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import { isInSight } from "./sight"
-import { hatOver } from "./spells/somebodyElsesHat"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
 
@@ -163,8 +162,7 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 const ifFooled =
   (act: FoeKind["act"]): FoeKind["act"] =>
   (foe, run) => {
-    const { hero } = run
-    const lure = hatOver(run, foe) ?? run.lure
+    const { hero, lure } = run
     if (lure) run.hero = { ...hero, ...lure }
     act(foe, run)
     run.hero = hero

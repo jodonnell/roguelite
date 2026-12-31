@@ -25,8 +25,6 @@ export type SpellLook = Readonly<{
   light: readonly [number, number, number]
   /** What has to be painted before it is cast. */
   pictures: readonly Glass[]
-  /** What of it lies behind foes, by its look. */
-  behind?: readonly string[]
   /** Puts together what is seen of one of the things that it conjures. */
   create: (thing: Conjured) => ThingView
 }>

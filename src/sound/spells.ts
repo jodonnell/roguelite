@@ -11,17 +11,12 @@ import { later, noise, type Synth, tone } from "./synth"
 const NOTES: Readonly<Record<SpellName, string>> = {
   downToTheWick: "A3",
   encore: "A4",
-  longCarpet: "G3",
   paperDart: "D5",
-  sameDoorTwice: "E3",
-  somebodyElsesHat: "A4",
   somebodysBathtub: "D3",
   springCabbage: "G4",
   stillLife: "C4",
   stitchInTime: "E5",
-  suddenTree: "C3",
   takeItBack: "F4",
-  theOtherOne: "G5",
   wrongWayUp: "F3",
 }
 

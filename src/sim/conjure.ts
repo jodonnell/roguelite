@@ -134,7 +134,6 @@ export const stepConjured = (run: Run) => {
 
 /** What was conjured stays behind with a room, and a worn spell is as new. */
 export const leaveSpells = (run: Run) => {
-  for (const spell of Object.values<Spell>(spells)) spell.leave?.(run)
   run.conjured = []
   for (const held of bothOf(run)) delete held.cracks
 }

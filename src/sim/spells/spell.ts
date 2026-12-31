@@ -6,15 +6,7 @@ import {
   overlaps,
 } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  isSlope,
-  isStoneAt,
-  isThin,
-  slantAt,
-} from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Stats, usualDamage } from "@/src/sim/stats"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
@@ -42,8 +34,6 @@ export type Conjured = Body & {
   count: number
   /** The last swing of the hero that it has taken note of. */
   swing: number
-  /** A foe that only the hero's spell has made. */
-  double?: Foe
   /** What health those that it has hit had, in the same order. */
   healths?: number[]
 }
@@ -218,23 +208,6 @@ export const targetOf = (run: Run, reach: number): Foe | undefined => {
   const { hero } = run
   const seen = foesInSight(run, hero, reach)
   return seen.find(({ x }) => (x - hero.x) * hero.facing > 0) ?? seen[0]
-}
-
-/** How high the ground is under a place, if there is any within so many cells. */
-export const groundBelow = (
-  grid: Grid,
-  x: number,
-  y: number,
-  cells = 9,
-): number | null => {
-  const column = Math.floor(x / CELL)
-  for (let row = Math.floor(y / CELL); row <= y / CELL + cells; row += 1) {
-    if (row >= grid.length) return null
-    const cell = cellAt(grid, column, row)
-    if (isSlope(cell)) return slantAt(grid, x, row * CELL + 1)
-    if (row * CELL >= y && (cell === "solid" || isThin(cell))) return row * CELL
-  }
-  return null
 }
 
 /** For so many steps at least, a foe can do nothing. */

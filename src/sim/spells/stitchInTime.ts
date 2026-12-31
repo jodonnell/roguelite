@@ -70,18 +70,8 @@ const sew = (run: Run, needle: Conjured): boolean => {
   return true
 }
 
-const threadOf = ({ conjured }: Run) =>
-  conjured.find(({ look }) => look === "sewn")
-
 const onThread = (run: Run, { struck }: Conjured) =>
   struck.flatMap((id) => foeById(run, id) ?? [])
-
-/** Those who are sewn to a foe. Whatever carries that off carries them off too. */
-export const matesOf = (run: Run, foe: Foe): readonly Foe[] => {
-  const thread = threadOf(run)
-  if (!thread?.struck.includes(foe.id)) return []
-  return onThread(run, thread).filter((other) => other !== foe)
-}
 
 /** Passes on what each of them has lost since the last step. */
 const passOn = (run: Run, thread: Conjured) => {
