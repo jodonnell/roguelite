@@ -89,3 +89,9 @@ Under "A foe":
   it is added to `MORE` in `test/sound/warnings.test.ts`, so that its warning is as long as its wind-up.
 - What it does beside its attacks is an "antic" event: shown in `src/draw/effects/antics.ts`, heard in `src/sound/antics.ts`.
 - What it leaves behind as it falls is one entry in `src/draw/effects/partings.ts`.
+
+## For whoever keeps the checks
+
+`test/sim/quirks/castle/first.test.ts`, "by a foxglove with goose and mightySneeze", may take 60 seconds of a processor. At GitHub it takes 31 to
+46, but it took 62 once, on a slow machine where all other tests were slow too, and failed for that. The castle was won. With the new foes
+the bot needs 6% more steps there. I changed neither the test nor its limit, so on such a machine it can fail again.
