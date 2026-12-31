@@ -6,6 +6,7 @@ import { quarterhand } from "./quarterhand"
 import { tomes } from "./tomes"
 import { proofreader } from "./proofreader"
 import { choir } from "./choir"
+import { rug } from "./rug"
 
 /** Every kind of trap. */
 export const traps = {
@@ -16,6 +17,7 @@ export const traps = {
   tomes,
   proofreader,
   choir,
+  rug,
 } satisfies Record<string, TrapKind>
 
 export type TrapName = keyof typeof traps
