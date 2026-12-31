@@ -1,6 +1,8 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, type Grid } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
+import { isWon } from "@/src/sim/room"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./size"
 
@@ -58,6 +60,8 @@ const NOOK_SCALE = 1.14
 const FIGHT_REACH = 1500
 const LEAST_FIGHT_SCALE = 0.84
 const FIGHT_BORDER = 200
+/** Whoever may attack is at least so far inside the picture. */
+const SEEN_BORDER = 130
 
 const LEAN = { x: 130, y: 70 }
 const LEAN_SPEED = 0.035
@@ -202,6 +206,18 @@ const withHero = (
   }
 }
 
+/** As close to `at` as it can be with all of these in the picture. */
+const withAll = (at: Place, all: readonly Place[], scale: number): Place => {
+  const wide = STAGE_WIDTH / 2 / scale - SEEN_BORDER
+  const high = STAGE_HEIGHT / 2 / scale - SEEN_BORDER
+  const across = all.map(({ x }) => x)
+  const down = all.map(({ y }) => y)
+  return {
+    x: clamp(at.x, Math.max(...across) - wide, Math.min(...across) + wide),
+    y: clamp(at.y, Math.max(...down) - high, Math.min(...down) + high),
+  }
+}
+
 /** Round a corner it is better to see the hero than to be near the wish. */
 const SEEN_WORTH = 4
 
@@ -221,14 +237,16 @@ export const createCamera = () => {
 
   /** Where the camera would like to be, if there were no walls. */
   const wishOf = (run: Run, { size: room, leastScale: least }: Areas) => {
-    const { grid, foes } = run.rooms[run.at]
+    const { grid, foes, siege } = run.rooms[run.at]
     const hero = middleOf(run.hero)
     const isOneScreen = room.width <= STAGE_WIDTH && room.height <= STAGE_HEIGHT
     if (isOneScreen) {
       return { x: room.width / 2, y: room.height / 2, scale: 1, isFight: false }
     }
-    const near = foesAround(run.hero, foes)
-    if (near.length === 0) {
+    // Between two waves it waits, and it shows where the next will arrive.
+    const near = foesAround(run.hero, [...foes, ...(siege?.coming ?? [])])
+    const isShut = siege?.state === "shut" && !isWon(run.rooms[run.at])
+    if (near.length === 0 && !isShut) {
       const falls = run.hero.isGrounded ? 0 : Math.max(0, run.hero.vy)
       const at = {
         x: hero.x + ahead,
@@ -268,7 +286,8 @@ export const createCamera = () => {
       y: clamp(now.y, middle.y - slackY, middle.y + slackY),
     }
     const at = withHero(still, hero, scale, FIGHT_EDGE)
-    return { ...at, scale, isFight: true }
+    const awake = near.filter((foe) => isInSight(foe, run)).map(middleOf)
+    return { ...withAll(at, [hero, ...awake], scale), scale, isFight: true }
   }
 
   return {

@@ -1,6 +1,9 @@
 import { type Camera, createCamera } from "@/src/draw/camera"
 import { SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
+import { isInFullSight } from "@/src/sim/sight"
+import type { Foe } from "@/src/sim/foes/foe"
+import { COMING_STEPS } from "@/src/sim/siege"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
 import { newRun } from "../sim/play"
@@ -199,4 +202,88 @@ test("it stands still in a fight, and shows all who are in it", () => {
   const { x, width } = boxOf(camera.at(1))
   expect(foe.x).toBeGreaterThan(x)
   expect(foe.x).toBeLessThan(x + width)
+})
+
+/** Whether all of it is in the picture. */
+const isShown = ({ x, y, width, height }: Foe, camera: Camera) => {
+  const box = boxOf(camera)
+  return (
+    x - width / 2 > box.x &&
+    x + width / 2 < box.x + box.width &&
+    y - height > box.y &&
+    y < box.y + box.height
+  )
+}
+
+/** Runs in which the hero is anywhere in a square of four screens, with these foes. */
+const heldRuns = (foesAt: readonly Place[]) =>
+  [0.1, 0.6, 1, 1.5, 1.9].flatMap((column) =>
+    [0.4, 0.8, 1.1, 1.5, 1.95].map((row) => {
+      const run = runIn(["OO", "OO"])
+      const { grid } = run.rooms[run.at]
+      const wide = [...grid[0], ...grid[0]]
+      run.rooms[run.at].grid = [...grid, ...grid].map(() => wide)
+      const x = column * SCREEN_WIDTH
+      const y = row * SCREEN_HEIGHT
+      Object.assign(run.hero, { x, y })
+      const foes = foesAt
+        .map(([aside, down], i) =>
+          createFoe("candleback", i, x + aside, y + down),
+        )
+        .filter((foe) => foe.x > 60 && foe.x < 2 * SCREEN_WIDTH - 60)
+        .filter((foe) => foe.y > 150 && foe.y <= 2 * SCREEN_HEIGHT)
+      return { run, foes }
+    }),
+  )
+
+test("all who the rules say are seen are in the picture", () => {
+  const foesAt: Place[] = [
+    [-770, -460],
+    [770, 320],
+    [-770, 320],
+    [770, -460],
+    [-1200, 0],
+    [300, -1200],
+  ]
+  for (const some of [foesAt, [0, 2, 4, 5].map((i) => foesAt[i])]) {
+    for (const { run, foes } of heldRuns(some)) {
+      run.rooms[run.at].foes = foes
+      const camera = createCamera()
+      for (let i = 0; i < 200; i += 1) camera.step(run)
+      for (const foe of foes.filter((one) => isInFullSight(one, run))) {
+        expect(isShown(foe, camera.at(1)), `${foe.x}, ${foe.y}`).toBe(true)
+      }
+    }
+  }
+})
+
+test("a wave is in the picture before it arrives", () => {
+  for (const place of [
+    [770, 320],
+    [-770, -460],
+  ] as const) {
+    for (const { run, foes } of heldRuns([place])) {
+      const camera = createCamera()
+      const room = run.rooms[run.at]
+      room.siege = {
+        state: "shut",
+        gates: [],
+        doors: [],
+        count: 2,
+        waves: [["candleback"]],
+        hasLord: false,
+        homes: [],
+        coming: [],
+        steps: 0,
+        bars: [],
+      }
+      for (let i = 0; i < 200; i += 1) camera.step(run)
+      room.siege.waves = []
+      room.siege.coming = foes
+      for (let i = 0; i < COMING_STEPS * 0.7; i += 1) camera.step(run)
+      for (const foe of foes) {
+        expect(isShown(foe, camera.at(1)), `${foe.x}, ${foe.y}`).toBe(true)
+      }
+    }
+  }
 })
