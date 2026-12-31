@@ -1,7 +1,7 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import { createFindStage } from "@/src/draw/finds/stage"
 import type { Stage } from "@/src/draw/stage"
-import { findNames } from "@/src/sim/finds"
+import { findNames, findOf } from "@/src/sim/finds"
 import { CELL } from "@/src/sim/grid"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { allGlass, paintAll, type Wanted } from "./glass"
@@ -22,7 +22,7 @@ export const layScenes = async (
   const show = createFindStage(createHands().comfort)
   let isPainted = false
   for (const [order, find] of findNames.entries()) {
-    const hero = names[order % names.length]
+    const { hero = names[order % names.length] } = findOf(find)
     if (!isMine(order) || !isWanted(`${find} ${hero}`)) continue
     if (!isPainted) {
       await paintAll(

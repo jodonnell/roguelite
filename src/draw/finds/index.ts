@@ -6,6 +6,7 @@ import { duchessCushion } from "./duchessCushion"
 import { eggshellCrown } from "./eggshellCrown"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
+import { hotButter } from "./hotButter"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -14,12 +15,14 @@ import { leftBehindShadow } from "./leftBehindShadow"
 import { librariansShush } from "./librariansShush"
 import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
+import { olderSister } from "./olderSister"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
+import { unhurriedClapper } from "./unhurriedClapper"
 import type { FindLook } from "./look"
 
 /** What each find looks like, under the same names as in the rules. */
@@ -31,6 +34,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   eggshellCrown,
   greedyWishbone,
   guestBook,
+  hotButter,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -39,10 +43,12 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   librariansShush,
   moonInABucket,
   movingGhost,
+  olderSister,
   pickledBees,
   pottersApology,
   quarrelsomeKettle,
   sockThunder,
   tableForOne,
   threeLeggedMetronome,
+  unhurriedClapper,
 }

@@ -6,11 +6,18 @@ import { type FindName, findOf } from "./index"
 
 /*
  * Finds that have to do with spells are of no use to whoever has none. So each brings
- * one along, and there is none of them where no spell is left to be brought.
+ * one along, and there is none of them where no spell is left to be brought. Nor is there
+ * one that changes the knack of another hero.
  */
 
-export const canTurnUp = ({ spell, unread }: Run, name: FindName): boolean =>
-  findOf(name).theme !== "spells" || spell !== null || unread.length > 0
+export const canTurnUp = (
+  { spell, unread, heir }: Run,
+  name: FindName,
+): boolean => {
+  const { theme, hero = heir.hero } = findOf(name)
+  if (hero !== heir.hero) return false
+  return theme !== "spells" || spell !== null || unread.length > 0
+}
 
 export const bringSpell = (run: Run) => {
   if (run.spell || run.unread.length === 0) return

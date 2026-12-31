@@ -6,6 +6,7 @@ import { eggshellCrown } from "./eggshellCrown"
 import type { Find } from "./find"
 import { greedyWishbone } from "./greedyWishbone"
 import { guestBook } from "./guestBook"
+import { hotButter } from "./hotButter"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
 import { lastCandleEnd } from "./lastCandleEnd"
@@ -14,12 +15,14 @@ import { leftBehindShadow } from "./leftBehindShadow"
 import { librariansShush } from "./librariansShush"
 import { moonInABucket } from "./moonInABucket"
 import { movingGhost } from "./movingGhost"
+import { olderSister } from "./olderSister"
 import { pickledBees } from "./pickledBees"
 import { pottersApology } from "./pottersApology"
 import { quarrelsomeKettle } from "./quarrelsomeKettle"
 import { sockThunder } from "./sockThunder"
 import { tableForOne } from "./tableForOne"
 import { threeLeggedMetronome } from "./threeLeggedMetronome"
+import { unhurriedClapper } from "./unhurriedClapper"
 
 /** Every find that can turn up in a run. */
 const finds = {
@@ -30,6 +33,7 @@ const finds = {
   eggshellCrown,
   greedyWishbone,
   guestBook,
+  hotButter,
   jamJarEcho,
   jestersApplause,
   lastCandleEnd,
@@ -38,12 +42,14 @@ const finds = {
   librariansShush,
   moonInABucket,
   movingGhost,
+  olderSister,
   pickledBees,
   pottersApology,
   quarrelsomeKettle,
   sockThunder,
   tableForOne,
   threeLeggedMetronome,
+  unhurriedClapper,
 } satisfies Record<string, Find>
 
 export type FindName = keyof typeof finds

@@ -108,7 +108,10 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    // What is for one hero alone may be a part of its knack.
+    const plain = findNames
+      .map(findOf)
+      .filter(({ on, step, hero }) => !on && !step && !hero)
     expect(plain).toHaveLength(0)
   })
 })

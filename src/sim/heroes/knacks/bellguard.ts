@@ -1,4 +1,4 @@
-import { middleOf } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
@@ -11,7 +11,15 @@ import { turnBack } from "@/src/sim/turnBack"
 import { hitIn, hitProp } from "@/src/sim/hits"
 import { awayFrom } from "@/src/sim/strike"
 import { ringBack } from "@/src/sim/tricks"
+import {
+  GLIDE_STEPS,
+  glide,
+  isButtered,
+  pushOff,
+  skittleAll,
+} from "./bell/butter"
 import { wardsOff } from "./bell/charge"
+import { isFull, isUnhurried, keep, WAIT_STEPS } from "./bell/clapper"
 import {
   gain,
   type Place,
@@ -61,6 +69,15 @@ export type BellguardKnack = {
   breaking: number[]
   /** All that is hit just now is hit by a toll. */
   isTolling: boolean
+  /** How many hits it has kept since he ducked, see `bell/clapper.ts`. */
+  kept: number
+  /**
+   * Which way it races, for how many steps it still comes back from a wall, and whom it
+   * has met on this way, by number: see `bell/butter.ts`.
+   */
+  way: Direction
+  rebound: number
+  skittled: number[]
 }
 
 /** For how long the bell rings, from the step in which he ducks. */
@@ -129,6 +146,7 @@ const farFrom = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 const moveBell = (state: BellguardKnack, bell: BellguardKnack["bell"]) => {
   state.bell = bell
   state.bellSteps = 0
+  state.kept = 0
 }
 
 const duck = (state: BellguardKnack, run: Run) => {
@@ -143,6 +161,7 @@ const duck = (state: BellguardKnack, run: Run) => {
   hero.safeSteps = 0
   moveBell(state, "down")
   startMove(hero, "knack")
+  if (isButtered(run)) pushOff(state, run)
   tell(run, "duck", 0)
 }
 
@@ -272,6 +291,13 @@ const bowl = (run: Run, foe: Foe) => {
 const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
   spellWait > 0 && rest === 0 && bell === "worn" && move !== "hurt"
 
+/** For how long he can stay in it. */
+const mostSteps = (run: Run) =>
+  Math.max(
+    isUnhurried(run) ? WAIT_STEPS : MOST_STEPS,
+    isButtered(run) ? GLIDE_STEPS : 0,
+  )
+
 const CHARGED: readonly BlowKind[] = ["swing", "plunge", "slam", "throw"]
 
 /**
@@ -328,6 +354,10 @@ export const bellguard: Knack<BellguardKnack> = {
     pushed: [],
     breaking: [],
     isTolling: false,
+    kept: 0,
+    way: 1,
+    rebound: 0,
+    skittled: [],
   }),
 
   step(state, run) {
@@ -356,15 +386,22 @@ export const bellguard: Knack<BellguardKnack> = {
       else hero.attackWait = Math.max(hero.attackWait, 2)
     } else if (bell === "down") {
       const isLetGo = !hero.held.spell && bellSteps >= LEAST_STEPS
-      if (isLetGo || bellSteps >= MOST_STEPS) rise(state, run)
+      const isOver = isLetGo || bellSteps >= mostSteps(run)
+      if (isFull(state) || (isOver && state.kept > 0)) toll(state, run)
+      else if (isOver) rise(state, run)
     }
     if (bell === "over" && bellSteps >= OVER_STEPS) rise(state, run)
   },
 
-  move({ bell }, { hero, stats }) {
-    if (bell === "over") {
+  move(state, run) {
+    const { hero, stats } = run
+    if (state.bell === "over") {
       const way = Number(hero.held.right) - Number(hero.held.left)
       hero.vx += (way * stats.speed * OVER_SPEED - hero.vx) * 0.2
+      return
+    }
+    if (hero.isGrounded && isButtered(run)) {
+      glide(state, run)
       return
     }
     const isFast = Math.abs(hero.vx) > stats.speed * SLIDES_FROM
@@ -380,6 +417,12 @@ export const bellguard: Knack<BellguardKnack> = {
     if (wardsOff(state, run, harm)) return true
     if (state.bell !== "down") return false
     if (state.caught) return true
+    // It goes through whoever only stands there, and leaves the rest to the rim.
+    if (foe && foe.mood !== "strike" && isButtered(run)) return true
+    if (isUnhurried(run) && by !== "spikes") {
+      keep(state, run, harm, sideOf(run.hero, harm))
+      return true
+    }
     if (state.bellSteps >= RING_WITHIN) {
       if (foe && canBowl(run, foe)) bowl(run, foe)
       else knock(state, run, harm)
@@ -445,6 +488,7 @@ export const bellguard: Knack<BellguardKnack> = {
     state.caught = null
     state.echo = null
     if (caught) ring(state, run, caught)
+    else if (state.bell === "down" && isButtered(run)) skittleAll(state, run)
     if (echo) ringOut(run, echo, echo.reach)
   },
 

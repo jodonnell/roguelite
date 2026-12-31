@@ -19,6 +19,8 @@ export type Scene = Readonly<{
   beats: readonly Beat[]
   /** The step in which something hits the hero. */
   hurtAt?: number
+  /** The steps in which something flies at the hero, for its knack to catch. */
+  catches?: readonly number[]
   /** The part of its health that the hero has. Its health is only seen then. */
   health?: number
   hasSpell?: true
@@ -77,6 +79,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     ],
     beats: [[20], ...swings(1), [230]],
   },
+  hotButter: {
+    foes: [{ away: 3 }, { away: 5.6, kind: "puddlewick" }, { away: 8 }],
+    beats: [[24], [66, "spell"], [70]],
+  },
   jamJarEcho: {
     foes: [{ away: -1.8 }, { away: 2.4 }, { away: 4.6, kind: "puddlewick" }],
     beats: [[34], [2, "conjure"], [90]],
@@ -120,6 +126,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 5 }, { away: 7, kind: "puddlewick" }],
     beats: [[240]],
   },
+  olderSister: {
+    foes: [{ away: -2.4 }, { away: 2.4 }, { away: 3.8, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [40], ...swings(4), [40]],
+  },
   pickledBees: {
     foes: [{ away: 1.6 }, { away: 5, kind: "puddlewick" }, { away: 7 }],
     beats: [[20], ...swings(4), [70]],
@@ -149,5 +159,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  unhurriedClapper: {
+    foes: [{ away: -2 }, { away: 2.2 }, { away: 4.6, kind: "puddlewick" }],
+    beats: [[24], [92, "spell"], [80]],
+    catches: [36, 66],
   },
 }

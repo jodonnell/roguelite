@@ -6,6 +6,7 @@ import type { Thing } from "@/src/sim/finds/find"
 import { isLit } from "@/src/sim/finds/lastCandleEnd"
 import { GUEST_WINDUP } from "@/src/sim/finds/guestBook"
 import { CLAP_STEPS } from "@/src/sim/finds/jestersApplause"
+import { SISTER } from "@/src/sim/finds/olderSister"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
 import { SHADOW_WAITS } from "@/src/sim/finds/leftBehindShadow"
 import { GHOST_LIFTS } from "@/src/sim/finds/movingGhost"
@@ -31,6 +32,7 @@ import {
   sun,
   SUN_SIZE,
 } from "./bag/pictures"
+import { sister } from "./bag/sister"
 import { placeOf } from "./between"
 import { findLooks } from "./finds/index"
 import { mover } from "./finds/movingGhost"
@@ -84,6 +86,10 @@ const BEE_SIZE = 1.5
 /** So long a guest takes to get up, and to go. */
 const GUEST_FADES = 30
 
+/** So long the older sister keeps her eyes open, and so wide is her rim. */
+const AWAKE_STEPS = 34
+const SISTER_RIM = 50
+
 /** How far over the head a crown hovers. */
 const CROWN_OVER = 22
 
@@ -98,7 +104,17 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
+  const clouds = createCrowd([
+    sister.asleep,
+    sister.awake,
+    mover,
+    sun,
+    moon,
+    puff,
+    coldFlame,
+    flame,
+    slash,
+  ])
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
@@ -437,6 +453,23 @@ export const createFindsView = (): FindsView => {
     clouds.put(moon, { ...at, wide: size, high: size, alpha: 0.8 })
   }
 
+  /** She comes down with a thud, and rocks on her rim when she is struck. */
+  const stands: Show = ({ age, since, facing }, at, { alpha }) => {
+    const old = age + alpha
+    const rung = since === null ? Infinity : old - since
+    const rocks = Math.exp(-rung / 13)
+    const thud = Math.exp(-old / 5) * Math.cos(old * 0.7)
+    const turn = facing * Math.sin(rung * 0.42) * 0.17 * (rocks || 0)
+    clouds.put(rung < AWAKE_STEPS ? sister.awake : sister.asleep, {
+      // It is one side of her rim that stays on the floor.
+      x: at.x + Math.sign(turn) * (1 - Math.cos(turn)) * SISTER_RIM,
+      y: at.y + SISTER.height / 2 - Math.abs(Math.sin(turn)) * SISTER_RIM * 0.6,
+      angle: turn || 0,
+      wide: 1 + thud * 0.12,
+      high: 1 - thud * 0.16,
+    })
+  }
+
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
     quarrelsomeKettle: steam,
@@ -450,6 +483,7 @@ export const createFindsView = (): FindsView => {
     pottersApology: swells,
     movingGhost: hurls,
     guestBook: haunts,
+    olderSister: stands,
     moonInABucket: floats,
   }
 

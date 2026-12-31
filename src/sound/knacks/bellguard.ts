@@ -8,6 +8,19 @@ const toll = (synth: Synth, pitch: number, length: number, loud: number) => {
   tone(synth, { from: pitch / 2, to: pitch / 2.1, length: 0.3, loud })
 }
 
+/** A hit on a bell that doesn't let itself ring, and only hums. */
+const muffled = (synth: Synth, pitch: number) => {
+  knock(synth, { pitch: pitch * 1.5, loud: 0.4 })
+  tone(synth, {
+    from: pitch,
+    to: pitch * 1.06,
+    attack: 0.03,
+    length: 0.5,
+    loud: 0.2,
+    wobble: { rate: 9, depth: pitch * 0.02 },
+  })
+}
+
 /** All of it is cast of one piece: he, his sword, and what falls on others. */
 export const bellguard: KnackSounds = {
   // The rim meets the floor, and he is in there.
@@ -74,6 +87,19 @@ export const bellguard: KnackSounds = {
     toll(synth, 196, 1.9, 0.3)
     bell(synth, { pitch: 392, length: 1.3, loud: 0.13 })
   },
+  // Hot butter: a hiss, and he is off.
+  bounced(synth) {
+    bell(synth, { pitch: vary(330), length: 0.22, loud: 0.26, bent: 0.03 })
+    noise(synth, { from: 2600, to: 4200, length: 0.16, loud: 0.13 })
+  },
+  skittled(synth) {
+    bell(synth, { pitch: vary(294), length: 0.3, loud: 0.3, bent: 0.03 })
+    noise(synth, { from: 4600, to: 2200, length: 0.22, loud: 0.17 })
+  },
+  // The clapper keeps it to itself: dull, and each a step nearer to going off.
+  "kept 1": (synth) => muffled(synth, 220),
+  "kept 2": (synth) => muffled(synth, 277),
+  "kept 3": (synth) => muffled(synth, 330),
   faded(synth) {
     tone(synth, { from: 520, to: 340, length: 0.3, loud: 0.17 })
   },

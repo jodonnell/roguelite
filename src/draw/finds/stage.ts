@@ -160,11 +160,13 @@ export const createFindStage = (
 
   const step = () => {
     if (!run || !name) return
-    const { hurtAt, health } = scenes[name]
+    const { hurtAt, health, catches = [] } = scenes[name]
     if (at >= inputs.length) begin()
-    if (at === hurtAt) hurt(run)
+    if (at === hurtAt || catches.includes(at)) hurt(run)
     // Nothing else hurts the hero, and it isn't seen to be safe from it.
-    const isOpen = hurtAt !== undefined && at >= hurtAt && at < hurtAt + 40
+    const isOpen = [hurtAt, ...catches].some(
+      (from) => from !== undefined && at >= from && at < from + 40,
+    )
     if (!isOpen) run.hero.safeSteps = Infinity
     stepRun(run, inputs[at])
     if (!isOpen) run.hero.safeSteps = 0
