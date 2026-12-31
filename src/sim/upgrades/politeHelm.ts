@@ -5,9 +5,9 @@ export const politeHelm: Upgrade = {
   does: "Hits on you hurt all enemies near.",
   joke: "It only wants to be asked first.",
   brings: [
-    "The helm rings back as hard as a good blow.",
+    "It hits as hard as a good blow.",
     "It hits half as hard again.",
-    "Harder again, and it sends shots back.",
+    "It hits harder, and sends shots back.",
   ],
   branch: "bellguard",
   place: 1,

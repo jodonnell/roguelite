@@ -41,9 +41,8 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
   const quills = new Graphics()
   const vanes = new Container()
   const eyes = new Container()
-  /** No price may lie under a picture. */
+  /** No price may lie under a picture, or under the ring around what is chosen. */
   const tags = new Container()
-  const front = new Container({ children: [eyes, tags] })
   const brood = new Container()
   const hen = new Container({
     ...TAIL,
@@ -158,7 +157,8 @@ export const createTail = (shards: ReturnType<typeof createShards>) => {
     /** From behind her to her chicks. */
     back,
     /** What lies over all feathers: their pictures, and what they cost. */
-    front,
+    eyes,
+    tags,
     feathers: feathers as ReadonlyMap<UpgradeName, Feather>,
     /** Everything that is to be seen, if there is room for it. */
     places: () => [

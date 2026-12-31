@@ -5,9 +5,9 @@ export const heavyHeels: Upgrade = {
   does: "Your plunge shakes the ground around you.",
   joke: "The neighbours below have written again.",
   brings: [
-    "Landing a plunge hurts all who stand near.",
+    "Landing a plunge hurts all who are near.",
     "It hits harder, and reaches farther.",
-    "Harder and farther again, and all who are near fly up.",
+    "It hits hardest, and throws them up.",
   ],
   branch: "plunge",
   place: 1,

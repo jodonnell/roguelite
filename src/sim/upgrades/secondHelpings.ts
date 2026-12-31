@@ -5,9 +5,9 @@ export const secondHelpings: Upgrade = {
   does: "Your fireflies fly on to more enemies.",
   joke: "One enemy is hardly a meal.",
   brings: [
-    "They fly on to a second one.",
+    "They fly on to a second enemy.",
     "They fly on to a third.",
-    "To a fourth, and they sting harder each time.",
+    "To a fourth, and sting harder each time.",
   ],
   branch: "foxglove",
   place: 1,

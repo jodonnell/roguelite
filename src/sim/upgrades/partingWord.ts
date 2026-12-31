@@ -7,7 +7,7 @@ export const partingWord: Upgrade = {
   brings: [
     "Each swing flies a short way.",
     "They fly farther, and hit harder.",
-    "Farther again, and they go through everybody.",
+    "They fly right through everybody.",
   ],
   branch: "strike",
   place: 4,

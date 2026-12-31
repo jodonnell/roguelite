@@ -5,9 +5,9 @@ export const secondWave: Upgrade = {
   does: "Leave the moat, and a wave follows.",
   joke: "The first one was only looking for the bathroom.",
   brings: [
-    "It runs off to both sides.",
-    "The waves are stronger.",
-    "And they roll back from the walls.",
+    "It rolls to both sides.",
+    "The waves hit harder.",
+    "The waves roll back from the walls.",
   ],
   branch: "angler",
   place: 1,

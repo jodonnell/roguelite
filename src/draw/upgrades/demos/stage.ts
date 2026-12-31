@@ -20,7 +20,7 @@ import { createFoesView } from "@/src/draw/foes"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
-import { box } from "@/src/draw/glass/shapes"
+import { arch } from "@/src/draw/glass/shapes"
 import { createHeroView } from "@/src/draw/hero"
 import { floorsOf, inputsOf } from "@/src/draw/lessons/ghost"
 import { INK } from "@/src/draw/look"
@@ -36,7 +36,9 @@ import { arrivals, plays } from "./plays"
  * own, by the rules of the game, and drawn as the game is.
  */
 
-const SHOWS = { width: 396, height: 236 } as const
+/** It fills the top of the panel, and so it is an arch as well. */
+const SHOWS = { width: 408, height: 250 } as const
+const window = [...arch(0, SHOWS.height / 2, SHOWS.width, SHOWS.height)]
 const COLUMNS = 11
 const ROWS = 9
 const SMALL = SHOWS.width / (COLUMNS * CELL)
@@ -47,7 +49,7 @@ const FADE_STEPS = 10
 const HEALTH = 34
 
 const wall = cutGlass((cut) =>
-  cut(box(-SHOWS.width / 2, -SHOWS.height / 2, SHOWS.width, SHOWS.height), {
+  cut(window, {
     colors: ["#27357e", "#2c3f8c", "#223074", "#314897"],
     light: 0.5,
     cut: fan(0, SHOWS.height * 0.2, 13, [96, 190]),
@@ -150,12 +152,10 @@ export const createDemoStage = (
     -SHOWS.width / 2 - corner.x * SMALL,
     -SHOWS.height / 2 - corner.y * SMALL,
   )
-  const hole = new Graphics()
-    .rect(-SHOWS.width / 2, -SHOWS.height / 2, SHOWS.width, SHOWS.height)
-    .fill("#ffffff")
+  const hole = new Graphics().poly(window).fill("#ffffff")
   const scene = new Container({ children: [world, hole], mask: hole })
   const edge = new Graphics()
-    .rect(-SHOWS.width / 2, -SHOWS.height / 2, SHOWS.width, SHOWS.height)
+    .poly(window)
     .stroke({ color: INK, width: 9, join: "round" })
   const view = new Container({
     children: [createPart(wall).view, scene, edge],

@@ -5,9 +5,9 @@ export const fallingPiano: Upgrade = {
   does: "Plunge, and a piano comes down too.",
   joke: "It is out of tune now.",
   brings: [
-    "Its notes fly to both sides.",
+    "It crashes down, and notes fly off.",
     "It hits harder, and more notes fly.",
-    "Harder again, and the last chord holds all who are near.",
+    "It hits hardest, and holds all who are near.",
   ],
   branch: "plunge",
   place: 3,

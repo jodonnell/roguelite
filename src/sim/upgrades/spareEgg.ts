@@ -5,8 +5,8 @@ export const spareEgg: Upgrade = {
   does: "Fall, and get up again once.",
   joke: "Nobody asks whose egg it was.",
   brings: [
-    "You hatch with a third of your health.",
-    "With more than half, and the shell hits all who are near.",
+    "You get up with a third of your health.",
+    "With more than half, and shells fly.",
   ],
   branch: "life",
   place: 4,

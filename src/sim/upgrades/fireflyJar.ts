@@ -6,8 +6,8 @@ export const fireflyJar: Upgrade = {
   joke: "They know the way, and they know everybody.",
   brings: [
     "One firefly at a time.",
-    "Two at a time.",
-    "Three at a time, and each flies on to a second enemy.",
+    "Two fireflies at a time.",
+    "Three, and each flies on to a second enemy.",
   ],
   branch: "finds",
   place: 1,

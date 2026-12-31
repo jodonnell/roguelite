@@ -55,7 +55,7 @@ const FLARE_SECONDS = 0.9
 const OPEN = [["empty"]] as const
 
 /** The middle of the window in which it is shown what an upgrade does. */
-const DEMO_Y = 288
+const DEMO_Y = 281
 
 /** A number as it is now, and as it would be: "Health 62 > 70". */
 const numbersOf = (word: string, now: string, next: string | null) => {
@@ -114,9 +114,10 @@ export const createUpgradesPage = (hands: Hands): Page => {
     children: [
       tail.back,
       glowing,
-      tail.front,
+      tail.eyes,
       rays,
       ring,
+      tail.tags,
       shards.view,
       targets,
     ],
@@ -342,15 +343,12 @@ export const createUpgradesPage = (hands: Hands): Page => {
       ? heroes[onlyFor].name
       : PLUMES[branchOf(choice) as Plume]
     const [, , branchColor] = BRANCH_COLORS[branchOf(choice)]
-    panel.addChild(
-      fitTo(
-        say(branch, x, 156, { ...bare, size: 27, color: branchColor }),
-        300,
-      ),
-    )
     const next = Math.min(level + 1, most)
     const isShown = demo.show(isClosed ? null : choice, next)
     if (!isShown) {
+      panel.addChild(
+        say(branch, x, 176, { ...bare, size: 27, color: branchColor }),
+      )
       const picture = createPicture(choice, 186)
       picture.position.set(x, DEMO_Y)
       if (isClosed) picture.tint = SHADE

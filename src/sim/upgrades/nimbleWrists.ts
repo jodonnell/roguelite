@@ -5,9 +5,9 @@ export const nimbleWrists: Upgrade = {
   does: "Swing faster, and knock shots back.",
   joke: "Grandfather wound clocks. All of them. Daily.",
   brings: [
-    "Swings are quicker, and shots that they hit fly back.",
-    "Quicker again.",
-    "Quicker again, and swings go all the way round.",
+    "A little faster, and shots fly back.",
+    "Faster still.",
+    "Fastest, and all the way around you.",
   ],
   branch: "strike",
   place: 2,

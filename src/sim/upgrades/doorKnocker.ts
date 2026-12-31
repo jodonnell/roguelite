@@ -5,9 +5,9 @@ export const doorKnocker: Upgrade = {
   does: "Your door slams once more behind you.",
   joke: "It has forgotten its umbrella.",
   brings: [
-    "A moment later, and just as hard.",
-    "Harder than the first time.",
-    "And then once more.",
+    "The second slam is as hard as the first.",
+    "The second slam is harder.",
+    "It slams a third time.",
   ],
   branch: "doorward",
   place: 1,

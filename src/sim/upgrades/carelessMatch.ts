@@ -7,7 +7,7 @@ export const carelessMatch: Upgrade = {
   brings: [
     "One flame on each side of you.",
     "Two flames on each side.",
-    "Three on each side, and they burn everybody who comes.",
+    "Three on each side, and they last.",
   ],
   branch: "plunge",
   place: 2,

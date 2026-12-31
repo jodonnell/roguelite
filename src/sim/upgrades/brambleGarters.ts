@@ -5,9 +5,9 @@ export const brambleGarters: Upgrade = {
   does: "Dash through enemies to hurt them.",
   joke: "Not to be worn at dances. Not again.",
   brings: [
-    "A dash hurts all that it goes through.",
-    "The thorns are longer, and hurt half as much again.",
-    "Longer still, and they hold whoever you dash through.",
+    "Every dash hurts who is in its way.",
+    "Your dash hurts half as much more.",
+    "It hurts more, and holds them fast.",
   ],
   branch: "dash",
   place: 1,

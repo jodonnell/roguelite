@@ -4,7 +4,7 @@ export const secondWind: Upgrade = {
   name: "A Second Wind",
   does: "Dash twice in a row.",
   joke: "The first one had an errand to run.",
-  brings: ["Two dashes before you have to land.", "Three of them."],
+  brings: ["Two dashes in a row.", "Three dashes in a row."],
   branch: "dash",
   place: 2,
   isGreat: true,

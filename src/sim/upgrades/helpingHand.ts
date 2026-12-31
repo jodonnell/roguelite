@@ -5,9 +5,9 @@ export const helpingHand: Upgrade = {
   does: "Your hero’s spell calls a giant’s hand.",
   joke: "It means well. It has always meant well.",
   brings: [
-    "A great hand sweeps through the room. Then it has to rest.",
+    "It sweeps through the room, then rests.",
     "It hits harder, and rests less.",
-    "It rests less again, takes all shots along, and comes back.",
+    "It takes shots along, and comes back.",
   ],
   branch: "finds",
   place: 2,

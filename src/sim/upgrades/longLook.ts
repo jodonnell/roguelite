@@ -7,7 +7,7 @@ export const longLook: Upgrade = {
   brings: [
     "More than twice as hard.",
     "Three times as hard.",
-    "Four times as hard, and nothing guards against it.",
+    "Four times as hard. No guard helps.",
   ],
   branch: "grandmother",
   place: 1,

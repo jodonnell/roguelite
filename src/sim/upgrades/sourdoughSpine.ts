@@ -5,9 +5,9 @@ export const sourdoughSpine: Upgrade = {
   does: "No hit stops your swinging stone.",
   joke: "It has been standing in the cellar for a year.",
   brings: [
-    "And hits in a swing cost a quarter less.",
-    "They cost two fifths less.",
-    "Little more than half, and they go into your blow.",
+    "Hits in a swing also cost a quarter less.",
+    "Hits in a swing cost two fifths less.",
+    "They cost half, and make your blow harder.",
   ],
   branch: "miller",
   place: 1,

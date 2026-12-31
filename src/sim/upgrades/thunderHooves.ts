@@ -7,7 +7,7 @@ export const thunderHooves: Upgrade = {
   brings: [
     "It burns for a moment.",
     "It burns for longer.",
-    "At full tilt, it flies at those whom you missed.",
+    "At full speed it flies at enemies.",
   ],
   branch: "warhorse",
   place: 1,

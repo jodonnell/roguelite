@@ -78,7 +78,7 @@ export const createLegacy = (seed: number): Legacy => ({
 const names = Object.keys(upgrades) as UpgradeName[]
 
 /** How much dearer all others get by each upgrade that the family owns. */
-const DEARER = 0.02
+const DEARER = 0.03
 
 const levelIn = ({ levels }: Pick<Legacy, "levels">, name: UpgradeName) =>
   levels[name] ?? 0

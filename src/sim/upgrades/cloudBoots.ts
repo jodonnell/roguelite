@@ -6,7 +6,7 @@ export const cloudBoots: Upgrade = {
   joke: "From nothing at all. Don’t look down, it is rude.",
   brings: [
     "One more jump in the air.",
-    "Another one, and each of them kicks whoever is below.",
+    "Two more, and each kicks who is below.",
   ],
   branch: "plunge",
   place: 0,

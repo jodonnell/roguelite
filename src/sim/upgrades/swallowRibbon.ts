@@ -5,9 +5,9 @@ export const swallowRibbon: Upgrade = {
   does: "Nothing hurts you while you dash.",
   joke: "The swallow would like it back by autumn.",
   brings: [
-    "You are safe for as long as a dash lasts.",
-    "And you can dash again sooner.",
-    "Sooner again.",
+    "You are safe for a whole dash.",
+    "You can also dash again sooner.",
+    "You can dash again even sooner.",
   ],
   branch: "dash",
   place: 0,

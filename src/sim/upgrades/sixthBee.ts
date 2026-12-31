@@ -4,7 +4,7 @@ export const sixthBee: Upgrade = {
   name: "The Sixth Bee",
   does: "One more bee fights for you.",
   joke: "They all have names, and this one is Edgar.",
-  brings: ["The sixth bee.", "And a seventh. Its name is Edgar, too."],
+  brings: ["You have six bees.", "You have seven. Both are called Edgar."],
   branch: "beekeeper",
   place: 1,
   levels: 2,
