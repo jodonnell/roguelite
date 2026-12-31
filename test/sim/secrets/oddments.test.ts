@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import { AUNT, CROOKED } from "@/src/sim/furniture/crookedAunt"
+import { AUNT, QUARTERS } from "@/src/sim/furniture/dizzyAunt"
 import { TEA } from "@/src/sim/furniture/fullCup"
 import { hatBox, HOOKS } from "@/src/sim/furniture/hatTree"
 import { TALLEST } from "@/src/sim/furniture/heightMarks"
@@ -97,11 +97,10 @@ const answers: Record<OddmentName, (hidden: Hidden) => void> = {
     expect(piece.state).toBe("carried")
     walkTo(run, other.x)
   },
-  crookedAunt({ run, piece }) {
+  dizzyAunt({ run, piece }) {
     const { x } = piece
-    // The horse can't help knocking against it on its way.
-    for (let i = 0; i < 6 && piece.spin !== 0; i += 1) {
-      goBeside(run, x, piece.spin > 0 ? -1 : 1, 70)
+    for (let i = 0; i < QUARTERS && piece.spin !== 0; i += 1) {
+      goBeside(run, x, -1, 70)
       press(run, { attack: true }, 30)
     }
     wait(run, 60)
@@ -175,7 +174,7 @@ const castleOf = (
 /** Those that don't ask for a long walk. The others are walked in the open hall. */
 const CLOSE_BY = [
   "shadowJar",
-  "crookedAunt",
+  "dizzyAunt",
   "porthole",
   "heightMarks",
   "hatTree",
@@ -250,8 +249,8 @@ describe("what the small ones give", () => {
     answers.fullCup(cup)
     expect(cup.run.hero.honey).toBeGreaterThan(0)
 
-    const aunt = hallWith("crookedAunt")
-    answers.crookedAunt(aunt)
+    const aunt = hallWith("dizzyAunt")
+    answers.dizzyAunt(aunt)
     expect(aunt.run.hero.moths).toBeGreaterThan(aunt.run.stats.moths)
 
     const letter = hallWith("porthole")
@@ -319,29 +318,30 @@ describe("a full cup", () => {
   })
 })
 
-describe("a portrait that hangs askew", () => {
-  it("only gets worse from the wrong side, until it goes all the way round", () => {
-    const { run, piece, laid } = hallWith("crookedAunt")
-    const side = piece.spin > 0 ? 1 : -1
-    const events: Run["events"] = []
-    for (let i = 0; i < 3; i += 1) {
-      goBeside(run, piece.x, side, 70)
-      events.push(...press(run, { attack: true }, 30))
+describe("a portrait that hangs on its head", () => {
+  const quarters = (spin: number) => ((spin % QUARTERS) + QUARTERS) % QUARTERS
+
+  it("goes on by a quarter with each blow, from either side", () => {
+    for (const side of [1, -1] as const) {
+      const { run, piece } = hallWith("dizzyAunt")
+      const seen = [quarters(piece.spin)]
+      for (let i = 0; i < 2; i += 1) {
+        goBeside(run, piece.x, side, 70)
+        press(run, { attack: true }, 10)
+        seen.push(quarters(piece.spin))
+      }
+      expect(seen).toEqual([2, 2 + side, 0].map(quarters))
     }
-    expect(told(events, "crookedAunt", "tumbles")).toBe(true)
-    expect(laid.isSolved).toBe(false)
   })
 
-  it("isn't content before it hangs still", () => {
-    const { run, piece, laid } = hallWith("crookedAunt")
-    const side = piece.spin > 0 ? -1 : 1
-    for (let i = 0; i < CROOKED; i += 1) {
-      goBeside(run, piece.x, side, 70)
-      playUntil(run, () => piece.steps === 0, { attack: true }, 60)
-      expect(laid.isSolved).toBe(false)
+  it("isn't thanked by who turns it once too often", () => {
+    const { run, piece, laid } = hallWith("dizzyAunt")
+    for (let i = 0; i < 3; i += 1) {
+      goBeside(run, piece.x, -1, 70)
+      press(run, { attack: true }, 5)
     }
-    wait(run, 20)
-    expect(piece.spin).toBe(0)
+    wait(run, 200)
+    expect(piece.spin).not.toBe(0)
     expect(laid.isSolved).toBe(false)
   })
 

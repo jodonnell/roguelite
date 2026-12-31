@@ -175,7 +175,7 @@ export const frontRow = secretLook({
     })
     const lens = createPart(glasses).view
     const owl = new Container({
-      children: [createPart(shoulders).view, ...arms, crown],
+      children: [createPart(shoulders).view, crown, ...arms],
     })
     arms[1].addChild(lens)
     lens.position.set(-2, -66)
@@ -224,12 +224,10 @@ export const frontRow = secretLook({
         // Clapping: both arms up, and to the middle and back
         arms.forEach((one, i) => {
           const way = i ? 1 : -1
-          one.rotation = isLoud
-            ? way * (-0.62 + beat * 0.32)
-            : i
-              ? -0.44 + look * 0.1 + yawns * 0.4
-              : -0.2
-          one.y = isLoud ? -4 : i ? 8 : 34
+          // The one on the right holds the glasses beside its head.
+          const rests = i ? 0.34 + look * 0.1 + yawns * 0.4 : -0.2
+          one.rotation = isLoud ? way * (0.2 + beat * 0.36) : rests
+          one.y = isLoud ? -12 - rises * 8 : i ? 8 : 40
         })
         lens.visible = !isLoud && yawns < 0.2
         flowers.forEach((one, i) => {

@@ -36,7 +36,7 @@ export const MOST_LARGE = 2
  * happens to whoever plays about. They lie where that heir has learned all it needs.
  */
 export const FIRST_ONES: readonly OddmentName[] = [
-  "crookedAunt",
+  "dizzyAunt",
   "frontRow",
   "shadowJar",
   "tableForTwo",

@@ -23,10 +23,14 @@ const SPLASHES = [
 ] as const
 const DAZED_STEPS = 100
 
-/** The pot hangs right under the book. */
+/** Whatever goes farther than a cell in one step gets into walls. */
+const MOST_PULL = CELL / 2
+const pull = (far: number) => Math.max(-MOST_PULL, Math.min(MOST_PULL, far))
+
+/** The pot hangs right under the book. If it was left behind, it catches up. */
 const hang = (pot: Foe, book: Foe) => {
-  pot.vx = book.x + book.vx - pot.x
-  pot.vy = book.y + book.vy + pot.height - pot.y - FOE_GRAVITY
+  pot.vx = pull(book.x + book.vx - pot.x)
+  pot.vy = pull(book.y + book.vy + pot.height - pot.y) - FOE_GRAVITY
 }
 /** Pulled any further aside, it would get through the wall that holds it back. */
 const isTorn = (pot: Foe, book: Foe) =>

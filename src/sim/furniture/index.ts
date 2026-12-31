@@ -68,7 +68,7 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
-import { crookedAunt } from "./crookedAunt"
+import { dizzyAunt } from "./dizzyAunt"
 import { frontRow } from "./frontRow"
 import { guestClock } from "./guestClock"
 import { hatTree } from "./hatTree"
@@ -162,7 +162,7 @@ const everything = () =>
     urn,
     zip,
     // And these are small secrets by themselves.
-    crookedAunt,
+    dizzyAunt,
     frontRow,
     fullCup,
     guestClock,

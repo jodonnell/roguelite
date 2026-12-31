@@ -21,7 +21,7 @@ export const SECRET_NAMES = [
 export const ODDMENT_NAMES = [
   "shadowJar",
   "fullCup",
-  "crookedAunt",
+  "dizzyAunt",
   "porthole",
   "shyPot",
   "heightMarks",

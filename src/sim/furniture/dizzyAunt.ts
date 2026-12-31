@@ -5,20 +5,21 @@ import { type FurnitureKind, KEEPS_QUIET, setState, tell } from "./piece"
 
 /** How large it is to each side of its middle, and how high that is over the floor. */
 export const AUNT = { wide: 62, tall: 80, high: 192 }
-/** So many blows it is off at first, and one more is the most that it bears. */
-export const CROOKED = 2
-/** How far one blow turns it. */
-const TURNS_BY = 0.19
+/** Each blow turns it by one of these. */
+export const QUARTERS = 4
+/** So many it is off at first: it hangs on its head. */
+export const UPENDED = QUARTERS / 2
+const QUARTER = (Math.PI * 2) / QUARTERS
 /** What cuts more than once in a swing still is one blow. */
 const ONE_BLOW = 16
 /** It has to hang still for so long. */
 const RESTS = 45
 
 /**
- * A portrait that hangs askew. `spin` is by how many blows, to the right if it is more
- * than 0: then its lower edge is at the left, and wants a push to the right.
+ * A portrait that somebody hung on its head. `spin` is by how many quarters it is off,
+ * to the right if it is more than 0.
  */
-export const crookedAunt: FurnitureKind = {
+export const dizzyAunt: FurnitureKind = {
   asks: KEEPS_QUIET,
   boxes: ({ state, x, y }) =>
     state === "content"
@@ -39,14 +40,17 @@ export const crookedAunt: FurnitureKind = {
     }
     setState(piece, "swings")
     piece.spin -= direction
-    if (Math.abs(piece.spin) > CROOKED) {
-      // All the way round, and it comes to hang to the other side.
-      piece.spin = -Math.sign(piece.spin) * CROOKED
-      tell(run, piece, "tumbles", middle)
-    } else tell(run, piece, piece.spin === 0 ? "straight" : "tilts", middle)
+    if (Math.abs(piece.spin) > UPENDED) {
+      // It is nearer the other way round, though it is still on its way there.
+      const round = Math.sign(piece.spin)
+      piece.spin -= round * QUARTERS
+      piece.turn -= round * Math.PI * 2
+      piece.wasTurn -= round * Math.PI * 2
+    }
+    tell(run, piece, piece.spin === 0 ? "straight" : "turns", middle)
   },
   step(piece, run) {
-    piece.turn += (piece.spin * TURNS_BY - piece.turn) * 0.16
+    piece.turn += (piece.spin * QUARTER - piece.turn) * 0.16
     if (piece.state !== "swings" || piece.spin !== 0 || piece.steps < RESTS)
       return
     setState(piece, "content")

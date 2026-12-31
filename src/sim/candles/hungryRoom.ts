@@ -72,7 +72,8 @@ const snap = (run: Run, { x, y }: Readonly<{ x: number; y: number }>) => {
     if (boxesOf(foe).some((one) => overlaps(box, one)))
       nip(run, foe, FOES_DAMAGE, x)
   }
-  if (overlaps(box, boxOf(run.hero))) hurtHero(run, DAMAGE, x)
+  if (overlaps(box, boxOf(run.hero)))
+    hurtHero(run, DAMAGE, x, { candle: "hungryRoom" })
 }
 
 /** What it does in the room that the hero is in. */

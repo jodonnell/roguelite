@@ -25,9 +25,9 @@ export const LINES: Readonly<
     title: "The Water",
     line: "Carry the water slowly. It used to be somebody's sea.",
   },
-  crookedAunt: {
+  dizzyAunt: {
     title: "The Straight Face",
-    line: "Stir with a straight face. It curdles if it is laughed at.",
+    line: "Stir with a straight face, and never while standing on your head.",
   },
   porthole: {
     title: "The Salt",

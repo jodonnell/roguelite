@@ -23,7 +23,7 @@ import { dinnerGong } from "./dinnerGong"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
-import { crookedAunt } from "./crookedAunt"
+import { dizzyAunt } from "./dizzyAunt"
 import { frontRow } from "./frontRow"
 import { guestClock } from "./guestClock"
 import { hatTree } from "./hatTree"
@@ -90,7 +90,7 @@ import { fuse } from "./fuse"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
-  crookedAunt,
+  dizzyAunt,
   frontRow,
   fullCup,
   guestClock,

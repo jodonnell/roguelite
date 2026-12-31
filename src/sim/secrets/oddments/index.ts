@@ -1,6 +1,6 @@
 import type { OddmentName } from "@/src/sim/secrets/names"
 import type { SecretKind } from "@/src/sim/secrets/secret"
-import { crookedAunt } from "./crookedAunt"
+import { dizzyAunt } from "./dizzyAunt"
 import { frontRow } from "./frontRow"
 import { fullCup } from "./fullCup"
 import { guestClock } from "./guestClock"
@@ -18,7 +18,7 @@ import { tableForTwo } from "./tableForTwo"
 export const oddments: Readonly<Record<OddmentName, SecretKind>> = {
   shadowJar,
   fullCup,
-  crookedAunt,
+  dizzyAunt,
   porthole,
   shyPot,
   heightMarks,

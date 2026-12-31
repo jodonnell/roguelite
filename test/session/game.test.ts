@@ -2,6 +2,7 @@ import { FIRST_UPGRADE } from "@/src/sim/firstCastle"
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game, LIGHT_STEPS } from "@/src/session/game"
+import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { hurtHero } from "@/src/sim/hurt"
 import { createPiece } from "@/src/sim/furniture/piece"
 import { gainPane } from "@/src/sim/secrets/gain"
@@ -126,18 +127,99 @@ describe("a small secret", () => {
     const { x, y } = run.hero
     run.secrets.laid = [
       laidWith({
-        kind: "crookedAunt",
+        kind: "dizzyAunt",
         room: run.at,
         parts: [9000],
         keepsake: -1,
       }),
     ]
-    const aunt = createPiece("crookedAunt", 9000, x, y)
+    const aunt = createPiece("dizzyAunt", 9000, x, y)
     aunt.state = "swings"
     run.rooms[run.at].pieces.push(aunt)
     run.rooms[run.at].foes = []
     wait(game, 90)
-    expect(toRun(newGame()).recipe).toEqual(["crookedAunt"])
+    expect(toRun(newGame()).recipe).toEqual(["dizzyAunt"])
+  })
+})
+
+describe("the way back into a fight", () => {
+  const PRESSES = 15
+  /** Plays on as somebody does who knows the way, and counts the steps. */
+  const stepsUntil = (game: Game, name: string, buttonOf: () => string) => {
+    let steps = 0
+    while (game.screen.name !== name || steps === 0) {
+      const button = steps % PRESSES === 0 ? buttonOf() : ""
+      game.step({ ...NO_BUTTONS, ...(button && { [button]: true }) })
+      steps += 1
+      if (steps > 3000) throw new Error(`Stuck on the ${game.screen.name}`)
+    }
+    return steps
+  }
+  const fallen = () => {
+    const game = openOldGame()
+    game.legacy.bosses = 1
+    game.legacy.gear.known = ["latePost"]
+    press(game, "confirm")
+    press(game, "confirm")
+    press(game, "spell")
+    const run = runOf(game)
+    run.hero.safeSteps = 0
+    hurtHero(run, 10_000, 0)
+    return game
+  }
+
+  it("takes a few seconds, though there are a wardrobe and a gate by now", () => {
+    const game = fallen()
+    const home = stepsUntil(game, "heirs", () => "confirm")
+    const back = stepsUntil(game, "run", () =>
+      game.screen.name === "heirs" ? "confirm" : "spell",
+    )
+    // Then there is time enough left to walk to the first foe.
+    expect((home + back) / STEPS_PER_SECOND).toBeLessThan(5)
+  })
+
+  it("doesn't use up the knack with the key that led there", () => {
+    const game = fallen()
+    stepsUntil(game, "heirs", () => "confirm")
+    press(game, "confirm")
+    if (game.screen.name !== "upgrades") throw new Error("No upgrades")
+    Object.assign(game.screen.heir, { hero: "bellguard" })
+    wait(game, 60)
+    const hold = () => {
+      for (let i = 0; i < 5; i += 1) game.step({ ...NO_BUTTONS, spell: true })
+    }
+    const bellOf = () => {
+      const { knack } = runOf(game).hero
+      return knack?.of === "bellguard" ? knack.bell : null
+    }
+    hold()
+    hold()
+    expect(bellOf()).toBe("worn")
+    game.step(NO_BUTTONS)
+    hold()
+    expect(bellOf()).not.toBe("worn")
+  })
+
+  it("lets the fall be seen first, whatever is still pressed", () => {
+    const game = fallen()
+    stepsUntil(game, "summary", () => "attack")
+    const seen = fallen()
+    for (let i = 0; i < 20; i += 1) {
+      seen.step(i % 2 ? NO_BUTTONS : { ...NO_BUTTONS, attack: true })
+    }
+    expect(seen.screen.name).toBe("run")
+  })
+
+  it("leads through the wardrobe and by the gate for who wants that", () => {
+    const game = fallen()
+    stepsUntil(game, "heirs", () => "confirm")
+    const passed = new Set<string>()
+    stepsUntil(game, "run", () => {
+      passed.add(game.screen.name)
+      return "confirm"
+    })
+    expect(passed).toContain("wardrobe")
+    expect(passed).toContain("gate")
   })
 })
 

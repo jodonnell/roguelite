@@ -49,7 +49,7 @@ const pictures: Readonly<Record<OddmentName, Glass>> = {
       cut: (x) => (x < 0 ? 0 : 1),
     }),
   ],
-  crookedAunt: [
+  dizzyAunt: [
     piece(box(-16, -20, 32, 40), ["#ffd564", "#f0b040"], {
       isSharp: true,
       cut: (x) => (x < 0 ? 0 : 1),

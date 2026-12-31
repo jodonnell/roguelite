@@ -1,19 +1,16 @@
 import { Container, Graphics } from "pixi.js"
-import { AUNT } from "@/src/sim/furniture/crookedAunt"
+import { AUNT } from "@/src/sim/furniture/dizzyAunt"
 import { line, ring, spot, wash } from "../glass/brush"
 import { mix } from "../between"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { box, ellipse } from "../glass/shapes"
+import { box, ellipse, limb } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK } from "../secrets/paint"
 
 const W = AUNT.wide
 const H = AUNT.tall
-/** It hangs by this, over its middle. */
-const NAIL = -H - 26
-
 const SKIN = ["#f0bfae", "#e4a898"]
 const INK = "#3a1a44"
 
@@ -130,14 +127,25 @@ const faceOf = (
     painted: { deep: "#a4587a", high: "#fff0d8", round: 12, strokes },
   },
 ]
-/** One brow up, and a mouth like a purse that is shut. */
-const sour = faceOf([
-  ...eyesOf(1.4),
-  line([-18, -17, -10, -20, -3, -16], 3.4),
-  line([4, -21, 12, -26, 19, -20], 3.4),
+/** Both brows up, and a mouth like the hole of a flute. */
+const dread = faceOf([
+  ...eyesOf(-0.6),
+  line([-19, -21, -11, -26, -4, -21], 3.2),
+  line([5, -21, 12, -26, 20, -21], 3.2),
   line([1, -10, 4, -1, -2, 1], 2.2),
-  line([-8, 10, 0, 7, 9, 11], 3.6, { width: [2, 3.6, 2] }),
+  spot(ring(0, 10, 4.2, 5.2), INK),
 ])
+/** What has come loose of her hair, over the top of her head. */
+const locks: Glass = [-22, -9, 5, 20].map((x, i) => ({
+  points: limb(
+    [x, -46, x + (i % 2 ? 5 : -4), -56, x * 1.1, -66 - (i % 3) * 2],
+    [6, 5, 2],
+  ),
+  colors: [i % 2 ? "#dcd8f6" : "#c8c4ea"],
+  light: 1,
+  outer: 3,
+  painted: { deep: "#5a4a9a", high: "#ffffff", round: 5 },
+}))
 const pleased = faceOf([
   line([-16, -11, -10, -16, -4, -11], 3.4, { width: [2, 3.4, 2] }),
   line([5, -11, 11, -16, 17, -11], 3.4, { width: [2, 3.4, 2] }),
@@ -147,61 +155,47 @@ const pleased = faceOf([
   wash([16, 3, 11, 5], 7, 0.5, "#e07a8a"),
 ])
 
-export const crookedAunt = secretLook({
-  glasses: [portrait, sour, pleased],
+export const dizzyAunt = secretLook({
+  glasses: [portrait, dread, locks, pleased],
   create(piece) {
-    /** Paler, where she hung straight for a hundred years: that is how it should be. */
+    /** Paler, where she hung for a hundred years. */
     const pale = new Graphics()
       .rect(-W - 4, -H - 4, 2 * W + 8, 2 * H + 8)
       .fill({ color: "#f0e4ff", alpha: 0.3 })
       .stroke({ color: "#fff4d0", width: 3, alpha: 0.55 })
     const halo = createHalo(portrait.slice(0, 1), 34)
     halo.blendMode = "add"
-    const cross = createPart(sour).view
+    const cross = createPart(dread).view
+    const loose = createPart(locks).view
     const glad = createPart(pleased).view
-    const strings = new Graphics()
-      .moveTo(-W + 16, -H + 4)
-      .lineTo(0, NAIL)
-      .lineTo(W - 16, -H + 4)
-      .stroke({ color: "#1c1040", width: 7 })
-      .moveTo(-W + 16, -H + 4)
-      .lineTo(0, NAIL)
-      .lineTo(W - 16, -H + 4)
-      .stroke({ color: "#e8c070", width: 3 })
     const frame = new Container({
-      children: [halo, strings, createPart(portrait).view, cross, glad],
+      children: [halo, createPart(portrait).view, loose, cross, glad],
     })
-    // It turns around the nail.
-    frame.pivot.set(0, NAIL)
-    frame.position.set(0, NAIL)
-    const nail = new Graphics()
-      .circle(0, NAIL, 7)
-      .fill("#1c1040")
-      .circle(0, NAIL, 4.4)
-      .fill("#ffe08a")
-    const view = new Container({ children: [pale, frame, nail] })
+    const view = new Container({ children: [pale, frame] })
     view.position.set(piece.x, piece.y - AUNT.high)
-    let spins = 0
+    let shaken = 0
     return {
       view,
       trembling: [cross],
       told({ what }) {
-        if (what === "tumbles") spins = 1
+        if (what !== "content") shaken = 1
       },
       step() {
-        spins = Math.max(0, spins - 1 / 34)
+        shaken *= 0.94
       },
       draw({ step }, alpha) {
         const time = step + alpha
         const isGlad = piece.state === "content"
-        const round = spins * spins * Math.PI * 2 * Math.sign(piece.spin || 1)
-        const swings =
-          piece.state === "swings"
-            ? Math.sin(piece.steps * 0.34) * 0.05 * Math.exp(-piece.steps / 16)
-            : 0
-        frame.rotation = mix(piece.wasTurn, piece.turn, alpha) + swings + round
+        // She holds her breath, and trembles, as long as she hangs like that.
+        const dreads = isGlad ? 0 : Math.sin(time / 5) * 0.012
+        frame.rotation =
+          mix(piece.wasTurn, piece.turn, alpha) +
+          dreads +
+          Math.sin(time * 0.7) * shaken * 0.07
         glad.visible = isGlad
         cross.visible = !isGlad
+        // It falls down to where the floor is for now.
+        loose.alpha = Math.max(0, Math.min(1, -Math.cos(piece.turn) * 2 + 0.6))
         pale.visible = !isGlad
         halo.tint = opalTint(time)
         halo.alpha = isGlad ? 0.42 : 0.12

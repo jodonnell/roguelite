@@ -1,3 +1,4 @@
+import type { Feller } from "./feller"
 import type { CandleName } from "./candles"
 import type { Day } from "./daily"
 import type { DeedName } from "./deeds"
@@ -23,6 +24,8 @@ export type Ancestor = Heir &
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
+    /** Who or what got it, unless it has won. */
+    felledBy?: Feller | null
     /** What it had found and held at the end. */
     weapon?: WeaponName | null
   }>
@@ -137,7 +140,17 @@ export const endRun = (legacy: Legacy, run: Run) => {
   if (legacy.family.length === 0) {
     run.gold = Math.max(upgrades[FIRST_UPGRADE].cost, run.gold)
   }
-  const { heir, gold, ending, rooms, weapon, candles, panes, recipe } = run
+  const {
+    heir,
+    gold,
+    ending,
+    rooms,
+    weapon,
+    candles,
+    panes,
+    felledBy,
+    recipe,
+  } = run
   const hasWon = ending === "won"
   legacy.gold += gold
   legacy.panes = panes
@@ -149,7 +162,14 @@ export const endRun = (legacy: Legacy, run: Run) => {
   bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
-  legacy.family.push({ ...heir, gold, rooms: seen, hasWon, weapon })
+  legacy.family.push({
+    ...heir,
+    gold,
+    rooms: seen,
+    hasWon,
+    felledBy: hasWon ? null : felledBy,
+    weapon,
+  })
 }
 
 /** What the one who sets out next finds at the start, of the last that went. */

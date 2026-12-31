@@ -13,7 +13,7 @@ import { rooms } from "./rooms"
 import { type Plan } from "./rooms/template"
 import { isInFullSight } from "./sight"
 import type { Room, Run } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
  * A room that shuts its gates behind the hero, and opens them when two or three
@@ -348,6 +348,7 @@ const announce = (run: Run, room: Room, siege: Siege) => {
   wave.forEach((kind, i) => {
     const high = kindOf(kind).flies ? FLIES_AT : 0
     const made = floors
+      .filter(({ x, y }) => fitsAt(kind, room.grid, x, y))
       .map(({ x, y }) => createFoe(kind, nextIdIn(room) + i, x, y - high))
       .filter((foe) => isFree(room, withAir(foe)))
       .filter((foe) => siege.coming.every((o) => between(o, foe) > APART))
