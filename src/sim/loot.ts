@@ -92,6 +92,12 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
 /** Keeps loot from rolling out of an open door. */
 const keepInside = (loot: Loot, grid: Grid) => {
   const half = loot.width / 2
+  const lowest = grid.length * CELL
+  if (loot.y > lowest) {
+    loot.y = lowest
+    loot.vy = 0
+    loot.isGrounded = true
+  }
   const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
   if (x === loot.x) return
   loot.x = x
