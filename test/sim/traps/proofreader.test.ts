@@ -1,6 +1,14 @@
 import { CELL } from "@/src/sim/grid"
 import { play, playUntil } from "../play"
-import { FLOOR, hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import {
+  FLOOR,
+  hallWith,
+  isHurt,
+  putFoe,
+  putHero,
+  trapIn,
+  until,
+} from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
@@ -9,9 +17,6 @@ const start = () => {
   putHero(run, (left + right) / 2)
   return { run, box: trap.box }
 }
-type Run = ReturnType<typeof start>["run"]
-const until = (run: Run, mood: string) =>
-  playUntil(run, () => trapIn(run).mood === mood)
 
 describe("the proofreader", () => {
   it("strikes out a hero that stays on its line", () => {
