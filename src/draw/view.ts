@@ -44,9 +44,10 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
 
+  /** All that is as far away as the hero. */
   const world = new Container({
     children: [
-      room.view,
+      room.middle,
       leaves.view,
       things.view,
       foes.view,
@@ -56,7 +57,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     ],
   })
   const edge = new Container({ children: [hud.view, story.view] })
-  const run = new Container({ children: [world, veil, edge] })
+  /** The room, from the world outside to what is nearer than the hero. */
+  const scene = new Container({
+    children: [room.castle, room.back, world, room.front],
+  })
+  const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)
 
   return {
@@ -86,9 +91,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        const camera = room.camera(screen.run, alpha)
-        world.position.set(camera.x + x, camera.y + y)
+        const ending = room.ending(screen.run, alpha)
+        scene.position.set(ending.x + x, ending.y + y)
+        scene.scale.set(ending.scale)
+        const camera = room.draw(screen.run, alpha)
         world.scale.set(camera.scale)
+        world.position.set(
+          STAGE_WIDTH / 2 - camera.x * camera.scale,
+          STAGE_HEIGHT / 2 - camera.y * camera.scale,
+        )
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)

@@ -1,5 +1,5 @@
 import { createAir } from "./air"
-import type { Painted } from "./paint"
+import type { LitGlass } from "./paint"
 import { MOST_PANES } from "./sheet"
 
 /*
@@ -54,7 +54,7 @@ export type Alight = Readonly<{
 }>
 
 /** `lasting` is the part of all panes that glimmer from the start. */
-export const createAlight = (room: Painted, lasting: number): Alight => {
+export const createAlight = (room: LitGlass, lasting: number): Alight => {
   const { count, paneX, paneY, unlit, chance } = room
   const panes = new Uint8Array(MOST_PANES * 4)
   /** When each pane catches light. */

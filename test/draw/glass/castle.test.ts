@@ -1,4 +1,9 @@
-import { castleSeed, planOf, roomsAround } from "@/src/draw/glass/castle"
+import {
+  castleSeed,
+  moodOf,
+  planOf,
+  roomsAround,
+} from "@/src/draw/glass/castle"
 import { keyOf } from "@/src/draw/glass/painters"
 import { drawHeirs, statsOf } from "@/src/sim/heirs"
 import { createLegacy } from "@/src/sim/legacy"
@@ -42,4 +47,18 @@ test("a cell that comes and goes doesn't change what is painted", () => {
     i === row ? cells.map((cell) => (cell === "empty" ? leaf : cell)) : cells,
   )
   expect(keyNow()).toBe(before)
+})
+
+test("a run goes through several moods, and the boss has its own", () => {
+  for (const random of [1, 5, 8, 21]) {
+    const run = createRun(random)
+    const moodAt = (room: number) => moodOf(run, castleSeed(run), room)
+    const { start, boss } = run.castle
+    const others = run.rooms.flatMap((_, room) =>
+      room === boss ? [] : [moodAt(room)],
+    )
+    expect(new Set(others).size).toBeGreaterThan(1)
+    expect(others).toContain(moodAt(start))
+    expect(others).not.toContain(moodAt(boss))
+  }
 })

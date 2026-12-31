@@ -1,51 +1,67 @@
+import { moods, type MoodName } from "@/src/draw/moods"
+import { FAR } from "@/src/draw/moods/mood"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { CELL } from "@/src/sim/grid"
+import {
+  layerArea,
+  LAYER_NAMES,
+  type LayerName,
+  LAYERS,
+  tilesOf,
+  toRoom,
+} from "./layers"
 import { scatter } from "./noise"
 import {
   type Chain,
   cutRoom,
   type Lamp,
-  HEIGHT,
+  type RoomGlass,
   type RoomPlan,
-  WIDTH,
 } from "./room"
 import { type Maps, shade } from "./shade"
-import type { Panes } from "./sheet"
+import { type Area, createSheet, MOST_PANES, type Panes } from "./sheet"
 
 /** The light in the air of a room is worked out in blocks of this many pixels. */
 export const BLOCK = 12
-export const AIR_COLUMNS = WIDTH / BLOCK
-export const AIR_ROWS = HEIGHT / BLOCK
+/** So many blocks go into one screen. */
+export const AIR_COLUMNS = STAGE_WIDTH / BLOCK
+export const AIR_ROWS = STAGE_HEIGHT / BLOCK
 /** Points to a pixel each way, from which the lines between panes are found. */
 const FINE = 2
+/** With so few points it is quickly found which panes there are. */
+const ROUGH = 0.5
 
 type Place = Readonly<{ x: number; y: number }>
 
-/** All that is needed to show a room. It is painted once, away from the game. */
-export type Painted = Readonly<
-  Maps & {
-    /** How many panes there are. Each of the next four has a value for each. */
-    count: number
-    paneX: Float32Array<ArrayBuffer>
-    paneY: Float32Array<ArrayBuffer>
-    /** How much of its light a pane has while it is unlit. */
-    unlit: Float32Array<ArrayBuffer>
-    /** From 0 to 1, by which panes differ from each other. */
-    chance: Float32Array<ArrayBuffer>
-    /** The colored light that comes in through each block, once it is lit. */
-    shine: Float32Array<ArrayBuffer>
-    /** The pane that it comes through. */
-    shinePane: Uint16Array<ArrayBuffer>
-    /** How much of the light each block lets on. */
-    clear: Float32Array<ArrayBuffer>
-    sun: Place
+/** What is to be known of glass to light it. */
+export type LitGlass = Readonly<{
+  /** How many panes there are. Each of the next four has a value for each. */
+  count: number
+  paneX: Float32Array<ArrayBuffer>
+  paneY: Float32Array<ArrayBuffer>
+  /** How much of its light a pane has while it is unlit. */
+  unlit: Float32Array<ArrayBuffer>
+  /** From 0 to 1, by which panes differ from each other. */
+  chance: Float32Array<ArrayBuffer>
+  /** The colored light that comes in through each block, once it is lit. */
+  shine: Float32Array<ArrayBuffer>
+  /** The pane that it comes through. */
+  shinePane: Uint16Array<ArrayBuffer>
+  /** How much of the light each block lets on. */
+  clear: Float32Array<ArrayBuffer>
+  /** How many blocks there are in a row. */
+  airColumns: number
+  sun: Place
+}>
+
+/** All that is needed to show a room, but its pictures: they come in pieces. */
+export type RoomFrame = LitGlass &
+  Readonly<{
     /** The middle of the window. */
     window: Place
-    /** All of it alight, at half the size: four bytes to a pixel. */
-    small: Uint8Array<ArrayBuffer>
     lamps: readonly Lamp[]
     chains: readonly Chain[]
-  }
->
+  }>
 
 /** The rest lets less of the light on. Rounded as it is in `clear`. */
 export const CLEAR_AIR = Math.fround(0.978)
@@ -56,7 +72,7 @@ const PLATFORM = 0.8
 export const findShine = (
   { glass, detail }: Maps,
   { list }: Panes,
-): Pick<Painted, "shine" | "shinePane"> => {
+): Pick<LitGlass, "shine" | "shinePane"> => {
   const blocks = AIR_COLUMNS * AIR_ROWS
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
@@ -66,7 +82,7 @@ export const findShine = (
     let samples = 0
     for (let v = 1; v < BLOCK; v += 3) {
       for (let u = 1; u < BLOCK; u += 3) {
-        const i = (y + v) * WIDTH + x + u
+        const i = (y + v) * STAGE_WIDTH + x + u
         const id = detail[i * 4 + 2] + detail[i * 4 + 3] * 256
         samples += 1
         if (!list[id].shines) continue
@@ -87,7 +103,10 @@ export const findShine = (
 /** What is to be known of each pane, by its number. */
 export const describePanes = ({
   list,
-}: Panes): Pick<Painted, "count" | "paneX" | "paneY" | "unlit" | "chance"> => ({
+}: Pick<Panes, "list">): Pick<
+  LitGlass,
+  "count" | "paneX" | "paneY" | "unlit" | "chance"
+> => ({
   count: list.length,
   paneX: Float32Array.from(list, ({ x }) => x),
   paneY: Float32Array.from(list, ({ y }) => y),
@@ -95,50 +114,231 @@ export const describePanes = ({
   chance: Float32Array.from(list, (_, id) => scatter(id, 7)),
 })
 
-/** How many pixels of a room go into one of its small picture, each way. */
-export const SMALLER = 2
+type Layout = Readonly<{
+  key: string
+  glass: RoomGlass
+  size: Readonly<{ width: number; height: number }>
+  panes: Readonly<Record<LayerName, Panes>>
+  /** What to add to the number of a layer's pane: they are counted together. */
+  first: Readonly<Record<LayerName, number>>
+}>
 
-const shrink = (glass: Uint8Array) => {
-  const across = WIDTH / SMALLER
-  const small = new Uint8Array((across * HEIGHT * 4) / SMALLER)
-  for (let i = 0; i < small.length; i += 1) {
-    const pixel = i >> 2
-    const x = (pixel % across) * SMALLER
-    const y = Math.floor(pixel / across) * SMALLER
-    let sum = 0
-    for (let v = 0; v < SMALLER; v += 1) {
-      for (let u = 0; u < SMALLER; u += 1) {
-        sum += glass[((y + v) * WIDTH + x + u) * 4 + (i & 3)]
-      }
-    }
-    small[i] = i % 4 === 3 ? 255 : sum / SMALLER ** 2
+const sizeOf = ({ grid }: RoomPlan) => ({
+  width: grid[0].length * CELL,
+  height: grid.length * CELL,
+})
+
+/** A room is painted in many pieces, one after another. */
+const MOST_LAYOUTS = 3
+let layouts: Layout[] = []
+
+const layOut = (plan: RoomPlan): Layout => {
+  const key = JSON.stringify(plan)
+  const known = layouts.find((layout) => layout.key === key)
+  if (known) return known
+  const glass = cutRoom(plan)
+  const size = sizeOf(plan)
+  const panes: Partial<Record<LayerName, Panes>> = {}
+  const first: Partial<Record<LayerName, number>> = {}
+  let count = 0
+  for (const name of LAYER_NAMES) {
+    const cut = glass.sheets[name].cutPanes(ROUGH, layerArea(name, size))
+    panes[name] = cut
+    first[name] = count
+    count += cut.list.length
   }
-  return small
+  if (count > MOST_PANES) throw new Error(`A room has ${count} panes`)
+  const layout = { key, glass, size, panes, first } as Layout
+  layouts = [layout, ...layouts].slice(0, MOST_LAYOUTS)
+  return layout
 }
 
-export const paintRoom = (plan: RoomPlan): Painted => {
-  const { sheet, sun, window, lamps, chains } = cutRoom(plan)
-  const panes = sheet.cutPanes(FINE)
-  const maps = shade(panes, FINE)
-
-  const clear = new Float32Array(AIR_COLUMNS * AIR_ROWS).fill(CLEAR_AIR)
-  for (let block = 0; block < clear.length; block += 1) {
-    const x = (block % AIR_COLUMNS) * BLOCK
-    const y = Math.floor(block / AIR_COLUMNS) * BLOCK
-    const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
-    if (cell === "solid") clear[block] = STONE
-    if (cell === "platform" && y % CELL < BLOCK * 2) clear[block] = PLATFORM
+/** The light that comes through the far wall, for each block of the room. */
+const findRoomShine = ({ panes, size, first }: Layout, airColumns: number) => {
+  const { ids, width, list } = panes.wall
+  const area = layerArea("wall", size)
+  const blocks = (airColumns * size.height) / BLOCK
+  const shine = new Float32Array(blocks * 3)
+  const shinePane = new Uint16Array(blocks)
+  const samples = new Uint8Array(blocks)
+  for (let i = 0; i < ids.length; i += 1) {
+    const pane = list[ids[i]]
+    const x = ((i % width) + 0.5) / ROUGH + area.x
+    const y = (Math.floor(i / width) + 0.5) / ROUGH + area.y
+    const at = toRoom("wall", size, x, y)
+    if (at.x < 0 || at.y < 0 || at.x >= size.width || at.y >= size.height) {
+      continue
+    }
+    const block =
+      Math.floor(at.y / BLOCK) * airColumns + Math.floor(at.x / BLOCK)
+    samples[block] += 1
+    if (!pane.shines) continue
+    shinePane[block] = first.wall + ids[i]
+    for (let part = 0; part < 3; part += 1) {
+      shine[block * 3 + part] += Math.min(1, pane.color[part] * pane.light)
+    }
   }
+  for (let i = 0; i < shine.length; i += 1) {
+    shine[i] /= samples[Math.floor(i / 3)] || 1
+  }
+  return { shine, shinePane }
+}
 
+export const paintFrame = (plan: RoomPlan): RoomFrame => {
+  const layout = layOut(plan)
+  const { glass, size, panes } = layout
+  const airColumns = size.width / BLOCK
+  const clear = new Float32Array((airColumns * size.height) / BLOCK)
+  for (let block = 0; block < clear.length; block += 1) {
+    const x = (block % airColumns) * BLOCK
+    const y = Math.floor(block / airColumns) * BLOCK
+    const cell = plan.grid[Math.floor(y / CELL)][Math.floor(x / CELL)]
+    const isBoard = cell === "platform" && y % CELL < BLOCK * 2
+    clear[block] = cell === "solid" ? STONE : isBoard ? PLATFORM : CLEAR_AIR
+  }
+  // Light goes from pane to pane as they are seen in the room.
+  const list = LAYER_NAMES.flatMap((name) =>
+    panes[name].list.map((pane) => ({
+      ...pane,
+      ...toRoom(name, size, pane.x, pane.y),
+    })),
+  )
+  const { sun, window, lamps, chains } = glass
   return {
-    ...maps,
-    ...describePanes(panes),
-    ...findShine(maps, panes),
+    ...describePanes({ list }),
+    ...findRoomShine(layout, airColumns),
     clear,
+    airColumns,
     sun,
     window,
-    small: shrink(maps.glass),
     lamps,
     chains,
   }
+}
+
+/** Lead and shade reach so far: that much around a piece is painted too. */
+const MARGIN = 20
+
+/** Takes a piece out of the middle of maps, or null if nothing is in it. */
+const crop = (
+  { glass, detail }: Maps,
+  across: number,
+  margin: number,
+  width: number,
+  height: number,
+  first: number,
+): Maps | null => {
+  const inner = {
+    glass: new Uint8Array(width * height * 4),
+    detail: new Uint8Array(width * height * 4),
+  }
+  let hasAny = false
+  for (let y = 0; y < height; y += 1) {
+    const from = ((y + margin) * across + margin) * 4
+    const to = y * width * 4
+    inner.glass.set(glass.subarray(from, from + width * 4), to)
+    inner.detail.set(detail.subarray(from, from + width * 4), to)
+    for (let i = to; i < to + width * 4; i += 4) {
+      if (inner.glass[i + 3] === 0) continue
+      hasAny = true
+      const id = inner.detail[i + 2] + inner.detail[i + 3] * 256 + first
+      inner.detail[i + 2] = id & 255
+      inner.detail[i + 3] = id >> 8
+    }
+  }
+  return hasAny ? inner : null
+}
+
+const paintPart = (
+  { glass, panes, first }: Layout,
+  name: LayerName,
+  area: Area,
+  density: number,
+): Maps | null => {
+  const margin = Math.ceil(MARGIN * density)
+  const around: Area = {
+    x: area.x - margin / density,
+    y: area.y - margin / density,
+    width: area.width + (margin * 2) / density,
+    height: area.height + (margin * 2) / density,
+  }
+  const cut = glass.sheets[name].cutPanes(FINE * density, around, panes[name])
+  const maps = shade(cut, FINE, { ...around, density }, true)
+  return crop(
+    maps,
+    cut.width / FINE,
+    margin,
+    area.width * density,
+    area.height * density,
+    first[name],
+  )
+}
+
+/** Paints one of the pieces that `tilesOf` a layer tells. */
+export const paintTile = (
+  plan: RoomPlan,
+  name: LayerName,
+  tile: number,
+): Maps | null => {
+  const layout = layOut(plan)
+  const area = tilesOf(name, layout.size)[tile]
+  return paintPart(layout, name, area, LAYERS[name].density)
+}
+
+/** How many pixels of the world outside are painted for one of its own. */
+const FAR_DENSITY = 0.5
+export const FAR_SIZE = {
+  width: FAR.width * FAR_DENSITY,
+  height: FAR.height * FAR_DENSITY,
+}
+export type FarPart = "sky" | "land"
+
+export const paintFar = (mood: MoodName, part: FarPart) => {
+  const sheet = createSheet(FAR.width, FAR.height)
+  moods[mood][part](sheet.cut)
+  const panes = sheet.cutPanes(FINE * FAR_DENSITY)
+  return shade(panes, FINE, { x: 0, y: 0, density: FAR_DENSITY }, true).glass
+}
+
+/** A small picture of a room is so wide for each screen of the room. */
+const SMALL_DENSITY = 1 / 3
+const SMALL_LIGHT = 1.1
+
+export type SmallRoom = Readonly<{
+  pixels: Uint8Array<ArrayBuffer>
+  width: number
+  height: number
+}>
+
+/** All of a room, alight and small, as it is seen when the castle is won. */
+export const paintSmall = (plan: RoomPlan): SmallRoom => {
+  const layout = layOut(plan)
+  const { size } = layout
+  const width = size.width * SMALL_DENSITY
+  const height = size.height * SMALL_DENSITY
+  const pixels = new Uint8Array(width * height * 4)
+  const area = { x: 0, y: 0, ...size }
+  // What is outside of its windows is only light from here.
+  const sky = parseInt(moods[plan.mood].way[0].slice(1), 16)
+  for (let i = 0; i < pixels.length; i += 4) {
+    pixels[i] = (sky >> 16) * 0.8
+    pixels[i + 1] = ((sky >> 8) & 255) * 0.8
+    pixels[i + 2] = (sky & 255) * 0.8
+    pixels[i + 3] = 255
+  }
+  for (const name of ["wall", "hall", "ground"] as const) {
+    const maps = paintPart(layout, name, area, SMALL_DENSITY)
+    if (!maps) continue
+    for (let i = 0; i < pixels.length; i += 4) {
+      const there = Math.min(1, maps.glass[i + 3] / 127)
+      for (let part = 0; part < 3; part += 1) {
+        pixels[i + part] = Math.min(
+          255,
+          pixels[i + part] * (1 - there) +
+            maps.glass[i + part] * there * SMALL_LIGHT,
+        )
+      }
+    }
+  }
+  return { pixels, width, height }
 }

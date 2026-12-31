@@ -1,4 +1,4 @@
-import { AIR_COLUMNS, AIR_ROWS, BLOCK, CLEAR_AIR, type Painted } from "./paint"
+import { BLOCK, CLEAR_AIR, type LitGlass } from "./paint"
 
 /** How much light each block of a lit pane throws. */
 const SHINE = 0.045
@@ -19,28 +19,33 @@ export const createAir = ({
   shinePane,
   clear,
   sun,
-}: Pick<Painted, "shine" | "shinePane" | "clear" | "sun">): Air => {
-  const map = new Uint8Array(AIR_COLUMNS * AIR_ROWS * 4)
+  airColumns: columns,
+}: Pick<
+  LitGlass,
+  "shine" | "shinePane" | "clear" | "sun" | "airColumns"
+>): Air => {
+  const rows = clear.length / columns
+  const map = new Uint8Array(clear.length * 4)
   for (let block = 0; block < clear.length; block += 1) {
     map[block * 4 + 3] = clear[block] < CLEAR_AIR ? 255 : 0
   }
-  const light = new Float32Array(AIR_COLUMNS * AIR_ROWS * 3)
+  const light = new Float32Array(clear.length * 3)
 
   return {
     map,
     /** Each row gets the light of the one above, a little nearer to the sun. */
     light(panes, aside = 0) {
       const sunX = sun.x + aside
-      for (let row = 0; row < AIR_ROWS; row += 1) {
+      for (let row = 0; row < rows; row += 1) {
         const down = (row + 0.5) * BLOCK - sun.y
-        for (let column = 0; column < AIR_COLUMNS; column += 1) {
-          const block = row * AIR_COLUMNS + column
+        for (let column = 0; column < columns; column += 1) {
+          const block = row * columns + column
           const slope = ((column + 0.5) * BLOCK - sunX) / down
           const from = column - slope
           const left = Math.floor(from)
           const part = from - left
-          const hasAbove = row > 0 && left >= 0 && left + 1 < AIR_COLUMNS
-          const above = (block - column - AIR_COLUMNS + left) * 3
+          const hasAbove = row > 0 && left >= 0 && left + 1 < columns
+          const above = (block - column - columns + left) * 3
           const lit = (panes[shinePane[block] * 4] / 255) * SHINE
           for (let color = 0; color < 3; color += 1) {
             const i = block * 3 + color

@@ -7,43 +7,59 @@ import {
   type TextureSource,
 } from "pixi.js"
 import { CELL, type Grid } from "@/src/sim/grid"
+import { rooms as templates } from "@/src/sim/rooms"
+import { readPicture, SIDES } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
+import { type Camera, createCamera, sizeOfRoom } from "./camera"
 import { createCastleView } from "./castle"
 import { type Alight, createAlight } from "./glass/alight"
 import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { castleSeed, planOf, roomsAround } from "./glass/castle"
-import {
-  createGlassFilter,
-  createRoomSources,
-  createSmallSource,
-  type RoomSources,
-} from "./glass/filter"
+import { sourceOf } from "./glass/filter"
 import { createHush } from "./glass/hush"
-import { NIGHTFALL } from "./glass/nightfall"
-import { scatter } from "./glass/noise"
+import { type Job, nameOf } from "./glass/jobs"
+import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
 import { createLights } from "./glass/lights"
-import type { Painted } from "./glass/paint"
+import { castleLight, NIGHTFALL } from "./glass/nightfall"
+import { scatter } from "./glass/noise"
+import type { RoomFrame } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { createQuality } from "./glass/quality"
+import type { RoomPlan } from "./glass/room"
+import { createFarSource, createScene } from "./glass/scene"
+import { createStore } from "./glass/store"
+import { createWeather } from "./glass/weather"
 import { CRACK } from "./glass/windows/crackedBell"
-import { castleLight } from "./glass/nightfall"
 import { createHangings } from "./hangings"
+import { type MoodName, moods } from "./moods"
+import type { Mood } from "./moods/mood"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
 /*
  * The room behind everything, as stained glass: unlit while it is lost, alight
  * around the places where foes fell, and full of light once it is clear. Other
- * threads paint it before the hero comes, and one filter shows it.
+ * threads paint it in pieces before the hero comes, and `scene.ts` shows them.
  */
 
 type RoomView = Readonly<{
-  view: Container
+  /** The world outside, the walls and the ground. It has its own camera. */
+  back: Container
+  /** What lies on the ground, and is seen as the hero is. */
+  middle: Container
+  /** What is nearer than the hero. */
+  front: Container
+  /** The whole castle, from the place of the last room. */
+  castle: Container
+  /** What is said about the light, on top of all. */
+  note: Container
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
-  /** From where the world is seen now. */
-  camera: (
+  /** Puts all of it where it is seen from now, and tells from where that is. */
+  draw: (run: Run, alpha: number) => Camera
+  /** How the picture draws back when the castle is won. */
+  ending: (
     run: Run,
     alpha: number,
   ) => Readonly<{ scale: number; x: number; y: number }>
@@ -54,10 +70,16 @@ const SPREAD_REACH = 430
 /** Until the room is clear, foes have to be the brightest thing in it. */
 const FIGHT_LEVEL = 0.52
 const LEVEL_SPEED = 0.012
+/** How bright the world outside is in a fight, and once it is won. */
+const OUTSIDE = { fight: 0.4, won: 0.92 }
 /** For how many steps the glass fades in if the hero was there before it. */
 const APPEAR_STEPS = 24
-/** Rooms are painted when they are this many doors away. */
-const PAINT_AHEAD = 2
+/** Rooms are known, but not painted yet, when they are this many doors away. */
+const LOOK_AHEAD = 2
+/** What is so near to the picture is on the graphics card before it is seen. */
+const NEAR_VIEW = 420
+/** After so many steps it is looked again at what should be painted next. */
+const LOOK_STEPS = 12
 /**
  * On screens with more pixels than the maps have, the light is worked out for no
  * more than this many, and shown larger.
@@ -80,14 +102,14 @@ const DUST = 5
 const NOTE_STEPS = 90
 
 /** What can be stood on, until the glass is there. */
-const drawGround = (g: Graphics, grid: Grid) => {
-  g.clear().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill("#0d0c26")
+const drawGround = (g: Graphics, grid: Grid, mood: Mood) => {
+  g.clear()
   grid.forEach((cells, row) =>
     cells.forEach((cell, column) => {
       const x = column * CELL
       const y = row * CELL
       if (cell === "solid") {
-        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill("#17143a")
+        g.rect(x, y, CELL + 0.5, CELL + 0.5).fill(mood.stone[0])
         const isTop = row > 0 && grid[row - 1][column] !== "solid"
         if (isTop) g.rect(x, y + 2, CELL + 0.5, 15).fill("#c99a35")
       } else if (cell === "platform") {
@@ -100,15 +122,19 @@ const drawGround = (g: Graphics, grid: Grid) => {
   )
 }
 
-type Place = Painted["window"]
+type Place = RoomFrame["window"]
+type Size = ReturnType<typeof sizeOfRoom>
+type Known = Readonly<{ plan: RoomPlan; key: string; size: Size }>
+type TileJob = Job<"tile">
 
-type Shown = {
+type Shown = Known & {
   run: Run
   at: number
   grid: Grid
-  key: string
-  painted: Painted | null
+  frame: RoomFrame | null
   alight: Alight | null
+  /** Its pieces that aren't shown yet. */
+  toShow: TileJob[]
   /** How many of the fallen have been seen to fall. */
   fallen: number
   isClear: boolean
@@ -121,121 +147,265 @@ type Shown = {
   part: number
 }
 
+type Middle = Readonly<{ x: number; y: number }>
+
+/** All pieces of a room, those first that are near to where it is seen from. */
+const tilesAround = (
+  { plan, key, size }: Known,
+  { x, y }: Middle,
+  reach = Infinity,
+): TileJob[] => {
+  const jobs = (Object.keys(LAYERS) as LayerName[]).flatMap((layer) => {
+    const { pace } = LAYERS[layer]
+    const middle = {
+      x: STAGE_WIDTH / 2 + (x - STAGE_WIDTH / 2) * pace,
+      y: STAGE_HEIGHT / 2 + (y - STAGE_HEIGHT / 2) * pace,
+    }
+    return tilesOf(layer, size).map((area, tile) => {
+      const aside =
+        Math.abs(area.x + area.width / 2 - middle.x) - area.width / 2
+      const above =
+        Math.abs(area.y + area.height / 2 - middle.y) - area.height / 2
+      const far = Math.max(
+        aside - STAGE_WIDTH / 2,
+        above - STAGE_HEIGHT / 2,
+        // In the picture, the ground comes first: one stands on it.
+        layer === "ground" ? -2 : layer === "front" ? 0 : -1,
+      )
+      return { far, job: { kind: "tile", plan, key, layer, tile } as TileJob }
+    })
+  })
+  return jobs
+    .filter(({ far }) => far < reach)
+    .sort((a, b) => a.far - b.far)
+    .map(({ job }) => job)
+}
+
+/** From where a room is seen first by who comes in through this door. */
+const firstViewOf = (run: Run, room: number, size: Size): Middle => {
+  const { exits, template } = run.castle.rooms[room]
+  const side = SIDES.find((one) => exits[one] === run.at)
+  const { doors } = readPicture(templates[template].picture)
+  const door = side && doors[side]
+  const at = door
+    ? { x: (door.left + door.right) / 2, y: (door.top + door.bottom) / 2 }
+    : { x: size.width / 2, y: size.height / 2 }
+  const within = (value: number, half: number, all: number) =>
+    Math.max(half, Math.min(Math.max(half, all - half), value))
+  return {
+    x: within(at.x, STAGE_WIDTH / 2, size.width),
+    y: within(at.y, STAGE_HEIGHT / 2, size.height),
+  }
+}
+
 export const createRoomView = (): RoomView => {
-  const view = new Container()
   const ground = new Graphics()
-  const surface = new Container()
+  const scene = createScene()
+  const weather = createWeather()
+  scene.weather.addChild(weather.view)
+  scene.ground.addChild(ground)
+  const { back, front } = scene
+  back.filterArea = new Rectangle(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
   const note = words("", STAGE_WIDTH / 2, 1040, { hasEdge: true })
   note.style.fill = "#fff8e4"
   note.visible = false
   const hush = createHush()
   const hangings = createHangings()
   const castle = createCastleView()
-  /** The room that the hero is in. */
-  const near = new Container({
-    children: [ground, surface, hangings.view, hush.view],
-  })
-  view.addChild(castle.view, near, note)
+  const middle = new Container({ children: [hangings.view, hush.view] })
 
-  const glass = createGlassFilter()
   /** It shows the light larger if that was worked out for fewer pixels. */
   const enlarge = new AlphaFilter({ alpha: 1 })
   enlarge.clipToViewport = false
-  surface.filterArea = new Rectangle(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
-  surface.visible = false
 
   const painters = createPainters()
+  const store = createStore(painters)
   const quality = createQuality(localStorage)
   const lights = createLights()
   const arrival = createArrival()
   const burst = createBurst()
-  const sources = new Map<string, RoomSources>()
-  /** The maps that the graphics card doesn't have yet. */
-  let toUpload: TextureSource[] = []
+  const camera = createCamera()
+  let seen: Camera = camera.at(1)
   let shown: Shown | null = null
   let seed = 0
   let time = 0
   let noteSteps = 0
+  let lookSteps = 0
   /** How still the room is: 1 when nothing is left to fight. */
   let calm = 1
 
-  /** The rooms behind the doors, and the one that the filter shows. */
-  let nextKeys: string[] = []
-  let boundKey = ""
+  /** The rooms of this castle, as they are painted. */
+  const known = new Map<number, Known>()
+  const frames = new Map<string, RoomFrame>()
+  /** The world outside, for each mood that was seen. */
+  const outsides = new Map<string, TextureSource>()
+  let outside: MoodName | null = null
   /** The rooms that the hero has left with all of their color. */
   const litRooms = new Set<number>()
 
   /** Small pictures of the rooms, from when the hero is in the last one. */
   const small = new Map<number, TextureSource>()
-  /** The rooms that still have none, with their keys. */
-  let toShrink: { room: number; key: string }[] = []
+  /** What is wanted besides pieces of rooms. */
+  let others: Job[] = []
+  let toUpload: TextureSource[] = []
+
+  const knownOf = (run: Run, room: number): Known => {
+    const found = known.get(room)
+    if (found) return found
+    const plan = planOf(run, seed, room)
+    const made = { plan, key: keyOf(plan), size: sizeOfRoom(plan.grid) }
+    known.set(room, made)
+    return made
+  }
 
   const forgetCastle = () => {
     castle.clear()
     for (const source of small.values()) source.destroy()
     toUpload = toUpload.filter((source) => !source.destroyed)
     small.clear()
-    toShrink = []
-  }
-  const shrinkNext = () => {
-    const next = toShrink.find(({ key }) => painters.get(key))
-    const painted = next && painters.get(next.key)
-    if (!painted) return
-    const source = createSmallSource(painted)
-    small.set(next.room, source)
-    // Its tile is drawn soon, so it must not wait behind the others.
-    toUpload.unshift(source)
-    toShrink = toShrink.filter((one) => one !== next)
+    known.clear()
+    frames.clear()
+    painters.forget()
   }
 
-  const sourcesOf = (key: string, painted: Painted) => {
-    const known = sources.get(key)
-    if (known) return known
-    const made = createRoomSources(painted)
-    sources.set(key, made)
-    toUpload.push(...Object.values(made))
-    return made
-  }
-
-  /** Has the rooms around painted, and forgets those that are far from here. */
-  const lookAhead = (run: Run) => {
-    // From the last room the whole castle may come to be seen.
+  /** Has painted what is near, and lets go of what is far from here. */
+  const lookAhead = (run: Run, now: Shown) => {
+    const wanted: Job[] = []
+    const frameOf = ({ plan, key }: Known) => {
+      if (!frames.has(key)) wanted.push({ kind: "frame", plan, key })
+    }
+    const outsideOf = ({ plan: { mood } }: Known) => {
+      for (const part of ["sky", "land"] as const) {
+        const job = { kind: "far", mood, part } as const
+        if (!outsides.has(nameOf(job))) wanted.push(job)
+      }
+    }
     const isLast = run.at === run.castle.boss
-    const around = roomsAround(run, isLast ? Infinity : PAINT_AHEAD).map(
-      (room) => ({ room, plan: planOf(run, seed, room) }),
+    const next = roomsAround(run, 1).slice(1)
+    const far = roomsAround(run, isLast ? Infinity : LOOK_AHEAD).slice(
+      1 + next.length,
     )
-    painters.want(around.map(({ plan }) => plan))
-    if (isLast) {
-      toShrink = around.map(({ room, plan }) => ({ room, key: keyOf(plan) }))
+    const behind = next.map((room) => {
+      const one = knownOf(run, room)
+      return {
+        one,
+        tiles: tilesAround(one, firstViewOf(run, room, one.size), 0),
+      }
+    })
+    const here = tilesAround(now, seen)
+    const inView = tilesAround(now, seen, NEAR_VIEW).length
+    const order = [
+      ...here.slice(0, inView),
+      ...behind.flatMap(({ tiles }) => tiles),
+      ...here.slice(inView),
+    ]
+    const missing = store.want(order, scene.dropTile)
+    frameOf(now)
+    outsideOf(now)
+    const urgent = new Set(here.slice(0, inView))
+    const isUrgent = (job: TileJob) => urgent.has(job)
+    wanted.push(...missing.filter(isUrgent))
+    for (const { one } of behind) {
+      frameOf(one)
+      outsideOf(one)
     }
-    const near = new Set(
-      roomsAround(run, 1).map((room) => keyOf(planOf(run, seed, room))),
-    )
-    nextKeys = [...near]
-    for (const [key, made] of sources) {
-      // The filter holds on to the last one until it has the next.
-      if (near.has(key) || key === boundKey) continue
-      for (const source of Object.values(made)) source.destroy()
-      toUpload = toUpload.filter((source) => !source.destroyed)
-      sources.delete(key)
+    wanted.push(...missing.filter((job) => !isUrgent(job)))
+    for (const room of far) frameOf(knownOf(run, room))
+    if (isLast) {
+      // From the last room the whole castle may come to be seen.
+      for (const room of [run.at, ...next, ...far]) {
+        const { plan, key } = knownOf(run, room)
+        if (!small.has(room)) wanted.push({ kind: "small", plan, key })
+      }
+    }
+    others = wanted.filter(({ kind }) => kind !== "tile")
+    painters.want(wanted)
+    // Pieces that were let go of have to be shown again when they are back.
+    const waiting = new Set(now.toShow.map(nameOf))
+    for (const job of here) {
+      const name = nameOf(job)
+      if (!scene.hasTile(name) && !waiting.has(name) && !empty.has(name)) {
+        now.toShow.push(job)
+      }
     }
   }
+  /** Pieces with nothing in them. */
+  const empty = new Set<string>()
+
+  /** Takes what is painted, but for the pieces of rooms. */
+  const collect = (run: Run) => {
+    store.collect()
+    others = others.filter((job) => {
+      if (!painters.has(job)) return true
+      if (job.kind === "frame") {
+        const frame = painters.take(job)
+        if (frame) frames.set(job.key, frame)
+      } else if (job.kind === "far") {
+        const pixels = painters.take(job)
+        if (!pixels) return false
+        const source = createFarSource(pixels)
+        outsides.set(nameOf(job), source)
+        toUpload.push(source)
+      } else if (job.kind === "small") {
+        const picture = painters.take(job)
+        const room = run.castle.rooms.findIndex(
+          (_, i) => knownOf(run, i).key === job.key && !small.has(i),
+        )
+        if (!picture || room < 0) return false
+        const { pixels, width, height } = picture
+        const source = sourceOf(pixels, width, height)
+        source.autoGenerateMipmaps = true
+        small.set(room, source)
+        toUpload.unshift(source)
+      }
+      return false
+    })
+  }
+
+  /** Shows the world outside of this room, once it is painted. */
+  const showOutside = ({ plan: { mood } }: Known) => {
+    if (outside === mood) return
+    const sources = (["sky", "land"] as const).map(
+      (part) =>
+        [part, outsides.get(nameOf({ kind: "far", mood, part }))] as const,
+    )
+    if (sources.some(([, source]) => !source)) return
+    for (const [part, source] of sources)
+      if (source) scene.showFar(part, source)
+    outside = mood
+  }
+
+  /** Shows the pieces that the graphics card has by now. */
+  const showTiles = (now: Shown) => {
+    now.toShow = now.toShow.filter((job) => {
+      const name = nameOf(job)
+      const sources = store.get(name)
+      if (sources === undefined) return true
+      if (sources) {
+        const area = tilesOf(job.layer, now.size)[job.tile]
+        scene.addTile(name, job.layer, area, sources)
+      } else empty.add(name)
+      return false
+    })
+  }
+
   const enter = (run: Run) => {
     if (shown?.run !== run) {
-      painters.forget()
-      litRooms.clear()
       forgetCastle()
+      litRooms.clear()
       seed = castleSeed(run)
     } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     const { grid, fallen, color } = run.rooms[run.at]
     const isClear = litRooms.has(run.at) || (color >= 1 && fallen.length > 0)
+    const here = knownOf(run, run.at)
     shown = {
+      ...here,
       run,
       at: run.at,
       grid,
-      key: keyOf(planOf(run, seed, run.at)),
-      painted: null,
+      frame: null,
       alight: null,
+      toShow: [],
       fallen: fallen.length,
       isClear,
       isLost: false,
@@ -244,37 +414,42 @@ export const createRoomView = (): RoomView => {
       part: 0,
     }
     burst.stop()
-    drawGround(ground, grid)
+    empty.clear()
+    scene.showRoom(here.size, scatter(run.at, seed + 3) < 0.5)
+    const mood: Mood = moods[here.plan.mood]
+    drawGround(ground, here.plan.grid, mood)
     ground.visible = true
-    surface.visible = false
     hangings.view.visible = false
-    lookAhead(run)
+    weather.show(mood.weather)
+    outside = null
+    lookAhead(run, shown)
     show(run, shown)
     // It was ready when the hero came: then there is nothing to fade in.
-    if (shown.painted) shown.part = 1
+    if (shown.frame) shown.part = 1
   }
 
   /** Shows the glass as soon as it is painted. */
   const show = (run: Run, now: Shown) => {
-    const painted = painters.get(now.key)
-    if (!painted || now.painted) return
-    const { fallen, startColor } = run.rooms[run.at]
-    const alight = createAlight(painted, startColor)
-    now.painted = painted
-    now.alight = alight
-    // What came alight before the hero was here is so at once.
-    if (now.isClear) alight.settle(0, 0, Infinity)
-    else {
-      for (const { x, y } of fallen.slice(0, now.fallen)) {
-        alight.settle(x, y, SPREAD_REACH)
+    showOutside(now)
+    const frame = frames.get(now.key)
+    if (!frame) return
+    if (!now.frame) {
+      const { fallen, startColor } = run.rooms[run.at]
+      const alight = createAlight(frame, startColor)
+      now.frame = frame
+      now.alight = alight
+      // What came alight before the hero was here is so at once.
+      if (now.isClear) alight.settle(0, 0, Infinity)
+      else {
+        for (const { x, y } of fallen.slice(0, now.fallen)) {
+          alight.settle(x, y, SPREAD_REACH)
+        }
       }
+      scene.showAlight(alight, frame.airColumns)
+      hangings.show(frame)
+      hangings.view.visible = true
     }
-    glass.showRoom(sourcesOf(now.key, painted))
-    boundKey = now.key
-    glass.showAlight(alight)
-    surface.visible = true
-    hangings.show(painted)
-    hangings.view.visible = true
+    showTiles(now)
   }
 
   /**
@@ -324,37 +499,33 @@ export const createRoomView = (): RoomView => {
     )
   }
 
-  /** Where the stage is on the screen, and for how many pixels to work it out. */
+  /** For how many pixels to work out the light. */
   const fitScreen = ({ resolution }: Renderer) => {
-    const corner = view.toGlobal({ x: 0, y: 0 })
+    const corner = back.toGlobal({ x: 0, y: 0 })
     const scale =
-      (view.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
+      (back.toGlobal({ x: STAGE_WIDTH, y: 0 }).x - corner.x) / STAGE_WIDTH
     const chosen = quality.quality()
-    const wide = STAGE_WIDTH * scale
-    const fitting = Math.min(resolution, MOST_WIDTH[chosen] / wide)
-    const filter = glass.filters[chosen]
-    const isEnlarged = fitting < resolution
-    filter.resolution = fitting
+    const fitting = Math.min(
+      resolution,
+      MOST_WIDTH[chosen] / (STAGE_WIDTH * scale),
+    )
+    scene.setQuality(chosen)
     enlarge.resolution = fitting
-    const filters = isEnlarged ? [filter, enlarge] : [filter]
-    if (
-      surface.filters?.length !== filters.length ||
-      surface.filters[0] !== filter
-    ) {
-      surface.filters = filters
+    const isEnlarged = fitting < resolution
+    if (isEnlarged !== !!back.filters?.length) {
+      back.filters = isEnlarged ? [enlarge] : []
     }
-    // Pixi begins a filter at a whole pixel.
-    const from = (at: number) => Math.floor(at * fitting) / fitting - at
-    glass.setFrame(from(corner.x), from(corner.y), scale)
   }
 
-  view.onRender = (renderer: Renderer) => {
-    if (!surface.visible || !near.visible) return
+  back.onRender = (renderer: Renderer) => {
+    if (!back.visible) return
     fitScreen(renderer)
     // One map in a frame is little enough not to be felt.
     const next = toUpload.shift()
     if (next) renderer.texture.initSource(next)
-    else quality.frame(performance.now())
+    else if (!store.upload(renderer, (shown?.toShow ?? []).map(nameOf))) {
+      quality.frame(performance.now())
+    }
   }
 
   addEventListener("keydown", ({ code, repeat }) => {
@@ -365,57 +536,80 @@ export const createRoomView = (): RoomView => {
   })
 
   return {
-    view,
-    camera(run, alpha) {
-      const camera = castle.camera(run, alpha)
-      near.alpha = castle.nearness(camera.scale)
-      near.visible = near.alpha > 0
-      return camera
+    back,
+    middle,
+    front,
+    castle: castle.view,
+    note,
+    ending(run, alpha) {
+      const from = castle.camera(run, alpha)
+      const nearness = castle.nearness(from.scale)
+      for (const one of [back, middle, front]) {
+        one.alpha = nearness
+        one.visible = nearness > 0
+      }
+      return from
+    },
+    draw(run, alpha) {
+      seen = camera.at(alpha)
+      scene.look(seen)
+      const light = shown?.isClear ? 1 : 0.55
+      weather.draw(seen, light * castleLight(run))
+      return seen
     },
     step(run) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
       note.visible = noteSteps > 0
+      camera.step(run)
       const { grid } = run.rooms[run.at]
       if (shown?.run !== run || shown.at !== run.at || shown.grid !== grid) {
+        seen = camera.at(1)
         enter(run)
       }
       if (!shown) return
-      if (toShrink.length > 0) shrinkNext()
       castle.step(run, small)
+      collect(run)
+      lookSteps += 1
+      if (lookSteps >= LOOK_STEPS) {
+        lookSteps = 0
+        lookAhead(run, shown)
+      }
       show(run, shown)
       hush.step(run)
       lights.step(run)
       arrival.step(run)
-      for (const key of nextKeys) {
-        const painted = sources.has(key) ? undefined : painters.get(key)
-        if (painted) sourcesOf(key, painted)
-      }
-      const { alight, painted } = shown
-      if (!alight || !painted) return
-      spread(run, shown, alight, painted.window)
+      if (run.freeze === 0) weather.step()
+      ground.visible = shown.toShow.some(({ layer }) => layer === "ground")
+      const { alight, frame } = shown
+      if (!alight || !frame) return
+      spread(run, shown, alight, frame.window)
       burst.step()
       alight.turn(burst.aside())
-      if (alight.step()) glass.showAlight(alight)
+      if (alight.step()) scene.showAlight(alight, frame.airColumns)
       if (shown.isClear) shown.level = Math.min(1, shown.level + LEVEL_SPEED)
       shown.part = Math.min(1, shown.part + 1 / APPEAR_STEPS)
-      ground.visible = shown.part < 1
-      const isCalm = run.rooms[run.at].foes.length === 0
+      const { foes } = run.rooms[run.at]
+      const isCalm = foes.length === 0
       calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
       // In a still room all of the light breathes.
       const breath = 1 + Math.sin(time / 95) * 0.07 * calm
-      glass.setMood(
+      const won = (shown.level - FIGHT_LEVEL) / (1 - FIGHT_LEVEL)
+      scene.setMood(
         time / 60,
         shown.level * breath,
         shown.part,
         burst.gain() * breath,
+        (OUTSIDE.fight + (OUTSIDE.won - OUTSIDE.fight) * won) *
+          castleLight(run),
       )
-      glass.setSun(painted.sun.x + burst.aside(), painted.sun.y)
+      scene.setSun(frame.sun.x + burst.aside(), frame.sun.y)
       hangings.view.alpha = Math.min(shown.part, arrival.part())
       hangings.step(run, castleLight(run))
       const { x, y } = arrival.door()
-      glass.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
-      glass.setLights(lights.all(run, hangings.lights(), time))
+      scene.setDoor(x, y, Math.min(arrival.reach(), 1e5), calm * DUST)
+      scene.setLights(lights.all(run, hangings.lights(), time))
+      scene.setBodies([run.hero, ...run.shots, ...foes])
     },
   }
 }

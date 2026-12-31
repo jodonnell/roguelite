@@ -8,6 +8,7 @@ import {
 } from "pixi.js"
 import type { TextureSource } from "pixi.js"
 import type { Run } from "@/src/sim/state"
+import { doorsFrom } from "./glass/castle"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 /*
@@ -69,17 +70,6 @@ type Tile = Readonly<{
   /** In which step of the ending it catches light. If it had, long ago. */
   start: number
 }>
-
-/** How many doors each room is away from the last one. */
-const doorsTo = ({ castle }: Run) => {
-  const doors = new Map([[castle.boss, 0]])
-  for (const [room, far] of doors) {
-    for (const next of Object.values(castle.rooms[room].exits)) {
-      if (!doors.has(next)) doors.set(next, far + 1)
-    }
-  }
-  return doors
-}
 
 type Camera = Readonly<{ scale: number; x: number; y: number }>
 const HERE: Camera = { scale: 1, x: 0, y: 0 }
@@ -147,7 +137,7 @@ export const createCastleView = () => {
 
   const build = (run: Run, room: number, source: TextureSource) => {
     const { rooms, boss } = run.castle
-    const doors = doorsTo(run)
+    const doors = doorsFrom(run, run.castle.boss)
     const roomSteps = Math.min(
       ROOM_STEPS,
       (LIGHT_TO - LIGHT_FROM) / Math.max(...doors.values()),

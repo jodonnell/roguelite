@@ -1,12 +1,14 @@
-import type { Painted } from "./paint"
+import { type Job, nameOf, type Result } from "./jobs"
 import type { RoomPlan } from "./room"
 import PaintWorker from "./worker?worker&inline"
 
 type Painters = Readonly<{
-  /** Says which rooms are wanted now, the most urgent first. */
-  want: (plans: readonly RoomPlan[]) => void
-  /** The room, if it is painted. */
-  get: (key: string) => Painted | undefined
+  /** Says what is wanted now, the most urgent first. The rest is dropped. */
+  want: (jobs: readonly Job[]) => void
+  /** Whether it is painted, and still there to be taken. */
+  has: (job: Job) => boolean
+  /** Takes what is painted. It is gone then: whoever takes it keeps it. */
+  take: <One extends Job>(job: One) => Result<One["kind"]> | undefined
   /** Forgets all rooms, as those of the next castle are others. */
   forget: () => void
 }>
@@ -17,23 +19,33 @@ type Painter = Pick<
   "postMessage" | "terminate" | "onmessage" | "onerror"
 >
 
-const MOST_WORKERS = 2
-/** How often a room is tried if its worker fails. */
+/** One thread is left for the game, and one for the rest of the computer. */
+const MOST_WORKERS = Math.max(
+  2,
+  Math.min(4, (navigator.hardwareConcurrency || 4) - 2),
+)
+/** How often something is tried if its worker fails. */
 const MOST_TRIES = 2
 
 /** The same for plans that look the same. */
-export const keyOf = ({ grid, seed, window }: RoomPlan): string =>
-  [window, seed, ...grid.map((cells) => cells.join(" "))].join("\n")
+export const keyOf = ({ grid, leaves, seed, window, mood }: RoomPlan): string =>
+  [
+    window,
+    seed,
+    mood,
+    leaves.map(({ column, row, length }) => [column, row, length]),
+    ...grid.map((cells) => cells.join(" ")),
+  ].join("\n")
 
 /** Paints rooms on other threads, so that the game never waits for them. */
 export const createPainters = (
   createWorker: () => Painter = () => new PaintWorker(),
 ): Painters => {
-  const painted = new Map<string, Painted>()
-  let waiting: RoomPlan[] = []
+  const painted = new Map<string, Result>()
+  let waiting: Job[] = []
   const busy = new Map<Painter, string>()
   const idle: Painter[] = []
-  /** How often workers have failed at a room. */
+  /** How often workers have failed at something. */
   const failures = new Map<string, number>()
   /** What is still being painted for a castle that is over isn't kept. */
   let castle = 0
@@ -43,12 +55,12 @@ export const createPainters = (
       const worker =
         idle.pop() ?? (busy.size < MOST_WORKERS ? createWorker() : null)
       if (!worker) return
-      const [plan] = waiting.splice(0, 1)
-      const key = keyOf(plan)
+      const [job] = waiting.splice(0, 1)
+      const name = nameOf(job)
       const from = castle
-      busy.set(worker, key)
-      worker.onmessage = ({ data }: MessageEvent<Painted>) => {
-        if (from === castle) painted.set(key, data)
+      busy.set(worker, name)
+      worker.onmessage = ({ data }: MessageEvent<Result>) => {
+        if (from === castle) painted.set(name, data)
         busy.delete(worker)
         idle.push(worker)
         start()
@@ -58,27 +70,37 @@ export const createPainters = (
         worker.terminate()
         busy.delete(worker)
         if (from === castle) {
-          const count = (failures.get(key) ?? 0) + 1
-          failures.set(key, count)
-          if (count < MOST_TRIES) waiting.unshift(plan)
+          const count = (failures.get(name) ?? 0) + 1
+          failures.set(name, count)
+          if (count < MOST_TRIES) waiting.unshift(job)
         }
         start()
       }
-      worker.postMessage(plan)
+      worker.postMessage(job)
     }
   }
 
   return {
-    want(plans) {
+    want(jobs) {
       const doing = new Set(busy.values())
-      waiting = plans.filter((plan) => {
-        const key = keyOf(plan)
-        const isHopeless = (failures.get(key) ?? 0) >= MOST_TRIES
-        return !painted.has(key) && !doing.has(key) && !isHopeless
+      const wanted = new Set(jobs.map(nameOf))
+      for (const name of painted.keys()) {
+        if (!wanted.has(name)) painted.delete(name)
+      }
+      waiting = jobs.filter((job) => {
+        const name = nameOf(job)
+        const isHopeless = (failures.get(name) ?? 0) >= MOST_TRIES
+        return !painted.has(name) && !doing.has(name) && !isHopeless
       })
       start()
     },
-    get: (key) => painted.get(key),
+    has: (job) => painted.has(nameOf(job)),
+    take<One extends Job>(job: One) {
+      const name = nameOf(job)
+      const result = painted.get(name)
+      painted.delete(name)
+      return result as Result<One["kind"]> | undefined
+    },
     forget() {
       castle += 1
       waiting = []

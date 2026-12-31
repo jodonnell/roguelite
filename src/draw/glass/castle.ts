@@ -4,6 +4,8 @@ import type { Grid } from "@/src/sim/grid"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 import { rooms } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
+import { findLeaves } from "@/src/sim/leaves"
+import { type MoodName, moods } from "@/src/draw/moods"
 import { scatter } from "./noise"
 import type { RoomPlan } from "./room"
 import { type WindowName, windows } from "./windows"
@@ -34,6 +36,38 @@ const lasting = (grid: Grid): Grid =>
     cells.map((cell) => (PAINTED.includes(cell) ? cell : "empty")),
   )
 
+/** How many doors each room is away from one of them. */
+export const doorsFrom = ({ castle }: Run, from: number) => {
+  const doors = new Map([[from, 0]])
+  for (const [room, far] of doors) {
+    for (const next of Object.values(castle.rooms[room].exits)) {
+      if (!doors.has(next)) doors.set(next, far + 1)
+    }
+  }
+  return doors
+}
+
+const BOSS_MOOD: MoodName = "tempest"
+/** A part of the castle is so many doors deep. */
+const PART_DOORS = 2
+
+/**
+ * Rooms that are as far in have the same mood, and the next one begins behind
+ * them. Which part comes first differs from castle to castle.
+ */
+export const moodOf = (run: Run, seed: number, room: number): MoodName => {
+  if (room === run.castle.boss) return BOSS_MOOD
+  const names = (Object.keys(moods) as MoodName[])
+    .filter((name) => name !== BOSS_MOOD)
+    .sort(
+      (a, b) =>
+        scatter(seed, a.charCodeAt(0) * 7 + a.length) -
+        scatter(seed, b.charCodeAt(0) * 7 + b.length),
+    )
+  const far = doorsFrom(run, run.castle.start).get(room) ?? 0
+  return names[Math.floor(far / PART_DOORS) % names.length]
+}
+
 /** What a room is painted from. Rooms near each other have other windows. */
 export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   const names = (Object.keys(windows) as WindowName[])
@@ -47,10 +81,15 @@ export const planOf = (run: Run, seed: number, room: number): RoomPlan => {
   // The doors of the last room are shut as soon as the hero is in it.
   const { picture } = rooms[run.castle.rooms[room].template]
   const willShut = room !== run.at && isBossRoom(run, room)
+  const plan = readPicture(picture)
   return {
-    grid: lasting(
-      willShut ? gridWith(readPicture(picture), []) : run.rooms[room].grid,
-    ),
+    grid: lasting(willShut ? gridWith(plan, []) : run.rooms[room].grid),
+    leaves: findLeaves(plan.grid).map(({ column, row, length }) => ({
+      column,
+      row,
+      length,
+    })),
+    mood: moodOf(run, seed, room),
     seed: seed + room * 17,
     window: isLast ? BOSS_WINDOW : names[room % names.length],
   }

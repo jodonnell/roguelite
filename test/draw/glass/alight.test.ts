@@ -3,7 +3,7 @@ import {
   AIR_COLUMNS,
   AIR_ROWS,
   CLEAR_AIR,
-  type Painted,
+  type LitGlass,
   STONE,
 } from "@/src/draw/glass/paint"
 
@@ -13,7 +13,7 @@ const MIDDLE = Math.floor(AIR_COLUMNS / 2)
 const ROW = 20
 
 /** A dark room with two panes: light can only come in through the near one. */
-const createRoom = (): Painted => {
+const createRoom = (): LitGlass => {
   const blocks = AIR_COLUMNS * AIR_ROWS
   const shine = new Float32Array(blocks * 3)
   const shinePane = new Uint16Array(blocks)
@@ -23,8 +23,6 @@ const createRoom = (): Painted => {
     shinePane[block] = NEAR
   }
   return {
-    glass: new Uint8Array(),
-    detail: new Uint8Array(),
     count: 3,
     paneX: Float32Array.of(0, 100, 900),
     paneY: Float32Array.of(0, 100, 100),
@@ -33,11 +31,8 @@ const createRoom = (): Painted => {
     shine,
     shinePane,
     clear: new Float32Array(blocks).fill(CLEAR_AIR),
+    airColumns: AIR_COLUMNS,
     sun: { x: MIDDLE * 12, y: -4000 },
-    window: { x: 100, y: 100 },
-    small: new Uint8Array(),
-    lamps: [],
-    chains: [],
   }
 }
 
