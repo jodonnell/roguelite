@@ -207,7 +207,6 @@ export const createSiegeView = (): SiegeView => {
       if (!siege) return
       for (const { type } of run.events) {
         if (type === "gatesShut") say("The gates are shut!")
-        if (type === "gatesOpened") say("The hoard is yours!")
         if (type === "waveComes") {
           const isLast = siege.waves.length === 0
           const isSecond = siege.gates.length === 0
