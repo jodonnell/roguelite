@@ -43,10 +43,11 @@ export const createView = ({ app, root }: Stage): View => {
       room.view,
       leaves.view,
       things.view,
+      effects.behind,
       foes.view,
       shots.view,
       hero.view,
-      effects.view,
+      effects.front,
     ],
   })
   const run = new Container({ children: [world, veil, hud.view, story.view] })

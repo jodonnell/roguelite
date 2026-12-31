@@ -49,6 +49,19 @@ export type Sheet = Readonly<{
   heart: Readonly<Record<"left" | "right", Piece>>
   petal: Piece
   coin: Piece
+  /** Pieces of broken glass, and the same ones when they catch the light. */
+  splinters: readonly Piece[]
+  glares: readonly Piece[]
+  /** A long thin one, that points right from its middle. */
+  sliver: Piece
+  /** One pane of a ring, whose middle is far below it. */
+  pane: Piece
+  /** A round bit of dust. */
+  crumb: Piece
+  /** Light, without any lead. */
+  glow: Piece
+  glint: Piece
+  beam: Piece
 }>
 
 const outline = (
@@ -179,18 +192,127 @@ const paintPetal: Paint = (context) => {
   context.stroke()
 }
 
+/** Their corners, from the left end and clockwise. About 40 long. */
+const SPLINTERS = [
+  [-20, 2, -4, -9, 20, -3, 2, 9],
+  [-18, -7, 19, 0, -10, 9],
+  [-20, 0, -7, -8, 13, -8, 20, 3, -3, 8],
+  [-14, -10, 10, -8, 18, 9, -8, 7],
+  [-21, -2, 8, -6, 21, 2, 0, 5],
+  [-13, 8, -4, -11, 15, -2],
+]
+const SPLINTER_BOX = { left: -26, top: -17, right: 26, bottom: 17 }
+
+const paintSplinter =
+  (points: readonly number[], isGlaring: boolean): Paint =>
+  (context) => {
+    outline(context, points)
+    const glass = context.createLinearGradient(-14, -8, 12, 9)
+    glass.addColorStop(0, "#d6cede")
+    glass.addColorStop(0.42, "#ffffff")
+    glass.addColorStop(0.5, "#e2dbe8")
+    glass.addColorStop(1, "#a79db8")
+    context.fillStyle = isGlaring ? "#ffffff" : glass
+    context.fill()
+    context.lineJoin = "round"
+    context.strokeStyle = isGlaring ? "#5b5168" : LEAD
+    context.lineWidth = 3
+    context.stroke()
+  }
+
+const paintSliver: Paint = (context) => {
+  outline(context, [-34, 0, -8, -4, 34, 0, -8, 4])
+  context.fillStyle = "#ffffff"
+  context.fill()
+  context.lineJoin = "round"
+  context.strokeStyle = LEAD
+  context.lineWidth = 2.6
+  context.stroke()
+}
+
+/** A little bent, as if it were a part of a ring of 200. */
+const paintPane: Paint = (context) => {
+  outline(context, [-27, -7, 0, -9, 27, -7, 25, 8, 0, 6, -25, 8])
+  context.fillStyle = light(context, { top: -9, bottom: 8 })
+  context.fill()
+  context.lineJoin = "round"
+  context.strokeStyle = LEAD
+  context.lineWidth = 4
+  context.stroke()
+}
+
+const paintCrumb: Paint = (context) => {
+  outline(context, [-9, 1, -5, -8, 4, -9, 9, -1, 5, 8, -4, 8])
+  context.fillStyle = light(context, { top: -9, bottom: 8 })
+  context.fill()
+  context.lineJoin = "round"
+  context.strokeStyle = LEAD
+  context.lineWidth = 1.6
+  context.stroke()
+}
+
+const GLOW = 64
+const paintGlow: Paint = (context) => {
+  const soft = context.createRadialGradient(0, 0, 0, 0, 0, GLOW)
+  for (let i = 0; i <= 10; i += 1) {
+    const left = (1 - i / 10) ** 2
+    soft.addColorStop(i / 10, `rgba(255, 255, 255, ${left})`)
+  }
+  context.fillStyle = soft
+  context.fillRect(-GLOW, -GLOW, GLOW * 2, GLOW * 2)
+}
+
+/** Four points of light, as on the edge of a polished pane. */
+const paintGlint: Paint = (context) => {
+  const points: number[] = []
+  for (let i = 0; i < 8; i += 1) {
+    const far = i % 2 ? 3.2 : i % 4 ? 15 : 22
+    const way = (i / 8) * Math.PI * 2
+    points.push(Math.cos(way) * far, Math.sin(way) * far)
+  }
+  outline(context, points)
+  context.shadowColor = "rgba(255, 255, 255, 0.9)"
+  context.shadowBlur = 8
+  context.fillStyle = "#ffffff"
+  context.fill()
+}
+
+/** A ray of light that points right from 0, and fades as it goes. */
+const paintBeam: Paint = (context) => {
+  for (let i = 0; i < 6; i += 1) {
+    outline(context, [0, -3, 100, -16 + i * 2.6, 100, 16 - i * 2.6, 0, 3])
+    const fading = context.createLinearGradient(0, 0, 100, 0)
+    fading.addColorStop(0, "rgba(255, 255, 255, 0.17)")
+    fading.addColorStop(1, "rgba(255, 255, 255, 0)")
+    context.fillStyle = fading
+    context.fill()
+  }
+}
+
+/** The same five panes around a bright one as those of a coin on the floor. */
 const paintCoin: Paint = (context) => {
   context.beginPath()
   context.arc(0, 0, 13, 0, Math.PI * 2)
-  context.fillStyle = light(context, { top: -13, bottom: 13 })
+  context.fillStyle = "#f2ecd8"
   context.fill()
   context.strokeStyle = LEAD
-  context.lineWidth = 4.5
-  context.stroke()
   context.lineWidth = 2
   context.beginPath()
-  context.moveTo(-3, -12)
-  context.lineTo(2, 12)
+  for (let i = 0; i < 5; i += 1) {
+    const way = (i / 5) * Math.PI * 2 - Math.PI / 2
+    context.moveTo(0, 0)
+    context.lineTo(Math.cos(way) * 13, Math.sin(way) * 13)
+  }
+  context.stroke()
+  context.lineWidth = 4
+  context.beginPath()
+  context.arc(0, 0, 13, 0, Math.PI * 2)
+  context.stroke()
+  context.lineWidth = 2.4
+  context.beginPath()
+  context.arc(0, 0, 5.5, 0, Math.PI * 2)
+  context.fillStyle = "#ffffff"
+  context.fill()
   context.stroke()
 }
 
@@ -281,6 +403,21 @@ const paintSheet = (font: string): Sheet => {
     },
     petal: cut({ left: 0, top: -18, right: 68, bottom: 18 }, paintPetal),
     coin: cut({ left: -17, top: -17, right: 17, bottom: 17 }, paintCoin),
+    splinters: SPLINTERS.map((points) =>
+      cut(SPLINTER_BOX, paintSplinter(points, false)),
+    ),
+    glares: SPLINTERS.map((points) =>
+      cut(SPLINTER_BOX, paintSplinter(points, true)),
+    ),
+    sliver: cut({ left: -38, top: -7, right: 38, bottom: 7 }, paintSliver),
+    pane: cut({ left: -31, top: -13, right: 31, bottom: 12 }, paintPane),
+    crumb: cut({ left: -12, top: -12, right: 12, bottom: 12 }, paintCrumb),
+    glow: cut(
+      { left: -GLOW, top: -GLOW, right: GLOW, bottom: GLOW },
+      paintGlow,
+    ),
+    glint: cut({ left: -30, top: -26, right: 30, bottom: 26 }, paintGlint),
+    beam: cut({ left: 0, top: -18, right: 102, bottom: 18 }, paintBeam),
   }
 }
 

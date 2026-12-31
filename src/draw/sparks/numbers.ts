@@ -88,6 +88,8 @@ type Tag = {
 /** For so long after a blow the next one still adds to its number. */
 const CHAIN_STEPS = 40
 const FALL_STEPS = 17
+/** By then a word has come to rest. */
+const SETTLED_AGE = 6
 /** It is where it goes to after so many steps, and as large as it stays. */
 const FLY_STEPS = 6
 const SNAP_STEPS = 9
@@ -360,9 +362,17 @@ export const createNumbers = (font: string): Numbers => {
       show({ parts, width: width + 40 }, { from: at, to: at, size: 0.8 })
     },
     say(words, at, { color, size = 0.6, busy }) {
+      // Said again at once, the word that is still there stays for longer.
+      const same = tags.find(
+        ({ key, age, holds }) => key === words && age < holds,
+      )
+      if (same) {
+        same.age = Math.min(same.age, SETTLED_AGE)
+        return
+      }
       show(
         spell(words.toLowerCase(), color),
-        { from: at, to: at, size, snap: 0.3 },
+        { key: words, from: at, to: at, size, snap: 0.3 },
         busy,
       )
     },
