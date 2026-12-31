@@ -2,6 +2,7 @@ import { holdStill } from "./body"
 import { buildCastle } from "./castle"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
+import { createFinds, holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
@@ -53,6 +54,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
     shots: [],
+    finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -75,6 +77,7 @@ export const stepRun = (run: Run, input: Input) => {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    holdFinds(run)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
@@ -89,5 +92,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFinds(run)
   goThroughDoors(run)
 }

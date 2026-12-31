@@ -1,9 +1,13 @@
 import type { Direction } from "./body"
+import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { PropName } from "./props"
 import type { ShotLook } from "./shots"
 
-/** What happened in a step, for whoever shows it. The rules never read these. */
+/**
+ * What happened in a step, for whoever shows it. Of the rules, only the finds read
+ * these: see `finds/stepFinds.ts`.
+ */
 export type GameEvent = Readonly<
   { x: number; y: number } & (
     | {
@@ -33,5 +37,9 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** A find does something here, as far as this. */
+    | { type: "find"; find: FindName; reach: number }
+    /** Something of a find takes a little health, and doesn't stop the foe. */
+    | { type: "nip"; foe: number; damage: number }
   )
 >
