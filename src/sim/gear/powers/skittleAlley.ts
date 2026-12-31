@@ -40,7 +40,7 @@ const FIRM = 5
 const SKITTLE_SIZE = 56
 const SKITTLE_STEPS = 26
 
-/** How far the ball gets from the middle of the hero. It is painted as large. */
+/** How far it is from the middle of the ball to its rim. It rolls on the floor, and is painted as large. */
 export const BALL_REACH = 74
 const BALL_PART = 1.2
 /** Nothing hurts the hero for so long after the ball has hit somebody. */
@@ -114,13 +114,13 @@ const fly = (run: Run, flight: Flight): boolean => {
 }
 
 const ballOf = ({ hero }: Run): Box => {
-  const { x, y } = middleOf(hero)
+  const { x, y } = hero
   return {
     // It is there before the hero is, or it would be hurt by whom it hits.
     left: x - BALL_REACH + Math.min(0, hero.vx),
     right: x + BALL_REACH + Math.max(0, hero.vx),
-    top: y - BALL_REACH,
-    bottom: Math.min(hero.y, y + BALL_REACH),
+    top: y - BALL_REACH * 2,
+    bottom: y,
   }
 }
 
@@ -130,6 +130,8 @@ const roll = (run: Run) => {
   const { powers } = run.gear
   if (hero.move !== "dash") return
   if (hero.moveSteps === 0) powers.rolled = []
+  // Some dash away from where they look.
+  const way: Direction = hero.vx === 0 ? hero.facing : hero.vx < 0 ? -1 : 1
   const before = new Map(
     run.rooms[run.at].foes
       .filter(({ id }) => !powers.rolled.includes(id))
@@ -139,6 +141,7 @@ const roll = (run: Run) => {
   hitIn(run, ballOf(run), () => damage, {
     kind: "find",
     struck: powers.rolled,
+    wayTo: () => way,
   })
   const met = [...before].filter(([{ id }]) => powers.rolled.includes(id))
   if (met.length === 0) return
@@ -148,7 +151,7 @@ const roll = (run: Run) => {
     foe.health > 0 && (isFirm(foe) || foe.health === health)
   if (!met.some(stands)) return
   startMove(hero, "free")
-  hero.vx = -hero.facing * BACK_SPEED
+  hero.vx = -way * BACK_SPEED
   hero.vy = -BACK_UP
   hero.isGrounded = false
   hero.isJumping = false

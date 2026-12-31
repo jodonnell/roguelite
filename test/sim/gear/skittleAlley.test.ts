@@ -85,6 +85,17 @@ describe("the Skittle Alley", () => {
     expect(lossOf(other)).toBeGreaterThan(0)
   })
 
+  it("throws them the way that it rolls, wherever the hero looks", () => {
+    const run = inAlley(WHOLE)
+    const foe = putFoe(run, -NEXT)
+    const { x } = foe
+    Object.assign(run.hero, { facing: 1, move: "dash", moveSteps: 0, vx: -9 })
+    run.stats.ownDash = "grandmother"
+    playUntil(run, () => lossOf(foe) > 0)
+    play(run, {}, FLIGHT)
+    expect(foe.x).toBeLessThan(x)
+  })
+
   it("isn't hurt by who the ball has just hit", () => {
     const run = inAlley(WHOLE)
     run.hero.safeSteps = 0
