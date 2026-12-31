@@ -24,7 +24,7 @@ export const placeOfCandle = (name: CandleName): Place => {
   }
 }
 /** The gate itself, beside them. */
-export const GATE_PLACE: Place = { x: 1562, y: 700 }
+export const GATE_PLACE: Place = { x: 1606, y: 700 }
 
 /** The way in at the front, and one into each part of the castle behind that. */
 export type GateDoor = "go" | `go ${number}`
@@ -36,15 +36,20 @@ export const isGateDoor = (what: unknown): what is GateDoor =>
 /** The part of the castle that a door leads into. */
 export const partBehind = (door: GateDoor): number => gateDoors.indexOf(door)
 
-/** Those further in are over the front door, the farthest at the top. */
-const DOOR_APART = 150
+/** Those further in are beside the front door, by turns, and the farthest at the top. */
+const DOOR_ASIDE = 240
+const DOOR_FEET = 934
+const DOORS_APART = 296
+/** Where a door into a part behind the first one stands, by the middle of its sill. */
 export const placeOfDoor = (part: number): Place => ({
-  x: GATE_PLACE.x,
-  y: GATE_PLACE.y - part * DOOR_APART,
+  x: GATE_PLACE.x + (part % 2 === 1 ? -1 : 1) * DOOR_ASIDE,
+  y: DOOR_FEET - Math.floor((part - 1) / 2) * DOORS_APART,
 })
 
 export const gatePlaces = new Map<CandleName | GateDoor, Place>([
-  ...gateDoors.map((door, part) => [door, placeOfDoor(part)] as const),
+  ...gateDoors.map(
+    (door, part) => [door, part > 0 ? placeOfDoor(part) : GATE_PLACE] as const,
+  ),
   ...candleNames.map((name) => [name, placeOfCandle(name)] as const),
 ])
 

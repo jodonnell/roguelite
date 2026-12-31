@@ -1,8 +1,10 @@
 import { bricks, fan, shards, strips } from "@/src/draw/glass/cuts"
 import { arch, box, ellipse } from "@/src/draw/glass/shapes"
-import { GATE_PLACE, placeOfCandle } from "@/src/session/places"
+import { looksOf } from "@/src/draw/parts"
+import { parts } from "@/src/sim/parts"
+import { GATE_PLACE, placeOfCandle, placeOfDoor } from "@/src/session/places"
 import { candleNames } from "@/src/sim/candles"
-import type { Plate } from "./plate"
+import type { On, Plate } from "./plate"
 import { cutFrame, cutWall, PANEL_GLASS, within } from "./wall"
 
 /** The window with the steps that the candles stand on. */
@@ -10,7 +12,34 @@ const WINDOW = { x: 684, y: 992, w: 1156, h: 860 }
 /** Below the candles, where it says what the chosen one does. */
 export const GATE_WORDS = { x: WINDOW.x, top: 760, bottom: WINDOW.y }
 const MOON = { x: 684, y: 216 }
-const DOOR = { x: GATE_PLACE.x, y: 936, w: 400, h: 560 }
+const DOOR = { x: GATE_PLACE.x, y: 936, w: 276, h: 470 }
+/** The doors into the parts further in. */
+const SIDE_DOOR = { w: 100, h: 196 }
+
+/** One that leads straight into a part, in the light that is there. */
+const cutSideDoor = (on: On, part: number) => {
+  const { x, y } = placeOfDoor(part)
+  const { w, h } = SIDE_DOOR
+  const { light } = looksOf(part)
+  const outline = arch(x, y, w, h)
+  cutFrame(on, "gate", arch(x, y + 14, w + 30, h + 30), 38)
+  const inside = within(on, outline)
+  const sun = { x: x + 14, y: y - 118 }
+  inside(`door ${part}`)(outline, {
+    colors: light,
+    light: 0.9,
+    unlit: 0.2,
+    cut: fan(sun.x, sun.y, 11, [1, 66]),
+    shines: true,
+  })
+  // The stairs up to it, one more for each part
+  for (let step = 0; step <= part; step += 1) {
+    inside(`door ${part}`)(
+      box(x - w / 2 + step * 20, y - (step + 1) * 17, w - step * 20, 17),
+      { colors: looksOf(part).glass, light: 0.66, unlit: 0.34, lead: 4 },
+    )
+  }
+}
 
 /** The night before a castle, with two steps for the candles. */
 export const gatePlate: Plate = {
@@ -93,15 +122,15 @@ export const gatePlate: Plate = {
     cutFrame(
       on,
       "gate",
-      arch(DOOR.x, DOOR.y + 24, DOOR.w + 84, DOOR.h + 66),
-      72,
+      arch(DOOR.x, DOOR.y + 24, DOOR.w + 66, DOOR.h + 58),
+      62,
     )
     const within2 = within(on, door)
     within2("door")(door, {
       colors: ["#ffb648", "#ffa53a", "#ffc868", "#f59a3a"],
       light: 0.95,
       unlit: 0.24,
-      cut: fan(DOOR.x, DOOR.y - 180, 13, [1, 150, 270]),
+      cut: fan(DOOR.x, DOOR.y - 180, 13, [1, 130, 230]),
       shines: true,
     })
     within2("door")(ellipse(DOOR.x, DOOR.y - 180, 96, 118, 30), {
@@ -118,12 +147,13 @@ export const gatePlate: Plate = {
       cut: bricks(66, 60, 2),
     })
     // The points of what can come down there
-    for (let i = 0; i < 7; i += 1) {
-      const bar = DOOR.x + (i - 3) * 56
+    for (let i = 0; i < 5; i += 1) {
+      const bar = DOOR.x + (i - 2) * 54
       within2("gate")(
-        [bar - 9, 360, bar + 9, 360, bar + 9, 500, bar, 526, bar - 9, 500],
+        [bar - 9, 440, bar + 9, 440, bar + 9, 566, bar, 592, bar - 9, 566],
         { colors: ["#4a4a7e", "#5a5a92"], light: 0.6, unlit: 0.5, lead: 5 },
       )
     }
+    for (const part of parts.keys()) if (part > 0) cutSideDoor(on, part)
   },
 }

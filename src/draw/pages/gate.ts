@@ -1,4 +1,4 @@
-import { Container, Rectangle } from "pixi.js"
+import { Container, Graphics, Rectangle } from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import {
   GATE_PLACE,
@@ -12,10 +12,12 @@ import {
 import { type CandleName, candleNames, candleOf } from "@/src/sim/candles"
 import { harmBy } from "@/src/sim/candles/candles"
 import { mostLit, openCandles } from "@/src/sim/gate"
-import type { Legacy } from "@/src/sim/legacy"
+import { type Legacy, openParts } from "@/src/sim/legacy"
 import { parts } from "@/src/sim/parts"
 import { createPerson, preloadFolk } from "@/src/draw/candles/person"
 import type { Light } from "@/src/draw/glass/filter"
+import { arch } from "@/src/draw/glass/shapes"
+import { INK } from "@/src/draw/look"
 import { createShards } from "@/src/draw/glass/shards"
 import { createHints } from "./keys"
 import type { Hands, Page } from "./page"
@@ -59,6 +61,18 @@ export const createGatePage = (hands: Hands): Page => {
   const harm = say("", GATE_PLACE.x, 220, { size: 30, color: ROSE })
   const stand = new Container(DOOR)
   const shards = createShards()
+  const labels = parts.flatMap(({ name: called }, part) => {
+    if (part === 0) return []
+    const { x: at, y } = placeOfDoor(part)
+    const label = say(called, at, y + 32, { size: 21 })
+    return [{ part, label: fitTo(label, 150) }]
+  })
+  const ring = new Graphics()
+  ring
+    .poly([...arch(0, 14, 134, 230)])
+    .stroke({ color: INK, width: 13, join: "round" })
+    .poly([...arch(0, 14, 134, 230)])
+    .stroke({ color: "#fffbe8", width: 6, join: "round" })
   const goHint = createHints(DOOR.x, 980, 30)
   const hints = createHints(GATE_WORDS.x, 1050, 26)
   const content = new Container({
@@ -72,6 +86,8 @@ export const createGatePage = (hands: Hands): Page => {
       riches,
       harm,
       stand,
+      ring,
+      ...labels.map(({ label }) => label),
       goHint.view,
       shards.view,
       hints.view,
@@ -102,8 +118,10 @@ export const createGatePage = (hands: Hands): Page => {
       cursor: "pointer",
     })
     target.hitArea = isGo
-      ? new Rectangle(-230, -560, 460, 640)
-      : new Rectangle(-94, -214, 188, 226)
+      ? new Rectangle(-170, -510, 340, 580)
+      : isGateDoor(choice)
+        ? new Rectangle(-66, -226, 132, 262)
+        : new Rectangle(-94, -214, 188, 226)
     target.on("pointerover", () => hands.choose(choice))
     target.on("pointertap", () => {
       hands.choose(choice)
@@ -124,7 +142,12 @@ export const createGatePage = (hands: Hands): Page => {
     const harder = Math.round((harmBy(lit.length) - 1) * 100)
     harm.text = harder > 0 ? `and it hits ${harder}% harder` : ""
     const isFull = lit.length >= most
-    if (chosen === "go") {
+    if (chosen === "go" && most === 0) {
+      name.text = parts[0].name
+      rule.text =
+        "In by the front door, and through all of the castle. What you find on the way makes you stronger for what is behind."
+      state.text = ""
+    } else if (chosen === "go") {
       name.text = lit.length > 0 ? "It knows you are coming" : "All as it was"
       rule.text =
         lit.length > 0
@@ -138,7 +161,7 @@ export const createGatePage = (hands: Hands): Page => {
     } else if (isGateDoor(chosen)) {
       name.text = parts[partBehind(chosen)].name
       rule.text =
-        "Straight in there. Its foes are bold at once, and the gold and finds of all that comes before stay behind."
+        "Straight in there. Its foes are bold and carry more gold, but all that could be found on the way there is missed."
       state.text = lit.length > 0 ? "No candle burns on this way." : ""
       state.style.fill = SEA
     } else {
@@ -189,9 +212,9 @@ export const createGatePage = (hands: Hands): Page => {
         child.destroy({ children: true })
       }
       portrait = createPortrait(screen.heir.hero, {
-        width: 330,
-        height: 280,
-        scale: 1.6,
+        width: 250,
+        height: 240,
+        scale: 1.35,
       })
       stand.addChild(portrait.view)
     },
@@ -244,11 +267,42 @@ export const createGatePage = (hands: Hands): Page => {
       for (let step = 0; step < steps; step += 1) shards.step(OPEN)
       shards.draw(0)
       const isGoing = isGateDoor(chosen)
-      glow?.turn("door", isGoing ? 1 : 0.3, {
+      const behind = isGoing ? partBehind(chosen) : 0
+      glow?.turn("door", chosen === "go" ? 1 : 0.3, {
         from: { x: DOOR.x, y: DOOR.y },
         speed: 1300,
-        flash: isGoing ? 0.3 : 0,
+        flash: chosen === "go" ? 0.3 : 0,
       })
+      const ways = openParts(legacy)
+      for (const { part, label } of labels) {
+        const isOpen = ways.includes(part)
+        label.visible = isOpen
+        label.style.fill = part === behind ? "#fffbe8" : CREAM
+        const from = placeOfDoor(part)
+        glow?.turn(`door ${part}`, part === behind ? 1 : isOpen ? 0.6 : 0, {
+          from: { x: from.x, y: from.y - 90 },
+          speed: 700,
+          flash: part === behind ? 0.4 : 0,
+        })
+      }
+      ring.visible = behind > 0
+      if (ring.visible) {
+        const to = placeOfDoor(behind)
+        ring.position.set(to.x, to.y)
+      }
+      title.text =
+        open.length > 0
+          ? "Light a candle at the gate?"
+          : "How far in shall it begin?"
+      // Whoever sets out stands before the door that it takes.
+      const stands = behind > 0 ? placeOfDoor(behind) : DOOR
+      stand.x += (stands.x - stand.x) * Math.min(1, seconds * 9)
+      stand.y +=
+        (stands.y - (behind > 0 ? 6 : 0) - stand.y) * Math.min(1, seconds * 9)
+      const size = behind > 0 ? 0.6 : 1
+      stand.scale.set(
+        stand.scale.x + (size - stand.scale.x) * Math.min(1, seconds * 9),
+      )
       portrait?.fit()
       const [first] = heir.name.split(" ")
       goHint.draw(
@@ -270,7 +324,7 @@ export const createGatePage = (hands: Hands): Page => {
       tell(legacy, chosen)
       content.alpha = shown
       const at = isGoing
-        ? { x: DOOR.x, y: DOOR.y - 180 }
+        ? { x: stand.x, y: stand.y - 150 }
         : { x: placeOfCandle(chosen).x, y: placeOfCandle(chosen).y - 110 }
       const lights: Light[] = [
         { ...at, reach: 260, color: [1, 0.86, 0.6], strength: 0.75 },
