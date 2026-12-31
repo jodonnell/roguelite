@@ -54,6 +54,9 @@ const TRAILS = [
   { top: 112, bottom: 78 },
   { top: 40, bottom: 12 },
 ] as const
+/** Each dash of it is so many steps long, and they take turns. */
+const DASH_STEPS = 9
+const DASH_SHIFT = 4
 /** A hoof comes down each time it has got so far. */
 const HOOF_EVERY = 72
 
@@ -78,10 +81,10 @@ const drawWave = (
         return [
           reach * WAVE.tip - part * (reach - WAVE.back),
           -WAVE.middle +
-            side * (3 + part ** 0.75 * WAVE.up * open * thick + flutter * open),
+            side * (6 + part ** 0.75 * WAVE.up * open * thick + flutter * open),
         ]
       }
-      const inner = 1 - 0.42 * open
+      const inner = 1 - 0.58 * open
       const pane = [at(from, inner), at(from, 1), at(to, 1), at(to, inner)]
       drawing
         .poly(pane.flat())
@@ -188,8 +191,10 @@ export const warhorse: KnackLook = {
       open += (aim - open) * (aim > open ? 0.3 : 0.5)
       if (open < 0.03) open = 0
       const look = isTilting ? TILTING : isFast ? GALLOPING : null
-      for (const { place, streaks } of trails) {
-        if (look && look !== trail) streaks.begin(look)
+      for (const [i, { place, streaks }] of trails.entries()) {
+        // In dashes: one that goes on and on looks like a rail.
+        const isNext = (time + i * DASH_SHIFT) % DASH_STEPS === 0
+        if (look && (look !== trail || isNext)) streaks.begin(look)
         if (!look) continue
         streaks.add({
           outer: { x: hero.x, y: hero.y - place.top },
