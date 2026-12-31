@@ -17,7 +17,7 @@ export const BOOK_LONG = 6 * CELL
 const BOOK_APART = 2 * CELL
 /** The first wobbles for so long, which gives time to get away. */
 const WOBBLE_STEPS = 26
-const NEXT_STEPS = 9
+const NEXT_STEPS = 4
 const TIP_STEPS = 22
 const FOE_DAMAGE = 30
 const HERO_DAMAGE = 10
