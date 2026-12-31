@@ -1,16 +1,17 @@
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { brass } from "./brass"
 import type { Trinket } from "./trinket"
 
 /** All that can be stolen. */
-const trinkets = {
-  bell: { name: "Clapper" },
-  brass: { name: "Brass Brow" },
-  flame: { name: "Flame" },
-  ink: { name: "Ink" },
-  moon: { name: "Moon" },
-  ribbon: { name: "Ribbon" },
-  stamp: { name: "Stamp" },
+export const trinkets = {
+  bell: brass,
+  brass,
+  flame: brass,
+  ink: brass,
+  moon: brass,
+  ribbon: brass,
+  stamp: brass,
 } satisfies Record<string, Trinket>
 
 export type TrinketName = keyof typeof trinkets

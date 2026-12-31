@@ -1,0 +1,68 @@
+import { boxOf, createBody, holdStill, overlaps } from "@/src/sim/body"
+import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { type TrinketName, trinkets } from "./index"
+import type { Things, Thrown } from "./trinket"
+
+/** It sets out this far from the middle of the hero, on its way. */
+const HAND = 44
+
+export const throwTrinket = (
+  run: Run,
+  things: Things,
+  trinket: TrinketName,
+  throws: number,
+  aim: Readonly<{ x: number; y: number }>,
+) => {
+  const { hero } = run
+  const { speed, size } = trinkets[trinket]
+  const x = hero.x + aim.x * HAND
+  const y = hero.y - hero.height / 2 + size / 2 + aim.y * HAND
+  things.thrown.push({
+    ...createBody(x, y, size, size),
+    vx: aim.x * speed,
+    vy: aim.y * speed,
+    trinket,
+    throws,
+    age: 0,
+    bounces: 0,
+    struck: null,
+  })
+}
+
+const isInWall = (run: Run, { x, y, height }: Thrown) => {
+  const { grid } = run.rooms[run.at]
+  const row = Math.floor((y - height / 2) / CELL)
+  return cellAt(grid, Math.floor(x / CELL), row) === "solid"
+}
+
+/** Doors are open to it, and it doesn't come back through them. */
+const isGone = ({ x, y }: Thrown) =>
+  x < 0 || x > ROOM_COLUMNS * CELL || y < 0 || y > (ROOM_ROWS + 1) * CELL
+
+/** Tells whether it is still on its way. */
+const fly = (run: Run, things: Things, one: Thrown): boolean => {
+  const { gravity, damage, lasts, meets } = trinkets[one.trinket]
+  holdStill(one)
+  one.age += 1
+  one.vy += gravity
+  one.x += one.vx
+  one.y += one.vy
+  if (isGone(one)) return false
+  const foe = run.rooms[run.at].foes.find(
+    ({ id, safeSteps, ...body }) =>
+      id !== one.struck && safeSteps === 0 && overlaps(boxOf(body), boxOf(one)),
+  )
+  if (foe) {
+    one.struck = foe.id
+    hurtFoe(run, foe, damage, one.vx < 0 ? -1 : 1, "knack")
+    return meets(run, things, one, { foe })
+  }
+  if (isInWall(run, one)) return meets(run, things, one, "wall")
+  return one.age < lasts || meets(run, things, one, "nothing")
+}
+
+export const stepThrown = (run: Run, things: Things) => {
+  things.thrown = things.thrown.filter((one) => fly(run, things, one))
+}

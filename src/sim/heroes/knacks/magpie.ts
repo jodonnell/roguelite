@@ -6,6 +6,8 @@ import { scatterGold } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { type TrinketName, trinketOf } from "@/src/sim/trinkets"
+import { stepThrown, throwTrinket } from "@/src/sim/trinkets/fly"
+import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
 import type { Knack } from "./knack"
 
 /** Something in its collar, and how often it was thrown and caught again. */
@@ -19,13 +21,15 @@ type Act =
 /** A foe without its trick, and how long until there is another to take. */
 type Robbed = { steps: number; until: number }
 
-export type MagpieKnack = {
+export type MagpieKnack = Things & {
   of: "magpie"
   /** The last one is thrown first. */
   collar: Held[]
   act: Act | null
   /** Foes that it has robbed in this room, by number. */
   robbed: Record<number, Robbed>
+  /** Its last throw: how many steps ago, and which way it went. */
+  lastThrow: { steps: number; x: number; y: number }
 }
 
 const COLLAR_SIZE = 3
@@ -44,6 +48,11 @@ const SAFE_AFTER = 12
 const THEFT_FREEZE = 6
 const HOP_OFF_SPEED = 15
 const GRAB_STEPS = 13
+
+/** What it throws down lifts it, and what it throws ahead holds it up. */
+const LIFT_SPEED = 12
+const HOVER_SPEED = 2
+const MOST_THROWS = 4
 
 const ROBBED_STEPS = 360
 /** A boss is soon itself again, and has nothing new for a while. */
@@ -131,11 +140,8 @@ const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   hero.airJumps = stats.airJumps
   hero.dashes = stats.dashes
   run.freeze = Math.max(run.freeze, THEFT_FREEZE)
-  tell(run, "stole", 0.25, x, y)
+  tellOf(run, "stole", 0.25, { x, y })
 }
-
-const tell = (run: Run, what: string, force: number, x: number, y: number) =>
-  run.events.push({ type: "knack", hero: "magpie", what, force, x, y })
 
 const isRobbing = ({ steps }: { steps: number }) => steps > FLIT_WINDUP
 
@@ -221,6 +227,36 @@ const forgive = (state: MagpieKnack) => {
   }
 }
 
+/** Throws the last thing that it took. It doesn't stop for that. */
+const toss = (state: MagpieKnack, run: Run) => {
+  const { hero } = run
+  const held = state.collar.pop()
+  if (!held) return
+  const aim = aimOfHero(hero)
+  throwTrinket(run, state, held.trinket, held.thrown + 1, aim)
+  state.lastThrow = { steps: 0, ...aim }
+  if (aim.x !== 0) hero.facing = aim.x > 0 ? 1 : -1
+  if (!hero.isGrounded && hero.cling === 0) {
+    hero.vy = Math.min(hero.vy, aim.y > 0 ? -LIFT_SPEED : -HOVER_SPEED)
+    hero.isJumping = false
+  }
+  tellOf(run, "threw", 0.05, middleOf(hero))
+}
+
+/** Takes back what comes to it after a bounce, if it is still good. */
+const catchThrown = (state: MagpieKnack, run: Run) => {
+  const box = boxOf(run.hero)
+  for (const one of state.thrown) {
+    if (one.bounces === 0 || !overlaps(box, boxOf(one))) continue
+    state.thrown = state.thrown.filter((other) => other !== one)
+    const isGood = one.throws < MOST_THROWS && state.collar.length < COLLAR_SIZE
+    if (isGood) {
+      state.collar.push({ trinket: one.trinket, thrown: one.throws })
+    }
+    tellOf(run, isGood ? "caught" : "broke", 0.1, one)
+  }
+}
+
 const isWithoutTrick = ({ robbed }: MagpieKnack, { id }: Foe) =>
   (robbed[id]?.steps ?? 0) > 0
 
@@ -229,11 +265,19 @@ const isWithoutTrick = ({ robbed }: MagpieKnack, { id }: Foe) =>
  * do its trick for a while.
  */
 export const magpie: Knack<MagpieKnack> = {
-  create: () => ({ of: "magpie", collar: [], act: null, robbed: {} }),
+  create: () => ({
+    of: "magpie",
+    collar: [],
+    act: null,
+    robbed: {},
+    thrown: [],
+    lastThrow: { steps: 1000, x: 1, y: 0 },
+  }),
   step(state, run) {
     const { hero } = run
     if (hero.move !== "knack") state.act = null
     forgive(state)
+    state.lastThrow.steps += 1
     if (hero.spellWait === 0 || hero.move === "hurt") return
     if (hero.move === "knack") return
     hero.spellWait = 0
@@ -249,7 +293,8 @@ export const magpie: Knack<MagpieKnack> = {
         wayX: way,
         wayY: 0,
       })
-    } else begin(state, hero, { what: "grab", steps: 0 })
+    } else if (state.collar.length > 0) toss(state, run)
+    else begin(state, hero, { what: "grab", steps: 0 })
   },
   move(state, run) {
     const { hero } = run
@@ -266,7 +311,7 @@ export const magpie: Knack<MagpieKnack> = {
     hero.vx *= 0.86
     if (act.steps === 1) {
       const y = hero.y - hero.height / 2
-      tell(run, "grab", 0, hero.x + hero.facing * 60, y)
+      tellOf(run, "grab", 0, { x: hero.x + hero.facing * 60, y })
     }
     if (act.steps >= GRAB_STEPS) end(state, hero)
   },
@@ -275,6 +320,8 @@ export const magpie: Knack<MagpieKnack> = {
       if (!isWithoutTrick(state, foe)) continue
       if (foe.mood === "windup") setMood(foe, "idle")
     }
+    stepThrown(run, state)
+    if (run.hero.move !== "hurt") catchThrown(state, run)
   },
   strike(state, _, blow) {
     if (isWithoutTrick(state, blow.foe)) blow.isMighty = true
@@ -284,9 +331,10 @@ export const magpie: Knack<MagpieKnack> = {
     if (state.collar.length === 0) return
     state.collar = []
     const { x, y, height } = run.hero
-    tell(run, "lost", 0.3, x, y - height / 2)
+    tellOf(run, "lost", 0.3, { x, y: y - height / 2 })
   },
   enteredRoom(state) {
     state.robbed = {}
+    state.thrown = []
   },
 }
