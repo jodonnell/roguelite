@@ -58,7 +58,7 @@ const SECOND = [2, 4] as const
 /** From here on there are three waves, and a champion comes with the last. */
 const FAR = 0.5
 /** So many come in a wave, where they are kind and where they are bold. */
-const WAVE = [2, 4] as const
+const WAVE = [3, 4] as const
 /** The hero is this far away from all doors when the gates come down. */
 const CLEAR = CELL
 const PEACE_STEPS = 40
@@ -170,7 +170,6 @@ export const sendMore = (
   plans: readonly Plan[],
   almanac: Almanac,
 ) => {
-  if (!almanac.has("custom", "siege")) return
   // Where there is a champion, it is the end of the fight.
   const halls = built.flatMap((room, i) =>
     rooms[places[i].template].kind === "hall" && !hasLord(room) && isFit(room)
@@ -178,7 +177,8 @@ export const sendMore = (
       : [],
   )
   const far = halls.filter((i) => places[i].away >= LEAST_AWAY)
-  const besieged = draw(keeper, 100) < TWO_ODDS ? 2 : 1
+  const isTwice = draw(keeper, 100) < TWO_ODDS
+  const besieged = !almanac.has("custom", "siege") ? 0 : isTwice ? 2 : 1
   for (let n = 0; n < besieged; n += 1) {
     const free = far.filter((i) => !built[i].siege)
     if (free.length === 0) break

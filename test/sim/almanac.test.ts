@@ -102,7 +102,7 @@ describe.each(later)("a castle that %i heirs have been to", (gone) => {
       }
       const kinds = templatesIn(run).map((room) => rooms[room].kind)
       expect(kinds.includes("trap")).toBe(has("custom", "traps"))
-      const hasSiege = built.some(({ siege }) => siege)
+      const hasSiege = built.some(({ siege }) => siege?.gates.length)
       expect(hasSiege && !has("custom", "siege")).toBe(false)
       const hasLord = built.some((room) => room.foes.some((foe) => foe.reign))
       expect(hasLord && !has("custom", "champions")).toBe(false)
