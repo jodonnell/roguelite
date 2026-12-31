@@ -8,6 +8,7 @@ import {
   type Conjured,
   foeById,
   foesHere,
+  heldNamed,
   isMet,
   type Spell,
   tell,
@@ -32,7 +33,7 @@ const partLeft = (age: number) =>
   Math.max(0, Math.min(1, (LASTS - age) / (LASTS - WHOLE_STEPS)))
 
 /** With every cast the mirror cracks, and shows only half as much the next time. */
-const cracksOf = ({ spell }: Run) => spell?.cracks ?? 0
+const cracksOf = (run: Run) => heldNamed(run, "takeItBack")?.cracks ?? 0
 
 const splintersOf = ({ conjured }: Run) =>
   conjured.find(({ look }) => look === "splinters")
@@ -76,6 +77,7 @@ export const takeItBack: Spell = {
   when: "right after a hurt",
   cost: 340,
   isReflex: true,
+  isDue: (run) => !!splintersOf(run),
   watch(run) {
     const hurt = run.events.find(({ type }) => type === "heroHurt")
     if (hurt?.type !== "heroHurt" || hurt.damage === 0) return
@@ -96,7 +98,8 @@ export const takeItBack: Spell = {
     const splinters = splintersOf(run)
     if (!splinters) return false
     const taken = splinters.reach * partLeft(splinters.age)
-    if (run.spell) run.spell.cracks = cracksOf(run) + 1
+    const held = heldNamed(run, "takeItBack")
+    if (held) held.cracks = cracksOf(run) + 1
     become(splinters, "mending")
     mend(run, splinters, taken * AT_ONCE)
     const { spell, x, y, width, height } = splinters

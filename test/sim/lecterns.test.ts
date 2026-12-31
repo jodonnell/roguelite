@@ -90,15 +90,26 @@ describe("a hero before one", () => {
     expect(deedsOf(play(run, { conjure: true }, 1))).toContain("cast")
   })
 
-  it("leaves the one that it had, with what it has fought for it", () => {
+  it("puts the one that it had into the pocket", () => {
     const run = before()
     run.spell = { name: "paperDart", effort: 3 }
+    play(run, { up: true }, 1)
+    expect(run.spell?.name).toBe("encore")
+    expect(run.pocket).toEqual({ name: "paperDart", effort: 3 })
+    expect(run.rooms[run.at].lecterns[0].held).toBeNull()
+  })
+
+  it("leaves the one in its hand if it has two, with what it has fought for it", () => {
+    const run = before()
+    run.spell = { name: "paperDart", effort: 3 }
+    run.pocket = { name: "stillLife", effort: 5 }
     play(run, { up: true }, 1)
     const [{ held }] = run.rooms[run.at].lecterns
     expect(held).toEqual({ name: "paperDart", effort: 3 })
     play(run, {}, 1)
     play(run, { up: true }, 1)
     expect(run.spell).toEqual({ name: "paperDart", effort: 3 })
+    expect(run.pocket).toEqual({ name: "stillLife", effort: 5 })
   })
 
   it("leaves it empty, if it had none, and gets nothing from that", () => {

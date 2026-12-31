@@ -62,6 +62,8 @@ export type Spell = Readonly<{
   cost: number
   /** It can be cast while the hero still reels from a hurt, or uses its knack. */
   isReflex?: boolean
+  /** Whether it has something to do that can't wait for another spell. */
+  isDue?: (run: Run) => boolean
   /** Casts it. Tells whether there was any use in it: otherwise it costs nothing. */
   cast: (run: Run) => boolean
   /** One step of what it has conjured. Tells whether that is still there. */
@@ -77,6 +79,10 @@ export type HeldSpell = {
   /** How often it was cast in this room, if that wears it out. */
   cracks?: number
 }
+
+/** One of the hero's spells, if it has that. */
+export const heldNamed = ({ spell, pocket }: Run, name: SpellName) =>
+  [spell, pocket].find((held) => held?.name === name)
 
 /*
  * What spells have in common.
