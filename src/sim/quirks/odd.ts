@@ -28,6 +28,8 @@ export type Odd = {
   /** The rooms whose walls have no more loose change in them. */
   emptied?: number[]
   flowers?: Flower[]
+  /** The great-aunt has helped it up, and won't do it again. */
+  hasHelped?: boolean
 }
 
 export const createOdd = (): Odd => ({
