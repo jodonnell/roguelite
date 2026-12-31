@@ -10,9 +10,13 @@ type Strength = Readonly<{ health: number; might: number; harm: number }>
 
 export const BORN: Strength = { health: 0.5, might: 0.67, harm: 4 / 3 }
 
+/** Not even the slightest begins with less: two ordinary hits don't fell it. */
+const LEAST_HEALTH = 45
+
 /** Takes a hero to where its family begins. */
 export const beginWeak = (stats: Stats, { health, might, harm }: Strength) => {
-  stats.health = Math.round(stats.health * health)
+  const least = Math.min(stats.health, LEAST_HEALTH)
+  stats.health = Math.max(least, Math.round(stats.health * health))
   stats.might *= might
   stats.harm *= harm
 }
