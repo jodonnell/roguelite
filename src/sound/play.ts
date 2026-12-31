@@ -69,6 +69,27 @@ const OFTEN: Partial<Record<Cue["type"], number>> = {
   scrap: 0.5,
 }
 const LOUD_VARIES = 0.18
+/**
+ * These come again and again too, and are no part of any tune: so they are a little
+ * higher or lower each time. By this much nobody takes them for something else.
+ */
+const VARIED: ReadonlySet<Cue["type"]> = new Set([
+  "antic",
+  "burst",
+  "clang",
+  "foeHit",
+  "foeRest",
+  "foeStrike",
+  "furniture",
+  "folk",
+  "heroHurt",
+  "knack",
+  "scrap",
+  "slam",
+  "spell",
+  "upgrade",
+])
+const PITCH_VARIES = 0.02
 
 /** How each thing sounds. What is missing here, such as a new event, is silent. */
 const SOUNDS: {
@@ -622,5 +643,9 @@ export const playCue = (synth: Synth, cue: Cue) => {
   const play = { ...SOUNDS, ...MOMENTS }[cue.type] as
     ((synth: Synth, cue: Cue) => void) | undefined
   const often = OFTEN[cue.type]
-  play?.(often ? softer(synth, vary(often, LOUD_VARIES)) : synth, cue)
+  const tune = VARIED.has(cue.type) ? vary(1, PITCH_VARIES) : 1
+  play?.(
+    { ...(often ? softer(synth, vary(often, LOUD_VARIES)) : synth), tune },
+    cue,
+  )
 }
