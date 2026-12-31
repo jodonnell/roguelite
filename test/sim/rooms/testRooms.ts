@@ -1,5 +1,5 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
-import { doorPassed, enterRoom } from "@/src/sim/doors"
+import { enterRoom } from "@/src/sim/doors"
 import { createRoom } from "@/src/sim/room"
 import { newRun } from "../play"
 import { describe, expect, it } from "vitest"
@@ -15,9 +15,8 @@ import {
   SCREEN_ROWS,
   SCREEN_WIDTH,
 } from "@/src/sim/grid"
-import { COYOTE_STEPS, createHero, type Hero, stepHero } from "@/src/sim/hero"
+import { COYOTE_STEPS, type Hero } from "@/src/sim/hero"
 import { heroes } from "@/src/sim/heroes"
-import { type Input, NO_INPUT } from "@/src/sim/input"
 import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
@@ -34,8 +33,8 @@ import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import { stepFurniture, strikeFurniture } from "@/src/sim/stepFurniture"
 import { offerWeapon } from "@/src/sim/stands"
 import type { Ledge } from "@/src/sim/furniture/piece"
-import type { Stats } from "@/src/sim/stats"
 import { ledgesOf, posesOf, rideTo } from "./poses"
+import { type Spot, standAt, triesFrom, type Trip } from "./tries"
 
 /** A room with all of its doors open. */
 const openPlan = (picture: Picture): Plan => {
@@ -49,19 +48,6 @@ const nameOf = ({ doors }: Plan, door: number) => {
   return `${side} of screen ${screen.column}, ${screen.row}`
 }
 
-/** The slowest hero has to get everywhere too. All jump equally high. */
-const SLOW: Stats = {
-  ...heroes.bellguard.stats,
-  speed: Math.min(...Object.values(heroes).map(({ stats }) => stats.speed)),
-}
-
-type Spot = Readonly<{ x: number; y: number }>
-/** Where one try leads to, and whether it touches spikes on its way. */
-type Trip = Readonly<{
-  door: number | null
-  stop: Spot | null
-  isPricked: boolean
-}>
 /** What a search went through: where it stood, and what led where. */
 type Found = Readonly<{
   reached: ReadonlySet<number>
@@ -69,29 +55,6 @@ type Found = Readonly<{
   /** The spots from which no door is reached. */
   lost: readonly Spot[]
 }>
-
-/** What a hero may try from where it stands: one jump or run, turning once. */
-const TRIES = ([1, -1, 0] as const)
-  .flatMap((way) =>
-    ([way, 0, -way] as const).flatMap((after) =>
-      [4, 14, 26].flatMap((turnAt) =>
-        [
-          { jump: true, down: false },
-          { jump: false, down: false },
-          { jump: true, down: true },
-        ].map((keys) => ({ way, after, turnAt, keys })),
-      ),
-    ),
-  )
-  .filter(
-    // Without a turn, a jump is the same whenever it would turn.
-    ({ way, after, turnAt, keys }) =>
-      way !== after || (keys.jump ? turnAt === 4 : way !== 0),
-  )
-type Try = (typeof TRIES)[number]
-
-/** A fall through a room of three screens takes about half of this. */
-const LONGEST_TRY = 300
 
 const touchesSpikes = (hero: Hero, plan: Plan) =>
   [-1, 0, 1].some(
@@ -150,35 +113,6 @@ const holdOn = (ledges: readonly Ledge[], hero: Hero) => {
   }
 }
 
-const attempt = (
-  ledges: readonly Ledge[],
-  plan: Plan,
-  from: Spot,
-  { way, after, turnAt, keys }: Try,
-): Trip => {
-  const hero = createHero(from.x, from.y, SLOW)
-  hero.isGrounded = true
-  let isPricked = false
-  for (let step = 0; step < LONGEST_TRY; step += 1) {
-    const now = step < turnAt ? way : after
-    const input: Input = {
-      ...NO_INPUT,
-      left: now < 0,
-      right: now > 0,
-      jump: keys.jump,
-      down: keys.down && step < turnAt,
-    }
-    stepHero(hero, SLOW, input, plan.grid, [])
-    holdOn(ledges, hero)
-    const door = doorPassed(plan.doors, hero)
-    if (door >= 0) return { door, stop: null, isPricked }
-    isPricked ||= touchesSpikes(hero, plan)
-    if (step > turnAt && hero.isGrounded) break
-  }
-  const { x, y } = hero
-  return { door: null, stop: hero.isGrounded ? { x, y } : null, isPricked }
-}
-
 // On a slope each place has a height of its own.
 const keyOf = ({ x, y }: Spot) =>
   `${Math.round(x / 30)},${y % CELL === 0 ? y : Math.round(y / CELL) + 0.5}`
@@ -201,13 +135,17 @@ const createSearch = (
     const key = JSON.stringify([plan.grid, ledges])
     const known = tried.get(key) ?? new Map<string, readonly Trip[]>()
     tried.set(key, known)
-    return { ledges, known }
+    const ground = {
+      plan,
+      hold: (hero: Hero) => holdOn(ledges, hero),
+      touchesSpikes: (hero: Hero) => touchesSpikes(hero, plan),
+    }
+    return { ground, known }
   })
-  const triesFrom = (spot: Spot) =>
-    grounds.flatMap(({ ledges, known }) => {
+  const tripsFrom = (spot: Spot) =>
+    grounds.flatMap(({ ground, known }) => {
       const key = keyOf(spot)
-      const trips =
-        known.get(key) ?? TRIES.map((what) => attempt(ledges, plan, spot, what))
+      const trips = known.get(key) ?? triesFrom(ground, spot)
       known.set(key, trips)
       return trips.filter(({ isPricked }) => !(avoidsSpikes && isPricked))
     })
@@ -224,7 +162,7 @@ const createSearch = (
     for (let spot = open.pop(); spot; spot = open.pop()) {
       spots.push(spot)
       const key = keyOf(spot)
-      const trips = triesFrom(spot)
+      const trips = tripsFrom(spot)
       for (const { door } of trips) {
         if (door === null) continue
         reached.add(door)
@@ -261,18 +199,6 @@ const withoutLeaves = (plan: Plan): Plan => {
     cells.map((cell) => (cell === "leaf" ? "empty" : cell)),
   )
   return { ...plan, grid }
-}
-
-/** Where the hero comes to stand after coming in by a door. */
-const standAt = (plan: Plan, by: number): Spot => {
-  const { side, box: door } = plan.doors[by]
-  const middle = (door.left + door.right) / 2
-  if (side === "left") return { x: door.right + CELL, y: door.bottom }
-  if (side === "right") return { x: door.left - CELL, y: door.bottom }
-  if (side === "bottom") return { x: middle, y: door.top - CELL }
-  const hero = createHero(middle, door.bottom + CELL, SLOW)
-  while (!hero.isGrounded) stepHero(hero, SLOW, NO_INPUT, plan.grid, [])
-  return { x: hero.x, y: hero.y }
 }
 
 /** A hero that has just come in by a door, at the one end of it and the other. */
@@ -332,7 +258,7 @@ export const testRooms = (file: number) => {
     })
 
     it("lets a hero into all of its screens", () => {
-      const { spots } = search(standAt(plan, 0))
+      const { spots } = search(standAt(plan, plan.doors[0]))
       for (const screen of plan.screens) {
         const isIn = spots.some(({ x, y }) =>
           isSameScreen(screenAt(x, y - CELL), screen),
@@ -351,7 +277,7 @@ export const testRooms = (file: number) => {
     ])("has every door in reach of a basic jump $how", ({ now }) => {
       const doors = doorsOf(plan)
       for (const door of doors) {
-        const { reached } = now(standAt(plan, door))
+        const { reached } = now(standAt(plan, plan.doors[door]))
         const others = doors.filter((other) => other !== door)
         expect([...reached], `from the ${nameOf(plan, door)}`).toEqual(
           expect.arrayContaining(others),
@@ -370,18 +296,18 @@ export const testRooms = (file: number) => {
       }
     }
     it("has every jar and chest in reach", () => {
-      expectPropsInReach(playing(standAt(plan, 0)).spots)
+      expectPropsInReach(playing(standAt(plan, plan.doors[0])).spots)
     })
 
     it.runIf(furniture)("has them in reach after all in it was struck", () => {
       const { now, poses: left } = struckIn(plan, furniture)
       const after = createSearch(tried, now, left)
-      expectPropsInReach(after(standAt(now, 0)).spots)
+      expectPropsInReach(after(standAt(now, now.doors[0])).spots)
     })
 
     it("has every floor in reach on which foes of a later wave may stand", () => {
       const [side] = doorsOf(plan)
-      const { spots } = playing(standAt(plan, side))
+      const { spots } = playing(standAt(plan, plan.doors[side]))
       const homes = plan.marks.filter(({ mark }) => foeByMark(mark))
       const floors = floorsIn(
         plan.grid,
@@ -398,7 +324,7 @@ export const testRooms = (file: number) => {
     })
 
     it("has every weapon that it offers in reach", () => {
-      const { spots } = playing(standAt(plan, 0))
+      const { spots } = playing(standAt(plan, plan.doors[0]))
       const run = newRun()
       const room = createRoom(plan, plan.doors, 0)
       run.rooms[run.at] = room
@@ -420,7 +346,7 @@ export const testRooms = (file: number) => {
     })
 
     it("has a way out of every place that a hero can fall into", () => {
-      const { lost } = inSpikes(standAt(bare, 0))
+      const { lost } = inSpikes(standAt(bare, bare.doors[0]))
       const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
       expect(places).toEqual([])
     })
