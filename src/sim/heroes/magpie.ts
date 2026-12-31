@@ -10,7 +10,7 @@ export const magpie: HeroKind = {
   dash: "Dash through foes, to mark them",
   stats: {
     ...PLAIN_STATS,
-    health: 55,
+    health: 56,
     speed: 12.5,
     airControl: 1.5,
     weight: 0.7,
