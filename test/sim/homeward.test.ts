@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { almanacFor } from "@/src/sim/almanac"
 import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import { CELL, cellAt } from "@/src/sim/grid"
 import { bellguard } from "@/src/sim/heroes/bellguard"
 import {
   homeNear,
@@ -89,13 +90,20 @@ describe("the ways home of a castle", () => {
   })
 
   it("are met by the first heir of all on the only way there is", () => {
-    const run = newRun({ gone: 0, heir: FIRST_HEIR })
-    const [way] = waysHomeOf(run)
-    expect(straightWay(run)).toContain(way.room)
-    const { boss } = run.castle
-    expect(run.castle.rooms[boss].exits.map(({ to }) => to)).not.toContain(
-      way.room,
-    )
+    for (const seed of SEEDS) {
+      const run = newRun({ gone: 0, heir: FIRST_HEIR, seed })
+      const [way] = waysHomeOf(run)
+      // It stands on the floor there, and not up on a shelf.
+      const { pieces, grid } = run.rooms[way.room]
+      const basket = pieces.find(({ id }) => id === way.piece)
+      const { x = 0, y = 0 } = basket ?? {}
+      expect(cellAt(grid, Math.floor(x / CELL), y / CELL)).toBe("solid")
+      expect(straightWay(run)).toContain(way.room)
+      const { boss } = run.castle
+      expect(run.castle.rooms[boss].exits.map(({ to }) => to)).not.toContain(
+        way.room,
+      )
+    }
   })
 })
 

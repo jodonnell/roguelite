@@ -57,13 +57,14 @@ const MOST = 2
 
 export const NO_WAY_HOME: Homeward = { ways: [], ride: null }
 
+const isFirstOfAll = ({ gone, part }: Run) => gone === 0 && part === 0
 /** The halls where one can be, the best first. */
-const hallsFor = ({ castle, gone, part }: Run): readonly number[] =>
-  gone === 0 && part === 0
-    ? castle.rooms.flatMap(({ template }, room) =>
+const hallsFor = (run: Run): readonly number[] =>
+  isFirstOfAll(run)
+    ? run.castle.rooms.flatMap(({ template }, room) =>
         template === FIRST_ROOM ? [room] : [],
       )
-    : sideHalls(castle)
+    : sideHalls(run.castle)
 
 /** Hangs one or two into the halls that are off the straight way. */
 export const placeHomeward = (run: Run) => {
@@ -83,9 +84,14 @@ export const placeHomeward = (run: Run) => {
       ({ length }) => length > 0,
     )
     if (!spots) continue
+    // The first one is on the floor, where nobody walks past below it.
+    const floor = Math.max(...spots.map(({ y }) => y))
+    const good = isFirstOfAll(run)
+      ? spots.filter(({ y }) => y === floor)
+      : spots
     ways.push({
       room,
-      piece: put({ run }, room, "washBasket", pick(keeper, spots)),
+      piece: put({ run }, room, "washBasket", pick(keeper, good)),
     })
   }
   run.homeward = { ways, ride: null }
