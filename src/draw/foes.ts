@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
+import { isHunter } from "@/src/sim/hunter/hunter"
 import { isWon } from "@/src/sim/room"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -221,13 +222,16 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const fall = run.events.find(
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
-        if (isHere && fall?.type === "foeFell") {
+        const isBeaten = isHunter(foe) && !!run.hunter?.isBeaten
+        if (isHere && (fall || isBeaten)) {
           all.addChild(foeView.view)
-          const { direction } = fall
+          const direction =
+            fall?.type === "foeFell" ? fall.direction : run.hero.facing
           const isEnd =
-            kindOf(foe.kind).isBoss &&
-            isWon(run.rooms[run.at]) &&
-            !isUnbroken(foe.kind)
+            isBeaten ||
+            (!!kindOf(foe.kind).isBoss &&
+              isWon(run.rooms[run.at]) &&
+              !isUnbroken(foe.kind))
           fallen.push({ foeView, direction, stands: isEnd ? BOSS_STANDS : 0 })
           if (isEnd) foeView.falter(0)
           else foeView.shatter(direction, isFlashing())

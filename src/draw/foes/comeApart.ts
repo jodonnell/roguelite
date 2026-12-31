@@ -223,7 +223,15 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
   treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },
-  vespergilt: { most: "sails", apart: 2 },
+  vespergilt: {
+    most: "sails",
+    but: {
+      springs: ["nearCord", "farCord"],
+      topples: ["head", "skull"],
+    },
+    apart: 3,
+    isFromBelow: true,
+  },
 }
 
 const mannerOf = ({ most, but = {} }: Parting, name: string): Manner => {

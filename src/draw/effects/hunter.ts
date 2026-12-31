@@ -1,16 +1,40 @@
+import { STAGE_HEIGHT, STAGE_WIDTH } from "../stage"
 import type { Shows } from "./show"
 
-const GILT = "#ffd45a"
-const PLUM = "#8a4aa8"
+const GOLD = ["#ffd45a", "#fff3b0", "#f0a030"]
+const PLUM = ["#8a4aa8", "#c08ae8", "#ffd45a"]
 
 /** The hunter comes and goes, and one day it is beaten. */
 export const hunter: Pick<Shows, "hunter"> = {
-  hunter({ what, x, y }, { burst }) {
-    if (what === "leaves" || what === "comes") {
-      burst({ x, y }, { count: 10, colors: [PLUM, GILT], speed: 5, size: 16 })
-    }
-    if (what === "beaten") {
-      burst({ x, y }, { count: 40, colors: [GILT, PLUM], speed: 13, size: 26 })
+  hunter({ what, x, y }, tools) {
+    const { burst, ring, beams, glow, shakeBy, dust, window, celebrate } = tools
+    const at = { x, y }
+    switch (what) {
+      case "comes":
+        dust(at, { count: 12, speed: 7, size: 24 })
+        burst(at, { count: 12, colors: PLUM, speed: 8, size: 15 })
+        ring(at, 190, PLUM, 26)
+        shakeBy(5)
+        return
+      case "shies":
+        burst(at, { count: 6, colors: PLUM, speed: 6, size: 12 })
+        return
+      case "leaves":
+        burst(at, { count: 9, colors: PLUM, speed: 5, size: 13 })
+        return
+      case "beaten": {
+        const colors = [...GOLD, ...PLUM]
+        burst(at, { count: 60, colors, speed: 17, size: 24 })
+        ring(at, 420, GOLD, 44)
+        beams(at, 520, GOLD, 60)
+        glow(at, 460, "#ffd45a", 60)
+        shakeBy(15)
+        const middle = window() ?? { x, y }
+        const isNear =
+          Math.abs(middle.x - x) < STAGE_WIDTH &&
+          Math.abs(middle.y - y) < STAGE_HEIGHT
+        celebrate({ at: isNear ? at : middle, colors, steps: 90 })
+      }
     }
   },
 }

@@ -16,6 +16,8 @@ import { freshSpell } from "@/src/sim/conjure"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createOldFamily } from "../../test/sim/family"
+import { farthestFrom } from "@/src/sim/hunter/flight"
+import { chased, huntOf } from "../../test/sim/hunter/hunts"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 
@@ -321,6 +323,52 @@ const enterRealRoom = (): Scene => {
   }
 }
 
+/** The hunter is so far from the hero, on the side where there is more room. */
+const bringNear = (run: Run, away: number) => {
+  const { foe } = huntOf(run)
+  const { x, y } = run.hero
+  const way = x > (run.rooms[run.at].grid[0].length * CELL) / 2 ? -1 : 1
+  Object.assign(foe, { x: x + way * away, y: y - 90 })
+  Object.assign(foe, { wasX: foe.x, wasY: foe.y })
+}
+
+/** The hunter is next door, in a real castle, and this is what it does then. */
+const hunted = ({
+  seed = 3,
+  press = () => ({}),
+  before,
+  after,
+  steps = 300,
+  isIn = false,
+}: Readonly<{
+  seed?: number
+  press?: Press
+  before?: (run: Run) => void
+  after?: (at: number, run: Run) => void
+  steps?: number
+  /** It is there already, and has seen the hero. */
+  isIn?: boolean
+}>): Scene => {
+  const run = chased({ seed })
+  run.gold = 900
+  run.hasMap = true
+  for (const { to } of run.castle.rooms[run.at].exits) {
+    run.rooms[to].isVisited = true
+  }
+  const waitsFor = () => isIn && huntOf(run).room !== run.at
+  return {
+    game: gameWith({ name: "run", run, isPaused: false, bought: [] }),
+    step(buttons, at) {
+      for (let i = 0; i < 900 && waitsFor(); i += 1) stepRun(run, buttons)
+      stepRun(run, { ...buttons, ...press(at, run) })
+      after?.(at, run)
+    },
+    steps,
+    skips: 20,
+    before: () => before?.(run),
+  }
+}
+
 export const scenes: Readonly<Record<string, () => Scene>> = {
   ...Object.fromEntries(
     kinds.map((kind) => [`fall-${kind}`, () => fallOf(kind, false)]),
@@ -346,6 +394,40 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         put(run, "candleback", { away: 12, health: 90 })
       },
       steps: 70,
+    }),
+  /** It is still far off in the room next door, and gets closer. */
+  "hunter-nears": () =>
+    hunted({
+      steps: 420,
+      before(run) {
+        const { foe, room } = huntOf(run)
+        const away = farthestFrom(run.rooms[room].grid, foe)
+        Object.assign(foe, { x: away.x, y: away.y + foe.height / 2 })
+      },
+    }),
+  "hunter-fights": () =>
+    hunted({ isIn: true, steps: 900, before: (run) => bringNear(run, 560) }),
+  /** Whoever keeps going gets away. */
+  "hunter-loses": () =>
+    hunted({
+      isIn: true,
+      steps: 420,
+      before: (run) => bringNear(run, 420),
+      press: (at) => ({ right: at < 60, left: at >= 60, jump: at % 50 < 14 }),
+    }),
+  "hunter-is-beaten": () =>
+    hunted({
+      isIn: true,
+      steps: 260,
+      before(run) {
+        bringNear(run, 70)
+        huntOf(run).foe.health = 1
+      },
+      press: (at, run) => {
+        const { foe } = huntOf(run)
+        if (at < 60) run.hero.facing = foe.x > run.hero.x ? 1 : -1
+        return { attack: at % 24 < 3 && at < 200 }
+      },
     }),
   "hero-falls": () =>
     inRoom({
