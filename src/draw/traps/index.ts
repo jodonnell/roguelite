@@ -7,6 +7,8 @@ import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
 import { yawn } from "./yawn"
+import { snore } from "./snore"
+import { upright } from "./upright"
 import { lens } from "./lens"
 import { overboil } from "./overboil"
 import { proofreader } from "./proofreader"
@@ -35,4 +37,6 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   needle,
   usher,
   yawn,
+  snore,
+  upright,
 }

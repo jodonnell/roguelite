@@ -14,6 +14,8 @@ import { express } from "./express"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
+import { snore } from "./snore"
+import { upright } from "./upright"
 import { yawn } from "./yawn"
 
 /** Every kind of trap. */
@@ -34,6 +36,8 @@ export const traps = {
   needle,
   usher,
   yawn,
+  snore,
+  upright,
 } satisfies Record<string, TrapKind>
 
 export type TrapName = keyof typeof traps

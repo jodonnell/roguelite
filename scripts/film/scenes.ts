@@ -493,6 +493,35 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 90,
     }),
+  "trap-snore": () =>
+    inRoom({
+      room: "snoringRoof",
+      hero: "foxglove",
+      column: 10,
+      floor: 8,
+      stage(run) {
+        run.hero.facing = -1
+      },
+      // It tickles him, and flies off with the sneeze.
+      press: (at) => ({
+        attack: at >= 20 && at < 23,
+        right: (at > 45 && at < 53) || at > 62,
+        jump: at > 62 && at < 190,
+      }),
+      steps: 230,
+    }),
+  "trap-upright": () =>
+    inRoom({
+      room: "doubleBed",
+      hero: "bellguard",
+      column: 21,
+      floor: 18,
+      press: (at) => ({
+        attack: at >= 20 && at < 23,
+        left: at > 40 && at < 45,
+      }),
+      steps: 230,
+    }),
   "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
