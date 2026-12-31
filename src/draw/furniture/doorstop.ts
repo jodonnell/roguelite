@@ -244,6 +244,7 @@ export const doorstop: FurnitureLook = {
 
     return {
       view,
+      trembling: [parts.pull, parts.bracket],
       step({ hero }) {
         time += 1
         const { x } = piece

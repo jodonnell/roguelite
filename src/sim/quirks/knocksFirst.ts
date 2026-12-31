@@ -14,7 +14,7 @@ export const knocksFirst: Quirk = {
   react({ hero, events, rooms, at }) {
     if (!events.some(({ type }) => type === "room")) return
     const { foes } = rooms[at]
-    events.push({ type: "knock", x: hero.x, y: hero.y })
+    events.push({ type: "politeKnock", x: hero.x, y: hero.y })
     for (const foe of foes) {
       // A boss knows very well who it is, and a champion finishes its trick.
       if (!kindOf(foe.kind).isBoss && !isAtTrick(foe))

@@ -11,7 +11,9 @@ import {
   type Plan,
   readPicture,
   type RoomTemplate,
+  trapsOf,
 } from "@/src/sim/rooms/template"
+import { createTraps } from "@/src/sim/stepTraps"
 import { createRoom } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
@@ -255,7 +257,9 @@ const known = new Map<RoomName, Ways>()
 
 const planOf = (room: RoomName): Plan => {
   const plan = readPicture(rooms[room])
-  return { ...plan, grid: gridWith(plan, plan.doors) }
+  const grid = gridWith(plan, plan.doors)
+  createTraps(trapsOf(rooms[room]), grid)
+  return { ...plan, grid }
 }
 
 /** With all of the furniture where it is at first. */

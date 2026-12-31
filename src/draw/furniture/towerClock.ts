@@ -145,6 +145,7 @@ export const towerClock: FurnitureLook = {
       view: new Container({
         children: [ropes, ...pulleys, ...weights, box, small, great],
       }),
+      trembling: [box, small],
       told({ what }) {
         if (what === "strikes") shaken = 1
       },

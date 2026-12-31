@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { RISE, RUN_STEPS, UPPER_HIGH } from "@/src/sim/furniture/sand"
+import { crown } from "@/src/sim/champions/crown"
 import { CELL } from "@/src/sim/grid"
-import { createRoom } from "@/src/sim/room"
 import { eggTimer } from "@/src/sim/rooms/eggTimer"
-import { readPicture } from "@/src/sim/rooms/template"
+import { createFoe } from "@/src/sim/stepFoes"
+import { isInWall } from "@/test/tester/watch"
 import { play, playUntil, runIn } from "../play"
 import { ledgeOf, pieceOf, roomWith, setOn, strikeAt } from "./roomWith"
 
@@ -54,9 +55,8 @@ describe("the sand", () => {
   })
 
   it("leaves a hero room to walk, all over the Egg Timer", () => {
-    const run = runIn(eggTimer.picture)
-    const room = createRoom(readPicture(eggTimer), [], 0, eggTimer.furniture)
-    run.rooms[run.at] = { ...room, foes: [] }
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
     pieceOf(run).state = "done"
     const { left, right, y } = ledgeOf(run, 1)
     const { hero } = run
@@ -64,5 +64,22 @@ describe("the sand", () => {
     playUntil(run, () => hero.x > right - CELL, { right: true })
     playUntil(run, () => hero.x < left + CELL, { left: true })
     expect(hero.y).toBe(y)
+  })
+
+  it.each([6, 26])("lifts no champion at its edge into the stone", (column) => {
+    const { picture, furniture } = eggTimer
+    const run = runIn(picture, { furniture })
+    const room = run.rooms[run.at]
+    const lord = crown(createFoe("sloshpot", 100, column * CELL, 16 * CELL))
+    lord.stunSteps = Infinity
+    room.foes = [lord]
+    strikeAt(run)
+    let isStuck = false
+    play(run, {}, RUN_STEPS + 10, () => {
+      isStuck ||= isInWall(lord, room.grid)
+      return isStuck
+    })
+    expect(isStuck).toBe(false)
+    expect(lord.y).toBeCloseTo(ledgeOf(run, 1).y)
   })
 })
