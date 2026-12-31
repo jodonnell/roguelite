@@ -1,6 +1,7 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
+import { honk, ripSeam } from "./foes/eiderdowager"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { furnitureVoices } from "./furniture"
@@ -16,6 +17,7 @@ import {
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
 import { pitchOf, rising } from "./scale"
+import { shotSounds } from "./shots"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -63,48 +65,6 @@ const turnPage = (synth: Synth) => {
   const pat = { after: 0.27, length: 0.06 }
   noise(synth, { filter: "lowpass", from: 700, loud: 0.16, ...pat })
   tone(synth, { from: 150, to: 95, loud: 0.12, ...pat })
-}
-
-const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
-  blot(synth) {
-    noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
-    tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
-  },
-  charm(synth) {
-    tinkle(synth, 3, 0.05)
-  },
-  chip(synth) {
-    const pitch = vary(1175, 0.04)
-    bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
-  },
-  down(synth) {
-    noise(synth, { from: 2600, to: 1500, length: 0.09, loud: 0.05 })
-  },
-  pillow(synth) {
-    noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.26 })
-  },
-  quill(synth) {
-    noise(synth, { from: 3400, to: 1800, length: 0.05, loud: 0.12 })
-  },
-  firefly(synth) {
-    const from = vary(1568, 0.04)
-    tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
-    noise(synth, { from: 6000, length: 0.07, loud: 0.1 })
-  },
-  flame(synth) {
-    noise(synth, { from: 1500, to: 600, length: 0.16, loud: 0.11 })
-  },
-  puddle(synth) {
-    // It has burned down.
-    noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.05 })
-  },
-  soup(synth) {
-    noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
-    thump(synth, 90, 0.4)
-  },
-  wave(synth) {
-    noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 })
-  },
 }
 
 /**
@@ -324,7 +284,8 @@ const SOUNDS: {
     tinkle(later(synth, 0.05), 5, 0.06)
     voiceOf(kind).fell?.(synth)
   },
-  burst: (synth, { shot }) => SHOTS[shot]?.(synth),
+  shot: (synth, { look, does, ...shot }) =>
+    shotSounds[look]?.[does]?.(synth, shot),
   quarrel(synth) {
     // One grumbles, and the other squeaks, both at once.
     for (let i = 0; i < 5; i += 1) {
@@ -342,7 +303,12 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
-  thud(synth) {
+  thud(synth, { foe }) {
+    const own = foe && voiceOf(foe).thud
+    if (own) {
+      own(synth)
+      return
+    }
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const
     noise(synth, { from: 420, to: 90, ...rumble })
@@ -350,20 +316,8 @@ const SOUNDS: {
 
   bossLanded: (synth) => bossLands(synth),
 
-  honk(synth) {
-    for (const [after, pitch] of [
-      [0, 392],
-      [0.1, 294],
-    ]) {
-      const from = vary(pitch, 0.04)
-      const horn = { after, length: 0.16, loud: 0.26, cutoff: 1600 }
-      tone(synth, { type: "sawtooth", from, to: from * 0.86, ...horn })
-    }
-  },
-  seam(synth) {
-    noise(synth, { from: 900, to: 4200, attack: 0.05, length: 0.34, loud: 0.5 })
-    thump(synth, 60, 0.6, 0.3)
-  },
+  honk: (synth, { how }) => honk(synth, how),
+  seam: (synth, { seams }) => ripSeam(synth, seams),
 
   // Things.
   propHit(synth, { prop, isBroken }) {
@@ -471,16 +425,20 @@ const SOUNDS: {
     }
   },
   roomCleared: (synth, { foes }) => burstOfLight(later(synth, 0.12), foes),
-  bossWoke(synth, { falls }) {
+  bossWoke(synth, { foe, falls }) {
     if (falls) {
       bossFalls(synth)
       return
     }
-    const at = later(synth, 0.35)
-    thump(at, 42, 0.5, 0.5)
-    bell(at, { pitch: pitchOf("D3"), length: 3.6, loud: 0.5, bent: 0.018 })
     const door = { attack: 0.25, length: 0.3, loud: 0.3 }
     noise(synth, { filter: "lowpass", from: 500, to: 160, ...door })
+    const at = later(synth, 0.35)
+    thump(at, 42, 0.5, 0.5)
+    const { wakes } = voiceOf(foe)
+    if (wakes) wakes(at)
+    else {
+      bell(at, { pitch: pitchOf("D3"), length: 3.6, loud: 0.5, bent: 0.018 })
+    }
   },
   won: (synth) => windowBursts(synth),
   castleLit: (synth, cue) => lightRuns(synth, cue),
