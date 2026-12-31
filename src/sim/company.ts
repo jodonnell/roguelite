@@ -17,9 +17,9 @@ import { createFoe, kindOf } from "./stepFoes"
 /** The first rooms are as they are drawn. */
 const AS_DRAWN = 1
 const ROOMS_PER_FOE = 1
-const MOST_COMPANY = 3
+const MOST_COMPANY = 5
 /** How much more gold there is with each room. */
-const RICHER = 0.15
+const RICHER = 0.06
 
 /** So many columns away from the one it goes with. */
 const NEAREST = 2
