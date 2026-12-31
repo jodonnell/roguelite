@@ -1,24 +1,64 @@
-import type { Shape } from "../glass/paintPart"
-import { eyesOf, line, oval } from "./faces"
+import { type Gem, gem } from "../glass/jewel"
+import { stare } from "../glass/stares"
+import { HOLLOW, lit, RAMPS } from "../glass/stones"
+import { oval } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
+import { gemArm, gemLeg } from "./limbs"
 import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
 
-const SKIN = "#b8683a"
-const HAIR = "#6a3f8f"
-const HAT = ["#a63fd0", "#9434c4"]
-const DRESS = ["#d8386e", "#c92e66"]
-const GOLD = "#ffcf4a"
-const WOOD = "#96643a"
-const GLOW = ["#c8ff5a", "#b4f548"]
+/** Her face is in the shade of her hat: only her eyes and her chin are lit. */
+const SHADE: Gem = {
+  ...HOLLOW,
+  ramp: ["#12051f", "#2c0f3a", "#4a1f58", "#8a4a90"],
+  light: 0.24,
+}
+const CHIN: Gem = {
+  ramp: RAMPS.flesh,
+  style: "dome",
+  round: 0.3,
+  heart: [36, 0, 30, 0.35],
+}
+const SKIN: Gem = { ramp: RAMPS.flesh, style: "dome", isPlain: true }
+const HAIR: Gem = { ramp: RAMPS.dusk, light: 0.42, bevel: 5, isPlain: true }
+/** The bell of the flower: dark at its tip, and bright where it opens. */
+const BELL: Gem = { ramp: RAMPS.amethyst, heart: [8, -24, 74, 0.52], bevel: 6 }
+const LIP: Gem = { ramp: RAMPS.petal, light: 0.56, bevel: 5 }
+const SPOT: Gem = { ramp: RAMPS.petal, style: "dome", light: 0.7 }
+const GOLD: Gem = { ramp: RAMPS.gold, bevel: 2.5, isPlain: true }
+const DRESS: Gem = { ramp: RAMPS.plum, bevel: 5, heart: [4, -26, 40, 0.4] }
+const HEM: Gem = { ramp: RAMPS.petal, light: 0.42, bevel: 4 }
+const SLEEVE: Gem = { ramp: RAMPS.plum, light: 0.66, bevel: 5 }
+const WOOD: Gem = { ramp: RAMPS.smoke, light: 0.6, bevel: 3, isPlain: true }
+const BOOT: Gem = { ramp: RAMPS.dusk, light: 0.4, bevel: 4, isPlain: true }
+const FIREFLIES: Gem = {
+  ...lit(RAMPS.peridot, 0.72),
+  style: "brilliant",
+  bevel: 5,
+  shine: 0.8,
+  glow: 1.3,
+}
 
-/** The spots inside a foxglove. */
-const spot = (x: number, y: number, size: number): Shape => ({
-  points: oval(x, y, size),
-  colors: ["#ffd9ee"],
-  light: 1.2,
-  outer: 3,
-})
+const spot = (x: number, y: number, size: number) =>
+  gem(oval(x, y, size), SPOT, { outer: 3 })
+
+const EYES = {
+  at: [
+    [-11, 0],
+    [11, 0],
+  ],
+  across: 6.5,
+  down: 9.5,
+  ramp: RAMPS.peridot,
+  calm: "lash",
+} as const
+
+/** Its ribs run up the flower and get closer with it. */
+const petals = (x: number, y: number) => {
+  if (y < -86) return x > -14 ? 0 : x > -40 ? 1 : 2
+  const half = 19 + (y + 84) * 0.36
+  const across = (x - 1) / half
+  return across < -0.5 ? 3 : across < 0.52 ? 4 : 5
+}
 
 /** It hardly weighs a thing: it skips, floats, and rides on its staff. */
 const running = (stride: number): Change => {
@@ -214,99 +254,113 @@ export const foxglove: HeroGlass = {
   },
   helm: [
     // The hair that lies around the face.
-    {
-      points: [-34, -52, 8, -64, 42, -54, 40, -36, -8, -34, -18, 0, -34, -6],
-      colors: [HAIR],
-      cut: (x) => (x < -16 ? 0 : 1),
-    },
-    {
-      points: [-18, -46, 12, -52, 42, -46, 46, -24, 36, 0, 12, 9, -10, 0],
-      colors: [SKIN],
-      light: 1.05,
-    },
-    { points: oval(-4, -10, 6, 5), colors: ["#e0603c"], outer: 1.5 },
-    line([14, -7, 24, -4, 34, -10, 25, -1]),
+    gem([-34, -52, 8, -64, 42, -54, 40, -36, -8, -34, -18, 0, -34, -6], HAIR),
+    gem([-18, -46, 12, -52, 42, -46, 45, -24, 34, -3, 12, 4, -9, -3], SHADE),
+    gem([-13, -10, 6, -6, 26, -9, 44, -17, 39, 2, 12, 12, -11, 3], CHIN, {
+      outer: 3,
+    }),
+    gem([18, -3, 25, -1, 34, -7, 27, 4], HOLLOW, { outer: 1 }),
   ],
   // A foxglove, with its stalk hanging over behind.
   hat: [
-    {
-      points: [
-        -72, 8, -46, -8, -34, -38, -20, -72, -14, -96, -26, -112, -48, -112,
+    gem(
+      [
+        -58, 2, -46, -8, -34, -38, -20, -72, -14, -96, -26, -112, -48, -112,
         -66, -98, -62, -118, -36, -136, -4, -134, 14, -112, 20, -78, 32, -40,
-        46, -10, 72, 8, 46, 7, 26, 15, 2, 7, -22, 15, -46, 7,
+        46, -10, 58, 2, 2, 6,
       ],
-      colors: HAT,
-      light: 1.05,
-      cut: (x, y) =>
-        y < -84 ? 0 : (y < -30 ? 1 : 4) + (x < -14 ? 0 : x < 18 ? 1 : 2),
-    },
-    spot(-2, -58, 5),
-    spot(-12, -28, 6),
-    spot(18, -30, 5),
-    spot(4, -12, 6),
+      BELL,
+      { cut: petals },
+    ),
+    spot(5, -28, 7),
+    spot(-7, -42, 5),
+    spot(13, -50, 4),
+    spot(2, -63, 3.2),
+    gem(
+      [
+        -72, 8, -48, -7, -24, -13, 2, -9, 26, -13, 48, -7, 72, 8, 46, 7, 26, 15,
+        2, 7, -22, 15, -46, 7,
+      ],
+      LIP,
+      { cut: (x) => (x < -45 ? 0 : x < 2 ? 1 : x < 46 ? 2 : 3) },
+    ),
   ],
-  eyes: eyesOf({ apart: 11, across: 8, down: 10 }),
+  eyes: {
+    calm: stare(EYES, "calm"),
+    tired: stare(EYES, "tired"),
+    fierce: stare(EYES, "fierce"),
+    hurt: stare(EYES, "shut"),
+  },
   body: [
-    // A short skirt with a ragged hem.
-    {
-      points: [
+    // A short skirt of petals.
+    gem(
+      [
         -22, -30, 24, -30, 42, 8, 30, 4, 22, 15, 10, 5, -2, 16, -14, 5, -26, 14,
         -40, 6,
       ],
-      colors: DRESS,
-      isSharp: true,
-      cut: (x, y) => Math.floor((x - y * 0.12) / 22),
-    },
-    { points: [-24, -64, 24, -64, 26, -28, -25, -28], colors: ["#e2477c"] },
-    {
-      points: [-27, -34, 28, -34, 29, -25, -28, -25],
-      colors: [GOLD],
+      DRESS,
+      {
+        isSharp: true,
+        cut: (x, y) => {
+          const across = x / (24 + (y + 30) * 0.42)
+          return across < -0.36 ? 0 : across < 0.27 ? 1 : 2
+        },
+      },
+    ),
+    gem(
+      [
+        42, 8, 30, 4, 22, 15, 10, 5, -2, 16, -14, 5, -26, 14, -40, 6, -37, -2,
+        -26, 4, -14, -5, -2, 5, 10, -5, 22, 4, 30, -5, 38, -2,
+      ],
+      HEM,
+      { isSharp: true, outer: 3 },
+    ),
+    gem([-24, -64, 24, -64, 26, -32, -25, -32], DRESS),
+    gem([-27, -34, 28, -34, 29, -25, -28, -25], GOLD, {
       isSharp: true,
       outer: 4,
-    },
+    }),
   ],
-  nearArm: armOf("#ee5f92", SKIN),
-  farArm: armOf("#a82a58", SKIN),
-  nearLeg: legOf("#5b3f86"),
-  farLeg: legOf("#46306c"),
+  nearArm: gemArm(SLEEVE, SKIN),
+  farArm: gemArm({ ...SLEEVE, light: 0.4 }, SKIN),
+  nearLeg: gemLeg(BOOT),
+  farLeg: gemLeg({ ...BOOT, light: 0.28 }),
   // Its hair, tied behind.
   cape: [
-    {
-      points: [
+    gem(
+      [
         0, -10, 18, -19, 32, -12, 48, -21, 64, -12, 80, -14, 98, 0, 82, 10, 66,
         10, 50, 19, 34, 11, 18, 17, 0, 9,
       ],
-      colors: [HAIR, "#7a4aa3"],
-      cut: (x) => Math.floor(x / 33),
-    },
+      HAIR,
+      { cut: (x) => Math.floor(x / 33) },
+    ),
   ],
   weapon: [
-    {
-      // A staff with a crook, from which the lantern hangs.
-      points: [
+    // A staff with a crook, from which the lantern hangs.
+    gem(
+      [
         -60, -5, 112, -5, 136, 0, 143, 18, 134, 35, 122, 34, 131, 18, 126, 8,
         110, 5, -60, 5,
       ],
-      colors: [WOOD],
-      isSharp: true,
-      outer: 4.5,
-      cut: (x) => Math.floor((x + 60) / 62),
-    },
-    {
-      points: [124, 18, 124, 52, 114, 55, 114, 15],
-      colors: [GOLD],
+      WOOD,
+      { isSharp: true, outer: 4.5, cut: (x) => Math.floor((x + 60) / 62) },
+    ),
+    // One great stone, that all of her light is from.
+    gem(
+      [116, 14, 118, 36, 114, 57, 92, 59, 73, 47, 73, 23, 92, 11],
+      FIREFLIES,
+      {
+        isSharp: true,
+        outer: 4.5,
+      },
+    ),
+    gem([124, 20, 124, 50, 113, 54, 113, 16], GOLD, {
       isSharp: true,
       outer: 4,
-    },
-    {
-      points: [114, 16, 114, 54, 90, 58, 74, 49, 74, 21, 90, 12],
-      colors: GLOW,
-      light: 1.65,
-      outer: 4,
-      cut: (_, y) => Math.floor((y - 28) / 14),
-    },
+    }),
   ],
   weaponLength: 143,
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
-  ownColors: [HAT[0], DRESS[0], GLOW[0], HAIR],
+  ownColors: ["#a955ee", "#95379f", "#d9fb58", "#f3c4ff"],
 }
