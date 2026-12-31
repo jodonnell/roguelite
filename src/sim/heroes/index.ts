@@ -1,5 +1,7 @@
 import { angler } from "./angler"
+import { beekeeper } from "./beekeeper"
 import { bellguard } from "./bellguard"
+import { doorward } from "./doorward"
 import { foxglove } from "./foxglove"
 import { grandmother } from "./grandmother"
 import type { HeroKind } from "./hero"
@@ -10,7 +12,9 @@ import { warhorse } from "./warhorse"
 /** Every hero that an heir can be. */
 export const heroes = {
   angler,
+  beekeeper,
   bellguard,
+  doorward,
   foxglove,
   grandmother,
   magpie,

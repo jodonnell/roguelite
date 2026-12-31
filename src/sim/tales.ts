@@ -21,12 +21,26 @@ const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
     "Has caught six left boots",
     "Rows to the shops",
   ],
+  beekeeper: [
+    "Knows five bees by their hum",
+    "Is stuck to most doors",
+    "Tells the bees everything",
+    "Has never been stung twice",
+    "Takes the hive for walks",
+  ],
   bellguard: [
     "Rings when nodding",
     "Sleeps in the bell",
     "Oils the bell on Sundays",
     "Can't hear a word in there",
     "Strikes the hour and others",
+  ],
+  doorward: [
+    "Saved the door, not the house",
+    "Knocks before unlocking",
+    "Has shown better people out",
+    "Combs the whiskers for visitors",
+    "Never lost a key",
   ],
   foxglove: [
     "Knows each firefly by name",

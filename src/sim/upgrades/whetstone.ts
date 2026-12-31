@@ -10,5 +10,7 @@ export const whetstone: Upgrade = {
   change(stats, level) {
     stats.damage *= 1 + 0.2 * level
     stats.fireflyDamage *= 1 + 0.2 * level
+    stats.beeDamage *= 1 + 0.2 * level
+    stats.doorDamage *= 1 + 0.2 * level
   },
 }

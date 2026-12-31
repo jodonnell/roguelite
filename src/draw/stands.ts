@@ -47,7 +47,8 @@ const heap: Glass = [
 
 const lookOf = ({ weapon }: Stand, { heir: { hero } }: Run) => {
   if (weapon) return { ...weapons[weapon], ...weaponLooks[weapon], isUp: true }
-  const { weapon: glass, weaponLength: length } = heroLooks[hero]
+  const own = heroLooks[hero]
+  const { weapon: glass, weaponLength: length } = own.armed ?? own
   return { ...heroes[hero].weapon, glass, length, isUp: false }
 }
 

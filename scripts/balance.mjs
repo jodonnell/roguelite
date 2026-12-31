@@ -45,7 +45,15 @@ const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
 
-const HEROES = ["bellguard", "foxglove", "grandmother", "magpie", "miller"]
+const HEROES = [
+  "beekeeper",
+  "bellguard",
+  "doorward",
+  "foxglove",
+  "grandmother",
+  "magpie",
+  "miller",
+]
 const QUIRKS = [
   "featherlight",
   "hiccups",

@@ -137,6 +137,39 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
   room.lostFoes += count
 }
 
+/** A foe has no health left. */
+const fell = (run: Run, foe: Foe, direction: Direction) => {
+  const { x } = foe
+  const y = foe.y - foe.height / 2
+  const room = run.rooms[run.at]
+  const { gold, isBoss } = kindOf(foe.kind)
+  room.fallen.push({ x, y })
+  split(run, foe, direction)
+  colorRoom(room)
+  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
+  room.foes = room.foes.filter((other) => other !== foe)
+  if (isBoss) {
+    const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
+    // The blow that felled this one doesn't fell another as well, not even if they
+    // have shared it.
+    for (const lord of lords) {
+      lord.safeSteps = STUN_STEPS
+      lord.health = Math.max(lord.health, 1)
+    }
+    if (lords.length === 0) {
+      run.ending = "won"
+      colorCastle(run)
+    }
+  }
+  run.freeze = Math.max(run.freeze, FELL_FREEZE)
+  const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
+  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
+  tellFelled(run, foe)
+  if (!foe.isCopy) spillGold(run, gold, x, y)
+  scatterGold(run, foe.purse, x, y)
+  if (foe.reign) leaveReward(run, foe)
+}
+
 type HurtOptions = Readonly<{
   /** If it isn't said, it is nothing that a knack should hear of. */
   kind?: BlowKind
@@ -184,9 +217,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
-  const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, yields, softness, onHit, counter } =
-    kindOf(foe.kind)
+  const { weight, guards, yields, softness, onHit, counter } = kindOf(foe.kind)
   const isAnswer = !!counter?.isMet(foe, kind, isMighty)
   const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
@@ -229,35 +260,19 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
-  if (foe.health > 0) {
-    if (isAnswer) counter?.answer(foe, run)
-    return
-  }
-  room.fallen.push({ x, y })
-  split(run, foe, direction)
-  colorRoom(room)
-  if (!foe.isCopy) heal(run, run.stats.healthPerFoe)
-  room.foes = room.foes.filter((other) => other !== foe)
-  if (isBoss) {
-    const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
-    // The blow that felled this one doesn't fell another as well, not even if they
-    // have shared it.
-    for (const lord of lords) {
-      lord.safeSteps = STUN_STEPS
-      lord.health = Math.max(lord.health, 1)
-    }
-    if (lords.length === 0) {
-      run.ending = "won"
-      colorCastle(run)
-    }
-  }
-  run.freeze = Math.max(run.freeze, FELL_FREEZE)
-  const rank = foe.reign ? "champion" : foe.isCopy ? "copy" : undefined
-  run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction, rank })
-  tellFelled(run, foe)
-  if (!foe.isCopy) spillGold(run, gold, x, y)
-  scatterGold(run, foe.purse, x, y)
-  if (foe.reign) leaveReward(run, foe)
+  if (foe.health <= 0) fell(run, foe, direction)
+  else if (isAnswer) counter?.answer(foe, run)
+}
+
+/**
+ * Takes a little from a foe that hardly notices, whatever it guards itself with.
+ * Tells whether it could.
+ */
+export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
+  if (foe.safeSteps > 0 || foe.isWarded) return false
+  foe.health -= damage
+  if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1)
+  return true
 }
 
 /** Takes a part of the hero's gold, which the foe then has on it. */
