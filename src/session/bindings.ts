@@ -40,7 +40,7 @@ const FIRST: Readonly<Record<Action, Bound>> = {
   },
   spell: { keys: ["KeyV", "KeyI", "Mouse2"], pad: ["Pad3"] },
   conjure: { keys: ["KeyF", "KeyO"], pad: ["Pad4", "Pad6"] },
-  pause: { keys: ["KeyP", "Tab"], pad: [] },
+  pause: { keys: ["Tab", "KeyP"], pad: [] },
   mute: { keys: ["KeyM"], pad: [] },
   louder: { keys: ["Equal", "NumpadAdd"], pad: [] },
   quieter: { keys: ["Minus", "NumpadSubtract"], pad: [] },

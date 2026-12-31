@@ -65,7 +65,11 @@ const FIXED = {
   pad: { confirm: "Pad0", back: "Pad1", pause: "Pad9", clear: "Pad3" },
 } as const
 
-type Mark = Action | keyof (typeof FIXED)["keys"]
+type Mark =
+  | Action
+  | keyof (typeof FIXED)["keys"]
+  /** The key that is set for the pause, besides the one that always is. */
+  | "pauseToo"
 
 /** What was used last, and what is to be pressed on it for everything. */
 export type Device = Readonly<{
@@ -223,6 +227,7 @@ export const createButtons = ({
       marks: {
         ...(Object.fromEntries(own) as Device["marks"]),
         ...FIXED[kind],
+        pauseToo: nameOf("pause"),
       },
     }
   }

@@ -11,6 +11,8 @@ type Told = Extract<GameEvent, { type: "furniture" }>
 export type FurnitureFigure = Readonly<{
   /** Behind the hero and foes. */
   view: Container
+  /** Before foes, and still behind the hero. */
+  between?: Container
   /** Before them. Keep it small, as it hides what they do. */
   front?: Container
   /** What trembles of it when it is struck, if that isn't all of `view`. */

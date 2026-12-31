@@ -7,6 +7,7 @@ import { FIRST_NAMES, LAST_NAMES } from "./names"
 import { type QuirkName, quirks, quirksOf } from "./quirks"
 import { draw, type Keeper, pick } from "./random"
 import type { Run } from "./state"
+import { kindOf } from "./stepFoes"
 import type { Stats } from "./stats"
 import { BORN, beginWeak, putMightIn, type Strength } from "./strength"
 import { type Likeness, tellOf } from "./tales"
@@ -40,15 +41,34 @@ const TAKES_AFTER = 2
 /** From so many who went before on, one in a few heirs has two quirks. */
 const OLD_FAMILY = 5
 const HAS_SECOND = 3
+/** Until so many heirs have met a lord, the last one's hero is offered again. */
+const LEARNING = 2
 /** No name comes again before so many others were seen. */
 const REMEMBERED = 20
 
 const lastNameOf = ({ name }: Heir) => name.split(" ").slice(1).join(" ")
 
+/** Whether an heir has got as far as to the lord of a part. */
+const hasMetLord = ({ hasWon, lords = 0, part = 0, felledBy }: Ancestor) =>
+  hasWon ||
+  lords > 0 ||
+  part > 0 ||
+  (felledBy?.type === "foe" && !!kindOf(felledBy.kind).isBoss)
+
+/**
+ * The hero that the family has only just learned, which it can go on with as long as it
+ * is new to all of this.
+ */
+const learnedBy = (family: readonly Ancestor[]): HeroName | null =>
+  family.filter(hasMetLord).length < LEARNING
+    ? (family.at(-1)?.hero ?? null)
+    : null
+
 /**
  * Draws a few heirs that have nothing in common with each other, though some have
  * something of those who went before them, and some are named after what the family
- * has done. Whoever is new to the family is one of them.
+ * has done. Whoever is new to the family is one of them. The first is of the hero that
+ * the last one was, until the family knows its way.
  */
 export const drawHeirs = (
   keeper: Family,
@@ -61,6 +81,7 @@ export const drawHeirs = (
   // The very first isn't drawn: see `firstCastle.ts`.
   const { has, isNew: isFresh } = almanacFor(Math.max(1, gone))
   const last = family.at(-1)
+  const learned = learnedBy(family)
   const heirs: Heir[] = []
   const recent = family.slice(-REMEMBERED)
   const used: string[] = recent.map(({ name }) => name.split(" ")[0])
@@ -101,7 +122,12 @@ export const drawHeirs = (
     const likeness = isLike
       ? likenessTo(keeper, i === 0 ? last : pick(keeper, family), isNew, isFree)
       : null
-    const hero = likeness?.in === "hero" ? likeness.of.hero : pickHero()
+    const isAgain = i === 0 && learned !== null
+    const hero = isAgain
+      ? learned
+      : likeness?.in === "hero"
+        ? likeness.of.hero
+        : pickHero()
     used.push(hero)
     const quirk = likeness?.in === "quirk" ? likeness.of.quirk : pickQuirk()
     used.push(quirk)

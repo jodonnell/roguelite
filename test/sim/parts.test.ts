@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest"
 import { almanacFor, MANY_GONE } from "@/src/sim/almanac"
 import { buildCastle, type Castle } from "@/src/sim/castle"
 import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import { hasFoe, hasRoom, parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -35,6 +36,69 @@ describe("the parts of the castle", () => {
       ).toBe(true)
     }
   })
+})
+
+/** In how many parts each is at home, of those that a part names. */
+const homesOf = <Name extends string>(
+  name: Name,
+  has: (part: number, name: Name) => boolean,
+) => numbers.filter((part) => has(part, name)).length
+const ofKind = (kind: string) =>
+  roomNames.filter((name) => rooms[name].kind === kind)
+const plainFoes = (Object.keys(foes) as FoeName[]).filter((name) => {
+  const { isBoss, byCandle, goesWith }: FoeKind = foes[name]
+  return !isBoss && !byCandle && goesWith
+})
+
+describe("the places of the castle", () => {
+  it("share no more than a third of their rooms", () => {
+    const own = ["hall", "trap", "treasure"].flatMap(ofKind)
+    const shared = own.filter((name) => homesOf(name, hasRoom) > 1)
+    expect(shared.length).toBeLessThanOrEqual(own.length / 3)
+  })
+
+  it("share no foe that is in all of them", () => {
+    for (const name of plainFoes) {
+      expect(homesOf(name, hasFoe), name).toBeLessThan(parts.length)
+    }
+  })
+
+  it.each(numbers)(
+    "have halls and foes in part %i that no other has",
+    (part) => {
+      const own = <Name extends string>(
+        names: readonly Name[],
+        has: (part: number, name: Name) => boolean,
+      ) => names.filter((name) => has(part, name) && homesOf(name, has) === 1)
+      expect(own(ofKind("hall"), hasRoom).length).toBeGreaterThanOrEqual(6)
+      expect(own(plainFoes, hasFoe).length).toBeGreaterThanOrEqual(2)
+    },
+  )
+
+  it.each(numbers)(
+    "have many kinds of foes in part %i, each in company",
+    (part) => {
+      const here = plainFoes.filter((name) => hasFoe(part, name))
+      expect(here.length).toBeGreaterThanOrEqual(7)
+      for (const name of here) {
+        const { goesWith = [] }: FoeKind = foes[name]
+        expect(
+          goesWith.some((other) => here.includes(other)),
+          name,
+        ).toBe(true)
+      }
+    },
+  )
+
+  it.each(numbers)(
+    "have traps and treasures to choose from in part %i",
+    (part) => {
+      for (const kind of ["trap", "treasure"]) {
+        const here = ofKind(kind).filter((name) => hasRoom(part, name))
+        expect(here.length, kind).toBeGreaterThan(1)
+      }
+    },
+  )
 })
 
 describe.each(numbers)("part %i", (part) => {
