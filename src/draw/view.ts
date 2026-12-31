@@ -13,6 +13,8 @@ import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createFurnitureView } from "./furniture"
+import { createAuraView } from "./gear/aura"
+import { createLyingView } from "./gear/lying"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
@@ -64,6 +66,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const geese = createGeeseView()
   const hero = createHeroView()
   const stands = createStandsView()
+  const lying = createLyingView(hands)
+  const aura = createAuraView()
   const effects = createEffects(hands.comfort, flashes)
   const plate = createPlate()
   const hud = createHud(hands)
@@ -85,12 +89,18 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     stands,
     things,
     trade,
+    {
+      ...lying,
+      draw: (now, alpha) => lying.draw(now, alpha, camera.at(alpha)),
+    },
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
+    { view: aura.back, step: aura.step, draw: aura.draw },
     hero,
+    { view: aura.front },
     { view: finds.front },
     { view: furniture.front },
     {
@@ -98,6 +108,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       step: (now) => effects.step(now, camera.at(1)),
       draw: (_run, alpha) => effects.draw(alpha),
     },
+    { view: lying.cards },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
   const edge = new Container({

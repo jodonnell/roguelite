@@ -12,7 +12,7 @@ import type { Gear } from "./bag"
 import { TIERS } from "./tiers"
 
 /** How many screens from the start make up for one tier. */
-const SCREENS_A_TIER = 6
+const SCREENS_A_TIER = 8
 /** The last bit is luck, in steps as small as this. */
 const LUCK_STEPS = 100
 /** What the Last Fair adds to that. */

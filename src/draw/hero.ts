@@ -1,8 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
+import type { Worn } from "@/src/sim/gear"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
+import { dressOf } from "./gear/dressed"
 import { heroLooks } from "./heroes"
 import { preloadGlass } from "./glass/part"
 import { paintStreaks } from "./glass/streaks"
@@ -18,18 +20,19 @@ import { createFlying } from "./weapons/flying"
 import { armWith } from "./weapons/weapon"
 
 /** A picture of a hero with its weapon at rest, as on the heirs' cards. */
-export const drawHero = (name: HeroName): Container =>
-  drawFigure(heroLooks[name])
+export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
+  drawFigure({ ...heroLooks[name], gear: dressOf(worn) })
 
 type Shown = Readonly<{
   run: Run
   weapon: WeaponName | null
+  worn: Worn
   figure: HeroFigure
 }>
 
 /** The hero of a run, with what it holds now. */
-const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
-  const own = heroLooks[hero]
+const glassOf = ({ heir: { hero }, weapon, gear }: Run): HeroGlass => {
+  const own = { ...heroLooks[hero], gear: dressOf(gear.worn) }
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
 
@@ -51,15 +54,19 @@ export const createHeroView = (): HeroFigure => {
   view.addChild(flying.view, moth)
   let shown: Shown | null = null
 
-  /** Each run and each weapon has a new one, so nothing is left of the last. */
+  /** Each run, each weapon and each piece of gear has a new one, so nothing is left of the last. */
   const show = (run: Run): HeroFigure => {
-    const { weapon } = run
-    if (shown?.run === run && shown.weapon === weapon) return shown.figure
+    const {
+      weapon,
+      gear: { worn },
+    } = run
+    const isSame = shown?.weapon === weapon && shown.worn === worn
+    if (shown?.run === run && isSame) return shown.figure
     const isNew = shown?.run === run
     shown?.figure.view.destroy({ children: true })
     const figure = createFigure(glassOf(run), isNew)
     view.addChildAt(figure.view, 0)
-    shown = { run, weapon, figure }
+    shown = { run, weapon, worn, figure }
     return figure
   }
 

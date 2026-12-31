@@ -8,4 +8,4 @@ export const TIERS = [
 ] as const
 
 /** How much more a piece does than one of lead. */
-export const MIGHT: readonly number[] = [1, 1.6, 2.3, 3.1, 4]
+export const MIGHT: readonly number[] = [1, 1.5, 2.1, 2.8, 3.6]
