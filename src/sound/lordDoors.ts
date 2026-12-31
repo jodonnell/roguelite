@@ -128,13 +128,28 @@ const behind: Partial<Record<RoomName, Behind>> = {
   },
 }
 
+/**
+ * How loud each is made so that all are about as loud: low ones are heard less. They
+ * stay behind the music, and are heard over it.
+ */
+const EVENED: Partial<Record<RoomName, number>> = {
+  bellChamber: 1.5,
+  organLoft: 0.7,
+  dryingLoft: 1.7,
+  weighHouse: 2.2,
+  recordHall: 2,
+}
+
 /** `near` is 1 right before the door, and 0 as far off as it is heard. */
 export const playThroughDoor = (
   synth: Synth,
   lord: RoomName,
   beat: number,
   near: number,
-) => behind[lord]?.through(softer(synth, 0.25 + 0.6 * near), beat)
+) => {
+  const loud = (0.25 + 0.6 * near) * (EVENED[lord] ?? 1)
+  behind[lord]?.through(softer(synth, loud), beat)
+}
 
 /** The bolt, both leaves, and then all of it. It is short for who has heard it before. */
 export const playLordDoor = (
@@ -146,12 +161,12 @@ export const playLordDoor = (
   thump(synth, 52, isKnown ? 0.34 : 0.5, 0.22, 0.3)
   if (isKnown) {
     breath(synth, { from: 300, to: 1200, attack: 0.08, length: 0.2, loud: 0.3 })
-    behind[lord]?.opens(softer(synth, 0.45))
+    behind[lord]?.opens(softer(synth, 0.45 * (EVENED[lord] ?? 1)))
     return
   }
   const give = later(synth, 0.2)
   creak(give, { from: 66, to: 128, attack: 0.45, length: 0.2, loud: 0.34 })
   breath(give, { from: 220, to: 1500, attack: 0.5, length: 0.5, loud: 0.34 })
-  behind[lord]?.opens(later(synth, 0.3))
+  behind[lord]?.opens(softer(later(synth, 0.3), EVENED[lord] ?? 1))
   thump(later(synth, 0.92), 48, 0.4, 0.26, 0.4)
 }
