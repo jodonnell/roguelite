@@ -22,5 +22,5 @@ export const grandmother: HeroKind = {
     name: "Rapier",
     blurb: "Farther than anyone expects of her.",
   },
-  hand: { strength: 0.95, tempo: 1, arm: 1.12 },
+  hand: { strength: 0.95, tempo: 1, arm: 1.2 },
 }

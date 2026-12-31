@@ -23,7 +23,7 @@ export type WeaponLook = Readonly<{
 }>
 
 /** How far below the feet its tip is in a plunge, and how deep it sinks in. */
-const PLUNGE_UNDER = 57
+const PLUNGE_UNDER = 60
 const SUNK = 12
 /** The hands are never lower than this. */
 const HANDS_AT = -58
@@ -72,7 +72,7 @@ export const armWith = (
     highSwing,
     plungeWindup: {
       ...own.plungeWindup,
-      ...pointDown(8, PLUNGE_UNDER - 53, long),
+      ...pointDown(8, PLUNGE_UNDER - 56, long),
     },
     plunging: { ...own.plunging, ...pointDown(6, PLUNGE_UNDER, long) },
     slammed: { ...own.slammed, ...pointDown(58, SUNK, long) },

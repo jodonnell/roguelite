@@ -54,7 +54,7 @@ export const steeple: WeaponLook = {
           tall: 1.1,
           lean: 0.08,
           bodyX: 6,
-          ...hold(54, -78, 0.5),
+          ...hold(58, -78, 0.5),
           farHandX: 42,
           farHandY: -84,
         },
