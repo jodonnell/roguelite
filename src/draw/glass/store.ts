@@ -29,6 +29,8 @@ const send = (renderer: Renderer, source: TextureSource) => {
   source.autoGarbageCollect = false
   renderer.texture.initSource(source)
   source.resource = null
+  // Pixi keeps what it was made with, and the pixels with it.
+  Object.assign(source, { options: null })
 }
 
 const pixelsOf = ({ plan, layer, tile }: TileJob) => {
