@@ -1,9 +1,10 @@
 import type { Box } from "@/src/sim/body"
 import { CELL, type Grid } from "@/src/sim/grid"
 import { shutDoor } from "../sparks/doors"
-import { GOLD, PAPER, STONE } from "./look"
+import { GOLD, PAPER, STONE, WHITE } from "./look"
 import type { Shows, Tools } from "./show"
 
+const LILAC = ["#c9a2ff", "#efe0ff", "#a47cf0"]
 const RAIN = ["#8ad8ff", "#d8f4ff", "#5ab8f0"]
 
 /** What flies off furniture: pale, as its glint is. */
@@ -111,5 +112,27 @@ export const rooms = {
       { x, y: y - 140 },
       { count: 14, colors: RAIN, vy: -3, speed: 9, size: 20 },
     )
+  },
+  gatesShut(_event, { shakeBy }) {
+    shakeBy(16)
+  },
+  gatesOpened(event, { burst, ring, glow, beams }) {
+    const { x, y } = event
+    const hoard = { x, y: y - 40 }
+    ring(hoard, 230, GOLD, 24)
+    glow(hoard, 320, GOLD[0], 24)
+    beams(hoard, 330, GOLD, 40)
+    burst(hoard, {
+      count: 18,
+      colors: [...GOLD, WHITE],
+      vy: -9,
+      speed: 12,
+      size: 28,
+    })
+  },
+  arrived(event, { burst, ring, glow }) {
+    ring(event, 110, LILAC)
+    glow(event, 170, LILAC[0])
+    burst(event, { count: 8, colors: LILAC, speed: 9, size: 24 })
   },
 } satisfies Partial<Shows>

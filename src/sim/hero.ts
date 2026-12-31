@@ -43,6 +43,7 @@ export const JUMP_WAIT_STEPS = 8
 const ATTACK_WAIT_STEPS = 10
 const DASH_WAIT_STEPS = 6
 const SPELL_WAIT_STEPS = 10
+const CONJURE_WAIT_STEPS = 10
 const TAKE_WAIT_STEPS = 6
 
 /** What is left of the running speed while the sword is out, on the ground. */
@@ -93,6 +94,7 @@ export type Hero = Body & {
   attackWait: number
   dashWait: number
   spellWait: number
+  conjureWait: number
   takeWait: number
   /** Steps in which it can still jump as if it stood. */
   coyote: number
@@ -102,6 +104,8 @@ export type Hero = Body & {
   dashes: number
   dashRest: number
   spellRest: number
+  /** For how many steps it is still seen to cast a spell that it has found. */
+  conjuring: number
   /** How many times it has swung. */
   swings: number
   /** This swing goes up, and not ahead. */
@@ -141,6 +145,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   attackWait: 0,
   dashWait: 0,
   spellWait: 0,
+  conjureWait: 0,
   takeWait: 0,
   coyote: 0,
   isJumping: false,
@@ -148,6 +153,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   dashes: stats.dashes,
   dashRest: 0,
   spellRest: 0,
+  conjuring: 0,
   swings: 0,
   isHigh: false,
   isQuick: false,
@@ -168,6 +174,7 @@ export const readInput = (hero: Hero, input: Input) => {
   if (isPressed("jump")) hero.jumpWait = JUMP_WAIT_STEPS
   if (isPressed("attack")) hero.attackWait = ATTACK_WAIT_STEPS
   if (isPressed("spell")) hero.spellWait = SPELL_WAIT_STEPS
+  if (isPressed("conjure")) hero.conjureWait = CONJURE_WAIT_STEPS
   if (isPressed("up")) hero.takeWait = TAKE_WAIT_STEPS
   if (isPressed("dash")) hero.dashWait = DASH_WAIT_STEPS
   hero.held = input
@@ -449,6 +456,7 @@ export const stepHero = (
   hero.attackWait = countDown(hero.attackWait)
   hero.dashWait = countDown(hero.dashWait)
   hero.spellWait = countDown(hero.spellWait)
+  hero.conjureWait = countDown(hero.conjureWait)
   hero.takeWait = countDown(hero.takeWait)
   readInput(hero, input)
   hero.moveSteps += 1
@@ -456,6 +464,7 @@ export const stepHero = (
   hero.safeSteps = countDown(hero.safeSteps)
   hero.dashRest = countDown(hero.dashRest)
   hero.spellRest = countDown(hero.spellRest)
+  hero.conjuring = countDown(hero.conjuring)
   // What springs forgets nothing for as long as it stays in the air.
   if (stats.vault === 0 || hero.isGrounded) {
     hero.streakLeft = countDown(hero.streakLeft)

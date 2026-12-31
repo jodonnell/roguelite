@@ -15,7 +15,7 @@ import { INK } from "./look"
 
 /*
  * What is seen around Huffkin and Dame Treble, and isn't one of them: what they
- * throw at each other's heads in a quarrel, where she will come down, and what
+ * throw at each other's heads in a quarrel, that one is out of breath, where she will come down, and what
  * is heard of them when all is over.
  */
 
@@ -186,18 +186,55 @@ const drawLanding = () => {
   return g
 }
 
+/** A cloud of breath. Whoever gasps is open, and can be hit. */
+const cloud: Glass = [
+  disc(-17, 5, 17, 14, "#dff2ff", { light: 1.4, outer: 4.5 }),
+  disc(18, 6, 15, 12, "#dff2ff", { light: 1.4, outer: 4.5 }),
+  disc(1, -4, 21, 19, "#ffffff", { light: 1.6, outer: 4.5 }),
+]
+const GASPS = { count: 3, every: 16, rises: 104, aside: 34 }
+
+const createGasps = () => {
+  const { count, every, rises, aside } = GASPS
+  const clouds = Array.from({ length: count }, () => createPart(cloud).view)
+  return {
+    view: new Container({ children: clouds }),
+    draw(foe: Foe | undefined, alpha: number) {
+      clouds.forEach((one, i) => {
+        const since = foe ? foe.moodSteps + alpha - 3 - i * every : -1
+        one.visible = !!foe && foe.mood === "rest" && since > 0
+        if (!foe || !one.visible) return
+        const { x, y } = placeOf(foe, alpha)
+        const life = count * every
+        const part = (since % life) / life
+        const way = (i + Math.floor(since / life)) % 2 ? 1 : -1
+        one.position.set(
+          x + foe.facing * 24 + way * aside * easeOut(part),
+          y - foe.height - 6 - rises * easeOut(part),
+        )
+        one.rotation = way * part * 0.5
+        one.scale.set(Math.min(1, part * 6) * (0.75 + part * 0.4))
+        one.alpha = Math.min(1, (1 - part) * 2.5)
+      })
+    },
+  }
+}
+
 /** Each has the word for so long, and then the other. */
 const WORD_STEPS = 22
 
 export const createDuetView = (): DuetView => {
-  preloadGlass([puffing, singing, tuned])
+  preloadGlass([puffing, singing, tuned, cloud])
   const his = createPart(puffing).view
   const hers = createPart(singing).view
   const bubbles = new Container({ children: [his, hers] })
   let way: Graphics | null = null
   let encore: ReturnType<typeof createEncore> | null = null
   const landing = drawLanding()
-  const view = new Container({ children: [landing, bubbles] })
+  const [hisBreath, herBreath] = [createGasps(), createGasps()]
+  const view = new Container({
+    children: [landing, hisBreath.view, herBreath.view, bubbles],
+  })
 
   const say = (words: Container, foe: Foe, alpha: number, at: number) => {
     const { x, y } = placeOf(foe, alpha)
@@ -227,6 +264,9 @@ export const createDuetView = (): DuetView => {
         say(his, him, alpha, 0)
         say(hers, her, alpha, 1)
       }
+      // In a quarrel they need theirs for shouting.
+      hisBreath.draw(bubbles.visible ? undefined : him, alpha)
+      herBreath.draw(bubbles.visible ? undefined : her, alpha)
       landing.visible =
         her?.attack === "timber" &&
         her.mood === "windup" &&

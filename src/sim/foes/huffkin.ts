@@ -7,17 +7,19 @@ import {
   HEALTH,
   inRoom,
   isHarmless,
+  isRoused,
+  isShut,
   otherOf,
   paceOf,
   playDuet,
   quarrel,
   settle,
-  softness,
+  shake,
   sound,
   thud,
   type Turn,
 } from "./duet"
-import { type Foe, type FoeKind, turnToHero, wayToHero } from "./foe"
+import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
 const WIDTH = 150
 const HEIGHT = 130
@@ -79,10 +81,13 @@ const pump = (foe: Foe, run: Run) => {
 }
 
 const TURNS: Readonly<Record<string, Turn>> = {
-  /** Runs into the far wall, or into her. Jump over him, then hit him. */
+  /**
+   * Runs into the far wall, or into her. Jump over him, then hit him. Later on he
+   * takes aim once more from there: `aimX` tells that he has.
+   */
   barge: {
     windupSteps: 44,
-    restSteps: 92,
+    restSteps: 66,
     windup(foe, run) {
       settle(foe)
       if (foe.moodSteps < 44 * paceOf(foe) - AIMED_STEPS) turnToHero(foe, run)
@@ -93,13 +98,17 @@ const TURNS: Readonly<Record<string, Turn>> = {
       const isAhead = !!other && (other.x - foe.x) * foe.facing > 0
       if (other && isAhead && overlaps(boxOf(foe), boxOf(other))) {
         thud(foe, run, other.x)
+        foe.aimX = 0
         quarrel(run, [foe, other])
         return false
       }
       if (foe.moodSteps > 2 && foe.hitWall) {
         foe.vx = 0
         thud(foe, run)
-        return true
+        foe.aimX = isRoused(foe, run) && foe.aimX === 0 ? 1 : 0
+        if (foe.aimX === 0) return true
+        setMood(foe, "windup")
+        return false
       }
       foe.vx = foe.facing * BARGE_SPEED
       return false
@@ -108,7 +117,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Coughs up three balls of dust. A swing bursts them. */
   puffs: {
     windupSteps: 42,
-    restSteps: 80,
+    restSteps: 58,
     strike(foe, run) {
       settle(foe)
       foe.vx = 0
@@ -120,7 +129,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
         launch(run, {
           look: "puff",
           size: 52,
-          damage: 10,
+          damage: 15,
           gravity: 0,
           x: foe.x + facing * (WIDTH / 2),
           y: foe.y - HEIGHT / 2 + 26,
@@ -134,7 +143,7 @@ const TURNS: Readonly<Record<string, Turn>> = {
   /** Pumps her three times. Jump each wave as it comes. */
   chord: {
     windupSteps: 48,
-    restSteps: 0,
+    restSteps: 70,
     approach: gather,
     strike(foe, run) {
       settle(foe)
@@ -143,32 +152,40 @@ const TURNS: Readonly<Record<string, Turn>> = {
       if (isDue && moodSteps < PUMPS * PUMPS_APART) pump(foe, run)
       if (moodSteps < (PUMPS - 1) * PUMPS_APART + 14) return false
       const other = otherOf(foe, run)
-      if (!other) return true
-      quarrel(run, [foe, other])
-      return false
+      // She has breath left, and he has not.
+      if (other) {
+        other.attack = "ready"
+        setMood(other, "idle")
+      }
+      return true
     },
   },
   /** Shoots her up to the ceiling, and has no wind left. */
   skylark: {
     windupSteps: 54,
-    restSteps: 84,
+    restSteps: 62,
     approach: gather,
     strike: ({ moodSteps }) => moodSteps > 3,
   },
   /** Hops about on what is left of her. Run under him. */
   pogo: {
     windupSteps: 46,
-    restSteps: 104,
+    restSteps: 74,
     strike(foe, run) {
       if (foe.moodSteps === 1) Object.assign(foe, { aimX: 0, aimY: 0 })
       settle(foe)
       if (!foe.isGrounded) return false
       // `aimX` counts his hops, and `aimY` for how long he has stood.
       if (foe.aimY < 0) {
-        thud(foe, run)
         foe.aimX += 1
         foe.aimY = 0
-        if (foe.aimX === HOPS) return true
+        if (foe.aimX < HOPS) thud(foe, run)
+        else {
+          foe.aimX = 0
+          // Only the last one, or its wave would come together with the next hop.
+          shake(foe, run, foe.x)
+          return true
+        }
       }
       foe.vx = 0
       foe.aimY += 1
@@ -190,14 +207,14 @@ export const huffkin: FoeKind = {
   height: HEIGHT,
   health: HEALTH,
   weight: 40,
-  touch: 16,
+  touch: 21,
   gold: 110,
   isBoss: true,
   // He falls by himself, so that he can hop up through the balconies.
   flies: true,
   pace: paceOf,
   isHarmless,
-  softness,
+  guards: isShut,
   act(foe, run) {
     playDuet(foe, run, {
       turns: TURNS,
