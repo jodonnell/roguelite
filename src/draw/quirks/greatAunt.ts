@@ -58,8 +58,8 @@ const head: Glass = [
     light: 1.2,
   },
   // Small round spectacles, and a mouth that has seen better.
-  disc(6, -15, 7.5, 7.5, "#f4fffb", { outer: 3, light: 1.4 }),
-  disc(23, -15, 6.5, 7.5, "#f4fffb", { outer: 3, light: 1.4 }),
+  disc(6, -15, 7.5, 7.5, "#8cf5c8", { outer: 3, light: 1.6 }),
+  disc(23, -15, 6.5, 7.5, "#8cf5c8", { outer: 3, light: 1.6 }),
   disc(8, -14, 2.4, 3, "#1a3a40", { outer: 1, light: 0.4 }),
   disc(24.5, -14, 2.4, 3, "#1a3a40", { outer: 1, light: 0.4 }),
   {
