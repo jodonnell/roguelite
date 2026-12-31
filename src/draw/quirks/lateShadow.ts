@@ -1,6 +1,6 @@
 import type { Run } from "@/src/sim/state"
 import { SHADOW_LATE } from "@/src/sim/quirks/lateShadow"
-import { heroLooks } from "../heroes"
+import { glassOf } from "../hero"
 import { createFigure } from "../heroes/figure"
 import { Container } from "pixi.js"
 import type { HeroFigure } from "../look"
@@ -16,16 +16,13 @@ export const lateShadow: QuirkLook = ({ burst }) => {
   view.tint = NIGHT
   view.alpha = 0
   let figure: HeroFigure | null = null
+  let weapon: Run["weapon"] = null
   let past: Run[] = []
   let last = -1
 
   return {
     behind: view,
     step(run) {
-      if (!figure) {
-        figure = createFigure(heroLooks[run.heir.hero])
-        view.addChild(figure.view)
-      }
       if (run.events.some(({ type }) => type === "room")) past = []
       if (run.step === last) return
       last = run.step
@@ -46,6 +43,13 @@ export const lateShadow: QuirkLook = ({ burst }) => {
       if (past.length <= SHADOW_LATE) {
         view.alpha = 0
         return
+      }
+      // It takes up another weapon late, too.
+      if (!figure || weapon !== past[0].weapon) {
+        figure?.view.destroy({ children: true })
+        figure = createFigure(glassOf(past[0]))
+        view.addChild(figure.view)
+        ;({ weapon } = past[0])
       }
       figure.step(past[0])
       view.alpha = Math.min(SEEN, view.alpha + 0.05)

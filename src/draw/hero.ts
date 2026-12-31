@@ -29,7 +29,7 @@ type Shown = Readonly<{
 }>
 
 /** The hero of a run, with what it holds now. */
-const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
+export const glassOf = ({ heir: { hero }, weapon }: Run): HeroGlass => {
   const own = heroLooks[hero]
   return weapon ? armWith(own, weaponLooks[weapon], heroes[hero].hand.arm) : own
 }
