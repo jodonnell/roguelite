@@ -77,6 +77,18 @@ export const foeFire: Glass = [
   pane([0, -2, -7, -14, -2, -34, 8, -14], "#f6ffb0", { light: 1.6, outer: 2 }),
 ]
 
+/** It flies to the right, and its point is at 0, 0. */
+export const needle: Glass = [
+  pane([0, 0, -20, -5, -58, -4, -58, 4, -20, 5], ["#dcecff", "#b8d4ff"], {
+    isSharp: true,
+    light: 1.35,
+    cut: strips(0, 24),
+    outer: 4,
+    inner: 1.6,
+  }),
+  pane(ellipse(-62, 0, 11, 10), "#ff9ad0", { light: 1.3, outer: 4 }),
+]
+
 /** As long as it can get, from the mouth at 0, 0 to the right. */
 export const FLAME_LENGTH = 430
 export const flame: Glass = [

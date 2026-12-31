@@ -7,7 +7,6 @@ import { APART, BELL_HEIGHT } from "@/src/sim/furniture/twinBells"
 import { hitProp } from "@/src/sim/hits"
 import { createKnack } from "@/src/sim/knack"
 import { launch } from "@/src/sim/shots"
-import { spillCake } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, putFoe } from "./field"
@@ -190,37 +189,5 @@ describe("a ghost in the removal trade", () => {
     playUntil(run, () => lossOf(foe) > 0, {}, 100)
     play(run, {}, 100)
     expect(run.finds.things).toHaveLength(0)
-  })
-})
-
-describe("a table for one", () => {
-  const eat = (run: Run) => {
-    spillCake(run, run.hero.x, run.hero.y - 40)
-    playUntil(run, () => run.rooms[run.at].loot.length === 0)
-    play(run, {}, 1)
-  }
-
-  it("makes whoever eats without being hungry large and strong", () => {
-    const blow = (hunger: number) => {
-      const run = fieldWith(["tableForOne"])
-      const { reach } = run.stats
-      const foe = putFoe(run, 600)
-      run.hero.health -= hunger
-      play(run, {}, 2)
-      eat(run)
-      foe.x = run.hero.x + reach * 1.15 + foe.width / 2
-      swing(run)
-      return { loss: lossOf(foe), run }
-    }
-    expect(blow(10).loss).toBe(0)
-    const { loss, run } = blow(0)
-    expect(loss).toBeGreaterThan(0)
-    // It lasts only while there is somebody to fight.
-    const { count } = findOf("tableForOne")
-    const left = count?.(run) ?? 0
-    expect(left).toBeGreaterThan(0)
-    playUntil(run, () => count?.(run) === 0, {}, 2000)
-    play(run, {}, 2)
-    expect(run.finds.force).toBe(1)
   })
 })

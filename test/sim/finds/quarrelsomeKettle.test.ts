@@ -20,9 +20,12 @@ describe("the quarrelsome kettle", () => {
     expect(lossOf(dashAway([]).near)).toBe(0)
   })
 
-  it("lets the steam blow over", () => {
+  it("lets the steam blow over, and the fire go out", () => {
     const { run, near } = dashAway(["quarrelsomeKettle"])
-    playUntil(run, ({ finds }) => finds.things.length === 0)
+    playUntil(
+      run,
+      ({ finds }) => finds.things.length + finds.burning.length === 0,
+    )
     const { health } = near
     play(run, {}, 100)
     expect(near.health).toBe(health)

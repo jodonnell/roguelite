@@ -11,11 +11,12 @@ const WIDE_RING = 500
 
 /** Finds that do something, and those that are found. */
 export const finds = {
-  find(event, { burst, ring, glow, pops }) {
+  find(event, { burst, ring, glow, pops, numbers }) {
     const { colors } = findLooks[event.find]
-    const { reach } = event
+    const { reach, value = 0 } = event
     // It is only heard.
     if (reach === 0) return
+    if (value > 0) numbers.heal(value, { x: event.x, y: event.y - 110 })
     ring(event, reach, colors)
     if (reach > WIDE_RING) {
       for (const part of [0.35, 0.68]) ring(event, reach * part, colors)

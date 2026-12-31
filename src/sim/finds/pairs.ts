@@ -18,20 +18,24 @@ export const pairs: readonly Pair[] = [
     line: "The comet drags the steam along when it runs.",
   },
   {
-    both: ["leftBehindShadow", "duchessCushion"],
-    line: "You can plunge onto your own shadow, and bounce.",
-  },
-  {
     both: ["threeLeggedMetronome", "sockThunder"],
     line: "Every crit calls down lightning.",
   },
   {
     both: ["eggshellCrown", "lateClock"],
-    line: "A wound that never comes mends the crown.",
+    line: "A healed wound mends the crown.",
   },
   {
     both: ["eggshellCrown", "sockThunder"],
     line: "Every crit calls down lightning.",
+  },
+  {
+    both: ["tableForOne", "lastCandleEnd"],
+    line: "A giant below half health deals four times the damage.",
+  },
+  {
+    both: ["duchessCushion", "lateClock"],
+    line: "Needles that kill heal the wound at once.",
   },
   {
     both: ["tableForOne", "dragonsLeftovers"],

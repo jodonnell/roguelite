@@ -85,9 +85,9 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     noise(synth, { from: 300, to: 1300, q: 0.6, ...roar, loud: 0.3 })
     tone(synth, { from: 95, to: 62, ...roar, loud: 0.2 })
   },
-  duchessCushion(synth, reach) {
-    // The more it is sat on, the more it says so.
-    const deep = 190 - Math.min(90, reach / 4)
+  duchessCushion(synth) {
+    // It is sat on once more, and all the needles are off.
+    const deep = 150
     tone(synth, {
       type: "sawtooth",
       from: deep * 1.3,
@@ -98,7 +98,8 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       loud: 0.2,
       wobble: { rate: 26, depth: deep * 0.16 },
     })
-    noise(synth, { from: 700, to: 250, length: 0.2, loud: 0.24 })
+    noise(synth, { from: 2600, to: 5200, length: 0.16, loud: 0.22 })
+    tinkle(later(synth, 0.04), 4, 0.05)
   },
   eggshellCrown(synth, reach) {
     if (reach > 200) {
@@ -123,29 +124,11 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     glow(synth, pitchOf("A4"), 0.12, 0.7)
   },
   jestersApplause: clap,
-  lastCandleEnd(synth, reach) {
-    if (reach === 0) {
-      // Out they go.
-      noise(synth, {
-        from: 1500,
-        to: 500,
-        length: 0.4,
-        loud: 0.2,
-        attack: 0.05,
-      })
-      return
-    }
+  lastCandleEnd(synth) {
     noise(synth, { from: 900, to: 3000, length: 0.12, loud: 0.24 })
     glow(later(synth, 0.05), pitchOf("D5"), 0.12, 0.5)
   },
-  lateClock(synth, reach) {
-    if (reach === 0) {
-      // It is here after all.
-      for (const after of [0, 0.09, 0.18]) {
-        bell(synth, { pitch: pitchOf("C6"), length: 0.2, loud: 0.13, after })
-      }
-      return
-    }
+  lateClock(synth) {
     knock(synth, 700, 0.12)
     for (const [i, note] of ["A5", "D6"].entries()) {
       bell(synth, {
@@ -235,16 +218,10 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       boom(synth, 46, 0.36, 0.24)
       return
     }
-    if (reach > 100) {
-      // Somebody grows.
-      tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
-      tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
-      return
-    }
-    bell(synth, { pitch: pitchOf("F5"), length: 0.5, loud: 0.16 })
-    knock(later(synth, 0.12), 520, 0.1)
+    // Somebody grows.
+    tone(synth, { from: 110, to: 330, attack: 0.1, length: 0.5, loud: 0.26 })
+    tone(synth, { from: 165, to: 495, attack: 0.1, length: 0.5, loud: 0.12 })
   },
-
   threeLeggedMetronome(synth) {
     knock(synth, 1050, 0.1)
     knock(later(synth, 0.07), 780, 0.08)

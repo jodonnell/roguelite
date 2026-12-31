@@ -4,7 +4,7 @@ import { pairOf, pairs } from "@/src/sim/finds/pairs"
 import { STEAM_REACH } from "@/src/sim/finds/quarrelsomeKettle"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "../play"
-import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
+import { fieldWith, lossOf, putFoe } from "./field"
 
 const isReady = ({ freeze, hero }: Run) => freeze === 0 && hero.move === "free"
 const swing = (run: Run) => {
@@ -74,19 +74,6 @@ describe("pairs that do something wonderful", () => {
     const alone = scalds(["quarrelsomeKettle"])
     const both = scalds(["quarrelsomeKettle", "cometOnALeash"])
     expect(both).toBeGreaterThan(alone + STEAM_REACH)
-  })
-
-  it("let a plunge bounce off one's own shadow, once", () => {
-    const bounces = (finds: readonly FindName[]) => {
-      const run = fieldWith(finds)
-      const { x } = run.hero
-      play(run, { right: true, dash: true }, 1)
-      playUntil(run, isReady)
-      run.hero.x = x
-      return plungeDown(run).filter(({ type }) => type === "bounce").length
-    }
-    expect(bounces(["leftBehindShadow"])).toBe(0)
-    expect(bounces(["leftBehindShadow", "duchessCushion"])).toBe(1)
   })
 
   it("mend the crown with a wound that never comes", () => {

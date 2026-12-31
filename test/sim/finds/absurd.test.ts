@@ -121,7 +121,7 @@ describe("two finds together", () => {
 
 describe("all finds together", () => {
   it("still make a game", () => {
-    check(findNames)
+    check(findNames, 20)
   })
 
   it("go the same way again with the same seed", () => {

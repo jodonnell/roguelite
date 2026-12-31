@@ -1,31 +1,30 @@
 import type { Find } from "./find"
-import { foesNear, mightOf, nip, setTally, tallyOf, tell } from "./harm"
+import { foesNear, heroMiddle, hit, mightOf, putThing, tell } from "./harm"
 
-const MOST_BOUNCES = 5
-/** Of a blow, for each bounce so far. */
-const PUFF = 0.3
-const REACH = 110
-const REACH_GROWS = 16
+/** The needles fly so fast, for so long. */
+const SPEED = 24
+const FLY_STEPS = 18
+const PRICK = 2
 
 export const duchessCushion: Find = {
   name: "The Duchess's Cushion",
   line: "She never sat on it twice. It wouldn't let her.",
-  does: "Each bounce of a plunge bursts around you, harder every time. After the fifth, or if you land, it begins anew.",
+  does: "Get hurt: needles fly at every enemy nearby.",
   theme: "thorns",
   on: {
-    bounce(run, bounce) {
-      const bounces = (tallyOf(run, "duchessCushion") % MOST_BOUNCES) + 1
-      setTally(run, "duchessCushion", bounces)
-      const reach = REACH + REACH_GROWS * bounces
-      tell(run, "duchessCushion", bounce, reach)
-      // It doesn't throw them, as the next bounce needs somebody to land on.
-      for (const foe of foesNear(run, bounce, reach)) {
-        nip(run, foe, mightOf(run) * PUFF * bounces, bounce.x)
-      }
+    heroHurt(run) {
+      if (run.ending) return
+      const from = heroMiddle(run)
+      tell(run, "duchessCushion", from, 0)
+      putThing(run, { find: "duchessCushion", ...from, lasts: FLY_STEPS })
     },
   },
-  step(run) {
-    if (run.hero.isGrounded) setTally(run, "duchessCushion", 0)
+  move(run, ring) {
+    ring.reach += SPEED
+    for (const foe of foesNear(run, ring, ring.reach)) {
+      if (ring.struck.includes(foe.id)) continue
+      ring.struck.push(foe.id)
+      hit(run, foe, mightOf(run) * PRICK, ring.x)
+    }
   },
-  count: (run) => tallyOf(run, "duchessCushion"),
 }

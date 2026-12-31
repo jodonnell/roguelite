@@ -13,6 +13,8 @@ const GAINS = {
   fire: 0.5,
   /** Of what a blow does, on top of what a crit has. */
   crits: 0.5,
+  /** Of a wound, which is taken away. */
+  thorns: 0.15,
 } as const
 
 /** What all of them gain by those beyond the first. */

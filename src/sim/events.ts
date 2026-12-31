@@ -180,8 +180,8 @@ export type GameEvent = Readonly<
     | { type: "knock"; id: number; isHit: boolean }
     /** An upgrade does something here, as far as this, in a word of its own. */
     | { type: "upgrade"; upgrade: UpgradeName; what: string; reach: number }
-    /** A find does something here, as far as this. */
-    | { type: "find"; find: FindName; reach: number }
+    /** A find does something here, as far as this, and may give some health. */
+    | { type: "find"; find: FindName; reach: number; value?: number }
     /** What a candle of the gate does here, in a word of its own, as far as this. */
     | { type: "candle"; candle: CandleName; what: string; reach: number }
     /** Something was done that goes into the chronicle. */

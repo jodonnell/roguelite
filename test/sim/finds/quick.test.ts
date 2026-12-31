@@ -92,12 +92,6 @@ describe("finds with one bounce after the other", () => {
     play(run, {}, 3)
     expect(beside.health).toBeLessThan(before)
   })
-
-  it("has the cushion begin anew after its largest burst", () => {
-    const { losses } = bounceOn(["duchessCushion"], 6)
-    expect(losses[4]).toBeGreaterThan(losses[0])
-    expect(losses[5]).toBeCloseTo(losses[0])
-  })
 })
 
 describe("what finds do by themselves", () => {

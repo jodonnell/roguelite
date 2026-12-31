@@ -1,4 +1,3 @@
-import { isWon } from "@/src/sim/room"
 import type { Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
@@ -96,10 +95,6 @@ export const nip = (
   run.events.push({ type: "nip", x, y, foe: foe.id, damage })
 }
 
-/** Whether the foe that has just fallen was the last one of its room. */
-export const hasJustWon = ({ rooms, at, ending }: Run): boolean =>
-  isWon(rooms[at]) && !ending
-
 export const hasFind = ({ finds }: Run, find: FindName): boolean =>
   finds.has.includes(find)
 
@@ -164,5 +159,11 @@ export const floorUnder = (grid: Grid, x: number, y: number): number | null => {
 }
 
 /** Shows that a find does something here, as far as this. */
-export const tell = (run: Run, find: FindName, { x, y }: Place, reach = 60) =>
-  run.events.push({ type: "find", find, x, y, reach })
+export const tell = (
+  run: Run,
+  find: FindName,
+  { x, y }: Place,
+  reach = 60,
+  /** The health that it gives. */
+  value = 0,
+) => run.events.push({ type: "find", find, x, y, reach, value })

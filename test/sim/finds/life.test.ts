@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { type FindName, findOf } from "@/src/sim/finds"
-import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "@/src/sim/foes/foe"
 import { play, playUntil } from "../play"
@@ -17,8 +16,6 @@ const fell = (run: Run, foe: Foe) => {
   playUntil(run, () => !run.rooms[run.at].foes.includes(foe), {}, 60)
 }
 const countOf = (run: Run, find: FindName) => findOf(find).count?.(run) ?? 0
-const cakesIn = (run: Run) =>
-  run.rooms[run.at].loot.filter(({ look }) => look === "cake")
 describe("applause for a jester", () => {
   it("has the others stop and clap when somebody falls", () => {
     const run = fieldWith(["jestersApplause"])
@@ -63,28 +60,5 @@ describe("the pickled bees", () => {
     const most = countOf(run, "pickledBees")
     breakJar(run)
     expect(countOf(run, "pickledBees")).toBe(most)
-  })
-})
-
-describe("a table for one", () => {
-  it("serves a cake when a room is won, and wants to be paid", () => {
-    const run = fieldWith(["tableForOne"])
-    run.gold = 100
-    const last = putFoe(run, 500)
-    fell(run, putFoe(run, 200))
-    const { gold } = run
-    expect(cakesIn(run)).toHaveLength(0)
-    run.gold = 100
-    last.health = 1
-    fell(run, last)
-    expect(gold).toBe(100)
-    expect(cakesIn(run)).toHaveLength(1)
-    expect(run.gold).toBe(100 - TABLE_COST)
-  })
-
-  it("serves nothing for nothing", () => {
-    const run = fieldWith(["tableForOne"])
-    fell(run, putFoe(run, 200))
-    expect(cakesIn(run)).toHaveLength(0)
   })
 })

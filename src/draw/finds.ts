@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { type FindName, findOf } from "@/src/sim/finds"
 import { isWhole } from "@/src/sim/finds/eggshellCrown"
 import type { Thing } from "@/src/sim/finds/find"
+import { isLit } from "@/src/sim/finds/lastCandleEnd"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
 import { SHADOW_WAITS } from "@/src/sim/finds/leftBehindShadow"
 import { blowStats } from "@/src/sim/hero"
@@ -16,6 +17,7 @@ import {
   foeFire,
   headCrown,
   moon,
+  needle,
   PUFF_SIZE,
   puff,
   slash,
@@ -50,8 +52,10 @@ type Show = (thing: Thing, at: Place, moment: Moment) => void
 
 const TURN = Math.PI * 2
 const PUFFS = 11
-/** How high a cold flame is. */
-const FLAME_HIGH = 72
+/** So many needles fly apart. */
+const NEEDLES = 18
+/** So many cold flames are around whoever has little health left. */
+const COLD_FLAMES = 6
 /** How far the sun of a bottle goes down. */
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
@@ -85,6 +89,7 @@ export const createFindsView = (): FindsView => {
     clock,
     hush,
     foeFire,
+    needle,
     comet,
     bee,
     jar,
@@ -119,25 +124,17 @@ export const createFindsView = (): FindsView => {
     }
   }
 
-  const candle: Show = ({ age, reach }, at, { run, alpha, now }) => {
-    const grown = clamp((age + alpha) / 14)
-    const flames = run.finds.tallies.lastCandleEnd ?? 0
-    // So that one sees how far they burn, however few there are.
-    under
-      .circle(at.x, at.y, reach * grown)
-      .stroke({ color: "#8ac0ff", width: 3, alpha: 0.12 + flames * 0.03 })
-    for (let i = 0; i < flames; i += 1) {
-      const way = (i / flames) * TURN + now * 0.022
-      const high = 0.82 + 0.18 * Math.sin(now * 0.21 + i * 2.4)
-      // Their tips are as far out as they burn.
-      const far = (reach - FLAME_HIGH * high) * grown
-      clouds.put(coldFlame, {
+  /** A ring of needles that flies apart, as far as they prick. */
+  const pricks: Show = ({ age, lasts, reach }, at, { alpha }) => {
+    const part = clamp((age + alpha) / lasts)
+    const far = Math.max(20, reach - (1 - alpha) * (reach / Math.max(1, age)))
+    for (let i = 0; i < NEEDLES; i += 1) {
+      const way = (i / NEEDLES) * TURN + 0.2
+      small.put(needle, {
         x: at.x + Math.cos(way) * far,
         y: at.y + Math.sin(way) * far,
-        angle: way + Math.PI / 2 + Math.sin(now * 0.13 + i) * 0.1,
-        wide: 0.9,
-        high,
-        alpha: 0.86 * grown,
+        angle: way,
+        alpha: 1 - clamp((part - 0.75) / 0.25),
       })
     }
   }
@@ -357,7 +354,7 @@ export const createFindsView = (): FindsView => {
   /** Those that are not here are seen in effects alone. */
   const shows: Partial<Record<FindName, Show>> = {
     quarrelsomeKettle: steam,
-    lastCandleEnd: candle,
+    duchessCushion: pricks,
     leftBehindShadow: shadow,
     sockThunder: thunder,
     cometOnALeash: runsRound,
@@ -414,6 +411,19 @@ export const createFindsView = (): FindsView => {
       over
         .arc(at.x, at.y, 33, -Math.PI / 2, -Math.PI / 2 + TURN * (1 - hurry))
         .stroke({ color: "#ffe9a8", width: 5 })
+    }
+    if (isLit(run)) {
+      for (let i = 0; i < COLD_FLAMES; i += 1) {
+        const way = (i / COLD_FLAMES) * TURN + now * 0.03
+        const high = 0.7 + 0.14 * Math.sin(now * 0.21 + i * 2.4)
+        clouds.put(coldFlame, {
+          x: x + Math.cos(way) * 62,
+          y: y - 30 + Math.sin(way) * 22,
+          wide: high,
+          high,
+          angle: Math.sin(now * 0.13 + i) * 0.1,
+        })
+      }
     }
     if (!finds.has.includes("librariansShush")) return
     for (const foe of run.rooms[run.at].foes) {

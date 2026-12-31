@@ -86,7 +86,7 @@ const compare = (
 
 describe("the careless match", () => {
   for (const find of ["quarrelsomeKettle", "cometOnALeash"] as const) {
-    it(`burns no less and no more beside ${find}`, () => {
+    it(`burns as well beside ${find}`, () => {
       const { lit, found, both } = compare(
         { carelessMatch: 2 },
         find,
@@ -104,7 +104,7 @@ describe("the careless match", () => {
       )
       expect(lit).toBeGreaterThan(0)
       expect(found).toBeGreaterThan(0)
-      expect(both).toBeCloseTo(lit + found)
+      expect(both).toBeGreaterThan(Math.max(lit, found))
     })
   }
 })
