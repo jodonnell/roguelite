@@ -1,3 +1,5 @@
+import { daze, stunOf } from "@/src/sim/champions/bearing"
+import { CHAMPION_WEIGHT, isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
 import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
@@ -146,16 +148,24 @@ const rise = (state: BellguardKnack, run: Run) => {
   tell(run, "rise", 0)
 }
 
+/** How fast something that is this fast makes a foe. A crown weighs a lot. */
+const speedOf = ({ reign }: Foe, speed: number) =>
+  reign ? speed / CHAMPION_WEIGHT : speed
+
 const stun = (foe: Foe, from: Place, steps: number) => {
-  if (kindOf(foe.kind).weight >= STEADY_WEIGHT) {
-    foe.stunSteps = Math.max(foe.stunSteps, Math.min(steps, STEADY_STUN_STEPS))
+  if (isAtTrick(foe)) return
+  const { weight, isBoss } = kindOf(foe.kind)
+  if (weight >= STEADY_WEIGHT) {
+    const most = stunOf(foe, Math.min(steps, STEADY_STUN_STEPS))
+    foe.stunSteps = Math.max(foe.stunSteps, most)
     foe.vx = 0
     if (foe.mood === "strike") setMood(foe, "rest")
+    // It gives up its turn. Those that need none only hold their breath.
+    if (foe.mood === "windup" && !isBoss) setMood(foe, "idle")
     return
   }
-  foe.stunSteps = Math.max(foe.stunSteps, steps)
-  foe.vx = foe.x < from.x ? -STUN_PUSH : STUN_PUSH
-  setMood(foe, "idle")
+  foe.vx = speedOf(foe, foe.x < from.x ? -STUN_PUSH : STUN_PUSH)
+  daze(foe, steps, "idle")
 }
 
 /** Sends a shot at the nearest foe, or back to where it came from. */
@@ -256,13 +266,14 @@ const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
 const canBowl = ({ hero, stats }: Run, foe: Foe) =>
   Math.abs(hero.vx) > stats.speed * BOWLS_FROM &&
   foe.mood !== "strike" &&
+  !isAtTrick(foe) &&
   kindOf(foe.kind).weight < STEADY_WEIGHT
 
 const bowl = (run: Run, foe: Foe) => {
   const { hero } = run
   stun(foe, hero, BOWLED_STEPS)
-  foe.vx = hero.vx + Math.sign(hero.vx) * BOWL_PUSH
-  foe.vy = -BOWL_UP
+  foe.vx = speedOf(foe, hero.vx + Math.sign(hero.vx) * BOWL_PUSH)
+  foe.vy = speedOf(foe, -BOWL_UP)
   run.freeze = Math.max(run.freeze, BOWL_FREEZE)
   tell(run, "bowled", 0.2, middleOf(foe))
 }

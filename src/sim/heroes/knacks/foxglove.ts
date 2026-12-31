@@ -7,13 +7,15 @@ import {
   isThin,
   slantAt,
 } from "@/src/sim/grid"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { daze, heftOf, stunOf } from "@/src/sim/champions/bearing"
+import { isAtTrick } from "@/src/sim/champions/champion"
+import type { Foe } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import { boxOfProp } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import type { ShotLook } from "@/src/sim/shots"
-import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { boxesOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
 import type { Knack } from "./knack"
@@ -95,6 +97,8 @@ export type FoxgloveKnack = {
   swarm: Swarm | null
   /** Steps until they can go out again. */
   swarmRest: number
+  /** The champions that a flower has held, and how often they had attacked by then. */
+  wary: Record<number, number>
 }
 
 export const MOST_FLOWERS = 3
@@ -289,6 +293,14 @@ const hold = (flower: Flower, foe: Foe) => {
   foe.stunSteps = Math.max(foe.stunSteps, 2)
 }
 
+/** A champion tears loose, and isn't caught again before it has attacked. */
+const canHold = ({ wary, flowers }: FoxgloveKnack, foe: Foe) =>
+  foe.safeSteps === 0 &&
+  heftOf(foe) < STEADY_WEIGHT &&
+  !isAtTrick(foe) &&
+  (!foe.reign || wary[foe.id] !== foe.reign.attacks) &&
+  !flowers.some((other) => other.foe === foe.id)
+
 /** Catches the first shot or foe that comes by. */
 const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   const box = boxOfFlower(flower)
@@ -305,18 +317,15 @@ const catchIn = (state: FoxgloveKnack, run: Run, flower: Flower) => {
     return
   }
   const foe = run.rooms[run.at].foes.find(
-    (one) =>
-      one.safeSteps === 0 &&
-      kindOf(one.kind).weight < STEADY_WEIGHT &&
-      !state.flowers.some((other) => other.foe === one.id) &&
-      overlaps(box, boxOf(one)),
+    (one) => canHold(state, one) && overlaps(box, boxOf(one)),
   )
   if (!foe) return
   flower.foe = foe.id
-  flower.holdSteps = HOLD_STEPS
+  flower.holdSteps = stunOf(foe, HOLD_STEPS)
   flower.holdX = foe.x
   flower.holdY = foe.y
-  setMood(foe, "idle")
+  if (foe.reign) state.wary[foe.id] = foe.reign.attacks
+  daze(foe, 2, "idle")
   hold(flower, foe)
   tell(run, "catch", mouthOf(flower), 0.15)
 }
@@ -658,6 +667,7 @@ export const foxglove: Knack<FoxgloveKnack> = {
     swapRest: 0,
     swarm: null,
     swarmRest: 0,
+    wary: {},
   }),
 
   step(state, run) {
@@ -688,5 +698,6 @@ export const foxglove: Knack<FoxgloveKnack> = {
     state.swarmRest = 0
     state.aimSteps = 0
     state.aim = null
+    state.wary = {}
   },
 }

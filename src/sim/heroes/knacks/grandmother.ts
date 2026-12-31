@@ -2,7 +2,6 @@ import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import type { BlowKind, Knack } from "./knack"
 import { callHome, stepLoose } from "./yarn/loose"
 import { stepNeedle, throwNeedle } from "./yarn/needle"
@@ -11,7 +10,7 @@ import { daze, goThrough, stepPull, STUN_BRAKING, tug } from "./yarn/tug"
 import {
   createYarn,
   handOf,
-  HEAVY,
+  isHeavy,
   isSewn,
   sew,
   sewnFoes,
@@ -79,8 +78,7 @@ const stepHem = (run: Run, yarn: Yarn) => {
   if (yarn.hemSteps === 0) return
   yarn.hemSteps -= 1
   for (const foe of sewnFoes(run, yarn)) {
-    const { weight } = kindOf(foe.kind)
-    if (weight >= HEAVY || foe.isGrounded) continue
+    if (isHeavy(foe) || foe.isGrounded) continue
     foe.stunSteps = Math.max(foe.stunSteps, HEM_STUN)
     foe.vy = Math.min(HEM_SPEED, farToPlatform(run, foe) / STUN_BRAKING)
   }
@@ -117,7 +115,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
   hit(yarn, run, { foe, kind, damage }) {
     if (kind === "knack") return
     if (yarn.pull?.kind === "through" && yarn.pull.foe === foe.id) {
-      if (kindOf(foe.kind).weight < HEAVY) daze(foe)
+      if (!isHeavy(foe)) daze(foe)
     }
     shareBlow(run, yarn, foe, damage)
     if (kind === "plunge") yarn.hemSteps = HEM_STEPS

@@ -1,4 +1,6 @@
 import { boxOf, type Box, moveBody, overlaps } from "@/src/sim/body"
+import { heftOf } from "@/src/sim/champions/bearing"
+import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -13,11 +15,12 @@ const STEADY_WEIGHT = 5
 const SWALLOWS = 85
 
 const pull = (run: Run, foe: Foe, x: number, y: number) => {
-  const { flies, weight } = kindOf(foe.kind)
+  const { flies } = kindOf(foe.kind)
+  const weight = heftOf(foe)
   const across = x - foe.x
   const down = y - (foe.y - foe.height / 2)
   const away = Math.hypot(across, down)
-  if (weight >= STEADY_WEIGHT || away > MOON_REACH) return
+  if (weight >= STEADY_WEIGHT || away > MOON_REACH || isAtTrick(foe)) return
   const speed = PULL_SPEED / Math.max(1, weight)
   // The foe goes on by itself. This only draws it along.
   const drawn = { ...foe, vx: 0, vy: 0 }

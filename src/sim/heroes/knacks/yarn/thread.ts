@@ -1,14 +1,14 @@
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
+import { isAtTrick } from "@/src/sim/champions/champion"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import {
   farBetween,
   foeWith,
   handOf,
-  HEAVY,
+  isHeavy,
   isSewn,
   type Knot,
   middleOf,
@@ -27,11 +27,14 @@ const FARTHEST = 1100
 /** What each other foe on the thread takes of a blow. */
 const SHARE = 0.4
 
-/** Stops a foe as a wall would. One that isn't heavy goes head over heels. */
+/**
+ * Stops a foe as a wall would. One that isn't heavy goes head over heels, and a
+ * champion goes on with its trick.
+ */
 const trip = (run: Run, foe: Foe, way: Direction) => {
   hurtFoe(run, foe, ownStats(run).damage * TRIP_DAMAGE, way, { kind: "knack" })
-  foe.hitWall = true
-  if (kindOf(foe.kind).weight >= HEAVY) return
+  if (!isAtTrick(foe)) foe.hitWall = true
+  if (isHeavy(foe)) return
   setMood(foe, "rest")
   foe.stunSteps = TRIPPED_STEPS
   foe.vx = way * 3

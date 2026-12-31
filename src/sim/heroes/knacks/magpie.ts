@@ -1,4 +1,6 @@
 import { type Body, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { stunOf } from "@/src/sim/champions/bearing"
+import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, startMove } from "@/src/sim/hero"
@@ -70,7 +72,7 @@ const PULL_HOP = 9
 const FIRST_PULLS = 31
 
 const ROBBED_STEPS = 360
-/** A boss is soon itself again, and has nothing new for a while. */
+/** A boss or a champion is soon itself again, and has nothing new for a while. */
 const BOSS_ROBBED_STEPS = 90
 const BOSS_BARE_STEPS = 300
 /** So long it is baffled, and only stands there. */
@@ -162,21 +164,25 @@ const pluck = (state: MagpieKnack, run: Run, shot: Shot) => {
   tellOf(run, "plucked", 0.15, { x, y })
 }
 
-/** Leaves a foe without its trick, and stops what it was about to do with it. */
+/**
+ * Leaves a foe without its trick, and stops what it was about to do with it. But a
+ * champion goes on with a trick that it has begun.
+ */
 const rob = (state: MagpieKnack, run: Run, foe: Foe) => {
   const { hero, stats } = run
   const { x, y } = middleOf(foe)
   const { isBoss } = kindOf(foe.kind)
-  const steps = isBoss ? BOSS_ROBBED_STEPS : ROBBED_STEPS
+  const isLord = isBoss || !!foe.reign
+  const steps = isLord ? BOSS_ROBBED_STEPS : ROBBED_STEPS
   state.robbed[foe.id] = {
-    steps,
+    steps: isAtTrick(foe) ? 0 : steps,
     lasts: steps,
-    until: isBoss ? BOSS_BARE_STEPS : steps,
+    until: isLord ? BOSS_BARE_STEPS : steps,
   }
   state.collar.push({ trinket: trinketOf(foe.kind), thrown: 0 })
-  foe.stunSteps = Math.max(foe.stunSteps, BAFFLED_STEPS)
+  foe.stunSteps = Math.max(foe.stunSteps, stunOf(foe, BAFFLED_STEPS))
   interrupt(run, foe)
-  if (!isBoss) setMood(foe, "idle")
+  if (!isBoss && !isAtTrick(foe) && !keepsItsMood(foe)) setMood(foe, "idle")
   scatterGold(run, foe.purse, x, y)
   foe.purse = 0
   hero.airJumps = stats.airJumps

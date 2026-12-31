@@ -10,7 +10,7 @@ import {
   drop,
   farBetween,
   foeWith,
-  HEAVY,
+  isHeavy,
   type Knot,
   middleOf,
   type Pull,
@@ -47,7 +47,6 @@ const SAFE_STEPS = 14
 const HOLD_STEPS = 10
 const STOPPED = 4
 
-const isHeavy = ({ kind }: Foe) => kindOf(kind).weight >= HEAVY
 const isLight = (foe: Foe) => !isHeavy(foe)
 
 /** Where foes that fly together meet: at a needle, at a heavy foe, or halfway. */

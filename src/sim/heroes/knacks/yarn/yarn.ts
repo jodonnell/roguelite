@@ -1,6 +1,7 @@
 import { type Body, createBody } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { kindOf } from "@/src/sim/stepFoes"
 
 /*
  * The grandmother's yarn. It runs from her hand through all that she has sewn: foes,
@@ -65,8 +66,10 @@ export type Yarn = {
 }
 
 export const MOST_BALLS = 4
-/** From this weight on, a foe stays where it is, and she flies to it. */
-export const HEAVY = 5
+const HEAVY = 5
+/** What stays where it is, so that she flies to it. A crown is as heavy as a boss. */
+export const isHeavy = ({ kind, reign }: Foe) =>
+  !!reign || kindOf(kind).weight >= HEAVY
 /** Where the thread leaves her hand. */
 const HAND_AHEAD = 30
 const HAND_HEIGHT = 56
