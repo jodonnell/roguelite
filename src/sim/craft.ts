@@ -31,6 +31,12 @@ export const beginCraft = (now: Moving, isPlunge: boolean) => {
   if (name) wayOf(name).begins?.(craftIn(now.hero, name), now, isPlunge)
 }
 
+/** What the hero hangs from may still change where it goes. */
+export const towByCraft = (now: Moving) => {
+  const { way: name } = now.stats
+  if (name) wayOf(name).tows?.(craftIn(now.hero, name), now)
+}
+
 /**
  * What the weapon makes of the blow that the hero strikes just now, on top of all that
  * the hero makes of it.

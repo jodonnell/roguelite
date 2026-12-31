@@ -4,6 +4,8 @@ import { fiddle, type FiddleCraft } from "./fiddle"
 import { gong, type GongCraft } from "./gong"
 import { ladle, type LadleCraft } from "./ladle"
 import { pancake, type PancakeCraft } from "./pancake"
+import { sloth, type SlothCraft } from "./sloth"
+import { suitcase, type SuitcaseCraft } from "./suitcase"
 import type { Way } from "./way"
 import { windupKey, type WindupKeyCraft } from "./windupKey"
 
@@ -15,6 +17,8 @@ export type Craft =
   | GongCraft
   | LadleCraft
   | PancakeCraft
+  | SlothCraft
+  | SuitcaseCraft
   | WindupKeyCraft
 
 /** The weapons that have a way of their own. */
@@ -29,4 +33,14 @@ let ways: Ways | null = null
  * needed, as the knacks are: the rules call the ways, and the ways the rules.
  */
 export const allWays = (): Ways =>
-  (ways ??= { chandelier, dachshund, fiddle, gong, ladle, pancake, windupKey })
+  (ways ??= {
+    chandelier,
+    dachshund,
+    fiddle,
+    gong,
+    ladle,
+    pancake,
+    sloth,
+    suitcase,
+    windupKey,
+  })

@@ -141,6 +141,11 @@ const stirring = (at: number): Partial<Input> => ({
   left: at % 60 === 40,
   right: at % 60 === 41,
 })
+/** The hero has found this weapon already. */
+const arm = (run: Run, weapon: WeaponName) => {
+  run.weapon = weapon
+  run.stats = statsOf(run.heir, {}, { weapon })
+}
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
@@ -1248,6 +1253,56 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
         ]
       },
       press: (at) => ({ up: at > 12 && at < 16 }),
+      steps: 90,
+    }),
+  sloth: () =>
+    inRoom({
+      hero: "magpie",
+      column: 32,
+      stage(run) {
+        alone(run)
+        arm(run, "sloth")
+        put(run, "candleback", { away: 5, health: 60, up: 1 })
+        put(run, "candleback", { away: 13, health: 60 })
+      },
+      press: (at) => ({
+        up: at < 20 || (at > 78 && at < 96),
+        attack: (at > 6 && at < 10) || (at > 80 && at < 84),
+        right: at > 10 && at < 190,
+        jump: at > 132 && at < 170,
+      }),
+      steps: 220,
+    }),
+  suitcase: () =>
+    inRoom({
+      hero: "grandmother",
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 3.4, health: 60 })
+        put(run, "candleback", { away: 6, health: 60 })
+      },
+      press: (at) => ({
+        jump: (at > 8 && at < 34) || (at > 130 && at < 170),
+        right: at > 14 && at < 62,
+        down: at > 150 && at < 155,
+        attack: (at > 100 && at < 103) || (at > 150 && at < 155),
+      }),
+      steps: 220,
+    }),
+  "suitcase-high": () =>
+    inRoom({
+      column: 34,
+      stage(run) {
+        alone(run)
+        arm(run, "suitcase")
+        put(run, "candleback", { away: 2.6, health: 90 })
+        put(run, "candleback", { away: -2.8, health: 90 })
+      },
+      before(run) {
+        run.hero.y -= 8 * CELL
+        run.hero.isGrounded = false
+      },
       steps: 90,
     }),
   "windup-key": () =>
