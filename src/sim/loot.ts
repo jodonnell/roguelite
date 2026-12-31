@@ -90,8 +90,9 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
   run.events.push({ type: look, x, y, value })
 }
 
-/** Keeps loot from rolling out of an open door. */
+/** Keeps loot from rolling or falling out of an open door. */
 const keepInside = (loot: Loot, grid: Grid) => {
+  loot.y = Math.min(loot.y, grid.length * CELL)
   const half = loot.width / 2
   const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
   if (x === loot.x) return
@@ -128,7 +129,13 @@ export const stepLoot = (run: Run) => {
     }
     // When the run is won, all of it comes by itself.
     const isNear = distance < TAKEN_WITHIN || run.ending === "won"
-    if (loot.age > TAKEN_FROM_AGE && isNear && run.ending !== "fallen") {
+    // It hangs in a door in the floor, where nobody could get it.
+    const isLost = loot.y === room.grid.length * CELL
+    if (
+      loot.age > TAKEN_FROM_AGE &&
+      (isNear || isLost) &&
+      run.ending !== "fallen"
+    ) {
       loot.isTaken = true
     }
   }

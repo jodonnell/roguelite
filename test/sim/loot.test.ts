@@ -177,6 +177,25 @@ L......@.......#
   })
 })
 
+it("comes to the hero if it falls out of a door in the floor", () => {
+  const run = runIn(`
+################
+#..............#
+#..............#
+#..............#
+#...........@..#
+####BB##########
+`)
+  const { grid, loot } = roomOf(run)
+  for (let i = 0; i < 20; i += 1) scatterGold(run, 1, 5 * CELL, 3 * CELL)
+  for (let i = 0; i < 5 * STEPS_PER_SECOND; i += 1) {
+    play(run, {}, 1)
+    for (const { y } of loot) expect(y).toBeLessThanOrEqual(grid.length * CELL)
+  }
+  expect(run.gold).toBeGreaterThan(0)
+  expect(roomOf(run).loot.length + run.gold).toBe(20)
+})
+
 it("comes out of the middle of a jar, and not into a low ceiling", () => {
   const run = runIn(`
 ################

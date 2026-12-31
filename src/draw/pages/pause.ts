@@ -7,6 +7,7 @@ import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
+import { createFindsList, FINDS_LIST } from "./finds"
 import { createHints, type Deed, keysOf } from "./keys"
 import type { Hands, Page } from "./page"
 import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
@@ -43,6 +44,10 @@ const deedsOf = ({ stats, heir }: Run): [Deed, string][] => [
 
 /** The castle as far as it is known, below the heir. */
 const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
+
+/** With finds, the panel makes room for the list of them beside it. */
+const ASIDE = -282
+const LIST_X = 1360
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
@@ -170,8 +175,9 @@ export const createPausePage = (hands: Hands): Page => {
   const panel = new Container({
     children: [surface.view, shape, edge, content],
   })
+  const found = new Container({ x: LIST_X })
   const view = new Container({
-    children: [shade, panel],
+    children: [shade, panel, found],
   })
   hints.view.on("pointertap", (event) => {
     // The first half goes on, and the other is for the sound.
@@ -194,6 +200,16 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
+      for (const child of found.removeChildren()) {
+        child.destroy({ children: true })
+      }
+      const list = createFindsList(screen.run)
+      if (list) found.addChild(list)
+      panel.x = list ? ASIDE : 0
+      found.y = Math.max(
+        110,
+        552 - (list ? list.height : FINDS_LIST.height) / 2,
+      )
       shownFor = ""
     },
     draw({ screen }, { seconds, shown }) {
@@ -239,6 +255,7 @@ export const createPausePage = (hands: Hands): Page => {
       view.alpha = shown
       // It is put in from above, as a bookmark is.
       panel.y = -46 * (1 - shown) ** 2
+      found.pivot.y = 46 * (1 - shown) ** 2
       surface.draw(seconds, 1, [])
     },
   }

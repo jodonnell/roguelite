@@ -6,9 +6,10 @@ Tools that play the game many times over, and what they found. Pictures are in `
 
 - **`test/tester/`** plays runs by the rules alone, from different seeds, with every hero, quirk and upgrade. Four pairs of
   hands play: random buttons, buttons mashed, one that wanders through all rooms, and the expert from `test/bot/`. One in four,
-  the expert apart, begins at the boss.
+  the expert apart, begins at the boss. Most have a found weapon from the start, each with every hero in turn, and all but the
+  expert come upon another in every room, which they take and leave again.
 - After each step it checks that nobody is in a wall or outside, that gold and health add up, that shots end, that all numbers
-  are numbers, and that nothing stands still for too long. Each run is played again with the same buttons, and has to be the same.
+  are numbers, that no weapon is lost or there twice, that the pretzel comes home, and that nothing stands still for too long. Each run is played again with the same buttons, and has to be the same.
 - A few of these runs are part of `npm run check`. For more: `SOAK=300 FROM=1000 npx vitest run test/tester`.
 
 ## What was mended, worst first
@@ -23,8 +24,11 @@ Tools that play the game many times over, and what they found. Pictures are in `
 6. **Blots that fell through a hatch flew on** for as long as the hero stayed in the room.
 7. **A hero that had fallen could still win**, by a firefly in the air.
 8. **A foe could vanish for good**, if it took aim from exactly where the hero was. Then its room couldn't be cleared.
+9. **A leaf never tore under the steeple** while attack was held: the hero was in the air again before the leaf looked. It
+   tears now, as under any other plunge.
+10. **Soup and fireflies that left by a side door flew on**, and burst out there where nobody could see it.
 
-Each has a test that failed first.
+Each has a test that failed first. The woodpecker's growing numbers have one in the browser too (`e2e/fight.spec.ts`).
 
 ## What was tried and holds
 
@@ -34,8 +38,22 @@ Each has a test that failed first.
 - All keys at once, and windows from 200 by 120 to 1600 by 500 (the windows before the new menus came in).
 - With nine foes in a room the game's own code takes about 3 ms a frame, 2 of them for glass that is still being painted.
 
+- With the six found weapons: over 1,300 runs without trouble but the soup above, and more than 1,000 times a weapon was
+  taken. Heroes fell and changed rooms with the pretzel out, and fell with the clapper held back. Five faults put into the rules
+  on purpose were all noticed.
+- On the `main` with Huffkin and Dame Treble: some 1,500 fights with the bosses, half of them with the pair, and 340 other
+  runs. Nothing wrong, and both kinds of bosses were won and lost.
+- In the browser, all five heroes took and used all six weapons twice over, without an error.
+- In every room, wherever its last foe falls, the weapon it leaves can be reached with a basic jump.
+- The expert, not taught how any of them is best used, won 46 of 71 castles with found weapons, and 10 of 14 with its own. It won
+  least with the pretzel (5 of 13) and most with the woodpecker (10 of 12). That is too few to call one weak or strong.
+
 ## What is left, worst first
 
+- **Huffkin and Dame Treble fall to mere mashing.** Hands that press at random, right at the start of the fight, won 333 of
+  1,163, in about a minute. Without upgrades they never did (0 of 240), but with 25 levels or more 192 of 244. The tollcrab
+  never fell to them (0 of 557). It isn't a mistake in the rules, so I left it. To see it: seeds that divide by 4 with the
+  mashing hands in `test/tester/tryRun.ts`, where the castle's boss room is `organLoft`.
 - **Doors look like walls.** Open doors are filled with the same kind of bricks as the walls around them, only teal. To see it:
   the first room with `/?debug&seed=5`, at the left and in the floor.
 - **Zooming the page, or moving the window to a sharper screen, should leave the picture blurred** until the page is loaded
@@ -45,9 +63,11 @@ Each has a test that failed first.
 - **The left Shift dashes.** Pressed five times, it brings up a question from Windows.
 - **The expert gives up on a foe now and then**, mostly the two sloshpots in `twinTowers`. By the picture of the room they can
   be reached with a basic jump, so I think it is the bot.
+- **With the pretzel out, a plunge still hits** as hard as with it in hand. Left so, as it reads like a choice.
 
 ## What a person should judge
 
+- Whether a leaf should tear at once under the steeple: with it, one can't bounce on the leaves.
 - Whether it is right to pause as soon as the window loses its focus, also for somebody with two screens.
 - How fast it is on a real card. Here everything is drawn by software, at 20 to 40 frames a second in a tiny window.
 - A real gamepad that is pulled out, and a real Mac. Both were only made up.
@@ -56,5 +76,6 @@ Each has a test that failed first.
 
 - `main.ts`: the pause, and the storage. `src/session/game.ts` has `goAway`, and `storage.ts` is new.
 - `src/draw/room.ts` and `src/draw/pages/surface.ts` ask for the storage in the new way.
-- Rules: `loot.ts`, `stepShots.ts`, `hurt.ts` and `foe.ts`, a few lines each. How the hero moves and hits is as it was.
+- `test/bot/bot.ts`: its plans called back the real pretzel, so that a run couldn't be played again.
+- Rules: `loot.ts`, `stepShots.ts`, `leaves.ts`, `hurt.ts` and `foe.ts`, a few lines each. How the hero moves and hits is as it was.
 - Nothing new is to be heard.
