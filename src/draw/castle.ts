@@ -18,6 +18,8 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 /** The steps of the ending in which the picture draws back. */
 const BACK_FROM = 84
 const BACK_STEPS = 96
+/** Before that, health, gold and map fade out, but not until gold has come in. */
+const CLEARING_STEPS = 30
 /** Light goes on to the next room after so many steps, at most. */
 const ROOM_STEPS = 13
 const LIGHT_FROM = 104
@@ -102,6 +104,12 @@ const farOf = ({ castle }: Run): Camera => {
 /** A tile is drawn this small, for so many steps, as soon as it is made. */
 const PREVIEW = 1 / 200
 const PREVIEW_STEPS = 4
+
+/** How much is seen of what is shown around the picture, like the map. */
+export const edgeLight = ({ ending, endingSteps }: Run, alpha: number) =>
+  ending === "won"
+    ? 1 - smooth(BACK_FROM - CLEARING_STEPS, BACK_FROM, endingSteps + alpha)
+    : 1
 
 export const createCastleView = () => {
   const glows = new Container()

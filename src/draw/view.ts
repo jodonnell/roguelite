@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
@@ -54,7 +55,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       effects.view,
     ],
   })
-  const run = new Container({ children: [world, veil, hud.view, story.view] })
+  const edge = new Container({ children: [hud.view, story.view] })
+  const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
   return {
@@ -94,6 +96,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(game, seconds)
+        edge.alpha = edgeLight(screen.run, alpha)
+        edge.visible = edge.alpha > 0
       }
       showCursor(screen.name !== "run" || screen.isPaused)
       screens.draw(game, seconds)
