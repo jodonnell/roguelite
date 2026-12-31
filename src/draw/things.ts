@@ -33,8 +33,11 @@ export const createThingsView = (): ThingsView => {
       crowd.put(lootGlass.cake, { x, y })
       return
     }
-    // It turns, each in its own time.
-    const turn = 0.38 + 0.62 * Math.abs(Math.sin((loot.age + loot.vx * 9) / 9))
+    // In the air it spins like one that was tossed. On the floor it turns
+    // slowly, each in its own time, and is never so thin that it's lost.
+    const turn = loot.isGrounded
+      ? 0.42 + 0.58 * Math.abs(Math.sin(loot.age / 26 + loot.x))
+      : 0.14 + 0.86 * Math.abs(Math.cos(loot.age / 3.4 + loot.value))
     const big = loot.value > SMALL_VALUE ? 1.4 : 1
     const pose = { x, y: y - 14 * big, wide: turn * big, high: big }
     crowd.put(lootGlass.coin, pose)
