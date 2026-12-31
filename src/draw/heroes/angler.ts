@@ -89,6 +89,20 @@ const scooping: Change = {
   farLegX: -30,
   farLegTurn: 0.6,
 }
+/** The line is out, and the whole boat after it. */
+const cast: Change = {
+  ...stowed,
+  lean: 0.3,
+  bodyX: 14,
+  helmX: 6,
+  helmTurn: 0.12,
+  nearHandX: 62,
+  nearHandY: -92,
+  nearLegX: 38,
+  nearLegTurn: -0.35,
+  farLegX: -30,
+  farLegTurn: 0.7,
+}
 /** Down on the heels, with the line in the hand and no hurry at all. */
 const fishing = (time: number, near: number): Change => ({
   ...stowed,
@@ -102,6 +116,21 @@ const fishing = (time: number, near: number): Change => ({
   nearLegX: 28,
   nearLegTurn: -0.4,
   farLegX: -22,
+})
+/** On its heels, behind somebody who had not planned to pull a boat. */
+const skiing = (time: number): Change => ({
+  ...stowed,
+  lean: -0.3,
+  tall: 0.92,
+  bodyY: 8,
+  helmTurn: -0.16 + Math.sin(time * 0.7) * 0.04,
+  nearHandX: 62,
+  nearHandY: -92,
+  nearLegX: 40,
+  nearLegY: -3,
+  nearLegTurn: -0.7,
+  farLegX: 8,
+  farLegTurn: -0.5,
 })
 /** Down it goes, boat first. */
 const plunging: Change = {
@@ -340,6 +369,8 @@ const moves: Partial<Moves> = {
         const near = Math.max(0, 1 - bite / BITE_STEPS)
         return aim("fish", 6, easeOut, fishing(time, near))
       }
+      if (phase === "hook") return aim("hook", 3, overshoot, cast)
+      if (phase === "reel") return aim("ski", 5, overshoot, skiing(time))
       return steps < 5
         ? aim("scoop", 3, easeOut, scooping)
         : aim("up with it", 5, overshoot, loaded(time))

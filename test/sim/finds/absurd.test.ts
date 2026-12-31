@@ -13,8 +13,10 @@ import { fieldWith, putFoe } from "./field"
  * being hurt. Each pair is played by somebody who presses keys at random.
  */
 
-const PAIRS = findNames.flatMap((first, i) =>
-  findNames.slice(i + 1).map((second): FindName[] => [first, second]),
+/** Those of one hero do nothing here, where nobody has a knack. */
+const OF_ALL = findNames.filter((name) => !findOf(name).hero)
+const PAIRS = OF_ALL.flatMap((first, i) =>
+  OF_ALL.slice(i + 1).map((second): FindName[] => [first, second]),
 )
 const FOES: readonly FoeName[] = ["biter", "candleback", "omnibus", "sloshpot"]
 const FIGHT_STEPS = 500
@@ -108,7 +110,10 @@ describe("every find", () => {
   })
 
   it("does something by itself", () => {
-    const plain = findNames.map(findOf).filter(({ on, step }) => !on && !step)
+    // What only one hero is offered changes its knack, which asks for it.
+    const plain = findNames
+      .map(findOf)
+      .filter(({ on, step, hero }) => !on && !step && !hero)
     expect(plain).toHaveLength(0)
   })
 })

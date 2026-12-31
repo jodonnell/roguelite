@@ -62,5 +62,42 @@ export const anglerFilms = {
     ],
     steps: 300,
   }),
+  "angler-worm": angler({
+    finds: ["wormWithAmbitions"],
+    foes: [[9]],
+    beats: [
+      [10, 1, "spell"],
+      [60, 1, "attack"],
+    ],
+    steps: 90,
+  }),
+  "angler-ski": angler({
+    finds: ["wormWithAmbitions"],
+    foes: [[12, "tollcrab"]],
+    beats: [
+      [70, 1, "spell"],
+      [125, 1, "attack"],
+    ],
+    steps: 150,
+  }),
+  "angler-string": angler({
+    finds: ["homesickString"],
+    foes: [[11]],
+    beats: [
+      [10, 36, "spell"],
+      [60, 1, "attack"],
+    ],
+    steps: 150,
+  }),
+  "angler-crew": angler({
+    finds: ["bosunsWhistle"],
+    foes: [[2], [7]],
+    beats: [
+      [10, 1, "spell"],
+      [30, 80, "left", "spell"],
+      [120, 34, "right"],
+    ],
+    steps: 200,
+  }),
   "angler-idle": angler({ steps: 620 }),
 }

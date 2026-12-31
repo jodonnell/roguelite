@@ -7,7 +7,14 @@ import {
   MOST_ON_BOAT,
   nextUp,
 } from "@/src/sim/heroes/knacks/angler"
-import { bodyOf, type Load, type Toss } from "@/src/sim/heroes/knacks/boat/load"
+import {
+  bodyOf,
+  type Load,
+  SNAP_STEPS,
+  type Toss,
+} from "@/src/sim/heroes/knacks/boat/load"
+import { hasFind } from "@/src/sim/finds/harm"
+import { handOf } from "@/src/sim/heroes/knacks/boat/hook"
 import type { Body } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
@@ -19,6 +26,7 @@ import type { Sparks } from "../../sparks/sparks"
 import { createSpring } from "../../spring"
 import type { KnackLook } from "./look"
 import { boat } from "../angler"
+import { sailorHat, wormOnHook } from "./crew"
 import { MOAT_GLASS } from "./moat"
 
 const GOLD = "#ffc83a"
@@ -85,6 +93,63 @@ const drawPool = (
     .circle(float.x, float.y, 7)
     .fill("#ff7ab0")
     .stroke({ color: INK, width: 3.5 })
+}
+
+const STRING = "#ffb0c8"
+
+/** Two rows of teeth that close in front of whoever snaps. */
+const drawJaws = (
+  drawing: Graphics,
+  from: Readonly<{ x: number; y: number }>,
+  { left, x, y }: NonNullable<Load["snap"]>,
+) => {
+  const open = Math.abs(left / SNAP_STEPS - 0.4) * 1.5
+  const way = Math.atan2(y, x)
+  for (const side of [-1, 1]) {
+    const turn = way + side * open
+    const [ahead, across] = [Math.cos(turn), Math.sin(turn)]
+    // Along the jaw, and from it to the other one.
+    const place = (far: number, high: number) => [
+      from.x + ahead * far + across * high * side,
+      from.y + across * far - ahead * high * side,
+    ]
+    drawing
+      .poly(
+        [
+          place(26, -14),
+          place(92, -10),
+          place(96, 7),
+          place(82, -3),
+          place(74, 10),
+          place(62, -3),
+          place(52, 10),
+          place(42, -3),
+          place(32, 8),
+        ].flat(),
+      )
+      .fill(FOAM)
+      .stroke({ color: INK, width: 4.5, join: "round" })
+  }
+}
+
+/** A cord from here to there, that hangs through by so much. */
+const drawCord = (
+  drawing: Graphics,
+  from: Readonly<{ x: number; y: number }>,
+  to: Readonly<{ x: number; y: number }>,
+  sag: number,
+  color: string,
+) => {
+  const [x, y] = [(from.x + to.x) / 2, (from.y + to.y) / 2 + sag]
+  for (const [paint, width] of [
+    [INK, 8],
+    [color, 4],
+  ] as const) {
+    drawing
+      .moveTo(from.x, from.y)
+      .quadraticCurveTo(x, y, to.x, to.y)
+      .stroke({ color: paint, width, cap: "round" })
+  }
 }
 
 /** From this part of the wait on, what bites is seen to come up. */
@@ -283,7 +348,7 @@ const hides = ({ hero: { knack } }: Run) =>
   knack?.of === "angler" && knack.phase === "dive" && knack.steps > SUNK_AFTER
 
 export const angler: KnackLook = {
-  pictures: [boat, ...Object.values(MOAT_GLASS)],
+  pictures: [boat, ...Object.values(MOAT_GLASS), sailorHat, wormOnHook],
   create(sparks) {
     const pool = new Graphics()
     const afloat = createPart(boat).view
@@ -300,6 +365,16 @@ export const angler: KnackLook = {
       visible: false,
     })
     peeking.mask = rim
+    const cords = new Graphics()
+    /** They are tied to the keel, behind the hero. */
+    const strings = new Graphics()
+    const jaws = new Graphics()
+    const worm = createPart(wormOnHook).view
+    worm.visible = false
+    const hats = Array.from(
+      { length: MOST_ON_BOAT },
+      () => createPart(sailorHat).view,
+    )
     const things = new Container()
     const flying = new Container()
     /** Each thing has a picture for as long as it is there. */
@@ -335,7 +410,7 @@ export const angler: KnackLook = {
     }
 
     const follow = (run: Run, { tosses }: AnglerKnack) => {
-      for (const toss of tosses) trail(run, toss)
+      for (const toss of tosses) if (!toss.home) trail(run, toss)
       for (const [toss, mine] of trails) {
         mine.streaks.step()
         if (!tosses.includes(toss)) mine.gone += 1
@@ -369,6 +444,58 @@ export const angler: KnackLook = {
         view.rotation =
           (look === "pike" ? -facing * 1.1 : 0) + Math.sin(time * 0.3) * 0.1
       }
+    }
+
+    /** Everybody aboard is on duty, and dressed for it. */
+    const dress = (run: Run, { boat }: AnglerKnack, alpha: number) => {
+      jaws.clear()
+      const isCrew = hasFind(run, "bosunsWhistle")
+      for (const [i, hat] of hats.entries()) {
+        const load = boat[i]
+        const body = load && bodyOf(run, load)
+        hat.visible = isCrew && !!body
+        if (!body) continue
+        const { x, y } = placeOf(body, alpha)
+        if (load.snap) {
+          const middle = { x, y: y - body.height / 2 }
+          drawJaws(jaws, middle, load.snap)
+        }
+        // On the side of its head, where the next one doesn't sit on it.
+        const aside = load.look === "foe" ? 0 : -run.hero.facing * 8
+        hat.position.set(x + aside, y - body.height + 6)
+        const jolt = load.snap ? 0.3 : 0
+        hat.rotation = Math.sin(time * 0.13 + i) * 0.08 - 0.12 - jolt
+        hat.scale.set(load.look === "foe" ? 0.9 : 0.72)
+      }
+    }
+
+    const drawCords = (run: Run, state: AnglerKnack, alpha: number) => {
+      const at = placeOf(run.hero, alpha)
+      cords.clear()
+      strings.clear()
+      if (hasFind(run, "homesickString")) {
+        for (const toss of state.tosses) {
+          const body = bodyOf(run, toss)
+          if (!body) continue
+          const to = placeOf(body, alpha)
+          const sag = toss.home ? -8 : 46
+          const over = { x: at.x, y: at.y - 122 }
+          const end = { x: to.x, y: to.y - body.height / 2 }
+          drawCord(strings, over, end, sag, STRING)
+        }
+      }
+      const { hook, phase } = state
+      worm.visible = !!hook && (phase === "hook" || phase === "reel")
+      if (!hook || !worm.visible) return
+      const hand = handOf({ ...run.hero, ...at })
+      const isTaut = phase === "reel"
+      drawCord(cords, hand, hook, isTaut ? 0 : 26, ROPE)
+      worm.position.set(hook.x, hook.y)
+      const { facing } = run.hero
+      worm.scale.x = facing
+      const way = Math.atan2(hook.y - hand.y, Math.abs(hook.x - hand.x) || 1)
+      const wriggle = isTaut ? 0.12 : 0.3
+      worm.rotation = facing * way + Math.sin(time * 0.8) * wriggle
     }
 
     const clear = () => {
@@ -410,8 +537,10 @@ export const angler: KnackLook = {
 
     return {
       hides,
-      behind: flying,
-      before: new Container({ children: [afloat, pool, peeking, things] }),
+      behind: new Container({ children: [flying, strings] }),
+      before: new Container({
+        children: [afloat, pool, cords, peeking, things, ...hats, jaws, worm],
+      }),
       gauge: turned,
       step(run) {
         const state = run.hero.knack
@@ -425,6 +554,13 @@ export const angler: KnackLook = {
         isStill = run.step === lastStep || run.freeze > 0
         lastStep = run.step
         time += 1
+        if (state.phase === "reel" && time % 3 === 0) {
+          const { x, y, facing } = run.hero
+          sparks.burst(
+            { x: x - facing * 20, y: y - 4 },
+            { count: 4, colors: SPLASH, vy: -7, speed: 6, size: 18 },
+          )
+        }
         turning = Math.max(0, turning - 1)
         gauge.step(state)
       },
@@ -446,6 +582,8 @@ export const angler: KnackLook = {
           afloat.rotation = facing * (Math.sin(time * 0.45 - 0.8) * 0.05 - 0.06)
         }
         drawThings(run, state, part)
+        dress(run, state, part)
+        drawCords(run, state, part)
         for (const { streaks } of trails.values()) streaks.draw(part)
         gauge.draw(state)
         turned.y = -Math.sin((turning / 12) * Math.PI) * 7

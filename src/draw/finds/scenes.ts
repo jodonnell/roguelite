@@ -31,6 +31,10 @@ const swings = (count: number, apart = 46): Beat[] =>
   ]).flat()
 
 export const scenes: Readonly<Record<FindName, Scene>> = {
+  bosunsWhistle: {
+    foes: [{ away: 1.6 }, { away: 5 }, { away: 6.6, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [40], [36, "right"], [150]],
+  },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
@@ -76,6 +80,18 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       { away: 6.4, kind: "puddlewick" },
     ],
     beats: [[20], ...swings(1), [230]],
+  },
+  homesickString: {
+    foes: [{ away: 6.4 }, { away: 3.4, kind: "puddlewick" }],
+    beats: [
+      [10],
+      [38, "spell"],
+      [12],
+      [2, "attack"],
+      [84],
+      [2, "attack"],
+      [84],
+    ],
   },
   jamJarEcho: {
     foes: [{ away: -1.8 }, { away: 2.4 }, { away: 4.6, kind: "puddlewick" }],
@@ -149,5 +165,9 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(6, 40), [20]],
+  },
+  wormWithAmbitions: {
+    foes: [{ away: 7.4 }, { away: 9.6, kind: "puddlewick" }],
+    beats: [[24], [2, "spell"], [56], [2, "attack"], [70]],
   },
 }
