@@ -34,6 +34,14 @@ import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
 import { splitPantry } from "./splitPantry"
+import { starRoof } from "./starRoof"
+import { carpBank } from "./carpBank"
+import { backOfPictures } from "./backOfPictures"
+import { quiltHills } from "./quiltHills"
+import { leaveOne } from "./leaveOne"
+import { thirteenth } from "./thirteenth"
+import { smallHouse } from "./smallHouse"
+import { otherSide } from "./otherSide"
 import { stillKitchen } from "./stillKitchen"
 import { sunkenKitchen } from "./sunkenKitchen"
 import { theHem } from "./theHem"
@@ -113,6 +121,14 @@ export const rooms = {
   soupWell,
   spikeWell,
   splitPantry,
+  starRoof,
+  carpBank,
+  backOfPictures,
+  quiltHills,
+  leaveOne,
+  thirteenth,
+  smallHouse,
+  otherSide,
   stillKitchen,
   sunkenKitchen,
   theHem,
