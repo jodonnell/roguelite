@@ -12,6 +12,8 @@ import { words } from "../words"
 const SIZE = { width: 400, height: 96 }
 const AT = { x: STAGE_WIDTH - 24, y: STAGE_HEIGHT - 24 }
 const STAYS_STEPS = 4 * STEPS_PER_SECOND
+/** The name of the room is read first. */
+const AFTER_PEACE = 5 * STEPS_PER_SECOND
 const COMES_STEPS = 0.35 * STEPS_PER_SECOND
 
 /**
@@ -25,6 +27,7 @@ export const createDeedsNote = () => {
   let waiting: DeedName[] = []
   let told = ""
   let age = Infinity
+  let peace = 0
 
   const put = (name: DeedName) => {
     for (const child of card.removeChildren()) child.destroy({ children: true })
@@ -64,6 +67,7 @@ export const createDeedsNote = () => {
         if (event.type === "deed") waiting.push(event.deed)
       }
       age += 1
+      peace = isWon(run.rooms[run.at]) ? peace + 1 : 0
       if (age <= STAYS_STEPS) {
         // Whatever matters more has it go.
         const goes = STAYS_STEPS - COMES_STEPS
@@ -72,7 +76,7 @@ export const createDeedsNote = () => {
       }
       view.visible = false
       const [next] = waiting
-      if (!next || !isWon(run.rooms[run.at])) return
+      if (!next || peace < AFTER_PEACE) return
       const line = deedOf(next).name
       if (!turns.ask("deed", "place", line)) return
       waiting.shift()
