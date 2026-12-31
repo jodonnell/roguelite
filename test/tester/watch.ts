@@ -310,11 +310,13 @@ export const watch = (run: Run) => {
     if (new Set(foes.map(({ id }) => id)).size < foes.length) {
       tell("two foes with one number")
     }
+    // Those that are in the walls come out of them to who is magnetic.
+    const isDrawn = hasQuirk(run.heir, "magnetic")
     for (const one of loot) {
       if (isOutside({ ...one, y: Math.max(0, one.y) }, 0))
         tell(`${one.look} outside`)
       // A gate that shuts on a coin pushes it out again.
-      const isStuck = !one.isTaken && isInWall(one, grid)
+      const isStuck = !isDrawn && !one.isTaken && isInWall(one, grid)
       if (isStuck && stuck.has(one)) tell(`${one.look} in a wall`)
       if (isStuck) stuck.add(one)
     }
