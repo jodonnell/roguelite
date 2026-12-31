@@ -16,7 +16,7 @@ import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
 import type { Blow, BlowKind, Harm } from "./heroes/knacks/knack"
-import { harmOf } from "./help"
+import { harmOf, lossOf } from "./help"
 import { blowStats, startMove } from "./hero"
 import { changeBlow, takesHarm, tellFelled, tellHit, tellHurt } from "./knack"
 import { dropGold, scatterGold, spillGold } from "./loot"
@@ -276,7 +276,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const force = kind === "find" ? 1 : run.finds.force
   const soft = (softness?.(foe) ?? 1) * through
   const dealt = blow.damage * run.odd.blow * force * soft * keen
-  foe.health -= dealt
+  foe.health -= lossOf(run, dealt)
   foe.isNicked = true
   if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
@@ -317,7 +317,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
  */
 export const stingFoe = (run: Run, foe: Foe, damage: number): boolean => {
   if (foe.safeSteps > 0 || foe.isWarded) return false
-  foe.health -= damage
+  foe.health -= lossOf(run, damage)
   if (foe.health <= 0) fell(run, foe, foe.x < run.hero.x ? -1 : 1, false)
   return true
 }

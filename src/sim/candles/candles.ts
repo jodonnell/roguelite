@@ -44,12 +44,18 @@ export type Candles = {
  * Each candle lets everything in the castle hit harder by this part, and each after
  * it by a little more: who has come so far has more to stand it with.
  */
-const HARDER = 0.09
-const MORE_EACH = 0.01
+const HARDER = 0.05
+const MORE_EACH = 0.003
 
 /** How many times as hard a hit is with so many of them. */
 export const harmBy = (count: number): number =>
   1 + count * (HARDER + count * MORE_EACH)
+
+/** By each candle, foes stand so much more. */
+const STURDIER = 0.12
+
+/** How many times as much it takes to fell a foe with so many of them. */
+export const sturdinessBy = (count: number): number => 1 + count * STURDIER
 
 export const createCandles = (
   lit: readonly CandleName[],

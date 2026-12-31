@@ -1,4 +1,4 @@
-import { harmBy } from "./candles/candles"
+import { harmBy, sturdinessBy } from "./candles/candles"
 import { byBoldness } from "./climb"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
@@ -28,6 +28,13 @@ export const harmOf = (run: Run, damage: number): number => {
   const harder = harmBy(candles.lit.length) * furyIn(run) * bold
   return Math.ceil(damage * help.harm * harder)
 }
+
+/**
+ * What a hit of this much takes from a foe. It is told as if it were all, and the
+ * phases of bosses stay where they are.
+ */
+export const lossOf = ({ candles }: Run, damage: number): number =>
+  damage / sturdinessBy(candles.lit.length)
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count
