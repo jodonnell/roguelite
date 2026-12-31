@@ -21,10 +21,10 @@ import { gain, middleOf, STEADY_WEIGHT, stun, tell } from "./light"
  */
 
 /** How far before his body the bell is. */
-export const BELL_AHEAD = 36
+const BELL_AHEAD = 36
 /** What it does as a part of a blow: to push, to crush on a wall, and to break. */
 export const RAM_PART = 0.5
-const CRUSH_PART = 1.5
+export const CRUSH_PART = 1.5
 export const BREAK_PART = 2.5
 const RAM_PUSH = 0.5
 const PUSHED_STEPS = 24
@@ -57,14 +57,14 @@ export const chargeBox = (hero: Hero): Box => {
 }
 
 const isAhead = ({ x, facing }: Hero, at: number) => (at - x) * facing >= 0
-const isSmall = ({ look }: Run["shots"][number]) => !UNCUT.includes(look)
+export const isSmall = ({ look }: Run["shots"][number]) => !UNCUT.includes(look)
 
 /** The bell gets through to it, but doesn't carry it off. */
 export const isHeavy = (foe: Foe) =>
   heftOf(foe) >= STEADY_WEIGHT || isAtTrick(foe)
 
 /** What keeps him from pushing a foe along, if anything does. */
-export const holdsOut = (run: Run, foe: Foe): "guard" | "strike" | null => {
+const holdsOut = (run: Run, foe: Foe): "guard" | "strike" | null => {
   if (foe.mood === "strike" && foe.stunSteps === 0) return "strike"
   const isGuarding =
     foe.heldSteps === 0 && kindOf(foe.kind).guards?.(foe, run, run.hero.facing)
@@ -124,7 +124,7 @@ const pushOn = (state: BellguardKnack, run: Run) => {
  */
 type Fate = "pushed" | "broken" | "stops" | "strikes"
 
-const fateOf = (run: Run, foe: Foe, hasLight: boolean): Fate => {
+export const fateOf = (run: Run, foe: Foe, hasLight: boolean): Fate => {
   const held = holdsOut(run, foe)
   if (!held) return "pushed"
   if (hasLight) return "broken"

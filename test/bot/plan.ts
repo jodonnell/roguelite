@@ -32,7 +32,20 @@ export const plan = (what: Partial<Plan>): Plan => ({
   ...what,
 })
 
+/** He charges and strikes out of that, or tolls the bell. */
+const charges = [1, -1].flatMap((way) => [
+  plan({ way, dashAt: 1, attackAt: 8 }),
+  plan({ way, dashAt: 1, attackAt: 17 }),
+  plan({ way, dashAt: 1, turnAt: 18, after: -way, attackAt: 24 }),
+])
+const tolls = [plan({ castAt: 0, attackAt: 2 })]
+const guardOnGround: readonly Plan[] = [...charges, ...tolls]
+const guardInAir: readonly Plan[] = [
+  ...tolls,
+  ...[1, -1].map((way) => plan({ way, dashAt: 1 })),
+]
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
-> = {}
+> = { bellguard: { ground: guardOnGround, air: guardInAir } }

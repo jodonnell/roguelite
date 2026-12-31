@@ -16,7 +16,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canCast, castAs, isSameShot } from "./magpie"
-import { type Bell, bellIn, DUCKS } from "./ducking"
+import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysThrough } from "./ways"
 
@@ -296,22 +296,23 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       struck: [...struck],
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
-    const bell: Bell | null = bellIn(run)
+    const bell: Bell | null = bellIn(run, hero)
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0
     let isSafeFrom = 0
     let plucked: Forecast[number]["shots"][number] | null = null
+    const parried: Forecast[number]["shots"][number][] = []
     let isInVain = ducks.includes(p)
     const calm = new Map<number, number>()
-    const hurt = (damage: number, t: number, isBlow = true) => {
-      const caught = bell?.take(hero, t, isBlow)
+    const hurt = (damage: number, t: number, isLight = true) => {
+      const caught = bell?.take(t, isLight)
       if (caught) {
         isInVain = false
         worth += caught.worth
         const sight = seen[Math.min(t, seen.length - 1)]
         for (const foe of caught.isRung ? sight.foes : []) {
-          calm.set(foe.id, t + (bell?.calms(hero, foe) ?? 0))
+          calm.set(foe.id, t + (bell?.calms(foe) ?? 0))
         }
         return
       }
@@ -358,10 +359,20 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     }
     let t = 0
     for (; t < LONGEST; t += 1) {
-      if (t === p.castAt) bell?.duck(hero, t)
-      bell?.step(hero, t)
+      if (t === p.castAt) bell?.duck(t)
+      bell?.step(t)
       stepHero(hero, stats, inputOf(p, t, hero), grid, events)
       events.length = 0
+      const inSight = seen[Math.min(t, seen.length - 1)]
+      for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
+        const { foe, damage, calm: steps } = clang
+        const health = left.get(foe.id) ?? foe.health
+        const dealt = Math.min(health, damage)
+        left.set(foe.id, health - dealt)
+        const isFelled = health > 0 && dealt >= health
+        worth += (dealt + (isFelled ? FELL_WORTH : 0)) * (1 - t / 130)
+        calm.set(foe.id, health <= dealt ? 1e9 : t + steps)
+      }
       const door = doorPassed(ways.plan.doors, hero)
       if (door >= 0) {
         if (door === goal.side) return worth - t * STEP_COST
@@ -402,12 +413,18 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         for (const foe of sight?.foes ?? []) {
           if ((calm.get(foe.id) ?? -1) >= t || foe.safeSteps > 0) continue
           const { touch, isHarmless } = kindOf(foe.kind)
-          if (isHarmless?.(foe)) continue
+          if (isHarmless?.(foe) || bell?.wardsOff(foe)) continue
           if (!harmsOf(foe).some((harm) => overlaps(box, harm))) continue
-          hurt(touch, t, foe.mood === "strike")
+          hurt(touch, t)
           break
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
+          if (parried.some((one) => isSameShot(shot, one))) continue
+          if (bell?.parries(shot)) {
+            parried.push(shot)
+            worth += TOLL_WORTH
+            continue
+          }
           if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
           hurt(shot.damage, t)
           break
