@@ -4,11 +4,14 @@ import {
   type BellguardKnack,
   RING_WITHIN,
 } from "@/src/sim/heroes/knacks/bellguard"
+import { foes } from "@/src/sim/foes"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch, type ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { play, playUntil, runIn } from "../play"
+import { wield } from "../weapons/wield"
 
 const HALL = `
 ##############################
@@ -130,6 +133,29 @@ describe("the ring", () => {
     expect(foe.mood).toBe("idle")
   })
 
+  it("keeps what is near stunned while it is hit", () => {
+    const run = inHall()
+    ring(run)
+    const foe = foeOf(run)
+    foe.health = 1000
+    const { stunSteps } = foe
+    hurtFoe(run, foe, 1, 1)
+    expect(foe.stunSteps).toBe(stunSteps)
+  })
+
+  it("lets nobody hurt him who is still stunned by it", () => {
+    const run = inHall()
+    ring(run)
+    const foe = foeOf(run)
+    playUntil(run, () => run.hero.safeSteps === 0, {}, 60)
+    const { health } = run.hero
+    expect(foe.stunSteps).toBeGreaterThan(1)
+    foe.x = run.hero.x
+    play(run, {}, 1)
+    expect(run.hero.health).toBe(health)
+    playUntil(run, () => run.hero.health < health, {}, 90)
+  })
+
   it("leaves alone what is far away", () => {
     const run = inHall()
     foeOf(run).x = run.hero.x + 12 * CELL
@@ -161,6 +187,14 @@ describe("the ring", () => {
     playUntil(run, () => foe.health < health, {}, 60)
   })
 
+  it("sends shots back harder than they came", () => {
+    const run = inHall()
+    const shot = shoot(run)
+    const { damage } = shot
+    play(run, { spell: true }, 1)
+    expect(shot.damage).toBeGreaterThan(damage)
+  })
+
   it("turns shots at what is behind him, if nothing is before him", () => {
     const run = inHall()
     foeOf(run).x = run.hero.x - 4 * CELL
@@ -174,6 +208,26 @@ describe("the ring", () => {
     shoot(run, "puddle", 0)
     play(run, { spell: true }, 1)
     expect(run.shots).toHaveLength(0)
+  })
+
+  it("silences the sound of another bell", () => {
+    const run = inHall(EMPTY)
+    shoot(run, "knell", 0).goesOn = true
+    play(run, { spell: true }, 1)
+    expect(run.shots).toHaveLength(0)
+  })
+
+  it("sends a flung bell back, which then goes no farther than its owner", () => {
+    const run = inHall()
+    const foe = foeOf(run)
+    foe.x = run.hero.x + 4 * CELL
+    foe.health = 1000
+    const shot = shoot(run, "bell")
+    Object.assign(shot, { drift: 1, goesOn: true, lasts: 100 })
+    play(run, { spell: true }, 1)
+    expect(shot.vx).toBeGreaterThan(0)
+    playUntil(run, () => run.shots.length === 0, {}, 60)
+    expect(foe.health).toBe(1000 - shot.damage)
   })
 
   it("shatters jars and wards, but no chest", () => {
@@ -226,6 +280,38 @@ describe("what he rings by moving", () => {
       return run.hero.x - x
     }
     expect(slid(true)).toBeGreaterThan(2 * slid(false))
+  })
+
+  /** Out of a dash he slides in the bell, into a foe that comes to stand before him. */
+  const slideAt = (mood: "idle" | "strike", mark = "c") => {
+    const run = inHall(HALL.replace("c", mark))
+    const foe = foeOf(run)
+    foe.x = 25 * CELL
+    foe.y = run.hero.y
+    foe.safeSteps = 0
+    run.stats.dashes = 1
+    run.hero.dashes = 1
+    play(run, { right: true, dash: true }, 1)
+    play(run, { right: true, spell: true }, 1)
+    play(run, { spell: true }, RING_WITHIN)
+    setMood(foe, mood)
+    foe.x = run.hero.x + (foe.width + run.hero.width) / 2 - 2
+    return { run, foe, events: play(run, { spell: true }, 2) }
+  }
+
+  it("bowls over what it slides into, and slides on", () => {
+    const { run, foe, events } = slideAt("idle")
+    expect(whatOf(events)).toContain("bowled")
+    expect(bellOf(run).bell).toBe("down")
+    expect(run.hero.vx).toBeGreaterThan(0)
+    expect(foe.vx).toBeGreaterThan(run.hero.vx)
+    expect(foe.stunSteps).toBeGreaterThan(0)
+    expect(foe.health).toBe(foes[foe.kind].health)
+  })
+
+  it("bowls over nobody who strikes just then, nor anyone as heavy as the boss", () => {
+    expect(whatOf(slideAt("strike").events)).toContain("knocked")
+    expect(whatOf(slideAt("idle", "X").events)).toContain("knocked")
   })
 
   it("is thrown up again by what rings under him, also by spikes", () => {
@@ -341,5 +427,52 @@ describe("the charged sword", () => {
     expect(bellOf(knocked).tolls).toBe(0)
 
     playUntil(charged(), (run) => bellOf(run).tolls === 0)
+  })
+})
+
+describe("the bell with a weapon that was found", () => {
+  const COMMON = HALL.replace("@.c", "@c.")
+  /** What the foe loses in so many steps of holding attack. */
+  const lost = (weapon: WeaponName, tolls: number, steps = 90) => {
+    const run = wield(weapon, COMMON)
+    const foe = foeOf(run)
+    foe.health = 10_000
+    Object.assign(bellOf(run), { tolls, tollSteps: 1000 })
+    const held = run.stats.chargeSteps + 5
+    for (let i = 0; i < steps; i += 1) {
+      foe.vx = 0
+      play(run, { attack: run.stats.repeats || i < held }, 1)
+    }
+    return { taken: 10_000 - foe.health, left: bellOf(run).tolls }
+  }
+
+  it.each(Object.keys(weapons) as WeaponName[])(
+    "charges the %s as well as his sword",
+    (weapon) => {
+      const plain = lost(weapon, 0)
+      const charged = lost(weapon, 3)
+      expect(plain.taken).toBeGreaterThan(0)
+      expect(charged.taken).toBeGreaterThan(plain.taken)
+      expect(charged.left).toBe(0)
+    },
+  )
+
+  it("lasts for as many pecks as there are in the time of a blow", () => {
+    const run = wield("woodpecker", COMMON)
+    const foe = foeOf(run)
+    foe.health = 10_000
+    const peck = () => {
+      const { health } = foe
+      hurtFoe(run, foe, 1, 1, { kind: "swing" })
+      return health - foe.health
+    }
+    Object.assign(bellOf(run), { tolls: 1, tollSteps: 1000 })
+    const first = peck()
+    run.hero.swings += 1
+    run.step += 7
+    expect(peck()).toBe(first)
+    run.hero.swings += 1
+    run.step += 100
+    expect(peck()).toBeLessThan(first)
   })
 })

@@ -1,12 +1,12 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { setMood } from "@/src/sim/foes/foe"
-import { bounce, type Hero, startMove } from "@/src/sim/hero"
+import { bounce, DASH_SPEED, type Hero, startMove } from "@/src/sim/hero"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst } from "@/src/sim/stepShots"
 import { hitProp } from "@/src/sim/hits"
-import type { Blow, Harm, Knack } from "./knack"
+import type { Blow, BlowKind, Harm, Knack } from "./knack"
 
 /*
  * The bellguard's bell. He ducks into it, and nothing gets through. What hits it in
@@ -34,7 +34,7 @@ export type BellguardKnack = {
   tolls: number
   tollSteps: number
   /** The blow that they went into. It may hit more than one foe. */
-  mighty: { key: string; tolls: number; hasRung: boolean } | null
+  mighty: { key: string; from: number; tolls: number; hasRung: boolean } | null
   /** Where that blow rings at the end of this step, and how far. */
   echo: (Place & { reach: number }) | null
 }
@@ -46,7 +46,7 @@ const LEAST_STEPS = 15
 const MOST_STEPS = 45
 const REST_STEPS = 14
 /** For so long he stumbles about, and nothing hurts him at first. */
-const OVER_STEPS = 48
+export const OVER_STEPS = 48
 const OVER_SAFE_STEPS = 34
 const OVER_SPEED = 0.35
 const KNOCK_BACK = 9
@@ -62,13 +62,16 @@ const STEADY_STUN_STEPS = 28
 const STUN_PUSH = 9
 /** What is turned back flies at least this fast. */
 const TURNED_SPEED = 17
+/** And hits so much harder than it would have hit him. */
+const TURNED_DAMAGE = 2
 
-const MOST_TOLLS = 3
-const TOLL_STEPS = 360
+export const MOST_TOLLS = 3
+export const TOLL_STEPS = 360
 /** By how many tolls are in it. */
-const MIGHT = [1, 1.7, 2.3, 3]
+export const MIGHT = [1, 1.7, 2.3, 3]
 const MIGHTY_PUSH = 1.6
 const MIGHTY_FREEZE = 10
+const PECKS_STEPS = 30
 /** The third is heard in all of the room. */
 const ECHO_REACH = [0, 0, 230, 4000]
 
@@ -77,13 +80,22 @@ const DONG_FALL = 14
 const DONG_REACH = 170
 const DONG_STUN_STEPS = 26
 
+/** It slides while he has this much of his running speed, and bowls with this. */
+const SLIDES_FROM = 0.5
+const BOWLS_FROM = 0.68
+/** Who is bowled over flies ahead of the bell. */
+const BOWLED_STEPS = 50
+const BOWL_PUSH = 11
+const BOWL_UP = 9
+const BOWL_FREEZE = 4
+
 /** What is left of his speed in the bell: it slides if he is fast. */
-const SLIDE = 0.955
+const SLIDE = 0.96
 const STOP = 0.8
 const AIR = 0.985
 /** The bell is heavy: it ends a jump, and pulls him down. */
-const DUCK_RISE = 5
-const DUCK_WEIGHT = 0.8
+export const DUCK_RISE = 5
+export const DUCK_WEIGHT = 0.8
 
 const tell = (run: Run, what: string, force: number, at?: Place) => {
   const { x, y, height } = run.hero
@@ -113,6 +125,8 @@ const duck = (state: BellguardKnack, run: Run) => {
   hero.spellWait = 0
   hero.vy = Math.max(hero.vy, -DUCK_RISE)
   hero.isJumping = false
+  // A dash that has only just begun is as fast as any.
+  if (hero.move === "dash") hero.vx = hero.facing * DASH_SPEED
   state.safeSteps = hero.safeSteps
   hero.safeSteps = 0
   moveBell(state, "down")
@@ -159,12 +173,15 @@ const turnBack = (run: Run, shot: Shot) => {
   shot.gravity = 0
   shot.age = 0
   shot.isFriendly = true
+  shot.damage *= TURNED_DAMAGE
   delete shot.lasts
+  delete shot.drift
+  delete shot.goesOn
 }
 
-/** Burning wax can only be put out. */
+/** Burning wax can only be put out, and a sound be silenced. */
 const sendOff = (run: Run, shot: Shot) => {
-  if (shot.look === "puddle") burst(run, shot)
+  if (shot.look === "puddle" || shot.look === "knell") burst(run, shot)
   else turnBack(run, shot)
 }
 
@@ -211,23 +228,62 @@ const ring = (
   if (isBlow) tell(run, `toll ${state.tolls}`, 0)
 }
 
-const knock = (state: BellguardKnack, run: Run, { fromX, by }: Harm) => {
+/** Where on the bell something hits it. */
+const sideOf = (hero: Hero, { fromX, by }: Harm): Place => {
+  const { x, y } = middleOf(hero)
+  if (by === "spikes") return { x, y: hero.y }
+  return { x: x + (fromX < x ? -1 : 1) * hero.width * 0.7, y }
+}
+
+const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
   const { hero, stats } = run
+  const { fromX, by } = harm
+  tell(run, "knocked", 0.3, sideOf(hero, harm))
   hero.vx = ((hero.x < fromX ? -1 : 1) * KNOCK_BACK) / stats.weight
   if (by === "spikes") hero.vy = -KNOCK_UP
   hero.safeSteps = OVER_SAFE_STEPS
   state.tolls = 0
   moveBell(state, "over")
   run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
-  tell(run, "knocked", 0.3)
+}
+
+/** A bell that slides fast goes through whoever isn't too heavy, unless it strikes. */
+const canBowl = ({ hero, stats }: Run, foe: Foe) =>
+  Math.abs(hero.vx) > stats.speed * BOWLS_FROM &&
+  foe.mood !== "strike" &&
+  kindOf(foe.kind).weight < STEADY_WEIGHT
+
+const bowl = (run: Run, foe: Foe) => {
+  const { hero } = run
+  stun(foe, hero, BOWLED_STEPS)
+  foe.vx = hero.vx + Math.sign(hero.vx) * BOWL_PUSH
+  foe.vy = -BOWL_UP
+  run.freeze = Math.max(run.freeze, BOWL_FREEZE)
+  tell(run, "bowled", 0.2, middleOf(foe))
 }
 
 const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
   spellWait > 0 && rest === 0 && bell === "worn" && move !== "hurt"
 
-/** All that one swing hits belongs to one blow, and so does all at once. */
+const CHARGED: readonly BlowKind[] = ["swing", "plunge", "slam", "throw"]
+
+/**
+ * All that one swing hits belongs to one blow, and so does all at once. What is
+ * thrown is one blow on both its ways.
+ */
 const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
-  kind === "swing" ? `swing ${hero.swings}` : `${kind} ${step}`
+  kind === "swing" || kind === "throw"
+    ? `${kind} ${hero.swings}`
+    : `${kind} ${step}`
+
+/** Whether the last mighty blow still goes on. */
+const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
+  if (!mighty) return false
+  // Pecks are so small that as many count as one as there is time for.
+  const isPeck = run.stats.repeats && blow.kind === "swing"
+  if (isPeck && run.step - mighty.from < PECKS_STEPS) return true
+  return mighty.key === keyOf(run, blow)
+}
 
 export const bellguard: Knack<BellguardKnack> = {
   create: () => ({
@@ -272,24 +328,28 @@ export const bellguard: Knack<BellguardKnack> = {
       hero.vx += (way * stats.speed * OVER_SPEED - hero.vx) * 0.2
       return
     }
-    const isFast = Math.abs(hero.vx) > stats.speed
+    const isFast = Math.abs(hero.vx) > stats.speed * SLIDES_FROM
     hero.vx *= hero.isGrounded ? (isFast ? SLIDE : STOP) : AIR
     if (!hero.isGrounded) hero.vy += DUCK_WEIGHT
   },
 
   takes(state, run, harm) {
-    if (state.bell !== "down") return false
     const { by } = harm
     const foe = typeof by === "object" && "foe" in by ? by.foe : null
-    if (state.caught || (foe && foe.stunSteps > 0)) return true
+    // Whoever is stunned can't hurt him.
+    if (foe && foe.stunSteps > 0) return true
+    if (state.bell !== "down") return false
+    if (state.caught) return true
     if (state.bellSteps >= RING_WITHIN) {
-      knock(state, run, harm)
+      if (foe && canBowl(run, foe)) bowl(run, foe)
+      else knock(state, run, harm)
       return true
     }
     const isSpiky = by === "spikes"
     // Whoever is only run into has struck no blow.
     const isBlow = foe ? foe.mood === "strike" : !isSpiky
     state.caught = { isBlow, isSpiky }
+    tell(run, "caught", 0, sideOf(run.hero, harm))
     if (typeof by === "object" && "shot" in by) sendOff(run, by.shot)
     return true
   },
@@ -309,13 +369,16 @@ export const bellguard: Knack<BellguardKnack> = {
   },
 
   strike(state, run, blow) {
-    if (!["swing", "plunge", "slam"].includes(blow.kind)) return
-    const key = keyOf(run, blow)
-    if (state.mighty?.key !== key) {
+    if (!CHARGED.includes(blow.kind)) return
+    if (!goesOn(state, run, blow)) {
+      state.mighty = null
       if (state.tolls === 0) return
-      state.mighty = { key, tolls: state.tolls, hasRung: false }
+      const key = keyOf(run, blow)
+      const { tolls } = state
+      state.mighty = { key, from: run.step, tolls, hasRung: false }
       state.tolls = 0
     }
+    if (!state.mighty) return
     blow.damage *= MIGHT[state.mighty.tolls]
     blow.push *= MIGHTY_PUSH
     blow.isMighty = true
@@ -323,7 +386,7 @@ export const bellguard: Knack<BellguardKnack> = {
 
   hit(state, run, blow) {
     const { mighty } = state
-    if (!mighty || mighty.hasRung || mighty.key !== keyOf(run, blow)) return
+    if (!mighty || mighty.hasRung || !blow.isMighty) return
     mighty.hasRung = true
     const at = middleOf(blow.foe)
     run.freeze = Math.max(run.freeze, MIGHTY_FREEZE)

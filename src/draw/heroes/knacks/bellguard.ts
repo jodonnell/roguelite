@@ -1,3 +1,337 @@
-import { type KnackLook, NOTHING } from "./look"
+import { Container, Graphics, type PointData } from "pixi.js"
+import {
+  type BellguardKnack,
+  MOST_TOLLS,
+  OVER_STEPS,
+  RING_WITHIN,
+  TOLL_STEPS,
+} from "@/src/sim/heroes/knacks/bellguard"
+import type { GameEvent } from "@/src/sim/events"
+import type { Run } from "@/src/sim/state"
+import { mix, placeOf } from "../../between"
+import type { Glass } from "../../glass/paintPart"
+import { createHalo } from "../../glass/halo"
+import { createPart } from "../../glass/part"
+import { createRings } from "../../glass/rings"
+import { createShards } from "../../glass/shards"
+import { INK } from "../../look"
+import { createBellWaves } from "./bellWaves"
+import type { KnackLook } from "./look"
 
-export const bellguard: KnackLook = NOTHING
+const GOLD = ["#ffd45a", "#fff2b8", "#ffb93a"]
+const PALE = ["#fff8e0", "#ffe9a0", "#ffffff"]
+const BRONZE = ["#e39a35", "#b8702c", "#ffcf4a"]
+const DUST = ["#cfd6ff", "#9aa6e0"]
+
+/** One toll, as a small bell with its clapper: it hangs from 0, 0. */
+const smallBell: Glass = [
+  {
+    points: [-5, 30, 0, 24, 5, 30, 4, 37, -4, 37],
+    colors: ["#fff2b8"],
+    light: 1.5,
+    outer: 3,
+  },
+  {
+    points: [-17, 28, -13, 20, -9, 3, 0, -3, 9, 3, 13, 20, 17, 28, 0, 31],
+    colors: ["#ffc62e", "#ffdf6e"],
+    light: 1.45,
+    outer: 3.5,
+    inner: 2,
+    cut: (x) => (x < 1 ? 0 : 1),
+  },
+]
+/** What goes round a head that was knocked. */
+const spark: Glass = [
+  {
+    points: [0, -13, 4, -4, 13, 0, 4, 4, 0, 13, -4, 4, -13, 0, -4, -4],
+    colors: ["#fff2b8"],
+    isSharp: true,
+    light: 1.6,
+    outer: 2.6,
+  },
+]
+/** The bell as it stands over him, for the light around it. */
+const standing: Glass = [
+  {
+    points: [
+      -46, 0, -38, -16, -31, -52, -19, -84, 0, -96, 19, -84, 31, -52, 38, -16,
+      46, 0,
+    ],
+    colors: ["#ffffff"],
+  },
+]
+
+const SPARKS = 3
+/** A bell that slides this fast scrapes. */
+const SCRAPES_FROM = 6
+/** Each foe that is stunned has as many, up to so many foes. */
+const MOST_STUNNED = 8
+/** A blow stops a foe for so long as well. That is no daze. */
+const DAZED_FROM = 17
+/** The tolls sway over his head, this far apart. */
+const TOLLS_APART = 34
+const TOLLS_ABOVE = 168
+const TOLL_SIZE = 0.72
+/** They tremble before they fade. */
+const FADING_STEPS = 90
+
+const knackOf = ({ hero }: Run): BellguardKnack | null =>
+  hero.knack?.of === "bellguard" ? hero.knack : null
+
+/** How far each of a number of small things in a row is off its middle. */
+const inRow = (i: number, count: number) => i - (count - 1) / 2
+
+const createGauge = () => {
+  const view = new Container()
+  const time = view.addChild(new Graphics())
+  const bells = Array.from({ length: MOST_TOLLS }, (_, i) => {
+    const { view: bell } = createPart(smallBell)
+    bell.position.set(inRow(i, MOST_TOLLS) * 32, -25)
+    bell.scale.set(0.95)
+    return view.addChild(bell)
+  })
+  return {
+    view,
+    draw({ tolls, tollSteps }: BellguardKnack) {
+      bells.forEach((bell, i) => {
+        const isRinging = i < tolls
+        bell.tint = isRinging ? 0xffffff : 0x4a4668
+        bell.rotation = isRinging
+          ? Math.sin(tollSteps * 0.22 + i) * 0.16 * (tollSteps / TOLL_STEPS)
+          : 0
+      })
+      time.clear()
+      if (tolls === 0) return
+      time.roundRect(-47, 17, 94, 10, 4).fill(INK)
+      time.rect(-44, 20, 88 * (tollSteps / TOLL_STEPS), 4).fill(GOLD[0])
+    },
+  }
+}
+
+export const bellguard: KnackLook = {
+  pictures: [smallBell, spark],
+  create() {
+    const waves = createBellWaves()
+    const rings = createRings()
+    const shards = createShards()
+    const glow = createHalo(standing, 34)
+    const light = new Container({ children: [glow] })
+    light.blendMode = "add"
+    const behind = new Container({ children: [light, rings.view, waves.view] })
+    const tolls = Array.from(
+      { length: MOST_TOLLS },
+      () => createPart(smallBell).view,
+    )
+    const sparks = Array.from({ length: SPARKS }, () => createPart(spark).view)
+    const dazes = Array.from({ length: MOST_STUNNED * SPARKS }, () => {
+      const { view } = createPart(spark)
+      view.visible = false
+      return view
+    })
+    /** The foes that were stunned by the bell, until they come to themselves. */
+    const dazed = new Set<number>()
+    const before = new Container({
+      children: [...dazes, ...tolls, ...sparks, shards.view],
+    })
+    const gauge = createGauge()
+    /** How far each toll has come out, and where it hangs, a little late. */
+    const out = tolls.map(() => 0)
+    let hang: PointData | null = null
+    let hung: PointData = { x: 0, y: 0 }
+    let swing = 0
+    let time = 0
+    let isStill = false
+
+    const show = (event: GameEvent & { type: "knack" }, run: Run) => {
+      const { x, y, what } = event
+      const { isGrounded } = run.hero
+      const floor = isGrounded ? run.hero.y : Infinity
+      const [name, much] = what.split(" ")
+      switch (name) {
+        case "duck":
+          if (!run.hero.isGrounded) break
+          for (const side of [-1, 1]) {
+            const from = { x: x + side * 46, y: run.hero.y - 4 }
+            const dust = { colors: DUST, speed: 2, gravity: -0.03 }
+            shards.burst(from, {
+              count: 3,
+              vx: side * 5,
+              size: 6,
+              life: 14,
+              ...dust,
+            })
+          }
+          break
+        case "caught":
+          shards.star({ x, y }, 74)
+          break
+        case "ring":
+          waves.peal({ x, y }, 270, 3, GOLD, floor)
+          rings.glow({ x, y }, 330, "#ffd45a")
+          shards.burst(
+            { x, y },
+            { count: 16, colors: PALE, vy: -3, speed: 15, size: 11, life: 26 },
+          )
+          break
+        case "knocked":
+          shards.star({ x, y: y - 30 }, 58)
+          shards.burst(
+            { x, y: y - 20 },
+            { count: 12, colors: BRONZE, vy: -6, speed: 8, size: 11 },
+          )
+          break
+        case "bowled":
+          shards.star({ x, y }, 66)
+          shards.burst(
+            { x, y },
+            { count: 9, colors: PALE, vx: run.hero.vx * 0.5, vy: -5, speed: 7 },
+          )
+          break
+        case "dong":
+          for (const vx of [-15, 15]) {
+            const dust = { colors: DUST, vy: -2, speed: 5, gravity: -0.03 }
+            shards.burst({ x, y }, { count: 8, vx, size: 9, life: 24, ...dust })
+          }
+          waves.peal({ x, y: y - 40 }, 170, 1, BRONZE, floor)
+          break
+        case "mighty": {
+          const tolls = Number(much)
+          shards.star({ x, y }, 80 + 40 * tolls)
+          rings.glow({ x, y }, 170 + 110 * tolls, "#ffc62e")
+          shards.burst(
+            { x, y },
+            {
+              count: 12 + 8 * tolls,
+              colors: GOLD,
+              vx: run.hero.facing * 10,
+              vy: -5,
+              speed: 9 + 4 * tolls,
+              size: 13 + 2 * tolls,
+            },
+          )
+          if (tolls === 2) waves.peal({ x, y }, 240, 2, GOLD, floor)
+          if (tolls === 3) waves.peal({ x, y }, 1500, 4, PALE, floor)
+          break
+        }
+        case "faded":
+          if (hang) shards.burst(hang, { count: 6, colors: GOLD, speed: 3 })
+          break
+      }
+    }
+
+    return {
+      behind,
+      before,
+      gauge: gauge.view,
+      step(run) {
+        const knack = knackOf(run)
+        for (const event of run.events) {
+          if (event.type === "knack") show(event, run)
+          if (event.type === "room") {
+            waves.clear()
+            rings.clear()
+            shards.clear()
+            hang = null
+            dazed.clear()
+          }
+        }
+        isStill = run.freeze > 0
+        if (isStill || !knack) return
+        time += 1
+        waves.step()
+        rings.step()
+        shards.step(run.rooms[run.at].grid)
+        out.forEach((far, i) => {
+          out[i] = mix(far, i < knack.tolls ? 1 : 0, 0.3)
+        })
+        for (const { id, stunSteps } of run.rooms[run.at].foes) {
+          if (stunSteps >= DAZED_FROM) dazed.add(id)
+          if (stunSteps === 0) dazed.delete(id)
+        }
+        const { x, y, vx } = run.hero
+        const isDown = knack.bell === "down"
+        // Its rim strikes sparks from the floor.
+        if (isDown && run.hero.isGrounded && Math.abs(vx) > SCRAPES_FROM) {
+          const from = { x: x + Math.sign(vx) * 30, y: y - 5 }
+          shards.burst(from, {
+            count: time % 2 ? 2 : 1,
+            colors: GOLD,
+            vx: -vx * 0.35,
+            vy: -3.5,
+            speed: 3,
+            size: 7,
+            life: 15,
+          })
+        }
+        const target = { x, y: y - TOLLS_ABOVE + (isDown ? 34 : 0) }
+        hung = hang ?? target
+        hang = {
+          x: mix(hung.x, target.x, 0.42),
+          y: mix(hung.y, target.y, 0.42),
+        }
+        swing = mix(swing, -vx * 0.035, 0.2)
+      },
+      draw(run, alpha) {
+        const knack = knackOf(run)
+        if (!knack) return
+        const part = isStill ? 1 : alpha
+        const { bell, bellSteps, tollSteps } = knack
+        const { x, y } = placeOf(run.hero, alpha)
+        waves.draw(isStill ? 0 : alpha)
+        rings.draw(isStill ? 0 : alpha)
+        shards.draw(isStill ? 0 : alpha)
+
+        // It shines for as long as it would ring, and goes out just then.
+        const left = 1 - (bellSteps + part) / RING_WITHIN
+        light.visible = bell === "down" && left > 0
+        light.position.set(x, y)
+        light.scale.set(1.04 + 0.2 * left, 1.1 + 0.16 * left)
+        light.alpha = 0.5 + 0.5 * left
+        glow.tint = "#ffc62e"
+
+        const at = hang ?? { x, y }
+        const isFading = tollSteps < FADING_STEPS && time % 10 < 4
+        tolls.forEach((one, i) => {
+          one.visible = out[i] > 0.05
+          one.alpha = isFading ? 0.45 : 1
+          one.scale.set(TOLL_SIZE * out[i])
+          one.rotation = swing + Math.sin(time * 0.2 + i * 1.3) * 0.2
+          one.position.set(
+            mix(hung.x, at.x, part) +
+              inRow(i, Math.max(1, knack.tolls)) * TOLLS_APART * out[i],
+            mix(hung.y, at.y, part) +
+              Math.abs(inRow(i, Math.max(1, knack.tolls))) * 7 +
+              Math.sin(time * 0.09 + i) * 3,
+          )
+        })
+        sparks.forEach((one, i) => {
+          const turn = time * 0.13 + (i / SPARKS) * Math.PI * 2
+          one.visible = bell === "over"
+          const depth = Math.sin(turn)
+          one.position.set(x + Math.cos(turn) * 50, y - 122 + depth * 12)
+          const size = Math.min(1, (OVER_STEPS - bellSteps) / 10)
+          one.scale.set((0.72 + depth * 0.2) * Math.max(0, size))
+          one.rotation = time * 0.08
+        })
+        const { foes } = run.rooms[run.at]
+        const all = foes.filter(({ id }) => dazed.has(id))
+        dazes.forEach((one, i) => {
+          const foe = all[Math.floor(i / SPARKS)]
+          one.visible = !!foe
+          if (!foe) return
+          const turn =
+            time * 0.13 + foe.id + ((i % SPARKS) / SPARKS) * Math.PI * 2
+          const depth = Math.sin(turn)
+          const at = placeOf(foe, alpha)
+          one.position.set(
+            at.x + Math.cos(turn) * (foe.width * 0.35 + 12),
+            at.y - foe.height - 24 + depth * 9,
+          )
+          one.scale.set((1.05 + depth * 0.2) * Math.min(1, foe.stunSteps / 8))
+          one.rotation = time * 0.08
+        })
+        gauge.draw(knack)
+      },
+    }
+  },
+}

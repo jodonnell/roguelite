@@ -89,7 +89,7 @@ const splash = (run: Run, shot: Shot, hit: Foe) => {
     const away = Math.hypot(foe.x - x, foe.y - y)
     if (foe === hit || away > around) continue
     const direction = foe.x < x ? -1 : 1
-    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction)
+    hurtFoe(run, foe, shot.damage * SPLASH_PART, direction, { kind: "shot" })
   }
 }
 
