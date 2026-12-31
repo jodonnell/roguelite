@@ -1,5 +1,6 @@
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -11,7 +12,6 @@ import {
   isSewn,
   type Knot,
   middleOf,
-  strengthOf,
   tear,
   tell,
   type Yarn,
@@ -29,7 +29,7 @@ const SHARE = 0.4
 
 /** Stops a foe as a wall would. One that isn't heavy goes head over heels. */
 const trip = (run: Run, foe: Foe, way: Direction) => {
-  hurtFoe(run, foe, strengthOf(run) * TRIP_DAMAGE, way, { kind: "knack" })
+  hurtFoe(run, foe, ownStats(run).damage * TRIP_DAMAGE, way, { kind: "knack" })
   foe.hitWall = true
   if (kindOf(foe.kind).weight >= HEAVY) return
   setMood(foe, "rest")

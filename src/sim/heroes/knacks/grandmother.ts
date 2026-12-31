@@ -116,7 +116,7 @@ export const grandmother: Knack<GrandmotherKnack> = {
     tell(run, "riposte", { x: foe.x, y: foe.y - foe.height / 2 })
   },
   hit(yarn, run, { foe, kind, damage }) {
-    if (kind === "knack" || kind === "other") return
+    if (kind === "knack") return
     if (yarn.pull?.kind === "through" && yarn.pull.foe === foe.id) {
       if (kindOf(foe.kind).weight < HEAVY) daze(foe)
     }

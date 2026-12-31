@@ -7,6 +7,7 @@ import {
   stepClouds,
 } from "@/src/sim/flour"
 import { type Hero, isPlunging, startMove, swingPhase } from "@/src/sim/hero"
+import { ownStats } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 import {
   byHeft,
@@ -16,7 +17,6 @@ import {
   isAhead,
   isDone,
   isFreeToHold,
-  ownStats,
   sink,
   startTurning,
   stoneBoxes,
@@ -322,7 +322,8 @@ export const miller: Knack<MillerKnack> = {
   },
 
   hit(state, run, { kind, damage }) {
-    if (kind === "other") return
+    // A boom grinds nothing.
+    if (kind === "knack" && !state.turning) return
     const blow = Math.min(1, damage / WHOLE_BLOW) * BLOW_GRIST
     gain(state, run, kind === "knack" ? TURN_GRIST : blow)
   },

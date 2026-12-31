@@ -1,6 +1,5 @@
 import type { Box, Direction } from "./body"
 import type { Hero } from "./hero"
-import { statsOf } from "./heirs"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 
@@ -67,10 +66,6 @@ export const isFreeToHold = (stats: Stats): boolean =>
   !stats.isThrown &&
   stats.chargeSteps === 0 &&
   stats.vault === 0
-
-/** What he is by himself, whatever he has found. */
-export const ownStats = ({ weapon, stats, heir, levels }: Run): Stats =>
-  weapon ? statsOf(heir, levels) : stats
 
 const mix = (light: number, heavy: number, part: number) =>
   light + (heavy - light) * part

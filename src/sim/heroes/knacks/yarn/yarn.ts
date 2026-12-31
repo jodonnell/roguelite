@@ -1,6 +1,5 @@
 import { type Body, createBody } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { statsOf } from "@/src/sim/heirs"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -124,13 +123,6 @@ export const middleOf = ({ x, y, height }: Body): Place => ({
 })
 export const farBetween = (a: Place, b: Place) =>
   Math.hypot(a.x - b.x, a.y - b.y)
-
-/**
- * How hard the yarn itself hits: as her own rapier would, with all upgrades. A
- * weapon that she has found makes it neither stronger nor weaker.
- */
-export const strengthOf = ({ heir, levels }: Run) =>
-  statsOf(heir, levels).damage
 
 export const foeWith = (run: Run, id: number | null): Foe | undefined =>
   run.rooms[run.at].foes.find((foe) => foe.id === id)

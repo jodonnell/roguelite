@@ -16,7 +16,7 @@ import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
-import { ownStats } from "./stone"
+import { ownStats } from "./heirs"
 
 /*
  * Flour that hangs in the air. It slows what is in it, and a spark sets it off.

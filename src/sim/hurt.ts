@@ -107,7 +107,7 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "other", push = run.stats.push }: HurtOptions = {},
+  { kind = "knack", push = run.stats.push }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return

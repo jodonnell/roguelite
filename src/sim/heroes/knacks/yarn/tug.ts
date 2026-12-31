@@ -2,6 +2,7 @@ import { boxOf, type Direction } from "@/src/sim/body"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { startMove } from "@/src/sim/hero"
+import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -14,7 +15,6 @@ import {
   middleOf,
   type Pull,
   sewnFoes,
-  strengthOf,
   tell,
   type Yarn,
 } from "./yarn"
@@ -122,7 +122,7 @@ const letGo = (yarn: Yarn) => {
 }
 
 const gather = (run: Run, yarn: Yarn, pull: Pull) => {
-  const damage = strengthOf(run)
+  const damage = ownStats(run).damage
   const foes = sewnFoes(run, yarn)
   const light = foes.filter(isLight)
   for (const foe of light) drag(foe, pull, FOE_SPEED)
@@ -168,7 +168,7 @@ const fetch = (run: Run, yarn: Yarn, pull: Pull) => {
   yarn.knots = []
   yarn.pull = null
   tell(run, "arrive", middleOf(foe))
-  hurtFoe(run, foe, strengthOf(run) * FETCH_DAMAGE, side < 0 ? 1 : -1, {
+  hurtFoe(run, foe, ownStats(run).damage * FETCH_DAMAGE, side < 0 ? 1 : -1, {
     kind: "knack",
   })
   foe.vx = 0
@@ -227,7 +227,9 @@ const fly = (run: Run, yarn: Yarn, pull: Pull) => {
     hero.vy = -HOP
     hero.vx = -way * 4
     hero.safeSteps = Math.max(hero.safeSteps, SAFE_STEPS)
-    hurtFoe(run, foe, strengthOf(run) * ARRIVE_DAMAGE, way, { kind: "knack" })
+    hurtFoe(run, foe, ownStats(run).damage * ARRIVE_DAMAGE, way, {
+      kind: "knack",
+    })
     return
   }
   const moved = Math.hypot(hero.x - hero.wasX, hero.y - hero.wasY)
