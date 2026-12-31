@@ -2,9 +2,12 @@ import { EYE_LIGHT, lampEye } from "@/src/draw/glass/gaze"
 import { Container } from "pixi.js"
 import { BACK_WIDTH } from "@/src/sim/furniture/moth"
 import { placeOf } from "../between"
+import { isWon } from "@/src/sim/room"
+import { createHalo } from "../glass/halo"
 import { createPart } from "../glass/part"
 import type { Glass, Shape } from "../glass/paintPart"
 import { oval } from "../things/shapes"
+import { withEyes } from "./dimmed"
 import type { FurnitureLook } from "./figure"
 import { lip } from "./lip"
 
@@ -125,13 +128,24 @@ const wing = (scale: number, dark: number): Glass => [
 const near = wing(0.92, 1)
 const far = wing(0.84, 0.72)
 
-export const moth: FurnitureLook = {
+export const moth: FurnitureLook = withEyes({
   glasses: [body, head, feeler, near, far],
   create(piece) {
     const farWing = createPart(far).view
-    const nearWing = createPart(near).view
-    const trunk = createPart(body).view
-    const face = createPart(head).view
+    // Once nobody is left to be fought, she shines like the lamp that she waits for.
+    const halos = [near, body, head].map((glass) => createHalo(glass, 46))
+    const [behindWing, behindTrunk, behindFace] = halos
+    let shine = 0
+    const nearWing = new Container({
+      children: [behindWing, createPart(near).view],
+    })
+    const trunk = new Container({
+      children: [behindTrunk, createPart(body).view],
+    })
+    const face = new Container({
+      children: [behindFace, createPart(head).view],
+    })
+    for (const halo of halos) halo.tint = "#ffc46a"
     const feelers = [0, 1].map(() => createPart(feeler).view)
     farWing.position.set(26, 14)
     nearWing.position.set(4, 16)
@@ -146,7 +160,8 @@ export const moth: FurnitureLook = {
     let turned = 1
     return {
       view,
-      step() {
+      step({ rooms, at }) {
+        shine += (Number(isWon(rooms[at])) - shine) * 0.03
         const flies = piece.state === "flies"
         effort += (Number(flies) - effort) * 0.08
         beat += 0.05 + effort * 0.36
@@ -159,6 +174,7 @@ export const moth: FurnitureLook = {
         view.scale.x = Math.abs(turned) < 0.15 ? 0.15 * facing : turned
         // Slowly opened and shut while it rests, and wide strokes as it flies.
         const open = Math.sin(beat)
+        for (const halo of halos) halo.alpha = shine * (0.8 + 0.2 * open)
         nearWing.scale.y = 0.78 + open * (0.12 + effort * 0.5)
         nearWing.rotation = -0.1 + open * (0.05 + effort * 0.2)
         farWing.scale.y = 0.8 + open * (0.1 + effort * 0.46)
@@ -170,4 +186,4 @@ export const moth: FurnitureLook = {
       },
     }
   },
-}
+})
