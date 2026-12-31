@@ -1,0 +1,112 @@
+import { CELL } from "@/src/sim/grid"
+import type { Run } from "@/src/sim/state"
+import type { Lesson } from "./lesson"
+
+const has = (run: Run, type: string) =>
+  run.events.some((event) => event.type === type)
+const told = (run: Run, piece: string, what: string) =>
+  run.events.some(
+    (event) =>
+      event.type === "furniture" &&
+      event.piece === piece &&
+      event.what === what,
+  )
+
+/** A room with nothing but a floor in it, and this on that. */
+const hall = (row: string) => `${".........\n".repeat(6)}${row}\n#########`
+
+/** All windows that teach something, in the order in which one comes by them. */
+export const lessons: readonly Lesson[] = [
+  {
+    room: "cloakroom",
+    x: 4.6,
+    y: 10.4,
+    keys: ["left", "right"],
+    picture: hall(".@......."),
+    beats: [[24], [22, "right"], [22], [20, "left"], [22]],
+    isDone: ({ hero }) => hero.x > 6 * CELL,
+  },
+  {
+    room: "cloakroom",
+    x: 9.8,
+    y: 9.4,
+    keys: ["jump"],
+    picture: `
+.........
+.........
+.........
+.........
+.........
+...######
+@..######
+#########
+`,
+    beats: [[26], [7, "right"], [16, "right", "jump"], [12, "right"], [50]],
+    isDone: ({ hero }) => hero.isGrounded && hero.y < 14 * CELL,
+  },
+  {
+    room: "cloakroom",
+    x: 20.6,
+    y: 10.4,
+    keys: ["attack"],
+    picture: hall(".@.o....."),
+    beats: [[30], [6, "right"], [12], [6, "attack"], [80]],
+    isDone: (run) => has(run, "propHit") || told(run, "hatStack", "knocks"),
+  },
+  {
+    room: "longWelcome",
+    x: 7,
+    y: 10.4,
+    keys: ["jump"],
+    picture: hall("..@....c."),
+    beats: [[45], [18, "jump"], [60]],
+    isDone: ({ rooms, at }) => rooms[at].foes.length === 0,
+  },
+  {
+    room: "pantryDrop",
+    x: 27,
+    y: 8.5,
+    keys: ["down", "+", "jump"],
+    picture: `
+.........
+.........
+..@......
+#-------#
+.........
+.........
+.........
+#########
+`,
+    beats: [[44], [8, "down", "jump"], [66]],
+    isDone: ({ hero }) => hero.y > 6 * CELL,
+  },
+  {
+    room: "pantryDrop",
+    x: 20.2,
+    y: 8.5,
+    keys: ["jump", "down", "+", "attack"],
+    picture: `
+.........
+.........
+.........
+.........
+.1111....
+#....####
+#....####
+#....####
+`,
+    furniture: { 1: "waxLid" },
+    beats: [[30], [18, "jump"], [8, "down", "attack"], [50]],
+    isDone: (run) => told(run, "waxLid", "breaks"),
+  },
+  {
+    room: "bandRoom",
+    x: 8.4,
+    y: 10.4,
+    keys: ["jump", "down", "+", "attack"],
+    picture: hall("..11....."),
+    furniture: { 1: "drum" },
+    beats: [[30], [18, "jump"], [8, "down", "attack"], [100]],
+    isDone: (run) => told(run, "drum", "booms"),
+  },
+]

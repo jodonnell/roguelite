@@ -1,0 +1,154 @@
+import { Container } from "pixi.js"
+import { FIRST_HEIR } from "@/src/sim/firstCastle"
+import type { Foe } from "@/src/sim/foes/foe"
+import { CELL, cellAt } from "@/src/sim/grid"
+import { statsOf } from "@/src/sim/heirs"
+import { createHero } from "@/src/sim/hero"
+import { type Input, NO_INPUT } from "@/src/sim/input"
+import { createRoom } from "@/src/sim/room"
+import { readPicture } from "@/src/sim/rooms/template"
+import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
+import { createFoeFigure } from "../foes/figure"
+import { foeGlasses } from "../foes/index"
+import type { FurnitureFigure } from "../furniture/figure"
+import { furniture } from "@/src/sim/furniture"
+import type { FurnitureKind } from "@/src/sim/furniture/piece"
+import { furnitureLooks } from "../furniture/index"
+import { lip } from "../furniture/lip"
+import { createPart } from "../glass/part"
+import type { Glass } from "../glass/paintPart"
+import { heroLooks } from "../heroes"
+import { createFigure } from "../heroes/figure"
+import type { HeroFigure } from "../look"
+import { createThingsView } from "../things"
+import type { Lesson } from "./lesson"
+
+/** So long it takes to come and to go at the ends of its round. */
+const FADE_STEPS = 9
+
+/** The gold on top of all that can be stood on. */
+const floorsOf = ({ grid }: Run["rooms"][number]): Glass => {
+  const shapes: Glass[number][] = []
+  grid.forEach((cells, row) => {
+    let from = -1
+    for (let column = 0; column <= cells.length; column += 1) {
+      const cell = column < cells.length ? cells[column] : "empty"
+      const isFloor =
+        cell === "platform" ||
+        (cell === "solid" && cellAt(grid, column, row - 1) !== "solid")
+      if (isFloor && from < 0) from = column
+      if (isFloor || from < 0) continue
+      shapes.push(lip(from * CELL, column * CELL, row * CELL))
+      from = -1
+    }
+  })
+  return shapes
+}
+
+/** The room of a lesson, as it is before anything has been done in it. */
+const roomOf = ({ picture, furniture }: Lesson) => {
+  const plan = readPicture(picture)
+  const start = plan.marks.find(({ mark }) => mark === "@")
+  const room = createRoom(plan, [], 1, furniture)
+  return { room, start }
+}
+
+const createStageOf = (lesson: Lesson): Run => {
+  const stats = statsOf(FIRST_HEIR, {})
+  const run = startRun({
+    random: 1,
+    heir: FIRST_HEIR,
+    stats,
+    color: 1,
+    gone: 0,
+  })
+  run.rooms[run.at] = roomOf(lesson).room
+  return run
+}
+
+/** The middle of the furniture, for whoever stands on it. */
+const topOf = (run: Run) => {
+  const [piece] = run.rooms[run.at].pieces
+  const { ledges }: FurnitureKind = furniture[piece.kind]
+  const [top] = ledges?.(piece, run) ?? []
+  return { x: piece.x, y: top?.y ?? piece.y }
+}
+
+/** Somebody who shows a lesson, by the same rules as those of the game. */
+export const createGhost = (lesson: Lesson) => {
+  const run = createStageOf(lesson)
+  const things = createThingsView()
+  const behind = new Container()
+  const actors = new Container()
+  const view = new Container({
+    children: [
+      createPart(floorsOf(run.rooms[run.at])).view,
+      behind,
+      things.view,
+      actors,
+    ],
+  })
+  const beats = lesson.beats.flatMap(([steps, ...keys]) => {
+    const input: Input = { ...NO_INPUT }
+    const held = Object.assign(
+      { ...input },
+      ...keys.map((key) => ({ [key]: true })),
+    )
+    return Array.from({ length: steps }, () => held as Input)
+  })
+  let at = 0
+  let hero: HeroFigure | null = null
+  let pieces: FurnitureFigure[] = []
+  let foes: { foe: Foe; figure: ReturnType<typeof createFoeFigure> }[] = []
+
+  const begin = () => {
+    at = 0
+    for (const child of [...behind.children, ...actors.children]) {
+      child.destroy({ children: true })
+    }
+    const { room, start } = roomOf(lesson)
+    run.rooms[run.at] = room
+    const { x, y } = start ?? topOf(run)
+    run.hero = createHero(x, y, run.stats)
+    run.hero.isGrounded = true
+    run.events = []
+    hero = createFigure(heroLooks[FIRST_HEIR.hero])
+    pieces = room.pieces.map((one) => furnitureLooks[one.kind].create(one, run))
+    foes = room.foes.map((foe) => {
+      foe.facing = -1
+      return { foe, figure: createFoeFigure(foeGlasses[foe.kind], 1) }
+    })
+    for (const one of pieces) behind.addChild(one.view)
+    for (const { figure } of foes) actors.addChild(figure.view)
+    actors.addChild(hero.view)
+  }
+  begin()
+
+  return {
+    view,
+    /** What is pressed at the moment. */
+    held: () => beats[at] ?? NO_INPUT,
+    step() {
+      at += 1
+      if (at >= beats.length) begin()
+      stepRun(run, beats[at])
+      hero?.step(run)
+      for (const { foe, figure } of foes) figure.step(foe, run.freeze > 0)
+      for (const one of pieces) one.step?.(run)
+      for (const event of run.events) {
+        if (event.type === "furniture") {
+          for (const one of pieces) one.told?.(event, run)
+        }
+      }
+      const left = beats.length - at
+      view.alpha = Math.min(1, at / FADE_STEPS, left / FADE_STEPS)
+    },
+    draw(alpha: number) {
+      hero?.draw(run, alpha)
+      things.draw(run, alpha)
+      for (const { foe, figure } of foes) figure.draw(foe, alpha)
+      for (const one of pieces) one.draw(run, alpha)
+    },
+  }
+}

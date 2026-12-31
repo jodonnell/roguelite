@@ -14,37 +14,25 @@ type Coach = Readonly<{
 }>
 
 const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
-  jump: "jump",
-  swing: "attack",
-  slam: "plunge",
-  bounce: "plunge",
   dash: "dash",
   cast: "spell",
 }
-const FIRST: readonly [Deed, string][] = [
-  ["move", "Move"],
-  ["jump", "Jump"],
-  ["attack", "Attack"],
-]
-/** How far the hero has to walk, to know how. */
-const WALKED = 60
 
-/** Shows a key only until it was used for the first time. */
+/**
+ * Shows a key only until it was used for the first time. How to walk, jump and fight
+ * is seen in windows of the first castle: see `lessons.ts`.
+ */
 export const createCoach = (): Coach => {
   const hints = createHints(STAGE_WIDTH / 2, 48)
   hints.view.alpha = 0
   const done = new Set<Deed>()
-  let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats, finds }: Run, isFirst: boolean) => {
+  const wantedFor = ({ stats, finds }: Run) => {
     // The cards say themselves what to press.
     if (finds.offer) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
-    const first = isFirst ? FIRST.filter(isNew) : []
-    if (first.length > 0) return first
     const more: [Deed, string][] = []
-    if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
     if (stats.fireflies > 0) more.push(["spell", "Send out fireflies"])
     return more.filter(isNew)
@@ -53,16 +41,14 @@ export const createCoach = (): Coach => {
   return {
     view: hints.view,
     step(run) {
-      if (from?.run !== run) from = { run, x: run.hero.x }
-      if (Math.abs(run.hero.x - from.x) > WALKED) done.add("move")
       for (const { type } of run.events) {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
       }
     },
-    draw({ screen, legacy }, device, seconds) {
+    draw({ screen }, device, seconds) {
       if (screen.name !== "run") return
-      const wanted = wantedFor(screen.run, legacy.family.length === 0)
+      const wanted = wantedFor(screen.run)
       const now = JSON.stringify([wanted, device])
       const isSame = now === shown
       // The old ones go before the new ones come.

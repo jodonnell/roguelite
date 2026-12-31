@@ -17,6 +17,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLessonsView } from "./lessons"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
@@ -52,6 +53,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const camera = createCamera()
   const room = createRoomView()
   const laundry = createLaundryView()
+  const lessons = createLessonsView(hands.device)
   const leaves = createLeavesView()
   const furniture = createFurnitureView()
   const siege = createSiegeView()
@@ -77,6 +79,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.view },
+    lessons,
     laundry,
     { view: furniture.view, draw: furniture.draw },
     { ...roomName, draw: () => roomName.draw(world) },
@@ -116,6 +119,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
       for (const { view } of [
+        lessons,
         furniture,
         { view: furniture.front },
         leaves,
