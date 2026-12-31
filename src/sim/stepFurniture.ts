@@ -23,16 +23,17 @@ const MISS_TREMBLES = 16
 
 type Held = Ledge & Readonly<{ piece: Piece; which: number }>
 
-const ledgesOf = (run: Run): Held[] =>
-  run.rooms[run.at].pieces.flatMap((piece) =>
-    (furnitureOf(piece.kind).ledges?.(piece, run) ?? []).map(
-      (ledge, which) => ({
-        ...ledge,
-        piece,
-        which,
-      }),
-    ),
-  )
+/** Bots ask for this in all that they imagine, so it is a plain loop. */
+const ledgesOf = (run: Run): Held[] => {
+  const all: Held[] = []
+  for (const piece of run.rooms[run.at].pieces) {
+    const ledges = furnitureOf(piece.kind).ledges?.(piece, run) ?? []
+    for (const [which, { left, right, y }] of ledges.entries()) {
+      all.push({ left, right, y, piece, which })
+    }
+  }
+  return all
+}
 
 /** How low it was a step ago or is now: one that rises takes up who is over it. */
 const lowest = ({ y, piece }: Held) => y + Math.max(0, piece.wasY - piece.y)
@@ -46,12 +47,10 @@ const isOver = ({ hero }: Run, { left, right }: Ledge) =>
  */
 export const stepFurniture = (run: Run): { x: number; y: number } => {
   const { hero } = run
-  const before = ledgesOf(run)
+  // In the air it stands on none.
+  const before = hero.isGrounded ? ledgesOf(run) : []
   const on = before.findIndex(
-    (ledge) =>
-      hero.isGrounded &&
-      Math.abs(ledge.y - hero.y) < TINY &&
-      isOver(run, ledge),
+    (ledge) => Math.abs(ledge.y - hero.y) < TINY && isOver(run, ledge),
   )
   for (const piece of run.rooms[run.at].pieces) {
     holdPiece(piece)
@@ -95,10 +94,10 @@ export const holdOnLedges = (
     piece.y < piece.wasY && !isClear({ ...hero, y }, grid)
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
-  const under = ledgesOf(run)
+  // Whoever goes up passes them by.
+  const under = (hero.vy < 0 ? [] : ledgesOf(run))
     .filter(
       (ledge) =>
-        hero.vy >= 0 &&
         hero.wasY <= lowest(ledge) + TINY &&
         hero.y >= ledge.y &&
         isOver(run, ledge) &&
