@@ -14,6 +14,7 @@ import { isWon } from "@/src/sim/room"
 import { championGlasses } from "./champions"
 import { glassOf } from "./champions/glassOf"
 import { kindOf } from "@/src/sim/stepFoes"
+import type { Flashes } from "./flashes"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
 import { createPart } from "./glass/part"
@@ -124,14 +125,18 @@ const bladeLightOf = ({ heir, weapon }: Run) =>
 const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
 export const createEffects = (
-  comfort: Pick<Comfort, "shake" | "flashes">,
+  comfort: Pick<Comfort, "shake" | "flashes" | "numbers" | "words">,
+  flashes: Flashes,
 ): Effects => {
-  const sparks = createSparks(FONT, () => comfort.flashes)
+  const sparks = createSparks(FONT, {
+    small: () => comfort.flashes,
+    large: flashes.ask,
+  })
   const { burst, crack, ring, glow, beams, dust, glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
-  const numbers = createNumbers(FONT)
+  const numbers = createNumbers(FONT, () => comfort.words)
   const { say } = numbers
   /** The pictures of finds that have just done something. */
   const popping = new Container()
@@ -171,7 +176,7 @@ export const createEffects = (
       ? healthOfChampion(foe.kind)
       : kindOf(foe.kind).health
     const { splinters } = glassOf(foe)
-    numbers.hit({
+    const blow = {
       key: `foe ${id}`,
       damage,
       health,
@@ -181,7 +186,8 @@ export const createEffects = (
       to: { x: x + direction * (width / 2 + 14), y: y - height / 2 - 30 },
       colors: splinters,
       busy: mustBeSeen(run),
-    })
+    }
+    if (comfort.numbers) numbers.hit(blow)
     // Many small hits, one after the other, must not hide what is hit.
     if (run.stats.repeats) {
       const peck = { x: x - (direction * width) / 3, y }
@@ -632,12 +638,14 @@ export const createEffects = (
           size: 28,
           headStart: 2,
         })
-        numbers.lose(
-          event.damage,
-          // It flies the way that the hero does, and off the foe.
-          { x: x + side * 90, y: y - 190 },
-          mustBeSeen(run),
-        )
+        if (comfort.numbers) {
+          numbers.lose(
+            event.damage,
+            // It flies the way that the hero does, and off the foe.
+            { x: x + side * 90, y: y - 190 },
+            mustBeSeen(run),
+          )
+        }
         shakeBy(20)
         break
       }

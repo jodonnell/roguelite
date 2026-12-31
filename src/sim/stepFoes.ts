@@ -5,6 +5,7 @@ import { crown } from "./champions/crown"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind } from "./foes/foe"
 import { CELL, type Grid } from "./grid"
+import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
 
@@ -107,27 +108,34 @@ const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
 
 export const stepFoes = (run: Run) => {
   const { foes: here, grid } = run.rooms[run.at]
+  const isTurn = isTurnOfFoes(run)
   for (const foe of here) {
     const kind = kindOf(foe.kind)
+    // A blow throws it as far as ever.
+    const pace = foe.stunSteps > 0 ? 1 : run.help.pace
+    const hadWall = !isTurn && foe.hitWall
     if (run.hero.isGrounded) foe.bounces = 0
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
       if (kind.flies) foe.vy *= STUN_BRAKING
-    } else if (foe.dazedSteps > 0) {
+    } else if (isTurn && foe.dazedSteps > 0) {
       foe.dazedSteps -= 1
       foe.mood = "rest"
       foe.moodSteps += 1
       foe.vx *= DAZED_BRAKING
       if (kind.flies) foe.vy *= DAZED_BRAKING
-    } else {
+    } else if (isTurn) {
       foe.moodSteps += 1
       // Two that do something together are led by `stepPairs`.
       if (!foe.bond) actInTurn(foe, run, actOf(foe))
     }
-    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
-    foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
+    if (!kind.flies) {
+      foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
+    }
+    const move = () => moveBody(foe, grid, kind.flies)
+    foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
     keepInside(foe, grid)
   }
 }

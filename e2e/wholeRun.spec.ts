@@ -5,6 +5,7 @@ import { CELL, ROOM_COLUMNS, ROOM_ROWS } from "../src/sim/grid"
 import { rooms } from "../src/sim/rooms"
 import { readPicture, SIDES } from "../src/sim/rooms/template"
 import type { Run } from "../src/sim/state"
+import { hurry } from "./hurry"
 
 /** Says what is held in the next step, or that all of it is done. */
 type Hands = (run: Run) => Partial<Buttons> | "done"
@@ -21,8 +22,6 @@ declare const playOn: (
 const LEAST_COLORS = 20
 /** Far more than there are on any way to the boss. */
 const MOST_DOORS = 25
-/** How many times as fast as usual the time goes by for the game. */
-const PACE = 8
 const BIG = { width: ROOM_COLUMNS * CELL, height: ROOM_ROWS * CELL }
 /** Small, as drawing is slow without a graphics card. */
 const VIEW = { width: BIG.width / 6, height: BIG.height / 6 }
@@ -33,11 +32,6 @@ const doors = Object.fromEntries(
     readPicture(picture).doors,
   ]),
 )
-
-const hurry = (pace: number) => {
-  const now = performance.now.bind(performance)
-  performance.now = () => now() * pace
-}
 
 /** Takes the place of the keys in a run, step by step: it goes the same each time. */
 const takeHands = () => {
@@ -209,7 +203,7 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
     if (message.type() === "error") errors.push(message.text())
   })
   await page.setViewportSize(VIEW)
-  await page.addInitScript(hurry, PACE)
+  await hurry(page)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
   await page.evaluate(takeHands)

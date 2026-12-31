@@ -9,6 +9,7 @@ import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
+import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -77,6 +78,7 @@ export const startRun = ({
     heir,
     levels,
     stats,
+    help: NO_HELP,
     castle,
     rooms: built,
     at: castle.start,

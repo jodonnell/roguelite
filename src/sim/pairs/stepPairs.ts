@@ -1,3 +1,4 @@
+import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
@@ -66,6 +67,7 @@ const part = (run: Run, team: readonly Foe[]) => {
 
 /** Goes on with what two foes do together, or has two of them begin. */
 export const stepPairs = (run: Run) => {
+  if (!isTurnOfFoes(run)) return
   const { foes } = run.rooms[run.at]
   const bound = foes.filter(({ bond }) => bond)
   if (bound.length === 0) {

@@ -3,6 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { OPPOSITE } from "@/src/sim/castle"
 import { enterRoom } from "@/src/sim/doors"
 import { CELL } from "@/src/sim/grid"
+import { NO_HELP } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type PairName, pairs } from "@/src/sim/pairs"
 import { SIDES } from "@/src/sim/rooms/template"
@@ -221,6 +222,42 @@ describe("Pincers", () => {
     ])
     expect(restAmong(crowd)).toBeLessThan(restAmong([]))
   })
+
+  it.each(names)("take longer over %s when foes are slower", (name) => {
+    const stepsOf = (pace: number) => {
+      const { run, hero, lead } = meet(name)
+      run.help = { ...NO_HELP, pace }
+      hero.safeSteps = 1e6
+      playUntil(run, () => lead.mood === "windup")
+      let steps = 0
+      playUntil(run, () => {
+        steps += 1
+        return lead.mood === "strike"
+      })
+      return steps
+    }
+    expect(stepsOf(0.5) / stepsOf(1)).toBeCloseTo(2, 0)
+  })
+
+  it.each(["bellwether", "torch"] as const)(
+    "let no more fly at the hero in %s when they are slower",
+    (name) => {
+      const flownIn = (pace: number) => {
+        const { run, hero, lead } = meet(name)
+        run.help = { ...NO_HELP, pace }
+        hero.safeSteps = 1e6
+        const ids = new Set<unknown>()
+        playUntil(run, () => lead.mood === "strike")
+        playUntil(run, () => {
+          for (const shot of run.shots) ids.add(shot)
+          return lead.mood !== "strike"
+        })
+        return ids.size
+      }
+      expect(flownIn(1)).toBeGreaterThan(0)
+      expect(flownIn(0.5)).toBe(flownIn(1))
+    },
+  )
 
   it("never fell each other", () => {
     const { run, lead, mate } = untilStrike("pincers")

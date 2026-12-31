@@ -4,6 +4,7 @@ import { createPlate } from "./champions/plate"
 import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
+import { createFlashes } from "./flashes"
 import { createFindsView } from "./finds"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -41,10 +42,11 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const siege = createSiegeView()
   const trade = createTradeView(hands)
   const finds = createFindsView()
-  const foes = createFoesView()
+  const flashes = createFlashes(hands.comfort)
+  const foes = createFoesView(flashes)
   const hero = createHeroView()
   const stands = createStandsView()
-  const effects = createEffects(hands.comfort)
+  const effects = createEffects(hands.comfort, flashes)
   const hud = createHud(hands)
   const plate = createPlate()
   const story = createStory()
@@ -88,6 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [leaves, siege, things, foes]) {
         view.tint = light * 0x10101
       }
+      flashes.step()
       room.step(now)
       siege.step(now)
       trade.step(now)

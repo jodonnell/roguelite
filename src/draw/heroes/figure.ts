@@ -488,6 +488,8 @@ const LIGHT_FROM = 0.52
 const THRUST_WIDTH = 13
 const THRUST_EDGES = 5
 const FLASH_STEPS = 5
+/** It fades and comes back this fast while nothing can hurt it, and never flickers. */
+const SAFE_PACE = (Math.PI * 2) / 26
 const BLINK_EVERY = 190
 const BLINK_STEPS = 7
 
@@ -735,7 +737,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       parts.flash(sinceHurt < FLASH_STEPS)
       parts.show(weaponStateOf(run))
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
-      parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
+      parts.view.alpha = isSafe ? 0.7 + 0.3 * Math.cos(time * SAFE_PACE) : 1
       streaks.draw(isStill ? 1 : alpha)
     },
   }

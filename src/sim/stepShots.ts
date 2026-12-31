@@ -113,13 +113,14 @@ const hitHero = (run: Run, shot: Shot): boolean =>
 export const stepShots = (run: Run) => {
   for (const shot of run.shots) {
     holdStill(shot)
-    shot.age += 1
+    const pace = shot.isFriendly ? 1 : run.help.pace
+    shot.age += pace
     if (shot.waits && shot.age <= shot.waits) continue
     if (shot.isFriendly) seekFoe(run, shot)
-    shot.vx += shot.drift ?? 0
-    shot.vy += shot.gravity
-    shot.x += shot.vx
-    shot.y += shot.vy
+    shot.vx += (shot.drift ?? 0) * pace
+    shot.vy += shot.gravity * pace
+    shot.x += shot.vx * pace
+    shot.y += shot.vy * pace
     const isThere = goItsWay(run, shot)
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if ((hasHit && !shot.goesOn) || !isThere) burst(run, shot)

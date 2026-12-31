@@ -9,6 +9,7 @@ import { leaveReward } from "./champions/crown"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import { harmOf } from "./help"
 import { startMove } from "./hero"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
@@ -48,7 +49,8 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  hero.health = Math.max(0, hero.health - damage)
+  const lost = harmOf(run, damage)
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
   hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
   hero.vy = -THROW_UP / stats.weight
@@ -56,7 +58,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   hero.streak = 0
   startMove(hero, "hurt")
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
+  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
   if (hero.health === 0) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
