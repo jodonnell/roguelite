@@ -43,10 +43,10 @@ const SKIPS_AFTER = 110
 const SKIPS_FROM = 24
 const CRACK_STEPS = 56
 /** How long he lies on his back. */
-export const OVER_STEPS = 50
+export const OVER_STEPS = 42
 /** What a plunge from high up does to him then: so much more for each pixel. */
 const DEEP = 0.0032
-const DEEPEST = 0.8
+const DEEPEST = 0.5
 /** Half of the time, whoever stands near him gets the ring. */
 const KEEPS_AWAY = 65
 
