@@ -2,6 +2,8 @@ import type { FoeName } from "@/src/sim/foes"
 import { GOLD, WHITE } from "./look"
 import type { Shows, Tools } from "./show"
 
+/** Dough, flour and bills. */
+const PAPER = ["#fff0c8", "#ffe6b0", "#ffffff"]
 /** What heals. */
 const LIFE = ["#8af06a", "#e8ffb0"]
 
@@ -27,6 +29,49 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       const over = { x: at.x, y: at.y - 190 }
       say("whoops!", over, { color: "#ecb4ff", size: 0.9 })
       shakeBy(14)
+    },
+  },
+  crumbailiff: {
+    taken(at, { say, ring, glow, burst }) {
+      ring(at, 120, LIFE, 14)
+      glow(at, 150, LIFE[0], 16)
+      burst(at, {
+        count: 14,
+        colors: PAPER,
+        vy: -5,
+        speed: 9,
+        size: 22,
+        life: 40,
+      })
+      const over = { x: at.x, y: at.y - 40 }
+      say("with interest!", over, { color: "#ffcf4a", size: 0.7 })
+    },
+    refused(at, { say, burst }) {
+      burst(at, {
+        count: 10,
+        colors: PAPER,
+        vy: -6,
+        speed: 7,
+        size: 18,
+        life: 30,
+      })
+      const over = { x: at.x, y: at.y - 110 }
+      say("deal's off!", over, { color: "#d8ccff", size: 0.9 })
+    },
+    fumbles(at, { say }) {
+      say("not now!", at, { color: "#ffe27a", size: 0.8 })
+    },
+    flat(at, { ring, burst, shakeBy }) {
+      ring(at, 130, PAPER, 14)
+      burst(at, {
+        count: 16,
+        colors: PAPER,
+        vy: -7,
+        speed: 11,
+        size: 26,
+        life: 34,
+      })
+      shakeBy(12)
     },
   },
   slipsmith: {

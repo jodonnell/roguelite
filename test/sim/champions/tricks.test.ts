@@ -26,6 +26,7 @@ const HARMFUL = [
   ["biter", { above: 2, aside: 4 }],
   ["buttress", {}],
   ["candleback", {}],
+  ["crumbailiff", {}],
   ["dingle", { above: 3, aside: 4 }],
   ["moonbob", { picture: GALLERY, aside: 3 }],
   ["omnibus", {}],

@@ -18,6 +18,10 @@ export type Reign = {
   hasCake: boolean
   /** How much of the hero's health it has on it. */
   stolen: number
+  /** What has become of its bargain, if it offers one. */
+  pact: "" | "offered" | "taken" | "refused"
+  /** How large what it rolls has become. */
+  dough: number
 }
 
 /**
@@ -55,6 +59,8 @@ export type Champion = Readonly<{
    * that are in few rooms.
    */
   chances?: number
+  /** It offers a bargain first, for the cake that it always has. */
+  offers?: boolean
   /** There are two of them, and the crown is won with the second. */
   isTwo?: boolean
   /** What it leaves behind besides. */

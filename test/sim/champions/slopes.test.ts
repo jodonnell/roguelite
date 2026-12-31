@@ -35,6 +35,7 @@ const WAYS = [
 const HARMFUL = [
   "buttress",
   "candleback",
+  "crumbailiff",
   "omnibus",
   "puddlewick",
   "slipsmith",
