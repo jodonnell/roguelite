@@ -30,7 +30,22 @@ const offerOf = ({ gold }: Run) =>
 export const createHomewardWords = (hands: Hands) => {
   const hint = createHints(0, 0, 32)
   const more = say("", 0, 48, { size: 29 })
-  const view = new Container({ children: [hint.view, more], alpha: 0 })
+  /** Or the rope would run through the words. */
+  const strip = new Graphics()
+  const view = new Container({ children: [strip, hint.view, more], alpha: 0 })
+  let laid = ""
+  /** Lays the strip under what is seen of the words. */
+  const lay = () => {
+    const seen = [hint.view, more].filter(({ visible }) => visible)
+    const wide = Math.max(...seen.map(({ width }) => width)) + 44
+    const top = hint.view.visible ? -30 : 24
+    const bottom = more.visible ? 72 : 28
+    const now = [wide, top, bottom].join()
+    if (now === laid) return
+    laid = now
+    strip.clear().roundRect(-wide / 2, top, wide, bottom - top, 14)
+    strip.fill({ color: INK, alpha: 0.72 })
+  }
   /** One pane for each ring. They light up one after the other. */
   const rings = new Graphics()
   let lit = -1
@@ -75,6 +90,7 @@ export const createHomewardWords = (hands: Hands) => {
         if (offers) hint.draw([["take", says]], hands.device())
         more.visible = isNew
         more.text = adds
+        lay()
         if (basket) {
           view.position.set(basket.x, Math.max(HIGHEST, basket.y - OVER))
         }
