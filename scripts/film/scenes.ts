@@ -590,7 +590,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   },
   /** A row of foes, a blow, and then a ball. */
   skittles: () => dressedFor("skittleAlley", "bellguard"),
-  "skittles-lord": () => dressedFor("skittleAlley", "foxglove", true),
+  rebound: () => dressedFor("skittleAlley", "foxglove", true),
   /** Up, a blow, and up again from that. */
   kite: () => dressedFor("kiteWeather", "foxglove"),
   /** A coin makes it more than anybody before had. */

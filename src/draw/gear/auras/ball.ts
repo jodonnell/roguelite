@@ -73,9 +73,11 @@ export const createBallView = () => {
       // It is there all the time, unseen, so that its glass is painted before it rolls.
       const isWorn = countOf(run.gear.worn, "skittleAlley") >= WHOLE
       const { x, y } = placeOf(run.hero, alpha)
+      // It is ahead of the hero by a step, as in the rules. They lean out of it else.
+      const ahead = run.hero.move === "dash" ? run.hero.vx : 0
       for (const view of [back, front]) {
         view.visible = isSeen || isWorn
-        view.position.set(x, y - BALL_REACH * size)
+        view.position.set(x + ahead, y - BALL_REACH * size)
         view.scale.set(size)
         view.alpha = isSeen ? Math.min(1, size * 1.4) : 0
       }
