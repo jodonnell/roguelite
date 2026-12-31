@@ -236,6 +236,14 @@ const SOUNDS: {
       tone(synth, { from, after: i * 0.09, length: 0.4, loud: 0.13 })
     }
   },
+  oddment(synth, { what }) {
+    // Two notes and a small one after them, until each has a voice of its own.
+    if (what === "line") return
+    const notes = what === "whole" ? [523, 659, 784, 1047] : [784, 988]
+    for (const [i, from] of notes.entries()) {
+      tone(synth, { from, after: i * 0.08, length: 0.3, loud: 0.12 })
+    }
+  },
   sweep(synth, { what }) {
     // Plain bristles, and a whistle for who flies away, until it has a voice.
     const brush = { length: 0.12, loud: 0.16, q: 0.9 }

@@ -116,7 +116,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   run.events.push({ type: "cards", x: run.hero.x, y: run.hero.y })
 }
 
-const putBundle = (run: Run, x: number, y: number) => {
+export const putBundle = (run: Run, x: number, y: number) => {
   const floor = floorUnder(run.rooms[run.at].grid, x, y)
   if (floor === null) return
   run.finds.bundles.push({ room: run.at, x, y: floor, age: 0 })

@@ -68,6 +68,16 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { crookedAunt } from "./crookedAunt"
+import { frontRow } from "./frontRow"
+import { guestClock } from "./guestClock"
+import { hatTree } from "./hatTree"
+import { heightMarks } from "./heightMarks"
+import { porthole } from "./porthole"
+import { shadowJar } from "./shadowJar"
+import { shyPot } from "./shyPot"
+import { tableForTwo } from "./tableForTwo"
+import { fullCup, saucer } from "./fullCup"
 
 const everything = () =>
   ({
@@ -151,6 +161,18 @@ const everything = () =>
     thinWall,
     urn,
     zip,
+    // And these are small secrets by themselves.
+    crookedAunt,
+    frontRow,
+    fullCup,
+    guestClock,
+    hatTree,
+    heightMarks,
+    porthole,
+    saucer,
+    shadowJar,
+    shyPot,
+    tableForTwo,
   }) satisfies Record<string, FurnitureKind>
 
 type Furniture = ReturnType<typeof everything>

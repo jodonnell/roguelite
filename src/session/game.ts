@@ -224,6 +224,7 @@ export const createGame = ({
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
       panes: run?.panes ?? legacy.panes,
+      recipe: run?.recipe ?? legacy.recipe,
     })
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
@@ -254,6 +255,7 @@ export const createGame = ({
       candles: from.lit,
       deeds: from.deeds,
       panes: from.panes,
+      recipe: from.recipe,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
     })
@@ -466,7 +468,8 @@ export const createGame = ({
             : buttons,
         )
         const isKept = run.events.some(
-          ({ type }) => type === "room" || type === "secret",
+          ({ type }) =>
+            type === "room" || type === "secret" || type === "oddment",
         )
         if (!day && isKept) save(run)
         const lastSteps = run.ending === "won" ? WON_STEPS : FALLEN_STEPS

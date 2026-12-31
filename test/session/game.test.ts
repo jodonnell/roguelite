@@ -119,6 +119,28 @@ describe("the great window", () => {
   })
 })
 
+describe("a small secret", () => {
+  it("leaves its line with the family at once, though the page is closed", () => {
+    const game = newGame()
+    const run = toRun(game)
+    const { x, y } = run.hero
+    run.secrets.laid = [
+      laidWith({
+        kind: "crookedAunt",
+        room: run.at,
+        parts: [9000],
+        keepsake: -1,
+      }),
+    ]
+    const aunt = createPiece("crookedAunt", 9000, x, y)
+    aunt.state = "swings"
+    run.rooms[run.at].pieces.push(aunt)
+    run.rooms[run.at].foes = []
+    wait(game, 90)
+    expect(toRun(newGame()).recipe).toEqual(["crookedAunt"])
+  })
+})
+
 describe("what comes next", () => {
   const nextOf = (game: Game) => {
     const next = game.foresee()

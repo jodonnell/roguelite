@@ -2,6 +2,7 @@ import { Container, Graphics } from "pixi.js"
 import { RELATIVES, strikesAt } from "@/src/sim/secrets/family"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isOddment } from "@/src/sim/secrets/secret"
 import { wayOfKey } from "@/src/sim/secrets/key"
 import {
   ALL_PANES,
@@ -21,6 +22,7 @@ import { easeOut } from "./pose"
 import { pictures } from "./secrets/chapters"
 import { keyGlasses } from "./secrets/keys"
 import { OPAL, opalTint } from "./secrets/opal"
+import { createRecipePage, recipeGlasses } from "./secrets/recipePage"
 import { createRose, placeInRose, ROSE, roseGlasses } from "./secrets/rose"
 import type { Corner } from "./hud/clear"
 import { STAGE_WIDTH } from "./stage"
@@ -310,6 +312,8 @@ const createPage = () => {
 
   return {
     view,
+    /** Whether it says something, or the name of a room is there. */
+    isBusy: () => !!told || waiting.length > 0 || sinceRoom <= NAME_STEPS,
     step(run: Run, corner: Corner) {
       sinceRoom += 1
       if (run !== shown) {
@@ -387,26 +391,35 @@ export const createSecretsView = () => {
   const key = createKey()
   const family = createFamily()
   const page = createPage()
+  const recipe = createRecipePage()
   /** The great window is large, so it is only painted where it may be needed. */
   const isNeeded = ({ secrets: { laid }, at, panes }: Run) =>
     isWhole(panes) ||
-    laid.some(({ room, keptIn }) => room === at || keptIn === at)
+    laid.some(
+      ({ kind, room, keptIn }) =>
+        !isOddment(kind) && (room === at || keptIn === at),
+    )
+  const isCooked = ({ secrets: { laid }, at }: Run) =>
+    laid.some(({ kind, room }) => isOddment(kind) && room === at)
   return {
     view: new Container({ children: [family.view, key.view] }),
     /** What of them is behind the foes. */
     back: family.back,
     /** What is written over the room. It stays where it is on the screen. */
-    page: page.view,
+    page: new Container({ children: [recipe.view, page.view] }),
     step(run: Run, corner: Corner) {
       if (isNeeded(run)) preloadGlass(roseGlasses)
       key.step(run)
       family.step(run)
       page.step(run, corner)
+      if (isCooked(run)) preloadGlass(recipeGlasses)
+      recipe.step(run, onScreen(run.hero, corner).y, page.isBusy())
     },
     draw(run: Run, alpha: number) {
       key.draw(run, alpha)
       family.draw(run, alpha)
       page.draw(run, alpha)
+      recipe.draw(run, alpha)
     },
   }
 }
