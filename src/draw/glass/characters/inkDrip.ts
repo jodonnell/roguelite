@@ -174,12 +174,11 @@ const shelfOfGlass = (cut: Cutter, from: number, to: number, y: number) => {
 const PAPER = ["#9a9478", "#a8a084", "#8c886e"]
 /** The label has come off in tongues, which curl in and are stiff with old glue. */
 const TONGUES = [
-  [18, 24, 19],
-  [21, 26, 22],
-  [20, 26, 25],
+  [18, 24, 19, 25.6],
+  [21, 26, 22, 28.4],
+  [20, 26, 25, 28.4],
 ] as const
-const tongue = (cut: Cutter, [from, to, y]: (typeof TONGUES)[number]) => {
-  const root = 28.4
+const tongue = (cut: Cutter, [from, to, y, root]: (typeof TONGUES)[number]) => {
   cut(cells([to - 0.6, y + 0.1, root, y - 1.1, root, y + 1.3, to - 1, y + 1]), {
     colors: PAPER,
     light: 0.4,
