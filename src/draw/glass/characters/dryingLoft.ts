@@ -29,8 +29,8 @@ const quilt = (cut: Cutter, left: number, top: number, seed: number) => {
       const [cx, cy] = [x + SIZE / 2, y + SIZE / 2]
       slab(cut, [x, y, x + SIZE, y + SIZE], {
         colors: PATCHES[(column + row * 2 + seed) % PATCHES.length],
-        light: 0.6,
-        unlit: 0.5,
+        light: 0.42,
+        unlit: 0.62,
         shines: true,
         // Some are sewn from four corners, and some from two
         cut:
@@ -42,8 +42,8 @@ const quilt = (cut: Cutter, left: number, top: number, seed: number) => {
       if ((row + column) % 2) continue
       cut(ellipse(at(cx), at(cy), 20, 20, (row + seed) % 2 ? 4 : 10), {
         colors: PATCHES[(column + row * 2 + seed + 2) % PATCHES.length],
-        light: 0.66,
-        unlit: 0.6,
+        light: 0.48,
+        unlit: 0.7,
         shines: true,
         lead: 4,
       })
