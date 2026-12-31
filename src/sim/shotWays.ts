@@ -1,7 +1,7 @@
 import type { Direction } from "./body"
 import { hitBack } from "./chick"
 import type { Foe } from "./foes/foe"
-import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt, SLOPES } from "./grid"
 import { launch, type Shot, type ShotLook } from "./shots"
 import { walkTo } from "./slopes"
 import type { Run } from "./state"
@@ -12,14 +12,16 @@ import type { Run } from "./state"
  */
 
 /** Burning wax that has come down lies there for so long. */
-const PUDDLE_SIZE = 44
-const PUDDLE_STEPS = 150
+const PUDDLE = { look: "puddle", size: 44, damage: 12, lasts: 150 } as const
+/** And a chip of a bell sticks in the floor. */
+const SHARD = { look: "shard", size: 46, damage: 9, lasts: 540 } as const
 /** What is left of a bounce in the next. */
 const BOUNCINESS = 0.96
 const LEAST_BOUNCE = 9.5
 /** A ball that is hit goes back so much faster, and hits so much harder. */
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
+const HOME_SPEED = 24
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
@@ -40,22 +42,28 @@ const groundAt = (grid: Grid, x: number, y: number): number | null => {
   return lineIn(row - 1) ?? row * CELL
 }
 
+/** What comes down here lies on the floor from then on. */
+const lieDown = (
+  run: Run,
+  { x, y, height }: Shot,
+  what: Readonly<{
+    look: ShotLook
+    size: number
+    damage: number
+    lasts: number
+  }>,
+) => {
+  const floor = groundAt(gridOf(run), x, y - height / 2)
+  if (floor === null) return
+  launch(run, { ...what, gravity: 0, x, y: floor, vx: 0, vy: 0 })
+}
+
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
-  if (shot.look !== "drop" || shot.vy <= 0 || shot.isFriendly) return
-  const floor = groundAt(gridOf(run), shot.x, shot.y - shot.height / 2)
-  if (floor === null) return
-  launch(run, {
-    look: "puddle",
-    size: PUDDLE_SIZE,
-    damage: 12,
-    gravity: 0,
-    x: shot.x,
-    y: floor,
-    vx: 0,
-    vy: 0,
-    lasts: PUDDLE_STEPS,
-  })
+  if (shot.vy <= 0 || shot.isFriendly) return
+  const { look } = shot
+  if (look === "drop") lieDown(run, shot, PUDDLE)
+  if (look === "chip") lieDown(run, shot, SHARD)
 }
 
 /** Has a shot that can bounce do so as soon as it touches the floor. */
@@ -69,9 +77,20 @@ const bounce = (run: Run, shot: Shot) => {
   run.events.push({ type: "bounced", x: shot.x, y: shot.y })
 }
 
+/** A wave that still has it in it rolls back from a wall. */
+const turnAtWall = (run: Run, shot: Shot) => {
+  const { x, y, vx, width, height } = shot
+  const front = x + (Math.sign(vx) * width) / 2
+  if (!shot.bounces || !isStoneAt(gridOf(run), front, y - height / 2)) return
+  shot.bounces -= 1
+  shot.vx = -vx
+  run.events.push({ type: "bounced", x: front, y })
+}
+
 /** What a shot does besides flying. Tells whether it is still there. */
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
+  if (shot.look === "wave") turnAtWall(run, shot)
   if (shot.look !== "gust") return true
   // It keeps to the ground, up and down slopes, and ends where that does.
   const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
@@ -104,6 +123,24 @@ const bat = (run: Run, shot: Shot, part: number) => {
   })
 }
 
+/** A clapper flies home to its bell, whichever way it is hit. */
+const sendHome = (run: Run, shot: Shot): boolean => {
+  const { foes } = run.rooms[run.at]
+  const crab = foes.find(({ kind }) => kind === "tollcrab")
+  if (!crab) return false
+  const direction = crab.x < shot.x ? -1 : 1
+  Object.assign(shot, {
+    isFriendly: true,
+    age: 0,
+    lasts: undefined,
+    drift: 0,
+    vx: direction * HOME_SPEED,
+  })
+  const y = shot.y - shot.height / 2
+  run.events.push({ type: "sentBack", x: shot.x, y, direction })
+  return true
+}
+
 /** Sends a shot back to where it came from, if that is possible. */
 export const sendBack = (
   run: Run,
@@ -111,6 +148,7 @@ export const sendBack = (
   way: Direction = run.hero.facing,
 ): boolean => {
   if (shot.look === "chick") return hitBack(run, shot)
+  if (shot.look === "clapper") return sendHome(run, shot)
   const part = BATTED[shot.look]
   if (part) bat(run, shot, part)
   else if (shot.look === "ball") {

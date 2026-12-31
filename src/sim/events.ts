@@ -3,6 +3,7 @@ import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
 import type { Fall } from "./foes/eiderdowagerFalls"
+import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
@@ -92,6 +93,8 @@ export type GameEvent = Readonly<
     | { type: "cast" }
     /** The hero has answered the eiderdowager so well that she is down. */
     | { type: "floored"; how: Fall }
+    /** The Tollcrab has come to grief by its own doing, and lies there open. */
+    | { type: "grief"; what: Bonk }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */

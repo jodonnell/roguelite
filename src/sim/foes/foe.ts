@@ -8,6 +8,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
+import type { Mind } from "./tollcrabMind"
 
 /**
  * Every attack goes through these in turn, so that it can always be seen coming:
@@ -70,6 +71,8 @@ export type Foe = Body & {
   turns: number
   /** The last one that it did by itself. */
   solo: string
+  /** What a Tollcrab keeps in mind of what it does. */
+  mind?: Mind
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -133,6 +136,8 @@ export type FoeKind = Readonly<{
   onHit?: (foe: Foe, run: Run, direction: Direction) => void
   /** What a blow that has hit it does to it besides, as with nothing else. */
   feels?: (foe: Foe, run: Run, blow: Felt) => void
+  /** What part of a blow gets through to it now, if not all of it. */
+  yields?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
