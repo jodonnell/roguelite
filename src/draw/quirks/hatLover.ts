@@ -221,6 +221,17 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     disc(0, -13, 5.5, 5.5, gold ?? a, { outer: 3, light: 1.4 }),
   ],
+  /** A little weight, which is quite enough for a hat. */
+  hundredwight: ([iron, , brass, moon]) => [
+    disc(0, -30, 9, 8, brass, { outer: 4, light: 1.2 }),
+    {
+      points: [-25, 0, -21, -15, -14, -24, 14, -24, 21, -15, 25, 0],
+      colors: [iron],
+      outer: 4,
+      light: 1.1,
+    },
+    disc(0, -12, 5, 5, moon, { outer: 3, light: 1.5 }),
+  ],
   /** What is left of a wish: a saucer with a small flame. */
   glimmer: ([a, b]) => [
     {

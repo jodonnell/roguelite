@@ -5,6 +5,7 @@ import type { Room, Run } from "@/src/sim/state"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { placeOf } from "./between"
 import { glassOf } from "./champions/glassOf"
+import { uprightOf } from "./spells/wrongWayUp"
 import type { Flashes } from "./flashes"
 import { createDuetView } from "./duet"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
@@ -90,6 +91,11 @@ const createFoeView = (foe: Foe) => {
       // Under a foe that hangs right below the edge of the screen.
       warning.position.set(x, over < WARNING_FROM ? y + WARNING_UNDER : over)
       warning.scale.set(0.95 + Math.sin(time * 0.26) * 0.15)
+    },
+    /** From 1, on its feet, to -1, head down. It turns about its middle. */
+    turnOver(foe: Foe, alpha: number, upright: number) {
+      view.scale.y = upright
+      view.y = (1 - upright) * (placeOf(foe, alpha).y - foe.height / 2)
     },
     /** At 0 it is glass without light, that isn't really there yet. */
     light(part: number) {
@@ -229,6 +235,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         const foeView = viewOf(foe)
         foeView.strip(isRobbed(run, foe))
         foeView.draw(foe, alpha)
+        foeView.turnOver(foe, alpha, uprightOf(run, foe))
         foeView.light(1)
       }
       for (const foe of comingTo(run)) {

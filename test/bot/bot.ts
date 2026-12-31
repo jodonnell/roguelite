@@ -23,7 +23,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canSew, fencerIn, sewAs } from "./grandmother"
-import { wantsKnack } from "./knacks"
+import { fishesNow, wantsKnack } from "./knacks"
 import { weightOf } from "./miller"
 import { boxesOfLure, dangerIn, isNearLure, lureIn, worthOfLure } from "./lures"
 import { lightsIn, plantWorth, spotsToCastFrom } from "./foxglove"
@@ -31,6 +31,7 @@ import { acrobatIn, canCast, castAs, isSameShot } from "./magpie"
 import { type Bell, bellIn, DUCKS, TOLL_WORTH } from "./ducking"
 import { recordFor, strikeAt } from "./record"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
+import { isInFreePan, landingOn, spotsOverPan } from "./scales"
 import { type Ways, waysNow, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -434,6 +435,9 @@ export const createBot = (
       goals.clear()
     }
     if (!isLeft || isBossRoom()) {
+      for (const [spot, steps] of spotsOverPan(run, sight.foes, ways.spots)) {
+        goals.set(spot, steps)
+      }
       const boxes = foes.flatMap(({ id }) => {
         const seen = sight.foes.find((foe) => foe.id === id)
         if (!seen) return []
@@ -505,13 +509,16 @@ export const createBot = (
     const bell: Bell | null = bellIn(run, hero)
     const record = recordFor(run, hero)
     const lights = lightsIn(run, hero)
+    const landing = landingOn(run, hero)
     const acrobat = acrobatIn(run, hero)
     const fencer = fencerIn(run, hero)
     const { props } = room
     const imagined = imagine(run, hero, grid)
     /** One that doesn't know the way from there would rather not go. */
     const costOf = (x: number, y: number, steps = 0) => {
-      const rest = Math.min(3000, ways.from(goal.steps, x, y))
+      const rest = isInFreePan(run, { x, y })
+        ? 0
+        : Math.min(3000, ways.from(goal.steps, x, y))
       return (steps + rest) * STEP_COST * (goal.side === null ? 1 : 1.5)
     }
     let worth = 0
@@ -579,6 +586,9 @@ export const createBot = (
         const through = (isCovered && kind.yields?.(foe, how)) || 1
         const soft = kind.softness?.(foe) ?? 1
         const edge = acrobat?.edgeOn(foe) ?? fencer?.edgeOn(foe) ?? 1
+        // Whoever has heard iron once knows that it is in vain.
+        const isIron = foe.kind === "hundredwight" && through < 0.3
+        if (isIron) continue
         const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
         const soon = 1 - t / 130
@@ -643,6 +653,10 @@ export const createBot = (
       }
       events.length = 0
       const inSight = seen[Math.min(t, seen.length - 1)]
+      const landed = landing?.(wasGrounded, (later) => {
+        return seen[Math.min(t + later, seen.length - 1)]?.foes ?? []
+      })
+      worth += (landed ?? 0) * (1 - t / 130)
       for (const clang of bell?.clangs(inSight?.foes ?? [], t) ?? []) {
         const { foe, damage, calm: steps } = clang
         const health = left.get(foe.id) ?? foe.health
@@ -872,6 +886,10 @@ export const createBot = (
       const { hero, step } = run
       path.set(step, { x: hero.x, y: hero.y })
       if (run.freeze > 0) return hero.held
+      if (fishesNow(run)) {
+        thinkIn = 0
+        return { ...NO_INPUT, spell: true }
+      }
       const hasLanded = hero.isGrounded && now.jumpAt < since && since > 6
       if (thinkIn <= 0 || (hasLanded && thinkIn > 1 && now.jumpAt < NEVER))
         think()

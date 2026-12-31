@@ -191,9 +191,9 @@ describe("the librarian's shush", () => {
     expect(run.unread).not.toContain(names[0])
 
     const other = fieldWith([])
-    other.spell = { name: "encore", effort: 3 }
+    other.spell = { name: "springCabbage", effort: 3 }
     giveFind(other, "librariansShush")
-    expect(other.spell).toEqual({ name: "encore", effort: 3 })
+    expect(other.spell).toEqual({ name: "springCabbage", effort: 3 })
   })
 
   it("has all be still when a spell is cast, and drops their shots", () => {

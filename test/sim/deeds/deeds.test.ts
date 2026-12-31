@@ -134,6 +134,21 @@ describe("the follies", () => {
     expect(isDone(run, "whatWasIt")).toBe(true)
   })
 
+  it("tell who was thrown about by the great scales", () => {
+    const run = newRun()
+    const thrown = () => {
+      const { x, y } = run.hero
+      run.events = [
+        { type: "antic", foe: "hundredwight", what: "flings", x, y },
+      ]
+      stepDeeds(run)
+    }
+    thrown()
+    expect(isDone(run, "lightLunch")).toBe(false)
+    for (let i = 0; i < 20; i += 1) thrown()
+    expect(isDone(run, "lightLunch")).toBe(true)
+  })
+
   it("see who lets a clerk trip over his own words", () => {
     const run = newRun()
     const { x, y } = run.hero

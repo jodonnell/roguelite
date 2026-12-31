@@ -9,6 +9,8 @@ const LONG_FILES: Readonly<Record<string, number>> = {
   "test/sim/foes/duetBot.test.ts": 11,
   "test/sim/foes/duetHarder1.test.ts": 22,
   "test/sim/foes/duetHarder2.test.ts": 18,
+  "test/sim/foes/hundredwightBot1.test.ts": 22,
+  "test/sim/foes/hundredwightBot2.test.ts": 22,
   "test/sim/foes/stenotaphBot.test.ts": 26,
   "test/sim/knacks/siege.test.ts": 22,
   "test/sim/quirks/castle/first.test.ts": 22,

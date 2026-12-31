@@ -1,14 +1,18 @@
 import { Container } from "pixi.js"
 import type { Conjured } from "@/src/sim/spells/spell"
+import type { Run } from "@/src/sim/state"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+
+/** What goes on around a thing: the run, and the part of a step since its last. */
+type Moment = Readonly<{ run: Run; alpha: number }>
 
 /** Something conjured, as it is seen. Its view lies where the middle of its feet is. */
 export type ThingView = Readonly<{
   view: Container
   /** `time` is how long it has been what it is now, with parts of steps. */
-  draw: (thing: Conjured, time: number) => void
+  draw: (thing: Conjured, time: number, moment: Moment) => void
 }>
 
 /** How a found spell looks, wherever it is. */

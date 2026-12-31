@@ -30,6 +30,8 @@ export type Feats = {
   jars: number
   tooDear: number
   fines: number
+  /** How often it was thrown up by the great scales. */
+  flung: number
   /** Cakes eaten by somebody who wasn't hungry, and cakes that had to be caught. */
   nibbles: number
   caught: number
@@ -64,6 +66,7 @@ export const createFeats = (at: number): Feats => ({
   jars: 0,
   tooDear: 0,
   fines: 0,
+  flung: 0,
   nibbles: 0,
   caught: 0,
   stillSteps: 0,
@@ -104,10 +107,6 @@ const countEvents = (run: Run, feats: Feats, health: number) => {
         feats.misses = 0
         feats.clangs += 1
         break
-      case "antic":
-        if (event.foe === "stenotaph" && event.what === "own word")
-          feats.ownWords += 1
-        break
       case "bounce":
         feats.bounces += 1
         feats.mostBounces = Math.max(feats.mostBounces, feats.bounces)
@@ -126,6 +125,11 @@ const countEvents = (run: Run, feats: Feats, health: number) => {
         break
       case "fine":
         feats.fines += 1
+        break
+      case "antic":
+        if (event.what === "flings") feats.flung += 1
+        if (event.foe === "stenotaph" && event.what === "own word")
+          feats.ownWords += 1
         break
       case "crownFell":
         feats.champions += 1

@@ -11,6 +11,7 @@ import { createFoeFigure } from "../foes/figure"
 import { foeGlasses } from "../foes/index"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+import { ounce } from "../ounces"
 import { createPortrait } from "../pages/portrait"
 import { cakeFace, cakeLeg, lootGlass } from "../things/loot"
 import { propGlass } from "../things/props"
@@ -132,6 +133,7 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
     foe("treble", { x: -14 }),
     foe("huffkin", { x: 30, size: 48 }),
   ],
+  weightOff: () => [foe("hundredwight")],
   offTheRecord: () => [foe("stenotaph")],
   byAThread: () => [piece(threadHeart, { size: 104 })],
   shortAudience: () => [
@@ -256,6 +258,10 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
   ],
   longOverdue: () => [foe("overdue")],
   knockKnock: () => [foe("buttress")],
+  lightLunch: () => [
+    piece(wings, { y: -2, size: 104 }),
+    piece(ounce("wide"), { y: 4, size: 58 }),
+  ],
   yourWords: () => [
     foe("stenotaph", { x: -26, y: 8, size: 58 }),
     foe("stenotaph", { x: 28, y: 8, size: 58 }),

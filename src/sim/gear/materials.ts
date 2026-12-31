@@ -21,6 +21,7 @@ const LEFT_BY: Partial<Record<FoeName, Material>> = {
   dingle: "brass",
   eiderdowager: "thread",
   huffkin: "thread",
+  hundredwight: "lead",
   leaflet: "thread",
   moonbob: "glass",
   omnibus: "lead",

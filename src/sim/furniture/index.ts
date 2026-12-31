@@ -14,6 +14,7 @@ import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
+import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { dinnerGong } from "./dinnerGong"
 import { flatIron } from "./flatIron"
@@ -68,10 +69,66 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { coldHearth } from "./coldHearth"
+import { sleepingStar } from "./sleepingStar"
+import { smokingChimney } from "./smokingChimney"
+import { deepBasin } from "./deepBasin"
+import { oldCarp } from "./oldCarp"
+import { crookedPicture } from "./crookedPicture"
+import { eyePortrait } from "./eyePortrait"
+import { warmBed } from "./warmBed"
+import { quiltBreath } from "./quiltBreath"
+import { soundSleeper } from "./soundSleeper"
+import { nightstand } from "./nightstand"
+import { looseSlab } from "./looseSlab"
+import { honestBox } from "./honestBox"
+import { stoppedClock } from "./stoppedClock"
+import { lastingHour } from "./lastingHour"
+import { stillThing } from "./lastingHour"
+import { stillCoin } from "./lastingHour"
+import { mouseDoor } from "./mouseDoor"
+import { modelCastle } from "./modelCastle"
+import { toy } from "./toy"
+import { knockingWall } from "./knockingWall"
+import { osbertsDoor } from "./osbertsDoor"
+import { osbert } from "./osbert"
+import { gift } from "./gift"
+import { greatButton } from "./greatButton"
+import { greatCoin } from "./greatCoin"
+import { greatCake } from "./greatCake"
+import { greatDoor } from "./greatDoor"
 import { greatRecord } from "./greatRecord"
 
 const everything = () =>
   ({
+    greatDoor,
+    greatCake,
+    greatCoin,
+    greatButton,
+    gift,
+    osbert,
+    osbertsDoor,
+    knockingWall,
+    toy,
+    modelCastle,
+    mouseDoor,
+    stillCoin,
+    stillThing,
+    lastingHour,
+    stoppedClock,
+    honestBox,
+    looseSlab,
+    nightstand,
+    soundSleeper,
+    quiltBreath,
+    warmBed,
+    eyePortrait,
+    crookedPicture,
+    oldCarp,
+    deepBasin,
+    coldHearth,
+    sleepingStar,
+    smokingChimney,
     aunt,
     bedWheel,
     bedsheet,
@@ -96,6 +153,7 @@ const everything = () =>
     ham: dangler,
     drum,
     flatIron,
+    greatScales,
     hatStack,
     honeyPlug,
     inkNib,

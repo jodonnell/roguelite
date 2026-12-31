@@ -5,6 +5,7 @@ import { kettleRiver } from "./kettleRiver"
 import { keyHeron } from "./keyHeron"
 import { knittedSun } from "./knittedSun"
 import { moonBarrow } from "./moonBarrow"
+import { moonLine } from "./moonLine"
 import { openRecord } from "./openRecord"
 import type { Picture } from "./picture"
 import { stairSnail } from "./stairSnail"
@@ -19,6 +20,7 @@ export const windows = {
   keyHeron,
   knittedSun,
   moonBarrow,
+  moonLine,
   openRecord,
   stairSnail,
   windOrgan,

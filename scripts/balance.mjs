@@ -19,7 +19,7 @@
  *                                   and without a scratch, by each hero
  *
  * With `decent`, `beginner` or `expert` after it, only those families play.
- * With `bellChamber`, `organLoft`, `dryingLoft` or `recordHall` after it, families only meet
+ * With `bellChamber`, `organLoft`, `dryingLoft`, `weighHouse` or `recordHall` after it, families only meet
  * that boss.
  * With the name of a hero after it, `heroes` and `unhurt` only play that one.
  * With the name of a spell after `spells`, only that one is measured.
@@ -100,12 +100,13 @@ const FINDS = readdirSync(`${root}src/draw/finds`)
   .filter((name) => name !== "index" && name !== "look")
 const SPELLS = [
   "downToTheWick",
-  "encore",
   "paperDart",
   "somebodysBathtub",
   "springCabbage",
   "stillLife",
+  "stitchInTime",
   "takeItBack",
+  "wrongWayUp",
 ]
 /** The pieces of each set, by where they are worn. */
 const SETS = {
@@ -148,7 +149,13 @@ const SETS = {
 }
 const isNamed = HEROES.some((hero) => process.argv.includes(hero))
 const PLAYED = HEROES.filter((hero) => !isNamed || process.argv.includes(hero))
-const BOSSES = ["bellChamber", "organLoft", "dryingLoft", "recordHall"]
+const BOSSES = [
+  "bellChamber",
+  "organLoft",
+  "dryingLoft",
+  "weighHouse",
+  "recordHall",
+]
 const boss = BOSSES.find((room) => process.argv.includes(room))
 const MOST_HEIRS = 25
 
@@ -679,7 +686,7 @@ if (isWanted("lures")) {
 
 if (isWanted("unhurt")) {
   const tries = 2 * times
-  const jobs = ["tollcrab", "eiderdowager"].flatMap((boss) =>
+  const jobs = ["tollcrab", "eiderdowager", "hundredwight"].flatMap((boss) =>
     PLAYED.flatMap((hero) =>
       Array.from({ length: tries }, (_, i) => ({
         kind: "unhurt",
