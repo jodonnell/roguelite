@@ -4,6 +4,10 @@ import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { castFound, chargeSpell, stepConjured, watchSpell } from "./conjure"
 import { goThroughDoors } from "./doors"
+import { createFinds } from "./finds/bag"
+import { canOpen, chooseCard } from "./finds/offers"
+import { placeSeller } from "./finds/seller"
+import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
@@ -78,6 +82,7 @@ export const startRun = ({
     spell: null,
     unread: Object.keys(spells) as SpellName[],
     conjured: [],
+    finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -85,6 +90,7 @@ export const startRun = ({
     events: [],
   }
   placeWeapons(run)
+  placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   placeSpells(run)
@@ -98,11 +104,16 @@ export const stepRun = (run: Run, input: Input) => {
   const { grid, foes, loot } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
-  if (run.freeze > 0) {
-    run.freeze -= 1
-    readInput(hero, held)
+  const { offer } = run.finds
+  if (offer || run.freeze > 0) {
+    if (offer) chooseCard(run, offer, held)
+    else {
+      run.freeze -= 1
+      readInput(hero, held)
+    }
     const moving = [hero, ...foes, ...run.shots, ...run.conjured, ...loot]
     for (const body of moving) holdStill(body)
+    holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     return
   }
@@ -110,7 +121,7 @@ export const stepRun = (run: Run, input: Input) => {
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
-  takeWeapon(run)
+  if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
   readLectern(run)
   castFound(run)
@@ -128,5 +139,6 @@ export const stepRun = (run: Run, input: Input) => {
   touchSpikes(run)
   watchSpell(run)
   rewardWithSpell(run)
+  stepFinds(run)
   goThroughDoors(run)
 }

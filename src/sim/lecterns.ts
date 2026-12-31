@@ -1,4 +1,5 @@
 import { freshSpell } from "./conjure"
+import { canOpen } from "./finds/offers"
 import { CELL, cellAt, ROOM_COLUMNS, ROOM_ROWS } from "./grid"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
@@ -93,28 +94,29 @@ export const placeSpells = (run: Run) => {
 
 /** Now and then, there is one where the last foe of a room fell. */
 export const rewardWithSpell = (run: Run) => {
-  const { foes, fallen, lecterns, stands } = run.rooms[run.at]
+  const { finds, at } = run
+  const { foes, fallen, lecterns, stands } = run.rooms[at]
   const last = fallen.at(-1)
   const hasJustWon =
     foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
   if (!hasJustWon || !last || run.ending) return
-  // One find at a time.
-  if (lecterns.length > 0 || stands.length > 0) return
+  // One thing at a time to be read, bought or opened.
+  const isSold = finds.seller?.room === at
+  const isGiven = finds.bundles.some(({ room }) => room === at)
+  if (isSold || isGiven || lecterns.length > 0 || stands.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerSpell(run, run.at, last)
 }
 
 /** The lectern that the hero stands before, if there is something on it. */
-export const lecternNear = ({
-  hero,
-  rooms: all,
-  at,
-}: Run): Lectern | undefined =>
-  hero.isGrounded
-    ? all[at].lecterns.find(
-        ({ held, x, y }) =>
-          held && y === hero.y && Math.abs(x - hero.x) < READ_WITHIN,
-      )
-    : undefined
+export const lecternNear = (run: Run): Lectern | undefined => {
+  const { hero, rooms: all, at } = run
+  // Up opens a bundle first, which is gone after that.
+  if (!hero.isGrounded || canOpen(run)) return undefined
+  return all[at].lecterns.find(
+    ({ held, x, y }) =>
+      held && y === hero.y && Math.abs(x - hero.x) < READ_WITHIN,
+  )
+}
 
 /** Takes the spell there, and leaves the one that it had until now. */
 export const readLectern = (run: Run) => {

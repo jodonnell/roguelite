@@ -7,7 +7,7 @@ import { cast, deedsOf, EMPTY, foeOf, holding, lostBy, thingsOf } from "./cast"
 
 /** What a foe loses that is so far away, at this part of the hero's health. */
 const burned = (part: number, away: number) => {
-  const run = holding("candleEnd")
+  const run = holding("downToTheWick")
   run.hero.health = run.stats.health * part
   foeOf(run).x = run.hero.x + away
   cast(run)
@@ -30,7 +30,7 @@ it("gets further the less health is left", () => {
 })
 
 it("gathers first, for as long as it takes to be hit out of it", () => {
-  const run = holding("candleEnd")
+  const run = holding("downToTheWick")
   foeOf(run).x = run.hero.x + 2 * CELL
   cast(run)
   play(run, {}, 5)
@@ -44,7 +44,7 @@ it("gathers first, for as long as it takes to be hit out of it", () => {
 })
 
 it("burns away all that flies at the hero, near enough", () => {
-  const run = holding("candleEnd", EMPTY)
+  const run = holding("downToTheWick", EMPTY)
   const shot = { size: 40, damage: 5, gravity: 0, vx: 0, vy: 0 }
   const { x, y } = run.hero
   launch(run, { look: "wave", x: x + 100, y, ...shot })

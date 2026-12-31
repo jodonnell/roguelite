@@ -41,7 +41,9 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats, spell }: Run, isFirst: boolean) => {
+  const wantedFor = ({ stats, finds, spell }: Run, isFirst: boolean) => {
+    // The cards say themselves what to press.
+    if (finds.offer) return []
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
     const first = isFirst ? FIRST.filter(isNew) : []
     if (first.length > 0) return first

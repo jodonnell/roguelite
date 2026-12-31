@@ -1,4 +1,4 @@
-import { candleEnd } from "./candleEnd"
+import { downToTheWick } from "./downToTheWick"
 import { encore } from "./encore"
 import { paperDart } from "./paperDart"
 import { somebodysBathtub } from "./somebodysBathtub"
@@ -9,7 +9,7 @@ import { takeItBack } from "./takeItBack"
 
 /** Every spell that can be found. */
 export const spells = {
-  candleEnd,
+  downToTheWick,
   encore,
   paperDart,
   somebodysBathtub,

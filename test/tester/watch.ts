@@ -17,6 +17,10 @@ export type Trouble = Readonly<{ what: string; step: number }>
 const LONGEST_FREEZE = 60
 /** No shot is of any use for longer than this. */
 const LONGEST_SHOT = 10 * 60
+/** What was thrown is home by then, wherever the hero ran. */
+const LONGEST_THROW = 5 * 60
+/** A swing lasts no longer than this, if it isn't held back. */
+const LONGEST_SWING = 60
 const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
@@ -44,6 +48,17 @@ const findBadNumber = (value: unknown, path = ""): string | null => {
   return null
 }
 
+/** Each weapon there is, wherever it is. The own one of the hero is null. */
+const weaponsOf = ({ weapon, unfound, rooms }: Run) =>
+  [
+    weapon,
+    ...unfound,
+    ...rooms.flatMap(({ stands }) => stands.map((s) => s.weapon)),
+  ]
+    .map(String)
+    .sort()
+    .join()
+
 const goldIn = ({ loot, foes }: Room) =>
   loot.reduce(
     (sum, { look, value }) => sum + (look === "coin" ? value : 0),
@@ -68,6 +83,27 @@ export const watch = (run: Run) => {
   let gold = goldOf(run)
   let { health } = run.hero
   let looks = 0
+  const allWeapons = weaponsOf(run)
+  let swungFor = 0
+  let room = run.at
+
+  const watchWeapons = () => {
+    const { hero, stats, at } = run
+    if (weaponsOf(run) !== allWeapons) tell("a weapon lost, or there twice")
+    if (hero.soup > stats.ladleful) tell("soup without a ladle")
+    if (hero.streak > stats.streakMost) tell("too much of a streak")
+    if (hero.move === "swing" && hero.charge > stats.chargeSteps) {
+      tell("held back for too long")
+    }
+    const isSwinging = hero.move === "swing" && !hero.held.attack
+    swungFor = isSwinging && !run.freeze ? swungFor + 1 : 0
+    if (swungFor > LONGEST_SWING) tell(`never done swinging ${run.weapon}`)
+    const { thrown } = hero
+    if (thrown && !stats.isThrown) tell("thrown, but never held")
+    if (thrown && thrown.age > LONGEST_THROW) tell("never comes home")
+    if (thrown && room !== at) tell("thrown into another room")
+    room = at
+  }
 
   const watchGold = () => {
     for (const event of run.events) {
@@ -139,6 +175,7 @@ export const watch = (run: Run) => {
       watchGold()
       watchHealth()
       watchPlaces()
+      watchWeapons()
       if (run.freeze > LONGEST_FREEZE) tell("frozen for too long")
       looks += 1
       if (looks % 30 > 0) return

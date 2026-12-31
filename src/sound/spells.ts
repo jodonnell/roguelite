@@ -9,7 +9,7 @@ import { later, noise, type Synth, tone } from "./synth"
  * do is told apart by its shape. `docs/reports/spells.md` says what they want.
  */
 const NOTES: Readonly<Record<SpellName, string>> = {
-  candleEnd: "A3",
+  downToTheWick: "A3",
   encore: "A4",
   paperDart: "D5",
   somebodysBathtub: "D3",

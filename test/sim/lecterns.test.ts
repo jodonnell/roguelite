@@ -70,7 +70,7 @@ describe("beside a weapon", () => {
 })
 
 /** A hero before a lectern. */
-const before = (name: "encore" | "candleEnd" = "encore") => {
+const before = (name: "encore" | "downToTheWick" = "encore") => {
   const run = runIn(EMPTY)
   const { x, y } = run.hero
   run.rooms[run.at].lecterns = [{ held: freshSpell(name), x: x + 20, y }]

@@ -1,5 +1,6 @@
 import type { Castle } from "./castle"
 import type { GameEvent } from "./events"
+import type { Finds } from "./finds/find"
 import type { Foe } from "./foes/foe"
 import type { Cell } from "./grid"
 import type { Heir } from "./heirs"
@@ -69,6 +70,8 @@ export type Run = {
   unread: readonly SpellName[]
   /** What found spells have put into the room. */
   conjured: Conjured[]
+  /** The odd treasures it has found, and all that these do. */
+  finds: Finds
   /** The gold it has picked up. */
   gold: number
   /** Steps for which all stands still, so that a blow is felt. */

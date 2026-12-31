@@ -103,7 +103,7 @@ describe("a spell that was found", () => {
   })
 
   it("isn't cast while the hero reels, if it isn't meant for that", () => {
-    const run = holding("candleEnd")
+    const run = holding("downToTheWick")
     foeOf(run).x = run.hero.x + 40
     playUntil(run, ({ hero, freeze }) => hero.move === "hurt" && freeze === 0)
     expect(deedsOf(cast(run))).toEqual([])

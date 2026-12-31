@@ -9,7 +9,7 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
 | Take It Back       | Turns something back: right after a hurt, the splinters mend the hero and one flies at the nearest foe | A reflex: the later, the less comes back |
 | Spring Cabbage     | A trap: it flings the first foe that steps on it                                                       | Plunge onto it, and it is a trampoline   |
 | Still Life         | Holds a foe still in a picture frame                                                                   | Free blows, also at what is guarded      |
-| Candle End         | Best when nearly dead: a flare, small when healthy, huge at the end of the candle                      | It has to be timed, as it gathers first  |
+| Down to the Wick   | Best when nearly dead: a flare, small when healthy, huge at the end of the candle                      | It has to be timed, as it gathers first  |
 | Somebody's Bathtub | Odd and funny: a tub with somebody in it falls down                                                    | Hit it, and it slides through everyone   |
 | Encore             | My choice: two gloves applaud, and each blow strikes once more in the same place                       | Rewards blows that are placed well       |
 
@@ -30,7 +30,7 @@ Pictures: `docs/shots/spells/` (`spells.mp4` shows all seven, half a minute at h
 ## What is weak
 
 - Nobody has played it with their hands. Times and costs come from a bot and from looking at pictures.
-- The flare of a Candle End at its largest covers the hero and the foes for a few frames.
+- The flare of a Down to the Wick at its largest covers the hero and the foes for a few frames.
 - The echo of an Encore can be missed in a crowd, though its number is seen.
 - The hero's pose while casting is small, and the same for all spells.
 - The cabbage can fall off the edge of a platform, onto what is below. I left it, as it can be aimed so.
@@ -51,7 +51,7 @@ Each has a plain note of its own (`src/sound/spells.ts`). What I would like to h
 - **Take It Back:** glass breaking, played backwards. The splinter hums higher the nearer it comes.
 - **Spring Cabbage:** a squeak while it grows, then a big "boing" with leaves.
 - **Still Life:** a frame knocked against a wall, then all goes dull. It creaks before it lets go.
-- **Candle End:** a wick that hisses while it gathers, then an organ chord, larger the less health is left.
+- **Down to the Wick:** a wick that hisses while it gathers, then an organ chord, larger the less health is left.
 - **Somebody's Bathtub:** a whistle that falls, a splash, a hollow clang, and somebody who hums on.
 - **Encore:** two gloves clapping. The echo is the blow itself, but softer and without its low notes.
 - **A lectern:** a page is turned. **Ready again:** two rising notes. **Not ready:** a candle that goes "fft".

@@ -1,5 +1,5 @@
 import type { SpellName } from "@/src/sim/spells"
-import { candleEnd } from "./candleEnd"
+import { downToTheWick } from "./downToTheWick"
 import { encore } from "./encore"
 import type { SpellLook } from "./look"
 import { paperDart } from "./paperDart"
@@ -10,7 +10,7 @@ import { takeItBack } from "./takeItBack"
 
 /** How each spell looks that can be found. */
 export const spellLooks: Readonly<Record<SpellName, SpellLook>> = {
-  candleEnd,
+  downToTheWick,
   encore,
   paperDart,
   somebodysBathtub,

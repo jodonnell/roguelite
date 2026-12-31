@@ -50,13 +50,13 @@ const flare = (run: Run, wick: Conjured) => {
   }
 }
 
-export const candleEnd: Spell = {
-  name: "Candle End",
+export const downToTheWick: Spell = {
+  name: "Down to the Wick",
   blurb: "Burns all around you. The less health, the more.",
   cost: 170,
   cast(run) {
     const { x, y, width, height } = run.hero
-    const spell = "candleEnd"
+    const spell = "downToTheWick"
     conjure(run, { spell, look: "wick", x, y, width, height })
     return true
   },

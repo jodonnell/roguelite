@@ -91,7 +91,7 @@ const emblem: Glass = [
 /** Over the head of the hero, who has to do without a hand for it. */
 const OVER = 34
 
-export const candleEnd: SpellLook = {
+export const downToTheWick: SpellLook = {
   emblem,
   colors: [...LIGHT, ...VIOLET],
   light: [1, 0.82, 0.5],
