@@ -1,0 +1,94 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: folk</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>folk</h1>
+<audio controls src="folk.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="1.23">ajar chooses</button>
+<button data-from="1.26" data-to="2.67">ajar follows</button>
+<button data-from="2.70" data-to="5.40">ajar home</button>
+<button data-from="5.43" data-to="8.09">ajar keepsake</button>
+<button data-from="8.12" data-to="10.02">ajar lost</button>
+<button data-from="10.05" data-to="11.20">ajar poked</button>
+<button data-from="11.23" data-to="12.24">ajar refuses</button>
+<button data-from="12.27" data-to="13.23">ajar slams</button>
+<button data-from="13.26" data-to="14.37">ajar speaks</button>
+<button data-from="14.40" data-to="15.71">ajar warms</button>
+<button data-from="15.74" data-to="16.98">bristow asked</button>
+<button data-from="17.01" data-to="18.00">bristow bought</button>
+<button data-from="18.03" data-to="19.07">bristow chooses</button>
+<button data-from="19.10" data-to="20.59">bristow deal</button>
+<button data-from="20.62" data-to="23.28">bristow keepsake</button>
+<button data-from="23.31" data-to="24.47">bristow poked</button>
+<button data-from="24.50" data-to="25.62">bristow refuses</button>
+<button data-from="25.65" data-to="26.73">bristow shuts</button>
+<button data-from="26.76" data-to="27.91">bristow speaks</button>
+<button data-from="27.94" data-to="29.28">bristow warms</button>
+<button data-from="29.31" data-to="30.58">eft bet</button>
+<button data-from="30.61" data-to="31.62">eft chooses</button>
+<button data-from="31.65" data-to="32.98">eft deal</button>
+<button data-from="33.01" data-to="35.70">eft keepsake</button>
+<button data-from="35.73" data-to="37.74">eft lost</button>
+<button data-from="37.77" data-to="38.68">eft poked</button>
+<button data-from="38.71" data-to="39.73">eft refuses</button>
+<button data-from="39.76" data-to="40.81">eft speaks</button>
+<button data-from="40.84" data-to="42.13">eft warms</button>
+<button data-from="42.16" data-to="43.71">eft won</button>
+<button data-from="43.74" data-to="45.10">husband asked</button>
+<button data-from="45.13" data-to="46.14">husband chooses</button>
+<button data-from="46.17" data-to="47.76">husband deal</button>
+<button data-from="47.79" data-to="50.43">husband keepsake</button>
+<button data-from="50.46" data-to="51.56">husband poked</button>
+<button data-from="51.59" data-to="52.72">husband refuses</button>
+<button data-from="52.75" data-to="54.11">husband speaks</button>
+<button data-from="54.14" data-to="55.45">husband warms</button>
+<button data-from="55.48" data-to="56.63">nearly caught</button>
+<button data-from="56.66" data-to="57.72">nearly chooses</button>
+<button data-from="57.75" data-to="58.78">nearly fooled</button>
+<button data-from="58.81" data-to="61.50">nearly keepsake</button>
+<button data-from="61.53" data-to="63.40">nearly lost</button>
+<button data-from="63.43" data-to="64.58">nearly poked</button>
+<button data-from="64.61" data-to="65.60">nearly refuses</button>
+<button data-from="65.63" data-to="66.73">nearly speaks</button>
+<button data-from="66.76" data-to="68.03">nearly warms</button>
+<button data-from="68.06" data-to="69.67">nearly won</button>
+<button data-from="69.70" data-to="70.85">selvage chooses</button>
+<button data-from="70.88" data-to="72.31">selvage deal</button>
+<button data-from="72.34" data-to="75.02">selvage keepsake</button>
+<button data-from="75.05" data-to="76.25">selvage poked</button>
+<button data-from="76.28" data-to="77.39">selvage refuses</button>
+<button data-from="77.42" data-to="78.57">selvage speaks</button>
+<button data-from="78.60" data-to="83.57">selvage warms</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

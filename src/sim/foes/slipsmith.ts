@@ -23,6 +23,31 @@ const SQUIRT_REACH = 3 * CELL
 const SQUIRT_OVER = 34
 const SQUIRT_HEIGHT = 34
 
+/** A blow sends it off on its own oil, this fast, and it hardly gets slower. */
+const SKID_SPEED = 12
+const SKID_BRAKING = 0.975
+const SKID_STEPS = 84
+/** Into a wall, and it is dented: it sits there, and each blow counts for more. */
+const DENTED_STEPS = 120
+const DENTED_SOFTNESS = 1.6
+
+/** Slides on until it comes to rest, or to a wall. */
+const skid = (foe: Foe, run: Run) => {
+  if (foe.mood !== "rest") {
+    setMood(foe, "rest")
+    foe.vx = foe.aimX * SKID_SPEED
+  } else if (foe.hitWall) {
+    foe.attack = "dented"
+    foe.vx = 0
+    const x = foe.x + (foe.aimX * foe.width) / 2
+    run.events.push({ type: "bonk", x, y: foe.y - foe.height / 2 })
+    setMood(foe, "rest")
+  } else foe.vx *= SKID_BRAKING
+  if (foe.attack === "dented" || foe.moodSteps < SKID_STEPS) return
+  foe.attack = ""
+  setMood(foe, "idle")
+}
+
 /** The nearest friend that could do with some oil. */
 const friendOf = (foe: Foe, run: Run): Foe | null => {
   const wayTo = ({ x, y }: Foe) => Math.hypot(x - foe.x, y - foe.y)
@@ -75,7 +100,8 @@ const wait = (foe: Foe, run: Run) => {
 
 /**
  * An oilcan that keeps the others going. Who is oiled hardly rests, until it slips.
- * Break it off, or fell it: then all that are oiled slip at once.
+ * Break it off, or fell it: then all that are oiled slip at once. It
+ * slips itself when it is hit: send it into a wall.
  */
 export const slipsmith: FoeKind = {
   name: "Slipsmith",
@@ -87,7 +113,16 @@ export const slipsmith: FoeKind = {
   touch: 10,
   gold: 15,
   // Those whose rest is when they can be hit.
-  goesWith: ["candleback", "buttress", "omnibus"],
+  goesWith: ["candleback", "buttress", "omnibus", "puddlewick"],
+  bestWith: ["puddlewick"],
+  softness: ({ mood, attack }) =>
+    mood === "rest" && attack === "dented" ? DENTED_SOFTNESS : 1,
+  onHit(foe, run, direction) {
+    const { x, y } = foe
+    run.events.push({ type: "antic", foe: "slipsmith", what: "skids", x, y })
+    foe.attack = "skid"
+    foe.aimX = direction
+  },
   isHarmless: ({ mood }) => mood === "rest",
   parts: ({ mood, attack, moodSteps, x, y, facing }) => {
     if (mood !== "strike" || attack !== "squirt") return []
@@ -106,6 +141,10 @@ export const slipsmith: FoeKind = {
     ]
   },
   act(foe, run) {
+    if (foe.attack === "skid") {
+      skid(foe, run)
+      return
+    }
     if (foe.mood !== "idle" && foe.isGrounded) foe.vx = 0
     const friend =
       foe.attack === "oil" && foe.mood !== "rest" ? friendOf(foe, run) : null
@@ -131,7 +170,12 @@ export const slipsmith: FoeKind = {
         setMood(foe, "rest")
         break
       case "rest":
-        if (foe.moodSteps >= REST_STEPS) setMood(foe, "idle")
+        if (
+          foe.moodSteps < (foe.attack === "dented" ? DENTED_STEPS : REST_STEPS)
+        )
+          break
+        foe.attack = ""
+        setMood(foe, "idle")
         break
     }
   },

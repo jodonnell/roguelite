@@ -5,12 +5,15 @@ import { trapsOf } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
 import type { Trap } from "@/src/sim/traps/trap"
 import { mix } from "./between"
+import { roomsAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { preloadGlass } from "./glass/part"
 import { trapLooks } from "./traps/index"
 import type { TrapFigure } from "./traps/figure"
 
 type TrapsView = Readonly<{
+  /** Has the traps painted that may be met next. */
+  prepare: (run: Run) => void
   /** Behind the hero, and before it. */
   view: Container
   front: Container
@@ -64,17 +67,21 @@ export const createTrapsView = (): TrapsView => {
       const bright = brightnessOf(trap, run.rooms[run.at])
       return { figure, holders: [behind, before], bright }
     })
-    // What waits behind the doors is painted before the hero gets there.
-    const { exits } = run.castle.rooms[run.at]
-    for (const room of [run.at, ...exits.map(({ to }) => to)]) {
+    prepare(run)
+  }
+
+  const prepare = (run: Run) => {
+    // The nearest comes last, and so is painted first.
+    for (const room of roomsAround(run, 1).toReversed()) {
       const template = rooms[run.castle.rooms[room].template]
       for (const { kind } of trapsOf(template)) {
-        preloadGlass(trapLooks[kind].glasses)
+        preloadGlass(trapLooks[kind].glasses, "next")
       }
     }
   }
 
   return {
+    prepare,
     view,
     front,
     step(run, isNamed) {

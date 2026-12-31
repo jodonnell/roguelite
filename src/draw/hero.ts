@@ -162,7 +162,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   return {
     view,
-    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
+    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), "next"),
     spots() {
       if (!shown) {
         return { crown: NOWHERE, back: NOWHERE, hand: NOWHERE, tip: NOWHERE }

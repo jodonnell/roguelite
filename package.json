@@ -25,6 +25,7 @@
     "dev:mac": "vite --host $(tailscale ip -4)",
     "test:e2e": "playwright test",
     "balance": "node scripts/balance.mjs",
+    "sounds": "node scripts/sounds.mjs",
     "speed": "node scripts/speed.mjs"
   },
   "type": "module",

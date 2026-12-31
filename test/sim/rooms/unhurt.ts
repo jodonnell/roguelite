@@ -8,7 +8,7 @@ import { play } from "../play"
 import { comeIn, getThrough } from "./getThrough"
 
 const HEROES = Object.keys(heroes) as HeroName[]
-export const TRAP_ROOMS = (Object.keys(rooms) as RoomName[]).filter(
+const TRAP_ROOMS = (Object.keys(rooms) as RoomName[]).filter(
   (name) => rooms[name].kind === "trap",
 )
 
@@ -40,34 +40,45 @@ const goes = (
   return run.enteredBy === out ? "got through" : "is still in there"
 }
 
-/** Tests that each hero gets through these rooms without being hurt. */
-export const testUnhurt = (names: readonly RoomName[]) =>
-  describe.each(names)("the trap room %s", (name) => {
-    const { doors } = readPicture(rooms[name])
+/** The search takes a while, so each of this many files has its share of the rooms. */
+const FILES = 4
 
-    it("does no harm to who waits where they came in", () => {
-      doors.forEach((_, by) => {
-        const run = comeIn(name, "foxglove", by)
-        play(run, {}, 90)
-        const { traps } = run.rooms[run.at]
-        for (const { box, kind } of traps) {
-          expect(overlaps(box, boxOf(run.hero)), `${kind}, ${by}`).toBe(false)
-        }
-        const events = play(run, {}, 600)
-        expect(events.some(({ type }) => type === "heroHurt")).toBe(false)
-      })
-    })
+/**
+ * Tests that each hero gets through the rooms for this file, from 0 on, without being
+ * hurt. The files run at once.
+ */
+export const testUnhurt = (file: number) =>
+  describe.each(TRAP_ROOMS.filter((_, i) => i % FILES === file))(
+    "the trap room %s",
+    (name) => {
+      const { doors } = readPicture(rooms[name])
 
-    describe.each(HEROES)("lets the %s", (hero) => {
-      it.each(doors.map((_, out) => out))("out by door %i unhurt", (out) => {
-        const by = (out + 1) % doors.length
-        expect(goes(name, hero, { by, out })).toBe("got through")
+      it("does no harm to who waits where they came in", () => {
+        doors.forEach((_, by) => {
+          const run = comeIn(name, "foxglove", by)
+          play(run, {}, 90)
+          const { traps } = run.rooms[run.at]
+          for (const { box, kind } of traps) {
+            expect(overlaps(box, boxOf(run.hero)), `${kind}, ${by}`).toBe(false)
+          }
+          const events = play(run, {}, 600)
+          expect(events.some(({ type }) => type === "heroHurt")).toBe(false)
+        })
       })
 
-      const errand = errandIn(name)
-      it.runIf(errand)("out with what it has, unhurt", () => {
-        const errands = [errand!, "leave"] as const
-        expect(goes(name, hero, { by: 0, out: 1 }, errands)).toBe("got through")
+      describe.each(HEROES)("lets the %s", (hero) => {
+        it.each(doors.map((_, out) => out))("out by door %i unhurt", (out) => {
+          const by = (out + 1) % doors.length
+          expect(goes(name, hero, { by, out })).toBe("got through")
+        })
+
+        const errand = errandIn(name)
+        it.runIf(errand)("out with what it has, unhurt", () => {
+          const errands = [errand!, "leave"] as const
+          expect(goes(name, hero, { by: 0, out: 1 }, errands)).toBe(
+            "got through",
+          )
+        })
       })
-    })
-  })
+    },
+  )
