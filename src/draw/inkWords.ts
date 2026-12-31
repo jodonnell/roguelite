@@ -3,6 +3,7 @@ import type { Box, Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
   CROSS_REACH,
+  FLIGHT_STEPS,
   landingAt,
   ruledBox,
   SHOCK_REACH,
@@ -25,8 +26,9 @@ const FLIES = 14
 /** A step of its own later, it is over. */
 const RINGS = 9
 
-/** Farther from there than this, a blow is written anew. */
+/** Farther from there than this, or than this part of its width, a blow is written anew. */
 const NEAR = 60
+const NEAR_PART = 0.7
 
 /** One blow, which hurts in more than one step. */
 type Word = {
@@ -58,7 +60,8 @@ const wordsIn = (book: Book, fold: number): Word[] => {
     const box = boxes.reduce(join)
     const last = words.at(-1)
     // What is thrown is written once for each piece of its way.
-    const isNear = last && Math.abs(between(last.box).x - between(box).x) < NEAR
+    const near = Math.max(NEAR, (box.right - box.left) * NEAR_PART)
+    const isNear = last && Math.abs(between(last.box).x - between(box).x) < near
     if (last && last.to === at - 1 && isNear) {
       last.to = at
       last.box = join(last.box, box)
@@ -216,11 +219,18 @@ const paintRule = (g: Graphics, foe: Foe, alpha: number) => {
     [24, DEEP, 1],
     [6, INK, 0.9],
   ] as const) {
+    // One stroke of a broad pen: it swells, and thins out at both ends.
     const half = (high / 2) * mix(0.35, 1, fades)
-    g.roundRect(left, middle - half, right - left, half * 2, half).fill({
-      color,
-      alpha: much * fades,
-    })
+    const upper: number[] = []
+    const lower: number[] = []
+    for (let i = 0; i <= 24; i += 1) {
+      const x = mix(left, right, i / 24)
+      const swells = 0.84 + 0.16 * Math.sin(i * 1.7 + high)
+      const thick = half * swells * Math.min(1, 0.2 + i / 2, 0.2 + (24 - i) / 2)
+      upper.push(x, middle - thick)
+      lower.unshift(x, middle + thick)
+    }
+    g.poly([...upper, ...lower]).fill({ color, alpha: much * fades })
   }
 }
 
@@ -233,18 +243,22 @@ const paintLanding = (
   time: number,
 ) => {
   const alpha = (0.5 + 0.45 * part) * (0.85 + 0.15 * Math.sin(time * 0.5))
-  g.rect(x - SHOCK_REACH, y - 7, SHOCK_REACH * 2, 9).fill({
+  g.roundRect(x - SHOCK_REACH, y - 46, SHOCK_REACH * 2, 46, 10).fill({
+    color: DANGER,
+    alpha: alpha * 0.24,
+  })
+  g.rect(x - SHOCK_REACH, y - 9, SHOCK_REACH * 2, 11).fill({
     color: DANGER,
     alpha,
   })
   // The same round-topped stone, as it will stand there.
-  const [half, tall] = [70, 180]
+  const [half, tall] = [84, 226]
   const down = mix(60, 0, part)
   g.moveTo(x - half, y - 10 - down)
     .lineTo(x - half, y - tall + half - down)
     .arc(x, y - tall + half - down, half, Math.PI, 0)
     .lineTo(x + half, y - 10 - down)
-    .stroke({ color: DANGER, width: 6, alpha })
+    .stroke({ color: DANGER, width: 9, alpha })
 }
 
 /** What his attack is about to do, or does. */
@@ -256,9 +270,15 @@ const paintHis = (g: Graphics, foe: Foe, run: Run, alpha: number) => {
   if (foe.mood === "windup") {
     const { x, y } = landingAt(foe, run)
     paintLanding(g, x, y, clamp01(foe.moodSteps / 60), run.step)
-  } else if (foe.clerk && foe.moodSteps <= 30) {
+  } else if (foe.clerk && foe.moodSteps <= FLIGHT_STEPS) {
     const { toX, toY } = foe.clerk
-    paintLanding(g, toX, toY, 0.5 + foe.moodSteps / 60, run.step)
+    paintLanding(
+      g,
+      toX,
+      toY,
+      0.5 + foe.moodSteps / (2 * FLIGHT_STEPS),
+      run.step,
+    )
   }
 }
 
@@ -275,9 +295,15 @@ const paintGhost = (
   for (let at = 1; at <= 60; at += 3) {
     const foe = heardIn(book, at, fold)?.his?.foe
     if (foe?.attack !== "stamp" || foe.mood !== "strike" || !foe.clerk) continue
-    if (foe.moodSteps > 30) continue
+    if (foe.moodSteps > FLIGHT_STEPS) continue
     const { toX, toY } = foe.clerk
-    paintLanding(g, toX, toY, 1 - (at + 30 - foe.moodSteps) / 92, run.step)
+    paintLanding(
+      g,
+      toX,
+      toY,
+      1 - (at + FLIGHT_STEPS - foe.moodSteps) / 98,
+      run.step,
+    )
     return
   }
 }

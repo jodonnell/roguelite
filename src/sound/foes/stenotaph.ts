@@ -13,9 +13,9 @@ const scratch = (synth: Synth, after: number, from: number, loud = 0.24) => {
 const WINDUPS: Sounds = {
   /** Stone on stone: he goes down on his knees. */
   stamp(synth) {
-    const grind = { attack: 0.3, length: 0.18, loud: 0.42, q: 1.4 }
+    const grind = { attack: 0.34, length: 0.2, loud: 0.42, q: 1.4 }
     noise(synth, { from: 210, to: 520, ...grind })
-    tone(synth, { from: 74, to: 148, attack: 0.3, length: 0.18, loud: 0.36 })
+    tone(synth, { from: 74, to: 148, attack: 0.34, length: 0.2, loud: 0.36 })
   },
   /** Two long strokes of the pen, the second higher. */
   cross(synth) {
@@ -43,9 +43,45 @@ const WINDUPS: Sounds = {
     tone(synth, { type: "triangle", from: 440, ...held, loud: 0.24 })
     tone(synth, { from: 660, ...held, loud: 0.14 })
   },
+  /** Somebody large breathes in, through leather. */
+  bellows(synth) {
+    const breath = { attack: 0.46, length: 0.2, loud: 0.38, q: 1.8 }
+    noise(synth, { from: 320, to: 1300, ...breath })
+    for (const [i, after] of [0, 0.2, 0.4].entries()) {
+      const creak = { after, attack: 0.03, length: 0.12, loud: 0.2 }
+      tone(synth, { type: "triangle", from: 150 + i * 40, to: 220, ...creak })
+    }
+  },
+  /** Linen flaps far above, nearer each time. */
+  quilt(synth) {
+    for (const [i, after] of [0, 0.2, 0.39, 0.56].entries()) {
+      const flap = { after, attack: 0.03, length: 0.09, loud: 0.2 + i * 0.06 }
+      noise(synth, { from: 500, to: 900 + i * 160, ...flap })
+    }
+  },
+  /** A cracked bell far away, and a rope that is wound up. */
+  clapper(synth) {
+    for (const [i, after] of [0, 0.14, 0.28, 0.42].entries()) {
+      const click = { after, attack: 0.02, length: 0.08, loud: 0.26, q: 7 }
+      noise(synth, { from: 620 + i * 190, ...click })
+    }
+    const hum = { attack: 0.46, length: 0.2, loud: 0.26 }
+    tone(synth, { from: 98, to: 196, ...hum })
+  },
 }
 
 const STRIKES: Sounds = {
+  bellows(synth) {
+    noise(synth, { from: 900, to: 300, length: 0.5, loud: 0.4 })
+  },
+  quilt(synth) {
+    noise(synth, { from: 1100, to: 200, attack: 0.1, length: 0.3, loud: 0.4 })
+  },
+  clapper(synth) {
+    bell(synth, { pitch: 98, length: 1.8, loud: 0.42, bent: 0.03 })
+    const sweeps = { attack: 0.3, length: 0.4, loud: 0.3 }
+    noise(synth, { from: 240, to: 700, ...sweeps })
+  },
   stamp(synth) {
     const up = { attack: 0.05, hold: 0.06, length: 0.34, loud: 0.3 }
     noise(synth, { from: 260, to: 980, q: 1.2, ...up })
@@ -85,6 +121,12 @@ export const stenotaph: Partial<FoeVoice> = {
   },
 }
 
+const turned = (synth: Synth) => {
+  const page = { attack: 0.22, length: 0.4, loud: 0.34, q: 0.9 }
+  noise(synth, { from: 900, to: 3000, ...page })
+  tone(synth, { from: 90, to: 60, after: 0.5, length: 0.3, loud: 0.4 })
+}
+
 /** What he does beside his attacks, by the word that he has for it. */
 const ANTICS: Sounds = {
   /** The little bell on his desk: somebody is here. */
@@ -92,6 +134,10 @@ const ANTICS: Sounds = {
     bell(synth, { pitch: 988, length: 0.9, loud: 0.26 })
     bell(synth, { pitch: 988, after: 0.16, length: 1.1, loud: 0.2 })
   },
+  /** A large page is turned. */
+  "page 1": (synth) => turned(synth),
+  "page 2": (synth) => turned(synth),
+  "page 3": (synth) => turned(synth),
   stamps(synth) {
     tone(synth, { from: 130, to: 34, length: 0.42, loud: 0.8 })
     noise(synth, { from: 340, to: 120, length: 0.3, loud: 0.4 })

@@ -114,6 +114,7 @@ const crack = (foe: Foe, run: Run) => {
   run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
   turnPage(run, PHASES[foe.cracks])
+  antic(foe, run, `page ${foe.cracks}`, { x: foe.x, y: foe.y - foe.height })
   // Whoever lies awake here is glad of the company.
   spillCake(run, foldOf(run), foe.y - foe.height)
 }

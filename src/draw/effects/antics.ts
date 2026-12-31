@@ -70,8 +70,18 @@ const antics: Readonly<
   stenotaph: {
     "looks up"(at, { ring, say, shakeBy }) {
       ring({ x: at.x, y: at.y + 120 }, 210, INKED, 18)
-      say("Slower, please.", { x: at.x, y: at.y - 46 }, SAYS)
+      say("Shh! It is listening!", { x: at.x, y: at.y - 46 }, SAYS)
       shakeBy(4)
+    },
+    // The other half of the book. Then he hears himself. Then he has lost his place.
+    "page 1"(at, { say }) {
+      say("Next page!", { x: at.x, y: at.y - 46 }, SAYS)
+    },
+    "page 2"(at, { say }) {
+      say("Do I sound like that?", { x: at.x, y: at.y - 46 }, SAYS)
+    },
+    "page 3"(at, { say }) {
+      say("From the beginning!", { x: at.x, y: at.y - 46 }, SAYS)
     },
     jumps(at, { dust, shakeBy }) {
       dust(at, { count: 9, speed: 8, size: 30, vy: -2 })
@@ -93,6 +103,17 @@ const antics: Readonly<
     rules(_, { shakeBy }) {
       shakeBy(7)
     },
+    bellows(at, { dust, shakeBy }) {
+      dust(at, { count: 9, speed: 9, size: 30, vy: -2 })
+      shakeBy(7)
+    },
+    quilt(at, { ring }) {
+      ring(at, 150, INKED, 14)
+    },
+    clapper(at, { ring, shakeBy }) {
+      ring(at, 120, INKED, 14)
+      shakeBy(5)
+    },
     caught(at, { ring, burst, say, shakeBy }) {
       ring({ x: at.x, y: at.y + 120 }, 170, INKED, 16)
       burst(at, { count: 10, colors: STONY, speed: 9, size: 20, life: 30 })
@@ -103,19 +124,19 @@ const antics: Readonly<
       glow({ x: at.x, y: at.y + 120 }, 250, "#ffe27a", 14)
       ring({ x: at.x, y: at.y + 120 }, 220, [WHITE, ...INKED], 18)
       burst(at, { count: 16, colors: STONY, speed: 12, size: 24, life: 36 })
-      say("Don't interr--", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1 })
+      say("Not now!", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1 })
       shakeBy(15)
     },
     "own word"(at, { ring, burst, glow, say, shakeBy }) {
       glow({ x: at.x, y: at.y + 120 }, 320, "#ffe27a", 18)
       ring({ x: at.x, y: at.y + 120 }, 260, [WHITE, ...GOLD], 20)
       burst(at, { count: 22, colors: STONY, speed: 14, size: 28, life: 44 })
-      say("That was ME!", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1.1 })
+      say("That was me!", { x: at.x, y: at.y - 46 }, { ...SAYS, size: 1.1 })
       shakeBy(20)
     },
     stands(at, { dust, say }) {
       dust(at, { count: 8, speed: 8, size: 26, vy: -1 })
-      say("Noted.", { x: at.x, y: at.y - 300 }, { ...SAYS, size: 0.7 })
+      say("noted", { x: at.x, y: at.y - 300 }, { ...SAYS, size: 0.7 })
     },
   },
   tapewyrm: {
