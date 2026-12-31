@@ -5,6 +5,8 @@ import { bosunsWhistle } from "./bosunsWhistle"
 import { bottledSunset } from "./bottledSunset"
 import { cellarHatch } from "./cellarHatch"
 import { clingingDough } from "./clingingDough"
+import { catsHelp } from "./catsHelp"
+import { cheeseWire } from "./cheeseWire"
 import { cometOnALeash } from "./cometOnALeash"
 import { darningNeedle } from "./darningNeedle"
 import { dragonsLeftovers } from "./dragonsLeftovers"
@@ -17,6 +19,7 @@ import { homesickString } from "./homesickString"
 import { hotButter } from "./hotButter"
 import { jamJarEcho } from "./jamJarEcho"
 import { jestersApplause } from "./jestersApplause"
+import { knightsThimble } from "./knightsThimble"
 import { lastCandleEnd } from "./lastCandleEnd"
 import { lateClock } from "./lateClock"
 import { leftBehindShadow } from "./leftBehindShadow"
@@ -53,6 +56,8 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   bottledSunset,
   cellarHatch,
   clingingDough,
+  catsHelp,
+  cheeseWire,
   cometOnALeash,
   darningNeedle,
   dragonsLeftovers,
@@ -65,6 +70,7 @@ export const findLooks: Readonly<Record<FindName, FindLook>> = {
   hotButter,
   jamJarEcho,
   jestersApplause,
+  knightsThimble,
   lastCandleEnd,
   lateClock,
   leftBehindShadow,

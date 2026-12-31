@@ -30,6 +30,7 @@ import { filmsOfBell } from "./bellguard"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
 import { anglerFilms } from "./angler"
+import { grandmotherFilms } from "./grandmother"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -692,6 +693,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
   ...millerScenes,
   ...moveFilms,
   ...filmsOfBell({ inRoom, alone, put }),
+  ...grandmotherFilms,
   last: () => fallOf("candleback", true),
   deeper,
   champion: () =>

@@ -42,7 +42,7 @@ const trip = (run: Run, foe: Foe, way: Direction) => {
 }
 
 /** Whether a line goes through a box. */
-const crosses = (
+export const crosses = (
   from: { x: number; y: number },
   to: { x: number; y: number },
   { left, right, top, bottom }: Box,

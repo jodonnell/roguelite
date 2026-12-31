@@ -94,6 +94,24 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
       tone(later(synth, after), { from: 1480, to: 2080, ...pipe })
     }
   },
+  catsHelp(synth, reach) {
+    // Off it rolls, and it comes undone with a soft thud.
+    if (reach > 0) {
+      boom(synth, 90, 0.3, 0.16)
+      glow(later(synth, 0.03), pitchOf("A4"), 0.08, 0.3)
+      return
+    }
+    for (let i = 0; i < 5; i += 1) {
+      const from = 420 + i * 90
+      noise(synth, { from, q: 2, after: i * 0.055, length: 0.04, loud: 0.26 })
+    }
+  },
+  cheeseWire(synth) {
+    // A string that is far too thin.
+    const pitch = vary(pitchOf("A5"), 0.03)
+    noise(synth, { from: 3800, to: 5600, q: 3, length: 0.06, loud: 0.12 })
+    bell(synth, { pitch, length: 0.22, loud: 0.08 })
+  },
   bottledSunset(synth) {
     // The cork, and then the evening.
     tone(synth, { from: 320, to: 900, length: 0.05, loud: 0.3 })
@@ -219,6 +237,10 @@ const VOICES: Readonly<Record<FindName, Voice>> = {
     glow(synth, pitchOf("A4"), 0.12, 0.7)
   },
   jestersApplause: clap,
+  /** Her thread tells of it by itself. */
+  knightsThimble(synth) {
+    bell(synth, { pitch: pitchOf("D6"), length: 0.4, loud: 0.14 })
+  },
   lastCandleEnd(synth) {
     noise(synth, { from: 900, to: 3000, length: 0.12, loud: 0.24 })
     glow(later(synth, 0.05), pitchOf("D5"), 0.12, 0.5)
