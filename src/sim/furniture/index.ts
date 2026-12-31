@@ -68,6 +68,7 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { greatRecord } from "./greatRecord"
 
 const everything = () =>
   ({
@@ -91,6 +92,7 @@ const everything = () =>
     doorstop,
     drawer,
     fuse,
+    greatRecord,
     ham: dangler,
     drum,
     flatIron,

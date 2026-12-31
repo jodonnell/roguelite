@@ -1,0 +1,609 @@
+import {
+  along,
+  alongLines,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
+import type { Glass, Shape } from "../glass/paintPart"
+import { limb } from "../glass/shapes"
+import { creep, easeOut } from "../pose"
+import type { FoeGlass } from "./figure"
+
+const STONE = "#a9c6bd"
+const STONE_LIGHT = "#c2dbcd"
+const STONE_DEEP = "#38406e"
+const STONE_HIGH = "#f2fff2"
+const MOSS = "#7fae4c"
+const BRASS = "#e2a53c"
+const NIGHT = "#170d30"
+const INKY = "#3d4fc4"
+const FEATHER = "#fff1d6"
+const LEAD = { outer: 7 }
+/** Its parts are drawn larger than he is. */
+const SCALE = 1
+
+const stony = (strokes: readonly Stroke[] = [], round = 14) => ({
+  deep: STONE_DEEP,
+  high: STONE_HIGH,
+  round,
+  hatch: 0.12,
+  strokes,
+})
+
+/** Four strokes and one across them: so he counts whatever is left to count. */
+const tally = (x: number, y: number, size = 1): Stroke[] => [
+  ...[0, 1, 2, 3].map((i) => {
+    const at = x + i * 7 * size
+    return line([at, y, at + 1, y + 20 * size], 3, { strength: 0.75 })
+  }),
+  line([x - 6 * size, y + 17 * size, x + 28 * size, y + 4 * size], 3, {
+    strength: 0.75,
+  }),
+]
+
+/** Glass that is made wider and higher, with all that is painted on it. */
+const sized = (glass: Glass, wide: number, tall: number): Glass => {
+  const placed = (points: readonly number[]) =>
+    points.map((value, i) => value * (i % 2 ? tall : wide))
+  return glass.map((shape) => ({
+    ...shape,
+    points: placed(shape.points),
+    painted: shape.painted && {
+      ...shape.painted,
+      strokes: shape.painted.strokes?.map((stroke) => ({
+        ...stroke,
+        points: placed(stroke.points),
+      })),
+    },
+  }))
+}
+
+/** One great stone, round at the top, that somebody ordered and nobody claimed. */
+const slab: Glass = sized(
+  [
+    {
+      points: [
+        -80, -28, -82, -80, -80, -150, -76, -186, -58, -218, -30, -236, 0, -241,
+        30, -236, 58, -218, 76, -186, 80, -150, 82, -80, 80, -28, 0, -26,
+      ],
+      colors: [STONE, STONE_LIGHT, "#9db9b8"],
+      light: 1.12,
+      cut: alongLines(
+        [-96, -62, -40, -70, 10, -58, 96, -68],
+        [-96, -142, -50, -132, 40, -140, 96, -130],
+      ),
+      inner: 4,
+      ...LEAD,
+      painted: stony(
+        [
+          // An edge that a better mason has cut along the top of him.
+          line(
+            [
+              -66, -150, -63, -182, -46, -209, 0, -226, 46, -209, 63, -182, 66,
+              -150,
+            ],
+            3.4,
+            { width: [3.4], strength: 0.55 },
+          ),
+          line([-52, -214, -26, -231, 8, -235], 5, { paint: "light" }),
+          wash([-74, -40, 0, -36, 74, -40], 14, 0.45),
+          ...tally(-66, -60, 0.9),
+          ...tally(-30, -56, 0.9),
+          ...tally(40, -60, 0.9),
+        ],
+        34,
+      ),
+    },
+  ],
+  1.12,
+  1,
+)
+
+/** The plate where a name belongs. There has never been one. */
+const plate: Glass = [
+  {
+    points: [
+      -44, -16, -36, -22, 36, -22, 44, -16, 44, 16, 36, 22, -36, 22, -44, 16,
+    ],
+    colors: ["#e6efe0"],
+    light: 1.22,
+    outer: 5,
+    isSharp: true,
+    painted: {
+      deep: "#9aa6c0",
+      high: "#fffff0",
+      round: 8,
+      strokes: [
+        line([-30, 7, 30, 7], 2, { width: [1.6], strength: 0.35 }),
+        line([-30, -5, 30, -5], 2, { width: [1.6], strength: 0.35 }),
+        ...[-38, 38].map((x) =>
+          spot(ring(x, 0, 2.6).slice(0, 24), "ink", { strength: 0.8 }),
+        ),
+      ],
+    },
+  },
+]
+
+/** Nobody has weeded him for a long time. */
+const moss: Glass = [
+  {
+    points: [
+      -52, 12, -56, 0, -46, -9, -34, -8, -24, -17, -10, -14, 2, -20, 14, -14,
+      24, -15, 30, -5, 24, 3, 12, 0, 6, 9, -6, 3, -14, 12, -26, 7, -34, 19, -42,
+      10,
+    ],
+    colors: [MOSS],
+    light: 1.12,
+    outer: 5,
+    painted: {
+      deep: "#2f5a52",
+      high: "#dcf08a",
+      round: 9,
+      strokes: along([-46, 0, -20, -8, 20, -8], 8, (x, y) =>
+        line([x, y, x + 2, y - 7], 2.4, { strength: 0.6 }),
+      ),
+    },
+  },
+]
+/** And one flower came by itself. He hasn't noticed. */
+const daisy: Glass = [
+  {
+    points: limb([0, 0, 2, -8, 0, -15], [2.6, 2.4, 2]),
+    colors: ["#8cc05a"],
+    outer: 3,
+    painted: {},
+  },
+  ...Array.from({ length: 7 }, (_, i): Shape => {
+    const turn = (i / 7) * Math.PI * 2 + 0.2
+    const [x, y] = [Math.cos(turn) * 9, Math.sin(turn) * 9 - 21]
+    return {
+      points: ring(x, y, 6, 6).slice(0, 24),
+      colors: ["#fff8ee"],
+      light: 1.25,
+      outer: 2.6,
+      painted: {},
+    }
+  }),
+  {
+    points: ring(0, -21, 5.4).slice(0, 24),
+    colors: ["#ffc93a"],
+    light: 1.5,
+    outer: 2.6,
+    painted: {},
+  },
+]
+
+/** Ink has run in all the time, and shines out of him wherever he breaks. */
+const crackOf = (points: readonly number[]): Glass => [
+  {
+    points: limb(points, [2, 5.5, 4, 6, 1.5]),
+    colors: ["#8fb4ff"],
+    light: 1.7,
+    outer: 3,
+    isSharp: true,
+    painted: { deep: "#6a78ff", high: "#f0f8ff", relief: 0.4 },
+  },
+]
+
+const foot: Glass = [
+  {
+    points: [-22, -14, 14, -14, 20, 4, 34, 14, 35, 26, -26, 26, -27, 8],
+    colors: ["#8ba9ae"],
+    ...LEAD,
+    painted: stony([wash([-18, 20, 26, 20], 6, 0.4)], 9),
+  },
+]
+
+/** His arms are short, so that nothing of them is far from where he can be hit. */
+const SHORT = 0.76
+
+/** Black sleeves, as clerks wear them, over arms of stone. */
+const arm: Glass = sized(
+  [
+    {
+      points: limb([0, -4, 2, 24, 0, 54], [14, 12, 11]),
+      colors: [STONE],
+      ...LEAD,
+      painted: stony([line([-9, 12, 0, 15, 10, 12], 2.4)]),
+    },
+  ],
+  1,
+  SHORT,
+)
+const fore: Glass = sized(
+  [
+    {
+      points: limb([0, -3, 0, 22, 0, 42], [15, 16, 13]),
+      colors: ["#5561b4"],
+      light: 1.05,
+      ...LEAD,
+      painted: {
+        deep: "#20185c",
+        high: "#a8b8ff",
+        round: 9,
+        strokes: [
+          line([-13, 6, 0, 9, 13, 6], 3),
+          line([-13, 35, 0, 38, 13, 35], 3),
+          line([-6, 14, -7, 26], 3, { paint: "light" }),
+        ],
+      },
+    },
+    {
+      points: [
+        -13, 42, -16, 54, -12, 65, 0, 70, 12, 66, 17, 55, 14, 42, 5, 38, -6, 38,
+      ],
+      colors: [STONE_LIGHT],
+      light: 1.12,
+      ...LEAD,
+      painted: stony(
+        [
+          line([-5, 67, -4, 58, -5, 52], 2.6),
+          line([5, 67, 5, 58, 4, 52], 2.6),
+          spot(ring(-10, 60, 4, 5).slice(0, 24), INKY as `#${string}`, {
+            strength: 0.8,
+          }),
+        ],
+        9,
+      ),
+    },
+  ],
+  1,
+  SHORT,
+)
+
+/** A goose gave it to him long ago. The nib is at its left end, where it writes. */
+const PEN = 0.56
+const quill: Glass = (
+  [
+    {
+      points: [
+        8, 4, 40, 15, 78, 27, 116, 25, 150, 5, 176, -26, 142, -21, 118, -32, 92,
+        -25, 70, -30, 42, -15, 12, -5,
+      ],
+      colors: [FEATHER, "#ffe2b4"],
+      cut: alongLines([0, 0, 53, -1, 116, -18]),
+      light: 1.2,
+      inner: 3,
+      outer: 6,
+      painted: {
+        deep: "#c890b0",
+        high: "#fffdf0",
+        round: 10,
+        strokes: [
+          ...along([16, -1, 53, -3, 99, -11], 9, (x, y, _, i) =>
+            line([x, y, x + 10, y + (i % 2 ? 13 : -11)], 2.4, {
+              strength: 0.5,
+            }),
+          ),
+        ],
+      },
+    },
+    {
+      points: limb([-34, 2, -12, 2, 14, 0], [2, 5, 5]),
+      colors: [BRASS],
+      light: 1.3,
+      outer: 4.5,
+      painted: { deep: "#8a2f4c", high: "#fff0a0" },
+    },
+    {
+      points: ring(-36, 2, 5).slice(0, 24),
+      colors: [INKY],
+      light: 1.5,
+      outer: 3,
+      painted: { high: "#c8d8ff" },
+    },
+  ] satisfies Glass
+).map((shape: Shape) => ({
+  ...shape,
+  points: shape.points.map((value) => value * PEN),
+}))
+
+const eyesIn = (look: Look, isHot = false): Glass =>
+  ([-1, 1] as const).flatMap((side) =>
+    lampEye(
+      {
+        x: side * 27,
+        y: 0,
+        size: 13,
+        color: isHot ? "#ff4a24" : "#ffbf3a",
+        high: isHot ? "#ffc070" : "#fff6b8",
+        inward: side < 0 ? 1 : -1,
+        dark: NIGHT,
+      },
+      look,
+    ),
+  )
+
+/** Spectacles without glasses: what is behind them shines through. */
+const RIM = 22
+const specs: Glass = [
+  ...[-27, 27].map((x): Shape => {
+    const outside = ring(x, 0, RIM, RIM, -1.4, -1.4 + Math.PI * 2 - 0.02)
+    const inside = ring(x, 0, RIM - 6, RIM - 6, -1.42 + Math.PI * 2, -1.4)
+    return {
+      points: [...outside, ...inside],
+      colors: [BRASS],
+      isSharp: true,
+      light: 1.25,
+      outer: 3.4,
+      painted: { deep: "#8a2f4c", high: "#fff0a0", round: 4 },
+    }
+  }),
+  {
+    points: limb([-7, -2, 0, -7, 7, -2], [3, 3, 3]),
+    colors: [BRASS],
+    light: 1.25,
+    outer: 3.4,
+    painted: {},
+  },
+]
+
+const mouths = {
+  /** He is listening, or he is bored. It has always been hard to tell. */
+  flat: [line([-15, 2, -5, 0, 6, 1, 16, 4], 5)],
+  sad: [line([-18, 6, -8, -2, 8, -2, 18, 6], 5.5)],
+  grit: [
+    line([-20, 1, 0, -3, 20, 1], 6),
+    line([-7, -5, -7, 5], 3),
+    line([7, -5, 7, 5], 3),
+  ],
+  round: [spot(ring(0, 1, 8, 10).slice(0, 24), "ink")],
+}
+const mouth = (strokes: readonly Stroke[]): Glass => [
+  {
+    points: ring(0, 0, 26, 12).slice(0, 24),
+    colors: ["#b9d3c8"],
+    light: 1.12,
+    outer: 0,
+    painted: { deep: "#a4c0ba", high: "#d2e8da", relief: 0.1, strokes },
+  },
+]
+
+/**
+ * How his arms are: how far each is raised before him, or away from him, from 0 where it
+ * hangs down to -3 over his head: they go up before his chest, and never far from him. Then the way that his pen points: 0 is ahead.
+ */
+const arms = (
+  [near, nearHand]: readonly [number, number],
+  [far, farHand]: readonly [number, number],
+  pen: number,
+) => ({
+  nearArm: { turn: -near },
+  nearFore: { turn: near - nearHand },
+  farArm: { turn: far },
+  farFore: { turn: farHand - far },
+  quill: { turn: pen + nearHand },
+})
+const UP = -1.6
+/** Level, with its feather behind it. */
+const LEVEL = -Math.PI
+const OVERHEAD = [-3.48, -2.98] as const
+/** The pen is raised, and the other hand is at his side. */
+const READY = arms([0, -3.68], [0.25, -0.5], UP)
+
+/** How far he rocks to each side as his own words ring in him. */
+const ROCKS_BY = 0.12
+
+/**
+ * A gravestone that is a clerk. He was carved for somebody who then didn't need him,
+ * stood about with an empty plate, and began to write down what others said.
+ */
+export const stenotaph: FoeGlass = {
+  scale: SCALE,
+  scatters: 2.4,
+  gives: 0.6,
+  glow: { color: "#ffd890", floor: "#a8c8ff" },
+  parts: {
+    farArm: {
+      isLost: true,
+      at: [-62, -138],
+      points: Math.PI / 2,
+      glass: arm,
+    },
+    farFore: {
+      isLost: true,
+      on: "farArm",
+      at: [0, 38],
+      points: Math.PI / 2,
+      glass: fore,
+    },
+    farFoot: { isLost: true, at: [-40, -27], glass: foot },
+    nearFoot: { isLost: true, at: [40, -27], glass: foot },
+    slab: { isLost: true, glass: slab },
+    plate: { isLost: true, on: "slab", at: [4, -90], glass: plate },
+    firstCrack: {
+      isLost: true,
+      on: "slab",
+      glass: crackOf([-44, -222, -50, -200, -36, -190, -58, -168, -54, -146]),
+    },
+    secondCrack: {
+      isLost: true,
+      on: "slab",
+      glass: crackOf([76, -118, 58, -112, 60, -96, 50, -66, 60, -44]),
+    },
+    mouth: {
+      isLost: true,
+      on: "slab",
+      at: [10, -136],
+      looks: {
+        idle: mouth(mouths.flat),
+        "idle crack": mouth(mouths.grit),
+        windup: mouth(mouths.grit),
+        strike: mouth(mouths.grit),
+        rest: mouth(mouths.flat),
+        "rest caught": mouth(mouths.round),
+      },
+    },
+    eyes: {
+      isLost: true,
+      on: "slab",
+      at: [10, -170],
+      blinks: true,
+      looks: {
+        idle: eyesIn("calm"),
+        "idle wake": eyesIn("tired"),
+        "idle crack": eyesIn("angry"),
+        windup: eyesIn("angry", true),
+        strike: eyesIn("angry", true),
+        rest: eyesIn("tired"),
+        "rest caught": eyesIn("dazed"),
+      },
+    },
+    specs: {
+      isLost: true,
+      on: "slab",
+      at: [10, -170],
+      hops: 0.6,
+      glass: specs,
+    },
+    moss: { isLost: true, on: "slab", at: [-14, -230], glass: moss },
+    daisy: {
+      isLost: true,
+      on: "slab",
+      at: [-32, -224],
+      late: 0.6,
+      glass: daisy,
+    },
+    nearArm: {
+      isLost: true,
+      at: [62, -138],
+      points: Math.PI / 2,
+      glass: arm,
+    },
+    nearFore: {
+      isLost: true,
+      on: "nearArm",
+      at: [0, 38],
+      points: Math.PI / 2,
+      glass: fore,
+    },
+    quill: {
+      isLost: true,
+      on: "nearFore",
+      at: [2, 44],
+      isBehind: true,
+      glass: quill,
+    },
+  },
+  // Nothing of him flies about: `lastPage.ts` shows what becomes of him.
+  poses: {
+    idle: { pose: READY, steps: 14 },
+    // He leans over his work, and doesn't look up from it.
+    "idle wake": {
+      pose: { ...arms([-0.1, -3.7], [0.2, -0.9], UP), all: { turn: 0.04 } },
+      steps: 16,
+    },
+    // He turns the page with both hands.
+    "idle crack": {
+      pose: {
+        ...arms(OVERHEAD, OVERHEAD, LEVEL),
+        all: { tall: 0.04 },
+        specs: { y: -3 },
+      },
+      steps: 9,
+    },
+    "windup stamp": {
+      pose: {
+        ...arms([-0.4, -1.2], [-0.3, -0.6], UP),
+        all: { tall: -0.22, wide: 0.08 },
+      },
+      steps: 20,
+      ease: creep,
+    },
+    "strike stamp": {
+      pose: {
+        ...arms([-3.58, -3.2], [-3.58, -3.2], LEVEL),
+        all: { tall: 0.01 },
+        nearFoot: { y: 6 },
+        farFoot: { y: 6 },
+      },
+      steps: 6,
+    },
+    "windup cross": {
+      pose: {
+        ...arms([-3.6, -2.98], [0.3, -0.6], LEVEL),
+        all: { turn: -0.13 },
+      },
+      steps: 18,
+      ease: creep,
+    },
+    "strike cross": {
+      pose: { ...arms([0, 0.2], [0.2, 0.3], UP), all: { turn: 0.11 } },
+      steps: 5,
+    },
+    "windup blots": {
+      pose: {
+        ...arms([-0.5, -0.9], [0.3, 0.2], -1.9),
+        all: { turn: 0.12, tall: -0.06 },
+      },
+      steps: 18,
+      ease: creep,
+    },
+    "strike blots": {
+      pose: {
+        ...arms([-3.48, -3.28], [0.2, 0.2], 1.7 - 2 * Math.PI),
+        all: { turn: -0.12 },
+      },
+      steps: 5,
+    },
+    "rest blots": {
+      pose: {
+        ...arms([-3.5, -3.3], [0.2, 0.2], 1.7 - 2 * Math.PI),
+        all: { turn: -0.05 },
+      },
+      steps: 10,
+      ease: easeOut,
+    },
+    "windup rule": {
+      pose: {
+        ...arms(OVERHEAD, OVERHEAD, LEVEL),
+        all: { tall: -0.08, wide: 0.03 },
+      },
+      steps: 18,
+      ease: creep,
+    },
+    "strike rule": {
+      pose: { ...arms([0.5, 0.2], [0.5, 0.2], LEVEL), all: { tall: 0.03 } },
+      steps: 5,
+    },
+    rest: {
+      pose: { ...arms([0.1, 0.25], [0.1, 0.2], UP), all: { tall: -0.05 } },
+      steps: 14,
+      ease: easeOut,
+    },
+    "rest caught": {
+      pose: {
+        ...arms([0.2, -3.08], [0.2, -3.08], UP),
+        specs: { y: 5, turn: 0.16 },
+      },
+      steps: 5,
+    },
+  },
+  stirs({ foe, time }) {
+    const { attack, mood, moodSteps, cracks } = foe
+    const breath = Math.sin(time / 26)
+    const isWriting =
+      attack === "wake" || (mood === "idle" && attack !== "crack")
+    const rocks =
+      attack === "caught" && mood === "rest"
+        ? Math.sin(moodSteps * 0.31) *
+          ROCKS_BY *
+          Math.max(0.35, 1 - moodSteps / 90)
+        : 0
+    return {
+      all: { turn: rocks },
+      slab: { tall: breath * 0.006 },
+      quill: isWriting ? { turn: Math.sin(time * 0.55) * 0.12 } : {},
+      nearFore: isWriting ? { turn: Math.sin(time * 0.31) * 0.1 } : {},
+      farFoot: { y: Math.max(0, -rocks) * -60 },
+      nearFoot: { y: Math.max(0, rocks) * -60 },
+      firstCrack: { wide: cracks > 0 ? 0 : -1 },
+      secondCrack: { wide: cracks > 1 ? 0 : -1 },
+    }
+  },
+  splinters: [STONE, STONE_LIGHT, BRASS, FEATHER, "#8fb4ff"],
+}

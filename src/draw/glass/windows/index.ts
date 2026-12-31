@@ -5,6 +5,7 @@ import { kettleRiver } from "./kettleRiver"
 import { keyHeron } from "./keyHeron"
 import { knittedSun } from "./knittedSun"
 import { moonBarrow } from "./moonBarrow"
+import { openRecord } from "./openRecord"
 import type { Picture } from "./picture"
 import { stairSnail } from "./stairSnail"
 import { windOrgan } from "./windOrgan"
@@ -18,6 +19,7 @@ export const windows = {
   keyHeron,
   knittedSun,
   moonBarrow,
+  openRecord,
   stairSnail,
   windOrgan,
 } satisfies Record<string, Picture>

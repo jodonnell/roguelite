@@ -8,6 +8,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
+import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
 /**
@@ -86,6 +87,8 @@ export type Foe = Body & {
   wary: string
   /** What a Tollcrab keeps in mind of what it does. */
   mind?: Mind
+  /** What the Stenotaph is up to. It is never changed in place. */
+  clerk?: Clerk
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }
@@ -123,6 +126,8 @@ export type FoeKind = Readonly<{
   parts?: (foe: Foe) => readonly Part[]
   /** Whether its touch does nothing now. */
   isHarmless?: (foe: Foe) => boolean
+  /** Whether only its parts do harm now, and its body doesn't. */
+  isBodyHarmless?: (foe: Foe) => boolean
   /** What it hurts of the other foes now, as it doesn't look who is there. */
   tramples?: (foe: Foe) => Readonly<{ box: Box; damage: number }> | null
   /** What it leaves behind when it falls. */

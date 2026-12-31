@@ -37,11 +37,15 @@ export const boxesOf = (foe: Foe): Box[] => {
   return [boxOf(foe), ...soft.map(({ box }) => box)]
 }
 
+/** Where nobody is. The body comes first, also if it does no harm. */
+const NOWHERE: Box = { left: -1e6, right: -1e6, top: -1e6, bottom: -1e6 }
+
 /** All of it that hurts now who touches it, if its touch does harm at all. */
 export const harmsOf = (foe: Foe): Box[] => {
   const parts = kindOf(foe.kind).parts?.(foe) ?? []
   const harmful = parts.filter(({ hurts }) => hurts)
-  return [boxOf(foe), ...harmful.map(({ box }) => box)]
+  const isSoft = kindOf(foe.kind).isBodyHarmless?.(foe)
+  return [isSoft ? NOWHERE : boxOf(foe), ...harmful.map(({ box }) => box)]
 }
 
 // Some foes need this file themselves, so they may not be there yet when it is read.

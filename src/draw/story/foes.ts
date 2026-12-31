@@ -102,6 +102,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "Ink everywhere, and nothing written.",
     "That will not come out of the rug.",
   ],
+  stenotaph: [
+    "The Stenotaph had the last word. It was his own.",
+    "For once somebody wrote something about him.",
+    "He took it all down, and then % took him down.",
+  ],
   tapewyrm: [
     "The Tapewyrm didn't measure up.",
     "It was cut short, by about a head.",

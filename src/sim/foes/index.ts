@@ -22,6 +22,7 @@ import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
+import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
 import { treble } from "./treble"
@@ -51,6 +52,7 @@ export const foes = {
   puddlewick,
   slipsmith,
   sloshpot,
+  stenotaph,
   tapewyrm,
   tollcrab,
   treble,

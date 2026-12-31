@@ -1,0 +1,186 @@
+import { pick } from "@/src/sim/random"
+import { turnPage } from "@/src/sim/record"
+import type { Run } from "@/src/sim/state"
+import { type Foe, FOE_GRAVITY, type FoeKind, setMood, turnToHero } from "./foe"
+import { ATTACKS, isDangerous, partsOf } from "./stenotaphAttacks"
+import { antic, clerkOf, floorUnder, setClerk } from "./stenotaphMind"
+
+/** How he is after each time that he has cracked. */
+type Phase = Readonly<{
+  /** With so much of his health left, this begins. */
+  from: number
+  /** His wind-ups and rests are this much of what they are at first. */
+  pace: number
+  idleSteps: number
+  /** What comes first, one after the other. */
+  fresh: readonly string[]
+  /** Then come any of these. */
+  attacks: readonly string[]
+  /** What gets through his stone of a blow that isn't one of his own words. */
+  yields: number
+  isMirrored: boolean
+  hasHis: boolean
+}>
+
+const HEALTH = 720
+/** So long he writes on without looking up, if nobody comes near. */
+export const WAKE_STEPS = 170
+/** Whoever has gone this far, or strikes, has seen enough. */
+const SKIPS_AFTER = 330
+export const CRACK_STEPS = 84
+/** After he has rocked, a word hurts him, but he stands fast for so long. */
+const WARY_STEPS = 60
+
+const PHASES: readonly Phase[] = [
+  {
+    from: 1,
+    pace: 1,
+    idleSteps: 14,
+    fresh: ["stamp", "cross", "blots"],
+    attacks: ["stamp", "cross", "blots", "stamp"],
+    yields: 0.12,
+    isMirrored: false,
+    hasHis: false,
+  },
+  {
+    from: 0.67,
+    pace: 0.88,
+    idleSteps: 10,
+    fresh: ["stamp", "rule", "rule", "stamp"],
+    attacks: ["stamp", "cross", "rule", "stamp", "blots"],
+    yields: 0.12,
+    isMirrored: true,
+    hasHis: false,
+  },
+  {
+    from: 0.34,
+    pace: 0.72,
+    idleSteps: 6,
+    fresh: ["stamp", "cross", "stamp"],
+    attacks: ["stamp", "stamp", "cross", "stamp", "blots"],
+    yields: 0.2,
+    isMirrored: false,
+    hasHis: true,
+  },
+]
+
+const keepSafe = (foe: Foe) => {
+  foe.safeSteps = Math.max(foe.safeSteps, 2)
+}
+
+/** Stands, or comes down if something has stopped him in the air. */
+const settle = (foe: Foe, run: Run) => {
+  const { grid } = run.rooms[run.at]
+  const left = floorUnder(grid, foe.x, foe.y - 1) - foe.y
+  foe.vx = 0
+  foe.vy = left < 1 ? left : Math.min(left, Math.max(0, foe.vy) + FOE_GRAVITY)
+}
+
+const wake = (foe: Foe, run: Run) => {
+  keepSafe(foe)
+  settle(foe, run)
+  const { hero } = run
+  const hasCome = Math.abs(hero.x - clerkOf(foe).came) > SKIPS_AFTER
+  const isStruck = hero.move !== "free" && hero.move !== "dash"
+  if ((hasCome || isStruck) && foe.moodSteps < WAKE_STEPS) {
+    foe.moodSteps = WAKE_STEPS
+  }
+  if (foe.moodSteps < WAKE_STEPS) return
+  turnToHero(foe, run)
+  antic(foe, run, "looks up", { x: foe.x, y: foe.y - foe.height })
+  foe.attack = "ready"
+  setMood(foe, "idle")
+}
+
+const crack = (foe: Foe, run: Run) => {
+  foe.cracks += 1
+  foe.turns = 0
+  foe.attack = "crack"
+  setMood(foe, "idle")
+  run.shots = run.shots.filter(({ isFriendly }) => isFriendly)
+  run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
+  turnPage(run, PHASES[foe.cracks])
+}
+
+const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
+  foe.attack = fresh[foe.turns] ?? pick(run, attacks)
+  foe.turns += 1
+  setMood(foe, "windup")
+  turnToHero(foe, run)
+}
+
+const act = (foe: Foe, run: Run) => {
+  if (!foe.attack) {
+    setClerk(foe, { came: run.hero.x })
+    foe.attack = "wake"
+  }
+  if (foe.attack === "wake") {
+    wake(foe, run)
+    return
+  }
+  const { deaf, wary, rocks } = clerkOf(foe)
+  setClerk(foe, { deaf: Math.max(0, deaf - 1), wary: Math.max(0, wary - 1) })
+  const next = PHASES.at(foe.cracks + 1)
+  const isInAir = foe.mood === "strike" && foe.attack === "stamp"
+  if (next && foe.health <= next.from * HEALTH && !isInAir) crack(foe, run)
+  const phase = PHASES[foe.cracks]
+  if (!isInAir) settle(foe, run)
+  const attack = ATTACKS[foe.attack]
+  switch (foe.mood) {
+    case "idle":
+      turnToHero(foe, run)
+      if (foe.attack === "crack") {
+        keepSafe(foe)
+        if (foe.moodSteps < CRACK_STEPS) break
+      } else if (foe.moodSteps < phase.idleSteps) break
+      begin(foe, run, phase)
+      break
+    case "windup":
+      attack.aim?.(foe, run)
+      if (foe.moodSteps < attack.windupSteps * phase.pace) break
+      setMood(foe, "strike")
+      break
+    case "strike":
+      if (attack.strike(foe, run) && foe.mood === "strike") setMood(foe, "rest")
+      break
+    case "rest": {
+      const isRocking = foe.attack === "caught"
+      const steps = isRocking ? rocks : attack.restSteps * phase.pace
+      if (foe.moodSteps < steps) break
+      if (isRocking) {
+        antic(foe, run, "stands")
+        setClerk(foe, { wary: WARY_STEPS })
+      }
+      foe.attack = "ready"
+      setMood(foe, "idle")
+      break
+    }
+  }
+}
+
+/**
+ * A boss: a gravestone that is a clerk. He takes down all that is done in his hall, and
+ * a little later all of it is done once more by an echo. No blow gets through his stone
+ * but one that he has written down himself: strike where he is going to be, and be gone
+ * by then, or it is the hero that is struck.
+ */
+export const stenotaph: FoeKind = {
+  name: "Stenotaph",
+  mark: "S",
+  width: 208,
+  height: 262,
+  health: HEALTH,
+  weight: 100,
+  touch: 26,
+  gold: 240,
+  isBoss: true,
+  flies: true,
+  parts: partsOf,
+  isHarmless: (foe) => !isDangerous(foe),
+  isBodyHarmless: ({ attack }) => attack !== "stamp",
+  yields(foe, kind) {
+    if (kind === "find") return 1
+    return foe.attack === "caught" ? 1 : PHASES[foe.cracks].yields
+  },
+  act,
+}
