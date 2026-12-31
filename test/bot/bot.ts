@@ -133,6 +133,13 @@ const dashes = [1, -1].flatMap((way) => [
   plan({ way, dashAt: 1 }),
   plan({ way, dashAt: 9, jumpAt: 1 }),
 ])
+/** What it only thinks of where no other way is left: a jump with a late dash. */
+const farJumps = [1, -1].flatMap((way) =>
+  [12, 18, 26].map((dashAt) => plan({ way, dashAt, jumpAt: 1 })),
+)
+const lateDashes = [1, -1].flatMap((way) =>
+  [4, 8, 14].map((dashAt) => plan({ way, dashAt, jumpAt: 0 })),
+)
 const casts = WAYS.flatMap((way) => [
   plan({ way, castAt: 1, after: 0, turnAt: 2 }),
   plan({ way, castAt: 6, jumpAt: 1 }),
@@ -243,6 +250,7 @@ export const createBot = (
   let triesUntil = 0
   /** Where the furniture was when it last looked for ways. */
   let knownPlaces = ""
+  let dashesFar = false
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
   const roomNow = () => run.rooms[run.at]
@@ -260,6 +268,7 @@ export const createBot = (
     progress = { foes: -1, health: 0, props: 0, step: run.step }
     nearest = { steps: Infinity, step: run.step }
     triesUntil = 0
+    dashesFar = false
   }
 
   /**
@@ -274,7 +283,10 @@ export const createBot = (
       // To look again takes long, so it is done only if tries were in vain too.
       const places =
         triesUntil > 0 ? placesOf(run, roomNow().pieces) : knownPlaces
-      if (places !== knownPlaces) ways = waysNow(run)
+      if (places !== knownPlaces) {
+        ways = waysNow(run)
+        dashesFar = true
+      }
       knownPlaces = places
       nearest = { steps: Infinity, step: run.step }
       triesUntil = run.step + TRIES_FOR
@@ -601,8 +613,10 @@ export const createBot = (
     const plans = isUp
       ? [...upPlans, ...(hero.airJumps > 0 ? airJumps : [])]
       : GROUND_PLANS
+    const canDash = hero.dashes > 0 && hero.dashRest === 0
     const more = [
-      ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
+      ...(canDash ? dashes : []),
+      ...(canDash && dashesFar ? (isUp ? lateDashes : farJumps) : []),
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(canCast(run) && !isCalm ? casts : []),

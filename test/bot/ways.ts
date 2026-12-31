@@ -51,7 +51,16 @@ export type Ways = Readonly<{
   from: (steps: Float64Array, x: number, y: number) => number
 }>
 
-const TRIES = ([1, -1, 0] as const).flatMap((way) =>
+type Try = Readonly<{
+  way: number
+  after: number
+  turnAt: number
+  jump: boolean
+  down: boolean
+  dashAt?: number
+}>
+
+const TRIES: readonly Try[] = ([1, -1, 0] as const).flatMap((way) =>
   ([way, 0, -way] as const).flatMap((after) =>
     [4, 14, 26].flatMap((turnAt) =>
       [
@@ -65,6 +74,18 @@ const TRIES = ([1, -1, 0] as const).flatMap((way) =>
   ),
 )
 
+/** As far as anybody gets, for one who finds no other way. */
+const DASHES: readonly Try[] = [1, -1].flatMap((way) =>
+  [10, 18, 26].map((dashAt) => ({
+    way,
+    after: way,
+    turnAt: 4,
+    jump: true,
+    down: false,
+    dashAt,
+  })),
+)
+
 /** The top of a hero's head, or just about. */
 const HEAD = createHero(0, 0, SLOW).height - 2
 
@@ -76,7 +97,7 @@ const attempt = (
   run: Run,
   x: number,
   y: number,
-  { way, after, turnAt, jump, down }: (typeof TRIES)[number],
+  { way, after, turnAt, jump, down, dashAt }: Try,
 ) => {
   const hero = createHero(x, y, SLOW)
   hero.isGrounded = true
@@ -90,6 +111,7 @@ const attempt = (
       right: now > 0,
       jump,
       down: down && step < turnAt,
+      dash: step === dashAt,
     }
     const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
@@ -148,6 +170,7 @@ const findWays = (
   plan: Plan,
   { furniture }: RoomTemplate,
   pieces?: readonly Piece[],
+  tries = TRIES,
 ): Ways => {
   const run = newRun()
   const room = createRoom(plan, plan.doors, 0, furniture)
@@ -175,7 +198,7 @@ const findWays = (
   for (let from = 0; from < spots.length; from += 1) {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
-    for (const what of TRIES) {
+    for (const what of tries) {
       const found = attempt(plan, run, x, y, what)
       if (!found) continue
       const { door, hero, steps } = found
@@ -242,12 +265,13 @@ export const waysThrough = (room: RoomName): Ways => {
   return ways
 }
 
-/** With the furniture, the floor and the leaves as they are now. */
+/** With dashes, and with the furniture, the floor and the leaves as they are now. */
 export const waysNow = ({ castle, rooms: all, at }: Run): Ways => {
   const { template } = castle.rooms[at]
   const { pieces, siege } = all[at]
   const grid = all[at].grid.map((cells) => [...cells])
   // Gates open again.
   for (const { column, row, was } of siege?.bars ?? []) grid[row][column] = was
-  return findWays({ ...planOf(template), grid }, rooms[template], pieces)
+  const plan = { ...planOf(template), grid }
+  return findWays(plan, rooms[template], pieces, [...TRIES, ...DASHES])
 }
