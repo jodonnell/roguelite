@@ -7,6 +7,27 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 import { gridWith, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
+/** It has a bit of everything, and nothing of its own. */
+const PLAIN_ROOM = `
+####TTTT########################
+#..............................#
+#..............................#
+#..............................#
+#..------......................#
+#..............................#
+#..................d...........#
+#.......------.................#
+#..............................#
+#..................s...........#
+#.............--------.........#
+#..............................#
+#..............................#
+L.......---...........---......R
+L..............................R
+L....oc........l..........o....R
+########^^^^^######^^^^^########
+################################
+`
 /** What each screen of a room is painted from. */
 const plansFor = (picture: string, i = 0): RoomPlan[] => {
   const plan = readPicture(picture)
@@ -35,7 +56,7 @@ describe.concurrent("the glass of a room", () => {
     },
   )
 
-  const [plan] = plansFor(rooms.spikeWell.picture)
+  const [plan] = plansFor(PLAIN_ROOM)
   let painted: Painted
   beforeAll(() => {
     painted = paintRoom(plan)

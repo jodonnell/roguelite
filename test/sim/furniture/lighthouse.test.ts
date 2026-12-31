@@ -3,9 +3,9 @@ import { play, playUntil } from "../play"
 import { pieceOf, roomWith, strikeAt } from "./roomWith"
 
 describe("the lighthouse", () => {
-  /** Its lamp is far from the biter, but looks its way. */
+  /** Its lamp is far from the foe, but looks its way. */
   const harbor = () =>
-    roomWith("lighthouse", { 3: "...................1", 14: "b" }, 16)
+    roomWith("lighthouse", { 3: "...................1", 14: "w......" }, 16)
 
   it("sends its beam round when it is hit, and dazzles whatever is in it", () => {
     const run = harbor()

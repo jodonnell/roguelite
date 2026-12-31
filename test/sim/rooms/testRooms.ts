@@ -56,6 +56,8 @@ type Trip = Readonly<{ doors: number[]; stop: Spot | null }>
 type Found = Readonly<{
   reached: ReadonlySet<number>
   spots: readonly Spot[]
+  /** The spots from which no door is reached. */
+  lost: readonly Spot[]
 }>
 
 /** What a hero may try from where it stands: one jump or run, turning once. */
@@ -179,16 +181,35 @@ const createSearch = (
     const seen = new Set([keyOf(from)])
     const open = [from]
     const spots: Spot[] = []
+    /** From where each spot was reached, and the spots with a way out. */
+    const before = new Map<string, string[]>()
+    const out: string[] = []
     for (let spot = open.pop(); spot; spot = open.pop()) {
       spots.push(spot)
+      const key = keyOf(spot)
       for (const { doors, stop } of tripsFrom(spot)) {
         for (const door of doors) reached.add(door)
-        if (!stop || seen.has(keyOf(stop))) continue
-        seen.add(keyOf(stop))
+        if (doors.length > 0) out.push(key)
+        if (!stop) continue
+        const to = keyOf(stop)
+        const known = before.get(to)
+        if (known) known.push(key)
+        else before.set(to, [key])
+        if (seen.has(to)) continue
+        seen.add(to)
         open.push(stop)
       }
     }
-    return { reached, spots }
+    const isOut = new Set(out)
+    for (let key = out.pop(); key; key = out.pop()) {
+      for (const from of before.get(key) ?? []) {
+        if (isOut.has(from)) continue
+        isOut.add(from)
+        out.push(from)
+      }
+    }
+    const lost = spots.filter((spot) => !isOut.has(keyOf(spot)))
+    return { reached, spots, lost }
   }
 }
 
@@ -307,11 +328,9 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("has a way out of every place that a hero can fall into", () => {
-      for (const spot of inSpikes(standAt(bare, 0)).spots) {
-        const { reached } = inSpikes(spot)
-        const { x, y } = spot
-        expect(reached.size, `from ${x / CELL}, ${y / CELL}`).toBeGreaterThan(0)
-      }
+      const { lost } = inSpikes(standAt(bare, 0))
+      const places = lost.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)
+      expect(places).toEqual([])
     })
 
     it("has ground under all that stands in it, and not a leaf", () => {
