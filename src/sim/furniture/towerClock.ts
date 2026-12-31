@@ -1,3 +1,4 @@
+import { smooth } from "@/src/sim/between"
 import type { Box } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import { setMood } from "@/src/sim/foes/foe"
@@ -22,8 +23,6 @@ export const middleOf = ({ x }: Piece) => x + CELL / 2
  * the weights is up: 0 if it is the right one, else 1.
  */
 export const hourOf = ({ vy }: Piece) => vy
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** How far the left weight is up, from 0 to 1. */
 const liftOf = ({ state, steps, spin }: Piece) => {

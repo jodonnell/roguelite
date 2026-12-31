@@ -14,7 +14,7 @@ import { isWholeRecipe } from "./recipe"
 import { isOddment, type Laid, type SecretKind } from "./secret"
 import { isWhole, PANES_EACH } from "./window"
 
-/** So many of each castle keep a pane, and so many are small, or more in a large one. */
+/** So many rooms of each part keep a pane, and so many are small, or more in a large one. */
 const PANED = 4
 const SMALL = 3
 const MANY_ROOMS = 12
@@ -90,7 +90,7 @@ const hideNext = <Name>(
 }
 
 /**
- * Hides secrets in the castle, large and small ones by turns, each in a room of its
+ * Hides secrets in this part of the castle, large and small ones by turns, each in a room of its
  * own, for as long as there are rooms.
  */
 export const placeSecrets = (run: Run) => {

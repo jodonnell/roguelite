@@ -246,11 +246,14 @@ export const attackOf = ({ ownAttack }: Stats) =>
 export const dashOf = ({ ownDash }: Stats) =>
   ownDash ? allStyles()[ownDash]?.dash : undefined
 
-/** Its stats as they are in the blow that it strikes just now. */
+/**
+ * Its stats as they are in the blow that it strikes just now. Asked of what came out of
+ * this already they stay as they are, or the blow would undo what the weapon made of it.
+ */
 export const blowStats = (hero: Hero, stats: Stats): Stats => {
   const { move, blow, hasSlammed } = hero
   const isStriking = move === "swing" || move === "plunge" || hasSlammed
-  if (!isStriking) return stats
+  if (!isStriking || stats.isLaid) return stats
   return layCraft(hero, blow ? { ...stats, ...blow } : stats)
 }
 

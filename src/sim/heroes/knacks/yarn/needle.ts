@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
@@ -8,7 +9,6 @@ import {
   farBetween,
   handOf,
   isSewn,
-  middleOf,
   type Needle,
   sew,
   tell,

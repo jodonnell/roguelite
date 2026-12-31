@@ -1,3 +1,4 @@
+import { smoothFrom } from "@/src/draw/between"
 import { blowStats, type Hero, isPlunging, swingPhase } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import {
@@ -474,11 +475,6 @@ export const standingAs = ({ idle }: Pick<Moves, "idle">): HeroPose => ({
   ...idle(0),
 })
 
-const smooth = (from: number, to: number, value: number) => {
-  const part = Math.max(0, Math.min(1, (value - from) / (to - from)))
-  return part * part * (3 - 2 * part)
-}
-
 export const blend = (from: Change, to: Change, part: number): Change => {
   const names = Object.keys({ ...from, ...to }) as HeroNumber[]
   return Object.fromEntries(
@@ -663,7 +659,7 @@ export const aimOf = (
   }
 
   const ways = running(stride)
-  const air = blend(rising, falling(time), smooth(-7, 9, hero.vy))
+  const air = blend(rising, falling(time), smoothFrom(-7, 9, hero.vy))
   const legsOf = (change: Change): Change => ({
     nearLegX: change.nearLegX,
     nearLegY: change.nearLegY,

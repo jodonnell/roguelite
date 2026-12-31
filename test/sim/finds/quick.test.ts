@@ -13,7 +13,7 @@ import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 const holding = (weapon: WeaponName, finds: readonly FindName[]) => {
   const run = fieldWith(finds)
   run.weapon = weapon
-  run.stats = statsOf(run.heir, {}, weapon)
+  run.stats = statsOf(run.heir, {}, { weapon })
   return run
 }
 

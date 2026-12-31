@@ -1,3 +1,4 @@
+import { middleOf } from "@/src/sim/body"
 import { mustBeSeen } from "../sparks/place"
 import {
   AIR,
@@ -6,7 +7,6 @@ import {
   SHOT_COLORS,
   STONE,
   bladeLightOf,
-  middleOf,
   wayTo,
 } from "./look"
 import type { Shows, Tools } from "./show"

@@ -1,5 +1,5 @@
 import type { Box } from "@/src/sim/body"
-import { smooth } from "@/src/sim/smooth"
+import { smooth } from "@/src/sim/between"
 import {
   type FurnitureKind,
   type Ledge,

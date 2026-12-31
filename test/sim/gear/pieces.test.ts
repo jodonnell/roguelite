@@ -20,7 +20,7 @@ const heroNames = Object.keys(heroes) as HeroName[]
 const top = TIERS.length - 1
 
 const statsWith = (hero: HeroName, worn: Worn): Stats =>
-  statsOf({ name: "Wren", hero, quirk: "storyteller" }, {}, null, worn)
+  statsOf({ name: "Wren", hero, quirk: "storyteller" }, {}, { worn })
 const only = (piece: PieceName, tier: number): Worn => ({
   [pieceOf(piece).slot]: { piece, tier },
 })

@@ -61,6 +61,13 @@ export const boxOf = (body: Body): Box => ({
   bottom: body.y,
 })
 
+/** The middle of a body, which stands on its place. */
+export const middleOf = ({
+  x,
+  y,
+  height,
+}: Pick<Body, "x" | "y" | "height">) => ({ x, y: y - height / 2 })
+
 export const overlaps = (a: Box, b: Box): boolean =>
   a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 

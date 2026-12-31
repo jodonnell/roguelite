@@ -33,7 +33,7 @@ const beginsIn = ({ lines }: Book, steps: number) => {
   return now > 0 && before === 0
 }
 
-const clerkIn = ({ rooms, at }: Run) =>
+export const clerkIn = ({ rooms, at }: Run) =>
   rooms[at].foes.find(({ kind }) => kind === "stenotaph")
 
 /** The hero as it is now: some of what it keeps is changed in place. */

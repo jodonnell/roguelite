@@ -1,25 +1,21 @@
+import { atHand } from "@/src/sim/atHand"
 import { floorUnder } from "@/src/sim/finds/harm"
-import { statsOf } from "@/src/sim/heirs"
+import { freshStats } from "@/src/sim/heirs"
 import { CELL } from "@/src/sim/grid"
 import { roomsIn } from "@/src/sim/parts"
 import { draw } from "@/src/sim/random"
 import { isWon } from "@/src/sim/room"
 import { rooms } from "@/src/sim/rooms"
-import {
-  placesIn as placesForStands,
-  standNear,
-  thingsIn,
-} from "@/src/sim/stands"
+import { placesIn as placesForStands, thingsIn } from "@/src/sim/stands"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
-import type { Lying } from "./bag"
 import { drawItem } from "./draws"
 import { countOf, pieceOf, setOf, SOME, WHOLE, type Worn } from "./index"
 
 /*
  * Where pieces come from. One waits in each treasure room. The last foe of a room
  * leaves one now and then, and surely if there was a champion among them, so that
- * nothing to look at ever comes into a fight. In a castle without gear, only champions
+ * nothing to look at ever comes into a fight. In a part without gear, only champions
  * and the lord have some.
  */
 
@@ -32,8 +28,6 @@ const SCRAP_ODDS = 2
 const SCRAPS_OF_LORD = 5
 /** It can't be taken before it has come down. */
 export const PIECE_FALLS = 30
-/** How near to it one has to be to take it. */
-const TAKEN_WITHIN = 60
 
 /** So far from a lectern, both can be read without standing at both. */
 const FROM_LECTERN = 3 * CELL
@@ -147,42 +141,16 @@ export const stepGround = (run: Run) => {
   leave(run)
 }
 
-/** The piece that the hero is near enough to take, once nobody is left to fight. */
-export const pieceNear = (run: Run): Lying | undefined => {
-  const { hero, gear, at, rooms } = run
-  if (!hero.isGrounded || !isWon(rooms[at])) return undefined
-  const awayOf = ({ x }: Place) => Math.abs(x - hero.x)
-  const [piece] = gear.lying
-    .filter(
-      (one) =>
-        one.room === at &&
-        one.age >= PIECE_FALLS &&
-        Math.abs(one.y - hero.y) < 2 &&
-        awayOf(one) < TAKEN_WITHIN,
-    )
-    .sort((a, b) => awayOf(a) - awayOf(b))
-  if (!piece) return undefined
-  // Up is for whatever is nearest: a weapon or a spell to be read may be that.
-  const lecterns = rooms[at].lecterns.filter(
-    ({ held, y }) => held && y === hero.y,
-  )
-  const others = [standNear(run), ...lecterns]
-  const isNearest = others.every(
-    (other) => !other || awayOf(other) >= awayOf(piece),
-  )
-  return isNearest ? piece : undefined
-}
-
 /**
  * Puts on other things. What they add to its health the hero has at once, and what
  * they took with them it loses again, so that nobody is healed by dressing.
  */
 export const putOn = (run: Run, worn: Worn) => {
-  const { hero, heir, levels, weapon, gear, deeds } = run
+  const { hero, gear } = run
   const { health } = hero
   const { health: before } = run.stats
   gear.worn = worn
-  run.stats = statsOf(heir, levels, weapon, worn, deeds.boons)
+  run.stats = freshStats(run)
   const most = run.stats.health
   hero.health = Math.max(1, Math.min(most, health + most - before))
 }
@@ -191,8 +159,8 @@ export const putOn = (run: Run, worn: Worn) => {
 export const takePiece = (run: Run) => {
   const { hero, gear } = run
   if (hero.takeWait === 0 || hero.move !== "free" || hero.thrown) return
-  const lying = pieceNear(run)
-  if (!lying) return
+  const { opens, piece: lying } = atHand(run)
+  if (opens || !lying) return
   const { x, y, item } = lying
   const { slot } = pieceOf(item.piece)
   const old = gear.worn[slot]

@@ -1,7 +1,7 @@
-import { type Body, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, refresh, startMove } from "@/src/sim/hero"
 import { scatterGold, spillGold } from "@/src/sim/loot"
@@ -91,8 +91,6 @@ const BAFFLED_STEPS = 60
 
 /** What pulls it down in each step, which is no part of a flit. */
 const gravityFor = (vy: number) => (vy < 0 ? 1 : 1.35)
-
-const middleOf = ({ x, y, height }: Body) => ({ x, y: y - height / 2 })
 
 /** Which way it wants to go, one long. */
 const aimOfHero = ({ held, facing, cling, isGrounded }: Hero) => {
@@ -213,7 +211,7 @@ const flit = (
   act: Extract<Act, { what: "flit" }>,
 ) => {
   const { hero } = run
-  const foe = run.rooms[run.at].foes.find(({ id }) => id === act.foe)
+  const foe = foeWith(run, act.foe)
   hero.safeSteps = Math.max(hero.safeSteps, 2)
   if (!foe) {
     end(state, hero)
@@ -264,7 +262,7 @@ const followPull = (state: MagpieKnack, run: Run) => {
     end(state, hero)
     return
   }
-  const foe = run.rooms[run.at].foes.find(({ id }) => id === pull.foe)
+  const foe = foeWith(run, pull.foe)
   if (foe) Object.assign(pull, middleOf(foe))
   const from = middleOf(hero)
   const [across, down] = [pull.x - from.x, pull.y - from.y]

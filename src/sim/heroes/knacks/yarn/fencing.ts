@@ -1,10 +1,10 @@
-import type { Direction } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import type { Hero } from "@/src/sim/hero"
 import { TIP_FROM } from "@/src/sim/heroes/styles/grandmother"
 import type { Stats } from "@/src/sim/stats"
-import { farBetween, middleOf } from "./yarn"
+import { farBetween } from "./yarn"
 
 /*
  * What her fencing has to know of foes: how far away they are, and whom she faces.

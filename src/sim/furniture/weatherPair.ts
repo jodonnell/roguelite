@@ -1,3 +1,4 @@
+import { smooth } from "@/src/sim/between"
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -23,8 +24,6 @@ const HOUSE = 3 * CELL
 export const CONE = { half: 0.8 * CELL, high: 2.2 * CELL }
 const TURN_STEPS = 44
 const DAMAGE = 40
-
-const smooth = (part: number) => part * part * (3 - 2 * part)
 
 /** Where he is and where she is. `turn` is 0 when he is out, and 1 when she is. */
 export const coupleOf = ({ homeX }: Piece, turn: number) => ({

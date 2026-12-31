@@ -1,10 +1,10 @@
-import { boxOf, overlaps } from "@/src/sim/body"
+import { boxOf, middleOf, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
 import { startMove } from "@/src/sim/hero"
 import { letGo, isWhirled } from "./lift"
-import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
+import { type Bee, type BeekeeperKnack, setTask, tell } from "./bee"
 
 /*
  * Bees that are at home throw themselves between their keeper and a blow. Those

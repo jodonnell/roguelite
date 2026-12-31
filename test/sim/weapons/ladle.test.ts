@@ -102,6 +102,22 @@ describe("the soup ladle", () => {
     expect(stepsWith(2)).toBeLessThan(stepsWith(3))
   })
 
+  it("is as light in the blows that are a hero's own", () => {
+    /** How long three blows in a row take, of which the third is the guard's own. */
+    const stepsWith = (soup: number) =>
+      [1, 2, 3].reduce(
+        ({ run, steps }) => {
+          run.hero.soup = soup
+          const { step } = run
+          swing(run)
+          return { run, steps: [...steps, run.step - step] }
+        },
+        { run: facing(), steps: [] as number[] },
+      ).steps
+    const empty = stepsWith(0)
+    stepsWith(3).forEach((steps, i) => expect(empty[i]).toBeLessThan(steps))
+  })
+
   it("flies up to the foe that is nearest, and lands somewhere if there is none", () => {
     const run = wield("ladle", HALL)
     const foe = apart(run, 450)

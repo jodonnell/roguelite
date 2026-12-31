@@ -1,6 +1,7 @@
+import { middleOf } from "@/src/sim/body"
 import { isWon } from "@/src/sim/room"
 import { PRIZE_STEPS } from "../moments/prize"
-import { AIR, GOLD, SHOT_COLORS, SOUP, bladeLightOf, middleOf } from "./look"
+import { AIR, GOLD, SHOT_COLORS, SOUP, bladeLightOf } from "./look"
 import { weaponLooks } from "../weapons"
 import type { Shows } from "./show"
 

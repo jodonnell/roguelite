@@ -1,4 +1,4 @@
-import { FOE_GRAVITY, type Foe, setMood } from "@/src/sim/foes/foe"
+import { FOE_GRAVITY, type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { ownWays } from "@/src/sim/ownWays"
@@ -12,7 +12,6 @@ import {
   conjure,
   type Conjured,
   daze,
-  foeById,
   foesHere,
   follow,
   isSteady,
@@ -89,7 +88,7 @@ const land = (run: Run, thing: Conjured, foe: Foe, far: number) => {
 
 /** One of those that fall the wrong way, and then the right one. */
 const stepLifted = (run: Run, thing: Conjured): boolean => {
-  const foe = foeById(run, thing.foe)
+  const foe = foeWith(run, thing.foe)
   if (!foe) return false
   Object.assign(thing, { x: foe.x, y: foe.y, wasX: foe.wasX, wasY: foe.wasY })
   stun(foe, 2)
