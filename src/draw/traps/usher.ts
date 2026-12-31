@@ -83,13 +83,14 @@ const glove: Glass = [
     colors: [LINEN],
     light: 1,
     outer: 6,
-    painted: paintedLinen(20, [
-      ...FOLDS.map((x) =>
+    painted: paintedLinen(
+      20,
+      FOLDS.map((x) =>
         line([x * 0.8, -80, x * 0.95, -68, x * 1.1, -56], 5, {
           strength: 0.75,
         }),
       ),
-    ]),
+    ),
   },
 ]
 

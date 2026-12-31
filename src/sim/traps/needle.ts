@@ -31,7 +31,7 @@ const STILL_STEPS = 10
 const SLACK = 40
 const SPEED = 17
 const REEL_SPEED = 24
-export const HALF = 26
+const HALF = 26
 const CUSHION = 40
 
 /** What `goal` says that it is at. */

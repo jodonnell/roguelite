@@ -19,7 +19,7 @@ const REST_STEPS = 24
 const FLIES = 34
 export const BIRD = { half: 46, high: 40 }
 /** The middle of the bird is this far over the floor that it sweeps. */
-export const OVER_FLOOR = 58
+const OVER_FLOOR = 58
 /** How fast its house climbs to where the hero is. */
 const CLIMBS = 7
 const WEIGHTS = { half: 36, high: 60 }

@@ -34,7 +34,7 @@ export const echoesOf = ({ order }: Pick<Trap, "order">): Echo[] =>
   })
 
 /** The other side of the room, upside down. */
-export const turned = (
+const turned = (
   trap: Pick<Trap, "box">,
   { x, y }: Readonly<{ x: number; y: number }>,
 ) => {
