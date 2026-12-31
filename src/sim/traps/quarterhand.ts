@@ -1,4 +1,5 @@
 import type { Box } from "@/src/sim/body"
+import { smooth } from "@/src/sim/smooth"
 import { around, middleOf, type Trap, type TrapKind, turnTo } from "./trap"
 
 const IDLE_STEPS = 44
@@ -39,9 +40,6 @@ const handleOf = (trap: Trap): Box => {
   }
 }
 
-/** An even way from 0 to 1 that begins and ends softly. */
-const ease = (part: number) => part * part * (3 - 2 * part)
-
 /**
  * The hand of a clock as large as a wall. It goes on by an eighth with each tick, and
  * where it is going to sweep is seen before. A blow sends it back the other way.
@@ -62,7 +60,7 @@ export const quarterhand: TrapKind = {
         if (moodSteps >= WINDUP_STEPS) turnTo(trap, run, "strike")
         break
       case "strike":
-        trap.at = trap.goal + trap.way * TICK * ease(moodSteps / SWEEP_STEPS)
+        trap.at = trap.goal + trap.way * TICK * smooth(moodSteps / SWEEP_STEPS)
         if (moodSteps < SWEEP_STEPS) break
         trap.goal = trap.at
         turnTo(trap, run, "rest")
