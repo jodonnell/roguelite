@@ -33,14 +33,14 @@ const vault = (cut: Cutter, middle: number, i: number) => {
   const x = at(middle)
   // An aisle that goes on and on, each arch inside of the last
   for (const [size, light] of [
-    [13.6, 0.36],
-    [11.2, 0.42],
-    [8.8, 0.48],
+    [13.6, 0.44],
+    [11.2, 0.48],
+    [8.8, 0.52],
   ]) {
     cut(ellipse(x, at(15), at(size), at(size * 0.98), 56), {
-      colors: ["#3a3468", "#423a70", "#343060"],
+      colors: ["#3e3a76", "#46407e", "#38366e"],
       light,
-      unlit: 0.64,
+      unlit: 0.9,
       cut: fan(x, at(15), 44),
       lead: 7,
     })
@@ -120,7 +120,11 @@ const bookcase = (cut: Cutter, { from, to, shelves, foot }: Case) => {
     board(cut, [x, top, 0.36, foot - top], { ...WOOD, light: 0.44 })
   }
   for (const y of shelves) {
-    board(cut, [from, y, to - from, 0.36], { ...WOOD, light: 0.54 })
+    board(cut, [from, y, to - from, 0.36], {
+      ...WOOD,
+      light: 0.54,
+      unlit: 0.98,
+    })
   }
 }
 
@@ -166,7 +170,7 @@ const lamp = (cut: Cutter, x: number, top: number, long: number) => {
 
 /** The rails go over a hole on a tower of beams, and its boards are the way down. */
 const trestle = (cut: Cutter) => {
-  board(cut, [42, 15.3, 12, 0.36], { ...WOOD, light: 0.48 })
+  board(cut, [42, 15.3, 12, 0.36], { ...WOOD, light: 0.54, unlit: 0.98 })
   for (const way of [-1, 1]) {
     const x = (v: number) => 48 + way * v
     // Two posts to a side, from the floor of the stacks to the rails
@@ -179,11 +183,19 @@ const trestle = (cut: Cutter) => {
     beam(cut, [x(5), 24.4, x(7.6), 22.3], 0.28, { ...WOOD, light: 0.42 })
     beam(cut, [x(2.4), 33.6, x(4.6), 30.4], 0.24, { ...WOOD, light: 0.36 })
     const [from, to] = way < 0 ? [40, 45] : [51, 56]
-    board(cut, [from, 22, to - from, 0.4], { ...WOOD, light: 0.56 })
+    board(cut, [from, 22, to - from, 0.4], {
+      ...WOOD,
+      light: 0.56,
+      unlit: 0.98,
+    })
     const [low, high] = way < 0 ? [43, 46] : [50, 53]
-    board(cut, [low, 19, high - low, 0.4], { ...WOOD, light: 0.56 })
+    board(cut, [low, 19, high - low, 0.4], {
+      ...WOOD,
+      light: 0.56,
+      unlit: 0.98,
+    })
   }
-  board(cut, [46, 17, 4, 0.4], { ...WOOD, light: 0.56 })
+  board(cut, [46, 17, 4, 0.4], { ...WOOD, light: 0.56, unlit: 0.98 })
 }
 
 /** A gallery round the top of the wall, with a box on it to reach the hatch from. */
@@ -203,16 +215,16 @@ const gallery = (cut: Cutter, middle: number) => {
   }
   board(cut, [middle - 6, 3.75, 3.6, 0.2], BRASS)
   board(cut, [middle + 2.4, 3.75, 3.6, 0.2], BRASS)
-  board(cut, [middle - 6, 5, 12, 0.42], { ...WOOD, light: 0.56 })
+  board(cut, [middle - 6, 5, 12, 0.42], { ...WOOD, light: 0.56, unlit: 0.98 })
   board(cut, [middle - 2, 4, 4, 1], { colors: ["#4c6a7a"], light: 0.44 })
   board(cut, [middle - 2, 4, 4, 0.28], BRASS)
 }
 
 const stacks = (cut: Cutter) => {
   cut(box(at(32), at(15), at(32), at(19.5)), {
-    colors: ["#2e2a54", "#342e5c", "#2a284e"],
-    light: 0.32,
-    unlit: 0.62,
+    colors: ["#38366c", "#3e3a74", "#343266"],
+    light: 0.46,
+    unlit: 0.92,
     cut: bricks(126, 62, 6),
     inner: 2.6,
   })
@@ -267,8 +279,8 @@ export const longShelves: Character = {
   back(cut) {
     cut(box(0, 0, at(96), at(15)), {
       colors: ["#2c2a58", "#322e60", "#282a54", "#383264"],
-      light: 0.34,
-      unlit: 0.62,
+      light: 0.44,
+      unlit: 0.92,
       cut: bricks(140, 74, 3),
       inner: 2.6,
     })
@@ -297,7 +309,7 @@ export const longShelves: Character = {
       if (x > 41.6 && x < 54) continue
       board(cut, [x, 15.24, 0.8, 0.3], { ...WOOD, light: 0.46 })
     }
-    board(cut, [4, 15, 88, 0.22], { ...BRASS, light: 0.58 })
+    board(cut, [4, 15, 88, 0.22], { ...BRASS, light: 0.6, unlit: 1 })
     for (const x of [3, 92]) {
       board(cut, [x, 14, 1, 1], { colors: ["#7c4a50"], light: 0.5 })
       board(cut, [x, 14, 1, 0.24], BRASS)
