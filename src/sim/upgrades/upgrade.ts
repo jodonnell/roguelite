@@ -16,8 +16,10 @@ type Need = Readonly<
 /** Something to buy between two runs. It stays for all heirs to come. */
 export type Upgrade = Readonly<{
   name: string
-  /** What the next level does. */
+  /** What it is for, whichever level it has. */
   blurb: string
+  /** What each level brings, from the first on: one line for each of them. */
+  brings: readonly string[]
   /**
    * Its feather in the tail of the hen, that no other has: 0 to 5 are the inner
    * ones, 6 to 15 are in the middle, and 16 to 29 outside, each from the left.

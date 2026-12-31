@@ -2,7 +2,15 @@ import type { Upgrade } from "./upgrade"
 
 export const porridge: Upgrade = {
   name: "Thick Porridge",
-  blurb: "20 more health.",
+  blurb: "More health for everyone who comes after.",
+  brings: [
+    "20 more health.",
+    "20 more health.",
+    "20 more health.",
+    "20 more health.",
+    "20 more health.",
+    "20 more health.",
+  ],
   feather: 7,
   levels: 6,
   cost: 80,

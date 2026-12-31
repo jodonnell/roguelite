@@ -3,6 +3,11 @@ import type { Upgrade } from "./upgrade"
 export const heavyHeels: Upgrade = {
   name: "Heavy Heels",
   blurb: "Plunges hit harder, and shake what stands near.",
+  brings: [
+    "Landing a plunge hurts all who stand near.",
+    "It hits harder, and reaches farther.",
+    "Harder and farther again.",
+  ],
   feather: 12,
   levels: 3,
   cost: 160,

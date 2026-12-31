@@ -2,7 +2,12 @@ import type { Upgrade } from "./upgrade"
 
 export const brambleGarters: Upgrade = {
   name: "Bramble Garters",
-  blurb: "Dash through a foe, and it wishes that you hadn't.",
+  blurb: "Dash through foes to hurt them.",
+  brings: [
+    "A dash hurts all that it goes through.",
+    "The thorns are longer: they hurt half as much again.",
+    "The thorns are longer still.",
+  ],
   feather: 15,
   levels: 3,
   cost: 240,

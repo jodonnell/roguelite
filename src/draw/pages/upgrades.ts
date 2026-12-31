@@ -348,7 +348,8 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
       )
       return
     }
-    const { name, blurb, levels: most, onlyFor }: Upgrade = upgrades[choice]
+    const { name, blurb, brings, levels: most, onlyFor }: Upgrade =
+      upgrades[choice]
     const isClosed = veils.get(choice)?.view.visible
     const level = legacy.levels[choice] ?? 0
     const picture = atlas.put(panel, choice, x, 324)
@@ -374,11 +375,23 @@ export const createUpgradesPage = (hands: Hands, atlas: Atlas): Page => {
     }
     panel.addChild(
       pips,
-      say(blurb, x, 576, { ...bare, size: 29, wrap: width - 20 }),
+      say(blurb, x, onlyFor ? 580 : 566, {
+        ...bare,
+        size: 25,
+        color: "#d9d2ee",
+        wrap: width - 20,
+      }),
+      // What is to be had for the price, or was last.
+      say(brings[Math.min(level, most - 1)], x, 640, {
+        ...bare,
+        size: 27,
+        color: cost === null ? CREAM : GOLD,
+        wrap: width - 16,
+      }),
     )
     if (onlyFor) {
       const text = `Only for the ${heroes[onlyFor].name}`
-      panel.addChild(say(text, x, 654, { ...bare, size: 25, color: SEA }))
+      panel.addChild(say(text, x, 542, { ...bare, size: 21, color: SEA }))
     }
     if (cost === null) {
       panel.addChild(

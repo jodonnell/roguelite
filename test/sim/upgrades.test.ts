@@ -101,6 +101,15 @@ describe("the upgrades", () => {
     }
   })
 
+  it("say what each level brings, in a line of its own", () => {
+    for (const { name, levels, brings, blurb } of Object.values(upgrades)) {
+      expect(brings, name).toHaveLength(levels)
+      // There is no room for more on the page.
+      for (const line of brings) expect(line.length, line).toBeLessThan(84)
+      expect(blurb.length, blurb).toBeLessThan(76)
+    }
+  })
+
   it.each(names)("%s changes its heroes at every level", (name) => {
     const { onlyFor }: Upgrade = upgrades[name]
     for (const hero of Object.keys(heroes) as HeroName[]) {

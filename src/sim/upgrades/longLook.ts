@@ -3,6 +3,11 @@ import type { Upgrade } from "./upgrade"
 export const longLook: Upgrade = {
   name: "Grandmother's Long Look",
   blurb: "Stand still for a moment. The thrust that follows is meant.",
+  brings: [
+    "The thrust hits more than twice as hard.",
+    "It hits three times as hard.",
+    "It hits four times as hard.",
+  ],
   feather: 3,
   levels: 3,
   cost: 260,

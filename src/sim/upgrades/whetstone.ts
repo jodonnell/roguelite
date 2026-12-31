@@ -2,7 +2,15 @@ import type { Upgrade } from "./upgrade"
 
 export const whetstone: Upgrade = {
   name: "River Whetstone",
-  blurb: "All that you hit is hit a fifth harder.",
+  blurb: "All that you hit is hit harder.",
+  brings: [
+    "Blows hit a fifth harder.",
+    "A fifth harder again.",
+    "A fifth harder again.",
+    "A fifth harder again.",
+    "A fifth harder again.",
+    "A fifth harder again.",
+  ],
   feather: 10,
   levels: 6,
   cost: 140,

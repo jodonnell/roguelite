@@ -2,7 +2,12 @@ import type { Upgrade } from "./upgrade"
 
 export const carelessMatch: Upgrade = {
   name: "The Careless Match",
-  blurb: "Where a plunge lands, the floor catches light. Foes find it first.",
+  blurb: "Where a plunge lands, the floor catches light, and burns foes.",
+  brings: [
+    "One flame on each side.",
+    "Two flames on each side.",
+    "Three flames on each side.",
+  ],
   feather: 25,
   levels: 3,
   cost: 220,

@@ -3,6 +3,11 @@ import type { Upgrade } from "./upgrade"
 export const nimbleWrists: Upgrade = {
   name: "Nimble Wrists",
   blurb: "Swing faster, one after the other.",
+  brings: [
+    "Swings are a seventh quicker.",
+    "A seventh quicker again.",
+    "A seventh quicker again.",
+  ],
   feather: 11,
   levels: 3,
   cost: 190,

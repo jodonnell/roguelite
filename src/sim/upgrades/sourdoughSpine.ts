@@ -4,6 +4,11 @@ export const sourdoughSpine: Upgrade = {
   name: "Sourdough Spine",
   blurb:
     "Once the Miller's stone swings, no hit stops it, and each costs less.",
+  brings: [
+    "Hits in a swing cost a quarter less.",
+    "They cost two fifths less.",
+    "They cost little more than half.",
+  ],
   feather: 1,
   levels: 3,
   cost: 260,
