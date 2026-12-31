@@ -6,8 +6,11 @@ const SHINE = 0.045
 type Air = Readonly<{
   /** The light in each block: red, green and blue, and whether it falls on stone. */
   map: Uint8Array<ArrayBuffer>
-  /** Works it out anew. `panes` has four bytes for each, first how lit it is. */
-  light: (panes: Uint8Array) => void
+  /**
+   * Works it out anew. `panes` has four bytes for each, first how lit it is.
+   * The sun may have gone aside, which turns the beams.
+   */
+  light: (panes: Uint8Array, aside?: number) => void
 }>
 
 /** The colored light that lit panes throw into what is in front of them. */
@@ -26,12 +29,13 @@ export const createAir = ({
   return {
     map,
     /** Each row gets the light of the one above, a little nearer to the sun. */
-    light(panes) {
+    light(panes, aside = 0) {
+      const sunX = sun.x + aside
       for (let row = 0; row < AIR_ROWS; row += 1) {
         const down = (row + 0.5) * BLOCK - sun.y
         for (let column = 0; column < AIR_COLUMNS; column += 1) {
           const block = row * AIR_COLUMNS + column
-          const slope = ((column + 0.5) * BLOCK - sun.x) / down
+          const slope = ((column + 0.5) * BLOCK - sunX) / down
           const from = column - slope
           const left = Math.floor(from)
           const part = from - left

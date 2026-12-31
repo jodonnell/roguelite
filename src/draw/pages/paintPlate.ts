@@ -16,7 +16,7 @@ import type { Plate } from "./plates/plate"
 const FINE = 2
 
 /** A page of glass, and which of its panes are lit together. */
-export type PaintedPlate = Painted &
+export type PaintedPlate = Omit<Painted, "window" | "small" | "chains"> &
   Readonly<{
     groups: readonly string[]
     /** The number of its group for each pane. */

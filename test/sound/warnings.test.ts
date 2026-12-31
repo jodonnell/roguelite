@@ -51,7 +51,9 @@ const windupOf = (kind: FoeName, attack: string): number => {
 
 const names = Object.keys(ownVoices) as FoeName[]
 const attacksOf = (kind: FoeName) =>
-  (foes[kind] as FoeKind).isBoss ? ["toll", "scuttle", "peal"] : [""]
+  (foes[kind] as FoeKind).isBoss
+    ? ["toll", "scuttle", "peal", "echo", "hang", "drop", "fling", "shrug"]
+    : [""]
 
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {

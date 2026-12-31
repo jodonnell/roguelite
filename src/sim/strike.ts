@@ -8,6 +8,7 @@ import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
+import { boxesOf } from "./stepFoes"
 import { cutShots } from "./stepShots"
 import { blowOn } from "./tricks"
 
@@ -28,7 +29,7 @@ const RECOIL = 4
 const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
-const swingBox = (hero: Hero, stats: Stats): Box | null => {
+export const swingBox = (hero: Hero, stats: Stats): Box | null => {
   if (swingPhase(hero, stats) !== "active") return null
   const front = hero.x + hero.facing * stats.reach
   const back = hero.x - hero.facing * SWING_BEHIND
@@ -67,10 +68,10 @@ export const hitIn = (
 ): boolean => {
   const { hero } = run
   const { foes, props } = run.rooms[run.at]
-  const isMet = (id: number, other: Box) =>
-    !hero.struck.includes(id) && overlaps(box, other)
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
-  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
+  const isMet = (id: number, boxes: readonly Box[]) =>
+    !hero.struck.includes(id) && boxes.some((other) => overlaps(box, other))
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     hero.struck.push(foe.id)
     const way = wayTo(foe)
@@ -83,19 +84,28 @@ export const hitIn = (
   return foesMet.length + propsMet.length > 0
 }
 
-const plunge = (run: Run) => {
-  const { hero, stats, events } = run
+/** Where a plunge hits. */
+export const plungeBox = (hero: Hero): Box => {
   const { left, right, bottom } = boxOf(hero)
-  const under: Box = {
+  return {
     left: left - PLUNGE_ASIDE,
     right: right + PLUNGE_ASIDE,
     top: bottom - PLUNGE_ASIDE,
     bottom: bottom + PLUNGE_UNDER,
   }
+}
+
+const plunge = (run: Run) => {
+  const { hero, stats, events } = run
+  const { left, right } = boxOf(hero)
+  const under = plungeBox(hero)
   const { grid } = run.rooms[run.at]
   const isOnSpikes = hasSpikes(grid, left, right, under.bottom)
   if (hitIn(run, under, stats.damage * stats.plunge) || isOnSpikes) {
     bounce(hero, stats, events)
+    for (const foe of run.rooms[run.at].foes) {
+      if (hero.struck.includes(foe.id)) foe.bounces += 1
+    }
   }
 }
 

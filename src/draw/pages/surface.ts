@@ -4,7 +4,6 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
-  RendererType,
   Sprite,
   Texture,
 } from "pixi.js"
@@ -79,8 +78,6 @@ export const createSurface = (name: PlateName): Surface => {
     filter.setFrame(from(corner.x), from(corner.y), scale)
   }
   view.onRender = (renderer: Renderer) => {
-    // Only WebGL can show the glass.
-    if (renderer.type !== RendererType.WEBGL) glass.visible = false
     if (glass.visible) fitScreen(renderer)
   }
 
@@ -89,7 +86,8 @@ export const createSurface = (name: PlateName): Surface => {
     glow: () => glow,
     setPlate(painted) {
       glow = createGlow(painted)
-      filter.showRoom(createRoomSources(painted), painted.sun)
+      filter.showRoom(createRoomSources(painted))
+      filter.setSun(painted.sun.x, painted.sun.y)
       glass.visible = true
     },
     draw(seconds, shown, lights) {
@@ -113,7 +111,7 @@ export const createSurface = (name: PlateName): Surface => {
           sketch.texture = Texture.EMPTY
         }
       }
-      filter.setMood(time, 1, shown * appeared)
+      filter.setMood(time, 1, shown * appeared, 1)
       filter.setLights(lights)
     },
   }

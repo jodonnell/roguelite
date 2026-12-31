@@ -6,7 +6,7 @@ export const foxglove: HeroKind = {
   blurb: "Keeps fireflies in her staff, and sends them out. Frail.",
   stats: {
     ...PLAIN_STATS,
-    health: 70,
+    health: 85,
     speed: 9.5,
     weight: 0.9,
     damage: 7,
@@ -17,6 +17,6 @@ export const foxglove: HeroKind = {
     recovery: 10,
     fireflies: 1,
     fireflyDamage: 11,
-    fireflyRest: 34,
+    fireflyRest: 30,
   },
 }

@@ -26,6 +26,8 @@ export type Room = {
   /** How many foes held it at first, and where those that fell did. */
   lostFoes: number
   fallen: { x: number; y: number }[]
+  /** How much gold there is in all that falls or breaks here: 1 is the least. */
+  riches: number
   foes: Foe[]
   props: Prop[]
   loot: Loot[]

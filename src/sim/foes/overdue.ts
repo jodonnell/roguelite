@@ -67,9 +67,11 @@ export const overdue: FoeKind = {
   height: 92,
   health: 26,
   weight: 0.8,
-  touch: 6,
+  touch: 10,
   flies: true,
   gold: 12,
+  // It sweeps heroes into them.
+  goesWith: ["puddlewick", "candleback"],
   steals: 0.3,
   act(foe, run) {
     if (foe.purse > 0) {

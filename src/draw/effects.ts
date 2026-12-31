@@ -39,11 +39,13 @@ const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 
 const SHOT_COLORS = {
+  bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
   flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
+  knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   wave: GOLD,
 }
@@ -325,6 +327,19 @@ export const createEffects = (): Effects => {
           size: 12,
         })
         shakeBy(26)
+        break
+      case "crack":
+        // A piece of its house comes off.
+        glow(event, 300, "#ffd45a")
+        ring(event, 330, GOLD)
+        burst(event, {
+          count: 34,
+          colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
+          vy: -5,
+          speed: 17,
+          size: 22,
+        })
+        shakeBy(MOST_SHAKE)
         break
       case "room":
         shards.clear()

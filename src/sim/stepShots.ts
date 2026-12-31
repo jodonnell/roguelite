@@ -4,12 +4,13 @@ import { CELL, cellAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
 const SEEK_TURN = 0.14
 
-const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
+const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -18,7 +19,7 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** Bursts the shots that a swing meets. Nothing stops a wave or burning wax. */
+/** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     const isSafe = shot.isFriendly || UNCUT.includes(shot.look)
@@ -75,7 +76,9 @@ const flyOn = (run: Run, shot: Shot): boolean => {
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
   const foe = foes.find(
-    (one) => !shot.struck.includes(one.id) && overlaps(boxOf(one), boxOf(shot)),
+    (one) =>
+      !shot.struck.includes(one.id) &&
+      boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
   )
   if (!foe) return false
   shot.struck.push(foe.id)
@@ -95,11 +98,12 @@ export const stepShots = (run: Run) => {
     if (shot.look === "firefly") {
       seekFoe(run, shot, SEEK_TURN, (x) => x * shot.vx > 0)
     }
+    shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
-    if (hasHit || isInWall(run, shot)) burst(run, shot)
+    if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }
