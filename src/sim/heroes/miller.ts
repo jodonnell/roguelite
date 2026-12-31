@@ -5,15 +5,15 @@ export const miller: HeroKind = {
   name: "Miller",
   blurb:
     "Slow, and hard to stop. Holds his stone back for one great blow, and rolls on it.",
-  knack: "Throw flour, then hit it",
+  knack: "Throw flour or hold to spin, then hit the cloud",
   attack: "Hold, and let go",
   dash: "Roll, or hold to roll on",
   stats: {
     ...PLAIN_STATS,
-    health: 200,
+    health: 190,
     speed: 6.8,
     weight: 2.4,
-    poise: 20,
+    poise: 12,
     // It just gets him up 3 cells, as he has to be. Then he comes down like a stone.
     jumpSpeed: 20.3,
     fallSpeed: 27,
@@ -25,7 +25,7 @@ export const miller: HeroKind = {
     ownAttack: "miller",
     damage: 20,
     push: 1.7,
-    plunge: 1.4,
+    plunge: 1,
     bounce: 16,
     reach: 178,
     windup: 13,

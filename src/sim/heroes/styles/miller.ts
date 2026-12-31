@@ -56,10 +56,10 @@ const BLOWS: Record<Stage, (stats: Stats) => Partial<Stats>> = {
   }),
   heave: () => ({}),
   quake: ({ damage, push, recovery }) => ({
-    damage: damage * 3,
+    damage: damage * 2.4,
     push: push * 2.2,
     active: 8,
-    recovery: Math.round(recovery * 1.9),
+    recovery: Math.round(recovery * 2.2),
     lunge: 14,
     hitFreeze: 9,
   }),

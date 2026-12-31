@@ -54,7 +54,7 @@ const FELT = {
     frozen: 4,
     thrown: 28.508999999999997,
     reach: 200,
-    plunge: 28,
+    plunge: 20,
     bounce: -16,
   },
 }
