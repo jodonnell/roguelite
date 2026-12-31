@@ -24,6 +24,8 @@ export type Clerk = Readonly<{
   old: Old | null
   /** Where the hero was when he looked up. */
   came: number
+  /** Steps that he has been on this page. */
+  paged: number
 }>
 
 const NOTHING: Clerk = {
@@ -37,6 +39,7 @@ const NOTHING: Clerk = {
   isTold: false,
   old: null,
   came: 0,
+  paged: 0,
 }
 
 export const clerkOf = (foe: Foe): Clerk => foe.clerk ?? NOTHING

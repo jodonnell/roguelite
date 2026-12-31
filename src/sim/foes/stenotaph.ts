@@ -29,6 +29,8 @@ export const WAKE_STEPS = 170
 /** Whoever has gone this far, or strikes, has seen enough. */
 const SKIPS_AFTER = 330
 export const CRACK_STEPS = 84
+/** A page that is turned sooner than this is worth a cake. */
+export const BRISK_STEPS = 1300
 /** What gets through as he rocks. Even then he is stone. */
 const ROCKING_YIELDS = 0.5
 /** After he has rocked, a word hurts him, but he stands fast for so long. */
@@ -115,8 +117,10 @@ const crack = (foe: Foe, run: Run) => {
   run.events.push({ type: "crack", x: foe.x, y: foe.y - foe.height / 2 })
   turnPage(run, PHASES[foe.cracks])
   antic(foe, run, `page ${foe.cracks}`, { x: foe.x, y: foe.y - foe.height })
-  // Whoever lies awake here is glad of the company.
-  spillCake(run, foldOf(run), foe.y - foe.height)
+  // Whoever lies awake here is glad if it goes on, and has nothing for one who dawdles.
+  if (clerkOf(foe).paged < BRISK_STEPS)
+    spillCake(run, foldOf(run), foe.y - foe.height)
+  setClerk(foe, { paged: 0 })
 }
 
 const begin = (foe: Foe, run: Run, { fresh, attacks }: Phase) => {
@@ -135,8 +139,12 @@ const act = (foe: Foe, run: Run) => {
     wake(foe, run)
     return
   }
-  const { deaf, wary, rocks } = clerkOf(foe)
-  setClerk(foe, { deaf: Math.max(0, deaf - 1), wary: Math.max(0, wary - 1) })
+  const { deaf, wary, rocks, paged } = clerkOf(foe)
+  setClerk(foe, {
+    deaf: Math.max(0, deaf - 1),
+    wary: Math.max(0, wary - 1),
+    paged: paged + 1,
+  })
   const next = PHASES.at(foe.cracks + 1)
   const isInAir = foe.mood === "strike" && foe.attack === "stamp"
   if (next && foe.health <= next.from * HEALTH && !isInAir) crack(foe, run)

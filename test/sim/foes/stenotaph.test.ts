@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
-import { CRACK_STEPS, stenotaph, WAKE_STEPS } from "@/src/sim/foes/stenotaph"
+import {
+  BRISK_STEPS,
+  CRACK_STEPS,
+  stenotaph,
+  WAKE_STEPS,
+} from "@/src/sim/foes/stenotaph"
 import { ATTACKS, crossAt, ruleOf } from "@/src/sim/foes/stenotaphAttacks"
-import { clerkOf, hear } from "@/src/sim/foes/stenotaphMind"
+import { clerkOf, hear, setClerk } from "@/src/sim/foes/stenotaphMind"
 import { CELL } from "@/src/sim/grid"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -316,11 +321,22 @@ describe("the pages of the Stenotaph", () => {
 })
 
 describe("the castle, which lies awake and watches", () => {
+  const cakesIn = ({ rooms: all, at }: Run) =>
+    all[at].loot.filter(({ look }) => look === "cake").length
+
   it("lets a cake fall for each page that is turned", () => {
     const run = facingHim()
     turnTo(run, 1)
-    const { loot } = run.rooms[run.at]
-    expect(loot.filter(({ look }) => look === "cake")).toHaveLength(1)
+    expect(cakesIn(run)).toBe(1)
+  })
+
+  it("has none for one who dawdles, until the next page", () => {
+    const run = facingHim()
+    setClerk(him(run), { paged: BRISK_STEPS })
+    turnTo(run, 1)
+    expect(cakesIn(run)).toBe(0)
+    turnTo(run, 2)
+    expect(cakesIn(run)).toBe(1)
   })
 })
 
