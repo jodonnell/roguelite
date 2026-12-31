@@ -30,6 +30,7 @@ import { BOSS_STANDS, isUnbroken } from "./moments/bossEnd"
 import { createPairsView, isWarnedBy } from "./pairs"
 import { createPendulumsView } from "./pendulums"
 import { createRopesView } from "./ropes"
+import { createRubbedView } from "./rubbed"
 import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
@@ -173,6 +174,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
     preloadHalos(glowingOf(look))
   }
   const view = new Container()
+  const rubbed = createRubbedView()
   const grounds = createGroundsView()
   const realms = createRealmsView()
   const pendulums = createPendulumsView()
@@ -184,6 +186,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const all = new Container()
   const over = new Container()
   view.addChild(
+    rubbed.view,
     grounds.view,
     realms.view,
     pendulums.view,
@@ -298,6 +301,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
       }
     },
     draw(run, alpha) {
+      rubbed.draw(run)
       grounds.draw(run, alpha)
       realms.draw(run, alpha)
       pendulums.draw(run, alpha)

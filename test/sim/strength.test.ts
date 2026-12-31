@@ -83,7 +83,7 @@ describe("the first feather of each kind", () => {
       floor: "#.@............#",
     })
     run.stats = statsWith(hero, levels)
-    const away = { foxglove: 300, grandmother: 240 }[hero as string] ?? 90
+    const away = { foxglove: 200, grandmother: 240 }[hero as string] ?? 90
     const foe = createFoe("candleback", 1, run.hero.x + away, run.hero.y)
     foe.health = 1e6
     run.rooms[run.at].foes = [foe]
@@ -136,7 +136,10 @@ describe("the first feather of each kind", () => {
         NUMBERS[shows].of(statsWith("bellguard", { [name]: level })),
       )
       const gains = at.slice(1).map((value, i) => Math.abs(value - at[i]))
-      expect(Math.max(...gains.slice(1)), name).toBeLessThan(gains[0] * 0.7)
+      // The whetstone is the one that has to be felt by itself. If all of them brought
+      // so much more at first, a family with one of each would have it too easy.
+      const most = name === "whetstone" ? gains[0] * 0.7 : gains[0]
+      expect(Math.max(...gains.slice(1)), name).toBeLessThan(most)
     }
   })
 

@@ -24,6 +24,7 @@ import type { Loot } from "./loot"
 import type { LordDoor } from "./lordDoors"
 import type { Prop } from "./props"
 import type { Odd } from "./quirks/odd"
+import type { Rubbed } from "./rubbed"
 import type { RoomName } from "./rooms"
 import type { Door, Screen } from "./rooms/template"
 import type { Recipe } from "./secrets/recipe"
@@ -51,6 +52,8 @@ export type Room = {
   /** The doors that lead somewhere, as the exits of the room in the castle. */
   doors: readonly Door[]
   leaves: Leaf[]
+  /** What a Rubric has rubbed out of its ledges. */
+  rubbed?: readonly Rubbed[]
   isVisited: boolean
   /**
    * How far its color has come back: from 0, all charcoal, to 1, painted. It has

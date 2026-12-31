@@ -1,8 +1,6 @@
 import type { Direction } from "@/src/sim/body"
-import type { Worn } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import type { WeaponName } from "@/src/sim/weapons"
 
 export type Place = Readonly<{ x: number; y: number }>
 
@@ -34,9 +32,8 @@ export type Door = {
   slam: { steps: number; struck: number[]; spins: number } | null
   /** So far it slides in this step, since he has run into it. */
   shove: number
-  /** The weapon he has found and what he wears, with which this was so. */
-  weapon: WeaponName | null
-  worn: Worn
+  /** The stats that were changed. Whatever he takes up or puts on makes new ones. */
+  stats: Stats
   /** What its bearer was with it, and what he is without. */
   before: Lent
   since: Lent

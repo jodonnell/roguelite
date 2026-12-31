@@ -84,6 +84,12 @@ export const grandmother: KnackSounds = {
       knock(synth, { pitch: 280, loud: 0.34, after, length: 0.05 })
     }
   },
+  /** Straight through somebody, with a thimble on: tin, and the wool after it. */
+  pierce(synth) {
+    bell(synth, { pitch: vary(988, 0.02), length: 0.35, loud: 0.24 })
+    noise(synth, { from: 900, to: 2400, q: 2, length: 0.1, loud: 0.34 })
+    pop(synth, { pitch: 330, loud: 0.22, after: 0.03 })
+  },
   /** A low string is plucked, and somebody falls over it. */
   trip(synth) {
     boing(synth, { from: 147, to: 131, length: 0.26, loud: 0.5, rate: 15 })

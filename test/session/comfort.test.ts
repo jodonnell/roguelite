@@ -31,6 +31,15 @@ describe("comfort", () => {
     },
   )
 
+  it("has thorns on what is dangerous only for whoever asks for them", () => {
+    const storage = fakeStorage()
+    const comfort = createComfort(storage)
+    expect(comfort.hasThorns).toBe(false)
+    comfort.choose("danger", 1)
+    expect(comfort.hasThorns).toBe(true)
+    expect(createComfort(storage).hasThorns).toBe(true)
+  })
+
   it("helps more with each choice, but foes never stand still", () => {
     const comfort = createComfort(fakeStorage())
     for (const [row, part] of [

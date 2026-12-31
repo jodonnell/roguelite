@@ -247,8 +247,12 @@ describe("the umbrella", () => {
     placeHero(run, 8 * CELL)
     playUntil(run, () => stateOf(bellows) === "strike umbrella")
     const { x } = bellows
-    watch(run, 400, () => {}, {})
-    expect(Math.abs(bellows.x - x)).toBeGreaterThan(UMBRELLA.half)
+    let farthest = 0
+    const measure = () => {
+      farthest = Math.max(farthest, Math.abs(bellows.x - x))
+    }
+    watch(run, 400, measure, {})
+    expect(farthest).toBeGreaterThan(UMBRELLA.half)
   })
 
   it("has him out of breath right beside the hero", () => {

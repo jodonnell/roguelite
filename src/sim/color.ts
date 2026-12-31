@@ -8,7 +8,9 @@ import { BELLS } from "./traps/trap"
 export const colorRoom = (room: Room) => {
   const { lostFoes, fallen, startColor, traps } = room
   const hasRiddle = traps.some(({ kind }) => kind === "choir")
-  const most = lostFoes || (hasRiddle ? BELLS : 0)
+  // Who outruns the ink has it all at once.
+  const isChase = traps.some(({ kind }) => kind === "blot")
+  const most = lostFoes || (hasRiddle ? BELLS : isChase ? 1 : 0)
   const part = most === 0 ? 1 : fallen.length / most
   const color = part >= 1 ? 1 : startColor + (1 - startColor) * part
   // It is never lost again in the same run.

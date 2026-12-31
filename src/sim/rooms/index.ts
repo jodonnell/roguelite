@@ -78,6 +78,7 @@ import { twoMinds } from "./twoMinds"
 import { lostSong } from "./lostSong"
 import { goodRoom } from "./goodRoom"
 import { redPen } from "./redPen"
+import { runOn } from "./runOn"
 import { landing } from "./landing"
 import { margin } from "./margin"
 import { ridge } from "./ridge"
@@ -88,9 +89,13 @@ import { highNoon } from "./highNoon"
 import { contraryRoom } from "./contraryRoom"
 import { cuckooStair } from "./cuckooStair"
 import { dormitory } from "./dormitory"
+import { ovenDoor } from "./ovenDoor"
+import { quietPlease } from "./quietPlease"
 import { moveAlong } from "./moveAlong"
 import { nurseryLine } from "./nurseryLine"
 import { mendingRoom } from "./mendingRoom"
+import { doubleBed } from "./doubleBed"
+import { snoringRoof } from "./snoringRoof"
 import type { RoomTemplate } from "./template"
 
 /** Every room that a castle can be made of. */
@@ -188,6 +193,11 @@ export const rooms = {
   spareRoom,
   guardRoom,
   weighHouse,
+  quietPlease,
+  ovenDoor,
+  doubleBed,
+  snoringRoof,
+  runOn,
 } satisfies Record<string, RoomTemplate>
 
 export type RoomName = keyof typeof rooms

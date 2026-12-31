@@ -25,9 +25,10 @@ import {
 } from "./lordDoors"
 import { createFinds } from "./finds/bag"
 import { chooseCard } from "./finds/offers"
+import { holdOnCarpet } from "./finds/flightyCarpet"
 import { placeSeller } from "./finds/seller"
 import { FIRST_CASTLE, MOST_AT_FIRST, THINNED } from "./firstCastle"
-import { holdFinds, stepFinds } from "./finds/stepFinds"
+import { holdFinds, meetFoes, stepFinds } from "./finds/stepFinds"
 import { keepBoons } from "./folk/boons"
 import type { Known } from "./folk/folk"
 import {
@@ -39,6 +40,7 @@ import {
 import { meetAgain, useKeepsakes } from "./folk/keepsakes"
 import { stepFolk } from "./folk/stepFolk"
 import { stepTalk } from "./folk/talk"
+import { stepGale } from "./gale"
 import { createGear, type GearOptions } from "./gear/bag"
 import { placePieces, takePiece } from "./gear/ground"
 import { stepGear } from "./gear/stepGear"
@@ -57,6 +59,7 @@ import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
 import { createKnack, tellKnack } from "./knack"
 import { placeSpells, readLectern, rewardWithSpell } from "./lecterns"
+import { stepRubbed } from "./rubbed"
 import { stepLeaves } from "./leaves"
 import { stepLoot } from "./loot"
 import { stepPairs } from "./pairs/stepPairs"
@@ -67,6 +70,7 @@ import { seedRandom } from "./random"
 import { introduce, replaceClosed, thinOut } from "./newcomers"
 import { createRoom } from "./room"
 import { type RoomName, rooms } from "./rooms"
+import { placeHigh } from "./secrets/high/lay"
 import { placeSecrets } from "./secrets/lay"
 import type { Recipe } from "./secrets/recipe"
 import { NO_SECRETS } from "./secrets/secret"
@@ -337,6 +341,7 @@ export const startRun = ({
   if (before) tellKnack(run, "enteredRoom")
   // Last, so that the castle is the same without it.
   placeHidden(run, isBySmallDoor)
+  placeHigh(run)
   layToSleep(run)
   beginTricks(run)
   return run
@@ -391,6 +396,7 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
   stepHero(hero, paced, held, grid, run.events, (what) => tellKnack(run, what))
   if (holdOnLedges(run, wasGrounded, ride)) tellKnack(run, "landed")
+  if (holdOnCarpet(run, wasGrounded)) tellKnack(run, "landed")
   run.step += 1
   Object.assign(odd, { blow: 1, pace: 1 })
   odd.busySteps = Math.max(0, odd.busySteps - 1)
@@ -411,15 +417,18 @@ export const stepRun = (run: Run, input: Input, aim: Hero["aim"] = 0) => {
   stepCraft(run)
   chargeSpell(run, run.events.slice(before))
   stepLeaves(run)
+  stepRubbed(run)
   stepTraps(run)
   stepPairs(run)
   stepFoes(run)
   trampleFoes(run)
+  stepGale(run)
   stepConjured(run)
   stepShots(run)
   rewardRoom(run)
   foldSpikes(run)
   stepLoot(run)
+  meetFoes(run)
   touchFoes(run)
   touchSpikes(run)
   tellKnack(run, "after")

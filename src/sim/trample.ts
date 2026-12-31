@@ -16,7 +16,8 @@ export const trampleFoes = (run: Run) => {
     for (const other of foes) {
       // A blow throws it, and it can't be hit again until it is itself.
       if (other === foe || other.stunSteps > 0) continue
-      if (!overlaps(harm.box, boxOf(other))) continue
+      const { box, pieces = [box] } = harm
+      if (!pieces.some((piece) => overlaps(piece, boxOf(other)))) continue
       hurtFoe(run, other, harm.damage, other.x < middle ? -1 : 1, {
         push: 1,
       })

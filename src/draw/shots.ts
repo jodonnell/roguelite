@@ -16,6 +16,8 @@ import { candleGlass, candleShot } from "./shots/candle"
 import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import { realmShotGlass, realmShots } from "./shots/realms"
+import { tomeGlass, tomeShot } from "./shots/tome"
+import { roofShotGlass, roofShots } from "./shots/roofs"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
@@ -52,7 +54,7 @@ const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
 }
 
 /** Ink that flies to the right, with a tail behind it. */
-const blot: Glass = [
+export const blot: Glass = [
   {
     points: [
       28, 0, 20, -20, 0, -27, -20, -19, -52, -12, -30, -4, -62, 4, -28, 9, -40,
@@ -647,8 +649,10 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...atticShots,
   ...championShots,
   ...realmShots,
+  ...roofShots,
   ...weedShots,
   candle: candleShot,
+  tome: tomeShot,
   ...gearShots,
   ...againShots,
   bell(glow) {
@@ -1053,13 +1057,21 @@ export const createShotsView = (): ShotsView => {
     pool,
     wing,
     ...atticShotGlass,
+    ...tomeGlass,
     ...championShotGlass,
     ...realmShotGlass,
+    ...roofShotGlass,
     ...weedGlass,
     ...gearShotGlass,
     ...againShotGlass,
   ])
-  preloadHalos([...glowing, ...againShotHalos, ...atticShotGlass, ...weedGlass])
+  preloadHalos([
+    ...glowing,
+    ...againShotHalos,
+    ...atticShotGlass,
+    ...tomeGlass,
+    ...weedGlass,
+  ])
   const view = new Container()
   const views = new Map<Shot, ShotView & { isFriendly: boolean }>()
 

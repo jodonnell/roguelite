@@ -1,7 +1,8 @@
 import type { ShotLook } from "@/src/sim/shots"
 import { tinkle } from "./glass"
-import { letterLands, pennyLands } from "./gear"
+import { letterLands, pennyLands, skittleLands } from "./gear"
 import { goose } from "./foes/eiderdowager"
+import { tomeLands } from "./foes/hushpuppet"
 import {
   breath,
   flap,
@@ -49,6 +50,9 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
   },
   clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
+  tome: tomeLands,
+  slate: (synth) =>
+    bar(synth, { pitch: vary(740, 0.08), length: 0.06, loud: 0.3 }),
   down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),
   drop(synth) {
     noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
@@ -110,6 +114,7 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   /** And who is heavier than he is. */
   plumb: (synth) => thump(synth, 58, 0.5, 0.26, 0.5),
   penny: (synth) => pennyLands(synth),
+  skittle: (synth) => skittleLands(synth),
   pillow(synth) {
     noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.34 })
     tone(synth, { from: 147, to: 82, length: 0.1, loud: 0.26 })

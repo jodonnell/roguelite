@@ -79,6 +79,24 @@ export const foxglove: KnackSounds = {
     glint(synth, vary(659, 0.02), 0.13)
     petals(synth, 0.18, 0.12)
   },
+  // The flowers sing with her, a little after her and over her.
+  chorus(synth) {
+    const from = vary(1108, 0.06)
+    tone(synth, {
+      from,
+      to: from * 1.12,
+      after: vary(0.05, 0.5),
+      attack: 0.012,
+      length: 0.16,
+      loud: 0.1,
+      wobble: { rate: 9, depth: 14 },
+    })
+  },
+  // Hooks that take hold in a coat, and something that is pleased with itself.
+  cling(synth) {
+    noise(synth, { from: 2400, to: 1500, q: 2, length: 0.05, loud: 0.3 })
+    boing(synth, { from: 330, to: 495, length: 0.14, loud: 0.26, rate: 22 })
+  },
   snap(synth) {
     noise(synth, { from: 1300, to: 500, length: 0.05, loud: 0.34 })
     tone(synth, { from: 300, to: 170, length: 0.09, loud: 0.24 })

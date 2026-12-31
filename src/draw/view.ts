@@ -58,6 +58,7 @@ import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
 import { createTricksView } from "./upgrades/tricks"
 import { turns } from "./turns"
+import { createThornsView } from "./thorns/view"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -197,6 +198,7 @@ export const createView = (
     },
     { view: foes.over },
     shots,
+    createThornsView(hands.comfort),
     {
       ...secrets,
       step: (now) => secrets.step(now, seen, roomName.isShown()),

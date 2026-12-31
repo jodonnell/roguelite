@@ -1,6 +1,9 @@
+import { birthday } from "./birthday"
+import { brassBand } from "./brassBand"
 import { clockwork } from "./clockwork"
 import { exaggerates } from "./exaggerates"
 import { featherlight } from "./featherlight"
+import { giantSteps } from "./giantSteps"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
 import { greatAunt } from "./greatAunt"
@@ -15,6 +18,8 @@ import { lateShadow } from "./lateShadow"
 import { magnetic } from "./magnetic"
 import { mightySneeze } from "./mightySneeze"
 import { mothFriend } from "./mothFriend"
+import { neverRinsed } from "./neverRinsed"
+import { neverUnpacked } from "./neverUnpacked"
 import { onStage } from "./onStage"
 import { ownCloud } from "./ownCloud"
 import type { Quirk } from "./quirk"
@@ -47,6 +52,11 @@ export const quirks = {
   springHeels,
   clockwork,
   wellMannered,
+  brassBand,
+  neverRinsed,
+  giantSteps,
+  birthday,
+  neverUnpacked,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks

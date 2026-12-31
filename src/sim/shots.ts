@@ -42,12 +42,15 @@ export type ShotLook =
   | "rubble"
   | "seed"
   | "shard"
+  | "skittle"
+  | "slate"
   | "soup"
   | "surf"
   | "spark"
   | "sprout"
   | "squeal"
   | "star"
+  | "tome"
   | "tread"
   | "wave"
 
@@ -91,6 +94,8 @@ export type Shot = Body & {
   isDown?: boolean
   /** It has met a wall, and is on its way back. */
   isEcho?: boolean
+  /** The floor that it falls to, and no further. */
+  landsAt?: number
 }
 
 type Launch = Readonly<
@@ -110,6 +115,7 @@ type Launch = Readonly<
     /** Whom it doesn't hit, by number. */
     struck?: number[]
     by?: number
+    landsAt?: number
   }
 >
 

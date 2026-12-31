@@ -11,6 +11,7 @@ import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
 import { fellerBy, foeBehind } from "./feller"
 import { isCrit } from "./finds/crits"
+import { findOf } from "./finds/index"
 import { gainOf } from "./finds/themes"
 import { type Foe, setMood } from "./foes/foe"
 import { takesHit } from "./gear/powers"
@@ -91,8 +92,11 @@ export const hurtHero = (
   by: Harm["by"] = "other",
 ): boolean => {
   const { hero, stats } = run
-  if (run.ending || hero.safeSteps > 0) return false
+  if (run.ending) return false
   const harm: Harm = { damage, fromX, by }
+  if (run.finds.has.some((name) => findOf(name).takes?.(run, harm)))
+    return false
+  if (hero.safeSteps > 0) return false
   if (stats.dashIsSafe && hero.move === "dash") {
     tellSlipped(run, harm)
     return false
@@ -121,7 +125,8 @@ export const hurtHero = (
   const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
-  hero.health = Math.max(0, hero.health - lost)
+  const isSpared = typeof by === "object" && "trap" in by && by.isMerciful
+  hero.health = Math.max(isSpared ? Math.min(1, before) : 0, before - lost)
   dropGold(run, stats.goldDropped)
   const isBusy = isSwinging || hero.move === "dash" || hero.move === "plunge"
   if (isBusy && damage <= stats.poise) {
@@ -188,7 +193,8 @@ const fell = (run: Run, foe: Foe, direction: Direction) => {
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { gold, isBoss } = kindOf(foe.kind)
-  room.fallen.push({ x, y })
+  // Soup is no part of who holds a room: see `candles/secondHelping.ts`.
+  if (foe.kind !== "tureen") room.fallen.push({ x, y })
   split(run, foe, direction)
   if (!foe.isCopy) leaveGlimmer(run, foe)
   colorRoom(room)

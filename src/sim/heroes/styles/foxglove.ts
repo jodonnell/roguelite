@@ -34,7 +34,7 @@ const FULL_PUSH_PART = 1.25
 const PUSH = 1.8
 const FULL_PUSH = 2.6
 /** After so many small lights in a row the lantern catches its breath. */
-const IN_A_ROW = 3
+export const IN_A_ROW = 3
 const ROW_STEPS = 34
 const BREATH = 2.5
 const FULL_RECOVERY = 1.8

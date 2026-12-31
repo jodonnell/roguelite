@@ -97,6 +97,18 @@ const TRAPS: Partial<Record<TrapName, readonly Placed[]>> = {
   mirror: [{ glass: 0 }, { glass: 3 }],
   needle: [{ glass: 4 }],
   usher: [{ glass: 0 }],
+  lastword: [{ glass: 0 }],
+  hotoven: [{ glass: 0 }],
+  snore: [
+    { glass: 0 },
+    { glass: 1, x: -128, y: -46 },
+    { glass: 2, x: -116, y: -94 },
+    { glass: 3, x: -104, y: 88 },
+    { glass: 4, x: -26, y: 74 },
+    { glass: 5, x: -206, y: -178 },
+  ],
+  upright: [{ glass: 0 }],
+  blot: [{ glass: 0 }],
   yawn: [
     { glass: 2, x: -80 },
     { glass: 2, x: 80, wide: -1 },

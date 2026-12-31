@@ -1,5 +1,6 @@
 import { snapfolio } from "./snapfolio"
 import type { TrapKind } from "./trap"
+import { blot } from "./blot"
 import { toaster } from "./toaster"
 import { overboil } from "./overboil"
 import { quarterhand } from "./quarterhand"
@@ -14,6 +15,10 @@ import { express } from "./express"
 import { mirror } from "./mirror"
 import { needle } from "./needle"
 import { usher } from "./usher"
+import { hotoven } from "./hotoven"
+import { lastword } from "./lastword"
+import { snore } from "./snore"
+import { upright } from "./upright"
 import { yawn } from "./yawn"
 
 /** Every kind of trap. */
@@ -34,6 +39,11 @@ export const traps = {
   needle,
   usher,
   yawn,
+  lastword,
+  hotoven,
+  snore,
+  upright,
+  blot,
 } satisfies Record<string, TrapKind>
 
 export type TrapName = keyof typeof traps

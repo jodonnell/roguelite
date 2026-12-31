@@ -1,5 +1,7 @@
+import { CELL } from "@/src/sim/grid"
 import { isInSight } from "@/src/sim/sight"
 import type { CandleName } from "@/src/sim/candles"
+import { keysOf } from "@/src/sim/candles/keys"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
 import { GOLD, STONE, WHITE } from "./look"
@@ -8,6 +10,10 @@ import type { Shows, Tools } from "./show"
 const PINK = ["#ff9ccc", "#fff3dc", "#ffcf4a"]
 const MINT = ["#8ff0d0", "#e8fff4", "#3fc0a0"]
 const VIOLET = ["#c9a2ff", "#efe0ff", "#a47cf0"]
+const SOUP = ["#ffb45a", "#fff0dc", "#8fb4f0"]
+const LIGHT = ["#5f9cff", "#fff2c0", WHITE]
+const DARK = ["#4a3a9e", "#fff0c8", "#2c1c64"]
+const TEAL = ["#4fe6dc", "#d6fff4", "#1f9aa8"]
 const TEMPER = ["#ffb03a", "#fff2b8", WHITE]
 
 type CandleEvent = Extract<GameEvent, { type: "candle" }>
@@ -17,6 +23,19 @@ type Show = (event: CandleEvent, tools: Tools, run: Run) => void
 const GREETINGS = ["Mine!", "Finders keepers!", "I say!", "Family, dear!"]
 const FAREWELLS = ["Toodle-oo!", "Much obliged!", "Ta-ta!"]
 const oneOf = (all: readonly string[], step: number) => all[step % all.length]
+
+const showFound = (
+  event: CandleEvent,
+  { ring, glow, burst, say }: Tools,
+  words: string,
+) => {
+  const { x, y } = event
+  ring(event, 200, TEAL, 26)
+  glow(event, 280, TEAL[0])
+  burst(event, { count: 16, colors: TEAL, vy: -7, speed: 9, size: 24 })
+  const over = { x, y: Math.max(150, y - 190) }
+  say(words, over, { color: TEAL[1], size: 0.62 })
+}
 
 const shows: Partial<Record<CandleName, Record<string, Show>>> = {
   cousinsCandle: {
@@ -75,6 +94,60 @@ const shows: Partial<Record<CandleName, Record<string, Show>>> = {
       glow(middle, 260, GOLD[0])
       burst(middle, { count: 16, colors: GOLD, vy: -8, speed: 8, size: 24 })
       say("The rent!", { x, y: y - 170 }, { color: GOLD[0], size: 0.7 })
+    },
+  },
+  secondHelping: {
+    comes({ x, y }, { say, ring }) {
+      ring({ x, y }, 120, SOUP)
+      say("Soup!", { x, y: y + 110 }, { color: SOUP[1], size: 0.72 })
+    },
+    served(event, { ring, glow, burst, say }) {
+      const { x, y } = event
+      ring(event, 210, SOUP, 24)
+      glow(event, 300, SOUP[0])
+      burst(event, { count: 16, colors: SOUP, vy: -7, speed: 8, size: 24 })
+      say("Mmm!", { x, y: Math.max(150, y - 260) }, { color: SOUP[1] })
+    },
+    breaks(event, { burst, ring }) {
+      ring(event, 130, SOUP)
+      burst(event, { count: 12, colors: SOUP, vy: -5, speed: 9, size: 24 })
+    },
+  },
+  shortWick: {
+    flares(event, { ring, glow, burst }) {
+      ring(event, 210, LIGHT, 22)
+      glow(event, 320, LIGHT[1])
+      burst(event, { count: 14, colors: DARK, speed: 13, size: 30 })
+    },
+    snaps(event, { ring, burst, shakeBy }) {
+      ring(event, 120, DARK)
+      burst(event, { count: 9, colors: DARK, speed: 8, size: 26 })
+      shakeBy(12)
+    },
+  },
+  turnkey: {
+    thrown(event, { ring, burst }) {
+      ring(event, 90, TEAL)
+      burst(event, { count: 7, colors: TEAL, vy: -5, speed: 6, size: 18 })
+    },
+    caught(event, { ring }) {
+      ring(event, 80, TEAL)
+    },
+    found(event, tools) {
+      showFound(event, tools, "One more to go!")
+    },
+    unlocks(event, tools) {
+      showFound(event, tools, "The boss’s door is open!")
+    },
+    rattles({ x, y }, { say, dust, shakeBy }, run) {
+      const left = keysOf(run).filter(({ isFound }) => !isFound).length
+      const words = left > 1 ? "Two keys are missing" : "One key is missing"
+      // Clear of the wall that the door is at.
+      const wide = run.rooms[run.at].grid[0].length * CELL
+      const over = { x: x + (x > wide / 2 ? -190 : 190), y: y - 350 }
+      say(words, over, { color: TEAL[1], size: 0.62 })
+      dust({ x, y: y + 3 * CELL }, { count: 6, speed: 5 })
+      shakeBy(6)
     },
   },
   hungryRoom: {

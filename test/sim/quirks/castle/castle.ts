@@ -40,6 +40,7 @@ const CASTLES = 3
 const BEGINS_AT: Partial<Record<QuirkName, number>> = {
   holeInPocket: 3,
   hearsWaltz: 3,
+  lateShadow: 3,
 }
 
 const names = Object.keys(quirks) as QuirkName[]

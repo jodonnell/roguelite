@@ -39,6 +39,7 @@ export const UNCUT: readonly ShotLook[] = [
   "puddle",
   "rubble",
   "squeal",
+  "tome",
   "wave",
 ]
 

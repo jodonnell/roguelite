@@ -15,6 +15,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   biter: "# was bitten by a Biter, and never got to the end of the book.",
   buttress: "A Buttress leaned on #, as buttresses do.",
   candleback: "A Candleback put out #'s light, and kept its own.",
+  circumspect: "A Circumspect drew the line, and it was at #.",
   cousin: "Cousin Grabbeth has #'s gold now, and tells it differently.",
   crumbailiff: "# stood on a Crumbailiff's mat, and hadn't wiped any feet.",
   dandelord: "A Dandelord asked # about its hair. There was a wrong answer.",
@@ -23,20 +24,29 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   eiderdowager: "The Eiderdowager put # to bed, far too early.",
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
+  hatboa: "# jumped, and a Hatboa jumped higher.",
   huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
+  inglecrook: "The Inglecrook took # in. It was very warm of it.",
+  hushpuppet: "A Hushpuppet asked # for silence, and got a lot of it.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",
+  lumbago: "A Lumbago put its back out, and # stubbed a toe for good.",
   moonbob: "A Moonbob swung by. # should have swung away.",
   omnibus: "An Omnibus came down on #, all volumes at once.",
   overdue: "An Overdue came to collect, and # was the fine.",
   pewter: "A Pewter wanted to sit down, and # was in its place.",
   puddlewick: "A Puddlewick dripped on #, who was not waxproof.",
+  rubric: "A Rubric took # for a mistake, and rubbed it out.",
+  skylurk: "A Skylurk lifted #'s spirits, and then it shut.",
+  rodomontade: "A Rodomontade ducked, and # was the tallest one there.",
   slipsmith: "# slipped up. The Slipsmith had seen to that.",
+  sockdolager: "A Sockdolager blew, and # went with the wind.",
   sloshpot: "A Sloshpot was spilled all over #. It won't wash out.",
   stenotaph: "The Stenotaph put a full stop after #.",
   tapewyrm: "A Tapewyrm measured #, who came up a little short.",
   tollcrab: "The Tollcrab asked for its toll. It was #.",
   treble: "Dame Treble hit a high note. She also hit #.",
+  yolkel: "A Yolkel looked up to #, and then came down.",
 }
 
 const BY_CHAMPION: Partial<Record<FoeName, string>> = {
@@ -83,12 +93,18 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   mirror: "# lost an argument with a mirror.",
   needle: "# came back the same way. So did the needle.",
   usher: "# stayed for the end, and it came down.",
+  hotoven: "# was done on one side, and then on the other.",
+  lastword: "# was told to hush, in capitals.",
+  snore: "# was snored off the roof.",
+  upright: "# lay on the wrong half of the bed, under the piano.",
+  blot: "# was blotted out in the middle of a sentence.",
   yawn: "# was bored to death, or rather yawned at.",
 }
 
 const BY_CANDLE: Partial<Record<CandleName, string>> = {
   backtalker: "# struck well. The Backtalker said the same.",
   hungryRoom: "# was a light supper for the Hungry Room.",
+  shortWick: "# ran out of light. The dark had been waiting for that.",
   lastWord: "# had as good as won. The Last Word thought otherwise.",
 }
 

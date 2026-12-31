@@ -1,0 +1,151 @@
+import { describe, expect, it } from "vitest"
+import { foes } from "@/src/sim/foes"
+import type { FoeName } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { boxesOf, createFoe } from "@/src/sim/stepFoes"
+import { play, playUntil, runIn } from "../play"
+
+const { mark } = foes.hatboa
+const ROOM = `
+##############################
+#............................#
+#............................#
+#............................#
+#............................#
+#............................#
+#............................#
+#............................#
+#............................#
+#..@.....${mark}...................#
+##############################
+`
+const FLOOR = 10 * CELL
+
+const boaIn = (run: Run) => {
+  const boa = run.rooms[run.at].foes.find(({ kind }) => kind === "hatboa")
+  if (!boa) throw new Error("No hatboa here")
+  return boa
+}
+const mood = (run: Run) => boaIn(run).mood
+/** Long enough for it to have got used to the hero. */
+const settled = (picture = ROOM) => {
+  const run = runIn(picture)
+  play(run, {}, 60)
+  return run
+}
+/** The hero jumps as high as it can, and the box has heard it. */
+const provoked = (picture = ROOM) => {
+  const run = settled(picture)
+  playUntil(run, () => mood(run) === "windup", { jump: true }, 60)
+  return run
+}
+
+describe("the hatboa", () => {
+  it("does nothing to who keeps its feet on the floor", () => {
+    const run = settled()
+    for (let i = 0; i < 600; i += 1) {
+      play(run, { right: i % 60 < 5, left: i % 60 > 54 }, 1)
+      expect(mood(run)).toBe("idle")
+    }
+  })
+
+  it("springs at who jumps and stays up", () => {
+    const run = provoked()
+    playUntil(
+      run,
+      ({ hero, stats }) => hero.health < stats.health,
+      { jump: true },
+      60,
+    )
+    expect(mood(run)).toBe("strike")
+  })
+
+  it("goes over the head of who is down again", () => {
+    const run = settled()
+    playUntil(run, () => mood(run) === "windup", { jump: true }, 60)
+    playUntil(run, ({ hero }) => hero.isGrounded)
+    playUntil(run, () => mood(run) === "rest")
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("goes over the head of who stands right beside it", () => {
+    const run = settled()
+    run.hero.x = boaIn(run).x - CELL
+    playUntil(run, () => mood(run) === "windup", { jump: true }, 60)
+    run.hero.safeSteps = 0
+    playUntil(run, ({ hero }) => hero.isGrounded)
+    playUntil(run, () => mood(run) === "rest")
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("is safe in its box until it opens", () => {
+    const run = settled()
+    hurtFoe(run, boaIn(run), 5, 1)
+    expect(boaIn(run).health).toBe(foes.hatboa.health)
+    expect(run.events.map(({ type }) => type)).toContain("clang")
+  })
+
+  it("lies about after that, and all of it can be hit", () => {
+    const run = provoked()
+    playUntil(run, () => mood(run) === "rest")
+    play(run, {}, 10)
+    const { health } = boaIn(run)
+    expect(boxesOf(boaIn(run)).length).toBeGreaterThan(1)
+    hurtFoe(run, boaIn(run), 5, 1)
+    expect(boaIn(run).health).toBeLessThan(health - 5)
+  })
+
+  it("stays down for more than one blow, but not for good", () => {
+    const run = provoked()
+    playUntil(run, () => mood(run) === "rest")
+    play(run, {}, 10)
+    hurtFoe(run, boaIn(run), 1, 1)
+    play(run, {}, 30)
+    expect(mood(run)).toBe("rest")
+    playUntil(run, () => {
+      if (mood(run) === "rest") hurtFoe(run, boaIn(run), 0.01, 1)
+      return mood(run) === "idle" && boaIn(run).solo === ""
+    })
+  })
+
+  it("is broken off by a blow while its lid is up", () => {
+    const run = provoked()
+    hurtFoe(run, boaIn(run), 5, 1)
+    expect(boaIn(run).health).toBeLessThan(foes.hatboa.health)
+    play(run, {}, 30)
+    expect(mood(run)).toBe("idle")
+  })
+
+  it("doesn't look who else is in the air", () => {
+    const run = settled()
+    const flier: FoeName = "dingle"
+    const bell = createFoe(flier, 7, 6 * CELL, FLOOR - 3 * CELL)
+    run.rooms[run.at].foes.push(bell)
+    const hold = () => {
+      Object.assign(bell, { x: 6.5 * CELL, y: FLOOR - 2 * CELL, vx: 0, vy: 0 })
+      bell.stunSteps = 0
+      bell.heldSteps = 2
+      return bell.health < foes[flier].health
+    }
+    playUntil(run, () => mood(run) === "windup", { jump: true }, 60)
+    playUntil(run, hold, { jump: true }, 120)
+  })
+
+  it("comes no nearer than a jump, and falls off no ledge", () => {
+    const run = runIn(`
+####################
+#..................#
+#..................#
+#..................#
+#..@...............#
+#######....${mark}.......#
+######....-----....#
+#..................#
+####################
+`)
+    play(run, {}, 600)
+    expect(boaIn(run).y).toBe(6 * CELL)
+  })
+})

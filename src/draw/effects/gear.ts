@@ -84,6 +84,21 @@ export const gear = {
         glow({ x, y: y - 90 }, 220, colors[0], 26)
         ring({ x, y: y - 90 }, 90, colors)
         break
+      case "clack":
+        burst(event, { count: 7, colors, vy: -3, speed: 10, size: 24 })
+        glint(event, 1.3, colors[1])
+        break
+      case "strike":
+        ring(event, 150, colors, 20)
+        burst(event, { count: 18, colors, vy: -6, speed: 14, size: 30 })
+        say("strike!", over, { color: colors[1], busy })
+        shakeBy(12)
+        break
+      case "ball":
+        ring(event, reach * 1.3, colors, 14)
+        burst(event, { count: 9, colors, speed: 11, size: 26 })
+        shakeBy(9)
+        break
       case "warm":
         glint(event, 0.9, colors[1])
         break
