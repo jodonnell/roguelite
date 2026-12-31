@@ -144,7 +144,7 @@ export const strike = (run: Run) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
   }
-  if (!hitIn(run, box, damageTo, { wayTo, pushTo })) return
+  if (!hitIn(run, box, damageTo, { kind: "swing", wayTo, pushTo })) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

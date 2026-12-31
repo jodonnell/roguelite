@@ -65,7 +65,10 @@ export type Stats = {
   /** It is thrown as far as it reaches, and comes back. */
   isThrown: boolean
   speed: number
-  /** Fireflies sent out by one spell, and the steps until the next. */
+  /**
+   * Fireflies sent out by one spell, what each sting takes, and for how many steps
+   * they rest when they are back. The witch's are her knack, and go by a swing.
+   */
   fireflies: number
   fireflyDamage: number
   fireflyRest: number

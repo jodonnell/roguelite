@@ -21,6 +21,7 @@ const DONE_BY: Partial<Record<GameEvent["type"], Deed>> = {
   bounce: "plunge",
   dash: "dash",
   cast: "spell",
+  knack: "spell",
 }
 const FIRST: readonly [Deed, string][] = [
   ["move", "Move"],
