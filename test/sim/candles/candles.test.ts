@@ -5,10 +5,11 @@ import {
   candles,
   richesOf,
 } from "@/src/sim/candles"
-import { hurtHero } from "@/src/sim/hurt"
+import { hurtFoe, hurtHero, stingFoe } from "@/src/sim/hurt"
 import { rooms } from "@/src/sim/rooms"
 import { statsOf } from "@/test/sim/grown"
 import { startRun } from "@/src/sim/run"
+import { createFoe } from "@/src/sim/stepFoes"
 
 const heir = { name: "Wren", hero: "miller", quirk: "storyteller" } as const
 const start = (lit: readonly CandleName[]) =>
@@ -35,9 +36,25 @@ describe("the candles", () => {
       hurtHero(run, 20, run.hero.x + 1)
       return run.stats.health - run.hero.health
     }
-    expect(lostWith(0)).toBe(20)
+    expect(lostWith(0)).toBe(Math.ceil(20 * start([]).stats.tender))
     expect(lostWith(5)).toBeGreaterThan(lostWith(1))
     expect(lostWith(10)).toBeGreaterThan(lostWith(5))
+  })
+
+  it.each([
+    ["blow", hurtFoe],
+    ["sting", stingFoe],
+  ] as const)("let foes stand more of each %s", (_, hurt) => {
+    const lostWith = (count: number) => {
+      const run = start(candleNames.slice(0, count))
+      const foe = createFoe("eiderdowager", 99, 0, 0)
+      foe.safeSteps = 0
+      const { health } = foe
+      hurt(run, foe, 20, 1)
+      return health - foe.health
+    }
+    expect(lostWith(5)).toBeLessThan(lostWith(0))
+    expect(lostWith(10)).toBeLessThan(lostWith(5))
   })
 
   it("make a castle richer, the more of them burn", () => {

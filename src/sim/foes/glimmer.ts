@@ -15,7 +15,8 @@ export const glimmer: FoeKind = {
   mark: "J",
   width: 58,
   height: 58,
-  health: 1,
+  // Any blow puts it out, however many candles burn.
+  health: 0.1,
   weight: 6,
   touch: 0,
   flies: true,

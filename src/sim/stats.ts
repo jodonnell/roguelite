@@ -10,6 +10,8 @@ export type Stats = {
   /** What is left of its blows, and of a hit on it: 1 is all. See `strength.ts`. */
   might: number
   harm: number
+  /** The part of each hit that this hero takes, whatever its family has bought. */
+  tender: number
   /** How often a blow hits twice as hard: 1 is always. */
   luck: number
   /** How much of a cake does it good. */
@@ -236,6 +238,7 @@ export const PLAIN_STATS = {
   weight: 1,
   might: 1,
   harm: 1,
+  tender: 1,
   luck: 0,
   cakeShare: 1,
   edge: 1,

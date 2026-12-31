@@ -6,6 +6,7 @@ import { launch, type Shot } from "@/src/sim/shots"
 import {
   counterOf,
   fallOut,
+  furyOf,
   gather,
   goTo,
   HEALTH,
@@ -313,6 +314,7 @@ export const treble: FoeKind = {
   isBoss: true,
   flies: true,
   pace: paceOf,
+  fury: furyOf,
   isHarmless,
   yields,
   counter: counterOf(isAnswer),

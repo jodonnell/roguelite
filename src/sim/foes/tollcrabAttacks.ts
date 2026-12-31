@@ -107,7 +107,7 @@ const sendWaves = (
     launch(run, {
       look: "wave",
       size: WAVE_SIZE,
-      damage: 22,
+      damage: 17,
       gravity: 0,
       x: foe.x + (way * foe.width) / 2,
       y: foe.y,
@@ -156,7 +156,7 @@ const throwClapper = (foe: Foe, run: Run) => {
   launch(run, {
     look: "clapper",
     size: CLAPPER_SIZE,
-    damage: 22,
+    damage: 17,
     gravity: 0,
     x,
     y: foe.y - 22,
@@ -286,7 +286,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
         launch(run, {
           look: "chip",
           size: 36,
-          damage: 18,
+          damage: 15,
           gravity: CHIP_GRAVITY,
           x: foe.x,
           y,

@@ -58,14 +58,15 @@ describe("the miller's sourdough spine", () => {
     const { run, lost } = hitWhile(1, { attack: true })
     expect(run.hero.move).toBe("swing")
     expect(run.hero.vy).toBe(0)
-    expect(lost).toBeLessThan(40)
+    expect(lost).toBeLessThan(40 * run.stats.tender)
     expect(hitWhile(2, { attack: true }).lost).toBeLessThan(lost)
   })
 
   it("does nothing while the stone is still", () => {
     const { run, lost } = hitWhile(1, {})
+    const { tender } = run.stats
     expect(run.hero.move).toBe("hurt")
-    expect(lost).toBe(40)
+    expect(lost).toBe(Math.ceil(40 * tender))
   })
 })
 

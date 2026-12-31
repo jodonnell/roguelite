@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
+import { hurtHero } from "@/src/sim/hurt"
 import { rooms as templates } from "@/src/sim/rooms"
 import { createFoe } from "@/src/sim/stepFoes"
 import { landsApart, turnsIn } from "@/src/sim/turns"
@@ -94,6 +95,18 @@ describe("bold foes", () => {
     expect(bold.strikes.length).toBeGreaterThan(1.25 * kind.strikes.length)
     expect(bold.most).toBeGreaterThan(kind.most)
     expect(turnsIn(6, 1)).toBeGreaterThan(turnsIn(6))
+  })
+
+  it("hurt more where they are bolder", () => {
+    const costAt = (boldness: number) => {
+      const run = newRun()
+      run.rooms[run.at].boldness = boldness
+      const { health } = run.hero
+      hurtHero(run, 20, 0)
+      return health - run.hero.health
+    }
+    expect(costAt(0.5)).toBeGreaterThan(costAt(0))
+    expect(costAt(1)).toBeGreaterThan(costAt(0.5))
   })
 
   it("warn for as long as any others", () => {

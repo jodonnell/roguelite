@@ -42,6 +42,7 @@ const stepsUntil = (run: Run, until: (run: Run) => boolean) => {
 describe("help", () => {
   it("is none at first, and then a hit takes all that it takes", () => {
     const run = newRun()
+    run.stats.tender = 1
     expect(run.help).toEqual(NO_HELP)
     const { health } = run.hero
     hurtHero(run, 21, 0)
@@ -50,6 +51,7 @@ describe("help", () => {
 
   it("lets a hit take less, but never nothing", () => {
     const run = newRun()
+    run.stats.tender = 1
     run.help = { ...NO_HELP, harm: 0.5 }
     const { health } = run.hero
     hurtHero(run, 21, 0)
