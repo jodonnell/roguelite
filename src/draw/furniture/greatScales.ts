@@ -291,8 +291,36 @@ const drawChains = (g: Graphics, end: { x: number; y: number }, y: number) => {
       g.moveTo(end.x + ax * at, end.y + ay * at)
       g.lineTo(end.x + ax * (at + LINK - 9), end.y + ay * (at + LINK - 9))
     }
-    g.stroke({ color: "#c9922e", width: 3.4, cap: "round" })
+    g.stroke({ color: INK, width: 11, cap: "round" })
+    for (let at = 6; at < long - 8; at += LINK) {
+      g.moveTo(end.x + ax * at, end.y + ay * at)
+      g.lineTo(end.x + ax * (at + LINK - 9), end.y + ay * (at + LINK - 9))
+    }
+    g.stroke({ color: "#c9922e", width: 7, cap: "round" })
+    // The hole in each link, by which it holds on to the next.
+    for (let at = 8; at < long - 10; at += LINK) {
+      g.moveTo(end.x + ax * at, end.y + ay * at)
+      g.lineTo(end.x + ax * (at + LINK - 13), end.y + ay * (at + LINK - 13))
+    }
+    g.stroke({ color: INK, width: 2.4, cap: "round" })
   }
+}
+
+const THREAT_HEIGHT = 230
+const THREAT_BANDS = 23
+/** The air over a pan that he will come down in: the redder, the nearer to it. */
+const drawThreat = () => {
+  const g = new Graphics()
+  const high = THREAT_HEIGHT / THREAT_BANDS
+  for (let i = 0; i < THREAT_BANDS; i += 1) {
+    const half = PAN_HALF - 6 - i * 3
+    const alpha = 0.34 * (1 - i / THREAT_BANDS) ** 1.6
+    g.rect(-half, -(i + 1) * high, half * 2, high).fill({
+      color: DANGER,
+      alpha,
+    })
+  }
+  return g
 }
 
 /** The end of the line on which the moon hangs, with nobody on it. */
@@ -347,12 +375,15 @@ export const greatScales: FurnitureLook = {
     const chains = SIDES.map(() => new Graphics())
     const shines = SIDES.map(() => {
       const light = createPart(shine).view
-      light.blendMode = "add"
       light.alpha = 0
       return light
     })
+    const threats = SIDES.map(drawThreat)
     const dishes = SIDES.map(
-      (_, i) => new Container({ children: [createPart(pan).view, shines[i]] }),
+      (_, i) =>
+        new Container({
+          children: [threats[i], createPart(pan).view, shines[i]],
+        }),
     )
     const arm = new Container({ children: [createPart(beam).view] })
     const needle = createPart(pointer).view
@@ -453,7 +484,11 @@ export const greatScales: FurnitureLook = {
           const isRed = threatened === side
           const beat = 0.75 + Math.sin(time * 0.5) * 0.25
           shines[i].tint = isRed ? DANGER : GOLD
+          // Red has to cover the gold of the pan, or it would be a warmer gold.
+          shines[i].blendMode = isRed ? "normal" : "add"
           shines[i].alpha = isRed ? beat : glow[i] ** 2
+          threats[i].visible = isRed
+          threats[i].alpha = beat
         })
         const him = himIn(run)
         const isWaking = him?.attack === "wake" || him?.attack === ""
