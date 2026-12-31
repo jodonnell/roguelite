@@ -47,7 +47,7 @@ const FIREFLY = {
 const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
-const MAP_SCALE = 0.72
+const MAP_SCALE = 0.95
 const MAP_SWELLS_SECONDS = 1.6
 const LORD_BOX = {
   left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,

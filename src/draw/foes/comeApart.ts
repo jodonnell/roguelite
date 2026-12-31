@@ -128,7 +128,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   biter: {
     most: "sails",
-    but: { clatters: ["spine", "upper", "lower"] },
+    but: { clatters: ["spine", "upper", "lower"], sinks: ["drips"] },
   },
   buttress: { most: "topples", but: { clatters: ["horn"] }, apart: 2 },
   candleback: {
@@ -148,13 +148,13 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   dandelord: {
     most: "bursts",
     but: {
-      sails: ["nearLeaf", "farLeaf", "ruff"],
+      sails: ["nearLeaf", "farLeaf", "nearRoot", "farRoot", "ruff", "bow"],
       springs: ["skull"],
     },
   },
   dingle: {
     most: "springs",
-    but: { sails: ["cap"], clatters: ["bell"] },
+    but: { sails: ["cap", "leftTail", "rightTail"], clatters: ["bell"] },
   },
   eavesdropper: {
     most: "springs",
@@ -177,7 +177,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   glimmer: { most: "rises" },
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
-  leaflet: { most: "sails" },
+  leaflet: {
+    most: "sails",
+    but: { rises: ["leftFlame", "middleFlame", "rightFlame"] },
+  },
   lonesole: {
     most: "springs",
     but: { sails: ["bow", "tongue"], topples: ["boot"] },
@@ -189,7 +192,7 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   omnibus: {
     most: "topples",
-    but: { sails: ["bookmark", "teeth", "lowTeeth"] },
+    but: { sails: ["bookmark", "teeth", "lowTeeth", "topTeeth", "tongue"] },
     apart: 3,
   },
   overdue: {
@@ -207,11 +210,11 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   },
   slipsmith: {
     most: "clatters",
-    but: { sinks: ["drop"], sails: ["apron"] },
+    but: { sinks: ["drop"], sails: ["apron", "rag"] },
   },
   sloshpot: {
     most: "sinks",
-    but: { clatters: ["glass", "pot", "rim"], sails: ["quill"] },
+    but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
   },
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },

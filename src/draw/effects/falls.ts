@@ -7,6 +7,7 @@ import { mustBeSeen } from "../sparks/place"
 import { openDoors } from "../sparks/doors"
 import { burstBoss, showBossEnd } from "../moments/bossEnd"
 import { sendComet } from "../moments/comet"
+import { partings } from "./partings"
 import { GOLD, WHITE, chance, wayTo } from "./look"
 import type { Finale, Shows, Tools } from "./show"
 
@@ -82,6 +83,7 @@ export const falls = {
       life: 38,
       headStart: 2,
     })
+    partings[kind]?.(at, tools)
     shakeBy(15)
     if (!isLast) {
       ring(at, 130 * large, colors)

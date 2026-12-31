@@ -99,7 +99,7 @@ export const leaflet = dress("leaflet", {
     },
     rest: { pose: { hat: { y: 12, turn: 0.3 } } },
   },
-  fits: 0.74,
+  fits: 0.79,
   glow: { color: "#7a5ad8", floor: "#ffe0a0" },
   splinters: ["#fff2d0", LILAC, GOLD, VIOLET],
 })
