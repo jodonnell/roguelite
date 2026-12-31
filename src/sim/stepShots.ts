@@ -35,6 +35,13 @@ const isInWall = (run: Run, { x, y, height }: Shot) => {
   return cellAt(grid, Math.floor(x / CELL), row) === "solid"
 }
 
+/** Whether it has left by a door, and won't fall back in as from the ceiling. */
+const isGone = (run: Run, shot: Shot) => {
+  const { grid } = run.rooms[run.at]
+  const { left, right, top } = boxOf(shot)
+  return right < 0 || left > grid[0].length * CELL || top > grid.length * CELL
+}
+
 /** Turns a shot a little towards the nearest foe that isn't behind it. */
 const seekFoe = (run: Run, shot: Shot) => {
   const wayTo = (foe: Foe) => {
@@ -76,7 +83,9 @@ export const stepShots = (run: Run) => {
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
     if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
-    else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
+    else if (!shot.isFriendly && isGone(run, shot)) {
+      run.shots = run.shots.filter((other) => other !== shot)
+    } else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }
 }

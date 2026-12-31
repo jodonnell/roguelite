@@ -7,21 +7,23 @@ import { createButtons } from "./src/session/buttons"
 import { createComfort } from "./src/session/comfort"
 import { createGame } from "./src/session/game"
 import { createLoop } from "./src/session/loop"
+import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
 
 const startGame = async () => {
   const stage = await createStage()
   const volumeView = createVolumeView()
+  const storage = openStorage()
   const query = new URLSearchParams(location.search)
   const game = createGame({
-    storage: localStorage,
+    storage,
     seed: Number(query.get("seed") ?? Date.now()),
   })
   const buttonReader = createButtons()
-  const volume = createVolume(localStorage)
+  const volume = createVolume(storage)
   const isCalm = matchMedia("(prefers-reduced-motion: reduce)").matches
-  const comfort = createComfort(localStorage, isCalm)
+  const comfort = createComfort(storage, isCalm)
   const view = createView(stage, {
     device: buttonReader.device,
     press: buttonReader.press,
@@ -48,6 +50,10 @@ const startGame = async () => {
     volumeView.draw(volume, game.screen)
   })
   loop.start()
+  // Another window is used, or a gamepad was pulled out.
+  for (const type of ["blur", "gamepaddisconnected"]) {
+    window.addEventListener(type, game.goAway)
+  }
 
   // With ?debug the game can be looked into and changed from the console.
   if (query.has("debug")) Object.assign(window, { game, comfort })

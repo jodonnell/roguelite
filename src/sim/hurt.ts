@@ -91,7 +91,8 @@ export const hurtFoe = (
   damage: number,
   direction: Direction,
 ) => {
-  if (foe.safeSteps > 0) return
+  // Nor does a fallen hero win by what it still has in the air.
+  if (foe.safeSteps > 0 || run.ending === "fallen") return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
