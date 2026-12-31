@@ -34,8 +34,11 @@ const LONGEST_THROW = 5 * 60
 const SWING_MORE = 15
 /** So long a pancake hangs in one place at most, though it should fly. */
 const LONGEST_HANG = 30
-/** All the china that two bedsheets smash in a row is over 70 by itself. */
-const MOST_SHOTS = 120
+/**
+ * All the china that two bedsheets smash in a row is over 70 by itself, and a
+ * full hall in which wax and paper burn has 120 for a moment. They must not pile up.
+ */
+const MOST_SHOTS = 160
 /** As many things of spells or finds at once are far more than any of them makes. */
 const MOST_THINGS = 60
 /** For how long loot may stick in a wall. */
