@@ -1,4 +1,4 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
@@ -110,6 +110,9 @@ const FLAMES = [
 /** It goes out over so many steps, so that it is seen when that will be. */
 const DYING_STEPS = 50
 
+/** So many steps the rings of a knell take to get as far as they hurt. */
+const KNELL_STEPS = 8
+
 const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
   ...championShots,
   blot() {
@@ -120,6 +123,33 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
         turnAhead(view, shot)
         const wobble = Math.sin(age * 0.6) * 0.1
         view.scale.set(SCALE * (1 + wobble), SCALE * (1 - wobble))
+      },
+    }
+  },
+  // A great chip will do until the bell has a picture of its own.
+  bell() {
+    const view = withHalo(chip, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = age * 0.2 * Math.sign(shot.vx || 1)
+        view.scale.set(SCALE * 2.6)
+      },
+    }
+  },
+  /** Rings of sound that go out from a bell. */
+  knell() {
+    const view = new Graphics()
+    return {
+      view,
+      draw(shot, age) {
+        view.clear()
+        for (const late of [0, 5, 10]) {
+          const part = Math.max(0, Math.min(1, (age - late) / KNELL_STEPS))
+          view
+            .circle(0, 0, (shot.height / 2) * part)
+            .stroke({ color: "#ffe08a", width: 9, alpha: 0.8 * part })
+        }
       },
     }
   },

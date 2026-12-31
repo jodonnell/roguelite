@@ -21,6 +21,18 @@ describe("what is handed down", () => {
     expect(legacy.gold).toBe(80)
   })
 
+  it("is a family that remembers each heir, in the order they went", () => {
+    const legacy = createLegacy(1)
+    const first = ended("fallen", 30)
+    const second = ended("won", 50)
+    endRun(legacy, first)
+    endRun(legacy, second)
+    expect(legacy.family).toEqual([
+      { ...first.heir, gold: 30, rooms: 1, hasWon: false },
+      { ...second.heir, gold: 50, rooms: 1, hasWon: true },
+    ])
+  })
+
   it("has no color at first, nor from an heir that only fell", () => {
     const legacy = createLegacy(1)
     endRun(legacy, ended("fallen"))

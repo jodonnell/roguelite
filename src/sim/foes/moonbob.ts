@@ -47,6 +47,8 @@ export const moonbob: FoeKind = {
   touch: 18,
   flies: true,
   gold: 14,
+  // Something to mind while the moon swings.
+  goesWith: ["sloshpot", "dingle"],
   guards: ({ mood }) => mood !== "rest",
   isHarmless: ({ mood }) => mood !== "strike",
   act(foe, run) {

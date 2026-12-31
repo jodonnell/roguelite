@@ -4,12 +4,14 @@ import type { Run } from "./state"
 /** What a shot is drawn as. */
 export type ShotLook =
   | "ball"
+  | "bell"
   | "blot"
   | "chip"
   | "drop"
   | "ember"
   | "firefly"
   | "gust"
+  | "knell"
   | "note"
   | "puddle"
   | "star"
@@ -28,6 +30,10 @@ export type Shot = Body & {
   lasts?: number
   /** So often it still bounces off the floor. */
   bounces?: number
+  /** What its speed aside changes by in each step. */
+  drift?: number
+  /** It goes on after it has hit. */
+  goesOn?: boolean
 }
 
 type Launch = Readonly<
@@ -36,6 +42,8 @@ type Launch = Readonly<
     isFriendly?: boolean
     lasts?: number
     bounces?: number
+    drift?: number
+    goesOn?: boolean
   }
 >
 

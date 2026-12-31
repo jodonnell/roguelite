@@ -26,6 +26,7 @@ export const createRoom = (
     startColor,
     lostFoes: foes.length,
     fallen: [],
+    riches: 1,
     foes,
     props: plan.marks.flatMap(({ mark, x, y }, id) => {
       const kind = propByMark(mark)

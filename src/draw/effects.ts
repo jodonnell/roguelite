@@ -44,6 +44,7 @@ const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
 const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
 const SHOT_COLORS = {
   ball: INK_COLORS,
+  bell: ["#d9923a", "#ffcf4a"],
   blot: INK_COLORS,
   chip: ["#ffcf4a", "#e39a35"],
   drop: ["#ff9ab0", "#f0708f", "#ffc85a"],
@@ -51,6 +52,7 @@ const SHOT_COLORS = {
   firefly: ["#d9ff7a", "#f4ffd0"],
   gust: ["#fff8e4", "#d8f0ff", "#ffe2a0"],
   note: GOLD,
+  knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   wave: GOLD,
@@ -339,6 +341,16 @@ export const createEffects = (): Effects => {
           size: 12,
         })
         shakeBy(26)
+        break
+      case "crack":
+        ring(event, 240, GOLD)
+        burst(event, {
+          count: 24,
+          colors: SHOT_COLORS.bell,
+          speed: 15,
+          size: 14,
+        })
+        shakeBy(MOST_SHAKE)
         break
       case "room":
         shards.clear()
