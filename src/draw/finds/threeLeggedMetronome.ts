@@ -1,6 +1,7 @@
+import { eyes } from "@/src/draw/foes/pieces"
 import { strips } from "@/src/draw/glass/cuts"
-import { ellipse, limb } from "@/src/draw/glass/shapes"
-import { DARK, type FindLook, pane } from "./look"
+import { limb } from "@/src/draw/glass/shapes"
+import { type FindLook, pane } from "./look"
 
 /** The fourth leg was never found. */
 export const threeLeggedMetronome: FindLook = {
@@ -25,9 +26,15 @@ export const threeLeggedMetronome: FindLook = {
       isSharp: true,
       light: 1.4,
     }),
-    pane(ellipse(-16, 36, 7, 8), "#fff8e0", { light: 1.4, outer: 5 }),
-    pane(ellipse(16, 36, 7, 8), "#fff8e0", { light: 1.4, outer: 5 }),
-    pane(ellipse(-14, 37, 3, 4), DARK, { light: 0.4, outer: 1 }),
-    pane(ellipse(18, 37, 3, 4), DARK, { light: 0.4, outer: 1 }),
+    ...eyes(
+      {
+        at: [
+          [-16, 36],
+          [16, 36],
+        ],
+        size: 8,
+      },
+      "calm",
+    ),
   ],
 }

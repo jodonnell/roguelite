@@ -19,7 +19,14 @@ const PLACES = [
   { x: 742, y: 942 },
   { x: 1352, y: 934 },
   { x: 584, y: 930 },
-  { x: 1500, y: 922 },
+  { x: 1494, y: 922 },
+  { x: 424, y: 922 },
+  { x: 1632, y: 914 },
+  // These stand behind the others, where the meadow is farther away.
+  { x: 508, y: 806, size: 0.8 },
+  { x: 1426, y: 806, size: 0.8 },
+  { x: 340, y: 806, size: 0.8 },
+  { x: 1574, y: 806, size: 0.8 },
 ]
 
 /** How long the sun takes to rise over all of the window, in seconds. */
@@ -52,11 +59,12 @@ export const createTitlePage = (hands: Hands): Page => {
   const names = Object.keys(heroes) as HeroName[]
   names.slice(0, PLACES.length).forEach((name, i) => {
     const hero = drawHero(name)
-    const { x, y } = PLACES[i]
+    const { x, y, size = 1 } = PLACES[i]
     hero.position.set(x, y)
     // All look to the castle.
-    hero.scale.set(x < MIDDLE ? 1 : -1, 1)
-    family.addChild(hero)
+    hero.scale.set(x < MIDDLE ? size : -size, size)
+    if (size < 1) family.addChildAt(hero, 0)
+    else family.addChild(hero)
   })
   const name = words("Game Name", MIDDLE, 178, {
     size: 160,

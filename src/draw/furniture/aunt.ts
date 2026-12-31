@@ -15,7 +15,7 @@ const EYES = [
 const MOUTH = { x: -0.3 * CELL, y: -7 * CELL }
 
 const white = cutGlass((cut) =>
-  cut(ellipse(0, 0, 51, 32, 26), { colors: ["#f2f6f8"], light: 0.95, lead: 5 }),
+  cut(ellipse(0, 0, 51, 32, 26), { colors: ["#f2d48a"], light: 1.05, lead: 5 }),
 )
 const pupil = cutGlass((cut) => {
   cut(ellipse(0, 0, 21, 25, 20), {

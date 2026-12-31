@@ -1,6 +1,9 @@
 import { line, ring, spot, type Stroke, wash } from "./brush"
 import type { Glass, Shape } from "./paintPart"
 
+/** The light of eyes whose pupils move, or are too small for more than this. */
+export const EYE_LIGHT = "#ffc84a"
+
 /** What an eye says. */
 export type Look =
   "calm" | "sly" | "tired" | "angry" | "wide" | "dazed" | "shut"

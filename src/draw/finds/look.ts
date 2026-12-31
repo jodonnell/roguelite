@@ -25,8 +25,8 @@ export const pane = (
   points,
   colors: typeof colors === "string" ? [colors] : colors,
   light: 1.1,
-  outer: 8,
-  inner: 4.5,
+  outer: 7,
+  inner: 3.5,
   ...more,
 })
 
