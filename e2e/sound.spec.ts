@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test"
+import { bringOldFamily } from "./oldFamily"
 
 /** The loudest that came out of the game since it was last asked. */
 declare const loudest: () => Promise<number>
@@ -63,6 +64,7 @@ const startLate = () => {
 }
 const hear = (page: Page) => page.evaluate(() => loudest())
 const open = async (page: Page) => {
+  await bringOldFamily(page, 5)
   await page.goto("/")
   await expect(page.locator("html[data-started]")).toBeAttached()
 }

@@ -13,7 +13,6 @@ import {
   isFree,
   isHarmless,
   isTugged,
-  muffles,
   otherOf,
   paceOf,
   playDuet,
@@ -22,6 +21,7 @@ import {
   sound,
   thud,
   type Turn,
+  yields,
 } from "./duet"
 import type { Run } from "@/src/sim/state"
 import { type Foe, type FoeKind, setMood, turnToHero } from "./foe"
@@ -314,7 +314,7 @@ export const treble: FoeKind = {
   flies: true,
   pace: paceOf,
   isHarmless,
-  muffles,
+  yields,
   counter: counterOf(isAnswer),
   isTugged,
   act(foe, run) {

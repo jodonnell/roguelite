@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest"
+import { foes } from "@/src/sim/foes"
+import { CELL } from "@/src/sim/grid"
+import { hurtFoe } from "@/src/sim/hurt"
+import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
+import { play, playUntil, runIn } from "../play"
+
+const gossipOf = (run: Run) => {
+  const gossip = run.rooms[run.at].foes.find(
+    ({ kind }) => kind === "eavesdropper",
+  )
+  if (!gossip) throw new Error("Nobody listens here")
+  return gossip
+}
+const hootOf = ({ shots }: Run) => shots.find(({ look }) => look === "hoot")
+
+const ROOM = `
+####################
+#..................#
+#..................#
+#.........${foes.eavesdropper.mark}........#
+#..................#
+#..................#
+#..................#
+#..................#
+#.....@............#
+####################
+`
+const FLOOR = 9 * CELL
+
+const shouting = () => {
+  const run = runIn(ROOM)
+  playUntil(run, () => hootOf(run) !== undefined)
+  return run
+}
+
+describe("the eavesdropper", () => {
+  it("lets itself down its rope until a blow can reach it", () => {
+    const run = runIn(ROOM)
+    const { x } = gossipOf(run)
+    playUntil(run, () => gossipOf(run).mood === "windup")
+    const { hero } = run
+    expect(gossipOf(run).x).toBe(x)
+    expect(gossipOf(run).y).toBeGreaterThan(hero.y - hero.height - CELL)
+    expect(gossipOf(run).y).toBeLessThan(hero.y)
+  })
+
+  it("comes down for a hero that is far below", () => {
+    const rows = ROOM.trim().split("\n")
+    const more = Array.from({ length: 8 }, () => rows[1])
+    const run = runIn(
+      [...rows.slice(0, 5), ...more, ...rows.slice(5)].join("\n"),
+    )
+    playUntil(run, () => gossipOf(run).mood === "windup")
+    expect(gossipOf(run).y).toBeGreaterThan(run.hero.y - run.hero.height - CELL)
+  })
+
+  it("shouts at the hero, and nothing comes back if that hits", () => {
+    const run = shouting()
+    playUntil(run, ({ hero, stats }) => hero.health < stats.health, {}, 90)
+    play(run, {}, 2)
+    expect(hootOf(run)).toBeUndefined()
+    expect(gossipOf(run).attack).not.toBe("startled")
+  })
+
+  it("is startled by its own echo when it has missed, and falls down", () => {
+    const run = shouting()
+    run.hero.x = 17 * CELL
+    run.hero.y = 3 * CELL
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => hootOf(run)?.isEcho === true, {}, 120)
+    playUntil(run, () => gossipOf(run).attack === "startled", {}, 200)
+    expect(hootOf(run)).toBeUndefined()
+    play(run, {}, 60)
+    expect(gossipOf(run).y).toBeCloseTo(FLOOR)
+    const { health } = gossipOf(run)
+    hurtFoe(run, gossipOf(run), 1, 1)
+    expect(health - gossipOf(run).health).toBeGreaterThan(1)
+    // It climbs up again once it has got over that, past whoever stands there.
+    Object.assign(run.hero, { x: gossipOf(run).x, y: FLOOR, safeSteps: 0 })
+    playUntil(run, () => gossipOf(run).mood === "windup")
+    expect(gossipOf(run).y).toBeLessThan(FLOOR - CELL)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
+  it("hurts whoever is in the way of the echo, foes too", () => {
+    const run = shouting()
+    run.hero.safeSteps = 1e6
+    playUntil(run, () => hootOf(run)?.isEcho === true, {}, 120)
+    const hoot = hootOf(run)
+    if (!hoot) throw new Error("No echo")
+    const between = (hoot.x + gossipOf(run).x) / 2
+    const beetle = createFoe("candleback", 7, between, FLOOR)
+    beetle.stunSteps = 1000
+    run.rooms[run.at].foes.push(beetle)
+    playUntil(run, () => beetle.health < foes.candleback.health, {}, 60)
+    playUntil(run, () => gossipOf(run).attack === "startled", {}, 200)
+  })
+
+  it("lets no echo fly on for nobody", () => {
+    const run = shouting()
+    run.hero.safeSteps = 1e6
+    hurtFoe(run, gossipOf(run), 1000, 1)
+    playUntil(run, () => hootOf(run) === undefined, {}, 300)
+  })
+})

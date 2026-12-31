@@ -109,11 +109,14 @@ const offerSpell = (run: Run, at: number, { x, y }: Place) => {
 const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
   run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
 
-/** What a castle has to offer from the start: at one side, down on the floor. */
-export const placeSpells = (run: Run) => {
+/**
+ * What a castle has to offer from the start: at one side, down on the floor. If they
+ * are new to the family, each treasure room has one.
+ */
+export const placeSpells = (run: Run, areNew = false) => {
   run.castle.rooms.forEach(({ template }, at) => {
     if (rooms[template].kind !== "treasure") return
-    if (draw(run, TREASURE_ODDS) === 0) return
+    if (draw(run, TREASURE_ODDS) === 0 && !areNew) return
     const { grid } = run.rooms[at]
     const x = pick(run, [0.16, 0.84]) * grid[0].length * CELL
     offerSpell(run, at, { x, y: grid.length * CELL })

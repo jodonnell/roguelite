@@ -9,6 +9,7 @@ import {
 } from "@/src/sim/grid"
 import { daze, heftOf, stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick } from "@/src/sim/champions/champion"
+import { doorPassed } from "@/src/sim/doors"
 import type { Foe } from "@/src/sim/foes/foe"
 import { bounce, isPlunging, swingPhase } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -532,8 +533,11 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   }
 }
 
-/** Whether she would stand clear of all that is solid, and not in spikes. */
-const isClear = ({ hero }: Run, grid: Grid, x: number, y: number) => {
+/** Whether she would stand clear of all that is solid, in the room, and not in spikes. */
+const isClear = ({ hero, rooms, at: here }: Run, x: number, y: number) => {
+  const { grid, doors } = rooms[here]
+  // The door of a bent room may lie inside of its picture.
+  if (doorPassed(doors, { x, y, height: hero.height }) >= 0) return false
   const { left, right, top, bottom } = boxOf({ ...hero, x, y })
   for (let row = Math.floor(top / CELL); row * CELL < bottom; row += 1) {
     for (let at = Math.floor(left / CELL); at * CELL < right; at += 1) {
@@ -559,7 +563,6 @@ const NUDGES = [0, 1, -1, 2, -2, 3, -3, 4, -4].map((n) => (n * CELL) / 2)
 /** Where she comes out at a flower, or null if there is no room for her. */
 const placeAt = (run: Run, { x, y, upX, upY }: Flower): Place | null => {
   const { width, height } = run.hero
-  const { grid } = run.rooms[run.at]
   const outX = x + upX * (width / 2 + 1)
   const outY = upY < 0 ? y : upY > 0 ? y + height + 1 : y + height / 2
   // Along what it grows on first, and then away from it.
@@ -569,7 +572,7 @@ const placeAt = (run: Run, { x, y, upX, upY }: Flower): Place | null => {
         x: outX + (upX ? upX * away * CELL : along),
         y: outY + (upX ? along : upY * away * CELL),
       }
-      if (isClear(run, grid, place.x, place.y)) return place
+      if (isClear(run, place.x, place.y)) return place
     }
   }
   return null

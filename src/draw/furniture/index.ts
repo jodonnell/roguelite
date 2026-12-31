@@ -1,5 +1,6 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -10,8 +11,11 @@ import { cheese } from "./cheese"
 import { cork } from "./cork"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
+import { drum } from "./drum"
+import { hatStack } from "./hatStack"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -19,6 +23,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
@@ -34,12 +39,14 @@ import { towerClock } from "./towerClock"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
+import { wallMap } from "./wallMap"
 import { waxLid } from "./waxLid"
 import { whaleTail } from "./whaleTail"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
+  bedsheet,
   bellows,
   boards,
   bookLift,
@@ -49,8 +56,11 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   cheese,
   cork,
   diary,
+  doorman,
   doorstop,
   drawer,
+  drum,
+  hatStack,
   honeyPlug,
   inkNib,
   jelly,
@@ -60,6 +70,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   moth,
   mouseTrap,
   nightLamp,
+  ownHouse,
   pennyJam,
   popUp,
   readingPile,
@@ -74,6 +85,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   turnpole,
   twinBells,
   visor,
+  wallMap,
   waxLid,
   whaleTail,
 }

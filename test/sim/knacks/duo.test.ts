@@ -230,8 +230,8 @@ it.each(names)(
   (hero) => {
     const run = facing(hero, 3)
     run.hero.dashes = 1
-    // They can only be hit while they are out of breath, so it takes a while.
-    mash(run, 60 * 300, 7)
+    // Who only mashes seldom gets them out of breath, so it takes a while.
+    mash(run, 60 * 600, 7)
     expect(run.ending).toBe("won")
   },
 )

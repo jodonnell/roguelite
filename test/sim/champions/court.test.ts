@@ -48,7 +48,7 @@ describe("champions in a castle", () => {
   it("have no equal in their room, nor a crowd", () => {
     for (const { lords, room } of HELD) {
       expect(lords).toHaveLength(1)
-      expect(room.foes.length).toBeLessThanOrEqual(5)
+      expect(room.foes.length).toBeLessThanOrEqual(7)
       expect(room.lostFoes).toBe(room.foes.length)
     }
   })

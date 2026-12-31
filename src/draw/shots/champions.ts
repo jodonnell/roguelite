@@ -1,7 +1,9 @@
 import { Container } from "pixi.js"
 import type { ShotLook } from "@/src/sim/shots"
-import { disc, eyes, NIGHT, NO_LEAD } from "../foes/pieces"
-import { fan, strips } from "../glass/cuts"
+import { mix } from "../between"
+import { NO_LEAD } from "../foes/pieces"
+import { between, line, spot, wash } from "../glass/brush"
+import { lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -16,16 +18,17 @@ import { SCALE, type ShotView, turnAhead, withHalo } from "./shotView"
 const ember: Glass = [
   {
     points: [26, 0, 18, -16, 0, -21, -20, -14, -58, 0, -20, 14, 0, 21, 18, 16],
-    colors: ["#ff8a2e", "#ffa92e"],
-    light: 1.6,
+    colors: ["#ff8a1e"],
+    light: 1.35,
     outer: 4,
-    cut: (_, y) => (y < 0 ? 0 : 1),
-  },
-  {
-    points: [18, 0, 10, -9, -4, -9, -26, 0, -4, 9, 10, 9],
-    colors: ["#fff2b0"],
-    light: 1.8,
-    outer: 1.6,
+    painted: {
+      deep: "#ff3a10",
+      high: "#ffd04a",
+      relief: 0.6,
+      strokes: [
+        spot([19, 0, 12, -10, 0, -11, -30, 0, 0, 11, 12, 10], "#fff3b0"),
+      ],
+    },
   },
 ]
 
@@ -35,18 +38,23 @@ const note: Glass = [
     points: [
       4, 8, 4, -44, 12, -46, 20, -30, 34, -22, 32, -4, 24, -14, 13, -20, 13, 10,
     ],
-    colors: ["#ffcf4a", "#ffe27a"],
+    colors: ["#ffc03a"],
     isSharp: true,
     light: 1.4,
     outer: 4.5,
-    cut: (_, y) => (y < -22 ? 0 : 1),
+    painted: { deep: "#b8481e", high: "#fff6b8", round: 6 },
   },
   {
     points: ellipse(-6, 12, 21, 16, 14),
-    colors: ["#ffcf4a", "#ffb93a", "#fff0a0"],
+    colors: ["#ffc03a"],
     light: 1.45,
     outer: 5,
-    cut: (x) => (x < -12 ? 0 : x < 2 ? 1 : 2),
+    painted: {
+      deep: "#b8481e",
+      high: "#fffbd0",
+      round: 15,
+      strokes: [line([-20, 18, -10, 23, 2, 21], 3)],
+    },
   },
 ]
 
@@ -58,14 +66,25 @@ const star: Glass = [
       const far = i % 2 ? 14 : 31
       return [Math.cos(way) * far, Math.sin(way) * far]
     }).flat(),
-    colors: ["#fff3b0", "#ffe07a"],
+    colors: ["#ffd04a"],
     isSharp: true,
-    light: 1.6,
+    light: 1.35,
     outer: 4.6,
-    inner: 2.4,
-    cut: (x, y) => Math.floor(((Math.atan2(y, x) + Math.PI) / Math.PI) * 5),
+    painted: {
+      deep: "#b8481e",
+      high: "#ffffe0",
+      round: 12,
+      strokes: [
+        // Each point is folded, as if it was of tin.
+        ...Array.from({ length: 5 }, (_, i) => {
+          const way = (i * Math.PI * 2) / 5 - Math.PI / 2
+          const [x, y] = [Math.cos(way), Math.sin(way)]
+          return line([x * 8, y * 8, x * 17, y * 17, x * 27, y * 27], 2.6)
+        }),
+        wash([-1, 0, 1, 0], 13, 0.9, "#ffffff"),
+      ],
+    },
   },
-  disc(0, 0, 7, 7, "#ffffff", { light: 1.8, outer: 2 }),
 ]
 const starTail: Glass = [
   {
@@ -83,24 +102,49 @@ const gust: Glass = [
       -74, 0, -52, -18, -34, -52, 0, -76, 34, -66, 46, -42, 32, -28, 14, -38, 6,
       -24, 22, -10, 44, 0,
     ],
-    colors: ["#d8f0ff", "#fff8e4", "#a9d8ff"],
-    light: 1.35,
-    cut: strips(0.5, 24),
+    colors: ["#b8dcf4"],
+    light: 1.4,
+    outer: 6,
+    painted: {
+      deep: "#4a5ccc",
+      high: "#ffffff",
+      round: 20,
+      strokes: [
+        line([-54, -8, -30, -28, -14, -56, 14, -62], 4, { paint: "#ffffff" }),
+        line([-30, -4, -10, -16, -2, -40, 20, -50], 3, { strength: 0.6 }),
+      ],
+    },
   },
-  {
-    points: [-46, -58, -18, -84, -2, -70, -30, -44],
-    colors: ["#ffe2a0"],
+  ...[
+    [-46, -58, -18, -84, -2, -70, -30, -44],
+    [16, -86, 42, -94, 50, -74, 24, -68],
+  ].map((points) => ({
+    points,
+    colors: ["#f8e6b8"],
     isSharp: true,
-    light: 1.2,
+    light: 1.25,
     outer: 4,
-  },
-  {
-    points: [16, -86, 42, -94, 50, -74, 24, -68],
-    colors: ["#fff0c4"],
-    isSharp: true,
-    light: 1.2,
-    outer: 4,
-  },
+    painted: {
+      deep: "#9a6a8a",
+      high: "#ffffff",
+      strokes: between(
+        [
+          mix(points[0], points[6], 0.3) + 5,
+          mix(points[1], points[7], 0.3) - 1,
+          mix(points[2], points[4], 0.3) - 5,
+          mix(points[3], points[5], 0.3) + 1,
+        ],
+        [
+          mix(points[0], points[6], 0.7) + 5,
+          mix(points[1], points[7], 0.7) - 1,
+          mix(points[2], points[4], 0.7) - 5,
+          mix(points[3], points[5], 0.7) + 1,
+        ],
+        2,
+        (at) => line(at, 2, { width: [2], strength: 0.6 }),
+      ),
+    },
+  })),
 ]
 
 /** A fat drop of burning wax. */
@@ -110,42 +154,65 @@ const drop: Glass = [
       30, 0, 24, -20, 4, -28, -16, -20, -34, -8, -60, -4, -36, 4, -18, 20, 4,
       28, 24, 20,
     ],
-    colors: ["#f0708f", "#ff9ab0", "#e85f86"],
-    light: 1.15,
+    colors: ["#ee9a72"],
+    light: 1.3,
     outer: 5.5,
-    cut: (x, y) => (x < -10 ? 0 : 1) + (y < 0 ? 0 : 1),
+    painted: {
+      deep: "#8a2a54",
+      high: "#fff0c0",
+      round: 20,
+      strokes: [
+        // It still burns inside.
+        wash([4, 2, 12, 2], 24, 0.9, "#ffd04a"),
+        line([-44, -1, -26, -5, -10, -12], 3, { paint: "light" }),
+      ],
+    },
   },
-  disc(10, 0, 11, 13, "#ffc85a", { light: 1.7, outer: 2.4 }),
 ]
 
 /** All the ink that a pot holds, in one ball, and it isn't glad of it. */
 const ball: Glass = [
   {
     points: ellipse(0, 0, 46, 46, 24),
-    colors: ["#6a35d8", "#8a4ff0", "#5a2ac8", "#7a3ff0"],
-    light: 1.15,
+    colors: ["#6a38e0"],
+    light: 1.25,
     outer: 6.5,
-    cut: fan(0, 0, 7, [18]),
-  },
-  {
-    points: [-32, -16, -20, -32, -4, -38, -14, -26, -24, -12],
-    colors: ["#e6d4ff"],
-    light: 1.6,
-    outer: 1.8,
+    painted: {
+      deep: "#1e0c66",
+      high: "#d0a8ff",
+      round: 40,
+      hatch: 0.1,
+      // As it rolls, one sees by these that it does.
+      strokes: [
+        line([-36, 6, -22, 26, 0, 36], 4, { paint: "light" }),
+        line([-14, -36, 8, -39, 26, -28], 4, { paint: "light" }),
+        spot([-32, -16, -20, -32, -8, -36, -14, -26, -24, -12], "#f0e4ff"),
+      ],
+    },
   },
 ]
 const ballFace: Glass = [
-  ...eyes(
-    {
-      at: [
-        [-6, -4],
-        [22, -4],
-      ],
-      size: 11,
-    },
-    "wide",
+  ...[-6, 22].flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: -4,
+        size: 10,
+        color: "#ffb02e",
+        high: "#fff6b0",
+        inward: i ? -1 : 1,
+        dark: "#160838",
+      },
+      "wide",
+    ),
   ),
-  disc(10, 20, 9, 7, NIGHT, { light: 0.4, outer: 2.4 }),
+  {
+    points: ellipse(10, 20, 8, 5.5),
+    colors: ["#160838"],
+    light: 0.5,
+    outer: 0,
+    painted: {},
+  },
 ]
 
 export const championShotGlass = [

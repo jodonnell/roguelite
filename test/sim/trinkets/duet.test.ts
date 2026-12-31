@@ -84,18 +84,26 @@ describe("the magpie among the pair", () => {
   )
 
   it("puts both out of what they do together with a bell", () => {
-    const run = inLoft()
-    waitFor(run, "huffkin", "chord")
-    // Too far off to rob one of them, on the side where there is room for that.
-    const places = foesOf(run).map(({ x }) => x)
-    const isRoomLeft = places[0] > 16 * CELL
-    const x = isRoomLeft ? Math.min(...places) - 330 : Math.max(...places) + 330
-    Object.assign(run.hero, { x, facing: isRoomLeft ? 1 : -1 })
-    give(run, "bell")
-    pressKnack(run)
-    playUntil(run, () => knackOf(run).thrown.length === 0)
-    expect(foesOf(run).map(({ mood }) => mood)).not.toContain("windup")
-    expectBothToGoOn(run)
+    for (const seed of SEEDS) {
+      const run = inLoft(seed)
+      waitFor(run, "huffkin", "chord")
+      const all = foesOf(run).map(({ x }) => x)
+      const wide = run.rooms[run.at].grid[0].length * CELL
+      // Too far off to rob one of them, on the side where there is no wall.
+      const right = Math.max(...all) + 330
+      const isWall = right > wide - 2 * CELL
+      const place = isWall
+        ? { x: Math.min(...all) - 330, facing: 1 }
+        : { x: right, facing: -1 }
+      Object.assign(run.hero, place)
+      // Or it would pluck what is in the air instead of throwing.
+      run.shots = []
+      give(run, "bell")
+      pressKnack(run)
+      playUntil(run, () => knackOf(run).thrown.length === 0)
+      expect(foesOf(run).map(({ mood }) => mood)).not.toContain("windup")
+      expectBothToGoOn(run)
+    }
   })
 
   it("takes brass from the bellows, and the voice from the pipe", () => {

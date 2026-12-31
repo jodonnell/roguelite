@@ -16,8 +16,10 @@ import { atBoss } from "../play"
 
 /** Looking ahead: a jump and a bit, so that it isn't caught as it lands. */
 const LOOKS_AHEAD = 46
-/** It holds on to what it has begun for so many steps. */
-const HOLDS = 4
+/** After so many steps it looks again whether what it does is still safe. */
+const LOOKS_EVERY = 4
+/** It weighs all that it could do after so many, or as soon as it isn't: that is slow. */
+const HOLDS = 8
 /** A hit counts as much as so much damage. */
 const MINDS_HITS = 1000
 /** The witch takes longest: she plants no flowers here, so her fireflies stay in. */
@@ -163,13 +165,14 @@ export const playFight = (
   let held = 0
   let sinceThought = HOLDS
   while (!run.ending && steps < MOST_STEPS) {
-    if (sinceThought >= HOLDS && run.freeze === 0) {
-      sinceThought = 0
+    if (sinceThought % LOOKS_EVERY === 0 && run.freeze === 0) {
       const isSlip = slips > 0 && draw(keeper, 1000) < slips * 1000
       const judge = (one: Plan, from: number) =>
         isSlip ? draw(keeper, 100) : worthOf(run, one, from, canCast)
       let best = judge(plan, held)
-      for (const one of PLANS) {
+      const weighsAll = sinceThought >= HOLDS || best < -MINDS_HITS / 2
+      if (weighsAll) sinceThought = 0
+      for (const one of weighsAll ? PLANS : []) {
         const worth = judge(one, 0)
         if (worth <= best) continue
         best = worth

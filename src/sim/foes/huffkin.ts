@@ -13,7 +13,6 @@ import {
   isHarmless,
   isRoused,
   isTugged,
-  muffles,
   otherOf,
   paceOf,
   playDuet,
@@ -23,6 +22,7 @@ import {
   sound,
   thud,
   type Turn,
+  yields,
 } from "./duet"
 import { type Foe, type FoeKind, setMood, turnToHero, wayToHero } from "./foe"
 
@@ -250,7 +250,7 @@ export const huffkin: FoeKind = {
   flies: true,
   pace: paceOf,
   isHarmless,
-  muffles,
+  yields,
   counter: counterOf(isAnswer),
   inhales,
   isTugged,
