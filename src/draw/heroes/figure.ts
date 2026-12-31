@@ -5,6 +5,7 @@ import { CELL, cellAt, isSlope, roofIn, SLOPES } from "@/src/sim/grid"
 import { blowStats, type Hero, isCharged } from "@/src/sim/hero"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import { isInHand } from "@/src/sim/weapons/ways/chandelier"
 import { mix, placeOf } from "../between"
 import { createDrag, type Dragged } from "../drag"
 import { dress, type Dress } from "../gear/dressed"
@@ -20,6 +21,7 @@ import { createSquash } from "../squash"
 import {
   type HeroNumber,
   type HeroPose,
+  type Change,
   cutOf,
   farHandOf,
   type Mood,
@@ -116,6 +118,13 @@ export type HeroGlass = Readonly<{
   weaponScale?: number
   /** What can be in it, such as soup, and where the middle of that is. */
   weaponLoad?: Readonly<{ glass: Glass; x: number; y: number }>
+  /** What it looks like by what has become of it, if that is not always the same. */
+  weaponStages?: Readonly<{
+    of: (run: Run) => number
+    all: readonly Stage[]
+  }>
+  /** How it is held just now, whatever else the hero does, if not as ever. */
+  heldAs?: (run: Run) => Change | null
   /** It is thrust and not swung. */
   isThrust?: boolean
   isWeaponInFront?: boolean
@@ -135,6 +144,9 @@ export type HeroGlass = Readonly<{
   gear?: Dress
   ownColors: readonly string[]
 }>
+
+/** A weapon that has changed is as long as this now, and held as it needs. */
+type Stage = Readonly<{ glass: Glass; length: number; moves: Moves }>
 
 /** A head that goes back or forth, on top of whatever else it does. */
 const nodded = (pose: HeroPose, head: Head): HeroPose => ({
@@ -182,6 +194,21 @@ const createNothing = () => ({
 const partOf = (glass: Glass | undefined): Part =>
   glass ? createPart(glass) : createNothing()
 
+/** Several of which only one is seen. */
+const createStaged = (all: readonly Stage[]) => {
+  const parts = all.map(({ glass }) => createPart(glass))
+  return {
+    view: new Container({ children: parts.map(({ view }) => view) }),
+    length: 0,
+    flash(isFlashing: boolean) {
+      for (const part of parts) part.flash(isFlashing)
+    },
+    show(stage: number) {
+      parts.forEach(({ view }, i) => (view.visible = i === stage))
+    },
+  }
+}
+
 /** Something may lie so far aside of the middle of a hat, and still be its top. */
 const TOP_WIDTH = 16
 const topOf = (glass: Glass): number => {
@@ -205,7 +232,7 @@ const weaponStateOf = ({ hero, stats: usual }: Run): WeaponState => {
   const { chargeSteps, streakMost, ladleful } = stats
   const isHeld = hero.move === "swing" && isCharged(hero, stats)
   return {
-    isGone: hero.thrown !== null,
+    isGone: hero.thrown !== null || (stats.isLoose && !isInHand(hero)),
     heat: streakMost > 0 ? hero.streak / streakMost : 0,
     isGlaring: chargeSteps > 0 && isHeld && hero.moveSteps < stats.windup,
     full: ladleful > 0 ? hero.soup / ladleful : 0,
@@ -224,7 +251,10 @@ const joinParts = (glass: HeroGlass) => {
   const collar = partOf(glass.collar)
   const helm = partOf(glass.helm)
   const hat = partOf(glass.hat)
-  const weapon = partOf(glass.weapon)
+  const staged = glass.weaponStages && createStaged(glass.weaponStages.all)
+  staged?.show(0)
+  const weapon = staged ?? partOf(glass.weapon)
+  let weaponLength = glass.weaponLength
   const cover = partOf(glass.cover?.glass)
   weapon.view.addChild(cover.view)
   const farWeapon = partOf(glass.farWeapon)
@@ -342,8 +372,9 @@ const joinParts = (glass: HeroGlass) => {
     side: 1 | -1,
   ) => {
     const { tall, bodyTurn, weaponX, weaponY } = frame
-    const long = isStopped ? weaponLengthOf(frame, tipOf(glass), hip) : 1
     const { weaponScale = 1 } = glass
+    const length = weaponLength * weaponScale
+    const long = isStopped ? weaponLengthOf(frame, length, hip) : 1
     held.setFromMatrix(
       new Matrix()
         .scale(long * weaponScale, side * weaponScale)
@@ -406,6 +437,10 @@ const joinParts = (glass: HeroGlass) => {
     face,
     look,
     shine,
+    stage(number: number, length: number) {
+      staged?.show(number)
+      weaponLength = length
+    },
     flash(isFlashing: boolean) {
       for (const part of parts) part.flash(isFlashing)
     },
@@ -493,6 +528,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     hat,
     gleam,
     weapon,
+    ...(glass.weaponStages?.all.map((stage) => stage.glass) ?? []),
     farWeapon,
     cover?.glass,
     weaponLoad?.glass,
@@ -518,6 +554,8 @@ export const drawFigure = (glass: HeroGlass): Container => {
 /** When its weight is seen, as nothing else is going on. */
 const WALKING = ["run", "idle", "land"]
 const STANDING = ["idle", "bored"]
+/** What it does with its hands is up to its weapon, if that has a say in it. */
+const HOLDING = ["idle", "bored", "run", "air", "land", "dash", "tired"]
 /** From this near, a foe that winds up is looked at. */
 const WATCHED_WITHIN = 640
 
@@ -628,11 +666,13 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       above,
     ],
   })
-  const { bladeLight, weaponLength } = glass
+  const { bladeLight } = glass
+  let { weaponLength } = glass
   /** Nothing is seen of it either. */
   const tip = new Container({ x: weaponLength })
   parts.weapon.addChild(tip)
-  const moves = movesOf(glass)
+  let moves = movesOf(glass)
+  let stage = 0
   const { scale, hanging } = parts.anatomy
   const bladeLook: StreakLook = { colors: bladeLight, taper: 0, width: 1 }
   const thrustLook: StreakLook = { colors: bladeLight, taper: 0.5, width: 1 }
@@ -728,7 +768,7 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     if (cutting) {
       const name = `cut ${run.hero.swings} ${cutting.cut}`
       const isNew = streakOf !== name
-      if (run.hero.thrown) return
+      if (run.hero.thrown || run.stats.isLoose) return
       // The witch's staff only hits whoever she pushes. All else is thrown light.
       const isCasting = run.stats.ownAttack === "foxglove"
       if (isCasting && run.hero.struck.length === 0) return
@@ -795,8 +835,19 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
     }
   }
 
+  const showStage = (run: Run) => {
+    const { weaponStages: stages } = glass
+    const next = stages?.of(run) ?? 0
+    if (!stages || next === stage) return
+    stage = next
+    ;({ moves, length: weaponLength } = stages.all[stage])
+    tip.x = weaponLength
+    parts.stage(stage, weaponLength)
+  }
+
   const move = (run: Run) => {
     const { hero } = run
+    showStage(run)
     time += 1
     sinceSlam += 1
     sinceLand += 1
@@ -822,9 +873,11 @@ export const createFigure = (glass: HeroGlass, isNew = false): HeroFigure => {
       })
     } else drag.lie()
     squash.step()
-    const aim =
+    const usual =
       oddAimOf(run, time) ??
       aimOf(run, { time, stride, sinceSlam, sinceLand, sinceWon, still }, moves)
+    const held = HOLDING.includes(usual.key) ? glass.heldAs?.(run) : null
+    const aim = held ? { ...usual, pose: { ...usual.pose, ...held } } : usual
     const pose: HeroPose = nodded(poser(aim), oddHead(run, time))
     doing = aim.key
     still = STANDING.includes(doing) ? still + 1 : 0

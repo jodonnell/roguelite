@@ -1,6 +1,7 @@
 import { isWon } from "@/src/sim/room"
 import { PRIZE_STEPS } from "../moments/prize"
 import { AIR, GOLD, SHOT_COLORS, SOUP, bladeLightOf, middleOf } from "./look"
+import { weaponLooks } from "../weapons"
 import type { Shows } from "./show"
 
 /** Weapons that are found, and what the special ones do. */
@@ -73,5 +74,8 @@ export const weapons = {
     ring(event, 60, SHOT_COLORS.firefly, 13)
     glow(event, 120, "#d9ff7a")
     glint(event, 1.1, "#f4ffd0")
+  },
+  craft(event, tools, run) {
+    weaponLooks[event.weapon].crafts?.[event.what]?.(event, tools, run)
   },
 } satisfies Partial<Shows>

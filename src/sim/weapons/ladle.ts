@@ -1,9 +1,9 @@
 import type { Weapon } from "./weapon"
 
-/** It hits no harder than a spoon does. What is in it is another matter. */
+/** It hits no harder than a spoon does, but fast, as long as it is empty. */
 export const ladle: Weapon = {
   name: "Soup Ladle",
-  blurb: "Catch what they throw, or fill it with hits. Then serve it hot.",
+  blurb: "Fast while empty. Fill it with hits or shots. Up: serve it early.",
   stats: {
     damage: 7,
     push: 0.9,
@@ -12,6 +12,7 @@ export const ladle: Weapon = {
     windup: 5,
     active: 7,
     recovery: 8,
+    way: "ladle",
     ladleful: 4,
     soupDamage: 3.4,
   },
