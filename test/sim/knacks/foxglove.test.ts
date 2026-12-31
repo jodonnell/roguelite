@@ -149,12 +149,11 @@ const tells = (events: ReturnType<typeof play>, what: string) =>
 describe("the fireflies", () => {
   const NEAR = "#..............@...c.....c.....#"
 
-  it("fly out a little way before her, and back, without a flower", () => {
+  it("stay in her lantern while she has no flower", () => {
     const run = withFoes(NEAR)
-    const [near, far] = foesOf(run)
-    const events = sendOut(run)
-    expect(stungIn(events, near.id)).toBeGreaterThan(0)
-    expect(stungIn(events, far.id)).toBe(0)
+    const events = play(run, { attack: true }, 30)
+    expect(tells(events, "send")).toBe(false)
+    expect(isHome(run)).toBe(true)
   })
 
   it("fly to her flowers, however far, and through what is between", () => {
@@ -166,23 +165,21 @@ describe("the fireflies", () => {
     expect(stungIn(sendOut(run), far.id)).toBeGreaterThan(0)
   })
 
-  it("sting harder with the pollen of each flower that they have been to", () => {
-    const stingsAfter = (count: number) => {
-      const run = withFoes("#..............@.........c.....#")
-      const [foe] = foesOf(run)
-      const keys = [{}, { up: true }, { down: true }]
-      for (const held of keys.slice(0, count)) plant(run, held)
-      // All but the last are before the foe, and the last is behind it.
-      flowersOf(run).forEach((flower, i) => {
-        const isLast = i === count - 1
-        const x = isLast ? foe.x + 3 * CELL : foe.x - (3 + i) * CELL
-        Object.assign(flower, { x, y: FLOOR, upX: 0, upY: -1 })
-      })
-      const [first] = sendOut(run).filter(({ type }) => type === "foeHit")
-      return first.type === "foeHit" ? first.damage : 0
-    }
-    expect(stingsAfter(2)).toBeGreaterThan(stingsAfter(1))
-    expect(stingsAfter(3)).toBeGreaterThan(stingsAfter(2))
+  it("sting twice as hard between two flowers", () => {
+    const run = withFoes("#..@...........c...............#")
+    const [foe] = foesOf(run)
+    plant(run)
+    plant(run, { up: true })
+    const [first, second] = flowersOf(run)
+    const root = { y: FLOOR, upX: 0, upY: -1 }
+    Object.assign(first, { x: foe.x - 3 * CELL, ...root })
+    Object.assign(second, { x: foe.x + 3 * CELL, ...root })
+    const stings = sendOut(run).flatMap((event) =>
+      event.type === "foeHit" ? [event.damage] : [],
+    )
+    const { fireflyDamage } = run.stats
+    // Once from flower to flower, and once on the way home.
+    expect(stings).toEqual([2 * fireflyDamage, fireflyDamage])
   })
 
   it("fly faster with that pollen, too", () => {
@@ -216,6 +213,7 @@ describe("the fireflies", () => {
 
   it("aren't there for the next swing until they are back", () => {
     const run = withFoes(NEAR)
+    plant(run)
     play(run, { attack: true }, 1)
     playUntil(run, () => !isHome(run))
     const { swarm } = gardenOf(run)
@@ -227,11 +225,12 @@ describe("the fireflies", () => {
   it("go out again without a rest if a swing meets them", () => {
     const restAfter = (keys: Partial<Input>) => {
       const run = witchIn(HALL)
+      plant(run)
       play(run, { attack: true }, 1)
       playUntil(run, () => !isHome(run))
       const isNear = ({ hero }: Run) => {
-        const { ahead, x } = gardenOf(run).swarm!
-        return !ahead && Math.abs(x - hero.x) < CELL
+        const { stops, x } = gardenOf(run).swarm!
+        return stops.length === 0 && Math.abs(x - hero.x) < CELL
       }
       playUntil(run, isNear)
       play(run, keys, 1)
@@ -248,8 +247,7 @@ describe("the fireflies", () => {
       const run = withFoes(NEAR)
       run.weapon = weapon
       run.stats = statsOf(run.heir, {}, weapon)
-      const [near] = foesOf(run)
-      near.x = run.hero.x + 250
+      plant(run)
       const events = sendOut(run)
       expect(tells(events, "send")).toBe(true)
       expect(run.stats.fireflyDamage).toBe(heroes.foxglove.stats.fireflyDamage)
@@ -258,6 +256,7 @@ describe("the fireflies", () => {
 
   it("break the jars on their way", () => {
     const run = witchIn(HALL.replace("@......", "@...o.."))
+    plant(run, { right: true })
     expect(sendOut(run).some(({ type }) => type === "propHit")).toBe(true)
   })
 })

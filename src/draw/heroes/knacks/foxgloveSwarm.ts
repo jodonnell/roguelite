@@ -40,7 +40,7 @@ export const createSwarm = () => {
   /** Where they were in the last steps, the newest first. */
   let path: PointData[] = []
   let time = 0
-  /** They swell with the pollen of each flower that they have been to. */
+  /** They swell between two flowers, where they sting hardest. */
   let swell = 1
 
   const at = (steps: number): PointData => {
@@ -59,7 +59,8 @@ export const createSwarm = () => {
         path = path.length > 1 ? path.slice(0, -2) : []
         return
       }
-      swell += (1 + swarm.pollen * 0.17 - swell) * 0.3
+      const isBetween = swarm.pollen > 0 && swarm.stops.length > 0
+      swell += ((isBetween ? 1.45 : 1) - swell) * 0.3
       if (path.length === 0) path.push({ x: swarm.wasX, y: swarm.wasY })
       path = [{ x: swarm.x, y: swarm.y }, ...path].slice(0, 14)
     },

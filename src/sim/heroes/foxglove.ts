@@ -10,7 +10,7 @@ export const foxglove: HeroKind = {
     health: 95,
     speed: 9.5,
     weight: 0.9,
-    damage: 6,
+    damage: 7,
     push: 0.8,
     reach: 150,
     windup: 5,

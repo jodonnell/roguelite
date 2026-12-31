@@ -19,14 +19,13 @@ const FELT = {
     plunge: 12,
     bounce: -18,
   },
-  // Her staff is weak. The two that come after it are of her fireflies.
   foxglove: {
-    hits: [6, 6, 12, 9],
-    steps: 27,
-    frozen: 7,
-    thrown: 10.4,
-    reach: 403,
-    plunge: 7.200000000000728,
+    hits: [6, 7],
+    steps: 25,
+    frozen: 5,
+    thrown: 8.944,
+    reach: 216,
+    plunge: 8.399999999999636,
     bounce: -18,
   },
   grandmother: {

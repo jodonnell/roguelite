@@ -121,6 +121,7 @@ const BEADS_APART = 42
 const drawThread = (
   g: Graphics,
   stops: readonly PointData[],
+  flowers: number,
   time: number,
   much: number,
 ) => {
@@ -135,7 +136,9 @@ const drawThread = (
       const edge = Math.min(1, along / 60, (far - along) / 60)
       const x = from.x + turn.x * along
       const y = from.y + turn.y * along
-      const [a, b] = [10, 4.5]
+      // Larger between two flowers, as the fireflies are at their best there.
+      const isBetween = i > 0 && i < flowers
+      const [a, b] = isBetween ? [15, 7.5] : [10, 4.5]
       g.poly([
         x + turn.x * a,
         y + turn.y * a,
@@ -469,7 +472,13 @@ const create = (): KnackView => {
       // The way home is another one only if there are two flowers or more.
       const home = mouths.length > 1 ? [lantern] : []
       const stops = mouths.length > 0 ? [lantern, ...mouths, ...home] : []
-      drawThread(thread, stops, time + part, garden.swarm ? 0.4 : 0.8)
+      drawThread(
+        thread,
+        stops,
+        mouths.length,
+        time + part,
+        garden.swarm ? 0.4 : 0.8,
+      )
       aiming.clear()
       const aimed = garden.flowers.find(({ id }) => id === garden.aim)
       if (aimed) {

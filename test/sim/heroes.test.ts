@@ -50,15 +50,6 @@ describe("the heroes", () => {
     expect(taken(name, "attack")).toBeGreaterThan(0)
   })
 
-  it("has a witch whose blows reach farther than any other's", () => {
-    const AWAY = "#..@.....c.......#"
-    for (const name of names) {
-      const hits = taken(name, "attack", AWAY)
-      if (name === "foxglove") expect(hits).toBeGreaterThan(0)
-      else expect(hits).toBe(0)
-    }
-  })
-
   it("has a thief whose swing hits twice", () => {
     const run = facing("magpie")
     const events = play(run, { attack: true }, 1)

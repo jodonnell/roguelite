@@ -67,9 +67,7 @@ type Swarm = {
   wasY: number
   /** The numbers of the flowers that they still go to. Then they fly home. */
   stops: number[]
-  /** Where they go first if there is no flower at all. */
-  ahead: Place | null
-  /** How many flowers they have pollen of. They sting harder and fly faster with each. */
+  /** How many flowers they have pollen of. They fly faster with each. */
   pollen: number
   /** What they have stung on their way to where they go now, by number. */
   stung: number[]
@@ -138,11 +136,9 @@ const MOUTH = 62
 export const LANTERN = { x: 60, y: 66 }
 const SWARM_SPEED = 21
 const SWARM_SIZE = 56
-/** So far they fly before her if there is no flower. */
-const SWARM_AHEAD = 260
-/** What the pollen of one flower adds to a sting, as a part of it. */
-const POLLEN_PART = 0.3
-/** And to their speed, so that a long way isn't a long wait. */
+/** How hard they sting on their way between two flowers, against elsewhere. */
+const BETWEEN_PART = 2
+/** What the pollen of one flower adds to their speed, so that a long way is no long wait. */
 const POLLEN_SPEED = 0.25
 /** A sting is felt less than a blow, as there are many, and far away. */
 const STING_FREEZE = 2
@@ -355,15 +351,12 @@ const sendSwarm = (state: FoxgloveKnack, run: Run) => {
   const x = hero.x + hero.facing * LANTERN.x
   const y = hero.y - LANTERN.y
   const stops = state.flowers.map(({ id }) => id)
-  const ahead =
-    stops.length > 0 ? null : { x: x + hero.facing * SWARM_AHEAD, y }
   state.swarm = {
     x,
     y,
     wasX: x,
     wasY: y,
     stops,
-    ahead,
     pollen: 0,
     stung: [],
     hasStung: false,
@@ -373,10 +366,10 @@ const sendSwarm = (state: FoxgloveKnack, run: Run) => {
 
 /** Stings what they meet, each thing once on each part of the way. */
 const sting = (run: Run, swarm: Swarm) => {
-  const { x, y, wasX, stung, pollen } = swarm
-  const damage = Math.round(
-    run.stats.fireflyDamage * (1 + pollen * POLLEN_PART),
-  )
+  const { x, y, wasX, stung, pollen, stops } = swarm
+  // From one flower to another they are at their best.
+  const isBetween = pollen > 0 && stops.length > 0
+  const damage = run.stats.fireflyDamage * (isBetween ? BETWEEN_PART : 1)
   const half = SWARM_SIZE / 2
   const box: Box = {
     left: x - half,
@@ -406,10 +399,9 @@ const sting = (run: Run, swarm: Swarm) => {
 /** Where they go now: to the next flower that is still there, or home. */
 const targetOf = (
   { flowers }: FoxgloveKnack,
-  { stops, ahead }: Swarm,
+  { stops }: Swarm,
   run: Run,
 ): Place => {
-  if (ahead) return ahead
   const flower = flowers.find(({ id }) => id === stops[0])
   return flower ? mouthOf(flower) : heartOf(run)
 }
@@ -423,7 +415,8 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   const { swarm, flowers } = state
   if (!swarm) {
     state.swarmRest = Math.max(0, state.swarmRest - 1)
-    if (state.swarmRest === 0 && isCutting(run)) sendSwarm(state, run)
+    const isReady = state.swarmRest === 0 && flowers.length > 0
+    if (isReady && isCutting(run)) sendSwarm(state, run)
     return
   }
   swarm.stops = swarm.stops.filter((stop) =>
@@ -441,8 +434,7 @@ const stepSwarm = (state: FoxgloveKnack, run: Run) => {
   sting(run, swarm)
   if (part < 1) return
   swarm.stung = []
-  if (swarm.ahead) swarm.ahead = null
-  else if (swarm.stops.length > 0) {
+  if (swarm.stops.length > 0) {
     const flower = flowers.find(({ id }) => id === swarm.stops[0])
     if (flower && swarm.hasStung) open(run, flower)
     if (flower) swarm.pollen += 1
@@ -534,7 +526,6 @@ const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
     const { x, y } = heart
     const way = {
       stops: [],
-      ahead: null,
       pollen: 0,
       stung: [],
       hasStung: false,
