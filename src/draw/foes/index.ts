@@ -11,6 +11,7 @@ import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
+import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
 import { sloshpot } from "./sloshpot"
 import { tollcrab } from "./tollcrab"
@@ -28,6 +29,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   moonbob,
   omnibus,
   overdue,
+  pewter,
   puddlewick,
   sloshpot,
   tollcrab,
