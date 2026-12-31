@@ -287,7 +287,7 @@ export const createNumbers = (
         )
       : []
     const letters = spell(
-      String(Math.round(value)),
+      String(Math.max(1, Math.round(value))),
       color,
       hasFelled || isMighty,
     )
