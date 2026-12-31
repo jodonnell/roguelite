@@ -12,7 +12,7 @@ import {
 import { createPoser } from "@/src/draw/pose"
 import { weaponLooks } from "@/src/draw/weapons"
 import { armWith } from "@/src/draw/weapons/weapon"
-import { swingPhase } from "@/src/sim/hero"
+import { blowStats, swingPhase } from "@/src/sim/hero"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
@@ -55,10 +55,13 @@ const follow = (weapon: WeaponName, hero: HeroName) => {
 describe.each(pairs)("the %s in the hands of the %s", (weapon, hero) => {
   it("is seen to be drawn back, and then is as far as it hits", () => {
     const { run, phase, tip, step } = follow(weapon, hero)
-    const { reach, windup, isThrown } = run.stats
+    const { reach, isThrown, isLoose } = run.stats
+    // It goes round by itself, and the hand only pushes it.
+    if (isLoose) return
     for (let i = 0; i < 20; i += 1) step()
     for (let swing = 0; swing < weaponLooks[weapon].swings.length; swing += 1) {
       step({ attack: true })
+      const { windup } = blowStats(run.hero, run.stats)
       while (run.hero.moveSteps < windup - 1) step()
       const back = tip()
       while (phase() !== "active") step()
