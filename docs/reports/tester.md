@@ -41,6 +41,8 @@ Each has a test that failed first. The woodpecker's growing numbers have one in 
 - With the six found weapons: over 1,300 runs without trouble but the soup above, and more than 1,000 times a weapon was
   taken. Heroes fell and changed rooms with the pretzel out, and fell with the clapper held back. Five faults put into the rules
   on purpose were all noticed.
+- On the `main` with Huffkin and Dame Treble: some 1,500 fights with the bosses, half of them with the pair, and 340 other
+  runs. Nothing wrong, and both kinds of bosses were won and lost.
 - In the browser, all five heroes took and used all six weapons twice over, without an error.
 - In every room, wherever its last foe falls, the weapon it leaves can be reached with a basic jump.
 - The expert, not taught how any of them is best used, won 46 of 71 castles with found weapons, and 10 of 14 with its own. It won
@@ -48,6 +50,10 @@ Each has a test that failed first. The woodpecker's growing numbers have one in 
 
 ## What is left, worst first
 
+- **Huffkin and Dame Treble fall to mere mashing.** Hands that press at random, right at the start of the fight, won 333 of
+  1,163, in about a minute. Without upgrades they never did (0 of 240), but with 25 levels or more 192 of 244. The tollcrab
+  never fell to them (0 of 557). It isn't a mistake in the rules, so I left it. To see it: seeds that divide by 4 with the
+  mashing hands in `test/tester/tryRun.ts`, where the castle's boss room is `organLoft`.
 - **Doors look like walls.** Open doors are filled with the same kind of bricks as the walls around them, only teal. To see it:
   the first room with `/?debug&seed=5`, at the left and in the floor.
 - **Zooming the page, or moving the window to a sharper screen, should leave the picture blurred** until the page is loaded
