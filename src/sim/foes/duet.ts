@@ -272,7 +272,7 @@ const STANDING = ["scale", "yodel"]
 export const isHarmless = ({ mood, attack }: Foe) =>
   mood !== "strike" || STANDING.includes(attack)
 /** Full of air, it only gives way under a blow, which counts for so little. */
-const MUFFLED = 0.2
+const MUFFLED = 0.12
 /**
  * A blow always does something, so that nobody has to wait. But it only counts in full
  * once one of them is out of breath, and the good answers get them there.

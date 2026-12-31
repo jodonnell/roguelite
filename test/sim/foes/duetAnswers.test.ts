@@ -140,6 +140,18 @@ describe("one of the pair is stopped", () => {
     expect(lost).toBeGreaterThan(0)
   })
 
+  it.each(["scale", "yodel"])("if she is jumped on in her %s", (attack) => {
+    const run = inFight()
+    get(run, "huffkin").x = 27 * CELL
+    const pipe = begin(run, "treble", attack, MIDDLE)
+    pipe.mood = "strike"
+    placeHero(run, pipe.x)
+    run.hero.y = FLOOR - 5.5 * CELL
+    play(run, {}, 2)
+    play(run, { down: true, attack: true }, 40, () => pipe.mood === "rest")
+    expect(stateOf(pipe)).toBe("rest flat")
+  })
+
   it("if he is jumped on while he barges", () => {
     const run = inFight()
     const bellows = begin(run, "huffkin", "barge")

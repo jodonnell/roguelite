@@ -1,5 +1,6 @@
 import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import type { BlowKind } from "@/src/sim/heroes/knacks/knack"
 import { draw } from "@/src/sim/random"
 import { launch, type Shot } from "@/src/sim/shots"
 import {
@@ -71,8 +72,17 @@ const YODELS = [
 
 const HALF_CIRCLE = Math.PI / 2
 
-const isAnswer = ({ attack, mood, isGrounded }: Foe) =>
-  attack === "dive" && mood === "strike" && !isGrounded
+const SINGS = ["scale", "yodel"]
+/** In the air any blow stops her. While she sings, one from above does. */
+const isAnswer = (
+  { attack, mood, isGrounded }: Foe,
+  kind: BlowKind,
+): boolean => {
+  if (mood !== "strike") return false
+  return attack === "dive"
+    ? !isGrounded
+    : kind === "plunge" && SINGS.includes(attack)
+}
 
 const hasHim = (foe: Foe, run: Run) => {
   const him = otherOf(foe, run)
