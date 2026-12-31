@@ -1,5 +1,6 @@
 import { Container } from "pixi.js"
 import { TRICKS_ASKED } from "@/src/sim/furniture/frontRow"
+import { isPeaceful } from "@/src/sim/secrets/secret"
 import { line, ring, wash } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
@@ -156,7 +157,7 @@ const rail: Glass = [
 ]
 
 /** How far the edge of the seat is under the floor of the stage. */
-const DEEP = 74
+const DEEP = 60
 
 export const frontRow = secretLook({
   glasses: [seat, shoulders, head, arm, glasses, rose, rail],
@@ -180,8 +181,7 @@ export const frontRow = secretLook({
     lens.position.set(-2, -66)
     const flowers = Array.from({ length: TRICKS_ASKED }, (_, i) => {
       const one = createPart(rose).view
-      one.x = 96 + i * 21
-      one.y = 26
+      one.x = 78 + i * 20
       return one
     })
     const chair = createPart(seat).view
@@ -193,13 +193,17 @@ export const frontRow = secretLook({
     let look = 0
     let claps = 0
     let rises = 0
+    /** It has paid for a seat, and not for a fight: then it is under it. */
+    let ducks = 0
     return {
       view: new Container(),
       front,
       told({ what }) {
         if (what === "claps") claps = 1
       },
-      step({ hero }) {
+      step(run) {
+        const { hero } = run
+        ducks += (Number(!isPeaceful(run)) - ducks) * 0.14
         const turn = Math.max(-1, Math.min(1, (hero.x - piece.x) / 300))
         look += (turn - look) * 0.08
         claps = Math.max(0, claps - 1 / 55)
@@ -213,7 +217,7 @@ export const frontRow = secretLook({
           state === "yawns" ? Math.sin(Math.min(1, steps / 70) * Math.PI) : 0
         const isLoud = claps > 0 || rises > 0.3
         const beat = Math.sin(time * 0.62)
-        owl.y = -rises * 24 + (isLoud ? Math.abs(beat) * -4 : 0)
+        owl.y = ducks * 66 - rises * 24 + (isLoud ? Math.abs(beat) * -4 : 0)
         crown.x = look * 11
         crown.rotation = look * 0.13 + yawns * 0.34
         crown.y = -6 + yawns * 9 + Math.sin(time / 37) * 1.5
@@ -231,7 +235,7 @@ export const frontRow = secretLook({
         flowers.forEach((one, i) => {
           const isDone = i < piece.met.length
           one.alpha = 1
-          one.y = isDone ? 16 : 44
+          one.y = isDone ? 0 : 30
           one.tint = isDone ? "#ffffff" : "#6a5c98"
           one.rotation = isDone ? Math.sin(time / 21 + i) * 0.12 : 0.25
           // In the end they are on their way to the stage.

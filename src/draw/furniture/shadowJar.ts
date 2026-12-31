@@ -4,14 +4,14 @@ import { line, wash } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
-import { box, limb } from "../glass/shapes"
+import { box, limb, soften } from "../glass/shapes"
 import { OPAL, opalLight, opalTint, secretLook } from "../secrets/opal"
 import { GILT, MILK } from "../secrets/paint"
 
 const W = JAR.width / 2
 const H = JAR.height
 /** How long the shadow is, and how much further it is than the jar is high. */
-const LEANS = 0.8
+const LEANS = 0.5
 const SHADE = "#130a30"
 
 /** Hangs at 0 from an arm, with the wall to its right. */
@@ -54,14 +54,14 @@ const lamp: Glass = [
   },
 ]
 /** Where its light falls on the wall, brighter towards its middle. */
-const POOL = { wide: 215, high: 112, rings: 16 }
+const POOL = { wide: 215, high: 112, rings: 48 }
 const createPool = () => {
   const pool = new Graphics({ blendMode: "add" })
   for (let i = POOL.rings; i > 0; i -= 1) {
     const part = i / POOL.rings
     pool
       .ellipse(0, 0, POOL.wide * part, POOL.high * part)
-      .fill({ color: "#ffd890", alpha: 0.026 })
+      .fill({ color: "#ffd890", alpha: 0.014 })
   }
   return pool
 }
@@ -79,40 +79,23 @@ const shard: Glass = [
 ]
 
 /** The outline of a pot with a lid and two ears, from its foot at 0 upwards. */
-const JAR_OUTLINE = [
-  -W * 0.62,
-  0,
-  -W * 0.96,
-  -H * 0.22,
-  -W,
-  -H * 0.46,
-  -W * 0.8,
-  -H * 0.66,
-  -W * 0.5,
-  -H * 0.76,
-  -W * 0.62,
-  -H * 0.84,
-  -W * 0.2,
-  -H * 0.9,
-  -W * 0.16,
-  -H,
-  W * 0.16,
-  -H,
-  W * 0.2,
-  -H * 0.9,
-  W * 0.62,
-  -H * 0.84,
-  W * 0.5,
-  -H * 0.76,
-  W * 0.8,
-  -H * 0.66,
-  W,
-  -H * 0.46,
-  W * 0.96,
-  -H * 0.22,
-  W * 0.62,
-  0,
-]
+const HALF_OUTLINE = [
+  [0.2, 1],
+  [0.24, 0.93],
+  [0.7, 0.88],
+  [0.72, 0.8],
+  [0.52, 0.75],
+  [0.82, 0.66],
+  [1.16, 0.62],
+  [1.2, 0.46],
+  [0.98, 0.4],
+  [0.96, 0.22],
+  [0.62, 0],
+] as const
+const JAR_OUTLINE = soften([
+  ...HALF_OUTLINE.flatMap(([x, y]) => [x * W, -y * H]),
+  ...HALF_OUTLINE.toReversed().flatMap(([x, y]) => [-x * W, -y * H]),
+])
 
 export const shadowJar = secretLook({
   glasses: [lamp, shard],
@@ -129,15 +112,13 @@ export const shadowJar = secretLook({
     const shade = new Graphics()
       .poly(
         JAR_OUTLINE.map((value, i) =>
-          i % 2
-            ? value * 1.3
-            : value * 1.2 - way * (-JAR_OUTLINE[i + 1] / H) * H * LEANS,
+          i % 2 ? value * 1.3 : value * 1.15 + way * JAR_OUTLINE[i + 1] * LEANS,
         ),
       )
       .fill({ color: SHADE, alpha: 0.86 })
     /** What is there, for as long as it rings. */
     const rim = new Graphics({ blendMode: "add" })
-      .poly(JAR_OUTLINE)
+      .poly([...JAR_OUTLINE])
       .stroke({ color: "#ffffff", width: 5 })
     const shards = [-34, -8, 22, 44].map((x, i) => {
       const one = createPart(shard).view
@@ -170,8 +151,10 @@ export const shadowJar = secretLook({
         shade.visible = !isBroken
         // The lamp swings a little, and so does what it throws.
         shade.skew.x = sway * 0.8 + Math.sin(rings) * rings * 0.004
-        rim.visible = rings > 0 && !isBroken
-        rim.alpha = rings / 30
+        // Now and then the light catches an edge of it, for whoever looks twice.
+        const glints = Math.max(0, Math.sin(time / 47)) ** 24 * 0.34
+        rim.visible = !isBroken
+        rim.alpha = Math.max(rings / 30, glints)
         rim.tint = opalTint(time * 6)
         pieces.visible = isBroken
         wall.alpha = 1 + Math.sin(time / 23) * 0.06

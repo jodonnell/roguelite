@@ -19,7 +19,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { createHero } from "@/src/sim/hero"
 import { createKnack } from "@/src/sim/knack"
 import { newRun, play, playUntil, runIn } from "../play"
-import { goTo, told } from "./hide"
+import { goTo, standAt, told } from "./hide"
 
 const HEROES = Object.keys(heroes) as HeroName[]
 
@@ -148,17 +148,58 @@ const answers: Record<OddmentName, (hidden: Hidden) => void> = {
   },
   frontRow({ run, piece }) {
     walkTo(run, piece.x)
-    press(run, { attack: true })
-    press(run, { jump: true })
-    press(run, { dash: true })
-    walkTo(run, piece.x)
-    wait(run, 40)
     play(run, { down: true }, 60)
+    wait(run, 10)
+    press(run, { jump: true })
+    press(run, { attack: true })
+    press(run, { dash: true })
   },
   guestClock() {
     throw new Error("It is in a castle")
   },
 }
+/** A castle in which this small one lies. */
+const castleOf = (
+  kind: OddmentName,
+  from = 1,
+): Readonly<{ run: Run; laid: Laid; seed: number }> => {
+  for (let seed = from; seed < from + 200; seed += 1) {
+    const recipe = ODDMENT_NAMES.filter((name) => name !== kind)
+    const run = newRun({ seed, recipe })
+    const laid = run.secrets.laid.find((one) => one.kind === kind)
+    if (laid) return { run, laid, seed }
+  }
+  throw new Error(`No castle has a ${kind}`)
+}
+
+/** Those that don't ask for a long walk. The others are walked in the open hall. */
+const CLOSE_BY = [
+  "shadowJar",
+  "crookedAunt",
+  "porthole",
+  "heightMarks",
+  "hatTree",
+  "tableForTwo",
+  "frontRow",
+] as const
+
+describe("in the rooms of a castle", () => {
+  it.each(CLOSE_BY)("there is room to answer: %s", (kind) => {
+    let from = 1
+    for (let i = 0; i < 8; i += 1) {
+      const { run, laid, seed } = castleOf(kind, from)
+      from = seed + 1
+      goTo(run, laid.room)
+      run.hero.safeSteps = 1e6
+      const [piece, other] = partsOf(run, laid)
+      standAt(run, piece.x - CELL, piece.y)
+      answers[kind]({ run, laid, piece, other })
+      const { template } = run.castle.rooms[laid.room]
+      expect(laid.isSolved, `seed ${seed}, ${template}`).toBe(true)
+    }
+  })
+})
+
 const inHalls = ODDMENT_NAMES.filter((name) => name !== "guestClock")
 
 describe.each(inHalls)("%s", (kind) => {
@@ -416,17 +457,6 @@ describe("the one in the front row", () => {
     expect(laid.isSolved).toBe(false)
   })
 })
-
-/** A castle in which this small one lies. */
-const castleOf = (kind: OddmentName): Readonly<{ run: Run; laid: Laid }> => {
-  for (let seed = 1; seed < 200; seed += 1) {
-    const recipe = ODDMENT_NAMES.filter((name) => name !== kind)
-    const run = newRun({ seed, recipe })
-    const laid = run.secrets.laid.find((one) => one.kind === kind)
-    if (laid) return { run, laid }
-  }
-  throw new Error(`No castle has a ${kind}`)
-}
 
 describe("a clock that counts its guests", () => {
   it("strikes when one has come often enough, and gives a bundle", () => {
