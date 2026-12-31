@@ -5,7 +5,10 @@ import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import type { Run } from "@/src/sim/state"
 
 /*
  * A bot plays each quirk from the first room to the boss and past it, so that none
@@ -37,6 +40,21 @@ const pairs = names.slice(0, half).map((quirk, i) => ({
   random: i,
 }))
 
+/**
+ * The first castle from this seed on that the bot can get through. It knows no
+ * furniture, and only the dog in the porch lifts one up to the door above it.
+ */
+const castleFrom = (options: Parameters<typeof startRun>[0]): Run => {
+  const run = startRun(options)
+  const { template, exits } = run.castle.rooms[run.at]
+  const { doors } = readPicture(rooms[template])
+  const isOver = exits.some(({ door }) => doors[door].side === "top")
+  if (template !== "porch" || !isOver) return run
+  return castleFrom({ ...options, random: options.random + FAR })
+}
+/** The castles of other tries are this far away. */
+const FAR = 100
+
 const FILES = 4
 
 /** Those of the pairs that are for one of the files, from 0 on. */
@@ -48,7 +66,7 @@ export const testCastles = (file: number) => {
         const named = { name: "Wren Vellum", ...heir }
         const stats = statsOf(named, {})
         stats.damage *= STRONG
-        const run = startRun({ random, heir: named, stats, color: 0 })
+        const run = castleFrom({ random, heir: named, stats, color: 0 })
         const bot = createBot(run, SLEEPY, { random: seedRandom(random) })
         while (!run.ending && run.step < LONGEST) {
           run.hero.health = stats.health

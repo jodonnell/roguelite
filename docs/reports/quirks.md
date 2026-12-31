@@ -73,6 +73,9 @@ is left.
 - Does the great-aunt talk too much?
 - Is the shadow told apart from a foe at a glance, in a full room?
 
+**For those who make rooms:** the test bot can't use furniture, so it never gets out of the porch by its upper door, at any
+level and with any quirk. The castle tests here pass over such castles, and nothing plays quirks in them.
+
 ## Changed outside of this job
 
 - `run.ts`, `hurt.ts`, `strike.ts`, `state.ts`, `events.ts`: a place for what quirks remember (`odd`), a second hook after each step

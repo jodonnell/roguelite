@@ -18,10 +18,12 @@ import { quirksOf } from "./quirks"
 import { createOdd } from "./quirks/odd"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture } from "./rooms/template"
+import { readPicture, type RoomTemplate } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
+import { holdPiece } from "./furniture/piece"
+import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
@@ -50,6 +52,8 @@ export const startRun = ({
   const keeper = { random }
   const castle = buildCastle(keeper)
   const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
+  const furnitureIn = (room: number): RoomTemplate["furniture"] =>
+    rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>
@@ -57,6 +61,7 @@ export const startRun = ({
       plan,
       castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
+      furnitureIn(room),
     ),
   )
   built.forEach((room, i) =>
@@ -96,7 +101,7 @@ export const startRun = ({
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { hero, odd } = run
-  const { grid, foes, loot } = run.rooms[run.at]
+  const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const isBusy = run.ending === "fallen" || odd.busySteps > 0
   const held = isBusy ? NO_INPUT : input
@@ -110,13 +115,17 @@ export const stepRun = (run: Run, input: Input) => {
       readInput(hero, held)
     }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    for (const piece of pieces) holdPiece(piece)
     holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     if (odd.goose) holdStill(odd.goose)
     return
   }
+  const ride = stepFurniture(run)
+  const wasGrounded = hero.isGrounded
   const paced = { ...run.stats, speed: run.stats.speed * odd.pace }
   stepHero(hero, paced, held, grid, run.events)
+  holdOnLedges(run, wasGrounded, ride)
   run.step += 1
   Object.assign(odd, { blow: 1, pace: 1 })
   odd.busySteps = Math.max(0, odd.busySteps - 1)

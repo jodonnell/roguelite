@@ -24,6 +24,7 @@ import { createArrival } from "./glass/arrival"
 import { createBurst } from "./glass/burst"
 import { castleSeed, type Piece, piecesAround, planOf } from "./glass/castle"
 import {
+  type Light,
   createGlassFilter,
   createRoomSources,
   createSmallSource,
@@ -56,7 +57,7 @@ type RoomView = Readonly<{
   /** What is told of the light, over everything. */
   note: Container
   /** Brings what is shown one step nearer to how the room is. */
-  step: (run: Run) => void
+  step: (run: Run, others?: readonly Light[]) => void
   /**
    * Shows the room from this corner, or the whole castle from afar. Tells from
    * where the world is seen.
@@ -542,7 +543,7 @@ export const createRoomView = (): RoomView => {
   return {
     view,
     note,
-    step(run) {
+    step(run, others = []) {
       time += 1
       noteSteps = Math.max(0, noteSteps - 1)
       note.visible = noteSteps > 0
@@ -599,7 +600,7 @@ export const createRoomView = (): RoomView => {
         )
         glass.setSun(painted.sun.x + burst.aside(), painted.sun.y)
         glass.setDoor(door.x - x, door.y - y, reach, calm * DUST)
-        glass.setLights(lights.all(run, lamps, time, { x, y }))
+        glass.setLights(lights.all(run, lamps, time, { x, y }, others))
       }
     },
     draw(run, alpha, corner) {

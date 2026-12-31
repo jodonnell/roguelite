@@ -6,6 +6,7 @@ import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
 import { boxesOf } from "./stepFoes"
+import { strikeFurniture } from "./stepFurniture"
 import { blowOn } from "./tricks"
 
 const PROP_FREEZE = 3
@@ -69,5 +70,6 @@ export const hitIn = (
     hero.streak = Math.min(stats.streakMost, hero.streak + 1)
     hero.streakLeft = stats.streakSteps
   }
-  return foesMet.length + propsMet.length > 0
+  const hasStruck = strikeFurniture(run, box, struck)
+  return foesMet.length + propsMet.length > 0 || hasStruck
 }

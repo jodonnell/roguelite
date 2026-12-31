@@ -8,6 +8,9 @@ import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 
+/** The most that a piece of furniture gives away at once, before the hero's share. */
+const MOST_GIVEN = 40
+
 /** Something that must never be so, and since when it is. */
 export type Trouble = Readonly<{ what: string; step: number }>
 
@@ -148,9 +151,11 @@ export const watch = (run: Run) => {
       }
     }
     const now = goldOf(run)
-    const extra = PAYING.some((name) => hasQuirk(run.heir, name))
-      ? paid(run, MOST_PAID)
-      : 0
+    // Some furniture has gold in it, and says so when it comes out.
+    const gives = run.events.some(({ type }) => type === "furniture")
+    const pays = PAYING.some((name) => hasQuirk(run.heir, name))
+    const extra =
+      (gives ? paid(run, MOST_GIVEN) : 0) + (pays ? paid(run, MOST_PAID) : 0)
     if (now > gold + extra && !hadCards) tell("gold out of nothing")
     if (now < gold && !hadCards) tell("gold out of sight")
     gold = now

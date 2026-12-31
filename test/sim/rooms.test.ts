@@ -47,6 +47,16 @@ describe("the rooms together", () => {
     }
   })
 
+  it.each(templates.filter(([, { kind }]) => kind === "hall"))(
+    "has foes in the hall %s",
+    (_, template) => {
+      const foes = readPicture(template).marks.filter(({ mark }) =>
+        foeByMark(mark),
+      )
+      expect(foes).not.toEqual([])
+    },
+  )
+
   it("has a boss room to walk into from the left and from the right", () => {
     expect(fits("boss", ["left"])).toBe(true)
     expect(fits("boss", ["right"])).toBe(true)

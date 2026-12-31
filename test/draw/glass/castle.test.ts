@@ -59,7 +59,7 @@ test("the screens of a large room are painted from the nearest to the farthest",
   const screens = [0, 1, 2].map((column) => ({ column, row: 0 }))
   run.rooms[run.at] = { ...run.rooms[run.at], screens, doors: [] }
   run.castle.rooms[run.at].exits.length = 0
-  run.hero.x = 1.5 * SCREEN_WIDTH
+  Object.assign(run.hero, { x: 1.5 * SCREEN_WIDTH, y: run.hero.height })
   const columnsOf = (far: number) =>
     piecesAround(run, far).map(({ screen }) => screen.column)
   expect(columnsOf(0)).toEqual([1])
