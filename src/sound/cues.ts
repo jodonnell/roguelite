@@ -7,6 +7,7 @@ import { paceOf } from "./foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
 import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
+import type { EndingPart } from "@/src/sim/endings"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { isRefused } from "@/src/sim/refusal"
@@ -122,6 +123,12 @@ export type Cue = Readonly<
     /** `level` counts all that was ever bought. This may be the last there is of it. */
     | { type: "bought"; level: number; isFull: boolean }
     | { type: "tooDear" }
+    /** A part of the end of the story is told. */
+    | { type: "told"; part: EndingPart }
+    /** The castle of the day, the chronicle and the wardrobe are opened. */
+    | { type: "dayBroke" | "chronicleOpened" | "wardrobeOpened" }
+    /** The options wait for a key, and what came of it. */
+    | { type: "waitsForKey" | "keySet" | "keyRefused" | "keysReset" }
     /** A candle at the gate was lit, or put out. So many burn now. */
     | { type: "candleLit"; count: number; isOut: boolean }
     /** A light flies to the family's window, and is there. */
@@ -473,6 +480,7 @@ const madeOf = ({ has, pegs }: Game["legacy"]["gear"]) =>
 const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   lit: lit.length,
   name: screen.name,
+  part: screen.name === "ending" ? screen.part : null,
   /** Whether the light has come to the window, or null without a light. */
   hasLight: screen.name === "summary" ? screen.hasLight : null,
   refusals: "refusals" in screen ? screen.refusals : 0,
@@ -487,6 +495,15 @@ const lookAt = (screen: Screen, { levels, lit, gear }: Game["legacy"]) => ({
   tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
+/** These don't turn like any other page. */
+const OPENED = {
+  daily: "dayBroke",
+  chronicle: "chronicleOpened",
+  wardrobe: "wardrobeOpened",
+} as Partial<
+  Record<Screen["name"], "dayBroke" | "chronicleOpened" | "wardrobeOpened">
+>
+
 /** Who makes the sound of the light that flies. */
 const LIGHT: readonly Maker[] = ["light"]
 
@@ -500,6 +517,9 @@ export const createListener = (first: Game) => {
     if (now.name !== before.name) {
       if (now.name === "run") return [{ type: "setOut", side }]
       const hush: Cue = { type: "hush", side, voices: "all" }
+      const opened = OPENED[now.name]
+      if (opened) return [hush, { type: opened, side }]
+      if (now.part) return [hush, { type: "told", part: now.part, side }]
       const turned: Cue = { type: "turnedPage", side }
       if (before.name === "title") return [{ type: "begun", side }]
       if (before.name !== "run") return [turned]

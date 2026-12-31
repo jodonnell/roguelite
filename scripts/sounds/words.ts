@@ -55,7 +55,10 @@ const NAMESAKES: Readonly<Record<string, readonly string[]>> = {
 export const furnitureWords = (): string[] =>
   unique(
     filesOf("/furniture/").flatMap(([path, code]) => {
-      const words = wordsIn(code, /\btell\(\s*run,\s*\w+,([^{}]*?)[),;{]/g)
+      const words = wordsIn(
+        code,
+        /\btell\(\s*run,\s*\w+,((?:[^(){}]|\([^()]*\))*?)[),;{]/g,
+      )
       const name = nameOf(path)
       return (NAMESAKES[name] ?? [name]).flatMap((piece) =>
         words.map((word) => `${piece} ${word}`),

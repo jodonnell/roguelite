@@ -72,6 +72,7 @@ const toText = (buffer: AudioBuffer): string => {
 
 const book = readBook()
 const LONGEST = 4
+const SHORT = 1.6
 
 const api = {
   groups: () =>
@@ -89,9 +90,14 @@ const api = {
       const all: Heard[] = []
       let print: number[] = []
       for (let i = 0; i < times; i += 1) {
-        const buffer = await render([{ at: 0, cue }], LONGEST)
-        const samples = toSamples(buffer)
-        all.push(measure(samples, RATE, LEAD))
+        let samples = toSamples(await render([{ at: 0, cue }], SHORT))
+        let one = measure(samples, RATE, LEAD)
+        // Few are so long that they have to be made again, up to their end.
+        if (one.length > SHORT - LEAD - 0.2) {
+          samples = toSamples(await render([{ at: 0, cue }], LONGEST))
+          one = measure(samples, RATE, LEAD)
+        }
+        all.push(one)
         if (i === 0) print = soundPrint(samples[0], RATE, LEAD)
       }
       const louds = all.map(({ loud }) => loud).sort((a, b) => a - b)

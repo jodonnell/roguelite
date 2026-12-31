@@ -311,7 +311,7 @@ export const readBook = (): Book => ({
     ),
     entry("put out", { type: "candleLit", count: 1, isOut: true }),
   ],
-  pages: [
+  "the pages": [
     entry("deed", { type: "deed", deed: "" }),
     ...[1, 2, 3].map((part) => entry(`ending ${part}`, { type: "told", part })),
     ...alone([

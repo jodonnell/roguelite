@@ -1,12 +1,14 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
 import type { Menu } from "@/src/session/menu"
+import type { Bindings } from "@/src/session/bindings"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
 import { type Score, scoreOf } from "./music/score"
 import { comesFirst } from "./first"
 import { createOutput, makeWay, type Output, synthAt, turnTo } from "./output"
+import { createMenuListener } from "./menuCues"
 import { playCue } from "./play"
 import { createVoices } from "./voices"
 
@@ -61,9 +63,11 @@ const createBand = (context: AudioContext, { music }: Output) => {
 export const createSound = (
   game: Game,
   volume: Volume,
-  menu: Pick<Menu, "sinceChange">,
+  menu: Pick<Menu, "sinceChange" | "isListening" | "note">,
+  bindings: Pick<Bindings, "of">,
 ): Sound => {
   const listen = createListener(game)
+  const listenToMenu = createMenuListener(menu, bindings)
   const voices = createVoices()
   let context: AudioContext | null = null
   let output: Output | null = null
@@ -120,13 +124,8 @@ export const createSound = (
       // The press that wakes it is over before it is awake, but is heard as well.
       const cues = sinceMissed < WAKING_STEPS ? [...missed, ...heard] : heard
       missed = []
-      if (volume.sinceChange === 0 || menu.sinceChange === 0) {
-        playCue(synthAt(context, output, 0), {
-          type: "chose",
-          side: 0,
-          heir: null,
-        })
-      }
+      const ofMenu = listenToMenu(volume.sinceChange === 0)
+      if (ofMenu) playCue(synthAt(context, output, 0), ofMenu)
       const merged = mergeCues(cues)
       for (const cue of merged) {
         const alike = merged.filter(({ type }) => type === cue.type)
