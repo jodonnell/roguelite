@@ -4,7 +4,6 @@ import { rooms as templates } from "@/src/sim/rooms"
 import type { RoomTemplate } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { wash } from "../glass/brush"
-import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -105,14 +104,13 @@ const you: Glass = [
     points: ellipse(0, -9, 8, 9, 16),
     colors: ["#fff6d0"],
     light: 1.4,
-    outer: 2.6,
-    cut: fan(0, -9, 4),
+    outer: 2,
   },
   {
-    points: ellipse(0, -22, 6, 6, 12),
+    points: ellipse(0, -23, 7, 7, 14),
     colors: ["#ffe490"],
     light: 1.4,
-    outer: 2.2,
+    outer: 2,
   },
 ]
 const TOY_SIZE = 0.28
@@ -234,7 +232,7 @@ export const modelCastle: FurnitureLook = {
         }
         // It is you, and it waves when you do.
         const { hero } = now
-        here.scale.x = hero.facing
+        here.scale.set(hero.facing * 1.3, 1.3)
         me.pivot.y = hero.isGrounded ? 0 : 5
         shine.tint = opalTint(time)
         shine.alpha = 0.6 + 0.2 * Math.sin(time / 20)
