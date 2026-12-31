@@ -233,13 +233,14 @@ The pictures are from b91dbe79, except where it says otherwise.
   and saw the organ pair in runs only.
 - **In the rules alone:** about 145 runs of families of bots on b91dbe79, 59 more to compare weapons, and about 110 on d6ed41e9 with the mended bot, up to heir 24. They always take the first weapon, and stop after 12 minutes, which counts as not won. That happened mostly to the warhorse and the
   doorward. The groups are small, so take a difference of 20% between heroes as nothing.
+- **Not seen:** the eight foes that were made anew, which came into `main` when I was done. Look at findings 1 and 6 again with them.
 - **For the user to judge:** how the attacks feel in the hand, all sound, and whether the jokes are funny the fifth time.
 
 **For `claude/tester`**
 
 - **The rules throw an error** if the Eiderdowager is dazed while her seam bursts. `stepFoes.ts:215` then puts her to "rest", with the attack "seam", which has none (`eiderdowager.ts:254`, `attack.rest`).
   Seen in what a bot thought ahead, with the rules of the game: a magpie with all ten candles, `dryingLoft`, 2 cracks, step 25911. Her "wake" has none either. I haven't seen it in the browser.
-- `main` is red at GitHub: `test/tester/gates.test.ts` takes 5.0 to 8.2 seconds of a processor and may take 5. Once `duetBot.test.ts` was too slow as well, 60.3 of 60.
+- `main` is red at GitHub: `test/tester/gates.test.ts` takes 5.0 to 8.7 seconds of a processor and may take 5. Once `duetBot.test.ts` was too slow as well, 60.3 of 60.
 - The opening sends in the wrong heir (9). A secret deed that was just done is shown as "?" (19).
 - In `soupWell` bots lose half of their health to 2 foes, in 16 runs. Is it the soup, or the bot?
 
