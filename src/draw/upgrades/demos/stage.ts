@@ -20,6 +20,7 @@ import { createFoesView } from "@/src/draw/foes"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { fan } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
+import type { Glass } from "@/src/draw/glass/paintPart"
 import { arch } from "@/src/draw/glass/shapes"
 import { createHeroView } from "@/src/draw/hero"
 import { floorsOf, inputsOf } from "@/src/draw/lessons/ghost"
@@ -127,6 +128,8 @@ export const createDemoStage = (
   const worn = createWornView()
   const tricks = createTricksView()
   const ground = new Container()
+  /** A demo is shown over and over, and each picture is kept. */
+  const floors = new Map<Demo, Glass>()
   const world = new Container({
     scale: SMALL,
     children: [
@@ -179,7 +182,10 @@ export const createDemoStage = (
     for (const child of ground.removeChildren()) {
       child.destroy({ children: true })
     }
-    ground.addChild(createPart(floorsOf(now.run.rooms[now.run.at])).view)
+    const { demo, run } = now
+    const floor = floors.get(demo) ?? floorsOf(run.rooms[run.at])
+    floors.set(demo, floor)
+    ground.addChild(createPart(floor).view)
     hero.step(now.run)
     foes.step(now.run)
   }
