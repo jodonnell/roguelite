@@ -86,6 +86,9 @@ const hatch = (run: Run): boolean => {
   return true
 }
 
+/** However many thorny finds there are, they take no more than this part of a hit. */
+const MOST_THORNY = 0.6
+
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
 export const hurtHero = (
   run: Run,
@@ -121,12 +124,13 @@ export const hurtHero = (
   const isSwinging = hero.move === "swing" || hero.move === "knack"
   const { steadiness } = blowStats(hero, stats)
   const isSteady = steadiness > 0 && isSwinging
-  const steady = isSteady ? damage * (1 - steadiness) : damage
+  const steady = isSteady ? damage * Math.max(0, 1 - steadiness) : damage
   // No foe or trap fells a hero who is unhurt, however weak the family begins.
   const whole = steady * stats.harm * stats.tender
   const most = by === "other" ? Infinity : stats.health * MOST_AT_ONCE
   const softened = softenByCraft(run, Math.min(whole, most))
-  const taken = harmOf(run, softened) * (1 - gainOf(run, "thorns"))
+  const thorny = Math.min(MOST_THORNY, gainOf(run, "thorns"))
+  const taken = harmOf(run, softened) * (1 - thorny)
   const lost = by === "other" ? taken : softenTrial(run, taken)
   const before = hero.health
   hero.health = Math.max(0, hero.health - lost)
