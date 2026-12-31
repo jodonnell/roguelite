@@ -1,18 +1,29 @@
 import { mix } from "../between"
+import {
+  along,
+  alongLines,
+  between,
+  line,
+  ring,
+  spot,
+  type Stroke,
+  wash,
+} from "../glass/brush"
+import { lampEye, type Look } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
-import { eyesOf, line, NIGHT } from "./faces"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import { type Change, fallenWith, hold, type Moves } from "./moves"
 
-const HOOD = ["#3466a8", "#2b5a9a"]
-const WHITE = "#f4faff"
-const TUNIC = "#4fae5a"
-const SKIN = "#f0a878"
-const RED = ["#ff4a36", "#e83a2c"]
-const GOLD = "#ffcf4a"
-const STEEL = ["#e4f6ff", "#cfeaf6"]
-const GLOVE = "#2a3552"
+const BLUE = "#1f55a8"
+const BLUE_LIGHT = "#5ad0f0"
+const BLUE_DEEP = "#160c4e"
+const WHITE = "#dfe8f4"
+const WHITE_DEEP = "#5a68a8"
+const TEAL = "#1c8a8a"
+const GOLD = "#f0b83c"
+const STEEL = "#b4cfe4"
+const LEATHER = "#6a3a34"
+const EYE = "#52e0ff"
 
 /** The far hand and the knife in it. */
 const holdFar = (x: number, y: number, turn: number): Change => ({
@@ -259,110 +270,331 @@ const moves: Partial<Moves> = {
 const knife: Glass = [
   {
     points: [-14, -6, 14, -6, 14, 6, -14, 6],
-    colors: ["#7a3f2a"],
+    colors: [LEATHER],
     isSharp: true,
     outer: 4,
+    painted: {
+      strokes: [-9, -2, 5].map((x) =>
+        line([x, -6, x + 5, 6], 2, { strength: 0.8 }),
+      ),
+    },
   },
   {
     points: [
       18, -9, 44, -7, 72, -13, 96, -26, 114, -30, 104, -8, 84, 8, 54, 15, 18,
       10,
     ],
-    colors: STEEL,
-    light: 1.1,
-    cut: (x) => (x < 62 ? 0 : 1),
+    colors: [STEEL],
+    light: 1.12,
+    outer: 4.5,
+    inner: 2,
+    cut: alongLines([10, 3, 50, 5, 80, -3, 116, -32]),
+    painted: {
+      deep: "#3a4a8c",
+      high: "#f4fdff",
+      relief: 0.7,
+      grain: 0,
+      strokes: [
+        line([24, 9, 54, 11, 82, 3, 104, -17], 2.4, {
+          paint: "light",
+          strength: 0.9,
+        }),
+        line([26, -4, 40, -3, 46, 1, 40, 3], 2, { strength: 0.6 }),
+      ],
+    },
   },
   {
     points: [10, -18, 21, -17, 21, 18, 10, 18],
     colors: [GOLD],
     isSharp: true,
     outer: 4,
+    painted: {
+      strokes: [-9, 9].map((y) => line([10, y, 21, y], 2, { strength: 0.7 })),
+    },
   },
 ]
+
+/** The rays of a feather, on both sides of its shaft. */
+const rays = (
+  place: (aside: number, along: number) => readonly [number, number],
+  from: number,
+  to: number,
+  wide: number,
+  count: number,
+): Stroke[] =>
+  Array.from({ length: count }, (_, i) => from + ((to - from) * i) / count)
+    .flatMap((at) =>
+      [-1, 1].map((side) => [
+        ...place(0, at),
+        ...place(side * wide * 0.6, at + wide * 0.45),
+        ...place(side * wide, at + wide * 1.1),
+      ]),
+    )
+    .map((points) => line(points, 1.7, { strength: 0.6 }))
 
 /** One of seven in its collar, dark with a white tip. They hang like a fan. */
 const feather = (at: number): Shape[] => {
   const turn = at * 0.31
-  const place = (aside: number, along: number) => [
-    6 + Math.sin(turn) * along + Math.cos(turn) * aside,
-    -44 + Math.cos(turn) * along - Math.sin(turn) * aside,
-  ]
-  const long = 96 - Math.abs(at) * 3
+  const place = (aside: number, along: number) =>
+    [
+      6 + Math.sin(turn) * along + Math.cos(turn) * aside,
+      -44 + Math.cos(turn) * along - Math.sin(turn) * aside,
+    ] as const
+  const long = 97 - Math.abs(at) * 3
   return [
     {
       points: [
-        ...place(-9, 24),
-        ...place(9, 24),
-        ...place(14, long - 22),
-        ...place(9, long - 8),
-        ...place(-9, long - 8),
-        ...place(-14, long - 22),
+        ...place(-8, 24),
+        ...place(8, 24),
+        ...place(14, long - 26),
+        ...place(11, long - 10),
+        ...place(0, long),
+        ...place(-11, long - 10),
+        ...place(-14, long - 26),
       ],
-      colors: [at % 2 ? "#2f7fb8" : "#264c94"],
-      isSharp: true,
+      colors: [at % 2 ? TEAL : BLUE],
       outer: 4,
-    },
-    {
-      points: [
-        ...place(-11, long - 14),
-        ...place(0, long - 19),
-        ...place(11, long - 14),
-        ...place(0, long + 2),
-      ],
-      colors: [WHITE],
-      isSharp: true,
-      light: 1.4,
-      outer: 3.5,
+      painted: {
+        deep: BLUE_DEEP,
+        high: at % 2 ? "#6af0c8" : BLUE_LIGHT,
+        strokes: [
+          ...rays(place, 34, long - 30, 11, 4),
+          // Its tip is white, as if it had been dipped.
+          spot(
+            [
+              ...place(-20, long - 20),
+              ...place(-9, long - 15),
+              ...place(0, long - 24),
+              ...place(9, long - 15),
+              ...place(20, long - 20),
+              ...place(12, long + 6),
+              ...place(-12, long + 6),
+            ],
+            "#ffffff",
+            { strength: 0.96 },
+          ),
+          line([...place(0, 26), ...place(0, long - 3)], 2.2, {
+            strength: 0.75,
+          }),
+          ...(rays(place, long - 18, long - 6, 8, 2).map((stroke) => ({
+            ...stroke,
+            paint: WHITE_DEEP,
+          })) as Stroke[]),
+        ],
+      },
     },
   ]
 }
 
-/** A thief in a hood, with a collar of feathers, a red scarf and two knives. */
+/** The edge of its hood, that lies around the dark. */
+const RIM = [
+  -13, -40, -10, -66, 24, -75, 54, -66, 59, -36, 48, -8, 8, -4, -9, -16,
+]
+
+const helm: Glass = [
+  {
+    // One great dark hood, that shines like a wing.
+    points: [
+      -30, 2, -52, -22, -54, -58, -34, -90, 4, -102, 40, -90, 58, -58, 56, -22,
+      38, 2, 4, 8,
+    ],
+    colors: [BLUE],
+    light: 1.05,
+    outer: 5.5,
+    inner: 2.4,
+    cut: alongLines([-14, -104, -26, -74, -24, -40, -10, 12]),
+    painted: {
+      deep: BLUE_DEEP,
+      high: BLUE_LIGHT,
+      round: 40,
+      hatch: 0.14,
+      grain: 1.2,
+      strokes: [
+        wash([-6, -93, 18, -92, 38, -80], 10, 0.4, "light"),
+        // Green runs over the blue, as it does on a magpie.
+        wash([-44, -60, -36, -34, -26, -14], 14, 0.42, "#1ec8a0"),
+        ...[0, 1, 2, 3].flatMap((row) =>
+          along(
+            [
+              -50 + row * 7,
+              -52 + row * 13,
+              -34,
+              -40 + row * 14,
+              -14,
+              -34 + row * 13,
+            ],
+            3,
+            (x, y) =>
+              line([x - 6, y - 4, x - 1, y + 5, x + 6, y + 3], 2, {
+                strength: 0.65,
+              }),
+          ),
+        ),
+        line([-16, -98, 10, -86, 46, -80], 2, { strength: 0.5 }),
+      ],
+    },
+  },
+  {
+    points: RIM,
+    colors: [GOLD],
+    outer: 3.6,
+    painted: {
+      high: "#fff0a0",
+      strokes: along([...RIM, ...RIM.slice(0, 2)], 22, (x, y) =>
+        spot(
+          ring(x + (24 - x) * 0.06, y + (-40 - y) * 0.06, 1.5).slice(0, 24),
+          "ink",
+        ),
+      ),
+    },
+  },
+  {
+    points: [
+      -7, -40, -4, -60, 24, -68, 49, -60, 53, -36, 43, -13, 10, -9, -5, -20,
+    ],
+    colors: ["#1c1244"],
+    light: 0.62,
+    outer: 3,
+    painted: {
+      deep: "#08041a",
+      strokes: [wash([0, -62, 24, -66, 48, -58], 14, 0.4)],
+    },
+  },
+  {
+    // All that is seen of its face is a mask with a beak, and that smiles.
+    points: [
+      15, -27, 25, -34, 37, -33, 49, -25, 59, -10, 45, -15, 31, -15, 19, -18,
+    ],
+    colors: [GOLD],
+    light: 1.05,
+    outer: 3.6,
+    painted: {
+      deep: "#6a2a3a",
+      high: "#fff0a0",
+      round: 12,
+      strokes: [
+        line([16, -22, 27, -20, 40, -21, 54, -14], 2.2),
+        line([18, -25, 15, -21], 2, { strength: 0.8 }),
+        spot(ring(28, -28, 1.6, 1).slice(0, 24), "ink"),
+        line([26, -34, 38, -31, 50, -23], 2, { paint: "light", strength: 0.6 }),
+      ],
+    },
+  },
+]
+
+const eyesIn = (look: Look): Glass =>
+  ([1, -1] as const).flatMap((inward) =>
+    lampEye(
+      {
+        x: -13 * inward,
+        y: 0,
+        size: 7.8,
+        color: EYE,
+        high: "#8af6ff",
+        inward,
+        hasLash: true,
+        pupil: "#0c0628",
+      },
+      look,
+    ),
+  )
+
+const sleeve = (color: string): Glass => [
+  {
+    points: [35, -8, 46, -11, 57, -6, 59, 4, 50, 11, 37, 9],
+    colors: ["#2c2a5c"],
+    outer: 4,
+    painted: {
+      strokes: [-3, 2].map((y) =>
+        line([50, y, 58, y + 1], 1.6, { strength: 0.8 }),
+      ),
+    },
+  },
+  {
+    points: [-10, -9, 12, -11, 42, -9, 42, 9, 12, 11, -10, 9],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      deep: BLUE_DEEP,
+      high: "#6af0c8",
+      strokes: [
+        // Bands are wound around it.
+        ...[28, 34, 40].map((x) =>
+          line([x - 2, -11, x + 2, 0, x - 1, 11], 1.8, { strength: 0.75 }),
+        ),
+        line([0, -4, 12, 2, 24, 0], 2, { strength: 0.6 }),
+      ],
+    },
+  },
+]
+
+const boot = (color: string): Glass => [
+  {
+    points: [-11, -8, 11, -8, 12, 18, -13, 18],
+    colors: ["#2c3a80"],
+    outer: 4.5,
+    painted: {
+      strokes: [2, 9].map((y) =>
+        line([-12, y, 0, y + 3, 12, y - 1], 1.8, { strength: 0.6 }),
+      ),
+    },
+  },
+  {
+    points: [-13, 13, 12, 13, 27, 23, 30, 36, 27, 40, -12, 40],
+    colors: [color],
+    outer: 4.5,
+    painted: {
+      high: "#ffb870",
+      strokes: [
+        line([-12, 34, 10, 35, 29, 34], 2, { strength: 0.7 }),
+        line([6, 17, 12, 22, 9, 28], 1.8, { strength: 0.6 }),
+        line([12, 15, 18, 21, 16, 27], 1.8, { strength: 0.6 }),
+      ],
+    },
+  },
+]
+
+/** A thief in a hood, with a collar and a tail of feathers, and two knives. */
 export const magpie: HeroGlass = {
   moves,
   anatomy: {
     scale: 0.69,
     neck: { x: 8, y: -90, turn: 0 },
     hat: { x: 2, y: -92 },
-    eyes: { x: 24, y: -44 },
+    eyes: { x: 24, y: -46 },
     nearShoulder: { x: 20, y: -76 },
     farShoulder: { x: -20, y: -76 },
     cape: { x: -22, y: -90 },
     hanging: [1.5, 1.15, 1.3, 1.6, 1.35].map((by) => Math.PI / 2 + by),
   },
   collar: [-3, 3, -2, 2, -1, 1, 0].flatMap(feather),
-  helm: [
-    {
-      points: [
-        -30, 2, -52, -22, -54, -58, -34, -90, 4, -102, 40, -90, 58, -58, 56,
-        -22, 38, 2, 4, 8,
-      ],
-      colors: HOOD,
-      cut: (x, y) => (y < -76 ? 0 : x < -14 ? 1 : 2),
-    },
-    {
-      points: [-8, -62, 24, -70, 50, -62, 53, -36, 44, -14, 8, -12, -10, -34],
-      colors: [NIGHT],
-      light: 0.5,
-    },
-    {
-      points: [-4, -28, 24, -25, 50, -30, 43, -12, 24, -6, 6, -10],
-      colors: [SKIN],
-      outer: 3.5,
-    },
-    line([16, -17, 28, -14, 41, -20, 29, -11]),
-  ],
+  helm,
   // The tip of the hood.
   hat: [
     {
       points: [
         26, 6, 16, -16, -8, -28, -44, -24, -60, -12, -40, -12, -26, -2, -28, 8,
       ],
-      colors: HOOD,
-      cut: (x) => (x < -18 ? 0 : 1),
+      colors: [BLUE],
+      outer: 5,
+      painted: {
+        deep: BLUE_DEEP,
+        high: BLUE_LIGHT,
+        strokes: between(
+          [18, -8, -8, -21, -40, -21, -56, -13],
+          [8, 4, -12, -6, -34, -15, -50, -13],
+          3,
+          (points) => line(points, 2, { strength: 0.6 }),
+        ),
+      },
     },
   ],
-  eyes: eyesOf({ apart: 13, across: 9.5, down: 9.5, shut: WHITE }),
+  eyes: {
+    calm: eyesIn("calm"),
+    tired: eyesIn("tired"),
+    fierce: eyesIn("angry"),
+    hurt: eyesIn("shut"),
+  },
   // Four thin points of light.
   gleam: [
     {
@@ -375,35 +607,91 @@ export const magpie: HeroGlass = {
   ],
   body: [
     {
-      points: [-26, -60, 26, -60, 30, -14, 26, 6, -26, 6, -30, -14],
-      colors: [TUNIC],
-      cut: (x) => (x < 0 ? 0 : 1),
+      points: [-26, -60, 26, -60, 30, -14, 27, 6, 0, 10, -27, 6, -30, -14],
+      colors: ["#34409a"],
+      outer: 5,
+      painted: {
+        deep: BLUE_DEEP,
+        high: "#8ab4ff",
+        // It is quilted, against the cold on roofs.
+        strokes: [-44, -28, -12, 4, 20, 36].flatMap((x) => [
+          line([x, -16, x + 24, 10], 1.6, { strength: 0.5 }),
+          line([x + 14, -16, x - 10, 10], 1.6, { strength: 0.5 }),
+        ]),
+      },
     },
     {
-      points: [-31, -24, 31, -24, 31, -13, -31, -13],
+      points: [-31, -27, 0, -23, 31, -27, 31, -15, 0, -11, -31, -15],
+      colors: [LEATHER],
+      outer: 3.6,
+      painted: {
+        high: "#ffb870",
+        strokes: [-24, -17, 17, 24].map((x) =>
+          spot(ring(x, -20, 1.5).slice(0, 24), "#ffe08a"),
+        ),
+      },
+    },
+    {
+      // A coin that was somebody else's.
+      points: ring(1, -18, 10, 10).slice(0, 24),
       colors: [GOLD],
-      isSharp: true,
-      outer: 4,
+      light: 1.2,
+      outer: 3.6,
+      painted: {
+        high: "#fff3b0",
+        strokes: [
+          line(ring(1, -18, 6.4), 1.4, { width: [1.4], strength: 0.7 }),
+          line([1, -22, 1, -14], 2, { strength: 0.8 }),
+        ],
+      },
     },
   ],
-  nearArm: armOf("#5abc64", GLOVE, 0.85),
-  farArm: armOf("#2f7d44", GLOVE, 0.85),
-  nearLeg: legOf("#a06438", "#3a4f86"),
-  farLeg: legOf("#7a4a2a", "#2c3c68"),
+  nearArm: sleeve(TEAL),
+  farArm: sleeve("#1a5a78"),
+  nearLeg: boot("#9a5a34"),
+  farLeg: boot("#6e3c30"),
+  // The long feathers of its tail.
   cape: [
     {
       points: [
-        0, -11, 24, -16, 52, -13, 80, -22, 106, -20, 92, -4, 108, 14, 78, 14,
-        50, 15, 24, 12, 0, 11,
+        0, -9, 30, -14, 64, -17, 96, -22, 108, -15, 96, -4, 109, 9, 98, 16, 64,
+        15, 30, 13, 0, 9,
       ],
-      colors: RED,
-      isSharp: true,
-      cut: (x, y) => Math.floor((x + y * 0.3) / 36),
+      colors: [TEAL, "#2a6ac0"],
+      outer: 4.5,
+      inner: 2.6,
+      cut: alongLines([-5, 0, 40, -1, 80, -3, 120, -4]),
+      painted: {
+        deep: "#1c0c5a",
+        high: "#6af0c8",
+        round: 9,
+        strokes: [
+          wash([70, -14, 86, -14], 12, 0.5, "#7a3ad0"),
+          wash([70, 8, 86, 8], 12, 0.5, "#1ec8a0"),
+          ...[-8, 7].flatMap((y) => [
+            line([4, y * 0.5, 40, y * 0.9, 74, y, 102, y * 1.4], 2.2, {
+              strength: 0.75,
+            }),
+            ...[14, 26, 38, 50, 62, 74, 86].flatMap((x) =>
+              [-1, 1].map((side) =>
+                line(
+                  [x, y * 0.9, x + 6, y + side * 4, x + 12, y + side * 8],
+                  1.5,
+                  {
+                    strength: 0.55,
+                  },
+                ),
+              ),
+            ),
+          ]),
+        ],
+      },
     },
   ],
   weapon: knife,
   farWeapon: knife,
   weaponLength: 112,
+  glow: { color: "#2a7ab8", floor: "#5ad8ff" },
   bladeLight: ["#e2f6ff", "#9fdcff", "#ffffff"],
-  ownColors: [HOOD[0], WHITE, RED[0], TUNIC],
+  ownColors: [BLUE, WHITE, TEAL, BLUE_LIGHT],
 }
