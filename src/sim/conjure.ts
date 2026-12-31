@@ -2,7 +2,13 @@ import { holdStill } from "./body"
 import type { GameEvent } from "./events"
 import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
-import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
+import {
+  type Deed,
+  effortOf,
+  type HeldSpell,
+  type Place,
+  type Spell,
+} from "./spells/spell"
 import type { Run } from "./state"
 import { blowPages, isGiven } from "./tricks/pages"
 
@@ -81,6 +87,20 @@ const castHeld = (run: Run, held: HeldSpell): boolean => {
 /** Whether a spell has something to do that can't wait. */
 const isDue = (run: Run, { name }: HeldSpell) => !!spellOf(name).isDue?.(run)
 
+/** Both, in the order in which the key tries them. */
+const inOrder = (run: Run) =>
+  bothOf(run).toSorted((a, b) => Number(isDue(run, b)) - Number(isDue(run, a)))
+
+/** What the key would cast now, and where that would do some good. */
+export const aimsNow = (
+  run: Run,
+): Readonly<{ name: SpellName; places: readonly Place[] }> | null => {
+  if (run.ending) return null
+  const held = inOrder(run).find((one) => castsIn(one) >= 1 || isGiven(run))
+  if (!held) return null
+  return { name: held.name, places: spellOf(held.name).aims(run) }
+}
+
 export const castFound = (run: Run) => {
   const { hero, spell } = run
   if (!spell || hero.conjureWait === 0 || run.ending) return
@@ -95,10 +115,8 @@ export const castFound = (run: Run) => {
       ))
   if (!isAble) return
   hero.conjureWait = 0
-  const order = both.toSorted(
-    (a, b) => Number(isDue(run, b)) - Number(isDue(run, a)),
-  )
-  if (!order.some((held) => castHeld(run, held))) say(run, spell.name, "failed")
+  if (!inOrder(run).some((held) => castHeld(run, held)))
+    say(run, spell.name, "failed")
 }
 
 /** What one hit of the blow that the hero is at brings. One that is held back takes longer. */

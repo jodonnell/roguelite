@@ -10,6 +10,7 @@ import {
   foesHere,
   heldNamed,
   isMet,
+  placesOf,
   type Spell,
   tell,
 } from "./spell"
@@ -94,6 +95,7 @@ export const takeItBack: Spell = {
       count: cracksOf(run),
     })
   },
+  aims: (run) => (splintersOf(run) ? placesOf([run.hero]) : []),
   cast(run) {
     const splinters = splintersOf(run)
     if (!splinters) return false

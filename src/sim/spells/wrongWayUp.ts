@@ -19,6 +19,7 @@ import {
   type Spell,
   stun,
   tell,
+  worthOf,
 } from "./spell"
 
 /** The globe is turned over in so many steps, and for so many the room is as it is. */
@@ -121,6 +122,10 @@ export const wrongWayUp: Spell = {
   name: "The Wrong Way Up",
   blurb: "Turn the room over. Who stands falls up, who flies falls down.",
   cost: 170,
+  aims: (run) =>
+    worthOf(
+      foesHere(run).filter((foe) => foe.safeSteps === 0 && isInSight(foe, run)),
+    ),
   cast(run) {
     const { x, y, width, height } = run.hero
     conjure(run, { spell: "wrongWayUp", look: "globe", x, y, width, height })

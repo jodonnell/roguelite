@@ -24,6 +24,8 @@ const AHEAD = 58
 const GRAVITY = 1.2
 const GROWING_STEPS = 18
 const LASTS = 900
+/** Whoever walks here from no farther than this is soon on it. */
+const COMES_FROM = 360
 /** What it takes, in plain blows. */
 const DAMAGE = 1.5
 const FLING_UP = 25
@@ -85,6 +87,18 @@ export const springCabbage: Spell = {
   name: "Spring Cabbage",
   blurb: "Plant a cabbage. It flings up whoever steps on it.",
   cost: 110,
+  aims(run) {
+    const place = placeFor(run)
+    const comes = foesHere(run).some(
+      ({ x, y, vx, isGrounded, kind }) =>
+        isGrounded &&
+        kindOf(kind).weight < TOO_HEAVY &&
+        Math.abs(y - place.y) < HEIGHT &&
+        Math.abs(x - place.x) < COMES_FROM &&
+        vx * (place.x - x) > 0,
+    )
+    return comes ? [place] : []
+  },
   cast(run) {
     run.conjured = run.conjured.filter(({ spell }) => spell !== "springCabbage")
     const place = placeFor(run)

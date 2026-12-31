@@ -13,6 +13,7 @@ import {
   stun,
   targetOf,
   tell,
+  worthOf,
 } from "./spell"
 
 /** How far the first may be, and how far each from the last. */
@@ -116,6 +117,17 @@ export const stitchInTime: Spell = {
   name: "A Stitch in Time",
   blurb: "Sew foes together. What happens to one happens to all.",
   cost: 160,
+  aims(run) {
+    const all: Foe[] = []
+    let next = targetOf(run, REACH)
+    while (next && all.length < MOST) {
+      all.push(next)
+      next = foesInSight(run, next, FROM_THERE).find(
+        (foe) => !all.includes(foe),
+      )
+    }
+    return worthOf(all)
+  },
   cast(run) {
     const foe = targetOf(run, REACH)
     if (!foe) return false

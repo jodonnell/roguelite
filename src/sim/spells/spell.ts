@@ -38,6 +38,8 @@ export type Conjured = Body & {
   healths?: number[]
 }
 
+export type Place = Readonly<{ x: number; y: number }>
+
 /** What a found spell does, for whoever shows it. */
 export type Deed =
   /** It is there to be found, or was taken. */
@@ -66,6 +68,11 @@ export type Spell = Readonly<{
   isReflex?: boolean
   /** Whether it has something to do that can't wait for another spell. */
   isDue?: (run: Run) => boolean
+  /**
+   * Where it would do some good if it were cast now, at the feet of whoever is there.
+   * None says that it is better kept. This is shown, so it changes nothing.
+   */
+  aims: (run: Run) => readonly Place[]
   /** Casts it. Tells whether there was any use in it: otherwise it costs nothing. */
   cast: (run: Run) => boolean
   /** One step of what it has conjured. Tells whether that is still there. */
@@ -209,6 +216,14 @@ export const targetOf = (run: Run, reach: number): Foe | undefined => {
   const seen = foesInSight(run, hero, reach)
   return seen.find(({ x }) => (x - hero.x) * hero.facing > 0) ?? seen[0]
 }
+
+/** Where these stand. */
+export const placesOf = (bodies: readonly Body[]): readonly Place[] =>
+  bodies.map(({ x, y }) => ({ x, y }))
+
+/** For one that is meant for many: one is only worth it if nothing moves that. */
+export const worthOf = (foes: readonly Foe[]): readonly Place[] =>
+  foes.length > 1 || foes.some(isSteady) ? placesOf(foes) : []
 
 /** For so many steps at least, a foe can do nothing. */
 export const stun = (foe: Foe, steps: number) => {
