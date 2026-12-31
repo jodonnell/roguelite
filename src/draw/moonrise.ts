@@ -47,7 +47,7 @@ const moon: Glass = [
   {
     points: ring(0, 0, SIZE).slice(0, 24),
     colors: ["#ffe9a0"],
-    light: 1.35,
+    light: 0.9,
     outer: 7,
     painted: {
       deep: "#e8a070",
@@ -93,6 +93,11 @@ type MoonriseView = Readonly<{
   step: (run: Run) => void
   draw: (run: Run, alpha: number) => void
 }>
+
+const isRising = (event: Run["events"][number]) =>
+  event.type === "antic" &&
+  event.foe === "hundredwight" &&
+  event.what === "rises"
 
 const easeInOut = (part: number) => part * part * (3 - 2 * part)
 const clamp = (part: number) => Math.max(0, Math.min(1, part))
@@ -170,6 +175,8 @@ export const createMoonriseView = (): MoonriseView => {
     back,
     view,
     step(run) {
+      // From when he gets up there is time enough to paint what comes at his end.
+      if (run.events.some(isRising)) preloadGlass([moon, cloud], true)
       for (const event of run.events) {
         if (event.type === "room") clear()
         const isHim = event.type === "foeFell" && event.kind === "hundredwight"
