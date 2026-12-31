@@ -345,8 +345,14 @@ describe("an heir that sets out further in", () => {
   })
 
   it("meets bolder foes than who begins at the top", () => {
-    const boldest = (run: Run) =>
-      Math.max(...run.rooms.map(({ boldness }) => boldness))
+    /** The mean of some castles, as a short one has no far halls. */
+    const boldest = (part: number) => {
+      const seeds = Array.from({ length: 12 }, (_, seed) => seed + 1)
+      const all = seeds.map((seed) =>
+        Math.max(...runAt(part, { seed }).rooms.map((room) => room.boldness)),
+      )
+      return all.reduce((sum, one) => sum + one, 0) / all.length
+    }
     const first = (run: Run) =>
       Math.min(
         ...run.castle.rooms.flatMap(({ away }, room) =>
@@ -354,8 +360,8 @@ describe("an heir that sets out further in", () => {
         ),
       )
     expect(first(runAt(1))).toBeGreaterThan(first(runAt(0)))
-    expect(boldest(runAt(1))).toBeGreaterThan(boldest(runAt(0)))
-    expect(boldest(runAt(LAST_PART))).toBeGreaterThan(boldest(runAt(1)))
+    expect(boldest(1)).toBeGreaterThan(boldest(0))
+    expect(boldest(LAST_PART)).toBeGreaterThan(boldest(1))
   })
 
   it("is hit harder by the same blow", () => {
