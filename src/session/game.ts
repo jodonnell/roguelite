@@ -20,7 +20,12 @@ export type Screen =
       refusals: number
     }
   | { name: "run"; run: Run; isPaused: boolean }
-  | { name: "summary"; run: Run }
+  | {
+      name: "summary"
+      run: Run
+      /** The light has reached the heir's pane in the family's window. */
+      hasLight: boolean
+    }
 type ScreenName = Screen["name"]
 /** An heir by its number, an upgrade, or the way into the castle. */
 type Choice = number | UpgradeName | "go"
@@ -31,7 +36,7 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
-  /** Chooses what a mouse points at, if it is on the page that is shown. */
+  /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
 
@@ -45,6 +50,8 @@ const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   run: 0,
   summary: 40,
 }
+/** On the last page, for how long the light is on its way, unless it is hurried. */
+export const LIGHT_STEPS = 87
 /** For how long a run is still shown after its end. */
 const FALLEN_STEPS = 110
 const WON_STEPS = 260
@@ -137,11 +144,14 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (run.endingSteps < lastSteps) break
         endRun(legacy, run)
         save()
-        show({ name: "summary", run })
+        show({ name: "summary", run, hasLight: false })
         break
       }
       case "summary":
-        if (isConfirmed) showHeirs()
+        if (screen.hasLight && isConfirmed) showHeirs()
+        else if (isConfirmed || shownSteps >= LIGHT_STEPS) {
+          screen.hasLight = true
+        }
         break
     }
   }
