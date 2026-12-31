@@ -10,6 +10,7 @@ import { isHeavy } from "./heavy"
 import {
   drop,
   farBetween,
+  handOf,
   type Knot,
   type Pull,
   sewnFoes,
@@ -120,6 +121,19 @@ export const daze = (foe: Foe) => {
   foe.stunSteps = DAZED_STEPS
 }
 
+/** The same for one that has flown, or whom she has flown through. */
+export const layDown = (yarn: Yarn, foe: Foe) => {
+  daze(foe)
+  yarn.laid.push(foe.id)
+}
+
+/** Whether the first knot is nearer to her hand than the last. */
+export const isFirstNearer = (run: Run, { knots }: Yarn): boolean => {
+  if (knots.length < 2) return false
+  const hand = handOf(run)
+  return farBetween(knots[0], hand) < farBetween(knots[knots.length - 1], hand)
+}
+
 const letGo = (yarn: Yarn) => {
   yarn.knots.forEach((knot, i) => drop(yarn, knot, i % 2 ? 4 : -4))
   yarn.knots = []
@@ -142,7 +156,7 @@ const gather = (run: Run, yarn: Yarn, pull: Pull) => {
     if (met.includes(foe))
       hurtFoe(run, foe, damage * MEET_DAMAGE, way, { kind: "knack" })
     foe.vx = -way * 2
-    daze(foe)
+    layDown(yarn, foe)
   }
   // The more are flung at a heavy one, the more it feels it.
   for (const foe of foes.filter(isHeavy)) {
@@ -179,7 +193,7 @@ const fetch = (run: Run, yarn: Yarn, pull: Pull) => {
     kind: "knack",
   })
   foe.vx = 0
-  daze(foe)
+  layDown(yarn, foe)
 }
 
 const faceTo = ({ hero }: Run, x: number) => {
@@ -256,8 +270,8 @@ const PULLS = { gather, fetch, fly }
 
 export const stepPull = (run: Run, yarn: Yarn) => {
   const { pull } = yarn
-  // How she swings is in `swing.ts`.
-  if (!pull || pull.kind === "swing") return
+  // How she swings is in `swing.ts`, and how she stitches in `stitch.ts`.
+  if (!pull || pull.kind === "swing" || pull.kind === "stitch") return
   pull.steps += 1
   if (pull.steps <= TIGHT_STEPS) return
   PULLS[pull.kind](run, yarn, pull)

@@ -1,4 +1,3 @@
-import { playReady } from "../heroes/ready"
 import { bar, later, noise, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
@@ -55,5 +54,22 @@ export const angler: KnackSounds = {
     noise(synth, { from: 300, to: 3000, length: 0.3, loud: 0.38, q: 0.7 })
     tone(synth, { from: 110, to: 520, length: 0.2, loud: 0.26 })
   },
-  full: (synth) => playReady(synth, "angler"),
+  // Heels on a hull, and there is less and less patience in them.
+  kick(synth, force) {
+    for (const after of [0, 0.09]) {
+      const knock = { from: 300 + 160 * force, to: 130, length: 0.07 }
+      tone(later(synth, after), {
+        type: "triangle",
+        ...knock,
+        attack: 0.002,
+        loud: 0.14 + 0.16 * force,
+      })
+    }
+  },
+  // One goes under the others: three knocks, going down.
+  turn(synth) {
+    for (const [i, pitch] of [620, 520, 390].entries()) {
+      bar(later(synth, i * 0.05), { pitch, length: 0.12, loud: 0.16 })
+    }
+  },
 }

@@ -49,6 +49,12 @@ export const holdFinds = ({ finds: { things } }: Run) => {
   }
 }
 
+/** Lets finds answer to a foe that the hero has met, before that hurts it. */
+export const meetFoes = (run: Run) => {
+  if (run.ending) return
+  for (const name of run.finds.has) findOf(name).meets?.(run)
+}
+
 /** Lets all finds do what they do, by what has happened in this step. */
 export const stepFinds = (run: Run) => {
   run.finds.force = 1

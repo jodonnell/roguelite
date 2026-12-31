@@ -1,4 +1,4 @@
-import { middleOf } from "@/src/sim/body"
+import { type Direction, middleOf } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
 import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
@@ -11,7 +11,15 @@ import { turnBack } from "@/src/sim/turnBack"
 import { hitIn, hitProp } from "@/src/sim/hits"
 import { awayFrom } from "@/src/sim/strike"
 import { ringBack } from "@/src/sim/tricks"
+import {
+  GLIDE_STEPS,
+  glide,
+  isButtered,
+  pushOff,
+  skittleAll,
+} from "./bell/butter"
 import { wardsOff } from "./bell/charge"
+import { isFull, isUnhurried, keep, WAIT_STEPS } from "./bell/clapper"
 import {
   gain,
   type Place,
@@ -26,7 +34,8 @@ import type { Blow, BlowKind, Harm, Knack } from "./knack"
  * The bellguard's bell. He ducks into it, and nothing gets through. What hits it in
  * the first moment makes it ring: that stuns what is near, turns shots back and gives
  * him light. What hits it later knocks it over his eyes. He spends the light on a toll
- * of the bell, on the third of his blows, or on a charge: see `bell/charge.ts`.
+ * of the bell, on the third of a row of blows, or on a charge: see `bell/charge.ts`. Or he
+ * saves it: until then, it is only lost by hits and in a fight that he stays out of.
  */
 
 export { MOST_TOLLS, TOLL_STEPS } from "./bell/light"
@@ -48,6 +57,8 @@ export type BellguardKnack = {
   /** How much light he has, one for each thing caught, and for how many steps. */
   tolls: number
   tollSteps: number
+  /** The next blow, or the one that he strikes now, answers a ring, and spends none. */
+  answers: boolean
   /** The blow that they went into. It may hit more than one foe. */
   mighty: { key: string; from: number; tolls: number; hasRung: boolean } | null
   /** Where that blow rings at the end of this step, and how far. */
@@ -58,6 +69,15 @@ export type BellguardKnack = {
   breaking: number[]
   /** All that is hit just now is hit by a toll. */
   isTolling: boolean
+  /** How many hits it has kept since he ducked, see `bell/clapper.ts`. */
+  kept: number
+  /**
+   * Which way it races, for how many steps it still comes back from a wall, and whom it
+   * has met on this way, by number: see `bell/butter.ts`.
+   */
+  way: Direction
+  rebound: number
+  skittled: number[]
 }
 
 /** For how long the bell rings, from the step in which he ducks. */
@@ -126,6 +146,7 @@ const farFrom = (a: Place, b: Place) => Math.hypot(a.x - b.x, a.y - b.y)
 const moveBell = (state: BellguardKnack, bell: BellguardKnack["bell"]) => {
   state.bell = bell
   state.bellSteps = 0
+  state.kept = 0
 }
 
 const duck = (state: BellguardKnack, run: Run) => {
@@ -140,6 +161,7 @@ const duck = (state: BellguardKnack, run: Run) => {
   hero.safeSteps = 0
   moveBell(state, "down")
   startMove(hero, "knack")
+  if (isButtered(run)) pushOff(state, run)
   tell(run, "duck", 0)
 }
 
@@ -199,6 +221,7 @@ const ring = (
   if (!isSpiky) gain(state, run)
   hero.chain = 2
   hero.chainLeft = ANSWER_STEPS
+  state.answers = true
 }
 
 /** He strikes the bell from within, with all the light that he has. */
@@ -244,7 +267,7 @@ const knock = (state: BellguardKnack, run: Run, harm: Harm) => {
   hero.vx = ((hero.x < fromX ? -1 : 1) * KNOCK_BACK) / stats.weight
   if (by === "spikes") hero.vy = -KNOCK_UP
   hero.safeSteps = OVER_SAFE_STEPS
-  state.tolls = 0
+  state.tolls = Math.max(0, state.tolls - 1)
   moveBell(state, "over")
   run.freeze = Math.max(run.freeze, RING_FREEZE / 2)
 }
@@ -268,6 +291,13 @@ const bowl = (run: Run, foe: Foe) => {
 const canDuck = ({ rest, bell }: BellguardKnack, { move, spellWait }: Hero) =>
   spellWait > 0 && rest === 0 && bell === "worn" && move !== "hurt"
 
+/** For how long he can stay in it. */
+const mostSteps = (run: Run) =>
+  Math.max(
+    isUnhurried(run) ? WAIT_STEPS : MOST_STEPS,
+    isButtered(run) ? GLIDE_STEPS : 0,
+  )
+
 const CHARGED: readonly BlowKind[] = ["swing", "plunge", "slam", "throw"]
 
 /**
@@ -279,12 +309,23 @@ const keyOf = ({ hero, step }: Run, { kind }: Blow) =>
     ? `${kind} ${hero.swings}`
     : `${kind} ${step}`
 
-/** Only the third blow spends the light, or what flies or swings about by it. */
-const savesLight = ({ hero, stats }: Run, { kind }: Blow) =>
+/**
+ * Only the third blow of a row spends the light, or what flies or swings about by it.
+ * The answer to a ring is as heavy, but keeps it, so that it can pile up.
+ */
+const savesLight = (
+  { answers }: BellguardKnack,
+  { hero, stats }: Run,
+  { kind }: Blow,
+) =>
   stats.ownAttack === "bellguard" &&
   (kind === "swing"
-    ? hero.move === "swing" && hero.chain !== 3
+    ? hero.move === "swing" && (answers || hero.chain !== 3)
     : kind !== "throw" || (hero.thrown ?? hero).chain !== 3)
+
+/** That blow was struck, or he has let the moment go by. */
+const hasAnswered = ({ hero }: Run) =>
+  hero.move === "swing" ? hero.chain !== 3 : hero.chain !== 2
 
 /** Whether the last mighty blow still goes on. */
 const goesOn = ({ mighty }: BellguardKnack, run: Run, blow: Blow) => {
@@ -306,12 +347,17 @@ export const bellguard: Knack<BellguardKnack> = {
     caught: null,
     tolls: 0,
     tollSteps: 0,
+    answers: false,
     mighty: null,
     echo: null,
     rammed: [],
     pushed: [],
     breaking: [],
     isTolling: false,
+    kept: 0,
+    way: 1,
+    rebound: 0,
+    skittled: [],
   }),
 
   step(state, run) {
@@ -320,7 +366,9 @@ export const bellguard: Knack<BellguardKnack> = {
     state.rest = Math.max(0, state.rest - 1)
     state.safeSteps = Math.max(0, state.safeSteps - 1)
     state.fall = hero.vy
-    if (state.tolls > 0) {
+    if (state.answers && hasAnswered(run)) state.answers = false
+    // It waits for him on his way to the next fight.
+    if (state.tolls > 0 && run.rooms[run.at].foes.length > 0) {
       state.tollSteps -= 1
       if (state.tollSteps <= 0) {
         state.tolls = 0
@@ -338,15 +386,22 @@ export const bellguard: Knack<BellguardKnack> = {
       else hero.attackWait = Math.max(hero.attackWait, 2)
     } else if (bell === "down") {
       const isLetGo = !hero.held.spell && bellSteps >= LEAST_STEPS
-      if (isLetGo || bellSteps >= MOST_STEPS) rise(state, run)
+      const isOver = isLetGo || bellSteps >= mostSteps(run)
+      if (isFull(state) || (isOver && state.kept > 0)) toll(state, run)
+      else if (isOver) rise(state, run)
     }
     if (bell === "over" && bellSteps >= OVER_STEPS) rise(state, run)
   },
 
-  move({ bell }, { hero, stats }) {
-    if (bell === "over") {
+  move(state, run) {
+    const { hero, stats } = run
+    if (state.bell === "over") {
       const way = Number(hero.held.right) - Number(hero.held.left)
       hero.vx += (way * stats.speed * OVER_SPEED - hero.vx) * 0.2
+      return
+    }
+    if (hero.isGrounded && isButtered(run)) {
+      glide(state, run)
       return
     }
     const isFast = Math.abs(hero.vx) > stats.speed * SLIDES_FROM
@@ -362,6 +417,12 @@ export const bellguard: Knack<BellguardKnack> = {
     if (wardsOff(state, run, harm)) return true
     if (state.bell !== "down") return false
     if (state.caught) return true
+    // It goes through whoever only stands there, and leaves the rest to the rim.
+    if (foe && foe.mood !== "strike" && isButtered(run)) return true
+    if (isUnhurried(run) && by !== "spikes") {
+      keep(state, run, harm, sideOf(run.hero, harm))
+      return true
+    }
     if (state.bellSteps >= RING_WITHIN) {
       if (foe && canBowl(run, foe)) bowl(run, foe)
       else knock(state, run, harm)
@@ -395,7 +456,7 @@ export const bellguard: Knack<BellguardKnack> = {
       blow.isMighty ||= state.isTolling || state.breaking.includes(blow.foe.id)
       return
     }
-    if (!CHARGED.includes(blow.kind) || savesLight(run, blow)) return
+    if (!CHARGED.includes(blow.kind) || savesLight(state, run, blow)) return
     if (!goesOn(state, run, blow)) {
       state.mighty = null
       if (state.tolls === 0) return
@@ -427,6 +488,7 @@ export const bellguard: Knack<BellguardKnack> = {
     state.caught = null
     state.echo = null
     if (caught) ring(state, run, caught)
+    else if (state.bell === "down" && isButtered(run)) skittleAll(state, run)
     if (echo) ringOut(run, echo, echo.reach)
   },
 

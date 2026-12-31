@@ -15,10 +15,16 @@ export type Scene = Readonly<{
     isWeak?: true
     /** It goes for the hero, and doesn't only stand there. */
     isAwake?: true
+    /** It is held up as high as a jump. */
+    isAloft?: true
   }>[]
   beats: readonly Beat[]
   /** The step in which something hits the hero. */
   hurtAt?: number
+  /** The step in which all of them attack. */
+  attacksAt?: number
+  /** The steps in which something flies at the hero, for its knack to catch. */
+  catches?: readonly number[]
   /** The part of its health that the hero has. Its health is only seen then. */
   health?: number
   hasSpell?: true
@@ -39,6 +45,29 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     ],
     beats: [[24], [2, "spell"], [150], [30, "attack"], [30]],
   },
+  answeringMirror: {
+    foes: [{ away: 3.6 }, { away: 6.4, kind: "puddlewick" }],
+    beats: [[34], [2, "right", "dash"], [100]],
+    // It draws back, and is met in the middle of its attack.
+    attacksAt: 14,
+  },
+  bosunsWhistle: {
+    foes: [{ away: 1.6 }, { away: 5 }, { away: 6.6, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [40], [36, "right"], [150]],
+  },
+  barelyUsedChandelier: {
+    foes: [{ away: 2 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [2, "attack"],
+      [26],
+      [40, "spell"],
+      [26, "right"],
+      [40],
+      [2, "spell"],
+      [60],
+    ],
+  },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
     beats: [[210]],
@@ -51,9 +80,51 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 4, isAwake: true }, { away: 7 }],
     beats: [[16], [2, "spell"], [70], [14, "attack"], [80]],
   },
+  catsHelp: {
+    // One that only stands there would be drawn back out of her reach.
+    foes: [
+      { away: 6, isAwake: true },
+      { away: 7.6, kind: "puddlewick" },
+      { away: 9 },
+    ],
+    beats: [[16], [2, "spell"], [32], [2, "spell"], [44], ...swings(1), [80]],
+  },
+  cheeseWire: {
+    foes: [{ away: 3.4 }, { away: 5.4, kind: "puddlewick" }, { away: 7.4 }],
+    beats: [[16], [2, "spell"], [150]],
+  },
+  carouselTicket: {
+    foes: [{ away: 6, kind: "puddlewick" }],
+    beats: [[12], [2, "right", "spell"], [175, "right"]],
+  },
+  bouquetBoots: {
+    foes: [{ away: 8.6 }],
+    beats: [[16], [2, "spell"], [130], ...swings(2, 30), [50]],
+  },
+  clingingSeed: {
+    foes: [{ away: 3.4 }, { away: 7, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [44], ...swings(2, 30), [2, "spell"], [90]],
+  },
+  conductorsBaton: {
+    foes: [{ away: 8.4 }],
+    beats: [
+      [16],
+      [2, "spell"],
+      [40],
+      [8, "left"],
+      [2, "right", "spell"],
+      [50],
+      ...swings(3, 32),
+      [50],
+    ],
+  },
   cometOnALeash: {
     foes: [{ away: 2.1 }, { away: 6 }, { away: 7.8, kind: "puddlewick" }],
     beats: [[110], [2, "right", "dash"], [90]],
+  },
+  darningNeedle: {
+    foes: [{ away: 1.6 }, { away: 6.4 }],
+    beats: [[20], ...swings(1), [40, "right"], ...swings(3), [50]],
   },
   dragonsLeftovers: {
     foes: [{ away: 3.4 }, { away: 5.6, kind: "puddlewick" }],
@@ -68,6 +139,17 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(3), [80]],
     hurtAt: 170,
+  },
+  flightyCarpet: {
+    foes: [{ away: 3.2 }, { away: 5.4, kind: "puddlewick" }],
+    beats: [
+      [16],
+      [15, "right", "jump"],
+      [2, "right", "dash"],
+      [54],
+      [12, "left", "jump"],
+      [90],
+    ],
   },
   greedyWishbone: {
     foes: [
@@ -93,6 +175,22 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     ],
     beats: [[20], ...swings(1), [230]],
   },
+  homesickString: {
+    foes: [{ away: 6.4 }, { away: 3.4, kind: "puddlewick" }],
+    beats: [
+      [10],
+      [38, "spell"],
+      [12],
+      [2, "attack"],
+      [84],
+      [2, "attack"],
+      [84],
+    ],
+  },
+  hotButter: {
+    foes: [{ away: 3 }, { away: 5.6, kind: "puddlewick" }, { away: 8 }],
+    beats: [[24], [66, "spell"], [70]],
+  },
   jamJarEcho: {
     foes: [{ away: -1.8 }, { away: 2.4 }, { away: 4.6, kind: "puddlewick" }],
     beats: [[34], [2, "conjure"], [90]],
@@ -102,6 +200,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 1.6 }],
     beats: [[20], ...swings(1), [2, "conjure"], [44], ...swings(3), [30]],
     hasSpell: true,
+  },
+  knightsThimble: {
+    foes: [{ away: 2.8 }, { away: 4.8, kind: "puddlewick" }],
+    beats: [[16], ...swings(1), [2, "spell"], [36], [2, "spell"], [40]],
   },
   lastCandleEnd: {
     foes: [{ away: 1.6 }],
@@ -140,6 +242,14 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
     foes: [{ away: 6.5 }],
     beats: [[40], [2, "spell"], [40], [40, "attack"], [40]],
   },
+  oneSkittle: {
+    foes: [{ away: 1.6 }, { away: 4, kind: "puddlewick" }, { away: 6.6 }],
+    beats: [[20], ...swings(1), [90], ...swings(1), [70]],
+  },
+  olderSister: {
+    foes: [{ away: -2.4 }, { away: 2.4 }, { away: 3.8, kind: "puddlewick" }],
+    beats: [[20], [2, "spell"], [40], ...swings(4), [40]],
+  },
   pickledBees: {
     foes: [{ away: 1.6 }, { away: 5, kind: "puddlewick" }, { away: 7 }],
     beats: [[20], ...swings(4), [70]],
@@ -152,6 +262,10 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       { away: 7.6, kind: "puddlewick" },
     ],
     beats: [[24], ...swings(1), [110]],
+  },
+  prizePumpkin: {
+    foes: [{ away: 1.6 }, { away: 3.4, kind: "puddlewick" }, { away: 7 }],
+    beats: [[16], ...swings(1), [100], ...swings(1), [90]],
   },
   quarrelsomeKettle: {
     foes: [{ away: 0.9 }, { away: -1.6, kind: "puddlewick" }],
@@ -171,6 +285,13 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       [90],
     ],
   },
+  skyNail: {
+    foes: [
+      { away: 1.7, isAloft: true },
+      { away: 5, kind: "puddlewick" },
+    ],
+    beats: [[20], [16, "jump"], ...swings(5, 30), [70]],
+  },
   sockThunder: {
     foes: [{ away: -1.8 }, { away: 1.8 }, { away: 3.8, kind: "puddlewick" }],
     beats: [[20], [16, "jump"], [4], [50, "down", "attack"], [60]],
@@ -188,10 +309,18 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
       [70],
     ],
   },
+  spilledBreakfast: {
+    foes: [{ away: 2 }, { away: 6.4, isAwake: true }],
+    beats: [[16], [2, "attack"], [26], [34, "spell"], [160]],
+  },
   tableForOne: {
     foes: [{ away: 1.9 }],
     beats: [[20], ...swings(1), [60], ...swings(3), [40]],
     hurtAt: 60,
+  },
+  teacupStorm: {
+    foes: [{ away: -2 }, { away: 2.4 }, { away: 6, kind: "puddlewick" }],
+    beats: [[24], [2, "spell"], [90], [24, "left"], [40, "right"], [20]],
   },
   threeLeggedMetronome: {
     foes: [{ away: 1.6 }],
@@ -204,5 +333,31 @@ export const scenes: Readonly<Record<FindName, Scene>> = {
   wrongMill: {
     foes: [{ away: 4 }, { away: 5.6, kind: "puddlewick" }],
     beats: [[16], [2, "spell"], [120]],
+  },
+  welcomeMat: {
+    foes: [{ away: 2.4 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[20], [20, "right", "jump"], [120, "jump"]],
+    hasSpell: true,
+  },
+  tuningFork: {
+    foes: [{ away: 1.6 }, { away: 4.4, kind: "puddlewick" }, { away: 7 }],
+    beats: [[20], ...swings(3, 60), [40]],
+  },
+  wormWithAmbitions: {
+    foes: [{ away: 7.4 }, { away: 9.6, kind: "puddlewick" }],
+    beats: [[24], [2, "spell"], [56], [2, "attack"], [70]],
+  },
+  unhurriedClapper: {
+    foes: [{ away: -2 }, { away: 2.2 }, { away: 4.6, kind: "puddlewick" }],
+    beats: [[24], [92, "spell"], [80]],
+    catches: [36, 66],
+  },
+  toastingFork: {
+    foes: [{ away: 4 }, { away: 5.6, kind: "puddlewick" }],
+    beats: [[16], [2, "right", "spell"], [80, "right"], [60]],
+  },
+  weathervaneShoe: {
+    foes: [{ away: 4 }, { away: 6, kind: "puddlewick" }],
+    beats: [[16], [2, "right", "spell"], [17, "right"], [75, "right", "jump"]],
   },
 }

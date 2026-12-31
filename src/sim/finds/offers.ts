@@ -11,6 +11,7 @@ import { giveFind } from "./bag"
 import type { Offer, Seller } from "./find"
 import { floorUnder } from "./harm"
 import { type FindName, findNames, findOf } from "./index"
+import { pickOwn } from "./own"
 import { canTurnUp } from "./spellbook"
 
 /*
@@ -50,23 +51,25 @@ export const dealCards = (run: Run): FindName[] => {
         canTurnUp(run, name) &&
         ![...has, ...(seller?.stock ?? []), ...cards].includes(name),
     )
-  const among = (fits: (name: FindName) => boolean) => {
-    const fitting = left().filter(fits)
-    return fitting.length > 0 ? fitting : left()
+  /** The first of these wishes that any find fits, or else any find. */
+  const among = (...wishes: ((name: FindName) => boolean)[]) => {
+    const all = left()
+    const fitting = wishes.map((fits) => all.filter(fits))
+    return fitting.find(({ length }) => length > 0) ?? all
   }
   const mine = themesOf(has)
-  cards.push(
-    pick(
-      run,
-      among((name) => mine.includes(findOf(name).theme)),
-    ),
-  )
+  const own = pickOwn(run, left())
+  if (own) cards.push(own)
+  // No more than one of the hero's own, so that there is something else to choose.
+  const isNew = (name: FindName) =>
+    !findOf(name).hero && !themesOf(cards).includes(findOf(name).theme)
+  const isLike = (name: FindName) =>
+    isNew(name) && mine.includes(findOf(name).theme)
+  if (!own || !mine.includes(findOf(own).theme)) {
+    cards.push(pick(run, among(isLike, isNew)))
+  }
   while (cards.length < CARDS && left().length > 0) {
-    const taken = themesOf(cards)
-    const card = pick(
-      run,
-      among((name) => !taken.includes(findOf(name).theme)),
-    )
+    const card = pick(run, among(isNew))
     // The one that goes along with the others isn't always the first.
     if (draw(run, 2) === 0) cards.push(card)
     else cards.unshift(card)

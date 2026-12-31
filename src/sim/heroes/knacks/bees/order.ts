@@ -13,7 +13,7 @@ import { type BeekeeperKnack, setTask, smear, tell } from "./bee"
  */
 
 /** They go home soon if she doesn't send them again: none of them fights alone. */
-const STINGS = 4
+export const STINGS = 4
 /** So long until she can point again. */
 export const POINT_STEPS = 14
 const POINTS_FAR = 900

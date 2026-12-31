@@ -117,13 +117,24 @@ const UPGRADES = readdirSync(`${root}src/sim/upgrades`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !["index", "tree", "upgrade"].includes(name))
 /** Each has a picture under its own name. These beside them are of all. */
-const NO_FINDS = ["colors", "index", "look", "scenes", "stage"]
+const NO_FINDS = [
+  "colors",
+  "crowds",
+  "index",
+  "look",
+  "placed",
+  "scenes",
+  "stage",
+]
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
   .filter((name) => !NO_FINDS.includes(name))
 const SPELLS = [
+  "afraidOfItsShadow",
   "downToTheWick",
+  "flightOfStools",
   "paperDart",
+  "secondBestTeeth",
   "somebodysBathtub",
   "springCabbage",
   "stillLife",

@@ -354,6 +354,42 @@ describe("the horseshoes", () => {
   })
 })
 
+describe("the key at full tilt, where no shoe makes it faster", () => {
+  const atFullTilt = (floor = EMPTY) => {
+    const run = runWith(floor)
+    playUntil(run, gallops, RIGHT)
+    play(run, { ...RIGHT, spell: true }, 2)
+    play(run, RIGHT, 2)
+    return run
+  }
+  const stamp = (run: Run) => {
+    const events = play(run, { ...RIGHT, spell: true }, 2)
+    events.push(...playUntil(run, ({ hero }) => hero.move === "free", {}))
+    return events
+  }
+
+  it("stops it on the spot, which nothing else does", () => {
+    const run = atFullTilt()
+    const { shoes } = knackOf(run)
+    const { x } = run.hero
+    expect(whatsOf(stamp(run))).toContain("stamp")
+    expect(run.hero.x - x).toBeLessThan(CELL)
+    expect(gallops(run)).toBe(false)
+    expect(knackOf(run).shoes).toBe(shoes)
+  })
+
+  it("throws up all who are near, on both sides", () => {
+    const run = atFullTilt("#.@...........................c#")
+    const [foe] = run.rooms[run.at].foes
+    foe.health = 1000
+    foe.x = run.hero.x - 100
+    knackOf(run).ridden = [foe.id]
+    play(run, { spell: true }, 1)
+    playUntil(run, () => foe.health < 1000)
+    expect(foe.vy).toBeLessThan(0)
+  })
+})
+
 describe("a weapon that is taken at a gallop", () => {
   it("doesn't change how fast the horse is afterwards", () => {
     const run = runWith(EMPTY)
@@ -405,9 +441,12 @@ describe("what the horse makes of getting out of the way", () => {
   })
 
   /** A wave comes along the floor, and the horse does this about it. */
-  const waveAt = (keys: Parameters<typeof play>[1], back = 0) => {
+  const waveAt = (
+    keys: Parameters<typeof play>[1],
+    { back = 0, shoes = 0 } = {},
+  ) => {
     const run = runWith(EMPTY)
-    knackOf(run).shoes = 0
+    knackOf(run).shoes = shoes
     launch(run, {
       look: "groan",
       size: 50,
@@ -428,9 +467,18 @@ describe("what the horse makes of getting out of the way", () => {
     expect(knackOf(run).shoes).toBe(1)
   })
 
+  it("gallops off at once after one, if all its shoes are on already", () => {
+    const galloped = (shoes: number) =>
+      whatsOf(waveAt({ ...RIGHT, jump: true }, { shoes }).events)
+    expect(galloped(MOST_SHOES)).toContain("gallop")
+    expect(galloped(0)).toContain("nearMiss")
+    const at = (shoes: number) => galloped(shoes).indexOf("gallop")
+    expect(at(0) < 0 || at(0) > at(MOST_SHOES)).toBe(true)
+  })
+
   it("gets none for a hit, nor for what it only stood by", () => {
     expect(knackOf(waveAt({}).run).shoes).toBe(0)
-    const still = waveAt({}, 200)
+    const still = waveAt({}, { back: 200 })
     expect(still.run.hero.health).toBe(heroes.warhorse.stats.health)
     expect(knackOf(still.run).shoes).toBe(0)
   })

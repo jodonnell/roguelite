@@ -26,6 +26,9 @@ import {
   LEAP_SAFE_STEPS,
   lanceOf,
   RIDE_DAMAGE,
+  STAMP_AT,
+  STAMP_DAMAGE,
+  stampOf,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
 import { ownStats } from "@/src/sim/heirs"
@@ -108,6 +111,10 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
           }
         : null,
     leap(foes) {
+      if (state.phase === "stamp" && state.steps === STAMP_AT) {
+        const damage = ownStats(run).damage * STAMP_DAMAGE
+        return { box: stampOf(hero), damage, struck: [] }
+      }
       if (hero.isGrounded) {
         state.leapt = []
         return null
@@ -126,6 +133,7 @@ export const horseIn = (run: Run, mind: Run | null): Horse | null => {
     },
     hasLeapt(whom) {
       state.leapt.push(...whom)
+      if (hero.isGrounded) return
       hero.safeSteps = Math.max(hero.safeSteps, LEAP_SAFE_STEPS)
     },
     hasKicked() {

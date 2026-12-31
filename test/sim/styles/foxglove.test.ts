@@ -143,6 +143,29 @@ describe("a light from her lantern", () => {
     expect(lost(far)).toBe(0)
   })
 
+  it.each([
+    ["small", tap],
+    ["large", gather],
+  ])("fades as it flies, so that a %s one pays from near", (_, cast) => {
+    const lostAt = (aside: number, hasFlower = false) => {
+      const run = witch()
+      const foe = calm(run, aside)
+      if (hasFlower) {
+        const { x, y } = run.hero
+        plantAt(run, { x: x + (aside - 2) * CELL, y })
+        gardenOf(run).flowers[0].isOpen = false
+      }
+      cast(run)
+      settle(run)
+      return lost(foe)
+    }
+    const [near, far] = [lostAt(3), lostAt(10)]
+    expect(far).toBeGreaterThan(0)
+    expect(near).toBeGreaterThan(far * 1.5)
+    // But a flower beside the foe lights it anew.
+    expect(lostAt(10, true)).toBeGreaterThan(near)
+  })
+
   it("ends at a wall", () => {
     const run = witch()
     run.hero.x = 60 * CELL
@@ -203,7 +226,7 @@ describe("holding the key", () => {
     const large = damageBy(gather)
     expect(small[1]).toBe(0)
     expect(large[0]).toBeGreaterThan(small[0] * 3)
-    expect(large[1]).toBe(large[0])
+    expect(large[1]).toBeGreaterThan(0)
   })
 
   it("lets her walk meanwhile, but slowly", () => {
