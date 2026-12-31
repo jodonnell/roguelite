@@ -1,0 +1,205 @@
+import { Container, Graphics } from "pixi.js"
+import type { Device } from "@/src/session/buttons"
+import { INK } from "@/src/draw/look"
+import { words } from "@/src/draw/words"
+
+/*
+ * Pictures of single keys, and of the buttons of a gamepad as they are painted on the
+ * one in use. Each has its left edge at 0 and its middle at the height 0.
+ */
+
+const FACE = "#efe3c2"
+const SHINE = "#fffaf0"
+const LIP = "#b59a6c"
+/** Which way an arrow points, as a turn from pointing right. */
+const ARROWS: Readonly<Record<string, number>> = {
+  right: 0,
+  down: Math.PI / 2,
+  left: Math.PI,
+  up: -Math.PI / 2,
+}
+const CAP_HEIGHT = 40
+const MIDDLE = CAP_HEIGHT / 2
+
+export type Cap = Container & { long: number }
+
+type Sign = Readonly<{ round: string; color?: string }> | string
+
+const FAMILIES: Readonly<Record<Device["family"], readonly Sign[]>> = {
+  letters: [
+    { round: "A", color: "#9ad47a" },
+    { round: "B", color: "#f0a468" },
+    { round: "X", color: "#7ab8f0" },
+    { round: "Y", color: "#f5d05a" },
+    "LB",
+    "RB",
+    "LT",
+    "RT",
+    "View",
+    "menu",
+    "LS",
+    "RS",
+  ],
+  shapes: [
+    { round: "cross" },
+    { round: "circle" },
+    { round: "square" },
+    { round: "triangle" },
+    "L1",
+    "R1",
+    "L2",
+    "R2",
+    "Share",
+    "menu",
+    "L3",
+    "R3",
+  ],
+  turned: [
+    { round: "B" },
+    { round: "A" },
+    { round: "Y" },
+    { round: "X" },
+    "L",
+    "R",
+    "ZL",
+    "ZR",
+    "-",
+    "+",
+    "LS",
+    "RS",
+  ],
+}
+const CROSS: Readonly<Record<string, string>> = {
+  Pad12: "up",
+  Pad13: "down",
+  Pad14: "left",
+  Pad15: "right",
+}
+
+const drawArrow = (
+  g: Graphics,
+  x: number,
+  y: number,
+  turn: number,
+  size: number,
+) => {
+  const cos = Math.cos(turn)
+  const sin = Math.sin(turn)
+  const corners = [
+    [-0.8, -0.85],
+    [0.95, 0],
+    [-0.8, 0.85],
+  ].map(([u, v]) => [u * size, v * size])
+  g.poly(
+    corners.flatMap(([u, v]) => [x + u * cos - v * sin, y + u * sin + v * cos]),
+  ).fill(INK)
+}
+
+/** The shapes that some gamepads have in place of letters. */
+const drawShape = (g: Graphics, name: string) => {
+  const line = { color: INK, width: 4, join: "round", cap: "round" } as const
+  if (name === "circle") g.circle(MIDDLE, 0, 8)
+  if (name === "square") g.rect(MIDDLE - 7, -7, 14, 14)
+  if (name === "triangle") {
+    g.poly([MIDDLE, -9, MIDDLE + 9, 6, MIDDLE - 9, 6])
+  }
+  if (name === "cross") {
+    g.moveTo(MIDDLE - 7, -7).lineTo(MIDDLE + 7, 7)
+    g.moveTo(MIDDLE + 7, -7).lineTo(MIDDLE - 7, 7)
+  }
+  g.stroke(line)
+}
+
+const emptyCap = () => {
+  const g = new Graphics()
+  const cap: Cap = Object.assign(new Container({ children: [g] }), {
+    long: CAP_HEIGHT,
+  })
+  return { cap, g }
+}
+
+const plusCap = () => {
+  const { cap } = emptyCap()
+  cap.addChild(words("+", 9, -1, { size: 26, color: SHINE, hasEdge: true }))
+  cap.long = 18
+  return cap
+}
+
+/** A key, or a button at the edge of a gamepad, which is flatter. */
+const boxCap = (label: string, isKey: boolean) => {
+  const { cap, g } = emptyCap()
+  const turn = isKey ? ARROWS[label] : undefined
+  const isMenu = !isKey && label === "menu"
+  const text =
+    turn === undefined && !isMenu ? words(label, 0, -2, { size: 24 }) : null
+  if (text) cap.long = Math.max(CAP_HEIGHT, text.width + 26)
+  const { long } = cap
+  const round = isKey ? 9 : 15
+  // A dark edge, the front of the key, and its lit top
+  g.roundRect(0, -MIDDLE, long, CAP_HEIGHT + 3, round).fill(INK)
+  g.roundRect(3, 3 - MIDDLE, long - 6, CAP_HEIGHT - 3, round - 2).fill(LIP)
+  g.roundRect(3, 3 - MIDDLE, long - 6, CAP_HEIGHT - 9, round - 2).fill(FACE)
+  g.roundRect(round, 5 - MIDDLE, long - round * 2, 3, 1.5).fill(SHINE)
+  if (text) {
+    text.x = long / 2
+    cap.addChild(text)
+  } else if (isMenu) {
+    for (const y of [-8, -2, 4]) g.rect(MIDDLE - 8, y, 16, 3).fill(INK)
+  } else if (turn !== undefined) drawArrow(g, long / 2, 0, turn, 10)
+  return cap
+}
+
+const roundCap = ({ round, color = FACE }: Exclude<Sign, string>) => {
+  const { cap, g } = emptyCap()
+  g.circle(MIDDLE, 0, MIDDLE).fill(INK)
+  g.circle(MIDDLE, 0, MIDDLE - 4).fill(color)
+  if (round.length === 1) cap.addChild(words(round, MIDDLE, -1, { size: 25 }))
+  else drawShape(g, round)
+  return cap
+}
+
+/** The cross of a gamepad, with the arm that is meant in light. */
+const crossCap = (lit?: string) => {
+  const { cap, g } = emptyCap()
+  const arm = 7
+  const drawCross = (more: number, color: string) => {
+    const reach = MIDDLE - 3 + more
+    const half = arm + more
+    g.rect(MIDDLE - half, -reach, half * 2, reach * 2).fill(color)
+    g.rect(MIDDLE - reach, -half, reach * 2, half * 2).fill(color)
+  }
+  drawCross(3, INK)
+  drawCross(0, lit ? "#8d83a0" : FACE)
+  if (!lit) return cap
+  const turn = ARROWS[lit]
+  const [x, y] = [Math.cos(turn) * 12, Math.sin(turn) * 12]
+  g.rect(MIDDLE + x - arm, y - arm, arm * 2, arm * 2).fill(FACE)
+  drawArrow(g, MIDDLE + x, y, turn, 5)
+  return cap
+}
+
+const stickCap = () => {
+  const { cap, g } = emptyCap()
+  g.circle(MIDDLE, 0, MIDDLE).fill(INK)
+  g.circle(MIDDLE, 0, MIDDLE - 4).fill(FACE)
+  g.circle(MIDDLE, 0, 8).fill(INK)
+  return cap
+}
+
+/**
+ * One key or button. `mark` is what `Device` calls it, or "+" between two that are
+ * pressed together, or "stick" or "cross" for all of these.
+ */
+export const capOf = (
+  mark: string,
+  { kind, family }: Pick<Device, "kind" | "family">,
+): Cap => {
+  if (mark === "+") return plusCap()
+  if (kind === "keys") return boxCap(mark, true)
+  if (mark === "stick") return stickCap()
+  if (mark === "cross") return crossCap()
+  if (CROSS[mark]) return crossCap(CROSS[mark])
+  const number = Number(mark.replace("Pad", ""))
+  const sign: Sign = FAMILIES[family][number] ?? String(number + 1)
+  return typeof sign === "string" ? boxCap(sign, false) : roundCap(sign)
+}

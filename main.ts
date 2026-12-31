@@ -3,8 +3,10 @@ import { hasWebGL, showNeedsWebGL } from "./src/draw/needsWebGL"
 import { createStage } from "./src/draw/stage"
 import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
+import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
 import { createGame } from "./src/session/game"
+import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
@@ -19,7 +21,10 @@ const startGame = async () => {
     storage,
     seed: Number(query.get("seed") ?? Date.now()),
   })
-  const buttonReader = createButtons()
+  const bindings = createBindings(storage)
+  const names = createKeyNames(storage)
+  void askForNames(names.learnAll)
+  const buttonReader = createButtons({ bindings, names })
   const volume = createVolume(storage)
   const view = createView(stage, {
     device: buttonReader.device,
@@ -32,9 +37,10 @@ const startGame = async () => {
 
   const loop = createLoop({
     step() {
-      const buttons = buttonReader.read()
       const { screen } = game
-      volume.step(buttons, screen.name === "run" && screen.isPaused)
+      const isPaused = screen.name === "run" && screen.isPaused
+      const buttons = buttonReader.read(screen.name !== "run" || isPaused)
+      volume.step(buttons, isPaused)
       game.step(buttons)
       view.step(game.screen)
       sound.step(game, buttons)

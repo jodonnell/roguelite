@@ -173,11 +173,11 @@ export const createPausePage = (hands: Hands): Page => {
   hints.view.on("pointertap", (event) => {
     // The first half goes on, and the other is for the sound.
     const { x } = event.getLocalPosition(hints.view)
-    if (x < 0 || hands.device() === "pad") hands.press("pause")
+    if (x < 0 || hands.device().kind === "pad") hands.press("pause")
     else hands.press("mute")
   })
   let fit = () => {}
-  let shownFor = ""
+  let shownFor: Device | null = null
 
   return {
     view,
@@ -191,7 +191,7 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
-      shownFor = ""
+      shownFor = null
     },
     draw({ screen }, { seconds, shown }) {
       const device = hands.device()
