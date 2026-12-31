@@ -63,7 +63,7 @@ const CANDLES = [
 const MOTES = 7
 const MOTE_STEPS = 420
 /** Its key is shown so far from the sill, beside the glass, and so high. */
-const HINT = { aside: 400, high: 118 }
+const HINT = { aside: 418, high: 118 }
 const HINT_WAITS = 14
 const HINT_WAITS_IF_KNOWN = 100
 
