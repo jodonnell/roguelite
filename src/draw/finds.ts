@@ -100,7 +100,16 @@ export const createFindsView = (): FindsView => {
   const applause = findLooks.jestersApplause.emblem
   const clock = findLooks.lateClock.emblem
   const hush = findLooks.librariansShush.emblem
-  const clouds = createCrowd([mover, sun, moon, puff, coldFlame, flame, slash])
+  const clouds = createCrowd([
+    lining,
+    mover,
+    sun,
+    moon,
+    puff,
+    coldFlame,
+    flame,
+    slash,
+  ])
   const shadows = new Container()
   const under = new Graphics()
   /** Lightning is seen in front of steam. */
@@ -115,7 +124,6 @@ export const createFindsView = (): FindsView => {
     bee,
     jar,
     chair,
-    lining,
   ])
   const worn = createCrowd([face, headCrown])
   const over = new Graphics()
@@ -449,7 +457,7 @@ export const createFindsView = (): FindsView => {
       clamp01((lasts - old) / 12),
     )
     const size = out * (1 + 0.04 * Math.sin(now * 0.1))
-    small.put(lining, { ...at, y: at.y - 4, wide: size, high: size })
+    clouds.put(lining, { ...at, y: at.y - 4, wide: size, high: size })
   }
 
   /** Those that are not here are seen in effects alone. */

@@ -6,7 +6,7 @@ import { canTurnUp } from "@/src/sim/finds/spellbook"
 import { heroes, type HeroName } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
-import { play, playUntil } from "../play"
+import { atBoss, play, playUntil } from "../play"
 import {
   calm,
   collarOf,
@@ -114,6 +114,34 @@ describe("the borrowed face", () => {
       expect(isMasked(run)).toBe(true)
     }
     expect(collarOf(run)).toHaveLength(3)
+  })
+
+  it.each([
+    "bellChamber",
+    "organLoft",
+    "dryingLoft",
+    "weighHouse",
+    "recordHall",
+  ] as const)("doesn't fool the boss of the %s for ever", (hall) => {
+    const run = atBoss(hall, {
+      heir: { name: "Wren", hero: "magpie", quirk: "storyteller" },
+      stats: heroes.magpie.stats,
+    })
+    giveFind(run, "borrowedFace")
+    const { hero } = run
+    const isAttacking = () =>
+      foesOf(run).some(({ mood }) => mood === "windup" || mood === "strike")
+    const keep = () => (hero.safeSteps = 100)
+    playUntil(run, () => !!keep() && isAttacking(), {}, 3000)
+    for (let i = 0; i < 3000 && !isMasked(run); i += 1) {
+      keep()
+      const [{ x, y }] = foesOf(run)
+      Object.assign(hero, { x: x - 60, y, facing: 1 })
+      play(run, { spell: i % 2 === 0 }, 1)
+    }
+    expect(isMasked(run)).toBe(true)
+    playUntil(run, () => !!keep() && !isMasked(run), {}, 400)
+    playUntil(run, () => !!keep() && isAttacking(), {}, 3000)
   })
 
   it("is only worn for a while", () => {

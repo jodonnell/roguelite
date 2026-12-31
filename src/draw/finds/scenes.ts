@@ -33,11 +33,11 @@ const swings = (count: number, apart = 46): Beat[] =>
 export const scenes: Readonly<Record<FindName, Scene>> = {
   borrowedFace: {
     foes: [
-      { away: 2.4, kind: "candleback" },
-      { away: 7, isAwake: true },
-      { away: 9, isAwake: true },
+      { away: 2, kind: "candleback" },
+      { away: 7, kind: "candleback", isAwake: true },
+      { away: 9, kind: "candleback", isAwake: true },
     ],
-    beats: [[30], [2, "spell"], [30], [46, "left"], [90], [40]],
+    beats: [[24], [2, "spell"], [150], [30, "attack"], [30]],
   },
   bottledSunset: {
     foes: [{ away: 3 }, { away: 5.4, kind: "puddlewick" }, { away: 7.6 }],
