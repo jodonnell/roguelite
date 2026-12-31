@@ -18,6 +18,7 @@ import { createTable } from "./folk/table"
 import { createHints } from "./pages/keys"
 import type { Hands } from "./pages/page"
 import { say } from "./pages/text"
+import { turns } from "./turns"
 
 type FolkView = Readonly<{
   view: Container
@@ -164,13 +165,12 @@ export const createFolkView = (hands: Hands): FolkView => {
 
   const stepHint = (run: Run) => {
     const near = run.folk.talk || run.ending ? undefined : guestNear(run)
-    const isShown = near && run.hero.move === "free" && !run.finds.offer
+    const isWanted = near && run.hero.move === "free" && !run.finds.offer
+    const words = near ? `Talk to ${nameOf(run.folk.known, near.name)}` : ""
+    const isShown = isWanted && turns.ask("talk", "find", words)
     if (near && isShown) {
       const { x, y } = middleOf(run, run.folk.guests.indexOf(near), 1)
-      hint.draw(
-        [["take", `Talk to ${nameOf(run.folk.known, near.name)}`]],
-        hands.device(),
-      )
+      hint.draw([["take", words]], hands.device())
       hint.view.position.set(x, Math.max(HIGHEST, y - 34))
     }
     const { alpha } = hint.view
@@ -184,6 +184,7 @@ export const createFolkView = (hands: Hands): FolkView => {
     const guest = run.folk.guests[i]
     if (!guest || run.folk.talk) return bark.show(null, 0, 0)
     const line = guest.isPoked > 0 ? folkOf(guest.name).poked : barkOf(guest)
+    if (!line || !turns.ask("bark", "joke", line)) return bark.show(null, 0, 0)
     const { x, y } = middleOf(run, i, 1)
     const lift = hint.view.alpha > 0 ? 76 : 26
     bark.show(line, x, y - lift)

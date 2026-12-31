@@ -10,6 +10,7 @@ const bright = { deep: "#a04a34", high: "#fff4b0" }
 
 /** So old that its copper is green. It wears the top of a tower. */
 export const buttress = dress("buttress", {
+  crown: "crown",
   colors: {
     "#d87a36": GREEN,
     "#7c2648": GREEN_DEEP,

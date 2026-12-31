@@ -1,6 +1,7 @@
 import { Container, type Particle, type PointData } from "pixi.js"
 import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { mix } from "../between"
+import { amongFew } from "./few"
 import { createPieces } from "./pieces"
 import { type Piece, sparkSheet } from "./sheet"
 
@@ -95,7 +96,12 @@ type Spark = {
   toY: number
   age: number
   life: number
+  /** The ring or the star that it is a pane of. */
+  whole?: Whole
 }
+
+/** A ring or a star. It has to go once two newer ones are there. */
+type Whole = { left: number; isOver: boolean }
 
 const GRAVITY = 0.62
 /** Before this many, the oldest have to go. */
@@ -160,6 +166,18 @@ export const createSparks = (font: string, light: Light): Sparks => {
       age: 0,
       ...rest,
     })
+  }
+
+  /** Something loud of so many panes. */
+  const wholeOf = (count: number): Whole => {
+    const whole = { left: count, isOver: false }
+    amongFew({
+      isOver: () => whole.left <= 0,
+      end() {
+        whole.isOver = true
+      },
+    })
+    return whole
   }
 
   const glint = (at: PointData, size = 1, color = "#ffffff") =>
@@ -251,7 +269,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
     particle.rotation = turn
     particle.scaleX = across
     particle.scaleY = down
-    particle.alpha = seen
+    particle.alpha = spark.whole?.isOver ? 0 : seen
   }
 
   const move = (spark: Spark, grid: Grid) => {
@@ -284,8 +302,10 @@ export const createSparks = (font: string, light: Light): Sparks => {
     const gone = new Set<Particle>()
     const kept: Spark[] = []
     for (const spark of sparks) {
-      if (isGone(spark)) gone.add(spark.particle)
-      else kept.push(spark)
+      if (isGone(spark)) {
+        gone.add(spark.particle)
+        if (spark.whole) spark.whole.left -= 1
+      } else kept.push(spark)
     }
     if (gone.size === 0) return
     sparks = kept
@@ -349,6 +369,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
         ({ act, x, y }) =>
           act === "crack" && Math.hypot(x - at.x, y - at.y) < reach * 0.45,
       )
+      const whole = wholeOf(count)
       for (let i = 0; i < count; i += 1) {
         const turn = way + ((i + chance(-0.3, 0.3)) / count) * FULL
         const isAhead = Math.cos(turn - way)
@@ -359,6 +380,7 @@ export const createSparks = (font: string, light: Light): Sparks => {
         add(isBehind ? under : over, "crack", sheet.petal, at, {
           color: pick(colors, i),
           life,
+          whole,
           age: 1,
           turn,
           far: long * 0.42,
@@ -371,10 +393,12 @@ export const createSparks = (font: string, light: Light): Sparks => {
       const count = Math.max(8, Math.round((reach * FULL) / 74))
       const from = Math.random() * FULL
       const wide = ((reach * FULL) / count / 54) * 0.95
+      const whole = wholeOf(count)
       for (let i = 0; i < count; i += 1) {
         add(under, "ring", sheet.pane, at, {
           color: pick(colors, i),
           life,
+          whole,
           age: 2,
           turn: from + (i / count) * FULL,
           far: reach,
@@ -460,9 +484,9 @@ export const createSparks = (font: string, light: Light): Sparks => {
       for (const spark of sparks.slice()) move(spark, grid)
       const tooMany = sparks.length - MOST
       let i = 0
-      remove(({ age, life }) => {
+      remove(({ age, life, whole }) => {
         i += 1
-        return age >= life || i <= tooMany
+        return age >= life || i <= tooMany || !!whole?.isOver
       })
     },
     draw(alpha) {

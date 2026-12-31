@@ -1,7 +1,7 @@
 import { boxOf, overlaps } from "./body"
 import { hurtFoe } from "./hurt"
 import type { Run } from "./state"
-import { kindOf } from "./stepFoes"
+import { kindOf, natureOf } from "./stepFoes"
 
 /** How fast one that weighs 1 is thrown up. */
 const TOSS = 15
@@ -10,7 +10,7 @@ const TOSS = 15
 export const trampleFoes = (run: Run) => {
   const { foes } = run.rooms[run.at]
   for (const foe of foes) {
-    const harm = kindOf(foe.kind).tramples?.(foe)
+    const harm = natureOf(foe).tramples?.(foe)
     if (!harm) continue
     const middle = (harm.box.left + harm.box.right) / 2
     for (const other of foes) {

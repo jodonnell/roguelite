@@ -11,11 +11,26 @@ import { ODD_LINES } from "./oddities"
  * others on the same thing were told, also not in the next run.
  */
 
-type Told = Readonly<{
+export type Told = Readonly<{
   text: string
-  /** Whether it can't wait for the end of another line. */
-  isUrgent: boolean
+  /** How good a story it makes. */
+  worth: number
 }>
+
+/** What is rare, or went badly, makes a better story than what happens all the time. */
+const WORTH: Partial<Record<Topic, number>> = {
+  weak: 6,
+  chest: 4,
+  tear: 4,
+  cake: 3,
+  bounce: 3,
+  slam: 3,
+  heroHurt: 2,
+  fortune: 2,
+  jar: 2,
+}
+const WORTH_OF_FOE = 3
+const WORTH_OF_ODD = 5
 
 /** Every so many foes of a kind it says what is only true of that one. */
 const OWN_LINE_EVERY = 3
@@ -47,6 +62,11 @@ export const createTeller = (random: () => number = Math.random) => {
   let fortune = FORTUNE
   let still = 0
 
+  const about = (topic: Topic): Told => ({
+    text: from(LINES[topic]),
+    worth: WORTH[topic] ?? 1,
+  })
+
   const tell = (run: Run): Told | null => {
     const { events, hero, stats, ending, endingSteps, at, rooms } = run
     if (shown !== run) {
@@ -54,13 +74,9 @@ export const createTeller = (random: () => number = Math.random) => {
       seen = new Set([at])
       fortune = FORTUNE
       still = 0
-      return { text: from(LINES.start), isUrgent: true }
+      return about("start")
     }
-    const about = (topic: Topic, isUrgent = false): Told => ({
-      text: from(LINES[topic]),
-      isUrgent,
-    })
-    if (ending) return endingSteps === 1 ? about(ending, true) : null
+    if (ending) return endingSteps === 1 ? about(ending) : null
 
     const isStill = hero.isGrounded && hero.move === "free" && hero.vx === 0
     still = isStill ? still + 1 : 0
@@ -68,12 +84,12 @@ export const createTeller = (random: () => number = Math.random) => {
     if (types.has("room")) {
       const isNew = !seen.has(at)
       seen.add(at)
-      return about(isNew ? "room" : "back", true)
+      return about(isNew ? "room" : "back")
     }
     const fell = events.find((event) => event.type === "foeFell")
     if (fell) {
-      if (isWon(rooms[at])) return about("roomWon", true)
-      return { text: ofFoe(fell.kind), isUrgent: false }
+      if (isWon(rooms[at])) return about("roomWon")
+      return { text: ofFoe(fell.kind), worth: WORTH_OF_FOE }
     }
     if (types.has("heroHurt")) {
       const isWeak = hero.health <= stats.health * WEAK
@@ -85,7 +101,8 @@ export const createTeller = (random: () => number = Math.random) => {
       const lines = (ODD_LINES as Partial<Record<string, readonly string[]>>)[
         type
       ]
-      if (lines && isTime("odd")) return { text: from(lines), isUrgent: false }
+      if (lines && isTime("odd"))
+        return { text: from(lines), worth: WORTH_OF_ODD }
     }
     for (const topic of ["slam", "bounce", "clang"] as const) {
       if (types.has(topic) && isTime(topic)) return about(topic)

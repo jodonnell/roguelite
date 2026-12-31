@@ -1,3 +1,4 @@
+import { withEyes } from "./dimmed"
 import { Container } from "pixi.js"
 import { SHUTTERS } from "@/src/sim/furniture/shyShutters"
 import { fan } from "../glass/cuts"
@@ -91,67 +92,69 @@ const eyes: Glass = [-1, 1].flatMap((way) =>
   ),
 )
 
-export const shyShutters = secretLook({
-  glasses: [window, shutter, eyes],
-  create(piece) {
-    const halo = createHalo(window.slice(1, 2), 46)
-    halo.blendMode = "add"
-    const leaves = [-1, 1].map((way) => {
-      const leaf = createPart(shutter).view
-      leaf.x = -way * -W
-      return { leaf, way }
-    })
-    const face = new Container({ children: [createPart(eyes).view] })
-    const view = new Container({
-      children: [
-        halo,
-        createPart(window).view,
-        face,
-        ...leaves.map(({ leaf }) => leaf),
-      ],
-    })
-    view.position.set(piece.x, piece.y - SHUTTERS.high)
-    let was = piece.turn
-    let now = piece.turn
-    let blush = 0
-    let look = 0
-    return {
-      view,
-      step({ hero }) {
-        was = now
-        now = piece.turn
-        blush = Math.max(0, blush - 1)
-        look += (Math.sign(hero.x - piece.x) * 5 - look) * 0.1
-      },
-      told({ what }) {
-        if (what === "slams") blush = 20
-      },
-      draw({ step }, alpha) {
-        const time = step + alpha
-        const open = was + (now - was) * alpha
-        for (const { leaf, way } of leaves) {
-          // Open, they lie flat against the wall on either side.
-          leaf.scale.x = -way * (1 - open * 1.72)
-        }
-        const isOpen = piece.state === "open"
-        // At last it only shines, and whoever it was has gone to tell the others.
-        face.visible = open > 0.05
-        face.alpha = isOpen ? Math.max(0, 1 - piece.steps / 40) : 1
-        face.x = look
-        const blinks = Math.floor(time) % 170 < 6 ? 0.1 : 1
-        face.scale.y = blinks * Math.min(1, 0.4 + open)
-        view.x = piece.x + Math.sin(blush * 2.2) * blush * 0.2
-        halo.tint = opalTint(time)
-        halo.alpha = open * 0.4
-      },
-      lights: () => [
-        opalLight(
-          piece.x,
-          piece.y - SHUTTERS.high,
-          0.12 + piece.turn * 0.8,
-          piece.steps,
-        ),
-      ],
-    }
-  },
-})
+export const shyShutters = withEyes(
+  secretLook({
+    glasses: [window, shutter, eyes],
+    create(piece) {
+      const halo = createHalo(window.slice(1, 2), 46)
+      halo.blendMode = "add"
+      const leaves = [-1, 1].map((way) => {
+        const leaf = createPart(shutter).view
+        leaf.x = -way * -W
+        return { leaf, way }
+      })
+      const face = new Container({ children: [createPart(eyes).view] })
+      const view = new Container({
+        children: [
+          halo,
+          createPart(window).view,
+          face,
+          ...leaves.map(({ leaf }) => leaf),
+        ],
+      })
+      view.position.set(piece.x, piece.y - SHUTTERS.high)
+      let was = piece.turn
+      let now = piece.turn
+      let blush = 0
+      let look = 0
+      return {
+        view,
+        step({ hero }) {
+          was = now
+          now = piece.turn
+          blush = Math.max(0, blush - 1)
+          look += (Math.sign(hero.x - piece.x) * 5 - look) * 0.1
+        },
+        told({ what }) {
+          if (what === "slams") blush = 20
+        },
+        draw({ step }, alpha) {
+          const time = step + alpha
+          const open = was + (now - was) * alpha
+          for (const { leaf, way } of leaves) {
+            // Open, they lie flat against the wall on either side.
+            leaf.scale.x = -way * (1 - open * 1.72)
+          }
+          const isOpen = piece.state === "open"
+          // At last it only shines, and whoever it was has gone to tell the others.
+          face.visible = open > 0.05
+          face.alpha = isOpen ? Math.max(0, 1 - piece.steps / 40) : 1
+          face.x = look
+          const blinks = Math.floor(time) % 170 < 6 ? 0.1 : 1
+          face.scale.y = blinks * Math.min(1, 0.4 + open)
+          view.x = piece.x + Math.sin(blush * 2.2) * blush * 0.2
+          halo.tint = opalTint(time)
+          halo.alpha = open * 0.4
+        },
+        lights: () => [
+          opalLight(
+            piece.x,
+            piece.y - SHUTTERS.high,
+            0.12 + piece.turn * 0.8,
+            piece.steps,
+          ),
+        ],
+      }
+    },
+  }),
+)
