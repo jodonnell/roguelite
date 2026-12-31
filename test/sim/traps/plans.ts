@@ -12,4 +12,12 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     rows: 2,
   },
   toaster: { kind: "toaster", column: 12, row: FLOOR - 5, columns: 3, rows: 5 },
+  overboil: {
+    kind: "overboil",
+    column: 8,
+    row: FLOOR - 5,
+    columns: 12,
+    rows: 5,
+    far: [25, 9],
+  },
 }

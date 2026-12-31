@@ -110,6 +110,12 @@ export const around = (
   high = half,
 ): Box => ({ left: x - half, right: x + half, top: y - high, bottom: y + high })
 
+/** The middle of what belongs to it and stands elsewhere. */
+export const farOf = ({ plan: { far }, box }: Trap) =>
+  far
+    ? { x: (far[0] + 0.5) * CELL, y: (far[1] + 0.5) * CELL }
+    : { x: middleOf(box), y: box.top }
+
 export const tell = (
   { kind, box }: Trap,
   { events }: Run,
