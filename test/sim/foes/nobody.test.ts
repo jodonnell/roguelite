@@ -187,6 +187,30 @@ describe("Nobody", () => {
     return play(run, {}, 12)
   }
 
+  it("turns away from whoever has caught him, on either side", () => {
+    const run = facingHim(1)
+    him(run).x = 1100
+    standBy(run, 300, 0)
+    throwAgain(run)
+    expect(him(run).attack).toBe("caught")
+    for (const side of [-1, 1] as const) {
+      standBy(run, him(run).x + side * 200, 0)
+      play(run, {}, 2)
+      expect(him(run).facing).toBe(-side)
+    }
+  })
+
+  it("holds the lamp out, and never before his own face", () => {
+    const run = facingHim(1)
+    him(run).x = 1100
+    for (const far of [-60, 60, -260]) {
+      standBy(run, him(run).x + far, 0)
+      play(run, {}, 90)
+      const { x } = lampOf(run)
+      expect(Math.abs(x - him(run).x)).toBeGreaterThan(110)
+    }
+  })
+
   it("has his hands before his face then, and catches the next one", () => {
     const run = facingHim(1)
     him(run).x = 1100

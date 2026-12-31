@@ -136,6 +136,9 @@ const restHands = (foe: Foe, run: Run) => {
   }
 }
 
+/** So far from himself he holds the lamp, and so far before whoever he looks at. */
+const ARM = 170
+const BEFORE = 120
 /** He holds the lamp before him, and looks for the hero with it. */
 const carry = (foe: Foe, run: Run) => {
   const lamp = lampIn(run)
@@ -145,8 +148,9 @@ const carry = (foe: Foe, run: Run) => {
     Object.assign(lamp, { x: foe.x, y: foe.y - CHEST })
   }
   if (lamp?.state !== "held") return
-  const side = foe.x < run.hero.x ? -1 : 1
-  const to = { x: run.hero.x + side * 120, y: foe.y - 265 }
+  const way = foe.x < run.hero.x ? 1 : -1
+  const far = Math.max(ARM, Math.abs(run.hero.x - foe.x) - BEFORE)
+  const to = { x: foe.x + way * far, y: foe.y - 265 }
   if (foe.attack !== "crack") moveHand(foe, 0, to, 9)
   const [{ x, y }] = hollowOf(foe).hands
   Object.assign(lamp, { x, y: y + 88, turn: foe.vx * 0.02 })
@@ -339,6 +343,8 @@ const act = (foe: Foe, run: Run) => {
     case "rest": {
       foe.vx *= 0.85
       if (foe.attack === "caught") {
+        // He can't bear to be looked at, so his back is there to be struck.
+        foe.facing = run.hero.x < foe.x ? 1 : -1
         moveHand(foe, 0, { x: foe.x - 46, y: foe.y - 262 }, 50)
         moveHand(foe, 1, { x: foe.x + 46, y: foe.y - 262 }, 50)
         if (foe.moodSteps < CAUGHT_STEPS) break
