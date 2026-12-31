@@ -11,10 +11,12 @@ import {
 import {
   type Glass,
   GLASS_RESOLUTION,
-  paintGlass,
+  cutGlass,
   sizeOf,
+  type Painting,
   type Pieces,
 } from "./paintPart"
+import { createPartPainter } from "./partPainter"
 import { createPreloader } from "./preloader"
 import { makeHalosAhead } from "./halo"
 import { createSketch } from "./sketch"
@@ -29,8 +31,23 @@ type Textures = Readonly<{
 /** Where the pictures go, so that they are there before they are shown. */
 let renderer: Renderer | null = null
 
+let paint: ReturnType<typeof createPartPainter> | null = null
+
+function* paintElsewhere(glass: Glass): Pieces<Painting> {
+  const cuts = yield* cutGlass(glass)
+  // Tests draw without other threads, and without glass.
+  paint ??= createPartPainter()
+  let painting: Painting | null = null
+  while (!painting) {
+    yield paint(cuts).then((done) => {
+      painting = done
+    })
+  }
+  return painting
+}
+
 function* makeTextures(glass: Glass): Pieces<Textures> {
-  const { width, height, left, top, ...pixels } = yield* paintGlass(glass)
+  const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
   // It is shown in the units of its shapes, and has more pixels than that.
   const orig = new Rectangle(
     0,
