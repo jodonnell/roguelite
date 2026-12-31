@@ -15,11 +15,14 @@ import { isSwept, SWEEP } from "@/src/sim/sweep"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { type Buttons, NO_BUTTONS } from "./buttons"
 import { GO_PLACE, nextPlace, placeOfFeather } from "./feathers"
+import { OPENING } from "./opening"
 import { loadLegacy, type SaveStorage, saveLegacy } from "./save"
 
 /** What is shown now, and what is chosen on it. */
 export type Screen =
   | { name: "title" }
+  /** What happened to the castle, and for how many steps it was told. */
+  | { name: "opening"; steps: number }
   | { name: "heirs"; heirs: readonly Heir[]; chosen: number }
   | {
       name: "upgrades"
@@ -58,6 +61,7 @@ type GameOptions = Readonly<{ storage: SaveStorage; seed: number }>
 /** Presses don't count until a screen has been seen for this many steps. */
 const SETTLE_STEPS: Readonly<Record<ScreenName, number>> = {
   title: 0,
+  opening: 12,
   heirs: 12,
   upgrades: 12,
   run: 0,
@@ -135,9 +139,23 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         const keys = Object.keys(buttons) as (keyof Buttons)[]
         if (keys.some((key) => isPressed(key) && !OF_VOLUME.includes(key))) {
           // The first of the family is chosen by where it stood.
-          if (legacy.family.length === 0) setOut(FIRST_HEIR)
-          else showHeirs()
+          if (legacy.family.length > 0) showHeirs()
+          else if (legacy.hasHeard) setOut(FIRST_HEIR)
+          else {
+            legacy.hasHeard = true
+            save()
+            show({ name: "opening", steps: 0 })
+          }
         }
+        break
+      }
+      case "opening": {
+        const keys = Object.keys(buttons) as (keyof Buttons)[]
+        const isSkipped = keys.some(
+          (key) => isPressed(key) && !OF_VOLUME.includes(key),
+        )
+        screen.steps += 1
+        if (isSkipped || screen.steps >= OPENING.ends) setOut(FIRST_HEIR)
         break
       }
       case "heirs": {

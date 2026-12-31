@@ -27,6 +27,8 @@ export type Legacy = {
   bosses: number
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** Whether it was told what happened to the castle. */
+  hasHeard: boolean
 }
 
 export const createLegacy = (seed: number): Legacy => ({
@@ -35,6 +37,7 @@ export const createLegacy = (seed: number): Legacy => ({
   levels: {},
   bosses: 0,
   family: [],
+  hasHeard: false,
 })
 
 const names = Object.keys(upgrades) as UpgradeName[]

@@ -264,15 +264,33 @@ describe("the way through the game", () => {
 })
 
 describe("the first run of a family", () => {
-  it("leads from the title right into the castle", () => {
+  /** Past the title, and past what is told then. */
+  const newFamily = () => {
     const game = openGame()
     press(game, "confirm")
+    press(game, "confirm")
+    return game
+  }
+
+  it("is told what happened, and then goes right into the castle", () => {
+    const game = openGame()
+    press(game, "confirm")
+    expect(game.screen.name).toBe("opening")
+    for (let i = 0; i < 3000 && game.screen.name === "opening"; i += 1) {
+      wait(game, 1)
+    }
     expect(runOf(game).gone).toBe(0)
   })
 
+  it("can skip what is told, and isn't told it again", () => {
+    expect(runOf(newFamily()).gone).toBe(0)
+    const again = openGame()
+    press(again, "confirm")
+    expect(runOf(again).gone).toBe(0)
+  })
+
   it("brings home enough for a first upgrade, however early it ends", () => {
-    const game = openGame()
-    press(game, "confirm")
+    const game = newFamily()
     die(game)
     expect(affordable(game.legacy)).not.toEqual([])
     turnPage(game)

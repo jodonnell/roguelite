@@ -5,6 +5,7 @@ import { createAtlas } from "./pages/atlas"
 import { createCardsPage } from "./pages/cards"
 import { createHeirsPage } from "./pages/heirs"
 import { createBindingsPage } from "./pages/bindings"
+import { createOpeningPage } from "./pages/opening"
 import { createOptionsPage } from "./pages/options"
 import type { Hands, Page } from "./pages/page"
 import { paintPlates } from "./pages/painter"
@@ -42,6 +43,7 @@ export const createScreens = (hands: Hands): Screens => {
   const atlas = createAtlas()
   const pages: Record<PageName, Page> = {
     title: createTitlePage(hands),
+    opening: createOpeningPage(hands),
     heirs: createHeirsPage(hands),
     upgrades: createUpgradesPage(hands, atlas),
     summary: createSummaryPage(hands, atlas),

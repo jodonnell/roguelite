@@ -3,6 +3,7 @@ import { cardsPlate } from "./cards"
 import { emblems } from "./emblems"
 import { family } from "./family"
 import { heirsPlate } from "./heirs"
+import { opening } from "./opening"
 import { optionsPlate } from "./options"
 import { pause } from "./pause"
 import type { Plate } from "./plate"
@@ -12,6 +13,7 @@ import { upgradesPlate } from "./upgrades"
 /** Every page of glass, the first to be seen first. */
 export const plates = {
   title,
+  opening,
   heirs: heirsPlate,
   upgrades: upgradesPlate,
   emblems,

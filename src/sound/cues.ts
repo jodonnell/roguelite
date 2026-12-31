@@ -1,4 +1,5 @@
 import type { Game, Screen } from "@/src/session/game"
+import { tollsBy } from "@/src/session/opening"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
@@ -422,6 +423,7 @@ const lookAt = (screen: Screen, { levels }: Game["legacy"]) => ({
   chosen: "chosen" in screen ? screen.chosen : null,
   isPaused: screen.name === "run" && screen.isPaused,
   bought: sumOf(levels),
+  tolls: screen.name === "opening" ? tollsBy(screen.steps) : 0,
 })
 
 /** Who makes the sound of the light that flies. */
@@ -443,6 +445,7 @@ export const createListener = (first: Game) => {
       const light: Cue = { type: "lightLeft", side, voices: LIGHT }
       return now.hasLight === false ? [hush, turned, light] : [hush, turned]
     }
+    if (now.tolls > before.tolls) return [{ type: "toll", side }]
     if (now.hasLight && !before.hasLight) {
       // It may have been hurried on its way.
       const { hasWon } = now
