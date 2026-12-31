@@ -68,25 +68,23 @@ const troublesIn = (seed: number, at: number, door: number): string[] => {
   return [...found]
 }
 
-it(
-  "opens every gate again, and has nobody come where no hero gets",
+/** Each room in these castles that somebody comes to. */
+const CASES = Array.from({ length: CASTLES }, (_, i) => FROM + i).flatMap(
+  (seed) => {
+    const { rooms, castle } = newRun({ seed })
+    return castle.rooms.flatMap(({ template, exits }, at) =>
+      rooms[at].siege ? [{ seed, at, template, exits }] : [],
+    )
+  },
+)
+
+it.each(CASES)(
+  "opens every gate of $template again in castle $seed, and has nobody come where no hero gets",
   { timeout: 600_000 },
-  () => {
-    const found: string[] = []
-    let count = 0
-    for (let seed = FROM; seed < FROM + CASTLES; seed += 1) {
-      const { rooms, castle } = newRun({ seed })
-      for (const [at, { template, exits }] of castle.rooms.entries()) {
-        if (!rooms[at].siege) continue
-        for (const { door } of exits) {
-          count += 1
-          for (const what of troublesIn(seed, at, door)) {
-            found.push(`${template}, seed ${seed}, door ${door}: ${what}`)
-          }
-        }
-      }
-    }
-    expect(count).toBeGreaterThan(0)
+  ({ seed, at, exits }) => {
+    const found = exits.flatMap(({ door }) =>
+      troublesIn(seed, at, door).map((what) => `door ${door}: ${what}`),
+    )
     expect(found).toEqual([])
   },
 )
