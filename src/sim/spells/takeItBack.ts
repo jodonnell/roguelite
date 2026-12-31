@@ -57,7 +57,7 @@ const fly = (run: Run, bolt: Conjured): boolean => {
 
 export const takeItBack: Spell = {
   name: "Take It Back",
-  blurb: "Cast it right after you are hurt. The hurt goes back to who did it.",
+  blurb: "Right after a hurt: sends it back to who did it.",
   cost: 170,
   watch(run) {
     const hurt = run.events.find(({ type }) => type === "heroHurt")

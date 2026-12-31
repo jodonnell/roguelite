@@ -52,8 +52,7 @@ const flare = (run: Run, wick: Conjured) => {
 
 export const candleEnd: Spell = {
   name: "Candle End",
-  blurb:
-    "Flares up around you. The less health you have left, the more it burns.",
+  blurb: "Burns all around you. The less health, the more.",
   cost: 170,
   cast(run) {
     const { x, y, width, height } = run.hero

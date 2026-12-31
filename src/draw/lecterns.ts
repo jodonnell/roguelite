@@ -19,8 +19,8 @@ type LecternsView = Readonly<{
 const READ_WITHIN = 330
 const WORDS_FROM_EDGE = 300
 /** How high the spell floats over it, and its words over that. */
-const FLOATS_AT = 156
-const WORDS_OVER = 60
+const FLOATS_AT = 152
+const WORDS_OVER = 84
 const WOOD = ["#8a5ac4", "#7448ac", "#9c70d8"]
 const PAGES = ["#fff6df", "#ffe9bb"]
 const GOLD = ["#ffcf4a", "#ffe08a"]

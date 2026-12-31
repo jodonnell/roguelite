@@ -79,13 +79,6 @@ export const encore: SpellLook = {
           const from = ahead - up * facing
           const to = ahead + down * facing
           const thick = isCut ? 0.42 * (1 - cut * 0.7) : 0.16
-          if (isCut) {
-            // Light runs ahead of it, and stays within its reach.
-            const glare = { from, to, count: 1, colors: ["#a8fff2"], lead: 0 }
-            const alpha = 0.3 * (1 - cut)
-            const wide = { x: 0, y: MIDDLE, inner: reach * 0.3, outer: reach }
-            drawArc(blow, { ...wide, ...glare, alpha })
-          }
           drawArc(blow, {
             x: 0,
             y: MIDDLE,

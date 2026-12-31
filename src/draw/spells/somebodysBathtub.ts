@@ -170,7 +170,7 @@ export const somebodysBathtub: SpellLook = {
         const bob = Math.sin(time * 0.05) * 5
         head.position.set(
           -8 - vx * 0.8,
-          isFalling || isSliding ? -112 : -91 + bob,
+          isFalling || isSliding ? -118 : -98 + bob,
         )
         head.rotation = -vx * 0.008
         bubbles.clear()

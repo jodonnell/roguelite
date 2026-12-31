@@ -156,8 +156,6 @@ export const candleEnd: SpellLook = {
         const out = 0.82 + 0.18 * (1 - (1 - Math.min(1, part * 2.6)) ** 3)
         const fade = 1 - part ** 2
         const rays = Math.max(12, Math.round(reach / 15) * 2)
-        light.circle(0, y, reach * out)
-        light.fill({ color: "#ffe9a8", alpha: 0.2 * fade ** 2 })
         drawArc(light, {
           x: 0,
           y,

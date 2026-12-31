@@ -59,8 +59,7 @@ const throwHero = (run: Run, cabbage: Conjured) => {
 
 export const springCabbage: Spell = {
   name: "Spring Cabbage",
-  blurb:
-    "Plants a cabbage on a spring. It flings up the first who steps on it.",
+  blurb: "Plant a cabbage. It flings up whoever steps on it.",
   cost: 110,
   cast(run) {
     run.conjured = run.conjured.filter(({ spell }) => spell !== "springCabbage")

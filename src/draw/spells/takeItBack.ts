@@ -97,7 +97,7 @@ export const takeItBack: SpellLook = {
           )
           piece.rotation = i * 1.3 + time * 0.03 * (i % 2 ? 1 : -1)
           const big = Math.max(0, Math.min(1, left - i))
-          piece.scale.set(SCALE * 0.95 * big)
+          piece.scale.set(SCALE * 1.15 * big)
         })
       },
     }

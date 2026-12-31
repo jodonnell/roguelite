@@ -28,6 +28,7 @@ const headAt = (y: number): Glass => [
     ],
     colors: ["#3f9a34", "#5fbf3a"],
     light: 1.05,
+    outer: 4.2,
     cut: (px, py) => (py + px * 0.4 < y - 28 ? 0 : 1),
   },
   {
@@ -47,13 +48,16 @@ const headAt = (y: number): Glass => [
     ],
     colors: ["#5fbf3a", "#3f9a34"],
     light: 1.05,
+    outer: 4.2,
     cut: (px, py) => (py - px * 0.4 < y - 28 ? 0 : 1),
   },
   {
-    points: ellipse(0, y - 22, 32, 29),
+    points: ellipse(0, y - 23, 34, 31),
     colors: GREENS,
-    light: 1.25,
-    cut: shards(22, 5),
+    light: 1.35,
+    outer: 4.5,
+    inner: 2.4,
+    cut: shards(26, 5),
   },
   {
     points: limb([0, y - 50, 3, y - 38, -2, y - 30], [2.4, 2, 1]),
@@ -64,10 +68,10 @@ const headAt = (y: number): Glass => [
   ...eyes(
     {
       at: [
-        [-12, y - 21],
-        [12, y - 21],
+        [-13, y - 22],
+        [13, y - 22],
       ],
-      size: 7.5,
+      size: 10,
     },
     "calm",
   ),

@@ -86,8 +86,7 @@ const strikeOut = (run: Run, edge: Conjured): boolean => {
 
 export const paperDart: Spell = {
   name: "Paper Dart",
-  blurb:
-    "Folds you into a dart. Steer it, and strike out of it: that hits hard.",
+  blurb: "Fly as a dart. Strike out of it, and it hits hard.",
   cost: 85,
   cast(run) {
     const { x, y, width, height } = run.hero
@@ -109,6 +108,7 @@ export const paperDart: Spell = {
     if (thing.look === "edge") return strikeOut(run, thing)
     if (isStriking(hero)) {
       become(thing, "edge")
+      thing.reach = run.stats.reach
       return true
     }
     const isStopped = thing.age > 1 && hero.vx === 0 && Math.abs(hero.vy) < 1

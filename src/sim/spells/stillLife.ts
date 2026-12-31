@@ -77,7 +77,7 @@ const fly = (run: Run, frame: Conjured): boolean => {
 
 export const stillLife: Spell = {
   name: "Still Life",
-  blurb: "Throws a picture frame. Whoever is caught in it can only keep still.",
+  blurb: "Throw a frame. Whoever it catches keeps still.",
   cost: 140,
   cast(run) {
     const { x, y, height } = run.hero

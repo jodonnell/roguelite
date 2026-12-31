@@ -42,21 +42,31 @@ const dart: Glass = [
     "calm",
   ),
 ]
-const SMALL = 0.56
-/** The same, for lecterns: smaller, and on its way up. */
-const emblem: Glass = dart.map(({ points, cut, ...shape }) => ({
-  ...shape,
-  points: points.map((value, i) =>
-    i % 2
-      ? value * SMALL * 1.3 - points[i - 1] * 0.22
-      : value * SMALL - points[i + 1] * 0.1,
-  ),
-  ...(shape.outer !== undefined && { outer: shape.outer * 0.8 }),
-  ...(cut && {
-    cut: (x: number, y: number) =>
-      cut(x / SMALL, (y + (x / SMALL) * 0.22) / (SMALL * 1.3)),
-  }),
-}))
+/** The same, for lecterns: on its way up, and with fewer folds. */
+const emblem: Glass = [
+  {
+    points: [42, -34, -40, -20, -26, 0],
+    colors: ["#ffe9bb"],
+    isSharp: true,
+    light: 1.3,
+    outer: 4,
+  },
+  {
+    points: [42, -34, -8, 10, -14, 36, 4, 22],
+    colors: ["#e8c98a"],
+    isSharp: true,
+    light: 1.1,
+    outer: 4,
+  },
+  {
+    points: [42, -34, -26, 0, -14, 8, 6, 40, 18, 26],
+    colors: ["#ffffff", BLUE],
+    isSharp: true,
+    light: 1.35,
+    outer: 4,
+    cut: (x, y) => (y > x * 0.4 + 14 ? 1 : 0),
+  },
+]
 
 /** So many panes of paper hang in the air behind it. */
 const TRAIL = 7
@@ -79,17 +89,19 @@ export const paperDart: SpellLook = {
         trail.clear()
         const middle = -height / 2
         if (look !== "dart") {
+          // Paper fans out inside of the blow, for as long as it can still hit.
+          const ahead = facing > 0 ? 0 : Math.PI
+          const open = Math.min(1, time / 8)
           drawArc(trail, {
-            x: facing * 10,
+            x: 0,
             y: middle,
-            inner: 60,
-            outer: 86 + reach,
-            from: facing > 0 ? -1.2 : Math.PI - 1.2,
-            to: facing > 0 ? 1.2 : Math.PI + 1.2,
-            count: 7,
-            filled: 0.8,
-            colors: [...PAPER, BLUE],
-            alpha: 0.55,
+            inner: reach * 0.42,
+            outer: reach * (0.5 + 0.2 * open),
+            from: ahead - open,
+            to: ahead + open * 0.8,
+            count: 6,
+            filled: 0.78,
+            colors: [PAPER[2], BLUE, PAPER[1]],
           })
           return
         }

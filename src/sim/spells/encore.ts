@@ -57,7 +57,7 @@ const strikeAgain = (run: Run, echo: Conjured) => {
 
 export const encore: Spell = {
   name: "Encore",
-  blurb: "For a while, each of your blows strikes once more in the same place.",
+  blurb: "For a while, each blow strikes there once more.",
   cost: 180,
   cast(run) {
     run.conjured = run.conjured.filter(({ look }) => look !== "baton")

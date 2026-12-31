@@ -85,12 +85,12 @@ const thrown: Glass = [
 
 /** For whoever is held there are frames of several sizes, so none is stretched far. */
 const SIZES = [
-  { wide: 96, high: 104, thick: 17 },
-  { wide: 170, high: 130, thick: 19 },
-  { wide: 290, high: 250, thick: 24 },
+  { wide: 96, high: 104, thick: 14 },
+  { wide: 170, high: 130, thick: 15 },
+  { wide: 290, high: 250, thick: 17 },
 ].map((size) => ({ ...size, glass: framed(size.wide, size.high, size.thick) }))
-/** What is seen of a foe goes beyond where it can be hit. */
-const AROUND = 26
+/** What is seen of a foe goes beyond where it can be hit, but not by much. */
+const AROUND = 12
 
 export const stillLife: SpellLook = {
   emblem,
@@ -111,14 +111,14 @@ export const stillLife: SpellLook = {
       const around = glowing(size.glass, "#ffc94a", 12)
       around.scale.set(wide / size.wide, high / size.high)
       pane.rect(-wide / 2, -high / 2, wide, high)
-      pane.fill({ color: PLUM, alpha: 0.13 })
+      pane.fill({ color: PLUM, alpha: 0.08 })
       // Light falls onto the glass over it, at a slant.
       pane.poly(
         [-0.5, 0.1, 0, -0.5, 0.18, -0.5, -0.5, 0.32].map((value, i) =>
           i % 2 ? value * high : value * wide,
         ),
       )
-      pane.fill({ color: "#ffffff", alpha: 0.22 })
+      pane.fill({ color: "#ffffff", alpha: 0.16 })
       held.addChild(around)
       fitted = width
     }
