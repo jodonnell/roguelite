@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Game } from "../src/session/game"
+import { drawNothing, startDrawing } from "./drawing"
 import { errorsOf } from "./errors"
 import { paintPages } from "./paintPages"
 import { beginRun, goToBoss, seeRoom, winRoom } from "./playRun"
@@ -15,10 +16,13 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
   await paintPages(page, ["ending", "summary", "chronicle", "keep", "heirs"])
+  await drawNothing(page)
   await test.step("begins a run", () => beginRun(page))
-  // The rooms on the way are looked at in `castle.spec.ts`.
+  // The pages before a run are drawn in `limits.spec.ts`, the rooms on the way in
+  // `castle.spec.ts`.
   const name = await test.step("goes to the boss", () =>
     goToBoss(page, async () => {}))
+  await startDrawing(page)
   // Once the boss has fallen, the end lies over the room.
   await test.step("sees the room", () => seeRoom(page, name))
   await test.step("fights", () => winRoom(page))
