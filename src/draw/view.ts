@@ -27,6 +27,8 @@ import { createStory } from "./story"
 import { createThingsView } from "./things"
 
 type View = Readonly<{
+  /** Called when there is a graphics card again, after it was taken away. */
+  restore: () => void
   /** Whether a run has to wait until its first room can be shown. */
   isWaiting: (screen: Screen) => boolean
   /** Called after each step of the game, to show what happened in it. */
@@ -36,6 +38,9 @@ type View = Readonly<{
 }>
 
 const VEIL_FADE = 0.86
+
+/** If the first room takes longer than this, a run begins without its glass. */
+const LONGEST_WAIT_MS = 6000
 
 export const createView = ({ app, root }: Stage, hands: Hands): View => {
   // What hurts comes first, so that its glass is painted before all else.
@@ -88,13 +93,25 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   root.addChild(run, screens.view)
   let seen: Corner = { x: 0, y: 0, scale: 1 }
 
+  /** Since when a run waits for its first room, in milliseconds. */
+  let waitsSince: number | null = null
+  const isUnready = (screen: Screen) => {
+    const isNew = screen.name === "run" && screen.run.step === 0
+    if (!isNew || room.isReady(screen.run)) {
+      waitsSince = null
+      return false
+    }
+    waitsSince ??= performance.now()
+    return performance.now() - waitsSince < LONGEST_WAIT_MS
+  }
   const isWaiting = (screen: Screen) =>
-    screen.name === "run" && screen.run.step === 0 && !room.isReady(screen.run)
+    screen.name === "run" && !screen.isPaused && isUnready(screen)
   /** The page on which the room of the next run was last asked for. */
   let preparedOn: Screen["name"] | null = null
 
   return {
     isWaiting,
+    restore: room.restore,
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
@@ -133,7 +150,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       sendNext(app.renderer)
       room.load(app.renderer, isWaiting(screen))
       const stays = isWaiting(screen)
-      run.visible = (screen.name === "run" && !stays) || isEnding
+      run.visible = (screen.name === "run" && !isUnready(screen)) || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
         const pixels = root.scale.x * app.renderer.resolution

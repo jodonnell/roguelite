@@ -81,12 +81,12 @@ export const preloadGlass = (pictures: readonly Glass[]) => {
   for (const glass of pictures) preloader.want(glass)
 }
 
-/** What this may take of a frame. */
-const WORK_MS = 4
-
 /** Calls back as soon as a picture is painted, for those who cut it up. */
 export const onPainted = (glass: Glass, show: (textures: Textures) => void) =>
   preloader.want(glass, show)
+
+/** What this may take of a frame. */
+const WORK_MS = 4
 
 /** Goes on painting what is wanted. Called once in each frame. */
 export const paintAhead = (to: Renderer) => {

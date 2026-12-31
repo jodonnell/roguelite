@@ -66,6 +66,11 @@ type RoomView = Readonly<{
    * waits for it, frames may take longer.
    */
   load: (renderer: Renderer, isAwaited: boolean) => void
+  /**
+   * Has all pieces painted again, as they were nowhere but on a graphics card that
+   * was taken away.
+   */
+  restore: () => void
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
   /**
@@ -646,6 +651,11 @@ export const createRoomView = (): RoomView => {
       const isForeseen = foreseen?.run === run && foreseen.at === run.at
       const { view } = isForeseen && foreseen ? foreseen : prepare(run)
       return isPainted(knownOf(run, run.at), view)
+    },
+    restore() {
+      store.want([], scene.dropTile)
+      if (foreseen) prepare(foreseen.run)
+      lookSteps = LOOK_STEPS
     },
     load(renderer, isAwaited) {
       if (foreseen) collect(foreseen.run)

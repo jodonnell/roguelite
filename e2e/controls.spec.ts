@@ -132,6 +132,16 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
     await tap(page, JUMP)
     expect(await screenOf(page)).toBe("run")
   }).toPass()
+  // Until its first room is painted, a run waits and hears nothing.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(
+          () => game.screen.name === "run" && game.screen.run.step > 0,
+        ),
+      { timeout: 20_000 },
+    )
+    .toBe(true)
   expect(await isPaused(page)).toBe(false)
   await page.evaluate(() => {
     pads[0] = null

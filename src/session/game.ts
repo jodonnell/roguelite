@@ -44,13 +44,13 @@ export type Game = Readonly<{
   /** Whether the screen has been seen for long enough to take presses. */
   readonly isSettled: boolean
   step: (buttons: Buttons) => void
-  /** Pauses a run, as nobody is there to play it. */
-  goAway: () => void
   /**
    * The run that comes next, so that its castle can be painted before anybody is
    * in it. Whose run it is may still change. In a run, nothing is foreseen.
    */
   foresee: () => Run | null
+  /** Pauses a run, as nobody is there to play it. */
+  goAway: () => void
   /** Chooses what a mouse points at, if it is on the page and that has settled. */
   choose: (what: Choice) => void
 }>
@@ -203,15 +203,15 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       const takesPresses = isSettled()
       stepScreen(buttons, (key) => takesPresses && buttons[key] && !before[key])
     },
-    goAway() {
-      if (screen.name === "run") screen.isPaused = true
-    },
     foresee() {
       if (screen.name === "run") return null
       const copy = { ...legacy }
       if (screen.name === "upgrades") return beginRun(copy, screen.heir)
       const heirs = screen.name === "heirs" ? screen.heirs : drawHeirs(copy)
       return beginRun(copy, heirs[0])
+    },
+    goAway() {
+      if (screen.name === "run") screen.isPaused = true
     },
     choose(what) {
       if (!isSettled()) return
