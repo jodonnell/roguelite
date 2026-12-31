@@ -110,7 +110,7 @@ measured it on a computer with a graphics card.
 - The boss's window can't be seen well while the boss is in front of it, and the hero can run into the boss as it lands.
 - At the end the health, gold and map still lie over the castle, and can hide a room in a corner. They belong to the pages.
 - If the boss falls before all rooms are painted, those that are missing are gaps in the castle. The painting begins as the hero
-  comes into the boss room at the latest, and took less than 20 s in the VM.
+  comes into the boss room at the latest, and took less than 30 s in the VM.
 - In the jar pantry and the great spine slabs still cross the window, as there is no wall without them that is big enough.
 - What flies off a broken jar is still square bits, from `effects.ts`.
 - The simple light is drawn with fewer pixels, so it is a little soft, and it has no glints.
