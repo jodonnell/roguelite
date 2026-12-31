@@ -49,10 +49,11 @@ export const hitIn = (
   const { foes, props } = run.rooms[run.at]
   const isMet = (id: number, boxes: readonly Box[]) =>
     !struck.includes(id) && boxes.some((other) => overlaps(box, other))
-  // What nothing can hurt now, no blow meets: a plunge doesn't bounce on it.
-  const foesMet = foes.filter(
-    (foe) => foe.safeSteps === 0 && isMet(foe.id, boxesOf(foe)),
-  )
+  const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  // A blow goes through what nothing can hurt now, and is over for it: a plunge
+  // doesn't bounce there, and a throw doesn't hurt it a little later.
+  const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)
+  for (const { id, safeSteps } of inWay) if (safeSteps > 0) struck.push(id)
   const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     struck.push(foe.id)

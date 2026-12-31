@@ -69,6 +69,7 @@ const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
 /** What lights up of the window behind each boss. */
 const GLIMMERS: Partial<Record<FoeName, typeof CRACK>> = {
   tollcrab: CRACK,
+  huffkin: CRACK,
   eiderdowager: EMBERS,
 }
 const CRACK_REACH = 44

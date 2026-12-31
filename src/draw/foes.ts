@@ -3,6 +3,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
+import { createDuetView } from "./duet"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import {
@@ -57,6 +58,9 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
     },
     draw(foe: Foe, alpha: number) {
       figure.draw(foe, alpha)
+      // One that is about to strike is seen before those that aren't.
+      const isDangerous = foe.mood === "windup" || foe.mood === "strike"
+      view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
@@ -93,10 +97,11 @@ export const createFoesView = (): FoesView => {
     preloadGlass(picturesOf(look))
     preloadHalos(glowingOf(look))
   }
-  const view = new Container()
+  const view = new Container({ sortableChildren: true })
   const pendulums = createPendulumsView()
+  const duet = createDuetView()
   const threads = createThreadsView()
-  view.addChild(pendulums.view, threads.view)
+  view.addChild(pendulums.view, duet.view, threads.view)
   const views = new Map<Foe, FoeView>()
   /** Those that are falling apart. */
   let fallen: FoeView[] = []
@@ -144,6 +149,7 @@ export const createFoesView = (): FoesView => {
     },
     draw(run, alpha) {
       pendulums.draw(run, alpha)
+      duet.draw(run, alpha)
       threads.draw(run)
       for (const foe of run.rooms[run.at].foes) viewOf(foe).draw(foe, alpha)
     },

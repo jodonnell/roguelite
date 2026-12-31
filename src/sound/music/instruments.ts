@@ -88,3 +88,15 @@ export const shaker = (synth: Synth, loud: number) => {
   const shape = { attack: 0.018, length: 0.045, loud }
   noise(byHand(synth), { filter: "highpass", from: 6200, ...shape })
 }
+
+/** Bowed, and a little rough. It slides into its notes from below. */
+export const fiddle: Instrument = (synth, pitch, seconds, loud) => {
+  const at = byHand(synth)
+  const bow = { attack: 0.05, hold: seconds * 0.65, length: seconds * 0.35 }
+  const wobble = { rate: 5.8, depth: pitch * 0.007 }
+  const string = { type: "sawtooth", from: pitch, wobble } as const
+  tone(at, { ...string, cutoff: pitch * 3.4, ...bow, loud: loud * 0.8 })
+  tone(at, { type: "triangle", from: pitch, wobble, ...bow, loud: loud * 0.6 })
+  const slide = { attack: 0.02, length: 0.06, loud: loud * 0.35 }
+  tone(at, { type: "triangle", from: pitch * 0.94, to: pitch, ...slide })
+}

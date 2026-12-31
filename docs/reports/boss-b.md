@@ -101,4 +101,3 @@ All of these have a plain sound now, or the plain voice that every foe starts wi
   `foes/figure.ts`, where a part can be gone with the fall.
 - `src/sound/play.ts`: plain sounds. The story knows any boss now, not only the tollcrab.
 - `scripts/balance.mjs` and `test/bot/`: the script above. `test/draw/reach.test.ts` looks at each phase of a boss.
-- `claude/boss-c` draws the boss from the seed as well, so those lines will meet in a merge.

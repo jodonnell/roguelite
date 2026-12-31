@@ -8,12 +8,16 @@ export type ShotLook =
   | "chip"
   | "down"
   | "firefly"
+  | "groan"
   | "honk"
   | "knell"
   | "pillow"
   | "puddle"
+  | "puff"
+  | "quaver"
   | "quill"
   | "soup"
+  | "squeal"
   | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
@@ -29,6 +33,8 @@ export type Shot = Body & {
   age: number
   /** After this many steps it goes out, if it does by itself. */
   lasts?: number
+  /** For so many steps it only hangs there, to be seen, and hurts nobody. */
+  waits?: number
   /** What its speed aside changes by in each step. */
   drift?: number
   /** It goes on after it has hit. */
@@ -40,6 +46,7 @@ type Launch = Readonly<
     size: number
     isFriendly?: boolean
     lasts?: number
+    waits?: number
     splash?: number
     drift?: number
     goesOn?: boolean

@@ -64,14 +64,11 @@ describe("a castle", () => {
     }
   })
 
-  it("has any of the bosses, by its seed", () => {
-    const bosses = Object.keys(rooms).filter(
-      (name) => rooms[name as keyof typeof rooms].kind === "boss",
-    )
-    const met = new Set(
-      castles.map(({ rooms: all, boss }) => all[boss].template),
-    )
-    expect([...met].sort()).toEqual(bosses.sort())
+  it("has one of the bosses, by its seed", () => {
+    const waiting = castles.map(({ rooms, boss }) => rooms[boss].template)
+    const all = Object.entries(rooms).filter(([, { kind }]) => kind === "boss")
+    expect(all.length).toBeGreaterThan(1)
+    expect(new Set(waiting)).toEqual(new Set(all.map(([name]) => name)))
   })
 
   it("has doors that lead back the way they came", () => {

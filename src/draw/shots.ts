@@ -1,4 +1,5 @@
-import { Container } from "pixi.js"
+import { Container, Graphics } from "pixi.js"
+import { CELL } from "@/src/sim/grid"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
@@ -8,7 +9,7 @@ import { strips } from "./glass/cuts"
 import { createHalo, preloadHalos } from "./glass/halo"
 import type { Glass } from "./glass/paintPart"
 import { createPart, preloadGlass } from "./glass/part"
-import { limb } from "./glass/shapes"
+import { ellipse, limb } from "./glass/shapes"
 
 type ShotsView = Readonly<{
   view: Container
@@ -103,6 +104,89 @@ const wing: Glass = [
   },
 ]
 
+/** A deep note, that rolls along the floor: a mouth, and what comes out of it. */
+const groan: Glass = [0, 1].map((i) => ({
+  points: [
+    -34 + i * 40,
+    4,
+    -24 + i * 42,
+    -44,
+    -40 + i * 36,
+    -88 + i * 6,
+    -18 + i * 38,
+    -96 + i * 6,
+    2 + i * 38,
+    -46,
+    -12 + i * 38,
+    4,
+  ],
+  colors: ["#5ad8d0", "#2fa8a8", "#8af0e0"],
+  cut: (_: number, y: number) => Math.floor((y + 100) / 34),
+  light: 1.4,
+  outer: 5,
+}))
+
+/** The same note, broken: high, thin and with points. */
+const squeal: Glass = [0, 1].map((i) => ({
+  points: [
+    -38 + i * 34,
+    36,
+    -14 + i * 34,
+    14,
+    -30 + i * 34,
+    4,
+    -4 + i * 34,
+    -38,
+    8 + i * 34,
+    -40,
+    -6 + i * 34,
+    -2,
+    10 + i * 34,
+    8,
+    -22 + i * 34,
+    40,
+  ],
+  isSharp: true,
+  colors: ["#f4c8ff", "#d89af4"],
+  cut: (_: number, y: number) => (y < 2 ? 0 : 1),
+  light: 1.55,
+  outer: 4.5,
+}))
+
+/** A ball of old dust, that is no happier about it than anyone. */
+const puff: Glass = [
+  {
+    points: [
+      -34, 4, -38, -14, -22, -22, -14, -36, 6, -32, 24, -34, 28, -16, 39, -4,
+      31, 14, 26, 31, 6, 29, -10, 38, -20, 24, -37, 20,
+    ],
+    colors: ["#d8b8e0", "#b89ac8", "#ecd8f0", "#a88ab8"],
+    cut: (x, y) => (x < -6 ? 0 : x < 14 ? 1 : 2) + (y < 2 ? 0 : 3),
+    light: 1.05,
+  },
+  disc(2, -7, 6, 8, "#2a1440", { light: 0.3, outer: 0 }),
+  disc(21, -7, 6, 8, "#2a1440", { light: 0.3, outer: 0 }),
+  disc(12, 12, 8, 5, "#2a1440", { light: 0.3, outer: 0 }),
+]
+
+/** A note of tin. It hangs by a thread, and that is not a good one. */
+const quaver: Glass = [
+  {
+    points: [6, 14, 6, -44, 17, -44, 34, -22, 30, -4, 25, -18, 15, -26, 15, 14],
+    isSharp: true,
+    colors: ["#ffe08a"],
+    light: 1.3,
+    outer: 4.5,
+  },
+  {
+    points: ellipse(-6, 16, 25, 18),
+    colors: ["#d8ecf6", "#98bfe0", "#b9d8ec"],
+    cut: (x) => (x < -14 ? 0 : x < 4 ? 1 : 2),
+    light: 1.3,
+    outer: 5,
+  },
+]
+
 /** A dollop, with a pea and a piece of carrot in it. */
 const soup: Glass = [
   {
@@ -165,6 +249,13 @@ const FLAMES = [
 ]
 /** It goes out over so many steps, so that it is seen when that will be. */
 const DYING_STEPS = 50
+
+/** One that waits swells until it goes. */
+const grownBy = ({ waits = 0 }: Shot, age: number) =>
+  age < waits ? 0.25 + 0.6 * (age / waits) : 1
+const FAR_DOWN = 1000
+const FLOOR = 16 * CELL
+const SHIVER_STEPS = 14
 
 /** The bell is smaller when it is flung, to be where it hits. */
 const BELL_SCALE = 0.42
@@ -409,6 +500,85 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  groan() {
+    const inner = withHalo(groan, DANGER)
+    const view = new Container({ children: [inner] })
+    return {
+      view,
+      draw(shot, age) {
+        const roll = Math.sin(age * 0.5) * 0.08
+        const grown = grownBy(shot, age)
+        inner.y = shot.height / 2
+        inner.scale.set(
+          SCALE * 0.9 * Math.sign(shot.vx) * grown,
+          SCALE * 0.86 * grown * (1 + roll),
+        )
+      },
+    }
+  },
+  squeal() {
+    const view = withHalo(squeal, DANGER)
+    return {
+      view,
+      draw(shot, age) {
+        const grown = grownBy(shot, age)
+        const shrill = Math.sin(age * 1.7) * 0.1
+        view.scale.set(
+          SCALE * 0.95 * Math.sign(shot.vx) * grown,
+          SCALE * 0.95 * grown * (1 + shrill),
+        )
+      },
+    }
+  },
+  puff() {
+    const view = withHalo(puff, DANGER)
+    return {
+      view,
+      draw({ vx }, age) {
+        const wobble = Math.sin(age * 0.35) * 0.07
+        const grown = Math.min(1, 0.4 + age / 12)
+        view.rotation = Math.sin(age * 0.2) * 0.16
+        view.scale.set(
+          SCALE * grown * (1 + wobble) * (Math.sign(vx) || 1),
+          SCALE * grown * (1 - wobble),
+        )
+      },
+    }
+  },
+  quaver() {
+    const note = withHalo(quaver, DANGER)
+    const thread = new Graphics()
+      .rect(-1.5, -200, 3, 200)
+      .fill({ color: "#ffe9c9", alpha: 0.7 })
+    const way = new Graphics()
+      .rect(-22, 0, 44, FAR_DOWN)
+      .fill({ color: DANGER, alpha: 0.1 })
+      .rect(-2, 0, 4, FAR_DOWN)
+      .fill({ color: DANGER, alpha: 0.55 })
+    const view = new Container({ children: [way, thread, note] })
+    return {
+      view,
+      draw({ waits = 0, y, height }, age) {
+        const left = waits - age
+        const isHanging = left > 0
+        way.visible = isHanging
+        thread.visible = isHanging
+        // It ends at the floor.
+        way.scale.y = (FLOOR - y + height / 2) / FAR_DOWN
+        // It is coming when it shivers.
+        const isComing = left < SHIVER_STEPS
+        way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)
+        const swing = Math.sin(age * 0.12 + waits) * 0.12
+        note.rotation = isHanging
+          ? isComing
+            ? Math.sin(age * 1.8) * 0.14
+            : swing
+          : 0
+        const grown = Math.min(1, age / 8)
+        note.scale.set(SCALE * grown, SCALE * grown * (isHanging ? 1 : 1.12))
+      },
+    }
+  },
   soup() {
     const view = withHalo(soup, SOUP_GLOW)
     return {
@@ -442,27 +612,7 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
 
 /** All that flies or burns, cut from glass. */
 export const createShotsView = (): ShotsView => {
-  preloadGlass([
-    quill,
-    pillow,
-    tuft,
-    honk,
-    flungBell,
-    knell,
-    blot,
-    chip,
-    wave,
-    pool,
-    flame,
-    firefly,
-    wing,
-    soup,
-  ])
-  preloadHalos([
-    quill,
-    pillow,
-    tuft,
-    honk,
+  const glowing = [
     flungBell,
     knell,
     blot,
@@ -471,7 +621,17 @@ export const createShotsView = (): ShotsView => {
     flame,
     firefly,
     soup,
-  ])
+    groan,
+    squeal,
+    puff,
+    quaver,
+    quill,
+    pillow,
+    tuft,
+    honk,
+  ]
+  preloadGlass([...glowing, pool, wing])
+  preloadHalos(glowing)
   const view = new Container()
   const views = new Map<Shot, ShotView>()
 

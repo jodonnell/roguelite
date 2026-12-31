@@ -1,8 +1,8 @@
 import type { Text } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
@@ -29,6 +29,8 @@ const SHOWN_STEPS = 170
 
 type Story = Readonly<{ view: Text; step: (run: Run) => void }>
 
+const isBoss = (kind: FoeKind) => !!kind.isBoss
+
 /** Tells the tale of an heir who is a storyteller. */
 export const createStory = (): Story => {
   const view = words("", STAGE_WIDTH / 2, 1034, {
@@ -51,7 +53,7 @@ export const createStory = (): Story => {
         told += 1
         left = SHOWN_STEPS
       }
-      const isBossHere = rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
+      const isBossHere = rooms[at].foes.some(({ kind }) => isBoss(foes[kind]))
       view.visible = heir.quirk === "storyteller" && left > 0 && !isBossHere
       view.alpha = Math.min(1, left / 30)
     },

@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest"
 import { boxOf, overlaps } from "@/src/sim/body"
-import { enterRoom } from "@/src/sim/doors"
 import {
   eiderdowager,
   SEAM_STEPS,
@@ -12,29 +11,18 @@ import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import { rooms } from "@/src/sim/rooms"
-import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 import { cutShots } from "@/src/sim/stepShots"
-import { newRun, play, playUntil } from "../play"
+import { atBoss, play, playUntil } from "../play"
 
 const bossOf = (run: Run) => run.rooms[run.at].foes[0]
 const MIDDLE = (ROOM_COLUMNS * CELL) / 2
 
 /** A run in which the hero has just walked in on her. */
-const atBoss = () => {
-  for (let seed = 1; ; seed += 1) {
-    const run = newRun({ seed })
-    const { boss, rooms: placed } = run.castle
-    if (placed[boss].template !== "dryingLoft") continue
-    const [side, before] = Object.entries(placed[boss].exits)[0]
-    run.at = before
-    enterRoom(run, boss, side as Side)
-    return run
-  }
-}
+const atHer = () => atBoss("dryingLoft")
 /** The same, once she is awake, with so many of her seams burst. */
 const awake = (cracks = 0) => {
-  const run = atBoss()
+  const run = atHer()
   run.hero.safeSteps = 1000
   playUntil(run, () => bossOf(run).mood === "windup")
   const boss = bossOf(run)
@@ -78,14 +66,14 @@ const answer = (run: Run, steer: Steer) => {
 const stand: Steer = () => ({})
 
 describe("the eiderdowager", () => {
-  it("waits in a loft of her own, in some castles", () => {
-    const run = atBoss()
+  it("waits in a loft of her own", () => {
+    const run = atHer()
     expect(bossOf(run).kind).toBe("eiderdowager")
     expect(rooms.dryingLoft.kind).toBe("boss")
   })
 
   it("wakes up first, and nothing harms the hero or her until then", () => {
-    const run = atBoss()
+    const run = atHer()
     const boss = bossOf(run)
     const { hero } = run
     let steps = 0
