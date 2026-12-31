@@ -17,7 +17,7 @@ const THROW_UP = 10
 
 const SPIKES_DAMAGE = 15
 
-const HIT_FREEZE = 5
+const WARD_FREEZE = 5
 const CLANG_FREEZE = 4
 const FELL_FREEZE = 8
 const FOE_THROW_BACK = 13
@@ -37,7 +37,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   hero.safeSteps = SAFE_STEPS
   if (hero.moths > 0) {
     hero.moths -= 1
-    run.freeze = HIT_FREEZE
+    run.freeze = WARD_FREEZE
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
@@ -46,6 +46,7 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
   hero.vy = -THROW_UP / stats.weight
   hero.isJumping = false
+  hero.streak = 0
   startMove(hero, "hurt")
   run.freeze = HURT_FREEZE
   run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
@@ -90,8 +91,10 @@ export const hurtFoe = (
   foe: Foe,
   force: number,
   direction: Direction,
+  push = run.stats.push,
 ) => {
-  if (foe.safeSteps > 0) return
+  // Nor does a fallen hero win by what it still has in the air.
+  if (foe.safeSteps > 0 || run.ending === "fallen") return
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
@@ -104,15 +107,15 @@ export const hurtFoe = (
   }
   if (foe.isWarded) {
     foe.isWarded = false
-    run.freeze = Math.max(run.freeze, HIT_FREEZE)
+    run.freeze = Math.max(run.freeze, WARD_FREEZE)
     run.events.push({ type: "wardBroke", x, y })
     return
   }
   const damage = force * (softness?.(foe) ?? 1)
   foe.health -= damage
-  foe.vx = (direction * FOE_THROW_BACK * run.stats.push) / weight
+  foe.vx = (direction * FOE_THROW_BACK * push) / weight
   foe.vy = -FOE_THROW_UP / weight
-  run.freeze = Math.max(run.freeze, HIT_FREEZE)
+  run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
   if (weight < STEADY_WEIGHT) {
     foe.stunSteps = STUN_STEPS

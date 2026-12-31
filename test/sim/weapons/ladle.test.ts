@@ -1,0 +1,90 @@
+import { describe, expect, it } from "vitest"
+import { launch, type ShotLook } from "@/src/sim/shots"
+import type { Run } from "@/src/sim/state"
+import { play, playUntil } from "@/test/sim/play"
+import { apart, HALL, lostBy, wield } from "./wield"
+
+const isFree = ({ hero }: Run) => hero.move === "free"
+const swing = (run: Run) => {
+  const events = play(run, { attack: true }, 1)
+  return [...events, ...playUntil(run, isFree)]
+}
+const typesOf = (events: ReturnType<typeof play>) =>
+  events.map(({ type }) => type)
+
+/** A shot that comes at the hero, just when its ladle gets there. */
+const shootAt = (run: Run, look: ShotLook) =>
+  launch(run, {
+    look,
+    damage: 5,
+    gravity: 0,
+    size: 30,
+    x: run.hero.x + 110,
+    y: run.hero.y - 20,
+    vx: -1,
+    vy: 0,
+  })
+
+/** The foe is far out of reach of the ladle, but not of what is in it. */
+const facing = () => {
+  const run = wield("ladle", HALL)
+  apart(run, 450)
+  return run
+}
+
+describe("the soup ladle", () => {
+  it("serves nothing while it is empty", () => {
+    const run = facing()
+    swing(run)
+    expect(run.shots).toEqual([])
+  })
+
+  it.each(["blot", "chip", "puddle"] as const)(
+    "catches a %s, and serves it with the next swing",
+    (look) => {
+      const run = facing()
+      shootAt(run, look)
+      expect(typesOf(swing(run))).toContain("scoop")
+      expect(run.shots).toEqual([])
+      expect(typesOf(swing(run))).toContain("serve")
+      expect(run.shots).toMatchObject([{ look: "soup", isFriendly: true }])
+      play(run, {}, 60)
+      expect(lostBy(run)).toBeGreaterThan(2 * run.stats.damage)
+      swing(run)
+      expect(run.shots).toEqual([])
+    },
+  )
+
+  it("can't catch a wave", () => {
+    const run = facing()
+    shootAt(run, "wave")
+    expect(typesOf(swing(run))).not.toContain("scoop")
+  })
+
+  it("fills up from foes as well, a few hits at a time", () => {
+    const run = wield("ladle", HALL)
+    let swings = 0
+    while (run.hero.soup < run.stats.ladleful) {
+      apart(run, 30)
+      swing(run)
+      swings += 1
+    }
+    expect(swings).toBeGreaterThan(1)
+    expect(typesOf(swing(run))).toContain("serve")
+    expect(run.hero.soup).toBeLessThan(run.stats.ladleful)
+  })
+
+  it("splashes those who stand around the one that is served", () => {
+    const run = wield("ladle", HALL.replace("c......", "ccc...."))
+    const { foes } = run.rooms[run.at]
+    for (const [i, foe] of foes.entries()) {
+      foe.x = run.hero.x + 450 + i * 60
+      foe.health = 10_000
+    }
+    run.hero.soup = run.stats.ladleful
+    swing(run)
+    play(run, {}, 60)
+    expect(foes.every(({ health }) => health < 10_000)).toBe(true)
+    expect(foes[2].health).toBeGreaterThan(foes[0].health)
+  })
+})
