@@ -12,7 +12,17 @@ import { newRun, play, playUntil, runIn } from "./play"
 const names = Object.keys(upgrades) as UpgradeName[]
 const heir: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
-const rich = () => ({ ...createOldFamily(), gold: 1_000_000 })
+/** An old family in which nobody was of a kind that an upgrade waits for. */
+const strangers = () =>
+  createOldFamily().family.map((one) => ({
+    ...one,
+    hero: "nobody" as HeroName,
+  }))
+const rich = () => ({
+  ...createOldFamily(),
+  family: strangers(),
+  gold: 1_000_000,
+})
 
 const run = newRun()
 /** A family that has done all that opens an upgrade, and nothing more. */
@@ -88,8 +98,7 @@ describe("an upgrade that is closed", () => {
 
   it("opens a few to the first heirs, and more to each of the next", () => {
     const legacy = createLegacy(1)
-    const { family } = createOldFamily()
-    const open = family.map((ancestor) => {
+    const open = strangers().map((ancestor) => {
       legacy.family.push(ancestor)
       return names.filter((name) => isOpen(legacy, name)).length
     })

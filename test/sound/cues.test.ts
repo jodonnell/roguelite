@@ -70,7 +70,8 @@ describe("what is heard of a run", () => {
   it("hears a jump once, and the landing", () => {
     toRun()
     play(60)
-    const cues = typesOf(play(90, { jump: true }))
+    // A small one, as there may be a door over it.
+    const cues = typesOf([...play(3, { jump: true }), ...play(87)])
     expect(cues.filter((type) => type === "jump")).toHaveLength(1)
     expect(cues).toContain("land")
   })

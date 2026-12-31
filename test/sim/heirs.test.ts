@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest"
-import { drawHeirs, statsOf } from "@/src/sim/heirs"
+import { MANY_GONE } from "@/src/sim/almanac"
+import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
+import type { Ancestor } from "@/src/sim/legacy"
 import { quirks, type QuirkName } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
+import { LONGEST_TALE } from "@/src/sim/tales"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -31,6 +34,102 @@ describe("the heirs to choose from", () => {
     expect(new Set(all.map(({ quirk }) => quirk)).size).toBe(
       Object.keys(quirks).length,
     )
+  })
+})
+
+describe("the heirs of a family", () => {
+  /** One who went before, and never had a thing to do with those drawn here. */
+  const elder: Ancestor = {
+    name: "Wren Underbell",
+    hero: "miller",
+    quirk: "goose",
+    gold: 30,
+    rooms: 4,
+    hasWon: false,
+  }
+  const elders = (count: number) => Array.from({ length: count }, () => elder)
+  /** Very many heirs that come after these, as if all had opened by then. */
+  const after = (family: readonly Ancestor[]) =>
+    Array.from({ length: 300 }, (_, seed) =>
+      drawHeirs({ random: seedRandom(seed), family }, MANY_GONE),
+    )
+  const surnameOf = ({ name }: Heir) => name.split(" ")[1]
+
+  it("take after somebody now and then, in name and in something else", () => {
+    const heirs = after([elder]).flat()
+    const alike = heirs.filter((heir) => surnameOf(heir) === "Underbell")
+    expect(alike.length).toBeGreaterThan(heirs.length / 10)
+    expect(alike.length).toBeLessThan(heirs.length / 2)
+    // Whoever has the name has the hero or the quirk as well.
+    for (const { hero, quirk } of alike) {
+      expect([hero, quirk]).toSatisfy(
+        () => hero === elder.hero || quirk === elder.quirk,
+      )
+    }
+    for (const way of ["hero", "quirk"] as const) {
+      expect(alike.some((heir) => heir[way] === elder[way])).toBe(true)
+    }
+  })
+
+  it("have two quirks only when it is an old one, and even then not all", () => {
+    const seconds = (count: number) =>
+      after(elders(count))
+        .flat()
+        .filter(({ second }) => second !== undefined)
+    expect(seconds(0)).toEqual([])
+    expect(seconds(1)).toEqual([])
+    const many = seconds(30).length
+    expect(many).toBeGreaterThan(100)
+    expect(many).toBeLessThan(500)
+  })
+
+  it("never share a hero, a quirk or a name with each other", () => {
+    for (const heirs of after(elders(30))) {
+      const quirksHere = heirs.flatMap(({ quirk, second }) =>
+        second ? [quirk, second] : [quirk],
+      )
+      expect(new Set(quirksHere).size).toBe(quirksHere.length)
+      expect(new Set(heirs.map(({ hero }) => hero)).size).toBe(heirs.length)
+      expect(new Set(heirs.map(surnameOf)).size).toBe(heirs.length)
+    }
+  })
+
+  it("aren't called like one who has only just gone", () => {
+    for (const { name } of after([elder]).flat()) {
+      expect(name.split(" ")[0]).not.toBe("Wren")
+    }
+  })
+
+  it("each have a tale that is short enough, and speaks of the last one", () => {
+    const first = after([]).flat()
+    const later = after([elder]).flat()
+    for (const { tale = "" } of [...first, ...later]) {
+      expect(tale).toMatch(/^[A-Z].*\.$/)
+      expect(tale).not.toContain("#")
+      expect(tale.length).toBeLessThanOrEqual(LONGEST_TALE)
+    }
+    expect(first.every(({ tale }) => !tale?.includes("Wren"))).toBe(true)
+    expect(later.every(({ tale }) => tale?.includes("Wren"))).toBe(true)
+    expect(new Set(later.map(({ tale }) => tale)).size).toBeGreaterThan(700)
+  })
+
+  it("never end their tales alike when they stand side by side", () => {
+    for (const heirs of [...after([]), ...after([elder])]) {
+      const ends = heirs.map(({ tale }) => tale?.split(", and ").at(-1))
+      expect(new Set(ends).size).toBe(heirs.length)
+    }
+  })
+
+  it("speak otherwise of one who has won", () => {
+    const winner = { ...elder, hasWon: true }
+    const ends = (family: Ancestor[]) =>
+      new Set(
+        after(family)
+          .flat()
+          .map(({ tale }) => tale?.split(", and ").at(-1)),
+      )
+    const plain = ends([elder])
+    expect([...ends([winner])].some((end) => !plain.has(end))).toBe(true)
   })
 })
 

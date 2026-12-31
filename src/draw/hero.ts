@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import { heroes, type HeroName } from "@/src/sim/heroes"
+import { isDart } from "@/src/sim/spells/paperDart"
 import type { Run } from "@/src/sim/state"
 import type { WeaponName } from "@/src/sim/weapons"
 import { placeOf } from "./between"
@@ -24,6 +25,7 @@ import { armWith } from "./weapons/weapon"
 export const drawHero = (name: HeroName): Container =>
   drawFigure(heroLooks[name])
 
+const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
   Readonly<{
     /** What of its knack is seen behind the foes. */
@@ -101,6 +103,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   return {
     view,
+    spots: () => shown?.figure.spots() ?? { crown: NOWHERE, back: NOWHERE },
     far,
     gauge,
     step(run) {
@@ -113,7 +116,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
       const { figure, knack } = show(run)
       figure.draw(run, alpha)
       // As a paper dart, it is all there is of it.
-      figure.view.visible = !run.conjured.some(({ look }) => look === "dart")
+      figure.view.visible = !isDart(run)
       knack.draw(run, alpha)
       flying.draw(run, alpha)
       const { hero, step } = run

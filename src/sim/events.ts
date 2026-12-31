@@ -4,6 +4,7 @@ import type { FoeName } from "./foes"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PropName } from "./props"
+import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 import type { Sweep } from "./sweep"
 import type { SpellName } from "./spells"
@@ -86,7 +87,13 @@ export type GameEvent = Readonly<
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
     | { type: "foeHit"; foe: number; damage: number; direction: Direction }
-    | { type: "foeFell"; kind: FoeName; direction: Direction }
+    | {
+        type: "foeFell"
+        kind: FoeName
+        direction: Direction
+        /** What it was, if it wasn't just one of its kind. */
+        rank?: "champion" | "copy"
+      }
     /** A champion has fallen. A "foeFell" comes with it. */
     | { type: "crownFell"; kind: FoeName }
     | { type: "heroHurt"; damage: number }
@@ -112,5 +119,6 @@ export type GameEvent = Readonly<
     | { type: "gained"; find: FindName }
     /** Something of a find takes a little health, and doesn't stop the foe. */
     | { type: "nip"; foe: number; damage: number }
+    | QuirkEvent
   )
 >

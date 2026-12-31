@@ -23,9 +23,11 @@ const setup = () => {
   let hear: ((code: string) => void) | null = null
   const toggle = vi.fn((_onRefused: () => void) => {})
   const showRumble = vi.fn()
+  const quit = vi.fn((_onRefused: () => void) => {})
   const menu = createMenu({
     ...parts,
     fullScreen: { isOn: false, canBe: true, toggle },
+    quit,
     setListener: (listener) => {
       hear = listener
     },
@@ -58,6 +60,7 @@ const setup = () => {
     ...parts,
     menu,
     game,
+    quit,
     step,
     wait,
     press,
@@ -139,6 +142,53 @@ describe("the way to the options", () => {
     expect(menu.page).toBe(null)
     for (let i = 0; i < 5; i += 1) step({ pause: true })
     expect(screen.isPaused).toBe(true)
+  })
+})
+
+describe("quitting", () => {
+  it("is the last choice of the title, and begins nothing", () => {
+    const { press, menu, game, quit } = all
+    press("up")
+    expect(menu.title).toBe("quit")
+    press("confirm")
+    expect(quit).toHaveBeenCalledOnce()
+    expect(game.screen.name).toBe("title")
+    // A browser may keep its window.
+    quit.mock.calls[0][0]()
+    expect(menu.quitting).toBe("refused")
+    press("down")
+    expect(menu.quitting).toBe(null)
+  })
+
+  it("asks again in a run, and forgets it if something else is pressed", () => {
+    const { press, toRun, quit, menu } = all
+    toRun()
+    press("pause")
+    press("clear")
+    expect(menu.quitting).toBe("asked")
+    press("down")
+    press("clear")
+    expect(quit).not.toHaveBeenCalled()
+    press("clear")
+    expect(quit).toHaveBeenCalledOnce()
+  })
+
+  it("doesn't wait for a yes for ever", () => {
+    const { press, toRun, quit, wait, menu } = all
+    toRun()
+    press("pause")
+    press("clear")
+    wait(600)
+    expect(menu.quitting).toBe(null)
+    press("clear")
+    expect(quit).not.toHaveBeenCalled()
+  })
+
+  it("isn't there while a run goes on", () => {
+    const { press, toRun, quit } = all
+    toRun()
+    press("clear", 3)
+    expect(quit).not.toHaveBeenCalled()
   })
 })
 

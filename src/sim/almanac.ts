@@ -58,7 +58,7 @@ const PAGES: readonly Page[] = [
   },
   {
     hero: ["magpie"],
-    quirk: ["mothFriend"],
+    quirk: ["mothFriend", "goose"],
     foe: ["leaflet"],
     room: ["paperBridge"],
     upgrade: ["deepPurse", "heavyHeels"],
@@ -66,12 +66,14 @@ const PAGES: readonly Page[] = [
   },
   {
     hero: ["grandmother"],
+    quirk: ["exaggerates", "hatLover"],
     foe: ["moonbob"],
     room: ["organLoft"],
     upgrade: ["swallowRibbon"],
     custom: ["spells"],
   },
   {
+    quirk: ["goodNapper", "lateShadow"],
     foe: ["buttress"],
     weapon: ["ladle"],
     room: ["dryDock"],
@@ -79,16 +81,30 @@ const PAGES: readonly Page[] = [
     custom: ["seller"],
   },
   {
-    quirk: ["hiccups"],
+    quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
     room: ["dryingLoft"],
     upgrade: ["nimbleWrists"],
     custom: ["pairs"],
   },
-  { foe: ["omnibus"], weapon: ["weathercock"], custom: ["siege"] },
-  { foe: ["overdue"], room: ["sunkenKitchen"], custom: ["champions"] },
-  { quirk: ["holeInPocket"], room: ["pendulumLoft"] },
-  { weapon: ["woodpecker"], room: ["danceFloor"] },
+  {
+    quirk: ["knocksFirst", "jarTalker"],
+    foe: ["omnibus"],
+    weapon: ["weathercock"],
+    custom: ["siege"],
+  },
+  {
+    quirk: ["greatAunt", "hearsWaltz", "onStage"],
+    foe: ["overdue"],
+    room: ["sunkenKitchen"],
+    custom: ["champions"],
+  },
+  { quirk: ["holeInPocket", "ownCloud", "clockwork"], room: ["pendulumLoft"] },
+  {
+    quirk: ["mightySneeze", "wellMannered"],
+    weapon: ["woodpecker"],
+    room: ["danceFloor"],
+  },
 ]
 
 /** The parts of a boss that fights in more than one body come with its room. */
