@@ -12,6 +12,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import type { FindName } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { pieceNames, pieceOf, type SetName, setOf } from "@/src/sim/gear"
 import { CELL } from "@/src/sim/grid"
 import type { HeroName } from "@/src/sim/heroes"
 import type { Input } from "@/src/sim/input"
@@ -139,6 +140,55 @@ const stirring = (at: number): Partial<Input> => ({
 const strikeAt =
   (when: number): Press =>
   (at) => ({ attack: at >= when && at < when + 3 })
+
+/** Somebody in all of a set, among foes that show what it does. */
+const dressedFor = (set: SetName, hero: HeroName, hasLord = false) =>
+  inRoom({
+    hero,
+    column: 28,
+    skips: 40,
+    steps: 190,
+    stage(run) {
+      alone(run)
+      const own = pieceNames.filter((name) => setOf(name) === set)
+      run.gear.worn = Object.fromEntries(
+        own.map((piece) => [pieceOf(piece).slot, { piece, tier: 3 }]),
+      )
+      if (hasLord) {
+        put(run, "eiderdowager", { away: 7, health: 900 })
+        return
+      }
+      const isHigh = set === "kiteWeather"
+      for (const [i, away] of [2, 5, 8, 11].entries()) {
+        const up = isHigh ? 2 + i * 2 : 0
+        const foe = put(run, "sloshpot", { away, health: 60, up })
+        foe.stunSteps = 400
+        // Up there each hangs still, until it is hit.
+        if (isHigh) foe.heldSteps = 400
+      }
+    },
+    press(at, run) {
+      const isNear = run.rooms[run.at].foes.some(
+        ({ x }) => Math.abs(x - run.hero.x) < 190,
+      )
+      if (set === "kiteWeather") {
+        const { hero, stats } = run
+        // It lets go of jump for a step, to press it again as soon as it can.
+        const canRise = hero.airJumps > stats.airJumps && hero.vy > -4
+        return {
+          right: at > 20,
+          jump: at > 24 && !(canRise && hero.held.jump),
+          attack: !hero.isGrounded && isNear && at % 6 < 2,
+        }
+      }
+      if (hasLord) return { dash: at % 60 >= 20 && at % 60 < 23, right: true }
+      return {
+        attack: at >= 20 && at < 23,
+        right: at > 70 && at < 150,
+        dash: (at >= 75 && at < 78) || (at >= 140 && at < 143),
+      }
+    },
+  })
 
 /** One that is new to the family begins in the entrance of a part further in. */
 const entrance = (part: number, hero: HeroName) => (): Scene => {
@@ -1131,6 +1181,11 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     }
     return { game, steps: 220, step: (buttons) => game.step(buttons) }
   },
+  /** A row of foes, a blow, and then a ball. */
+  skittles: () => dressedFor("skittleAlley", "bellguard"),
+  rebound: () => dressedFor("skittleAlley", "foxglove", true),
+  /** Up, a blow, and up again from that. */
+  kite: () => dressedFor("kiteWeather", "foxglove"),
   /** A coin makes it more than anybody before had. */
   record: () => {
     const game = realGame(0)

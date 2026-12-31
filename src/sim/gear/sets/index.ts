@@ -1,8 +1,10 @@
+import { kiteWeather } from "./kiteWeather"
 import { smallHours } from "./smallHours"
 import { lamplighter } from "./lamplighter"
 import { lastFair } from "./lastFair"
 import { latePost } from "./latePost"
 import { nightPorter } from "./nightPorter"
+import { skittleAlley } from "./skittleAlley"
 import { sundayBell } from "./sundayBell"
 import type { GearSet } from "@/src/sim/gear/piece"
 
@@ -14,4 +16,6 @@ export const sets = {
   lamplighter,
   lastFair,
   smallHours,
+  skittleAlley,
+  kiteWeather,
 } satisfies Record<string, GearSet>

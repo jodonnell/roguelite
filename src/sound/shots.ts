@@ -1,6 +1,6 @@
 import type { ShotLook } from "@/src/sim/shots"
 import { tinkle } from "./glass"
-import { letterLands, pennyLands } from "./gear"
+import { letterLands, pennyLands, skittleLands } from "./gear"
 import { goose } from "./foes/eiderdowager"
 import { tomeLands } from "./foes/hushpuppet"
 import {
@@ -108,6 +108,7 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
     squeak(synth, { from: 990, to: 700, after: 0.03, length: 0.06, loud: 0.2 })
   },
   penny: (synth) => pennyLands(synth),
+  skittle: (synth) => skittleLands(synth),
   pillow(synth) {
     noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.34 })
     tone(synth, { from: 147, to: 82, length: 0.1, loud: 0.26 })

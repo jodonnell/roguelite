@@ -391,6 +391,8 @@ export const readBook = (): Book => ({
       "lamplighter",
       "lastFair",
       "smallHours",
+      "skittleAlley",
+      "kiteWeather",
     ].flatMap((set) =>
       [2, 3].map((count) =>
         entry(`${set} woke ${count}`, { type: "setWoke", set, count }),

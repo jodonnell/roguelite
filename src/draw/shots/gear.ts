@@ -3,6 +3,7 @@ import type { ShotLook } from "@/src/sim/shots"
 import { disc } from "../foes/pieces"
 import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
+import { skittle } from "../gear/sets/skittleAlley"
 import { FRIENDLY, type ShotView, turnAhead, withHalo } from "./shotView"
 
 /*
@@ -83,7 +84,7 @@ const surf: Glass = [
 ]
 
 /** Painted ahead of time, as each may come with any swing. */
-export const gearShotGlass = [horseshoe, letter, penny, surf]
+export const gearShotGlass = [horseshoe, letter, penny, skittle, surf]
 
 export const gearShots = {
   horseshoe() {
@@ -115,6 +116,17 @@ export const gearShots = {
       draw(_, age) {
         // It spins on its edge.
         view.scale.set(Math.max(0.25, Math.abs(Math.cos(age * 0.35))), 1)
+      },
+    }
+  },
+  skittle() {
+    const view = withHalo(skittle, FRIENDLY)
+    view.scale.set(0.42)
+    return {
+      view,
+      draw(shot, age) {
+        // Head over heels, the way that it goes.
+        view.rotation = age * 0.5 * Math.sign(shot.vx)
       },
     }
   },
