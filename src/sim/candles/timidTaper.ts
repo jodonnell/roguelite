@@ -23,7 +23,7 @@ const FROM_AGE = 26
 export const timidTaper: Candle = {
   name: "The Timid Taper",
   rule: "Honey cakes have grown legs, and run away. They are fatter for it.",
-  riches: 0.1,
+  riches: 0.05,
   flame: "#ffe08a",
 }
 

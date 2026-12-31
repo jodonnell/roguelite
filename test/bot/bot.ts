@@ -200,7 +200,8 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   let progress = { foes: 0, health: 0, props: 0, step: 0 }
 
   const roomNow = () => run.rooms[run.at]
-  const isBossRoom = () => run.at === run.castle.boss
+  const isBossRoom = () =>
+    run.at === run.castle.boss || run.at === run.castle.lodger
 
   const comeIn = () => {
     at = run.at

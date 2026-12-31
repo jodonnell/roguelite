@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
+import { isFree } from "@/src/sim/champions/court"
+import { CELL } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import { spillCake, scatterGold } from "@/src/sim/loot"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -170,6 +173,28 @@ describe("the stubborn stub", () => {
     hurtFoe(run, again, 1000, 1)
     expect(roomOf(run).foes).toEqual([])
     expect(roomOf(run).color).toBe(1)
+  })
+
+  it("leaves it and gets up clear of the wall, however near that was", () => {
+    for (const kind of [
+      "biter",
+      "candleback",
+      "leaflet",
+      "puddlewick",
+    ] as const) {
+      const run = litRun("stubbornStub")
+      run.hero.safeSteps = 1e6
+      const foe = addFoe(run, kind, 0)
+      const { width } = kindOf(kind)
+      foe.x = roomOf(run).grid[0].length * CELL - CELL - width / 2
+      hurtFoe(run, foe, 1e4, 1)
+      const [glimmer] = roomOf(run).foes
+      expect(isFree(roomOf(run), boxOf(glimmer))).toBe(true)
+      // Something has pushed it into a corner.
+      glimmer.x += 30
+      playUntil(run, () => roomOf(run).foes[0].kind === kind)
+      expect(isFree(roomOf(run), boxOf(roomOf(run).foes[0]))).toBe(true)
+    }
   })
 
   it("is over with a blow at the glimmer", () => {

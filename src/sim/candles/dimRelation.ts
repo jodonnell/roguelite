@@ -4,6 +4,6 @@ import type { Candle } from "./candle"
 export const dimRelation: Candle = {
   name: "The Dim Relation",
   rule: "It is dark. You see by your own light, and by that of whoever has fallen.",
-  riches: 0.2,
+  riches: 0.1,
   flame: "#a9b8ff",
 }

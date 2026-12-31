@@ -1,8 +1,10 @@
+import { boxOf } from "@/src/sim/body"
+import { isFree } from "@/src/sim/champions/court"
 import { colorRoom } from "@/src/sim/color"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { FoeName } from "@/src/sim/foes"
 import { nextIdIn } from "@/src/sim/room"
-import type { Run } from "@/src/sim/state"
+import type { Room, Run } from "@/src/sim/state"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
 import type { Candle } from "./candle"
 import { isLit, tellOf } from "./candles"
@@ -20,8 +22,25 @@ const STAYS_DOWN: readonly FoeName[] = ["cousin", "glimmer", "moonbob"]
 export const stubbornStub: Candle = {
   name: "The Stubborn Stub",
   rule: "Whoever falls leaves a glimmer, and gets up again from it. Put it out!",
-  riches: 0.15,
+  riches: 0.1,
   flame: "#8ff0d0",
+}
+
+/** It looks for room so far aside and so far up, the nearest first. */
+const ASIDE = [0, 10, -10, 20, -20, 32, -32, 48, -48]
+const UP = [0, 8, 20, 40, 60]
+
+/** Moves a foe out of the walls that it is too wide or too high for. */
+const makeRoom = (room: Room, foe: Foe): Foe => {
+  const { x, y } = foe
+  for (const up of UP) {
+    for (const aside of ASIDE) {
+      Object.assign(foe, { x: x + aside, y: y - up })
+      if (isFree(room, boxOf(foe))) return foe
+    }
+  }
+  // There has always been room where it was at first.
+  return Object.assign(foe, { x: foe.homeX, y: foe.homeY })
 }
 
 const canRise = ({ kind, reign, hasRisen }: Foe) => {
@@ -44,6 +63,7 @@ export const leaveGlimmer = (run: Run, foe: Foe) => {
     isPicked: foe.isPicked,
     safeSteps: SAFE_STEPS,
   })
+  makeRoom(room, glimmer)
   room.foes.push(glimmer)
   room.lostFoes += 1
 }
@@ -60,7 +80,6 @@ export const rise = (run: Run, glimmer: Foe) => {
   const { rises, x, homeX, homeY, isPicked } = glimmer
   if (!rises) return
   const room = run.rooms[run.at]
-  // It stood here when it fell, so that there is room for it.
   const lift = kindOf(rises).height / 2 - glimmer.height / 2
   const foe = weaken(createFoe(rises, glimmer.id, x, glimmer.y + lift))
   Object.assign(foe, {
@@ -70,13 +89,14 @@ export const rise = (run: Run, glimmer: Foe) => {
     safeSteps: RISING_STEPS,
     stunSteps: RISING_STEPS,
   })
+  makeRoom(room, foe)
   room.foes = room.foes.map((one) => (one === glimmer ? foe : one))
   colorRoom(room)
   tellOf(
     run,
     "stubbornStub",
     "rises",
-    { x, y: foe.y - foe.height / 2 },
+    { x: foe.x, y: foe.y - foe.height / 2 },
     foe.height,
   )
 }

@@ -2,6 +2,7 @@ import { Container, Rectangle } from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import { GATE_PLACE, placeOfCandle } from "@/src/session/places"
 import { type CandleName, candleNames, candleOf } from "@/src/sim/candles"
+import { harmBy } from "@/src/sim/candles/candles"
 import { mostLit, openCandles } from "@/src/sim/gate"
 import type { Legacy } from "@/src/sim/legacy"
 import { createPerson, preloadFolk } from "@/src/draw/candles/person"
@@ -44,8 +45,9 @@ export const createGatePage = (hands: Hands): Page => {
   const name = say("", x, top + 50, { ...bare, size: 42, color: GOLD })
   const rule = say("", x, top + 116, { ...bare, size: 32, wrap: WRAP })
   const state = say("", x, top + 192, { ...bare, size: 27, color: SEA })
-  const count = say("", GATE_PLACE.x, 128, { size: 40, color: CREAM })
-  const riches = say("", GATE_PLACE.x, 182, { size: 30, color: GOLD })
+  const count = say("", GATE_PLACE.x, 122, { size: 40, color: CREAM })
+  const riches = say("", GATE_PLACE.x, 178, { size: 30, color: GOLD })
+  const harm = say("", GATE_PLACE.x, 220, { size: 30, color: ROSE })
   const stand = new Container(DOOR)
   const shards = createShards()
   const goHint = createHints(DOOR.x, 980, 30)
@@ -59,6 +61,7 @@ export const createGatePage = (hands: Hands): Page => {
       state,
       count,
       riches,
+      harm,
       stand,
       goHint.view,
       shards.view,
@@ -106,6 +109,8 @@ export const createGatePage = (hands: Hands): Page => {
       lit.length === 0 ? "No candles lit" : `${lit.length} of ${most} lit`
     const sum = lit.reduce((all, one) => all + candleOf(one).riches, 0)
     riches.text = sum > 0 ? `${Math.round(sum * 100)}% more gold in there` : ""
+    const harder = Math.round((harmBy(lit.length) - 1) * 100)
+    harm.text = harder > 0 ? `and it hits ${harder}% harder` : ""
     const isFull = lit.length >= most
     if (chosen === "go") {
       name.text = lit.length > 0 ? "It knows you are coming" : "All as it was"

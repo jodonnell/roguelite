@@ -7,6 +7,8 @@
  *   npm run balance bosses          each boss by itself, also against mere mashing
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance candles         families that go on after the first win, with
+ *                                   more and more candles at the gate
  *   npm run balance unhurt          whether each boss can be beaten with no upgrade
  *                                   and without a scratch, by each hero
  *
@@ -23,7 +25,15 @@ import { build } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const outDir = `${root}node_modules/.cache/bot`
-const parts = ["legacies", "heroes", "bosses", "foes", "upgrades", "unhurt"]
+const parts = [
+  "legacies",
+  "heroes",
+  "bosses",
+  "foes",
+  "upgrades",
+  "candles",
+  "unhurt",
+]
 const wanted = parts.filter((part) => process.argv.includes(part))
 const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
@@ -325,6 +335,27 @@ if (isWanted("upgrades")) {
     await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
   }
   print("What an upgrade brings by itself", rows)
+}
+
+if (isWanted("candles")) {
+  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+    kind: "candles",
+    seed: 100 + i * 104729,
+    level: "decent",
+    most: 40,
+  }))
+  const families = await playAll(jobs)
+  const rows = Array.from({ length: 11 }, (_, lit) => {
+    const tried = families.map((heirs) => heirs.filter((h) => h.lit === lit))
+    const all = tried.flat()
+    return {
+      candles: lit,
+      "heirs, in the middle": middle(tried.map((heirs) => heirs.length)),
+      upgrades: round(mean(all.map(({ upgrades }) => upgrades))),
+      ...summary(all.map(({ result }) => result)),
+    }
+  })
+  print("Families that go on, with all the candles that they may light", rows)
 }
 
 if (isWanted("unhurt")) {

@@ -1,5 +1,8 @@
 import { boxOf, overlaps } from "@/src/sim/body"
+import { chronicle } from "@/src/sim/deeds/stepDeeds"
 import { enterRoom } from "@/src/sim/doors"
+import { type CandleName, candleNames } from "@/src/sim/candles"
+import { mostLit } from "@/src/sim/gate"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
@@ -97,6 +100,7 @@ export type Setting = Readonly<{
   heir: Heir
   levels: Levels
   level: LevelName
+  candles?: readonly CandleName[]
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
 }>
@@ -107,10 +111,17 @@ const healthOfBosses = (run: Run) =>
     .reduce((sum, { health }) => sum + health, 0)
 
 /** The run of this seed, or of the next one that has the right boss. */
-const startWith = ({ random, heir, levels, boss }: Setting): Run => {
+const startWith = ({ random, heir, levels, boss, candles }: Setting): Run => {
   for (let i = 0; ; i += 1) {
     const stats = statsOf(heir, levels)
-    const run = startRun({ random: random + i, heir, levels, stats, color: 0 })
+    const run = startRun({
+      random: random + i,
+      heir,
+      levels,
+      stats,
+      color: 0,
+      candles,
+    })
     const { rooms, boss: at } = run.castle
     if (!boss || rooms[at].template === boss) return run
   }
@@ -231,6 +242,27 @@ export const outfitFor = (gold: number, seed: number): Levels => {
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
+}
+
+/**
+ * Heir after heir, with as many candles as the family may light, until it has won
+ * with all ten. Tells how many burnt for each heir, and how that went.
+ */
+export const playCandles = (seed: number, level: LevelName, most: number) => {
+  const legacy = createLegacy(seed)
+  const heirs: { lit: number; upgrades: number; result: Result }[] = []
+  while (heirs.length < most && legacy.brightest < candleNames.length) {
+    const [heir] = drawHeirs(legacy, legacy.deeds)
+    shop(legacy)
+    const candles = candleNames.slice(0, mostLit(legacy))
+    const random = draw(legacy, 2 ** 32)
+    const { levels } = legacy
+    const { run, result } = playRun({ random, heir, levels, level, candles })
+    endRun(legacy, run)
+    chronicle(legacy, run.deeds.done)
+    heirs.push({ lit: candles.length, upgrades: result.upgrades, result })
+  }
+  return heirs
 }
 
 /** Heir after heir, until the boss is beaten or this many have fallen. */

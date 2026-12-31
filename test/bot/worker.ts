@@ -7,6 +7,7 @@ import { fightUnhurt } from "./unhurt"
 import {
   outfitFor,
   playBoss,
+  playCandles,
   playLegacy,
   playRun,
   type Setting,
@@ -28,6 +29,7 @@ type Job =
       most: number
       boss?: RoomName
     }
+  | { kind: "candles"; seed: number; level: LevelName; most: number }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
 
 /** With what so much gold buys, on top of the levels that are given. */
@@ -45,6 +47,8 @@ const play = (job: Job) => {
       return [playBoss(outfit(job.setting, job.spent), job.hands)]
     case "legacy":
       return playLegacy(job.seed, job.level, job.most, job.boss)
+    case "candles":
+      return playCandles(job.seed, job.level, job.most)
     case "unhurt":
       return fightUnhurt(job.boss, job.hero, job.seed)
   }

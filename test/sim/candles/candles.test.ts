@@ -5,6 +5,7 @@ import {
   candles,
   richesOf,
 } from "@/src/sim/candles"
+import { hurtHero } from "@/src/sim/hurt"
 import { statsOf } from "@/src/sim/heirs"
 import { startRun } from "@/src/sim/run"
 
@@ -25,6 +26,17 @@ describe("the candles", () => {
       expect(candles[name].rule.length).toBeGreaterThan(20)
       expect(candles[name].rule.length).toBeLessThan(110)
     }
+  })
+
+  it("let everything hit harder, the more of them burn", () => {
+    const lostWith = (count: number) => {
+      const run = start(candleNames.slice(0, count))
+      hurtHero(run, 20, run.hero.x + 1)
+      return run.stats.health - run.hero.health
+    }
+    expect(lostWith(0)).toBe(20)
+    expect(lostWith(5)).toBeGreaterThan(lostWith(1))
+    expect(lostWith(10)).toBeGreaterThan(lostWith(5))
   })
 
   it("make a castle richer, the more of them burn", () => {
