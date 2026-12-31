@@ -10,27 +10,28 @@ the end.
 - The way: in by the tail and out by the snout, over a heap of coins that is a hill to climb. A chest lies in a leg, below.
 - The fight: none. It rattles when it is hit from inside, and now and then a coin drops through the slot.
 
-**`greatSpine`, the bookworm.** Large, an L: a long nave, and a shaft at its end.
+**`greatSpine`, the book that pops up.** Large, a long hall that dips in the middle.
 
-- What it is: the bones of a bookworm that ate the east library, grew a spine from it, and got stuck in the stairwell.
-- The great thing: its skeleton. Ribs are the vaults of the nave, the spine is a road over them, and the skull looks down the shaft.
-- The way: below through the ribs, among foes, or over the back, which is quick but bare to what is thrown. The skull is seen from
-  the first screen and reached last: its jaw is a lift of teeth to the high door.
-- The fight: on the long floor inside the ribs, with an omnibus that came to eat the eater. The heart is a lamp that still beats.
+- What it is: a pop-up book that lies open. A princess read it so often that it learned to stand up by itself.
+- The great thing: its paper scenes. Strike a tab, and the wood folds away and a castle stands up, with whoever is on it.
+- The way: down over one page into the fold, up over the other. The high door is seen from the first screen, but only the paper
+  castle is a quick way to it. The slow way is a stair of bookmarks.
+- The fight: on the open page, where a scene that rises throws foes in the air, and one that folds takes their cover away.
 
-**`guardedHoard`, the king's scales.** Middling, a treasure room with a pit in the middle.
+**`guardedHoard`, the empty knight.** Middling, a treasure room, a high niche with a throne in it.
 
-- What it is: the counting house of a king who taxed by weight, and had even his guests weighed.
-- The great thing: a pair of scales. The pan with the hero on it sinks, and the other one rises.
-- The way: three chests are seen at once. One is on the floor, one on a pan, and one on a sill that only a risen pan is near to.
-- The fight: the guards stand on the even floor on both sides of the scales, and the pans carry them too.
+- What it is: a suit of armor as big as a house was put here to guard a hoard. Nobody told it that there is nobody in it.
+- The great thing: the knight on his throne. One stands on his boots, knees and shoulders, and his palm is a lift.
+- The way: three chests are seen at once: at his feet, in his lap, and behind his visor. That one is reached by his hand, or
+  from inside, up through his hollow back.
+- The fight: the guards stand on the even floor before the throne, and biters nest in the helmet.
 
-**`hangingLamps`, the fallen star.** Large, a shaft of three screens under a dome.
+**`hangingLamps`, the moth.** Large, a shaft of three screens under a dome.
 
-- What it is: a lamplighter wanted to have one lamp less to climb to each night, and hung all of them on one chain.
-- The great thing: a chandelier of three rings that fills the shaft. Cut its rope, and it falls to the floor with all its light.
-- The way: up a stair that winds round the wall, or straight up the rings, as long as they hang.
-- The fight: at the bottom, round and wide. Whoever stands under the chandelier when it falls regrets it.
+- What it is: a lamplighter's shaft. He retired, and a moth as big as a cart still waits for each of his lamps.
+- The great thing: the moth. Strike a lamp and it is lit, and the moth flies to it, with whoever stands on its back.
+- The way: up a stair that winds round the wall, or from lamp to lamp on the moth. The top lamp is seen from the bottom.
+- The fight: at the bottom, round and wide, where a lamp that is lit brings the moth down on whoever is there.
 
 **`honeyCellar`, the abdicated hive.** Middling, a treasure room, a ring of six cells round a seventh.
 
@@ -60,14 +61,17 @@ the end.
 - The way: the ceiling is the underside of stairs, so the room is low on one side and high on the other. Shelves follow it up.
 - The fight: none, but plenty to break. Hit the great jar, and it thunders and rains coins, until the storm is rained out.
 
-**`longShelves`, the row that fell.** Large, three screens wide.
+**`longShelves`, the returns.** Large, three screens wide.
 
-- What it is: a librarian set up his whole life's work, one book on end after another, and never dared to touch the first one.
-- The great thing: books as high as houses, in a row. Hit the first one, and all fall, one against the other.
-- The way: at first over the shelf in front of them. Leaning on each other, they are a stair to the high shelf that was seen
-  from the start.
-- The fight: along the shelf, between the books, with an overdue who is still cross about it. The row falls on whoever is there.
+- What it is: the last page boy had three hundred books to take back, and left. His trolley still wants to do its round.
+- The great thing: the trolley on its rails. A blow sends it off, with the hero on it, through whoever is in the way.
+- The way: the rails cross a gap in the floor, so that the ride is the quick way. The slow way is below, through the stacks,
+  and that is where the gold is.
+- The fight: along the rails, with an overdue who is cross about each of the three hundred.
 
-**If two could be swapped.** A pig, a skeleton, scales, a chandelier, a hive, a trap, a bottle, a storm and a row of books: each has
-an outline of its own (round, L, a pit, a shaft, a ring, a gable, a flask, a slanting ceiling, a long line), and each is played with
-in another way (rattle, wake, weigh, cut, tap, spring, climb, thunder, topple).
+**If two could be swapped.** A pig, a pop-up book, a knight, a moth, a hive, a trap, a bottle, a storm and a trolley: each has an
+outline of its own (round, a fold, a niche, a shaft, a ring, a gable, a flask, a slanting ceiling, a long line), and each is
+played with in another way (rattle, turn a page, be lifted, lure, tap, spring, climb, thunder, ride).
+
+**What went, as `characters-a` had it first:** a skeleton of a bookworm, a pair of scales, a chandelier to cut down, and a row of
+books that topples.
