@@ -24,7 +24,7 @@ export const placeOfCandle = (name: CandleName): Place => {
   }
 }
 /** The gate itself, beside them. */
-export const GATE_PLACE: Place = { x: 1606, y: 700 }
+export const GATE_PLACE: Place = { x: 1592, y: 700 }
 
 /** The way in at the front, and one into each part of the castle behind that. */
 export type GateDoor = "go" | `go ${number}`
@@ -37,7 +37,7 @@ export const isGateDoor = (what: unknown): what is GateDoor =>
 export const partBehind = (door: GateDoor): number => gateDoors.indexOf(door)
 
 /** Those further in are beside the front door, by turns, and the farthest at the top. */
-const DOOR_ASIDE = 240
+const DOOR_ASIDE = 234
 const DOOR_FEET = 934
 const DOORS_APART = 296
 /** Where a door into a part behind the first one stands, by the middle of its sill. */

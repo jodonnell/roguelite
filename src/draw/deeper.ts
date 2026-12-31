@@ -162,7 +162,7 @@ export const createDeeperView = () => {
     const body = new Container({ children: [halo, createPart(glass).view] })
     const top = ARCH.height + 80
     const edge = new Graphics()
-      .rect(ARCH.x - ARCH.width / 2, -3, ARCH.width / 2 - ARCH.x + CELL, 6)
+      .rect(ARCH.x - ARCH.width / 2, -3, ARCH.width, 6)
       .fill("#fff6c8")
     edge.blendMode = "add"
     const mask = new Graphics()
@@ -177,7 +177,7 @@ export const createDeeperView = () => {
       const up = 1 - (1 - Math.min(1, age / RISES)) ** 2.2
       mask.y = -top * up
       edge.y = -top * up
-      edge.alpha = up < 1 ? 0.9 : 0
+      edge.alpha = 0.9 * Math.min(1, 4 * (1 - up))
       const glare = Math.max(0, 1 - age / GLARES)
       halo.alpha = 0.3 + 0.7 * glare + 0.08 * Math.sin(age / 30)
       halo.tint = looksOf(run.part + 1).light[0]

@@ -132,18 +132,22 @@ const stretchOf = (run: Run, room: number) => {
 
 /**
  * Rooms that are as far into the castle share a mood, and behind them begins another.
- * Which comes first differs from castle to castle, and
- * each part of the castle has moods of its own.
+ * Each part of the castle has moods of its own, and those further in begin with the
+ * one that is nowhere else. In the first part it differs from castle to castle.
  */
 export const moodOf = (run: Run, seed: number, room: number): MoodName => {
   if (room === run.castle.boss) return BOSS_MOOD
   const before = roomBefore(run, room)
   if (before !== null) return moodOf(run, seed, before)
-  const names = looksOf(run.part).moods.toSorted(
-    (a, b) =>
-      scatter(seed, a.charCodeAt(0) * 7 + a.length) -
-      scatter(seed, b.charCodeAt(0) * 7 + b.length),
-  )
+  const { moods } = looksOf(run.part)
+  const names =
+    run.part > 0
+      ? moods
+      : moods.toSorted(
+          (a, b) =>
+            scatter(seed, a.charCodeAt(0) * 7 + a.length) -
+            scatter(seed, b.charCodeAt(0) * 7 + b.length),
+        )
   return names[stretchOf(run, room) % names.length]
 }
 
