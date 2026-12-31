@@ -6,6 +6,7 @@ import { cellarBend } from "./cellarBend"
 import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
 import { dryDock } from "./dryDock"
+import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
@@ -60,6 +61,7 @@ export const rooms = {
   crookedClimb,
   danceFloor,
   dryDock,
+  dryingLoft,
   eggTimer,
   fineDesk,
   flueClimb,

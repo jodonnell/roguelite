@@ -8,6 +8,7 @@ import { canOpen, chooseCard } from "./finds/offers"
 import { placeSeller } from "./finds/seller"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
+import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -29,6 +30,7 @@ import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -75,6 +77,7 @@ export const startRun = ({
     heir,
     levels,
     stats,
+    help: NO_HELP,
     castle,
     rooms: built,
     at: castle.start,
@@ -127,6 +130,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) step?.(run)
   if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)

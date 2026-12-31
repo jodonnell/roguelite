@@ -9,6 +9,7 @@ import { isPlunging } from "./hero"
 import { boxesOf } from "./stepFoes"
 import { strikeFurniture } from "./stepFurniture"
 import { hitTraps } from "./stepTraps"
+import { blowOn } from "./tricks"
 
 const PROP_FREEZE = 3
 
@@ -52,11 +53,16 @@ export const hitIn = (
   const { foes, props } = run.rooms[run.at]
   const isMet = (id: number, boxes: readonly Box[]) =>
     !struck.includes(id) && boxes.some((other) => overlaps(box, other))
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const inWay = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  // A blow goes through what nothing can hurt now, and is over for it: a plunge
+  // doesn't bounce there, and a throw doesn't hurt it a little later.
+  const foesMet = inWay.filter(({ safeSteps }) => safeSteps === 0)
+  for (const { id, safeSteps } of inWay) if (safeSteps > 0) struck.push(id)
   const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     struck.push(foe.id)
-    hurtFoe(run, foe, damageTo(foe), wayTo(foe), pushTo?.(foe))
+    const way = wayTo(foe)
+    hurtFoe(run, foe, blowOn(run, foe, damageTo(foe), way), way, pushTo?.(foe))
   }
   for (const prop of propsMet) {
     struck.push(prop.id)

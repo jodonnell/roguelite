@@ -55,6 +55,8 @@ type FoePart = Readonly<{
    */
   bends?: readonly number[]
   blinks?: boolean
+  /** Nothing of it is left when the foe falls. */
+  isLost?: boolean
   /**
    * It is nothing but light of this color, as flames and sounds are. Only that may
    * be far outside of where the foe can be hit.
@@ -370,13 +372,13 @@ export type FoeFigure = Readonly<{
   view: Container
   /** A blow has hit it, that goes this way. */
   /** One of many small hits lights it up for a shorter time. */
-  hit: (direction: number, isSmall?: boolean) => void
+  hit: (direction: number, isSmall?: boolean, isFlashing?: boolean) => void
   step: (foe: Foe, isFrozen: boolean) => void
   draw: (foe: Foe, alpha: number) => void
   /** How far it reaches in the room, as it is drawn, with its light or without. */
   edges: (hasLight: boolean) => Edges
   /** It has fallen: from now on its parts fly about, each by itself. */
-  shatter: (direction: number) => void
+  shatter: (direction: number, isFlashing?: boolean) => void
   /** One step of falling apart. Tells whether there is anything left of it. */
   scatter: (grid: Grid) => boolean
   destroy: () => void
@@ -543,8 +545,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   return {
     view,
-    hit(direction, isSmall = false) {
-      flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
+    hit(direction, isSmall = false, isFlashing = true) {
+      if (isFlashing) flashSteps = isSmall ? SMALL_FLASH_STEPS : FLASH_STEPS
       squash.hit(isSmall ? -0.08 : -0.22)
       const away = direction * (facing || 1)
       tilt.kick(away * 0.09)
@@ -585,7 +587,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const shade = Math.round(255 * light)
       root.tint =
         (shade << 16) | (shade << 8) | Math.round(mix(255, shade, 0.7))
-      const pulse = 0.82 + 0.18 * Math.sin(time * 0.55)
+      const pulse = 0.82 + 0.18 * Math.sin(time * 0.26)
       for (const { halos } of joints) {
         for (const place of halos) {
           const [halo] = place.children
@@ -596,7 +598,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       }
     },
     edges,
-    shatter(direction) {
+    shatter(direction, isFlashing = true) {
       glow.detachAll()
       // It can do no more harm, so nothing of it is red.
       for (const { halos } of joints) {
@@ -606,11 +608,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       wrecks = joints
         .toReversed()
         .filter(({ part }) => part.glass ?? part.looks)
+        .filter(({ part }) => !part.isLost)
         .map((joint) => {
           const { x, y } = joint.view.toGlobal({ x: 0, y: 0 })
           const from = view.toLocal({ x, y })
           view.reparentChild(joint.view)
-          joint.flash(true)
+          joint.flash(isFlashing)
           return {
             view: joint.view,
             vx: direction * chance(2, 9) + from.x * 0.09 + chance(-2, 2),
@@ -623,6 +626,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         })
         .toReversed()
       for (const wreck of wrecks) view.addChild(wreck.view)
+      for (const { part, view: lost } of joints) {
+        if (part.isLost) lost.removeFromParent()
+      }
       sinceFall = 0
     },
     scatter(grid) {

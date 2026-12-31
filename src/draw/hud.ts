@@ -59,7 +59,7 @@ const panesOf = (most: number) =>
 /** Where the hero's own health and gold are. */
 const ownBox = ({ stats }: Run) => ({
   left: 0,
-  right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
+  right: LEFT + panesOf(stats.health) * HEALTH.width + 140,
   top: 0,
   bottom: TOP + 88,
 })
@@ -120,6 +120,13 @@ export const createHud = (hands: Hands): Hud => {
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
+  const egg = new Graphics({ y: TOP + HEALTH.height / 2 })
+  const shell = [
+    0, -22, 10, -14, 16, 2, 12, 15, 0, 20, -12, 15, -16, 2, -10, -14,
+  ]
+  egg.poly(shell).fill("#fff2d8")
+  egg.stroke({ color: LEAD, width: 7, join: "round", alignment: 0 })
+  egg.poly([-10, -2, -4, 4, 1, -3, 6, 4, 11, -1]).fill("#c8b08c")
   const map = createMap({
     reach: { x: 2, y: 1 },
     lay: ({ width }) => ({
@@ -145,7 +152,7 @@ export const createHud = (hands: Hands): Hud => {
     alpha: 0,
   })
 
-  own.addChild(bar.view, amount, coin, gold, firefly)
+  own.addChild(bar.view, amount, coin, gold, firefly, egg)
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
 
@@ -160,6 +167,13 @@ export const createHud = (hands: Hands): Hud => {
     gold.text = String(run.gold)
     lord.alpha = 0
     lords = []
+  }
+
+  /** Whoever has an egg left sees it beside the health. */
+  const drawEgg = ({ hero, stats }: Run) => {
+    egg.visible = hero.eggs > 0
+    const after = stats.fireflies > 0 ? 116 : 62
+    egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
   }
 
   const drawFirefly = ({ hero, stats }: Run) => {
@@ -229,6 +243,7 @@ export const createHud = (hands: Hands): Hud => {
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
+      drawEgg(run)
       map.draw(run, seconds)
       found.draw(run, seconds, seen)
       clearMap(run, map.box(), seconds, seen)
