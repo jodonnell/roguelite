@@ -3,6 +3,7 @@ import { biter } from "./biter"
 import { buttress } from "./buttress"
 import { candleback } from "./candleback"
 import { dingle } from "./dingle"
+import { hundredwight } from "./hundredwight"
 import { leaflet } from "./leaflet"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
@@ -19,6 +20,7 @@ export const ownVoices: Partial<Record<FoeName, Partial<FoeVoice>>> = {
   buttress,
   candleback,
   dingle,
+  hundredwight,
   leaflet,
   moonbob,
   omnibus,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
-import { type FoeName, foes } from "@/src/sim/foes"
+import type { FoeName } from "@/src/sim/foes"
+import { ATTACKS as WEIGHTY } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
-import type { FoeKind } from "@/src/sim/foes/foe"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { createFoe } from "@/src/sim/stepFoes"
 import { ownVoices } from "@/src/sound/foes"
@@ -31,9 +31,11 @@ const expectToLast = (kind: FoeName, attack: string, seconds: number) => {
   expect(heard).toBeLessThan(seconds * 1.25)
 }
 
-const ATTACKS_OF_BOSS = Object.keys(ATTACKS)
-const attacksOf = (kind: FoeName) =>
-  (foes[kind] as FoeKind).isBoss ? ATTACKS_OF_BOSS : [""]
+const ATTACKS_OF: Partial<Record<FoeName, object>> = {
+  hundredwight: WEIGHTY,
+  tollcrab: ATTACKS,
+}
+const attacksOf = (kind: FoeName) => Object.keys(ATTACKS_OF[kind] ?? { "": 0 })
 
 describe.each(names)("the warning of the %s", (kind) => {
   it.each(attacksOf(kind))("lasts as long as its wind-up %s", (attack) => {

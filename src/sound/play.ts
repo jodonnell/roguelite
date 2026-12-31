@@ -19,6 +19,7 @@ import {
 } from "./champions"
 import { FIGHTS, warnOf } from "./fights"
 import { playEaten, playFind } from "./finds"
+import { SCALES, WEIGHTY } from "./foes/hundredwight"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -198,7 +199,11 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  antic(synth) {
+  antic(synth, { foe, what }) {
+    if (foe === "hundredwight") {
+      WEIGHTY[what]?.(synth)
+      return
+    }
     // A plain hop, until each has a voice of its own.
     tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
     noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
@@ -221,6 +226,10 @@ const SOUNDS: {
   },
   furniture(synth, { piece, what }) {
     if (what === "warns" && warnOf(synth, piece)) return
+    if (piece === "greatScales") {
+      SCALES[what]?.(synth)
+      return
+    }
     if (piece === "bedsheet") {
       // Wet linen flaps.
       noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
