@@ -8,6 +8,7 @@ export const fineDesk: RoomTemplate = {
   furniture: {
     1: "drawer",
     2: "stuckDrawer",
+    3: "toyRam",
   },
   picture: String.raw`
 ##############TTTT##############
@@ -25,7 +26,7 @@ export const fineDesk: RoomTemplate = {
 #..............................#
 L..----.1..............1..---..R
 L..............................R
-L......o......g......l......o..R
+L......o...3..g......l......o..R
 ################################
 ################################
 `,

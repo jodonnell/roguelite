@@ -12,23 +12,28 @@ type Ware = Readonly<{
   boon?: Boon
   wards?: number
 }>
-const WARES: readonly Ware[] = [
-  {
+const WARES = {
+  breath: {
     what: "a deep breath, hardly used",
     does: "30 more health until you fall.",
     boon: { stat: "health", plus: 30 },
   },
-  {
+  edge: {
     what: "the edge off a very good sword",
     does: "You hit a sixth harder until you fall.",
     boon: { stat: "damage", times: 7 / 6 },
   },
-  {
+  moths: {
     what: "two moths with a sense of duty",
     does: "They take the next two blows for you.",
     wards: 2,
   },
-]
+} satisfies Record<string, Ware>
+export type WareName = keyof typeof WARES
+const names = Object.keys(WARES) as WareName[]
+
+/** What he sells today. */
+export const wareOf = ({ counts }: Guest): WareName => names[counts.ware]
 
 /** What he wants at first, and after he was asked for less once, twice and so on. */
 const PRICES = [90, 75, 60, 45, 30]
@@ -48,7 +53,7 @@ const priceNow = ({ counts }: Guest) => PRICES[counts.asks]
 
 const deal = (run: Run, guest: Guest, line: Line): Saying => {
   const price = priceNow(guest)
-  const { does } = WARES[guest.counts.ware]
+  const { does } = WARES[wareOf(guest)]
   const isShut = run.gold < price
   return {
     lines: [line],
@@ -130,19 +135,19 @@ export const bristow: Folk = {
   poked: "Mind the stock!",
   supper: "I paid for this supper. Somebody write that down.",
   arrive(run, { counts }) {
-    counts.ware = draw(run, WARES.length)
+    counts.ware = draw(run, names.length)
     counts.patience = LEAST_PATIENCE + draw(run, MORE_PATIENCE)
     counts.asks = 0
   },
   offers(run, guest) {
     if (guest.state !== "") return null
-    const { what } = WARES[guest.counts.ware]
+    const { what } = WARES[wareOf(guest)]
     return deal(run, guest, `I have ${what}. For you, ${priceNow(guest)}.`)
   },
   answers(run, guest, id) {
     const { counts } = guest
     if (id === "pay") {
-      const { boon, wards = 0 } = WARES[counts.ware]
+      const { boon, wards = 0 }: Ware = WARES[wareOf(guest)]
       const price = priceNow(guest)
       run.gold -= price
       if (wards) giveWards(run, wards)
