@@ -20,12 +20,14 @@ const LOOKS_AHEAD = 50
 const lastsFor = (run: Run, way: Partial<Input>): number => {
   const next = structuredClone(run)
   const { health } = next.hero
-  for (let i = 0; i < LOOKS_AHEAD; i += 1) {
+  // What slower foes do takes longer to come.
+  const ahead = LOOKS_AHEAD / run.help.pace
+  for (let i = 0; i < ahead; i += 1) {
     const held = i < JUMP_STEPS ? way : { ...way, jump: false }
     stepRun(next, { ...NO_INPUT, ...held })
     if (next.hero.health < health) return i
   }
-  return LOOKS_AHEAD
+  return ahead
 }
 
 /**

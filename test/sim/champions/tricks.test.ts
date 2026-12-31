@@ -32,9 +32,17 @@ const HARMFUL = [
   ["sloshpot", {}],
 ] as const
 
-describe.each(HARMFUL)("the trick of the %s", (kind, place) => {
+/** As it was made, and with the slowest foes that one can choose. */
+const PACES = [1, 0.6]
+const CASES = PACES.flatMap((pace) =>
+  HARMFUL.map(([kind, place]) => ({ kind, place, pace })),
+)
+
+describe.each(CASES)("the trick of the $kind at $pace", (one) => {
+  const { kind, place, pace } = one
   const begin = () => {
     const { run, foe } = meet(kind, place)
+    run.help = { harm: 1, pace }
     untilTrick(run, foe)
     // What it has thrown may last longer than its rest.
     let isDone = false

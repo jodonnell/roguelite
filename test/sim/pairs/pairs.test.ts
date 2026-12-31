@@ -324,3 +324,13 @@ describe("on a hill", () => {
     expect(events.some(({ type }) => type === "crash")).toBe(true)
   })
 })
+
+describe("with slower foes", () => {
+  it.each(names)("%s still comes to its strike, and to an end", (name) => {
+    const { run, hero, lead } = meet(name)
+    run.help = { harm: 1, pace: 0.6 }
+    hero.safeSteps = 1e6
+    playUntil(run, () => lead.bond?.pair === name && lead.mood === "strike")
+    playUntil(run, () => isAtRest(run))
+  })
+})
