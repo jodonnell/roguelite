@@ -100,15 +100,23 @@ const lower: Glass = [...teeth(-1), gums(-1)]
 
 /** The glass by the bed that they come from. Its foot is at 0, 0. */
 const tumbler: Glass = [
-  {
-    points: [
-      -50, -96, -41, 0, 41, 0, 50, -96, 44, -96, 35, -8, -35, -8, -44, -96,
-    ],
+  ...[-1, 1].map((side): Shape => ({
+    points: [58, -120, 50, -122, 38, -8, 46, -6].map((value, i) =>
+      i % 2 ? value : value * side,
+    ),
     colors: [WATER[1]],
-    light: 1.3,
+    light: 1.4,
     outer: 4.5,
     isSharp: true,
-    painted: { deep: "#4a6ac8", high: "#ffffff", round: 5 },
+    painted: { deep: "#6a8ae0", high: "#ffffff", round: 5 },
+  })),
+  {
+    points: [-47, -9, 47, -9, 43, 0, -43, 0],
+    colors: [WATER[1]],
+    light: 1.4,
+    outer: 4.5,
+    isSharp: true,
+    painted: { deep: "#6a8ae0", high: "#ffffff", round: 5 },
   },
 ]
 
@@ -135,7 +143,7 @@ const emblem: Glass = [...small(lower, 8), ...small(upper, -6)]
 const SIZE = 0.5
 /** The middle of them is so high over their feet, in the same measure. */
 const MIDDLE = 46
-const WIDE_OPEN = 40
+const WIDE_OPEN = 28
 
 /** How far the jaws are apart now. */
 const gapeOf = (look: string, time: number): number => {
@@ -201,7 +209,20 @@ export const secondBestTeeth: SpellLook = {
         top.rotation = Math.sin(time * 1.1) * 0.03
         throat
           .clear()
-          .ellipse(0, 0, 46, 20 + gape)
+          .poly([
+            -50,
+            -34 - gape,
+            50,
+            -34 - gape,
+            43,
+            0,
+            50,
+            34 + gape,
+            -50,
+            34 + gape,
+            -43,
+            0,
+          ])
           .fill({ color: "#3c1454" })
           .stroke({ color: INK, width: 5 })
         cup.visible = water.visible = isWound
@@ -210,18 +231,18 @@ export const secondBestTeeth: SpellLook = {
         const shaking = (time / WINDING_STEPS) ** 2
         const tilt = Math.sin(time * 1.7) * 0.16 * shaking
         const come = popIn(time, 8)
-        cup.scale.set(0.74 * come)
+        cup.scale.set(0.86 * come)
         cup.rotation = tilt
         jaws.scale.set(SIZE * 0.9 * come)
-        jaws.y = -34 - shaking * 16
+        jaws.y = -38 - shaking * 18
         jaws.rotation = tilt
         water.clear()
-        water.scale.set(0.74 * come)
+        water.scale.set(0.86 * come)
         water.rotation = tilt
-        const level = -78 + Math.sin(time * 0.9) * 3 * (1 + shaking)
+        const level = -98 + Math.sin(time * 0.9) * 3 * (1 + shaking)
         water
-          .poly([-46, level, 46, level - Math.sin(time) * 5, 37, -6, -37, -6])
-          .fill({ color: WATER[0], alpha: 0.5 })
+          .poly([-49, level, 49, level - Math.sin(time) * 5, 38, -8, -38, -8])
+          .fill({ color: WATER[0], alpha: 0.6 })
         for (let i = 0; i < 5; i += 1) {
           const rise = (time / 24 + i * 0.37) % 1
           water

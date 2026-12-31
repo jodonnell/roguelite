@@ -123,12 +123,13 @@ const emblem: Glass = [
   ...smaller(wide, 0.52, 15, 2),
 ]
 
-/** How large those are that wait, and how far they are from each other. */
-const WAITING = 0.36
-const APART = 25
+/** How large those are that wait, how far apart, and how high over the head. */
+const WAITING = 0.44
+const APART = 44
+const OVERHEAD = 44
 const TIRED = 110
 
-/** They trot through the air behind the hero, and one sees how many are left. */
+/** They trot along over the hero's head, and one sees how many are left. */
 const createQueue = () => {
   const stools = Array.from({ length: STOOLS - 1 }, () => {
     const part = glowing(calm, "#8ff0d8", 10)
@@ -136,27 +137,26 @@ const createQueue = () => {
     return part
   })
   const view = new Container({ children: stools })
-  let side = 0
+  let middle = 0
   let last = 0
   return {
     view,
-    draw(left: number, facing: number, time: number) {
+    draw(left: number, height: number, time: number) {
       const gone = Math.max(0, time - last)
       last = time
-      if (side === 0) side = -facing
-      side = mix(side, -facing, 1 - 0.86 ** gone)
+      // The others close up when one goes.
+      const wanted = -((left - 1) * APART) / 2
+      middle = middle ? mix(middle, wanted, 1 - 0.8 ** gone) : wanted
       stools.forEach((stool, i) => {
-        // The last ones go first.
         stool.visible = i < left
         const trot = time * 0.22 - i * 0.9
-        const come = popIn(time - 6 - i * 3, 10)
-        const far = 50 + i * APART
+        const come = popIn(time - 4 - i * 3, 10)
+        const isLate = LASTS - time < TIRED && Math.sin(time * 0.5) < 0
         stool.position.set(
-          side * far,
-          -34 - Math.abs(Math.sin(trot)) * 11 - i * 3,
+          middle + i * APART,
+          -height - OVERHEAD - Math.abs(Math.sin(trot)) * 9,
         )
         stool.rotation = Math.sin(trot) * 0.13
-        const isLate = LASTS - time < TIRED && Math.sin(time * 0.5) < 0
         stool.scale.set(Math.max(0.01, WAITING * come * (isLate ? 0.8 : 1)))
         stool.alpha = isLate ? 0.55 : 1
       })
@@ -212,7 +212,7 @@ export const flightOfStools: SpellLook = {
       const queue = createQueue()
       return {
         view: queue.view,
-        draw: ({ reach, facing }, time) => queue.draw(reach, facing, time),
+        draw: ({ reach, height }, time) => queue.draw(reach, height, time),
       }
     }
     const stool = createStool()

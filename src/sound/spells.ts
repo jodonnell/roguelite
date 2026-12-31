@@ -88,11 +88,11 @@ const SPELLS: Readonly<Record<SpellName, Own>> = {
       flap(synth, { pitch: 520, loud: 0.42 })
       squeak(synth, { from: 392, to: 587, length: 0.07, loud: 0.3 })
     },
-    worked: (synth) => knock(synth, { pitch: 294, loud: 0.4 }),
-    struck(synth) {
+    worked(synth) {
       knock(synth, { pitch: 196, loud: 0.62, length: 0.12 })
       flap(synth, { pitch: 420, loud: 0.42 })
     },
+    struck: (synth) => knock(synth, { pitch: 294, loud: 0.4 }),
     ended(synth) {
       knock(synth, { pitch: 330, loud: 0.26 })
       knock(synth, { pitch: 262, loud: 0.2, after: 0.07 })

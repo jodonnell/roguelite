@@ -27,6 +27,13 @@ describe("The Second-Best Teeth", () => {
     for (const lost of lostOf(run)) expect(lost).toBeGreaterThan(0)
   })
 
+  it("leave nobody out, however far off, before they come back to one", () => {
+    const run = withFoes("candleback", 3, 9, 10)
+    cast(run)
+    playUntil(run, ({ conjured }) => conjured[0].count === 3)
+    for (const lost of lostOf(run)) expect(lost).toBeGreaterThan(0)
+  })
+
   it("grow with every bite, and the last is the worst", () => {
     const run = withFoes("candleback", 4, 8)
     cast(run)

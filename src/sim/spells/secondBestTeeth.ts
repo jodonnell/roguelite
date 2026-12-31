@@ -20,8 +20,8 @@ import {
 } from "./spell"
 
 /** How large they are at first. Only walls mind that, and not what they grow to. */
-export const TEETH = { width: 56, height: 44 }
-const AHEAD = 60
+const TEETH = { width: 56, height: 44 }
+const AHEAD = 105
 const REACH = 900
 /** They chatter for a moment before they are off. */
 export const WINDING_STEPS = 26
@@ -29,7 +29,7 @@ export const LEAP_STEPS = 19
 const LEAP_HIGH = 96
 /** So long they hang on. */
 export const BITE_STEPS = 9
-export const BITES = 7
+const BITES = 7
 /** With each bite they are larger by this part of what they were at first. */
 const GROWS = 0.24
 /** The last bite takes in all that is there, and they swallow. */
@@ -58,10 +58,16 @@ const mouthOf = ({ x, y, reach }: Conjured): Box => ({
   bottom: y,
 })
 
-/** The nearest, but the last one only if there is nobody else. */
+/** Whoever was bitten the least, and of those the nearest. */
 const nextFor = (run: Run, teeth: Conjured): Foe | undefined => {
-  const seen = foesInSight(run, teeth, REACH)
-  return seen.find(({ id }) => id !== teeth.struck.at(-1)) ?? seen[0]
+  const { struck } = teeth
+  const bitesOf = ({ id }: Foe) => struck.filter((one) => one === id).length
+  // Nobody is bitten twice in a row, unless there is nobody else.
+  const rankOf = (foe: Foe) =>
+    bitesOf(foe) + (foe.id === struck.at(-1) ? BITES : 0)
+  return foesInSight(run, teeth, REACH).toSorted(
+    (a, b) => rankOf(a) - rankOf(b),
+  )[0]
 }
 
 const goOn = (run: Run, teeth: Conjured) => {

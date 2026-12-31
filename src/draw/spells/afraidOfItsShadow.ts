@@ -1,4 +1,4 @@
-import { Container, Graphics } from "pixi.js"
+import { ColorMatrixFilter, Container, Graphics } from "pixi.js"
 import {
   LATE_STEPS,
   RISING_STEPS,
@@ -16,7 +16,7 @@ import type { Glass } from "../glass/paintPart"
 import { soften } from "../glass/shapes"
 import { popIn, type SpellLook } from "./look"
 
-const NIGHT = "#5a48c8"
+const NIGHT = "#7f6cf0"
 const PALE = "#cbbcff"
 
 /** Somebody small, and what gets up behind. */
@@ -73,12 +73,32 @@ const emblem: Glass = [
 ]
 
 /** So much larger than its owner is what gets up. */
-const LOOMS = 1.12
-const SEEN = 0.92
+const LOOMS = 1.3
+const SEEN = 0.95
+/** That of a lord is no larger than he is, or it would hide who fights him. */
+const GREAT = 150
+const GREAT_LOOMS = 1
+const GREAT_SEEN = 0.6
+/** How wide the pale edge is that sets it off from the night behind it. */
+const EDGE = 4
+
+/** Whatever is drawn through this is flat, and pale violet. */
+const pale = () => {
+  const filter = new ColorMatrixFilter()
+  const [r, g, b] = [0.8, 0.74, 1]
+  // prettier-ignore
+  filter.matrix = [
+    0, 0, 0, 0, r,
+    0, 0, 0, 0, g,
+    0, 0, 0, 0, b,
+    0, 0, 0, 0.9, 0,
+  ]
+  return filter
+}
 
 /** How far it stands before its owner: it draws back, and is upon it. */
 const awayOf = ({ look, width }: Conjured, time: number) => {
-  const stands = width * 0.75 + 26
+  const stands = width * 1.05 + 22
   if (look !== "striking") return stands
   if (time < LATE_STEPS) {
     const part = time / LATE_STEPS
@@ -118,43 +138,54 @@ export const afraidOfItsShadow: SpellLook = {
     const pool = new Graphics()
     const place = new Container()
     const view = new Container({ children: [pool, place] })
-    let figure: FoeFigure | null = null
+    // Once for each side of the edge, and once for itself.
+    let figures: FoeFigure[] = []
     let last = -1
 
-    const goOn = (thing: Conjured, run: Run): FoeFigure | null => {
+    const goOn = (thing: Conjured, run: Run) => {
       const { foes } = run.rooms[run.at]
       const foe = foes.find(({ id }) => id === thing.foe)
-      if (!foe) return figure
+      if (!foe) return
       const copy = copyOf(foe, thing)
-      if (!figure) {
-        figure = createFoeFigure(glassOf(foe), foe.id)
-        figure.view.tint = NIGHT
-        place.addChild(figure.view)
+      if (figures.length === 0) {
+        figures = [0, 1].map(() => createFoeFigure(glassOf(foe), foe.id))
+        const [edge, itself] = figures
+        edge.view.filters = [pale()]
+        itself.view.tint = NIGHT
+        place.addChild(edge.view, itself.view)
       }
       if (run.step !== last) {
         last = run.step
-        figure.step(copy, run.freeze > 0)
+        for (const figure of figures) figure.step(copy, run.freeze > 0)
+      }
+      for (const figure of figures) {
+        figure.draw({ ...copy, wasX: 0, wasY: 0 }, 1)
         // What it does is no danger to the hero.
         figure.cool()
       }
-      figure.draw({ ...copy, wasX: 0, wasY: 0 }, 1)
-      return figure
+      const [edge] = figures
+      const wide = 1 + (2 * EDGE) / foe.width
+      const tall = 1 + (2 * EDGE) / foe.height
+      edge.view.scale.set(wide, tall)
+      edge.view.y = EDGE
     }
 
     return {
       view,
       draw(thing, time, { run }) {
         goOn(thing, run)
-        const { look, facing, width } = thing
+        const { look, facing, width, height } = thing
+        const isGreat = Math.max(width, height) > GREAT
+        const looms = isGreat ? GREAT_LOOMS : LOOMS
         const up = look === "shadow" ? clamp01(time / RISING_STEPS) : 1
         // It stands between its owner and whom that looks at.
         const away = -facing * awayOf(thing, time)
         place.position.x = away
         const risen = popIn(time, RISING_STEPS)
         const tall = up < 1 ? Math.max(0.04, risen) : 1
-        place.scale.set(LOOMS * mix(1.25, 1, up), LOOMS * tall)
+        place.scale.set(looms * mix(1.25, 1, up), looms * tall)
         place.skew.x = (1 - up) * 0.9 * facing
-        place.alpha = SEEN * mix(0.6, 1, up)
+        place.alpha = (isGreat ? GREAT_SEEN : SEEN) * mix(0.6, 1, up)
         // On the floor it still hangs together with its owner.
         const half = width * 0.5
         pool

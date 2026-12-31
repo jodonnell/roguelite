@@ -70,7 +70,7 @@ const drop = (run: Run, stool: Conjured): boolean => {
   for (const foe of foesHere(run)) {
     if (stool.struck.includes(foe.id) || !isMet(foe, box)) continue
     stool.struck.push(foe.id)
-    tell(run, stool, "struck")
+    tell(run, stool, "worked")
     hurtFoe(run, foe, stool.might * DAMAGE, awayFrom(stool.x, foe.x))
   }
   if (stool.isGrounded) become(stool, "fallen")

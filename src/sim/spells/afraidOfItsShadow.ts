@@ -21,7 +21,7 @@ export const LATE_STEPS = 6
 /** And then it swings through. */
 export const STRIKING_STEPS = 20
 /** It has had enough after so many. */
-export const BLOWS = 3
+const BLOWS = 3
 const LASTS = 720
 /** What a foe takes that hurts by so much, in plain blows. */
 const PLAIN_TOUCH = 15
