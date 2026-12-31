@@ -19,6 +19,28 @@ exports[`what has been approved stays as it is > for a blow that the hero feels 
 }
 `;
 
+exports[`what has been approved stays as it is > for the angler 1`] = `
+{
+  "dashes": [
+    277,
+    0,
+  ],
+  "jumps": [
+    249,
+    212,
+  ],
+  "runs": [
+    256,
+    0,
+  ],
+  "strikes": {
+    "damage": 10,
+    "freeze": 5,
+    "landed": 7,
+  },
+}
+`;
+
 exports[`what has been approved stays as it is > for the bellguard 1`] = `
 {
   "dashes": [
