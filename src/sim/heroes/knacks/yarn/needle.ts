@@ -1,8 +1,8 @@
-import { boxOf } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isThin } from "@/src/sim/grid"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
+import { boxesOf } from "@/src/sim/stepFoes"
 import {
   farBetween,
   handOf,
@@ -78,15 +78,14 @@ export const throwNeedle = (run: Run, yarn: Yarn) => {
   tell(run, "throw", { x, y })
 }
 
-const isOn = (foe: Foe, { x, y }: Needle) => {
-  const { left, right, top, bottom } = boxOf(foe)
-  return (
-    x > left - FOE_MARGIN &&
-    x < right + FOE_MARGIN &&
-    y > top - FOE_MARGIN &&
-    y < bottom + FOE_MARGIN
+const isOn = (foe: Foe, { x, y }: Needle) =>
+  boxesOf(foe).some(
+    ({ left, right, top, bottom }) =>
+      x > left - FOE_MARGIN &&
+      x < right + FOE_MARGIN &&
+      y > top - FOE_MARGIN &&
+      y < bottom + FOE_MARGIN,
   )
-}
 
 /** Whether it is stuck in a wall, or in a platform that it has come up to. */
 const isStuck = (run: Run, needle: Needle, fromY: number) => {

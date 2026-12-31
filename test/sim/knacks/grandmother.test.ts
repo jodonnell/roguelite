@@ -84,6 +84,14 @@ describe("the grandmother's needle", () => {
     expect(yarnOf(run).balls).toBe(MOST_BALLS - 1)
   })
 
+  it("sews on the boss by a claw", () => {
+    const run = start("#..@..........c..#")
+    const [foe] = foesOf(run)
+    Object.assign(foe, { kind: "tollcrab", attack: "toll", health: 1500 })
+    expect(whatOf(useYarn(run))).toContain("sew")
+    expect(yarnOf(run).knots.map((knot) => knot.foe)).toEqual([foe.id])
+  })
+
   it("comes back with its yarn if it meets nothing", () => {
     const run = start("#..@.............#")
     useYarn(run)
@@ -250,7 +258,7 @@ describe("a foe alone on the thread", () => {
   it("stays where it is if it is heavy, and she flies to it", () => {
     const run = start("#..@.......c.....#")
     const [foe] = foesOf(run)
-    Object.assign(foe, { kind: "tollcrab", attack: "toll" })
+    Object.assign(foe, { kind: "tollcrab", attack: "toll", health: 1500 })
     sewAll(run)
     const { x, health } = foe
     useYarn(run)

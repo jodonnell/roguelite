@@ -1,0 +1,79 @@
+import type { Foe } from "@/src/sim/foes/foe"
+import type { Hero } from "@/src/sim/hero"
+import type { Shot } from "@/src/sim/shots"
+import type { Room, Run } from "@/src/sim/state"
+import { stepFoes } from "@/src/sim/stepFoes"
+import { stepShots } from "@/src/sim/stepShots"
+
+/** What a player saw at some moment. */
+export type Sight = Readonly<{
+  step: number
+  foes: readonly Foe[]
+  shots: readonly Shot[]
+}>
+
+export const see = (run: Run): Sight => ({
+  step: run.step,
+  foes: run.rooms[run.at].foes.map((foe) => ({ ...foe })),
+  shots: run.shots.filter((s) => !s.isFriendly).map((shot) => ({ ...shot })),
+})
+
+/** Where all foes and shots are thought to be, for each step from now on. */
+export type Forecast = readonly Readonly<{
+  foes: readonly Foe[]
+  shots: readonly Shot[]
+}>[]
+
+type Options = Readonly<{
+  sight: Sight
+  steps: number
+  /** Where the hero was in each step since then. */
+  path: ReadonlyMap<number, Readonly<{ x: number; y: number }>>
+  /** Foes whose attack the player hasn't seen coming. */
+  overlooked: ReadonlySet<number>
+}>
+
+/**
+ * Goes on from what was seen by the rules of the foes, as somebody does who knows
+ * their habits. What they do by chance, it can only guess.
+ */
+export const forecast = (
+  run: Run,
+  { sight, steps, path, overlooked }: Options,
+): Forecast => {
+  const hero: Hero = { ...run.hero, safeSteps: 1e9 }
+  const room: Room = {
+    ...run.rooms[run.at],
+    foes: sight.foes.map((foe) => ({ ...foe })),
+  }
+  const rooms: Room[] = []
+  rooms[run.at] = room
+  const world: Run = {
+    ...run,
+    random: (sight.step * 7919) >>> 0,
+    rooms,
+    hero,
+    shots: sight.shots.map((shot) => ({ ...shot })),
+    events: [],
+  }
+  const still = room.foes.filter(({ id }) => overlooked.has(id))
+  const others = room.foes.filter(({ id }) => !overlooked.has(id))
+  const seen: { foes: Foe[]; shots: Shot[] }[] = []
+  for (let step = sight.step + 1; step <= run.step + steps; step += 1) {
+    const at = path.get(step)
+    if (at) Object.assign(hero, at)
+    room.foes = others
+    world.events = []
+    stepFoes(world)
+    stepShots(world)
+    for (const foe of still) {
+      foe.x += foe.vx * 0.5
+    }
+    if (step <= run.step) continue
+    seen.push({
+      foes: [...others, ...still].map((foe) => ({ ...foe })),
+      shots: world.shots.map((shot) => ({ ...shot })),
+    })
+  }
+  return seen
+}

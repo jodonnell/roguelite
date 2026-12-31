@@ -18,7 +18,8 @@
     "check": "npm run lint && npm run typecheck && npm run format:check && npm run knip && npm run test",
     "test:changed": "vitest run --changed",
     "dev:mac": "vite --host $(tailscale ip -4)",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "balance": "node scripts/balance.mjs"
   },
   "type": "module",
   "author": "Jacob",
