@@ -25,6 +25,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import type { Corner } from "./hud/clear"
 import { createLaundryView } from "./laundry"
+import { createMoonriseView } from "./moonrise"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
@@ -89,6 +90,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const worn = createWornView()
@@ -117,6 +119,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     lessons,
     createExitsView(),
     laundry,
+    { view: moonrise.back },
     { view: furniture.view, draw: furniture.draw },
     { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
@@ -142,6 +145,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
+    { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
     shots,
     {
