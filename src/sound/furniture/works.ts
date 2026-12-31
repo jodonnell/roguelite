@@ -41,6 +41,12 @@ const drawer: Sounds = {
     creak(synth, { from: 147, to: 165, attack: 0.03, length: 0.05, loud: 0.42 })
   },
 }
+/** The same thing, but far larger. */
+const deeper =
+  (sound: (synth: Synth) => void) =>
+  (synth: Synth): void =>
+    sound({ ...synth, tune: (synth.tune ?? 1) * 0.68, pace: 1.3 })
+
 const zip = (synth: Synth, from: number, to: number) => {
   // As long as a street.
   beats(24, 0.62, 1.1).forEach((after, i) => {
@@ -54,9 +60,9 @@ export const works: Sounds = {
   "drawer slides": drawer.slides,
   "drawer shuts": drawer.shuts,
   "drawer sticks": drawer.sticks,
-  "stuckDrawer slides": drawer.slides,
-  "stuckDrawer shuts": drawer.shuts,
-  "stuckDrawer sticks": drawer.sticks,
+  "stuckDrawer slides": deeper(drawer.slides),
+  "stuckDrawer shuts": deeper(drawer.shuts),
+  "stuckDrawer sticks": deeper(drawer.sticks),
   /** A deep breath out, with soot in it. */
   "bellows blows"(synth) {
     breath(synth, { from: 760, to: 300, attack: 0.05, length: 0.4, loud: 0.62 })

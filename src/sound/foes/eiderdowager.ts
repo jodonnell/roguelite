@@ -47,7 +47,10 @@ const WINDUPS: Readonly<Record<string, (synth: Synth) => void>> = {
   },
   swoop: (synth) => stitches(synth, [0, 0.25, 0.52], 520, 190),
   quills(synth) {
-    // A deck of cards.
+    // A deck of cards, over a cluck that gets cross.
+    const cluck = { attack: 0.5, length: 0.1, loud: 0.42 }
+    const wobble = { rate: 13, depth: 24 }
+    tone(synth, { type: "triangle", from: 175, to: 294, wobble, ...cluck })
     beats(15, 0.57, 0.8).forEach((after, i) =>
       flick(synth, { pitch: 900 + i * 95, loud: 0.42, after }),
     )

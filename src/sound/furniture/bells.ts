@@ -1,6 +1,6 @@
 import { beats, boing, click, flap, knock, mumble, thump } from "../materials"
 import { pitchOf } from "../scale"
-import { bar, bell, later, noise, type Synth, tone } from "../synth"
+import { bar, bell, later, noise, softer, type Synth, tone } from "../synth"
 import type { Sounds } from "./sounds"
 
 const ring =
@@ -10,8 +10,17 @@ const ring =
 
 /** What hangs and rings, or would, if it weren't a ham. */
 export const bells: Sounds = {
-  "deskBell rings": ring("A5", 0.9),
-  "supperBell rings": ring("D5", 1.4),
+  "deskBell rings": (synth) => {
+    // A palm comes down on it, and on the desk.
+    knock(synth, { pitch: 330, loud: 0.34 })
+    ring("A5", 0.5)(synth)
+  },
+  "supperBell rings": (synth) => {
+    // Shaken by its handle, and in earnest.
+    for (const after of [0, 0.13, 0.26, 0.39]) {
+      ring("D5", 0.6)(softer(later(synth, after), 0.7))
+    }
+  },
   "weddingBells rings"(synth) {
     ring("F5", 1.3)(synth)
     ring("A5", 1.3)(later(synth, 0.17))
@@ -46,7 +55,7 @@ export const bells: Sounds = {
     noise(synth, { filter: "lowpass", from: 520, length: 0.1, loud: 0.72 })
     bar(synth, { pitch: 330, length: 0.06, loud: 0.2 })
   },
-  "doorstop ring": ring("A5", 0.8, 0.01),
+  "doorstop ring": ring("F5", 1, 0.03),
   /** A sleepy dog. */
   "doorstop huff"(synth) {
     for (const after of [0, 0.17]) {

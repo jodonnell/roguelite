@@ -209,7 +209,8 @@ export const wet: Sounds = {
     })
   },
   "urn opens"(synth) {
-    bell(synth, { pitch: 587, length: 1.1, loud: 0.24 })
+    flap(synth, { pitch: 420, loud: 0.42 })
+    bell(synth, { pitch: 440, length: 1.1, loud: 0.24 })
     thump(synth, 131, 0.2, 0.08, 0.2)
   },
 }

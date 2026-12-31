@@ -75,9 +75,11 @@ export const TELLS: Readonly<Record<string, (synth: Synth) => void>> = {
   "cannon burns"(synth) {
     // The fuse fizzes, and the higher the shorter.
     const fuse = { attack: 0.6, length: 0.14, loud: 0.42, q: 2 }
-    noise(synth, { from: 1100, to: 2100, ...fuse })
+    noise(synth, { from: 700, to: 1200, ...fuse })
+    // And all of its iron hums with it.
+    tone(synth, { from: 98, to: 165, attack: 0.6, length: 0.14, loud: 0.3 })
     for (const after of beats(8, 0.7, 1.3)) {
-      flick(synth, { pitch: 1700, after, loud: 0.2 })
+      flick(synth, { pitch: 1000, after, loud: 0.2 })
     }
   },
 }

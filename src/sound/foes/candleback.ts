@@ -5,8 +5,8 @@ import type { FoeVoice } from "./voice"
 export const candleback: Partial<FoeVoice> = {
   windup(synth) {
     noise(synth, {
-      from: 1300,
-      to: 2900,
+      from: 900,
+      to: 1900,
       q: 0.8,
       attack: 0.42,
       length: 0.12,
