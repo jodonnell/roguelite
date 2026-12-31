@@ -9,6 +9,7 @@ import {
   RUN_UP_STEPS,
   type WarhorseKnack,
 } from "@/src/sim/heroes/knacks/warhorse"
+import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "@/test/sim/play"
 
@@ -364,5 +365,61 @@ describe("a weapon that is taken at a gallop", () => {
     expect(run.weapon).toBe("ladle")
     play(run, {}, 60)
     expect(run.stats.speed).toBeCloseTo(speed)
+  })
+})
+
+describe("what the horse makes of getting out of the way", () => {
+  it("strikes with its hooves whoever it leaps over, once in each leap", () => {
+    const run = runWith(NEAR)
+    const foe = foeOf(run)
+    foe.health = 1000
+    foe.x = run.hero.x + 2.5 * CELL
+    const events = playUntil(
+      run,
+      ({ hero }) => hero.x > foe.x + CELL && hero.isGrounded,
+      { right: true, jump: true },
+    )
+    const hits = events.filter(({ type }) => type === "foeHit")
+    expect(whatsOf(events)).toContain("trample")
+    expect(hits).toHaveLength(1)
+    expect(run.hero.health).toBe(heroes.warhorse.stats.health)
+  })
+
+  it("strikes nobody by jumping beside them", () => {
+    const run = runWith(NEAR)
+    foeOf(run).x = run.hero.x + 4 * CELL
+    const events = play(run, { jump: true }, 60)
+    expect(whatsOf(events)).not.toContain("trample")
+  })
+
+  /** A wave comes along the floor, and the horse does this about it. */
+  const waveAt = (keys: Parameters<typeof play>[1], back = 0) => {
+    const run = runWith(EMPTY)
+    knackOf(run).shoes = 0
+    launch(run, {
+      look: "groan",
+      size: 50,
+      damage: 5,
+      gravity: 0,
+      x: run.hero.x + 330,
+      y: run.hero.y - back,
+      vx: -10,
+      vy: 0,
+    })
+    play(run, {}, 16)
+    return { run, events: play(run, keys, 60) }
+  }
+
+  it("gets a horseshoe out of a near miss", () => {
+    const { run, events } = waveAt({ jump: true })
+    expect(whatsOf(events)).toContain("nearMiss")
+    expect(knackOf(run).shoes).toBe(1)
+  })
+
+  it("gets none for a hit, nor for what it only stood by", () => {
+    expect(knackOf(waveAt({}).run).shoes).toBe(0)
+    const still = waveAt({}, 200)
+    expect(still.run.hero.health).toBe(heroes.warhorse.stats.health)
+    expect(knackOf(still.run).shoes).toBe(0)
   })
 })

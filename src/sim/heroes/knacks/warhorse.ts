@@ -1,9 +1,10 @@
-import type { Box } from "@/src/sim/body"
+import { type Box, boxOf, overlaps } from "@/src/sim/body"
+import type { Foe } from "@/src/sim/foes/foe"
 import { ownStats } from "@/src/sim/heirs"
 import { type Hero, startMove } from "@/src/sim/hero"
 import { hitIn } from "@/src/sim/hits"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
+import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Knack } from "./knack"
 
@@ -12,7 +13,8 @@ import type { Knack } from "./knack"
  * for as long as it runs one way, and slides on when it should stop. At a gallop its
  * lance rides down all that is in its way, without a button, and no hit stops it.
  * At a stand it only has its hooves, and a kick throws it into a run-up. A horseshoe
- * saves it one, and each foe on the lance gives one back.
+ * saves it one, and each foe on the lance gives one back. So does each blow that it gets
+ * out of the way of, and whoever it leaps over gets its hooves: its dodging is its attack.
  */
 
 export type WarhorseKnack = {
@@ -45,6 +47,15 @@ export type WarhorseKnack = {
   health: number
   /** The number of the swing that has a whole gallop in it. */
   heavySwing: number
+  /** Those that it has trampled in this leap, by number. */
+  leapt: number[]
+  /**
+   * What would hurt it is very near just now, for so many steps. It is below 0 while
+   * that is no longer a feat.
+   */
+  danger: number
+  /** It has moved since then, and so it was no luck. */
+  hasDodged: boolean
   /** The number of the swing in which its hooves have met a foe. */
   kicked: number
 }
@@ -94,7 +105,25 @@ const LANCE_BOTTOM = 14
 /** For so long after a gallop, those that it rode down still do it no harm. */
 const RIDDEN_STEPS = 24
 
+/** How deep under it its hooves get in a leap, and how far to each side. */
+const LEAP_DEEP = 150
+const LEAP_ASIDE = 56
+/** What they take, as a part of a blow. */
+export const LEAP_DAMAGE = 2.4
+/** For so long whoever is under it can do nothing about it. */
+export const LEAP_SAFE_STEPS = 14
+/** So near it is a near miss. */
+const NEAR_MISS = 95
+/** Until the next one counts. */
+const BREATHER = 40
+/** Slower than this it only stood there. */
+const DODGES_FROM = 4
+
 export const isGalloping = ({ phase }: WarhorseKnack) => phase === "gallop"
+/** Its hooves in a leap are no lance. */
+const isOnLance = (state: WarhorseKnack, { id }: Foe) =>
+  isGalloping(state) && state.ridden.includes(id)
+
 export const isAtFullTilt = ({ row }: WarhorseKnack) => row >= FULL_TILT
 
 const tell = ({ hero, events }: Run, what: string, force: number) => {
@@ -259,6 +288,89 @@ const rideDown = (state: WarhorseKnack, run: Run) => {
   stumble(state, run)
 }
 
+/** Where its hooves are in a leap. */
+export const hoovesOf = ({ x, y }: Hero): Box => ({
+  left: x - LEAP_ASIDE,
+  right: x + LEAP_ASIDE,
+  top: y - 10,
+  bottom: y + LEAP_DEEP,
+})
+
+const LEAPS = ["free", "dash", "swing"]
+
+/** Strikes whoever is under it in a leap, each only once, and throws them behind it. */
+const trample = (state: WarhorseKnack, run: Run) => {
+  const { hero } = run
+  if (hero.isGrounded) state.leapt = []
+  if (hero.isGrounded || !LEAPS.includes(hero.move)) return
+  const way = (Math.sign(hero.vx) || hero.facing) > 0 ? -1 : 1
+  // Whoever is beside it is still in its way.
+  const beside = run.rooms[run.at].foes
+    .filter((foe) => foe.y - foe.height < hero.y - 10)
+    .map(({ id }) => id)
+  const struck = [...state.leapt, ...beside]
+  const { length } = struck
+  const damage = ownStats(run).damage * LEAP_DAMAGE
+  hitIn(run, hoovesOf(hero), () => damage, {
+    kind: "knack",
+    struck,
+    wayTo: () => way,
+  })
+  if (struck.length === length) return
+  state.leapt.push(...struck.slice(length))
+  hero.safeSteps = Math.max(hero.safeSteps, LEAP_SAFE_STEPS)
+  tell(run, "trample", 0.25)
+}
+
+/** Whether something that would hurt it is as near as that. */
+const isInDanger = ({ hero, rooms, at, shots }: Run): boolean => {
+  const { left, right, top, bottom } = boxOf(hero)
+  const near = {
+    left: left - NEAR_MISS,
+    right: right + NEAR_MISS,
+    top: top - NEAR_MISS,
+    bottom: bottom + NEAR_MISS,
+  }
+  return (
+    rooms[at].foes.some(
+      (foe) =>
+        foe.mood === "strike" &&
+        !kindOf(foe.kind).isHarmless?.(foe) &&
+        harmsOf(foe).some((box) => overlaps(box, near)),
+    ) ||
+    shots.some(
+      (shot) =>
+        !shot.isFriendly &&
+        shot.age >= (shot.waits ?? 0) &&
+        overlaps(boxOf(shot), near),
+    )
+  )
+}
+
+const gainShoe = (state: WarhorseKnack) => {
+  state.shoes = Math.min(MOST_SHOES, state.shoes + 1)
+}
+
+/** What goes past it by a hair makes its blood boil. */
+const watchDanger = (state: WarhorseKnack, run: Run) => {
+  const { hero } = run
+  if (state.danger < 0) {
+    state.danger += 1
+    return
+  }
+  if (isInDanger(run)) {
+    state.danger += 1
+    state.hasDodged ||= !hero.isGrounded || Math.abs(hero.vx) > DODGES_FROM
+    return
+  }
+  const isFeat = state.danger > 0 && state.hasDodged
+  state.danger = isFeat ? -BREATHER : 0
+  state.hasDodged = false
+  if (!isFeat) return
+  gainShoe(state)
+  tell(run, "nearMiss", 0)
+}
+
 /** One step of all that isn't running: it rears, wheels, shies or stumbles. */
 const steer = (state: WarhorseKnack, run: Run) => {
   const { hero, stats } = run
@@ -298,6 +410,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     speed: 0,
     ridden: [],
     heavySwing: 0,
+    leapt: [],
+    danger: 0,
+    hasDodged: false,
     kicked: 0,
     going: 0,
     isSliding: false,
@@ -320,6 +435,8 @@ export const warhorse: Knack<WarhorseKnack> = {
   move: steer,
   after(state, run) {
     const { hero } = run
+    trample(state, run)
+    watchDanger(state, run)
     slideOn(state, run)
     state.going = hero.vx
     if (hero.move === "swing" && isGalloping(state)) {
@@ -349,7 +466,7 @@ export const warhorse: Knack<WarhorseKnack> = {
       blow.damage *= JOUST_DAMAGE
       blow.push *= RIDE_PUSH
     }
-    if (kind !== "knack" || !isGalloping(state)) return
+    if (kind !== "knack" || !isOnLance(state, blow.foe)) return
     blow.push *= RIDE_PUSH
     blow.isMighty = isAtFullTilt(state)
   },
@@ -357,9 +474,9 @@ export const warhorse: Knack<WarhorseKnack> = {
     const { hero, stats } = run
     const isKick = kind === "swing" && state.heavySwing !== hero.swings
     if (isKick && stats.ownAttack === "warhorse") state.kicked = hero.swings
-    if (kind !== "knack" || !isGalloping(state)) return
+    if (kind !== "knack" || !isOnLance(state, foe)) return
     foe.vy = Math.min(foe.vy, -RIDE_UP / Math.max(1, kindOf(foe.kind).weight))
-    state.shoes = Math.min(MOST_SHOES, state.shoes + 1)
+    gainShoe(state)
     state.row += 1
     setPace(state, run, paceOf(state))
     tell(run, state.row === FULL_TILT ? "fullTilt" : "ride", 0.3)
@@ -376,6 +493,8 @@ export const warhorse: Knack<WarhorseKnack> = {
   /** At a gallop it is only grazed, and goes on as if nothing had been. */
   hurt(state, run) {
     const { hero, events } = run
+    state.danger = -BREATHER
+    state.hasDodged = false
     if (!isGalloping(state)) {
       calmDown(state, run)
       return
