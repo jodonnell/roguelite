@@ -14,14 +14,7 @@ test("whoever wins against the boss sees the end, and the next heir", async ({
   test.setTimeout(90_000)
   const errors = errorsOf(page)
   // Only what comes after the run is looked at here.
-  await paintPages(page, [
-    "emblems",
-    "ending",
-    "summary",
-    "chronicle",
-    "keep",
-    "heirs",
-  ])
+  await paintPages(page, ["ending", "summary", "chronicle", "keep", "heirs"])
   await beginRun(page)
   // The rooms on the way are looked at in `castle.spec.ts`.
   const name = await goToBoss(page, async () => {})
