@@ -639,6 +639,15 @@ describe("the first run of a family", () => {
 })
 
 describe("the save", () => {
+  it("is begun anew if it tells of something that isn't there", () => {
+    const old = createOldFamily()
+    saved = JSON.stringify({ ...old, gold: 500, deeds: ["noSuchDeed"] })
+    const game = openGame()
+    expect(game.legacy.gold).toBe(0)
+    expect(game.legacy.family).toEqual([])
+    expect(game.foresee()).not.toBeNull()
+  })
+
   it("has the gold and the upgrades in it when the game is opened again", () => {
     const game = newGame()
     toRun(game).gold = 1000

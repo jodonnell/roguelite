@@ -21,6 +21,7 @@ import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import {
   affordable,
   buy,
+  createLegacy,
   endRun,
   isGrown,
   isOpen,
@@ -552,6 +553,27 @@ export const createGame = ({
     }
   }
 
+  const foresee = () => {
+    if (screen.name === "run") return null
+    const copy = { ...legacy }
+    if ("heir" in screen) return beginRun(copy, screen.heir)
+    if (screen.name === "opening") return screen.next
+    const gone = copy.family.length
+    if (gone === 0) return beginRun(copy, FIRST_HEIR)
+    const heirs =
+      screen.name === "heirs" ? screen.heirs : drawHeirs(copy, gone, copy.deeds)
+    return beginRun(copy, heirs[0])
+  }
+  try {
+    worthKeeping(legacy.gear)
+    foresee()
+  } catch {
+    // The save tells of something that is no longer in the game. As nobody could go on
+    // with it, it makes no sense, and a family begins anew.
+    Object.assign(legacy, createLegacy(seed))
+    screen = titleNow()
+  }
+
   return {
     legacy,
     get screen() {
@@ -579,19 +601,7 @@ export const createGame = ({
         showHeirs()
       } else show({ name: "daily", day: today(), run: null })
     },
-    foresee() {
-      if (screen.name === "run") return null
-      const copy = { ...legacy }
-      if ("heir" in screen) return beginRun(copy, screen.heir)
-      if (screen.name === "opening") return screen.next
-      const gone = copy.family.length
-      if (gone === 0) return beginRun(copy, FIRST_HEIR)
-      const heirs =
-        screen.name === "heirs"
-          ? screen.heirs
-          : drawHeirs(copy, gone, copy.deeds)
-      return beginRun(copy, heirs[0])
-    },
+    foresee,
     goAway() {
       if (screen.name === "run") screen.isPaused = true
     },
