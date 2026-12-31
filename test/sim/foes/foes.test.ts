@@ -14,6 +14,7 @@ import {
 } from "@/src/sim/rooms/template"
 import { createFoe, stepFoes } from "@/src/sim/stepFoes"
 import { play, runIn } from "../play"
+import { awayFor, provoke } from "./provoked"
 
 const names = Object.keys(foes) as FoeName[]
 const frailest = Math.min(
@@ -33,14 +34,14 @@ const ROOM = `
 describe.each(names)("the foe %s", (name) => {
   it("gives warning before every strike", () => {
     const run = runIn(ROOM)
-    const foe = createFoe(name, 0, run.hero.x + 400, run.hero.y)
+    const foe = createFoe(name, 0, run.hero.x + awayFor(name), run.hero.y)
     run.rooms[run.at].foes = [foe]
     let warned = 0
     let strikes = 0
     for (let i = 0; i < 2000; i += 1) {
       run.hero.safeSteps = 100
       const before = foe.mood
-      play(run, {}, 1)
+      play(run, provoke(foe, i), 1)
       if (foe.mood === "windup") warned += 1
       if (foe.mood === "strike" && before !== "strike") {
         expect(warned).toBeGreaterThan(STEPS_PER_SECOND / 3)

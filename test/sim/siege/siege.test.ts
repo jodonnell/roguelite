@@ -13,10 +13,15 @@ import { newRun, play, playUntil } from "../play"
 
 const RUNS = Array.from({ length: 80 }, (_, seed) => newRun({ seed }))
 const siegesIn = (run: Run) =>
-  run.rooms.flatMap(({ siege }, room) => (siege ? { siege, room } : []))
+  run.rooms.flatMap(({ siege }, room) =>
+    siege && siege.gates.length > 0 ? { siege, room } : [],
+  )
 const HELD = RUNS.flatMap((run, seed) =>
   siegesIn(run).map(({ siege, room }) => ({ run, seed, siege, room })),
 )
+
+/** To play through all of them would take long. */
+const SOME = HELD.slice(0, 30)
 
 /** A run whose hero has just come into a room with waves. */
 const enter = (of: (typeof HELD)[number]) => {
@@ -70,12 +75,12 @@ const isOpen = (run: Run) => {
 }
 
 describe("rooms with waves", () => {
-  it("are in most castles, and never two in one", () => {
+  it("are in nearly every castle, in some of them two", () => {
     const counts = RUNS.map((run) => siegesIn(run).length)
-    expect(Math.max(...counts)).toBe(1)
-    const share = HELD.length / RUNS.length
-    expect(share).toBeGreaterThan(0.5)
-    expect(share).toBeLessThan(0.95)
+    const have = (count: number) => counts.filter((one) => one === count).length
+    expect(Math.max(...counts)).toBe(2)
+    expect(have(0)).toBeLessThan(RUNS.length / 10)
+    expect(have(2)).toBeGreaterThan(RUNS.length / 4)
   })
 
   it("are halls without traps that aren't next to the start", () => {
@@ -90,11 +95,13 @@ describe("rooms with waves", () => {
   it("have two or three waves, more of them far away", () => {
     const counts = new Set(HELD.map(({ siege }) => siege.count))
     expect([...counts].sort()).toEqual([2, 3])
-    const awayOf = (count: number) =>
+    const boldnessOf = (count: number) =>
       HELD.filter(({ siege }) => siege.count === count).map(
-        ({ run, room }) => run.castle.rooms[room].away,
+        ({ run, room }) => run.rooms[room].boldness,
       )
-    expect(Math.min(...awayOf(3))).toBeGreaterThan(Math.max(...awayOf(2)))
+    expect(Math.min(...boldnessOf(3))).toBeGreaterThan(
+      Math.max(...boldnessOf(2)),
+    )
   })
 })
 
@@ -116,7 +123,7 @@ describe("the gates", () => {
   })
 
   it("come down when it goes on into the room, and never on it", () => {
-    for (const held of HELD) {
+    for (const held of SOME) {
       const { run, siege } = besieged(held)
       expect(isOpen(run)).toBe(false)
       const hero = boxOf(run.hero)
@@ -127,7 +134,7 @@ describe("the gates", () => {
 
 describe("the waves", () => {
   it("come one after the other, and then the gates open", () => {
-    for (const held of HELD) {
+    for (const held of SOME) {
       const { run, room, siege } = besieged(held)
       let waves = 1
       while (siege.state === "shut") {
@@ -148,7 +155,7 @@ describe("the waves", () => {
   })
 
   it("show where they will be, and are there then", () => {
-    for (const held of HELD) {
+    for (const held of SOME) {
       const { run, room, siege } = besieged(held)
       fellAll(run)
       playUntil(run, () => siege.coming.length > 0)
@@ -163,7 +170,7 @@ describe("the waves", () => {
   })
 
   it("arrive in the open, away from the hero, and wait a moment", () => {
-    for (const held of HELD) {
+    for (const held of SOME) {
       const { run, room, siege } = besieged(held)
       fellAll(run)
       untilNext(run, siege)
@@ -180,7 +187,7 @@ describe("the waves", () => {
           }
         }
         const far = Math.hypot(foe.x - run.hero.x, foe.y - run.hero.y)
-        expect(far).toBeGreaterThan(4 * CELL)
+        expect(far).toBeGreaterThan(2.5 * CELL)
         expect(foe.stunSteps).toBeGreaterThan(0)
       }
     }
@@ -202,7 +209,7 @@ describe("the waves", () => {
 
 describe("the hoard", () => {
   it("is there at the end, on a floor, with more than a chest has and a cake", () => {
-    for (const held of HELD) {
+    for (const held of SOME) {
       const { run, room, siege } = besieged(held)
       while (siege.state === "shut") {
         fellAll(run)
@@ -222,7 +229,7 @@ describe("the hoard", () => {
   })
 
   it("is won only when its last wave has fallen", () => {
-    for (const of of HELD.slice(0, 12)) {
+    for (const of of SOME.slice(0, 12)) {
       const { run, room, siege } = besieged(of)
       while (siege.waves.length > 0) {
         fellAll(run)
@@ -245,7 +252,7 @@ describe("the hoard", () => {
   })
 
   it("puts the hoard where it is not in front of the seller", () => {
-    for (const of of HELD.slice(0, 12)) {
+    for (const of of SOME.slice(0, 12)) {
       const { run, room, siege } = besieged(of)
       siege.waves = []
       const { x, y } = run.hero

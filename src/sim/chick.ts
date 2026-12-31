@@ -65,8 +65,14 @@ export const hitBack = (run: Run, shot: Shot): boolean => {
   return true
 }
 
+const leave = (run: Run, shot: Shot) => {
+  run.shots = run.shots.filter((other) => other !== shot)
+}
+
 const fall = (run: Run, shot: Shot) => {
   const { grid } = run.rooms[run.at]
+  // Through a door in the floor. There will be another.
+  if (shot.y - shot.height > grid.length * CELL) return leave(run, shot)
   shot.vy = Math.min(FALL_SPEED, shot.vy + GRAVITY)
   const ahead = shot.x + shot.vx + (Math.sign(shot.vx) * shot.width) / 2
   if (isStoneAt(grid, ahead, shot.y - shot.height / 2)) shot.vx = 0
@@ -98,8 +104,7 @@ export const stepChick = (run: Run, shot: Shot) => {
     shot.vy += (-FREE_SPEED - shot.vy) * 0.1
     shot.x += shot.vx
     shot.y += shot.vy
-    if (shot.age > FREE_STEPS)
-      run.shots = run.shots.filter((other) => other !== shot)
+    if (shot.age > FREE_STEPS) leave(run, shot)
     return
   }
   if (shot.isDown) {

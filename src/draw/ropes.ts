@@ -14,12 +14,12 @@ type RopesView = Readonly<{
 
 type Place = Readonly<{ x: number; y: number }>
 
-const LACE = ["#fff0c4", "#e8c878"]
+const LACE = ["#e8d09c", "#b88a58"]
 const BRASS = "#e39a35"
 /** Its bow is so far under the top of the boot. */
 const BOW = 4
 const CHALK = "#ff5a3c"
-const WOOL = ["#7fd4ff", "#fff8e0", "#4a8ae8"]
+const WOOL = ["#3f6ab8", "#c8b89c", "#2c4a94"]
 /** So much of a bell rope hangs out under whoever holds it. */
 const ROPE_END = 34
 const DASH = 44

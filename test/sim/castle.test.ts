@@ -176,6 +176,18 @@ describe("a castle", () => {
     }
   })
 
+  it("has at least five halls to fight in, and some of them are large", () => {
+    for (const castle of castles) {
+      const halls = castle.rooms.flatMap((_, room) =>
+        kindOf(castle, room) === "hall"
+          ? [planAt(castle, room).screens.length]
+          : [],
+      )
+      expect(halls.length).toBeGreaterThanOrEqual(5)
+      expect(Math.max(...halls)).toBeGreaterThan(1)
+    }
+  })
+
   it("is about as large, however large its rooms are", () => {
     const sizes = castles.map(
       (castle) =>

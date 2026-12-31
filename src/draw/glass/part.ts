@@ -54,19 +54,16 @@ const LARGE = 200_000
 
 function* makeTextures(glass: Glass): Pieces<Textures> {
   const { width, height, left, top, ...pixels } = yield* paintElsewhere(glass)
-  // It is shown in the units of its shapes, and has more pixels than that.
-  const orig = new Rectangle(
-    0,
-    0,
-    width / GLASS_RESOLUTION,
-    height / GLASS_RESOLUTION,
-  )
   const textures: Texture[] = []
-  for (const resource of [pixels.normal, pixels.flash]) {
+  for (const [resource, scale] of [
+    [pixels.normal, 1],
+    [pixels.flash, 2],
+  ] as const) {
+    const [wide, high] = [Math.ceil(width / scale), Math.ceil(height / scale)]
     const source = new BufferImageSource({
       resource,
-      width,
-      height,
+      width: wide,
+      height: high,
       format: "rgba8unorm",
       alphaMode: "premultiplied-alpha",
       autoGenerateMipmaps: true,
@@ -75,6 +72,9 @@ function* makeTextures(glass: Glass): Pieces<Textures> {
     // Large things hardly ever glare, and then they are sent soon enough.
     const isSent = !isFlash || width * height < LARGE
     if (isSent) renderer?.texture.initSource(source)
+    // It is shown in the units of its shapes, and has more pixels than that.
+    const perUnit = GLASS_RESOLUTION / scale
+    const orig = new Rectangle(0, 0, wide / perUnit, high / perUnit)
     textures.push(new Texture({ source, orig }))
     yield isSent ? "sent" : undefined
   }

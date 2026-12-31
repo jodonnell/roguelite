@@ -22,6 +22,8 @@ const pressUntil = (page: Page, key: string, screen: string) =>
   }).toPass()
 
 test("the keys lead into the castle, and the save lasts", async ({ page }) => {
+  // Without a graphics card it takes long until the first room is painted.
+  test.setTimeout(120_000)
   await bringOldFamily(page, 5)
   await page.goto("/?debug&seed=5")
   await expect(page.locator("html[data-started]")).toBeAttached()
@@ -45,7 +47,7 @@ test("the keys lead into the castle, and the save lasts", async ({ page }) => {
     game.screen.run.gold = 77
     game.screen.run.ending = "fallen"
   })
-  await expect.poll(() => screenOf(page), { timeout: 20_000 }).toBe("summary")
+  await expect.poll(() => screenOf(page), { timeout: 60_000 }).toBe("summary")
   await page.reload()
   await expect(page.locator("html[data-started]")).toBeAttached()
   expect(await page.evaluate(() => game.legacy.gold)).toBe(77)

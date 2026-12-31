@@ -60,7 +60,10 @@ export const introduce = (
     }
     const places = rooms.flatMap((room) =>
       room.foes
-        .filter(({ kind }) => !kindOf(kind).isBoss && !isNew("foe", kind))
+        .filter(
+          ({ kind, reign }) =>
+            !reign && !kindOf(kind).isBoss && !isNew("foe", kind),
+        )
         .flatMap((foe) => {
           const other = inPlaceOf(room, foe, name)
           return other ? [{ room, foe: other }] : []

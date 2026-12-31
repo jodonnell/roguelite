@@ -2,6 +2,8 @@ import type { Direction } from "./body"
 import type { FindName } from "./finds"
 import type { FoeName } from "./foes"
 import type { FolkName } from "./folk"
+import type { Fall } from "./foes/eiderdowagerFalls"
+import type { Bonk } from "./foes/tollcrabMind"
 import type { HeroName } from "./heroes"
 import type { FurnitureName } from "./furniture"
 import type { PieceName, SetName } from "./gear"
@@ -54,6 +56,8 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** The spikes of a room that is won fold away. */
+          | "spikesFold"
           /** The helm rings back at whoever hit it. */
           | "helm"
           /** The hero has stood still long enough for a harder blow. */
@@ -71,6 +75,13 @@ export type GameEvent = Readonly<
           | "charged"
           /** And now it comes down, and rings. */
           | "toll"
+          /** The floor flies up here, as a gavel said so. */
+          | "verdict"
+          /** Something heavy rolls into a wall. */
+          | "bonk"
+          /** A foe is oiled, or slips as that wears off. */
+          | "oiled"
+          | "slip"
           /** What was thrown is in the hand again. */
           | "catch"
           /** The ladle is full. */
@@ -80,6 +91,10 @@ export type GameEvent = Readonly<
           | "take"
       }
     | { type: "cast" }
+    /** The hero has answered the eiderdowager so well that she is down. */
+    | { type: "floored"; how: Fall }
+    /** The Tollcrab has come to grief by its own doing, and lies there open. */
+    | { type: "grief"; what: Bonk }
     /** What a found spell does, and how far around that place. */
     | { type: "spell"; spell: SpellName; deed: Deed; reach: number }
     /** Fireflies get out by themselves. */
@@ -104,6 +119,8 @@ export type GameEvent = Readonly<
     | { type: "heroHurt"; damage: number }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
+    /** A sleeper has opened one more eye, and so many are open now. */
+    | { type: "peep"; value: number }
     /** The hero gets up again where it would have fallen, with this much health. */
     | { type: "hatch"; value: number }
     /** A foe was hit from behind, and this much gold falls out of its pocket. */
@@ -120,6 +137,14 @@ export type GameEvent = Readonly<
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
+    /** A gong sounds, for all in sight. What helps in a fight does so again. */
+    | { type: "bong" | "readied" }
+    /** Something heavy has come down, and shakes the floor as far as this. */
+    | { type: "slammed"; reach: number }
+    /** A ram has run into a wall. */
+    | { type: "butted"; way: Direction }
+    /** A great thing in the room has hit a foe, and took this much of its health. */
+    | { type: "crushed"; foe: number; harm: number; direction: Direction }
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }

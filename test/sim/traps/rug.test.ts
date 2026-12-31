@@ -1,14 +1,11 @@
 import { play, playUntil } from "../play"
-import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
+import { hallWith, isHurt, putFoe, putHero, trapIn, until } from "./stage"
 import { PLANS } from "./plans"
 
 const start = () => {
   const { run, trap } = hallWith(PLANS.rug)
   return { run, box: trap.box }
 }
-type Run = ReturnType<typeof start>["run"]
-const until = (run: Run, mood: string) =>
-  playUntil(run, () => trapIn(run).mood === mood)
 
 describe("the rug", () => {
   it("rolls over who stays on it, from the far end", () => {

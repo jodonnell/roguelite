@@ -27,10 +27,25 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "He was a weed, but only by birth.",
     "% made a wish, and it came true at once.",
   ],
+  crumbailiff: [
+    "The crumb is free to go.",
+    "The Crumbailiff was relieved of its post, and of its crust.",
+    "% stepped on the mat, and wiped the floor.",
+  ],
   dingle: [
     "The last thing the Dingle rang was wrong.",
     "Nobody will answer that bell again.",
     "Ding, said the Dingle, and left out the dong.",
+  ],
+  fortywink: [
+    "The Fortywink had one wink left. It took it.",
+    "It had five eyes, and didn't see that coming.",
+    "Let sleeping potatoes lie, somebody had told %.",
+  ],
+  gavelkind: [
+    "The Gavelkind was overruled.",
+    "% appealed, and was heard.",
+    "Case closed. So was the lid.",
   ],
   leaflet: [
     "The Leaflet had nothing on the back.",
@@ -57,10 +72,20 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The fine was paid in full, and in the face.",
     "Shh, said the Overdue, and then took the advice.",
   ],
+  pewter: [
+    "The Pewter may now be seated.",
+    "It was a long service, and % sat through all of it.",
+    "All rise, said the pew, and then it couldn't.",
+  ],
   puddlewick: [
     "The Puddlewick became mostly puddle.",
     "It melted away, as compliments do.",
     "Mind the wax, said %, to nobody.",
+  ],
+  slipsmith: [
+    "The Slipsmith slipped up.",
+    "Whoops, it said, and meant it.",
+    "Everything squeaked a little without it.",
   ],
   sloshpot: [
     "The Sloshpot was all out of words.",

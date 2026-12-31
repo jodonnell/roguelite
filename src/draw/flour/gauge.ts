@@ -1,9 +1,12 @@
 import { Container } from "pixi.js"
 import { HANDFULS } from "@/src/sim/flour"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
+import { line } from "../glass/brush"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
+
+const SACKING = { deep: "#5a3024", high: "#ffe4a8" }
 
 /** A sack that stands a little askew, tied up at its neck. */
 const sack: Glass = [
@@ -11,36 +14,51 @@ const sack: Glass = [
     points: [
       -20, 24, -25, 4, -18, -16, -8, -22, 8, -22, 18, -16, 26, 4, 20, 24, 0, 27,
     ],
-    colors: ["#c99a5a", "#dcb27a", "#b9874a"],
+    colors: ["#cda06a"],
     light: 1.1,
-    cut: (x) => (x < -7 ? 0 : x < 9 ? 1 : 2),
+    painted: {
+      ...SACKING,
+      round: 14,
+      strokes: [
+        line([-10, -19, -13, -2, -11, 12], 1.8),
+        line([8, -19, 14, -4, 12, 8], 1.8),
+        line([-1, -18, 1, -8, 0, 0], 1.4),
+      ],
+    },
   },
   {
     points: [-9, -22, -15, -34, -4, -31, 3, -36, 8, -31, 16, -33, 9, -22],
     colors: ["#dcb27a"],
     outer: 4,
+    painted: SACKING,
   },
   {
     points: [-11, -25, 11, -25, 11, -19, -11, -19],
     colors: ["#5fa03c"],
     isSharp: true,
     outer: 3,
+    painted: { deep: "#1c4a3c", high: "#c8f08a" },
   },
 ]
-const puff = (color: string, light: number): Glass => [
+const puff = (
+  color: string,
+  deep: string,
+  high: string,
+  light: number,
+): Glass => [
   {
     points: [
       -20, 10, -25, -2, -16, -10, -9, -20, 4, -19, 11, -12, 22, -9, 25, 4, 18,
       13, 4, 15, -8, 14,
     ],
-    colors: [color, "#fffaf0"],
+    colors: [color],
     light,
     outer: 4.5,
-    cut: (x, y) => (x + y * 0.5 < -2 ? 1 : 0),
+    painted: { deep, high, depth: 0.6 },
   },
 ]
-const full = puff("#ffe2ae", 1.7)
-const hollow = puff("#3a3350", 0.55)
+const full = puff("#ffeac4", "#c88a3a", "#fffdf4", 1.7)
+const hollow = puff("#3a3350", "#16102c", "#6a6090", 0.55)
 
 export const gaugePictures = [sack, full, hollow]
 
