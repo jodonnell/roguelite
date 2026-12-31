@@ -186,11 +186,11 @@ describe("the way through the game", () => {
     expect(game.screen).toMatchObject({ refusals: 2 })
   })
 
-  it("takes a card with the key for a yes", () => {
+  it("takes a card that a mouse points at, with the key for a yes", () => {
     const game = newGame()
     const run = toRun(game)
     run.finds.offer = {
-      cards: ["lateClock"],
+      cards: ["pickledBees", "lateClock"],
       chosen: 0,
       picks: 1,
       bundle: null,
@@ -199,6 +199,7 @@ describe("the way through the game", () => {
       refusals: 0,
       steps: 0,
     }
+    choose(game, 1)
     press(game, "confirm")
     expect(run.finds.has).toEqual(["lateClock"])
   })

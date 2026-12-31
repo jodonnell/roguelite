@@ -109,7 +109,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }
-      showCursor(screen.name !== "run" || screen.isPaused)
+      showCursor(
+        screen.name !== "run" || screen.isPaused || !!screen.run.finds.offer,
+      )
       screens.draw(game, seconds)
     },
   }

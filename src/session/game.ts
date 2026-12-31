@@ -27,7 +27,7 @@ export type Screen =
       hasLight: boolean
     }
 type ScreenName = Screen["name"]
-/** An heir by its number, an upgrade, or the way into the castle. */
+/** An heir or a card by its number, an upgrade, or the way into the castle. */
 type Choice = number | UpgradeName | "go"
 
 export type Game = Readonly<{
@@ -183,6 +183,9 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
         if (screen.name === "heirs" && what in screen.heirs) {
           screen.chosen = what
         }
+        const offer = screen.name === "run" ? screen.run.finds.offer : null
+        // The one after the last card is what there is instead of them.
+        if (offer && what <= offer.cards.length) offer.chosen = what
       } else if (screen.name === "upgrades") screen.chosen = what
     },
   }
