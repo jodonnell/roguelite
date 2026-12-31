@@ -16,12 +16,12 @@ import { heftOf, himIn, scalesIn, setHeft } from "./hundredwightHeft"
  */
 
 const HOOP_SIZE = 92
-const HOOP_DAMAGE = 34
+const HOOP_DAMAGE = 40
 const HOOP_SPEED = 8.5
 /** Struck, it goes home so fast. */
 const BACK_SPEED = 19
 /** What it does to him then, and how high it lifts him off his feet. */
-const BACK_HURTS = 34
+const BACK_HURTS = 24
 const TRIPS_HEIGHT = 110
 const LETS_GO_STEPS = 12
 /** It never rolls for longer than this, whatever he is up to. */
