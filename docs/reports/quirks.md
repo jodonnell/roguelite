@@ -57,6 +57,7 @@ hero's description on the card once the family has played that hero.
 - A tuft of grass is hard to see until it flowers.
 - Pairs were all played by the bot, but only a few were looked at. Hats and the waltz's bells crowd each other over a tall hero.
 - The tales come from parts, so that after some thirty heirs one knows the parts.
+- Without a graphics card, the audience costs about 10 ms in each frame. With one it was not measured.
 - Long quirk names and three lines of a tale fill the card to the edge.
 
 ## For a person to judge
@@ -76,6 +77,7 @@ hero's description on the card once the family has played that hero.
 - `run.ts` again: a card can be chosen while the hero is busy bowing. Without that the run stood still for good.
 - `pages/`: both quirks and the tale on the cards, the upgrades, the bookmark and the last page.
 - `own.test.ts`: its heir has a quirk that does nothing, as the one it drew before by chance now changes blows.
+- `e2e/fight.spec.ts`: more names make other castles from the same seed, and its first foe was one that guards itself.
 - `tester/watch.ts`: knows which quirks bring gold and health of their own.
 - Huffkin and Dame Treble got hats and lines. A new foe needs both: the types ask for it.
 
