@@ -44,7 +44,7 @@ export const createPanel = (
       glow?.turn("frame", 0.8)
       view.alpha = shown
       panel.position.set(sway.x, sway.y - 46 * (1 - shown) ** 2)
-      surface.draw(seconds, 1, [])
+      surface.draw(seconds, shown, [])
     },
   }
 }

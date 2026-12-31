@@ -158,7 +158,10 @@ export const createOptionsPage = (hands: Hands): Page => {
       glow?.turn(`${row} ${pane}`, isLit ? lit : isDoor ? 0.55 : 0)
     }
     labels.forEach((label, pane) => {
-      label.style.fill = pane === chosen ? INK : isPointed ? CREAM : PALE
+      // Until the glass is painted, no pane is bright behind it.
+      const chosenColor = glow ? INK : GOLD
+      label.style.fill =
+        pane === chosen ? chosenColor : isPointed ? CREAM : PALE
     })
   }
   /** What was just chosen is shown at once. */

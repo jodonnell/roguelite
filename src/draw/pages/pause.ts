@@ -232,7 +232,7 @@ export const createPausePage = (hands: Hands): Page => {
       view.alpha = shown
       // It is put in from above, as a bookmark is.
       panel.y = -46 * (1 - shown) ** 2
-      surface.draw(seconds, 1, [])
+      surface.draw(seconds, shown, [])
     },
   }
 }
