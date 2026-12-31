@@ -20,7 +20,7 @@ import type { ShotLook } from "./shots"
 import type { Run } from "./state"
 import { createFoe, harmsOf, kindOf } from "./stepFoes"
 import { middleOf, show } from "./tricks/around"
-import { isAnswer, ringDuet } from "./tricks/duet"
+import { isInTurn, ringDuet } from "./tricks/duet"
 import { drip, feed, spendHoney } from "./tricks/honey"
 import { soften, stand } from "./tricks/porridge"
 import { isKeen, strikeSparks } from "./tricks/whetstone"
@@ -147,6 +147,8 @@ type HurtOptions = Readonly<{
   kind?: BlowKind
   /** How hard it throws the foe back, if not as the weapon does. */
   push?: number
+  /** Neither a guard nor a ward stops it. */
+  isMighty?: boolean
   /** What flew into it, if that was it. */
   look?: ShotLook
 }>
@@ -163,7 +165,12 @@ export const hurtFoe = (
   foe: Foe,
   damage: number,
   direction: Direction,
-  { kind = "find", push = run.stats.push, look }: HurtOptions = {},
+  {
+    kind = "find",
+    push = run.stats.push,
+    isMighty = false,
+    look,
+  }: HurtOptions = {},
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -173,7 +180,7 @@ export const hurtFoe = (
     damage,
     direction,
     push: 1,
-    isMighty: isMeant(run, kind),
+    isMighty: isMighty || isMeant(run, kind),
   }
   changeBlow(run, blow)
   land(run, blow, push)
@@ -183,15 +190,15 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, direction, isMighty } = blow
+  const { foe, kind, direction, isMighty } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, yields, softness, onHit } = kindOf(
-    foe.kind,
-  )
-  const isGuarding = !isMighty && foe.heldSteps === 0
+  const { weight, gold, isBoss, guards, yields, softness, onHit, counter } =
+    kindOf(foe.kind)
+  const isAnswer = !!counter?.isMet(foe, kind, isMighty)
+  const isGuarding = !isMighty && !isAnswer && foe.heldSteps === 0
   if (isGuarding && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -204,13 +211,14 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     run.events.push({ type: "wardBroke", x, y })
     if (!isMighty) return
   }
-  const isCovered = isGuarding && !!yields
-  const part = (softness?.(foe) ?? 1) * (isCovered ? yields(foe) : 1)
+  const through = (isGuarding && yields?.(foe, kind)) || 1
+  const isMuffled = through < 1
   const isFirst = isKeen(run, blow)
   const keen = isFirst ? 1 + run.stats.keen : 1
-  const answers = isAnswer(run, blow)
-  if (answers) blow.damage *= 1 + run.stats.duet
-  const dealt = blow.damage * run.odd.blow * part * keen
+  const isTurn = isInTurn(run, blow)
+  if (isTurn) blow.damage *= 1 + run.stats.duet
+  const dealt =
+    blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through * keen
   foe.health -= dealt
   foe.isNicked = true
   if (!isAtTrick(foe)) {
@@ -226,6 +234,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     foe: foe.id,
     damage: dealt,
     direction,
+    ...(isMuffled && { isMuffled }),
   })
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
@@ -235,9 +244,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     if (!keepsItsMood(foe)) setMood(foe, "idle")
   }
   tellHit(run, blow)
-  if (answers) ringDuet(run, blow)
+  if (isTurn) ringDuet(run, blow)
   const hasFelled = foe.health <= 0
   if (!hasFelled) {
+    if (isAnswer) counter?.answer(foe, run)
     strikeSparks(run, foe, { isKeen: isFirst, hasFelled })
     return
   }

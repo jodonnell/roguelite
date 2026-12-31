@@ -16,6 +16,7 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
+import { FIGHTS, warnOf } from "./fights"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -196,6 +197,7 @@ const SOUNDS: {
     tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
     noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
   },
+  ...FIGHTS,
   knock(synth, { isHit }) {
     if (!isHit) {
       // It rattles where it is: twice, and hardly to be heard.
@@ -211,7 +213,8 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth, { piece }) {
+  furniture(synth, { piece, what }) {
+    if (what === "warns" && warnOf(synth, piece)) return
     if (piece === "bedsheet") {
       // Wet linen flaps.
       noise(synth, { from: vary(1100, 0.15), to: 380, length: 0.12, loud: 0.2 })
@@ -415,6 +418,16 @@ const SOUNDS: {
       tone(synth, { type: "sawtooth", from, to: from * 0.8, ...shape })
     }
   },
+  wary(synth) {
+    const shape = { type: "triangle", length: 0.14, loud: 0.12 } as const
+    tone(synth, { ...shape, from: 500, to: 820 })
+  },
+  flat(synth) {
+    // A note that sinks, and a last bit of wind.
+    const shape = { type: "sawtooth", cutoff: 1200 } as const
+    tone(synth, { ...shape, from: 330, to: 120, length: 0.4, loud: 0.17 })
+    noise(synth, { from: 1400, to: 300, length: 0.3, loud: 0.16 })
+  },
   pump(synth) {
     // A chord that is not quite one.
     for (const from of [147, 220, 311]) {
@@ -422,6 +435,13 @@ const SOUNDS: {
       tone(synth, { type: "square", from, cutoff: 1100, ...shape })
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
+  },
+  noWayDown(synth) {
+    // Knuckles on a thick floor
+    for (const after of [0, 0.07]) {
+      const from = vary(150, 0.06)
+      tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
+    }
   },
   // These are plain, until they get better ones.
   verdict(synth) {

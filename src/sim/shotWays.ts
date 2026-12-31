@@ -29,6 +29,9 @@ const RETURN_PART = 0.6
 const RETURN_STEPS = 60
 const HOME_SPEED = 24
 
+/** What Dame Treble sings. It can be hit back at her. */
+export const SUNG: readonly ShotLook[] = ["quaver", "squeal"]
+
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
 /** How high the ground is that this place is in, or null if it isn't in any. */
@@ -106,9 +109,14 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 
 /** So fast it goes back, and what it does there, as a part of a blow. */
 const BATTED_SPEED = 23
-const BATTED: Partial<Record<ShotLook, number>> = { pillow: 1, quill: 0.35 }
+const BATTED: Partial<Record<ShotLook, number>> = {
+  pillow: 1,
+  quill: 0.35,
+  quaver: 1,
+  squeal: 1,
+}
 
-/** Bats a pillow or a quill back at whoever is nearest. */
+/** Bats a pillow, a quill or a note back at whoever is nearest. */
 const bat = (run: Run, shot: Shot, part: number) => {
   const wayTo = ({ x, y, height }: Foe) => {
     const right = x - shot.x
@@ -123,6 +131,7 @@ const bat = (run: Run, shot: Shot, part: number) => {
     isFriendly: true,
     age: 0,
     gravity: 0,
+    waits: 0,
     vx: (right / far) * BATTED_SPEED,
     vy: (down / far) * BATTED_SPEED,
     damage: run.stats.damage * part,

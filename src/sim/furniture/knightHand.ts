@@ -1,4 +1,5 @@
 import { CELL } from "@/src/sim/grid"
+import { smooth } from "@/src/sim/smooth"
 import { type FurnitureKind, isOn, type Piece, setState, tell } from "./piece"
 
 export const HAND_WIDTH = 3.4 * CELL
@@ -9,8 +10,6 @@ const STIRS_AFTER = 16
 const LIFT_STEPS = 110
 /** It waits a little before it comes down, for whoever jumped. */
 const WAITS_STEPS = 50
-
-const ease = (part: number) => part * part * (3 - 2 * part)
 
 const ledgeOf = ({ x, y }: Piece) => ({
   left: x - HAND_WIDTH / 2,
@@ -24,7 +23,7 @@ export const knightHand: FurnitureKind = {
   step(piece, run) {
     const isHeld = isOn(run, ledgeOf(piece))
     const riseTo = (part: number) => {
-      piece.y = piece.homeY - HAND_RISES * ease(part)
+      piece.y = piece.homeY - HAND_RISES * smooth(part)
     }
     switch (piece.state) {
       case "":

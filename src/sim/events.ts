@@ -40,6 +40,10 @@ export type GameEvent = Readonly<
           | "wardBroke"
           /** Two that fight together fall out with each other. */
           | "quarrel"
+          /** One of them was stopped in what it did, and is out of tune. */
+          | "flat"
+          /** One of them gets out of the way of the other. */
+          | "wary"
           /** A bellows pumps, and a pipe sounds. */
           | "pump"
           | "room"
@@ -107,7 +111,14 @@ export type GameEvent = Readonly<
     | { type: "clang"; direction: Direction }
     /** The hero has hit a shot back to where it came from. */
     | { type: "sentBack"; direction: Direction }
-    | { type: "foeHit"; foe: number; damage: number; direction: Direction }
+    /** A muffled one counts only a little, as the foe was ready for it. */
+    | {
+        type: "foeHit"
+        foe: number
+        damage: number
+        direction: Direction
+        isMuffled?: true
+      }
     | {
         type: "foeFell"
         kind: FoeName
@@ -138,6 +149,14 @@ export type GameEvent = Readonly<
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** The first who fell is swept out. */
     | { type: "sweep"; what: Sweep }
+    /** A gong sounds, for all in sight. What helps in a fight does so again. */
+    | { type: "bong" | "readied" }
+    /** Something heavy has come down, and shakes the floor as far as this. */
+    | { type: "slammed"; reach: number }
+    /** A ram has run into a wall. */
+    | { type: "butted"; way: Direction }
+    /** A great thing in the room has hit a foe, and took this much of its health. */
+    | { type: "crushed"; foe: number; harm: number; direction: Direction }
     | { type: "trap"; trap: TrapName; act: TrapAct }
     /** A blow at a piece of furniture, or one that just missed what it asks for. */
     | { type: "knock"; id: number; isHit: boolean }

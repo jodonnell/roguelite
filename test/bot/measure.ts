@@ -1,8 +1,12 @@
+import { MANY_GONE, sinceOf } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
+import { castsOf, freshSpell } from "@/src/sim/conjure"
 import { enterRoom } from "@/src/sim/doors"
+import { CELL } from "@/src/sim/grid"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
 import type { HeroName } from "@/src/sim/heroes"
 import {
+  type Ancestor,
   buy,
   costOf,
   createLegacy,
@@ -11,10 +15,19 @@ import {
 } from "@/src/sim/legacy"
 import { draw, seedRandom } from "@/src/sim/random"
 import type { QuirkName } from "@/src/sim/quirks"
-import type { RoomName } from "@/src/sim/rooms"
 import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
 import type { Worn } from "@/src/sim/gear"
+import { addCompany } from "@/src/sim/company"
+import { crownSome } from "@/src/sim/champions/court"
+import { createRoom } from "@/src/sim/room"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import {
+  gridWith,
+  readPicture,
+  type RoomTemplate,
+} from "@/src/sim/rooms/template"
 import { startRun, stepRun } from "@/src/sim/run"
+import { type SpellName, spells } from "@/src/sim/spells"
 import type { ShotLook } from "@/src/sim/shots"
 import { isWon } from "@/src/sim/room"
 import { isInSight } from "@/src/sim/sight"
@@ -142,6 +155,8 @@ export type Setting = Readonly<{
   isPlain?: boolean
   /** Only castles with this boss room, if it is said. */
   boss?: RoomName
+  /** Whether it lures foes to what stands in rooms. */
+  hasLures?: boolean
 }>
 
 const healthOfBosses = (run: Run) =>
@@ -176,7 +191,8 @@ export const playRun = (setting: Setting) => {
   const { random, heir, level, levels, isPlain = false } = setting
   const run = startWith(setting)
   const bossHealth = healthOfBosses(run)
-  const bot = createBot(run, LEVELS[level], { random: seedRandom(random + 7) })
+  const keeper = { random: seedRandom(random + 7) }
+  const bot = createBot(run, LEVELS[level], keeper, setting.hasLures)
   const templateAt = () => run.castle.rooms[run.at].template
   const visits = new Map<number, Visit>()
   const hurts: Hurt[] = []
@@ -265,6 +281,65 @@ export const playRun = (setting: Setting) => {
   return { run, result }
 }
 
+/** Longer than anybody takes to clear a room. */
+const LONGEST_VISIT = 100 * 60
+/** The room is as far from the start as this: it has company, and maybe a champion. */
+const AWAY = 4
+const BOLDNESS = 0.5
+
+/** Fights in one room alone, unhurt when it comes in, and tells what did the harm. */
+export const playRoom = (setting: Setting, name: RoomName) => {
+  const run = startWith(setting)
+  const template: RoomTemplate = rooms[name]
+  const plan = readPicture(template)
+  const at = run.at === 0 ? 1 : 0
+  const room = createRoom(plan, plan.doors, 0, template.furniture)
+  const keeper = { random: seedRandom(setting.random + 7) }
+  room.boldness = BOLDNESS
+  addCompany(keeper, room, plan, {
+    away: AWAY,
+    gone: MANY_GONE,
+    isCrowded: false,
+  })
+  crownSome(keeper, room, plan, AWAY)
+  run.rooms[at] = room
+  // All of its doors are walled up behind the hero.
+  const castleRooms = run.castle.rooms.map((one, i) =>
+    i === at ? { ...one, template: name, exits: [] } : one,
+  )
+  Object.assign(run, { castle: { ...run.castle, rooms: castleRooms } })
+  const sides = plan.doors.flatMap(({ side }, i) =>
+    side === "left" || side === "right" ? [i] : [],
+  )
+  enterRoom(run, at, sides[draw(keeper, sides.length)])
+  room.grid = gridWith(plan, [])
+  const lures = setting.hasLures
+  const bot = createBot(run, LEVELS[setting.level], keeper, lures)
+  const harm = { all: 0, byThings: 0, toDazed: 0 }
+  let lost = 0
+  let setOff = 0
+  let felled = 0
+  while (!run.ending && room.foes.length > 0 && run.step < LONGEST_VISIT) {
+    const before = room.foes.map((foe) => ({ foe, was: foe.health }))
+    const dazed = before.filter(({ foe }) => foe.dazedSteps > 0)
+    stepRun(run, bot.input())
+    const lostBy = ({ foe, was }: (typeof before)[number]) =>
+      was - Math.max(0, foe.health)
+    harm.all += before.reduce((sum, one) => sum + lostBy(one), 0)
+    harm.toDazed += dazed.reduce((sum, one) => sum + lostBy(one), 0)
+    for (const event of run.events) {
+      if (event.type === "crushed") {
+        harm.byThings += event.harm
+        if (!room.foes.some(({ id }) => id === event.foe)) felled += 1
+      }
+      if (event.type === "furniture" && event.what === "warns") setOff += 1
+      if (event.type === "heroHurt") lost += event.damage
+    }
+  }
+  const isCleared = room.foes.length === 0
+  return { room: name, harm, lost, setOff, felled, isCleared, steps: run.step }
+}
+
 /** How a fight went that began at the door of the boss. */
 type Fight = Readonly<{
   isWon: boolean
@@ -276,12 +351,39 @@ type Fight = Readonly<{
 /** Nobody hammers on for longer than this. */
 const LONGEST_FIGHT = 5 * 60 * 60
 
+/** From so near, a spell gets at a foe. */
+const CASTS_WITHIN = 5 * CELL
+
+/**
+ * Whether somebody would cast the found spell now: at once if a foe is ahead and
+ * near, or, if it is to turn a hurt back, as soon as that was noticed.
+ */
+const createCaster = (run: Run, { reaction }: { reaction: number }) => {
+  let hurtAt = -Infinity
+  return (): boolean => {
+    const { hero, spell, events, step } = run
+    if (events.some(({ type }) => type === "heroHurt")) hurtAt = step
+    if (!spell || castsOf(run) < 1 || step % 2 > 0) return false
+    if (spells[spell.name].isReflex) {
+      const since = step - hurtAt
+      return since >= reaction && since < 3 * reaction
+    }
+    return run.rooms[run.at].foes.some(
+      ({ x, y }) =>
+        (x - hero.x) * hero.facing > 0 &&
+        Math.hypot(x - hero.x, y - hero.y) < CASTS_WITHIN,
+    )
+  }
+}
+
 /** Goes straight to the boss, unhurt: with a bot, or with hands that only mash. */
 export const playBoss = (
   setting: Setting,
   hands: LevelName | "mashing",
+  spell?: SpellName,
 ): Fight => {
   const run = startWith(setting)
+  if (spell) run.spell = freshSpell(spell)
   const { rooms, boss } = run.castle
   const [{ door }] = rooms[boss].exits
   const health = healthOfBosses(run)
@@ -289,9 +391,10 @@ export const playBoss = (
   const keeper = { random: seedRandom(setting.random + 7) }
   const bot = hands === "mashing" ? null : createBot(run, LEVELS[hands], keeper)
   const mash = HANDS.mashing(keeper)
+  const casts = bot && createCaster(run, LEVELS[setting.level])
   let hits = 0
   while (!run.ending && run.step < LONGEST_FIGHT) {
-    stepRun(run, bot ? bot.input() : mash(run))
+    stepRun(run, bot ? { ...bot.input(), conjure: !!casts?.() } : mash(run))
     hits += run.events.filter(({ type }) => type === "heroHurt").length
   }
   const left = healthOfBosses(run) / health
@@ -310,9 +413,26 @@ const shop = (legacy: Legacy) => {
   }
 }
 
-/** The upgrades that somebody has who has spent this much gold. */
+/** So many have to go before one for whom all upgrades are open. */
+const GONE_FOR_ALL = Math.max(
+  ...(Object.keys(upgrades) as UpgradeName[]).map((name) =>
+    sinceOf("upgrade", name),
+  ),
+)
+const ANCESTOR: Ancestor = {
+  name: "Bot",
+  hero: "bellguard",
+  quirk: "storyteller",
+  gold: 0,
+  rooms: 1,
+  hasWon: false,
+}
+
+/** The upgrades that somebody has whose family has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
+  // Nobody buys anything before the first heir has fallen.
+  legacy.family = Array.from({ length: GONE_FOR_ALL }, () => ANCESTOR)
   legacy.gold = gold
   shop(legacy)
   return legacy.levels

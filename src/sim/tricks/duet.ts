@@ -16,7 +16,7 @@ const handOf = ({ kind, isOfKnack }: Blow) =>
       : "weapon"
 
 /** Whether this blow answers one of the other hand. It is noted for the next. */
-export const isAnswer = ({ stats, step }: Run, blow: Blow): boolean => {
+export const isInTurn = ({ stats, step }: Run, blow: Blow): boolean => {
   const hand = handOf(blow)
   if (stats.duet === 0 || !hand) return false
   const { foe } = blow

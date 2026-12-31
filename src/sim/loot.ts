@@ -137,17 +137,18 @@ export const stepLoot = (run: Run) => {
     const { vy } = loot
     moveBody(loot, room.grid)
     keepInside(loot, room.grid)
+    let isStuck = false
     if (loot.isGrounded) {
       loot.vx *= 0.7
       if (vy > SLOWEST_BOUNCE) loot.vy = -vy * BOUNCINESS
-      hopOut(loot, room.grid, GRAVITY)
+      isStuck = hopOut(loot, room.grid, GRAVITY)
     }
     // When the run is won, all of it comes by itself.
     const within =
       TAKEN_WITHIN + (loot.look === "coin" ? run.stats.coinReach : 0)
     const isNear = distance < within || run.ending === "won"
-    // It hangs in a door in the floor, where nobody could get it.
-    const isLost = loot.y === room.grid.length * CELL
+    // It hangs in a door in the floor, or lies on spikes, where nobody could get it.
+    const isLost = isStuck || loot.y === room.grid.length * CELL
     if (
       loot.age > TAKEN_FROM_AGE &&
       (isNear || isLost) &&

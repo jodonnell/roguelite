@@ -1,3 +1,4 @@
+import { wareOf, type WareName } from "@/src/sim/folk/bristow"
 import { Container } from "pixi.js"
 import { starOf } from "../finds/look"
 import { strips } from "../glass/cuts"
@@ -178,15 +179,15 @@ const STOCK: readonly Readonly<{ glass: Glass; x: number; y: number }>[] = [
   },
 ]
 /** What he sells today: a breath in a bottle, an edge, and two moths in a lantern. */
-const WARES: readonly Glass[] = [
-  [
+const WARES: Readonly<Record<WareName, Glass>> = {
+  breath: [
     brushed([-14, 18, -15, -8, -6, -16, -6, -26, 6, -26, 6, -16, 15, -8, 14, 18], [
       "#8ae8e0",
       "#b8fff4",
     ], { isSharp: true, cut: strips(0.6, 13), light: 1.35, outer: 4, inner: 2 }),
     brushed(box(-6, -34, 12, 9), "#c88a4a", { outer: 3 }),
   ],
-  [
+  edge: [
     brushed([-5, 20, 5, 20, 7, -30, 0, -48, -7, -30], ["#f4fbff", "#c8e4ff"], {
       isSharp: true,
       cut: (x) => (x < 0 ? 0 : 1),
@@ -195,7 +196,7 @@ const WARES: readonly Glass[] = [
       inner: 2,
     }),
   ],
-  [
+  moths: [
     brushed(box(-16, -24, 32, 40), ["#ffe9a0", "#fff4c8"], {
       isSharp: true,
       cut: strips(0, 16),
@@ -208,7 +209,7 @@ const WARES: readonly Glass[] = [
     }),
     brushed(limb([-8, -25, 0, -36, 8, -25], [2.4, 2.4]), "#c88a4a", { outer: 2.4 }),
   ],
-] // prettier-ignore
+} // prettier-ignore
 const daisy: Glass = [
   brushed(starOf(0, 0, 13, 6, 7), "#fff8e0", { light: 1.35, outer: 3 }),
   brushed(ellipse(0, 0, 4.6, 4.6), "#ffc84a", { outer: 2, light: 1.4 }),
@@ -243,11 +244,12 @@ export const bristow: FolkLook = {
       Object.assign(createPart(glass).view, { x, y }),
     )
     const flower = Object.assign(createPart(daisy).view, { x: 30, y: -122 })
-    const wares = WARES.map((glass) =>
-      Object.assign(createPart(glass).view, { x: 40, y: -30 }),
-    )
+    const wares = (Object.keys(WARES) as WareName[]).map((name) => ({
+      name,
+      view: Object.assign(createPart(WARES[name]).view, { x: 40, y: -30 }),
+    }))
     const arm = new Container({
-      children: [...wares, createPart(paw).view],
+      children: [...wares.map(({ view }) => view), createPart(paw).view],
       x: 22,
       y: -42,
     })
@@ -277,10 +279,9 @@ export const bristow: FolkLook = {
         face.y = -breath * 1.6 - open * 3
         face.rotation = open * 0.03 - jolt * 0.12
         arm.rotation = 0.07 * Math.sin(now * 0.04) - open * 0.1
-        const { ware } = guest.counts
-        wares.forEach((one, i) => {
-          one.visible = guest.state === "" && i === ware
-        })
+        for (const { name, view: ware } of wares) {
+          ware.visible = guest.state === "" && name === wareOf(guest)
+        }
         stock.forEach((one, i) => {
           one.rotation =
             0.05 * Math.sin(now * 0.045 + i * 1.9) +
