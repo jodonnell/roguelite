@@ -78,6 +78,7 @@ const PAGES: readonly Page[] = [
     custom: ["spells"],
   },
   {
+    hero: ["beekeeper"],
     quirk: ["goodNapper", "lateShadow"],
     foe: ["buttress"],
     weapon: ["ladle"],
@@ -86,6 +87,7 @@ const PAGES: readonly Page[] = [
     custom: ["seller", "traps"],
   },
   {
+    hero: ["doorward"],
     quirk: ["hiccups", "greenFingers", "magnetic"],
     foe: ["dingle"],
     room: ["dryingLoft"],
