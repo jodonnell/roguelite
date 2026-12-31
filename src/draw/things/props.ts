@@ -1,84 +1,110 @@
 import type { PropName } from "@/src/sim/props"
+import { line, ring, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { ellipse } from "../glass/shapes"
 import { box } from "./shapes"
 
-const CREAM = ["#ffeecb", "#ffe2ae"]
-const GOLD = ["#ffcf4a", "#ffbf38"]
+const GOLD = "#d89c34"
+const GILT = { deep: "#7a3040", high: "#ffe894" }
 
-/** A fat jar with a band around it, in one of several glazes. */
-const jar = (glaze: readonly string[], band: readonly string[]): Glass => [
+/** A fat jar with a cloth over it, in one of several glazes. */
+const jar = (glaze: string, deep: string, band: `#${string}`): Glass => [
   {
     points: [
       -15, -56, -27, -42, -30, -26, -26, -10, -18, 0, 18, 0, 26, -10, 30, -26,
       27, -42, 15, -56,
     ],
-    colors: glaze,
-    light: 1,
+    colors: [glaze],
+    light: 0.88,
     outer: 5,
-    cut: (x, y) => (y < -36 ? 0 : 4) + (x < -8 ? 0 : x < 10 ? 1 : 2),
+    painted: {
+      deep,
+      high: "#e8b078",
+      round: 26,
+      hatch: 0.12,
+      strokes: [
+        // Its glaze has run down, and one drop never got to the floor.
+        spot(
+          [
+            -34, -40, 0, -36, 34, -40, 34, -26, 24, -23, 19, -12, 14, -22, 4,
+            -25, -4, -19, -10, -24, -34, -27,
+          ],
+          band,
+          { strength: 0.85 },
+        ),
+        line([21, -40, 24, -28, 22, -18], 3, { paint: "light" }),
+      ],
+    },
   },
   {
     points: [
-      -29, -34, -14, -31, 0, -30, 14, -31, 29, -34, 30, -22, 14, -18, 0, -17,
-      -14, -18, -30, -22,
+      -17, -66, 0, -70, 17, -66, 21, -54, 12, -51, 4, -54, -6, -50, -14, -54,
+      -21, -52,
     ],
-    colors: band,
-    light: 1.15,
-    outer: 3,
-    inner: 2.4,
-    cut: (x) => Math.floor((x + 6) / 12),
-  },
-  {
-    points: box(-20, -66, 40, 11),
-    colors: CREAM,
-    isSharp: true,
-    light: 1.15,
+    colors: ["#b8a284"],
+    light: 0.92,
     outer: 4,
+    painted: {
+      deep: "#75528a",
+      high: "#f0dcb0",
+      round: 9,
+      strokes: [line([-19, -59, 0, -61, 19, -59], 3, { paint: "#a05a30" })],
+    },
   },
 ]
 
 const chest: Glass = [
   {
-    points: box(-43, -36, 86, 35),
-    colors: ["#d9703a", "#c9602f", "#e07c40"],
+    points: box(-43, -38, 86, 37),
+    colors: ["#8e4a2a"],
     isSharp: true,
     light: 0.95,
     outer: 5,
-    cut: (x) => Math.floor((x + 43) / 21.5),
+    painted: {
+      deep: "#3c1444",
+      high: "#d88c50",
+      round: 14,
+      grain: 0,
+      strokes: [line([-40, -13, 0, -12, 40, -13], 2.6, { strength: 0.7 })],
+    },
   },
   {
     points: [
       -45, -36, -45, -36, -45, -52, -34, -66, 0, -70, 34, -66, 45, -52, 45, -36,
       45, -36,
     ],
-    colors: ["#f08a48", "#e67a3c"],
+    colors: ["#a05a30"],
     light: 1,
     outer: 5,
-    cut: (x) => Math.floor((x + 45) / 22.5),
+    painted: {
+      deep: "#4a184a",
+      high: "#eca060",
+      round: 18,
+      grain: 0,
+      strokes: [line([-42, -54, 0, -56, 42, -54], 2.6, { strength: 0.7 })],
+    },
   },
   {
-    points: box(-46, -40, 92, 9),
-    colors: GOLD,
+    points: box(-46, -40, 92, 8),
+    colors: [GOLD],
     isSharp: true,
-    light: 1.15,
+    light: 1.05,
     outer: 4,
-    inner: 2.4,
-    cut: (x) => Math.floor((x + 46) / 23),
+    painted: { ...GILT, round: 6 },
   },
   {
-    points: [-11, -46, 11, -46, 11, -27, 0, -19, -11, -27],
-    colors: GOLD,
+    points: [-12, -47, 12, -47, 12, -27, 0, -18, -12, -27],
+    colors: [GOLD],
     isSharp: true,
-    light: 1.3,
+    light: 1.25,
     outer: 4,
-  },
-  {
-    points: box(-2, -39, 4, 10),
-    colors: ["#3a1a24"],
-    isSharp: true,
-    light: 0.4,
-    outer: 1,
+    painted: {
+      ...GILT,
+      round: 9,
+      strokes: [
+        spot([-3, -41, 3, -41, 2, -36, 4, -28, -4, -28, -2, -36], "ink"),
+      ],
+    },
   },
 ]
 
@@ -137,17 +163,18 @@ const hoard: Glass = [
   // Coins that lie about before it is even open.
   ...[-62, 58, -48, 66].map((x, i): Glass[number] => ({
     points: ellipse(x, -7 - (i > 1 ? 5 : 0), 13, 8, 18),
-    colors: i % 2 ? GOLD : ["#ffe07a", "#ffcf4a"],
-    light: 1.25,
+    colors: ["#f0b83c"],
+    light: 1.2,
     outer: 4,
+    painted: { ...GILT, round: 6 },
   })),
   {
     points: [-50, -46, 50, -46, 57, -1, -57, -1],
-    colors: ["#7a4fd0", "#8d62e4", "#6a42bc"],
+    colors: ["#6240b0"],
     isSharp: true,
     light: 1,
     outer: 5,
-    cut: (x) => Math.floor((x + 57) / 19),
+    painted: { deep: "#201058", high: "#c8a0ff", round: 18 },
   },
   // Gold swells out under the lid.
   {
@@ -155,43 +182,60 @@ const hoard: Glass = [
       -50, -44, -44, -56, -30, -53, -18, -62, -2, -56, 14, -63, 28, -54, 42,
       -58, 50, -44,
     ],
-    colors: ["#ffe07a", "#ffcf4a", "#ffb93a"],
-    light: 1.55,
+    colors: ["#ffc040"],
+    light: 1.45,
     outer: 4,
-    inner: 2.4,
-    cut: (x, y) => Math.floor((x + 50) / 13) + (y < -52 ? 1 : 0),
+    painted: {
+      deep: "#c0501e",
+      high: "#fff6b0",
+      round: 9,
+      strokes: [
+        [-32, -47],
+        [-13, -51],
+        [9, -50],
+        [30, -48],
+      ].map(([x, y]) => line(ring(x, y, 8, 5, 3.1, 6.2), 2.4)),
+    },
   },
   {
     points: [-55, -60, -44, -86, -20, -98, 20, -98, 44, -86, 55, -60, 0, -76],
-    colors: ["#9a70f0", "#8d62e4", "#a981ff"],
+    colors: ["#7450c8"],
     light: 1.05,
     outer: 5,
-    cut: (x) => Math.floor((x + 55) / 22),
+    painted: { deep: "#28146a", high: "#e0c0ff", round: 20 },
   },
   ...[-34, 34].map((x): Glass[number] => ({
     points: box(x - 6, -46, 12, 45),
-    colors: GOLD,
+    colors: [GOLD],
     isSharp: true,
-    light: 1.15,
+    light: 1.1,
     outer: 4,
-    cut: (_, y) => Math.floor(y / 16),
+    painted: { ...GILT, round: 7 },
   })),
   {
     points: ellipse(0, -30, 15, 17, 6),
-    colors: ["#7af0dc", "#aef8ea", "#5ad8d0"],
+    colors: ["#48d0c4"],
     isSharp: true,
-    light: 1.6,
+    light: 1.45,
     outer: 5,
-    cut: (x, y) => (x < 0 ? 0 : 1) + (y < -30 ? 1 : 0),
+    painted: {
+      deep: "#1c62a8",
+      high: "#eafff0",
+      round: 10,
+      strokes: [
+        line([0, -46, -2, -30, 0, -14], 2.4),
+        line([-2, -30, 14, -37], 2.4),
+      ],
+    },
   },
 ]
 
 /** What each prop may look like. Which of them it is goes by its number. */
 export const propGlass: Readonly<Record<PropName, readonly Glass[]>> = {
   jar: [
-    jar(["#ff8f4d", "#f57c42"], ["#ffd76a", "#ffe9a8"]),
-    jar(["#ff7d6b", "#ee6a60"], ["#ffe3b8", "#ffc98a"]),
-    jar(["#ffb24a", "#f5a03c"], ["#ff8a5c", "#ffd9a0"]),
+    jar("#9c5230", "#3c1240", "#c08a44"),
+    jar("#8e4e58", "#361448", "#b89080"),
+    jar("#94682c", "#44183c", "#633c38"),
   ],
   chest: [chest],
   trove: [trove],

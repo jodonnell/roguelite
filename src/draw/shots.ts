@@ -3,9 +3,10 @@ import { CELL } from "@/src/sim/grid"
 import type { Shot, ShotLook } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
-import { disc, NO_LEAD } from "./foes/pieces"
+import { NO_LEAD } from "./foes/pieces"
 import { flungBell } from "./foes/tollcrab"
-import { strips } from "./glass/cuts"
+import { alongLines, line, spot, wash } from "./glass/brush"
+import { lampEye } from "./glass/gaze"
 import { preloadHalos } from "./glass/halo"
 import { ellipse, limb } from "./glass/shapes"
 import type { Glass } from "./glass/paintPart"
@@ -19,6 +20,7 @@ import {
   turnAhead,
   withHalo,
 } from "./shots/shotView"
+import { oval } from "./things/shapes"
 
 type ShotsView = Readonly<{
   view: Container
@@ -43,21 +45,39 @@ const blot: Glass = [
       28, 0, 20, -20, 0, -27, -20, -19, -52, -12, -30, -4, -62, 4, -28, 9, -40,
       20, -14, 21, 4, 27, 22, 18,
     ],
-    colors: ["#7a3ff0", "#5a2ac8", "#9a6aff"],
-    cut: (x, y) => (x < -14 ? 0 : 1) + (y < 0 ? 0 : 2),
-    light: 1.15,
+    colors: ["#6a38e0"],
+    light: 1.25,
+    painted: {
+      deep: "#1e0c66",
+      high: "#d0a8ff",
+      round: 20,
+      strokes: [
+        // It is wet.
+        spot([2, -18, 12, -17, 19, -8, 14, -8, 8, -12], "#fbf0ff"),
+        line([-4, 14, -20, 7, -46, 5], 3, { paint: "light" }),
+      ],
+    },
   },
-  disc(8, -9, 6, 6, "#f0e0ff", { light: 1.7, outer: 1.6 }),
 ]
 
 /** A splinter of a bronze bell. */
 const chip: Glass = [
   {
     points: [-28, 10, -14, -16, 4, -30, 14, -10, 30, 8, 8, 27, -6, 16],
-    colors: ["#ffcf4a", "#e39a35", "#ffb93a"],
+    colors: ["#f0a030"],
     isSharp: true,
-    light: 1.3,
-    cut: strips(0.6, 22),
+    light: 1.25,
+    painted: {
+      deep: "#8a2c34",
+      high: "#fff2a4",
+      round: 12,
+      // Where it broke, it is bright.
+      strokes: [
+        line([-24, 9, -11, -13, 4, -26], 5, { paint: "#fff6c0" }),
+        line([4, -28, 1, -4, -5, 15], 3),
+        line([1, -4, 28, 8], 3),
+      ],
+    },
   },
 ]
 
@@ -68,9 +88,19 @@ const wave: Glass = [
       -92, 0, -60, -12, -34, -46, -22, -84, 10, -98, 44, -82, 56, -54, 44, -46,
       30, -58, 14, -54, 18, -26, 46, 0,
     ],
-    colors: ["#ffd45a", "#fff2b8", "#ffb93a"],
+    colors: ["#ffc03a"],
     light: 1.5,
-    cut: strips(0.35, 27),
+    outer: 6,
+    cut: alongLines([-78, 4, -22, -24, -2, -66, 40, -72]),
+    painted: {
+      deep: "#d0561e",
+      high: "#fffbd4",
+      round: 20,
+      strokes: [
+        line([-50, -14, -22, -44, -8, -82], 3.4, { paint: "#fff4b0" }),
+        line([-24, -4, 2, -28, 6, -56, 30, -64], 3, { paint: "#b8481e" }),
+      ],
+    },
   },
 ]
 
@@ -80,23 +110,28 @@ const pool: Glass = [
     points: [
       -48, 0, -40, -11, -14, -15, 14, -13, 40, -12, 48, 0, 20, 6, -22, 6,
     ],
-    colors: ["#f0708f", "#ff9ab0"],
-    light: 1.1,
-    cut: strips(0, 24),
+    colors: ["#ee9a72"],
+    light: 1.15,
+    painted: {
+      deep: "#8a2a54",
+      high: "#fff0c0",
+      round: 9,
+      strokes: [line([-32, -5, -6, -8, 24, -7], 3, { paint: "light" })],
+    },
   },
 ]
 const flame: Glass = [
   {
     points: [-13, 0, -14, -16, -4, -34, 2, -56, 9, -32, 15, -15, 12, 0, 0, 5],
-    colors: ["#ff7a2e"],
-    light: 1.7,
+    colors: ["#ff7a1e"],
+    light: 1.35,
     outer: 4,
-  },
-  {
-    points: [-6, 0, -6, -10, 1, -28, 7, -10, 6, 0, 0, 2],
-    colors: ["#ffe27a"],
-    light: 1.8,
-    outer: 1.4,
+    painted: {
+      deep: "#ff3a10",
+      high: "#ffc83a",
+      relief: 0.6,
+      strokes: [spot([-7, -3, -7, -12, 1, -31, 7, -13, 6, -3], "#fff3b0")],
+    },
   },
 ]
 
@@ -104,15 +139,15 @@ const flame: Glass = [
 const kindFlame: Glass = [
   {
     points: [-13, 0, -14, -16, -4, -34, 2, -56, 9, -32, 15, -15, 12, 0, 0, 5],
-    colors: ["#3fd0a0"],
-    light: 1.6,
+    colors: ["#2fc894"],
+    light: 1.3,
     outer: 4,
-  },
-  {
-    points: [-6, 0, -6, -10, 1, -28, 7, -10, 6, 0, 0, 2],
-    colors: ["#ffe27a"],
-    light: 1.8,
-    outer: 1.4,
+    painted: {
+      deep: "#1470a0",
+      high: "#a8ffc0",
+      relief: 0.6,
+      strokes: [spot([-7, -3, -7, -12, 1, -31, 7, -13, 6, -3], "#fff3a0")],
+    },
   },
 ]
 
@@ -123,27 +158,56 @@ const charm: Glass = [
       -26, -72, 8, -56, 32, -26, 40, 0, 32, 26, 8, 56, -26, 72, -2, 34, 6, 0,
       -2, -34,
     ],
-    colors: ["#bfe8ff", "#ffffff", "#8fd0ff"],
+    colors: ["#a8dcff"],
     light: 1.6,
     outer: 4,
-    cut: (_, y) => Math.floor((y + 72) / 30) % 3,
+    painted: {
+      deep: "#4a78f0",
+      high: "#ffffff",
+      round: 14,
+      strokes: [
+        line([-12, -58, 14, -34, 25, 0, 14, 34, -12, 58], 5, {
+          paint: "#ffffff",
+        }),
+      ],
+    },
   },
 ]
 
 const firefly: Glass = [
-  disc(-4, 0, 17, 13, "#d9ff7a", {
-    light: 1.8,
+  {
+    points: ellipse(-4, 0, 17, 13),
+    colors: ["#c8f05a"],
+    light: 1.75,
     outer: 4,
-    cut: (x) => (x < -6 ? 0 : 1),
-  }),
-  disc(15, -2, 9, 9, "#5a8a2e", { outer: 4 }),
+    painted: {
+      deep: "#4ab03a",
+      high: "#ffffc0",
+      relief: 0.6,
+      strokes: [
+        wash([-8, 0, -4, 0], 12, 0.8, "#ffffe0"),
+        line([2, -13, 6, 0, 2, 13], 2.6, { strength: 0.7 }),
+      ],
+    },
+  },
+  {
+    points: ellipse(15, -2, 9, 9),
+    colors: ["#5a7a3a"],
+    outer: 4,
+    painted: { deep: "#1c2050", high: "#d8f090", round: 8 },
+  },
 ]
 const wing: Glass = [
   {
     points: [0, 0, -16, -14, -24, -36, -8, -34, 6, -14],
-    colors: ["#e8fff0"],
+    colors: ["#d8f4e8"],
     light: 1.3,
     outer: 3,
+    painted: {
+      deep: "#7aa0e0",
+      high: "#ffffff",
+      strokes: [line([0, -4, -8, -18, -15, -32], 1.8, { strength: 0.6 })],
+    },
   },
 ]
 
@@ -163,38 +227,44 @@ const groan: Glass = [0, 1].map((i) => ({
     -12 + i * 38,
     4,
   ],
-  colors: ["#5ad8d0", "#2fa8a8", "#8af0e0"],
-  cut: (_: number, y: number) => Math.floor((y + 100) / 34),
-  light: 1.4,
+  colors: ["#34b4b0"],
+  light: 1.45,
   outer: 5,
+  painted: {
+    deep: "#1a4aa0",
+    high: "#d0fff0",
+    round: 12,
+    strokes: [
+      line([-20 + i * 38, -4, -9 + i * 39, -45, -25 + i * 37, -86 + i * 6], 4, {
+        paint: "#e8fff4",
+      }),
+    ],
+  },
 }))
 
 /** The same note, broken: high, thin and with points. */
-const squeal: Glass = [0, 1].map((i) => ({
-  points: [
-    -38 + i * 34,
-    36,
-    -14 + i * 34,
-    14,
-    -30 + i * 34,
-    4,
-    -4 + i * 34,
-    -38,
-    8 + i * 34,
-    -40,
-    -6 + i * 34,
-    -2,
-    10 + i * 34,
-    8,
-    -22 + i * 34,
-    40,
-  ],
-  isSharp: true,
-  colors: ["#f4c8ff", "#d89af4"],
-  cut: (_: number, y: number) => (y < 2 ? 0 : 1),
-  light: 1.55,
-  outer: 4.5,
-}))
+const squeal: Glass = [
+  {
+    points: [
+      -30, -40, 4, -34, 2, -20, 28, -18, 22, -5, 44, 0, 22, 5, 28, 18, 2, 20, 4,
+      34, -30, 40, -12, 22, -16, 10, -4, 0, -16, -10, -12, -22,
+    ],
+    isSharp: true,
+    colors: ["#cc6cec"],
+    light: 1.4,
+    outer: 4.5,
+    painted: {
+      deep: "#6a24c8",
+      high: "#fff4ff",
+      round: 11,
+      strokes: [
+        line([-16, -32, -4, -14, 10, 0, -4, 14, -16, 32], 4, {
+          paint: "#fff0ff",
+        }),
+      ],
+    },
+  },
+]
 
 /** A ball of old dust, that is no happier about it than anyone. */
 const puff: Glass = [
@@ -203,13 +273,35 @@ const puff: Glass = [
       -34, 4, -38, -14, -22, -22, -14, -36, 6, -32, 24, -34, 28, -16, 39, -4,
       31, 14, 26, 31, 6, 29, -10, 38, -20, 24, -37, 20,
     ],
-    colors: ["#d8b8e0", "#b89ac8", "#ecd8f0", "#a88ab8"],
-    cut: (x, y) => (x < -6 ? 0 : x < 14 ? 1 : 2) + (y < 2 ? 0 : 3),
-    light: 1.05,
+    colors: ["#b89ac4"],
+    light: 1.2,
+    painted: {
+      deep: "#4c2c78",
+      high: "#fff0f4",
+      round: 24,
+      strokes: [
+        // Fluff, that curls every way.
+        line([-30, -8, -22, -12, -15, -6], 2.8, { strength: 0.6 }),
+        line([-28, 16, -20, 10, -12, 16], 2.8, { strength: 0.6 }),
+        line([-6, 29, 2, 22, 11, 25], 2.8, { strength: 0.6 }),
+        spot(oval(12, 11, 7, 4.5), "#2a1440"),
+      ],
+    },
   },
-  disc(2, -7, 6, 8, "#2a1440", { light: 0.3, outer: 0 }),
-  disc(21, -7, 6, 8, "#2a1440", { light: 0.3, outer: 0 }),
-  disc(12, 12, 8, 5, "#2a1440", { light: 0.3, outer: 0 }),
+  ...[2, 21].flatMap((x, i) =>
+    lampEye(
+      {
+        x,
+        y: -6,
+        size: 5.5,
+        color: "#ffb02e",
+        high: "#fff6b0",
+        inward: i ? -1 : 1,
+        dark: "#2a1440",
+      },
+      "tired",
+    ),
+  ),
 ]
 
 /** A note of tin. It hangs by a thread, and that is not a good one. */
@@ -217,16 +309,23 @@ const quaver: Glass = [
   {
     points: [6, 14, 6, -44, 17, -44, 34, -22, 30, -4, 25, -18, 15, -26, 15, 14],
     isSharp: true,
-    colors: ["#ffe08a"],
-    light: 1.3,
+    colors: ["#d8e4f0"],
+    light: 1.35,
     outer: 4.5,
+    painted: { deep: "#4a5cb8", high: "#ffffff", round: 6 },
   },
   {
     points: ellipse(-6, 16, 25, 18),
-    colors: ["#d8ecf6", "#98bfe0", "#b9d8ec"],
-    cut: (x) => (x < -14 ? 0 : x < 4 ? 1 : 2),
-    light: 1.3,
+    colors: ["#a8c4e4"],
+    light: 1.35,
     outer: 5,
+    painted: {
+      deep: "#343c94",
+      high: "#ffffff",
+      round: 16,
+      // A dent, as it has come down before.
+      strokes: [line([-20, 20, -12, 25, -2, 24], 3)],
+    },
   },
 ]
 
@@ -237,12 +336,19 @@ const soup: Glass = [
       -62, 4, -34, -14, -14, -26, 12, -30, 32, -14, 34, 8, 18, 26, -8, 28, -30,
       16,
     ],
-    colors: ["#ff8a2a", "#ffa53c", "#ff7420"],
-    light: 1.4,
-    cut: strips(0.6, 24),
+    colors: ["#f08a24"],
+    light: 1.45,
+    painted: {
+      deep: "#b8402a",
+      high: "#fff08a",
+      round: 20,
+      strokes: [
+        spot(oval(12, -9, 8, 7), "#4f8f1c"),
+        spot(oval(-9, 9, 8, 6), "#fff0b0"),
+        line([-46, 2, -26, -8, -8, -16], 3, { paint: "light" }),
+      ],
+    },
   },
-  disc(11, -8, 8, 8, "#9be04a", { light: 1.5, outer: 3 }),
-  disc(-9, 9, 8, 7, "#ffe27a", { light: 1.6, outer: 3 }),
 ]
 
 const KNELL_REACH = 150
@@ -295,66 +401,92 @@ const quill: Glass = [
     points: [
       -46, -4, -38, -17, -8, -18, 20, -9, 48, 0, 20, 7, -10, 15, -36, 13,
     ],
-    colors: ["#fff6dc", "#7ac8ff", "#ffeec4"],
-    light: 1.35,
-    cut: strips(0.35, 24),
+    colors: ["#d8d4f4"],
+    light: 1.3,
     outer: 5,
-  },
-  {
-    points: [-54, -2, 22, -1.6, 22, 1.6, -54, 2],
-    colors: ["#ffcf4a"],
-    light: 1.4,
-    outer: 1.4,
+    painted: {
+      deep: "#4452d0",
+      high: "#ffffff",
+      round: 12,
+      strokes: [
+        line([-44, -2, 0, -1, 44, 0], 4, { paint: "#b86a1c" }),
+        ...[-24, -4, 16].flatMap((x) => [
+          line([x + 9, -2, x, -7, x - 7, -14], 2.4, { strength: 0.6 }),
+          line([x + 9, 1, x, 6, x - 6, 12], 2.4, { strength: 0.6 }),
+        ]),
+      ],
+    },
   },
 ]
 
 /** Plump in the middle, and with a tassel at each corner. */
 const pillow: Glass = [
   ...[-1, 1].flatMap((side) =>
-    [-1, 1].flatMap((end) => [
-      {
-        points: limb(
-          [side * 46, end * 38, side * 56, end * 46, side * 62, end * 56],
-          [4, 7, 5],
-        ),
-        colors: ["#ffcf4a"],
-        light: 1.35,
-        outer: 4,
-      },
-    ]),
+    [-1, 1].map((end) => ({
+      points: limb(
+        [side * 46, end * 38, side * 56, end * 46, side * 62, end * 56],
+        [4, 7, 5],
+      ),
+      colors: ["#f0b83c"],
+      light: 1.3,
+      outer: 4,
+      painted: { deep: "#8a3f2c", high: "#fff0a0", round: 6 },
+    })),
   ),
   {
     points: [
       -52, -44, -26, -33, 0, -38, 26, -33, 52, -44, 43, -20, 49, 0, 43, 20, 52,
       44, 26, 33, 0, 38, -26, 33, -52, 44, -43, 20, -49, 0, -43, -20,
     ],
-    colors: ["#fff6dc", "#ff9ccc", "#fff0e6", "#b79aff"],
-    light: 1.25,
-    cut: (x) => Math.floor((x + 60) / 24),
+    colors: ["#eed8e4"],
+    light: 1.3,
     outer: 6,
+    painted: {
+      deep: "#7a5ac0",
+      high: "#fffbf0",
+      round: 30,
+      strokes: [
+        // Everything in it is held by one button.
+        ...[
+          [-34, -28],
+          [34, -28],
+          [-34, 28],
+          [34, 28],
+        ].map(([x, y]) =>
+          line([x * 0.25, y * 0.25, x * 0.6, y * 0.5, x, y], 3, {
+            strength: 0.6,
+          }),
+        ),
+        wash([-2, 2, 2, 2], 22, 0.5),
+        spot(oval(0, 0, 7), "#e8a020"),
+      ],
+    },
   },
-  disc(0, 0, 6, 6, "#ffcf4a", { light: 1.5, outer: 3 }),
 ]
 
 /** A curled feather with a fluffy end. */
 const tuft: Glass = [
-  disc(-10, 13, 10, 9, "#fff0e6", { light: 1.35, outer: 4 }),
-  disc(9, 14, 10, 9, "#ffeec4", { light: 1.35, outer: 4 }),
   {
     points: [
-      -6, 22, -22, 6, -25, -12, -14, -26, 6, -33, 26, -30, 14, -24, 20, -14, 9,
-      -11, 15, 2, 7, 8, 4, 22,
+      -4, 24, -18, 24, -14, 17, -27, 10, -19, 4, -28, -10, -17, -12, -12, -28,
+      4, -35, 27, -32, 15, -24, 23, -14, 13, -8, 19, 5, 10, 8, 14, 19, 4, 23,
     ],
-    colors: ["#fff6dc", "#ffe8f0"],
-    light: 1.45,
-    cut: (x, y) => (x * 0.8 + y * 0.5 < -9 ? 0 : 1),
+    colors: ["#e4d0e4"],
+    light: 1.35,
     outer: 4.5,
+    painted: {
+      deep: "#6a58d0",
+      high: "#fffdf0",
+      round: 12,
+      strokes: [line([1, 26, -7, 6, 3, -22], 4.5, { paint: "#b86a1c" })],
+    },
   },
   {
-    points: limb([0, 30, -7, 4, 3, -20], [2.2, 2, 1.4]),
-    colors: ["#ffcf4a"],
+    points: limb([1, 20, 2, 26, 1, 33], [2.6, 2.4, 1.6]),
+    colors: ["#f0b83c"],
     light: 1.4,
-    outer: 1.6,
+    outer: 3,
+    painted: {},
   },
 ]
 
@@ -363,26 +495,32 @@ const honk: Glass = [
   [-34, 22],
   [-6, 38],
   [24, 54],
-].map(([x, r], i) => ({
-  points: limb(
-    [
-      x - r * 0.35,
-      -r,
-      x + r * 0.42,
-      -r * 0.55,
-      x + r * 0.62,
-      0,
-      x + r * 0.42,
-      r * 0.55,
-      x - r * 0.35,
-      r,
-    ],
-    [3, 9, 11, 9, 3],
-  ),
-  colors: [["#fff2b8", "#ffd45a", "#ffb93a"][i]],
-  light: 1.5,
-  outer: 4.5,
-}))
+].map(([x, r], i) => {
+  const bow = [
+    x - r * 0.35,
+    -r,
+    x + r * 0.42,
+    -r * 0.55,
+    x + r * 0.62,
+    0,
+    x + r * 0.42,
+    r * 0.55,
+    x - r * 0.35,
+    r,
+  ]
+  return {
+    points: limb(bow, [3, 9, 11, 9, 3]),
+    colors: [["#ffe07a", "#ffc03a", "#f8a02e"][i]],
+    light: 1.5,
+    outer: 4.5,
+    painted: {
+      deep: "#c0501e",
+      high: "#fffbd4",
+      round: 10,
+      strokes: [line(bow, 5, { paint: "#fff6c0" })],
+    },
+  }
+})
 
 const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...championShots,
