@@ -8,7 +8,7 @@ import { type RoomName, rooms } from "@/src/sim/rooms"
 
 const SEEDS = Array.from({ length: 40 }, (_, seed) => seed)
 const castleOf = (part: number, seed: number, gone = MANY_GONE) =>
-  buildCastle({ random: seedRandom(seed) }, almanacFor(gone, part))
+  buildCastle({ random: seedRandom(seed) }, almanacFor(gone, part), { part })
 const templatesIn = ({ rooms: all }: Castle) =>
   all.map(({ template }) => template)
 

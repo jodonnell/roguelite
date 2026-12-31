@@ -7,6 +7,7 @@ import { CELL, isStoneAt } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { NO_INPUT } from "@/src/sim/input"
+import { hasRoom, parts } from "@/src/sim/parts"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { type RoomName, rooms } from "@/src/sim/rooms"
@@ -42,12 +43,14 @@ const furnished = Object.entries(rooms).flatMap(([name, room]) => {
 const castleWith = (name: RoomName, seed: number, heir: Heir) => {
   // Those that teach are only in the castle of the first heir.
   const isFirst = rooms[name].kind === "first"
+  const part = parts.findIndex((_, i) => hasRoom(i, name))
   for (let i = 0; i < MOST_CASTLES; i += 1) {
     const run = newRun({
       seed: seed * MOST_CASTLES + i,
       heir,
       stats: statsOf(heir, {}),
       gone: isFirst ? 0 : undefined,
+      part,
     })
     const at = run.castle.rooms.findIndex(({ template }) => template === name)
     if (at >= 0) return { run, at }

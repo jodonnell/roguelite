@@ -3,6 +3,7 @@ import { createBot, type Level } from "@/test/bot/bot"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
@@ -49,7 +50,9 @@ const FILES = 4
 const canWin = (heir: Heir, random: number): boolean => {
   const stats = statsOf(heir, {})
   stats.damage *= STRONG
-  const run = startRun({ random, heir, stats, color: 0 })
+  // Each castle ends with another part, and the boss of it.
+  const part = random % parts.length
+  const run = startRun({ random, heir, stats, color: 0, part, last: part })
   const bot = createBot(run, SLEEPY, { random: seedRandom(random) })
   let room = run.at
   let since = 0

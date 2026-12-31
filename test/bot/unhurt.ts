@@ -3,6 +3,7 @@ import type { FoeName } from "@/src/sim/foes"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { parts } from "@/src/sim/parts"
 import { seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
@@ -125,12 +126,14 @@ const worthOf = (run: Run, plan: Plan, random: number): number => {
 
 /** Walks in on a boss of this kind. */
 const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
-  for (let i = 0; i < 1000; i += 1) {
+  for (const part of parts.keys()) {
     const run = startRun({
-      random: seedRandom(seed * 1000 + i),
+      random: seedRandom(seed),
       heir: { name: "Wren", hero, quirk: "storyteller" },
       stats: { ...heroes[hero].stats },
       color: 0,
+      part,
+      last: part,
     })
     const { castle, rooms } = run
     if (rooms[castle.boss].foes[0].kind !== boss) continue
@@ -138,7 +141,7 @@ const walkIn = (boss: FoeName, hero: HeroName, seed: number): Run => {
     enterRoom(run, castle.boss, door)
     return run
   }
-  throw new Error(`No castle has a ${boss}`)
+  throw new Error(`No part of the castle has a ${boss}`)
 }
 
 /** `see` is shown each step, for whoever wants to look on. */

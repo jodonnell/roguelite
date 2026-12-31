@@ -10,6 +10,7 @@ import type { Known } from "@/src/sim/folk/folk"
 import { createMemory } from "@/src/sim/folk/memory"
 import type { Input } from "@/src/sim/input"
 import { type QuirkName, quirks } from "@/src/sim/quirks"
+import { parts } from "@/src/sim/parts"
 import { draw, pick, seedRandom } from "@/src/sim/random"
 import { startRun, stepRun } from "@/src/sim/run"
 import { offerWeapon, takeWeapon } from "@/src/sim/stands"
@@ -121,6 +122,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
     if (!known) run.hero.health = run.stats.health
     known = run.stats
   }
+  // Every part of the castle has its turn.
+  const part = Math.floor(seed / 2) % parts.length
   const start = () => {
     known = null
     const stats = statsOf(heir, levels, null, worn)
@@ -130,6 +133,8 @@ const begin = ({ seed, hands }: Pick<Trial, "seed" | "hands">) => {
       levels,
       stats,
       color: 0,
+      part,
+      last: part,
       candles,
       gear: { worn, renown: seed % 4 },
       known: knownBy(seed),
