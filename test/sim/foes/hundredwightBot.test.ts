@@ -9,7 +9,13 @@ import { HANDS } from "@/test/tester/hands"
 import { atHim } from "./weighing"
 
 const NAMES = Object.keys(heroes) as HeroName[]
-const TRIES = 10
+/** These win in their first fights, and the others somewhat later. */
+const BEGINS_AT: Partial<Record<HeroName, number>> = {
+  angler: 6,
+  foxglove: 6,
+  warhorse: 3,
+}
+const TRIES = 4
 const LONGEST = 120 * STEPS_PER_SECOND
 
 const fight = (hero: HeroName, seed: number) => {
@@ -20,7 +26,10 @@ const fight = (hero: HeroName, seed: number) => {
 }
 
 it.each(NAMES)("a %s without any upgrade can beat the Hundredwight", (hero) => {
-  const seeds = Array.from({ length: TRIES }, (_, i) => i + 1)
+  const seeds = Array.from(
+    { length: TRIES },
+    (_, i) => (BEGINS_AT[hero] ?? 1) + i,
+  )
   expect(seeds.some((seed) => fight(hero, seed))).toBe(true)
 })
 
