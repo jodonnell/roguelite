@@ -61,6 +61,8 @@ type FoePart = Readonly<{
    * be far outside of where the foe can be hit.
    */
   light?: string
+  /** How bright the glow around that is, from 0 to 1. */
+  shine?: number
 }>
 
 /** What a foe does right now, for all that goes on by itself. */
@@ -199,7 +201,7 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
       const place = new Container({ children: [halo] })
       if (part.light) {
         halo.tint = part.light
-        halo.alpha = SHINING
+        halo.alpha = part.shine ?? SHINING
       } else {
         halos.push(place)
         layer.attach(halo)

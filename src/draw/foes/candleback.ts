@@ -14,9 +14,9 @@ import { easeOut, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { NO_LEAD } from "./pieces"
 
-const SHELL = "#a02c68"
-const SHELL_LIGHT = "#ff9a5a"
-const SHELL_DEEP = "#3c0c48"
+const SHELL = "#b02c64"
+const SHELL_LIGHT = "#ff8038"
+const SHELL_DEEP = "#5c0c44"
 const PLUM = "#4c2a86"
 const WAX = "#f4dcae"
 const WAX_DEEP = "#9a5a7a"
@@ -240,9 +240,6 @@ export const candleback: FoeGlass = {
             ],
           },
         },
-        ...roseWindow(-56, -56, 17),
-        ...roseWindow(36, -58, 15),
-        ...roseWindow(-10, -66, 25),
         {
           // Wax has run down it for years.
           points: [
@@ -281,6 +278,18 @@ export const candleback: FoeGlass = {
             ],
           },
         },
+      ],
+    },
+    // What burns in it shines out over its shell.
+    roses: {
+      on: "shell",
+      at: [-10, -62],
+      light: FLAME,
+      shine: 0.2,
+      glass: [
+        ...roseWindow(-46, 6, 17),
+        ...roseWindow(46, 4, 15),
+        ...roseWindow(0, -4, 25),
       ],
     },
     candles: {
@@ -418,6 +427,7 @@ export const candleback: FoeGlass = {
     const isCalm = mood === "idle"
     const pace = walked / 9
     const scrape = mood === "windup" ? Math.sin(moodSteps * 0.9) * 0.3 : 0
+    const glimmer = (Math.sin(time * 0.17) + Math.sin(time * 0.41)) * 0.012
     const breath = Math.sin(time * (mood === "rest" ? 0.16 : 0.07))
     return {
       shell: { tall: breath * (mood === "rest" ? 0.035 : 0.015) },
@@ -431,6 +441,7 @@ export const candleback: FoeGlass = {
                 (mood === "windup" ? 0 : 1) +
               (i === 3 ? scrape : 0),
       })),
+      roses: { wide: glimmer, tall: glimmer },
       ...allFlames((i) => ({
         tall: Math.sin(time * 0.31 + i * 2.1) * 0.13,
         wide: Math.sin(time * 0.23 + i * 1.3) * 0.08,
