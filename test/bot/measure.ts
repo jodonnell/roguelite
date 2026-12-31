@@ -1,3 +1,4 @@
+import { MANY_GONE } from "@/src/sim/almanac"
 import { boxOf, overlaps } from "@/src/sim/body"
 import { enterRoom } from "@/src/sim/doors"
 import { drawHeirs, type Heir, statsOf } from "@/src/sim/heirs"
@@ -310,9 +311,20 @@ const shop = (legacy: Legacy) => {
   }
 }
 
+const ANCESTORS = Array.from({ length: MANY_GONE }, () => ({
+  name: "Wren",
+  hero: "bellguard" as const,
+  quirk: "storyteller" as const,
+  gold: 0,
+  rooms: 1,
+  hasWon: false,
+}))
+
 /** The upgrades that somebody has who has spent this much gold. */
 export const outfitFor = (gold: number, seed: number): Levels => {
   const legacy = createLegacy(seed)
+  // Nothing is for sale to a family that has only just begun.
+  legacy.family = ANCESTORS
   legacy.gold = gold
   shop(legacy)
   return legacy.levels
