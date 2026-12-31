@@ -23,7 +23,8 @@ const MISS_TREMBLES = 16
 
 type Held = Ledge & Readonly<{ piece: Piece; which: number }>
 
-const ledgesOf = (run: Run): Held[] =>
+/** All that can be stood on in the room, where it is now. */
+export const ledgesOf = (run: Run): Held[] =>
   run.rooms[run.at].pieces.flatMap((piece) =>
     (furnitureOf(piece.kind).ledges?.(piece, run) ?? []).map(
       (ledge, which) => ({
@@ -87,14 +88,16 @@ export const holdOnLedges = (
   run: Run,
   wasGrounded: boolean,
   ride: Readonly<{ x: number; y: number }>,
+  ledges?: readonly Held[],
 ): boolean => {
   const { hero, stats, events } = run
   // The floor may have caught it already.
   const isInAir = !hero.isGrounded
-  const under = ledgesOf(run)
+  // Nothing holds one that rises.
+  const near = hero.vy < 0 ? [] : (ledges ?? ledgesOf(run))
+  const under = near
     .filter(
       (ledge) =>
-        hero.vy >= 0 &&
         hero.wasY <= lowest(ledge) + TINY &&
         hero.y >= ledge.y &&
         isOver(run, ledge),
