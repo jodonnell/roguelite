@@ -38,17 +38,23 @@ export const materialGlass: Readonly<Record<Material, Glass>> = {
       cut: strips(0, 46),
     }),
   ],
-  // The end of a candle.
+  // A cake of it that ran out at the edges, with a bell pressed into it.
   wax: [
     pane(
-      [-48, 74, -46, -14, -20, 0, -2, -20, 22, -4, 46, -16, 48, 74],
-      ["#ffe2a8", "#fff4d8", "#f2c880"],
-      { cut: strips(0, 32), light: 1.25 },
+      [
+        -30, -72, 8, -80, 44, -62, 76, -44, 72, -4, 84, 30, 52, 52, 30, 78, -8,
+        70, -46, 78, -62, 46, -84, 22, -72, -12, -74, -48,
+      ],
+      ["#ffe2a8", "#fff0cc", "#f2c880"],
+      { cut: fan(0, 0, 7), light: 1.2 },
     ),
-    pane([-11, -24, -15, -46, 0, -84, 15, -46, 11, -24], "#ffc23e", {
-      light: 1.7,
-      outer: 6,
-    }),
+    pane(ellipse(0, 0, 48, 46), "#e8b464", { light: 1.05, outer: 5 }),
+    pane(
+      [-26, 18, -16, 4, -14, -18, 0, -28, 14, -18, 16, 4, 26, 18],
+      "#fff4d8",
+      { light: 1.4, outer: 5 },
+    ),
+    pane(ellipse(0, 25, 7, 6, 10), "#fff4d8", { light: 1.4, outer: 4 }),
   ],
   brass: [
     pane(cog(8, 82, 58), ["#ffbe3c", "#ffd873", "#e09a2c"], {

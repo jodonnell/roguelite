@@ -196,7 +196,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   })
   /** The room, from the world outside to what is nearer than the hero. */
   const scene = new Container({
-    children: [room.castle, room.back, world, room.front],
+    children: [room.castle, room.back, world, room.fall, room.front],
   })
   const run = new Container({ children: [scene, room.note, veil, edge] })
   root.addChild(run, screens.view)

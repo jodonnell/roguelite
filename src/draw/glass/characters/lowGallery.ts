@@ -58,7 +58,7 @@ export const lowGallery: Character = {
     cut(box(60, 60, 5640, 960), {
       colors: ROOM,
       light: 0.4,
-      unlit: 0.6,
+      unlit: 0.44,
       cut: bricks(200, 100, 3),
       inner: 2.2,
     })
@@ -74,7 +74,7 @@ export const lowGallery: Character = {
       cut(arch(x, 540, 194, 396), {
         colors: ["#c4d8ec", "#a8c4e4", "#d8dcec", "#b4b8e0"],
         light: 0.7,
-        unlit: 0.42,
+        unlit: 0.3,
         cut: (px, py) =>
           Math.floor((px - x + 97) / 65) * 9 +
           Math.floor((py + (px - x) * 0.2) / 84),
@@ -103,7 +103,7 @@ export const lowGallery: Character = {
     const marble: Glass = {
       colors: MARBLE,
       light: 0.54,
-      unlit: 0.64,
+      unlit: 0.5,
       isSoft: true,
       lead: 7,
     }
@@ -170,7 +170,7 @@ export const lowGallery: Character = {
       cut: fan((75.6 + HEAD) * 60, 9.4 * 60, 4),
       lead: 4,
     })
-    const part = { light: 0.6, unlit: 0.7, isSoft: false, lead: 7 }
+    const part = { light: 0.6, unlit: 0.54, isSoft: false, lead: 7 }
     // The hem of the cloak hangs down from her, over the way below.
     for (let i = 0; i < 30; i += 1) {
       const x = 14 + i * 1.966
@@ -276,7 +276,7 @@ export const lowGallery: Character = {
     )
   },
   front(cut) {
-    const part = { light: 0.6, unlit: 0.7, isSoft: false, lead: 7 }
+    const part = { light: 0.42, unlit: 0.7, isSoft: false, lead: 7 }
     // From her knees to her hip she wears a gown. The stone is all hers.
     const gown: number[] = [
       14, -4.74, 16, -4.74, 26, -9.74, 36, -9.74, 44, -5.74, 45, -5.74, 45, -4,
