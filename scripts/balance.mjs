@@ -33,13 +33,23 @@ const QUIRKS = [
   "storyteller",
 ]
 const UPGRADES = [
+  "backPocket",
+  "brambleGarters",
+  "carelessMatch",
   "cloudBoots",
   "deepPurse",
+  "fireflyJar",
   "heavyHeels",
   "honeyThimble",
+  "longLook",
   "nimbleWrists",
+  "politeHelm",
   "porridge",
+  "secondHelpings",
+  "sourdoughSpine",
+  "spareEgg",
   "swallowRibbon",
+  "thirdCharm",
   "whetstone",
 ]
 const MOST_HEIRS = 25
