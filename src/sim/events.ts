@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
 import type { FoeName } from "./foes"
 import type { PropName } from "./props"
+import type { QuirkEvent } from "./quirks/events"
 import type { ShotLook } from "./shots"
 
 /** What happened in a step, for whoever shows it. The rules never read these. */
@@ -33,5 +34,6 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    | QuirkEvent
   )
 >

@@ -10,6 +10,8 @@ export type Odd = {
   busySteps: number
   /** Whether any button was held in the last step, also while it was busy. */
   isTold: boolean
+  /** How loud an audience claps that only the heir can hear, up to 100. */
+  applause?: number
 }
 
 export const createOdd = (): Odd => ({

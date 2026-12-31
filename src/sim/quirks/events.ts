@@ -1,0 +1,5 @@
+/** What quirks do that is to be seen or heard. See `events.ts`. */
+export type QuirkEvent = Readonly<
+  /** From 0 to 1, for a foe that fell. And a boo for a hit. */
+  { type: "clap"; loud: number } | { type: "boo" }
+>

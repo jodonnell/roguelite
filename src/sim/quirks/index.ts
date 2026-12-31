@@ -2,6 +2,7 @@ import { featherlight } from "./featherlight"
 import { hiccups } from "./hiccups"
 import { holeInPocket } from "./holeInPocket"
 import { mothFriend } from "./mothFriend"
+import { onStage } from "./onStage"
 import type { Quirk } from "./quirk"
 import { springHeels } from "./springHeels"
 import { storyteller } from "./storyteller"
@@ -12,6 +13,7 @@ export const quirks = {
   hiccups,
   holeInPocket,
   mothFriend,
+  onStage,
   springHeels,
   storyteller,
 } satisfies Record<string, Quirk>
