@@ -1,6 +1,7 @@
 import { boxOf, type Direction, middleOf, overlaps } from "@/src/sim/body"
 import { stunOf } from "@/src/sim/champions/bearing"
 import { isAtTrick, keepsItsMood } from "@/src/sim/champions/champion"
+import { isMasked } from "@/src/sim/finds/borrowedFace"
 import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { isStoneAt } from "@/src/sim/grid"
 import { type Hero, refresh, startMove } from "@/src/sim/hero"
@@ -12,8 +13,15 @@ import { type TrinketName, trinketOf, trinketOfShot } from "@/src/sim/trinkets"
 import { isRobbed } from "@/src/sim/trinkets/robbed"
 import { interrupt } from "@/src/sim/trinkets/startle"
 import { stepThings, throwTrinket } from "@/src/sim/trinkets/fly"
+import {
+  isAtHand,
+  spill,
+  type Spilled,
+  stepSpilled,
+} from "@/src/sim/trinkets/spill"
 import { FINE, FINE_REST } from "@/src/sim/trinkets/stamp"
 import { tellOf, type Things } from "@/src/sim/trinkets/trinket"
+import { arrive } from "./arrive"
 import { forget, holdUp, HOVER_STEPS, mark, OPEN_FREEZE, stab } from "./marks"
 import type { Knack } from "./knack"
 
@@ -33,6 +41,8 @@ export type MagpieKnack = Things & {
   of: "magpie"
   /** The last one is thrown first. */
   collar: Held[]
+  /** What a hit has knocked out of it, until that breaks or is taken up again. */
+  spilled: Spilled[]
   act: Act | null
   /** Foes that it has robbed in this room, by number. */
   robbed: Record<number, Robbed>
@@ -40,6 +50,8 @@ export type MagpieKnack = Things & {
   lastThrow: { steps: number; x: number; y: number }
   /** The last shot that it took out of the air, and from where, seen from it. */
   lastPluck: { steps: number; x: number; y: number }
+  /** Where it was when its loot last took it along, and for how many steps ago. */
+  jump: { x: number; y: number; steps: number } | null
   /** Foes that it has gone through, by number, and for how many steps that counts. */
   marks: Record<number, number>
   /** The last of them, while a blow still turns round to it. */
@@ -340,13 +352,24 @@ const forgive = (state: MagpieKnack) => {
   }
 }
 
+/** So far apart, as an angle, go those that are thrown at once. */
+const SPREAD = 0.3
+const turned = ({ x, y }: Readonly<{ x: number; y: number }>, by: number) => ({
+  x: x * Math.cos(by) - y * Math.sin(by),
+  y: x * Math.sin(by) + y * Math.cos(by),
+})
+
 /** Throws the last thing that it took. It doesn't stop for that. */
 const toss = (state: MagpieKnack, run: Run) => {
   const { hero } = run
-  const held = state.collar.pop()
-  if (!held) return
+  const isAll = run.finds.has.includes("upturnedPocket")
+  const held = state.collar.splice(isAll ? 0 : -1)
+  if (held.length === 0) return
   const aim = aimOfHero(hero)
-  throwTrinket(run, state, held.trinket, held.thrown + 1, aim)
+  held.forEach(({ trinket, thrown }, i) => {
+    const way = turned(aim, (i - (held.length - 1) / 2) * SPREAD)
+    throwTrinket(run, state, trinket, thrown + 1, way)
+  })
   state.lastThrow = { steps: 0, ...aim }
   if (aim.x !== 0) hero.facing = aim.x > 0 ? 1 : -1
   if (!hero.isGrounded && hero.cling === 0) {
@@ -375,6 +398,34 @@ const catchThrown = (state: MagpieKnack, run: Run) => {
   }
 }
 
+/** Has what a hit knocked out of the collar fall, and takes up what it gets to. */
+const gather = (state: MagpieKnack, run: Run) => {
+  state.spilled = state.spilled.filter((one) => {
+    if (!stepSpilled(run, one)) {
+      tellOf(run, "broke", 0, one)
+      return false
+    }
+    const isFree = state.collar.length < COLLAR_SIZE && run.hero.move !== "hurt"
+    if (!isFree || !isAtHand(run, one)) return true
+    state.collar.push({ trinket: one.trinket, thrown: 0 })
+    tellOf(run, "caught", 0.05, one)
+    return false
+  })
+}
+
+/** What a press of the knack would take now, a foe or a shot. Null if it throws. */
+export const inReach = (state: MagpieKnack, run: Run): Foe | Shot | null => {
+  if (state.collar.length >= COLLAR_SIZE) return null
+  const flying = findShot(run, false)
+  if (flying) return flying
+  if (isThrowing(state, run)) return null
+  return findPrey(state, run) ?? findShot(run, true)
+}
+
+/** With down held on the floor it throws, whoever is near. */
+const isThrowing = ({ collar }: MagpieKnack, { hero }: Run) =>
+  hero.isGrounded && hero.held.down && collar.length > 0
+
 /**
  * It darts through a foe and takes what shines on it. Without that the foe can't
  * do its trick for a while.
@@ -383,6 +434,7 @@ export const magpie: Knack<MagpieKnack> = {
   create: () => ({
     of: "magpie",
     collar: [],
+    spilled: [],
     act: null,
     robbed: {},
     thrown: [],
@@ -392,6 +444,7 @@ export const magpie: Knack<MagpieKnack> = {
     pull: null,
     lastThrow: { steps: 1000, x: 1, y: 0 },
     lastPluck: { steps: 1000, x: 1, y: 0 },
+    jump: null,
     marks: {},
     passed: null,
     isPassing: false,
@@ -407,19 +460,13 @@ export const magpie: Knack<MagpieKnack> = {
     }
     state.lastThrow.steps += 1
     state.lastPluck.steps += 1
+    if (state.jump) state.jump.steps += 1
     if (hero.spellWait === 0 || hero.move === "hurt") return
     if (hero.move === "knack") return
     hero.spellWait = 0
-    const isFull = state.collar.length >= COLLAR_SIZE
-    const flying = isFull ? null : findShot(run, false)
-    if (flying) {
-      pluck(state, run, flying)
-      return
-    }
-    const prey = isFull ? null : findPrey(state, run)
-    const lying = isFull ? null : findShot(run, true)
-    if (prey) {
-      const { id } = prey
+    const next = inReach(state, run)
+    if (next && "mood" in next) {
+      const { id } = next
       const way: Direction = hero.facing
       tellOf(run, "flit", 0.01, middleOf(hero))
       begin(state, hero, {
@@ -429,7 +476,7 @@ export const magpie: Knack<MagpieKnack> = {
         wayX: way,
         wayY: 0,
       })
-    } else if (lying) pluck(state, run, lying)
+    } else if (next) pluck(state, run, next)
     else if (state.collar.length > 0) toss(state, run)
     else begin(state, hero, { what: "grab", steps: 0 })
   },
@@ -463,7 +510,11 @@ export const magpie: Knack<MagpieKnack> = {
     }
     if (run.hero.move === "dash") passThrough(state, run)
     holdUp(state, run.hero)
-    stepThings(run, state)
+    const isTied = run.finds.has.includes("otherEnd")
+    stepThings(run, state, (foe, way) => {
+      if (isTied && run.hero.move !== "hurt") arrive(state, run, foe, way)
+    })
+    gather(state, run)
     const decoy = state.lying.find(({ trinket }) => trinket === "ink")
     run.lure = decoy ? { x: decoy.x, y: decoy.y } : null
     if (run.hero.move === "hurt") state.pull = null
@@ -492,12 +543,15 @@ export const magpie: Knack<MagpieKnack> = {
   takes(_, run, { by }) {
     const isTouch = typeof by === "object" && "foe" in by
     if (isTouch && run.hero.move === "dash") return true
+    if (isTouch && isMasked(run)) return true
     // Who was robbed and reels from it, or from a blow, does no harm.
     return isTouch && by.foe.stunSteps > 0 && isRobbed(run, by.foe)
   },
   hurt(state, run) {
     state.act = null
     if (state.collar.length === 0) return
+    const loot = state.collar.map(({ trinket }) => trinket)
+    state.spilled.push(...spill(run, loot))
     state.collar = []
     const { x, y, height } = run.hero
     tellOf(run, "lost", 0.3, { x, y: y - height / 2 })
@@ -506,6 +560,8 @@ export const magpie: Knack<MagpieKnack> = {
     state.robbed = {}
     state.thrown = []
     state.lying = []
+    state.spilled = []
+    state.jump = null
     state.debts = {}
     state.pull = null
     state.marks = {}

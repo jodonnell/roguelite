@@ -1,6 +1,6 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import { GO_PLACE, TAIL } from "@/src/session/feathers"
-import { isHenDoor } from "@/src/session/doors"
+import { DOOR_PLACES, isHenDoor } from "@/src/session/doors"
 import type { Game, Screen } from "@/src/session/game"
 import { heroes } from "@/src/sim/heroes"
 import { costOf, dearerBy, type Legacy, ownedBeside } from "@/src/sim/legacy"
@@ -25,6 +25,7 @@ import { createHints } from "./keys"
 import { hintOf } from "./needs"
 import { oddnessOf } from "./oddness"
 import type { Hands, Page } from "./page"
+import { createPointer } from "./pointer"
 import { createPortrait } from "./portrait"
 import { createSteps } from "./steps"
 import { createSurface } from "./surface"
@@ -79,6 +80,7 @@ const numbersOf = (word: string, now: string, next: string | null) => {
 export const createUpgradesPage = (hands: Hands): Page => {
   const surface = createSurface("upgrades")
   const purse = createPurse(PANEL.x, 76, 58)
+  const pointer = createPointer()
   const ring = new Graphics()
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: INK, width: 12 })
   ring.circle(0, 0, EYE_REACH + 3).stroke({ color: "#fffbe8", width: 6 })
@@ -139,6 +141,7 @@ export const createUpgradesPage = (hands: Hands): Page => {
     children: [
       land,
       edge,
+      pointer.view,
       demo.view,
       panel,
       doorName,
@@ -610,6 +613,12 @@ export const createUpgradesPage = (hands: Hands): Page => {
       glowing.position.set(x, y)
       glowing.scale.set(size)
       if (!isAtDoor) drawGlow(chosen)
+      const tip = isGoing
+        ? { x: GO_PLACE.x, y: GO_PLACE.y - 90 }
+        : isHenDoor(chosen)
+          ? { x: DOOR_PLACES[chosen].x, y: DOOR_PLACES[chosen].y - 36 }
+          : onStage({ x, y: y - EYE_REACH * size })
+      pointer.draw(tip.x, tip.y, seconds)
       shards.draw(0)
       if (flare) {
         flare.age += seconds
