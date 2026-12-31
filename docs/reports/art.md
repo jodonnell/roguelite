@@ -150,5 +150,9 @@ The weakest first.
 
 No box, time or number of the rules was changed.
 
+**For claude/ci:** the browser test "past the boss" ran out of its 90 seconds at GitHub on 38ca0de2 of `main`, and on this branch after I
+had merged that. The same commit took 66 seconds on `start`. Here both take 14 to 15 seconds, so it is the machine there and not the
+light. I left the test as it is.
+
 **Sounds:** each third of a boss could be heard as the window lights up: a low chord of glass that swells for a second, higher with the
 second third. A slice of the window in the dark could be one note of it. Neither is there yet.
