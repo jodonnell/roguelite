@@ -1,5 +1,6 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
+import { cutShots } from "@/src/sim/stepShots"
 import { type BeekeeperKnack, foeWith, middleOf, setTask, tell } from "./bee"
 
 /*
@@ -54,10 +55,27 @@ export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
   if (next) tell(run, "send", middleOf(next))
 }
 
+/** For so long after she pointed her dipper bats away what flies at her. */
+const BATS_STEPS = 8
+
+const bat = (run: Run) => {
+  const { hero, stats } = run
+  const { x, y, facing, height, width } = hero
+  const tip = x + facing * stats.reach
+  const heel = x - (facing * width) / 2
+  cutShots(run, {
+    left: Math.min(tip, heel),
+    right: Math.max(tip, heel),
+    top: y - height * 1.3,
+    bottom: y,
+  })
+}
+
 /** She points, whatever else she is at. No arm of hers gets in anybody's way. */
 export const tryPoint = (state: BeekeeperKnack, run: Run) => {
   const { hero, stats } = run
   state.rest = Math.max(0, state.rest - 1)
+  if (state.rest > POINT_STEPS - BATS_STEPS) bat(run)
   if (stats.ownAttack !== "beekeeper" || state.rest > 0) return
   const isAble = hero.move === "free" || hero.move === "knack"
   if (!isAble || (hero.attackWait === 0 && !hero.held.attack)) return

@@ -136,6 +136,19 @@ describe("bees", () => {
     expect(run.hero.vx).toBeGreaterThanOrEqual(vx)
   })
 
+  it("aren't needed for what flies at her: her dipper bats it away", () => {
+    const run = facing("#..@.............#")
+    const { x, y } = run.hero
+    const at = { x: x + 260, y: y - 50, vx: -9, vy: 0 }
+    launch(run, { look: "blot", size: 30, damage: 9, gravity: 0, ...at })
+    play(run, {}, 14)
+    play(run, { attack: true }, 12)
+    expect(run.shots).toHaveLength(0)
+    expect(outOf(run)).toHaveLength(0)
+    expect(beesOf(run).every(({ task }) => task === "home")).toBe(true)
+    expect(run.hero.health).toBe(run.stats.health)
+  })
+
   it("leave one after the other for as long as she holds the key", () => {
     const run = facing("#..@.......c.....#")
     foesOf(run)[0].health = 1e6
