@@ -19,6 +19,7 @@ import { stepFoes } from "./stepFoes"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
+import { stepThrown } from "./thrown"
 
 type RunOptions = Readonly<{
   random: number
@@ -76,6 +77,7 @@ export const stepRun = (run: Run, input: Input) => {
     run.freeze -= 1
     readInput(hero, held)
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    if (hero.thrown) holdStill(hero.thrown)
     return
   }
   stepHero(hero, run.stats, held, grid, run.events)
@@ -84,6 +86,7 @@ export const stepRun = (run: Run, input: Input) => {
   if (!run.ending) step?.(run)
   castSpell(run)
   strike(run)
+  stepThrown(run)
   stepLeaves(run)
   stepFoes(run)
   stepShots(run)

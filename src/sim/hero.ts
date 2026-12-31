@@ -9,6 +9,7 @@ import type { GameEvent } from "./events"
 import type { Grid } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
+import { callBack, type Thrown } from "./thrown"
 
 /*
  * How the hero moves. Speeds are in pixels per step, and times in steps.
@@ -95,6 +96,8 @@ export type Hero = Body & {
   /** How many hits in a row it has had, and for how long they still count. */
   streak: number
   streakLeft: number
+  /** Its weapon, while that is on its way and not in its hand. */
+  thrown: Thrown | null
   /** What it has hit in this swing already, by number. */
   struck: number[]
   /** A plunge has just landed. */
@@ -124,6 +127,7 @@ export const createHero = (x: number, y: number, stats: Stats): Hero => ({
   charge: 0,
   streak: 0,
   streakLeft: 0,
+  thrown: null,
   struck: [],
   hasSlammed: false,
 })
@@ -281,6 +285,10 @@ const tryAttack = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   hero.struck = []
   if ((hero.held.down || stats.vault > 0) && !hero.isGrounded) {
     startMove(hero, "plunge")
+    return
+  }
+  if (hero.thrown) {
+    callBack(hero.thrown)
     return
   }
   hero.swings += 1

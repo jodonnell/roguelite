@@ -21,6 +21,8 @@ export type GameEvent = Readonly<
           | "room"
           /** A blow that is held back is as strong now as it gets. */
           | "charged"
+          /** What was thrown is in the hand again. */
+          | "catch"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }

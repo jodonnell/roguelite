@@ -50,6 +50,8 @@ export type Stats = {
    * attack in the air is a plunge, which springs off the ground as well.
    */
   vault: number
+  /** It is thrown as far as it reaches, and comes back. */
+  isThrown: boolean
   speed: number
   /** Fireflies sent out by one spell, and the steps until the next. */
   fireflies: number
@@ -91,6 +93,7 @@ export const PLAIN_WEAPON = {
   streakMost: 0,
   streakSteps: 0,
   vault: 0,
+  isThrown: false,
 } satisfies Partial<Stats>
 
 /**

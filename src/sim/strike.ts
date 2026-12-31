@@ -1,14 +1,12 @@
-import { type Box, boxOf, type Direction, overlaps } from "./body"
+import { type Box, boxOf, type Direction } from "./body"
 import type { Foe } from "./foes/foe"
 import { hasSpikes } from "./grid"
 import { bounce, type Hero, isCharged, isPlunging, swingPhase } from "./hero"
-import { hurtFoe } from "./hurt"
-import { spillCake, spillGold } from "./loot"
-import { boxOfProp, type Prop, PROPS } from "./props"
-import { draw } from "./random"
+import { hitIn } from "./hits"
 import type { Run } from "./state"
 import type { Stats } from "./stats"
 import { cutShots } from "./stepShots"
+import { throwWeapon } from "./thrown"
 
 /** A swing also gets what is close behind the hand. */
 const SWING_BEHIND = 20
@@ -17,7 +15,6 @@ const SWING_UNDER = 30
 /** A plunge hits what is this near to the feet. */
 const PLUNGE_UNDER = 36
 const PLUNGE_ASIDE = 18
-const PROP_FREEZE = 3
 /** What a landing takes, as a part of what the plunge does. */
 const SLAM_PART = 0.6
 const SLAM_HEIGHT = 70
@@ -26,7 +23,7 @@ const AIR_LIFT = 3
 
 /** Where the weapon hits now, if it does. */
 const swingBox = (hero: Hero, stats: Stats): Box | null => {
-  if (swingPhase(hero, stats) !== "active") return null
+  if (stats.isThrown || swingPhase(hero, stats) !== "active") return null
   const front = hero.x + hero.facing * stats.reach
   const behind = isCharged(hero, stats) ? stats.reach : SWING_BEHIND
   const back = hero.x - hero.facing * behind
@@ -36,52 +33,6 @@ const swingBox = (hero: Hero, stats: Stats): Box | null => {
     top: hero.y - hero.height - stats.over,
     bottom: hero.y + (hero.isGrounded ? 0 : SWING_UNDER),
   }
-}
-
-const hitProp = (run: Run, prop: Prop) => {
-  const room = run.rooms[run.at]
-  const { gold, cakeOdds, height } = PROPS[prop.kind]
-  const { x, kind } = prop
-  const y = prop.y - height / 2
-  prop.hits -= 1
-  const isBroken = prop.hits <= 0
-  run.freeze = Math.max(run.freeze, PROP_FREEZE)
-  run.events.push({ type: "propHit", x, y, prop: kind, isBroken })
-  if (!isBroken) return
-  room.props = room.props.filter((other) => other !== prop)
-  spillGold(run, gold, x, y)
-  if (draw(run, cakeOdds) === 0) spillCake(run, x, y)
-}
-
-/**
- * Hits what is in a box, each thing only once. Tells whether there was any. Foes
- * are thrown the way that the hero looks, if nothing else is said.
- */
-const hitIn = (
-  run: Run,
-  box: Box,
-  damageTo: (foe: Foe) => number,
-  wayTo: (foe: Foe) => Direction = () => run.hero.facing,
-): boolean => {
-  const { hero, stats } = run
-  const { foes, props } = run.rooms[run.at]
-  const isMet = (id: number, other: Box) =>
-    !hero.struck.includes(id) && overlaps(box, other)
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
-  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
-  for (const foe of foesMet) {
-    hero.struck.push(foe.id)
-    hurtFoe(run, foe, damageTo(foe), wayTo(foe))
-  }
-  for (const prop of propsMet) {
-    hero.struck.push(prop.id)
-    hitProp(run, prop)
-  }
-  if (foesMet.length > 0) {
-    hero.streak = Math.min(stats.streakMost, hero.streak + 1)
-    hero.streakLeft = stats.streakSteps
-  }
-  return foesMet.length + propsMet.length > 0
 }
 
 /** How much harder a hit is for those that went before it. */
@@ -122,7 +73,9 @@ const slam = (run: Run) => {
     top: y - SLAM_HEIGHT,
     bottom: y,
   }
-  hitIn(run, around, () => damage * part * SLAM_PART, awayFrom(run.hero))
+  hitIn(run, around, () => damage * part * SLAM_PART, {
+    wayTo: awayFrom(run.hero),
+  })
 }
 
 /** What a swing takes from a foe, by where it meets it. */
@@ -144,12 +97,14 @@ export const strike = (run: Run) => {
   const { hero, stats } = run
   if (isPlunging(hero)) plunge(run)
   if (hero.hasSlammed && stats.slamReach > 0) slam(run)
+  const isFirstCut = hero.move === "swing" && hero.moveSteps === stats.windup
+  if (stats.isThrown && isFirstCut) throwWeapon(run)
   const box = swingBox(hero, stats)
   if (box) cutShots(run, box)
   if (!box) return
   const damageTo = (foe: Foe) => swingDamage(run, foe)
   const wayTo = isCharged(hero, stats) ? awayFrom(hero) : undefined
-  if (!hitIn(run, box, damageTo, wayTo)) return
+  if (!hitIn(run, box, damageTo, { wayTo })) return
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)
 }
