@@ -28,7 +28,7 @@ import type { Knack } from "./knack"
 
 type Place = Readonly<{ x: number; y: number }>
 
-type Flower = {
+export type Flower = {
   /** Its number. Those planted later have higher ones. */
   id: number
   /** Where its root is, and which way it grows: 0, -1 is up from a floor. */
@@ -93,8 +93,8 @@ export type FoxgloveKnack = {
   swarmRest: number
 }
 
-const MOST_FLOWERS = 3
-const THROW_REST = 10
+export const MOST_FLOWERS = 3
+export const THROW_REST = 10
 
 /** Where a seed leaves her hand. */
 const HAND = { x: 26, y: 78 }
@@ -105,10 +105,10 @@ const THROW_UP = { ahead: 7, up: 27 }
 const THROW_DOWN = 18
 const MOST_FALL = 26
 /** Whoever holds the key for so long changes places. */
-const SWAP_STEPS = 11
+export const SWAP_STEPS = 11
 /** It is seen from here on which flower that will be. */
 const AIM_STEPS = 4
-const SWAP_REST = 26
+export const SWAP_REST = 26
 /** After it nothing hurts her for a moment, and she hangs in the air. */
 const SWAP_SAFE_STEPS = 16
 const SWAP_LIFT = 7
@@ -122,7 +122,7 @@ const CROWDED = 46
 /** As far as an open flower gets, from its root up and to each side. */
 const CATCH_UP = 96
 const CATCH_ASIDE = 42
-const HOLD_STEPS = 80
+export const HOLD_STEPS = 80
 /** Whoever weighs so much can't be held. */
 const STEADY_WEIGHT = 5
 
@@ -130,7 +130,7 @@ const STEADY_WEIGHT = 5
 const MOUTH = 62
 
 /** Where her lantern is as she swings it. */
-const LANTERN = { x: 60, y: 66 }
+export const LANTERN = { x: 60, y: 66 }
 const SWARM_SPEED = 21
 const SWARM_SIZE = 56
 /** So far they fly before her if there is no flower. */
@@ -179,7 +179,7 @@ const isHeldBy = (grid: Grid, { x, y, upX, upY }: Flower) => {
   return cell === "solid" || isThin(cell)
 }
 
-const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
+export const mouthOf = ({ x, y, upX, upY }: Flower): Place => ({
   x: x + upX * MOUTH,
   y: y + upY * MOUTH,
 })

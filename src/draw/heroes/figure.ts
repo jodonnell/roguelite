@@ -97,6 +97,8 @@ export type HeroGlass = Readonly<{
   /** Held at 0, 0 and pointing right, and how far away its tip is. */
   weapon: Glass
   weaponLength: number
+  /** What lies on the weapon, whenever this is so. */
+  cover?: Readonly<{ glass: Glass; isShown: (run: Run) => boolean }>
   /** The same for the far hand. It cuts every second time, if it is there. */
   farWeapon?: Glass
   /** The panes that the weapon leaves behind, and those of the hero itself. */
@@ -152,6 +154,8 @@ const joinParts = (glass: HeroGlass) => {
   const helm = partOf(glass.helm)
   const hat = partOf(glass.hat)
   const weapon = partOf(glass.weapon)
+  const cover = partOf(glass.cover?.glass)
+  weapon.view.addChild(cover.view)
   const farWeapon = partOf(glass.farWeapon)
   const eyes = {
     calm: partOf(glass.eyes?.calm),
@@ -283,6 +287,7 @@ const joinParts = (glass: HeroGlass) => {
     anatomy,
     weapon: weapon.view,
     farWeapon: glass.farWeapon ? farWeapon.view : weapon.view,
+    cover: cover.view,
     layer,
     face,
     look,
@@ -343,7 +348,7 @@ const joinParts = (glass: HeroGlass) => {
 /** All that has to be painted before a hero is seen. */
 export const picturesOf = (glass: HeroGlass): Glass[] => {
   const { cape, body, collar, helm, hat, eyes, gleam } = glass
-  const { weapon, farWeapon } = glass
+  const { weapon, farWeapon, cover } = glass
   const { nearLeg, farLeg, nearArm, farArm } = glass
   const limbs = [nearLeg, farLeg, nearArm, farArm]
   return [
@@ -354,6 +359,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
     gleam,
     weapon,
     farWeapon,
+    cover?.glass,
     cape,
     ...limbs,
     ...Object.values(eyes ?? {}),
@@ -363,6 +369,7 @@ export const picturesOf = (glass: HeroGlass): Glass[] => {
 /** A picture that stands still, as on the heirs' cards. */
 export const drawFigure = (glass: HeroGlass): Container => {
   const parts = joinParts(glass)
+  parts.cover.visible = false
   parts.pose(
     restOf(glass),
     { bends: parts.anatomy.hanging, lift: 0, turn: 0 },
@@ -725,6 +732,7 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       const { x, y } = placeOf(hero, alpha)
       const frame = mixPose(was, now, alpha)
       parts.pose(frame, drag.at(alpha), hero.facing, isStopped(run))
+      parts.cover.visible = glass.cover?.isShown(run) ?? false
       parts.view.position.set(x, y + frame.y * scale)
       showAbove(run)
       if (hero.move === "plunge") parts.layer("before")
