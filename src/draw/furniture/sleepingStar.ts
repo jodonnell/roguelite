@@ -1,7 +1,7 @@
 import { Container } from "pixi.js"
 import { STAR, STAR_STEPS, STAR_TIRES } from "@/src/sim/furniture/sleepingStar"
 import { fan } from "../glass/cuts"
-import { lampEye } from "../glass/gaze"
+import { EYE_LIGHT, lampEye } from "../glass/gaze"
 import { createHalo } from "../glass/halo"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
@@ -50,8 +50,8 @@ const eye = lampEye(
     x: 0,
     y: 0,
     size: 8,
-    color: "#fff3b0",
-    high: "#ffffff",
+    color: EYE_LIGHT,
+    high: "#fff8c0",
     inward: 1,
     dark: "#4a2a6c",
   },

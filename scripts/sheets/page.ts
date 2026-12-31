@@ -3,6 +3,7 @@ import { layFoes, layFolk, layHeroes } from "./figures"
 import { layGlass } from "./glass"
 import { layPages } from "./pages"
 import { createPaper, laySheets, type Sent } from "./paper"
+import { layScenes } from "./scenes"
 import { layRooms, papersFor } from "./rooms"
 
 /*
@@ -19,6 +20,7 @@ const layers = {
   folk: layFolk,
   things: layGlass,
   pages: layPages,
+  scenes: layScenes,
 }
 
 /** Draws its part of a kind of sheet: `number` of the `count` pages that share it. */

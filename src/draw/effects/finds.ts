@@ -14,16 +14,12 @@ const WIDE_RING = 500
 
 /** Finds that do something, and those that are found. */
 export const finds = {
-  find(event, { burst, ring, glow, glint, pops }) {
-    const { colors, isBlow } = findLooks[event.find]
-    const { reach } = event
+  find(event, { burst, ring, glow, pops, numbers }) {
+    const { colors } = findLooks[event.find]
+    const { reach, value = 0 } = event
     // It is only heard.
     if (reach === 0) return
-    if (isBlow) {
-      burst(event, { count: 3, colors, vy: -5, speed: 6, size: 18 })
-      glint(event, 1.2, colors[0])
-      return
-    }
+    if (value > 0) numbers.heal(value, { x: event.x, y: event.y - 110 })
     ring(event, reach, colors)
     if (reach > WIDE_RING) {
       for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
@@ -41,15 +37,6 @@ export const finds = {
   bundle(event, { burst, glow }) {
     glow(event, 150, PRESENT[0])
     burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
-  },
-  /** Two bites, and nothing is left but crumbs. */
-  eaten(event, { burst, ring, glow }) {
-    const { x, y } = event
-    const { colors } = findLooks[event.find]
-    const over = { x, y: y - 130 }
-    glow(over, 200, colors[0])
-    ring(over, 120, colors)
-    burst(over, { count: 18, colors, speed: 7, size: 20, gravity: 0.4 })
   },
   gained(event, { burst, ring, glow, after }) {
     const { x, y } = event

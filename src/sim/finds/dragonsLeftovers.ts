@@ -1,28 +1,18 @@
 import { overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import { blowStats } from "@/src/sim/hero"
-import { spillCake } from "@/src/sim/loot"
 import type { Run } from "@/src/sim/state"
 import { boxesOf } from "@/src/sim/stepFoes"
+import { ignite } from "./burn"
 import type { Find } from "./find"
-import {
-  heroMiddle,
-  hit,
-  mightOf,
-  putThing,
-  setTally,
-  tallyOf,
-  tell,
-} from "./harm"
+import { heroMiddle, mightOf, nip, putThing, tell } from "./harm"
 import { isLarge } from "./tableForOne"
 
-const BREATHS = 5
-const MOST_BREATHS = 10
-/** So many jars have one cake more in them. */
-const JARS = 3
-const REACH = 430
+const REACH = 340
+/** A giant has more breath. */
+const LARGE_REACH = 480
 const HIGH = 150
-const FLAME = 1.1
+const FLAME = 0.35
 const FLAME_STEPS = 18
 
 const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
@@ -31,37 +21,24 @@ const windupOf = ({ hero, stats }: Run) => blowStats(hero, stats).windup
 const openAhead = (run: Run): number => {
   const { hero, rooms, at } = run
   const { y } = heroMiddle(run)
-  for (let far = 0; far < REACH; far += CELL / 4) {
+  const most = isLarge(run) ? LARGE_REACH : REACH
+  for (let far = 0; far < most; far += CELL / 4) {
     if (isStoneAt(rooms[at].grid, hero.x + hero.facing * far, y)) return far
   }
-  return REACH
+  return most
 }
 
 export const dragonsLeftovers: Find = {
   name: "The Dragon's Leftovers",
   line: "Wrapped in a napkin that says “not for the cat”.",
-  does: `Eat a honey cake, and your next ${BREATHS} swings breathe fire far ahead. Every third jar has a cake in it now.`,
-  about: "cakes",
+  does: "Your swings breathe fire.",
+  more: "It sets enemies alight.",
+  theme: "fire",
   on: {
-    cake(run) {
-      const breaths = tallyOf(run, "dragonsLeftovers") + BREATHS
-      setTally(run, "dragonsLeftovers", Math.min(MOST_BREATHS, breaths))
-    },
-    propHit(run, { prop, isBroken, x, y }) {
-      if (prop !== "jar" || !isBroken) return
-      const jars = ((run.finds.saved.dragonsLeftovers ?? 0) + 1) % JARS
-      run.finds.saved.dragonsLeftovers = jars
-      if (jars === 0) spillCake(run, x, y)
-    },
     swing(run) {
-      const breaths = tallyOf(run, "dragonsLeftovers")
-      const isFree = isLarge(run)
-      if ((breaths === 0 && !isFree) || run.rooms[run.at].foes.length === 0)
-        return
       // One breath at a time, however quick the swings are.
       const { things } = run.finds
       if (things.some(({ find }) => find === "dragonsLeftovers")) return
-      if (!isFree) setTally(run, "dragonsLeftovers", breaths - 1)
       // Its fire is seen well enough: this is only to be heard.
       tell(run, "dragonsLeftovers", heroMiddle(run), 0)
       putThing(run, {
@@ -93,9 +70,10 @@ export const dragonsLeftovers: Find = {
     }
     for (const foe of run.rooms[run.at].foes) {
       if (boxesOf(foe).some((other) => overlaps(box, other))) {
-        hit(run, foe, mightOf(run) * FLAME, x)
+        // It throws nobody out of the way of the swing.
+        nip(run, foe, mightOf(run) * FLAME, x)
+        ignite(run, foe)
       }
     }
   },
-  count: (run) => tallyOf(run, "dragonsLeftovers"),
 }

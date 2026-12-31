@@ -7,7 +7,7 @@ const WONDER_STEPS = 130
 
 export const knocksFirst: Quirk = {
   name: "Always Knocks",
-  blurb: "Knocks at every door. Foes stop and wonder who it is.",
+  blurb: "Enemies in a new room stand still first. They wonder who knocked.",
   change(stats) {
     stats.damage *= 0.95
   },

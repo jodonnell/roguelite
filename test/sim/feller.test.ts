@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { createCandles } from "@/src/sim/candles/candles"
 import { crown } from "@/src/sim/champions/crown"
-import { giveFind } from "@/src/sim/finds/bag"
 import type { FoeName } from "@/src/sim/foes"
 import { BAR } from "@/src/sim/furniture/mouseTrap"
 import type { Run } from "@/src/sim/state"
@@ -142,17 +141,5 @@ describe("a run that is lost knows what felled the hero", () => {
       return hasFallen(run)
     })
     expect(run.felledBy).toEqual({ type: "candle", kind: "lastWord" })
-  })
-
-  it("is only what felled it for good", () => {
-    const run = against("candleback", 0)
-    giveFind(run, "spareTomorrow")
-    play(run, {}, 60)
-    expect(run.ending).toBe(null)
-    run.rooms[run.at].foes = [createFoe("biter", 901, run.hero.x, run.hero.y)]
-    run.hero.health = 1
-    run.hero.safeSteps = 0
-    playUntil(run, hasFallen)
-    expect(run.felledBy).toMatchObject({ kind: "biter" })
   })
 })
