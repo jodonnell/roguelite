@@ -32,6 +32,8 @@ export type Odd = {
   /** The great-aunt has helped it up, and won't do it again. */
   hasHelped?: boolean
   hats?: Hats
+  /** How far a spring is wound up, from 0 to 1. */
+  wound?: number
 }
 
 export const createOdd = (): Odd => ({

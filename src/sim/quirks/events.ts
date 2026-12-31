@@ -30,4 +30,6 @@ export type QuirkEvent = Readonly<
   | { type: "hatsOff"; lost: readonly FoeName[] }
   /** One, two or three of a waltz, from 0 on. */
   | { type: "beat"; beat: number }
+  /** A spring has run down. */
+  | { type: "ranDown" }
 >
