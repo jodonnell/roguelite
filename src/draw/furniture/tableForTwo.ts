@@ -212,8 +212,9 @@ export const tableForTwo = secretLook({
     // The chair that is free, which beckons
     const free = createHalo(cushion, 30)
     free.blendMode = "add"
-    free.x = way * CHAIR.aside
-    free.scale.x = way
+    const beckons = new Container({ children: [free] })
+    beckons.x = way * CHAIR.aside
+    beckons.scale.x = way
     const light = createPart(flame).view
     light.y = -H - 46
     const lightHalo = createHalo(flame, 40)
@@ -235,7 +236,7 @@ export const tableForTwo = secretLook({
       children: [
         seatAt(way),
         seatAt(-way),
-        free,
+        beckons,
         guest,
         createPart(table).view,
         glow,
