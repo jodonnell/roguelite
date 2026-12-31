@@ -8,7 +8,7 @@ import { characters } from "./characters"
 import type { Character } from "./characters/character"
 import { ledge } from "./characters/holding"
 import { shards } from "./cuts"
-import { cutDeck } from "./decks"
+import { cutDeck, cutDeckEdge } from "./decks"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
@@ -539,10 +539,23 @@ export const cutRoom = ({
     stoneCut: character.stoneCut,
   })
   character.front?.(lifting(ground.cut), seed)
+  for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
 
   const front = layerArea("front", cells)
-  cutFront(sheets.front.cut, mood, seed, front, -front.x)
+  cutFront(
+    sheets.front.cut,
+    mood,
+    seed,
+    front,
+    -front.x,
+    ways.map((way) => {
+      const { left, right, top, bottom } = way.box
+      const from = toLayer("front", cells, left, top)
+      const to = toLayer("front", cells, right, bottom)
+      return { left: from.x, right: to.x, top: from.y, bottom: to.y }
+    }),
+  )
 
   // From one side, so that the beams cross the wall beside the window.
   const side = scatter(seed, 3) < 0.5 ? -1 : 1

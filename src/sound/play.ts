@@ -384,6 +384,13 @@ const SOUNDS: {
     }
     noise(synth, { from: 900, to: 300, length: 0.25, loud: 0.2 })
   },
+  noWayDown(synth) {
+    // Knuckles on a thick floor
+    for (const after of [0, 0.07]) {
+      const from = vary(150, 0.06)
+      tone(synth, { from, to: from * 0.7, length: 0.06, loud: 0.2, after })
+    }
+  },
   thud(synth) {
     thump(synth, 38, 0.8, 0.5)
     const rumble = { filter: "lowpass", length: 0.5, loud: 0.5 } as const

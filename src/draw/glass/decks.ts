@@ -2,6 +2,7 @@ import type { Mood } from "@/src/draw/moods/mood"
 import { CELL } from "@/src/sim/grid"
 import type { Cells } from "./cells"
 import { bricks, fan, strips } from "./cuts"
+import { cutSlimEdge } from "./edges"
 import { type Footing, HOLD_INSET } from "./footing"
 import { ledges } from "./ledges"
 import { scatter } from "./noise"
@@ -9,15 +10,15 @@ import { post, rib } from "./ribs"
 import { receding } from "./recede"
 import { box, ellipse, limb } from "./shapes"
 import type { Cutter } from "./sheet"
-import { LIP, LIP_TOP, OVERHANG } from "./stone"
+import { OVERHANG } from "./stone"
 
 /*
- * Platforms are things: shelves, tables, balconies, beams on ropes. The gold on
- * top is what holds, with a front board right under it. All else is darker, and lies
- * behind the hero.
+ * Platforms are things: shelves, tables, balconies, beams on ropes. The slim
+ * edge on top is what holds, with a front board right under it. All else is darker,
+ * and lies behind the hero.
  */
 
-/** What holds a platform is lit so much, and what is under its gold. */
+/** What holds a platform is lit so much, and what is under its edge. */
 const PROP = { light: 0.38, unlit: 0.68 }
 const DECK = { light: 0.92, unlit: 0.94, lead: 7 }
 
@@ -439,9 +440,10 @@ export const cutDeck = (options: DeckOptions) => {
       isHeld: [cells.isSolid(from - 1, row), cells.isSolid(to, row)],
     })
   }
+}
+
+/** The edge that one stands on, over all that a room is trimmed with. */
+export const cutDeckEdge = (cut: Cutter, { from, to, row, hold }: Footing) => {
   const over = hold === "span" ? 0 : OVERHANG
-  cut(box(left - over, y + LIP_TOP, right - left + over * 2, 14), {
-    ...LIP,
-    cut: strips(0, 60),
-  })
+  cutSlimEdge(cut, from * CELL - over, to * CELL + over, row * CELL)
 }

@@ -42,12 +42,6 @@ const LEAD = "#120e24"
 /** The found spell is under the gold. */
 const SIGN_Y = TOP + 156
 const MAP_SCALE = 0.72
-const COACH_BOX = {
-  left: STAGE_WIDTH / 2 - 300,
-  right: STAGE_WIDTH / 2 + 300,
-  top: 0,
-  bottom: 76,
-}
 const LORD_BOX = {
   left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
   right: (STAGE_WIDTH + BOSS.width * BOSS.most) / 2,
@@ -255,11 +249,11 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       found.draw(run, seconds, seen)
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
-      clearCoach(run, COACH_BOX, seconds, seen)
+      clearCoach(run, coach.box(), seconds, seen)
       // The name of a champion is there.
       coaching.visible = !run.rooms[run.at].foes.some(({ reign }) => reign)
       clearLord(run, LORD_BOX, seconds, seen)
-      coach.draw(game, hands.device(), seconds)
+      coach.draw(game, hands.device(), seconds, seen)
 
       const here = lordsOf(run)
       const way = here.length > 0 ? 2.5 : -2.5
