@@ -16,6 +16,8 @@ import { outfitOf, renownOf } from "@/src/sim/gear/wardrobe"
 import type { Worn } from "@/src/sim/gear"
 import { startRun, stepRun } from "@/src/sim/run"
 import type { ShotLook } from "@/src/sim/shots"
+import { isWon } from "@/src/sim/room"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { type Levels, type UpgradeName, upgrades } from "@/src/sim/upgrades"
@@ -28,7 +30,24 @@ type Visit = {
   steps: number
   lost: number
   isCleared: boolean
+  /** Which of the rooms with foes it was: 1 is the first. The boss has none. */
+  fight: number
+  /** How many foes held it, with those that came later. */
+  foes: number
+  /** For how many steps it was fought in. */
+  fought: number
 }
+/** So long after a blow or an attack it still counts as a fight. */
+const FIGHT_LASTS = 90
+
+/** Whether blows fall, or somebody who is seen is about to deal one. */
+const isStruggle = (run: Run) =>
+  run.events.some(({ type }) => type === "foeHit" || type === "heroHurt") ||
+  run.rooms[run.at].foes.some(
+    (foe) =>
+      (foe.mood === "windup" || foe.mood === "strike") && isInSight(foe, run),
+  )
+
 type Hurt = { by: string; room: RoomName; damage: number }
 
 /** What came of one run. */
@@ -38,15 +57,22 @@ type Result = Readonly<{
   ending: "won" | "fallen" | "lost"
   steps: number
   gold: number
+  /** For how long it fought before the boss, and in how many halls. */
+  foughtSteps: number
+  fights: number
   roomsSeen: number
   /** Halls, treasure and all that it has cleared. */
   roomsCleared: number
+  /** The room of the boss that this castle has. */
+  boss: RoomName
   isAtBoss: boolean
   bossSteps: number
   bossLeft: number
   /** What it had when it came to the boss. */
   healthAtBoss: number
   killer: string
+  /** The most health that it can have. */
+  health: number
   visits: readonly Visit[]
   hurts: readonly Hurt[]
   met: Readonly<Record<string, number>>
@@ -154,12 +180,26 @@ export const playRun = (setting: Setting) => {
   const met: Record<string, number> = {}
   let health = run.hero.health
   let bossSteps = 0
+  let foughtSteps = 0
+  let sinceBlow = Infinity
+  const fights = new Set<number>()
   let healthAtBoss = 0
+  let fightsFound = 0
   while (!run.ending && run.step < LONGEST) {
     const { at } = run
     let visit = visits.get(at)
     if (!visit) {
-      visit = { room: templateAt(), steps: 0, lost: 0, isCleared: false }
+      const isFight = at !== run.castle.boss && run.rooms[at].lostFoes > 0
+      if (isFight) fightsFound += 1
+      visit = {
+        room: templateAt(),
+        steps: 0,
+        lost: 0,
+        isCleared: false,
+        fight: isFight ? fightsFound : 0,
+        foes: run.rooms[at].lostFoes,
+        fought: 0,
+      }
       visits.set(at, visit)
       for (const { kind } of run.rooms[at].foes)
         met[kind] = (met[kind] ?? 0) + 1
@@ -171,7 +211,13 @@ export const playRun = (setting: Setting) => {
     stepRun(run, bot.input())
     if (!isPlain) dressUp(run)
     visit.steps += 1
-    visit.isCleared = run.rooms[at].foes.length === 0
+    visit.isCleared = isWon(run.rooms[at])
+    sinceBlow = isStruggle(run) ? 0 : sinceBlow + 1
+    if (at !== run.castle.boss && sinceBlow < FIGHT_LASTS) {
+      foughtSteps += 1
+      visit.fought += 1
+      fights.add(at)
+    }
     for (const event of run.events) {
       if (event.type !== "heroHurt") continue
       const damage = Math.min(event.damage, health)
@@ -192,13 +238,17 @@ export const playRun = (setting: Setting) => {
     ending: run.ending ?? "lost",
     steps: run.step,
     gold: run.gold,
+    foughtSteps,
+    fights: fights.size,
     roomsSeen: visits.size,
     roomsCleared: halls.length,
+    boss: run.castle.rooms[run.castle.boss].template,
     isAtBoss,
     bossSteps,
     bossLeft: isAtBoss ? healthOfBosses(run) / bossHealth : 0,
     healthAtBoss,
     killer: run.ending === "fallen" ? (hurts.at(-1)?.by ?? "") : "",
+    health: run.stats.health,
     visits: [...visits.values()],
     hurts,
     met,

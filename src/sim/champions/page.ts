@@ -3,8 +3,8 @@ import type { Foe } from "@/src/sim/foes/foe"
 import { createFoe } from "@/src/sim/stepFoes"
 
 /*
- * Not in `leaflet.ts`: that file and the list of champions need each other, so the
- * list lacks the leaflet if something else reads that file first.
+ * On its own, as whoever loads a champion before the table of all of them, which needs
+ * it in turn, leaves it out of the table.
  */
 
 const APART = 8

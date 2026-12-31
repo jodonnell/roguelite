@@ -54,6 +54,8 @@ export type GameEvent = Readonly<
           /** More foes are about to come, and each of them has come. */
           | "waveComes"
           | "arrived"
+          /** The spikes of a room that is won fold away. */
+          | "spikesFold"
           /** The helm rings back at whoever hit it. */
           | "helm"
           /** The hero has stood still long enough for a harder blow. */

@@ -15,7 +15,9 @@ import {
 import { showsWayOn } from "./waysOn"
 
 /** The halls take up about this many screens, however large each is. */
-const HALL_SCREENS = 8
+const HALL_SCREENS = 10
+/** Each hall is a fight, and there are at least so many, however large they are. */
+const LEAST_HALLS = 5
 /** A larger hall counts as no more than this, or there would be few others. */
 const MOST_COUNTED = 4
 const TREASURES = 2
@@ -340,7 +342,9 @@ const layOut = (
     const gaps = gapsOf(places, placed().slice(-GROWS_FROM)).filter((gap) =>
       isGoodGap(places, gap),
     )
-    if (!addRoom(keeper, places, fitsIn(of("hall"), places, gaps, left))) {
+    // The start is one of the places. Each hall to come needs a screen at least.
+    const most = left - Math.max(0, LEAST_HALLS - places.length)
+    if (!addRoom(keeper, places, fitsIn(of("hall"), places, gaps, most))) {
       return null
     }
     left -= countOf(places[places.length - 1].template)

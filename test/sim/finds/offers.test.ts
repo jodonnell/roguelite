@@ -5,7 +5,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
-import { newRun, play, playUntil, runIn } from "../play"
+import { atBoss, play, playUntil, runIn } from "../play"
 
 /** Lets the page settle, and presses a key once. */
 const press = (run: Run, key: keyof Input) => {
@@ -199,8 +199,7 @@ describe("a boss", () => {
   })
 
   it("leaves a bundle too, if the run goes on after it", () => {
-    const run = newRun()
-    run.at = run.castle.boss
+    const run = atBoss("bellChamber")
     const [boss] = run.rooms[run.at].foes
     run.hero.x = boss.x
     // It has come down, and has its guard down too.
