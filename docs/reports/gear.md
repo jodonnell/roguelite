@@ -102,8 +102,8 @@ With nothing on it is 13% and 43%, and with whatever is found 47% and 27%. This 
 ## For other branches
 
 - **`claude/deeper`:** `gear.renown` and the screens from the start decide how fine a find is (`draws.ts`). Depth should be added there.
-- **Secrets and trap rooms:** `lay` in `src/sim/gear/ground.ts` puts a piece somewhere, and `BETTER` says how much finer. They aren't in `main` yet, so
-  nothing lies there now.
+- **Secrets and trap rooms:** `lay` in `src/sim/gear/ground.ts` puts a piece somewhere, and `BETTER` says how much finer. The trap rooms came into `main` last,
+  and I gave them nothing of their own: a piece lies there only as in any other room.
 - **Knacks:** the Lamplighter's lamp is lit whenever a knack takes the press of the spell key (`hasBegun` in `powers/lamplighter.ts`), so a new hero's
   works too. The five knacks came into `main` while I worked: before them, that set lent a firefly to who had no spell.
 
