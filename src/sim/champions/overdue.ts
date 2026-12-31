@@ -1,5 +1,5 @@
 import { type Foe, turnToHero } from "@/src/sim/foes/foe"
-import { CELL, cellAt } from "@/src/sim/grid"
+import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { type Champion, TRICK } from "./champion"
 
@@ -19,12 +19,7 @@ const hasRoom = (foe: Foe, run: Run, x: number, y: number) => {
     return false
   return [-0.5, 0, 0.5].every((across) =>
     [0.02, 0.5, 1].every(
-      (up) =>
-        cellAt(
-          grid,
-          cell(x + across * foe.width),
-          cell(y - up * foe.height),
-        ) !== "solid",
+      (up) => !isStoneAt(grid, x + across * foe.width, y - up * foe.height),
     ),
   )
 }

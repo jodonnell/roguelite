@@ -1,5 +1,6 @@
 import { type Foe, turnToHero, wayToHero } from "@/src/sim/foes/foe"
 import { launch } from "@/src/sim/shots"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { Champion } from "./champion"
 
@@ -11,14 +12,18 @@ const GUST_STEPS = 52
 
 const blowGusts = (foe: Foe, run: Run) => {
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
+  const { grid } = run.rooms[run.at]
   for (const way of [1, -1]) {
+    const x = foe.x + (way * foe.width) / 2
+    const y = walkTo(grid, foe, x)
+    if (y === null) continue
     launch(run, {
       look: "gust",
       size: 52,
       damage: 13,
       gravity: 0,
-      x: foe.x + (way * foe.width) / 2,
-      y: foe.y,
+      x,
+      y,
       vx: way * GUST_SPEED,
       vy: 0,
       lasts: GUST_STEPS,

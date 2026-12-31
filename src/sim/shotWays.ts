@@ -1,6 +1,7 @@
 import type { Direction } from "./body"
-import { CELL, cellAt, isThin } from "./grid"
+import { CELL, cellAt, type Grid, isSlope, SLOPES } from "./grid"
 import { launch, type Shot } from "./shots"
+import { walkTo } from "./slopes"
 import type { Run } from "./state"
 
 /*
@@ -18,21 +19,30 @@ const LEAST_BOUNCE = 9.5
 const BACK_SPEED = 2.3
 const BACK_PART = 2.5
 
-const cellUnder = (run: Run, x: number, y: number) =>
-  cellAt(run.rooms[run.at].grid, Math.floor(x / CELL), Math.floor(y / CELL))
+const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
-/** Where the floor is that a shot has just gone into, or null if it is a wall. */
-const floorAt = (run: Run, { x, y, height, vy }: Shot): number | null => {
-  const middle = y - height / 2
-  const top = Math.floor(middle / CELL) * CELL
-  const isFloor = vy > 0 && cellUnder(run, x, top - 1) !== "solid"
-  return isFloor ? top : null
+/** How high the ground is that this place is in, or null if it isn't in any. */
+const groundAt = (grid: Grid, x: number, y: number): number | null => {
+  const column = Math.floor(x / CELL)
+  const row = Math.floor(y / CELL)
+  const lineIn = (at: number) => {
+    const cell = cellAt(grid, column, at)
+    if (!isSlope(cell)) return null
+    const [left, right] = SLOPES[cell]
+    return at * CELL + left + (right - left) * (x / CELL - column)
+  }
+  const line = lineIn(row)
+  if (line !== null) return y < line ? null : line
+  if (cellAt(grid, column, row) !== "solid") return null
+  if (cellAt(grid, column, row - 1) === "solid") return null
+  return lineIn(row - 1) ?? row * CELL
 }
 
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
-  const floor = floorAt(run, shot)
-  if (floor === null || shot.look !== "drop") return
+  if (shot.look !== "drop" || shot.vy <= 0) return
+  const floor = groundAt(gridOf(run), shot.x, shot.y - shot.height / 2)
+  if (floor === null) return
   launch(run, {
     look: "puddle",
     size: PUDDLE_SIZE,
@@ -49,10 +59,9 @@ export const meetWall = (run: Run, shot: Shot) => {
 /** Has a shot that can bounce do so as soon as it touches the floor. */
 const bounce = (run: Run, shot: Shot) => {
   if (!shot.bounces || shot.vy <= 0) return
-  const row = Math.floor(shot.y / CELL)
-  if (cellUnder(run, shot.x, shot.y) !== "solid") return
-  if (cellUnder(run, shot.x, row * CELL - 1) === "solid") return
-  shot.y = row * CELL
+  const floor = groundAt(gridOf(run), shot.x, shot.y)
+  if (floor === null) return
+  shot.y = floor
   shot.vy = -Math.max(LEAST_BOUNCE, shot.vy * BOUNCINESS)
   shot.bounces -= 1
   run.events.push({ type: "bounced", x: shot.x, y: shot.y })
@@ -62,8 +71,10 @@ const bounce = (run: Run, shot: Shot) => {
 export const goItsWay = (run: Run, shot: Shot): boolean => {
   bounce(run, shot)
   if (shot.look !== "gust") return true
-  const under = cellUnder(run, shot.x, shot.y + 1)
-  return under === "solid" || isThin(under)
+  // It keeps to the ground, up and down slopes, and ends where that does.
+  const floor = walkTo(gridOf(run), { x: shot.wasX, y: shot.y }, shot.x)
+  if (floor !== null) shot.y = floor
+  return floor !== null
 }
 
 /** Sends a shot back to where it came from, if that is possible. */
