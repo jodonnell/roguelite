@@ -1,24 +1,158 @@
-import type { Shape } from "../glass/paintPart"
-import { eyesOf, line, oval } from "./faces"
+import { dark, ember, type Glance, melt, wisp } from "../glass/melt"
+import type { Glass, Shape } from "../glass/paintPart"
+import { ellipse } from "../glass/shapes"
 import type { HeroGlass } from "./figure"
-import { armOf, legOf } from "./limbs"
 import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
 
-const SKIN = "#b8683a"
-const HAIR = "#6a3f8f"
-const HAT = ["#a63fd0", "#9434c4"]
-const DRESS = ["#d8386e", "#c92e66"]
-const GOLD = "#ffcf4a"
-const WOOD = "#96643a"
-const GLOW = ["#c8ff5a", "#b4f548"]
+/*
+ * She is a flower at dusk: violet all over, and the green of her fireflies. They
+ * light her lantern, her eyes, and whatever of her is near them.
+ */
+const PLUM = "#4a1f86"
+const VIOLET = "#8a35d8"
+const ORCHID = "#d05ae0"
+const BLUSH = "#ffc0f0"
+const SKIN = "#c87a4a"
+const FIRE = "#c8ff5a"
+const PALE_FIRE = "#f4ffc0"
+const LEAF = "#4fb04a"
+const WOOD = "#9a6a3e"
 
-/** The spots inside a foxglove. */
-const spot = (x: number, y: number, size: number): Shape => ({
-  points: oval(x, y, size),
-  colors: ["#ffd9ee"],
-  light: 1.2,
-  outer: 3,
-})
+/** The spots inside a foxglove, that show her fireflies the way in. */
+const spot = (x: number, y: number, a: number, b: number): Shape =>
+  melt(
+    ellipse(x, y, a, b, 10),
+    [
+      [x, y - b * 0.4, "#fff4ff", 1.35],
+      [x, y + b, "#ff9af0", 1.1],
+    ],
+    { outer: 2.6, milk: 0 },
+  )
+
+const face = (glance: Glance): Glass =>
+  [-11, 12].flatMap((x) =>
+    ember(
+      {
+        x,
+        y: 0,
+        a: 8.5,
+        b: 9,
+        inward: x < 0 ? 1 : -1,
+        color: FIRE,
+        heart: "#efffa8",
+      },
+      glance,
+    ),
+  )
+
+const arm = (light: number): Glass => [
+  melt(
+    [36, -7, 46, -10, 57, -6, 58, 4, 49, 10, 37, 8],
+    [
+      [44, -6, SKIN, light],
+      [52, 8, "#8a4636", light],
+    ],
+    { outer: 5 },
+  ),
+  // A sleeve that opens like a flower.
+  melt(
+    [
+      -9, -8, 10, -10, 28, -13, 46, -20, 46, -20, 42, -6, 48, 4, 48, 4, 38, 8,
+      40, 19, 40, 19, 22, 13, 6, 10, -9, 8,
+    ],
+    [
+      [-6, 0, PLUM, light],
+      [14, -4, VIOLET, light],
+      [30, 4, ORCHID, light * 1.05],
+      [46, 0, BLUSH, light * 1.25],
+    ],
+    {
+      seams: [
+        { points: [-12, -2, 14, -3, 44, -7], widths: [1, 2.4, 0.6] },
+        { points: [-4, 5, 16, 4, 39, 9], widths: [0.6, 2, 0.6] },
+      ],
+      way: [1, 0],
+      outer: 5,
+    },
+  ),
+]
+
+const leg = (light: number): Glass => [
+  melt(
+    [-10, -8, 10, -8, 9, 18, -10, 18],
+    [
+      [0, -4, PLUM, light],
+      [0, 14, VIOLET, light],
+    ],
+  ),
+  // Its toe is curled.
+  melt(
+    [-12, 14, 0, 10, 11, 15, 24, 23, 33, 14, 33, 14, 36, 30, 27, 40, -11, 40],
+    [
+      [-4, 18, ORCHID, light],
+      [6, 30, VIOLET, light],
+      [30, 24, BLUSH, light * 1.1],
+      [-8, 38, PLUM, light],
+      [24, 38, PLUM, light],
+    ],
+    { seams: [{ points: [-14, 28, 6, 30, 26, 24], widths: [1, 2.4, 0.5] }] },
+  ),
+]
+
+/** One petal of her skirt, from the waist down to its tip. */
+const petal = (x: number, toX: number, toY: number, light: number): Shape => {
+  const lean = (toX - x) * 0.55
+  return melt(
+    [
+      x - 7,
+      -34,
+      x + 7,
+      -34,
+      x + lean + 13,
+      toY - 24,
+      toX + 5,
+      toY - 5,
+      toX,
+      toY,
+      toX,
+      toY,
+      toX - 7,
+      toY - 6,
+      x + lean - 13,
+      toY - 24,
+    ],
+    [
+      [x, -30, PLUM, light],
+      [x + lean - 8, toY - 24, VIOLET, light],
+      [x + lean + 8, toY - 20, ORCHID, light * 1.05],
+      [toX, toY - 3, BLUSH, light * 1.3],
+    ],
+    {
+      seams: [
+        {
+          points: [x, -36, x + lean * 0.9, toY - 22, toX, toY - 5],
+          widths: [1, 2.2, 0.4],
+        },
+      ],
+      outer: 4.5,
+      milk: 0.15,
+    },
+  )
+}
+
+/** One lock of hair, that starts at the left and ends in light. */
+const lock = (points: readonly number[], thick: number, from: string): Shape =>
+  wisp(
+    points,
+    thick,
+    [
+      [6, 0, PLUM, 0.95],
+      [40, 0, from, 1.05],
+      [74, 0, ORCHID, 1.15],
+      [104, 0, BLUSH, 1.35],
+    ],
+    { outer: 4, way: [1, 0], fades: [86, 0, 118, 0], milk: 0.15 },
+  )
 
 /** It hardly weighs a thing: it skips, floats, and rides on its staff. */
 const running = (stride: number): Change => {
@@ -206,107 +340,187 @@ export const foxglove: HeroGlass = {
   anatomy: {
     neck: { x: 6, y: -86, turn: 0 },
     hat: { x: 6, y: -50 },
-    eyes: { x: 20, y: -27 },
+    eyes: { x: 19, y: -23 },
     nearShoulder: { x: 20, y: -80 },
     farShoulder: { x: -20, y: -80 },
-    cape: { x: -16, y: -108 },
+    cape: { x: -12, y: -104 },
     hanging: [0.75, 0.35, 0.2, 0.45, 0.7].map((by) => Math.PI / 2 + by),
   },
   helm: [
-    // The hair that lies around the face.
-    {
-      points: [-34, -52, 8, -64, 42, -54, 40, -36, -8, -34, -18, 0, -34, -6],
-      colors: [HAIR],
-      cut: (x) => (x < -16 ? 0 : 1),
-    },
-    {
-      points: [-18, -46, 12, -52, 42, -46, 46, -24, 36, 0, 12, 9, -10, 0],
-      colors: [SKIN],
-      light: 1.05,
-    },
-    { points: oval(-4, -10, 6, 5), colors: ["#e0603c"], outer: 1.5 },
-    line([14, -7, 24, -4, 34, -10, 25, -1]),
+    // Her face is in the shade of the flower, but for her chin.
+    melt(
+      [-22, -46, 12, -52, 44, -46, 48, -24, 38, 0, 14, 10, -8, 3, -20, -16],
+      [
+        [10, -40, "#12082a", 0.4],
+        [-14, -22, "#1c0f3c", 0.45],
+        [34, -26, "#24123f", 0.5],
+        [0, 2, "#7a3a5a", 0.7],
+        [28, 2, SKIN, 1.15],
+      ],
+      { milk: 0, streaks: 0.4 },
+    ),
+    wisp([14, -5, 22, -1, 30, -2, 35, -8], 1.5, [[24, -2, "#2a0f38", 0.4]], {
+      outer: 0.8,
+    }),
+    // One lock has got out from under the hat.
+    wisp(
+      [-20, -50, -36, -30, -30, -8, -14, 4, -18, 18, -30, 18],
+      9,
+      [
+        [-26, -44, PLUM],
+        [-32, -14, VIOLET, 1.05],
+        [-18, 6, ORCHID, 1.15],
+        [-28, 18, BLUSH, 1.3],
+      ],
+      { outer: 4.5, way: [0, 1] },
+    ),
   ],
   // A foxglove, with its stalk hanging over behind.
   hat: [
-    {
-      points: [
-        -72, 8, -46, -8, -34, -38, -20, -72, -14, -96, -26, -112, -48, -112,
-        -66, -98, -62, -118, -36, -136, -4, -134, 14, -112, 20, -78, 32, -40,
-        46, -10, 72, 8, 46, 7, 26, 15, 2, 7, -22, 15, -46, 7,
+    dark([-44, 4, -20, -6, 4, -8, 30, -5, 46, 3, 26, 16, 2, 19, -24, 15], {
+      outer: 3,
+    }),
+    melt(
+      [
+        -74, 9, -74, 9, -48, -8, -35, -38, -22, -72, -15, -94, -24, -111, -45,
+        -113, -66, -98, -66, -98, -63, -118, -38, -136, -5, -134, 14, -112, 20,
+        -78, 32, -40, 47, -10, 74, 9, 74, 9, 54, 6, 38, 14, 38, 14, 20, 5, 2,
+        13, 2, 13, -14, 4, -34, 13, -34, 13, -50, 6,
       ],
-      colors: HAT,
-      light: 1.05,
-      cut: (x, y) =>
-        y < -84 ? 0 : (y < -30 ? 1 : 4) + (x < -14 ? 0 : x < 18 ? 1 : 2),
-    },
-    spot(-2, -58, 5),
-    spot(-12, -28, 6),
-    spot(18, -30, 5),
-    spot(4, -12, 6),
+      [
+        [-60, -106, FIRE, 1.1],
+        [-34, -128, LEAF, 1],
+        [2, -124, "#5a3ab0", 1],
+        [2, -94, VIOLET, 1.05],
+        [-14, -58, VIOLET, 1.05],
+        [20, -52, "#a840e0", 1.1],
+        [-34, -20, ORCHID, 1.05],
+        [34, -18, ORCHID, 1.1],
+        [-60, 6, BLUSH, 1.25],
+        [2, 10, BLUSH, 1.25],
+        [62, 6, BLUSH, 1.3],
+      ],
+      {
+        seams: [
+          {
+            points: [
+              -58, -112, -30, -124, -4, -108, -10, -66, -26, -28, -34, 16,
+            ],
+            widths: [0.8, 2.6, 3.4, 3.2, 1.2],
+          },
+          {
+            points: [2, -122, 8, -88, 14, -50, 28, -16, 38, 18],
+            widths: [0.5, 2.4, 3.2, 1.2],
+          },
+        ],
+        way: [0, -1],
+        milk: 0.16,
+      },
+    ),
+    spot(0, -62, 3.4, 4.6),
+    spot(-6, -44, 4.4, 5.8),
+    spot(7, -27, 5.4, 6.8),
+    spot(-10, -14, 6, 7),
   ],
-  eyes: eyesOf({ apart: 11, across: 8, down: 10 }),
+  eyes: {
+    calm: face("calm"),
+    tired: face("tired"),
+    fierce: face("fierce"),
+    hurt: face("hurt"),
+  },
   body: [
-    // A short skirt with a ragged hem.
-    {
-      points: [
-        -22, -30, 24, -30, 42, 8, 30, 4, 22, 15, 10, 5, -2, 16, -14, 5, -26, 14,
-        -40, 6,
+    petal(-15, -42, 8, 0.8),
+    petal(15, 43, 8, 0.85),
+    petal(-8, -22, 14, 0.95),
+    petal(9, 24, 14, 1),
+    petal(0, 1, 17, 1.05),
+    melt(
+      [-22, -66, 0, -62, 22, -66, 25, -44, 20, -29, -20, -29, -25, -44],
+      [
+        [-16, -56, PLUM],
+        [12, -58, VIOLET, 1.05],
+        [18, -36, ORCHID, 1.05],
+        [-14, -34, VIOLET],
       ],
-      colors: DRESS,
-      isSharp: true,
-      cut: (x, y) => Math.floor((x - y * 0.12) / 22),
-    },
-    { points: [-24, -64, 24, -64, 26, -28, -25, -28], colors: ["#e2477c"] },
-    {
-      points: [-27, -34, 28, -34, 29, -25, -28, -25],
-      colors: [GOLD],
-      isSharp: true,
-      outer: 4,
-    },
+      { seams: [{ points: [14, -70, 2, -50, 6, -26], widths: [1, 2.6, 1] }] },
+    ),
+    // A tendril is her belt.
+    wisp(
+      [-27, -30, -12, -25, 8, -26, 24, -32, 29, -24, 21, -19, 16, -25],
+      4.4,
+      [
+        [-24, -28, LEAF],
+        [8, -26, FIRE, 1.2],
+        [26, -24, PALE_FIRE, 1.3],
+      ],
+      { outer: 3.4, way: [1, 0] },
+    ),
   ],
-  nearArm: armOf("#ee5f92", SKIN),
-  farArm: armOf("#a82a58", SKIN),
-  nearLeg: legOf("#5b3f86"),
-  farLeg: legOf("#46306c"),
-  // Its hair, tied behind.
+  nearArm: arm(1),
+  farArm: arm(0.72),
+  nearLeg: leg(1),
+  farLeg: leg(0.72),
+  // Her hair, tied behind.
   cape: [
-    {
-      points: [
-        0, -10, 18, -19, 32, -12, 48, -21, 64, -12, 80, -14, 98, 0, 82, 10, 66,
-        10, 50, 19, 34, 11, 18, 17, 0, 9,
-      ],
-      colors: [HAIR, "#7a4aa3"],
-      cut: (x) => Math.floor(x / 33),
-    },
+    lock([0, 0, 24, -13, 52, -11, 80, -21, 112, -15], 9, VIOLET),
+    lock([0, 0, 26, 12, 54, 9, 80, 21, 108, 17], 8, PLUM),
+    lock([0, 0, 28, 1, 60, 5, 92, -3, 120, 4], 9, VIOLET),
   ],
   weapon: [
-    {
-      // A staff with a crook, from which the lantern hangs.
-      points: [
-        -60, -5, 112, -5, 136, 0, 143, 18, 134, 35, 122, 34, 131, 18, 126, 8,
-        110, 5, -60, 5,
+    // A staff that has grown, with a crook from which the lantern hangs.
+    melt(
+      [
+        -60, -3, -20, -6, 30, -4, 80, -6, 112, -6, 134, -2, 144, 14, 140, 32,
+        126, 38, 126, 38, 132, 26, 131, 12, 122, 5, 106, 4, 70, 5, 20, 5, -24,
+        4, -60, 4,
       ],
-      colors: [WOOD],
-      isSharp: true,
-      outer: 4.5,
-      cut: (x) => Math.floor((x + 60) / 62),
-    },
-    {
-      points: [124, 18, 124, 52, 114, 55, 114, 15],
-      colors: [GOLD],
-      isSharp: true,
-      outer: 4,
-    },
-    {
-      points: [114, 16, 114, 54, 90, 58, 74, 49, 74, 21, 90, 12],
-      colors: GLOW,
-      light: 1.65,
-      outer: 4,
-      cut: (_, y) => Math.floor((y - 28) / 14),
-    },
+      [
+        [-50, 0, "#5a3658"],
+        [-8, 0, WOOD],
+        [48, 0, "#b8844a", 1.05],
+        [104, 0, WOOD],
+        [136, 10, LEAF, 1.1],
+        [128, 34, FIRE, 1.2],
+      ],
+      {
+        seams: [
+          {
+            points: [-60, 3, -10, -3, 40, 3, 90, -3, 128, 0],
+            widths: [1, 2, 0.6],
+          },
+        ],
+        outer: 4.5,
+        way: [1, 0],
+      },
+    ),
+    melt(
+      [118, 22, 124, 34, 119, 48, 98, 58, 78, 50, 72, 35, 78, 20, 98, 12],
+      [
+        [94, 34, "#ffffff", 2],
+        [84, 24, PALE_FIRE, 1.8],
+        [104, 48, FIRE, 1.6],
+        [76, 42, "#8ae04a", 1.4],
+        [114, 24, "#8ae04a", 1.4],
+      ],
+      {
+        seams: [
+          { points: [122, 29, 98, 21, 72, 30], widths: [2.6, 1.6, 2.6] },
+          { points: [122, 41, 98, 48, 72, 40], widths: [2.6, 1.6, 2.6] },
+        ],
+        outer: 4,
+      },
+    ),
+    wisp(
+      [112, 14, 120, 24, 121, 35, 120, 46, 112, 56],
+      4.5,
+      [
+        [120, 24, LEAF],
+        [120, 46, FIRE, 1.1],
+      ],
+      { outer: 3.4 },
+    ),
   ],
   weaponLength: 143,
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
-  ownColors: [HAT[0], DRESS[0], GLOW[0], HAIR],
+  ownColors: [VIOLET, ORCHID, FIRE, BLUSH],
 }
