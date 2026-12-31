@@ -38,9 +38,10 @@ import type { Knack } from "./knack"
  * with a weapon that she has found sends her fireflies out: from flower to flower,
  * in the order she planted them, and back to her, through all that is on their way.
  * A blink leaves them behind, and then they come after her. Flowers open when a
- * large light or fireflies with a sting come to them, and when a foe falls. One that is open catches the
- * first foe or shot that comes by, and shuts. If the key is held, she changes places
- * with a flower, and leaves it where she stood.
+ * large light or fireflies with a sting come to them, and the nearest one when a foe
+ * falls. One that is open catches the first foe or shot that comes by, and shuts. If
+ * the key is held, she changes places with a flower, and leaves it where she stood,
+ * open, for whoever was after her.
  */
 
 /** A flower that is on its way. */
@@ -566,9 +567,10 @@ const swap = (state: FoxgloveKnack, run: Run, flower: Flower) => {
   )
   if (!place) return
   const heart = heartOf(run.hero)
-  const { id, isOpen } = flower
+  const { id } = flower
   state.flowers = state.flowers.filter((other) => other !== flower)
-  dropSeed(state, { id, isOpen, x: hero.x, y: hero.y - 8, vx: 0, vy: 9 })
+  // Whoever is after her finds an open hand.
+  dropSeed(state, { id, isOpen: true, x: hero.x, y: hero.y - 8, vx: 0, vy: 9 })
   tell(run, "leave", heart)
   hero.x = place.x
   hero.y = place.y
@@ -688,10 +690,15 @@ export const foxglove: Knack<FoxgloveKnack> = {
   },
 
   felled(state, run, foe) {
-    for (const flower of state.flowers) {
-      if (flower.foe === foe.id) flower.foe = null
-      open(run, flower)
+    const holding = state.flowers.find((flower) => flower.foe === foe.id)
+    if (holding) holding.foe = null
+    const at = middleOf(foe)
+    const far = (flower: Flower) => {
+      const { x, y } = mouthOf(flower)
+      return Math.hypot(x - at.x, y - at.y)
     }
+    const [nearest] = state.flowers.toSorted((a, b) => far(a) - far(b))
+    if (nearest) open(run, nearest)
   },
 
   enteredRoom(state) {
