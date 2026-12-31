@@ -51,7 +51,11 @@ const BEE_SIZE = 26
 export const HEARS = 360
 /** They look about for so long, and then come home. */
 const LOST_STEPS = 6
-export const HONEY_STEPS = 240
+/**
+ * As long as it takes one bee to be done there. Who stays near dabs more on with each
+ * stroke, and who only comes by for a moment is soon without.
+ */
+export const HONEY_STEPS = 110
 /** How much harder they sting where there is honey. */
 export const HONEYED = 2
 /** How sharply a bee turns to where it wants to be. */

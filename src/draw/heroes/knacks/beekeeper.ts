@@ -16,6 +16,7 @@ import type { KnackLook } from "./look"
 const NIGHT = "#2a1a30"
 const HONEY = ["#ffd45a", "#fff2b8", "#ffb52a"]
 const HONEYED = { colors: HONEY, speed: 7, gravity: 0.3 }
+const SWATTED = ["#e4f8ff", "#c8ecf4", "#6a6690"]
 const LOST = { colors: ["#c8ecf4", "#6a6690"], speed: 3, vy: -1 }
 
 /** A fat bee that flies to the right. */
@@ -90,6 +91,7 @@ const createBeeView = () => {
       turn += (to - turn) * 0.4
       view.position.set(x, y - bee.height / 2 + Math.sin(time * 0.5) * 2)
       halo.alpha = task === "carry" ? 0.8 : 0
+      halo.tint = task === "down" ? "#c8ecf4" : "#ffc42e"
       view.scale.set(ahead * SCALE, SCALE)
       view.rotation = ahead * turn
       view.alpha = 1
@@ -99,6 +101,8 @@ const createBeeView = () => {
           ? time * 0.4
           : Math.PI + Math.sin(time * 0.3) * 0.12
         view.position.set(x, y - 9)
+        // One has to find it, whatever else goes on there.
+        if (!isFast) halo.alpha = 0.55 + Math.sin(time * 0.16) * 0.35
       }
       wings.forEach((one, i) => {
         one.position.set(-2 + i * 5, -10)
@@ -256,6 +260,11 @@ export const beekeeper: KnackLook = {
         // They look about for her, and turn back.
         case "lost":
           sparks.burst(at, { count: 5, size: 11, life: 26, ...LOST })
+          return
+        // Off with it: its foe has a hand free.
+        case "swatted":
+          sparks.crack(at, { reach: 80, colors: SWATTED })
+          sparks.burst(at, { count: 7, size: 17, ...LOST, speed: 7 })
           return
         case "send":
           sparks.burst(at, { count: 3, size: 14, life: 14, ...honey })

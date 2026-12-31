@@ -23,7 +23,7 @@ import {
   tryFly,
   tryLift,
 } from "./bees/lift"
-import { readStroke, send, stepDipper } from "./bees/order"
+import { readStroke, send, stepDipper, STINGS } from "./bees/order"
 import type { Knack } from "./knack"
 
 /*
@@ -97,6 +97,19 @@ const foeOf = (run: Run, bee: Bee): Foe | undefined => {
   return next
 }
 
+/**
+ * Whoever has no honey on has a hand free for them. So she can open a fight from
+ * afar, but then a bee lies at the feet of her foe, and she has to go there.
+ */
+const LET_STING = 1
+const swat = (run: Run, bee: Bee, foe: Foe) => {
+  setTask(bee, "down")
+  // Towards her, or it would lie behind a foe that she can't get past.
+  bee.vx = foe.x < run.hero.x ? 3 : -3
+  bee.vy = -9
+  tell(run, "swatted", middleOf(bee))
+}
+
 const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
   if (isLost(bee, run)) {
     tell(run, "lost", middleOf(bee))
@@ -132,7 +145,9 @@ const attack = (state: BeekeeperKnack, run: Run, bee: Bee, i: number) => {
     tell(run, "sting", middleOf(bee))
   }
   bee.stings -= 1
-  if (bee.stings === 0) setTask(bee, "home")
+  if (bee.stings <= STINGS - LET_STING && !hasHoney(state, run.step, foe.id)) {
+    swat(run, bee, foe)
+  } else if (bee.stings === 0) setTask(bee, "home")
 }
 
 export const beekeeper: Knack<BeekeeperKnack> = {
