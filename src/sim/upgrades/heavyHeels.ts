@@ -6,7 +6,7 @@ export const heavyHeels: Upgrade = {
   page: { x: 62, y: 72 },
   levels: 3,
   cost: 130,
-  growth: 1.8,
+  growth: 2.5,
   change(stats, level) {
     stats.plunge += 0.3 * level
     stats.slamReach = 110 + 60 * level
