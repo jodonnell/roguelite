@@ -1,8 +1,7 @@
 import { along, between, line, ring, spot, wash } from "../glass/brush"
 import { type Look, lampEye } from "../glass/gaze"
-import { limb } from "../glass/shapes"
 import type { Glass, Shape } from "../glass/paintPart"
-import { easeIn, creep } from "../pose"
+import { creep, easeIn, overshoot } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc } from "./pieces"
 
@@ -22,21 +21,35 @@ const leather = { deep: WINE_DEEP, high: WINE_HIGH }
 const gold = { deep: GOLD_DEEP, high: GOLD_HIGH }
 const paper = { deep: PAPER_DEEP, high: PAPER_HIGH }
 
-/** Pages that are its wings, spread out like a fan from 0, 0. */
-const pages = (from: number, to: number, count: number, long: number): Glass =>
+const INK = "#6a2ed0"
+const ink = { deep: "#280c6a", high: "#d0a0ff" }
+
+/**
+ * A wing of pages that lie one over the other like feathers, from 0, 0 up and back:
+ * the first is the longest, and all are written on.
+ */
+const wing = (count: number, long: number, from: number, to: number): Glass =>
   Array.from({ length: count }, (_, i) => {
-    const way = from + ((to - from) * i) / Math.max(1, count - 1)
-    const far = long * (1 - 0.1 * i)
-    const at = (part: number, aside = 0) => [
-      Math.cos(way) * far * part - Math.sin(way) * aside,
-      Math.sin(way) * far * part + Math.cos(way) * aside,
+    const part = count === 1 ? 0 : i / (count - 1)
+    const way = from + (to - from) * part
+    const far = long * (1 - 0.4 * part)
+    const at = (along: number, aside: number) => [
+      Math.cos(way) * far * along - Math.sin(way) * aside,
+      Math.sin(way) * far * along + Math.cos(way) * aside,
     ]
     return {
-      points: limb(
-        [...at(0), ...at(0.45), ...at(0.85), ...at(1)],
-        [6, 20, 22, 11],
-      ),
+      points: [
+        ...at(0, 7),
+        ...at(0.35, 17),
+        ...at(0.78, 21),
+        ...at(1.03, 13),
+        ...at(0.93, -1),
+        ...at(1, -13),
+        ...at(0.6, -15),
+        ...at(0, -7),
+      ],
       colors: [PAPER],
+      light: 1.12 - part * 0.12,
       outer: 4.6,
       painted: {
         ...paper,
@@ -44,15 +57,35 @@ const pages = (from: number, to: number, count: number, long: number): Glass =>
         relief: 0.7,
         grain: way,
         strokes: [
-          wash([...at(0), ...at(0.35)], 16, 0.35),
-          line([...at(0.2), ...at(0.6, 2), ...at(0.92)], 3, {
-            paint: "#8a5a7a",
-            strength: 0.6,
+          wash([...at(0, 0), ...at(0.4, 0)], 20, 0.45, "#c85a7a"),
+          line([...at(0.1, 0), ...at(0.5, 1), ...at(0.9, -1)], 3, {
+            paint: "#8a4a7a",
+            strength: 0.75,
           }),
+          ...[0.45, 0.62, 0.79].map((along) =>
+            line([...at(along, 6), ...at(along + 0.02, 15)], 2.6, {
+              paint: "#7a3a8a",
+              strength: 0.55,
+            }),
+          ),
         ],
       },
     }
-  })
+  }).toReversed()
+
+/** A corner that somebody has folded down, to find the place again. It listens. */
+const ear = (color: string, cloth: typeof paper): Glass => [
+  {
+    points: [-11, 6, -15, -13, -24, -34, 0, -20, 12, -4, 11, 6],
+    colors: [color],
+    outer: 5,
+    painted: {
+      ...cloth,
+      round: 9,
+      strokes: [line([-2, 2, -7, -12, -16, -26], 3, { strength: 0.6 })],
+    },
+  },
+]
 
 /** Its teeth are cut from its own pages. */
 const teeth = (at: readonly number[], way: 1 | -1): Shape[] =>
@@ -99,23 +132,35 @@ const eyeIn = (look: Look, pupil?: string): Glass => [
 
 /** A book that has grown teeth, and flies with its own pages. */
 export const biter: FoeGlass = {
-  scale: 0.46,
+  scale: 0.42,
   trick: ["tongue"],
   parts: {
-    body: { at: [-28, -52] },
+    body: { at: [-23, -45] },
+    // It steers with the ribbon that kept somebody's place.
+    tail: {
+      on: "body",
+      at: [-14, 12],
+      late: 0.75,
+      bends: [2.8, 2.5, 2.9, 3.4],
+      glass: [
+        {
+          points: [
+            -4, -6, 13, -7, 28, -8, 40, -12, 34, 0, 40, 12, 28, 8, 13, 7, -4, 6,
+          ],
+          colors: [RIBBON],
+          isSharp: true,
+          outer: 4.4,
+          light: 1.05,
+          painted: { deep: "#a02a7a", high: "#ffd0b8", relief: 0.5, grain: 0 },
+        },
+      ],
+    },
     farWing: {
       on: "body",
-      at: [2, -8],
-      glass: pages(-1.45, -1.2, 1, 74),
-      late: 0.5,
-      points: -1.8,
-    },
-    nearWing: {
-      on: "body",
-      at: [-4, -6],
-      glass: pages(-2.85, -1.75, 3, 67),
-      late: 0.5,
-      points: -2.4,
+      at: [14, -22],
+      glass: wing(3, 60, -1.3, -1.95),
+      late: 0.35,
+      points: -1.6,
     },
     gullet: {
       on: "body",
@@ -128,7 +173,6 @@ export const biter: FoeGlass = {
         },
       ],
     },
-    // Its tongue is the ribbon that kept somebody's place.
     tongue: {
       on: "body",
       at: [16, 2],
@@ -224,6 +268,39 @@ export const biter: FoeGlass = {
         },
       ],
     },
+    farEar: {
+      on: "upper",
+      at: [44, -36],
+      isBehind: true,
+      late: 0.4,
+      glass: ear(PAPER, paper),
+    },
+    nearEar: {
+      on: "upper",
+      at: [18, -26],
+      late: 0.45,
+      glass: ear(WINE, leather),
+    },
+    // What it has drunk from a pot drips out of the corners of its mouth.
+    drips: {
+      on: "upper",
+      glass: [
+        {
+          points: [
+            40, -10, 70, -13, 120, -13, 122, -4, 116, 8, 111, -2, 100, 2, 95,
+            21, 88, 3, 76, 0, 70, 12, 63, 1, 46, -1,
+          ],
+          colors: [INK],
+          light: 1.25,
+          outer: 3.2,
+          painted: {
+            ...ink,
+            round: 7,
+            strokes: [line([94, 0, 95, 14], 2.6, { paint: "#f0dcff" })],
+          },
+        },
+      ],
+    },
     eye: {
       on: "upper",
       at: [76, -33],
@@ -233,6 +310,7 @@ export const biter: FoeGlass = {
         windup: eyeIn("angry", "#e81c10"),
         strike: eyeIn("angry", "#e81c10"),
         rest: eyeIn("tired"),
+        "rest stuck": eyeIn("wide"),
       },
     },
     spine: {
@@ -260,75 +338,130 @@ export const biter: FoeGlass = {
         },
       ],
     },
+    nearWing: {
+      on: "body",
+      at: [-2, -20],
+      glass: wing(4, 70, -1.9, -3.05),
+      late: 0.4,
+      points: -2.2,
+    },
   },
   poses: {
     idle: {
       pose: {
         upper: { turn: -0.15 },
+        nearWing: { turn: -0.24, wide: -0.14 },
+        farWing: { tall: -0.1 },
         lower: { turn: 0.13 },
         gullet: { tall: -0.74 },
         tongue: { wide: -0.25 },
+        drips: { tall: -1, wide: -1 },
       },
     },
-    // It rears up, and shows all of its teeth.
+    // It rears up, throws its wings back, and shows all of its teeth.
     windup: {
       pose: {
-        body: { x: -9, turn: -0.05 },
-        upper: { turn: -0.26 },
-        lower: { turn: 0.25 },
-        gullet: { tall: -0.35 },
-        nearWing: { turn: 0.55 },
-        farWing: { turn: 0.5 },
-        eye: { wide: 0.2, tall: 0.2 },
+        body: { x: -4, turn: -0.1, wide: -0.06, y: 4 },
+        upper: { turn: -0.33 },
+        lower: { turn: 0.32 },
+        gullet: { tall: -0.1 },
+        tongue: { wide: -0.1 },
+        nearWing: { turn: 0.42 },
+        farWing: { turn: 0.35 },
+        nearEar: { turn: -0.65 },
+        farEar: { turn: -0.65 },
+        tail: { turn: 0.5 },
+        eye: { wide: 0.22, tall: 0.22 },
+        drips: { tall: -1, wide: -1 },
       },
-      steps: 34,
+      steps: 30,
       ease: creep,
     },
+    // As long and thin as a dart, with its wings laid back.
     strike: {
       pose: {
-        body: { x: -9, turn: 0.02, wide: 0.1, tall: -0.1 },
-        upper: { turn: -0.17 },
-        lower: { turn: 0.13 },
-        gullet: { tall: -0.55 },
+        body: { x: -9, turn: 0.02, wide: 0.14, tall: -0.18 },
+        upper: { turn: -0.19 },
+        lower: { turn: 0.16 },
+        gullet: { tall: -0.5 },
         tongue: { wide: -0.1 },
-        nearWing: { turn: -0.35, wide: -0.1 },
-        farWing: { turn: -0.4 },
+        nearWing: { turn: -0.7, wide: -0.24, tall: -0.25 },
+        farWing: { turn: -0.9, tall: -0.2 },
+        nearEar: { turn: -1.0 },
+        farEar: { turn: -1.0 },
+        drips: { tall: -1, wide: -1 },
       },
-      steps: 5,
+      steps: 4,
     },
     // It hangs in the air with its mouth full of nothing.
     rest: {
       pose: {
-        body: { turn: 0.02, x: -13 },
-        upper: { turn: -0.06 },
-        lower: { turn: 0.1 },
-        gullet: { tall: -0.9 },
-        nearWing: { turn: -0.3, tall: -0.12 },
-        farWing: { turn: -0.3 },
+        body: { turn: 0.06, x: -2, y: 10 },
+        upper: { turn: 0 },
+        lower: { turn: 0.2 },
+        gullet: { tall: -0.75 },
+        tongue: { turn: 0.5, wide: -0.15 },
+        nearWing: { turn: -0.88, wide: -0.24 },
+        farWing: { turn: -0.8, tall: -0.15 },
+        nearEar: { turn: -1.15 },
+        farEar: { turn: -0.9 },
+        drips: { tall: -1, wide: -1 },
       },
       steps: 16,
       ease: easeIn,
     },
+    // Its teeth are in the wall. The rest of it hangs from them.
+    "rest stuck": {
+      pose: {
+        body: { turn: -0.2, x: 2, y: 4 },
+        upper: { turn: 0.1 },
+        lower: { turn: 0.12 },
+        gullet: { tall: -0.95 },
+        tongue: { wide: -0.6 },
+        nearWing: { turn: -0.55 },
+        farWing: { turn: -0.2 },
+        nearEar: { turn: 0.3 },
+        farEar: { turn: 0.3 },
+        tail: { turn: -0.35 },
+        eye: { wide: 0.2, tall: 0.2 },
+        drips: { tall: -1, wide: -1 },
+      },
+      steps: 7,
+      ease: overshoot,
+    },
   },
   stirs({ foe, time, ahead }) {
-    const { mood } = foe
-    const flap = Math.sin(time * (mood === "windup" ? 0.75 : 0.34))
+    const { mood, moodSteps, attack, isInked } = foe
+    const isStuck = mood === "rest" && attack === "stuck"
+    const flap = Math.sin(
+      time * (mood === "windup" ? 0.75 : isStuck ? 1 : 0.34),
+    )
     const calm = mood === "idle" ? 1 : 0.2
     const chew = Math.sin(time * 0.17) * 0.07 * calm
     // It snaps as it flies.
-    const snap = mood === "strike" ? Math.sin(foe.moodSteps * 0.5) * 0.15 : 0
+    const snap = mood === "strike" ? Math.sin(moodSteps * 0.5) * 0.15 : 0
     const isAiming = mood === "windup" || mood === "strike"
     const aim = isAiming ? Math.atan2(foe.aimY, Math.abs(foe.aimX) || 1) : 0
+    // Now and then it pulls with all its might, to get loose.
+    const pull = isStuck ? Math.max(0, Math.sin(moodSteps * 0.16)) ** 3 : 0
+    const wide = { idle: 0.36, windup: 0.16, strike: 0.05, rest: 0.13 }[mood]
+    const beat = flap * (isStuck ? 0.1 + pull * 0.4 : wide)
+    const drips = isInked ? 1 + Math.sin(time * 0.15) * 0.12 : 0
+    const ear = Math.max(0, Math.sin(time * 0.043)) ** 24
     return {
       body: {
-        y: Math.sin(time * 0.17 + 1) * 5 * calm,
-        turn: aim * 0.1 + ahead * 0.012 * calm,
+        y: Math.sin(time * 0.17 + 1) * 5 * calm - flap * 3 * calm,
+        x: -pull * 7,
+        turn: aim * 0.1 + ahead * 0.012 * calm + pull * 0.12,
       },
-      nearWing: { turn: flap * (mood === "rest" ? 0.12 : 0.34) },
-      farWing: { turn: -flap * (mood === "rest" ? 0.1 : 0.3) },
+      nearWing: { turn: beat, tall: -Math.max(0, -flap) * 0.22 * calm },
+      farWing: { turn: -beat * 0.8 },
       upper: { turn: chew + snap },
       lower: { turn: -chew - snap },
       gullet: { tall: -snap * 1.4 - chew * 2 },
+      nearEar: { turn: -ear * 0.7 },
+      farEar: { turn: ear * 0.4 },
+      drips: { tall: drips, wide: isInked ? 1 : 0 },
     }
   },
   glow: { color: "#a03a6a", floor: "#ff9a8a" },
