@@ -1,5 +1,7 @@
-import { BitmapText, Container, type PointData } from "pixi.js"
+import { BitmapText, Container, type PointData, TextStyle } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
+import { foes } from "@/src/sim/foes"
+import type { FoeKind } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { foeGlasses } from "./foes/index"
@@ -20,7 +22,13 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
-type Tag = { text: BitmapText; vy: number; age: number }
+type Finale = Readonly<{
+  at: PointData
+  colors: readonly string[]
+  steps: number
+}>
+
+type Tag = { text: BitmapText; vy: number; age: number; isPeck?: boolean }
 
 const TAG_LIFE = 42
 const FAR_OUTSIDE = -4000
@@ -37,16 +45,26 @@ const DUST = ["#cfd6ff", "#9aa6e0"]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
+const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
+
+const PECK_SIZE = 48
 
 const SHOT_COLORS = {
   bell: GOLD,
   blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
   chip: ["#ffcf4a", "#e39a35"],
   firefly: ["#d9ff7a", "#f4ffd0"],
+  groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
+  quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
+  squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
+  soup: SOUP,
   wave: GOLD,
 }
+
+const QUARREL = ["#ffcf4a", "#b45cc0", "#b9d8ec"]
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 
@@ -59,10 +77,28 @@ export const createEffects = (): Effects => {
   let shaking = 0
   let isStill = false
   /** Where the boss fell, and for how many steps it goes on. */
-  let finale: { at: PointData; steps: number } | null = null
+  let finale: Finale | null = null
 
   const shakeBy = (much: number) => {
     shaking = Math.min(MOST_SHAKE, Math.max(shaking, much))
+  }
+  /**
+   * One for each color and size. Pixi makes a font, and a picture of all its
+   * letters, for every new one, and never throws them away.
+   */
+  const styles = new Map<string, TextStyle>()
+  const styleOf = (color: string, size: number) => {
+    const key = `${color} ${size}`
+    const known = styles.get(key)
+    if (known) return known
+    const style = new TextStyle({
+      fontFamily: FONT,
+      fontSize: size,
+      fill: color,
+      stroke: { color: "#2b2433", width: 7 },
+    })
+    styles.set(key, style)
+    return style
   }
   const { burst } = shards
   const { ring, glow } = rings
@@ -75,15 +111,7 @@ export const createEffects = (): Effects => {
     color: string,
     size = 38,
   ) => {
-    const text = new BitmapText({
-      text: words,
-      style: {
-        fontFamily: FONT,
-        fontSize: size,
-        fill: color,
-        stroke: { color: "#2b2433", width: 7 },
-      },
-    })
+    const text = new BitmapText({ text: words, style: styleOf(color, size) })
     text.anchor.set(0.5)
     text.position.set(x + chance(-16, 16), y)
     tags.addChild(text)
@@ -91,7 +119,26 @@ export const createEffects = (): Effects => {
   }
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
-  tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhi", WHITE)
+  tag(FAR_OUTSIDE, 0, "0123456789", WHITE)
+  tag(FAR_OUTSIDE, 0, "-0123456789", "#ff8a70")
+
+  /** Many small hits, one after the other, that must not hide what is hit. */
+  const showPeck = ({
+    x,
+    y,
+    damage,
+  }: Extract<GameEvent, { type: "foeHit" }>) => {
+    // One number stands for all of them, and grows.
+    for (const one of shown) {
+      if (one.isPeck) one.age = Math.max(one.age, TAG_LIFE - 3)
+    }
+    tag(x, y - 60, String(Math.round(damage)), GOLD[0], PECK_SIZE)
+    const peck = shown[shown.length - 1]
+    // Each size of its own would need a font of its own.
+    peck.text.scale.set((24 + damage * 2.5) / PECK_SIZE)
+    peck.isPeck = true
+    shakeBy(2)
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -156,6 +203,10 @@ export const createEffects = (): Effects => {
         shakeBy(7)
         break
       case "foeHit": {
+        if (run.stats.repeats) {
+          showPeck(event)
+          break
+        }
         const foe = run.rooms[run.at].foes.find(({ id }) => id === event.foe)
         ring(event, 74, PAPER)
         glow(event, 120, "#fff0c4")
@@ -176,7 +227,7 @@ export const createEffects = (): Effects => {
       }
       case "foeFell": {
         const colors = foeGlasses[event.kind].splinters
-        const isBoss = event.kind === "tollcrab"
+        const { isBoss }: FoeKind = foes[event.kind]
         ring(event, isBoss ? 420 : 170, [...colors, WHITE])
         glow(event, isBoss ? 620 : 230, colors[0])
         burst(event, {
@@ -189,7 +240,7 @@ export const createEffects = (): Effects => {
           life: isBoss ? 60 : 36,
           headStart: 2,
         })
-        if (isBoss) finale = { at: { x, y }, steps: FINALE_STEPS }
+        if (isBoss) finale = { at: { x, y }, colors, steps: FINALE_STEPS }
         shakeBy(isBoss ? MOST_SHAKE : 15)
         break
       }
@@ -237,8 +288,56 @@ export const createEffects = (): Effects => {
         const colors = SHOT_COLORS[event.shot]
         glow(event, 90, colors[0])
         burst(event, { count: 10, colors, speed: 7, size: 11 })
+        if (event.shot === "soup") {
+          ring(event, 130, SOUP)
+          burst(event, { count: 14, colors, vy: -5, speed: 12 })
+        }
         break
       }
+      case "found":
+        ring({ x, y: y - 70 }, 170, GOLD)
+        glow({ x, y: y - 70 }, 230, GOLD[0])
+        burst(
+          { x, y: y - 40 },
+          { count: 14, colors: [...GOLD, ...AIR], vy: -5, speed: 9 },
+        )
+        break
+      case "take":
+        ring({ x, y: y - 70 }, 110, GOLD)
+        burst(
+          { x, y: y - 20 },
+          { count: 10, colors: GOLD, vy: -8, speed: 6, size: 9 },
+        )
+        shakeBy(5)
+        break
+      case "charged":
+        ring({ x, y: y - 70 }, 120, GOLD)
+        glow({ x, y: y - 70 }, 200, GOLD[0])
+        shakeBy(5)
+        break
+      case "toll":
+        ring({ x, y: y - 30 }, 270, GOLD)
+        glow({ x, y: y - 30 }, 170, GOLD[2])
+        dust(event, 14, 13)
+        shakeBy(18)
+        break
+      case "catch":
+        burst(event, { count: 4, colors: GOLD, speed: 5, size: 7 })
+        break
+      case "scoop":
+        ring(event, 70, SOUP)
+        tag(x, y - 110, "soup!", SOUP[1], 30)
+        break
+      case "serve":
+        burst(event, {
+          count: 7,
+          colors: SOUP,
+          vx: event.direction * 10,
+          vy: -2,
+          speed: 5,
+        })
+        shakeBy(5)
+        break
       case "rustle":
         burst(event, {
           count: 3 * event.length,
@@ -274,6 +373,16 @@ export const createEffects = (): Effects => {
           gravity: -0.03,
         })
         tag(x, y - 100, "flutter!", "#f5ecd2", 30)
+        shakeBy(6)
+        break
+      case "quarrel":
+        ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
+        burst(event, { count: 14, colors: QUARREL, vy: -5, speed: 9, size: 10 })
+        shakeBy(9)
+        break
+      case "pump":
+        ring(event, 150, SHOT_COLORS.groan)
+        glow(event, 200, "#5ad8d0")
         shakeBy(6)
         break
       case "hiccup":
@@ -323,14 +432,13 @@ export const createEffects = (): Effects => {
     }
   }
 
-  /** The great bell bursts again and again, here and there. */
-  const goOn = ({ at, steps }: { at: PointData; steps: number }) => {
+  /** What is left of the boss bursts again and again, here and there. */
+  const goOn = ({ at, colors, steps }: Finale) => {
     if (steps % 9 !== 0) return
-    const { splinters } = foeGlasses.tollcrab
     const from = { x: at.x + chance(-150, 150), y: at.y + chance(-110, 60) }
     ring(from, chance(90, 210), GOLD)
     glow(from, 260, GOLD[(steps / 9) % GOLD.length])
-    burst(from, { count: 14, colors: splinters, vy: -6, speed: 15, size: 19 })
+    burst(from, { count: 14, colors, vy: -6, speed: 15, size: 19 })
     shakeBy(16)
   }
 

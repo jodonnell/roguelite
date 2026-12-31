@@ -18,4 +18,9 @@ export const miller: HeroKind = {
     active: 6,
     recovery: 14,
   },
+  weapon: {
+    name: "Millstone",
+    blurb: "It takes a while. Then it takes the wall as well.",
+  },
+  hand: { strength: 1.65, tempo: 1.45, arm: 1.05 },
 }
