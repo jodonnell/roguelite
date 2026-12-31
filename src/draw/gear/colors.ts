@@ -8,6 +8,8 @@ export const SET_COLORS: Readonly<Record<SetName, readonly string[]>> = {
   lamplighter: ["#d9f27a", "#f6ffcc", "#9ac83a"],
   lastFair: ["#ff94d4", "#ffd8f0", "#e05ab0"],
   smallHours: ["#aaa2ff", "#e2deff", "#7a6af0"],
+  skittleAlley: ["#f6e2b4", "#fffbe6", "#4a9a5c"],
+  kiteWeather: ["#5ad8e4", "#e6fbf4", "#2c9cc0"],
 }
 
 /** What each tier shines in: lead, brass, silver, amethyst and starlight. */

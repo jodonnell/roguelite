@@ -1,12 +1,14 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import { countOf, type SetName, setNames, SOME } from "@/src/sim/gear"
 import type { Run } from "@/src/sim/state"
+import { kiteWeather } from "./kiteWeather"
 import { smallHours } from "./smallHours"
 import { lamplighter } from "./lamplighter"
 import { lastFair } from "./lastFair"
 import { latePost } from "./latePost"
 import { nightPorter } from "./nightPorter"
 import type { Power } from "./power"
+import { skittleAlley } from "./skittleAlley"
 import { sundayBell } from "./sundayBell"
 
 /** What each set does in a fight. */
@@ -18,6 +20,8 @@ const powerOf = (set: SetName): Power =>
     lamplighter,
     lastFair,
     smallHours,
+    skittleAlley,
+    kiteWeather,
   })[set]
 
 /** The sets that do something now, and how much of each is worn. */

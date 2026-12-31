@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import type { Foe } from "@/src/sim/foes/foe"
-import { setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
+import { pieceNames, setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
 import { freshSpell } from "@/src/sim/conjure"
 import { createGear } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
@@ -226,7 +226,7 @@ describe("the pieces of a castle", () => {
     const gear = createGear(1)
     let count = 0
     while (drawItem(gear, { away: 1 })) count += 1
-    expect(count).toBe(24)
+    expect(count).toBe(pieceNames.length)
   })
 })
 
