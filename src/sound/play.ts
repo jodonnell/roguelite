@@ -25,6 +25,8 @@ import { FIGHTS, TELLS, warnOf } from "./fights"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
+import { dashes, swings } from "./heroes/moves"
+import { playReady } from "./heroes/ready"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
 import { beats, boing, chime, chimes, flap, gulp, thump } from "./materials"
@@ -221,14 +223,24 @@ const SOUNDS: {
     tone(synth, { from: 500, to: 1900, length: 0.8, loud: 0.12 })
   },
   trap: (synth, { trap, act }) => soundOfTrap(synth, trap, act),
-  dash(synth) {
+  dash(synth, { hero }) {
+    const own = dashes[hero]
+    if (own) {
+      own(synth)
+      return
+    }
     const shape = { attack: 0.03, length: vary(0.2, 0.12), loud: 0.34, q: 1.4 }
     noise(synth, { from: vary(750, 0.12), to: vary(2500, 0.12), ...shape })
   },
-  swing(synth, { heft, windupSeconds, cuts, weapon }) {
+  swing(synth, { heft, windupSeconds, cuts, weapon, hero, stage }) {
     const found = voiceOfWeapon(weapon)
     if (found) {
       found.swing(synth, { windupSeconds })
+      return
+    }
+    const own = weapon ? undefined : swings[hero]
+    if (own) {
+      own(synth, { at: Math.max(0.01, windupSeconds), stage, heft })
       return
     }
     // The rush of air is loudest just when it can hit.
@@ -326,6 +338,7 @@ const SOUNDS: {
   },
 
   knack: playKnack,
+  knackReady: (synth, { hero }) => playReady(synth, hero),
 
   // Foes.
   foeIdle: (synth, { foe, ...state }) => voiceOf(foe).idle?.(synth, state),

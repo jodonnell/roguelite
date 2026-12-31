@@ -1,3 +1,5 @@
+import { playReady } from "../heroes/ready"
+import { boing, breath, creak } from "../materials"
 import { noise, type Synth, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
@@ -22,11 +24,11 @@ export const foxglove: KnackSounds = {
       length: 0.09,
       loud: 0.17,
     })
-    noise(synth, { from: 2400, to: 4200, q: 1.2, length: 0.07, loud: 0.09 })
+    noise(synth, { from: 1500, to: 2600, q: 1.2, length: 0.07, loud: 0.09 })
   },
   full(synth) {
-    glint(synth, 1175, 0.13)
-    glint(synth, 1760, 0.15, 0.07)
+    glint(synth, 880, 0.13)
+    playReady(synth, "foxglove")
   },
   "full light"(synth) {
     tone(synth, { from: 180, to: 520, attack: 0.02, length: 0.4, loud: 0.42 })
@@ -85,4 +87,34 @@ export const foxglove: KnackSounds = {
     tone(synth, { from: 294, to: 1175, length: 0.2, loud: 0.28 })
     petals(synth, 0.26, 0.2)
   },
+  "let go"(synth) {
+    creak(synth, { from: 294, to: 196, attack: 0.05, length: 0.16, loud: 0.42 })
+    petals(synth, 0.16, 0.07)
+  },
+  // The fireflies in her lantern go out, meet somebody, and come home.
+  send(synth) {
+    const hum = { attack: 0.05, length: 0.3, loud: 0.17 }
+    tone(synth, { from: 392, to: 784, wobble: { rate: 21, depth: 30 }, ...hum })
+    glint(synth, 1175, 0.1, 0.06)
+  },
+  home(synth) {
+    const hum = { attack: 0.05, length: 0.26, loud: 0.15 }
+    tone(synth, { from: 698, to: 440, wobble: { rate: 17, depth: 18 }, ...hum })
+  },
+  met(synth) {
+    glint(synth, 880, 0.2)
+    glint(synth, 1318, 0.17, 0.06)
+  },
+  /** She is on her way: a breath in, before the petals burst. */
+  leave: (synth) =>
+    breath(synth, {
+      from: 420,
+      to: 1500,
+      attack: 0.12,
+      length: 0.05,
+      loud: 0.34,
+    }),
+  /** A stalk that is plucked, and throws her up. */
+  spring: (synth) =>
+    boing(synth, { from: 220, to: 587, length: 0.24, loud: 0.42, rate: 18 }),
 }

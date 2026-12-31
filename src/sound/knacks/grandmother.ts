@@ -1,35 +1,112 @@
-import { bell, noise, tone, vary } from "../synth"
+import { tinkle } from "../glass"
+import {
+  beats,
+  boing,
+  breath,
+  click,
+  creak,
+  flap,
+  knock,
+  pop,
+  thump,
+} from "../materials"
+import { bell, later, noise, tone, vary } from "../synth"
 import type { KnackSounds } from "./sounds"
 
-/** Thin steel and tight thread: she makes little noise, and all of it is high. */
+/** Thin steel and tight thread: she makes little noise, and all of it is neat. */
 export const grandmother: KnackSounds = {
   /** It pings only when the tip has hit, so that a good distance is heard. */
   tip(synth) {
-    bell(synth, { pitch: vary(1568, 0.02), length: 0.45, loud: 0.2 })
-    noise(synth, { from: 5200, q: 2, length: 0.04, loud: 0.14 })
+    bell(synth, { pitch: vary(1175, 0.02), length: 0.45, loud: 0.24 })
+    noise(synth, { from: 2300, q: 2, length: 0.04, loud: 0.2 })
   },
+  /** A blow goes past her, and takes only a little air along. */
   evade(synth) {
-    noise(synth, { from: 1400, to: 4200, q: 1.5, length: 0.13, loud: 0.16 })
+    breath(synth, {
+      from: 1700,
+      to: 620,
+      attack: 0.02,
+      length: 0.14,
+      loud: 0.34,
+    })
+    flap(synth, { pitch: 1300, loud: 0.26, after: 0.05, length: 0.06 })
   },
   riposte(synth) {
-    noise(synth, { from: 2600, to: 7000, q: 2, length: 0.1, loud: 0.24 })
-    bell(synth, { pitch: 1047, length: 0.8, loud: 0.3 })
-    bell(synth, { pitch: 1568, after: 0.06, length: 0.9, loud: 0.26 })
+    noise(synth, { from: 1700, to: 2900, q: 2, length: 0.08, loud: 0.26 })
+    bell(synth, { pitch: 880, length: 0.9, loud: 0.42 })
+    bell(synth, { pitch: 1318, after: 0.05, length: 1, loud: 0.3 })
   },
+  /** The needle whistles, and the yarn runs off its ball. */
   throw(synth) {
-    noise(synth, { from: 1800, to: 3600, q: 3, length: 0.08, loud: 0.13 })
+    tone(synth, { from: 880, to: 1480, attack: 0.02, length: 0.17, loud: 0.13 })
+    for (const after of beats(5, 0.17)) {
+      noise(synth, { from: 700, after, length: 0.025, loud: 0.26 })
+    }
   },
+  /** Through cloth. */
   sew(synth) {
-    tone(synth, { from: vary(900), to: 1250, length: 0.05, loud: 0.1 })
+    pop(synth, { pitch: vary(392, 0.08), loud: 0.3 })
+    noise(synth, { from: 1500, after: 0.02, length: 0.05, loud: 0.17 })
   },
-  /** A string that is plucked, and goes up as it gets tight. */
+  /** A string that is stretched, up to a creak: they are about to fly. */
   tug(synth) {
-    const string = { type: "triangle", length: 0.16 } as const
-    tone(synth, { ...string, from: 220, to: 392, loud: 0.24 })
+    boing(synth, {
+      from: 196,
+      to: 440,
+      attack: 0.1,
+      length: 0.12,
+      loud: 0.42,
+      rate: 31,
+    })
+    creak(synth, { from: 220, to: 420, attack: 0.12, length: 0.06, loud: 0.42 })
   },
   hang(synth) {
-    const string = { type: "triangle", length: 0.24 } as const
-    tone(synth, { ...string, from: 294, to: 440, loud: 0.2 })
-    noise(synth, { from: 700, length: 0.05, loud: 0.12 })
+    boing(synth, { from: 294, to: 392, length: 0.26, loud: 0.34, rate: 13 })
+    flap(synth, { pitch: 700, loud: 0.26 })
+  },
+  /** Those that were sewn together meet. Her loudest. */
+  meet(synth) {
+    thump(synth, 66, 0.72, 0.24, 0.4)
+    noise(synth, { filter: "lowpass", from: 1100, length: 0.14, loud: 0.42 })
+    tinkle(later(synth, 0.03), 7, 0.1)
+  },
+  /** A quick zip, and two shoes. */
+  arrive(synth) {
+    noise(synth, {
+      from: 700,
+      to: 1700,
+      q: 4,
+      attack: 0.05,
+      length: 0.04,
+      loud: 0.42,
+    })
+    for (const after of [0.11, 0.16]) {
+      knock(synth, { pitch: 280, loud: 0.34, after, length: 0.05 })
+    }
+  },
+  /** A low string is plucked, and somebody falls over it. */
+  trip(synth) {
+    boing(synth, { from: 147, to: 131, length: 0.26, loud: 0.5, rate: 15 })
+    for (const [i, after] of [0.12, 0.2, 0.31].entries()) {
+      thump(later(synth, after), 105 - i * 15, 0.3, 0.09, 0.3)
+    }
+  },
+  snap(synth) {
+    noise(synth, { from: 1500, attack: 0.001, length: 0.04, loud: 0.42 })
+    boing(synth, { from: 587, to: 196, length: 0.18, loud: 0.26, rate: 34 })
+  },
+  /** Two clicks of the needles: home! */
+  call(synth) {
+    for (const after of [0, 0.1]) {
+      click(synth, { pitch: 880, loud: 0.3, after, length: 0.04 })
+      bell(synth, { pitch: 1175, after, length: 0.12, loud: 0.12 })
+    }
+  },
+  /** It purrs round and round, and is a ball again. */
+  wind(synth) {
+    beats(7, 0.24, 1.4).forEach((after, i) =>
+      flap(synth, { pitch: 500 + i * 60, loud: 0.28, after, length: 0.025 }),
+    )
+    pop(synth, { pitch: 294, loud: 0.13, after: 0.26 })
   },
 }

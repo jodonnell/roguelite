@@ -5,6 +5,7 @@ import { CELL } from "@/src/sim/grid"
 import { COMES_BACK, WARNS_FOR } from "@/src/sim/candles/backtalker"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
+import { heroes } from "@/src/sim/heroes"
 import { upgrades } from "@/src/sim/upgrades"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
@@ -452,6 +453,37 @@ describe("what is heard of a run", () => {
       expect.objectContaining({ type: "heroHurt", hero: "bellguard" }),
     )
     expect(typesOf(cues)).toContain("heroFell")
+  })
+
+  describe("a knack that comes back", () => {
+    /** With the millstone-bearer, who runs out of flour. */
+    const toMiller = () => {
+      const run = toRun()
+      run.heir = { ...run.heir, hero: "miller" }
+      const knack = heroes.miller.knack.create(run.stats)
+      run.hero.knack = knack
+      hereOf(run).foes = []
+      play(2)
+      return knack
+    }
+
+    it("is heard once, when it can be used again", () => {
+      const knack = toMiller()
+      expect(typesOf(play(10))).not.toContain("knackReady")
+      knack.handfuls = 0
+      play(STEPS_PER_SECOND)
+      knack.handfuls = 2
+      const cues = typesOf(play(STEPS_PER_SECOND))
+      expect(cues.filter((type) => type === "knackReady")).toHaveLength(1)
+    })
+
+    it("is not heard if it was hardly gone", () => {
+      const knack = toMiller()
+      knack.handfuls = 0
+      play(2)
+      knack.handfuls = 2
+      expect(typesOf(play(10))).not.toContain("knackReady")
+    })
   })
 
   it("counts the coins in a row, until there is a pause", () => {

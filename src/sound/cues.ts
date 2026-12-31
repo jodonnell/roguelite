@@ -15,6 +15,7 @@ import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
 import { litNow } from "./homeward"
+import { createReadiness } from "./readiness"
 import type { Maker } from "./voices"
 
 /*
@@ -30,7 +31,14 @@ type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
 type Retold =
-  "ring" | "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+  | "ring"
+  | "rustle"
+  | "dash"
+  | "swing"
+  | "clang"
+  | "foeHit"
+  | "heroHurt"
+  | "coin"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -42,7 +50,13 @@ export type Cue = Readonly<
         heft: number
         windupSeconds: number
         cuts: number
+        /** Whose own weapon it is, and which of its blows in a row. */
+        hero: HeroName
+        stage: number
       })
+    /** What only this hero can do is at hand again. */
+    | { type: "knackReady"; hero: HeroName }
+    | { type: "dash"; hero: HeroName }
     /** What found weapons do beside that. */
     | { type: "charged" | "toll" | "catch" | "scoop" | "serve" | "found" }
     | (Armed & { type: "take" })
@@ -229,6 +243,7 @@ const createRunListener = () => {
   let sinceCoin = Infinity
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
+  const readyNow = createReadiness()
 
   const swingOf = (run: Run, windupSteps: number): Cue => {
     const { windup, active, recovery, cuts } = blowStats(run.hero, run.stats)
@@ -237,7 +252,8 @@ const createRunListener = () => {
     const windupSeconds = windupSteps / STEPS_PER_SECOND
     const side = sideIn(run, run.hero.x)
     const weapon = weaponOf(run)
-    return { type: "swing", side, heft, windupSeconds, cuts, weapon }
+    const own = { hero: run.heir.hero, stage: run.hero.chain }
+    return { type: "swing", side, heft, windupSeconds, cuts, weapon, ...own }
   }
 
   /** The swing that was held back, in the step in which it is let go. */
@@ -290,6 +306,8 @@ const createRunListener = () => {
         const hasWarded = run.rooms[run.at].foes.length > 1
         return { type: "ring", side, hasWarded }
       }
+      case "dash":
+        return { type: "dash", side, hero: heir.hero }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
       case "heroHurt":
@@ -423,6 +441,8 @@ const createRunListener = () => {
       cues.push(ofEvent(event, run, before))
       if (isRefused(event, run)) cues.push({ type: "noWayDown", side })
     }
+    const ready = readyNow(run)
+    if (ready) cues.push({ type: "knackReady", side, hero: ready })
     cues.push(...ofLetGo(run))
     if (run.hero.move === "plunge" && before.move !== "plunge") {
       cues.push({ type: "plunge", side })
