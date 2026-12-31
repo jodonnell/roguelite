@@ -15,8 +15,8 @@ const DOOR_STEPS = 13
 const doorsFrom = ({ castle }: Run) => {
   const doors = new Map([[castle.boss, 0]])
   for (const [room, far] of doors) {
-    for (const next of Object.values(castle.rooms[room].exits)) {
-      if (!doors.has(next)) doors.set(next, far + 1)
+    for (const { to } of castle.rooms[room].exits) {
+      if (!doors.has(to)) doors.set(to, far + 1)
     }
   }
   return doors

@@ -4,7 +4,7 @@ import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
-import { createClearing } from "./hud/clear"
+import { type Corner, createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
@@ -14,8 +14,9 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
 type Hud = Readonly<{
   view: Container
-  step: (run: Run) => void
-  draw: (game: Game, seconds: number) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  step: (run: Run, seen: Corner) => void
+  draw: (game: Game, seconds: number, seen: Corner) => void
 }>
 
 const LEFT = 36
@@ -197,11 +198,11 @@ export const createHud = (hands: Hands): Hud => {
     view: new Container({
       children: [danger, own, map.view, found.view, lordly, coaching],
     }),
-    step(run) {
+    step(run, seen) {
       coach.step(run)
-      found.step(run)
+      found.step(run, seen)
     },
-    draw(game, seconds) {
+    draw(game, seconds, seen) {
       const { screen } = game
       if (screen.name !== "run") return
       const { run } = screen
@@ -229,11 +230,11 @@ export const createHud = (hands: Hands): Hud => {
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
       map.draw(run, seconds)
-      found.draw(run, seconds)
-      clearMap(run, map.box(), seconds)
-      clearOwn(run, ownBox(run), seconds)
-      clearCoach(run, COACH_BOX, seconds)
-      clearLord(run, LORD_BOX, seconds)
+      found.draw(run, seconds, seen)
+      clearMap(run, map.box(), seconds, seen)
+      clearOwn(run, ownBox(run), seconds, seen)
+      clearCoach(run, COACH_BOX, seconds, seen)
+      clearLord(run, LORD_BOX, seconds, seen)
       coach.draw(game, hands.device(), seconds)
 
       const here = lordsOf(run)

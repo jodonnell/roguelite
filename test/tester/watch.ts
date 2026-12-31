@@ -1,11 +1,5 @@
 import { type Body, boxOf } from "@/src/sim/body"
-import {
-  CELL,
-  cellAt,
-  type Grid,
-  ROOM_COLUMNS,
-  ROOM_ROWS,
-} from "@/src/sim/grid"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -25,12 +19,27 @@ const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
 
+/** Whether there is a slope in or right next to a body. */
+const isAtSlope = (body: Body, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(body)
+  const [first, last] = [left, right].map((x) => Math.floor(x / CELL))
+  const [highest, lowest] = [top, bottom].map((y) => Math.floor(y / CELL))
+  for (let row = highest; row <= lowest; row += 1) {
+    for (let column = first; column <= last; column += 1) {
+      if (isSlope(cellAt(grid, column, row))) return true
+    }
+  }
+  return false
+}
+
 const isInWall = (body: Body, grid: Grid) => {
   const { left, right, top, bottom } = boxOf(body)
+  // The middle of the feet stands on a slope, so the sides reach into what rises.
+  const slope = isAtSlope(body, grid) ? 1 : 0
   for (let y = top + DEEP; ; y = Math.min(y + CELL, bottom - DEEP)) {
     for (let x = left + DEEP; ; x = Math.min(x + CELL, right - DEEP)) {
-      const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
-      if (cellAt(grid, column, row) === "solid") return true
+      const isRise = bottom - y <= Math.abs(x - body.x) * slope + slope * 2
+      if (!isRise && isStoneAt(grid, x, y)) return true
       if (x >= right - DEEP) break
     }
     if (y >= bottom - DEEP) return false
@@ -141,8 +150,8 @@ export const watch = (run: Run) => {
     const isOutside = ({ x, y }: Body, by: number) =>
       x < -by ||
       y < -by ||
-      x > ROOM_COLUMNS * CELL + by ||
-      y > ROOM_ROWS * CELL + by
+      x > grid[0].length * CELL + by ||
+      y > grid.length * CELL + by
     if (isInWall(hero, grid)) tell(`hero in a wall of ${name}`)
     if (isOutside(hero, 2 * CELL)) tell(`hero outside of ${name}`)
     for (const foe of foes) {

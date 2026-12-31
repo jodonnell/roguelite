@@ -1,0 +1,20 @@
+import type { Hues } from "../walls"
+import type { Cutter } from "../sheet"
+
+type LedgeOptions = Readonly<{
+  cut: Cutter
+  hues: Hues
+  seed: number
+  /** The left end of what is stood on, and how long it is. */
+  x: number
+  y: number
+  width: number
+  /** Whether it ends at stone, on its left and on its right. */
+  isHeld: readonly [boolean, boolean]
+}>
+
+/**
+ * Draws what is under a ledge. The gold that is stood on is laid over it later, and
+ * nothing goes further down than a platform's glass does: about 45 pixels.
+ */
+export type CutLedge = (options: LedgeOptions) => void

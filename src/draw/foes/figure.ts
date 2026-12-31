@@ -1,6 +1,6 @@
 import { Container, type Matrix, type PointData, RenderLayer } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { type Grid, isStoneAt } from "@/src/sim/grid"
 import { mix, placeOf } from "../between"
 import { createHalo } from "../glass/halo"
 import { type Glass, sizeOf } from "../glass/paintPart"
@@ -396,6 +396,8 @@ const WRECK_GRAVITY = 0.7
 /** What is left of a foe glares for a moment. */
 const GLARE_STEPS = 4
 const SHRINKING_STEPS = 14
+/** How much of a slope it lies along. More would take it out of where it is hit. */
+const SLANTING = 0.16
 
 /** `seed` is any number, and makes it move at other times than others do. */
 export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
@@ -410,6 +412,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let time = time0
   let walked = 0
   let facing = 0
+  let wasSlant = 0
+  let slant = 0
   let sinceTurn = 1000
   let flashSteps = 0
   let ahead = 0
@@ -469,7 +473,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     }
     const wasDown = down
     ahead = (foe.x - foe.wasX) * foe.facing
-    down = foe.y - foe.wasY
+    // Walking down a slope is no fall.
+    down = foe.tilt ? 0 : foe.y - foe.wasY
+    wasSlant = slant
+    slant = mix(slant, foe.isGrounded ? foe.tilt : 0, 0.3)
     if (foe.isGrounded) walked += ahead
     const look = `${foe.mood} ${foe.attack}`
     if (mood !== look) {
@@ -556,7 +563,9 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.x, now.x, alpha) * scale * foe.facing,
         mix(was.y, now.y, alpha) * scale,
       )
-      root.rotation = mix(was.turn, now.turn, alpha) * foe.facing
+      root.rotation =
+        mix(was.turn, now.turn, alpha) * foe.facing -
+        mix(wasSlant, slant, alpha) * SLANTING
       root.scale.set(
         mix(was.wide, now.wide, alpha) * scale * foe.facing,
         mix(was.tall, now.tall, alpha) * scale,
@@ -625,12 +634,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         wreck.life -= 1
         wreck.vx *= 0.98
         wreck.vy += WRECK_GRAVITY
-        const below = cellAt(
+        const isDown = isStoneAt(
           grid,
-          Math.floor((view.x + position.x) / CELL),
-          Math.floor((view.y + position.y + wreck.vy) / CELL),
+          view.x + position.x,
+          view.y + position.y + wreck.vy,
         )
-        if (wreck.vy > 0 && below === "solid") {
+        if (wreck.vy > 0 && isDown) {
           wreck.vy *= -0.4
           wreck.vx *= 0.6
           wreck.spin *= -0.6

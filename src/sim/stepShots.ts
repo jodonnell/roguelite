@@ -1,6 +1,6 @@
 import { type Box, boxOf, holdStill, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
-import { CELL, cellAt } from "./grid"
+import { CELL, isStoneAt } from "./grid"
 import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import { fillLadle, isLadleFull } from "./soup"
@@ -49,11 +49,8 @@ export const cutShots = (run: Run, box: Box) => {
   }
 }
 
-const isInWall = (run: Run, { x, y, height }: Shot) => {
-  const { grid } = run.rooms[run.at]
-  const row = Math.floor((y - height / 2) / CELL)
-  return cellAt(grid, Math.floor(x / CELL), row) === "solid"
-}
+const isInWall = ({ rooms, at }: Run, { x, y, height }: Shot) =>
+  isStoneAt(rooms[at].grid, x, y - height / 2)
 
 /** Whether it has left by a door, and won't fall back in as from the ceiling. */
 const isGone = (run: Run, shot: Shot) => {

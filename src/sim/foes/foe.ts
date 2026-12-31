@@ -1,6 +1,7 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
 import { isLedgeAhead } from "@/src/sim/body"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
 
@@ -144,17 +145,21 @@ export const patrol = (foe: Foe, grid: Grid, speed: number) => {
   foe.vx = foe.facing * speed
 }
 
-/** Whether the hero is before it, about as high as it is, with no wall between. */
+/**
+ * Whether the hero is before it, about as high as it is, with no wall between. It
+ * sees up and down a slope too.
+ */
 export const seesHeroAhead = (foe: Foe, run: Run, reach: number): boolean => {
   const { hero } = run
   const { grid } = run.rooms[run.at]
   const ahead = (hero.x - foe.x) * foe.facing
   if (ahead < 0 || ahead > reach) return false
-  if (hero.y < foe.y - foe.height || hero.y - hero.height > foe.y) return false
-  const row = Math.floor((foe.y - foe.height / 2) / CELL)
+  const floor = walkTo(grid, foe, hero.x) ?? foe.y
+  if (hero.y < floor - foe.height || hero.y - hero.height > floor) return false
+  if (floor !== foe.y) return true
   const [from, to] = [foe.x, hero.x].sort((a, b) => a - b)
   for (let x = from; x < to; x += CELL / 2) {
-    if (cellAt(grid, Math.floor(x / CELL), row) === "solid") return false
+    if (isStoneAt(grid, x, foe.y - foe.height / 2)) return false
   }
   return true
 }
