@@ -9,7 +9,8 @@ import type { GameEvent } from "./events"
 import type { Grid } from "./grid"
 import { type Input, NO_INPUT } from "./input"
 import type { Stats } from "./stats"
-import { callBack, type Thrown } from "./thrown"
+import { callBack } from "./callBack"
+import type { Thrown } from "./thrown"
 
 /*
  * How the hero moves. Speeds are in pixels per step, and times in steps.
@@ -49,7 +50,7 @@ const SWING_SPEED = 0.35
 const RECOVERY_SPEED = 0.65
 
 const PLUNGE_WINDUP = 5
-const PLUNGE_SPEED = 27
+export const PLUNGE_SPEED = 27
 /** What is left of the running speed in a plunge, to aim it with. */
 const PLUNGE_STEERING = 0.6
 /** After a bounce, nothing hurts the hero for this long. */
@@ -417,15 +418,24 @@ const land = (hero: Hero, stats: Stats, events: GameEvent[]) => {
   }
 }
 
+/** What comes of standing on something, and of having just come down on it. */
+export const stand = (
+  hero: Hero,
+  stats: Stats,
+  wasGrounded: boolean,
+  events: GameEvent[],
+) => {
+  hero.coyote = COYOTE_STEPS
+  refresh(hero, stats)
+  if (!wasGrounded) land(hero, stats, events)
+}
+
 const move = (hero: Hero, grid: Grid, stats: Stats, events: GameEvent[]) => {
   const wasGrounded = hero.isGrounded
   if (hero.move !== "dash" && hero.move !== "plunge") applyGravity(hero, stats)
   moveBody(hero, grid)
-  if (hero.isGrounded) {
-    hero.coyote = COYOTE_STEPS
-    refresh(hero, stats)
-    if (!wasGrounded) land(hero, stats, events)
-  } else hero.coyote = countDown(hero.coyote)
+  if (hero.isGrounded) stand(hero, stats, wasGrounded, events)
+  else hero.coyote = countDown(hero.coyote)
 }
 
 export const stepHero = (

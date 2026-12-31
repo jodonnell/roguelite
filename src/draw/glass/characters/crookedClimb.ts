@@ -1,0 +1,268 @@
+import { bricks, fan, shards } from "../cuts"
+import { arch, ellipse } from "../shapes"
+import type { Cutter } from "../sheet"
+import type { Character } from "./character"
+import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
+
+const ASH = ["#6e6648", "#787050", "#645c42", "#827a58"]
+const RINDS = [
+  ["#3f7a62", "#48846a"],
+  ["#8a6a94", "#94749c"],
+  ["#a8843e", "#b28e48"],
+  ["#5a7a9a", "#6484a2"],
+]
+const CURD = ["#c8b478", "#d2be84", "#beaa6e"]
+/** A round window of milk glass, over the middle of the slope. */
+const MILK = { x: 23.4, y: 15.6 }
+const byMilk = glow(MILK.x, MILK.y, 17, 0.28, 0.54)
+
+const window = (cut: Cutter) => {
+  const { x, y } = MILK
+  cut(ellipse(at(x), at(y), at(4.7)), {
+    colors: ASH,
+    light: 0.44,
+    cut: fan(at(x), at(y), 24),
+    lead: 7,
+  })
+  cut(ellipse(at(x), at(y), at(4.2)), {
+    colors: ["#b8c4b0", "#c4d0ba", "#acb8a8", "#d0d8c2"],
+    light: 0.6,
+    unlit: 0.55,
+    shines: true,
+    cut: fan(at(x), at(y), 10, [at(1.2), at(2.8)]),
+    lead: 6,
+    inner: 4.4,
+  })
+  // Holes, so that nobody forgets what is made here
+  for (const [u, v, r] of [
+    [-1.9, -1.4, 0.5],
+    [1.5, -2.3, 0.34],
+    [2.1, 0.9, 0.58],
+    [-0.9, 2.2, 0.42],
+  ]) {
+    cut(ellipse(at(x + u), at(y + v), at(r)), {
+      colors: ["#8a9a84"],
+      light: 0.56,
+      unlit: 0.6,
+      lead: 5,
+    })
+  }
+}
+
+/** Cheeses that are still too young to roll. */
+const rack = (
+  cut: Cutter,
+  left: number,
+  right: number,
+  row: number,
+  seed: number,
+) => {
+  slab(cut, [left, row + 0.2, right, row + 0.52], {
+    colors: ASH,
+    light: 0.5,
+    cut: upright(85),
+  })
+  let x = left + 0.75
+  for (let i = seed; x < right - 0.4; i += 1) {
+    const r = 0.42 + ((i * 7) % 4) * 0.09
+    cut(ellipse(at(x), at(row - r), at(r)), {
+      colors: RINDS[i % RINDS.length],
+      light: 0.42,
+      unlit: 0.62,
+      lead: 4.6,
+    })
+    cut(ellipse(at(x), at(row - r), at(r * 0.7)), {
+      colors: CURD,
+      light: 0.4,
+      unlit: 0.62,
+      cut: fan(at(x), at(row - r), 5),
+      lead: 3,
+      inner: 2,
+    })
+    x += 1.2 + ((i * 5) % 3) * 0.32
+  }
+}
+
+const churn = (cut: Cutter, x: number, foot: number, big: number) => {
+  cut(
+    cells(
+      x - 0.8 * big,
+      foot,
+      x - 0.8 * big,
+      foot - 1.5 * big,
+      x - 0.42 * big,
+      foot - 2 * big,
+      x - 0.5 * big,
+      foot - 2.4 * big,
+      x + 0.5 * big,
+      foot - 2.4 * big,
+      x + 0.42 * big,
+      foot - 2 * big,
+      x + 0.8 * big,
+      foot - 1.5 * big,
+      x + 0.8 * big,
+      foot,
+    ),
+    {
+      colors: ["#7c94a0", "#88a0aa", "#70889a"],
+      light: 0.46,
+      unlit: 0.64,
+      cut: level(40),
+      lead: 5,
+    },
+  )
+}
+
+/** Two aprons, on two pegs that are as far from each other as can be. */
+const apron = (cut: Cutter, x: number, colors: readonly string[]) => {
+  cut(ellipse(at(x), at(8), 9), { colors: ASH, light: 0.5, lead: 4 })
+  cut(
+    cells(
+      x - 0.35,
+      8.1,
+      x + 0.35,
+      8.1,
+      x + 0.5,
+      9.3,
+      x + 0.95,
+      9.6,
+      x + 1.05,
+      11.7,
+      x - 1.05,
+      11.7,
+      x - 0.95,
+      9.6,
+      x - 0.5,
+      9.3,
+    ),
+    { colors, light: 0.44, unlit: 0.62, cut: upright(26), lead: 5 },
+  )
+}
+
+const cask = (cut: Cutter, x: number) => {
+  const y = 32.1
+  cut(ellipse(at(x), at(y), at(1.75)), {
+    colors: ["#7a5638", "#845e3e", "#6e4e34"],
+    light: 0.42,
+    unlit: 0.64,
+    cut: upright(36),
+    lead: 6,
+  })
+  cut(ellipse(at(x), at(y), at(1.35)), {
+    colors: ["#94683f", "#8a6040", "#9e7248"],
+    light: 0.42,
+    unlit: 0.64,
+    cut: upright(44),
+    lead: 5,
+  })
+  slab(cut, [x - 0.16, y + 0.7, x + 0.16, y + 1.25], {
+    colors: ASH,
+    light: 0.5,
+  })
+}
+
+export const crookedClimb: Character = {
+  hues: {
+    wall: ["#34483a", "#3c5040", "#2e4236", "#465844"],
+    column: ["#5e7458", "#687e60"],
+    niche: ["#465e4a", "#506852"],
+    deep: ["#22342c", "#283a30"],
+  },
+  stone: ["#3e3a34", "#48423a", "#363430", "#524a3c"],
+  window: null,
+  shine: { x: at(MILK.x), y: at(MILK.y) },
+  sun: { x: at(14), y: -480 },
+  hasNave: false,
+  hasLamps: false,
+  hasSlabs: false,
+  hasRoses: false,
+  back(cut) {
+    slab(cut, [1, 0, 63, 30], {
+      colors: ["#3e5644", "#465e4a", "#364e40", "#52684e"],
+      light: byMilk,
+      unlit: 0.62,
+      cut: shards(128, 6),
+      inner: 2.4,
+    })
+    // Posts of the great shed that was built over the hill
+    for (const x of [14.5, 34.6, 45, 60.6]) {
+      beam(cut, [x, 0, x, 30], 15, {
+        colors: ASH,
+        light: 0.32,
+        cut: level(200),
+      })
+    }
+    window(cut)
+    for (const x of [1.4, 5.5, 9.6]) {
+      beam(cut, [x, x > 9 ? 5 : 3, x, 29], 9, {
+        colors: ASH,
+        light: 0.42,
+        cut: level(190),
+      })
+    }
+    const racks = [
+      [26, 1, 7],
+      [23, 5, 11],
+      [20, 1, 7],
+      [17, 5, 11],
+      [14, 1, 7],
+      [11, 5, 11],
+      [8, 1, 7],
+      [6, 5, 11],
+    ] as const
+    racks.forEach(([row, left, right], i) => rack(cut, left, right, row, i * 3))
+    slab(cut, [2.6, 4.2, 10.4, 4.52], {
+      colors: ASH,
+      light: 0.5,
+      cut: upright(85),
+    })
+    // The dairy: churns by the door, and the brothers' aprons
+    churn(cut, 60, 14, 0.9)
+    churn(cut, 61.6, 14, 0.7)
+    apron(cut, 48.4, ["#9aa8b4", "#a6b4be"])
+    apron(cut, 58.4, ["#8aa08a", "#96ac94"])
+    churn(cut, 13.6, 29, 0.8)
+    // The cellar is brown and cool, with one row of casks
+    slab(cut, [3, 29.8, 63, 34], {
+      colors: ["#4a3a34", "#54423a", "#40342f", "#5c4a3c"],
+      light: glow(35, 28, 14, 0.3, 0.48),
+      unlit: 0.62,
+      cut: bricks(110, 56, 4),
+      inner: 2.4,
+    })
+    slab(cut, [32, 21.6, 38, 30], {
+      colors: ["#4a4436", "#544c3c"],
+      light: glow(35, 21, 7, 0.32, 0.5),
+      unlit: 0.62,
+      cut: bricks(96, 50, 7),
+    })
+    range(12, 56, 4.4).forEach((x) => {
+      if (x < 30 || x > 40) cask(cut, x)
+    })
+    cut(arch(at(35.4), at(34), at(4.4), at(3.1)), {
+      colors: ["#5e4c3e", "#685444"],
+      light: 0.44,
+      cut: fan(at(35.4), at(34), 12, [at(1.6)]),
+    })
+    // What the hatch, the ladder and the landing are nailed to
+    for (const x of [33.3, 37.6]) {
+      beam(cut, [x, 22.4, x, 34], 8, {
+        colors: ASH,
+        light: 0.44,
+        cut: level(150),
+      })
+    }
+    for (const [row, left, right] of [
+      [22, 32, 38],
+      [25, 35, 38],
+      [28, 32, 35],
+      [31, 33, 39],
+    ])
+      slab(cut, [left, row + 0.2, right, row + 0.5], {
+        colors: ASH,
+        light: 0.5,
+        cut: upright(75),
+      })
+    beam(cut, [38.7, 31.3, 38.7, 34], 8, { colors: ASH, light: 0.44 })
+  },
+}
