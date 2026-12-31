@@ -6,8 +6,8 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, statSync } from "node:fs"
 
-/** The biggest picture or clip so far has 1.2 MB. */
-const MOST = 2_000_000
+/** The biggest clip so far has 4.2 MB. */
+const MOST = 5_000_000
 
 const git = (args, input) => {
   const { status, stdout, stderr } = spawnSync("git", args, {
@@ -31,7 +31,11 @@ const committed = git(["cat-file", format], objects.join("\n")).flatMap(
     return type === "blob" && size > MOST ? [tell(size, path)] : []
   },
 )
-const onDisk = git(["ls-files", "-z", "-co", "--exclude-standard"])
+const changed = [
+  ...git(["diff", "--name-only", "-z", "origin/main"]),
+  ...git(["ls-files", "-z", "--others", "--exclude-standard"]),
+]
+const onDisk = changed
   .flatMap((all) => all.split("\0"))
   .filter((path) => path && existsSync(path) && statSync(path).size > MOST)
   .map((path) => tell(statSync(path).size, path))
