@@ -115,8 +115,8 @@ export const miller: KnackLook = {
           // Where the stone is, over his head or behind him.
           const isFull = what === "full"
           const at = isFull
-            ? { x: x - run.hero.facing * 110, y: y - 70 }
-            : { x: x - run.hero.facing * 60, y: y - 190 }
+            ? { x: x - run.hero.facing * 82, y: y - 32 }
+            : { x: x - run.hero.facing * 70, y: y - 95 }
           sparks.crack(at, { reach: isFull ? 84 : 46, colors: SPARKS })
           sparks.glow(at, isFull ? 170 : 90, "#a87f30")
           if (isFull) dust.skirt(x, y, 90)
