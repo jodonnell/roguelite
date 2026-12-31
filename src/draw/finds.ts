@@ -8,7 +8,7 @@ import { CLAP_STEPS } from "@/src/sim/finds/jestersApplause"
 import { LATE_STEPS, lateFor } from "@/src/sim/finds/lateClock"
 import { SHADOW_WAITS } from "@/src/sim/finds/leftBehindShadow"
 import { GHOST_LIFTS } from "@/src/sim/finds/movingGhost"
-import { type Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
@@ -376,7 +376,7 @@ export const createFindsView = (): FindsView => {
   /** Flames all around the feet of whoever burns, and one on its head. */
   const drawBurning = ({ run, alpha, now }: Moment) => {
     for (const { foe: id, steps } of run.finds.burning) {
-      const foe = run.rooms[run.at].foes.find((one) => one.id === id)
+      const foe = foeWith(run, id)
       if (!foe) continue
       const { x, y } = placeOf(foe, alpha)
       const { width, height } = foe

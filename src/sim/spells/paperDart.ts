@@ -1,3 +1,4 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import type { Box } from "@/src/sim/body"
 import type { Hero } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -8,7 +9,6 @@ import {
   become,
   conjure,
   type Conjured,
-  foeById,
   foesHere,
   foesInSight,
   follow,
@@ -87,7 +87,7 @@ const strikeOut = (run: Run, edge: Conjured): boolean => {
     event.type === "foeHit" ? [event] : [],
   )
   for (const { foe: id, direction } of hit) {
-    const foe = foeById(run, id)
+    const foe = foeWith(run, id)
     if (foe) hurtFoe(run, foe, edge.might * EDGE, direction)
   }
   if (hit.length > 0) tell(run, edge, "struck")

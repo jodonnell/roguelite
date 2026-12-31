@@ -1,6 +1,5 @@
 import { Container, Graphics } from "pixi.js"
-import type { Foe } from "@/src/sim/foes/foe"
-import { foeById } from "@/src/sim/spells/spell"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { placeOf, smooth } from "../between"
 import { line, spot } from "../glass/brush"
@@ -145,7 +144,7 @@ const FRAYS = 60
 
 const placesOf = (run: Run, struck: readonly number[], alpha: number) =>
   struck.flatMap((id) => {
-    const foe = foeById(run, id)
+    const foe = foeWith(run, id)
     return foe ? [{ foe, ...middleOf(foe, alpha) }] : []
   })
 

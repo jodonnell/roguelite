@@ -1,5 +1,5 @@
 import { type Body, createBody } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 
 /*
@@ -135,9 +135,6 @@ export const middleOf = ({ x, y, height }: Body): Place => ({
 })
 export const farBetween = (a: Place, b: Place) =>
   Math.hypot(a.x - b.x, a.y - b.y)
-
-export const foeWith = (run: Run, id: number | null): Foe | undefined =>
-  run.rooms[run.at].foes.find((foe) => foe.id === id)
 
 export const tell = (run: Run, did: YarnDeed, { x, y }: Place) =>
   run.events.push({

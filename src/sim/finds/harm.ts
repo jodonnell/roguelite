@@ -63,9 +63,6 @@ export const foesNear = (run: Run, at: Place, reach: number): Foe[] =>
     .filter((foe) => farFrom(at, foe) <= reach)
     .sort((a, b) => farFrom(at, a) - farFrom(at, b))
 
-export const foeOf = (run: Run, id: number | null): Foe | undefined =>
-  run.rooms[run.at].foes.find((foe) => foe.id === id)
-
 export const heroMiddle = ({ hero }: Run): Place => ({
   x: hero.x,
   y: hero.y - hero.height / 2,

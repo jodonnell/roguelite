@@ -1,3 +1,4 @@
+import { foeWith } from "@/src/sim/foes/foe"
 import { boxOf } from "@/src/sim/body"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -6,7 +7,6 @@ import {
   become,
   conjure,
   type Conjured,
-  foeById,
   foesHere,
   heldNamed,
   isMet,
@@ -56,7 +56,7 @@ const mend = (run: Run, thing: Conjured, lost: number) => {
 
 /** It flies through walls, to whom it is meant for. What it brings is its `reach`. */
 const fly = (run: Run, bolt: Conjured): boolean => {
-  const foe = foeById(run, bolt.foe) ?? nearestTo(run, bolt)
+  const foe = foeWith(run, bolt.foe) ?? nearestTo(run, bolt)
   if (!foe || bolt.age > BOLT_LASTS) return false
   bolt.foe = foe.id
   const x = foe.x - bolt.x

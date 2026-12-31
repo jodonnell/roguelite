@@ -1,6 +1,6 @@
 import type { Box } from "@/src/sim/body"
 import { CELL } from "@/src/sim/grid"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
@@ -54,7 +54,7 @@ const partOf = ({ state, steps }: Piece): number => {
 }
 
 const lick = (piece: Piece, run: Run) => {
-  const prey = run.rooms[run.at].foes.find(({ id }) => id === piece.spin)
+  const prey = foeWith(run, piece.spin)
   if (prey) {
     piece.vx = prey.x - mouthOf(piece).x
     piece.vy = prey.y - prey.height / 2 - mouthOf(piece).y

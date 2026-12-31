@@ -1,5 +1,5 @@
 import { holdStill } from "@/src/sim/body"
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import { hurtFoe, stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
@@ -7,7 +7,6 @@ import {
   type BeekeeperKnack,
   createBees,
   flyTo,
-  foeWith,
   hasHoney,
   HONEYED,
   isLost,

@@ -82,9 +82,6 @@ export const middleOf = ({ x, y, height }: Body): Place => ({
   y: y - height / 2,
 })
 
-export const foeWith = (run: Run, id: number): Foe | undefined =>
-  run.rooms[run.at].foes.find((foe) => foe.id === id)
-
 export const hasHoney = (
   { honey }: Pick<BeekeeperKnack, "honey">,
   step: number,

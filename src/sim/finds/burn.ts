@@ -1,6 +1,6 @@
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { foeOf, mightOf, nip } from "./harm"
+import { mightOf, nip } from "./harm"
 import { gainOf } from "./themes"
 
 /*
@@ -26,7 +26,7 @@ export const stepBurning = (run: Run) => {
   const { finds } = run
   for (const fire of finds.burning) {
     fire.steps -= 1
-    const foe = foeOf(run, fire.foe)
+    const foe = foeWith(run, fire.foe)
     if (!foe) fire.steps = 0
     else if (fire.steps % BITES_EVERY === 0) {
       const harm = mightOf(run) * BURN * (1 + gainOf(run, "fire"))

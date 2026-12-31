@@ -1,16 +1,8 @@
-import type { Foe } from "@/src/sim/foes/foe"
+import { type Foe, foeWith } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import type { Find } from "./find"
-import {
-  floorUnder,
-  foeOf,
-  foesNear,
-  hit,
-  mightOf,
-  putThing,
-  tell,
-} from "./harm"
+import { floorUnder, foesNear, hit, mightOf, putThing, tell } from "./harm"
 
 /** Whoever is as heavy as this stays where it is. */
 const HEAVY = 5
@@ -65,12 +57,12 @@ export const moonInABucket: Find = {
   theme: "crits",
   on: {
     foeHit(run, { foe: id }, isOwn) {
-      const foe = foeOf(run, id)
+      const foe = foeWith(run, id)
       if (isOwn && foe) floatUp(run, foe)
     },
   },
   move(run, moon) {
-    const foe = foeOf(run, moon.foe)
+    const foe = foeWith(run, moon.foe)
     if (!foe) {
       moon.lasts = 0
       return

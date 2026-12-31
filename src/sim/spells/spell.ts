@@ -166,9 +166,6 @@ export const foesHere = (run: Run): readonly Foe[] => run.rooms[run.at].foes
 export const isMet = (foe: Foe, box: Box) =>
   boxesOf(foe).some((part) => overlaps(box, part))
 
-export const foeById = (run: Run, id: number | null): Foe | undefined =>
-  foesHere(run).find((foe) => foe.id === id)
-
 /** From this weight on, nothing is moved by a spell. */
 const TOO_HEAVY = 5
 

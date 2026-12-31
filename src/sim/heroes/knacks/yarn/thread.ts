@@ -1,6 +1,6 @@
 import { type Box, boxOf, type Direction } from "@/src/sim/body"
 import { isAtTrick } from "@/src/sim/champions/champion"
-import { type Foe, setMood } from "@/src/sim/foes/foe"
+import { type Foe, foeWith, setMood } from "@/src/sim/foes/foe"
 import { CELL, cellAt, isStoneAt, isThin } from "@/src/sim/grid"
 import { ownStats } from "@/src/sim/heirs"
 import { hurtFoe } from "@/src/sim/hurt"
@@ -8,7 +8,6 @@ import type { Run } from "@/src/sim/state"
 import { isHeavy } from "./heavy"
 import {
   farBetween,
-  foeWith,
   handOf,
   isSewn,
   type Knot,
