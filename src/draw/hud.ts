@@ -1,173 +1,213 @@
-import { Container, Graphics } from "pixi.js"
+import { Container, Graphics, Sprite, Texture } from "pixi.js"
+import type { Game } from "@/src/session/game"
 import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
-import { type Screen, screenAt, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { INK } from "./look"
-import { STAGE_WIDTH } from "./stage"
-import { words } from "./words"
+import { createBar } from "./hud/bar"
+import { type Corner, createClearing } from "./hud/clear"
+import { createCoach } from "./hud/coach"
+import { createMap } from "./hud/map"
+import type { Hands } from "./pages/page"
+import { drawCoin, say } from "./pages/text"
+import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 
-type Hud = Readonly<{ view: Container; draw: (run: Run) => void }>
+type Hud = Readonly<{
+  view: Container
+  step: (run: Run) => void
+  /** `seen` is the corner of the part of the room that is seen. */
+  draw: (game: Game, seconds: number, seen: Corner) => void
+}>
 
-const HEALTH_WIDTH = 380
-const BOSS_WIDTH = 900
-const MAP_CELL = { width: 40, height: 26, gap: 8 }
-/** How fast the pale part of a bar follows, so that the loss is seen. */
-const FOLLOW = 0.06
-
-const drawBar = (
-  g: Graphics,
-  [x, y, width, height]: readonly [number, number, number, number],
-  part: number,
-  before: number,
-  color: string,
-) => {
-  g.roundRect(x - 6, y - 6, width + 12, height + 12, 10).fill(INK)
-  g.rect(x, y, width, height).fill("#51465c")
-  g.rect(x, y, width * Math.max(0, before), height).fill("#ffe9c9")
-  g.rect(x, y, width * Math.max(0, part), height).fill(color)
+const LEFT = 36
+const TOP = 32
+const HEALTH = { width: 30, height: 34, most: 20 }
+const HEALTH_COLORS = ["#e42038", "#f03044", "#d41a34"]
+/** With less than this part of its health, a hero is in danger. */
+const LOW = 0.3
+const BOSS = { width: 54, height: 26, most: 16 }
+const BOSS_Y = 1020
+const BOSS_COLORS = ["#f08a2e", "#ffa03e", "#e07a28"]
+const FIREFLY = {
+  reach: 19,
+  dark: "#2c3a34",
+  waits: "#7f9a50",
+  ready: "#dcff7a",
+}
+const LEAD = "#120e24"
+const MAP_SCALE = 0.72
+const COACH_BOX = {
+  left: STAGE_WIDTH / 2 - 300,
+  right: STAGE_WIDTH / 2 + 300,
+  top: 0,
+  bottom: 76,
+}
+const LORD_BOX = {
+  left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
+  right: (STAGE_WIDTH + BOSS.width * BOSS.most) / 2,
+  top: BOSS_Y - 52,
+  bottom: STAGE_HEIGHT,
 }
 
-/** The rooms that were seen, as large as they are, and the way on from them. */
-const drawMap = (g: Graphics, { castle, rooms, at, hero }: Run) => {
-  g.clear()
-  const isVisited = (room: number) => rooms[room].isVisited
-  const isKnown = (room: number) =>
-    isVisited(room) || castle.rooms[room].exits.some(({ to }) => isVisited(to))
-  const known = castle.rooms.flatMap((_, room) => (isKnown(room) ? [room] : []))
-  const { width, height, gap } = MAP_CELL
-  const placesOf = (room: number) =>
-    rooms[room].screens.map(({ column, row }) => ({
-      column: castle.rooms[room].column + column,
-      row: castle.rooms[room].row + row,
-    }))
-  const places = known.flatMap(placesOf)
-  const right = Math.max(...places.map(({ column }) => column))
-  const top = Math.min(...places.map(({ row }) => row))
-  const cornerOf = ({ column, row }: Screen) => ({
-    x: STAGE_WIDTH - 34 - width - (right - column) * (width + gap),
-    y: 30 + (row - top) * (height + gap),
-  })
-  for (const room of known) {
-    castle.rooms[room].exits.forEach(({ to }, i) => {
-      if (!isKnown(to) || (!isVisited(room) && !isVisited(to))) return
-      const { side, screen } = rooms[room].doors[i]
-      const { x, y } = cornerOf({
-        column: castle.rooms[room].column + screen.column,
-        row: castle.rooms[room].row + screen.row,
-      })
-      const [aside, down] = wayOf(side)
-      const middle = { x: x + width / 2, y: y + height / 2 }
-      // Each of the two rooms has its half of the way.
-      g.moveTo(middle.x, middle.y)
-        .lineTo(
-          middle.x + (aside * (width + gap)) / 2,
-          middle.y + (down * (height + gap)) / 2,
-        )
-        .stroke({ color: "#f0dfb4", width: 8 })
-    })
+/** The more health, the more panes. */
+const panesOf = (most: number) =>
+  Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
+
+/** Where the hero's own health and gold are. */
+const ownBox = ({ stats }: Run) => ({
+  left: 0,
+  right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
+  top: 0,
+  bottom: TOP + 88,
+})
+
+/** Red at the edges of the picture, and nothing in its middle. */
+const createDanger = () => {
+  const canvas = document.createElement("canvas")
+  canvas.width = 192
+  canvas.height = 108
+  const context = canvas.getContext("2d")
+  if (context) {
+    context.scale(1, 108 / 192)
+    const red = context.createRadialGradient(96, 96, 62, 96, 96, 134)
+    red.addColorStop(0, "rgba(214, 24, 52, 0)")
+    red.addColorStop(1, "rgba(214, 24, 52, 1)")
+    context.fillStyle = red
+    context.fillRect(0, 0, 192, 192)
   }
-  for (const room of known) {
-    const own = placesOf(room)
-    /** All of a room as one shape, so much larger to each side. */
-    const lay = (more: number, color: string) => {
-      for (const { column, row } of own) {
-        const { x, y } = cornerOf({ column, row })
-        const has = (aside: number, down: number) =>
-          own.some(
-            (one) => one.column === column + aside && one.row === row + down,
-          )
-        const wide = width + (has(1, 0) ? gap : 0)
-        const high = height + (has(0, 1) ? gap : 0)
-        g.roundRect(x - more, y - more, wide + 2 * more, height + 2 * more, 5)
-        g.roundRect(x - more, y - more, width + 2 * more, high + 2 * more, 5)
-        if (has(1, 0) && has(0, 1) && has(1, 1)) {
-          g.rect(x + width - 5, y + height - 5, gap + 10, gap + 10)
-        }
-      }
-      g.fill(color)
-    }
-    const { color } = rooms[room]
-    lay(2, isVisited(room) ? INK : "#f0dfb4")
-    lay(0, !isVisited(room) ? "#3a3142" : color >= 1 ? "#f0c24f" : "#a09aa6")
-    if (room !== at) continue
-    const { x, y } = cornerOf(placeOnMap(castle.rooms[at], hero))
-    g.circle(x + width / 2, y + height / 2, 8)
-      .fill("#d8453a")
-      .stroke({ color: "#ffffff", width: 3 })
-  }
+  const danger = new Sprite(Texture.from(canvas))
+  danger.setSize(STAGE_WIDTH, STAGE_HEIGHT)
+  danger.alpha = 0
+  return danger
 }
 
-/** The place on the map of the screen that the hero is in. */
-const placeOnMap = (
-  { column, row }: Screen,
-  { x, y, height }: Run["hero"],
-): Screen => {
-  const at = screenAt(x, y - height / 2)
-  return { column: column + at.column, row: row + at.row }
-}
+const lordOf = (run: Run) =>
+  run.rooms[run.at].foes.find(({ kind }) => (foes[kind] as FoeKind).isBoss)
 
-export const createHud = (): Hud => {
-  const bars = new Graphics()
-  const map = new Graphics()
-  const light = { hasEdge: true, color: "#fff8e4" }
-  const name = words("", 34, 26, { ...light, size: 28 })
-  const health = words("", 34 + HEALTH_WIDTH / 2, 80, { ...light, size: 24 })
-  const gold = words("", 78, 128, { ...light, size: 38 })
-  const boss = words("", STAGE_WIDTH / 2, 968, { ...light, size: 32 })
-  name.anchor.set(0, 0.5)
+/** What has to be known in a fight, around the edge of the picture. */
+export const createHud = (hands: Hands): Hud => {
+  const danger = createDanger()
+  const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
+  bar.view.position.set(LEFT, TOP)
+  const own = new Container()
+  // How it stands with the hero is still to be read in a fight.
+  const clearOwn = createClearing(own, 0.45)
+  const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
+  amount.anchor.set(0, 0.5)
+  const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
+  drawCoin(coin, 0, 0, 17)
+  const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
-  let healthBefore = 1
-  let bossBefore = 1
-  let mapKey = ""
+  const firefly = new Graphics()
+  const map = createMap({
+    reach: { x: 2, y: 1 },
+    lay: ({ width }) => ({
+      x: STAGE_WIDTH - LEFT - width * MAP_SCALE,
+      y: TOP + 2,
+      scale: MAP_SCALE,
+    }),
+  })
+  const clearMap = createClearing(map.view, 0.2)
+  const coach = createCoach()
+  const coaching = new Container({ children: [coach.view] })
+  const clearCoach = createClearing(coaching, 0.2)
+
+  const lordBar = createBar({ ...BOSS, colors: BOSS_COLORS })
+  lordBar.view.position.set((STAGE_WIDTH - BOSS.width * BOSS.most) / 2, BOSS_Y)
+  const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
+  const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
+
+  own.addChild(bar.view, amount, coin, gold, firefly)
+  const lordly = new Container({ children: [lord] })
+  const clearLord = createClearing(lordly, 0.45)
+
+  let drawnFor: Run | null = null
+  let jump = 0
+  let time = 0
+
+  const begin = (run: Run) => {
+    drawnFor = run
+    gold.text = String(run.gold)
+    lord.alpha = 0
+  }
+
+  const drawFirefly = ({ hero, stats }: Run) => {
+    firefly.clear()
+    if (stats.fireflies === 0) return
+    const { reach, dark, waits, ready } = FIREFLY
+    const part = Math.max(
+      0,
+      Math.min(1, 1 - hero.spellRest / stats.fireflyRest),
+    )
+    const x = LEFT + panesOf(stats.health) * HEALTH.width + 66
+    const y = TOP + HEALTH.height / 2
+    const isReady = part >= 1
+    if (isReady) {
+      const glow = 0.24 + 0.08 * Math.sin(time * 4)
+      firefly.circle(x, y, reach + 9).fill({ color: ready, alpha: glow })
+    }
+    firefly.circle(x, y, reach + 4).fill(LEAD)
+    firefly.circle(x, y, reach).fill(isReady ? ready : dark)
+    if (!isReady && part > 0) {
+      const top = -Math.PI / 2
+      firefly.moveTo(x, y).arc(x, y, reach, top, top + part * Math.PI * 2)
+      firefly.closePath().fill(waits)
+    }
+    // A spark of light
+    const points = [0, 1, 2, 3, 4, 5, 6, 7].flatMap((i) => {
+      const far = i % 2 ? 4 : 13
+      const turn = (i / 8) * Math.PI * 2
+      return [x + Math.sin(turn) * far, y - Math.cos(turn) * far]
+    })
+    firefly.poly(points).fill(isReady ? "#ffffff" : "#c4d0a8")
+    firefly.stroke({ color: LEAD, width: 2.5, join: "round", alignment: 0 })
+  }
 
   return {
-    view: new Container({ children: [bars, map, name, health, gold, boss] }),
-    draw(run) {
-      const { hero, stats, heir } = run
+    view: new Container({
+      children: [danger, own, map.view, lordly, coaching],
+    }),
+    step: coach.step,
+    draw(game, seconds, seen) {
+      const { screen } = game
+      if (screen.name !== "run") return
+      const { run } = screen
+      time += seconds
+      if (drawnFor !== run) begin(run)
+      const { hero, stats } = run
       const part = hero.health / stats.health
-      healthBefore = Math.max(
-        part,
-        healthBefore + (part - healthBefore) * FOLLOW,
-      )
-      bars.clear()
-      drawBar(bars, [34, 62, HEALTH_WIDTH, 34], part, healthBefore, "#d8453a")
-      bars.circle(52, 128, 17).fill("#ffd24d").stroke({ color: INK, width: 4 })
-      name.text = heir.name
-      health.text = `${Math.ceil(hero.health)} / ${stats.health}`
-      gold.text = String(run.gold)
-      if (stats.fireflies > 0) {
-        const ready = 1 - hero.spellRest / stats.fireflyRest
-        bars.circle(230, 128, 20).fill(INK)
-        bars
-          .circle(230, 128, 16 * ready)
-          .fill(ready < 1 ? "#7f9150" : "#e6ff9c")
+      bar.draw(panesOf(stats.health), part, seconds)
+      const isLow = part > 0 && part < LOW
+      const beat = 0.5 + 0.5 * Math.sin(time * 6)
+      amount.text = `${Math.max(0, Math.ceil(hero.health))} / ${stats.health}`
+      amount.style.fill = isLow ? "#ffd45e" : "#ffffff"
+      bar.view.alpha = isLow ? 0.78 + 0.22 * beat : 1
+      const wanted = isLow ? 0.24 + 0.14 * beat : 0
+      danger.alpha += (wanted - danger.alpha) * (1 - Math.exp(-seconds * 8))
+      danger.visible = danger.alpha > 0.01
+
+      const now = String(run.gold)
+      if (gold.text !== now) {
+        gold.text = now
+        jump = 1
       }
+      jump = Math.max(0, jump - seconds * 5)
+      coin.scale.set(1 + jump * 0.25)
+      gold.scale.set(1 + jump * 0.12)
+      drawFirefly(run)
+      map.draw(run, seconds)
+      clearMap(run, map.box(), seconds, seen)
+      clearOwn(run, ownBox(run), seconds, seen)
+      clearCoach(run, COACH_BOX, seconds, seen)
+      clearLord(run, LORD_BOX, seconds, seen)
+      coach.draw(game, hands.device(), seconds)
 
-      const isBoss = (kind: FoeKind) => !!kind.isBoss
-      const lord = run.rooms[run.at].foes.find(({ kind }) => isBoss(foes[kind]))
-      boss.visible = !!lord
-      if (lord) {
-        const { name: title, health: most } = foes[lord.kind]
-        const left = lord.health / most
-        bossBefore = Math.max(left, bossBefore + (left - bossBefore) * FOLLOW)
-        const place = [
-          (STAGE_WIDTH - BOSS_WIDTH) / 2,
-          1006,
-          BOSS_WIDTH,
-          28,
-        ] as const
-        drawBar(bars, place, left, bossBefore, "#e08a3a")
-        boss.text = title
-      } else bossBefore = 1
-
-      const key = run.rooms
-        .map(({ isVisited, color }) => (isVisited ? color : ""))
-        .join()
-      const { column, row } = placeOnMap(run.castle.rooms[run.at], hero)
-      const newKey = `${key} ${run.at} ${column} ${row}`
-      if (mapKey !== newKey) drawMap(map, run)
-      mapKey = newKey
+      const boss = lordOf(run)
+      const way = boss ? 2.5 : -2.5
+      lord.alpha = Math.max(0, Math.min(1, lord.alpha + way * seconds))
+      lord.y = 24 * (1 - lord.alpha) ** 2
+      const left = boss ? boss.health / foes[boss.kind].health : 0
+      if (boss) lordName.text = foes[boss.kind].name
+      if (lord.alpha > 0) lordBar.draw(BOSS.most, left, seconds)
     },
   }
 }

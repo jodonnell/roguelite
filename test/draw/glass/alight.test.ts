@@ -34,7 +34,10 @@ const createRoom = (): Painted => {
     shinePane,
     clear: new Float32Array(blocks).fill(CLEAR_AIR),
     sun: { x: MIDDLE * 12, y: -4000 },
+    window: { x: 100, y: 100 },
+    small: new Uint8Array(),
     lamps: [],
+    chains: [],
   }
 }
 
@@ -75,6 +78,52 @@ test("light falls on stone, and only hangs in the empty air", () => {
   const { air } = createAlight(room, 0)
   expect(air[3]).toBe(255)
   expect(air[4 + 3]).toBe(0)
+})
+
+test("the panes go out one by one, the nearest last", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.settle(100, 100, Infinity)
+  alight.quench(100, 100, 60, 2000)
+  while (litOf(alight, FAR) > 0) expect(alight.step(true)).toBe(true)
+  expect(litOf(alight, NEAR)).toBeGreaterThan(0)
+  stepAll(alight)
+  expect(litOf(alight, NEAR)).toBe(0)
+  expect(airBelow(alight)).toBe(0)
+})
+
+test("a flare is over in time, and leaves only what glimmered before", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.spread(100, 100, 50, 0.4)
+  stepAll(alight)
+  const glimmer = litOf(alight, NEAR)
+  expect(glimmer).toBeGreaterThan(0)
+  expect(glimmer).toBeLessThan(255)
+
+  const STEPS = 50
+  let most = 0
+  alight.flare(100, 100, 2000, STEPS)
+  for (let step = 0; step < STEPS; step += 1) {
+    alight.step(true)
+    most = Math.max(most, litOf(alight, FAR))
+  }
+  expect(most).toBeGreaterThan(200)
+  expect(litOf(alight, FAR)).toBe(0)
+  expect(litOf(alight, NEAR)).toBe(glimmer)
+
+  alight.spread(100, 100, Infinity)
+  stepAll(alight)
+  expect(litOf(alight, NEAR)).toBe(255)
+})
+
+test("beams turn with the sun", () => {
+  const alight = createAlight(createRoom(), 0)
+  alight.settle(100, 100, 400)
+  const before = airBelow(alight)
+  alight.turn(3000)
+  expect(alight.step(true)).toBe(true)
+  expect(airBelow(alight)).toBeLessThan(before)
+  alight.turn(3000)
+  expect(alight.step(true)).toBe(false)
 })
 
 test("nothing is worked out again while nothing changes", () => {

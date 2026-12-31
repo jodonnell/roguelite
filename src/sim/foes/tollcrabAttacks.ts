@@ -39,7 +39,7 @@ const KNELL_STEPS = 18
 
 const gridOf = ({ rooms, at }: Run) => rooms[at].grid
 
-const thud = (foe: Foe, run: Run) =>
+export const thud = (foe: Foe, run: Run) =>
   run.events.push({ type: "thud", x: foe.x, y: foe.y })
 
 /** All that the boss can do. Each has a warning of its own, and an opening after. */

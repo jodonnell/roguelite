@@ -4,24 +4,32 @@ import {
   Graphics,
   Rectangle,
   type Renderer,
-  RendererType,
+  type TextureSource,
 } from "pixi.js"
 import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "@/src/sim/grid"
 import type { Screen } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import type { Camera } from "./camera"
+import { createCastleView } from "./castle"
 import { type Alight, createAlight } from "./glass/alight"
+import { createArrival } from "./glass/arrival"
+import { createBurst } from "./glass/burst"
 import { castleSeed, type Piece, piecesAround, planOf } from "./glass/castle"
 import {
   createGlassFilter,
   createRoomSources,
+  createSmallSource,
   type RoomSources,
 } from "./glass/filter"
 import { createHush } from "./glass/hush"
+import { NIGHTFALL } from "./glass/nightfall"
+import { scatter } from "./glass/noise"
 import { createLights } from "./glass/lights"
 import type { Painted } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
 import { createQuality } from "./glass/quality"
+import { CRACK } from "./glass/windows/crackedBell"
+import { castleLight } from "./glass/nightfall"
+import { createHangings } from "./hangings"
 import { STAGE_WIDTH } from "./stage"
 import { words } from "./words"
 
@@ -38,8 +46,15 @@ type RoomView = Readonly<{
   note: Container
   /** Brings what is shown one step nearer to how the room is. */
   step: (run: Run) => void
-  /** Finds out which screens of the room are seen now. */
-  draw: (alpha: number) => void
+  /**
+   * Shows the room from this corner, or the whole castle from afar. Tells from
+   * where the world is seen.
+   */
+  draw: (
+    run: Run,
+    alpha: number,
+    corner: Place,
+  ) => Readonly<{ scale: number; x: number; y: number }>
 }>
 
 /** How far light runs from where a foe fell. */
@@ -56,6 +71,20 @@ const PAINT_AHEAD = 2
  * more than this many, and shown larger.
  */
 const MOST_WIDTH = { full: STAGE_WIDTH * 1.2, simple: STAGE_WIDTH * 0.75 }
+/** What lights up of the window behind the boss. */
+const CRACK_REACH = 44
+const CRACK_LIGHT = 0.4
+/** It is over before the boss begins its first attack. */
+const GREETING_STEPS = 56
+/** How long the beams sweep when a room is won, and when the run is. */
+const BURST_STEPS = 110
+const WON_STEPS = 198
+const WINDOW_REACH = 560
+/** What is left of all that moves on the wall while there are foes. */
+const FIGHT_CALM = 0.2
+const CALM_SPEED = 0.02
+/** How bright dust is in a beam. */
+const DUST = 5
 const NOTE_STEPS = 90
 /** Where four screens meet, a part of each of them is seen. */
 const MOST_SEEN = 4
@@ -84,6 +113,8 @@ const drawGround = (g: Graphics, grid: Grid) => {
   )
 }
 
+type Place = Readonly<{ x: number; y: number }>
+
 /** One screen of the room that is shown. */
 type Part = {
   key: string
@@ -104,6 +135,10 @@ type Shown = {
   /** How many of the fallen have been seen to fall. */
   fallen: number
   isClear: boolean
+  /** The hero has fallen here. */
+  isLost: boolean
+  /** How far the boss has come in, if this is its room. */
+  entrance: "none" | "crack" | "down"
   level: number
 }
 
@@ -124,7 +159,7 @@ const createPane = () => {
 }
 type Pane = ReturnType<typeof createPane>
 
-export const createRoomView = (camera: Camera): RoomView => {
+export const createRoomView = (): RoomView => {
   const view = new Container()
   const ground = new Graphics()
   const panes = Array.from({ length: MOST_SEEN }, createPane)
@@ -132,26 +167,62 @@ export const createRoomView = (camera: Camera): RoomView => {
   note.style.fill = "#fff8e4"
   note.visible = false
   const hush = createHush()
-  view.addChild(ground, ...panes.map(({ surface }) => surface), hush.view)
+  const hangings = createHangings()
+  const castle = createCastleView()
+  /** The room that the hero is in. */
+  const near = new Container({
+    children: [
+      ground,
+      ...panes.map(({ surface }) => surface),
+      hangings.view,
+      hush.view,
+    ],
+  })
+  view.addChild(castle.view, near)
 
   const painters = createPainters()
   const quality = createQuality(localStorage)
   const lights = createLights()
+  const arrival = createArrival()
+  const burst = createBurst()
   const sources = new Map<string, RoomSources>()
   /** The maps that the graphics card doesn't have yet. */
-  let toUpload: RoomSources[keyof RoomSources][] = []
+  let toUpload: TextureSource[] = []
   let shown: Shown | null = null
   let seed = 0
   let time = 0
   let noteSteps = 0
+  /** How still the room is: 1 when nothing is left to fight. */
+  let calm = 1
 
   /** The screens around the hero, and the nearest of them. */
   let aroundKey = ""
   let nextKeys: string[] = []
-  /** The rooms of this run that have been alight: they stay so. */
+  /** The rooms that the hero has left with all of their color. */
   const litRooms = new Set<number>()
-  /** Only WebGL can show the glass. */
-  let isPlain = false
+
+  /** Small pictures of the castle's screens, from when the hero is in the last one. */
+  const small = new Map<Piece, TextureSource>()
+  /** The screens that still have none, with their keys. */
+  let toShrink: { piece: Piece; key: string }[] = []
+
+  const forgetCastle = () => {
+    castle.clear()
+    for (const source of small.values()) source.destroy()
+    toUpload = toUpload.filter((source) => !source.destroyed)
+    small.clear()
+    toShrink = []
+  }
+  const shrinkNext = () => {
+    const next = toShrink.find(({ key }) => painters.get(key))
+    const painted = next && painters.get(next.key)
+    if (!painted) return
+    const source = createSmallSource(painted)
+    small.set(next.piece, source)
+    // Its tile is drawn soon, so it must not wait behind the others.
+    toUpload.unshift(source)
+    toShrink = toShrink.filter((one) => one !== next)
+  }
 
   const sourcesOf = (key: string, painted: Painted) => {
     const known = sources.get(key)
@@ -164,19 +235,23 @@ export const createRoomView = (camera: Camera): RoomView => {
 
   /** Has the screens around painted, and forgets those that are far from here. */
   const lookAhead = (run: Run) => {
-    const pieces = piecesAround(run, PAINT_AHEAD)
+    // From the last room the whole castle may come to be seen.
+    const isLast = run.at === run.castle.boss
+    const pieces = piecesAround(run, isLast ? Infinity : PAINT_AHEAD)
     const nameOf = ({ room, screen }: Piece) =>
       `${room} ${screen.column} ${screen.row}`
     const newKey = pieces.map(nameOf).join()
     if (newKey === aroundKey) return
     aroundKey = newKey
+    const keyFor = (piece: Piece) => keyOf(planOf(run, seed, piece))
     painters.want(pieces.map((piece) => planOf(run, seed, piece)))
+    if (isLast && small.size + toShrink.length === 0) {
+      toShrink = pieces.map((piece) => ({ piece, key: keyFor(piece) }))
+    }
     // All that can be seen from here, and what is just behind the doors.
     const near = new Set([
-      ...pieces
-        .filter(({ room }) => room === run.at)
-        .map((piece) => keyOf(planOf(run, seed, piece))),
-      ...piecesAround(run, 1).map((piece) => keyOf(planOf(run, seed, piece))),
+      ...pieces.filter(({ room }) => room === run.at).map(keyFor),
+      ...piecesAround(run, 1).map(keyFor),
     ])
     nextKeys = [...near]
     for (const [key, made] of sources) {
@@ -191,8 +266,9 @@ export const createRoomView = (camera: Camera): RoomView => {
     if (shown?.run !== run) {
       painters.forget()
       litRooms.clear()
+      forgetCastle()
       seed = castleSeed(run)
-    }
+    } else if (run.rooms[shown.at].color >= 1) litRooms.add(shown.at)
     aroundKey = ""
     const { grid, fallen, color, screens } = run.rooms[run.at]
     const isClear = litRooms.has(run.at) || (color >= 1 && fallen.length > 0)
@@ -209,18 +285,23 @@ export const createRoomView = (camera: Camera): RoomView => {
       })),
       fallen: fallen.length,
       isClear,
+      isLost: false,
+      entrance: "none",
       level: isClear ? 1 : FIGHT_LEVEL,
     }
+    burst.stop()
     drawGround(ground, grid)
     ground.visible = true
     // It was ready when the hero came: then there is nothing to fade in.
-    for (const part of shown.parts) if (light(run, shown, part)) part.part = 1
+    const { parts } = shown
+    for (const part of parts) if (light(run, shown, part)) part.part = 1
+    hang(shown)
   }
 
   /** Has the light of a screen worked out as soon as it is painted. */
   const light = (run: Run, now: Shown, part: Part): boolean => {
     const painted = painters.get(part.key)
-    if (!painted || part.painted || isPlain) return false
+    if (!painted || part.painted) return false
     const { fallen, startColor } = run.rooms[run.at]
     const alight = createAlight(painted, startColor)
     part.painted = painted
@@ -235,22 +316,92 @@ export const createRoomView = (camera: Camera): RoomView => {
     return true
   }
 
-  const spread = (run: Run, now: Shown) => {
-    const { fallen, color } = run.rooms[run.at]
-    const spreadFrom = (x: number, y: number, reach: number) => {
-      for (const part of now.parts) {
-        part.alight?.spread(x - part.x, y - part.y, reach)
+  /** Hangs up the lamps and chains of all screens that are painted. */
+  const hang = ({ parts }: Shown) =>
+    hangings.show({
+      lamps: parts.flatMap(({ painted, x, y }) =>
+        (painted?.lamps ?? []).map((lamp) => ({
+          x: lamp.x + x,
+          y: lamp.y + y,
+          top: lamp.top + y,
+        })),
+      ),
+      chains: parts.flatMap(({ painted, x, y }) =>
+        (painted?.chains ?? []).map((chain) => ({
+          x: chain.x + x,
+          top: chain.top + y,
+          bottom: chain.bottom + y,
+        })),
+      ),
+    })
+
+  const spreadFrom = (now: Shown, { x, y }: Place, reach: number) => {
+    for (const part of now.parts) {
+      part.alight?.spread(x - part.x, y - part.y, reach)
+    }
+  }
+
+  /**
+   * The window flares up behind the boss as it lands. In the fight only the
+   * crack glimmers: the boss has to be the brightest thing in the room.
+   */
+  const greetBoss = (run: Run, now: Shown) => {
+    const boss = run.rooms[run.at].foes[0]
+    const isBehind = ({ x, y }: Part) =>
+      !!boss &&
+      boss.x >= x &&
+      boss.x < x + SCREEN_WIDTH &&
+      boss.y >= y &&
+      boss.y <= y + SCREEN_HEIGHT
+    const { alight, painted } = now.parts.find(isBehind) ?? now.parts[0]
+    if (!alight || !painted) return
+    const { window } = painted
+    if (now.entrance === "none") {
+      now.entrance = "crack"
+      for (const { x, y } of CRACK) {
+        alight.spread(window.x + x, window.y + y, CRACK_REACH, CRACK_LIGHT)
       }
     }
+    if (now.entrance === "down" || !boss?.isGrounded) return
+    now.entrance = "down"
+    // If it has begun to fight already, the window stays dark.
+    if (boss.attack) return
+    alight.flare(window.x, window.y, WINDOW_REACH, GREETING_STEPS)
+    burst.start(0.5, 1, GREETING_STEPS)
+  }
+
+  const spread = (run: Run, now: Shown) => {
+    const { fallen, color, lostFoes } = run.rooms[run.at]
     for (const { x, y } of fallen.slice(now.fallen)) {
-      spreadFrom(x, y, SPREAD_REACH)
+      spreadFrom(now, { x, y }, SPREAD_REACH)
     }
     now.fallen = fallen.length
+    if (run.ending === "fallen" && !now.isLost) {
+      now.isLost = true
+      const { x, y } = run.hero
+      const most = Math.hypot(SCREEN_WIDTH, SCREEN_HEIGHT)
+      for (const part of now.parts) {
+        part.alight?.quench(x - part.x, y - part.y, NIGHTFALL.steps, most)
+      }
+    }
+    if (run.at === run.castle.boss) greetBoss(run, now)
     if (now.isClear || color < 1) return
     now.isClear = true
-    litRooms.add(run.at)
     const { x, y } = fallen.at(-1) ?? run.hero
-    spreadFrom(x, y, Infinity)
+    spreadFrom(now, { x, y }, Infinity)
+    if (lostFoes === 0) return
+    for (const { painted, ...part } of now.parts) {
+      if (!painted) continue
+      const { window } = painted
+      spreadFrom(now, { x: window.x + part.x, y: window.y + part.y }, Infinity)
+    }
+    const size = Math.min(1, 0.5 + lostFoes * 0.1)
+    const isWon = run.ending === "won"
+    burst.start(
+      size,
+      scatter(run.at, seed) < 0.5 ? -1 : 1,
+      isWon ? WON_STEPS : BURST_STEPS,
+    )
   }
 
   /** Gives each screen that is seen a pane to be shown in. */
@@ -270,7 +421,7 @@ export const createRoomView = (camera: Camera): RoomView => {
       if (!pane) continue
       pane.part = part
       pane.surface.position.set(part.x, part.y)
-      pane.glass.showRoom(sourcesOf(part.key, painted), painted.sun)
+      pane.glass.showRoom(sourcesOf(part.key, painted))
       pane.glass.showAlight(alight)
     }
     // Where it is shaken, a little of the next screen is seen, which has no pane.
@@ -329,10 +480,8 @@ export const createRoomView = (camera: Camera): RoomView => {
   }
 
   view.onRender = (renderer: Renderer) => {
-    isPlain = renderer.type !== RendererType.WEBGL
-    const shownPanes = panes.filter(({ part }) => part)
-    if (shownPanes.length === 0) return
-    for (const pane of shownPanes) fitScreen(pane, renderer)
+    if (!near.visible) return
+    for (const pane of panes) if (pane.part) fitScreen(pane, renderer)
     // One map in a frame is little enough not to be felt.
     const next = toUpload.shift()
     if (next) renderer.texture.initSource(next)
@@ -358,36 +507,63 @@ export const createRoomView = (camera: Camera): RoomView => {
         enter(run)
       }
       if (!shown) return
+      if (toShrink.length > 0) shrinkNext()
+      castle.step(run, small)
       lookAhead(run)
       hush.step(run)
       lights.step(run)
+      arrival.step(run)
       for (const key of nextKeys) {
         const painted = sources.has(key) ? undefined : painters.get(key)
         if (painted) sourcesOf(key, painted)
       }
       const now = shown
-      for (const part of now.parts) light(run, now, part)
+      const isNew = now.parts
+        .map((part) => light(run, now, part))
+        .includes(true)
+      if (isNew) hang(now)
+      if (now.parts.every(({ alight }) => !alight)) return
       spread(run, now)
+      burst.step()
       if (now.isClear) now.level = Math.min(1, now.level + LEVEL_SPEED)
-      const lamps = now.parts.flatMap(({ painted, x, y }) =>
-        (painted?.lamps ?? []).map((lamp) => ({
-          x: lamp.x + x,
-          y: lamp.y + y,
-        })),
+      const isCalm = run.rooms[run.at].foes.length === 0
+      calm += ((isCalm ? 1 : FIGHT_CALM) - calm) * CALM_SPEED
+      // In a still room all of the light breathes.
+      const breath = 1 + Math.sin(time / 95) * 0.07 * calm
+      hangings.view.alpha = Math.min(
+        Math.max(...now.parts.map(({ part }) => part)),
+        arrival.part(),
       )
+      hangings.step(run, castleLight(run))
+      const lamps = hangings.lights()
+      const door = arrival.door()
+      const reach = Math.min(arrival.reach(), 1e5)
       for (const part of now.parts) {
         const pane = panes.find((one) => one.part === part)
         const { alight, painted, x, y } = part
         if (!alight || !painted) continue
+        alight.turn(burst.aside())
         if (alight.step(!!pane)) pane?.glass.showAlight(alight)
         if (!pane) continue
+        const { glass } = pane
         part.part = Math.min(1, part.part + 1 / APPEAR_STEPS)
-        pane.glass.setMood(time / 60, now.level, part.part)
-        pane.glass.setLights(lights.all(run, lamps, time, { x, y }))
+        glass.setMood(
+          time / 60,
+          now.level * breath,
+          part.part,
+          burst.gain() * breath,
+        )
+        glass.setSun(painted.sun.x + burst.aside(), painted.sun.y)
+        glass.setDoor(door.x - x, door.y - y, reach, calm * DUST)
+        glass.setLights(lights.all(run, lamps, time, { x, y }))
       }
     },
-    draw(alpha) {
-      if (shown) assign(shown, camera.at(alpha))
+    draw(run, alpha, corner) {
+      if (shown) assign(shown, corner)
+      const from = castle.camera(run, alpha, corner)
+      near.alpha = castle.nearness(from.scale)
+      near.visible = near.alpha > 0
+      return from
     },
   }
 }

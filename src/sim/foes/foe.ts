@@ -72,6 +72,8 @@ export type FoeKind = Readonly<{
   gold: number
   /** The doors are shut while it lives, and the run is won when it falls. */
   isBoss?: boolean
+  /** It comes down into the room from so far above its place. */
+  fallsIn?: number
   /** It has no weight in the air, and flies through platforms. */
   flies?: boolean
   /** The part of its gold that a hero loses when this touches it. */

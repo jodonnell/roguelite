@@ -66,18 +66,6 @@ const colorsOfWall = async (page: Page) => {
   return new Set(rough).size
 }
 
-const brightness = (pixels: readonly number[][]) =>
-  pixels.flat().reduce((sum, value) => sum + value, 0) / pixels.length / 3
-
-/** How much brighter the edge of the floor is than the wall above it. */
-const floorOverWall = async (page: Page) => {
-  const { x, y } = await heroPlace(page)
-  const strip = { x: x + 2 * CELL, width: CELL, height: 6 }
-  const floor = brightness(await pixelsIn(page, { ...strip, y: y + 6 }))
-  const wall = brightness(await pixelsIn(page, { ...strip, y: y - CELL }))
-  return floor / wall
-}
-
 test("the room turns into glass once a worker has painted it", async ({
   page,
 }) => {
@@ -88,20 +76,24 @@ test("the room turns into glass once a worker has painted it", async ({
   expect(errors).toEqual([])
 })
 
-test("without WebGL, the floor is still seen", async ({ page }) => {
+test("without WebGL, a page says how to turn it on", async ({ page }) => {
   await page.addInitScript(() => {
-    for (const { prototype } of [HTMLCanvasElement, OffscreenCanvas]) {
-      const known = prototype.getContext as (...args: unknown[]) => unknown
-      Object.assign(prototype, {
-        getContext(...args: unknown[]) {
-          return args[0] === "2d" ? known.apply(this, args) : null
-        },
-      })
-    }
-    Object.defineProperty(navigator, "gpu", { value: undefined })
+    const { prototype } = HTMLCanvasElement
+    const known = prototype.getContext as (...args: unknown[]) => unknown
+    Object.assign(prototype, {
+      getContext(...args: unknown[]) {
+        return args[0] === "2d" ? known.apply(this, args) : null
+      },
+    })
   })
-  await startRun(page)
-  // By now it would have been painted, and shown instead of the plain ground.
-  await page.waitForTimeout(4000)
-  expect(await floorOverWall(page)).toBeGreaterThan(2)
+  await page.goto("/")
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
+  await expect(page.locator("body")).toContainText("needs WebGL")
+  await expect(page.locator("canvas")).toHaveCount(0)
+
+  // All of it can be read in a small window too.
+  await page.setViewportSize({ width: 400, height: 300 })
+  await page.mouse.move(200, 150)
+  await page.mouse.wheel(0, 5000)
+  await expect(page.locator("main > :last-child")).toBeInViewport()
 })

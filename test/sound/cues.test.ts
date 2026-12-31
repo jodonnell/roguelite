@@ -20,6 +20,9 @@ beforeEach(() => {
     storage: { getItem: () => null, setItem: () => {} },
     seed: 5,
   })
+  // Past the title
+  game.step({ ...NO_BUTTONS, confirm: true })
+  game.step(NO_BUTTONS)
   listen = createListener(game)
 })
 
@@ -315,6 +318,8 @@ describe("what is heard of a run", () => {
     comeInto(run, run.castle.boss)
     expect(typesOf(listen(game, NO_BUTTONS))).toContain("bossWoke")
     const [boss] = hereOf(run).foes
+    // As if it had landed
+    boss.safeSteps = 0
     boss.mood = "rest"
     hurtFoe(run, boss, 10_000, 1)
     expect(typesOf(listen(game, NO_BUTTONS))).toContain("won")
