@@ -58,18 +58,19 @@ export const scatterGold = (run: Run, total: number, x: number, y: number) => {
 
 /**
  * Spills what a foe or a jar has in it, or as much of it as this hero finds. There
- * is more of it the further the room is from the start.
+ * is more of it the further the room is from the start. Tells how much it was.
  */
-export const spillGold = (run: Run, gold: number, x: number, y: number) =>
-  scatterGold(
-    run,
-    Math.max(
-      1,
-      Math.round(gold * run.stats.goldShare * run.rooms[run.at].riches),
-    ),
-    x,
-    y,
-  )
+export const spillGold = (
+  run: Run,
+  gold: number,
+  x: number,
+  y: number,
+): number => {
+  const { riches } = run.rooms[run.at]
+  const total = Math.max(1, Math.round(gold * run.stats.goldShare * riches))
+  scatterGold(run, total, x, y)
+  return total
+}
 
 /** Spills a part of the gold that the hero has on it. */
 export const dropGold = (run: Run, part: number) => {
@@ -92,6 +93,12 @@ const take = (run: Run, { look, value, x, y }: Loot) => {
 /** Keeps loot from rolling out of an open door. */
 const keepInside = (loot: Loot, grid: Grid) => {
   const half = loot.width / 2
+  const lowest = grid.length * CELL
+  if (loot.y > lowest) {
+    loot.y = lowest
+    loot.vy = 0
+    loot.isGrounded = true
+  }
   const x = Math.max(half, Math.min(grid[0].length * CELL - half, loot.x))
   if (x === loot.x) return
   loot.x = x

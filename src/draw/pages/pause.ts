@@ -7,6 +7,7 @@ import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createMap } from "@/src/draw/hud/map"
+import { createFindsList, FINDS_LIST } from "./finds"
 import { createHints, type Deed, keysOf } from "./keys"
 import type { Hands, Page } from "./page"
 import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
@@ -18,6 +19,7 @@ const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
   all: "All sound",
   music: "Music",
+  sounds: "Sounds",
 }
 const LEFT = 760
 const KEYS_TOP = 446
@@ -39,6 +41,10 @@ const deedsOf = ({ stats }: Run): [Deed, string][] => [
 
 /** The castle as far as it is known, below the heir. */
 const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
+
+/** With finds, the panel makes room for the list of them beside it. */
+const ASIDE = -282
+const LIST_X = 1360
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
@@ -146,10 +152,11 @@ export const createPausePage = (hands: Hands): Page => {
     isBare: true,
     color: PALE,
   })
-  const hints = createHints(MIDDLE, 930, 26)
-  hints.view.eventMode = "static"
-  hints.view.cursor = "pointer"
-  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
+  const hints = createHints(MIDDLE, 930, 26, (deed) => {
+    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+      hands.press(deed)
+    }
+  })
   const content = new Container({
     children: [
       wall,
@@ -166,17 +173,12 @@ export const createPausePage = (hands: Hands): Page => {
   const panel = new Container({
     children: [surface.view, shape, edge, content],
   })
+  const found = new Container({ x: LIST_X })
   const view = new Container({
-    children: [shade, panel],
-  })
-  hints.view.on("pointertap", (event) => {
-    // The first half goes on, and the other is for the sound.
-    const { x } = event.getLocalPosition(hints.view)
-    if (x < 0 || hands.device() === "pad") hands.press("pause")
-    else hands.press("mute")
+    children: [shade, panel, found],
   })
   let fit = () => {}
-  let shownFor = ""
+  let shownFor: Device | null = null
 
   return {
     view,
@@ -190,7 +192,17 @@ export const createPausePage = (hands: Hands): Page => {
       const made = createHead(screen.run)
       fit = made.fit
       head.addChild(made.view)
-      shownFor = ""
+      for (const child of found.removeChildren()) {
+        child.destroy({ children: true })
+      }
+      const list = createFindsList(screen.run)
+      if (list) found.addChild(list)
+      panel.x = list ? ASIDE : 0
+      found.y = Math.max(
+        110,
+        552 - (list ? list.height : FINDS_LIST.height) / 2,
+      )
+      shownFor = null
     },
     draw({ screen }, { seconds, shown }) {
       const device = hands.device()
@@ -228,6 +240,7 @@ export const createPausePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["pause", "Go on"],
+          ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
         ],
         device,
@@ -235,7 +248,8 @@ export const createPausePage = (hands: Hands): Page => {
       view.alpha = shown
       // It is put in from above, as a bookmark is.
       panel.y = -46 * (1 - shown) ** 2
-      surface.draw(seconds, 1, [])
+      found.pivot.y = 46 * (1 - shown) ** 2
+      surface.draw(seconds, shown, [])
     },
   }
 }

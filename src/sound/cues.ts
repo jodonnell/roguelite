@@ -2,13 +2,16 @@ import type { Game, Screen } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { Foe, FoeKind } from "@/src/sim/foes/foe"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL, SCREEN_WIDTH } from "@/src/sim/grid"
+import type { FurnitureName } from "@/src/sim/furniture"
+import type { Piece } from "@/src/sim/furniture/piece"
 import type { HeroName } from "@/src/sim/heroes"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Shot } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { canHoldBack, isSent, streakOf, weaponOf } from "./coming"
+import { bitOf } from "./furniture/going"
 import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
@@ -25,7 +28,14 @@ type OfFoe = Voiced & { foe: FoeName; attack: string }
 
 /** The events that a cue tells in another way. */
 type Retold =
-  "ring" | "rustle" | "swing" | "clang" | "foeHit" | "heroHurt" | "coin"
+  | "ring"
+  | "rustle"
+  | "swing"
+  | "clang"
+  | "foeHit"
+  | "heroHurt"
+  | "coin"
+  | "furniture"
 
 /** Something to be heard, on this side: from -1, the left edge, to 1. */
 export type Cue = Readonly<
@@ -69,6 +79,21 @@ export type Cue = Readonly<
     | { type: "ring"; hasWarded: boolean }
     /** The boss's bell cracks further, for the first or the second time. */
     | { type: "crack"; cracks: number }
+    /** `nth` and `throws` are explained in `furniture/voice.ts`. */
+    | {
+        type: "furniture"
+        piece: FurnitureName
+        what: string
+        nth: number
+        throws: number
+      }
+    /** A bit more of what furniture goes on doing. See `furniture/going.ts`. */
+    | {
+        type: "furnitureGoes"
+        piece: FurnitureName
+        state: string
+        bit: number
+      }
     /** Burning wax spreads to one more place. */
     | { type: "wax" }
     /** A blow on what guards this foe, which did nothing. */
@@ -126,7 +151,6 @@ export const mergeCues = (cues: readonly Cue[]): Cue[] => {
   })
 }
 
-const ROOM_WIDTH = ROOM_COLUMNS * CELL
 /** The steps of the quickest swing, and of the slowest. */
 const QUICK_SWING = 13
 const SLOW_SWING = 33
@@ -136,7 +160,13 @@ const ROW_STEPS = STEPS_PER_SECOND * 0.7
 /** A foe that waits is asked for a sound this often. */
 const BEAT_STEPS = STEPS_PER_SECOND * 0.75
 
-const sideOf = (x: number) => (x / ROOM_WIDTH) * 2 - 1
+/** On which side of the picture something is, which is around the hero. */
+const sideIn = ({ hero, rooms, at }: Run, x: number) => {
+  const half = SCREEN_WIDTH / 2
+  const width = rooms[at].grid[0].length * CELL
+  const middle = Math.max(half, Math.min(width - half, hero.x))
+  return Math.max(-1, Math.min(1, (x - middle) / half))
+}
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 
 /** What there was after the last step of a run. */
@@ -148,6 +178,8 @@ type Seen = {
   ending: Run["ending"]
   kinds: ReadonlyMap<number, FoeName>
   shots: ReadonlySet<Shot>
+  /** What each piece of furniture was at. */
+  pieces: ReadonlyMap<Piece, string>
   foes: ReadonlyMap<
     Foe,
     Readonly<
@@ -156,8 +188,11 @@ type Seen = {
   >
 }
 
+/** The bit of its state that a piece is at, in a word. */
+const wordOf = (piece: Piece) => `${piece.state} ${bitOf(piece)}`
+
 const see = (run: Run): Seen => {
-  const { foes: here } = run.rooms[run.at]
+  const { foes: here, pieces } = run.rooms[run.at]
   return {
     run,
     at: run.at,
@@ -166,6 +201,7 @@ const see = (run: Run): Seen => {
     ending: run.ending,
     kinds: new Map(here.map(({ id, kind }) => [id, kind])),
     shots: new Set(run.shots),
+    pieces: new Map(pieces.map((piece) => [piece, wordOf(piece)])),
     foes: new Map(
       here.map((foe) => {
         const { x, mood, attack, moodSteps, hitWall, purse } = foe
@@ -207,6 +243,8 @@ const createRunListener = () => {
   let seen: Seen | null = null
   let row = 0
   let sinceCoin = Infinity
+  /** How often furniture has told each thing, in each room. */
+  const told = new Map<string, number>()
   /** A swing has begun that can be held back, and has not been let go. */
   let isHeldBack = false
 
@@ -215,7 +253,7 @@ const createRunListener = () => {
     const steps = windup + active + recovery - QUICK_SWING
     const heft = clamp(steps / (SLOW_SWING - QUICK_SWING))
     const windupSeconds = windupSteps / STEPS_PER_SECOND
-    const side = sideOf(run.hero.x)
+    const side = sideIn(run, run.hero.x)
     const weapon = weaponOf(run)
     return { type: "swing", side, heft, windupSeconds, cuts, weapon }
   }
@@ -230,7 +268,7 @@ const createRunListener = () => {
   }
 
   const ofEvent = (event: GameEvent, run: Run, before: Seen): Cue => {
-    const side = sideOf(event.x)
+    const side = sideIn(run, event.x)
     const { heir } = run
     const name: string = event.type
     if (name === "take") return { type: "take", side, weapon: weaponOf(run) }
@@ -272,6 +310,14 @@ const createRunListener = () => {
       }
       case "clang":
         return { type: "clang", side, foe: guardAt(event, run) }
+      case "furniture": {
+        const { piece, what } = event
+        const key = `${run.at} ${piece} ${what}`
+        const nth = told.get(key) ?? 0
+        told.set(key, nth + 1)
+        const throws = Math.abs(run.hero.vy)
+        return { type: "furniture", side, piece, what, nth, throws }
+      }
       case "heroHurt":
         return { type: "heroHurt", side, hero: heir.hero }
       case "coin":
@@ -287,7 +333,7 @@ const createRunListener = () => {
     run.rooms[run.at].foes.flatMap((foe): Cue[] => {
       const { kind, attack, mood, moodSteps, x, id } = foe
       const was = were.get(foe)
-      const side = sideOf(x)
+      const side = sideIn(run, x)
       const voices = [id]
       if (mood === "idle") {
         // A blow or a freeze is no reason to begin again.
@@ -334,14 +380,24 @@ const createRunListener = () => {
     return [...were]
       .filter(([foe, { purse }]) => purse > 0 && !here.has(foe))
       .map(([, { x, purse }]) => {
-        return { type: "goldBack", side: sideOf(x), value: purse }
+        return { type: "goldBack", side: sideIn(run, x), value: purse }
       })
   }
 
   const ofShots = (run: Run, { shots }: Seen): Cue[] =>
     run.shots
       .filter((shot) => shot.look === "puddle" && !shots.has(shot))
-      .map(({ x }) => ({ type: "wax", side: sideOf(x) }))
+      .map(({ x }) => ({ type: "wax", side: sideIn(run, x) }))
+
+  const ofPieces = (run: Run, { pieces }: Seen): Cue[] =>
+    run.rooms[run.at].pieces.flatMap((piece): Cue[] => {
+      const bit = bitOf(piece)
+      const was = pieces.get(piece)
+      if (bit === null || !was || was === wordOf(piece)) return []
+      const { kind, state } = piece
+      const side = sideIn(run, piece.x)
+      return [{ type: "furnitureGoes", side, piece: kind, state, bit }]
+    })
 
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
@@ -371,8 +427,9 @@ const createRunListener = () => {
 
   return (run: Run): Cue[] => {
     const before = seen?.run === run ? seen : see(run)
+    if (!seen || seen.run !== run) told.clear()
     sinceCoin += 1
-    const side = sideOf(run.hero.x)
+    const side = sideIn(run, run.hero.x)
     // First of all, as a foe that is broken off may begin something new.
     const cues = ofHushed(run, before)
     const torn = ofTorn(run)
@@ -396,6 +453,7 @@ const createRunListener = () => {
       ...ofFoes(run, before),
       ...ofPurses(run, before),
       ...ofShots(run, before),
+      ...ofPieces(run, before),
       ...ofRoom(run, before),
     )
     seen = see(run)

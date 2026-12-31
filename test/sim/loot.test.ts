@@ -6,7 +6,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import { scatterGold } from "@/src/sim/loot"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
-import { newRun, play, playUntil, runIn } from "./play"
+import { comeInto, newRun, play, playUntil, runIn } from "./play"
 
 const roomOf = (run: Run) => run.rooms[run.at]
 const floor = (row: string, stats = {}) =>
@@ -109,17 +109,9 @@ describe("a room that the hero comes back to", () => {
   /** Goes to a room next door and back, by the first door there is. */
   const leaveAndReturn = (run: Run) => {
     const from = run.at
-    const next = Object.values(run.castle.rooms[from].exits)[0]
-    enterRoom(run, next, sideTo(run, next, from))
-    enterRoom(run, from, sideTo(run, from, next))
-  }
-  const sideTo = (run: Run, room: number, other: number) => {
-    const { exits } = run.castle.rooms[room]
-    const side = (["left", "right", "top", "bottom"] as const).find(
-      (one) => exits[one] === other,
-    )
-    if (!side) throw new Error("Not next to each other")
-    return side
+    const [{ door, to, by }] = run.castle.rooms[from].exits
+    enterRoom(run, to, by)
+    enterRoom(run, from, door)
   }
   /** A run that has just come into a room with foes and jars. */
   const visiting = () => {
@@ -127,9 +119,7 @@ describe("a room that the hero comes back to", () => {
     const room = run.rooms.findIndex(
       ({ foes, props }) => foes.length > 1 && props.length > 1,
     )
-    const next = Object.values(run.castle.rooms[room].exits)[0]
-    run.at = next
-    enterRoom(run, room, sideTo(run, room, next))
+    comeInto(run, room)
     return run
   }
 
@@ -172,6 +162,27 @@ L......@.......#
     expect(room.loot.length + run.gold).toBe(40)
     for (const coin of room.loot) {
       expect(boxOf(coin).left).toBeGreaterThanOrEqual(0)
+    }
+  })
+
+  it("doesn't fall out of a door in the floor either", () => {
+    const run = runIn(`
+################
+#..............#
+#..............#
+#.@............#
+#.........----.#
+##########BBBB##
+`)
+    const room = roomOf(run)
+    // Under the step, where only what rolls along the floor gets.
+    for (let i = 0; i < 40; i += 1) {
+      scatterGold(run, 1, 12 * CELL, 5 * CELL)
+    }
+    play(run, {}, 5 * STEPS_PER_SECOND)
+    expect(room.loot.length + run.gold).toBe(40)
+    for (const coin of room.loot) {
+      expect(coin.y).toBeLessThanOrEqual(room.grid.length * CELL)
     }
   })
 })

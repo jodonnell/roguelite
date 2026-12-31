@@ -1,11 +1,10 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import { createGame, type Game } from "@/src/session/game"
-import { CELL, ROOM_COLUMNS } from "@/src/sim/grid"
+import { CELL } from "@/src/sim/grid"
 import type { FoeName } from "@/src/sim/foes"
 import type { GameEvent } from "@/src/sim/events"
 import { upgrades } from "@/src/sim/upgrades"
-import { enterRoom } from "@/src/sim/doors"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
@@ -13,6 +12,7 @@ import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { createListener, type Cue, mergeCues } from "@/src/sound/cues"
+import { enterBoss } from "@/test/sim/play"
 
 let game: Game
 let listen: ReturnType<typeof createListener>
@@ -93,7 +93,7 @@ describe("what is heard of a run", () => {
 
   it("knows how much the boss hurries in its wind-up", () => {
     const run = toRun()
-    enterRoom(run, run.castle.boss, "left")
+    enterBoss(run, "bellChamber")
     listen(game)
     const [boss] = hereOf(run).foes
     boss.cracks = 1
@@ -229,7 +229,7 @@ describe("what is heard of a run", () => {
     addFoes(run, 1, "overdue")
     hereOf(run).foes[0].purse = 20
     listen(game)
-    enterRoom(run, run.castle.boss, "left")
+    enterBoss(run, "bellChamber")
     expect(typesOf(listen(game))).not.toContain("goldBack")
   })
 
@@ -294,7 +294,7 @@ describe("what is heard of a run", () => {
 
     it("is left behind with all the others in the last room", () => {
       const { run } = withMood("moonbob", "rest")
-      enterRoom(run, run.castle.boss, "left")
+      enterBoss(run, "bellChamber")
       expect(hushed()).toEqual(["all"])
     })
 
@@ -385,7 +385,7 @@ describe("what is heard of a run", () => {
 
   it("hears the boss when the hero comes in, and the bell when it wins", () => {
     const run = toRun()
-    enterRoom(run, run.castle.boss, "left")
+    enterBoss(run, "bellChamber")
     expect(typesOf(listen(game))).toContain("bossWoke")
     const [boss] = hereOf(run).foes
     // As if it had landed
@@ -428,7 +428,8 @@ describe("what is heard of a run", () => {
       return listen(game)[0].side
     }
     expect(sideAt(0)).toBe(-1)
-    expect(sideAt(ROOM_COLUMNS * CELL)).toBe(1)
+    const { grid } = run.rooms[run.at]
+    expect(sideAt(grid[0].length * CELL)).toBe(1)
   })
 })
 
@@ -436,7 +437,7 @@ describe("the light that runs through the castle after a win", () => {
   it("goes door by door, comes to every room, and ends when it is all lit", () => {
     const run = toRun()
     const { rooms, boss } = run.castle
-    enterRoom(run, boss, "left")
+    enterBoss(run, "bellChamber")
     listen(game)
     const [lord] = run.rooms[boss].foes
     Object.assign(lord, { mood: "rest", safeSteps: 0 })
@@ -532,7 +533,7 @@ describe("what is heard of the pages", () => {
     /** The page after a run, as it will be on claude/pages. */
     const summary = (hasLight: boolean) => {
       const run = toRun()
-      return { name: "summary" as const, run, hasLight }
+      return { name: "summary" as const, run, hasLight, opened: [] }
     }
 
     it("is heard to leave, and to come", () => {
@@ -543,7 +544,7 @@ describe("what is heard of the pages", () => {
         "lightLeft",
       ])
       expect(listen({ ...game, screen })).toEqual([])
-      const there = { ...screen, hasLight: true }
+      const there = { ...screen, hasLight: true, opened: [] }
       const cues = listen({ ...game, screen: there })
       expect(typesOf(cues)).toEqual(["hush", "lightCame"])
     })
@@ -551,7 +552,9 @@ describe("what is heard of the pages", () => {
 
   it("tells an upgrade that is bought from one that is too dear", () => {
     press("confirm")
-    press("up")
+    if (game.screen.name !== "upgrades") throw new Error("There is no page")
+    game.screen.chosen = "porridge"
+    play(1)
     expect(typesOf(press("confirm"))).toEqual(["tooDear"])
     game.legacy.gold = 10_000
     expect(typesOf(press("confirm"))).toEqual(["bought"])

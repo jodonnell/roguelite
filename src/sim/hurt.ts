@@ -2,6 +2,7 @@ import { boxOf, type Direction, overlaps } from "./body"
 import { colorCastle, colorRoom } from "./color"
 import { type Foe, setMood } from "./foes/foe"
 import { hasSpikes } from "./grid"
+import { harmOf } from "./help"
 import { startMove } from "./hero"
 import { dropGold, scatterGold, spillGold } from "./loot"
 import { nextIdIn } from "./room"
@@ -12,6 +13,8 @@ import { createFoe, harmsOf, kindOf } from "./stepFoes"
 const SAFE_STEPS = 66
 const HURT_FREEZE = 9
 const LAST_FREEZE = 26
+/** Time to get away from what felled it. */
+const HATCHED_SAFE_STEPS = 150
 const THROW_BACK = 11
 const THROW_UP = 10
 
@@ -29,6 +32,23 @@ const STUN_STEPS = 16
 /** From this weight on, blows don't stop a foe. */
 const STEADY_WEIGHT = 5
 
+/** Lets the hero get up again where it fell, if it has an egg left. */
+const hatch = (run: Run): boolean => {
+  const { hero, stats } = run
+  if (hero.eggs === 0) return false
+  hero.eggs -= 1
+  hero.health = Math.ceil(stats.health * stats.eggHealth)
+  hero.safeSteps = HATCHED_SAFE_STEPS
+  run.freeze = LAST_FREEZE
+  run.events.push({
+    type: "hatch",
+    x: hero.x,
+    y: hero.y,
+    value: hero.health,
+  })
+  return true
+}
+
 /** Hits the hero, from the side that `fromX` is on. Tells whether it did. */
 export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
   const { hero, stats } = run
@@ -41,16 +61,21 @@ export const hurtHero = (run: Run, damage: number, fromX: number): boolean => {
     run.events.push({ type: "moth", x: hero.x, y: hero.y - hero.height / 2 })
     return true
   }
-  hero.health = Math.max(0, hero.health - damage)
+  const isSteady = stats.steadiness > 0 && hero.move === "swing"
+  const lost = harmOf(run, isSteady ? damage * (1 - stats.steadiness) : damage)
+  hero.health = Math.max(0, hero.health - lost)
   dropGold(run, stats.goldDropped)
-  hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
-  hero.vy = -THROW_UP / stats.weight
-  hero.isJumping = false
-  hero.streak = 0
-  startMove(hero, "hurt")
+  if (!isSteady) {
+    hero.vx = ((hero.x < fromX ? -1 : 1) * THROW_BACK) / stats.weight
+    hero.vy = -THROW_UP / stats.weight
+    hero.isJumping = false
+    hero.streak = 0
+    startMove(hero, "hurt")
+  }
+  hero.isStung = true
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage })
-  if (hero.health === 0) {
+  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
+  if (hero.health === 0 && !hatch(run)) {
     run.ending = "fallen"
     run.freeze = LAST_FREEZE
   }
@@ -89,7 +114,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 export const hurtFoe = (
   run: Run,
   foe: Foe,
-  damage: number,
+  force: number,
   direction: Direction,
   push = run.stats.push,
 ) => {
@@ -98,7 +123,7 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
   if (guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -111,6 +136,7 @@ export const hurtFoe = (
     run.events.push({ type: "wardBroke", x, y })
     return
   }
+  const damage = force * (softness?.(foe) ?? 1)
   foe.health -= damage
   foe.vx = (direction * FOE_THROW_BACK * push) / weight
   foe.vy = -FOE_THROW_UP / weight
@@ -125,11 +151,16 @@ export const hurtFoe = (
   split(run, foe, direction)
   colorRoom(room)
   heal(run, run.stats.healthPerFoe)
-  if (isBoss) {
-    run.ending = "won"
-    colorCastle(run)
-  }
   room.foes = room.foes.filter((other) => other !== foe)
+  if (isBoss) {
+    const lords = room.foes.filter(({ kind }) => kindOf(kind).isBoss)
+    // The swing that felled this one doesn't fell another as well.
+    for (const lord of lords) lord.safeSteps = STUN_STEPS
+    if (lords.length === 0) {
+      run.ending = "won"
+      colorCastle(run)
+    }
+  }
   run.freeze = Math.max(run.freeze, FELL_FREEZE)
   run.events.push({ type: "foeFell", x, y, kind: foe.kind, direction })
   spillGold(run, gold, x, y)

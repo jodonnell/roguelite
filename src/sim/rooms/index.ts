@@ -2,8 +2,11 @@ import { atticBeams } from "./atticBeams"
 import { bellChamber } from "./bellChamber"
 import { bellRopes } from "./bellRopes"
 import { bookStairs } from "./bookStairs"
+import { cellarBend } from "./cellarBend"
 import { crookedClimb } from "./crookedClimb"
 import { danceFloor } from "./danceFloor"
+import { dryDock } from "./dryDock"
+import { dryingLoft } from "./dryingLoft"
 import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
@@ -18,6 +21,7 @@ import { inkDrip } from "./inkDrip"
 import { jarPantry } from "./jarPantry"
 import { longShelves } from "./longShelves"
 import { lowGallery } from "./lowGallery"
+import { organLoft } from "./organLoft"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
@@ -32,6 +36,7 @@ import { threeLofts } from "./threeLofts"
 import { toadstools } from "./toadstools"
 import { toothyPassage } from "./toothyPassage"
 import { twinTowers } from "./twinTowers"
+import { twoStairs } from "./twoStairs"
 import { pendulumLoft } from "./pendulumLoft"
 import { wickWalk } from "./wickWalk"
 import type { RoomTemplate } from "./template"
@@ -42,8 +47,11 @@ export const rooms = {
   bellChamber,
   bellRopes,
   bookStairs,
+  cellarBend,
   crookedClimb,
   danceFloor,
+  dryDock,
+  dryingLoft,
   eggTimer,
   fineDesk,
   flueClimb,
@@ -58,6 +66,7 @@ export const rooms = {
   jarPantry,
   longShelves,
   lowGallery,
+  organLoft,
   pageWell,
   paperBridge,
   paperVault,
@@ -72,6 +81,7 @@ export const rooms = {
   toadstools,
   toothyPassage,
   twinTowers,
+  twoStairs,
   pendulumLoft,
   wickWalk,
 } satisfies Record<string, RoomTemplate>

@@ -2,6 +2,7 @@ import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import type { Upgrade } from "./upgrades/upgrade"
 
 /** One who went before: the heir that it was, and how it did. */
 type Ancestor = Heir &
@@ -31,14 +32,51 @@ export const createLegacy = (seed: number): Legacy => ({
   family: [],
 })
 
-/** The price of the next level, or null if there is none. */
-export const costOf = (
-  { levels }: Pick<Legacy, "levels">,
-  name: UpgradeName,
-): number | null => {
+const names = Object.keys(upgrades) as UpgradeName[]
+
+/** Whether the family has done what this upgrade waits for, if it does. */
+export const isOpen = (legacy: Legacy, name: UpgradeName): boolean => {
+  const { needs }: Upgrade = upgrades[name]
+  switch (needs?.type) {
+    case "lit":
+      return (legacy.levels[needs.upgrade as UpgradeName] ?? 0) >= needs.level
+    case "bosses":
+      return legacy.bosses >= needs.count
+    case "gone":
+      return legacy.family.some(({ hero }) => hero === needs.hero)
+    case undefined:
+      return true
+  }
+}
+
+/** The price of the next level, or null if there is none to buy now. */
+export const costOf = (legacy: Legacy, name: UpgradeName): number | null => {
+  if (!isOpen(legacy, name)) return null
+  const { levels } = legacy
   const { cost, growth, levels: most } = upgrades[name]
   const level = levels[name] ?? 0
   return level < most ? Math.round(cost * growth ** level) : null
+}
+
+/** What the gold is enough for now, each taken alone. */
+export const affordable = (legacy: Legacy): UpgradeName[] =>
+  names.filter((name) => {
+    const cost = costOf(legacy, name)
+    return cost !== null && cost <= legacy.gold
+  })
+
+/** What the family can save for: the nearest that is too dear, if there is any. */
+export const goalOf = (
+  legacy: Legacy,
+): Readonly<{ name: UpgradeName; missing: number }> | null => {
+  const [goal] = names
+    .map((name) => ({
+      name,
+      missing: (costOf(legacy, name) ?? 0) - legacy.gold,
+    }))
+    .filter(({ missing }) => missing > 0)
+    .sort((a, b) => a.missing - b.missing)
+  return goal ?? null
 }
 
 /** Buys the next level, if there is one and the gold is enough. */

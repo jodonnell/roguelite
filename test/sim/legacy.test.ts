@@ -1,17 +1,59 @@
 import { describe, expect, it } from "vitest"
 import {
+  affordable,
   buy,
   costOf,
   createLegacy,
   endRun,
+  goalOf,
+  isOpen,
   startColorOf,
 } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import { newRun } from "./play"
 
+const names = Object.keys(upgrades) as UpgradeName[]
+
 const ended = (ending: Run["ending"], gold = 0): Run =>
   Object.assign(newRun(), { ending, gold })
+
+describe("what the family can long for", () => {
+  const poor = () => createLegacy(1)
+  const least = () => {
+    const legacy = poor()
+    return Math.min(
+      ...names.flatMap((name) => costOf(legacy, name) ?? Infinity),
+    )
+  }
+
+  it("is the cheapest upgrade that the gold isn't enough for", () => {
+    const legacy = poor()
+    const goal = goalOf(legacy)
+    expect(goal?.missing).toBe(least())
+    expect(goal && costOf(legacy, goal.name)).toBe(least())
+    legacy.gold = least() - 1
+    expect(goalOf(legacy)).toEqual({ name: goal?.name, missing: 1 })
+    legacy.gold = least()
+    expect(goalOf(legacy)?.name).not.toBe(goal?.name)
+    expect(goalOf(legacy)?.missing).toBeGreaterThan(0)
+  })
+
+  it("is nothing if there is gold enough for all", () => {
+    expect(goalOf({ ...poor(), gold: 1_000_000 })).toBe(null)
+  })
+
+  it("is what can be lit now, too", () => {
+    const legacy = poor()
+    expect(affordable(legacy)).toEqual([])
+    legacy.gold = least()
+    expect(affordable(legacy)).not.toEqual([])
+    legacy.gold = 1_000_000
+    expect(affordable(legacy)).toEqual(
+      names.filter((name) => isOpen(legacy, name)),
+    )
+  })
+})
 
 describe("what is handed down", () => {
   it("is the gold of a run, however it ended", () => {

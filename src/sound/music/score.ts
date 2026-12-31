@@ -17,13 +17,23 @@ const pieceOf = ({ rooms }: Castle): PieceName => {
   return shape % 2 === 0 ? "castle" : "loft"
 }
 
+const kindOf = ({ kind }: Foe): FoeKind => foes[kind]
+
+const goneOf = (lord: Foe) => 1 - lord.health / kindOf(lord).health
+
 /**
- * From 0, as it comes, to 1, as it falls. Each crack in its bell is a third of the
- * way: the music never gets there before it, and goes on with it at once.
+ * From 0, as they come, to 1, as the last one falls. For one that came alone, each
+ * crack in its bell is a third of the way: the music never gets there before it, and
+ * goes on with it at once. Of two, the one that is left has come half of the way.
  */
-const despairOf = ({ kind, cracks, health }: Foe) => {
-  const gone = 1 - health / foes[kind].health
-  return Math.max(cracks / 3, Math.min(gone, (cracks + 0.99) / 3))
+const despairOf = (lords: readonly Foe[]) => {
+  const fallen = lords.filter(({ isAlone }) => isAlone).length
+  const came = lords.length + fallen
+  if (came === 1) {
+    const [{ cracks }] = lords
+    return Math.max(cracks / 3, Math.min(goneOf(lords[0]), (cracks + 0.99) / 3))
+  }
+  return lords.reduce((sum, lord) => sum + goneOf(lord), fallen) / came
 }
 
 /** The music for what is shown, or null for silence. */
@@ -34,8 +44,8 @@ export const scoreOf = (screen: Screen): Score | null => {
   // The end of a run has a music of its own, in `moments.ts`.
   if (ending) return null
   const { foes: here, color } = rooms[at]
-  const lord = here.find(({ kind }) => (foes[kind] as FoeKind).isBoss)
-  if (lord) return { piece: "boss", feeling: despairOf(lord) }
+  const lords = here.filter((foe) => kindOf(foe).isBoss)
+  if (lords.length > 0) return { piece: "boss", feeling: despairOf(lords) }
   const isTreasure = templates[castle.rooms[at].template].kind === "treasure"
   return { piece: isTreasure ? "treasure" : pieceOf(castle), feeling: color }
 }

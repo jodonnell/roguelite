@@ -1,6 +1,7 @@
 import type { Body, Box, Direction } from "@/src/sim/body"
 import { isLedgeAhead } from "@/src/sim/body"
-import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import type { FoeName } from "./index"
 
@@ -41,8 +42,16 @@ export type Foe = Body & {
   isWarded: boolean
   /** The hero's gold that it has on it. */
   purse: number
+  /** Its pocket has been emptied from behind. */
+  isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
+  /** How many attacks it has begun, if it takes turns with another. */
+  turns: number
+  /** The last one that it did by itself. */
+  solo: string
+  /** The other one that it fought with has fallen, or never was there. */
+  isAlone: boolean
 }
 
 /** Something beside its body that belongs to it, such as a claw. */
@@ -70,7 +79,7 @@ export type FoeKind = Readonly<{
   isHarmless?: (foe: Foe) => boolean
   /** What it leaves behind when it falls. */
   gold: number
-  /** The doors are shut while it lives, and the run is won when it falls. */
+  /** The doors are shut while one lives, and the run is won when the last falls. */
   isBoss?: boolean
   /** It comes down into the room from so far above its place. */
   fallsIn?: number
@@ -84,6 +93,8 @@ export type FoeKind = Readonly<{
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */
   guards?: (foe: Foe, run: Run, direction: Direction) => boolean
+  /** How many times over a blow counts now. Once, if nothing is said. */
+  softness?: (foe: Foe) => number
   /** How long its moods last now, as a part of what they usually do. */
   pace?: (foe: Foe) => number
   /** Decides what it does in a step: its mood and its speed. */
@@ -136,17 +147,21 @@ export const patrol = (foe: Foe, grid: Grid, speed: number) => {
   foe.vx = foe.facing * speed
 }
 
-/** Whether the hero is before it, about as high as it is, with no wall between. */
+/**
+ * Whether the hero is before it, about as high as it is, with no wall between. It
+ * sees up and down a slope too.
+ */
 export const seesHeroAhead = (foe: Foe, run: Run, reach: number): boolean => {
   const { hero } = run
   const { grid } = run.rooms[run.at]
   const ahead = (hero.x - foe.x) * foe.facing
   if (ahead < 0 || ahead > reach) return false
-  if (hero.y < foe.y - foe.height || hero.y - hero.height > foe.y) return false
-  const row = Math.floor((foe.y - foe.height / 2) / CELL)
+  const floor = walkTo(grid, foe, hero.x) ?? foe.y
+  if (hero.y < floor - foe.height || hero.y - hero.height > floor) return false
+  if (floor !== foe.y) return true
   const [from, to] = [foe.x, hero.x].sort((a, b) => a - b)
   for (let x = from; x < to; x += CELL / 2) {
-    if (cellAt(grid, Math.floor(x / CELL), row) === "solid") return false
+    if (isStoneAt(grid, x, foe.y - foe.height / 2)) return false
   }
   return true
 }

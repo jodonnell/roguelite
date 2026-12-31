@@ -3,15 +3,29 @@ import { CELL } from "@/src/sim/grid"
 import { type Heir, statsOf } from "@/src/sim/heirs"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, hurtHero } from "@/src/sim/hurt"
-import { buy, costOf, createLegacy } from "@/src/sim/legacy"
+import { buy, costOf, createLegacy, endRun, isOpen } from "@/src/sim/legacy"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
-import { FEATHERS } from "@/src/sim/upgrades/upgrade"
-import { play, playUntil, runIn } from "./play"
+import { FEATHERS, type Upgrade } from "@/src/sim/upgrades/upgrade"
+import { newRun, play, playUntil, runIn } from "./play"
 
 const names = Object.keys(upgrades) as UpgradeName[]
 const heir: Heir = { name: "Wren", hero: "bellguard", quirk: "storyteller" }
 
 const rich = () => ({ ...createLegacy(1), gold: 1_000_000 })
+
+const run = newRun()
+/** A family that has done all that opens an upgrade, and nothing more. */
+const readyFor = (name: UpgradeName) => {
+  const legacy = rich()
+  const { needs }: Upgrade = upgrades[name]
+  if (needs?.type === "lit") {
+    legacy.levels[needs.upgrade as UpgradeName] = needs.level
+  } else if (needs?.type === "bosses") legacy.bosses = needs.count
+  else if (needs) {
+    endRun(legacy, { ...run, heir: { ...heir, hero: needs.hero } })
+  }
+  return legacy
+}
 
 describe("buying an upgrade", () => {
   it("takes its price and gives a level", () => {
@@ -31,7 +45,7 @@ describe("buying an upgrade", () => {
   })
 
   it.each(names)("costs more each time, until %s is complete", (name) => {
-    const legacy = rich()
+    const legacy = readyFor(name)
     let last = 0
     while (costOf(legacy, name) !== null) {
       const cost = costOf(legacy, name) ?? 0
@@ -44,9 +58,57 @@ describe("buying an upgrade", () => {
   })
 })
 
+describe("an upgrade that is closed", () => {
+  const closed = names.filter((name) => (upgrades[name] as Upgrade).needs)
+
+  it("can't be bought, whatever is paid, until it opens", () => {
+    for (const name of closed) {
+      const legacy = rich()
+      expect(isOpen(legacy, name), name).toBe(false)
+      expect(costOf(legacy, name)).toBe(null)
+      expect(buy(legacy, name)).toBe(false)
+      expect(legacy).toEqual(rich())
+      expect(isOpen(readyFor(name), name), name).toBe(true)
+      expect(buy(readyFor(name), name)).toBe(true)
+    }
+  })
+
+  it("waits for something that can come to be", () => {
+    for (const name of closed) {
+      const { needs }: Upgrade = upgrades[name]
+      if (needs?.type !== "lit") continue
+      expect(names).toContain(needs.upgrade)
+      const { levels } = upgrades[needs.upgrade as UpgradeName]
+      expect(needs.level).toBeLessThanOrEqual(levels)
+      // One closed thing behind another would be too far away.
+      expect(closed).not.toContain(needs.upgrade)
+    }
+  })
+
+  it("leaves enough open for the first heirs", () => {
+    const open = names.filter((name) => isOpen(createLegacy(1), name))
+    expect(open.length).toBeGreaterThan(5)
+  })
+})
+
 describe("the upgrades", () => {
-  it.each(names)("%s changes every hero at every level", (name) => {
+  it("do the same in whatever order they were bought", () => {
     for (const hero of Object.keys(heroes) as HeroName[]) {
+      const all = names.map((name) => [name, 1] as const)
+      const there = statsOf({ ...heir, hero }, Object.fromEntries(all))
+      const back = Object.fromEntries(all.toReversed())
+      expect(statsOf({ ...heir, hero }, back)).toEqual(there)
+    }
+  })
+
+  it.each(names)("%s changes its heroes at every level", (name) => {
+    const { onlyFor }: Upgrade = upgrades[name]
+    for (const hero of Object.keys(heroes) as HeroName[]) {
+      if (onlyFor && onlyFor !== hero) {
+        const without = statsOf({ ...heir, hero }, {})
+        expect(statsOf({ ...heir, hero }, { [name]: 1 })).toEqual(without)
+        continue
+      }
       let last = statsOf({ ...heir, hero }, {})
       for (let level = 1; level <= upgrades[name].levels; level += 1) {
         const next = statsOf({ ...heir, hero }, { [name]: level })

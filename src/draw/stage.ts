@@ -43,6 +43,13 @@ export const createStage = async (): Promise<Stage> => {
       (height - STAGE_HEIGHT * scale) / 2,
     )
   }
+  // Zoomed, or on another screen, the picture gets as many pixels as fit there. A
+  // browser may tell of that late, so it is looked at in each frame.
+  app.ticker.add(() => {
+    const { devicePixelRatio, innerWidth, innerHeight } = window
+    if (app.renderer.resolution === devicePixelRatio) return
+    app.renderer.resize(innerWidth, innerHeight, devicePixelRatio)
+  })
   app.renderer.on("resize", fit)
   fit()
   return { app, root }

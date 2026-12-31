@@ -3,7 +3,12 @@ import { buildCastle } from "./castle"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
+import { createFinds } from "./finds/bag"
+import { canOpen, chooseCard } from "./finds/offers"
+import { placeSeller } from "./finds/seller"
+import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
+import { NO_HELP } from "./help"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -13,15 +18,18 @@ import { quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
 import { createRoom } from "./room"
 import { rooms } from "./rooms"
-import { readPicture, SIDES } from "./rooms/template"
+import { readPicture, type RoomTemplate } from "./rooms/template"
 import { castSpell } from "./spell"
 import type { Run } from "./state"
 import { stepFoes } from "./stepFoes"
+import { holdPiece } from "./furniture/piece"
+import { holdOnLedges, stepFurniture } from "./stepFurniture"
 import { stepShots } from "./stepShots"
 import { strike } from "./strike"
 import type { Stats } from "./stats"
 import { stepThrown } from "./thrown"
 import { placeWeapons, rewardRoom, takeWeapon } from "./stands"
+import { stepTricks } from "./tricks"
 import type { Levels } from "./upgrades"
 import { type WeaponName, weapons } from "./weapons"
 
@@ -43,16 +51,17 @@ export const startRun = ({
 }: RunOptions): Run => {
   const keeper = { random }
   const castle = buildCastle(keeper)
-  const plans = castle.rooms.map(({ template }) =>
-    readPicture(rooms[template].picture),
-  )
+  const plans = castle.rooms.map(({ template }) => readPicture(rooms[template]))
+  const furnitureIn = (room: number): RoomTemplate["furniture"] =>
+    rooms[castle.rooms[room].template].furniture
   const start = plans[castle.start].marks.find(({ mark }) => mark === "@")
   if (!start) throw new Error("The start room has no @ for the hero")
   const built = plans.map((plan, room) =>
     createRoom(
       plan,
-      SIDES.filter((side) => castle.rooms[room].exits[side] !== undefined),
+      castle.rooms[room].exits.map(({ door }) => plan.doors[door]),
       color,
+      furnitureIn(room),
     ),
   )
   built.forEach((room, i) =>
@@ -64,6 +73,7 @@ export const startRun = ({
     heir,
     levels,
     stats,
+    help: NO_HELP,
     castle,
     rooms: built,
     at: castle.start,
@@ -72,6 +82,7 @@ export const startRun = ({
     weapon: null,
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
+    finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -79,6 +90,7 @@ export const startRun = ({
     events: [],
   }
   placeWeapons(run)
+  placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -88,22 +100,32 @@ export const startRun = ({
 export const stepRun = (run: Run, input: Input) => {
   run.events = []
   const { hero } = run
-  const { grid, foes, loot } = run.rooms[run.at]
+  const { grid, foes, loot, pieces } = run.rooms[run.at]
   if (run.ending) run.endingSteps += 1
   const held = run.ending === "fallen" ? NO_INPUT : input
-  if (run.freeze > 0) {
-    run.freeze -= 1
-    readInput(hero, held)
+  const { offer } = run.finds
+  if (offer || run.freeze > 0) {
+    if (offer) chooseCard(run, offer, held)
+    else {
+      run.freeze -= 1
+      readInput(hero, held)
+    }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    for (const piece of pieces) holdPiece(piece)
+    holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     return
   }
+  const ride = stepFurniture(run)
+  const wasGrounded = hero.isGrounded
   stepHero(hero, run.stats, held, grid, run.events)
+  holdOnLedges(run, wasGrounded, ride)
   run.step += 1
   const { step }: Quirk = quirks[run.heir.quirk]
   if (!run.ending) step?.(run)
-  takeWeapon(run)
+  if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
+  stepTricks(run)
   strike(run)
   stepThrown(run)
   stepLeaves(run)
@@ -113,5 +135,6 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFinds(run)
   goThroughDoors(run)
 }
