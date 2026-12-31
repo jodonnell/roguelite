@@ -49,6 +49,11 @@ const BESIDE_START_ODDS = 4
  */
 const SHORT = 5
 const SHORT_ODDS = 3
+/**
+ * A hall for the way home is seldom there where the first room already has two ways on.
+ * So of those castles where it has one, only one in so many is taken.
+ */
+const ONE_WAY_ODDS = 2
 /** One in this many pairs of doors that meet is open, for a way round. */
 const SHORTCUT_ODDS = 2
 
@@ -587,9 +592,9 @@ const hasSideHall = (keeper: Keeper, castle: Castle, relaxed: number) => {
   const { away } = castle.rooms[castle.boss]
   if (away < SHORT) return false
   if (away === SHORT && draw(keeper, SHORT_ODDS) > 0) return false
-  const isBeside = castle.rooms[castle.start].exits.some(
-    ({ to }) => to === first,
-  )
+  const { exits } = castle.rooms[castle.start]
+  if (exits.length === 1 && draw(keeper, ONE_WAY_ODDS) > 0) return false
+  const isBeside = exits.some(({ to }) => to === first)
   return !isBeside || draw(keeper, BESIDE_START_ODDS) === 0
 }
 
