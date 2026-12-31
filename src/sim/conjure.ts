@@ -85,10 +85,14 @@ export const castFound = (run: Run) => {
   const { hero, spell } = run
   if (!spell || hero.conjureWait === 0 || run.ending) return
   const both = bothOf(run)
+  // The key waits until the hero has its hands free, if there is no reflex.
   const isAble =
     hero.move === "free" ||
     ((hero.move === "hurt" || hero.move === "knack") &&
-      both.some((held) => spellOf(held.name).isReflex && isDue(run, held)))
+      both.some(
+        (held) =>
+          spellOf(held.name).isReflex && (held === spell || isDue(run, held)),
+      ))
   if (!isAble) return
   hero.conjureWait = 0
   const order = both.toSorted(
