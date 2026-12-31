@@ -4,8 +4,8 @@ import type { Run } from "@/src/sim/state"
 import type { Lift } from "./lift"
 
 export type Bee = Body & {
-  /** With its keeper, on its way out, on a foe, or carrying somebody. */
-  task: "home" | "out" | "sting" | "carry"
+  /** With its keeper, on its way out, on a foe, carrying somebody, or knocked out. */
+  task: "home" | "out" | "sting" | "carry" | "down"
   /** The number of the foe it was sent to. */
   foe: number
   /** For how many steps it has been at its task. */
@@ -32,8 +32,8 @@ export type BeekeeperKnack = {
   /** Whom they carry, if they do. */
   lift: Lift | null
   flung: Flung | null
-  /** They have carried her since she last stood, or last hit something. */
-  hasFlown: boolean
+  /** The last of the strokes for which one of them was sent. */
+  stroke: number
 }
 
 export type Place = Readonly<{ x: number; y: number }>

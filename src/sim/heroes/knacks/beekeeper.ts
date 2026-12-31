@@ -1,6 +1,6 @@
 import { holdStill } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { stingFoe } from "@/src/sim/hurt"
+import { hurtFoe, stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import {
   type Bee,
@@ -12,22 +12,32 @@ import {
   setTask,
   tell,
 } from "./bees/bee"
-import { afterLift, flyKeeper, stepLift, tryLift } from "./bees/lift"
+import { guard, lie } from "./bees/guard"
+import {
+  afterLift,
+  flyKeeper,
+  letGo,
+  stepLift,
+  tryFly,
+  tryLift,
+} from "./bees/lift"
+import { readStroke, send } from "./bees/order"
 import type { Knack } from "./knack"
 
 /*
- * Bees that fight along. A blow that lands sends one of them out to what it hit,
- * and with the key, they carry whoever is the lighter one: that foe, or her.
+ * She hardly hurts anybody herself: her five bees do, and she commands them. Each
+ * is either on a foe, or at home, where it guards her and helps to carry her.
  */
 
-const STINGS = 7
 const FIRST_STING = 12
-const STING_EVERY = 30
+const STING_EVERY = 24
+/** As it comes down on a foe, a bee stings harder, and stops it. */
+const FIRST_DAMAGE = 1.8
+const FIRST_PUSH = 0.25
 
 const OUT_SPEED = 21
 const CARRY_SPEED = 34
 const HOME_SPEED = 26
-const SCATTER_SPEED = 26
 /** From where its foe fell, it goes on to another that is as near as this. */
 const NEXT_WITHIN = 460
 
@@ -61,15 +71,6 @@ const gather = ({ bees }: BeekeeperKnack, run: Run) => {
     Object.assign(bee, placeAtHome(run, i), { vx: 0, vy: 0 })
     holdStill(bee)
   })
-}
-
-/** Sends out one of those that are home, if there is any. */
-const send = ({ bees }: BeekeeperKnack, foe: Foe) => {
-  const bee = bees.find(({ task }) => task === "home")
-  if (!bee) return
-  bee.foe = foe.id
-  bee.stings = STINGS
-  setTask(bee, "out")
 }
 
 const nextFoe = ({ rooms, at }: Run, bee: Bee): Foe | undefined => {
@@ -108,7 +109,11 @@ const attack = (run: Run, bee: Bee, i: number) => {
   }
   const isThere = flyTo(bee, around, OUT_SPEED, bee.task === "out" ? 0.4 : 0.5)
   if (bee.task === "out") {
-    if (isThere) setTask(bee, "sting")
+    if (!isThere) return
+    setTask(bee, "sting")
+    const damage = run.stats.beeDamage * FIRST_DAMAGE
+    const way = bee.vx < 0 ? -1 : 1
+    hurtFoe(run, foe, damage, way, { kind: "knack", push: FIRST_PUSH })
     return
   }
   if (bee.taskSteps % STING_EVERY !== FIRST_STING) return
@@ -125,7 +130,7 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     bees: [],
     lift: null,
     flung: null,
-    hasFlown: false,
+    stroke: 0,
   }),
 
   step(state, run) {
@@ -133,8 +138,8 @@ export const beekeeper: Knack<BeekeeperKnack> = {
       state.bees = createBees(run)
       gather(state, run)
     }
-    if (run.hero.isGrounded) state.hasFlown = false
     tryLift(state, run)
+    tryFly(state, run)
     stepLift(state, run)
   },
 
@@ -147,35 +152,30 @@ export const beekeeper: Knack<BeekeeperKnack> = {
     if (isOwn || !flung) blow.isMighty = true
   },
 
-  hit(state, _, { kind, foe }) {
-    if (kind === "knack") return
-    state.hasFlown = false
-    send(state, foe)
+  // A plunge or a throw points as well, once it has landed.
+  hit(state, run, { kind, foe }) {
+    if (kind === "plunge" || kind === "throw") send(state, run, foe)
   },
 
+  takes: guard,
+
   after(state, run) {
+    readStroke(state, run)
     afterLift(state, run)
     const { bees } = state
     bees.forEach((bee, i) => {
       holdStill(bee)
       bee.taskSteps += 1
-      if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
+      if (bee.task === "down") lie(run, bee)
+      else if (bee.task === "home") flyTo(bee, placeAtHome(run, i), HOME_SPEED)
       else if (bee.task === "carry") {
         flyTo(bee, placeOver(run, i, foeWith(run, bee.foe)), CARRY_SPEED, 0.6)
       } else attack(run, bee, i)
     })
   },
 
-  // A blow to their keeper scatters them, wherever they are.
-  hurt(state) {
-    state.lift = null
-    state.bees.forEach((bee, i) => {
-      const way = (i / state.bees.length) * Math.PI * 2
-      bee.vx += Math.cos(way) * SCATTER_SPEED
-      bee.vy += Math.sin(way) * SCATTER_SPEED
-      setTask(bee, "home")
-    })
-  },
+  // Nobody carries anything on when their keeper is hurt.
+  hurt: letGo,
 
   enteredRoom(state, run) {
     state.lift = null

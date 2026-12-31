@@ -89,6 +89,14 @@ const createBeeView = () => {
       halo.alpha = task === "carry" ? 0.8 : 0
       view.scale.set(ahead * SCALE, SCALE)
       view.rotation = ahead * turn
+      view.alpha = 1
+      if (task === "down") {
+        // On its back, with its wings under it.
+        view.rotation = isFast
+          ? time * 0.4
+          : Math.PI + Math.sin(time * 0.3) * 0.12
+        view.position.set(x, y - 9)
+      }
       wings.forEach((one, i) => {
         one.position.set(-2 + i * 5, -10)
         one.rotation = Math.sin(time * 1.9 + i * 0.8) * 0.55 - 0.1
@@ -182,6 +190,22 @@ export const beekeeper: KnackLook = {
           return
         case "whistle":
           sparks.ring(at, 90, HONEY)
+          return
+        case "part":
+          sparks.crack(at, { reach: 70, colors: HONEY })
+          sparks.burst(at, { count: 6, size: 18, vy: -2, ...honey })
+          return
+        case "send":
+          sparks.burst(at, { count: 3, size: 14, life: 14, ...honey })
+          return
+        // They made a wall for her, and it is what she would have felt.
+        case "guard":
+          sparks.ring(at, 150, HONEY)
+          sparks.crack(at, { reach: 110, colors: HONEY })
+          return
+        case "picked":
+          sparks.ring(at, 60, HONEY)
+          sparks.burst(at, { count: 5, size: 14, vy: -3, ...honey })
           return
         case "lift":
         case "carry":

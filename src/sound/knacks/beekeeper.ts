@@ -16,6 +16,27 @@ export const beekeeper: KnackSounds = {
     tone(synth, { from: 1500, to: 2350, length: 0.1, ...breath })
     tone(synth, { from: 2350, to: 1900, after: 0.1, length: 0.14, ...breath })
   },
+  // "There!", and off it goes.
+  send(synth) {
+    const from = vary(300, 0.08)
+    const dart = { length: 0.14, loud: 0.1, cutoff: 1800 }
+    tone(synth, { type: "sawtooth", from, to: from * 2.2, ...dart })
+    tone(synth, { from: 900, to: 1200, length: 0.05, loud: 0.08 })
+  },
+  guard(synth) {
+    swarm(synth, 420, 200, 0.22)
+    tone(synth, { from: 210, to: 90, length: 0.16, loud: 0.35 })
+    noise(synth, { from: 1800, to: 700, length: 0.09, loud: 0.2 })
+  },
+  part(synth) {
+    const from = vary(700, 0.1)
+    tone(synth, { from, to: from * 0.4, length: 0.09, loud: 0.2 })
+  },
+  picked(synth) {
+    const chirp = { length: 0.07, loud: 0.12 }
+    tone(synth, { from: 620, to: 930, ...chirp })
+    tone(synth, { from: 930, to: 1240, after: 0.07, ...chirp })
+  },
   sting(synth) {
     const from = vary(420, 0.12)
     const buzz = { length: 0.06, loud: 0.07, cutoff: 1500 }

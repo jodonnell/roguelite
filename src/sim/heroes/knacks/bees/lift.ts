@@ -2,7 +2,7 @@ import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { daze } from "@/src/sim/champions/bearing"
 import { FOE_GRAVITY, type Foe } from "@/src/sim/foes/foe"
 import { startMove } from "@/src/sim/hero"
-import { hurtFoe } from "@/src/sim/hurt"
+import { hurtFoe, stingFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
 import { burst, cutShots } from "@/src/sim/stepShots"
@@ -19,7 +19,7 @@ import {
 } from "./bee"
 
 /*
- * Bees carry whoever is the lighter one: the foe that they are on, or their keeper.
+ * What bees carry: the foe that they are on, or their keeper as she dashes.
  */
 
 export type Lift = {
@@ -31,6 +31,7 @@ export type Lift = {
 }
 
 const LIFT_REST = 20
+const PARTING_DAMAGE = 2.2
 
 /** They get hold of it first, which is seen before it flies. */
 export const GRIP_STEPS = 6
@@ -55,8 +56,11 @@ const CRASH_ASIDE = 110
 /** For how long it lies there and sees stars. */
 const CRASH_DAZE = 34
 
-const FLY_STEPS = 16
-const FLY_STEPS_PER_BEE = 7
+/** Nobody pulls at her collar: she doesn't get far. */
+const STUMBLE_STEPS = 6
+const TAKE_OFF_STEPS = 9
+const FLY_STEPS = 14
+const FLY_STEPS_PER_BEE = 8
 const FLY_SPEED = 11
 const FLY_UP = 9
 const FLY_TURN = 0.2
@@ -75,12 +79,20 @@ const lightest = ({ bees }: BeekeeperKnack, run: Run): Foe | undefined => {
 const carriers = ({ bees }: BeekeeperKnack) =>
   bees.filter(({ task }) => task === "carry")
 
-const letGo = (state: BeekeeperKnack) => {
+export const letGo = (state: BeekeeperKnack) => {
   state.lift = null
   for (const bee of carriers(state)) setTask(bee, "home")
 }
 
-/** The key was pressed. */
+/** It stings once more as it is called away, and means it. */
+const partFrom = (run: Run, bee: Bee) => {
+  const foe = foeWith(run, bee.foe)
+  if (foe && stingFoe(run, foe, run.stats.beeDamage * PARTING_DAMAGE)) {
+    tell(run, "part", middleOf(bee))
+  }
+}
+
+/** The key was pressed: they lift the foe that they are on, or come home. */
 export const tryLift = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
   if (hero.spellWait === 0 || hero.spellRest > 0 || state.lift) return
@@ -89,27 +101,42 @@ export const tryLift = (state: BeekeeperKnack, run: Run) => {
   hero.spellRest = LIFT_REST
   const { bees } = state
   const foe = lightest(state, run)
-  const home = bees.filter(({ task }) => task === "home")
-  if (!foe && home.length === 0) {
-    for (const bee of bees) setTask(bee, "home")
+  if (!foe) {
+    for (const bee of bees) {
+      if (bee.task === "sting") partFrom(run, bee)
+      if (bee.task !== "down") setTask(bee, "home")
+    }
     tell(run, "whistle", { x: hero.x, y: hero.y - hero.height })
     return
   }
-  if (!foe && state.hasFlown) return
-  const all = foe ? [...home, ...bees.filter((bee) => isOn(bee, foe.id))] : home
+  const all = bees.filter((bee) => bee.task === "home" || isOn(bee, foe.id))
   for (const bee of all) {
-    bee.foe = foe?.id ?? -1
+    bee.foe = foe.id
     setTask(bee, "carry")
   }
-  if (foe) {
-    const until = LIFT_STEPS + LIFT_STEPS_PER_BEE * all.length
-    state.lift = { foe: foe.id, steps: 0, until }
-    tell(run, "lift", middleOf(foe))
+  const until = LIFT_STEPS + LIFT_STEPS_PER_BEE * all.length
+  state.lift = { foe: foe.id, steps: 0, until }
+  tell(run, "lift", middleOf(foe))
+}
+
+/** A dash goes on in the air for as long as its key is held, if any are home. */
+export const tryFly = (state: BeekeeperKnack, run: Run) => {
+  const { hero } = run
+  if (hero.move !== "dash" || state.lift) return
+  const home = state.bees.filter(({ task }) => task === "home")
+  if (home.length === 0) {
+    if (hero.moveSteps < STUMBLE_STEPS) return
+    startMove(hero, "free")
+    hero.vx = hero.facing * run.stats.speed
     return
   }
-  const until = FLY_STEPS + FLY_STEPS_PER_BEE * all.length
+  if (!hero.held.dash || hero.moveSteps < TAKE_OFF_STEPS) return
+  for (const bee of home) {
+    bee.foe = -1
+    setTask(bee, "carry")
+  }
+  const until = FLY_STEPS + FLY_STEPS_PER_BEE * home.length
   state.lift = { foe: null, steps: 0, until }
-  state.hasFlown = true
   startMove(hero, "knack")
   tell(run, "carry", middleOf(hero))
 }
@@ -188,9 +215,8 @@ export const flyKeeper = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
   const { lift } = state
   const { held } = hero
-  const wantsOut =
-    hero.attackWait > 0 || hero.jumpWait > 0 || hero.dashWait * hero.dashes > 0
-  if (!lift || !held.spell || lift.steps > lift.until || wantsOut) {
+  const wantsOut = hero.attackWait > 0 || hero.jumpWait > 0
+  if (!lift || !held.dash || lift.steps > lift.until || wantsOut) {
     letGo(state)
     startMove(hero, "free")
     hero.vy *= 0.6
