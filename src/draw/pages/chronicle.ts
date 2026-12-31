@@ -1,4 +1,10 @@
-import { Container, Graphics, Rectangle } from "pixi.js"
+import {
+  type ColorMatrix,
+  ColorMatrixFilter,
+  Container,
+  Graphics,
+  Rectangle,
+} from "pixi.js"
 import type { Screen } from "@/src/session/game"
 import { DEED_PANE, placeOfDeed } from "@/src/session/places"
 import { type DeedName, deedNames, deedOf, isFolly } from "@/src/sim/deeds"
@@ -24,8 +30,33 @@ const TITLE_X = 701
 /** A new pane is set in so long after the page has come, and then one more. */
 const FIRST_AT = 0.7
 const NEXT_AFTER = 0.55
-const SHADE = "#23235a"
 const SMALL = 1.3
+
+/** What isn't done yet is a drawing in one color: only how bright it is differs. */
+const drawingIn = ([red, green, blue]: readonly number[]) => {
+  const filter = new ColorMatrixFilter()
+  type Row = [number, number, number, number, number]
+  const row = (part: number, add: number): Row => [
+    0.4 * part,
+    0.5 * part,
+    0.3 * part,
+    0,
+    add,
+  ]
+  const made: ColorMatrix = [
+    ...row(red, 0.05),
+    ...row(green, 0.05),
+    ...row(blue, 0.11),
+    0,
+    0,
+    0,
+    1,
+    0,
+  ]
+  filter.matrix = made
+  return filter
+}
+const DRAWING = [0.44, 0.45, 0.72]
 
 /** What a deed is good for, in a few words. */
 const rewardOf = (reward: Reward): string => {
@@ -47,6 +78,8 @@ export const createChroniclePage = (hands: Hands): Page => {
   const title = say("The chronicle", TITLE_X, 62, { size: 56 })
   const total = say("", DEED_PANEL.x, 76, { size: 40, color: GOLD })
   const panes = new Container()
+  /** Those that aren't done: all go through one filter at once. */
+  const drawings = new Container({ filters: [drawingIn(DRAWING)] })
   const ring = new Graphics()
   const { width: w, height: h } = DEED_PANE
   for (const [color, width] of [
@@ -60,7 +93,16 @@ export const createChroniclePage = (hands: Hands): Page => {
   const panel = new Container()
   const hints = createHints(TITLE_X, 1040, 27)
   const content = new Container({
-    children: [title, total, panes, ring, shards.view, panel, hints.view],
+    children: [
+      title,
+      total,
+      drawings,
+      panes,
+      ring,
+      shards.view,
+      panel,
+      hints.view,
+    ],
   })
   const view = new Container({
     children: [surface.view, createTurner(hands), content],
@@ -107,7 +149,7 @@ export const createChroniclePage = (hands: Hands): Page => {
         ...placeOfDeed(name),
         children: [picture, sign],
       })
-      panes.addChild(view)
+      drawings.addChild(view)
       const hop = createSpring(0, { stiffness: 0.2, damping: 0.7 })
       return { name, view, picture, sign, hop }
     })
@@ -129,7 +171,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       ? say("?", 0, 0, { ...bare, size: 150, color: "#ee8abc" })
       : pictureOf(name)
     if (!isSecret) picture.scale.set(2.3)
-    if (!isDone && !isSecret) picture.tint = SHADE
+    if (!isDone && !isSecret) picture.filters = [drawingIn(DRAWING)]
     picture.position.set(x, top + 158)
     panel.addChild(
       picture,
@@ -235,13 +277,13 @@ export const createChroniclePage = (hands: Hands): Page => {
       shards.draw(0)
       ring.position.set(springs[0].now(), springs[1].now())
       ring.scale.set(1 + 0.02 * Math.sin((time * STEPS_PER_SECOND) / 12))
-      for (const { name, picture, sign, hop } of made) {
+      for (const { name, view: pane, picture, sign, hop } of made) {
         const has = isIn(name)
-        const isSecret = isFolly(name) && !has
+        const isSecret = isFolly(name) && !done.includes(name)
         picture.visible = !isSecret
         sign.visible = isSecret
-        picture.tint = has ? "#ffffff" : SHADE
-        picture.alpha = has ? 1 : 0.8
+        const layer = has ? panes : drawings
+        if (pane.parent !== layer) layer.addChild(pane)
         const size = SMALL * (1 + hop.now() + (name === chosen ? 0.08 : 0))
         picture.scale.set(size)
       }
@@ -250,7 +292,7 @@ export const createChroniclePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["look", "Look around"],
-          fresh.length > 0 ? ["confirm", "Go on"] : ["back", "Back"],
+          ["back", "Back"],
         ],
         hands.device(),
       )

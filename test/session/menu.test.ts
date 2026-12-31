@@ -105,6 +105,15 @@ describe("the way to the options", () => {
     expect(game.screen.name).toBe("heirs")
   })
 
+  it("leads to the left and right as well, as the choices stand in a row", () => {
+    const { press, menu, game } = all
+    press("right")
+    expect(menu.title).toBe("options")
+    press("left")
+    expect(menu.title).toBe("begin")
+    expect(game.screen.name).toBe("title")
+  })
+
   it("leads from the pause, and the run stands still for all of it", () => {
     const { press, menu, toRun, wait } = all
     const screen = toRun()

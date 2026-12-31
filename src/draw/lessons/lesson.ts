@@ -24,11 +24,18 @@ export type Lesson = Readonly<{
    * first 6 are seen. Without an `@`, one stands on the furniture.
    */
   picture: string
+  /** How large it is there, for one that needs more than that to be seen. */
+  size?: number
   furniture?: Readonly<Record<number, FurnitureName>>
   /** Stands in this column, to be taken. */
   stand?: Readonly<{ weapon: WeaponName; column: number }>
   /** What is pressed in it, over and over. */
   beats: readonly Beat[]
+  /**
+   * It is in every castle, and comes only once this is so. Without it, a lesson is for
+   * the first castle, and there from the start.
+   */
+  comes?: (run: Run) => boolean
   /** Whether it was done in this step. */
   isDone: (run: Run) => boolean
 }>

@@ -71,6 +71,9 @@ const FIRE_STEPS = 18
 /** Bees that wait fly around the hero this far off. */
 const SWARM = { wide: 62, high: 26, up: 96 }
 
+/** How far over the head a crown hovers. */
+const CROWN_OVER = 22
+
 const clamp = (value: number) => Math.max(0, Math.min(1, value))
 const hasFoes = ({ rooms, at }: Run) => rooms[at].foes.length > 0
 /** The same number for the same two each time, from 0 to 1. */
@@ -518,7 +521,9 @@ export const createFindsView = (): FindsView => {
     },
     wear(run, { crown }) {
       if (isWhole(run) && !run.ending) {
-        worn.put(headCrown, { x: crown.x, y: crown.y + 6, angle: crown.turn })
+        // It hovers over the head, which stays the hero's own.
+        const y = crown.y - CROWN_OVER + Math.sin(run.step / 24) * 3
+        worn.put(headCrown, { x: crown.x, y, angle: crown.turn * 0.4 })
       }
       worn.finish()
     },

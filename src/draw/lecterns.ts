@@ -1,3 +1,5 @@
+import { createHints } from "./pages/keys"
+import type { Hands } from "./pages/page"
 import { Container, Graphics } from "pixi.js"
 import { CELL } from "@/src/sim/grid"
 import { type Lectern, lecternNear } from "@/src/sim/lecterns"
@@ -133,11 +135,8 @@ const createLectern = (lectern: Lectern, wide: number) => {
     hasEdge: true,
   })
   line.anchor.set(0.5, 0)
-  const key = words("Up: take it", 0, line.y + line.height + 18, {
-    size: 25,
-    color: "#ffd45a",
-    hasEdge: true,
-  })
+  const hints = createHints(0, line.y + line.height + 26, 25)
+  const key = hints.view
   const text = new Container({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, x)),
@@ -145,12 +144,19 @@ const createLectern = (lectern: Lectern, wide: number) => {
   )
   text.alpha = 0
   view.addChild(text)
-  return { view, held, lectern, light, emblem, text: { all: text, key } }
+  return {
+    view,
+    held,
+    lectern,
+    light,
+    emblem,
+    text: { all: text, key, hints },
+  }
 }
 type Shown = ReturnType<typeof createLectern>
 
 /** The spells that wait in a room to be read. */
-export const createLecternsView = (): LecternsView => {
+export const createLecternsView = (hands: Hands): LecternsView => {
   preloadGlass([stand])
   const view = new Container()
   const calmOf = createCalm()
@@ -193,6 +199,7 @@ export const createLecternsView = (): LecternsView => {
         light.alpha = 0.8 + Math.sin(time * 0.07) * 0.2
         emblem.position.set(0, -FLOATS_AT + Math.sin(time * 0.05) * 6)
         emblem.rotation = Math.sin(time * 0.037) * 0.09
+        text.hints.draw([["take", "Take it"]], hands.device())
         text.key.alpha = near === lectern ? 1 : 0.55
         text.all.alpha += ((isRead ? calm : 0) - text.all.alpha) * COMES_BY
       }
