@@ -13,7 +13,7 @@ import {
 } from "./piece"
 
 /** How large it is to each side, and how high its middle is over the floor. */
-export const PORTHOLE = { reach: 60, high: 172 }
+export const PORTHOLE = { reach: 74, high: 186 }
 /** It waits for so long, and then knocks again, each knock so long after the last. */
 const WAITS = 120
 export const KNOCK_EVERY = 28

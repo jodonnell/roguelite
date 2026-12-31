@@ -72,8 +72,6 @@ const cup: Glass = [
       ...CHINA,
       strokes: [
         line([-28, -25, 0, -21, 28, -25], 3, { paint: "#5a7ad0" }),
-        // A small heart of blue on it, and the stump of the handle
-        line([-5, -13, 0, -8, 6, -14], 4, { paint: "#5a7ad0" }),
         wash([-20, -14, -12, -4], 7, 0.4),
       ],
     },
@@ -98,6 +96,16 @@ const tea: Glass = [
     painted: { ...MILK, deep: "#c06a4a" },
   },
 ]
+/** One on the side of the cup for each third that is left. */
+const drop: Glass = [
+  {
+    points: [0, -8, 5, -1, 4, 5, 0, 7, -4, 5, -5, -1],
+    colors: ["#ffa850"],
+    light: 1.4,
+    outer: 2.6,
+    painted: { ...MILK, deep: "#c05a3a" },
+  },
+]
 const curl: Glass = [
   {
     points: limb([0, 0, 7, -10, -5, -21, 4, -33], [2, 3.4, 3, 1]),
@@ -116,11 +124,13 @@ const crumb: Glass = [
   },
 ]
 
+/** It stands so high over the head, on whatever is worn there. */
+const RIDES = 13
 /** How much lower the tea stands for each third that is gone. */
 const SINKS = 8
 
 export const fullCup = secretLook({
-  glasses: [table, cup, tea, curl],
+  glasses: [table, cup, tea, drop, curl],
   create(piece) {
     const stand = createPart(table).view
     const inside = createPart(tea).view
@@ -129,21 +139,28 @@ export const fullCup = secretLook({
       one.position.set(x, -CUP_TALL - 6)
       return one
     })
+    const drops = [-14, 0, 14].map((x) => {
+      const one = createPart(drop).view
+      one.position.set(x, -13)
+      return one
+    })
     const halo = createHalo(tea, 30)
     halo.blendMode = "add"
     halo.y = 0
     const glow = new Container({ children: [halo] })
     glow.y = -CUP_TALL + 4
     const whole = new Container({
-      children: [glow, inside, createPart(cup).view, ...curls],
+      children: [glow, inside, createPart(cup).view, ...drops, ...curls],
     })
     const view = new Container({ children: [stand, whole] })
+    const front = new Container()
     let tilt = 0
     let wasTilt = 0
     let speed = 0
     let slops = 0
     return {
       view,
+      front,
       trembling: [whole],
       told({ what }) {
         if (what === "spills" || what === "empty") slops = 1
@@ -160,6 +177,9 @@ export const fullCup = secretLook({
       draw({ step }, alpha) {
         const time = step + alpha
         const isCarried = piece.state === "carried"
+        // On the head, it is before whatever is worn there.
+        const parent = isCarried ? front : view
+        if (whole.parent !== parent) parent.addChild(whole)
         stand.position.set(piece.homeX, piece.homeY)
         const [x, y] = [
           mix(piece.wasX, piece.x, alpha),
@@ -168,12 +188,15 @@ export const fullCup = secretLook({
         const isFar = Math.abs(piece.x - piece.wasX) > 200
         whole.position.set(
           isFar ? piece.x : x,
-          (isFar ? piece.y : y) + (isCarried ? 4 : TOP - 4),
+          (isFar ? piece.y : y) + (isCarried ? -RIDES : TOP - 4),
         )
         whole.visible = piece.state !== "back"
         whole.rotation =
           mix(wasTilt, tilt, alpha) + Math.sin(time * 0.7) * slops * 0.28
         const gone = TEA - piece.spin
+        drops.forEach((one, i) => {
+          one.visible = i < piece.spin
+        })
         inside.y = -CUP_TALL + 6 + gone * SINKS
         inside.visible = gone < 2
         inside.rotation = -whole.rotation * 1.6

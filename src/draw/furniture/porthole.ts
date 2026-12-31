@@ -149,10 +149,12 @@ export const porthole = secretLook({
       const halo = createHalo(lamp, 20)
       halo.blendMode = "add"
       const one = new Container({ children: [off, halo, lit] })
-      one.position.set((i - (LAMPS - 1) / 2) * 27, R + 20)
+      // Over the window, where no hero stands before them
+      const at = (i - (LAMPS - 1) / 2) * 0.34
+      one.position.set(Math.sin(at) * (R + 24), -Math.cos(at) * (R + 24))
       return { one, lit, halo }
     })
-    const stalks = [-26, -8].map((x) => {
+    const stalks = [-27, -4].map((x) => {
       const one = createPart(stalk).view
       one.position.set(x, -14)
       return one
@@ -221,12 +223,12 @@ export const porthole = secretLook({
         const leaves = isOpen ? Math.max(0, steps - 40) / LEAVES : 0
         snail.position.set(
           no + listens + leaves * 120,
-          -3 + Math.sin(time / 29) * 1.6 + (isOpen ? 6 : 0),
+          -2 + Math.sin(time / 29) * 1.6 + (isOpen ? 6 : 0),
         )
-        snail.scale.set(0.9)
+        snail.scale.set(1.12)
         snail.rotation = state === "listens" ? -0.1 : 0
         ripple.visible = taps > 0
-        ripple.position.set(-34, -14)
+        ripple.position.set(-48, -36)
         ripple.scale.set(0.5 + (1 - taps / TAPS) * 1.1)
         ripple.alpha = taps / TAPS
         halo.tint = opalTint(time)
