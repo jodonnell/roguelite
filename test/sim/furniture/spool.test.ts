@@ -13,7 +13,7 @@ const toRun = () => {
 #..............#
 #..............#
 #.1............#
-#####\\........#
+####\\.........#
 #######.....####
 #######.....####
 #######.....####
@@ -41,7 +41,7 @@ describe("the spool", () => {
 
   it("hurts the foes that it rolls over", () => {
     const { run, spool } = toRun()
-    const foe = createFoe("puddlewick", 0, 1FLOOR, FLOOR + CELL)
+    const foe = createFoe("puddlewick", 0, 13 * CELL, FLOOR + CELL)
     run.rooms[run.at].foes.push(foe)
     const { health } = foe
     playUntil(run, () => spool.state === "rolls", { attack: true })
