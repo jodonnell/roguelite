@@ -4,9 +4,29 @@ import type { Castle } from "@/src/sim/castle"
 import type { Side } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
 
+export type Box = Readonly<{
+  left: number
+  top: number
+  right: number
+  bottom: number
+}>
+
 type MapView = Readonly<{
   view: Container
   draw: (run: Run, seconds: number) => void
+  /** What it covers of the stage. */
+  box: () => Box
+}>
+
+type MapOptions = Readonly<{
+  /** How many rooms away it still shows one, across and down. */
+  reach?: Readonly<{ x: number; y: number }>
+  /** Where its left top goes, for what is to be shown. */
+  lay: (shown: Readonly<{ width: number; height: number }>) => {
+    x: number
+    y: number
+    scale: number
+  }
 }>
 
 const CELL = { width: 38, height: 26 }
@@ -40,6 +60,7 @@ const drawPane = (g: Graphics, x: number, y: number, colors: string[]) => {
   g.fill(colors[1])
 }
 
+/** Draws these rooms, and the ways between them. */
 const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   const { castle, rooms } = run
   g.clear()
@@ -55,6 +76,7 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
       for (const [side, next] of exitsOf(castle, room)) {
         if (side !== "right" && side !== "bottom") continue
         if (!rooms[room].isVisited && !rooms[next].isVisited) continue
+        if (!known.includes(next)) continue
         const from = middle(room)
         const to = middle(next)
         g.moveTo(from.x, from.y).lineTo(to.x, to.y).stroke({ color, width })
@@ -81,8 +103,8 @@ const drawRooms = (g: Graphics, run: Run, known: readonly number[]) => {
   }
 }
 
-/** A small map, whose right top stays in its corner while it grows. */
-export const createMap = (right: number, top: number): MapView => {
+/** The rooms of a castle that are known, as panes. */
+export const createMap = ({ reach, lay }: MapOptions): MapView => {
   const panes = new Graphics()
   const here = new Graphics()
   here.roundRect(-5, -5, CELL.width + 10, CELL.height + 10, 7)
@@ -93,28 +115,55 @@ export const createMap = (right: number, top: number): MapView => {
   let drawnFor = ""
   let castle: Castle | null = null
   let corner = { x: 0, y: 0 }
+  let box: Box = { left: 0, top: 0, right: 0, bottom: 0 }
+
+  const isNear = (run: Run, room: number) => {
+    if (!reach) return true
+    const { column, row } = run.castle.rooms[room]
+    const at = run.castle.rooms[run.at]
+    return (
+      Math.abs(column - at.column) <= reach.x &&
+      Math.abs(row - at.row) <= reach.y
+    )
+  }
+
+  const show = (run: Run) => {
+    const known = knownOf(run).filter((room) => isNear(run, room))
+    drawRooms(panes, run, known)
+    const places = known.map((room) => placeOf(run.castle, room))
+    const left = Math.min(...places.map(({ x }) => x))
+    const top = Math.min(...places.map(({ y }) => y))
+    const width = Math.max(...places.map(({ x }) => x)) + CELL.width - left
+    const height = Math.max(...places.map(({ y }) => y)) + CELL.height - top
+    const { x, y, scale } = lay({ width, height })
+    view.scale.set(scale)
+    corner = { x: x - left * scale, y: y - top * scale }
+    box = {
+      left: x,
+      top: y,
+      right: x + width * scale,
+      bottom: y + height * scale,
+    }
+  }
+
   return {
     view,
+    box: () => box,
     draw(run, seconds) {
       const isNew = castle !== run.castle
       castle = run.castle
-      const now = run.rooms
-        .map(({ isVisited, color }) => (isVisited ? color >= 1 : ""))
-        .join()
+      const now = [
+        reach && run.at,
+        ...run.rooms.map(({ isVisited, color }) => isVisited && color >= 1),
+        ...run.rooms.map(({ isVisited }) => isVisited),
+      ].join()
       if (isNew || drawnFor !== now) {
         drawnFor = now
-        const known = knownOf(run)
-        drawRooms(panes, run, known)
-        const places = known.map((room) => placeOf(run.castle, room))
-        corner = {
-          x: right - CELL.width - Math.max(...places.map(({ x }) => x)),
-          y: top - Math.min(...places.map(({ y }) => y)),
-        }
+        show(run)
       }
-      const at = placeOf(run.castle, run.at)
       const pace = isNew ? 1 : seconds
       follow(view, corner, pace)
-      follow(here, at, pace)
+      follow(here, placeOf(run.castle, run.at), pace)
     },
   }
 }

@@ -6,6 +6,7 @@ import { quirks } from "@/src/sim/quirks"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
+import { createMap } from "@/src/draw/hud/map"
 import { createHints, type Deed, keysOf } from "./keys"
 import type { Hands, Page } from "./page"
 import { PAUSE_OUTLINE, PAUSE_ROUND, placeOfLevel } from "./plates/pause"
@@ -34,6 +35,9 @@ const deedsOf = ({ stats }: Run): [Deed, string][] => [
     ? ([["spell", "Send out fireflies"]] as [Deed, string][])
     : []),
 ]
+
+/** The castle as far as it is known, below the heir. */
+const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
 
 const fromLeft = (text: ReturnType<typeof say>) => {
   text.anchor.set(0, 0.5)
@@ -100,6 +104,13 @@ export const createPausePage = (hands: Hands): Page => {
 
   const head = new Container()
   const keys = new Container()
+  const map = createMap({
+    lay({ width, height }) {
+      const { x, y, most } = MAP
+      const scale = Math.min(most, MAP.width / width, MAP.height / height)
+      return { x: x - (width * scale) / 2, y: y - (height * scale) / 2, scale }
+    },
+  })
   const marker = new Graphics().poly([-10, -12, 10, 0, -10, 12]).fill(GOLD)
   marker.stroke({ color: INK, width: 4, join: "round", alignment: 0 })
   const rows = VOLUME_ROWS.map((row, i) => {
@@ -129,7 +140,11 @@ export const createPausePage = (hands: Hands): Page => {
     }
     return { row, name, target, y: y - 20 }
   })
-  const muted = say("Muted", 630, 0, { size: 25, isBare: true, color: PALE })
+  const muted = say("Muted", 630, 893, {
+    size: 25,
+    isBare: true,
+    color: PALE,
+  })
   const hints = createHints(MIDDLE, 930, 26)
   hints.view.eventMode = "static"
   hints.view.cursor = "pointer"
@@ -140,6 +155,7 @@ export const createPausePage = (hands: Hands): Page => {
       say("A bookmark", MIDDLE, 172, { size: 52, isBare: true }),
       head,
       keys,
+      map.view,
       ...rows.flatMap(({ name, target }) => [target, name]),
       marker,
       muted,
@@ -185,6 +201,7 @@ export const createPausePage = (hands: Hands): Page => {
         keys.addChild(createKeys(screen.run, device))
       }
       fit()
+      if (screen.name === "run") map.draw(screen.run, 1)
       const { levels, chosen, isMuted } = volume
       for (const { row, name, y } of rows) {
         const isChosen = row === chosen
@@ -192,7 +209,6 @@ export const createPausePage = (hands: Hands): Page => {
         if (isChosen) marker.position.set(name.x - name.width - 26, y + 1)
       }
       muted.visible = isMuted
-      muted.y = 893
       const glow = surface.glow()
       if (glow) {
         glow.turn("panel", 0.9)

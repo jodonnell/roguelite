@@ -4,6 +4,7 @@ import { foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
 import { createBar } from "./hud/bar"
+import { createClearing } from "./hud/clear"
 import { createCoach } from "./hud/coach"
 import { createMap } from "./hud/map"
 import type { Hands } from "./pages/page"
@@ -32,10 +33,31 @@ const FIREFLY = {
   ready: "#dcff7a",
 }
 const LEAD = "#120e24"
+const MAP_SCALE = 0.72
+const COACH_BOX = {
+  left: STAGE_WIDTH / 2 - 300,
+  right: STAGE_WIDTH / 2 + 300,
+  top: 0,
+  bottom: 76,
+}
+const LORD_BOX = {
+  left: (STAGE_WIDTH - BOSS.width * BOSS.most) / 2,
+  right: (STAGE_WIDTH + BOSS.width * BOSS.most) / 2,
+  top: BOSS_Y - 52,
+  bottom: STAGE_HEIGHT,
+}
 
 /** The more health, the more panes. */
 const panesOf = (most: number) =>
   Math.max(4, Math.min(HEALTH.most, Math.round(most / 16)))
+
+/** Where the hero's own health and gold are. */
+const ownBox = ({ stats }: Run) => ({
+  left: 0,
+  right: LEFT + panesOf(stats.health) * HEALTH.width + 90,
+  top: 0,
+  bottom: TOP + 88,
+})
 
 /** Red at the edges of the picture, and nothing in its middle. */
 const createDanger = () => {
@@ -65,6 +87,9 @@ export const createHud = (hands: Hands): Hud => {
   const danger = createDanger()
   const bar = createBar({ ...HEALTH, colors: HEALTH_COLORS })
   bar.view.position.set(LEFT, TOP)
+  const own = new Container()
+  // How it stands with the hero is still to be read in a fight.
+  const clearOwn = createClearing(own, 0.45)
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
   const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
@@ -72,13 +97,27 @@ export const createHud = (hands: Hands): Hud => {
   const gold = say("0", LEFT + 42, TOP + 69, { size: 34, color: "#ffe9a8" })
   gold.anchor.set(0, 0.5)
   const firefly = new Graphics()
-  const map = createMap(STAGE_WIDTH - LEFT, TOP + 2)
+  const map = createMap({
+    reach: { x: 2, y: 1 },
+    lay: ({ width }) => ({
+      x: STAGE_WIDTH - LEFT - width * MAP_SCALE,
+      y: TOP + 2,
+      scale: MAP_SCALE,
+    }),
+  })
+  const clearMap = createClearing(map.view, 0.2)
   const coach = createCoach()
+  const coaching = new Container({ children: [coach.view] })
+  const clearCoach = createClearing(coaching, 0.2)
 
   const lordBar = createBar({ ...BOSS, colors: BOSS_COLORS })
   lordBar.view.position.set((STAGE_WIDTH - BOSS.width * BOSS.most) / 2, BOSS_Y)
   const lordName = say("", STAGE_WIDTH / 2, BOSS_Y - 34, { size: 32 })
   const lord = new Container({ children: [lordBar.view, lordName], alpha: 0 })
+
+  own.addChild(bar.view, amount, coin, gold, firefly)
+  const lordly = new Container({ children: [lord] })
+  const clearLord = createClearing(lordly, 0.45)
 
   let drawnFor: Run | null = null
   let jump = 0
@@ -124,17 +163,7 @@ export const createHud = (hands: Hands): Hud => {
 
   return {
     view: new Container({
-      children: [
-        danger,
-        bar.view,
-        amount,
-        coin,
-        gold,
-        firefly,
-        map.view,
-        lord,
-        coach.view,
-      ],
+      children: [danger, own, map.view, lordly, coaching],
     }),
     step: coach.step,
     draw(game, seconds) {
@@ -165,6 +194,10 @@ export const createHud = (hands: Hands): Hud => {
       gold.scale.set(1 + jump * 0.12)
       drawFirefly(run)
       map.draw(run, seconds)
+      clearMap(run, map.box(), seconds)
+      clearOwn(run, ownBox(run), seconds)
+      clearCoach(run, COACH_BOX, seconds)
+      clearLord(run, LORD_BOX, seconds)
       coach.draw(game, hands.device(), seconds)
 
       const boss = lordOf(run)
