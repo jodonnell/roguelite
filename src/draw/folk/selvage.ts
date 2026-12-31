@@ -1,9 +1,10 @@
 import { Container, Graphics } from "pixi.js"
-import { pane } from "../finds/look"
 import { fan, strips } from "../glass/cuts"
+import { along, line, ring, wash } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { ellipse, limb } from "../glass/shapes"
+import { brushed } from "./brushed"
 import { createEyes, createMouth } from "./face"
 import type { FolkLook } from "./figure"
 
@@ -13,15 +14,23 @@ const LEG = "#7a50c8"
 const HANGS = -128
 
 const abdomen: Glass = [
-  pane(ellipse(-32, -14, 50, 47, 30), ["#7a50c8", "#8a5edc", "#6c44b4"], {
-    cut: strips(0.35, 23),
+  brushed(ellipse(-32, -14, 50, 47, 30), "#7c52cc", {
     light: 1.1,
     outer: 5,
-    inner: 2.4,
+    painted: {
+      high: "#dcb0ff",
+      deep: "#2c1870",
+      hatch: 0.16,
+      strokes: along(ring(-32, -14, 43, 40), 26, (x, y, way) =>
+        line([x, y, x + Math.sin(way) * 7, y - Math.cos(way) * 7], 2, {
+          strength: 0.5,
+        }),
+      ),
+    },
   }),
   // A herringbone, as on a good coat
   ...[-26, -2, 22].map((y) =>
-    pane(
+    brushed(
       [-62, y - 9, -34, y + 5, -8, y - 9, -8, y, -34, y + 15, -62, y],
       "#ff9ad8",
       { isSharp: true, light: 1.25, outer: 2.8 },
@@ -29,11 +38,17 @@ const abdomen: Glass = [
   ),
 ]
 const head: Glass = [
-  pane(ellipse(22, 6, 33, 29), SKIN, {
-    cut: strips(0.8, 34),
+  brushed(ellipse(22, 6, 33, 29), SKIN[0], {
     light: 1.2,
     outer: 4.8,
-    inner: 1.8,
+    painted: {
+      high: "#f0d0ff",
+      deep: "#4c2c9c",
+      strokes: [
+        wash([0, 16, 3, 18], 9, 0.45, "#ff9ad8"),
+        line([4, 27, 20, 32, 38, 28], 2, { strength: 0.5 }),
+      ],
+    },
   }),
   // The other eyes, which only look after the pins
   ...[
@@ -42,8 +57,8 @@ const head: Glass = [
     [31, -19, 4.6],
     [44, -11, 4],
   ].flatMap(([x, y, wide]) => [
-    pane(ellipse(x, y, wide, wide), "#fff8ea", { light: 1.4, outer: 2 }),
-    pane(ellipse(x + 1, y, wide * 0.42, wide * 0.42), "#1a1030", {
+    brushed(ellipse(x, y, wide, wide), "#fff8ea", { light: 1.4, outer: 2 }),
+    brushed(ellipse(x + 1, y, wide * 0.42, wide * 0.42), "#1a1030", {
       light: 0.3,
       outer: 0,
     }),
@@ -55,22 +70,22 @@ const pins: Glass = [
     [0, -37, "#ffd45a"],
     [15, -30, "#8ad0ff"],
   ].flatMap(([x, y, color]) => [
-    pane(limb([Number(x) * 0.5, -6, Number(x), Number(y)], [1.6, 1.6]), "#dce6f4", {
+    brushed(limb([Number(x) * 0.5, -6, Number(x), Number(y)], [1.6, 1.6]), "#dce6f4", {
       outer: 2,
     }),
-    pane(ellipse(Number(x), Number(y), 4.6, 4.6), String(color), {
+    brushed(ellipse(Number(x), Number(y), 4.6, 4.6), String(color), {
       outer: 2.4,
       light: 1.4,
     }),
   ]),
-  pane(
+  brushed(
     [-28, 4, -24, -10, 0, -17, 24, -10, 28, 4, 0, 9],
     ["#ffa04e", "#ffb868", "#f08c3c"],
     { cut: fan(0, 12, 9), light: 1.2, outer: 4, inner: 2 },
   ),
 ] // prettier-ignore
 const tape: Glass = [
-  pane(
+  brushed(
     limb([-6, 28, 18, 38, 40, 32, 48, 50, 45, 78], [4.6, 4.6, 4.6, 4.6, 4.6]),
     ["#ffe06a", "#ffd04a"],
     { cut: strips(0.9, 9), light: 1.25, outer: 3, inner: 1.6 },
@@ -78,7 +93,7 @@ const tape: Glass = [
 ]
 /** A leg goes up from the body, over a knee and down. */
 const legTo = (kneeX: number, kneeY: number, x: number, y: number): Glass => [
-  pane(limb([0, 0, kneeX, kneeY, x, y], [5, 4.6, 2.6]), LEG, {
+  brushed(limb([0, 0, kneeX, kneeY, x, y], [5, 4.6, 2.6]), LEG, {
     outer: 3.4,
     light: 1.15,
   }),
@@ -91,15 +106,15 @@ const LEGS: readonly Readonly<{ glass: Glass; x: number; y: number }>[] = [
   { glass: legTo(24, -26, 34, 56), x: 16, y: 22 },
 ]
 const scissors: Glass = [
-  pane(limb([0, 0, 40, -34, 58, 0], [5.4, 5, 4]), LEG, { outer: 3.4 }),
-  pane(ellipse(56, 3, 7, 6), "#4fd8c4", { outer: 3 }),
-  pane(ellipse(66, 11, 7, 6), "#4fd8c4", { outer: 3 }),
-  pane([62, -4, 90, -30, 70, 4], "#eef6ff", {
+  brushed(limb([0, 0, 40, -34, 58, 0], [5.4, 5, 4]), LEG, { outer: 3.4 }),
+  brushed(ellipse(56, 3, 7, 6), "#4fd8c4", { outer: 3 }),
+  brushed(ellipse(66, 11, 7, 6), "#4fd8c4", { outer: 3 }),
+  brushed([62, -4, 90, -30, 70, 4], "#eef6ff", {
     isSharp: true,
     light: 1.4,
     outer: 3,
   }),
-  pane([68, 4, 98, -14, 74, 12], "#d4e2f6", {
+  brushed([68, 4, 98, -14, 74, 12], "#d4e2f6", {
     isSharp: true,
     light: 1.3,
     outer: 3,
@@ -124,23 +139,26 @@ const patchwork = (seed: number) => ({
   inner: 2.4,
 })
 const sleeve = (points: readonly number[], seed: number) =>
-  pane(limb(points, [14, 12, 11]), PATCHES, patchwork(seed))
+  brushed(limb(points, [14, 12, 11]), PATCHES, patchwork(seed))
 /** The coat, as far as it is each time. It wants more sleeves. */
 const stand: Glass = [
-  pane(limb([0, 0, 0, -60], [5, 4]), "#a8643c", { outer: 3.4, light: 0.9 }),
-  pane(limb([-30, 0, 0, -9, 30, 0], [4.6, 6, 4.6]), "#a8643c", {
+  brushed(limb([0, 0, 0, -60], [5, 4]), "#a8643c", { outer: 3.4, light: 0.9 }),
+  brushed(limb([-30, 0, 0, -9, 30, 0], [4.6, 6, 4.6]), "#a8643c", {
     outer: 3.4,
     light: 0.9,
   }),
 ]
-const dummy = pane(
+const dummy = brushed(
   [-22, -56, -28, -92, -20, -132, 20, -132, 28, -92, 22, -56],
   ["#c8a888", "#b89878"],
   { cut: strips(0, 23), light: 0.8, outer: 4.4, inner: 2 },
 )
-const knob = pane(ellipse(0, -142, 9, 9), "#a8643c", { outer: 3.4, light: 0.9 })
+const knob = brushed(ellipse(0, -142, 9, 9), "#a8643c", {
+  outer: 3.4,
+  light: 0.9,
+})
 const body = (hem: number) =>
-  pane(
+  brushed(
     [-24, -134, 24, -134, 36, -92, 40, hem, 0, hem + 9, -40, hem, -36, -92],
     PATCHES,
     patchwork(3),
@@ -168,25 +186,25 @@ const COATS: readonly Glass[] = [
   ],
 ]
 const coat: Glass = [
-  pane(limb([-22, -40, -58, -14, -72, 34], [17, 16, 14]), PATCHES, {
+  brushed(limb([-22, -40, -58, -14, -72, 34], [17, 16, 14]), PATCHES, {
     ...patchwork(5),
     light: 1.15,
     outer: 7,
     inner: 4,
   }),
-  pane(limb([22, -40, 58, -14, 72, 34], [17, 16, 14]), PATCHES, {
+  brushed(limb([22, -40, 58, -14, 72, 34], [17, 16, 14]), PATCHES, {
     ...patchwork(8),
     light: 1.15,
     outer: 7,
     inner: 4,
   }),
-  pane(
+  brushed(
     [-28, -60, 0, -48, 28, -60, 40, -20, 44, 66, 0, 74, -44, 66, -40, -20],
     PATCHES,
     { ...patchwork(3), light: 1.2, outer: 8, inner: 4 },
   ),
   ...[-18, 8, 34].map((y) =>
-    pane(ellipse(0, y, 6, 6), "#fff2c8", { outer: 4, light: 1.4 }),
+    brushed(ellipse(0, y, 6, 6), "#fff2c8", { outer: 4, light: 1.4 }),
   ),
 ]
 

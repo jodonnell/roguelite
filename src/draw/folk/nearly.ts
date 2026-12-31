@@ -1,12 +1,13 @@
 import { Container } from "pixi.js"
 import { JARS_FROM, puzzleOf } from "@/src/sim/folk/nearly"
-import { pane } from "../finds/look"
 import { fan, strips } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
+import { between, line } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { box, ellipse, limb } from "../glass/shapes"
 import { words } from "../words"
+import { brushed, furOf } from "./brushed"
 import { createEyes, createMouth } from "./face"
 import type { FolkLook } from "./figure"
 
@@ -15,58 +16,102 @@ const WHITE = ["#fff6ea", "#f4ecf4"]
 const DARK = ["#4c4468", "#3e3858"]
 
 const robe: Glass = [
-  pane(limb([-16, -8, -16, -4, 0, -4], [10, 9, 6]), "#a8643c", { outer: 3.6 }),
-  pane(limb([18, -8, 18, -4, 34, -4], [10, 9, 6]), "#a8643c", { outer: 3.6 }),
-  pane(
+  brushed(limb([-16, -8, -16, -4, 0, -4], [10, 9, 6]), "#a8643c", {
+    outer: 3.6,
+  }),
+  brushed(limb([18, -8, 18, -4, 34, -4], [10, 9, 6]), "#a8643c", {
+    outer: 3.6,
+  }),
+  brushed(
     [
       -26, -76, -42, -46, -54, -14, -20, -8, 8, -10, 34, -8, 52, -14, 44, -48,
       28, -76,
     ],
-    ROBE,
-    { cut: fan(0, -120, 15), light: 1.1, outer: 5, inner: 2.4 },
+    ROBE[0],
+    {
+      light: 1.1,
+      outer: 5,
+      painted: {
+        high: "#e4b8ff",
+        deep: "#40187c",
+        hatch: 0.14,
+        strokes: between(
+          [-22, -60, -34, -36, -44, -18],
+          [24, -60, 34, -36, 42, -18],
+          8,
+          (at) => line(at, 2.8, { strength: 0.6 }),
+        ),
+      },
+    },
   ),
   // Ermine, with the spots put on by hand
-  pane(limb([-52, -14, 0, -9, 51, -14], [9, 9, 9]), WHITE, {
+  brushed(limb([-52, -14, 0, -9, 51, -14], [9, 9, 9]), WHITE, {
     cut: strips(0, 40),
     light: 1.25,
     outer: 3.8,
     inner: 1.4,
   }),
   ...[-40, -21, -2, 17, 37].map((x) =>
-    pane(limb([x, -16, x + 1, -8], [2.6, 1.6]), DARK[0], { outer: 0 }),
+    brushed(limb([x, -16, x + 1, -8], [2.6, 1.6]), DARK[0], { outer: 0 }),
   ),
-  pane(
+  brushed(
     [-32, -80, 34, -80, 40, -64, 20, -56, 2, -52, -20, -56, -38, -64],
     WHITE,
     { cut: fan(0, -96, 9), light: 1.25, outer: 4, inner: 1.6 },
   ),
 ]
 const head: Glass = [
-  pane(ellipse(-26, -36, 12, 12), DARK[0], { outer: 4 }),
-  pane(ellipse(22, -40, 11, 11), DARK[0], { outer: 4 }),
-  pane(
+  brushed(ellipse(-26, -36, 12, 12), DARK[0], { outer: 4 }),
+  brushed(ellipse(22, -40, 11, 11), DARK[0], { outer: 4 }),
+  brushed(
     [
       -38, -10, -34, -32, -10, -46, 18, -44, 38, -28, 52, -12, 58, 2, 46, 11,
       12, 12, -22, 10,
     ],
-    WHITE,
-    { cut: strips(0.4, 50), light: 1.25, outer: 4.8, inner: 1.4 },
+    WHITE[0],
+    {
+      light: 1.25,
+      outer: 4.8,
+      painted: {
+        deep: "#8c80b8",
+        round: 22,
+        strokes: furOf(
+          [
+            [-26, -28],
+            [-18, -38],
+            [-4, -42],
+            [8, -42],
+            [-28, -14],
+            [8, -28],
+            [8, -16],
+            [-26, 2],
+            [4, 2],
+            [18, 6],
+            [32, 7],
+          ],
+          [-8, 7],
+          { strength: 0.42 },
+        ),
+      },
+    },
   ),
   // The stripe over each eye
-  pane([-32, 6, -28, -22, -12, -39, 2, -34, 0, -16, -8, 6, -20, 10], DARK, {
-    cut: strips(1.4, 24),
+  brushed(
+    [-32, 6, -28, -22, -12, -39, 2, -34, 0, -16, -8, 6, -20, 10],
+    DARK[0],
+    {
+      outer: 3,
+      painted: { high: "#8c80c0", relief: 0.6 },
+    },
+  ),
+  brushed([16, 2, 14, -20, 22, -36, 36, -26, 44, -12, 36, 0, 26, 5], DARK[0], {
     outer: 3,
-    inner: 1.6,
+    painted: { high: "#8c80c0", relief: 0.6 },
   }),
-  pane([16, 2, 14, -20, 22, -36, 36, -26, 44, -12, 36, 0, 26, 5], DARK, {
-    cut: strips(1.4, 24),
-    outer: 3,
-    inner: 1.6,
-  }),
-  pane(ellipse(56, -3, 9, 7.6), "#2c2040", { light: 0.6, outer: 2.6 }),
+  brushed(ellipse(56, -3, 9, 7.6), "#2c2040", { light: 0.6, outer: 2.6 }),
 ]
 const crown: Glass = [
-  pane(
+  brushed(
     [
       -28, 2, -34, -26, -18, -14, -9, -36, 3, -15, 17, -36, 22, -13, 38, -24,
       31, 2,
@@ -76,7 +121,7 @@ const crown: Glass = [
   ),
 ]
 const toque: Glass = [
-  pane(
+  brushed(
     [
       -20, 2, -24, -14, -40, -26, -34, -50, -12, -52, 2, -62, 20, -53, 40, -46,
       42, -26, 25, -14, 22, 2,
@@ -84,32 +129,44 @@ const toque: Glass = [
     WHITE,
     { cut: strips(0.05, 17), light: 1.3, outer: 4.4, inner: 2 },
   ),
-  pane(box(-23, -9, 48, 12), "#dcd4f0", { outer: 3.4, light: 1.2 }),
+  brushed(box(-23, -9, 48, 12), "#dcd4f0", { outer: 3.4, light: 1.2 }),
 ]
 /** It is painted on wood, and hangs on a string. */
 const moustache: Glass = [
-  pane(
+  brushed(
     [
       0, -3, 14, -8, 28, -2, 40, -12, 37, 5, 22, 12, 6, 7, 0, 4, -7, 8, -22, 11,
       -36, 4, -39, -12, -27, -3, -13, -8,
     ],
-    ["#5a3428", "#6c4030"],
-    { cut: strips(0, 20), light: 0.95, outer: 3.8, inner: 2 },
+    "#6a3c2c",
+    {
+      light: 1,
+      outer: 3.8,
+      painted: {
+        high: "#d89a6a",
+        round: 8,
+        strokes: [
+          line([4, 1, 18, 2, 36, -3], 1.8, { strength: 0.7 }),
+          line([6, 5, 20, 7, 34, 3], 1.6, { strength: 0.6 }),
+          line([-4, 1, -18, 3, -36, -3], 1.8, { strength: 0.7 }),
+        ],
+      },
+    },
   ),
 ]
 const string: Glass = [
-  pane(limb([-36, 0, -58, -8, -74, -22], [1.6, 1.6, 1.6]), "#ffe9b0", {
+  brushed(limb([-36, 0, -58, -8, -74, -22], [1.6, 1.6, 1.6]), "#ffe9b0", {
     outer: 2,
   }),
 ]
 const ladle: Glass = [
-  pane(limb([0, 22, 0, -52], [4, 4]), "#ffd45a", { outer: 3.4, light: 1.2 }),
-  pane(ellipse(0, -62, 16, 14), ["#ffd45a", "#ffe48a"], {
+  brushed(limb([0, 22, 0, -52], [4, 4]), "#ffd45a", { outer: 3.4, light: 1.2 }),
+  brushed(ellipse(0, -62, 16, 14), ["#ffd45a", "#ffe48a"], {
     cut: strips(0, 16),
     outer: 4,
     light: 1.25,
   }),
-  pane(ellipse(0, 6, 9, 8), WHITE[0], { outer: 3.4, light: 1.25 }),
+  brushed(ellipse(0, 6, 9, 8), WHITE[0], { outer: 3.4, light: 1.25 }),
 ]
 
 const JAR_COLORS = [
@@ -118,7 +175,7 @@ const JAR_COLORS = [
   ["#e48ac8", "#f4a0d8", "#d07ab4"],
 ]
 const jarOf = (colors: readonly string[]): Glass => [
-  pane(
+  brushed(
     [
       -34, -118, 34, -118, 38, -104, 58, -84, 62, -40, 50, -6, 34, 0, -34, 0,
       -50, -6, -62, -40, -58, -84, -38, -104,
@@ -131,25 +188,25 @@ const jarOf = (colors: readonly string[]): Glass => [
       inner: 2.4,
     },
   ),
-  pane(
+  brushed(
     [-54, -78, 53, -80, 55, -17, -53, -15],
     ["#fff4d8"],
     { isSharp: true, light: 1.2, outer: 3.4 },
   ),
 ] // prettier-ignore
 const lid: Glass = [
-  pane([-32, -114, -28, -134, 28, -134, 32, -114], ["#c08450", "#a87040"], {
+  brushed([-32, -114, -28, -134, 28, -134, 32, -114], ["#c08450", "#a87040"], {
     isSharp: true,
     cut: strips(0, 21),
     outer: 4.4,
     inner: 2.2,
   }),
-  pane(ellipse(0, -140, 8, 7), "#d8a060", { outer: 3.4 }),
+  brushed(ellipse(0, -140, 8, 7), "#d8a060", { outer: 3.4 }),
 ]
 /** The middle of it, over the floor. */
 const CORK = -124
 const button: Glass = [
-  pane(ellipse(0, 0, 22, 22), ["#8ad0ff", "#a8e0ff"], {
+  brushed(ellipse(0, 0, 22, 22), ["#8ad0ff", "#a8e0ff"], {
     cut: strips(0.7, 22),
     light: 1.3,
     outer: 4,
@@ -161,12 +218,12 @@ const button: Glass = [
     [-6, 6],
     [6, 6],
   ].map(([x, y]) =>
-    pane(ellipse(x, y, 3, 3), "#2c3a6c", { outer: 0, light: 0.5 }),
+    brushed(ellipse(x, y, 3, 3), "#2c3a6c", { outer: 0, light: 0.5 }),
   ),
 ]
 
 const realCrown: Glass = [
-  pane(
+  brushed(
     [
       -66, 46, -78, -26, -44, 2, -24, -60, 0, -8, 24, -60, 44, 2, 78, -26, 66,
       46,
@@ -174,15 +231,19 @@ const realCrown: Glass = [
     ["#ffd45a", "#ffe48a", "#ffc02e"],
     { isSharp: true, cut: fan(0, 60, 13), light: 1.35 },
   ),
-  pane(limb([-68, 50, 0, 58, 68, 50], [10, 11, 10]), "#ffe48a", {
+  brushed(limb([-68, 50, 0, 58, 68, 50], [10, 11, 10]), "#ffe48a", {
     light: 1.3,
     outer: 7,
   }),
   ...[-40, 0, 40].map((x, i) =>
-    pane(ellipse(x, i === 1 ? 24 : 20, 9, 12), ["#5a98f0", "#9a5ce0"][i % 2], {
-      light: 1.4,
-      outer: 5,
-    }),
+    brushed(
+      ellipse(x, i === 1 ? 24 : 20, 9, 12),
+      ["#5a98f0", "#9a5ce0"][i % 2],
+      {
+        light: 1.4,
+        outer: 5,
+      },
+    ),
   ),
 ]
 

@@ -1,9 +1,10 @@
 import { Container } from "pixi.js"
-import { pane } from "../finds/look"
 import { fan, strips } from "../glass/cuts"
+import { line, ring, spot } from "../glass/brush"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { arch, box, ellipse, limb } from "../glass/shapes"
+import { brushed } from "./brushed"
 import { createEyes, createMouth } from "./face"
 import type { FolkLook } from "./figure"
 
@@ -14,35 +15,74 @@ const WIDE = 86
 const HIGH = 122
 
 const leaf: Glass = [
-  pane(arch(0, 0, WIDE, HIGH), WOOD, {
+  brushed(arch(0, 0, WIDE, HIGH), WOOD, {
     isSharp: true,
     cut: strips(0, 21),
     light: 1.15,
     outer: 5.4,
     inner: 2.8,
+    painted: {
+      high: "#c4e4ff",
+      deep: "#1c3a90",
+      round: 14,
+      grain: Math.PI / 2,
+      strokes: [
+        ...[-36, -29, -12, -6, 10, 15, 27, 36].map((x, i) =>
+          line(
+            [
+              x,
+              -6 - (i % 3) * 12,
+              x + 2 - (i % 2) * 4,
+              -44,
+              x,
+              -78 - (i % 4) * 8,
+            ],
+            1.6,
+            { strength: 0.42 },
+          ),
+        ),
+        // A knot, and where the paint came off
+        spot(ring(-31, -40, 3, 5), "ink", { strength: 0.5 }),
+        spot([22, -3, 24, -13, 31, -10, 36, -15, 38, -3], "#c08a58", {
+          strength: 0.85,
+        }),
+      ],
+    },
   }),
-  pane(box(-44, -92, 22, 8), BRASS, { isSharp: true, outer: 3, light: 1.25 }),
-  pane(box(-44, -26, 22, 8), BRASS, { isSharp: true, outer: 3, light: 1.25 }),
+  brushed(box(-44, -92, 22, 8), BRASS, {
+    isSharp: true,
+    outer: 3,
+    light: 1.25,
+  }),
+  brushed(box(-44, -26, 22, 8), BRASS, {
+    isSharp: true,
+    outer: 3,
+    light: 1.25,
+  }),
   // Its cheeks are what is left of a fresh coat of paint.
-  pane(ellipse(-19, -52, 7, 5), "#8fc0ff", { outer: 0, light: 1.35 }),
-  pane(ellipse(34, -52, 6, 5), "#8fc0ff", { outer: 0, light: 1.35 }),
+  brushed(ellipse(-19, -52, 7, 5), "#8fc0ff", { outer: 0, light: 1.35 }),
+  brushed(ellipse(34, -52, 6, 5), "#8fc0ff", { outer: 0, light: 1.35 }),
 ]
 /** Its nose is the knocker. */
 const knocker: Glass = [
-  pane(ellipse(0, 12, 11, 12), BRASS, { outer: 3.4, light: 1.3 }),
-  pane(ellipse(0, 13, 5.4, 6), "#3a5ca8", { outer: 2, light: 0.8 }),
-  pane(ellipse(0, 0, 6.6, 6), "#ffe6a4", { outer: 3, light: 1.4 }),
+  brushed(ellipse(0, 12, 11, 12), BRASS, { outer: 3.4, light: 1.3 }),
+  brushed(ellipse(0, 13, 5.4, 6), "#3a5ca8", { outer: 2, light: 0.8 }),
+  brushed(ellipse(0, 0, 6.6, 6), "#ffe6a4", { outer: 3, light: 1.4 }),
 ]
 const slot: Glass = [
-  pane(box(-19, -10, 38, 20), BRASS, { isSharp: true, outer: 3.4, light: 1.2 }),
+  brushed(box(-19, -10, 38, 20), BRASS, {
+    isSharp: true,
+    outer: 3.4,
+    light: 1.2,
+  }),
 ]
 const leg: Glass = [
-  pane(limb([0, -4, 0, 16], [6.4, 6]), BRASS, { outer: 3.4 }),
-  pane(limb([-4, 19, 13, 20], [6.4, 5.4]), "#a8643c", { outer: 3.6 }),
+  brushed(limb([0, -4, 0, 16], [6.4, 6]), BRASS, { outer: 3.4 }),
+  brushed(limb([-4, 19, 13, 20], [6.4, 5.4]), "#a8643c", { outer: 3.6 }),
 ]
 /** The light that comes out of it once it is home. */
 const inside: Glass = [
-  pane(arch(0, 0, WIDE, HIGH), ["#ffcf6a", "#ffe09a", "#ffbe52"], {
+  brushed(arch(0, 0, WIDE, HIGH), ["#ffcf6a", "#ffe09a", "#ffbe52"], {
     isSharp: true,
     cut: fan(0, -20, 11, [44]),
     light: 1.45,
@@ -50,16 +90,16 @@ const inside: Glass = [
     inner: 1.8,
   }),
   // A shelf with cups, a ham, and somebody's spoon on its nail
-  pane(box(-34, -76, 68, 7), "#a8643c", { outer: 3 }),
+  brushed(box(-34, -76, 68, 7), "#a8643c", { outer: 3 }),
   ...[-24, -6, 13].map((x) =>
-    pane(box(x, -90, 12, 13), "#e8f4ff", { outer: 2.6, light: 1.3 }),
+    brushed(box(x, -90, 12, 13), "#e8f4ff", { outer: 2.6, light: 1.3 }),
   ),
-  pane(limb([8, -56, 8, -34], [2.4, 2.4]), "#8a6ae0", { outer: 2.4 }),
-  pane(ellipse(8, -28, 7, 9), "#8a6ae0", { outer: 2.6 }),
+  brushed(limb([8, -56, 8, -34], [2.4, 2.4]), "#8a6ae0", { outer: 2.4 }),
+  brushed(ellipse(8, -28, 7, 9), "#8a6ae0", { outer: 2.6 }),
 ]
 /** Its place in the wall: a frame, and what is seen through it. */
 const wall: Glass = [
-  pane(arch(0, 0, WIDE + 46, HIGH + 30), ["#b89a70", "#a8885e", "#c8ac80"], {
+  brushed(arch(0, 0, WIDE + 46, HIGH + 30), ["#b89a70", "#a8885e", "#c8ac80"], {
     isSharp: true,
     cut: fan(0, -76, 17),
     light: 0.95,
@@ -69,17 +109,17 @@ const wall: Glass = [
 ]
 
 const supper: Glass = [
-  pane(
+  brushed(
     [-70, 0, 70, 0, 58, 40, 30, 58, -30, 58, -58, 40],
     ["#5a98f0", "#4a86e0", "#6aa8ff"],
     { cut: strips(0, 32) },
   ),
-  pane(ellipse(0, 0, 72, 17), ["#ffcf6a", "#ffe09a"], {
+  brushed(ellipse(0, 0, 72, 17), ["#ffcf6a", "#ffe09a"], {
     cut: strips(0.3, 34),
     light: 1.4,
   }),
   ...[-30, 2, 32].map((x, i) =>
-    pane(
+    brushed(
       limb([x, -24, x - 9, -40, x + 7, -56, x - 2, i % 2 ? -84 : -72], [
         3, 7, 7, 2,
       ]),
