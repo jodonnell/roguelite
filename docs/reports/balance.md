@@ -1,20 +1,120 @@
 # Balance
 
-A bot plays whole runs against the rules, without a browser, and the numbers of the game were set by what it met.
-`npm run balance` plays them all. `npm run balance legacies` plays only families, heir after heir, and
-`npm run balance legacies decent` only those of a decent player; `heroes`, `foes` and `upgrades` are the other parts. Each takes
-one to two minutes.
+A bot plays whole runs by the rules, without a browser, and the numbers follow what it meets. `npm run balance` plays all of it;
+the top of `scripts/balance.mjs` lists the parts, of which `climb` is new. The newest round is on top.
+
+## The rounds
+
+First win is the heir who first beats a boss, in the middle of 20 families of a decent player. The aim is heir 6 to 12.
+
+| round | first win     | boss fights won, in the middle | what was changed, and why                                                                                        |
+| ----- | ------------- | ------------------------------ | ---------------------------------------------------------------------------------------------------------------- |
+| 3     | heir 3 to 4   | 60 s to 54 s                   | Jars hide a cake 1 in 14 times and not 1 in 7, chests 1 in 4 and not 1 in 3. Healing gave back most of what was lost |
+| 2     | heir 1 to 6   | 15 s to 45 s                   | Foes dangerous instead of tough, company, cheaper first upgrades, a boss of 1500 health                          |
+| 1     | not kept      | not kept                       | More health for everybody. Taken back in round 2, as it only made fights longer                                  |
+
+Rounds 2 and 3 can't be compared with each other: the bot plays much better now, and two bosses, knacks, finds, traps and
+quirks came in between.
+
+## Round 3
+
+**The aim isn't reached.** A decent player first wins at heir 4, and the change of this round is a small step. I took no
+bigger one because the climb of the castle and all three bosses are being changed on other branches (see below).
+
+### The climb
+
+![Health that a fight costs, by how far it is](../shots/balance/climb-1.png)
+
+| player  | gold spent | 1 to 2 screens | 3 to 4     | 5 to 6     | boss       | healed, of what was lost | health at the boss | won        |
+| ------- | ---------- | -------------- | ---------- | ---------- | ---------- | ------------------------ | ------------------ | ---------- |
+| decent  | 0          | 20% to 20%     | 19% to 22% | 21% to 26% | 87% to 79% | 64% to 58%               | 83% to 80%         | 13% to 20% |
+| decent  | 2000       | 12% to 11%     | 10% to 14% | 16% to 9%  | 77% to 71% | 57% to 41%               | 97% to 93%         | 50% to 57% |
+| skilled | 0          | 7% to 7%       | 6% to 5%   | 8% to 5%   | 51% to 55% | 23% to 17%               | 97% to 96%         | 85% to 78% |
+| skilled | 2000       | 5% to 6%       | 3% to 4%   | 3% to 4%   | 34% to 34% | 13% to 19%               | 98% to 97%         | 98% to 95% |
+
+40 runs a row, before and after the cakes. Rooms 7 to 8 screens away are left out, as there are too few.
+
+- **There is no climb.** A room far from the start costs about as much as the first, and the boss three to eleven times as much.
+- **The castle costs a skilled player next to nothing**: they come to the boss with 96% of their health.
+- **Healing is part of why.** Before the change a run ate nearly 7 cakes: 4 from jars, 1.3 from chests, 1 from foes and half a one from hoards.
+  I cut only the first two. Hoards and troves are dared for, so they give as much as before.
+
+### Bosses
+
+From the door on and unhurt. Won by a decent player with 0, 700, 2500 and 8000 gold spent, and
+by a skilled one with 0 and 2500:
+
+| boss         | decent             | skilled   |
+| ------------ | ------------------ | --------- |
+| tollcrab     | 13, 17, 30, 83%    | 57, 93%   |
+| the pair     | 11, 27, 55, 85%    | 89, 99%   |
+| eiderdowager | 53, 53, 87, 83%    | 83, 90%   |
+
+The pair is from 150 fights for each number, with traps and quirks in the game. The other two are from 30, and from before those. The eiderdowager is
+the easiest for a decent player, the tollcrab the hardest. Mere mashing never wins.
+
+**Do the bellguard and the grandmother break the pair by going through guards? No.** Won by hero, 30 fights each:
+
+| gold spent, decent | bellguard | foxglove | grandmother | magpie | miller |
+| ------------------ | --------- | -------- | ----------- | ------ | ------ |
+| 0                  | 20%       | 0%       | 7%          | 23%    | 7%     |
+| 700                | 57%       | 0%       | 17%         | 43%    | 20%    |
+| 2500               | 73%       | 10%      | 53%         | 77%    | 63%    |
+| 8000               | 87%       | 80%      | 77%         | 90%    | 93%    |
+
+The bellguard does well, but the magpie does as well without such a blow, and the grandmother is in the middle. So I changed nothing.
+**The foxglove is far behind** until much is bought. A skilled one wins 77% with nothing, so it can be done. It should be looked at again
+once its own attack and dash are in.
+
+### Gold
+
+Everybody could buy something after every run. A run brings about 700 gold at first and 1000 to 1600 later. Of 716 gold, 437 came from
+foes, 189 from chests, 105 from jars, 51 from hoards and 18 from troves. Champions weren't counted by themselves. Prices are unchanged.
+
+### The bot
+
+It uses knacks, spells, held attacks and what it finds, buys from the seller, stands on ledges and furniture, and sees traps. It tries a
+few of these by the real rules in a copy of the run before it does one. It no longer stands still for minutes, which had made the older
+numbers too low.
+
+### How sure this is
+
+- A row of 40 runs may be off by 15 wins in a hundred, so **no change in the wins above is more than chance**. Neither is heir 3 to 4 by
+  itself. That less is healed is what was changed directly, and three of the four rows show it.
+- Families and climbs are from main with traps and quirks, before the painted things, which change no rules.
+- The bot plays with 6 of the more than 20 quirks, and picks finds and upgrades at random. It knows every attack from the first run, which a
+  person doesn't, so a person should need more heirs.
+
+### What is weak, and next
+
+- Not measured this round: single foes, rooms, upgrades and beginners.
+- `claude/champions` makes the castle harder with its depth, `claude/rooms`, `claude/boss-b` and `claude/boss-c` change the health of the bosses. Together
+  that may well reach heir 6 without me. I trim once they are in main.
+- Heroes are untouched, also the miller, until their own attacks, dashes and defences are in.
+
+### For a person to judge
+
+1. Is a cake now a joy, or missed? A jar in 14 has one.
+2. Is it right that a skilled player beats a boss with the first heir about four times in five?
+
+### What I touched outside my job
+
+- `src/sim/props.ts`: two odds.
+- `src/sim/heroes/knacks/bellguard.ts`: three constants that only it uses are no longer exported.
+- `test/sim/quirks/castle/castle.ts`: its sleepy bot tries two tricks, or a boss took it over two minutes.
+
+## Round 2
 
 This is the second round. The first made the game harder by giving everybody more health, which made every fight longer and took
 from what was liked most. Now **common foes fall in as many blows as they did in the build that was played**, and are dangerous
 instead.
 
-## The bot
+### The bot
 
 It is in `test/bot/`. It sees the game late, now and then overlooks a wind-up or presses the wrong thing, and buys upgrades
 at random between runs. It has three levels: a beginner sees everything 350 ms late, a decent player 250 ms and an expert 200 ms.
 
-## Before and after
+### Before and after
 
 "Before" is the build that was played.
 
@@ -46,7 +146,7 @@ A decent family, heir after heir, now:
 
 After the first round, the third heir came to the boss with 87% health. Now it is 66%, and over 80% only from the fifth on.
 
-### Heroes
+#### Heroes
 
 Played decently, 14 runs each, so a win more or less is chance. "Boss left" says more than the wins.
 
@@ -58,7 +158,7 @@ Played decently, 14 runs each, so a win more or less is chance. "Boss left" says
 | magpie      | 29%                            | 0%    | 36%                | 100%                        | 0%    | 52%              |
 | miller      | 100%                           | 0%    | 57%                | 100%                        | 36%   | 16%              |
 
-### Foes
+#### Foes
 
 Health that a decent player loses to each one met, with 700 gold spent.
 
@@ -79,7 +179,7 @@ Health that a decent player loses to each one met, with 700 gold spent.
 The hardest rooms are `sunkenKitchen` 28.9, `twinTowers` 26.8 and `giantTable` 26.0; before, the hardest hall took 15.3. No room
 stands out, and a room takes about 24 seconds, three or four more than before.
 
-### Upgrades
+#### Upgrades
 
 Two levels of one upgrade and nothing else, 24 runs each. "None" is the same without any.
 
@@ -95,7 +195,7 @@ Two levels of one upgrade and nothing else, 24 runs each. "None" is the same wit
 | heavyHeels    | 71%         | 73%       |
 | whetstone     | 71%         | 71%       |
 
-## What I changed
+### What I changed
 
 All of it is compared with the build that was played.
 
@@ -113,7 +213,7 @@ All of it is compared with the build that was played.
 - **The boss** has 1500 health instead of 340, three phases, five new attacks and claws that count. See below.
 - **A jar:** the first round took a jar out of `fineDesk` and called it a foe. It is back.
 
-## The tollcrab, also for who draws it
+### The tollcrab, also for who draws it
 
 `foe.cracks` is 0, 1 or 2. It cracks at 68% and at 34% of its health: mood "rest", attack "crack", for 60 steps in which nothing hurts
 it. Its times get shorter with each phase, to 72% in the last, which is what they were in its old second half.
@@ -149,7 +249,7 @@ While it is idle, and as it scuttles, its bell is pulled down and blows do nothi
 **Until it is redrawn, the claws are hit where none is seen:** the glass still has them tucked in. New attacks show its plain wind-up,
 strike and rest. The flung bell is a big chip for now, and the knell plain rings.
 
-## What I touched outside my job
+### What I touched outside my job
 
 - `src/draw/effects.ts` and `src/draw/shots.ts` know the crack, the bell and the knell. In the drawing of the tollcrab, only when its two other
   cracks open: that went by its old 340 health, and goes by `foe.cracks` now.
@@ -157,7 +257,7 @@ strike and rest. The flung bell is a big chip for now, and the knell plain rings
 - `strike.ts`, `hurt.ts` and `stepShots.ts` look at parts too, and count bounces. How the hero moves and how a hit feels are untouched.
 - Shots can slow down and turn (`drift`), and go on after they hit (`goesOn`).
 
-## What is weak
+### What is weak
 
 - **Fights with the boss are at the short end.** Half of the won ones of a decent player are under 45 seconds, and the shortest is 23. Those
   are the miller's, whose plunges are the strongest. More health would make the others' fights a chore.
@@ -170,7 +270,7 @@ strike and rest. The flung bell is a big chip for now, and the knell plain rings
   the first time.
 - Twenty families are few: the middle may be off by an heir.
 
-## For a person to judge
+### For a person to judge
 
 1. Is each new attack of the boss understood the second time it comes? Echo and fling are the ones I am least sure of.
 2. Is the last phase wild, or only messy?
