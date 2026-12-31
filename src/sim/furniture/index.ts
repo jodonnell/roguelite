@@ -4,6 +4,7 @@ import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
 import { pennyJam } from "./pennyJam"
 import type { FurnitureKind } from "./piece"
+import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
 import { twinBells } from "./twinBells"
@@ -16,6 +17,7 @@ export const furniture = {
   drawer,
   jelly,
   pennyJam,
+  popUp,
   readingPile,
   sand,
   stuckDrawer,

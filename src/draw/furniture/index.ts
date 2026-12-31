@@ -5,6 +5,7 @@ import { drawer, stuckDrawer } from "./drawer"
 import type { FurnitureLook } from "./figure"
 import { jelly } from "./jelly"
 import { pennyJam } from "./pennyJam"
+import { popUp } from "./popUp"
 import { readingPile } from "./readingPile"
 import { sand } from "./sand"
 import { twinBells } from "./twinBells"
@@ -17,6 +18,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   drawer,
   jelly,
   pennyJam,
+  popUp,
   readingPile,
   sand,
   stuckDrawer,
