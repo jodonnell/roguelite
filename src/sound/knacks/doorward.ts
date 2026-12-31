@@ -62,6 +62,38 @@ export const doorward: KnackSounds = {
     wood(synth, vary(210), 0.26, 0.07)
     wood(later(synth, 0.09), vary(210), 0.2, 0.07)
   },
+  // Hinges, and a gust: in with you.
+  "let in"(synth) {
+    const creak = { length: 0.13, loud: 0.1, cutoff: 1500 }
+    tone(synth, { type: "sawtooth", from: 260, to: 480, ...creak })
+    noise(synth, { from: 500, to: 1500, length: 0.14, loud: 0.18 })
+  },
+  // And good evening.
+  "let out"(synth) {
+    wood(later(synth, 0.08), vary(150), 0.4, 0.12)
+  },
+  back(synth) {
+    wood(synth, vary(120), 0.5, 0.14)
+    wood(later(synth, 0.07), vary(170), 0.2, 0.06)
+  },
+  slam(synth) {
+    wood(synth, vary(140), 0.45, 0.12)
+    const rattle = { after: 0.06, length: 0.05, loud: 0.12, cutoff: 2000 }
+    tone(synth, { type: "square", from: 480, to: 360, ...rattle })
+  },
+  sledge(synth) {
+    wood(synth, 160, 0.3, 0.08)
+    noise(synth, { from: 300, to: 900, length: 0.7, loud: 0.16 })
+  },
+  bowl(synth) {
+    for (const [i, from] of [330, 280, 390].entries()) {
+      wood(later(synth, i * 0.035), vary(from), 0.26, 0.07)
+    }
+  },
+  bump(synth) {
+    wood(synth, 90, 0.6, 0.2)
+    tinkle(later(synth, 0.08), 3, 0.06)
+  },
   ...eachTurn("turn", turn),
   ...eachTurn("unwind", unwind),
   ...eachTurn("burst", burst),

@@ -1,13 +1,11 @@
 import { Container } from "pixi.js"
 import { boxOf } from "@/src/sim/body"
-import {
-  type Door,
-  MOST_TURNS,
-  reachOf,
-} from "@/src/sim/heroes/knacks/doorward"
+import { MOST_TURNS, reachOf } from "@/src/sim/heroes/knacks/doorward"
 import type { GameEvent } from "@/src/sim/events"
+import type { Door } from "@/src/sim/heroes/knacks/door/door"
 import type { Run } from "@/src/sim/state"
-import { mix } from "../../between"
+import { mix, placeOf } from "../../between"
+import { line } from "../../glass/brush"
 import { createHalo } from "../../glass/halo"
 import type { Glass } from "../../glass/paintPart"
 import { createPart } from "../../glass/part"
@@ -62,6 +60,9 @@ const createLamp = () => {
   view.children[0].tint = "#ffd45a"
   return view
 }
+
+const isRiding = ({ hero }: Run) =>
+  hero.knack?.of === "doorward" && !!hero.knack.ride
 
 const createDoor = () => {
   const halo = createHalo(doorGlass)
@@ -131,13 +132,39 @@ const createGauge = () => {
   }
 }
 
+/** The door from its edge, on its way over the floor. */
+const sledge: Glass = [
+  {
+    points: [-98, -9, 88, -11, 104, -19, 108, -14, 96, 2, -98, 2],
+    colors: ["#6a4a9c"],
+    isSharp: true,
+    outer: 4.5,
+    painted: {
+      deep: "#241050",
+      high: "#c8a8ff",
+      strokes: [line([-94, -4, 90, -5], 3, { paint: "#2c9c8c" })],
+    },
+  },
+  ...[-58, 30].map((x) => ({
+    points: [x - 9, -13, x + 9, -13, x + 9, 3, x - 9, 3],
+    colors: ["#e8b84a"],
+    isSharp: true,
+    outer: 3.4,
+    painted: { deep: "#7a3a30", high: "#fff2a8" },
+  })),
+]
+
 export const doorward: KnackLook = {
-  pictures: [lamp, doorway],
+  pictures: [lamp, doorway, sledge],
   create(sparks) {
     const door = createDoor()
     const gauge = createGauge()
     const way = createPart(doorway).view
     way.visible = false
+    const runner = createPart(sledge).view
+    runner.visible = false
+    /** How far it is tilted, by the ground or the air under it. */
+    let tilt = 0
     let isStill = false
     let gone: { x: number; y: number; age: number } | null = null
     /** How much the door lights up, after what has just been done to it. */
@@ -161,6 +188,35 @@ export const doorward: KnackLook = {
         case "knock":
           sparks.burst(middle, { count: 8, size: 20, colors: COLORS, speed: 7 })
           flare = 1
+          return
+        case "slam":
+          flare = 1
+          sparks.crack(middle, { reach: 110, colors: LIGHT })
+          return
+        // The dark of a doorway, where they go in and where they come out.
+        case "let":
+          if (much === "in") gone = { x, y, age: 0 }
+          else {
+            sparks.ring(middle, 90, COLORS)
+            sparks.burst(middle, { count: 8, size: 20, ...dust })
+          }
+          return
+        case "back":
+          sparks.burst(
+            { x, y },
+            { count: 9, size: 20, colors: COLORS, speed: 7 },
+          )
+          sparks.ring({ x, y }, 70, COLORS)
+          return
+        case "sledge":
+          sparks.dust({ x, y }, { count: 8, size: 18, speed: 6 })
+          return
+        case "bowl":
+          sparks.crack(middle, { reach: 100, colors: LIGHT })
+          sparks.dust({ x, y }, { count: 8, size: 20, speed: 8 })
+          return
+        case "bump":
+          sparks.dust({ x, y }, { count: 14, size: 24, speed: 8 })
           return
         case "turn":
           flare = 1
@@ -191,7 +247,7 @@ export const doorward: KnackLook = {
 
     return {
       behind: new Container({ children: [way, door.view] }),
-      before: new Container(),
+      before: runner,
       gauge: gauge.view,
       step(run) {
         for (const event of run.events) {
@@ -202,11 +258,35 @@ export const doorward: KnackLook = {
         isStill = run.freeze > 0
         if (isStill) return
         flare *= 0.86
+        const { hero } = run
+        if (isRiding(run) && hero.isGrounded) {
+          const under = { x: hero.x - hero.facing * 60, y: hero.y }
+          sparks.dust(under, { count: 1, size: 16, speed: 4 })
+          sparks.burst(under, {
+            count: 2,
+            colors: LIGHT,
+            vx: -hero.facing * 7,
+            vy: -4,
+            speed: 3,
+            size: 12,
+          })
+        }
         if (gone) gone.age += 1
       },
       draw(run, alpha) {
         const part = isStill ? 0 : alpha
         door.draw(run, part, flare)
+        const { hero } = run
+        runner.visible = isRiding(run)
+        if (runner.visible) {
+          const { x, y } = placeOf(hero, part)
+          const air = Math.atan2(hero.vy, Math.abs(hero.vx) + 1) * 0.5
+          const ground = Math.atan(hero.tilt * hero.facing)
+          tilt += ((hero.isGrounded ? ground : air) - tilt) * 0.2
+          runner.position.set(x, y - 2)
+          runner.scale.set(hero.facing * SCALE, SCALE)
+          runner.rotation = hero.facing * tilt
+        }
         const left = gone ? 1 - (gone.age + part) / GONE_STEPS : 0
         way.visible = left > 0
         if (gone) way.position.set(gone.x, gone.y)

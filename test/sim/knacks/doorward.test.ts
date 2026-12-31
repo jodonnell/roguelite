@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest"
 import { enterRoom } from "@/src/sim/doors"
-import {
-  type DoorwardKnack,
-  MOST_TURNS,
-} from "@/src/sim/heroes/knacks/doorward"
+import type { DoorwardKnack } from "@/src/sim/heroes/knacks/door/door"
+import { MOST_TURNS } from "@/src/sim/heroes/knacks/doorward"
+import { CELL } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { upgrades } from "@/src/sim/upgrades"
 import { play, playUntil, runIn } from "../play"
 
@@ -207,6 +207,136 @@ describe("a door that is carried along", () => {
     expect(run.stats.damage).toBe(damage)
   })
 
+  describe("in his hands", () => {
+    it("lets in whoever it is swung at, and out behind him", () => {
+      const run = facing()
+      const [foe] = foesOf(run)
+      foe.x = run.hero.x + 100
+      const events = play(run, { attack: true }, 25)
+      expect(whatOf(events)).toContain("let in")
+      expect(foe.x).toBeLessThan(run.hero.x)
+      expect(foe.health).toBeLessThan(1000)
+    })
+
+    it("throws them at those who stand behind him", () => {
+      const run = facing("#..c...@.c.......#")
+      const [behind, ahead] = foesOf(run)
+      ahead.x = run.hero.x + 100
+      behind.x = run.hero.x - 230
+      play(run, { attack: true }, 40)
+      expect(ahead.health).toBeLessThan(1000)
+      expect(behind.health).toBeLessThan(1000)
+    })
+
+    it("doesn't do so where there is a wall behind him", () => {
+      const run = facing("#@.c.............#")
+      const [foe] = foesOf(run)
+      run.hero.x = CELL + run.hero.width / 2 + 1
+      foe.x = run.hero.x + 100
+      play(run, { attack: true }, 25)
+      expect(foe.x).toBeGreaterThan(run.hero.x)
+      expect(foe.health).toBeLessThan(1000)
+    })
+
+    it("has no room for what is heavy", () => {
+      const run = facing("#......@.X.......#")
+      const [boss] = foesOf(run)
+      boss.x = run.hero.x + 170
+      play(run, { attack: true }, 25)
+      expect(boss.x).toBeGreaterThan(run.hero.x)
+    })
+
+    it("lets shots through, which are his from then on", () => {
+      const run = facing("#......@.........#")
+      play(run, { attack: true }, run.stats.windup)
+      const at = { x: run.hero.x + 90, y: run.hero.y - 60, vx: -8, vy: 0 }
+      launch(run, { look: "blot", size: 20, damage: 9, gravity: 0, ...at })
+      play(run, {}, 14)
+      expect(run.shots.map(({ isFriendly }) => isFriendly)).toEqual([true])
+      expect(run.shots[0].x).toBeLessThan(run.hero.x)
+    })
+
+    const hitFrom = (run: Run, aside: number) => {
+      const { health } = run.hero
+      run.hero.safeSteps = 0
+      const foe = createFoe("candleback", 60, run.hero.x + aside, run.hero.y)
+      hurtHero(run, 9, foe.x, { foe })
+      return health - run.hero.health
+    }
+
+    it("keeps his back from harm, but not his front", () => {
+      expect(hitFrom(facing("#......@.........#"), -50)).toBe(0)
+      expect(hitFrom(facing("#......@.........#"), 50)).toBeGreaterThan(0)
+    })
+
+    it("doesn't keep it any more once it is set down", () => {
+      const run = facing("#......@.........#")
+      press(run)
+      expect(hitFrom(run, -50)).toBeGreaterThan(0)
+    })
+
+    it("is a sledge for as long as he holds the key of a dash", () => {
+      const wayFor = (steps: number) => {
+        const run = facing("#@...............#")
+        const { x } = run.hero
+        play(run, { dash: true }, steps)
+        play(run, {}, 60)
+        expect(isFree(run)).toBe(true)
+        return run.hero.x - x
+      }
+      expect(wayFor(40)).toBeGreaterThan(wayFor(2) * 1.8)
+    })
+
+    it("bowls over those in its way", () => {
+      const run = facing("#@...c...........#")
+      const [foe] = foesOf(run)
+      const events = play(run, { dash: true }, 40)
+      expect(whatOf(events)).toContain("bowl")
+      expect(foe.health).toBeLessThan(1000)
+      expect(run.hero.x).toBeGreaterThan(5 * CELL)
+    })
+
+    it("stops at who is heavy", () => {
+      const run = facing("#@.....X.........#")
+      const [boss] = foesOf(run)
+      const { x } = boss
+      play(run, { dash: true }, 60)
+      expect(run.hero.x).toBeLessThan(x)
+      expect(run.hero.move).not.toBe("knack")
+    })
+
+    it("can be jumped off", () => {
+      const run = facing("#@...............#")
+      play(run, { dash: true }, 16)
+      play(run, { dash: true, jump: true }, 3)
+      expect(run.hero.isGrounded).toBe(false)
+      expect(run.hero.move).toBe("free")
+      expect(run.hero.vx).toBeGreaterThan(run.stats.speed)
+    })
+  })
+
+  it("throws back whom the key knocks against it, and is wound up by it", () => {
+    const run = facing("#......@.........#")
+    press(run)
+    const door = doorOf(run)!
+    run.hero.x = door.x - 220
+    const foe = createFoe("candleback", 60, door.x - 120, run.hero.y)
+    foe.health = 1000
+    Object.assign(foe, { mood: "rest", moodSteps: -10_000 })
+    foesOf(run).push(foe)
+    const events = play(run, { attack: true, right: true }, 50)
+    expect(whatOf(events)).toEqual(expect.arrayContaining(["turn 1", "slam"]))
+    expect(foe.x).toBeLessThan(door.x)
+  })
+
+  it("weighs him down, and he dashes twice without it", () => {
+    const run = facing("#......@.........#")
+    const { weight, dashes } = run.stats
+    press(run)
+    expect(run.stats.weight).toBeLessThan(weight)
+    expect(run.stats.dashes).toBeGreaterThan(dashes)
+  })
+
   describe("with a weapon that was found", () => {
     const heir = {
       name: "Wren",
@@ -233,7 +363,8 @@ describe("a door that is carried along", () => {
       const run = start()
       take(run)
       press(run)
-      expect(run.stats).toEqual({ ...found, speed: run.stats.speed })
+      const { speed, weight, dashes } = run.stats
+      expect(run.stats).toEqual({ ...found, speed, weight, dashes })
       expect(run.stats.speed).toBeGreaterThan(found.speed)
       press(run)
       expect(run.stats).toEqual(found)

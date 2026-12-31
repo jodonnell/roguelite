@@ -4,22 +4,22 @@ import type { HeroKind } from "./hero"
 export const doorward: HeroKind = {
   name: "Doorward",
   blurb:
-    "Spell sets down his door. He fights on with its key, and then bursts out of the door.",
-  knack: "Set down the door, and burst out of it later",
+    "With his door he is slow, and safe from behind. Set down, it leaves him quick and bare.",
+  knack: "Set down the door, wind it up with the key, and burst out",
   stats: {
     ...PLAIN_STATS,
-    health: 120,
-    speed: 8.4,
-    weight: 1.3,
-    damage: 15,
-    push: 1.5,
+    health: 165,
+    speed: 7,
+    weight: 1.7,
+    damage: 17,
+    push: 1.6,
     plunge: 1.3,
     bounce: 17,
     reach: 148,
-    windup: 9,
+    windup: 11,
     active: 5,
-    recovery: 12,
-    doorDamage: 15,
+    recovery: 15,
+    doorDamage: 16,
   },
   // The door itself he never leaves. It is on his back then.
   weapon: {

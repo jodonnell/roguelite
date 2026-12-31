@@ -12,7 +12,9 @@ import {
 import { type Look, lampEye } from "../glass/gaze"
 import type { Glass, Shape } from "../glass/paintPart"
 import type { HeroGlass } from "./figure"
+import { overshoot } from "../pose"
 import {
+  aim,
   type Change,
   fallenWith,
   hold,
@@ -183,7 +185,33 @@ const running = (stride: number): Change => {
 /** It is wide, and the air holds it, until it doesn't. */
 const slam = (part: number) => 1 - (1 - part) ** 6
 
+/** He sits on it as on a sledge, and points with the key: that way! */
+const sledging = (time: number, isAir: boolean): Change => {
+  const jolt = isAir ? 0 : Math.sin(time * 1.3) * 1.6
+  return {
+    lean: isAir ? -0.24 : -0.12,
+    y: -6 + jolt,
+    bodyY: 14,
+    helmTurn: 0.08,
+    ...hold(66, -84, -0.16 + Math.sin(time * 0.5) * 0.06),
+    farHandX: 6,
+    farHandY: -150 + jolt * 2,
+    nearLegX: 26,
+    nearLegY: -8,
+    nearLegTurn: -1.1 + Math.sin(time * 0.6) * 0.1,
+    farLegX: 12,
+    farLegY: -10,
+    farLegTurn: -1.25 - Math.sin(time * 0.6) * 0.1,
+  }
+}
+
+const byKnack: Moves["knack"] = ({ hero }, { time }) =>
+  hero.move === "knack" && hero.knack?.of === "doorward" && hero.knack.ride
+    ? aim("sledging", 5, overshoot, sledging(time, !hero.isGrounded))
+    : null
+
 const moves: Partial<Moves> = {
+  knack: byKnack,
   // He stands before his door, as he has for forty years.
   idle: (time) => {
     const breath = Math.sin(time * 0.05)
@@ -879,7 +907,7 @@ const doorOnBack: Glass = door.map(({ points, cut, painted, ...pane }) => ({
 }))
 
 const isWithoutDoor = ({ hero }: Run) =>
-  hero.knack?.of === "doorward" && !!hero.knack.door
+  hero.knack?.of === "doorward" && !!(hero.knack.door ?? hero.knack.ride)
 
 const armed: HeroGlass = {
   ...withKey,
