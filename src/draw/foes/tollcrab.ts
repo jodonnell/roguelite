@@ -28,7 +28,7 @@ const CORAL = "#ee6234"
 const CORAL_LIGHT = "#ff9a3c"
 const CORAL_DEEP = "#6a1448"
 const PLUM = "#8c2c6a"
-const PINK = "#f088a8"
+const PINK = "#e0709c"
 const CREAM = "#fff0c4"
 const LEAD = { outer: 6.5 }
 
@@ -512,7 +512,7 @@ export const tollcrab: FoeGlass = {
           ...LEAD,
           painted: {
             deep: "#6a1c70",
-            high: "#ffd8c8",
+            high: "#ffb4b0",
             round: 44,
             hatch: 0.12,
             strokes: [
