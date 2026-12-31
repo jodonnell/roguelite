@@ -14,6 +14,7 @@ import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
 import { drum } from "./drum"
+import { elastic } from "./elastic"
 import { greatScales } from "./greatScales"
 import { hatStack } from "./hatStack"
 import { dinnerGong } from "./dinnerGong"
@@ -38,6 +39,7 @@ import { stormJar } from "./stormJar"
 import { trolley } from "./trolley"
 import { saw } from "./saw"
 import { spool } from "./spool"
+import { springs } from "./springs"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
 import { toyRam } from "./toyRam"
@@ -162,6 +164,7 @@ const everything = () =>
     greatRecord,
     ham: dangler,
     drum,
+    elastic,
     flatIron,
     greatScales,
     hatStack,
@@ -184,6 +187,7 @@ const everything = () =>
     sand,
     saw,
     spool,
+    springs,
     stormJar,
     stuckDrawer,
     suds,

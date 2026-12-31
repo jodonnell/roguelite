@@ -51,11 +51,13 @@ export const SIZES: Readonly<
   Record<string, Readonly<{ striking?: Size; resting?: Size }>>
 > = {
   swoop: { striking: SLEEK },
+  recoil: { striking: SLEEK },
   hem: { striking: NEEDLE },
   tuck: { striking: SPREAD, resting: SPREAD },
   leak: { striking: BURSTING, resting: FLAT },
   tangled: { resting: BUNDLE },
   batted: { resting: FLAT },
+  unstrung: { resting: FLAT },
 }
 
 /** Stretched out, she carries her head before her, and else over her too. */
@@ -172,11 +174,23 @@ const tuck = ({ x, y }: Foe, { floor }: Air): Course => ({
   at: (gone) => ({ x, y: y + gone }),
 })
 
+/** Back to the wall that she set out from, as high as she is, and faster. */
+const recoil = ({ facing, aimY }: Foe, { left, right }: Air): Course => {
+  const half = SLEEK.width / 2
+  const from = facing > 0 ? right - half : left + half
+  return {
+    length: right - left - SLEEK.width,
+    speed: 25,
+    at: (gone) => ({ x: from - facing * gone, y: aimY }),
+  }
+}
+
 const COURSES: Readonly<Record<string, (foe: Foe, air: Air) => Course>> = {
   swoop,
   hem,
   leak,
   tuck,
+  recoil,
 }
 
 /** The way she takes in the attack that she is in, if she takes one. */

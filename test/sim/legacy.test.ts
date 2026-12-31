@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { castleOf } from "@/src/sim/attractions"
+import { parts } from "@/src/sim/parts"
 import {
   leftOf,
   affordable,
@@ -110,6 +111,7 @@ describe("what is handed down", () => {
         weapon: null,
         felledBy: null,
         castle: castleOf(first),
+        beaten: [],
       },
       {
         ...second.heir,
@@ -121,6 +123,7 @@ describe("what is handed down", () => {
         weapon: null,
         felledBy: null,
         castle: castleOf(second),
+        beaten: [parts[0].boss],
       },
     ])
   })

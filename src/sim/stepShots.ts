@@ -60,7 +60,9 @@ const canScoop = (run: Run, { look }: Shot) =>
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
-    if (shot.look === "chick") hitBack(run, shot)
+    // One that lies on the springs of the eiderdowager is only cleared away.
+    if (shot.look === "pillow" && shot.isDown) burst(run, shot)
+    else if (shot.look === "chick") hitBack(run, shot)
     else if (shot.look === "sprout") {
       burst(run, shot)
       mow(run, shot)

@@ -7,6 +7,7 @@ import { CELL, type Grid, isStoneAt } from "@/src/sim/grid"
 import type { ShotLook } from "@/src/sim/shots"
 import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
+import type { Idea } from "./eiderdowagerIdeas"
 import type { Heft } from "./hundredwightHeft"
 import type { FoeName } from "./index"
 import type { Clerk } from "./stenotaphMind"
@@ -90,6 +91,8 @@ export type Foe = Body & {
   heft?: Heft
   /** What the Stenotaph is up to. It is never changed in place. */
   clerk?: Clerk
+  /** What the Eiderdowager has thought of, if she has: see `eiderdowagerIdeas.ts`. */
+  idea?: Idea
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

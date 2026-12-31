@@ -825,9 +825,18 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   },
   pillow(glow) {
     const view = withHalo(pillow, glow)
+    const [halo] = view.children
     return {
       view,
       draw(shot, age) {
+        // One that lies there is no danger, and breathes.
+        halo.visible = !shot.isDown
+        if (shot.isDown) {
+          const breath = Math.sin(age * 0.09 + shot.x) * 0.03
+          view.rotation = 0
+          view.scale.set(SCALE * (1.1 - breath), SCALE * (0.82 + breath))
+          return
+        }
         // The faster it falls, the longer it gets.
         const long = Math.min(0.16, shot.vy * 0.009)
         const wobble = Math.sin(age * 0.45) * 0.05

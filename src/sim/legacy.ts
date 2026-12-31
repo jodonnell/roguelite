@@ -22,6 +22,7 @@ import type { Branch } from "./upgrades/upgrade"
 import type { WeaponName } from "./weapons"
 import type { Left, Lost } from "./leftBehind"
 import { castleOf, type LastCastle } from "./attractions"
+import { beatenIn, timesBeaten } from "./again"
 
 /** One who went before: the heir that it was, and how it did. */
 export type Ancestor = Heir &
@@ -39,6 +40,8 @@ export type Ancestor = Heir &
     weapon?: WeaponName | null
     /** What its castle was like. */
     castle?: LastCastle
+    /** The halls of the lords that it has beaten. */
+    beaten?: readonly RoomName[]
   }>
 
 /** What is handed down from one heir to the next. */
@@ -271,6 +274,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
     felledBy: hasWon ? null : felledBy,
     weapon,
     castle: castleOf(run),
+    beaten: beatenIn(run),
   })
 }
 
@@ -299,6 +303,7 @@ export const leftOf = ({ family }: Legacy): Left | undefined => {
     castle,
     lost: lostBy(family),
     grudges: [...new Set(fellers)],
+    beaten: timesBeaten(family),
   }
 }
 

@@ -31,6 +31,19 @@ const splash = (synth: Synth, loud: number, pitch = 1100) => {
 
 /** What is wet, sticky, or both. */
 export const wet: Sounds = {
+  "springs throws"(synth) {
+    // A whole bed of them, each with a note of its own.
+    ;[131, 165, 196, 247].forEach((from, i) =>
+      boing(synth, {
+        from,
+        to: from * 2,
+        after: i * 0.035,
+        length: 0.3,
+        loud: 0.34,
+        rate: 17 + i * 3,
+      }),
+    )
+  },
   "bedsheet comes": (synth) =>
     flap(synth, { pitch: 700, loud: 0.46, length: 0.16 }),
   "bedsheet slides"(synth) {

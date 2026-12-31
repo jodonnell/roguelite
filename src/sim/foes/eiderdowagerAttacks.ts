@@ -124,6 +124,9 @@ const PULL_STEPS = 24
 const BUTTON_BEHIND = 130
 const BUTTON_SIZE = 40
 
+/** She pulls at her elastic in jerks, but gets no farther. */
+const STRAINS = 2.4
+
 /** For so long she flies on when she was hit out of the air. */
 const BATTED_STEPS = 10
 
@@ -286,6 +289,23 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
     },
     rest: sink,
   },
+  /** Her elastic pulls her back, tail first. Jump over her again, or cut it before. */
+  recoil: {
+    windupSteps: 40,
+    settledSteps: 0,
+    restSteps: 40,
+    choose() {},
+    gather(foe) {
+      foe.vx = Math.sin(foe.moodSteps * 0.9) * STRAINS
+      foe.vy = (foe.aimY - foe.y) * 0.2
+    },
+    strike(foe, run, air) {
+      if (!follow(foe, air)) return false
+      thud(foe, run)
+      return true
+    },
+    rest: sink,
+  },
   /** Throws her quills in a fan. Cut them, or stand between. */
   quills: {
     windupSteps: 38,
@@ -332,7 +352,8 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
       foe.vy = Math.min(TUCK_SPEED, foe.vy + 2.4)
       if (!foe.isGrounded || foe.moodSteps < 3) return false
       thud(foe, run)
-      if (isInFull(foe)) spill(foe, run)
+      // On her springs, what lies there flies up instead.
+      if (isInFull(foe) && foe.idea !== "springs") spill(foe, run)
       return true
     },
     rest: sink,
@@ -504,6 +525,7 @@ export const ATTACKS: Readonly<Record<string, Attack>> = {
   /** Its thread cut, a needle falls. */
   snapped: { ...fall, restSteps: 125, rest: sink },
   stuffed: { ...fall, restSteps: 125, rest: sink },
+  unstrung: { ...fall, restSteps: 80, rest: sink },
   batted: {
     ...fall,
     restSteps: 105,
