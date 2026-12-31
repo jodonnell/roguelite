@@ -1,4 +1,5 @@
 import type { Direction } from "@/src/sim/body"
+import type { Piece } from "./brassBand"
 import type { Hat } from "./hatLover"
 import type { Listener } from "./jarTalker"
 
@@ -37,4 +38,6 @@ export type QuirkEvent = Readonly<
   | { type: "politeKnock" }
   /** Someone begins to talk with a jar, and is given what is in it. */
   | { type: "chat" | "given"; prop: Listener }
+  /** Three mice play, and at which note of it they are. */
+  | { type: "band"; plays: Piece; note: number }
 >

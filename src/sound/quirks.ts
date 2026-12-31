@@ -25,6 +25,38 @@ const claps = (synth: Synth, count: number, seconds: number, loud: number) => {
   }
 }
 
+/**
+ * What three mice march to: one note of it for each hit, so that who fights well hears
+ * it to its end.
+ */
+const MARCH = [
+  ..."D5 D5 G5 A5 Bb5 A5 G5 D5".split(" "),
+  ..."Eb5 G5 F5 D5 C5 D5 Bb4 G4".split(" "),
+].map(pitchOf)
+const OOM = ["G2", "D2"].map(pitchOf)
+const PAH = [
+  ["Bb3", "D4"],
+  ["A3", "F4"],
+].map((chord) => chord.map(pitchOf))
+
+/** A small horn, blown with all of one's might. */
+const horn = (
+  synth: Synth,
+  from: number,
+  { to = from, after = 0, length = 0.16, loud = 0.09 },
+) =>
+  tone(synth, {
+    type: "sawtooth",
+    from,
+    to,
+    after,
+    attack: 0.018,
+    length,
+    loud,
+    cutoff: Math.max(500, from * 3.2),
+    wobble: { rate: 6, depth: from * 0.008 },
+  })
+
 /** What quirks sound like, plainly. What is missing here is silent. */
 export const QUIRK_SOUNDS: {
   [Type in QuirkEvent["type"]]?: (synth: Synth, event: Of<Type>) => void
@@ -153,5 +185,40 @@ export const QUIRK_SOUNDS: {
   given(synth) {
     hum(synth, 660, 880)
     tone(synth, { from: 1320, after: 0.14, length: 0.3, loud: 0.11 })
+  },
+  band(synth, { plays, note }) {
+    const bar = Math.floor(note / 2)
+    if (plays === "oom") {
+      const from = OOM[bar % OOM.length]
+      horn(synth, from, { to: from * 0.97, length: 0.14, loud: 0.2 })
+      noise(synth, { from: 130, filter: "lowpass", length: 0.06, loud: 0.12 })
+    }
+    if (plays === "pah")
+      for (const from of PAH[Math.floor(bar / 4) % PAH.length])
+        horn(synth, from, { length: 0.07, loud: 0.05 })
+    if (plays === "tune") {
+      horn(synth, MARCH[note % MARCH.length], { length: 0.22, loud: 0.11 })
+      noise(synth, { from: 7000, length: 0.12, loud: 0.04 })
+    }
+    if (plays === "proud") {
+      ;["G4", "Bb4", "D5", "G5"].forEach((one, i) => {
+        const isLast = i === 3
+        const shape = { after: i * 0.07, length: isLast ? 0.5 : 0.07 }
+        horn(synth, pitchOf(one), { ...shape, loud: 0.1 })
+      })
+      noise(synth, { from: 6500, after: 0.21, length: 0.5, loud: 0.06 })
+    }
+    if (plays === "sorry") {
+      // Lower and lower, and the last one gives way.
+      ;["D4", "C#4", "C4"].forEach((one, i) =>
+        horn(synth, pitchOf(one), { after: i * 0.2, length: 0.15, loud: 0.12 }),
+      )
+      const last = pitchOf("B3")
+      horn(synth, last, { to: last * 0.7, after: 0.6, length: 0.6, loud: 0.13 })
+    }
+    if (plays === "bored") {
+      horn(synth, OOM[0], { to: OOM[0] * 0.8, length: 0.3, loud: 0.16 })
+      hum(synth, 520, 390, 0.5)
+    }
   },
 }

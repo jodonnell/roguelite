@@ -44,6 +44,10 @@ export const ODD_LINES: Readonly<
   hatsOff: ["Hats off, as they say, to %."],
   ranDown: ["The hero ran down. Please wind."],
   politeKnock: ["% knocked. It is that kind of story."],
+  band: [
+    "Music: three mice. Words: %.",
+    "The band would like it known that it was not asked.",
+  ],
   given: [
     "The jar was a better listener than most.",
     "All it took was a kind word, and an hour.",

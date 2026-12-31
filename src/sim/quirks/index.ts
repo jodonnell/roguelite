@@ -1,3 +1,4 @@
+import { brassBand } from "./brassBand"
 import { clockwork } from "./clockwork"
 import { exaggerates } from "./exaggerates"
 import { featherlight } from "./featherlight"
@@ -47,6 +48,7 @@ export const quirks = {
   springHeels,
   clockwork,
   wellMannered,
+  brassBand,
 } satisfies Record<string, Quirk>
 
 export type QuirkName = keyof typeof quirks

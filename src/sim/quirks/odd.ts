@@ -1,3 +1,4 @@
+import type { Band } from "./brassBand"
 import type { Nap } from "./goodNapper"
 import type { Goose } from "./goose"
 import type { Flower } from "./greenFingers"
@@ -36,6 +37,7 @@ export type Odd = {
   /** How far a spring is wound up, from 0 to 1. */
   wound?: number
   chat?: Chat
+  band?: Band
 }
 
 export const createOdd = (): Odd => ({

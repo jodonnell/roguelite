@@ -28,6 +28,7 @@ import { newRun } from "../../test/sim/play"
 import { gameWith } from "../sheets/hands"
 import { runInRoom } from "../sheets/runs"
 import { millerScenes } from "./miller"
+import { quirkScenes } from "./quirks"
 
 /** Something that happens in the game, from a little before to a little after. */
 export type Scene = Readonly<{
@@ -67,7 +68,7 @@ type Take = Readonly<{
 const HALL = { room: "bookStairs", floor: 34, column: 36 } as const
 const OF_BOSS = { floor: 15 } as const
 
-const inRoom = ({
+export const inRoom = ({
   room = HALL.room,
   part,
   hero = "bellguard",
@@ -584,6 +585,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     ]),
   ),
   "breaks-ten": breakTen,
+  ...quirkScenes,
   ...lordDoorFilms,
   ...doorwardFilms,
   ...millerScenes,

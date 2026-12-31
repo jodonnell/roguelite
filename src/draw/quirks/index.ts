@@ -1,4 +1,5 @@
 import type { QuirkName } from "@/src/sim/quirks"
+import { brassBand } from "./brassBand"
 import { clockwork } from "./clockwork"
 import { goodNapper } from "./goodNapper"
 import { goose } from "./goose"
@@ -33,4 +34,5 @@ export const quirkLooks: Partial<Record<QuirkName, QuirkLook>> = {
   clockwork,
   knocksFirst,
   jarTalker,
+  brassBand,
 }

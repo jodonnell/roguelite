@@ -75,7 +75,7 @@ const PAGES: readonly Page[] = [
     custom: ["weapons"],
   },
   {
-    quirk: ["springHeels", "featherlight"],
+    quirk: ["springHeels", "featherlight", "brassBand"],
     foe: ["puddlewick"],
     weapon: ["clapper", "steeple"],
     room: ["giantTable"],

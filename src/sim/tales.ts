@@ -81,6 +81,11 @@ const AS_HEROES: Readonly<Record<HeroName, readonly string[]>> = {
 }
 
 const AS_ODD: Readonly<Record<QuirkName, readonly string[]>> = {
+  brassBand: [
+    "can't sneak",
+    "is late, but in time",
+    "feeds three mice and a tuba",
+  ],
   clockwork: ["ticks at dinner", "was wound up as a child", "stops for tea"],
   exaggerates: [
     "has fought nine dragons or a hen",
