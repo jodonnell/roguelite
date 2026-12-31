@@ -4,6 +4,8 @@ import { seedRandom } from "./random"
 import type { Run } from "./state"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
 import type { Upgrade } from "./upgrades/upgrade"
+import type { WeaponName } from "./weapons"
+import type { Left } from "./leftBehind"
 
 /** One who went before: the heir that it was, and how it did. */
 type Ancestor = Heir &
@@ -12,6 +14,8 @@ type Ancestor = Heir &
     /** How many rooms it has seen. */
     rooms: number
     hasWon: boolean
+    /** What it had found and held at the end. */
+    weapon?: WeaponName | null
   }>
 
 /** What is handed down from one heir to the next. */
@@ -101,12 +105,18 @@ export const endRun = (legacy: Legacy, run: Run) => {
   if (legacy.family.length === 0) {
     run.gold = Math.max(LEAST_FIRST_GOLD, run.gold)
   }
-  const { heir, gold, ending, rooms } = run
+  const { heir, gold, ending, rooms, weapon } = run
   const hasWon = ending === "won"
   legacy.gold += gold
   if (hasWon) legacy.bosses += 1
   const seen = rooms.filter(({ isVisited }) => isVisited).length
-  legacy.family.push({ ...heir, gold, rooms: seen, hasWon })
+  legacy.family.push({ ...heir, gold, rooms: seen, hasWon, weapon })
+}
+
+/** What the one who sets out next finds at the start, of the last that went. */
+export const leftOf = ({ family }: Legacy): Left | undefined => {
+  const last = family.at(-1)
+  return last && { weapon: last.weapon ?? null, hasWon: last.hasWon }
 }
 
 /** A castle never has more color than this at the start: some is always lost. */

@@ -4,6 +4,7 @@ import {
   buy,
   endRun,
   isOpen,
+  leftOf,
   type Legacy,
   startColorOf,
 } from "@/src/sim/legacy"
@@ -115,6 +116,7 @@ export const createGame = ({ storage, seed }: GameOptions): Game => {
       stats,
       color: startColorOf(legacy),
       gone: legacy.family.length,
+      left: leftOf(legacy),
     })
     show({ name: "run", run, isPaused: false })
   }

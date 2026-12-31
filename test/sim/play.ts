@@ -43,6 +43,7 @@ export const runIn = (picture: string, options?: Options): Run => {
   const start = plan.marks.find(({ mark }) => mark === "@")
   if (start) Object.assign(run.hero, { x: start.x, y: start.y })
   run.hero.isGrounded = true
+  run.hero.facing = 1
   return run
 }
 

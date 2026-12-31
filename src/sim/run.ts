@@ -12,6 +12,7 @@ import { FIRST_CASTLE, MOST_AT_FIRST } from "./firstCastle"
 import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { NO_HELP } from "./help"
+import { leaveBehind, type Left, placeByDoor } from "./leftBehind"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
 import { type Input, NO_INPUT } from "./input"
@@ -49,6 +50,8 @@ type RunOptions = Readonly<{
   color: number
   /** How many heirs went before, as long as not all has been met: see `almanac.ts`. */
   gone?: number
+  /** What the heir before this one has left at the start. */
+  left?: Left
 }>
 
 export const startRun = ({
@@ -58,6 +61,7 @@ export const startRun = ({
   stats,
   color,
   gone = MANY_GONE,
+  left,
 }: RunOptions): Run => {
   const keeper = { random }
   const almanac = almanacFor(gone)
@@ -89,6 +93,11 @@ export const startRun = ({
   })
   besiegeOne(court, castle, built, plans, almanac)
   if (almanac.isNew("custom", "champions")) crownOne(court, built, plans)
+  const first = built[castle.start]
+  // The first heir has all the time in the world. Those after it know the way.
+  const [door] = gone > 0 ? first.doors : []
+  const from = (door && placeByDoor(first, door)) ?? start
+  if (door && left) leaveBehind(court, first, door, left)
   const run: Run = {
     random: keeper.random,
     step: 0,
@@ -101,11 +110,11 @@ export const startRun = ({
     rooms: built,
     at: castle.start,
     enteredBy: null,
-    hero: createHero(start.x, start.y, stats),
+    hero: createHero(from.x, from.y, stats),
     weapon: null,
     hasMap: gone > 0,
-    unfound: (Object.keys(weapons) as WeaponName[]).filter((name) =>
-      almanac.has("weapon", name),
+    unfound: (Object.keys(weapons) as WeaponName[]).filter(
+      (name) => almanac.has("weapon", name) && name !== left?.weapon,
     ),
     shots: [],
     pairRest: 0,
@@ -116,6 +125,8 @@ export const startRun = ({
     endingSteps: 0,
     events: [],
   }
+  if (door)
+    run.hero.facing = from.x < (door.box.left + door.box.right) / 2 ? 1 : -1
   placeWeapons(run)
   placeSeller(run)
   run.rooms[run.at].isVisited = true

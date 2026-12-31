@@ -50,7 +50,8 @@ const isInRoom = ({ screens }: Room, column: number, row: number) =>
     isSameScreen(screen, screenAt(column * CELL, row * CELL)),
   )
 
-const placesIn = (room: Room): Place[] =>
+/** All floors on which something can be put down. */
+export const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL

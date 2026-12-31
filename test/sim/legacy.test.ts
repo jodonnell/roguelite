@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 import {
+  leftOf,
   affordable,
   buy,
   costOf,
@@ -71,9 +72,18 @@ describe("what is handed down", () => {
     endRun(legacy, first)
     endRun(legacy, second)
     expect(legacy.family).toEqual([
-      { ...first.heir, gold: 300, rooms: 1, hasWon: false },
-      { ...second.heir, gold: 500, rooms: 1, hasWon: true },
+      { ...first.heir, gold: 300, rooms: 1, hasWon: false, weapon: null },
+      { ...second.heir, gold: 500, rooms: 1, hasWon: true, weapon: null },
     ])
+  })
+
+  it("is the weapon that the last heir had found", () => {
+    const legacy = createLegacy(1)
+    expect(leftOf(legacy)).toBeUndefined()
+    endRun(legacy, { ...ended("fallen"), weapon: "ladle" })
+    expect(leftOf(legacy)).toEqual({ weapon: "ladle", hasWon: false })
+    endRun(legacy, ended("won"))
+    expect(leftOf(legacy)).toEqual({ weapon: null, hasWon: true })
   })
 
   it("is enough for a first upgrade, however little the first heir found", () => {
