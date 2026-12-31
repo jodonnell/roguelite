@@ -110,7 +110,7 @@ export const getThrough = (
   { by, out }: Readonly<{ by: number; out: number }>,
   errands: readonly Errand[] = ["leave"],
 ): Way | null => {
-  const ways = waysThrough(name)
+  const ways = waysThrough(name, hero)
   const toDoor = ways.stepsTo(ways.exits[out])
   const first = comeIn(name, hero, by)
   const near = (at: { x: number; y: number }, wide: number, high: number) =>
