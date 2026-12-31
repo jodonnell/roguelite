@@ -75,10 +75,11 @@ describe("the rooms further from the start", () => {
 
   it("give all in a room a number of their own", () => {
     for (const { run, at } of far) {
-      const { foes, props, lostFoes } = run.rooms[at]
+      const { foes, props, lostFoes, siege } = run.rooms[at]
       const ids = [...foes, ...props].map(({ id }) => id)
       expect(new Set(ids).size).toBe(ids.length)
-      expect(lostFoes).toBe(foes.length)
+      const later = siege?.waves.flat().length ?? 0
+      expect(lostFoes).toBe(foes.length + later)
     }
   })
 
