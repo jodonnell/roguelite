@@ -58,7 +58,7 @@ They all push `furniture` events, and have the plain knock for now.
 
 - All unit tests and all 13 browser tests pass. The browser tests ran with the Chromium that is installed here, as the one that
   the project asks for isn't.
-- The tester played 59 more runs after the last merge, and found only the rose.
+- The tester played 99 more runs over the last two merges, and found only the rose.
 - A slope in a floor may not end at a wall or under a low ceiling: the hero sticks there.
 
 ## The plan
