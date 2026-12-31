@@ -12,6 +12,7 @@ import { createFindsRow } from "./hud/finds"
 import { createMap } from "./hud/map"
 import { createPouch, createSetsRow } from "./hud/sets"
 import { createSpellSign, SIGN_REACH } from "./hud/spell"
+import { createQuiet } from "./hud/quiet"
 import type { Hands } from "./pages/page"
 import { drawCoin, say } from "./pages/text"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
@@ -166,20 +167,23 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   const deeds = createDeedsNote()
   const candles = createCandleRow()
+  const purse = new Container({ children: [coin, gold] })
+  /** What nobody needs in a fight. It comes back when the room is won. */
+  const rest = new Container({
+    children: [candles.view, pouch.view, worn.view],
+  })
+  const quiet = createQuiet()
   candles.view.position.set(LEFT + 8, TOP + 142)
   own.addChild(
     bar.view,
     honey,
     amount,
-    coin,
-    gold,
+    purse,
     firefly,
     egg,
     gauge,
     sign.view,
-    candles.view,
-    pouch.view,
-    worn.view,
+    rest,
   )
   const lordly = new Container({ children: [lord] })
   const clearLord = createClearing(lordly, 0.45)
@@ -273,6 +277,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
         own,
         mapShown,
         found.view,
+        found.flying,
         lordly,
         coaching,
         deeds.view,
@@ -307,7 +312,11 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       if (gold.text !== now) {
         gold.text = now
         jump = 1
+        quiet.showGold()
       }
+      const { all, purse: ofPurse } = quiet.step(run, seconds)
+      rest.alpha = found.view.alpha = all
+      purse.alpha = ofPurse
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
@@ -316,7 +325,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)
       candles.draw(run)
-      deeds.draw(seconds)
+      deeds.draw()
       map.draw(run, seconds)
       drawFoundMap(run, seconds)
       found.draw(run, seconds, seen)
@@ -325,8 +334,6 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       clearMap(run, map.box(), seconds, seen)
       clearOwn(run, ownBox(run), seconds, seen)
       clearCoach(run, coach.box(), seconds, seen)
-      // The name of a champion is there.
-      coaching.visible = !run.rooms[run.at].foes.some(({ reign }) => reign)
       clearLord(run, LORD_BOX, seconds, seen)
       coach.draw(game, hands.device(), seconds, seen)
 
