@@ -5,6 +5,8 @@ import type { Character } from "./character"
 import { at, board, cells } from "./joinery"
 
 const WAX = ["#9a6a2c", "#a87632", "#8c5e2a", "#b4823a"]
+/** Old, cold wax. Gold is left to ledges, honey and coins: so one sees where to walk. */
+const COLD = ["#46325e", "#523a68", "#3c2c54", "#5c426c"]
 const COMB = ["#6a4424", "#764c28", "#5e3c24", "#805430"]
 const HONEY = ["#d8932c", "#e4a53a", "#c88228"]
 const QUEEN = { x: at(16), y: at(18) }
@@ -184,7 +186,7 @@ export const honeyCellar: Character = {
     niche: ["#5a3c4c"],
     deep: ["#2c1c30", "#342236"],
   },
-  stone: WAX,
+  stone: COLD,
   stoneCut: comb(47),
   window: null,
   shine: QUEEN,
