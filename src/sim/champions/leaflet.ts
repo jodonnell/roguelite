@@ -13,10 +13,9 @@ const UP = 13
 const SAFE_STEPS = 18
 const STRIKE_STEPS = 16
 
-const copy = (foe: Foe, run: Run, way: Direction) => {
-  const room = run.rooms[run.at]
-  const page = createFoe("leaflet", nextIdIn(room), foe.x, foe.y)
-  Object.assign(page, {
+/** A copy of a page, that flies off this way. */
+export const createPage = (foe: Foe, id: number, way: Direction): Foe =>
+  Object.assign(createFoe("leaflet", id, foe.x, foe.y), {
     isCopy: true,
     // Any blow tears a copy.
     health: 1,
@@ -28,7 +27,10 @@ const copy = (foe: Foe, run: Run, way: Direction) => {
     stunSteps: SAFE_STEPS,
     safeSteps: SAFE_STEPS,
   })
-  room.foes.push(page)
+
+const copy = (foe: Foe, run: Run, way: Direction) => {
+  const room = run.rooms[run.at]
+  room.foes.push(createPage(foe, nextIdIn(room), way))
   room.lostFoes += 1
 }
 

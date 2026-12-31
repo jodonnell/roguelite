@@ -34,6 +34,7 @@ import {
 import { chosePane } from "./pages/keys"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
+import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
 import { shotSounds } from "./shots"
 import { calm, hatch, helm, pocket, scratch, stray } from "./upgrades"
@@ -111,6 +112,7 @@ const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
   ...MOMENTS,
+  ...QUIRK_SOUNDS,
 
   // The hero.
   jump(synth) {
