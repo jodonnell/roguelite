@@ -10,6 +10,7 @@ const STRIKE_STEPS = 20
 export const sloshpot: Champion = {
   name: "Count Bottomless",
   size: 1.5,
+  crown: 38,
   health: 3.4,
   gold: 45,
   trick: {

@@ -1,7 +1,7 @@
 import { type Foe, turnToHero } from "@/src/sim/foes/foe"
 import { CELL, cellAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
-import type { Champion } from "./champion"
+import { type Champion, TRICK } from "./champion"
 
 /** For so long it fades, and then it is somewhere else. */
 const FADE_STEPS = 20
@@ -32,7 +32,8 @@ const hasRoom = (foe: Foe, run: Run, x: number, y: number) => {
 /** Goes to the other side of the hero, or as near to that as there is room. */
 const moveBehind = (foe: Foe, run: Run) => {
   const { hero } = run
-  const y = hero.y - (hero.height - foe.height) / 2
+  // As high as the hero, but never with its hem in the floor.
+  const y = Math.min(hero.y, hero.y - (hero.height - foe.height) / 2)
   const way = foe.x < hero.x ? 1 : -1
   for (const aside of [way * ASIDE, way * ASIDE * 0.75, -way * ASIDE]) {
     if (!hasRoom(foe, run, hero.x + aside, y)) continue
@@ -43,10 +44,17 @@ const moveBehind = (foe: Foe, run: Run) => {
   turnToHero(foe, run)
 }
 
+/** How much there is to be seen of it now, from 0 to 1. */
+export const seenOfMatron = ({ mood, moodSteps, attack }: Foe): number =>
+  mood === "windup" && attack === TRICK
+    ? Math.min(1, Math.abs(FADE_STEPS - moodSteps) / FADE_STEPS)
+    : 1
+
 /** It says "hush", is gone, and comes from behind. Turn round, and jump. */
 export const overdue: Champion = {
   name: "Matron Hush",
   size: 1.35,
+  crown: 18,
   health: 2.8,
   gold: 50,
   trick: {

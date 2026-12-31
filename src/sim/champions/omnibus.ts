@@ -30,6 +30,7 @@ const blowGusts = (foe: Foe, run: Run) => {
 export const omnibus: Champion = {
   name: "The Complete Works",
   size: 1.4,
+  crown: 30,
   health: 2.4,
   gold: 50,
   trick: {

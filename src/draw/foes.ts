@@ -1,8 +1,9 @@
 import { Container, Graphics } from "pixi.js"
+import { seenOfMatron } from "@/src/sim/champions/overdue"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { kindOf } from "@/src/sim/stepFoes"
 import { placeOf } from "./between"
+import { glassOf } from "./champions/glassOf"
 import { createFoeFigure, glowingOf, picturesOf } from "./foes/figure"
 import { foeGlasses } from "./foes/index"
 import {
@@ -26,8 +27,9 @@ const WARNING_UNDER = 70
 /** So far over all that is drawn of the foe. */
 const WARNING_GAP = 13
 
-const createFoeView = (kind: Foe["kind"], id: number) => {
-  const figure = createFoeFigure(foeGlasses[kind], id)
+const createFoeView = (foe: Foe) => {
+  const { id, kind, reign, width, height } = foe
+  const figure = createFoeFigure(glassOf(foe), id)
   // It has to be seen before any wall, so there is white around it.
   const warning = new Container({
     children: [createHalo(warningGlass, 9), createPart(warningGlass).view],
@@ -40,7 +42,6 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
       createPart(wardGlass).view,
     ],
   })
-  const { width, height } = kindOf(kind)
   const reach = Math.max(width, height) * 0.72
   const view = new Container({ children: [figure.view, ward, warning] })
   let time = 0
@@ -56,6 +57,8 @@ const createFoeView = (kind: Foe["kind"], id: number) => {
     },
     draw(foe: Foe, alpha: number) {
       figure.draw(foe, alpha)
+      // It is a ghost, and can be gone.
+      figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
@@ -103,7 +106,7 @@ export const createFoesView = (): FoesView => {
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
     if (known) return known
-    const added = createFoeView(foe.kind, foe.id)
+    const added = createFoeView(foe)
     views.set(foe, added)
     view.addChild(added.view)
     return added
@@ -125,6 +128,16 @@ export const createFoesView = (): FoesView => {
           foeView.shatter(fall.direction)
           fallen.push(foeView)
         } else foeView.destroy()
+      }
+      if (!isHere) {
+        // Few runs have more than some of them, so they are painted when needed.
+        for (const { foes: there } of run.rooms) {
+          for (const foe of there) {
+            if (!foe.reign) continue
+            preloadGlass(picturesOf(glassOf(foe)))
+            preloadHalos(glowingOf(glassOf(foe)))
+          }
+        }
       }
       if (!isHere || run.freeze === 0) {
         fallen = fallen.filter((foeView) => {

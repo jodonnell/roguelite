@@ -1,5 +1,7 @@
+import { championGlasses } from "@/src/draw/champions"
 import { foeGlasses } from "@/src/draw/foes/index"
 import { createFoeFigure } from "@/src/draw/foes/figure"
+import { crown } from "@/src/sim/champions/crown"
 import { foes } from "@/src/sim/foes"
 import type { Foe, Mood } from "@/src/sim/foes/foe"
 import { createFoe, kindOf } from "@/src/sim/stepFoes"
@@ -39,22 +41,36 @@ type Sides = "ahead" | "behind" | "above" | "below"
 type Reach = Record<Sides, number>
 
 const kinds = Object.keys(foes) as (keyof typeof foes)[]
+/** Each kind, and each champion there is. */
+const all = [
+  ...kinds.map((kind) => ({ name: kind, kind, isChampion: false })),
+  ...kinds
+    .filter((kind) => kind in championGlasses)
+    .map((kind) => ({
+      name: `${kind} with a crown`,
+      kind,
+      isChampion: true,
+    })),
+]
 
 /** Follows a foe in a fight, with the hero here, and tells what it is seen to do. */
 const watch = (
-  kind: Foe["kind"],
+  { kind, isChampion }: Readonly<{ kind: Foe["kind"]; isChampion: boolean }>,
   heroAt: Readonly<{ x: number; y: number }>,
   look: (foe: Foe, reach: Reach, bottom: number, run: Run) => void,
   purse = 0,
 ) => {
   const run = runIn(HALL)
   const room = run.rooms[run.at]
-  const { height } = kindOf(kind)
   const y = kind === "moonbob" || kindOf(kind).flies ? 700 : FLOOR
-  const foe = createFoe(kind, 1, 900, y)
+  const plain = createFoe(kind, 1, 900, y)
+  const foe = isChampion ? crown(plain) : plain
   foe.purse = purse
   room.foes = [foe]
-  const figure = createFoeFigure(foeGlasses[kind], 1)
+  const figure = createFoeFigure(
+    (isChampion && championGlasses[kind]) || foeGlasses[kind],
+    1,
+  )
   for (let i = 0; i < STEPS; i += 1) {
     Object.assign(run.hero, { ...heroAt, vx: 0, vy: 0, safeSteps: 99 })
     play(run, {}, 1)
@@ -69,7 +85,7 @@ const watch = (
       {
         ahead: isRight ? toRight : toLeft,
         behind: isRight ? toLeft : toRight,
-        above: foe.y - height - top,
+        above: foe.y - foe.height - top,
         below: bottom - foe.y,
       },
       bottom,
@@ -84,7 +100,7 @@ const PLACES = [
   { x: 880, y: 420 },
 ]
 
-describe.each(kinds)("what is drawn of a %s", (kind) => {
+describe.each(all)("what is drawn of a $name", (which) => {
   const farthest: Record<string, number> = {}
   /** How far it falls short of its box ahead of it, at the best of each strike. */
   const strikes: Record<string, number> = {}
@@ -93,7 +109,7 @@ describe.each(kinds)("what is drawn of a %s", (kind) => {
   const measure = (purse: number) =>
     PLACES.forEach((place) =>
       watch(
-        kind,
+        which,
         place,
         ({ mood, attack }, reach, bottom) => {
           for (const [side, far] of Object.entries(reach)) {
@@ -111,7 +127,7 @@ describe.each(kinds)("what is drawn of a %s", (kind) => {
 
   beforeAll(() => {
     measure(0)
-    if (kindOf(kind).steals) measure(30)
+    if (kindOf(which.kind).steals) measure(30)
   })
 
   it("is where it can be hit, and not far around that", () => {

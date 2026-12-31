@@ -35,6 +35,7 @@ const copy = (foe: Foe, run: Run, way: Direction) => {
 export const leaflet: Champion = {
   name: "Page One",
   size: 1.6,
+  crown: 28,
   health: 5,
   gold: 40,
   wants({ reign }, run) {

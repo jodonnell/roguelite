@@ -1,0 +1,117 @@
+import type { FoeName } from "@/src/sim/foes"
+import { champions } from "@/src/sim/champions"
+import type { FoeGlass } from "../foes/figure"
+import { foeGlasses } from "../foes/index"
+import { disc } from "../foes/pieces"
+import type { Glass, Shape } from "../glass/paintPart"
+
+/*
+ * A champion is the glass of its kind, cut larger and from other colors, with a
+ * crown and whatever else shows its rank. Poses for its trick are called "windup
+ * trick" and so on: where there are none, those of its kind do.
+ */
+
+type Poses = FoeGlass["poses"]
+type Dress = Readonly<{
+  /** What a color of its kind has become. */
+  colors: Readonly<Record<string, string>>
+  /** What it has besides, or instead of a part with the same name. */
+  parts: FoeGlass["parts"]
+  /** These go on top of the poses of its kind, part by part. */
+  poses?: Poses
+  /** How large it is drawn, if not as much larger as it is. */
+  fits?: number
+  splinters: readonly string[]
+}>
+
+const recolor = (
+  glass: Glass | undefined,
+  colors: Dress["colors"],
+): Glass | undefined =>
+  glass?.map((shape) => ({
+    ...shape,
+    colors: shape.colors.map((color) => colors[color] ?? color),
+  }))
+
+/** The poses of its kind, with more in them. */
+const mergePoses = (plain: Poses, more: Poses): Poses =>
+  Object.fromEntries(
+    [...new Set([...Object.keys(plain), ...Object.keys(more)])].map((name) => {
+      const [mood] = name.split(" ")
+      // A pose for the trick has all that the mood has without it.
+      const from = plain[name] ?? plain[mood]
+      const extra = more[name] ?? more[mood]
+      return [
+        name,
+        { ...from, ...extra, pose: { ...from.pose, ...extra?.pose } },
+      ]
+    }),
+  )
+
+export const dress = (
+  kind: FoeName,
+  { colors, parts, poses = {}, fits = 1, splinters }: Dress,
+): FoeGlass => {
+  const plain = foeGlasses[kind]
+  const recolored = Object.fromEntries(
+    Object.entries(plain.parts).map(([name, { glass, looks, ...part }]) => [
+      name,
+      {
+        ...part,
+        ...(glass && { glass: recolor(glass, colors) }),
+        ...(looks && {
+          looks: Object.fromEntries(
+            Object.entries(looks).map(([look, one]) => [
+              look,
+              recolor(one, colors) ?? [],
+            ]),
+          ),
+        }),
+      },
+    ]),
+  )
+  return {
+    ...plain,
+    scale: (plain.scale ?? 0.7) * (champions[kind]?.size ?? 1) * fits,
+    parts: { ...recolored, ...parts },
+    poses: mergePoses(plain.poses, poses),
+    splinters,
+  }
+}
+
+export const GOLD = "#ffcf4a"
+export const DARK_GOLD = "#e39a35"
+export const PEARL = "#fff6dc"
+
+export const gem = (x: number, y: number, r: number, color: string): Shape =>
+  disc(x, y, r, r, color, { light: 1.5, outer: 2.6 })
+
+/** A crown with so many points that stands on 0, 0. */
+export const coronet = (
+  wide: number,
+  high: number,
+  tips: number,
+  color: string,
+): Glass => {
+  const half = wide / 2
+  const flare = half * 1.22
+  const zigzag = Array.from({ length: tips * 2 - 1 }, (_, i) => {
+    const part = i / (tips * 2 - 2)
+    const x = (part * 2 - 1) * (i % 2 ? half * 1.05 : flare)
+    return [x, i % 2 ? -high * 0.55 : -high]
+  })
+  return [
+    {
+      points: [-half, 0, ...zigzag.flat(), half, 0],
+      colors: [GOLD, "#ffe07a", DARK_GOLD],
+      isSharp: true,
+      light: 1.3,
+      outer: 5,
+      cut: (x) => Math.floor((x + wide) / (wide / tips)),
+    },
+    ...zigzag
+      .filter((_, i) => i % 2 === 0)
+      .map(([x, y]) => gem(x, y * 0.74, 7, PEARL)),
+    gem(0, -high * 0.24, 6.5, color),
+  ]
+}

@@ -16,6 +16,7 @@ const APART = 165
 export const candleback: Champion = {
   name: "Many Returns",
   size: 1.45,
+  crown: 30,
   health: 3,
   gold: 45,
   trick: {

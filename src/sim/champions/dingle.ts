@@ -13,6 +13,7 @@ const PEALS = 2
 export const dingle: Champion = {
   name: "Madam Carillon",
   size: 1.55,
+  crown: 14,
   health: 4,
   gold: 45,
   wants(_, run) {

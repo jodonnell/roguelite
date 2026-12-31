@@ -14,6 +14,7 @@ const TURNED_AT = 14
 export const buttress: Champion = {
   name: "Old Cornerstone",
   size: 1.4,
+  crown: 24,
   health: 2.2,
   gold: 50,
   trick: {

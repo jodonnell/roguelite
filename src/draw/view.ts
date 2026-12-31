@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { createPlate } from "./champions/plate"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
@@ -32,6 +33,7 @@ export const createView = ({ app, root }: Stage): View => {
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud()
+  const plate = createPlate()
   const story = createStory()
   const screens = createScreens()
   /** It covers a room for a moment when the hero comes in. */
@@ -49,7 +51,9 @@ export const createView = ({ app, root }: Stage): View => {
       effects.view,
     ],
   })
-  const run = new Container({ children: [world, veil, hud.view, story.view] })
+  const run = new Container({
+    children: [world, veil, hud.view, plate.view, story.view],
+  })
   root.addChild(run, screens.view)
 
   return {
@@ -64,6 +68,7 @@ export const createView = ({ app, root }: Stage): View => {
       foes.step(now)
       hero.step(now)
       effects.step(now)
+      plate.step(now)
       story.step(now)
     },
     draw(game, alpha) {
@@ -80,6 +85,7 @@ export const createView = ({ app, root }: Stage): View => {
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
         hud.draw(screen.run)
+        plate.draw()
       }
       screens.draw(screen, game.legacy)
     },

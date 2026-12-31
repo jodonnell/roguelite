@@ -1,7 +1,10 @@
 import { BitmapText, Container, type PointData } from "pixi.js"
+import { champions } from "@/src/sim/champions"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { championGlasses } from "./champions"
+import { glassOf } from "./champions/glassOf"
 import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
@@ -190,7 +193,7 @@ export const createEffects = (): Effects => {
         if (foe) {
           burst(event, {
             count: 7,
-            colors: foeGlasses[foe.kind].splinters,
+            colors: glassOf(foe).splinters,
             vx: event.direction * 11,
             vy: -4,
             speed: 8,
@@ -219,6 +222,24 @@ export const createEffects = (): Effects => {
         })
         if (isBoss) finale = { at: { x, y }, steps: FINALE_STEPS }
         shakeBy(isBoss ? MOST_SHAKE : 15)
+        break
+      }
+      case "crownFell": {
+        const { name } = champions[event.kind] ?? {}
+        const colors = championGlasses[event.kind]?.splinters ?? GOLD
+        for (const reach of [140, 300, 460]) ring(event, reach, GOLD)
+        glow(event, 460, "#ffd45a")
+        burst(event, {
+          count: 40,
+          colors: [...colors, ...GOLD],
+          vy: -9,
+          speed: 18,
+          size: 20,
+          life: 54,
+          headStart: 2,
+        })
+        if (name) tag(x, y - 130, `${name} is no more`, "#ffe08a", 40)
+        shakeBy(28)
         break
       }
       case "heroHurt":

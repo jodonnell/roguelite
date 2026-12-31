@@ -5,7 +5,7 @@ import { kindOf } from "@/src/sim/stepFoes"
 import { champions } from "./index"
 
 /** The health that a champion of this kind has at first. */
-const healthOfChampion = (kind: Foe["kind"]) =>
+export const healthOfChampion = (kind: Foe["kind"]) =>
   Math.round(kindOf(kind).health * (champions[kind]?.health ?? 1))
 
 /** Makes a foe the champion of its kind, if that has one. */
@@ -17,7 +17,7 @@ export const crown = (foe: Foe): Foe => {
     reign: { attacks: 0, beat: 0 },
     health: healthOfChampion(foe.kind),
     width: Math.round(width * champion.size),
-    height: Math.round(height * champion.size),
+    height: Math.round(height * champion.size) + (champion.crown ?? 0),
   })
 }
 

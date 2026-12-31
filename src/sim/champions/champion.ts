@@ -30,8 +30,11 @@ type Extra = Readonly<{ extra: (foe: Foe, run: Run) => void }>
 /** A foe of one kind with a name of its own. */
 export type Champion = Readonly<{
   name: string
-  /** How much larger it is, and how much more it takes, than others of its kind. */
+  /** How much larger it is than others of its kind. */
   size: number
+  /** How many pixels its crown stands over that: it can be hit there too. */
+  crown?: number
+  /** How much more it takes. */
   health: number
   /** What it leaves behind besides. */
   gold: number

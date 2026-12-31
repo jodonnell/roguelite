@@ -11,6 +11,7 @@ const AIMED_STEPS = 11
 export const biter: Champion = {
   name: "Sir Hardback",
   size: 1.45,
+  crown: 10,
   health: 3.5,
   gold: 45,
   trick: {
