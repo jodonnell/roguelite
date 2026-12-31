@@ -151,6 +151,25 @@ const goOn = (page: Page) =>
     })
   }, doors)
 
+/** Out of the hall of a lord who has fallen, into the next part of the castle. */
+const goDeeper = (page: Page) =>
+  page.evaluate(() => {
+    let part = -1
+    let isAtWay = false
+    return playOn("go deeper", (run) => {
+      const { way, hero } = run
+      if (part < 0) part = run.part
+      if (run.part > part) return "done"
+      if (!way?.isOpen) return {}
+      if (!isAtWay) {
+        hero.x = (way.box.left + way.box.right) / 2
+        hero.y = way.box.bottom
+      }
+      isAtWay = true
+      return { [way.side]: true }
+    })
+  })
+
 const roomNow = (page: Page) =>
   page.evaluate(() => {
     if (game.screen.name !== "run") throw new Error("There is no run")
@@ -189,7 +208,7 @@ const colorsOf = async (page: Page) => {
   }, picture)
 }
 
-test("a run goes from room to room, past the boss and on to the next heir", async ({
+test("a run goes from room to room, past a boss into the next part, and on to the next heir", async ({
   page,
 }) => {
   // It takes a minute at GitHub, and on a slow day there once more than 90 seconds.
@@ -229,6 +248,23 @@ test("a run goes from room to room, past the boss and on to the next heir", asyn
       if (!isLast) await goOn(page)
     })
   }
+  await test.step("the way deeper", async () => {
+    await goDeeper(page)
+    // The page between them stays until the first room behind it is painted.
+    await page.waitForFunction(
+      () =>
+        game.screen.name === "run" &&
+        game.screen.run.step > game.screen.run.began + 1,
+    )
+    await expect
+      .poll(() => colorsOf(page), { intervals: [100], timeout: 20_000 })
+      .toBeGreaterThan(LEAST_COLORS)
+    expect(errors).toEqual([])
+  })
+  // The other parts go like this one. In the last hall there is no way deeper.
+  await page.evaluate(() => {
+    if (game.screen.name === "run") game.screen.run.ending = "won"
+  })
   await expect
     .poll(() => page.evaluate(() => game.screen.name), { timeout: 30_000 })
     .toBe("ending")
