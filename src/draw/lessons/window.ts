@@ -95,6 +95,16 @@ export type Scenery = Readonly<{
 }>
 type Hung = Pick<Lesson, "x" | "y" | "keys"> & Readonly<{ wide: Wide }>
 
+type Shown = Lesson["keys"][number] | "plunge"
+
+/** Down and attack are one key for whoever has one for both. */
+const withPlunge = (keys: Lesson["keys"]): readonly Shown[] => {
+  const isPlunge = keys.includes("down") && keys.includes("attack")
+  if (!isPlunge) return keys
+  const others = keys.filter((key) => !["down", "+", "attack"].includes(key))
+  return [...others, "plunge"]
+}
+
 /** The keys of a lesson, each of which is pressed when it is in the window. */
 const createKeys = (
   { keys }: Pick<Lesson, "keys">,
@@ -102,7 +112,8 @@ const createKeys = (
 ) => {
   const isStick =
     device.kind === "pad" && keys.includes("left") && keys.includes("right")
-  const caps = (isStick ? (["left"] as const) : keys).flatMap((key) => {
+  const all = marks.plunge ? withPlunge(keys) : keys
+  const caps = (isStick ? (["left"] as const) : all).flatMap((key) => {
     const mark = isStick ? "stick" : key === "+" ? key : marks[key]
     return mark ? [{ key, cap: capOf(mark, device) }] : []
   })
@@ -122,7 +133,9 @@ const createKeys = (
       for (const { key, cap } of caps) {
         const isHeld = isStick
           ? held.left || held.right
-          : key !== "+" && held[key]
+          : key === "plunge"
+            ? held.down && held.attack
+            : key !== "+" && held[key]
         cap.y = isHeld ? 5 : 0
         cap.scale.set(isHeld ? 0.9 : 1)
         // One that waits is a little darker than one that is pressed.

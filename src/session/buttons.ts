@@ -21,7 +21,7 @@ export type Buttons = Input &
     back: boolean
     clear: boolean
   }>
-type Button = keyof Buttons
+type Button = keyof Buttons | "plunge"
 
 export const NO_BUTTONS: Buttons = {
   ...NO_INPUT,
@@ -73,7 +73,8 @@ export type Device = Readonly<{
   family: PadFamily
   /**
    * What is on a key, such as "X", or a way that it points, such as "left". Or the
-   * number of a gamepad's button, such as "Pad0". If there is none, it is empty.
+   * number of a gamepad's button, such as "Pad0". If there is none, it is empty. That
+   * of the plunge is empty too while down and attack are to be named instead.
    */
   marks: Readonly<Record<Mark, string>>
 }>
@@ -171,6 +172,19 @@ export const createButtons = ({
   /** From a click that was heard as a key to be set, until it is let go of. */
   let isClickSpent = false
 
+  let wasPlunging = false
+  let hadAttack = false
+  /**
+   * One key for down and attack. Down goes on for a step longer, as some strike only
+   * when they let go. What is held already is let go of for a step, to strike anew.
+   */
+  const plunge = (buttons: Record<keyof Buttons, boolean>, isOn: boolean) => {
+    if (isOn || wasPlunging) buttons.down = true
+    if (isOn) buttons.attack = wasPlunging || !hadAttack
+    wasPlunging = isOn
+    hadAttack = buttons.attack
+  }
+
   const buttonOf = (code: string, isOnPage: boolean): Button | undefined =>
     // On pages it clicks on things instead.
     isOnPage && code.startsWith("Mouse")
@@ -183,6 +197,7 @@ export const createButtons = ({
     const nameOf = (action: Action) => {
       const [first = ""] = bindings.of(action, kind)
       const isBeside = kind === "keys" && hasMouse
+      if (action === "plunge" && kind === "keys" && !isBeside) return ""
       const code = isBeside ? (bindings.besideMouse(action) ?? "") : first
       return kind === "keys" ? names.nameOf(code) : code
     }
@@ -297,13 +312,17 @@ export const createButtons = ({
       if (kind === "pad" && pad.isGone) kind = "keys"
       lookAtDevice()
 
-      const buttons: Record<Button, boolean> = { ...NO_BUTTONS }
-      for (const button of [...clicked, ...pad.ways]) buttons[button] = true
+      const buttons: Record<keyof Buttons, boolean> = { ...NO_BUTTONS }
+      const held = new Set<Button>([...clicked, ...pad.ways])
       clicked.clear()
       for (const code of [...keysDown, ...pad.pressed]) {
         const button = buttonOf(code, isOnPage)
-        if (button && !stale.has(code)) buttons[button] = true
+        if (button && !stale.has(code)) held.add(button)
       }
+      for (const button of held) {
+        if (button !== "plunge") buttons[button] = true
+      }
+      plunge(buttons, held.has("plunge") && !isOnPage)
       return buttons
     },
     press(button) {
