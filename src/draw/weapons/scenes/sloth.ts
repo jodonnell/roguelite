@@ -19,7 +19,7 @@ const SHOULDERS = 62
 const MOST = 34
 /** In so many steps its arm is out, and back again. */
 const OUT = 3
-const BACK = 9
+const BACK = 4
 const TRAIL: StreakLook = {
   colors: ["#b8ffe8", "#fff0bc", "#5ad0b0"],
   taper: 0.2,

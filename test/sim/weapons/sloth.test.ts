@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest"
 import { craftIn } from "@/src/sim/craft"
+import { parts } from "@/src/sim/parts"
+import { createRoom } from "@/src/sim/room"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
+import { findHold } from "@/src/sim/weapons/ways/sloth"
+import { NO_INPUT } from "@/src/sim/input"
+import { floorUnder } from "@/src/sim/finds/harm"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil } from "@/test/sim/play"
@@ -89,7 +96,8 @@ describe("the clingy sloth", () => {
 
   it("throws its hero far with a jump", () => {
     const run = hang()
-    const isFast = ({ hero }: Run) => hero.vx > 1.4 * run.stats.speed && hero.vy < 0
+    const isFast = ({ hero }: Run) =>
+      hero.vx > 1.4 * run.stats.speed && hero.vy < 0
     playUntil(run, isFast, { right: true }, 400)
     const { x } = run.hero
     play(run, { right: true, jump: true }, 1)
@@ -149,4 +157,14 @@ describe("the clingy sloth", () => {
     play(run, { dash: true }, 1)
     expect(holdOf(run)).toBeNull()
   })
+
+  it.each(parts.map(({ boss }) => boss))(
+    "reaches the ceiling from the floor of the %s",
+    (name) => {
+      const { grid } = createRoom(readPicture(rooms[name]), [], 0)
+      const x = (grid[0].length / 2) * CELL
+      const y = floorUnder(grid, x, (grid.length / 2) * CELL) ?? 0
+      expect(findHold({ x, y, facing: 1, held: NO_INPUT }, grid)).not.toBeNull()
+    },
+  )
 })

@@ -35,7 +35,8 @@ export type SlothCraft = {
 
 /** Its hands are so high over the feet of the hero. */
 export const HANDS = 100
-const RANGE = 11 * CELL
+/** Just enough for the halls of the lords, from their floor. */
+const RANGE = 14.5 * CELL
 /** After so many steps the blow that reached up is over, and both hands hold on. */
 const HELD_STEPS = 5
 const STEP = 10
