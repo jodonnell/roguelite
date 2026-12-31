@@ -11,6 +11,7 @@ import type { Idea } from "./eiderdowagerIdeas"
 import type { Heft } from "./hundredwightHeft"
 import type { IdeaName } from "@/src/sim/ideas"
 import type { FoeName } from "./index"
+import type { Bolt } from "./rodomontade"
 import type { Clerk } from "./stenotaphMind"
 import type { Mind } from "./tollcrabMind"
 
@@ -100,6 +101,8 @@ export type Foe = Body & {
   hasTried?: boolean
   /** What the Eiderdowager has thought of, if she has: see `eiderdowagerIdeas.ts`. */
   idea?: Idea
+  /** The lightning that a Rodomontade calls. It is never changed in place. */
+  bolt?: Bolt | null
   /** The other one that it fought with has fallen, or never was there. */
   isAlone: boolean
 }

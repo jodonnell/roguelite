@@ -24,6 +24,10 @@ const SHUSH = ["#fff0cc", "#a9b4ff"]
 const CRUMBS = ["#ffb288", "#fff2c8", "#e88a78"]
 const TAPE = ["#ffe04a", "#fff3b8"]
 
+const BOLT = ["#fff6c8", "#ffd45a", "#bff4ff"]
+const AIRY = ["#dff6ff", "#fff3d8", "#ffb27a"]
+const SOOT = ["#6a5a8a", "#a89ac0", "#4a3a6a"]
+
 type At = Readonly<{ x: number; y: number }>
 
 /** What foes do beside their moods, by the word that they have for it. */
@@ -212,6 +216,15 @@ const antics: Readonly<
       burst(at, { count: 18, vy: -3, speed: 3, size: 16, spread: 18, ...ash })
     },
   },
+  sockdolager: {
+    bursts(at, { ring, burst, glow, say, shakeBy }) {
+      ring(at, 130, AIRY, 14)
+      glow(at, 150, AIRY[0], 12)
+      burst(at, { count: 12, colors: AIRY, speed: 10, size: 20, life: 34 })
+      say("pfffft!", { x: at.x, y: at.y - 60 }, { color: AIRY[0], size: 0.9 })
+      shakeBy(8)
+    },
+  },
   lonesole: {
     treads(at, { ring, dust, burst, shakeBy }) {
       ring(at, 120, GOLD, 16)
@@ -349,6 +362,29 @@ const antics: Readonly<
       burst(at, { count: 7, colors: CRUMBS, vy: -7, speed: 6, size: 17 })
       dust(at, { count: 7, speed: 7, size: 24 })
       shakeBy(5)
+    },
+  },
+  rodomontade: {
+    startled(at, { ring, say }) {
+      ring(at, 60, GOLD, 10)
+      say("eek!", { x: at.x, y: at.y - 24 }, { color: "#bff4ff", size: 0.8 })
+    },
+    strikes(at, { ring, burst, glow, crack, shakeBy }) {
+      glow(at, 300, "#fff0b0", 12)
+      ring(at, 120, BOLT, 12)
+      crack(at, { way: Math.PI / 2, reach: 110, colors: BOLT, count: 7 })
+      burst(at, { count: 9, colors: BOLT, speed: 11, size: 20, life: 26 })
+      shakeBy(14)
+    },
+    struck(at, { ring, burst, after }) {
+      ring(at, 90, BOLT, 16)
+      for (let i = 0; i < 4; i += 1) {
+        const from = { x: at.x, y: at.y + 60 }
+        const smoke = { colors: SOOT, inFront: 1, gravity: -0.05, life: 54 }
+        after(8 + i * 14, () =>
+          burst(from, { count: 3, vy: -2.4, speed: 1, size: 26, ...smoke }),
+        )
+      }
     },
   },
   slipsmith: {

@@ -132,6 +132,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "One of its eyes was the moon. It has gone home.",
     "% shut that window for good. There was a draft.",
   ],
+  rodomontade: [
+    "The Rodomontade was the tallest here. Now it is the longest.",
+    "Pride comes before a flash.",
+    "% cut the story short, and the teller with it.",
+  ],
   slipsmith: [
     "The Slipsmith slipped up.",
     "Whoops, it said, and meant it.",
@@ -146,6 +151,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "The Stenotaph had the last word. It was his own.",
     "For once somebody wrote something about him.",
     "He took it all down, and then % took him down.",
+  ],
+  sockdolager: [
+    "The Sockdolager is out of breath, for good.",
+    "The other one of the pair has been told.",
+    "% put a sock in it.",
   ],
   tapewyrm: [
     "The Tapewyrm didn't measure up.",

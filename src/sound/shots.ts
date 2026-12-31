@@ -51,6 +51,8 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   },
   clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
   tome: tomeLands,
+  slate: (synth) =>
+    bar(synth, { pitch: vary(740, 0.08), length: 0.06, loud: 0.3 }),
   down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),
   drop(synth) {
     noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })

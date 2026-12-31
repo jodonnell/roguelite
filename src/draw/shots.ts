@@ -17,6 +17,7 @@ import { atticShots, atticShotGlass } from "./shots/attic"
 import { championShots, championShotGlass } from "./shots/champions"
 import { realmShotGlass, realmShots } from "./shots/realms"
 import { tomeGlass, tomeShot } from "./shots/tome"
+import { roofShotGlass, roofShots } from "./shots/roofs"
 import { weedGlass, weedShots } from "./shots/weeds"
 import { gearShots, gearShotGlass } from "./shots/gear"
 import {
@@ -648,6 +649,7 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
   ...atticShots,
   ...championShots,
   ...realmShots,
+  ...roofShots,
   ...weedShots,
   candle: candleShot,
   tome: tomeShot,
@@ -1058,6 +1060,7 @@ export const createShotsView = (): ShotsView => {
     ...tomeGlass,
     ...championShotGlass,
     ...realmShotGlass,
+    ...roofShotGlass,
     ...weedGlass,
     ...gearShotGlass,
     ...againShotGlass,

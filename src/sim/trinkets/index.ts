@@ -44,7 +44,9 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   overdue: "stamp",
   puddlewick: "flame",
   rubric: "ribbon",
+  rodomontade: "brass",
   sloshpot: "ink",
+  sockdolager: "ribbon",
   stenotaph: "ink",
   tapewyrm: "stamp",
   tollcrab: "bell",
@@ -75,6 +77,7 @@ const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   puddle: "flame",
   quaver: "bell",
   quill: "ribbon",
+  slate: "brass",
   squeal: "bell",
   wave: "bell",
 }

@@ -343,6 +343,12 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     but: { rises: ["eye"], topples: ["frame"] },
     apart: 2,
   },
+  // It shuts up like a telescope, and then doesn't.
+  rodomontade: {
+    most: "springs",
+    but: { topples: ["skirt"], clatters: ["nearArm", "farArm"] },
+    apart: 3,
+  },
   slipsmith: {
     most: "clatters",
     but: { sinks: ["drop"], sails: ["apron", "rag"] },
@@ -353,6 +359,8 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
     most: "sinks",
     but: { clatters: ["glass", "pot", "rim", "lid"], sails: ["quill"] },
   },
+  // All air, to the last.
+  sockdolager: { most: "sails", but: { clatters: ["hoop"], bursts: ["cuff"] } },
   tapewyrm: { most: "springs", but: { clatters: ["pins"] }, apart: 4 },
   tollcrab: { most: "clatters", but: { topples: ["bell", "dome"] }, apart: 1 },
   treble: { most: "springs", but: { sails: ["skirt"] }, apart: 1 },

@@ -43,6 +43,7 @@ export type ShotLook =
   | "seed"
   | "shard"
   | "skittle"
+  | "slate"
   | "soup"
   | "surf"
   | "spark"

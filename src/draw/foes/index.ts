@@ -29,8 +29,10 @@ import { pewter } from "./pewter"
 import { puddlewick } from "./puddlewick"
 import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
+import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
 import { sloshpot } from "./sloshpot"
+import { sockdolager } from "./sockdolager"
 import { stenotaph } from "./stenotaph"
 import { tapewyrm } from "./tapewyrm"
 import { tollcrab } from "./tollcrab"
@@ -67,8 +69,10 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   puddlewick,
   rubric,
   skylurk,
+  rodomontade,
   slipsmith,
   sloshpot,
+  sockdolager,
   stenotaph,
   tapewyrm,
   tollcrab,

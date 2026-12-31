@@ -13,8 +13,10 @@ import { hatboa } from "./hatboa"
 import { pewter } from "./pewter"
 import { rubric } from "./rubric"
 import { skylurk } from "./skylurk"
+import { rodomontade } from "./rodomontade"
 import { slipsmith } from "./slipsmith"
 import { yolkel } from "./yolkel"
+import { sockdolager } from "./sockdolager"
 
 /** Those that do something to the floor. */
 const grounds: Partial<Record<FoeName, () => Ground>> = {
@@ -28,8 +30,10 @@ const grounds: Partial<Record<FoeName, () => Ground>> = {
   pewter,
   rubric,
   skylurk,
+  rodomontade,
   slipsmith,
   yolkel,
+  sockdolager,
 }
 
 type GroundsView = Readonly<{
