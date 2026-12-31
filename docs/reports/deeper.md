@@ -91,4 +91,4 @@ foe more), `turns.ts`, `stepFoes.ts`, `hurt.ts` and `loot.ts` (each asks one can
 and the testers know candles too. They found that who jumped under a slanting ceiling just as its feet passed a ledge was put into the
 ceiling: mended in `body.ts`, with a test in `roofs.test.ts`. `wholeRun.spec.ts` now expects the ending after the first win, and `controls.spec.ts` looks for the options lower on the title.
 With the newcomers of `main`, `newcomers.ts` leaves out whom only a candle brings, and what the family has done still counts for an
-heir that changes its clothes (`stands.ts`, `gear/ground.ts`). `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
+heir that changes its clothes (`stands.ts`, `gear/ground.ts`). With its secrets, `lay.ts` hides none with a lodger. `hero.ts` is as it was. In `hurt.ts`, nothing changes while no candle burns.
