@@ -19,6 +19,7 @@ import type { Finale, Tools } from "./effects/show"
 import type { Flashes } from "./flashes"
 import type { Corner } from "./hud/clear"
 import { heroLooks } from "./heroes"
+import { showSoul } from "./moments/soul"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks, type Sparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
@@ -199,6 +200,7 @@ export const createEffects = (
           finale.steps > 0 ? { ...finale, steps: finale.steps - 1 } : null
       }
       pops.step()
+      showSoul(run, tools)
     },
     draw(alpha) {
       sparks.draw(isStill ? 0 : alpha)
