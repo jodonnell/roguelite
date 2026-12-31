@@ -66,11 +66,11 @@ It pays the first who comes home from it that day, by the basket or by winning. 
 Bots played the first six heirs of some families. "Sensible" ones look at the other halls first. They go home once they carry enough for an
 upgrade, and are down to half of their health or stand before a lord whom nobody of their family has beaten.
 
-| Families                | Heirs 2 and 3 who brought gold | Heirs 4 to 6 | What an heir brought (2 to 6) | Upgrades of heir 6 |
-| ----------------------- | ------------------------------ | ------------ | ----------------------------- | ------------------ |
-| 12 sensible, decent     | 62%                            | 89%          | 466                           | 8.8                |
-| 4 sensible, beginners   | 25%                            | 50%          | 138                           | 4.8                |
-| 4 greedy, decent        | none                           | none         | 0                             | 2.5                |
+| Families              | Heirs 2 and 3 who brought gold | Heirs 4 to 6 | What an heir brought (2 to 6) | Upgrades of heir 6 |
+| --------------------- | ------------------------------ | ------------ | ----------------------------- | ------------------ |
+| 12 sensible, decent   | 62%                            | 89%          | 466                           | 8.8                |
+| 4 sensible, beginners | 25%                            | 50%          | 138                           | 4.8                |
+| 4 greedy, decent      | none                           | none         | 0                             | 2.5                |
 
 - So about half of the early heirs bring something, if people play like a mix of these. The greedy feel it: they stay at the first upgrades.
 - **The first lord** fell to one of the first six heirs in 4 of the 12 sensible families, mostly to the sixth, and in 3 of the 4 greedy ones, to the
@@ -93,7 +93,7 @@ spend it here, or bring it home?
 
 **For whoever joins the branches.** `castle.ts` and `waysOn.ts`: a castle is built again until it has a hall off the way that the hunter reaches
 too. For a young family with few halls that never ended, and the game froze, so what is asked for loosens by stages now. A castle takes about
-11 ms instead of 5, and at worst some 90. `hurt.ts`: a hit breaks off the ride. Also, a hit could *mend* the hero, when many thorny finds or
+11 ms instead of 5, and at worst some 90. `hurt.ts`: a hit breaks off the ride. Also, a hit could _mend_ the hero, when many thorny finds or
 much steadiness added up to more than the whole hit; thorny finds now take 60% of it at most. `body.ts`: in a step longer than half its width, a body
 went past the end of a slope and into the ground behind it (the magpie did, 6 pixels deep). Such a step is now made in two halves, in rooms with
 slopes only. `foes/vespergilt.ts`: the hunter flies straight through narrow gaps. The last two bugs came to light because the castles are others now.
@@ -102,7 +102,7 @@ slopes only. `foes/vespergilt.ts`: the hunter flies straight through narrow gaps
   another one: the descent, laying hidden things, the meetings, three bots in castles, and the grandmother and the magpie against the Stenotaph.
 - Three limits in tests are looser: 160 shots at once instead of 120, the boldness of the last rooms above 0.7 (it was 0.75), and a larger sample
   for how rare some rooms are.
-- `flueClimb` and `ironingDay` never have a basket, as there is no even place for it.
+- Six rooms say `hasNoWayHome` and never have a basket, as there is no even place for it.
 - `atHand.ts` knows the basket, and weighs it against all else that the up key is for.
 - The film has the scenes `homeward`, `homeward-first`, `homeward-hit`, `summary-home` and `hunter-homeward`.
 - The bots go home: `npm run balance legacies greedy` or `timid` changes when.
@@ -143,5 +143,5 @@ Second round:
 ## What to change in AGENTS.md
 
 - Under "Adding to the game", for a room: "Each part needs a hall off the straight way with an even place, 3 cells wide and 5 high, for
-  the washing basket. A hall without one says `hasNoWayHome`, and a test tells which do."
+  the washing basket. A hall without one says `hasNoWayHome`."
 - Under "Something that happens": "What changes gold changes `run.gold`, which is what is carried. Only `endRun` brings it home."
