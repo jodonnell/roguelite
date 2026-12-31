@@ -86,6 +86,33 @@ test("the room turns into glass once a worker has painted it", async ({
   expect(errors).toEqual([])
 })
 
+test("it is all there again after the graphics card was taken away", async ({
+  page,
+}) => {
+  const errors = await startRun(page)
+  const stepNow = () =>
+    page.evaluate(() => (game.screen.name === "run" ? game.screen.run.step : 0))
+  await expect.poll(stepNow, { timeout: 20_000 }).toBeGreaterThan(0)
+  const giveBack = await page.evaluateHandle(() => {
+    const context = document.querySelector("canvas")?.getContext("webgl2")
+    const extension = context?.getExtension("WEBGL_lose_context")
+    extension?.loseContext()
+    return () => extension?.restoreContext()
+  })
+  // Longer than a frame, in which nothing may be made that stays broken.
+  await page.waitForTimeout(300)
+  const lostAt = await stepNow()
+  await page.waitForTimeout(300)
+  expect(await stepNow()).toBe(lostAt)
+
+  await giveBack.evaluate((restore) => restore())
+  await expect.poll(stepNow).toBeGreaterThan(lostAt)
+  await expect
+    .poll(() => colorsOfWall(page), { timeout: 20_000 })
+    .toBeGreaterThan(LEAST_COLORS)
+  expect(errors).toEqual([])
+})
+
 test("without WebGL, a page says how to turn it on", async ({ page }) => {
   await page.addInitScript(() => {
     const { prototype } = HTMLCanvasElement

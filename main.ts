@@ -47,6 +47,20 @@ const startGame = async () => {
   })
   loop.start()
 
+  // The graphics card may be taken away for a while, as when a laptop wakes up.
+  // Nobody can see then, and what is made meanwhile would stay broken.
+  const { app } = stage
+  app.canvas.addEventListener("webglcontextlost", () => {
+    app.stop()
+    loop.stop()
+  })
+  app.canvas.addEventListener("webglcontextrestored", () => {
+    // Pixi believes that some pictures are still there, and shows them black.
+    app.renderer.resetState()
+    app.start()
+    loop.start()
+  })
+
   // With ?debug the game can be looked into and changed from the console.
   if (query.has("debug")) Object.assign(window, { game })
   document.documentElement.dataset.started = "true"
