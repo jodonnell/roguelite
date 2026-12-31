@@ -9,6 +9,7 @@ import type { Run } from "@/src/sim/state"
 import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
+import { canCast, castAs, isSameShot } from "./magpie"
 import { doorAt, type Ways, waysThrough } from "./ways"
 
 /** How well a bot plays. */
@@ -301,6 +302,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     const isFighting = goal.side === null
     let worth = 0
     let isSafeFrom = 0
+    let plucked: Forecast[number]["shots"][number] | null = null
     const hurt = (damage: number) => {
       const isLast = damage >= hero.health
       worth -= damage * level.care * (isLast ? 3 : 1)
@@ -370,6 +372,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         if (foe)
           worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
       }
+      if (t === p.castAt && canCast(run) && seen.length > 0) {
+        const cast = castAs(run, hero, seen[Math.min(t, seen.length - 1)])
+        worth += cast.worth * (1 - t / 130)
+        plucked = cast.shot ?? plucked
+        for (const [foe, steps] of cast.calms) calm.set(foe, t + steps)
+      }
       const isDashSafe = stats.dashIsSafe && hero.move === "dash"
       if (isSafeFrom === 0 && hero.safeSteps === 0 && !isDashSafe) {
         const box = boxOf(hero)
@@ -383,7 +391,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
           break
         }
         for (const shot of isSafeFrom ? [] : (sight?.shots ?? [])) {
-          if (!overlaps(box, boxOf(shot))) continue
+          if (!overlaps(box, boxOf(shot)) || isSameShot(shot, plucked)) continue
           hurt(shot.damage)
           break
         }
@@ -461,6 +469,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     const more = [
       ...(hero.dashes > 0 && hero.dashRest === 0 ? dashes : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
+      ...(canCast(run) && !isCalm ? casts : []),
     ]
     const all = [...plans, ...more]
     since = 0
