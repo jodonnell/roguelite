@@ -8,7 +8,7 @@ import { leaveReward } from "./champions/crown"
 import { flinch } from "./champions/scorn"
 import { colorCastle, colorRoom } from "./color"
 import { softenByCraft } from "./craft"
-import { fellerBy } from "./feller"
+import { fellerBy, foeBehind } from "./feller"
 import { type Foe, setMood } from "./foes/foe"
 import { sparedOf, takesHit } from "./gear/powers"
 import { hasSpikes } from "./grid"
@@ -122,7 +122,13 @@ export const hurtHero = (
   }
   hero.isStung = true
   run.freeze = HURT_FREEZE
-  run.events.push({ type: "heroHurt", x: hero.x, y: hero.y, damage: lost })
+  run.events.push({
+    type: "heroHurt",
+    x: hero.x,
+    y: hero.y,
+    damage: lost,
+    foe: foeBehind(run, by)?.id,
+  })
   tellHurt(run, harm)
   if (hero.health === 0 && !stand(run) && !hatch(run)) {
     run.ending = "fallen"

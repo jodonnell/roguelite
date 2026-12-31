@@ -138,7 +138,12 @@ export type GameEvent = Readonly<
     | { type: "hails"; kind: FoeName }
     /** A champion does something beside its moods, by the word that it has for it. */
     | { type: "feat"; kind: FoeName; what: string }
-    | { type: "heroHurt"; damage: number }
+    | {
+        type: "heroHurt"
+        damage: number
+        /** The number of the foe that has hit it, or that has thrown what did. */
+        foe?: number
+      }
     | { type: "propHit"; prop: PropName; isBroken: boolean }
     | { type: "coin" | "cake" | "fine"; value: number }
     /** A sleeper has opened one more eye, and so many are open now. */

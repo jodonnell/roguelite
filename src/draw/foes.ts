@@ -30,6 +30,8 @@ import { createThreadsView } from "./threads"
 
 type FoesView = Readonly<{
   view: Container
+  /** Those that are about to strike, or do. Nothing that a blow throws up hides them. */
+  over: Container
   /** Has the foes painted that may be met next. */
   prepare: (run: Run) => void
   step: (run: Run) => void
@@ -77,11 +79,6 @@ const createFoeView = (foe: Foe) => {
       figure.draw(foe, alpha)
       // It is a ghost, and can be gone.
       figure.view.alpha = reign && kind === "overdue" ? seenOfMatron(foe) : 1
-      // One that is about to strike is seen before those that aren't.
-      // A light that only waits to get up hurts nobody, so it isn't red.
-      const isDangerous =
-        !foe.rises && (foe.mood === "windup" || foe.mood === "strike")
-      view.zIndex = isDangerous ? 1 : 0
       const { x, y } = placeOf(foe, alpha)
       ward.visible = foe.isWarded
       ward.position.set(x, y - height / 2)
@@ -131,6 +128,13 @@ const createFoeView = (foe: Foe) => {
     },
   }
 }
+/** Whoever has just hurt the hero stays before all else for so long. */
+const TOLD_STEPS = 50
+
+/** A light that only waits to get up hurts nobody. */
+const isDangerous = ({ rises, mood }: Foe) =>
+  !rises && (mood === "windup" || mood === "strike")
+
 /** Those of the next wave, whose places are shown. */
 const comingTo = ({ rooms, at }: Run): readonly Foe[] =>
   rooms[at].siege?.coming ?? []
@@ -164,7 +168,8 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   const duet = createDuetView()
   const threads = createThreadsView()
   const ropes = createRopesView()
-  const all = new Container({ sortableChildren: true })
+  const all = new Container()
+  const over = new Container()
   view.addChild(
     grounds.view,
     realms.view,
@@ -181,6 +186,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
   /** A foe turns white when it is hit, unless that would flicker. */
   const isFlashing = () => flashes.ask() > 0.5
   let shown: Readonly<{ run: Run; at: number }> | null = null
+  let guilty: { foe: number; steps: number } | null = null
 
   const viewOf = (foe: Foe): FoeView => {
     const known = views.get(foe)
@@ -203,6 +209,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
 
   return {
     view,
+    over,
     prepare,
     step(run) {
       const { foes, grid } = run.rooms[run.at]
@@ -215,6 +222,7 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           (event) => event.type === "foeFell" && event.kind === foe.kind,
         )
         if (isHere && fall?.type === "foeFell") {
+          all.addChild(foeView.view)
           const { direction } = fall
           const isEnd =
             kindOf(foe.kind).isBoss &&
@@ -250,7 +258,12 @@ export const createFoesView = (flashes: Flashes): FoesView => {
           return false
         })
       }
+      if (guilty) guilty.steps -= 1
+      if (guilty && guilty.steps <= 0) guilty = null
       for (const event of run.events) {
+        if (event.type === "heroHurt" && event.foe !== undefined) {
+          guilty = { foe: event.foe, steps: TOLD_STEPS }
+        }
         if (event.type !== "foeHit") continue
         const foe = foes.find(({ id }) => id === event.foe)
         if (foe) {
@@ -277,6 +290,9 @@ export const createFoesView = (flashes: Flashes): FoesView => {
         foeView.draw(foe, alpha)
         foeView.turnOver(foe, alpha, uprightOf(run, foe))
         foeView.light(1)
+        const isOver = isDangerous(foe) || guilty?.foe === foe.id
+        const layer = isOver ? over : all
+        if (foeView.view.parent !== layer) layer.addChild(foeView.view)
       }
       for (const foe of comingTo(run)) {
         const foeView = viewOf(foe)

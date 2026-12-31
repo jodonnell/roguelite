@@ -30,7 +30,7 @@ const TITLE_X = 701
 /** A new pane is set in so long after the page has come, and then one more. */
 const FIRST_AT = 0.7
 const NEXT_AFTER = 0.55
-const SMALL = 1
+const SMALL = 1.3
 
 /** What isn't done yet is a drawing in one color: only how bright it is differs. */
 const drawingIn = ([red, green, blue]: readonly number[]) => {
@@ -287,6 +287,7 @@ export const createChroniclePage = (hands: Hands): Page => {
         const size = SMALL * (1 + hop.now() + (name === chosen ? 0.08 : 0))
         picture.scale.set(size)
       }
+      // Whoever has just done it is told at once, also if it was a secret.
       tell(chosen, done.includes(chosen))
       hints.draw(
         [

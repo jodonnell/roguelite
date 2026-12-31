@@ -1,5 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { isWon } from "@/src/sim/room"
 import type { Run } from "@/src/sim/state"
 import { createGreetingView } from "./champions/greeting"
 import { createAimsView } from "./aims"
@@ -52,6 +53,7 @@ import { createStory } from "./story"
 import { createSweepView } from "./sweep"
 import { createThingsView } from "./things"
 import { createTrapsView } from "./traps"
+import { turns } from "./turns"
 import { createWornView } from "./upgrades/worn"
 
 type View = Readonly<{
@@ -174,6 +176,15 @@ export const createView = (
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     { view: moonrise.view, step: moonrise.step, draw: moonrise.draw },
     candles.over,
+    // The hero, and whoever is about to strike, are before all that a blow throws up.
+    { view: quirks.sparks },
+    { view: finds.along },
+    {
+      view: effects.front,
+      step: (now) => effects.step(now, seen),
+      draw: (_run, alpha) => effects.draw(alpha),
+    },
+    { view: foes.over },
     shots,
     {
       ...secrets,
@@ -202,11 +213,6 @@ export const createView = (
     },
     { view: furniture.front },
     { view: traps.front },
-    {
-      view: effects.front,
-      step: (now) => effects.step(now, seen),
-      draw: (_run, alpha) => effects.draw(alpha),
-    },
     { view: greeting.view, step: (now) => greeting.step(now, seen) },
     { view: folk.words },
     { view: lying.cards },
@@ -217,7 +223,6 @@ export const createView = (
       hud.view,
       plate.view,
       siege.banner,
-      roomName.small,
       secrets.page,
       folk.slate,
       story.view,
@@ -255,7 +260,11 @@ export const createView = (
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
       gifts.bring(now, screen.bought)
-      if (now.step <= 1) veil.alpha = 1
+      if (now.step <= 1) {
+        veil.alpha = 1
+        turns.begin()
+      }
+      turns.step(isWon(now.rooms[now.at]) || !!now.ending)
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
       // When the hero falls, only its own glass still glows.
       const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
@@ -270,6 +279,7 @@ export const createView = (
         siege,
         things,
         foes,
+        { view: foes.over },
         { view: quirks.behind },
         { view: quirks.before },
       ]) {

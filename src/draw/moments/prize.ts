@@ -10,6 +10,7 @@ import { createPart } from "../glass/part"
 import { heroLooks } from "../heroes"
 import { spellLooks } from "../spells"
 import { weaponLooks } from "../weapons"
+import { turns } from "../turns"
 import { words } from "../words"
 import { createRays } from "./rays"
 
@@ -137,7 +138,12 @@ export const createPrizeView = () => {
       }
       if (!shown) return
       if (run.freeze === 0) age += 1
-      if (age > COMES + shown.holds + GOES || run.ending) drop()
+      if (age > COMES + shown.holds + GOES || run.ending) {
+        drop()
+        return
+      }
+      const { title } = shown
+      title.visible = turns.ask("prize", "find", title.text)
     },
     draw(run: Run, alpha: number) {
       if (!shown) return

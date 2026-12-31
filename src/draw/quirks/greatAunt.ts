@@ -107,6 +107,8 @@ const OVER = 118
 /** She has said enough for a while. */
 const QUIET_STEPS = 330
 const FIRST_AFTER = 70
+/** She waits until there is peace, and nobody else speaks. */
+const ASKS_AGAIN = 40
 
 const LINES = {
   first: [
@@ -196,12 +198,13 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
 
   const placeNow = () => ({ x: across.now(), y: up.now() })
   const say = (cause: Cause) => {
-    speak(bags[cause](), () => {
+    const isSaid = speak(bags[cause](), () => {
       const { x, y } = placeNow()
       return { x: x + facing * 14, y: y - 112 }
     })
-    quiet = QUIET_STEPS
-    wagging = 90
+    quiet = isSaid ? QUIET_STEPS : ASKS_AGAIN
+    if (isSaid) wagging = 90
+    return isSaid
   }
 
   return {
@@ -252,8 +255,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       still = Math.abs(hero.vx) > 1 || hero.move !== "free" ? 0 : still + 1
       if (quiet > 0 || ending) return
       if (isFirst) {
-        isFirst = false
-        say("first")
+        isFirst = !say("first")
       } else if (has("heroHurt")) say("hurt")
       else if (has("foeFell")) say(isWon(rooms[at]) ? "won" : "fell")
       else if (has("room")) say("room")
