@@ -94,11 +94,13 @@ const leave = (run: Run) => {
   const { gear, events, at } = run
   if (gear.isUnknown) return
   const room = run.rooms[at]
-  const last = events.findLast(({ type }) => type === "foeFell")
+  const last = events.findLast((one) => one.type === "foeFell")
   if (events.some(({ type }) => type === "crownFell")) gear.owed = at
   if (!last || !isWon(room) || run.ending) return
   const isOwed = gear.owed === at
   if (gear.isBare && !isOwed) return
+  // Whoever can be called again and again leaves nothing.
+  if (last.rank === "copy" && !isOwed) return
   // A weapon has just come out here: one thing at a time.
   const isDry =
     events.some(({ type }) => type === "found") ||
@@ -120,7 +122,7 @@ const gather = (run: Run) => {
   const { gear, events } = run
   if (gear.isUnknown) return
   for (const event of events) {
-    if (event.type !== "foeFell") continue
+    if (event.type !== "foeFell" || event.rank === "copy") continue
     const { x, y, kind } = event
     const { isBoss } = kindOf(kind)
     if (!isBoss && draw(gear, SCRAP_ODDS) > 0) continue
