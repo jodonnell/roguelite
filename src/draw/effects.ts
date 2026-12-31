@@ -312,9 +312,9 @@ export const createEffects = (): Effects => {
         shakeBy(MOST_SHAKE)
         break
       case "honk":
-        ring(event, 90, GOLD)
+        ring(event, 66, GOLD)
         glow(event, 130, "#ffd45a")
-        tag(x, y - 110, "honk!", "#ffe08a", 40)
+        tag(x, y - 190, "honk!", "#ffe08a", 40)
         shakeBy(6)
         break
       case "seam":

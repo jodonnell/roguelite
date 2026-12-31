@@ -148,34 +148,53 @@ const quill: Glass = [
   },
 ]
 
+/** Plump in the middle, and with a tassel at each corner. */
 const pillow: Glass = [
-  ...[
-    [-50, -34],
-    [50, -34],
-    [-50, 34],
-    [50, 34],
-  ].map(([x, y]) => disc(x, y, 9, 9, "#ffcf4a", { light: 1.3, outer: 4 })),
+  ...[-1, 1].flatMap((side) =>
+    [-1, 1].flatMap((end) => [
+      {
+        points: limb(
+          [side * 46, end * 38, side * 56, end * 46, side * 62, end * 56],
+          [4, 7, 5],
+        ),
+        colors: ["#ffcf4a"],
+        light: 1.35,
+        outer: 4,
+      },
+    ]),
+  ),
   {
     points: [
-      -52, -36, -20, -42, 20, -42, 52, -36, 56, -12, 56, 12, 52, 36, 20, 42,
-      -20, 42, -52, 36, -56, 12, -56, -12,
+      -52, -44, -26, -33, 0, -38, 26, -33, 52, -44, 43, -20, 49, 0, 43, 20, 52,
+      44, 26, 33, 0, 38, -26, 33, -52, 44, -43, 20, -49, 0, -43, -20,
     ],
     colors: ["#fff6dc", "#ff9ccc", "#fff0e6", "#b79aff"],
-    light: 1.2,
+    light: 1.25,
     cut: (x) => Math.floor((x + 60) / 24),
     outer: 6,
   },
+  disc(0, 0, 6, 6, "#ffcf4a", { light: 1.5, outer: 3 }),
 ]
 
+/** A curled feather with a fluffy end. */
 const tuft: Glass = [
-  disc(-15, 5, 15, 13, "#fff0e6", { light: 1.3, outer: 4 }),
-  disc(15, 6, 15, 12, "#ffeec4", { light: 1.3, outer: 4 }),
-  disc(-2, -7, 18, 17, "#fff6dc", { light: 1.45, outer: 4 }),
+  disc(-10, 13, 10, 9, "#fff0e6", { light: 1.35, outer: 4 }),
+  disc(9, 14, 10, 9, "#ffeec4", { light: 1.35, outer: 4 }),
   {
-    points: limb([0, 0, 6, 14, 4, 25], [3, 3, 2]),
+    points: [
+      -6, 22, -22, 6, -25, -12, -14, -26, 6, -33, 26, -30, 14, -24, 20, -14, 9,
+      -11, 15, 2, 7, 8, 4, 22,
+    ],
+    colors: ["#fff6dc", "#ffe8f0"],
+    light: 1.45,
+    cut: (x, y) => (x * 0.8 + y * 0.5 < -9 ? 0 : 1),
+    outer: 4.5,
+  },
+  {
+    points: limb([0, 30, -7, 4, 3, -20], [2.2, 2, 1.4]),
     colors: ["#ffcf4a"],
-    light: 1.3,
-    outer: 2.5,
+    light: 1.4,
+    outer: 1.6,
   },
 ]
 
