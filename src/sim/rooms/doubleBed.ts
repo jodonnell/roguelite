@@ -23,7 +23,7 @@ export const doubleBed: RoomTemplate = {
       rows: 11,
       way: -1,
       far: [23, 17],
-      prize: [20, 5],
+      prize: [20, 7],
     },
   ],
   picture: String.raw`

@@ -362,7 +362,7 @@ export const upright: TrapLook = {
     const danger = new Graphics()
     const halo = redHalo(piano)
     const heavy = new Container({ children: [halo, createPart(piano).view] })
-    const kite = createKite(trap, [-way * 0.4 * CELL, -5 * CELL])
+    const kite = createKite(trap, [-way * 0.4 * CELL, -6 * CELL], 14)
 
     return {
       view: new Container({

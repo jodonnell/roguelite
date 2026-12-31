@@ -49,14 +49,18 @@ const kite: Glass = [
 ]
 export const kiteGlasses = [kite]
 
-const BOWS = 5
 const STRING = "#e8dcc0"
 
 /**
  * It hangs in the air by a string to a place, so far from it. `pull` is how the air
  * draws at it, from -1 to 1.
  */
-export const createKite = (trap: Trap, string: readonly [number, number]) => {
+export const createKite = (
+  trap: Trap,
+  string: readonly [number, number],
+  /** How many bows its tail has: a long one is seen from far below. */
+  bows: number,
+) => {
   const view = new Container()
   const place = prizeOf(trap)
   const tail = new Graphics()
@@ -89,9 +93,11 @@ export const createKite = (trap: Trap, string: readonly [number, number]) => {
         sway + Math.cos(figure.rotation) * 56,
       ]
       const turn = Math.PI / 2 - pull * 1.25
-      for (let i = 0; i < BOWS; i += 1) {
+      for (let i = 0; i < bows; i += 1) {
         const way =
-          turn + Math.sin(time / (pull > 0.3 ? 5 : 20) - i * 0.9) * 0.3
+          turn +
+          Math.sin(time / (pull > 0.3 ? 5 : 20) - i * 0.9) *
+            (bows > 8 ? 0.16 : 0.3)
         const [toX, toY] = [
           from + Math.cos(way) * 21,
           down + Math.sin(way) * 21,

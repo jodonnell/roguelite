@@ -3,7 +3,7 @@ import { clamp } from "@/src/sim/between"
 import { CELL } from "@/src/sim/grid"
 import { SLATE, slatesOf } from "@/src/sim/traps/snore"
 import { farOf, type Trap } from "@/src/sim/traps/trap"
-import { between, line, ring, spot, wash } from "../glass/brush"
+import { between, line, ring, wash } from "../glass/brush"
 import type { Glass, Shape } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { createKite, kiteGlasses } from "./kite"
@@ -16,7 +16,6 @@ import {
 } from "./figure"
 
 const SKIN = "#9ab8dc"
-const SKIN_LIGHT = "#a8c4e4"
 const DEEP = "#45458f"
 const HIGH = "#fbf3d8"
 const MIST = "#c8d8ea"
@@ -68,10 +67,9 @@ const head: Glass = [
       -44, 8, -24, 24, 2, 6, 28, -34, 34, -44, 48, -40, 74, -46, 118, -72, 168,
       -140, 214, -240, 206, -322, 140, -352, 20,
     ],
-    colors: [SKIN, SKIN_LIGHT],
+    colors: [SKIN],
     light: 0.96,
     outer: 7,
-    cut: (x, y) => (y + x * 0.18 > -92 ? 0 : 1),
     painted: {
       deep: DEEP,
       high: HIGH,
@@ -102,22 +100,25 @@ const head: Glass = [
   curl(-142, 286, 52, 1, 0.9),
 ]
 
-/** A shut eye with its lashes, which twitches when the nose is tickled. */
+/** A shut eye: a heavy lid, and the dark bow of its lashes. */
 const lid: Glass = [
   {
-    points: [-42, 0, -26, -24, 6, -28, 34, -10, 38, 6, 12, 18, -22, 16],
-    colors: ["#86a4d0"],
+    points: [-46, 4, -30, -26, 4, -32, 34, -14, 42, 6, 14, 20, -22, 20],
+    colors: ["#92aed6"],
     light: 0.95,
-    outer: 4.6,
-    painted: {
-      deep: "#4a4490",
-      high: "#e8ecf0",
-      round: 20,
-      strokes: [
-        line([-40, 4, -14, 20, 16, 18, 38, 4], 8),
-        ...[-26, -10, 6, 22].map((x) => line([x, 15, x + 4, 30], 5)),
-      ],
-    },
+    outer: 0,
+    painted: { deep: "#4a4490", high: "#e8ecf0", round: 22, relief: 0.7 },
+  },
+  {
+    points: [
+      -50, 0, -28, 17, 0, 22, 28, 15, 48, -2, 44, 10, 50, 20, 34, 19, 34, 32,
+      20, 25, 14, 38, 2, 29, -8, 39, -16, 28, -30, 34, -30, 22, -44, 14,
+    ],
+    colors: ["#2c2460"],
+    isSharp: true,
+    light: 0.6,
+    outer: 0,
+    painted: {},
   },
 ]
 const brow: Glass = [
@@ -142,17 +143,18 @@ const brow: Glass = [
 const cheek: Glass = [
   {
     points: ring(0, 0, 66, 58).slice(0, 24),
-    colors: ["#b4c0e4"],
-    light: 1.02,
-    outer: 5,
+    colors: ["#a4bce0"],
+    light: 1,
+    outer: 0,
     painted: {
-      deep: "#6a58a8",
+      deep: "#6a62b0",
       high: HIGH,
-      round: 50,
-      depth: 0.6,
+      round: 46,
+      depth: 0.55,
       strokes: [
-        wash([-22, 18, 4, 28, 28, 14], 26, 0.4, "#c088b4"),
-        wash([8, -34, 30, -24, 38, -8], 12, 0.6, "light"),
+        wash([-20, 14, 4, 24, 28, 12], 30, 0.45, "#c890b8"),
+        // The fold behind it, and no line before it
+        line([-40, -40, -61, -14, -60, 18, -36, 44], 6, { strength: 0.75 }),
       ],
     },
   },
@@ -160,22 +162,35 @@ const cheek: Glass = [
 /** His lips from the side: they purse, and what is between them is dark. */
 const lips: Glass = [
   {
-    points: [
-      -26, -30, 2, -38, 24, -30, 30, -14, 26, 14, 30, 28, 8, 38, -24, 30,
-    ],
-    colors: ["#a88cb8"],
-    light: 0.98,
-    outer: 5,
-    painted: {
-      deep: "#5a3a80",
-      high: "#f4d8dc",
-      round: 14,
-      strokes: [
-        spot(ring(17, 0, 12, 19).slice(0, 24), "#1a1238"),
-        line([-20, 0, -6, 2, 4, 0], 5, { strength: 0.6 }),
-      ],
-    },
+    // The upper one, and the lower one, with the dark between them
+    points: [-18, -8, 6, -14, 28, -8, 30, 8, 6, 14, -18, 8],
+    colors: ["#1e1444"],
+    light: 0.5,
+    outer: 0,
+    painted: {},
   },
+  ...[-1, 1].map((side) => ({
+    points: [
+      -26,
+      side * 8,
+      -6,
+      side * 11,
+      18,
+      side * 7,
+      34,
+      side * 10,
+      32,
+      side * 24,
+      12,
+      side * 29,
+      -12,
+      side * 22,
+    ],
+    colors: ["#b094c0"],
+    light: 1,
+    outer: 3.6,
+    painted: { deep: "#5a3a80", high: "#f8dce0", round: 10 },
+  })),
 ]
 /** A nightcap, as anybody would wear up here. */
 const cap: Glass = [
@@ -277,7 +292,8 @@ export const snore: TrapLook = {
     eye.position.set(-128, -46)
     eyebrow.position.set(-116, -94)
     hat.position.set(-206, -178)
-    const cheekHalo = redHalo(cheek)
+    const cheekGlow = redHalo(cheek)
+    const cheekHalo = new Container({ children: [cheekGlow] })
     const him = new Container({
       children: [face, eye, eyebrow, cheekHalo, puff, mouth, hat, bob],
     })
@@ -289,7 +305,7 @@ export const snore: TrapLook = {
       const view = new Container({ children: [halo, createPart(slate).view] })
       return { view, halo }
     })
-    const kite = createKite(trap, STRING)
+    const kite = createKite(trap, STRING, 6)
     const air = new Graphics()
 
     const drawAir = (now: Trap, time: number) => {
@@ -330,8 +346,8 @@ export const snore: TrapLook = {
           )
           .stroke({
             color: AIR,
-            width: i % 3 ? 2.6 : 4.4,
-            alpha: might * (i % 3 ? 0.34 : 0.5),
+            width: i % 3 ? 4 : 7,
+            alpha: might * (i % 3 ? 0.5 : 0.72),
             cap: "round",
           })
       }
@@ -356,11 +372,11 @@ export const snore: TrapLook = {
         puff.scale.set(swell + shake * 0.006, swell)
         cheekHalo.position.copyFrom(puff.position)
         cheekHalo.scale.copyFrom(puff.scale)
-        cheekHalo.alpha = isBlowing ? at * 0.6 : warned * 0.9
+        cheekGlow.alpha = isBlowing ? at * 0.6 : warned * 0.9
         const open = isBlowing ? 1.1 : 0.62 + warned * 0.75
         mouth.position.set(isBlowing ? -14 : -30 - warned * 8, 74)
         mouth.scale.set(isBlowing ? 1.2 : 0.85, open)
-        eyebrow.y = -94 - full * 20
+        eyebrow.y = -84 - full * 14
         eyebrow.rotation = -full * 0.16
         eye.scale.y = isBlowing ? 0.8 : 1 + warned * 0.12
         hat.rotation = -0.03 - full * 0.05 + shake * 0.004

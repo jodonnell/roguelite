@@ -497,7 +497,7 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
     inRoom({
       room: "snoringRoof",
       hero: "foxglove",
-      column: 10,
+      column: 11,
       floor: 8,
       stage(run) {
         run.hero.facing = -1
