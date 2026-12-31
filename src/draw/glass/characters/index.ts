@@ -8,6 +8,7 @@ import { eggTimer } from "./eggTimer"
 import { fineDesk } from "./fineDesk"
 import { flueClimb } from "./flueClimb"
 import { giantTable } from "./giantTable"
+import { lowGallery } from "./lowGallery"
 import { pageWell } from "./pageWell"
 import { paperBridge } from "./paperBridge"
 import { paperVault } from "./paperVault"
@@ -27,6 +28,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   fineDesk,
   flueClimb,
   giantTable,
+  lowGallery,
   pageWell,
   paperBridge,
   paperVault,
