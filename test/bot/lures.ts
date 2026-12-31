@@ -1,6 +1,6 @@
 import type { Box, Direction } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { furniture } from "@/src/sim/furniture"
+import { allFurniture } from "@/src/sim/furniture"
 import { CREAK_STEPS, IRON_HALF } from "@/src/sim/furniture/flatIron"
 import type { FurnitureKind, Piece } from "@/src/sim/furniture/piece"
 import {
@@ -33,7 +33,7 @@ export const lureIn = (run: Run): Piece | undefined =>
   piecesIn(run).find(isLure)
 
 export const boxesOfLure = (piece: Piece, run: Run): readonly Box[] => {
-  const kind: FurnitureKind = furniture[piece.kind]
+  const kind: FurnitureKind = allFurniture()[piece.kind]
   return kind.boxes?.(piece, run) ?? []
 }
 

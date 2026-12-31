@@ -40,7 +40,7 @@ const groundAt = (grid: Grid, x: number, y: number): number | null => {
 
 /** A shot has gone into something solid. */
 export const meetWall = (run: Run, shot: Shot) => {
-  if (shot.look !== "drop" || shot.vy <= 0) return
+  if (shot.look !== "drop" || shot.vy <= 0 || shot.isFriendly) return
   const floor = groundAt(gridOf(run), shot.x, shot.y - shot.height / 2)
   if (floor === null) return
   launch(run, {
@@ -78,9 +78,12 @@ export const goItsWay = (run: Run, shot: Shot): boolean => {
 }
 
 /** Sends a shot back to where it came from, if that is possible. */
-export const sendBack = (run: Run, shot: Shot): boolean => {
+export const sendBack = (
+  run: Run,
+  shot: Shot,
+  way: Direction = run.hero.facing,
+): boolean => {
   if (shot.look !== "ball") return false
-  const way: Direction = run.hero.facing
   Object.assign(shot, {
     isFriendly: true,
     age: 0,

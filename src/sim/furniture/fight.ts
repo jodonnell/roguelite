@@ -72,7 +72,7 @@ export const crush = (
   if (piece.met.includes(foe.id) || foe.safeSteps > 0) return
   piece.met.push(foe.id)
   const { health, x, y, height } = foe
-  hurtFoe(run, foe, damage, direction, PUSH, true)
+  hurtFoe(run, foe, damage, direction, { push: PUSH, isMighty: true })
   const harm = health - Math.max(0, foe.health)
   const at = { x, y: y - height / 2 }
   run.events.push({ type: "crushed", ...at, foe: foe.id, harm, direction })
