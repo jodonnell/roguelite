@@ -198,6 +198,19 @@ describe("the welcome mat", () => {
     expect(lossOf(foe)).toBe(0)
   })
 
+  it("lands on whoever the librarian has silenced, too", () => {
+    const { run, foe } = fallOn(["welcomeMat", "librariansShush"])
+    expect(lossOf(foe)).toBeGreaterThan(0)
+    play(run, {}, 1)
+    playUntil(run, ({ hero }) => hero.vy > 0)
+    foe.heldSteps = 1000
+    const before = foe.health
+    const charged = castsOf(run)
+    playUntil(run, () => foe.health < before)
+    expect(run.hero.vy).toBeLessThan(0)
+    expect(castsOf(run)).toBeGreaterThan(charged)
+  })
+
   it("calls down lightning, with thunder in a sock", () => {
     const other = (finds: readonly FindName[]) => {
       const run = fieldWith(finds)
