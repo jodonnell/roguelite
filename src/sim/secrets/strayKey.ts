@@ -1,5 +1,5 @@
 import { draw } from "@/src/sim/random"
-import { shuffled, spotsIn } from "./places"
+import { type Place, shuffled, spotsIn } from "./places"
 import { laidWith, over, put, type SecretKind } from "./secret"
 
 /** Its head and its keyhole have one of so many shapes. */
@@ -10,13 +10,14 @@ export const strayKey: SecretKind = {
   answer: "Go where it pulls, to the little door with a keyhole of its shape.",
   lay(site) {
     const { run, keeper, rooms } = site
-    const [here, there] = rooms.flatMap((room) => {
-      const [place] = shuffled(
-        keeper,
-        spotsIn(run, room, { aside: 1, over: 4 }),
-      )
-      return place ? [{ room, place }] : []
-    })
+    const found: { room: number; place: Place }[] = []
+    for (const room of rooms) {
+      const spots = spotsIn(run, room, { aside: 1, over: 4 })
+      const [place] = shuffled(keeper, spots)
+      if (place) found.push({ room, place })
+      if (found.length === 2) break
+    }
+    const [here, there] = found
     if (!there) return null
     return laidWith({
       kind: "strayKey",

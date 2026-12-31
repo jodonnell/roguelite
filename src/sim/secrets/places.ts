@@ -32,32 +32,56 @@ const isAir = (grid: Grid, column: number, row: number) => {
   // One gets through platforms from below.
   return cell === "empty" || cell === "platform" || cell === "leaf"
 }
+/** What is asked about each cell again and again, worked out once for all of them. */
+type Ground = Readonly<{
+  grid: Grid
+  /** How many cells of air there are from here upwards. */
+  air: readonly (readonly number[])[]
+  /** The row on which who drops from here comes to stand, or -1 if that is nowhere good. */
+  lands: readonly (readonly number[])[]
+}>
+
 /** Whether a hero fits in here with its feet on the top of this row. */
-const fits = (grid: Grid, column: number, row: number, tall = TALL) => {
-  for (let up = 1; up <= tall; up += 1) {
-    if (!isAir(grid, column, row - up)) return false
+const fits = ({ air }: Ground, column: number, row: number, tall = TALL) =>
+  (air[row - 1]?.[column] ?? 0) >= tall
+
+const canStand = ({ lands }: Ground, column: number, row: number) =>
+  lands[row]?.[column] === row
+
+const measure = (grid: Grid): Ground => {
+  const air = grid.map((cells) => cells.map(() => 0))
+  const lands = grid.map((cells) => cells.map(() => -1))
+  const ground = { grid, air, lands }
+  grid.forEach((cells, row) =>
+    cells.forEach((_, column) => {
+      if (!isAir(grid, column, row)) return
+      air[row][column] = 1 + (air[row - 1]?.[column] ?? 0)
+    }),
+  )
+  for (let row = grid.length - 1; row >= 0; row -= 1) {
+    for (let column = 0; column < grid[row].length; column += 1) {
+      const holds =
+        row > 0 &&
+        isFloor(grid, column, row) &&
+        cellAt(grid, column, row - 1) !== "spikes" &&
+        fits(ground, column, row)
+      if (holds) lands[row][column] = row
+      else if (air[row][column] > 0) {
+        lands[row][column] = lands[row + 1]?.[column] ?? -1
+      }
+    }
   }
-  return true
+  return ground
 }
-const canStand = (grid: Grid, column: number, row: number) =>
-  row > 0 &&
-  row < grid.length &&
-  column >= 0 &&
-  column < grid[0].length &&
-  isFloor(grid, column, row) &&
-  cellAt(grid, column, row - 1) !== "spikes" &&
-  fits(grid, column, row)
 
 /** Where who drops here comes to stand, if that is anywhere good. */
-const under = (grid: Grid, column: number, from: number): Floor[] => {
-  for (let row = from; row < grid.length; row += 1) {
-    if (canStand(grid, column, row)) return [{ column, row }]
-    if (!isAir(grid, column, row)) return []
-  }
-  return []
+const under = ({ lands }: Ground, column: number, from: number): Floor[] => {
+  const row = lands[from]?.[column] ?? -1
+  return row < 0 ? [] : [{ column, row }]
 }
 
-const nextTo = (grid: Grid, { column, row }: Floor): Floor[] => {
+const nextTo = (ground: Ground, { column, row }: Floor): Floor[] => {
+  const { grid } = ground
   const found: Floor[] = []
   for (const way of [1, -1]) {
     for (const step of [0, -1, 1]) {
@@ -65,27 +89,28 @@ const nextTo = (grid: Grid, { column, row }: Floor): Floor[] => {
       const here = cellAt(grid, column, row)
       const there = cellAt(grid, column + way, row + step)
       const isEven = step === 0 || isSlope(here) || isSlope(there)
-      if (isEven && canStand(grid, column + way, row + step)) {
+      if (isEven && canStand(ground, column + way, row + step)) {
         found.push({ column: column + way, row: row + step })
       }
     }
-    if (fits(grid, column + way, row)) {
-      found.push(...under(grid, column + way, row))
+    if (fits(ground, column + way, row)) {
+      found.push(...under(ground, column + way, row))
     }
     for (let up = 1; up <= JUMPS_UP; up += 1) {
-      if (!fits(grid, column, row, TALL + up)) break
+      if (!fits(ground, column, row, TALL + up)) break
       for (let aside = 1; aside <= JUMPS_ASIDE; aside += 1) {
         const at = column + way * aside
-        if (!fits(grid, at, row - up)) break
-        if (canStand(grid, at, row - up)) {
+        if (!fits(ground, at, row - up)) break
+        if (canStand(ground, at, row - up)) {
           found.push({ column: at, row: row - up })
         }
       }
     }
   }
   for (let up = 1; up <= JUMPS_UP; up += 1) {
-    if (!fits(grid, column, row, TALL + up)) break
-    if (canStand(grid, column, row - up)) found.push({ column, row: row - up })
+    if (!fits(ground, column, row, TALL + up)) break
+    if (canStand(ground, column, row - up))
+      found.push({ column, row: row - up })
   }
   return found
 }
@@ -97,16 +122,17 @@ const floorsIn = (room: Room): readonly Floor[] => {
   const before = known.get(room)
   if (before) return before
   const { grid, doors } = room
+  const ground = measure(grid)
   const open: Floor[] = doors.flatMap(({ side, box }) => {
     const middle = Math.floor((box.left + box.right) / 2 / CELL)
     if (side === "left") {
-      return under(grid, box.right / CELL, box.bottom / CELL)
+      return under(ground, box.right / CELL, box.bottom / CELL)
     }
     if (side === "right") {
-      return under(grid, box.left / CELL - 1, box.bottom / CELL)
+      return under(ground, box.left / CELL - 1, box.bottom / CELL)
     }
-    if (side === "top") return under(grid, middle, box.bottom / CELL + TALL)
-    return under(grid, middle, box.top / CELL - 1)
+    if (side === "top") return under(ground, middle, box.bottom / CELL + TALL)
+    return under(ground, middle, box.top / CELL - 1)
   })
   const found = new Map<number, Floor>()
   const add = (floor: Floor) => {
@@ -117,7 +143,7 @@ const floorsIn = (room: Room): readonly Floor[] => {
   }
   for (const floor of open.splice(0)) add(floor)
   for (let floor = open.pop(); floor; floor = open.pop()) {
-    nextTo(grid, floor).forEach(add)
+    nextTo(ground, floor).forEach(add)
   }
   const all = [...found.values()].filter(({ column, row }) => {
     const at = screenAt((column + 0.5) * CELL, row * CELL - 1)

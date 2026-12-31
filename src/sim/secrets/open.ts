@@ -1,6 +1,6 @@
 import { CELL, type Grid } from "@/src/sim/grid"
-import { rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
+import { type RoomName, rooms } from "@/src/sim/rooms"
+import { gridWith, type Plan, readPicture } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
 import type { Laid } from "./secret"
 
@@ -8,6 +8,14 @@ import type { Laid } from "./secret"
  * Walls that give way for good. The glass of a room isn't painted anew for that: it
  * stays as it was, and what has come open is drawn over it by the piece that did it.
  */
+
+const plans = new Map<RoomName, Plan>()
+/** What a room is like with all its doors. Each picture is read once, as that takes a while. */
+export const planOf = (template: RoomName): Plan => {
+  const plan = plans.get(template) ?? readPicture(rooms[template])
+  plans.set(template, plan)
+  return plan
+}
 
 /** Keeps how the room was, for whoever painted it. */
 const remember = (room: Room) => {
@@ -31,8 +39,17 @@ const cellsOf = ({ column, row, wide, high }: Cells) =>
   }))
 
 /** Whether all of this is stone, and a part of the room's picture. */
-export const isAllStone = (grid: Grid, cells: Cells) =>
-  cellsOf(cells).every(({ column, row }) => grid[row]?.[column] === "solid")
+export const isAllStone = (
+  grid: Grid,
+  { column, row, wide, high }: Cells,
+): boolean => {
+  for (let y = row; y < row + high; y += 1) {
+    for (let x = column; x < column + wide; x += 1) {
+      if (grid[y]?.[x] !== "solid") return false
+    }
+  }
+  return true
+}
 
 export const digOut = (room: Room, cells: Cells) => {
   remember(room)
@@ -42,7 +59,7 @@ export const digOut = (room: Room, cells: Cells) => {
 /** Opens one more door of a room: its exits and its doors are in the same order. */
 const openDoor = (run: Run, room: number, door: number) => {
   const now = run.rooms[room]
-  const plan = readPicture(rooms[run.castle.rooms[room].template])
+  const plan = planOf(run.castle.rooms[room].template)
   const own = plan.doors[door]
   remember(now)
   now.doors = [...now.doors, own]
@@ -73,8 +90,7 @@ export const openWay = (run: Run, { room, way }: Laid) => {
 
 /** Where a side door of a room would be, seen from inside. */
 export const faceOf = (run: Run, room: number, door: number) => {
-  const { side, box } = readPicture(rooms[run.castle.rooms[room].template])
-    .doors[door]
+  const { side, box } = planOf(run.castle.rooms[room].template).doors[door]
   const isLeft = side === "left"
   return {
     x: isLeft ? box.right : box.left,

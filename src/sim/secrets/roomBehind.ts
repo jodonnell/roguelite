@@ -1,8 +1,7 @@
 import { boldnessAt } from "@/src/sim/climb"
 import { createRoom } from "@/src/sim/room"
 import { rooms as templates } from "@/src/sim/rooms"
-import { readPicture } from "@/src/sim/rooms/template"
-import { faceOf } from "./open"
+import { faceOf, planOf } from "./open"
 import { shuffled } from "./places"
 import { laidWith, put, type SecretKind } from "./secret"
 import { mapOf, placeKey, walledDoors } from "./ways"
@@ -25,7 +24,7 @@ export const roomBehind: SecretKind = {
     const [walled] = shuffled(keeper, free)
     if (!walled) return null
     const { room, door, side, column, row } = walled
-    const plan = readPicture(templates[HIDDEN])
+    const plan = planOf(HIDDEN)
     const by = plan.doors.findIndex((one) => one.side !== side)
     const to = run.castle.rooms.length
     const { away } = run.castle.rooms[room]

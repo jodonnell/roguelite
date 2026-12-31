@@ -1,9 +1,8 @@
 import { CELL } from "@/src/sim/grid"
 import { WALL_HIGH } from "@/src/sim/furniture/thinWall"
-import { rooms as templates } from "@/src/sim/rooms"
-import { type Door, readPicture, wayOf } from "@/src/sim/rooms/template"
+import { type Door, wayOf } from "@/src/sim/rooms/template"
 import type { Run } from "@/src/sim/state"
-import { faceOf } from "./open"
+import { faceOf, planOf } from "./open"
 import { spotsIn } from "./places"
 
 /** A side door of a room that was walled up, and the place on the map behind it. */
@@ -34,27 +33,29 @@ export const walledDoors = (run: Run, room: number): Walled[] => {
   // Nobody slips out through a wall where the gates come down.
   if (run.rooms[room].siege) return []
   const { template, exits, ...place } = run.castle.rooms[room]
+  const walled = planOf(template).doors.flatMap(({ side, screen }, door) => {
+    if (side !== "left" && side !== "right") return []
+    return exits.some((exit) => exit.door === door)
+      ? []
+      : [{ side, screen, door }]
+  })
+  if (walled.length === 0) return []
   const spots = spotsIn(run, room, { aside: 0, over: WALL_HIGH })
-  return readPicture(templates[template]).doors.flatMap(
-    ({ side, screen }, door) => {
-      if (side !== "left" && side !== "right") return []
-      if (exits.some((exit) => exit.door === door)) return []
-      const { column, y } = faceOf(run, room, door)
-      const isFree = spots.some(
-        (spot) => spot.y === y && Math.floor(spot.x / CELL) === column,
-      )
-      const [across] = wayOf(side)
-      return isFree
-        ? [
-            {
-              room,
-              door,
-              side,
-              column: place.column + screen.column + across,
-              row: place.row + screen.row,
-            },
-          ]
-        : []
-    },
-  )
+  return walled.flatMap(({ side, screen, door }) => {
+    const { column, y } = faceOf(run, room, door)
+    const isFree = spots.some(
+      (spot) => spot.y === y && Math.floor(spot.x / CELL) === column,
+    )
+    if (!isFree) return []
+    const [across] = wayOf(side)
+    return [
+      {
+        room,
+        door,
+        side,
+        column: place.column + screen.column + across,
+        row: place.row + screen.row,
+      },
+    ]
+  })
 }
