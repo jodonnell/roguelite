@@ -12,9 +12,16 @@ export type Sight = Readonly<{
   shots: readonly Shot[]
 }>
 
+/** What is thought of a foe must not change the foe itself. */
+const copyFoe = (foe: Foe): Foe => ({
+  ...foe,
+  reign: foe.reign && { ...foe.reign },
+  bond: foe.bond && { ...foe.bond },
+})
+
 export const see = (run: Run): Sight => ({
   step: run.step,
-  foes: run.rooms[run.at].foes.map((foe) => ({ ...foe })),
+  foes: run.rooms[run.at].foes.map(copyFoe),
   shots: run.shots.filter((s) => !s.isFriendly).map((shot) => ({ ...shot })),
 })
 
@@ -44,7 +51,7 @@ export const forecast = (
   const hero: Hero = { ...run.hero, safeSteps: 1e9 }
   const room: Room = {
     ...run.rooms[run.at],
-    foes: sight.foes.map((foe) => ({ ...foe })),
+    foes: sight.foes.map(copyFoe),
   }
   const rooms: Room[] = []
   rooms[run.at] = room
@@ -71,7 +78,7 @@ export const forecast = (
     }
     if (step <= run.step) continue
     seen.push({
-      foes: [...others, ...still].map((foe) => ({ ...foe })),
+      foes: [...others, ...still].map(copyFoe),
       shots: world.shots.map((shot) => ({ ...shot })),
     })
   }
