@@ -49,11 +49,25 @@ One meeting each in real castles, with 700 or 2,000 gold spent:
 - The bots ran badly before: they stopped to hit it, changed their minds about the door, and stood at a great door without
   pressing the key. That is mended, so the numbers of round 1 further down can't be compared with these.
 
-### Not measured
+### Whole runs
 
-How many of all heirs it fells, and how many beat it, over whole runs with these last rules. In 22 whole runs halfway through this
-round, with the bots that ran badly, it hunted 15 heirs, felled 4 and was beaten by 3 rich ones. It should fell fewer now. Whether that is
-still one in ten, `npm run balance` will tell.
+72 heirs of decent bots, eight of each hero, with 700 to 16,000 gold spent. Its hits were 40 there, not 44 as now. All else that
+counts was the same.
+
+| Part | Heirs that got there | It came, for each | Gold carried as it came, in the middle |
+| ---- | -------------------- | ----------------- | -------------------------------------- |
+| 1    | 72                   | 0.4               | 379                                    |
+| 2    | 31                   | 1.6               | 1,013                                  |
+| 3    | 19                   | 1.5               | 1,951                                  |
+| 4    | 11                   | 1.7               | 3,042                                  |
+| 5    | 4                    | 2.8               | 4,071                                  |
+
+In parts 2 to 5 only those heirs are counted who hadn't beaten it before.
+
+- **It felled 10.** That is 1 in 7 of all heirs, but 1 in 5 of the 47 that it came after. The aim was 1 in 10 to 1 in 6, so it is a
+  little too hard, and with hits of 44 rather more so. The Tollcrab felled 20.
+- **It was beaten by 5** of those 47, about 1 in 9, where the aim was 1 in 15. Four of them had 16,000 gold spent, one 7,000.
+- To make it kinder, first turn `touch` back to 40 or 36: that hardly changed the fights of those who stay.
 
 ### Which number to turn
 
