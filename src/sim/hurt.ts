@@ -203,6 +203,7 @@ export const hurtFoe = (
     direction,
     push: 1,
     isMighty,
+    isLight: false,
   }
   changeBlow(run, blow)
   land(run, blow, push)
@@ -212,7 +213,7 @@ export const hurtFoe = (
 }
 
 const land = (run: Run, blow: Blow, usualPush: number) => {
-  const { foe, kind, direction, isMighty } = blow
+  const { foe, kind, direction, isMighty, isLight } = blow
   const push = usualPush * blow.push
   const { x } = foe
   const y = foe.y - foe.height / 2
@@ -235,7 +236,7 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
   const isMuffled = through < 1
   const dealt = blow.damage * run.odd.blow * (softness?.(foe) ?? 1) * through
   foe.health -= dealt
-  if (!isAtTrick(foe)) {
+  if (!isAtTrick(foe) && !isLight) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight
     foe.vx = (direction * FOE_THROW_BACK * push) / heft
     foe.vy = -FOE_THROW_UP / heft
@@ -249,9 +250,10 @@ const land = (run: Run, blow: Blow, usualPush: number) => {
     damage: dealt,
     direction,
     ...(isMuffled && { isMuffled }),
+    ...(isLight && { isLight }),
   })
   if (!isAtTrick(foe)) onHit?.(foe, run, direction)
-  if (weight < STEADY_WEIGHT && !isAtTrick(foe)) {
+  if (weight < STEADY_WEIGHT && !isAtTrick(foe) && !isLight) {
     // One that is stunned for longer already stays so.
     const steps = foe.reign ? CHAMPION_STUN : STUN_STEPS
     foe.stunSteps = Math.max(foe.stunSteps, steps)

@@ -45,6 +45,7 @@ import { porch } from "./porch"
 import { ribbonShelves } from "./ribbonShelves"
 import { scullery } from "./scullery"
 import { spikeWell } from "./spikeWell"
+import { stillKitchen } from "./stillKitchen"
 import { theHem } from "./theHem"
 import { theOdds } from "./theOdds"
 import { tooManyDoors } from "./tooManyDoors"
@@ -96,6 +97,7 @@ export const characters: Partial<Record<RoomName, Character>> = {
   ribbonShelves,
   scullery,
   spikeWell,
+  stillKitchen,
   theHem,
   theOdds,
   tooManyDoors,

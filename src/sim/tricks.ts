@@ -10,6 +10,7 @@ import { powerOf } from "./strike"
 import { launch } from "./shots"
 import { sendFireflies } from "./spell"
 import type { Run } from "./state"
+import { usualDamage } from "./stats"
 import { kindOf } from "./stepFoes"
 import { hitIn } from "./hits"
 
@@ -53,7 +54,7 @@ export const ringBack = (run: Run, part: number) => {
   for (const foe of run.rooms[run.at].foes) {
     const far = Math.hypot(foe.x - hero.x, foe.y - foe.height / 2 - y)
     if (far > HELM_REACH) continue
-    const damage = stats.damage * stats.answer * part
+    const damage = usualDamage(stats) * stats.answer * part
     hurtFoe(run, foe, damage, wayFrom(run, foe), { kind: "find" })
   }
 }
@@ -71,7 +72,9 @@ const scratch = (run: Run) => {
   if (hero.moveSteps === 0) hero.struck = []
   const { left, right, top, bottom } = boxOf(hero)
   const around = { left: left - AROUND, right: right + AROUND, top, bottom }
-  hitIn(run, around, () => stats.damage * stats.dashDamage, { kind: "find" })
+  hitIn(run, around, () => usualDamage(stats) * stats.dashDamage, {
+    kind: "find",
+  })
 }
 
 /** Leaves flames where a plunge has landed. Those of the last one go out. */
@@ -92,7 +95,7 @@ const kindle = (run: Run) => {
         look: "flame",
         isFriendly: true,
         size: FLAME_SIZE,
-        damage: stats.damage * FLAME_PART,
+        damage: usualDamage(stats) * FLAME_PART,
         gravity: 0,
         x,
         y: hero.y,

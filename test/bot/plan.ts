@@ -32,7 +32,42 @@ export const plan = (what: Partial<Plan>): Plan => ({
   ...what,
 })
 
+const SIDES = [1, -1]
+/** It holds the key for as long as it means to stab. */
+const stabbing = { attackFor: 40 }
+/** Through a foe and back at it, over it, or around it. */
+const magpieOnGround: readonly Plan[] = [
+  ...SIDES.flatMap((way) => [
+    plan({ way, dashAt: 1, attackAt: 11, turnAt: 10, after: 0, ...stabbing }),
+    plan({ way, dashAt: 9, attackAt: 19, turnAt: 18, after: 0, ...stabbing }),
+    plan({ way, jumpAt: 1, dashAt: 9, attackAt: 19, ...stabbing }),
+    plan({ way, attackAt: 1, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 3, after: 0, ...stabbing }),
+    plan({ way, jumpAt: 1, attackAt: 9, ...stabbing }),
+    plan({ way, jumpAt: 1, attackAt: 9, turnAt: 14, after: 0, ...stabbing }),
+    plan({
+      way,
+      jumpAt: 1,
+      attackAt: 16,
+      turnAt: 16,
+      after: -way,
+      ...stabbing,
+    }),
+  ]),
+  plan({ attackAt: 1, ...stabbing }),
+  plan({ jumpAt: 1, attackAt: 9, ...stabbing }),
+]
+const magpieInAir: readonly Plan[] = [
+  ...SIDES.flatMap((way) => [
+    plan({ way, dashAt: 1, attackAt: 11, turnAt: 10, after: 0, ...stabbing }),
+    plan({ way, attackAt: 1, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 4, after: 0, ...stabbing }),
+    plan({ way, attackAt: 1, turnAt: 4, after: -way, ...stabbing }),
+  ]),
+  plan({ attackAt: 1, ...stabbing }),
+]
+
 /** What a hero with a style of its own may try as well, on the ground and in the air. */
 export const OWN_PLANS: Partial<
   Record<HeroName, Readonly<{ ground: readonly Plan[]; air: readonly Plan[] }>>
-> = {}
+> = { magpie: { ground: magpieOnGround, air: magpieInAir } }

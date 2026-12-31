@@ -47,6 +47,8 @@ it. When a run is over, the bees circle over her.
 
 - **The whistle is gone as her main trick.** The first beekeeper hit, went to where the line was good, and whistled the bees home
   through the foe. The magpie's knack in `main` calls back what it threw in the same way, so hers had to go.
+- **Her dipper is a little slower than the magpie's knives and does 3, not 2**, as two tests say that nobody stabs as often or as
+  weakly as the magpie.
 - **Three bees guard, or none.** While any one could, bots came to the boss unhurt. Now the third bee she sends is a decision.
 - **A door that isn't wound up is worth little:** a weak burst that leaves him open, and then it sticks for a while. Before, whoever
   only pressed all keys went in and out, was never hurt, and won against every boss.
@@ -70,9 +72,9 @@ it. When a run is over, the bees circle over her.
   | Bellguard | 88%         | 50% |
   | Miller    | 88%         | 63% |
 
-  So he loses his runs in the rooms, and she hers at the boss. Straight at each boss and unhurt, he is good against the tollcrab
-  (nearly always won) and both are poor against the organ loft (at most one in ten), as the bellguard is.
-  All of this was measured before the newest Huffkin and Dame Treble came in.
+  So he loses his runs in the rooms, and she hers at the boss. These whole runs were measured before the newest Huffkin and Dame
+  Treble came in. Straight at each boss and unhurt, bots now win with her 3% against the tollcrab, 75% in the organ loft and 30% in
+  the drying loft. He won nearly always against the tollcrab, and wasn't measured again after that.
 
 - The beekeeper reaches the boss nearly unhurt with bots. If she is too safe, let `DOWN_STEPS` in `bees/guard.ts` be longer.
 - The doorward has 128 health, as a test says that the miller has the most, with 130. Once the miller has more, give him 160 or so.
@@ -126,8 +128,6 @@ Hurt, she gives a short "oh!", and the hive hums angrily. He grumbles "hrmpf" th
 
 ## Outside of my job
 
-- **`claude/styles` is merged into this branch**, at "Ready: styles" and the merge of `main` after it. It isn't in `main` yet, so
-  it comes along with this branch.
 - **Rules:** `stats.ts` has `bees`, `beeDamage` and `doorDamage`, and the whetstone raises both. `hurt.ts` can sting past a guard
   (`stingFoe`), and what happens when a foe falls is now a function of its own. A run has a copy of its stats, as the door
   changes them. `tales.ts` has lines about both.
