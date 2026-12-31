@@ -1,0 +1,102 @@
+<!doctype html>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width" />
+<title>Sounds: spells</title>
+<style>
+  body { margin: 2rem auto; padding: 0 1rem; max-width: 60rem; color: #e8dcc0; background: #1d1a24; font: 16px Georgia, serif }
+  audio { width: 100%; margin: 0 0 1rem }
+  button { margin: 0 0.4rem 0.5rem 0; padding: 0.55rem 0.9rem; border: 2px solid #0c0a10; border-radius: 6px; color: inherit; background: #34506a; font: inherit }
+  button.on { color: #1d1a24; background: #e0b85a }
+</style>
+<h1>spells</h1>
+<audio controls src="spells.mp3"></audio>
+<div>
+<button data-from="0.22" data-to="2.14">downToTheWick found</button>
+<button data-from="2.17" data-to="3.78">downToTheWick taken</button>
+<button data-from="3.81" data-to="4.82">downToTheWick ready</button>
+<button data-from="4.85" data-to="5.86">downToTheWick cast</button>
+<button data-from="5.89" data-to="6.74">downToTheWick failed</button>
+<button data-from="6.77" data-to="7.78">downToTheWick came</button>
+<button data-from="7.81" data-to="9.06">downToTheWick worked</button>
+<button data-from="9.09" data-to="10.17">downToTheWick struck</button>
+<button data-from="10.20" data-to="11.19">downToTheWick ended</button>
+<button data-from="11.22" data-to="13.06">encore found</button>
+<button data-from="13.09" data-to="14.68">encore taken</button>
+<button data-from="14.71" data-to="15.80">encore ready</button>
+<button data-from="15.83" data-to="16.86">encore cast</button>
+<button data-from="16.89" data-to="17.74">encore failed</button>
+<button data-from="17.77" data-to="19.08">encore came</button>
+<button data-from="19.11" data-to="19.96">encore worked</button>
+<button data-from="19.99" data-to="20.82">encore struck</button>
+<button data-from="20.85" data-to="21.83">encore ended</button>
+<button data-from="21.86" data-to="23.78">paperDart found</button>
+<button data-from="23.81" data-to="25.33">paperDart taken</button>
+<button data-from="25.36" data-to="26.40">paperDart ready</button>
+<button data-from="26.43" data-to="27.41">paperDart cast</button>
+<button data-from="27.44" data-to="28.29">paperDart failed</button>
+<button data-from="28.32" data-to="29.10">paperDart came</button>
+<button data-from="29.13" data-to="30.14">paperDart worked</button>
+<button data-from="30.17" data-to="31.23">paperDart struck</button>
+<button data-from="31.26" data-to="32.16">paperDart ended</button>
+<button data-from="32.19" data-to="34.08">somebodysBathtub found</button>
+<button data-from="34.11" data-to="35.72">somebodysBathtub taken</button>
+<button data-from="35.75" data-to="36.93">somebodysBathtub ready</button>
+<button data-from="36.96" data-to="38.09">somebodysBathtub cast</button>
+<button data-from="38.12" data-to="38.96">somebodysBathtub failed</button>
+<button data-from="38.99" data-to="40.24">somebodysBathtub came</button>
+<button data-from="40.27" data-to="41.26">somebodysBathtub worked</button>
+<button data-from="41.29" data-to="42.41">somebodysBathtub struck</button>
+<button data-from="42.44" data-to="43.83">somebodysBathtub ended</button>
+<button data-from="43.86" data-to="45.73">springCabbage found</button>
+<button data-from="45.76" data-to="47.39">springCabbage taken</button>
+<button data-from="47.42" data-to="48.53">springCabbage ready</button>
+<button data-from="48.56" data-to="49.45">springCabbage cast</button>
+<button data-from="49.48" data-to="50.33">springCabbage failed</button>
+<button data-from="50.36" data-to="51.42">springCabbage came</button>
+<button data-from="51.45" data-to="52.62">springCabbage worked</button>
+<button data-from="52.65" data-to="53.59">springCabbage struck</button>
+<button data-from="53.62" data-to="54.68">springCabbage ended</button>
+<button data-from="54.71" data-to="56.54">stillLife found</button>
+<button data-from="56.57" data-to="58.18">stillLife taken</button>
+<button data-from="58.21" data-to="59.27">stillLife ready</button>
+<button data-from="59.30" data-to="60.43">stillLife cast</button>
+<button data-from="60.46" data-to="61.30">stillLife failed</button>
+<button data-from="61.33" data-to="62.21">stillLife came</button>
+<button data-from="62.24" data-to="63.34">stillLife worked</button>
+<button data-from="63.37" data-to="64.36">stillLife struck</button>
+<button data-from="64.39" data-to="65.40">stillLife ended</button>
+<button data-from="65.43" data-to="67.35">takeItBack found</button>
+<button data-from="67.38" data-to="68.97">takeItBack taken</button>
+<button data-from="69.00" data-to="70.20">takeItBack ready</button>
+<button data-from="70.23" data-to="71.31">takeItBack cast</button>
+<button data-from="71.34" data-to="72.18">takeItBack failed</button>
+<button data-from="72.21" data-to="73.11">takeItBack came</button>
+<button data-from="73.14" data-to="74.55">takeItBack worked</button>
+<button data-from="74.58" data-to="75.52">takeItBack struck</button>
+<button data-from="75.55" data-to="80.52">takeItBack ended</button>
+</div>
+<script>
+  const sound = document.querySelector("audio")
+  const all = [...document.querySelectorAll("button")]
+  let until = Infinity
+  for (const one of all) {
+    one.onclick = () => {
+      sound.currentTime = Number(one.dataset.from)
+      until = Number(one.dataset.to)
+      sound.play()
+    }
+  }
+  const watch = () => {
+    if (sound.currentTime > until) {
+      sound.pause()
+      until = Infinity
+    }
+    for (const { dataset, classList } of all) {
+      const { from, to } = dataset
+      const isOn = sound.currentTime >= from && sound.currentTime < to
+      classList.toggle("on", isOn && !sound.paused)
+    }
+    requestAnimationFrame(watch)
+  }
+  watch()
+</script>

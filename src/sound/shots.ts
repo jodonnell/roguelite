@@ -1,0 +1,146 @@
+import type { ShotLook } from "@/src/sim/shots"
+import { tinkle } from "./glass"
+import { letterLands, pennyLands } from "./gear"
+import { goose } from "./foes/eiderdowager"
+import {
+  breath,
+  flap,
+  flick,
+  gulp,
+  knock,
+  pop,
+  squeak,
+  thump,
+} from "./materials"
+import { pitchOf } from "./scale"
+import { bar, bell, noise, type Synth, tone, vary } from "./synth"
+
+/** What is heard when something that was thrown is over, or meets a wall. */
+export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
+  /** Ink, as large as a ball. */
+  ball(synth) {
+    noise(synth, { from: 700, to: 160, length: 0.3, loud: 0.42, q: 1.2 })
+    gulp(synth, { from: 260, to: 70, length: 0.2, loud: 0.42 })
+  },
+  bell: (synth) => bell(synth, { pitch: 294, length: 0.6, loud: 0.26 }),
+  blot(synth) {
+    noise(synth, { from: 900, to: 260, length: 0.16, loud: 0.34, q: 1.6 })
+    tone(synth, { from: 330, to: 110, length: 0.12, loud: 0.24 })
+  },
+  button: (synth) =>
+    bar(synth, { pitch: vary(880, 0.05), length: 0.07, loud: 0.2 }),
+  candle(synth) {
+    noise(synth, { from: 1700, to: 500, length: 0.2, loud: 0.26, q: 1 })
+    tone(synth, { from: 240, to: 90, length: 0.12, loud: 0.24 })
+  },
+  charm: (synth) => tinkle(synth, 3, 0.05),
+  /** It isn't hurt, but it has something to say. */
+  chick(synth) {
+    for (const after of [0, 0.075]) {
+      squeak(synth, { from: 880, to: 1175, after, length: 0.05, loud: 0.26 })
+    }
+  },
+  china(synth) {
+    const pitch = vary(1500, 0.15)
+    bell(synth, { pitch, length: 0.1, loud: 0.11, bent: 0.06 })
+  },
+  chip(synth) {
+    const pitch = vary(1175, 0.04)
+    bell(synth, { pitch, length: 0.25, loud: 0.17, bent: 0.03 })
+  },
+  clapper: (synth) => bar(synth, { pitch: 196, length: 0.3, loud: 0.34 }),
+  down: (synth) => flap(synth, { pitch: 900, loud: 0.13, length: 0.06 }),
+  drop(synth) {
+    noise(synth, { from: 1500, to: 420, length: 0.2, loud: 0.2, q: 0.9 })
+    gulp(synth, { from: 175, to: 420, after: 0.03, loud: 0.26 })
+  },
+  ember(synth) {
+    flick(synth, { pitch: 1500, loud: 0.3 })
+    noise(synth, { from: 1300, to: 520, length: 0.13, loud: 0.17 })
+  },
+  firefly(synth) {
+    const from = vary(1318, 0.04)
+    tone(synth, { from, to: from * 1.5, length: 0.16, loud: 0.13 })
+    flick(synth, { pitch: 2100, loud: 0.17 })
+  },
+  flame: (synth) =>
+    noise(synth, { from: 1300, to: 520, length: 0.16, loud: 0.17 }),
+  fluff: (synth) => flap(synth, { pitch: 700, loud: 0.2, length: 0.1 }),
+  groan(synth) {
+    const throat = { attack: 0.02, length: 0.16, loud: 0.2, cutoff: 700 }
+    tone(synth, { type: "sawtooth", from: 131, to: 98, ...throat })
+  },
+  gust: (synth) =>
+    breath(synth, { from: 1100, to: 380, attack: 0.03, loud: 0.2 }),
+  honk: (synth) => goose(synth, vary(247, 0.03), 0.2),
+  /** It bounces off a wall, and is a little lower. */
+  hoot(synth) {
+    const from = vary(349, 0.02)
+    tone(synth, {
+      from,
+      to: from * 0.94,
+      attack: 0.02,
+      length: 0.17,
+      loud: 0.26,
+    })
+  },
+  knell: (synth) =>
+    bell(synth, { pitch: 196, length: 0.7, loud: 0.24, bent: 0.03 }),
+  letter: (synth) => letterLands(synth),
+  note: (synth) =>
+    bar(synth, { pitch: pitchOf("A5"), length: 0.13, loud: 0.09 }),
+  /** One of the Hundredwight's little ones: iron, and a squeak. */
+  ounce(synth) {
+    bar(synth, { pitch: vary(988, 0.05), length: 0.09, loud: 0.2 })
+    squeak(synth, { from: 990, to: 700, after: 0.03, length: 0.06, loud: 0.2 })
+  },
+  penny: (synth) => pennyLands(synth),
+  pillow(synth) {
+    noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.34 })
+    tone(synth, { from: 147, to: 82, length: 0.1, loud: 0.26 })
+  },
+  // It has burned down.
+  puddle: (synth) =>
+    noise(synth, { from: 1300, to: 500, length: 0.18, loud: 0.07 }),
+  puff: (synth) => pop(synth, { pitch: vary(196, 0.05), loud: 0.3 }),
+  quaver(synth) {
+    const from = pitchOf("D5") * vary(1, 0.01)
+    tone(synth, {
+      type: "triangle",
+      from,
+      to: from * 0.94,
+      length: 0.16,
+      loud: 0.17,
+    })
+  },
+  quill(synth) {
+    flick(synth, { pitch: 1500, loud: 0.34 })
+    knock(synth, { pitch: 520, loud: 0.17, length: 0.03 })
+  },
+  seed(synth) {
+    pop(synth, { pitch: vary(523, 0.08), loud: 0.17 })
+    flap(synth, { pitch: 1100, loud: 0.13, length: 0.05 })
+  },
+  shard(synth) {
+    tinkle(synth, 3, 0.09)
+    flick(synth, { pitch: 1900, loud: 0.17 })
+  },
+  soup(synth) {
+    noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
+    thump(synth, 90, 0.4, 0.14, 0.2)
+  },
+  spark: (synth) => flick(synth, { pitch: vary(2000, 0.1), loud: 0.3 }),
+  squeal: (synth) =>
+    squeak(synth, { from: 660, to: 494, length: 0.13, loud: 0.2 }),
+  star(synth) {
+    const pitch = vary(pitchOf("A5"), 0.03)
+    bell(synth, { pitch, length: 0.35, loud: 0.17, bent: 0.02 })
+  },
+  /** An old sole. */
+  tread(synth) {
+    flap(synth, { pitch: 420, loud: 0.42, length: 0.06 })
+    thump(synth, 118, 0.26, 0.08, 0.1)
+  },
+  wave: (synth) =>
+    noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 }),
+}

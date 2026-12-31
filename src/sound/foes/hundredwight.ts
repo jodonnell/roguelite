@@ -1,4 +1,4 @@
-import { bar, bell, later, noise, type Synth, tone, vary } from "../synth"
+import { bar, bell, noise, type Synth, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 type Sounds = Readonly<Record<string, (synth: Synth) => void>>
@@ -82,25 +82,8 @@ const thud = (synth: Synth, loud: number) => {
   bell(synth, { pitch: 98, length: 1.6, loud: 0.4 * loud, bent: 0.03 })
 }
 
-/** The boss: the weight that the moon hung on. All of him is iron, but his heart. */
-export const hundredwight: Partial<FoeVoice> = {
-  windup: (synth, attack) => WINDUPS[attack]?.(synth),
-  strike: (synth, attack) => STRIKES[attack]?.(synth),
-  hit(synth) {
-    bar(synth, { pitch: vary(139, 0.04), length: 0.16, loud: 0.34 })
-    noise(synth, { from: vary(1500, 0.1), q: 0.8, length: 0.04, loud: 0.2 })
-  },
-  fell(synth) {
-    // The hook has him, and a note that has waited for long is let go.
-    bar(synth, { pitch: 392, length: 0.5, loud: 0.3 })
-    for (const [i, pitch] of [294, 440, 587, 880].entries()) {
-      bell(synth, { pitch, after: 0.7 + i * 0.42, length: 2, loud: 0.2 })
-    }
-  },
-}
-
 /** What he does beside his attacks, by the word that he has for it. */
-export const WEIGHTY: Sounds = {
+const ANTICS: Sounds = {
   /** Up he goes: the better the plunge was, the longer he will be up there. */
   thrown(synth) {
     tone(synth, { from: 130, to: 520, attack: 0.03, length: 0.5, loud: 0.3 })
@@ -150,23 +133,20 @@ export const WEIGHTY: Sounds = {
   },
 }
 
-/** What the great scales say as they are struck. */
-export const SCALES: Sounds = {
-  slams(synth) {
-    bar(synth, { pitch: 110, length: 0.5, loud: 0.42 })
-    for (const [i, after] of [0.05, 0.12, 0.2].entries()) {
-      noise(later(synth, after), {
-        from: 1700 - i * 200,
-        length: 0.04,
-        loud: 0.18,
-        q: 7,
-      })
+/** The boss: the weight that the moon hung on. All of him is iron, but his heart. */
+export const hundredwight: Partial<FoeVoice> = {
+  windup: (synth, attack) => WINDUPS[attack]?.(synth),
+  strike: (synth, attack) => STRIKES[attack]?.(synth),
+  antics: ANTICS,
+  hit(synth) {
+    bar(synth, { pitch: vary(139, 0.04), length: 0.16, loud: 0.34 })
+    noise(synth, { from: vary(1500, 0.1), q: 0.8, length: 0.04, loud: 0.2 })
+  },
+  fell(synth) {
+    // The hook has him, and a note that has waited for long is let go.
+    bar(synth, { pitch: 392, length: 0.5, loud: 0.3 })
+    for (const [i, pitch] of [294, 440, 587, 880].entries()) {
+      bell(synth, { pitch, after: 0.7 + i * 0.42, length: 2, loud: 0.2 })
     }
-  },
-  dips(synth) {
-    bar(synth, { pitch: vary(196, 0.02), length: 0.22, loud: 0.2 })
-  },
-  clinks(synth) {
-    bar(synth, { pitch: vary(988, 0.06), length: 0.1, loud: 0.16 })
   },
 }
