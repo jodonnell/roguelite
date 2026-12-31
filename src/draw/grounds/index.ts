@@ -5,6 +5,7 @@ import { crumbailiff } from "./crumbailiff"
 import { gavelkind } from "./gavelkind"
 import type { Ground } from "./ground"
 import { drawOil } from "./oil"
+import { hatboa } from "./hatboa"
 import { pewter } from "./pewter"
 import { skylurk } from "./skylurk"
 import { slipsmith } from "./slipsmith"
@@ -13,6 +14,7 @@ import { slipsmith } from "./slipsmith"
 const grounds: Partial<Record<FoeName, () => Ground>> = {
   crumbailiff,
   gavelkind,
+  hatboa,
   pewter,
   skylurk,
   slipsmith,

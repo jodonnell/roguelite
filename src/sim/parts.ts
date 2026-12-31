@@ -117,6 +117,7 @@ export const parts: readonly Part[] = [
     ],
     foes: [
       "battledore",
+      "hatboa",
       "skylurk",
       "lonesole",
       "tapewyrm",

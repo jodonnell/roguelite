@@ -7,6 +7,7 @@ type At = Readonly<{ x: number; y: number }>
 export const OIL = ["#ff8ae0", "#ffd0f4", "#a03ad0"]
 const SMOKE = ["#d8b8e0", "#a88ab8", "#f0dcf4"]
 const HAIR = ["#ffffff", "#cfeaff"]
+const DOWN = ["#f58fae", "#ffe6d8", "#ffb0b8"]
 const MOON = ["#c4ffd8", "#48cabe", "#ffd84a"]
 
 /** Pages that flutter down, long after all else has fallen. */
@@ -37,6 +38,11 @@ export const partings: Readonly<
     for (const [i, reach] of [90, 150, 220].entries()) {
       after(i * 9, () => ring(at, reach, MOON, 22))
     }
+  },
+  // It was mostly feathers. They take their time.
+  hatboa(at, { burst }) {
+    const down = { colors: DOWN, inFront: 6, gravity: 0.03, life: 110 }
+    burst(at, { count: 22, vy: -5, speed: 5, size: 20, spread: 40, ...down })
   },
   leaflet(at, { burst }) {
     burst(at, {

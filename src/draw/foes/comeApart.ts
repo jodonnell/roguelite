@@ -178,6 +178,10 @@ export const partings: Readonly<Record<FoeName, Parting>> = {
   glimmer: { most: "rises" },
   // It stays whole: see `moonrise.ts`.
   hundredwight: PLAIN,
+  hatboa: {
+    most: "sails",
+    but: { springs: ["lid"], topples: ["box"] },
+  },
   huffkin: { most: "clatters", but: { springs: ["lid"] }, apart: 1 },
   leaflet: {
     most: "sails",

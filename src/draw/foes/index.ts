@@ -13,6 +13,7 @@ import { eiderdowager } from "./eiderdowager"
 import { glimmer } from "./glimmer"
 import { fortywink } from "./fortywink"
 import { gavelkind } from "./gavelkind"
+import { hatboa } from "./hatboa"
 import { huffkin } from "./huffkin"
 import { hundredwight } from "./hundredwight"
 import { leaflet } from "./leaflet"
@@ -44,6 +45,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   glimmer,
   fortywink,
   gavelkind,
+  hatboa,
   huffkin,
   hundredwight,
   leaflet,

@@ -155,7 +155,8 @@ export const skylurk: FoeKind = {
   flies: true,
   gold: 13,
   // Whom it can lift, and so whom one can have it bite.
-  goesWith: ["candleback", "sloshpot"],
+  goesWith: ["candleback", "sloshpot", "hatboa"],
+  bestWith: ["hatboa"],
   // Only its shutters bite.
   isHarmless: ({ mood }) => mood !== "strike",
   softness: (foe) =>

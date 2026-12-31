@@ -57,6 +57,11 @@ export const FOE_LINES: Readonly<Record<FoeName, readonly string[]>> = {
     "% appealed, and was heard.",
     "Case closed. So was the lid.",
   ],
+  hatboa: [
+    "The Hatboa has been put back in its box.",
+    "It looked down on everybody, and then up at %.",
+    "There were feathers. There was no hat.",
+  ],
   leaflet: [
     "The Leaflet had nothing on the back.",
     "% turned over a new leaf, firmly.",

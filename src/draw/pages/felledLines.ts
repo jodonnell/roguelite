@@ -23,6 +23,7 @@ const BY_FOE: Partial<Record<FoeName, string>> = {
   eiderdowager: "The Eiderdowager put # to bed, far too early.",
   fortywink: "# woke a Fortywink. Let sleeping potatoes lie.",
   gavelkind: "A Gavelkind found # guilty. There was no appeal.",
+  hatboa: "# jumped, and a Hatboa jumped higher.",
   huffkin: "Huffkin huffed, and # was puffed right out of the castle.",
   leaflet: "# fell to a paper cut. The Leaflet is very sorry.",
   lonesole: "A Lonesole tried # on for size, from above.",

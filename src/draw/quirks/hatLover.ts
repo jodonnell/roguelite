@@ -296,6 +296,30 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
     brim(cream, 24),
   ],
+  /** The lid of its box, with the bow. Nobody has seen the hat. */
+  hatboa: ([down, a, , ribbon]) => [
+    {
+      points: [-25, 0, -22, -17, -10, -21, 10, -21, 22, -17, 25, 0],
+      colors: [a],
+      outer: 4,
+      light: 1.1,
+    },
+    {
+      points: [-4, 0, -4, -21, 4, -21, 4, 0],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3,
+      light: 1.2,
+    },
+    {
+      points: [0, -23, -15, -33, -14, -20, 0, -23, 14, -20, 15, -33],
+      colors: [ribbon],
+      isSharp: true,
+      outer: 3.5,
+      light: 1.25,
+    },
+    brim(down, 27),
+  ],
   /** Half a window. It lets the rain in. */
   skylurk: ([cream, copper, moon]) => [
     {

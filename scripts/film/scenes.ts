@@ -523,6 +523,30 @@ export const scenes: Readonly<Record<string, () => Scene>> = {
       },
       steps: 620,
     }),
+  /** A hop, and then a proper jump. */
+  "roof-box": () =>
+    inRoom({
+      room: "ironingDay",
+      part: 2,
+      column: 9,
+      floor: 16,
+      hero: "foxglove",
+      stage(run) {
+        alone(run)
+        const boa = put(run, "hatboa", { away: 4, health: 26 })
+        Object.assign(boa, { stunSteps: 0 })
+      },
+      press: (at, { hero, rooms, at: here }) => {
+        const [boa] = rooms[here].foes
+        if (at > 200 && at < 240) return { jump: true }
+        if (at < 60 || at > 200) return { jump: at === 60 }
+        if (at < 66) return { jump: true }
+        const isNear = boa && boa.x - hero.x < 190
+        if (boa?.mood !== "rest" && boa?.solo !== "lies") return {}
+        return { right: !isNear, attack: isNear && at % 24 < 3 }
+      },
+      steps: 330,
+    }),
   "hall-counting": hall("countingRoom", 2, 10, strikeAt(20)),
   "hall-writing": hall("writingMachine", 3, 16, (at) => ({
     right: at < 150,
