@@ -3,7 +3,6 @@
 ![The worm pulls the angler to a crab](../shots/deep-angler/worm.jpg)
 ![The pike comes home on its string](../shots/deep-angler/string.jpg)
 ![The crew has hats, and bites](../shots/deep-angler/crew.jpg)
-
 Also `cards.jpg` and the clip `finds.mp4`, in `docs/shots/deep-angler/`.
 
 ## The three weakest things, now mended
@@ -17,8 +16,7 @@ Also `cards.jpg` and the clip `finds.mp4`, in `docs/shots/deep-angler/`.
 - **Worm with Ambitions:** the line reels in foes from far away. Heavy ones reel the angler in, who skis to them.
 - **Homesick String:** what is thrown comes back to the boat, and hits whoever is in its way.
 - **Bosun's Whistle:** whatever rides on the boat gets a hat, bites near foes, and stays until the fight is over.
-
-And a gesture: while the angler stands idle, it rocks whoever rides on its boat.
+- **And a gesture:** while the angler stands idle, it rocks whoever rides on its boat.
 
 ## How to see it
 
@@ -36,7 +34,4 @@ The last two small changes (the rocking, and riders that turn to whom they bite)
 - Nobody has listened to the new sounds. The browser here drew one picture a second: I judged the play from films, not by feel.
 - `npm run balance finds` also gives these finds to other heroes, for whom they do nothing.
 - The bites of the crew hit softly, and their numbers are small. The whistle is the plainest of the three emblems.
-
-## For AGENTS.md
-
-Under "A knack": "A find with `hero` is only offered to that hero, and changes its knack: see `src/sim/finds/homesickString.ts`."
+- **For AGENTS.md,** under "A knack": "A find with `hero` is only offered to that hero, and changes its knack: see `src/sim/finds/homesickString.ts`."
