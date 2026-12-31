@@ -99,7 +99,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
-  const candles = createCandlesView(() => seen)
+  const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
@@ -138,6 +138,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
     },
+    candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     candles.back,

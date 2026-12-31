@@ -25,6 +25,12 @@ import { type LayerName, LAYERS, tilesOf } from "./glass/layers"
 import { createLights } from "./glass/lights"
 import { createBossLight } from "./glass/bossLight"
 import { castleLight, NIGHTFALL } from "./glass/nightfall"
+import {
+  isDim,
+  isInShare,
+  shareOf,
+  type WindowLight,
+} from "./glass/windowShare"
 import { scatter } from "./glass/noise"
 import type { RoomFrame } from "./glass/paint"
 import { createPainters, keyOf } from "./glass/painters"
@@ -63,6 +69,8 @@ type RoomView = Readonly<{
   castle: Container
   /** What is said about the light, on top of all. */
   note: Container
+  /** How much of the window shines, in a castle that is dark. */
+  windowLight: () => WindowLight | null
   /** Has the room painted that a run begins in, and then those around it. */
   prepare: (next: Run) => unknown
   /** Whether that room can be shown now, as far as it is seen at first. */
@@ -129,6 +137,8 @@ const GREETING_STEPS = 56
 const BURST_STEPS = 110
 const WON_STEPS = 198
 const WINDOW_REACH = 560
+/** How bright a part of the window is that somebody gave back who fell in the dark. */
+const SHARE_LIGHT = 0.85
 /** How the light swells when a boss has lost a third of its health. */
 const THIRD = { size: 0.3, steps: 64 }
 /** What is left of all that moves on the wall while there are foes. */
@@ -188,6 +198,8 @@ type Shown = Known & {
   toShow: TileJob[]
   /** How many of the fallen have been seen to fall. */
   fallen: number
+  /** The part of its window that those have lit, in a castle that is dark. */
+  share: number
   isClear: boolean
   /** The hero has fallen here. */
   isLost: boolean
@@ -512,6 +524,7 @@ export const createRoomView = (): RoomView => {
       isPainted: false,
       toShow: [],
       fallen: fallen.length,
+      share: 0,
       isClear,
       isLost: false,
       entrance: "none",
@@ -595,12 +608,30 @@ export const createRoomView = (): RoomView => {
     burst.start(0.5, 1, GREETING_STEPS)
   }
 
+  /** Whoever falls in the dark gives a part of the window back. */
+  const lightShare = (
+    run: Run,
+    now: Shown,
+    alight: Alight,
+    { x, y }: Place,
+  ) => {
+    if (!isDim(run)) return
+    const isLord = run.at === run.castle.boss || run.at === run.castle.lodger
+    const share = Math.max(isLord ? bossLight.part() : 0, shareOf(run))
+    if (share <= now.share) return
+    now.share = share
+    alight.spread(x, y, WINDOW_REACH, SHARE_LIGHT, (aside, down) =>
+      isInShare(aside, down, share),
+    )
+  }
+
   const spread = (run: Run, now: Shown, alight: Alight, window: Place) => {
     const { fallen, color, lostFoes } = run.rooms[run.at]
     for (const { x, y } of fallen.slice(now.fallen)) {
       alight.spread(x, y, SPREAD_REACH)
     }
     now.fallen = fallen.length
+    lightShare(run, now, alight, window)
     // The first is swept out, for which there has to be some light.
     if (run.ending === "fallen" && !now.isLost && !isSwept(run)) {
       now.isLost = true
@@ -667,6 +698,11 @@ export const createRoomView = (): RoomView => {
     castle: new Container({ children: [castle.view, edge] }),
     note,
     prepare,
+    windowLight() {
+      if (!shown?.frame) return null
+      const { x, y } = shown.frame.window
+      return { x, y, reach: WINDOW_REACH, share: shown.share }
+    },
     isReady(run) {
       // It may be another run than the one that was foreseen.
       const isForeseen = foreseen?.run === run && foreseen.at === run.at
