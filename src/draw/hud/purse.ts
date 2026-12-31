@@ -1,4 +1,5 @@
 import { Container, Graphics } from "pixi.js"
+import { wayHomeIn } from "@/src/sim/homeward"
 import type { Legacy } from "@/src/sim/legacy"
 import type { Run } from "@/src/sim/state"
 import { createGoldRecord } from "@/src/draw/moments/goldRecord"
@@ -71,6 +72,8 @@ export const createPurseSign = () => {
         run.gone < TOLD_TO &&
         run.gold > 0 &&
         !run.ending &&
+        // A way home says it itself, and more.
+        !wayHomeIn(run) &&
         (told ?? 0) < TELLS_SECONDS
       const isTold = isDue && turns.ask("purse", "find", TELLS)
       if (isTold) told = (told ?? 0) + seconds
