@@ -16,6 +16,7 @@ import {
   SCREEN_ROWS,
   SCREEN_WIDTH,
 } from "./grid"
+import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
 import type { Run } from "./state"
 
@@ -70,6 +71,7 @@ export const createFoe = (
     safeSteps: fallsIn > 0 ? 1 : 0,
     isWarded: false,
     purse: 0,
+    isPicked: false,
     hitWall: false,
     turns: 0,
     solo: "",
@@ -82,9 +84,10 @@ export const createFoe = (
  * they have taken from it they keep.
  */
 export const sendHome = (foesHere: readonly Foe[]): Foe[] =>
-  foesHere.map(({ kind, id, homeX, homeY, purse }) => ({
+  foesHere.map(({ kind, id, homeX, homeY, purse, isPicked }) => ({
     ...createFoe(kind, id, homeX, homeY),
     purse,
+    isPicked,
   }))
 
 /**
@@ -136,6 +139,7 @@ const isOutOfSight = ({ x, y }: Foe, { hero, rooms, at }: Run) => {
 
 export const stepFoes = (run: Run) => {
   const { foes: here, grid, doors } = run.rooms[run.at]
+  const isTurn = isTurnOfFoes(run)
   for (const foe of here) {
     const kind = kindOf(foe.kind)
     const isHeld = kind.flies || foe.isGrounded
@@ -143,21 +147,27 @@ export const stepFoes = (run: Run) => {
       holdStill(foe)
       continue
     }
+    // A blow throws it as far as ever.
+    const pace = foe.stunSteps > 0 ? 1 : run.help.pace
+    const hadWall = !isTurn && foe.hitWall
     if (run.hero.isGrounded) foe.bounces = 0
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.stunSteps > 0) {
       foe.stunSteps -= 1
       foe.vx *= STUN_BRAKING
       if (kind.flies) foe.vy *= STUN_BRAKING
-    } else {
+    } else if (isTurn) {
       foe.moodSteps += 1
       const { mood } = foe
       kind.act(foe, run)
       const isBeginning = mood === "idle" && foe.mood === "windup"
       if (isBeginning && isOutOfSight(foe, run)) setMood(foe, "idle")
     }
-    if (!kind.flies) foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY)
-    foe.hitWall = moveBody(foe, grid, kind.flies).hitWall
+    if (!kind.flies) {
+      foe.vy = Math.min(MAX_FALL_SPEED, foe.vy + FOE_GRAVITY * pace)
+    }
+    const move = () => moveBody(foe, grid, kind.flies)
+    foe.hitWall = moveSlowed(foe, pace, move).hitWall || hadWall
     keepInside(foe, grid, doors)
   }
 }

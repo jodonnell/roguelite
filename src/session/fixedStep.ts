@@ -4,6 +4,17 @@
  */
 const MAX_STEPS_AT_ONCE = 5
 
+/** Screens that show so many frames in a step, or a step in so many frames. */
+const IN_TIME = [1, 2, 1 / 2, 1 / 3, 1 / 4]
+/** A frame may be off by this part of a step, and still counts as in time. */
+const OFF = 0.03
+/** Only after so many frames in time is the screen trusted. */
+const TRUSTED_AFTER = 8
+/** By this part of a step, what is shown comes nearer to the newest step. */
+const EASE = 0.015
+/** So near to the end of a frame, a step is run in it and not in the next. */
+const NEARLY = 0.98
+
 /** Turns real time, in milliseconds, into steps of a fixed length. */
 export type FixedStepClock = Readonly<{
   /** Counts from `now`, with some of a step already gone by: from 0 to 1. */
@@ -24,16 +35,38 @@ export const createFixedStepClock = (
   /** Time gone by that no step has been run for. */
   let backlog = 0
   let isStepping = false
+  let inTime = 0
+
+  /**
+   * Most screens show a frame for each step. What is drawn lies between the last two
+   * steps, so it depends on chance how far behind the newest it is: by up to a whole
+   * frame. In time with the screen, each frame shows the newest step itself.
+   */
+  const keepTime = (passed: number) => {
+    const frames = IN_TIME.find(
+      (part) => Math.abs(passed / stepMs - part) < OFF,
+    )
+    inTime = frames && speed() === 1 ? inTime + 1 : 0
+    if (!frames || inTime < TRUSTED_AFTER) return passed
+    const frameMs = Math.min(1, frames) * stepMs
+    const missing = frameMs * NEARLY - (backlog % frameMs)
+    const eased = Math.max(-EASE * stepMs, Math.min(EASE * stepMs, missing))
+    return frames * stepMs + eased
+  }
 
   return {
     reset(now, alpha = 0) {
       last = now
+      inTime = 0
       backlog = alpha * stepMs
     },
     advance(now) {
       if (isStepping) return
-      backlog += Math.max(0, now - last) * speed()
+      const passed = Math.max(0, now - last)
       last = now
+      // The same frame may ask twice.
+      if (passed === 0) return
+      backlog += keepTime(passed) * speed()
       const due = Math.floor(backlog / stepMs)
       backlog %= stepMs
       const steps = Math.min(due, MAX_STEPS_AT_ONCE * speed())

@@ -48,14 +48,23 @@ describe("the volume", () => {
     expect(createVolume(storage).levels).toEqual(volume.levels)
   })
 
-  it("is changed by the arrows only while the game is paused", () => {
+  it("is set for the sounds apart from the music", () => {
     const volume = createVolume(storage)
     const { all, music } = volume.levels
+    volume.set("sounds", 2)
+    expect(createVolume(storage).levels).toEqual({ all, music, sounds: 2 })
+    // The bookmark has no row for them.
+    expect(volume.chosen).toBe("all")
+  })
+
+  it("is changed by the arrows only while the game is paused", () => {
+    const volume = createVolume(storage)
+    const { all, music, sounds } = volume.levels
     press(volume, "right")
-    expect(volume.levels).toEqual({ all, music })
+    expect(volume.levels).toEqual({ all, music, sounds })
     press(volume, "down", { isPaused: true })
     press(volume, "left", { isPaused: true })
-    expect(volume.levels).toEqual({ all, music: music - 1 })
+    expect(volume.levels).toEqual({ all, music: music - 1, sounds })
   })
 
   it("is muted and heard again as it was, or when it is turned", () => {

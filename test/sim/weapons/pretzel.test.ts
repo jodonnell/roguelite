@@ -54,6 +54,24 @@ describe("the homesick pretzel", () => {
     expect(lostBy(run)).toBeCloseTo(hits[0] + hits[1])
   })
 
+  it("spares what a foe falls apart into, until it comes home", () => {
+    const run = wield("pretzel", HALL.replace("c", "m"))
+    const whole = apart(run, run.stats.reach / 2)
+    whole.health = 1
+    throwIt(run)
+    const parts = () => run.rooms[run.at].foes.filter((foe) => foe !== whole)
+    playUntil(run, () => parts().length > 0)
+    const healthOf = () => parts().map(({ health }) => health)
+    const unhurt = healthOf()
+    for (;;) {
+      play(run, {}, 1)
+      if (run.hero.thrown?.isReturning) break
+      expect(healthOf()).toEqual(unhurt)
+    }
+    playUntil(run, isHome)
+    expect(healthOf()).not.toEqual(unhurt)
+  })
+
   it("leaves the hand empty until it is back", () => {
     const run = alone()
     throwIt(run)

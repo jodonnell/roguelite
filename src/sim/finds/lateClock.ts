@@ -10,10 +10,14 @@ export const lateClock: Find = {
   does: "Half of each wound comes only little by little. Fell a foe before that, and it is forgotten. It can't put off your last.",
   on: {
     heroHurt(run, { damage }) {
-      if (run.ending) return
+      // Nor does it carry a wound over into a new life.
+      if (run.ending || run.events.some(({ type }) => type === "hatch")) return
       const later = Math.floor(damage / 2)
       run.hero.health += later
       setTally(run, "lateClock", tallyOf(run, "lateClock") + later)
+    },
+    hatch(run) {
+      setTally(run, "lateClock", 0)
     },
     foeFell(run) {
       if (tallyOf(run, "lateClock") === 0) return
