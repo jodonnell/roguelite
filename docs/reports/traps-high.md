@@ -17,9 +17,8 @@ Both kites hold a little more than a chest, once. Bellguard and miller can't jum
 crossed both ways without using its trap, unhurt, by all nine.
 
 ## How to see it
-
 `npm run film trap-snore trap-upright`, or `npm run sheets rooms snoringRoof doubleBed`. I looked for no seed that has them near the start.
-In the game they come in parts three and four.
+They come in parts three and four.
 
 ## What was mended after looking
 
@@ -31,11 +30,10 @@ His snore was louder than all other warnings.
 1. **No person has played these,** and no bot fought in them on purpose. That one thinks of striking the nose is what I believe, not what I saw.
 2. The tip of the nightcap, with its tassel, is hidden at the edge of the room.
 3. Whoever only walks through the attic along the wall never meets a piano.
-4. The lower attic is plain, and in a fight the wall is dark.
+4. The lower attic is plain, and dark in a fight.
 5. I measured how loud the two warnings are, but can't hear them.
 6. The magpie and heroes with a jump in the air may get a kite without the trap. That seems fair to me.
 
 ## What should be changed in AGENTS.md
 
 - **A trap** still has no entry: see `traps-2.md`. Add: "`prize` in its plan hangs a kite, for whoever is carried there. `loose` is what it throws."
-- `scripts/film/scenes.ts`: "add a scene for whatever moves", as it is the quickest way to look at it.
