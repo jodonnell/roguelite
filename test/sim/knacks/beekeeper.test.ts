@@ -3,6 +3,7 @@ import { enterRoom } from "@/src/sim/doors"
 import type { Bee, BeekeeperKnack } from "@/src/sim/heroes/knacks/bees/bee"
 import { CELL } from "@/src/sim/grid"
 import type { Input } from "@/src/sim/input"
+import { heroes } from "@/src/sim/heroes"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -32,7 +33,13 @@ ${floor}
 `,
     {
       heir: { name: "Wren", hero: "beekeeper", quirk: "storyteller" },
-      stats: { bees: BEES, beeDamage: 1, damage: 1, ...stats },
+      stats: {
+        ...heroes.beekeeper.stats,
+        bees: BEES,
+        beeDamage: 1,
+        damage: 1,
+        ...stats,
+      },
     },
   )
   run.hero.safeSteps = 10_000
@@ -43,9 +50,11 @@ ${floor}
   }
   return run
 }
+const knackOf = (run: Run) => run.hero.knack as BeekeeperKnack
+/** Points at somebody, and waits until she can do so again. */
 const swing = (run: Run) => [
   ...play(run, { attack: true }, 1),
-  ...playUntil(run, isFree),
+  ...playUntil(run, () => knackOf(run).rest === 0),
 ]
 /** What happened. What the bees did goes by its own name. */
 const typesOf = (events: ReturnType<typeof play>) =>
@@ -89,7 +98,7 @@ describe("bees", () => {
     const above = createFoe("moonbob", 70, run.hero.x + 30, run.hero.y - 240)
     foesOf(run).push(above)
     play(run, { up: true, attack: true }, 1)
-    playUntil(run, isFree)
+    playUntil(run, () => knackOf(run).rest === 0)
     expect(outOf(run)[0].foe).toBe(above.id)
     play(run, { right: true, attack: true }, 1)
     expect(beesOf(run)[1].foe).toBe(foesOf(run)[0].id)
@@ -110,6 +119,36 @@ describe("bees", () => {
       left.id,
       left.id,
     ])
+  })
+
+  it("leave while their keeper runs on, who strikes nobody herself", () => {
+    const run = facing("#......@.........#")
+    const foe = createFoe("candleback", 70, run.hero.x + 120, run.hero.y)
+    foe.health = 1000
+    foesOf(run).push(foe)
+    play(run, { right: true }, 10)
+    const { vx } = run.hero
+    play(run, { right: true, attack: true }, 1)
+    expect(outOf(run)).toHaveLength(1)
+    play(run, { right: true }, 1)
+    expect(foe.health).toBe(1000)
+    expect(run.hero.move).toBe("free")
+    expect(run.hero.vx).toBeGreaterThanOrEqual(vx)
+  })
+
+  it("leave one after the other for as long as she holds the key", () => {
+    const run = facing("#..@.......c.....#")
+    foesOf(run)[0].health = 1e6
+    playUntil(run, () => outOf(run).length === BEES, { attack: true }, 120)
+  })
+
+  it("go after the same foe as the others, while she runs from it", () => {
+    const run = facing("#......@....c....#")
+    swing(run)
+    play(run, { left: true }, 5)
+    play(run, { left: true, attack: true }, 1)
+    expect(outOf(run)).toHaveLength(2)
+    expect(outOf(run)[1].foe).toBe(foesOf(run)[0].id)
   })
 
   it("stop a foe as they come down on it", () => {
@@ -454,11 +493,24 @@ describe("bees", () => {
       expect(run.hero.x).toBe(x)
     })
 
-    it("let it strike out of the air", () => {
+    it("leave her in the air for a foe, until none is left to carry her", () => {
+      const run = facing("#..@.......c.....#")
+      foesOf(run)[0].health = 1e6
+      const fly = { dash: true, up: true, right: true }
+      play(run, fly, 8)
+      play(run, { ...fly, attack: true }, 1)
+      expect(outOf(run).filter(({ task }) => task === "out")).toHaveLength(1)
+      expect(run.hero.move).toBe("knack")
+      playUntil(run, isFree, { ...fly, attack: true }, 60)
+      expect(outOf(run).every(({ task }) => task !== "carry")).toBe(true)
+    })
+
+    it("have her off the ground at once", () => {
       const run = facing("#..@.............#")
-      play(run, { dash: true, up: true }, 20)
-      play(run, { dash: true, up: true, attack: true }, 2)
-      expect(run.hero.move).toBe("swing")
+      const { y } = run.hero
+      play(run, { dash: true }, 3)
+      expect(run.hero.y).toBeLessThan(y)
+      expect(run.hero.move).toBe("knack")
     })
 
     it("put out what flies at it as they carry it", () => {

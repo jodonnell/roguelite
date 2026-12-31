@@ -1,5 +1,6 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { angler } from "./angler"
+import { beekeeper } from "./beekeeper"
 import { bellguard } from "./bellguard"
 import { doorward } from "./doorward"
 import { foxglove } from "./foxglove"
@@ -19,6 +20,7 @@ let styles: Styles | null = null
 export const allStyles = (): Styles =>
   (styles ??= {
     angler,
+    beekeeper,
     bellguard,
     doorward,
     foxglove,

@@ -34,6 +34,8 @@ export type BeekeeperKnack = {
   /** Whom they carry, if they do. */
   lift: Lift | null
   flung: Flung | null
+  /** Steps until she can point again. */
+  rest: number
   /** The last of the strokes for which one of them was sent. */
   stroke: number
 }

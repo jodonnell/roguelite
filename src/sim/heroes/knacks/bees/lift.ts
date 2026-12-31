@@ -56,11 +56,9 @@ const CRASH_ASIDE = 110
 /** For how long it lies there and sees stars. */
 const CRASH_DAZE = 34
 
-/** Nobody pulls at her collar: she doesn't get far. */
-const STUMBLE_STEPS = 6
-const TAKE_OFF_STEPS = 9
-/** Straight up, if that is where she wants. */
-const TAKE_OFF_STEPS_UP = 2
+/** They have her off the ground at once, and a tap of the key is a hop. */
+const TAKE_OFF = { vx: 15, vy: -9 }
+const LEAST_FLIGHT = 9
 const FLY_STEPS = 14
 const FLY_STEPS_PER_BEE = 8
 const FLY_SPEED = 11
@@ -121,19 +119,12 @@ export const tryLift = (state: BeekeeperKnack, run: Run) => {
   tell(run, "lift", middleOf(foe))
 }
 
-/** A dash goes on in the air for as long as its key is held, if any are home. */
+/** The dash key: they lift her for as long as it is held, if any are at home. */
 export const tryFly = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
   if (hero.move !== "dash" || state.lift) return
   const home = state.bees.filter(({ task }) => task === "home")
-  if (home.length === 0) {
-    if (hero.moveSteps < STUMBLE_STEPS) return
-    startMove(hero, "free")
-    hero.vx = hero.facing * run.stats.speed
-    return
-  }
-  const takeOff = hero.held.up ? TAKE_OFF_STEPS_UP : TAKE_OFF_STEPS
-  if (!hero.held.dash || hero.moveSteps < takeOff) return
+  if (home.length === 0) return
   for (const bee of home) {
     bee.foe = -1
     setTask(bee, "carry")
@@ -141,6 +132,8 @@ export const tryFly = (state: BeekeeperKnack, run: Run) => {
   const until = FLY_STEPS + FLY_STEPS_PER_BEE * home.length
   state.lift = { foe: null, steps: 0, until }
   startMove(hero, "knack")
+  hero.vx = hero.held.up ? hero.vx : hero.facing * TAKE_OFF.vx
+  hero.vy = TAKE_OFF.vy
   tell(run, "carry", middleOf(hero))
 }
 
@@ -221,8 +214,10 @@ export const flyKeeper = (state: BeekeeperKnack, run: Run) => {
   const { hero } = run
   const { lift } = state
   const { held } = hero
-  const wantsOut = hero.attackWait > 0 || hero.jumpWait > 0
-  if (!lift || !held.dash || lift.steps > lift.until || wantsOut) {
+  const isOver =
+    !lift || lift.steps > lift.until || carriers(state).length === 0
+  const isLetGo = !held.dash && (lift?.steps ?? 0) > LEAST_FLIGHT
+  if (isOver || isLetGo || hero.jumpWait > 0) {
     letGo(state)
     startMove(hero, "free")
     hero.vy *= 0.6
@@ -233,7 +228,9 @@ export const flyKeeper = (state: BeekeeperKnack, run: Run) => {
   if (aside !== 0) hero.facing = aside > 0 ? 1 : -1
   hero.isGrounded = false
   hero.isJumping = false
-  hero.vx += (aside * FLY_SPEED - hero.vx) * FLY_TURN
+  // The first pull at her collar takes her where she looked.
+  const isPulled = aside === 0 && lift.steps <= LEAST_FLIGHT
+  if (!isPulled) hero.vx += (aside * FLY_SPEED - hero.vx) * FLY_TURN
   // They rise a little by themselves.
   hero.vy += ((down === 0 ? -0.3 : down) * FLY_UP - hero.vy) * FLY_TURN
 }

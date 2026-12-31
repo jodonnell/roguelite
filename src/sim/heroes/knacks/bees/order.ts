@@ -1,13 +1,15 @@
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Run } from "@/src/sim/state"
-import { type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
+import { type BeekeeperKnack, foeWith, middleOf, setTask, tell } from "./bee"
 
 /*
- * Her dipper is a baton. Each stroke of it sends one more bee to whom it points at,
+ * Her dipper is a baton, and no weapon. Each stroke of it sends one more bee to whom it points at,
  * and all that are out along with it.
  */
 
 const STINGS = 8
+/** So long until she can point again. */
+export const POINT_STEPS = 14
 const POINTS_FAR = 900
 /** Whoever is a little to the side of where it points is meant as well. */
 const LEAST_AHEAD = 0.45
@@ -36,7 +38,11 @@ const pointedAt = ({ hero, rooms, at }: Run): Foe | undefined => {
 }
 
 export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
-  const next = state.bees.find(({ task }) => task === "home")
+  const isFlown = state.lift?.foe === null
+  const next =
+    state.bees.find(({ task }) => task === "home") ??
+    // In the air she has none but those that carry her.
+    state.bees.find(({ task }) => isFlown && task === "carry")
   for (const bee of state.bees) {
     const isElsewhere =
       (bee.task === "out" || bee.task === "sting") && bee.foe !== foe.id
@@ -48,10 +54,30 @@ export const send = (state: BeekeeperKnack, run: Run, foe: Foe) => {
   if (next) tell(run, "send", middleOf(next))
 }
 
+/** She points, whatever else she is at. No arm of hers gets in anybody's way. */
+export const tryPoint = (state: BeekeeperKnack, run: Run) => {
+  const { hero, stats } = run
+  state.rest = Math.max(0, state.rest - 1)
+  if (stats.ownAttack !== "beekeeper" || state.rest > 0) return
+  const isAble = hero.move === "free" || hero.move === "knack"
+  if (!isAble || (hero.attackWait === 0 && !hero.held.attack)) return
+  hero.attackWait = 0
+  hero.swings += 1
+  state.rest = POINT_STEPS
+  tell(run, "point", middleOf(hero))
+}
+
+/** Whom the others are on. */
+const sameFoe = ({ bees }: BeekeeperKnack, run: Run) =>
+  bees
+    .filter(({ task }) => task === "out" || task === "sting")
+    .map(({ foe }) => foeWith(run, foe))
+    .find((foe) => foe !== undefined)
+
 /** Looks whether a new stroke has begun, with whatever is in her hand. */
 export const readStroke = (state: BeekeeperKnack, run: Run) => {
   if (run.hero.swings === state.stroke) return
   state.stroke = run.hero.swings
-  const foe = pointedAt(run)
+  const foe = pointedAt(run) ?? sameFoe(state, run)
   if (foe) send(state, run, foe)
 }

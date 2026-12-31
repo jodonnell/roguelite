@@ -16,6 +16,10 @@ export const beekeeper: KnackSounds = {
     tone(synth, { from: 1500, to: 2350, length: 0.1, ...breath })
     tone(synth, { from: 2350, to: 1900, after: 0.1, length: 0.14, ...breath })
   },
+  // Only the dipper, through the air.
+  point(synth) {
+    noise(synth, { from: 900, to: 2400, length: 0.07, loud: 0.12, q: 1.6 })
+  },
   // "There!", and off it goes.
   send(synth) {
     const from = vary(300, 0.08)

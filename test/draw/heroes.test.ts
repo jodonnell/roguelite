@@ -46,6 +46,8 @@ const FLOOR = `
 const LEAD = 8
 const HIP = 30
 const names = Object.keys(heroes) as HeroName[]
+/** The war horse kicks at a stand, and the beekeeper only points. */
+const isOdd = (hero: HeroName) => hero === "warhorse" || hero === "beekeeper"
 
 /** How far a weapon points ahead: 1 is straight ahead, and -1 behind. */
 const aheadOf = ({ lean, bodyTurn, ...pose }: HeroPose, isFar: boolean) =>
@@ -59,8 +61,8 @@ const follow = (hero: HeroName, clock = LONG_AGO) => {
     heir: { name: "Wren", hero, quirk: "storyteller" },
     stats: {
       ...heroes[hero].stats,
-      // It only strikes with its lance out of a gallop, and kicks at a stand.
-      ...(hero === "warhorse" && { ownAttack: null }),
+      // These only swing once they found something to do it with.
+      ...(isOdd(hero) && { ownAttack: null }),
     },
   })
   play(run, {}, 30)
