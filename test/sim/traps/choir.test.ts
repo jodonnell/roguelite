@@ -1,6 +1,7 @@
 import { overlaps } from "@/src/sim/body"
 import type { Run } from "@/src/sim/state"
 import { trapKind } from "@/src/sim/stepTraps"
+import { comeIn } from "../rooms/getThrough"
 import { play, playUntil } from "../play"
 import { hallWith, isHurt, putFoe, putHero, trapIn } from "./stage"
 import { PLANS } from "./plans"
@@ -40,6 +41,20 @@ describe("the choir", () => {
     expect(loot.some(({ look }) => look === "coin")).toBe(true)
     playUntil(run, () => foe.health < health)
     expect(isHurt(run)).toBe(false)
+  })
+
+  it("brings color back with each right bell, and wholly with the last", () => {
+    const run = comeIn("lostSong", "bellguard", 0)
+    const room = run.rooms[run.at]
+    expect(room.color).toBe(0)
+    play(run, {}, 2)
+    let last = 0
+    for (const bell of orderIn(run)) {
+      ring(run, bell)
+      expect(room.color).toBeGreaterThan(last)
+      last = room.color
+    }
+    expect(room.color).toBe(1)
   })
 
   it("screams from a bell that is struck too early, and begins again", () => {

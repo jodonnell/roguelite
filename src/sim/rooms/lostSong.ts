@@ -6,7 +6,7 @@ export const lostSong: RoomTemplate = {
   name: "The Choir That Forgot Its Song",
   tale: "They know all the notes. It is the order that has gone.",
   traps: [
-    { kind: "choir", column: 22, row: 3, columns: 36, rows: 13, far: [35, 4] },
+    { kind: "choir", column: 22, row: 3, columns: 36, rows: 13, far: [39, 5] },
   ],
   picture: String.raw`
 ################################################################

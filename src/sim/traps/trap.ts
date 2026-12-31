@@ -93,6 +93,9 @@ type Blow = Readonly<{
 }>
 
 /** What a trap does, for whoever shows it. */
+/** So many bells has a choir, and so many parts its riddle. */
+export const BELLS = 4
+
 export type TrapAct = TrapMood | "blow" | "right" | "solved" | "woke" | "prize"
 
 export const boxOfPlan = ({ column, row, columns, rows }: TrapPlan): Box => ({

@@ -1,10 +1,10 @@
+import { colorRoom } from "@/src/sim/color"
 import type { Box } from "@/src/sim/body"
 import { scatterGold, spillCake } from "@/src/sim/loot"
 import { draw } from "@/src/sim/random"
 import type { Run } from "@/src/sim/state"
-import { around, tell, type Trap, type TrapKind, turnTo } from "./trap"
+import { around, BELLS, tell, type Trap, type TrapKind, turnTo } from "./trap"
 
-export const BELLS = 4
 const WINDUP_STEPS = 52
 const SCREAM_STEPS = 12
 const REST_STEPS = 40
@@ -112,6 +112,14 @@ export const choir: TrapKind = {
     if (order[count] === handle) {
       trap.count += 1
       tell(trap, run, "right", place)
+      // Each brings some of the light back, as a foe that falls does.
+      const room = run.rooms[run.at]
+      if (room.lostFoes === 0) {
+        room.fallen = order
+          .slice(0, trap.count)
+          .map((bell) => bellAt(trap, bell))
+        colorRoom(room)
+      }
       if (trap.count === BELLS) sing(trap, run)
       return true
     }
