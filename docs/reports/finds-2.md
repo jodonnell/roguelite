@@ -116,7 +116,7 @@ cloud VM). Twelve is few: one more win is already 8%, so only the ends of the ta
 - The wishbone can't show anything here, as the bot takes no cards. The racket, the shush, the metronome and the jam jar should do more
   for somebody who knows about them.
 - The kettle and the shadow are the strongest. If one of them is too good to pass by, begin with the shadow: `SHADOW_WAITS` says for how long foes fall for it.
-- The numbers are from the merge of `5e9f3cfc`, before the last two merges of `main`, which changed the magpie and a boss.
+- The numbers are from the merge of `5e9f3cfc`, before the last merges of `main`, which changed the magpie, the grandmother and a boss.
 
 ## What is weak
 
