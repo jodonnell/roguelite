@@ -5,6 +5,7 @@ import type { Character } from "./character"
 import { at, beam, cells, glow, level, range, slab, upright } from "./tools"
 
 const OAK = ["#6a5648", "#74604e", "#5e4e46", "#7e6852"]
+const HEMP = ["#8a744e", "#7c6846"]
 const SLATE = ["#4c5a6e", "#566478", "#435064"]
 const DUSK = { x: 16, y: 3 }
 const byDusk = glow(DUSK.x, DUSK.y, 14, 0.26, 0.54)
@@ -105,13 +106,16 @@ const scaffold = (cut: Cutter) => {
       lead: 4,
     })
   })
+  beam(cut, [10.5, 31, 10.5, 34], 10, { colors: OAK, light: 0.42 })
+  for (const row of [19, 25]) {
+    beam(cut, [8.7, row + 0.5, 7.6, row + 1.7], 7, { colors: OAK, light: 0.44 })
+  }
   for (const [row, left, right] of [
     [16, 1, 7],
-    [19, 4, 9],
-    [22, 1, 6],
-    [25, 4, 9],
-    [28, 1, 6],
-    [31, 4, 9],
+    [19, 7, 9],
+    [25, 7, 9],
+    [28, 1, 4],
+    [31, 3, 11],
   ])
     slab(cut, [left, row + 0.2, right, row + 0.52], {
       colors: OAK,
@@ -164,6 +168,15 @@ export const bellRopes: Character = {
     oldBell(cut, 11.4, 34.2, 1.05, -0.2)
     oldBell(cut, 28.6, 34.4, 0.9, -0.5)
     scaffold(cut)
+    // A plank for whoever greases the clappers, on ropes from the great beam
+    for (const x of [12.4, 19.6]) {
+      beam(cut, [x, 5, x, 22.3], 4, { colors: HEMP, light: 0.42, lead: 3 })
+    }
+    slab(cut, [12, 22.2, 20, 22.56], {
+      colors: OAK,
+      light: 0.52,
+      cut: upright(82),
+    })
     // The great beam that all of it hangs from, and the irons of the block
     slab(cut, [7.6, 4.2, 24.4, 5], {
       colors: OAK,

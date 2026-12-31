@@ -149,7 +149,7 @@ export const QUIRK_SOUNDS: {
       loud: 0.12,
     })
   },
-  knock(synth) {
+  politeKnock(synth) {
     for (const after of [0.02, 0.25]) {
       const wood = {
         type: "square",
