@@ -88,6 +88,10 @@ Pictures: `docs/shots/pages/room-names.jpg` and `docs/shots/pages/family.jpg`.
 
 ## For whoever merges
 
+- `claude/quirks` and this one both change `src/draw/pages/summary.ts`. Keep this side, but with its `oddnessOf(heir).name`
+  in place of the quirk's name, and its import.
+- What hurts the hero is told to `hurtHero` as a knack needs it, and `fellerBy` in `src/sim/feller.ts` makes of that who
+  felled it. Furniture says `{ piece: piece.kind }`.
 - `claude/bellguard` and this one both change the start of `draw` in `view.ts`. Keep its `paintAhead(…, "run" or "page")`, and
   the `seconds` and `isEnding` lines from here.
 - `claude/backgrounds` has taken over the commit from here that made `air.ts`, and has built on it. Where the glass conflicts,
