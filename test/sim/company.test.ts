@@ -19,7 +19,10 @@ type Place = Readonly<{ run: Run; at: number }>
 const placesWith = (fits: (away: number, run: Run) => boolean): Place[] =>
   runs.flatMap((run) =>
     run.castle.rooms.flatMap(({ away, template }, at) =>
-      at !== run.castle.boss && drawnIn(template) > 0 && fits(away, run)
+      at !== run.castle.boss &&
+      rooms[template].kind !== "trap" &&
+      drawnIn(template) > 0 &&
+      fits(away, run)
         ? [{ run, at }]
         : [],
     ),
@@ -37,6 +40,20 @@ describe("the rooms further from the start", () => {
   it("have more foes in them, while the first are as they are drawn", () => {
     expect(near.map(more).every((count) => count === 0)).toBe(true)
     expect(mean(far.map(more))).toBeGreaterThan(1)
+  })
+
+  it("leave trap rooms as they are drawn, but richer", () => {
+    for (const run of runs) {
+      run.castle.rooms.forEach(({ template, away }, at) => {
+        if (rooms[template].kind !== "trap") return
+        // A champion has less company, and sends some of it away.
+        const isLed = run.rooms[at].foes.some(({ reign }) => reign)
+        if (isLed) expect(more({ run, at })).toBeLessThanOrEqual(0)
+        else expect(more({ run, at })).toBe(0)
+        const { riches } = run.rooms[at]
+        if (away > 1) expect(riches).toBeGreaterThan(run.rooms[0].riches)
+      })
+    }
   })
 
   it("leave the boss alone, and rooms without foes empty", () => {

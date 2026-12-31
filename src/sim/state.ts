@@ -11,6 +11,7 @@ import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
+import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
 import type { Siege } from "./siege"
 import type { Shot } from "./shots"
@@ -18,6 +19,7 @@ import type { SpellName } from "./spells"
 import type { Conjured, HeldSpell } from "./spells/spell"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
+import type { Trap } from "./traps/trap"
 import type { Levels } from "./upgrades"
 import type { WeaponName } from "./weapons"
 
@@ -49,6 +51,7 @@ export type Room = {
   /** What there is to play with. */
   pieces: Piece[]
   loot: Loot[]
+  traps: Trap[]
   lecterns: Lectern[]
   /** It has gates, and more foes come: see `siege.ts`. */
   siege: Siege | null
@@ -83,6 +86,8 @@ export type Run = {
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
+  /** What the quirks of its heir are up to. */
+  odd: Odd
   /** The spell that it has found, if it has. */
   spell: HeldSpell | null
   /** Those that this castle has not offered yet. */

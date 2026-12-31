@@ -13,6 +13,7 @@ import {
 import { callBack } from "./siege"
 import type { Run } from "./state"
 import { kindOf, sendHome } from "./stepFoes"
+import { resetTraps } from "./stepTraps"
 
 /** How far inside a side door the hero comes in, clear of the wall. */
 const STEP_IN = 6
@@ -69,6 +70,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
     run.rooms[room].grid = gridWith(planAt(run, room), [])
   }
   run.shots = []
+  resetTraps(run.rooms[room])
   run.conjured = []
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null

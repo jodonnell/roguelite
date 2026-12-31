@@ -88,6 +88,48 @@ describe("a castle", () => {
     expect(new Set(waiting)).toEqual(new Set(all.map(([name]) => name)))
   })
 
+  it("has two or three trap rooms, each another", () => {
+    const counts = new Set<number>()
+    const seen = new Map<string, number>()
+    for (const castle of castles) {
+      const traps = castle.rooms.flatMap(({ template }) =>
+        rooms[template].kind === "trap" ? [template] : [],
+      )
+      expect(new Set(traps).size).toBe(traps.length)
+      counts.add(traps.length)
+      for (const name of traps) seen.set(name, (seen.get(name) ?? 0) + 1)
+    }
+    expect([...counts].sort()).toEqual([2, 3])
+    // None is rare: each is in a tenth of the castles at least.
+    const names = Object.entries(rooms).flatMap(([name, { kind }]) =>
+      kind === "trap" ? [name] : [],
+    )
+    for (const name of names) {
+      expect(seen.get(name) ?? 0, name).toBeGreaterThan(castles.length / 10)
+    }
+  })
+
+  it("never has a trap room in the only way to the boss", () => {
+    for (const castle of castles) {
+      const found = new Set([castle.start])
+      for (const room of found) {
+        if (kindOf(castle, room) === "trap") continue
+        for (const { to } of castle.rooms[room].exits) found.add(to)
+      }
+      expect(found).toContain(castle.boss)
+    }
+  })
+
+  it("leads on from some of its trap rooms", () => {
+    const ways = castles.flatMap((castle) =>
+      castle.rooms.flatMap(({ exits }, room) =>
+        kindOf(castle, room) === "trap" ? [exits.length] : [],
+      ),
+    )
+    const leadOn = ways.filter((exits) => exits > 1).length
+    expect(leadOn).toBeGreaterThan(ways.length / 3)
+  })
+
   it("has doors that lead back the way they came", () => {
     for (const castle of castles) {
       castle.rooms.forEach(({ exits }, room) => {

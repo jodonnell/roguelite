@@ -98,18 +98,21 @@ const placesNear = (
   return places
 }
 
-/** Lets others come along with the foes of a room that is this far away. */
+/**
+ * Lets others come along with the foes of a room that is this far away. If it is
+ * crowded, as rooms with traps are, it only gets richer.
+ */
 export const addCompany = (
   keeper: Keeper,
   room: Room,
   plan: Plan,
-  away: number,
+  { away, isCrowded }: Readonly<{ away: number; isCrowded: boolean }>,
 ) => {
   room.riches = RICHES + RICHER * Math.max(0, away - AS_DRAWN)
   const drawn = room.foes.filter(
     ({ kind }) => (kindOf(kind).goesWith ?? []).length > 0,
   )
-  if (drawn.length === 0) return
+  if (isCrowded || drawn.length === 0) return
   const doors = plan.doors.map(({ box }) => box)
   const { least, most } = COMPANY
   const count =

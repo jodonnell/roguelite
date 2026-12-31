@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { FoeName } from "@/src/sim/foes"
 import { CELL } from "@/src/sim/grid"
+import { rooms as templates } from "@/src/sim/rooms"
 import { createFoe } from "@/src/sim/stepFoes"
 import { landsApart, turnsIn } from "@/src/sim/turns"
 import { newRun, play, runIn } from "./play"
@@ -57,8 +58,13 @@ describe("the way to the boss", () => {
   it("begins with rooms that are kind, and ends with the boldest", () => {
     for (const { castle, rooms } of RUNS) {
       const last = castle.rooms[castle.boss].away - 1
-      castle.rooms.forEach(({ away }, i) => {
+      castle.rooms.forEach(({ away, template }, i) => {
         if (i === castle.boss) return
+        // Traps ask enough of the hero.
+        if (templates[template].kind === "trap") {
+          expect(rooms[i].boldness).toBe(0)
+          return
+        }
         if (away <= 1) expect(rooms[i].boldness).toBe(0)
         if (away >= last) expect(rooms[i].boldness).toBe(1)
         expect(rooms[i].boldness).toBeGreaterThanOrEqual(0)
