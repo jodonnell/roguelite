@@ -409,6 +409,29 @@ describe("bees", () => {
       expect(run.hero.move).toBe("free")
     })
 
+    it("lift her over a foe that is only a few steps away", () => {
+      const run = facing("#..@...c.........#")
+      run.hero.safeSteps = 0
+      const { health } = run.hero
+      const [foe] = foesOf(run)
+      play(run, { dash: true, up: true, right: true }, 14)
+      playUntil(run, ({ hero }) => hero.x > foe.x + 2 * CELL, {
+        dash: true,
+        right: true,
+      })
+      expect(run.hero.health).toBe(health)
+      expect(areDown(run)).toBe(0)
+    })
+
+    it("guard her in the air as well, and drop her for it", () => {
+      const run = facing("#..@.............#")
+      play(run, { dash: true, up: true }, 20)
+      expect(run.hero.move).toBe("knack")
+      expect(hit(run)).toContain("guard")
+      expect(areDown(run)).toBe(3)
+      expect(run.hero.move).toBe("free")
+    })
+
     it("grow tired of it, the sooner the fewer they are", () => {
       const flightOf = (bees: number) => {
         const run = facing("#..@.............#", { bees })

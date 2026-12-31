@@ -59,11 +59,13 @@ const CRASH_DAZE = 34
 /** Nobody pulls at her collar: she doesn't get far. */
 const STUMBLE_STEPS = 6
 const TAKE_OFF_STEPS = 9
+/** Straight up, if that is where she wants. */
+const TAKE_OFF_STEPS_UP = 2
 const FLY_STEPS = 14
 const FLY_STEPS_PER_BEE = 8
 const FLY_SPEED = 11
-const FLY_UP = 9
-const FLY_TURN = 0.2
+const FLY_UP = 13
+const FLY_TURN = 0.3
 
 const isOn = ({ task, foe }: Bee, id: number) =>
   foe === id && (task === "out" || task === "sting")
@@ -130,7 +132,8 @@ export const tryFly = (state: BeekeeperKnack, run: Run) => {
     hero.vx = hero.facing * run.stats.speed
     return
   }
-  if (!hero.held.dash || hero.moveSteps < TAKE_OFF_STEPS) return
+  const takeOff = hero.held.up ? TAKE_OFF_STEPS_UP : TAKE_OFF_STEPS
+  if (!hero.held.dash || hero.moveSteps < takeOff) return
   for (const bee of home) {
     bee.foe = -1
     setTask(bee, "carry")

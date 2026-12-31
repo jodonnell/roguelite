@@ -2,6 +2,8 @@ import { boxOf, overlaps } from "@/src/sim/body"
 import { CELL, isStoneAt } from "@/src/sim/grid"
 import type { Harm } from "@/src/sim/heroes/knacks/knack"
 import type { Run } from "@/src/sim/state"
+import { startMove } from "@/src/sim/hero"
+import { letGo } from "./lift"
 import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
 
 /*
@@ -19,10 +21,18 @@ const TUMBLE_STEPS = 16
 const GRAVITY = 1
 
 export const guard = (state: BeekeeperKnack, run: Run, harm: Harm): boolean => {
-  const home = state.bees.filter(({ task }) => task === "home")
+  const { hero } = run
+  // Those that carry her are at home too, and let go of her for it.
+  const isFlown = state.lift?.foe === null
+  const home = state.bees.filter(
+    ({ task }) => task === "home" || (isFlown && task === "carry"),
+  )
   // What she runs into herself, nobody can keep from her.
   if (harm.by === "spikes" || home.length < BEES_TO_GUARD) return false
-  const { hero } = run
+  if (isFlown) {
+    letGo(state)
+    startMove(hero, "free")
+  }
   const away = hero.x < harm.fromX ? -1 : 1
   home.slice(0, BEES_TO_GUARD).forEach((bee, i) => {
     setTask(bee, "down")
