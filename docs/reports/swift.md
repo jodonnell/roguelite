@@ -5,14 +5,74 @@ something; the time between two frames doesn't. **Nobody has measured any of thi
 
 ## How to measure
 
-`npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames` or `hour` does one part of it,
-`--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
+`npm run speed` builds the game, and a bot plays it in a browser. `npm run speed load`, `frames`, `heirs` or `hour` does one part of it,
+`--candles` lights all ten, `--slow=4` slows the processor of the page down, and `--seen` shows the window. Two runs differ by a tenth, slowest frames by
 half: measure twice. With `--slow`, threads that paint and the drawing itself stay as fast as they were.
 
 `e2e/speed.spec.ts` keeps limits that don't depend on a computer: 2 MB loaded, 60 draws and 1 MB sent in a still frame, and
 450 MB on the graphics card as a run begins.
 
-## Before and after
+## Round 6: all glass is painted
+
+Measured on main at b91dbe7, before and after. There was no graphics card, so frames are far fewer than on a real
+computer, and all that waits for frames takes longer. The bot plays, and two runs differ by a fifth.
+
+| What                                           | Before                  | After                                              |
+| ---------------------------------------------- | ----------------------- | -------------------------------------------------- |
+| Title in glass after                           | 2.0 to 2.3 s            | 2.0 to 2.1 s                                       |
+| Heirs' page in glass, after the title          | 1.9 s                   | 1.3 s                                              |
+| First room, for who hurries through all pages  | 6.5 to 7 s              | 6.1 to 7 s                                         |
+| Parts in plain colors in the first room        | up to 15, for 2 to 11 s | up to 10, for a few frames of its first 2 s        |
+| The same in the second room, which has a fight | up to 60, for 7 to 23 s | 1, for a frame or two                              |
+| From an heir's last page to its run            | 0.2 to 0.3 s            | 0.2 to 0.6 s                                       |
+| Fights of a minute, middle and 1 in 100        | 10.1 and 32.9 ms        | 9.2 and 30.1 ms                                    |
+| The same with all ten candles                  | 7.1 and 26.7 ms         | 8.0 and 24.9 ms                                    |
+| With candles, first 12 seconds of play, draws  | 190                     | 82                                                 |
+| Graphics card, ten heirs in a row, most        | 782 MB, and growing     | 472 MB, and flat                                   |
+| Graphics card, after 20 minutes on seed 7      | 738 MB, 840 at most     | 402 MB, 566 at most (before the pages were mended) |
+
+The first room in glass is the only wait that a player may still notice. It is 2.8 seconds of painting on two threads, and no part of it stands out.
+
+Fights, the title and the hurried first room are as fast as they were: those differences are noise. What a player sees is the glass: `docs/shots/swift/` has the second room half a second
+after it was entered, before and after. Look at the two fish and at the large hanging.
+
+**Mended**
+
+- **What is painted first.** 1,500 pictures are wanted as the game starts, and those of pages that nobody saw went before the foes behind the next door.
+  Now goes first what is really on the screen, then foes, furniture and traps behind the next doors, then the rest (`preloader.ts`, `shown.ts`).
+- **What waited for what.** A run sent one picture in a frame, however small, so that the thread that paints stood idle. Now it is up to 0.5 MB.
+  In return, what isn't seen yet has 1 ms of a frame of a run, not 3.
+- **Pictures on the graphics card, as the tester found.** It would have ended, but only once every picture there is had been painted: nothing was ever let
+  go of. Now the 70 MB that are near stay (`near.ts`), and Pixi forgets others a minute after they were last drawn. The pixels stay in memory.
+- **Pages** go to the graphics card only if they can come next (`NEXT` in `screens.ts`). All 13 did, at 17 MB each.
+- **The opening** is painted last for a family that won't see it.
+
+**Looked at, and left alone**
+
+- **Fights with all ten candles:** no part of a frame stands out. The longest frames are the bot thinking, and collecting garbage (24 to 45 ms, about once in 20 s).
+- **Pages turn with one long frame** of about 0.1 s, as the next castle is laid out. It is once for each page.
+- **Holding back pages while a run waits** gave 0.3 s, and only to who hurries.
+- **Glows drawn without the graphics card** (`willReadFrequently`): the same pixels, and no faster here. On a real card it may differ.
+
+**What is weak**
+
+- **Memory of the computer:** painted pixels are kept, 0.6 to 0.7 GB after ten heirs, about as much as before. It is flat by then. To paint again what is far
+  away would halve it, and show plain glass now and then.
+- **`NEXT` in `screens.ts` has to know of a new page.** If it doesn't, the page still works, and takes one longer frame as it is first drawn.
+- Nobody has measured this on a real laptop.
+
+**The light of windows** (claude/art) came to main while this was measured. The fights "after" have it, and are no slower. It wasn't measured by itself.
+
+**What a person should judge**
+
+- On a real laptop: whether the first room still shows plain colors, and for how long.
+- Whether a weak graphics card is content with 400 MB. `MOST_NEAR` in `part.ts` is the number to turn down.
+- Whether anything flashes plain after coming back to a room or a page that was left more than a minute ago. It shouldn't: its pixels are still there.
+
+**Changed outside of the job,** each by a few lines: `view.ts`, `screens.ts`, `foes.ts`, `furniture.ts`, `traps.ts`, `hero.ts` and `hud/bar.ts` in `src/draw/` say
+what is needed next, `main.ts` says whether there is a family, and three tools in `scripts/sheets/` follow. No rule of the game was touched.
+
+## Before and after, in the first round
 
 "Before" is `main` at the last merge, "after" is the same with this branch.
 
@@ -106,10 +166,11 @@ here, all screens of a room are kept at once. What could be better there:
 
 ## Rounds
 
-| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card | Mended                                                                                                                                  |
-| ----- | ------- | ----- | ------------------- | ----------------------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB           | all of the above                                                                                                                        |
-| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at    | nothing: no slower                                                                                                                      |
-| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at    | nothing: more to draw, and no part of it stands out                                                                                     |
-| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB           | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
-| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB           | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
+| Round | Main    | Title | First room, hurried | Fight, middle and 1 in 100    | Most on the card  | Mended                                                                                                                                  |
+| ----- | ------- | ----- | ------------------- | ----------------------------- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 068f7d5 | 1.7 s | 4.1 to 5.6 s        | 3.9 and 11.6 ms               | 448 MB            | all of the above                                                                                                                        |
+| 2     | aa0208e | 1.7 s | 4.2 s               | 4.3 and 11.5 ms               | not looked at     | nothing: no slower                                                                                                                      |
+| 3     | 4120999 | 1.8 s | 4.5 to 5.7 s        | 4.8 to 6.7 and 8.8 to 14.6 ms | not looked at     | nothing: more to draw, and no part of it stands out                                                                                     |
+| 4     | 39ac8cc | 1.6 s | 4.2 s               | 4.4 and 10.9 ms               | 470 MB            | figures on pages have 9 ms of a frame again, not 4: heirs were plain twice as long                                                      |
+| 5     | 67ce424 | 1.9 s | 5.9 to 6.2 s        | 7.6 and 15.7 ms               | 377 MB            | order of painting, see above. A fight draws 70 times, not 37, and is slower. What of all that is new costs that was not looked into yet |
+| 6     | b91dbe7 | 2.0 s | 6.1 to 7 s          | 9.2 and 30.1 ms               | 472 MB, ten heirs | what is seen is painted first, and the graphics card forgets what is far away: see above                                                |
