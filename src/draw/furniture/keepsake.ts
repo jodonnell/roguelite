@@ -1,6 +1,6 @@
 import { Container } from "pixi.js"
 import { COMES_STEPS } from "@/src/sim/furniture/keepsake"
-import { secretOf } from "@/src/sim/secrets/secret"
+import { isOddment, secretOf } from "@/src/sim/secrets/secret"
 import { SECRET_NAMES } from "@/src/sim/secrets/names"
 import { fan } from "../glass/cuts"
 import { createHalo } from "../glass/halo"
@@ -39,7 +39,8 @@ export const keepsake = secretLook({
   create(piece, run) {
     const halo = createHalo(rim, 60)
     halo.blendMode = "add"
-    const kind = secretOf(run, piece)?.kind
+    const laid = secretOf(run, piece)?.kind
+    const kind = laid && !isOddment(laid) ? laid : undefined
     const isFirst = kind && (run.panes[kind] ?? 0) === 0
     const shown = kind
       ? [

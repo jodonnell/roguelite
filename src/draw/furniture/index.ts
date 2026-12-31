@@ -23,6 +23,16 @@ import { dinnerGong } from "./dinnerGong"
 import { doorstop } from "./doorstop"
 import { doorman } from "./doorman"
 import { drawer, stuckDrawer } from "./drawer"
+import { dizzyAunt } from "./dizzyAunt"
+import { frontRow } from "./frontRow"
+import { guestClock } from "./guestClock"
+import { hatTree } from "./hatTree"
+import { heightMarks } from "./heightMarks"
+import { porthole } from "./porthole"
+import { shadowJar } from "./shadowJar"
+import { shyPot } from "./shyPot"
+import { tableForTwo } from "./tableForTwo"
+import { fullCup, saucer } from "./fullCup"
 import type { FurnitureLook } from "./figure"
 import { drum } from "./drum"
 import { greatScales } from "./greatScales"
@@ -110,6 +120,17 @@ import { greatDoor } from "./greatThings"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  dizzyAunt,
+  frontRow,
+  fullCup,
+  guestClock,
+  hatTree,
+  heightMarks,
+  porthole,
+  saucer,
+  shadowJar,
+  shyPot,
+  tableForTwo,
   greatDoor,
   greatCake,
   greatCoin,

@@ -1,5 +1,5 @@
 import { glow, tinkle } from "./glass"
-import { chime, chimes, click, knock, mumble, thump } from "./materials"
+import { chime, chimes, click, gulp, knock, mumble, thump } from "./materials"
 import { pitchOf } from "./scale"
 import { bell, later, noise, type Synth, tone } from "./synth"
 
@@ -104,3 +104,33 @@ const SOUNDS: Readonly<Record<string, (synth: Synth, pane: number) => void>> = {
 
 export const playSecret = (synth: Synth, what: string, which: number) =>
   SOUNDS[what]?.(synth, which)
+
+/** A small one begins as all of them do, and is over sooner. */
+const SMALL: Readonly<Record<string, (synth: Synth) => void>> = {
+  opens(synth) {
+    for (const [i, note] of ["D4", "A4", "D5"].entries()) {
+      const at = later(synth, 0.3 + i * 0.12)
+      chime(at, pitchOf(note), 0.2, 0.5)
+      glow(at, pitchOf(note), 0.1, 0.5)
+    }
+  },
+  /** A line of the recipe is written down. */
+  line(synth) {
+    noise(later(synth, 0.8), {
+      from: 2400,
+      to: 3100,
+      q: 4,
+      attack: 0.05,
+      length: 0.2,
+      loud: 0.12,
+    })
+    chime(later(synth, 1), pitchOf("F5"), 0.14, 0.7)
+  },
+  whole: (synth) => playSecret(later(synth, 1.2), "whole", 0),
+  spoon(synth) {
+    gulp(later(synth, 0.7), { from: 330, to: 494, loud: 0.26 })
+    chime(later(synth, 0.8), pitchOf("A4"), 0.12, 0.4)
+  },
+}
+
+export const playOddment = (synth: Synth, what: string) => SMALL[what]?.(synth)

@@ -22,3 +22,16 @@ export const MILK: Painted = {
   relief: 0.6,
   depth: 0.55,
 }
+/** What the small ones are made of. */
+export const TIMBER: Painted = {
+  deep: "#3a1a44",
+  high: "#f2b888",
+  round: 8,
+  hatch: 0.16,
+}
+export const CHINA: Painted = {
+  deep: "#6a78c0",
+  high: "#ffffff",
+  round: 12,
+  relief: 0.9,
+}

@@ -17,7 +17,8 @@ const canRing = ({ kind }: Foe) => {
 
 export const foesBell: SecretKind = {
   sign: "A bell with the likeness of a foe, which only clonks when it is struck.",
-  answer: "Lure that foe to the bell, and strike it there.",
+  answer:
+    "Lure that foe to the bell, and strike it there. Three clonks call another if none is left.",
   lay(site) {
     const { run, keeper, rooms } = site
     for (const room of rooms) {
