@@ -1,6 +1,8 @@
 import { type Box, boxOf, type Direction, overlaps } from "@/src/sim/body"
+import { blowStats } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
 import { powerOf } from "@/src/sim/strike"
+import { isCutting } from "@/src/sim/tricks"
 import { hurtLightly } from "./hurtLightly"
 import type { Quirk } from "./quirk"
 
@@ -20,7 +22,8 @@ export type ShadowBlow = Readonly<{
 }>
 
 const seenBlow = (run: Run): ShadowBlow => {
-  const { hero, stats, step } = run
+  const { hero, step } = run
+  const stats = blowStats(hero, run.stats)
   const front = hero.x + hero.facing * stats.reach
   return {
     at: step + SHADOW_LATE,
@@ -42,9 +45,9 @@ export const lateShadow: Quirk = {
     stats.health = Math.round(stats.health * 0.85)
   },
   step(run) {
-    const { odd, hero, stats, step } = run
+    const { odd, hero, step } = run
     const blows = (odd.shadowBlows ??= [])
-    if (hero.move === "swing" && hero.moveSteps === stats.windup) {
+    if (isCutting(run)) {
       blows.push(seenBlow(run))
     }
     if (blows.length === 0 || blows[0].at > step) return
