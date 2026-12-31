@@ -28,7 +28,7 @@ const THERE_WITHIN = 4
 const ROUSED_TURN_STEPS = 54
 const TURNS = 3
 /** Whose feet are at least so high skips over it. */
-export const ROPE_THICK = 30
+const ROPE_THICK = 30
 const ROPE_DAMAGE = 18
 
 const TANGLE_SPEED = 38
@@ -79,7 +79,8 @@ const tangle = (run: Run, both: readonly Foe[]) => {
     type: "antic",
     foe: "huffkin",
     what: "tangled",
-    x: him.x,
+    // That is where they are heard of next.
+    x: at,
     y: him.y - him.height / 2,
   })
 }
@@ -94,6 +95,11 @@ const strikeRope = (foe: Foe, run: Run): boolean => {
   if (foe.kind === "treble") return false
   if (foe.moodSteps === 1) foe.aimY = turnSteps(foe, run)
   const turn = foe.aimY
+  // Each time it is heard as it goes up behind the hero.
+  if (foe.moodSteps % turn === 1 && foe.moodSteps < TURNS * turn) {
+    const { x, y } = foe
+    run.events.push({ type: "antic", foe: "huffkin", what: "whirls", x, y })
+  }
   if (foe.moodSteps % turn === 0) {
     run.events.push({
       type: "antic",

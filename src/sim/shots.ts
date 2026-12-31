@@ -71,6 +71,8 @@ export type Shot = Body & {
   bounces?: number
   /** For so many steps it only hangs there, to be seen, and hurts nobody. */
   waits?: number
+  /** So high it will end, if something is held over the floor there. */
+  endsAt?: number
   /** What its speed aside changes by in each step. */
   drift?: number
   /** It goes on after it has hit. */

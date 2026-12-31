@@ -92,8 +92,7 @@ const LATER = [
 const TRIED_AFTER = 2
 
 /** What they have thought of, if this is their hall. */
-export const ideaOf = ({ idea, at, castle }: Run) =>
-  at === castle.boss ? idea : null
+const ideaOf = ({ idea, at, castle }: Run) => (at === castle.boss ? idea : null)
 
 /** What an attack is called while one still gets to where it begins. */
 const TO = "to "

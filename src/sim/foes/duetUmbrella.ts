@@ -34,7 +34,7 @@ const FIRST_WAITS = 34
 const LATER_WAITS = 28
 const NOTE_SIZE = 44
 /** No hero fits between two of them. */
-export const DROPS_APART = 98
+const DROPS_APART = 98
 const DROP_DAMAGE = 16
 /** The last has come down by then. */
 const LONGEST = 260
@@ -43,14 +43,10 @@ const isSung = ({ look, isFriendly }: Shot) => look === "quaver" && !isFriendly
 const isRaining = ({ shots }: Run) => shots.some(isSung)
 
 /** How high over the floor it is, so far from its stick. */
-export const canopyAt = (aside: number): number => {
+const canopyAt = (aside: number): number => {
   const { half, rim, tip } = UMBRELLA
   return tip - (tip - rim) * Math.min(1, (aside / half) ** 2)
 }
-
-/** Whether he holds it up now. */
-export const isUp = ({ kind, mood, attack }: Foe) =>
-  kind === "huffkin" && attack === "umbrella" && mood === "strike"
 
 const meet = (foe: Foe, run: Run): boolean => {
   const other = otherOf(foe, run)
@@ -136,6 +132,13 @@ const HIS_UMBRELLA: Turn = {
     if (foe.x < TURNS_AT) foe.facing = 1
     if (foe.x > right) foe.facing = -1
     foe.vx = foe.facing * STROLL
+    // All that would fall on it is seen to end there.
+    for (const shot of run.shots.filter(isSung)) {
+      const aside = Math.abs(shot.x - foe.x)
+      const isOver = aside < UMBRELLA.half + shot.width / 2
+      if (isOver) shot.endsAt = foe.y - canopyAt(aside)
+      else delete shot.endsAt
+    }
     const isCaught = (shot: Shot) => {
       const aside = Math.abs(shot.x - foe.x)
       const top = foe.y - canopyAt(aside)

@@ -130,9 +130,9 @@ const antics: Readonly<
       }
       shakeBy(3)
     },
-    tangled(at, { ring, say }) {
-      ring(at, 120, GOLD, 14)
-      say("Oh dear.", { x: at.x, y: at.y - 130 }, { color: "#e8b0f0" })
+    // Over the head of whoever still skips there.
+    tangled(at, { say }) {
+      say("Oh dear.", { x: at.x, y: at.y - 330 }, { color: "#e8b0f0" })
     },
     pings(at, { ring, burst }) {
       ring(at, 26, SHOT_COLORS.quaver, 8)

@@ -170,19 +170,23 @@ const drawFloor = (g: Graphics, y: number, part: number) => {
   g.stroke({ color: INK, width: 3, alpha: 0.7 * part })
 }
 
-/** It is wound around one of them, so many times. */
-const drawKnot = (g: Graphics, foe: Foe, alpha: number) => {
-  const { x, y } = placeOf(foe, alpha)
-  const half = foe.width / 2 + 7
-  const strain = Math.sin((foe.moodSteps + alpha) * 0.5) * 3
-  const loops = foe.kind === "huffkin" ? [34, 62, 92] : [44, 74, 104]
-  loops.forEach((up, i) => {
+/** It is wound around both of them at once, or around who is left: so many times. */
+const drawKnot = (g: Graphics, bound: readonly Foe[], alpha: number) => {
+  const sides = bound.flatMap((foe) => {
+    const { x } = placeOf(foe, alpha)
+    return [x - foe.width / 2 - 9, x + foe.width / 2 + 9]
+  })
+  const [left, right] = [Math.min(...sides), Math.max(...sides)]
+  const [x, half] = [(left + right) / 2, (right - left) / 2]
+  const { y } = placeOf(bound[0], alpha)
+  const strain = Math.sin((bound[0].moodSteps + alpha) * 0.5) * 3
+  ;[40, 70, 100].forEach((up, i) => {
     const tilt = (i % 2 ? 1 : -1) * 7
     const way = Array.from({ length: 11 }, (_, k) => {
       const part = k / 5 - 1
       return {
         x: x + part * (half + strain * (i - 1)),
-        y: y - up + 13 * (1 - part * part) + tilt * part,
+        y: y - up + 16 * (1 - part * part) + tilt * part,
       }
     })
     drawRope(g, way, { thick: 11, red: 0 })
@@ -339,11 +343,10 @@ export const createDuetIdeasView = (): IdeasView => {
         saying.view.destroy({ children: true })
         saying = null
       }
-      for (const foe of [him, her]) {
-        if (foe?.attack === "knot" && foe.mood === "rest") {
-          drawKnot(knot, foe, alpha)
-        }
-      }
+      const bound = [him, her].filter(
+        (foe) => foe?.attack === "knot" && foe.mood === "rest",
+      ) as Foe[]
+      if (bound.length > 0) drawKnot(knot, bound, alpha)
     },
   }
 }

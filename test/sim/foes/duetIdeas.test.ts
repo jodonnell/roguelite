@@ -130,6 +130,22 @@ describe("the skipping rope", () => {
     expect([bellows.mood, pipe.mood]).toEqual(["rest", "rest"])
   })
 
+  it("is heard as it goes up, long before it comes down", () => {
+    const { run, bellows } = beginIdea("rope")
+    placeHero(run, 10 * CELL)
+    playUntil(run, () => stateOf(bellows) === "windup rope")
+    const heard: { what: string; step: number }[] = []
+    watch(run, 200, () => {
+      for (const event of run.events) {
+        if (event.type !== "antic") continue
+        heard.push({ what: event.what, step: run.step })
+      }
+    })
+    const [up, down] = heard
+    expect([up.what, down.what]).toEqual(["whirls", "slaps"])
+    expect(down.step - up.step).toBeGreaterThan(TURN_STEPS * 0.9)
+  })
+
   it("only hurts while it is on the floor", () => {
     const { run, bellows } = beginIdea("rope")
     placeHero(run, 10 * CELL)
@@ -209,6 +225,19 @@ describe("the umbrella", () => {
       }
       expect(isHit, `at ${x}`).toBe(true)
     }
+  })
+
+  it("ends the lines of the notes that would fall on it", () => {
+    const { run, bellows } = beginIdea("umbrella")
+    placeHero(run, 8 * CELL)
+    playUntil(run, () => stateOf(bellows) === "strike umbrella")
+    watch(run, 2)
+    for (const { x, endsAt } of run.shots) {
+      const aside = Math.abs(x - bellows.x)
+      if (aside < UMBRELLA.half * 0.9) expect(endsAt).toBeLessThan(FLOOR - CELL)
+      if (aside > UMBRELLA.half + CELL) expect(endsAt).toBeUndefined()
+    }
+    expect(run.shots.some(({ endsAt }) => endsAt)).toBe(true)
   })
 
   it("moves on, so that nobody can stay where they are", () => {

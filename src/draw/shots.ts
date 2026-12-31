@@ -932,13 +932,13 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
     const view = new Container({ children: [way, thread, note] })
     return {
       view,
-      draw({ waits = 0, y, height }, age) {
+      draw({ waits = 0, y, height, endsAt = FLOOR }, age) {
         const left = waits - age
         const isHanging = left > 0
         way.visible = isHanging
         thread.visible = isHanging
-        // It ends at the floor.
-        way.scale.y = (FLOOR - y + height / 2) / FAR_DOWN
+        // It ends at the floor, or on what is held over it.
+        way.scale.y = (endsAt - y + height / 2) / FAR_DOWN
         // It is coming when it shivers.
         const isComing = left < SHIVER_STEPS
         way.alpha = Math.min(1, age / 10) * (isComing ? 1 : 0.6)

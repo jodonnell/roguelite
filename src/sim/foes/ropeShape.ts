@@ -13,7 +13,7 @@ const ROPE_HIGH = 620
  * Where the rope is: how high its middle is over the floor, and whether it comes down
  * before all that stand there, or goes up behind them. It hurts while it is on the floor.
  */
-export const ropeAt = (steps: number, turn: number) => {
+const ropeAt = (steps: number, turn: number) => {
   const part = steps / turn
   const toFloor = Math.abs(part - Math.round(part)) * turn
   const isEarly = Math.round(part) > part
