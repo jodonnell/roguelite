@@ -5,9 +5,11 @@ import { createView } from "./src/draw/view"
 import { createVolumeView } from "./src/draw/volume"
 import { createBindings } from "./src/session/bindings"
 import { createButtons } from "./src/session/buttons"
+import { createComfort } from "./src/session/comfort"
 import { createGame } from "./src/session/game"
 import { askForNames, createKeyNames } from "./src/session/keyNames"
 import { createLoop } from "./src/session/loop"
+import { createRumble } from "./src/session/rumble"
 import { openStorage } from "./src/session/storage"
 import { createVolume } from "./src/session/volume"
 import { createSound } from "./src/sound/sound"
@@ -26,6 +28,11 @@ const startGame = async () => {
   void askForNames(names.learnAll)
   const buttonReader = createButtons({ bindings, names })
   const volume = createVolume(storage)
+  const comfort = createComfort(
+    storage,
+    matchMedia("(prefers-reduced-motion: reduce)").matches,
+  )
+  const rumble = createRumble({ comfort, pad: buttonReader.pad })
   const view = createView(stage, {
     device: buttonReader.device,
     press: buttonReader.press,
@@ -43,6 +50,7 @@ const startGame = async () => {
       volume.step(buttons, isPaused)
       game.step(buttons)
       view.step(game.screen)
+      rumble.step(game)
       sound.step(game, buttons)
     },
   })
@@ -58,7 +66,7 @@ const startGame = async () => {
   }
 
   // With ?debug the game can be looked into and changed from the console.
-  if (query.has("debug")) Object.assign(window, { game })
+  if (query.has("debug")) Object.assign(window, { game, comfort })
   document.documentElement.dataset.started = "true"
 }
 
