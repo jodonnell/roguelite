@@ -1,7 +1,9 @@
 import { Container } from "pixi.js"
 import { findLooks } from "@/src/draw/finds/index"
+import { THEME_COLORS } from "@/src/draw/finds/colors"
 import { createPart } from "@/src/draw/glass/part"
 import { type FindName, findOf } from "@/src/sim/finds"
+import { themes } from "@/src/sim/finds/themes"
 import type { Run } from "@/src/sim/state"
 import {
   FOUND_HEAD,
@@ -46,11 +48,17 @@ const headingOf = (run: Run, name: FindName, size: number, wide: number) => {
 
 const createRow = (run: Run, name: FindName, row: number) => {
   const { x, y } = placeOfFound(row)
-  const { does } = findOf(name)
+  const { does, theme } = findOf(name)
   const picture = pictureOf(run, name)
   picture.position.set(x, y)
   picture.scale.set(PICTURE)
-  const label = headingOf(run, name, 28, WRAP)
+  const kind = say(themes[theme].name, WORDS_X + WRAP, 0, {
+    size: 21,
+    color: THEME_COLORS[theme],
+    isBare: true,
+  })
+  kind.anchor.set(1, 0)
+  const label = headingOf(run, name, 28, WRAP - kind.width - 14)
   const bodyOf = (size: number) => {
     const body = say(does, 0, 0, {
       size,
@@ -71,7 +79,8 @@ const createRow = (run: Run, name: FindName, row: number) => {
   const top = y - (label.height + BETWEEN + body.height) / 2
   label.position.set(WORDS_X, top)
   body.position.set(WORDS_X, top + label.height + BETWEEN)
-  return [picture, label, body]
+  kind.y = top + 5
+  return [picture, label, kind, body]
 }
 
 /** Some that share a row: only their pictures and names. */

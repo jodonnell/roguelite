@@ -1,6 +1,7 @@
 import { Container, Graphics, Rectangle, type Text } from "pixi.js"
 import { mix } from "@/src/draw/between"
 import { findLooks } from "@/src/draw/finds/index"
+import { THEME_COLORS } from "@/src/draw/finds/colors"
 import { createFindStage } from "@/src/draw/finds/stage"
 import { createPart } from "@/src/draw/glass/part"
 import { lancet } from "@/src/draw/glass/shapes"
@@ -11,7 +12,7 @@ import { type FindName, findOf } from "@/src/sim/finds"
 import type { Offer } from "@/src/sim/finds/find"
 import { priceOf } from "@/src/sim/finds/offers"
 import { pairOf } from "@/src/sim/finds/pairs"
-import { countOfTheme, type Theme, themes } from "@/src/sim/finds/themes"
+import { countOfTheme, themes } from "@/src/sim/finds/themes"
 import type { Run } from "@/src/sim/state"
 import { lootGlass } from "../things/loot"
 import { createHints } from "./keys"
@@ -45,13 +46,6 @@ const WIDTH = CARD_WIDTH - 60
 const EMBLEM = { y: -160, size: 0.8 }
 /** How large the stage is on which the hero shows what a find does. */
 const STAGE_SCALE = 0.63
-const THEME_COLORS: Readonly<Record<Theme, string>> = {
-  fire: "#b4f05e",
-  crits: "#ffd45e",
-  thorns: "#ff9ad0",
-  spells: "#c8a4ff",
-  helpers: "#8ff0d8",
-}
 
 /** First, second and so on, as far as anybody gets. */
 const NTH = ["1st", "2nd", "3rd", "4th", "5th"]
@@ -149,7 +143,8 @@ const createCard = (
   const middle = new Container({ x, y: y - CARD_PICTURE })
   const foot = CARD_PICTURE - CARD_PANEL
   const shape = new Graphics()
-    .poly([...lancet(0, CARD_PICTURE, CARD_WIDTH, CARD_HIGH)])
+    // Nothing flies over the words.
+    .poly([...lancet(0, foot + 6, CARD_WIDTH, CARD_HIGH - CARD_PANEL + 6)])
     .fill("#ffffff")
   const show = new Container({
     children: [stage.view],

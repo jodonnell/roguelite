@@ -65,7 +65,8 @@ const PUFFS = 11
 const NEEDLES = 18
 /** So many cold flames are around whoever has little health left. */
 const COLD_FLAMES = 6
-/** How far the sun of a bottle goes down. */
+/** For how long the sun of a bottle is seen to go down, and how far. */
+const SUNSET_STEPS = 130
 const SINKS = 330
 /** The middle of a jar is so far over its foot. */
 const JAR_MIDDLE = 33
@@ -316,13 +317,15 @@ export const createFindsView = (): FindsView => {
   }
 
   /** The sun of a bottle goes down, and lights whoever still comes. */
-  const sinks: Show = ({ age, lasts }, at, { alpha }) => {
+  const sinks: Show = ({ age }, at, { alpha }) => {
     const old = age + alpha
-    const part = clamp(old / lasts)
+    const part = clamp(old / SUNSET_STEPS)
     const grown = clamp(old / 20)
     const size = grown * (1 + 0.3 * Math.sin(grown * Math.PI))
     const y = at.y + part * SINKS
-    const fade = clamp((lasts - old) / 90)
+    // It goes on lighting whoever comes, but isn't in the way of the fight.
+    const fade = clamp((SUNSET_STEPS - old) / 50)
+    if (fade === 0) return
     for (const [far, light] of [
       [3.4, 0.05],
       [2.4, 0.07],
@@ -458,6 +461,29 @@ export const createFindsView = (): FindsView => {
       .stroke({ color, width: 5 })
   }
 
+  /** A block of clear glass around whoever has to be still. */
+  const drawIce = (
+    { x, y }: Readonly<{ x: number; y: number }>,
+    { width, height }: Readonly<{ width: number; height: number }>,
+    left: number,
+  ) => {
+    const [wide, high] = [width / 2 + 16, height + 18]
+    const block = [
+      { x: x - wide, y },
+      { x: x - wide - 5, y: y - high * 0.6 },
+      { x: x - wide * 0.5, y: y - high },
+      { x: x + wide * 0.7, y: y - high - 5 },
+      { x: x + wide + 4, y: y - high * 0.7 },
+      { x: x + wide, y },
+    ]
+    over.poly(block).fill({ color: "#7fd4ff", alpha: 0.32 * left })
+    const glint = [x - wide * 0.6, y - high * 0.9, x - wide * 0.1, y - high]
+    over
+      .poly([...glint, x - wide * 0.8, y - high * 0.25])
+      .fill({ color: "#e4f8ff", alpha: 0.5 * left })
+    over.poly(block).stroke({ color: "#1b2a55", width: 5, alpha: left })
+  }
+
   /** What hangs at the hero, or flies along with it. */
   const drawAlong = (moment: Moment) => {
     const { run, alpha, now } = moment
@@ -489,7 +515,9 @@ export const createFindsView = (): FindsView => {
     for (const foe of run.rooms[run.at].foes) {
       if (foe.heldSteps === 0) continue
       const place = placeOf(foe, alpha)
-      const size = 0.24 * clamp(foe.heldSteps / 10)
+      const left = clamp(foe.heldSteps / 10)
+      const size = 0.32 * left
+      drawIce(place, foe, left)
       small.put(hush, {
         x: place.x,
         y: place.y - foe.height - 34,
