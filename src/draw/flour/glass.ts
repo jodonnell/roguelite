@@ -4,44 +4,79 @@ import type { Glass, Shape } from "../glass/paintPart"
 /** How far a cloud reaches as it is painted. It is shown as large as it is. */
 export const PAINTED_REACH = 130
 
-/** The puffs that make up a cloud, from back to front: x, y and how large. */
-const PUFFS = [
-  [-88, -16, 42],
-  [90, 8, 40],
-  [-22, 66, 46],
-  [40, 62, 46],
-  [-72, 42, 48],
-  [78, 42, 40],
-  [62, -48, 52],
-  [-50, -62, 54],
-  [10, -80, 48],
-  [2, -4, 68],
-] as const
+type Puff = readonly [x: number, y: number, size: number]
 
-/** A puff with a rim of light at its top left. Those further down are darker. */
+/**
+ * The puffs that make up a cloud, from its top to its foot: what is further down
+ * is in front, as it billows. Three clouds, so that no two in a row are alike.
+ */
+const CLOUDS: readonly (readonly Puff[])[] = [
+  [
+    [-12, -80, 50],
+    [56, -66, 42],
+    [-72, -42, 46],
+    [86, -14, 42],
+    [18, -30, 62],
+    [-92, 14, 36],
+    [-46, 20, 58],
+    [52, 34, 60],
+    [-62, 72, 38],
+    [0, 78, 48],
+    [70, 80, 30],
+  ],
+  [
+    [28, -84, 44],
+    [-38, -70, 56],
+    [76, -48, 44],
+    [-88, -20, 40],
+    [22, -26, 54],
+    [92, 12, 36],
+    [-32, 20, 64],
+    [50, 42, 52],
+    [-84, 52, 34],
+    [-28, 84, 42],
+    [34, 86, 38],
+  ],
+  [
+    [-52, -76, 38],
+    [12, -72, 58],
+    [80, -36, 48],
+    [-82, -24, 46],
+    [-14, -16, 56],
+    [66, 30, 58],
+    [-94, 36, 34],
+    [-40, 50, 58],
+    [22, 74, 50],
+    [84, 78, 26],
+  ],
+]
+
+/** What faces the light at the top left is cut off as a rim of its own. */
 const puff = (
-  [x, y, size]: readonly [number, number, number],
+  [x, y, size]: Puff,
   [rim, high, low]: readonly string[],
   light: number,
 ): Shape => ({
-  points: ellipse(x, y, size, size * 0.96, 18),
-  colors: [y < 30 ? rim : high, y < 30 ? high : low],
-  light: light * (y < 30 ? 1.08 : 0.92),
-  outer: 4,
-  inner: 2.4,
+  points: ellipse(x, y, size, size * 0.94, 16),
+  colors: [y < 10 ? rim : high, y < 10 ? high : low],
+  light: light * (1.05 - y / 420),
+  outer: 3.5,
+  inner: 1.8,
   cut: (px, py) =>
-    Math.hypot(px - x - size * 0.24, py - y - size * 0.3) < size ? 1 : 0,
+    Math.hypot(px - x - size * 0.2, py - y - size * 0.34) < size * 0.98 ? 1 : 0,
 })
 
 const cloudOf = (
+  puffs: readonly Puff[],
   colors: readonly string[],
   light: number,
-  side: 1 | -1,
-): Glass =>
-  PUFFS.map(([x, y, size]) => puff([x * side, y, size], colors, light))
+): Glass => puffs.map((one) => puff(one, colors, light))
 
-/** The same cloud twice: as flour, and as it is just before it goes up. */
-export const cloudGlass = ([1, -1] as const).map((side) => ({
-  milk: cloudOf(["#fffbea", "#ffe9c4", "#d9c3d4"], 1.12, side),
-  ember: cloudOf(["#fffbe0", "#ffe07a", "#ffb93a"], 1.6, side),
+/**
+ * Each cloud twice: as flour, which is dim beside the foes, and as it is just
+ * before it goes up.
+ */
+export const cloudGlass = CLOUDS.map((puffs) => ({
+  milk: cloudOf(puffs, ["#d9cdbd", "#a79db4", "#7d7599"], 0.8),
+  ember: cloudOf(puffs, ["#fffbe0", "#ffe07a", "#ffb93a"], 1.6),
 }))

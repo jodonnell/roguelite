@@ -14,6 +14,8 @@ const WIDE = 33
 const EDGE_TURN = 0.19
 /** How many edges there are behind a light stone, and a heavy one. */
 const LONG = { light: 7, heavy: 17 }
+/** Below this speed what it leaves behind catches up with it. */
+const SLOW = 6
 
 export const createWake = () => {
   const view = new Graphics()
@@ -37,17 +39,29 @@ export const createWake = () => {
         edges = edges.slice(3)
         return
       }
-      const { angle } = turning
+      const { angle, hauled } = turning
       heft = heftOf(turning)
+      const most = Math.round(mix(LONG.light, LONG.heavy, heft))
+      if (hauled !== null) {
+        // It flies straight, and leaves a straight way behind.
+        if (last !== null) edges = []
+        last = null
+        const { x, y } = stoneAt(hero, angle).stone
+        edges.push({ x, y, outX: 0, outY: -1 })
+        const isSlow = Math.abs(hero.vx) < SLOW
+        edges = edges.slice(isSlow ? 2 : -most * 2)
+        return
+      }
       const from = last ?? angle
       const count = Math.max(1, Math.round(Math.abs(angle - from) / EDGE_TURN))
       for (let i = 1; i <= count; i += 1) {
         edges.push(edgeAt(hero, mix(from, angle, i / count)))
       }
       last = angle
-      const most = Math.round(mix(LONG.light, LONG.heavy, heft))
-      if (turning.hauled !== null) edges = edges.slice(2)
       edges = edges.slice(-most)
+      // When he comes down, none of it is left in the ground.
+      const lowest = hero.isGrounded ? hero.y - WIDE : Infinity
+      edges = edges.map((edge) => ({ ...edge, y: Math.min(edge.y, lowest) }))
     },
     draw() {
       view.clear()

@@ -67,8 +67,12 @@ export const createGauge = () => {
   })
   let had = HANDFULS
   let sinceEmpty = 100
+  const view = new Container({
+    children: [bag, ...puffs.map((one) => one.view)],
+    y: -16,
+  })
   return {
-    view: new Container({ children: [bag, ...puffs.map(({ view }) => view)] }),
+    view,
     step({ handfuls }: MillerKnack, isMissed: boolean) {
       puffs.forEach((one, i) => {
         one.since += 1

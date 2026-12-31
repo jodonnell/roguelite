@@ -33,8 +33,8 @@ const createCloudView = (id: number) => {
         ? 1 - 0.13 * Math.sin(Math.min(1, lit * 1.5) * Math.PI) + lit ** 5 * 0.2
         : 1 + Math.sin(time / 26 + id) * 0.025
       // While it flies it is long, and it rolls.
-      const roll = Math.sign(cloud.x - from) * -1.6
-      const fast = Math.min(0.35, Math.hypot(cloud.vx, cloud.vy) / 50)
+      const roll = Math.sign(cloud.x - from) * -1.1
+      const fast = Math.min(0.35, Math.abs(cloud.vx) / 50)
       const size = (cloud.reach / PAINTED_REACH) * breath * (1 + thin * 0.2)
       for (const one of [body, veil]) {
         one.position.set(x, y)
@@ -42,7 +42,7 @@ const createCloudView = (id: number) => {
         one.scale.set(size * (1 + fast * 0.4), size * (1 - fast * 0.3))
       }
       const seen = Math.min(1, age / 4) * (1 - thin)
-      body.alpha = 0.94 * seen
+      body.alpha = 0.88 * seen
       veil.alpha = VEIL * seen
       glowing.visible = lit > 0
       const flicker = Math.sin(age * 2.1) * 0.12

@@ -1,11 +1,17 @@
 import { Container } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
-import { BOOM_FORCE, BOOM_REACH } from "@/src/sim/flour"
+import {
+  BOOM_FORCE,
+  BOOM_REACH,
+  CLOUD_STEPS,
+  THIN_STEPS,
+} from "@/src/sim/flour"
 import type { MillerKnack } from "@/src/sim/heroes/knacks/miller"
 import type { Run } from "@/src/sim/state"
-import { heftOf, stoneAt } from "@/src/sim/stone"
+import { heftOf, stoneAt, THUMP_REACH } from "@/src/sim/stone"
 import { createBlooms } from "../../flour/bloom"
 import { createClouds } from "../../flour/clouds"
+import { createDust } from "../../flour/dust"
 import { createGauge, gaugePictures } from "../../flour/gauge"
 import { cloudGlass } from "../../flour/glass"
 import { createOmens } from "../../flour/omens"
@@ -16,7 +22,6 @@ import type { KnackLook } from "./look"
 
 const FLOUR = ["#fff6e2", "#f3dfc4", "#e4e6f2"]
 const SPARKS = ["#fff6c8", "#ffd45a", "#ffffff"]
-const DUST = ["#efe0c8", "#c9b9d8"]
 
 /** Whether the stone runs along the ground just now, and strikes sparks there. */
 const isGrinding = (run: Run, { turning }: MillerKnack) =>
@@ -36,8 +41,11 @@ export const miller: KnackLook = {
     const omens = createOmens()
     const wake = createWake()
     const blooms = createBlooms()
+    const dust = createDust()
     const rings = createRings()
     const shards = createShards()
+    /** What flies up behind him. */
+    const grit = createShards()
     const gauge = createGauge()
     let time = 0
     let isStill = false
@@ -86,20 +94,27 @@ export const miller: KnackLook = {
             headStart: 4,
           })
           break
-        case "haul":
-          rings.ring(
-            { x: x + run.hero.facing * 100, y: y - 70 },
-            60 + force * 90,
-            SPARKS,
-          )
-          break
-        case "thump":
-          rings.ring(event, 80 + force * 60, SPARKS)
-          shards.burst(event, {
+        case "haul": {
+          const at = { x: x + run.hero.facing * 100, y: y - 70 }
+          shards.star(at, 60)
+          shards.burst(at, {
             count: 14,
-            colors: DUST,
-            vy: -5,
-            speed: 11,
+            colors: SPARKS,
+            vx: run.hero.facing * 12,
+            vy: -3,
+            speed: 8,
+            size: 11,
+            life: 22,
+          })
+          break
+        }
+        case "thump":
+          dust.skirt(x, y, THUMP_REACH)
+          shards.burst(event, {
+            count: 12,
+            colors: SPARKS,
+            vy: -7,
+            speed: 10,
             size: 10,
           })
           break
@@ -117,7 +132,7 @@ export const miller: KnackLook = {
         turning.hauled === null
           ? -hero.facing * turning.spin
           : -Math.sign(hero.vx)
-      shards.burst(
+      grit.burst(
         { x, y: hero.y - 4 },
         {
           count: 1 + Math.round(heft * 3),
@@ -125,16 +140,54 @@ export const miller: KnackLook = {
           vx: way * (5 + heft * 7),
           vy: -3 - heft * 3,
           speed: 4,
-          size: 5 + heft * 4,
+          size: 6 + heft * 6,
           gravity: 0.35,
-          life: 16,
+          life: 18,
         },
       )
+      // A heavy one also stirs up the dust.
+      if (heft < 0.4 || time % 3 !== 0) return
+      dust.puff({
+        x,
+        y: hero.y - 10,
+        vx: way * 3,
+        vy: -1.5,
+        size: 10 + heft * 14,
+        life: 20,
+      })
+    }
+
+    /** A cloud trails after itself as it flies, and falls as it gets thin. */
+    const shed = ({ clouds: all }: MillerKnack) => {
+      for (const { x, y, vx, vy, reach, age, id } of all) {
+        const isFlying = age < 12 && Math.hypot(vx, vy) > 4
+        if (isFlying && age % 2 === 0) {
+          const back = { x: x - vx * 2.5, y: y - vy * 2.5 }
+          dust.puff({ ...back, vx: vx / 4, vy: vy / 4, size: 17, life: 15 })
+        }
+        const isThin = age > CLOUD_STEPS - THIN_STEPS * 2
+        if ((age + id * 7) % (isThin ? 3 : 26) !== 0) continue
+        const at = {
+          x: x + (Math.random() - 0.5) * reach * 1.4,
+          y: y + reach * 0.5,
+        }
+        shards.burst(at, {
+          count: 1,
+          colors: FLOUR,
+          vy: 1,
+          speed: 1,
+          size: 6,
+          gravity: 0.04,
+          life: 40,
+        })
+      }
     }
 
     return {
       far: clouds.far,
-      behind: new Container({ children: [clouds.near, wake.view] }),
+      behind: new Container({
+        children: [clouds.near, wake.view, dust.view, grit.view],
+      }),
       before: new Container({
         children: [omens.view, blooms.view, rings.view, shards.view],
       }),
@@ -147,7 +200,9 @@ export const miller: KnackLook = {
           if (event.type === "room") {
             blooms.clear()
             rings.clear()
+            dust.clear()
             shards.clear()
+            grit.clear()
           }
         }
         omens.step(run)
@@ -160,9 +215,12 @@ export const miller: KnackLook = {
         time += 1
         wake.step(run.hero, knack.turning)
         spray(run, knack)
+        shed(knack)
+        dust.step()
         blooms.step()
         rings.step()
         shards.step(run.rooms[run.at].grid)
+        grit.step(run.rooms[run.at].grid)
       },
       draw(run, alpha) {
         const { knack } = run.hero
@@ -174,7 +232,9 @@ export const miller: KnackLook = {
         wake.draw()
         blooms.draw(now)
         rings.draw(now)
+        dust.draw(now)
         shards.draw(now)
+        grit.draw(now)
         gauge.draw(knack)
       },
     }
