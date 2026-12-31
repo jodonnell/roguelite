@@ -50,19 +50,23 @@ With 500 gold spent, and the set worn from the start, in lead:
 
 | Worn              | won | boss left, two pieces | won | boss left, four pieces |
 | ----------------- | --- | --------------------- | --- | ---------------------- |
-| Night Porter      | 27% | 24%                   | 33% | 21%                    |
-| Late Post         | 20% | 36%                   | 27% | 26%                    |
-| Sunday Bell       | 40% | 24%                   | 33% | 21%                    |
-| Lamplighter       | 47% | 14%                   | 20% | 13%                    |
-| Last Fair         | 20% | 29%                   | 27% | 18%                    |
-| Small Hours       | 33% | 26%                   | 53% | 15%                    |
+| Night Porter      | 20% | 37%                   | 40% | 17%                    |
+| Late Post         | 27% | 33%                   | 27% | 34%                    |
+| Sunday Bell       | 20% | 31%                   | 33% | 20%                    |
+| Lamplighter       | 47% | 17%                   | 40% | 21%                    |
+| Last Fair         | 20% | 37%                   | 33% | 27%                    |
+| Small Hours       | 40% | 31%                   | 67% | 13%                    |
 
-With nothing on it is 13% and 40%, and with whatever is found 20% and 28%.
+With nothing on it is 13% and 43%, and with whatever is found 47% and 27%. This was measured with the knacks and quirks in.
 
-- **Gear makes the family win sooner.** Of six families that wore what they found, five had won by the third heir, and of six that wore nothing, one.
-  The aim in `balance.md` is heir 6 to 12. I left foes and upgrades alone: once all the new jobs are in `main`, they need
-  one more round together. The numbers to turn here are `MIGHT` in `tiers.ts` and `PRICES` in `wardrobe.ts`.
-- **An heir wears** 2 pieces at the end of the first run, nearly 4 in the second and all 5 from about the fourth.
+- **Families win early, with or without gear.** Six wore what they found: five had won by the second heir, all by the third.
+  Six wore nothing: four had won by the second heir, all by the fifth. The aim in `balance.md` is heir 6 to 12, so the whole game
+  is too easy for this bot, and gear adds a little to it. I left foes and upgrades alone: once all the new jobs are in `main`,
+  they need one more round together. The numbers to turn here are `MIGHT` in `tiers.ts` and `PRICES` in `wardrobe.ts`.
+- **All four of the Small Hours** did best in this round and in the one before it. If it does so again, lower `HARDER` or `WARMTH`
+  in `powers/smallHours.ts`.
+- **All four of the Late Post** did no better than two, in this round.
+- **An heir wears** 2 pieces at the end of the first run, and nearly 4 in the second.
 - **The first thing** could be made after the first run in 8 of 8 families. The first one is cheaper, or 1 of 8 had nothing after two.
 
 ## What is weak
