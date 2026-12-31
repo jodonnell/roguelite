@@ -27,6 +27,11 @@ import {
  *      ground goes on. Right under stone they are a ceiling that slants, with the
  *      air below. Write such a picture with String.raw, or \ is lost.
  *
+ *   Any mark that `ledges` has a word for is a platform too, and is drawn as that:
+ *      a "shelf", a "beam", whatever the drawing knows. `greats` does the same for
+ *      a great thing behind all else, which is as large as the box around all of its
+ *      marks. Two of them, in opposite corners, are enough. See src/draw/glass/.
+ *
  *   %  a part of the room that isn't there, for an L or a ring: whole screens
  *
  * Each side of each screen can have a door, where the room ends there. One that
@@ -35,7 +40,17 @@ import {
  */
 export type Kind = "start" | "hall" | "treasure" | "boss"
 
-export type RoomTemplate = Readonly<{ kind: Kind; picture: string }>
+type Words = Readonly<Record<string, string>>
+/** A picture, and what marks of its own in it are to be drawn as. */
+export type Picture = Readonly<{
+  picture: string
+  ledges?: Words
+  greats?: Words
+  /** What its slopes are, such as "stairs". */
+  slopes?: string
+}>
+
+export type RoomTemplate = Picture & Readonly<{ kind: Kind }>
 
 export type Side = "left" | "right" | "top" | "bottom"
 export const SIDES: readonly Side[] = ["left", "right", "top", "bottom"]
@@ -49,6 +64,16 @@ export type Screen = Readonly<{ column: number; row: number }>
 /** A way out, at one side of one of the screens: the cells it takes up in the wall. */
 export type Door = Readonly<{ side: Side; screen: Screen; box: Box }>
 
+/** A platform that is drawn as what it says, in cells. */
+export type Ledge = Readonly<{
+  word: string
+  column: number
+  row: number
+  length: number
+}>
+/** Something great behind all else. */
+export type Great = Readonly<{ word: string; box: Box }>
+
 export type Plan = Readonly<{
   /** With all doors open. */
   grid: Grid
@@ -56,6 +81,9 @@ export type Plan = Readonly<{
   screens: readonly Screen[]
   doors: readonly Door[]
   marks: readonly Mark[]
+  ledges: readonly Ledge[]
+  greats: readonly Great[]
+  slopes: string
 }>
 
 const CELLS: Record<string, Cell> = {
@@ -125,10 +153,18 @@ export const screenAt = (x: number, y: number): Screen => ({
 export const isSameScreen = (a: Screen, b: Screen) =>
   a.column === b.column && a.row === b.row
 
-export const readPicture = (picture: string): Plan => {
+export const readPicture = (from: Picture | string): Plan => {
+  const {
+    picture,
+    ledges: ledgeWords = {},
+    greats: greatWords = {},
+    slopes = "ramp",
+  } = typeof from === "string" ? { picture: from } : from
   const rows = picture.trim().split("\n")
   const doors: Door[] = []
   const marks: Mark[] = []
+  const ledges: Ledge[] = []
+  const greats: Great[] = []
   const isThere = (column: number, row: number) =>
     (rows[row]?.[column] ?? NOT_THERE) !== NOT_THERE
 
@@ -144,6 +180,20 @@ export const readPicture = (picture: string): Plan => {
     if (known < 0) doors.push({ side, screen, box })
     else doors[known] = { side, screen, box: around(doors[known].box, box) }
   }
+  const readLedge = (word: string, column: number, row: number) => {
+    const last = ledges.at(-1)
+    const goesOn =
+      last?.word === word &&
+      last.row === row &&
+      last.column + last.length === column
+    if (goesOn) ledges[ledges.length - 1] = { ...last, length: last.length + 1 }
+    else ledges.push({ word, column, row, length: 1 })
+  }
+  const readGreat = (word: string, box: Box) => {
+    const known = greats.findIndex((great) => great.word === word)
+    if (known < 0) greats.push({ word, box })
+    else greats[known] = { word, box: around(greats[known].box, box) }
+  }
   const read = (mark: string, column: number, row: number): Cell => {
     const box: Box = {
       left: column * CELL,
@@ -153,6 +203,14 @@ export const readPicture = (picture: string): Plan => {
     }
     const slope = slopeAt(rows, column, row)
     if (slope) return slope
+    if (ledgeWords[mark]) {
+      readLedge(ledgeWords[mark], column, row)
+      return "platform"
+    }
+    if (greatWords[mark]) {
+      readGreat(greatWords[mark], box)
+      return "empty"
+    }
     if (DOORS[mark]) readDoor(DOORS[mark], box)
     else if (mark !== "." && !CELLS[mark]) {
       marks.push({ mark, x: box.left + CELL / 2, y: box.bottom })
@@ -173,7 +231,7 @@ export const readPicture = (picture: string): Plan => {
     .filter(({ column, row }) =>
       isThere(column * SCREEN_COLUMNS, row * SCREEN_ROWS),
     )
-  return { grid, screens, doors, marks }
+  return { grid, screens, doors, marks, ledges, greats, slopes }
 }
 
 /** So far a doorway goes on where a part of the room isn't there. */

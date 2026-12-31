@@ -21,6 +21,7 @@ import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
   type Kind,
+  type Picture,
   type Plan,
   readPicture,
   isSameScreen,
@@ -30,7 +31,7 @@ import { foeByMark, kindOf } from "@/src/sim/stepFoes"
 import type { Stats } from "@/src/sim/stats"
 
 /** A room with all of its doors open. */
-const openPlan = (picture: string): Plan => {
+const openPlan = (picture: Picture): Plan => {
   const plan = readPicture(picture)
   return { ...plan, grid: gridWith(plan, plan.doors) }
 }
@@ -187,7 +188,7 @@ const entrances = (name: string, plan: Plan, by: number) =>
 export const testRooms = (isKind: (kind: Kind) => boolean) => {
   const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
   describe.each(templates)("the room %s", (name, template) => {
-    const plan = openPlan(template.picture)
+    const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
@@ -303,7 +304,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
     })
 
     it("is closed all round when its doors are walled up", () => {
-      const { grid } = createRoom(readPicture(template.picture), [], 0)
+      const { grid } = createRoom(readPicture(template), [], 0)
       for (const { column, row } of plan.screens) {
         const isPart = (right: number, down: number) =>
           plan.screens.some((one) =>

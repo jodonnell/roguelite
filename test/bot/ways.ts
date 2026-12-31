@@ -189,7 +189,7 @@ const findWays = (plan: Plan): Ways => {
 const known = new Map<RoomName, Ways>()
 
 export const waysThrough = (room: RoomName): Ways => {
-  const plan = readPicture(rooms[room].picture)
+  const plan = readPicture(rooms[room])
   const open = { ...plan, grid: gridWith(plan, plan.doors) }
   const ways = known.get(room) ?? findWays(open)
   known.set(room, ways)

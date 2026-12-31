@@ -65,7 +65,7 @@ const templates: readonly Template[] = (Object.keys(rooms) as RoomName[]).map(
   (name) => ({
     name,
     kind: rooms[name].kind,
-    plan: readPicture(rooms[name].picture),
+    plan: readPicture(rooms[name]),
   }),
 )
 const countOf = ({ plan }: Template) =>
