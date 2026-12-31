@@ -85,7 +85,7 @@ describe("the grandmother's needle", () => {
   })
 
   it("sews on the boss by a claw", () => {
-    const run = start("#..@..........c..#")
+    const run = start("#..@...........c.#")
     const [foe] = foesOf(run)
     Object.assign(foe, { kind: "tollcrab", attack: "toll", health: 1500 })
     expect(whatOf(useYarn(run))).toContain("sew")
