@@ -105,8 +105,6 @@ export const paperVault: Character = {
         }
       }
     })
-  },
-  front(cut) {
     const wood = { colors: WOOD, light: 0.62, unlit: 0.7 }
     // The beam that holds the pole
     cut(box(600, 148, 720, 26), { ...wood, cut: strips(0, 90) })

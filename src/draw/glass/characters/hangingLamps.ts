@@ -2,6 +2,7 @@ import { bricks, fan, strips } from "../cuts"
 import { arch, box, ellipse } from "../shapes"
 import type { Cutter } from "../sheet"
 import type { Character } from "./character"
+import { ledge } from "./holding"
 import { at, beam, board, cells } from "./joinery"
 
 const STAIR = { colors: ["#6a5a86", "#74628e", "#5f527c", "#7e6a92"] }
@@ -185,6 +186,7 @@ export const hangingLamps: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#9088b4", "#9c94be", "#847caa"],
   hasRoses: false,
   back(cut) {
     // The wall is round: its stones are narrower to both sides.
@@ -285,6 +287,16 @@ export const hangingLamps: Character = {
       const y = 51.2 - i * 0.85
       const x = 22.6 + (52 - y) * 0.232
       beam(cut, [x, y, x + 1.4, y], 0.13, { colors: ["#7a5a4a"], light: 0.44 })
+    }
+  },
+  holds(cut) {
+    // The scaffold is of wood, and all else of stone.
+    for (const [from, to, row] of [
+      [11, 15, 26],
+      [17, 22, 29],
+      [17, 21, 34],
+    ] as const) {
+      ledge(cut, [from, to, row], { colors: ["#b08258", "#bc8e64", "#a2764e"] })
     }
   },
 }

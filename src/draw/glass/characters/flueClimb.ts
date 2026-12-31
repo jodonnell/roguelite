@@ -131,6 +131,7 @@ export const flueClimb: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#8690ac", "#929cb6", "#7a84a2"],
   hasRoses: false,
   back(cut) {
     // Bricks of the flue. Those over the fire have never been cold.
@@ -214,7 +215,7 @@ export const flueClimb: Character = {
         cells(...points.map((v, i) => (i % 2 ? v : 16 + side * v)))
       cut(mirrored(9, 40, 6, 37, 6, 35.4, 8, 35.4, 15.7, 39, 15.7, 40), {
         colors: COPPER,
-        light: glow(FIRE.x, 41, 11, 0.24, 0.52),
+        light: glow(FIRE.x, 41, 11, 0.12, 0.34),
         unlit: 0.62,
         cut: fan(at(16), at(30), 60),
         lead: 7,
