@@ -3,7 +3,8 @@
  * size, so that what doesn't belong stands out.
  *
  *   npm run sheets                  all of them, in about ten minutes
- *   npm run sheets heroes foes      only these: heroes, foes, things, rooms, play, pages
+ *   npm run sheets heroes foes      only these, of heroes, foes, folk, things, rooms,
+ *                                   play and pages
  *   npm run sheets rooms jarPantry  only what has this in its name
  *
  * Every picture is drawn by the game itself. "things" finds each piece of glass in
@@ -21,7 +22,7 @@ import { createServer } from "vite"
 
 const root = fileURLToPath(new URL("..", import.meta.url))
 const out = process.env.OUT ?? `${root}node_modules/.cache/sheets`
-const kinds = ["heroes", "foes", "things", "rooms", "play", "pages"]
+const kinds = ["heroes", "foes", "folk", "things", "rooms", "play", "pages"]
 const words = process.argv.slice(2)
 const chosen = kinds.filter((kind) => words.includes(kind))
 const only = words.filter((word) => !kinds.includes(word))

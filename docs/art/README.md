@@ -16,7 +16,7 @@ light. They are for reference: the game's own painter is in
 
 ## All of it side by side
 
-`npm run sheets` draws all heroes, foes, things, rooms and pages that there are on a few large sheets, as in the game, before a
+`npm run sheets` draws all heroes, foes, folk, things, rooms and pages on a few large sheets, as in the game, before a
 dark and a light wall. New ones come onto them by themselves. Look at yours there before you push it: what doesn't belong
 stands out at once. `npm run sheets things jar` takes seconds, and all of it takes minutes. See `scripts/sheets.mjs`.
 

@@ -1,5 +1,5 @@
 import { createStage } from "@/src/draw/stage"
-import { layFoes, layHeroes } from "./figures"
+import { layFoes, layFolk, layHeroes } from "./figures"
 import { layGlass } from "./glass"
 import { layPages } from "./pages"
 import { createPaper, laySheets, type Sent } from "./paper"
@@ -16,6 +16,7 @@ stage.app.ticker.stop()
 const layers = {
   heroes: layHeroes,
   foes: layFoes,
+  folk: layFolk,
   things: layGlass,
   pages: layPages,
 }

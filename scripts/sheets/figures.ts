@@ -6,6 +6,7 @@ import {
   picturesOf,
 } from "@/src/draw/foes/figure"
 import { foeGlasses } from "@/src/draw/foes/index"
+import { folkLooks } from "@/src/draw/folk/index"
 import { glassOf } from "@/src/draw/hero"
 import {
   createFigure,
@@ -16,6 +17,8 @@ import { crown } from "@/src/sim/champions/crown"
 import { foes, type FoeName } from "@/src/sim/foes"
 import type { Mood } from "@/src/sim/foes/foe"
 import { statsOf } from "@/src/sim/heirs"
+import type { FolkName } from "@/src/sim/folk"
+import { createGuest } from "@/src/sim/folk/guests"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { stepRun } from "@/src/sim/run"
@@ -23,7 +26,7 @@ import { createFoe, kindOf } from "@/src/sim/stepFoes"
 import { type WeaponName, weapons } from "@/src/sim/weapons"
 import { makeHalosAhead } from "@/src/draw/glass/halo"
 import { paintStreaks } from "@/src/draw/glass/streaks"
-import { paintAll, type Wanted } from "./glass"
+import { allGlass, paintAll, type Wanted } from "./glass"
 import { type Paper, shoot } from "./paper"
 import { emptyHall, HALL_FLOOR } from "./runs"
 
@@ -156,5 +159,49 @@ export const layHeroes = async (
         what.destroy({ children: true })
       }
     }
+  }
+}
+
+const FACES = ["plain", "pleased", "cross", "sly", "sad", "gift"] as const
+
+/** Who lives in the castle and doesn't fight, with all faces that they make. */
+export const layFolk = async (
+  stage: Stage,
+  paper: Paper,
+  { isWanted, isMine }: Wanted,
+) => {
+  const all = Object.entries(folkLooks)
+  const glasses = allGlass()
+  for (const [order, [name, look]] of all.entries()) {
+    if (!isMine(order) || !isWanted(name)) continue
+    const own = glasses.filter((one) => one.name.startsWith(`folk/${name}`))
+    const run = emptyHall("bellguard")
+    const at = { room: 0, x: 960, y: 700 }
+    const guest = createGuest(run, name as FolkName, at)
+    const { view, draw } = look.create()
+    await paintAll(stage, [...own.map(({ glass }) => glass), look.keepsake])
+    view.position.set(at.x, at.y)
+    for (const [i, mood] of FACES.entries()) {
+      draw({
+        guest,
+        now: 60,
+        since: 60,
+        mood,
+        mouth: i % 2,
+        jolt: 0,
+        aside: 0,
+        side: 1,
+        roof: 600,
+        pace: 0,
+        chapter: 0,
+        isEnded: false,
+        pointed: -1,
+      })
+      const what = new Container({ children: [view] })
+      const frame = frameAround(what, at.x, at.y, 90)
+      paper.add(order, `${name}: ${mood}`, shoot(stage, what, frame))
+      what.removeChildren()
+    }
+    view.destroy({ children: true })
   }
 }
