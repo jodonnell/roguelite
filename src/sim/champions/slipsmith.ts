@@ -158,6 +158,7 @@ export const slipsmith: Champion = {
   },
   falls: (foe, run) => giveBack(foe, run, Infinity),
   trick: {
+    windupSteps: WINDUP_STEPS,
     acts(foe, run) {
       const { reign } = foe
       if (!reign) return

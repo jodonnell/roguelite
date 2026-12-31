@@ -58,9 +58,9 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
       tone(synth, { from: 520, to: 300, length: 0.14, loud: 0.2 })
     },
     bald(synth) {
-      noise(synth, { from: 4200, to: 500, length: 0.6, loud: 0.26, q: 0.7 })
+      noise(synth, { from: 2600, to: 400, length: 0.6, loud: 0.17, q: 0.7 })
       // He whistles as he comes down.
-      tone(synth, { from: 1100, to: 180, length: 0.9, loud: 0.22 })
+      tone(synth, { from: 880, to: 180, length: 0.9, loud: 0.13 })
     },
   },
   slipsmith: {
@@ -81,7 +81,7 @@ const FEATS: Partial<Record<FoeName, Feats>> = {
   },
   tapewyrm: {
     snaps(synth) {
-      noise(synth, { from: 5200, to: 700, length: 0.16, loud: 0.5, q: 0.6 })
+      noise(synth, { from: 3000, to: 500, length: 0.16, loud: 0.26, q: 0.7 })
       tone(synth, { from: 880, to: 70, length: 0.3, loud: 0.4 })
     },
     cut(synth) {

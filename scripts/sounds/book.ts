@@ -12,6 +12,7 @@ import { weapons } from "@/src/sim/weapons"
 import type { Cue } from "@/src/sound/cues"
 import {
   anticWords,
+  featWords,
   candleWords,
   folkWords,
   furnitureWords,
@@ -223,6 +224,11 @@ export const readBook = (): Book => ({
       "waveComes",
       "arrived",
     ]),
+    entry("hails", { type: "hails", kind: "biter" }),
+    ...featWords().map((told) => {
+      const [kind, what] = split(told)
+      return entry(`${told} feat`, { type: "feat", kind, what })
+    }),
     entry("crownFell", { type: "crownFell", kind: "biter" }),
   ],
   antics: [

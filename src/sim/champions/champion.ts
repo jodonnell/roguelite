@@ -45,7 +45,11 @@ type OwnTrick = Readonly<{
 /** Or it does what it always does, and something more on top of it. */
 type Extra = Readonly<{ extra: (foe: Foe, run: Run) => void }>
 /** Or it does nothing at all as its kind does. All its attacks are called TRICK. */
-type Whole = Readonly<{ acts: FoeKind["act"] }>
+type Whole = Readonly<{
+  acts: FoeKind["act"]
+  /** Its usual wind-up: its warning is heard for as long. */
+  windupSteps: number
+}>
 
 /** A foe of one kind with a name of its own. */
 export type Champion = Readonly<{

@@ -181,6 +181,7 @@ export const crumbailiff: Champion = {
     },
   },
   trick: {
+    windupSteps: WINDUP_STEPS,
     acts(foe, run) {
       const { reign } = foe
       if (!reign) return

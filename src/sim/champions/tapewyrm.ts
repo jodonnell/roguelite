@@ -145,6 +145,7 @@ export const tapewyrm: Champion = {
     onHit() {},
   },
   trick: {
+    windupSteps: WINDUP_STEPS,
     acts(foe, run) {
       const { reign } = foe
       if (!reign) return

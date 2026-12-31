@@ -173,6 +173,7 @@ export const lonesole: Champion = {
     },
   },
   trick: {
+    windupSteps: WINDUP_STEPS,
     acts(foe, run) {
       switch (foe.mood) {
         case "idle": {
