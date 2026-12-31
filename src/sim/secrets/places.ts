@@ -5,6 +5,7 @@ import { CELL, cellAt, type Grid, isSlope } from "@/src/sim/grid"
 import { draw, type Keeper } from "@/src/sim/random"
 import { isSameScreen, screenAt } from "@/src/sim/rooms/template"
 import type { Room, Run } from "@/src/sim/state"
+import { farOf } from "@/src/sim/traps/trap"
 
 /*
  * Where something can stand or hang in a room, whatever its size and outline. Only
@@ -146,13 +147,21 @@ const around = ({ x, y }: Place, aside: number, up: number): Box => ({
 
 /** What is there already, and may not be stood in front of. */
 const taken = (run: Run, at: number): Box[] => {
-  const { doors, props, stands, lecterns, pieces } = run.rooms[at]
+  const { doors, props, stands, lecterns, pieces, traps } = run.rooms[at]
   const { seller } = run.finds
   return [
     ...doors.map(({ box }) => grow(box, FROM_DOOR)),
     ...[...props, ...stands, ...lecterns].map((one) =>
       grow(around(one, CELL / 2, CELL), FROM_OTHERS),
     ),
+    // Some secrets ask for patience, and nobody has that under a trap.
+    ...traps.flatMap((trap) => {
+      const { x, y } = farOf(trap)
+      const own = trap.plan.far
+        ? [grow({ left: x, right: x, top: y, bottom: y }, CELL)]
+        : []
+      return [trap.box, ...own]
+    }),
     ...(seller?.room === at
       ? [grow(around(seller, 2 * CELL, 4 * CELL), FROM_OTHERS)]
       : []),

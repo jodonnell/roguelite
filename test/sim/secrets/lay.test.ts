@@ -15,7 +15,7 @@ import { createFoe } from "@/src/sim/stepFoes"
 import { hurtHero } from "@/src/sim/hurt"
 import { newRun, play, playUntil } from "../play"
 import { allBut, castleWith, goTo, keepsakeOf, partOf, standAt } from "./hide"
-import { partsOf, solve } from "@/src/sim/secrets/secret"
+import { partsOf, pieceIn, solve } from "@/src/sim/secrets/secret"
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1)
 
@@ -102,6 +102,35 @@ describe("the secrets of a castle", () => {
         }
       }
     }
+  })
+
+  it("are out of reach of every trap", () => {
+    let near = 0
+    for (let seed = 1; seed <= 150; seed += 1) {
+      const run = newRun({ seed })
+      for (const laid of run.secrets.laid) {
+        const { room, parts, sign } = laid
+        const all = [
+          ...parts.map((id) => ({ room, id })),
+          ...(sign ? [{ room: sign.room, id: sign.piece }] : []),
+        ]
+        for (const { room: at, id } of all) {
+          const { traps } = run.rooms[at]
+          const piece = pieceIn(run, at, id)
+          if (!piece || traps.length === 0) continue
+          near += 1
+          for (const { box } of traps) {
+            const isIn =
+              piece.x > box.left &&
+              piece.x < box.right &&
+              piece.y > box.top &&
+              piece.y <= box.bottom
+            expect(isIn, `${laid.kind}, seed ${seed}`).toBe(false)
+          }
+        }
+      }
+    }
+    expect(near).toBeGreaterThan(0)
   })
 
   it("are never needed: no way on is walled up for them", () => {
