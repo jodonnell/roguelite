@@ -8,7 +8,7 @@ export const doorward: HeroKind = {
   knack: "Set down the door, and burst out of it later",
   stats: {
     ...PLAIN_STATS,
-    health: 105,
+    health: 120,
     speed: 8.4,
     weight: 1.3,
     damage: 15,
