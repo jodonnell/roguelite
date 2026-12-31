@@ -135,11 +135,17 @@ export const watch = (run: Run) => {
 
   /** Whether cards were looked at before this step: then finds are bought. */
   let hadCards = false
+  /** The copies of a champion that there were before this step: they pay nothing. */
+  let copies = new Set<number>()
+  const copiesIn = ({ foes }: Room) =>
+    new Set(foes.flatMap(({ id, isCopy }) => (isCopy ? [id] : [])))
 
   const watchGold = () => {
+    let hit = -1
     for (const event of run.events) {
+      if (event.type === "foeHit") hit = event.foe
       if (event.type === "find") gold -= COST[event.find] ?? 0
-      if (event.type === "foeFell")
+      if (event.type === "foeFell" && !copies.has(hit))
         gold += paid(run, room, kindOf(event.kind).gold)
       if (event.type === "crownFell") {
         gold += paid(run, room, champions[event.kind]?.gold ?? 0)
@@ -161,6 +167,7 @@ export const watch = (run: Run) => {
       tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
     hadCards = run.finds.offer !== null
+    copies = copiesIn(run.rooms[run.at])
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")
   }
 
