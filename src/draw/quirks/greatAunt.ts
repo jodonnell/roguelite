@@ -163,6 +163,9 @@ const LINES = {
 }
 type Cause = keyof typeof LINES
 
+/** Any higher, and what she says would be over her face. */
+const HIGHEST = 260
+
 export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
   const parts = {
     bag: createPart(bag).view,
@@ -240,7 +243,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       // She is right beside her heir while she pulls it up.
       const isHelping = sinceHelp < 40
       across.step(isHelping ? hero.x - facing * 60 : wanted.x)
-      up.step(isHelping ? hero.y - 60 : wanted.y)
+      up.step(isHelping ? hero.y - 60 : Math.max(HIGHEST, wanted.y))
       still = Math.abs(hero.vx) > 1 || hero.move !== "free" ? 0 : still + 1
       if (quiet > 0 || ending) return
       if (isFirst) {
@@ -262,7 +265,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
       parts.head.rotation = wagging
         ? Math.sin(time * 0.2) * 0.08
         : Math.sin(time * 0.04) * 0.04
-      parts.arm.position.set(10, -38)
+      parts.arm.position.set(16, -31)
       parts.arm.rotation = wagging ? -0.35 + Math.sin(time * 0.33) * 0.3 : 0.5
       parts.bag.position.set(-26, -22)
       parts.bag.rotation = Math.sin(time * 0.045 - 1) * 0.2

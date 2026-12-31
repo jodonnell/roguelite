@@ -22,6 +22,8 @@ const PAPER = "#fff4dc"
 const LEAST_STEPS = 110
 const STEPS_PER_LETTER = 2.2
 const EDGE = 14
+/** Health and gold are in one upper corner, and the map in the other. */
+const CORNER = { width: 340, height: 100 }
 
 const createBubble = (text: string) => {
   const line = words(text, 0, 0, { size: 26, wrap: WIDEST })
@@ -93,7 +95,10 @@ export const createSayings = () => {
         wide + EDGE,
         Math.min(STAGE_WIDTH - wide - EDGE, x),
       )
-      shown.position.set(inside, Math.max(high + EDGE, y))
+      const isInCorner =
+        Math.min(inside, STAGE_WIDTH - inside) - wide < CORNER.width
+      const top = isInCorner ? CORNER.height : EDGE
+      shown.position.set(inside, Math.max(high + top, y))
       shown.scale.set(Math.min(1, 0.7 + age * 0.06))
       shown.alpha = Math.min(1, (steps - age) / 14)
     },

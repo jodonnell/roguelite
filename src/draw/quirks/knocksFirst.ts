@@ -36,10 +36,10 @@ export const knocksFirst: QuirkLook = ({ shout, ring }) => {
     step({ events, hero, freeze }) {
       if (events.some(({ type }) => type === "knock")) {
         // On the door behind it, wherever that is.
-        const x = hero.x - hero.facing * 40
+        const x = Math.max(80, Math.min(1700, hero.x - hero.facing * 40))
         knocks = [0, 1].map((i) => ({
-          x: x + i * 22,
-          y: hero.y - 120 - i * 34,
+          x: x + i * 130,
+          y: Math.max(110, hero.y - 120) - i * 14,
           in: 1 + i * KNOCK_STEPS,
         }))
       }
@@ -51,8 +51,8 @@ export const knocksFirst: QuirkLook = ({ shout, ring }) => {
         shout(
           "knock",
           {
-            x: Math.max(80, Math.min(1840, knock.x)),
-            y: Math.max(60, knock.y - 34),
+            x: knock.x,
+            y: knock.y - 34,
           },
           { size: 36, rises: 2 },
         )
