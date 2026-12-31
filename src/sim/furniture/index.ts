@@ -3,6 +3,8 @@ import { chandelier } from "./chandelier"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
 import { knightHand } from "./knightHand"
+import { moth } from "./moth"
+import { nightLamp } from "./nightLamp"
 import { pennyJam } from "./pennyJam"
 import type { FurnitureKind } from "./piece"
 import { popUp } from "./popUp"
@@ -19,6 +21,8 @@ export const furniture = {
   drawer,
   jelly,
   knightHand,
+  moth,
+  nightLamp,
   pennyJam,
   popUp,
   readingPile,
