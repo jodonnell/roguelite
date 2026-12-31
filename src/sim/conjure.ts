@@ -2,13 +2,23 @@ import { holdStill } from "./body"
 import type { GameEvent } from "./events"
 import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
-import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
+import {
+  type Deed,
+  effortOf,
+  type HeldSpell,
+  type Place,
+  type Spell,
+} from "./spells/spell"
 import type { Run } from "./state"
 
 /*
- * Casts the spells that heroes find on their way, one at a time. They come on top
- * of what a hero can do by itself, and it has to fight for each cast: only blows
- * with its weapon bring the next one nearer.
+ * Casts the spells that heroes find on their way. They come on top of what a hero can
+ * do by itself, and it has to fight for each cast: only blows with its weapon bring the
+ * next one nearer.
+ *
+ * It can have two: one in the hand, and one in the pocket. With every cast they change
+ * places, so that what one has conjured is still there when the other comes. Blows
+ * count for the one in the hand until that is full, and then for the other.
  */
 
 /** For how many steps the hero is seen to cast. */
@@ -22,9 +32,21 @@ export const freshSpell = (name: SpellName): HeldSpell => ({
   effort: spellOf(name).cost,
 })
 
-/** How many casts the hero has ready, with the part of the next one. */
+/** How often a spell can be cast by now, with the part of the next time. */
+export const castsIn = ({ name, effort }: HeldSpell): number =>
+  effort / spellOf(name).cost
+
+/** The same for the one in the hand. */
 export const castsOf = ({ spell }: Pick<Run, "spell">): number =>
-  spell ? spell.effort / spellOf(spell.name).cost : 0
+  spell ? castsIn(spell) : 0
+
+const bothOf = ({ spell, pocket }: Run) =>
+  [spell, pocket].filter((held) => held !== null)
+
+/** What is in the pocket comes to the hand. */
+const turnOver = (run: Run) => {
+  if (run.pocket) [run.spell, run.pocket] = [run.pocket, run.spell]
+}
 
 const say = (run: Run, spell: SpellName, deed: Deed) => {
   const { x, y, height } = run.hero
@@ -38,23 +60,59 @@ const say = (run: Run, spell: SpellName, deed: Deed) => {
   })
 }
 
+/** Casts this one of the two, if it can be. It is in the hand meanwhile. */
+const castHeld = (run: Run, held: HeldSpell): boolean => {
+  const { cost, cast, isReflex } = spellOf(held.name)
+  const { hero } = run
+  // A hurt and a knack leave the hands free for no more than a reflex.
+  if (hero.move !== "free" && !isReflex) return false
+  if (held.effort < cost) return false
+  const isInPocket = held === run.pocket
+  if (isInPocket) turnOver(run)
+  if (!cast(run)) {
+    if (isInPocket) turnOver(run)
+    return false
+  }
+  held.effort -= cost
+  hero.conjuring = CONJURING_STEPS
+  say(run, held.name, "cast")
+  turnOver(run)
+  return true
+}
+
+/** Whether a spell has something to do that can't wait. */
+const isDue = (run: Run, { name }: HeldSpell) => !!spellOf(name).isDue?.(run)
+
+/** Both, in the order in which the key tries them. */
+const inOrder = (run: Run) =>
+  bothOf(run).toSorted((a, b) => Number(isDue(run, b)) - Number(isDue(run, a)))
+
+/** What the key would cast now, and where that would do some good. */
+export const aimsNow = (
+  run: Run,
+): Readonly<{ name: SpellName; places: readonly Place[] }> | null => {
+  if (run.ending) return null
+  const held = inOrder(run).find((one) => castsIn(one) >= 1)
+  if (!held) return null
+  return { name: held.name, places: spellOf(held.name).aims(run) }
+}
+
 export const castFound = (run: Run) => {
   const { hero, spell } = run
-  if (!spell || hero.conjureWait === 0) return
-  const { cost, cast, isReflex } = spellOf(spell.name)
-  // A hurt and a knack leave the hands free for no more than a reflex.
+  if (!spell || hero.conjureWait === 0 || run.ending) return
+  const both = bothOf(run)
+  // The key waits until the hero has its hands free, if there is no reflex.
   const isAble =
     hero.move === "free" ||
-    (isReflex && (hero.move === "hurt" || hero.move === "knack"))
-  if (!isAble || run.ending) return
+    ((hero.move === "hurt" || hero.move === "knack") &&
+      both.some(
+        (held) =>
+          spellOf(held.name).isReflex && (held === spell || isDue(run, held)),
+      ))
+  if (!isAble) return
   hero.conjureWait = 0
-  if (spell.effort < cost || !cast(run)) {
+  if (!inOrder(run).some((held) => castHeld(run, held)))
     say(run, spell.name, "failed")
-    return
-  }
-  spell.effort -= cost
-  hero.conjuring = CONJURING_STEPS
-  say(run, spell.name, "cast")
 }
 
 /** What one hit of the blow that the hero is at brings. One that is held back takes longer. */
@@ -67,13 +125,15 @@ export const chargeSpell = (
   events: readonly GameEvent[],
   effort = effortOfBlow(run),
 ) => {
-  const { spell, stats } = run
-  if (!spell) return
-  const hits = events.filter(({ type }) => type === "foeHit").length
-  const before = Math.floor(castsOf(run))
-  const most = spellOf(spell.name).cost * stats.casts
-  spell.effort = Math.min(most, spell.effort + hits * effort)
-  if (Math.floor(castsOf(run)) > before) say(run, spell.name, "ready")
+  let left = events.filter(({ type }) => type === "foeHit").length * effort
+  for (const held of bothOf(run)) {
+    const before = Math.floor(castsIn(held))
+    const most = spellOf(held.name).cost * run.stats.casts
+    const taken = Math.min(left, Math.max(0, most - held.effort))
+    held.effort += taken
+    left -= taken
+    if (Math.floor(castsIn(held)) > before) say(run, held.name, "ready")
+  }
 }
 
 /** What was conjured goes on, whatever the hero holds by now. */
@@ -86,9 +146,16 @@ export const stepConjured = (run: Run) => {
   }
 }
 
-/** Lets a spell that is ready see all that has happened in this step. */
-export const watchSpell = (run: Run) => {
-  const { spell } = run
-  if (!spell || run.ending || castsOf(run) < 1) return
-  spellOf(spell.name).watch?.(run)
+/** What was conjured stays behind with a room, and a worn spell is as new. */
+export const leaveSpells = (run: Run) => {
+  run.conjured = []
+  for (const held of bothOf(run)) delete held.cracks
+}
+
+/** Lets each spell that is ready see all that has happened in this step. */
+export const watchSpells = (run: Run) => {
+  if (run.ending) return
+  for (const held of bothOf(run)) {
+    if (castsIn(held) >= 1) spellOf(held.name).watch?.(run)
+  }
 }

@@ -95,6 +95,11 @@ export const SHOTS: Readonly<Record<ShotLook, (synth: Synth) => void>> = {
   surf(synth) {
     noise(synth, { from: 900, to: 300, length: 0.16, loud: 0.2, q: 0.6 })
   },
+  /** One of the Hundredwight's little ones: iron, and a squeak. */
+  ounce(synth) {
+    bar(synth, { pitch: vary(988, 0.05), length: 0.09, loud: 0.2 })
+    squeak(synth, { from: 990, to: 700, after: 0.03, length: 0.06, loud: 0.2 })
+  },
   penny: (synth) => pennyLands(synth),
   pillow(synth) {
     noise(synth, { from: 620, to: 180, length: 0.16, loud: 0.34 })

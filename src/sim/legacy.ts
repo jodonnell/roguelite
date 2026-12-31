@@ -8,6 +8,7 @@ import { bringHome, createWardrobe, type Wardrobe } from "./gear/wardrobe"
 import { FIRST_UPGRADE } from "./firstCastle"
 import { almanacFor } from "./almanac"
 import type { Heir } from "./heirs"
+import { createLore, type Lore } from "./hidden/lore"
 import { seedRandom } from "./random"
 import type { Panes } from "./secrets/window"
 import type { Run } from "./state"
@@ -52,6 +53,8 @@ export type Legacy = {
   days: Day[]
   /** What those who live in the castle know of them. */
   folk: Known
+  /** What they know of rooms that nobody knows of. */
+  lore: Lore
   /** What it has to wear. */
   gear: Wardrobe
   /** Whether it was told what happened to the castle. */
@@ -71,6 +74,7 @@ export const createLegacy = (seed: number): Legacy => ({
   endings: 0,
   days: [],
   folk: {},
+  lore: createLore(),
   gear: createWardrobe(),
   hasHeard: false,
 })
@@ -206,6 +210,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   const hasWon = ending === "won"
   legacy.gold += gold
   legacy.panes = panes
+  legacy.lore = run.hidden.lore ?? legacy.lore
   if (hasWon) {
     legacy.bosses += 1
     legacy.brightest = Math.max(legacy.brightest, candles.lit.length)

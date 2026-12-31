@@ -3,6 +3,7 @@ import { champions } from "@/src/sim/champions"
 import { findNames } from "@/src/sim/finds"
 import { type FoeName, foes } from "@/src/sim/foes"
 import type { FoeKind } from "@/src/sim/foes/foe"
+import { ATTACKS as HUNDREDWIGHT_ATTACKS } from "@/src/sim/foes/hundredwightAttacks"
 import { ATTACKS as TOLLCRAB_ATTACKS } from "@/src/sim/foes/tollcrabAttacks"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type PairName, pairs } from "@/src/sim/pairs"
@@ -56,6 +57,7 @@ const ATTACKS: Partial<Record<FoeName, readonly string[]>> = {
     "moult",
     "leak",
   ],
+  hundredwight: Object.keys(HUNDREDWIGHT_ATTACKS),
   huffkin: ["barge", "puffs", "chord", "skylark", "pogo"],
   omnibus: ["", "snap"],
   puddlewick: ["", "round"],
