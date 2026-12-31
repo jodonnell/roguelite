@@ -1,7 +1,7 @@
 import { type Box, boxOf, overlaps } from "@/src/sim/body"
 import { heroes } from "@/src/sim/heroes"
 import type { Run } from "@/src/sim/state"
-import { trapKind } from "@/src/sim/stepTraps"
+import { hitTraps, trapKind } from "@/src/sim/stepTraps"
 import { type TrapName, traps } from "@/src/sim/traps"
 import { boxOfPlan, type Trap } from "@/src/sim/traps/trap"
 import { play } from "../play"
@@ -17,6 +17,16 @@ const FRAILEST = Math.min(
   ...Object.values(heroes).map(({ stats }) => stats.health),
 )
 
+/** Hits one after another of what can be hit, as some traps wait for that. */
+const provoke = (run: Run, step: number) => {
+  const trap = trapIn(run)
+  if (step % 300 !== 299 || trap.mood !== "idle") return
+  const handles = trapKind(trap.kind).handles?.(trap) ?? []
+  const handle = handles.at(-1 - (Math.floor(step / 300) % handles.length))
+  run.hero.struck = []
+  if (handle) hitTraps(run, handle, { direction: 1, isPlunge: false })
+}
+
 /** Plays with a hero that nothing can hurt, here and there in the trap. */
 const watch = (kind: TrapName, look: (trap: Trap, run: Run) => void) => {
   const box = boxOfPlan(PLANS[kind])
@@ -27,6 +37,7 @@ const watch = (kind: TrapName, look: (trap: Trap, run: Run) => void) => {
       putHero(run, box.left + part * (box.right - box.left))
       play(run, i % 90 === 40 ? { attack: true } : {}, 1)
       look(trapIn(run), run)
+      provoke(run, i)
     }
   }
 }
@@ -82,18 +93,23 @@ describe.each(kinds)("the trap %s", (kind) => {
     const { damage, foeDamage } = trapKind(kind)
     expect(foeDamage).toBeGreaterThan(damage)
     const { run, trap } = hallWith(PLANS[kind])
-    const { left, right } = trap.box
+    const { left, right, top, bottom } = trap.box
     const places = Array.from({ length: 9 }, (_, i) => (i + 0.5) / 9)
     const crowd = places.map((part) => {
-      const foe = putFoe(run, left + part * (right - left), trap.box.bottom)
+      const foe = putFoe(run, left + part * (right - left), bottom)
       foe.health = 9999
       return foe
     })
     for (let i = 0; i < LONG; i += 1) {
       run.hero.safeSteps = 99
       putHero(run, (left + right) / 2)
-      for (const foe of crowd) foe.stunSteps = 99
+      // All over it, some at the bottom and some higher up.
+      crowd.forEach((foe, n) => {
+        foe.y = bottom - ((n % 3) / 3) * (bottom - top)
+        foe.stunSteps = 99
+      })
       play(run, {}, 1)
+      provoke(run, i)
     }
     expect(crowd.some(({ health }) => health < 9999)).toBe(true)
   })

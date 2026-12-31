@@ -35,4 +35,5 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     columns: 24,
     rows: 13,
   },
+  choir: { kind: "choir", column: 4, row: FLOOR - 9, columns: 24, rows: 9 },
 }
