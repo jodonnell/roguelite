@@ -4,7 +4,7 @@ import { type Input, NO_INPUT } from "@/src/sim/input"
 import { draw, type Keeper } from "@/src/sim/random"
 import { stepRun } from "@/src/sim/run"
 import type { Run } from "@/src/sim/state"
-import { holdOnLedges } from "@/src/sim/stepFurniture"
+import { askedOf, holdOnLedges, strikeFurniture } from "@/src/sim/stepFurniture"
 import { type Ways, waysThrough } from "../bot/ways"
 
 /*
@@ -115,7 +115,12 @@ const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
   const ways = waysThrough(template, run.heir.hero)
   const steps = ways.stepsTo(ways.exits[door])
   let left = PATIENCE
+  let isStuck = false
   while (left > 0) {
+    if (!isStuck && left < PATIENCE / 2) {
+      isStuck = true
+      strikeAll(run)
+    }
     const all = TRIES.map((one) => ({
       one,
       far: farAfter(run, ways, steps, door, one),
@@ -138,6 +143,15 @@ const leaveBy = (keeper: Keeper, run: Run, door: number): number | null => {
     }
   }
   return null
+}
+
+/** Turns all that asks for a blow, as some of it only helps on one side at a time. */
+const strikeAll = (run: Run) => {
+  for (const piece of run.rooms[run.at].pieces) {
+    for (const box of askedOf(piece, run).slice(0, 1)) {
+      strikeFurniture(run, box, [])
+    }
+  }
 }
 
 type Way = Readonly<{ room: number; door: number }>

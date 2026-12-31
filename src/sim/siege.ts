@@ -1,4 +1,5 @@
 import type { Almanac } from "./almanac"
+import type { Attraction } from "./attractions"
 import { type Box, boxOf, overlaps } from "./body"
 import { crowned, isFree } from "./champions/court"
 import { byBoldness } from "./climb"
@@ -7,7 +8,7 @@ import type { FoeName } from "./foes"
 import type { Foe } from "./foes/foe"
 import { CELL, type Cell, cellAt, type Grid, isSlope } from "./grid"
 import { PROPS } from "./props"
-import { draw, type Keeper, pick } from "./random"
+import { type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { rooms } from "./rooms"
 import { type Plan } from "./rooms/template"
@@ -48,8 +49,6 @@ export type Siege = {
   bars: Bar[]
 }
 
-/** So many castles in a hundred have a second room with gates. One is in each. */
-const TWO_ODDS = 60
 const LEAST_AWAY = 2
 const LEAST_FOES = 2
 const SECOND_LEAST_SCREENS = 2
@@ -140,15 +139,17 @@ const besiege = (
   plan: Plan,
   { exits }: InCastle,
   almanac: Almanac,
+  holds: readonly Attraction[],
 ) => {
-  const isFar = room.boldness >= FAR && almanac.has("custom", "champions")
+  const isFar = room.boldness >= FAR
+  const isLed = isFar && holds.includes("champions")
   const many = Math.round(byBoldness(room.boldness, ...WAVE))
   const waves = Array.from({ length: isFar ? 2 : 1 }, (_, i) =>
     // The last of three has a champion instead.
-    drawGuests(keeper, room, isFar && i > 0 ? many - 1 : many, almanac),
+    drawGuests(keeper, room, isLed && i > 0 ? many - 1 : many, almanac),
   )
   const gates = exits.map(({ door }) => plan.doors[door].box)
-  prepare(room, plan, { gates, waves, hasLord: isFar })
+  prepare(room, plan, { gates, waves, hasLord: isLed })
 }
 
 const hasLord = ({ foes }: Room) => foes.some(({ reign }) => reign)
@@ -159,8 +160,8 @@ const isFit = ({ foes }: Room) =>
   foes.some(({ kind }) => !kindOf(kind).flies && kindOf(kind).goesWith)
 
 /**
- * Gives one hall or two of a castle waves and gates, and the other large ones a second
- * group. A room of the kind "trap" never has any: behind shut gates, its traps might
+ * Gives one hall of a castle waves and gates, if it holds that, and the other large ones
+ * a second group. A room of the kind "trap" never has any: behind shut gates, its traps might
  * leave no answer.
  */
 export const sendMore = (
@@ -169,6 +170,7 @@ export const sendMore = (
   built: readonly Room[],
   plans: readonly Plan[],
   almanac: Almanac,
+  holds: readonly Attraction[],
 ) => {
   // Where there is a champion, it is the end of the fight.
   const halls = built.flatMap((room, i) =>
@@ -177,13 +179,10 @@ export const sendMore = (
       : [],
   )
   const far = halls.filter((i) => places[i].away >= LEAST_AWAY)
-  const isTwice = draw(keeper, 100) < TWO_ODDS
-  const besieged = !almanac.has("custom", "siege") ? 0 : isTwice ? 2 : 1
-  for (let n = 0; n < besieged; n += 1) {
-    const free = far.filter((i) => !built[i].siege)
-    if (free.length === 0) break
-    const chosen = pick(keeper, free)
-    besiege(keeper, built[chosen], plans[chosen], places[chosen], almanac)
+  if (holds.includes("siege") && far.length > 0) {
+    const chosen = pick(keeper, far)
+    const place = places[chosen]
+    besiege(keeper, built[chosen], plans[chosen], place, almanac, holds)
   }
   for (const i of halls) {
     const room = built[i]

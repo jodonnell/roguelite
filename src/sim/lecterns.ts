@@ -1,3 +1,4 @@
+import { holds } from "./attractions"
 import { freshSpell } from "./conjure"
 import { canOpen } from "./finds/offers"
 import { CELL, cellAt } from "./grid"
@@ -13,9 +14,7 @@ export type Lectern = { held: HeldSpell | null; x: number; y: number }
 
 type Place = Readonly<{ x: number; y: number }>
 
-/** Two of three treasure rooms have one. */
-const TREASURE_ODDS = 3
-/** And so has one in this many rooms that are won. */
+/** One in this many rooms that are won has one, and each treasure room. */
 const WON_ODDS = 6
 /** So many cells are free over it, and it is this far from the walls. */
 const CELLS_OVER = 3
@@ -110,13 +109,13 @@ const say = (run: Run, spell: HeldSpell["name"], deed: Deed, { x, y }: Place) =>
   run.events.push({ type: "spell", spell, deed, x, y, reach: 0 })
 
 /**
- * What a castle has to offer from the start: at one side, down on the floor. If they
- * are new to the family, each treasure room has one.
+ * What a castle has to offer from the start, if it has spells: one in each treasure
+ * room, at one side, down on the floor.
  */
-export const placeSpells = (run: Run, areNew = false) => {
+export const placeSpells = (run: Run) => {
+  if (!holds(run, "spells")) return
   run.castle.rooms.forEach(({ template }, at) => {
     if (rooms[template].kind !== "treasure") return
-    if (draw(run, TREASURE_ODDS) === 0 && !areNew) return
     const { grid } = run.rooms[at]
     const x = pick(run, [0.16, 0.84]) * grid[0].length * CELL
     offerSpell(run, at, { x, y: grid.length * CELL })
@@ -126,6 +125,7 @@ export const placeSpells = (run: Run, areNew = false) => {
 /** Now and then, there is one where the last foe of a room fell. */
 export const rewardWithSpell = (run: Run) => {
   const { finds, at } = run
+  if (!holds(run, "spells")) return
   const room = run.rooms[at]
   const { fallen, lecterns, stands } = room
   const last = fallen.at(-1)

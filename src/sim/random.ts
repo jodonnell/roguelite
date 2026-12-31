@@ -36,3 +36,15 @@ export const draw = (keeper: Keeper, max: number): number => {
 
 export const pick = <Item>(keeper: Keeper, items: readonly Item[]): Item =>
   items[draw(keeper, items.length)]
+
+/** All of them in another order. */
+export const shuffled = <Item>(
+  keeper: Keeper,
+  items: readonly Item[],
+): Item[] => {
+  const left = [...items]
+  const found: Item[] = []
+  while (left.length > 0)
+    found.push(...left.splice(draw(keeper, left.length), 1))
+  return found
+}

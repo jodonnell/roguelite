@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
 import { setNames, setOf, SOME, WHOLE } from "@/src/sim/gear"
 import { freshSpell } from "@/src/sim/conjure"
 import { createGear } from "@/src/sim/gear/bag"
 import { drawItem } from "@/src/sim/gear/draws"
 import { pieceNear, PIECE_FALLS } from "@/src/sim/gear/ground"
-import { MATERIALS } from "@/src/sim/gear/materials"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { CELL, cellAt } from "@/src/sim/grid"
 import { statsOf } from "@/src/sim/heirs"
@@ -33,9 +33,9 @@ const pressUp = (run: Run) => {
   return play(run, { up: true }, 2)
 }
 /** Wins the room that the hero is in by a blow, and waits for what falls. */
-const win = (run: Run) => {
+const win = (run: Run, foe: Partial<Foe> = {}) => {
   playUntil(run, isFree)
-  putFoe(run, 90, { health: 1 })
+  Object.assign(putFoe(run, 90, { health: 1 }), foe)
   play(run, { attack: true }, 1)
   const events = playUntil(run, isFree)
   return [...events, ...play(run, {}, PIECE_FALLS + 5)]
@@ -230,13 +230,19 @@ describe("the pieces of a castle", () => {
 })
 
 describe("what foes are made of", () => {
-  const scrapsOf = ({ gear }: Run) =>
-    MATERIALS.reduce((sum, one) => sum + gear.scraps[one], 0)
+  const scrapsOf = ({ gear }: Run) => gear.scraps
 
   it("is gathered as they fall", () => {
     const run = bare()
     for (let i = 0; i < 12; i += 1) win(run)
     expect(scrapsOf(run)).toBeGreaterThan(0)
+  })
+
+  it("is nothing if they were only called, however often", () => {
+    const run = bare()
+    for (let i = 0; i < 12; i += 1) win(run, { isCopy: true })
+    expect(scrapsOf(run)).toBe(0)
+    expect(run.gear.lying).toEqual([])
   })
 
   it("is more for a lord, who has a piece for the family as well", () => {

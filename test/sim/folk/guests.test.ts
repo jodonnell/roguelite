@@ -65,15 +65,10 @@ describe("whoever lives in the castle", () => {
     }
   })
 
-  it("is somebody for sure if the family knows nobody", () => {
+  it("is always somebody, in a castle that has folk", () => {
     expect(choicesFor({})).not.toContain(null)
-  })
-
-  it("is nobody now and then, but mostly somebody", () => {
     const known = { [names[0]]: memory() }
-    const alone = choicesFor(known).filter((name) => name === null).length
-    expect(alone).toBeGreaterThan(0)
-    expect(alone).toBeLessThan(SEEDS / 2)
+    expect(choicesFor(known)).not.toContain(null)
   })
 
   it("is never the same twice in a row", () => {

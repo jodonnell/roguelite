@@ -1,21 +1,16 @@
 import { Container, Graphics, Rectangle } from "pixi.js"
 import { mix } from "@/src/draw/between"
 import { SLOT_WORDS } from "@/src/draw/gear/card"
-import {
-  MATERIAL_COLORS,
-  SET_COLORS,
-  TIER_COLORS,
-} from "@/src/draw/gear/colors"
+import { SCRAP_COLORS, SET_COLORS, TIER_COLORS } from "@/src/draw/gear/colors"
 import { createFramed } from "@/src/draw/gear/framed"
 import { badgeOf } from "@/src/draw/gear/index"
-import { materialGlass } from "@/src/draw/gear/materials"
+import { scrapGlass } from "@/src/draw/gear/scrap"
 import { createPart, preloadGlass } from "@/src/draw/glass/part"
 import { createShards } from "@/src/draw/glass/shards"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createSpring } from "@/src/draw/spring"
 import type { Screen } from "@/src/session/game"
 import { type Item, pieceOf, setOf, sets } from "@/src/sim/gear"
-import { type Material, MATERIALS } from "@/src/sim/gear/materials"
 import { TIERS } from "@/src/sim/gear/tiers"
 import { meltOf } from "@/src/sim/gear/wardrobe"
 import type { Legacy } from "@/src/sim/legacy"
@@ -74,18 +69,15 @@ const createOne = (item: Item, i: number, apart: number, legacy: Legacy) => {
   )
   // What would be left of it.
   const melted = new Container({ y: SHELF_Y + 246 })
-  const left = Object.entries(meltOf(item)) as [Material, number][]
-  left.forEach(([material, count], at) => {
-    const bit = createPart(materialGlass[material]).view
-    bit.scale.set(0.2)
-    bit.x = (at - (left.length - 1) / 2) * 96 - 18
-    const words = say(`+${count}`, bit.x + 38, 0, {
-      ...bare,
-      size: 25,
-      color: MATERIAL_COLORS[material][1],
-    })
-    melted.addChild(bit, words)
+  const bit = createPart(scrapGlass).view
+  bit.scale.set(0.2)
+  bit.x = -20
+  const words = say(`+${meltOf(item)}`, 20, 0, {
+    ...bare,
+    size: 25,
+    color: SCRAP_COLORS[1],
   })
+  melted.addChild(bit, words)
   const mark = new Graphics()
   const about = new Container({
     children: [
@@ -163,7 +155,7 @@ const HINTS_Y = 1044
 /** What came home in a run, and the pot for what the family can't keep. */
 export const createKeepPage = (hands: Hands): Page => {
   const surface = createSurface("keep")
-  preloadGlass(Object.values(materialGlass))
+  preloadGlass([scrapGlass])
   const title = say("What does the family keep?", MIDDLE, 48, { size: 58 })
   const line = say("", MIDDLE, 806, { size: 30, color: PALE })
   const table = new Container()
@@ -263,10 +255,13 @@ export const createKeepPage = (hands: Hands): Page => {
         const melting = isDone ? doneSteps + 1 : 0
         const x = one.view.x
         if (!one.draw(i === chosen, isKept, melting, x, seconds)) return
-        const colors = MATERIALS.filter(
-          (material) => material in meltOf(one.item),
-        ).flatMap((material) => [...MATERIAL_COLORS[material]])
-        shards.burst(POT, { count: 22, colors, vy: -11, speed: 9, size: 20 })
+        shards.burst(POT, {
+          count: 22,
+          colors: SCRAP_COLORS,
+          vy: -11,
+          speed: 9,
+          size: 20,
+        })
         glow?.flash("melt", { from: POT, speed: 500, flash: 1 })
         glow?.flash("embers", { flash: 0.4 })
       })
