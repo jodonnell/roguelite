@@ -113,8 +113,8 @@ const MOST_WIND = 0.9
 /** How dark it is while it rests and can do nothing. */
 const RESTING_LIGHT = 0.74
 /** The glow while it winds up, and while it strikes. */
-const WARNING = "#ff2f14"
-const STRIKING = "#ff8a2e"
+export const WARNING = "#ff2f14"
+export const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
@@ -440,6 +440,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
 
   const step = (foe: Foe, isFrozen: boolean) => {
     isStill = isFrozen
+    const isWarning = foe.mood === "windup"
+    const isDangerous = isWarning || foe.mood === "strike"
+    // Red is danger: it is gone in the step in which a blow breaks an attack off.
+    if (!isDangerous) heat = 0
     if (isFrozen) {
       // A blow is felt at once: all stands where it is.
       was = now
@@ -491,10 +495,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       joint.step(pose[joint.name] ?? {}, speed, down - wasDown, onWorld)
       joint.face(foe)
     }
-    const isWarning = foe.mood === "windup"
-    const hot = isWarning ? 1 : foe.mood === "strike" ? 0.75 : 0
-    heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot || 1)
-    if (hot === 0 && heat < 0.02) heat = 0
+    if (isDangerous) {
+      const hot = isWarning ? 1 : 0.75
+      heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
+    }
     light = mix(light, foe.mood === "rest" ? RESTING_LIGHT : 1, 0.16)
   }
 
@@ -566,6 +570,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     edges,
     shatter(direction) {
       glow.detachAll()
+      // It can do no more harm, so nothing of it is red.
+      for (const { halos } of joints) {
+        for (const place of halos) place.visible = false
+      }
       // What hangs on something comes off before that does.
       wrecks = joints
         .toReversed()
