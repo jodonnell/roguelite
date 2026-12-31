@@ -70,7 +70,7 @@ same in a sound, a shader that doesn't compile, a boss whose fall ends nothing.
 | 2 | b8615f51 | 2244 | 72 s with 2190 tests, 114 s with these | the long fight, the whole run, slopes; `effects.ts` and `view.ts` are split |
 | 3 | 7250b414 | 4257 | 60 to 106 s for each job, after 114 to 175 s of waiting | the rooms, the bots, how the files are dealt out |
 | 4 | a94f8a30 | 6810 | 142 s; 163, 270 and 346 s when jobs waited for a machine for up to 62, 167 and 210 s; 278 and 285 s before | how the tests are loaded, ways, bots, the browser halves |
-| 6 | MAIN | COUNT | 134 s; ROUND | the run through the castle, what the browser tests paint, the search of rooms |
+| 6 | 2d9a0665 | 8940 | 134 s; 211 s on a slow day | the run through the castle, what the browser tests paint, the search of rooms |
 
 In round 1 the longest part was the second half of the browser tests: 45 s, most of it the whole run.
 
@@ -120,7 +120,8 @@ What was done:
 - **Two tests in place of one,** which run side by side, each on its own two cores of the first machine. Both on different machines
   was slower, as the second already has the limits. The pages after the run are waited for in fewer frames.
 - At GitHub they took 34 and 38 s. The halves took 42 and 67 s, then 54 and 59 s, and before 44 to 59 and 69 to 108 s.
-  Their limit is 90 s again.
+  On a day when all took half as long again, both took 48 s and their half 93 s. So their limit is 90 s again.
+- `main` has a page now on which a winner chooses what the family keeps. The test of the boss does that too.
 
 **When a run goes through several castles** (claude/descent), `castle.spec.ts` stops at the first boss, and need not grow.
 `boss.spec.ts` should go on to the last one. `goToBoss` in `e2e/playRun.ts` is the way from where the hero is to the next boss.
@@ -150,7 +151,7 @@ The old test was tried with two of them, passed with both, and so would have mis
 - **A painter that fails:** the game stops the worker and shows something plain, with so many colors that all tests were content,
   also "the room turns into glass". `paintPages` has each such worker told of as an error.
 
-**The unit tests** had grown by a quarter, to 8,553:
+**The unit tests** had grown by a quarter, to 8,553, and since then to 8,864:
 
 - **Trap rooms and hidden rooms** took 152 s of a processor, and take 80. The search worked out the ways of each room for each of nine
   heroes, though they only tell it where to look first. Those of one hero do. If it finds nothing by them, it asks those of the hero
