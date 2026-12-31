@@ -6,7 +6,7 @@ export const grandmother: HeroKind = {
   blurb: "Her rapier is longer than you would think. So is her patience.",
   stats: {
     ...PLAIN_STATS,
-    health: 85,
+    health: 95,
     speed: 9,
     weight: 0.9,
     damage: 9,

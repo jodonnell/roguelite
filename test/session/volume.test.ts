@@ -36,6 +36,18 @@ describe("the volume", () => {
     expect(volume.levels.all).toBe(0)
   })
 
+  it("can be set at once, as with a mouse, and turned off and on", () => {
+    const volume = createVolume(storage)
+    volume.set("music", 3)
+    expect(volume.levels.music).toBe(3)
+    expect(volume.chosen).toBe("music")
+    volume.toggleMute()
+    expect(volume.isMuted).toBe(true)
+    volume.set("all", MOST_VOLUME)
+    expect(volume.isMuted).toBe(false)
+    expect(createVolume(storage).levels).toEqual(volume.levels)
+  })
+
   it("is changed by the arrows only while the game is paused", () => {
     const volume = createVolume(storage)
     const { all, music } = volume.levels

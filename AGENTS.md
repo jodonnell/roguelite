@@ -34,7 +34,8 @@ a second file and line, under the same name, in `src/draw/`.
   how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those
   fast. Its glass points right from the hand, and a test checks that its tip is where the rules hit, for every hero.
 - **A quirk:** `src/sim/quirks/`. `change` changes the stats before a run, `step` does something in every step.
-- **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a place on the page.
+- **An upgrade:** `src/sim/upgrades/`. It changes the stats too, and has a feather of its own in the tail of the hen. Until it
+  gets a picture in `src/draw/upgrades/`, a plain stone stands in for it.
 - **A room:** `src/sim/rooms/`, as a picture. The marks are explained in `template.ts`. The tests find out whether every door
   can be reached with a basic jump: a platform is at most 3 cells above the last.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.

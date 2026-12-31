@@ -5,6 +5,7 @@ import { hurtFoe, hurtHero } from "./hurt"
 import type { Shot, ShotLook } from "./shots"
 import { fillLadle, isLadleFull } from "./soup"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 
 /** From how near a firefly finds a foe, and how sharply it turns to it. */
 const SEEK_WITHIN = 620
@@ -15,7 +16,7 @@ const FRIENDLY_STEPS = 70
 /** What a splash takes, as a part of what the shot does. */
 const SPLASH_PART = 0.5
 
-const UNCUT: readonly ShotLook[] = ["wave", "puddle"]
+const UNCUT: readonly ShotLook[] = ["bell", "knell", "puddle", "wave"]
 
 const burst = (run: Run, shot: Shot) => {
   run.shots = run.shots.filter((other) => other !== shot)
@@ -24,11 +25,13 @@ const burst = (run: Run, shot: Shot) => {
   run.events.push({ type: "burst", x, y, shot: look })
 }
 
-/** A ladle has room for anything but a wave, even for burning wax. */
+/** A ladle has room for whatever can be cut, and even for burning wax. */
 const canScoop = (run: Run, { look }: Shot) =>
-  run.stats.ladleful > 0 && !isLadleFull(run) && look !== "wave"
+  run.stats.ladleful > 0 &&
+  !isLadleFull(run) &&
+  (look === "puddle" || !UNCUT.includes(look))
 
-/** Bursts the shots that a swing meets. Nothing stops a wave or burning wax. */
+/** Bursts the shots that a swing meets. Nothing stops a bell, a wave, burning wax or a sound. */
 export const cutShots = (run: Run, box: Box) => {
   for (const shot of run.shots) {
     if (shot.isFriendly || !overlaps(box, boxOf(shot))) continue
@@ -78,7 +81,9 @@ const splash = (run: Run, shot: Shot, hit: Foe) => {
 /** Tells whether it hit something. */
 const hitFoe = (run: Run, shot: Shot): boolean => {
   const { foes } = run.rooms[run.at]
-  const foe = foes.find((one) => overlaps(boxOf(one), boxOf(shot)))
+  const foe = foes.find((one) =>
+    boxesOf(one).some((box) => overlaps(box, boxOf(shot))),
+  )
   if (!foe) return false
   hurtFoe(run, foe, shot.damage, shot.vx < 0 ? -1 : 1)
   splash(run, shot, foe)
@@ -93,11 +98,12 @@ export const stepShots = (run: Run) => {
     holdStill(shot)
     shot.age += 1
     if (shot.isFriendly) seekFoe(run, shot)
+    shot.vx += shot.drift ?? 0
     shot.vy += shot.gravity
     shot.x += shot.vx
     shot.y += shot.vy
     const hasHit = shot.isFriendly ? hitFoe(run, shot) : hitHero(run, shot)
-    if (hasHit || isInWall(run, shot)) burst(run, shot)
+    if ((hasHit && !shot.goesOn) || isInWall(run, shot)) burst(run, shot)
     else if (shot.isFriendly && shot.age > FRIENDLY_STEPS) burst(run, shot)
     else if (shot.lasts && shot.age > shot.lasts) burst(run, shot)
   }

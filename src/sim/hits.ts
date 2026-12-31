@@ -1,10 +1,11 @@
-import { type Box, boxOf, type Direction, overlaps } from "./body"
+import { type Box, type Direction, overlaps } from "./body"
 import type { Foe } from "./foes/foe"
 import { hurtFoe } from "./hurt"
 import { spillCake, spillGold } from "./loot"
 import { boxOfProp, type Prop, PROPS } from "./props"
 import { draw } from "./random"
 import type { Run } from "./state"
+import { boxesOf } from "./stepFoes"
 
 const PROP_FREEZE = 3
 
@@ -46,10 +47,10 @@ export const hitIn = (
 ): boolean => {
   const { hero, stats } = run
   const { foes, props } = run.rooms[run.at]
-  const isMet = (id: number, other: Box) =>
-    !struck.includes(id) && overlaps(box, other)
-  const foesMet = foes.filter((foe) => isMet(foe.id, boxOf(foe)))
-  const propsMet = props.filter((prop) => isMet(prop.id, boxOfProp(prop)))
+  const isMet = (id: number, boxes: readonly Box[]) =>
+    !struck.includes(id) && boxes.some((other) => overlaps(box, other))
+  const foesMet = foes.filter((foe) => isMet(foe.id, boxesOf(foe)))
+  const propsMet = props.filter((prop) => isMet(prop.id, [boxOfProp(prop)]))
   for (const foe of foesMet) {
     struck.push(foe.id)
     hurtFoe(run, foe, damageTo(foe), wayTo(foe), pushTo?.(foe))

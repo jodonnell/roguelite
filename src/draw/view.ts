@@ -1,12 +1,16 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
+import { edgeLight } from "./castle"
+import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
 import { paintAhead } from "./glass/part"
+import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLeavesView } from "./leaves"
 import { INK } from "./look"
+import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
@@ -24,19 +28,21 @@ type View = Readonly<{
 
 const VEIL_FADE = 0.86
 
-export const createView = ({ app, root }: Stage): View => {
+export const createView = ({ app, root }: Stage, hands: Hands): View => {
+  // What hurts comes first, so that its glass is painted before all else.
+  const shots = createShotsView()
   const room = createRoomView()
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
-  const shots = createShotsView()
   const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects()
-  const hud = createHud()
+  const hud = createHud(hands)
   const story = createStory()
-  const screens = createScreens()
-  /** It covers a room for a moment when the hero comes in. */
+  const screens = createScreens(hands)
+  const showCursor = createCursor(app)
+  /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
 
@@ -52,30 +58,40 @@ export const createView = ({ app, root }: Stage): View => {
       effects.view,
     ],
   })
-  const run = new Container({ children: [world, veil, hud.view, story.view] })
+  const edge = new Container({ children: [hud.view, story.view] })
+  const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
   return {
     step(screen) {
       if (screen.name !== "run" || screen.isPaused) return
       const { run: now } = screen
-      if (now.step <= 1 || now.events.some(({ type }) => type === "room")) {
-        veil.alpha = 1
-      }
+      if (now.step <= 1) veil.alpha = 1
       veil.alpha = veil.alpha < 0.02 ? 0 : veil.alpha * VEIL_FADE
+      // When the hero falls, only its own glass still glows.
+      const light = Math.round(255 * (0.1 + 0.9 * castleLight(now)))
+      for (const { view } of [leaves, things, foes]) {
+        view.tint = light * 0x10101
+      }
       room.step(now)
       foes.step(now)
       hero.step(now)
       effects.step(now)
+      hud.step(now)
       story.step(now)
     },
     draw(game, alpha) {
       const { screen } = game
       paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
-      run.visible = screen.name === "run"
+      // After a long wait, it goes on from where it was.
+      const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
+      const isEnding = screen.name === "summary" && !screens.isCovering()
+      run.visible = screen.name === "run" || isEnding
       if (screen.name === "run" && !screen.isPaused) {
         const { x, y } = effects.shake()
-        world.position.set(x, y)
+        const camera = room.camera(screen.run, alpha)
+        world.position.set(camera.x + x, camera.y + y)
+        world.scale.set(camera.scale)
         leaves.draw(screen.run, alpha)
         stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
@@ -83,9 +99,12 @@ export const createView = ({ app, root }: Stage): View => {
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
-        hud.draw(screen.run)
+        hud.draw(game, seconds)
+        edge.alpha = edgeLight(screen.run, alpha)
+        edge.visible = edge.alpha > 0
       }
-      screens.draw(screen, game.legacy)
+      showCursor(screen.name !== "run" || screen.isPaused)
+      screens.draw(game, seconds)
     },
   }
 }
