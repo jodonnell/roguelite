@@ -15,29 +15,25 @@ The first two fights are as they were, to the last random number. A fight with a
 - In the game: start with `/?debug`, and before you enter her hall (`dryingLoft`), type
   `game.screen.run.left = { hasWon: false, beaten: { dryingLoft: 2 } }`. It is drawn from the seed whether she has an idea, and which.
 
-## What the bots say
-
-Decent bots, all nine heroes. The first two rows are real fights, the last is with a hero that can't die, to count what it loses.
+## What decent bots say, with all nine heroes
 
 |                                                   | as before     | elastic       | springs       |
 | ------------------------------------------------- | ------------- | ------------- | ------------- |
 | won, 14000 gold spent (about 50 fights each)      | 22%           | 22%           | 18%           |
 | won, 30000 gold spent (36 fights each)            | 75%           | 67%           | 67%           |
-| lives lost in a whole fight, and how long it took | 2.7, 53 s     | 2.3, 54 s     | 2.9, 51 s     |
+| lives lost and time, if the hero could not die    | 2.7, 53 s     | 2.3, 54 s     | 2.9, 51 s     |
 
-Each hero won against each idea at least once in 4 fights with 30000 gold. All nine are also tested to jump the pull of the elastic.
+Each hero won against each idea at least once in 4 fights with 30000 gold; the angler only once with either. All nine can
+jump the pull of the elastic, which is tested.
 
 ## What is weak
 
-- **They are hardly harder, for a bot.** These differences are within chance. The springs may be a little harder; the elastic is not, as bots
-  jump the pull nearly every time (it hurt them twice in 36 fights). A person has to learn it first. Play it before turning any number.
-- 4 fights for each hero and idea show that it can be won, and not which hero has it hardest. The angler won only 1 of 4 with either.
-- She has the same line each time for an idea, and no new music.
+- **They are hardly harder, for a bot.** These differences are within chance. Bots jump the pull of the elastic nearly every time (it hurt
+  them twice in 36 fights); a person has to learn it first. Play it before turning any number.
 
 ## For others
 
-- Beaten lords are counted in `src/sim/again.ts`, and kept with each ancestor as `beaten`. It works for any lord. Other "again-" jobs may
-  have built a count of their own: join them into one.
+- `src/sim/again.ts` counts the beaten lords, for any lord. If other "again-" jobs built a count of their own, join them into one.
 - For AGENTS.md, under "Adding to the game": **An idea of a lord**, for families that have beaten it twice: ask `hasIdea(run)` of `again.ts` as
   it wakes, and keep the idea in `foe.idea`. What it does is in a file next to the lord (`eiderdowagerIdeas.ts`), what it brings along is a
   piece of furniture of the same name, and its line is drawn with that (`herLine.ts`).
