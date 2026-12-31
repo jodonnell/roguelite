@@ -125,11 +125,11 @@ describe("three cards", () => {
   it("give the one that is chosen, and the bundle is gone", () => {
     const run = atChest()
     const { cards } = openBundle(run)
-    const [, , last] = cards
-    press(run, "right")
-    press(run, "right")
+    // That one gives another choice.
+    const last = cards.findLastIndex((card) => card !== "greedyWishbone")
+    for (let i = 0; i < last; i += 1) press(run, "right")
     press(run, "attack")
-    expect(run.finds.has).toEqual([last])
+    expect(run.finds.has).toEqual([cards[last]])
     expect(run.finds.offer).toBeNull()
     expect(run.finds.bundles).toHaveLength(0)
     const { step } = run
@@ -199,7 +199,7 @@ describe("a boss", () => {
   })
 
   it("leaves a bundle too, if the run goes on after it", () => {
-    const run = atBoss("dryingLoft")
+    const run = atBoss("bellChamber")
     const [boss] = run.rooms[run.at].foes
     run.hero.x = boss.x
     // It has come down, and has its guard down too.

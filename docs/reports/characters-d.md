@@ -94,7 +94,8 @@ All of them push an event, and have the plain knock until then. The words are th
 - Gold comes only the first time from anything that can be struck again.
 - The saw is no way over the wall, as the plan had it: one goes under it. The toad's chest is reached over his tongue. The left
   tower has no door at its foot.
-- With `main` came two foes that suit these rooms: an eavesdropper hangs in the left tower, and a dandelord waits at the toad's.
+- With `main` came three foes that suit these rooms: an eavesdropper hangs in the left tower, and a dandelord waits at the toad's.
+  A fortywink sleeps in the kitchen, just where the soup comes down.
 - In the Top Bunk the left loft is a cell higher and wider, so that the first bed is an easy jump. Both foes of the air start
   over the lower half, where the wheel can be used against them.
 - The computer that ran this was set up for a branch of another name. I pushed only to `claude/characters-d`, as I was told.

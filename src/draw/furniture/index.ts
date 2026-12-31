@@ -1,5 +1,6 @@
 import type { FurnitureName } from "@/src/sim/furniture"
 import { aunt } from "./aunt"
+import { bedsheet } from "./bedsheet"
 import { bellows } from "./bellows"
 import { boards } from "./boards"
 import { bubble } from "./bubble"
@@ -31,6 +32,7 @@ import { knightHand } from "./knightHand"
 import { moth } from "./moth"
 import { mouseTrap } from "./mouseTrap"
 import { nightLamp } from "./nightLamp"
+import { ownHouse } from "./ownHouse"
 import { pennyJam } from "./pennyJam"
 import { popUp } from "./popUp"
 import { letterGoose } from "./letterGoose"
@@ -63,6 +65,7 @@ import { fuse } from "./fuse"
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   aunt,
   bedWheel,
+  bedsheet,
   bellows,
   boards,
   bookLift,
@@ -93,6 +96,7 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   mouseTrap,
   nightLamp,
   pan,
+  ownHouse,
   pennyJam,
   pocketWatch,
   popUp,
