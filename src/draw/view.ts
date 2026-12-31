@@ -4,6 +4,7 @@ import { edgeLight } from "./castle"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFoesView } from "./foes"
+import { createGeeseView } from "./geese"
 import { paintAhead } from "./glass/part"
 import { castleLight } from "./glass/nightfall"
 import { createHeroView } from "./hero"
@@ -34,6 +35,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const leaves = createLeavesView()
   const things = createThingsView()
   const foes = createFoesView()
+  const geese = createGeeseView()
   const hero = createHeroView()
   const effects = createEffects()
   const hud = createHud(hands)
@@ -50,6 +52,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       leaves.view,
       things.view,
       foes.view,
+      geese.view,
       shots.view,
       hero.view,
       effects.view,
@@ -72,6 +75,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       }
       room.step(now)
       foes.step(now)
+      geese.step(now)
       hero.step(now)
       effects.step(now)
       hud.step(now)
@@ -92,6 +96,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         leaves.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
+        geese.draw(alpha)
         shots.draw(screen.run, alpha)
         hero.draw(screen.run, alpha)
         effects.draw(alpha)
