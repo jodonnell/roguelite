@@ -1,4 +1,4 @@
-import { boxOf, moveBody, overlaps } from "@/src/sim/body"
+import { type Box, boxOf, moveBody, overlaps } from "@/src/sim/body"
 import { bounce, isPlunging } from "@/src/sim/hero"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
@@ -9,6 +9,7 @@ import {
   conjure,
   type Conjured,
   foesHere,
+  isFree,
   isMet,
   type Spell,
   tell,
@@ -16,6 +17,8 @@ import {
 
 const WIDTH = 52
 const HEIGHT = 46
+/** So far ahead it is not hidden behind the hero. */
+const AHEAD = 58
 const GRAVITY = 1.2
 const GROWING_STEPS = 18
 const LASTS = 900
@@ -63,11 +66,18 @@ export const springCabbage: Spell = {
   cost: 110,
   cast(run) {
     run.conjured = run.conjured.filter(({ spell }) => spell !== "springCabbage")
-    const { x, y } = run.hero
+    const { x, y, facing } = run.hero
+    const ahead = x + facing * AHEAD
+    const place: Box = {
+      left: ahead - WIDTH / 2,
+      right: ahead + WIDTH / 2,
+      top: y - HEIGHT,
+      bottom: y,
+    }
     conjure(run, {
       spell: "springCabbage",
       look: "sprout",
-      x,
+      x: isFree(run.rooms[run.at].grid, place) ? ahead : x,
       y,
       width: WIDTH,
       height: HEIGHT,

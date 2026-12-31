@@ -41,10 +41,29 @@ it("keeps the foe from doing anything until it is down again", () => {
   })
 })
 
+it("is planted a step ahead, where the hero doesn't hide it", () => {
+  for (const facing of [1, -1] as const) {
+    const run = holding("springCabbage")
+    run.hero.facing = facing
+    cast(run)
+    const [{ x }] = thingsOf(run, "sprout")
+    expect((x - run.hero.x) * facing).toBeGreaterThan(run.hero.width / 2)
+  }
+})
+
+it("is planted at the feet where a wall is ahead", () => {
+  const run = holding("springCabbage")
+  run.hero.x = CELL + run.hero.width / 2
+  run.hero.facing = -1
+  cast(run)
+  const [{ x }] = thingsOf(run, "sprout")
+  expect(x).toBeCloseTo(run.hero.x, -1)
+})
+
 it("has to grow first", () => {
   const run = holding("springCabbage")
   cast(run)
-  foeOf(run).x = run.hero.x
+  foeOf(run).x = thingsOf(run, "sprout")[0].x
   run.hero.x -= 4 * CELL
   play(run, {}, 3)
   expect(lostBy(run)).toBe(0)
