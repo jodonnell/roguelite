@@ -23,13 +23,6 @@ export const teacupStorm: FindLook = {
       light: 1.5,
       outer: 4,
     }),
-    pane(ellipse(60, -14, 9, 17), "#e8faff", { light: 1.4, outer: 4 }),
-    pane(ellipse(54, 6, 24, 16), ["#ffd23e", DARK, "#ffd23e", DARK], {
-      cut: strips(0, 11),
-      inner: 1.5,
-      light: 1.4,
-      outer: 5,
-    }),
     pane(
       [44, 26, 70, 20, 82, 34, 74, 54, 50, 60, 48, 48, 64, 42, 66, 34, 46, 38],
       "#f0c86a",
@@ -44,5 +37,12 @@ export const teacupStorm: FindLook = {
       outer: 3,
     }),
     pane([-58, 74, 48, 74, 34, 86, -44, 86], "#f0c86a"),
+    pane(ellipse(48, -58, 11, 19), "#e8faff", { light: 1.4, outer: 4 }),
+    pane(ellipse(46, -32, 28, 18), ["#ffd23e", DARK, "#ffd23e", DARK], {
+      cut: strips(0, 11),
+      inner: 1.5,
+      light: 1.4,
+      outer: 5,
+    }),
   ],
 }
