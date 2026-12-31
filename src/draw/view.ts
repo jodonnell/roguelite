@@ -235,6 +235,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         if (next) {
           room.prepare(next)
           furniture.prepare(next)
+          quirks.prepare(next)
+          hud.prepare()
+          hero.prepare(next)
         }
       }
       sendNext(app.renderer)

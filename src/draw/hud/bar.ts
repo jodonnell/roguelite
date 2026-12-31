@@ -1,6 +1,7 @@
 import { Container, Graphics } from "pixi.js"
 import { strips } from "@/src/draw/glass/cuts"
-import { createPart } from "@/src/draw/glass/part"
+import { createPart, preloadGlass } from "@/src/draw/glass/part"
+import type { Glass } from "@/src/draw/glass/paintPart"
 
 type BarLook = Readonly<{
   /** Of one pane. */
@@ -13,6 +14,8 @@ type BarLook = Readonly<{
 
 type Bar = Readonly<{
   view: Container
+  /** Has it painted before all that was wanted until now. */
+  prepare: () => void
   /** `count` is how many panes it has now, and `part` how full they are. */
   draw: (count: number, part: number, seconds: number) => void
 }>
@@ -56,8 +59,8 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
     inner: 3.4,
     points: boxOf(0, 0, long, height),
   }
-  const lit = createPart([{ ...flat, colors, light: 1.12 }])
-  const ground = createPart([
+  const litGlass: Glass = [{ ...flat, colors, light: 1.12 }]
+  const groundGlass: Glass = [
     {
       points: boxOf(-RIM, -RIM, long + RIM * 2, height + RIM * 2),
       colors: GOLD,
@@ -67,8 +70,8 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
       outer: 3,
     },
     { ...flat, colors: ["#2a2452", "#322a5c", "#241f4a"], light: 0.5 },
-  ])
-  const end = createPart([
+  ]
+  const endGlass: Glass = [
     {
       points: arrowOf(height),
       colors: ["#ffcf5a"],
@@ -76,7 +79,10 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
       light: 0.95,
       outer: 5,
     },
-  ])
+  ]
+  const lit = createPart(litGlass)
+  const ground = createPart(groundGlass)
+  const end = createPart(endGlass)
   // They are only seen until the glass is painted.
   const rim = RIM + 3
   const night = new Graphics()
@@ -116,6 +122,7 @@ export const createBar = ({ width, height, most, colors }: BarLook): Bar => {
   let glares = 0
   return {
     view,
+    prepare: () => preloadGlass([litGlass, groundGlass, endGlass], true),
     draw(count, part, seconds) {
       const now = Math.max(0, Math.min(1, part))
       const across = count * width

@@ -31,6 +31,8 @@ export const drawHero = (name: HeroName, worn: Worn = {}): Container =>
 const NOWHERE = { x: 0, y: 0, turn: 0 }
 type HeroView = HeroFigure &
   Readonly<{
+    /** Has the hero of a run painted before it begins. */
+    prepare: (run: Run) => void
     /** What of its knack is seen behind the foes. */
     far: Container
     /** The gauge of its knack, where it belongs at the health bar. */
@@ -130,6 +132,7 @@ export const createHeroView = (sparks: Sparks): HeroView => {
 
   return {
     view,
+    prepare: (run) => preloadGlass(picturesOf(glassOf(run)), true),
     spots() {
       if (!shown) return { crown: NOWHERE, back: NOWHERE }
       const { crown, back } = shown.figure.spots()

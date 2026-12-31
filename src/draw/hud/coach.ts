@@ -4,6 +4,7 @@ import type { Game } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import { heroes } from "@/src/sim/heroes"
 import { spells } from "@/src/sim/spells"
+import type { Spell } from "@/src/sim/spells/spell"
 import type { Run } from "@/src/sim/state"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { createHints, type Deed } from "@/src/draw/pages/keys"
@@ -52,7 +53,10 @@ export const createCoach = (): Coach => {
     }
     if (stats.fireflies > 0 && !knack)
       more.push(["spell", "Send out fireflies"])
-    if (spell) more.push(["conjure", spells[spell.name].name])
+    if (spell) {
+      const { name, when }: Spell = spells[spell.name]
+      more.push(["conjure", when ? `${name}, ${when}` : name])
+    }
     return more.filter(isNew)
   }
 

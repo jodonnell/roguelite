@@ -32,6 +32,7 @@ const NAMES: Readonly<Record<VolumeRow, string>> = {
 const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
+const BLURB = { sizes: [21, 20, 19, 18, 17, 16], wrap: 262, high: 52 }
 
 /** Its knack has the key of the spell, if it has one. */
 const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
@@ -54,6 +55,24 @@ const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
     : []),
 ]
 
+/** What the found spell does, under its name: smaller, until it fits there. */
+const createBlurb = (blurb: string, x: number, y: number) => {
+  const { sizes, wrap, high } = BLURB
+  const at = (size: number) => {
+    const text = say(blurb, x, y, { size, wrap, color: PALE, isBare: true })
+    text.style.align = "left"
+    text.anchor.set(0, 0)
+    return text
+  }
+  let text = at(sizes[0])
+  for (const size of sizes.slice(1)) {
+    if (text.height <= high) break
+    text.destroy()
+    text = at(size)
+  }
+  return text
+}
+
 /** The castle as far as it is known, below the heir. */
 const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }
 
@@ -68,14 +87,16 @@ const createKeys = (run: Run, device: Device) => {
   // Fewer of them stand in the middle of the same place.
   const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
   return new Container({
-    children: deeds.flatMap(([deed, text], i) => {
+    children: deeds.flatMap<Container>(([deed, text], i) => {
       const y = top + (i % rows) * KEYS_HEIGHT
       // The keys end where their words begin.
       const middle = i < rows ? 920 : 1290
       const keys = keysOf(deed, device)
       keys.position.set(middle - 14 - keys.long, y)
       const label = say(text, middle, y - 1, { size: 25, isBare: true })
-      return [keys, fromLeft(label)]
+      if (deed !== "conjure" || !run.spell) return [keys, fromLeft(label)]
+      const { blurb } = spells[run.spell.name]
+      return [keys, fromLeft(label), createBlurb(blurb, middle, y + 14)]
     }),
   })
 }
