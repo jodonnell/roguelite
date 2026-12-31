@@ -1,19 +1,23 @@
 import { glow, tinkle } from "../glass"
-import { castle } from "../music/castle"
-import { BARS, BEATS, noteAt } from "../music/piece"
+import { line } from "../music/line"
 import { pitchOf } from "../scale"
 import { later, noise, type Synth, tone } from "../synth"
 
+/** The chord above each note that the tune stands on. */
+const CHORDS: Readonly<Record<string, readonly string[]>> = {
+  G2: ["G3", "Bb3", "D4", "G4"],
+  C2: ["G3", "C4", "Eb4", "G4"],
+  Eb2: ["G3", "Bb3", "Eb4", "G4"],
+  Bb2: ["F3", "Bb3", "D4", "F4"],
+  D2: ["F#3", "A3", "D4", "F#4"],
+}
 type Step = Readonly<{ pitch: number; chord: readonly number[] }>
 
-/** The castle's tune, note by note, each with the chord that belongs to it. */
-const TUNE: readonly Step[] = castle.phrases.flatMap(({ tune, chords }) =>
-  Array.from({ length: BARS * BEATS }).flatMap((_, place) => {
-    const bar = Math.floor(place / BEATS)
-    const note = noteAt(tune, { bar, beat: place % BEATS })
-    return note ? [{ pitch: note.pitch, chord: chords[bar].map(pitchOf) }] : []
-  }),
-)
+/** The tune of the pages, note by note, each with the chord that belongs to it. */
+const TUNE: readonly Step[] = line.lines.solo.notes.map(([beat, note]) => {
+  const [, low] = line.ground.findLast(([at]) => at <= beat)!
+  return { pitch: pitchOf(note), chord: CHORDS[low].map(pitchOf) }
+})
 
 const glass = (synth: Synth, pitch: number, loud: number, length: number) => {
   tone(synth, { from: pitch, length, loud })
@@ -22,7 +26,7 @@ const glass = (synth: Synth, pitch: number, loud: number, length: number) => {
 
 /**
  * A feather lights up. The light runs up a chord, and opens into one note of the
- * castle's tune. The next purchase has the next note: whoever wants to know how it
+ * tune of the pages. The next purchase has the next note: whoever wants to know how it
  * goes on has to buy another.
  */
 export const purchase = (synth: Synth, bought: number, isFull: boolean) => {

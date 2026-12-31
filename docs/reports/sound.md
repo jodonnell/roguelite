@@ -1,7 +1,7 @@
 # Sound
 
 Everything is made in code from tones, filtered noise and bells (`src/sound/synth.ts`). There are no recordings, and the
-tunes were written for this game. All that rings is in tune with the music: a mode on D with no sharps or flats.
+tunes were written for this game. All that rings is in tune with the music, which is in G minor.
 
 **I couldn't listen to any of it.** I measured the loudness, length and pitch of each sound, recorded a played run from
 the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
@@ -16,7 +16,7 @@ the browser and looked at its spectrum. Whether it _feels_ good needs your ears.
 - Sounds come from the side of the room they happen on, and all echo in a stone hall.
 - `weapons/` has a voice for each weapon to find, `pages/` the sounds of the book, and `moments.ts` the great moments of a
   run. `homeward.ts` works out how light runs through the castle after a win.
-- `music/` has six pieces. Each part says from which color on it plays along.
+- `music/` has three pieces for strings, and `strings/` those who play them: see `slow-music.md`.
 
 **What still waits:** only the weapons (`weapons/`), until claude/bellguard is merged. `coming.ts` looks for what the rules
 get there by its name and finds nothing until then. After the merge:
@@ -133,7 +133,7 @@ wet finger on the rim of a glass under the notes. None of their tones is above 3
 - The title is left with a chord that opens upwards, and a large page that turns.
 - The heirs: two notes of light, and each of the three has its own. Anything else that is chosen is only a tick.
 - **A purchase:** a seal, a run of glass that gets faster, and then it opens into one long note over a warm chord. That is
-  the next note of the castle's tune. The next purchase has the one after it, so whoever wants to know how it goes on has to
+  the next note of the tune of the pages. The next purchase has the one after it, so whoever wants to know how it goes on has to
   buy another. With the last level of an upgrade the chord comes down once more from the top, to a star.
 - Too dear: two dull knocks on a pane that stays dark.
 - After a run a light flies to the family's window: a tone that rises, trembles, and drops sparks. A bell and a small chord
@@ -148,10 +148,10 @@ wet finger on the rim of a glass under the notes. None of their tones is above 3
   hero's own glass.
 - **The boss comes:** a door, and a whistle that falls. Then it lands, its bell is struck by the floor, and the window rattles.
 - **The castle fills with light** after a win. The boss's music stops, the window bursts, and a drum rolls while the picture
-  draws back. Then light runs from door to door, and each door is a step of a tune. The players join in as in a room that
-  gets its color back: music box, lute, bass, drum, reeds, horn. Each room that was dark adds a glass of its own, from its
-  side. The tune is counted from its end, so it comes home with the last room however large the castle is. Only there the
-  family's sad chord turns into a glad one: that note is in no other tune of the game.
+  draws back. Then light runs from door to door, and each door is a step of a tune on glass, with more panes that ring along
+  each time. Each room that was dark adds a glass of its own, from its side. The tune is counted from its end, so it comes
+  home with the last room however large the castle is. Only there the sad chord turns into a glad one, and the violin leaps
+  up to the same note a moment later.
 
 **What is broken off** falls silent at once: the warning of a foe that is hit out of it, all that a foe says when it falls, and
 everything when the hero leaves the room or the run ends. The moonbob stops snoring before it warns. A dingle that rings for
@@ -162,8 +162,8 @@ nobody only manages five notes.
 It stays behind the music and is never quite the same twice: pitch, length and loudness vary a little, swings go to and fro,
 and two feet never land quite together. Coins keep their tune, and only their weight and timing vary.
 
-Measured at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of the castle's
-music in full color:
+Measured at the first volume, weighted as an ear hears it (A), over an eighth of a second. 0 dB is the middle of what was the
+castle's music then, in full color:
 
 | What              | Before          | Now             |
 | ----------------- | --------------- | --------------- |
@@ -175,34 +175,15 @@ music in full color:
 | A blow that hits  | +6.5 dB         | +0.7 dB         |
 
 A blow is meant to be felt, so it is about as loud as the music and not behind it. What went from it is mostly the bright
-crack: the low thump is nearly as it was. The warnings of foes are 4 to 13 dB above the music. In charcoal the music is some
-8 dB softer, so there a swing is a little louder than it.
+crack: the low thump is nearly as it was.
 
 ## The music
 
-All of it is in bars of seven beats, two and two and three, so that it limps along a little, like the family does. The castle
-has four phrases of four bars that fit in any order, and they are shuffled as its rooms are.
-
-- **The castle** has two pieces. A run keeps one of them all through, and the shape of its castle says which.
-- **The first:** in charcoal there is only wind, a low drone and now and then the first note of a forgotten tune on a music
-  box. With color come a lute, a bass, a drum with a shaker, reeds, and at last a flute that plays the whole tune.
-- **The second:** quicker and lighter, and its bars lean the other way, on three, two and two. Glass and a whistling draught in
-  charcoal, then plucked strings, a bass, drums, bellows between the steps, and a fiddle with the tune.
-- **Treasure rooms:** slow and without a drum. Glass that sings and a music box, then a lute, a bass and a flute with a tune of
-  its own.
-- **The title:** a low hum and one music box in the dark. The others wake up as the sun rises, over four bars.
-- **The boss:** faster and darker, with drums, a crawling bass and a cracked bell. It goes by the boss instead of color. At
-  its first crack a horn joins and then quick strings, at the second a great drum and a choir of bells. Each time it also
-  gets 6% faster, from the next bar on.
-- Another piece begins, and instruments join in or stop, only between two bars: 1.3 s at most in the castle. When the hero
-  falls it stops at once.
-- **The pages:** the castle's tune, slowly, on the music box with a few strings of the lute.
-
-`docs/shots/sound/color-returns.png` is the spectrum of a played room: time goes to the right, and pitch goes up.
+It is slow and sad now, and for strings alone: `slow-music.md` tells of it.
 
 ## What works
 
-- Unit tests cover which cue is heard when, what is broken off, that the music changes between bars, that instruments join as color returns, and the volume. A browser test checks
+- Unit tests cover which cue is heard when, what is broken off, and the volume. A browser test checks
   that nothing is heard before the first key, that sound comes out after it, and that M silences it.
 - I played this in a browser: the title, a purchase, the boss through all its phases, a win, the light after it, and the six
   weapons with claude/bellguard merged. There were no errors. The clapper's full charge I only checked step by step, without
@@ -210,7 +191,6 @@ has four phrases of four bars that fit in any order, and they are shuffled as it
 - A test measures the real wind-up of every foe that has a voice, and checks that its warning lasts about as long. A new voice
   is tested without another line.
 - Nothing goes above 0.96 of what a speaker can play, however much happens at once. Equal cues of one step are heard once.
-- The music takes about 7% of one core of this VM when the game's drawing is left out.
 
 ## How fast it is, measured
 
@@ -270,7 +250,7 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 
 ## What is weak
 
-- Nobody has listened to it yet: the balance, the flute, the horn and the fiddle are the likeliest to need another go.
+- Nobody has listened to it yet: the balance is the likeliest to need another go.
 - That a weapon is known with closed eyes is what they were made for, and their pictures differ. Only ears can tell. The
   hits of the ladle, the pretzel and the woodpecker are the nearest to each other.
 - The bell and the knell that the boss sends out are heard when they leave it, and not as they come nearer.
