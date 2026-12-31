@@ -3,6 +3,7 @@ import { createBag } from "@/src/draw/bag"
 import { FOE_LINES } from "@/src/draw/story/foes"
 import { LINES } from "@/src/draw/story/lines"
 import { ODD_LINES } from "@/src/draw/story/oddities"
+import { createMoments } from "@/src/draw/story/moments"
 import { createTeller } from "@/src/draw/story/teller"
 import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
@@ -110,5 +111,33 @@ describe("the storyteller", () => {
     )
     expect(new Set(all).size).toBe(all.length)
     expect(all.filter((line) => line.length > MOST_LETTERS)).toEqual([])
+  })
+})
+
+describe("the moments of the storyteller", () => {
+  /** Wins one hall after another, and tells how often something was said. */
+  const sayIn = (halls: number) => {
+    const next = createMoments(createTeller())
+    const run = runWith("storyteller")
+    const [foe] = run.rooms[run.at].foes
+    const said = [next(run)]
+    for (let i = 0; i < halls; i += 1) {
+      run.rooms[run.at].foes = [foe]
+      run.events = [{ type: "room", x: 0, y: 0 }]
+      said.push(next(run))
+      run.rooms[run.at].foes = []
+      const fell = { x: 0, y: 0, kind: foe.kind, direction: 1 } as const
+      run.events = [{ type: "foeFell", ...fell }]
+      said.push(next(run))
+    }
+    run.events = []
+    Object.assign(run, { ending: "won", endingSteps: 1 })
+    said.push(next(run))
+    return said.filter((text) => text !== null)
+  }
+
+  it("are three in a run, however long it is", () => {
+    expect(sayIn(4)).toHaveLength(3)
+    expect(sayIn(12)).toHaveLength(3)
   })
 })
