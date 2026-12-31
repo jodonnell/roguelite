@@ -94,6 +94,10 @@ const strikeOut = (run: Run, edge: Conjured): boolean => {
   return !isOver && (isStriking(hero) || hero.thrown !== null)
 }
 
+/** Whether the hero is folded up, and nothing else of it is there. */
+export const isDart = ({ conjured }: Run): boolean =>
+  conjured.some(({ look }) => look === "dart")
+
 export const paperDart: Spell = {
   name: "Paper Dart",
   blurb: "Fly as a dart. Strike out of it, and it hits hard.",

@@ -7,6 +7,8 @@ export type Quirk = Readonly<{
   blurb: string
   /** Changes the hero's stats, before the run begins. */
   change?: (stats: Stats) => void
-  /** Does something of its own in every step of a run. */
+  /** Does something of its own in every step of a run, before blows are dealt. */
   step?: (run: Run) => void
+  /** Answers to what happened in a step, once all of it is over. */
+  react?: (run: Run) => void
 }>
