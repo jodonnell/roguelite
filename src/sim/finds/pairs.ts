@@ -19,7 +19,7 @@ export const pairs: readonly Pair[] = [
   },
   {
     both: ["sockThunder", "duchessCushion"],
-    line: "Every bounce bursts below you and strikes from above.",
+    line: "A bounce bursts below you and strikes from above.",
   },
   {
     both: ["pottersApology", "pickledBees"],

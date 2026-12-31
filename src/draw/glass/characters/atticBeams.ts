@@ -212,7 +212,7 @@ export const atticBeams: Character = {
     // Rafters, and the posts they stand on
     for (const x of range(8, 88, 8)) {
       if (x === 48) continue
-      const foot = x > 79 ? 9 : 16
+      const foot = x > 79 ? 11 : 16
       beam(cut, [x, roofAt(x) - 0.4, x, foot], 12, {
         colors: TIMBER,
         light: 0.38,
@@ -245,15 +245,15 @@ export const atticBeams: Character = {
       cut: upright(80),
     })
     // Uncle's things, along the wall
-    cut(cells(83, 16, 82.6, 12.6, 85, 11.6, 87.4, 12.6, 87, 16), {
+    cut(cells(83, 16, 82.7, 13.4, 85, 12.6, 87.3, 13.4, 87, 16), {
       colors: ["#4a5a78", "#546482"],
       light: 0.42,
       isSoft: true,
       cut: upright(50),
       lead: 5,
     })
-    beam(cut, [89, 16, 92.4, 10.6], 6, { colors: HEMP, light: 0.46 })
-    cut(cells(92.8, 10.2, 91.2, 10.8, 92.6, 11.8), {
+    beam(cut, [88.8, 16, 91, 13], 6, { colors: HEMP, light: 0.46 })
+    cut(cells(91.5, 12.3, 90.2, 12.9, 91.4, 13.7), {
       colors: ["#8a98a8"],
       light: 0.5,
       lead: 3.6,
@@ -267,7 +267,7 @@ export const atticBeams: Character = {
     spine(cut, 31, 53, 9)
     spine(cut, 53, 68, 10)
     for (const x of [80, 88]) {
-      beam(cut, [x, 9.6, x, 16], 12, {
+      beam(cut, [x, 11.6, x, 16], 12, {
         colors: TIMBER,
         light: 0.42,
         cut: level(150),
@@ -288,7 +288,7 @@ export const atticBeams: Character = {
       light: 0.48,
       cut: upright(140),
     })
-    slab(cut, [79, 9 + UNDER_LIP, 95, 10], {
+    slab(cut, [79, 11 + UNDER_LIP, 95, 12], {
       colors: TIMBER,
       light: 0.46,
       cut: upright(150),
