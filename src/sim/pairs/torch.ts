@@ -1,5 +1,5 @@
 import { setMood } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import { daze, flyThere, type Pair } from "./pair"
 
@@ -27,12 +27,14 @@ export const torch: Pair = {
   name: "Torch",
   leads: ["biter"],
   mates: ["candleback"],
-  fits({ lead, mate }, { hero }) {
+  fits({ lead, mate }, { hero, rooms, at }) {
+    const { grid } = rooms[at]
     return (
       mate.isGrounded &&
       Math.hypot(lead.x - mate.x, lead.y - mate.y) < WITHIN &&
       Math.abs(hero.x - mate.x) < WITHIN &&
-      hero.y - ABOVE > CELL + lead.height
+      ceilingAbove(grid, hero.x, hero.y - hero.height) <
+        hero.y - ABOVE - lead.height
     )
   },
   act(team, run, beat) {

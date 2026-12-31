@@ -1,6 +1,6 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
+import { floorUnder } from "@/src/sim/finds/harm"
 import type { Run } from "@/src/sim/state"
 import { placeOf } from "./between"
 import { NO_LEAD } from "./foes/pieces"
@@ -37,18 +37,6 @@ const fire: Glass = [
     outer: NO_LEAD,
   },
 ]
-
-/** The first floor under a place. */
-const floorUnder = (grid: Grid, x: number, y: number) => {
-  const column = Math.floor(x / CELL)
-  let row = Math.floor(y / CELL)
-  while (row < grid.length) {
-    const cell = cellAt(grid, column, row)
-    if (cell === "solid" || isThin(cell)) break
-    row += 1
-  }
-  return row * CELL
-}
 
 type Place = Readonly<{ x: number; y: number }>
 
@@ -148,7 +136,7 @@ export const createPairsView = (): PairsView => {
       const { pair, beat } = lead.bond
       const [a, b] = [middleOf(lead, alpha), middleOf(mate, alpha)]
       if (pair === "airMail" && beat > 0) {
-        const floor = floorUnder(grid, b.x, b.y)
+        const floor = floorUnder(grid, b.x, b.y) ?? run.hero.y
         drawTarget(lines, { x: b.x, y: floor }, mate.width * 1.5, beat > 1)
         if (beat > 2) return
         for (const way of [-1, 1]) {

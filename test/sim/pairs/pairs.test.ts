@@ -6,6 +6,7 @@ import { NO_HELP } from "@/src/sim/help"
 import { hurtFoe } from "@/src/sim/hurt"
 import { type PairName, pairs } from "@/src/sim/pairs"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
+import { walkTo } from "@/src/sim/slopes"
 import type { Run } from "@/src/sim/state"
 import { createFoe } from "@/src/sim/stepFoes"
 import { dodges } from "../dodger"
@@ -275,5 +276,51 @@ describe("Bellwether", () => {
     expect(lead.health).toBe(health)
     hurtFoe(run, lead, 5, lead.facing)
     expect(lead.health).toBe(health - 5)
+  })
+})
+
+/** A gentle hill that rises to the right. */
+const HILL = String.raw`
+################################
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#..............................#
+#.......................//######
+#.....................//########
+#...................//##########
+#.................//############
+#...............//##############
+#.............//################
+#.@.........//##################
+################################
+`
+
+describe("on a hill", () => {
+  it("two still charge from both sides, and crash into each other", () => {
+    const run = runIn(HILL)
+    const { hero } = run
+    const { grid } = run.rooms[run.at]
+    const foot = { x: hero.x, y: hero.y }
+    const placeAt = (column: number) => {
+      const x = column * CELL
+      return { x, y: walkTo(grid, foot, x) ?? 0, isGrounded: true }
+    }
+    Object.assign(hero, placeAt(18), { safeSteps: 1e6 })
+    foesOf(run).push(
+      ...[13, 23].map((column, i) => ({
+        ...createFoe(i ? "buttress" : "candleback", i + 1, 0, 0),
+        ...placeAt(column),
+        facing: i ? (-1 as const) : (1 as const),
+        moodSteps: 25,
+      })),
+    )
+    const events = playUntil(run, () =>
+      foesOf(run).every(({ dazedSteps }) => dazedSteps > 0),
+    )
+    expect(events.some(({ type }) => type === "crash")).toBe(true)
   })
 })

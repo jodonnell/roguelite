@@ -1,6 +1,7 @@
 import { isLedgeAhead } from "@/src/sim/body"
 import type { Foe } from "@/src/sim/foes/foe"
-import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
+import { CELL, cellAt, type Grid } from "@/src/sim/grid"
+import { walkTo } from "@/src/sim/slopes"
 import { bothTo, daze, type Pair } from "./pair"
 
 const LEAST = 2.6 * CELL
@@ -17,17 +18,17 @@ const facing = (foe: Foe, other: Foe) => {
   foe.facing = other.x < foe.x ? -1 : 1
 }
 
-/** Whether they can walk to each other. */
+/** Whether they can walk to each other, over slopes too, but not over spikes. */
 const isOneFloor = (a: Foe, b: Foe, grid: Grid) => {
-  const row = Math.floor((a.y + 1) / CELL)
   const [from, to] = [a.x, b.x].sort((x, y) => x - y)
   for (let x = from; x < to; x += CELL / 2) {
-    const column = Math.floor(x / CELL)
-    const under = cellAt(grid, column, row)
-    if (under !== "solid" && !isThin(under)) return false
-    if (cellAt(grid, column, row - 1) !== "empty") return false
+    const floor = walkTo(grid, a, x)
+    if (floor === null) return false
+    const row = Math.floor(floor / CELL) - 1
+    if (cellAt(grid, Math.floor(x / CELL), row) === "spikes") return false
   }
-  return true
+  const end = walkTo(grid, a, b.x)
+  return end !== null && Math.abs(end - b.y) <= 4
 }
 
 /**
@@ -39,16 +40,15 @@ export const pincers: Pair = {
   leads: ["candleback", "buttress"],
   mates: ["candleback", "buttress"],
   fits({ lead, mate }, { hero, rooms, at }) {
-    if (Math.abs(lead.y - mate.y) > 4 || !lead.isGrounded || !mate.isGrounded)
-      return false
-    if (lead.y - hero.y > 2 * CELL || hero.y - lead.y > 4) return false
+    if (!lead.isGrounded || !mate.isGrounded) return false
     const [a, b] = [lead.x - hero.x, mate.x - hero.x]
     if (a * b > 0) return false
     const ways = [Math.abs(a), Math.abs(b)]
-    return (
-      ways.every((way) => way > LEAST && way < MOST) &&
-      isOneFloor(lead, mate, rooms[at].grid)
-    )
+    if (!ways.every((way) => way > LEAST && way < MOST)) return false
+    const { grid } = rooms[at]
+    const floor = walkTo(grid, lead, hero.x) ?? Infinity
+    const above = floor - hero.y
+    return above <= 2 * CELL && above >= -4 && isOneFloor(lead, mate, grid)
   },
   act(team, run, beat) {
     const { lead, mate } = team

@@ -1,5 +1,5 @@
 import { type Foe, FOE_GRAVITY, setMood } from "@/src/sim/foes/foe"
-import { CELL } from "@/src/sim/grid"
+import { CELL, ceilingAbove } from "@/src/sim/grid"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
 import { bothTo, daze, flyThere, type Pair } from "./pair"
@@ -78,7 +78,9 @@ export const airMail: Pair = {
         return "next"
       }
       case 1: {
-        const least = CELL + book.height + 8
+        const { grid } = run.rooms[run.at]
+        const roof = ceilingAbove(grid, hero.x, hero.y - hero.height)
+        const least = roof + book.height + 8
         const y = Math.max(least, hero.y - hero.height - OVER - pot.height)
         flyThere(book, hero.x, y, CARRY_SPEED)
         if (Math.abs(book.vx) > 1) book.facing = book.vx < 0 ? -1 : 1
