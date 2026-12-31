@@ -126,6 +126,7 @@ export const paperBridge: Character = {
   hasLamps: false,
   hasRoses: false,
   hasSlabs: false,
+  boards: ["#c0a078", "#ccac84", "#b2926c"],
   shine: { x: 3840, y: 1200 },
   sun: { x: 3300, y: -500 },
   back(cut) {
@@ -381,88 +382,6 @@ export const paperBridge: Character = {
         lead: 3,
       })
     }
-  },
-  front(cut) {
-    const paper = { colors: PAPER, light: 0.6, unlit: 0.7 }
-    // The keeper lives in the rock, and is at home.
-    for (const [x, y, wide] of [
-      [4770, 1290, 52],
-      [5020, 1160, 44],
-      [5240, 1330, 60],
-      [5420, 1050, 44],
-      [4980, 1500, 44],
-    ]) {
-      cut(arch(x, y + wide, wide * 2.5, wide * 3), {
-        colors: MAST,
-        light: 0.6,
-        cut: fan(x, y - wide, 11),
-      })
-      cut(arch(x, y + wide, wide * 1.7, wide * 2.5), {
-        colors: GLOW,
-        light: 0.72,
-        unlit: 0.6,
-        cut: (px, py) => (px < x ? 0 : 1) + (py < y - wide * 0.4 ? 2 : 0),
-        lead: 5,
-      })
-    }
-    // The deck and the two sides of the hull, with a fold every few cells
-    const folds = (x: number, y: number) =>
-      Math.floor((x + (y - DECK) * 0.8) / 156) * 2 + (y > DECK + 72 ? 1 : 0)
-    for (const [left, right] of [
-      [1080, 1680],
-      [1980, 3120],
-      [3300, 4080],
-    ]) {
-      cut(box(left, DECK + 16, right - left, 104), { ...paper, cut: folds })
-      cut(limb([left + 10, DECK + 74, right - 10, DECK + 74], [4, 4]), {
-        colors: INK,
-        light: 0.6,
-        cut: strips(0, 120),
-        lead: 2,
-      })
-    }
-    for (const x of [1080, 3960]) {
-      cut(box(x, 1440, 120, 360), { ...paper, cut: shards(110, x) })
-      cut(
-        [
-          x,
-          1790,
-          x + 40,
-          1770,
-          x + 66,
-          1796,
-          x + 96,
-          1774,
-          x + 120,
-          1790,
-          x + 120,
-          1808,
-          x,
-          1808,
-        ],
-        {
-          ...paper,
-          cut: strips(0, 40),
-        },
-      )
-    }
-    // The stern, which goes up in a slope
-    cut(
-      [3300, DECK + 14, 3664, DECK - 164, 4080, DECK - 164, 4080, DECK + 14],
-      {
-        ...paper,
-        cut: (x, y) =>
-          Math.floor((x + (DECK - y) * 0.6) / 128) * 2 + (y > 1240 ? 1 : 0),
-      },
-    )
-    for (const x of [3760, 3920]) {
-      cut(box(x, 1214, 74, 66), {
-        colors: GLOW,
-        light: 0.66,
-        unlit: 0.6,
-        cut: strips(0, 37),
-      })
-    }
     // Hatches are rope nets, and yards have a sail rolled up on them.
     for (const [left, long] of [
       [1680, 300],
@@ -527,7 +446,9 @@ export const paperBridge: Character = {
             y + 54,
           ],
           {
-            ...paper,
+            colors: PAPER,
+            light: 0.6,
+            unlit: 0.7,
             cut: strips(0, wide / 7),
             lead: 5,
           },
@@ -565,6 +486,88 @@ export const paperBridge: Character = {
         light: 0.62,
         unlit: 0.7,
         cut: strips(0, 60),
+      })
+    }
+  },
+  front(cut) {
+    const paper = { colors: PAPER, light: 0.6, unlit: 0.7 }
+    // The keeper lives in the rock, and is at home.
+    for (const [x, y, wide] of [
+      [4770, 1290, 52],
+      [5020, 1160, 44],
+      [5240, 1330, 60],
+      [5420, 1050, 44],
+      [4980, 1500, 44],
+    ]) {
+      cut(arch(x, y + wide, wide * 2.5, wide * 3), {
+        colors: MAST,
+        light: 0.4,
+        cut: fan(x, y - wide, 11),
+      })
+      cut(arch(x, y + wide, wide * 1.7, wide * 2.5), {
+        colors: GLOW,
+        light: 0.5,
+        unlit: 0.6,
+        cut: (px, py) => (px < x ? 0 : 1) + (py < y - wide * 0.4 ? 2 : 0),
+        lead: 5,
+      })
+    }
+    // The deck and the two sides of the hull, with a fold every few cells
+    const folds = (x: number, y: number) =>
+      Math.floor((x + (y - DECK) * 0.8) / 156) * 2 + (y > DECK + 72 ? 1 : 0)
+    for (const [left, right] of [
+      [1080, 1680],
+      [1980, 3120],
+      [3300, 4080],
+    ]) {
+      cut(box(left, DECK + 16, right - left, 104), { ...paper, cut: folds })
+      cut(limb([left + 10, DECK + 74, right - 10, DECK + 74], [4, 4]), {
+        colors: INK,
+        light: 0.6,
+        cut: strips(0, 120),
+        lead: 2,
+      })
+    }
+    for (const x of [1080, 3960]) {
+      cut(box(x, 1440, 120, 360), { ...paper, cut: shards(110, x) })
+      cut(
+        [
+          x,
+          1790,
+          x + 40,
+          1770,
+          x + 66,
+          1796,
+          x + 96,
+          1774,
+          x + 120,
+          1790,
+          x + 120,
+          1808,
+          x,
+          1808,
+        ],
+        {
+          ...paper,
+          cut: strips(0, 40),
+        },
+      )
+    }
+    // The stern, which goes up in a slope
+    cut(
+      [3300, DECK + 14, 3664, DECK - 164, 4080, DECK - 164, 4080, DECK + 14],
+      {
+        ...paper,
+        cut: (x, y) =>
+          Math.floor((x + (DECK - y) * 0.6) / 128) * 2 + (y > 1240 ? 1 : 0),
+      },
+    )
+    for (const x of [3760, 3920]) {
+      cut(box(x, 1214, 74, 66), {
+        colors: GLOW,
+        light: 0.66,
+        unlit: 0.6,
+        cut: strips(0, 37),
       })
     }
   },

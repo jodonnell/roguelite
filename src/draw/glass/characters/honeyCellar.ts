@@ -192,6 +192,7 @@ export const honeyCellar: Character = {
   hasNave: false,
   hasLamps: false,
   hasSlabs: false,
+  boards: ["#e0c890", "#ead49e", "#d4ba82"],
   hasRoses: false,
   back(cut) {
     cut(box(0, 0, at(32), at(36)), {

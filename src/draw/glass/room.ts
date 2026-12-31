@@ -6,9 +6,9 @@ import type { Plan } from "@/src/sim/rooms/template"
 import { type Cells, createCells, isSlant } from "./cells"
 import { characters } from "./characters"
 import type { Character } from "./characters/character"
+import { ledge } from "./characters/holding"
 import { shards } from "./cuts"
 import { cutDeck, cutDeckEdge } from "./decks"
-import { behind } from "./behind"
 import { cutWays, lanternsOf, type Way } from "./doors"
 import { type Footing, planFootings } from "./footing"
 import { cutFront } from "./front"
@@ -17,6 +17,7 @@ import { cutHall } from "./hall"
 import { layerArea, type LayerName, toLayer, toRoom } from "./layers"
 import { scatter } from "./noise"
 import { arch, box, ellipse, lancet, limb, spansOf } from "./shapes"
+import { lifting, receding } from "./recede"
 import { createSheet, type Cutter, type Sheet } from "./sheet"
 import { cutLips, cutStone } from "./stone"
 import { type Bay, cutWall } from "./wall"
@@ -58,6 +59,9 @@ export type RoomPlan = Readonly<{
   /** Which room it is, if it has a character of its own. */
   name?: RoomName
 }>
+
+/** The front of what one stands on, wherever a room says nothing else. */
+const PALE_WOOD = ["#a8765c", "#b48266", "#9c6c56", "#ba8a6a"]
 
 const outlineOf = ({ shape, width, height }: Picture, grow = 0) => {
   const w = width + grow * 2
@@ -193,7 +197,7 @@ const cutWindow = (
 ) => {
   const { x, y, scale } = place
   const { width, height } = picture
-  const cutFrame = sheet.cutterAt({ x, y, scale })
+  const cutFrame = receding(sheet.cutterAt({ x, y, scale }))
   cutFrame(outlineOf(picture, 26), {
     colors: mood.column,
     light: 0.6,
@@ -209,7 +213,7 @@ const cutWindow = (
   const clip = spansOf(
     outline.map((value, i) => value * scale + (i % 2 ? y : x)),
   )
-  const cutPicture = sheet.cutterAt({ x, y, scale, clip })
+  const cutPicture = receding(sheet.cutterAt({ x, y, scale, clip }))
   picture.draw(
     (points, glass) => cutPicture(points, { ...WINDOW_GLASS, ...glass }),
     outline,
@@ -403,6 +407,7 @@ export const cutRoom = ({
     cut: shards(118, seed),
     inner: 2,
   })
+  const behind = receding(wall.cut)
   if (hasNave) {
     const bays = findBays(cells, isAtWindow).map((bay) => {
       const from = toLayer("wall", cells, bay.x - bay.width / 2, bay.ceiling)
@@ -415,7 +420,7 @@ export const cutRoom = ({
       }
     })
     cutWall({
-      cut: (points, glass) => wall.cut(points, { unlit: 0.62, ...glass }),
+      cut: (points, glass) => behind(points, { unlit: 0.62, ...glass }),
       mood,
       seed: Math.floor(scatter(seed, 2) * 997),
       bays,
@@ -430,10 +435,10 @@ export const cutRoom = ({
     })
   }
 
+  const inHall = receding(sheets.hall.cut)
   if (hasNave)
     cutHall({
-      cut: (points, glass) =>
-        sheets.hall.cut(points, { unlit: 0.62, ...glass }),
+      cut: (points, glass) => inHall(points, { unlit: 0.62, ...glass }),
       mood,
       seed,
       cells,
@@ -451,20 +456,30 @@ export const cutRoom = ({
   const lamps = hasLamps ? placeLamps(cells, seed, isLampInWay) : []
   for (const { word, box: at } of great) {
     greats[word]({
-      cut: behind(ground.cutterAt({ x: at.left, y: at.top, scale: 1 })),
+      cut: receding(ground.cutterAt({ x: at.left, y: at.top, scale: 1 })),
       hues: mood,
       seed,
       width: at.right - at.left,
       height: at.bottom - at.top,
     })
   }
-  character.back?.(farBehind(behind(ground.cut), wall.cut, cells), seed)
+  /** What the room calls a platform, if it has a word for it. */
+  const wordOf = (from: number, to: number, row: number) =>
+    looks?.ledges.find(
+      (one) => one.row === row && one.column >= from && one.column < to,
+    )?.word
+  character.back?.(receding(farBehind(ground.cut, wall.cut, cells)), seed)
+  const { boards = PALE_WOOD } = character
+  if (!hasSlabs && boards) {
+    for (const { from, to, row } of footings)
+      if (!wordOf(from, to, row))
+        ledge(ground.cut, [from, to, row], { colors: boards })
+  }
+  character.holds?.(ground.cut, seed)
   // Those farther up lie in front of what holds those below.
   for (const footing of footings.toReversed()) {
     const { from, to, row } = footing
-    const word = looks?.ledges.find(
-      (one) => one.row === row && one.column >= from && one.column < to,
-    )?.word
+    const word = wordOf(from, to, row)
     const isOnGreat = great.some(
       ({ box: { left, right, top, bottom } }) =>
         from * CELL > left &&
@@ -485,7 +500,7 @@ export const cutRoom = ({
     stoneCut: character.stoneCut,
   }
   cutStone(stone)
-  character.front?.(ground.cut, seed)
+  character.front?.(lifting(ground.cut), seed)
   cutLips(stone)
   for (const footing of footings) cutDeckEdge(ground.cut, footing)
   cutWays(ground.cut, mood, ways)
