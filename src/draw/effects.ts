@@ -28,7 +28,9 @@ import {
   bladeLightOf,
   wayTo,
 } from "./effects/look"
+import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"
+import type { Tools } from "./effects/show"
 import { findLooks } from "./finds/index"
 import { foeGlasses } from "./foes/index"
 import { heroLooks } from "./heroes"
@@ -318,71 +320,15 @@ export const createEffects = (
     glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
   }
 
+  const tools: Tools = { ...sparks, say, shakeBy, after }
+
   const show = (event: GameEvent, run: Run) => {
+    showEvent(event, tools, run)
     const { x, y } = event
     const { hero } = run
     const bladeLight = bladeLightOf(run)
     const { ownColors } = heroLooks[run.heir.hero]
     switch (event.type) {
-      case "jump":
-        dust(event, { count: 4, speed: 3, size: 20 })
-        break
-      case "land":
-        dust(event, { count: 6, speed: 5, size: 22 })
-        break
-      case "airJump":
-        burst(event, {
-          count: 5,
-          colors: AIR,
-          vy: 5,
-          speed: 4,
-          size: 18,
-          life: 18,
-        })
-        dust(event, { count: 6, speed: 5, vy: 1 })
-        break
-      case "dash":
-        dust(event, { count: 7, vx: -event.direction * 4, speed: 6 })
-        break
-      case "bounce":
-        crack(event, {
-          way: -Math.PI / 2,
-          reach: 74,
-          colors: [WHITE, ...bladeLight],
-          count: 7,
-        })
-        glow(event, 110, bladeLight[1], 10)
-        burst(event, { count: 5, colors: bladeLight, vy: -7, size: 36 })
-        shakeBy(7)
-        break
-      case "slam": {
-        dust(event, { count: 10, speed: 10, size: 31 })
-        shakeBy(11)
-        const { slamReach } = run.stats
-        burst(event, {
-          count: slamReach > 0 ? 10 : 5,
-          colors: bladeLight,
-          vy: -7,
-          speed: 6,
-          size: 22,
-        })
-        // The ground breaks open just as far as it hurts those who stand on it.
-        for (let far = 40; far < slamReach; far += 40) {
-          for (const side of [-1, 1]) {
-            after(Math.floor(far / 45), () => {
-              const from = { x: x + side * far, y: y - 4 }
-              crack(from, {
-                way: -Math.PI / 2 + side * 0.4,
-                reach: 58,
-                colors: bladeLight,
-                count: 3,
-              })
-              dust(from, { count: 2, vx: side * 2, vy: -2 })
-            })
-          }
-        }
-        break
-      }
       case "clang": {
         crack(event, {
           way: -Math.PI / 2 - event.direction * 0.5,

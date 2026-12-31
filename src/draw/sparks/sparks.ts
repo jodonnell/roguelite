@@ -43,7 +43,7 @@ type Crack = Readonly<{
   isBehind?: boolean
 }>
 
-type Sparks = Readonly<{
+export type Sparks = Readonly<{
   /** What lies behind the hero and the foes, and what flies before them. */
   behind: Container
   front: Container
