@@ -72,6 +72,8 @@ import { lostSong } from "./lostSong"
 import { goodRoom } from "./goodRoom"
 import { redPen } from "./redPen"
 import { landing } from "./landing"
+import { margin } from "./margin"
+import { ridge } from "./ridge"
 import { lateBreakfast } from "./lateBreakfast"
 import { pageClimb } from "./pageClimb"
 import { quarterPast } from "./quarterPast"
@@ -119,6 +121,7 @@ export const rooms = {
   lostProperty,
   lostSong,
   lowGallery,
+  margin,
   nearlyThrone,
   organLoft,
   pageClimb,
@@ -128,6 +131,7 @@ export const rooms = {
   pendulumLoft,
   fittingRoom,
   porch,
+  ridge,
   quarterPast,
   contraryRoom,
   cuckooStair,

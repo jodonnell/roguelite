@@ -15,6 +15,16 @@ export const LINES = {
     "The part before this was mostly stairs.",
     "% was good at hiding. Great-Uncle Osbert was better.",
   ],
+  deeper: [
+    "Chapter two or so, in which there are more stairs.",
+    "% had expected the end here. So had the storyteller.",
+    "The story went up a floor, and took % with it.",
+    "Here the book falls open by itself. Not a good sign.",
+    "Meanwhile, further in, something had heard about %.",
+    "The easy part was over. It had not been easy.",
+    "And they lived happily ever after. Then % opened a door.",
+    "% turned the page. The page was heavier than the last.",
+  ],
   room: [
     "And so % came to yet another room.",
     "The door creaked, as doors in stories do.",

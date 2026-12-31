@@ -15,6 +15,8 @@ export type Part = Readonly<{
   where: string
   /** One funny line about it, told once on coming in. */
   tale: string
+  /** Where one comes into it. */
+  starts: readonly RoomName[]
   /** Its rooms and foes, besides those that are at home in no part. */
   rooms?: readonly RoomName[]
   foes?: readonly FoeName[]
@@ -26,6 +28,7 @@ export const parts: readonly Part[] = [
     name: "Below Stairs",
     where: "below stairs",
     tale: "Something down here is still on the boil.",
+    starts: ["porch", "scullery"],
     rooms: [
       "nurseryLine",
       "moveAlong",
@@ -66,6 +69,7 @@ export const parts: readonly Part[] = [
     name: "The Quiet Floor",
     where: "on the Quiet Floor",
     tale: "Kindly fall over without a sound.",
+    starts: ["landing"],
     rooms: [
       "contraryRoom",
       "cuckooStair",
@@ -108,6 +112,7 @@ export const parts: readonly Part[] = [
     name: "Under the Roof",
     where: "under the roof",
     tale: "Mind your head. The sky comes in without knocking.",
+    starts: ["dumbwaiter"],
     rooms: [
       "dormitory",
       "mendingRoom",
@@ -149,6 +154,7 @@ export const parts: readonly Part[] = [
     name: "Over the Roofs",
     where: "over the roofs",
     tale: "The moon used to hang up here. It was heavier than it looked.",
+    starts: ["ridge"],
     rooms: [
       "cuckooStair",
       "nurseryLine",
@@ -194,6 +200,7 @@ export const parts: readonly Part[] = [
     name: "Where It Is Written",
     where: "where it is written",
     tale: "Somebody in here reads the whole day out again, all night.",
+    starts: ["margin"],
     rooms: [
       "contraryRoom",
       "moveAlong",
@@ -245,16 +252,13 @@ const SCREENS_BEFORE = 6
 export const roomsIn = (part: number, away: number) =>
   away + SCREENS_BEFORE * part
 
-/** Where the castle is come into from outside, and where from another part of it. */
-const FRONT_DOORS: readonly RoomName[] = ["porch", "scullery"]
-const LANDINGS: readonly RoomName[] = ["landing", "dumbwaiter"]
-
 /** Whether a room is to be found in this part, as far as that goes. */
 export const hasRoom = (part: number, name: RoomName): boolean => {
   if (parts.some(({ boss }) => boss === name)) return parts[part].boss === name
-  if (FRONT_DOORS.includes(name)) return part === 0
-  if (LANDINGS.includes(name)) return part > 0
-  const { rooms } = parts[part]
+  const { starts, rooms } = parts[part]
+  if (parts.some((one) => one.starts.includes(name))) {
+    return starts.includes(name)
+  }
   const isAnywhere = parts.every((one) => !one.rooms?.includes(name))
   return !rooms || isAnywhere || rooms.includes(name)
 }
