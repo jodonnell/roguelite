@@ -11,17 +11,9 @@ const FIGHTERS: readonly FurnitureName[] = [
   "towerClock",
   "toyRam",
 ]
-/** They are being built on elsewhere, and get theirs later. */
-const NOT_YET: readonly RoomName[] = [
-  "bellRopes",
-  "bookStairs",
-  "crookedClimb",
-  "danceFloor",
-  "flueClimb",
-]
 
 const halls = (Object.keys(rooms) as RoomName[]).filter(
-  (name) => rooms[name].kind === "hall" && !NOT_YET.includes(name),
+  (name) => rooms[name].kind === "hall",
 )
 
 describe("a hall", () => {
