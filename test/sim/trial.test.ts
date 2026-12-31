@@ -52,4 +52,12 @@ describe("a hero whom the family has never sent", () => {
       expect(run.isNew).toBe(true)
     }
   })
+
+  it("has nothing hidden there, as its lessons hang there", () => {
+    for (let seed = 0; seed < 40; seed += 1) {
+      const run = begin(seed, true, 1 + (seed % (parts.length - 1)))
+      const rooms = run.secrets.laid.map(({ room }) => room)
+      expect(rooms).not.toContain(run.castle.start)
+    }
+  })
 })
