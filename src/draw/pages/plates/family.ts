@@ -10,12 +10,16 @@ export const LAST_STANDS = 330
 
 /** The panes of the family, side by side in rows. */
 const COLUMNS = 8
-const ROWS = 4
+const ROWS = 3
 export const FAMILY_PANES = COLUMNS * ROWS
 export const FAMILY_ROW = COLUMNS
 const CELL = { width: 141, height: 203 }
 const FIRST = { x: 768, y: 322 }
 const PANE = { width: 120, height: 158 }
+
+/** Below them, in the same frame, is what the family can look forward to. */
+export const OUTLOOK = { x: 1262, y: 888 }
+const LEDGE = 778
 
 /** The middle of a pane's sill. */
 export const placeOfPane = (pane: number) => ({
@@ -91,6 +95,13 @@ export const family: Plate = {
       right,
       y,
     ])
+    on("wood")(box(left, LEDGE, right - left, 14), {
+      colors: ["#8a6a2e", "#a07a34"],
+      light: 0.8,
+      unlit: 0.5,
+      cut: strips(0, 90),
+      lead: 5,
+    })
     for (let pane = 0; pane < FAMILY_PANES; pane += 1) {
       const at = placeOfPane(pane)
       const { width, height } = PANE

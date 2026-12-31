@@ -146,6 +146,8 @@ export type FoeKind = Readonly<{
   helps?: boolean
   /** Who comes along with it further from the start: see `company.ts`. */
   goesWith?: readonly FoeName[]
+  /** Whether it can be fought where its feet are here. Everywhere, if nothing is said. */
+  fits?: (grid: Grid, x: number, y: number) => boolean
   /** What it falls apart into. The room isn't clear until these fall too. */
   splitsInto?: Readonly<{ kind: FoeName; count: number }>
   /** Whether a blow that goes this way does nothing to it now. */

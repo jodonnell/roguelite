@@ -34,7 +34,7 @@ const isOpen = ({ attack, mood }: Foe) =>
   attack === "over" || attack === "thrown" || mood === "idle"
 
 /** Whether this is in the pan that he isn't in, which is as good a place as any. */
-export const isInFreePan = (run: Run, { x, y }: Hero) => {
+export const isInFreePan = (run: Run, { x, y }: Pick<Hero, "x" | "y">) => {
   const scales = scalesIn(run)
   const him = himIn(run)
   if (!scales || !him) return false
