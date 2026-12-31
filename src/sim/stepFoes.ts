@@ -11,16 +11,10 @@ import { actAs } from "./champions/champion"
 import { crown } from "./champions/crown"
 import { type FoeName, foes } from "./foes"
 import { FOE_GRAVITY, type Foe, type FoeKind, setMood } from "./foes/foe"
-import {
-  CELL,
-  type Grid,
-  SCREEN_COLUMNS,
-  SCREEN_HEIGHT,
-  SCREEN_ROWS,
-  SCREEN_WIDTH,
-} from "./grid"
+import { CELL, type Grid, SCREEN_HEIGHT, SCREEN_WIDTH } from "./grid"
 import { isTurnOfFoes, moveSlowed } from "./help"
 import type { Door } from "./rooms/template"
+import { isInSight } from "./sight"
 import type { Run } from "./state"
 import { actInTurn } from "./turns"
 
@@ -134,19 +128,6 @@ const keepInside = (foe: Foe, grid: Grid, doors: readonly Door[]) => {
 const isFarAway = ({ x, y }: Foe, { hero }: Run) =>
   Math.abs(x - hero.x) > SCREEN_WIDTH || Math.abs(y - hero.y) > SCREEN_HEIGHT
 
-/** In a large room, nothing that is out of sight begins an attack. */
-const ASIDE_IN_SIGHT = 780
-const ABOVE_IN_SIGHT = 470
-const isOutOfSight = ({ x, y }: Foe, { hero, rooms, at }: Run) => {
-  const { grid } = rooms[at]
-  return (
-    (grid[0].length > SCREEN_COLUMNS &&
-      Math.abs(x - hero.x) > ASIDE_IN_SIGHT) ||
-    (grid.length > SCREEN_ROWS && Math.abs(y - hero.y) > ABOVE_IN_SIGHT)
-  )
-}
-
-/** What a foe goes by: its kind, or more than that if it is a champion. */
 const actOf = ({ kind, reign }: Foe): FoeKind["act"] => {
   const { act } = kindOf(kind)
   const champion = reign && champions[kind]
@@ -160,7 +141,7 @@ const ifSeen =
     const { mood } = foe
     act(foe, run)
     const isBeginning = mood === "idle" && foe.mood === "windup"
-    if (isBeginning && isOutOfSight(foe, run)) setMood(foe, "idle")
+    if (isBeginning && !isInSight(foe, run)) setMood(foe, "idle")
   }
 
 export const stepFoes = (run: Run) => {

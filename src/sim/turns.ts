@@ -1,4 +1,5 @@
 import type { Foe, FoeKind } from "./foes/foe"
+import { isInSight } from "./sight"
 import type { Run } from "./state"
 import { kindOf } from "./stepFoes"
 
@@ -35,8 +36,14 @@ const isAttacking = (foe: Foe) =>
   foe.mood === "windup" ||
   (foe.mood === "strike" && foe.moodSteps < STRIKES_FOR)
 
-export const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
-  const others = foes.filter((other) => other !== foe && !isFree(other))
+/** Those that a foe takes turns with. What nobody sees has no part in that. */
+const othersThan = (foe: Foe, run: Run) =>
+  run.rooms[run.at].foes.filter(
+    (other) => other !== foe && !isFree(other) && isInSight(other, run),
+  )
+
+export const mayBegin = (foe: Foe, run: Run): boolean => {
+  const others = othersThan(foe, run)
   const attacking = others.filter(
     (other) => isAttacking(other) && !isFollower(other),
   )
@@ -52,12 +59,10 @@ export const mayBegin = (foe: Foe, foes: readonly Foe[]): boolean => {
 }
 
 /** Whether another has just struck, or is just done, so that this one holds back. */
-export const isTooSoon = (foe: Foe, foes: readonly Foe[]) =>
-  foes.some(
+export const isTooSoon = (foe: Foe, run: Run) =>
+  othersThan(foe, run).some(
     (other) =>
-      other !== foe &&
       other.id !== foe.bond?.mate &&
-      !isFree(other) &&
       (other.mood === "strike" || other.mood === "rest") &&
       // Two together have acted before all others in this step.
       other.moodSteps - (other.bond ? 1 : 0) < LANDS_APART,
@@ -65,19 +70,18 @@ export const isTooSoon = (foe: Foe, foes: readonly Foe[]) =>
 
 /** Lets a foe do what it wants to in this step, if that is its turn. */
 export const actInTurn = (foe: Foe, run: Run, act: FoeKind["act"]) => {
-  const { foes } = run.rooms[run.at]
   const { mood, moodSteps, attack } = foe
   act(foe, run)
   if (isFree(foe)) return
   if (mood === "idle" && foe.mood === "windup") {
-    if (mayBegin(foe, foes)) foe.waited = 0
+    if (mayBegin(foe, run)) foe.waited = 0
     else {
       Object.assign(foe, { mood, moodSteps, attack })
       foe.waited += 1
     }
   } else if (mood === "windup" && foe.mood === "strike") {
     // It holds its breath, and warns for a moment longer.
-    if (isTooSoon(foe, foes)) {
+    if (isTooSoon(foe, run)) {
       Object.assign(foe, { mood, moodSteps: moodSteps - 1 })
     }
   } else foe.waited = 0

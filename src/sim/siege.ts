@@ -9,6 +9,7 @@ import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import { rooms } from "./rooms"
 import { type Plan } from "./rooms/template"
+import { isInSight } from "./sight"
 import type { Room, Run } from "./state"
 import { createFoe, kindOf } from "./stepFoes"
 
@@ -253,8 +254,11 @@ const announce = (run: Run, room: Room, siege: Siege) => {
         : []
     const guests = lords.length > 0 ? lords : made
     const far = guests.filter((foe) => between(foe, hero) > NOT_NEAR)
+    const seen = far.filter((foe) => isInSight(foe, run))
     if (guests.length === 0) room.lostFoes -= 1
-    else siege.coming.push(far.length > 0 ? pick(run, far) : guests[0])
+    // If none of the places is good, the nearest of the far ones, or the farthest.
+    else if (seen.length === 0) siege.coming.push(far.at(-1) ?? guests[0])
+    else siege.coming.push(pick(run, seen))
   })
   run.events.push({ type: "waveComes", x: hero.x, y: hero.y })
 }

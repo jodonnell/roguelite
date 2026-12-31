@@ -1,6 +1,7 @@
 import { isTurnOfFoes } from "@/src/sim/help"
 import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { draw, pick } from "@/src/sim/random"
+import { isInSight } from "@/src/sim/sight"
 import type { Run } from "@/src/sim/state"
 import { isTooSoon, mayBegin } from "@/src/sim/turns"
 import { type PairName, pairs } from "./index"
@@ -9,9 +10,9 @@ import type { Pair } from "./pair"
 /** Between two times that foes do something together, so that it stays special. */
 const LEAST_REST = 200
 const REST_VARIES = 160
-/** They have been at ease for so long before. */
 /** Among more foes than this, two find each other sooner. */
 const CROWD = 3
+/** They have been at ease for so long before. */
 const EASE_STEPS = 8
 const STARTLED_STEPS = 18
 
@@ -29,7 +30,7 @@ const isAtEase = ({ mood, moodSteps, stunSteps, reign, bond, purse }: Foe) =>
 /** Two of the foes here that can do something together now, by chance. */
 const form = (run: Run) => {
   const { foes } = run.rooms[run.at]
-  const ready = foes.filter(isAtEase)
+  const ready = foes.filter((foe) => isAtEase(foe) && isInSight(foe, run))
   const teams = names.flatMap((pair) => {
     const { leads, mates, fits } = pairOf(pair)
     return ready
@@ -92,8 +93,8 @@ export const stepPairs = (run: Run) => {
   const next = pair.act({ lead, mate }, run, lead.bond.beat)
   const isEarly =
     lead.mood !== mood &&
-    ((lead.mood === "windup" && !mayBegin(lead, foes)) ||
-      (lead.mood === "strike" && isTooSoon(lead, foes)))
+    ((lead.mood === "windup" && !mayBegin(lead, run)) ||
+      (lead.mood === "strike" && isTooSoon(lead, run)))
   if (isEarly) {
     // They wait for their turn, as one alone does: see `turns.ts`.
     const attacks = lead.mood
