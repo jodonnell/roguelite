@@ -32,9 +32,10 @@ export const createGossip = (): TrickView => ({
     each(moment, (foe, x, y) => {
       const entry = heard.find(({ id }) => id === foe.id)
       const since = entry ? now - entry.step : Infinity
-      if (since > 300 || since < 0) return
+      // While it winds up, only its warning is over its head.
+      if (since > 300 || since < 0 || foe.mood === "windup") return
       const size = Math.min(1, since / 6) * (since > 270 ? 0.75 : 1)
-      const at = { x: x + foe.width * 0.3, y: y - foe.height - 34 }
+      const at = { x: x + foe.width * 0.4 + 12, y: y - foe.height - 30 }
       const wide = 27 * size
       const high = 17 * size
       over
@@ -76,7 +77,7 @@ export const createOldGrudges = (): TrickView => ({
     const { run, now, over } = moment
     const names = grudgesOf(run, level)
     each(moment, (foe, x, y) => {
-      if (!names.includes(foe.kind)) return
+      if (!names.includes(foe.kind) || foe.mood === "windup") return
       const at = {
         x: x - foe.width * 0.3,
         y: y - foe.height - 30 + Math.sin(now * 0.08 + foe.id) * 3,
@@ -138,12 +139,17 @@ export const createOverripe = (): TrickView => ({
     each(moment, (foe, x, y) => {
       if ((ripe[foe.id] ?? -1) < run.step) return
       drawStalk(over, x, y - foe.height, Math.sin(now * 0.1 + foe.id) * 4)
+      // On its back, as its face says what it is up to.
       for (const [dx, dy] of [
-        [-0.32, 0.3],
-        [0.34, 0.45],
-        [-0.15, 0.75],
+        [0.1, 0.25],
+        [0.36, 0.42],
+        [0.26, 0.72],
       ]) {
-        over.circle(x + foe.width * dx, y - foe.height * (1 - dy), 5)
+        over.circle(
+          x - foe.facing * foe.width * dx,
+          y - foe.height * (1 - dy),
+          5,
+        )
         over.fill("#f48ae0").stroke({ color: INK, width: 2.5 })
       }
     })
@@ -162,7 +168,7 @@ export const createOverripe = (): TrickView => ({
   },
 })
 
-/** White with flour, from the shoulders down. */
+/** White with flour all over its back. */
 export const createBakersDozen = (): TrickView => ({
   draw(moment) {
     const { run, now, over } = moment
@@ -170,15 +176,20 @@ export const createBakersDozen = (): TrickView => ({
     each(moment, (foe, x, y) => {
       if ((dusty[foe.id] ?? -1) < run.step) return
       for (let i = 0; i < 5; i += 1) {
-        const aside = Math.sin(i * 2.4 + foe.id) * foe.width * 0.42
-        const down = foe.height * (0.12 + ((i * 0.37) % 1) * 0.6)
-        const size = 7 + ((i * 5 + foe.id) % 4) * 2
+        // On its back, as its face says what it is up to.
+        const aside = -foe.facing * foe.width * (0.02 + ((i * 0.29) % 0.44))
+        const down = foe.height * (0.45 + ((i * 0.37) % 0.5))
+        const size = 5 + ((i * 5 + foe.id) % 4) * 1.5
         over.circle(x + aside, y - down, size).fill("#fff6e0")
         over.stroke({ color: "#e8c890", width: 2 })
       }
       // And some of it trickles down.
       const part = (now / 26 + foe.id * 0.3) % 1
-      over.circle(x + foe.width * 0.2, y - foe.height * 0.5 * (1 - part), 4)
+      over.circle(
+        x - foe.facing * foe.width * 0.3,
+        y - foe.height * 0.5 * (1 - part),
+        4,
+      )
       over.fill({ color: "#fff6e0", alpha: 1 - part })
     })
   },

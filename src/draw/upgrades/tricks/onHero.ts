@@ -11,16 +11,33 @@ import type { TrickView } from "./look"
  * What is on the hero while an upgrade is at work, so that one sees it.
  */
 
-/** While it lasts, all stands still around one ring. The next blow glows. */
+/** The hours of a clock that has stopped go out one by one, back to front. */
+const HOURS = 12
+const DIAL = 172
+/** For so many steps it holds at most. */
+const LONGEST = 100
+
+/** All stands still around a dial, for as long as it has hours. The next blow glows. */
 export const createHeldBreath = (): TrickView => ({
   draw({ run, now, spots: { hand, tip }, over, under, x, y }) {
     const { held, meant } = breathOf(run)
     if (now < held) {
-      const part = 1 - (held - now) / 100
-      for (const reach of [150, 260, 400]) {
-        const size = reach * (0.7 + 0.3 * part)
-        under.circle(x, y - 60, size)
-        under.stroke({ color: "#a8f0ee", width: 5, alpha: 0.5 })
+      const left = Math.ceil(((held - now) / LONGEST) * HOURS)
+      for (let i = 0; i < Math.min(HOURS, left); i += 1) {
+        const turn = -Math.PI / 2 - (i / HOURS) * Math.PI * 2
+        const [cos, sin] = [Math.cos(turn), Math.sin(turn)]
+        const wide = i % 3 === 0 ? 11 : 7
+        const points = [
+          [DIAL - 16, -wide * 0.6],
+          [DIAL + 16, -wide],
+          [DIAL + 16, wide],
+          [DIAL - 16, wide * 0.6],
+        ].flatMap(([far, aside]) => [
+          x + cos * far - sin * aside,
+          y - 62 + sin * far + cos * aside,
+        ])
+        under.poly(points).fill(i % 3 === 0 ? "#e8fffc" : "#8ae0de")
+        under.stroke({ color: INK, width: 5, join: "round" })
       }
     }
     if (now >= meant) return
