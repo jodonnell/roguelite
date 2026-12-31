@@ -68,9 +68,15 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { coldHearth } from "./coldHearth"
+import { sleepingStar } from "./sleepingStar"
+import { smokingChimney } from "./smokingChimney"
 
 const everything = () =>
   ({
+    coldHearth,
+    sleepingStar,
+    smokingChimney,
     aunt,
     bedWheel,
     bedsheet,

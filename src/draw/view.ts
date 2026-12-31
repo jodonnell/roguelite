@@ -28,6 +28,7 @@ import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
 import { createLessonsView } from "./lessons"
 import { createLecternsView } from "./lecterns"
+import { createIris } from "./iris"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createQuirksView } from "./quirks/view"
@@ -103,6 +104,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
+  const iris = createIris()
   const gifts = createGiftsView(screens.atlas)
   const showCursor = createCursor(app)
   /** It covers the first room of a run for a moment. */
@@ -193,7 +195,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const scene = new Container({
     children: [room.castle, room.back, world, room.front],
   })
-  const run = new Container({ children: [scene, room.note, veil, edge] })
+  const run = new Container({
+    children: [scene, room.note, iris.view, veil, edge],
+  })
   root.addChild(run, screens.view)
 
   /** Since when a run waits for its first room, in milliseconds. */
@@ -245,6 +249,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       flashes.step()
       room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
+      iris.step(now)
       plate.step(now)
       hud.step(now, seen)
       story.step(now, seen)
@@ -292,6 +297,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
           STAGE_HEIGHT / 2 - camera.y * camera.scale,
         )
         for (const { draw } of layers) draw?.(screen.run, alpha)
+        iris.draw(screen.run, alpha, seen)
         hud.draw(game, seconds, seen)
         plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)

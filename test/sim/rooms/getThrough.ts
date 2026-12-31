@@ -1,4 +1,4 @@
-import { enterRoom } from "@/src/sim/doors"
+import { enterRoom, type Place } from "@/src/sim/doors"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { type Input, NO_INPUT } from "@/src/sim/input"
 import { createRoom } from "@/src/sim/room"
@@ -55,13 +55,14 @@ type Node = Readonly<{ run: Run; errand: number; rank: number }>
 /** It gives up after so many tries. */
 const MOST_NODES = 6000
 /** Whoever has not landed after so many steps came in some other way. */
-const LANDING = 40
+const LANDING = 120
 
 /** A copy that can be played on. What never changes is shared. */
 const copy = (run: Run): Run => {
   const { rooms: all, hero, random, step, freeze, gold } = run
-  const { foes, props, loot, traps, grid, leaves, ...rest } = all[run.at]
-  const moved = structuredClone({ hero, props, loot, traps })
+  const { foes, props, loot, traps, pieces, grid, leaves, ...rest } =
+    all[run.at]
+  const moved = structuredClone({ hero, props, loot, traps, pieces })
   const room = { ...rest, foes, leaves, ...moved }
   return {
     ...run,
@@ -78,8 +79,12 @@ const copy = (run: Run): Run => {
   }
 }
 
-/** A hero that has just come into this room. */
-export const comeIn = (name: RoomName, hero: HeroName, by: number): Run => {
+/** A hero that has just come into this room, by a door or to a place in it. */
+export const comeIn = (
+  name: RoomName,
+  hero: HeroName,
+  by: number | Place,
+): Run => {
   const template: RoomTemplate = rooms[name]
   const plan = readPicture(template)
   const heir = { name: "Wren", hero, quirk: "storyteller" } as const
@@ -109,7 +114,7 @@ type Way = Readonly<{ steps: number; inputs: readonly Input[] }>
 export const getThrough = (
   name: RoomName,
   hero: HeroName,
-  { by, out }: Readonly<{ by: number; out: number }>,
+  { by, out }: Readonly<{ by: number | Place; out: number }>,
   errands: readonly Errand[] = ["leave"],
 ): Way | null => {
   const ways = waysThrough(name, hero)

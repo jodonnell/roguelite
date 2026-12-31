@@ -77,9 +77,15 @@ import { zip } from "./zip"
 import { cannon } from "./cannon"
 import { weatherPair } from "./weatherPair"
 import { fuse } from "./fuse"
+import { coldHearth } from "./coldHearth"
+import { sleepingStar } from "./sleepingStar"
+import { smokingChimney } from "./smokingChimney"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
+  coldHearth,
+  sleepingStar,
+  smokingChimney,
   aunt,
   bedWheel,
   bedsheet,

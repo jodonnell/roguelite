@@ -20,6 +20,7 @@ import {
 import { FIGHTS, warnOf } from "./fights"
 import { playEaten, playFind } from "./finds"
 import { comeToGrief, crackOpen } from "./foes/tollcrab"
+import { playHidden } from "./hidden"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
 import { playKnack } from "./knacks"
@@ -219,7 +220,8 @@ const SOUNDS: {
     tone(synth, { from: vary(1560, 0.05), length: 0.16, loud: 0.05 })
     noise(synth, { from: vary(2100, 0.15), q: 0.7, length: 0.03, loud: 0.16 })
   },
-  furniture(synth, { piece, what }) {
+  furniture(synth, { piece, what, id }) {
+    if (playHidden(synth, piece, what, id)) return
     if (what === "warns" && warnOf(synth, piece)) return
     if (piece === "bedsheet") {
       // Wet linen flaps.

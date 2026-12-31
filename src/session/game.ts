@@ -224,6 +224,7 @@ export const createGame = ({
       ...legacy,
       gold: legacy.gold + (run?.gold ?? 0),
       panes: run?.panes ?? legacy.panes,
+      lore: run?.hidden.lore ?? legacy.lore,
     })
   /** The three heirs, once it is settled what was found by the last one. */
   const showHeirs = () => {
@@ -256,6 +257,7 @@ export const createGame = ({
       panes: from.panes,
       // The first of the family meets nobody yet: there is enough to find out.
       known: from.family.length > 0 ? from.folk : undefined,
+      lore: from.lore,
     })
   }
   const nextRun = (heir: Heir) => {

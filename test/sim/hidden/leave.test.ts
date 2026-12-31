@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest"
+import { heroes, type HeroName } from "@/src/sim/heroes"
+import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
+import { rooms } from "@/src/sim/rooms"
+import { readPicture } from "@/src/sim/rooms/template"
+import { getThrough } from "../rooms/getThrough"
+
+const HEROES = Object.keys(heroes) as HeroName[]
+
+describe.each(HIDDEN_NAMES)("the hidden room %s", (name) => {
+  const { doors, marks } = readPicture(rooms[name])
+  const arrival = marks.filter(({ mark }) => mark === "@")
+
+  it("has one place where one comes in, and doors", () => {
+    expect(arrival).toHaveLength(1)
+    expect(doors.length).toBeGreaterThan(0)
+  })
+
+  it.each(HEROES)("lets the %s out again by each door, unhurt", (hero) => {
+    doors.forEach((_, out) => {
+      expect(getThrough(name, hero, { by: arrival[0], out })).not.toBeNull()
+    })
+  })
+})
