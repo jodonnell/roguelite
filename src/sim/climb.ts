@@ -13,7 +13,7 @@ import { LAST_PART } from "./parts"
  * How bold they are in the first and in the last rooms of each part of the castle. One
  * begins kinder than the one before has ended, so that there is time to breathe.
  */
-const FROM_IN_LAST = 0.75
+const FROM_IN_LAST = 0.6
 const LAST_IN_FIRST = 0.6
 
 /** After so many heirs a family has learned enough for foes as bold as they get. */

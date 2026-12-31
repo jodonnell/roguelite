@@ -17,10 +17,10 @@ type Mettle = Readonly<{
  * well, see `help.ts`, and they get bolder from part to part.
  */
 const FOES = { harm: 1, toughness: 1 }
-const FOES_EACH = { harm: 0.1, toughness: 0.22 }
+const FOES_EACH = { harm: 0.21, toughness: 0.45 }
 /** The first lord is one that a young family can beat. The last asks for all it has. */
-const LORDS = { harm: 1, toughness: 0.92 }
-const LORDS_EACH = { harm: 0.13, toughness: 0.24 }
+const LORDS = { harm: 1, toughness: 0.96 }
+const LORDS_EACH = { harm: 0.38, toughness: 0.58 }
 
 export const mettleOf = ({
   part,
