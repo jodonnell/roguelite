@@ -11,4 +11,5 @@ export const PLANS: Readonly<Record<TrapName, TrapPlan>> = {
     columns: 4,
     rows: 2,
   },
+  toaster: { kind: "toaster", column: 12, row: FLOOR - 5, columns: 3, rows: 5 },
 }
