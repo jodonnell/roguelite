@@ -29,12 +29,11 @@ Both are in part 5 only: in `tornDays`, and in `countingRoom` and `paperBridge` 
 - I only checked by tests that the sounds are there and last as long as the wind-ups. Nobody has listened to them.
 - Many foes are violet, and so is the head of the Circumspect. Its shape tells it apart, not its color.
 - On a floor of stone the Rubric is only one more that charges. Neither has a champion.
-- Changed outside of my files: `tramples` in `foe.ts` may have `pieces`, for what is a line and
-  no box. `state.ts` has `rubbed` in a room. `foresee.ts` and the bot's `forecast.ts` look ahead in a copy of the floor.
+- Changed outside of my files: `tramples` may have `pieces`, for a line that is no box, a room may have `rubbed`, and
+  `foresee.ts` and the bot's `forecast.ts` look ahead in a copy of the floor.
 
 ## What should be changed in AGENTS.md
 
 - **A foe:** name it in its part in `src/sim/parts.ts`, or it is in all of them. What it does to the floor is drawn in
-  `src/draw/grounds/`. It also needs a line in `comeApart.ts`, `story/foes.ts` and `hatLover.ts`: `tsc` asks for these.
+  `src/draw/grounds/`. `tsc` asks for the lines that it needs elsewhere. What looks ahead must copy all that a foe changes.
 - A foe can't import `hurt.ts`: that goes round in a circle. It says what it does to others with `tramples`.
-- What looks ahead must copy all that a foe can change: a Rubric once rubbed out real ledges in the bot's thoughts.
