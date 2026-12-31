@@ -27,10 +27,17 @@ import {
 
 /** Its shapes: a bat, its own, and low as it rushes. */
 const BAT = { width: 2 * BAT_HALF, height: 2 * BAT_HALF }
-const OWN = { width: 84, height: 164 }
-const LOW = { width: 132, height: 82 }
+const OWN = { width: 92, height: 184 }
+const LOW = { width: 140, height: 96 }
+/** Its cloak and its ears can be hit too, but only it itself hurts. */
+const CLOAK = { width: 154, height: 256 }
+const STOOPED = { width: 190, height: 172 }
+const SPREAD = { width: 256, height: 250 }
+const EARS = 22
+/** As it turns head up again, it is as wide as it is tall. */
+const TURNS_STEPS = 34
 /** Each wing of the bat, beside its body. */
-const WING = { width: 62, height: 46 }
+const WING = { width: 72, height: 112 }
 
 /** How fast the bat is, with an empty and with a full purse. The slowest hero runs 6.8. */
 export const BAT_SPEED = [3.3, 5] as const
@@ -45,8 +52,8 @@ const OUT_OF_REACH = 640
 /** For so long it changes, before it can do anything. */
 const DON_STEPS = 54
 const SHED_STEPS = 34
-/** It has another shape after this much of a change. */
-const CHANGED = 0.5
+/** It takes up the room of its other shape as it begins to unfold. */
+const CHANGED = 0.08
 /** It stands and looks for so long, until it knows what to do. */
 const LOOKS = [34, 16] as const
 const DRIFT_SPEED = 1.8
@@ -56,6 +63,8 @@ const RUSH_WINDUP = 44
 const RUSH_AGAIN_WINDUP = 32
 /** From here on it no longer follows with its eyes, so one can get out of its way. */
 const RUSH_AIMED = 0.6
+/** By then it is down low. */
+const STOOPS = 0.5
 const RUSH_SPEED = 21
 const RUSH_STEPS = 24
 const RUSH_REST = 74
@@ -67,7 +76,7 @@ const RUSH_SLOPE = 0.55
 /** The purse: its cloak opens, and draws all in. Then it snaps shut. */
 const PURSE_NEAR = 250
 const PURSE_WINDUP = 56
-const PURSE_OPENS = 14
+const PURSE_OPENS = 8
 /** So much it draws the hero to itself in each step. The slowest gets away from that. */
 const PURSE_PULL = 2.6
 const PURSE_PULLS_WITHIN = 420
@@ -225,7 +234,7 @@ const rush = (foe: Foe, run: Run) => {
       foe.vx = -foe.aimX * 2.4 * (1 - part)
       foe.vy += (Math.max(-4, Math.min(4, y / 14)) - foe.vy) * 0.2
     } else slowDown(foe, 0.7)
-    if (part >= 0.3) takeShape(foe, grid, LOW)
+    if (part >= STOOPS) takeShape(foe, grid, LOW)
     if (foe.moodSteps < lasts) return
     foe.vx = foe.aimX * RUSH_SPEED
     foe.vy = foe.aimY * RUSH_SPEED
@@ -244,14 +253,20 @@ const rush = (foe: Foe, run: Run) => {
     } else setMood(foe, "rest")
     return
   }
-  if (foe.moodSteps > 14) takeShape(foe, grid, OWN)
+  if (foe.moodSteps > 1) takeShape(foe, grid, OWN)
   sink(foe, run)
   if (foe.moodSteps >= RUSH_REST) stand(foe)
 }
 
-const purseBox = (foe: Foe): Box => {
-  const { x, y } = middleOf(foe)
-  const { width, height } = PURSE_SIZE
+/** So much of it is around its middle, from a little higher up. */
+const around = (
+  foe: Foe,
+  { width, height }: Readonly<{ width: number; height: number }>,
+  up = 0,
+): Box => {
+  const middle = middleOf(foe)
+  const { x } = middle
+  const y = middle.y - up
   return {
     left: x - width / 2,
     right: x + width / 2,
@@ -259,6 +274,7 @@ const purseBox = (foe: Foe): Box => {
     bottom: y + height / 2,
   }
 }
+const purseBox = (foe: Foe) => around(foe, PURSE_SIZE)
 
 /** Moves the hero a little nearer, as far as no wall is in its way. */
 const drawIn = (foe: Foe, { hero, rooms, at }: Run) => {
@@ -404,10 +420,20 @@ export const vespergilt: FoeKind = {
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
   parts(foe) {
-    if (isBat(foe)) return wingsOf(foe)
-    if (foe.attack !== "purse") return []
-    if (foe.mood === "strike") return [{ box: purseBox(foe), hurts: true }]
-    return []
+    const { attack, mood, moodSteps, height } = foe
+    const isChanging = attack === "dons" || attack === "sheds"
+    if (isBat(foe) && !isChanging) return wingsOf(foe)
+    const turns =
+      attack === "drop" &&
+      (mood === "windup" || (mood === "rest" && moodSteps < TURNS_STEPS))
+    // A blow into the open cloak is one into its lining.
+    const isSpreading = attack === "purse" && mood === "windup"
+    const isWide = isChanging || isSpreading || turns
+    const isLow = height === LOW.height && mood !== "rest"
+    const shape = isWide ? SPREAD : isLow ? STOOPED : CLOAK
+    const parts = [{ box: around(foe, shape, EARS), hurts: false }]
+    const snaps = attack === "purse" && mood === "strike"
+    return snaps ? [...parts, { box: purseBox(foe), hurts: true }] : parts
   },
   // The bat is half smoke.
   softness: (foe) => (isBat(foe) ? 0.5 : 1),
