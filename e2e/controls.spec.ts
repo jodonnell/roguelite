@@ -142,8 +142,8 @@ test("a gamepad that is pulled out pauses the run", async ({ page }) => {
   expect(await isPaused(page)).toBe(false)
   await page.evaluate(() => {
     pads[0] = null
-    window.dispatchEvent(new Event("gamepaddisconnected"))
   })
+  await passStep(page)
   expect(await isPaused(page)).toBe(true)
   // The keys take over at once.
   await press(page, "Escape")

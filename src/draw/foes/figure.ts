@@ -11,6 +11,7 @@ import { createSpill, type Glow } from "../glass/spill"
 import { createPoser, type Ease, easeOut } from "../pose"
 import { createSpring } from "../spring"
 import { createSquash } from "../squash"
+import { breakUp } from "./breaks/breakUp"
 import { comeApart } from "./comeApart"
 import {
   createEdges,
@@ -134,6 +135,8 @@ export const STRIKING = "#ff8a2e"
 const WARMING_STEPS = 9
 /** How much a foe swells with every breath while it rests. */
 const PANTING = 0.035
+/** And while it sleeps. */
+const DREAMING = 0.05
 /** How bright the glow is around what is only light. */
 const SHINING = 0.6
 
@@ -141,11 +144,16 @@ const places = ["x", "y", "turn", "wide", "tall"] as const
 /** The name by which a pose moves all of a foe. */
 export const ALL = "all"
 
+/** Whoever sleeps lies there as if worn out, unless it has a look for that. */
+const SLEEPING = ["asleep", "rest"]
 /** The first of its names that a foe's mood and attack have here. */
 const lookOf = <Value>(
-  { mood, attack }: Foe,
+  { mood, attack, isAsleep }: Foe,
   from: Readonly<Record<string, Value>>,
-): string => [`${mood} ${attack}`, mood].find((name) => name in from) ?? "idle"
+): string =>
+  (isAsleep ? SLEEPING : [`${mood} ${attack}`, mood]).find(
+    (name) => name in from,
+  ) ?? "idle"
 
 const picturesIn = (parts: readonly FoePart[]): Glass[] =>
   parts.flatMap(({ glass, looks = {} }) => [
@@ -353,6 +361,9 @@ const createJoint = (name: string, part: FoePart, layer: RenderLayer) => {
     flash(isFlashing: boolean) {
       for (const picture of shown) picture.flash(isFlashing)
     },
+    /** The one glass that it is, if it can be broken. */
+    brittle: (): Glass | undefined =>
+      bends || part.light || part.looks ? undefined : glass,
   }
 }
 
@@ -380,6 +391,10 @@ type Fall = Readonly<{
   isFlashing?: boolean
   kind?: FoeName
   height?: number
+  /** How hard the blow was, from 0 to 1. */
+  force?: number
+  /** How many others are falling apart now. */
+  crowd?: number
 }>
 
 export type FoeFigure = Readonly<{
@@ -433,6 +448,7 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
   let isStill = false
   let remains: ReturnType<typeof comeApart> | null = null
   let sinceFall = 0
+  let coolDown = () => {}
   const atRest = { x: 0, y: 0, turn: 0, wide: 1, tall: 1 }
   let was = atRest
   let now = atRest
@@ -530,6 +546,12 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       now.tall *= 1 + breath
       now.wide *= 1 - breath * 0.6
     }
+    if (foe.isAsleep) {
+      // Slow and deep, and its feet stay where they are.
+      const breath = Math.sin(time * 0.05) * DREAMING * gives
+      now.tall *= 1 + breath
+      now.wide *= 1 - breath * 0.6
+    }
     const speed = { ahead, down }
     for (const joint of joints) {
       const { on } = joint.part
@@ -541,7 +563,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
       const hot = isWarning ? 1 : 0.75
       heat = clamp(heat + Math.sign(hot - heat) / WARMING_STEPS, 0, hot)
     }
-    light = mix(light, foe.mood === "rest" ? RESTING_LIGHT : 1, 0.16)
+    const isDim = foe.mood === "rest" || foe.isAsleep
+    light = mix(light, isDim ? RESTING_LIGHT : 1, 0.16)
   }
 
   const edges = (hasLight: boolean): Edges => {
@@ -597,7 +620,8 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         mix(was.tall, now.tall, alpha) * scale,
       )
       spill?.draw(0, 0, light, alpha)
-      const isBlinking = foe.mood === "idle" && time % BLINK_EVERY < BLINK_STEPS
+      const isBlinking =
+        foe.mood === "idle" && !foe.isAsleep && time % BLINK_EVERY < BLINK_STEPS
       for (const joint of joints) {
         const { on } = joint.part
         joint.draw(
@@ -624,7 +648,14 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     },
     edges,
     cool,
-    shatter({ direction, isFlashing = true, kind, height = 0 }) {
+    shatter({
+      direction,
+      isFlashing = true,
+      kind,
+      height = 0,
+      force = 0.25,
+      crowd = 0,
+    }) {
       glow.detachAll()
       spill?.view.destroy({ children: true })
       spill = null
@@ -639,11 +670,22 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
         .map((joint) => {
           view.reparentChild(joint.view)
           joint.flash(isFlashing)
-          return { name: joint.name, view: joint.view }
+          const { name, view: own } = joint
+          return { name, view: own, glass: joint.brittle() }
         })
         .toReversed()
-      const { scatters } = glass
-      remains = comeApart(view, parts, { kind, direction, scatters, height })
+      const { scatters, splinters: colors } = glass
+      const broken = breakUp(parts, {
+        kind,
+        height,
+        force,
+        crowd,
+        colors,
+        isFlashing,
+      })
+      coolDown = broken.coolDown
+      const how = { kind, direction, scatters, height, force }
+      remains = comeApart(view, broken.pieces, how)
       for (const { part, view: lost } of joints) {
         if (part.isLost) lost.removeFromParent()
       }
@@ -651,8 +693,10 @@ export const createFoeFigure = (glass: FoeGlass, seed: number): FoeFigure => {
     },
     scatter(grid) {
       sinceFall += 1
-      if (sinceFall === GLARE_STEPS)
+      if (sinceFall === GLARE_STEPS) {
         for (const joint of joints) joint.flash(false)
+        coolDown()
+      }
       return !!remains?.step(grid)
     },
     destroy() {

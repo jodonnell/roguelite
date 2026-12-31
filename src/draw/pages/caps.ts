@@ -164,6 +164,8 @@ const roundCap = ({ round, color = FACE }: Exclude<Sign, string>) => {
   return cap
 }
 
+/** The whole mouse, to point with. */
+export const MOUSE = "Mouse"
 /** Which button of a mouse each of these names lights. */
 const CLICKS: Readonly<Record<string, number>> = {
   "Left click": -1,
@@ -171,13 +173,13 @@ const CLICKS: Readonly<Record<string, number>> = {
   "Right click": 1,
 }
 
-/** A mouse from above, with the button that is meant in gold. */
-const mouseCap = (side: number) => {
+/** A mouse from above, with the button that is meant in gold, if there is one. */
+const mouseCap = (side: number | null) => {
   const { cap, g } = emptyCap()
   const half = 14
   g.roundRect(MIDDLE - half - 3, -23, half * 2 + 6, 46, 17).fill(INK)
   g.roundRect(MIDDLE - half, -20, half * 2, 40, 14).fill(FACE)
-  if (side !== 0) {
+  if (side) {
     // One quarter of it, round at the outer corner
     const outer = MIDDLE + side * half
     g.moveTo(MIDDLE, -20)
@@ -242,6 +244,7 @@ export const capOf = (
 ): Cap => {
   if (mark === "+") return plusCap()
   if (kind === "keys") {
+    if (mark === MOUSE) return mouseCap(null)
     return mark in CLICKS ? mouseCap(CLICKS[mark]) : boxCap(mark, true)
   }
   if (mark === "stick") return stickCap()

@@ -81,7 +81,7 @@ const cutLanterns = (cut: Cutter, mood: Mood, way: Way) => {
 }
 
 /** So much of one color goes into another. */
-const mixed = (from: string, to: string, part: number) => {
+export const mixed = (from: string, to: string, part: number) => {
   const partOf = (color: string, at: number) =>
     parseInt(color.slice(at, at + 2), 16)
   const parts = [1, 3, 5].map((at) =>

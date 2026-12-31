@@ -43,9 +43,8 @@ export const greatRecord: FurnitureLook = {
       view: new Container({
         children: [eyes.view, pages.view, lastPage.view, ideas.far, echoes.far],
       }),
-      front: new Container({
-        children: [lords.view, echoes.view, words.view, ideas.view],
-      }),
+      between: echoes.view,
+      front: new Container({ children: [lords.view, words.view, ideas.view] }),
       step(now: Run) {
         lamp += (0.35 - lamp) * 0.03
         for (const event of now.events) {

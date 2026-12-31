@@ -216,14 +216,9 @@ export const createPausePage = (hands: Hands): Page => {
     color: PALE,
   })
   const hints = createHints(MIDDLE, 930, 26, (deed) => {
-    if (
-      deed === "pause" ||
-      deed === "mute" ||
-      deed === "confirm" ||
-      deed === "clear"
-    ) {
-      hands.press(deed)
-    }
+    if (deed === "goOn") hands.press("pause")
+    else if (deed === "enter") hands.press("confirm")
+    else if (deed === "mute" || deed === "clear") hands.press(deed)
   })
   /** Below the panel. */
   const leaving = say("", MIDDLE, 1034, { size: 28 })
@@ -320,8 +315,8 @@ export const createPausePage = (hands: Hands): Page => {
         : HOW_TO_CLOSE
       hints.draw(
         [
-          ["pause", "Go on"],
-          ["confirm", "Options"],
+          ["goOn", "Go on"],
+          ["enter", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
           ["clear", isAsked ? "Yes, quit" : "Quit"],
         ],

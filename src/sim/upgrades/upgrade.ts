@@ -60,3 +60,10 @@ export type Upgrade = Readonly<{
    */
   change?: (stats: Stats, level: number) => void
 }>
+
+/**
+ * What so many levels bring together. The first brings the most, as whoever has bought
+ * one has to feel it in the next room.
+ */
+export const upTo = (steps: readonly number[], level: number): number =>
+  steps.slice(0, level).reduce((sum, step) => sum + step, 0)

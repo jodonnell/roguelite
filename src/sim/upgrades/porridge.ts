@@ -1,4 +1,6 @@
-import type { Upgrade } from "./upgrade"
+import { type Upgrade, upTo } from "./upgrade"
+
+const STEPS = [16, 10, 9, 8, 7] as const
 
 export const porridge: Upgrade = {
   name: "Thick Porridge",
@@ -11,6 +13,6 @@ export const porridge: Upgrade = {
   cost: 50,
   growth: 1.35,
   change(stats, level) {
-    stats.health += 10 * level
+    stats.health += upTo(STEPS, level)
   },
 }

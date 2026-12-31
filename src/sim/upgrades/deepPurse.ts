@@ -1,4 +1,6 @@
-import type { Upgrade } from "./upgrade"
+import { type Upgrade, upTo } from "./upgrade"
+
+const STEPS = [0.2, 0.08, 0.07, 0.05] as const
 
 export const deepPurse: Upgrade = {
   name: "Deep Purse",
@@ -11,7 +13,7 @@ export const deepPurse: Upgrade = {
   cost: 150,
   growth: 1.7,
   change(stats, level) {
-    stats.goldShare += 0.1 * level
-    stats.coinReach += 60 * level
+    stats.goldShare += upTo(STEPS, level)
+    stats.coinReach += 80 + 40 * level
   },
 }
