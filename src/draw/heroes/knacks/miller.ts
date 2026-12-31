@@ -69,6 +69,23 @@ export const miller: KnackLook = {
             },
           )
           break
+        case "waft": {
+          // A fan of wind behind the cloud that it sends off.
+          const { facing } = run.hero
+          for (let i = 0; i < 6; i += 1) {
+            const up = (i - 2.5) * 21
+            const late = i % 2
+            dust.puff({
+              x: x - facing * (112 + late * 34 - up ** 2 * 0.016),
+              y: y + up,
+              vx: facing * (24 - late * 7),
+              vy: -up * 0.05,
+              size: 10 + (i % 3) * 6,
+              life: 16 + late * 7,
+            })
+          }
+          break
+        }
         case "kindle":
           sparks.crack(event, { reach: 62, colors: SPARKS })
           sparks.glow(event, 130, "#a87f30")

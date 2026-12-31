@@ -17,6 +17,7 @@ import { boxesOf, kindOf } from "./stepFoes"
 import { hitProp } from "./hits"
 import { cutShots } from "./stepShots"
 import { ownStats } from "./heirs"
+import { isWaiting } from "./heroes/styles/miller"
 
 /*
  * Flour that hangs in the air. It slows what is in it, and a spark sets it off.
@@ -176,6 +177,24 @@ export const kindle = (
   }
 }
 
+/** How fast a shove sends a cloud off. */
+const WAFTED = 28
+
+/** Pushes the clouds on that are here, also one that is lit already. */
+export const waft = (
+  run: Run,
+  clouds: readonly Cloud[],
+  box: Box,
+  way: Direction,
+) => {
+  for (const cloud of clouds) {
+    if (farFrom(cloud, box) >= cloud.reach) continue
+    // The shove goes on for some steps, and is heard once.
+    if (cloud.vx * way < WAFTED / 2) tell(run, cloud, "waft", 0)
+    cloud.vx = way * WAFTED
+  }
+}
+
 /** Whether there is no wall between two places. */
 const isOpen = (grid: Grid, from: Place, to: Place) => {
   const count = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / 20)
@@ -197,7 +216,9 @@ const boomReach = ({ reach, isGreat }: Cloud) =>
   reach * BOOM_PART * (isGreat ? GREAT.reach : 1)
 
 /** Throws the hero away from a boom. It does it no harm. */
-const carry = ({ hero, stats }: Run, from: Place, reach: number) => {
+const carry = (run: Run, from: Place, reach: number) => {
+  const { hero, stats } = run
+  const isHeld = isWaiting(run)
   const to = middleOf(boxOf(hero))
   const x = to.x - from.x
   const y = to.y - from.y - LIFT
@@ -214,8 +235,8 @@ const carry = ({ hero, stats }: Run, from: Place, reach: number) => {
   hero.coyote = 0
   hero.safeSteps = Math.max(hero.safeSteps, CARRIED_STEPS)
   refresh(hero, stats)
-  // The turning stone just comes along.
-  if (hero.move !== "knack") startMove(hero, "free")
+  // The turning stone just comes along, and so does the one that he holds back.
+  if (hero.move !== "knack" && !isHeld) startMove(hero, "free")
 }
 
 /** Tells whether it has carried the hero away. */
