@@ -24,7 +24,8 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - **Grandmother:** her bun is wound like a ball of wool, with golden needles in it. Round spectacles, a knitted coat, and a
   thimble as the guard of her blade.
 - **Miller:** a sack of flour with a beard like ripe wheat, in which a mouse lives. His shirt was red, so it is linen now.
-- **What they throw and grow:** trinkets, foxgloves, yarn and clouds of flour (`heroes.jpg`).
+- **What they throw and grow:** foxgloves, yarn and clouds of flour (`heroes.jpg`). `claude/sparks` painted the trinkets at the
+  same time, and theirs are in the game. The ones in this picture are not.
 - **Candleback:** a wine-dark shell with rose windows that flicker from the candles behind them, and wax that has run for years.
 - **Tollcrab:** three great panes of bronze with small bells engraved around them, a green band of waves, coral claws. Its new
   arms, its thrown bell and its soft back are painted too.
@@ -51,6 +52,8 @@ So the others got the same: one great shape, two colors and an accent, lamps for
 - Until the other sessions are merged, the rest of the cast is flat, and looks plain next to these.
 - After those six seconds a run begins even if something isn't painted, and it is then seen in plain colors.
 - The title and the tail of the hen are still seen in plain colors for a moment, when they come first.
+- A test of the rules, "is what Page One makes of itself" in `copies.test.ts`, failed once at GitHub and never here, also not
+  in 25 runs by itself. The test files share their modules, so one may leave something behind for the next. I left it alone.
 - The candleback is small: at game size its arches and the hatching are only a texture.
 - The mouse in the miller's beard and the bell on the bellguard's buckle are only seen from near.
 - The magpie has a beak now, and is a bird more than a thief in a hood.
