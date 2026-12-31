@@ -2,6 +2,7 @@ import type { Find } from "./find"
 import {
   foeOf,
   foesNear,
+  forceOf,
   hit,
   isRested,
   rest,
@@ -23,7 +24,7 @@ export const threeLeggedMetronome: Find = {
   does: "Every third blow strikes once more, just as hard. What comes in quick succession is one blow.",
   on: {
     foeHit(run, { x, y, foe, damage }, isOwn) {
-      const all = save(run, "threeLeggedMetronome", damage)
+      const all = save(run, "threeLeggedMetronome", forceOf(run, foe, damage))
       if (isOwn) {
         if (!isRested(run, "threeLeggedMetronome")) return
         rest(run, "threeLeggedMetronome", BEAT_STEPS)

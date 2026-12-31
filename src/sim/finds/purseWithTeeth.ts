@@ -1,5 +1,5 @@
 import type { Find } from "./find"
-import { foeOf, isRested, nip, rest, save, tell } from "./harm"
+import { foeOf, forceOf, isRested, nip, rest, save, tell } from "./harm"
 
 /** What it wants for a bite, and what it takes of what the hit took. */
 export const BITE_COST = 2
@@ -15,7 +15,7 @@ export const purseWithTeeth: Find = {
     foeHit(run, { foe, x, y, damage }, isOwn) {
       const target = foeOf(run, foe)
       if (!isOwn || !target || run.gold < BITE_COST) return
-      const bite = save(run, "purseWithTeeth", damage * BITE)
+      const bite = save(run, "purseWithTeeth", forceOf(run, foe, damage) * BITE)
       if (!isRested(run, "purseWithTeeth")) return
       run.finds.saved.purseWithTeeth = 0
       rest(run, "purseWithTeeth", CHEWS)

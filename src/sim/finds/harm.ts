@@ -52,10 +52,21 @@ export const foesNear = (run: Run, at: Place, reach: number): Foe[] =>
 export const foeOf = (run: Run, id: number | null): Foe | undefined =>
   run.rooms[run.at].foes.find((foe) => foe.id === id)
 
+const softnessOf = (foe: Foe): number => kindOf(foe.kind).softness?.(foe) ?? 1
+
 export const heroMiddle = ({ hero }: Run): Place => ({
   x: hero.x,
   y: hero.y - hero.height / 2,
 })
+
+/**
+ * How hard a blow was that took so much. A boss that is worn out loses more by it,
+ * and would lose more once again by what a find makes of it.
+ */
+export const forceOf = (run: Run, id: number, damage: number): number => {
+  const foe = foeOf(run, id)
+  return foe ? damage / softnessOf(foe) : damage
+}
 
 /** As strong as a blow: it throws the foe away from where it came from. */
 export const hit = (run: Run, foe: Foe, damage: number, fromX: number) => {
@@ -71,13 +82,14 @@ export const nip = (run: Run, foe: Foe, damage: number, fromX: number) => {
   if (foe.safeSteps > 0) return
   const way: Direction = foe.x < fromX ? -1 : 1
   if (kindOf(foe.kind).guards?.(foe, run, way)) return
-  if (foe.isWarded || foe.health <= damage) {
+  const loss = damage * softnessOf(foe)
+  if (foe.isWarded || foe.health <= loss) {
     hurtFoe(run, foe, damage, way)
     return
   }
-  foe.health -= damage
+  foe.health -= loss
   const { x, y } = middleOf(foe)
-  run.events.push({ type: "nip", x, y, foe: foe.id, damage })
+  run.events.push({ type: "nip", x, y, foe: foe.id, damage: loss })
 }
 
 /** Whether the foe that has just fallen was the last one of its room. */

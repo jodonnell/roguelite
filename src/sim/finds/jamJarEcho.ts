@@ -1,5 +1,5 @@
 import type { Find } from "./find"
-import { foeOf, hit, putThing, tell } from "./harm"
+import { foeOf, forceOf, hit, putThing, tell } from "./harm"
 
 const LATER_STEPS = 24
 const LEFT = 0.4
@@ -11,12 +11,13 @@ export const jamJarEcho: Find = {
   on: {
     foeHit(run, { x, y, foe, damage }, isOwn) {
       if (!isOwn) return
+      const echoing = forceOf(run, foe, damage) * LEFT
       // The jar has only one echo in it for each foe, which gets louder.
       const same = run.finds.things.find(
         (thing) => thing.find === "jamJarEcho" && thing.foe === foe,
       )
       if (same) {
-        same.damage += damage * LEFT
+        same.damage += echoing
         return
       }
       putThing(run, {
@@ -24,7 +25,7 @@ export const jamJarEcho: Find = {
         x,
         y,
         foe,
-        damage: damage * LEFT,
+        damage: echoing,
         lasts: LATER_STEPS,
       })
     },

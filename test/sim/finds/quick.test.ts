@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
+import type { Foe } from "@/src/sim/foes/foe"
 import type { FindName } from "@/src/sim/finds"
 import { BITE_COST } from "@/src/sim/finds/purseWithTeeth"
 import { statsOf } from "@/src/sim/heirs"
 import type { WeaponName } from "@/src/sim/weapons"
+import { kindOf } from "@/src/sim/stepFoes"
 import { play, playUntil } from "../play"
 import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 
@@ -138,5 +140,35 @@ describe("what finds do by themselves", () => {
     expect(frozenWith(["jamJarEcho", "threeLeggedMetronome"])).toBe(
       frozenWith([]),
     )
+  })
+})
+
+describe("finds with a boss that is worn out", () => {
+  /** Strikes so many blows at one that rests, or that doesn't, and waits. */
+  const lossIn = (mood: "idle" | "rest", finds: readonly FindName[]) => {
+    const run = fieldWith(finds)
+    run.gold = 1000
+    const boss = putFoe(run, 100, { kind: "huffkin" })
+    const { x, y } = boss
+    for (let i = 0; i < 180; i += 1) {
+      Object.assign(boss, { x, y, mood, vx: 0, vy: 0, stunSteps: 2 })
+      play(run, { attack: i % 40 === 0 && i < 120 }, 1)
+    }
+    return lossOf(boss)
+  }
+  const softness = kindOf("huffkin").softness?.({
+    mood: "rest",
+  } as Foe)
+
+  it.each([
+    "jamJarEcho",
+    "threeLeggedMetronome",
+    "purseWithTeeth",
+    "cometOnALeash",
+  ] as const)("%s does as much more to it as a blow does", (find) => {
+    expect(softness).toBeGreaterThan(1)
+    const plain = lossIn("idle", [find])
+    expect(plain).toBeGreaterThan(lossIn("idle", []))
+    expect(lossIn("rest", [find]) / plain).toBeCloseTo(softness ?? 1)
   })
 })
