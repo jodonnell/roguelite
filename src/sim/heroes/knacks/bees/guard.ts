@@ -10,7 +10,7 @@ import { type Bee, type BeekeeperKnack, middleOf, setTask, tell } from "./bee"
  */
 
 /** So many make a wall. With fewer at home she has to look out for herself. */
-export const BEES_TO_GUARD = 3
+const BEES_TO_GUARD = 3
 const SAFE_STEPS = 40
 const GUARD_FREEZE = 6
 const DOWN_STEPS = 420
