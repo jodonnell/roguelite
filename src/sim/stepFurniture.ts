@@ -83,18 +83,23 @@ export const holdOnLedges = (
 }
 
 /** Strikes the pieces that a blow meets, each only once. Tells whether any was. */
-export const strikeFurniture = (run: Run, box: Box): boolean => {
+export const strikeFurniture = (
+  run: Run,
+  box: Box,
+  /** What this blow has hit already, which is added to. */
+  hit: number[],
+): boolean => {
   const { hero } = run
   const met = run.rooms[run.at].pieces.filter((piece) => {
     const { struck, boxes } = furnitureOf(piece.kind)
     return (
       struck &&
-      !hero.struck.includes(piece.id) &&
+      !hit.includes(piece.id) &&
       boxes?.(piece, run).some((other) => overlaps(box, other))
     )
   })
   for (const piece of met) {
-    hero.struck.push(piece.id)
+    hit.push(piece.id)
     piece.hits += 1
     furnitureOf(piece.kind).struck?.(piece, run, hero.facing)
   }

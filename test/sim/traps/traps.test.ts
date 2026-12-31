@@ -24,7 +24,8 @@ const provoke = (run: Run, step: number) => {
   const handles = trapKind(trap.kind).handles?.(trap) ?? []
   const handle = handles.at(-1 - (Math.floor(step / 300) % handles.length))
   run.hero.struck = []
-  if (handle) hitTraps(run, handle, { direction: 1, isPlunge: false })
+  if (handle)
+    hitTraps(run, handle, { direction: 1, isPlunge: false, struck: [] })
 }
 
 /** Plays with a hero that nothing can hurt, here and there in the trap. */

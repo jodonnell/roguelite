@@ -1,5 +1,5 @@
 import type { Glass } from "../glass/paintPart"
-import { easeOut, overshoot } from "../pose"
+import { easeOut, creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { eyes, NIGHT } from "./pieces"
 
@@ -119,8 +119,8 @@ export const leaflet: FoeGlass = {
         farLeg: { x: -4, tall: -0.3, y: 6 },
         nearLeg: { x: 4, tall: -0.3, y: 6 },
       },
-      steps: 12,
-      ease: overshoot,
+      steps: 26,
+      ease: creep,
     },
     // And flies as flat as a kite.
     strike: {
@@ -147,11 +147,15 @@ export const leaflet: FoeGlass = {
       ease: easeOut,
     },
   },
-  stirs({ foe: { mood, isGrounded }, time }) {
+  stirs({ foe: { mood, isGrounded }, time, down }) {
     const flutter = Math.sin(time * (isGrounded ? 0.12 : 0.9))
     const much = mood === "windup" ? 0.02 : isGrounded ? 0.07 : 0.16
     return {
-      page: { y: mood === "idle" ? Math.abs(Math.sin(time * 0.12)) * -4 : 0 },
+      page: {
+        y: mood === "idle" ? Math.abs(Math.sin(time * 0.12)) * -4 : 0,
+        // It points where it flies.
+        turn: mood === "strike" ? down * 0.022 : 0,
+      },
       left: { turn: flutter * much },
       right: { turn: -flutter * much },
     }

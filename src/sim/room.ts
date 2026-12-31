@@ -44,5 +44,6 @@ export const createRoom = (
     }),
     loot: [],
     traps: createTraps(traps, grid),
+    stands: [],
   }
 }

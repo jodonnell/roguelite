@@ -126,7 +126,15 @@ export const holdTraps = ({ traps: here }: Room) => {
 export const hitTraps = (
   run: Run,
   box: Box,
-  blow: Readonly<{ direction: Direction; isPlunge: boolean }>,
+  {
+    struck,
+    ...blow
+  }: Readonly<{
+    direction: Direction
+    isPlunge: boolean
+    /** What this blow has hit already, which is added to. */
+    struck: number[]
+  }>,
 ): boolean => {
   let isFelt = false
   for (const trap of run.rooms[run.at].traps) {
@@ -135,8 +143,8 @@ export const hitTraps = (
     const boxes = handles?.(trap) ?? []
     boxes.forEach((handle, i) => {
       const id = -1 - trap.id * MOST_HANDLES - i
-      if (run.hero.struck.includes(id) || !overlaps(box, handle)) return
-      run.hero.struck.push(id)
+      if (struck.includes(id) || !overlaps(box, handle)) return
+      struck.push(id)
       if (!onBlow?.(trap, run, { ...blow, handle: i })) return
       isFelt = true
       run.freeze = Math.max(run.freeze, BLOW_FREEZE)

@@ -1,5 +1,5 @@
 import type { Glass } from "../glass/paintPart"
-import { overshoot } from "../pose"
+import { creep } from "../pose"
 import type { FoeGlass } from "./figure"
 import { disc, eyes, NIGHT } from "./pieces"
 
@@ -165,12 +165,12 @@ export const sloshpot: FoeGlass = {
         farFoot: { x: -10 },
         nearFoot: { x: 10 },
       },
-      steps: 30,
-      ease: overshoot,
+      steps: 42,
+      ease: creep,
     },
     strike: {
       pose: {
-        pot: { wide: -0.14, tall: 0.09, y: 0 },
+        pot: { wide: -0.14, tall: 0.06, y: 0 },
         blob: { tall: -0.75, wide: -0.3, y: 0 },
         quill: { turn: 0.3, y: 16 },
         ink: { y: -4, tall: -0.2 },
@@ -192,7 +192,10 @@ export const sloshpot: FoeGlass = {
     const step = Math.sin(walked / 9) * 0.3
     const slosh = Math.sin(time * 0.11)
     const boil = mood === "windup" ? Math.sin(moodSteps * 0.7) : 0
+    /** It is thrown back by what it spits out, and wobbles. */
+    const recoil = mood === "strike" ? Math.exp(-moodSteps / 7) : 0
     return {
+      all: { x: -recoil * 18, turn: -recoil * 0.16 },
       pot: {
         turn: mood === "idle" ? slosh * 0.05 : boil * 0.03,
         tall: slosh * 0.012,
