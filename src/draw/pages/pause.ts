@@ -3,6 +3,7 @@ import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
 import { quirks } from "@/src/sim/quirks"
+import { spellDeedOf } from "@/src/draw/heroes/knacks"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
@@ -24,17 +25,19 @@ const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
 
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats }: Run): [Deed, string][] => [
-  ["move", "Move"],
-  ["jump", "Jump"],
-  ["attack", "Attack"],
-  ["plunge", "Plunge, in the air"],
-  ["drop", "Drop through a floor"],
-  ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
-  ...(stats.fireflies > 0
-    ? ([["spell", "Send out fireflies"]] as [Deed, string][])
-    : []),
-]
+const deedsOf = (run: Run): [Deed, string][] => {
+  const { stats } = run
+  const spell = spellDeedOf(run)
+  return [
+    ["move", "Move"],
+    ["jump", "Jump"],
+    ["attack", "Attack"],
+    ["plunge", "Plunge, in the air"],
+    ["drop", "Drop through a floor"],
+    ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
+    ...(spell ? ([["spell", spell]] as [Deed, string][]) : []),
+  ]
+}
 
 /** The castle as far as it is known, below the heir. */
 const MAP = { x: 560, y: 596, width: 340, height: 160, most: 1.1 }

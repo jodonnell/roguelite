@@ -20,6 +20,8 @@ export type KnackView = Readonly<{
  * `moves.knack` of its `HeroGlass`.
  */
 export type KnackLook = Readonly<{
+  /** What its key does, in a few words, for whoever doesn't know yet. */
+  deed?: string
   /** All that has to be painted before it is seen. */
   pictures: readonly Glass[]
   create: () => KnackView

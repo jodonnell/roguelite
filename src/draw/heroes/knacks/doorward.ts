@@ -40,8 +40,8 @@ const doorway: Glass = [
   },
   {
     points: [-18, 0, -18, -80, 0, -100, 18, -80, 18, 0],
-    colors: ["#8affdc"],
-    light: 1.6,
+    colors: ["#5fcfae"],
+    light: 1.15,
     outer: 0,
   },
 ]
@@ -127,13 +127,14 @@ const createGauge = () => {
     draw(door: Door | null) {
       view.alpha = door ? 1 : 0.55
       lamps.forEach((one, i) => {
-        one.tint = door && i < door.turns ? 0xffffff : 0x4a4668
+        one.tint = door && i < door.turns ? 0xffffff : 0x6a6690
       })
     },
   }
 }
 
 export const doorward: KnackLook = {
+  deed: "Set down the door, and burst out",
   pictures: [lamp, doorway],
   create() {
     const rings = createRings()

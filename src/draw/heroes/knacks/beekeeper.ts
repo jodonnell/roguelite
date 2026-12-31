@@ -110,7 +110,7 @@ const createGauge = () => {
       }
       const home = bees.filter(({ task }) => task === "home").length
       icons.forEach((icon, i) => {
-        icon.tint = i < home ? 0xffffff : 0x4a4668
+        icon.tint = i < home ? 0xffffff : 0x6a6690
       })
     },
   }
@@ -120,6 +120,7 @@ const createGauge = () => {
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
 export const beekeeper: KnackLook = {
+  deed: "Call the bees home",
   pictures: [body, wing],
   create() {
     const shards = createShards()

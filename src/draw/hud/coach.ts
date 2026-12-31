@@ -1,5 +1,6 @@
 import type { Container } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
+import { spellDeedOf } from "@/src/draw/heroes/knacks"
 import type { Game } from "@/src/session/game"
 import type { GameEvent } from "@/src/sim/events"
 import type { Run } from "@/src/sim/state"
@@ -37,14 +38,16 @@ export const createCoach = (): Coach => {
   let from: { run: Run; x: number } | null = null
   let shown = "[]"
 
-  const wantedFor = ({ stats }: Run, isFirst: boolean) => {
+  const wantedFor = (run: Run, isFirst: boolean) => {
+    const { stats } = run
+    const spell = spellDeedOf(run)
     const isNew = ([deed]: readonly [Deed, string]) => !done.has(deed)
     const first = isFirst ? FIRST.filter(isNew) : []
     if (first.length > 0) return first
     const more: [Deed, string][] = []
     if (isFirst) more.push(["plunge", "Plunge, in the air"])
     if (stats.dashes > 0) more.push(["dash", "Dash"])
-    if (stats.fireflies > 0) more.push(["spell", "Send out fireflies"])
+    if (spell) more.push(["spell", spell])
     return more.filter(isNew)
   }
 
@@ -56,6 +59,7 @@ export const createCoach = (): Coach => {
       for (const { type } of run.events) {
         const deed = DONE_BY[type]
         if (deed) done.add(deed)
+        if (type === "knack" && run.hero.held.spell) done.add("spell")
       }
     },
     draw({ screen, legacy }, device, seconds) {
