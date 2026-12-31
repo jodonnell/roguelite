@@ -69,10 +69,27 @@ describe("the three blows of the bellguard", () => {
     const run = inHall()
     const [first, second, third] = [blow(run), blow(run), blow(run)]
     expect(first.taken).toBe(run.stats.damage)
-    expect(second.taken).not.toBe(first.taken)
     expect(third.taken).toBeGreaterThan(second.taken)
     expect(third.vx).toBeGreaterThan(2 * first.vx)
     expect(third.steps).toBeGreaterThan(first.steps)
+  })
+
+  it("get higher up with the second, which comes from below", () => {
+    const above = (chain: number) => {
+      const run = inHall()
+      run.hero.chain = chain
+      run.hero.chainLeft = 20
+      const foe = foeOf(run)
+      const { height, over } = { ...run.stats, ...run.hero }
+      const y = run.hero.y - height - over - 20
+      play(run, { attack: true }, 1)
+      for (let i = 0; i < 20; i += 1) {
+        Object.assign(foe, { x: run.hero.x + 90, y, vy: 0 })
+        play(run, {}, 1)
+      }
+      return foe.health < 1000
+    }
+    expect([above(0), above(1)]).toEqual([false, true])
   })
 
   it("begin anew after the third, and after a while", () => {
@@ -297,8 +314,27 @@ describe("the toll", () => {
   it("is not struck without light: he comes out with a blow instead", () => {
     const run = inHall(EMPTY)
     play(run, { spell: true }, 3)
-    play(run, { spell: true, attack: true }, 3)
-    expect(run.hero.move).toBe("swing")
+    play(run, { spell: true, attack: true }, 1)
+    playUntil(run, ({ hero }) => hero.move === "swing", { spell: true }, 30)
+  })
+
+  it("makes no blow follow sooner on the last: the bell has to come up first", () => {
+    const stepsTo = (keys: Parameters<typeof play>[1]) => {
+      const run = inHall()
+      play(run, { attack: true }, 1)
+      playUntil(run, () => foeOf(run).health < 1000, {}, 40)
+      playUntil(run, () => run.freeze === 0)
+      const { step } = run
+      play(run, keys, 1)
+      play(run, { ...keys, attack: true }, 1)
+      const isNext = () => run.hero.move === "swing" && run.hero.swings === 2
+      for (let i = 0; !isNext(); i += 1) {
+        if (i > 60) throw new Error("There was no second blow")
+        play(run, i % 2 ? { attack: true } : {}, 1)
+      }
+      return run.step - step
+    }
+    expect(stepsTo({ spell: true })).toBeGreaterThanOrEqual(stepsTo({}))
   })
 })
 

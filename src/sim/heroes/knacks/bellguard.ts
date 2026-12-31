@@ -65,7 +65,8 @@ export const RING_WITHIN = 11
 /** He is in it for so long at least, and at most. */
 const LEAST_STEPS = 15
 const MOST_STEPS = 45
-const REST_STEPS = 14
+/** Until he can duck again. The bell is no place to live in. A ring frees him at once. */
+const REST_STEPS = 45
 /** For so long he stumbles about, and nothing hurts him at first. */
 export const OVER_STEPS = 48
 const OVER_SAFE_STEPS = 34
@@ -77,20 +78,20 @@ const RING_REACH = 260
 /** A helm that answers does so to what it has caught, too, but it hurts less. */
 const RINGS_BACK = 0.5
 const RING_FREEZE = 8
-const RING_SAFE_STEPS = 26
+const RING_SAFE_STEPS = 12
 const STUN_STEPS = 64
 /** What is turned back flies at least this fast. */
 const TURNED_SPEED = 17
 /** And hits so much harder than it would have hit him. */
-const TURNED_DAMAGE = 2
+const TURNED_DAMAGE = 1.4
 
 /** How much harder a blow is by how much light goes into it. */
-export const MIGHT = [1, 1.7, 2.3, 3]
+export const MIGHT = [1, 1.4, 1.8, 2.3]
 /** After a ring he answers: his next blow is the third, if it comes so soon. */
 const ANSWER_STEPS = 45
 /** How far a toll gets, and what it does as a part of a blow, by the light in it. */
 export const TOLL_REACH = [0, 230, 320, 430]
-export const TOLL_DAMAGE = [0, 1.3, 2.3, 3.6]
+export const TOLL_DAMAGE = [0, 0.9, 1.7, 2.6]
 const TOLL_PUSH = 1.5
 const TOLL_FREEZE = 9
 const TOLL_SAFE_STEPS = 16
@@ -355,11 +356,12 @@ export const bellguard: Knack<BellguardKnack> = {
     if (canDuck(state, hero)) duck(state, run)
     const { bell, bellSteps } = state
     if (bell === "down" && hero.attackWait > 0) {
-      // Without light he comes out at once, and strikes.
+      // Without light he strikes as soon as the bell can come up.
       if (state.tolls > 0) {
         hero.attackWait = 0
         toll(state, run)
-      } else rise(state, run)
+      } else if (bellSteps >= LEAST_STEPS) rise(state, run)
+      else hero.attackWait = Math.max(hero.attackWait, 2)
     } else if (bell === "down") {
       const isLetGo = !hero.held.spell && bellSteps >= LEAST_STEPS
       if (isLetGo || bellSteps >= MOST_STEPS) rise(state, run)

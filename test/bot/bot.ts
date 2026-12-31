@@ -311,7 +311,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         isInVain = false
         worth += caught.worth
         const sight = seen[Math.min(t, seen.length - 1)]
-        for (const foe of caught.isRung ? sight.foes : []) {
+        for (const foe of caught.isRung ? (sight?.foes ?? []) : []) {
           calm.set(foe.id, t + (bell?.calms(foe) ?? 0))
         }
         return

@@ -10,7 +10,7 @@ export const bellguard: HeroKind = {
   dash: "Charge, and push foes into walls",
   stats: {
     ...PLAIN_STATS,
-    health: 140,
+    health: 135,
     damage: 10,
     reach: 165,
     windup: 5,
@@ -21,7 +21,7 @@ export const bellguard: HeroKind = {
     ownDash: "bellguard",
     dashSpeed: 18,
     dashSteps: 18,
-    dashRest: 46,
+    dashRest: 64,
   },
   weapon: {
     name: "Old Sword",

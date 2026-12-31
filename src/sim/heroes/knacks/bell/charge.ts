@@ -23,9 +23,9 @@ import { gain, middleOf, STEADY_WEIGHT, stun, tell } from "./light"
 /** How far before his body the bell is. */
 const BELL_AHEAD = 36
 /** What it does as a part of a blow: to push, to crush on a wall, and to break. */
-export const RAM_PART = 0.5
+export const RAM_PART = 0.25
 export const CRUSH_PART = 1.5
-export const BREAK_PART = 2.5
+export const BREAK_PART = 1.8
 const RAM_PUSH = 0.5
 const PUSHED_STEPS = 24
 const CRUSHED_STEPS = 70
@@ -37,7 +37,7 @@ const PUSH_KEEPS = 0.86
 /** He bounces off what stops him, and isn't hurt meanwhile. */
 const STOPPED_SPEED = 7
 const STOPPED_UP = 5
-const STOPPED_SAFE_STEPS = 18
+const STOPPED_SAFE_STEPS = 10
 const CRUSH_FREEZE = 8
 const BREAK_FREEZE = 9
 

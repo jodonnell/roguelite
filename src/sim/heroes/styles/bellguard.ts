@@ -14,19 +14,15 @@ const GOES_ON_WITHIN = 18
 /** What each blow does otherwise than the first, which is that of his stats. */
 const BLOWS: readonly ((stats: Stats) => Partial<Stats> | null)[] = [
   () => null,
-  // Up from below, and over his head.
-  ({ damage, over, lunge }) => ({
-    damage: damage * 1.1,
-    over: over + 60,
-    lunge: lunge * 1.4,
-  }),
+  // Up from below, a step farther, and over his head.
+  ({ over, lunge }) => ({ over: over + 60, lunge: lunge * 1.4 }),
   // Down with all his weight. He stands so firmly that a hit doesn't stop him.
   ({ damage, push, windup, active, recovery, lunge, steadiness }) => ({
-    damage: damage * 2,
+    damage: damage * 1.5,
     push: push * 2.6,
     windup: windup + 5,
     active: active + 1,
-    recovery: Math.round(recovery * 1.9),
+    recovery: Math.round(recovery * 2.4),
     lunge: lunge * 1.7,
     hitFreeze: 9,
     steadiness: Math.max(steadiness, 0.3),

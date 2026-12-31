@@ -143,7 +143,7 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       hero.vx = -hero.facing * 7
       hero.vy = -5
       hero.isGrounded = false
-      hero.safeSteps = Math.max(hero.safeSteps, 18)
+      hero.safeSteps = Math.max(hero.safeSteps, 10)
     }
     return clangs
   }
@@ -169,7 +169,7 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
       if (hero.move !== "knack" || t < since) return null
       const isRung = t - since < RING_WITHIN
       hero.move = "free"
-      hero.safeSteps = 26
+      hero.safeSteps = 12
       since = Infinity
       if (!isRung) return { worth: KNOCKED_WORTH, isRung }
       hero.chain = 2
@@ -192,6 +192,10 @@ export const bellIn = (run: Run, hero: Hero = run.hero): Bell | null => {
     clangs(foes, t) {
       if (isCharging(asIf)) return ram(foes)
       if (hero.move !== "knack" || t < since || hero.attackWait === 0) return []
+      if (tolls === 0 && t - since < DUCK_STEPS) {
+        hero.attackWait = Math.max(hero.attackWait, 2)
+        return []
+      }
       hero.move = "free"
       since = Infinity
       if (tolls === 0) return []
