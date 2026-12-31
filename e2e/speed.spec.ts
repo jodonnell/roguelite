@@ -49,6 +49,13 @@ test("it stays small, and does little in a frame", async ({ page }) => {
   expect(loaded).toBeLessThan(MOST_LOADED)
 
   await expect(async () => {
+    // And so do those that show a new hero what it can do.
+    await page.evaluate(() => {
+      if (game.screen.name !== "heirs") return
+      for (const heir of game.screen.heirs) {
+        Object.assign(heir, { hero: "bellguard" })
+      }
+    })
     await page.keyboard.press("Enter", { delay: 80 })
     expect(await page.evaluate(() => game.screen.name)).toBe("run")
   }).toPass()
