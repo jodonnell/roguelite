@@ -11,6 +11,7 @@ import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
 import type { Door, Screen } from "./rooms/template"
+import type { Siege } from "./siege"
 import type { Shot } from "./shots"
 import type { Stand } from "./stands"
 import type { Stats } from "./stats"
@@ -43,6 +44,8 @@ export type Room = {
   /** What there is to play with. */
   pieces: Piece[]
   loot: Loot[]
+  /** It has gates, and more foes come: see `siege.ts`. */
+  siege: Siege | null
   stands: Stand[]
 }
 
@@ -70,6 +73,8 @@ export type Run = {
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
+  /** For so many steps no two foes begin something together. */
+  pairRest: number
   /** The odd treasures it has found, and all that these do. */
   finds: Finds
   /** The gold it has picked up. */

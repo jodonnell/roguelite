@@ -1,7 +1,9 @@
+import { isWon } from "./room"
 import { CELL, cellAt, type Grid } from "./grid"
 import { statsOf } from "./heirs"
 import { draw, pick } from "./random"
 import { rooms } from "./rooms"
+import { isSameScreen, screenAt } from "./rooms/template"
 import type { Room, Run } from "./state"
 import type { WeaponName } from "./weapons"
 
@@ -41,11 +43,19 @@ const canStand = (
   )
 }
 
+/** Not in the doorway beyond a door, where a part of the room isn't there. */
+const isInRoom = ({ screens }: Room, column: number, row: number) =>
+  screens.some((screen) =>
+    isSameScreen(screen, screenAt(column * CELL, row * CELL)),
+  )
+
 const placesIn = (room: Room): Place[] =>
   room.grid.flatMap((cells, row) =>
     cells.flatMap((_, column) => {
       const isInside = column >= FROM_WALL && column < cells.length - FROM_WALL
-      return isInside && canStand(room, column, row)
+      return isInside &&
+        isInRoom(room, column, row) &&
+        canStand(room, column, row)
         ? [{ x: (column + 0.5) * CELL, y: row * CELL }]
         : []
     }),
@@ -87,9 +97,10 @@ export const placeWeapons = (run: Run) => {
 
 /** Now and then, the last foe of a room leaves a weapon where it fell. */
 export const rewardRoom = (run: Run) => {
-  const { foes, fallen, stands } = run.rooms[run.at]
+  const room = run.rooms[run.at]
+  const { fallen, stands } = room
   const hasJustWon =
-    foes.length === 0 && run.events.some(({ type }) => type === "foeFell")
+    isWon(room) && run.events.some(({ type }) => type === "foeFell")
   if (!hasJustWon || run.ending || stands.length > 0) return
   if (draw(run, WON_ODDS) === 0) offerWeapon(run, run.at, fallen.at(-1))
 }

@@ -5,6 +5,7 @@ import { DARK, type FindLook, pane } from "./look"
 /** Shut tight, and still heard. */
 export const jamJarEcho: FindLook = {
   colors: ["#9adcff", "#eefaff", "#5aa8e8"],
+  isBlow: true,
   emblem: [
     pane(
       [-48, -44, 48, -44, 60, -20, 60, 62, 44, 80, -44, 80, -60, 62, -60, -20],

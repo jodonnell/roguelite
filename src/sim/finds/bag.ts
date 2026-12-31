@@ -6,6 +6,8 @@ export const createFinds = (at: number): Finds => ({
   has: [],
   changed: null,
   tallies: {},
+  saved: {},
+  restsUntil: {},
   things: [],
   at,
   opened: [],

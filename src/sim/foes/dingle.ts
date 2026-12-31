@@ -42,6 +42,7 @@ export const dingle: FoeKind = {
   weight: 0.7,
   touch: 8,
   flies: true,
+  helps: true,
   gold: 14,
   // It needs somebody to ring for.
   goesWith: ["omnibus", "buttress", "candleback"],
