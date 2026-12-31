@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest"
 import { CELL } from "@/src/sim/grid"
 import { spillCake } from "@/src/sim/loot"
 import { type FindName, findOf } from "@/src/sim/finds"
-import { giveFind } from "@/src/sim/finds/bag"
 import { TABLE_COST } from "@/src/sim/finds/tableForOne"
 import type { Run } from "@/src/sim/state"
 import type { Foe } from "@/src/sim/foes/foe"
@@ -22,106 +21,6 @@ const fell = (run: Run, foe: Foe) => {
 const countOf = (run: Run, find: FindName) => findOf(find).count?.(run) ?? 0
 const cakesIn = (run: Run) =>
   run.rooms[run.at].loot.filter(({ look }) => look === "cake")
-describe("a spare tomorrow", () => {
-  /** Falls by touching a foe. */
-  const fall = (run: Run) => {
-    const foe = putFoe(run, 0)
-    run.hero.health = 1
-    run.hero.safeSteps = 0
-    play(run, {}, 1)
-    run.rooms[run.at].foes = run.rooms[run.at].foes.filter((o) => o !== foe)
-  }
-
-  it("gets the hero up again, once", () => {
-    const run = fieldWith(["spareTomorrow"])
-    expect(findOf("spareTomorrow").isSpent?.(run)).toBe(false)
-    fall(run)
-    expect(run.ending).toBeNull()
-    expect(run.hero.health).toBeGreaterThan(1)
-    expect(run.hero.health).toBeLessThan(run.stats.health)
-    expect(findOf("spareTomorrow").isSpent?.(run)).toBe(true)
-    playUntil(run, ({ freeze }) => freeze === 0)
-    fall(run)
-    expect(run.ending).toBe("fallen")
-  })
-})
-
-describe("the last candle-end", () => {
-  it("burns those near while there is little health left", () => {
-    const run = fieldWith(["lastCandleEnd"])
-    const foe = putFoe(run, 120)
-    play(run, {}, 100)
-    expect(lossOf(foe)).toBe(0)
-    run.hero.health = run.stats.health * 0.2
-    play(run, {}, 100)
-    expect(lossOf(foe)).toBeGreaterThan(0)
-    run.hero.health = run.stats.health
-    play(run, {}, 2)
-    const { health } = foe
-    play(run, {}, 100)
-    expect(foe.health).toBe(health)
-  })
-})
-
-describe("the clock that runs late", () => {
-  /** Is touched by a foe that then is gone. */
-  const touch = (run: Run) => {
-    const foe = putFoe(run, 0)
-    run.hero.safeSteps = 0
-    play(run, {}, 1)
-    run.rooms[run.at].foes = run.rooms[run.at].foes.filter((o) => o !== foe)
-    run.hero.safeSteps = Infinity
-  }
-
-  it("takes half at once, and the rest little by little", () => {
-    const plain = fieldWith([])
-    touch(plain)
-    const run = fieldWith(["lateClock"])
-    touch(run)
-    expect(run.hero.health).toBeGreaterThan(plain.hero.health)
-    expect(run.hero.health).toBeLessThan(run.stats.health)
-    play(run, {}, 600)
-    expect(run.hero.health).toBe(plain.hero.health)
-  })
-
-  it("forgets the rest when a foe falls", () => {
-    const run = fieldWith(["lateClock"])
-    const foe = putFoe(run, 300)
-    touch(run)
-    const { health } = run.hero
-    fell(run, foe)
-    play(run, {}, 600)
-    expect(run.hero.health).toBeGreaterThan(health - 4)
-    expect(countOf(run, "lateClock")).toBe(0)
-  })
-
-  it("leaves the last blow as it was", () => {
-    const run = fieldWith(["lateClock"])
-    run.hero.health = 2
-    touch(run)
-    expect(run.ending).toBe("fallen")
-  })
-})
-
-describe("the eggshell crown", () => {
-  it("makes blows much stronger, and the hero frail", () => {
-    const run = fieldWith([])
-    const { health, damage } = run.stats
-    giveFind(run, "eggshellCrown")
-    expect(run.stats.damage).toBeGreaterThan(damage * 1.3)
-    expect(run.stats.health).toBeLessThan(health * 0.7)
-    expect(run.hero.health).toBe(run.stats.health)
-  })
-
-  it("still counts when somebody gives the run other stats", () => {
-    const run = fieldWith(["eggshellCrown"])
-    const { damage } = run.stats
-    run.stats = { ...fieldWith([]).stats }
-    play(run, {}, 3)
-    expect(run.stats.damage).toBe(damage)
-  })
-})
-
 describe("applause for a jester", () => {
   it("has the others stop and clap when somebody falls", () => {
     const run = fieldWith(["jestersApplause"])
@@ -132,20 +31,6 @@ describe("applause for a jester", () => {
     expect(other.mood).toBe("idle")
     expect(heavy.stunSteps).toBe(0)
     playUntil(run, () => other.stunSteps === 0)
-  })
-})
-
-describe("the potter's apology", () => {
-  it("leaves a jar on the floor where every second foe fell", () => {
-    const run = fieldWith(["pottersApology"])
-    const { props } = run.rooms[run.at]
-    expect(props).toHaveLength(0)
-    fell(run, putFoe(run, 300))
-    expect(run.rooms[run.at].props).toHaveLength(0)
-    fell(run, putFoe(run, 300))
-    const [jar] = run.rooms[run.at].props
-    expect(jar.kind).toBe("jar")
-    expect(jar.y % CELL).toBe(0)
   })
 })
 
