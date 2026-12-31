@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest"
 import { rooms } from "@/src/sim/rooms"
+import { stepOffers } from "@/src/sim/finds/offers"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import type { Run } from "@/src/sim/state"
+import { createFoe } from "@/src/sim/stepFoes"
 import { newRun, play, playUntil, runIn } from "../play"
 
 /** Lets the page settle, and presses a key once. */
@@ -177,6 +179,25 @@ describe("three cards", () => {
 })
 
 describe("a boss", () => {
+  it("leaves no bundle while another one still fights", () => {
+    const run = runIn(`
+################
+#..............#
+#..............#
+#......@.......#
+################
+`)
+    const { x, y } = run.hero
+    const lords = [1, 2].map((id) => createFoe("tollcrab", id, x + id * 90, y))
+    run.rooms[run.at].foes = lords
+    lords[0].safeSteps = 0
+    lords[0].mood = "rest"
+    hurtFoe(run, lords[0], lords[0].health, 1)
+    expect(run.rooms[run.at].foes).toHaveLength(1)
+    stepOffers(run)
+    expect(run.finds.bundles).toHaveLength(0)
+  })
+
   it("leaves a bundle too, if the run goes on after it", () => {
     const run = newRun()
     run.at = run.castle.boss

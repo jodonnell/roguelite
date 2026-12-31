@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import type { Run } from "@/src/sim/state"
 import { newRun, play } from "../play"
-import { fieldWith } from "./field"
+import { fieldWith, lossOf, plungeDown, putFoe } from "./field"
 
 const pressUp = (run: Run) => {
   play(run, {}, 5)
@@ -32,6 +32,26 @@ describe("finds next to weapons", () => {
     expect(crowned.stats.damage).toBeGreaterThan(plain.stats.damage)
     expect(crowned.stats.health).toBeLessThan(plain.stats.health)
     expect(crowned.hero.health).toBeLessThanOrEqual(crowned.stats.health)
+  })
+
+  it("has finds hit no harder or softer for the weapon in the hand", () => {
+    const losses = (["clapper", "woodpecker", null] as const).map((weapon) => {
+      const run = fieldWith(["sockThunder"])
+      const { x, y } = run.hero
+      if (weapon) {
+        run.rooms[run.at].stands.push({ weapon, x, y })
+        pressUp(run)
+        expect(run.weapon).toBe(weapon)
+      }
+      // Too far away for the weapon itself.
+      const foe = putFoe(run, 450)
+      plungeDown(run)
+      play(run, {}, 5)
+      return lossOf(foe)
+    })
+    expect(losses[2]).toBeGreaterThan(0)
+    expect(losses[0]).toBeCloseTo(losses[2])
+    expect(losses[1]).toBeCloseTo(losses[2])
   })
 
   it("opens the bundle and leaves the weapon, if the bundle is nearer", () => {

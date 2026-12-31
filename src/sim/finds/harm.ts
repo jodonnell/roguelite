@@ -5,6 +5,8 @@ import { heroes } from "@/src/sim/heroes"
 import { hurtFoe } from "@/src/sim/hurt"
 import type { Run } from "@/src/sim/state"
 import { boxesOf, kindOf } from "@/src/sim/stepFoes"
+import { weapons } from "@/src/sim/weapons"
+import { wield } from "@/src/sim/weapons/wield"
 import type { Thing } from "./find"
 import type { FindName } from "./index"
 
@@ -17,10 +19,14 @@ const PLAIN_DAMAGE = 10
 
 /**
  * What a find takes that is as strong as a plain blow. It is the same for all
- * heroes, as a slow one would gain too much by it, and grows with their upgrades.
+ * heroes and weapons, as a slow one would gain too much by it, and grows with
+ * their upgrades.
  */
-export const mightOf = ({ heir, stats }: Run): number =>
-  (PLAIN_DAMAGE * stats.damage) / heroes[heir.hero].stats.damage
+export const mightOf = ({ heir, stats, weapon }: Run): number => {
+  const hero = heroes[heir.hero]
+  const { damage } = weapon ? wield(hero, weapons[weapon]) : hero.stats
+  return (PLAIN_DAMAGE * stats.damage) / damage
+}
 
 type Place = Readonly<{ x: number; y: number }>
 

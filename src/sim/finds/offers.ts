@@ -114,6 +114,8 @@ const putBundle = (run: Run, x: number, y: number) => {
 /** Has bundles come out of what broke or fell in this step. */
 const findBundles = (run: Run) => {
   const { finds, castle, at } = run
+  // One of a pair may fall while the other still fights.
+  const isLordless = !run.rooms[at].foes.some(({ kind }) => kindOf(kind).isBoss)
   const isTreasure = rooms[castle.rooms[at].template].kind === "treasure"
   for (const event of run.events) {
     const { x, y } = event
@@ -123,7 +125,7 @@ const findBundles = (run: Run) => {
       putBundle(run, x, y)
     }
     const isBoss = event.type === "foeFell" && kindOf(event.kind).isBoss
-    if (isBoss && !run.ending) putBundle(run, x, y)
+    if (isBoss && isLordless && !run.ending) putBundle(run, x, y)
   }
 }
 

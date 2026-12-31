@@ -6,7 +6,8 @@
 ![The bookmark](../shots/finds/bookmark.jpg)
 
 A clip of a chest and of a fight: [finds.mp4](../shots/finds/finds.mp4). All of these are staged: a room, finds and foes were put
-together for them. The clip was made before the found weapons were merged.
+together for them. The clip was made before the found
+weapons were merged.
 
 ## What there is
 
@@ -24,18 +25,18 @@ together for them. The clip was made before the found weapons were merged.
 
 None is a rule of its own, except that steam doubles lightning. A card says so if the hero has the other one.
 
-| together | what comes of it |
-| --- | --- |
-| Kettle, Thunder in a Sock | Lightning strikes twice as hard in steam |
-| Kettle, Left-Behind Shadow | One dash leaves both |
-| Thunder in a Sock, Cushion | Each bounce bursts below and strikes from above |
-| Potter's Apology, Pickled Bees | Foes leave jars, jars have bees |
-| Potter's Apology, Gander's Cough | Jars are gold, gold is eggs |
-| Echo, Metronome | An echo counts, so the third hit comes sooner |
-| Table for One, Dragon's Leftovers | Each room won brings fire for the next |
-| Spare Tomorrow, Candle-End | One gets up burning |
-| Eggshell Crown, Candle-End | One soon burns, and hotter |
-| Bottled Sunset, Applause | If the light fells one, the others clap |
+| together                          | what comes of it                                |
+| --------------------------------- | ----------------------------------------------- |
+| Kettle, Thunder in a Sock         | Lightning strikes twice as hard in steam        |
+| Kettle, Left-Behind Shadow        | One dash leaves both                            |
+| Thunder in a Sock, Cushion        | Each bounce bursts below and strikes from above |
+| Potter's Apology, Pickled Bees    | Foes leave jars, jars have bees                 |
+| Potter's Apology, Gander's Cough  | Jars are gold, gold is eggs                     |
+| Echo, Metronome                   | An echo counts, so the third hit comes sooner   |
+| Table for One, Dragon's Leftovers | Each room won brings fire for the next          |
+| Spare Tomorrow, Candle-End        | One gets up burning                             |
+| Eggshell Crown, Candle-End        | One soon burns, and hotter                      |
+| Bottled Sunset, Applause          | If the light fells one, the others clap         |
 
 ## How strong they are
 
@@ -68,28 +69,28 @@ It never chooses and doesn't play towards a find. With so few runs, 12 points up
 
 They have plain sounds now, by the events `find` (with its name), `nip`, `bundle`, `cards`, `browse`, `gained`, `umbrella` and `tooDear`.
 
-| find | sound |
-| --- | --- |
-| Sunset | a cork, then a warm chord that opens |
-| Comet | a small hiss, with a yap in it |
-| Dragon's Leftovers | a burp that catches fire |
-| Cushion | a spring, a note higher with each bounce |
-| Crown | a crack of eggshell when it is taken |
-| Gander's Cough | a honking cough, then a wet crack |
-| Wishbone | a dry snap |
-| Echo | the hit again, from inside a jar |
-| Applause | a few gloved hands |
-| Candle-End | a cold flutter, quiet, as it goes on |
-| Late Clock | a tick for each late bit, a shy ring when it is forgiven |
-| Shadow | a whisper, then a swish played backwards |
-| Bees | a grumpy buzz, and a short one for each sting |
-| Potter's Apology | a jar set down with care |
-| Purse | a clasp that snaps, and a swallowed coin |
-| Kettle | a whistle that starts too late |
-| Thunder in a Sock | thunder, muffled by wool |
-| Spare Tomorrow | paper torn, then a cock crow far off |
-| Table for One | a small bell and a plate |
-| Metronome | tick, tock, and a thump |
+| find               | sound                                                    |
+| ------------------ | -------------------------------------------------------- |
+| Sunset             | a cork, then a warm chord that opens                     |
+| Comet              | a small hiss, with a yap in it                           |
+| Dragon's Leftovers | a burp that catches fire                                 |
+| Cushion            | a spring, a note higher with each bounce                 |
+| Crown              | a crack of eggshell when it is taken                     |
+| Gander's Cough     | a honking cough, then a wet crack                        |
+| Wishbone           | a dry snap                                               |
+| Echo               | the hit again, from inside a jar                         |
+| Applause           | a few gloved hands                                       |
+| Candle-End         | a cold flutter, quiet, as it goes on                     |
+| Late Clock         | a tick for each late bit, a shy ring when it is forgiven |
+| Shadow             | a whisper, then a swish played backwards                 |
+| Bees               | a grumpy buzz, and a short one for each sting            |
+| Potter's Apology   | a jar set down with care                                 |
+| Purse              | a clasp that snaps, and a swallowed coin                 |
+| Kettle             | a whistle that starts too late                           |
+| Thunder in a Sock  | thunder, muffled by wool                                 |
+| Spare Tomorrow     | paper torn, then a cock crow far off                     |
+| Table for One      | a small bell and a plate                                 |
+| Metronome          | tick, tock, and a thump                                  |
 
 The bundle is cloth and a clink, a card a finger on glass, and the umbrella a whoosh with rain on it.
 
@@ -98,6 +99,8 @@ The bundle is cloth and a clink, a card a finger on glass, and the umbrella a wh
 - Finds hear the events of a step after all else has moved. So `hero.ts`, `hurt.ts` and `strike.ts` are as they were.
 - **Up is for whatever is nearer**, a weapon or a find, and only that says so. Auntie Drizzle sits down away from weapons.
 - A chest of a treasure room gives a bundle, while a weapon stands in the open.
+- What a find does by itself is as strong with every weapon. Only the echo, the purse and the metronome go by how hard the hit was.
+- Of a pair of bosses, the first to fall leaves nothing.
 - What a find hits doesn't stop time for longer than 4 steps, and one step has at most 120 events heard, so pairs always come to an end.
 
 ## Changed outside the job
@@ -114,7 +117,7 @@ The bundle is cloth and a clink, a card a finger on glass, and the umbrella a wh
 ## For other branches
 
 - **Gear and whoever changes stats in a run:** put a new object into `run.stats`, and the finds change it again by themselves. Changing the old one works too.
-- **Bosses:** one that falls without ending the run leaves a bundle.
+- **Bosses:** the last one in a room leaves a bundle, if the run goes on.
 - **Heroes and spells:** a hit that goes through `hurtFoe` is heard by the echo, the purse and the metronome.
 
 The browser tests need the Chromium of the Playwright in the repo. The cloud has an older one, so there I ran them with that.
