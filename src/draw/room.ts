@@ -197,7 +197,14 @@ const createPane = () => {
   enlarge.clipToViewport = false
   const surface = new Container()
   surface.visible = false
-  return { glass, enlarge, surface, part: null as Part | null }
+  return {
+    glass,
+    enlarge,
+    surface,
+    part: null as Part | null,
+    /** Which screen its filter holds on to, also once it shows none. */
+    held: "",
+  }
 }
 type Pane = ReturnType<typeof createPane>
 
@@ -298,7 +305,7 @@ export const createRoomView = (): RoomView => {
     nextKeys = [...near]
     for (const [key, made] of sources) {
       // A filter holds on to the last one until it has the next.
-      if (near.has(key) || panes.some(({ part }) => part?.key === key)) continue
+      if (near.has(key) || panes.some(({ held }) => held === key)) continue
       for (const source of Object.values(made)) source.destroy()
       toUpload = toUpload.filter((source) => !source.destroyed)
       sources.delete(key)
@@ -466,6 +473,7 @@ export const createRoomView = (): RoomView => {
       const pane = panes.find((one) => !one.part)
       if (!pane) continue
       pane.part = part
+      pane.held = part.key
       pane.surface.position.set(part.x, part.y)
       pane.glass.showRoom(sourcesOf(part.key, painted))
       pane.glass.showAlight(alight)
