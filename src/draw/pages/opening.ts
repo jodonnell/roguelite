@@ -3,7 +3,7 @@ import { OPENING, tollsBy } from "@/src/session/opening"
 import { cutGlass } from "@/src/draw/furniture/cutGlass"
 import { shards } from "@/src/draw/glass/cuts"
 import { createPart } from "@/src/draw/glass/part"
-import { mix } from "@/src/draw/between"
+import { mix, smooth } from "@/src/draw/between"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
 import { createCastle, lightAt, nightTint } from "../opening/castle"
@@ -58,12 +58,6 @@ const LOOKS: readonly Look[] = [
 ]
 /** How bright the sky is after each toll. */
 const SKIES = [1, 0.7, 0.42, 0.2, 0.06]
-
-const clamp = (value: number) => Math.max(0, Math.min(1, value))
-const smooth = (value: number) => {
-  const part = clamp(value)
-  return part * part * (3 - 2 * part)
-}
 
 const lookAt = (steps: number) => {
   const next = LOOKS.findIndex(({ at }) => at > steps)

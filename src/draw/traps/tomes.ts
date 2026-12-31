@@ -1,16 +1,11 @@
 import { Container, Graphics } from "pixi.js"
+import { clamp01 } from "../between"
 import { disc } from "../foes/pieces"
 import { box as rect } from "../glass/shapes"
 import type { Glass } from "../glass/paintPart"
 import { createPart } from "../glass/part"
 import { scatter } from "../glass/noise"
-import {
-  clamp01,
-  drawDanger,
-  redHalo,
-  type TrapLook,
-  warningOf,
-} from "./figure"
+import { drawDanger, redHalo, type TrapLook, warningOf } from "./figure"
 
 type Binding = Readonly<{
   wide: number

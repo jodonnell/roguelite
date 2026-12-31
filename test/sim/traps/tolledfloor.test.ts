@@ -1,6 +1,6 @@
 import { CELL } from "@/src/sim/grid"
 import { play, playUntil } from "../play"
-import { FLOOR, hallWith, putFoe, putHero, trapIn } from "./stage"
+import { FLOOR, hallWith, putFoe, putHero, trapIn, until } from "./stage"
 import { PLANS } from "./plans"
 
 const PANE = 3 * CELL
@@ -11,8 +11,6 @@ const start = () => {
   return { run, box: trap.box }
 }
 type Run = ReturnType<typeof start>["run"]
-const until = (run: Run, mood: string) =>
-  playUntil(run, () => trapIn(run).mood === mood)
 /** Stands on a pane of the first color or the second. */
 const standOn = (run: Run, pane: number) => {
   putHero(run, trapIn(run).box.left + (pane + 0.5) * PANE, top)

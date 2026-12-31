@@ -1,3 +1,4 @@
+import { line } from "../glass/brush"
 import { ellipse } from "../glass/shapes"
 import type { Glass, Shape } from "../glass/paintPart"
 
@@ -51,32 +52,60 @@ const CLOUDS: readonly (readonly Puff[])[] = [
   ],
 ]
 
-/** What faces the light at the top left is cut off as a rim of its own. */
-const puff = (
-  [x, y, size]: Puff,
-  [rim, high, low]: readonly string[],
-  light: number,
-): Shape => ({
-  points: ellipse(x, y, size, size * 0.94, 16),
-  colors: [y < 10 ? rim : high, y < 10 ? high : low],
-  light: light * (1.05 - y / 420),
-  outer: 3.5,
-  inner: 1.8,
-  cut: (px, py) =>
-    Math.hypot(px - x - size * 0.2, py - y - size * 0.34) < size * 0.98 ? 1 : 0,
-})
+type Look = Readonly<{
+  colors: readonly [high: string, low: string]
+  deep: string
+  high: string
+  light: number
+}>
 
-const cloudOf = (
-  puffs: readonly Puff[],
-  colors: readonly string[],
-  light: number,
-): Glass => puffs.map((one) => puff(one, colors, light))
+const MILK: Look = {
+  colors: ["#c2b6b8", "#978fae"],
+  deep: "#4a4478",
+  high: "#efe4d2",
+  light: 0.8,
+}
+const EMBER: Look = {
+  colors: ["#ffe486", "#ffc04a"],
+  deep: "#e07a1e",
+  high: "#fffdea",
+  light: 1.6,
+}
+
+/** Round as a ball, with a curl at its top where the flour rolls over. */
+const puff = ([x, y, size]: Puff, i: number, look: Look): Shape => {
+  const { colors, deep, high, light } = look
+  const turn = i % 2 ? 1 : -1
+  const curl = [0, 1, 2, 3, 4, 5].flatMap((step) => {
+    const way = -2.9 + step * 0.8
+    const far = size * (0.6 - step * 0.085)
+    return [
+      x + turn * Math.cos(way) * far,
+      y - size * 0.22 + Math.sin(way) * far,
+    ]
+  })
+  return {
+    points: ellipse(x, y, size, size * 0.94, 16),
+    colors: [colors[y < 10 ? 0 : 1]],
+    light: light * (1.05 - y / 420),
+    outer: 3.5,
+    painted: {
+      deep,
+      high,
+      round: size * 0.6,
+      strokes: [line(curl, 3, { strength: 0.6 })],
+    },
+  }
+}
+
+const cloudOf = (puffs: readonly Puff[], look: Look): Glass =>
+  puffs.map((one, i) => puff(one, i, look))
 
 /**
  * Each cloud twice: as flour, which is dim beside the foes, and as it is just
  * before it goes up.
  */
 export const cloudGlass = CLOUDS.map((puffs) => ({
-  milk: cloudOf(puffs, ["#d9cdbd", "#a79db4", "#7d7599"], 0.8),
-  ember: cloudOf(puffs, ["#fffbe0", "#ffe07a", "#ffb93a"], 1.6),
+  milk: cloudOf(puffs, MILK),
+  ember: cloudOf(puffs, EMBER),
 }))

@@ -7,7 +7,6 @@
   the slowest.
 - Somebody works at this computer, so the unit tests leave half of its cores free, and the browser tests let all else go
   first. On a cloud VM nobody does: put `CI=1` before them there.
-- `npm run speed` measures how fast the built game is, while a bot plays it in a browser.
 - Files over 5 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
 - `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
   still pass once joined. Neither changes anything here.
