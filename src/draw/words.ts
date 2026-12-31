@@ -18,10 +18,15 @@ let larger = 1
 /** What has to be done to words that are there when that changes. */
 const resizers = new Map<Text, (() => void)[]>()
 
+/** Words below this are lifted towards it, to be read on a TV from the sofa. */
+const FAR_SIZE = 32
+const LIFT = 0.4
+
 /** The size of words that would be this large. Those that are large stay so. */
 export const sizeOfWords = (size: number): number => {
   const small = Math.max(0, Math.min(1, (58 - size) / 24))
-  return size * (1 + (larger - 1) * small)
+  const lifted = size + Math.max(0, FAR_SIZE - size) * LIFT
+  return Math.max(lifted, size * (1 + (larger - 1) * small))
 }
 
 export const growWords = (by: number) => {
