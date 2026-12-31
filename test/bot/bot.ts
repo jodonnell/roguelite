@@ -223,6 +223,8 @@ const IN_VAIN_COST = 8
 const SPIKES_DAMAGE = 15
 /** So far away it begins to think of tricks. */
 const TRICKS_WITHIN = 760
+/** It is in so much more of a hurry as it runs from the hunter. */
+const FLIGHT_HASTE = 3
 /** What it is worth to turn something of the Tollcrab against it. */
 const CLAPPER_WORTH = 40
 const HOUSE_WORTH = 40
@@ -255,6 +257,8 @@ const WARNED = 36
 type Goal = Readonly<{
   steps: Float64Array
   side: number | null
+  /** It runs from the hunter. */
+  isFlight?: boolean
   /** Furniture that it wants to strike, as there may be a way then. */
   boxes?: readonly Box[]
 }>
@@ -423,6 +427,8 @@ export const createBot = (
     return null
   }
   let onwards: number | null = null
+  /** The door by which it runs from the hunter, if it does. */
+  let escape: number | null = null
 
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box, slack = 0) => {
@@ -518,8 +524,10 @@ export const createBot = (
     const foes = rivals()
     const goals = new Map<number, number>()
     const wayOut = fleeing.door(ways, onwards)
+    escape = wayOut
     if (wayOut !== null) {
-      return { steps: ways.stepsTo(ways.exits[wayOut]), side: wayOut }
+      const steps = ways.stepsTo(ways.exits[wayOut])
+      return { steps, side: wayOut, isFlight: true }
     }
     const isLeft = givenUp.has(at)
     let aim: Aim = "foes"
@@ -724,7 +732,8 @@ export const createBot = (
         if (isIron) continue
         const dealt = Math.min(health, damage * edge * soft * through)
         left.set(foe.id, health - dealt)
-        const soon = 1 - t / 130
+        // Whoever runs doesn't stop for a blow.
+        const soon = goal.isFlight ? 0 : 1 - t / 130
         const isLifted =
           foe.kind === "tollcrab" &&
           foe.mood !== "rest" &&
@@ -848,7 +857,8 @@ export const createBot = (
       }
       thinkOn(mind)
       const others = seen[Math.min(t, seen.length - 1)]?.foes ?? []
-      worth += (swarm?.step(others) ?? 0) * (1 - t / 130)
+      const stung = swarm?.step(others) ?? 0
+      if (!goal.isFlight) worth += stung * (1 - t / 130)
       const thrown = boat?.step(others)
       if (thrown) {
         hitIn(thrown.box, thrown.damage, t + thrown.after, "knack", thrown)
@@ -876,7 +886,8 @@ export const createBot = (
         if (foe)
           worth += stats.fireflyDamage * stats.fireflies * HIT_WORTH * 0.8
       }
-      const caster = t === p.castAt && seen.length > 0 && casterIn(run)
+      const isCasting = t === p.castAt && seen.length > 0 && !goal.isFlight
+      const caster = isCasting && casterIn(run)
       if (caster) {
         const cast = caster(run, hero, seen[Math.min(t, seen.length - 1)])
         worth += cast.worth * (1 - t / 130)
@@ -959,12 +970,17 @@ export const createBot = (
   }
 
   /** What it costs to get to where it wants to be, from there on. */
-  const placeWorth = ({ steps, side }: Goal, { x, y }: Hero, t: number) => {
+  const placeWorth = (
+    { steps, side, isFlight }: Goal,
+    { x, y }: Hero,
+    t: number,
+  ) => {
     // One that doesn't know the way from there would rather not go.
     const rest = isInFreePan(run, { x, y })
       ? 0
       : Math.min(3000, ways.from(steps, x, y))
-    return -(t + rest) * STEP_COST * (side === null ? 1 : 1.5)
+    const haste = isFlight ? FLIGHT_HASTE : side === null ? 1 : 1.5
+    return -(t + rest) * STEP_COST * haste
   }
 
   /** Whether one of its tricks is better than what it would do without. */
@@ -1118,17 +1134,18 @@ export const createBot = (
       if (run.at !== at) {
         comeIn()
         onwards = null
+        escape = null
       }
       const { hero, step } = run
       if (run.finds.offer) return gifts.choose(run.finds.offer)
       path.set(step, { x: hero.x, y: hero.y })
       if (run.freeze > 0) return hero.held
-      const reaching = isQuiet() ? gifts.reach() : null
+      const reaching = isQuiet() && escape === null ? gifts.reach() : null
       if (reaching) {
         thinkIn = 0
         return reaching
       }
-      const press = pressAt(run, onwards)
+      const press = pressAt(run, escape ?? onwards)
       if (press) {
         thinkIn = 0
         return press
