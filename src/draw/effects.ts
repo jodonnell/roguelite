@@ -17,6 +17,7 @@ import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
 import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
 import { propGlass } from "./things/props"
+import { weaponLooks } from "./weapons"
 
 /*
  * What is only there to be felt: splinters, light, numbers and the shaking of the
@@ -55,6 +56,7 @@ const PAPER = ["#fff8e4", "#ffe2a0", WHITE]
 const AIR = [WHITE, "#a9d8ff"]
 const MINT = ["#aef8ea", "#5ad8d0", "#ffe08a"]
 const HURT = ["#ff5a3c", "#ff9a7a", "#c8344a"]
+const SOUP = ["#ff8a2a", "#ffc27a", "#9be04a"]
 const CAKE = ["#ffd9a0", "#e8a860", "#fff0c4"]
 const STONE = ["#8f86c4", "#6a62a0", "#c99a35"]
 const PROP_COLORS: Readonly<Record<PropName, readonly string[]>> = {
@@ -69,11 +71,15 @@ const SHOT_COLORS = {
   firefly: ["#d9ff7a", "#f4ffd0"],
   knell: GOLD,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
+  soup: SOUP,
   wave: GOLD,
 }
 
 const chance = (from: number, to: number) => from + Math.random() * (to - from)
 const middleOf = ({ x, y, height }: Run["hero"]) => ({ x, y: y - height / 2 })
+/** The light of what the hero holds now. */
+const bladeLightOf = ({ heir, weapon }: Run) =>
+  (weapon ? weaponLooks[weapon] : heroLooks[heir.hero]).bladeLight
 /** Which way something is thrown that goes to a side, and a little up. */
 const wayTo = (direction: number) => (direction > 0 ? -0.22 : Math.PI + 0.22)
 
@@ -129,6 +135,23 @@ export const createEffects = (
       colors: foeGlasses[foe.kind].splinters,
       busy: mustBeSeen(run),
     })
+    // Many small hits, one after the other, must not hide what is hit.
+    if (run.stats.repeats) {
+      const peck = { x: x - (direction * width) / 3, y }
+      burst(peck, {
+        count: 3,
+        colors: foeGlasses[foe.kind].splinters,
+        vx: direction * 9,
+        vy: -4,
+        speed: 5,
+        size: 18,
+        inFront: 1,
+      })
+      glint(peck, 0.6)
+      shakeBy(2)
+      return
+    }
+    shakeBy(8)
     // One blow that hits many is one blow: each of them gets a part of it.
     const many = run.events.filter(({ type }) => type === "foeHit").length
     const share = Math.min(1, damage / health)
@@ -136,7 +159,7 @@ export const createEffects = (
     const { hero } = run
     // It lands on the side where the hero is, as a slam also hits behind him.
     const at = { x: x - Math.sign(x - hero.x) * width * 0.34, y }
-    const { bladeLight } = heroLooks[run.heir.hero]
+    const bladeLight = bladeLightOf(run)
     const { splinters } = foeGlasses[foe.kind]
     glow({ x, y }, 150 * much, bladeLight[1], 11)
     crack(at, {
@@ -274,7 +297,8 @@ export const createEffects = (
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
     const { hero } = run
-    const { bladeLight, ownColors } = heroLooks[run.heir.hero]
+    const bladeLight = bladeLightOf(run)
+    const { ownColors } = heroLooks[run.heir.hero]
     switch (event.type) {
       case "jump":
         dust(event, { count: 4, speed: 3, size: 20 })
@@ -385,7 +409,6 @@ export const createEffects = (
         break
       case "foeHit":
         showHit(event, run)
-        shakeBy(8)
         break
       case "foeFell":
         showFall(event, run)
@@ -459,8 +482,56 @@ export const createEffects = (
         const colors = SHOT_COLORS[event.shot]
         glow(event, 80, colors[0], 10)
         burst(event, { count: 7, colors, speed: 7, size: 20, life: 22 })
+        if (event.shot === "soup") {
+          ring(event, 130, SOUP)
+          burst(event, { count: 8, colors, vy: -6, speed: 11, size: 24 })
+        }
         break
       }
+      case "found":
+        ring({ x, y: y - 70 }, 170, GOLD, 24)
+        glow({ x, y: y - 70 }, 230, GOLD[0], 24)
+        burst(
+          { x, y: y - 40 },
+          { count: 12, colors: [...GOLD, ...AIR], vy: -6, speed: 9, size: 24 },
+        )
+        break
+      case "take":
+        ring({ x, y: y - 70 }, 110, [...bladeLight, ...GOLD])
+        dust(event, { count: 6, speed: 5 })
+        glint({ x, y: y - 120 }, 1.4)
+        shakeBy(5)
+        break
+      case "charged":
+        // It glares by itself. This only says that now is the time.
+        ring({ x, y: y - 70 }, 120, GOLD, 13)
+        glow({ x, y: y - 70 }, 200, GOLD[0])
+        shakeBy(5)
+        break
+      case "toll":
+        ring({ x, y: y - 30 }, 270, GOLD, 22)
+        glow({ x, y: y - 30 }, 170, GOLD[2])
+        dust(event, { count: 14, speed: 13, size: 32 })
+        shakeBy(18)
+        break
+      case "catch":
+        glint(event, 1, GOLD[1])
+        break
+      case "scoop":
+        ring(event, 70, SOUP, 13)
+        say("soup!", { x, y: y - 110 }, { color: SOUP[1] })
+        break
+      case "serve":
+        burst(event, {
+          count: 6,
+          colors: SOUP,
+          vx: event.direction * 10,
+          vy: -3,
+          speed: 5,
+          size: 20,
+        })
+        shakeBy(5)
+        break
       case "rustle":
         burst(event, {
           count: 2 * event.length,
@@ -551,11 +622,11 @@ export const createEffects = (
   }
 
   /** What a hero that is very fast leaves behind, all along its way. */
-  const trail = ({ hero, heir }: Run) => {
+  const trail = (run: Run) => {
+    const { hero, heir } = run
     const isFalling = isPlunging(hero)
     if (hero.move !== "dash" && !isFalling) return
-    const { bladeLight, ownColors } = heroLooks[heir.hero]
-    const colors = [...bladeLight, ownColors[0]]
+    const colors = [...bladeLightOf(run), heroLooks[heir.hero].ownColors[0]]
     const { x, y, height, width } = hero
     for (let i = 0; i < 2; i += 1) {
       // Each in a part of its own, so that they never lie in a heap.
