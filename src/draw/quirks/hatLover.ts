@@ -309,15 +309,15 @@ const SHAPES: Readonly<Record<FoeName, (colors: Colors) => Glass>> = {
     },
   ],
   /** The thimble that it wore as a crown. */
-  tapewyrm: ([, , tape, , steel]) => [
+  tapewyrm: ([, jade, , brass]) => [
     {
       points: [-20, 0, -15, -26, -7, -34, 7, -34, 15, -26, 20, 0],
-      colors: [steel, "#a8c0f0"],
+      colors: [brass, "#ffd870"],
       outer: 4,
       light: 1.2,
       cut: (x, y) => (Math.floor(x / 11) + Math.floor(y / 11)) & 1,
     },
-    brim(tape, 25),
+    brim(jade, 25),
   ],
   /** What is left of a crown. */
   tollcrab: ([a, gold]) => [
