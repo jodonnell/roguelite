@@ -117,8 +117,9 @@ export const createWindow = (lesson: Lesson, isDoneBefore: boolean) => {
   const sign = createPart(star).view
   sign.y = -HIGH + 62
   const high = lesson.picture.trim().split("\n").length * CELL
-  ghost.view.scale.set(SMALL)
-  ghost.view.position.set(-WIDE / 2, (CELL - high) * SMALL - 14)
+  const { size = SMALL } = lesson
+  ghost.view.scale.set(size)
+  ghost.view.position.set(-WIDE / 2, (CELL - high) * size - 14)
   const hole = new Graphics()
     .poly([...lancet(0, 0, WIDE, HIGH)])
     .fill("#ffffff")

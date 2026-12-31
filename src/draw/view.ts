@@ -104,7 +104,7 @@ export const createView = (
   const friend = createFriendView()
   const moonrise = createMoonriseView()
   const quirks = createQuirksView(hands.comfort, flashes)
-  const stands = createStandsView()
+  const stands = createStandsView(hands)
   const worn = createWornView()
   const secrets = createSecretsView()
   const lying = createLyingView(hands)
@@ -113,7 +113,7 @@ export const createView = (
   const hero = createHeroView(effects.sparks)
   const sweep = createSweepView(hero.view)
   const plate = createPlate()
-  const candles = createCandlesView(() => seen)
+  const candles = createCandlesView(() => seen, room.windowLight)
   const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands, hasFamily)
@@ -152,13 +152,14 @@ export const createView = (
     stands,
     things,
     { view: hero.far },
-    createLecternsView(),
+    createLecternsView(hands),
     trade,
     folk,
     {
       ...lying,
       draw: (now, alpha) => lying.draw(now, alpha, seen),
     },
+    candles.night,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     candles.back,

@@ -1,4 +1,6 @@
-import { Container, Graphics, type Text } from "pixi.js"
+import { createHints } from "./pages/keys"
+import type { Hands } from "./pages/page"
+import { Container, Graphics } from "pixi.js"
 import { canOpen } from "@/src/sim/finds/offers"
 import { heroes } from "@/src/sim/heroes"
 import { type Stand, standNear } from "@/src/sim/stands"
@@ -81,14 +83,10 @@ const createStand = (stand: Stand, run: Run) => {
   })
   line.anchor.set(0.5, 0)
   line.y = 22
-  const key = words("Up: take it", 0, 0, {
-    size: 25,
-    color: "#ffd45a",
-    hasEdge: true,
-  })
-  key.y = line.y + line.height + 18
+  const hints = createHints(0, line.y + line.height + 26, 25)
+  const key = hints.view
   const { width: wide } = sizeOfRoom(run.rooms[run.at].grid)
-  const text = new Container<Text>({ children: [title, line, key] })
+  const text = new Container({ children: [title, line, key] })
   text.position.set(
     Math.max(WORDS_FROM_EDGE, Math.min(wide - WORDS_FROM_EDGE, stand.x)),
     Math.max(40, stand.y - Math.max(high, TALLEST_HERO) - key.y - 30),
@@ -104,6 +102,7 @@ const createStand = (stand: Stand, run: Run) => {
     title,
     line,
     key,
+    hints,
     text,
     x: stand.x,
     weapon: stand.weapon,
@@ -111,7 +110,7 @@ const createStand = (stand: Stand, run: Run) => {
 }
 type Shown = ReturnType<typeof createStand>
 
-export const createStandsView = (): StandsView => {
+export const createStandsView = (hands: Hands): StandsView => {
   preloadGlass([heap])
   const view = new Container()
   const calmOf = createCalm()
@@ -152,7 +151,8 @@ export const createStandsView = (): StandsView => {
       )
       // Where two are near, only one is read, or their words would run together.
       const first = aways.indexOf(Math.min(READ_WITHIN, ...aways))
-      shown.forEach(({ glow, line, key, text }, i) => {
+      shown.forEach(({ glow, line, key, hints, text }, i) => {
+        hints.draw([["take", "Take it"]], hands.device())
         const isRead = i === first
         glow.alpha = 0.75 + Math.sin((step + alpha) * 0.07) * 0.25
         line.visible = isRead

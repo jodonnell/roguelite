@@ -1,14 +1,17 @@
 import { Container, Rectangle } from "pixi.js"
 import { type HeroName, heroes } from "@/src/sim/heroes"
+import { newsAt } from "@/src/sim/news"
 import { mix } from "@/src/draw/between"
 import { drawHero } from "@/src/draw/hero"
 import { STAGE_WIDTH } from "@/src/draw/size"
 import { words } from "@/src/draw/words"
 import type { TitleChoice } from "@/src/session/menu"
-import { createHints } from "./keys"
+import type { Device } from "@/src/session/buttons"
+import { keysOf } from "./keys"
 import type { Hands, Page } from "./page"
+import { createNewsStar } from "./newsStar"
 import { createSurface } from "./surface"
-import { TITLE_SIGN } from "./plates/title"
+import { TITLE_SILL } from "./plates/title"
 import { CREAM, GOLD, HOW_TO_CLOSE, say } from "./text"
 import { createTurner } from "./turner"
 
@@ -16,10 +19,10 @@ const MIDDLE = STAGE_WIDTH / 2
 const SUN = { x: MIDDLE, y: 660 }
 /** Where each of the family stands, on both sides of the way up. */
 const PLACES = [
-  { x: 1236, y: 948 },
-  { x: 690, y: 942 },
-  { x: 1376, y: 934 },
-  { x: 552, y: 930 },
+  { x: 1190, y: 944 },
+  { x: 736, y: 940 },
+  { x: 1346, y: 934 },
+  { x: 580, y: 930 },
   { x: 1494, y: 922 },
   { x: 424, y: 922 },
   { x: 1632, y: 914 },
@@ -43,7 +46,7 @@ const tintAt = (light: number) =>
   (Math.round(mix(28, 255, light)) << 8) |
   Math.round(mix(66, 255, light))
 
-/** The ways on, one above the other. A family that has just begun has fewer. */
+/** The ways on, side by side. A family that has just begun has fewer. */
 const CHOICES: Readonly<Record<TitleChoice, string>> = {
   begin: "Begin",
   smallDoor: "The small door",
@@ -52,7 +55,12 @@ const CHOICES: Readonly<Record<TitleChoice, string>> = {
   options: "Options",
   quit: "Quit",
 }
-const CHOICE = { middle: TITLE_SIGN.top + 131, height: 60, most: 246 }
+const CHOICE = {
+  size: 36,
+  /** Between two of them is room for the key of the one that is chosen. */
+  between: 118,
+  most: TITLE_SILL.width - 30,
+}
 
 /** The first page: a window that comes alight, and a place for a name. */
 export const createTitlePage = (hands: Hands): Page => {
@@ -74,28 +82,31 @@ export const createTitlePage = (hands: Hands): Page => {
     hasEdge: true,
   })
   name.style.stroke = { color: "#1b1533", width: 22, join: "round" }
-  const hints = createHints(MIDDLE, 0, 38, undefined, GOLD)
+  /** The key that takes the chosen one, before its words. */
+  const cap = new Container()
+  let capFor: Device | null = null
   const others = (Object.keys(CHOICES) as TitleChoice[]).map((choice) => {
     const text = CHOICES[choice]
-    const label = say(text, MIDDLE, 0, { size: 34, color: CREAM, isBare: true })
+    const label = say(text, 0, 0, { size: CHOICE.size, isBare: true })
     const target = new Container({ eventMode: "static", cursor: "pointer" })
-    const half = CHOICE.height / 2
-    target.hitArea = new Rectangle(MIDDLE - 170, -half, 340, half * 2)
     target.on("pointerover", () => hands.menu.pointAtTitle(choice))
     target.on("pointertap", () => {
       hands.menu.pointAtTitle(choice)
       hands.press("confirm")
     })
-    return { choice, text, label, target }
+    return { choice, label, target }
   })
+  const row = new Container({ x: TITLE_SILL.x, y: TITLE_SILL.y - 1 })
+  /** At the upper right of the chronicle, while there is something new in it. */
+  const star = createNewsStar()
+  row.addChild(
+    ...others.flatMap(({ label, target }) => [label, target]),
+    cap,
+    star.view,
+  )
   const refused = say(HOW_TO_CLOSE, MIDDLE, 268, { size: 30 })
   const text = new Container({
-    children: [
-      name,
-      ...others.flatMap(({ label, target }) => [label, target]),
-      hints.view,
-      refused,
-    ],
+    children: [name, row, refused],
   })
   const view = new Container({
     children: [
@@ -109,12 +120,41 @@ export const createTitlePage = (hands: Hands): Page => {
   let isRising = false
   let choices: readonly TitleChoice[] = []
 
+  /** They stay where they are, whichever is chosen. */
+  const layChoices = () => {
+    const { between, most } = CHOICE
+    const here = others.filter(({ choice }) => choices.includes(choice))
+    const wide = here.reduce((sum, { label }) => sum + label.width + between, 0)
+    // The first has a key before it too.
+    let x = -(wide - between) / 2 + between / 3
+    row.scale.set(Math.min(1, most / wide))
+    for (const { choice, label, target } of others) {
+      const isHere = here.some((other) => other.choice === choice)
+      const isChosen = choice === hands.menu.title
+      label.visible = target.visible = isHere
+      if (!isHere) continue
+      label.x = x + label.width / 2
+      label.style.fill = isChosen ? GOLD : CREAM
+      target.hitArea = new Rectangle(
+        x - between / 2,
+        -46,
+        label.width + between,
+        92,
+      )
+      if (choice === "chronicle") {
+        star.view.position.set(x + label.width + 18, -20)
+      }
+      if (isChosen) cap.x = x - cap.width - 12
+      x += label.width + between
+    }
+  }
+
   return {
     view,
     setPlate: surface.setPlate,
     rest: surface.rest,
     enter() {},
-    draw({ screen }, { seconds, shown }) {
+    draw({ screen, legacy }, { seconds, shown }) {
       if (screen.name === "title") choices = screen.choices
       const glow = surface.glow()
       if (glow) time += seconds
@@ -135,18 +175,17 @@ export const createTitlePage = (hands: Hands): Page => {
       refused.visible = hands.menu.quitting === "refused"
       name.alpha = smooth(0.5, 2, time)
       name.y = mix(196, 178, smooth(0.5, 2.4, time))
-      const { middle, height, most } = CHOICE
-      const apart = Math.min(height, most / choices.length)
-      for (const { choice, text: says, label, target } of others) {
-        const i = choices.indexOf(choice)
-        const y = middle + (i - (choices.length - 1) / 2) * apart
-        const isChosen = choice === hands.menu.title
-        target.visible = i >= 0
-        target.y = label.y = y
-        label.visible = i >= 0 && !isChosen
-        if (!isChosen) continue
-        hints.view.y = y
-        hints.draw([["confirm", says]], hands.device())
+      layChoices()
+      const isNew =
+        choices.includes("chronicle") && newsAt(legacy, "chronicle").length > 0
+      star.draw(isNew, time)
+      const device = hands.device()
+      if (capFor !== device) {
+        capFor = device
+        for (const child of cap.removeChildren()) {
+          child.destroy({ children: true })
+        }
+        cap.addChild(keysOf("confirm", device))
       }
       surface.draw(seconds, shown, [
         {

@@ -92,6 +92,15 @@ const TRAPS: Partial<Record<TrapName, readonly Placed[]>> = {
     { glass: 1, x: -4, turn: 0.22 },
     { glass: 0, x: 56, turn: 0.5 },
   ],
+  cuckoo: [{ glass: 2 }],
+  express: [{ glass: 2 }],
+  mirror: [{ glass: 0 }, { glass: 3 }],
+  needle: [{ glass: 4 }],
+  usher: [{ glass: 0 }],
+  yawn: [
+    { glass: 2, x: -80 },
+    { glass: 2, x: 80, wide: -1 },
+  ],
 }
 
 /** Three spikes with pale tips. */
