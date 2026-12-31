@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-import { expect, it } from "vitest"
+import { describe, expect, it } from "vitest"
 import { createBindings } from "@/src/session/bindings"
-import { createButtons } from "@/src/session/buttons"
+import { createButtons, NO_BUTTONS } from "@/src/session/buttons"
 import { createKeyNames } from "@/src/session/keyNames"
 import type { Pad } from "@/src/session/pads"
 import { fakeStorage } from "./fakeStorage"
@@ -21,10 +21,10 @@ const padWith = (...pressed: number[]): Pad => ({
     pressed: pressed.includes(i),
   })),
 })
-let { read, press, device, bindings } = setup()
+let { read, press, device, bindings, setListener } = setup()
 beforeEach(() => {
   window.dispatchEvent(new Event("blur"))
-  ;({ read, press, device, bindings } = setup())
+  ;({ read, press, device, bindings, setListener } = setup())
 })
 
 it("holds a button for as long as its key is down", () => {
@@ -194,4 +194,69 @@ it("has keys and shoulder buttons for the spell that was found", () => {
   for (const shoulder of [4, 6]) {
     expect(setup(() => [padWith(shoulder)]).read().conjure).toBe(true)
   }
+})
+
+const mouse = (type: "mousedown" | "mouseup", button = 0) => {
+  const event = new MouseEvent(type, { button, cancelable: true })
+  window.dispatchEvent(event)
+  return event
+}
+
+describe("the mouse", () => {
+  it("strikes with the left button, and does the hero's own thing with the right", () => {
+    mouse("mousedown")
+    expect(read().attack).toBe(true)
+    mouse("mouseup")
+    expect(read().attack).toBe(false)
+    mouse("mousedown", 2)
+    expect(read().spell).toBe(true)
+  })
+
+  it("does nothing by itself on a page, where things are clicked on", () => {
+    mouse("mousedown")
+    expect(read(true)).toEqual(NO_BUTTONS)
+  })
+
+  it("doesn't strike with the click that began the run", () => {
+    mouse("mousedown")
+    read(true)
+    expect(read().attack).toBe(false)
+    mouse("mouseup")
+    read()
+    mouse("mousedown")
+    expect(read().attack).toBe(true)
+  })
+
+  it("has what lies under the two hands named, until an arrow is pressed", () => {
+    expect(device().marks.attack).toBe("X")
+    mouse("mousedown")
+    read()
+    expect(device().marks).toMatchObject({
+      left: "A",
+      up: "W",
+      jump: "Space",
+      attack: "Left click",
+      spell: "Right click",
+      dash: "Left Shift",
+      conjure: "E",
+    })
+    key("keydown", "ArrowLeft")
+    read()
+    expect(device().marks).toMatchObject({ left: "left", attack: "X" })
+  })
+
+  it("can be set for something, without the same click setting it again", () => {
+    const heard: string[] = []
+    setListener((code) => {
+      heard.push(code)
+      setListener(null)
+    })
+    mouse("mousedown", 1)
+    press("confirm")
+    mouse("mouseup", 1)
+    expect(heard).toEqual(["Mouse1"])
+    expect(read(true).confirm).toBe(false)
+    press("confirm")
+    expect(read(true).confirm).toBe(true)
+  })
 })
