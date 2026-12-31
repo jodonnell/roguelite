@@ -8,6 +8,7 @@ import { hurtFoe } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
 import { createFoe } from "@/src/sim/stepFoes"
 import type { Run } from "@/src/sim/state"
+import { statsOf } from "../grown"
 import { mayBegin } from "@/src/sim/turns"
 import { play, playUntil, runIn } from "../play"
 
@@ -155,6 +156,22 @@ describe("the vespergilt itself", () => {
       expect(away).toBeGreaterThan((foe.width + hero.width) / 2)
       return false
     })
+  })
+
+  it("fells most young heirs with its third hit, and none with its first", () => {
+    const hitsOn = (hero: HeroName) => {
+      const { run } = meet(300, hero)
+      const heir = { name: "Wren", hero, quirk: "storyteller" as const }
+      run.stats = statsOf(heir, {})
+      run.hero.health = run.stats.health
+      const events = playUntil(run, ({ ending }) => !!ending, {}, 6000)
+      return events.filter(({ type }) => type === "heroHurt").length
+    }
+    const hits = (Object.keys(heroes) as HeroName[])
+      .map(hitsOn)
+      .toSorted((a, b) => a - b)
+    expect(hits[0]).toBeGreaterThan(1)
+    expect(hits[Math.floor(hits.length / 2)]).toBeLessThanOrEqual(3)
   })
 
   it("is a bat again once the hero is out of its reach", () => {

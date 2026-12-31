@@ -434,7 +434,7 @@ export const vespergilt: FoeKind = {
   ...BAT,
   health: 1200,
   weight: 9,
-  touch: 26,
+  touch: 44,
   flies: true,
   gold: 260,
   isHarmless: ({ mood }) => mood !== "strike",
