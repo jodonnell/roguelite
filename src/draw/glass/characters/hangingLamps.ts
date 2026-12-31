@@ -292,9 +292,9 @@ export const hangingLamps: Character = {
   holds(cut) {
     // The scaffold is of wood, and all else of stone.
     for (const [from, to, row] of [
-      [11, 15, 26],
-      [17, 22, 29],
-      [17, 21, 34],
+      [11, 15, 28],
+      [17, 22, 31],
+      [17, 21, 36],
     ] as const) {
       ledge(cut, [from, to, row], { colors: ["#b08258", "#bc8e64", "#a2764e"] })
     }
