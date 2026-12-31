@@ -124,7 +124,7 @@ const split = (run: Run, foe: Foe, direction: Direction) => {
 export const hurtFoe = (
   run: Run,
   foe: Foe,
-  force: number,
+  damage: number,
   direction: Direction,
   push = run.stats.push,
 ) => {
@@ -133,7 +133,7 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards } = kindOf(foe.kind)
   if (guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -146,7 +146,6 @@ export const hurtFoe = (
     run.events.push({ type: "wardBroke", x, y })
     return
   }
-  const damage = force * (softness?.(foe) ?? 1)
   foe.health -= damage
   if (!isAtTrick(foe)) {
     const heft = foe.reign ? weight * CHAMPION_WEIGHT : weight

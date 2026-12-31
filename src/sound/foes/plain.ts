@@ -1,5 +1,5 @@
 import { foes, type FoeName } from "@/src/sim/foes"
-import { noise, tone, vary } from "../synth"
+import { bar, noise, tone, vary } from "../synth"
 import type { FoeVoice } from "./voice"
 
 /** The width of a foe whose voice is neither high nor low. */
@@ -18,6 +18,17 @@ export const plainVoice = (foe: FoeName): FoeVoice => {
     strike(synth) {
       noise(synth, { from: 1500, to: 320, length: 0.24, loud: 0.3, q: 1.2 })
       tone(synth, { from: pitch * 2, to: pitch * 0.7, length: 0.2, loud: 0.2 })
+    },
+    clang(synth) {
+      // Shut tight: it sounds for a moment, and nothing gives way.
+      tone(synth, {
+        from: vary(pitch),
+        to: pitch * 0.7,
+        length: 0.12,
+        loud: 0.4,
+      })
+      bar(synth, { pitch: vary(pitch * 2, 0.03), length: 0.18, loud: 0.26 })
+      noise(synth, { from: 1500, q: 0.8, length: 0.03, loud: 0.2 })
     },
     hit(synth) {
       noise(synth, { from: vary(pitch * 6, 0.1), length: 0.09, loud: 0.3 })
