@@ -5,7 +5,7 @@ export const woodpecker: Weapon = {
   name: "Woodpecker",
   blurb: "Hold to peck. It gets angrier with every peck that hits.",
   stats: {
-    damage: 3,
+    damage: 3.4,
     push: 0.12,
     plunge: 2.5,
     reach: 96,
@@ -16,7 +16,7 @@ export const woodpecker: Weapon = {
     recovery: 3,
     repeats: true,
     hitFreeze: 2,
-    streakDamage: 0.14,
+    streakDamage: 0.16,
     streakMost: 12,
     streakSteps: 50,
   },
