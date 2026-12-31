@@ -14,6 +14,7 @@ import {
   playLegacy,
   playRoom,
   playRun,
+  playWay,
   type Greed,
   type Setting,
 } from "./measure"
@@ -46,7 +47,12 @@ type Job =
       boss?: RoomName
       greed?: Greed
     }
-  | { kind: "candles" | "hen"; seed: number; level: LevelName; most: number }
+  | {
+      kind: "candles" | "hen" | "way"
+      seed: number
+      level: LevelName
+      most: number
+    }
   | { kind: "castles"; seed: number; heirs: number }
   | { kind: "family"; seed: number; level: LevelName; heirs: number }
   | { kind: "unhurt"; boss: FoeName; hero: HeroName; seed: number }
@@ -83,6 +89,8 @@ const play = (job: Job) => {
       return lookAtFamily(job.seed, job.heirs)
     case "family":
       return playFamily(job.seed, job.level, job.heirs)
+    case "way":
+      return playWay(job.seed, job.level, job.most)
     case "hen":
       return playHen(job.seed, job.level, job.most)
     case "unhurt":

@@ -84,6 +84,8 @@ export type Level = Readonly<{
   tricks: number
   /** It goes straight to the boss, and not to every room first. */
   isHurried?: boolean
+  /** It fights nobody that it can get away from. */
+  isRunner?: boolean
   /** It fights the hunter too, whatever comes of that. */
   isStubborn?: boolean
 }>
@@ -376,8 +378,12 @@ export const createBot = (
 
   const roomNow = () => run.rooms[run.at]
   /** The foes that it wants to beat. Most let the hunter be. */
-  const rivals = () =>
-    isShunned(run) && !level.isStubborn ? holdersOf(roomNow()) : roomNow().foes
+  const rivals = () => {
+    if (level.isRunner && !isShutIn() && !isBossRoom()) return []
+    return isShunned(run) && !level.isStubborn
+      ? holdersOf(roomNow())
+      : roomNow().foes
+  }
   const isQuiet = () => rivals().length === 0
   const isBossRoom = () =>
     run.at === run.castle.boss ||
@@ -658,7 +664,7 @@ export const createBot = (
       return { steps, side: null }
     }
     // More are on their way. It would rather not turn its back on them.
-    if (!isLeft && !isWon(roomNow())) {
+    if (!isLeft && !level.isRunner && !isWon(roomNow())) {
       return { steps: new Float64Array(ways.spots.length), side: null }
     }
     onwards ??= sideOnwards()
