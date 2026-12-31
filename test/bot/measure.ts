@@ -64,6 +64,7 @@ const LONGEST = 25 * 60 * 60
 const THROWN_BY: Partial<Record<ShotLook, string>> = {
   bell: "tollcrab",
   blot: "sloshpot",
+  chick: "battledore",
   chip: "tollcrab",
   groan: "the pair",
   down: "eiderdowager",
@@ -75,6 +76,8 @@ const THROWN_BY: Partial<Record<ShotLook, string>> = {
   quaver: "treble",
   squeal: "treble",
   quill: "eiderdowager",
+  hoot: "eavesdropper",
+  seed: "dandelord",
   wave: "tollcrab",
 }
 

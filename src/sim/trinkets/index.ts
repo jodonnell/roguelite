@@ -25,10 +25,13 @@ export type TrinketName = keyof typeof trinkets
 
 /** What each foe has on it. One that isn't named has some brass, or a bell if it is a boss. */
 export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
+  battledore: "ribbon",
   biter: "ribbon",
   buttress: "brass",
   candleback: "flame",
+  dandelord: "ribbon",
   dingle: "bell",
+  eavesdropper: "bell",
   eiderdowager: "brass",
   huffkin: "brass",
   leaflet: "ribbon",
@@ -37,6 +40,7 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
   overdue: "stamp",
   puddlewick: "flame",
   sloshpot: "ink",
+  tapewyrm: "stamp",
   tollcrab: "bell",
   treble: "bell",
 }
@@ -44,6 +48,9 @@ export const POCKETS: Partial<Readonly<Record<FoeName, TrinketName>>> = {
 /** What a foe's shot is, once the magpie has it. */
 const SHOTS: Partial<Readonly<Record<ShotLook, TrinketName>>> = {
   ball: "ink",
+  chick: "ribbon",
+  hoot: "bell",
+  seed: "ribbon",
   drop: "flame",
   ember: "flame",
   gust: "ribbon",

@@ -111,6 +111,8 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** What a foe did beside its moods, in a word of its own. */
+    | { type: "antic"; foe: FoeName; what: string }
     /** Something that only this hero's knack does. Its `force` is from 0 to 1. */
     | { type: "knack"; hero: HeroName; what: string; force: number }
     /** What a piece of furniture did, in a word of its own. */

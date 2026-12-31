@@ -177,6 +177,11 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
+  antic(synth) {
+    // A plain hop, until each has a voice of its own.
+    tone(synth, { from: vary(300, 0.1), to: 460, length: 0.12, loud: 0.18 })
+    noise(synth, { from: vary(1100, 0.2), q: 0.8, length: 0.07, loud: 0.14 })
+  },
   knock(synth, { isHit }) {
     if (!isHit) {
       // It rattles where it is: twice, and hardly to be heard.
