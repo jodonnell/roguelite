@@ -1,6 +1,7 @@
 import type { TrapName } from "@/src/sim/traps"
 import { choir } from "./choir"
 import type { TrapLook } from "./figure"
+import { cuckoo } from "./cuckoo"
 import { lens } from "./lens"
 import { overboil } from "./overboil"
 import { proofreader } from "./proofreader"
@@ -23,4 +24,5 @@ export const trapLooks: Readonly<Record<TrapName, TrapLook>> = {
   toaster,
   tolledfloor,
   tomes,
+  cuckoo,
 }

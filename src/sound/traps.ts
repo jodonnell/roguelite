@@ -29,6 +29,7 @@ const WARNINGS: Readonly<Record<TrapName, Warning>> = {
   toaster: { from: 1150, to: 1150, knocks: 8, seconds: 1 },
   tolledfloor: { from: 400, to: 400, knocks: 4, seconds: 0.95, isBell: true },
   tomes: { from: 210, to: 150, knocks: 4, seconds: 0.65 },
+  cuckoo: { from: 660, to: 528, knocks: 2, seconds: 0.6, isBell: true },
 }
 
 const warn = (synth: Synth, trap: TrapName) => {
@@ -75,6 +76,9 @@ export const soundOfTrap = (synth: Synth, trap: TrapName, act: TrapAct) => {
       for (const after of [0, 0.35, 0.7]) {
         bell(synth, { pitch: 196, after, length: 0.9, loud: 0.4, bent: 0.04 })
       }
+      break
+    case "tick":
+      bell(synth, { pitch: pitchOf("E5"), length: 0.25, loud: 0.2 })
       break
     case "idle":
     case "rest":

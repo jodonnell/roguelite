@@ -75,6 +75,7 @@ const BY_TRAP: Partial<Record<TrapName, string>> = {
   toaster: "# was toast.",
   tolledfloor: "There had been a floor a moment ago, as # will tell you.",
   tomes: "History came down on #, one volume after the other.",
+  cuckoo: "# jumped once too often. Somebody had been counting.",
 }
 
 const BY_CANDLE: Partial<Record<CandleName, string>> = {
