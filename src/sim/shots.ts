@@ -20,6 +20,7 @@ export type ShotLook =
   | "quill"
   | "soup"
   | "squeal"
+  | "tread"
   | "wave"
 
 /** Something thrown. It flies on by itself until it hits something. */
@@ -59,18 +60,28 @@ type Launch = Readonly<
     splash?: number
     drift?: number
     goesOn?: boolean
+    /** Whom it doesn't hit, by number. */
+    struck?: number[]
   }
 >
 
 export const launch = (
   run: Run,
-  { size, x, y, isFriendly = false, helpings = 0, ...rest }: Launch,
+  {
+    size,
+    x,
+    y,
+    isFriendly = false,
+    helpings = 0,
+    struck = [],
+    ...rest
+  }: Launch,
 ) => {
   run.shots.push({
     ...createBody(x, y, size, size),
     isFriendly,
     helpings,
-    struck: [],
+    struck,
     age: 0,
     ...rest,
   })

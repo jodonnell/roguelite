@@ -453,6 +453,8 @@ const createShotView: Readonly<Record<ShotLook, () => ShotView>> = {
       },
     }
   },
+  /** The sole of a boot hides it. What it does is seen as it bursts. */
+  tread: () => ({ view: new Container(), draw() {} }),
   wave() {
     const inner = withHalo(wave, DANGER)
     const view = new Container({ children: [inner] })

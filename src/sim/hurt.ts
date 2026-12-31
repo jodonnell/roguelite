@@ -123,7 +123,7 @@ export const hurtFoe = (
   const { x } = foe
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
-  const { weight, gold, isBoss, guards, softness } = kindOf(foe.kind)
+  const { weight, gold, isBoss, guards, softness, onHit } = kindOf(foe.kind)
   if (guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
@@ -142,6 +142,7 @@ export const hurtFoe = (
   foe.vy = -FOE_THROW_UP / weight
   run.freeze = Math.max(run.freeze, run.stats.hitFreeze)
   run.events.push({ type: "foeHit", x, y, foe: foe.id, damage, direction })
+  onHit?.(foe, run, direction)
   if (weight < STEADY_WEIGHT) {
     foe.stunSteps = STUN_STEPS
     setMood(foe, "idle")

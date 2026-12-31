@@ -76,6 +76,8 @@ export type GameEvent = Readonly<
     /** A leaf, this many cells long, begins to give way, or is gone. */
     | { type: "rustle" | "tear"; length: number }
     | { type: "dash"; direction: Direction }
+    /** What a foe did beside its moods, in a word of its own. */
+    | { type: "antic"; foe: FoeName; what: string }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
     /** A find does something here, as far as this. */

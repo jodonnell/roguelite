@@ -28,6 +28,7 @@ export const SHOT_COLORS = {
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
   quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
+  tread: GOLD,
   squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   quill: ["#ffeec4", "#7ac8ff"],
   soup: SOUP,

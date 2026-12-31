@@ -7,6 +7,7 @@ import { dingle } from "./dingle"
 import { eiderdowager } from "./eiderdowager"
 import { huffkin } from "./huffkin"
 import { leaflet } from "./leaflet"
+import { lonesole } from "./lonesole"
 import { moonbob } from "./moonbob"
 import { omnibus } from "./omnibus"
 import { overdue } from "./overdue"
@@ -23,6 +24,7 @@ export const foeGlasses: Readonly<Record<FoeName, FoeGlass>> = {
   eiderdowager,
   huffkin,
   leaflet,
+  lonesole,
   moonbob,
   omnibus,
   overdue,
