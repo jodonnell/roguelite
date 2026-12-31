@@ -118,6 +118,15 @@ export const homeNear = (run: Run): Piece | undefined => {
   return isNear ? basket : undefined
 }
 
+/** How many of the rings were heard, while somebody waits for the last. */
+export const ringsOf = ({ homeward: { ride } }: Run): number =>
+  ride
+    ? Math.min(
+        RINGS,
+        Math.max(0, Math.floor((ride.steps - FIRST_RING) / RINGS_APART) + 1),
+      )
+    : 0
+
 /** Has whoever is in a basket fall out of it. Tells whether anybody was. */
 export const breakRide = (run: Run, what: "drops" | "lets" = "drops") => {
   const { ride } = run.homeward

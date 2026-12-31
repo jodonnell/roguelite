@@ -7,6 +7,7 @@ import {
   homeNear,
   RIDE_STEPS,
   RINGS,
+  ringsOf,
   wayHomeIn,
   waysHomeOf,
 } from "@/src/sim/homeward"
@@ -140,6 +141,20 @@ describe("the way home", () => {
       (event) => event.type === "furniture" && event.what === "rings",
     )
     expect(rings).toHaveLength(RINGS)
+  })
+
+  it("tells how many of its rings were heard", () => {
+    const run = beforeOne()
+    getIn(run)
+    let heard = 0
+    for (let step = 0; step < RIDE_STEPS - 2; step += 1) {
+      const events = play(run, {}, 1)
+      heard += events.filter(
+        (event) => event.type === "furniture" && event.what === "rings",
+      ).length
+      expect(ringsOf(run)).toBe(heard)
+    }
+    expect(heard).toBe(RINGS)
   })
 
   it("isn't taken from afar, nor in the air, nor without the key", () => {
