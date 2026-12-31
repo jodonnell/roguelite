@@ -1,8 +1,10 @@
 import { Container, Graphics } from "pixi.js"
 import type { Game, Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
+import { createPlate } from "./champions/plate"
 import { createCamera } from "./camera"
 import { edgeLight } from "./castle"
+import { createConjuredView } from "./conjured"
 import { createCursor } from "./cursor"
 import { createEffects } from "./effects"
 import { createFlashes } from "./flashes"
@@ -16,6 +18,7 @@ import { createHeroView } from "./hero"
 import { createHud } from "./hud"
 import { createLaundryView } from "./laundry"
 import { createLeavesView } from "./leaves"
+import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
 import { createRoomView } from "./room"
@@ -23,6 +26,7 @@ import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
 import { createTradeView } from "./seller"
 import { createShotsView } from "./shots"
+import { createSiegeView } from "./siege"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
@@ -52,6 +56,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const laundry = createLaundryView()
   const leaves = createLeavesView()
   const furniture = createFurnitureView()
+  const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
   const trade = createTradeView(hands)
@@ -62,6 +67,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const hero = createHeroView()
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
+  const plate = createPlate()
   const hud = createHud(hands)
   const story = createStory()
   const screens = createScreens(hands)
@@ -77,12 +83,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     { view: furniture.view, draw: furniture.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
+    siege,
     stands,
     things,
+    createLecternsView(),
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
     foes,
+    createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
@@ -95,7 +104,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     },
   ]
   const world = new Container({ children: layers.map(({ view }) => view) })
-  const edge = new Container({ children: [hud.view, story.view] })
+  const edge = new Container({
+    children: [hud.view, plate.view, siege.banner, story.view],
+  })
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
@@ -112,6 +123,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         furniture,
         { view: furniture.front },
         leaves,
+        siege,
         things,
         foes,
       ]) {
@@ -122,6 +134,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       flashes.step()
       room.step(now, furniture.lights())
       for (const { step } of layers) step?.(now)
+      plate.step(now)
       hud.step(now, camera.at(1))
       story.step(now)
     },
@@ -144,6 +157,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.scale.set(from.scale)
         for (const { draw } of layers) draw?.(screen.run, alpha)
         hud.draw(game, seconds, seen)
+        plate.draw()
         edge.alpha = edgeLight(screen.run, alpha)
         edge.visible = edge.alpha > 0
       }

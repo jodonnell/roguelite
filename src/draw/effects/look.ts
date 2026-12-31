@@ -13,23 +13,31 @@ export const STONE = ["#8f86c4", "#6a62a0", "#c99a35"]
 
 export const DOWN = ["#fff6dc", "#fff0e6", WHITE]
 
+export const INK_COLORS = ["#7a3ff0", "#9a6aff", "#5a2ac8"]
+
 export const SHOT_COLORS = {
+  ball: INK_COLORS,
   bell: GOLD,
-  blot: ["#7a3ff0", "#9a6aff", "#5a2ac8"],
+  blot: INK_COLORS,
   charm: ["#bfe8ff", "#ffffff", "#ffe08a"],
   chip: ["#ffcf4a", "#e39a35"],
   down: DOWN,
+  drop: ["#ff9ab0", "#f0708f", "#ffc85a"],
+  ember: ["#ffa92e", "#fff2b0", "#ff8a2e"],
   firefly: ["#d9ff7a", "#f4ffd0"],
   flame: ["#ffd45a", "#8ff0d0", "#fff2b8"],
   groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
+  gust: ["#fff8e4", "#d8f0ff", "#ffe2a0"],
   honk: GOLD,
   knell: GOLD,
+  note: GOLD,
   pillow: DOWN,
   puddle: ["#ff9ab0", "#ff7a2e", "#ffd45a"],
   puff: ["#d8b8e0", "#a88ab8", "#f0dcf4"],
   quaver: ["#d8ecf6", "#7a9cf0", "#ffe08a"],
   squeal: ["#f4c8ff", "#c88af0", "#ffffff"],
   quill: ["#ffeec4", "#7ac8ff"],
+  star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   soup: SOUP,
   wave: GOLD,
 }
