@@ -4,6 +4,7 @@ import type { Quirk } from "./quirks/quirk"
 import { type Keeper, pick } from "./random"
 import type { Stats } from "./stats"
 import { type Levels, type UpgradeName, upgrades } from "./upgrades"
+import type { Upgrade } from "./upgrades/upgrade"
 
 export type Heir = Readonly<{ name: string; hero: HeroName; quirk: QuirkName }>
 
@@ -68,8 +69,11 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
  */
 export const statsOf = ({ hero, quirk }: Heir, levels: Levels): Stats => {
   const stats: Stats = { ...heroes[hero].stats }
-  for (const [name, level] of Object.entries(levels)) {
-    if (level > 0) upgrades[name as UpgradeName].change(stats, level)
+  // Always in the same order, whichever was bought first.
+  for (const name of Object.keys(upgrades) as UpgradeName[]) {
+    const { onlyFor, change }: Upgrade = upgrades[name]
+    const level = levels[name] ?? 0
+    if (level > 0 && (onlyFor ?? hero) === hero) change(stats, level)
   }
   const { change }: Quirk = quirks[quirk]
   change?.(stats)
