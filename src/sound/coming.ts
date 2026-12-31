@@ -1,3 +1,4 @@
+import { foes } from "@/src/sim/foes"
 import type { Foe } from "@/src/sim/foes/foe"
 import type { Screen } from "@/src/session/game"
 import type { Run } from "@/src/sim/state"
@@ -43,3 +44,8 @@ export const hasLightIn = (screen: Screen): boolean | null =>
 /** How often the page has refused a purchase, or null if it doesn't count. */
 export const refusalsIn = (screen: Screen): number | null =>
   "refusals" in screen ? Number(screen.refusals) : null
+
+/** Whether a boss comes down from the ceiling, and does it now. */
+export const fallsIn = ({ kind }: Foe): boolean => "fallsIn" in foes[kind]
+export const isFallingIn = (foe: Foe): boolean =>
+  fallsIn(foe) && foe.attack === "" && foe.mood === "idle"

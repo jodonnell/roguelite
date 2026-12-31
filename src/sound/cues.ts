@@ -12,6 +12,8 @@ import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import {
   canHoldBack,
   cracksIn,
+  fallsIn,
+  isFallingIn,
   hasLightIn,
   isSent,
   isTitle,
@@ -19,6 +21,7 @@ import {
   streakOf,
   weaponOf,
 } from "./coming"
+import { litNow } from "./homeward"
 import type { Maker } from "./voices"
 
 /*
@@ -89,9 +92,14 @@ export type Cue = Readonly<
     /** `row` tells how many were picked up just before it. */
     | { type: "coin"; row: number }
     | { type: "colorGrew"; color: number }
-    | { type: "roomCleared" }
-    | { type: "bossWoke" }
+    /** It has all its color, and this many foes had held it. */
+    | { type: "roomCleared"; foes: number }
+    /** The hero comes to the boss, which may still have to come down. */
+    | { type: "bossWoke"; falls: boolean }
+    | { type: "bossLanded" }
     | { type: "won" }
+    /** Light runs from the last room through the castle. See `homeward.ts`. */
+    | { type: "castleLit"; left: number; part: number; lit: number }
     /** On the pages between runs. */
     /** The title is left. */
     | { type: "begun" }
@@ -254,6 +262,10 @@ const createRunListener = () => {
           streak,
         }
       }
+      case "thud": {
+        const hasLanded = run.rooms[run.at].foes.some(isFallingIn)
+        return hasLanded ? { type: "bossLanded", side } : { ...event, side }
+      }
       case "rustle": {
         const { length } = event
         return { type: "rustle", side, length, voices: [leafAt(event)] }
@@ -338,17 +350,21 @@ const createRunListener = () => {
   const ofRoom = (run: Run, before: Seen): Cue[] => {
     const { at, ending, rooms } = run
     if (ending === "won") {
-      return before.ending ? [] : [{ type: "won", side: 0 }]
+      if (!before.ending) return [{ type: "won", side: 0 }]
+      const lit = litNow(run)
+      return lit ? [{ type: "castleLit", ...lit }] : []
     }
     const cues: Cue[] = []
     const { color, foes: here } = rooms[at]
     if (color > before.colors[at]) {
-      if (color >= 1) cues.push({ type: "roomCleared", side: 0 })
+      if (color >= 1)
+        cues.push({ type: "roomCleared", side: 0, foes: rooms[at].lostFoes })
       else cues.push({ type: "colorGrew", side: 0, color })
     }
     const isLord = ({ kind }: Foe) => !!(foes[kind] as FoeKind).isBoss
-    if (at !== before.at && here.some(isLord)) {
-      cues.push({ type: "bossWoke", side: 0 })
+    const lord = here.find(isLord)
+    if (at !== before.at && lord) {
+      cues.push({ type: "bossWoke", side: 0, falls: fallsIn(lord) })
     }
     return cues
   }
