@@ -4,6 +4,7 @@ import { type Foe, setMood } from "@/src/sim/foes/foe"
 import { tollcrab } from "@/src/sim/foes/tollcrab"
 import { clawsOf } from "@/src/sim/foes/tollcrabClaws"
 import { CELL, SCREEN_COLUMNS } from "@/src/sim/grid"
+import { blowStats } from "@/src/sim/hero"
 import { type HeroName, heroes } from "@/src/sim/heroes"
 import { hurtFoe, touchFoes } from "@/src/sim/hurt"
 import type { Input } from "@/src/sim/input"
@@ -552,7 +553,11 @@ describe("the tollcrab", () => {
           play(run, {}, 1)
           const boss = beginIn(run, "clapper", 1)
           Object.assign(run.hero, { x: boss.x - 7 * CELL, facing: 1 })
-          const { windup } = run.stats
+          // A tap may be quicker than the weapon is.
+          const tapping = atLandedBoss()
+          Object.assign(tapping, { stats: run.stats })
+          play(tapping, { attack: true }, 1)
+          const { windup } = blowStats(tapping.hero, run.stats)
           /** Swings so that the blow meets it, and lets go of the key in between. */
           const swing = () => {
             const reached = run.shots.some(

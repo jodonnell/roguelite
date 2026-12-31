@@ -51,11 +51,14 @@ const strike = (hero: HeroName) => {
   run.rooms[run.at].foes = [foe]
   let step = 0
   let landed = 0
-  play(run, { attack: true }, 90, () => {
+  const watch = () => {
     if (foe.health < 1000 && !landed) landed = step
     step += 1
     return landed > 0
-  })
+  }
+  // The miller strikes only once he lets go.
+  play(run, { attack: true }, heroes[hero].stats.windup, watch)
+  play(run, {}, 90, watch)
   return { landed, damage: 1000 - foe.health, freeze: run.freeze }
 }
 

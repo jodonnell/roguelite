@@ -1,6 +1,7 @@
 import type { HeroName } from "@/src/sim/heroes"
 import { grandmother } from "./grandmother"
 import { magpie } from "./magpie"
+import { miller } from "./miller"
 import { fallsByKnack, steeredByKnack } from "./steeredByKnack"
 import type { Style } from "./style"
 
@@ -16,5 +17,6 @@ export const allStyles = (): Styles =>
     angler: steeredByKnack,
     grandmother,
     magpie,
+    miller,
     warhorse: fallsByKnack,
   })

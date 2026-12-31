@@ -32,6 +32,15 @@ export const plan = (what: Partial<Plan>): Plan => ({
   ...what,
 })
 
+/**
+ * The miller holds his attack for a heave or a quake, and thinks anew meanwhile
+ * how much longer.
+ */
+const HOLDS = [6, 14, 24, 52]
+const held = [1, -1, 0].flatMap((way) =>
+  HOLDS.map((attackFor) => plan({ way, attackAt: 0, attackFor })),
+)
+
 const SIDES = [1, -1]
 /** It holds the key for as long as it means to stab. */
 const stabbing = { attackFor: 40 }
@@ -88,4 +97,5 @@ export const OWN_PLANS: Partial<
 > = {
   grandmother: { ground: [...lunges, ...ripostes], air: ripostes },
   magpie: { ground: magpieOnGround, air: magpieInAir },
+  miller: { ground: held, air: held },
 }

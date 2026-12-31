@@ -46,13 +46,15 @@ const FELT = {
     plunge: 14.399999999999636,
     bounce: -19,
   },
+  // The key is only tapped here, which is his shove. The blow of 20 is in
+  // `styles/miller.test.ts`, as he has to hold his stone back for it.
   miller: {
-    hits: [14, 20],
-    steps: 39,
-    frozen: 5,
-    thrown: 19.005999999999997,
-    reach: 244,
-    plunge: 28,
+    hits: [6, 7],
+    steps: 26,
+    frozen: 4,
+    thrown: 28.508999999999997,
+    reach: 200,
+    plunge: 20,
     bounce: -16,
   },
 }

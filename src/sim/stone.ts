@@ -62,6 +62,7 @@ const sizeOf = ({ tip }: Pick<Turning, "tip">) =>
 
 /** Whether to hold the attack on means nothing else with this weapon. */
 export const isFreeToHold = (stats: Stats): boolean =>
+  stats.ownAttack === null &&
   !stats.repeats &&
   !stats.isThrown &&
   stats.chargeSteps === 0 &&

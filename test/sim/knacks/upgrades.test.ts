@@ -163,15 +163,16 @@ describe("the sourdough spine", () => {
   const turning = (level: number) => {
     const run = wearing("sourdoughSpine", "miller", level, "#.......@.......#")
     const knack = run.hero.knack as MillerKnack
-    playUntil(run, () => knack.turning !== null, { attack: true })
-    play(run, { attack: true }, 20)
+    playUntil(run, () => knack.turning !== null, { spell: true })
+    play(run, { spell: true }, 20)
     return { run, knack }
   }
   const hurt = (level: number) => {
     const { run, knack } = turning(level)
     if (!knack.turning) throw new Error("It doesn't turn")
     const heft = heftOf(knack.turning)
-    hurtHero(run, 20, 0)
+    // More than he shrugs off by himself.
+    hurtHero(run, run.stats.poise * 2, 0)
     const { hero } = run
     return {
       lost: run.stats.health - hero.health,

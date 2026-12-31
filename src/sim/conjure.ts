@@ -1,5 +1,6 @@
 import { holdStill } from "./body"
 import type { GameEvent } from "./events"
+import { blowStats } from "./hero"
 import { type SpellName, spells } from "./spells"
 import { type Deed, effortOf, type HeldSpell, type Spell } from "./spells/spell"
 import type { Run } from "./state"
@@ -61,7 +62,7 @@ export const chargeSpell = (run: Run, events: readonly GameEvent[]) => {
   const { hero, spell, stats } = run
   if (!spell) return
   // A blow that was held back has taken longer.
-  const effort = effortOf(stats) + hero.charge / stats.cuts
+  const effort = effortOf(blowStats(hero, stats)) + hero.charge / stats.cuts
   const hits = events.filter(({ type }) => type === "foeHit").length
   const before = Math.floor(castsOf(run))
   const most = spellOf(spell.name).cost * stats.casts
