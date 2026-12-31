@@ -78,8 +78,8 @@ The faintest on `main` is the trap with the tomes. `claude/sounds-2` has a bette
   if (cue.type === "heroHurt") makeWay(output, context.currentTime)
   ```
 
-- `test/tester/gates.test.ts`, which came with `main`, failed twice at GitHub on this branch, as it takes 5.1 seconds where 5 are
-  allowed. I left it as it is.
+- `test/tester/gates.test.ts`, which came with `main`, failed in most runs of this branch at GitHub: it takes 5.1 to 5.9 seconds of a
+  slow machine, and 5 are allowed. Then all checks passed without a change to it. I left it as it is.
 
 ## What should change in AGENTS.md
 
