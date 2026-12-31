@@ -7,7 +7,7 @@ export const brambleGarters: Upgrade = {
   levels: 3,
   cost: 240,
   growth: 2.4,
-  needs: { type: "lit", upgrade: "swallowRibbon", level: 2 },
+  needs: { type: "lit", upgrade: "swallowRibbon", level: 1 },
   change(stats, level) {
     stats.dashDamage = 0.4 + 0.4 * level
   },
