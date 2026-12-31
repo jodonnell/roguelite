@@ -36,6 +36,7 @@ export const SHOT_COLORS = {
   groan: ["#5ad8d0", "#2fa8a8", "#aef8ea"],
   gust: ["#fff8e4", "#d8f0ff", "#ffe2a0"],
   honk: GOLD,
+  horseshoe: GOLD,
   knell: GOLD,
   letter: ["#fff6e0", "#9ad4ff", "#ffffff"],
   note: GOLD,
@@ -56,6 +57,7 @@ export const SHOT_COLORS = {
   spark: ["#fff2b8", "#ffd45a", WHITE],
   star: ["#fff3b0", "#8fa2ff", "#ffffff"],
   soup: SOUP,
+  surf: ["#5ad8d0", "#c8fff4", "#3a8ac8"],
   wave: GOLD,
   ounce: GOLD,
 }

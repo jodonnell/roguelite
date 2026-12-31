@@ -107,7 +107,7 @@ const open = (run: Run, offer: Pick<Offer, "cards" | "bundle" | "isShop">) => {
   run.finds.offer = {
     ...offer,
     chosen: 0,
-    picks: 1,
+    picks: offer.bundle?.picks ?? 1,
     gold: Math.round(GOLD_INSTEAD * run.stats.goldShare),
     refusals: 0,
     steps: 0,

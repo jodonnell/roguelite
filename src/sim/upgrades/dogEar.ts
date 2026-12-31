@@ -1,21 +1,20 @@
 import type { Upgrade } from "./upgrade"
 
 export const dogEar: Upgrade = {
-  name: "The Dog's Ear",
-  blurb: "It keeps the page. Spells that you find on your way wait for you.",
+  name: "The Dog’s Ear",
+  does: "Cast each found spell one more time.",
+  joke: "The dog hasn’t noticed yet.",
   brings: [
-    "Keep two casts of a found spell, not one.",
-    "Keep three. Each cast blows foes and shots away.",
-    "Keep four. The first cast in each room costs nothing.",
+    "You cast it twice.",
+    "You cast it three times.",
+    "You cast it four times.",
   ],
-  feather: 27,
+  branch: "finds",
+  place: 0,
   levels: 3,
-  cost: 190,
-  growth: 2.4,
-
+  cost: 180,
+  growth: 1.6,
   change(stats, level) {
     stats.casts += level
-    if (level >= 2) stats.loosePages = true
-    if (level >= 3) stats.givesCast = true
   },
 }

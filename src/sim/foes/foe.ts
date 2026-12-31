@@ -45,10 +45,6 @@ export type Foe = Body & {
   stunSteps: number
   /** Steps for which it is held quite still, and does no harm. */
   heldSteps: number
-  /** It is honey that holds it. */
-  isSticky: boolean
-  /** Which hand of the hero has hit it last, and in which step. */
-  touch: Readonly<{ hand: "knack" | "weapon"; step: number }> | null
   /** Something has hurt it since it was last at home. */
   isNicked: boolean
   /** Steps for which nothing can hurt it, and its touch does no harm. */
@@ -63,8 +59,6 @@ export type Foe = Body & {
   isWarded: boolean
   /** The hero's gold that it has on it. */
   purse: number
-  /** Its pocket has been emptied from behind. */
-  isPicked: boolean
   /** Whether a wall stopped it in its last step. */
   hitWall: boolean
   /** In flour, a step takes it two: this far it has yet to go in the second. */

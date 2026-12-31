@@ -9,6 +9,8 @@
  *   npm run balance spells          each found spell, against each boss
  *   npm run balance foes            what each foe and each room costs
  *   npm run balance upgrades        what each upgrade brings by itself
+ *   npm run balance hen             families that go on until the whole tail of the hen is
+ *                                   theirs: what they bring home, and when they buy
  *   npm run balance finds           what each find brings to whoever begins with it
  *   npm run balance candles         families that go on after the first win, with
  *                                   more and more candles at the gate
@@ -42,6 +44,7 @@ const parts = [
   "spells",
   "foes",
   "upgrades",
+  "hen",
   "finds",
   "candles",
   "gear",
@@ -53,6 +56,7 @@ const isWanted = (part) => wanted.length === 0 || wanted.includes(part)
 const times = Number(process.argv.find((word) => Number(word) > 0) ?? 1)
 
 const HEROES = [
+  "angler",
   "beekeeper",
   "bellguard",
   "doorward",
@@ -60,6 +64,7 @@ const HEROES = [
   "grandmother",
   "magpie",
   "miller",
+  "warhorse",
 ]
 const QUIRKS = [
   "featherlight",
@@ -69,31 +74,30 @@ const QUIRKS = [
   "springHeels",
   "storyteller",
 ]
-const UPGRADES = [
-  "atticKey",
-  "backPocket",
-  "brambleGarters",
-  "carelessMatch",
-  "cloudBoots",
-  "deepPurse",
-  "dogEar",
-  "duet",
-  "fireflyJar",
-  "goodChina",
-  "heavyHeels",
-  "honeyThimble",
-  "hopscotch",
-  "longLook",
-  "nimbleWrists",
-  "politeHelm",
-  "porridge",
-  "secondHelpings",
-  "sourdoughSpine",
-  "spareEgg",
-  "swallowRibbon",
-  "thirdCharm",
-  "whetstone",
-]
+const OF_HEROES = {
+  backPocket: "magpie",
+  bakersDozen: "miller",
+  barnacles: "angler",
+  doorKnocker: "doorward",
+  dripDrip: "beekeeper",
+  evensong: "bellguard",
+  longLook: "grandmother",
+  looseShoe: "warhorse",
+  looseStitch: "grandmother",
+  nestEgg: "magpie",
+  politeHelm: "bellguard",
+  rudeFlowers: "foxglove",
+  secondHelpings: "foxglove",
+  secondWave: "angler",
+  sixthBee: "beekeeper",
+  sourdoughSpine: "miller",
+  thunderHooves: "warhorse",
+  welcomeMat: "doorward",
+}
+/** Each is a file. */
+const UPGRADES = readdirSync(`${root}src/sim/upgrades`)
+  .map((file) => file.replace(".ts", ""))
+  .filter((name) => !["index", "tree", "upgrade"].includes(name))
 /** Each has a picture under its own name. */
 const FINDS = readdirSync(`${root}src/draw/finds`)
   .map((file) => file.replace(".ts", ""))
@@ -499,16 +503,61 @@ if (isWanted("foes")) {
 }
 
 if (isWanted("upgrades")) {
-  const rows = []
-  const add = async (upgrade, levels) => {
-    const list = (await playAll(runs(24, { levels }))).flat()
-    rows.push({ upgrade, ...summary(list) })
-  }
-  await add("none", {})
-  for (const upgrade of UPGRADES) {
-    await add(`${upgrade}, 2 levels`, { [upgrade]: 2 })
-  }
-  print("What an upgrade brings by itself", rows)
+  // What is for one hero is measured against that hero without it.
+  const heroes = [undefined, ...new Set(Object.values(OF_HEROES))]
+  const rows = [
+    ...heroes.map((hero) => ({ upgrade: `none, ${hero ?? "anybody"}`, hero })),
+    ...UPGRADES.map((name) => ({
+      upgrade: `${name}, 3 levels`,
+      hero: OF_HEROES[name],
+      levels: { [name]: 3 },
+    })),
+  ]
+  const jobs = rows.map(({ hero, levels }) => runs(27, { hero, levels }))
+  const played = await playAll(jobs.flat())
+  const each = jobs[0].length
+  print(
+    "What an upgrade brings by itself",
+    rows.map(({ upgrade }, i) => ({
+      upgrade,
+      ...summary(played.slice(i * each, (i + 1) * each).flat()),
+    })),
+  )
+}
+
+if (isWanted("hen")) {
+  const jobs = Array.from({ length: Math.ceil(8 * times) }, (_, i) => ({
+    kind: "hen",
+    seed: 100 + i * 104729,
+    level: "decent",
+    most: 90,
+  }))
+  const families = await playAll(jobs)
+  const upTo = [1, 2, 3, 4, 5, 6, 8, 10, 15, 20, 30, 40, 50, 60, 70, 80, 90]
+  print(
+    "Families that go on, with all the candles that they may light",
+    upTo.map((heir, i) => {
+      const from = i > 0 ? upTo[i - 1] : 0
+      const these = families.flatMap((heirs) => heirs.slice(from, heir))
+      const so = families.map((heirs) =>
+        sum(heirs.slice(0, heir).map((h) => h.steps)),
+      )
+      return {
+        heirs: from + 1 === heir ? heir : `${from + 1} to ${heir}`,
+        gold: round(mean(these.map((h) => h.gold))),
+        minutes: round(mean(these.map((h) => h.steps / 3600)), 1),
+        won: percent(part(these, (h) => h.hasWon)),
+        candles: round(mean(these.map((h) => h.lit)), 1),
+        "bought something": percent(part(these, (h) => h.bought > 0)),
+        "levels by then": round(
+          mean(families.map((l) => l[heir - 1].levels)),
+          1,
+        ),
+        "cheapest next": round(middle(families.map((l) => l[heir - 1].next))),
+        "hours by then": round(mean(so) / 216000, 1),
+      }
+    }),
+  )
 }
 
 if (isWanted("finds")) {
@@ -529,7 +578,7 @@ if (isWanted("finds")) {
 }
 
 if (isWanted("candles")) {
-  const jobs = Array.from({ length: 8 * times }, (_, i) => ({
+  const jobs = Array.from({ length: Math.ceil(8 * times) }, (_, i) => ({
     kind: "candles",
     seed: 100 + i * 104729,
     level: "decent",
