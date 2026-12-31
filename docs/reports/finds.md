@@ -62,17 +62,19 @@ It never chooses and doesn't play towards a find. With so few runs, 12 points up
 - **With each weapon, against foes that can't fall**, by how much more is dealt than without: crown 1.8 to 2.6 times, purse 1.45 with all of
   them (54 to 72 gold in half a minute, where it was 102 to 178), cushion 1.1 to 2.0, echo 1.1 to 1.6, thunder 0.9 to 1.4, metronome 0.9 to 1.6. Below 1 is
   chance: the same bot fights otherwise with it.
-- **Both bosses:** three fights with the pair and two with the Tollcrab for each weapon, with eight finds. The pair was always beaten, and at most a little
-  slower than without the find. With the Tollcrab the bot fell in some, with and without finds.
+- **The bosses:** three fights with the pair, and two each with the Tollcrab and the Eiderdowager, for each weapon and seven or eight finds. The
+  pair was always beaten, and at most a little slower than without the find. The other two weren't always beaten within two minutes, with or
+  without finds. The Eiderdowager came with the last merge, and was hardly looked at by eye.
 - The crown is still a bad bargain for a bot that takes many hits. The wishbone looks bad because the bot opens no bundles.
 
 ## What is weak
 
-1. Finds were fought with each weapon and both bosses by the bot, and looked at in staged fights. Nobody has played whole runs with them by hand.
+1. Finds were fought with each weapon and all bosses by the bot, and looked at in staged fights. Nobody has played whole runs with them by hand.
 2. With six finds or more, the bookmark doesn't say what the oldest do.
 3. A hero close to Auntie Drizzle covers part of her.
 4. Thunder rests for a second, and nothing but its row at the bottom shows when it is ready.
-5. The bot fought the Tollcrab only twice for each weapon and find, so small differences there mean nothing.
+5. In the large rooms, the Bottled Sunset and the Applause still reach foes that are out of sight.
+6. The bot fought the Tollcrab and the Eiderdowager only twice for each weapon and find, so small differences there mean nothing.
 
 ## For a person to judge
 
