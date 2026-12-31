@@ -61,6 +61,26 @@ describe("the attic key", () => {
     expect(beside).toBeGreaterThan(2 * seeds.length)
   })
 
+  it("has room between two weapons for the names over them", () => {
+    for (const seed of seeds) {
+      const stats = statsOf(heir, { atticKey: 2 })
+      const run = newRun({ seed, heir, stats })
+      const [one, other] = run.rooms[run.at].stands
+      const away = Math.hypot(one.x - other.x, one.y - other.y)
+      expect(away).toBeGreaterThan(3 * CELL)
+    }
+  })
+
+  it("has the spell where nobody has to climb to it, in most castles", () => {
+    const isLow = seeds.filter((seed) => {
+      const stats = statsOf(heir, { atticKey: 3 })
+      const run = newRun({ seed, heir, stats })
+      const [{ y }] = run.rooms[run.at].lecterns
+      return y === run.hero.y
+    })
+    expect(isLow.length).toBeGreaterThan(seeds.length / 2)
+  })
+
   it("leaves the castle behind it as it is", () => {
     const [with3, without] = [3, 0].map((level) => {
       const stats = statsOf(heir, { atticKey: level })
