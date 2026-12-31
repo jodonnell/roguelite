@@ -14,4 +14,5 @@ export const bellguard: HeroKind = {
     recovery: 9,
     speed: 9.5,
   },
+  hand: { strength: 1, tempo: 1, arm: 1 },
 }

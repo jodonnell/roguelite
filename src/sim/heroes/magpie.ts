@@ -20,4 +20,5 @@ export const magpie: HeroKind = {
     active: 6,
     recovery: 5,
   },
+  hand: { strength: 0.7, tempo: 0.7, arm: 1 },
 }

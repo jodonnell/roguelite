@@ -5,4 +5,9 @@ export type HeroKind = Readonly<{
   name: string
   blurb: string
   stats: Readonly<Stats>
+  /**
+   * What it does to a weapon that it finds: how hard it hits with it, how long it
+   * takes to swing it and how far it gets, as parts of what the weapon says.
+   */
+  hand: Readonly<{ strength: number; tempo: number; arm: number }>
 }>

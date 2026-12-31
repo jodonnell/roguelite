@@ -18,4 +18,5 @@ export const grandmother: HeroKind = {
     active: 3,
     recovery: 9,
   },
+  hand: { strength: 0.95, tempo: 1, arm: 1.12 },
 }

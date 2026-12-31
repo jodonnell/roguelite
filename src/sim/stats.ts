@@ -22,6 +22,15 @@ export type Stats = {
   windup: number
   active: number
   recovery: number
+  /** How far over the head a swing gets. Below 0 it stays under the top of it. */
+  over: number
+  /** How fast a swing takes the hero forward, and a hit throws it back. */
+  lunge: number
+  recoil: number
+  /** From which part of its reach on a weapon has its tip. */
+  tipFrom: number
+  /** What is left of the damage where it hits nearer than that. */
+  nearDamage: number
   speed: number
   /** Fireflies sent out by one spell, and the steps until the next. */
   fireflies: number
@@ -45,16 +54,26 @@ export type Stats = {
   moths: number
 }
 
+/** What a weapon does that is swung as a sword is. */
+export const PLAIN_WEAPON = {
+  push: 1,
+  cuts: 1,
+  bounce: 18,
+  over: 50,
+  lunge: 8,
+  recoil: 4,
+  tipFrom: 0,
+  nearDamage: 1,
+} satisfies Partial<Stats>
+
 /**
  * What a hero has if its file doesn't say otherwise. A new stat goes in here with
  * the value at which it does nothing.
  */
 export const PLAIN_STATS = {
+  ...PLAIN_WEAPON,
   weight: 1,
-  push: 1,
-  cuts: 1,
   plunge: 1.2,
-  bounce: 18,
   goldShare: 1,
   fireflies: 0,
   fireflyDamage: 0,

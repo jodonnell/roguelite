@@ -10,6 +10,7 @@ import type { Prop } from "./props"
 import type { Side } from "./rooms/template"
 import type { Shot } from "./shots"
 import type { Stats } from "./stats"
+import type { WeaponName } from "./weapons"
 
 /** A room as it is now. It stays so while the hero is elsewhere. */
 export type Room = {
@@ -46,6 +47,8 @@ export type Run = {
   at: number
   enteredBy: Side | null
   hero: Hero
+  /** What it has found and holds now, or null for what it set out with. */
+  weapon: WeaponName | null
   shots: Shot[]
   /** The gold it has picked up. */
   gold: number

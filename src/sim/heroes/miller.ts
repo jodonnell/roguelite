@@ -18,4 +18,5 @@ export const miller: HeroKind = {
     active: 6,
     recovery: 14,
   },
+  hand: { strength: 1.5, tempo: 1.4, arm: 1.05 },
 }

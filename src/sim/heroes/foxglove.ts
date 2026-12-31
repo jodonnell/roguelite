@@ -19,4 +19,5 @@ export const foxglove: HeroKind = {
     fireflyDamage: 11,
     fireflyRest: 34,
   },
+  hand: { strength: 0.85, tempo: 1, arm: 1 },
 }

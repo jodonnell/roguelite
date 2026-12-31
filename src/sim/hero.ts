@@ -45,7 +45,6 @@ const SPELL_WAIT_STEPS = 10
 /** What is left of the running speed while the sword is out, on the ground. */
 const SWING_SPEED = 0.35
 const RECOVERY_SPEED = 0.65
-const LUNGE_SPEED = 8
 
 const PLUNGE_WINDUP = 5
 const PLUNGE_SPEED = 27
@@ -273,9 +272,9 @@ const isNextCut = ({ moveSteps }: Hero, { windup, active, cuts }: Stats) => {
 }
 
 /** A swing on the ground takes the hero a little forward. */
-const lunge = (hero: Hero) => {
+const lunge = (hero: Hero, { lunge: speed }: Stats) => {
   if (!hero.isGrounded) return
-  hero.vx = hero.facing * Math.max(LUNGE_SPEED, hero.vx * hero.facing)
+  hero.vx = hero.facing * Math.max(speed, hero.vx * hero.facing)
 }
 
 /** Whether it goes down in a plunge, and hits what is under it. */
@@ -302,7 +301,7 @@ const MOVES: Record<
     const phase = swingPhase(hero, stats)
     const slow = phase === "recovery" ? RECOVERY_SPEED : SWING_SPEED
     run(hero, hero.isGrounded ? stats.speed * slow : stats.speed)
-    if (hero.moveSteps === stats.windup) lunge(hero)
+    if (hero.moveSteps === stats.windup) lunge(hero, stats)
     if (isNextCut(hero, stats)) hero.struck = []
     jump(hero, grid, events)
     cutJump(hero)

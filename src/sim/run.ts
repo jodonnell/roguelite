@@ -52,6 +52,7 @@ export const startRun = ({ random, heir, stats, color }: RunOptions): Run => {
     at: castle.start,
     enteredBy: null,
     hero: createHero(start.x, start.y, stats),
+    weapon: null,
     shots: [],
     gold: 0,
     freeze: 0,
