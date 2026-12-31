@@ -2,6 +2,7 @@ import { BitmapText, Container, type PointData } from "pixi.js"
 import type { GameEvent } from "@/src/sim/events"
 import { CELL } from "@/src/sim/grid"
 import type { Run } from "@/src/sim/state"
+import { CALM_STEPS } from "@/src/sim/tricks"
 import { foeGlasses } from "./foes/index"
 import { createRings } from "./glass/rings"
 import { createShards } from "./glass/shards"
@@ -94,6 +95,21 @@ export const createEffects = (): Effects => {
 
   // Letters are drawn when they are first seen, which takes long: do it far outside.
   tag(FAR_OUTSIDE, 0, "0123456789-+! goldcangutrhiky", WHITE)
+
+  /** For as long as the next swing is a harder one, slivers of light rise around her. */
+  const showCalm = ({ step, freeze, hero }: Run) => {
+    if (hero.calmSteps <= CALM_STEPS || freeze > 0 || step % 5 > 0) return
+    const aside = Math.sin(step * 2.4) * 58
+    const from = { x: hero.x + aside, y: hero.y - 20 - (step % 5) * 9 }
+    burst(from, {
+      count: 1,
+      colors: AIR,
+      vy: -3.4,
+      speed: 0.4,
+      size: 16,
+      gravity: 0,
+    })
+  }
 
   const show = (event: GameEvent, run: Run) => {
     const { x, y } = event
@@ -366,6 +382,7 @@ export const createEffects = (): Effects => {
     view,
     step(run) {
       for (const event of run.events) show(event, run)
+      showCalm(run)
       shaking *= SHAKE_FADE
       // While all stands still, the splinters hang in the air as well.
       isStill = run.freeze > 0
