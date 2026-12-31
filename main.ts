@@ -52,17 +52,21 @@ const startGame = async () => {
     showRumble: rumble.show,
     open: game.open,
   })
-  const view = createView(stage, {
-    device: buttonReader.device,
-    press: buttonReader.press,
-    choose: game.choose,
-    volume,
-    menu,
-    comfort,
-    bindings,
-    nameOf: names.nameOf,
-    fullScreen,
-  })
+  const view = createView(
+    stage,
+    {
+      device: buttonReader.device,
+      press: buttonReader.press,
+      choose: game.choose,
+      volume,
+      menu,
+      comfort,
+      bindings,
+      nameOf: names.nameOf,
+      fullScreen,
+    },
+    game.legacy.family.length > 0,
+  )
   stage.root.addChild(volumeView.view)
   const sound = createSound(game, volume, menu, bindings)
 

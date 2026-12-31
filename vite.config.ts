@@ -23,6 +23,9 @@ export default defineConfig({
     maxWorkers: process.env.CI ? "100%" : HALF_OR_LESS,
     sequence: { sequencer: LongestFirst },
     setupFiles: ["test/setup/limit.ts"],
+    // Node loads the tests and the game itself, which runs them faster: see that file.
+    experimental: { viteModuleRunner: false },
+    execArgv: ["--import", new URL("test/setup/load.ts", import.meta.url).href],
     // How long a test may take is up to that file. This only stops what hangs.
     testTimeout: 120_000,
     hookTimeout: 120_000,

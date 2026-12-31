@@ -26,7 +26,9 @@ export const SLOPES: Readonly<Record<Slope, readonly [number, number]>> = {
   downHigh: [0, HALF],
   downLow: [HALF, CELL],
 }
-export const isSlope = (cell: Cell): cell is Slope => cell in SLOPES
+export const isSlope = (cell: Cell): cell is Slope =>
+  // Nearly all are one of these, and this is asked all the time.
+  cell !== "empty" && cell !== "solid" && cell in SLOPES
 
 /** The same as a slope, but the stone is over its line: a ceiling that slants. */
 export type Roof = `roof ${Slope}`
@@ -37,7 +39,8 @@ const roofs = new Map<Cell, readonly [number, number]>(
   ]),
 )
 /** How far a roof comes down into its cell, at its left and right. */
-export const roofIn = (cell: Cell) => roofs.get(cell)
+export const roofIn = (cell: Cell) =>
+  cell === "empty" || cell === "solid" ? undefined : roofs.get(cell)
 
 /** The cells of a room, row by row from the top. */
 export type Grid = readonly (readonly Cell[])[]
