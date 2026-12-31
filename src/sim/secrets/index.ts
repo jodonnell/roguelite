@@ -7,6 +7,7 @@ import type { SecretKind } from "./secret"
 import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
 
 /**
  * Every kind of secret. A new one is a file here, a line here, a name in `names.ts` and
@@ -14,6 +15,7 @@ import { strayKey } from "./strayKey"
  */
 export const secrets: Readonly<Record<SecretName, SecretKind>> = {
   inTurn,
+  tellingWindow,
   strayKey,
   shyShutters,
   sleepyDrum,

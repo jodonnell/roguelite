@@ -42,6 +42,8 @@ import { politeKnight } from "./politeKnight"
 import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
+import { urn } from "./urn"
 
 /** Everything in rooms that can be played with. */
 export const furniture = {
@@ -90,6 +92,8 @@ export const furniture = {
   shyShutters,
   sleepyDrum,
   strayKey,
+  tellingWindow,
+  urn,
 } satisfies Record<string, FurnitureKind>
 
 export type FurnitureName = keyof typeof furniture

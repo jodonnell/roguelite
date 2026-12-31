@@ -66,6 +66,24 @@ describe("panes that want to be struck in turn", () => {
   })
 })
 
+describe("a window that tells of another room", () => {
+  it("shows which pot is right, and the others sneeze and sulk", () => {
+    const { run, laid } = castleWith("tellingWindow")
+    expect(laid.sign?.room).not.toBe(laid.room)
+    goTo(run, laid.room)
+    const all = partsOf(run, laid)
+    const wrong = all.find((_, i) => i !== laid.answer)
+    if (!wrong) throw new Error("There is only one")
+    expect(told(strikeAt(run, wrong), "urn", "sneezes")).toBe(true)
+    // Nor does the right one open while they sulk.
+    strikeAt(run, all[laid.answer])
+    expect(laid.isSolved).toBe(false)
+    playUntil(run, () => all.every(({ state }) => state === ""))
+    strikeAt(run, all[laid.answer])
+    expect(laid.isSolved).toBe(true)
+  })
+})
+
 describe("a stray key", () => {
   it("comes along, pulls to its keyhole, and opens it", () => {
     const { run, laid } = castleWith("strayKey")

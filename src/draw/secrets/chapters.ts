@@ -55,6 +55,18 @@ const figures: Readonly<Record<SecretName, Glass>> = {
       pane(ellipse(x, -8, 8, 6, 12), CREAM, { light: 1.2, outer: 2.6 }),
     ),
   ],
+  // A brush, and what it has just begun
+  tellingWindow: [
+    pane(
+      limb([-46, -10, -20, -34, 12, -24, 30, 2], [6, 11, 12, 5]),
+      ["#8fd8f4", "#a8dcc0", "#ffd564"],
+      { cut: strips(0.2, 24), light: 1.1 },
+    ),
+    pane(limb([26, 48, -2, 14], [5, 7]), GOLD),
+    pane([-9, 20, 5, 8, -4, -8, -24, -14, -20, 4], ["#fff4d8", "#e8b4d8"], {
+      cut: (x, y) => (x + y < -8 ? 1 : 0),
+    }),
+  ],
   strayKey: [
     pane(ellipse(0, -24, 23, 23, 20), GOLD, {
       cut: fan(0, -24, 7),
@@ -158,6 +170,7 @@ const figures: Readonly<Record<SecretName, Glass>> = {
 
 const GROUNDS: Readonly<Record<SecretName, readonly string[]>> = {
   inTurn: ["#8a4a8c", "#9c589c", "#7a407c"],
+  tellingWindow: ["#6a4aa0", "#7a58b0", "#5c3e90"],
   strayKey: ["#2f7a94", "#3c8ca6", "#286a84"],
   shyShutters: ["#3a2a6a", "#46347c", "#30225c"],
   sleepyDrum: ["#5c3c8c", "#6c489c", "#4e327c"],

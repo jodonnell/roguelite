@@ -24,6 +24,13 @@ export const CHAPTERS: Readonly<Record<SecretName, Chapter>> = {
       "So they took turns, at night, when they thought nobody was awake.",
     ],
   },
+  tellingWindow: {
+    title: "The Painter",
+    lines: [
+      "Cousin Perpetua painted every room, so that it could be found again.",
+      "When the paint was dry, it was a picture of somewhere else.",
+    ],
+  },
   strayKey: {
     title: "The Keys",
     lines: [

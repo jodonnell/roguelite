@@ -43,6 +43,8 @@ import { politeKnight } from "./politeKnight"
 import { shyShutters } from "./shyShutters"
 import { sleepyDrum } from "./sleepyDrum"
 import { strayKey } from "./strayKey"
+import { tellingWindow } from "./tellingWindow"
+import { urn } from "./urn"
 
 /** How each piece of furniture looks. */
 export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
@@ -83,10 +85,12 @@ export const furnitureLooks: Readonly<Record<FurnitureName, FurnitureLook>> = {
   strayKey,
   stuckDrawer,
   suds,
+  tellingWindow,
   towerClock,
   trolley,
   turnpole,
   twinBells,
+  urn,
   visor,
   waxLid,
   whaleTail,
