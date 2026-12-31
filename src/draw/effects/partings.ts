@@ -55,9 +55,9 @@ export const partings: Readonly<
   puddlewick(at, { burst, after }) {
     for (let i = 0; i < 5; i += 1) {
       const from = { x: at.x + chance(-6, 6), y: at.y - 30 }
-      const smoke = { colors: SMOKE, inFront: 0, gravity: -0.05, life: 46 }
+      const smoke = { colors: SMOKE, inFront: 1, gravity: -0.05, life: 58 }
       after(6 + i * 6, () =>
-        burst(from, { count: 2, vy: -2.4, speed: 0.8, size: 22, ...smoke }),
+        burst(from, { count: 3, vy: -2.8, speed: 0.9, size: 30, ...smoke }),
       )
     }
   },
