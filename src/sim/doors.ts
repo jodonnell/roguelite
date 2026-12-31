@@ -64,6 +64,7 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   const left = run.rooms[run.at]
   left.foes = sendHome(left.foes)
   callBack(left)
+  leaveSpells(run)
   run.at = room
   run.enteredBy = by
   const { foes } = run.rooms[room]
@@ -72,7 +73,6 @@ export const enterRoom = (run: Run, room: number, by: number) => {
   }
   run.shots = []
   resetTraps(run.rooms[room])
-  leaveSpells(run)
   run.pairRest = Math.max(run.pairRest, PAIRS_WAIT_STEPS)
   run.hero.thrown = null
   run.rooms[room].isVisited = true

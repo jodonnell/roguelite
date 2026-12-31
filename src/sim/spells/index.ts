@@ -9,6 +9,7 @@ import type { Spell } from "./spell"
 import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
 import { stitchInTime } from "./stitchInTime"
+import { suddenTree } from "./suddenTree"
 import { takeItBack } from "./takeItBack"
 import { wrongWayUp } from "./wrongWayUp"
 
@@ -24,6 +25,7 @@ export const spells = {
   springCabbage,
   stillLife,
   stitchInTime,
+  suddenTree,
   takeItBack,
   wrongWayUp,
 } satisfies Record<string, Spell>

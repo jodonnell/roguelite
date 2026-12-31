@@ -10,6 +10,7 @@ import { somebodysBathtub } from "./somebodysBathtub"
 import { springCabbage } from "./springCabbage"
 import { stillLife } from "./stillLife"
 import { stitchInTime } from "./stitchInTime"
+import { suddenTree } from "./suddenTree"
 import { takeItBack } from "./takeItBack"
 import { wrongWayUp } from "./wrongWayUp"
 
@@ -25,6 +26,7 @@ export const spellLooks: Readonly<Record<SpellName, SpellLook>> = {
   springCabbage,
   stillLife,
   stitchInTime,
+  suddenTree,
   takeItBack,
   wrongWayUp,
 }
