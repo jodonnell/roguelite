@@ -64,7 +64,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 1,
     pace: 1,
-    fury: 1.2,
+    fury: 1.05,
     attacks: ["clapper", "scuttle", "toll", "peal"],
     idle: 18,
     breath: 0,
@@ -77,7 +77,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.68,
     pace: 0.74,
-    fury: 1.5,
+    fury: 1.3,
     attacks: ["hang", "toll", "clapper", "scuttle", "peal"],
     idle: 8,
     breath: 35,
@@ -86,7 +86,7 @@ const PHASES: readonly Phase[] = [
   {
     from: 0.34,
     pace: 0.62,
-    fury: 1.9,
+    fury: 1.6,
     attacks: ["nip", "pull", "pounce"],
     idle: 4,
     breath: 45,
