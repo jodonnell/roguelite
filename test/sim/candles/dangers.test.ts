@@ -134,8 +134,12 @@ describe("the lodger", () => {
       foe.safeSteps = 0
       foe.isWarded = false
       // Some have a shell, which is only open at times.
+      let struckAt = -1
       const isGone = () => {
-        if (run.step % 20 === 0) hurtFoe(run, foe, 1e5, 1)
+        if (run.freeze === 0 && run.step !== struckAt) {
+          struckAt = run.step
+          hurtFoe(run, foe, 1e5, 1)
+        }
         return !run.rooms[run.at].foes.includes(foe)
       }
       playUntil(run, isGone, {}, 6000)

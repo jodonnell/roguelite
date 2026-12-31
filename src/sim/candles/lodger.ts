@@ -28,9 +28,11 @@ export const moveIn = (room: Room) => {
 export const moveOut = (run: Run) => {
   const { castle, at } = run
   const room = run.rooms[at]
+  const { template, exits } = castle.rooms[at]
+  const plan = readPicture(rooms[template])
   room.grid = gridWith(
-    readPicture(rooms[castle.rooms[at].template]),
-    room.doors,
+    plan,
+    exits.map(({ door }) => plan.doors[door]),
   )
   const x = (room.grid[0].length * CELL) / 2
   const y = floorUnder(room.grid, x, 2 * CELL)
