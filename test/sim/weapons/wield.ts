@@ -37,6 +37,7 @@ export const HALL = `
 #....@c......................#
 ##############################
 `
+export const EMPTY = HALL.replace("c", ".")
 
 /** The same, with the foe so far ahead that this much is between them. */
 export const apart = (run: Run, gap: number) => {

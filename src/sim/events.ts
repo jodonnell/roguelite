@@ -25,6 +25,9 @@ export type GameEvent = Readonly<
           | "catch"
           /** The ladle is full. */
           | "scoop"
+          /** A weapon is there to be taken, or was taken. */
+          | "found"
+          | "take"
       }
     | { type: "cast" }
     | { type: "swing"; direction: Direction }
