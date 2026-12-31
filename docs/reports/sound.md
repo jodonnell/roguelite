@@ -274,8 +274,8 @@ The first volume is 8 now instead of 7, to make up for the room left above.
 - That a weapon is known with closed eyes is what they were made for, and their pictures differ. Only ears can tell. The
   hits of the ladle, the pretzel and the woodpecker are the nearest to each other.
 - The bell and the knell that the boss sends out are heard when they leave it, and not as they come nearer.
-- A browser is silent until a key or the mouse is pressed, and a press leaves the title. So there its music is heard only by
-  those who press something else first. The packaged game may play it at once.
+- A browser is silent until a key or the mouse is pressed, and nearly every press leaves the title. So in a browser hardly
+  anybody hears its music. The packaged game may play it at once.
 - `homeward.ts` has the times of the light after a win once more, as `src/draw/castle.ts` keeps them to itself. If they change
   there, they have to change here.
 - The sounds of a room go on while the game is paused, for two seconds at most.
