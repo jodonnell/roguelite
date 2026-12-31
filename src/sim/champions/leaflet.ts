@@ -17,6 +17,7 @@ const copy = (foe: Foe, run: Run, way: Direction) => {
   const room = run.rooms[run.at]
   const page = createFoe("leaflet", nextIdIn(room), foe.x, foe.y)
   Object.assign(page, {
+    isCopy: true,
     // Any blow tears a copy.
     health: 1,
     homeX: foe.homeX,
