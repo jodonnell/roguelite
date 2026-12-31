@@ -190,12 +190,11 @@ export const candleback: FoeGlass = {
     },
     candles: {
       on: "shell",
-      isBehind: true,
       glass: CANDLES.map(([x, y, height]) =>
         melt(
           [
             x - 9,
-            y + 26,
+            y + 12,
             x - 10,
             y - height + 5,
             x - 7,
@@ -205,14 +204,14 @@ export const candleback: FoeGlass = {
             x + 10,
             y - height + 6,
             x + 9,
-            y + 26,
+            y + 12,
           ],
           [
-            [x, y - height, "#fff0b8", 1.5],
-            [x, y + 6, WAX, 1.1],
-            [x, y + 24, "#e8c8b0", 1],
+            [x, y - height, "#fff0b8", 1.7],
+            [x, y + 2, HONEY, 1.3],
+            [x, y + 8, WAX, 1.1],
           ],
-          { milk: 0.4 },
+          { milk: 0.1, outer: 4.5, fades: [0, y - 6, 0, y + 9] },
         ),
       ),
     },
