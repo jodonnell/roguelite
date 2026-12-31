@@ -124,6 +124,8 @@ export const hurtFoe = (
   damage: number,
   direction: Direction,
   push = run.stats.push,
+  /** What is so heavy that no shield helps. */
+  isCrushing = false,
 ) => {
   // Nor does a fallen hero win by what it still has in the air.
   if (foe.safeSteps > 0 || run.ending === "fallen") return
@@ -131,7 +133,7 @@ export const hurtFoe = (
   const y = foe.y - foe.height / 2
   const room = run.rooms[run.at]
   const { weight, gold, isBoss, guards } = kindOf(foe.kind)
-  if (guards?.(foe, run, direction)) {
+  if (!isCrushing && guards?.(foe, run, direction)) {
     run.freeze = Math.max(run.freeze, CLANG_FREEZE)
     const edge = x - (direction * foe.width) / 2
     run.events.push({ type: "clang", x: edge, y, direction })

@@ -11,6 +11,8 @@ export type Piece = {
   homeY: number
   /** How many marks touch to make it. */
   length: number
+  /** The foes that it has hit since it was set off, for what hits each once. */
+  met: number[]
   x: number
   y: number
   /** How far it is turned, in radians. */
@@ -79,6 +81,7 @@ export const createPiece = (
   homeX: x,
   homeY: y,
   length,
+  met: [],
   x,
   y,
   turn: 0,

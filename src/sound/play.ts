@@ -14,6 +14,7 @@ import {
   playSplash,
   playWaveComes,
 } from "./champions"
+import { FIGHTS, warnOf } from "./fights"
 import { crackOpen } from "./foes/tollcrab"
 import { cryOf } from "./heroes"
 import { glow, tinkle } from "./glass"
@@ -168,7 +169,9 @@ const SOUNDS: {
       noise(synth, { filter: "lowpass", from: vary(750, 0.2), ...foot })
     }
   },
-  furniture(synth) {
+  ...FIGHTS,
+  furniture(synth, { piece, what }) {
+    if (what === "warns" && warnOf(synth, piece)) return
     // A plain knock, until each has a voice of its own.
     tone(synth, { from: vary(420, 0.1), to: 180, length: 0.14, loud: 0.2 })
     noise(synth, { from: vary(1500, 0.2), q: 0.8, length: 0.06, loud: 0.12 })

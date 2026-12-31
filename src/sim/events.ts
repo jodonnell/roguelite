@@ -96,6 +96,14 @@ export type GameEvent = Readonly<
     | { type: "dash"; direction: Direction }
     /** What a piece of furniture did, in a word of its own. */
     | { type: "furniture"; piece: FurnitureName; id: number; what: string }
+    /** A gong sounds, for all in sight. What helps in a fight does so again. */
+    | { type: "bong" | "readied" }
+    /** Something heavy has come down, and shakes the floor as far as this. */
+    | { type: "slammed"; reach: number }
+    /** A ram has run into a wall. */
+    | { type: "butted"; way: Direction }
+    /** A great thing in the room has hit a foe, and took this much of its health. */
+    | { type: "crushed"; foe: number; harm: number; direction: Direction }
     /** A find does something here, as far as this. */
     | { type: "find"; find: FindName; reach: number }
     /** A card was taken. */

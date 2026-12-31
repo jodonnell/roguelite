@@ -7,7 +7,9 @@ import { chandelier } from "./chandelier"
 import { cheese } from "./cheese"
 import { diary } from "./diary"
 import { doorstop } from "./doorstop"
+import { dinnerGong } from "./dinnerGong"
 import { drawer, stuckDrawer } from "./drawer"
+import { flatIron } from "./flatIron"
 import { honeyPlug } from "./honeyPlug"
 import { inkNib } from "./inkNib"
 import { jelly } from "./jelly"
@@ -28,6 +30,7 @@ import { trolley } from "./trolley"
 import { spool } from "./spool"
 import { suds } from "./suds"
 import { towerClock } from "./towerClock"
+import { toyRam } from "./toyRam"
 import { turnpole } from "./turnpole"
 import { twinBells } from "./twinBells"
 import { visor } from "./visor"
@@ -44,8 +47,10 @@ export const furniture = {
   chandelier,
   cheese,
   diary,
+  dinnerGong,
   doorstop,
   drawer,
+  flatIron,
   honeyPlug,
   inkNib,
   jelly,
@@ -65,6 +70,7 @@ export const furniture = {
   stuckDrawer,
   suds,
   towerClock,
+  toyRam,
   trolley,
   turnpole,
   twinBells,
