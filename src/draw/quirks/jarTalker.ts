@@ -80,7 +80,7 @@ export const jarTalker: QuirkLook = ({ speak, burst, glow }) => {
           colors: ["#ff9a2e", "#ffd45a", "#fff0c4"],
           vy: -7,
           speed: 6,
-          size: 11,
+          size: 25,
         })
       }
       if (freeze > 0) return

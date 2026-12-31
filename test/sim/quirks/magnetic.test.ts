@@ -36,6 +36,25 @@ describe("a magnetic heir", () => {
     expect(passes("magnetic")).toBe(true)
   })
 
+  it("leaves alone what a boss drops in its place, or there is no way between", () => {
+    const run = runWith("magnetic")
+    calmFoe(run)
+    launch(run, {
+      look: "quaver",
+      size: 20,
+      damage: 5,
+      gravity: 0,
+      x: run.hero.x + 200,
+      y: run.hero.y - 400,
+      vx: 0,
+      vy: 2,
+    })
+    const [note] = run.shots
+    const { x } = note
+    play(run, {}, 60)
+    expect(note.x).toBe(x)
+  })
+
   it("finds a little in the walls of each room, but only once", () => {
     const run = runWith("magnetic")
     play(run, {}, 1)

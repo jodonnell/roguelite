@@ -106,7 +106,7 @@ export const ownCloud: QuirkLook = ({ burst, glow, shout, ring }) => {
             colors: ["#e4f2ff", "#a9d8ff"],
             vy: -4,
             speed: 3,
-            size: 8,
+            size: 18,
             gravity: -0.05,
           })
         }

@@ -55,4 +55,22 @@ describe("an heir with good manners", () => {
     while (!isBowing(second)) play(second, {}, 1)
     expect(second.hero.isGrounded).toBe(true)
   })
+
+  it("can choose a card while it still bows", () => {
+    const run = runWith("wellMannered")
+    run.odd.busySteps = 20
+    run.finds.offer = {
+      cards: ["cometOnALeash", "lateClock"],
+      chosen: 0,
+      picks: 1,
+      gold: 5,
+      refusals: 0,
+      isShop: false,
+      bundle: null,
+      steps: 0,
+    }
+    play(run, {}, 60)
+    play(run, { jump: true }, 1)
+    expect(run.finds.has).toEqual(["cometOnALeash"])
+  })
 })

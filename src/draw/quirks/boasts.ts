@@ -1,14 +1,14 @@
 const BOASTS = [
   "a thousand!",
   "ten thousand!",
-  "7,000,000!",
+  "7000000!",
   "with one hand!",
   "a hundred at once!",
-  "99,999!",
+  "99999!",
   "it was a dragon!",
   "all of them!",
   "blindfolded!",
-  "1,000,001!",
+  "1000001!",
   "half a million!",
   "twice as big!",
 ]

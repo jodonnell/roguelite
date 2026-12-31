@@ -32,7 +32,7 @@ export const wellMannered: QuirkLook = ({ shout, burst }) => {
             colors: ["#ffe9c0", "#ffd45a"],
             vy: -3,
             speed: 4,
-            size: 7,
+            size: 16,
           },
         )
         bows += 1

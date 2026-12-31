@@ -62,7 +62,7 @@ export const lateShadow: QuirkLook = ({ burst }) => {
             colors: ["#8a7aff", "#5a4ac8"],
             vx: facing * 9,
             speed: 5,
-            size: 11,
+            size: 25,
           },
         )
       }

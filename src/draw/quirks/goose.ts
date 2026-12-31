@@ -108,7 +108,7 @@ export const goose: QuirkLook = ({ shout, burst, glow }) => {
             count: 14,
             colors: ["#ffb648", "#fff3dc"],
             speed: 6,
-            size: 8,
+            size: 18,
           })
           squash.hit(-0.3)
           sinceMeal = 0
@@ -125,7 +125,7 @@ export const goose: QuirkLook = ({ shout, burst, glow }) => {
             count: 4,
             colors: feather,
             speed: 3,
-            size: 8,
+            size: 18,
             gravity: 0.04,
             life: 50,
           },

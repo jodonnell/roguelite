@@ -33,7 +33,7 @@ export const mightySneeze: QuirkLook = ({ shout, burst, ring, glow }) => ({
           vx: direction * (24 - Math.abs(vy)),
           vy,
           speed: 6,
-          size: 13,
+          size: 30,
           gravity: 0,
           life: 30,
         })
@@ -55,7 +55,7 @@ export const mightySneeze: QuirkLook = ({ shout, burst, ring, glow }) => ({
       vx: (nose.x - from.x) / 14,
       vy: (nose.y - from.y) / 14,
       speed: 0.6,
-      size: 7,
+      size: 16,
       gravity: 0,
       life: 15,
     })

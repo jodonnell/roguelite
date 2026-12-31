@@ -1,14 +1,11 @@
 import type { Container } from "pixi.js"
 import type { Run } from "@/src/sim/state"
 import type { Spots } from "../look"
-import type { Rings } from "../glass/rings"
-import type { Shards } from "../glass/shards"
+import type { Sparks } from "../sparks/sparks"
 import type { Sayings } from "./sayings"
 
 /** What all quirks have to show something with. */
-export type Tools = Pick<Shards, "burst"> &
-  Pick<Rings, "ring" | "glow"> &
-  Sayings
+export type Tools = Pick<Sparks, "burst" | "ring" | "glow"> & Sayings
 
 /** What is seen of a quirk in one run. */
 export type QuirkView = Readonly<{

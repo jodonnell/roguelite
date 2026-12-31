@@ -56,7 +56,7 @@ export const clockwork: QuirkLook = ({ shout, burst, ring }) => {
             count: 5,
             colors: ["#ffcf4a", "#c98a2e"],
             speed: 4,
-            size: 8,
+            size: 18,
           })
         }
         if (type === "foeHit" || type === "propHit") {

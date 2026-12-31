@@ -99,7 +99,7 @@ export const greenFingers: QuirkLook = ({ shout, burst, glow }) => {
           tufts = []
         }
         if (event.type === "sprout") {
-          burst(event, { count: 8, colors: LEAF, vy: -5, speed: 5, size: 8 })
+          burst(event, { count: 8, colors: LEAF, vy: -5, speed: 5, size: 18 })
         }
         if (event.type === "picked") {
           const top = { x: event.x, y: event.y - 44 }
@@ -109,7 +109,7 @@ export const greenFingers: QuirkLook = ({ shout, burst, glow }) => {
             colors: ["#fff8ea", "#c9a0ff", "#9accff", "#a5f08a"],
             vy: -3,
             speed: 6,
-            size: 10,
+            size: 23,
             gravity: 0.06,
             life: 50,
           })

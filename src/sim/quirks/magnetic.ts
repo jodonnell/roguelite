@@ -8,8 +8,11 @@ const TURNS_AFTER = 30
 /** How hard it pulls at what is thrown. */
 const PULL = 0.3
 const PULLS_WITHIN = 700
-/** These lie or run on the floor. */
-const HEAVY: readonly ShotLook[] = ["wave", "puddle"]
+/**
+ * Only what small foes throw is light enough. What a boss drops has its place, and
+ * the way between must stay open.
+ */
+const LIGHT: readonly ShotLook[] = ["blot", "chip"]
 
 export const magnetic: Quirk = {
   name: "Magnetic",
@@ -20,7 +23,7 @@ export const magnetic: Quirk = {
       if (loot.look === "coin" && loot.age > TURNS_AFTER) loot.isTaken = true
     }
     for (const shot of shots) {
-      if (shot.isFriendly || HEAVY.includes(shot.look)) continue
+      if (shot.isFriendly || !LIGHT.includes(shot.look)) continue
       const x = hero.x - shot.x
       const y = hero.y - hero.height / 2 - shot.y
       const distance = Math.hypot(x, y)

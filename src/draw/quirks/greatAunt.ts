@@ -228,7 +228,7 @@ export const greatAunt: QuirkLook = ({ speak, glow, ring, burst }) => {
             colors: [...MINT, LACE],
             vy: -7,
             speed: 7,
-            size: 11,
+            size: 25,
             gravity: 0.05,
             life: 50,
           },

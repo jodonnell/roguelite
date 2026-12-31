@@ -309,7 +309,7 @@ export const hatLover: QuirkLook = ({ burst }) => {
             count: 6,
             colors: foeGlasses[one.name].splinters,
             speed: 4,
-            size: 7,
+            size: 16,
           })
         }
       }

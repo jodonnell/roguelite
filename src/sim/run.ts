@@ -3,6 +3,10 @@ import { buildCastle } from "./castle"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
 import { goThroughDoors } from "./doors"
+import { createFinds } from "./finds/bag"
+import { canOpen, chooseCard } from "./finds/offers"
+import { placeSeller } from "./finds/seller"
+import { holdFinds, stepFinds } from "./finds/stepFinds"
 import type { Heir } from "./heirs"
 import { createHero, readInput, stepHero } from "./hero"
 import { touchFoes, touchSpikes } from "./hurt"
@@ -73,6 +77,7 @@ export const startRun = ({
     unfound: Object.keys(weapons) as WeaponName[],
     shots: [],
     odd: createOdd(),
+    finds: createFinds(castle.start),
     gold: 0,
     freeze: 0,
     ending: null,
@@ -80,6 +85,7 @@ export const startRun = ({
     events: [],
   }
   placeWeapons(run)
+  placeSeller(run)
   run.rooms[run.at].isVisited = true
   colorRoom(run.rooms[run.at])
   return run
@@ -94,10 +100,16 @@ export const stepRun = (run: Run, input: Input) => {
   const isBusy = run.ending === "fallen" || odd.busySteps > 0
   const held = isBusy ? NO_INPUT : input
   odd.isTold = Object.values(input).some(Boolean)
-  if (run.freeze > 0) {
-    run.freeze -= 1
-    readInput(hero, held)
+  const { offer } = run.finds
+  if (offer || run.freeze > 0) {
+    // Whoever is busy can still choose.
+    if (offer) chooseCard(run, offer, run.ending ? held : input)
+    else {
+      run.freeze -= 1
+      readInput(hero, held)
+    }
     for (const body of [hero, ...foes, ...run.shots, ...loot]) holdStill(body)
+    holdFinds(run)
     if (hero.thrown) holdStill(hero.thrown)
     if (odd.goose) holdStill(odd.goose)
     return
@@ -109,7 +121,7 @@ export const stepRun = (run: Run, input: Input) => {
   odd.busySteps = Math.max(0, odd.busySteps - 1)
   const quirks = quirksOf(run.heir)
   if (!run.ending) for (const { step } of quirks) step?.(run)
-  takeWeapon(run)
+  if (!canOpen(run)) takeWeapon(run)
   castSpell(run)
   strike(run)
   stepThrown(run)
@@ -120,6 +132,7 @@ export const stepRun = (run: Run, input: Input) => {
   stepLoot(run)
   touchFoes(run)
   touchSpikes(run)
+  stepFinds(run)
   goThroughDoors(run)
   for (const { react } of quirks) react?.(run)
 }

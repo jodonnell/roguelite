@@ -62,7 +62,7 @@ export const goodNapper: QuirkLook = ({ shout, burst }) => {
             colors: ["#8fb0ff", "#fff8ea"],
             vy: -5,
             speed: 5,
-            size: 9,
+            size: 21,
           },
         )
       }

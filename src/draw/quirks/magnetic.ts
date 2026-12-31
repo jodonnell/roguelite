@@ -106,7 +106,7 @@ export const magnetic: QuirkLook = ({ burst, ring }) => {
           // They come off, and are back on it at once.
           burst(
             { x, y: y - 60 },
-            { count: 9, colors: IRON, speed: 10, size: 10 },
+            { count: 9, colors: IRON, speed: 10, size: 23 },
           )
           for (const { swing } of items) swing.kick(0.8)
         }

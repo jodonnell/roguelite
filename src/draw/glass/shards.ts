@@ -18,7 +18,7 @@ type Throw = Readonly<{
   headStart?: number
 }>
 
-export type Shards = Readonly<{
+type Shards = Readonly<{
   view: Graphics
   /** Glass bursts here. */
   burst: (from: PointData, how: Throw) => void
