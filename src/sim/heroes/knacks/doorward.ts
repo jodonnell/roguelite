@@ -3,7 +3,8 @@ import { startMove } from "@/src/sim/hero"
 import { cutShots } from "@/src/sim/stepShots"
 import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
-import { hitIn } from "@/src/sim/strike"
+import { hitIn } from "@/src/sim/hits"
+import type { WeaponName } from "@/src/sim/weapons"
 import type { Knack } from "./knack"
 
 /*
@@ -28,6 +29,10 @@ export type Door = {
   age: number
   /** How far it is wound up: once for each blow of the key that landed. */
   turns: number
+  /** Steps until it can be turned again. */
+  turnRest: number
+  /** The weapon he has found, with which this was so. */
+  weapon: WeaponName | null
   /** What its bearer was with it, and what he is with the key. */
   before: Lent
   since: Lent
@@ -57,6 +62,11 @@ const DAMAGE_PER_TURN = 0.3
 const BURST_ABOVE = 60
 const BURST_BELOW = 30
 
+/** By how much he is quicker without it. */
+const LIGHTER = 1.25
+/** All that comes this soon after a turn belongs to the same blow. */
+const TURN_REST = 9
+
 const withKey = (stats: Stats): Lent => ({
   damage: stats.damage * 0.45,
   push: stats.push * 0.45,
@@ -64,7 +74,7 @@ const withKey = (stats: Stats): Lent => ({
   windup: Math.max(1, Math.round(stats.windup * 0.4)),
   active: stats.active,
   recovery: Math.round(stats.recovery * 0.5),
-  speed: stats.speed * 1.25,
+  speed: stats.speed * LIGHTER,
 })
 
 const NAMES = [
@@ -81,22 +91,37 @@ const tell = (run: Run, what: string, force: number, { x, y }: Place) => {
   run.events.push({ type: "knack", hero: "doorward", what, force, x, y })
 }
 
-const setDown = (state: DoorwardKnack, run: Run) => {
-  const { hero, stats } = run
-  const { x, y } = hero
-  const since = withKey(stats)
+const lentOf = (stats: Stats): Lent => {
   const { damage, push, reach, windup, active, recovery, speed } = stats
-  const before = { damage, push, reach, windup, active, recovery, speed }
-  state.door = { x, y, age: 0, turns: 0, before, since }
+  return { damage, push, reach, windup, active, recovery, speed }
+}
+
+/** What he is without the door. A weapon that he found stays as it is. */
+const lend = ({
+  stats,
+  weapon,
+}: Run): Pick<Door, "before" | "since" | "weapon"> => {
+  const before = lentOf(stats)
+  const since = weapon
+    ? { ...before, speed: stats.speed * LIGHTER }
+    : withKey(stats)
   Object.assign(stats, since)
-  tell(run, "set down", 0, hero)
+  return { before, since, weapon }
+}
+
+const setDown = (state: DoorwardKnack, run: Run) => {
+  const { x, y } = run.hero
+  state.door = { x, y, age: 0, turns: 0, turnRest: 0, ...lend(run) }
+  tell(run, "set down", 0, run.hero)
 }
 
 /** Gives him the door back, and whatever else he has gained since stays his. */
-const takeDoor = (state: DoorwardKnack, { stats }: Run) => {
+const takeDoor = (state: DoorwardKnack, { stats, weapon }: Run) => {
   const { door } = state
   if (!door) return
   state.door = null
+  // With another weapon, he has other stats already.
+  if (door.weapon !== weapon) return
   for (const name of NAMES) {
     stats[name] += door.before[name] - door.since[name]
   }
@@ -127,7 +152,10 @@ const comeOut = (state: DoorwardKnack, run: Run, { x, y, turns }: Door) => {
     bottom: y + BURST_BELOW,
   }
   const damage = stats.doorDamage * (1 + turns * DAMAGE_PER_TURN)
-  hitIn(run, around, damage, "knack", (foe) => (foe.x < x ? -1 : 1))
+  hitIn(run, around, () => damage, {
+    kind: "knack",
+    wayTo: (foe) => (foe.x < x ? -1 : 1),
+  })
 }
 
 export const doorward: Knack<DoorwardKnack> = {
@@ -136,7 +164,11 @@ export const doorward: Knack<DoorwardKnack> = {
   step(state, run) {
     const { hero } = run
     const { door } = state
-    if (door) door.age += 1
+    if (door) {
+      door.age += 1
+      door.turnRest = Math.max(0, door.turnRest - 1)
+      if (door.weapon !== run.weapon) Object.assign(door, lend(run))
+    }
     if (hero.spellWait === 0 || hero.spellRest > 0) return
     if (hero.move === "hurt" || (hero.move === "plunge" && !door)) return
     hero.spellWait = 0
@@ -153,8 +185,10 @@ export const doorward: Knack<DoorwardKnack> = {
 
   // Each blow of the key that lands winds up the door, wherever it is.
   hit({ door }, run, { kind }) {
-    if (!door || kind === "other" || door.turns === MOST_TURNS) return
+    if (!door || kind === "other" || kind === "knack") return
+    if (door.turnRest > 0 || door.turns === MOST_TURNS) return
     door.turns += 1
+    door.turnRest = TURN_REST
     tell(run, `turn ${door.turns}`, 0, door)
   },
 

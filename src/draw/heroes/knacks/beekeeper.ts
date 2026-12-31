@@ -120,7 +120,6 @@ const createGauge = () => {
 const LAST_CIRCLE = { x: 64, y: 16, above: 128, steps: 24 }
 
 export const beekeeper: KnackLook = {
-  deed: "Call the bees home",
   pictures: [body, wing],
   create() {
     const shards = createShards()

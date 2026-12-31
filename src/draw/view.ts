@@ -15,6 +15,7 @@ import { createRoomView } from "./room"
 import { createScreens } from "./screens"
 import { createShotsView } from "./shots"
 import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
+import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
 
@@ -35,8 +36,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const things = createThingsView()
   const foes = createFoesView()
   const hero = createHeroView()
+  const stands = createStandsView()
   const effects = createEffects()
-  const hud = createHud(hands)
+  const hud = createHud(hands, hero.gauge)
   const story = createStory()
   const screens = createScreens(hands)
   const showCursor = createCursor(app)
@@ -48,6 +50,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     children: [
       room.view,
       leaves.view,
+      stands.view,
       things.view,
       foes.view,
       shots.view,
@@ -55,7 +58,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       effects.view,
     ],
   })
-  const edge = new Container({ children: [hud.view, hero.gauge, story.view] })
+  const edge = new Container({ children: [hud.view, story.view] })
   const run = new Container({ children: [world, veil, edge] })
   root.addChild(run, screens.view)
 
@@ -90,6 +93,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         world.position.set(camera.x + x, camera.y + y)
         world.scale.set(camera.scale)
         leaves.draw(screen.run, alpha)
+        stands.draw(screen.run, alpha)
         things.draw(screen.run, alpha)
         foes.draw(screen.run, alpha)
         shots.draw(screen.run, alpha)

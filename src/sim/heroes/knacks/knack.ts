@@ -5,7 +5,8 @@ import type { Run } from "@/src/sim/state"
 import type { Stats } from "@/src/sim/stats"
 
 /** What a blow was struck with. A shot is one of the hero's own. */
-export type BlowKind = "swing" | "plunge" | "slam" | "shot" | "knack" | "other"
+export type BlowKind =
+  "swing" | "plunge" | "slam" | "throw" | "shot" | "knack" | "other"
 
 /** A blow that is about to land on a foe. A knack can change what it does. */
 export type Blow = {

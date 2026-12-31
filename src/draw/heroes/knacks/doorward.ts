@@ -134,7 +134,6 @@ const createGauge = () => {
 }
 
 export const doorward: KnackLook = {
-  deed: "Set down the door",
   pictures: [lamp, doorway],
   create() {
     const rings = createRings()

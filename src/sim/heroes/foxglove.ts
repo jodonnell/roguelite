@@ -19,4 +19,9 @@ export const foxglove: HeroKind = {
     fireflyDamage: 11,
     fireflyRest: 30,
   },
+  weapon: {
+    name: "Lantern Staff",
+    blurb: "A light at the end of a staff. The fireflies like it.",
+  },
+  hand: { strength: 0.8, tempo: 0.85, arm: 1 },
 }

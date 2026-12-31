@@ -62,6 +62,10 @@ const standing: Glass = [
 ]
 
 const SPARKS = 3
+/** Each foe that is stunned has as many, up to so many foes. */
+const MOST_STUNNED = 8
+/** A blow stops a foe for so long as well. That is no daze. */
+const DAZED_FROM = 17
 /** The tolls sway over his head, this far apart. */
 const TOLLS_APART = 34
 const TOLLS_ABOVE = 168
@@ -117,8 +121,15 @@ export const bellguard: KnackLook = {
       () => createPart(smallBell).view,
     )
     const sparks = Array.from({ length: SPARKS }, () => createPart(spark).view)
+    const dazes = Array.from({ length: MOST_STUNNED * SPARKS }, () => {
+      const { view } = createPart(spark)
+      view.visible = false
+      return view
+    })
+    /** The foes that were stunned by the bell, until they come to themselves. */
+    const dazed = new Set<number>()
     const before = new Container({
-      children: [...tolls, ...sparks, shards.view],
+      children: [...dazes, ...tolls, ...sparks, shards.view],
     })
     const gauge = createGauge()
     /** How far each toll has come out, and where it hangs, a little late. */
@@ -167,6 +178,13 @@ export const bellguard: KnackLook = {
             { count: 12, colors: BRONZE, vy: -6, speed: 8, size: 11 },
           )
           break
+        case "bowled":
+          shards.star({ x, y }, 66)
+          shards.burst(
+            { x, y },
+            { count: 9, colors: PALE, vx: run.hero.vx * 0.5, vy: -5, speed: 7 },
+          )
+          break
         case "dong":
           for (const vx of [-15, 15]) {
             const dust = { colors: DUST, vy: -2, speed: 5, gravity: -0.03 }
@@ -212,6 +230,7 @@ export const bellguard: KnackLook = {
             rings.clear()
             shards.clear()
             hang = null
+            dazed.clear()
           }
         }
         isStill = run.freeze > 0
@@ -223,6 +242,10 @@ export const bellguard: KnackLook = {
         out.forEach((far, i) => {
           out[i] = mix(far, i < knack.tolls ? 1 : 0, 0.3)
         })
+        for (const { id, stunSteps } of run.rooms[run.at].foes) {
+          if (stunSteps >= DAZED_FROM) dazed.add(id)
+          if (stunSteps === 0) dazed.delete(id)
+        }
         const { x, y, vx } = run.hero
         const isDown = knack.bell === "down"
         const target = { x, y: y - TOLLS_ABOVE + (isDown ? 34 : 0) }
@@ -273,6 +296,23 @@ export const bellguard: KnackLook = {
           one.position.set(x + Math.cos(turn) * 50, y - 122 + depth * 12)
           const size = Math.min(1, (OVER_STEPS - bellSteps) / 10)
           one.scale.set((0.72 + depth * 0.2) * Math.max(0, size))
+          one.rotation = time * 0.08
+        })
+        const { foes } = run.rooms[run.at]
+        const all = foes.filter(({ id }) => dazed.has(id))
+        dazes.forEach((one, i) => {
+          const foe = all[Math.floor(i / SPARKS)]
+          one.visible = !!foe
+          if (!foe) return
+          const turn =
+            time * 0.13 + foe.id + ((i % SPARKS) / SPARKS) * Math.PI * 2
+          const depth = Math.sin(turn)
+          const at = placeOf(foe, alpha)
+          one.position.set(
+            at.x + Math.cos(turn) * (foe.width * 0.35 + 12),
+            at.y - foe.height - 24 + depth * 9,
+          )
+          one.scale.set((1.05 + depth * 0.2) * Math.min(1, foe.stunSteps / 8))
           one.rotation = time * 0.08
         })
         gauge.draw(knack)

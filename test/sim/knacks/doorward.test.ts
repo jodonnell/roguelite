@@ -4,6 +4,7 @@ import {
   type DoorwardKnack,
   MOST_TURNS,
 } from "@/src/sim/heroes/knacks/doorward"
+import { statsOf } from "@/src/sim/heirs"
 import { hurtHero } from "@/src/sim/hurt"
 import { launch } from "@/src/sim/shots"
 import type { Run } from "@/src/sim/state"
@@ -204,6 +205,58 @@ describe("a door that is carried along", () => {
     enterRoom(run, run.castle.boss, "left")
     expect(doorOf(run)).toBe(null)
     expect(run.stats.damage).toBe(damage)
+  })
+
+  describe("with a weapon that was found", () => {
+    const heir = {
+      name: "Wren",
+      hero: "doorward",
+      quirk: "storyteller",
+    } as const
+    const own = statsOf(heir, {})
+    const found = statsOf(heir, {}, "clapper")
+    /** Takes up a clapper that stands where he is. */
+    const take = (run: Run) => {
+      const { x, y } = run.hero
+      run.rooms[run.at].stands = [{ weapon: "clapper", x, y }]
+      play(run, { up: true }, 1)
+      play(run, {}, 1)
+      expect(run.weapon).toBe("clapper")
+    }
+    const start = () => {
+      const run = facing("#......@.........#")
+      Object.assign(run.stats, own)
+      return run
+    }
+
+    it("leaves that as it is, and only makes him quicker", () => {
+      const run = start()
+      take(run)
+      press(run)
+      expect(run.stats).toEqual({ ...found, speed: run.stats.speed })
+      expect(run.stats.speed).toBeGreaterThan(found.speed)
+      press(run)
+      expect(run.stats).toEqual(found)
+    })
+
+    it("minds which one he has, if he takes it while the door is away", () => {
+      const run = start()
+      press(run)
+      take(run)
+      expect(run.stats.damage).toBe(found.damage)
+      expect(run.stats.speed).toBeGreaterThan(found.speed)
+      press(run)
+      expect(run.stats).toEqual(found)
+    })
+
+    it("is wound up once by all that comes at once", () => {
+      const run = facing("#..@.cc..........#")
+      press(run)
+      const [first, second] = foesOf(run)
+      second.x = first.x
+      swing(run)
+      expect(doorOf(run)?.turns).toBe(1)
+    })
   })
 
   it("slams harder with a whetstone", () => {

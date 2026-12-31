@@ -22,6 +22,10 @@ export const bellguard: KnackSounds = {
     bell(synth, { pitch: 196, length: 0.3, loud: 0.42, bent: 0.09 })
     noise(synth, { from: 500, length: 0.09, loud: 0.3 })
   },
+  bowled(synth) {
+    bell(synth, { pitch: 262, length: 0.35, loud: 0.36, bent: 0.03 })
+    noise(synth, { from: 700, length: 0.08, loud: 0.3 })
+  },
   dong(synth) {
     bell(synth, { pitch: 147, length: 0.9, loud: 0.45 })
   },

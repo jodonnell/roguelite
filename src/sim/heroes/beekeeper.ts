@@ -5,6 +5,7 @@ export const beekeeper: HeroKind = {
   name: "Beekeeper",
   blurb:
     "Her bees sting what her dipper hits. Spell: they fly home, through all in their way.",
+  knack: "Call the bees home, through your foes",
   stats: {
     ...PLAIN_STATS,
     health: 100,
@@ -19,4 +20,9 @@ export const beekeeper: HeroKind = {
     bees: 5,
     beeDamage: 1.7,
   },
+  weapon: {
+    name: "Honey Dipper",
+    blurb: "Light and sticky. It hits no harder than a bee does.",
+  },
+  hand: { strength: 0.75, tempo: 0.9, arm: 1 },
 }

@@ -1,3 +1,4 @@
+import type { Run } from "@/src/sim/state"
 import type { Glass } from "../glass/paintPart"
 import { eyesOf, oval } from "./faces"
 import type { HeroGlass } from "./figure"
@@ -563,14 +564,36 @@ const withKey: HeroGlass = {
   bladeLight: ["#fff2b8", "#ffd45a", "#ffffff"],
 }
 
+/** The door on his back, for when he has something else in his hands. */
+const BACK = { x: -34, y: -46, size: 0.8 }
+const doorOnBack: Glass = door.map(({ points, cut, ...pane }) => ({
+  ...pane,
+  points: points.map((_, i) =>
+    i % 2
+      ? BACK.y - points[i - 1] * BACK.size
+      : BACK.x + points[i + 1] * BACK.size,
+  ),
+  cut:
+    cut &&
+    ((x: number, y: number) =>
+      cut((BACK.y - y) / BACK.size, (x - BACK.x) / BACK.size)),
+}))
+
+const isWithoutDoor = ({ hero }: Run) =>
+  hero.knack?.of === "doorward" && !!hero.knack.door
+
+const armed: HeroGlass = {
+  ...withKey,
+  body: [...doorOnBack, ...man.body],
+  other: { glass: withKey, isNow: isWithoutDoor },
+}
+
 /** The keeper of the castle's front door, which is all that he saved of it. */
 export const doorward: HeroGlass = {
   ...man,
   moves,
-  other: {
-    glass: withKey,
-    isNow: ({ hero }) => hero.knack?.of === "doorward" && !!hero.knack.door,
-  },
+  armed,
+  other: { glass: withKey, isNow: isWithoutDoor },
   isWeaponAtBack: true,
   weapon: door,
   weaponLength: OVER,
