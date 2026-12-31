@@ -147,10 +147,11 @@ export const createPausePage = (hands: Hands): Page => {
     isBare: true,
     color: PALE,
   })
-  const hints = createHints(MIDDLE, 930, 26)
-  hints.view.eventMode = "static"
-  hints.view.cursor = "pointer"
-  hints.view.hitArea = new Rectangle(-330, -32, 660, 64)
+  const hints = createHints(MIDDLE, 930, 26, (deed) => {
+    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+      hands.press(deed)
+    }
+  })
   const content = new Container({
     children: [
       wall,
@@ -169,12 +170,6 @@ export const createPausePage = (hands: Hands): Page => {
   })
   const view = new Container({
     children: [shade, panel],
-  })
-  hints.view.on("pointertap", (event) => {
-    // The first half goes on, and the other is for the sound.
-    const { x } = event.getLocalPosition(hints.view)
-    if (x < 0 || hands.device().kind === "pad") hands.press("pause")
-    else hands.press("mute")
   })
   let fit = () => {}
   let shownFor: Device | null = null
@@ -229,6 +224,7 @@ export const createPausePage = (hands: Hands): Page => {
       hints.draw(
         [
           ["pause", "Go on"],
+          ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
         ],
         device,

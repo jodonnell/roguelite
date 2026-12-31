@@ -120,7 +120,9 @@ const emptyCap = () => {
 
 const plusCap = () => {
   const { cap } = emptyCap()
-  cap.addChild(words("+", 9, -1, { size: 26, color: SHINE, hasEdge: true }))
+  cap.addChild(
+    words("+", 9, -1, { size: 26, color: SHINE, hasEdge: true, isFixed: true }),
+  )
   cap.long = 18
   return cap
 }
@@ -131,7 +133,9 @@ const boxCap = (label: string, isKey: boolean) => {
   const turn = isKey ? ARROWS[label] : undefined
   const isMenu = !isKey && label === "menu"
   const text =
-    turn === undefined && !isMenu ? words(label, 0, -2, { size: 24 }) : null
+    turn === undefined && !isMenu
+      ? words(label, 0, -2, { size: 24, isFixed: true })
+      : null
   if (text) cap.long = Math.max(CAP_HEIGHT, text.width + 26)
   const { long } = cap
   const round = isKey ? 9 : 15
@@ -153,7 +157,8 @@ const roundCap = ({ round, color = FACE }: Exclude<Sign, string>) => {
   const { cap, g } = emptyCap()
   g.circle(MIDDLE, 0, MIDDLE).fill(INK)
   g.circle(MIDDLE, 0, MIDDLE - 4).fill(color)
-  if (round.length === 1) cap.addChild(words(round, MIDDLE, -1, { size: 25 }))
+  if (round.length === 1)
+    cap.addChild(words(round, MIDDLE, -1, { size: 25, isFixed: true }))
   else drawShape(g, round)
   return cap
 }

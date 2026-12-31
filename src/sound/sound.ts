@@ -1,5 +1,6 @@
 import { type Buttons, NO_BUTTONS } from "@/src/session/buttons"
 import type { Game, Screen } from "@/src/session/game"
+import type { Menu } from "@/src/session/menu"
 import type { Volume } from "@/src/session/volume"
 import { createListener, type Cue, mergeCues } from "./cues"
 import { createConductor } from "./music/conductor"
@@ -54,7 +55,11 @@ const createBand = (context: AudioContext, { music }: Output) => {
 }
 
 /** Makes all that is heard. Until a key is pressed, a browser lets nothing out. */
-export const createSound = (game: Game, volume: Volume): Sound => {
+export const createSound = (
+  game: Game,
+  volume: Volume,
+  menu: Pick<Menu, "sinceChange">,
+): Sound => {
   const listen = createListener(game)
   const voices = createVoices()
   let context: AudioContext | null = null
@@ -99,7 +104,7 @@ export const createSound = (game: Game, volume: Volume): Sound => {
       turn()
       // While it sleeps its clock stands still, and all would sound at once later.
       if (!context || !output || context.state !== "running") return
-      if (volume.sinceChange === 0) {
+      if (volume.sinceChange === 0 || menu.sinceChange === 0) {
         playCue(synthAt(context, output, 0), { type: "chose", side: 0 })
       }
       const merged = mergeCues(cues)

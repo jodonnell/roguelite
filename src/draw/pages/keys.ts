@@ -1,6 +1,6 @@
-import { Container } from "pixi.js"
+import { Container, Rectangle } from "pixi.js"
 import type { Device } from "@/src/session/buttons"
-import { words } from "@/src/draw/words"
+import { sizeOfWords, words } from "@/src/draw/words"
 import { capOf } from "./caps"
 
 type Mark = keyof Device["marks"]
@@ -65,14 +65,22 @@ type Hints = Readonly<{
 
 const GAP = 46
 
-/** A row of keys, each with what it does, around a middle point. */
-export const createHints = (x: number, y: number, size = 28): Hints => {
+/**
+ * A row of keys, each with what it does, around a middle point. With `onTap`, a
+ * mouse can do the same.
+ */
+export const createHints = (
+  x: number,
+  y: number,
+  size = 28,
+  onTap?: (deed: Deed) => void,
+): Hints => {
   const view = new Container({ x, y })
   let drawn = ""
   return {
     view,
     draw(hints, device) {
-      const now = JSON.stringify([hints, device])
+      const now = JSON.stringify([hints, device, sizeOfWords(size)])
       if (now === drawn) return
       drawn = now
       for (const child of view.removeChildren()) {
@@ -88,10 +96,19 @@ export const createHints = (x: number, y: number, size = 28): Hints => {
           hasEdge: true,
         })
         label.anchor.set(0, 0.5)
-        keys.x = long
-        label.x = long + keys.long + 12
-        long = label.x + label.width + GAP
-        view.addChild(keys, label)
+        const big = sizeOfWords(size) / size
+        keys.scale.set(big)
+        label.x = keys.long * big + 12
+        const hint = new Container({ x: long, children: [keys, label] })
+        const width = label.x + label.width
+        if (onTap) {
+          hint.eventMode = "static"
+          hint.cursor = "pointer"
+          hint.hitArea = new Rectangle(-GAP / 2, -32, width + GAP, 64)
+          hint.on("pointertap", () => onTap(deed))
+        }
+        long += width + GAP
+        view.addChild(hint)
       }
       for (const child of view.children) child.x -= (long - GAP) / 2
     },
