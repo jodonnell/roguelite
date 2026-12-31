@@ -1,10 +1,12 @@
 import { Container } from "pixi.js"
 import { rooms } from "@/src/sim/rooms"
+import type { Comfort } from "@/src/session/comfort"
 import type { Piece } from "@/src/sim/furniture/piece"
 import type { Run } from "@/src/sim/state"
 import { piecesAround } from "./glass/castle"
 import type { Light } from "./glass/filter"
 import { onPainted } from "./glass/part"
+import { createGlints } from "./furniture/glints"
 import { furnitureLooks } from "./furniture/index"
 import type { FurnitureFigure } from "./furniture/figure"
 
@@ -18,9 +20,16 @@ type FurnitureView = Readonly<{
   lights: () => readonly Light[]
 }>
 
+/** So far a piece goes to each side for each step that it still trembles. */
+const TREMBLES_BY = 0.2
+
 /** All that can be played with in the room, behind the hero and before it. */
-export const createFurnitureView = (): FurnitureView => {
-  const view = new Container()
+export const createFurnitureView = (
+  comfort: Pick<Comfort, "flashes">,
+): FurnitureView => {
+  const glints = createGlints(comfort)
+  const pictures = new Container()
+  const view = new Container({ children: [pictures, glints.view] })
   const front = new Container()
   let shown: readonly Piece[] | null = null
   let figures = new Map<number, FurnitureFigure>()
@@ -38,9 +47,10 @@ export const createFurnitureView = (): FurnitureView => {
       ]),
     )
     for (const figure of figures.values()) {
-      view.addChild(figure.view)
+      pictures.addChild(figure.view)
       if (figure.front) front.addChild(figure.front)
     }
+    glints.enter(shown)
     prepare(run)
   }
   /** What stands here and behind the doors is painted before the hero gets there. */
@@ -65,6 +75,7 @@ export const createFurnitureView = (): FurnitureView => {
     step(run) {
       if (run.rooms[run.at].pieces !== shown) enter(run)
       if (run.freeze === 0) for (const one of figures.values()) one.step?.(run)
+      if (run.freeze === 0) glints.step(run)
       for (const event of run.events) {
         if (event.type === "furniture")
           figures.get(event.id)?.told?.(event, run)
@@ -72,6 +83,13 @@ export const createFurnitureView = (): FurnitureView => {
     },
     draw(run, alpha) {
       for (const figure of figures.values()) figure.draw(run, alpha)
+      for (const { id, trembles } of shown ?? []) {
+        const figure = figures.get(id)
+        if (!figure) continue
+        const aside = Math.sin(trembles * 1.9) * trembles * TREMBLES_BY
+        for (const one of figure.trembling ?? [figure.view]) one.pivot.x = aside
+      }
+      glints.draw(run, alpha)
     },
     lights: () => [...figures.values()].flatMap((one) => one.lights?.() ?? []),
   }

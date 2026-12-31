@@ -22,6 +22,7 @@ import { createLeavesView } from "./leaves"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
+import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
@@ -32,6 +33,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH, type Stage } from "./stage"
 import { createStandsView } from "./stands"
 import { createStory } from "./story"
 import { createThingsView } from "./things"
+import { createTrapsView } from "./traps"
 
 /** A run begins after so many seconds, even if its first room can't be painted. */
 const MOST_WAIT = 6
@@ -61,7 +63,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const room = createRoomView()
   const laundry = createLaundryView()
   const leaves = createLeavesView()
-  const furniture = createFurnitureView()
+  const traps = createTrapsView()
+  const furniture = createFurnitureView(hands.comfort)
   const siege = createSiegeView()
   const things = createThingsView()
   const roomName = createRoomName()
@@ -70,6 +73,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
@@ -81,12 +85,15 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
+  /** The corner of what is seen of the room now. */
+  let seen = { x: 0, y: 0 }
 
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
     { view: room.view },
     laundry,
     { view: furniture.view, draw: furniture.draw },
+    { view: traps.view, draw: traps.draw },
     { ...roomName, draw: () => roomName.draw(world) },
     leaves,
     siege,
@@ -97,13 +104,20 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    { view: quirks.behind },
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
     { view: finds.front },
+    {
+      view: quirks.before,
+      step: quirks.step,
+      draw: (now, alpha) => quirks.draw(now, alpha, hero.spots(), seen),
+    },
     { view: furniture.front },
+    { view: traps.front },
     {
       view: effects.front,
       step: (now) => effects.step(now, camera.at(1)),
@@ -117,14 +131,14 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const run = new Container({ children: [world, veil, room.note, edge] })
   root.addChild(run, screens.view)
 
-  /** For how long the screen has been seen, in seconds. */
-  let seenFor = 0
+  /** The screen that was drawn last, and for how many seconds by now. */
+  let drawn: Screen["name"] | null = null
+  let drawnFor = 0
   const isWaiting = (screen: Screen) =>
     screen.name === "run" &&
     screen.run.step === 0 &&
-    !(seen === "run" && seenFor >= MOST_WAIT) &&
+    !(drawn === "run" && drawnFor >= MOST_WAIT) &&
     !room.isReady(screen.run)
-  let seen: Screen["name"] | null = null
 
   return {
     isWaiting,
@@ -139,17 +153,22 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       for (const { view } of [
         furniture,
         { view: furniture.front },
+        traps,
+        { view: traps.front },
         leaves,
         siege,
         things,
         foes,
+        { view: quirks.behind },
+        { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
       // The room is lit by what stands in it.
       furniture.step(now)
+      traps.step(now, roomName.isShown())
       flashes.step()
-      room.step(now, furniture.lights())
+      room.step(now, [...furniture.lights(), ...traps.lights()])
       for (const { step } of layers) step?.(now)
       plate.step(now)
       hud.step(now, camera.at(1))
@@ -158,9 +177,9 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     draw(game, alpha) {
       const { screen } = game
       // The title's own window is what everybody waits for first.
-      if (screen.name !== seen && screens.isPainted(screen)) {
-        seen = screen.name
-        seenFor = 0
+      if (screen.name !== drawn && screens.isPainted(screen)) {
+        drawn = screen.name
+        drawnFor = 0
         const next = screen.name === "run" ? screen.run : game.foresee()
         if (next) {
           room.prepare(next)
@@ -172,7 +191,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
       paintAhead(app.renderer, screen.name === "run" ? "run" : "page")
       // After a long wait, it goes on from where it was.
       const seconds = Math.min(0.25, app.ticker.elapsedMS / 1000)
-      seenFor += seconds
+      drawnFor += seconds
       const isEnding = screen.name === "summary" && !screens.isCovering()
       const stays = isWaiting(screen)
       run.visible = (screen.name === "run" && !stays) || isEnding
@@ -182,7 +201,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const pixels = root.scale.x * app.renderer.resolution
         const whole = (value: number) => Math.round(value * pixels) / pixels
         const at = camera.at(alpha)
-        const seen = { x: whole(at.x), y: whole(at.y) }
+        seen = { x: whole(at.x), y: whole(at.y) }
         const from = room.draw(screen.run, alpha, seen)
         world.position.set(from.x + x, from.y + y)
         world.scale.set(from.scale)

@@ -144,6 +144,7 @@ export const aunt: FurnitureLook = {
         y: piece.y,
         children: [face, ...pearls, ...toes],
       }),
+      trembling: toes,
       step({ hero }) {
         time += 1
         const away = {
