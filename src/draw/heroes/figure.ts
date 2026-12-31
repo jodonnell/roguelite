@@ -8,7 +8,7 @@ import { createDrag, type Dragged } from "../drag"
 import type { Glass } from "../glass/paintPart"
 import { createPart, createRibbon, type Part } from "../glass/part"
 import { createShards } from "../glass/shards"
-import { createSpill, type Glow } from "../glass/spill"
+import { createLamp, createSpill, type Glow } from "../glass/spill"
 import { createStreaks, type StreakLook } from "../glass/streaks"
 import type { HeroFigure } from "../look"
 import { createPoser, mixPose, unwindPose } from "../pose"
@@ -444,6 +444,7 @@ const EDGE_TURN = 0.15
 /** From where on the blade leaves light behind. */
 const LIGHT_FROM = 0.52
 const FLASH_STEPS = 5
+const LAMP_LIGHT = 0.5
 /** How large the light is that a hero throws. */
 const SPILL_WIDTH = 84
 const SPILL_HEIGHT = 132
@@ -459,6 +460,8 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
   const spill = glass.glow
     ? createSpill(glass.glow, SPILL_WIDTH, SPILL_HEIGHT)
     : null
+  const lamp = glass.glow?.lamp ? createLamp(glass.glow.lamp) : null
+  if (lamp) parts.weapon.addChild(lamp)
   const view = new Container({
     children: [
       streaks.view,
@@ -755,6 +758,11 @@ export const createFigure = (glass: HeroGlass): HeroFigure => {
       const isSafe = hero.safeSteps > 0 && !ending && hero.move !== "hurt"
       parts.view.alpha = isSafe && time % 8 < 4 ? 0.45 : 1
       spill?.draw(x, y, frame.light, alpha)
+      if (lamp) {
+        // What burns in it is alive, and never quite still.
+        const flicker = Math.sin(time * 0.13) + Math.sin(time * 0.31 + 1)
+        lamp.alpha = frame.light * (LAMP_LIGHT + flicker * 0.06)
+      }
       streaks.draw(isStill ? 1 : alpha)
       shards.draw(run.freeze > 0 ? 0 : alpha)
     },

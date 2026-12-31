@@ -32,7 +32,12 @@ const softLight = (): Texture => {
 }
 
 /** The colors that glass throws around it, and down on the floor. */
-export type Glow = Readonly<{ color: string; floor: string }>
+export type Glow = Readonly<{
+  color: string
+  floor: string
+  /** A lamp on its weapon, and how far that shines. */
+  lamp?: Readonly<{ x: number; y: number; reach: number; color: string }>
+}>
 
 type Spill = Readonly<{
   view: Container
@@ -40,6 +45,26 @@ type Spill = Readonly<{
   /** `light` is how brightly it shines just now, from 0 to 1. */
   draw: (x: number, y: number, light: number, alpha: number) => void
 }>
+
+const lightOf = (tint: string, wide: number, high: number) => {
+  const sprite = new Sprite({ texture: softLight(), anchor: 0.5, tint })
+  sprite.blendMode = "add"
+  sprite.setSize(wide, high)
+  return sprite
+}
+
+/** A lamp that shines on whatever it is held to. */
+export const createLamp = ({
+  x,
+  y,
+  reach,
+  color,
+}: NonNullable<Glow["lamp"]>): Container => {
+  if (typeof document === "undefined") return new Container()
+  const light = lightOf(color, reach * 2, reach * 2)
+  light.position.set(x, y)
+  return light
+}
 
 /** The light that comes out of a figure this wide and high. */
 export const createSpill = (
@@ -51,14 +76,8 @@ export const createSpill = (
   if (typeof document === "undefined") {
     return { view: new Container(), step: () => {}, draw: () => {} }
   }
-  const make = (tint: string, wide: number, high: number) => {
-    const sprite = new Sprite({ texture: softLight(), anchor: 0.5, tint })
-    sprite.blendMode = "add"
-    sprite.setSize(wide, high)
-    return sprite
-  }
-  const aura = make(color, width * 2.3, height * 1.9)
-  const pool = make(floor, width * 2.5, width * 2.5 * FLAT)
+  const aura = lightOf(color, width * 2.3, height * 1.9)
+  const pool = lightOf(floor, width * 2.5, width * 2.5 * FLAT)
   let was = 1
   let now = 1
   return {

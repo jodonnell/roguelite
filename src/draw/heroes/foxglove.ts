@@ -24,10 +24,11 @@ const PLUM = "#8a2470"
 const LEAF = "#4a8a34"
 const LEAF_LIGHT = "#d8f07a"
 const LEAF_DEEP = "#123c34"
-const GLOW = "#c8ff5a"
+const GLOW = "#a8f03a"
 const GOLD = "#e8b84a"
 const WOOD = "#8a5a34"
-const NIGHT = "#1a0a2c"
+/** What she puts around her eyes. */
+const SOOT = "#6a1c50"
 
 /** It hardly weighs a thing: it skips, floats, and rides on its staff. */
 const running = (stride: number): Change => {
@@ -220,10 +221,13 @@ const freckle = (x: number, y: number, size: number): Stroke[] => [
   ),
 ]
 
-/** Three edges of its petals, from the stalk down to the brim. */
+/** Two edges of its petals, from the tip down to the brim. */
 const PETALS = [
-  [-6, -112, -16, -80, -30, -44, -52, 12],
-  [6, -112, 16, -80, 26, -40, 48, 12],
+  [
+    -72, -100, -50, -120, -24, -124, -8, -108, -8, -84, -20, -56, -34, -26, -52,
+    14,
+  ],
+  [26, -130, 14, -100, 12, -78, 22, -44, 36, -14, 50, 14],
 ] as const
 
 const hat: Glass = [
@@ -244,9 +248,10 @@ const hat: Glass = [
   {
     // One great bloom, that hangs over her as over a bee.
     points: [
-      -10, -112, -24, -88, -32, -56, -44, -24, -58, -6, -74, 6, -62, 14, -46, 9,
-      -32, 17, -14, 11, 4, 18, 22, 11, 38, 17, 52, 9, 66, 13, 74, 5, 56, -8, 42,
-      -26, 31, -56, 24, -88, 12, -112,
+      -74, 6, -58, -6, -44, -24, -32, -56, -20, -80, -14, -97, -26, -112, -47,
+      -112, -65, -98, -62, -118, -36, -136, -4, -134, 14, -112, 20, -78, 31,
+      -46, 42, -24, 56, -8, 74, 5, 66, 13, 52, 9, 38, 17, 22, 11, 4, 18, -14,
+      11, -32, 17, -46, 9, -62, 14,
     ],
     colors: [BLOOM],
     light: 1.08,
@@ -268,15 +273,16 @@ const hat: Glass = [
           "light",
         ),
         ...between(
-          [-10, -100, -24, -50, -44, 0],
-          [14, -100, 28, -50, 46, 0],
-          9,
+          [-60, -110, -36, -127, -8, -118, -12, -88, -26, -46, -46, 0],
+          [-56, -112, -32, -130, 6, -122, 16, -88, 28, -46, 48, 0],
+          8,
           (points, i) =>
             line(points, i % 2 ? 1.8 : 1.1, {
               paint: "#5a1290",
               strength: 0.55,
             }),
         ),
+        wash([-54, -119, -34, -129, -6, -126, 8, -110], 7, 0.4, "light"),
         wash([20, -96, 25, -62, 36, -30], 9, 0.36, "light"),
         ...freckle(-2, -14, 5.4),
         ...freckle(12, -30, 4.2),
@@ -287,42 +293,23 @@ const hat: Glass = [
       ],
     },
   },
-  {
-    // The stalk it hung from.
-    points: [
-      -14, -104, -18, -114, -30, -119, -48, -114, -62, -98, -68, -104, -60,
-      -122, -38, -136, -8, -135, 10, -122, 14, -104,
-    ],
-    colors: [LEAF],
-    outer: 4.5,
-    painted: {
-      deep: LEAF_DEEP,
-      high: LEAF_LIGHT,
-      strokes: between(
-        [-62, -108, -36, -130, -4, -128, 6, -108],
-        [-56, -108, -34, -122, -10, -120, -6, -108],
-        3,
-        (points) => line(points, 1.6, { strength: 0.6 }),
-      ),
-    },
-  },
-  // The green leaves around its top.
+  // The green leaves around its end, and the stalk that it hung from.
   ...(
     [
-      [-12, -110, -31, -100, -39, -86, -24, -88, -8, -100],
-      [12, -110, 29, -99, 35, -84, 21, -87, 6, -100],
-      [-9, -110, -9, -94, 0, -76, 10, -94, 9, -110],
+      [-60, -98, -72, -92, -78, -80, -70, -78, -62, -88, -57, -98],
+      [-52, -124, -68, -122, -78, -106, -76, -94, -66, -100, -54, -110],
+      [-52, -110, -62, -108, -70, -98, -66, -88, -56, -96, -47, -106],
     ] as const
   ).map((points, i): Shape => ({
     points,
-    colors: [i === 2 ? "#6aa83c" : LEAF],
+    colors: [i === 2 ? "#74b03c" : LEAF],
     outer: 3.4,
     painted: {
       deep: LEAF_DEEP,
       high: LEAF_LIGHT,
       strokes: [
-        line([points[0] / 2, -108, points[4] * 0.75, points[5] - 12], 2, {
-          strength: 0.7,
+        line([points[0] - 2, points[1], points[4] + 4, points[5] + 1], 1.8, {
+          strength: 0.6,
         }),
       ],
     },
@@ -366,6 +353,9 @@ const helm: Glass = [
       high: SKIN_LIGHT,
       round: 24,
       strokes: [
+        ...[9, 32].map((x) =>
+          wash([x - 5, -22, x, -24, x + 5, -22], 17, 0.75, SOOT),
+        ),
         // Her hat keeps the light off all but her cheeks.
         wash([-18, -42, 14, -44, 46, -40], 18, 0.36),
         wash([8, 5, 22, 6, 36, -2], 9, 0.45, "light"),
@@ -402,7 +392,6 @@ const eyesIn = (look: Look): Glass => [
       color: GLOW,
       high: "#fbffd0",
       inward: 1,
-      dark: NIGHT,
       hasLash: true,
     },
     look,
@@ -415,7 +404,6 @@ const eyesIn = (look: Look): Glass => [
       color: GLOW,
       high: "#fbffd0",
       inward: -1,
-      dark: NIGHT,
       hasLash: true,
     },
     look,
@@ -643,11 +631,10 @@ export const foxglove: HeroGlass = {
       light: 1.7,
       outer: 4.5,
       inner: 2.4,
-      cut: (x, y) =>
-        Math.floor((y - 35 + (x - 92) * (y - 35) * 0.004) / 13 + 0.5),
+      cut: (_, y) => Math.floor((y - 28) / 14),
       painted: {
         deep: "#6cc430",
-        high: "#f2ff9a",
+        high: "#dcff5a",
         strokes: (
           [
             [98, 28, 5],
@@ -655,8 +642,8 @@ export const foxglove: HeroGlass = {
             [104, 46, 3.4],
           ] as const
         ).flatMap(([x, y, r]) => [
-          wash([x, y, x + 0.5, y], r * 3, 0.5, "#fffbd0"),
-          spot(ring(x, y, r * 0.6, r * 0.45).slice(0, 24), "#3a5a1a"),
+          wash([x, y, x + 0.5, y], r * 2.4, 0.9, "#fffbd0"),
+          spot(ring(x + 1, y, r * 0.5, r * 0.34).slice(0, 24), "#3a4a1a"),
         ]),
       },
     },
@@ -673,7 +660,11 @@ export const foxglove: HeroGlass = {
     },
   ],
   weaponLength: 143,
-  glow: { color: "#8a3ab8", floor: "#d878ff" },
+  glow: {
+    color: "#8a3ab8",
+    floor: "#d878ff",
+    lamp: { x: 94, y: 35, reach: 82, color: "#8ae83a" },
+  },
   bladeLight: ["#eaffae", "#c8ff5a", "#f6ffd6"],
   ownColors: [BLOOM, PLUM, GLOW, LEAF],
 }
