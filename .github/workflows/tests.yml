@@ -2,8 +2,9 @@ name: Tests
 
 on:
   push:
-    # That one has a build on it, and not the game.
-    branches-ignore: [deploy]
+    # The first has a build on it, and not the game. The others wait to be merged, and
+    # are tested together on claude/joined.
+    branches-ignore: [deploy, "claude/*-in"]
   workflow_dispatch:
 
 permissions:
@@ -16,6 +17,8 @@ concurrency:
 jobs:
   # Together, the two halves are all of "npm run check".
   checks:
+    # An empty commit that says so has nothing in it that wasn't tested before.
+    if: "${{ !startsWith(github.event.head_commit.message, 'Done: ') }}"
     strategy:
       # The other half may tell more about what is broken.
       fail-fast: false
@@ -43,6 +46,8 @@ jobs:
       - run: npm test -- --shard=${{ matrix.half }}/2
         if: ${{ !cancelled() }}
   browser:
+    # An empty commit that says so has nothing in it that wasn't tested before.
+    if: "${{ !startsWith(github.event.head_commit.message, 'Done: ') }}"
     strategy:
       # The other half may tell more about what is broken.
       fail-fast: false

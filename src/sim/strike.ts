@@ -13,6 +13,8 @@ import { throwWeapon } from "./thrown"
 const SWING_BEHIND = 20
 /** And in the air or on a slope, what is a little under the feet. */
 const SWING_UNDER = 30
+/** Jars and chests as near as this are hit too, as a swing carries the hero ahead. */
+const SWING_AROUND = 24
 /** What goes up hits what is this near to the line it goes along. */
 const HIGH_ASIDE = 46
 /** A plunge hits what is this near to the feet. */
@@ -143,7 +145,15 @@ export const strike = (run: Run) => {
     if (isAtTip(run, foe)) hero.isQuick = true
     return stats.push * (isAtTip(run, foe) ? 1 : stats.nearPush)
   }
-  if (!hitIn(run, box, damageTo, { kind: "swing", wayTo, pushTo })) return
+  // Whoever stands in a chest means to hit it, whichever part of it is behind.
+  const body = boxOf(hero)
+  const propsIn = {
+    ...body,
+    left: body.left - SWING_AROUND,
+    right: body.right + SWING_AROUND,
+  }
+  const how = { kind: "swing", wayTo, pushTo, propsIn } as const
+  if (!hitIn(run, box, damageTo, how)) return
   fillLadle(run, 1)
   if (hero.isGrounded) hero.vx = -hero.facing * stats.recoil
   else hero.vy = Math.min(hero.vy, -AIR_LIFT)

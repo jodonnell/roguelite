@@ -50,6 +50,12 @@ const sweep = (piece: Piece, run: Run) => {
   }
 }
 
+const boxes = (piece: Piece): readonly Box[] => {
+  const x = spineOf(piece)
+  const { y } = piece
+  return [{ left: x - 48, right: x + 48, top: y - 3 * CELL, bottom: y }]
+}
+
 /**
  * One great page of the diary that got stuck in the well. It shuts the way down on
  * the side that it lies on. A blow turns it over, with all that is on it.
@@ -57,10 +63,17 @@ const sweep = (piece: Piece, run: Run) => {
 export const diary: FurnitureKind = {
   ledges: (piece) => [piece.state === "" ? pageOf(piece) : NOWHERE],
   /** Where it curls up from the spine. */
-  boxes: (piece) => {
-    const x = spineOf(piece)
-    const { y } = piece
-    return [{ left: x - 48, right: x + 48, top: y - 3 * CELL, bottom: y }]
+  boxes,
+  /** There it lies on one side of it. */
+  asks: (piece) => {
+    if (piece.state !== "") return []
+    const spine = spineOf(piece)
+    const isRight = sideOf(piece) > 0
+    return boxes(piece).map((box) => ({
+      ...box,
+      left: isRight ? spine : box.left,
+      right: isRight ? box.right : spine,
+    }))
   },
   struck(piece, run) {
     if (piece.state !== "") return

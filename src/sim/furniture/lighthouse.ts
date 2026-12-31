@@ -1,3 +1,4 @@
+import type { Box } from "@/src/sim/body"
 import { setMood } from "@/src/sim/foes/foe"
 import { CELL } from "@/src/sim/grid"
 import { kindOf } from "@/src/sim/stepFoes"
@@ -22,11 +23,14 @@ export const beamOf = ({ steps }: Piece) => {
   return HIGHEST + (LOWEST - HIGHEST) * round
 }
 
+const boxes = ({ x, y }: Piece): readonly Box[] => [
+  { left: x - 60, right: x + 60, top: y - LAMP_HIGH - 60, bottom: y },
+]
+
 /** The lamp of a harbor without ships. A blow sends its beam over the deck. */
 export const lighthouse: FurnitureKind = {
-  boxes: ({ x, y }) => [
-    { left: x - 60, right: x + 60, top: y - LAMP_HIGH - 60, bottom: y },
-  ],
+  boxes,
+  asks: (piece) => (piece.state === "" ? boxes(piece) : []),
   struck(piece, run) {
     if (piece.state !== "") return
     setState(piece, "shines")

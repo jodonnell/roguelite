@@ -6,6 +6,8 @@ import { PROPS, propByMark } from "./props"
 import { type Door, gridWith, type Plan } from "./rooms/template"
 import type { Room } from "./state"
 import { createFoe, foeByMark } from "./stepFoes"
+import { createTraps } from "./stepTraps"
+import type { TrapPlan } from "./traps/trap"
 
 /** A number that nothing in a room has yet. */
 export const nextIdIn = ({ foes, props, pieces }: Room) =>
@@ -40,6 +42,7 @@ export const createRoom = (
   open: readonly Door[],
   startColor: number,
   furniture: Readonly<Record<string, FurnitureName>> = {},
+  traps: readonly TrapPlan[] = [],
 ): Room => {
   const foes = plan.marks.flatMap(({ mark, x, y }, id) => {
     const kind = foeByMark(mark)
@@ -65,6 +68,7 @@ export const createRoom = (
     }),
     pieces: findPieces(plan, furniture),
     loot: [],
+    traps: createTraps(traps, grid),
     lecterns: [],
     siege: null,
     stands: [],

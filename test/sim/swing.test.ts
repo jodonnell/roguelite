@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest"
+import { boxOf } from "@/src/sim/body"
 import { swingPhase } from "@/src/sim/hero"
+import { type HeroName, heroes } from "@/src/sim/heroes"
 import { bellguard } from "@/src/sim/heroes/bellguard"
+import { type PropName, PROPS } from "@/src/sim/props"
 import type { Run } from "@/src/sim/state"
 import { play, playUntil, runIn } from "./play"
 
@@ -54,6 +57,25 @@ describe("a swing", () => {
   it("misses what is behind the hero", () => {
     const run = facing("#......c.@.....#")
     expect(hitsOf(swing(run))).toEqual([])
+  })
+
+  describe.each(Object.keys(heroes) as HeroName[])("of the %s", (hero) => {
+    const { stats } = heroes[hero]
+    it.each(["jar", "chest"] as PropName[])(
+      "hits a %s that the hero stands in, also at its very edge",
+      (kind) => {
+        for (const side of [1, -1]) {
+          const run = facing("#......@.......#", stats)
+          const { left, right } = boxOf(run.hero)
+          const touching = (right - left + PROPS[kind].width) / 2 - 1
+          const x = run.hero.x + side * touching
+          const prop = { kind, id: 999, x, y: run.hero.y, hits: 99 }
+          run.rooms[run.at].props = [prop]
+          swing(run)
+          expect(prop.hits).toBeLessThan(99)
+        }
+      },
+    )
   })
 
   it("hits each foe once, however many there are", () => {
