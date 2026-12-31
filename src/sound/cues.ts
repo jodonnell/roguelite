@@ -5,6 +5,7 @@ import type { GameEvent } from "@/src/sim/events"
 import type { FoeName } from "@/src/sim/foes"
 import type { EndingPart } from "@/src/sim/endings"
 import type { HeroName } from "@/src/sim/heroes"
+import type { RoomName } from "@/src/sim/rooms"
 import type { Run } from "@/src/sim/state"
 import { type UpgradeName, upgrades } from "@/src/sim/upgrades"
 import type { Maker } from "./voices"
@@ -102,6 +103,11 @@ export type Cue = Readonly<
     | { type: "colorGrew"; color: number }
     /** It has all its color, and this many foes had held it. */
     | { type: "roomCleared"; foes: number }
+    /**
+     * Something of a lord is heard through its shut door, again and again: `beat`
+     * counts that, and `near` is 1 right before it, and 0 far off.
+     */
+    | { type: "throughDoor"; lord: RoomName; beat: number; near: number }
     /** The hero comes to the boss, which may still have to come down. */
     | { type: "bossWoke"; falls: boolean }
     | { type: "bossLanded" }

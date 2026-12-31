@@ -20,6 +20,8 @@ export type Way = Readonly<{
   /** The part of the castle that lies beyond. */
   to: MoodName
   isShut: boolean
+  /** So high is the great door of a lord beside it, which nothing is to hide. */
+  greatHeight?: number
 }>
 
 type Place = Readonly<{ x: number; y: number }>

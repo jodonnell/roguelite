@@ -3,6 +3,7 @@ import { HIDDEN_NAMES } from "@/src/sim/hidden/names"
 import { goIn } from "@/src/sim/hidden/goIn"
 import { createFoe } from "@/src/sim/stepFoes"
 import { boxOf } from "@/src/sim/body"
+import { CELL } from "@/src/sim/grid"
 import { comeInto, play, playUntil } from "../play"
 import { goTo, standAt } from "../secrets/hide"
 import { castleWith, inside, wayPiece } from "./find"
@@ -54,9 +55,11 @@ describe.each(HIDDEN_NAMES)("the way into %s", (kind) => {
     const { run, way } = castleWith(kind)
     goTo(run, way.room)
     const piece = wayPiece(run, way)
-    run.rooms[run.at].foes = [
-      createFoe("candleback", 900, piece.x + 900, piece.y),
-    ]
+    const { foes, grid } = run.rooms[run.at]
+    const wide = grid[0].length * CELL
+    const away = piece.x < wide / 2 ? 900 : -900
+    foes.splice(0)
+    foes.push(createFoe("candleback", 900, piece.x + away, piece.y))
     goIn(piece, run)
     play(run, {}, 60)
     expect(run.at).toBe(way.room)

@@ -106,7 +106,7 @@ export const dollsHouse: Character = {
   hasRoses: false,
   boards: ["#c8a090", "#d2ac9a", "#bc9484"],
   back(cut) {
-    for (const [i, { from, to, paper }] of FLOORS.entries()) {
+    for (const { from, to, paper } of FLOORS) {
       slab(cut, [1, from, 31, to], {
         colors: paper,
         light: 0.5,
