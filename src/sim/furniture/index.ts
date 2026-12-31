@@ -7,6 +7,7 @@ import { doorstop } from "./doorstop"
 import { drawer, stuckDrawer } from "./drawer"
 import { jelly } from "./jelly"
 import { letterGoose } from "./letterGoose"
+import { lighthouse } from "./lighthouse"
 import type { FurnitureKind } from "./piece"
 import { readingPile } from "./readingPile"
 import { rose } from "./rose"
@@ -27,6 +28,7 @@ export const furniture = {
   drawer,
   jelly,
   letterGoose,
+  lighthouse,
   readingPile,
   rose,
   sand,
