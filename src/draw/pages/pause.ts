@@ -42,7 +42,7 @@ const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
 }
 
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats, heir, spell, weapon }: Run): [Deed, string][] => [
+const ownDeeds = ({ stats, heir, weapon }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   // What it has found is swung as all do.
@@ -54,12 +54,24 @@ const deedsOf = ({ stats, heir, spell, weapon }: Run): [Deed, string][] => [
     ? ([["dash", heroes[heir.hero].dash ?? "Dash"]] as [Deed, string][])
     : []),
   ...spellOf(heroes[heir.hero].knack, stats.fireflies),
-  ...(spell
-    ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
-    : []),
 ]
 
-/** What the found spell does, under its name: smaller, until it fits there. */
+type Row = Readonly<{ deed: Deed; text: string; blurb?: string }>
+
+/** Each found spell comes last in its column, as there is room for a line under it. */
+const deedsOf = (run: Run): readonly Row[] => {
+  const rows: Row[] = ownDeeds(run).map(([deed, text]) => ({ deed, text }))
+  const [first, second] = [run.spell, run.pocket].map((held): Row[] => {
+    if (!held) return []
+    const { name, blurb } = spells[held.name]
+    return [{ deed: "conjure", text: name, blurb }]
+  })
+  if (second.length === 0) return [...rows, ...first]
+  const left = Math.ceil((rows.length + 2) / 2) - 1
+  return [...rows.slice(0, left), ...first, ...rows.slice(left), ...second]
+}
+
+/** What a found spell does, under its name: smaller, until it fits there. */
 const createBlurb = (blurb: string, x: number, y: number) => {
   const { sizes, wrap, high } = BLURB
   const at = (size: number) => {
@@ -90,13 +102,13 @@ const createKeys = (run: Run, device: Device) => {
   const rows = Math.ceil(deeds.length / 2)
   // Fewer of them stand in the middle of the same place.
   const top = KEYS_TOP + ((4 - rows) * KEYS_HEIGHT) / 2
-  const labels = deeds.map(([, text]) =>
+  const labels = deeds.map(({ text }) =>
     fitTo(say(text, 0, 0, { size: 25, isBare: true }), LABEL_WIDTH),
   )
   // All are as small as the longest has to be.
   const scale = Math.min(...labels.map((label) => label.scale.x))
   return new Container({
-    children: deeds.flatMap<Container>(([deed], i) => {
+    children: deeds.flatMap<Container>(({ deed, blurb }, i) => {
       const y = top + (i % rows) * KEYS_HEIGHT
       // The keys end where their words begin.
       const middle = i < rows ? 920 : 1290
@@ -105,8 +117,7 @@ const createKeys = (run: Run, device: Device) => {
       const label = labels[i]
       label.position.set(middle, y - 1)
       label.scale.set(scale)
-      if (deed !== "conjure" || !run.spell) return [keys, fromLeft(label)]
-      const { blurb } = spells[run.spell.name]
+      if (!blurb) return [keys, fromLeft(label)]
       return [keys, fromLeft(label), createBlurb(blurb, middle, y + 14)]
     }),
   })
