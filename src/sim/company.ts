@@ -8,7 +8,7 @@ import { draw, type Keeper, pick } from "./random"
 import { nextIdIn } from "./room"
 import type { Plan } from "./rooms/template"
 import type { Room } from "./state"
-import { createFoe, kindOf } from "./stepFoes"
+import { createFoe, fitsAt, kindOf } from "./stepFoes"
 
 /*
  * The further a room is from the start, the more foes are in it than its picture
@@ -135,7 +135,9 @@ export const addCompany = (
     // If there is no place for the one, there may be for another.
     for (let n = 0; n < names.length; n += 1) {
       const name: FoeName = names[(first + n) % names.length]
-      const places = placesNear({ room, doors }, friend, foes[name])
+      const places = placesNear({ room, doors }, friend, foes[name]).filter(
+        ({ x, y }) => fitsAt(name, room.grid, x, y),
+      )
       if (places.length === 0) continue
       const { x, y } = pick(keeper, places)
       room.foes.push(createFoe(name, nextIdIn(room), x, y))

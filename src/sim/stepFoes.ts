@@ -88,6 +88,10 @@ export const createFoe = (
   }
 }
 
+/** Whether a foe of this kind can be fought where its feet are here. */
+export const fitsAt = (kind: FoeName, grid: Grid, x: number, y: number) =>
+  kindOf(kind).fits?.(grid, x, y) ?? true
+
 /**
  * Puts foes back where they belong, as if they had never seen the hero. But what
  * they have taken from it they keep.
