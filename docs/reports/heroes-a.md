@@ -27,9 +27,14 @@ Somebody small under an upturned boat, with an oar.
 - **Strength:** picks who is out of a fight. **Weakness:** little health, and no blows while a foe is on the boat.
 - **Idle:** rows in the air, and shows how big the one was that got away.
 
+## With the weapons that are found
+
+Both take all six, and keep their knacks with them: the horse rides foes down with a ladle just as well. The horse is strong and
+slow with them (1.1, 1.2, arm 1.1), the angler light and quick (0.9, 0.9, arm 1). Nobody has yet played these pairs for long.
+
 ## What was measured
 
-Bots that also press V, 14 runs each, in an unsaved copy of `test/bot`. At the boss with 0, 600 and 1800 gold spent:
+Before the found weapons were merged in: bots that also press V, 14 runs each, in an unsaved copy of `test/bot`. At the boss with 0, 600 and 1800 gold spent:
 
 | hero      | 0   | 600 | 1800 |
 | --------- | --- | --- | ---- |
@@ -73,7 +78,12 @@ All have a first sound in `src/sound/knacks/`, which I could not listen to. When
 
 ## Outside the job
 
-- `src/sim/strike.ts`: `hitProp` is exported, as the lance and the hook break jars.
+- `src/sim/loot.ts`: **a cake no longer sticks in the shelf over its jar.** Main has this bug. Its soak test met it once the new
+  heroes had changed who plays which seed.
+- `src/sim/hits.ts`: a blow says of what kind it is, for the knacks. This came with merging the knacks and the found weapons, which
+  both had changed `hero.ts`, `hurt.ts`, `strike.ts`, `run.ts` and `src/draw/hero.ts`. Look at that merge if both land apart.
+- `test/sim/weapons/own.test.ts` goes over the five approved heroes only, and not over all there are.
+- `src/sim/hits.ts`: `hitProp` is exported, as the lance and the hook break jars.
 - `test/sim/heroes.test.ts`: a new test holds the blows of the first five heroes fast. The one that says who reaches far with the
   spell key leaves these two out, as their knacks do.
 - The frame of the knacks from `claude/knack-bellguard` is merged in, up to "Put the knacks together only when one is needed".
