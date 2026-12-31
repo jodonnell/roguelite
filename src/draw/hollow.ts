@@ -1,6 +1,9 @@
 import { Container, Graphics } from "pixi.js"
 import type { Foe } from "@/src/sim/foes/foe"
 import {
+  BRIGHT_REACH,
+  CHEST,
+  DIM_REACH,
   type Hollow,
   hollowOf,
   type Light,
@@ -17,6 +20,7 @@ import {
 import { EYES, EYES_AT, GLOVES, nobody } from "./foes/nobody"
 import { createHalo } from "./glass/halo"
 import { createPart } from "./glass/part"
+import { LANTERN } from "./furniture/lantern"
 
 /*
  * Nobody, twice over. In the dark there is no more of him than lead and a shimmer, and
@@ -26,6 +30,8 @@ import { createPart } from "./glass/part"
 const DARK = { tint: "#7f8cf0", alpha: 0.3 }
 /** A glove that is up to something is told a little better. */
 const DARK_GLOVE = 0.42
+/** How big the lamp is inside him. */
+const BELLY = 0.72
 const HALF_TURN = Math.PI / 2
 
 type Glove = Readonly<{
@@ -77,9 +83,15 @@ export const createHollowFigure = (seed: number): FoeFigure => {
   const shades = new Container({
     children: [dark.view, ...darkGloves.map((one) => one.view)],
   })
+  // The lamp that he has swallowed shines through his coat.
+  const flame = createHalo(LANTERN)
+  flame.tint = "#ffcf70"
+  const swallowed = createPart(LANTERN).view
+  const belly = new Container({ children: [flame, swallowed] })
+  belly.scale.set(BELLY)
   const mask = new Graphics()
   const glass = new Container({
-    children: [lit.view, ...litGloves.map((one) => one.view)],
+    children: [lit.view, belly, ...litGloves.map((one) => one.view)],
   })
   glass.mask = mask
   const view = new Container({ children: [shades, face, glass, mask] })
@@ -170,6 +182,13 @@ export const createHollowFigure = (seed: number): FoeFigure => {
       )
       face.scale.set(foe.facing, isBlinking ? 0.12 : 1)
       face.alpha = isWaking ? Math.min(1, foe.moodSteps / 60) : 1
+      belly.visible = foe.cracks === 2 && foe.attack !== "crack"
+      belly.position.set(x, y - CHEST + Math.sin(time / 15) * 3)
+      belly.rotation = Math.sin(time / 23) * 0.09
+      const wide = hollowOf(foe).light?.reach ?? DIM_REACH
+      const bright = (wide - DIM_REACH) / (BRIGHT_REACH - DIM_REACH)
+      flame.alpha = 0.25 + 0.75 * Math.max(0, Math.min(1, bright))
+      swallowed.alpha = 0.7 + 0.3 * flame.alpha
       mask.clear()
       const [from, to] = [was?.light ?? now?.light, now?.light]
       glass.visible = !!to

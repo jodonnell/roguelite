@@ -123,10 +123,15 @@ export const nobodysLamp: FurnitureLook = {
             .arc(x, y, wide, from, to)
             .closePath()
             .fill({
-              color: i % 2 ? "#ffd98a" : "#fff0c0",
-              alpha: (i % 2 ? 0.1 : 0.15) * glimmer,
+              color: i % 2 ? "#ffb44a" : "#ffdc8a",
+              alpha: (i % 2 ? 0.13 : 0.19) * glimmer,
             })
         }
+        // It is warmest near the flame.
+        for (const near of [0.72, 0.42])
+          pool
+            .circle(x, y, wide * near)
+            .fill({ color: "#ffc868", alpha: 0.08 * glimmer })
         pool
           .circle(x, y, wide)
           .stroke({ color: "#ffe6a4", width: 5, alpha: 0.55 * glimmer })
