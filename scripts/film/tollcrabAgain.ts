@@ -43,11 +43,11 @@ const guest: Hands = (run, crab, at) => {
   return { attack: isNear && taps(at) }
 }
 
-/** Jumps the first toll and its answer, and strikes the little bell in the second. */
+/** Jumps the first toll and its answer, and strikes the little bell in a later one. */
 const echo: Hands = (run, crab, at) => {
   const little = echoIn(run)
   if (!little || crab.attack === "") return goTo(run, 560)
-  if (crab.turns < 3) {
+  if (crab.turns < 2) {
     return {
       ...goTo(run, 560),
       jump:
@@ -57,10 +57,14 @@ const echo: Hands = (run, crab, at) => {
   }
   const place = little.x - 110
   const isThere = Math.abs(run.hero.x - place) < 30
+  const isRunAt = crab.attack === "scuttle" && crab.mood === "strike"
   return {
     ...goTo(run, place),
     ...(isThere && { left: false, right: at % 26 === 0 }),
     attack: isThere && little.state === "hums" && taps(at),
+    jump:
+      (isThere && isWaveNear(run)) ||
+      (isRunAt && Math.abs(crab.x - run.hero.x) < 520),
   }
 }
 
@@ -83,5 +87,5 @@ const meets = (
 /** The Tollcrab, before a family that has beaten it twice. */
 export const tollcrabFilms: Readonly<Record<string, () => Scene>> = {
   "tollcrab-guest": () => meets("guest", "bellguard", guest, 480),
-  "tollcrab-echo": () => meets("echo", "miller", echo, 760),
+  "tollcrab-echo": () => meets("echo", "miller", echo, 980),
 }
