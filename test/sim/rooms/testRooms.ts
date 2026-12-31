@@ -21,7 +21,6 @@ import { propByMark } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
 import {
   gridWith,
-  type Kind,
   type Picture,
   type Plan,
   readPicture,
@@ -136,12 +135,7 @@ const attempt = (
 }
 
 /** Which doors a hero gets to from a place, by the real movement. */
-const createSearch = (
-  plan: Plan,
-  furniture: RoomTemplate["furniture"],
-  avoidsSpikes = true,
-) => {
-  const run = restingIn(plan, furniture)
+const createSearch = (plan: Plan, run: Run, avoidsSpikes = true) => {
   const trips = new Map<string, Trip[]>()
   // On a slope each place has a height of its own.
   const keyOf = ({ x, y }: Spot) =>
@@ -226,24 +220,25 @@ const entrances = (name: string, plan: Plan, by: number) =>
 
 /** A large room takes a few seconds to go through, and more on a busy computer. */
 const SLOW_TEST = { timeout: 30_000 }
+/** So each of this many files tests its share of them. */
+const FILES = 4
 
-/**
- * Tests all rooms of these kinds. It takes a while, so the halls have a file of
- * their own, and the two run at once.
- */
-export const testRooms = (isKind: (kind: Kind) => boolean) => {
-  const templates = Object.entries(rooms).filter(([, { kind }]) => isKind(kind))
+/** Tests the rooms that are for this file, from 0 on. The files run at once. */
+export const testRooms = (file: number) => {
+  const templates = Object.entries(rooms).filter((_, i) => i % FILES === file)
   describe.each(templates)("the room %s", SLOW_TEST, (name, template) => {
     const plan = openPlan(template)
     // A search takes a while, so those that would find the same are one.
     const has = (cell: Cell) => plan.grid.some((cells) => cells.includes(cell))
     const bare = withoutLeaves(plan)
     const { furniture }: RoomTemplate = template
-    const whole = createSearch(plan, furniture)
-    const torn = has("leaf") ? createSearch(bare, furniture) : whole
+    const whole = createSearch(plan, restingIn(plan, furniture))
+    const torn = has("leaf")
+      ? createSearch(bare, restingIn(bare, furniture))
+      : whole
     const { search } = whole
     const { findTraps } = has("spikes")
-      ? createSearch(bare, furniture, false)
+      ? createSearch(bare, restingIn(bare, furniture), false)
       : torn
 
     it("fills whole screens, three each way at most", () => {
@@ -289,8 +284,7 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
       }
     })
 
-    it("has every jar and chest in reach", () => {
-      const { spots } = search(standAt(plan, 0))
+    const expectPropsInReach = (spots: readonly Spot[]) => {
       for (const { mark, x, y } of plan.marks) {
         if (!propByMark(mark)) continue
         const isNear = spots.some(
@@ -299,8 +293,10 @@ export const testRooms = (isKind: (kind: Kind) => boolean) => {
         )
         expect(isNear, `${mark} at ${x / CELL}, ${y / CELL}`).toBe(true)
       }
+    }
+    it("has every jar and chest in reach", () => {
+      expectPropsInReach(search(standAt(plan, 0)).spots)
     })
-
     it("has a way out of every place that a hero can fall into", () => {
       const places = findTraps(standAt(bare, 0))
       expect(places.map(({ x, y }) => `${x / CELL}, ${y / CELL}`)).toEqual([])

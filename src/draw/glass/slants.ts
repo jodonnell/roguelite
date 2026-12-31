@@ -158,7 +158,7 @@ export const cutSlants = (sheet: Sheet, at: At, trims: Trims) => {
     for (const { left, right, top, isDown } of treadsOf(points)) {
       const riser = isDown ? right - 6 : left
       if (right - left > 24) sheet.cut(box(riser, top + 6, 6, STEP - 4), rim)
-      sheet.cut(box(left, top, right - left, 9), { ...lip, lead: 4 })
+      sheet.cut(box(left, top, right - left, 11), { ...lip, lead: 4 })
     }
   }
 }

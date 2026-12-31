@@ -294,7 +294,13 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   /** What following a plan would bring, in health. */
   const worthOf = (p: Plan, seen: Forecast, goal: Goal, grid: Grid): number => {
     const { stats } = run
-    const hero: Hero = { ...run.hero, struck: [...run.hero.struck] }
+    const { struck, thrown } = run.hero
+    // To call back what it has thrown in its thoughts must not do so in truth.
+    const hero: Hero = {
+      ...run.hero,
+      struck: [...struck],
+      thrown: thrown && { ...thrown, struck: [...thrown.struck] },
+    }
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0

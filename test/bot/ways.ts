@@ -10,6 +10,8 @@ import {
   type Plan,
   readPicture,
 } from "@/src/sim/rooms/template"
+import type { Run } from "@/src/sim/state"
+import { holdOnLedges } from "@/src/sim/stepFurniture"
 import type { Stats } from "@/src/sim/stats"
 
 /*
@@ -64,9 +66,11 @@ const attempt = (
   x: number,
   y: number,
   { way, after, turnAt, jump, down }: (typeof TRIES)[number],
+  held: Run | null,
 ) => {
   const hero = createHero(x, y, SLOW)
   hero.isGrounded = true
+  if (held) held.hero = hero
   let extra = 0
   for (let step = 0; step < LONGEST_TRY; step += 1) {
     const now = step < turnAt ? way : after
@@ -77,7 +81,9 @@ const attempt = (
       jump,
       down: down && step < turnAt,
     }
+    const wasGrounded = hero.isGrounded
     stepHero(hero, SLOW, input, plan.grid, [])
+    if (held) holdOnLedges(held, wasGrounded, { x: 0, y: 0 })
     const door = doorPassed(plan.doors, hero)
     if (door >= 0) return { door, hero, steps: step + extra }
     const half = hero.width / 2
@@ -116,7 +122,7 @@ const riseAt = ({ grid }: Plan, x: number, y: number) => {
 const levelOf = (y: number) =>
   y % CELL === 0 ? y / CELL : Math.round(y / CELL) + 0.5
 
-const findWays = (plan: Plan): Ways => {
+const findWays = (plan: Plan, held: Run | null = null): Ways => {
   const spots: Spot[] = []
   const numbers = new Map<string, number>()
   const levels = new Map<number, number[]>()
@@ -140,7 +146,7 @@ const findWays = (plan: Plan): Ways => {
     const { x, y } = spots[from]
     const best = new Map<number, number>()
     for (const what of TRIES) {
-      const found = attempt(plan, x, y, what)
+      const found = attempt(plan, x, y, what, held)
       if (!found) continue
       const { door, hero, steps } = found
       if (door >= 0) {
@@ -199,4 +205,12 @@ export const waysThrough = (room: RoomName): Ways => {
   const ways = known.get(room) ?? findWays(open)
   known.set(room, ways)
   return ways
+}
+
+/** The same over the furniture too, which stays where it is at first. */
+export const waysOverFurniture = (run: Run, at: number): Ways => {
+  const { template } = run.castle.rooms[at]
+  const plan = readPicture(rooms[template])
+  const held = { ...run, at, events: [] }
+  return findWays({ ...plan, grid: gridWith(plan, plan.doors) }, held)
 }
