@@ -15,8 +15,11 @@ Pictures are in `docs/shots/sparks/`: `six.jpg` and `fight.mp4` show before (lef
   and a slam breaks the ground open just as far as it hurts.
 - **Jars and chests** fall apart along their own lead. **Coins** spin, glint when they touch the
   floor and fly to the purse. The door behind the hero shuts with splinters in the boss's room.
-- **Numbers** of quick blows on one foe add up, and never cover the hero or a warning if there is
-  another place for them.
+- **Numbers** of quick blows on one foe add up: with each blow the number hops and grows. They look
+  for a place where they cover neither the hero nor a warning. The smallest is half as large again
+  as the old ones, and as bright.
+- **Found weapons** burst in their own light. The pecks of the woodpecker, soup, the toll of the
+  clapper and what is found or taken are drawn from the same sheet, so no blow makes a new font.
 - **Comfort**, in `src/session/comfort.ts`: shaking full, less or none, and flashes full or fewer.
   It starts with the least if the computer asks for less motion.
 
@@ -29,9 +32,9 @@ It was measured in a cloud machine without a graphics card, so the card's own wo
 
 |              | before | after |
 | ------------ | -----: | ----: |
-| mean         |   2.26 |  0.13 |
+| mean         |   2.26 |  0.12 |
 | 90 of 100    |    2.8 |   0.2 |
-| 99 of 100    |   12.9 |   0.7 |
+| 99 of 100    |   12.9 |   0.8 |
 
 ## What is weak
 
@@ -39,6 +42,8 @@ It was measured in a cloud machine without a graphics card, so the card's own wo
   That is drawn in `src/draw/foes/`, and doesn't listen to "fewer flashes" yet.
 - The door of the boss's room has no moving picture: it is just shut, and splinters fly.
 - The purse is a fixed place in `effects.ts` (`PURSE`), which has to follow if the page moves it.
+- Numbers can lie over a foe for a moment, if many are hit at once.
+- The end of the boss's new fight has not been watched with these sparks.
 - If the hero is hurt in the same moment as a room's last blow, the two bursts overlap.
 
 ## What a person should judge
@@ -54,14 +59,15 @@ It was measured in a cloud machine without a graphics card, so the card's own wo
 - `view.ts` has a layer behind the foes, `things/props.ts` says where a prop's panes are, and
   `glass/part.ts` tells when a picture is painted. `glass/rings.ts` is gone. `glass/shards.ts`
   stays, as the pages use it.
+- `hero.ts` paints the light of swings ahead. `weapons/flying.ts` has one word less.
 - `pages/page.ts` hands `comfort` to the pages.
 
 ## For the others
 
-- **Pages:** no page shows the comfort setting yet, so a player can't change it. A row on the
-  bookmark is `hands.comfort.chooseNext("shake")` or `("flashes")`, with `comfort.choices` to show.
-- **Weapons:** bursts and slivers take `bladeLight` from `heroLooks`. A found weapon with its own
-  light has to be asked for in `effects.ts` too.
+- **Controls:** no page shows the comfort setting yet, so a player can't change it. A row among the
+  options is `hands.comfort.chooseNext("shake")` or `("flashes")`, with `comfort.choices` to show.
+- **Weapons:** bursts and slivers take `bladeLight` from whatever is held. A new one needs nothing
+  here, unless it pushes an event of its own.
 - **Foes:** how they shatter is left alone. It goes well with the ring, but the flames of the
   candleback are brighter than all else that flies.
 - **Sound:** nothing new is pushed as an event. Worth a voice later: a coin that reaches the purse
