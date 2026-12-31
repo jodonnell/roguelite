@@ -37,15 +37,18 @@ export const createPlumbLine = () => {
   const view = new Container({ children: [rail, line, air], visible: false })
   return {
     view,
+    /** Whether it hangs where the hook would be in its way. */
+    isUsed: (run: Run) => !!himIn(run) && !!plumbIn(run),
     draw(run: Run, alpha: number) {
       const him = himIn(run)
       const plumb = plumbIn(run)
       const scales = scalesIn(run)
-      view.visible = !!him && !!plumb && !!scales
+      view.visible = !!plumb && !!scales
       air.clear()
       line.clear()
-      if (!him || !plumb || !scales) return
+      if (!plumb || !scales) return
       const x = mix(plumb.wasX, plumb.x, alpha)
+      if (!him) return
       const isHis = him.attack === "plumb"
       // It rolls along on a small wheel, and he has the other end.
       line.circle(x, RAIL, 13).fill(INK).circle(x, RAIL, 8).fill("#e8a838")
@@ -77,7 +80,7 @@ export const createPlumbLine = () => {
       const high = (floor - top) / BANDS
       if (high <= 0) return
       const beat = 0.8 + Math.sin(run.step * 0.5) * 0.2
-      const strong = isAimed ? Math.min(1, him.moodSteps / 14) * 0.6 : 1
+      const strong = isAimed ? Math.min(1, him.moodSteps / 8) : 1.6
       const half = plumb.width / 2
       for (let i = 0; i < BANDS; i += 1) {
         const part = ((i + 1) / BANDS) ** 1.5

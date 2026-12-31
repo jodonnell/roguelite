@@ -131,7 +131,7 @@ export const againShots = {
       view,
       draw(shot, age) {
         const isDown = !!shot.isDown
-        const isLow = isDown && shot.wasY >= shot.y && shot.y > RAIL * 5
+        const isLow = isDown && shot.y > RAIL * 5
         falling.visible = !isDown
         lies.visible = isLow
         sleeps.visible = isDown && !isLow

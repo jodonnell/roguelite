@@ -465,7 +465,7 @@ export const greatScales: FurnitureLook = {
         needle.rotation = -swing * 0.8
         plumbLine.draw(run, alpha)
         // Plumb has taken its place.
-        hook.visible = run.ending !== "won" && !plumbLine.view.visible
+        hook.visible = run.ending !== "won" && !plumbLine.isUsed(run)
         hook.clear()
         const x = mix(wasHookX, hookX, alpha)
         const sway = Math.sin((time + alpha) / 23) * 5

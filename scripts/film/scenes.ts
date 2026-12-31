@@ -398,7 +398,10 @@ const againFilm = (idea: Idea): Scene =>
     isEntry: true,
     after(at, run) {
       const him = himIn(run)
-      if (at === 0 && him) setHeft(him, { idea })
+      if (at > 0 || !him) return
+      setHeft(him, { idea })
+      // One that naps would sleep through it.
+      run.heir = { ...run.heir, quirk: "storyteller" }
     },
     press(at, { hero, rooms, at: room, shots }) {
       const [him] = rooms[room].foes
