@@ -35,6 +35,12 @@ a second file and line, under the same name, in `src/draw/`.
   It has a plain voice until it gets its own in `src/sound/foes/`: the wind-up is a warning, so it is heard too.
 - **A hero:** `src/sim/heroes/` and `src/draw/heroes/`. It only says how it differs from `PLAIN_STATS`.
   What is heard when it is hurt is in `src/sound/heroes/`.
+- **A knack**, which is what only one hero can do, on the spell key: `src/sim/heroes/knacks/`, with its state as plain data in
+  `hero.knack`. `knack.ts` there says when each part of it is called. Its picture and its gauge at the health bar are in
+  `src/draw/heroes/knacks/`, its poses are `moves.knack` of the hero's glass, and its sounds are in `src/sound/knacks/`.
+  It tells of itself with "knack" events, each with a `what` of its own.
+  It hits with `hitIn` or `hurtFoe` of the kind "knack", as strongly as `ownStats(run)`, and learns by the kind of a blow what
+  the weapon does: so it works with each that is found. Tell its key in the hero's `knack`; `duo.test.ts` and `finds.test.ts` play it.
 - **A weapon:** `src/sim/weapons/` and `src/draw/weapons/`, and a test in `test/sim/weapons/`. It says how it is fought with,
   where that isn't as with a sword (`PLAIN_WEAPON` in `stats.ts`). The hero keeps its body, and its `hand` says how strongly,
   how fast and how far it swings whatever it finds. What a hero sets out with is in its own stats: `own.test.ts` holds those

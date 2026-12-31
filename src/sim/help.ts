@@ -16,10 +16,13 @@ export const harmOf = ({ help }: Run, damage: number): number =>
 
 /**
  * Whether foes think in this step. Slower ones do so in only some steps, and count
- * their time in those, but they move a little in each.
+ * their time in those, but they move a little in each. One that is there only in
+ * `every` second step has its turns among those.
  */
-export const isTurnOfFoes = ({ help, step }: Run): boolean =>
-  Math.floor(step * help.pace) !== Math.floor((step - 1) * help.pace)
+export const isTurnOfFoes = ({ help, step }: Run, every = 1): boolean => {
+  const now = Math.floor(step / every)
+  return Math.floor(now * help.pace) !== Math.floor((now - 1) * help.pace)
+}
 
 /** Moves something by a part of its speed, which it keeps unless it was stopped. */
 export const moveSlowed = <Result>(

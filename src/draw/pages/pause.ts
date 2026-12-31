@@ -3,6 +3,7 @@ import type { Device } from "@/src/session/buttons"
 import { MOST_VOLUME, VOLUME_ROWS, type VolumeRow } from "@/src/session/volume"
 import { heroes } from "@/src/sim/heroes"
 import { quirks } from "@/src/sim/quirks"
+import { spells } from "@/src/sim/spells"
 import type { Run } from "@/src/sim/state"
 import { INK } from "@/src/draw/look"
 import { STAGE_HEIGHT, STAGE_WIDTH } from "@/src/draw/size"
@@ -19,7 +20,7 @@ import {
 } from "./plates/pause"
 import { createPortrait } from "./portrait"
 import { createSurface } from "./surface"
-import { CREAM, fitTo, GOLD, PALE, say, SEA } from "./text"
+import { CREAM, fitTo, GOLD, HOW_TO_CLOSE, PALE, say, SEA } from "./text"
 
 const MIDDLE = STAGE_WIDTH / 2
 const NAMES: Readonly<Record<VolumeRow, string>> = {
@@ -31,8 +32,14 @@ const LEFT = 760
 const KEYS_TOP = 446
 const KEYS_HEIGHT = 60
 
+/** Its knack has the key of the spell, if it has one. */
+const spellOf = (knack = "", fireflies = 0): [Deed, string][] => {
+  if (knack) return [["spell", knack.split(",")[0]]]
+  return fireflies > 0 ? [["spell", "Send out fireflies"]] : []
+}
+
 /** What this hero can do, with its keys. */
-const deedsOf = ({ stats }: Run): [Deed, string][] => [
+const deedsOf = ({ stats, heir, spell }: Run): [Deed, string][] => [
   ["move", "Move"],
   ["jump", "Jump"],
   ["attack", "Attack"],
@@ -40,8 +47,9 @@ const deedsOf = ({ stats }: Run): [Deed, string][] => [
   ["drop", "Drop through a floor"],
   ["take", "Take or open"],
   ...(stats.dashes > 0 ? ([["dash", "Dash"]] as [Deed, string][]) : []),
-  ...(stats.fireflies > 0
-    ? ([["spell", "Send out fireflies"]] as [Deed, string][])
+  ...spellOf(heroes[heir.hero].knack, stats.fireflies),
+  ...(spell
+    ? ([["conjure", spells[spell.name].name]] as [Deed, string][])
     : []),
 ]
 
@@ -165,10 +173,17 @@ export const createPausePage = (hands: Hands): Page => {
     color: PALE,
   })
   const hints = createHints(MIDDLE, 930, 26, (deed) => {
-    if (deed === "pause" || deed === "mute" || deed === "confirm") {
+    if (
+      deed === "pause" ||
+      deed === "mute" ||
+      deed === "confirm" ||
+      deed === "clear"
+    ) {
       hands.press(deed)
     }
   })
+  /** Below the panel. */
+  const leaving = say("", MIDDLE, 1034, { size: 28 })
   const content = new Container({
     children: [
       wall,
@@ -180,6 +195,7 @@ export const createPausePage = (hands: Hands): Page => {
       marker,
       muted,
       hints.view,
+      leaving,
     ],
   })
   const found = new Container({ x: -PAUSE_ASIDE, eventMode: "static" })
@@ -251,11 +267,18 @@ export const createPausePage = (hands: Hands): Page => {
           }
         }
       }
+      const { quitting } = hands.menu
+      const isAsked = quitting === "asked"
+      leaving.visible = quitting !== null
+      leaving.text = isAsked
+        ? "Quit the game? This run ends, but its gold is kept."
+        : HOW_TO_CLOSE
       hints.draw(
         [
           ["pause", "Go on"],
           ["confirm", "Options"],
           ["mute", isMuted ? "Sound on" : "Mute"],
+          ["clear", isAsked ? "Yes, quit" : "Quit"],
         ],
         device,
       )

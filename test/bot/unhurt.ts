@@ -92,7 +92,8 @@ const copyOf = (run: Run, random: number): Run => {
     ...run,
     random,
     rooms,
-    hero: { ...run.hero, struck: [...run.hero.struck] },
+    // With all that its knack keeps.
+    hero: structuredClone(run.hero),
     shots: run.shots.map((shot) => ({ ...shot, struck: [...shot.struck] })),
   }
 }
