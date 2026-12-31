@@ -7,7 +7,11 @@ import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import { heroes } from "@/src/sim/heroes"
 import { PROPS } from "@/src/sim/props"
 import { rooms } from "@/src/sim/rooms"
-import { readPicture, type RoomTemplate } from "@/src/sim/rooms/template"
+import {
+  GUEST_MARK,
+  readPicture,
+  type RoomTemplate,
+} from "@/src/sim/rooms/template"
 import { createFoe, stepFoes } from "@/src/sim/stepFoes"
 import { play, runIn } from "../play"
 
@@ -102,6 +106,7 @@ L..@...............#
 describe("the marks in the rooms", () => {
   const known = [
     "@",
+    GUEST_MARK,
     ...names.map((name) => foes[name].mark),
     ...Object.values(PROPS).map(({ mark }) => mark),
   ]
