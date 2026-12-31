@@ -16,6 +16,7 @@ import { boxesOf, harmsOf, kindOf } from "@/src/sim/stepFoes"
 import { plungeBox, swingBox } from "@/src/sim/strike"
 import { type Forecast, forecast, see, type Sight } from "./forecast"
 import { canCast, castAs, isSameShot } from "./magpie"
+import { casterIn, plantWorth, spotsToCastFrom } from "./foxglove"
 import { type Bell, bellIn, DUCKS } from "./ducking"
 import { NEVER, OWN_PLANS, type Plan, plan } from "./plan"
 import { type Ways, waysThrough } from "./ways"
@@ -131,6 +132,7 @@ const inputOf = (p: Plan, step: number, hero: Hero): Input => {
     ...NO_INPUT,
     left: now < 0,
     right: now > 0,
+    up: p.up && step >= p.attackAt && step <= p.attackAt + p.attackFor,
     jump: step >= p.jumpAt && step < p.jumpAt + p.jumpFor,
     down: p.down && (isPlunge ? step >= p.attackAt : step < 4),
     attack:
@@ -238,6 +240,12 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
   /** Spots from which a swing gets at a box, some with a jump. */
   const spotsAt = (goals: Map<number, number>, box: Box) => {
     const { reach } = run.stats
+    if (run.stats.ownAttack === "foxglove") {
+      spotsToCastFrom(run, ways.spots, box).forEach((steps, spot) =>
+        goals.set(spot, Math.min(goals.get(spot) ?? Infinity, steps)),
+      )
+      return
+    }
     ways.spots.forEach(({ x, y, rise }, spot) => {
       const aside = Math.max(box.left - x, x - box.right, 0)
       if (aside > reach - 30) return
@@ -297,6 +305,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       thrown: thrown && { ...thrown, struck: [...thrown.struck] },
     }
     const bell: Bell | null = bellIn(run)
+    const caster = casterIn(run, hero)
     const { props } = roomNow()
     const isFighting = goal.side === null
     let worth = 0
@@ -322,15 +331,20 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
     }
     const left = new Map<number, number>()
     const events: [] = []
-    const hitIn = (box: Box, plain: number, t: number): boolean => {
+    const hitIn = (
+      box: Box,
+      plain: number,
+      t: number,
+      { struck: known = hero.struck, stops = true } = {},
+    ): boolean => {
       let hasHit = false
       const might = bell?.might() ?? 1
       const damage = plain * might
       const sight = seen[Math.min(t, seen.length - 1)]
       for (const foe of sight?.foes ?? []) {
-        if (hero.struck.includes(foe.id)) continue
+        if (known.includes(foe.id)) continue
         if (!boxesOf(foe).some((one) => overlaps(box, one))) continue
-        hero.struck.push(foe.id)
+        known.push(foe.id)
         hasHit = true
         const kind = kindOf(foe.kind)
         const way: Direction = hero.facing
@@ -343,13 +357,13 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         const soon = 1 - t / 130
         worth += (foe.isWarded ? 4 : dealt * HIT_WORTH) * soon
         if (health > 0 && dealt >= health) worth += FELL_WORTH * soon
-        if (kind.weight < 5) calm.set(foe.id, health <= dealt ? 1e9 : t + 18)
+        if (health <= dealt) calm.set(foe.id, 1e9)
+        else if (stops && kind.weight < 5) calm.set(foe.id, t + 18)
       }
       for (const prop of props) {
         const id = prop.id
-        if (hero.struck.includes(id) || !overlaps(box, boxOfProp(prop)))
-          continue
-        hero.struck.push(id)
+        if (known.includes(id) || !overlaps(box, boxOfProp(prop))) continue
+        known.push(id)
         hasHit = true
         worth += 2 * (1 - t / 130)
       }
@@ -376,6 +390,11 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       }
       const swing = swingBox(hero, stats)
       if (swing) hitIn(swing, blowStats(hero, stats).damage, t)
+      caster?.step(seen[Math.min(t, seen.length - 1)]?.foes ?? [], (one) =>
+        hitIn(one.box, one.damage, t, one),
+      )
+      if (caster && t === p.castAt)
+        worth += plantWorth(run, hero, seen[0]?.foes)
       if (t === p.castAt && run.hero.spellRest <= t && stats.fireflies > 0) {
         const reach: Box = {
           left: hero.facing > 0 ? hero.x : hero.x - 700,
@@ -421,6 +440,10 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
         hurt(SPIKES_DAMAGE, t, false)
       }
       if (t >= LOOKAHEAD && hero.isGrounded) break
+    }
+    // What it has thrown flies on.
+    for (let on = t; caster?.isFlying() && on < t + LONGEST; on += 1) {
+      caster.fly((one) => hitIn(one.box, one.damage, on, one))
     }
     // One that doesn't know the way from there would rather not go.
     const rest = Math.min(3000, ways.from(goal.steps, hero.x, hero.y))
@@ -489,6 +512,7 @@ export const createBot = (run: Run, level: Level, keeper: Keeper): Bot => {
       ...(!isCalm && !isUp && bellIn(run)?.isReady ? ducks : []),
       ...(stats.fireflies > 0 && hero.spellRest < 6 && !isCalm ? casts : []),
       ...(canCast(run) && !isCalm ? casts : []),
+      ...(stats.ownAttack === "foxglove" && !isCalm ? casts : []),
     ]
     const own = run.weapon ? undefined : OWN_PLANS[run.heir.hero]
     const all = [...plans, ...more, ...(own?.[isUp ? "air" : "ground"] ?? [])]
