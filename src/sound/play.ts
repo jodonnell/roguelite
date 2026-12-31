@@ -1,7 +1,7 @@
 import type { Cue } from "./cues"
 import { voiceOf } from "./foes"
 import { trill } from "./foes/dingle"
-import { playCandle } from "./candles"
+import { playCandle, playDeed } from "./candles"
 import {
   CHAMPION_SHOTS,
   playArrived,
@@ -336,6 +336,7 @@ const SOUNDS: {
     voiceOf(kind).fell?.(synth)
   },
   crownFell: playCrownFell,
+  deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),
   bounced: playBounce,
   splash: playSplash,

@@ -1,3 +1,4 @@
+import { applyBoons, type DeedName, namesFrom } from "./deeds"
 import { type HeroName, heroes } from "./heroes"
 import { type QuirkName, quirks } from "./quirks"
 import type { Quirk } from "./quirks/quirk"
@@ -45,8 +46,16 @@ const LAST_NAMES = [
   "Vellum",
 ]
 
-/** Draws a few heirs that have nothing in common. */
-export const drawHeirs = (keeper: Keeper): Heir[] => {
+/**
+ * Draws a few heirs that have nothing in common. Some are named after what the family
+ * has done.
+ */
+export const drawHeirs = (
+  keeper: Keeper,
+  deeds: readonly DeedName[] = [],
+): Heir[] => {
+  const firstNames = [...FIRST_NAMES, ...namesFrom(deeds, "first")]
+  const lastNames = [...LAST_NAMES, ...namesFrom(deeds, "last")]
   const heirs: Heir[] = []
   const pickNew = <Item>(items: readonly Item[], used: readonly unknown[]) =>
     pick(
@@ -57,8 +66,8 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
   for (let i = 0; i < HEIRS; i += 1) {
     const hero = pickNew(Object.keys(heroes) as HeroName[], used)
     const quirk = pickNew(Object.keys(quirks) as QuirkName[], used)
-    const first = pickNew(FIRST_NAMES, used)
-    const last = pickNew(LAST_NAMES, used)
+    const first = pickNew(firstNames, used)
+    const last = pickNew(lastNames, used)
     used.push(hero, quirk, first, last)
     heirs.push({ name: `${first} ${last}`, hero, quirk })
   }
@@ -67,13 +76,14 @@ export const drawHeirs = (keeper: Keeper): Heir[] => {
 
 /**
  * What an heir is good and bad at: its hero's stats, changed by the
- * upgrades and by its quirk. The weapon is one that it has found, or null for the
+ * upgrades, by what the family has done and by its quirk. The weapon is one that it has found, or null for the
  * one that it sets out with.
  */
 export const statsOf = (
   { hero, quirk }: Heir,
   levels: Levels,
   weapon: WeaponName | null = null,
+  deeds: readonly DeedName[] = [],
 ): Stats => {
   const kind = heroes[hero]
   const stats: Stats = weapon ? wield(kind, weapons[weapon]) : { ...kind.stats }
@@ -83,6 +93,7 @@ export const statsOf = (
     const level = levels[name] ?? 0
     if (level > 0 && (onlyFor ?? hero) === hero) change(stats, level)
   }
+  applyBoons(stats, deeds, hero)
   const { change }: Quirk = quirks[quirk]
   change?.(stats)
   return stats

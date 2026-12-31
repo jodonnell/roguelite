@@ -8,6 +8,8 @@ import { buildCastle } from "./castle"
 import { crownSome } from "./champions/court"
 import { addCompany } from "./company"
 import { colorRoom } from "./color"
+import type { DeedName } from "./deeds"
+import { createDeeds, stepDeeds } from "./deeds/stepDeeds"
 import { goThroughDoors } from "./doors"
 import { createFinds } from "./finds/bag"
 import { canOpen, chooseCard } from "./finds/offers"
@@ -51,6 +53,8 @@ type RunOptions = Readonly<{
   color: number
   /** The candles that burn at the gate. */
   candles?: readonly CandleName[]
+  /** What the family has done already. */
+  deeds?: readonly DeedName[]
 }>
 
 export const startRun = ({
@@ -60,6 +64,7 @@ export const startRun = ({
   stats,
   color,
   candles = [],
+  deeds = [],
 }: RunOptions): Run => {
   const keeper = { random }
   const hasLodger = candles.includes("lodger")
@@ -103,6 +108,7 @@ export const startRun = ({
     help: NO_HELP,
     castle,
     candles: createCandles(candles, castle),
+    deeds: createDeeds(deeds, castle.start, stats.health),
     rooms: built,
     at: castle.start,
     enteredBy: null,
@@ -169,4 +175,5 @@ export const stepRun = (run: Run, input: Input) => {
   goThroughDoors(run)
   stepSiege(run)
   stepCandles(run)
+  stepDeeds(run)
 }

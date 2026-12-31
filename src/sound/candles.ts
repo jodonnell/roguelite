@@ -78,3 +78,11 @@ const SOUNDS: Readonly<Record<string, (synth: Synth) => void>> = {
 /** What a candle does, by its name and its word for it. Some of it is silent. */
 export const playCandle = (synth: Synth, candle: string, what: string) =>
   SOUNDS[`${candle} ${what}`]?.(synth)
+
+/** Something for the chronicle: a pane is set into its lead. */
+export const playDeed = (synth: Synth) => {
+  ;["A4", "D5", "F5", "A5"].forEach((note, i) => {
+    const at = { after: i * 0.06, length: 0.8, loud: 0.13 }
+    bell(synth, { pitch: pitchOf(note), bent: 0.01, ...at })
+  })
+}

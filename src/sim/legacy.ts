@@ -1,5 +1,6 @@
 import type { CandleName } from "./candles"
 import type { Day } from "./daily"
+import type { DeedName } from "./deeds"
 import type { Heir } from "./heirs"
 import { seedRandom } from "./random"
 import type { Run } from "./state"
@@ -24,6 +25,8 @@ export type Legacy = {
   bosses: number
   /** All heirs whose runs are over, the first of them first. */
   family: Ancestor[]
+  /** What it has done, in the order in which it was done. */
+  deeds: DeedName[]
   /** The candles that burn at the gate, and the most that it has won with. */
   lit: CandleName[]
   brightest: number
@@ -39,6 +42,7 @@ export const createLegacy = (seed: number): Legacy => ({
   levels: {},
   bosses: 0,
   family: [],
+  deeds: [],
   lit: [],
   brightest: 0,
   endings: 0,
