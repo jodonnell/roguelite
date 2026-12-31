@@ -21,6 +21,7 @@ import { createLeavesView } from "./leaves"
 import { createLecternsView } from "./lecterns"
 import { INK } from "./look"
 import type { Hands } from "./pages/page"
+import { createQuirksView } from "./quirks/view"
 import { createRoomView } from "./room"
 import { createRoomName } from "./roomName"
 import { createScreens } from "./screens"
@@ -66,6 +67,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   const flashes = createFlashes(hands.comfort)
   const foes = createFoesView(flashes)
   const geese = createGeeseView()
+  const quirks = createQuirksView(hands.comfort, flashes)
   const stands = createStandsView()
   const effects = createEffects(hands.comfort, flashes)
   const hero = createHeroView(effects.sparks)
@@ -77,6 +79,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
   /** It covers the first room of a run for a moment. */
   const veil = new Graphics().rect(0, 0, STAGE_WIDTH, STAGE_HEIGHT).fill(INK)
   veil.alpha = 0
+  /** The corner of what is seen of the room now. */
+  let seen = { x: 0, y: 0 }
 
   /** From the back to the front. In this order they step, and are drawn. */
   const layers: readonly Layer[] = [
@@ -94,12 +98,18 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
     trade,
     { view: effects.behind },
     { view: finds.back, draw: finds.draw },
+    { view: quirks.behind },
     foes,
     createConjuredView(),
     { ...geese, draw: (_run, alpha) => geese.draw(alpha) },
     shots,
     hero,
     { view: finds.front },
+    {
+      view: quirks.before,
+      step: quirks.step,
+      draw: (now, alpha) => quirks.draw(now, alpha, hero.spots(), seen),
+    },
     { view: furniture.front },
     { view: traps.front },
     {
@@ -133,6 +143,8 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         siege,
         things,
         foes,
+        { view: quirks.behind },
+        { view: quirks.before },
       ]) {
         view.tint = light * 0x10101
       }
@@ -159,7 +171,7 @@ export const createView = ({ app, root }: Stage, hands: Hands): View => {
         const pixels = root.scale.x * app.renderer.resolution
         const whole = (value: number) => Math.round(value * pixels) / pixels
         const at = camera.at(alpha)
-        const seen = { x: whole(at.x), y: whole(at.y) }
+        seen = { x: whole(at.x), y: whole(at.y) }
         const from = room.draw(screen.run, alpha, seen)
         world.position.set(from.x + x, from.y + y)
         world.scale.set(from.scale)

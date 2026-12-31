@@ -28,6 +28,7 @@ import {
 } from "./moments"
 import { flyLight, landLight } from "./pages/light"
 import { purchase } from "./pages/purchase"
+import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
 import { soundOfTrap } from "./traps"
 import { soundOfSpell } from "./spells"
@@ -147,6 +148,7 @@ const LOUD_VARIES = 0.18
 const SOUNDS: {
   [Type in Cue["type"]]?: (synth: Synth, cue: Of<Type>) => void
 } = {
+  ...QUIRK_SOUNDS,
   // The hero.
   jump(synth) {
     const from = vary(230, 0.09)

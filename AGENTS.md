@@ -58,12 +58,6 @@ a second file and line, under the same name, in `src/draw/`.
     `readPicture(room)`, not `readPicture(room.picture)`, or its own marks are lost.
   - The tests find out whether every door can be reached with a basic jump: what is stood on is at most 3 cells above the last.
   - Something in a room may be far out of sight. Foes a screen away rest, and `castle.ts` counts screens, not rooms.
-- **A trap:** `src/sim/traps/`, `src/draw/traps/`, a test in `test/sim/traps/`, and a plan for it in `plans.ts` there. It goes
-  "windup", "strike", "rest" as foes do, only the hero sets it off, and it hurts foes more. It never hurts outside of its box.
-  A trap that takes away the floor says in `states` how the room can be then, so that every door is tried in each.
-- **A trap room:** a room of the kind "trap", with its `traps` beside the picture. Two or three are in each castle, beside the
-  way to the boss. `test/sim/rooms/unhurt.ts` plays the real game until each hero gets through by every door unhurt, and gets
-  what is to be had there. `*` is a trove: traps with `isDare` sleep until somebody takes it.
 - **A stat**, for what no stat does yet: in `src/sim/stats.ts`, with the value at which it does nothing in `PLAIN_STATS`.
 - **Something that happens** and is to be seen: push an event in the rules (`events.ts`), show it in the file of its
   kind in `src/draw/effects/`, and give it a sound in `src/sound/play.ts`.

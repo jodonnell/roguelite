@@ -11,6 +11,7 @@ import type { Lectern } from "./lecterns"
 import type { Leaf } from "./leaves"
 import type { Loot } from "./loot"
 import type { Prop } from "./props"
+import type { Odd } from "./quirks/odd"
 import type { Door, Screen } from "./rooms/template"
 import type { Siege } from "./siege"
 import type { Shot } from "./shots"
@@ -81,6 +82,8 @@ export type Run = {
   /** Those that this castle has not offered yet. */
   unfound: readonly WeaponName[]
   shots: Shot[]
+  /** What the quirks of its heir are up to. */
+  odd: Odd
   /** The spell that it has found, if it has. */
   spell: HeldSpell | null
   /** Those that this castle has not offered yet. */
