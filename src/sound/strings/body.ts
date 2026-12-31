@@ -55,6 +55,8 @@ export const CELLO: Body = {
 }
 
 const SECONDS = 0.22
+/** After so many times the time in which it fades to a third, nobody hears a tone. */
+const QUIET = 9
 
 /** What is heard of one tap on the bridge. */
 export const tapOn = (
@@ -80,12 +82,19 @@ export const tapOn = (
     const turn = (2 * Math.PI * hertz) / sampleRate
     const fade = Math.exp((-Math.PI * hertz) / sharp / sampleRate)
     // The sharper it answers, the longer: so all are as loud as they say.
-    let size = (loud * turn) / sharp
-    const side = random() < 0.5 ? -1 : 1
+    const size = ((random() < 0.5 ? -1 : 1) * loud * turn) / sharp
     const start = random() * 0.8
-    for (let i = 0; i < tap.length; i += 1) {
-      tap[i] += side * size * Math.sin(turn * i + start)
-      size *= fade
+    // Each step follows from the two before it, as a sine for each would take long.
+    const next = 2 * fade * Math.cos(turn)
+    const less = fade * fade
+    let last = (size * Math.sin(start - turn)) / fade
+    let now = size * Math.sin(start)
+    const end = Math.min(tap.length, Math.ceil(QUIET / -Math.log(fade)))
+    for (let i = 0; i < end; i += 1) {
+      tap[i] += now
+      const then = next * now - less * last
+      last = now
+      now = then
     }
   }
   return tap
