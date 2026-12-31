@@ -6,6 +6,7 @@ import type { Run } from "@/src/sim/state"
 import type { createNumbers } from "../sparks/numbers"
 import type { Sparks } from "../sparks/sparks"
 import type { createWrecks } from "../sparks/wrecks"
+import type { createPops } from "./pops"
 
 /** Where the boss fell, and for how many steps it goes on. */
 export type Finale = Readonly<{
@@ -31,7 +32,10 @@ export type Tools = Omit<
     after: (steps: number, show: () => void) => void
     /** What there was in the last step: whoever fell is missing in this one. */
     before: { foes: readonly Foe[]; props: readonly Prop[] }
+    pops: ReturnType<typeof createPops>
     celebrate: (finale: Finale) => void
+    /** Takes away all that is still to be seen of what happened before. */
+    clear: () => void
   }>
 
 type EventName = GameEvent["type"]

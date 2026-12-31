@@ -1,36 +1,17 @@
 import type { Container } from "pixi.js"
 import type { Comfort } from "@/src/session/comfort"
-import type { Box } from "@/src/sim/body"
-import type { GameEvent } from "@/src/sim/events"
-import { CELL } from "@/src/sim/grid"
 import { isPlunging } from "@/src/sim/hero"
 import type { Run } from "@/src/sim/state"
-import {
-  MOST_SHAKE,
-  WHITE,
-  GOLD,
-  PAPER,
-  MINT,
-  PRESENT,
-  RAIN,
-  SOUP,
-  STONE,
-  SHOT_COLORS,
-  QUARREL,
-  chance,
-  bladeLightOf,
-} from "./effects/look"
+import { MOST_SHAKE, GOLD, chance, bladeLightOf } from "./effects/look"
 import { goOn } from "./effects/falls"
 import { showEvent } from "./effects/index"
 import { createPops } from "./effects/pops"
 import type { Finale, Tools } from "./effects/show"
-import { findLooks } from "./finds/index"
 import { heroLooks } from "./heroes"
-import { shutDoor } from "./sparks/doors"
 import { createNumbers } from "./sparks/numbers"
 import { createSparks } from "./sparks/sparks"
 import { createWrecks } from "./sparks/wrecks"
-import { FONT, STAGE_HEIGHT, STAGE_WIDTH } from "./stage"
+import { FONT } from "./stage"
 
 /*
  * What is only there to be felt: splinters, light, numbers and the shaking of the
@@ -50,20 +31,15 @@ type Effects = Readonly<{
   shake: () => { x: number; y: number }
 }>
 
-/** Rings wider than this are followed by others. */
-const WIDE_RING = 500
-
 const SHAKE_FADE = 0.86
 
-/** A door shuts when the hero can be seen again. */
-const SHUT_AFTER = 22
 const GLINT_EVERY = 50
 
 export const createEffects = (
   comfort: Pick<Comfort, "shake" | "flashes">,
 ): Effects => {
   const sparks = createSparks(FONT, () => comfort.flashes)
-  const { burst, ring, glow, dust, glint } = sparks
+  const { glint } = sparks
   const wrecks = createWrecks()
   // They fall behind the hero, who has to be seen.
   sparks.behind.addChild(wrecks.view)
@@ -83,34 +59,6 @@ export const createEffects = (
   const after = (steps: number, show: () => void) => later.push({ steps, show })
   const before: Tools["before"] = { foes: [], props: [] }
 
-  const shut = ({ left, right, top, bottom }: Box) => {
-    const isTall = bottom - top > right - left
-    const isLeft = left < STAGE_WIDTH / 2
-    const inwards = isLeft ? 1 : -1
-    // All of it comes from the edge that the hero sees.
-    const edge = isLeft ? right : left
-    const long = isTall ? bottom - top : right - left
-    for (let at = CELL / 4; at < long; at += CELL / 2) {
-      const from = isTall
-        ? { x: edge, y: top + at }
-        : { x: left + at, y: top < STAGE_HEIGHT / 2 ? bottom : top }
-      burst(from, {
-        count: 3,
-        colors: STONE,
-        vx: isTall ? inwards * 8 : 0,
-        vy: -3,
-        speed: 5,
-        size: 36,
-        life: 40,
-      })
-    }
-    const foot = isTall
-      ? { x: edge, y: bottom }
-      : { x: (left + right) / 2, y: top }
-    dust(foot, { count: 16, vx: isTall ? inwards * 3 : 0, speed: 9, size: 34 })
-    glint({ x: foot.x, y: (top + bottom) / 2 }, 2, GOLD[1])
-  }
-
   const tools: Tools = {
     ...sparks,
     wrecks,
@@ -119,179 +67,18 @@ export const createEffects = (
     shakeBy,
     after,
     before,
+    pops,
     celebrate(boss) {
       finale = boss
     },
-  }
-
-  const show = (event: GameEvent, run: Run) => {
-    showEvent(event, tools, run)
-    const { x, y } = event
-    const { hero } = run
-    switch (event.type) {
-      case "ring":
-        for (const [i, reach] of [120, 260, 420].entries()) {
-          ring(event, reach, GOLD, 18 + i * 7)
-        }
-        glow(event, 240, "#ffd45a")
-        say("ding!", { x, y: y - 80 }, { color: "#ffe08a" })
-        shakeBy(4)
-        break
-      case "wardBroke":
-        ring(event, 110, MINT)
-        glow(event, 170, "#5ad8d0")
-        burst(event, {
-          count: 14,
-          colors: MINT,
-          speed: 12,
-          size: 32,
-          headStart: 2,
-        })
-        shakeBy(7)
-        break
-      case "burst": {
-        const colors = SHOT_COLORS[event.shot]
-        glow(event, 80, colors[0], 10)
-        burst(event, { count: 7, colors, speed: 7, size: 20, life: 22 })
-        if (event.shot === "soup") {
-          ring(event, 130, SOUP)
-          burst(event, { count: 8, colors, vy: -6, speed: 11, size: 24 })
-        }
-        break
-      }
-      case "rustle":
-        burst(event, {
-          count: 2 * event.length,
-          colors: PAPER,
-          vy: 1,
-          speed: 3,
-          size: 14,
-          gravity: 0.12,
-        })
-        break
-      case "tear":
-        for (let cell = 0.5; cell < event.length; cell += 1) {
-          const from = { x: x + (cell - event.length / 2) * CELL, y }
-          burst(from, {
-            count: 4,
-            colors: PAPER,
-            vy: 2,
-            speed: 6,
-            size: 34,
-            gravity: 0.2,
-            life: 44,
-          })
-        }
-        shakeBy(4)
-        break
-      case "moth":
-        burst(event, {
-          count: 14,
-          colors: ["#f5ecd2", "#c9b98d"],
-          speed: 6,
-          size: 20,
-          gravity: -0.03,
-        })
-        say("flutter!", { x, y: y - 100 }, { color: "#f5ecd2" })
-        shakeBy(6)
-        break
-      case "quarrel":
-        ring(event, 210, ["#ffe08a", "#e0a0ff", WHITE])
-        burst(event, { count: 14, colors: QUARREL, vy: -6, speed: 9, size: 26 })
-        shakeBy(9)
-        break
-      case "pump":
-        ring(event, 150, SHOT_COLORS.groan)
-        glow(event, 200, "#5ad8d0")
-        shakeBy(6)
-        break
-      case "hiccup":
-        say("hic!", { x, y: y - 160 }, { color: WHITE })
-        break
-      case "thud":
-        ring(event, 190, GOLD, 20)
-        dust(event, { count: 16, speed: 15, size: 40, vy: -1.4 })
-        burst(event, {
-          count: 14,
-          colors: [...STONE, ...GOLD],
-          vy: -9,
-          speed: 13,
-          size: 32,
-        })
-        shakeBy(26)
-        break
-      case "crack":
-        // A piece of its house comes off.
-        ring(event, 330, GOLD, 26)
-        glow(event, 300, "#ffd45a", 22)
-        burst(event, {
-          count: 24,
-          colors: ["#d9923a", "#ffcf4a", "#e8a848", "#2fb0a0"],
-          vy: -7,
-          speed: 17,
-          size: 46,
-          spread: 60,
-          life: 46,
-          inFront: 8,
-        })
-        shakeBy(MOST_SHAKE)
-        break
-      case "find": {
-        const { colors } = findLooks[event.find]
-        const { reach } = event
-        ring(event, reach, colors)
-        if (reach > WIDE_RING) {
-          for (const part of [0.35, 0.68]) ring(event, reach * part, colors)
-        }
-        glow(event, reach * 1.2, colors[0])
-        burst(event, {
-          count: Math.min(12, 3 + Math.round(reach / 40)),
-          colors,
-          speed: 4 + reach / 50,
-          size: 22,
-          inFront: 2,
-        })
-        pops.add(event, event.find)
-        break
-      }
-      case "bundle":
-        glow(event, 150, PRESENT[0])
-        burst(event, { count: 12, colors: PRESENT, vy: -7, speed: 8, size: 24 })
-        break
-      case "umbrella":
-        ring({ x, y: y - 130 }, 130, RAIN)
-        burst(
-          { x, y: y - 140 },
-          { count: 14, colors: RAIN, vy: -3, speed: 9, size: 20 },
-        )
-        break
-      case "gained": {
-        const { colors } = findLooks[event.find]
-        const over = { x, y: y - 150 }
-        for (const reach of [90, 170]) ring(over, reach, colors)
-        glow(over, 240, colors[0])
-        burst(over, { count: 14, colors, speed: 9, size: 24, gravity: 0.1 })
-        break
-      }
-      case "room": {
-        pops.clear()
-        sparks.clear()
-        wrecks.clear()
-        numbers.clear()
-        later = []
-        finale = null
-        const side = Math.sign(hero.vx)
-        if (hero.isGrounded) dust(event, { count: 6, vx: side * 3, speed: 5 })
-        const door = shutDoor(run)
-        if (door) after(SHUT_AFTER, () => shut(door))
-        break
-      }
-      case "swing":
-      case "cards":
-      case "browse":
-      case "tooDear":
-        break
-    }
+    clear() {
+      pops.clear()
+      sparks.clear()
+      wrecks.clear()
+      numbers.clear()
+      later = []
+      finale = null
+    },
   }
 
   /** What a hero that is very fast leaves behind, all along its way. */
@@ -327,7 +114,7 @@ export const createEffects = (
     behind: sparks.behind,
     front: sparks.front,
     step(run) {
-      for (const event of run.events) show(event, run)
+      for (const event of run.events) showEvent(event, tools, run)
       const { foes, props, grid } = run.rooms[run.at]
       before.foes = foes
       before.props = props
