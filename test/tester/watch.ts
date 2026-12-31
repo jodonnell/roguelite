@@ -1,8 +1,11 @@
 import { type Body, boxOf } from "@/src/sim/body"
-import { CELL, cellAt, type Grid, slantsIn } from "@/src/sim/grid"
+import { CELL, cellAt, type Grid, isSlope, isStoneAt } from "@/src/sim/grid"
 import { PROPS } from "@/src/sim/props"
 import type { Room, Run } from "@/src/sim/state"
 import { kindOf } from "@/src/sim/stepFoes"
+
+/** The most that a piece of furniture gives away at once, before the hero's share. */
+const MOST_GIVEN = 40
 
 /** Something that must never be so, and since when it is. */
 export type Trouble = Readonly<{ what: string; step: number }>
@@ -15,18 +18,27 @@ const MOST_SHOTS = 80
 /** A body may stand this deep in a wall: less is a matter of rounding. */
 const DEEP = 1
 
+/** Whether there is a slope in or right next to a body. */
+const isAtSlope = (body: Body, grid: Grid) => {
+  const { left, right, top, bottom } = boxOf(body)
+  const [first, last] = [left, right].map((x) => Math.floor(x / CELL))
+  const [highest, lowest] = [top, bottom].map((y) => Math.floor(y / CELL))
+  for (let row = highest; row <= lowest; row += 1) {
+    for (let column = first; column <= last; column += 1) {
+      if (isSlope(cellAt(grid, column, row))) return true
+    }
+  }
+  return false
+}
+
 const isInWall = (body: Body, grid: Grid) => {
-  const { left, right, ...box } = boxOf(body)
-  // On a slope the feet are at its middle, and a corner of the body is in it. So is
-  // one of the head under a ceiling that slants.
-  const { slopes, roofs } = slantsIn(grid)
-  const slant = (right - left) / 2
-  const bottom = box.bottom - (slopes ? slant : 0)
-  const top = Math.min(bottom - 2 * DEEP, box.top + (roofs ? slant : 0))
+  const { left, right, top, bottom } = boxOf(body)
+  // The middle of the feet stands on a slope, so the sides reach into what rises.
+  const slope = isAtSlope(body, grid) ? 1 : 0
   for (let y = top + DEEP; ; y = Math.min(y + CELL, bottom - DEEP)) {
     for (let x = left + DEEP; ; x = Math.min(x + CELL, right - DEEP)) {
-      const [column, row] = [Math.floor(x / CELL), Math.floor(y / CELL)]
-      if (cellAt(grid, column, row) === "solid") return true
+      const isRise = bottom - y <= Math.abs(x - body.x) * slope + slope * 2
+      if (!isRise && isStoneAt(grid, x, y)) return true
       if (x >= right - DEEP) break
     }
     if (y >= bottom - DEEP) return false
@@ -77,6 +89,9 @@ export const watch = (run: Run) => {
       }
     }
     const now = goldOf(run)
+    // Some furniture has gold in it, and says so when it comes out.
+    const gives = run.events.some(({ type }) => type === "furniture")
+    if (gives && now > gold && now <= gold + paid(run, MOST_GIVEN)) gold = now
     if (now !== gold) tell(`gold out of ${now > gold ? "nothing" : "sight"}`)
     gold = now
     if (run.gold < 0 || !Number.isInteger(run.gold)) tell("odd gold")

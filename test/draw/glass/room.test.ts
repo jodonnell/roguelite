@@ -4,7 +4,7 @@ import { MOST_PANES } from "@/src/draw/glass/sheet"
 import { type WindowName, windows } from "@/src/draw/glass/windows"
 import { CELL, type Cell } from "@/src/sim/grid"
 import { type RoomName, rooms } from "@/src/sim/rooms"
-import { gridWith, readPicture } from "@/src/sim/rooms/template"
+import { gridWith, type Picture, readPicture } from "@/src/sim/rooms/template"
 
 const names = Object.keys(windows) as WindowName[]
 /** It has a bit of everything, and nothing of its own. */
@@ -29,14 +29,15 @@ L....oc........l..........o....R
 ################################
 `
 /** What each screen of a room is painted from. */
-const plansFor = (picture: string, i = 0): RoomPlan[] => {
-  const plan = readPicture(picture)
+const plansFor = (room: Picture, i = 0): RoomPlan[] => {
+  const plan = readPicture(room)
   return plan.screens.map((screen) => ({
     grid: gridWith(plan, plan.doors),
     screen,
     doors: [],
     seed: i * 37 + 5,
     window: names[i % names.length],
+    looks: plan,
   }))
 }
 
@@ -44,8 +45,7 @@ describe.concurrent("the glass of a room", () => {
   test.each(Object.entries(rooms).map(([name, room], i) => [name, room, i]))(
     "%s is covered, with no more panes than can be counted",
     (name, room, i) => {
-      const { picture } = room as { picture: string }
-      for (const plan of plansFor(picture, i as number)) {
+      for (const plan of plansFor(room as Picture, i as number)) {
         const { sheet } = cutRoom({ ...plan, name: name as RoomName })
         const { ids, list } = sheet.cutPanes(1)
         expect(ids.every((id) => id > 0)).toBe(true)
@@ -54,7 +54,7 @@ describe.concurrent("the glass of a room", () => {
     },
   )
 
-  const [plan] = plansFor(PLAIN_ROOM)
+  const [plan] = plansFor({ picture: PLAIN_ROOM })
   let painted: Painted
   beforeAll(() => {
     painted = paintRoom(plan)
