@@ -6,10 +6,10 @@ import { type PairName, pairs } from "./index"
 import type { Pair } from "./pair"
 
 /** Between two times that foes do something together, so that it stays special. */
-const LEAST_REST = 330
-const REST_VARIES = 240
+const LEAST_REST = 200
+const REST_VARIES = 160
 /** They have been at ease for so long before. */
-const EASE_STEPS = 24
+const EASE_STEPS = 8
 const STARTLED_STEPS = 18
 
 const names = Object.keys(pairs) as PairName[]

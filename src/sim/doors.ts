@@ -12,7 +12,7 @@ const STEP_IN = 6
 /** For how long nothing hurts it there. */
 const SAFE_STEPS = 40
 /** For how long no two foes there do something together. */
-const PAIRS_WAIT_STEPS = 100
+const PAIRS_WAIT_STEPS = 70
 
 const planAt = (run: Run, room: number) =>
   readPicture(rooms[run.castle.rooms[room].template].picture)

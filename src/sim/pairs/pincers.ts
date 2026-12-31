@@ -4,7 +4,7 @@ import { CELL, cellAt, type Grid, isThin } from "@/src/sim/grid"
 import { bothTo, daze, type Pair } from "./pair"
 
 const LEAST = 2.6 * CELL
-const MOST = 8 * CELL
+const MOST = 10 * CELL
 const WINDUP_STEPS = 54
 const SPEED = 12
 const CHARGE_STEPS = 80
