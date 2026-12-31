@@ -110,6 +110,8 @@ Each trap sends `{ type: "trap", trap, act }`, with the acts `windup`, `strike`,
   `sparks/wrecks.ts` (the trove), and ten files in `glass/characters/`, with `library.ts` for what the rooms with books share.
 - **`lecterns.ts`:** a room that is won leaves a spell only where no trap reaches.
 - **`roomName.ts`** tells whether it is shown.
+- **`furniture/sand.ts`:** the rising sand pressed a champion at its edge into the stone. Now it is pushed inwards.
+- **Tests of the knacks** (`duo`, `duet`, `siege`) relied on the castles that the seeds had before there were trap rooms.
 - **Sound:** `traps.ts` and its line in `play.ts`. A trove breaks as a chest does.
 - **The tester and the bot** know what traps pay and which panes they lay.
 - `AGENTS.md` says how to add a trap and a trap room.
