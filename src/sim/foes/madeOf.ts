@@ -1,0 +1,50 @@
+import type { FoeName } from "./index"
+
+/** What a foe is made of, and so how it breaks, to the eye and to the ear. */
+export type Matter =
+  | "bell"
+  | "cloth"
+  | "crust"
+  | "ghost"
+  | "glass"
+  | "ink"
+  | "metal"
+  | "paper"
+  | "stone"
+  | "wax"
+  | "wood"
+
+/** One that isn't told of here is plain glass. */
+const MATTER: Readonly<Partial<Record<FoeName, Matter>>> = {
+  battledore: "wood",
+  biter: "paper",
+  buttress: "stone",
+  candleback: "wax",
+  cousin: "ghost",
+  crumbailiff: "crust",
+  dandelord: "cloth",
+  dingle: "bell",
+  eavesdropper: "cloth",
+  eiderdowager: "cloth",
+  fortywink: "cloth",
+  gavelkind: "wood",
+  glimmer: "ghost",
+  huffkin: "wood",
+  hundredwight: "metal",
+  inglecrook: "metal",
+  leaflet: "paper",
+  lonesole: "cloth",
+  moonbob: "metal",
+  omnibus: "paper",
+  overdue: "ghost",
+  pewter: "metal",
+  puddlewick: "wax",
+  slipsmith: "metal",
+  sloshpot: "ink",
+  stenotaph: "stone",
+  tapewyrm: "cloth",
+  tollcrab: "bell",
+  treble: "metal",
+}
+
+export const madeOf = (kind: FoeName): Matter => MATTER[kind] ?? "glass"

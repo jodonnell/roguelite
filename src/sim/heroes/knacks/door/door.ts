@@ -31,7 +31,9 @@ export type Door = {
   /** Steps until it can be turned again. */
   turnRest: number
   /** He has called it: for how many steps, and whom it has hit. */
-  slam: { steps: number; struck: number[] } | null
+  slam: { steps: number; struck: number[]; spins: number } | null
+  /** So far it slides in this step, since he has run into it. */
+  shove: number
   /** The weapon he has found and what he wears, with which this was so. */
   weapon: WeaponName | null
   worn: Worn
@@ -44,6 +46,8 @@ export type Door = {
 type Guest = {
   foe: number
   steps: number
+  /** For so many steps nothing slows it down. */
+  carried: number
   damage: number
   struck: number[]
 }
@@ -57,7 +61,11 @@ export type DoorwardKnack = {
   door: Door | null
   /** It was wound up all the way when he last came out of it. */
   wasWound: boolean
-  guest: Guest | null
+  guests: Guest[]
+  /** Whom his door has locked up, for how long, and where it was before. */
+  kept: { foe: number; steps: number; x: number; y: number }[]
+  /** Whom his hatch has thrown up, and for how long. */
+  flung: { foe: number; steps: number }[]
   ride: Ride | null
 }
 

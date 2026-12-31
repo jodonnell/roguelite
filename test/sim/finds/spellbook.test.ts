@@ -45,10 +45,11 @@ describe("finds that have to do with spells", () => {
 
   it("don't turn up where there are no spells to be had", () => {
     const run = fieldWith([])
-    expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(findNames)
+    const plain = findNames.filter((name) => !findOf(name).hero)
+    expect(findNames.filter((name) => canTurnUp(run, name))).toEqual(plain)
     Object.assign(run, { spell: null, unread: [] })
     const left = findNames.filter((name) => canTurnUp(run, name))
-    expect(left).toEqual(findNames.filter((name) => !SPELLS.includes(name)))
+    expect(left).toEqual(plain.filter((name) => !SPELLS.includes(name)))
   })
 
   it("make hits charge spells faster, if there are two of them", () => {
