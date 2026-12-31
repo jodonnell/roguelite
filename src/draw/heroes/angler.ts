@@ -1,8 +1,17 @@
+import { CAST_WINDUP } from "@/src/sim/heroes/knacks/angler"
 import type { Glass } from "../glass/paintPart"
 import { eyesOf, line, oval } from "./faces"
 import type { HeroGlass } from "./figure"
 import { armOf, legOf } from "./limbs"
-import { type Change, fallenWith, hold, holdBoth, type Moves } from "./moves"
+import { easeOut, overshoot, swingOver } from "../pose"
+import {
+  aim,
+  type Change,
+  fallenWith,
+  hold,
+  holdBoth,
+  type Moves,
+} from "./moves"
 
 const SKIN = "#e8a06a"
 const HAIR = "#ffe08a"
@@ -37,6 +46,92 @@ const running = (stride: number): Change => {
     farLegTurn: swing * 1.05,
   }
 }
+
+/** The oar goes to the far hand, behind the back, so that the near one is free. */
+const stowed: Change = {
+  weaponX: -44,
+  weaponY: -58,
+  weaponTurn: -3.75,
+  farHandX: -44,
+  farHandY: -58,
+}
+const drawnBack: Change = {
+  ...stowed,
+  lean: -0.2,
+  tall: 1.05,
+  bodyTurn: -0.12,
+  nearHandX: -20,
+  nearHandY: -118,
+  nearLegX: 28,
+  nearLegY: -8,
+  nearLegTurn: -0.5,
+}
+/** All of it goes after the hook, as far as the arm is long. */
+const castOut: Change = {
+  ...stowed,
+  lean: 0.2,
+  bodyX: 10,
+  helmTurn: -0.1,
+  nearHandX: 74,
+  nearHandY: -84,
+  nearLegX: 34,
+  nearLegTurn: -0.3,
+  farLegX: -30,
+  farLegTurn: 0.55,
+}
+const hauling: Change = {
+  ...stowed,
+  lean: -0.16,
+  bodyX: -6,
+  nearHandX: 28,
+  nearHandY: -96,
+  nearLegX: 30,
+  nearLegTurn: -0.4,
+  farLegX: -20,
+}
+/** What somebody looks like who has a foe on the boat, and it kicks. */
+const loaded = (time: number): Change => ({
+  ...stowed,
+  tall: 0.94,
+  bodyY: 5,
+  helmY: 7 + Math.sin(time * 0.55) * 1.5,
+  helmTurn: Math.sin(time * 0.38) * 0.07,
+  nearHandX: 40,
+  nearHandY: -128 + Math.sin(time * 0.55) * 2,
+})
+const thrown: Change = {
+  ...stowed,
+  lean: 0.34,
+  tall: 0.92,
+  bodyX: 12,
+  helmTurn: 0.24,
+  helmX: 6,
+  nearHandX: 78,
+  nearHandY: -96,
+  nearLegX: 40,
+  nearLegTurn: -0.35,
+  farLegX: -32,
+  farLegY: -6,
+  farLegTurn: 0.8,
+}
+const THROWN_STEPS = 12
+/** Over it on the rope, with the knees up. */
+const vaulting = (vy: number): Change => ({
+  ...stowed,
+  // Clear of the ground as it comes down.
+  weaponTurn: -2.75,
+  lean: vy < 0 ? 0.3 : -0.16,
+  tall: 1.02,
+  helmTurn: vy < 0 ? -0.15 : 0.2,
+  nearHandX: 52,
+  nearHandY: vy < 0 ? -120 : -70,
+  nearLegX: 24,
+  nearLegY: -20,
+  nearLegTurn: -0.9,
+  farLegX: -10,
+  farLegY: -16,
+  farLegTurn: 0.5,
+})
 
 /** It whips: at once, and then the tip goes on. */
 const whip = (part: number) => 1 - (1 - part) ** 5
@@ -200,6 +295,25 @@ const moves: Partial<Moves> = {
     }
   },
   boredSteps: 158,
+  knack({ hero }, { time, stride }) {
+    const { knack } = hero
+    if (knack?.of !== "angler") return null
+    const { phase, steps, sinceThrow } = knack
+    if (hero.move === "knack") {
+      if (phase === "reel") return aim("reel", 5, easeOut, hauling)
+      return steps <= CAST_WINDUP
+        ? aim("draw back", CAST_WINDUP, easeOut, drawnBack)
+        : aim("cast", 4, overshoot, castOut)
+    }
+    if (hero.move !== "free") return null
+    if (phase === "vault") return aim("vault", 6, overshoot, vaulting(hero.vy))
+    const isRunning = hero.isGrounded && Math.abs(hero.vx) > 1
+    if (sinceThrow < THROWN_STEPS) return aim("throw", 4, overshoot, thrown)
+    if (phase !== "carry") return null
+    return isRunning
+      ? aim("lug", 7, swingOver, running(stride), loaded(time))
+      : aim("load", 7, swingOver, loaded(time))
+  },
 }
 
 /** The oar of the boat, which is all that was left with it. */

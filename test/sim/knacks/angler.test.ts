@@ -151,7 +151,10 @@ describe("a foe on the boat", () => {
     play(run, { attack: true, down: true }, 1)
     playUntil(run, isTossing)
     playUntil(run, (now) => !isTossing(now))
-    expect(Math.abs(foe.x - run.hero.x)).toBeLessThan(200)
+    expect(Math.abs(foe.x - run.hero.x)).toBeLessThan(250)
+    const { health } = run.hero
+    play(run, {}, 40)
+    expect(run.hero.health).toBe(health)
   })
 
   it("wriggles free in the end, and the hook rests for longer", () => {

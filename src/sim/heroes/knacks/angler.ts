@@ -37,7 +37,7 @@ export type AnglerKnack = {
   /** Which way it was thrown, one long. */
   aimX: number
   aimY: number
-  /** The foe on the boat, by number. */
+  /** The foe on the boat, or on the hook during a vault, by number. */
   caught: number | null
   /** For how many steps there is nothing to throw out, and out of how many. */
   rest: number
@@ -49,7 +49,7 @@ export type AnglerKnack = {
   tosses: Toss[]
 }
 
-const CAST_WINDUP = 5
+export const CAST_WINDUP = 5
 const HOOK_SPEED = 46
 const HOOK_STEPS = 10
 const HOOK_SIZE = 56
@@ -80,10 +80,11 @@ const TORN_AFTER = 30
 
 const CATCH_PART = 0.5
 const CRASH_PART = 2.3
-const CRASH_AROUND = 26
+const CRASH_AROUND = 60
 const TOSS_GRAVITY = 1.1
-const THROW = { vx: 19, vy: -5 }
-const SLAM = { vx: 8, vy: 14 }
+const THROW = { vx: 25, vy: -6 }
+/** So far ahead that it doesn't come down on the angler. */
+const SLAM = { vx: 16, vy: 5 }
 const TOSS_STEPS = 70
 /** For so long it harms nobody after it has come down. */
 const DAZED_STEPS = 12
@@ -111,6 +112,7 @@ const tell = (
 const setPhase = (state: AnglerKnack, phase: AnglerKnack["phase"]) => {
   state.phase = phase
   state.steps = 0
+  if (phase === "calm") state.caught = null
 }
 const restFor = (state: AnglerKnack, steps: number) => {
   state.rest = steps
@@ -120,7 +122,7 @@ const restFor = (state: AnglerKnack, steps: number) => {
 const foeOf = (run: Run, id: number | null): Foe | undefined =>
   run.rooms[run.at].foes.find((foe) => foe.id === id)
 
-const handOf = ({ x, y, facing }: Hero) => ({
+export const handOf = ({ x, y, facing }: Hero) => ({
   x: x + facing * HAND_X,
   y: y - HAND_Y,
 })
@@ -229,9 +231,9 @@ const vault = (state: AnglerKnack, run: Run, foe: Foe) => {
   hero.isGrounded = false
   hero.isJumping = false
   hero.coyote = 0
-  hero.safeSteps = Math.max(hero.safeSteps, Math.ceil(steps) + 4)
   startMove(hero, "free")
   setPhase(state, "vault")
+  state.caught = foe.id
   restFor(state, VAULT_REST)
   tell(run, "vault", 0.15, hero)
 }
@@ -416,6 +418,8 @@ export const angler: Knack<AnglerKnack> = {
       state.rest = Math.max(0, state.rest - REST_PER_HIT)
     }
   },
+  /** It is out of reach up there. */
+  takes: ({ phase }) => phase === "vault",
   landed(state) {
     if (state.phase === "vault") setPhase(state, "calm")
   },
