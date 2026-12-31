@@ -34,6 +34,8 @@ export type Ancestor = Heir &
     lords?: number
     /** Who or what got it, unless it has won. */
     felledBy?: Feller | null
+    /** Whether it has got the better of the hunter. */
+    hasBeatenHunter?: true
     /** What it had found and held at the end. */
     weapon?: WeaponName | null
     /** What its castle was like. */
@@ -73,6 +75,8 @@ export type Legacy = {
   gear: Wardrobe
   /** Whether it was told what happened to the castle. */
   hasHeard: boolean
+  /** Whether the hunter has been after one of them. */
+  hasMetHunter: boolean
   /** What it has seen of where it needn't go: see `news.ts`. */
   looked: Partial<Record<NewsPlace, string[]>>
 }
@@ -96,6 +100,7 @@ export const createLegacy = (seed: number): Legacy => ({
   lore: createLore(),
   gear: createWardrobe(),
   hasHeard: false,
+  hasMetHunter: false,
   looked: {},
 })
 
@@ -256,6 +261,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
   bringHome(legacy.gear, run)
   const seen = rooms.filter(({ isVisited }) => isVisited).length
   legacy.folk = handDown(run)
+  legacy.hasMetHunter ||= (run.hunter?.hunts ?? 0) > 0
   legacy.family.push({
     ...heir,
     gold,
@@ -264,6 +270,7 @@ export const endRun = (legacy: Legacy, run: Run) => {
     part,
     lords: lordsIn(run),
     felledBy: hasWon ? null : felledBy,
+    ...(run.hunter?.isBeaten && { hasBeatenHunter: true }),
     weapon,
     castle: castleOf(run),
   })

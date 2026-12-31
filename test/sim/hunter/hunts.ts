@@ -53,6 +53,7 @@ export const chased = (options?: Parameters<typeof newRun>[0]): Run => {
   if (!apart(run, 1)) throw new Error("There are no two rooms side by side")
   Object.assign(huntOf(run), {
     mood: "hunts",
+    hunts: 1,
     steps: 0,
     lost: 0,
     hasSeen: true,

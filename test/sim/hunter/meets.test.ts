@@ -4,6 +4,7 @@ import { isBat, REACH } from "@/src/sim/foes/vespergilt"
 import { holdersOf, isHere } from "@/src/sim/hunter/hunter"
 import { hurtFoe } from "@/src/sim/hurt"
 import { onward } from "@/src/sim/descent"
+import { createLegacy, endRun } from "@/src/sim/legacy"
 import { isWon } from "@/src/sim/room"
 import { STEPS_PER_SECOND } from "@/src/sim/pace"
 import type { Run } from "@/src/sim/state"
@@ -163,5 +164,17 @@ describe("the wounds of the hunter", () => {
     play(next, {}, 60 * STEPS_PER_SECOND)
     expect(huntOf(next).isBeaten).toBe(true)
     expect(isHere(next)).toBe(false)
+  })
+
+  it("are a deed, and are remembered by the family", () => {
+    const { run, hunter } = met()
+    const legacy = createLegacy(1)
+    hurtFoe(run, hunter.foe, 1e6, 1)
+    play(run, {}, STEPS_PER_SECOND)
+    expect(run.deeds.done).toContain("noInterest")
+    run.ending = "fallen"
+    endRun(legacy, run)
+    expect(legacy.hasMetHunter).toBe(true)
+    expect(legacy.family.at(-1)?.hasBeatenHunter).toBe(true)
   })
 })

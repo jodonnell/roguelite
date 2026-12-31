@@ -122,6 +122,7 @@ const pictures: Readonly<Record<DeedName, Picture>> = {
   ...wins,
   notAScratch: () => [piece(shield)],
   offTheRecord: () => [foe("stenotaph")],
+  noInterest: () => [foe("vespergilt")],
   byAThread: () => [piece(threadHeart, { size: 104 })],
   asICame: () => [piece(bundle)],
   everyPane: () => [piece(rose)],
