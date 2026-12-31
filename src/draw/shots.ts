@@ -35,9 +35,11 @@ const TURNED = "#ffe27a"
 /** And so has what it sends itself. */
 const SENT: Partial<Readonly<Record<ShotLook, string>>> = {
   charm: FRIENDLY,
+  china: FRIENDLY,
   firefly: FRIENDLY,
   flame: FRIENDLY,
   soup: SOUP_GLOW,
+  spark: SOUP_GLOW,
 }
 
 /** Ink that flies to the right, with a tail behind it. */
@@ -398,6 +400,43 @@ const soup: Glass = [
         spot(oval(12, -9, 8, 7), "#4f8f1c"),
         spot(oval(-9, 9, 8, 6), "#fff0b0"),
         line([-46, 2, -26, -8, -8, -16], 3, { paint: "light" }),
+      ],
+    },
+  },
+]
+
+/** What flies off a sharp edge: a long star. */
+const spark: Glass = [
+  {
+    points: [-44, 0, -8, -7, 2, -24, 9, -7, 34, 0, 9, 7, 2, 24, -8, 7],
+    isSharp: true,
+    colors: ["#ffe27a"],
+    light: 1.7,
+    outer: 4,
+    painted: {
+      deep: "#ff9a2e",
+      high: "#ffffff",
+      round: 8,
+      strokes: [line([-34, 0, 26, 0], 4, { paint: "#ffffff" })],
+    },
+  },
+]
+
+/** A piece of the good china, with a part of the blue bird on it. */
+const china: Glass = [
+  {
+    points: [-26, 14, -18, -20, 10, -24, 28, 4, 4, 22],
+    isSharp: true,
+    colors: ["#eef4ff"],
+    light: 1.4,
+    outer: 5,
+    painted: {
+      deep: "#8a9ad8",
+      high: "#ffffff",
+      round: 10,
+      strokes: [
+        line([-14, -14, 8, -18, 20, 2], 3.4, { paint: "#3f62d4" }),
+        spot([-10, 6, -2, -6, 10, -4, 4, 8], "#3f62d4"),
       ],
     },
   },
@@ -900,6 +939,26 @@ const createShotView: Readonly<Record<ShotLook, (glow: string) => ShotView>> = {
       },
     }
   },
+  spark(glow) {
+    const view = withHalo(spark, glow)
+    return {
+      view,
+      draw(shot, age) {
+        turnAhead(view, shot)
+        view.scale.set(SCALE * 1.15, SCALE * (0.9 + 0.3 * Math.sin(age * 1.9)))
+      },
+    }
+  },
+  china(glow) {
+    const view = withHalo(china, glow)
+    return {
+      view,
+      draw(shot, age) {
+        view.rotation = age * 0.3 * (Math.sign(shot.vx) || 1)
+        view.scale.set(SCALE)
+      },
+    }
+  },
   firefly(glow) {
     const wings = [createPart(wing).view, createPart(wing).view]
     const view = new Container({
@@ -944,6 +1003,8 @@ export const createShotsView = (): ShotsView => {
     tuft,
     button,
     honk,
+    spark,
+    china,
   ]
   preloadGlass([
     ...glowing,

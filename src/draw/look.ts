@@ -11,6 +11,9 @@ export type Spots = Readonly<{
   /** On top of whatever is on its head. */
   crown: Spot
   back: Spot
+  /** Where its weapon is held, and the end of that. */
+  hand: Spot
+  tip: Spot
 }>
 
 /** A picture of a hero in the world, that shows what the run does to it. */

@@ -4,15 +4,20 @@ import { mightOf } from "./finds/harm"
 import { strengthen } from "./gear/powers"
 import { CELL, cellAt } from "./grid"
 import { blowStats } from "./hero"
-import { hurtFoe } from "./hurt"
 import { spillGold } from "./loot"
 import { powerOf } from "./strike"
 import { launch } from "./shots"
+import { returnShot } from "./shotWays"
 import { sendFireflies } from "./spell"
 import type { Run } from "./state"
 import { usualDamage } from "./stats"
 import { kindOf } from "./stepFoes"
+import { canCut } from "./stepShots"
 import { hitIn } from "./hits"
+import { hitAround, middleOf, show } from "./tricks/around"
+import { breakPot, holdFast } from "./tricks/honey"
+import { endHops } from "./tricks/hops"
+import { biteWithCoins, payRoom } from "./tricks/purse"
 
 /*
  * What the upgrades add to a fight that no hero can do by itself. Each does nothing
@@ -20,6 +25,11 @@ import { hitIn } from "./hits"
  */
 
 const HELM_REACH = 250
+/** How far the porridge splashes. */
+const SCALD_REACH = 230
+const SHELL_REACH = 340
+const KICK_UNDER = 150
+const KICK_ASIDE = 34
 /** What falls out of a pocket, as a part of what the foe leaves in the end. */
 const POCKET_PART = 0.4
 /** For how long one has to stand still, and what still counts as that. */
@@ -43,19 +53,18 @@ const STRAY_PART = 0.8
 /** Thorns stand off a little on both sides. */
 const AROUND = 22
 
-const wayFrom = ({ hero }: Run, { x }: Foe): Direction => (x < hero.x ? -1 : 1)
-
 /** The helm rings back at all who are near, with so much of its strength. */
 export const ringBack = (run: Run, part: number) => {
   const { hero, stats, events } = run
   if (stats.answer === 0 || run.ending) return
   const y = hero.y - hero.height / 2
   events.push({ type: "helm", x: hero.x, y })
-  for (const foe of run.rooms[run.at].foes) {
-    const far = Math.hypot(foe.x - hero.x, foe.y - foe.height / 2 - y)
+  hitAround(run, HELM_REACH, usualDamage(stats) * stats.answer * part)
+  if (!stats.answersShots) return
+  for (const shot of run.shots.filter(canCut)) {
+    const far = Math.hypot(shot.x - hero.x, shot.y - shot.height / 2 - y)
     if (far > HELM_REACH) continue
-    const damage = usualDamage(stats) * stats.answer * part
-    hurtFoe(run, foe, damage, wayFrom(run, foe), { kind: "find" })
+    returnShot(run, shot, shot.x < hero.x ? -1 : 1)
   }
 }
 
@@ -72,9 +81,16 @@ const scratch = (run: Run) => {
   if (hero.moveSteps === 0) hero.struck = []
   const { left, right, top, bottom } = boxOf(hero)
   const around = { left: left - AROUND, right: right + AROUND, top, bottom }
+  const before = [...hero.struck]
   hitIn(run, around, () => usualDamage(stats) * stats.dashDamage, {
     kind: "find",
   })
+  if (stats.thornSteps === 0) return
+  for (const foe of run.rooms[run.at].foes) {
+    if (before.includes(foe.id) || !hero.struck.includes(foe.id)) continue
+    if (!holdFast(foe, stats.thornSteps)) continue
+    show(run, "brambleGarters", "thorns", middleOf(foe), foe.width)
+  }
 }
 
 /** Leaves flames where a plunge has landed. Those of the last one go out. */
@@ -102,6 +118,7 @@ const kindle = (run: Run) => {
         vx: 0,
         vy: 0,
         lasts: FLAME_STEPS,
+        goesOn: stats.flamesLast,
       })
     }
   }
@@ -126,6 +143,7 @@ const flyOn = (run: Run) => {
     vx: hero.isHigh ? 0 : hero.facing * CHARM_SPEED,
     vy: hero.isHigh ? -CHARM_SPEED : 0,
     lasts: stats.charmSteps,
+    goesOn: stats.charmGoesOn,
   })
 }
 
@@ -138,7 +156,8 @@ const shakeJar = (run: Run) => {
   if (run.rooms[run.at].foes.length === 0) return
   hero.strayRest = STRAY_REST
   const from = { x: hero.x, y: hero.y - hero.height }
-  sendFireflies(run, stats.strays, mightOf(run) * STRAY_PART, from)
+  const helpings = stats.helpings + stats.strayHelpings
+  sendFireflies(run, stats.strays, mightOf(run) * STRAY_PART, from, helpings)
   events.push({ type: "stray", ...from })
 }
 
@@ -168,6 +187,9 @@ const pick = (run: Run, foe: Foe) => {
   const gold = kindOf(foe.kind).gold * POCKET_PART
   const value = spillGold(run, gold, foe.x, y)
   run.events.push({ type: "pocket", x: foe.x, y, value })
+  if (!run.stats.pocketDash) return
+  run.hero.dashRest = 0
+  run.hero.dashes = run.stats.dashes
 }
 
 /** What a blow of the hero's takes from this foe, with all that adds to it. */
@@ -181,11 +203,64 @@ export const blowOn = (
   const isBehind = stats.backstab > 0 && direction === foe.facing
   if (isBehind) pick(run, foe)
   const patience = hero.meantSteps > 0 ? stats.patience : 0
-  const all = damage * (1 + patience) * (1 + (isBehind ? stats.backstab : 0))
+  const risen = hero.hasRisen ? stats.leaven : 0
+  const behind = isBehind ? stats.backstab : 0
+  const all = damage * (1 + patience) * (1 + behind) * (1 + risen)
   return strengthen(run, foe, all)
 }
 
+/** What rose in one swing is gone in the next. */
+const settleDough = ({ hero }: Run) => {
+  const isSwinging = hero.move === "swing" || hero.move === "knack"
+  if (!isSwinging || hero.moveSteps === 0) hero.hasRisen = false
+}
+
+/** Kicks whoever is under a jump in the air. */
+const kick = (run: Run) => {
+  const { hero, stats, events } = run
+  if (stats.airKick === 0) return
+  if (!events.some(({ type }) => type === "airJump")) return
+  const { left, right } = boxOf(hero)
+  const under = {
+    left: left - KICK_ASIDE,
+    right: right + KICK_ASIDE,
+    top: hero.y,
+    bottom: hero.y + KICK_UNDER,
+  }
+  show(run, "cloudBoots", "kick", hero, KICK_UNDER)
+  const damage = usualDamage(stats) * stats.airKick
+  hitIn(run, under, () => damage, { kind: "find", struck: [] })
+}
+
+/** What a hit has set loose comes as soon as all moves again. */
+const burstOut = (run: Run) => {
+  const { hero, stats } = run
+  const { owed } = hero
+  if (owed.length === 0) return
+  hero.owed = []
+  if (run.ending) return
+  if (owed.includes("scald")) {
+    show(run, "porridge", "scald", middleOf(hero), SCALD_REACH)
+    hitAround(run, SCALD_REACH, usualDamage(stats) * stats.scald)
+  }
+  if (owed.includes("shell")) {
+    show(run, "spareEgg", "shell", middleOf(hero), SHELL_REACH)
+    hitAround(run, SHELL_REACH, usualDamage(stats) * stats.shellDamage)
+  }
+  if (owed.includes("pot")) breakPot(run)
+}
+
+/** What comes after all blows of a step. */
+export const settleTricks = (run: Run) => {
+  payRoom(run)
+}
+
 export const stepTricks = (run: Run) => {
+  burstOut(run)
+  biteWithCoins(run)
+  settleDough(run)
+  kick(run)
+  endHops(run)
   calmDown(run)
   flyOn(run)
   shakeJar(run)

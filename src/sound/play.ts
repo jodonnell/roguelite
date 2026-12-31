@@ -35,6 +35,7 @@ import { QUIRK_SOUNDS } from "./quirks"
 import { pitchOf, rising } from "./scale"
 import { soundOfTrap } from "./traps"
 import { soundOfSpell } from "./spells"
+import { soundOfUpgrade } from "./upgrades"
 import { voiceOfWeapon } from "./weapons"
 import { MOMENTS } from "./weapons/moments"
 import { bell, later, noise, softer, type Synth, tone, vary } from "./synth"
@@ -127,6 +128,14 @@ const SHOTS: Readonly<Record<string, (synth: Synth) => void>> = {
   soup(synth) {
     noise(synth, { from: 1500, to: 300, length: 0.2, loud: 0.3, q: 1.2 })
     thump(synth, 90, 0.4)
+  },
+  china(synth) {
+    const pitch = vary(2350, 0.15)
+    bell(synth, { pitch, length: 0.1, loud: 0.08, bent: 0.06 })
+  },
+  spark(synth) {
+    const from = vary(4200, 0.15)
+    noise(synth, { from, to: 2600, q: 1.3, length: 0.05, loud: 0.13 })
   },
   wave(synth) {
     noise(synth, { from: 700, to: 200, length: 0.3, loud: 0.26 })
@@ -319,6 +328,8 @@ const SOUNDS: {
       chime(later(synth, 0.05 + i * 0.04), rising(step + 4), 0.1, 0.16),
     )
   },
+  upgrade: (synth, { upgrade, what, reach }) =>
+    soundOfUpgrade(synth, upgrade, what, reach),
   hiccup(synth) {
     tone(synth, { from: 340, to: 1050, length: 0.09, loud: 0.3 })
     noise(synth, { from: 1900, after: 0.05, length: 0.03, loud: 0.2 })

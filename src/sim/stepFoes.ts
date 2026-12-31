@@ -70,6 +70,9 @@ export const createFoe = (
     aimY: 0,
     stunSteps: 0,
     heldSteps: 0,
+    isSticky: false,
+    touch: null,
+    isNicked: false,
     // What falls in is safe from the start.
     safeSteps: fallsIn > 0 ? 1 : 0,
     oilSteps: 0,
@@ -189,6 +192,7 @@ export const stepFoes = (run: Run) => {
     foe.safeSteps = Math.max(0, foe.safeSteps - 1)
     if (foe.heldSteps > 0) {
       foe.heldSteps -= 1
+      foe.isSticky &&= foe.heldSteps > 0
       holdStill(foe)
       continue
     }

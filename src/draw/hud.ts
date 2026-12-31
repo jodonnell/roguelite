@@ -115,6 +115,8 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
   const own = new Container()
   // How it stands with the hero is still to be read in a fight.
   const clearOwn = createClearing(own, 0.45)
+  /** What is kept of the honey lies over the panes, and is lost first. */
+  const honey = new Graphics({ x: LEFT, y: TOP })
   const amount = say("", LEFT + 14, TOP + 16, { size: 25, color: "#ffffff" })
   amount.anchor.set(0, 0.5)
   const coin = new Graphics({ x: LEFT + 14, y: TOP + 70 })
@@ -162,6 +164,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
 
   own.addChild(
     bar.view,
+    honey,
     amount,
     coin,
     gold,
@@ -207,6 +210,21 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
     egg.visible = hero.eggs > 0
     const after = stats.fireflies > 0 ? 116 : 62
     egg.x = LEFT + panesOf(stats.health) * HEALTH.width + after
+  }
+
+  const drawHoney = ({ hero, stats }: Run) => {
+    honey.clear()
+    if (hero.honey <= 0) return
+    const most = panesOf(stats.health) * HEALTH.width
+    const wide = Math.min(most, (hero.honey / stats.health) * most)
+    const high = HEALTH.height * 0.42
+    honey.rect(0, 0, wide, high)
+    // It drips.
+    for (let x = 6; x < wide; x += 15) {
+      honey.circle(x, high, 5 + Math.sin(x + time * 1.5) * 2)
+    }
+    honey.fill("#ffb01e")
+    honey.rect(3, 3, Math.max(0, wide - 6), 3).fill("#fff0b0")
   }
 
   const drawFirefly = ({ hero, stats }: Run) => {
@@ -278,6 +296,7 @@ export const createHud = (hands: Hands, gauge: Container): Hud => {
       jump = Math.max(0, jump - seconds * 5)
       coin.scale.set(1 + jump * 0.25)
       gold.scale.set(1 + jump * 0.12)
+      drawHoney(run)
       drawFirefly(run)
       sign.draw(run, hands.device(), seconds)
       drawEgg(run)

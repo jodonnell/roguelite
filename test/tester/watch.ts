@@ -180,6 +180,9 @@ export const watch = (run: Run) => {
       if (event.type === "propHit" && event.isBroken) {
         gold += paid(run, room, PROPS[event.prop].gold)
       }
+      if (event.type === "upgrade" && event.what === "pays") {
+        gold += paid(run, room, run.stats.roomPay)
+      }
       if (event.type === "trap") gold += PAID_BY_TRAPS[event.act] ?? 0
       if (event.type === "knack" && event.what === "fine") {
         gold += paid(run, room, FINE)

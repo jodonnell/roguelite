@@ -83,7 +83,7 @@ const PAGES: readonly Page[] = [
     foe: ["buttress"],
     weapon: ["ladle"],
     room: ["dryDock"],
-    upgrade: ["honeyThimble"],
+    upgrade: ["honeyThimble", "dogEar"],
     custom: ["seller", "traps", "champions"],
   },
   {
@@ -98,14 +98,20 @@ const PAGES: readonly Page[] = [
     quirk: ["knocksFirst", "jarTalker"],
     foe: ["omnibus"],
     weapon: ["weathercock"],
+    upgrade: ["atticKey"],
   },
   {
     hero: ["angler"],
     quirk: ["greatAunt", "hearsWaltz", "onStage"],
     foe: ["overdue"],
     room: ["sunkenKitchen"],
+    upgrade: ["goodChina"],
   },
-  { quirk: ["holeInPocket", "ownCloud", "clockwork"], room: ["pendulumLoft"] },
+  {
+    quirk: ["holeInPocket", "ownCloud", "clockwork"],
+    room: ["pendulumLoft"],
+    upgrade: ["duet"],
+  },
   {
     quirk: ["mightySneeze", "wellMannered"],
     weapon: ["woodpecker"],
