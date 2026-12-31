@@ -27,6 +27,7 @@ import {
   bossFalls,
   bossLands,
   burstOfLight,
+  goldRecord,
   lightRuns,
   nightfall,
   windowBursts,
@@ -410,6 +411,7 @@ const SOUNDS: {
     voiceOf(kind).fell?.(synth)
   },
   crownFell: playCrownFell,
+  record: goldRecord,
   candleLit: playCandleLit,
   deed: playDeed,
   candle: (synth, { candle, what }) => playCandle(synth, candle, what),

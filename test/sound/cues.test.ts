@@ -567,6 +567,20 @@ describe("what is heard of the pages", () => {
     })
   })
 
+  it("tells once that no one had so much gold", () => {
+    const run = toRun()
+    play(1)
+    const { family } = game.legacy
+    const most = Math.max(...family.map(({ gold }) => gold)) + 9
+    family.push({ ...family[0], gold: most })
+    run.gold = most
+    expect(typesOf(play(1))).not.toContain("record")
+    run.gold = most + 1
+    expect(typesOf(play(1))).toContain("record")
+    run.gold = most + 9
+    expect(typesOf(play(1))).not.toContain("record")
+  })
+
   it("tells an upgrade that is bought from one that is too dear", () => {
     press("confirm")
     if (game.screen.name !== "upgrades") throw new Error("There is no page")
