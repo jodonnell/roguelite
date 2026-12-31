@@ -5,6 +5,7 @@
   "scripts": {
     "test": "vitest run",
     "test:slowest": "node scripts/slowest-tests.mjs",
+    "big-files": "node scripts/big-files.mjs",
     "clashes": "node scripts/clashes.mjs",
     "prettier": "prettier -w \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
     "lint": "oxlint",
@@ -17,7 +18,7 @@
     "package": "npm run build && electron-builder --config electron-builder.config.cjs",
     "typecheck": "tsc && tsc -p tsconfig.sim.json",
     "format:check": "prettier -c --cache \"{src,test,e2e}/**/*.ts\" \"*.ts\"",
-    "check": "npm run lint && npm run typecheck && npm run format:check && npm run knip && npm run test",
+    "check": "npm run big-files && npm run lint && npm run typecheck && npm run format:check && npm run knip && npm run test",
     "test:changed": "vitest run --changed",
     "dev:mac": "vite --host $(tailscale ip -4)",
     "test:e2e": "playwright test",

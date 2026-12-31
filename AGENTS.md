@@ -3,7 +3,9 @@
 ## Working here
 
 - `npm run check` runs lint, types, formatting, unused code and unit tests. `npm run test:e2e` tests the built game in a
-  browser. While working, `npm run test:changed` runs only the tests that a change affects.
+  browser. While working, `npm run test:changed` runs only the tests that a change affects. `npm run test:slowest` lists
+  the slowest.
+- Files over 2 MB are refused, also if a later commit deletes them. Name the files that you add: no `git add -A`.
 - `npm run clashes` tells which branches clash, and in which files; `npm run clashes try <branch> <branch>` whether they
   still pass once joined. Neither changes anything here.
 - Commits are atomic: I review them one by one.
